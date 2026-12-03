@@ -20,7 +20,7 @@ __forceinline Math::VectorUA4f::VectorUA4f()
 #define unkE8 objectParams.unk38
 #define unkF4 objectParams.word
 #define unk110 objectParams.pool
-#define atlases reinterpret_cast<std::vector<LightmapAtlas> &>(objectParams.meshes)
+#define atlases objectParams.meshes
 // From src/World/0x005CC5D0_EC_ModelPlacement_CreateObject.cpp
 // FUNCTION: 0x005CC5D0
 void *EC::ModelPlacement::CreateObject(void *placement)

@@ -145,6 +145,19 @@ template <class T> void DefaultSet<T>::Insert(const T *value)
     set.insert(*value);
 }
 
+template <class T> typename DefaultSet<T>::Iterator DefaultSet<T>::Erase(Iterator &it)
+{
+    Iterator next;
+    if (it.second)
+    {
+        it.second = false;
+        next.first = set.erase(reinterpret_cast<typename Set::iterator &>(it.first));
+        if (next.first != set.end())
+            next.second = true;
+    }
+    return next;
+}
+
 // FUNCTION: 0x00515030 DefaultSet<GuiMovie *>::DefaultSet
 template DefaultSet<GuiMovie *>::DefaultSet(GuiMovie *);
 template DefaultSet<Physics::PhysicsActor *>::DefaultSet(Physics::PhysicsActor *);
@@ -166,6 +179,9 @@ template bool DefaultSet<int>::Contains(const int *);
 // FUNCTION: 0x00870780 DefaultSet<unsigned int>::Insert
 template void DefaultSet<unsigned int>::Insert(const unsigned int *);
 template void DefaultSet<Physics::PhysicsActor *>::Insert(Physics::PhysicsActor *const *);
+
+// The GuiMovie* set's Erase, folded with PhysicsScene's 0x00824B30.
+template DefaultSet<GuiMovie *>::Iterator DefaultSet<GuiMovie *>::Erase(Iterator &);
 
 // FUNCTION: 0x006B1120 DefaultSet<int>::Insert
 template void DefaultSet<int>::Insert(const int *);

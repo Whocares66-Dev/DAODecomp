@@ -823,6 +823,12 @@ double *Physics::ToNxExtendedVec3(double *__restrict out, const float *__restric
     return out;
 }
 
+// The library's hash_map::operator[] for the material table, out of line:
+// PhysicsScene::CreateMaterial only declares this specialization.
+// FUNCTION: 0x0082BC80 stdext::hash_map<unsigned int,Physics::MaterialPrototype *>::operator[]
+template __declspec(noinline) Physics::MaterialPrototype *&stdext::hash_map<
+    unsigned int, Physics::MaterialPrototype *, ECBase::ECHashParams<unsigned int> >::operator[](const unsigned int &key);
+
 // FUNCTION: 0x00837A80
 NxVec3 Physics::ToNxVec3FromDoubles(const double *src)
 {

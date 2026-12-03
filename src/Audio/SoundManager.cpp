@@ -633,6 +633,16 @@ bool SoundManager::GetProjectGroupProperty(const ECBase::ECString &project, ECBa
 }
 
 // From src/Audio/0x005B8630_SoundManager_UnloadProject.cpp
+// FUNCTION: 0x005B8130
+template <> void Map<int, ECBase::ECDynArray<int> *>::Erase(Iterator &i)
+{
+    if (i.valid)
+    {
+        entries.erase(i.it);
+        i.valid = false;
+    }
+}
+
 // FUNCTION: 0x005B8630
 unsigned char SoundManager::UnloadProject(void *name, unsigned char force)
 {

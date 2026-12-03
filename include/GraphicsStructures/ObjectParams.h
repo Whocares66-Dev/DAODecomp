@@ -20,7 +20,25 @@
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
 
-struct MeshLightmapRecord;
+#include "Math/VectorUA4f.h"
+
+// One lightmap atlas of a scene object (ModelPlacement::ReadLightmapAtlases
+// 0x00A29690 fills them): 0x48 bytes, a name, a 4-float vector and a path. The
+// default constructor (0x005730C0, shared by every unit that resizes the array)
+// builds the two strings only.
+struct MeshLightmapRecord
+{
+    MeshLightmapRecord() : vec(Math::VectorUA4f::Uninitialized)
+    {
+    }
+    MeshLightmapRecord(const ECBase::PoolString &n, const void *v, const ECBase::PoolString &p)
+        : name(n), vec(v), path(p)
+    {
+    }
+    ECBase::PoolString name;
+    Math::VectorUA4f vec;
+    ECBase::PoolString path;
+};
 
 namespace GraphicsStructures
 {
@@ -41,7 +59,7 @@ class ObjectParams
     int groupsMask;                                // +0x40: 0 in the constructor
     ECBase::ECString word;                         // +0x44
     ECBase::ECString pool;                         // +0x60
-    ECBase::ECDynArray<MeshLightmapRecord> meshes; // +0x7C: element size not shown by a header yet
+    ECBase::ECDynArray<MeshLightmapRecord> meshes; // +0x7C
 };
 typedef char ObjectParams_size[sizeof(ObjectParams) == 0x8C ? 1 : -1];
 typedef char ObjectParams_off_name2[offsetof(ObjectParams, name2) == 0x1C ? 1 : -1];

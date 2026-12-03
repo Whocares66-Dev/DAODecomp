@@ -337,6 +337,13 @@ LodBand::LodBand() : f0(0.0f), f4(0.0f), f8(0.0f), fC(0.0f), unk14(0), unk18(-1)
 {
 }
 
+// Defined after its caller above: the caller sees only the declaration, as the exe's did.
+// FUNCTION: 0x00618740
+template <> __declspec(noinline) Map<unsigned int, LodEntry>::Map(LodEntry value)
+{
+    defaultValue = value;
+}
+
 // FUNCTION: 0x00618950
 void LodBand::Add(const void *entry)
 {

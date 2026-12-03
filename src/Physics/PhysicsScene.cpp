@@ -659,6 +659,16 @@ void Physics::PhysicsScene::FetchResults()
     resultsPending = false;
 }
 
+// FUNCTION: 0x00823190
+template <> DefaultSet<Physics::PhysicsActor *>::Iterator DefaultSet<Physics::PhysicsActor *>::Find(Physics::PhysicsActor *const &key)
+{
+    Iterator result;
+    result.first = set.find(key);
+    if (result.first != set.end())
+        result.second = true;
+    return result;
+}
+
 // FUNCTION: 0x00823330
 template <> inline Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::~PhysicsEntityReport()
 {
@@ -778,6 +788,20 @@ void Physics::PhysicsScene::PopFilterOps()
         PhysicsManager::Get()->Unlock();
         mutex.Unlock();
     }
+}
+
+// FUNCTION: 0x00824B30
+template <> DefaultSet<Physics::PhysicsActor *>::Iterator DefaultSet<Physics::PhysicsActor *>::Erase(Iterator &it)
+{
+    Iterator next;
+    if (it.second)
+    {
+        it.second = false;
+        next.first = set.erase(reinterpret_cast<Set::iterator &>(it.first));
+        if (next.first != set.end())
+            next.second = true;
+    }
+    return next;
 }
 
 // FUNCTION: 0x00825CA0

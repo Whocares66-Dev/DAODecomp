@@ -111,6 +111,15 @@ void D3DDriver::D3DStateCache::SetPixelShaderConstantI(unsigned int start_regist
     device->SetPixelShaderConstantI(start_register, static_cast<const int *>(data), count);
 }
 
+// This element type's copy of the folded body at 0x0087EA20.
+template <> __declspec(noinline) void ECBase::ECDynArray<D3DDriver::D3DStateChange>::ReserveIfAboveSize(unsigned int n)
+{
+    if (n > this->InlineSize())
+    {
+        this->reserve(n);
+    }
+}
+
 // From src/Rendering/0x0086E920_D3DDriver_D3DStateCache_D3DStateCache.cpp
 // FUNCTION: 0x0086E920
 D3DDriver::D3DStateCache::D3DStateCache() : device(0), first(0), second(0), stateChanges(0)

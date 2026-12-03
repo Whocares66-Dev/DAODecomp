@@ -240,6 +240,15 @@ void HttpManager::UpdateUpload()
     }
 }
 
+// FUNCTION: 0x004906B0
+template <> void ECBase::ECDynArray<Online::HttpRecord>::RemoveAt(unsigned int index)
+{
+    if (this->RawFirst() && index < this->size())
+    {
+        this->erase(this->begin() + index, this->begin() + index + 1);
+    }
+}
+
 // From src/Online/0x004908A0_HttpManager_HttpManager.cpp
 // FUNCTION: 0x004908A0
 HttpManager::~HttpManager()

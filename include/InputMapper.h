@@ -50,6 +50,10 @@ class InputMapper
     {
       public:
         Entry(unsigned int w, unsigned int s, ECBase::ECString t, bool ignore);
+        // as the dynamic array's filler element (ECDynArray<Entry>(count) 0x0087C840): the flag is left unset
+        Entry() : word(0), state(0), text(L"")
+        {
+        }
         unsigned int word;
         unsigned int state;
         ECBase::ECString text;

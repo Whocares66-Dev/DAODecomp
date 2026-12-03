@@ -109,6 +109,15 @@ void GraphicsStructures::Morph::AddTargets(const void *preset)
     }
 }
 
+typedef TargetMap::Map TargetTable;
+template __declspec(noinline) TargetTable::hash_map(const key_compare &traits, const allocator_type &alloc);
+
+// FUNCTION: 0x0056E940
+template <> __declspec(noinline) TargetMap::StringMap(TargetEntry value)
+    : map(Map::key_compare(), Map::allocator_type()), defaultValue(value)
+{
+}
+
 // FUNCTION: 0x0056E9D0
 template <> TargetMap::~StringMap()
 {

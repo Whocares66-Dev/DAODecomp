@@ -102,6 +102,19 @@ void DirectorySource::ReleaseChildren()
     Manager()->UnregisterRimsOfSource(this);
 }
 
+} // namespace ECResMan
+
+// FUNCTION: 0x004CEEA0
+ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::ValueOrDefault(Cursor *cursor)
+{
+    if (cursor->second)
+        return *cursor->first;
+    return unkC;
+}
+
+namespace ECResMan
+{
+
 // FUNCTION: 0x004CF010
 void *DirectorySource::Find(void *name)
 {

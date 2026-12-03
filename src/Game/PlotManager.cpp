@@ -149,6 +149,24 @@ static __forceinline void CopyBlockRef(Gff4::BlockRef &dest, const Gff4::BlockRe
     dest.offset = type;
 }
 
+// The dictionary's destructor: the string-map destructor and the hash table's inlined.
+template <> __forceinline StringMap<PlotEntry, ECBase::ECString>::~StringMap()
+{
+}
+template <> __forceinline StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString>::~StringMap()
+{
+}
+
+// FUNCTION: 0x0075CD70
+template <> DefaultHashMap<ECBase::ECString, PlotEntry>::~DefaultHashMap()
+{
+}
+
+// The creature-pool dictionary's copy of the same destructor (CCArea).
+template <> DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::~DefaultHashMap()
+{
+}
+
 // FUNCTION: 0x0075CE00
 void PlotManager::WriteToSave(Gff4::BlockRef *plmr)
 {
