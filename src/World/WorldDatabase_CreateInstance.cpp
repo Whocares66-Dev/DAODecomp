@@ -7,8 +7,6 @@
 
 WorldDatabase *g_worldDatabase;
 
-void FUN_005BDCF0(); // Folded no-op.
-
 typedef stdext::_Hmap_traits<unsigned int, EC::WDObject *, ECBase::ECHashParams<unsigned int>,
                              std::allocator<std::pair<const unsigned int, EC::WDObject *> >, false>
     WorldObjectHashTraits;
@@ -20,7 +18,7 @@ template __forceinline void std::vector<unsigned int>::push_back(const unsigned 
 // FUNCTION: 0x004C52E0
 WorldDatabase *WorldDatabase::CreateInstance()
 {
-    FUN_005BDCF0();
+    WorldDatabase::InitHooks();
     return g_worldDatabase = new WorldDatabase();
 }
 

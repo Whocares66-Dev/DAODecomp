@@ -554,8 +554,8 @@ void Physics::PhysicsScene::SetTriggerReport(int value)
 {
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
-    // the handler at +4, through the folded dword setter Stub::SetDword_0x4
-    ((Stub *)&triggerReport)->SetDword_0x4((void *)value);
+    // the handler at +4, through the folded dword setter (0x00837BF0)
+    triggerReport.SetHandler((void *)value);
     PhysicsManager::Get()->Unlock();
     mutex.Unlock();
 }

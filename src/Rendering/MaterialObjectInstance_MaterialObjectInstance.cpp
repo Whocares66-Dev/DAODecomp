@@ -522,3 +522,10 @@ void Graphics::MaterialObjectInstance::ApplyLightmapTexture(const wchar_t *name)
         break;
     }
 }
+
+// folded in the exe with Stub::GetAddress_0x4 (0x006EF100)
+__declspec(noinline) Multithreading::SynchSafePointer<Graphics::MaterialObject> *Graphics::MaterialObjectInstance::
+    GetMaterialObject()
+{
+    return &materialObject;
+}

@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/Debug.h"
 #include "Fesl/AllocatorImpl.h"
+#include "Fesl/HandlerMap.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/TheaterService.h"
 #include "Fesl/TxnPacket.h"
@@ -157,11 +158,6 @@ typedef struct
 extern unsigned int DAT_00AE12A0[];
 extern unsigned int DAT_00AE16A0[];
 unsigned int *LowerBoundU32(unsigned int *, unsigned int *, const unsigned int &);
-struct FeslGrowResult
-{
-    bool changed;
-    unsigned int count;
-};
 // Updates a capacity and reports whether a larger size was selected.
 
 extern "C" int __cdecl printf(const char *, ...);
@@ -196,16 +192,19 @@ class FeslNodePool
 // branches.
 
 // From src/ThirdParty_Fesl/0x0042E400_FUN_0042E400.cpp
+// NONMATCHING: 2 bytes differ; uint32-to-float fild temp uses dead parameter slot [esp+0x18] instead of [esp+0x1c]
 // FUNCTION: 0x0042E400
-void __fastcall CalculateBucketCount(float *self, void *, FeslGrowResult *__restrict result, unsigned int count,
-                                     float a, float b)
+void Fesl::HandlerMap::GrowthPolicy::CalculateBucketCount(Result *result, unsigned int count, unsigned int a,
+                                                          unsigned int b)
 {
-    unsigned int total = (unsigned int &)b + (unsigned int &)a;
+    float *self = reinterpret_cast<float *>(this);
+    Result *__restrict out = result;
+    unsigned int total = b + a;
     if (total > *(unsigned int *)(self + 2))
     {
         if (count == 1)
             count = 0;
-        float &needed = b;
+        float &needed = reinterpret_cast<float &>(b);
         needed = (float)total / self[0];
         float current = (float)count;
         if (needed > current)
@@ -216,15 +215,15 @@ void __fastcall CalculateBucketCount(float *self, void *, FeslGrowResult *__rest
             unsigned int selected = *LowerBoundU32(DAT_00AE12A0, DAT_00AE16A0, (unsigned int)chosen);
             float size = (float)selected * self[0];
             *(unsigned int *)(self + 2) = (unsigned int)(float)ceil(size);
-            result->count = selected;
-            result->changed = true;
+            out->count = selected;
+            out->changed = true;
             return;
         }
         float size = current * self[0];
         *(unsigned int *)(self + 2) = (unsigned int)(float)ceil(size);
     }
-    result->count = 0;
-    result->changed = false;
+    out->count = 0;
+    out->changed = false;
 }
 
 // From src/ThirdParty_Fesl/0x0042E5A0_FUN_0042E5A0.cpp

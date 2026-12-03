@@ -12,11 +12,8 @@ template <> class ECList<ECFileAccess::DirectoryEntry> : public std::list<ECFile
   public:
     typedef std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool> Cursor;
 
-    __forceinline ECList()
-    {
-    }
     ~ECList();
-    explicit ECList(ECFileAccess::DirectoryEntry fallback);
+    explicit ECList(ECFileAccess::DirectoryEntry fallback = ECFileAccess::DirectoryEntry());
 
     ECFileAccess::DirectoryEntry *GetNext(Cursor *cursor);
     ECFileAccess::DirectoryEntry &front(); // 0x00645630

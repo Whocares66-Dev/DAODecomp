@@ -1205,7 +1205,7 @@ void *SetQuickslotMessage::Create()
 int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
 {
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(reinterpret_cast<Stub *>(scene)->GetDword_0xC0());
+    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
     if (camera != 0)
     {
         Math::Vector4f position(0.0f, 0.0f, 0.0f);
@@ -1602,8 +1602,7 @@ int __cdecl GameModeExplore::IsCreatureTargetCandidate(void *creature)
     {
         if (IsObjectActive(c))
         {
-            Stub *s = (Stub *)&s_targetRadius;
-            if ((double)dist <= (double)s->GetFloat_0xC())
+            if ((double)dist <= (double)s_targetRadius.Get())
             {
                 if (IsObjectOnScreen(reinterpret_cast<CCObject *>(creature), 0, 0, 0) != 0)
                 {
@@ -3530,7 +3529,7 @@ int __cdecl GameModeExplore::IsHostileTargetCandidate(void *object)
         if (IsObjectActive((CCObject *)object))
         {
             double d = dist;
-            double radius = ((Stub *)&s_targetRadius)->GetFloat_0xC();
+            double radius = s_targetRadius.Get();
             if (d <= radius)
             {
                 if (IsObjectOnScreen(reinterpret_cast<CCObject *>(object), 0, 0, 0))
@@ -3552,7 +3551,7 @@ int __cdecl GameModeExplore::IsUsableObjectCandidate(void *object)
     {
         if (IsObjectActive((CCObject *)object))
         {
-            if ((double)dist <= ((Stub *)&s_targetRadius)->GetFloat_0xC())
+            if ((double)dist <= s_targetRadius.Get())
             {
                 if (IsObjectOnScreen(reinterpret_cast<CCObject *>(object), 0, 0, 0))
                 {

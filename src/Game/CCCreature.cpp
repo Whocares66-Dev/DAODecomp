@@ -533,9 +533,10 @@ class IGraphicsInternal;
 }
 namespace Physics
 {
-Eclipse::IGraphicsInternal *MakeCapsuleBody(float radius, float height, float *pos, int flag);
+class RigidBodyPrototype;
+RigidBodyPrototype *MakeCapsuleBody(float radius, float height, float *pos, const Math::VectorUA4f &orientation);
 class PhysicsActor;
-PhysicsObject *GetActorOwner(NxActor *obj);
+PhysicsActor *GetActorOwner(NxActor *actor);
 int GetActorRoomId(NxActor *actor);
 void SetActorObjectId(NxActor *actor, int objectId);
 } // namespace Physics
@@ -1852,10 +1853,9 @@ void CCCreature::CreateCoarseSelectionActor()
                         if (!found)
                         {
                             float radius = appearance->radius;
-                            Physics::RigidBodyPrototype *rb = reinterpret_cast<Physics::RigidBodyPrototype *>(
-                                Physics::MakeCapsuleBody(radius, GetHeight(false),
-                                                         (float *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero()),
-                                                         reinterpret_cast<int>(&Math::VectorUA4f(true))));
+                            Physics::RigidBodyPrototype *rb = Physics::MakeCapsuleBody(
+                                radius, GetHeight(false), (float *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero()),
+                                Math::VectorUA4f(true));
                             float h2 = GetHeight(false);
                             __declspec(align(16)) Math::Vector4f offset(0.0f, 0.0f, h2);
                             _mm_store_ps(&rb->position.x, _mm_add_ps(position.v, *(__m128 *)&offset));
@@ -1874,8 +1874,7 @@ void CCCreature::CreateCoarseSelectionActor()
                                     unsigned int id = simulatable->vf20();
                                     Physics::SetActorObjectId(actor->GetNxActor(0), id);
                                     actor->SetGroupsMask(0x20000);
-                                    Physics::PhysicsActor *owner = reinterpret_cast<Physics::PhysicsActor *>(
-                                        Physics::GetActorOwner(actor->GetNxActor(0)));
+                                    Physics::PhysicsActor *owner = Physics::GetActorOwner(actor->GetNxActor(0));
                                     Physics::ISimulatable *ownerSimulatable = owner->GetOwnerSimulatable();
                                     Physics::GetActorRoomId(actor->GetNxActor(0));
                                     if (ownerSimulatable != 0)
@@ -6094,7 +6093,7 @@ void CCCreature::CreateMeleeRings()
     r->radius = fc + 1.2000000476837158;
     r->countIndex = 0;
     r->BuildPlaces();
-    ((Stub *)r)->SetFloatPair_0x1C(f10, f14);
+    r->SetDisabledArc(f10, f14);
     r->offset = f18;
     reinterpret_cast<unsigned char &>(r->updateAlways) = b19;
 
@@ -6117,7 +6116,7 @@ void CCCreature::CreateMeleeRings()
             r->radius = fc + 1.2000000476837158;
             r->countIndex = 0;
             r->BuildPlaces();
-            ((Stub *)r)->SetFloatPair_0x1C(f10, f14);
+            r->SetDisabledArc(f10, f14);
             reinterpret_cast<unsigned char &>(r->updateAlways) = b19;
             r->crustId = crust;
         }
@@ -8823,10 +8822,9 @@ void __cdecl CCCreature::CopyNeckTintToBody(CAppearance *appearance, AnimBase *a
                 else
                 {
                     ECBase::ECDynArray<Math::VectorUA4f> *defVal =
-                        (ECBase::ECDynArray<Math::VectorUA4f>
-                             *)((Multithreading::SynchSafePointer<Graphics::MaterialObject>
-                                     *)((Stub *)((Graphics::MaterialObjectInstance *)node->GetMaterialInstance()))
-                                    ->GetAddress_0x4())
+                        (ECBase::ECDynArray<Math::VectorUA4f> *)((Graphics::MaterialObjectInstance *)
+                                                                     node->GetMaterialInstance())
+                            ->GetMaterialObject()
                             ->Get()
                             ->FindVector4ArrayParameter(&CCCreature::s_tintMaskColoursParamName);
                     if (defVal != 0)

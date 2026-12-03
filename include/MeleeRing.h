@@ -43,6 +43,7 @@ class MeleeRing
     void ClearClaimMargin(unsigned int id);
     void ClearBodyMargin(unsigned int id);
     void MarkDisabledArc(float facing);
+    void SetDisabledArc(float start, float end); // 0x00586420 (folded Stub::SetFloatPair_0x1C)
     struct Slot
     {
         unsigned int id;

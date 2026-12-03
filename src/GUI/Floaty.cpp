@@ -281,12 +281,11 @@ void Floaty::Update(float dt)
     Vector3 local40;
     local40.x = 0.0f;
     local40.y = 0.0f;
-    typedef void *(__thiscall * GF)(void *);
+    typedef Graphics::ISceneInstance *(__thiscall * GF)(void *);
     bool onScreen = false;
-    void *obj2 = ((GF)(*(void ***)g_graphics)[0x24 / 4])(g_graphics);
     bool bVar3 = false;
-    Stub *stub = (Stub *)obj2;
-    Graphics::ICamera *piVar4 = ((Graphics::ICamera *)(stub->GetDword_0xC0()));
+    Graphics::ISceneInstance *obj2 = ((GF)(*(void ***)g_graphics)[0x24 / 4])(g_graphics);
+    Graphics::ICamera *piVar4 = static_cast<Graphics::ICamera *>(obj2->GetCamera());
     if (piVar4 != 0)
     {
         FloatyLayer::Get()->WorldToStage((const float *)&pos, &local40.x, &local40.y, &onScreen);
@@ -412,7 +411,7 @@ void ActionBarFloaty::Update(float dt)
     GuiMovie *m = g_scaleformManager->FindMovie(g_floatyLayerMovieName);
     if (m == 0)
         return;
-    float f = ((FloatyData *)p->GetFloatyData2())->value.GetFloat_0xC();
+    float f = ((FloatyData *)p->GetFloatyData2())->value.Get();
     bool c = p->GetFloatyData()->flag;
     if (f != lastProgress || c != lastProgressWasInterrupted)
     {

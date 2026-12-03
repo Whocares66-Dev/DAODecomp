@@ -193,7 +193,7 @@ GeodesicSphere::GeodesicSphere(int levels)
 // FUNCTION: 0x00A3D200
 Resources::Resources()
 {
-    reinterpret_cast<Stub *>(this)->ClearDword_0x0();
+    reinterpret_cast<ResourceSlot *>(this)->ResourceSlot::ResourceSlot();
 }
 
 // Folded with GraphicsStructures::Array<Vector3>::~Array (0x0053E370).

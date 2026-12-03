@@ -150,7 +150,7 @@ void Physics::PhysicsControllerCapsule::SetUserObject(void *userObject)
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    shape->GetUserData()->sub.SetDword_0x4(userObject);
+    shape->GetUserData()->sub.SetUserObject(userObject);
     PhysicsScene *sc = scene;
     mgr = Physics::PhysicsManager::Get();
     mgr->Unlock();
@@ -166,7 +166,7 @@ void *Physics::PhysicsControllerCapsule::GetUserObject()
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
     Holder *h = shape->GetUserData();
-    void *result = h->sub.GetDword_0x4();
+    void *result = h->sub.GetUserObject();
     PhysicsScene *s = scene;
     Physics::PhysicsManager *mgr2 = Physics::PhysicsManager::Get();
     mgr2->Unlock();

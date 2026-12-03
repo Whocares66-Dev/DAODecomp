@@ -55,6 +55,7 @@ class VfxManager
                                  const Math::Vector4f *dir,
                                  int crustTarget);                        // 0x0079E8A0
     bool HandleAnimationEvent(void *event);                               // 0x0079EAA0
+    bool OnAnimationEvent8(void *event);                                  // 0x0091FC50 (folded Stub::ReturnFalse_4)
     void Remove(unsigned int id, bool flag);                              // 0x0079EAE0
     void DispatchAnimationEvents();                                       // 0x0079EB00
     void RemoveEffectsOfObject(unsigned int objectId, bool flag);         // 0x0079EC20

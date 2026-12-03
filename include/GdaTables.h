@@ -15,8 +15,7 @@ ECBase::ECString *GetAnimName(unsigned int animId,
                               unsigned char *flag);           // 0x005CB720
 bool AnimTypeHasFlag(unsigned int animId, unsigned int mask); // 0x005CA610
 ECBase::ECString *GetAnimNameOrEmpty(unsigned int animId);    // 0x005CB810
-int __cdecl GetAnimId(const ECBase::ECString *name);          // 0x005CB780
-int __cdecl GetAnimId(const ECBase::ECString &name);          // 0x005CB780 (the by-reference form some callers use)
+int __cdecl GetAnimId(const ECBase::ECString &name);          // 0x005CB780
 int GetAnimTransitionTo(unsigned int animId);                 // 0x005CA6B0
 int GetAnimState(int animId);                                 // 0x005CA710
 int GetAnimReplacement(int animId);                           // 0x005CA6E0

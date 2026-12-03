@@ -1,5 +1,5 @@
 #include "CGameObject.h"
-#include "Stub.h"
+#include "EC/GameObjectProxy.h"
 #include "CGameObjectArray.h"
 #include "WorldDatabase.h"
 
@@ -27,7 +27,7 @@ bool CGameObjectArray::RemoveObject(unsigned int id, unsigned int *out)
         if (attr != 0)
         {
             *out = attr->Get();
-            reinterpret_cast<Stub *>(attr)->SetDword_0xC(0);
+            reinterpret_cast<EC::GameObjectProxy *>(attr)->SetObject(0);
         }
         WorldDatabase::Get()->ReleaseObjectPtr(reinterpret_cast<unsigned int *>(&obj));
     }

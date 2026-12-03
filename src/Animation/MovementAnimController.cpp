@@ -1420,7 +1420,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
     case 25: {
         unsigned int id;
         scratch.key = id = GdaTables::GetAnimId(
-            &static_cast<const ECBase::ECString &>(LocalStringStorage<WideLocalString>(source.event->name)));
+            static_cast<const ECBase::ECString &>(LocalStringStorage<WideLocalString>(source.event->name)));
         if (s_runAnimIds.VectorContains(scratch.key))
         {
             if (data.mode != 2)
@@ -1458,7 +1458,7 @@ bool MovementAnimController::OnAnimEvent(AnimEvent *event)
                 break;
         }
         LocalStringStorage<ECBase::ECString> nextName(source.text = source.event->value);
-        data.nextStopClip = GdaTables::GetAnimId(&static_cast<const ECBase::ECString &>(nextName));
+        data.nextStopClip = GdaTables::GetAnimId(static_cast<const ECBase::ECString &>(nextName));
         break;
     }
     case 26: {

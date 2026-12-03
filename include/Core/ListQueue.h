@@ -28,7 +28,8 @@ template <class T> class ListQueue : public ECBase::ECList<T>
     // (AnimationManager::ClearEvents 0x0080E3A0 passes one of the manager's two
     // queues).
     void DeleteAll() throw();
-    void ExecuteAndDeleteAll(); // 0x004D1F80
+    void ExecuteAndDeleteAll();   // 0x004D1F80
+    unsigned int GetSize() const; // 0x007B51E0 (folded Stub::GetDword_0x8)
 };
 
 // PopEvent (0x0080E8C0) holds a lock without an unwind frame around this call.

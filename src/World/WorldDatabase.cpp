@@ -670,7 +670,7 @@ void WorldDatabase::Reset(bool recreatePools)
 unsigned int WorldDatabase::AddObject(unsigned int id, void *obj)
 {
     EC::GameObjectProxy *proxy = new EC::GameObjectProxy(id);
-    ((Stub *)proxy)->SetDword_0xC(obj);
+    proxy->SetObject(obj);
     return AddObjectWithId(proxy, id);
 }
 
@@ -730,4 +730,8 @@ void WorldDatabase::ReleaseObjectPtr(unsigned int *slot)
         ReleaseObject(reinterpret_cast<GameObject *>(*slot), 0);
     }
     *slot = 0;
+}
+
+__declspec(noinline) void WorldDatabase::InitHooks()
+{
 }

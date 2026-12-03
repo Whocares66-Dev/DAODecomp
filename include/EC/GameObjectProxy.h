@@ -11,8 +11,9 @@ class GameObjectProxy : public WDObject
   public:
     GameObjectProxy(int id);
     virtual ~GameObjectProxy();
-    virtual GameObjectProxy * vf1C();
+    virtual GameObjectProxy *vf1C();
     virtual void GetTypeName(void *outString);
+    void SetObject(void *obj);
     TypedObject *unkC;
 };
 } // namespace EC

@@ -97,6 +97,7 @@ class ItemLocation
                                  ItemLocation *loc); // 0x00762D60
     static ItemMove MoveAllItems(ItemLocation *src,
                                  ItemLocation *dst); // 0x00762E90
+    void SetOwnerId(unsigned int id);                // 0x00837BF0 (folded Stub::SetDword_0x4)
 
     static ItemLocationKey s_invalidLocation; // 0x00C1CEF8
     unsigned int ownerId;                     // +0x4: the id of the object that owns the location

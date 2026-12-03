@@ -1306,7 +1306,7 @@ bool SoundManager::Initialize(unsigned int a, unsigned int b, unsigned int c)
         goto LAB_end;
     }
     allowMusicProjectLoad = (unsigned char)a;
-    if (!((Stub *)projects)->ReturnTrue())
+    if (!projects->Initialize())
     {
         Shutdown();
         goto LAB_end;

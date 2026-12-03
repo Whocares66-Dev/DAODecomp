@@ -1,12 +1,13 @@
-#include "GuiMovieViewCache.h"
+#include "WStringMap.h"
+#include "gfx/GFxPlayer.h"
 
 // FUNCTION: 0x00515E40
-GuiMovieViewCache::GuiMovieViewCache(GPtr<GFxMovieView> v)
+template <> WStringMap<GPtr<GFxMovieView> >::WStringMap(GPtr<GFxMovieView> v)
 {
-    view = v;
+    defaultValue = v;
 }
 
 // FUNCTION: 0x00515F10
-GuiMovieViewCache::~GuiMovieViewCache()
+template <> WStringMap<GPtr<GFxMovieView> >::~WStringMap()
 {
 }

@@ -103,8 +103,10 @@ unsigned short s_frameStamp = 1; // 0x00BF8510 (a word: UpdateBonePalette 0x0055
 
 namespace Physics
 {
-void *__cdecl MakeBoxBodyPrototype(void *halfExtents, float *position, void *rotation);
-}
+class RigidBodyPrototype;
+RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
+                                                 const Math::VectorUA4f *rotation);
+} // namespace Physics
 
 // Round each scaled coordinate to float before passing it to the physics
 // prototype.
@@ -1110,8 +1112,8 @@ void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vecto
     if (physics)
     {
         __m128 diff = _mm_sub_ps(_mm_load_ps(&ls->x), lc->v);
-        Physics::RigidBodyPrototype *rb = static_cast<Physics::RigidBodyPrototype *>(Physics::MakeBoxBodyPrototype(
-            &HalfOf(diff), reinterpret_cast<float *>(&HalfOf(diff)), &Math::VectorUA4f(true)));
+        Physics::RigidBodyPrototype *rb =
+            Physics::MakeBoxBodyPrototype(&HalfOf(diff), &HalfOf(diff), &Math::VectorUA4f(true));
         rb->density = lifetime;
         rb->bodyType = (flagB == false);
         rb->collisionResponseEnabled = flagA;

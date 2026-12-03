@@ -177,7 +177,8 @@ bool Send(Message *message, MessageReceiver *receiver);
 } // namespace Messages
 
 // 0x004796B0: takes OnlineFeatures* in ecx (unused) and 0x1c-byte url by value
-void __fastcall OpenWebPage(OnlineFeatures *self, ECBase::ECString url);
+bool __stdcall OpenWebPage(ECBase::ECString url);
+typedef void(__fastcall *OpenWebPageFastFn)(OnlineFeatures *, ECBase::ECString);
 
 __forceinline void SendOnlineTelemetryLiteral(int a, int b, const ECBase::ECString &s, int d)
 {
@@ -480,7 +481,8 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToForgotPasswordMessa
     ECBase::ECString text(*LocString(0x61bbd).GetText());
     if (EclipseGame::Get() != 0)
     {
-        OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), ECBase::ECString(text));
+        reinterpret_cast<OpenWebPageFastFn>(&OpenWebPage)(EclipseGame::Get()->GetOnlineFeatures(),
+                                                          ECBase::ECString(text));
     }
     return true;
 }
@@ -760,7 +762,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToStoreMessage &messa
     {
         text.append(ECBase::ECString(L"?token=") + token);
     }
-    OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), ECBase::ECString(text));
+    reinterpret_cast<OpenWebPageFastFn>(&OpenWebPage)(EclipseGame::Get()->GetOnlineFeatures(), ECBase::ECString(text));
     return true;
 }
 
@@ -779,7 +781,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToOnlineProfileMessag
     }
     if (EclipseGame *game = EclipseGame::Get())
     {
-        OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), url);
+        reinterpret_cast<OpenWebPageFastFn>(&OpenWebPage)(EclipseGame::Get()->GetOnlineFeatures(), url);
         ECBase::ECString state(L"0");
         GUIScene *scene = Scene(SceneCommunityFeatures);
         if (scene && scene->shown)

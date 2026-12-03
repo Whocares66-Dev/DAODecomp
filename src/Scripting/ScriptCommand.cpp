@@ -3663,7 +3663,7 @@ int ScriptCommand::GetEffectProperty(int prop, int)
             result = obj->abilityId;
             break;
         case 0x25d:
-            result = ((Stub *)obj)->GetDword_0x3C();
+            result = obj->GetFlags();
             break;
         case 0x25f:
             result = obj->GetAnimation();
@@ -9848,8 +9848,7 @@ int ScriptCommand::GETCOMMANDQUEUESIZE(int, int)
     void *o = g_clientExoApp->GetObjectById(obj);
     if (o != 0)
     {
-        Stub *s = (Stub *)((char *)o + 0x2cc);
-        size = s->GetDword_0x8();
+        size = static_cast<CCObject *>(o)->commandQueue.GetSize();
     }
     return g_pVirtualMachine->StackPushInteger(size) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }

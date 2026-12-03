@@ -50,7 +50,7 @@ class IPartitionUmbraCommander : public Umbra::Commander
     __forceinline IPartitionUmbraCommander() : Umbra::Commander()
     {
         partition = 0;
-        reinterpret_cast<Stub *>(&partitionMask)->ClearDword_0x0();
+        reinterpret_cast<Graphics::IRenderableNode::Head *>(&partitionMask)->Graphics::IRenderableNode::Head::Head();
     }
     static void EnsureInstance();
     void MarkObjectInPartition(Graphics::IBaseObject *object);

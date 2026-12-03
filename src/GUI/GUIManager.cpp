@@ -23,8 +23,7 @@ static __forceinline GUI::ScreenRect ViewportRect(Eclipse::IGraphicsInternal *gr
 }
 
 extern CRules *g_rules;
-// The two initialization call sites use this folded nonthrowing stub.
-void __cdecl FUN_005BDCF0(int) throw();
+void __cdecl ProfileLoadTag(int) throw();
 
 namespace GUI
 {
@@ -36,10 +35,10 @@ GUI::GUIManager *GUI::GUIManager::Get()
 {
     if (s_instance == 0)
     {
-        FUN_005BDCF0(2);
+        ProfileLoadTag(2);
         GUIManager *p = new GUIManager();
         s_instance = p;
-        FUN_005BDCF0(2);
+        ProfileLoadTag(2);
     }
     return s_instance;
 }

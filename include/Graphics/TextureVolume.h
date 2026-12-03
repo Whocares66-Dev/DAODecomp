@@ -3,6 +3,14 @@
 
 namespace Graphics
 {
+struct LockedBox
+{
+    int RowPitch;
+    int SlicePitch;
+    void *pBits;
+    LockedBox(); // 0x0041CAF0 (folded Stub::ZeroDwords_0_4_8)
+};
+
 // 0x24 bytes. vftable 0x00AF8B64 (23 slots), the IMemoryFootprint table at +4
 // 0x00AF8B54; constructor 0x00554740.
 class TextureVolume : public TextureInternal

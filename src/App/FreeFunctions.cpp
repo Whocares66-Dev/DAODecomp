@@ -99,6 +99,8 @@ template <> int ECBase::ECDynArray<std::pair<int, int> >::IndexOf(const std::pai
 #include "World.h"
 #include "GraphicsDriver.h"
 #include "EclipseGame.h"
+#include "CClientExoApp.h"
+#include "SoundProjectMap.h"
 
 // FUNCTION: 0x00840D40
 int Console::Console::GetLineHeight()
@@ -138,6 +140,18 @@ __declspec(noinline) void EclipseGame::InitDebugHooks()
 {
 }
 
+// folded in the exe with Stub::ReturnTrue (0x004137C0)
+__declspec(noinline) bool CClientExoApp::InitGraphicsDriver()
+{
+    return true;
+}
+
+// folded in the exe with Stub::ReturnTrue (0x004137C0)
+__declspec(noinline) bool SoundProjectMap::Initialize()
+{
+    return true;
+}
+
 __declspec(noinline) int BuildVersion::GetBuildNumber() const
 {
     return buildNumber;
@@ -153,4 +167,12 @@ template <> __declspec(noinline) void *Core::ListQueue<void *>::PopFront() throw
         return value;
     }
     return defaultValue;
+}
+
+class Command;
+
+// folded in the exe with Stub::GetDword_0x8 (0x007B51E0)
+template <> __declspec(noinline) unsigned int Core::ListQueue<Command *>::GetSize() const
+{
+    return this->size();
 }

@@ -878,8 +878,7 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHea
             box.Right = width;
             box.Bottom = height;
             box.Back = depth;
-            D3DLOCKED_BOX locked;
-            reinterpret_cast<Stub *>(&locked)->ZeroDwords_0_4_8();
+            Graphics::LockedBox locked;
             texture->Lock(reinterpret_cast<unsigned>(const_cast<Graphics::GraphicsDriver *&>(device)), &box, &locked,
                           0);
             memcpy(locked.pBits, src, byteCount);

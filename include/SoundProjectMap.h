@@ -15,6 +15,7 @@ class SoundProjectMap
   public:
     SoundProjectMap();
     ~SoundProjectMap();
+    bool Initialize(); // 0x004137C0 (folded Stub::ReturnTrue)
     unsigned char LoadProject(void *name,
                               unsigned char precache);            // 0x005B9620: an ECString (size read at +0x14)
     unsigned char UnloadProject(void *name, unsigned char force); // 0x005B82A0

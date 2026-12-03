@@ -95,6 +95,7 @@ class CClientExoApp : public SmartData::SmartObject
     void SendLoadExternalSave(void *path); // 0x005D6060
 
     bool Initialize();                                                            // 0x005DB7F0
+    bool InitGraphicsDriver();                                                    // 0x004137C0 (folded ReturnTrue)
     bool InitializeGUISounds();                                                   // 0x005D44F0
     void ShutdownGame();                                                          // 0x005D7180
     bool FrameUpdate();                                                           // 0x005D7560

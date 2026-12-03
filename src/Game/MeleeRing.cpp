@@ -938,3 +938,10 @@ template <> void FixedArray<std::pair<unsigned int, float> >::Resize(unsigned in
 
 unsigned int MeleeRing::s_claimMarginPlaces = 1;
 float MeleeRing::s_standPointMinStep = 0.01f;
+
+// folded in the exe with Stub::SetFloatPair_0x1C (0x00586420)
+__declspec(noinline) void MeleeRing::SetDisabledArc(float start, float end)
+{
+    disabledStart = start;
+    disabledEnd = end;
+}

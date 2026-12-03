@@ -1440,8 +1440,7 @@ void CutscenePlayer::GetCameraView(void *outPosition, void *outOrientation, floa
     o[1] = viewOrientation.y;
     o[2] = viewOrientation.z;
     o[3] = viewOrientation.w;
-    Graphics::ICamera *cfg =
-        reinterpret_cast<Graphics::ICamera *>(reinterpret_cast<Stub *>(g_graphics->GetCurrentScene())->GetDword_0xC0());
+    Graphics::ICamera *cfg = reinterpret_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
     double fov = viewFov;
     *outFov = (float)(fov / cfg->GetAspectRatio());
 }
@@ -5948,7 +5947,7 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
 {
     ECBase::ECString name(ReadName(*reader, 0x1591));
     ECBase::ECDynArray<Renderer::FrameBufferEffect *> loaded(0);
-    Renderer::LoadFrameBufferEffects((void *)&name, &loaded);
+    Renderer::LoadFrameBufferEffects(name, &loaded);
     for (unsigned i = 0; i < loaded.size(); ++i)
     {
         Renderer::FrameBufferEffect *const *slot = loaded.RawFirst() + i;

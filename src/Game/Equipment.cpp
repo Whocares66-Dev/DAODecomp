@@ -516,8 +516,8 @@ Equipment::Equipment(CCCreature *ownerObj)
     int j = 0;
     do
     {
-        void *v = (void *)attr->Get();
-        reinterpret_cast<Stub *>(weaponSets.GetOrDefault(j))->SetDword_0x4(v);
+        unsigned int v = attr->Get();
+        weaponSets.GetOrDefault(j)->SetOwnerId(v);
         ++j;
     } while (j < 2);
 }

@@ -1432,3 +1432,8 @@ __declspec(noinline) ECBase::ECDynArray<AddInItem> *OfferManager::GetAddInItems(
 {
     return &addIns0;
 }
+
+__declspec(noinline) ECBase::ECDynArray<unsigned int> *OfferManager::GetU30()
+{
+    return &u30;
+}

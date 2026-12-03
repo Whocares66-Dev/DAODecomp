@@ -7,6 +7,7 @@
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/IPhysicsScene.h"
 #include "Physics/BoxShapePrototype.h"
+#include "Graphics/IRenderableNode.h"
 #include "Stub.h"
 #include "CSpeedWind.h"
 
@@ -294,7 +295,7 @@ GraphicsStructures::SpeedTreeInstance::SpeedTreeInstance(SpeedTreeModel *m, int 
       billboardFade(1), lod(0), branchLod(0), frondLod(0), physicsObject(0), physicsActor(0), simulatableNode(0),
       billboardId(0xffff)
 {
-    reinterpret_cast<Stub *>(field120)->ClearDword_0x0();
+    reinterpret_cast<Graphics::IRenderableNode::Head *>(field120)->Graphics::IRenderableNode::Head::Head();
     unsigned int counter = s_windCounter;
     slotIndex = counter % 5;
     (volatile float &)tint.x = 1.0;

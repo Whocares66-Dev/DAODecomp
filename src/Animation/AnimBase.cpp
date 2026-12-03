@@ -2664,7 +2664,7 @@ bool AnimBase::AddTree(const ECBase::ECString &tree, unsigned int flags)
                             {
                                 clip = *static_cast<ECBase::ECString *>(clips.At(i));
                                 clip.resize(clip.size() - 4);
-                                unsigned hash = GdaTables::GetAnimId(static_cast<ECBase::ECString *>(names.At(i)));
+                                unsigned hash = GdaTables::GetAnimId(*static_cast<ECBase::ECString *>(names.At(i)));
                                 if (loadGad)
                                     result &= this->CacheClipGad(&cache->gadByRow, clip, hash);
                                 if (loadEvents)

@@ -32,6 +32,7 @@ class OfferManager
                                  ECBase::ECString *out);               // 0x0049B7B0
     ECBase::ECDynArray<Offer> *GetOfferList();                         // 0x00497B60
     ECBase::ECDynArray<AddInItem> *GetAddInItems();                    // 0x004621C0 (Stub::GetDword_0x0 / &addIns0)
+    ECBase::ECDynArray<unsigned int> *GetU30();                        // 0x0050FC90 (Stub::GetAddress_0x30 / &u30)
     static ECBase::ECString GetOfferXmlText(TiXmlElement *xmlElement); // 0x0049B420
     void HandlePurchaseResponse(ECBase::ECString *response);           // 0x004A18D0
     void HandleWalletResponse(ECBase::ECString *responseText);         // 0x0049B5B0

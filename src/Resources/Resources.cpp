@@ -97,3 +97,8 @@ const wchar_t *Resources::s_coreRimNames[4] = {L"global.rim", L"designerscripts.
                                                L"globalvfx.rim"};
 int Resources::s_coreRimTags[4] = {5, 5, 2, 12};
 unsigned Resources::s_coreRimCount = 4;
+
+// folded in the exe with Stub::ClearDword_0x0 (0x00451780)
+__declspec(noinline) ResourceSlot::ResourceSlot() throw() : ptr(0)
+{
+}

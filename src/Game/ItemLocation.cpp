@@ -808,5 +808,11 @@ void ItemLocation::OnItemRemoved(void *)
 {
 }
 
+// folded in the exe with Stub::SetDword_0x4 (0x00837BF0)
+__declspec(noinline) void ItemLocation::SetOwnerId(unsigned int id)
+{
+    ownerId = id;
+}
+
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"

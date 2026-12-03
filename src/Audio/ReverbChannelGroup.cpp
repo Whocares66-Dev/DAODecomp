@@ -366,7 +366,7 @@ bool EclipsePrivate::ReverbChannelGroup::ReverbChannelGroup_SetPreset(const ECBa
 // exception cleanup releases the resource if semaphore construction fails.
 inline Resources::Resources()
 {
-    reinterpret_cast<Stub *>(this)->ClearDword_0x0();
+    reinterpret_cast<ResourceSlot *>(this)->ResourceSlot::ResourceSlot();
 }
 
 inline Resources::~Resources()

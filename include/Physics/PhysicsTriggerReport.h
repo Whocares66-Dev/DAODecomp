@@ -27,6 +27,7 @@ class PhysicsTriggerReport : public NxUserTriggerReport
     PhysicsTriggerReport(); // 0x00838DC0
     virtual void onTrigger(NxShape &triggerShape, NxShape &otherShape,
                            NxTriggerFlag status); // 0x00838EB0
+    void SetHandler(void *h);                     // 0x00837BF0 (folded Stub::SetDword_0x4)
     void *handler;                                // +0x04
 };
 } // namespace Physics

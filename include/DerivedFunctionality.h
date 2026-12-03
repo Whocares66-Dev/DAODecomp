@@ -12,6 +12,7 @@ class DerivedFunctionality
     DerivedFunctionality(void *stats, int linkIndex);
     DerivedFunctionality(void *source, void *stats);
     float Evaluate();
+    static float __cdecl Formula_Zero(CreatureProperties *properties); // 0x0083A430 (folded Stub::ReturnZeroFloat)
     static float Formula_Attack(CreatureProperties *volatile properties);
     static float Formula_Defense(CreatureProperties *volatile properties);
     static float Formula_ApBonus(CreatureProperties *volatile properties);

@@ -130,11 +130,19 @@ namespace Physics
 class IPhysicsControllerCapsule : public IPhysicsController
 {
 };
+class ControllerUserSlot
+{
+  public:
+    int unk00;
+    void *userObject;
+    void SetUserObject(void *obj); // 0x00837BF0 (folded Stub::SetDword_0x4)
+    void *GetUserObject();         // 0x00A222A0 (folded Stub::GetDword_0x4)
+};
 class Holder
 {
   public:
     int unk00;
-    Stub sub;
+    ControllerUserSlot sub;
 };
 class ActorUserData
 {

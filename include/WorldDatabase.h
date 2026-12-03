@@ -29,6 +29,7 @@ class WorldDatabase : public ECBase::ECHashMap<unsigned int, EC::WDObject *>
     };
 
     WorldDatabase();                        // 0x004D65A0
+    static void InitHooks();                // 0x005BDCF0 (folded no-op)
     static WorldDatabase *CreateInstance(); // 0x004C52E0
     static void DestroyInstance();          // 0x004C5360
     static WorldDatabase *Get();            // 0x004C5380

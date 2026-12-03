@@ -197,3 +197,8 @@ unsigned char Graphics::IRenderableNode::SetVectorParameter(void *, void *)
 {
     return 0;
 }
+
+// folded in the exe with Stub::ClearDword_0x0 (0x00451780)
+__declspec(noinline) Graphics::IRenderableNode::Head::Head() throw() : unk4(0)
+{
+}

@@ -94,19 +94,14 @@ DerivedFunctionality::DerivedFunctionality(void *source, void *stats)
     }
 }
 
-namespace Stub
-{
-float ReturnZeroFloat(CreatureProperties *);
-}
-
 // From src/Game/0x0079C5B0_DerivedFunctionality_Evaluate.cpp
 // FUNCTION: 0x0079C5B0
 float DerivedFunctionality::Evaluate()
 {
-    static void *s_engineLinkFunctions[12] = {(void *)&Stub::ReturnZeroFloat,
+    static void *s_engineLinkFunctions[12] = {(void *)&DerivedFunctionality::Formula_Zero,
                                               (void *)&DerivedFunctionality::Formula_Attack,
                                               (void *)&DerivedFunctionality::Formula_Defense,
-                                              (void *)&Stub::ReturnZeroFloat,
+                                              (void *)&DerivedFunctionality::Formula_Zero,
                                               (void *)&DerivedFunctionality::Formula_ApBonus,
                                               (void *)&DerivedFunctionality::Formula_SpellPower,
                                               (void *)&DerivedFunctionality::Formula_Health,
@@ -217,4 +212,10 @@ float __cdecl DerivedFunctionality::Formula_ResistancePhysical(void *properties)
     c = ((v[1] - 10.0) + (v[0] - 10.0)) + (c - 10.0);
     c = c * 0.5;
     return c;
+}
+
+// folded in the exe with Stub::ReturnZeroFloat (0x0083A430)
+__declspec(noinline) float __cdecl DerivedFunctionality::Formula_Zero(CreatureProperties *)
+{
+    return 0.0f;
 }

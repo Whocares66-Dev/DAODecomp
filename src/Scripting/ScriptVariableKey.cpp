@@ -39,8 +39,9 @@ bool ScriptVariableKey::NameEquals_wstring(ECBase::ECString *other)
 
 // The executable uses a void initializer with the key in ECX.
 // FUNCTION: 0x004E8750
-__declspec(noinline) void __fastcall Init(ScriptVariableKey *key, void *, void *table, wchar_t *name, int mode)
+__declspec(noinline) void ScriptVariableKey::Init(void *tableArg, wchar_t *name, int modeArg)
 {
+    ScriptVariableKey *key = this;
     int length = wcslen(name);
     if (!g_scriptVarNamePoolInit)
         ScriptVariableNames::RegisterWellKnown();
@@ -52,7 +53,7 @@ __declspec(noinline) void __fastcall Init(ScriptVariableKey *key, void *, void *
         return;
     }
 
-    key->table = (ScriptVariableNames *)table;
+    key->table = (ScriptVariableNames *)tableArg;
     unsigned bucket = Crc32Wide(name, length);
     NameTable *inst = reinterpret_cast<NameTable *>(key->table);
     if (!inst)
@@ -65,7 +66,7 @@ __declspec(noinline) void __fastcall Init(ScriptVariableKey *key, void *, void *
         if (reinterpret_cast<ScriptVariableNames::Entry *>(e)->NameEquals_wcharptr((unsigned short *)name) != false)
         {
             key->mode = e->id;
-            if (mode == 2)
+            if (modeArg == 2)
             {
                 ::ECBase::ECString *str = reinterpret_cast< ::ECBase::ECString *>(&e->name);
                 str->Assign(name);
@@ -76,14 +77,14 @@ __declspec(noinline) void __fastcall Init(ScriptVariableKey *key, void *, void *
         e = e->next;
     }
 
-    if (!mode)
+    if (!modeArg)
     {
         key->mode = 0;
         return;
     }
 
-    mode = 0;
-    inst->entries.push_back(*(NameEntry **)&mode);
+    modeArg = 0;
+    inst->entries.push_back(*(NameEntry **)&modeArg);
     key->mode = inst->entries.size() - 1;
     e = reinterpret_cast<NameEntry *>(ScriptVariableNames::CreateEntry(
         key->table, name, key->mode, reinterpret_cast<ScriptVariableNames::Entry *>(inst->buckets[bucket])));
@@ -91,17 +92,12 @@ __declspec(noinline) void __fastcall Init(ScriptVariableKey *key, void *, void *
     inst->entries[key->mode] = e;
 }
 
-ScriptVariableKey::ScriptVariableKey(void *table, wchar_t *name, int mode)
-{
-    Init(this, 0, table, name, mode);
-}
-
 // From src/Scripting/0x004E8960_ScriptVariableKey_ScriptVariableKey_wstring.cpp
 // FUNCTION: 0x004E8960
 void *ScriptVariableKey::ScriptVariableKey_wstring(void *table, ECBase::ECString *name_wstring, int mode)
 {
     wchar_t *name = const_cast<wchar_t *>(name_wstring->c_str());
-    this->ScriptVariableKey::ScriptVariableKey(table, name, mode);
+    Init(table, name, mode);
     return this;
 }
 

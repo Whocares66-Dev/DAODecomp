@@ -43,7 +43,9 @@ extern "C" unsigned long __stdcall GetTickCount();
 #include "SmartData/Attribute.h"
 #include "CCModule.h"
 #include "CCItem.h"
+#pragma inline_depth(8)
 #include "AttachRuneToItemMessage.h" // verified class header (tools/adopt.py)
+#pragma inline_depth(1)
 #include "CCObject.h"
 #include "CCCreature.h"
 #include "CCCombatData.h"
@@ -1835,6 +1837,7 @@ int ScriptCommand::GETCURRENTSCRIPTRESOURCE(int, int)
 }
 
 // From src/Scripting/0x00654E40_ScriptCommand_ADDITEMSUBITEM.cpp
+#pragma inline_depth(8)
 // FUNCTION: 0x00654E40
 int ScriptCommand::ADDITEMSUBITEM(int, int)
 {
@@ -1857,6 +1860,7 @@ int ScriptCommand::ADDITEMSUBITEM(int, int)
     }
     return 0;
 }
+#pragma inline_depth(1)
 
 // From src/Scripting/0x00655000_ScriptCommand_GetAreaOrAttackTarget.cpp
 // FUNCTION: 0x00655000

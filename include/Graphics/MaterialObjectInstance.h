@@ -155,10 +155,11 @@ class MaterialObjectInstance : public IMemoryFootprint
         SetParameter(*static_cast<const ECBase::ECString *>(name), *static_cast<const Math::VectorUA4f *>(value),
                      byRef != 0);
     }
-    void SetLightmapOffsetAndScale(void *value); // 0x004F4760
-    void SetMaterialObject(void *objectHandle);  // 0x004F49B0
-    void ClearParameters();                      // 0x004F4A60
-    void *GetVector4ArrayParameter(void *name);  // 0x004F41D0
+    void SetLightmapOffsetAndScale(void *value);                           // 0x004F4760
+    void SetMaterialObject(void *objectHandle);                            // 0x004F49B0
+    Multithreading::SynchSafePointer<MaterialObject> *GetMaterialObject(); // 0x006EF100 (folded Stub::GetAddress_0x4)
+    void ClearParameters();                                                // 0x004F4A60
+    void *GetVector4ArrayParameter(void *name);                            // 0x004F41D0
     void SetVector4ArrayParameter(void *name, void *values,
                                   bool byReference); // 0x004F4780
     bool RenderPasses(void *p1, void *p2, void *p3, MaterialPass *pass,

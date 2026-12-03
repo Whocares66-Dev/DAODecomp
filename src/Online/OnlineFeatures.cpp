@@ -4953,7 +4953,8 @@ void __cdecl FUN_00A084D0(void *p, size_t size);
 } // namespace OC3Ent
 void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
 void FUN_0042C2D0();
-int FUN_0042ECA0(int, int, int, int, int);
+Fesl::TitleParametersImpl *FUN_0042ECA0(const char *sku, const char *version, const char *clientString, int port,
+                                        int environment);
 
 extern ECString g_emptyString;
 extern Fesl::LegacyCommand DAT_00BF19E4;
@@ -5064,9 +5065,8 @@ bool OnlineFeatures::Initialize(void *locale)
             str6C74 = sku;
     }
 
-    Fesl::TitleParametersImpl *title = reinterpret_cast<Fesl::TitleParametersImpl *>(
-        FUN_0042ECA0(reinterpret_cast<int>("134835"), reinterpret_cast<int>("1.0"),
-                     reinterpret_cast<int>("dragonage-pc"), 0x46a1, textTable.entries[1].WideToLongSigned()));
+    Fesl::TitleParametersImpl *title =
+        FUN_0042ECA0("134835", "1.0", "dragonage-pc", 0x46a1, textTable.entries[1].WideToLongSigned());
     Registrar(title)->RegisterTelemetryManager();
     if (achievementsEnabled)
     {

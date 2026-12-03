@@ -10,7 +10,7 @@ class ScriptVariableKey
     __forceinline ScriptVariableKey() : table(0)
     {
     }
-    ScriptVariableKey(void *table, wchar_t *name, int mode);
+    void Init(void *table, wchar_t *name, int mode);
     void *ScriptVariableKey_wstring(void *table, ECBase::ECString *name_wstring, int mode);
     ECBase::ECString GetName();
     ECBase::ECString GetName() const;

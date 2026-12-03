@@ -2166,7 +2166,7 @@ int CClientExoApp::LoadModuleResources(const ECBase::ECString & /*moduleName*/)
 {
     if (this->graphicsDriver == 0)
     {
-        reinterpret_cast<Stub *>(this)->ReturnTrue();
+        this->InitGraphicsDriver();
         this->graphicsDriver = new GraphicsDriver();
     }
     if (this->projectileManager == 0)

@@ -106,7 +106,6 @@ extern unsigned char g_effectPassFlag;
 void __cdecl SetEffectPassFlag();
 void __cdecl ClearEffectPassFlag();
 void *__cdecl ResolveCamera(void *node);
-int __cdecl LoadFrameBufferEffects(void *fileName, void *effectsOut);
 int __cdecl LoadFrameBufferEffects(const ECBase::ECString &fileName, void *effectsOut);
 FrameBufferEffect *LoadFBEffectFromGFF(void *gffStruct);
 extern ECBase::ECDynArray<unsigned int> *s_pendingFBEffectRequests;

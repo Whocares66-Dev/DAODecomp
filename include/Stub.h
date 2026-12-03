@@ -19,11 +19,6 @@ class Stub
     static GraphicsStructures::GraphicsStructuresManager *GraphicsStructuresManager_Get_0x555810();
     // 0x00403C70: lea eax, [ecx + 0xc]; ret
     void *GetAddress_0xC();
-    // 0x004137C0: mov al, 1; ret
-    bool ReturnTrue();
-    // 0x0041CAF0: mov eax, ecx; xor ecx, ecx; mov dword ptr [eax], ecx; mov dword
-    // ptr [eax + 4], ecx
-    void ZeroDwords_0_4_8();
     // 0x0041CD70: mov eax, dword ptr [esp + 4]; mov dword ptr [ecx + 8], eax; ret
     // 4
     void SetDword_0x8(int);
@@ -33,10 +28,6 @@ class Stub
     void *GetDword_0x14();
     // 0x0041FCE0: xor eax, eax; cmp dword ptr [ecx + 0x20], eax; setne al; ret
     bool IsDwordSet_0x20();
-    // 0x00423ED0: mov eax, dword ptr [esp + 4]; mov dword ptr [ecx + 0xc], eax;
-    // ret 4
-    void SetDword_0xC(int);
-    void SetDword_0xC(void *);
     // 0x00423EE0: mov eax, dword ptr [esp + 4]; mov dword ptr [ecx + 0x10], eax;
     // ret 4
     void SetDword_0x10(int);
@@ -50,8 +41,6 @@ class Stub
     void *GetDword_0xD0();
     // 0x00442940: mov eax, dword ptr [ecx]; mov edx, dword ptr [eax + 4]; jmp edx
     void TailCallVirtual_0x4();
-    // 0x00451780: mov eax, ecx; mov dword ptr [eax], 0; ret
-    void *ClearDword_0x0() throw();
     static int __cdecl ReturnMaxInt();
     // 0x00455850: ret 4
     void NoOp_4(const char *);
@@ -62,8 +51,6 @@ class Stub
     void Destroy_Map_WString_0xC_Handle_0x28();
     // 0x004621C0: mov eax, dword ptr [ecx]; ret
     void *GetDword_0x0();
-    // 0x00478290: fld dword ptr [ecx + 0xc]; ret
-    float GetFloat_0xC();
     // 0x004C4E10: mov eax, dword ptr [esp + 4]; mov eax, dword ptr [eax + 4];
     // ret 4 (TaskPriorityMap::Remove 0x004BCC80 calls it on a zeroed local byte)
     unsigned int GetDword_0x4_OfArg(const void *); // 0x004C4E10
@@ -80,12 +67,8 @@ class Stub
     // ret 4
     void SetDword_0x18(int);
     void SetDword_0x18(void *);
-    // 0x004F6A90: mov eax, dword ptr [ecx + 0x3c]; ret
-    int GetDword_0x3C();
     // 0x00506E30: mov al, byte ptr [ecx + 0x20]; ret
     unsigned char GetByte_0x20();
-    // 0x0050FC90: lea eax, [ecx + 0x30]; ret
-    void GetAddress_0x30();
     // 0x00533880: sub esp, 0x14; mov eax, dword ptr [esp + 0x18]; mov edx, dword
     // ptr [eax]; mov eax, dword p
     bool MapIntIntInsert(const int &, const int &);
@@ -116,9 +99,6 @@ class Stub
     void *GetAddress_0x1C();
     // 0x0057F630: add ecx, 0x1c; jmp 0x4c2ab0
     void *AssignWString_0x1C(const void *);
-    // 0x00586420: fld dword ptr [esp + 4]; fstp dword ptr [ecx + 0x1c]; fld dword
-    // ptr [esp + 8]; fstp dword
-    void SetFloatPair_0x1C(float, float);
     // 0x005BDE60: fld dword ptr [esp + 4]; fstp dword ptr [ecx + 0x10]; fld dword
     // ptr [esp + 8]; fstp dword
     void SetFloatPair_0x10(float, float);
@@ -148,24 +128,16 @@ class Stub
     // 0x006C5280: mov eax, dword ptr [esp + 4]; fld dword ptr [ecx + 0xf0]; fstp
     // dword ptr [eax]; fld dword
     float *GetVector3_0xF0(float *);
-    // 0x006EF100: lea eax, [ecx + 4]; ret
-    void *GetAddress_0x4();
     // 0x00747B90: mov eax, dword ptr [esp + 4]; mov dword ptr [ecx + 0x30], eax;
     // ret 4
     void SetDword_0x30(unsigned int);
     // 0x0079AF30: mov eax, ecx; ret
     void *ReturnThis();
-    // 0x007B51E0: mov eax, dword ptr [ecx + 8]; ret
-    unsigned int GetDword_0x8();
     // 0x007CD350: mov byte ptr [ecx + 0x84], 0; ret
     void ClearByte_0x84();
     // 0x007E9840: push esi; mov esi, ecx; mov eax, dword ptr [esi + 0xc]; test
     // eax, eax
     void FreeBuffer_0xC();
-    // 0x00837BF0: mov eax, dword ptr [esp + 4]; mov dword ptr [ecx + 4], eax; ret
-    // 4
-    void SetDword_0x4(int);
-    void SetDword_0x4(void *);
     // 0x00844F90: mov eax, dword ptr [ecx + 0xac]; ret
     int GetDword_0xAC();
     // 0x00844FA0: mov eax, dword ptr [ecx + 0xa0]; ret
@@ -173,8 +145,6 @@ class Stub
     // 0x00868040: mov eax, dword ptr [ecx]; mov eax, dword ptr [eax + 0xc]; jmp
     // eax
     void TailCallVirtual_0xC(void *);
-    // 0x0086E0F0: mov eax, dword ptr [ecx + 0xc0]; ret
-    void *GetDword_0xC0();
     // 0x0087DE40: lea eax, [ecx + 0x150]; ret
     void *GetAddress_0x150();
     // 0x00880550: mov edx, dword ptr [ecx]; mov eax, dword ptr [esp + 4]; mov
@@ -189,16 +159,12 @@ class Stub
     // 0x008C9290: mov eax, ecx; mov ecx, dword ptr [esp + 4]; mov dword ptr
     // [eax], ecx; ret 4
     void *SetDword_0x0(unsigned int);
-    // 0x0091FC50: xor al, al; ret 4
-    bool ReturnFalse_4(void *);
     // 0x009601A0: mov eax, dword ptr [ecx + 0x20]; ret
     unsigned int GetDword_0x20();
     // 0x00A12A40: mov eax, ecx; mov ecx, dword ptr [esp + 4]; mov edx, dword ptr
     // [ecx]; mov dword ptr [eax],
     int *CopyDword(int);
     void *CopyDword(const unsigned int *);
-    // 0x00A222A0: mov eax, dword ptr [ecx + 4]; ret
-    void *GetDword_0x4();
     // 0x00A2CFF0: mov eax, ecx; xor ecx, ecx; mov dword ptr [eax], ecx; mov dword
     // ptr [eax + 4], ecx
     Stub *ClearFiveDwords();

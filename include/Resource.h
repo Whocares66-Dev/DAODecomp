@@ -18,6 +18,11 @@ namespace ECBase
 class ECString;
 }
 class Resource;
+struct ResourceSlot
+{
+    Resource *ptr;
+    ResourceSlot() throw(); // 0x00451780 (folded Stub::ClearDword_0x0)
+};
 
 // What Resource::RegisterProcessor (0x004E6FC0) stores per file extension;
 // TexManager registers one for its textures (0x008470B0). Slots read from their

@@ -157,3 +157,9 @@ void EC::WDObject::IncrementRefCount()
 {
     ++refCount;
 }
+
+// folded in the exe with Stub::SetDword_0xC (0x00423ED0)
+void EC::GameObjectProxy::SetObject(void *obj)
+{
+    unkC = static_cast<TypedObject *>(obj);
+}

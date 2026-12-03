@@ -131,8 +131,7 @@ void *TexManager::CreateCompressedVolumeTextureFromDDS(const DDSFileHeader *head
     if (!created)
         return 0;
 
-    D3DLOCKED_BOX locked;
-    reinterpret_cast<Stub *>(&locked)->ZeroDwords_0_4_8();
+    Graphics::LockedBox locked;
     D3DBOX box;
     volatile unsigned level = 0;
     unsigned nextLevel = 0;

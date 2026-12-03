@@ -527,7 +527,7 @@ bool VfxManager::HandleAnimationEvent(void *event)
     switch (*(int *)event)
     {
     case 8:
-        handled = ((Stub *)this)->ReturnFalse_4(event);
+        handled = OnAnimationEvent8(event);
         break;
     case 0xd:
         handled = DestroyEffectIfFinished(event);
@@ -786,4 +786,10 @@ void VfxManager::FinishPlacement(void **effectHolder, unsigned int ownerId, bool
 remove:
     list44.RemoveValue(*reinterpret_cast<CCVisualEffect **>(effectHolder));
     pool.Release(reinterpret_cast<CCVisualEffect **>(effectHolder));
+}
+
+// folded in the exe with Stub::ReturnFalse_4 (0x0091FC50)
+__declspec(noinline) bool VfxManager::OnAnimationEvent8(void *)
+{
+    return false;
 }

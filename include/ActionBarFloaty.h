@@ -1,13 +1,12 @@
 #pragma once
 class FloatySource;
 #include "Floaty.h"
-#include "Stub.h"
+#include "SmartData/Attribute.h"
 class FloatyData
 {
   public:
     int pad0;
-    Stub value;
-    int pad8[3];
+    SmartData::Attribute<float> value;
     bool flag;
 };
 #define V10(n)                                                                                                         \

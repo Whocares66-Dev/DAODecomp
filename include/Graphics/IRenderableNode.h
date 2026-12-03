@@ -87,12 +87,9 @@ class IRenderableNode
 
     struct Head
     { // +4: the umbra partition mark's first word, cleared by
-      // folded clear dword 0x0
+      // folded clear dword 0x0 (0x00451780)
         unsigned unk4;
-        __forceinline Head() throw()
-        {
-            reinterpret_cast<Stub *>(this)->ClearDword_0x0();
-        }
+        Head() throw();
     } data; // +4
     unsigned unk8;
     int stamp;                              // +0xC (-1)

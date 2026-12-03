@@ -175,7 +175,7 @@ void Physics::PhysicsControllerBox::SetUserObject(void *userObject)
     scene->mutex.Lock(-1);
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
-    ((IPhysicsControllerShape *)shape)->GetUserData()->sub.SetDword_0x4(userObject);
+    ((IPhysicsControllerShape *)shape)->GetUserData()->sub.SetUserObject(userObject);
     PhysicsScene *sc = scene;
     mgr = Physics::PhysicsManager::Get();
     mgr->Unlock();
@@ -188,7 +188,7 @@ void *Physics::PhysicsControllerBox::GetUserObject()
     Physics::PhysicsManager *mgr = Physics::PhysicsManager::Get();
     mgr->Lock(1);
     Holder *h = ((IPhysicsControllerShape *)shape)->GetUserData();
-    void *result = h->sub.GetDword_0x4();
+    void *result = h->sub.GetUserObject();
     PhysicsScene *s = scene;
     Physics::PhysicsManager *mgr2 = Physics::PhysicsManager::Get();
     mgr2->Unlock();
