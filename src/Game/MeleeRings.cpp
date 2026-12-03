@@ -236,3 +236,5 @@ unsigned char MeleeRings::ClaimNearest(void *out, unsigned int attackerId, void 
     }
     return 0;
 }
+
+std::pair<unsigned, float> MeleeRings::s_emptyEdgeKey;

@@ -111,3 +111,5 @@ DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Erase(Iterator &i
     }
     return result;
 }
+
+GuiMovieEntry Eclipse::IGraphicsInternal::s_nullMixGuiMovie;

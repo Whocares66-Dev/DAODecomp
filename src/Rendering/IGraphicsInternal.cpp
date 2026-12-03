@@ -1368,7 +1368,7 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
 {
     static int s_scenesRendered;
     unsigned char fbFlagSaved;
-    unsigned char frameEffectsSaved;
+    bool frameEffectsSaved;
     unsigned char dat1ead4Saved;
     bool shadowsWere;
     bool scenesFlag;

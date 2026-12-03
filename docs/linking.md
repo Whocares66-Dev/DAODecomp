@@ -134,3 +134,24 @@ exe address (an absolute symbol of the gap object), code (.text) or data (other 
 linked objects whose relocations refer to it. Calls to such a symbol give LNK2016; data references (DIR32) link
 silently and are just as fatal at run time. `--strict` links without `/FORCE` and fails, listing them, while any
 remain; a success runs the post-link steps and writes `build/final/DAOrigins.exe`.
+
+## 4. The compiler-produced-code gate
+
+daocheck and the measuring link verify only annotated functions. `python tools/link/codegate.py` measures the rest in one
+run, from `code_coverage.py`'s pairing (`build/exe/code_pairs.jsonl`, `code_coverage.json`) and the decisions exefill
+makes in `custom_exe.make_plan` (the plan `custom_exe.py build` links); it needs the measurements of `custom_exe.py
+extract` (`--refresh` reruns the pairing). It writes `build/exe/codegate.json` and `codegate-lists.json`:
+
+- per kind of code the compiler produced (template instance, deleting destructor, EH funclet and handler stub,
+  initializer/atexit, thunk, other C++ function, CRT/library code): functions of ours identical / differs / no exe
+  address;
+- likely mis-pairings, kept apart and not counted as code errors: one exe address paired with several of ours whose bytes
+  differ from each other, and one function of ours with several exe candidates none identical (list in
+  `codegate-lists.json`);
+- the redirected definitions (our definition differs from the exe's, so the custom exe uses the exe's copy), by category;
+- the exe-filled bytes the custom exe needs, code (.text) and data.
+
+`--check` compares with `dev/codegate-baseline.json` and exits 1, listing what got worse: any kind's identical count
+dropped, a redirected definition was added, or the needed exe-filled code or data bytes grew. `--update` raises the
+baseline to the current numbers (refused while `--check` fails; `--force` overrides). A run takes about 45 s on top of
+the measurements.

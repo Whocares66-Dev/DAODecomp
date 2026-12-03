@@ -82,9 +82,7 @@ static __forceinline void AssignTemplateName(ECBase::ECString &destination, ECBa
 #include "CCTriggerAudioReverb.h"
 #include "ECBase/ECString.h"
 
-extern unsigned int DAT_00c34aa0;
-
-extern unsigned int DAT_00C34AA0[];
+unsigned int DAT_00c34aa0; // the out-of-range id the triggers' lookups return
 
 #include "CCSoundObjectPannable.h"
 #pragma intrinsic(_WriteBarrier)

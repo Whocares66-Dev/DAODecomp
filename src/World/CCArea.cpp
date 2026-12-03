@@ -5315,3 +5315,5 @@ void CCArea::SetEventEnabled(int event, int enable)
     else
         disabledEvents.erase(event);
 }
+
+PooledVfx CCArea::s_emptyPooledVfx;

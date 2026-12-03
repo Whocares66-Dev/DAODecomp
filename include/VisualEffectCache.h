@@ -10,6 +10,9 @@
 class VisualEffectCache : public TwoDimArrayCache
 {
   public:
+    VisualEffectCache() : TwoDimArrayCache(50)
+    {
+    }
     class VisualEffectEntry : public TwoDimArrayCache::Entry
     {
       public:

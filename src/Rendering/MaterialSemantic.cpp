@@ -496,3 +496,5 @@ bool Graphics::MaterialSemantic::IsValid()
 {
     return isValid;
 }
+
+WStringMap<int> Graphics::MaterialSemantic::s_idsByName(-1);

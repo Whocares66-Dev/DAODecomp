@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUICursorScrollDownMessage::s_classInfo = {-1, 0};
+unsigned int GUICursorScrollDownMessage::GetType::s_guard;
 
 // From src/Messaging/0x00772260_GUICursorScrollDownMessage_GetType.cpp
 // FUNCTION: 0x00772260

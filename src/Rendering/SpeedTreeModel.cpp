@@ -2004,3 +2004,5 @@ bool SpeedTreeModel::SetupMaterials()
     return true;
 }
 } // namespace GraphicsStructures
+
+int GraphicsStructures::SpeedTreeModel::s_instanceCount;

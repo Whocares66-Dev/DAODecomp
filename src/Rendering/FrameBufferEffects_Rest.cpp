@@ -583,7 +583,7 @@ void ::Renderer::FrameBufferEffects::Shutdown()
     g_loadedFrameBufferEffects.DeleteAll();
     ECBase::ECDynArray<unsigned int> *p = ::Renderer::s_pendingFBEffectRequests;
     delete p;
-    ::Renderer::s_sharedTargets.clear();
+    ::Renderer::s_sharedTargets.map.clear();
     g_loadedFrameBufferEffects.DeleteAll();
     g_screenFrameBufferEffects.DeleteAll();
     ::Renderer::g_areaColorCurveTexture = static_cast<void *>(0);
@@ -702,7 +702,7 @@ void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSaf
 {
     if (handle->target != 0)
     {
-        Multithreading::SynchSafePointer<int> &entry = s_sharedTargets[name];
+        Multithreading::SynchSafePointer<int> &entry = s_sharedTargets.map[name];
         entry = *handle;
     }
 }
@@ -710,7 +710,7 @@ void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSaf
 // FUNCTION: 0x00458E80
 Multithreading::SynchSafePointer<int> &GetSharedTarget(const ECBase::ECString &name)
 {
-    return s_sharedTargets[name];
+    return s_sharedTargets.map[name];
 }
 
 } // namespace Renderer
@@ -723,6 +723,9 @@ void *Renderer::FrameBufferEffects::s_fullScreenQuadVertexBuffer;
 Renderer::FBRenderTargetResource **Renderer::FrameBufferEffects::s_preallocatedResources;
 ECBase::ECDynArray<unsigned int> *Renderer::s_pendingFBEffectRequests;
 
+WStringMap<Multithreading::SynchSafePointer<int> > Renderer::s_sharedTargets(Multithreading::SynchSafePointer<int>(0));
 Renderer::FrameBufferEffects g_loadedFrameBufferEffects(3);
 Renderer::FrameBufferEffects g_screenFrameBufferEffects(3);
 ECBase::ECDynArray<void *> g_autoClearResources(0);
+Multithreading::SynchSafePointer<void> Renderer::g_areaColorCurveTexture(0);
+Multithreading::SynchSafePointer<void> Renderer::g_defaultColorCurveTexture(0);

@@ -30,6 +30,7 @@ Not every agent launched in this repository is decompiling a single function. Re
    - Never drop or duplicate an existing `// FUNCTION: 0x...` annotation (use `inline __declspec(noinline)` for COMDAT bodies/specializations shared across TUs so `LNK4006` duplicates stay at zero).
    - Format modified C++ files with Microsoft `clang-format` (`--style=file`).
    - Run `python tools/lint.py --strict` — must report **0 hard violations, 0 consolidated stand-ins, 0 header stand-ins**.
+   - Run `python tools/link/codegate.py --check` before merging: compiler-produced code (templates, deleting destructors, EH funclets, initializers) and the custom exe's redirected/exe-filled counts must not get worse than `dev/codegate-baseline.json` (`--update` raises the baseline; `docs/linking.md`).
 4. **Parallel Safety & Git Hygiene:**
    - Worker agents operating in the shared workspace only edit `scratch/<ADDR>/` (test header changes via `scratch/<ADDR>/include/` + `tools/job_daocheck.py` and emit `scratch/<ADDR>/header_needed.patch`).
    - Multi-file consolidation/link-fix agents run in isolated git worktrees and export patches; the coordinator merges, verifies, commits, and pushes. Never `git add .` blindly — always stage explicit paths (`include/`, `src/`, `docs/`, etc.).

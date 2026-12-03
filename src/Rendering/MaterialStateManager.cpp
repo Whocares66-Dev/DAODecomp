@@ -16,9 +16,7 @@ extern "C" void *memset(void *dst, int value, unsigned int count);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-extern int DAT_00C31024;
-
-extern int DAT_00C31040;
+static const ECBase::ECString s_fileExtension(L".xml");
 
 struct EightByteElement
 {
@@ -105,8 +103,8 @@ void Graphics::MaterialStateManager::GetMemoryFootprint(int *main, int *other)
     *main = 0;
     *other = 0;
     *main = *main + 0x5f4;
-    *main = *main + DAT_00C31024 * 2;
-    *main = *main + DAT_00C31040 * 2;
+    *main = *main + s_fileExtension.size() * 2;
+    *main = *main + s_defaultStateName.size() * 2;
     unsigned count =
         (IMemoryFootprint_data.RawFirst() == 0)
             ? 0
@@ -314,7 +312,6 @@ void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 extern const unsigned int DAT_00AF046C;
 
-static const ECBase::ECString s_fileExtension(L".xml");
 
 // FUNCTION: 0x004FC720
 Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateManager::Load(ECBase::ECString *name,

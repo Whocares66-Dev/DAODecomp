@@ -211,11 +211,13 @@ def exe_sections():
     return lambda addr: next((name for name, lo, hi in spans if lo <= addr < hi), '?')
 
 
-def prepare(a, outdir, only_exports=None, exe_vftables=True):
+def prepare(a, outdir, only_exports=None, exe_vftables=True, libraries=None):
     """The part of the plain link that both the measuring and the final link share: the objects with symbols renamed
     by address (outdir/objs2), the gap object, the libraries. only_exports: when given, an /EXPORT directive for a
     name outside it is dropped from every object (the final link: the exe's export table). exe_vftables False: our
-    vftables stay ours (the final link; the measuring link points them at the exe's tables). Returns a dict."""
+    vftables stay ours (the final link; the measuring link points them at the exe's tables). libraries: (libs,
+    syslibs) to link instead of linklib.libraries() (the custom exe: import libraries only, so a reference to a C
+    runtime or third-party library name is bound to its exe address like any other). Returns a dict."""
     t0 = time.time()
     outdir.mkdir(parents=True, exist_ok=True)
     plain = load_manifest('plain')
@@ -229,7 +231,7 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True):
     at_addr = {}
     for src, addr, sym, r in funcs:
         at_addr.setdefault(addr, sym)
-    libs, syslibs, missing = L.libraries()
+    libs, syslibs, missing = libraries + ([],) if libraries else L.libraries()
     libsyms = L.library_symbols(libs, syslibs)
     print('[plain] %d objects, %d annotated functions; %d libraries + %d system (missing: %s); %d library symbols' % (
         len(srcs), len(funcs), len(libs), len(syslibs), missing, len(libsyms)), flush=True)

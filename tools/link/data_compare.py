@@ -490,13 +490,18 @@ def measure_objects(a):
             bounds.append((n, st, lo, max(lo, nxt), v))
         for n, st, lo, hi, v in bounds:
             cat = category(n, u['sec'], u['bss'])
-            it = dict(name=n, obj=u['src'], section=u['sec'], category=cat, size=hi - lo, external=st == 2,
+            it = dict(name=n, obj=u['src'], section=u['sec'], idx=u['idx'], offset=lo, value=v, category=cat,
+                      size=hi - lo, external=st == 2,
                       copies=1 + copies.get(u['key'], 0), copies_differ=len(variants.get(u['key'], ())))
             r, bb = r0, b
+            # direct: the symbol's own address is proven (a COMDAT is placed by its own name); otherwise only its
+            # section's layout places it, next to a neighbour that is
+            it['direct'] = u['key'][0] == 'C'
             if u['key'][0] == 'S':
                 # a symbol of a non-COMDAT section with its own exe address: compared there; the section's layout
                 # (the order and padding of the unit's globals) differs from the exe's when that is not base + offset
                 own = sp.local.get((u['src'], n)) if st != 2 else sp.name.get(n)
+                it['direct'] = bool(own)
                 if own and (b is None or own[0] != b[0] + v):
                     bb = (own[0] - v, own[1])
                     r = compare_unit(sp, u, bb[0])
@@ -620,6 +625,48 @@ class Map:
         return seg.count(0)
 
 
+def pe_structures(pe, img):
+    """The exe's PE directory structures in .rdata/.data: [(address, size, inventory kind, what)]. what: 'iat', 'import'
+    (descriptors, lookup tables, hint/name entries, DLL names), 'export', 'debug' (directory and its data): what the
+    linker writes; 'tls', 'tls callbacks', 'tls index', 'load config', 'safeseh': the C runtime's own data the
+    directories point at. pe: pefile.PE (fast_load), img: coff.Pe of the same file."""
+    base = pe.OPTIONAL_HEADER.ImageBase
+    dd = pe.OPTIONAL_HEADER.DATA_DIRECTORY
+    imp, dbg, rt = 'PE: import directory/IAT', 'PE: debug/TLS/load config', 'PE: export directory'
+    out = [(base + dd[12].VirtualAddress, dd[12].Size, imp, 'iat'), (base + dd[1].VirtualAddress, dd[1].Size, imp, 'import'),
+           (base + dd[0].VirtualAddress, dd[0].Size, rt, 'export')]
+
+    def dw(addr):
+        return struct.unpack('<I', img.read(addr, 4))[0]
+    pe.parse_data_directories(directories=[1, 6, 9, 10])
+    for e in getattr(pe, 'DIRECTORY_ENTRY_IMPORT', []):
+        d = e.struct
+        out.append((base + d.Name, len(e.dll) + 1, imp, 'import'))
+        out.append((base + d.OriginalFirstThunk, 4 * (len(e.imports) + 1), imp, 'import'))
+        for k in range(len(e.imports)):  # the lookup table's hint/name entries
+            hn = dw(base + d.OriginalFirstThunk + 4 * k)
+            if hn and not hn & 0x80000000:
+                nl = img.read(base + hn + 2, 256).index(b'\0')
+                out.append((base + hn, 2 + nl + 1 + (nl + 1) % 2, imp, 'import'))
+    out.append((base + dd[6].VirtualAddress, dd[6].Size, dbg, 'debug'))
+    for d in getattr(pe, 'DIRECTORY_ENTRY_DEBUG', []):
+        out.append((base + d.struct.AddressOfRawData, d.struct.SizeOfData, dbg, 'debug'))
+    out.append((base + dd[9].VirtualAddress, dd[9].Size, dbg, 'tls'))
+    out.append((base + dd[10].VirtualAddress, dd[10].Size, dbg, 'load config'))
+    lc = getattr(pe, 'DIRECTORY_ENTRY_LOAD_CONFIG', None)
+    if lc is not None and getattr(lc.struct, 'SEHandlerTable', 0):
+        out.append((lc.struct.SEHandlerTable, 4 * lc.struct.SEHandlerCount, dbg, 'safeseh'))
+    tls = getattr(pe, 'DIRECTORY_ENTRY_TLS', None)
+    if tls is not None and tls.struct.AddressOfCallBacks:
+        p = tls.struct.AddressOfCallBacks
+        k = 0
+        while dw(p + 4 * k):
+            k += 1
+        out.append((p, 4 * (k + 1), dbg, 'tls callbacks'))
+        out.append((tls.struct.AddressOfIndex, 4, dbg, 'tls index'))
+    return [r for r in out if r[1] > 0]
+
+
 def inventory(placed, undefined):
     import pefile
     exe = L.daodb.EXE
@@ -656,36 +703,8 @@ def inventory(placed, undefined):
     is_text = lambda v: text_lo <= v < text_lo + text_n  # noqa: E731
 
     # PE directories
-    dd = pe.OPTIONAL_HEADER.DATA_DIRECTORY
-    mark(base + dd[12].VirtualAddress, dd[12].Size, 'PE: import directory/IAT')
-    mark(base + dd[1].VirtualAddress, dd[1].Size, 'PE: import directory/IAT')
-    mark(base + dd[0].VirtualAddress, dd[0].Size, 'PE: export directory')
-    pe.parse_data_directories(directories=[1, 6, 9, 10])
-    for e in getattr(pe, 'DIRECTORY_ENTRY_IMPORT', []):
-        d = e.struct
-        mark(base + d.Name, len(e.dll) + 1, 'PE: import directory/IAT')
-        mark(base + d.OriginalFirstThunk, 4 * (len(e.imports) + 1), 'PE: import directory/IAT')
-        for k in range(len(e.imports)):  # the lookup table's hint/name entries
-            hn = dw(base + d.OriginalFirstThunk + 4 * k)
-            if hn and not hn & 0x80000000:
-                nl = img.read(base + hn + 2, 256).index(b'\0')
-                mark(base + hn, 2 + nl + 1 + (nl + 1) % 2, 'PE: import directory/IAT')
-    mark(base + dd[6].VirtualAddress, dd[6].Size, 'PE: debug/TLS/load config')
-    for d in getattr(pe, 'DIRECTORY_ENTRY_DEBUG', []):
-        mark(base + d.struct.AddressOfRawData, d.struct.SizeOfData, 'PE: debug/TLS/load config')
-    mark(base + dd[9].VirtualAddress, dd[9].Size, 'PE: debug/TLS/load config')
-    mark(base + dd[10].VirtualAddress, dd[10].Size, 'PE: debug/TLS/load config')
-    lc = getattr(pe, 'DIRECTORY_ENTRY_LOAD_CONFIG', None)
-    if lc is not None and getattr(lc.struct, 'SEHandlerTable', 0):
-        mark(lc.struct.SEHandlerTable, 4 * lc.struct.SEHandlerCount, 'PE: debug/TLS/load config')
-    tls = getattr(pe, 'DIRECTORY_ENTRY_TLS', None)
-    if tls is not None and tls.struct.AddressOfCallBacks:
-        p = tls.struct.AddressOfCallBacks
-        k = 0
-        while dw(p + 4 * k):
-            k += 1
-        mark(p, 4 * (k + 1), 'PE: debug/TLS/load config')
-        mark(tls.struct.AddressOfIndex, 4, 'PE: debug/TLS/load config')
+    for addr, size, kind, _ in pe_structures(pe, img):
+        mark(addr, size, kind)
 
     # ours
     for addr, size, status, cat in placed:

@@ -16,7 +16,7 @@
 
 extern CRules *g_rules;
 
-extern VisualEffectCache g_visualEffectCache;
+VisualEffectCache g_visualEffectCache;
 
 #include "VisualEffectParams.h"
 #include "AnimBase.h"

@@ -3,6 +3,7 @@
 #include <windows.h>
 #include "DirtySDK/ProtoSSL.h"
 #include "DirtySDK/Crypt.h"
+#include "DirtySDK/NetCrit.h"
 
 namespace DirtySDK
 {
@@ -13,7 +14,7 @@ struct NetCritT
     LONG locked;
     CRITICAL_SECTION section;
 };
-extern NetCritT g_netCrit;
+extern NetCrit g_netCrit;
 struct Result
 {
     int value;
@@ -27,7 +28,7 @@ namespace DirtySDK
 Result NetCritTry(NetCritT *crit)
 {
     if (!crit)
-        crit = &g_netCrit;
+        crit = reinterpret_cast<NetCritT *>(&g_netCrit);
     if (crit->threadId != GetCurrentThreadId())
     {
         if (InterlockedExchange(&crit->locked, 1))

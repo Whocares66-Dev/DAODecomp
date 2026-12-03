@@ -23,7 +23,7 @@ Messages::ClassInfo ContentManager::s_classInfo = {-1, 0};
 template <> void std::vector<unsigned int>::_Tidy() throw();
 
 extern ECBase::ECString g_emptyString;
-extern ECBase::ECString DAT_00C2B26C;
+ECBase::ECString DAT_00C2B26C;
 
 template <class T> static __forceinline T *ElemAt(ECBase::ECDynArray<T> *a, unsigned int i, T *dflt)
 {

@@ -78,12 +78,6 @@ extern const int DAT_00B57F90;
 
 extern const int DAT_00B57FA0;
 
-extern void *DAT_00bf9384;
-
-extern void *DAT_00bf941c;
-
-extern void *DAT_00bf93a8;
-
 namespace Multithreading
 {
 }
@@ -1188,8 +1182,9 @@ int GraphicsStructures::PHYToXMLBuilder::PopNode()
 GraphicsStructures::PHYToXMLBuilder::PHYToXMLBuilder() : nodes8(0), shapeType(-1), jointType(-1)
 {
     CoCreateInstance(*(const IID *)&DAT_00B57F90, 0, 0x17, *(const IID *)&DAT_00B57FA0, (void **)&obj4);
+    static void *s_PHY = (void *)L"PHY";
     void *out;
-    CreateElement(obj4, 0, DAT_00bf9384, &out);
+    CreateElement(obj4, 0, s_PHY, &out);
     void *element = out;
     PushNode(element);
     typedef void(__stdcall * Fn)(void *);
@@ -1275,8 +1270,9 @@ void GraphicsStructures::PHYToXMLBuilder::BeginShape()
     {
         _invalid_parameter_noinfo();
     }
+    static void *s_Shape = (void *)L"Shape";
     void *local8;
-    CreateElement(obj4, *(void **)p, DAT_00bf93a8, &local8);
+    CreateElement(obj4, *(void **)p, s_Shape, &local8);
     void *element = local8;
     PushNode(element);
     typedef void(__stdcall * Fn)(void *);
@@ -1315,8 +1311,9 @@ void GraphicsStructures::PHYToXMLBuilder::BeginJoint()
     {
         _invalid_parameter_noinfo();
     }
+    static void *s_Joint = (void *)L"Joint";
     void *local8;
-    CreateElement(obj4, *(void **)p, DAT_00bf941c, &local8);
+    CreateElement(obj4, *(void **)p, s_Joint, &local8);
     void *element = local8;
     PushNode(element);
     typedef void(__stdcall * Fn)(void *);

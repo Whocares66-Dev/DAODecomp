@@ -79,3 +79,5 @@ void AnimWeightRequests::SetRequest(unsigned int slot, int mode, float weight, f
     Get(v, slot).kind = mode;
     Apply(blendTime);
 }
+
+AnimWeightRequests::Request AnimWeightRequests::s_defaultRequest = {0.0f, 0};

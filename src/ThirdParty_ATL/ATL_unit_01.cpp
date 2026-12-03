@@ -131,3 +131,6 @@ template void ATL::AtlConvAllocMemory(char **, int, char *, int);
 
 // FUNCTION: 0x00477F60 ATL::CW2AEX<128>::Init
 template void ATL::CW2AEX<128>::Init(const wchar_t *, unsigned int);
+
+// The code-page getter the conversion helpers call: the thunk picks the platform's variant on first use.
+ATL::ACPFunction ATL::g_pfnGetConversionACP = ATL::_AtlGetThreadACPThunk;

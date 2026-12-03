@@ -41,4 +41,7 @@ void *GUI::ScaleformMemoryAllocator::Realloc(void *memory, unsigned int size)
     return ECMemory::ReallocateOrAllocate(memory, size);
 }
 
-GUI::ScaleformMemoryAllocator g_scaleformMemoryAllocator;
+namespace GUI
+{
+ScaleformMemoryAllocator g_scaleformAllocator;
+}
