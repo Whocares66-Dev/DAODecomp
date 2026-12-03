@@ -25,3 +25,8 @@ FeslUnknown_0041CB10 *FUN_00425C00()
 }
 
 } // namespace Fesl
+
+int Fesl::FeslUnknown_0041CB10::vf24(int, int)
+{
+    return 0;
+}

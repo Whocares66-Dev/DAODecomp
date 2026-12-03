@@ -42,7 +42,7 @@ class AnimModelLods
     void ReloadModel(bool band);            // 0x00A68DB0
     void ReleaseCurrentModel(bool recycle); // 0x00A67D80
     void FUN_00A67CF0(unsigned int level);  // 0x00A67CF0 (unnamed)
-    void FUN_00A686E0(unsigned int level, bool role,
+    void FUN_00A686E0(int level, bool role,
                       bool flag);             // 0x00A686E0 (unnamed)
     void Reset();                             // 0x00A67FC0
     void PollLoads();                         // 0x00A68A40

@@ -5,7 +5,10 @@
 #include "D3DDriver/D3DStateCache.h" // verified class header (tools/adopt.py)
 
 // FUNCTION: 0x00872510 std::vector<D3DDriver::ShaderConstant>::_Tidy
+// The exe expands the destructor inside the unit's loops over ShaderParameter ranges.
+inline D3DDriver::ShaderParameter::~ShaderParameter() {}
 template __declspec(noinline) void std::vector<D3DDriver::ShaderConstant>::_Tidy() throw();
+// FUNCTION: 0x00872710 std::_Destroy_range<D3DDriver::ShaderParameter,std::allocator<D3DDriver::ShaderParameter>>
 template __declspec(noinline) void std::_Destroy_range<D3DDriver::ShaderParameter, std::allocator<D3DDriver::ShaderParameter> >(
     D3DDriver::ShaderParameter *, D3DDriver::ShaderParameter *, std::allocator<D3DDriver::ShaderParameter> &, std::_Nonscalar_ptr_iterator_tag);
 // FUNCTION: 0x00873010 std::vector<D3DDriver::ShaderParameter>::_Tidy

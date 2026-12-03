@@ -838,7 +838,7 @@ void GraphicsStructures::ObjectNodeCloth::CreatePhysicsActors(void *physicsObjec
 
 float GraphicsStructures::ObjectNodeCloth::s_updateDistanceSq = 10000.0f;
 
-// folded with 0x0055B420
+// FUNCTION: 0x0055B420
 Graphics::IRenderableNode *GraphicsStructures::ObjectNodeCloth::vf2C()
 {
     return this;

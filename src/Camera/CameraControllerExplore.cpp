@@ -1352,3 +1352,7 @@ float CameraControllerExplore::s_closeViewPitchDegrees = 85.0f;
 float CameraControllerExplore::s_roofFadeSeconds = 0.2f;
 float CameraControllerExplore::s_focusEaseMaxDistance = 15.0f;
 float CameraControllerExplore::s_sidewaysFocusFactor;
+
+void CameraControllerExplore::vf18()
+{
+}

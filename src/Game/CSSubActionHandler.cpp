@@ -86,8 +86,8 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-template __declspec(noinline) 
-CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int); // out of line in the exe (0x0062F560)
+template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](
+    unsigned int); // out of line in the exe (0x0062F560)
 template __declspec(noinline) std::vector<unsigned int>::vector(size_type);
 template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &value);
 
@@ -2844,7 +2844,7 @@ int CSSubActionHandler::Execute(void *owner, SubAction *subAction)
 }
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
 }
@@ -4667,3 +4667,18 @@ int CSSubActionHandler::UseAbilityPending(SubAction *subAction, CCObject *owner)
 float CSSubActionHandler::s_blockerProbeStepMax = 0.25f;
 float CSSubActionHandler::s_flyMaxDistance = 30.0f;
 int CSSubActionHandler::s_standingLimitMs = 1000;
+
+int CSSubActionHandler::HandleAction1D(SubAction *, CCObject *)
+{
+    return 1;
+}
+
+int CSSubActionHandler::HandleAction29(SubAction *, CCObject *)
+{
+    return 1;
+}
+
+int CSSubActionHandler::HandleAction31(SubAction *, CCObject *)
+{
+    return 1;
+}

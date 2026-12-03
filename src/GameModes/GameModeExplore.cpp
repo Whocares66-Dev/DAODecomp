@@ -191,7 +191,7 @@ static __forceinline bool IsObjectPickable(CCObject *obj)
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
 template __declspec(noinline) __declspec(nothrow) void std::vector<CCCreature *>::_Tidy();
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
 }
@@ -4857,3 +4857,13 @@ bool GameModeExplore::s_dragSelecting;
 bool GameModeExplore::s_dragBoxMoved;
 bool GameModeExplore::s_movePressed;
 bool GameModeExplore::s_steeringReset;
+
+int GameModeExplore::vf7C(int)
+{
+    return 1;
+}
+
+bool GameModeExplore::HandleMessage_ToggleTacticalCameraMessage(void *)
+{
+    return true;
+}

@@ -355,94 +355,10 @@ class GFxMovieRoot
     char e4, e5, e6, e7;
     char padAE8[4];
     void *unkAEC;
-    void FUN_0095B200();
     bool FUN_00957E90(int);
     bool FUN_00955340(int, GFxSprite *);
     void FUN_00958480(GFxSprite *);
 };
-// Resets the movie root and creates a new root sprite.
-// From src/ThirdParty_Scaleform/0x0095B200_FUN_0095B200.cpp
-// FUNCTION: 0x0095B200
-void GFxMovieRoot::FUN_0095B200()
-{
-    if (!def)
-        return;
-    bool notified = false;
-    State *state = shared.get(26);
-    if (state && state->test(this))
-    {
-        notified = true;
-        state->set(0);
-    }
-    void *oldMemory = unkAEC;
-    GMemory::Free(oldMemory);
-    unkAEC = 0;
-    Resource *resource = def->resource();
-    if (resource)
-        resource->AddRef();
-    FUN_00957E90(0);
-    owner->FUN_00939190();
-    pair.Clear();
-    if (flag)
-    {
-        data.FUN_00951840(0);
-        flag = 0;
-    }
-    unkAD0 = 0;
-    e7 = 0;
-    e6 = 0;
-    e5 = 0;
-    _ReadWriteBarrier();
-    e4 = 0;
-    GFxSprite *sprite = new GFxSprite(resource->unk1C->Get(), resource, this, 0, GFxResourceId(), 0);
-    if (!sprite)
-    {
-        if (resource)
-            resource->Release();
-        if (state)
-            state->release();
-        return;
-    }
-    {
-        if (listener)
-            for (unsigned i = 0; i < count; ++i)
-            {
-                Event a;
-                a.flag = 0;
-                a.type = 10;
-                a.unk8 = 0;
-                a.index = i;
-                listener->notify(this, &a);
-                Event b;
-                b.flag = 0;
-                b.type = 12;
-                b.unk8 = 0;
-                b.index = i;
-                listener->notify(this, &b);
-            }
-        object->FUN_009B3C00();
-        FUN_00955BD0_t *p = unk9EC;
-        if (p)
-        {
-            p->FUN_00955BD0();
-            GMemory::Free(p);
-        }
-        unk9EC = 0;
-        sprite->FUN_00964F80(0);
-        FUN_00955340(0, sprite);
-        FUN_00958480(sprite);
-        if (notified)
-            state->set(this);
-        Advance(0.0f, 0);
-        dirty = 1;
-        sprite->release();
-    }
-    if (resource)
-        resource->Release();
-    if (state)
-        state->release();
-}
-
 #include "gfx/GFxMorphCharacter.h"
 #include "gfx/GFxConstShapeNoStyles.h"
 

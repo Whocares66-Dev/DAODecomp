@@ -385,3 +385,8 @@ Renderer::GTextureD3D9Impl::~GTextureD3D9Impl()
 {
     ReleaseTexture();
 }
+
+GRenderer *Renderer::GTextureD3D9Impl::GetRenderer() const
+{
+    return static_cast<GRenderer *>(renderer);
+}

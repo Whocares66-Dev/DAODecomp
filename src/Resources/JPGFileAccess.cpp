@@ -174,7 +174,6 @@ void __cdecl FormatDate(unsigned __int64 time, void *outString);
 
 }
 
-
 template <> inline ECBase::ECDynArray<OnlineRec84>::~ECDynArray()
 {
 }
@@ -1263,7 +1262,7 @@ typedef ImageTextMap::Map::_Mybase ImageTextTree;
 // FUNCTION: 0x004E2F50 std::_Tree<ECBase::ECString>::find
 template ImageTextTree::iterator ImageTextTree::find(const key_type &key);
 
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() throw()
+template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
 {
     return this->value;
 }

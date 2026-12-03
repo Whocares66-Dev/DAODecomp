@@ -27,7 +27,7 @@
 #include <math.h>
 
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
 }

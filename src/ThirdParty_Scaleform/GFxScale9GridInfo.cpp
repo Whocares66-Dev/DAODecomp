@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxScale9Grid.h"
 #include "gfx/GMath2D.h"
+#include "gfx/GCompoundShape.h"
 
 static __forceinline void TransformPoint(const GMatrix2D &m, Float x, Float y, Float *ox, Float *oy)
 {
@@ -165,6 +166,24 @@ void GFxScale9GridInfo::Compute()
     ResultingGrid.Bottom = y2;
 }
 
+// Maps each collected image rectangle onto its transformed parallelogram.
+// FUNCTION: 0x009D4D50
+void GFxScale9GridInfo::ComputeImgAdjustMatrices()
+{
+    for (UPInt i = 0; i < ImgAdjustments.size(); ++i)
+    {
+        ImgAdjust &adjust = ImgAdjustments[i];
+        if (adjust.x1 < adjust.x2 && adjust.y1 < adjust.y2)
+        {
+            Float parl[6] = {adjust.x1, adjust.y1, adjust.x2, adjust.y1, adjust.x2, adjust.y2};
+            Transform(&parl[0], &parl[1]);
+            Transform(&parl[2], &parl[3]);
+            Transform(&parl[4], &parl[5]);
+            adjust.Matrix.SetRectToParl(adjust.x1, adjust.y1, adjust.x2, adjust.y2, parl);
+        }
+    }
+}
+
 // FUNCTION: 0x009D4EB0
 GRectF GFxScale9GridInfo::AdjustBounds(const GRectF &bounds) const
 {
@@ -207,6 +226,39 @@ GRectF GFxScale9GridInfo::AdjustBounds(const GRectF &bounds) const
 
 // FUNCTION: 0x009D5070 std::garray<GFxScale9GridInfo::ImgAdjust>::resize_impl
 template void GTL::garray<GFxScale9GridInfo::ImgAdjust>::resize_impl(UPInt);
+
+// Grows the image rectangle of every image or gradient fill style by the paths that use it.
+// FUNCTION: 0x009D5140
+void GFxScale9GridInfo::ComputeImgAdjustRects(const GCompoundShape &cs, const GFxFillStyle *pfillStyles,
+                                              UPInt fillStylesNum)
+{
+    for (UInt i = 0; i < cs.GetNumPaths(); ++i)
+    {
+        const GCompoundShape::SPath &path = cs.GetPath(i);
+        if (path.GetLeftStyle() >= 0)
+        {
+            const GFxFillStyle &fill = pfillStyles[path.GetLeftStyle()];
+            if (fill.IsImageFill() || fill.IsGradientFill())
+            {
+                if (ImgAdjustments.size() == 0)
+                    ImgAdjustments.resize(fillStylesNum);
+                ImgAdjust &adjust = ImgAdjustments[path.GetLeftStyle()];
+                GCompoundShape::ExpandPathBounds(path, &adjust.x1, &adjust.y1, &adjust.x2, &adjust.y2);
+            }
+        }
+        if (path.GetRightStyle() >= 0)
+        {
+            const GFxFillStyle &fill = pfillStyles[path.GetRightStyle()];
+            if (fill.IsImageFill() || fill.IsGradientFill())
+            {
+                if (ImgAdjustments.size() == 0)
+                    ImgAdjustments.resize(fillStylesNum);
+                ImgAdjust &adjust = ImgAdjustments[path.GetRightStyle()];
+                GCompoundShape::ExpandPathBounds(path, &adjust.x1, &adjust.y1, &adjust.x2, &adjust.y2);
+            }
+        }
+    }
+}
 
 // From
 // src/ThirdParty_Scaleform/0x009D56B0_GFxScale9GridInfo_GFxScale9GridInfo.cpp

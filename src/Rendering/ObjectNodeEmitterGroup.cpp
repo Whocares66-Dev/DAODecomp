@@ -162,7 +162,6 @@ void GraphicsStructures::ObjectNodeEmitterGroup::AddEmitter(ObjectNodeEmitter *e
     }
 }
 
-// folded with 0x0055B420
 Graphics::IRenderableNode *GraphicsStructures::ObjectNodeEmitterGroup::vf2C()
 {
     return this;

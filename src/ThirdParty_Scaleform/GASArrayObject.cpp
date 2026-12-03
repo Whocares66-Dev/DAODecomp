@@ -29,3 +29,25 @@ bool GASArrayObject::GetMember(GASEnvironment *penv, const GASValue &name, GASVa
     }
     return GASObject::GetMember(penv, name, val);
 }
+
+// An element by index, the element count for "length", else the object's member.
+// FUNCTION: 0x009B6230
+bool GASArrayObject::GetMemberRaw(GASStringContext *psc, const GASString &name, GASValue *val)
+{
+    int index = ParseIndex(name);
+    if (index >= 0)
+    {
+        if (index < (int)Elements.size() && Elements[index])
+            *val = *Elements[index];
+        else
+            val->SetUndefined();
+        return true;
+    }
+    if (psc->GetBuiltin(GASBuiltin_length).CompareBuiltIn_CaseCheck(name, psc->IsCaseSensitive()) &&
+        (Elements.size() > 0 || !HasMember(psc, name, false)))
+    {
+        val->SetInt((int)Elements.size());
+        return true;
+    }
+    return GASObject::GetMemberRaw(psc, name, val);
+}

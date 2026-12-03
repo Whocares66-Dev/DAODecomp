@@ -41,3 +41,41 @@ void GFxTextHighlighterPosIterator::operator+=(UPInt amount)
         InitCurDesc();
     }
 }
+
+// FUNCTION: 0x009DC2F0
+void GFxTextHighlighterPosIterator::InitCurDesc()
+{
+    if (!IsFinished())
+    {
+        GFxTextHighlightDesc desc;
+        for (UPInt i = 0, n = pManager->Highlighters.size(); i < n; ++i)
+        {
+            const GFxTextHighlightDesc &highlighter = pManager->Highlighters[i];
+            if (highlighter.ContainsIndex(CurGlyphIndex))
+                desc.Info.Append(highlighter.Info);
+        }
+        CurDesc = desc;
+        CurDesc.GlyphNum = 1;
+    }
+    else
+    {
+        CurDesc.Info.Flags = 0;
+        CurDesc.GlyphNum = 0;
+    }
+    CurDesc.GlyphIndex = CurGlyphIndex;
+    CurDesc.Id = 0;
+}
+
+// FUNCTION: 0x009DC460
+GFxTextHighlighterPosIterator::GFxTextHighlighterPosIterator(const GFxTextHighlighter *pmanager, UPInt startPos,
+                                                             UPInt len)
+    : pManager(pmanager), CurGlyphIndex(startPos), NumGlyphs(len)
+{
+    InitCurDesc();
+}
+
+// FUNCTION: 0x009DC4A0
+GFxTextHighlighterPosIterator GFxTextHighlighter::GetPosIterator(UPInt startPos, UPInt len) const
+{
+    return GFxTextHighlighterPosIterator(this, startPos, len);
+}

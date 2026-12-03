@@ -200,12 +200,7 @@ enum TokenKind
     NoToken
 };
 
-struct Token
-{
-    TokenKind type;
-    const wchar_t *start;
-    unsigned length;
-};
+typedef GFxCSSValue<wchar_t> Token;
 
 struct Lexer
 {
@@ -218,13 +213,12 @@ struct Lexer
     Token FUN_009A8DB0();
 };
 
-class GFxTextFormat;
-typedef GArrayDataBase<GFxTextFormat *> Formats;
+typedef GTL::garray<GFxTextStyle *> Formats;
 
 struct StyleParseState
 {
     Token selector, property;
-    GArrayDataBase<Token> values;
+    GTL::garray<Token> values;
     bool partialSelector, readingValue;
     unsigned line, column;
 
@@ -240,9 +234,9 @@ char StyleParseState::FUN_009AB2F0(const wchar_t *text, unsigned length, CSSHand
     Lexer lexer;
     lexer.begin = text;
     lexer.end = text + length;
-    lexer.current.type = NoToken;
-    lexer.current.start = 0;
-    lexer.current.length = 0;
+    lexer.current.Type = NoToken;
+    lexer.current.pData = 0;
+    lexer.current.Length = 0;
     lexer.line = 1;
     lexer.column = 1;
     lexer.unk1C = 0;
@@ -264,22 +258,22 @@ nextSelector:
     while (state != Failed)
     {
         token = lexer.FUN_009A8DB0();
-        if (token.type == EndOfInput)
+        if (token.Type == EndOfInput)
             state = Finished;
 
         switch (state)
         {
         case ReadSelector:
-            switch (token.type)
+            switch (token.Type)
             {
             case Identifier:
                 if (!partialSelector)
                 {
                     selector = token;
                     token = lexer.FUN_009A8DB0();
-                    if (token.type == Colon)
+                    if (token.Type == Colon)
                     {
-                        selector.length += token.length;
+                        selector.Length += token.Length;
                         partialSelector = true;
                         break;
                     }
@@ -287,17 +281,17 @@ nextSelector:
                 }
                 else
                 {
-                    selector.length += token.length;
+                    selector.Length += token.Length;
                 }
                 handler->OnSelector(&selector, formats);
                 if (!haveLookahead)
                     token = lexer.FUN_009A8DB0();
                 else
                     haveLookahead = false;
-                if (token.type == Whitespace)
+                if (token.Type == Whitespace)
                     token = lexer.FUN_009A8DB0();
 
-                switch (token.type)
+                switch (token.Type)
                 {
                 case Comma:
                     partialSelector = false;
@@ -322,14 +316,14 @@ nextSelector:
             break;
 
         case ReadProperty:
-            switch (token.type)
+            switch (token.Type)
             {
             case Identifier:
                 property = token;
                 token = lexer.FUN_009A8DB0();
-                if (token.type == Whitespace)
+                if (token.Type == Whitespace)
                     token = lexer.FUN_009A8DB0();
-                state = token.type == Colon ? ReadValue : Failed;
+                state = token.Type == Colon ? ReadValue : Failed;
                 break;
             case Whitespace:
                 break;
@@ -344,7 +338,7 @@ nextSelector:
             break;
 
         case ReadValue:
-            switch (token.type)
+            switch (token.Type)
             {
             case CloseBrace:
                 handler->OnDeclaration(&property, &values, formats);
@@ -360,14 +354,14 @@ nextSelector:
             default:
                 if (!readingValue)
                 {
-                    values.Resize(0);
+                    values.resize(0);
                     readingValue = true;
-                    if (token.type == Whitespace)
+                    if (token.Type == Whitespace)
                         token = lexer.FUN_009A8DB0();
                     line = lexer.line;
                     column = lexer.column;
                 }
-                values.PushBack(token);
+                values.push_back(token);
                 break;
             }
             break;

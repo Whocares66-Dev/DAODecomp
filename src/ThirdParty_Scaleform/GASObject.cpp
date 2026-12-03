@@ -428,6 +428,106 @@ bool GASObject::InvokeWatchpoint(GASEnvironment *penv, const GASString &prop, co
     return false;
 }
 
+// Sets a property: a getter/setter property found here or on a prototype gets
+// its setter called, a watchpoint may replace the value, and __proto__ and
+// __resolve are kept in their own fields.
+// FUNCTION: 0x00AD90E0 `GASObject::SetMember'::`2'::`dynamic atexit destructor for 'notsetVal''
+// FUNCTION: 0x0099D7D0
+bool GASObject::SetMember(GASEnvironment *penv, const GASString &name, const GASValue &val, const GASPropFlags &flags)
+{
+    static const GASValue notsetVal(GASValue::UNSET);
+
+    GASPropFlags curFlags;
+    MemberHash::iterator it = Members.find_CaseCheck(name, penv->IsCaseSensitive());
+    if (it == Members.end())
+    {
+        for (GASObject *pproto = pProto; pproto; pproto = pproto->pProto)
+        {
+            if (pproto->ArePropertiesSet)
+            {
+                MemberHash::iterator protoIt = pproto->Members.find_CaseCheck(name, penv->IsCaseSensitive());
+                if (protoIt != pproto->Members.end())
+                {
+                    if (protoIt->second.Value.IsProperty())
+                        it = protoIt;
+                    break;
+                }
+            }
+        }
+    }
+
+    GASMember *pmember;
+    if (it != Members.end())
+    {
+        pmember = &it->second;
+        curFlags = pmember->GetMemberFlags();
+        if (curFlags.GetReadOnly())
+            return false;
+        if (pmember->Value.IsProperty())
+        {
+            GASValue propVal(pmember->Value);
+            GPtr<GFxASCharacter> pch = GetASCharacter();
+            GASObjectInterface *pthis;
+            if (pch)
+                pthis = pch;
+            else
+                pthis = this;
+            propVal.SetPropertyValue(penv, pthis, val);
+            return true;
+        }
+    }
+    else
+    {
+        curFlags = flags;
+        pmember = 0;
+    }
+
+    GASValue watchedVal;
+    const GASValue *pval = &val;
+    if (pWatchpoints && InvokeWatchpoint(penv, name, val, &watchedVal))
+        pval = &watchedVal;
+
+    if (!pmember)
+        return SetMemberRaw(penv->GetSC(), name, *pval, curFlags);
+
+    if (val.IsProperty())
+        ArePropertiesSet = true;
+
+    if (penv->IsCaseSensitive())
+    {
+        if (name == penv->GetBuiltin(GASBuiltin___proto__))
+        {
+            if (val.IsSet())
+                Set__proto__(penv->GetSC(), val.ToObject(penv));
+            pval = &notsetVal;
+        }
+        else if (name == penv->GetBuiltin(GASBuiltin___resolve))
+        {
+            if (val.IsSet())
+                ResolveHandler = val.ToFunction(penv);
+            pval = &notsetVal;
+        }
+    }
+    else
+    {
+        name.ResolveLowercase();
+        if (penv->GetBuiltin(GASBuiltin___proto__).CompareBuiltIn_CaseInsensitive_Unchecked(name))
+        {
+            if (val.IsSet())
+                Set__proto__(penv->GetSC(), val.ToObject(penv));
+            pval = &notsetVal;
+        }
+        else if (penv->GetBuiltin(GASBuiltin___resolve).CompareBuiltIn_CaseInsensitive_Unchecked(name))
+        {
+            if (val.IsSet())
+                ResolveHandler = val.ToFunction(penv);
+            pval = &notsetVal;
+        }
+    }
+    pmember->Value = *pval;
+    return true;
+}
+
 // FUNCTION: 0x009C7860
 bool GASObject::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
 {

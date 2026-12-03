@@ -33,8 +33,8 @@ template <> inline __declspec(noinline) __declspec(noalias) void FacialAnimSetMa
     Next(*cursor);
 }
 
-template __declspec(noinline) std::pair<FacialAnimationBlueprintMap::iterator, bool>
-FacialAnimationBlueprintMap::_Mybase::insert(const FacialAnimationBlueprintMap::value_type &);
+template __declspec(noinline) std::pair<FacialAnimationBlueprintMap::iterator, bool> FacialAnimationBlueprintMap::
+    _Mybase::insert(const FacialAnimationBlueprintMap::value_type &);
 
 template <>
 inline __declspec(noinline) bool FacialBlueprintMap::Insert(const ECBase::ECString &key,

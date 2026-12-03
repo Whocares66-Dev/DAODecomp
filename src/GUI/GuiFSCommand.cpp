@@ -83,9 +83,8 @@ class GuiCursorHost
     ECBase::ECString cursor;
 };
 
-template __declspec(noinline) 
-void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(
-    size_type count);
+template __declspec(noinline) void std::basic_string<wchar_t, std::char_traits<wchar_t>,
+                                                     ECMemory::StringAllocator<wchar_t> >::resize(size_type count);
 
 // out of line in the exe (0x0051D2C0; ListMemberNames)
 template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
@@ -997,7 +996,7 @@ void GuiFSCommand::GetItemStat(GuiMovie *movie, const char *name)
 }
 
 // out of line in the exe (0x0053CC40), its body visible in this unit
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
+template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
 {
     return this->value;
 }
@@ -1229,20 +1228,16 @@ template <> void ECBase::ECDynArray<ECBase::ECString>::RemoveRange(unsigned int 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 void PushGUIScreenMessage::GetClearColor()
 {
-
 }
 
 void PushGUIScreenMessage::vf1C()
 {
-
 }
 
 void PushGUIScreenMessage::vf24()
 {
-
 }
 
 void PushGUIScreenMessage::vf28()
 {
-
 }
