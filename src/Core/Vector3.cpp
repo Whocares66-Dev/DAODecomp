@@ -48,6 +48,35 @@ Vector3 Vector3::Normalized(const Vector3 &v)
     return out;
 }
 
+// The scale of a three-float vector into a destination; the three overloads are one function in the exe (one
+// out-of-line body, 0x008D8B00, the library's own copy), here each declaration's own body.
+void *Vector3::Scale3(void *out, const float *v, float s)
+{
+    float *o = static_cast<float *>(out);
+    o[0] = v[0] * s;
+    o[1] = v[1] * s;
+    o[2] = v[2] * s;
+    return out;
+}
+
+Math::Vector4f __cdecl Vector3::Scale3(const float *v, float s)
+{
+    Math::Vector4f r;
+    r.x = v[0] * s;
+    r.y = v[1] * s;
+    r.z = v[2] * s;
+    return r;
+}
+
+Math::Vector4f __cdecl Vector3::Scale3(const Vector3f &v, float s)
+{
+    Math::Vector4f r;
+    r.x = v.x * s;
+    r.y = v.y * s;
+    r.z = v.z * s;
+    return r;
+}
+
 // FUNCTION: 0x00451AF0
 Vector3 *Vector3::Cross(Vector3 *out, const Vector3 *a, const Vector3 *b)
 {

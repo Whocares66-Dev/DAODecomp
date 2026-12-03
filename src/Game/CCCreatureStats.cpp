@@ -62,11 +62,6 @@ template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &va
 
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-template <>
-stdext::hash_map<ECBase::ECString, int>::size_type stdext::_Hash<stdext::_Hmap_traits<
-    ECBase::ECString, int, stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> >,
-    std::allocator<std::pair<const ECBase::ECString, int> >, false> >::count(const ECBase::ECString &key) const;
-
 template <> int &stdext::hash_map<ECBase::ECString, int>::operator[](const ECBase::ECString &key);
 
 template <>

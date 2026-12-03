@@ -19,7 +19,7 @@ extern ECBase::ECString g_emptyString;
 
 typedef stdext::hash_map<unsigned int, ECBase::ECString> AnimNameMap;
 
-template <> AnimNameMap::size_type AnimNameMap::count(const unsigned int &) const;
+template __declspec(noinline) AnimNameMap::size_type AnimNameMap::_Mybase::count(const unsigned int &) const;
 
 namespace GdaTables
 {

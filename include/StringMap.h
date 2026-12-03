@@ -10,6 +10,16 @@
 #include <string>
 #include <hash_map>
 #include <utility>
+#include "ECBase/ECString.h"
+
+unsigned int __cdecl Crc32Wide(void *data, int length);
+
+// The string-keyed hash maps' default traits hash the key's characters through Crc32Wide, masked by the
+// table (as ECHashParams<ECString> does): no hash_compare scramble.
+template <> __forceinline size_t stdext::hash_compare<ECBase::ECString>::operator()(const ECBase::ECString &key) const
+{
+    return Crc32Wide(const_cast<wchar_t *>(key.c_str()), key.length());
+}
 
 // K is the key string: std::wstring where the exe's own name says so (Morph),
 // ECBase::ECString for the engine's own maps (TexManager::PendingLoads, keyed

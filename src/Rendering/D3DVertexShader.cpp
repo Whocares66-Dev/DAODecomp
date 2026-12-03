@@ -6,7 +6,7 @@
 #include <string.h>
 
 template __declspec(noinline) void std::vector<D3DDriver::ShaderConstant>::_Tidy() throw();
-template __declspec(noinline) void std::_Destroy_range<std::allocator<D3DDriver::ShaderParameter>, D3DDriver::ShaderParameter>(
+template __declspec(noinline) void std::_Destroy_range<D3DDriver::ShaderParameter, std::allocator<D3DDriver::ShaderParameter> >(
     D3DDriver::ShaderParameter *, D3DDriver::ShaderParameter *, std::allocator<D3DDriver::ShaderParameter> &, std::_Nonscalar_ptr_iterator_tag);
 template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tidy() throw();
 

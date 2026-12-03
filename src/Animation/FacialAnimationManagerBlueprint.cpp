@@ -6,11 +6,6 @@
 #include "OC3Ent/Face/FxAnimSet.h"
 #include "Resources.h"
 
-template <> __forceinline size_t stdext::hash_compare<ECBase::ECString>::operator()(const ECBase::ECString &key) const
-{
-    return ECBase::ECHashParams<ECBase::ECString>()(key);
-}
-
 extern const unsigned int DAT_00AF046C;
 
 namespace OC3Ent

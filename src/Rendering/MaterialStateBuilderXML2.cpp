@@ -35,6 +35,16 @@ MaterialShader::MaterialShader(const ECBase::ECString *n, int kind) : name(*n)
 
 } // namespace Graphics
 
+// FUNCTION: 0x0050D9B0 ECBase::ECDynArray<std::basic_string<wchar_t,std::char_traits<wchar_t>,ECMemory::StringAllocator<wchar_t> > >::Back
+template ECBase::PoolString &ECBase::ECDynArray<ECBase::PoolString>::Back();
+
+// The exe's out-of-line ECDynArray<PoolString>::Back (0x0050D9B0) reads this array: its element
+// type's vector has the array's layout (the array adds no members).
+static __forceinline ECBase::PoolString &LiveBack(std::vector<ECBase::PoolString> &v)
+{
+    return static_cast<ECBase::ECDynArray<ECBase::PoolString> &>(v).Back();
+}
+
 static __forceinline bool EqualsPoolStr(const ECBase::PoolString *a, const wchar_t *s)
 {
     return String::EqualsNoCase(a, &ECBase::PoolString(s)) == 0;
@@ -47,7 +57,7 @@ void Graphics::MaterialStateBuilderXML2::ReadAttributes(unsigned short **attrs)
 {
     if (synch.target != 0)
     {
-        ECBase::PoolString *a = &lists.back();
+        ECBase::PoolString *a = &LiveBack(lists);
         int i = 0;
         if (attrs[0] != 0)
             do
@@ -123,7 +133,7 @@ void Graphics::MaterialStateBuilderXML2::EndElement(unsigned short *name)
     }
     else
     {
-        ECBase::PoolString *top = &lists.back();
+        ECBase::PoolString *top = &LiveBack(lists);
         bool bDev = String::EqualsNoCase(top, &ECBase::PoolString(L"DeviceState")) == 0;
         if (bDev)
         {
