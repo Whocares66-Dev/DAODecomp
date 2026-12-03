@@ -73,6 +73,17 @@ class Unsupported(Exception):
 PENDING = {}
 
 
+# Files that stay out of a merge. VC8 /EHsc infers nothrow from callee bodies in the same unit, which changes
+# constructors' unwind state and register use; these functions only match compiled apart (docs/compiler_tips.md).
+SEPARATE_FILES = {
+    'src/Rendering/SpeedTreeInstance_2.cpp': 'compiled apart (EH nothrow inference)',
+    'src/Rendering/SpeedTreeModel_CreateInstance.cpp': 'compiled apart (EH nothrow inference)',
+    'src/Rendering/SpeedTreeFadedInstances.cpp': 'compiled apart (EH nothrow inference)',
+    'src/Rendering/KindGeometry.cpp': 'compiled apart (EH nothrow inference)',
+    'src/Rendering/SpeedTreeForest_Ctor.cpp': 'compiled apart (EH nothrow inference)',
+    'src/Rendering/SpeedTreeLibrary.cpp': 'compiled apart (EH nothrow inference)',
+}
+
 def read_src(f):
     if f in PENDING:
         if PENDING[f] is None:
@@ -547,6 +558,10 @@ def plan_object(start, end, idx, obj=None):
             res['problems'].append('%s: %s' % (f, e))
             continue
         pieces_of[f] = pieces
+        if f in SEPARATE_FILES:
+            res['stay'].append(dict(file=f, address='0x%08X' % min(x for p in pieces if p[0] == 'func' for x in p[3]),
+                                    why=SEPARATE_FILES[f]))
+            continue
         total = sum(len(p[3]) for p in pieces if p[0] == 'func')
         mv = []
         for kind, scope, text, a in pieces:
