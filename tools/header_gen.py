@@ -384,6 +384,12 @@ class Evidence:
     @lru_cache(None)
     def sizes(self, name):
         exact = classcheck.allocation_sizes(name, self.pe)
+        # a class without a vftable allocated larger than its proven sizeof (structs.csv) is an enclosing object
+        # built on its constructor (LocString's 0x28 inside CCArea::ReadAreaFields' 0x2C entries)
+        proven = {int(r["size"], 0) for r in self.structs.get(name, []) if r["field"] == "sizeof"}
+        if len(proven) == 1 and name not in self.rtti:
+            limit = next(iter(proven))
+            exact = {k: v for k, v in exact.items() if v <= limit or "-> constructor" not in k}
         exact.update(self.strides.get(name, {}))
         for addr,label,method in class_size.container_methods().get(name, ()):
             code=class_size.body(self.pe,addr)

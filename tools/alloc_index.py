@@ -272,6 +272,15 @@ def constructor_allocations(ctors):
     return [(c, n, k) for k in ctors for c, n in _INDEX['ctor'].get(k, ())]
 
 
+def final_vftables():
+    """{alloc call: the vftable the allocated object ends up with} of the allocations whose final vftable was traced
+    (an object allocated for a derived class reaches the base's constructor first: the vftable tells it apart)"""
+    global _INDEX
+    if _INDEX is None:
+        _INDEX = load()
+    return {c: vt for vt, sites in _INDEX['vft'].items() for c, _n, _k in sites}
+
+
 def freed_sizes(slots):
     """sizes freed by a scalar deleting destructor among the vftable's slots: `test byte [esp+8],1` then
     `push N; push esi; call F` (allocators that take the size, e.g. FaceFX's FxFree)."""
