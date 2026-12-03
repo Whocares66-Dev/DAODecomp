@@ -14,7 +14,7 @@ class MapWithDescriptor
     ~MapWithDescriptor();                    // 0x00411340
 
     std::map<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > entries; // +0x0
-    int unused;                                                                // +0xC, no code touches it
+    char pad_000C[0x4];                                                       // +0xC nothing proves a field here
     LocString descriptor;                                                     // +0x10
 };
 typedef char MapWithDescriptor_off_descriptor[offsetof(MapWithDescriptor, descriptor) == 0x10 ? 1 : -1];
