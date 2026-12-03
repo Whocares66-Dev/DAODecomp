@@ -10,13 +10,13 @@ MapTrailPoint::MapTrailPoint()
 
 // From src/World/0x007C7070_MapTrail_operator.cpp
 // FUNCTION: 0x007C7070
-void *MapTrail::operator=(void *other)
+MapTrail &MapTrail::operator=(const MapTrail &other)
 {
-    MapTrail *o = (MapTrail *)other;
+    const MapTrail *o = &other;
     primaryPinTag = o->primaryPinTag;
     secondPinTag = o->secondPinTag;
     points.std::vector<MapTrailPoint>::operator=(o->points);
-    return this;
+    return *this;
 }
 
 // From src/World/0x0080D5D0_MapTrail_GetPoint.cpp
