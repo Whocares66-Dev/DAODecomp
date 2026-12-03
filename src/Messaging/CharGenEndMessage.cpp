@@ -93,5 +93,5 @@ void CharGenEndMessage::Read(void *stream)
     Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadUInt32(&creatureId);
     input->ReadUInt32(&isLevelUp);
-    input->ReadUInt32(&unkC);
+    input->ReadUInt32(&confirmed);
 }

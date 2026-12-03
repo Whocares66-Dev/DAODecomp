@@ -101,6 +101,6 @@ void CharGenStartMessage::vf20(int, int, int, int)
 void CharGenStartMessage::Read(void *stream)
 {
     Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
-    input->ReadUInt32(&field4);
-    input->ReadUInt32(&field8);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&isLevelUp);
 }
