@@ -29,12 +29,6 @@ Renderer::ADMaterialNameAffinity::~ADMaterialNameAffinity()
 {
 }
 
-// the exe folds this trivial body with Stub::ReturnThree (0x004CE240)
-int Renderer::ADMaterialNameAffinity::GetKind()
-{
-    return 3;
-}
-
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
 void Renderer::ADMaterialNameAffinity::vf08()
 {}
