@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0046E770..0x0046E9F0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Renderer/SubmissionQueueProgram.h"
 #include "Renderer/ADAlways.h"
 #include <new>
@@ -35,11 +38,13 @@ __forceinline void InitializeAffinity(ADClassAffinity *p, int a, int b)
     p->unk8 = b;
     p->unkC = a;
 }
+
 __forceinline void InitializeAffinity(ADAttributeAffinity *p, int a)
 {
     new (p) ADAttributeAffinity;
     p->unk4 = a;
 }
+
 __forceinline void InitializeAffinity(ADMultiPassAffinity *p, unsigned char b)
 {
     new (p) ADMultiPassAffinity;
