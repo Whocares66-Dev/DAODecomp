@@ -15,7 +15,6 @@ int g_terrainMaskTextureCounter;
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Renderer/VertexStreamList.h"
-#include "ResourceHandle.h"
 
 // FUNCTION: 0x005B1E90
 unsigned char GraphicsStructures::ObjectNodeTerrain::SetFloatParameter(void *name, float value)

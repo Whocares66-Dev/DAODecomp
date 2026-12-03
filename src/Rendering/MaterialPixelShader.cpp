@@ -163,3 +163,9 @@ Graphics::ShaderParameterSet * Graphics::MaterialPixelShader::GetDeviceShader()
 {
     return deviceShader;
 }
+
+// folded in the exe with Stub::GetAddress_0x4 (0x006EF100)
+ECBase::ECString *Graphics::MaterialShader::GetName()
+{
+    return &name;
+}

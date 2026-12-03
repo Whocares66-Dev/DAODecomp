@@ -206,7 +206,7 @@ void *Graphics::GraphicsDriver::LockBuffer(void *buffer, unsigned int offset, un
         stream->t.c = flags;
         stream->t.a = size;
         stream->t.b = offset;
-        return stream->GetShadowCopy() + offset;
+        return static_cast<char *>(stream->GetShadowCopy()) + offset;
     }
     return stream->Lock(offset, size, flags);
 }

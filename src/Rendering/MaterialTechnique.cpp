@@ -186,3 +186,9 @@ bool Graphics::MaterialTechnique::IsValid()
 {
     return isValid;
 }
+
+// folded in the exe with Stub::GetAddress_0x4 (0x006EF100)
+std::wstring *Graphics::MaterialTechnique::GetName()
+{
+    return &name;
+}

@@ -22,7 +22,7 @@ class ADAlways : public IAffinityDirective
     virtual bool vf08()
     {
         return true;
-    } // slot 2: Stub::ReturnTrue 0x004137C0
+    } // slot 2 (folded Stub::ReturnTrue 0x004137C0)
     virtual void Merge(void *other)
     {
     } // slot 3

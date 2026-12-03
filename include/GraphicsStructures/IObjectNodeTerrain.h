@@ -5,7 +5,10 @@
 // follow).
 #include "Graphics/IRenderableNode.h"
 #include "Multithreading/SynchSafePointer.h"
-class ResourceHandle;
+namespace Graphics
+{
+class Texture;
+}
 
 namespace GraphicsStructures
 {
@@ -28,7 +31,7 @@ class IObjectNodeTerrain : public Graphics::IRenderableNode
     virtual void UnlockVertexBuffer() = 0;                                                                 // slot 38
     virtual void UnlockIndexBuffer() = 0;                                                                  // slot 39
     virtual bool CreateMaskTextures(int width, int height, void *nameV, void *nameA, void *nameA2) = 0;    // slot 40
-    virtual void SetMaskTexture(void *name, Multithreading::SynchSafePointer<ResourceHandle> texture) = 0; // slot 41
+    virtual void SetMaskTexture(void *name, Multithreading::SynchSafePointer<Graphics::Texture> texture) = 0; // slot 41
     virtual bool LockMaskTextures(int *width, int *height, int *pitch, void **bitsV, void **bitsA,
                                   void **bitsA2) = 0; // slot 42
     virtual bool UnlockMaskTextures() = 0;            // slot 43

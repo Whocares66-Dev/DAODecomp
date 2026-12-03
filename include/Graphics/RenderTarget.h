@@ -21,7 +21,7 @@ class RenderTarget : public General::Token, public IMemoryFootprint
     virtual void BindAsRenderTarget(int index, bool colour, bool depth) = 0;
     virtual void MarkUnbound() = 0;
     virtual void SaveToFile(const wchar_t *path, int format, Rect rect, ECFileAccess::ImageTextInfo *info) = 0;
-    virtual void vf18() = 0;
+    virtual bool vf18() = 0;
 
     RenderTarget() : viewport(0), flags(0), width(0), height(0)
     {

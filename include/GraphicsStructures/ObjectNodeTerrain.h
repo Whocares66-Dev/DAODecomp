@@ -17,7 +17,10 @@
 #include "ECBase/ECString.h"
 #include <stddef.h>
 
-class ResourceHandle;
+namespace Graphics
+{
+class Texture;
+}
 
 namespace GraphicsStructures
 {
@@ -60,7 +63,7 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     virtual void UnlockIndexBuffer();                          // 0x005B2100
     virtual void SetTransform(void *sphere);                   // 0x005B2130
     virtual void SetMaskTexture(void *name,
-                                Multithreading::SynchSafePointer<ResourceHandle> texture); // 0x005B2690
+                                Multithreading::SynchSafePointer<Graphics::Texture> texture); // 0x005B2690
     // The interface's overrides (the table at +0x180; "this" there is the
     // interface): Render 0x005B2010, GetLightState 0x005B2470, SetFloatParameter
     // 0x005B1E90, SetVectorParameter 0x005B1EC0, SetVector4ArrayParameter

@@ -8,7 +8,6 @@
 #include "XMLParser2/IXMLParser.h"
 #include <utility>
 #include "Stub.h"
-#include "Console/ConsoleString.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsDriver.h"
 
@@ -17,12 +16,6 @@ extern "C" void *memset(void *dst, int value, unsigned int count);
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 static const ECBase::ECString s_fileExtension(L".xml");
-
-struct EightByteElement
-{
-    int state;
-    int value;
-};
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
@@ -34,10 +27,11 @@ void Graphics::MaterialStateManager::BeginState(void *state)
     void *u;
     if (sp1c.target != 0)
     {
-        if (((MaterialState *)((Stub *)state)->GetDword_0x0())->GetDword_0x4C() ==
-            ((MaterialState *)((Stub *)&sp1c)->GetDword_0x0())->GetDword_0x4C())
+        Multithreading::SynchSafePointer<MaterialState> *statePtr =
+            static_cast<Multithreading::SynchSafePointer<MaterialState> *>(state);
+        if (statePtr->Get()->GetSerial() == sp1c.Get()->GetSerial())
         {
-            if (activeSamplerMask == *(unsigned short *)((char *)((Stub *)state)->GetDword_0x0() + 0x50))
+            if (activeSamplerMask == statePtr->Get()->word50)
             {
                 return;
             }
@@ -74,9 +68,7 @@ void Graphics::MaterialStateManager::LoadDefaults()
 
     if (sp14.target)
     {
-        Console::ConsoleString *defaultObject = (Console::ConsoleString *)sp14.Get();
-        typedef ECBase::ECDynArray<std::pair<int, int> > RenderStates;
-        RenderStates &states = *(RenderStates *)defaultObject->Console::ConsoleString::GetColor();
+        ECBase::ECDynArray<DeviceStatePair> &states = sp14.Get()->GetDeviceStates();
         int stateCount = states.size();
         for (int i = 0; i < stateCount; ++i)
         {
@@ -85,7 +77,7 @@ void Graphics::MaterialStateManager::LoadDefaults()
 
         typedef ECBase::ECDynArray<MaterialSamplerState> Entries;
         MaterialState *material = sp14.Get();
-        Entries &entries = material->GetAddress_0x38();
+        Entries &entries = material->GetSamplerStates();
         int entryCount = entries.size();
         for (int i = 0; i < entryCount; ++i)
         {
@@ -142,13 +134,11 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
         (Multithreading::SynchSafePointer<MaterialState> *)state;
     MaterialSamplerState *samplerBegin;
     MaterialSamplerState *samplerEnd;
-    statePtr->Get()->GetAddress_0x38().GetRange(&samplerBegin, &samplerEnd);
+    statePtr->Get()->GetSamplerStates().GetRange(&samplerBegin, &samplerEnd);
 
-    EightByteElement *renderBegin;
-    EightByteElement *renderEnd;
-    ((ECBase::ECDynArray<EightByteElement> *)((Console::ConsoleString *)statePtr->Get())
-         ->Console::ConsoleString::GetColor())
-        ->GetRange(&renderBegin, &renderEnd);
+    DeviceStatePair *renderBegin;
+    DeviceStatePair *renderEnd;
+    statePtr->Get()->GetDeviceStates().GetRange(&renderBegin, &renderEnd);
 
     GraphicsDriver *driver = GetCurrentDriver();
     graphicsDriver = driver;
@@ -159,25 +149,25 @@ void Graphics::MaterialStateManager::ApplyState(void *state)
         activeSamplerMask = -1;
     }
 
-    unsigned int id = *(unsigned short *)((char *)statePtr->Get() + 0x50);
+    unsigned int id = statePtr->Get()->word50;
     if (sp1c.target != 0)
     {
-        if (statePtr->Get()->GetDword_0x4C() == sp1c.Get()->GetDword_0x4C() && activeSamplerMask == id)
+        if (statePtr->Get()->GetSerial() == sp1c.Get()->GetSerial() && activeSamplerMask == id)
         {
             return;
         }
     }
 
     activeSamplerMask = id;
-    *(ResourceHandle *)&sp1c = *(const ResourceHandle *)state;
+    sp1c = *statePtr;
     sp1c.MakeWeak();
 
-    EightByteElement *it = renderBegin;
-    EightByteElement *renderEndCopy = renderEnd;
+    DeviceStatePair *it = renderBegin;
+    DeviceStatePair *renderEndCopy = renderEnd;
     for (; it != renderEndCopy; ++it)
     {
-        renderStateOverrides[it->state] = (defaultRenderStates[it->state] != it->value);
-        driver->SetRenderState(it->state, it->value);
+        renderStateOverrides[it->first] = (defaultRenderStates[it->first] != it->second);
+        driver->SetRenderState(it->first, it->second);
     }
 
     for (MaterialSamplerState *it = samplerBegin; it != samplerEnd; ++it)

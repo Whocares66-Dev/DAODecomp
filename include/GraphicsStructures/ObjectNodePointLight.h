@@ -74,7 +74,7 @@ class ObjectNodePointLight : public ObjectNodeLight
     virtual void RefreshBrightness();  // 0x0053CE60
     virtual void GetMemoryFootprint(int *nodeBytes,
                                     int *otherBytes); // 0x0053C960
-    virtual void vf10();
+    virtual int vf10();
     float Reach();                      // 0x0053C870
     void SetIntensity(float intensity); // 0x0053C880
     bool IsStatic() const;              // 0x0053C8D0

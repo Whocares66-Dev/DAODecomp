@@ -115,9 +115,9 @@ static __forceinline Renderer::FrameBufferStage **StageData(StageArray &v, unsig
 }
 
 // FUNCTION: 0x00503950
-ResourceHandle *Graphics::MaterialPass::GetStateBlockRef()
+Multithreading::SynchSafePointer<Graphics::MaterialState> *Graphics::MaterialPass::GetStateBlockRef()
 {
-    return reinterpret_cast<ResourceHandle *>(&state);
+    return &state;
 }
 
 // FUNCTION: 0x00503960
@@ -997,8 +997,7 @@ void Graphics::MaterialPass::ResolveParameters()
                 break;
             }
             }
-            static_cast<MaterialTextureParamRef *>(created)->unk48 =
-                reinterpret_cast<unsigned int>(&target->textureHandle);
+            static_cast<MaterialTextureParamRef *>(created)->valueReference = &target->textureHandle;
             created->SetValue(created->GetValueReference(), sizeof(target->textureHandle), 0);
             created->usage = 0x14;
         }

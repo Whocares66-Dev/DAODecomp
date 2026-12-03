@@ -28,7 +28,7 @@ class ObjectNodeAmbientLight : public ObjectNodeLight
                        int otherRoom); // 0x0053D040
     virtual void GetMemoryFootprint(int *nodeBytes,
                                     int *otherBytes); // 0x0053C9E0
-    virtual void vf10();
+    virtual int vf10();
     AmbientColor color; // +0x1A0
 };
 typedef char ObjectNodeAmbientLight_size_check[sizeof(ObjectNodeAmbientLight) == 0x1B0 ? 1 : -1];

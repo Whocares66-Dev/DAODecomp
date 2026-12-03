@@ -1825,13 +1825,13 @@ unsigned int Graphics::MaterialLogicTestTemp::GetTestFlags()
 }
 
 // folded in the exe with Stub::GetAddress_0x8 (0x004F9390)
-ECBase::ECString const * Graphics::MaterialLogicTemp::GetName()
+ECBase::ECString const *Graphics::MaterialLogicTemp::GetName()
 {
     return &name;
 }
 
 // folded in the exe with Stub::GetDword_0x38 (0x00870300)
-Graphics::MaterialLogicBlock * Graphics::MaterialLogicTemp::GetBlock()
+Graphics::MaterialLogicBlock *Graphics::MaterialLogicTemp::GetBlock()
 {
     return block;
 }

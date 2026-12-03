@@ -225,3 +225,9 @@ int D3DDriver::D3DTextureCubeMap::GetPool()
 {
     return pool;
 }
+
+// folded in the exe with Stub::GetDword_0x1C (0x0086A210), through the D3DTextureMixIn subobject
+IDirect3DBaseTexture9 *D3DDriver::D3DTextureCubeMap::GetBaseTexture()
+{
+    return deviceTexture;
+}

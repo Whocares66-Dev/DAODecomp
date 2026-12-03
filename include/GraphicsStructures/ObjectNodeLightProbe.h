@@ -23,7 +23,7 @@ class ObjectNodeLightProbe : public ObjectNodeLight
                        int otherRoom); // 0x0053D3E0
     virtual void GetMemoryFootprint(int *nodeBytes,
                                     int *otherBytes); // 0x0053C9A0
-    virtual void vf10();
+    virtual int vf10();
     void *GetEnvMapHandle();     // 0x0053C8E0
     float *GetIrradianceRed();   // 0x0053C8F0
     float *GetIrradianceGreen(); // 0x0053C900

@@ -301,13 +301,19 @@ void GraphicsStructures::ObjectNodeLightProbe::Score(const Math::Vector4f *cente
 }
 
 // the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)
-void GraphicsStructures::ObjectNodeAmbientLight::vf10()
-{}
+int GraphicsStructures::ObjectNodeAmbientLight::vf10()
+{
+    return 2;
+}
 
 // the exe folds this trivial body with Stub::ReturnThree (0x004CE240)
-void GraphicsStructures::ObjectNodeLightProbe::vf10()
-{}
+int GraphicsStructures::ObjectNodeLightProbe::vf10()
+{
+    return 3;
+}
 
 // the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
-void GraphicsStructures::ObjectNodePointLight::vf10()
-{}
+int GraphicsStructures::ObjectNodePointLight::vf10()
+{
+    return 1;
+}

@@ -102,5 +102,7 @@ void *__cdecl CreateAffinityDirective(int type, void *arg)
 unsigned Renderer::SubmissionQueueProgram::s_nextSerial;
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-void Renderer::ADMultiPassAffinity::vf08()
-{}
+bool Renderer::ADMultiPassAffinity::vf08()
+{
+    return false;
+}

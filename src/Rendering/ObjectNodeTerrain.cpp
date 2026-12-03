@@ -21,7 +21,6 @@ extern int g_terrainMaskTextureCounter;
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Renderer/VertexStreamList.h"
-#include "ResourceHandle.h"
 #include "GraphicsStructures/ObjectNodeTerrainBlueprint.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "GraphicsStructures/Object.h"
@@ -68,7 +67,7 @@ bool GraphicsStructures::ObjectNodeTerrain::CreateMaskTextures(int width, int he
 
 // FUNCTION: 0x005B2690
 void GraphicsStructures::ObjectNodeTerrain::SetMaskTexture(void *name,
-                                                           Multithreading::SynchSafePointer<ResourceHandle> texture)
+                                                           Multithreading::SynchSafePointer<Graphics::Texture> texture)
 {
     if (texture.target != 0)
         this->materialInstance->SetTextureParameterFromHandle(name, &texture);

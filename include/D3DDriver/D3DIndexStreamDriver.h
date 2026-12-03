@@ -12,14 +12,17 @@ namespace Graphics
 class IndexRenderStream : public RenderStream
 {
   public:
-    virtual int GetStreamFlags(); // slot 1, 0x007B51E0
+    virtual int GetStreamFlags() // slot 1, folded Stub::GetDword_0x8 at 0x007B51E0
+    {
+        return unk4;
+    }
     virtual void *Lock(unsigned int, unsigned int, unsigned int) = 0;
     virtual void Unlock() = 0;
-    virtual unsigned int GetSizeInBytes(); // slot 4, 0x0086A210
+    virtual unsigned int GetSizeInBytes() = 0;
     virtual void CollectResourceFootprint(MemoryFootprintTally *) = 0;
-    virtual void *GetShadowCopy();
-    virtual D3DFORMAT GetIndexFormat(); // slot 7, 0x009601A0
-    virtual IDirect3DIndexBuffer9 *GetD3DIndexBuffer();
+    virtual void *GetShadowCopy() = 0;
+    virtual D3DFORMAT GetIndexFormat() = 0;
+    virtual IDirect3DIndexBuffer9 *GetD3DIndexBuffer() = 0;
 };
 
 } // namespace Graphics
@@ -34,9 +37,18 @@ class D3DIndexStream : public Graphics::IndexRenderStream
     D3DIndexStream(unsigned int len, unsigned int fmt)
     {
         length = len;
-        format = fmt;
+        format = (D3DFORMAT)fmt;
     }
-    unsigned int length, format;
+    virtual unsigned int GetSizeInBytes() // slot 4, folded Stub::GetDword_0x1C at 0x0086A210
+    {
+        return length;
+    }
+    virtual D3DFORMAT GetIndexFormat() // slot 7, folded Stub::GetDword_0x20 at 0x009601A0
+    {
+        return format;
+    }
+    unsigned int length; // +0x1C
+    D3DFORMAT format;    // +0x20
 };
 
 inline D3DIndexStream::~D3DIndexStream()

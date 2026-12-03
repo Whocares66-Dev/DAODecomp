@@ -113,12 +113,16 @@ int Renderer::ADMultiPassAffinity::GetKind()
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-void Renderer::ADNodeShadowCasterAffinity::vf08()
-{}
+bool Renderer::ADNodeShadowCasterAffinity::vf08()
+{
+    return true;
+}
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-void Renderer::ADNodeInvisibleShadowCasterAffinity::vf08()
-{}
+bool Renderer::ADNodeInvisibleShadowCasterAffinity::vf08()
+{
+    return false;
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Renderer::ADNodeInvisibleShadowCasterAffinity::Merge(void *)

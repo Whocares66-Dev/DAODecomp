@@ -14,5 +14,7 @@ Renderer::ADSemanticNameAffinity::ADSemanticNameAffinity(const wchar_t *name)
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-void Renderer::ADSemanticNameAffinity::vf08()
-{}
+bool Renderer::ADSemanticNameAffinity::vf08()
+{
+    return false;
+}

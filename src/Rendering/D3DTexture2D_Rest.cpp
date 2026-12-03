@@ -223,3 +223,9 @@ D3DDriver::D3DTexture2D::D3DTexture2D(IDirect3DTexture9 *texture, int width, int
     this->levels = levels;
     RegisterTextureMemory();
 }
+
+// folded in the exe with Stub::GetDword_0x20 (0x009601A0), through the D3DTextureMixIn subobject
+IDirect3DBaseTexture9 *D3DDriver::D3DTexture2D::GetBaseTexture()
+{
+    return deviceTexture;
+}

@@ -259,5 +259,7 @@ int Graphics::RenderTarget::GetHeight()
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-void D3DDriver::D3DRenderTarget::vf18()
-{}
+bool D3DDriver::D3DRenderTarget::vf18()
+{
+    return true;
+}

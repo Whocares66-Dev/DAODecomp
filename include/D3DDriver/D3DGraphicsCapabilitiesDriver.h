@@ -11,7 +11,7 @@ class D3DGraphicsCapabilitiesDriver : public Graphics::GraphicsCapabilitiesDrive
   public:
     D3DGraphicsCapabilitiesDriver(D3DGraphicsDriver *driver);
     virtual ~D3DGraphicsCapabilitiesDriver();
-    virtual void vf04();
+    virtual bool vf04();
     virtual bool IsShaderModel(unsigned int version);
     virtual bool SupportsShaderModel(unsigned int version);
     virtual unsigned int GetMaxSimultaneousTextures();

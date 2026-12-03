@@ -31,14 +31,14 @@ void Graphics::MaterialStateOverride::ApplyToPass(MaterialPassStateArray::PassBi
     DeviceStatePair *p = states.Begin();
     for (unsigned i = 0; i < count; ++i)
     {
-        DeviceStatePair *d = ((MaterialState *)entry->states.GetDword_0x0())->FindDeviceState(p[i].first);
+        DeviceStatePair *d = entry->states.Get()->FindDeviceState(p[i].first);
         if (d)
         {
             d->second = p[i].second;
         }
         else
         {
-            ((MaterialState *)entry->states.GetDword_0x0())->AddDeviceStatePair(&p[i]);
+            entry->states.Get()->AddDeviceStatePair(&p[i]);
         }
     }
 }
@@ -135,11 +135,11 @@ void Graphics::MaterialStateOverride::Rebuild()
                 {
                     MaterialPassStateArray::PassBinding *e = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
                     e->pass = (int)pv[i];
-                    ResourceHandle *r = pv[i]->GetStateBlockRef();
-                    if ((int)r->target != 0)
+                    Multithreading::SynchSafePointer<MaterialState> *r = pv[i]->GetStateBlockRef();
+                    if (r->target != 0)
                     {
                         MaterialPassStateArray::PassBinding *e2 = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
-                        ((MaterialState *)r->GetDword_0x0())->Clone(&e2->states);
+                        r->Get()->Clone(&e2->states);
                         MaterialPassStateArray::PassBinding *e3 = (i >= pb->count) ? &s_defaultEntry : &pb->data[i];
                         ApplyToPass(e3);
                     }

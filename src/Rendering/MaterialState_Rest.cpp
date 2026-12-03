@@ -164,7 +164,19 @@ void Graphics::MaterialState::Clone(void *into)
 unsigned int Graphics::MaterialState::s_nextId;
 
 // FUNCTION: 0x00423DF0
-ECBase::ECDynArray<Graphics::MaterialSamplerState> &Graphics::MaterialState::GetAddress_0x38()
+ECBase::ECDynArray<Graphics::MaterialSamplerState> &Graphics::MaterialState::GetSamplerStates()
 {
     return samplerStates;
+}
+
+// folded in the exe with Console::ConsoleString::GetColor (0x00844A80)
+ECBase::ECDynArray<Graphics::DeviceStatePair> &Graphics::MaterialState::GetDeviceStates()
+{
+    return deviceStates;
+}
+
+// folded in the exe with Stub::GetDword_0x4C (0x00424060)
+unsigned int Graphics::MaterialState::GetSerial()
+{
+    return serial;
 }

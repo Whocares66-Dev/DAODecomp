@@ -1,7 +1,6 @@
 #pragma once
 #include "Graphics/VertexStreamMask.h"
 #include "Graphics/IMemoryFootprint.h"
-#include "ResourceHandle.h"
 #include <windows.h>
 #include <xutility>
 #include "ECBase/ECString.h"
@@ -42,7 +41,7 @@ class MaterialPass : public IMemoryFootprint
     virtual void ApplyParameter(void *binding, void *block); // 0x00503D40
     virtual bool vf1C();
 
-    ResourceHandle *GetStateBlockRef();      // 0x00503950
+    Multithreading::SynchSafePointer<MaterialState> *GetStateBlockRef(); // 0x00503950
     void *FindStateBlockEntry(int state);    // 0x00503B50
     void SetStateOverride(void *);           // 0x005060B0
     VertexStreamMask *GetVertexStreamMask(); // 0x00503960
