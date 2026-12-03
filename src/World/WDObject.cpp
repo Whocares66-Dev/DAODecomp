@@ -118,16 +118,22 @@ void EC::WDObject::SetId(unsigned int id)
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
-void EC::GameObjectProxy::vf1C()
-{}
+EC::GameObjectProxy * EC::GameObjectProxy::vf1C()
+{
+    return this;
+}
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void EC::WDObject::vf1C()
-{}
+EC::WDObject *EC::WDObject::vf1C()
+{
+    return 0;
+}
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void EC::WDObject::vf20()
-{}
+int EC::WDObject::vf20()
+{
+    return 0;
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void EC::WDObject::vf00()

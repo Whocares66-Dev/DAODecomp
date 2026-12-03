@@ -437,5 +437,7 @@ void CCPlayer::ResetForCharGen()
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
-void CCPlayer::vf14()
-{}
+CCPlayer * CCPlayer::vf14()
+{
+    return this;
+}

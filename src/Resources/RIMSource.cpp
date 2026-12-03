@@ -688,8 +688,10 @@ int ECResMan::RIMSource::GetSortRank()
 }
 
 // the exe folds this trivial body with bytes 32c0c3cccccc (0x005C5E80)
-void ECResMan::RIMSource::vf24()
-{}
+bool ECResMan::RIMSource::vf24()
+{
+    return 0;
+}
 
 // the exe folds this trivial body with bytes b001c20800cc (0x00821560)
 bool ECResMan::RIMSource::Decrypt(void *,unsigned int)

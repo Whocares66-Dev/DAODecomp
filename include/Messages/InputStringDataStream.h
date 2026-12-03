@@ -14,7 +14,7 @@ class InputStringDataStream : public Messages::DataStream
 {
   public:
     virtual ~InputStringDataStream();           // slot 0, 0x004EA4B0
-    virtual void vf04();                        /* override slot 1, not yet matched */
+    virtual bool vf04();                        /* override slot 1, not yet matched */
     virtual void ReadFloat4(void *out);         // override slot 2, matched, 0x004EA490
     virtual void ReadInt4(void *out);           // override slot 3, matched, 0x004EA470
     virtual void ReadInt2(void *out);           // override slot 4, matched, 0x004EA450
