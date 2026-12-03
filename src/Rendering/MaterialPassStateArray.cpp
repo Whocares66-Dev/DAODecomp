@@ -43,3 +43,9 @@ Graphics::MaterialPassStateArray::MaterialPassStateArray(unsigned int count)
         this->data = new Graphics::MaterialPassStateArray::PassBinding[count];
     }
 }
+
+// folded in the exe with Stub::GetDword_0x0 (0x004621C0)
+void * Graphics::MaterialPassStateArray::GetDword_0x0()
+{
+    return data;
+}

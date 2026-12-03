@@ -295,3 +295,21 @@ void Graphics::MaterialArtParameter::SetSamplerName(void *)
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Graphics::MaterialArtParameter::SetStage(unsigned short)
 {}
+
+// folded in the exe with Stub::GetAddress_0x10 (0x00818630)
+void * Graphics::MaterialArtFloat::GetValuePointer()
+{
+    return &value;
+}
+
+// folded in the exe with Stub::GetAddress_0x10 (0x00818630)
+void * Graphics::MaterialArtMatrix4x4f::GetValuePointer()
+{
+    return &matrix;
+}
+
+// folded in the exe with Stub::GetByte_0xC (0x00838210)
+bool Graphics::MaterialArtParameter::IsValid()
+{
+    return valid;
+}

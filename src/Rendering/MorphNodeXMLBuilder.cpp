@@ -295,3 +295,9 @@ void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(void *attributeMap)
 {
     morphName = (*static_cast<stdext::hash_map<std::wstring, ECBase::ECString> *>(attributeMap))[*(const std::wstring *)&g_morphNameAttribute];
 }
+
+// folded in the exe with Stub::GetAddress_0x10 (0x00818630)
+GraphicsStructures::Morph::NodeInfo * GraphicsStructures::MorphNodeXMLBuilder::vf18()
+{
+    return &nodeInfo;
+}

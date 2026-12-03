@@ -491,3 +491,9 @@ void CreaturePropertyDepletable::vf00()
 // the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
 void CreaturePropertyAttribute::vf00()
 {}
+
+// folded in the exe with Stub::GetFloat_0x5C (0x0054F7B0)
+float CreaturePropertyDepletable::GetCurrent()
+{
+    return current;
+}

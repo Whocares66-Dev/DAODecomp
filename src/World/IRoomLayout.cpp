@@ -485,3 +485,9 @@ void IRoomLayout::UpdateDarkness(float)
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void IRoomLayout::NoOp()
 {}
+
+// folded in the exe with Stub::GetDword_0x0 (0x004621C0)
+TreeInstance * TreeInstanceArray::GetData()
+{
+    return data;
+}

@@ -132,3 +132,15 @@ void EC::WDObject::vf20()
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void EC::WDObject::vf00()
 {}
+
+// folded in the exe with Stub::GetDword_0x8 (0x007B51E0)
+unsigned int EC::WDObject::GetRefCount()
+{
+    return refCount;
+}
+
+// folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
+unsigned int EC::WDObject::GetId()
+{
+    return objectId;
+}

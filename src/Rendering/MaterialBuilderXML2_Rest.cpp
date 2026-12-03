@@ -1798,3 +1798,39 @@ void Graphics::MaterialParamSetTemp::Build()
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Graphics::MaterialRequiredStreamTemp::Build()
 {}
+
+// folded in the exe with Stub::GetAddress_0x8 (0x004F9390)
+ECBase::ECString const * Graphics::MaterialPassTemp::GetName()
+{
+    return &name;
+}
+
+// folded in the exe with Stub::GetAddress_0x8 (0x004F9390)
+ECBase::ECString const * Graphics::MaterialRequiredStreamTemp::GetName()
+{
+    return &name;
+}
+
+// folded in the exe with Stub::GetAddress_0x8 (0x004F9390)
+ECBase::ECString const * Graphics::MaterialSemanticTemp::GetName()
+{
+    return &name;
+}
+
+// folded in the exe with Stub::GetAddress_0x8 (0x004F9390)
+ECBase::ECString const * Graphics::MaterialTechniqueTemp::GetName()
+{
+    return &name;
+}
+
+// folded in the exe with Stub::GetDword_0x34 (0x00A53690)
+Graphics::MaterialTechnique * Graphics::MaterialTechniqueTemp::GetTechnique()
+{
+    return technique;
+}
+
+// folded in the exe with Stub::GetDword_0x8 (0x007B51E0)
+unsigned int Graphics::MaterialLogicTestTemp::GetTestFlags()
+{
+    return testFlags;
+}

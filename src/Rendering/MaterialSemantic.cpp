@@ -499,3 +499,14 @@ bool Graphics::MaterialSemantic::IsValid()
     return isValid;
 }
 
+// folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
+int Graphics::MaterialSemantic::GetId()
+{
+    return id;
+}
+
+// folded in the exe with Stub::GetAddress_0x4 (0x006EF100)
+ECBase::ECString * Graphics::MaterialSemantic::GetName()
+{
+    return &name;
+}

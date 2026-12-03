@@ -147,3 +147,9 @@ void D3DDriver::D3DTextureVolume::OnDeviceReset(IDirect3DDevice9 *)
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void D3DDriver::D3DTextureVolume::ReleaseForReset(int)
 {}
+
+// folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
+int D3DDriver::D3DTextureVolume::GetWidth()
+{
+    return width;
+}

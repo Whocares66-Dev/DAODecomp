@@ -268,3 +268,9 @@ void Pathfinding::FineSearch::RelaxOpenNode(unsigned p1, unsigned p2, SearchEnvi
         SiftUpNode(p2);
     }
 }
+
+// folded in the exe with Stub::GetDword_0x34 (0x00A53690)
+unsigned int Pathfinding::FineSearch::HeapSize()
+{
+    return heapCount;
+}

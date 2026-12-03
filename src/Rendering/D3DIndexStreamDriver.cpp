@@ -93,3 +93,15 @@ void D3DDriver::D3DIndexStreamDriver::CollectResourceFootprint(Graphics::MemoryF
 {
     tally->Add((unsigned int)indexBuffer, length);
 }
+
+// folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
+void * D3DDriver::D3DIndexStreamDriver::GetShadowCopy()
+{
+    return shadowCopy;
+}
+
+// folded in the exe with Stub::GetDword_0x34 (0x00A53690)
+IDirect3DIndexBuffer9 * D3DDriver::D3DIndexStreamDriver::GetD3DIndexBuffer()
+{
+    return indexBuffer;
+}

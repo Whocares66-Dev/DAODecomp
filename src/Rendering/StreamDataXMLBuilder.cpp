@@ -982,3 +982,51 @@ int GraphicsStructures::StreamDataXMLBuilder::GetUsage()
 {
     return usage;
 }
+
+// folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
+int GraphicsStructures::StreamDataXMLBuilder::GetDataSize()
+{
+    return dataSize;
+}
+
+// folded in the exe with Stub::SetDword_0x28 (0x0054F750)
+void GraphicsStructures::StreamDataXMLBuilder::SetStride(int value)
+{
+    stride = value;
+}
+
+// folded in the exe with Stub::GetDword_0x28 (0x0055CBD0)
+int GraphicsStructures::StreamDataXMLBuilder::GetStride()
+{
+    return stride;
+}
+
+// folded in the exe with Stub::SetDword_0x24 (0x0057F620)
+void GraphicsStructures::StreamDataXMLBuilder::SetElementCount(int value)
+{
+    elementCount = value;
+}
+
+// folded in the exe with Stub::GetDword_0x38 (0x00870300)
+int GraphicsStructures::StreamDataXMLBuilder::GetPrimitiveType()
+{
+    return primitiveType;
+}
+
+// folded in the exe with Stub::GetDword_0x5C (0x00874E40)
+int GraphicsStructures::StreamDataXMLBuilder::GetVertexCount()
+{
+    return vertexCount;
+}
+
+// folded in the exe with Stub::GetDword_0x20 (0x009601A0)
+int GraphicsStructures::StreamDataXMLBuilder::GetDataType()
+{
+    return dataType;
+}
+
+// folded in the exe with Stub::GetDword_0x34 (0x00A53690)
+int GraphicsStructures::StreamDataXMLBuilder::GetIndexType()
+{
+    return indexType;
+}

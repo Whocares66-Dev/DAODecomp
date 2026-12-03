@@ -354,3 +354,9 @@ bool Graphics::TextureInternal::UnlockTopLevel()
 {
     return 0;
 }
+
+// folded in the exe with Stub::GetDword_0x10 (0x0041F050)
+int Graphics::TextureInternal::vf2C()
+{
+    return format;
+}
