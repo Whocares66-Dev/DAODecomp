@@ -13,7 +13,7 @@ struct AxisTemps
 __forceinline const unsigned int *AxisWord(AxisTemps &t, unsigned int axis)
 {
     t.w.MakeAxis(&axis);
-    return (const unsigned int *)t.s.CopyDword(&t.w);
+    return (const unsigned int *)t.s.CopyDword(&t.w.value);
 }
 #define BTN(n)                                                                                                         \
     if ((mouseButtons[n] & 0x80) && w->GetModifiers() == mask)                                                         \

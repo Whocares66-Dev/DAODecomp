@@ -292,9 +292,9 @@ void Eclipse::GroupedInputMappings::AddInputMapping(const ECBase::ECString &name
 {
     int a = 0;
     int b;
-    a = Input::Get()->AppendBinding(&a, reinterpret_cast<int *>(const_cast<unsigned int *>(&input)));
+    a = Input::Get()->AppendBinding(reinterpret_cast<const InputWord *>(&a), reinterpret_cast<const int *>(&input));
     b = 0;
-    b = Input::Get()->AppendBinding(&b, reinterpret_cast<int *>(const_cast<unsigned int *>(&input)));
+    b = Input::Get()->AppendBinding(reinterpret_cast<const InputWord *>(&b), reinterpret_cast<const int *>(&input));
     GetAction(name)->AddInputBindingEntries(&a, &b);
 }
 

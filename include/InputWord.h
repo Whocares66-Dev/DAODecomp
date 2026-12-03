@@ -26,7 +26,7 @@ class InputWord
     unsigned int *SetKeyboard(const unsigned int *code); // 0x00880740
     unsigned int *SetMouse(const unsigned int *code);    // 0x00880760
     unsigned int GetState() const;
-    InputWord *CopyDword(const InputWord *src); // 0x00A12A40 (returns this; the folded Stub::CopyDword)
+    InputWord *CopyDword(const unsigned int *src); // 0x00A12A40 (returns this; the folded Stub::CopyDword)
     static InputWord *__cdecl Validated(InputWord *out, unsigned int unused, InputWord *word);
     unsigned int *Parse(ECBase::ECString *text);
     ECBase::ECString ToIniText() const;

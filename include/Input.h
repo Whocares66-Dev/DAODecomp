@@ -14,6 +14,8 @@
 #include "Core/ListQueue.h"
 #include "Input/InputBinding.h"
 
+class InputWord;
+
 class Input
 {
   public:
@@ -35,13 +37,13 @@ class Input
 
     int IsKeyValidForBinding(int *index, unsigned int *word); // 0x00891100
     void Bind(int *key, int input);                           // 0x00891170
-    int AppendBinding(int *key,
-                      int *input);                           // input: the id           // 0x00892210
-    int AppendBindingPair(int *key1, int *key2, int *input); // 0x008922A0
-    bool IsDown(int *key);                                   // 0x00892340
-    int IntValue(int *key);                                  // 0x008924F0
-    float FloatValue(int *key);                              // 0x008925B0
-    int *AxisPair(int *out, int *key);                       // 0x00892670
+    int AppendBinding(const InputWord *key,
+                      const int *input); // input: the id           // 0x00892210
+    int AppendBindingPair(const InputWord *key1, const InputWord *key2, const int *input); // 0x008922A0
+    bool IsDown(int *key);                                                                 // 0x00892340
+    int IntValue(int *key);                                                                // 0x008924F0
+    float FloatValue(int *key);                                                            // 0x008925B0
+    int *AxisPair(int *out, int *key);                                                     // 0x00892670
 
     static void AllowModes(const ECBase::ECString &text, const ECBase::ECString *names,
                            unsigned int count); // 0x006DC880
