@@ -1,5 +1,7 @@
-#include "GUI/GUICharGenBase.h"
+// The original translation unit of the object 0x007FC540..0x007FC550 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include "GUI/GUICharGenBase.h"
 #include "AIMaster.h"
 #include "AutoLevelUpMessage.h"
 #include "CCModule.h"
@@ -25,9 +27,11 @@ inline Messages::Private::MessageHandler::MessageHandler()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, ResetMessage,
                                                         &GUI::GUICharGenBase::HandleMessage>
     ResetHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, CharGenEndMessage,
                                                         &GUI::GUICharGenBase::HandleMessage>
     CharGenEndHandler;
+
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGenBase, CharGenAssignAbilityMessage,
                                                         &GUI::GUICharGenBase::HandleMessage>
     AbilityHandler;
@@ -71,36 +75,11 @@ template <class T> static __forceinline void RegisterMessageText(const ECBase::E
 
 namespace GUI
 {
-
 // The inherited declaration returns int, but this override leaves EAX
 // unspecified.
 #pragma warning(push)
 #pragma warning(disable : 4716)
-// FUNCTION: 0x00733BF0
-int GUICharGenBase::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
-        {
-            SmartData::SmartObject::RegisterClass();
-        }
-        GUICharGenBase::RegisterMessageHandlers();
-    }
-}
 #pragma warning(pop)
-
-// FUNCTION: 0x00733C60
-Messages::ClassInfo *GUICharGenBase::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
-// FUNCTION: 0x00733FF0
-SmartData::SmartObject *GUICharGenBase::Clone()
-{
-    return new GUICharGenBase(*this);
-}
 
 // FUNCTION: 0x007FC540
 bool GUICharGenBase::HandleMessage(const ResetMessage &)
@@ -123,20 +102,21 @@ bool GUICharGenBase::HandleMessage(const ResetMessage &)
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "SmartData/TokenManager.h"
+
 namespace GUI
 {
 void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
+
 }
+
 static __forceinline void SendTelemetry()
 {
     ECBase::ECString zero("0");
     EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4c415554, &zero, 0);
 }
+
 static __forceinline void ClearCreature(const ECBase::ECString &name)
 {
     SmartData::TokenManager *tokens = SmartData::TokenManager::Get();
     tokens->ClearObject(tokens->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
 }
-
-// The implicit destructor (a jump to GUIScene's); the linker folds the other scene classes' copies into this one.
-// FUNCTION: 0x00733930 GUI::GUICharGenBase::~GUICharGenBase
