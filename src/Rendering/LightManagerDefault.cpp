@@ -505,7 +505,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern Renderer::LightSlot *DAT_00C1EF24;
 
-
 #include "Quaternion.h"
 
 // From
@@ -556,7 +555,6 @@ void Renderer::LightManagerDefault::NextFrame()
 // FUNCTION: 0x00461FA0 Math::Vector4f::operator=
 extern __declspec(selectany) Math::Vector4f &(Math::Vector4f::*const g_vector4fAssignment)(const Math::Vector4f &) =
     &Math::Vector4f::operator=;
-
 
 // From src/Core/0x00462010_Math_Vector4f_ScaledXYZ.cpp
 // FUNCTION: 0x00462010
@@ -1328,7 +1326,8 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
     {
         General::SafePointer<ObjectNodeLightReference> *handle =
             static_cast<General::SafePointer<ObjectNodeLightReference> *>(figureStatic.references.At(1));
-        GraphicsStructures::ObjectNodeLight *light = (GraphicsStructures::ObjectNodeLight *)handle->Get()->unk18;
+        GraphicsStructures::ObjectNodePointLight *light =
+            (GraphicsStructures::ObjectNodePointLight *)handle->Get()->unk18;
         Math::Vector4f position;
         position.x = 0.0f;
         position.y = 0.0f;

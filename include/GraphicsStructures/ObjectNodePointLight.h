@@ -78,6 +78,7 @@ class ObjectNodePointLight : public ObjectNodeLight
     float Reach();                      // 0x0053C870
     void SetIntensity(float intensity); // 0x0053C880
     bool IsStatic() const;              // 0x0053C8D0
+    void Color(float *out);             // 0x0053CD90 (ICF-folded with ObjectNodeAmbientLight::Color)
     void SetColor(const float *colour); // 0x0053CE10
     void SetRadius(float radius);       // 0x0053D0E0
     PointLightColor color;              // +0x1A0

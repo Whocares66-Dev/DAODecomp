@@ -11,34 +11,32 @@ void EmitGTextureDestructor(GTexture *texture)
 #pragma inline_depth()
 
 // FUNCTION: 0x00A27620
-void GTexture::CallOnChange(int event)
+void GTextureImplNode::CallOnChange(int event)
 {
     GRenderer *renderer = GetRenderer();
-    const GTextureImplNode *node = static_cast<const GTextureImplNode *>(this);
     const ChangeHandler::EventType change = static_cast<ChangeHandler::EventType>(event);
-    if (node->HandlerArrayFlag)
+    if (HandlerArrayFlag)
     {
-        for (UPInt i = 0; i < node->pHandlerArray->Size; ++i)
-            (*node->pHandlerArray)[i]->OnChange(renderer, change);
+        for (UPInt i = 0; i < pHandlerArray->Size; ++i)
+            (*pHandlerArray)[i]->OnChange(renderer, change);
     }
-    else if (node->pHandler)
+    else if (pHandler)
     {
-        node->pHandler->OnChange(renderer, change);
+        pHandler->OnChange(renderer, change);
     }
 }
 
 // FUNCTION: 0x00A27680
-bool GTexture::CallRecreate()
+bool GTextureImplNode::CallRecreate()
 {
     GRenderer *renderer = GetRenderer();
-    const GTextureImplNode *node = static_cast<const GTextureImplNode *>(this);
-    if (node->HandlerArrayFlag)
+    if (HandlerArrayFlag)
     {
-        for (UPInt i = 0; i < node->pHandlerArray->Size; ++i)
-            if ((*node->pHandlerArray)[i]->Recreate(renderer))
+        for (UPInt i = 0; i < pHandlerArray->Size; ++i)
+            if ((*pHandlerArray)[i]->Recreate(renderer))
                 return true;
     }
-    else if (node->pHandler && node->pHandler->Recreate(renderer))
+    else if (pHandler && pHandler->Recreate(renderer))
     {
         return true;
     }

@@ -195,7 +195,9 @@ void Renderer::LightState::Fill(void *ambient)
             LightSlot *const &slot = ambientGroup[i];
             if (slot->light.target)
             {
-                GraphicsStructures::ObjectNodeLight *light = slot->light.Get()->node;
+                // ObjectNodeAmbientLight::Color is ICF-folded with ObjectNodePointLight::Color (0x0053CD90).
+                GraphicsStructures::ObjectNodePointLight *light =
+                    static_cast<GraphicsStructures::ObjectNodePointLight *>(slot->light.Get()->node);
                 __declspec(align(16)) LightColour color = {0, 0, 0, 0};
                 light->Color(&color.g);
                 AddVector(lightParams[4], color.g, color.r);

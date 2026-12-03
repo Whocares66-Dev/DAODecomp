@@ -64,6 +64,4 @@ GraphicsDriver *GetCurrentDriver();
 GraphicsDriver *GetSubmitDriver();
 void SetMultiProcessorMode(bool multiProcessor);
 void SelectRenderThreadDriver(bool threaded);
-void SetMaterialGlobalFlag(unsigned value);
-void __stdcall SetMaterialGlobalFlag(int flag);
 } // namespace Graphics

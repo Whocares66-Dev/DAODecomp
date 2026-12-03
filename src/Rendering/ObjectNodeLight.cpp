@@ -57,23 +57,21 @@ GraphicsStructures::ObjectNodePointLight::~ObjectNodePointLight()
 
 // From src/Rendering/0x0053CD90_GraphicsStructures_ObjectNodeLight_Color.cpp
 // FUNCTION: 0x0053CD90
-void GraphicsStructures::ObjectNodeLight::Color(float *out)
+void GraphicsStructures::ObjectNodePointLight::Color(float *out)
 {
     if (useVariationTint == 0)
     {
-        const float *color = reinterpret_cast<const float *>(this + 1);
-        *(int *)&out[0] = *(const int *)&color[0];
-        *(int *)&out[1] = *(const int *)&color[1];
-        *(int *)&out[2] = *(const int *)&color[2];
-        *(int *)&out[3] = *(const int *)&color[3];
+        *(int *)&out[0] = *(const int *)&color.v[0];
+        *(int *)&out[1] = *(const int *)&color.v[1];
+        *(int *)&out[2] = *(const int *)&color.v[2];
+        *(int *)&out[3] = *(const int *)&color.v[3];
         return;
     }
     float *t = &owner->variationTint.x;
-    const float *color = reinterpret_cast<const float *>(this + 1);
-    out[0] = color[0] * t[0];
-    out[1] = color[1] * t[1];
-    out[2] = color[2] * t[2];
-    out[3] = color[3] * t[3];
+    out[0] = color.v[0] * t[0];
+    out[1] = color.v[1] * t[1];
+    out[2] = color.v[2] * t[2];
+    out[3] = color.v[3] * t[3];
 }
 
 // From
@@ -144,7 +142,8 @@ void GraphicsStructures::ObjectNodeAmbientLight::Score(const Math::Vector4f *pos
     c.x = 0.0f;
     c.y = 0.0f;
     c.z = 0.0f;
-    ((GraphicsStructures::ObjectNodeLight *)this)->Color(&c.x);
+    // ObjectNodeAmbientLight::Color is ICF-folded with ObjectNodePointLight::Color (0x0053CD90).
+    reinterpret_cast<GraphicsStructures::ObjectNodePointLight *>(this)->Color(&c.x);
     this->score = (AbsSum2(c.x, c.y) + (float)fabs(c.z)) / 3.0;
 }
 

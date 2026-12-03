@@ -131,7 +131,7 @@ class GraphicsStructuresManager : public Graphics::IGraphicsStructuresManager
                                                    // push_back on +0x68, MakeWeak
     virtual Multithreading::SynchSafePointer<ObjectBlueprint> LoadObjectBlueprint(
         void *name);                               // slot 39, 0x0057A6F0 (ret 8)
-    virtual void SetMaterialGlobalFlag(int flag);  // slot 40, 0x00572610 (ret 4): calls the free setter
+    virtual void SetMaterialGlobalFlag(bool flag); // slot 40, 0x00572610 (ret 4): calls the free setter
                                                    // 0x00503120 (the library names this slot's target
                                                    // Graphics::SetMaterialGlobalFlag)
     virtual unsigned char GetMaterialGlobalFlag(); // slot 41, 0x00572620: jumps to the free getter

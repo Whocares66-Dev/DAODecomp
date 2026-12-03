@@ -17,8 +17,10 @@ class GFxConstShapeWithStyles : public GFxConstShapeNoStyles
     GFxConstShapeWithStyles() throw();  // 0x0094CAA0
     virtual ~GFxConstShapeWithStyles(); // slot 0, 0x0094D260
 
-    virtual void vf01_00948970(GRectF *out) const;              // 0x0094CB70
-    virtual void vf02_00455850(const GRectF *in);               // 0x0094CB90: stores +0x4C
+    virtual void vf01_00948970(GRectF *out) const; // 0x0094CB70
+    virtual void vf02_00455850(const GRectF *in);  // 0x0094CB90: stores +0x4C
+    virtual void vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
+                      GFxScale9GridInfo *s9g) const;            // 0x0094C440
     virtual void *vf09_004137B0();                              // 0x0094CBD0
     virtual const GFxFillStyle *vf10_00944580(UInt *num) const; // 0x0094CAF0
     virtual const GFxLineStyle *vf11_00944580(UInt *num) const; // 0x0094CB00

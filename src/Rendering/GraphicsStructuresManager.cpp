@@ -518,9 +518,9 @@ enum SamplerStateValueId
 
 // From src/Rendering/0x00572610_Graphics_SetMaterialGlobalFlag.cpp
 // FUNCTION: 0x00572610
-void __stdcall Graphics::SetMaterialGlobalFlag(int flag)
+void GraphicsStructures::GraphicsStructuresManager::SetMaterialGlobalFlag(bool flag)
 {
-    SetMaterialGlobalFlag(static_cast<unsigned>(flag));
+    Graphics::SetMaterialGlobalFlag(flag);
 }
 
 // FUNCTION: 0x00572620
@@ -531,4 +531,5 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::GetMaterialGlobalFl
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void GraphicsStructures::GraphicsStructuresManager::vf23()
-{}
+{
+}

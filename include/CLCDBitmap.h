@@ -10,10 +10,8 @@
 class CLCDBitmap : public CLCDBase
 {
   public:
-    CLCDBitmap(); // 0x0089B550
-    virtual ~CLCDBitmap()
-    {
-    } // slot 0, 0x0089B620
+    CLCDBitmap();                   // 0x0089B550
+    virtual ~CLCDBitmap();          // slot 0, 0x0089B620
     void SetBitmap(HBITMAP bitmap); // the Logitech library's; the exe's copy is folded into 0x00587250
     virtual void OnDraw(CLCDGfx &); // slot 25, 0x0089B5B0: tests +0x34, selects it into a DC
                                     // and blits with the ROP at +0x38

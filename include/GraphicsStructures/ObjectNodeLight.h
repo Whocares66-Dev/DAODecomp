@@ -44,11 +44,7 @@ class ObjectNodeLight : public ObjectNode, public ILight
     virtual void GetPosition(float *out);
     virtual void *GetLightName();
     virtual int vf10();
-    virtual int Get(); // 0x0053CC40
-    // The derived light's colour, which each derived class keeps right after this
-    // one (+0x1A0): the point and ambient lights (0x1C0, 0x1B0 bytes) have it;
-    // the probe (0x1A0) has none and never calls this.
-    void Color(float *out);          // 0x0053CD90
+    virtual int Get();               // 0x0053CC40
     bool PassesRoomTest(int roomId); // 0x0053D210
 
     float score;           // +0x184

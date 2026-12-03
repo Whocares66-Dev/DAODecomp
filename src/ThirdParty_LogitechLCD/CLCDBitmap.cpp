@@ -10,5 +10,3 @@ CLCDBitmap::CLCDBitmap()
     m_hBitmap = NULL;
     m_dwROP = SRCCOPY;
 }
-
-// FUNCTION: 0x0089B620 CLCDBitmap::`scalar deleting destructor'

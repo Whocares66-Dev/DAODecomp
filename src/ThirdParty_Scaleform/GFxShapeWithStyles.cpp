@@ -3,6 +3,12 @@
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
+// FUNCTION: 0x0094C470
+void GFxShapeWithStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g) const
+{
+    FUN_0094A640(mesh, tolerance, ctx, s9g, MaxStrokeExtent);
+}
+
 // FUNCTION: 0x0094CD30
 GFxShapeWithStyles::GFxShapeWithStyles(UInt pageSize)
     : GFxShapeNoStyles(pageSize), StyleAllocator(0x1FE2), MaxStrokeExtent(100.0f)

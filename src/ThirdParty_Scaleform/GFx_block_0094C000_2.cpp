@@ -7,26 +7,6 @@ struct Wrapper
     void FUN_0094C350(int a, int b, int c, int d, int e);
 };
 
-// Forwards parameters to FUN_00949740 with two null output arguments.
-
-class GFxConstShapeWithStyles
-{
-  public:
-    int pad0[0x48 / 4];
-    float field_0x48;
-    void FUN_0094A480(int, float, int, int, float);
-    void vfunction5(int param1, float param2, int param3, int param4);
-};
-
-class GFxShapeWithStyles
-{
-  public:
-    int pad0[0x74 / 4];
-    float field_0x74;
-    void FUN_0094A640(int, float, int, int, float);
-    void vfunction5(int param1, float param2, int param3, int param4);
-};
-
 // Destroys the entries and frees their array and its storage.
 
 struct Unknown94D2A0
@@ -90,20 +70,6 @@ struct ScaleformOwner
 // Returns the result of forwarding the argument through the object at +0x24.
 
 // Appends the supplied link to the chain at +0xb14.
-
-// From src/ThirdParty_Scaleform/0x0094C440_FUN_0094C440.cpp
-// FUNCTION: 0x0094C440
-void GFxConstShapeWithStyles::vfunction5(int param1, float param2, int param3, int param4)
-{
-    FUN_0094A480(param1, param2, param3, param4, field_0x48);
-}
-
-// From src/ThirdParty_Scaleform/0x0094C470_FUN_0094C470.cpp
-// FUNCTION: 0x0094C470
-void GFxShapeWithStyles::vfunction5(int param1, float param2, int param3, int param4)
-{
-    FUN_0094A640(param1, param2, param3, param4, field_0x74);
-}
 
 // From src/ThirdParty_Scaleform/0x0094D0E0_FUN_0094D0E0.cpp
 // FUNCTION: 0x0094D0E0

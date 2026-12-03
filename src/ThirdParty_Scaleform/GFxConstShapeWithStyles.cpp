@@ -3,6 +3,13 @@
 
 void __cdecl FUN_0094D0E0(void *);
 
+// FUNCTION: 0x0094C440
+void GFxConstShapeWithStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
+                                   GFxScale9GridInfo *s9g) const
+{
+    FUN_0094A480(mesh, tolerance, ctx, s9g, MaxStrokeExtent);
+}
+
 // FUNCTION: 0x0094CAA0
 GFxConstShapeWithStyles::GFxConstShapeWithStyles() throw()
 {

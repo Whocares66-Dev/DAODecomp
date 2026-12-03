@@ -642,42 +642,63 @@ int GraphicsStructures::StreamDataXMLBuilder::ParseIndexFormat(const wchar_t *na
     return (_wcsicmp(name, L"Index16") != 0) ? -1 : 0;
 }
 
+// Built at startup (0x00ACFD40..0x00ACFE60).
+#pragma bss_seg(push, ".bss$nt0")
+static ECBase::ECString s_nameTagUhm(L"uhm_");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$nt1")
+static ECBase::ECString s_nameTagUem(L"uem_");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$nt2")
+static ECBase::ECString s_nameTagUlm(L"ulm_");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$nt3")
+static ECBase::ECString s_nameTagUhmBas(L"_uhm_bas");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$nt4")
+static ECBase::ECString s_nameTagUemBas(L"_uem_bas");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$nt5")
+static ECBase::ECString s_nameTagUlmBas(L"_ulm_bas");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$nt6")
+static ECBase::ECString s_nameTagHar(L"_har_");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$nt7")
+static ECBase::ECString s_nameTagUh(L"uh_");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$nt8")
+static ECBase::ECString s_nameTagUl(L"ul_");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$nt9")
+static ECBase::ECString s_nameTagUe(L"ue_");
+#pragma bss_seg(pop)
+
 // From
 // src/Rendering/0x005870B0_GraphicsStructures_StreamDataXMLBuilder_SetFullPrecisionFromMeshName.cpp
 // FUNCTION: 0x005870B0
 void GraphicsStructures::StreamDataXMLBuilder::SetFullPrecisionFromMeshName(void *resourceName)
 {
-    static char s_nameTagUhm[sizeof(ECBase::ECString)];
-    static char s_nameTagUem[sizeof(ECBase::ECString)];
-    static char s_nameTagUlm[sizeof(ECBase::ECString)];
-    static char s_nameTagUhmBas[sizeof(ECBase::ECString)];
-    static char s_nameTagUemBas[sizeof(ECBase::ECString)];
-    static char s_nameTagUlmBas[sizeof(ECBase::ECString)];
-    static char s_nameTagHar[sizeof(ECBase::ECString)];
-    static char s_nameTagUh[sizeof(ECBase::ECString)];
-    static char s_nameTagUl[sizeof(ECBase::ECString)];
-    static char s_nameTagUe[sizeof(ECBase::ECString)];
     ECBase::ECString name = static_cast<const ECBase::ECString *>(resourceName)->ToLowerAscii();
-    if (name.find(*reinterpret_cast<const ECBase::ECString *>(s_nameTagUhm), 0) == -1)
+    if (name.find(s_nameTagUhm, 0) == -1)
     {
-        if (name.find(*reinterpret_cast<const ECBase::ECString *>(s_nameTagUem), 0) == -1)
+        if (name.find(s_nameTagUem, 0) == -1)
         {
-            if (name.find(*reinterpret_cast<const ECBase::ECString *>(s_nameTagUlm), 0) == -1)
+            if (name.find(s_nameTagUlm, 0) == -1)
             {
-                if (name.find(*reinterpret_cast<const ECBase::ECString *>(s_nameTagUhmBas), 0) == -1)
+                if (name.find(s_nameTagUhmBas, 0) == -1)
                 {
-                    if (name.find(*reinterpret_cast<const ECBase::ECString *>(s_nameTagUemBas), 0) == -1)
+                    if (name.find(s_nameTagUemBas, 0) == -1)
                     {
-                        if (name.find(*reinterpret_cast<const ECBase::ECString *>(s_nameTagUlmBas), 0) == -1)
+                        if (name.find(s_nameTagUlmBas, 0) == -1)
                         {
-                            if (name.find(*reinterpret_cast<const ECBase::ECString *>(s_nameTagHar), 0) == -1)
+                            if (name.find(s_nameTagHar, 0) == -1)
                             {
-                                if (name.find(*reinterpret_cast<const ECBase::ECString *>(s_nameTagUh), 0) == -1)
+                                if (name.find(s_nameTagUh, 0) == -1)
                                 {
-                                    if (name.find(*reinterpret_cast<const ECBase::ECString *>(s_nameTagUl), 0) == -1)
+                                    if (name.find(s_nameTagUl, 0) == -1)
                                     {
-                                        if (name.find(*reinterpret_cast<const ECBase::ECString *>(s_nameTagUe), 0) ==
-                                            -1)
+                                        if (name.find(s_nameTagUe, 0) == -1)
                                         {
                                             s_fullPrecisionPositions = 0;
                                             return;
