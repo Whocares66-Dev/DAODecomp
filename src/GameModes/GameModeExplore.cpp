@@ -1,4 +1,5 @@
 #include "GraphicsStructures/SelectionBox.h"
+#include "Math/Vector3f.h"
 #include "NoWinClassMacros.h"
 #include "GameModeExplore.h"
 #include "GameMode.h"
@@ -148,7 +149,7 @@ inline __declspec(noinline) Vector3 *Vector3::Normalized(Vector3 *__restrict out
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     if (lenSq <= 0.000001f)
     {
-        Vector3 *u = Vector3::UnitX();
+        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
         out->x = u->x;
         out->y = u->y;
         out->z = u->z;
@@ -3405,7 +3406,7 @@ void GameModeExplore::UpdateAim()
             if (g_abilityTargeting.shape == 1)
             {
                 *(__m128 *)&g_abilityTargeting.center = *(__m128 *)&pos;
-                Vector3::Zero();
+                reinterpret_cast<const Vector3 &>(Vector3f::Zero());
             }
             else
             {

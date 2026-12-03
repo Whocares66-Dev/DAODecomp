@@ -1856,7 +1856,8 @@ void CCCreature::CreateCoarseSelectionActor()
                         {
                             float radius = appearance->radius;
                             Physics::RigidBodyPrototype *rb = Physics::MakeCapsuleBody(
-                                radius, GetHeight(false), (float *)&Vector3::Zero(), Math::VectorUA4f(true));
+                                radius, GetHeight(false), (float *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero()),
+                                Math::VectorUA4f(true));
                             float h2 = GetHeight(false);
                             __declspec(align(16)) Math::Vector4f offset(0.0f, 0.0f, h2);
                             _mm_store_ps(&rb->position.x, _mm_add_ps(position.v, *(__m128 *)&offset));

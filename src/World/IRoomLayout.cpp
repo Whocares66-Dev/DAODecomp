@@ -435,7 +435,7 @@ IRoomLayout::IRoomLayout()
       fogMaxDistance((*(volatile unsigned char *)&dynShadowEnabled = 1, 500.0f)),
       fogMinDistance(0.0f), fogMaxIntensity(0.1f),
       visibilityList((reinterpret_cast<ResRef *>(&name)->ResRef::ResRef(), 0)), lightVisList(0), connectivityList(0),
-      treeForestFlags(0), layoutBoundsCenter(Vector3::Zero()), collisionTreeForest(0), plainTreeForest(0),
+      treeForestFlags(0), layoutBoundsCenter(reinterpret_cast<const Vector3 &>(Vector3f::Zero())), collisionTreeForest(0), plainTreeForest(0),
       treeInstances(0), bounds(), frameBufferEffects(0), loadState(3), requestedState(0), unk26C(0), rmlLoaded(0),
       // Clear both visibility masks before constructing the scene object list.
       sceneObjects((memset(&masks.own, 0, sizeof masks.own), memset(&masks.vis, 0, sizeof masks.vis), 0)),

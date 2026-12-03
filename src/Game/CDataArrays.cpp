@@ -1,4 +1,5 @@
 #include "Gff4/FieldIds.h"
+#include "Math/Vector3f.h"
 #include "Quaternion.h"
 #include "CDataArrays.h"
 #include "Gff4/BlockRef.h"
@@ -76,7 +77,8 @@ Math::Vector4f *CDataArrays::GetVector(unsigned int index)
 {
     if (vectors && index < vectors->size)
         return &(*vectors)[index];
-    return reinterpret_cast<Math::Vector4f *>(const_cast<Vector3 *>(&Vector3::Zero()));
+    return reinterpret_cast<Math::Vector4f *>(
+        const_cast<Vector3 *>(&reinterpret_cast<const Vector3 &>(Vector3f::Zero())));
 }
 
 // FUNCTION: 0x00A5A220

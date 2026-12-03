@@ -61,14 +61,14 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     text = xmlNode->GetAttribute(L"DriveAngVel", g_emptyString);
     Vector3f driveAngVel;
     if (text.empty())
-        driveAngVel.simd = reinterpret_cast<const Vector3f &>(Vector3::Zero()).simd;
+        driveAngVel.simd = Vector3f::Zero().simd;
     else
         ParseVector3Text(text, &driveAngVel.x);
 
     text = xmlNode->GetAttribute(L"DriveLinVel", g_emptyString);
     Vector3f driveLinVel;
     if (text.empty())
-        driveLinVel.simd = reinterpret_cast<const Vector3f &>(Vector3::Zero()).simd;
+        driveLinVel.simd = Vector3f::Zero().simd;
     else
         ParseVector3Text(text, &driveLinVel.x);
 
@@ -89,7 +89,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     text = xmlNode->GetAttribute(L"DrivePos", g_emptyString);
     Vector3f drivePos;
     if (text.empty())
-        drivePos.simd = reinterpret_cast<const Vector3f &>(Vector3::Zero()).simd;
+        drivePos.simd = Vector3f::Zero().simd;
     else
         ParseVector3Text(text, &drivePos.x);
 

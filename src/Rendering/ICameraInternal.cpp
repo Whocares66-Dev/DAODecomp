@@ -1,4 +1,5 @@
 #include "Renderer/ICameraInternal.h"
+#include "Math/Vector3f.h"
 
 // These published headers carry private support declarations that overlap
 // with the camera header. Keep those unused declarations local to each header.
@@ -377,7 +378,7 @@ void Renderer::ICameraInternal::LoadSubmissionProgram()
 Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queueType)
     : f10(0.0f), f14(0.0f), f18(0.0f), f20(0.0f), f24(0.0f), f28(0.0f), f2c(1.0f), projectionDirty(true), name(nm)
 {
-    const Vector3 &zv = Vector3::Zero();
+    const Vector3 &zv = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
     f120 = zv.x;
     f124 = zv.y;
     f128 = zv.z;
@@ -395,7 +396,7 @@ Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queue
     q[1] = 0.0f;
     q[2] = 0.0f;
     q[3] = 1.0f;
-    SetPositionOrientation(const_cast<float *>(&Vector3::Zero().x), q);
+    SetPositionOrientation(const_cast<float *>(&reinterpret_cast<const Vector3 &>(Vector3f::Zero()).x), q);
 }
 
 int Graphics::ICamera::vf68()

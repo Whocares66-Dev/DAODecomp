@@ -8,6 +8,7 @@
 #define _interlockedbittestandset msvc8_interlockedbittestandset
 #define _interlockedbittestandreset msvc8_interlockedbittestandreset
 #include "GraphicsStructures/ClothWindChannel.h"
+#include "Math/Vector3f.h"
 #include "GraphicsStructures/ClothWind.h"
 #include "Graphics/ISceneInstance.h"
 #include "Eclipse/IGraphicsInternal.h"
@@ -243,7 +244,7 @@ void GraphicsStructures::ClothWind::SampleWorldWind(void *position)
         if (useWorldWindDirection)
         {
             Math::Vector4f wind;
-            const Vector3 &zero = Vector3::Zero();
+            const Vector3 &zero = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
             wind.x = zero.x;
             wind.y = zero.y;
             wind.z = zero.z;

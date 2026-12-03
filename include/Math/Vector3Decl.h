@@ -40,15 +40,9 @@ struct Vector3
     {
     }
 
-    // inline, not forced: the compiler's choice. RigidBodyPrototype's constructor
-    // 0x0081BFA0 expands it; in CCCreature::CreateCoarseSelectionActor 0x006A1730
-    // it stays a call to the out-of-line copy 0x00465770.
-    static const Vector3 &Zero(); // 0x00465770, 0x004D4F10
-    static inline Vector3 *UnitX()
-    {
-        static Vector3 s_vector(1.0f, 0.0f, 0.0f);
-        return &s_vector;
-    } // 0x00451960
+    // the 12-byte zero vector (static 0x00C2C028), always called out of line; the
+    // 16-byte one (0x00465770, inlined or called) is Vector3f::Zero
+    static const Vector3 &Zero(); // 0x004D4F10
     static inline Vector3 *UnitY()
     {
         static Vector3 s_vector(0.0f, 1.0f, 0.0f);

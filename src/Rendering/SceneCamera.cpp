@@ -1,4 +1,5 @@
 #include "ECBase/ECString.h"
+#include "Math/Vector3f.h"
 #include "GraphicsStructures/SceneCamera.h"
 #include "Renderer/PerspectiveCamera.h"
 #include "Renderer/OrthogonalCamera.h" // verified class header (tools/adopt.py)
@@ -173,7 +174,7 @@ void GraphicsStructures::SceneCamera::SetScene(Graphics::ISceneInstance *scene)
 // From src/Rendering/0x00537A00_GraphicsStructures_SceneCamera_SceneCamera.cpp
 // FUNCTION: 0x00537A00
 GraphicsStructures::SceneCamera::SceneCamera(const ECBase::ECString *n, bool applyAspectCorrection, int orthogonal)
-    : name(*n), vec120(Vector3::Zero())
+    : name(*n), vec120(reinterpret_cast<const Vector3 &>(Vector3f::Zero()))
 {
     ownsScene = false;
     scene = 0;
