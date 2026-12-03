@@ -311,18 +311,22 @@ class ObjPatch:
         return raw.rstrip(b'\0').decode('latin-1')
 
     def symbols(self):
-        """[(index, name, value, section, type, storage)] of the primary records."""
+        """[(index, name, value, section, type, storage)] of the primary records (cached until a symbol changes)."""
+        if getattr(self, '_symcache', None) is not None:
+            return self._symcache
         out, i = [], 0
         while i < self.nsym:
             value, sec, typ, storage, aux = struct.unpack_from('<IhHBB', self.syms, i * 18 + 8)
             out.append((i, self._name(i), value, sec, typ, storage))
             i += 1 + aux
+        self._symcache = out
         return out
 
     def _set_name(self, i, name):
         pos = len(self.strtab)
         self.strtab += name.encode('latin-1') + b'\0'
         struct.pack_into('<II', self.syms, i * 18, 0, pos)
+        self._symcache = None
         self.changed = True
 
     def rename(self, i, name):
@@ -1687,6 +1691,17 @@ class Plan:
                                           owner=', '.join('%s %d' % kv for kv in owners.most_common(3)),
                                           functions=names, redirected=self.redirected.get(p['lo'])))
         out['redirected'] = {'0x%08X' % a: w for a, w in sorted(self.redirected.items())}
+        # deliberate fallbacks: definitions of ours the build does not use, the exe's object at that address instead,
+        # by reason (each is a source fix to make: the right type, size, alignment, one definition, the right bytes)
+        reasons = defaultdict(list)
+        for a, w in sorted(self.redirected.items()):
+            m = re.search(r'\(([^()]*)\)\s*$', w)
+            why = m.group(1) if m else w
+            why = re.sub(r'^differs: .+', 'its bytes differ from the exe\'s', why) or 'its bytes differ from the exe\'s'
+            reasons[why.split(':')[0][:80]].append('0x%08X %s' % (a, w[:120]))
+        out['fallbacks_to_exe'] = {k: dict(count=len(v), items=v[:300]) for k, v in
+                                   sorted(reasons.items(), key=lambda kv: -len(kv[1]))}
+        out['fallbacks_library_members'] = [dict(m, path=str(m['path'])) for m in self.members]
         out['source_claims_dropped'] = self.dropped[:500]
         out['source_claims_dropped_count'] = len(self.dropped)
         return out

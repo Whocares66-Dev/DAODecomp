@@ -323,7 +323,13 @@ def main():
                     ctx.ContextFlags = WOW64_CONTEXT_FULL
                     k32.Wow64GetThreadContext(h, ctypes.byref(ctx))
                     arg, = struct.unpack('<I', read(pi.hProcess, ctx.Esp + 4, 4).ljust(4, b'\0'))
-                    text = read(pi.hProcess, arg, 520).decode('utf-16-le', 'replace').split('\0', 1)[0]
+                    if name.startswith('__imp_'):  # an API: its first argument is a wide string
+                        text = read(pi.hProcess, arg, 520).decode('utf-16-le', 'replace').split('\0', 1)[0]
+                    else:  # an engine function: its first argument is an ECString (inline under 8 characters)
+                        b = read(pi.hProcess, arg, 0x1C).ljust(0x1C, bytes(1))
+                        size, cap = struct.unpack_from('<II', b, 0x14)
+                        raw = b[4:4 + 2 * min(size, 7)] if cap < 8 else read(pi.hProcess, struct.unpack_from('<I', b, 4)[0], 2 * min(size, 260))
+                        text = raw.decode('utf-16-le', 'replace')
                     if traced < a.trace_limit:
                         traced += 1
                         print('[%5.1f s] %s %s' % (time.time() - t0, name, ascii(text)), flush=True)
@@ -347,7 +353,7 @@ def main():
                         k32.Wow64SetThreadContext(h, ctypes.byref(ctx))
                         k32.CloseHandle(h)
                         for name in a.trace:
-                            fn, = struct.unpack('<I', read(pi.hProcess, syms.address(name), 4))
+                            fn = struct.unpack('<I', read(pi.hProcess, syms.address(name), 4))[0] if name.startswith('__imp_') else syms.address(name)
                             traces[fn] = (name, read(pi.hProcess, fn, 1))
                             k32.WriteProcessMemory(pi.hProcess, ctypes.c_void_p(fn), b'\xcc', 1, None)
                         k32.ContinueDebugEvent(ev.dwProcessId, ev.dwThreadId, DBG_CONTINUE)

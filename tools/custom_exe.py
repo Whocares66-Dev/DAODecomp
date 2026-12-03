@@ -282,6 +282,11 @@ def print_coverage(cov):
     print('  functions (address library starts in .text): %s' % cov['functions'])
     print('  %d exe-filled ranges in the image, %d redirected definitions of ours; %d source claims dropped '
           '(overlap)' % (len(cov['exe_filled']), len(cov['redirected']), cov['source_claims_dropped_count']), flush=True)
+    print('  deliberate fallbacks to the exe (source to fix; coverage.json fallbacks_to_exe):')
+    for why, v in list(cov['fallbacks_to_exe'].items())[:12]:
+        print('    %5d %s' % (v['count'], why))
+    for m in cov['fallbacks_library_members']:
+        print('    library member linked alone: %s %s (%s)' % (m['library'], m['member'], ', '.join(m['provides'])))
 
 
 def main():

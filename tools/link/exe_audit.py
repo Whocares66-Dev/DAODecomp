@@ -184,6 +184,16 @@ def audit_references(im, exe, plan):
     tab = L.daodb.table()
     thunk = lambda a: a in exe.iat or subs.get((tab.get(a) or {}).get('id'), ('',))[0] == 'Linker:ImportThunk'  # noqa: E731
     counts, fatal, other = {'agree': 0, 'our own copy': 0, 'differs': 0, 'same import': 0}, [], []
+    # our functions code_coverage pairs with an exe function but finds different: (exe address) -> our names
+    differing = {}
+    for r in plan.pairs:
+        if r['status'] == 'differs':
+            for n in r['names']:
+                differing[(n, int(r['exe'], 16))] = r.get('detail', '')
+    at_addr = {}
+    for n, a in im.sym.items():
+        at_addr.setdefault(a, []).append(n)
+    copies = []
     im.pe.parse_data_directories(directories=[1])
     our_iat = {}
     for e in getattr(im.pe, 'DIRECTORY_ENTRY_IMPORT', []):
@@ -215,6 +225,10 @@ def audit_references(im, exe, plan):
             fatal.append(what)
         elif want is None:
             counts['our own copy'] += 1
+            hit = [n for n in at_addr.get(ours, ()) if (n, exe_target) in differing]
+            if hit:  # our copy is not the exe's function: what the exe's code does there, ours does otherwise
+                copies.append('%s -> our %s, which differs from the exe function 0x%08X (%s)' % (
+                    what.split(':')[0], hit[0], exe_target, differing[(hit[0], exe_target)][:80]))
         else:
             counts['differs'] += 1
             if exe.section_of(exe_target) in ('.data', '.tls'):
@@ -262,10 +276,10 @@ def audit_references(im, exe, plan):
     return _ok(not fatal, '%d targets agree (%d more: the same import through the import library\'s thunk), %d reach '
                           'our own copy of what the exe keeps elsewhere, %d reach another symbol (%d of them writable '
                           'data: two copies of one variable); %d reach another import or none (fatal); %d source pieces '
-                          'nothing refers to (not linked)' % (
+                          'nothing refers to (not linked); %d calls reach a copy of ours that differs from the exe function' % (
                               counts['agree'], counts['same import'], counts['our own copy'], counts['differs'],
-                              counts.get('writable', 0), len(fatal), counts.get('source pieces not linked', 0)),
-               fatal[:60] + other[:200])
+                              counts.get('writable', 0), len(fatal), counts.get('source pieces not linked', 0), len(copies)),
+               fatal[:60] + ['DIFFERING COPY ' + c for c in copies[:400]] + other[:200])
 
 
 def audit_relocations(im):
