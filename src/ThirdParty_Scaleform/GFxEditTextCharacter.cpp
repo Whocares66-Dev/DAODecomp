@@ -980,6 +980,12 @@ GASObject *GFxEditTextCharacter::GetASObject() const
     return ASTextFieldObj;
 }
 
+// The non-const overload shares the const one's body (0x0092AC70).
+GASObject *GFxEditTextCharacter::GetASObject()
+{
+    return ASTextFieldObj;
+}
+
 // FUNCTION: 0x0092AD00
 GFxASCharacter *GFxEditTextCharacter::GetTopMostMouseEntity(const GPointF &pt, bool testAll,
                                                             const GFxASCharacter *ignoreMC)

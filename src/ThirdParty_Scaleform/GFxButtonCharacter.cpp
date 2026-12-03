@@ -6,6 +6,7 @@
 #include "gfx/GFxButtonCharacter.h"
 #include "gfx/GFxMovieDef.h"
 #include "gfx/GFxRectangle.h"
+#include "gfx/GFxDisplayContext.h"
 #include "dao_vc8_intrin.h"
 #include <new>
 
@@ -184,6 +185,135 @@ void GFxButtonCharacter::AdvanceFrame(bool nextFrame, Float framePos)
     }
 }
 
+// FUNCTION: 0x00970630
+void GFxButtonCharacter::Display(GFxDisplayContext &context)
+{
+    UInt i = 0;
+    if (pDef->ButtonRecords.size())
+    {
+        GFxResourceBinding *psave = context.pResourceBinding;
+        context.pResourceBinding = &pDefImpl->GetResourceBinding();
+        GRenderer *prenderer = context.GetRenderer();
+        for (; i < pDef->ButtonRecords.size(); ++i)
+        {
+            const GFxButtonRecord &rec = pDef->ButtonRecords[i];
+            GFxCharacter *ch = RecordCharacter[i];
+            if (ch && rec.MatchMouseState(MouseState))
+            {
+                prenderer->PushBlendMode(ch->GetBlendMode());
+                ch->Display(context);
+                prenderer->PopBlendMode();
+            }
+        }
+        context.pResourceBinding = psave;
+        DoDisplayCallback();
+    }
+}
+
+// FUNCTION: 0x00970730
+GFxASCharacter *GFxButtonCharacter::GetTopMostMouseEntity(const GPointF &point, bool testAll,
+                                                          const GFxASCharacter *ignore)
+{
+    GUNUSED(testAll);
+    if (GetVisible() && ignore != this)
+    {
+        Matrix m = GetMatrix();
+        GPointF p;
+        m.TransformByInverse(&p, point);
+        for (UInt i = 0; i < pDef->ButtonRecords.size(); ++i)
+        {
+            GFxButtonRecord &rec = pDef->ButtonRecords[i];
+            if (rec.CharacterId != GFxResourceId::InvalidId && (rec.Flags & GFxButtonRecord::Flag_HitTest))
+            {
+                GPointF subp;
+                rec.ButtonMatrix.TransformByInverse(&subp, p);
+                if (i < RecordCharacter.size())
+                {
+                    GFxCharacter *ch = RecordCharacter[i];
+                    if (ch && ch->GetCharacterDef()->DefPointTestLocal(subp, true, this))
+                        return this;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00970900
+void GFxButtonCharacter::SwitchState(GFxButtonRecord::MouseState prevState)
+{
+    for (UInt i = 0; i < pDef->ButtonRecords.size(); ++i)
+    {
+        const GFxButtonRecord &record = pDef->ButtonRecords[i];
+        UByte flags;
+        switch (MouseState)
+        {
+        case GFxButtonRecord::Event_MouseUp:
+            goto up;
+        case GFxButtonRecord::Event_MouseDown:
+            goto down;
+        case GFxButtonRecord::MOUSE_OVER:
+            goto over;
+        default:
+            continue;
+        }
+    over:
+        flags = record.Flags;
+        if (!(flags & GFxButtonRecord::Flag_Over))
+            continue;
+        if (prevState == GFxButtonRecord::Event_MouseUp)
+        {
+            if (flags & GFxButtonRecord::Flag_Up)
+                continue;
+            goto restart;
+        }
+        if (prevState == GFxButtonRecord::Event_MouseDown)
+        {
+            if (flags & GFxButtonRecord::Flag_Down)
+                continue;
+            goto restart;
+        }
+        if (prevState != GFxButtonRecord::MOUSE_OVER)
+            goto restart;
+        continue;
+    down:
+        flags = record.Flags;
+        if (!(flags & GFxButtonRecord::Flag_Down))
+            continue;
+        if (prevState == GFxButtonRecord::Event_MouseUp)
+        {
+            if (flags & GFxButtonRecord::Flag_Up)
+                continue;
+            goto restart;
+        }
+        if (prevState == GFxButtonRecord::Event_MouseDown)
+            continue;
+        if (prevState != GFxButtonRecord::MOUSE_OVER)
+            goto restart;
+        if (!(flags & GFxButtonRecord::Flag_Over))
+            goto restart;
+        continue;
+    up:
+        flags = record.Flags;
+        if (!(flags & GFxButtonRecord::Flag_Up))
+            continue;
+        if (prevState == GFxButtonRecord::Event_MouseUp)
+            continue;
+        if (prevState == GFxButtonRecord::Event_MouseDown)
+        {
+            if (flags & GFxButtonRecord::Flag_Down)
+                continue;
+            goto restart;
+        }
+        if (prevState != GFxButtonRecord::MOUSE_OVER)
+            goto restart;
+        if (flags & GFxButtonRecord::Flag_Over)
+            continue;
+    restart:
+        RecordCharacter[i]->Restart();
+    }
+}
+
 // FUNCTION: 0x009709D0
 bool GFxButtonCharacter::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
 {
@@ -199,6 +329,55 @@ bool GFxButtonCharacter::GetMember(GASEnvironment *penv, const GASString &name, 
         return true;
     }
     return false;
+}
+
+// FUNCTION: 0x00971580
+GRectF GFxButtonCharacter::GetBounds(const Matrix &transform) const
+{
+    GRectF bound(0);
+    bool boundSet = false;
+    for (UInt i = 0; i < pDef->ButtonRecords.size(); ++i)
+    {
+        if (pDef->ButtonRecords[i].MatchMouseState(MouseState))
+        {
+            GRectF r;
+            r = vf73(transform, i);
+            if (!r.IsNull())
+            {
+                if (!boundSet)
+                {
+                    boundSet = true;
+                    bound = r;
+                }
+                else
+                    bound.Union(r);
+            }
+        }
+    }
+    return bound;
+}
+
+// FUNCTION: 0x00971720
+GRectF GFxButtonCharacter::GetRectBounds(const Matrix &transform) const
+{
+    GRectF bound(0);
+    bool boundSet = false;
+    for (UInt i = 0; i < pDef->ButtonRecords.size(); ++i)
+    {
+        GRectF r;
+        r = GetRectBoundsOfRecord(transform, i);
+        if (!r.IsNull())
+        {
+            if (!boundSet)
+            {
+                boundSet = true;
+                bound = r;
+            }
+            else
+                bound.Union(r);
+        }
+    }
+    return bound;
 }
 
 // FUNCTION: 0x00971A30
