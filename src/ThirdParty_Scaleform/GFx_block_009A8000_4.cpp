@@ -115,7 +115,7 @@ reset:
     state = 0;
     while (state != 4)
     {
-        t = lex.FUN_009A8AC0();
+        t = lex.GetNextToken();
         if (t.Type == 10)
             state = 3;
         switch (state)
@@ -127,7 +127,7 @@ reset:
                 if (!partialSelector)
                 {
                     selector = t;
-                    t = lex.FUN_009A8AC0();
+                    t = lex.GetNextToken();
                     if (t.Type == 9)
                     {
                         selector.Length += t.Length;
@@ -140,11 +140,11 @@ reset:
                     selector.Length += t.Length;
                 handler->OnSelector(&selector, formats);
                 if (!pending)
-                    t = lex.FUN_009A8AC0();
+                    t = lex.GetNextToken();
                 else
                     pending = false;
                 if (t.Type == 2)
-                    t = lex.FUN_009A8AC0();
+                    t = lex.GetNextToken();
                 switch (t.Type)
                 {
                 case 5:
@@ -173,9 +173,9 @@ reset:
             {
             case 0:
                 property = t;
-                t = lex.FUN_009A8AC0();
+                t = lex.GetNextToken();
                 if (t.Type == 2)
-                    t = lex.FUN_009A8AC0();
+                    t = lex.GetNextToken();
                 state = t.Type == 9 ? 2 : 4;
                 break;
             case 2:
@@ -209,7 +209,7 @@ reset:
                     values.resize(0);
                     readingValue = true;
                     if (t.Type == 2)
-                        t = lex.FUN_009A8AC0();
+                        t = lex.GetNextToken();
                     line = lex.line;
                     column = lex.column;
                 }

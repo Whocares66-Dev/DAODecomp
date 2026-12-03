@@ -12,6 +12,18 @@ template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::p
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 template __declspec(noinline) std::pair<std::list<TwoDimArrayCache::Entry *>::iterator, bool>::pair();
 
+template <class T> inline __declspec(noinline) T *ECBase::ECList<T>::GetFirst(Cursor *cursor)
+{
+    if (empty())
+    {
+        cursor->second = false;
+        return &defaultValue;
+    }
+    cursor->first = begin();
+    cursor->second = true;
+    return &*cursor->first;
+}
+
 template <class T> T &ECBase::ECList<T>::front()
 {
     Cursor cursor;

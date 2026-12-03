@@ -19,6 +19,34 @@ __forceinline IRoomLayout **RoomSlot(FixedArray<IRoomLayout *> &rooms, unsigned 
     return rooms.Data() + i;
 }
 
+// Folded with FixedArray<unsigned int>::Resize (0x007CB2F0).
+template <> inline __declspec(noinline) void FixedArray<IRoomLayout *>::Resize(unsigned int count)
+{
+    if (count > 0)
+    {
+        IRoomLayout **dst = new IRoomLayout *[count]();
+        unsigned int n = this->count;
+        if (count < this->count)
+            n = count;
+        unsigned int i = 0;
+        if (n > 0)
+        {
+            do
+            {
+                dst[i] = Data()[i];
+                ++i;
+            } while (i < n);
+        }
+        ::operator delete(data);
+        data = dst;
+        this->count = count;
+    }
+    else
+    {
+        Free();
+    }
+}
+
 // From src/World/0x005C81D0_IAreaLayout_UnloadRooms.cpp
 // FUNCTION: 0x005C81D0
 void IAreaLayout::UnloadRooms()

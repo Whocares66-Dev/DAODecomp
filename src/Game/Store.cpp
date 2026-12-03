@@ -60,8 +60,8 @@ bool Send(const Messages::Message &message, void *target); // 0x004D20C0
 // Out-of-line VC8 template code the exe calls.
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 template <>
-__declspec(noinline) ItemRepository **SmartData::Attribute<ItemRepository *,
-                                                           SmartData::IndexedPointerMemberLookup>::GetValueAddress()
+inline __declspec(noinline) ItemRepository **SmartData::Attribute<
+    ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetValueAddress()
 {
     return &this->value;
 }

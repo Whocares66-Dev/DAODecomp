@@ -1493,13 +1493,6 @@ void GFxEditTextCharacter::OnEventLoad()
     }
 }
 
-// 0x0092B7C0 is GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>();
-// kept as FUN_0092B7C0 because daodb.demangle strips the conversion target type.
-struct GWeakPtrTopmostHelper
-{
-    __declspec(noalias) GPtr<GFxASCharacter> FUN_0092B7C0();
-};
-
 // From src/ThirdParty_Scaleform/0x0092D8C0_FUN_0092D8C0.cpp
 // FUNCTION: 0x0092D8C0
 void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
@@ -1509,9 +1502,7 @@ void GFxEditTextCharacter::PropagateMouseEvent(const GFxEventId &id)
         return;
 
     const GFxMouseState *ms = movie->GetMouseState(static_cast<SInt8>(id.MouseIndex));
-    GPtr<GFxASCharacter> topMost =
-        reinterpret_cast<GWeakPtrTopmostHelper *>(const_cast<GWeakPtr<GFxASCharacter> *>(&ms->TopmostEntity))
-            ->FUN_0092B7C0();
+    GPtr<GFxASCharacter> topMost = const_cast<GWeakPtr<GFxASCharacter> &>(ms->TopmostEntity);
     if (topMost.GetPtr() != this)
     {
         if (pCSS && pCSS->pASStyleSheet && IsHtml() && pDocument->MayHaveUrl())

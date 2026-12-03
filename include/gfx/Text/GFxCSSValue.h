@@ -29,7 +29,7 @@ template <class Char> struct GFxCSSLexer
     unsigned line, column;
     unsigned prevLine, prevColumn;
 
-    GFxCSSValue<Char> FUN_009A8AC0(); // char: 0x009A8AC0
+    GFxCSSValue<Char> GetNextToken(); // char: 0x009A8AC0
     GFxCSSValue<Char> FUN_009A8DB0(); // wchar_t: 0x009A8DB0
 };
 

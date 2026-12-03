@@ -451,6 +451,8 @@ def names_agree(symbol, address):
     got = strip_templates(_norm(d)).split('::')[-2:]
     if want == got:
         return True
+    if got[-1] == 'operator' and want[-1].startswith('operator') and got[:-1] == want[:-1]:
+        return True  # conversion operator ??B: demangle() drops the conversion target type
     for other in folds().get(t['id'], ()):
         if strip_templates(_norm(other)).split('::')[-2:] == got:
             return True  # identical code the linker folded: the library records this as another true name (folds.csv)

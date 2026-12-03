@@ -380,3 +380,11 @@ int Gff4::StructReader::HasGff4Header()
     }
     return 0;
 }
+
+// Folded with 0x00880550 (copies the first two dwords into out).
+unsigned int *Gff4::StructReader::GetQword_0x0(unsigned int *out)
+{
+    out[0] = reinterpret_cast<unsigned int>(image);
+    out[1] = imageSize;
+    return out;
+}

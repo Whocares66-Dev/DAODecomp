@@ -10,8 +10,3 @@ CLCDBitmap::CLCDBitmap()
     m_hBitmap = NULL;
     m_dwROP = SRCCOPY;
 }
-
-void CLCDBitmap::SetBitmap(HBITMAP bitmap)
-{
-    m_hBitmap = bitmap;
-}

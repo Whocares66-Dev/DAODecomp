@@ -14,7 +14,7 @@ static __forceinline GFxCSSValue<char> MakeEndToken()
 // Scans the next CSS token from the input.
 // From src/ThirdParty_Scaleform/0x009A8AC0_FUN_009A8AC0.cpp
 // FUNCTION: 0x009A8AC0
-template <> GFxCSSValue<char> GFxCSSLexer<char>::FUN_009A8AC0()
+template <> GFxCSSValue<char> GFxCSSLexer<char>::GetNextToken()
 {
     if (current.Type == 10)
     {

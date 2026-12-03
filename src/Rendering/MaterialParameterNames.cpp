@@ -11,8 +11,8 @@ template <> unsigned int &ParameterIdHash::operator[](const ECBase::ECString &);
 // Keep its body visible so VC8 can keep the iterator fields across validation
 // calls.
 template <>
-StringMap<unsigned int, ECBase::ECString>::Cursor StringMap<unsigned int, ECBase::ECString>::Find(
-    const ECBase::ECString &name)
+inline __declspec(noinline) StringMap<unsigned int, ECBase::ECString>::Cursor StringMap<
+    unsigned int, ECBase::ECString>::Find(const ECBase::ECString &name)
 {
     Cursor result;
     ParameterIdHash::iterator entry;
