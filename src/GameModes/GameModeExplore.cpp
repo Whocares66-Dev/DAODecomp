@@ -4857,3 +4857,13 @@ bool GameModeExplore::s_dragSelecting;
 bool GameModeExplore::s_dragBoxMoved;
 bool GameModeExplore::s_movePressed;
 bool GameModeExplore::s_steeringReset;
+
+int GameModeExplore::vf7C(int)
+{
+    return 1;
+}
+
+bool GameModeExplore::HandleMessage_ToggleTacticalCameraMessage(void *)
+{
+    return true;
+}

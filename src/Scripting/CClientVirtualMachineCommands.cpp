@@ -607,3 +607,14 @@ void CClientVirtualMachineCommands::InitializeCommands()
     commandTable[0xaa] = (void *)ClientScriptCommand::GETCREATURERACIALTYPE;
     commandTable[0xab] = (void *)ClientScriptCommand::GETHASACHIEVEMENTBYID;
 }
+
+int CClientVirtualMachineCommands::ReceiveFromDebugger(void *, void *)
+{
+    return 0;
+}
+
+// FUNCTION: 0x006D27E0
+int CClientVirtualMachineCommands::CompareGameDefinedStructure(int, void *, void *)
+{
+    return 0;
+}

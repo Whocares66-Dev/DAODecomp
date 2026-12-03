@@ -209,3 +209,9 @@ void *XML_Document_Node::StartChildElement(wchar_t *name, void *attributeList)
     child->ReadAttributes(attributeList);
     return child;
 }
+
+bool XML_Document_Node::EndChildElement(const wchar_t *, void *, bool *handled)
+{
+    *handled = false;
+    return true;
+}

@@ -65,3 +65,8 @@ FxCorrectiveLinkFn::FxCorrectiveLinkFn() : description(" x corrects for y ", -1)
 
 } // namespace Face
 } // namespace OC3Ent
+
+int OC3Ent::Face::FxCorrectiveLinkFn::vf20()
+{
+    return 9;
+}

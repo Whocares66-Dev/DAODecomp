@@ -16,3 +16,8 @@ void *Graphics::MaterialParamVector4ArrayRef::Create(const void *name)
 {
     return new MaterialParamVector4ArrayRef(name);
 }
+
+int Graphics::MaterialParamVector4ArrayRef::GetType()
+{
+    return 3;
+}
