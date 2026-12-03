@@ -235,15 +235,12 @@ python tools/link/measure_link.py plain --jobs 8
 A clean build passes with:
 - `0 failed` object builds
 - `link exit 0`
-- `differs: 1` (permanent: `OnlineFeatures::UnlockErfSource` intentionally omits built-in DLC Blowfish keys; see below)
+- `differs: 0`
 - `duplicate_symbols: 0` and zero regressions in `unresolved_symbols`
 
-### Omitted DLC Encryption Keys (`OnlineFeatures::UnlockErfSource`)
+### DLC Passwords (`OnlineFeatures::UnlockErfSource`)
 
-`DAOrigins.exe` embeds obfuscated Blowfish passwords inside `OnlineFeatures::UnlockErfSource` (`0x00487840`, `src/Online/0x00487840_OnlineFeatures_UnlockErfSource.cpp`) to decrypt encrypted DLC `.erf` archives. This repository **intentionally does not include those DLC Blowfish keys**.
-
-- By default, the `switch` table in `UnlockErfSource` compiles to an empty `default: break;` fallback, which accounts for the single expected `differs: 1` entry in `measure_link.py`.
-- For local verification against an owned copy of `DAOrigins.exe`, a gitignored `local_dlc_keys.inc` may be placed alongside the unit and compiled with `/DDAO_LOCAL_DLC_KEYS` — never commit or distribute those keys.
+`OnlineFeatures::UnlockErfSource` (`0x00487840`, `src/Online/OnlineFeatures.cpp`) unlocks encrypted DLC `.erf` archives with obfuscated built-in passwords the exe keeps in `.rdata`. The repository never holds their bytes: the source declares each one by name only (`extern const char DAT_<address>[9]; // KEYDATA`), and `tools/link/build_objs.py` runs `tools/extract_keys.py` first, which reads those addresses from your own `DAOrigins.exe` and writes their definitions to the ignored `build/generated/keys.cpp` (built and linked like any unit). Never commit or distribute that file. `tools/lint.py` rejects any source that spells a password out.
 
 ### Quality & Consistency Gates
 
