@@ -156,3 +156,6 @@ SubActionPool::SubActionPool(unsigned int count) : blocks(0), records(0), usedCo
         Grow(count);
     }
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

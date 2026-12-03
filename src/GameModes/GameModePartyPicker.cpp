@@ -1870,8 +1870,5 @@ float GameModePartyPicker::s_selectSoundCooldownSeconds = 0.1f;
 // The friendly glow colour (120, 100, 50) / 255.
 Vector3 GameModePartyPicker::s_mouseOverTint(120.0f / 255.0f, 100.0f / 255.0f, 50.0f / 255.0f);
 
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-bool GameModePartyPicker::RunsWorld()
-{
-    return 0;
-}
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

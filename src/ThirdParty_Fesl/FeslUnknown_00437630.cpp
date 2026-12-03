@@ -366,6 +366,49 @@ void *FeslUnknown_00437050::vf0C()
     return &awards;
 }
 
+// The number of award definitions in this group.
+// FUNCTION: 0x0043A1C0
+int FeslUnknown_00437050::vf08()
+{
+    FeslUnknown_0043C330 *group = GetAchievementManager()->FUN_00439C00(name);
+    if (group)
+        return group->entries.size();
+    return 0;
+}
+
+// Looks up one attribute of this group's definition while connected.
+// FUNCTION: 0x0043A200
+bool FeslUnknown_00437050::vf10(char *key, char *out, unsigned size)
+{
+    if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
+    {
+        FeslUnknown_0043C330 *group = GetAchievementManager()->FUN_00439C00(name);
+        if (group)
+            return group->FUN_00439950(key, out, size);
+    }
+    return false;
+}
+
+// Asks the achievement service for this group's awards of the local user while connected.
+// FUNCTION: 0x00437050
+void FeslUnknown_00437050::vf14()
+{
+    if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
+    {
+        unsigned char buffer[256];
+        TxnPacket request(buffer, sizeof(buffer));
+        const char *group = name;
+        AchievementService::Owner owner;
+        owner.id = static_cast<FeslUnknown_0041E270 *>(
+                       static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->FUN_004431A0())
+                       ->GetUnk88();
+        owner.type = 1;
+        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->FUN_0042BFB0(&request, &owner, &group, 1);
+        AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
+        reinterpret_cast<TransactorImpl *>(service->vf00())->FUN_00430720(&request);
+    }
+}
+
 // Collects local achievement records and reports or submits the request.
 // FUNCTION: 0x0043E900
 void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owner, const char **names, unsigned count)

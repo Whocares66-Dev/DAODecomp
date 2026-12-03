@@ -24,7 +24,10 @@ __forceinline void *operator new(size_t, void *storage, ArchivePlacement)
 {
     return storage;
 }
-void operator delete(void *, void *, ArchivePlacement);
+// The matching delete the unwind calls if construction throws: empty (folded into the shared no-op 0x005BDCF0).
+inline void operator delete(void *, void *, ArchivePlacement)
+{
+}
 
 namespace OC3Ent
 {

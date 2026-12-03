@@ -1401,16 +1401,5 @@ ECBase::ECDynArray<Graphics::MaterialArtParameter *> *Graphics::MaterialPass::Ge
     return &artParameters;
 }
 
-// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-bool Graphics::MaterialPass::vf1C()
-{
-    return 1;
-}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Graphics::MaterialEffectPass::SetName(ECBase::ECString const &)
-{}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Graphics::MaterialPass::SetName(void const *)
-{}
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

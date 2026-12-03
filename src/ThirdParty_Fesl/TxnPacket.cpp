@@ -27,11 +27,6 @@ static const unsigned char s_hexLo[] = "0123456789abcdef0123456789abcdef01234567
 extern unsigned char DAT_00ae1108[];
 extern char DAT_00bf1482;
 
-namespace DirtySDK
-{
-int Base64Decode(int length, const unsigned char *input, void *out);
-}
-
 int FUN_0041E160(unsigned value);
 void FUN_00420510(int count, const char *input, char *output); // 0x00420510, src/ThirdParty_Fesl/Base64.cpp
 extern const char DAT_00AE3BB0[];
@@ -329,7 +324,7 @@ bool TxnPacket::GetString(const char *key, unsigned char *out, int size)
     unsigned char *value = Find(key);
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, out, size, (unsigned char *)"");
+        DirtySDK::TagFieldGetString((unsigned char *)value, (unsigned char *)out, size, (unsigned char *)"");
         return true;
     }
     *out = 0;
@@ -566,14 +561,14 @@ bool TxnPacket::FUN_004202F0(const char *key, void *out, int size)
     unsigned char *field = Find(key);
     if (field)
     {
-        DirtySDK::TagFieldGetString(field, buf, n, (unsigned char *)"");
+        DirtySDK::TagFieldGetString((unsigned char *)field, (unsigned char *)buf, n, (unsigned char *)"");
         if (n & 1)
         {
-            DirtySDK::Base64Decode(((size + 2) / 3) * 4, buf, out);
+            DirtySDK::Base64Decode(((size + 2) / 3) * 4, (const char *)buf, (char *)out);
         }
         else
         {
-            DirtySDK::Base64Decode(((size + 2) / 3) * 4, buf, out);
+            DirtySDK::Base64Decode(((size + 2) / 3) * 4, (const char *)buf, (char *)out);
         }
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
@@ -732,7 +727,7 @@ __int64 TxnPacket::GetNumber64(const char *key, __int64 fallback)
     unsigned char *value = Find(key);
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(storage), 64, (unsigned char *)"");
+        DirtySDK::TagFieldGetString((unsigned char *)value, reinterpret_cast<unsigned char *>(storage), 64, (unsigned char *)"");
         sscanf(reinterpret_cast<const char *>(storage), "%I64d", &result);
     }
     return result;

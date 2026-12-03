@@ -67,7 +67,7 @@ int NetConnGetMacAddressNetbios(unsigned char *buffer)
 }
 
 // FUNCTION: 0x00444D80
-unsigned int NetConnStartup()
+unsigned int NetConnStartup(const char *params)
 {
     NetConnRef *conn = g_netConn;
     int memGroup = DirtyMemGroupQuery();
@@ -88,7 +88,7 @@ unsigned int NetConnStartup()
 }
 
 // FUNCTION: 0x00444DE0
-unsigned int NetConnConnect()
+int NetConnConnect(const void *config, const char *options, int flags)
 {
     NetConnRef *conn = g_netConn;
     if (conn->state == 0)
@@ -137,7 +137,7 @@ int NetConnStatus(int selector, int value, void *buffer, int length)
 }
 
 // FUNCTION: 0x00444F20
-int NetConnShutdown()
+int NetConnShutdown(unsigned int shutdownFlags)
 {
     if (!g_netConn)
         return -1;

@@ -73,38 +73,5 @@ float EC::Cutscene::Actor::Action::GetGroundDelta(void *placePosition)
     return 0.0f;
 }
 
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-int EC::Cutscene::Actor::Action::WantsSubsteps()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-bool EC::Cutscene::Actor::Action::vf18()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void EC::Cutscene::Actor::Action::Update(float,float)
-{}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void EC::Cutscene::Actor::Action::CollectDependencies(void *)
-{}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void EC::Cutscene::Actor::Action::SetPaused(bool)
-{}
-
-// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-void EC::Cutscene::Actor::Action::OnBind()
-{}
-
-// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-void EC::Cutscene::Actor::Action::Reset()
-{}
-
-// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-void EC::Cutscene::Actor::Action::Stop()
-{}
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

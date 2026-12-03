@@ -4826,6 +4826,5 @@ template <> inline __declspec(noinline) void std::vector<unsigned __int64>::resi
     resize(newSize, value);
 }
 
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void GraphicsStructures::Object::slot70(int)
-{}
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

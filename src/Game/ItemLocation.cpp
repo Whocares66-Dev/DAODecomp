@@ -788,20 +788,5 @@ void ItemLocation::LoadItemList(void *structReader, unsigned int listId)
 
 ItemLocationKey ItemLocation::s_invalidLocation;
 
-// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-int ItemLocation::GetSortMode()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void ItemLocation::OnItemAdded(void *)
-{}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void ItemLocation::OnItemRemoved(void *)
-{}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void ItemLocation::ReAddItem(void *)
-{}
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

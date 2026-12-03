@@ -432,16 +432,5 @@ ItemMove Inventory::Add(CCItem *item, const ItemLocationKey &location)
     return result;
 }
 
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-bool Inventory::vf1C()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void Inventory::AddAt(CCItem *,ItemLocationKey const &)
-{}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Inventory::RemoveItem(CCItem *)
-{}
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

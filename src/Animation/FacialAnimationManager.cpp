@@ -558,6 +558,5 @@ bool FacialAnimation::FacialAnimationManager::UnloadAnimSet(void *name)
 ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxaExtension(L".fxa");
 ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxeExtension(L".fxe");
 
-// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-void FacialAnimation::FacialAnimationManager::vf38()
-{}
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

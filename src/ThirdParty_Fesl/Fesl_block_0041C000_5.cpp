@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Physics/IPhysicsTriggerReport.h" // verified class header (tools/adopt.py)
+#include "DirtySDK/TelemApi.h"
 #include "Physics/ISimulatable.h"          // verified class header (tools/adopt.py)
 #include <windows.h>
 #include <string.h>
@@ -61,27 +62,6 @@ struct FeslObject
 };
 
 // Returns the wrapped object's virtual result, or zero when absent.
-
-namespace DirtySDK
-{
-void TelemApiUpdate(int value);
-}
-
-namespace DirtySDK
-{
-void __cdecl TelemApiControl(void *, int, int, int);
-}
-
-namespace DirtySDK
-{
-int TelemApiStatus(int id, unsigned tag, int a, int b);
-void TelemApiEvent(int id, int a, int b, int c);
-} // namespace DirtySDK
-
-namespace DirtySDK
-{
-void TelemApiControl(int a, unsigned int b, int c, int d);
-}
 
 // Performs a telemetry API control and sets the object's state to 2.
 

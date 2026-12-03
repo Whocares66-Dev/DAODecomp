@@ -66,7 +66,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern const float g_cameraFarClipDistance;
 
-int Stub_ReturnTrue_4();
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -370,14 +369,8 @@ void GameMode::RegisterHandler_NextPageMessage()
     if (h != 0)
     {
         h->Handler::MemberFunctionMessageHandler();
-        struct HandlerTarget
-        {
-            void *fn;
-            int adj;
-        } v;
-        v.fn = (void *)Stub_ReturnTrue_4;
-        v.adj = 0;
-        *(HandlerTarget *)&h->handlerFn = v;
+        typedef bool (GameMode::*Callback)(void *);
+        *reinterpret_cast<Callback *>(&h->handlerFn) = &GameMode::HandleMessage_NextPageMessage;
     }
     else
     {
@@ -408,14 +401,8 @@ void GameMode::RegisterHandler_PrevPageMessage()
     if (h != 0)
     {
         h->Handler::MemberFunctionMessageHandler();
-        struct TargetValue
-        {
-            void *fn;
-            int adj;
-        } v;
-        v.fn = (void *)Stub_ReturnTrue_4;
-        v.adj = 0;
-        *(TargetValue *)&h->handlerFn = v;
+        typedef bool (GameMode::*Callback)(void *);
+        *reinterpret_cast<Callback *>(&h->handlerFn) = &GameMode::HandleMessage_PrevPageMessage;
     }
     else
     {
@@ -526,86 +513,13 @@ void GameModeFlyCam::Leave(int arg)
 
 const float GameMode::s_idleCursorSeconds = 3.0f;
 
-// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-bool GameMode::RunsWorld()
+// Both handlers only return true: the linker folded them into Stub::ReturnTrue_4 (0x00722AE0).
+bool GameMode::HandleMessage_NextPageMessage(void *message)
 {
-    return 1;
+    return true;
 }
 
-// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-bool GameMode::ShouldUpdateLod()
+bool GameMode::HandleMessage_PrevPageMessage(void *message)
 {
-    return 1;
+    return true;
 }
-
-// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-bool GameMode::UpdatesModule()
-{
-    return 1;
-}
-
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-bool GameMode::IsBaseMode()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-bool GameMode::IsFinished()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-bool GameMode::IsInterruptible()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-bool GameMode::RunsAmbientDialog()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-bool GameMode::RunsPerception()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-int GameMode::ShouldShowSelectionRings()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-bool GameMode::TakesData()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GameMode::GetCameraPose(void *,void *)
-{}
-
-// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
-bool GameMode::SetLoadKind(unsigned short)
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void * GameMode::IsInTargetingMode()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-void GameMode::RetargetCamera()
-{}
-
-// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-void GameMode::vf6C()
-{}

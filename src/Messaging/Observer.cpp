@@ -101,3 +101,6 @@ Messages::Observer::~Observer()
 void Messages::Observer::OnNotifierDestroyed(void *)
 {
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"
