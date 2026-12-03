@@ -43,6 +43,36 @@ NameEntryPool::~NameEntryPool()
         ::operator delete(blocks[i]);
 }
 
+// FUNCTION: 0x004E8110
+void *NameEntryPool::Allocate()
+{
+    ScriptVariableNames::Entry *result = 0;
+    Multithreading::ScopedLock lock(&mutex, false);
+    if (lock.Lock(-1))
+    {
+        unsigned int count = slots.size();
+        unsigned int index = inUse;
+        if (index < count)
+        {
+            inUse = index + 1;
+            result = *slots.GetOrDefault(index);
+        }
+        else
+        {
+            if (count <= 1)
+                count = 1;
+            if (Grow(count))
+            {
+                index = inUse;
+                inUse = index + 1;
+                result = *(ScriptVariableNames::Entry **)slots.At(index);
+            }
+        }
+        lock.Unlock();
+    }
+    return result;
+}
+
 // FUNCTION: 0x004E83E0
 ScriptVariableNames::Entry *NameEntryPool::AllocateEntry()
 {
