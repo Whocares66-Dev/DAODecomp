@@ -239,6 +239,7 @@ static __forceinline float ReadFloatId(Gff4::StructReader &reader, unsigned int 
     return reader.ReadFloatById(id, &value);
 }
 
+// NONMATCHING: 4 bytes differ; declaration-count tie: two independent stack loads (eax/ebx) at +0x672 scheduled in the other order
 // FUNCTION: 0x005D1290
 bool IAreaLayout::Load(void *name, int arg2)
 {
