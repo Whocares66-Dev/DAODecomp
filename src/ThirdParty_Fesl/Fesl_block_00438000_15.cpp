@@ -55,41 +55,6 @@ struct Tree
 
 void __fastcall FUN_00439520(Tree *, void *, FeslTreeNode **, FeslTreeNode *, unsigned *, char);
 
-struct FeslState
-{
-    virtual void f0();
-    virtual void f1();
-    virtual int f2();
-};
-struct FeslEntry
-{
-    bool FUN_00439950(char *, char *, unsigned);
-};
-struct FeslContainer
-{
-    FeslEntry *FUN_00439C00(void *);
-};
-struct FeslManager
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual void f9();
-    virtual void f10();
-    virtual void f11();
-    virtual void f12();
-    virtual void f13();
-    virtual void f14();
-    virtual FeslContainer *f15();
-};
-FeslState *FUN_0041E260();
-
 #include <intrin.h>
 #pragma intrinsic(_ReadWriteBarrier)
 extern int DAT_00AE56F8;
@@ -162,21 +127,6 @@ insertFirst:
 insertParent:
     ((InsertFn)&FUN_00439520)(this, (FeslTreeNode **)&value, parent, value, 0);
     return FeslInsertResult((FeslTreeNode *)value, true);
-}
-
-// From src/ThirdParty_Fesl/0x0043A200_FUN_0043A200.cpp
-// Looks up an entry when the Fesl state permits it and forwards the arguments.
-// FUNCTION: 0x0043A200
-bool __fastcall FUN_0043A200(void *self, void *, char *a, char *b, unsigned c)
-{
-    if (FUN_0041E260() && (FUN_0041E260()->f2() == 5 || FUN_0041E260()->f2() == 4))
-    {
-        FeslContainer *container = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->f15();
-        FeslEntry *entry = container->FUN_00439C00((char *)self + 4);
-        if (entry)
-            return entry->FUN_00439950(a, b, c);
-    }
-    return false;
 }
 
 // From src/ThirdParty_Fesl/0x0043A510_FUN_0043A510.cpp

@@ -103,6 +103,7 @@ FeslUnknown_0041E270 *UserManagerImpl::FUN_00442810(const unsigned *key)
 
 // VC8 emits these member deleting destructors when it constructs the manager.
 // FUNCTION: 0x00433920 Fesl::ListenerList::`scalar deleting destructor'
+// FUNCTION: 0x00442550 Fesl::UserManager::`scalar deleting destructor'
 // FUNCTION: 0x00442A50 Fesl::FeslUnknown_004425C0::`scalar deleting destructor'
 // FUNCTION: 0x00442BF0 Fesl::FeslUnknown_00442B40::`scalar deleting destructor'
 

@@ -12,7 +12,6 @@
 #include <string>
 #include <xmmintrin.h>
 #include <new>
-#include "Physics/SphereShapePrototype.h"
 #include "Physics/ShapePrototype.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Fesl/AllocatorImpl.h"
@@ -480,16 +479,6 @@ void FeslData::FUN_00437580(int type, char *value)
         sscanf(q + 1, "%d", &unk64);
         unk74 = true;
     }
-}
-
-// From src/ThirdParty_Fesl/0x00437600_FUN_00437600.cpp
-// FUNCTION: 0x00437600
-Physics::SphereShapePrototype *Physics::SphereShapePrototype::ScalarDelete(unsigned int flags)
-{
-    this->SphereShapePrototype::~SphereShapePrototype();
-    if (flags & 1)
-        ::operator delete(this);
-    return this;
 }
 
 const char DAT_00AE54D0[] = "ConnMgr: Error enumerating Personas (%d)\n";

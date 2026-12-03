@@ -1,5 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/Debug.h"
+#include "DirtySDK/NetConn.h"
+#include "DirtySDK/TagField.h"
 #include "Fesl/TxnPacket.h"
 #include <stdio.h>
 #include <ctype.h>
@@ -23,11 +25,6 @@ class FeslObject : public Fesl::TxnPacket
 
 // Fills a Fesl SRTH request with LID/GID/PORT and, when the local address is
 // known, INT-PORT/INT-IP.
-namespace DirtySDK
-{
-int __cdecl NetConnStatus(int selector, int value, void *buffer, int length);
-}
-
 struct Logger
 {
     virtual void f0();
@@ -42,11 +39,6 @@ struct Logger
     virtual bool enabled();
 };
 extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-namespace DirtySDK
-{
-int TagFieldGetDelim(unsigned char *, unsigned char *, int, unsigned char *);
-}
-
 struct Wrapper
 {
     char *begin;

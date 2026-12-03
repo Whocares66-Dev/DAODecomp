@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include <stddef.h>
+#include "DirtySDK/NetConn.h"
 #include "Fesl/FeslDateTime.h"
 #include <new>
 #include <string.h>
@@ -80,11 +81,6 @@ static __forceinline void NotifyAccountCreated(ConnectionStateMachine *owner, in
 int FUN_0041E7E0(int, int, int);
 
 // The exe passes three arguments (include/DirtySDK/NetConn.h declares NetConnConnect without them).
-namespace DirtySDK
-{
-int NetConnConnect(int, int, int);
-}
-
 extern const char *g_localeCodes[];
 void *FUN_0041E210(size_t);
 

@@ -1,10 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <stdio.h>
-namespace DirtySDK
-{
-int TagFieldGetString(int, char *, int, const char *);
-int TagFieldGetNumber(int, int);
-} // namespace DirtySDK
+#include "DirtySDK/TagField.h"
 class TagFieldOwner
 {
   public:
@@ -14,7 +10,7 @@ class TagFieldOwner
         int f = Find(key);
         if (f)
         {
-            DirtySDK::TagFieldGetString(f, out, size, "");
+            DirtySDK::TagFieldGetString((unsigned char *)f, (unsigned char *)out, size, (unsigned char *)"");
             return true;
         }
         *out = 0;
@@ -24,7 +20,7 @@ class TagFieldOwner
     {
         int f = Find(key);
         if (f)
-            return DirtySDK::TagFieldGetNumber(f, 0);
+            return DirtySDK::TagFieldGetNumber((const char *)f, 0);
         return 0;
     }
 };

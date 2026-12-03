@@ -28,7 +28,9 @@ class FeslUnknown_00437050Interface
 class FeslUnknown_00437050 : public FeslUnknown_00437050Interface
 {
   public:
-    virtual ~FeslUnknown_00437050();                         // 0x0043CE30 (scalar deleting)
+    virtual ~FeslUnknown_00437050() // scalar deleting 0x0043CE30
+    {
+    }
     virtual const char *GetName() const;                     // 0x006EF100 (folded, returns +0x04)
     virtual int vf08();                                      // 0x0043A1C0
     virtual void *vf0C();                                    // 0x00440B50

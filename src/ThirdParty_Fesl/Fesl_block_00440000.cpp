@@ -10,14 +10,6 @@ void __stdcall FUN_00437C20(int);
 extern int DAT_00AE1A8C, DAT_00AE199C, DAT_00AE57B0, DAT_00AE57A8, DAT_00AE5774, DAT_00AE570C, DAT_00AE5760,
     DAT_00AE5720, DAT_00AE52EC;
 char *__fastcall FUN_0041CCB0(char *) throw();
-class FeslObject
-{
-  public:
-    void FUN_0041E2D0(int) throw();
-    void FUN_004362B0(int) throw();
-    void FUN_0041E300(int) throw(); // 0x0041E300
-    void FUN_00433310(int) throw(); // 0x00433310
-};
 class Fesl_Buffer
 {
   public:
@@ -374,8 +366,8 @@ FeslObjectCtor::FeslObjectCtor(int value)
     unk44 = 0;
     unk4C = 0;
     unk48 = 1;
-    reinterpret_cast<FeslObject *>(DAT_00C1DA20)->FUN_004362B0((int)(FeslInterfaces::Fesl440TableB *)this);
-    reinterpret_cast<FeslObject *>(DAT_00C1D9E4)->FUN_0041E2D0((int)(FeslInterfaces::Fesl440TableA *)this);
+    DAT_00C1DA20->FUN_004362B0(reinterpret_cast<Fesl::FeslUnknown_0041CC70 *>(static_cast<FeslInterfaces::Fesl440TableB *>(this)));
+    DAT_00C1D9E4->FUN_0041E2D0(reinterpret_cast<Fesl::FeslUnknown_0041D440 *>(static_cast<FeslInterfaces::Fesl440TableA *>(this)));
 }
 
 // From src/ThirdParty_Fesl/0x00440240_FUN_00440240.cpp
@@ -466,8 +458,8 @@ int FUN_004405D0(int param)
 // Unregisters both receivers and clears the counters (0x00440450).
 FeslObjectCtor::~FeslObjectCtor() throw()
 {
-    reinterpret_cast<FeslObject *>(DAT_00C1D9E4)->FUN_0041E300((int)(FeslInterfaces::Fesl440TableA *)this);
-    reinterpret_cast<FeslObject *>(DAT_00C1DA20)->FUN_00433310((int)(FeslInterfaces::Fesl440TableB *)this);
+    DAT_00C1D9E4->RemoveListener(reinterpret_cast<Fesl::FeslUnknown_0041D440 *>(static_cast<FeslInterfaces::Fesl440TableA *>(this)));
+    DAT_00C1DA20->FUN_00433310(reinterpret_cast<Fesl::FeslUnknown_0041CC70 *>(static_cast<FeslInterfaces::Fesl440TableB *>(this)));
     unk38 = 0;
     unk3C = 0;
     unk40 = 0;

@@ -39,40 +39,6 @@ struct FeslObject
     FeslHistoryHead node;
 };
 
-struct FeslRecord88
-{
-    char data[0x88];
-};
-struct FeslRecordRange
-{
-    char pad[0x40];
-    FeslRecord88 *first;
-    FeslRecord88 *last;
-};
-struct Lookup
-{
-    FeslRecordRange *FUN_00439C00(void *);
-};
-struct Service
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0c();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2c();
-    virtual void f30();
-    virtual void f34();
-    virtual void f38();
-    virtual Lookup *f3c();
-};
-
 // From src/ThirdParty_Fesl/0x00439480_FUN_00439480.cpp
 // Copies the object fields and initializes its linked list from the source.
 // FUNCTION: 0x00439480
@@ -96,18 +62,6 @@ FeslObject *__fastcall FUN_00439480(FeslObject *self, void *, const FeslObject *
     dst->prev.node = dst;
     dst->FUN_00438560(dst, other->begin(), other, CopyTag());
     return self;
-}
-
-// From src/ThirdParty_Fesl/0x0043A1C0_FUN_0043A1C0.cpp
-// Looks up the object key and counts its entries.
-// FUNCTION: 0x0043A1C0
-int __fastcall FUN_0043A1C0(char *object)
-{
-    Lookup *lookup = reinterpret_cast<Service *>(DAT_00C1D9E4)->f3c();
-    FeslRecordRange *result = lookup->FUN_00439C00(object + 4);
-    if (result)
-        return result->last - result->first;
-    return 0;
 }
 
 int DAT_00AE56C0 = 4430128;
