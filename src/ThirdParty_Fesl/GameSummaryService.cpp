@@ -4,7 +4,7 @@
 #include "DirtySDK/TagField.h"
 #include <string.h>
 #include <stdio.h>
-#include "Fesl/GameSummaryData.h"
+#include "Fesl/GameSummaryService.h"
 
 extern unsigned char DAT_00C1D9FA;
 extern void *DAT_00BF12A8;
@@ -140,7 +140,7 @@ static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 }
 
 // FUNCTION: 0x004278D0
-Fesl::LegacyCommand *__stdcall FUN_004278D0(Fesl::TxnPacket *fields)
+Fesl::LegacyCommand * Fesl::GameSummaryService::vf04(Fesl::TxnPacket *fields)
 {
     int buffer[8];
     if (!ReadTxn(fields, buffer))
@@ -156,7 +156,7 @@ Fesl::LegacyCommand *__stdcall FUN_004278D0(Fesl::TxnPacket *fields)
 }
 
 // FUNCTION: 0x00427980
-void __stdcall FUN_00427980(Fesl::TxnPacket *self, const char *param2)
+void Fesl::GameSummaryService::FUN_00427980(Fesl::TxnPacket *self, const char *param2)
 {
     const char *value = DAT_00BF1928;
     self->Clear();
@@ -166,7 +166,7 @@ void __stdcall FUN_00427980(Fesl::TxnPacket *self, const char *param2)
 }
 
 // FUNCTION: 0x004279C0
-void __stdcall FUN_004279C0(Fesl::TxnPacket *self, char *sessionId, char *type)
+void Fesl::GameSummaryService::FUN_004279C0(Fesl::TxnPacket *self, char *sessionId, char *type)
 {
     const char *txn = DAT_00BF1934;
     self->Clear();
@@ -177,8 +177,7 @@ void __stdcall FUN_004279C0(Fesl::TxnPacket *self, char *sessionId, char *type)
 }
 
 // FUNCTION: 0x00427A10
-void __stdcall FUN_00427A10(Fesl::TxnPacket *fields, const char *session, const Fesl::GameSummaryData *data,
-                            unsigned count)
+void Fesl::GameSummaryService::FUN_00427A10(Fesl::TxnPacket *fields, const char *session, const Fesl::GameSummaryData *data, unsigned count)
 {
     int storage[8];
     char *key = reinterpret_cast<char *>(storage);
@@ -203,7 +202,7 @@ void __stdcall FUN_00427A10(Fesl::TxnPacket *fields, const char *session, const 
 }
 
 // FUNCTION: 0x00427B00
-void __stdcall FUN_00427B00(Fesl::TxnPacket *self, char *param2)
+void Fesl::GameSummaryService::FUN_00427B00(Fesl::TxnPacket *self, char *param2)
 {
     const char *p = DAT_00BF1994;
     self->Clear();
@@ -213,7 +212,7 @@ void __stdcall FUN_00427B00(Fesl::TxnPacket *self, char *param2)
 }
 
 // FUNCTION: 0x00427B40
-void __stdcall FUN_00427B40(Fesl::TxnPacket *obj, const char *gameId)
+void Fesl::GameSummaryService::FUN_00427B40(Fesl::TxnPacket *obj, const char *gameId)
 {
     const char *value = DAT_00BF19AC;
     obj->Clear();
@@ -223,7 +222,7 @@ void __stdcall FUN_00427B40(Fesl::TxnPacket *obj, const char *gameId)
 }
 
 // FUNCTION: 0x00427B80
-void __stdcall FUN_00427B80(Fesl::TxnPacket *self, char *gameId, char *teamId)
+void Fesl::GameSummaryService::FUN_00427B80(Fesl::TxnPacket *self, char *gameId, char *teamId)
 {
     const char *txn = DAT_00BF19C4;
     self->Clear();
@@ -234,7 +233,7 @@ void __stdcall FUN_00427B80(Fesl::TxnPacket *self, char *gameId, char *teamId)
 }
 
 // FUNCTION: 0x00427BD0
-void __stdcall FUN_00427BD0(Fesl::TxnPacket *self, char *gameId, int chunkSize)
+void Fesl::GameSummaryService::FUN_00427BD0(Fesl::TxnPacket *self, char *gameId, int chunkSize)
 {
     const char *txn = DAT_00BF19DC;
     self->Clear();
@@ -245,7 +244,7 @@ void __stdcall FUN_00427BD0(Fesl::TxnPacket *self, char *gameId, int chunkSize)
 }
 
 // FUNCTION: 0x00427C20
-void __stdcall FUN_00427C20(Fesl::TxnPacket *self, char *gameId, char *key)
+void Fesl::GameSummaryService::FUN_00427C20(Fesl::TxnPacket *self, char *gameId, char *key)
 {
     const char *txn = DAT_00BF19D0;
     self->Clear();

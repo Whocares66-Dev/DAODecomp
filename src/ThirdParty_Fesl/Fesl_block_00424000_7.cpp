@@ -172,7 +172,7 @@ void Fesl::SystemService::FUN_00427090(void *)
 {
     unsigned char buffer[32];
     TxnPacket fields(buffer, 32);
-    vf20(&fields);
+    Ping(&fields);
     reinterpret_cast<TransactorImpl *>(vf00())->FUN_00430A30(&fields);
 }
 
