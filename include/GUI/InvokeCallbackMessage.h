@@ -17,10 +17,10 @@ class InvokeCallbackMessage : public Messages::GameMessage
     virtual ~InvokeCallbackMessage();
     virtual void Read(void *ar);
     virtual void *GetName();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
+    virtual void vf1C(int, int);
+    virtual void vf20(int, int, int, int);
+    virtual void vf24(int, int);
+    virtual void vf28(int);
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType

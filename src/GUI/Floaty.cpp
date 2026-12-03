@@ -106,6 +106,11 @@ void Floaty::Init(bool announce, void *obj, unsigned int id)
     ClearStagePositionAndDistance();
 }
 
+// A no-op in the base: the linker folded it with Graphics::GraphicsDriver::GetClearColor (0x0041D430).
+void Floaty::SetMessage(ECBase::ECString *text, int style, unsigned int colour, float duration)
+{
+}
+
 // From src/GUI/0x007645C0_StatsFloaty_StatsFloaty.cpp
 // FUNCTION: 0x007645C0
 StatsFloaty::StatsFloaty()

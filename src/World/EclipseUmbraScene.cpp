@@ -694,7 +694,7 @@ static __forceinline void BindNode(Umbra::Object *proxy, Graphics::IRenderableNo
     reinterpret_cast<Umbra::ReferenceCount *>(proxy)->setUserPointer(user);
 }
 
-// NONMATCHING: 6 bytes differ; two independent loads (esi from [ebp+8], edi from [esp+0x2c]) after Umbra::Object::set swap order (declaration-count tie)
+// NONMATCHING: 6 bytes differ; two independent loads after Umbra::Object::set (+0x51e) swap order with the declaration count
 // FUNCTION: 0x004678F0
 void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
 {
