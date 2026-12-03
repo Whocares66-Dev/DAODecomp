@@ -14,8 +14,8 @@ class Rec40
 
     ECBase::ECString str00; // +0x00
     ECBase::ECString str1C; // +0x1C
-    int unk38;              // +0x38
-    float unk3C;            // +0x3C
+    int value38;            // +0x38
+    float value3C;          // +0x3C
 };
-typedef char Rec40_off_unk38[offsetof(Rec40, unk38) == 0x38 ? 1 : -1];
+typedef char Rec40_off_value38[offsetof(Rec40, value38) == 0x38 ? 1 : -1];
 typedef char Rec40_size[sizeof(Rec40) == 0x40 ? 1 : -1];

@@ -1,3 +1,4 @@
+bool IsLogSuppressed();
 #include <new>
 #include <vector>
 #include "GameModeLoading.h"
@@ -1008,7 +1009,7 @@ void GameModeLoading::UpdateGameLoad()
     case GameLoadIdle:
         return;
     case GameLoadPrepare:
-        if (!Stub::ReturnFalse() && EngineServices::Get())
+        if (!IsLogSuppressed() && EngineServices::Get())
         {
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x27f, 0x16, L"Loading - Start");
         }
@@ -1372,7 +1373,7 @@ void GameModeLoading::UpdateGameLoad()
         g_clientExoApp->guiSystem->CacheInGameScenes();
         ReleaseGraphicsCaches();
         g_clientExoApp->SetPaused(false, false);
-        if (!Stub::ReturnFalse() && EngineServices::Get())
+        if (!IsLogSuppressed() && EngineServices::Get())
         {
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x492, 0x16, L"Loading - End");
         }
@@ -1403,7 +1404,7 @@ void GameModeLoading::UpdateLightLoading()
         case ListSwapRestoreAreaState:
             return;
         case ListSwapPrepare:
-            if (!Stub::ReturnFalse() && EngineServices::Get() != 0)
+            if (!IsLogSuppressed() && EngineServices::Get() != 0)
             {
                 ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x708, 0x16,
                            L"Area Transition - Start");
@@ -1465,7 +1466,7 @@ void GameModeLoading::UpdateLightLoading()
             arrivalPoint.areaTag.Assign(L"");
             st->SetAreaStep(AreaLoadEnterExploreMode);
             SetLoadKind(LoadFinishArea);
-            if (!Stub::ReturnFalse() && EngineServices::Get() != 0)
+            if (!IsLogSuppressed() && EngineServices::Get() != 0)
             {
                 ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x769, 0x16,
                            L"Area Transition - End");
@@ -1517,7 +1518,7 @@ void GameModeLoading::UpdateAreaListSwap()
     case ListSwapIdle:
         goto done;
     case ListSwapPrepare: {
-        if (!Stub::ReturnFalse() && EngineServices::Get())
+        if (!IsLogSuppressed() && EngineServices::Get())
         {
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x5af, 0x16,
                        L"Area List Swap - Start");
@@ -1706,7 +1707,7 @@ void GameModeLoading::UpdateAreaListSwap()
         arrivalPoint.areaTag.Assign(L"");
         loadingState->SetAreaStep(AreaLoadEnterExploreMode);
         SetLoadKind(LoadFinishArea);
-        if (!Stub::ReturnFalse() && EngineServices::Get())
+        if (!IsLogSuppressed() && EngineServices::Get())
         {
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x6e3, 0x16,
                        L"Area List Swap - End");
@@ -1818,7 +1819,7 @@ void GameModeLoading::Worker(float dt)
             SetLoadKind(LoadAborted);
             break;
         }
-        if (!Stub::ReturnFalse() && EngineServices::Get() != 0)
+        if (!IsLogSuppressed() && EngineServices::Get() != 0)
         {
             ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeLoading.cpp", 0x4cd, 0x16,
                        L"Saving - Start");
@@ -1962,7 +1963,7 @@ void GameModeLoading::Worker(float dt)
             Online::UploadCharacterInfo(true);
             g_clientExoApp->saveGame->ExportStorySoFar(s->saveSlot, s->saveKind);
         }
-        if (!Stub::ReturnFalse() && EngineServices::Get() != 0)
+        if (!IsLogSuppressed() && EngineServices::Get() != 0)
         {
             ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeLoading.cpp", 0x586, 0x16,
                        L"Saving - End");

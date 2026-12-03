@@ -35,11 +35,11 @@ void *__cdecl CreateFxActor(void)
 
 namespace FacialAnimation
 {
-void *__cdecl CreateFxAnimSet(void);
+OC3Ent::Face::FxAnimSet *__cdecl CreateFxAnimSet(void);
 }
 
 // FUNCTION: 0x0084C860
-void *__cdecl FacialAnimation::CreateFxAnimSet(void)
+OC3Ent::Face::FxAnimSet *__cdecl FacialAnimation::CreateFxAnimSet(void)
 {
     return new OC3Ent::Face::FxAnimSet();
 }
@@ -47,11 +47,11 @@ void *__cdecl FacialAnimation::CreateFxAnimSet(void)
 // From src/Animation/0x0084E7A0_FacialAnimation_CreateFxActorInstance.cpp
 namespace FacialAnimation
 {
-void *__cdecl CreateFxActorInstance(void *actor);
+OC3Ent::Face::FxActorInstance *__cdecl CreateFxActorInstance(OC3Ent::Face::FxActor *actor);
 }
 
 // FUNCTION: 0x0084E7A0
-void *__cdecl FacialAnimation::CreateFxActorInstance(void *actor)
+OC3Ent::Face::FxActorInstance *__cdecl FacialAnimation::CreateFxActorInstance(OC3Ent::Face::FxActor *actor)
 {
     return new OC3Ent::Face::FxActorInstance(actor);
 }

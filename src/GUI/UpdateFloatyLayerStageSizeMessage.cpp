@@ -11,7 +11,8 @@ void *GUI::UpdateFloatyLayerStageSizeMessage::GetType()
 {
     if ((GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard & 1) == 0)
     {
-        GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard = GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard | 1;
+        GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard =
+            GUI::UpdateFloatyLayerStageSizeMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;
@@ -39,8 +40,8 @@ void GUI::UpdateFloatyLayerStageSizeMessage::InitType()
 // FUNCTION: 0x00609010
 void GUI::UpdateFloatyLayerStageSizeMessage::Read(void *ar)
 {
-    ((Messages::DataStream *)ar)->ReadInt32(&this->unk4);
-    ((Messages::DataStream *)ar)->ReadInt32(&this->unk8);
+    ((Messages::DataStream *)ar)->ReadInt32(&unk4);
+    ((Messages::DataStream *)ar)->ReadInt32(&unk8);
 }
 
 // From src/GUI/0x00609040_GUI_UpdateFloatyLayerStageSizeMessage_GetName.cpp

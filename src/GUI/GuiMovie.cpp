@@ -372,7 +372,8 @@ Multithreading::SynchSafePointer<int> GuiMovie::BindRenderTargetImage(const ECBa
         }
         ECBase::ECString label;
         ECBase::ECString::Format(&label, L"%s%d", imageName.ToNarrow().c_str(), s_nameCounter++);
-        handle = TexManager::TextureManager::Get()->CreateRenderTarget(label, width, height, 1, 3, 1, 0, 1);
+        reinterpret_cast<TexManager::TextureManager::TexturePtr &>(handle) =
+            TexManager::TextureManager::Get()->CreateRenderTarget(&label, width, height, 1, 3, 1, 0, 1);
         GPtr<Renderer::GTextureD3D9Impl> texture =
             *(Renderer::GTextureD3D9Impl *)g_graphics->GetScaleformRenderer()->CreateTexture();
         texture->InitTextureFromResource(&handle, image->GetWidth(), image->GetHeight());
@@ -534,7 +535,8 @@ GuiMovie::GuiMovie(const ECBase::ECString &movieName, GPtr<GFxMovieView> view, i
     {
         int width = ScreenWidth(GUI::GUIManager::Get()->GetScreenRect());
         int height = ScreenHeight(GUI::GUIManager::Get()->GetScreenRect());
-        renderTarget = TexManager::TextureManager::Get()->CreateRenderTarget(name, width, height, 1, 3, 1, 0, 0);
+        reinterpret_cast<TexManager::TextureManager::TexturePtr &>(renderTarget) =
+            TexManager::TextureManager::Get()->CreateRenderTarget(&name, width, height, 1, 3, 1, 0, 0);
     }
     movieView->SetUserData(this);
     movieView->Restart();

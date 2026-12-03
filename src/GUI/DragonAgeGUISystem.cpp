@@ -173,8 +173,7 @@ enum AIEventKind
 
 namespace Messages
 {
-bool Send(const Messages::Message &message, void *target); // 0x004D20C0
-bool Send(void *param_1, void *param_2);
+bool Send(Message *message, MessageReceiver *receiver);
 } // namespace Messages
 
 // 0x004796B0: takes OnlineFeatures* in ecx (unused) and 0x1c-byte url by value
@@ -414,7 +413,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToQuestMessage &messa
     {
         journal->GoToQuest(message.text, message.flag);
     }
-    Messages::Send(SetFullScreenGUIMessage(L"Journal"), this);
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), reinterpret_cast<Messages::MessageReceiver *>(this));
     return true;
 }
 
@@ -428,7 +427,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToCodexMessage &messa
     {
         journal->GoToCodex(message.text);
     }
-    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), reinterpret_cast<Messages::MessageReceiver *>(this));
     return true;
 }
 
@@ -442,7 +441,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToJournalPRCTabMessag
     {
         journal->GoToJournalPRCTab(message.name);
     }
-    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), this);
+    Messages::Send(&SetFullScreenGUIMessage(L"Journal"), reinterpret_cast<Messages::MessageReceiver *>(this));
     return true;
 }
 
@@ -468,7 +467,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToItemMessage &messag
         }
     } name;
     {
-        Messages::Send(&SetFullScreenGUIMessage(name), this);
+        Messages::Send(&SetFullScreenGUIMessage(name), reinterpret_cast<Messages::MessageReceiver *>(this));
     }
     return true;
 }
@@ -518,7 +517,8 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::ForceInventoryRefreshMe
     void *p = Scene(ScriptConst::GUI_INVENTORY);
     if (p != 0)
     {
-        Messages::Send(message, p);
+        Messages::Send(reinterpret_cast<Messages::Message *>(message),
+                       reinterpret_cast<Messages::MessageReceiver *>(p));
     }
     return true;
 }
@@ -738,7 +738,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToGuiWithFollowerMess
     if (g_clientExoApp->GetParty()->IsInPartyPool(message_.unk20))
     {
         SetFollowerForGui(message_.unk20);
-        Messages::Send(&SetFullScreenGUIMessage(message_.name), this);
+        Messages::Send(&SetFullScreenGUIMessage(message_.name), reinterpret_cast<Messages::MessageReceiver *>(this));
     }
     return true;
 }
@@ -877,7 +877,7 @@ bool GUI::DragonAgeGUISystem::ShowPendingDialogBox()
                 gm->SetScreen(ScriptConst::GUI_POPUP_LAYER);
         }
         GUI::ShowDialogBoxMessage msg;
-        Messages::Send(&msg, this);
+        Messages::Send(&msg, reinterpret_cast<Messages::MessageReceiver *>(this));
     }
     return result;
 }

@@ -13,7 +13,7 @@ void Messages::GFxValueDataStream::SetValues(void *values, unsigned int count)
 {
     this->values = (char *)values;
     this->count = count;
-    this->unk0C = 0;
+    index = 0;
 }
 
 // From src/Messaging/0x005270A0_Messages_GFxValueDataStream_ReadWString.cpp
@@ -33,9 +33,9 @@ void Messages::GFxValueDataStream::ReadString(void *out)
 // FUNCTION: 0x005270D0
 Messages::GFxValueDataStream::GFxValueDataStream()
 {
-    this->values = 0;
-    this->count = 0;
-    this->unk0C = 0;
+    values = 0;
+    count = 0;
+    index = 0;
 }
 
 // From src/Messaging/0x005270F0_Messages_GFxValueDataStream_ReadBool.cpp
@@ -138,16 +138,20 @@ bool Messages::GFxValueDataStream::vf04()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Messages::GFxValueDataStream::ReadFloat4(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Messages::GFxValueDataStream::ReadInt2(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Messages::GFxValueDataStream::ReadInt4(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Messages::GFxValueDataStream::ReadWChar(void *)
-{}
+{
+}

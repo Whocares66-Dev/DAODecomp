@@ -13,24 +13,24 @@ CNetLayerPlayerInfo::~CNetLayerPlayerInfo()
 // FUNCTION: 0x00A41680
 void CNetLayerPlayerInfo::Clear()
 {
-    this->inUse = 0;
-    this->name4.Assign(L"");
-    this->unk20 = 0;
-    this->unk28 = 0;
-    this->unk2c = 0;
-    this->unk50 = 0;
-    this->unk54 = 0;
-    this->unk58 = 0;
-    this->unk5c = 0;
-    this->str60.Assign(L"");
-    this->str98.Assign(L"");
-    this->strD8.Assign(L"");
-    this->unkF8 = 0;
-    this->str7c.Assign(L"");
-    this->unkF4 = 0;
-    this->unkB4 = 0;
-    this->unkB8 = 0;
-    this->unkFC = 0;
+    inUse = 0;
+    name4.Assign(L"");
+    unk20 = 0;
+    unk28 = 0;
+    unk2c = 0;
+    unk50 = 0;
+    unk54 = 0;
+    unk58 = 0;
+    unk5c = 0;
+    str60.Assign(L"");
+    str98.Assign(L"");
+    strD8.Assign(L"");
+    unkF8 = 0;
+    str7c.Assign(L"");
+    unkF4 = 0;
+    unkB4 = 0;
+    unkB8 = 0;
+    unkFC = 0;
 }
 
 // From src/Network/0x00A41710_CNetLayerPlayerInfo_CNetLayerPlayerInfo.cpp

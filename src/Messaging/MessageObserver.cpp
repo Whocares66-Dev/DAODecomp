@@ -5,8 +5,10 @@ Messages::ClassInfo Messages::MessageObserver::s_classInfo = {-1, 0};
 
 namespace Messages
 {
-void Send(void *a, void *b);
-}
+class Message;
+class MessageReceiver;
+bool Send(Message *message, MessageReceiver *receiver);
+} // namespace Messages
 
 // From src/Messaging/0x00402A90_Messages_MessageObserver_RegisterClass.cpp
 // FUNCTION: 0x00402A90
@@ -32,7 +34,7 @@ Messages::MessageObserver::~MessageObserver()
 // FUNCTION: 0x004C5150
 void Messages::MessageObserver::OnNotify(void *message)
 {
-    Send(message, this);
+    Send(reinterpret_cast<Message *>(message), reinterpret_cast<MessageReceiver *>(this));
 }
 
 // From src/Messaging/0x004C5170_Messages_MessageObserver_GetClassInfo.cpp

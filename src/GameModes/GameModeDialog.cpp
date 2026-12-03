@@ -1,3 +1,4 @@
+bool IsLogSuppressed();
 #include <xlocale>
 
 #define LOCSTRING_ASSIGN
@@ -312,13 +313,13 @@ bool GameModeDialog::TakeReply(int index)
     {
         if (offeredReplies[index] == -1)
         {
-            if (Stub::ReturnFalse())
+            if (IsLogSuppressed())
                 ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeDialog.cpp", 0x307, 0x2b,
                            L"RESREF: %ls CHOSE: %ls", conversation->GetResRef().c_str(), L"");
         }
         else
         {
-            if (Stub::ReturnFalse())
+            if (IsLogSuppressed())
             {
                 ECLog::Log(
                     static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeDialog.cpp", 0x310, 0x2b,
@@ -697,7 +698,7 @@ void GameModeDialog::ShowLine(unsigned int speaker, int line)
             ECBase::ECString display;
             display = *text.GetText();
             SetNPCLine(display, hasVoice);
-            if (Stub::ReturnFalse())
+            if (IsLogSuppressed())
                 ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\GameModeDialog.cpp", 0x54a, 0x2b,
                            L"RESREF: %ls STATEMENT (%ls): %ls", conversation->GetResRef().c_str(), tag.c_str(),
                            text.GetText()->c_str());
@@ -1047,7 +1048,7 @@ void GameModeDialog::AddResponse(int reply_index)
         }
         ss.ResetWideStringStream(*text.GetText());
         conversationData.AddResponse(ss.str(), icon);
-        if (Stub::ReturnFalse())
+        if (IsLogSuppressed())
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeDialog.cpp", 0x584, 0x2b,
                        L"RESREF: %ls REPLY: %ls", conversation->GetResRef().c_str(), ss.str().c_str());
     }
@@ -1416,8 +1417,9 @@ void GameModeDialog::PlaceDialogueCamera()
     if (partner)
     {
         Math::Vector4f scratch;
-        Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(obj->orientation),
-                                                    Vector3::Elevation(&obj->orientation), 0.0f);
+        Quaternion q = Quaternion::FromYawPitchRoll(
+            Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(&obj->orientation)),
+            Vector3::Elevation(reinterpret_cast<const Vector3 *>(&obj->orientation)), 0.0f);
         q.Normalize();
         if (creature)
         {

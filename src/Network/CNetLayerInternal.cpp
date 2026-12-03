@@ -18,7 +18,6 @@ extern "C" unsigned long __stdcall GetTickCount(); // called through the import 
 
 extern const int DAT_00B58DE0;
 
-
 extern const int DAT_00B58E00;
 
 extern const int DAT_00B58DE4;
@@ -620,7 +619,10 @@ int CNetLayerInternal::ReceiveDatagram(int kind, int socket, int unused, int con
     if (size == -1 || kind != DAT_00B58E00)
         return 0;
     port = ntohs(*(unsigned short *)(local_3d4.sa_data));
-    endpointId = FindOrAddEndpoint(kind, local_3d4.sa_data + 2, 0, port);
+    typedef int (CNetLayerInternal::*FindOrAddEndpointU16Fn)(int, void *, int, unsigned short);
+    endpointId = (this->*reinterpret_cast<FindOrAddEndpointU16Fn>(
+                             static_cast<int (CNetLayerInternal::*)(int, void *, int, unsigned int)>(
+                                 &CNetLayerInternal::FindOrAddEndpoint)))(kind, local_3d4.sa_data + 2, 0, port);
     if (endpointId != DAT_00B58DF4)
     {
         QueueReceivedDatagram(local_3c4, size, endpointId);

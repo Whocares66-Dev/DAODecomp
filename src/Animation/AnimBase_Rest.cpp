@@ -236,7 +236,8 @@ AnimBase::ClipEventsEntry::ClipEventsEntry(const ECBase::ECString &clipName, uns
         view.size = size;
         if (view.IsValid())
         {
-            Gff4::StructReader sr = view.GetRootStructReader();
+            Gff4::StructReader sr;
+            view.GetRootStructReader(&sr);
             Gff4::Field *fld = sr.GetTemplateView().FindFieldById(0xfb4);
             *reinterpret_cast<Gff4::ListReader *>(&listData) = ReadEventList(sr, fld);
             if (listData)

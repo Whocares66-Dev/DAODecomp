@@ -180,9 +180,9 @@ void MinimapRenderOperation::Execute()
 {
     if (this->guiMap != 0)
     {
-        this->guiMap->BeginMaskRender(false);
-        this->guiMap->StampBrush(this->unk10);
-        this->guiMap->EndMaskRender();
+        guiMap->BeginMaskRender(false);
+        guiMap->StampBrush(unk10);
+        guiMap->EndMaskRender();
     }
     this->pending = 0;
 }

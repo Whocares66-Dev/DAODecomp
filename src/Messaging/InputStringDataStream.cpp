@@ -10,9 +10,9 @@ std::wistream &__cdecl FUN_004D29F0(std::wistream &s, unsigned char &v);
 
 namespace Messages
 {
-void StreamReadInt2(void *stream, void *out);
-void StreamReadInt4(void *stream, void *out);
-void StreamReadFloat4(void *stream, void *out);
+void *StreamReadInt2(std::wistream *stream, int *value);
+void *StreamReadInt4(std::wistream *stream, int *values);
+void *StreamReadFloat4(std::wistream *stream, float *value);
 } // namespace Messages
 
 extern unsigned int __security_cookie;
@@ -50,7 +50,7 @@ namespace Messages
 {
 void InputStringDataStream::ReadInt2(void *out)
 {
-    StreamReadInt2(&InputStringDataStream_data, out);
+    StreamReadInt2(&InputStringDataStream_data, static_cast<int *>(out));
 }
 } // namespace Messages
 
@@ -60,7 +60,7 @@ namespace Messages
 {
 void InputStringDataStream::ReadInt4(void *out)
 {
-    StreamReadInt4(&InputStringDataStream_data, out);
+    StreamReadInt4(&InputStringDataStream_data, static_cast<int *>(out));
 }
 } // namespace Messages
 
@@ -70,7 +70,7 @@ namespace Messages
 {
 void InputStringDataStream::ReadFloat4(void *out)
 {
-    StreamReadFloat4(&InputStringDataStream_data, out);
+    StreamReadFloat4(&InputStringDataStream_data, static_cast<float *>(out));
 }
 } // namespace Messages
 

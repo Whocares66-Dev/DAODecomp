@@ -17,6 +17,10 @@ __forceinline bool KeyDown(const int &key)
 {
     return Input::Get()->IsDown((int *)&key);
 }
+__forceinline int KeyIntValue(const int &key)
+{
+    return Input::Get()->IntValue((int *)&key);
+}
 __declspec(align(16)) struct AlignedVec4
 {
     float x, y, z, w;
@@ -242,7 +246,7 @@ void PlayerSteering::UpdateDirection(float dt)
     vec.z = 0.0f;
     {
         unsigned char flag;
-        ReadInput(&vec.x, &flag);
+        ReadInput(&vec.x, reinterpret_cast<int>(&flag));
     }
     if (vec.x == 0.0f && vec.y == 0.0f && vec.z == 0.0f)
     {
@@ -277,9 +281,9 @@ void PlayerSteering::UpdateDirection(float dt)
         cameraTurning = 0;
         return;
     }
-    bool bVar1 = Input::Get()->IsDown(0x0e) && !Input::Get()->IsDown(0x19);
-    bool moving = Input::Get()->IntValue(0x0b) != 0;
-    bool bVar2 = Input::Get()->IsDown(0x1a) || Input::Get()->IsDown(0x1b);
+    bool bVar1 = KeyDown(0x0e) && !KeyDown(0x19);
+    bool moving = KeyIntValue(0x0b) != 0;
+    bool bVar2 = KeyDown(0x1a) || KeyDown(0x1b);
     if ((!bVar1 || !moving) && !bVar2)
     {
         if (cameraTurning == 0)

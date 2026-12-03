@@ -4,7 +4,7 @@
 // FUNCTION: 0x005113A0
 GFile *EclipseGFxFileOpener::OpenFile(const char *file)
 {
-    return (GFile *)new GUI::ScaleformResourceFile((int)file);
+    return (GFile *)new GUI::ScaleformResourceFile(file);
 }
 
 void EclipseGFxFileOpener_EmitRTTI()

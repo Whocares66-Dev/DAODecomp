@@ -21,11 +21,6 @@ ECBase::ECString GUI::GUISystem::s_name(L"GUI");
 
 #pragma warning(disable : 4716)
 
-namespace Messages
-{
-bool Send(const Messages::Message &message, GUI::ScaleformManager *target);
-}
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -88,7 +83,8 @@ bool GUI::GUISystem::HandleMessage_Message(const Messages::Message &message)
     ScaleformManager *m = scaleformManager;
     if (m != 0)
     {
-        result = Messages::Send(message, m);
+        result =
+            Messages::Send(const_cast<Messages::Message *>(&message), reinterpret_cast<Messages::MessageReceiver *>(m));
     }
     return result;
 }

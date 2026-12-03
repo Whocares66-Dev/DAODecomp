@@ -246,7 +246,10 @@ void InputMapper::Dispatch()
         for (unsigned int i = 0; i < events.size(); ++i)
         {
             unsigned int key[2];
-            const unsigned int *word = events.GetOrDefault(i)->GetKeyWord(key);
+            const unsigned int *word =
+                (events.GetOrDefault(i)
+                     ->*reinterpret_cast<const unsigned int *(ECInput::Event::*)(unsigned int *) const>(
+                            static_cast<KeyWord (ECInput::Event::*)() const>(&ECInput::Event::GetKeyWord)))(key);
             s_rawInputMessage.inputWord = *word;
             Messages::Send(&s_rawInputMessage, receiver);
         }
@@ -408,35 +411,35 @@ template <class T> bool WStringMap<T>::Insert(const ECBase::ECString &key, const
 #define ADD_KEY_KB(row, code, name)                                                                                    \
     bOk = table->GetIntByRowId(row, col, &strref) && bOk;                                                              \
     text.SetStringId(strref);                                                                                          \
-    g_keyboardKeyTexts.Insert(code, text);                                                                                \
+    g_keyboardKeyTexts.Insert(code, text);                                                                             \
     s_keyCodesByName.Insert(name, code);                                                                               \
     InputNames::Get()->Register(InputWord().MakeKeyboard((unsigned int)(code), 0u), name)
 
 #define ADD_KEY_MOUSE(row, code, name)                                                                                 \
     bOk = table->GetIntByRowId(row, col, &strref) && bOk;                                                              \
     text.SetStringId(strref);                                                                                          \
-    g_mouseKeyTexts.Insert(code, text);                                                                                   \
+    g_mouseKeyTexts.Insert(code, text);                                                                                \
     s_keyCodesByName.Insert(name, code);                                                                               \
     InputNames::Get()->Register(InputWord().MakeMouse((unsigned int)(code), 0u), name)
 
 #define ADD_KEY_AXIS(row, code, name)                                                                                  \
     bOk = table->GetIntByRowId(row, col, &strref) && bOk;                                                              \
     text.SetStringId(strref);                                                                                          \
-    g_axisTexts.Insert(code, text);                                                                                       \
+    g_axisTexts.Insert(code, text);                                                                                    \
     s_keyCodesByName.Insert(name, code);                                                                               \
     InputNames::Get()->Register(InputWord().MakeAxis((unsigned int)(code)), name)
 
 #define ADD_KEY_GAMEPAD(row, code, name)                                                                               \
     bOk = table->GetIntByRowId(row, col, &strref) && bOk;                                                              \
     text.SetStringId(strref);                                                                                          \
-    g_triggerTexts.Insert(code, text);                                                                                    \
+    g_triggerTexts.Insert(code, text);                                                                                 \
     s_keyCodesByName.Insert(name, code);                                                                               \
     InputNames::Get()->Register(InputWord().MakeGamepad((unsigned int)(code)), name)
 
 #define ADD_KEY_GAMEPAD_NOOK(row, code, name)                                                                          \
     table->GetIntByRowId(row, col, &strref);                                                                           \
     text.SetStringId(strref);                                                                                          \
-    g_triggerTexts.Insert(code, text);                                                                                    \
+    g_triggerTexts.Insert(code, text);                                                                                 \
     s_keyCodesByName.Insert(name, code);                                                                               \
     InputNames::Get()->Register(InputWord().MakeGamepad((unsigned int)(code)), name)
 
@@ -644,7 +647,6 @@ void InputMapper::BuildKeyNames()
     ADD_KEY_GAMEPAD(3034, 34, L"Gamepad::ThumbRX");
     ADD_KEY_GAMEPAD(3035, 35, L"Gamepad::ThumbRY");
 }
-
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"

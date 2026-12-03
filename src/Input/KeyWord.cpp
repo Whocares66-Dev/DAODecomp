@@ -11,12 +11,10 @@ InputMapper::KeyWord::KeyWord(const unsigned int *first, const unsigned int *sec
 
 // From src/Input/0x008807B0_InputMapper_KeyWord_StripModifiers.cpp
 // FUNCTION: 0x008807B0
-void *InputMapper::KeyWord::StripModifiers(void *out)
+InputMapper::KeyWord InputMapper::KeyWord::StripModifiers()
 {
     unsigned int tmp;
-    InputMapper::KeyWord *k = (InputMapper::KeyWord *)out;
-    k->InputMapper::KeyWord::KeyWord(((InputWord *)this)->StripModifiers(&tmp), &state);
-    return out;
+    return InputMapper::KeyWord(((InputWord *)this)->StripModifiers(&tmp), &state);
 }
 
 // From src/Input/0x00880BE0_InputMapper_KeyWord_operator.cpp
@@ -45,5 +43,5 @@ int InputMapper::KeyWord::operator==(const unsigned int *other) const
 // FUNCTION: 0x00880C20
 bool InputMapper::KeyWord::operator!=(const unsigned int *other)
 {
-    return !operator==(other);
+    return !static_cast<unsigned char>(static_cast<const KeyWord *>(this)->operator==(other));
 }

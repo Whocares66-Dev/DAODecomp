@@ -218,8 +218,8 @@ float *AnimationController::GetNeutralRotation()
 float AnimationController::SampleFloatTrack(unsigned int time, unsigned short *cache, void *entry)
 {
     float local;
-    reinterpret_cast<AnimationController::KeyTrack *>(this)->FindKeyPair((unsigned int *)&time, &local, (float *)&cache,
-                                                                         time, cache);
+    reinterpret_cast<AnimationController::KeyTrack *>(this)->FindKeyPair(
+        static_cast<void *>(&time), static_cast<void *>(&local), (float *)&cache, (unsigned short)time, cache);
     float x = *(float *)&cache;
     float t = *(float *)&time;
     return (1.0f - x) * t + local * x;
@@ -267,8 +267,8 @@ void *AnimationController::SampleVector4Track(void *out, unsigned int time, unsi
     // The x86 Scaled implementation returns its output pointer in EAX.
     typedef Math::Vector4f *(Math::Vector4f::*ScaleVector)(Math::Vector4f *, float) const;
     const ScaleVector scaled = reinterpret_cast<ScaleVector>(&Math::Vector4f::Scaled);
-    reinterpret_cast<AnimationController::KeyTrack *>(this)->FindKeyPair((unsigned int *)&key0, (float *)&key1,
-                                                                         (float *)&cache, time, cache);
+    reinterpret_cast<AnimationController::KeyTrack *>(this)->FindKeyPair(
+        static_cast<void *>(&key0), static_cast<void *>(&key1), (float *)&cache, (unsigned short)time, cache);
     w.a.x = key0.x;
     w.a.y = key0.y;
     w.a.z = key0.z;

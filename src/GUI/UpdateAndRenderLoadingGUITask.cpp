@@ -66,7 +66,7 @@ int Eclipse::UpdateAndRenderLoadingGUITask::Execute(float unused)
             }
         }
     }
-    this->unk18 = true;
+    unk18 = true;
     return 3;
 }
 

@@ -88,14 +88,15 @@ void GUI::PrintToLogWindowMessage::InitType()
 // FUNCTION: 0x00518700
 void GUI::PrintToLogWindowMessage::Read(void *archive)
 {
-    ((Messages::DataStream *)archive)->ReadString(&this->text4);
-    ((Messages::DataStream *)archive)->ReadString(&this->text20);
-    ((Messages::DataStream *)archive)->ReadBool(&this->unk3C);
+    ((Messages::DataStream *)archive)->ReadString(&text4);
+    ((Messages::DataStream *)archive)->ReadString(&text20);
+    ((Messages::DataStream *)archive)->ReadBool(&unk3C);
 }
 
 // From src/GUI/0x00525600_GUI_PrintToLogWindowMessage_CreateDefault.cpp
 // FUNCTION: 0x00525600
 void *GUI::PrintToLogWindowMessage::Create()
 {
-    return new PrintToLogWindowMessage(reinterpret_cast<const std::wstring &>(g_emptyString), reinterpret_cast<const std::wstring &>(g_emptyString), true);
+    return new PrintToLogWindowMessage(reinterpret_cast<const std::wstring &>(g_emptyString),
+                                       reinterpret_cast<const std::wstring &>(g_emptyString), true);
 }

@@ -396,7 +396,11 @@ void Animation::ModelAnimation::Load()
         Gff4::StructReader reader(0, 0, 0);
         Gff4::ImageView image(animationResource.Data(), animationResource.Size());
         if (image.IsValid())
-            reader = image.GetRootStructReader();
+        {
+            typedef Gff4::StructReader (Gff4::ImageView::*GetRootStructReaderValFn)();
+            reader = (image.*reinterpret_cast<GetRootStructReaderValFn>(static_cast<void *(Gff4::ImageView::*)(void *)>(
+                                 &Gff4::ImageView::GetRootStructReader)))();
+        }
         float duration = ReadFloatField(reader, Gff4::FieldId::AnimationAnimLength, 0);
         clipLength = duration;
         isAdditive = ReadByteField(reader, Gff4::FieldId::AnimationIsAdditive, 0) != 0;

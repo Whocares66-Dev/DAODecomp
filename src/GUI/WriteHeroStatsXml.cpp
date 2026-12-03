@@ -69,8 +69,9 @@ static __forceinline bool MatchesStoredId(unsigned int index, const unsigned int
 
 namespace GUI
 {
-void WriteHeroStatsXml();
-}
+class GUIPaperdoll;
+void __fastcall WriteHeroStatsXml(GUIPaperdoll *paperdoll);
+} // namespace GUI
 
 static __forceinline void WriteAbilityList(TiXmlElement *root, CCCreatureStats *stats, int abilityType,
                                            const char *listName, const char *entryName)
@@ -312,7 +313,7 @@ static __forceinline void WriteHeroStats(ECBase::ECString &filePath)
 }
 
 // FUNCTION: 0x007B8ED0
-void GUI::WriteHeroStatsXml()
+void __fastcall GUI::WriteHeroStatsXml(GUIPaperdoll *paperdoll)
 {
     ECBase::ECString filePath;
     WriteHeroStats(filePath);

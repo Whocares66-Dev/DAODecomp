@@ -73,6 +73,8 @@
 #include "Graphics/ICamera.h"
 #include "Renderer/ShaderParameter.h"
 
+bool IsLogSuppressed();
+
 Messages::ClassInfo GameModeController::s_classInfo = {-1, 0};
 
 // The request queue as the engine array it is used as (the header declares the
@@ -85,11 +87,6 @@ template __declspec(noinline) std::vector<GameModeRequest>::vector(size_type cou
 template __declspec(noinline) void std::vector<GameModeRequest>::_Tidy() throw();
 
 extern CClientExoApp *g_clientExoApp; // 0x00C327EC
-
-namespace Messages
-{
-__declspec(noinline) bool Send(void *param_1, void *param_2);
-}
 
 static __forceinline void PushInputMode(const ECBase::ECString &name)
 {
@@ -116,7 +113,8 @@ template <> inline Handler::MemberFunctionMessageHandler()
 // FUNCTION: 0x0063FE70
 void GameModeController::HandleMessage_RawInputMessage(void *msg)
 {
-    Messages::Send(msg, Eclipse::GroupedInputMappings::Get());
+    Messages::Send(reinterpret_cast<Messages::Message *>(msg),
+                   reinterpret_cast<Messages::MessageReceiver *>(Eclipse::GroupedInputMappings::Get()));
 }
 
 static __forceinline void ClearToken(const ECBase::ECString &name)
@@ -171,15 +169,15 @@ bool GameModeController::IsLoading()
 // FUNCTION: 0x00640080
 bool GameModeController::HandleMessage_GameMessage(const ::Messages::GameMessage &messageRef)
 {
-    void *msg = (void *)&messageRef;
+    Messages::Message *msg = const_cast<Messages::Message *>(static_cast<const Messages::Message *>(&messageRef));
     void *gui = g_clientExoApp->guiSystem;
-    bool handled = Messages::Send(msg, gui);
+    bool handled = Messages::Send(msg, reinterpret_cast<Messages::MessageReceiver *>(gui));
     if (!handled)
     {
         GameMode *mode = currentModeObject;
         if (mode != 0)
         {
-            handled = Messages::Send(msg, mode);
+            handled = Messages::Send(msg, reinterpret_cast<Messages::MessageReceiver *>(mode));
         }
     }
     return handled;
@@ -1187,7 +1185,7 @@ void GameModeController::SwitchMode()
         previousMode = none;
         piVar12 = request.data;
     }
-    Stub::ReturnFalse();
+    IsLogSuppressed();
     SetSwitchFields(this, iVar13, RequestFiledInMode(request), RequestForce(request));
     if (iVar13 == -1)
     {
@@ -1233,7 +1231,7 @@ void GameModeController::SwitchMode()
         ev->SetInteger(1, previousMode);
         g_clientExoApp->aiMaster->DeliverNow(module->CGameObject_data.Get(), module->CGameObject_data.Get(), 10, ev);
     }
-    Stub::ReturnFalse();
+    IsLogSuppressed();
 }
 
 // From src/GameModes/0x00641F90_GameModeController_Update.cpp

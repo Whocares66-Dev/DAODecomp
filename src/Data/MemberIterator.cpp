@@ -5,7 +5,7 @@ namespace SmartData
 {
 class NullAttribute;
 extern NullAttribute g_nullAttribute;
-}
+} // namespace SmartData
 
 extern ECBase::ECString g_emptyString;
 
@@ -47,8 +47,8 @@ bool SmartData::MemberIterator::IsValid()
 // FUNCTION: 0x005C7DF0
 unsigned int SmartData::MemberIterator::GetKey()
 {
-    if (this->unk8 != 0)
-        return this->unk8->unk0C();
+    if (current != 0)
+        return current->unk0C();
     return 0;
 }
 

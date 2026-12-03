@@ -11,9 +11,8 @@ static __forceinline unsigned int HashName(const ECBase::PoolCharString &narrow,
     return Crc32((const unsigned char *)narrow.c_str(), length);
 }
 
-namespace Stub
+static void __cdecl GetGameStateValue_NoOp(GuiMovie *, const char *)
 {
-void NoOp();
 }
 
 // From src/GUI/0x0051F5F0_GuiCommands_DispatchFSCommand.cpp
@@ -109,10 +108,10 @@ GuiCommands::GuiCommands()
     RegisterFSCommand(L"EnableGameMessage", (void *)GuiFSCommand::EnableGameMessage);
     RegisterFSCommand(L"BlockGameMessage", (void *)GuiFSCommand::BlockGameMessage);
     RegisterFSCommand(L"BlockGameMessagesByDefault", (void *)GuiFSCommand::BlockGameMessagesByDefault);
-    RegisterFSCommand(L"GetGameStateValue_Bool", (void *)Stub::NoOp);
-    RegisterFSCommand(L"GetGameStateValue_Int", (void *)Stub::NoOp);
+    RegisterFSCommand(L"GetGameStateValue_Bool", (void *)GetGameStateValue_NoOp);
+    RegisterFSCommand(L"GetGameStateValue_Int", (void *)GetGameStateValue_NoOp);
     RegisterFSCommand(L"GetGameStateValue_Float", (void *)GuiFSCommand::GetGameStateValue_Float);
-    RegisterFSCommand(L"GetGameStateValue_Point", (void *)Stub::NoOp);
+    RegisterFSCommand(L"GetGameStateValue_Point", (void *)GetGameStateValue_NoOp);
     RegisterFSCommand(L"FormatFloat", (void *)GuiFSCommand::FormatFloat);
     RegisterFSCommand(L"SetCursor", (void *)GuiFSCommand::SetCursor);
     RegisterExternalInterface(L"AddTokenObserver", (FSCommandFn)GuiExternal::AddTokenObserver);

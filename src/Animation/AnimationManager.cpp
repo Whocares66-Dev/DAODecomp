@@ -348,7 +348,7 @@ void Animation::AnimationManager::TakeEventsFor(int owner, ECBase::ECDynArray<An
             key.first = found.first;
             void *next = *list->GetNext_0xC(&found);
             out.push_back(reinterpret_cast<AnimationEvent *const &>(which));
-            list->erase(eraseResult, &key);
+            list->erase(&key);
             which = next;
         }
         else

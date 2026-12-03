@@ -874,10 +874,10 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
 void *SaveGame::GetCampaignResource(void *outString)
 {
     Gff4::ImageView image;
-    image.unk0 = 0;
+    image.data = 0;
     _ReadWriteBarrier();
-    image.unk4 = fileSize;
-    image.unk0 = reinterpret_cast<unsigned int>(fileBuffer);
+    image.size = fileSize;
+    image.data = fileBuffer;
     Gff4::StructReader root;
     image.GetRootStructReader(&root);
     if (root.dataPtr != 0)
@@ -916,8 +916,8 @@ bool __stdcall SaveGame::IsSupportedVersion(void *data, unsigned int size)
         unsigned int base, size;
     } imageStorage;
     Gff4::ImageView &image = reinterpret_cast<Gff4::ImageView &>(imageStorage);
-    image.unk0 = (unsigned int)data;
-    image.unk4 = size;
+    image.data = data;
+    image.size = size;
     Gff4::StructReader root;
 
     Gff4::TemplateView tv;
@@ -1080,8 +1080,8 @@ static __forceinline unsigned char GetFieldFlags(const Gff4::Field *field)
 
 static __forceinline void InitImage(Gff4::ImageView &image, unsigned char *buffer, unsigned int length)
 {
-    image.unk0 = reinterpret_cast<unsigned int>(buffer);
-    image.unk4 = length;
+    image.data = buffer;
+    image.size = length;
 }
 
 // FUNCTION: 0x00647280
@@ -1136,8 +1136,8 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
     else
         id = lang == L"hu-hu" ? Gff4::FieldId::StructSavegameAddinHUHU : Gff4::FieldId::StructSavegameAddinENUS;
 
-    if (image.unk0 != 0 && image.unk4 > 0x1c && ((unsigned int *)image.unk0)[0] == 0x20464647 &&
-        ((unsigned int *)image.unk0)[1] == 0x302e3456)
+    if (image.data != 0 && image.size > 0x1c && static_cast<const unsigned int *>(image.data)[0] == 0x20464647 &&
+        static_cast<const unsigned int *>(image.data)[1] == 0x302e3456)
     {
         Gff4::StructReader &root = *new (readers.rootStorage) Gff4::StructReader;
         image.GetRootStructReader(&root);

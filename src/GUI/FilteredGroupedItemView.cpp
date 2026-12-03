@@ -197,11 +197,16 @@ int FilteredGroupedItemView::GetEntryCount()
     return entries.RawLast() - first;
 }
 
+static __forceinline void CallBaseNoOp(void *self, void *arg)
+{
+    reinterpret_cast<Messages::Observer *>(self)->Messages::Observer::OnNotifierDestroyed(arg);
+}
+
 // FUNCTION: 0x007F89E0
 FilteredGroupedItemView::Entry &FilteredGroupedItemView::Entry::operator=(const Entry &other)
 {
-    // The base assignment folds to a no-op in the executable.
-    reinterpret_cast<Stub *>(this)->NoOp_4(const_cast<Entry *>(&other));
+    // The base assignment folds to a no-op (0x00455850) in the executable.
+    CallBaseNoOp(this, const_cast<Entry *>(&other));
     item = other.item;
     groupSize = other.groupSize;
     unk78 = other.unk78;

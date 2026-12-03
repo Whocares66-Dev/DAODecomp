@@ -56,7 +56,7 @@ struct TrackSlot
 struct VecBlendNode
 {
     RawVec value;
-    int pad10[3];
+    int scale[3];
     unsigned int firstChild;
     unsigned int childCount;
     float weight;
@@ -68,7 +68,7 @@ struct VecBlendNode
 struct Vec4BlendNode
 {
     PlainVec4 value;
-    int pad10[3];
+    int scale[3];
     unsigned int firstChild, childCount;
     float weight;
     unsigned short track, time;
@@ -79,7 +79,7 @@ struct FloatBlendNode
 {
     float value;
     int pad04[3];
-    int pad10[3];
+    int scale[3];
     unsigned int firstChild;
     unsigned int childCount;
     float weight;
@@ -177,7 +177,7 @@ void AnimationController::BlendTreeVector3(void *out, void *nodes, unsigned int 
             RawVec tmp;
             if (t->keys != 0)
                 *(__m128 *)&node->value =
-                    *(__m128 *)t->keys->SampleVector3Track(&tmp, node->time, t->cache, node->pad10);
+                    *(__m128 *)t->keys->SampleVector3Track(&tmp, node->time, t->cache, node->scale);
             else
                 *(__m128 *)&node->value = *(__m128 *)neutral;
         }
@@ -299,7 +299,7 @@ void AnimationController::BlendTreeFloat(float *out, void *nodes, unsigned int c
         {
             TrackSlot *t = &((TrackSlot *)tracks)[node->track + trackBase];
             if (t->keys != 0)
-                node->value = t->keys->SampleFloatTrack(node->time, t->cache, node->pad10);
+                node->value = t->keys->SampleFloatTrack(node->time, t->cache, node->scale);
             else
                 node->value = neutral[0];
         }
@@ -353,7 +353,7 @@ float AnimationController::BlendRotations(void *outValue, void *entries, unsigne
                 if (keys != 0)
                 {
                     float *s = (float *)keys->SampleRotation((void *)&buf, ((TrackEntry *)(p - 3))->time,
-                                                             (unsigned short *)(track + 1), (int)(p - 3));
+                                                             (unsigned short *)(track + 1), (const void *)(p - 3));
                     sample.x = s[0];
                     sample.y = s[1];
                     sample.z = s[2];
@@ -393,7 +393,7 @@ void AnimationController::ApplyAdditiveRotation(void *output, void *entries, uns
                 ::Animation::ModelAnimationNode *node = (::Animation::ModelAnimationNode *)track[0];
                 if (node)
                 {
-                    n = (float *)node->SampleRotation(&buf, e[1], (unsigned short *)(track + 1), (int)(e - 8));
+                    n = (float *)node->SampleRotation(&buf, e[1], (unsigned short *)(track + 1), (const void *)(e - 8));
                     sample.x = n[0];
                     sample.y = n[1];
                     sample.z = n[2];
@@ -491,7 +491,7 @@ void AnimationController::BlendTreeVector4(void *out, void *nodes, unsigned int 
             TrackSlot *t = &((TrackSlot *)tracks)[node->track + base];
             PlainVec4 tmp;
             if (t->keys != 0)
-                node->value = *(PlainVec4 *)t->keys->SampleVector4Track(&tmp, node->time, t->cache, node->pad10);
+                node->value = *(PlainVec4 *)t->keys->SampleVector4Track(&tmp, node->time, t->cache, node->scale);
             else
                 node->value = *(PlainVec4 *)neutral;
         }

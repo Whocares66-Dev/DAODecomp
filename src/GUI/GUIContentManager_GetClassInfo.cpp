@@ -26,12 +26,6 @@
 #include "LocString.h"
 #include "ECBase/ECDynArray.h"
 
-namespace Messages
-{
-bool Send(void *message, void *receiver);
-
-}
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -191,7 +185,7 @@ bool GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage(const ::GUI
     if (sys != 0)
     {
         GUI::DialogBoxClosedMessage closed;
-        Messages::Send(&closed, sys);
+        Messages::Send(&closed, reinterpret_cast<Messages::MessageReceiver *>(sys));
     }
     unsigned int id = 0;
     if (EclipseGame::Get() != 0)

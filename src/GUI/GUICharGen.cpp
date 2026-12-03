@@ -167,7 +167,7 @@ template <> inline CharGenResetHandler::MemberFunctionMessageHandler()
 
 namespace GUI
 {
-bool __fastcall HasSavedPlayerMorph(GUIPaperdoll *p);
+bool HasSavedPlayerMorph();
 }
 
 static __forceinline void ClearToken(const ECBase::ECString &name)
@@ -356,7 +356,7 @@ void GUI::GUICharGen::RebuildPaperCreature(int arg)
     CCCreature *creature = g_clientExoApp->GetCreatureById(field0xC0);
     if (paperdoll110 != 0 && creature != 0)
     {
-        if (!HasSavedPlayerMorph(paperdoll110))
+        if (!reinterpret_cast<bool(__fastcall *)(GUIPaperdoll *)>(&HasSavedPlayerMorph)(paperdoll110))
         {
             creature->modelBuildAllowed = false;
             paperdoll110->SetCreature(creature, true, true, arg);

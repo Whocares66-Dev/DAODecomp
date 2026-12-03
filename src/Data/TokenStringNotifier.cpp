@@ -3,14 +3,14 @@
 
 namespace Messages
 {
-bool Send(const Message &message, MessageReceiver *receiver);
+bool Send(Message *message, MessageReceiver *receiver);
 }
 
 // From src/Data/0x005C75A0_SmartData_TokenStringNotifier_Notify.cpp
 // FUNCTION: 0x005C75A0
 void SmartData::TokenStringNotifier::UpdateValue()
 {
-    Messages::Send(*notificationMessage, notificationReceiver);
+    Messages::Send(notificationMessage, notificationReceiver);
 }
 
 // From

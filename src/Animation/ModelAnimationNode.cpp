@@ -17,7 +17,7 @@ void __cdecl DecodeRotation48(unsigned short *packed, float *out);
 
 namespace Animation
 {
-void __cdecl DecodeRotation64(unsigned int low, unsigned int high, float *out);
+void __cdecl DecodeRotation64(unsigned __int64 packed, float *out);
 }
 
 namespace Animation
@@ -49,8 +49,8 @@ void *Animation::ModelAnimationNode::SampleRotation(void *out, unsigned short ti
     else if (keyType == 10)
     {
         ((KeyTrack *)this)->FindKeyPair(keys[0], keys[1], &local_38, time, cache);
-        ::Animation::DecodeRotation64(*(unsigned int *)keys[0], *(unsigned int *)(keys[0] + 4), local_34);
-        ::Animation::DecodeRotation64(*(unsigned int *)keys[1], *(unsigned int *)(keys[1] + 4), local_34 + 4);
+        ::Animation::DecodeRotation64(*reinterpret_cast<const unsigned __int64 *>(keys[0]), local_34);
+        ::Animation::DecodeRotation64(*reinterpret_cast<const unsigned __int64 *>(keys[1]), local_34 + 4);
     }
     else if (keyType == 8)
     {

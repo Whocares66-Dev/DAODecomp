@@ -116,7 +116,7 @@ void RootMotion::SetYawScale(float scale)
             local.y = 0.0f;
             local.z = 0.0f;
             local.w = 1.0f;
-            clip->GetGobRotation(clip->GetLengthMs(), (Math::Vector4f *)&local);
+            clip->GetGobRotation(clip->GetLengthMs(), &local);
             float yawT = (float)((yawScale - 1.0) * Quaternion::Yaw(&local));
             float pitchT = (float)((yawScale - 1.0) * Quaternion::Pitch(&local));
             float rollT = (float)((yawScale - 1.0) * Quaternion::Roll(local));
@@ -285,7 +285,7 @@ void RootMotion::Rebase(Math::Vector4f *a, Math::Vector4f *b)
         v.x = 0;
         v.y = 0;
         v.z = 0;
-        clip->GetGobTranslation(clipTimeMs, &v);
+        clip->GetGobTranslation(clipTimeMs, reinterpret_cast<Vector3 *>(&v));
         s = translationScale;
         Math::Vector4f buf;
         Math::Vector4f *r = (Math::Vector4f *)Quaternion::RotateVector(

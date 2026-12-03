@@ -263,13 +263,13 @@ namespace SmartData
 template <> class IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry *> >
 {
   public:
-    void *GetMemberName(void *array, unsigned int index);
+    void *GetMemberName(ECBase::ECDynArray<PartyPickerEntry *> *array, unsigned int index);
 };
 } // namespace SmartData
 
 // FUNCTION: 0x00632360
-void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry *> >::GetMemberName(void *array,
-                                                                                                    unsigned int index)
+void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<PartyPickerEntry *> >::GetMemberName(
+    ECBase::ECDynArray<PartyPickerEntry *> *array, unsigned int index)
 {
     static ECBase::ECString s_name;
     ((ECBase::ECString *)&s_name)->IntToWide(index);
