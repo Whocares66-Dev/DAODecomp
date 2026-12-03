@@ -9,8 +9,9 @@ Checks:
   3b. Marker registries (tools/nonmatching.py), hard violations: every `// NONMATCHING:` marker has its row in
      dev/nonmatching.tsv (same diff_bytes, its file in the row's file column) and every row a marker; every
      `// HACK(0x<ADDR>)` address in src/ or include/ has its row in dev/hack-matches.tsv and every row a marker.
-  3c. Name splits (--strict): the measuring link's count of exe addresses with several names
-      (build/link/plain/name_splits.json, tools/link/name_splits.py) must not exceed dev/name-splits-baseline.json.
+  3c. Name splits (--strict): the measuring link's counts of exe addresses with several names, unproven references
+      and type mismatches (build/link/plain/name_splits.json, tools/link/name_splits.py) must not exceed
+      dev/name-splits-baseline.json.
   4. Byte-safe formatting (--format FILE): runs clang-format only if tools/daocheck.py remains MATCH.
   5. Project status (--status): unit counts, worklist progress, and latest plain link metrics.
 

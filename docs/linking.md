@@ -18,7 +18,7 @@ program.
    measurement, not a program.
 
 Reported classes: identical, equivalent (registered NONMATCHING), differs, unresolved symbols, duplicate symbols, name
-splits.
+splits, unproven references, type mismatches.
 
 ### Name splits: one exe address, one name
 
@@ -42,9 +42,19 @@ and reports, in `build/link/plain/name_splits.json` and as `name_splits N` in th
 - **several addresses**: a writable variable's name bound to more than one exe address (one variable of ours standing
   for several per-unit statics or template statics of the exe).
 
-`lint.py --strict` fails when N exceeds `dev/name-splits-baseline.json`; `python tools/link/name_splits.py --check` does
-the same alone, `--update` lowers the baseline after a fix (it refuses a higher count), `--tsv FILE` lists every split
-with its names and the files using each. Fix the declaration (the real type, the real name, the one owning
+The same tool checks the bindings themselves (one wrong address needs no split):
+
+- **unproven_refs**: names our objects reference that no object or library defines (the custom exe resolves them to
+  exe addresses), bound without proof: by the address library's name only, a parameter-shape guess, or a placeholder
+  name. A name is proven when some object's matched function relocates to it (daocheck's learned bindings);
+- **type_mismatches**: bindings wrong by construction: a function name bound to data, a data name bound to code, or a
+  declaration that pops another number of argument bytes than the exe function's `ret N` (`_f@N`, `__thiscall` and
+  `__stdcall` parameter bytes, `__cdecl` 0; a `static` member declared `__thiscall` takes its first argument in ecx).
+
+`lint.py --strict` fails when any of the three counts exceeds `dev/name-splits-baseline.json`; `python
+tools/link/name_splits.py --check` does the same alone, `--update` lowers the baseline after a fix (it refuses a higher
+count), `--tsv FILE` lists every split with its names and the files using each (`<stem>.unproven.tsv` and
+`<stem>.types.tsv` beside it). Fix the declaration (the real type, the real name, the one owning
 definition); a fold the address library does not know yet goes to `folds.csv` through its owner.
 
 ### Recurring link errors
