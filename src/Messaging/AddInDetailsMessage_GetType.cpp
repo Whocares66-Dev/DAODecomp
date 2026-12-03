@@ -1,15 +1,12 @@
+// The original translation unit of the object 0x00723190..0x007232E0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "AddInDetailsMessage.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo AddInDetailsMessage::s_classInfo = {-1, 0};
-unsigned int AddInDetailsMessage::GetType::s_guard;
 
-// From src/Messaging/0x00722C10_AddInDetailsMessage_Create.cpp
-// FUNCTION: 0x00722C10
-void *AddInDetailsMessage::Create()
-{
-    return new AddInDetailsMessage();
-}
+unsigned int AddInDetailsMessage::GetType::s_guard;
 
 // From src/Messaging/0x00723190_AddInDetailsMessage_GetType.cpp
 // FUNCTION: 0x00723190
