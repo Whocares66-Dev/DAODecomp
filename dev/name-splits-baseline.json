@@ -1,24 +1,24 @@
 {
- "count": 2409,
+ "count": 2400,
  "by_kind": {
-  "code": 2278,
-  "code: several names": 1855,
-  "code: undefined name": 2114,
-  "const data": 69,
-  "const data: several names": 69,
+  "code": 2271,
+  "code: several names": 1848,
+  "code: undefined name": 2107,
+  "const data": 67,
+  "const data: several names": 67,
   "const data: undefined name": 9,
   "writable data": 62,
   "writable data: several addresses": 19,
   "writable data: several names": 43,
   "writable data: undefined name": 1
  },
- "unproven_refs": 9,
+ "unproven_refs": 6,
  "unproven_by_how": {
   "address-library name only": 1,
-  "placeholder name (FUN_/DAT_<address>)": 8,
-  "proven": 6382,
+  "placeholder name (FUN_/DAT_<address>)": 5,
+  "proven": 6365,
   "proven by the exe data (a vftable or table slot)": 11,
-  "unbound (no address; not counted)": 37
+  "unbound (no address; not counted)": 14
  },
  "type_mismatches": 35,
  "type_mismatches_by_kind": {
