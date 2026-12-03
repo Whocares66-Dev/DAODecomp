@@ -38,6 +38,8 @@ template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
 #include <string>
 #include <vector>
 
+template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 namespace ECMemory

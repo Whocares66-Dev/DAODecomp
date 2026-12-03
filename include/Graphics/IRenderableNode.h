@@ -26,7 +26,6 @@ namespace ECBase
 class ECString;
 }
 
-template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 
 namespace Graphics
 {
