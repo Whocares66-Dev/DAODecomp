@@ -88,7 +88,24 @@ def instance_agrees(ours_sym, exe_name):
     exe = _plain(exe_name)
     if '<' not in ours or '<' not in exe or re.search(r'\?|Elem\d+|FUN_|DAT_', exe):
         return True  # not an instance name (the library marks unknown types with ? and ElemN)
+    if ours_sym.startswith('??__F') and 'dynamicatexitdestructorfor' in exe:
+        return _first_arg(ours) == _first_arg(exe)
+    if ours_sym.startswith('??__E') and 'dynamicinitializerfor' in exe:
+        return _first_arg(ours) == _first_arg(exe)
     return _first_arg(ours) == _first_arg(exe) and ours.rsplit('::', 1)[-1] == exe.rsplit('::', 1)[-1]
+
+
+def read_abs_code(path, exe):
+    """Absolute code symbols (0000:XXXXXXXX <absolute>) in the map: VC8 link.exe resolves REL32 calls/jumps to an
+    absolute symbol of value V to ImageBase + V rather than V."""
+    out = set()
+    for line in Path(path).read_text(errors='replace').splitlines():
+        p = line.split()
+        if len(p) >= 4 and re.fullmatch(r'0000:[0-9a-f]{8}', p[0]) and re.fullmatch(r'[0-9a-f]{8}', p[2]):
+            a = int(p[2], 16)
+            if exe.in_text(a):
+                out.add(a)
+    return out
 
 
 def read_map_rows(path):
@@ -225,14 +242,17 @@ class Image:
 class Coverage:
     def __init__(self, link_dir, out, samples, jobs=8):
         import capstone
+        self.link_dir = Path(link_dir)
         self.out, self.samples, self.jobs = out, samples, jobs
-        self.cmp = L.Comparer(link_dir / 'measure.exe', link_dir / 'measure.map')
+        self.cmp = L.Comparer(self.link_dir / 'measure.exe', self.link_dir / 'measure.map')
         self.md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         self.ours, self.exe = Image(self.cmp.ours), Image(self.cmp.exe)
-        rows = read_map_rows(link_dir / 'measure.map')
+        rows = read_map_rows(self.link_dir / 'measure.map')
+        self.abs_code = read_abs_code(self.link_dir / 'measure.map', self.exe)
         self.names = defaultdict(list)  # our address -> [names]
         self.origin = {}
         self.member = {}  # our address -> 'library:member.obj' of a C runtime or third-party library function
+        self.import_thunks = set()
         self.data_names = {}
         for sec, n, a, f, origin, obj in rows:
             if self.ours.in_text(a):
@@ -240,8 +260,17 @@ class Coverage:
                 self.origin.setdefault(a, origin)
                 if origin in LIB_GROUPS or origin in THIRD:
                     self.member.setdefault(a, obj)
+                elif origin != 'src' and obj.lower().endswith('.dll'):
+                    if self.cmp._read(self.cmp.ours, a, 2) == b'\xff\x25':
+                        self.import_thunks.add(a)
             else:
                 self.data_names.setdefault(a, n)
+        if self.import_thunks:
+            # an import thunk is always 6 bytes (`jmp dword ptr [__imp_...]`); unnamed library data in .text (e.g.
+            # dinput8's static data formats) can follow immediately with no map symbol, so bound each thunk in cmp.addrs
+            extra = {a + 6 for a in self.import_thunks} - set(self.cmp.addrs)
+            if extra:
+                self.cmp.addrs = sorted(set(self.cmp.addrs) | extra)
         self.starts = sorted(self.names)
         self.data_starts = sorted(self.data_names)
         self.start_set = set(self.starts)
@@ -249,6 +278,8 @@ class Coverage:
 
     # ---- sizes and the exe's end -------------------------------------------------------------------------------
     def our_size(self, a):
+        if a in self.import_thunks:
+            return 6
         k = bisect.bisect_right(self.starts, a)
         nxt = self.starts[k] if k < len(self.starts) else self.ours.text[1]
         n = min(nxt - a, 1 << 20)
@@ -318,8 +349,16 @@ class Coverage:
                     break
                 yield p, q
 
+    def abs_target(self, tu):
+        """When tu is a REL32 call/jmp target in our image resolved against an absolute gap symbol (ImageBase + exe),
+        return the exe address; else None."""
+        v = (tu - self.ours.base) & 0xFFFFFFFF
+        return v if v in self.abs_code else None
+
     def propagate(self, u, v, size):
         for p, q in self.operand_pairs(u, v, size):
+            if self.abs_target(p) == q:
+                continue  # REL32 to an absolute gap symbol (already bound to q; may collide with a .text start)
             if p in self.start_set and self.exe.in_text(q):
                 yield p, q, 'operand of an identical function'
             elif self.ours.in_data(p) and self.exe.in_data(q):
@@ -328,21 +367,29 @@ class Coverage:
                     if r in self.start_set and self.exe.in_text(s):
                         yield r, s, 'EH table or vftable of an identical function'
 
-    def operands(self, pe, a, size):
+    def operands(self, pe, a, size, with_rel=False):
         """The absolute operands and branch targets outside [a, a+size) of the code at a, in order."""
         out = []
         for i in self.md.disasm(self.cmp._read(pe, a, size), a):
+            is_rel = i.mnemonic in ('call', 'jmp') and re.fullmatch(r'0x[0-9a-f]+', i.op_str) is not None
             for x in re.findall(r'0x[0-9a-f]+', i.op_str):
                 x = int(x, 16)
                 if x >= 0x10000 and not a <= x < a + size:
-                    out.append(x)
+                    out.append((x, is_rel) if with_rel else x)
         return out
 
-    def to_exe(self, p, code_map, learned):
+    def to_exe(self, p, code_map, learned, is_rel=False):
         """Our operand value as the exe's address, or None. Our image's code starts and data are ours; any other value
         is an absolute symbol the link bound to the exe's address (the gap object)."""
         if p in self.start_set:
-            return code_map.get(p)
+            got = code_map.get(p)
+            if got is not None:
+                return got
+            return self.abs_target(p) if is_rel else None
+        if is_rel:
+            ab = self.abs_target(p)
+            if ab is not None:
+                return ab
         if self.ours.in_data(p):
             if p in self.data_map:
                 return self.data_map[p]
@@ -380,7 +427,8 @@ class Coverage:
             if u in paired_ours:
                 continue
             size = self.our_size(u)
-            ops = [self.to_exe(p, code_map, learned) for p in self.operands(self.cmp.ours, u, size)] if size else []
+            ops = [self.to_exe(p, code_map, learned, is_rel=rel)
+                   for p, rel in self.operands(self.cmp.ours, u, size, with_rel=True)] if size else []
             if not ops or None in ops:
                 continue
             fp = tuple(ops)
@@ -441,7 +489,8 @@ class Coverage:
                 elif pe is self.cmp.exe:
                     key.append(x)
                 else:
-                    key.append(self.to_exe(x, code_map, learned))
+                    is_rel = i.mnemonic in ('call', 'jmp') and re.fullmatch(r'0x[0-9a-f]+', i.op_str) is not None
+                    key.append(self.to_exe(x, code_map, learned, is_rel=is_rel))
         return tuple(key), stub
 
     @staticmethod
@@ -571,7 +620,7 @@ class Coverage:
         objects that define it."""
         from concurrent.futures import ProcessPoolExecutor
         names = {n for a in self.starts if self.origin.get(a) == 'src' for n in self.names[a] if not n.startswith('__dao_')}
-        objs = sorted((L.LINK / 'plain' / 'objs2').rglob('*.obj'))
+        objs = sorted((self.link_dir / 'objs2').rglob('*.obj'))
         copies = defaultdict(dict)
         with ProcessPoolExecutor(self.jobs, initializer=_init_copies, initargs=(names,)) as ex:
             for got in ex.map(_copies_job, objs, chunksize=16):
@@ -638,7 +687,7 @@ class Coverage:
                 ours, theirs = self.branch_targets(self.cmp.ours, u, r['size']), self.branch_targets(self.cmp.exe, v, r['size'])
                 ok = len(ours) == len(theirs)
                 for (oo, tu), (eo, te) in zip(ours, theirs) if ok else ():
-                    if oo != eo or te not in sets.get(tu, ()):
+                    if oo != eo or (te not in sets.get(tu, ()) and self.abs_target(tu) != te):
                         ok = False
                         break
                 if not ok:
@@ -997,7 +1046,7 @@ def comdat_copies(cov, results, jobs):
     from concurrent.futures import ProcessPoolExecutor
     differing = {(u, v) for (u, v), r in results.items() if r['status'] == 'differs' and cov.origin.get(u) == 'src'}
     names = {n for u, _ in differing for n in cov.names[u] if not n.startswith('__dao_')}
-    objs = sorted((L.LINK / 'plain' / 'objs2').rglob('*.obj'))
+    objs = sorted((cov.link_dir / 'objs2').rglob('*.obj'))
     copies = defaultdict(list)
     with ProcessPoolExecutor(jobs, initializer=_init_copies, initargs=(names,)) as ex:
         for path, got in zip(objs, ex.map(_copies_job, objs, chunksize=16)):

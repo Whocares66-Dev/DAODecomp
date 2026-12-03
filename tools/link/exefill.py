@@ -775,23 +775,21 @@ class Plan:
                 self.redirect_ext(name, name, addr, 'annotated function %s (%s)' % (sym, st or 'not compared'))
         # 2. compiler-produced functions code_coverage pairs as identical; an EH funclet or handler stub only with its
         # function (it lives in that function's section, and only that function's EH table refers to it)
+        self._build_call_tables(pair_rows)
+        coff_cache = {}
         source_names = {sym for src, addr, sym, r in ctx['funcs'] if label(addr) in defined and
                         (self.compare.get('0x%08X' % addr) or {}).get('status') in ('identical', 'equivalent')}
         funclet = re.compile(r'^__(?:unwindfunclet|catch|ehhandler)\$(.+?)(?:\$\d+)?$')
-        pair_rows.sort(key=lambda r: bool(funclet.match(r['names'][0])))
-        for r in pair_rows:
-            a = int(r['exe'], 16)
-            m = funclet.match(r['names'][0])
-            if m and m.group(1) not in source_names:
-                self.stats['code pairs: EH funclets of a function the exe supplies'] += 1
-                continue
+        order = {s: i for i, s in enumerate(self.ctx['srcs'])}
+
+        def resolve_row(r, m):
             anc, place = None, None
             if r.get('member'):
                 # a library function: only its own member's definition (another member's static may share the name)
                 src = self.lib_member.get(r['member'].lower())
                 if src is None:
                     self.stats['code pairs: library member not linked'] += 1
-                    continue
+                    return None, None
                 for n in r['names']:
                     place = self.member_place(src, n)
                     if place:
@@ -811,25 +809,62 @@ class Plan:
                     ok = bool(defs) and all(i and i[1] & SCN_COMDAT and not i[4] and (i[3] == 5 if m else i[3] == 2)
                                             for i in infos)
                     if ok:
-                        order = {s: i for i, s in enumerate(self.ctx['srcs'])}
                         anc = ('alias',) + tuple(min(defs, key=lambda d: order.get(d[0], 1 << 30)))
                         self.stats['code pairs: %s named in the first copy' %
                                    ('EH funclets' if m else 'initializer COMDATs')] += 1
             if not anc:
                 self.stats['code pairs: no nameable definition'] += 1
-                continue
-            if self.claim(a, a + r['size'], dict(what='%s %s' % (r['kind'], r['names'][0]), kind='code', anchor=anc,
-                                                 exact=True, key=('pair', r['names'][0]))):
-                source_names.update(r['names'])
-                if place:
-                    self.member_claims[place[0]].append((place[1], place[2], a, a + r['size'], r['names'][0]))
-                    self.stats['source: library functions'] += 1
-                    self.stats['source: library function bytes'] += r['size']
-                else:
-                    self.stats['source: compiler-produced functions'] += 1
-            elif place:
-                # its place taken by another pair (functions of one shape): tried again once wrong pairs are dropped
-                self.member_waiting.append((place[0], place[1], place[2], a, a + r['size'], r['names'][0], anc))
+            return anc, place
+
+        def inline_parent_ok(a, anc):
+            # an inline catch block (__catch$... at offset delta > 0 inside its parent's section) may only be claimed
+            # when that exact parent function at a - delta is already in source; otherwise a short branch inside the
+            # parent crosses the piece boundary into the catch block
+            if anc[0] == 'alias':
+                _, src, sec, val = anc
+                if val > 0:
+                    p = self.source.find(a - val)
+                    return bool(p and p[0] == a - val and p[2]['anchor'] == ('alias', src, sec, 0))
+            elif anc[1] > 0:
+                p = self.source.find(a - anc[1])
+                return bool(p and p[0] == a - anc[1] and p[2]['anchor'] == (anc[0], 0))
+            return True
+
+        for is_funclet in (False, True):
+            by_exe = defaultdict(list)
+            for r in pair_rows:
+                m = funclet.match(r['names'][0])
+                if bool(m) != is_funclet:
+                    continue
+                if m and m.group(1) not in source_names:
+                    self.stats['code pairs: EH funclets of a function the exe supplies'] += 1
+                    continue
+                by_exe[int(r['exe'], 16)].append((r, m))
+            for a, group in by_exe.items():
+                cands = []
+                for r, m in group:
+                    anc, place = resolve_row(r, m)
+                    if not anc:
+                        continue
+                    if is_funclet and not inline_parent_ok(a, anc):
+                        self.stats['code pairs: EH funclets of a function the exe supplies'] += 1
+                        continue
+                    cands.append((r, anc, place))
+                if len(cands) > 1:
+                    cands.sort(key=lambda item: self._candidate_score(a, item[0], item[1], coff_cache))
+                for r, anc, place in cands:
+                    if self.claim(a, a + r['size'], dict(what='%s %s' % (r['kind'], r['names'][0]), kind='code', anchor=anc,
+                                                         exact=True, key=('pair', r['names'][0]))):
+                        source_names.update(r['names'])
+                        if place:
+                            self.member_claims[place[0]].append((place[1], place[2], a, a + r['size'], r['names'][0]))
+                            self.stats['source: library functions'] += 1
+                            self.stats['source: library function bytes'] += r['size']
+                        else:
+                            self.stats['source: compiler-produced functions'] += 1
+                    elif place:
+                        # its place taken by another pair (functions of one shape): tried again once wrong pairs are dropped
+                        self.member_waiting.append((place[0], place[1], place[2], a, a + r['size'], r['names'][0], anc))
         # 3. data our objects place at the exe's address; a symbol's extent (to the next symbol of our section) ends
         # where the exe places the next object
         # (a symbol whose own address is proven first; one only its section's layout places takes what is left)
@@ -964,32 +999,235 @@ class Plan:
                 self.redirect_ext(name, name, at, 'definition of ours that supplies no source piece')
         self.covered_keys = {x[2]['key'] for x in self.source.items}
 
+    STRONG_PAIR_HOW = frozenset({
+        'learned binding', 'operand of an identical function', 'address library (library name)',
+        'EH table or vftable of an identical function', 'map name __dao_<address>',
+    })
+
+    def _get_coff(self, src, cache):
+        c = cache.get(src)
+        if c is None:
+            c = Coff(self.ctx['objs2'] / (src + '.obj'))
+            cache[src] = c
+        return c
+
+    def _build_call_tables(self, pair_rows):
+        """Tables for checking whether a REL32 call `(target -> exe t)` matches the exe or reaches a genuinely
+        differing copy of ours. Excludes pairs proven identical by member bytes (lib_same), pairs that also have an
+        identical pairing at (name, t), COMDAT variants where another object of ours compiles the exact exe bytes
+        (exe_copy_in), and functions already identical to another exe copy of the exact same named function."""
+        self._ident_nt = {(n, int(r['exe'], 16)) for r in pair_rows for n in r['names']}
+        self._ident_exe_names = defaultdict(set)
+        for n, e in self._ident_nt:
+            nm = (self.table.get(e) or {}).get('name')
+            if nm:
+                self._ident_exe_names[n].add(nm)
+        self._copy_ok_nt = set()
+        self._differing = set()
+        self._thunk_cache = {}
+        lib_same = set(self.lib_same)
+        for r in self.pairs:
+            if r['status'] != 'differs':
+                continue
+            if r.get('member') and (r['member'].lower(), r['ours'], r['exe']) in lib_same:
+                continue
+            e = int(r['exe'], 16)
+            exe_nm = (self.table.get(e) or {}).get('name') or ''
+            has_copy = bool(r.get('exe_copy_in'))
+            for n in r['names']:
+                if (n, e) in self._ident_nt:
+                    continue
+                if has_copy:
+                    self._copy_ok_nt.add((n, e))
+                    continue
+                if exe_nm and exe_nm in self._ident_exe_names.get(n, ()):
+                    self._copy_ok_nt.add((n, e))
+                    continue
+                self._differing.add((n, e))
+        # pure library functions (defined only in linked library members) that library_fixups will redirect to exe t
+        self._lib_only_at = defaultdict(set)
+        for r in self.pairs:
+            if r.get('member'):
+                src = self.lib_member.get(r['member'].lower())
+                if src:
+                    e = int(r['exe'], 16)
+                    for n in r['names']:
+                        defs = self.ext_def.get(n, ())
+                        if defs and all(s in self.lib_set for s, _k, _v in defs):
+                            self._lib_only_at[n].add(e)
+
+    def _resolve_jmp_thunk(self, name, coff_cache):
+        """Follow up to 4 hops of 5-byte `jmp rel32` tail-call thunks (`E9 <rel32>`) in our objects so a wrapper thunk
+        (e.g. `ECDynArray<T>::~ECDynArray` -> `jmp std::vector<T>::~vector`) is judged by the function it reaches."""
+        if name in self._thunk_cache:
+            return self._thunk_cache[name]
+        cur = name
+        seen = set()
+        for _ in range(4):
+            if cur in seen:
+                break
+            seen.add(cur)
+            defs = self.ext_def.get(cur)
+            if not defs:
+                break
+            src, k, v = defs[0]
+            c = self._get_coff(src, coff_cache)
+            sec = c.sections[k]
+            data = sec['data']
+            nxt = [x['value'] for x in c.symbols.values()
+                   if x['section'] == k and x['value'] > v and x['storage'] in (2, 3) and x['type'] == 0x20]
+            end = min(nxt) if nxt else len(data)
+            while end > v and data[end - 1] in PAD:
+                end -= 1
+            if end - v != 5 or data[v] != 0xE9:
+                break
+            rel = next((c.symbols[i]['name'] for o, i, t in sec['relocs'] if o == v + 1 and t == REL32), None)
+            if not rel:
+                break
+            cur = rel
+        self._thunk_cache[name] = cur
+        return cur
+
+    def _anchor_place(self, anc):
+        if anc[0] == 'alias':
+            return tuple(anc[1:4])
+        defs = self.ext_def.get(anc[0])
+        if not defs:
+            return None
+        s, k, v = defs[0]
+        return s, k, v + anc[1]
+
+    def _is_match(self, name, t):
+        if name == label(t) or self.alternates.get(name) == label(t) or (name, t) in self._ident_nt:
+            return True
+        there = self.source.find(t)
+        if there and there[0] == t and there[2]['anchor'][0] == name:
+            return True
+        if (name, t) in self._copy_ok_nt:
+            return True
+        if name in self._lib_only_at and self._lib_only_at[name] == {t}:
+            return True
+        return False
+
+    def _call_status(self, target, t, coff_cache):
+        """'match' | 'differing' | 'unknown' for a REL32 call from our code to `target` where the exe calls `t`."""
+        if self._is_match(target, t):
+            return 'match'
+        eff = self._resolve_jmp_thunk(target, coff_cache)
+        if eff != target and self._is_match(eff, t):
+            return 'match'
+        if (eff, t) in self._differing or (target, t) in self._differing:
+            return 'differing'
+        return 'unknown'
+
+    def _candidate_score(self, lo, r, anc, coff_cache):
+        """Score competing identical candidates for exe address `lo`: prefer candidates with zero differing calls,
+        more calls matching the exe's callees, and stronger pairing provenance."""
+        weak = 0 if any(h in self.STRONG_PAIR_HOW for h in r.get('how', ())) else 1
+        place = self._anchor_place(anc)
+        if not place:
+            return (0, 0, 0, weak)
+        src, k, v = place
+        hi = lo + r['size']
+        c = self._get_coff(src, coff_cache)
+        bad = good = 0
+        for o, i, typ in c.sections[k]['relocs']:
+            off = o - v
+            if typ != REL32 or off < 1 or lo + off + 4 > hi:
+                continue
+            if self.exe.read(lo + off - 1, 1)[0] not in (0xE8, 0xE9):
+                continue
+            t = (lo + off + 4 + struct.unpack('<i', self.exe.read(lo + off, 4))[0]) & 0xFFFFFFFF
+            if lo <= t < hi:
+                continue
+            st = self._call_status(c.symbols[i]['name'], t, coff_cache)
+            if st == 'differing':
+                bad += 1
+            elif st == 'match':
+                good += 1
+        return (bad > 0, bad, -good, weak)
+
     def withdraw_differing_callers(self):
         """A function of ours placed at its exe address whose call reaches a copy of ours that code_coverage finds
         different from the exe function the exe copy's call reaches is not the exe function in behaviour (the comparison
         masks call targets): the exe's copy stays, and the definition is a deliberate fallback (the callee's group is the
-        type-confusion batch: fix the callee's declaration)."""
-        differing = {(n, int(r['exe'], 16)) for r in self.pairs if r['status'] == 'differs' for n in r['names']}
-        if not differing:
+        type-confusion batch: fix the callee's declaration). Inline catch blocks and their parent function are withdrawn
+        together as one unit so no intra-function short branch crosses a piece boundary."""
+        if not self._differing:
             return
+        coff_cache = {}
         by_obj = defaultdict(list)
+        units = defaultdict(list)  # section-base unit -> [(lo, hi, pay)]
         for lo, hi, pay in self.source.items:
             if pay['kind'] != 'code':
                 continue
             anc = pay['anchor']
-            if anc[0] == 'alias':  # a static of its object (an EH funclet, a static function): its section and offset
+            if anc[0] == 'alias':
+                ukey = ('alias', anc[1], anc[2], lo - anc[3])
                 place = tuple(anc[1:4])
             elif self.ext_def.get(anc[0]):
-                place = self.ext_def[anc[0]][0]
+                ukey = ('ext', anc[0], lo - anc[1])
+                s, k, v = self.ext_def[anc[0]][0]
+                place = (s, k, v + anc[1])
             else:
                 continue
-            by_obj[place[0]].append((lo, hi, pay, place))
+            units[ukey].append((lo, hi, pay))
+            by_obj[place[0]].append((lo, hi, pay, place, ukey))
+        withdrawn_units = {}  # ukey -> (lo_trigger, pay_trigger, target, t)
         for src in sorted(by_obj):
-            c = Coff(self.ctx['objs2'] / (src + '.obj'))
-            for lo, hi, pay, place in by_obj[src]:
-                self.withdraw_one(c, lo, hi, pay, place, differing)
+            c = self._get_coff(src, coff_cache)
+            for lo, hi, pay, place, ukey in by_obj[src]:
+                if ukey in withdrawn_units:
+                    continue
+                hit = self.withdraw_one(c, lo, hi, pay, place, coff_cache)
+                if hit:
+                    withdrawn_units[ukey] = (lo, pay, hit[0], hit[1])
+        if not withdrawn_units:
+            return
+        removed_los = set()
+        removed_names = set()
+        ann_sym = {label(addr): sym for _src, addr, sym, _r in self.ctx['funcs']}
+        for ukey, (_tlo, tpay, target, t) in withdrawn_units.items():
+            members = sorted(units[ukey], key=lambda x: x[0])
+            base_lo = members[0][0]
+            for lo, hi, pay in members:
+                if lo in removed_los:
+                    continue
+                removed_los.add(lo)
+                self.source.remove(lo)
+                if lo == base_lo:
+                    self.redirected[lo] = '%s (calls a differing copy of ours: %s at exe 0x%08X)' % (
+                        pay['what'][:60], target[:60], t)
+                self.stats['source withdrawn: calls a differing copy of ours where the exe calls its own'] += 1
+                if pay['key'][0] == 'pair':
+                    removed_names.add(pay['key'][1])
+                if pay['anchor'][0] != 'alias':
+                    removed_names.add(pay['anchor'][0])
+                    if pay['anchor'][0] in ann_sym:
+                        removed_names.add(ann_sym[pay['anchor'][0]])
+        # also withdraw EH funclets/handlers belonging to a withdrawn function that has no remaining source piece
+        still_names = {pay['key'][1] for _lo, _hi, pay in self.source.items if pay['key'][0] == 'pair'}
+        still_names |= {pay['anchor'][0] for _lo, _hi, pay in self.source.items if pay['anchor'][0] != 'alias'}
+        still_names |= {ann_sym[pay['anchor'][0]] for _lo, _hi, pay in self.source.items
+                        if pay['anchor'][0] in ann_sym}
+        gone_names = removed_names - still_names
+        if gone_names:
+            funclet = re.compile(r'^__(?:unwindfunclet|catch|ehhandler)\$(.+?)(?:\$\d+)?$')
+            for lo, hi, pay in list(self.source.items):
+                if pay['kind'] == 'code' and pay['key'][0] == 'pair':
+                    m = funclet.match(pay['key'][1])
+                    if m and m.group(1) in gone_names:
+                        removed_los.add(lo)
+                        self.source.remove(lo)
+                        self.stats['source withdrawn: EH funclet of withdrawn function'] += 1
+        # keep member_claims consistent with self.source
+        if removed_los:
+            for src, claims in list(self.member_claims.items()):
+                kept = [cl for cl in claims if cl[2] not in removed_los]
+                if len(kept) != len(claims):
+                    self.member_claims[src] = kept
 
-    def withdraw_one(self, c, lo, hi, pay, place, differing):
+    def withdraw_one(self, c, lo, hi, pay, place, coff_cache):
         _src, k, v = place
         relocs = sorted((o - v, t, c.symbols[i]['name']) for o, i, t in c.sections[k]['relocs'] if o >= v)
         for off, typ, target in relocs:
@@ -998,16 +1236,11 @@ class Plan:
             if self.exe.read(lo + off - 1, 1)[0] not in (0xE8, 0xE9):
                 continue
             t = (lo + off + 4 + struct.unpack('<i', self.exe.read(lo + off, 4))[0]) & 0xFFFFFFFF
-            if lo <= t < hi or (target, t) not in differing:
+            if lo <= t < hi:
                 continue
-            there = self.source.find(t)
-            if there and there[0] == t and there[2]['anchor'][0] == target:
-                continue  # our copy supplies the exe function there: the same function
-            self.source.remove(lo)
-            self.redirected[lo] = '%s (calls a differing copy of ours: %s at exe 0x%08X)' % (
-                pay['what'][:60], target[:60], t)
-            self.stats['source withdrawn: calls a differing copy of ours where the exe calls its own'] += 1
-            return
+            if self._call_status(target, t, coff_cache) == 'differing':
+                return target, t
+        return None
 
     def body(self, name):
         """(bytes, [(offset, type, target name)]) of the section defining external name in our renamed objects (its
