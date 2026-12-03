@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GMemory.h"
 #include <math.h>
 #include "GFxFontCompactor.h" // verified class header (tools/adopt.py)
@@ -251,25 +251,6 @@ struct Object
 };
 // Flushes pending state, then forwards the bounds output to virtual slot 0x14
 // on the object at +0x10.
-
-// From src/ThirdParty_Scaleform/0x009D8860_FUN_009D8860.cpp
-// FUNCTION: 0x009D8860
-void ByteWriter::Write16(unsigned int value)
-{
-    ChunkedByteBuffer *buffer = unk0;
-    unsigned int page = buffer->unk0 >> 12;
-    if (page >= buffer->unk4)
-        buffer->FUN_009D79A0(page);
-    ((unsigned char *)buffer->unkC[page])[buffer->unk0 & 0xfff] = (unsigned char)value;
-    buffer->unk0++;
-    unsigned char second = (unsigned char)(value >> 8);
-    buffer = unk0;
-    page = buffer->unk0 >> 12;
-    if (page >= buffer->unk4)
-        buffer->FUN_009D79A0(page);
-    ((unsigned char *)buffer->unkC[page])[buffer->unk0 & 0xfff] = second;
-    buffer->unk0++;
-}
 
 // From src/ThirdParty_Scaleform/0x009DA110_FUN_009DA110.cpp
 // FUNCTION: 0x009DA110
