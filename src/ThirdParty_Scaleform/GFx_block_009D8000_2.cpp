@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GMemory.h"
 #include <math.h>
 #include "GFxFontCompactor.h" // verified class header (tools/adopt.py)
@@ -317,18 +318,7 @@ bool Container::FUN_009DB280(int oldKey, int newKey)
     return true;
 }
 
-// From src/ThirdParty_Scaleform/0x009DB950_FUN_009DB950.cpp
-// FUNCTION: 0x009DB950
-void OuterState::SetEnabled(bool enabled)
-{
-    if (enabled)
-        state->flags |= 8;
-    else
-        state->flags &= 0xf7;
-}
-
 // From src/ThirdParty_Scaleform/0x009DB970_FUN_009DB970.cpp
-// FUNCTION: 0x009DB970
 
 class Mid
 {
@@ -346,13 +336,3 @@ class Outer
     Mid m;
     void FUN_009DB970();
 };
-
-void Outer::FUN_009DB970()
-{
-    char *q = p;
-    Mid *mid = &m;
-    if (mid->flag != 0)
-    {
-        mid->FUN_00946330(q + 0x30, q + 0x3c);
-    }
-}
