@@ -168,7 +168,7 @@ GFxResourceHandle GFxLoadProcess::AddDataResource(GFxResourceId rid, const GFxRe
 }
 
 // FUNCTION: 0x0091EBA0
-GFxResourceHandle GFxLoadProcess::AddFontDataResource(GFxResourceId id, GFxFontData *font)
+GFxResourceHandle GFxLoadProcess::AddFontDataResource(GFxResourceId id, GFxFont *font)
 {
     GFxResourceData resource(&DAT_00C17D28, font);
     GFxResourceHandle handle = AddDataResource(id, resource);

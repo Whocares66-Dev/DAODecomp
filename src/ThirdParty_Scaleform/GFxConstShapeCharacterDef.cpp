@@ -1,128 +1,145 @@
-#include "gfx/GRefCount.h"
-#include "GFxConstShapeCharacterDef.h"
-#include <windows.h>
-#include "GFxResource.h"
-
-#define _interlockedbittestandset sdk_interlockedbittestandset
-#define _interlockedbittestandreset sdk_interlockedbittestandreset
-#undef _interlockedbittestandreset
-#undef _interlockedbittestandset
-
-// The standalone resource header describes a different resource layout.
-namespace StandaloneResource
-{
-}
-
-// Forwards to the embedded shape's virtual slot 16.
-
-// From src/ThirdParty_Scaleform/0x009117E0_FUN_009117E0.cpp
-// Loads and registers a shape resource.
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxConstShapeCharacterDef.h"
+#include "gfx/GFxCharacter.h"
+#include "gfx/GFxLoadProcess.h"
+#include "gfx/GFxTagLoaders.h"
+#include "gfx/GFxStream.h"
+#include "gfx/GFxRenderConfig.h"
+#include "GFxPreprocessParams.h"
 
 // FUNCTION: 0x009117E0
-void __stdcall GFxConstShapeCharacterDef::FUN_009117E0(Loader *loader, Tag *tag)
+void GSTDCALL GFx_DefineShapeLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
 {
-    Stream *stream = loader->current ? loader->current : &loader->stream;
-    stream->flag = 0;
-    if (stream->end - stream->pos < 2)
-        stream->FUN_00915C40(2);
-    int pos = stream->pos;
-    unsigned short raw = (stream->data[pos + 1] << 8) | stream->data[pos];
-    stream->pos = pos + 2;
-    ResourceKey id(raw);
-    char *log = loader->log;
-    FUN_009105E0(log, "  ShapeLoader: id = %d\n", id.value);
-    void *mem = GMemory::Alloc(0x6c);
-    GFxConstShapeCharacterDef *shape = mem ? ::new (mem) GFxConstShapeCharacterDef : 0;
-    stream = loader->current ? loader->current : &loader->stream;
-    int position = stream->base - stream->end + stream->pos;
-    int remaining = tag->start + tag->length - position;
-    int type = tag->type;
-    shape->shape.FUN_0094CC10(loader, type, remaining, 1);
-    LoaderState *state = loader->state;
-    ConfigHolder *holder = state->holder;
-    Config *config = holder->config;
-    if (config)
+    UInt16 characterId = p->ReadU16();
+    p->LogParse("  ShapeLoader: id = %d\n", characterId);
+
+    GFxConstShapeCharacterDef *ch = new GFxConstShapeCharacterDef;
+    int pos = p->Tell();
+    int end = tagInfo.TagDataOffset + tagInfo.TagLength;
+    GFxTagType tagType = tagInfo.TagType;
+    ch->shape.Read(p, tagType, end - pos, true);
+
+    GFxPreprocessParams *ppreprocess = p->GetLoadStates()->GetPreprocessParams();
+    if (ppreprocess)
     {
-        int flags = config->flag ? 16 : 0;
-        int storage[11];
-        GFxRenderConfig *rc = (GFxRenderConfig *)storage;
-        rc->GFxRenderConfig::GFxRenderConfig(flags, -1, -1);
-        float value = config->value;
-        shape->vfunction11(value, rc);
-        if (rc->GetRenderer())
-            rc->GetRenderer()->Release();
-        rc->GFxState::~GFxState();
+        GFxRenderConfig config(ppreprocess->GetTessellateEdgeAA() ? GFxRenderConfig::RF_EdgeAA : 0, ~0U, ~0U);
+        ch->vf10_0094C510(ppreprocess->GetTessellateScale(), config);
     }
-    FUN_009105E0(log, "  bound rect:");
-    stream = loader->current ? loader->current : &loader->stream;
-    stream->FUN_00916750(&shape->shape.Bound.Left);
-    if (!loader->unk2e4)
-        loader->owner->FUN_0091BB70(id, shape);
-    if (shape)
-        shape->Release();
+
+    p->LogParse("  bound rect:");
+    p->GetStream()->LogParseClass(ch->shape.Bound);
+
+    p->AddResource(GFxResourceId(characterId), ch);
+    if (ch)
+        ch->Release();
 }
 
-// From src/ThirdParty_Scaleform/0x00948D20_FUN_00948D20.cpp
-// Passes the argument's virtual result to the embedded shape at +0x10.
+// Shared with GFxShapeCharacterDef's slot 2 (0x009106F0).
+UInt GFxConstShapeCharacterDef::GetResourceTypeCode() const
+{
+    return MakeTypeCode(RT_ShapeDef);
+}
+
+// Shared with GFxShapeCharacterDef's slot 9 (0x00910930).
+void GFxConstShapeCharacterDef::vf09_00910930(const GRectF *bounds)
+{
+    shape.vf02_00455850(bounds);
+}
+
 // FUNCTION: 0x00948D20
-void GFxConstShapeCharacterDef::FUN_00948D20(Input *object)
+bool GFxConstShapeCharacterDef::vf14_00948D20(const GFxConstShapeCharacterDef *other) const
 {
-    void *result = object->f15();
-    shape.FUN_00947B00(result);
+    return shape.FUN_00947B00(const_cast<GFxConstShapeCharacterDef *>(other)->vf15_00818630());
 }
 
-// From src/ThirdParty_Scaleform/0x0094C4F0_FUN_0094C4F0.cpp
 // FUNCTION: 0x0094C4F0
-void GFxConstShapeCharacterDef::vfunction13(int param, float value)
+void GFxConstShapeCharacterDef::vf12_0094C4F0(GCompoundShape *cs, Float tolerance)
 {
-    shape.FUN_0094A5E0(param, value);
+    shape.FUN_0094A5E0(cs, tolerance);
 }
 
-// From src/ThirdParty_Scaleform/0x0094C510_FUN_0094C510.cpp
 // FUNCTION: 0x0094C510
-void GFxConstShapeCharacterDef::vfunction11(float param_1, GFxRenderConfig *param_2)
+void GFxConstShapeCharacterDef::vf10_0094C510(Float masterScale, const GFxRenderConfig &config)
 {
-    shape.FUN_0094AA90(param_1, param_2, 100.0f);
+    shape.FUN_0094AA90(masterScale, config, 100.0f);
 }
 
-// 0x0094D0C0 is folded with GFxShapeCharacterDef::Display (annotated there)
+// 0x0094D0C0 is folded with GFxShapeCharacterDef::Display (annotated there).
 void GFxConstShapeCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *inst)
 {
-    shape.Display(context, inst);
+    shape.FUN_0094C8F0(context, inst);
 }
 
-// From src/ThirdParty_Scaleform/0x00918370_FUN_00918370.cpp
 // FUNCTION: 0x00918370
 GRectF GFxConstShapeCharacterDef::GetBoundsLocal() const
 {
     return shape.Bound;
 }
 
-// From src/ThirdParty_Scaleform/0x00945EB0_FUN_00945EB0.cpp
+// Shared with GFxShapeCharacterDef's slot 6 (0x00918320).
+GRectF GFxConstShapeCharacterDef::GetRectBoundsLocal() const
+{
+    GRectF bounds;
+    shape.vf01_00948970(&bounds);
+    return bounds;
+}
+
+// Shared with every constant-zero virtual (0x004137B0).
+UInt GFxConstShapeCharacterDef::GetVersion() const
+{
+    return 0;
+}
+
+// Shared with GFxShapeCharacterDef::CreateCharacterInstance (0x0095B9C0).
+GFxCharacter *GFxConstShapeCharacterDef::CreateCharacterInstance(GFxASCharacter *parent, GFxResourceId id,
+                                                                 GFxMovieDefImpl *)
+{
+    return new GFxGenericCharacter(this, parent, id);
+}
+
+// Shared with every getter of the shape member's address (0x00818630).
+GFxConstShapeWithStyles *GFxConstShapeCharacterDef::vf15_00818630()
+{
+    return &shape;
+}
+
+const GFxConstShapeWithStyles *GFxConstShapeCharacterDef::vf16_00818630() const
+{
+    return &shape;
+}
+
 // FUNCTION: 0x00945EB0
-void GFxConstShapeCharacterDef::f17()
+void *GFxConstShapeCharacterDef::vf17_00945EB0() const
 {
-    shape.GetPathsIterator();
+    return shape.GetPathsIterator();
 }
 
-// From src/ThirdParty_Scaleform/0x00910940_FUN_00910940.cpp
 // FUNCTION: 0x00910940
-void GFxConstShapeCharacterDef::f18()
+const UByte *GFxConstShapeCharacterDef::vf18_00910940() const
 {
-    typedef void(__thiscall * ShapeMethod)(GFxConstShapeWithStyles *);
-    ShapeMethod *methods = *reinterpret_cast<ShapeMethod **>(&shape);
-    methods[16](&shape);
+    return shape.vf16();
 }
 
+// Shared with GFxShapeCharacterDef's slot 19 (0x00910950).
+UInt GFxConstShapeCharacterDef::vf19_00910950() const
+{
+    return shape.vf17();
+}
+
+// Shared with GFxShapeCharacterDef's slot 20 (0x00910960).
+void GFxConstShapeCharacterDef::vf20_00910960(UInt *a, UInt *b) const
+{
+    shape.vf18(a, b);
+}
 
 // FUNCTION: 0x00948D10
-UInt32 GFxConstShapeCharacterDef::f13() const
+UInt32 GFxConstShapeCharacterDef::vf13_00948D10() const
 {
     return shape.ComputeGeometryHash();
 }
 
 // FUNCTION: 0x0094A470
-void GFxConstShapeCharacterDef::f11(GRectF *out) const
+void GFxConstShapeCharacterDef::vf11_0094A470(GRectF *out) const
 {
     shape.GFxConstShapeNoStyles::ComputeBound(out);
 }

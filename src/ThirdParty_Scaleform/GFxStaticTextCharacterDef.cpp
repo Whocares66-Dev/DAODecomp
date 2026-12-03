@@ -2,6 +2,8 @@
 #include "gfx/GFxText.h"
 #include "gfx/GFxStream.h"
 #include "gfx/GFxStaticTextCharacter.h"
+#include "gfx/GFxLoadProcess.h"
+#include "gfx/GFxTagLoaders.h"
 
 // FUNCTION: 0x00943280
 bool GFxStaticTextCharacterDef::DefPointTestLocal(const GPointF &point, bool, const GFxCharacter *) const
@@ -80,4 +82,16 @@ GFxStaticTextRecord *GFxStaticTextRecordList::AddRecord()
     if (precord)
         Records.push_back(precord);
     return precord;
+}
+
+// FUNCTION: 0x00944330
+void GSTDCALL GFx_DefineTextLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
+{
+    UInt16 characterId = p->ReadU16();
+    GFxStaticTextCharacterDef *ch = new GFxStaticTextCharacterDef;
+    p->LogParse("TextCharacter, id = %d\n", characterId);
+    ch->Read(p, tagInfo.TagType);
+    p->AddResource(GFxResourceId(characterId), ch);
+    if (ch)
+        ch->Release();
 }

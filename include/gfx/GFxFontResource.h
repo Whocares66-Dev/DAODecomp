@@ -166,11 +166,6 @@ class GFxFontData : public GFxFont
     void Read(GFxLoadProcess *p, const GFxTagInfo &tagInfo);
     void ReadFontInfo(GFxStream *in, GFxTagType tagType);
 
-    bool MatchSubstituteFont(GFxFontData *fdArg) const
-    {
-        return MatchFont(fdArg->GetName(), fdArg->GetCreateFontFlags());
-    }
-
     GFxTextureGlyphData *GetTextureGlyphData() const
     {
         return pTextureGlyphData;

@@ -8,6 +8,7 @@
 #include "GFxZlibSupport.h"
 #include "gfx/GFile.h"
 #include "gfx/GFxFontResource.h"
+#include "gfx/GFxFontCompactor.h"
 #include "gfx/GImage.h"
 #include "gfx/GTLTypes.h"
 #include <string.h>
@@ -128,6 +129,42 @@ void GSTDCALL GFx_DefineShapeMorphLoader(GFxLoadProcess *load, const GFxTagInfo 
     load->AddResource(GFxResourceId(id), shape);
     if (shape)
         shape->Release();
+}
+
+// FUNCTION: 0x00910A50
+void GSTDCALL GFx_DefineFontLoader(GFxLoadProcess *p, const GFxTagInfo &tagInfo)
+{
+    UInt16 fontId = p->ReadU16();
+    p->LogParse("  Font: id = %d\n", fontId);
+
+    bool glyphsStripped = false;
+    const GFxExporterInfo *pexporterInfo = p->GetExporterInfo();
+    if (pexporterInfo && (pexporterInfo->ExportFlags & GFxExporterInfo::EXF_GlyphsStripped))
+        glyphsStripped = true;
+
+    GFxFont *pfont;
+    if (tagInfo.TagType == GFxTag_DefineCompactedFont)
+    {
+        GFxFontDataCompactedGfx *pf = new GFxFontDataCompactedGfx;
+        pfont = pf;
+        pf->Read(p, tagInfo);
+    }
+    else if ((tagInfo.TagType == GFxTag_DefineFont2 || tagInfo.TagType == GFxTag_DefineFont3) && !glyphsStripped &&
+             p->GetBindStates()->pFontCompactorParams)
+    {
+        GFxFontDataCompactedSwf *pf = new GFxFontDataCompactedSwf;
+        pfont = pf;
+        pf->Read(p, tagInfo);
+    }
+    else
+    {
+        GFxFontData *pf = new GFxFontData;
+        pfont = pf;
+        pf->Read(p, tagInfo);
+    }
+    p->AddFontDataResource(GFxResourceId(fontId), pfont);
+    if (pfont)
+        pfont->Release();
 }
 
 // FUNCTION: 0x00910BE0
@@ -764,11 +801,6 @@ void GSTDCALL GFx_DefineEditTextLoader(GFxLoadProcess *load, const GFxTagInfo &t
         definition->Release();
 }
 
-// These loaders have matched implementations under their executable addresses.
-void GSTDCALL FUN_009117E0(GFxLoadProcess *, const GFxTagInfo &); // DefineShape
-void GSTDCALL FUN_00910A50(GFxLoadProcess *, const GFxTagInfo &); // DefineFont
-void GSTDCALL FUN_00944330(GFxLoadProcess *, const GFxTagInfo &); // DefineText
-
 // The same empty loader handles End, Protect and ExporterInfo.
 // FUNCTION: 0x00738C90
 void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &)
@@ -779,7 +811,7 @@ void GSTDCALL GFx_NullLoader(GFxLoadProcess *, const GFxTagInfo &)
 GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
     GFx_NullLoader,                // 0 End
     0,                             // 1 EndFrame
-    FUN_009117E0,                  // 2 DefineShape
+    GFx_DefineShapeLoader,         // 2 DefineShape
     0,                             // 3
     GFx_PlaceObject2Loader,        // 4 PlaceObject
     GFx_RemoveObject2Loader,       // 5 RemoveObject
@@ -787,8 +819,8 @@ GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
     GFx_ButtonCharacterLoader,     // 7 ButtonCharacter
     GFx_JpegTablesLoader,          // 8 JpegTables
     GFx_SetBackgroundColorLoader,  // 9 SetBackgroundColor
-    FUN_00910A50,                  // 10 DefineFont
-    FUN_00944330,                  // 11 DefineText
+    GFx_DefineFontLoader,          // 10 DefineFont
+    GFx_DefineTextLoader,          // 11 DefineText
     GFx_DoActionLoader,            // 12 DoAction
     GFx_DefineFontInfoLoader,      // 13 DefineFontInfo
     0,                             // 14 DefineSound
@@ -799,7 +831,7 @@ GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
     0,                             // 19
     GFx_DefineBitsLossless2Loader, // 20 DefineBitsLossless
     GFx_DefineBitsJpeg2Loader,     // 21 DefineBitsJpeg2
-    FUN_009117E0,                  // 22 DefineShape2
+    GFx_DefineShapeLoader,         // 22 DefineShape2
     0,                             // 23
     GFx_NullLoader,                // 24 Protect
     0,                             // 25
@@ -809,8 +841,8 @@ GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
     0,                             // 29
     0,                             // 30
     0,                             // 31
-    FUN_009117E0,                  // 32 DefineShape3
-    FUN_00944330,                  // 33 DefineText2
+    GFx_DefineShapeLoader,         // 32 DefineShape3
+    GFx_DefineTextLoader,          // 33 DefineText2
     GFx_ButtonCharacterLoader,     // 34 ButtonCharacter2
     GFx_DefineBitsJpeg3Loader,     // 35 DefineBitsJpeg3
     GFx_DefineBitsLossless2Loader, // 36 DefineBitsLossless2
@@ -825,7 +857,7 @@ GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
     0,                             // 45
     GFx_DefineShapeMorphLoader,    // 46 DefineShapeMorph
     0,                             // 47
-    FUN_00910A50,                  // 48 DefineFont2
+    GFx_DefineFontLoader,          // 48 DefineFont2
     0,                             // 49
     0,                             // 50
     0,                             // 51
@@ -852,7 +884,7 @@ GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
     0,                             // 72
     0,                             // 73
     GFx_CSMTextSettings,           // 74 CSMTextSettings
-    FUN_00910A50,                  // 75 DefineFont3
+    GFx_DefineFontLoader,          // 75 DefineFont3
     0,                             // 76
     GFx_MetadataLoader,            // 77 Metadata
     GFx_Scale9GridLoader,          // 78 DefineScale9Grid
@@ -860,7 +892,7 @@ GFx_TagLoaderFunction GFx_SWF_TagLoaderTable[GFxTag_SWF_TagTableEnd] = {
     0,                             // 80
     0,                             // 81
     0,                             // 82
-    FUN_009117E0,                  // 83 DefineShape4
+    GFx_DefineShapeLoader,         // 83 DefineShape4
     GFx_DefineShapeMorphLoader,    // 84 DefineShapeMorph2
 };
 
@@ -871,7 +903,7 @@ GFx_TagLoaderFunction GFx_GFX_TagLoaderTable[] = {
     GFx_FontTextureInfoLoader,             // 1002 FontTextureInfo
     GFx_DefineExternalGradientImageLoader, // 1003 DefineExternalGradient
     GFx_DefineGradientMapLoader,           // 1004 DefineGradientMap
-    FUN_00910A50,                          // 1005 DefineCompactedFont
+    GFx_DefineFontLoader,                  // 1005 DefineCompactedFont
 };
 
 // FUNCTION: 0x009105B0 GFxLogBase<GFxLoadProcess>::LogWarning

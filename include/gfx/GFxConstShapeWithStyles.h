@@ -28,14 +28,12 @@ class GFxConstShapeWithStyles : public GFxConstShapeNoStyles
     virtual void vf14_00455850(Float v);              // 0x0094CB60
     virtual Float vf15_00948960() const;              // 0x00A55CB0 (Stub::GetFloat_0x48): returns +0x48
 
-    // Non-virtual members GFxConstShapeCharacterDef's slots forward to (the
-    // library leaves them unnamed).
-    void FUN_0094CC10(void *loader, int tagType, int length,
-                      int withStyle);        // 0x0094CC10
-    void FUN_00947B00(void *arg);            // 0x00947B00
-    void FUN_0094A5E0(int arg, float value); // 0x0094A5E0
-    void FUN_0094AA90(float scale, GFxRenderConfig *config,
-                      float v); // 0x0094AA90
+    // Reads the shape and its styles (the base's Read into temporary style
+    // arrays, then copied into the member arrays).
+    void Read(GFxLoadProcess *p, GFxTagType tagType, UInt lenInBytes, bool withStyle); // 0x0094CC10
+    // The pre-tessellation worker GFxConstShapeCharacterDef's slot 10 calls
+    // (GFxShapeWithStyles' is 0x0094A830).
+    void FUN_0094AA90(Float scale, const GFxRenderConfig &config, Float maxStroke); // 0x0094AA90
 
   public:
     void *pCachedMeshesS9g;    // +0x34 (the destructor passes its address to
