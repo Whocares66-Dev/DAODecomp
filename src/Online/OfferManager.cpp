@@ -14,7 +14,7 @@
 #include "MD5.h"
 #include "Stub.h"
 #include "CClientOptions.h"
-#include "TiXml.h"
+#include <tinyxml.h>
 #include "EngineServices.h"
 #include "ECLog.h"
 #include "HttpManager.h"
@@ -23,24 +23,11 @@
 #include "ECFileAccess/Aliases.h"
 #include "OfferTag.h"
 #include "AddInItemPriorityLess.h"
-#include "TiXmlDocument.h"
 #include "DateTimeLocalization.h"
 #include <algorithm>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-__forceinline TiXmlString::~TiXmlString()
-{
-    if (rep_ != nullrep_)
-    {
-        ::operator delete(rep_);
-    }
-}
-
-__forceinline TiXmlDocument::~TiXmlDocument()
-{
-}
 
 template __declspec(noinline) void std::vector<OfferTag>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<OfferTag>::~ECDynArray()
@@ -542,7 +529,7 @@ ECBase::ECString OfferManager::GetOfferXmlText(TiXmlElement *xmlElement)
         text = text.ToLowerAscii();
         if (xmlElement)
         {
-            TiXmlElement *child = xmlElement->FirstChildElement(text.ToNarrow().c_str());
+            const TiXmlElement *child = xmlElement->FirstChildElement(text.ToNarrow().c_str());
             const char *s = xmlElement->Attribute("DefaultText");
             if (child && child->ToElement())
                 s = child->ToElement()->GetText();
@@ -654,7 +641,7 @@ static __forceinline void ReadEntitlementStatus(TiXmlElement *root, int &status)
     TiXmlElement *head = root->FirstChildElement("head");
     if (head && !strcmp(head->Value(), "head"))
     {
-        TiXmlNode *title = head->FirstChild("title");
+        const TiXmlNode *title = head->FirstChild("title");
         if (title && title->ToElement())
         {
             ECBase::ECString value(title->ToElement()->GetText());
@@ -665,7 +652,7 @@ static __forceinline void ReadEntitlementStatus(TiXmlElement *root, int &status)
 
 static __forceinline void ReadOptionalEntitlementText(TiXmlElement *parent, const char *tag, ECBase::ECString &dest)
 {
-    TiXmlNode *child = parent->FirstChild(tag);
+    const TiXmlNode *child = parent->FirstChild(tag);
     if (child && child->ToElement())
         dest = child->ToElement()->GetText();
 }
@@ -727,7 +714,7 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
                     if (pos > -1)
                         contentId = id.Right(id.size() - pos - 2);
                     url = GetOfferXmlText(item->FirstChildElement("downloadUrl"));
-                    TiXmlNode *field = item->FirstChild("targetFileName");
+                    const TiXmlNode *field = item->FirstChild("targetFileName");
                     if (field && field->ToElement())
                         filename = field->ToElement()->GetText();
                     else if (url.size())
@@ -1175,12 +1162,13 @@ bool OfferManager::LoadOffers()
             return false;
         }
         ECBase::ECString unusedStr;
-        TiXmlElement *elem = root->FirstChildElement("OfferItem");
+        const TiXmlElement *elem = root->FirstChildElement("OfferItem");
         typedef bool (AddInItem::*ParseXmlFn)(TiXmlElement *);
         while (elem != 0)
         {
             AddInItem item;
-            if ((item.*reinterpret_cast<ParseXmlFn>(&AddInItem::ParseXml))(elem->ToElement()))
+            if ((item.*
+                 reinterpret_cast<ParseXmlFn>(&AddInItem::ParseXml))(const_cast<TiXmlElement *>(elem->ToElement())))
             {
                 addIns0.push_back(item);
             }
@@ -1188,7 +1176,7 @@ bool OfferManager::LoadOffers()
             {
                 addIns2.push_back(item);
             }
-            elem = static_cast<TiXmlElement *>(elem->NextSiblingElement("OfferItem"));
+            elem = elem->NextSiblingElement("OfferItem");
         }
     }
     else
@@ -1295,9 +1283,9 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
         TiXmlDocument doc("PurchaseResponse");
         doc.Parse(response->ToNarrow().c_str(), 0, TIXML_ENCODING_UNKNOWN);
         TiXmlNode *err = doc.FirstChild("error");
-        if (err && err->vf14())
+        if (err && err->ToElement())
         {
-            const char *text = err->vf14()->GetText();
+            const char *text = err->ToElement()->GetText();
             if (text)
             {
                 ECBase::ECString s(text);
@@ -1393,10 +1381,10 @@ void OfferManager::HandleWalletResponse(ECBase::ECString *responseText)
     doc.Parse(responseText->ToNarrow().c_str(), 0, TIXML_ENCODING_UNKNOWN);
     TiXmlNode *node = doc.FirstChild("balance");
     int value = -1;
-    if (node != 0 && node->vf14() != 0 && node->vf14()->GetText() != 0)
+    if (node != 0 && node->ToElement() != 0 && node->ToElement()->GetText() != 0)
     {
         {
-            ECBase::ECString w(node->vf14()->GetText());
+            ECBase::ECString w(node->ToElement()->GetText());
             value = w.WideToLongSigned();
         }
         if (value >= 0)

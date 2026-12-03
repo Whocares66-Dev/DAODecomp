@@ -49,7 +49,7 @@ def cindex():
 
 
 def clang_args():
-    inc = [daodb.REPO / 'include', daocheck.MSVC / 'VC' / 'INCLUDE', daocheck.MSVC / 'SDK' / 'Include'] + daocheck.PHYSX_INCLUDE
+    inc = [daodb.REPO / 'include', daocheck.MSVC / 'VC' / 'INCLUDE', daocheck.MSVC / 'SDK' / 'Include'] + daocheck.PHYSX_INCLUDE + daocheck.TINYXML_INCLUDE
     args = ['--target=i686-pc-windows-msvc', '-fms-compatibility', '-fms-extensions', '-fms-compatibility-version=14.00',
             '-fdelayed-template-parsing', '-x', 'c++', '-w', '-ferror-limit=0', '-fno-spell-checking']
     for p in inc:

@@ -1,7 +1,7 @@
 #include "AddInsManager.h"
 #include "AddInRecordPriorityLess.h"
 #include "ECFileAccess/Aliases.h"
-#include "TiXmlDocument.h"
+#include <tinyxml.h>
 #include "ECLog.h"
 #include "EngineServices.h"
 #include "Stub.h"
@@ -11,16 +11,6 @@
 #include <string.h>
 
 using ECBase::ECString;
-
-inline TiXmlString::~TiXmlString()
-{
-    if (rep_ != nullrep_)
-        ::operator delete(rep_);
-}
-
-inline TiXmlDocument::~TiXmlDocument()
-{
-}
 
 static __forceinline void AssignXmlText(ECString &field, const ECString &text)
 {
@@ -65,11 +55,11 @@ bool AddInsManager::LoadAddIns()
             ECString error(L"LoadAddIns() not a valid AddIns.xml file. Must begin with AddInsList element.");
             return false;
         }
-        for (TiXmlElement *item = root->FirstChildElement("AddInItem"); item;
+        for (const TiXmlElement *item = root->FirstChildElement("AddInItem"); item;
              item = item->NextSiblingElement("AddInItem"))
         {
             ResetWorkingEntry();
-            TiXmlElement *element = item->ToElement();
+            TiXmlElement *element = const_cast<TiXmlElement *>(item->ToElement());
             if (element)
             {
                 ECString value;

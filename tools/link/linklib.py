@@ -46,18 +46,7 @@ STOCK_DLLS = {'kernel32', 'user32', 'gdi32', 'advapi32', 'shell32', 'ole32', 'ol
 
 def third_party_dir():
     """third_party/built of this checkout, else of the main checkout (a git worktree shares it)."""
-    here = ROOT / 'third_party' / 'built'
-    if here.is_dir():
-        return here
-    try:
-        common = subprocess.run(['git', 'rev-parse', '--git-common-dir'], cwd=str(ROOT), capture_output=True,
-                                text=True, creationflags=NO_WINDOW_LOW).stdout.strip()
-        main = (ROOT / common).resolve().parent / 'third_party' / 'built'
-        if main.is_dir():
-            return main
-    except OSError:
-        pass
-    return here
+    return daodb.third_party('built')
 
 
 # folders searched before all others (the final link: the SDK whose import libraries carry the exe's hints)

@@ -93,7 +93,7 @@ def refresh_locked(repo, cache):
     files = inventory(repo)
     old = state.get('files', {})
     units = {r for r in files if r.startswith('src/') and r.lower().endswith('.cpp')}
-    config = [2, str(repo), str(daocheck.MSVC), daocheck.DEFAULT_FLAGS, list(map(str, daocheck.PHYSX_INCLUDE)),
+    config = [2, str(repo), str(daocheck.MSVC), daocheck.DEFAULT_FLAGS, list(map(str, daocheck.PHYSX_INCLUDE + daocheck.TINYXML_INCLUDE)),
               os.environ.get('CL'), os.environ.get('_CL_')]
     changed = {r for r in files if files[r] != old.get(r)} | (old.keys() - files.keys())
     # A newly added file can shadow a previously resolved include on an earlier search path.

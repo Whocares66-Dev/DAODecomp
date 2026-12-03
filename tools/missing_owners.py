@@ -15,7 +15,7 @@ OPEN = re.compile(header_spans.HEADER_OPEN.pattern.replace(r'([A-Za-z_]\w*(?:::[
 TYPEDEF = re.compile(r'\btypedef\b[^;{}]*?\b([A-Za-z_]\w*)\s*;')
 defined = set()
 # include/ and the real SDK headers the compiles use (daocheck's own include list: PhysX/NXU, FMOD)
-roots = [Path('include')] + list(daocheck.PHYSX_INCLUDE) + list(daocheck.FMOD_INCLUDE)
+roots = [Path('include')] + list(daocheck.PHYSX_INCLUDE) + list(daocheck.FMOD_INCLUDE) + list(daocheck.TINYXML_INCLUDE)
 atl = daocheck.MSVC / 'VC' / 'atlmfc' / 'include'
 if atl.is_dir():
     roots.append(atl)

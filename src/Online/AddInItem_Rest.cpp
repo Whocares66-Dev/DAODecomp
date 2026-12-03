@@ -2,6 +2,7 @@
 #include <time.h>
 #include "ECBase/ECString.h"
 #include "AddInItem.h"
+#include <tinyxml.h>
 #include "AddInItemPriorityLess.h"
 #include "DateTimeLocalization.h"
 #include "EclipseGame.h"
@@ -135,7 +136,7 @@ AddInItem::AddInItem(const AddInItem &other)
 }
 
 // FUNCTION: 0x0049E130
-void AddInItem::ParsePRCItem(NXU::TiXmlAttribute *element)
+void AddInItem::ParsePRCItem(TiXmlAttribute *element)
 {
     PRCItem item;
     int flags = 0;
@@ -143,8 +144,8 @@ void AddInItem::ParsePRCItem(NXU::TiXmlAttribute *element)
     {
         do
         {
-            const char *name = element->name.data();
-            const char *text = element->value.data();
+            const char *name = element->Name();
+            const char *text = element->Value();
             if (!strcmp(name, "ProductID"))
             {
                 item.id = atol(text);
@@ -170,7 +171,7 @@ void AddInItem::ParsePRCItem(NXU::TiXmlAttribute *element)
 }
 
 // FUNCTION: 0x0049E290
-void AddInItem::ParsePrereqItem(NXU::TiXmlAttribute *element, TiXmlElement *context)
+void AddInItem::ParsePrereqItem(TiXmlAttribute *element, TiXmlElement *context)
 {
     PrereqItem info;
     int state = 0;
@@ -178,8 +179,8 @@ void AddInItem::ParsePrereqItem(NXU::TiXmlAttribute *element, TiXmlElement *cont
     {
         do
         {
-            const char *name = element->name.data();
-            const char *text = element->value.data();
+            const char *name = element->Name();
+            const char *text = element->Value();
             if (!strcmp(name, "ProductID"))
             {
                 info.unk1c = atol(text);
@@ -238,7 +239,7 @@ bool AddInItem::ParseOfferFields(void *element)
         w168 = OfferManager::GetOfferXmlText(root->FirstChildElement("Publisher")).Trim(s_trimChars);
         w184 = OfferManager::GetOfferXmlText(root->FirstChildElement("Size")).Trim(s_trimChars);
         DateTimeLocalization::FormatNumber(&w184, &w184, 2);
-        TiXmlNode *node = root->FirstChild("Image");
+        const TiXmlNode *node = root->FirstChild("Image");
         if (node && node->ToElement())
             w118 = ECBase::ECString(node->ToElement()->GetText()).Trim(s_trimChars);
         if (!w118.size())
@@ -266,7 +267,7 @@ bool AddInItem::ParseOfferFields(void *element)
             for (TiXmlElement *item = list->FirstChildElement("PRCItem"); item;
                  item = item->NextSiblingElement("PRCItem"))
             {
-                NXU::TiXmlAttribute *attr = item->FirstAttribute();
+                TiXmlAttribute *attr = item->FirstAttribute();
                 const char *value = item->Value();
                 if (value && !strcmp(value, "PRCItem"))
                     ParsePRCItem(attr);
@@ -276,7 +277,7 @@ bool AddInItem::ParseOfferFields(void *element)
             for (TiXmlElement *item = list->FirstChildElement("PrereqItem"); item;
                  item = item->NextSiblingElement("PrereqItem"))
             {
-                NXU::TiXmlAttribute *attr = item->FirstAttribute();
+                TiXmlAttribute *attr = item->FirstAttribute();
                 const char *value = item->Value();
                 if (value && !strcmp(value, "PrereqItem"))
                     ParsePrereqItem(attr, item);
