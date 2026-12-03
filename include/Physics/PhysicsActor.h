@@ -96,12 +96,6 @@ class PhysicsActor : public IPhysicsActor
     void MakeConvexShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *out,
                              ShapePrototype *prototype); // 0x0081FB50
     void AddShapesOf(NxActor *actor);                    // 0x0081FD90
-    // Thiscall members that do not read this: the emitter spawn loop
-    // (ObjectNodeEmitterSprite<PhysicsSpriteParticle>::Update 0x00553A77,
-    // 0x00553A8F) passes the actor in ecx.
-    Vector3f GetRandomPointInShape(NxShape *shape); // 0x0081CE60
-    void GetRandomPointAndNormalInShape(NxShape *shape, Vector3f *outPoint,
-                                        Vector3f *outNormal); // 0x0081D190
     // 0x00820300: the Make*ShapeDesc for the prototype's kind, then its material
     // index, collision mask and group set on the last description
     bool CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *out,
@@ -146,4 +140,14 @@ class PhysicsActor : public IPhysicsActor
     ECBase::ECDynArray<Joint *> joints;                                 // +0xAC
     ECBase::ECDynArray<void *> linkedObjects;                           // +0xBC
 };
+
+// The shape samplers: a random point in a shape's volume (the result written through out, which is returned),
+// and a random point on its surface with the normal there. Their bodies never read ecx and take their arguments
+// as __stdcall does, but every caller loads the actor into ecx first (the emitter spawn loops
+// ObjectNodeEmitterSprite<PhysicsSpriteParticle>::Update 0x00553A77 / 0x00553A8F, ObjectNodeEmitterMesh::Update
+// 0x0058459A / 0x005845B0, GetRandomPointInside 0x0081EA12): the calls go through these member-shaped types.
+float *__stdcall GetRandomPointInShape(float *out, NxShape *shape);                                     // 0x0081CE60
+void __stdcall GetRandomPointAndNormalInShape(NxShape *shape, Vector3f *outPoint, Vector3f *outNormal); // 0x0081D190
+typedef float *(__thiscall *ShapePointSampler)(PhysicsActor *, float *out, NxShape *);
+typedef void(__thiscall *ShapePointAndNormalSampler)(PhysicsActor *, NxShape *, Vector3f *, Vector3f *);
 } // namespace Physics

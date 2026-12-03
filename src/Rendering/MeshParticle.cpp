@@ -395,3 +395,7 @@ void GraphicsStructures::MeshParticle::UpdateSpinAndMovementSpread(void *emitter
 float GraphicsStructures::MeshParticle::s_twoPi = 6.2831855f;
 
 const double g_randomScale15 = 0.00006103702f;
+
+GraphicsStructures::MeshParticle::~MeshParticle()
+{
+}
