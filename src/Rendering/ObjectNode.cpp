@@ -332,9 +332,9 @@ void *GraphicsStructures::ObjectNode::GetSimulatableNode()
 }
 
 // FUNCTION: 0x0053CBF0
-int GraphicsStructures::ObjectNode::GetPhysicsActor()
+Physics::PhysicsActor *GraphicsStructures::ObjectNode::GetPhysicsActor()
 {
-    return (int)physicsActor;
+    return physicsActor;
 }
 
 // FUNCTION: 0x0053CC00

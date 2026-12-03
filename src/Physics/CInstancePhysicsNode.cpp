@@ -36,3 +36,9 @@ void CInstancePhysicsNode::MarkPhysicsMoved()
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CInstancePhysicsNode::Update()
 {}
+
+// folded in the exe with the shared mov eax,[ecx+4] getter (0x00A222A0)
+Physics::PhysicsActor *CInstancePhysicsNode::GetPhysicsActor()
+{
+    return unk4;
+}
