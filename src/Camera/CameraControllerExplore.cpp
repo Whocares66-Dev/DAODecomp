@@ -731,7 +731,7 @@ inline Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     if (lenSq <= 0.000001f)
     {
-        Vector3 *u = Vector3::UnitX();
+        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
         out->x = u->x;
         out->y = u->y;
         out->z = u->z;
@@ -1178,7 +1178,7 @@ inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     if (lenSq <= 0.000001f)
     {
-        Vector3 *u = Vector3::UnitX();
+        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
         out->x = u->x;
         out->y = u->y;
         out->z = u->z;

@@ -1,4 +1,5 @@
 #include "GraphicsStructures/ModelHierarchyReader.h"
+#include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include "Math/Float4.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
@@ -708,7 +709,7 @@ bool GraphicsStructures::ModelHierarchyReader::FinishBlueprint(
         VisitChildNode(n->GetClothBlueprint());
     else if (n->IsWeapontrail())
         VisitNodeChildren(n);
-    handle->Get()->rootNodeBlueprint->ComputeBindMatrices(Math::VectorUA4f(true), Vector3::Zero());
+    handle->Get()->rootNodeBlueprint->ComputeBindMatrices(Math::VectorUA4f(true), reinterpret_cast<const Vector3 &>(Vector3f::Zero()));
     return true;
 }
 

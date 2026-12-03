@@ -5,6 +5,7 @@
 // (tools/tu_restore.py).
 
 #include "Graphics/ISceneInstance.h"
+#include "Math/Vector3f.h"
 #include "AnimBase.h"
 #include "AnimBaseVFX.h"
 #include "Animation/KeyedEntryList.h"

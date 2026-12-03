@@ -1,5 +1,6 @@
 
 #include "GraphicsStructures/CSpeedTreeWind.h"
+#include "Math/Vector3f.h"
 #include "GraphicsStructures/CSpeedTreeWind/WindInstance.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ImageView.h"
@@ -23,7 +24,7 @@ inline Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     if (lenSq <= 0.000001f)
     {
-        Vector3 *u = Vector3::UnitX();
+        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
         out->x = u->x;
         out->y = u->y;
         out->z = u->z;

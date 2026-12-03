@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Math/Vector3f.h"
 #include "ItemIteratorHandle.h" // first: its iterator interface still names the key type ItemLocation
 #include "ItemLocation.h"
 #include "ItemMove.h"
@@ -228,7 +229,7 @@ ItemLocationKey ItemLocation::PositionToLocation(void *positionIn)
 // FUNCTION: 0x007615A0
 void *ItemLocation::LocationToPosition(void *outVector, void *locationIn)
 {
-    const Vector3 &zero = Vector3::Zero();
+    const Vector3 &zero = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
     Vector3 *__restrict out = static_cast<Vector3 *>(outVector);
     out->x = zero.x;
     out->y = zero.y;

@@ -8,7 +8,7 @@
 //   joint array's default is ECDynArray<JointPrototype*>::s_default 0x00C39898.
 // - The name at +0x64 is an ECBase::ECString: SetName 0x0081B2D0 is `add ecx,
 // 0x64; jmp ECString::operator=`.
-// - The position at +0x40 is a Vector3f built from Vector3::Zero(): the
+// - The position at +0x40 is a Vector3f built from reinterpret_cast<const Vector3 &>(Vector3f::Zero()): the
 // constructor 0x0081BFA0 inlines the guarded
 //   static and copies x, y, z with fld/fstp, as Vector3f(const Vector3&) does.
 #include "Graphics/IMemoryFootprint.h"

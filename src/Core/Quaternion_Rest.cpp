@@ -82,7 +82,7 @@ Vector3 *__cdecl Vector3::NormalizedOrXAxis(Vector3 *out, const Vector3 *in)
     float len2 = v->x * v->x + v->y * v->y + v->z * v->z;
     if (len2 <= 1e-06f)
     {
-        const Vector3 *u = UnitX();
+        const Vector3f *u = &Vector3f::UnitX();
         o->x = u->x;
         o->y = u->y;
         o->z = u->z;
@@ -1237,7 +1237,7 @@ Quaternion Quaternion::FromYawPitchRoll(float yaw, float pitch, float roll)
     yaw = yaw * 0.017453279346227646;
     pitch = pitch * 0.017453279346227646;
     const float *ay = (const float *)Vector3::UnitY();
-    const float *ax = (const float *)Vector3::UnitX();
+    const float *ax = (const float *)((Vector3 *)&Vector3f::UnitX());
     const float *az = (const float *)(Vector3 *)&Vector3f::UnitZ();
     Quaternion qY;
     Quaternion qX;
@@ -1299,9 +1299,10 @@ float Quaternion::Roll(Quaternion q)
     }
     {
         Quaternion product;
-        q = *Multiply(
-            &product,
-            *Quaternion().FromAxisAngle((float *)Vector3::UnitX(), (float)(-Pitch(&q) * 0.017453279346227646)), q);
+        q = *Multiply(&product,
+                      *Quaternion().FromAxisAngle((float *)((Vector3 *)&Vector3f::UnitX()),
+                                                  (float)(-Pitch(&q) * 0.017453279346227646)),
+                      q);
     }
     float r = (float)atan2((double)-q.GetXAxis().z, (double)q.GetXAxis().x);
     return (float)(r * 57.29582595825195);
