@@ -118,7 +118,7 @@ int GUIItemExamine::RegisterClass()
         }
         GUIItemExamine::RegisterMessageHandlers();
     }
-}
+} // HACK(0x00720350): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 #pragma warning(pop)
 

@@ -1545,7 +1545,7 @@ int GUI::GUICharGen::RegisterClass()
         GUICharGenBase::RegisterClass();
         GUICharGen::RegisterMessageHandlers();
     }
-}
+} // HACK(0x0073B400): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 template <> inline __declspec(noinline) ECBase::ECDynArray<GUI::AppearanceSliderGroup *>::~ECDynArray()
 {

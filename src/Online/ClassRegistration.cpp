@@ -14,7 +14,7 @@ int OnlineFeatures::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         OnlineFeatures::RegisterMessageHandlers();
     }
-}
+} // HACK(0x0048D4B0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x004AF550
 int ContentManager::RegisterClass()
@@ -35,4 +35,4 @@ int PRCGUIShared::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         PRCGUIShared::RegisterMessageHandlers();
     }
-}
+} // HACK(0x004B4E30): no return (C4716/C4715 off), the result is what EAX holds, as in the exe

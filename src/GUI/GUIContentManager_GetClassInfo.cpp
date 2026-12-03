@@ -427,7 +427,7 @@ int GUI::GUIContentManager::RegisterClass()
         }
         GUIContentManager::RegisterMessageHandlers();
     }
-}
+} // HACK(0x00723EF0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x007243C0
 GUI::GUIContentManager::GUIContentManager() : GUIScene(L"PRCContentManager", L"PRCContentManager", 5, 0, 0x20)

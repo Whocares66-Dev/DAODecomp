@@ -1472,7 +1472,7 @@ int GUI::GUICommunityFeatures::RegisterClass()
         }
         GUICommunityFeatures::RegisterMessageHandlers();
     }
-}
+} // HACK(0x00627D00): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // The achievement list's out-of-line At (its default element 0x00C34068 is the one this file's achievement
 // lists use).

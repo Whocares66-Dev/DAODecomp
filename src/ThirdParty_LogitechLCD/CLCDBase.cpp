@@ -30,3 +30,15 @@ void CLCDBase::SetBackgroundMode(int nMode)
 {
     m_nBkMode = nMode;
 }
+
+// FUNCTION: 0x00897DF0
+int CLCDBase::GetWidth()
+{
+    return GetSize().cx;
+}
+
+// FUNCTION: 0x00897E00
+int CLCDBase::GetHeight()
+{
+    return GetSize().cy;
+}

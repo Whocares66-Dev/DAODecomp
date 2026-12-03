@@ -1728,24 +1728,12 @@ void DADM::ShowDownloadFailedPopup()
     }
 }
 
-#include "TiXmlDocument.h"
-
-__forceinline TiXmlString::~TiXmlString()
-{
-    if (rep_ != nullrep_)
-    {
-        ::operator delete(rep_);
-    }
-}
-
-__forceinline TiXmlDocument::~TiXmlDocument()
-{
-}
+#include <tinyxml.h>
 
 static __forceinline void ReadOfferField(TiXmlElement *offer, const char *key, DADM::OfferEntry *entry,
                                          ECBase::ECString DADM::OfferEntry::*field)
 {
-    TiXmlNode *node = offer->FirstChild(key);
+    const TiXmlNode *node = offer->FirstChild(key);
     if (node && node->ToElement())
         entry->*field = node->ToElement()->GetText();
 }
@@ -1783,7 +1771,7 @@ bool DADM::ParseOfferXmlQueryResponse(ECBase::ECString *xmlText)
     TiXmlDocument doc("DADMOfferXml");
     doc.Parse(xmlText->ToNarrow().c_str(), 0, TIXML_ENCODING_UNKNOWN);
     TiXmlElement *root = doc.FirstChildElement();
-    if (root && root->firstChild)
+    if (root && root->FirstChild())
     {
         if (strcmp(root->Value(), "DADMOffers") != 0)
         {

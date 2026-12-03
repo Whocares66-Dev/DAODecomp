@@ -57,6 +57,9 @@ PHYSX_INCLUDE = [p for p in (PHYSX / 'SDKs' / d / 'include'
 # (their F_API is __stdcall only under WIN32); used only where it is installed (docs/toolchain.md)
 FMOD = Path(os.environ.get('DAO_FMOD_ROOT', r'C:\toolchains\fmod-4.24.16'))
 FMOD_INCLUDE = [p for p in (FMOD / 'api' / 'inc', FMOD / 'fmoddesignerapi' / 'api' / 'inc') if p.is_dir()]
+# TinyXML 2.5.3 as the game builds it (BUILD.md section 4: third_party/src, not committed): the engine's XML code
+# includes its real <tinyxml.h>; the library itself is linked from third_party/built
+TINYXML_INCLUDE = [p for p in (daodb.third_party('src', 'tinyxml-2.5.3', 'tinyxml'),) if p.is_dir()]
 # /Ob1: only functions marked inline (or defined in a class body) are inlined. The game's expat was built so
 # (addr-lib-agent, 2026-11-20: 222 of 257 functions by bytes, /O2 alone fewer); 400 matched files checked identical
 # under it, and 2 deferred functions matched only with it.
@@ -85,7 +88,7 @@ def compile_unit(src, flags, workdir):
     MSVC = unit_toolchain(text)
     env = os.environ.copy()
     env.update(INCLUDE=';'.join(str(p) for p in [daodb.REPO / 'include', MSVC / 'VC' / 'INCLUDE', MSVC / 'SDK' / 'Include']
-                                 + PHYSX_INCLUDE + FMOD_INCLUDE),
+                                 + PHYSX_INCLUDE + FMOD_INCLUDE + TINYXML_INCLUDE),
                LIB=';'.join(str(p) for p in [MSVC / 'VC' / 'LIB', MSVC / 'SDK' / 'Lib']),
                PATH=str(MSVC / 'VC' / 'Bin') + os.pathsep + env.get('PATH', ''),
                # cl's own temporary files go next to the unit (inside the project, which Defender skips), not to %TMP%
@@ -602,7 +605,7 @@ def score(rep):
 def compiler_environment(workdir, repo=None):
     env = os.environ.copy()
     env.update(INCLUDE=';'.join(str(p) for p in [((repo or daodb.REPO) / 'include').resolve(), MSVC / 'VC' / 'INCLUDE', MSVC / 'SDK' / 'Include']
-                                 + PHYSX_INCLUDE + FMOD_INCLUDE),
+                                 + PHYSX_INCLUDE + FMOD_INCLUDE + TINYXML_INCLUDE),
                LIB=';'.join(str(p) for p in [MSVC / 'VC' / 'LIB', MSVC / 'SDK' / 'Lib']),
                PATH=str(MSVC / 'VC' / 'Bin') + os.pathsep + env.get('PATH', ''),
                # cl's own temporary files go next to the unit (inside the project, which Defender skips), not to %TMP%

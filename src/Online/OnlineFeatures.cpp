@@ -1706,6 +1706,16 @@ static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECStr
     s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
+// NONMATCHING: 172 bytes differ; return-value bookkeeping: ours marks the returned copy constructed and keeps the slot pointer on the stack (exe: never sets that flag; frame 4 bytes smaller)
+// FUNCTION: 0x0047A700
+OnlineFeatures::Achievement OnlineFeatures::GetAchievement(int index)
+{
+    if (index >= 0 && index < (int)vec6EF0.InlineSize())
+        return *static_cast<Achievement *>(vec6EF0.At(index));
+    Achievement none;
+    return none;
+}
+
 // FUNCTION: 0x0047A7F0
 ECBase::ECString OnlineFeatures::GetErrorMessage(int code, int a3, int a4)
 {

@@ -44,7 +44,7 @@ int GUI::GUITactics::RegisterClass()
         if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
             return SmartData::SmartObject::RegisterClass();
     }
-}
+} // HACK(0x0072DB90): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
 
 // FUNCTION: 0x0072DBD0

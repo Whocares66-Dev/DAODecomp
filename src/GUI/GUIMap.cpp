@@ -155,7 +155,7 @@ int GUIMainMenu::RegisterClass()
     {
         SmartData::SmartObject::RegisterClass();
     }
-}
+} // HACK(0x0072E190): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x0072E1D0
 SmartData::SmartObject *GUIMainMenu::Clone()
@@ -202,7 +202,7 @@ int GUI::GUIDeath::RegisterClass()
             return SmartData::SmartObject::RegisterClass();
         }
     }
-}
+} // HACK(0x0072E3A0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x0072E3E0
 GUI::GUIDeath::GUIDeath(const GUIDeath &other) : GUIScene(other), deathHint(other.deathHint)
@@ -686,7 +686,7 @@ int GUISkills::RegisterClass()
             return SmartObject::RegisterClass();
         }
     }
-}
+} // HACK(0x0072FC50): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 #pragma warning(pop)
 
@@ -725,7 +725,7 @@ int GUI::GUISpellsTalents::RegisterClass()
         if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
             return SmartData::SmartObject::RegisterClass();
     }
-}
+} // HACK(0x0072FED0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x0072FF10
 void GUI::GUISpellsTalents::OnShow()

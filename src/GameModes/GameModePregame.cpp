@@ -361,7 +361,7 @@ int GameModePregame::RegisterClass()
         }
         GameModePregame::RegisterMessageHandlers();
     }
-}
+} // HACK(0x0064DB50): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)

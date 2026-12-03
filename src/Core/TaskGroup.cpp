@@ -40,7 +40,7 @@ int Multithreading::TaskGroup::RunInline()
     } while (nextTaskIndex.Get() >= 0);
     removedFromQueue = true;
     queueRemovalAcknowledged = true;
-}
+} // HACK(0x004D7CA0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
 
 // From src/Core/0x004D7CD0_Multithreading_TaskGroup_Wait.cpp

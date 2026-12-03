@@ -1467,7 +1467,7 @@ int GameModeController::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         GameModeController::RegisterMessageHandlers();
     }
-}
+} // HACK(0x00642B80): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
 
 // FUNCTION: 0x00694990

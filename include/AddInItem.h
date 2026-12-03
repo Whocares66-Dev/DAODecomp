@@ -4,7 +4,9 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "PrereqItem.h"
-#include "TiXml.h"
+
+class TiXmlAttribute;
+class TiXmlElement;
 
 // An offer from the online store (Offers.xml), 0x1D0 bytes
 // (OfferManager::LoadOffers 0x004A3F79 add ebx,0x1d0). Its strings are the
@@ -52,8 +54,8 @@ class AddInItem
     bool CheckGameVersion();                           // 0x00497570
     bool IsComplete();                                 // 0x00498D90
     AddInItem &operator=(const AddInItem &other);      // 0x0049CDA0
-    void ParsePRCItem(NXU::TiXmlAttribute *attribute); // 0x0049E130
-    void ParsePrereqItem(NXU::TiXmlAttribute *attribute,
+    void ParsePRCItem(TiXmlAttribute *attribute); // 0x0049E130
+    void ParsePrereqItem(TiXmlAttribute *attribute,
                          TiXmlElement *element); // 0x0049E290
     bool ParseOfferFields(void *element);        // 0x004A0010
     bool ParseXml(TiXmlElement *element);        // 0x004A1080

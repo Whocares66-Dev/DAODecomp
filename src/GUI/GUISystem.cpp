@@ -467,7 +467,7 @@ int GUI::GUISystem::RegisterClass()
         }
         GUISystem::RegisterMessageHandlers();
     }
-}
+} // HACK(0x005246C0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // From src/GUI/0x00524710_GUI_GUISystem_GUISystem_constGUISystem.cpp
 // FUNCTION: 0x00524710

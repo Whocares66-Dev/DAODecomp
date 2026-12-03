@@ -2673,7 +2673,7 @@ int CCItem::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         CCItem::RegisterMessageHandlers();
     }
-}
+} // HACK(0x00759F80): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
 
 // 0x007A83C0 CCItem::AddReservationIfAbsent left standalone: genuine

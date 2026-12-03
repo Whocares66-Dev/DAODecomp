@@ -153,7 +153,7 @@ int GUI::GUIDebugOptions::RegisterClass()
         }
         GUIDebugOptions::RegisterMessageHandlers();
     }
-}
+} // HACK(0x0072ABE0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
 
 // FUNCTION: 0x0072AD50

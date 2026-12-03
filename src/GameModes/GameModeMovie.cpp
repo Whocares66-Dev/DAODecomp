@@ -196,7 +196,7 @@ int GameModeMovie::RegisterClass()
         }
         GameModeMovie::RegisterMessageHandlers();
     }
-}
+} // HACK(0x006DC410): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
 
 // FUNCTION: 0x006DC480

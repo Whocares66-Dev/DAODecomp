@@ -12,6 +12,11 @@ Checks:
   3c. Name splits (--strict): the measuring link's counts of exe addresses with several names, unproven references
       and type mismatches (build/link/plain/name_splits.json, tools/link/name_splits.py) must not exceed
       dev/name-splits-baseline.json.
+  3d. Stand-in kinds the check of 3 does not see (--strict; tools/standin_kinds.py): fake overloads, placeholders used
+      as if real, class copies in any src/ file (the legacy and leftover ones too), Fesl stand-in classes, functions a
+      warning pragma (4716/4715/4033) lets fall off their end without a HACK marker and row; each kind's
+      total must not exceed dev/stand-in-baseline.json. --standin-tsv FILE lists them per file; --standin-update lowers
+      the baseline to the current totals.
   4. Byte-safe formatting (--format FILE): runs clang-format only if tools/daocheck.py remains MATCH.
   5. Project status (--status): unit counts, worklist progress, and latest plain link metrics.
 
@@ -37,6 +42,7 @@ import workgraph  # noqa: E402
 import nonmatching  # noqa: E402
 sys.path.insert(0, str(ROOT / "tools" / "link"))
 import name_splits  # noqa: E402
+import standin_kinds  # noqa: E402
 
 _HOME_USER = os.path.basename(os.path.expanduser("~"))
 
@@ -83,7 +89,7 @@ def iter_code_files():
                 yield p
 
 
-def run_lint(strict=False):
+def run_lint(strict=False, standin_tsv=None, standin_update=False):
     hard_errors = []
     consolidated_standins = []
     header_standins = []
@@ -156,10 +162,17 @@ def run_lint(strict=False):
           f"HACK: {len(hack_marks)} addresses marked, {len(nonmatching.hack_registry()[0])} registered")
     splits_ok, splits_msg = name_splits.gate()
     print(f"  Name splits (measuring link):     {splits_msg}")
+    kinds = standin_kinds.census()
+    kinds_ok, kinds_msg = standin_kinds.gate(kinds)
+    print(f"  Stand-in kinds:                   {kinds_msg}")
+    if standin_tsv:
+        print(f"    {standin_kinds.write_tsv(kinds, standin_tsv)} rows written to {standin_tsv}")
+    if standin_update:
+        print(f"    {standin_kinds.BASELINE.relative_to(ROOT).as_posix()} {standin_kinds.update(kinds)}")
 
     if hard_errors:
         return 1
-    if strict and (consolidated_standins or header_standins or splits_ok is False):
+    if strict and (consolidated_standins or header_standins or splits_ok is False or kinds_ok is False):
         return 1
     return 0
 
@@ -340,6 +353,9 @@ def main():
     ap.add_argument("--format", metavar="FILE", help="Format FILE with clang-format only if byte-identical")
     ap.add_argument("--format-check", metavar="FILE", help="Check if FILE matches .clang-format")
     ap.add_argument("--tidy", nargs="+", metavar="FILE", help="Run clang-tidy (.clang-tidy) against VC8 SDK headers")
+    ap.add_argument("--standin-tsv", metavar="FILE", help="List the stand-in kinds per file (kind, file, count, items)")
+    ap.add_argument("--standin-update", action="store_true",
+                    help="Lower dev/stand-in-baseline.json to the current totals (refused when one grew)")
     args = ap.parse_args()
 
     if args.tidy:
@@ -350,7 +366,7 @@ def main():
         return run_format(args.format_check, check_only=True)
     if args.status:
         return run_status()
-    return run_lint(strict=args.strict)
+    return run_lint(strict=args.strict, standin_tsv=args.standin_tsv, standin_update=args.standin_update)
 
 
 if __name__ == "__main__":

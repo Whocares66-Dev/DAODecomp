@@ -666,6 +666,32 @@ def write_tsv(cur, path):
             f.write('%s\t%s\t%s\t%s\t%s\n' % (r['address'], r['name'], r['why'], r['exe_name'], ' '.join(r['files'])))
 
 
+def fake_overloads(path=OUTPUT):
+    """{file: [decorated names]}: the 'two declarations' splits (one exe function, two decorated names of one qualified
+    name), each charged to the files of the names fewer files use (the declaration the original did not have). None
+    when there is no complete name_splits.json."""
+    if not path.exists():
+        return None
+    cur = json.loads(path.read_text(encoding='utf-8'))
+    if cur.get('partial'):
+        return None
+    out = defaultdict(list)
+    for r in cur['rows']:
+        if not any(p.startswith('two declarations of ') for p in r.get('problems', ())):
+            continue
+        groups = defaultdict(list)
+        for n in r['names']:
+            groups[qualified(n)].append(n)
+        for names in groups.values():
+            if len(names) < 2:
+                continue
+            names.sort(key=lambda n: (-len(r['names'][n]), n))
+            for n in names[1:]:
+                for f in r['names'][n]:
+                    out[f].append(n)
+    return dict(out)
+
+
 METRICS = (('name splits', lambda c: c['count'], 'count'),
            ('unproven refs', lambda c: c['unproven_refs']['count'], 'unproven_refs'),
            ('type mismatches', lambda c: c['type_mismatches']['count'], 'type_mismatches'))

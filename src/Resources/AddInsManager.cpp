@@ -19,7 +19,7 @@
 #include <string.h>
 #include <wchar.h>
 #include "ECFileAccess/Aliases.h"
-#include "TiXmlDocument.h"
+#include <tinyxml.h>
 #include "ECResMan/ResMan.h"
 #include <windows.h>
 #include "AddInRecord.h"
@@ -58,18 +58,6 @@ static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECStr
 static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &name)
 {
     return ECFileAccess::Aliases::Get()->Find(name);
-}
-
-inline TiXmlString::~TiXmlString()
-{
-    if (rep_ != nullrep_)
-    {
-        ::operator delete(rep_);
-    }
-}
-
-inline TiXmlDocument::~TiXmlDocument()
-{
 }
 
 static __forceinline void AssignPrereqText(ECBase::ECString &field, const ECBase::ECString &value)
@@ -527,7 +515,7 @@ void AddInsManager::ResolveAddInImageName(int index)
 }
 
 // FUNCTION: 0x005F1530
-ECBase::ECString AddInsManager::ReadLocalizedText(TiXmlElement *node)
+ECBase::ECString AddInsManager::ReadLocalizedText(const TiXmlElement *node)
 {
     ECBase::ECString result(L"");
     ECBase::ECString lang;
@@ -537,7 +525,7 @@ ECBase::ECString AddInsManager::ReadLocalizedText(TiXmlElement *node)
         lang = lang.ToLowerAscii();
         if (node)
         {
-            TiXmlElement *child = node->FirstChildElement(lang.ToNarrow().c_str());
+            const TiXmlElement *child = node->FirstChildElement(lang.ToNarrow().c_str());
             const char *text = node->Attribute("DefaultText");
             if (child && child->ToElement())
             {
@@ -672,7 +660,7 @@ void AddInsManager::CollectEnabledAddInNames(const ECBase::ECString &filter, uns
 }
 
 // FUNCTION: 0x005F3690
-void AddInsManager::ParsePrereqItem(NXU::TiXmlAttribute *first_attribute, TiXmlElement *element)
+void AddInsManager::ParsePrereqItem(const TiXmlAttribute *first_attribute, const TiXmlElement *element)
 {
     PrereqItem item;
     unsigned flags = 0;
@@ -680,8 +668,8 @@ void AddInsManager::ParsePrereqItem(NXU::TiXmlAttribute *first_attribute, TiXmlE
     {
         do
         {
-            const char *name = first_attribute->name.data();
-            const char *text = first_attribute->value.data();
+            const char *name = first_attribute->Name();
+            const char *text = first_attribute->Value();
             if (strcmp(name, "ProductID") == 0)
             {
                 item.unk1c = atol(text);
@@ -718,17 +706,17 @@ void AddInsManager::ParsePrereqItem(NXU::TiXmlAttribute *first_attribute, TiXmlE
 }
 
 // FUNCTION: 0x005F38C0
-void AddInsManager::ParsePrereqItemWithStrref(NXU::TiXmlAttribute *first_attribute)
+void AddInsManager::ParsePrereqItemWithStrref(TiXmlAttribute *first_attribute)
 {
     PrereqItem item;
     unsigned flags = 0;
-    NXU::TiXmlAttribute *&attr = first_attribute;
+    TiXmlAttribute *&attr = first_attribute;
     if (first_attribute != 0)
     {
         do
         {
-            const char *name = attr->name.data();
-            const char *text = attr->value.data();
+            const char *name = attr->Name();
+            const char *text = attr->Value();
             if (strcmp(name, "ProductID") == 0)
             {
                 item.unk1c = atol(text);
@@ -1046,7 +1034,7 @@ void AddInsManager::Disable(const ECBase::ECString &name, unsigned char recurse,
 }
 
 // FUNCTION: 0x005F65C0
-bool AddInsManager::ParseAddInItem(TiXmlNode *node)
+bool AddInsManager::ParseAddInItem(const TiXmlNode *node)
 {
     bool result = false;
     if (node)
@@ -1057,11 +1045,10 @@ bool AddInsManager::ParseAddInItem(TiXmlNode *node)
         entry30.w6 = ReadLocalizedText(node->FirstChildElement("RatingDescription"));
         entry30.w7 = ReadLocalizedText(node->FirstChildElement("URL"));
         entry30.w11 = ReadLocalizedText(node->FirstChildElement("Publisher"));
-        TiXmlElement *title = node->FirstChildElement("Title");
+        const TiXmlElement *title = node->FirstChildElement("Title");
         if (title)
         {
-            TiXmlElement *child;
-            child = title->FirstChildElement("en-us");
+            const TiXmlElement *child = title->FirstChildElement("en-us");
             if (child && child->ToElement())
             {
                 entry30.w13.AssignUtf8(child->ToElement()->GetText());
@@ -1112,7 +1099,7 @@ bool AddInsManager::ParseAddInItem(TiXmlNode *node)
                 entry30.w22.AssignUtf8(child->ToElement()->GetText());
             }
         }
-        TiXmlNode *child;
+        const TiXmlNode *child;
         child = node->FirstChild("Image");
         if (child && child->ToElement())
         {
@@ -1139,15 +1126,14 @@ bool AddInsManager::ParseAddInItem(TiXmlNode *node)
         {
             entry30.w12 = static_cast<const ECBase::ECString &>(child->ToElement()->GetText());
         }
-        TiXmlElement *list = node->FirstChildElement("PrereqList");
+        const TiXmlElement *list = node->FirstChildElement("PrereqList");
         if (list)
         {
-            for (TiXmlElement *item = list->FirstChildElement("PrereqItem"); item;
+            for (const TiXmlElement *item = list->FirstChildElement("PrereqItem"); item;
                  item = item->NextSiblingElement("PrereqItem"))
             {
-                const char *value = item->value.rep;
-                NXU::TiXmlAttribute *attr = item->FirstAttribute();
-                value += 8;
+                const TiXmlAttribute *attr = item->FirstAttribute();
+                const char *value = item->Value();
                 if (value && strcmp(value, "PrereqItem") == 0)
                 {
                     ParsePrereqItem(attr, item);
@@ -1167,7 +1153,7 @@ bool AddInsManager::ParseAddInItemWithStrref(TiXmlNode *node)
     {
         ECBase::ECString unused;
         TiXmlElement *e;
-        TiXmlNode *n;
+        const TiXmlNode *n;
 
         e = node->FirstChildElement("Title");
         if (e && e->Attribute("strref"))
@@ -1281,7 +1267,7 @@ bool AddInsManager::ParseAddInItemWithStrref(TiXmlNode *node)
         {
             for (e = e->FirstChildElement("PrereqItem"); e; e = e->NextSiblingElement("PrereqItem"))
             {
-                NXU::TiXmlAttribute *attr = e->FirstAttribute();
+                TiXmlAttribute *attr = e->FirstAttribute();
                 const char *name = e->Value();
                 if (name && strcmp(name, "PrereqItem") == 0)
                 {
@@ -1417,7 +1403,7 @@ bool AddInsManager::SaveAddInsXml()
                 for (TiXmlElement *node = root->FirstChildElement("AddInItem"); node;
                      node = node->NextSiblingElement("AddInItem"))
                 {
-                    TiXmlElement *element = node->vf14();
+                    TiXmlElement *element = node->ToElement();
                     if (element)
                     {
                         ECString uid(element->Attribute("UID"));
@@ -1432,7 +1418,7 @@ bool AddInsManager::SaveAddInsXml()
             entries20.Clear(false);
             for (root = root->FirstChildElement("AddInItem"); root; root = root->NextSiblingElement("AddInItem"))
             {
-                TiXmlElement *element = root->vf14();
+                TiXmlElement *element = root->ToElement();
                 if (element)
                 {
                     ECString uid(element->Attribute("UID"));

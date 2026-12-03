@@ -55,7 +55,7 @@ int GUI::GUICredits::RegisterClass()
             SmartData::SmartObject::RegisterClass();
         }
     }
-}
+} // HACK(0x0071F7C0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x0071F800
 GUI::GUICredits::GUICredits(const GUICredits &other)

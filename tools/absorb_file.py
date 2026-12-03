@@ -491,7 +491,7 @@ def clang_args(extra_include=None):
     a = ['--target=i686-pc-windows-msvc', '-fms-compatibility', '-fms-extensions', '-fms-compatibility-version=14.00',
          '-fdelayed-template-parsing', '-nostdinc', '-nostdinc++', '-isystem', str(D.MSVC / 'VC' / 'INCLUDE'),
          '-isystem', str(D.MSVC / 'SDK' / 'Include'), '-I', str(INCLUDE), '-x', 'c++', '-w', '-Wno-everything']
-    for p in D.PHYSX_INCLUDE + D.FMOD_INCLUDE:
+    for p in D.PHYSX_INCLUDE + D.FMOD_INCLUDE + D.TINYXML_INCLUDE:
         a += ['-isystem', str(p)]
     if extra_include:
         a += ['-I', str(extra_include)]

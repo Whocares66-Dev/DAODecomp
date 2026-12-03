@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHa /Gy /GF /MT /GR
 #include "CLCDStreamingText.h"
+#include "CLCDText.h"
 #include <string.h>
 #include <wchar.h>
 
@@ -64,4 +65,25 @@ void CLCDStreamingText::SetTextAlignment(int alignment)
 void CLCDStreamingText::SetScrollDelay(int delayMs)
 {
     scrollDelayMs = delayMs;
+}
+
+// Appends a text box showing text, laid out like the stream, and returns its index.
+// FUNCTION: 0x0089A800
+int CLCDStreamingText::AddText(const wchar_t *text)
+{
+    CLCDText *box = new CLCDText;
+    box->Initialize();
+    box->SetText(text);
+    box->SetOrigin(GetOrigin().x, GetOrigin().y);
+    box->SetLogicalOrigin(GetLogicalOrigin().x, GetLogicalOrigin().y);
+    box->SetSize(GetWidth(), GetHeight());
+    box->SetBackgroundMode(OPAQUE);
+    LOGFONTW font;
+    GetObjectW(m_hFont, sizeof(font), &font);
+    box->SetFont(font);
+    needsTextBoxRecalc = TRUE;
+    m_Objects.push_back(box);
+    if (!firstTextBox)
+        firstTextBox = box;
+    return (int)m_Objects.size() - 1;
 }

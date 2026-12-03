@@ -41,7 +41,7 @@ int GUI::GUIGeneralScoreboard::RegisterClass()
             SmartData::SmartObject::RegisterClass();
         }
     }
-}
+} // HACK(0x0072D670): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x0072D730
 GUI::GUIGeneralScoreboard::GUIGeneralScoreboard(const GUIGeneralScoreboard &other)

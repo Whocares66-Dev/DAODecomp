@@ -388,7 +388,7 @@ int Eclipse::GroupedInputMappings::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         Eclipse::GroupedInputMappings::RegisterMessageHandlers();
     }
-}
+} // HACK(0x00895310): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
 
 // FUNCTION: 0x00895580

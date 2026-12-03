@@ -51,21 +51,8 @@ void Camera::VectorEase::Update(float dt)
 // From src/Camera/0x0076F470_CameraControllerExplore_EaseFocusBackToTarget.cpp
 #include <xmmintrin.h>
 #include <math.h>
-#include "Camera/VectorEase.h" // verified class header (tools/adopt.py)
-
-class CameraControllerExplore
-{
-  public:
-    void ClearPan();
-    void EaseFocusBackToTarget(unsigned int target);
-    int pad0[0x70 / 4];
-    Math::Vector4f focus;
-    int pad1[(0x120 - 0x80) / 4];
-    Math::Vector4f flatRight;
-    Camera::VectorEase focusEase;
-    static float s_focusEaseSeconds;
-    static float s_focusEaseMinSeconds;
-};
+#include "CameraControllerExplore.h"
+#include "CCObject.h"
 
 __forceinline float Distance(const __m128 *a, const __m128 *b)
 {
@@ -74,10 +61,11 @@ __forceinline float Distance(const __m128 *a, const __m128 *b)
     return (float)sqrt((float)((d.y * d.y + d.x * d.x) + d.z * d.z));
 }
 
+// NONMATCHING: 21 bytes differ; the target pointer is loaded into eax and target+0x120 formed by lea (exe: loaded into edi, then add edi,0x120)
 // FUNCTION: 0x0076F470
-void CameraControllerExplore::EaseFocusBackToTarget(unsigned int target)
+void CameraControllerExplore::EaseFocusBackToTarget(CCObject *target)
 {
-    const __m128 *to = (const __m128 *)(target + 0x120);
+    const __m128 *to = (const __m128 *)&target->position;
     const __m128 *from = (const __m128 *)&focus;
     float dist = Distance(to, from);
     if (dist <= 60.0)

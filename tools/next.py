@@ -137,11 +137,16 @@ def compiler_made():
 
 
 _LIBRARY = None
+# the open-source libraries the build compiles from their own sources (BUILD.md section 4): their code is linked, never
+# decompiled (the user, 2026-12-02); NxuStream2 is named NXU:: in the PhysX bucket, its TinyXML copy NXU:: or TiXml.. A function
+# of these buckets our source writes on purpose (the game's own zlib allocator hooks) stays listed.
+BUILT_FROM_SOURCE = ('ThirdParty:TinyXML', 'ThirdParty:expat', 'ThirdParty:zlib', 'ThirdParty:libjpeg')
 
 
 def library_code():
-    """Addresses of Microsoft's code: the VC8 standard library (named std:: or in the ThirdParty:STL bucket; unnamed
-    ones are FUN_... there) and the C runtime (ThirdParty:CRT). The compiler produces the templates from the real
+    """Addresses of library code: the VC8 standard library (named std:: or in the ThirdParty:STL bucket; unnamed
+    ones are FUN_... there), the C runtime (ThirdParty:CRT) and the open-source libraries built from source
+    (BUILT_FROM_SOURCE, NXU::). The compiler produces the templates from the real
     headers where the engine uses them, the rest is linked from the runtime: never decompiled (the user, 2026-11-22)."""
     global _LIBRARY
     if _LIBRARY is None:
@@ -149,6 +154,9 @@ def library_code():
         _LIBRARY = {addr for addr, t in daodb.table().items() if t['kind'] == 'function' and (
             (t['name'] or '').startswith('std::') or
             (subs.get(t['id']) or ('',))[0] in ('ThirdParty:STL', 'ThirdParty:CRT'))}
+        ours = matched()
+        _LIBRARY |= {addr for addr, t in daodb.table().items() if t['kind'] == 'function' and addr not in ours and (
+            (subs.get(t['id']) or ('',))[0] in BUILT_FROM_SOURCE or (t['name'] or '').startswith(('NXU::', 'TiXml')))}
         # every function removed as library code, including copies the address library files under another library
         # (e.g. 0x00898FC0, std::vector's _Xlen in the Logitech LCD library): dev/std-functions-removed.tsv
         removed = daodb.REPO / 'dev' / 'std-functions-removed.tsv'

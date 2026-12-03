@@ -21,9 +21,7 @@
 #include "Money.h"
 #include "PortraitProperties.h"
 #include "SaveGame.h"
-#include "TiXml.h"
-#include "TiXmlDeclaration.h"
-#include "TiXmlDocument.h"
+#include <tinyxml.h>
 
 extern CRules *g_rules;
 
@@ -32,18 +30,6 @@ extern CRules *g_rules;
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
-}
-
-inline TiXmlString::~TiXmlString()
-{
-    if (rep_ != nullrep_)
-    {
-        ::operator delete(rep_);
-    }
-}
-
-inline TiXmlDocument::~TiXmlDocument()
-{
 }
 
 static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)

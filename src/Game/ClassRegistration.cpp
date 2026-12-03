@@ -16,7 +16,7 @@ int TutorialControl::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         TutorialControl::RegisterMessageHandlers();
     }
-}
+} // HACK(0x00693C70): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x006F6110
 int Journal::RegisterClass()
@@ -26,7 +26,7 @@ int Journal::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         Journal::RegisterMessageHandlers();
     }
-}
+} // HACK(0x006F6110): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x007ED810
 int Store::RegisterClass()
@@ -36,6 +36,6 @@ int Store::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         Store::RegisterMessageHandlers();
     }
-}
+} // HACK(0x007ED810): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 #pragma warning(pop)

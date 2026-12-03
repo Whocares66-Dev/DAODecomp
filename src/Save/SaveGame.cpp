@@ -166,8 +166,7 @@ static __forceinline bool IsStoredItem(CCItem *item, ECBase::ECDynArray<unsigned
 #include "CCTriggerAudioMusicVolume.h"
 #include "Gff4/FieldIds.h"
 #include <stdio.h>
-#include "TiXmlDocument.h"
-#include "TiXmlDeclaration.h"
+#include <tinyxml.h>
 #include "CRules.h"
 #include "GdaStore.h"
 #include "C2DASource.h"
@@ -639,18 +638,6 @@ ECBase::ECString __cdecl SaveGame::SlotFolder(const ECBase::ECString &character,
         ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"PLAYERS")).c_str(),
         character.c_str(), SlotPrefix(kind).c_str(), slot);
     return result;
-}
-
-__forceinline TiXmlString::~TiXmlString()
-{
-    if (rep_ != nullrep_)
-    {
-        ::operator delete(rep_);
-    }
-}
-
-__forceinline TiXmlDocument::~TiXmlDocument()
-{
 }
 
 static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)

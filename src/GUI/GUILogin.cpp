@@ -1123,7 +1123,7 @@ int GUI::GUILogin::RegisterClass()
         }
         GUILogin::RegisterMessageHandlers();
     }
-}
+} // HACK(0x0061E900): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 #pragma warning(pop)
 

@@ -3104,7 +3104,7 @@ int CCParty::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         CCParty::RegisterMessageHandlers();
     }
-}
+} // HACK(0x0063BA30): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
 
 // From src/Game/0x00631F30_CCParty_UpdateSurvival.cpp

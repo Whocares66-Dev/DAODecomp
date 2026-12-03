@@ -24,6 +24,24 @@ REPO = Path(__file__).resolve().parent.parent
 NON_ENGINE = ('ThirdParty:', 'Compiler:', 'Linker:')
 
 
+@functools.lru_cache(maxsize=None)
+def third_party(*parts):
+    """third_party/<parts> of this checkout, else of the main checkout (a git worktree shares the ignored folder)."""
+    import subprocess
+    here = REPO.joinpath('third_party', *parts)
+    if here.exists():
+        return here
+    try:
+        common = subprocess.run(['git', 'rev-parse', '--git-common-dir'], cwd=str(REPO), capture_output=True,
+                                text=True, creationflags=0x08000000).stdout.strip()
+        main = (REPO / common).resolve().parent.joinpath('third_party', *parts)
+        if common and main.exists():
+            return main
+    except OSError:
+        pass
+    return here
+
+
 def check_work(default):
     # A source-job Codex CLI runs with only its draft directory writable.
     return Path(os.environ.get('DAO_CHECK_WORK') or default)
