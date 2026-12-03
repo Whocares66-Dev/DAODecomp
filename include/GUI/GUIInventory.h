@@ -65,7 +65,7 @@ class GUIInventory : public GUI::GUIScene
     void RegisterHandler_SelectedGUICharacterChangedMessage();                              // 0x00731F30
     void RegisterHandler_SetBackpackSortMessage();                                          // 0x00732130
     void RegisterHandler_SetItemListFilterMessage();                                        // 0x00731FB0
-    static bool s_portraitRefreshEnabled;                                                   // 0x00C23A75
+    // Close and the equipment update test g_onlineFeatures.isLoggedIn (0x00C23A75 is that byte of the object)
                                           // (HandleMessage_SelectedGUICharacterChangedMessage
                                           // 0x00731A5E)
 
