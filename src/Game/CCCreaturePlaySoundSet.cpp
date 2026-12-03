@@ -3,10 +3,10 @@
 #include "CRules.h"
 #include "GdaStore.h"
 #include "SoundManager.h"
-#include "Stub.h"
 
 extern CRules *g_rules;
 unsigned __cdecl RandomBelow(unsigned limit);
+bool IsLogSuppressed();
 
 // FUNCTION: 0x006B5740
 void CCCreature::PlaySoundSet(int entry, float chance, bool force)
@@ -92,7 +92,7 @@ void CCCreature::PlaySoundSet(int entry, float chance, bool force)
                         if (random <= chance)
                             PlaySoundSetVoice(selected, force);
                         else
-                            Stub::ReturnFalse();
+                            IsLogSuppressed();
                     }
                 }
             }

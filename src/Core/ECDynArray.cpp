@@ -972,7 +972,7 @@ void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mor
 }
 
 // FUNCTION: 0x00807AE0
-template <> void ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::FUN_00807AE0(unsigned int index)
+template <> void ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::RemoveAt(unsigned int index)
 {
     if (index < size())
     {

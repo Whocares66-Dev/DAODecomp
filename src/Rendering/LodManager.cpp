@@ -180,7 +180,7 @@ void LodBand::RemoveObject(unsigned int id, unsigned char notify)
             AnimBase *t2 = static_cast<SEffectsHolder *>(obj)->GetAnimation();
             if (t2 != 0)
             {
-                t2->ReleaseModelLod(unk18);
+                t2->ReleaseModelLod(lodLevel);
             }
         }
     }
@@ -316,7 +316,7 @@ placed:
         }
         obj->SetVisible(visible);
     }
-    ++bands[band].unk14;
+    ++bands[band].objectCount;
 }
 
 // FUNCTION: 0x006186E0
@@ -333,7 +333,7 @@ void LodManager::ReleaseObject(unsigned int level, unsigned int id)
 template ECBase::ECDynArray<LodManager::DistanceEntry>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x006188F0
-LodBand::LodBand() : f0(0.0f), f4(0.0f), f8(0.0f), fC(0.0f), unk14(0), unk18(-1), entries(LodEntry())
+LodBand::LodBand() : f0(0.0f), f4(0.0f), f8(0.0f), fC(0.0f), objectCount(0), lodLevel(-1), entries(LodEntry())
 {
 }
 
@@ -449,10 +449,10 @@ LodManager::LodManager()
 {
     updatePending = false;
     field160 = 0;
-    bands[0].unk18 = 0;
-    bands[1].unk18 = 1;
-    bands[2].unk18 = 2;
-    bands[3].unk18 = 3;
+    bands[0].lodLevel = 0;
+    bands[1].lodLevel = 1;
+    bands[2].lodLevel = 2;
+    bands[3].lodLevel = 3;
 }
 
 struct LodLess

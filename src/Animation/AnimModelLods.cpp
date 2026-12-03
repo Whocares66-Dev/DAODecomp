@@ -779,7 +779,7 @@ void AnimModelLods::ReloadModel(bool band)
 void LodBand::Reset()
 {
     fC = 0.0f;
-    unk14 = 0;
+    objectCount = 0;
 }
 
 // FUNCTION: 0x00616FA0

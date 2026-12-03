@@ -11,7 +11,7 @@ template <> unsigned int &ParameterIdHash::operator[](const ECBase::ECString &);
 // Keep its body visible so VC8 can keep the iterator fields across validation
 // calls.
 template <>
-StringMap<unsigned int, ECBase::ECString>::Cursor StringMap<unsigned int, ECBase::ECString>::FUN_004C5BF0(
+StringMap<unsigned int, ECBase::ECString>::Cursor StringMap<unsigned int, ECBase::ECString>::Find(
     const ECBase::ECString &name)
 {
     Cursor result;
@@ -30,7 +30,7 @@ unsigned int Graphics::MaterialParameterNames::FindId(void *name)
 {
     Multithreading::ScopedLock lock(&s_mutex, false);
     lock.Lock(-1);
-    Cursor result = FUN_004C5BF0(*static_cast<const ECBase::ECString *>(name));
+    Cursor result = Find(*static_cast<const ECBase::ECString *>(name));
     if (result.second)
         return result.first->second;
     return 0xffffffff;

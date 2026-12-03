@@ -102,9 +102,9 @@ static __forceinline void *MakeMaterial(void *p)
     return materialObject;
 }
 
-// Kept first. FUN_00588A60 (0x00588A60) passes VertexElement's constructor to the array-new helper, and
-// VC8 orders two of its loads by that constructor's declaration number: it has to be 24..63 modulo 64.
-// With nothing before this line it is always 32, whatever the other headers declare.
+// Kept first. MorphNodeXMLBuilder::ReadNode (0x00588A60) passes VertexElement's constructor to the array-new helper,
+// and VC8 orders two of its loads by that constructor's declaration number: it has to be 24..63 modulo 64. With nothing
+// before this line it is always 32, whatever the other headers declare.
 #include "GraphicsStructures/VertexElement.h"
 #include "GraphicsStructures/MorphNodeXMLBuilder.h"
 #include "GraphicsStructures/Morph.h"

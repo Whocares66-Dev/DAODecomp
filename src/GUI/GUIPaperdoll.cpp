@@ -4571,7 +4571,7 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
                 reinterpret_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
             if (r->weight < 0.0010000000474974513f)
             {
-                morphRecipe->weights.FUN_00807AE0((unsigned)index);
+                morphRecipe->weights.RemoveAt((unsigned)index);
             }
         }
     }

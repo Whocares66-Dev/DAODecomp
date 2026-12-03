@@ -7142,11 +7142,13 @@ void CCCreature::OnManaStaminaChanged(float oldValue)
     }
 }
 
+bool IsLogSuppressed();
+
 // From src/Game/0x006AFCF0_CCCreature_SendPerceptionAppear.cpp
 // FUNCTION: 0x006AFCF0
 void CCCreature::SendPerceptionAppear(CCCreature *other, unsigned char p2, unsigned char p3)
 {
-    Stub::ReturnFalse();
+    IsLogSuppressed();
     bool bVar1;
     if (other->IsActivePartyMember() || (combatantType != ScriptConst::CREATURE_TYPE_NON_COMBATANT &&
                                          other->combatantType != ScriptConst::CREATURE_TYPE_NON_COMBATANT))
@@ -10369,7 +10371,7 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, un
                 } source = {data, count};
                 GraphicsStructures::MorphBuilderXML builder(
                     D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver());
-                if (builder.FUN_005895D0(&source))
+                if (builder.Load(reinterpret_cast<const Gff4::ImageView *>(&source)))
                 {
                     Multithreading::SynchSafePointer<void> morph(builder.TakeMorph());
                     if (morph.target)

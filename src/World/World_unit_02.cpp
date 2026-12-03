@@ -2,7 +2,6 @@
 #include "Graphics/ISceneInstance.h"
 #include "GraphicsStructures/CSpeedTreeWind.h"
 #include "GraphicsStructures/SpeedTreeLibrary.h"
-#include "Stub.h"
 #include "EclipsePrivate/CContent.h"
 #include "Renderer/LightManagerDefault.h"
 #include "SpeedTree.h"
@@ -12,6 +11,8 @@
 // From src/World/0x005C89B0_EC_ChunkManager_LoadTrees.cpp
 // (not in ChunkManager.cpp: there the compiler sees GetTreeController's body,
 // which the original's unit did not)
+
+void ProfileLoadTag(int);
 
 // FUNCTION: 0x005C89B0
 void EC::ChunkManager::LoadTrees()
@@ -53,7 +54,7 @@ void EC::ChunkManager::LoadTrees()
         settings.gustFreq = wind->GetGustFrequency();
     }
     f534->LoadWinds(&settings);
-    Stub::NoOp(10);
+    ProfileLoadTag(10);
     int i = 0;
     if (0 < (int)count)
     {
@@ -64,7 +65,7 @@ void EC::ChunkManager::LoadTrees()
             ++i;
         } while (i < (int)count);
     }
-    Stub::NoOp(10);
+    ProfileLoadTag(10);
     f534->FinishLoading();
     float sun[4] = {0.0f, 0.0f, 0.0f, 1.0f};
     float diffuseColor[4] = {0.0f, 0.0f, 0.0f, 0.0f};

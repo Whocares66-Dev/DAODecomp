@@ -11,6 +11,6 @@
 0x009700C0  GFxButtonCharacter::GFxButtonCharacter  # one independent load (mov esi,[esp+0x30]) scheduled 4 bytes later; set by the declaration number of GFxButtonCharacter.h's symbols mod 64 (docs/linking.md)
 0x00943490  GFxStaticTextCharacter::GFxStaticTextCharacter  # two independent stack loads (esi/ebp) swap after +0x4a2 (9 bytes) with the declaration count
 0x004678F0  Renderer::EclipseUmbraScene::AddNode  # two independent loads (esi=[ebp+8], edi=[esp+0x2c]) after Umbra::Object::set swap with the declaration count (a Math::Sphere member added)
-0x00588A60  GraphicsStructures::MorphNodeXMLBuilder::FUN_00588A60  # two independent stack loads (edx/eax) at +0x19e swap when ECString.h's declaration count changes
+0x00588A60  GraphicsStructures::MorphNodeXMLBuilder::ReadNode  # two independent stack loads (edx/eax) at +0x19e swap when ECString.h's declaration count changes
 0x005D1290  IAreaLayout::Load  # two independent loads (eax/ebx) at +0x672 swap when Resources.h/ECString.h declaration counts change
 0x007ED830  Store::Store  # period-64 declaration-count tie (matching residues mod 64: 16-29 32-33 41-43 via declcount_probe.py), already registered NONMATCHING in dev/nonmatching.tsv; triggered by removing non-original PartyStoredItem() ctor from PartyStoredItem.h

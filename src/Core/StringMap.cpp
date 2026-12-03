@@ -41,10 +41,10 @@ template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 {
 }
 
-// The library's hash_map::find_pair (0x004C5BF0 is one of its copies) and erase
-// (0x004C6410), out of line per map type: the position of the key, else an invalid
-// cursor; the erased position's successor.
-template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::FUN_004C5BF0(const K &key)
+// StringMap::Find (0x004C5BF0) and StringMap::Erase (0x004C6410), out of line per
+// map type: the position of the key, else an invalid cursor; the erased position's
+// successor.
+template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Find(const K &key)
 {
     Cursor result;
     typename Map::iterator it = map.find(key);
@@ -56,8 +56,7 @@ template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::FU
     return result;
 }
 
-template <class T, class K>
-__declspec(noalias) typename StringMap<T, K>::Cursor StringMap<T, K>::FUN_004C6410(Cursor *where)
+template <class T, class K> __declspec(noalias) typename StringMap<T, K>::Cursor StringMap<T, K>::Erase(Cursor *where)
 {
     Cursor next;
     if (where->second)
@@ -70,12 +69,12 @@ __declspec(noalias) typename StringMap<T, K>::Cursor StringMap<T, K>::FUN_004C64
     return next;
 }
 
-// FUNCTION: 0x004C5BF0 StringMap<Math::VectorUA4f,ECBase::ECString>::FUN_004C5BF0
+// FUNCTION: 0x004C5BF0 StringMap<Math::VectorUA4f,ECBase::ECString>::Find
 template __declspec(noinline) StringMap<Math::VectorUA4f, ECBase::ECString>::Cursor StringMap<
-    Math::VectorUA4f, ECBase::ECString>::FUN_004C5BF0(const ECBase::ECString &);
-// FUNCTION: 0x004C6410 StringMap<ECResMan::RimEntry,ECBase::ECString>::FUN_004C6410
+    Math::VectorUA4f, ECBase::ECString>::Find(const ECBase::ECString &);
+// FUNCTION: 0x004C6410 StringMap<ECResMan::RimEntry,ECBase::ECString>::Erase
 template __declspec(noinline) __declspec(noalias) StringMap<ECResMan::RimEntry, ECBase::ECString>::Cursor StringMap<
-    ECResMan::RimEntry, ECBase::ECString>::FUN_004C6410(Cursor *);
+    ECResMan::RimEntry, ECBase::ECString>::Erase(Cursor *);
 
 // The library's hash_map::erase(key) (0x00519FD0) and operator[] (0x0056AF20) for the engine's
 // string-keyed maps: out of line, one instance per map type, defined here where the string hash is.

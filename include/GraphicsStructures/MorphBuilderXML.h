@@ -1,5 +1,11 @@
 #pragma once
 #include "XMLParser3000/XMLNodeBuilder.h"
+
+namespace Gff4
+{
+class ImageView;
+}
+
 namespace GraphicsStructures
 {
 class Morph;
@@ -16,9 +22,7 @@ class MorphBuilderXML : public XMLParser3000::XMLNodeBuilder
     virtual bool EndChildElement(const wchar_t *name, void *child,
                                  bool *done); // 0x005899A0
     bool Load(const void *resourceHandle);    // 0x00589B20
-    // GFF4 overload (address library misnames it GraphicsStructures::Morph::Load;
-    // takes MorphBuilderXML* this).
-    bool FUN_005895D0(const void *source); // 0x005895D0
+    bool Load(const Gff4::ImageView *source); // 0x005895D0
     Morph *morph;
     void *owner;
     int unk18;

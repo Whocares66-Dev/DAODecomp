@@ -9,10 +9,10 @@ template <> std::pair<BoneHashMap::iterator, bool> BoneHashMap::_Mybase::insert(
 
 // Visible COMDAT body: lets VC8 see that result does not escape, keeping its
 // container/node in esi/edi across _invalid_parameter_noinfo in GetBoneIndex
-// (0x0084D6D0), while matching MaterialParameterNames.cpp's StringMap::FUN_004C5BF0.
+// (0x0084D6D0), while matching MaterialParameterNames.cpp's StringMap::Find.
 template <>
 inline __declspec(noinline) StringMap<unsigned int, ECBase::ECString>::Cursor StringMap<
-    unsigned int, ECBase::ECString>::FUN_004C5BF0(const ECBase::ECString &key)
+    unsigned int, ECBase::ECString>::Find(const ECBase::ECString &key)
 {
     Cursor result;
     BoneHashMap::iterator entry = map.find(key);
@@ -71,7 +71,7 @@ void FacialAnimation::FacialAnimationBlueprint::GetMemoryFootprint(int *bytes, i
 int FacialAnimation::FacialAnimationBlueprint::GetBoneIndex(void *name)
 {
     StringMap<unsigned int, ECBase::ECString>::Cursor r =
-        boneIndices.FUN_004C5BF0(*static_cast<const ECBase::ECString *>(name));
+        boneIndices.Find(*static_cast<const ECBase::ECString *>(name));
     if (!r.second)
     {
         return -1;

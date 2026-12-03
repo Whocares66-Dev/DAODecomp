@@ -1067,7 +1067,7 @@ void GraphicsStructures::ObjectNodeEmitter::SetUserParameters(void *userParamete
     if (key.length() > 0)
     {
         UserParamMap *m = static_cast<UserParamMap *>(userParameterMap);
-        UserParamMap::ConstCursor copy = m->FUN_004C5BF0(key);
+        UserParamMap::ConstCursor copy = m->Find(key);
         if (copy.second)
         {
             Graphics::MaterialObjectInstance *instance = materialInstance;

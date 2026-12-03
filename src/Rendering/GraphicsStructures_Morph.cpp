@@ -14,7 +14,7 @@ typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> Bl
 typedef GraphicsStructures::Morph::TargetEntry TargetEntry;
 typedef GraphicsStructures::Morph::TargetMap TargetMap;
 
-template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::FUN_004C5BF0(const K &key)
+template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Find(const K &key)
 {
     Cursor r;
     r.second = false;
@@ -37,12 +37,12 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::Morph::FindBlueprin
     }
     Multithreading::SynchSafePointer<ObjectBlueprint> &bh =
         const_cast<Multithreading::SynchSafePointer<ObjectBlueprint> &>(blueprintHandle);
-    TargetMap::Cursor cur = targets.FUN_004C5BF0(bh.Get()->name);
+    TargetMap::Cursor cur = targets.Find(bh.Get()->name);
     if (cur.second && targets.GetValue(cur).first == blueprintHandle)
     {
         TargetNodeMap &inner = const_cast<TargetNodeMap &>(
             targets.GetValueOrDefault(reinterpret_cast<const TargetMap::ConstCursor &>(cur)).second);
-        TargetNodeMap::Cursor innerCur = inner.FUN_004C5BF0(name);
+        TargetNodeMap::Cursor innerCur = inner.Find(name);
         if (innerCur.second)
         {
             return inner.GetValueOrDefault(reinterpret_cast<const TargetNodeMap::ConstCursor &>(innerCur)).node;
@@ -113,7 +113,8 @@ typedef TargetMap::Map TargetTable;
 template __declspec(noinline) TargetTable::hash_map(const key_compare &traits, const allocator_type &alloc);
 
 // FUNCTION: 0x0056E940
-template <> __declspec(noinline) TargetMap::StringMap(TargetEntry value)
+template <>
+__declspec(noinline) TargetMap::StringMap(TargetEntry value)
     : map(Map::key_compare(), Map::allocator_type()), defaultValue(value)
 {
 }

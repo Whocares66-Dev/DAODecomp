@@ -51,9 +51,9 @@ GraphicsStructures::TransformBuilder::~TransformBuilder()
     TransformBuilder_data.Clear(false);
 }
 
-// Kept first. FUN_00588A60 (0x00588A60) passes VertexElement's constructor to the array-new helper, and
-// VC8 orders two of its loads by that constructor's declaration number: it has to be 24..63 modulo 64.
-// With nothing before this line it is always 32, whatever the other headers declare.
+// Kept first. MorphNodeXMLBuilder::ReadNode (0x00588A60) passes VertexElement's constructor to the array-new helper,
+// and VC8 orders two of its loads by that constructor's declaration number: it has to be 24..63 modulo 64. With nothing
+// before this line it is always 32, whatever the other headers declare.
 #include "GraphicsStructures/VertexElement.h"
 #include "GraphicsStructures/MorphNodeXMLBuilder.h"
 #include "GraphicsStructures/Morph.h"
@@ -170,7 +170,7 @@ static __forceinline void AssignReadTranslation(Vector3 &out, const Vector3 &val
 
 // NONMATCHING: 3 bytes differ; declaration-count tie: two independent stack loads (edx/eax) swapped, lea operands commuted
 // FUNCTION: 0x00588A60
-bool GraphicsStructures::MorphNodeXMLBuilder::FUN_00588A60(Gff4::StructReader *reader)
+bool GraphicsStructures::MorphNodeXMLBuilder::ReadNode(Gff4::StructReader *reader)
 {
     morphName.Assign(ReadNodeString(reader, 2, 0));
     AssignReadTranslation(nodeInfo.translation, ReadNodeTranslation(reader, 4));

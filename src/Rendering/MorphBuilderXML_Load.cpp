@@ -13,11 +13,6 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
-// The legacy reader's symbol names Morph, but it receives a MorphNodeXMLBuilder
-// in ECX. Keep the two spellings linked until that translation unit is moved.
-#pragma comment(linker,                                                                                                \
-                "/alternatename:?FUN_00588A60@MorphNodeXMLBuilder@GraphicsStructures@@QAE_NPAVStructReader@Gff4@@@Z="  \
-                "?ReadNode@Morph@GraphicsStructures@@QAE_NPAUStructReader@Gff4@@@Z")
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
@@ -42,7 +37,7 @@ bool GraphicsStructures::MorphBuilderXML::Load(const void *resourceHandle)
     Gff4::ImageView src;
     src.data = const_cast<Resources *>(r)->Data();
     src.size = size;
-    return FUN_005895D0(&src);
+    return Load(&src);
 }
 
 // From

@@ -13,11 +13,6 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
-// The legacy reader's symbol names Morph, but it receives a MorphNodeXMLBuilder
-// in ECX. Keep the two spellings linked until that translation unit is moved.
-#pragma comment(linker,                                                                                                \
-                "/alternatename:?FUN_00588A60@MorphNodeXMLBuilder@GraphicsStructures@@QAE_NPAVStructReader@Gff4@@@Z="  \
-                "?ReadNode@Morph@GraphicsStructures@@QAE_NPAUStructReader@Gff4@@@Z")
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
@@ -135,9 +130,9 @@ static __forceinline Morph::NodeInfo &GetMorphNode(MorphNodeMap &nodes, const EC
 }
 
 // FUNCTION: 0x005895D0
-bool MorphBuilderXML::FUN_005895D0(const void *source)
+bool MorphBuilderXML::Load(const Gff4::ImageView *source)
 {
-    Gff4::ImageView *image = const_cast<Gff4::ImageView *>(static_cast<const Gff4::ImageView *>(source));
+    Gff4::ImageView *image = const_cast<Gff4::ImageView *>(source);
     unsigned int count = 0;
     bool ok;
     if (!image->IsValid())
@@ -190,7 +185,7 @@ bool MorphBuilderXML::FUN_005895D0(const void *source)
         {
             Gff4::StructReader reader = list.GetStructElement(count);
             MorphNodeXMLBuilder builder(owner);
-            if (builder.FUN_00588A60(&reader))
+            if (builder.ReadNode(&reader))
             {
                 Morph::NodeInfo &node = GetMorphNode(morph->nodes.map, builder.morphName);
                 node.translation.x = builder.nodeInfo.translation.x;

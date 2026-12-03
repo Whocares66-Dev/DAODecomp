@@ -125,6 +125,7 @@ __forceinline DefaultHashMap<ECBase::ECString, AreaIdList *>::DefaultHashMap(Are
 #include "SEffectsHolder.h"
 #include "VisualEffectParams.h"
 #include "Stub.h"
+void ProfileLoadTag(int);
 #include "CGameEffect.h"
 #include "CResARE.h"
 #include "CCPlaceable.h"
@@ -2920,9 +2921,9 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
                     int importance = CResGFF::ReadFieldINT(&structHandle, "Importance", &success, 0);
                     if (success != 0 && ImportanceFilterMatches(importance, areaMinImportance, areaMode))
                     {
-                        Stub::NoOp(9);
+                        ProfileLoadTag(9);
                         CCCreature *creature = new CCCreature(-1, 0, 1);
-                        Stub::NoOp(9);
+                        ProfileLoadTag(9);
                         if (creature != 0)
                         {
                             if (creature->Load(static_cast<CResGFF *>(this), &structHandle, &empty, 1) == 0)

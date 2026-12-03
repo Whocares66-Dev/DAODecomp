@@ -1,5 +1,4 @@
 #include "CGameEffect.h"
-#include "Stub.h"
 #include "CClientExoApp.h"
 #include "CCAreaOfEffectObject.h"
 #include "CRules.h"
@@ -18,6 +17,7 @@
 #include "Gff4/FieldIds.h"
 
 extern CRules *g_rules;
+bool IsLogSuppressed();
 
 static __forceinline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
 {
@@ -44,7 +44,7 @@ void __stdcall CGameEffect::Prepare(CGameEffect *self, int type, float f, int cr
     {
         int r = (int)((double)f * 1000.0);
         if (r == 0)
-            Stub::ReturnFalse();
+            IsLogSuppressed();
         self->duration = r;
     }
     SetCreatorFromObjectId(self, creatorId);
