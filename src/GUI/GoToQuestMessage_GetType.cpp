@@ -1,8 +1,12 @@
+// The original translation unit of the object 0x006090B0..0x00609210 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Messages/DataStream.h"
 #include "GUI/GoToQuestMessage.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUI::GoToQuestMessage::s_classInfo = {-1, 0};
+
 unsigned int GUI::GoToQuestMessage::GetType::s_guard;
 
 // From src/GUI/0x006090B0_GUI_GoToQuestMessage_GetType.cpp
