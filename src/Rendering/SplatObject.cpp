@@ -26,16 +26,6 @@ namespace D3DDriver
 unsigned int GetVertexElementTypeSize(int);
 }
 
-namespace Stub
-{
-void __cdecl NoOp();
-namespace Vector4One
-{
-extern int s_guard;
-extern Math::PointUA4f s_vector;
-} // namespace Vector4One
-} // namespace Stub
-
 // FUNCTION: 0x00541AE0
 GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters() : colourMultiplier(0.0f, 0.0f, 0.0f, 0.0f)
 {
@@ -45,13 +35,7 @@ GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters() : colourMul
     gridRows = 0;
     rotationRange = 0.0f;
     lifetime = 0.0f;
-    if ((Stub::Vector4One::s_guard & 1) == 0)
-    {
-        Stub::Vector4One::s_guard |= 1;
-        new (&Stub::Vector4One::s_vector) Math::PointUA4f(1.0f, 1.0f, 1.0f, 1.0f);
-        atexit(Stub::NoOp);
-    }
-    colourMultiplier = Stub::Vector4One::s_vector;
+    colourMultiplier = Math::PointUA4f::GetOne();
 }
 
 // From src/Rendering/0x00541BD0_GraphicsStructures_SplatObject_SplatObject.cpp

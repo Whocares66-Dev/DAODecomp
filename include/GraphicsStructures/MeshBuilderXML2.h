@@ -17,8 +17,8 @@ class XMLBuilder;
 // the allocator 0x00413660 and calls the constructor 0x005831F0 on the result.
 // vftable 0x00AFA9F0 (8 slots, through RTTI): 0 scalar deleting destructor
 // 0x00582CB0, 1 StartElement 0x005812B0, 2 EndElement 0x00580D60, 3
-// CharacterData 0x0057FE60, 4..6 XMLBuilderBase's empty hooks (Stub::NoOp_8
-// 0x00738C90, Stub::NoOp_4 0x00455850), 7 TakeResult 0x00581200 (its own slot).
+// CharacterData 0x0057FE60, 4..6 XMLBuilderBase's empty hooks (folded no op 8
+// 0x00738C90, folded no-op (ret 4) 0x00455850), 7 TakeResult 0x00581200 (its own slot).
 // Members are those the constructor 0x005831F0 sets (0x00583213..0x00583291).
 class MeshBuilderXML2 : public XMLParser2::XMLBuilderBase
 {

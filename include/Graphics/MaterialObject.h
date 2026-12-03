@@ -57,7 +57,7 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     void SetSemantic(void *semantic);                              // 0x004FE940
     unsigned int GetSemantic();                                    // 0x0042F940 (the folded getter of +0x74;
                                 // MaterialObjectInstance::SetMaterialObject 0x004F4A41)
-    bool IsValid();                            // 0x004FE920 (the folded Stub::GetByte_0x10: field10; the
+    bool IsValid();                            // 0x004FE920 (the folded get byte 0x10: field10; the
                                                // library's comment names it)
     float *FindFloatParameter(void *name);     // 0x004FF250
     void *FindVector4Parameter(void *name);    // 0x004FF2C0

@@ -3,7 +3,7 @@
 // 0x00590A4A: `push 0x20; call 0x00413660`, then the vftable 0x00AFB824 stored
 // at +0 and floats at +4, +8, +0x10, +0x14, +0x18 from the parsed values). RTTI
 // base GraphicsStructures::SpawnVolume; vftable 0x00AFB824, 3 slots: scalar
-// deleting destructor 0x0058C5A0 (SpawnVolume's), slot 1 Stub::ReturnFalse
+// deleting destructor 0x0058C5A0 (SpawnVolume's), slot 1 folded return false
 // 0x005C5E80, slot 2 Sample 0x0053E540 (its own). Members from Sample
 // 0x0053E540: +4 and +8 are scaled by random factors (the floats at +4/+8 of a
 // Sphere are its radius); +0x10..+0x18 is read as a vector (lea esi,[ecx+0x10];

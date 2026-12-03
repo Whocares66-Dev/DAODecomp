@@ -41,7 +41,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual bool SetColor(void *);                                                                // 0x00559E10
     virtual void ReplaceMesh(void *name);                                                         // 0x0055BC10
     virtual bool RebuildRenderMesh(unsigned count, void *vertexData, VertexElement *declaration); // 0x0055B680
-    virtual Graphics::IRenderableNode *vf2C() // Stub::GetThisPlus_0x180_OrNull 0x0055B420
+    virtual Graphics::IRenderableNode *vf2C() // folded get this plus 0x180 or null 0x0055B420
     {
         return this;
     }

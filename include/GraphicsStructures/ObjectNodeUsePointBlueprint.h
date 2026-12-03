@@ -11,11 +11,11 @@ class ObjectNodeUsePointBlueprint : public ObjectNodeBlueprint
     virtual bool IsUsePoint()
     {
         return true;
-    } // slot 21: the class test (Stub::ReturnTrue 0x004137C0)
+    } // slot 21: the class test (folded return true 0x004137C0)
     virtual ObjectNodeBlueprint *GetUsePointBlueprint()
     {
         return this;
-    } // slot 36: the class cast (Stub::ReturnThis 0x0079AF30)
+    } // slot 36: the class cast (folded return this 0x0079AF30)
     virtual ~ObjectNodeUsePointBlueprint()
     {
     } // 0x0058BFC0

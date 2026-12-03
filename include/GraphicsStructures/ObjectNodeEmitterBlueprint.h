@@ -36,11 +36,11 @@ struct EmitterPhysicsBindRule
 class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
 {
   public:
-    virtual bool IsEmitter() // Stub::ReturnTrue 0x004137C0
+    virtual bool IsEmitter() // folded return true 0x004137C0
     {
         return true;
     }
-    virtual ObjectNodeBlueprint *GetEmitterBlueprint() // Stub::ReturnThis 0x0079AF30
+    virtual ObjectNodeBlueprint *GetEmitterBlueprint() // folded return this 0x0079AF30
     {
         return this;
     }

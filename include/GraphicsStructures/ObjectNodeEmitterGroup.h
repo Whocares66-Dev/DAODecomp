@@ -26,11 +26,11 @@ class ObjectNodeEmitterGroup : public ObjectNode, public Graphics::IRenderableNo
                            ObjectNodeBlueprint *blueprint);  // 0x0053D7F0
     virtual ~ObjectNodeEmitterGroup();                       // 0x0053D9B0
     virtual void *GetName();                                 // 0x005B0F00
-    virtual Graphics::IRenderableNode *vf2C();               // Stub::GetThisPlus_0x180_OrNull
-    virtual int GetKind() { return 22; }                                   // Stub::ReturnTwentyTwo
-    virtual void CollectResourceFootprint(void *);           // Stub::NoOp_4
-    virtual bool vf84(void *);                               // 33, Stub::ReturnFalse_4
-    virtual bool vf88(void *);                               // 34, Stub::ReturnFalse_4
+    virtual Graphics::IRenderableNode *vf2C();               // folded get this plus 0x180 or null
+    virtual int GetKind() { return 22; }                                   // folded return twenty two
+    virtual void CollectResourceFootprint(void *);           // folded no-op (ret 4)
+    virtual bool vf84(void *);                               // 33, folded return false 4
+    virtual bool vf88(void *);                               // 34, folded return false 4
     virtual void GetMemoryFootprint(int *bytes, int *extra); // 0x0053D4E0
     virtual float *GetWorldMatrix();                         // 0x0055B430
     virtual float *GetModelWorldMatrix();                    // 0x005B0EE0

@@ -12,10 +12,10 @@ class ObjectNode;
 // NodeAttachDependency), read from the exe: vftable 0x00AF832C, 0x2C bytes. The
 // constructor 0x00542CE0 stores the vftable, zeroes target and targetNode,
 // builds targetNodeName with ECString's default constructor (0x004C0D90) and
-// clears appliedThisFrame. Slots 5 and 6 are type queries, Stub::ReturnFalse
+// clears appliedThisFrame. Slots 5 and 6 are type queries, folded return false
 // here: NodeAttachDependency answers true to slot 5 only,
 // ObjectAttachDependency to both (names INFERRED). Slots 7 and 8 are
-// Stub::NoOp, which takes no argument (a plain ret).
+// folded no op, which takes no argument (a plain ret).
 class Dependency : public Graphics::IMemoryFootprint
 {
   public:
@@ -26,10 +26,10 @@ class Dependency : public Graphics::IMemoryFootprint
                                                                  // 0x00542F20: no argument)
     virtual void SetTarget(void *target);                        // slot 3, 0x00568C40 (ret 4)
     virtual bool Update() = 0;         // slot 4 (NodeAttachDependency 0x00568CF0: mov al,1; ret)
-    virtual bool IsAttachment();       // slot 5, Stub::ReturnFalse
-    virtual bool IsObjectAttachment(); // slot 6, Stub::ReturnFalse
-    virtual void OnAttached();         // slot 7, Stub::NoOp
-    virtual void OnDetached();         // slot 8, Stub::NoOp
+    virtual bool IsAttachment();       // slot 5, folded return false
+    virtual bool IsObjectAttachment(); // slot 6, folded return false
+    virtual void OnAttached();         // slot 7, folded no op
+    virtual void OnDetached();         // slot 8, folded no op
     void Initialize(void *target, void *node,
                     const ECBase::ECString *nodeName); // 0x00568BB0
     void Clear();                                      // 0x00568C00
@@ -62,11 +62,11 @@ class ObjectAttachDependency : public Dependency
     virtual bool IsAttachment()
     {
         return true;
-    } // slot 5, Stub::ReturnTrue
+    } // slot 5, folded return true
     virtual bool IsObjectAttachment()
     {
         return true;
-    } // slot 6, Stub::ReturnTrue
+    } // slot 6, folded return true
     virtual void OnAttached(); // slot 7, 0x00568C90
     virtual void OnDetached(); // slot 8, 0x00568CB0
     void SetOffsetTranslation(
