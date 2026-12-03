@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHa /Gy /GF /MT /GR
 #include "CLCDBitmap.h"
 #include "CLCDCollection.h"
-#include "lgLcdConnectContextW.h"
+#include "lgLcdConnectContextExW.h"
 
 #include <new>
 
@@ -9,7 +9,7 @@
 // collection.
 // From src/ThirdParty_LogitechLCD/0x008980A0_FUN_008980A0.cpp
 // FUNCTION: 0x008980A0
-CLCDBitmap *CLCDCollection::FUN_008980A0(int w, int h)
+CLCDBitmap *CLCDCollection::AddBitmap(int w, int h)
 {
     CLCDBitmap *bmp = new CLCDBitmap;
     bmp->Initialize();
@@ -24,7 +24,7 @@ CLCDBitmap *CLCDCollection::FUN_008980A0(int w, int h)
 struct LcdFunctions
 {
     void *unk0[4];
-    unsigned long(__stdcall *connectW)(lgLcdConnectContextW *);
+    unsigned long(__stdcall *connectExW)(lgLcdConnectContextExW *);
 };
 
 extern int g_lcdInitialized;
@@ -34,11 +34,11 @@ extern LcdFunctions *g_lcdFunctions;
 // initialized.
 // From src/ThirdParty_LogitechLCD/0x00908FC5_FUN_00908FC5.cpp
 // FUNCTION: 0x00908FC5
-unsigned long __stdcall lgLcdConnectW(lgLcdConnectContextW *context)
+unsigned long __stdcall lgLcdConnectExW(lgLcdConnectContextExW *context)
 {
     if (!g_lcdInitialized)
         return 0x426;
 
     LcdFunctions *table = g_lcdFunctions;
-    return table->connectW(context);
+    return table->connectExW(context);
 }

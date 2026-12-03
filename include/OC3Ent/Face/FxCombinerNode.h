@@ -18,8 +18,9 @@ namespace Face
 class FxCombinerNode : public FxFaceGraphNode
 {
   public:
-    static FxObject *Create();        // 0x00A152C0
-    virtual FxFaceGraphNode *Clone(); // 0x00A15220
+    static FxClass *ConstructClassDesc(); // 0x00A15320
+    static FxObject *Create();            // 0x00A152C0
+    virtual FxFaceGraphNode *Clone();     // 0x00A15220
     FxCombinerNode()
     {
     }

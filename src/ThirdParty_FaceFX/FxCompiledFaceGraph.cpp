@@ -101,8 +101,6 @@ template <> __forceinline FxArray<float>::~FxArray()
 
 extern const FxCompiledNodeType g_fxCompiledNodeTypes[9];
 
-FxArchive &FUN_00A118E0(FxArchive &, FxArray<float> &);
-
 // FUNCTION: 0x00A09440
 void __fastcall InitializeCompiledHashBucket(FxCompiledHashBucket *bucket)
 {
@@ -142,7 +140,7 @@ unsigned int FxCompiledFaceGraphHash::CountNonEmpty() const
 FxArchive &FUN_00A1A880(FxArchive &archive, FxCompiledFaceGraphLink &link)
 {
     unsigned int count = link.linkFnType;
-    FUN_00A118E0(archive.operator<<(link.nodeIndex).operator<<(count), link.params);
+    FxLinkFnParameters::Serialize(archive.operator<<(link.nodeIndex).operator<<(count), link.params);
     link.linkFnType = count;
     if (count == 0)
     {
@@ -590,6 +588,24 @@ void FxCompiledFaceGraph::Compile(FxFaceGraph *graph)
 
         PTR_NoOp_00C1C088(this, graph);
     }
+}
+
+void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end);
+
+// Folded with FxArray<...>::FxArray at 0x00A09440.
+FxCompiledHashBucket::FxCompiledHashBucket() : data(0), capacity(0), count(0)
+{
+}
+
+// Folded with FxArray<FxArchive::ClassVersion>::~FxArray at 0x00A09450.
+FxCompiledHashBucket::~FxCompiledHashBucket()
+{
+    FUN_00A1AB10(reinterpret_cast<FxArchive::ClassVersion *>(data),
+                 reinterpret_cast<FxArchive::ClassVersion *>(data + count));
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
 }
 
 } // namespace Face

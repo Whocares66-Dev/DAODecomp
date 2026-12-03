@@ -27,7 +27,6 @@ extern FxClass *g_fxNamedObjectClass;
 FxObject *FUN_00A171C0();
 
 FxClass *g_fxAnimCurveClass;
-FxClass *CreateFxAnimCurveClass();
 
 // FUNCTION: 0x00A16800
 template <> FxArray<FxAnimCurve::Key>::FxArray(unsigned length) : FxArrayStorage<FxAnimCurve::Key>(length)
@@ -147,7 +146,7 @@ FxObject *FUN_00A171C0()
 }
 
 // FUNCTION: 0x00A17230
-FxClass *CreateFxAnimCurveClass()
+FxClass *FxAnimCurve::ConstructClassDesc()
 {
     return new FxClass("FxAnimCurve", 1,
                        g_fxNamedObjectClass ? g_fxNamedObjectClass
@@ -160,7 +159,7 @@ FxClass *FxAnimCurve::vf00()
 {
     FxClass *type = g_fxAnimCurveClass;
     if (!type)
-        g_fxAnimCurveClass = type = CreateFxAnimCurveClass();
+        g_fxAnimCurveClass = type = FxAnimCurve::ConstructClassDesc();
     return type;
 }
 
@@ -169,7 +168,7 @@ void FxAnimCurve::vf04()
 {
     FxClass *type = g_fxAnimCurveClass;
     if (!type)
-        g_fxAnimCurveClass = type = CreateFxAnimCurveClass();
+        g_fxAnimCurveClass = type = FxAnimCurve::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

@@ -1,6 +1,22 @@
 #include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxMemoryAllocationPolicy.h"
+#include "OC3Ent/Face/FxObject.h"
+#include "OC3Ent/Face/FxRefObject.h"
+#include "OC3Ent/Face/FxNamedObject.h"
+#include "OC3Ent/Face/FxBone.h"
+#include "OC3Ent/Face/FxFaceGraphNode.h"
+#include "OC3Ent/Face/FxFaceGraphNodeUserProperty.h"
+#include "OC3Ent/Face/FxFaceGraphNodeLink.h"
+#include "OC3Ent/Face/FxCombinerNode.h"
+#include "OC3Ent/Face/FxCurrentTimeNode.h"
+#include "OC3Ent/Face/FxDeltaNode.h"
+#include "OC3Ent/Face/FxGenericTargetNode.h"
+#include "OC3Ent/Face/FxMorphTargetNode.h"
+#include "OC3Ent/Face/FxEmotionsWeightNode.h"
+#include "OC3Ent/Face/FxFaceGraph.h"
+#include "OC3Ent/Face/FxAnimCurve.h"
+#include "OC3Ent/Face/FxPhonemeMap.h"
 
 namespace OC3Ent
 {
@@ -14,39 +30,24 @@ void FUN_00A12450();
 void FUN_00A0E830();
 void FUN_00A0A210();
 extern FxClass *g_fxObjectClass;
-FxClass *FUN_00A12A70();
 extern FxClass *g_fxRefObjectClass;
-FxClass *FUN_00A17CB0();
 extern FxClass *g_fxRefStringClass;
 FxClass *FUN_00A10030();
 extern FxClass *g_fxNamedObjectClass;
-FxClass *FUN_00A12DC0();
 extern FxClass *g_fxBoneClass;
-FxClass *FUN_00A14A50();
 extern FxClass *g_fxFaceGraphNodeClass;
-FxClass *FUN_00A13DB0();
 extern FxClass *g_fxFaceGraphNodeUserPropertyClass;
-FxClass *FUN_00A13CE0();
 extern FxClass *g_fxFaceGraphNodeLinkClass;
-FxClass *FUN_00A13220();
 extern FxClass *g_fxBonePoseNodeClass;
 FxClass *FUN_00A150F0();
 extern FxClass *g_fxCombinerNodeClass;
-FxClass *FUN_00A15320();
 extern FxClass *g_fxCurrentTimeNodeClass;
-FxClass *FUN_00A185D0();
 extern FxClass *g_fxDeltaNodeClass;
-FxClass *FUN_00A17AA0();
 extern FxClass *g_fxGenericTargetNodeClass;
-FxClass *FUN_00A15510();
 extern FxClass *g_fxMorphTargetNodeClass;
-FxClass *FUN_00A17FD0();
 extern FxClass *g_fxEmotionsWeightNodeClass;
-FxClass *FUN_00A18400();
 extern FxClass *g_fxFaceGraphClass;
-FxClass *FUN_00A16310();
 extern FxClass *g_fxAnimCurveClass;
-FxClass *FUN_00A17230();
 extern FxClass *g_fxAnimGroupClass;
 FxClass *FUN_00A0D1A0();
 extern FxClass *g_fxAnimSetClass;
@@ -58,7 +59,6 @@ FxClass *FUN_00A0B410();
 extern FxClass *g_fxActorInstanceClass;
 FxClass *FUN_00A0B8A0();
 extern FxClass *g_fxPhonemeMapClass;
-FxClass *FUN_00A178D0();
 void FUN_00A08590();
 void FUN_00A09BB0();
 void FUN_00A0B4D0();
@@ -73,39 +73,39 @@ void FxSDKStartup(const FxMemoryAllocationPolicy *p)
     FUN_00A0DD00();
     FUN_00A09B50();
     if (!g_fxObjectClass)
-        g_fxObjectClass = FUN_00A12A70();
+        g_fxObjectClass = FxObject::ConstructClassDesc();
     if (!g_fxRefObjectClass)
-        g_fxRefObjectClass = FUN_00A17CB0();
+        g_fxRefObjectClass = FxRefObject::ConstructClassDesc();
     if (!g_fxRefStringClass)
         g_fxRefStringClass = FUN_00A10030();
     if (!g_fxNamedObjectClass)
-        g_fxNamedObjectClass = FUN_00A12DC0();
+        g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc();
     if (!g_fxBoneClass)
-        g_fxBoneClass = FUN_00A14A50();
+        g_fxBoneClass = FxBone::ConstructClassDesc();
     if (!g_fxFaceGraphNodeClass)
-        g_fxFaceGraphNodeClass = FUN_00A13DB0();
+        g_fxFaceGraphNodeClass = FxFaceGraphNode::ConstructClassDesc();
     if (!g_fxFaceGraphNodeUserPropertyClass)
-        g_fxFaceGraphNodeUserPropertyClass = FUN_00A13CE0();
+        g_fxFaceGraphNodeUserPropertyClass = FxFaceGraphNodeUserProperty::ConstructClassDesc();
     if (!g_fxFaceGraphNodeLinkClass)
-        g_fxFaceGraphNodeLinkClass = FUN_00A13220();
+        g_fxFaceGraphNodeLinkClass = FxFaceGraphNodeLink::ConstructClassDesc();
     if (!g_fxBonePoseNodeClass)
         g_fxBonePoseNodeClass = FUN_00A150F0();
     if (!g_fxCombinerNodeClass)
-        g_fxCombinerNodeClass = FUN_00A15320();
+        g_fxCombinerNodeClass = FxCombinerNode::ConstructClassDesc();
     if (!g_fxCurrentTimeNodeClass)
-        g_fxCurrentTimeNodeClass = FUN_00A185D0();
+        g_fxCurrentTimeNodeClass = FxCurrentTimeNode::ConstructClassDesc();
     if (!g_fxDeltaNodeClass)
-        g_fxDeltaNodeClass = FUN_00A17AA0();
+        g_fxDeltaNodeClass = FxDeltaNode::ConstructClassDesc();
     if (!g_fxGenericTargetNodeClass)
-        g_fxGenericTargetNodeClass = FUN_00A15510();
+        g_fxGenericTargetNodeClass = FxGenericTargetNode::ConstructClassDesc();
     if (!g_fxMorphTargetNodeClass)
-        g_fxMorphTargetNodeClass = FUN_00A17FD0();
+        g_fxMorphTargetNodeClass = FxMorphTargetNode::ConstructClassDesc();
     if (!g_fxEmotionsWeightNodeClass)
-        g_fxEmotionsWeightNodeClass = FUN_00A18400();
+        g_fxEmotionsWeightNodeClass = FxEmotionsWeightNode::ConstructClassDesc();
     if (!g_fxFaceGraphClass)
-        g_fxFaceGraphClass = FUN_00A16310();
+        g_fxFaceGraphClass = FxFaceGraph::ConstructClassDesc();
     if (!g_fxAnimCurveClass)
-        g_fxAnimCurveClass = FUN_00A17230();
+        g_fxAnimCurveClass = FxAnimCurve::ConstructClassDesc();
     if (!g_fxAnimGroupClass)
         g_fxAnimGroupClass = FUN_00A0D1A0();
     if (!g_fxAnimSetClass)
@@ -117,7 +117,7 @@ void FxSDKStartup(const FxMemoryAllocationPolicy *p)
     if (!g_fxActorInstanceClass)
         g_fxActorInstanceClass = FUN_00A0B8A0();
     if (!g_fxPhonemeMapClass)
-        g_fxPhonemeMapClass = FUN_00A178D0();
+        g_fxPhonemeMapClass = FxPhonemeMap::ConstructClassDesc();
     FUN_00A12450();
     FUN_00A0E830();
     FUN_00A0A210();

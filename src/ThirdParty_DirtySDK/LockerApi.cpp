@@ -80,13 +80,12 @@ struct LockerApiRef
 };
 } // namespace DirtySDK
 
-namespace Stub
-{
-void NoOp();
-}
-
 namespace DirtySDK
 {
+static void LockerApiDefaultCallback(LockerApiRef *, int, LockerFile *, void *)
+{
+}
+
 static __forceinline LockerFile *FindLockerFile(LockerApiRef *api, int id)
 {
     for (int i = 0; i < api->directory.numFiles; ++i)
@@ -735,7 +734,7 @@ LockerApiRef *FUN_00A1D750(const char *name, void(__cdecl *callback)(LockerApiRe
                 p->filterMode = 2;
                 DirtySDK::ProtoHttpControl(p->http, 0x74696d65, 60000, 0, 0);
                 if (!callback)
-                    callback = (void(__cdecl *)(LockerApiRef *, int, LockerFile *, void *))Stub::NoOp;
+                    callback = LockerApiDefaultCallback;
                 p->eventCb = callback;
                 p->eventUser = context;
                 DirtySDK::ds_strnzcpy(p->url, name, 0x100);

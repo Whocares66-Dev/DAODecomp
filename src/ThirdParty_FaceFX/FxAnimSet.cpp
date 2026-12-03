@@ -10,7 +10,6 @@ namespace Face
 
 FxClass *g_fxAnimSetClass;
 extern FxClass *g_fxNamedObjectClass;
-FxClass *FUN_00A12DC0();
 
 // FUNCTION: 0x00A0B560
 FxAnimSet::FxAnimSet()
@@ -40,7 +39,8 @@ FxObject *FUN_00A0B680()
 FxClass *FUN_00A0B6F0()
 {
     return new FxClass("FxAnimSet", 0,
-                       g_fxNamedObjectClass ? g_fxNamedObjectClass : (g_fxNamedObjectClass = FUN_00A12DC0()),
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass
+                                            : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
                        sizeof(FxAnimSet), FUN_00A0B680);
 }
 
@@ -62,6 +62,12 @@ void FxAnimSet::vf04()
     if (!type)
         g_fxAnimSetClass = type = FUN_00A0B6F0();
     type->GetCurrentVersion();
+}
+
+// Folded with Stub::GetAddress_0xC at 0x00403C70.
+const FxAnimGroup &FxAnimSet::GetAnimGroup() const
+{
+    return animGroup;
 }
 
 } // namespace Face

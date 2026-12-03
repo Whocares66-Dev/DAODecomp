@@ -11,7 +11,6 @@ namespace Face
 
 FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node);
 
-FxArchive &SerializeLinkParameters(FxArchive &arc, FxArray<float> &values);
 int GetLinkFunctionType(const FxName &name);
 
 template <> __forceinline FxArray<float>::~FxArray()
@@ -26,10 +25,9 @@ extern FxClass *g_fxObjectClass;
 FxObject *FUN_00A131B0();
 
 FxClass *g_fxFaceGraphNodeLinkClass;
-FxClass *CreateFxFaceGraphNodeLinkClass();
 
 // FUNCTION: 0x00A118E0
-FxArchive &SerializeLinkParameters(FxArchive &archive, FxArray<float> &parameters)
+FxArchive &FxLinkFnParameters::Serialize(FxArchive &archive, FxArray<float> &parameters)
 {
     unsigned short version = archive.SerializeClassVersion("FxLinkFnParameters", 1, 1);
     parameters.Serialize(archive);
@@ -96,7 +94,7 @@ void FxFaceGraphNodeLink::Serialize(FxArchive &arc)
 {
     FxObject::Serialize(arc);
     arc.SerializeClassVersion("FxFaceGraphNodeLink", 0, 0);
-    SerializeLinkParameters(arc << nameA << nameB, list);
+    FxLinkFnParameters::Serialize(arc << nameA << nameB, list);
     linkFnType = GetLinkFunctionType(nameB);
     if (!linkFnType)
     {
@@ -124,7 +122,7 @@ FxObject *FUN_00A131B0()
 }
 
 // FUNCTION: 0x00A13220
-FxClass *CreateFxFaceGraphNodeLinkClass()
+FxClass *FxFaceGraphNodeLink::ConstructClassDesc()
 {
     return new FxClass("FxFaceGraphNodeLink", 0,
                        g_fxObjectClass ? g_fxObjectClass : (g_fxObjectClass = FxObject::ConstructClassDesc()),
@@ -136,7 +134,7 @@ FxClass *FxFaceGraphNodeLink::vf00()
 {
     FxClass *type = g_fxFaceGraphNodeLinkClass;
     if (!type)
-        g_fxFaceGraphNodeLinkClass = type = CreateFxFaceGraphNodeLinkClass();
+        g_fxFaceGraphNodeLinkClass = type = FxFaceGraphNodeLink::ConstructClassDesc();
     return type;
 }
 
@@ -145,7 +143,7 @@ void FxFaceGraphNodeLink::vf04()
 {
     FxClass *type = g_fxFaceGraphNodeLinkClass;
     if (!type)
-        g_fxFaceGraphNodeLinkClass = type = CreateFxFaceGraphNodeLinkClass();
+        g_fxFaceGraphNodeLinkClass = type = FxFaceGraphNodeLink::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

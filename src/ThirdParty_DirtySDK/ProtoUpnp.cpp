@@ -83,14 +83,6 @@ ProtoUpnpRef *g_protoUpnp;
 
 char g_protoUpnpScratchBuf[16];
 
-unsigned char *XmlFind(unsigned char *, const char *);
-
-unsigned char *XmlNext(unsigned char *);
-
-unsigned char *XmlSkip(unsigned char *);
-
-int XmlContentGetString(unsigned char *, char *, int, const char *);
-
 unsigned char *ds_stristr(unsigned char *, unsigned char *);
 
 int ds_strnicmp(const char *, const char *, unsigned int);
@@ -317,56 +309,57 @@ static int ProtoUpnpCheckResponse(ProtoUpnpRef *ref)
 int ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref)
 {
     char *p = (char *)ref;
-    unsigned char *service;
+    const char *service;
     Buffer a, b, c;
     char *x = (char *)&a;
     char *y = (char *)&b;
     char *z = (char *)&c;
-    unsigned char *xml = (unsigned char *)(p + 0xf49);
-    unsigned char *node = XmlFind(xml, "root.URLBase");
+    const char *xml = p + 0xf49;
+    const char *node = XmlFind(xml, "root.URLBase");
     if (node)
-        XmlContentGetString(node, p + 0xb0, 0x40, "");
+        XmlContentGetString(node, (unsigned char *)(p + 0xb0), 0x40, (const unsigned char *)"");
     node = XmlFind(xml, "root.device");
     while (node)
     {
-        unsigned char *type = XmlFind(node, ".deviceType");
-        XmlContentGetString(type, x, 0x50, "");
+        const char *type = XmlFind(node, ".deviceType");
+        XmlContentGetString(type, (unsigned char *)x, 0x50, (const unsigned char *)"");
         if (ds_stristr((unsigned char *)x, (unsigned char *)"WANConnectionDevice"))
         {
             memset(p + 0xf0, 0, 0x40);
-            unsigned char *v = XmlFind(type, "UDN");
+            const char *v = XmlFind(type, "UDN");
             if (v)
-                XmlContentGetString(v, p + 0xf0, 0x40, "");
+                XmlContentGetString(v, (unsigned char *)(p + 0xf0), 0x40, (const unsigned char *)"");
             memset(x, 0, 0x50);
             v = XmlFind(type, "manufacturer");
             if (v)
-                XmlContentGetString(v, x, 0x50, "");
+                XmlContentGetString(v, (unsigned char *)x, 0x50, (const unsigned char *)"");
             memset(y, 0, 0x50);
             v = XmlFind(type, "modelName");
             if (v)
-                XmlContentGetString(v, y, 0x50, "");
+                XmlContentGetString(v, (unsigned char *)y, 0x50, (const unsigned char *)"");
             memset(z, 0, 0x50);
             v = XmlFind(type, "modelNumber");
             if (v)
-                XmlContentGetString(v, z, 0x50, "");
+                XmlContentGetString(v, (unsigned char *)z, 0x50, (const unsigned char *)"");
             ds_snzprintf(p + 0x130, 0x7f, "%s %s %s", x, y, z);
             break;
         }
-        unsigned char *next = XmlFind(node, ".deviceList.device");
+        const char *next = XmlFind(node, ".deviceList.device");
         if (!next)
-            next = XmlSkip(node);
+            next = (const char *)XmlSkip((unsigned char *)node);
         node = next;
     }
-    for (service = XmlFind(node, ".serviceList.service"); service; service = XmlNext(service))
+    for (service = XmlFind(node, ".serviceList.service"); service;
+         service = (const char *)XmlNext((unsigned char *)service))
     {
         memset(y, 0, 0x50);
-        unsigned char *v = XmlFind(service, ".serviceType");
-        if (v && XmlContentGetString(v, y, 0x50, "") >= 0 &&
+        const char *v = XmlFind(service, ".serviceType");
+        if (v && XmlContentGetString(v, (unsigned char *)y, 0x50, (const unsigned char *)"") >= 0 &&
             ds_stristr((unsigned char *)y, (unsigned char *)"connection"))
         {
             memset(x, 0, 0x50);
             v = XmlFind(service, ".controlURL");
-            if (v && XmlContentGetString(v, x, 0x50, "") >= 0)
+            if (v && XmlContentGetString(v, (unsigned char *)x, 0x50, (const unsigned char *)"") >= 0)
             {
                 char *entry = p + 0x1e4 + *(int *)(p + 0x1e0) * 0x140;
                 char *dst = entry + 0xc0;
@@ -377,7 +370,7 @@ int ProtoUpnpParseDeviceDescription(ProtoUpnpRef *ref)
                 memset(x, 0, 0x50);
                 v = XmlFind(service, ".SCPDURL");
                 if (v)
-                    XmlContentGetString(v, x, 0x50, "");
+                    XmlContentGetString(v, (unsigned char *)x, 0x50, (const unsigned char *)"");
                 dst = entry + 0x40;
                 memset(dst, 0, 0x80);
                 if (ds_strnicmp(x, "http", 4))

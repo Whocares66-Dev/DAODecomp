@@ -1,15 +1,15 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxNullLinkFn.h"
 
-namespace Stub
-{
-OC3Ent::Face::FxObject *ReturnZero();
-}
-
 namespace OC3Ent
 {
 namespace Face
 {
+
+static FxObject *ReturnNullObject()
+{
+    return 0;
+}
 
 extern FxClass *g_fxLinkFnClass;
 FxClass *CreateFxLinkFnClass();
@@ -21,7 +21,7 @@ FxClass *CreateFxNullLinkFnClass();
 FxClass *CreateFxNullLinkFnClass()
 {
     return new FxClass("FxNullLinkFn", 0, g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
-                       sizeof(FxNullLinkFn), Stub::ReturnZero);
+                       sizeof(FxNullLinkFn), ReturnNullObject);
 }
 
 // FUNCTION: 0x00A10D90
@@ -68,6 +68,23 @@ FxNullLinkFn::FxNullLinkFn(const char *name) : description(" This link function 
 }
 
 // FUNCTION: 0x00A11A70 OC3Ent::Face::FxNullLinkFn::`scalar deleting destructor'
+
+// Folded with FxClampedLinearLinkFn::vf10 at 0x00A11390.
+const FxString &FxNullLinkFn::vf10() const
+{
+    return description;
+}
+
+// Folded with Stub::GetDword_0x38 at 0x00870300.
+unsigned int FxNullLinkFn::vf14()
+{
+    return extraParams.count;
+}
+
+int FxNullLinkFn::vf20()
+{
+    return 0;
+}
 
 } // namespace Face
 } // namespace OC3Ent

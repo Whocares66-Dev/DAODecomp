@@ -18,6 +18,7 @@ namespace Face
 class FxEmotionsWeightNode : public FxGenericTargetNode
 {
   public:
+    static FxClass *ConstructClassDesc();          // 0x00A18400
     virtual void vfunction6(FxFaceGraphNode *dst); // 0x00A180A0
     virtual FxFaceGraphNode *Clone();              // 0x00A18320
     FxEmotionsWeightNode();                        // 0x00A18100

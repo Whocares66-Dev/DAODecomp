@@ -10,6 +10,7 @@
 #include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
 #include "OC3Ent/Face/FxUnknown_00A09060.h"
+#include "OC3Ent/Face/FxLinkFn.h"
 #include <new>
 #include <intrin.h>
 
@@ -20,16 +21,9 @@ namespace OC3Ent
 namespace Face
 {
 
-class FxLinkFn;
-
-template <> __forceinline FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve)
+template <>
+__forceinline FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve) : FxArrayStorage<FxAnim::NamedValue>(reserve)
 {
-    if (reserve == 0)
-        data = 0;
-    else
-        data = static_cast<FxAnim::NamedValue *>(FxAlloc(reserve * sizeof(*data)));
-    capacity = reserve;
-    count = 0;
 }
 
 template <class T> static __forceinline void ConstructInline(T *destination, const T &source)
@@ -386,6 +380,31 @@ template <> void FxArray<FxAnim::NamedValue>::Clear()
     capacity = 0;
 }
 
+// Folded with FxArray<FxAnim::NamedValue>::Clear at 0x00A0CCF0.
+FxArrayStorage<FxAnimBoneWeight>::~FxArrayStorage()
+{
+    FxAnimBoneWeight *end = data + count;
+    for (FxAnimBoneWeight *entry = data; entry != end; ++entry)
+        if (entry)
+            entry->name.~FxName();
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+// FUNCTION: 0x00A0CD40
+template <> FxArray<FxAnimBoneWeight>::FxArray(const FxArray &other) : FxArrayStorage<FxAnimBoneWeight>(&other)
+{
+    for (; count < other.count;)
+    {
+        const FxAnimBoneWeight *s = other.data + count;
+        FxAnimBoneWeight *d = data + count;
+        new (d) FxAnimBoneWeight(*s);
+        ++count;
+    }
+}
+
 static __forceinline void SerializeBoneWeight(FxArchive &archive, FxAnim::NamedValue &bone)
 {
     archive.SerializeClassVersion("FxAnimBoneWeight", 1, 0);
@@ -433,7 +452,6 @@ template <> FxArchive &FxArray<FxAnim::NamedValue>::Serialize(FxArchive &archive
 // FUNCTION: 0x00A0D010
 template <> inline FxArray<FxAnim::NamedValue>::~FxArray()
 {
-    Clear();
 }
 
 // FUNCTION: 0x00A0D6C0
@@ -722,13 +740,23 @@ template <> void FxArray<unsigned int>::Reserve(unsigned length)
     ReserveWordArray(*this, length);
 }
 
-// The executable folds these two pointer-sized element instantiations.
+// The executable folds these pointer-sized element instantiations with 0x00A10B20.
 template <> void FxArray<FxLinkFn *>::Reserve(unsigned length)
 {
     ReserveWordArray(*this, length);
 }
 
 template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::Reserve(unsigned length)
+{
+    ReserveWordArray(*this, length);
+}
+
+template <> void FxArray<FxClass *>::Reserve(unsigned length)
+{
+    ReserveWordArray(*this, length);
+}
+
+template <> void FxArray<FxObject *>::Reserve(unsigned length)
 {
     ReserveWordArray(*this, length);
 }
@@ -767,6 +795,108 @@ template <> FxArchive &FxArray<unsigned int>::Serialize(FxArchive &input)
         count = length;
     }
     return input;
+}
+
+// Folded with FxArray<unsigned int>::Serialize at 0x00A10B90.
+template <> FxArchive &FxArray<float>::Serialize(FxArchive &input)
+{
+    FxArchive *archive = &input;
+    if (archive->GetArchiveVersion() < 1700 && archive->IsLoading())
+    {
+        unsigned version = 0;
+        archive->operator<<(reinterpret_cast<unsigned short &>(version));
+    }
+    unsigned length = count;
+    archive->operator<<(length);
+    if (archive->mode == 4)
+        goto save;
+    if (archive->mode == 2)
+        goto save;
+    if (archive->mode == 3)
+    {
+    save:
+        archive->SerializePODArray(data, length);
+        return input;
+    }
+    {
+        FxArray<unsigned int> pending(length);
+        archive->SerializePODArray(pending.data, length);
+        FxSwap(reinterpret_cast<unsigned int *&>(data), pending.data);
+        FxSwap(capacity, pending.capacity);
+        count = length;
+    }
+    return input;
+}
+
+template <> __forceinline FxArray<FxLinkFn::Param>::FxArray(unsigned int reserve)
+{
+    if (reserve == 0)
+        data = 0;
+    else
+        data = static_cast<FxLinkFn::Param *>(FxAlloc(reserve * sizeof(*data)));
+    capacity = reserve;
+    count = 0;
+}
+
+// Folded with FxArray<FxAnim::NamedValue>::Clear at 0x00A0CCF0.
+template <> FxArray<FxLinkFn::Param>::~FxArray()
+{
+    FxLinkFn::Param *end = data + count;
+    for (FxLinkFn::Param *element = data; element != end; ++element)
+        if (element)
+            element->name.~FxName();
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+// Folded with FxArray<FxAnim::NamedValue>::Reserve at 0x00A108E0.
+template <> void FxArray<FxLinkFn::Param>::Reserve(unsigned n)
+{
+    if (n > capacity)
+    {
+        FxArray temp(n);
+        while (temp.count < count)
+        {
+            const FxLinkFn::Param *source = data + temp.count;
+            FxLinkFn::Param *destination = temp.data + temp.count;
+            new (destination) FxLinkFn::Param(*source);
+            ++temp.count;
+        }
+        FxSwap(data, temp.data);
+        FxSwap(capacity, temp.capacity);
+        FxSwap(count, temp.count);
+    }
+}
+
+// Folded with FxArray<FxAnim::NamedValue>::PushBack at 0x00A109D0.
+template <> void FxArray<FxLinkFn::Param>::PushBack(const FxLinkFn::Param &value)
+{
+    if (count >= capacity)
+    {
+        unsigned newCapacity = capacity == 0 ? 1 : capacity * 2;
+        FxArray temp(newCapacity);
+        while (temp.count < count)
+        {
+            const FxLinkFn::Param *source = data + temp.count;
+            FxLinkFn::Param *destination = temp.data + temp.count;
+            new (destination) FxLinkFn::Param(*source);
+            ++temp.count;
+        }
+        CopyConstructNamedValue(reinterpret_cast<FxAnim::NamedValue *>(temp.data + temp.count),
+                                reinterpret_cast<const FxAnim::NamedValue &>(value));
+        ++temp.count;
+        FxSwap(data, temp.data);
+        FxSwap(capacity, temp.capacity);
+        FxSwap(count, temp.count);
+    }
+    else
+    {
+        CopyConstructNamedValue(reinterpret_cast<FxAnim::NamedValue *>(data + count),
+                                reinterpret_cast<const FxAnim::NamedValue &>(value));
+        ++count;
+    }
 }
 
 // FUNCTION: 0x00A133A0
@@ -957,31 +1087,51 @@ template <> __forceinline FxArray<FxUnknown_00A09060::Entry>::~FxArray()
     capacity = 0;
 }
 
+static __forceinline void PushBackHashEntry(FxArray<FxUnknown_00A09060::Entry> &array,
+                                            const FxUnknown_00A09060::Entry &entry)
+{
+    if (array.count >= array.capacity)
+    {
+        unsigned length = array.capacity == 0 ? 1 : array.capacity * 2;
+        FxArray<FxUnknown_00A09060::Entry> replacement(length);
+        while (replacement.count < array.count)
+        {
+            ConstructInline(replacement.data + replacement.count, array.data[replacement.count]);
+            ++replacement.count;
+        }
+        ConstructInternedNameEntry(replacement.data + replacement.count, &entry);
+        ++replacement.count;
+        FxSwap(array.data, replacement.data);
+        FxSwap(array.capacity, replacement.capacity);
+        FxSwap(array.count, replacement.count);
+    }
+    else
+    {
+        ConstructInternedNameEntry(array.data + array.count, &entry);
+        ++array.count;
+    }
+}
+
 // Appends an interned name entry. The executable folds this specialization
 // with the corresponding graph hash bucket appends.
 // FUNCTION: 0x00A15D40
 template <> void FxArray<FxUnknown_00A09060::Entry>::PushBack(const FxUnknown_00A09060::Entry &entry)
 {
-    if (count >= capacity)
-    {
-        unsigned length = capacity == 0 ? 1 : capacity * 2;
-        FxArray replacement(length);
-        while (replacement.count < count)
-        {
-            ConstructInline(replacement.data + replacement.count, data[replacement.count]);
-            ++replacement.count;
-        }
-        ConstructInternedNameEntry(replacement.data + replacement.count, &entry);
-        ++replacement.count;
-        FxSwap(data, replacement.data);
-        FxSwap(capacity, replacement.capacity);
-        FxSwap(count, replacement.count);
-    }
-    else
-    {
-        ConstructInternedNameEntry(data + count, &entry);
-        ++count;
-    }
+    PushBackHashEntry(*this, entry);
+}
+
+// Folded with FxArray<FxUnknown_00A09060::Entry>::PushBack at 0x00A15D40.
+void FxCompiledHashBucket::PushBack(const FxCompiledHashEntry &entry)
+{
+    PushBackHashEntry(*reinterpret_cast<FxArray<FxUnknown_00A09060::Entry> *>(this),
+                      reinterpret_cast<const FxUnknown_00A09060::Entry &>(entry));
+}
+
+// Folded with FxArray<FxUnknown_00A09060::Entry>::PushBack at 0x00A15D40.
+template <> void FxArray<FxFaceGraphNodeHashEntry>::PushBack(const FxFaceGraphNodeHashEntry &entry)
+{
+    PushBackHashEntry(*reinterpret_cast<FxArray<FxUnknown_00A09060::Entry> *>(this),
+                      reinterpret_cast<const FxUnknown_00A09060::Entry &>(entry));
 }
 
 // Folded with the ClassVersion entry destruction loop at 0x00A1AB10.

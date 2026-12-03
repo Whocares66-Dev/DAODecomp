@@ -4,15 +4,15 @@
 #include <intrin.h>
 #include <new>
 
-namespace Stub
-{
-OC3Ent::Face::FxObject *ReturnZero();
-}
-
 namespace OC3Ent
 {
 namespace Face
 {
+
+static FxObject *ReturnNullObject()
+{
+    return 0;
+}
 
 template <> __forceinline FxArray<FxFaceGraphNodeLink>::FxArray(unsigned int reserve)
 {
@@ -137,7 +137,7 @@ FxClass *FxFaceGraphNode::ConstructClassDesc()
     return new FxClass("FxFaceGraphNode", 2,
                        g_fxNamedObjectClass ? g_fxNamedObjectClass
                                             : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
-                       sizeof(FxFaceGraphNode), Stub::ReturnZero);
+                       sizeof(FxFaceGraphNode), ReturnNullObject);
 }
 
 // FUNCTION: 0x00A13E40
@@ -501,6 +501,12 @@ template <> void FxArray<FxFaceGraphNodeUserProperty>::Reserve(unsigned int n)
         FxSwap(capacity, pending.capacity);
         FxSwap(count, pending.count);
     }
+}
+
+// Folded with Stub::GetDword_0x40 at 0x00875210.
+unsigned int FxFaceGraphNode::GetNumUserProperties() const
+{
+    return userProperties.count;
 }
 
 } // namespace Face

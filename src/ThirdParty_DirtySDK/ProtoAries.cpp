@@ -26,7 +26,7 @@ struct ProtoAriesRef
     int lprt;
     char name[64];
     int state;
-    unsigned int unk64;
+    unsigned int nextKeepAlive;
     int recvMax;
     int sendLen;
     int sendOff;
@@ -202,7 +202,7 @@ void __cdecl ProtoAriesUpdate(ProtoAriesRef *ref)
     if (ref->state == 4 && ref->sendLen > 0)
     {
         ref->state = 2;
-        ref->unk64 = 0;
+        ref->nextKeepAlive = 0;
     }
 
     if (ref->state == 1)
@@ -225,7 +225,7 @@ void __cdecl ProtoAriesUpdate(ProtoAriesRef *ref)
 
     if (ref->state == 2)
     {
-        if (NetTick() > ref->unk64)
+        if (NetTick() > ref->nextKeepAlive)
         {
             if (ref->ssl != 0)
             {
@@ -243,7 +243,7 @@ void __cdecl ProtoAriesUpdate(ProtoAriesRef *ref)
             {
                 return;
             }
-            ref->unk64 = NetTick() + 30000;
+            ref->nextKeepAlive = NetTick() + 30000;
             ProtoAriesSecureInit(&ref->secureState, 0);
         }
 
@@ -473,7 +473,7 @@ int ProtoAriesConnect(ProtoAriesRef *ref, const char *name, unsigned int addr, i
     else
         memset(ref->name, 0, 64);
     ref->state = 2;
-    ref->unk64 = 0;
+    ref->nextKeepAlive = 0;
     ref->secure = 0;
     if (ref->sendTicket)
     {

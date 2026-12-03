@@ -13,7 +13,6 @@ extern const double DAT_00B57368;
 
 FxClass *g_fxAnimClass;
 extern FxClass *g_fxNamedObjectClass;
-FxClass *FUN_00A12DC0();
 
 void ConstructAtFxAnimCurve(FxAnimCurve *curve);
 
@@ -320,7 +319,8 @@ FxObject *FUN_00A0D810()
 FxClass *FUN_00A0D880()
 {
     return new FxClass("FxAnim", 6,
-                       g_fxNamedObjectClass ? g_fxNamedObjectClass : (g_fxNamedObjectClass = FUN_00A12DC0()),
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass
+                                            : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
                        sizeof(FxAnim), FUN_00A0D810);
 }
 

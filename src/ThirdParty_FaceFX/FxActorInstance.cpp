@@ -10,9 +10,11 @@ namespace Face
 
 FxClass *g_fxActorInstanceClass;
 extern FxClass *g_fxNamedObjectClass;
-FxClass *FUN_00A12DC0();
 
-FxObject *Stub_ReturnZero();
+static FxObject *ReturnNullObject()
+{
+    return 0;
+}
 
 static __forceinline bool EqualNames(FxName &name, const FxName &other)
 {
@@ -157,8 +159,9 @@ FxActorInstancePlaybackState::FxActorInstancePlaybackState()
 FxClass *FUN_00A0B8A0()
 {
     return new FxClass("FxActorInstance", 0,
-                       g_fxNamedObjectClass ? g_fxNamedObjectClass : (g_fxNamedObjectClass = FUN_00A12DC0()),
-                       sizeof(FxActorInstance), Stub_ReturnZero);
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass
+                                            : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
+                       sizeof(FxActorInstance), ReturnNullObject);
 }
 
 // FUNCTION: 0x00A0B930
@@ -678,6 +681,16 @@ void FxCompiledFaceGraph::Update(float time, FxArray<FxChannelNodeState> *states
         stateAt(states, idx).startValue = node.finalValue;
     }
     *updated = true;
+}
+
+// Folded with Stub::NoOp at 0x005BDCF0.
+void FxActorInstance::vf10()
+{
+}
+
+// Folded with Stub::NoOp at 0x005BDCF0.
+void FxActorInstance::vf14()
+{
 }
 
 } // namespace Face

@@ -2,7 +2,9 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxFaceGraph.h"
 #include "OC3Ent/Face/FxArchive.h"
+#include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include <new>
+#include <string.h>
 
 bool FUN_00A08DE0(OC3Ent::Face::FxString &value, const char *text);
 
@@ -67,7 +69,6 @@ extern FxClass *g_fxObjectClass;
 FxObject *FUN_00A162A0();
 
 FxClass *g_fxFaceGraphClass;
-FxClass *CreateFxFaceGraphClass();
 
 // FUNCTION: 0x00A15690
 int FxFaceGraph::FindNodeTypeIndex(FxClass *key)
@@ -239,7 +240,7 @@ FxObject *FUN_00A162A0()
 }
 
 // FUNCTION: 0x00A16310
-FxClass *CreateFxFaceGraphClass()
+FxClass *FxFaceGraph::ConstructClassDesc()
 {
     return new FxClass("FxFaceGraph", 1,
                        g_fxObjectClass ? g_fxObjectClass : (g_fxObjectClass = FxObject::ConstructClassDesc()),
@@ -374,7 +375,7 @@ FxClass *FxFaceGraph::vf00()
 {
     FxClass *type = g_fxFaceGraphClass;
     if (!type)
-        g_fxFaceGraphClass = type = CreateFxFaceGraphClass();
+        g_fxFaceGraphClass = type = FxFaceGraph::ConstructClassDesc();
     return type;
 }
 
@@ -383,7 +384,7 @@ void FxFaceGraph::vf04()
 {
     FxClass *type = g_fxFaceGraphClass;
     if (!type)
-        g_fxFaceGraphClass = type = CreateFxFaceGraphClass();
+        g_fxFaceGraphClass = type = FxFaceGraph::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 
@@ -465,6 +466,56 @@ void FxFaceGraph::Relink(bool clear)
         }
         j = 0;
     }
+}
+
+void FUN_00A1AB10(FxArchive::ClassVersion *first, FxArchive::ClassVersion *end);
+
+// Folded with FxArray<FxArchive::ClassVersion>::~FxArray at 0x00A09450.
+template <> FxArray<FxFaceGraphNodeHashEntry>::~FxArray()
+{
+    FUN_00A1AB10(reinterpret_cast<FxArchive::ClassVersion *>(data),
+                 reinterpret_cast<FxArchive::ClassVersion *>(data + count));
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
+}
+
+// Folded with FxCompiledFaceGraphHash::Insert at 0x00A16010.
+bool FxFaceGraphNodeHash::Insert(const char *text, FxFaceGraphNode **slot)
+{
+    unsigned hash = 0x1505;
+    unsigned len = strlen(text);
+    for (unsigned i = 0; i < len; ++i)
+        hash = hash * 33 + text[i];
+    FxArray<FxFaceGraphNodeHashEntry> &bucket = buckets[hash & 0x7ff];
+    FxFaceGraphNodeHashEntry *p = bucket.data;
+    FxFaceGraphNodeHashEntry *end = p + bucket.count;
+    for (;;)
+    {
+        if (p == end)
+        {
+            if (bucket.count)
+                ++collisions;
+            ++count;
+            FxString str(text, 0xffffffff);
+            FxFaceGraphNodeHashEntry e(str, *slot);
+            bucket.PushBack(e);
+            return true;
+        }
+        if (::FUN_00A08DE0(p->name, text))
+        {
+            ++hits;
+            return false;
+        }
+        ++p;
+    }
+}
+
+// Folded with FxCompiledFaceGraphHash::~FxCompiledFaceGraphHash at 0x00A1B900.
+FxFaceGraphNodeHash::~FxFaceGraphNodeHash()
+{
+    Clear();
 }
 
 } // namespace Face

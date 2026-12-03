@@ -19,9 +19,16 @@ namespace OC3Ent
 namespace Face
 {
 class FxFaceGraphNode;
+
+struct FxLinkFnParameters
+{
+    static FxArchive &Serialize(FxArchive &archive, FxArray<float> &parameters); // 0x00A118E0
+};
+
 class FxFaceGraphNodeLink : public FxObject, public FxDataContainer
 {
   public:
+    static FxClass *ConstructClassDesc();             // 0x00A13220
     void SetNode(FxFaceGraphNode *node);              // 0x00A12EB0
     virtual void Serialize(FxArchive &arc);           // 0x00A13080
     virtual FxClass *vf00();                          // 0x00A132B0

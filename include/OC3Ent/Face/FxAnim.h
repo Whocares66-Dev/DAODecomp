@@ -23,14 +23,45 @@ namespace OC3Ent
 {
 namespace Face
 {
+struct FxAnimBoneWeight
+{
+    FxName name;
+    float value;
+};
+
+template <> struct FxArrayStorage<FxAnimBoneWeight> : public FxArrayFields<FxAnimBoneWeight>
+{
+    __forceinline FxArrayStorage()
+    {
+    }
+    explicit __forceinline FxArrayStorage(unsigned int n)
+    {
+        if (n == 0)
+            data = 0;
+        else
+            data = static_cast<FxAnimBoneWeight *>(FxAlloc(n * sizeof(*data)));
+        capacity = n;
+        count = 0;
+    }
+    explicit __forceinline FxArrayStorage(const FxArrayFields<FxAnimBoneWeight> *source)
+    {
+        unsigned int n = source->count;
+        FxAnimBoneWeight *p;
+        if (n == 0)
+            p = 0;
+        else
+            p = static_cast<FxAnimBoneWeight *>(FxAlloc(n * sizeof(*p)));
+        data = p;
+        capacity = n;
+        count = 0;
+    }
+    ~FxArrayStorage();
+};
+
 class FxAnim : public FxNamedObject, public FxDataContainer
 {
   public:
-    struct NamedValue
-    {
-        FxName name;
-        float value;
-    };
+    typedef FxAnimBoneWeight NamedValue;
 
     void FindBounds();                      // 0x00A0C7E0
     FxAnim();                               // 0x00A0D270

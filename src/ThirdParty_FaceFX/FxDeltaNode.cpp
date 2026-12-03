@@ -10,7 +10,6 @@ namespace Face
 extern FxClass *g_fxFaceGraphNodeClass;
 
 FxClass *g_fxDeltaNodeClass;
-FxClass *CreateFxDeltaNodeClass();
 
 // FUNCTION: 0x00A179A0
 FxFaceGraphNode *FxDeltaNode::Clone()
@@ -34,7 +33,7 @@ FxObject *FxDeltaNode::Create()
 }
 
 // FUNCTION: 0x00A17AA0
-FxClass *CreateFxDeltaNodeClass()
+FxClass *FxDeltaNode::ConstructClassDesc()
 {
     return new FxClass("FxDeltaNode", 0,
                        g_fxFaceGraphNodeClass ? g_fxFaceGraphNodeClass
@@ -65,7 +64,7 @@ FxClass *FxDeltaNode::vf00()
 {
     FxClass *type = g_fxDeltaNodeClass;
     if (!type)
-        g_fxDeltaNodeClass = type = CreateFxDeltaNodeClass();
+        g_fxDeltaNodeClass = type = FxDeltaNode::ConstructClassDesc();
     return type;
 }
 
@@ -74,7 +73,7 @@ void FxDeltaNode::vf04()
 {
     FxClass *type = g_fxDeltaNodeClass;
     if (!type)
-        g_fxDeltaNodeClass = type = CreateFxDeltaNodeClass();
+        g_fxDeltaNodeClass = type = FxDeltaNode::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

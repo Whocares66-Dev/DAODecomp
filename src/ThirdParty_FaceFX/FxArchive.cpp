@@ -1223,5 +1223,11 @@ FxArchive &FUN_00A1C620(FxArchive &arc, float *values)
     return arc;
 }
 
+// Folded with Stub::GetDword_0x10 at 0x0041F050.
+unsigned int FxArchive::GetArchiveVersion() const
+{
+    return version;
+}
+
 } // namespace Face
 } // namespace OC3Ent

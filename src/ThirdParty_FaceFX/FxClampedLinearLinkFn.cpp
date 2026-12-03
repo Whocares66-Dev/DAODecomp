@@ -1,15 +1,15 @@
 #include "OC3Ent/Face/FxClampedLinearLinkFn.h"
 #include "OC3Ent/Face/FxClass.h"
 
-namespace Stub
-{
-OC3Ent::Face::FxObject *ReturnZero();
-}
-
 namespace OC3Ent
 {
 namespace Face
 {
+
+static FxObject *ReturnNullObject()
+{
+    return 0;
+}
 
 extern FxClass *g_fxLinkFnClass;
 FxClass *CreateFxLinkFnClass();
@@ -22,7 +22,7 @@ FxClass *CreateFxClampedLinearLinkFnClass()
 {
     return new FxClass("FxClampedLinearLinkFn", 0,
                        g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
-                       sizeof(FxClampedLinearLinkFn), Stub::ReturnZero);
+                       sizeof(FxClampedLinearLinkFn), ReturnNullObject);
 }
 
 // FUNCTION: 0x00A11390
@@ -81,6 +81,31 @@ FxClampedLinearLinkFn::FxClampedLinearLinkFn() : description(" y = m * x ", -1)
 }
 
 // FUNCTION: 0x00A12430 OC3Ent::Face::FxClampedLinearLinkFn::`scalar deleting destructor'
+
+// Folded with Stub::GetDword_0x38 at 0x00870300.
+unsigned int FxClampedLinearLinkFn::vf14()
+{
+    return extraParams.count;
+}
+
+// Folded with FxNullLinkFn::vf18 at 0x00A111F0.
+FxString &FxClampedLinearLinkFn::vf18(unsigned int index)
+{
+    FxName *name = &extraParams.data[index].name;
+    FxString &string = name->GetAsString();
+    return string;
+}
+
+// Folded with FxNullLinkFn::vf1C at 0x00A11050.
+float FxClampedLinearLinkFn::vf1C(unsigned int index)
+{
+    return extraParams.data[index].value;
+}
+
+int FxClampedLinearLinkFn::vf20()
+{
+    return 10;
+}
 
 } // namespace Face
 } // namespace OC3Ent

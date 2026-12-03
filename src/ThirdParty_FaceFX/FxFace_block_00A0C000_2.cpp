@@ -14,40 +14,6 @@ static __forceinline bool EqualNames(FxName &name, const FxName &other)
     return *name.entry == *other.entry;
 }
 
-struct FaceFXRefEntry
-{
-    FxName ref;
-    float value;
-};
-
-// The array's storage base. Its destructor destroys the entries and frees the
-// buffer; the unwind funclet of 0x00A0CD40 jumps straight to it at 0x00A0CCF0,
-// where it folds with FxArray<FxAnim::NamedValue>::Clear (FxArray.cpp).
-struct FaceFXArrayBase
-{
-    FaceFXRefEntry *data;
-    unsigned int capacity;
-    unsigned int size;
-    __forceinline FaceFXArrayBase(unsigned int n) : capacity(AllocEntries(n)), size(0)
-    {
-    }
-    ~FaceFXArrayBase();
-    unsigned int AllocEntries(unsigned int n)
-    {
-        FaceFXRefEntry *p;
-        if (n == 0)
-            p = 0;
-        else
-            p = (FaceFXRefEntry *)OC3Ent::Face::FxAlloc(n * 8);
-        data = p;
-        return n;
-    }
-};
-struct FaceFXRefArray : FaceFXArrayBase
-{
-    FaceFXRefArray(const FaceFXRefArray &other);
-};
-
 // From
 // src/ThirdParty_FaceFX/0x00A0C370_OC3Ent_Face_FxActorInstance_PlayAnimAt.cpp
 // FUNCTION: 0x00A0C370
@@ -104,30 +70,4 @@ void FxActorInstance::PlayAnimAt(const FxName &group, const FxName &animation, f
     playback.startOffset = -2147483648.0f;
     playback.ignoreNegativeTime = false;
     playback.state = 2;
-}
-
-// Same bytes as 0x00A0CCF0 (annotated in FxArray.cpp, where it folds).
-FaceFXArrayBase::~FaceFXArrayBase()
-{
-    FaceFXRefEntry *end = data + size;
-    for (FaceFXRefEntry *entry = data; entry != end; ++entry)
-        if (entry)
-            entry->ref.~FxName();
-    OC3Ent::Face::FxFree(data, capacity * sizeof(*data));
-    data = 0;
-    size = 0;
-    capacity = 0;
-}
-
-// From src/ThirdParty_FaceFX/0x00A0CD40_FUN_00A0CD40.cpp
-// FUNCTION: 0x00A0CD40
-FaceFXRefArray::FaceFXRefArray(const FaceFXRefArray &other) : FaceFXArrayBase(other.size)
-{
-    for (; size < other.size;)
-    {
-        const FaceFXRefEntry *s = other.data + size;
-        FaceFXRefEntry *d = data + size;
-        new (d) FaceFXRefEntry(*s);
-        ++size;
-    }
 }

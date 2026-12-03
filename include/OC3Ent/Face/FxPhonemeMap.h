@@ -19,6 +19,7 @@ namespace Face
 class FxPhonemeMap : public FxObject
 {
   public:
+    static FxClass *ConstructClassDesc();   // 0x00A178D0
     virtual void Serialize(FxArchive &arc); // 0x00A17820
     virtual FxClass *vf00();                // 0x00A17960
     virtual void vf04();                    // 0x00A17980

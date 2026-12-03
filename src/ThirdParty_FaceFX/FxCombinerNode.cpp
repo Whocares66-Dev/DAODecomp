@@ -10,7 +10,6 @@ namespace Face
 extern FxClass *g_fxFaceGraphNodeClass;
 
 FxClass *g_fxCombinerNodeClass;
-FxClass *CreateFxCombinerNodeClass();
 
 // FUNCTION: 0x00A15220
 FxFaceGraphNode *FxCombinerNode::Clone()
@@ -34,7 +33,7 @@ FxObject *FxCombinerNode::Create()
 }
 
 // FUNCTION: 0x00A15320
-FxClass *CreateFxCombinerNodeClass()
+FxClass *FxCombinerNode::ConstructClassDesc()
 {
     return new FxClass("FxCombinerNode", 0,
                        g_fxFaceGraphNodeClass ? g_fxFaceGraphNodeClass
@@ -47,7 +46,7 @@ FxClass *FxCombinerNode::vf00()
 {
     FxClass *type = g_fxCombinerNodeClass;
     if (!type)
-        g_fxCombinerNodeClass = type = CreateFxCombinerNodeClass();
+        g_fxCombinerNodeClass = type = FxCombinerNode::ConstructClassDesc();
     return type;
 }
 
@@ -56,7 +55,7 @@ void FxCombinerNode::vf04()
 {
     FxClass *type = g_fxCombinerNodeClass;
     if (!type)
-        g_fxCombinerNodeClass = type = CreateFxCombinerNodeClass();
+        g_fxCombinerNodeClass = type = FxCombinerNode::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

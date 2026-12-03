@@ -1,14 +1,18 @@
+#include "lgLcdBitmapHeader.h"
+#include "lgLcdDeviceDescExW.h"
+#include "lgLcdOpenContext.h"
+
 #pragma optimize("s", on)
 
 struct LcdFunctions
 {
     void *reserved00[8];
-    int(__stdcall *connect)(int, int, int);
+    unsigned long(__stdcall *enumerateExW)(int, int, lgLcdDeviceDescExW *);
     void *reserved24;
-    unsigned long(__stdcall *open)(int);
+    unsigned long(__stdcall *open)(lgLcdOpenContext *);
     unsigned long(__stdcall *close)(int);
     unsigned long(__stdcall *readSoftButtons)(int, unsigned long *);
-    unsigned long(__stdcall *updateBitmap)(int, const void *, unsigned long);
+    unsigned long(__stdcall *updateBitmap)(int, const lgLcdBitmapHeader *, unsigned long);
     void *reserved38[9];
     unsigned long(__stdcall *setForeground)(int, int);
     unsigned long(__stdcall *request)(int, int, int);
@@ -32,23 +36,23 @@ unsigned long __stdcall FUN_00908FF7(int a, int b, int c)
 // Returns an error when uninitialized, otherwise forwards three arguments.
 // From src/ThirdParty_LogitechLCD/0x00909010_FUN_00909010.cpp
 // FUNCTION: 0x00909010
-int __stdcall FUN_00909010(int a, int b, int c)
+unsigned long __stdcall lgLcdEnumerateExW(int connection, int index, lgLcdDeviceDescExW *description)
 {
     if (!g_lcdInitialized)
         return 0x426;
-    return g_lcdFunctions->connect(a, b, c);
+    return g_lcdFunctions->enumerateExW(connection, index, description);
 }
 
 // Returns an error when uninitialized, otherwise forwards to the function
 // table.
 // From src/ThirdParty_LogitechLCD/0x00909029_FUN_00909029.cpp
 // FUNCTION: 0x00909029
-unsigned long __stdcall FUN_00909029(int arg)
+unsigned long __stdcall lgLcdOpen(lgLcdOpenContext *ctx)
 {
     if (!g_lcdInitialized)
         return 0x426;
     LcdFunctions *p = g_lcdFunctions;
-    return p->open(arg);
+    return p->open(ctx);
 }
 
 // From src/ThirdParty_LogitechLCD/0x00909042_lgLcdClose.cpp
@@ -74,7 +78,7 @@ unsigned long __stdcall lgLcdReadSoftButtons(int device, unsigned long *buttons)
 
 // From src/ThirdParty_LogitechLCD/0x00909074_lgLcdUpdateBitmap.cpp
 // FUNCTION: 0x00909074
-unsigned long __stdcall lgLcdUpdateBitmap(int device, const void *bitmap, unsigned long priority)
+unsigned long __stdcall lgLcdUpdateBitmap(int device, const lgLcdBitmapHeader *bitmap, unsigned long priority)
 {
     if (!g_lcdInitialized)
         return 0x426;

@@ -15,9 +15,9 @@ class CLCDCollection : public CLCDBase
     virtual void OnDraw(CLCDGfx &);
     virtual void OnUpdate(DWORD);
 
-    BOOL AddObject(CLCDBase *);               // 0x00899DD0
-    CLCDBase *FUN_00897E10(int, int, unsigned, int, int);
-    CLCDBitmap *FUN_008980A0(int w, int h); // 0x008980A0
+    BOOL AddObject(CLCDBase *); // 0x00899DD0
+    CLCDBase *AddText(int, int, unsigned, int, int);
+    CLCDBitmap *AddBitmap(int w, int h); // 0x008980A0
 
   protected:
     std::list<CLCDBase *> m_Objects;

@@ -23,7 +23,7 @@ struct PfltContext
 {
     int memGroup;
     PfltCallback callback;
-    int unk8;
+    int userData;
     char replacement[32];
     PfltEntry entries[2];
 };

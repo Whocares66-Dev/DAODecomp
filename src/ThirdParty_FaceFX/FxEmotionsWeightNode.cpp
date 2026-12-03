@@ -11,7 +11,6 @@ extern FxClass *g_fxGenericTargetNodeClass;
 FxObject *FUN_00A18390();
 
 FxClass *g_fxEmotionsWeightNodeClass;
-FxClass *CreateFxEmotionsWeightNodeClass();
 
 // FUNCTION: 0x00A180B0
 void FxEmotionsWeightNode::Serialize(FxArchive &arc)
@@ -62,7 +61,7 @@ FxObject *FUN_00A18390()
 }
 
 // FUNCTION: 0x00A18400
-FxClass *CreateFxEmotionsWeightNodeClass()
+FxClass *FxEmotionsWeightNode::ConstructClassDesc()
 {
     return new FxClass("FxEmotionsWeightNode", 0,
                        g_fxGenericTargetNodeClass
@@ -76,7 +75,7 @@ FxClass *FxEmotionsWeightNode::vf00()
 {
     FxClass *type = g_fxEmotionsWeightNodeClass;
     if (!type)
-        g_fxEmotionsWeightNodeClass = type = CreateFxEmotionsWeightNodeClass();
+        g_fxEmotionsWeightNodeClass = type = FxEmotionsWeightNode::ConstructClassDesc();
     return type;
 }
 
@@ -85,7 +84,7 @@ void FxEmotionsWeightNode::vf04()
 {
     FxClass *type = g_fxEmotionsWeightNodeClass;
     if (!type)
-        g_fxEmotionsWeightNodeClass = type = CreateFxEmotionsWeightNodeClass();
+        g_fxEmotionsWeightNodeClass = type = FxEmotionsWeightNode::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

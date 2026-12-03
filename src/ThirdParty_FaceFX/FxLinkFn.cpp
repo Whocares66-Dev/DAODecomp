@@ -30,15 +30,15 @@ inline void operator delete(void *, void *, LinkRegistryPlacement)
 {
 }
 
-namespace Stub
-{
-OC3Ent::Face::FxObject *ReturnZero();
-}
-
 namespace OC3Ent
 {
 namespace Face
 {
+
+static FxObject *ReturnNullObject()
+{
+    return 0;
+}
 
 FxLinkFn *FindLinkFunction(const FxName &name);
 
@@ -125,7 +125,7 @@ FxClass *CreateFxLinkFnClass()
     return new FxClass("FxLinkFn", 0,
                        g_fxNamedObjectClass ? g_fxNamedObjectClass
                                             : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
-                       sizeof(FxLinkFn), Stub::ReturnZero);
+                       sizeof(FxLinkFn), ReturnNullObject);
 }
 
 // FUNCTION: 0x00A101B0

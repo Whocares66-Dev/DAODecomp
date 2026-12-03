@@ -45,7 +45,7 @@ struct ProtoHttpRef
     unsigned char closeConn;
     unsigned char verbosity;
     unsigned char version;
-    unsigned char unkD6E;
+    unsigned char isHttp10;
     unsigned char compact;
     unsigned char infoResp;
 };

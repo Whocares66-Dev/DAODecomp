@@ -18,6 +18,7 @@ namespace Face
 class FxCurrentTimeNode : public FxFaceGraphNode
 {
   public:
+    static FxClass *ConstructClassDesc();               // 0x00A185D0
     static FxObject *Create();                          // 0x00A18570
     virtual void vfunction6(FxFaceGraphNode *dst);      // 0x00A15420
     virtual bool vf18(const FxFaceGraphNodeLink &link); // 0x0091FC50

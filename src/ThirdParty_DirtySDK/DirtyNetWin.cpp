@@ -98,11 +98,6 @@ namespace DirtySDK
 extern char g_socketInAddrBuf[20];
 }
 
-namespace Physics
-{
-int ToNxEnum();
-}
-
 namespace DirtySDK
 {
 __forceinline void parse(SocketLookupRec *result, const char *name)
@@ -1242,6 +1237,11 @@ int SocketLookupThread(SocketLookupRec *lookup)
     return 0;
 }
 
+static int SocketLookupDone(SocketLookupRec *lookup)
+{
+    return lookup->status;
+}
+
 // FUNCTION: 0x00449CA0
 SocketLookupRec *SocketLookup(const char *name, int timeout)
 {
@@ -1249,7 +1249,7 @@ SocketLookupRec *SocketLookup(const char *name, int timeout)
         return 0;
     SocketLookupRec *result = (SocketLookupRec *)FESL::Alloc(0x5c, 0x64736f63, g_socketState->memGroup);
     memset(result, 0, 0x5c);
-    result->done = (int(__cdecl *)(SocketLookupRec *))Physics::ToNxEnum;
+    result->done = SocketLookupDone;
     result->release = SocketLookupFree;
     const char *p = name;
     while (*p && (*p == '.' || (*p >= '0' && *p <= '9')))

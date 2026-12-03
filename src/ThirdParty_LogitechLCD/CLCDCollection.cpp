@@ -27,7 +27,7 @@ BOOL CLCDCollection::AddObject(CLCDBase *object)
 
 // Creates and configures a text object and adds it to the collection.
 // FUNCTION: 0x00897E10
-CLCDBase *CLCDCollection::FUN_00897E10(int kind, int size, unsigned align, int width, int lines)
+CLCDBase *CLCDCollection::AddText(int kind, int size, unsigned align, int width, int lines)
 {
     CLCDBase *text = 0;
     int height = 13, point = 8, origin = -1;

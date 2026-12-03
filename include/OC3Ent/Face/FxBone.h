@@ -21,6 +21,7 @@ namespace Face
 class FxBone : public FxNamedObject
 {
   public:
+    static FxClass *ConstructClassDesc(); // 0x00A14A50
     explicit __forceinline FxBone(const FxBone *source)
         : FxNamedObject(*source), position(source->position), rotation(source->rotation), scale(source->scale)
     {
@@ -32,7 +33,7 @@ class FxBone : public FxNamedObject
     virtual void vf04();                    // 0x00A14B30
     FxBone(const FxBone &other);            // 0x00A14B50
     FxBone();                               // 0x00A148D0
-    virtual inline ~FxBone();                      // body 0x00A14970, deleting 0x00A14AE0
+    virtual inline ~FxBone();               // body 0x00A14970, deleting 0x00A14AE0
 
     FxVec3 position; // +0x8
     FxQuat rotation; // +0x14

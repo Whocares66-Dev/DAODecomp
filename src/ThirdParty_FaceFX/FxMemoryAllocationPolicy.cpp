@@ -44,7 +44,7 @@ void *__cdecl FUN_00A084C0(unsigned int size)
 // FUNCTION: 0x00A084D0
 void FUN_00A084D0(void *p, size_t)
 {
-    free(p);
+    ::operator delete(p);
 }
 
 } // namespace Face

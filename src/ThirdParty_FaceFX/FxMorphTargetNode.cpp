@@ -11,7 +11,6 @@ extern FxClass *g_fxGenericTargetNodeClass;
 FxObject *FUN_00A17F60();
 
 FxClass *g_fxMorphTargetNodeClass;
-FxClass *CreateFxMorphTargetNodeClass();
 
 // FUNCTION: 0x00A17DB0
 void FxMorphTargetNode::Serialize(FxArchive &arc)
@@ -48,7 +47,7 @@ FxObject *FUN_00A17F60()
 }
 
 // FUNCTION: 0x00A17FD0
-FxClass *CreateFxMorphTargetNodeClass()
+FxClass *FxMorphTargetNode::ConstructClassDesc()
 {
     return new FxClass("FxMorphTargetNode", 0,
                        g_fxGenericTargetNodeClass
@@ -62,7 +61,7 @@ FxClass *FxMorphTargetNode::vf00()
 {
     FxClass *type = g_fxMorphTargetNodeClass;
     if (!type)
-        g_fxMorphTargetNodeClass = type = CreateFxMorphTargetNodeClass();
+        g_fxMorphTargetNodeClass = type = FxMorphTargetNode::ConstructClassDesc();
     return type;
 }
 
@@ -71,7 +70,7 @@ void FxMorphTargetNode::vf04()
 {
     FxClass *type = g_fxMorphTargetNodeClass;
     if (!type)
-        g_fxMorphTargetNodeClass = type = CreateFxMorphTargetNodeClass();
+        g_fxMorphTargetNodeClass = type = FxMorphTargetNode::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

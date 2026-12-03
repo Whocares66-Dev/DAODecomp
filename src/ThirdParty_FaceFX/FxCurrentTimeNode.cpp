@@ -10,7 +10,6 @@ namespace Face
 extern FxClass *g_fxFaceGraphNodeClass;
 
 FxClass *g_fxCurrentTimeNodeClass;
-FxClass *CreateFxCurrentTimeNodeClass();
 
 // FUNCTION: 0x00A184D0
 FxFaceGraphNode *FxCurrentTimeNode::Clone()
@@ -34,7 +33,7 @@ FxObject *FxCurrentTimeNode::Create()
 }
 
 // FUNCTION: 0x00A185D0
-FxClass *CreateFxCurrentTimeNodeClass()
+FxClass *FxCurrentTimeNode::ConstructClassDesc()
 {
     return new FxClass("FxCurrentTimeNode", 0,
                        g_fxFaceGraphNodeClass ? g_fxFaceGraphNodeClass
@@ -47,7 +46,7 @@ FxClass *FxCurrentTimeNode::vf00()
 {
     FxClass *type = g_fxCurrentTimeNodeClass;
     if (!type)
-        g_fxCurrentTimeNodeClass = type = CreateFxCurrentTimeNodeClass();
+        g_fxCurrentTimeNodeClass = type = FxCurrentTimeNode::ConstructClassDesc();
     return type;
 }
 
@@ -56,7 +55,7 @@ void FxCurrentTimeNode::vf04()
 {
     FxClass *type = g_fxCurrentTimeNodeClass;
     if (!type)
-        g_fxCurrentTimeNodeClass = type = CreateFxCurrentTimeNodeClass();
+        g_fxCurrentTimeNodeClass = type = FxCurrentTimeNode::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

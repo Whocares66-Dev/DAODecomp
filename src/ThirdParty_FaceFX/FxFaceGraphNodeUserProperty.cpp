@@ -3,12 +3,12 @@
 #include "OC3Ent/Face/FxFaceGraphNodeUserProperty.h"
 #include <new>
 
+void ConstructAtFxString(OC3Ent::Face::FxString *storage, const OC3Ent::Face::FxString &source);
+
 namespace OC3Ent
 {
 namespace Face
 {
-
-void CopyConstructString(FxString *destination, const FxString &source);
 
 template <> __forceinline FxArray<FxString>::FxArray(unsigned int length) : FxArrayStorage<FxString>(length)
 {
@@ -22,7 +22,6 @@ extern FxClass *g_fxNamedObjectClass;
 FxObject *FUN_00A13C70();
 
 FxClass *g_fxFaceGraphNodeUserPropertyClass;
-FxClass *CreateFxFaceGraphNodeUserPropertyClass();
 
 template <> __forceinline FxArrayBase<FxString>::FxArrayBase(unsigned n)
 {
@@ -114,7 +113,7 @@ template <> void FxArray<FxString>::PushBack(const FxString &value)
             new (destination) FxString(*source);
             ++replacement.count;
         }
-        CopyConstructString(replacement.data + replacement.count, value);
+        ::ConstructAtFxString(replacement.data + replacement.count, value);
         ++replacement.count;
         FxSwap(data, replacement.data);
         FxSwap(capacity, replacement.capacity);
@@ -122,7 +121,7 @@ template <> void FxArray<FxString>::PushBack(const FxString &value)
     }
     else
     {
-        CopyConstructString(data + count, value);
+        ::ConstructAtFxString(data + count, value);
         ++count;
     }
 }
@@ -247,7 +246,7 @@ FxObject *FUN_00A13C70()
 }
 
 // FUNCTION: 0x00A13CE0
-FxClass *CreateFxFaceGraphNodeUserPropertyClass()
+FxClass *FxFaceGraphNodeUserProperty::ConstructClassDesc()
 {
     return new FxClass("FxFaceGraphNodeUserProperty", 0,
                        g_fxNamedObjectClass ? g_fxNamedObjectClass
@@ -260,7 +259,7 @@ FxClass *FxFaceGraphNodeUserProperty::vf00()
 {
     FxClass *type = g_fxFaceGraphNodeUserPropertyClass;
     if (!type)
-        g_fxFaceGraphNodeUserPropertyClass = type = CreateFxFaceGraphNodeUserPropertyClass();
+        g_fxFaceGraphNodeUserPropertyClass = type = FxFaceGraphNodeUserProperty::ConstructClassDesc();
     return type;
 }
 
@@ -269,7 +268,7 @@ void FxFaceGraphNodeUserProperty::vf04()
 {
     FxClass *type = g_fxFaceGraphNodeUserPropertyClass;
     if (!type)
-        g_fxFaceGraphNodeUserPropertyClass = type = CreateFxFaceGraphNodeUserPropertyClass();
+        g_fxFaceGraphNodeUserPropertyClass = type = FxFaceGraphNodeUserProperty::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

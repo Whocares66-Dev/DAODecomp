@@ -51,7 +51,6 @@ template <class T> static __forceinline void SwapStorage(T *&left, T *&right)
 extern FxClass *g_fxObjectClass;
 
 FxClass *g_fxPhonemeMapClass;
-FxClass *CreateFxPhonemeMapClass();
 
 // FUNCTION: 0x00A17300
 void ConstructAtPhonemeMapRecord(FxPhonemeMap::Record *record)
@@ -202,7 +201,7 @@ FxObject *CreatePhonemeMap()
 }
 
 // FUNCTION: 0x00A178D0
-FxClass *CreateFxPhonemeMapClass()
+FxClass *FxPhonemeMap::ConstructClassDesc()
 {
     return new FxClass("FxPhonemeMap", 0,
                        g_fxObjectClass ? g_fxObjectClass : (g_fxObjectClass = FxObject::ConstructClassDesc()),
@@ -214,7 +213,7 @@ FxClass *FxPhonemeMap::vf00()
 {
     FxClass *type = g_fxPhonemeMapClass;
     if (!type)
-        g_fxPhonemeMapClass = type = CreateFxPhonemeMapClass();
+        g_fxPhonemeMapClass = type = FxPhonemeMap::ConstructClassDesc();
     return type;
 }
 
@@ -223,7 +222,7 @@ void FxPhonemeMap::vf04()
 {
     FxClass *type = g_fxPhonemeMapClass;
     if (!type)
-        g_fxPhonemeMapClass = type = CreateFxPhonemeMapClass();
+        g_fxPhonemeMapClass = type = FxPhonemeMap::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

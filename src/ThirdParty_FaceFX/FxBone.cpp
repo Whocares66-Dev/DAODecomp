@@ -12,7 +12,6 @@ extern FxClass *g_fxNamedObjectClass;
 FxObject *FUN_00A149D0();
 
 FxClass *g_fxBoneClass;
-FxClass *CreateFxBoneClass();
 
 // FUNCTION: 0x00A148D0
 inline FxBone::FxBone() : position(0.0f, 0.0f, 0.0f), scale(0.0f, 0.0f, 0.0f)
@@ -46,7 +45,7 @@ FxObject *FUN_00A149D0()
 }
 
 // FUNCTION: 0x00A14A50
-FxClass *CreateFxBoneClass()
+FxClass *FxBone::ConstructClassDesc()
 {
     return new FxClass("FxBone", 0,
                        g_fxNamedObjectClass ? g_fxNamedObjectClass
@@ -61,7 +60,7 @@ FxClass *FxBone::vf00()
 {
     FxClass *type = g_fxBoneClass;
     if (!type)
-        g_fxBoneClass = type = CreateFxBoneClass();
+        g_fxBoneClass = type = FxBone::ConstructClassDesc();
     return type;
 }
 
@@ -70,7 +69,7 @@ void FxBone::vf04()
 {
     FxClass *type = g_fxBoneClass;
     if (!type)
-        g_fxBoneClass = type = CreateFxBoneClass();
+        g_fxBoneClass = type = FxBone::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

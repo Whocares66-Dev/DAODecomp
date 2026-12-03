@@ -32,7 +32,7 @@ static inline void FUN_00A1DF90(int index, PfltContext *ctx)
                 memset(&event, 0, sizeof(event));
                 event.value = entry->value;
                 event.type = 3;
-                ctx->callback(ctx, &event, ctx->unk8);
+                ctx->callback(ctx, &event, ctx->userData);
             }
             entry->active = 0;
         }
@@ -70,7 +70,7 @@ int FUN_00A1E020(PfltContext *context, int value, int *out)
                 memset(&request, 0, sizeof(request));
                 request.extra = value;
                 request.type = 1;
-                int result = callback(context, &request, context->unk8);
+                int result = callback(context, &request, context->userData);
                 slot->value = result;
                 if (result < 0)
                     return result;
@@ -105,7 +105,7 @@ int __cdecl FUN_00A1E0B0(PfltContext *ctx, unsigned index)
         memset(&event, 0, sizeof(event));
         event.value = entry->value;
         event.type = 2;
-        int result = callback(ctx, &event, ctx->unk8);
+        int result = callback(ctx, &event, ctx->userData);
         if (result < 0)
             return result;
         entry->active = 0;

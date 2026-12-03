@@ -57,7 +57,7 @@ void CLCDOutput::UnlockScreen()
 
 // Stores the device-family selection and applies it to the connection.
 // FUNCTION: 0x008985E0
-void CLCDOutput::FUN_008985E0(int family, int reserved)
+void CLCDOutput::SetDeviceFamily(int family, int reserved)
 {
     m_deviceFamily = family;
     m_reserved = reserved;
@@ -166,7 +166,7 @@ void CLCDOutput::ReadButtons()
 
 // Tests a device family, then restores the saved family selection.
 // FUNCTION: 0x008988A0
-BOOL CLCDOutput::FUN_008988A0(int family, int reserved)
+BOOL CLCDOutput::IsDeviceFamilySupported(int family, int reserved)
 {
     if (m_hConnection == -1)
     {

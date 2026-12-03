@@ -148,5 +148,17 @@ void FUN_00A0DD80()
     }
 }
 
+// Folded with Stub::ReturnThis at 0x0079AF30.
+const FxName &FxClass::GetName() const
+{
+    return name;
+}
+
+// Folded with Stub::GetDword_0x10 at 0x0041F050.
+unsigned int FxClass::GetSize() const
+{
+    return size;
+}
+
 } // namespace Face
 } // namespace OC3Ent

@@ -1,15 +1,15 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxConstantLinkFn.h"
 
-namespace Stub
-{
-OC3Ent::Face::FxObject *ReturnZero();
-}
-
 namespace OC3Ent
 {
 namespace Face
 {
+
+static FxObject *ReturnNullObject()
+{
+    return 0;
+}
 
 extern FxClass *g_fxLinkFnClass;
 FxClass *CreateFxLinkFnClass();
@@ -22,7 +22,7 @@ FxClass *CreateFxConstantLinkFnClass()
 {
     return new FxClass("FxConstantLinkFn", 0,
                        g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
-                       sizeof(FxConstantLinkFn), Stub::ReturnZero);
+                       sizeof(FxConstantLinkFn), ReturnNullObject);
 }
 
 // FUNCTION: 0x00A113E0
@@ -62,6 +62,32 @@ FxConstantLinkFn::FxConstantLinkFn() : description(" y = c ", -1)
 }
 
 // FUNCTION: 0x00A121A0 OC3Ent::Face::FxConstantLinkFn::`scalar deleting destructor'
+
+// Folded with FxClampedLinearLinkFn::vf10 at 0x00A11390.
+const FxString &FxConstantLinkFn::vf10() const
+{
+    return description;
+}
+
+// Folded with Stub::GetDword_0x38 at 0x00870300.
+unsigned int FxConstantLinkFn::vf14()
+{
+    return extraParams.count;
+}
+
+// Folded with FxNullLinkFn::vf18 at 0x00A111F0.
+FxString &FxConstantLinkFn::vf18(unsigned int index)
+{
+    FxName *name = &extraParams.data[index].name;
+    FxString &string = name->GetAsString();
+    return string;
+}
+
+// Folded with FxNullLinkFn::vf1C at 0x00A11050.
+float FxConstantLinkFn::vf1C(unsigned int index)
+{
+    return extraParams.data[index].value;
+}
 
 } // namespace Face
 } // namespace OC3Ent

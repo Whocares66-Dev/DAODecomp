@@ -1,6 +1,9 @@
 #include "OC3Ent/Face/FxUnknown_00A084E0.h"
 #include "OC3Ent/Face/FxObject.h"
 
+void *__cdecl FUN_0041CDD0(unsigned int size, const char *, int);
+void __cdecl FUN_0041CDE0(void *p, int);
+
 namespace OC3Ent
 {
 namespace Face
@@ -14,8 +17,6 @@ void *FUN_00A084A0(size_t size);
 void *FUN_00A084B0(size_t size);
 void *FUN_00A084C0(size_t size);
 void FUN_00A084D0(void *p, size_t size);
-void *FUN_0041CDD0(size_t size);
-void FUN_0041CDE0(void *p, size_t size);
 
 static __forceinline void InitializePool(FxUnknown_00A084E0 &pool, unsigned int stride, unsigned char count)
 {
@@ -178,8 +179,8 @@ void FUN_00A08650(const FxMemoryAllocationPolicy *policy)
         break;
     case 1:
         gAllocationPolicy.userAllocate = FUN_00A084A0;
-        gAllocationPolicy.userAllocateDebug = FUN_0041CDD0;
-        gAllocationPolicy.userFree = FUN_0041CDE0;
+        gAllocationPolicy.userAllocateDebug = reinterpret_cast<FxMemoryAllocationPolicy::Allocate>(&::FUN_0041CDD0);
+        gAllocationPolicy.userFree = reinterpret_cast<FxMemoryAllocationPolicy::Free>(&::FUN_0041CDE0);
         break;
     }
     if (gAllocationPolicy.useMemoryPools)

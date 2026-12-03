@@ -42,6 +42,17 @@ template <> FxList<FxActor *>::Iterator FxList<FxActor *>::Find(FxActor *const &
     return it;
 }
 
+// Folded with FxList<FxActor *>::Find at 0x00A0A2A0.
+template <> FxList<FxRefString *>::Iterator FxList<FxRefString *>::Find(FxRefString *const &value)
+{
+    Iterator it = Begin();
+    Iterator end = End();
+    for (; it != end; ++it)
+        if (*it == value)
+            return it;
+    return it;
+}
+
 // FUNCTION: 0x00A0A320
 template <> void FxList<FxActor *>::PushBack(FxActor *const &value)
 {
@@ -51,6 +62,26 @@ template <> void FxList<FxActor *>::PushBack(FxActor *const &value)
     FxListNode<FxActor *> *node = static_cast<FxListNode<FxActor *> *>(FxAlloc(sizeof(*node)));
     FxActor *item = (FxActor *const volatile &)value;
     FxListNode<FxActor *> *prev = sentinel->prev;
+    if (node)
+    {
+        node->element = item;
+        node->next = sentinel;
+        node->prev = prev;
+    }
+    node->prev->next = node;
+    node->next->prev = node;
+    ++count;
+}
+
+// Folded with FxList<FxActor *>::PushBack at 0x00A0A320.
+template <> void FxList<FxActorInstance *>::PushBack(FxActorInstance *const &value)
+{
+    if (!head)
+        AllocHead();
+    FxListNode<FxActorInstance *> *sentinel = head;
+    FxListNode<FxActorInstance *> *node = static_cast<FxListNode<FxActorInstance *> *>(FxAlloc(sizeof(*node)));
+    FxActorInstance *item = (FxActorInstance *const volatile &)value;
+    FxListNode<FxActorInstance *> *prev = sentinel->prev;
     if (node)
     {
         node->element = item;

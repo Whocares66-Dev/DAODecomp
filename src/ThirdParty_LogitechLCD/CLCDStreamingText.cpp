@@ -67,6 +67,16 @@ void CLCDStreamingText::SetScrollDelay(int delayMs)
     scrollDelayMs = delayMs;
 }
 
+void CLCDStreamingText::SetScrollSpeed(int speed)
+{
+    scrollPixelsPerSecond = speed;
+}
+
+void CLCDStreamingText::SetScrollStep(int step)
+{
+    scrollStepPixels = step;
+}
+
 // Appends a text box showing text, laid out like the stream, and returns its index.
 // FUNCTION: 0x0089A800
 int CLCDStreamingText::AddText(const wchar_t *text)

@@ -52,7 +52,7 @@ int CEzLcdPage::FUN_008983D0(int id, const wchar_t *text, int reset)
 }
 
 // FUNCTION: 0x00898460
-int CEzLcdPage::FUN_00898460(int id, HBITMAP bitmap)
+int CEzLcdPage::SetBitmap(int id, HBITMAP bitmap)
 {
     if (bitmap != 0)
     {
@@ -68,7 +68,7 @@ int CEzLcdPage::FUN_00898460(int id, HBITMAP bitmap)
 
 // Checks an LCD object's position and sets it.
 // FUNCTION: 0x00898490
-int CEzLcdPage::FUN_00898490(int id, int x, int y)
+int CEzLcdPage::SetOrigin(int id, int x, int y)
 {
     CLCDBase *object = GetObjectW(id);
     SIZE size = object->GetSize();

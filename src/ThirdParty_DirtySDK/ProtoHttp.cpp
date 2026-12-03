@@ -319,7 +319,7 @@ static unsigned int ProtoHttpParseHeader(ProtoHttpRef *ref)
         ref->state = 7;
         return -2;
     }
-    ref->unkD6E = (strncmp(ref->inpBuf, "HTTP/1.0", 8) == 0);
+    ref->isHttp10 = (strncmp(ref->inpBuf, "HTTP/1.0", 8) == 0);
     p = ref->inpBuf;
     while (*p != 0 && *p > ' ')
     {
@@ -903,7 +903,7 @@ void __cdecl ProtoHttpUpdate(ProtoHttpRef *ref)
         {
             return;
         }
-        if (ref->unkD6E == 1 && ref->bodySize == 0 && ref->bodyRcvd > 0)
+        if (ref->isHttp10 == 1 && ref->bodySize == 0 && ref->bodyRcvd > 0)
         {
             ref->bodySize = -1;
         }

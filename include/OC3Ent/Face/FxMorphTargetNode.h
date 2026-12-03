@@ -18,6 +18,7 @@ namespace Face
 class FxMorphTargetNode : public FxGenericTargetNode
 {
   public:
+    static FxClass *ConstructClassDesc();   // 0x00A17FD0
     virtual FxFaceGraphNode *Clone();       // 0x00A17EF0
     FxMorphTargetNode();                    // 0x00A17E00
     virtual void Serialize(FxArchive &arc); // 0x00A17DB0

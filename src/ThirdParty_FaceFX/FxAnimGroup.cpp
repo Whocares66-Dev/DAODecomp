@@ -10,7 +10,6 @@ namespace Face
 
 FxClass *g_fxAnimGroupClass;
 extern FxClass *g_fxNamedObjectClass;
-FxClass *FUN_00A12DC0();
 
 // FUNCTION: 0x00A0A0C0
 void ConstructAtFxAnimGroup(FxAnimGroup *object)
@@ -46,7 +45,8 @@ FxObject *FUN_00A0CFA0()
 FxClass *FUN_00A0D1A0()
 {
     return new FxClass("FxAnimGroup", 0,
-                       g_fxNamedObjectClass ? g_fxNamedObjectClass : (g_fxNamedObjectClass = FUN_00A12DC0()),
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass
+                                            : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
                        sizeof(FxAnimGroup), FUN_00A0CFA0);
 }
 

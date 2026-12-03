@@ -19,6 +19,7 @@ namespace Face
 class FxFaceGraphNodeUserProperty : public FxNamedObject
 {
   public:
+    static FxClass *ConstructClassDesc();                                             // 0x00A13CE0
     void SetIntegerProperty(unsigned int value);                                      // 0x00A132F0
     void SetStringProperty(const FxString &value);                                    // 0x00A13350
     FxFaceGraphNodeUserProperty &operator=(const FxFaceGraphNodeUserProperty &other); // 0x00A13BD0
