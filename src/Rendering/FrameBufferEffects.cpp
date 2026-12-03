@@ -13,6 +13,7 @@
 #include "SmartData/TokenManager.h"
 #include "Renderer/ICameraInternal.h"
 #include "Renderer/FBRenderTargetResource.h"
+#include "Renderer/RenderContext.h"
 
 typedef std::map<ECBase::ECString, Multithreading::SynchSafePointer<int> > SharedTargetMap;
 
@@ -46,12 +47,17 @@ void *__cdecl GetPreallocatedResource(int index);
 // src/Rendering/0x00455F50_Renderer_FrameBufferEffects_ForgetBoundTarget.cpp
 
 // From src/Rendering/0x00456040_Renderer_FrameBufferEffects_DrawFilterQuad.cpp
+namespace Renderer
+{
+// The render context the filter quads draw with, built at startup (0x00ACE530).
+static RenderContext s_renderContext;
+} // namespace Renderer
+
 // FUNCTION: 0x00456040
 void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, void *semanticP)
 {
     static void *s_overrideQuad;
     static unsigned char s_keepOverrideQuad;
-    static int s_renderContext;
 
     FrameBufferFilter *filter = static_cast<FrameBufferFilter *>(filterP);
     Graphics::MaterialSemantic *semantic = (Graphics::MaterialSemantic *)semanticP;

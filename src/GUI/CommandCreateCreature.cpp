@@ -15,7 +15,7 @@
 
 extern LodManager g_lodManager;
 extern CClientExoApp *g_clientExoApp;
-int g_paperCreatureTag;
+ECBase::ECString g_paperCreatureTag(L"paperdoll"); // the paperdoll creatures' tag, built at startup (0x00AD2E70)
 
 namespace GraphicsStructures
 {

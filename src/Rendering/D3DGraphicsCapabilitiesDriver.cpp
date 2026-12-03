@@ -97,10 +97,12 @@ bool D3DDriver::D3DGraphicsCapabilitiesDriver::SupportsShaderModel(unsigned int 
 
 // From
 // src/Rendering/0x0086E110_D3DDriver_D3DGraphicsCapabilitiesDriver_Initialize.cpp
+// Built at startup (0x00AD3BF0).
+static ECBase::ECString s_adapterDescription;
+
 // FUNCTION: 0x0086E110
 void D3DDriver::D3DGraphicsCapabilitiesDriver::Initialize(const D3DCAPS9 *c)
 {
-    static char s_adapterDescription[sizeof(ECBase::ECString)];
     caps = *c;
     maxTextureWidth = caps.MaxTextureWidth;
     maxTextureHeight = caps.MaxTextureHeight;
@@ -119,8 +121,8 @@ void D3DDriver::D3DGraphicsCapabilitiesDriver::Initialize(const D3DCAPS9 *c)
         dev->GetCreationParameters(&cp);
         dev->GetDirect3D(&d3d);
         d3d->GetAdapterIdentifier(cp.AdapterOrdinal, 0, &id);
-        *reinterpret_cast<ECBase::ECString *>(s_adapterDescription) = ECBase::ECString(id.Description);
-        DAO_LOG(0x68, L"Adapter is '%ls'", reinterpret_cast<ECBase::ECString *>(s_adapterDescription)->c_str());
+        s_adapterDescription = ECBase::ECString(id.Description);
+        DAO_LOG(0x68, L"Adapter is '%ls'", s_adapterDescription.c_str());
         if (id.VendorId == 0x10de)
         {
             vendor = 0;

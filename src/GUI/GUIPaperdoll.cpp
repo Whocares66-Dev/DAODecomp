@@ -96,7 +96,7 @@ extern CClientExoApp *g_clientExoApp;
 extern CRules *g_rules;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern LodManager g_lodManager;
-extern int g_paperCreatureTag;
+extern ECBase::ECString g_paperCreatureTag;
 ECBase::ECDynArray<CCCreature *> g_paperdollCreatures(0);
 Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature(
     Multithreading::SynchSafePointer<GraphicsStructures::Morph>(0));
