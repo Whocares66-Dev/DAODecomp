@@ -141,14 +141,14 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointPulley(XML_Document_Nod
     text = node->GetAttribute(L"Pulley1", g_emptyString);
     Vector3f pulley1;
     if (text.empty())
-        pulley1.simd = Vector3f::Zero().simd;
+        pulley1.simd = reinterpret_cast<const Vector3f &>(Vector3::Zero()).simd;
     else
         ParseVector3Text(text, &pulley1.x);
 
     text = node->GetAttribute(L"Pulley2", g_emptyString);
     Vector3f pulley2;
     if (text.empty())
-        pulley2.simd = Vector3f::Zero().simd;
+        pulley2.simd = reinterpret_cast<const Vector3f &>(Vector3::Zero()).simd;
     else
         ParseVector3Text(text, &pulley2.x);
 
@@ -1285,7 +1285,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointDistance(XML_Document_N
     text = xmlNode->GetAttribute(L"Spring", g_emptyString);
     Vector3f spring;
     if (text.empty())
-        spring.simd = Vector3f::Zero().simd;
+        spring.simd = reinterpret_cast<const Vector3f &>(Vector3::Zero()).simd;
     else
         ParseVector3Text(text, &spring.x);
 

@@ -82,8 +82,20 @@ class Vector4f
     static float __cdecl Distance2D(const Vector4f *a,
                                     const Vector4f *b); // 0x0067A000
     static const Vector4f *__cdecl GetOrigin();         // 0x00456320
-    static const Vector4f *__cdecl UnitW();             // 0x00461FD0 (its static 0x00C1EEF0 is 16-aligned)
-    static const Vector4f *__cdecl UnitZW();            // 0x0053DD30
+    // (0, 0, 0, 1), built once (its static 0x00C1EEF0 is 16-aligned, guard 0x00C1EF00). The out-of-line copy is
+    // 0x00461FD0; ObjectAttachDependency's constructor and LightManagerDefault::GetSun inline it.
+    static const Vector4f *__cdecl UnitW()
+    {
+        static Vector4f s_vector(0.0f, 0.0f, 0.0f, 1.0f);
+        return &s_vector;
+    }
+    // (0, 0, 1, 0), built once (guard 0x00C31990). The out-of-line copy is 0x0053DD30; ReadRmlHeader and the
+    // IRoomLayout constructor inline it.
+    static const Vector4f *__cdecl UnitZW()
+    {
+        static Vector4f s_vector(0.0f, 0.0f, 1.0f, 0.0f);
+        return &s_vector;
+    }
     static float *__cdecl ScaledXYZ(float *out, const float *v,
                                     float s);                        // 0x00462010
     static Vector4f __cdecl ScaledXYZ(const Vector4f &v, float s);   // 0x00462010

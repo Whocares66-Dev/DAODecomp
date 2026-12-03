@@ -161,7 +161,7 @@ class ObjectNodeEmitterBlueprint : public ObjectNodeBlueprint
     Graphics::IBaseObject *meshParticleModel; // +0x2C0
     char pad2C4[0xC];
     Vector3f unk2D0;      // +0x2D0 (built from Vector3f::UnitZ())
-    Vector3f unk2E0;      // +0x2E0 (built from Vector3f::UnitX())
+    Vector3f unk2E0;      // +0x2E0 (built from Vector3::UnitX())
     ECBase::ECString wsD; // +0x2F0
 };
 } // namespace GraphicsStructures

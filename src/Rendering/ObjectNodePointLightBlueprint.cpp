@@ -11,6 +11,7 @@
 #include "TexManager/TextureManager.h"
 #include "WideStringStream.h"
 #include <intrin.h>
+#include "GraphicsStructures/ZeroVector4.h"
 
 extern const unsigned int DAT_00AF046C;
 
@@ -52,16 +53,10 @@ void *__cdecl GraphicsStructures::ObjectNodeLightProbeBlueprint::ConstructNode(v
     return new (memory) ObjectNodeLightProbe((Object *)owner, (ObjectNodeBlueprint *)blueprint);
 }
 
-namespace GraphicsStructures
-{
-// FUNCTION: 0x0055F340
-const Math::Vector4f *__cdecl GetZeroVector4()
-{
-    static Math::Vector4f s_zero(0.0f, 0.0f, 0.0f, 0.0f);
-    return &s_zero;
-}
-
-} // namespace GraphicsStructures
+// The header's inline GetZeroVector4, emitted here out of line.
+// FUNCTION: 0x0055F340 GraphicsStructures::GetZeroVector4
+extern __declspec(selectany)
+const Math::Vector4f *(__cdecl *const g_getZeroVector4)() = &GraphicsStructures::GetZeroVector4;
 
 // FUNCTION: 0x0055F380
 GraphicsStructures::ObjectNodePointLightBlueprint::ObjectNodePointLightBlueprint() : color(0.0f, 0.0f, 0.0f, 0.0f)

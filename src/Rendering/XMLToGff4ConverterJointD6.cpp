@@ -5,6 +5,7 @@
 #include "Gff4/TemplateView.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
+#include "GraphicsStructures/ZeroVector4.h"
 
 #include <utility>
 #include <string.h>
@@ -21,15 +22,6 @@ static __forceinline JointDrive DefaultJointDrive()
 }
 
 typedef Math::Vector4f Vec4;
-
-namespace GraphicsStructures
-{
-__forceinline const Vec4 *GetZeroVector4()
-{
-    static Vec4 s_zero(0.0f, 0.0f, 0.0f, 0.0f);
-    return &s_zero;
-}
-} // namespace GraphicsStructures
 
 static __forceinline void SetDwordById(Gff4::FlatRef *ref, unsigned int id, const unsigned int &val)
 {
@@ -69,14 +61,14 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     text = xmlNode->GetAttribute(L"DriveAngVel", g_emptyString);
     Vector3f driveAngVel;
     if (text.empty())
-        driveAngVel.simd = Vector3f::Zero().simd;
+        driveAngVel.simd = reinterpret_cast<const Vector3f &>(Vector3::Zero()).simd;
     else
         ParseVector3Text(text, &driveAngVel.x);
 
     text = xmlNode->GetAttribute(L"DriveLinVel", g_emptyString);
     Vector3f driveLinVel;
     if (text.empty())
-        driveLinVel.simd = Vector3f::Zero().simd;
+        driveLinVel.simd = reinterpret_cast<const Vector3f &>(Vector3::Zero()).simd;
     else
         ParseVector3Text(text, &driveLinVel.x);
 
@@ -97,7 +89,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointD6(XML_Document_Node *x
     text = xmlNode->GetAttribute(L"DrivePos", g_emptyString);
     Vector3f drivePos;
     if (text.empty())
-        drivePos.simd = Vector3f::Zero().simd;
+        drivePos.simd = reinterpret_cast<const Vector3f &>(Vector3::Zero()).simd;
     else
         ParseVector3Text(text, &drivePos.x);
 

@@ -374,7 +374,7 @@ GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
       movementSpreadY(0.0f), invMovementSpreadUpdateDelay(0.0f), unk1D4(0), ageMapColorMultiplier(Math::PointUA4f::GetOne()),
       ageMapScaleXMultiplier(1.0f), ageMapScaleYMultiplier(1.0f), spawnVolume(0), physicsBindRules(0),
       targetAttraction(0.0f), targetRadius(-1.0f), f2A4(0.0f), f2A8(0.0f), unk2B0(0), f2B4(0), i2B8(0), b2BC(0),
-      meshParticleModel(0), unk2D0(Vector3f::UnitZ()), unk2E0(Vector3f::UnitX())
+      meshParticleModel(0), unk2D0(Vector3f::UnitZ()), unk2E0(*reinterpret_cast<const Vector3f *>(Vector3::UnitX()))
 {
     *(Math::Matrix4x4f *)bindMatrix = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
     *(Math::Matrix4x4f *)bindInverseMatrix = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();

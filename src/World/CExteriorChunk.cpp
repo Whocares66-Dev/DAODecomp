@@ -23,14 +23,6 @@ template __declspec(noinline) bool std::vector<EC::ChunkTile *>::empty() const;
 
 template __declspec(noinline) void std::vector<int>::resize(unsigned int);
 
-// Inline in the original's header: ReadRmlHeader expands its guarded static
-// (its out-of-line copy is 0x0053DD30).
-inline const Math::Vector4f *__cdecl Math::Vector4f::UnitZW()
-{
-    static Math::Vector4f s_vector(0.0f, 0.0f, 1.0f, 0.0f);
-    return &s_vector;
-}
-
 namespace Multithreading
 {
 void Yield();

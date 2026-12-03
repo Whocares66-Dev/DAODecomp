@@ -45,7 +45,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern const double DAT_00AE7D48;
 
-float g_cutoffFade;
+float g_cutoffFade = 1.0f;
 
 inline void *Math::CollisionObject::operator=(void *source)
 {
@@ -694,6 +694,7 @@ static __forceinline void BindNode(Umbra::Object *proxy, Graphics::IRenderableNo
     reinterpret_cast<Umbra::ReferenceCount *>(proxy)->setUserPointer(user);
 }
 
+// NONMATCHING: 6 bytes differ; two independent loads (esi from [ebp+8], edi from [esp+0x2c]) after Umbra::Object::set swap order (declaration-count tie)
 // FUNCTION: 0x004678F0
 void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
 {

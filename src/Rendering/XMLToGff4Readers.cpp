@@ -227,7 +227,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointRevolute(XML_Document_N
         spring.y = 0.0f;
         spring.z = 0.0f;
         if (text.empty())
-            spring.v = Vector3f::Zero().simd;
+            spring.v = reinterpret_cast<const Vector3f &>(Vector3::Zero()).simd;
         else
             ParseVector3Text(text, &spring.x);
         mode = 0;
@@ -275,7 +275,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointSpherical(XML_Document_
     v.jointSpring.y = 0.0f;
     v.jointSpring.z = 0.0f;
     if (text.empty())
-        v.jointSpring.v = Vector3f::Zero().simd;
+        v.jointSpring.v = reinterpret_cast<const Vector3f &>(Vector3::Zero()).simd;
     else
         ParseVector3Text(text, &v.jointSpring.x);
     text = node->GetAttribute(L"ProjectionDistance", g_emptyString);
@@ -304,7 +304,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointSpherical(XML_Document_
     v.swingSpring.y = 0.0f;
     v.swingSpring.z = 0.0f;
     if (text.empty())
-        v.swingSpring.v = Vector3f::Zero().simd;
+        v.swingSpring.v = reinterpret_cast<const Vector3f &>(Vector3::Zero()).simd;
     else
         ParseVector3Text(text, &v.swingSpring.x);
     text = node->GetAttribute(L"TwistSpring", g_emptyString);
@@ -312,7 +312,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJointSpherical(XML_Document_
     v.twistSpring.y = 0.0f;
     v.twistSpring.z = 0.0f;
     if (text.empty())
-        v.twistSpring.v = Vector3f::Zero().simd;
+        v.twistSpring.v = reinterpret_cast<const Vector3f &>(Vector3::Zero()).simd;
     else
         ParseVector3Text(text, &v.twistSpring.x);
     WideStringStream stream;
@@ -516,7 +516,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
     vectors.normal1.y = 0.0f;
     vectors.normal1.z = 0.0f;
     if (text.empty())
-        vectors.normal1.v = Vector3f::UnitX().simd;
+        vectors.normal1.v = reinterpret_cast<const Vector3f *>(Vector3::UnitX())->simd;
     else
         ParseVector3Text(text, &vectors.normal1.x);
     text = node->GetAttribute(L"LocalNormal2", g_emptyString);
@@ -524,7 +524,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
     vectors.normal2.y = 0.0f;
     vectors.normal2.z = 0.0f;
     if (text.empty())
-        vectors.normal2.v = Vector3f::UnitX().simd;
+        vectors.normal2.v = reinterpret_cast<const Vector3f *>(Vector3::UnitX())->simd;
     else
         ParseVector3Text(text, &vectors.normal2.x);
     text = node->GetAttribute(L"LocalAnchor1", g_emptyString);
@@ -532,7 +532,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
     vectors.anchor1.y = 0.0f;
     vectors.anchor1.z = 0.0f;
     if (text.empty())
-        vectors.anchor1.v = Vector3f::Zero().simd;
+        vectors.anchor1.v = reinterpret_cast<const Vector3f &>(Vector3::Zero()).simd;
     else
         ParseVector3Text(text, &vectors.anchor1.x);
     text = node->GetAttribute(L"LocalAnchor2", g_emptyString);
@@ -540,7 +540,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLJoint(XML_Document_Node *nod
     vectors.anchor2.y = 0.0f;
     vectors.anchor2.z = 0.0f;
     if (text.empty())
-        vectors.anchor2.v = Vector3f::Zero().simd;
+        vectors.anchor2.v = reinterpret_cast<const Vector3f &>(Vector3::Zero()).simd;
     else
         ParseVector3Text(text, &vectors.anchor2.x);
     text = node->GetAttribute(L"LocalAxis1", g_emptyString);

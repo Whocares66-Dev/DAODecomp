@@ -16,6 +16,7 @@
 #include "Quaternion.h"
 #include "Physics/MemoryStream.h"
 #include "Math/Float4.h"
+#include "GraphicsStructures/ZeroVector4.h"
 
 #pragma intrinsic(_WriteBarrier, _ReadBarrier, _ReadWriteBarrier)
 
@@ -337,11 +338,6 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
 #include "Math/Vector3f.h"
 #include <limits>
 
-namespace GraphicsStructures
-{
-Math::Vector4f *__cdecl GetZeroVector4();
-}
-
 namespace
 {
 
@@ -488,14 +484,15 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
             part->SetD6TwistMotionOrDistanceFlags(jointData.ReadDwordById(0x17f0, &def));
         }
 
-        part->SetD6LinearLimit(jointData.ReadFloatVector4ById(0x17f1, &GraphicsStructures::GetZeroVector4()->x));
+        part->SetD6LinearLimit(
+            jointData.ReadFloatVector4ById(0x17f1, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x)));
 
-        limitA = jointData.ReadFloatVector4ById(0x17f2, &GraphicsStructures::GetZeroVector4()->x);
-        limitB = jointData.ReadFloatVector4ById(0x17f3, &GraphicsStructures::GetZeroVector4()->x);
+        limitA = jointData.ReadFloatVector4ById(0x17f2, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
+        limitB = jointData.ReadFloatVector4ById(0x17f3, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
         part->SetD6SwingLimits(&limitA.x, &limitB.x);
 
-        limitA = jointData.ReadFloatVector4ById(0x17f4, &GraphicsStructures::GetZeroVector4()->x);
-        limitB = jointData.ReadFloatVector4ById(0x17f5, &GraphicsStructures::GetZeroVector4()->x);
+        limitA = jointData.ReadFloatVector4ById(0x17f4, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
+        limitB = jointData.ReadFloatVector4ById(0x17f5, const_cast<float *>(&GraphicsStructures::GetZeroVector4()->x));
         part->SetD6TwistLimits(&limitA.x, &limitB.x);
 
         Math::Vector4f defOrient(0.0f, 0.0f, 0.0f, 1.0f);
