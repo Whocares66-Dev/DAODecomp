@@ -1282,3 +1282,9 @@ template <> int ECBase::ECDynArray<ECString>::FindOrAppend(const ECString &value
     this->push_back(value);
     return result;
 }
+
+// ListItemLocation::FindItemLocation (0x007CAA00) calls this instance without its body in view (the exe stores the
+// item back to its argument slot before the call): the instance lives here, folded into 0x0063C4B0 with every
+// 4-byte element type.
+class CCItem;
+template int ECBase::ECDynArray<CCItem *>::IndexOf(CCItem *const &);
