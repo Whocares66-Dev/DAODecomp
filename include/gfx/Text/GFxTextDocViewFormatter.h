@@ -6,6 +6,7 @@
 // (both are its friends).
 
 #include "gfx/Text/GFxTextDocView.h"
+#include "gfx/Text/GFxTextEditorKit.h"
 
 struct GFxImageSubstCmp
 {

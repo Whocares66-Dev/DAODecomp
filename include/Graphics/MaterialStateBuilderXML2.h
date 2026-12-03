@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <wchar.h>
 #include <vector>
+#include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "XMLParser2/ExpatApi.h"
@@ -39,7 +40,7 @@ class MaterialStateBuilderXML2 : public XMLParser2::IBuilder
     MaterialStateBuilderXML2(void *parser, void *device);                 // 0x0050ED30
 
     Multithreading::SynchSafePointer<MaterialState> synch; // +0x04
-    ECBase::ECDynArray<ECBase::PoolString> lists;                // +0x0C
+    ECBase::ECDynArray<ECBase::PoolString> lists;          // +0x0C
     unsigned char flag1C;                                  // +0x1C
     void *deviceHandle;                                    // +0x20
     ECBase::ECString s24;                                  // +0x24

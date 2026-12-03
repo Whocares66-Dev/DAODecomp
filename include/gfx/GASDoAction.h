@@ -2,6 +2,7 @@
 #define INC_GASDOACTION_H
 
 #include "GFxAction.h"
+#include "GFxPlayerImpl.h"
 #include "GFxSprite.h"
 #include "GFxStream.h"
 

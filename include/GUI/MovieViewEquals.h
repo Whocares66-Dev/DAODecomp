@@ -7,9 +7,9 @@
 // compares the view GuiMovie::GetMovieView 0x00510FA0 returns against it and
 // releases the reference GetMovieView took.
 #include "gfx/GRefCount.h"
+#include "gfx/GFxPlayer.h"
 
 class GuiMovie;
-class GFxMovieView;
 
 namespace GUI
 {
