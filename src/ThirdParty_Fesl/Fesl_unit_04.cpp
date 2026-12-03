@@ -1,15 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/AchievementManagerImpl.h"
+#include "Fesl/TxnPacket.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslDateTime.h"
 #include <EASTL/allocator.h>
 #include <stdio.h>
-struct FeslBuf
-{
-    char pad0[0x18];
-    int unk18;
-    void Reset();
-};
-struct FeslObject : FeslBuf
+struct FeslObject : Fesl::TxnPacket
 {
     void SetString(const char *, const char *);
     void SetNumber(const char *, unsigned);
@@ -35,8 +31,8 @@ void FeslContext::FUN_0042D110(FeslObject *object, FeslU04Owner *owner, FeslU04E
 {
     int storage[8];
     const char *txn = DAT_00BF1AC0;
-    object->Reset();
-    object->unk18 = 0x72616e6b;
+    object->Clear();
+    object->SetMessageType(0x72616e6b);
     object->SetString("TXN", txn);
     if (owner)
     {
@@ -124,10 +120,6 @@ void *__stdcall FUN_0041CE80(unsigned, int);
 int FUN_0041E7B0(int, int, int);
 typedef void (*Callback)();
 void FUN_00431FE0();
-struct Service
-{
-    int FUN_00437650(int);
-};
 struct CallbackSlot
 {
     void FUN_00438090(Callback, int);
@@ -149,7 +141,7 @@ struct Manager
     virtual void f30();
     virtual void f34();
     virtual void f38();
-    virtual Service *Get();
+    virtual Fesl::AchievementManagerImpl *Get();
 };
 extern Manager *DAT_00C1D9E4;
 struct Check
@@ -208,14 +200,14 @@ void FeslHandler::FUN_0043B9A0(Stub *input, int unused)
         }
         if (!check.f1())
             FUN_0041E7B0(0x41434849, 0x45564e5a, 0);
-        Service *svc = DAT_00C1D9E4->Get();
+        Fesl::AchievementManagerImpl *svc = DAT_00C1D9E4->Get();
         int result = svc->FUN_00437650(0);
         callback.FUN_00438090(FUN_00431FE0, result);
     }
     else
     {
         unsigned code = input->GetDword_0x20();
-        Service *svc = DAT_00C1D9E4->Get();
+        Fesl::AchievementManagerImpl *svc = DAT_00C1D9E4->Get();
         int result = svc->FUN_00437650(code);
         callback.FUN_00438090(FUN_00431FE0, result);
     }

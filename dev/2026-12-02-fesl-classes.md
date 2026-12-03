@@ -68,3 +68,46 @@ Names not shown by the exe are descriptive and listed with their evidence in dev
 | FeslUnknown_0041D1C0 | TagFieldReader | typed getters by key (0x00AE1A28) |
 | FeslUnknown_00421930/970/A30/AE0/D00, _004223B0, _00423400, _00422230 | CountryList-, ErrorContainer-, NameList-, PersonaList-, UserInfoList-, ExceptionList-Reader, StatsReader, NextChunkReader | the keys they read |
 | FeslUnknown_0041CC90, _0041CCF0, _00421B90, _00422280, _004229A0, _004230A0, _004227E0, _00421F70, _00422100, _00421D40 | UserInfoRecord, AchievementRecordReader, CountryRecord, ChangeRecord, MemCheckRequest, GameRecord, HelloResponse, AchievementRecord, AchievementGroupDefinition, TelemetryToken | the keys they read |
+
+TxnPacket's methods are named after the DirtySDK TagField calls they wrap: Clear (0x0041FE20), SetNumber, SetString,
+SetBinary, Find, Delete, GetString, GetNumber64, Reserve.
+
+## What the exe says about the original objects
+
+- The units were built with one set of flags, /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-, for 133 of the files the per-file
+  variants were not needed. The files that still need other flags form groups: the EASTL users
+  (/DEASTL_USER_DEFINED_ALLOCATOR, mostly /GS-: the achievement and user managers' containers), FeslDate/FeslDateTime
+  (/GR: they are the only Fesl classes with RTTI) and the interface destructors that sit alone (/Ob2, see below).
+- 0x004216B0..0x004238B0 holds each service's TXN command table followed by that service's reply readers (account:
+  0x004216B0, then the country/error/name/persona/user readers; achievement: 0x00421E40, then its records; system:
+  0x00422740, then HelloResponse and MemCheckRequest; game summary: 0x00422F20, then GameRecord; ranking: 0x004231C0,
+  then the stats readers; theater: 0x004238B0). The services' methods and factories sit later (0x00426..0x0042E..).
+  So a command table and its service's factory were in different objects: merged into one unit, the table's body
+  comes first and VC8 gives the factory different registers (0x0042B8B0). AccountServiceCommands.cpp keeps 0x004216B0.
+- An interface's deleting destructor (0x0041CB90, 0x0041CBB0, ...) is emitted with the first vftable that uses it;
+  its implementation's own one folds into it (TitleInfoImpl's slot 20 is 0x0041CB90). Under /Ob1 these destructors
+  only appear in a unit that emits the vftables, i.e. TitleParametersImpl's constructor (0x00429830), which builds
+  every parameter implementation inline; until that constructor is written against the real member classes they stay
+  in their own /Ob2 units.
+
+## Method
+
+- build/tmp scripts (not committed): a merger over tools/tu_restore.py's parser that moves an explicit set of
+  functions into `<Class>.cpp` and reverts when daocheck loses a match; an identifier renamer that skips string
+  literals and moves headers with `git mv`; a stand-in replacer that uses the manifest's learned bindings (each
+  private struct's methods resolve to exe addresses) to replace a struct whose every method is a real class's method
+  with that class, daochecked per file.
+- Every step: daocheck on every touched file (no function lost), then build_objs + measure_link: identical stays
+  24,870, equivalent 9, differs 1, unresolved 3, duplicates 0; lint --strict 0 hard.
+
+## Left to do
+
+- The fragment files still hold the TXN builders of the theater, ranking and game summary services, the connection
+  state handlers, and the achievement and user managers' EASTL internals as free functions over private structs
+  (`FeslObject`, `TagFieldOwner`, `FeslContext` ...). Each needs its function rewritten as the class's member against
+  the real types; most use local register tricks (a fastcall view of a member call, volatile loads) that a member
+  call has to reproduce, so they are function-by-function work with daocheck.
+- `Debug` / `Allocator`: the same interface/Impl split as the other pairs (vftables 0x00AE16A4 / 0x00AE2F5C and
+  0x00AE1770 / 0x00AE2DD4); their statics (Init, GetInstance, Shutdown: library names) move to the interface.
+- Placeholder names still in use: the remaining FeslUnknown_<addr> classes (records, the state handlers 0..18, the
+  EASTL containers' element types) and FUN_/vfNN method names.

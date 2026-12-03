@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+#include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/SystemService.h"
 #include "TransactorImpl.h"
@@ -67,12 +68,7 @@ __forceinline Fesl::TxnPacket::~TxnPacket()
     FUN_0041F960();
 }
 
-class FeslWrapper
-{
-  public:
-    void FUN_00433E30(int, int, int, const char *);
-};
-extern FeslWrapper *DAT_00C1DA20;
+extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 namespace DirtySDK
 {
 int TagFieldGetNumber(int, int);

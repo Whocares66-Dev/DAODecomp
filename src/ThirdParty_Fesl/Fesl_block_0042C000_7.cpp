@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/TxnPacket.h"
 #include <stdio.h>
 
 struct FeslBuf
@@ -6,13 +7,6 @@ struct FeslBuf
     void Reset();
 };
 
-struct FeslObject
-{
-    char pad[0x18];
-    unsigned unk18;
-    void SetNumber(const char *, unsigned);
-    void SetString(const char *, const char *);
-};
 
 struct FeslKeyValue
 {
@@ -37,8 +31,8 @@ extern const char *DAT_00BF19A0;
 
 struct FeslService
 {
-    void FUN_00427C70(FeslObject *, const char *, FeslKeyValue *, unsigned, FeslKeyValue *, unsigned);
-    void FUN_0042CA80(FeslObject *obj, unsigned maxGames, int ranked, int clan, const char *venue, const char *mode,
+    void FUN_00427C70(Fesl::TxnPacket *, const char *, FeslKeyValue *, unsigned, FeslKeyValue *, unsigned);
+    void FUN_0042CA80(Fesl::TxnPacket *obj, unsigned maxGames, int ranked, int clan, const char *venue, const char *mode,
                       FeslPlayer *players, unsigned np, FeslTeam *teams, unsigned nt, FeslKeyValue *attrs, unsigned na);
 };
 
@@ -138,13 +132,13 @@ void __fastcall FUN_0042F740(FeslItem **);
 // From src/ThirdParty_Fesl/0x0042CA80_FUN_0042CA80.cpp
 // Serializes player, team and attribute data into a Fesl object.
 // FUNCTION: 0x0042CA80
-void FeslService::FUN_0042CA80(FeslObject *obj, unsigned maxGames, int ranked, int clan, const char *venue,
+void FeslService::FUN_0042CA80(Fesl::TxnPacket *obj, unsigned maxGames, int ranked, int clan, const char *venue,
                                const char *mode, FeslPlayer *players, unsigned np, FeslTeam *teams, unsigned nt,
                                FeslKeyValue *attrs, unsigned na)
 {
     const char *txn = DAT_00BF19A0;
     ((FeslBuf *)obj)->Reset();
-    obj->unk18 = 0x6773756d;
+    obj->SetMessageType(0x6773756d);
     obj->SetString("TXN", txn);
     obj->SetNumber("maxGames", maxGames);
     const char *values[3] = {"no", "yes", "any"};

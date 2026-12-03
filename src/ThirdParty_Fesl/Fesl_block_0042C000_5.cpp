@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/TxnPacket.h"
 #include <stdio.h>
 #include <ctype.h>
 #include <string.h>
@@ -9,12 +10,7 @@
 #include "Fesl/AriesConnection.h"
 
 extern char *DAT_00BF1988;
-class FeslBuf
-{
-  public:
-    void Reset();
-};
-class FeslObject : public FeslBuf
+class FeslObject : public Fesl::TxnPacket
 {
   public:
     char pad[0x18];
@@ -176,8 +172,8 @@ void __stdcall FUN_0042C9B0(FeslObject *obj, const char *session, FeslOwnerId *o
     int storage[16];
     char *buf = (char *)storage;
     char *txn = DAT_00BF1988;
-    obj->Reset();
-    obj->unk18 = 0x6773756d;
+    obj->Clear();
+    obj->SetMessageType(0x6773756d);
     obj->SetString("TXN", txn);
     obj->SetString("sessionId", session);
     obj->SetNumber("ownerType", owner->type);

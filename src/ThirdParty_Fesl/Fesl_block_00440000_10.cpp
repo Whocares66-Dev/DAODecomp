@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR
+#include "Fesl/AchievementManagerImpl.h"
 #include <string.h>
 #include <stddef.h>
 #include <Stub.h>
@@ -123,10 +124,6 @@ struct Service
     virtual void v5();
     virtual void submit(FeslFields *, int *, int, int);
 };
-struct ErrorLookup
-{
-    int FUN_00437650(int);
-};
 struct Manager
 {
     virtual void v0();
@@ -144,7 +141,7 @@ struct Manager
     virtual void v12();
     virtual void v13();
     virtual void v14();
-    virtual ErrorLookup *errors();
+    virtual Fesl::AchievementManagerImpl *errors();
     virtual void v16();
     virtual void v17();
     virtual void v18();
@@ -325,7 +322,7 @@ void FeslContext::FUN_00441B90(Stub *input, int unused)
     {
         status = 5;
         unsigned code = input->GetDword_0x20();
-        ErrorLookup *errors = DAT_00C1D9E4->errors();
+        Fesl::AchievementManagerImpl *errors = DAT_00C1D9E4->errors();
         error = errors->FUN_00437650(code);
     }
 }

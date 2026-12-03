@@ -8,17 +8,8 @@
 
 // Switches the active handler and invokes its virtual callbacks.
 
-class FeslBuf
-{
-  public:
-    char pad[0x18];
-    int unk18;
-    void Reset();
-    void SetString(const char *, const char *);
-    void SetNumber(const char *, int);
-};
 extern char *DAT_00BF194C;
-void __fastcall FUN_00427C70(void *, void *, FeslBuf *, const char *, unsigned, unsigned, int, int);
+void __fastcall FUN_00427C70(void *, void *, Fesl::TxnPacket *, const char *, unsigned, unsigned, int, int);
 struct Team
 {
     char id[0x40];
@@ -26,11 +17,6 @@ struct Team
 };
 // Builds a team message and forwards its attributes.
 
-struct Message
-{
-    void SetNumber(const char *, unsigned);
-    void SetString(const char *, const char *);
-};
 struct FeslOwnerId
 {
     unsigned lo, hi, type, unkC;
@@ -232,11 +218,11 @@ class FeslNodePool
 
 // From src/ThirdParty_Fesl/0x0042C580_FUN_0042C580.cpp
 // FUNCTION: 0x0042C580
-void __fastcall FUN_0042C580(void *self, void *, FeslBuf *buf, char *session, Team *team, unsigned *attributes)
+void __fastcall FUN_0042C580(void *self, void *, Fesl::TxnPacket *buf, char *session, Team *team, unsigned *attributes)
 {
     char *txn = DAT_00BF194C;
-    buf->Reset();
-    buf->unk18 = 0x6773756d;
+    buf->Clear();
+    buf->SetMessageType(0x6773756d);
     buf->SetString("TXN", txn);
     buf->SetString("sessionId", session);
     buf->SetString("teamId", (char *)team);
@@ -248,7 +234,7 @@ void __fastcall FUN_0042C580(void *self, void *, FeslBuf *buf, char *session, Te
 
 // From src/ThirdParty_Fesl/0x0042CE70_FUN_0042CE70.cpp
 // FUNCTION: 0x0042CE70
-void __stdcall FUN_0042CE70(Message *msg, FeslOwnerId *owners, unsigned count)
+void __stdcall FUN_0042CE70(Fesl::TxnPacket *msg, FeslOwnerId *owners, unsigned count)
 {
     struct
     {
