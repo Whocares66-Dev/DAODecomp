@@ -56,7 +56,7 @@ int ContentManager::ValidatePurchase()
     {
         if (static_cast<AddInItem *>(items->At(i))->w38 == *field_0xDC.GetValueAddress())
         {
-            item = items->At(i);
+            item = *static_cast<AddInItem *>(items->At(i));
             foundItem = true;
             break;
         }
