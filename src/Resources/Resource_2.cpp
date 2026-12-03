@@ -24,8 +24,6 @@ bool __stdcall Resource::ReplaceBufferIfValid(Resource *resource, unsigned int a
 
 #include "WStringMap.h"
 
-WStringMap<ResourceProcessor *> Resource::s_processors(0);
-
 // FUNCTION: 0x004E6F30
 void *Resource::FindProcessor(void *extension)
 {
