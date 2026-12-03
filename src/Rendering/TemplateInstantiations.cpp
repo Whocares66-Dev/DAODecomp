@@ -30,11 +30,6 @@ class VectorUA4f;
 
 extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
 
-template <> inline ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::~ECDynArray()
-{
-}
-template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
-
 // From
 // src/Rendering/0x004F25D0_Graphics_MaterialObjectInstance_IParameterValueProvider_IParameterValueProvider.cpp
 // FUNCTION: 0x004F25D0 Graphics::MaterialObjectInstance::IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f>>::~IParameterValueProvider
@@ -67,19 +62,6 @@ ECBase::ECDynArray<Math::Float4> *Graphics::MaterialObject::FindVector4ArrayPara
     Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Iterator found =
         vector4ArrayDefaults.Find(reinterpret_cast<unsigned int &>(param_1));
     return found.valid ? vector4ArrayDefaults.ValuePtr(found) : 0;
-}
-
-// From src/Rendering/0x0053F3D0_GraphicsStructures_Array_Array.cpp
-// FUNCTION: 0x0053F3D0
-template <> GraphicsStructures::Array<Math::Vector4f>::Array(unsigned int initialCapacity)
-{
-    size = 0;
-    capacity = 0;
-    data = 0;
-    if (initialCapacity != 0)
-    {
-        SetCapacity(initialCapacity);
-    }
 }
 
 // From

@@ -528,6 +528,18 @@ template <> Array<Math::PointUA4f>::Array(unsigned int n)
 
 } // namespace GraphicsStructures
 
+// FUNCTION: 0x0053F3D0
+template <> GraphicsStructures::Array<Math::Vector4f>::Array(unsigned int initialCapacity)
+{
+    size = 0;
+    capacity = 0;
+    data = 0;
+    if (initialCapacity != 0)
+    {
+        SetCapacity(initialCapacity);
+    }
+}
+
 template <> GraphicsStructures::Array<Math::Vector4f>::~Array()
 {
     if (data != 0)
