@@ -30,11 +30,6 @@ class VectorUA4f;
 
 extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
 
-template <> inline ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::~ECDynArray()
-{
-}
-template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
-
 // From
 // src/Rendering/0x004F25D0_Graphics_MaterialObjectInstance_IParameterValueProvider_IParameterValueProvider.cpp
 // FUNCTION: 0x004F25D0 Graphics::MaterialObjectInstance::IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f>>::~IParameterValueProvider
@@ -69,19 +64,6 @@ ECBase::ECDynArray<Math::Float4> *Graphics::MaterialObject::FindVector4ArrayPara
     return found.valid ? vector4ArrayDefaults.ValuePtr(found) : 0;
 }
 
-// From src/Rendering/0x0053F3D0_GraphicsStructures_Array_Array.cpp
-// FUNCTION: 0x0053F3D0
-template <> GraphicsStructures::Array<Math::Vector4f>::Array(unsigned int initialCapacity)
-{
-    size = 0;
-    capacity = 0;
-    data = 0;
-    if (initialCapacity != 0)
-    {
-        SetCapacity(initialCapacity);
-    }
-}
-
 // From
 // src/Rendering/0x00560080_GraphicsStructures_ObjectNodeEmitterBlueprint_ConstructMeshNode.cpp
 // FUNCTION: 0x00560080
@@ -90,37 +72,6 @@ void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructMeshNode(void *me
     return new (memory) ObjectNodeEmitterMesh<MeshParticle>(static_cast<Object *>(owner),
                                                             static_cast<ObjectNodeBlueprint *>(blueprint));
 }
-
-// the particle pool's indexed batch: the arguments are evaluated before the
-// call's constant pushes (the exe keeps the zero in a register for them)
-static __forceinline Graphics::Batch *CreateParticleBatch(Graphics::GraphicsDriver *device, void *indexBuffer,
-                                                          void *streams, void *declaration)
-{
-    return device->CreateIndexedBatch(indexBuffer, streams, 0x600, 0, 0, 0, 0, declaration, 0x400, 0, 1);
-}
-
-// From
-// src/Rendering/0x005861A0_GraphicsStructures_ObjectNodeEmitterSpriteLinked_CreateDrawBatch.cpp
-// FUNCTION: 0x005861A0
-template <class T> bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::CreateDrawBatch(void *declaration)
-{
-    this->ReleaseDrawBatch();
-    int stride = this->GetVertexStride();
-    D3DDriver::VertexStreamBinding elem;
-    elem.stream = reinterpret_cast<D3DDriver::D3DVertexStreamDriver *>(g_particleStandardVertexPool->unk24);
-    elem.number = 0;
-    elem.offset = 0;
-    elem.stride = stride;
-    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> batch(0);
-    batch.push_back(elem);
-    Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-    this->drawBatch =
-        CreateParticleBatch(device, reinterpret_cast<void *>(g_particleStandardVertexPool->unk28), &batch, declaration);
-    return true;
-}
-
-template bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::CreateDrawBatch(
-    void *declaration);
 
 // From
 // src/Rendering/0x00845BE0_TexManager_TextureManager_GetResourceTexture.cpp

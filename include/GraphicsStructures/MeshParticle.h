@@ -21,9 +21,21 @@ class MeshParticle
     void GetOrientation(float *outQuat, const float *dir); // 0x005ACA20
     void InitRoll(void *unused, const EmitterParams *params, float base, float range,
                   const Quaternion *emitterRotation); // 0x005AC9A0
-    ~MeshParticle()
+    __forceinline MeshParticle &operator=(const MeshParticle &o)
     {
+        position.v = o.position.v;
+        velocity.v = o.velocity.v;
+        age = o.age;
+        inverseLife = o.inverseLife;
+        scale = o.scale;
+        rotationSpeed = o.rotationSpeed;
+        flipbookPosition = o.flipbookPosition;
+        spinAxis.v = o.spinAxis.v;
+        spinAngle = o.spinAngle;
+        movementSpreadDisabled = o.movementSpreadDisabled;
+        return *this;
     }
+    ~MeshParticle(); // out of line and empty (folded with 0x005BDCF0): a copy is member by member
     MeshParticle();                                                                                  // 0x005AC5A0
     void Update(const EmitterUpdateContext *emitter, const EmitterParameters *properties, float dt); // 0x005AC5E0
     void UpdateSpinAndMovementSpread(void *emitter, void *params,
@@ -36,11 +48,10 @@ class MeshParticle
     float scale;                 // +0x28 structs.csv
     float rotationSpeed;         // +0x2C structs.csv
     float flipbookPosition;      // +0x30 structs.csv
-    char pad_0034[0xC];          // +0x34 nothing proves a field here
+                                 // +0x34 alignment padding (a copy leaves it)
     Math::Vector4f spinAxis;     // +0x40 structs.csv
     float spinAngle;             // +0x50 structs.csv
     bool movementSpreadDisabled; // +0x54 structs.csv
-    char pad_0055[0xB];          // +0x55 to the end, nothing proves a field
 };
 } // namespace GraphicsStructures
 typedef char

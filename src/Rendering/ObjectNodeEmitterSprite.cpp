@@ -46,24 +46,24 @@ template <> inline ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::~ECDynArr
 }
 template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
 
+// FUNCTION: 0x00550030
+template <> int GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetKind()
+{
+    return 6;
+}
+
 // FUNCTION: 0x008CC510
 template <> int GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::GetKind()
 {
     return 7;
 }
 
-// FUNCTION: 0x00550040
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UpdateWorldTransform(void *a,
-                                                                                                           void *b,
-                                                                                                           void *c)
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::UpdateWorldTransform(void *a, void *b, void *c)
 {
     ObjectNode::UpdateWorldTransform(a, b, c);
 }
 
-// FUNCTION: 0x00550050
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetMemoryFootprint(int *a, int *b)
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::GetMemoryFootprint(int *a, int *b)
 {
     int *pb = b;
     int *pa = a;
@@ -91,8 +91,7 @@ template <class T> __declspec(noinline) int GraphicsStructures::ObjectNodeEmitte
     return stride;
 }
 
-// FUNCTION: 0x005500E0
-template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Render(void *context)
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Render(void *context)
 {
     unsigned flags = owner->GetFlags();
     if (flags & 0x20)
@@ -111,10 +110,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
     }
 }
 
-// FUNCTION: 0x00550160
-template <>
-bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetVertexDeclaration(
-    VertexElement *e)
+template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::GetVertexDeclaration(VertexElement *e)
 {
     e[0].stream = 0;
     e[0].type = D3DDECLTYPE_FLOAT3;
@@ -175,8 +171,7 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     return true;
 }
 
-// FUNCTION: 0x00550260
-template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Fill()
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::Fill()
 {
     unk50C = false;
     FillSplats();
@@ -217,6 +212,32 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     }
 }
 
+// FUNCTION: 0x00550300
+template <> unsigned GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetParticleCount()
+{
+    return particles.size;
+}
+
+// folded with 0x00550300 in the exe
+template <>
+unsigned GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::GetParticleCount()
+{
+    return particles.size;
+}
+
+// FUNCTION: 0x00550490
+template <>
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::UnregisterPhysics(
+    void *physicsWorld)
+{
+    if (emitterBlueprint->flags130 & 1)
+    {
+        static_cast<Physics::IPhysicsScene *>(physicsWorld)->ReleaseMaterialAndPrototype(&text);
+        for (unsigned int i = 0; i < GetParticleCount(); ++i)
+            particles[i].ReleasePhysicsActor();
+    }
+}
+
 // FUNCTION: 0x00550780
 template <> GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::~ObjectNodeEmitterSprite()
 {
@@ -251,8 +272,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
     array->SetSize(last);
 }
 
-// FUNCTION: 0x00552260
-template <> void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::BakeWorldPlacement()
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::BakeWorldPlacement()
 {
     float inv;
     Math::Vector4f c;
@@ -710,12 +730,19 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                             {
                                 if (it->spawnOnSurface)
                                 {
-                                    actor->GetRandomPointAndNormalInShape(*shape, &spawnPosition, &spawnDirection);
+                                    // HACK(0x005534C0): 0x0081D190 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
+                                    reinterpret_cast<Physics::ShapePointAndNormalSampler>(
+                                        &Physics::GetRandomPointAndNormalInShape)(actor, *shape, &spawnPosition,
+                                                                                  &spawnDirection);
                                 }
                                 else
                                 {
                                     NxShape *target = *shape;
-                                    spawnPosition = actor->GetRandomPointInShape(target);
+                                    Math::Vector4f point;
+                                    spawnPosition = *reinterpret_cast<const Vector3f *>(
+                                        // HACK(0x005534C0): 0x0081CE60 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
+                                        reinterpret_cast<Physics::ShapePointSampler>(&Physics::GetRandomPointInShape)(
+                                            actor, &point.x, target));
                                 }
                                 SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
                             }
@@ -766,10 +793,179 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
         Fill();
 }
 
-// FUNCTION: 0x00553E50
+// FUNCTION: 0x00552CF0
 template <>
-bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::CreateDrawBatch(
-    void *vertexDeclaration)
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Update(bool presimulate,
+                                                                                             float presimulateTime)
+{
+    bool allowed;
+    if (g_graphics->IsGameRenderingEnabled() && (emitterBlueprint->flags131 & 2))
+        allowed = false;
+    else
+        allowed = true;
+    float zero = 0.0f;
+    if (((owner->GetFlags() & 0x20) || allowed) && opacity > zero)
+    {
+        if (b4dc)
+        {
+            Clear();
+            b4dc = false;
+        }
+        UpdateMotionFrames(false);
+        unsigned int steps;
+        float dt;
+        if (presimulate)
+        {
+            if (presimulateTime < zero)
+                presimulateTime = owner->slot43()->Get()->presimulateTime;
+            steps = (unsigned int)(presimulateTime / g_particleSubstepDivisor);
+            if (steps <= 1)
+                steps = 1;
+            dt = g_particleSubstepSeconds;
+        }
+        else
+        {
+            Object *o = owner;
+            dt = (float)(Animation::AnimationManager::Get()->GetFrameDelta((o->flags & 0x2000) == 0) *
+                         o->animationSpeed);
+            steps = 1;
+        }
+        Vector3f forward(*Vector3::UnitY());
+        Vector3f cameraUp(Vector3f::UnitZ());
+        Vector3f cameraRight(*Vector3::UnitX());
+        Vector3f position;
+        Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
+        if (scene)
+        {
+            Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+            if (camera)
+            {
+                camera->GetForward(&forward.x);
+                camera->GetUp(&cameraUp.x);
+                camera->GetRight(&cameraRight.x);
+                camera->GetPosition(&position.x);
+            }
+        }
+        for (; steps > 0; --steps)
+        {
+            EmitterUpdateContext context;
+            BuildUpdateContext(&context, &position.x, &forward.x, &cameraUp.x, &cameraRight.x);
+            __m128 &acceleration = params.worldAcceleration;
+            if (params.flags1 & 0x20)
+            {
+                Math::Vector4f rotated;
+                acceleration =
+                    Quaternion::RotateVector(&rotated, &static_cast<const Quaternion &>(owner->GetOrientation()),
+                                             (Vector3 *)&params.worldAxisAcceleration)
+                        ->v;
+            }
+            else
+            {
+                acceleration = params.worldAxisAcceleration.v;
+            }
+            UpdateParticles(&context, dt);
+            if ((owner->GetFlags() & 1) == 0)
+            {
+                params.spawnAccumulator = zero;
+                return;
+            }
+            Vector3f movement(_mm_sub_ps(worldPosition.v, previousWorldPosition.v));
+            unsigned int count = ComputeSpawnCount(&movement.x, dt);
+            if (particles.GetCapacity() < 0x100)
+                particles.SetCapacity(0x100);
+            Vector3f spawnPosition;
+            Vector3f spawnDirection;
+            if (b4c0)
+            {
+                if (count > 0)
+                {
+                    EmitterAttachmentShape *it;
+                    EmitterAttachmentShape *end;
+                    shapes.GetRange(&it, &end);
+                    for (; it != end; ++it)
+                    {
+                        Physics::PhysicsActor *actor = static_cast<Physics::PhysicsActor *>(it->actor);
+                        if (actor == 0)
+                            continue;
+                        NxShape **shape = RandomShape(actor);
+                        if (shape == 0)
+                            continue;
+                        NxShape *nx = *shape;
+                        float volume = Physics::GetShapeVolume(nx);
+                        float accumulated = (float)count * (volume / f4d4) + it->unk4;
+                        it->unk4 = accumulated;
+                        if (accumulated > 1.0f)
+                        {
+                            unsigned int n = DAO_FloatToInt(it->unk4);
+                            it->unk4 = it->unk4 - (float)n;
+                            for (unsigned int k = 0; k < n; ++k)
+                            {
+                                if (it->spawnOnSurface)
+                                {
+                                    // HACK(0x00552CF0): 0x0081D190 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
+                                    reinterpret_cast<Physics::ShapePointAndNormalSampler>(
+                                        &Physics::GetRandomPointAndNormalInShape)(actor, *shape, &spawnPosition,
+                                                                                  &spawnDirection);
+                                }
+                                else
+                                {
+                                    NxShape *target = *shape;
+                                    Math::Vector4f point;
+                                    spawnPosition = *reinterpret_cast<const Vector3f *>(
+                                        // HACK(0x00552CF0): 0x0081CE60 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
+                                        reinterpret_cast<Physics::ShapePointSampler>(&Physics::GetRandomPointInShape)(
+                                            actor, &point.x, target));
+                                }
+                                SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
+                            }
+                        }
+                    }
+                }
+            }
+            else
+            {
+                Vector3f emitPosition;
+                bool evenlySpaced;
+                unsigned char flags = emitterBlueprint->flags130;
+                if ((flags & 4) && (flags & 0x20))
+                    evenlySpaced = true;
+                else
+                    evenlySpaced = false;
+                for (unsigned int i = 0; i < count; ++i)
+                {
+                    __m128 base;
+                    __m128 offset = _mm_setzero_ps();
+                    if (evenlySpaced)
+                    {
+                        Vector3f step = movement * (float)(i + 1);
+                        Math::Vector4f divided;
+                        base = ((Math::Vector4f *)Vector3::DivideScalar(&divided, &step, (float)count))->v;
+                        offset = previousWorldPosition.v;
+                    }
+                    else
+                    {
+                        ParticleRandomSeedSpawn = ParticleRandomSeedSpawn * 0x343fd + 0x269ec3;
+                        offset = movement
+                                     .ScaledDirection((float)((int)((ParticleRandomSeedSpawn >> 16) & 0x7fff) *
+                                                              3.0518509447574615e-05))
+                                     .simd;
+                        base = previousWorldPosition.v;
+                    }
+                    emitPosition.simd = _mm_add_ps(base, offset);
+                    SpawnParticle(&emitPosition, &spawnDirection, &context, false);
+                }
+            }
+        }
+    }
+    else
+    {
+        params.spawnAccumulator = zero;
+    }
+    if (!presimulate)
+        Fill();
+}
+
+template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::CreateDrawBatch(void *vertexDeclaration)
 {
     ReleaseDrawBatch();
     void *vb;
@@ -799,10 +995,7 @@ bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     return true;
 }
 
-// FUNCTION: 0x005847F0
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RenderPasses(void *a, void *b,
-                                                                                                   void *c)
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::RenderPasses(void *a, void *b, void *c)
 {
     float zero = 0.0f;
     if (!(opacity <= zero))
@@ -831,8 +1024,7 @@ static __forceinline Graphics::MaterialObjectInstance *CreateSpriteMaterial(Grap
         manager->CreateInstance(const_cast<ECBase::ECString *>(&name)));
 }
 
-// FUNCTION: 0x00553C90
-template <> bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::InitializeDrawBatch()
+template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::InitializeDrawBatch()
 {
     VertexElement standard[4];
     VertexElement tangent[7];
@@ -889,10 +1081,7 @@ template <> bool GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures:
 
 #include "Physics/MaterialPrototype.h"
 
-// FUNCTION: 0x00550370
-template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RegisterPhysics(
-    void *physicsWorld)
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::RegisterPhysics(void *physicsWorld)
 {
     if (emitterBlueprint->flags130 & 1)
     {
@@ -914,3 +1103,321 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
 
 const float g_particleSubstepSeconds = 0.0666f;
 const double g_particleSubstepDivisor = 0.0666f;
+
+#include <fvec.h>
+#include "GraphicsStructures/ParticleVertexStandard.h"
+#include "GraphicsStructures/ParticleVertexTangent.h"
+#include "Math/PointUA4f.h"
+#include "Graphics/Batch.h"
+#include "Graphics/IRenderableNode.h"
+
+namespace
+{
+using namespace GraphicsStructures;
+
+static __forceinline unsigned PackParticleColor(const Math::PointUA4f &color)
+{
+    unsigned alpha = DAO_FloatToInt(color.w * 255.0);
+    unsigned red = DAO_FloatToInt(color.x * 255.0);
+    unsigned green = DAO_FloatToInt(color.y * 255.0);
+    unsigned blue = DAO_FloatToInt(color.z * 255.0);
+    return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
+}
+
+static __forceinline unsigned PackScaledColor(const Math::PointUA4f &color)
+{
+    unsigned alpha = DAO_FloatToInt(color.w);
+    unsigned red = DAO_FloatToInt(color.x);
+    unsigned green = DAO_FloatToInt(color.y);
+    unsigned blue = DAO_FloatToInt(color.z);
+    return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
+}
+
+static __forceinline void SetStandardVertex(ParticleVertexStandard *v, const Vector3f &p, const Math::Float4 &uv,
+                                            unsigned int color)
+{
+    float z = p.z;
+    float y = p.y;
+    v->position.x = p.x;
+    v->position.y = y;
+    v->position.z = z;
+    float w = uv.w;
+    float t = uv.z;
+    float u = uv.y;
+    v->texcoord.x = uv.x;
+    v->texcoord.y = u;
+    v->texcoord.z = t;
+    v->texcoord.w = w;
+    v->colour = color;
+}
+
+template <class T> static __forceinline float Age(const T &particle)
+{
+    return particle.age;
+}
+
+// A particle's age as a fraction of its life: 0 for one that never dies, 1 for a dead one.
+template <class T> static __forceinline float PercentLifeElapsed(const T &particle)
+{
+    float zero = 0.0f;
+    float r;
+    double p;
+    if (particle.inverseLife == -1.0f)
+        r = zero;
+    else if (particle.age < zero)
+        goto dead;
+    else if ((p = Age(particle) * particle.inverseLife) >= 1.0f)
+    {
+    dead:
+        r = 1.0f;
+    }
+    else
+        r = (float)p;
+    return r;
+}
+
+// What a particle that has hit the world puts in its vertices' fourth texture coordinate (the physics particles only).
+static __forceinline float TouchedWorld(const SpriteParticle &)
+{
+    return 0.0f;
+}
+
+static __forceinline float TouchedWorld(const PhysicsSpriteParticle &particle)
+{
+    return particle.touchedWorld ? 1.0f : 0.0f;
+}
+
+// The physics particles' actors follow the size their quads are drawn with.
+static __forceinline void SetActorRadius(SpriteParticle &, float)
+{
+}
+
+static __forceinline void SetActorRadius(PhysicsSpriteParticle &particle, float radius)
+{
+    particle.SetActorRadius(radius);
+}
+
+} // namespace
+// One quad per particle, facing along its two axes, in the standard vertex format.
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuadsStandardVertex()
+{
+    unsigned int count = GetParticleCount();
+    if (count > 0)
+    {
+        unsigned int quads = count;
+        Math::PointUA4f colour(0.0f, 0.0f, 0.0f, 0.0f);
+        unsigned int base = 0;
+        float scaleX, scaleY;
+        Math::Vector4f lowest;
+        Math::Vector4f highest;
+        highest.x = boundsMin.x;
+        highest.y = boundsMin.y;
+        highest.z = boundsMin.z;
+        lowest.x = boundsMax.x;
+        lowest.y = boundsMax.y;
+        lowest.z = boundsMax.z;
+        float margin = 0.05f;
+        ParticleVertexStandard *vertices =
+            static_cast<ParticleVertexStandard *>(g_particleStandardVertexPool->Allocate(&quads, &base));
+        if (vertices)
+        {
+            drawBatch->SetStartIndex(0);
+            drawBatch->SetFirstVertex(base);
+            drawBatch->SetMinVertexIndex(0);
+            drawBatch->SetElementCount(quads * 6);
+            drawBatch->SetVertexCount((quads * 2) * 2);
+            float viewScale = owner->GetScale();
+            ECBase::ECDynArray<AgeMapKey> *ageMap = &emitterBlueprint->unk1D4;
+            Math::PointUA4f colourMul = *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier);
+            float mulX = params.ageMapScaleXMultiplier;
+            float mulY = params.ageMapScaleYMultiplier;
+            float alpha = distanceFade * opacity;
+            for (unsigned int i = 0; i < quads; ++i, vertices += 4)
+            {
+                T &particle = particles[i];
+                float touched = TouchedWorld(particle);
+                float size = particle.scale;
+                float percent = PercentLifeElapsed(particle);
+                emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, ageMap, percent, colourMul, mulX, mulY,
+                                                 size);
+                colour.w = colour.w * alpha;
+                reinterpret_cast<Math::Vector4f &>(colour).Saturate();
+                unsigned int packed = PackParticleColor(colour);
+                scaleX = scaleX * viewScale;
+                scaleY = scaleY * viewScale;
+                Vector3f right = reinterpret_cast<const Vector3f &>(particle.axisA) * (scaleX * viewScale);
+                Vector3f up = reinterpret_cast<const Vector3f &>(particle.axisB) * (viewScale * scaleY);
+                Vector3f position(particle.position);
+                Vector3f lower(F32vec4(position.simd) - F32vec4(up.simd));
+                Vector3f upper(F32vec4(position.simd) + F32vec4(up.simd));
+                float flip = particle.flipbookPosition;
+                Math::Float4 uv;
+                uv.x = 0.0f;
+                uv.y = 0.0f;
+                uv.z = flip;
+                uv.w = touched;
+                Vector3f corner(F32vec4(lower.simd) - F32vec4(right.simd));
+                SetStandardVertex(&vertices[0], corner, uv, packed);
+                uv.y = 1.0f;
+                corner.simd = F32vec4(lower.simd) + F32vec4(right.simd);
+                SetStandardVertex(&vertices[1], corner, uv, packed);
+                uv.x = 1.0f;
+                corner.simd = F32vec4(upper.simd) + F32vec4(right.simd);
+                SetStandardVertex(&vertices[2], corner, uv, packed);
+                uv.y = 0.0f;
+                corner.simd = F32vec4(upper.simd) - F32vec4(right.simd);
+                SetStandardVertex(&vertices[3], corner, uv, packed);
+                float larger = scaleX > scaleY ? scaleX : scaleY;
+                margin = margin > larger ? margin : larger;
+                highest.v = _mm_max_ps(highest.v, position.simd);
+                lowest.v = _mm_min_ps(lowest.v, position.simd);
+                SetActorRadius(particle, larger);
+            }
+            unk50C = true;
+        }
+        Math::Vector4f marginVector(margin, margin, margin);
+        collision.max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
+        Math::AABB *box = &collision;
+        box->min.v = F32vec4(lowest.v) - F32vec4(marginVector.v);
+        b4ec = true;
+    }
+}
+// The same quads with a tangent frame per vertex.
+template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuadsTangentVertex()
+{
+    unsigned int count = GetParticleCount();
+    if (count > 0)
+    {
+        unsigned int quads = count;
+        Math::PointUA4f colour(0.0f, 0.0f, 0.0f, 0.0f);
+        Vector3f tangent(0.0f, 0.0f, 0.0f);
+        Vector3f binormal(0.0f, 0.0f, 0.0f);
+        Vector3f normal(0.0f, 0.0f, 0.0f);
+        unsigned int base = 0;
+        float scaleX, scaleY;
+        Math::Vector4f lowest;
+        Math::Vector4f highest;
+        highest.x = boundsMin.x;
+        highest.y = boundsMin.y;
+        highest.z = boundsMin.z;
+        lowest.x = boundsMax.x;
+        lowest.y = boundsMax.y;
+        lowest.z = boundsMax.z;
+        float margin = 0.05f;
+        ParticleVertexTangent *vertices =
+            static_cast<ParticleVertexTangent *>(g_particleTangentVertexPool->Allocate(&quads, &base));
+        if (vertices)
+        {
+            drawBatch->SetStartIndex(0);
+            drawBatch->SetFirstVertex(base);
+            drawBatch->SetMinVertexIndex(0);
+            drawBatch->SetElementCount(quads * 6);
+            drawBatch->SetVertexCount((quads * 2) * 2);
+            float alpha = distanceFade * opacity;
+            unsigned int i = 0;
+            if (quads > 0)
+            {
+                Math::Float4 uv0, uv1, uv2, uv3;
+                uv0.x = 0.0f;
+                uv0.y = 0.0f;
+                uv0.w = 1.0f;
+                uv1.x = 0.0f;
+                uv1.y = 1.0f;
+                uv1.w = 1.0f;
+                uv2.x = 1.0f;
+                uv2.y = 1.0f;
+                uv2.w = 1.0f;
+                uv3.x = 1.0f;
+                uv3.y = 0.0f;
+                uv3.w = 1.0f;
+                do
+                {
+                    T &particle = particles[i];
+                    float size = particle.scale;
+                    float percent = PercentLifeElapsed(particle);
+                    emitterBlueprint->EvaluateAgeMap(
+                        colour, &scaleX, &scaleY, &emitterBlueprint->unk1D4, percent,
+                        *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier),
+                        params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, size);
+                    colour.w = colour.w * alpha;
+                    reinterpret_cast<Math::Vector4f &>(colour).Saturate();
+                    *reinterpret_cast<Math::Float4 *>(&colour) =
+                        reinterpret_cast<Math::Vector4f &>(colour).Scaled(255.0f);
+                    unsigned int packed = PackScaledColor(colour);
+                    Vector3f right = reinterpret_cast<const Vector3f &>(particle.axisA) * scaleX;
+                    Vector3f up = reinterpret_cast<const Vector3f &>(particle.axisB) * scaleY;
+                    Vector3f position(particle.position);
+                    Vector3f lower(F32vec4(position.simd) - F32vec4(up.simd));
+                    Vector3f upper(F32vec4(position.simd) + F32vec4(up.simd));
+                    float flip = particle.flipbookPosition;
+                    particle.GetAxisA(tangent);
+                    particle.GetAxisB(binormal);
+                    particle.GetNormal(normal);
+                    uv0.z = flip;
+                    Vector3f corner(F32vec4(lower.simd) - F32vec4(right.simd));
+                    vertices[0].SetParticleVertexTangent(
+                        reinterpret_cast<Vector3 &>(corner), uv0, packed, reinterpret_cast<Vector3 &>(tangent),
+                        reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
+                    uv1.z = flip;
+                    corner.simd = F32vec4(lower.simd) + F32vec4(right.simd);
+                    vertices[1].SetParticleVertexTangent(
+                        reinterpret_cast<Vector3 &>(corner), uv1, packed, reinterpret_cast<Vector3 &>(tangent),
+                        reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
+                    uv2.z = flip;
+                    corner.simd = F32vec4(upper.simd) + F32vec4(right.simd);
+                    vertices[2].SetParticleVertexTangent(
+                        reinterpret_cast<Vector3 &>(corner), uv2, packed, reinterpret_cast<Vector3 &>(tangent),
+                        reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
+                    corner.simd = F32vec4(upper.simd) - F32vec4(right.simd);
+                    uv3.z = flip;
+                    vertices[3].SetParticleVertexTangent(
+                        reinterpret_cast<Vector3 &>(corner), uv3, packed, reinterpret_cast<Vector3 &>(tangent),
+                        reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
+                    float larger = scaleX > scaleY ? scaleX : scaleY;
+                    margin = margin > larger ? margin : larger;
+                    highest.v = _mm_max_ps(highest.v, position.simd);
+                    lowest.v = _mm_min_ps(lowest.v, position.simd);
+                    SetActorRadius(particle, larger);
+                    ++i;
+                    vertices += 4;
+                } while (i < quads);
+            }
+            unk50C = true;
+        }
+        Math::Vector4f marginVector(margin, margin, margin);
+        Math::AABB *box = &collision;
+        box->max.v = F32vec4(marginVector.v) + F32vec4(highest.v);
+        box->min.v = F32vec4(lowest.v) - F32vec4(marginVector.v);
+        b4ec = true;
+    }
+}
+// FUNCTION: 0x00550860 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsStandardVertex
+
+// FUNCTION: 0x00551450 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex
+
+// NONMATCHING: 1249 bytes differ; stack frame 0x30 smaller with other slot numbers, the x87 operand order of the first up-axis product and the placement of two stores; the instruction stream is otherwise the exe one
+// FUNCTION: 0x00550D80 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsTangentVertex
+
+// NONMATCHING: 939 bytes differ; same as the SpriteParticle copy 0x00550D80 (stack frame layout, one x87 operand order, two store placements)
+// FUNCTION: 0x00551990 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsTangentVertex
+
+// The members both particle types share: one body each, and one copy in the exe.
+// FUNCTION: 0x00550040 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::UpdateWorldTransform
+
+// FUNCTION: 0x00550050 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetMemoryFootprint
+
+// FUNCTION: 0x005500E0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Render
+
+// FUNCTION: 0x00550260 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Fill
+
+// FUNCTION: 0x00552260 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::BakeWorldPlacement
+
+// FUNCTION: 0x00553E50 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::CreateDrawBatch
+
+// FUNCTION: 0x005847F0 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RenderPasses
+
+// FUNCTION: 0x00553C90 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::InitializeDrawBatch
+
+// FUNCTION: 0x00550370 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::RegisterPhysics
+
+// FUNCTION: 0x00550160 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetVertexDeclaration

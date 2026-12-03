@@ -60,22 +60,21 @@ static __forceinline float FastRcp(const float &x)
 // FUNCTION: 0x0053F380
 float GraphicsStructures::SpriteParticle::GetPercentLifeElapsed()
 {
+    float zero = 0.0f;
     float r;
-    if (inverseLife != -1.0f)
+    if (inverseLife == -1.0f)
+        r = zero;
+    else if (age < zero)
+        r = 1.0f;
+    else
     {
-        if (age < 0.0f)
+        float elapsed = age;
+        double p = elapsed * inverseLife;
+        if (p >= 1.0f)
             r = 1.0f;
         else
-        {
-            double p = (volatile float &)age * inverseLife;
-            if (p >= 1.0f)
-                r = 1.0f;
-            else
-                r = (float)p;
-        }
+            r = (float)p;
     }
-    else
-        r = 0.0f;
     return r;
 }
 
@@ -105,6 +104,24 @@ GraphicsStructures::SpriteParticle::SpriteParticle()
     roll = 0.0f;
     static_cast<volatile bool &>(movementSpreadDisabled) = false;
     static_cast<volatile unsigned char &>(touchedWorld) = 0;
+}
+
+// FUNCTION: 0x0057BD90
+void GraphicsStructures::SpriteParticle::GetAxisA(Vector3f &out)
+{
+    out.simd = axisA;
+}
+
+// FUNCTION: 0x0057BDB0
+void GraphicsStructures::SpriteParticle::GetAxisB(Vector3f &out)
+{
+    out.simd = axisB;
+}
+
+// FUNCTION: 0x0057BDD0
+void GraphicsStructures::SpriteParticle::GetNormal(Vector3f &out)
+{
+    out.simd = normal;
 }
 
 // FUNCTION: 0x0057BF30
@@ -496,4 +513,3 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, 
     }
     Vector3::NormalizedPair(AsVector3(axisA), AsVector3(axisB), axisA.m128_f32, axisB.m128_f32);
 }
-

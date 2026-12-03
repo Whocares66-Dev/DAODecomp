@@ -16,8 +16,7 @@ template <> ObjectNodeEmitterSpriteLinked<SpriteParticle>::~ObjectNodeEmitterSpr
     ReleaseDrawBatch();
 }
 
-// FUNCTION: 0x00584760
-template <> unsigned int ObjectNodeEmitterSpriteLinked<SpriteParticle>::GetParticleCount()
+template <class T> unsigned int ObjectNodeEmitterSpriteLinked<T>::GetParticleCount()
 {
     unsigned int tail = unk524;
     unsigned int head = unk520;
@@ -33,8 +32,7 @@ template <> unsigned int ObjectNodeEmitterSpriteLinked<SpriteParticle>::GetParti
     return count;
 }
 
-// FUNCTION: 0x00584790
-template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::Render(void *context)
+template <class T> void ObjectNodeEmitterSpriteLinked<T>::Render(void *context)
 {
     float zero = 0.0f;
     if (opacity > zero)
@@ -47,8 +45,7 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::Render(void *con
     }
 }
 
-// FUNCTION: 0x00584860
-template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::GetMemoryFootprint(int *a, int *b)
+template <class T> void ObjectNodeEmitterSpriteLinked<T>::GetMemoryFootprint(int *a, int *b)
 {
     int *otherBytes = b;
     int *ownBytes = a;
@@ -56,7 +53,7 @@ template <> void ObjectNodeEmitterSpriteLinked<SpriteParticle>::GetMemoryFootpri
     *otherBytes = 0;
     *ownBytes += sizeof(*this);
     int own, other;
-    ObjectNodeEmitterSprite<SpriteParticle>::GetMemoryFootprint(&own, &other);
+    ObjectNodeEmitterSprite<T>::GetMemoryFootprint(&own, &other);
     *ownBytes += own;
     *otherBytes += other;
 }
@@ -382,3 +379,213 @@ ObjectNodeEmitterSpriteLinked<SpriteParticle>::ObjectNodeEmitterSpriteLinked(Obj
 } // namespace GraphicsStructures
 
 unsigned int GraphicsStructures::ParticleRandomSeedRibbon;
+
+#include "GraphicsStructures/ParticleVertexStandard.h"
+#include "GraphicsStructures/ParticleVertexPool.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include "Math/Sphere.h"
+#include "Math/Vector3f.h"
+#include "Math/PointUA4f.h"
+#include "Math/Float4.h"
+#include "Graphics/Batch.h"
+#include "dao_x87.h"
+#include <fvec.h>
+
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DGraphicsDriver.h"
+#include "D3DDriver/D3DBatch.h"
+extern GraphicsStructures::ParticleVertexPool *g_particleStandardVertexPool;
+
+// the particle pool's indexed batch: the arguments are evaluated before the
+// call's constant pushes (the exe keeps the zero in a register for them)
+static __forceinline Graphics::Batch *CreateParticleBatch(Graphics::GraphicsDriver *device, void *indexBuffer,
+                                                          void *streams, void *declaration)
+{
+    return device->CreateIndexedBatch(indexBuffer, streams, 0x600, 0, 0, 0, 0, declaration, 0x400, 0, 1);
+}
+
+// FUNCTION: 0x005861A0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::CreateDrawBatch
+template <class T> bool GraphicsStructures::ObjectNodeEmitterSpriteLinked<T>::CreateDrawBatch(void *declaration)
+{
+    this->ReleaseDrawBatch();
+    int stride = this->GetVertexStride();
+    D3DDriver::VertexStreamBinding elem;
+    elem.stream = reinterpret_cast<D3DDriver::D3DVertexStreamDriver *>(g_particleStandardVertexPool->unk24);
+    elem.number = 0;
+    elem.offset = 0;
+    elem.stride = stride;
+    ECBase::ECDynArray<D3DDriver::VertexStreamBinding> batch(0);
+    batch.push_back(elem);
+    Graphics::GraphicsDriver *device = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    this->drawBatch =
+        CreateParticleBatch(device, reinterpret_cast<void *>(g_particleStandardVertexPool->unk28), &batch, declaration);
+    return true;
+}
+
+namespace GraphicsStructures
+{
+static __forceinline unsigned PackLinkedColor(const Math::PointUA4f &color)
+{
+    unsigned alpha = DAO_FloatToInt(color.w);
+    unsigned red = DAO_FloatToInt(color.x);
+    unsigned green = DAO_FloatToInt(color.y);
+    unsigned blue = DAO_FloatToInt(color.z);
+    return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
+}
+
+// The ribbon: one quad between each particle and the next, widened along the mean of their second axes.
+template <class T> void ObjectNodeEmitterSpriteLinked<T>::Fill()
+{
+    unk50C = false;
+    float zero = 0.0f;
+    if (!(opacity <= zero) && (owner->GetFlags() & 0x20))
+    {
+        unsigned int count = GetParticleCount();
+        float alpha = distanceFade * opacity;
+        unsigned int cycle = emitterBlueprint->unk2B0;
+        if (count > 0)
+        {
+            unsigned int segment;
+            unsigned int divisor;
+            if (cycle == 0)
+            {
+                segment = cycle;
+                divisor = count;
+            }
+            else
+            {
+                divisor = cycle;
+                segment = (unk528 - count % cycle + cycle + 1) % cycle;
+            }
+            float flipStep = 0.0f;
+            float previousV = 0.0f;
+            if (emitterBlueprint->flip.flag0)
+            {
+                unsigned int columns = emitterBlueprint->flip.flag1;
+                float rate = emitterBlueprint->flip.unk4;
+                unsigned int rows = emitterBlueprint->flip.flag2;
+                flipStep = (float)((owner->GetFrameDelta() * rate) / (double)(rows * columns));
+            }
+            Math::Sphere sphere;
+            unsigned int quads = count;
+            unsigned int base = 0;
+            ParticleVertexStandard *vertices =
+                static_cast<ParticleVertexStandard *>(g_particleStandardVertexPool->Allocate(&quads, &base));
+            if (vertices)
+            {
+                Math::Vector4f colour(0.0f, 0.0f, 0.0f, 0.0f);
+                Vector3f currentPosition(0.0f, 0.0f, 0.0f);
+                T *first = &particles[unk520];
+                ObjectNodeEmitterBlueprint *blueprint = emitterBlueprint;
+                float scaleX, scaleY;
+                blueprint->EvaluateAgeMap(reinterpret_cast<Math::PointUA4f &>(colour), &scaleX, &scaleY,
+                                          &blueprint->unk1D4, first->GetPercentLifeElapsed(),
+                                          *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier),
+                                          params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, first->scale);
+                Math::Vector4f previousPosition(first->position);
+                Math::Vector4f up;
+                up.v = (reinterpret_cast<const Vector3f &>(first->axisB) * scaleY).simd;
+                colour.w = colour.w * alpha;
+                colour.Saturate();
+                *reinterpret_cast<Math::Float4 *>(&colour) = colour.Scaled(255.0f);
+                unsigned int packed = PackLinkedColor(reinterpret_cast<Math::PointUA4f &>(colour));
+                drawBatch->SetStartIndex(0);
+                drawBatch->SetFirstVertex(base);
+                drawBatch->SetMinVertexIndex(0);
+                drawBatch->SetElementCount(quads * 6);
+                drawBatch->SetVertexCount((quads * 2) * 2);
+                unk52C = unk52C + flipStep;
+                unsigned int current = unk520;
+                if (current != unk524)
+                {
+                    float segments = (float)divisor;
+                    Math::Float4 uv1, uv2, uv3, uv4;
+                    uv1.x = 1.0f;
+                    uv1.w = 1.0f;
+                    uv2.x = 0.0f;
+                    uv2.w = 1.0f;
+                    uv3.x = 0.0f;
+                    uv3.w = 1.0f;
+                    uv4.x = 1.0f;
+                    uv4.w = 1.0f;
+                    do
+                    {
+                        float startV;
+                        if (cycle > 0)
+                            startV = (float)segment / segments;
+                        else
+                            startV = previousV;
+                        unsigned int nextSegment = segment + 1;
+                        previousV = (float)nextSegment / segments;
+                        T *particle = &particles[current];
+                        float flip = unk52C;
+                        Math::Vector4f corner;
+                        uv1.y = startV;
+                        uv1.z = flip;
+                        corner.v = F32vec4(up.v) + F32vec4(previousPosition.v);
+                        vertices[0].SetParticleVertexStandard(reinterpret_cast<Vector3 &>(corner), uv1, packed);
+                        uv2.y = startV;
+                        uv2.z = flip;
+                        corner.v = F32vec4(previousPosition.v) - F32vec4(up.v);
+                        vertices[1].SetParticleVertexStandard(reinterpret_cast<Vector3 &>(corner), uv2, packed);
+                        current = NextRingIndex(current);
+                        if (current != unk524)
+                        {
+                            T *next = &particles[current];
+                            float width = scaleY;
+                            Math::Vector4f sum;
+                            sum.v = F32vec4(next->axisB) + F32vec4(particle->axisB);
+                            Math::Vector4f average;
+                            Math::Vector4f direction;
+                            const Math::Vector4f *unit = Vector3::Normalized(
+                                &direction,
+                                static_cast<const Math::Vector4f *>(Vector3::DivideScalar(&average, &sum, 2.0f)));
+                            up.v = (reinterpret_cast<const Vector3f &>(*unit) * width).simd;
+                            currentPosition.simd = next->position;
+                            emitterBlueprint->EvaluateAgeMap(
+                                reinterpret_cast<Math::PointUA4f &>(colour), &scaleX, &scaleY,
+                                &emitterBlueprint->unk1D4, next->GetPercentLifeElapsed(),
+                                *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier),
+                                params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, next->scale);
+                            *reinterpret_cast<Math::Float4 *>(&colour) = colour.Scaled(255.0f);
+                            packed = PackLinkedColor(reinterpret_cast<Math::PointUA4f &>(colour));
+                        }
+                        else
+                        {
+                            up.v = (reinterpret_cast<const Vector3f &>(particle->axisB) * scaleY).simd;
+                            static_cast<ObjectNode *>(this)->GetWorldTranslationXYZ(&currentPosition.x);
+                        }
+                        uv3.y = previousV;
+                        uv3.z = flip;
+                        corner.v = F32vec4(currentPosition.simd) - F32vec4(up.v);
+                        vertices[2].SetParticleVertexStandard(reinterpret_cast<Vector3 &>(corner), uv3, packed);
+                        uv4.y = previousV;
+                        uv4.z = flip;
+                        corner.v = F32vec4(currentPosition.simd) + F32vec4(up.v);
+                        vertices[3].SetParticleVertexStandard(reinterpret_cast<Vector3 &>(corner), uv4, packed);
+                        segment = nextSegment % divisor;
+                        vertices += 4;
+                        previousPosition.v = currentPosition.simd;
+                    } while (current != unk524);
+                }
+                unk50C = true;
+            }
+        }
+    }
+}
+} // namespace GraphicsStructures
+
+// NONMATCHING: 1307 bytes differ; stack frame layout (0x10 smaller) and the scratch registers around the blueprint and age-map loads; same calls, branches and stores
+// FUNCTION: 0x005850E0 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Fill
+
+// NONMATCHING: 1307 bytes differ; stack frame layout (0x10 smaller) and the scratch registers around the blueprint and age-map loads; same calls, branches and stores
+// FUNCTION: 0x00585940 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::PhysicsSpriteParticle>::Fill
+
+// The members both particle types share: one body each, and one copy in the exe.
+// FUNCTION: 0x00584760 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetParticleCount
+
+// FUNCTION: 0x00584790 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::Render
+
+// FUNCTION: 0x00584860 GraphicsStructures::ObjectNodeEmitterSpriteLinked<GraphicsStructures::SpriteParticle>::GetMemoryFootprint

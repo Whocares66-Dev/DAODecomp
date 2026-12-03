@@ -12,11 +12,18 @@
 // folded no op 0x005BDCF0).
 #include <xmmintrin.h>
 
+struct Vector3f;
+
 namespace GraphicsStructures
 {
 class SpriteParticle
 {
   public:
+    // The axes copied into the caller's vector (FillQuadsTangentVertex 0x0055110B passes the vectors it hands
+    // on to the vertices, with no temporary).
+    void GetAxisA(Vector3f &out);  // 0x0057BD90 (a copy of +0x40)
+    void GetAxisB(Vector3f &out);  // 0x0057BDB0 (a copy of +0x50)
+    void GetNormal(Vector3f &out); // 0x0057BDD0 (a copy of +0x60)
     static float s_twoPi;                                     // 0x00BF8BF0
     SpriteParticle();                                         // 0x0057BD40
     ~SpriteParticle();                                        // folded with the shared no-op 0x005BDCF0

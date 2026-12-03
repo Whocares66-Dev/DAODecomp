@@ -123,6 +123,9 @@ unsigned int s_randomSeed;                   // 0x00C398A0
 // 0x0081CE60: the callers pass this in ecx, which the body does not read
 float *__stdcall GetRandomPointInShape(float *out, NxShape *shape);
 typedef float *(__thiscall *ShapeSampler)(PhysicsActor *, float *, NxShape *);
+// 0x0081CC30: the shape slot in ecx, the result string on the stack
+ECBase::ECString &GetShapeName(ECBase::ECString *out);
+typedef ECBase::ECString &(__thiscall *ShapeNameGetter)(NxShape **, ECBase::ECString *);
 } // namespace Physics
 
 // FUNCTION: 0x0081CD70
@@ -542,7 +545,8 @@ float *Physics::PhysicsActor::GetRandomPointInside(float *out)
     s_randomSeed = seed;
     unsigned int shapeIndex = ((seed >> 16) & 0x7fff) % n;
     // 0x0081CE60 is called with ecx = this, which it does not read
-    reinterpret_cast<ShapeSampler>(&Physics::GetRandomPointInShape)(this, out, actor->getShapes()[shapeIndex]);
+    // HACK(0x0081E970): 0x0081CE60 is a free __stdcall function called with the actor in ecx (dev/hack-matches.tsv)
+    reinterpret_cast<ShapePointSampler>(&GetRandomPointInShape)(this, out, actor->getShapes()[shapeIndex]);
     return out;
 }
 
@@ -1062,11 +1066,6 @@ bool Physics::PhysicsActor::CreateShapeDesc(ECBase::ECDynArray<NxShapeDesc *> *o
     scene->mutex.Unlock();
     return true;
 }
-
-namespace Physics
-{
-void __stdcall GetRandomPointAndNormalInShape(NxShape *shape, Vector3f *outPoint, Vector3f *outNormal);
-} // namespace Physics
 
 // The scale taken by value (Vector3f::operator* takes a reference; the two order their loads differently).
 static __forceinline Vector3f Scaled(const Vector3f &v, float s)
