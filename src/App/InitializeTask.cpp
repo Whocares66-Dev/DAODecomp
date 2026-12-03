@@ -11,6 +11,8 @@
 
 #include "Stub.h"
 
+bool IsLogSuppressed();
+
 inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1)
 {
 }
@@ -29,19 +31,19 @@ int Eclipse::InitializeTask::Execute(float dt)
     int result;
     if (EclipseGame::Get()->Initialize() == true)
     {
-        if (!Stub::ReturnFalse() && EngineServices::Get())
+        if (!IsLogSuppressed() && EngineServices::Get())
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc69, 0x16,
                        L"Initialize - Initialization Complete");
         Multithreading::Task *task = new Eclipse::UpdateTask();
         reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->QueueTask(task, 0);
         EclipseGame *game = EclipseGame::Get();
         game->platform->ShowMainWindow();
-        EclipseGame::Get()->unk1F0 = 1;
+        EclipseGame::Get()->isInitialized = 1;
         result = 3;
     }
     else
     {
-        if (!Stub::ReturnFalse() && EngineServices::Get())
+        if (!IsLogSuppressed() && EngineServices::Get())
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0xc75, 0,
                        L"Failed to Initialize Eclipse");
         reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->RequestShutdown();

@@ -79,7 +79,7 @@ void RimLoadedMessage::InitType()
 // From
 // src/Messaging/0x00774AA0_RimLoadedMessage_RimLoadedMessage_constRimLoadedMessage.cpp
 // FUNCTION: 0x00774AA0
-RimLoadedMessage::RimLoadedMessage(const RimLoadedMessage &other) : Messages::GameMessage(other), unk4(other.unk4)
+RimLoadedMessage::RimLoadedMessage(const RimLoadedMessage &other) : Messages::GameMessage(other), rimName(other.rimName)
 {
 }
 
@@ -100,7 +100,7 @@ void *RimLoadedMessage::GetName()
 
 // From src/Messaging/0x00A58330_RimLoadedMessage_RimLoadedMessage_FromName.cpp
 // FUNCTION: 0x00A58330
-RimLoadedMessage::RimLoadedMessage(const ECBase::ECString &name) : Messages::GameMessage(), unk4(name)
+RimLoadedMessage::RimLoadedMessage(const ECBase::ECString &name) : Messages::GameMessage(), rimName(name)
 {
 }
 
@@ -108,5 +108,5 @@ RimLoadedMessage::RimLoadedMessage(const ECBase::ECString &name) : Messages::Gam
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
 void RimLoadedMessage::Read(void *stream)
 {
-    static_cast<Messages::DataStream *>(stream)->ReadString(reinterpret_cast<ECBase::ECString *>(unk4.storage));
+    static_cast<Messages::DataStream *>(stream)->ReadString(reinterpret_cast<ECBase::ECString *>(rimName.storage));
 }

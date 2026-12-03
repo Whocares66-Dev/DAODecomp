@@ -133,7 +133,7 @@ void OnlineFeatures::Update()
     if (g_clientExoApp)
     {
         GameModeController *mode = g_clientExoApp->gameModeController;
-        if (mode && unk61 && mode->currentMode == 8 && EclipseGame::Get())
+        if (mode && addInChangesPending && mode->currentMode == 8 && EclipseGame::Get())
         {
             AddInsManager *mgr = EclipseGame::Get()->GetAddInManager();
             for (unsigned int i = 0; i < mgr->GetCount(); ++i)
@@ -144,7 +144,7 @@ void OnlineFeatures::Update()
             if (resources)
                 resources->UnloadModuleResources();
             EclipseGame::Get()->GetAddInManager()->ApplyChanges();
-            unk61 = false;
+            addInChangesPending = false;
             if (prcRebootFlag)
             {
                 SetPrcRebootFlag(0);

@@ -329,7 +329,7 @@ bool LockerManager::StartDownload()
 
     ECBase::ECString first(request.first);
     ECBase::ECString second(request.second);
-    int type = request.unk3C;
+    int type = request.resourceType;
     ECBase::ECString extension = ECFileAccess::Aliases::Get()->GetExtensionForType(&type);
     ECBase::ECString path = second + "\\" + first + L"." + extension;
     unsigned int disposition = DAT_00AF0450;
@@ -374,9 +374,9 @@ void LockerManager::FinishDownload(void *locker, int result)
     }
     downloadQueue.RemoveAt(0);
     LockerManager *lm = static_cast<LockerManager *>(locker);
-    lm->unk28cc = 0;
-    lm->unk28d0 = 0;
-    lm->unk28d4 = 0;
+    lm->transferBytesReceived = 0;
+    lm->transferBytesTotal = 0;
+    lm->transferResult = 0;
     currentOperation = 0;
 }
 
@@ -596,7 +596,7 @@ bool LockerManager::StartUpload()
     strncpy(entry.description, req.description.ToNarrow().c_str(), 0x80);
     strncpy(entry.fileType, category.ToNarrow().c_str(), 0x10);
 
-    entry.attributes = req.unk65 != 0 ? 0x10001 : 0x10002;
+    entry.attributes = req.isPublic != 0 ? 0x10001 : 0x10002;
 
     if (req.buffer != 0 && req.bufferSize > 0)
     {
@@ -894,9 +894,9 @@ void LockerManager::FinishUpload(void *locker, int result)
     }
 
     LockerManager *lm = (LockerManager *)locker;
-    lm->unk28cc = 0;
-    lm->unk28d0 = 0;
-    lm->unk28d4 = 0;
+    lm->transferBytesReceived = 0;
+    lm->transferBytesTotal = 0;
+    lm->transferResult = 0;
     currentOperation = 0;
 
     if (result != -1)

@@ -47,7 +47,7 @@ class EclipseGame
     void RequestExit(int exitCode);                              // 0x00401BD0
     void Restart(bool restart);                                  // 0x00403E30
     void Shutdown();                                             // 0x004031F0
-    bool IsConsoleEnabled();                                           // 0x0054F810 (folded getter)
+    bool IsConsoleEnabled();                                     // 0x0054F810 (folded getter)
     bool IsInputSuspended();                                     // 0x004028A0
     int IsCapturingMovie();                                      // 0x0068CD60
     void PauseWhileChunksPending();                              // 0x00405000
@@ -148,7 +148,7 @@ class EclipseGame
     int pendingStartupAction;            // +0x19C: 0x0040DE20
     ECBase::ECString str1A0;             // +0x1A0: 0x0040DE26
     unsigned int restartRequested;       // +0x1BC: 0x0040DE36
-    int unk1C0;                          // +0x1C0
+    int hasPendingUpdate;                // +0x1C0
     ECBase::ECString str1C4;             // +0x1C4: 0x0040DE3C
     unsigned char autosavingForRestart;  // +0x1E0: 0x0040DE4D
     int unk1E4;                          // +0x1E4: 0x0040DE53
@@ -156,9 +156,9 @@ class EclipseGame
                                          // constructor)
     unsigned char unk1EC;                // +0x1EC
     unsigned char rendererReloadPending; // +0x1ED
-    unsigned char unk1EE;                // +0x1EE
+    unsigned char consoleActive;         // +0x1EE
     unsigned char unk1EF;                // +0x1EF
-    unsigned char unk1F0;                // +0x1F0
+    unsigned char isInitialized;         // +0x1F0
     unsigned char unk1F1;                // +0x1F1
     unsigned char unk1F2;                // +0x1F2
     unsigned char unk1F3;                // +0x1F3
@@ -192,10 +192,10 @@ class EclipseGame
     {
         Core::ListQueue<void *> list260;
     } pending;
-    bool f270;          // +0x270: 0x00404F56 in ProcessCommandLineOption
-    int unk274;         // +0x274
-    int unk278;         // +0x278
-    int unk27C;         // +0x27C
+    bool f270;  // +0x270: 0x00404F56 in ProcessCommandLineOption
+    int unk274; // +0x274
+    int unk278; // +0x278
+    int unk27C; // +0x27C
 
   private:
     bool OnInitializeConsole(); // 0x004137C0 (folded with Stub::ReturnTrue)

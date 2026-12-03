@@ -5,5 +5,5 @@
 ECResMan::ReadRequest::ReadRequest(void *resource) : mutex(true, 9)
 {
     this->resource = resource;
-    this->unk4 = 0;
+    this->status = 0;
 }

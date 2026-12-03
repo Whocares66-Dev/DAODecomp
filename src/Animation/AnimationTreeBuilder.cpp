@@ -6,8 +6,8 @@
 #include <wchar.h>
 #include <intrin.h>
 
-template __declspec(noinline)
-void std::vector<Animation::AnimationTreeBuilder::Node>::resize(unsigned int, Animation::AnimationTreeBuilder::Node);
+template __declspec(noinline) void std::vector<Animation::AnimationTreeBuilder::Node>::resize(
+    unsigned int, Animation::AnimationTreeBuilder::Node);
 template __declspec(noinline) std::vector<Animation::AnimationTreeBuilder::Node>::~vector();
 template __declspec(noinline) void std::vector<unsigned int>::resize(unsigned int);
 // NodeVector::PushBack inlines the VC8 implementation.
@@ -239,7 +239,7 @@ static __forceinline Gff4::FlatRef GetStructListElement(const Gff4::FlatRef &lis
 bool AnimationTreeBuilder::FillGff(Gff4::FlatFile *flatFile)
 {
     Gff4::Template node(0);
-    node.unkC = 0x1c;
+    node.structSize = 0x1c;
     node.templateId = 0x65646f6e;
     node.AddField(0xfb8, Gff4::FieldType(14), 0);
     node.AddField(0xfb9, Gff4::FieldType(14), 4);

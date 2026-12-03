@@ -407,13 +407,13 @@ static __forceinline ReConnectHandler *ConstructReConnectHandler(void *storage,
 OnlineFeatures::Achievement::Achievement()
 {
     unk3C = -1;
-    unk120 = 0;
-    unk11C = 0;
-    unk114 = 0;
+    sortOrder = 0;
+    reserved11C = 0;
+    currentCount = 0;
     unk44 = 0;
-    unk40 = 0;
+    rowIndex = 0;
     unk110 = 1;
-    unk118 = 0;
+    tableFlag = 0;
     unk10F = 0;
     unk10E = 0;
     unk10D = 0;
@@ -424,14 +424,14 @@ OnlineFeatures::Achievement::Achievement()
 // FUNCTION: 0x004743A0
 OnlineFeatures::Achievement::~Achievement()
 {
-    unk120 = 0;
-    unk11C = 0;
-    unk114 = 0;
+    sortOrder = 0;
+    reserved11C = 0;
+    currentCount = 0;
     unk44 = 0;
-    unk40 = 0;
+    rowIndex = 0;
     unk3C = 0;
     unk110 = 1;
-    unk118 = 0;
+    tableFlag = 0;
     unk10F = 0;
     unk10E = 0;
     unk10D = 0;
@@ -606,10 +606,11 @@ void OnlineFeatures::OnPersonaNameSuggested(void *a, void *b)
 
 // FUNCTION: 0x00474A90
 OnlineFeatures::Achievement::Achievement(const OnlineFeatures::Achievement &src)
-    : str00(src.str00), str1C(src.str1C), unk38(src.unk38), unk3C(src.unk3C), unk40(src.unk40), unk44(src.unk44),
+    : str00(src.str00), str1C(src.str1C), unk38(src.unk38), unk3C(src.unk3C), rowIndex(src.rowIndex), unk44(src.unk44),
       str48(src.str48), str64(src.str64), str80(src.str80), str9C(src.str9C), strB8(src.strB8), strD4(src.strD4),
       strF0(src.strF0), unk10C(src.unk10C), unk10D(src.unk10D), unk10E(src.unk10E), unk10F(src.unk10F),
-      unk110(src.unk110), unk114(src.unk114), unk118(src.unk118), unk11C(src.unk11C), unk120(src.unk120)
+      unk110(src.unk110), currentCount(src.currentCount), tableFlag(src.tableFlag), reserved11C(src.reserved11C),
+      sortOrder(src.sortOrder)
 {
 }
 
@@ -620,7 +621,7 @@ OnlineFeatures::Achievement &OnlineFeatures::Achievement::operator=(const Online
     str1C = src.str1C;
     unk38 = src.unk38;
     unk3C = src.unk3C;
-    unk40 = src.unk40;
+    rowIndex = src.rowIndex;
     unk44 = src.unk44;
     str48 = src.str48;
     str64 = src.str64;
@@ -634,10 +635,10 @@ OnlineFeatures::Achievement &OnlineFeatures::Achievement::operator=(const Online
     unk10E = src.unk10E;
     unk10F = src.unk10F;
     unk110 = src.unk110;
-    unk114 = src.unk114;
-    unk118 = src.unk118;
-    unk11C = src.unk11C;
-    unk120 = src.unk120;
+    currentCount = src.currentCount;
+    tableFlag = src.tableFlag;
+    reserved11C = src.reserved11C;
+    sortOrder = src.sortOrder;
     return *this;
 }
 
@@ -1631,7 +1632,7 @@ void OnlineFeatures::ResetAchievements()
         e = AchievementAtInline(vec6EF0, n);
         e->unk10C = (unsigned char)zero;
         e = AchievementAtInline(vec6EF0, n);
-        e->unk114 = zero;
+        e->currentCount = zero;
         e = AchievementAtInline(vec6EF0, n);
         e->strD4.Assign(L"");
     }
@@ -2199,7 +2200,7 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
                                     data.SetUInt32(Gff4::FieldId::SaveprofileAchievementNew, &value);
                                     value = AchievementAtBarrier(vec6EF0, j).unk10E;
                                     data.SetUInt32(Gff4::FieldId::SaveprofileAchievementOnline, &value);
-                                    value = AchievementAtBarrier(vec6EF0, j).unk114;
+                                    value = AchievementAtBarrier(vec6EF0, j).currentCount;
                                     data.SetUInt32(Gff4::FieldId::SaveprofileAchievementCount, &value);
                                     data.SetStringById(Gff4::FieldId::SaveprofileAchievementDate,
                                                        &AchievementAtBarrier(vec6EF0, j).strD4);
@@ -2331,7 +2332,7 @@ struct FeslPersonaBuffer
 {
     char data[0x3f];
     char unk3F;
-    int unk40, unk44;
+    int rowIndex, unk44;
     char unk48;
     void *FUN_00432360(const char *, char, int, int);
     void FUN_004323B0();
@@ -2556,8 +2557,8 @@ struct AchievementLess
 {
     bool operator()(OnlineFeatures::Achievement *a, OnlineFeatures::Achievement *b) const
     {
-        const int left = static_cast<int>(a->unk120);
-        const int right = static_cast<int>(b->unk120);
+        const int left = static_cast<int>(a->sortOrder);
+        const int right = static_cast<int>(b->sortOrder);
         return left < right || (left == right && a->unk3C < b->unk3C);
     }
 };
@@ -3184,7 +3185,7 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
                                     if (item.GetRawDword(Gff4::FieldId::SaveprofileAchievementOnline,
                                                          reinterpret_cast<unsigned int *>(&ECBase::ECString())))
                                         static_cast<Achievement *>(vec6EF0.At(id))->unk10E = 1;
-                                    static_cast<Achievement *>(vec6EF0.At(id))->unk114 =
+                                    static_cast<Achievement *>(vec6EF0.At(id))->currentCount =
                                         item.GetRawDword(Gff4::FieldId::SaveprofileAchievementCount,
                                                          reinterpret_cast<unsigned int *>(&ECBase::ECString()));
                                     static_cast<Achievement *>(vec6EF0.At(id))->strD4 = item.GetStringById(
@@ -3406,7 +3407,7 @@ void OnlineFeatures::Shutdown()
                 httpManager->Abort();
                 httpManager->Shutdown();
             }
-            if (unkE1 != 0)
+            if (gameRecordsEnabled != 0)
             {
                 Fesl::TxnPacket *b = (Fesl::TxnPacket *)p6CE0;
                 if (b != 0)
@@ -3420,7 +3421,7 @@ void OnlineFeatures::Shutdown()
                     delete b;
                     p6CE4 = 0;
                 }
-                unkE1 = 0;
+                gameRecordsEnabled = 0;
             }
             if (achievementsEnabled != 0 && FUN_0041E250() != 0)
             {
@@ -3430,7 +3431,7 @@ void OnlineFeatures::Shutdown()
                     achievementsEnabled = 0;
                 }
             }
-            if (unk6D08 != 0)
+            if (statsEnabled != 0)
             {
                 Fesl::TxnPacket *b = (Fesl::TxnPacket *)p6D0C;
                 if (b != 0)
@@ -3444,7 +3445,7 @@ void OnlineFeatures::Shutdown()
                     delete b;
                     p6D10 = 0;
                 }
-                unk6D08 = 0;
+                statsEnabled = 0;
             }
             Fesl::TxnPacket *b14 = (Fesl::TxnPacket *)p6D14;
             if (b14 != 0)
@@ -3789,8 +3790,8 @@ void OnlineFeatures::InitializeOfflineAchievements()
                 }
                 else
                 {
-                    static_cast<Achievement *>(items.At(id))->unk40 = i;
-                    static_cast<Achievement *>(items.At(id))->unk120 = k;
+                    static_cast<Achievement *>(items.At(id))->rowIndex = i;
+                    static_cast<Achievement *>(items.At(id))->sortOrder = k;
                     if (group == "default")
                         static_cast<Achievement *>(items.At(id))->unk38 = 1;
                     static_cast<Achievement *>(items.At(id))->str48 = *LocString(a).GetText();
@@ -3806,14 +3807,14 @@ void OnlineFeatures::InitializeOfflineAchievements()
                     else
                         static_cast<Achievement *>(items.At(id))->unk10D = 0;
                     if (j)
-                        static_cast<Achievement *>(items.At(id))->unk118 = 1;
+                        static_cast<Achievement *>(items.At(id))->tableFlag = 1;
                     else
-                        static_cast<Achievement *>(items.At(id))->unk118 = 0;
-                    if (!unk6EEC || static_cast<Achievement *>(items.At(id))->unk110 == -1)
+                        static_cast<Achievement *>(items.At(id))->tableFlag = 0;
+                    if (!offlineAchievementsInitialized || static_cast<Achievement *>(items.At(id))->unk110 == -1)
                     {
                         static_cast<Achievement *>(items.At(id))->unk10C = 0;
                         static_cast<Achievement *>(items.At(id))->unk110 = h;
-                        static_cast<Achievement *>(items.At(id))->unk114 = 0;
+                        static_cast<Achievement *>(items.At(id))->currentCount = 0;
                     }
                     Achievement *p = static_cast<Achievement *>(items.At(id));
                     list.push_back(p);
@@ -3827,7 +3828,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
     }
     ECBase::ECDynArray<Achievement *> &list = *reinterpret_cast<ECBase::ECDynArray<Achievement *> *>(&vec6F00);
     std::sort(list.begin(), list.end(), AchievementLess());
-    unk6EEC = 1;
+    offlineAchievementsInitialized = 1;
 }
 
 // FUNCTION: 0x00487730
@@ -4558,23 +4559,26 @@ Messages::ClassInfo *OnlineFeatures::GetClassInfo()
 
 // FUNCTION: 0x0048EC80
 OnlineFeatures::OnlineFeatures(const OnlineFeatures &other)
-    : SmartData::SmartObject(other), unk60(other.unk60), unk61(other.unk61), isShutDown(other.isShutDown),
-      loggedIn(other.loggedIn), loggingIn(other.loggingIn), connected(other.connected),
-      canCreateAccount(other.canCreateAccount), accountName(other.accountName), hasLoggedIn(other.hasLoggedIn),
-      isConnected(other.isConnected), isLoggedIn(other.isLoggedIn), storeAvailable(other.storeAvailable),
-      unkDF(other.unkDF), achievementsEnabled(other.achievementsEnabled), unkE1(other.unkE1), unkE2(other.unkE2),
-      loginOnConnect(other.loginOnConnect), connectPending(other.connectPending),
-      createAccountOnConnect(other.createAccountOnConnect), accountCreationAvailable(other.accountCreationAvailable),
-      connectAttempts(other.connectAttempts), serverClosed(other.serverClosed), prcRebootFlag(other.prcRebootFlag),
-      textTable(other.textTable), vec11C(other.vec11C), vec12C(other.vec12C), awardsReceived(other.awardsReceived),
-      definitions(other.definitions), vec6B80(other.vec6B80), profileLoaded(other.profileLoaded), strA(other.strA),
-      str6BB0(other.str6BB0), str6BCC(other.str6BCC), str6BE8(other.str6BE8), accountName2(other.accountName2),
-      str6C20(other.str6C20), strB(other.strB), str6C58(other.str6C58), str6C74(other.str6C74), vec6C90(other.vec6C90),
-      unk6CA0(other.unk6CA0), p6CE0(other.p6CE0), p6CE4(other.p6CE4), vec6CE8(other.vec6CE8), vec6CF8(other.vec6CF8),
-      unk6D08(other.unk6D08), p6D0C(other.p6D0C), p6D10(other.p6D10), p6D14(other.p6D14),
-      lockerManager(other.lockerManager), offerMgr(other.offerMgr), contentManager(other.contentManager),
-      contentManager2(other.contentManager2), httpManager(other.httpManager), dadm(other.dadm), p6EE8(other.p6EE8),
-      unk6EEC(other.unk6EEC), vec6EF0(other.vec6EF0), vec6F00(other.vec6F00), file6F10(other.file6F10)
+    : SmartData::SmartObject(other), subscribeToNewsletter(other.subscribeToNewsletter),
+      addInChangesPending(other.addInChangesPending), isShutDown(other.isShutDown), loggedIn(other.loggedIn),
+      loggingIn(other.loggingIn), connected(other.connected), canCreateAccount(other.canCreateAccount),
+      accountName(other.accountName), hasLoggedIn(other.hasLoggedIn), isConnected(other.isConnected),
+      isLoggedIn(other.isLoggedIn), storeAvailable(other.storeAvailable), reservedFlagDF(other.reservedFlagDF),
+      achievementsEnabled(other.achievementsEnabled), gameRecordsEnabled(other.gameRecordsEnabled),
+      telemetryEnabled(other.telemetryEnabled), loginOnConnect(other.loginOnConnect),
+      connectPending(other.connectPending), createAccountOnConnect(other.createAccountOnConnect),
+      accountCreationAvailable(other.accountCreationAvailable), connectAttempts(other.connectAttempts),
+      serverClosed(other.serverClosed), prcRebootFlag(other.prcRebootFlag), textTable(other.textTable),
+      vec11C(other.vec11C), vec12C(other.vec12C), awardsReceived(other.awardsReceived), definitions(other.definitions),
+      vec6B80(other.vec6B80), profileLoaded(other.profileLoaded), strA(other.strA), str6BB0(other.str6BB0),
+      str6BCC(other.str6BCC), str6BE8(other.str6BE8), accountName2(other.accountName2), str6C20(other.str6C20),
+      strB(other.strB), str6C58(other.str6C58), str6C74(other.str6C74), vec6C90(other.vec6C90),
+      gameRecordBuffer(other.gameRecordBuffer), p6CE0(other.p6CE0), p6CE4(other.p6CE4), vec6CE8(other.vec6CE8),
+      vec6CF8(other.vec6CF8), statsEnabled(other.statsEnabled), p6D0C(other.p6D0C), p6D10(other.p6D10),
+      p6D14(other.p6D14), lockerManager(other.lockerManager), offerMgr(other.offerMgr),
+      contentManager(other.contentManager), contentManager2(other.contentManager2), httpManager(other.httpManager),
+      dadm(other.dadm), p6EE8(other.p6EE8), offlineAchievementsInitialized(other.offlineAchievementsInitialized),
+      vec6EF0(other.vec6EF0), vec6F00(other.vec6F00), file6F10(other.file6F10)
 {
 }
 
@@ -4588,16 +4592,17 @@ unsigned char g_enablePlasmaLogging;
 
 // FUNCTION: 0x0048F200
 OnlineFeatures::OnlineFeatures()
-    : unk60(0), unk61(0), isShutDown(0), loggedIn(false), loggingIn(false), connected(false), canCreateAccount(false),
-      accountName(ECBase::ECString()), hasLoggedIn(false), isConnected(0), isLoggedIn(0), storeAvailable(0),
-      loginOnConnect(0), accountCreationAvailable(0), connectAttempts(0), serverClosed(0), prcRebootFlag(0),
-      textTable(ECBase::ECString()), vec11C(0), vec12C(0), awardsReceived(0), vec6B80(0), profileLoaded(0), vec6C90(0),
-      vec6CE8(0), vec6CF8(0), httpManager(0), p6EE8(0), unk6EEC(0), vec6EF0(0), vec6F00(0)
+    : subscribeToNewsletter(0), addInChangesPending(0), isShutDown(0), loggedIn(false), loggingIn(false),
+      connected(false), canCreateAccount(false), accountName(ECBase::ECString()), hasLoggedIn(false), isConnected(0),
+      isLoggedIn(0), storeAvailable(0), loginOnConnect(0), accountCreationAvailable(0), connectAttempts(0),
+      serverClosed(0), prcRebootFlag(0), textTable(ECBase::ECString()), vec11C(0), vec12C(0), awardsReceived(0),
+      vec6B80(0), profileLoaded(0), vec6C90(0), vec6CE8(0), vec6CF8(0), httpManager(0), p6EE8(0),
+      offlineAchievementsInitialized(0), vec6EF0(0), vec6F00(0)
 {
     achievementsEnabled = 1;
-    unkE1 = 1;
-    unkE2 = 1;
-    unk6D08 = 1;
+    gameRecordsEnabled = 1;
+    telemetryEnabled = 1;
+    statsEnabled = 1;
     p6D0C = 0;
     p6D10 = 0;
     p6D14 = 0;
@@ -4938,7 +4943,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
             community->attr108.Set(1);
         }
     }
-    if (unk60)
+    if (subscribeToNewsletter)
     {
         Online::HttpRequest request(HttpRequestNewsletter, true);
         if (httpManager != 0)
@@ -4946,7 +4951,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
             httpManager->QueueRequest(&request);
         }
     }
-    unk60 = 0;
+    subscribeToNewsletter = 0;
     if (!IsLogSuppressed())
     {
         if (EngineServices::Get() != 0)
@@ -5116,13 +5121,13 @@ bool OnlineFeatures::Initialize(void *locale)
         InitializeOfflineAchievements();
         LoadAchievementDefinitions(title->GetAchievementManagerParameters());
     }
-    if (unkE1)
+    if (gameRecordsEnabled)
     {
         Registrar(title)->FUN_00424260();
         p6CE0 = new Fesl::TxnPacket;
         p6CE4 = new Fesl::TxnPacket;
     }
-    if (unk6D08)
+    if (statsEnabled)
     {
         Registrar(title)->FUN_004242D0();
         p6D0C = new Fesl::TxnPacket;
@@ -5174,7 +5179,7 @@ bool OnlineFeatures::Initialize(void *locale)
             }
             else
                 LoadOrCreateProfile();
-            if (unkE1 && FUN_0041E250() && SummaryService() && SummaryTransactor())
+            if (gameRecordsEnabled && FUN_0041E250() && SummaryService() && SummaryTransactor())
                 SummaryTransactor()->FUN_00424F80(&DAT_00BF19E4, OnGameRecordCallback, this);
             result = true;
         }

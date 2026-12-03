@@ -23,9 +23,9 @@ typedef char StdOffset0_w00[offsetof(StdLayoutClass0, w00) == 0x0 ? 1 : -1];
 typedef char StdOffset0_w1c[offsetof(StdLayoutClass0, w1c) == 0x1C ? 1 : -1];
 typedef char StdOffset0_w118[offsetof(StdLayoutClass0, w118) == 0x118 ? 1 : -1];
 typedef char StdOffset0_presentationFlags[offsetof(StdLayoutClass0, presentationFlags) == 0x134 ? 1 : -1];
-typedef char StdOffset0_unk148[offsetof(StdLayoutClass0, unk148) == 0x148 ? 1 : -1];
+typedef char StdOffset0_value148[offsetof(StdLayoutClass0, value148) == 0x148 ? 1 : -1];
 typedef char StdOffset0_w14c[offsetof(StdLayoutClass0, w14c) == 0x14C ? 1 : -1];
-typedef char StdOffset0_unk1a0[offsetof(StdLayoutClass0, unk1a0) == 0x1A0 ? 1 : -1];
+typedef char StdOffset0_itemFlags[offsetof(StdLayoutClass0, itemFlags) == 0x1A0 ? 1 : -1];
 typedef char StdOffset0_textureQuality[offsetof(StdLayoutClass0, textureQuality) == 0x1AC ? 1 : -1];
 typedef char StdOffset0_v1b0[offsetof(StdLayoutClass0, v1b0) == 0x1B0 ? 1 : -1];
 typedef char StdOffset0_v1c0[offsetof(StdLayoutClass0, v1c0) == 0x1C0 ? 1 : -1];
@@ -42,8 +42,8 @@ void __cdecl FormatDate(unsigned long long time, ECBase::ECString &outString);
 // FUNCTION: 0x00485EF0
 AddInItem::AddInItem()
     : w00(""), w1c(""), w38(""), w54(""), w70(""), w8c(""), wa8(""), wc4(""), we0(""), wfc(""), w118(""),
-      presentationFlags(-1), offerType(-1), priority(-1), unk140(0), isBioWare(0), price(-1), unk148(-1), w14c(""),
-      w168(""), w184(""), unk1a0(0), hasBeenSeen(0), coreMounted(0), moduleMounted(0), offerSourceMounted(0),
+      presentationFlags(-1), offerType(-1), priority(-1), flag140(0), isBioWare(0), price(-1), value148(-1), w14c(""),
+      w168(""), w184(""), itemFlags(0), hasBeenSeen(0), coreMounted(0), moduleMounted(0), offerSourceMounted(0),
       isGameVersionCompatible(0), textureQuality(0), v1b0(0), v1c0(0)
 {
 }
@@ -103,14 +103,14 @@ AddInItem &AddInItem::operator=(const AddInItem &other)
     presentationFlags = o->presentationFlags;
     offerType = o->offerType;
     priority = o->priority;
-    unk140 = o->unk140;
+    flag140 = o->flag140;
     isBioWare = o->isBioWare;
     price = o->price;
-    unk148 = o->unk148;
+    value148 = o->value148;
     w14c = o->w14c;
     w168 = o->w168;
     w184 = o->w184;
-    unk1a0 = o->unk1a0;
+    itemFlags = o->itemFlags;
     hasBeenSeen = o->hasBeenSeen;
     coreMounted = o->coreMounted;
     moduleMounted = o->moduleMounted;
@@ -126,9 +126,9 @@ AddInItem &AddInItem::operator=(const AddInItem &other)
 AddInItem::AddInItem(const AddInItem &other)
     : w00(other.w00), w1c(other.w1c), w38(other.w38), w54(other.w54), w70(other.w70), w8c(other.w8c), wa8(other.wa8),
       wc4(other.wc4), we0(other.we0), wfc(other.wfc), w118(other.w118), presentationFlags(other.presentationFlags),
-      offerType(other.offerType), priority(other.priority), unk140(other.unk140), isBioWare(other.isBioWare),
-      price(other.price), unk148(other.unk148), w14c(other.w14c), w168(other.w168), w184(other.w184),
-      unk1a0(other.unk1a0), hasBeenSeen(other.hasBeenSeen), coreMounted(other.coreMounted),
+      offerType(other.offerType), priority(other.priority), flag140(other.flag140), isBioWare(other.isBioWare),
+      price(other.price), value148(other.value148), w14c(other.w14c), w168(other.w168), w184(other.w184),
+      itemFlags(other.itemFlags), hasBeenSeen(other.hasBeenSeen), coreMounted(other.coreMounted),
       moduleMounted(other.moduleMounted), offerSourceMounted(other.offerSourceMounted),
       isGameVersionCompatible(other.isGameVersionCompatible), textureQuality(other.textureQuality), v1b0(other.v1b0),
       v1c0(other.v1c0)
@@ -183,7 +183,7 @@ void AddInItem::ParsePrereqItem(TiXmlAttribute *element, TiXmlElement *context)
             const char *text = element->Value();
             if (!strcmp(name, "ProductID"))
             {
-                info.unk1c = atol(text);
+                info.productId = atol(text);
                 state |= 1;
             }
             else if (!strcmp(name, "microContentID"))

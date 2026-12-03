@@ -9,7 +9,7 @@ class SetOfferSeenMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    SetOfferSeenMessage() : field4(0)
+    SetOfferSeenMessage() : offerIndex(0)
     {
     }
     static ClassInfo s_classInfo;
@@ -19,5 +19,5 @@ class SetOfferSeenMessage : public Messages::Message
     virtual void InitType();
     virtual void Read(void *stream);
     static void *Create();
-    int field4;
+    int offerIndex;
 };

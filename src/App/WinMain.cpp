@@ -39,7 +39,7 @@ int __stdcall WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdL
                 if (game != 0)
                 {
                     result = game->Run(&ECBase::ECString(lpCmdLine));
-                    hasUpdate = game->unk1C0;
+                    hasUpdate = game->hasPendingUpdate;
                     restart = game->restartRequested;
                     if (hasUpdate != 0)
                         updateArgs = game->str1C4;

@@ -102,26 +102,26 @@ class OnlineFeatures : public Fesl::ConnectionListener,
         ECBase::ECString str1C; // +0x1C
         unsigned char unk38;    // +0x38
         char pad39[3];
-        int unk3C;              // +0x3C
-        unsigned int unk40;     // +0x40
-        unsigned int unk44;     // +0x44
-        ECBase::ECString str48; // +0x48
-        ECBase::ECString str64; // +0x64
-        ECBase::ECString str80; // +0x80
-        ECBase::ECString str9C; // +0x9C
-        ECBase::ECString strB8; // +0xB8
-        ECBase::ECString strD4; // +0xD4
-        ECBase::ECString strF0; // +0xF0
-        unsigned char unk10C;   // +0x10C
-        unsigned char unk10D;   // +0x10D
-        unsigned char unk10E;   // +0x10E
-        unsigned char unk10F;   // +0x10F
-        int unk110;             // +0x110
-        unsigned int unk114;    // +0x114
-        unsigned char unk118;   // +0x118
+        int unk3C;                 // +0x3C
+        unsigned int rowIndex;     // +0x40
+        unsigned int unk44;        // +0x44
+        ECBase::ECString str48;    // +0x48
+        ECBase::ECString str64;    // +0x64
+        ECBase::ECString str80;    // +0x80
+        ECBase::ECString str9C;    // +0x9C
+        ECBase::ECString strB8;    // +0xB8
+        ECBase::ECString strD4;    // +0xD4
+        ECBase::ECString strF0;    // +0xF0
+        unsigned char unk10C;      // +0x10C
+        unsigned char unk10D;      // +0x10D
+        unsigned char unk10E;      // +0x10E
+        unsigned char unk10F;      // +0x10F
+        int unk110;                // +0x110
+        unsigned int currentCount; // +0x114
+        unsigned char tableFlag;   // +0x118
         char pad119[3];
-        unsigned int unk11C; // +0x11C
-        unsigned int unk120; // +0x120
+        unsigned int reserved11C; // +0x11C
+        unsigned int sortOrder;   // +0x120
     };
 
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() // StaticClassInfo 0x00474500
@@ -282,10 +282,10 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     int QueueLockerUpload(LockerUploadRequest req);                // 0x004E2AC0
 
     // Fields (all offsets proven by ctors/dtor/member_witness/subobject_witness)
-    unsigned char unk60;      // +0x0060
-    unsigned char unk61;      // +0x0061
-    unsigned char isShutDown; // +0x0062
-    char pad_0063;            // +0x0063
+    unsigned char subscribeToNewsletter; // +0x0060
+    unsigned char addInChangesPending;   // +0x0061
+    unsigned char isShutDown;            // +0x0062
+    char pad_0063;                       // +0x0063
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         loggedIn; // +0x0064
@@ -307,10 +307,10 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     unsigned char isConnected;                         // +0x00DC
     unsigned char isLoggedIn;                          // +0x00DD
     unsigned char storeAvailable;                      // +0x00DE
-    unsigned char unkDF;                               // +0x00DF
+    unsigned char reservedFlagDF;                      // +0x00DF
     unsigned char achievementsEnabled;                 // +0x00E0
-    unsigned char unkE1;                               // +0x00E1
-    unsigned char unkE2;                               // +0x00E2
+    unsigned char gameRecordsEnabled;                  // +0x00E1
+    unsigned char telemetryEnabled;                    // +0x00E2
     unsigned char loginOnConnect;                      // +0x00E3
     unsigned char connectPending;                      // +0x00E4
     unsigned char createAccountOnConnect;              // +0x00E5
@@ -339,12 +339,12 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     ECBase::ECString str6C58;                          // +0x6C58
     ECBase::ECString str6C74;                          // +0x6C74
     ECBase::ECDynArray<ECResMan::ErfSource *> vec6C90; // +0x6C90
-    OnlineDwordBlock6CA0 unk6CA0;                      // +0x6CA0..+0x6CE0
+    OnlineDwordBlock6CA0 gameRecordBuffer;             // +0x6CA0..+0x6CE0
     void *p6CE0;                                       // +0x6CE0
     void *p6CE4;                                       // +0x6CE4
     ECBase::ECDynArray<OnlineRec84> vec6CE8;           // +0x6CE8
     ECBase::ECDynArray<Online::DatedRecord> vec6CF8;   // +0x6CF8
-    unsigned char unk6D08;                             // +0x6D08
+    unsigned char statsEnabled;                        // +0x6D08
     char pad_6D09[3];                                  // +0x6D09
     void *p6D0C;                                       // +0x6D0C
     void *p6D10;                                       // +0x6D10
@@ -356,7 +356,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     HttpManager *httpManager;                          // +0x6D28
     DADM dadm;                                         // +0x6D2C..+0x6EE8
     void *p6EE8;                                       // +0x6EE8
-    unsigned char unk6EEC;                             // +0x6EEC
+    unsigned char offlineAchievementsInitialized;      // +0x6EEC
     char pad_6EED[3];                                  // +0x6EED
     ECBase::ECDynArray<Achievement> vec6EF0;           // +0x6EF0
     ECBase::ECDynArray<unsigned int> vec6F00;          // +0x6F00
@@ -364,7 +364,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
 };
 
 typedef char OnlineFeatures_Achievement_size[sizeof(OnlineFeatures::Achievement) == 0x124 ? 1 : -1];
-typedef char OnlineFeatures_off_unk60[offsetof(OnlineFeatures, unk60) == 0x60 ? 1 : -1];
+typedef char OnlineFeatures_off_subscribeToNewsletter[offsetof(OnlineFeatures, subscribeToNewsletter) == 0x60 ? 1 : -1];
 typedef char OnlineFeatures_off_loggedIn[offsetof(OnlineFeatures, loggedIn) == 0x64 ? 1 : -1];
 typedef char OnlineFeatures_off_accountName[offsetof(OnlineFeatures, accountName) == 0xA4 ? 1 : -1];
 typedef char OnlineFeatures_off_hasLoggedIn[offsetof(OnlineFeatures, hasLoggedIn) == 0xCC ? 1 : -1];

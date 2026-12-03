@@ -58,9 +58,9 @@ class LockerManager
     };
     int unk8e4;                    // +0x8E4
     char pad_08E8[0x28CC - 0x8E8]; // +0x8E8 nothing proves a field here
-    int unk28cc;                   // +0x28CC
-    int unk28d0;                   // +0x28D0
-    int unk28d4;                   // +0x28D4
+    int transferBytesReceived;     // +0x28CC
+    int transferBytesTotal;        // +0x28D0
+    int transferResult;            // +0x28D4
     char pad_28D8[0x28E8 - 0x28D8];
     int unk28e8;                                             // +0x28E8
     int bytesTransferred;                                    // +0x28EC
@@ -71,8 +71,8 @@ class LockerManager
     int maxBufferedUploads;                                  // +0x2900
     ECBase::ECDynArray<LockerUploadRequest> uploadQueue;     // +0x2904
     ECBase::ECDynArray<LockerDownloadRequest> downloadQueue; // +0x2914
-    Fesl::TxnPacket *download2924;                            // +0x2924
-    Fesl::TxnPacket *download2928;                            // +0x2928
+    Fesl::TxnPacket *download2924;                           // +0x2924
+    Fesl::TxnPacket *download2928;                           // +0x2928
     int transferDelay;                                       // +0x292C
     int transferDelayCounter;                                // +0x2930
     int unk2934;                                             // +0x2934

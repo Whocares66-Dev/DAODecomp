@@ -153,7 +153,7 @@ int __cdecl atexit(void(__cdecl *func)(void));
 
 #include "SaveGameMessage.h"
 
- #include "LoadGameMessage.h"
+#include "LoadGameMessage.h"
 
 #include "ResumeGameMessage.h"
 
@@ -182,7 +182,7 @@ __forceinline void LinkGameMessageParent()
 
 #include "UpdateHeroAppearanceMessage.h"
 
- #include "ImportHeroMessage.h"
+#include "ImportHeroMessage.h"
 
 #include "CharGenUpdateBeardMessage.h"
 
@@ -321,7 +321,7 @@ __forceinline RimUnloadedMessage::NameStorage::~NameStorage()
 
 #include "SetClientOptionMessage.h"
 
-  // namespace
+// namespace
 
 #include "CommitOptionsMessage.h"
 
@@ -333,7 +333,7 @@ __forceinline RimUnloadedMessage::NameStorage::~NameStorage()
 
 #include "TakeScreenshotMessage.h"
 
-  // namespace
+// namespace
 
 #include "EnableObjectGlowMessage.h"
 
@@ -1031,19 +1031,23 @@ Messages::Message *PerformPrimaryActionOnTargetUnderCursorMessage::Create()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void PerformPrimaryActionOnTargetUnderCursorMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void PerformPrimaryActionOnTargetUnderCursorMessage::vf1C(int,int)
-{}
+void PerformPrimaryActionOnTargetUnderCursorMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void PerformPrimaryActionOnTargetUnderCursorMessage::vf24(int,int)
-{}
+void PerformPrimaryActionOnTargetUnderCursorMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void PerformPrimaryActionOnTargetUnderCursorMessage::vf20(int,int,int,int)
-{}
+void PerformPrimaryActionOnTargetUnderCursorMessage::vf20(int, int, int, int)
+{
+}
 
 // From
 // src/Messaging/0x00778470_PerformSecondaryActionOnTargetUnderCursorMessage_Create.cpp
@@ -1077,9 +1081,9 @@ void *PerformUseObjectMessage::Create()
 inline PerformUseObjectMessage::PerformUseObjectMessage(const PerformUseObjectMessage &other)
     : Messages::GameMessage(other)
 {
-    field4 = other.field4;
-    field8 = other.field8;
-    fieldC = other.fieldC;
+    actorId = other.actorId;
+    targetId = other.targetId;
+    actionType = other.actionType;
 }
 
 // From src/Messaging/0x00778610_InventoryClosedMessage_Create.cpp
@@ -1347,23 +1351,28 @@ Messages::Message *EnableObjectGlowMessage::Create()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void EnableObjectGlowMessage::Read(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void EnableObjectGlowMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void EnableObjectGlowMessage::vf1C(int,int)
-{}
+void EnableObjectGlowMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void EnableObjectGlowMessage::vf24(int,int)
-{}
+void EnableObjectGlowMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void EnableObjectGlowMessage::vf20(int,int,int,int)
-{}
+void EnableObjectGlowMessage::vf20(int, int, int, int)
+{
+}
 
 // From src/Messaging/0x00779540_DisableObjectGlowMessage_Create.cpp
 // FUNCTION: 0x00779540
@@ -1374,23 +1383,28 @@ Messages::Message *DisableObjectGlowMessage::Create()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void DisableObjectGlowMessage::Read(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void DisableObjectGlowMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void DisableObjectGlowMessage::vf1C(int,int)
-{}
+void DisableObjectGlowMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void DisableObjectGlowMessage::vf24(int,int)
-{}
+void DisableObjectGlowMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void DisableObjectGlowMessage::vf20(int,int,int,int)
-{}
+void DisableObjectGlowMessage::vf20(int, int, int, int)
+{
+}
 
 // From src/Messaging/0x007795A0_ShowAllGuiLabelsMessage_Create.cpp
 // FUNCTION: 0x007795A0
@@ -1436,19 +1450,23 @@ void *ExitPartyPickerMessage::Create()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ExitPartyPickerMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void ExitPartyPickerMessage::vf1C(int,int)
-{}
+void ExitPartyPickerMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void ExitPartyPickerMessage::vf24(int,int)
-{}
+void ExitPartyPickerMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void ExitPartyPickerMessage::vf20(int,int,int,int)
-{}
+void ExitPartyPickerMessage::vf20(int, int, int, int)
+{
+}
 
 // From src/Messaging/0x00779830_UnselectPartyMemberMessage_Create.cpp
 // FUNCTION: 0x00779830
@@ -1459,19 +1477,23 @@ void *UnselectPartyMemberMessage::Create()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void UnselectPartyMemberMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void UnselectPartyMemberMessage::vf1C(int,int)
-{}
+void UnselectPartyMemberMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void UnselectPartyMemberMessage::vf24(int,int)
-{}
+void UnselectPartyMemberMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void UnselectPartyMemberMessage::vf20(int,int,int,int)
-{}
+void UnselectPartyMemberMessage::vf20(int, int, int, int)
+{
+}
 
 // From src/Messaging/0x007798B0_ClearPartyPickerMessage_Create.cpp
 // FUNCTION: 0x007798B0
@@ -1503,19 +1525,23 @@ void *OpenConsoleMessage::Create()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void PerformAbilityMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void PerformAbilityMessage::vf1C(int,int)
-{}
+void PerformAbilityMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void PerformAbilityMessage::vf24(int,int)
-{}
+void PerformAbilityMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void PerformAbilityMessage::vf20(int,int,int,int)
-{}
+void PerformAbilityMessage::vf20(int, int, int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SelectPartyMemberIndexMessage::vf28(int)

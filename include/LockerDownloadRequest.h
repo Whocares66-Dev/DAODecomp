@@ -14,7 +14,7 @@ class LockerDownloadRequest
     int state;               // +0x00
     ECBase::ECString first;  // +0x04
     ECBase::ECString second; // +0x20
-    int unk3C;               // +0x3C
-    int unk40;               // +0x40
+    int resourceType;        // +0x3C
+    int category;            // +0x40
     bool flag44;             // +0x44
 };

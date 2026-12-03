@@ -9,10 +9,10 @@ DatedRecord &DatedRecord::operator=(const DatedRecord &other)
     date = other.date;
     this->first = other.first;
     this->second = other.second;
-    this->unk44 = other.unk44;
-    this->unk45 = other.unk45;
-    this->unk48 = other.unk48;
-    this->unk4c = other.unk4c;
+    this->flag44 = other.flag44;
+    this->flag45 = other.flag45;
+    this->value48 = other.value48;
+    this->value4C = other.value4C;
     this->imageTextInfo = other.imageTextInfo;
     return *this;
 }
@@ -29,7 +29,7 @@ DatedRecord::DatedRecord() : imageTextInfo(ECBase::ECString())
 
 // FUNCTION: 0x00485C80
 Online::DatedRecord::DatedRecord(const DatedRecord &other)
-    : date(other.date), first(other.first), second(other.second), unk44(other.unk44), unk45(other.unk45),
-      unk48(other.unk48), unk4c(other.unk4c), imageTextInfo(other.imageTextInfo)
+    : date(other.date), first(other.first), second(other.second), flag44(other.flag44), flag45(other.flag45),
+      value48(other.value48), value4C(other.value4C), imageTextInfo(other.imageTextInfo)
 {
 }

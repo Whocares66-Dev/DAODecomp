@@ -14,6 +14,8 @@
 #include "AddInsManager.h"
 #include "MD5.h"
 #include "Stub.h"
+
+bool IsLogSuppressed();
 #include "CClientOptions.h"
 #include <tinyxml.h>
 #include "EngineServices.h"
@@ -831,8 +833,8 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
         }
     }
     if (EclipseGame::Get())
-        EclipseGame::Get()->GetOnlineFeatures()->unk61 = true;
-    if (!Stub::ReturnFalse() && EngineServices::Get())
+        EclipseGame::Get()->GetOnlineFeatures()->addInChangesPending = true;
+    if (!IsLogSuppressed() && EngineServices::Get())
         ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x8f8, 0x2e,
                    L"Entitlements received: %s.", list.c_str());
 }
@@ -883,7 +885,7 @@ bool OfferManager::RequestWalletBalance()
             {
                 Online::HttpRequest req(0x15, true);
                 http->QueueRequest(&req);
-                if (!Stub::ReturnFalse())
+                if (!IsLogSuppressed())
                 {
                     if (EngineServices::Get() != 0)
                     {
@@ -927,7 +929,7 @@ bool OfferManager::RequestPurchase(ECBase::ECDynArray<int> ids)
     if (manager)
     {
         manager->QueueRequest(&request);
-        if (!Stub::ReturnFalse() && EngineServices::Get())
+        if (!IsLogSuppressed() && EngineServices::Get())
         {
             ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x615, 0x2e,
                        L"Purchase request: %s.", products.c_str());
@@ -948,7 +950,7 @@ bool OfferManager::RequestEntitlements()
         {
             HttpManager *mgr = EclipseGame::Get()->GetOnlineFeatures()->httpManager;
             Online::HttpRequest req(0x18, true);
-            if (!Stub::ReturnFalse())
+            if (!IsLogSuppressed())
             {
                 if (EngineServices::Get() != 0)
                 {
@@ -1182,7 +1184,7 @@ bool OfferManager::LoadOffers()
     }
     else
     {
-        if (!Stub::ReturnFalse() && EngineServices::Get() != 0)
+        if (!IsLogSuppressed() && EngineServices::Get() != 0)
         {
             ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OfferManager.cpp", 0x3aa, 0x2e,
                        L"LoadOffers() : Unable to read file '%s'!", path.c_str());
@@ -1295,7 +1297,7 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
                 {
                     success = true;
                     dialog = 0x615c7;
-                    if (!Stub::ReturnFalse())
+                    if (!IsLogSuppressed())
                     {
                         if (EngineServices::Get() != 0)
                         {
@@ -1306,7 +1308,7 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
                 }
                 else
                 {
-                    if (!Stub::ReturnFalse())
+                    if (!IsLogSuppressed())
                     {
                         if (EngineServices::Get() != 0)
                         {
@@ -1332,7 +1334,7 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
         }
         else
         {
-            if (!Stub::ReturnFalse())
+            if (!IsLogSuppressed())
             {
                 if (EngineServices::Get() != 0)
                 {
@@ -1390,7 +1392,7 @@ void OfferManager::HandleWalletResponse(ECBase::ECString *responseText)
         }
         if (value >= 0)
         {
-            if (!Stub::ReturnFalse())
+            if (!IsLogSuppressed())
             {
                 if (EngineServices::Get() != 0)
                 {
@@ -1401,7 +1403,7 @@ void OfferManager::HandleWalletResponse(ECBase::ECString *responseText)
             goto done;
         }
     }
-    if (!Stub::ReturnFalse())
+    if (!IsLogSuppressed())
     {
         if (EngineServices::Get() != 0)
         {

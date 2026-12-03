@@ -391,13 +391,13 @@ void ECResMan::ResMan::UnindexSourceByType(ResourceSource *source)
 bool ECResMan::ResMan::SweepClosedSources(bool flag)
 {
     static unsigned s_sweepSlice;
-    if (field0 > 0)
+    if (sweepSuspendCount > 0)
     {
         return true;
     }
-    if (field0 < 0)
+    if (sweepSuspendCount < 0)
     {
-        field0 = 0;
+        sweepSuspendCount = 0;
     }
     bool result = true;
     if (Lock(1))
@@ -535,8 +535,8 @@ template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::FU
 // From src/Resources/0x004C7A10_ECResMan_ResMan_ReleaseSourceRef.cpp
 // FUNCTION: 0x004C7880
 ECResMan::ResMan::ResMan()
-    : field0(0), sourceList(0), typeMap(0), lockMutex(true, 0), makerMap(), rimMap(RimEntry()), rimMutex(true, 0),
-      sourcesOut(0), mutex(true, 0), dynArray(0)
+    : sweepSuspendCount(0), sourceList(0), typeMap(0), lockMutex(true, 0), makerMap(), rimMap(RimEntry()),
+      rimMutex(true, 0), sourcesOut(0), mutex(true, 0), dynArray(0)
 {
 }
 

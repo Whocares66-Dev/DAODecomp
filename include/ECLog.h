@@ -34,28 +34,28 @@ class ECLog
                     bool flush); // 0x004BF790
     ~ECLog();                    // 0x004BF250
 
-    ECBase::ECString logName;         // +0x0
-    ECBase::ECString logFolder;       // +0x1C
-    ECFileAccess::FileAccess *file;   // +0x38
-    unsigned int entryCount;          // +0x3C
-    unsigned int entryLimit;          // +0x40
-    unsigned char logFileIndex;       // +0x44
-    unsigned char mode;               // +0x45
-    unsigned char unk46;              // +0x46
-    unsigned char unk47;              // +0x47
-    wchar_t lineBuffer[1024];         // +0x48
-    unsigned char channelEnabled[48]; // +0x848
-    bool enabled;                     // +0x878
-    unsigned char unk879;             // +0x879
-    unsigned char unk87A;             // +0x87A
-    unsigned char unk87B;             // +0x87B
-    bool writeWide;                   // +0x87C
-    char pad_087D[0x3];               // +0x87D nothing proves a field here
-    Multithreading::Mutex *lock;      // +0x880
-    unsigned char appendFileAndLine;  // +0x884
-    char pad_0885[0x3];               // +0x885 nothing proves a field here
-    unsigned int tick;                // +0x888
-    unsigned int unk88C;              // +0x88C
+    ECBase::ECString logName;            // +0x0
+    ECBase::ECString logFolder;          // +0x1C
+    ECFileAccess::FileAccess *file;      // +0x38
+    unsigned int entryCount;             // +0x3C
+    unsigned int entryLimit;             // +0x40
+    unsigned char logFileIndex;          // +0x44
+    unsigned char mode;                  // +0x45
+    unsigned char unk46;                 // +0x46
+    unsigned char unk47;                 // +0x47
+    wchar_t lineBuffer[1024];            // +0x48
+    unsigned char channelEnabled[48];    // +0x848
+    bool enabled;                        // +0x878
+    unsigned char unk879;                // +0x879
+    unsigned char suppressWarningPopups; // +0x87A
+    unsigned char unk87B;                // +0x87B
+    bool writeWide;                      // +0x87C
+    char pad_087D[0x3];                  // +0x87D nothing proves a field here
+    Multithreading::Mutex *lock;         // +0x880
+    unsigned char appendFileAndLine;     // +0x884
+    char pad_0885[0x3];                  // +0x885 nothing proves a field here
+    unsigned int tick;                   // +0x888
+    unsigned int unk88C;                 // +0x88C
 };
 typedef char ECLog_off_logName[offsetof(ECLog, logName) == 0x0 ? 1 : -1];
 typedef char ECLog_off_logFolder[offsetof(ECLog, logFolder) == 0x1C ? 1 : -1];
@@ -70,7 +70,7 @@ typedef char ECLog_off_lineBuffer[offsetof(ECLog, lineBuffer) == 0x48 ? 1 : -1];
 typedef char ECLog_off_channelEnabled[offsetof(ECLog, channelEnabled) == 0x848 ? 1 : -1];
 typedef char ECLog_off_enabled[offsetof(ECLog, enabled) == 0x878 ? 1 : -1];
 typedef char ECLog_off_unk879[offsetof(ECLog, unk879) == 0x879 ? 1 : -1];
-typedef char ECLog_off_unk87A[offsetof(ECLog, unk87A) == 0x87A ? 1 : -1];
+typedef char ECLog_off_suppressWarningPopups[offsetof(ECLog, suppressWarningPopups) == 0x87A ? 1 : -1];
 typedef char ECLog_off_unk87B[offsetof(ECLog, unk87B) == 0x87B ? 1 : -1];
 typedef char ECLog_off_writeWide[offsetof(ECLog, writeWide) == 0x87C ? 1 : -1];
 typedef char ECLog_off_lock[offsetof(ECLog, lock) == 0x880 ? 1 : -1];

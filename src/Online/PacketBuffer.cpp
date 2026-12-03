@@ -14,9 +14,9 @@ void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 namespace
 {
 typedef DADM::PacketBuffer StdLayoutClass0;
-typedef char StdOffset0_unk0[offsetof(StdLayoutClass0, unk0) == 0x0 ? 1 : -1];
+typedef char StdOffset0_data[offsetof(StdLayoutClass0, data) == 0x0 ? 1 : -1];
 typedef char StdOffset0_cursor[offsetof(StdLayoutClass0, cursor) == 0x4 ? 1 : -1];
-typedef char StdOffset0_unk8[offsetof(StdLayoutClass0, unk8) == 0x8 ? 1 : -1];
+typedef char StdOffset0_size[offsetof(StdLayoutClass0, size) == 0x8 ? 1 : -1];
 typedef char StdOffset0_consumed[offsetof(StdLayoutClass0, consumed) == 0xC ? 1 : -1];
 } // namespace
 
@@ -24,10 +24,10 @@ typedef char StdOffset0_consumed[offsetof(StdLayoutClass0, consumed) == 0xC ? 1 
 // FUNCTION: 0x004A49B0
 DADM::PacketBuffer::PacketBuffer() throw()
 {
-    unk0 = 0;
-    unk8 = 0;
-    unkC = 0;
-    unk4 = 0;
+    data = 0;
+    size = 0;
+    consumed = 0;
+    cursor = 0;
 }
 
 // From src/Online/0x004A49C0_DADM_PacketBuffer_Free.cpp
@@ -118,9 +118,9 @@ void DADM::PacketBuffer::WriteBytes(void *src, unsigned int length)
 void DADM::PacketBuffer::WriteWChars(void *src, unsigned int count)
 {
     unsigned int n = count * 2;
-    memcpy((void *)unk4, src, n);
-    unk4 += n;
-    unkC += n;
+    memcpy(cursor, src, n);
+    cursor += n;
+    consumed += n;
 }
 
 // From src/Online/0x004A55A0_DADM_PacketBuffer_Allocate.cpp
@@ -131,8 +131,8 @@ bool DADM::PacketBuffer::Allocate(unsigned int size)
     void *dst = ::operator new(size);
     data = dst;
     this->size = size;
-    unk4 = (int)dst;
-    unkC = 0;
+    cursor = static_cast<unsigned char *>(dst);
+    consumed = 0;
     if (dst == 0)
     {
         return false;
@@ -143,14 +143,14 @@ bool DADM::PacketBuffer::Allocate(unsigned int size)
 
 // From src/Online/0x004A55F0_DADM_PacketBuffer_Append.cpp
 // FUNCTION: 0x004A55F0
-DADM::PacketBuffer *DADM::PacketBuffer::Append(void *data, unsigned int length)
+DADM::PacketBuffer *DADM::PacketBuffer::Append(void *appendData, unsigned int length)
 {
     PacketBuffer *r = new PacketBuffer();
-    if (unk0 != 0)
+    if (data != 0)
     {
-        r->Allocate(unk8 + length);
-        memcpy((void *)r->unk0, (void *)unk0, unk8);
-        memcpy((void *)(r->unk0 + unk8), data, length);
+        r->Allocate(size + length);
+        memcpy(r->data, data, size);
+        memcpy(static_cast<char *>(r->data) + size, appendData, length);
     }
     return r;
 }

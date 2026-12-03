@@ -160,7 +160,7 @@ template <> void ECBase::ECDynArray<CTlkTable::TlkEntry>::InsertAt(const CTlkTab
 // FUNCTION: 0x004E5770
 bool CTlkTable::HandleMessage_RimLoadedMessage(const RimLoadedMessage &msg)
 {
-    TlkFile *f = ((TlkFile *)this)->Create(*(const ECBase::ECString *)&msg.unk4);
+    TlkFile *f = ((TlkFile *)this)->Create(*(const ECBase::ECString *)&msg.rimName);
     if (f != 0)
     {
         TlkEntry e;

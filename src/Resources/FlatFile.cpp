@@ -236,15 +236,15 @@ Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
 
     const Field *data = value.fields.GetData();
     TemplateView view;
-    view.unk0 = 0;
-    view.unk4 = 0;
+    view.imageBase = 0;
+    view.imageSize = 0;
     view.record = (TemplateRecord *)&value;
     view.fields = const_cast<Field *>(data);
 
     Template result;
     ECBase::ECDynArray<Field> &fields = result.fields;
     result.templateId = view.GetLabel();
-    result.unkC = total;
+    result.structSize = total;
     for (unsigned i = 0; i < (unsigned)view.GetFieldCount(); ++i)
     {
         Field *source = (Field *)view.GetFieldByIndex(i);
@@ -361,8 +361,8 @@ void Gff4::FlatFile::BuildImage(unsigned int platform, unsigned char **outData, 
     image.resize(data.size() + alignPad + headerSize, 0xff);
     unsigned char *imgPtr = const_cast<unsigned char *>(image.GetData());
 
-    head.unk14 = (unsigned int)templates.size();
-    head.unk18 = alignedHeaderSize;
+    head.structCount = (unsigned int)templates.size();
+    head.dataOffset = alignedHeaderSize;
     head.platform = platform;
     memcpy(imgPtr, &head, sizeof(head));
 
@@ -373,7 +373,7 @@ void Gff4::FlatFile::BuildImage(unsigned int platform, unsigned char **outData, 
         TemplateView view;
         GetTemplateView(&view, i);
         *tmplOut = *view.record;
-        tmplOut->unk8 = (unsigned int)((unsigned char *)fieldOut - imgPtr);
+        tmplOut->fieldOffset = (unsigned int)((unsigned char *)fieldOut - imgPtr);
         unsigned int fc = (unsigned int)view.GetFieldCount();
         for (unsigned int j = 0; j < fc; ++j)
         {
@@ -406,7 +406,7 @@ int Gff4::FlatFile::Reset(const Template &root)
     strings.map.clear();
     TemplateView view;
     unsigned int align = GetStructAlignment(GetTemplateView(&view, 0));
-    AppendData(templates[0].unkC, align, 0, false, 0);
+    AppendData(templates[0].structSize, align, 0, false, 0);
     return 0;
 }
 
@@ -430,7 +430,7 @@ Gff4::FlatFile::FlatFile(unsigned int fileType, unsigned int fileVersion)
     head.fileType = fileType;
     head.fileVersion = fileVersion;
     Template value;
-    value.unkC = -1;
+    value.structSize = -1;
     templates.push_back(value);
     alignment = 1;
 }

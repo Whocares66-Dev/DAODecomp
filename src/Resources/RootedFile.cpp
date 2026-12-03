@@ -7,8 +7,8 @@ using namespace Gff4;
 
 __forceinline bool IsGff4(const ImageView &view)
 {
-    return view.unk0 != 0 && view.unk4 > 0x1c && *(const int *)view.unk0 == 0x20464647 &&
-           ((const int *)view.unk0)[1] == 0x302e3456;
+    return view.data != 0 && view.size > 0x1c && *(const int *)view.data == 0x20464647 &&
+           ((const int *)view.data)[1] == 0x302e3456;
 }
 
 // From src/Resources/0x004DAAA0_Gff4_File_GetRootRef.cpp
@@ -124,8 +124,8 @@ bool Gff4::RootedFile::Load(const void *volatile image, unsigned int size)
     const void *data = image;
     unsigned int viewStorage[2];
     ImageView &view = *(ImageView *)viewStorage;
-    view.unk0 = (unsigned int)data;
-    view.unk4 = size;
+    view.data = const_cast<void *>(data);
+    view.size = size;
     if (!IsGff4(view))
     {
         return false;
@@ -137,7 +137,7 @@ bool Gff4::RootedFile::Load(const void *volatile image, unsigned int size)
         Block *out = 0;
         if (ok)
         {
-            unsigned int hdr = ((const unsigned int *)view.unk0)[6];
+            unsigned int hdr = ((const unsigned int *)view.data)[6];
             TemplateView tv;
             view.GetTemplateView(&tv, 0);
             unsigned int label = (unsigned int)tv.GetLabel();

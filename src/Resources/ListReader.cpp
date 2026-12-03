@@ -32,8 +32,8 @@ Gff4::StructReader Gff4::ListReader::GetStructReader(unsigned int index)
 Gff4::ImageView *Gff4::ListReader::GetElementTemplateView(void *out)
 {
     Gff4::ImageView view;
-    view.unk0 = imageAddress;
-    view.unk4 = imageSize;
+    view.data = reinterpret_cast<void *>(imageAddress);
+    view.size = imageSize;
     view.GetTemplateView(out, elementType);
     return (Gff4::ImageView *)out;
 }

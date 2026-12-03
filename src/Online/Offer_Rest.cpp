@@ -26,7 +26,7 @@ Offer::Offer(const Offer &other)
 {
     isBioWare = other.isBioWare;
     emailUsedForRequest = other.emailUsedForRequest;
-    unk172 = other.unk172;
+    flag172 = other.flag172;
     isOlderThanADay = other.isOlderThanADay;
 }
 
@@ -50,7 +50,7 @@ Offer &Offer::operator=(const Offer &other)
     gameVersion = other.gameVersion;
     isBioWare = other.isBioWare;
     emailUsedForRequest = other.emailUsedForRequest;
-    unk172 = other.unk172;
+    flag172 = other.flag172;
     isOlderThanADay = other.isOlderThanADay;
     return *this;
 }
@@ -66,7 +66,7 @@ Offer::Offer(const ECBase::ECString &p1, const ECBase::ECString &p2, const ECBas
 {
     isBioWare = p15;
     emailUsedForRequest = p16;
-    unk172 = p17;
+    flag172 = p17;
     isOlderThanADay = 0;
     moduleId = p4->WideToLong();
     MarkStaleIfOlderThanADay();

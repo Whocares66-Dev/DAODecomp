@@ -38,7 +38,7 @@ class DADM
         ~PacketBuffer() throw();
         unsigned int Size() const
         {
-            return size - unk4 + unk0;
+            return size - reinterpret_cast<uintptr_t>(cursor) + reinterpret_cast<uintptr_t>(data);
         }
         void Free();
         unsigned int ReadDword();
@@ -53,23 +53,15 @@ class DADM
         ECBase::PoolString *ReadWString(ECBase::PoolString *out);
         ECBase::ECString ReadWString();
         void WriteWString(const ECBase::PoolString &str);
-        union {
-            int unk0;
-            void *data;
-        };
+        void *data;
         union {
             unsigned char *cursor;
             unsigned int *dwordCursor;
-            int unk4;
         };
-        union {
-            int unk8;
-            unsigned int size;
-        };
+        unsigned int size;
         union {
             int consumed;
             int count;
-            int unkC;
         };
     };
     // 0x6C bytes: operator new(0x6C) at 0x004A878A before the constructor
@@ -81,16 +73,16 @@ class DADM
       public:
         ContentEntry();
         ~ContentEntry();
-        unsigned char unk0;
+        unsigned char isKnownOffer;
         char pad_0001[3];
         int requestId;
         ECBase::ECString name08;
         ECBase::ECString name24;
         ECBase::ECString name40;
-        int unk5C;         // +0x5C: ProcessPacket 0x004A8690 (0x004A8924)
-        int progress;      // +0x60: UpdateContentProgress 0x004A5980
-        int unk64;         // +0x64: ProcessPacket 0x004A8690 (0x004A8954)
-        int progressTotal; // +0x68: UpdateContentProgress 0x004A5980
+        int downloadStatus; // +0x5C: ProcessPacket 0x004A8690 (0x004A8924)
+        int progress;       // +0x60: UpdateContentProgress 0x004A5980
+        int transferState;  // +0x64: ProcessPacket 0x004A8690 (0x004A8954)
+        int progressTotal;  // +0x68: UpdateContentProgress 0x004A5980
     };
     // 0x5C bytes: ctor 0x004A5530, dtor 0x004A5380; FindMessageByRequestId
     // 0x004A5BA0 reads requestId at +0, StartQueuedDownloads 0x004A8440 the state
@@ -231,9 +223,9 @@ class DADM
     unsigned char autoDownloadOldEntitlements; // +0x15C
     unsigned char autoInstall;                 // +0x15D
     unsigned char installPromptInGame;         // +0x15E
-    unsigned char unk15f;                      // +0x15F
+    unsigned char offersXmlLoaded;             // +0x15F
     unsigned char optionsChanged;              // +0x160
-    unsigned char unk161;                      // +0x161
+    unsigned char isConfigured;                // +0x161
     unsigned char contentOperationFailed;      // +0x162
     unsigned char addInWarningShown;           // +0x163
     unsigned char failureLimitReached;         // +0x164

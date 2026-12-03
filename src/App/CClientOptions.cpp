@@ -1,6 +1,8 @@
 #include <new>
 #include "CClientOptions.h"
 #include "Stub.h"
+
+bool IsLogSuppressed();
 #include "SetClientOptionMessage.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
@@ -483,13 +485,13 @@ void CClientOptions::ApplyChangedOptions()
     {
         if (attr250.Get())
         {
-            if (!Stub::ReturnFalse() && EngineServices::Get())
+            if (!IsLogSuppressed() && EngineServices::Get())
                 ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\coptions.cpp", 0x470, 0x2e,
                            L"EnableOnlineFeatures enabled.");
         }
         else
         {
-            if (!Stub::ReturnFalse() && EngineServices::Get())
+            if (!IsLogSuppressed() && EngineServices::Get())
                 ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\coptions.cpp", 0x474, 0x2e,
                            L"EnableOnlineFeatures disabled.");
         }

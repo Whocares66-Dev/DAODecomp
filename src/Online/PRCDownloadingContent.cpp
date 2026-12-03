@@ -53,5 +53,5 @@ PRCDownloadingContent::PRCDownloadingContent(ECBase::ECString *contentId, int st
     a1f0.NotifyObservers();
     a218.GetValueAddress()->Assign(L"File Size Here");
     a218.NotifyObservers();
-    unk260 = 0;
+    offerInfoLoaded = 0;
 }

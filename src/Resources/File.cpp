@@ -30,8 +30,8 @@ typedef Map<unsigned int, Gff4::Block *> BlockMap;
 static __forceinline Gff4::TemplateView MakeTemplateView(const Gff4::Template &t)
 {
     Gff4::TemplateView v;
-    v.unk0 = 0;
-    v.unk4 = 0;
+    v.imageBase = 0;
+    v.imageSize = 0;
     v.record = reinterpret_cast<Gff4::TemplateRecord *>(const_cast<Gff4::Template *>(&t));
     v.fields = const_cast<Gff4::Field *>(t.fields.GetData());
     return v;
@@ -118,8 +118,8 @@ static __forceinline Gff4::TemplateView MakeTemplateView(Gff4::Template &entry)
     Gff4::TemplateView view;
     view.record = reinterpret_cast<Gff4::TemplateRecord *>(&entry);
     view.fields = const_cast<Gff4::Field *>(entry.fields.GetData());
-    view.unk0 = 0;
-    view.unk4 = 0;
+    view.imageBase = 0;
+    view.imageSize = 0;
     return view;
 }
 
@@ -146,8 +146,8 @@ unsigned int Gff4::File::ComputeHeaderSize()
         }
     }
     unsigned int padded = size + (alignment - size % alignment) % alignment;
-    head.unk14 = templates.size();
-    head.unk18 = padded;
+    head.structCount = templates.size();
+    head.dataOffset = padded;
     return padded;
 }
 
@@ -163,7 +163,7 @@ bool Gff4::File::WriteHeader(void *out)
     {
         TemplateView v = MakeTemplateView(templates[i]);
         *entry = *v.record;
-        entry->unk8 = static_cast<int>(reinterpret_cast<char *>(cursor) - static_cast<char *>(out));
+        entry->fieldOffset = static_cast<int>(reinterpret_cast<char *>(cursor) - static_cast<char *>(out));
         unsigned int fieldCount = static_cast<unsigned int>(v.GetFieldCount());
         for (unsigned int j = 0; j < fieldCount; ++j)
         {
@@ -974,15 +974,15 @@ Gff4::Template Gff4::File::BuildTemplate(Template value)
 
     Field *data = const_cast<Field *>(value.fields.GetData());
     TemplateView view;
-    view.unk0 = 0;
-    view.unk4 = 0;
+    view.imageBase = 0;
+    view.imageSize = 0;
     view.record = (TemplateRecord *)&value;
     view.fields = data;
 
     Template result;
     ECBase::ECDynArray<Field> &fields = result.fields;
     result.templateId = view.GetLabel();
-    result.unkC = total;
+    result.structSize = total;
     for (unsigned int j = 0; j < (unsigned int)view.GetFieldCount(); ++j)
     {
         Field *source = (Field *)view.GetFieldByIndex(j);
@@ -1053,15 +1053,15 @@ Gff4::File::File() : head(), templates(0)
     head.version = 0x302e3456;
     head.platform = 0x20204350;
     Gff4::Template value;
-    value.unkC = -1;
+    value.structSize = -1;
     templates.push_back(value);
 }
 
 // FUNCTION: 0x004DEF00
 void Gff4::File::Reset()
 {
-    head.unk14 = 0;
-    head.unk18 = 0;
+    head.structCount = 0;
+    head.dataOffset = 0;
     templates.Clear(false);
 }
 
@@ -1126,8 +1126,8 @@ void *Gff4::File::NewUInt32Value(const unsigned int *value)
 Gff4::Template Gff4::File::MakeSortedStruct(Template def)
 {
     std::sort(def.fields.begin(), def.fields.end(), (bool (*)(const Field &, const Field &))Field::LabelLess);
-    if (!def.unkC)
-        def.unkC = 1;
+    if (!def.structSize)
+        def.structSize = 1;
     return def;
 }
 
@@ -1146,7 +1146,7 @@ bool Gff4::File::ReadTemplates(const void *data, unsigned int size)
 {
     ImageView view(const_cast<void *>(data), size);
     head = *static_cast<const FileHeader *>(view.data);
-    unsigned int count = static_cast<const FileHeader *>(view.data)->unk14;
+    unsigned int count = static_cast<const FileHeader *>(view.data)->structCount;
     templates.ReserveIfAboveSize(count);
     unsigned int index = 0;
     if (count > 0)
@@ -1159,7 +1159,7 @@ bool Gff4::File::ReadTemplates(const void *data, unsigned int size)
             {
                 Template t;
                 t.templateId = tv.GetLabel();
-                t.unkC = tv.GetStructSize();
+                t.structSize = tv.GetStructSize();
                 unsigned int fieldCount = (unsigned int)tv.GetFieldCount();
                 if (fieldCount > 0)
                 {

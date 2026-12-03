@@ -5,15 +5,15 @@ class ScriptDialogResultMessage : public Messages::Message
   public:
     ScriptDialogResultMessage() : Messages::Message()
     {
-        ScriptDialogResultMessage_data.field0 = 0;
-        ScriptDialogResultMessage_data.field4 = 0;
-        ScriptDialogResultMessage_data.field8 = 0;
+        ScriptDialogResultMessage_data.dialogId = 0;
+        ScriptDialogResultMessage_data.resultCode = 0;
+        ScriptDialogResultMessage_data.targetObjectId = 0;
     }
     ScriptDialogResultMessage(const ScriptDialogResultMessage &other) : Messages::Message(other)
     {
-        ScriptDialogResultMessage_data.field0 = other.ScriptDialogResultMessage_data.field0;
-        ScriptDialogResultMessage_data.field4 = other.ScriptDialogResultMessage_data.field4;
-        ScriptDialogResultMessage_data.field8 = other.ScriptDialogResultMessage_data.field8;
+        ScriptDialogResultMessage_data.dialogId = other.ScriptDialogResultMessage_data.dialogId;
+        ScriptDialogResultMessage_data.resultCode = other.ScriptDialogResultMessage_data.resultCode;
+        ScriptDialogResultMessage_data.targetObjectId = other.ScriptDialogResultMessage_data.targetObjectId;
     }
     virtual void *GetName();
     virtual void *GetType();
@@ -22,9 +22,9 @@ class ScriptDialogResultMessage : public Messages::Message
     virtual void Read(void *stream);
     struct Data
     {
-        int field0;
-        int field4;
-        int field8;
+        int dialogId;
+        int resultCode;
+        int targetObjectId;
     };
     Data ScriptDialogResultMessage_data;
     static void *Create();

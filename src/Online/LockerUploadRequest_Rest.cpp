@@ -13,7 +13,7 @@ typedef char StdOffset0_description[offsetof(StdLayoutClass0, description) == 0x
 typedef char StdOffset0_resourceType[offsetof(StdLayoutClass0, resourceType) == 0x5C ? 1 : -1];
 typedef char StdOffset0_category[offsetof(StdLayoutClass0, category) == 0x60 ? 1 : -1];
 typedef char StdOffset0_overwrite[offsetof(StdLayoutClass0, overwrite) == 0x64 ? 1 : -1];
-typedef char StdOffset0_unk65[offsetof(StdLayoutClass0, unk65) == 0x65 ? 1 : -1];
+typedef char StdOffset0_isPublic[offsetof(StdLayoutClass0, isPublic) == 0x65 ? 1 : -1];
 typedef char StdOffset0_silent[offsetof(StdLayoutClass0, silent) == 0x66 ? 1 : -1];
 } // namespace
 
@@ -26,7 +26,7 @@ LockerUploadRequest::LockerUploadRequest()
     resourceType = -1;
     category = 0;
     overwrite = 1;
-    unk65 = 1;
+    isPublic = 1;
     silent = 0;
 }
 
@@ -53,7 +53,7 @@ LockerUploadRequest &LockerUploadRequest::operator=(const LockerUploadRequest &o
     resourceType = other.resourceType;
     category = other.category;
     overwrite = other.overwrite;
-    unk65 = other.unk65;
+    isPublic = other.isPublic;
     silent = other.silent;
     return *this;
 }

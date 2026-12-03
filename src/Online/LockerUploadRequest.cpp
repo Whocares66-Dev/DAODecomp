@@ -27,7 +27,7 @@ typedef char StdOffset0_category[offsetof(StdLayoutClass0, category) == 0x60 ? 1
 
 typedef char StdOffset0_overwrite[offsetof(StdLayoutClass0, overwrite) == 0x64 ? 1 : -1];
 
-typedef char StdOffset0_unk65[offsetof(StdLayoutClass0, unk65) == 0x65 ? 1 : -1];
+typedef char StdOffset0_isPublic[offsetof(StdLayoutClass0, isPublic) == 0x65 ? 1 : -1];
 
 typedef char StdOffset0_silent[offsetof(StdLayoutClass0, silent) == 0x66 ? 1 : -1];
 
@@ -46,7 +46,7 @@ LockerUploadRequest::LockerUploadRequest(const LockerUploadRequest &other)
     resourceType = other.resourceType;
     category = other.category;
     overwrite = other.overwrite;
-    unk65 = other.unk65;
+    isPublic = other.isPublic;
     silent = other.silent;
 }
 
@@ -56,14 +56,13 @@ LockerUploadRequest::LockerUploadRequest(const LockerUploadRequest &other)
 LockerDownloadRequest::LockerDownloadRequest(const LockerDownloadRequest &other)
     : state(other.state), first(other.first), second(other.second)
 {
-    unk3C = other.unk3C;
-    unk40 = other.unk40;
+    resourceType = other.resourceType;
+    category = other.category;
     flag44 = other.flag44;
 }
 
 // From src/Online/0x004914C0_LockerManager_AcquireLockerUrl.cpp
 #include "ECBase/ECString.h"
-
 
 class IC;
 

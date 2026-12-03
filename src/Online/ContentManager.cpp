@@ -241,7 +241,7 @@ bool ContentManager::FillDownloadingContentFromOffer(void *contentIdArg, void *c
                         content->a218.Set(offer.size);
                         content->a88.Set(*(bool *)&offer.isBioWare);
                         content->aA8.Set(offer.gameVersion);
-                        *(unsigned char *)&content->unk260 = 1;
+                        *(unsigned char *)&content->offerInfoLoaded = 1;
                         *content->a68.GetValueAddress() |= 1;
                         content->a68.NotifyObservers();
                         Online::ParseReleaseDate(content->a1c8.GetValueAddress());
@@ -364,7 +364,7 @@ refresh_downloads:
     for (int d = 0; d < dlCount; d++)
     {
         PRCDownloadingContent **p1 = ElemAt(downloads, d, &ECBase::ECDynArray<PRCDownloadingContent *>::s_default);
-        if ((char)(*p1)->unk260 == 0)
+        if ((char)(*p1)->offerInfoLoaded == 0)
         {
             PRCDownloadingContent **p2 = ElemAt(downloads, d, &ECBase::ECDynArray<PRCDownloadingContent *>::s_default);
             FillDownloadingContentFromOffer(
@@ -743,7 +743,7 @@ int ContentManager::UpdateDownloadProgress(ECBase::ECString *contentId, int stat
         reinterpret_cast<std::vector<unsigned int> *>(v)->push_back(reinterpret_cast<unsigned int>(item));
         idx = v->InlineSize() - 1;
         FillDownloadingContentFromOffer(id, (*v)[idx]);
-        if (static_cast<char>((*v)[idx]->unk260) == 0)
+        if (static_cast<char>((*v)[idx]->offerInfoLoaded) == 0)
             CopyAddInItemToDownloadingContent(*id, (*v)[idx]);
     }
     if (update)

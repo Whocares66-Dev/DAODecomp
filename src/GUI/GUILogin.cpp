@@ -58,9 +58,8 @@
 #undef GetClassInfo
 #undef RegisterClass
 
-template __declspec(noinline) 
-void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(
-    size_type count);
+template __declspec(noinline) void std::basic_string<wchar_t, std::char_traits<wchar_t>,
+                                                     ECMemory::StringAllocator<wchar_t> >::resize(size_type count);
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -167,7 +166,7 @@ bool GUI::GUILogin::HandleMessage_DoLogoutMessage(void *message)
             cm->Refresh(0, 1);
         }
         EclipseGame::Get()->GetOnlineFeatures()->SetPrcRebootFlag(0);
-        EclipseGame::Get()->GetOnlineFeatures()->unk61 = 1;
+        EclipseGame::Get()->GetOnlineFeatures()->addInChangesPending = 1;
     }
     return true;
 }
@@ -320,7 +319,7 @@ bool GUI::GUILogin::StoreAccountCreationDetails()
         int languageIndex = i1f0.Get();
         GUIISOEntry *language = (*d2c4.GetValueAddress())[languageIndex];
         bool flag = b210.Get();
-        EclipseGame::Get()->GetOnlineFeatures()->unk60 = flag;
+        EclipseGame::Get()->GetOnlineFeatures()->subscribeToNewsletter = flag;
         EclipseGame::Get()->GetOnlineFeatures()->CreateAccount(
             *s110.GetValueAddress(), *s138.GetValueAddress(), i198.Get(), i188.Get(), i1a8.Get(),
             *country->name.GetValueAddress(), *language->name.GetValueAddress(), b220.Get(), 0);

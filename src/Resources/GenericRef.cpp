@@ -16,7 +16,7 @@ unsigned int *Gff4::GenericRef::GetStructReader(unsigned int *out)
         const FileHeader *header = (const FileHeader *)block;
         unsigned int lo = imageSize;
         out[2] = unkC;
-        unsigned int end = (unsigned int)(header->unk18 + size);
+        unsigned int end = (unsigned int)(header->dataOffset + size);
         out[1] = lo;
         end += (unsigned int)header;
         out[0] = (unsigned int)header;

@@ -26,8 +26,8 @@ struct FileHeader
     unsigned int platform;    // +0x08 'PC  '
     unsigned int fileType;    // +0x0C
     unsigned int fileVersion; // +0x10
-    unsigned int unk14;       // +0x14
-    unsigned int unk18;       // +0x18
+    unsigned int structCount; // +0x14
+    unsigned int dataOffset;  // +0x18
 };
 
 class File

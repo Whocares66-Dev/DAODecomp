@@ -60,9 +60,9 @@ void ScriptDialogResultMessage::InitType()
 // FUNCTION: 0x007091D0
 void ScriptDialogResultMessage::Read(void *stream)
 {
-    ((Archive *)stream)->Slot9(&this->ScriptDialogResultMessage_data.field0);
-    ((Archive *)stream)->Slot9(&this->ScriptDialogResultMessage_data.field4);
-    ((Archive *)stream)->Slot9(&this->ScriptDialogResultMessage_data.field8);
+    ((Archive *)stream)->Slot9(&this->ScriptDialogResultMessage_data.dialogId);
+    ((Archive *)stream)->Slot9(&this->ScriptDialogResultMessage_data.resultCode);
+    ((Archive *)stream)->Slot9(&this->ScriptDialogResultMessage_data.targetObjectId);
 }
 
 // From src/Messaging/0x00709210_ScriptDialogResultMessage_GetName.cpp

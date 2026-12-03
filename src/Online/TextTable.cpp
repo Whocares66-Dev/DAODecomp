@@ -10,7 +10,8 @@ Online::TextTable::TextTable(ECBase::ECString s)
 }
 
 // FUNCTION: 0x0048E7D0
-Online::TextTable::TextTable(const TextTable &other) : entries(other.entries), unk0C(other.unk0C), text(other.text)
+Online::TextTable::TextTable(const TextTable &other)
+    : entries(other.entries), reserved0C(other.reserved0C), text(other.text)
 {
 }
 

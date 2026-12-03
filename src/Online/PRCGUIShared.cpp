@@ -205,7 +205,7 @@ SmartData::SmartObject *PRCGUIShared::Clone()
 // FUNCTION: 0x004B3C90
 bool PRCGUIShared::HandleMessage_DisplayInformationDialogMessage(const DisplayInformationDialogMessage &message)
 {
-    ShowInformationDialog(this, message.field4);
+    ShowInformationDialog(this, message.dialogId);
     return true;
 }
 
@@ -371,10 +371,10 @@ bool PRCGUIShared::HandleMessage_SetOfferSeenMessage(const SetOfferSeenMessage &
         if (content != 0)
         {
             ECBase::ECDynArray<PRCOffer *> offers(*content->field_0xC0.GetValueAddress());
-            if (offers.InlineSize() > static_cast<unsigned int>(message.field4))
+            if (offers.InlineSize() > static_cast<unsigned int>(message.offerIndex))
             {
-                (*static_cast<PRCOffer **>(offers.At(message.field4)))->a78.Set(true);
-                name = *(*static_cast<PRCOffer **>(offers.At(message.field4)))->a0D0.GetValueAddress();
+                (*static_cast<PRCOffer **>(offers.At(message.offerIndex)))->a78.Set(true);
+                name = *(*static_cast<PRCOffer **>(offers.At(message.offerIndex)))->a0D0.GetValueAddress();
             }
             content->field_0xC0.NotifyObservers();
         }
@@ -412,14 +412,14 @@ bool PRCGUIShared::HandleMessage_SetAddInSeenMessage(const SetAddInSeenMessage &
         {
             AttrInstalled &installed = content->field_0x88;
             ECBase::ECDynArray<PRCInstalledContent *> entries(*installed.GetValueAddress());
-            if (entries.InlineSize() > static_cast<unsigned int>(request->unk4))
+            if (entries.InlineSize() > static_cast<unsigned int>(request->addInIndex))
             {
-                if (!(*static_cast<PRCInstalledContent **>(entries.At(request->unk4)))->a78.Get())
+                if (!(*static_cast<PRCInstalledContent **>(entries.At(request->addInIndex)))->a78.Get())
                 {
                     content->MarkStatusDirty();
                 }
-                (*static_cast<PRCInstalledContent **>(entries.At(request->unk4)))->a78.Set(true);
-                name = *(*static_cast<PRCInstalledContent **>(entries.At(request->unk4)))
+                (*static_cast<PRCInstalledContent **>(entries.At(request->addInIndex)))->a78.Set(true);
+                name = *(*static_cast<PRCInstalledContent **>(entries.At(request->addInIndex)))
                             ->microContentId.GetValueAddress();
                 installed.NotifyObservers();
             }

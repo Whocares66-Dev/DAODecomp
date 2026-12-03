@@ -101,7 +101,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
                                     entry.SetUInt32(0x6598, &value);
                                     value = static_cast<Achievement *>(vec6EF0.At(i))->unk10E;
                                     entry.SetUInt32(0x6599, &value);
-                                    value = static_cast<Achievement *>(vec6EF0.At(i))->unk114;
+                                    value = static_cast<Achievement *>(vec6EF0.At(i))->currentCount;
                                     entry.SetUInt32(0x659a, &value);
                                     entry.SetStringById(0x659b, &static_cast<Achievement *>(vec6EF0.At(i))->strD4);
                                 }

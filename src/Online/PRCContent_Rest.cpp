@@ -45,7 +45,7 @@ PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
     *flag = record.b15c;
     hadAuthenticationFailures.Set(record.b160);
     flag = a98.GetValueAddress();
-    *flag = record.unk177;
+    *flag = record.b177;
     requiresAuthorization.Set(record.b15e);
     authorized.Set(record.b15f);
     aA8.Set(record.w118);
@@ -53,7 +53,7 @@ PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
     a2CC.Set(false);
     for (unsigned int i = 0; i < record.v294.size(); ++i)
     {
-        a278.GetValueAddress()->push_back(record.v294[i].unk1c);
+        a278.GetValueAddress()->push_back(record.v294[i].productId);
         a294.GetValueAddress()->push_back(record.v294[i].w00);
         a2B0.GetValueAddress()->push_back(record.v294[i].w24);
     }

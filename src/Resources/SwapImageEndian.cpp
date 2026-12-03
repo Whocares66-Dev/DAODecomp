@@ -175,7 +175,7 @@ void Gff4::SwapImageEndian(void *image, unsigned int size)
 
         TemplateRecord *record = layout.record;
         Endian::SwapUInt32(&record->fieldCount);
-        Endian::SwapUInt32(&record->unk8);
+        Endian::SwapUInt32(&record->fieldOffset);
         Endian::SwapUInt32(&record->structSize);
     }
 

@@ -13,6 +13,8 @@
 #include "IniFile.h"
 #include "Stub.h"
 
+bool IsLogSuppressed();
+
 extern ECBase::ECString g_emptyString;
 extern const unsigned int DAT_00AF0440;
 extern const unsigned int DAT_00AF045C;
@@ -269,7 +271,7 @@ void ECLog::LogNoFlush(void *log, const wchar_t *file, int line, int level, cons
 // FUNCTION: 0x004BFAA0
 void ECLog::LoadIni()
 {
-    if (Stub::ReturnFalse())
+    if (IsLogSuppressed())
     {
         return;
     }
@@ -302,12 +304,12 @@ ECLog::ECLog()
     mode = 4;
     unk88C = 0;
     enabled = true;
-    unk87A = 0;
+    suppressWarningPopups = 0;
     unk879 = 0;
     unk87B = 0;
     writeWide = false;
     memset(channelEnabled, 1, 0x30);
-    if (!Stub::ReturnFalse())
+    if (!IsLogSuppressed())
     {
         channelEnabled[0x20] = 0;
         channelEnabled[0x1d] = 0;

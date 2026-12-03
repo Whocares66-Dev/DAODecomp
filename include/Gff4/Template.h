@@ -62,8 +62,8 @@ struct TemplateHeader
 {
     unsigned int templateId;
     unsigned int fieldCount;
-    int unk8;
-    unsigned int unkC;
+    int fieldOffset;
+    unsigned int structSize;
 };
 // 0x004D5150: the four header words compared
 bool operator==(const TemplateHeader &a, const TemplateHeader &b);

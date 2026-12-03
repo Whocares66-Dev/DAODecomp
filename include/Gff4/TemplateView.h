@@ -4,21 +4,20 @@ namespace Gff4
 class Field;
 struct TemplateRecord
 {
-    int unk0;
+    int label;
     int fieldCount;
-    int unk8;
+    int fieldOffset;
     int structSize;
 };
 class TemplateView
 {
   public:
-    int unk0;
-    int unk4;
+    int imageBase;
+    int imageSize;
     TemplateRecord *record;
     void *fields;
     // 0x004D5070: sets the four words; all four are cleared when the record or the fields lie outside the image
-    TemplateView *FUN_004D5070(unsigned int base, unsigned int size, unsigned int recordAddress,
-                               unsigned int fieldsAddress);
+    TemplateView *Init(unsigned int base, unsigned int size, unsigned int recordAddress, unsigned int fieldsAddress);
     int GetLabel();
     int GetFieldCount() const;
     int GetStructSize();

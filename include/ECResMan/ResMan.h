@@ -72,7 +72,7 @@ class ResMan
     ECBase::ECDynArray<ECBase::ECString> *RescanDirectorySources(
         ECBase::ECDynArray<ECBase::ECString> *names); // 0x004C6920
 
-    int field0;                                   // +0x00: zeroed first in the constructor (0x004C78B2 mov
+    int sweepSuspendCount;                        // +0x00: zeroed first in the constructor (0x004C78B2 mov
                                                   // [esi],ebx)
     Core::ListQueue<ResourceSource *> sourceList; // +0x04: constructor 0x004C5C60 called with ecx = this+4
                                                   // (0x004C78AF)

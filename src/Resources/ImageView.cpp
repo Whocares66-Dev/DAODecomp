@@ -2,11 +2,11 @@
 #include "Gff4/TemplateView.h"
 
 // FUNCTION: 0x004D5070
-Gff4::TemplateView *Gff4::TemplateView::FUN_004D5070(unsigned int base, unsigned int size, unsigned int recordAddress,
-                                                     unsigned int fieldsAddress)
+Gff4::TemplateView *Gff4::TemplateView::Init(unsigned int base, unsigned int size, unsigned int recordAddress,
+                                             unsigned int fieldsAddress)
 {
-    unk0 = base;
-    unk4 = size;
+    imageBase = base;
+    imageSize = size;
     record = reinterpret_cast<TemplateRecord *>(recordAddress);
     fields = reinterpret_cast<void *>(fieldsAddress);
     if (base && size && recordAddress && fieldsAddress)
@@ -15,8 +15,8 @@ Gff4::TemplateView *Gff4::TemplateView::FUN_004D5070(unsigned int base, unsigned
         if (recordAddress <= end && recordAddress > base && fieldsAddress <= end && fieldsAddress > base)
             return this;
     }
-    unk0 = 0;
-    unk4 = 0;
+    imageBase = 0;
+    imageSize = 0;
     record = 0;
     fields = 0;
     return this;
@@ -58,6 +58,6 @@ void *Gff4::ImageView::GetTemplateView(void *out, unsigned int index)
     {
         e = ((unsigned int *)p)[2] + base;
     }
-    ((TemplateView *)out)->FUN_004D5070(base, unk4, p, e);
+    ((TemplateView *)out)->Init(base, unk4, p, e);
     return out;
 }

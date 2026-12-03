@@ -5,7 +5,7 @@
 int Gff4::TemplateView::GetLabel()
 {
     if (record != 0)
-        return record->unk0;
+        return record->label;
     return -1;
 }
 
@@ -63,7 +63,8 @@ Gff4::Field *Gff4::TemplateView::FindFieldById(unsigned int fieldId)
     {
         int mid = (hi + lo) / 2;
         unsigned int *p = (unsigned int *)((char *)fields + mid * 12);
-        if (unk0 != 0 && unk4 != 0 && (p > (unsigned int *)((char *)unk0 + unk4) || p <= (unsigned int *)unk0))
+        if (imageBase != 0 && imageSize != 0 &&
+            (p > (unsigned int *)((char *)imageBase + imageSize) || p <= (unsigned int *)imageBase))
             break;
         if (fieldId == *p)
             return reinterpret_cast<Field *>(p);

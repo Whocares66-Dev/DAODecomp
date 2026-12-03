@@ -7868,7 +7868,7 @@ int ScriptCommand::GETACHIEVEMENTCOUNT(int, int)
     if (EclipseGame::Get() != 0)
     {
         OnlineFeatures::Achievement achievement = EclipseGame::Get()->GetOnlineFeatures()->GetAchievement(index);
-        result = achievement.unk114;
+        result = achievement.currentCount;
     }
     return g_pVirtualMachine->StackPushInteger(result) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }

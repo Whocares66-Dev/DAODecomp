@@ -641,10 +641,10 @@ bool GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage(const ScriptDia
         ObjectId creatureId = g_clientExoApp->GetControlledCreatureId();
         CScriptEvent *event = new CScriptEvent();
         event->creator = creatureId;
-        event->SetObject(0, message.ScriptDialogResultMessage_data.field8);
+        event->SetObject(0, message.ScriptDialogResultMessage_data.targetObjectId);
         event->type = 0x4c;
-        event->SetInteger(0, message.ScriptDialogResultMessage_data.field0);
-        event->SetInteger(1, message.ScriptDialogResultMessage_data.field4);
+        event->SetInteger(0, message.ScriptDialogResultMessage_data.dialogId);
+        event->SetInteger(1, message.ScriptDialogResultMessage_data.resultCode);
         event->SetString(0, a108.GetValueAddress());
         g_clientExoApp->aiMaster->DeliverNow(moduleId, moduleId, 10, event);
 
@@ -1486,8 +1486,8 @@ void GameModeExplore::BeginScriptTargeting(int a0, float a1, float a2, int a3, i
 bool GameModeExplore::HandleMessage_PerformUseObjectMessage(const ::PerformUseObjectMessage &messageRef)
 {
     typedef void(__thiscall * UseObjectFn)(void *, int, int, unsigned short);
-    ((UseObjectFn)&Orders::UseObject)((void *)g_clientExoApp->gameModeController->field_0xAC, messageRef.field4,
-                                      messageRef.field8, (unsigned short)messageRef.fieldC);
+    ((UseObjectFn)&Orders::UseObject)((void *)g_clientExoApp->gameModeController->field_0xAC, messageRef.actorId,
+                                      messageRef.targetId, (unsigned short)messageRef.actionType);
     return true;
 }
 

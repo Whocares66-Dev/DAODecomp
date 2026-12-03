@@ -22,9 +22,9 @@ struct AddInXmlEntry
     ECBase::ECString w10;
     ECBase::ECString w11;
     ECBase::ECString w12;
-    int unk16C;
+    int addInType;
     int priority;
-    int unk174;
+    int reserved174;
     bool isBioWare;
     bool enabled;
     bool requiresAuthorization;

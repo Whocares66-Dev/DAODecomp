@@ -41,7 +41,7 @@ class Offer
     ECBase::ECString gameVersion;      // +0x154
     unsigned char isBioWare;           // +0x170
     unsigned char emailUsedForRequest; // +0x171
-    unsigned char unk172;              // +0x172
+    unsigned char flag172;             // +0x172
     unsigned char isOlderThanADay;     // +0x173
 };
 typedef char Offer_off_contentId[offsetof(Offer, contentId) == 0x0 ? 1 : -1];
@@ -60,6 +60,6 @@ typedef char Offer_off_size[offsetof(Offer, size) == 0x138 ? 1 : -1];
 typedef char Offer_off_gameVersion[offsetof(Offer, gameVersion) == 0x154 ? 1 : -1];
 typedef char Offer_off_isBioWare[offsetof(Offer, isBioWare) == 0x170 ? 1 : -1];
 typedef char Offer_off_emailUsedForRequest[offsetof(Offer, emailUsedForRequest) == 0x171 ? 1 : -1];
-typedef char Offer_off_unk172[offsetof(Offer, unk172) == 0x172 ? 1 : -1];
+typedef char Offer_off_flag172[offsetof(Offer, flag172) == 0x172 ? 1 : -1];
 typedef char Offer_off_isOlderThanADay[offsetof(Offer, isOlderThanADay) == 0x173 ? 1 : -1];
 typedef char Offer_size[sizeof(Offer) == 0x174 ? 1 : -1];

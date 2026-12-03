@@ -976,8 +976,8 @@ struct AchievementLess
 {
     bool operator()(OnlineFeatures::Achievement *a, OnlineFeatures::Achievement *b) const
     {
-        const int left = static_cast<int>(a->unk120);
-        const int right = static_cast<int>(b->unk120);
+        const int left = static_cast<int>(a->sortOrder);
+        const int right = static_cast<int>(b->sortOrder);
         return left < right || (left == right && a->unk3C < b->unk3C);
     }
 };

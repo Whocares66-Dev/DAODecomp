@@ -17,12 +17,12 @@ class SetAddInSeenMessage : public Messages::Message
     static ClassInfo s_classInfo;
     SetAddInSeenMessage() : Messages::Message()
     {
-        unk4 = 0;
+        addInIndex = 0;
     }
     SetAddInSeenMessage(const SetAddInSeenMessage &other) : Messages::Message(other)
     {
-        unk4 = other.unk4;
+        addInIndex = other.addInIndex;
     }
     static void *Create();
-    int unk4; // +0x4 own, 3 files
+    int addInIndex; // +0x4 own, 3 files
 };

@@ -9,7 +9,7 @@ GUI::GUIPaperdoll::CommandCreateMorph::~CommandCreateMorph()
 {
     if (owner != 0 && worker != 0)
     {
-        if (worker->unk4 != 3)
+        if (worker->status != 3)
         {
             owner->done.Wait(0xffffffff);
         }
@@ -34,7 +34,7 @@ void GUI::GUIPaperdoll::CommandCreateMorph::Execute()
     {
         if (busy != 0)
         {
-            if (worker->unk4 == 3)
+            if (worker->status == 3)
             {
                 GUIPaperdoll::s_pendingHeadMorph = owner->morph;
                 owner->morph = 0;
@@ -61,7 +61,7 @@ void GUI::GUIPaperdoll::CommandCreateMorph::Execute()
     {
         if (busy != 0)
         {
-            if (worker->unk4 == 3)
+            if (worker->status == 3)
             {
                 busy = 0;
             }

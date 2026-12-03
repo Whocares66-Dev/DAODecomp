@@ -87,12 +87,12 @@ DADM::DADM(const DADM &other)
       offerXmlRequestPending(other.offerXmlRequestPending), entitlementRefreshPending(other.entitlementRefreshPending),
       autoDownloadOffers(other.autoDownloadOffers), autoDownloadNewEntitlements(other.autoDownloadNewEntitlements),
       autoDownloadOldEntitlements(other.autoDownloadOldEntitlements), autoInstall(other.autoInstall),
-      installPromptInGame(other.installPromptInGame), unk15f(other.unk15f), optionsChanged(other.optionsChanged),
-      unk161(other.unk161), contentOperationFailed(other.contentOperationFailed),
-      addInWarningShown(other.addInWarningShown), failureLimitReached(other.failureLimitReached), queue(other.queue),
-      tcpPort(other.tcpPort), udpPort(other.udpPort), disconnectCount(other.disconnectCount),
-      connectFailureCount(other.connectFailureCount), contentEntries(other.contentEntries), messages(other.messages),
-      offers(other.offers)
+      installPromptInGame(other.installPromptInGame), offersXmlLoaded(other.offersXmlLoaded),
+      optionsChanged(other.optionsChanged), isConfigured(other.isConfigured),
+      contentOperationFailed(other.contentOperationFailed), addInWarningShown(other.addInWarningShown),
+      failureLimitReached(other.failureLimitReached), queue(other.queue), tcpPort(other.tcpPort),
+      udpPort(other.udpPort), disconnectCount(other.disconnectCount), connectFailureCount(other.connectFailureCount),
+      contentEntries(other.contentEntries), messages(other.messages), offers(other.offers)
 {
 }
 
@@ -325,7 +325,7 @@ bool DADM::StartService()
 void DADM::RequestOfferReset()
 {
     offerXmlRequestPending = 1;
-    unk15f = 0;
+    offersXmlLoaded = 0;
 }
 
 // From src/Online/0x004A52C0_DADM_RequestEntitlementRefresh.cpp
@@ -384,7 +384,7 @@ void DADM::BeginContentEvent(bool installed)
     if (ECResMan::Manager() != 0)
     {
         ECResMan::ResMan *p = ECResMan::Manager();
-        p->field0 = p->field0 + 1;
+        p->sweepSuspendCount = p->sweepSuspendCount + 1;
     }
     if (!installed)
     {
@@ -403,7 +403,7 @@ bool DADM::Initialize(bool a, bool b, bool c, bool d, bool e)
     autoDownloadOldEntitlements = c;
     autoInstall = d;
     installPromptInGame = e;
-    unk15f = 0;
+    offersXmlLoaded = 0;
     if (state == 1)
     {
         if (QueueStartServiceTask())
@@ -459,7 +459,7 @@ void DADM::UpdateContentProgress(bool isNew, int index)
 {
     if (*contentEntries.GetOrDefault(index) != 0)
     {
-        if ((*contentEntries.GetOrDefault(index))->unk0 != 0)
+        if ((*contentEntries.GetOrDefault(index))->isKnownOffer != 0)
             return;
     }
     if (EclipseGame::Get() != 0)
@@ -524,7 +524,7 @@ void DADM::RestartToInstall()
     if (EclipseGame::Get() != 0)
     {
         ECBase::ECString restartArgs(L"-auto -restartgame -rqst");
-        EclipseGame::Get()->unk1C0 = 1;
+        EclipseGame::Get()->hasPendingUpdate = 1;
         for (unsigned int i = 0; i < messages.InlineSize(); ++i)
         {
             if (*messages.GetOrDefault(i) != 0 && (*messages.GetOrDefault(i))->state == 0xc)
@@ -643,7 +643,7 @@ void DADM::RemoveContentEntry(int requestId, int kind)
 DADM::DADM()
     : state(1), isBusy(0), heartBeatSocket(-1), pendingPacketSize(0), hasPendingPacketSize(0),
       offerXmlRequestPending(0), entitlementRefreshPending(0), autoDownloadOffers(1), autoDownloadNewEntitlements(1),
-      autoDownloadOldEntitlements(0), autoInstall(1), installPromptInGame(0), optionsChanged(0), unk161(0),
+      autoDownloadOldEntitlements(0), autoInstall(1), installPromptInGame(0), optionsChanged(0), isConfigured(0),
       contentOperationFailed(0), addInWarningShown(0), failureLimitReached(0), tcpPort(8000), udpPort(8001),
       disconnectCount(0), connectFailureCount(0)
 {
@@ -700,11 +700,11 @@ void DADM::HandleDisconnect()
     }
     if (ECResMan::Manager() != 0)
     {
-        int n = ECResMan::Manager()->field0;
+        int n = ECResMan::Manager()->sweepSuspendCount;
         while (0 < n)
         {
-            ECResMan::Manager()->field0 += -1;
-            n = ECResMan::Manager()->field0;
+            ECResMan::Manager()->sweepSuspendCount += -1;
+            n = ECResMan::Manager()->sweepSuspendCount;
         }
     }
     isBusy = 0;
@@ -849,9 +849,9 @@ static __forceinline DADM::MessageEntry *NewMessageEntry()
 // FUNCTION: 0x004A7620
 void DADM::ApplyInstalledContent(bool apply, bool success)
 {
-    if (ECResMan::Manager() != 0 && ECResMan::Manager()->field0 > 0)
+    if (ECResMan::Manager() != 0 && ECResMan::Manager()->sweepSuspendCount > 0)
     {
-        ECResMan::Manager()->field0--;
+        ECResMan::Manager()->sweepSuspendCount--;
     }
     if (apply && EclipseGame::Get() != 0 && ECResMan::Manager() != 0)
     {
@@ -1208,7 +1208,7 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
         {
             if (downloadIndex == -1)
             {
-                if (!IsOfferKnown(*s1, *s2, *s3) && unk15f == 1)
+                if (!IsOfferKnown(*s1, *s2, *s3) && offersXmlLoaded == 1)
                 {
                     int percent = 0;
                     switch (kind)
@@ -1323,7 +1323,7 @@ void DADM::StartQueuedInstalls()
         return;
     if (ECResMan::Manager() == 0)
         return;
-    if (ECResMan::Manager()->field0 > 0)
+    if (ECResMan::Manager()->sweepSuspendCount > 0)
         return;
     for (unsigned int index = 0; index < messages.size(); ++index)
     {
@@ -1331,7 +1331,7 @@ void DADM::StartQueuedInstalls()
         {
             if (ECResMan::Manager() == 0)
                 return;
-            if (ECResMan::Manager()->field0 > 0)
+            if (ECResMan::Manager()->sweepSuspendCount > 0)
                 return;
             RequestInstall(*(void **)messages.At(index));
         }
@@ -1579,7 +1579,7 @@ void DADM::Update()
         {
             LOG(0x288, L"Connected to DADM Control Server!");
             state = 4;
-            unk161 = 0;
+            isConfigured = 0;
             if (SendConfiguration(*reinterpret_cast<const ECBase::PoolString *>(this)))
             {
                 LOG(0x28f, L"Successfully configured DADM!");
@@ -1698,7 +1698,7 @@ void DADM::Update()
             {
                 if (IsGameModePregame())
                     StartQueuedInstalls();
-                if (state == 4 && unk161 && queue.size() > 0 && unk15f)
+                if (state == 4 && isConfigured && queue.size() > 0 && offersXmlLoaded)
                 {
                     PacketBuffer *p = (PacketBuffer *)queue.PopFront();
                     SendToControlSocket(p->data, p->size);
@@ -1784,7 +1784,7 @@ bool DADM::ParseOfferXmlQueryResponse(ECBase::ECString *xmlText)
         for (TiXmlElement *offer = root->FirstChildElement("DADMOffer"); offer;
              offer = offer->NextSiblingElement("DADMOffer"))
             ReadOffer(*this, new OfferEntry, offer);
-        unk15f = true;
+        offersXmlLoaded = true;
         return true;
     }
     if (!IsLogSuppressed() && EngineServices::Get())
@@ -1833,7 +1833,7 @@ bool DADM::ProcessPacket()
         switch (static_cast<signed char>(packet->ReadByte()))
         {
         case 11:
-            unk161 = 1;
+            isConfigured = 1;
             RequestFullStatus();
             result = true;
             break;
@@ -1858,7 +1858,7 @@ bool DADM::ProcessPacket()
                 entry->name08 = packet->ReadWString();
                 entry->name24 = packet->ReadWString();
                 entry->name40 = packet->ReadWString();
-                entry->unk0 = IsOfferKnown(entry->name08, entry->name24, entry->name40);
+                entry->isKnownOffer = IsOfferKnown(entry->name08, entry->name24, entry->name40);
                 contentEntries.push_back(entry);
                 index = contentEntries.InlineSize() - 1;
                 isNew = true;
@@ -1884,8 +1884,8 @@ bool DADM::ProcessPacket()
                     buffer->consumed += bytes;
                 }
             }
-            contentEntries[index]->unk5C = packet->ReadDword();
-            contentEntries[index]->unk64 = packet->ReadDword();
+            contentEntries[index]->downloadStatus = packet->ReadDword();
+            contentEntries[index]->transferState = packet->ReadDword();
             contentEntries[index]->progress = packet->ReadDword();
             contentEntries[index]->progressTotal = packet->ReadDword();
             UpdateContentProgress(isNew, index);

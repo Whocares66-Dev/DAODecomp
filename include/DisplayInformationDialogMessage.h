@@ -6,11 +6,11 @@ class DisplayInformationDialogMessage : public Messages::Message
   public:
     DisplayInformationDialogMessage() : Messages::Message()
     {
-        field4 = 0;
+        dialogId = 0;
     }
     DisplayInformationDialogMessage(const DisplayInformationDialogMessage &other) : Messages::Message(other)
     {
-        field4 = other.field4;
+        dialogId = other.dialogId;
     }
     virtual void *GetType();
     virtual void *Clone();
@@ -23,5 +23,5 @@ class DisplayInformationDialogMessage : public Messages::Message
         static unsigned int s_guard;
     };
     static void *Create();
-    int field4;
+    int dialogId;
 };

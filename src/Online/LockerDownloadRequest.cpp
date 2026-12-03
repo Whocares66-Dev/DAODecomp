@@ -25,6 +25,8 @@ class IA;
 
 #include "Stub.h"
 
+void OnlineDebugOutput(int, const char *);
+
 class DownloadResultText
 {
   public:
@@ -84,9 +86,8 @@ bool LockerManager::AcquireLockerUrl()
                 if (download2928->HasError() == 1 || download2928->GetStatus() != 0)
                 {
                     ECBase::ECString w130;
-                    w130 = EclipseGame::Get()->GetOnlineFeatures()->GetFeslErrorText(
-                        download2928->GetStatus(), 0, 0);
-                    Stub::NoOp(0, "GetStats() Failed to obtain Locker URL!\n");
+                    w130 = EclipseGame::Get()->GetOnlineFeatures()->GetFeslErrorText(download2928->GetStatus(), 0, 0);
+                    OnlineDebugOutput(0, "GetStats() Failed to obtain Locker URL!\n");
                 }
                 else
                 {

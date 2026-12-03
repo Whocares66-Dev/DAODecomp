@@ -189,17 +189,17 @@ bool ECResMan::RIMSource::TryBeginRun(unsigned int *status)
     if (unk8 != 0)
     {
         ((ReadRequest *)unk8)->mutex.Lock(-1);
-        code = ((ReadRequest *)unk8)->unk4;
+        code = ((ReadRequest *)unk8)->status;
         if (flag10F == 0 && loadPhase == 2)
         {
             code = 3;
-            ((ReadRequest *)unk8)->unk4 = 3;
+            ((ReadRequest *)unk8)->status = 3;
             ok = false;
         }
         else if (flag10F == 0 && loadPhase != 2)
         {
             flag10F = 1;
-            ((ReadRequest *)unk8)->unk4 = 2;
+            ((ReadRequest *)unk8)->status = 2;
             code = 2;
         }
         else
@@ -626,7 +626,7 @@ int ECResMan::RIMSource::Execute(float dt)
                 objF4 = 0;
             if (continuationStatus)
             {
-                ((ReadRequest *)continuationStatus)->unk4 = 4;
+                ((ReadRequest *)continuationStatus)->status = 4;
                 continuationStatus = 0;
             }
         notifyTask:
@@ -634,7 +634,7 @@ int ECResMan::RIMSource::Execute(float dt)
             {
                 ((ReadRequest *)unk8)->mutex.Lock(-1);
                 if (flag111 == 1)
-                    ((ReadRequest *)unk8)->unk4 = result;
+                    ((ReadRequest *)unk8)->status = result;
                 Multithreading::Mutex *mutex = &((ReadRequest *)unk8)->mutex;
                 flag10F = 0;
                 mutex->Unlock();
@@ -694,7 +694,7 @@ bool ECResMan::RIMSource::vf24()
 }
 
 // the exe folds this trivial body with bytes b001c20800cc (0x00821560)
-bool ECResMan::RIMSource::Decrypt(void *,unsigned int)
+bool ECResMan::RIMSource::Decrypt(void *, unsigned int)
 {
     return 1;
 }
@@ -706,7 +706,7 @@ bool ECResMan::RIMSource::vf28(int)
 }
 
 // the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
-bool ECResMan::RIMSource::Add(void *,unsigned int)
+bool ECResMan::RIMSource::Add(void *, unsigned int)
 {
     return 0;
 }

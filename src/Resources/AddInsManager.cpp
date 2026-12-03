@@ -618,9 +618,9 @@ void AddInsManager::ResetWorkingEntry()
     entry30.w11 = "";
     entry30.w12 = "-1";
     entry30.xmlFormat = 0;
-    entry30.unk16C = -1;
+    entry30.addInType = -1;
     entry30.priority = -1;
-    entry30.unk174 = 0;
+    entry30.reserved174 = 0;
     entry30.isBioWare = false;
     entry30.requiresAuthorization = false;
     entry30.enabled = false;
@@ -674,7 +674,7 @@ void AddInsManager::ParsePrereqItem(const TiXmlAttribute *first_attribute, const
             const char *text = first_attribute->Value();
             if (strcmp(name, "ProductID") == 0)
             {
-                item.unk1c = atol(text);
+                item.productId = atol(text);
                 flags |= 1;
             }
             else if (strcmp(name, "microContentID") == 0)
@@ -721,7 +721,7 @@ void AddInsManager::ParsePrereqItemWithStrref(TiXmlAttribute *first_attribute)
             const char *text = attr->Value();
             if (strcmp(name, "ProductID") == 0)
             {
-                item.unk1c = atol(text);
+                item.productId = atol(text);
                 flags |= 1;
             }
             else if (strcmp(name, "microContentID") == 0)
@@ -731,7 +731,7 @@ void AddInsManager::ParsePrereqItemWithStrref(TiXmlAttribute *first_attribute)
             }
             else if (strcmp(name, "strref") == 0)
             {
-                item.unk20 = atol(text);
+                item.titleStrref = atol(text);
                 flags |= 4;
             }
             else if (strcmp(name, "Title") == 0)
@@ -1659,7 +1659,7 @@ void AddInsManager::ToAddInRecord(AddInRecord *out_record)
     out_record->w134 = entry30.w11;
     out_record->pad150 = entry30.w12.WideToLongSigned();
     out_record->field15d = entry30.enabled;
-    out_record->pad170 = entry30.addInState;
+    out_record->addInState = entry30.addInState;
     out_record->b15c = entry30.isBioWare;
     out_record->b15e = entry30.requiresAuthorization;
     out_record->w17c = entry30.w13;

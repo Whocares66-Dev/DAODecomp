@@ -39,6 +39,8 @@
 #include "Physics/PhysicsManager.h"
 #include "SoundManager.h"
 #include "Stub.h"
+
+bool IsLogSuppressed();
 #include "WorldDatabase.h"
 #include "UpdateSplashScreenTask.h"
 #include "Resources.h"
@@ -156,7 +158,7 @@ static __forceinline void ReleaseRimNamed(const ECBase::ECString &name)
 
 static __forceinline void LogShutdown(int line, unsigned short level, const wchar_t *message)
 {
-    if (!Stub::ReturnFalse() && EngineServices::Get())
+    if (!IsLogSuppressed() && EngineServices::Get())
         ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\ECWinApp.cpp", line, level, message);
 }
 extern ECBase::ECString g_emptyString;
@@ -608,7 +610,7 @@ bool EclipseGame::InitializeGame()
     timerB4->Update(0.0f);
     timerB8 = new EC::ITimer();
     timerB8->Update(0.0f);
-    if (!Stub::ReturnFalse())
+    if (!IsLogSuppressed())
     {
         if (EngineServices::Get() != 0)
         {
@@ -632,7 +634,7 @@ bool EclipseGame::InitializeGame()
     }
     if (opts->debugOptions.suppressWarningPopups.Get() != 0)
     {
-        static_cast<ECLog *>(EngineServices::GetLog())->unk87A = 1;
+        static_cast<ECLog *>(EngineServices::GetLog())->suppressWarningPopups = 1;
     }
     g_eclipseStartupFlag = 0;
     Console::ExecuteFile(L"Startup");
@@ -1058,10 +1060,10 @@ EclipseGame::EclipseGame(Eclipse::PlatformWin32 *platform)
       platform(reinterpret_cast<Eclipse::IPlatform *>(platform)), exitRequested(0), applyGammaPending(1), strD4(),
       strF0(), str10C(), startupScript(), str144(), str160(), str17C(), unk198(0), f199(0), pendingStartupAction(0),
       str1A0(), restartRequested(0), str1C4(), autosavingForRestart(0), unk1E4(0), f1E8(1), unk1EC(0),
-      rendererReloadPending(0), unk1EE(0), unk1F0(0), unk1F1(0), singleCore(0), vec1F8(0), f208(0), f20a(0),
-      pausedForPendingChunks(0), unk20C(0), unk20E(0), unk20F(0), screenWidth(0), screenHeight(0), voLanguage(L""),
-      locale(L""), f250(0), f251(0), captureFrameRate(0.0f), f258(0), f259(0), unk25A(0), shutdownStarted(0),
-      frameCount(0), f270(0)
+      rendererReloadPending(0), consoleActive(0), isInitialized(0), unk1F1(0), singleCore(0), vec1F8(0), f208(0),
+      f20a(0), pausedForPendingChunks(0), unk20C(0), unk20E(0), unk20F(0), screenWidth(0), screenHeight(0),
+      voLanguage(L""), locale(L""), f250(0), f251(0), captureFrameRate(0.0f), f258(0), f259(0), unk25A(0),
+      shutdownStarted(0), frameCount(0), f270(0)
 {
     EngineServices::CreateServices(this);
     reinterpret_cast<Stub *>(this)->NoOp();
@@ -1377,7 +1379,7 @@ void EclipseGame::SetUpFileAliases()
                 g_ClientOptions->attr140.Set(voLang);
                 g_ClientOptions->SaveToDragonAgeIni();
             }
-            else if (!Stub::ReturnFalse() && EngineServices::Get() != 0)
+            else if (!IsLogSuppressed() && EngineServices::Get() != 0)
             {
                 ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0x88d, 0,
                            L"Could not find a valid folder for the VO language setting %s (as "
@@ -1409,7 +1411,7 @@ void EclipseGame::SetUpFileAliases()
             g_ClientOptions->attr118.Set(foundTlk);
             g_ClientOptions->SaveToDragonAgeIni();
         }
-        else if (!Stub::ReturnFalse() && EngineServices::Get() != 0)
+        else if (!IsLogSuppressed() && EngineServices::Get() != 0)
         {
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\ECWinApp.cpp", 0x8b3, 0,
                        L"Could not find a valid file for the Locale language (Talk Tables) "

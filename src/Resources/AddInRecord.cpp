@@ -36,16 +36,16 @@ AddInRecord &AddInRecord::operator=(const AddInRecord &source)
     w134 = s->w134;
     pad150 = s->pad150;
     sortKey = s->sortKey;
-    pad158 = s->pad158;
+    reserved158 = s->reserved158;
     b15c = s->b15c;
     field15d = s->field15d;
     b15e = s->b15e;
     b15f = s->b15f;
     b160 = s->b160;
     i164 = s->i164;
-    pad168 = s->pad168;
+    rootSourceMountCount = s->rootSourceMountCount;
     b16c = s->b16c;
-    pad170 = s->pad170;
+    addInState = s->addInState;
     b174 = s->b174;
     b175 = s->b175;
     b176 = s->b176;
@@ -69,12 +69,12 @@ AddInRecord &AddInRecord::operator=(const AddInRecord &source)
 AddInRecord::AddInRecord(const AddInRecord &source)
     : w00(source.w00), w1c(source.w1c), w38(source.w38), w54(source.w54), w70(source.w70), w8c(source.w8c),
       wa8(source.wa8), wc4(source.wc4), we0(source.we0), wfc(source.wfc), w118(source.w118), w134(source.w134),
-      pad150(source.pad150), sortKey(source.sortKey), pad158(source.pad158), b15c(source.b15c),
+      pad150(source.pad150), sortKey(source.sortKey), reserved158(source.reserved158), b15c(source.b15c),
       field15d(source.field15d), b15e(source.b15e), b15f(source.b15f), b160(source.b160), i164(source.i164),
-      pad168(source.pad168), b16c(source.b16c), pad170(source.pad170), b174(source.b174), b175(source.b175),
-      b176(source.b176), b177(source.b177), i178(source.i178), w17c(source.w17c), w198(source.w198), w1b4(source.w1b4),
-      w1d0(source.w1d0), w1ec(source.w1ec), w208(source.w208), w224(source.w224), w240(source.w240), w25c(source.w25c),
-      w278(source.w278), v294(source.v294)
+      rootSourceMountCount(source.rootSourceMountCount), b16c(source.b16c), addInState(source.addInState),
+      b174(source.b174), b175(source.b175), b176(source.b176), b177(source.b177), i178(source.i178), w17c(source.w17c),
+      w198(source.w198), w1b4(source.w1b4), w1d0(source.w1d0), w1ec(source.w1ec), w208(source.w208), w224(source.w224),
+      w240(source.w240), w25c(source.w25c), w278(source.w278), v294(source.v294)
 {
 }
 
@@ -88,7 +88,7 @@ bool AddInRecord::UidEqualsNoCase(void *other)
 // FUNCTION: 0x005EDDE0
 void AddInRecord::CheckGameVersion()
 {
-    unk177 = true;
+    b177 = true;
     EclipseGame *eg = EclipseGame::Get();
     ECBase::ECString s = eg->platform->GetExecutableVersion();
     int i = s.find(L'.', 0) + 1;
@@ -96,7 +96,7 @@ void AddInRecord::CheckGameVersion()
     s = s.Left(j);
     double a = w118.WideToFloat();
     int ok = a <= (double)s.WideToFloat();
-    unk177 = unk177 & ok;
+    b177 = b177 & ok;
 }
 
 // FUNCTION: 0x005EDEE0

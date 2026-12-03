@@ -249,7 +249,7 @@ bool GameModeController::HandleMessage_OpenConsoleMessage(void *message_)
     {
         PushInputMode(L"Console");
     }
-    EclipseGame::Get()->unk1EE = true;
+    EclipseGame::Get()->consoleActive = true;
     static_cast<Console::Console *>(Console::Console::Get())->OnCharacter(DAT_00AF02C0);
     return true;
 }

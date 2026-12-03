@@ -5,6 +5,8 @@
 #include "ECLog.h"
 #include "EngineServices.h"
 #include "Stub.h"
+
+bool IsLogSuppressed();
 #include <algorithm>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,7 +29,7 @@ bool AddInsManager::LoadAddIns()
         AddInEntry entry;
         entry.uid = (*this)[i].w1c;
         entry.moduleMountRefCount = (*this)[i].i164;
-        entry.rootSourceMountCount = (*this)[i].pad168;
+        entry.rootSourceMountCount = (*this)[i].rootSourceMountCount;
         entry.textureQuality = (*this)[i].i178;
         entry.changed = (*this)[i].b16c;
         entry.coreMounted = (*this)[i].b175;
@@ -100,7 +102,7 @@ bool AddInsManager::LoadAddIns()
             AddParsedEntry();
         }
     }
-    else if (!Stub::ReturnFalse() && EngineServices::Get())
+    else if (!IsLogSuppressed() && EngineServices::Get())
     {
         ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\AddInsManager.cpp", 0x4d9, 0x2e,
                    L"LoadAddIns() : Unable to read file '%s'!", path.c_str());
@@ -115,7 +117,7 @@ bool AddInsManager::LoadAddIns()
             if ((*this)[i].w1c.EqualsNoCase(saved[j].uid))
             {
                 (*this)[i].i164 = saved[j].moduleMountRefCount;
-                (*this)[i].pad168 = saved[j].rootSourceMountCount;
+                (*this)[i].rootSourceMountCount = saved[j].rootSourceMountCount;
                 (*this)[i].b16c = saved[j].changed;
                 (*this)[i].i178 = saved[j].textureQuality;
                 (*this)[i].b175 = saved[j].coreMounted;
@@ -125,10 +127,10 @@ bool AddInsManager::LoadAddIns()
                 break;
             }
         }
-        if ((*this)[i].pad168 <= 0)
+        if ((*this)[i].rootSourceMountCount <= 0)
         {
             AddFolderSource((*this)[i].w1c, L"\\", priority, false);
-            ++(*this)[i].pad168;
+            ++(*this)[i].rootSourceMountCount;
             ResolveAddInImageName(i);
         }
         priority -= 7;

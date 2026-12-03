@@ -13,8 +13,8 @@ class EntitlementInfo
     // Copy ctor (0x00475170) and dtor (0x004741E0) are compiler-generated inline.
     ECBase::ECString w00; // +0x00 the offer's microContentID
                           // (AddInItem::ParsePrereqItem 0x0049E290)
-    int unk1c;            // +0x1C the ProductID
-    int unk20;            // +0x20
+    int productId;        // +0x1C the ProductID
+    int titleStrref;      // +0x20 the strref
     ECBase::ECString w24; // +0x24 the title
 };
 } // namespace Online

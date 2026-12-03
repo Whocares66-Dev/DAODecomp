@@ -4,9 +4,11 @@
 #include "Online/HttpRequest.h"
 #include "OnlineFeatures.h"
 #include "DirtySDK/ProtoHttp.h"
+
+void OnlineDebugOutput(int, const char *);
 __forceinline void LOG(ECBase::ECString &s)
 {
-    Stub::NoOp(0, s.ToNarrow().c_str());
+    OnlineDebugOutput(0, s.ToNarrow().c_str());
 }
 // From src/Online/0x0048F720_HttpManager_Abort.cpp
 // FUNCTION: 0x0048F720
@@ -120,7 +122,7 @@ int HttpManager::InitiateRequest(Online::HttpRecord *request)
         {
             ECBase::ECString msg;
             ECBase::ECString::Format(&msg, L"InitiateRequest(): ProtoHttpPost() returned an error (%d)", result);
-            Stub::NoOp(0, msg.ToNarrow().c_str());
+            OnlineDebugOutput(0, msg.ToNarrow().c_str());
         }
     }
     else
@@ -146,19 +148,19 @@ int HttpManager::CheckDone(DirtySDK::ProtoHttpRef *&ref, const char *label)
     {
     case 200:
         ECBase::ECString::Format(&msg, L"%s: success (%d)", label, code);
-        Stub::NoOp(0, msg.ToNarrow().c_str());
+        OnlineDebugOutput(0, msg.ToNarrow().c_str());
         break;
     case 400:
         ECBase::ECString::Format(&msg, L"%s: client error %d", label, code);
-        Stub::NoOp(0, msg.ToNarrow().c_str());
+        OnlineDebugOutput(0, msg.ToNarrow().c_str());
         break;
     case 500:
         ECBase::ECString::Format(&msg, L"%s: server error %d", label, code);
-        Stub::NoOp(0, msg.ToNarrow().c_str());
+        OnlineDebugOutput(0, msg.ToNarrow().c_str());
         break;
     default:
         ECBase::ECString::Format(&msg, L"%s: unexpected result code %d", label, code);
-        Stub::NoOp(0, msg.ToNarrow().c_str());
+        OnlineDebugOutput(0, msg.ToNarrow().c_str());
         break;
     }
     return result;
@@ -218,7 +220,7 @@ void HttpManager::UpdateUpload()
                 {
                     ECBase::ECString res(buf);
                     ECBase::ECString::Format(&msg, L"http result:\n%s", res.c_str());
-                    Stub::NoOp(0, msg.ToNarrow().c_str());
+                    OnlineDebugOutput(0, msg.ToNarrow().c_str());
                 }
             }
             state = 0;
@@ -341,8 +343,8 @@ void HttpManager::UpdateDownload()
             downloadedBytes += n;
             downloadBuffer = dst;
             ECBase::ECString::Format(&text, L"%s: http response - length(%d)\n", label.c_str(), n);
-            Stub::NoOp(0, text.ToNarrow().c_str());
-            Stub::NoOp(0, recv);
+            OnlineDebugOutput(0, text.ToNarrow().c_str());
+            OnlineDebugOutput(0, recv);
             n = DirtySDK::ProtoHttpRecv(proto, recv, 1, 0x400);
         }
         if (n < 0 && n != -3)
@@ -350,13 +352,13 @@ void HttpManager::UpdateDownload()
             int elapsed = (int)(GetTickCount() - tick);
             const wchar_t *labelText = label.c_str();
             ECBase::ECString::Format(&text, L"%s: download complete (%d bytes)", labelText, downloadedBytes);
-            Stub::NoOp(0, text.ToNarrow().c_str());
+            OnlineDebugOutput(0, text.ToNarrow().c_str());
             const wchar_t *labelText2 = label.c_str();
             int bytes = downloadedBytes;
             float secs = (float)elapsed;
             ECBase::ECString::Format(&text, L"%s: download time: %d bytes in %.2f seconds (%.3f k/sec)", labelText2,
                                      bytes, (double)secs / 1000.0, ((double)bytes * 1000.0) / ((double)secs * 1024.0));
-            Stub::NoOp(0, text.ToNarrow().c_str());
+            OnlineDebugOutput(0, text.ToNarrow().c_str());
             QueueResponse(downloadBuffer, downloadedBytes);
             downloadedBytes = 0;
             total = 0;

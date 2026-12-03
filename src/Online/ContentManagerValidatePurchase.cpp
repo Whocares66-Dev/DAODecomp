@@ -147,7 +147,7 @@ int ContentManager::ValidatePurchase()
                 installed = true;
         }
         if (!installed)
-            productIds.push_back(reinterpret_cast<const unsigned &>(prerequisites[itemIndex].unk1c));
+            productIds.push_back(reinterpret_cast<const unsigned &>(prerequisites[itemIndex].productId));
     }
     if (!productIds.empty())
     {

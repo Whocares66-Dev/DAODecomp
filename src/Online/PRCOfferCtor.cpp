@@ -40,7 +40,7 @@ PRCOffer::PRCOffer(AddInItem *record)
     *a120.GetValueAddress() = record->wa8;
     {
         unsigned int *p = a148.GetValueAddress();
-        *p = record->unk1a0;
+        *p = record->itemFlags;
     }
     *a158.GetValueAddress() = record->w70;
     *a180.GetValueAddress() = record->w168;
@@ -76,7 +76,7 @@ PRCOffer::PRCOffer(AddInItem *record)
 
     for (unsigned int i = 0; i < record->v1b0.size(); ++i)
     {
-        a290.GetValueAddress()->push_back(record->v1b0[i].unk1c);
+        a290.GetValueAddress()->push_back(record->v1b0[i].productId);
         a2AC.GetValueAddress()->push_back(record->v1b0[i].w00);
         a2C8.GetValueAddress()->push_back(record->v1b0[i].w24);
     }

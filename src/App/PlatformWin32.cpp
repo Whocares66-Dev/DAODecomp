@@ -826,16 +826,16 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             if ((unsigned short)wp == DAT_00AF02C0)
             {
                 PushMode(L"Console");
-                EclipseGame::Get()->unk1EE = true;
+                EclipseGame::Get()->consoleActive = true;
             }
             static_cast<Console::Console *>(Console::Console::Get())->OnCharacter(wp);
         }
-        if (EclipseGame::Get()->unk1EE == 1 && enabled)
+        if (EclipseGame::Get()->consoleActive == 1 && enabled)
         {
             if ((short)wp == 10 || (short)wp == VK_RETURN)
             {
                 static_cast<InputModes *>(InputModes::Get())->Pop(L"Console");
-                EclipseGame::Get()->unk1EE = false;
+                EclipseGame::Get()->consoleActive = false;
             }
         }
         else if ((short)wp)
@@ -904,7 +904,7 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
         self->UnclipCursor();
         break;
     case WM_ERASEBKGND:
-        if (EclipseGame::Get()->unk1F0)
+        if (EclipseGame::Get()->isInitialized)
             return 0;
         result = DefWindowProcW(hwnd, msg, wp, lp);
         goto done;

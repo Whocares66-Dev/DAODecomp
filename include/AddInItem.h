@@ -32,14 +32,14 @@ class AddInItem
     int presentationFlags; // +0x134 Presentation flags
     int offerType;         // +0x138 Type
     int priority;          // +0x13C Priority
-    unsigned char unk140;
+    unsigned char flag140;
     bool isBioWare; // +0x141 BioWare
     int price;      // +0x144 Price
-    int unk148;
+    int value148;
     ECBase::ECString w14c;
     ECBase::ECString w168; // +0x168 Publisher
     ECBase::ECString w184; // +0x184 Size
-    int unk1a0;
+    int itemFlags;
     bool hasBeenSeen; // +0x1A4 DetailsViewed, passed directly to Attribute<bool>::Set
     unsigned char coreMounted, moduleMounted, offerSourceMounted;
     bool isGameVersionCompatible; // +0x1A8 the game version check's result
@@ -47,13 +47,13 @@ class AddInItem
     ECBase::ECDynArray<PrereqItem> v1b0; // +0x1B0
     ECBase::ECDynArray<PRCItem> v1c0;    // +0x1C0
 
-    ~AddInItem();                                      // 0x004844D0
-    AddInItem();                                       // 0x00485EF0
-    AddInItem(const AddInItem &other);                 // 0x0049D330
-    bool HasFlag(unsigned int mask) const;             // 0x00497560
-    bool CheckGameVersion();                           // 0x00497570
-    bool IsComplete();                                 // 0x00498D90
-    AddInItem &operator=(const AddInItem &other);      // 0x0049CDA0
+    ~AddInItem();                                 // 0x004844D0
+    AddInItem();                                  // 0x00485EF0
+    AddInItem(const AddInItem &other);            // 0x0049D330
+    bool HasFlag(unsigned int mask) const;        // 0x00497560
+    bool CheckGameVersion();                      // 0x00497570
+    bool IsComplete();                            // 0x00498D90
+    AddInItem &operator=(const AddInItem &other); // 0x0049CDA0
     void ParsePRCItem(TiXmlAttribute *attribute); // 0x0049E130
     void ParsePrereqItem(TiXmlAttribute *attribute,
                          TiXmlElement *element); // 0x0049E290

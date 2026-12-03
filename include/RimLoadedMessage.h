@@ -36,7 +36,7 @@ class RimLoadedMessage : public Messages::GameMessage
         NameStorage(const ECBase::ECString &name);
         ~NameStorage();
         NameStorage &operator=(const NameStorage &other);
-    } unk4;
+    } rimName;
     static void *Create();
     static Messages::ClassInfo s_classInfo;
     struct GetType

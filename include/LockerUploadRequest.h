@@ -19,6 +19,6 @@ class LockerUploadRequest
                                   // Aliases::GetExtensionForType (0x835, 0xCE9, 0xCE7)
     int category;                 // +0x60: formatted into the locker entry's category field
     unsigned char overwrite;      // +0x64: 1 in the constructor; StartUpload reuses the existing entry
-    unsigned char unk65;          // +0x65: 1 in the constructor; picks 0x10001 / 0x10002 for the entry
+    unsigned char isPublic;       // +0x65: 1 in the constructor; picks 0x10001 / 0x10002 for the entry
     unsigned char silent;         // +0x66: UploadCharacterInfo(silent); no failure popup when set
 };

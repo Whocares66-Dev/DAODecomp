@@ -128,10 +128,10 @@ Resource::~Resource()
         // reader; any other is freed here. The flag tested twice gives the
         // exe's block order (FreeReadRequest out of line after the delete
         // path) and the local the unlock's reload through eax.
-        bool pending = request->unk4 == 1 || request->unk4 == 2;
+        bool pending = request->status == 1 || request->status == 2;
         if (pending)
         {
-            request->unk4 = 4;
+            request->status = 4;
         }
         if (!pending)
         {
@@ -177,7 +177,7 @@ int Resource::UpdateLoadState()
             {
                 if (request->mutex.Lock(0))
                 {
-                    switch (request->unk4)
+                    switch (request->status)
                     {
                     case 3:
                         state = 2;
@@ -286,11 +286,11 @@ bool Resource::FreeWhenUnused()
             if (request != 0)
             {
                 request->mutex.Lock(-1);
-                int st = request->unk4;
+                int st = request->status;
                 if (st == 1 || st == 2)
                 {
                     ECResMan::ReadRequest *r = request;
-                    r->unk4 = 4;
+                    r->status = 4;
                     r = request;
                     r->mutex.Unlock();
                     request = 0;
@@ -412,4 +412,3 @@ void *Resource::GetBuffer()
     }
     return 0;
 }
-
