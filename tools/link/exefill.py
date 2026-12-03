@@ -974,15 +974,23 @@ class Plan:
             return
         by_obj = defaultdict(list)
         for lo, hi, pay in self.source.items:
-            if pay['kind'] == 'code' and pay['anchor'][0] != 'alias' and self.ext_def.get(pay['anchor'][0]):
-                by_obj[self.ext_def[pay['anchor'][0]][0][0]].append((lo, hi, pay))
+            if pay['kind'] != 'code':
+                continue
+            anc = pay['anchor']
+            if anc[0] == 'alias':  # a static of its object (an EH funclet, a static function): its section and offset
+                place = tuple(anc[1:4])
+            elif self.ext_def.get(anc[0]):
+                place = self.ext_def[anc[0]][0]
+            else:
+                continue
+            by_obj[place[0]].append((lo, hi, pay, place))
         for src in sorted(by_obj):
             c = Coff(self.ctx['objs2'] / (src + '.obj'))
-            for lo, hi, pay in by_obj[src]:
-                self.withdraw_one(c, lo, hi, pay, differing)
+            for lo, hi, pay, place in by_obj[src]:
+                self.withdraw_one(c, lo, hi, pay, place, differing)
 
-    def withdraw_one(self, c, lo, hi, pay, differing):
-        _src, k, v = self.ext_def[pay['anchor'][0]][0]
+    def withdraw_one(self, c, lo, hi, pay, place, differing):
+        _src, k, v = place
         relocs = sorted((o - v, t, c.symbols[i]['name']) for o, i, t in c.sections[k]['relocs'] if o >= v)
         for off, typ, target in relocs:
             if typ != 0x14 or off < 1 or lo + off + 4 > hi:
