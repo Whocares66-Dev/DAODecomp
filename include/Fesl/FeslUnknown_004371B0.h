@@ -34,7 +34,9 @@ class FeslUnknown_00439280 : public Collection<FeslUnknown_00437A50>
 class FeslUnknown_00437190
 {
   public:
-    virtual ~FeslUnknown_00437190(); // 0x00437190
+    virtual ~FeslUnknown_00437190() // scalar deleting 0x00437190
+    {
+    }
     virtual const char *GetName() const = 0;
     virtual int vf08() = 0;
     virtual int vf0C() = 0;

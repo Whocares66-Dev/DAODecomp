@@ -434,18 +434,6 @@ int *FUN_00440AD0(int *a, int *b, int *c)
     return c;
 }
 
-// From src/ThirdParty_Fesl/0x00442950_FUN_00442950.cpp
-// FUNCTION: 0x00442950
-Physics::IPhysicsTriggerReport *Physics::IPhysicsTriggerReport::DeletingDestructor(unsigned char flags)
-{
-    this->IPhysicsTriggerReport::~IPhysicsTriggerReport();
-    if (flags & 1)
-    {
-        operator delete(this);
-    }
-    return this;
-}
-
 // From src/ThirdParty_Fesl/0x00442970_FUN_00442970.cpp
 // FUNCTION: 0x00442970
 void *Data::FUN_00442970(const void *source)

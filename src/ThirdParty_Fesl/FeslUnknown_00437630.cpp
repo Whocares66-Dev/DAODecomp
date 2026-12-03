@@ -770,6 +770,7 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
 // FUNCTION: 0x00438F80 Fesl::FeslUnknown_004384C0::`scalar deleting destructor'
 // FUNCTION: 0x0043A4C0 Fesl::FeslUnknown_00439950::`scalar deleting destructor'
 // FUNCTION: 0x0043C0A0 Fesl::FeslUnknown_0043AED0::`scalar deleting destructor'
+// FUNCTION: 0x0043CEF0 Fesl::FeslUnknown_0043C330::`scalar deleting destructor'
 // FUNCTION: 0x0043C0D0 Fesl::FeslUnknown_00438300::`scalar deleting destructor'
 
 // FUNCTION: 0x004384C0 eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear

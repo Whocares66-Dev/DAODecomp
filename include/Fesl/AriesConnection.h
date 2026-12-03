@@ -2,6 +2,9 @@
 
 #include "DirtySDK/ProtoAries.h"
 #include "Fesl/FeslUnknown_0041CD10.h"
+#include "Fesl/AllocatorImpl.h"
+#include <stdio.h>
+#include <stdlib.h>
 
 namespace Fesl
 {
@@ -41,9 +44,22 @@ struct FeslAriesPacket
     FeslUnknown_0041CD10 fields;
 };
 
+// The transport interface: a destructor and three pure slots. Its table folds with the other four-slot
+// interfaces into 0x00AE1A0C, which AriesConnection's deleting destructor 0x00426CF0 restores.
+class AriesTransport
+{
+  public:
+    virtual ~AriesTransport()
+    {
+    }
+    virtual void SetListener(FeslAriesConnectionListener *) = 0;
+    virtual int FUN_00426B80(unsigned now) = 0;
+    virtual int Send(const FeslAriesPacket *packet) = 0;
+};
+
 // The ProtoAries transport. Factory 0x00426D60 allocates 0x1C bytes,
 // installs the vftable at 0x00AE3974, and initializes its ProtoAries object.
-class AriesConnection
+class AriesConnection : public AriesTransport
 {
   public:
     explicit __forceinline AriesConnection(int size);
@@ -55,6 +71,17 @@ class AriesConnection
     virtual void FUN_00426A80();                               // 0x00426A80
     virtual void FUN_00426AB0(unsigned timeout);               // 0x00426AB0
     virtual void FUN_00426AD0();                               // 0x00426AD0
+
+    // The deleting destructor (0x00426CF0) frees through the FESL allocator.
+    static __forceinline void operator delete(void *memory)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            DAT_00C1D9E0->vf08_Free(memory, 0);
+        else
+            free(memory);
+    }
 
   private:
     FeslAriesConnectionListener *listener; // +0x04

@@ -393,16 +393,6 @@ void Fesl43COnlineFeatures::FUN_0043C740(int a, int b, int c, int d)
     ((Fesl43CClass *)&fields)->Init();
 }
 
-// From src/ThirdParty_Fesl/0x0043CEF0_FUN_0043CEF0.cpp
-// FUNCTION: 0x0043CEF0
-Physics::JointPrototype *Physics::JointPrototype::ScalarDeletingDtor(unsigned flags)
-{
-    this->JointPrototype::~JointPrototype();
-    if (flags & 1)
-        ::operator delete(this);
-    return this;
-}
-
 // From src/ThirdParty_Fesl/0x0043F250_FUN_0043F250.cpp
 // FUNCTION: 0x0043F250
 void __stdcall FUN_0043F250(FeslRecord *begin, FeslRecord *end)

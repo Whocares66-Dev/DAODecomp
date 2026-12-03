@@ -25,9 +25,6 @@ __forceinline FeslUnknown_004371B0::~FeslUnknown_004371B0()
 __forceinline FeslUnknown_00439280::~FeslUnknown_00439280()
 {
 }
-__forceinline FeslUnknown_00437190::~FeslUnknown_00437190()
-{
-}
 } // namespace Fesl
 typedef Fesl::FeslUnknown_004371B0 Award;
 typedef eastl::list<Award>::iterator AwardIterator;
@@ -141,6 +138,8 @@ void FeslUnknown_004371B0::vf34()
 }
 
 // Applies a pending achievement response and notifies listeners.
+// FUNCTION: 0x00437190 Fesl::FeslUnknown_00437190::`scalar deleting destructor'
+
 // FUNCTION: 0x0043E500
 void FeslUnknown_004371B0::FUN_0043E500(TxnPacket *input, int)
 {
