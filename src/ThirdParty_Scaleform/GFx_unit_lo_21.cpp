@@ -1,306 +1,120 @@
-#include "gfx/GArray.h"
-#include "GFxResource.h"
-#include "GFxStream.h" // verified class header (tools/adopt.py)
-#include "gfx/GRefCount.h"
-#include <stddef.h>
-#include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxAction.h"
+#include "gfx/GFxLoadProcess.h"
+#include "gfx/GFxText.h"
 
-struct Ref
-{
-    int pad[3];
-    int count;
-};
-struct Key
-{
-    Ref *p;
-    Key(const Key &x) : p(x.p)
-    {
-        ++p->count;
-    }
-};
-struct State;
-void __fastcall FUN_00980BF0(State *);
-struct GASValue
-{
-    int data[3];
-    void FUN_00980E00(const GASValue *, unsigned char);
-};
-struct Obj;
-struct Ops
-{
-    void(__thiscall *add)(Obj *);
-    void(__fastcall *release)(Obj *, int);
-};
-struct Obj
-{
-    int pad[2];
-    Ops *ops;
-};
-struct Entry
-{
-    GASValue *(__cdecl *create)(GASValue *, void *);
-    Obj *object;
-};
-Entry *__fastcall FUN_00939010(void *, Key);
+GASLazyClassFactory *__fastcall FUN_00939010(const GASGlobalContext *, GASString);
+
 // Looks up a cached object and creates it if needed.
 // From src/ThirdParty_Scaleform/0x00939590_FUN_00939590.cpp
 // FUNCTION: 0x00939590
-Obj *__fastcall FUN_00939590(void *self, void *, const Key &key)
+GASObject *GASGlobalContext::FUN_00939590(const GASString &className) const
 {
-    Entry *entry = FUN_00939010(self, key);
-    if (entry)
+    GASLazyClassFactory *pfactory = FUN_00939010(this, className);
+    if (pfactory)
     {
-        Obj **result = &entry->object;
-        if (!*result)
+        if (!pfactory->pOwner)
         {
-            GASValue temp, value;
-            GASValue *src = entry->create(&temp, self);
-            value.FUN_00980E00(src, 0);
-            FUN_00980BF0((State *)&temp);
-            entry = FUN_00939010(self, key);
-            Obj *p = *(Obj **)&value;
-            result = &entry->object;
-            if (p)
-                p->ops->add(p);
-            if (*result)
-                (*result)->ops->release(*result, 0);
-            *result = p;
-            FUN_00980BF0((State *)&value);
+            GASFunctionRef ctor = pfactory->pCreateFunc(const_cast<GASGlobalContext *>(this));
+            pfactory = FUN_00939010(this, className);
+            pfactory->pOwner = ctor.GetObjectPtr();
         }
-        return *result;
+        return pfactory->pOwner;
     }
     return 0;
 }
 
-struct ResourceEntry
-{
-    int tag;
-    GFxResource *resource;
-};
-
-struct ResourceKey
-{
-    unsigned value;
-    __forceinline ResourceKey(unsigned id) : value(id)
-    {
-    }
-    __forceinline ResourceKey(const ResourceKey &key) : value(key.value)
-    {
-    }
-};
-
-class ResourceTable
-{
-  public:
-    bool FUN_0091A880(ResourceEntry *entry, ResourceKey key);
-};
-
-struct Data
-{
-    char pad0[12];
-    ResourceEntry res;
-    unsigned color;
-    float x, y, height;
-    unsigned short font;
-
-    void FUN_00943420(GFxStream *stream, int count, int glyphBits, int advanceBits);
-    float FUN_009431F0();
-};
-
-// The text record list (an array of 0x28-byte records); AddRecord allocates, initializes and appends one.
-struct GFxStaticTextRecordList
-{
-    GArrayDataBase<Data *> Records;
-    Data *AddRecord(); // 0x00943D70
-};
-
-struct Loader
-{
-    char pad0[0x28];
-    ResourceTable *table;
-    char pad2C[4];
-    char stream[0x2b4 - 0x30];
-    char pad2b4[0x310 - 0x2b4];
-    GFxStream *streamPtr;
-
-    __forceinline ResourceTable *GetTable()
-    {
-        return table;
-    }
-};
-
-class FUN_00943DB0_this
-{
-  public:
-    char pad0[0x10];
-    GRectF rect;
-    GRenderer::Matrix matrix;
-    GFxStaticTextRecordList array;
-
-    void FUN_00943DB0(Loader *, int);
-};
-
-// Reads text bounds, a transform and style changes, then appends each glyph
-// run.
+// Reads text bounds, a transform and style changes, then appends each glyph run.
 // From src/ThirdParty_Scaleform/0x00943DB0_FUN_00943DB0.cpp
 // FUNCTION: 0x00943DB0
-void FUN_00943DB0_this::FUN_00943DB0(Loader *loader, int tagType)
+void GFxStaticTextCharacterDef::Read(GFxLoadProcess *p, GFxTagType tagType)
 {
-    GFxStream *stream = loader->streamPtr;
-    if (!stream)
-        stream = (GFxStream *)loader->stream;
+    GFxStream *in = p->GetStream();
 
-    stream->ReadRect(&rect);
-    stream->LogParse("  TextRect = { l: %f, t: %f, r: %f, b: %f }\n", (double)rect.Left, (double)rect.Top,
-                     (double)rect.Right, (double)rect.Bottom);
-    stream->ReadMatrix(&matrix);
-    stream->LogParse("  mat:\n");
-    stream->LogParseClass(matrix);
+    in->ReadRect(&TextRect);
+    in->LogParse("  TextRect = { l: %f, t: %f, r: %f, b: %f }\n", (double)TextRect.Left, (double)TextRect.Top,
+                 (double)TextRect.Right, (double)TextRect.Bottom);
+    in->ReadMatrix(&MatrixPriv);
+    in->LogParse("  mat:\n");
+    in->LogParseClass(MatrixPriv);
 
-    unsigned glyphBits = stream->ReadU8(), advanceBits = stream->ReadU8();
-    stream->LogParse("begin text records\n");
+    unsigned glyphBits = in->ReadU8(), advanceBits = in->ReadU8();
+    in->LogParse("begin text records\n");
 
-    bool pending = false;
-    float height = 0;
-    unsigned font = 0;
-    struct Point
-    {
-        float x, y;
-    };
-    Point offset;
+    bool lastRecordWasStyleChange = false;
+    Float textHeight = 0;
+    unsigned fontId = 0;
+    GPointF offset;
     offset.y = 0;
-    ResourceEntry current = {0, 0};
+    GFxResourcePtr<GFxFontResource> pfont;
     offset.x = 0;
-    unsigned color;
+    GColor color;
 
     for (;;)
     {
-        int n = stream->ReadU8();
-        if (!n)
+        int firstByte = in->ReadU8();
+        if (!firstByte)
             break;
 
-        if (!pending)
+        if (!lastRecordWasStyleChange)
         {
-            pending = true;
-            bool hasFont = (n >> 3) & 1, hasColor = (n >> 2) & 1;
-            bool hasY = (n >> 1) & 1, hasX = n & 1;
-            stream->LogParse("  text style change\n");
+            lastRecordWasStyleChange = true;
+            bool hasFont = (firstByte >> 3) & 1, hasColor = (firstByte >> 2) & 1;
+            bool hasYOffset = (firstByte >> 1) & 1, hasXOffset = firstByte & 1;
+            in->LogParse("  text style change\n");
 
             if (hasFont)
             {
-                short raw = stream->ReadU16();
+                short raw = in->ReadU16();
                 unsigned key = (unsigned short)raw;
-                font = raw & 0xffff;
-                stream->LogParse("  HasFont: font id = %d\n", key);
+                fontId = raw & 0xffff;
+                in->LogParse("  HasFont: font id = %d\n", key);
 
-                ResourceEntry tmp = {0, 0};
-                loader->GetTable()->FUN_0091A880(&tmp, ResourceKey(key));
-                if (!tmp.tag && tmp.resource)
-                    ((GFxResource *)tmp.resource)->AddRef();
-                if (!current.tag && current.resource)
-                    current.resource->Release();
-                current = tmp;
-                if (!tmp.tag && tmp.resource)
-                    tmp.resource->Release();
+                GFxResourceHandle rh;
+                p->GetLoadTaskData()->GetResourceHandle(&rh, GFxResourceId(key));
+                pfont.SetFromHandle(rh);
             }
             if (hasColor)
             {
-                if (tagType == 11)
-                    stream->ReadRgb((GColor *)&color);
+                if (tagType == GFxTag_DefineText)
+                    in->ReadRgb(&color);
                 else
-                    stream->ReadRgba((GColor *)&color);
-                stream->LogParse("  HasColor\n");
+                    in->ReadRgba(&color);
+                in->LogParse("  HasColor\n");
             }
-            if (hasX)
+            if (hasXOffset)
             {
-                offset.x = (short)stream->ReadU16();
-                stream->LogParse("  XOffset = %g\n", (double)offset.x);
+                offset.x = (short)in->ReadU16();
+                in->LogParse("  XOffset = %g\n", (double)offset.x);
             }
-            if (hasY)
+            if (hasYOffset)
             {
-                offset.y = (short)stream->ReadU16();
-                stream->LogParse("  YOffset = %g\n", (double)offset.y);
+                offset.y = (short)in->ReadU16();
+                in->LogParse("  YOffset = %g\n", (double)offset.y);
             }
             if (hasFont)
             {
-                height = stream->ReadU16();
-                stream->LogParse("  TextHeight = %g\n", (double)height);
+                textHeight = in->ReadU16();
+                in->LogParse("  TextHeight = %g\n", (double)textHeight);
             }
         }
         else
         {
-            pending = false;
-            Data *run = array.AddRecord();
-            if (run)
+            lastRecordWasStyleChange = false;
+            GFxStaticTextRecord *prec = TextRecords.AddRecord();
+            if (prec)
             {
-                run->x = offset.x;
-                run->y = offset.y;
-                if (!current.tag && current.resource)
-                    ((GFxResource *)current.resource)->AddRef();
-                if (!run->res.tag && run->res.resource)
-                    run->res.resource->Release();
-                run->res = current;
-                (volatile float &)run->height = height;
-                run->color = color;
-                (volatile unsigned short &)run->font = (unsigned short)font;
-                run->FUN_00943420(stream, n, glyphBits, advanceBits);
-                offset.x += run->FUN_009431F0();
+                prec->Offset = offset;
+                prec->pFont = pfont;
+                (volatile Float &)prec->TextHeight = textHeight;
+                prec->Color = color;
+                (volatile UInt16 &)prec->FontId = (UInt16)fontId;
+                prec->Read(in, firstByte, glyphBits, advanceBits);
+                offset.x += prec->GetCumulativeAdvance();
             }
-            stream->LogParse("  GlyphRecords: count = %d\n", n);
+            in->LogParse("  GlyphRecords: count = %d\n", firstByte);
         }
     }
 
-    stream->LogParse("end text records\n");
-    if (!current.tag && current.resource)
-        current.resource->Release();
+    in->LogParse("end text records\n");
 }
-
-struct RefOps
-{
-    void(__thiscall *addRef)(GRefCountBaseImpl *);
-    void(__fastcall *release)(GRefCountBaseImpl *, int);
-};
-
-struct GFxTextFormat : GRefCountBaseImpl
-{
-};
-struct Value
-{
-    int next;
-    unsigned bucket;
-    GFxTextFormat *format;
-};
-struct Table
-{
-    unsigned count, mask;
-    Value entries[1];
-};
-Value *__fastcall FUN_009869A0(Value *, void *, const Value *);
-struct TempRef
-{
-    GFxTextFormat *p;
-    __forceinline TempRef(GFxTextFormat *q) : p(q)
-    {
-        if (p)
-            p->AddRef();
-    }
-    __forceinline ~TempRef() throw()
-    {
-        if (p)
-            p->Release();
-    }
-    __forceinline void Assign(GFxTextFormat *&to) const throw()
-    {
-        if (p)
-            p->AddRef();
-        if (to)
-            to->Release();
-        to = p;
-    }
-};
-struct TableRef
-{
-    Table *p;
-    void FUN_00989BD0(unsigned);
-    void FUN_0098B1F0(GFxTextFormat *const *, unsigned);
-};

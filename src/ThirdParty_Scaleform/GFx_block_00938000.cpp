@@ -1,9 +1,6 @@
 #include "gfx/GFxObject.h"
 
-void __fastcall FUN_00983360(unsigned char *);
-void __fastcall FUN_00926290(unsigned char **);
-
-struct State
+struct GASEnumStack
 {
     char *current;
     char *start;
@@ -11,126 +8,36 @@ struct State
     char *previous;
     void *blocksData;
 };
-struct StateCursor
+
+struct GASEnumStackCursor
 {
     char *end;
     int unused;
     void *limit;
 };
-void __fastcall FUN_00925520(State *s);
+
+void __fastcall FUN_00925520(GASEnumStack *s);
 void FUN_00933C10(void *arg, int value, ...);
 extern const char g_gfxKeyCodeTable[];
+
 struct GASActionBuffer_EnumerateOpVisitor
 {
-    void *unk0;
-    State *state;
+    void *vtable;
+    GASEnumStack *state;
     int log;
     void vfunction2(int *param_1, int, int);
 };
+
 // Pushes an enumerated value and optionally logs it.
-
-struct StringData
-{
-    int pad0[2];
-    int unk08;
-    int unk0C;
-    unsigned unk10;
-};
-struct StringRef
-{
-    StringData *data;
-};
-void __fastcall FUN_009808A0(int *self);
-struct HashEntry
-{
-    int unk00;
-    void *value;
-    int pad08[3];
-};
-struct HashBlock
-{
-    int unk00;
-    unsigned mask;
-    int unk08;
-    __forceinline unsigned MaskHash(const StringRef *key)
-    {
-        return key->data->unk10 & mask;
-    }
-};
-struct HashTable
-{
-    HashBlock *table;
-    int FUN_00935150(const StringRef *const &key, unsigned index);
-    void *FUN_009386A0(const StringRef *key);
-};
-// Looks up a string key and returns the corresponding value field.
-
-struct Source
-{
-    unsigned first;
-    unsigned second;
-};
-struct Record
-{
-    unsigned first;
-    unsigned second;
-    unsigned third;
-    unsigned fourth;
-};
-struct FUN_00938840_Class
-{
-    Record *records;
-    int FUN_009358D0(Source **, unsigned);
-    void FUN_00937190(Source **, unsigned);
-    void FUN_00938840(Source **);
-};
-
-// Adds or forwards a source record.
-
-struct UnknownOwner
-{
-    int pad[0x9d];
-    unsigned *value;
-    void FUN_00936340(int);
-    void FUN_00939190();
-};
-
-class GASParam
-{
-  public:
-    void FUN_00980E00(int *, int);
-};
-class GASSuperObject
-{
-  public:
-    int pad[11];
-    int field_2C;
-    GASParam *vfunction17(GASParam *param, void *);
-};
-
-struct Inner930
-{
-    int pad[0x290 / 4];
-    int unk290;
-};
-struct Scaleform930
-{
-    int pad[0x78 / 4];
-    Inner930 *volatile unk78;
-    void FUN_0093ACF0(int, int, int, int);
-    void FUN_0093BD20(int a, int b, int c);
-};
-// Forwards three arguments and the nested value to the helper.
-
 // From src/ThirdParty_Scaleform/0x00938260_FUN_00938260.cpp
 // FUNCTION: 0x00938260
 void GASActionBuffer_EnumerateOpVisitor::vfunction2(int *param_1, int, int)
 {
-    State *s = state;
-    StateCursor *cursor = (StateCursor *)((char *)s + 8);
+    GASEnumStack *s = state;
+    GASEnumStackCursor *cursor = (GASEnumStackCursor *)((char *)s + 8);
     cursor->end += 0x10;
     if ((unsigned)cursor->end >= (unsigned)cursor->limit)
-        FUN_00925520((State *)cursor);
+        FUN_00925520((GASEnumStack *)cursor);
     char *entry = cursor->end;
     if (entry)
     {

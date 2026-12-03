@@ -1,143 +1,30 @@
-#include "GFxResource.h"       // verified class header (tools/adopt.py)
-#include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
+#include "gfx/GFxPlayerImpl.h"
 
-// Embedded shape data, distinct from the resource base.
-struct Entry94DB90
+struct GFxState1B : public GFxState
 {
-    int a;
-    float b, c;
-    short d;
-    char unkE, unkF, unk10;
-    char pad[3];
+    virtual void v1();
+    virtual void v2();
+    virtual void Init(GASGlobalContext *pglobalContext, GASStringContext *psc);
 };
-struct Owner94DB90
-{
-    Entry94DB90 entries[100];
-    int unk7D0, unk7D4;
-    float unk7D8[8];
-    unsigned unk7F8;
-};
-Entry94DB90 *__fastcall FUN_0094DB90(Owner94DB90 *self)
-{
-    if (self->unk7D4 == 100)
-    {
-        ++self->unk7D0;
-        self->unk7D4 = 99;
-        if (self->unk7D0 == 100)
-            self->unk7D0 = 0;
-    }
-    unsigned index = self->unk7D0 + self->unk7D4;
-    if (index >= 100)
-        index -= 100;
-    ++self->unk7D4;
-    return &self->entries[index];
-}
-// Drains pending updates into the circular queue and returns the next entry.
 
-struct GMatrix2D
-{
-    void SetIdentity();
-    void FUN_0097B090(GMatrix2D *);
-    GMatrix2D *FUN_0094DDD0(GMatrix2D *);
-};
-// Sets the supplied matrix to identity, then applies it to this matrix.
-
-struct Result;
-struct Allocator
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual Result *f3(int);
-};
-struct Context
+struct GFxSharedStateBagView
 {
     char pad0[0x10];
-    Allocator allocator;
+    GFxSharedState bag;
 };
-struct Arg
-{
-    void *value;
-    unsigned char type;
-};
-struct Result
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3(void *, Arg *);
-    char pad4[4];
-    void **unk8;
-};
-struct Object
-{
-    char pad0[0xc0];
-    Context *unkC0;
-    char padC4[0x910];
-    void *unk9D4;
-    void FUN_0094E020();
-};
-// Allocates an object, initializes it with the stored value, and releases it.
-
-struct LookupData
-{
-    char pad0[0x18];
-    int *entries;
-    unsigned count;
-    int FUN_0094E080(int key);
-};
-
-// Scans 8-byte key/value entries and returns the value for a matching key.
-
-struct StateBlock
-{
-    volatile unsigned v[26];
-    StateBlock();
-};
-
-// Clears the 26-word state block and initializes three flags.
-
-namespace Multithreading
-{
-template <class T> struct SynchSafePointer
-{
-    int data[3];
-    bool operator==(const SynchSafePointer &other) const;
-};
-} // namespace Multithreading
-struct Node
-{
-    Node *next;
-    int unk04;
-    int unk08;
-    int unk0C;
-    unsigned unk10;
-    int unk14;
-    short unk18;
-    char pad1A[6];
-    Multithreading::SynchSafePointer<int> unk20;
-    int unk2C;
-};
-struct Bucket
-{
-    Node *first;
-    int unk04;
-    int unk08;
-};
-// Searches a bucket for a node matching the supplied fields.
 
 // From src/ThirdParty_Scaleform/0x0094E020_FUN_0094E020.cpp
 // FUNCTION: 0x0094E020
-void Object::FUN_0094E020()
+void GFxMovieRoot::FUN_0094E020()
 {
-    Arg arg;
-    arg.value = unk9D4;
-    Allocator *a = &unkC0->allocator;
-    arg.type = 8;
-    Result *result = a->f3(0x1b);
-    if (result)
+    GASStringContext sc;
+    sc.pContext = pGlobalContext;
+    GFxSharedState *a = &reinterpret_cast<GFxSharedStateBagView *>(pSharedState.GetPtr())->bag;
+    sc.SWFVersion = 8;
+    GFxState1B *pstate = static_cast<GFxState1B *>(a->GetStateAddRef(static_cast<GFxState::StateType>(0x1B)));
+    if (pstate)
     {
-        result->f3(unk9D4, &arg);
-        ((void(__fastcall *)(Result *, int))result->unk8[1])(result, 0);
+        pstate->Init(pGlobalContext, &sc);
+        pstate->Release();
     }
 }

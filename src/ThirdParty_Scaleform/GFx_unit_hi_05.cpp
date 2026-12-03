@@ -1,276 +1,109 @@
-#include <intrin.h>
-#pragma intrinsic(_ReadWriteBarrier)
-struct Entry
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxFontCompactor.h"
+#include "gfx/Text/GFxStyleSheet.h"
+
+struct GFxTextStyleKeyCompare : public GFxTextStyleKey
 {
-    unsigned next, hash, value;
-};
-struct Table
-{
-    unsigned count, mask;
-    Entry entries[1];
-};
-struct HashTable
-{
-    Table *table;
-    void FUN_0099EB90(unsigned);
-    void FUN_0099F3F0(unsigned *, unsigned);
+    bool Equals(const GFxTextStyleKey &other) const;
 };
 
-#include <intrin.h>
-struct RefObj
+struct GFxTextStyleHashEntry
 {
-    char pad0[12];
-    int refs;
-    void FUN_009802B0();
-};
-struct Object;
-struct GASValue
-{
-    char unk0;
-    void FUN_00983360();
-    void FUN_00984200(Object *);
-};
-class GASFnCall;
-struct State
-{
-    char pad0[4];
-    GASValue *value;
-    char pad8[16];
-    void *unk18;
-    int unk1C;
-    char *FUN_00983430(unsigned);
-};
-struct Object
-{
-    char pad0[8];
-    void(__fastcall **unk8)(Object *, int);
+    SPInt NextInChain;
+    GFxTextStyleKeyCompare Key;
+    GFxTextStyle *Value;
 };
 
-struct Result
+struct GFxTextStyleHashTableData
 {
-    void FUN_00983980(RefObj **, void *, int);
-};
-Object *FUN_009A5920(void *, RefObj **);
-struct Handle
-{
-    int unk0;
-    void *unk4;
-    unsigned unk8;
-    bool FUN_009A9C50(const Handle &);
-};
-struct Value
-{
-    unsigned next;
-    Handle handle;
-    int unk10;
-};
-struct TableData
-{
-    int count;
-    unsigned mask;
-    Value entries[1];
+    SPInt EntryCount;
+    UPInt SizeMask;
+    GFxTextStyleHashEntry Entries[1];
 };
 
 void __fastcall FUN_009A9CB0(int *);
-Value *__fastcall FUN_009A9CE0(Value *, void *, const Value *);
-// Removes a matching handle from a chained hash table.
+GFxTextStyleHashEntry *__fastcall FUN_009A9CE0(GFxTextStyleHashEntry *, void *, const GFxTextStyleHashEntry *);
+
+// Removes a matching style key from the style hash table.
 // From src/ThirdParty_Scaleform/0x009AAE40_FUN_009AAE40.cpp
 // FUNCTION: 0x009AAE40
-void __fastcall FUN_009AAE40(TableData **self, void *, const Handle *key)
+void __fastcall FUN_009AAE40(GFxTextStyleHashTableData **self, void *, const GFxTextStyleKey *key)
 {
-    TableData *t = *self;
+    GFxTextStyleHashTableData *t = *self;
     if (!t)
         return;
-    unsigned index = key->unk8 & t->mask;
-    unsigned current = index;
-    Value *v = &t->entries[current];
-    if (v->next == -2 || (v->handle.unk8 & t->mask) != current)
+    UPInt index = key->HashValue & t->SizeMask;
+    UPInt current = index;
+    GFxTextStyleHashEntry *v = &t->Entries[current];
+    if (v->NextInChain == -2 || (v->Key.HashValue & t->SizeMask) != current)
         return;
-    volatile unsigned original = current;
-    unsigned prev = -1;
-    while ((*(volatile unsigned *)&t->mask & v->handle.unk8) != *(unsigned *)&original || !v->handle.FUN_009A9C50(*key))
+    volatile UPInt original = current;
+    UPInt prev = (UPInt)-1;
+    while ((*(volatile UPInt *)&t->SizeMask & v->Key.HashValue) != *(UPInt *)&original || !v->Key.Equals(*key))
     {
         prev = current;
-        current = v->next;
-        if (current == -1)
+        current = (UPInt)v->NextInChain;
+        if (current == (UPInt)-1)
             return;
         t = *self;
-        v = &t->entries[current];
+        v = &t->Entries[current];
     }
-    if (*(unsigned *)&original == current)
+    if (*(UPInt *)&original == current)
     {
-        if (v->next != -1)
+        if (v->NextInChain != -1)
         {
-            Value *next = &(*self)->entries[v->next];
+            GFxTextStyleHashEntry *next = &(*self)->Entries[v->NextInChain];
             FUN_009A9CB0((int *)v);
-            ((Value * (__thiscall *)(Value *, const Value *)) FUN_009A9CE0)(v, next);
+            ((GFxTextStyleHashEntry * (__thiscall *)(GFxTextStyleHashEntry *, const GFxTextStyleHashEntry *))
+                 FUN_009A9CE0)(v, next);
             v = next;
         }
     }
     else
     {
-        (*self)->entries[prev].next = v->next;
+        (*self)->Entries[prev].NextInChain = v->NextInChain;
     }
     FUN_009A9CB0((int *)v);
-    --(*self)->count;
+    --(*self)->EntryCount;
 }
 
-#include <string.h>
-#include "gfx/GMemory.h"
-struct SerializedUInt
-{
-    unsigned value;
-    operator unsigned() const
-    {
-        return value;
-    }
-};
-struct Item
-{
-    unsigned short a;
-    short b;
-    SerializedUInt c;
-};
-struct Array
-{
-    SerializedUInt size;
-    unsigned unk4, unk8;
-    Item **blocks;
-};
-struct ChunkedByteBuffer
-{
-    unsigned pos, count, capacity;
-    unsigned char **pages;
-    unsigned grow;
-    void FUN_009D79A0(unsigned);
-};
-void FUN_009D7AA0(Array *, bool(__cdecl *)(Item *, Item *), int);
-bool FUN_009D7110(Item *, Item *);
-void __fastcall FUN_009D88D0(ChunkedByteBuffer **, SerializedUInt);
-int __fastcall FUN_009D8AD0(ChunkedByteBuffer **, SerializedUInt);
-__forceinline void Write(ChunkedByteBuffer **self, unsigned char b)
-{
-    ChunkedByteBuffer *p = *self;
-    unsigned page = p->pos >> 12;
-    if (page >= p->count)
-        p->FUN_009D79A0(page);
-    p->pages[page][p->pos & 0xfff] = b;
-    ++p->pos;
-}
-__forceinline void WriteInline(ChunkedByteBuffer **self, unsigned char b)
-{
-    ChunkedByteBuffer *p = *self;
-    unsigned page = p->pos >> 12;
-    if (page >= p->count)
-    {
-        unsigned capacity = p->capacity;
-        if (page >= capacity)
-        {
-            unsigned newCap = p->grow + capacity;
-            void **q = (void **)GMemory::Alloc(newCap * sizeof(void *));
-            if (p->pages)
-            {
-                memcpy(q, p->pages, p->count * 4);
-                if (p->pages)
-                    GMemory::Free(p->pages);
-            }
-            p->capacity += p->grow;
-            p->pages = (unsigned char **)q;
-        }
-        p->pages[page] = (unsigned char *)GMemory::Alloc(0x1000);
-        ++p->count;
-    }
-    p->pages[page][p->pos & 0xfff] = b;
-    ++p->pos;
-}
-__forceinline void WriteInlinePtr(ChunkedByteBuffer *p, const unsigned char *b)
-{
-    unsigned page = p->pos >> 12;
-    if (page >= p->count)
-    {
-        unsigned capacity = p->capacity;
-        if (page >= capacity)
-        {
-            unsigned newCap = p->grow + capacity;
-            void **q = (void **)GMemory::Alloc(newCap * sizeof(void *));
-            if (p->pages)
-            {
-                memcpy(q, p->pages, p->count * 4);
-                if (p->pages)
-                    GMemory::Free(p->pages);
-            }
-            p->capacity += p->grow;
-            p->pages = (unsigned char **)q;
-        }
-        p->pages[page] = (unsigned char *)GMemory::Alloc(0x1000);
-        ++p->count;
-    }
-    p->pages[page][p->pos & 0xfff] = *b;
-    ++p->pos;
-}
-__forceinline void WriteInlineVol(ChunkedByteBuffer **self, unsigned char b)
-{
-    unsigned char byte = b;
-    WriteInlinePtr(*self, &byte);
-}
-// Serializes two segmented arrays into a chunked byte buffer.
+extern bool GFxPairLess(const GFxFontCompactor::KerningPairType &a, const GFxFontCompactor::KerningPairType &b);
+
+// Serializes the glyph info table and sorted kerning table at the end of a compacted font.
 // From src/ThirdParty_Scaleform/0x009DA220_FUN_009DA220.cpp
 // FUNCTION: 0x009DA220
-void __fastcall FUN_009DA220(char *self)
+void GFxFontCompactor::EndFont()
 {
-    unsigned i;
-    Array *first = (Array *)(self + 0x60);
-    for (i = 0; i < first->size; ++i)
+    UInt i;
+    for (i = 0; i < GlyphInfoTable.size(); ++i)
     {
-        ChunkedByteBuffer **out = (ChunkedByteBuffer **)(self + 0x10);
-        Item *item = &first->blocks[i >> 6][i & 63];
-        unsigned a = item->a;
-        Write(out, (unsigned char)a);
+        const GlyphInfoType &gi = GlyphInfoTable[i];
+        UInt a = gi.GlyphCode;
+        Encoder.WriteChar(UByte(a));
         a >>= 8;
-        Write(out, (unsigned char)a);
-        int b = item->b;
-        Write(out, (unsigned char)b);
+        Encoder.WriteChar(UByte(a));
+        SInt b = (SInt16)gi.AdvanceX;
+        Encoder.WriteChar(UByte(b));
         b >>= 8;
-        Write(out, (unsigned char)b);
-        FUN_009D88D0(out, item->c);
+        Encoder.WriteChar(UByte(b));
+        Encoder.WriteUInt32fixlen(gi.GlobalOffset);
     }
-    Array *second = (Array *)(self + 0x74);
-    FUN_009D7AA0(second, FUN_009D7110, 0);
-    ChunkedByteBuffer **out = (ChunkedByteBuffer **)(self + 0x10);
-    FUN_009D8AD0(out, second->size);
-    for (i = 0; i < second->size; ++i)
+    GAlg::QuickSort(KerningTable, GFxPairLess);
+    Encoder.WriteUInt30(KerningTable.size());
+    for (i = 0; i < KerningTable.size(); ++i)
     {
-        Item *item = &(*(Item ***)(self + 0x80))[i >> 6][i & 63];
-        unsigned a = item->a;
-        WriteInline(out, (unsigned char)a);
+        const KerningPairType &kp = KerningTable[i];
+        UInt a = kp.Char1;
+        Encoder.WriteChar(UByte(a));
         a >>= 8;
-        WriteInlineVol(out, (unsigned char)a);
-        unsigned b = (unsigned short)item->b;
-        WriteInline(out, (unsigned char)b);
+        Encoder.WriteChar(UByte(a));
+        UInt b = kp.Char2;
+        Encoder.WriteChar(UByte(b));
         b >>= 8;
-        WriteInlineVol(out, (unsigned char)b);
-        int c = (int)(unsigned)item->c;
-        WriteInline(out, (unsigned char)c);
+        Encoder.WriteChar(UByte(b));
+        SInt c = kp.Adjustment;
+        Encoder.WriteChar(UByte(c));
         c >>= 8;
-        WriteInlineVol(out, (unsigned char)c);
+        Encoder.WriteChar(UByte(c));
     }
 }
-
-#include <math.h>
-struct Point
-{
-    float x, y, z;
-};
-struct Triangle
-{
-    int pad[3];
-    unsigned indices[3];
-};
-extern int DAT_00B555AC[];
-class FUN_009F20E0_Class
-{
-  public:
-    char pad[12];
-    Point **points;
-    void FUN_009F20E0(Point *, Triangle *, int, Point *, int);
-};

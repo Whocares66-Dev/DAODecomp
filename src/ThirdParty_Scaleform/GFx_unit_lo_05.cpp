@@ -1,19 +1,13 @@
 #include "gfx/GRefCount.h"
 #include <windows.h>
 
-#define _interlockedbittestandset crt_interlockedbittestandset
-#define _interlockedbittestandreset crt_interlockedbittestandreset
-#include <intrin.h>
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
+extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 #include <new>
 #include "GFxResource.h"
 #include "GFxFontData.h"
 #include "GFxFontResource.h"
 
-// Storage stays with the caller if construction throws. VC8 otherwise emits
-// an unwind handler for the standard placement delete.
 namespace
 {
 enum InPlace
@@ -21,12 +15,12 @@ enum InPlace
     inPlace
 };
 } // namespace
-__forceinline void *operator new(size_t, void *storage, InPlace) throw()
+static __forceinline void *operator new(size_t, void *storage, InPlace) throw()
 {
     return storage;
 }
 
-__forceinline void *AllocateFontData() throw()
+static __forceinline void *AllocateFontData() throw()
 {
     void *p = GMemory::Alloc(0x48);
     if (p)
@@ -36,61 +30,69 @@ __forceinline void *AllocateFontData() throw()
     }
     return p;
 }
-struct Pair
+
+struct GFxImportFontPair
 {
     GFxResource *resource;
     int value;
 };
-struct Key
+
+struct GFxImportFontKey
 {
     unsigned value;
-    Key(const Key &k)
+    GFxImportFontKey(const GFxImportFontKey &k)
     {
         value = k.value;
     }
 };
-struct Entry
+
+struct GFxImportFontEntry
 {
     char *name;
-    Key key;
-    int unk8;
+    GFxImportFontKey key;
+    int flags;
 };
-struct Entries
+
+struct GFxImportFontEntries
 {
-    Entry *data;
+    GFxImportFontEntry *data;
     unsigned count;
 };
-struct ResourceArray
+
+void FUN_00918730();
+void FUN_0091B9A0();
+
+struct GFxImportResourceArray
 {
     GFxResource **data;
     unsigned count;
-    void FUN_00918730(unsigned);
 };
-struct State
+
+struct GFxImportFontResolver
 {
     char pad[0x1c];
-    int unk1C;
+    int binding;
     char pad20[0x20];
-    ResourceArray array;
-    int unk48;
+    GFxImportResourceArray array;
+    int reserved;
     GLock lock;
-    bool FUN_0091B9A0(Key, void *, int);
-    bool ResolveImportThroughFontLib(Entries *);
+    bool ResolveImportThroughFontLib(GFxImportFontEntries *);
 };
+
 // Creates font resources for the entries and appends an empty resource slot.
 // From src/ThirdParty_Scaleform/0x0091BFE0_FUN_0091BFE0.cpp
 // FUNCTION: 0x0091BFE0
-bool State::ResolveImportThroughFontLib(Entries *entries)
+bool GFxImportFontResolver::ResolveImportThroughFontLib(GFxImportFontEntries *entries)
 {
     unsigned count = entries->count;
     unsigned i = 0;
     if (i < count)
         do
         {
-            Entry *entry = &entries->data[i];
-            Pair pair;
+            GFxImportFontEntry *entry = &entries->data[i];
+            GFxImportFontPair pair;
             pair.resource = 0;
-            pair.value = (int)&unk1C;
+            pair.value = (int)&binding;
             GFxFontData *font = 0;
             void *fmem = AllocateFontData();
             if (fmem)
@@ -102,23 +104,24 @@ bool State::ResolveImportThroughFontLib(Entries *entries)
                 font = 0;
             font->unk1C |= 0x40;
             void *mem = GMemory::Alloc(0x2c);
-            GFxFontResource *p = mem ? ::new (mem, inPlace) GFxFontResource(font, (GFxResourceBinding *)&unk1C) : 0;
+            GFxFontResource *p = mem ? ::new (mem, inPlace) GFxFontResource(font, (GFxResourceBinding *)&binding) : 0;
             if (pair.resource)
                 pair.resource->Release();
             pair.resource = (GFxResource *)p;
             {
                 const char *name = entry->name + 12;
                 _ReadWriteBarrier();
-                FUN_0091B9A0(entry->key, &pair.resource, (int)name);
+                ((bool(__thiscall *)(GFxImportFontResolver *, GFxImportFontKey, void *, int))FUN_0091B9A0)(
+                    this, entry->key, &pair.resource, (int)name);
             }
             font->Release();
             if (pair.resource)
                 pair.resource->Release();
         } while (++i < entries->count);
     lock.Lock();
-    ResourceArray *a = &array;
+    GFxImportResourceArray *a = &array;
     unsigned n = a->count + 1;
-    a->FUN_00918730(n);
+    ((void(__thiscall *)(GFxImportResourceArray *, unsigned))FUN_00918730)(a, n);
     GFxResource **slot = &array.data[n - 1];
     if (*slot)
         (*slot)->Release();
@@ -126,30 +129,3 @@ bool State::ResolveImportThroughFontLib(Entries *entries)
     lock.Unlock();
     return true;
 }
-
-// Candidate for 0x0091FDC0 FUN_0091FDC0. Check: python tools/daocheck.py <this
-// file>
-
-class GFxASCharacter
-{
-  public:
-    char pad0[0x8e];
-    unsigned char unk8E;
-    void vfunction40(unsigned char v);
-};
-
-typedef void(__thiscall *RefFunc)(void *);
-typedef struct
-{
-    int unk0;
-    int unk4;
-    RefFunc *unk8;
-} RefObject;
-typedef struct
-{
-    int unk0;
-    int unk4;
-    RefObject *unk8;
-    int unkC;
-    int unk10;
-} Value;

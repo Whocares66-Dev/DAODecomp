@@ -1,208 +1,39 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include <math.h>
 
-struct Obj
+void FUN_009F3A00();
+void FUN_009F3430();
+
+struct GFxEdgeAAProcessor
 {
     char pad0[0x8c];
-    char unk8c;
-    void FUN_009F3A00(float, int);
-    void FUN_009F3430();
-    void FUN_009EB020(float a, int b);
+    char hasEdges;
+    void Process(float a, int b);
 };
 
-__forceinline float upper(float x, float hi)
+static __forceinline float upper(float x, float hi)
 {
     return x < hi ? x : hi;
 }
-__forceinline float lower(float x, float lo)
+static __forceinline float lower(float x, float lo)
 {
     return x < lo ? lo : x;
 }
-__forceinline float clamp(float x, float lo, float hi)
+static __forceinline float clamp(float x, float lo, float hi)
 {
     return lower(upper(x, hi), lo);
 }
-// Computes the clamped projection of a point onto a segment.
-
-struct Pair
-{
-    int x, y;
-};
-struct Edge
-{
-    int a, b, c;
-};
-struct Face
-{
-    int a, b, c, d, id, e;
-};
-struct Flag
-{
-    char value;
-    char pad[39];
-};
-struct FUN_009F3600_this
-{
-    void FUN_009F3600(const Pair *);
-};
-unsigned *__fastcall FUN_009EB170(unsigned *);
-struct ScaleformObject
-{
-    char pad0[0x84];
-    Flag *flags;
-    int flagCount;
-    char active;
-    char pad8d[3];
-    int unk90;
-    char pad94[0x88];
-    unsigned pairCount;
-    char pad120[8];
-    Pair **pairs;
-    char pad12c[0x4c];
-    unsigned faceCount;
-    char pad17c[8];
-    Face **faces;
-    char pad188[0x2c];
-    unsigned edgeCount;
-    char pad1b8[8];
-    Edge **edges;
-    void FUN_009E9FE0(unsigned);
-    void FUN_009F3660(int, int, int, int);
-    ScaleformObject *FUN_009EB1E0(ScaleformObject *, Flag *, int);
-};
-// Initializes the object and copies indexed entries from another object.
-
-struct Part
-{
-    void FUN_009D0C90();
-};
-struct FUN_009EB350 : Part
-{
-    int pad0[5];
-    Part a;
-    int pad1[4];
-    Part b;
-    int padAlloc[6];
-    void *allocation;
-    Part c;
-    int padD[4];
-    Part d;
-    int padE[4];
-    Part e;
-};
-#include "gfx/GMemory.h"
-// Destroys embedded Scaleform parts and releases the allocation.
-
-float FUN_009EB050(short *, short *, short *);
-
-__forceinline void blend(short *p, short *a, short *b)
-{
-    float t = FUN_009EB050(p, a, b);
-    unsigned x = *(unsigned *)(a + 2), y = *(unsigned *)(b + 2);
-    float blue = (float)(x & 255);
-    float green = (float)((x >> 8) & 255);
-    float red = (float)((x >> 16) & 255);
-    unsigned r = (unsigned)(float)(red + t * ((float)((y >> 16) & 255) - red));
-    unsigned g = (unsigned)(float)(green + t * ((float)((y >> 8) & 255) - green));
-    unsigned bl = (unsigned)(float)(blue + t * ((float)(y & 255) - blue));
-    *(unsigned *)(p + 2) |= ((r << 8 | g) << 8 | bl);
-}
-// Interpolates packed color components at clipped vertices.
-
-float FUN_009EB050(short *, short *, short *);
-struct Vertex
-{
-    short x, y;
-    unsigned color;
-};
-// Interpolates vertex colors for clipped vertices.
-__forceinline void interpolate(Vertex *out, Vertex *a, Vertex *b)
-{
-    unsigned ac = a->color, bc = b->color;
-    if (ac == bc)
-    {
-        out->color = ac;
-        return;
-    }
-    float t = FUN_009EB050((short *)out, (short *)a, (short *)b);
-    float a0 = (float)(unsigned char)ac;
-    float a1 = (float)((unsigned char *)&a->color)[1];
-    float a2 = (float)((unsigned char *)&a->color)[2];
-    float a3 = (float)((unsigned char *)&a->color)[3];
-    unsigned c3 = (unsigned)(float)(a3 + t * ((float)((unsigned char *)&b->color)[3] - a3));
-    unsigned c2 = (unsigned)(float)(a2 + t * ((float)((unsigned char *)&b->color)[2] - a2));
-    unsigned c1 = (unsigned)(float)(a1 + t * ((float)((unsigned char *)&b->color)[1] - a1));
-    unsigned c0 = (unsigned)(float)(a0 + t * ((float)(unsigned char)bc - a0));
-    out->color = (((c3 << 8) | c2) << 8 | c1) << 8 | c0;
-}
-__forceinline void interpolateShared(Vertex *out, Vertex *a, Vertex *b, unsigned &bc)
-{
-    unsigned ac = a->color;
-    bc = b->color;
-    if (ac == bc)
-    {
-        out->color = ac;
-        return;
-    }
-    float t = FUN_009EB050((short *)out, (short *)a, (short *)b);
-    float a0 = (float)(unsigned char)ac;
-    float a1 = (float)((unsigned char *)&a->color)[1];
-    float a2 = (float)((unsigned char *)&a->color)[2];
-    float a3 = (float)((unsigned char *)&a->color)[3];
-    unsigned c3 = (unsigned)(float)(a3 + t * ((float)((unsigned char *)&b->color)[3] - a3));
-    unsigned c2 = (unsigned)(float)(a2 + t * ((float)((unsigned char *)&b->color)[2] - a2));
-    unsigned c1 = (unsigned)(float)(a1 + t * ((float)((unsigned char *)&b->color)[1] - a1));
-    unsigned c0 = (unsigned)(float)(a0 + t * ((float)(unsigned char)bc - a0));
-    out->color = (((c3 << 8) | c2) << 8 | c1) << 8 | c0;
-}
-
-// Appends the three 16-bit fields of every 12-byte entry of this table to a
-// 16-bit vector. Stand-in class for the object at ecx (the class is not known
-// from the exe yet).
-
-struct Entry12
-{
-    unsigned short a;
-    unsigned short pad2;
-    unsigned short b;
-    unsigned short pad6;
-    unsigned short c;
-    unsigned short pad10;
-};
-
-struct U16Vec
-{
-    unsigned short *data;
-    int size;
-    void FUN_009D1820(unsigned int n);
-};
-
-struct Dest
-{
-    char pad0[0x14];
-    U16Vec vec;
-};
-
-class Owner
-{
-  public:
-    char pad0[0x70];
-    unsigned int count;
-    char pad74[8];
-    Entry12 **chunks;
-    void FUN_009EBDC0(void *p);
-    void Fill(void *p1, Dest *out);
-};
 
 // From src/ThirdParty_Scaleform/0x009EB020_FUN_009EB020.cpp
 // FUNCTION: 0x009EB020
-void Obj::FUN_009EB020(float a, int b)
+void GFxEdgeAAProcessor::Process(float a, int b)
 {
-    FUN_009F3A00(a, b);
-    if (unk8c)
-        FUN_009F3430();
+    ((void(__thiscall *)(GFxEdgeAAProcessor *, float, int))FUN_009F3A00)(this, a, b);
+    if (hasEdges)
+        ((void(__thiscall *)(GFxEdgeAAProcessor *))FUN_009F3430)(this);
 }
 
+// Computes the clamped projection of a point onto a segment.
 // From src/ThirdParty_Scaleform/0x009EB050_FUN_009EB050.cpp
 // FUNCTION: 0x009EB050
 float FUN_009EB050(short *p, short *a, short *b)

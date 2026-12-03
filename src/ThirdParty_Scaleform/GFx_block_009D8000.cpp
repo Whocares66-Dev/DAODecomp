@@ -1,303 +1,180 @@
-#include <intrin.h>
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxFontCompactor.h"
 
-struct Entry
+extern "C" void _WriteBarrier(void);
+#pragma intrinsic(_WriteBarrier)
+
+void FUN_009D75A0();
+void FUN_009D8570();
+
+struct GFxU16HashEntry
 {
-    int next;
-    unsigned hash;
-    unsigned short value;
+    int Next;
+    unsigned Hash;
+    unsigned short Value;
 };
-struct Table
+
+struct GFxU16HashTableData
 {
-    unsigned count, mask;
-    Entry entries[1];
+    unsigned Count, Mask;
+    GFxU16HashEntry Entries[1];
 };
-class HashTable
+
+class GFxU16HashTable
 {
   public:
-    Table *table;
-    void FUN_009D8570(unsigned);
-    void FUN_009D8080(const unsigned short *, unsigned);
+    GFxU16HashTableData *Table;
+    void Insert(const unsigned short *value, unsigned hash);
+    int FindIndex(short *key, int idx);
+    void AddValue(const unsigned short *text);
 };
+
 // Inserts a two-byte value into a chained hash table.
-
-// Hash-table lookup: walks the chain of entries starting at slot idx, comparing
-// the entry's id with idx and its 16-bit tag with *key; returns the matching
-// slot or -1.
-struct GHashEntry
-{
-    int next;  // next slot in the chain, -1 at the end, -2 for an empty slot
-    int id;    // slot number this entry belongs to
-    short tag; // key tag
-};
-
-struct GHashBlock
-{
-    int header[2];
-    GHashEntry entries[1]; // the real count is not needed for the lookup
-};
-
-class GHashTable
-{
-  public:
-    GHashBlock *block; // +0x00
-    int FUN_009D8190(short *key, int idx);
-};
-
-struct Buffer
-{
-    int pad[3];
-    int *pages;
-};
-struct DataView
-{
-    int pad[5];
-    Buffer *buffer;
-    unsigned FUN_009D75A0(unsigned);
-    unsigned FUN_009D81E0(unsigned);
-};
-
-struct PageArray
-{
-    char pad[12];
-    unsigned char **pages;
-};
-struct Data
-{
-    char pad[20];
-    PageArray *data;
-    unsigned FUN_009D75A0(unsigned);
-    bool FUN_009D8230(unsigned, Data *, unsigned);
-};
-// Compares two ranges in paged byte arrays.
-
-struct Pages
-{
-    int pad[3];
-    unsigned char **pages;
-};
-typedef struct
-{
-    int pad0[4];
-    Pages *data;
-    int pad14[29];
-    unsigned offset;
-    void FUN_009D82D0(int a, int b, int c);
-} ObjectData;
-// Writes three 16-bit values into paged storage at the current offset.
-
-struct GFxHashNode
-{
-    void FUN_009D8080(const unsigned short *text, unsigned hash);
-    void FUN_009D83A0(const unsigned short *text);
-};
-// Hashes two bytes in reverse order and forwards the value with the input.
-
-struct DAOHashTable
-{
-    int unk0;
-    unsigned mask;
-};
-class DAOHashOwner
-{
-  public:
-    DAOHashTable *table;
-    int FUN_009D8190(const unsigned char *key, unsigned bucket);
-    int FUN_009D83D0(const unsigned char *key);
-};
-
-class ChunkedByteBuffer
-{
-  public:
-    unsigned int m_size;       // +0x00: element count; low 12 bits = index inside a chunk
-    unsigned int m_chunkCount; // +0x04
-    unsigned int m_pad08;      // +0x08
-    unsigned char **m_chunks;  // +0x0C: chunk table
-    void FUN_009D79A0(unsigned int chunkIndex);
-    void Push(const unsigned char *p);
-};
-
-struct Operations
-{
-    void(__thiscall *addRef)(void *);
-    void(__fastcall *release)(void *, int);
-};
-struct RefObject
-{
-    int unk0;
-    int unk4;
-    Operations *unk8;
-};
-struct Pair
-{
-    int unk0;
-    RefObject *unk4;
-};
-
-// Copies a pair and updates the reference count of its second member.
-
-// Converts two floats to int and forwards them, with a trailing 0, to the
-// object at +0x14.
-
-// Stand-in for the object at +0x14 (its class is not named in the packet).
-class ScaleformCalleeStub
-{
-  public:
-    void FUN_00946840(int a, int b, int c);
-};
-
-// Stand-in owner: only the member at +0x14 is used.
-class ScaleformOwnerStub
-{
-  public:
-    char pad0[0x14];
-    ScaleformCalleeStub sub;
-    void FUN_009DB780(float a, float b);
-};
-
 // From src/ThirdParty_Scaleform/0x009D8080_FUN_009D8080.cpp
 // FUNCTION: 0x009D8080
-void HashTable::FUN_009D8080(const unsigned short *value, unsigned hash)
+void GFxU16HashTable::Insert(const unsigned short *value, unsigned hash)
 {
-    if (!table)
-        FUN_009D8570(8);
-    else if (table->count * 5 > table->mask * 4 + 4)
-        FUN_009D8570(table->mask * 2 + 2);
-    Table *header = table;
+    if (!Table)
+        ((void(__thiscall *)(GFxU16HashTable *, unsigned))FUN_009D8570)(this, 8);
+    else if (Table->Count * 5 > Table->Mask * 4 + 4)
+        ((void(__thiscall *)(GFxU16HashTable *, unsigned))FUN_009D8570)(this, Table->Mask * 2 + 2);
+    GFxU16HashTableData *header = Table;
     unsigned index = (volatile unsigned &)hash;
-    index &= header->mask;
+    index &= header->Mask;
     _WriteBarrier();
-    ++header->count;
-    Table *t = table;
-    Entry *entry = &t->entries[index];
-    int next = entry->next;
+    ++header->Count;
+    GFxU16HashTableData *t = Table;
+    GFxU16HashEntry *entry = &t->Entries[index];
+    int next = entry->Next;
     if (next == -2)
     {
-        entry->next = -1;
-        entry->value = *value;
-        entry->hash = index;
+        entry->Next = -1;
+        entry->Value = *value;
+        entry->Hash = index;
         return;
     }
     unsigned freeIndex = index;
     do
     {
-        freeIndex = (freeIndex + 1) & t->mask;
-    } while (t->entries[freeIndex].next != -2);
-    Entry *freeEntry = &t->entries[freeIndex];
-    if (entry->hash == index)
+        freeIndex = (freeIndex + 1) & t->Mask;
+    } while (t->Entries[freeIndex].Next != -2);
+    GFxU16HashEntry *freeEntry = &t->Entries[freeIndex];
+    if (entry->Hash == index)
     {
         if (freeEntry)
         {
-            freeEntry->next = next;
-            freeEntry->hash = entry->hash;
-            freeEntry->value = entry->value;
+            freeEntry->Next = next;
+            freeEntry->Hash = entry->Hash;
+            freeEntry->Value = entry->Value;
         }
-        entry->value = *value;
-        entry->next = freeIndex;
-        entry->hash = index;
+        entry->Value = *value;
+        entry->Next = freeIndex;
+        entry->Hash = index;
     }
     else
     {
-        Entry *prev = &t->entries[entry->hash];
-        while (prev->next != index)
-            prev = &t->entries[prev->next];
+        GFxU16HashEntry *prev = &t->Entries[entry->Hash];
+        while (prev->Next != (int)index)
+            prev = &t->Entries[prev->Next];
         if (freeEntry)
         {
-            freeEntry->next = next;
-            freeEntry->hash = entry->hash;
-            freeEntry->value = entry->value;
+            freeEntry->Next = next;
+            freeEntry->Hash = entry->Hash;
+            freeEntry->Value = entry->Value;
         }
-        prev->next = freeIndex;
-        entry->value = *value;
-        entry->next = -1;
-        entry->hash = index;
+        prev->Next = freeIndex;
+        entry->Value = *value;
+        entry->Next = -1;
+        entry->Hash = index;
     }
 }
 
+// Hash-table lookup: walks the chain of entries starting at slot idx.
 // From src/ThirdParty_Scaleform/0x009D8190_FUN_009D8190.cpp
 // FUNCTION: 0x009D8190
-int GHashTable::FUN_009D8190(short *key, int idx)
+int GFxU16HashTable::FindIndex(short *key, int idx)
 {
     int cur = idx;
-    GHashEntry *e = &block->entries[idx];
-    if (e->next == -2 || e->id != idx)
+    GFxU16HashEntry *e = &Table->Entries[idx];
+    if (e->Next == -2 || (int)e->Hash != idx)
     {
         return -1;
     }
-    while (e->id != idx || e->tag != *key)
+    while ((int)e->Hash != idx || (short)e->Value != *key)
     {
-        cur = e->next;
+        cur = e->Next;
         if (cur == -1)
         {
             return -1;
         }
-        e = &block->entries[cur];
+        e = &Table->Entries[cur];
     }
     return cur;
 }
 
 // From src/ThirdParty_Scaleform/0x009D81E0_FUN_009D81E0.cpp
 // FUNCTION: 0x009D81E0
-unsigned DataView::FUN_009D81E0(unsigned index)
+UPInt GFxFontCompactor::computeGlyphHash(UInt pos) const
 {
-    unsigned result = 0;
-    unsigned end = FUN_009D75A0(index);
-    if (index < end)
+    UPInt result = 0;
+    UInt end = ((UInt(__thiscall *)(const GFxFontCompactor *, UInt))FUN_009D75A0)(this, pos);
+    if (pos < end)
     {
         do
         {
-            result = (unsigned)*(unsigned char *)(buffer->pages[index >> 12] + (index & 0xfff)) ^ result * 0x21;
-            ++index;
-        } while (index < end);
+            result = (UPInt)(*Decoder.Data)[pos] ^ (result * 33);
+            ++pos;
+        } while (pos < end);
     }
     return result;
 }
 
+// Compares two compacted glyph ranges in paged byte arrays.
 // From src/ThirdParty_Scaleform/0x009D8230_FUN_009D8230.cpp
 // FUNCTION: 0x009D8230
-bool Data::FUN_009D8230(unsigned end, Data *other, unsigned otherStart)
+bool GFxFontCompactor::glyphsEqual(UInt pos1, const GFxFontCompactor *p2, UInt pos2) const
 {
-    unsigned start = end;
-    end = FUN_009D75A0(start);
-    unsigned otherEnd = other->FUN_009D75A0(otherStart);
-    if (end - start != otherEnd - otherStart)
+    UInt start = pos1;
+    UInt end = ((UInt(__thiscall *)(const GFxFontCompactor *, UInt))FUN_009D75A0)(this, start);
+    UInt otherEnd = ((UInt(__thiscall *)(const GFxFontCompactor *, UInt))FUN_009D75A0)(p2, pos2);
+    if (end - start != otherEnd - pos2)
         return false;
     if (start < end)
     {
-        unsigned char **a = data->pages;
-        ((Data *volatile &)other) = (Data *)((Data *volatile &)other)->data->pages;
         do
         {
-            if (a[start >> 12][start & 0xfff] !=
-                ((unsigned char **)(Data *volatile &)other)[otherStart >> 12][otherStart & 0xfff])
+            if ((*Decoder.Data)[start] != (*p2->Decoder.Data)[pos2])
                 return false;
             ++start;
-            ++otherStart;
+            ++pos2;
         } while (start < end);
     }
     return true;
 }
 
+// Writes three 16-bit font metric values into paged storage at FontStartPos.
 // From src/ThirdParty_Scaleform/0x009D82D0_FUN_009D82D0.cpp
 // FUNCTION: 0x009D82D0
-void ObjectData::FUN_009D82D0(int a, int b, int c)
+void GFxFontCompactor::SetFontMetrics(int ascent, int descent, int leading)
 {
-    unsigned pos = offset + 4;
-    data->pages[pos >> 12][pos & 0xfff] = (char)a;
+    UInt pos = FontStartPos + 4;
+    (*Encoder.Data)[pos] = UByte(ascent);
     ++pos;
-    data->pages[pos >> 12][pos & 0xfff] = (char)(a >> 8);
-    pos = offset + 6;
-    data->pages[pos >> 12][pos & 0xfff] = (char)b;
+    (*Encoder.Data)[pos] = UByte(ascent >> 8);
+    pos = FontStartPos + 6;
+    (*Encoder.Data)[pos] = UByte(descent);
     ++pos;
-    data->pages[pos >> 12][pos & 0xfff] = (char)(b >> 8);
-    pos = offset + 8;
-    data->pages[pos >> 12][pos & 0xfff] = (char)c;
+    (*Encoder.Data)[pos] = UByte(descent >> 8);
+    pos = FontStartPos + 8;
+    (*Encoder.Data)[pos] = UByte(leading);
     ++pos;
-    data->pages[pos >> 12][pos & 0xfff] = (char)(c >> 8);
+    (*Encoder.Data)[pos] = UByte(leading >> 8);
 }
 
+// Hashes two bytes in reverse order and inserts into the U16 hash table.
 // From src/ThirdParty_Scaleform/0x009D83A0_FUN_009D83A0.cpp
 // FUNCTION: 0x009D83A0
-void GFxHashNode::FUN_009D83A0(const unsigned short *text)
+void GFxU16HashTable::AddValue(const unsigned short *text)
 {
     unsigned i = 2;
     unsigned hash = 0x1505;
@@ -305,5 +182,5 @@ void GFxHashNode::FUN_009D83A0(const unsigned short *text)
     {
         hash = hash * 0x1003f + ((const unsigned char *)text)[--i];
     } while ((unsigned)i > 0);
-    FUN_009D8080(text, hash);
+    Insert(text, hash);
 }

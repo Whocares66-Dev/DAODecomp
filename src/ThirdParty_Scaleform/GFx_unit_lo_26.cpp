@@ -8,10 +8,7 @@
 #include "gfx/GFxStyles.h"
 #include <math.h>
 
-struct Obj
-{
-    int FUN_009461D0(struct Arg *);
-};
+void FUN_009461D0();
 
 // Processes mesh entries and appends a transformed result when needed.
 // From src/ThirdParty_Scaleform/0x009489C0_FUN_009489C0.cpp
@@ -33,7 +30,7 @@ void GFxShapeBase::FUN_009489C0(GFxMeshSet *mesh, GCompoundShape *cs, GFxDisplay
             goto ordinary;
         if (s9g->CanUseTiling)
         {
-            int fillIdx = reinterpret_cast<Obj *>(this)->FUN_009461D0(reinterpret_cast<Arg *>(cs));
+            int fillIdx = ((int(__thiscall *)(GFxShapeBase *, GCompoundShape *))FUN_009461D0)(this, cs);
             if (fillIdx >= 0)
             {
                 pfillStyles[fillIdx].GetFillTexture(&ft, context, 1.0f, 0);

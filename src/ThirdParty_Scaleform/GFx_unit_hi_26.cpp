@@ -1,183 +1,19 @@
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-}
-class GASStringObject
-{
-  public:
-    int unk0, unk4, unk8, unkC;
-    struct Interface
-    {
-        struct VTable
-        {
-            int pad[12];
-            void(__thiscall *call)(Interface *, void *, void *, void *, void *);
-        } *vtable;
-    } iface;
-    int pad14[8];
-    GASStringObject(int);
-};
-inline void *operator new(unsigned, void *p)
-{
-    return p;
-}
-struct Value
-{
-    unsigned char type;
-    int pad[3];
-    void FUN_00983360();
-};
-class Input;
-__forceinline void *initflag(Input **p)
-{
-    *(unsigned char *)p = 0;
-    return p;
-}
-__forceinline void *initvalue(Value *p)
-{
-    p->type = 10;
-    return p;
-}
-struct Input
-{
-    int pad[30];
-    char *unk78;
-};
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxDlist.h"
+#include "gfx/GFxCharacter.h"
+#include "gfx/GFxAction.h"
 
-struct Object;
-struct Dispatch
-{
-    void *unk0;
-    void(__fastcall *release)(Object *, int);
-};
-struct Object
-{
-    int unk0, unk4;
-    Dispatch *unk8;
-};
-struct GASValue
-{
-    unsigned char type;
-    void FUN_00984200(Object *);
-};
-Object *FUN_0093ACF0();
-void FUN_009A60A0();
-typedef Object *(__thiscall *CreateObject)(void *, Object *, void *, int, int);
-typedef void(__thiscall *SetRect)(Object *, char *, double *);
-struct Rect
-{
-    double x, y, z, w;
-};
-__forceinline Rect convert(float *v)
-{
-    Rect r = {v[0], v[1], v[2], v[3]};
-    return r;
-}
-
-struct RefCount;
-struct RefThingCtor
-{
-    int tag;
-    RefCount *value;
-    int extra1, extra2;
-    RefThingCtor *FUN_00982C00(RefCount *);
-    void FUN_00983360();
-};
-void *__fastcall FUN_0097B210(void *);
-typedef int(__thiscall *TypeFn)(void *);
-typedef void *(__thiscall *GetFn)(void *);
-typedef void(__thiscall *VisitFn)(void *, void *, RefThingCtor *, int);
-struct Entry
-{
-    int key;
-    void *value;
-};
-struct Collection
-{
-    Entry *entries;
-    unsigned count;
-};
-__forceinline bool IsType(unsigned n)
-{
-    switch (n)
-    {
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-        return true;
-    default:
-        return false;
-    }
-}
-// Visits entries whose type is between 2 and 5 and whose associated value is
-// present.
 // From src/ThirdParty_Scaleform/0x009DB0C0_FUN_009DB0C0.cpp
 // FUNCTION: 0x009DB0C0
-void __fastcall FUN_009DB0C0(Collection *self, void *, void *visitor, int unused)
+void GFxDisplayList::VisitMembers(GASObjectInterface::MemberVisitor *pvisitor, UInt visitFlags) const
 {
-    for (unsigned i = 0; i < self->count; ++i)
+    GUNUSED(visitFlags);
+    for (UPInt i = 0; i < DisplayObjectArray.size(); ++i)
     {
-        void *item = self->entries[i].value;
-
-        if (IsType(((TypeFn)(*(void ***)item)[37])(item)) &&
-            *(int *)((char *)*(void **)((GetFn)(*(void ***)item)[2])(item) + 0x14))
+        GFxCharacter *ch = DisplayObjectArray[i].pCharacter.GetPtr();
+        if (ch->IsASCharacter() && !ch->GetName().IsEmpty())
         {
-            RefThingCtor temp;
-            void **visitorVt = *(void ***)visitor + 1;
-            ((VisitFn)*visitorVt)(visitor, ((GetFn)(*(void ***)item)[2])(item),
-                                  temp.FUN_00982C00((RefCount *)FUN_0097B210(item)), 0);
-            if ((unsigned char)temp.tag >= 5)
-                temp.FUN_00983360();
+            pvisitor->Visit(ch->GetName(), GASValue(ch->ToASCharacter()), 0);
         }
     }
 }
-
-class GNewOverrideBase
-{
-};
-struct GRendererNode
-{
-    GRendererNode *unk0;
-    GRendererNode *unk4;
-    GRendererNode(GRendererNode *list)
-    {
-        unk4 = list->unk4;
-        unk0 = list;
-        list->unk4->unk0 = this;
-        list->unk4 = this;
-    }
-};
-class GTexture : public GNewOverrideBase
-{
-  public:
-    GTexture(GRendererNode *list) : unk4(1), node(list)
-    {
-    }
-    virtual ~GTexture();
-    virtual bool InitDynamicTexture(int, int, int, int, int, int) = 0;
-    virtual bool InitTexture(void *, int, int) = 0;
-    virtual bool InitTextureFromFile(char *, int, int) = 0;
-    virtual void Update(int, int, void *, void *) = 0;
-    virtual void vf14() = 0;
-    virtual void isValid() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void vf28() = 0;
-    int unk4;
-    GRendererNode node;
-};
-class GTextureImplNode : public GTexture
-{
-  public:
-    GTextureImplNode(GRendererNode *list);
-    virtual ~GTextureImplNode();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    void *unk10;
-    char unk14;
-    void *unk18;
-};

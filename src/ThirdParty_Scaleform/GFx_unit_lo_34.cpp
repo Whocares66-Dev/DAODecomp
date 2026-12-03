@@ -1,131 +1,40 @@
-#include "gfx/GArray.h"
-#include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
-#include "gfx/GMemory.h"
-#include "GASObjectInterface.h" // verified class header (tools/adopt.py)
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxAction.h"
+#include "gfx/GFxCharacter.h"
+#include "gfx/GFxEvent.h"
 
-struct EventKey
-{
-    unsigned type, data;
-    union {
-        int word;
-        struct
-        {
-            short s;
-            char b2, b3;
-        };
-    };
-    union {
-        int tail;
-        struct
-        {
-            char b4, b5;
-        };
-    };
-};
-
-struct GFxHolder
-{
-    int pad[2];
-    char *end;
-    char *start;
-    int pad10[3];
-    int count;
-};
-bool FUN_00934040(GASValue *, GASValue *, void *, GFxHolder *, int, int, int);
-struct Array
-{
-    GASValue *data;
-    unsigned count;
-    int capacity;
-};
-struct Entry
-{
-    EventKey key;
-    Array values;
-};
-struct Slot
-{
-    int next;
-    Entry entry;
-};
-struct TableData
-{
-    unsigned count;
-    unsigned mask;
-    Slot slots[1];
-};
-struct Table
-{
-    TableData *data;
-    int FUN_0097C010(const EventKey *key, unsigned bucket) const;
-
-    __forceinline Array *Find(const EventKey *key) const
-    {
-        TableData *d = data;
-        if (!d)
-            return 0;
-
-        unsigned hash = key->data;
-        if (key->type & 0x20000)
-            hash ^= key->s;
-        int index = FUN_0097C010(key, d->mask & hash);
-        if (index < 0)
-            return 0;
-
-        Entry *entry = &d->slots[index].entry;
-        return entry ? &entry->values : 0;
-    }
-};
-struct GFxCharacter
-{
-    virtual void vf00();
-    int unk4[26];
-};
-
-struct GFxASCharacter : GFxCharacter, GASObjectInterface
-{
-    int interfacePadding[5];
-    Table table;
-    bool FUN_0097E030(GFxHolder *, const EventKey *);
-};
-
-__forceinline void Invoke(GASValue *item, GFxASCharacter *self, GFxHolder *holder)
-{
-    GASObjectInterface *object = static_cast<GASObjectInterface *>(self);
-    int top = ((holder->end - holder->start) >> 4) - 31 + holder->count * 32;
-    FUN_00934040(item, 0, object, holder, 0, top, 0);
-}
-
-// Looks up the event's handlers and invokes each one with the character as its
-// receiver.
+// Looks up the event's handlers and invokes each one with the character as its receiver.
 // From src/ThirdParty_Scaleform/0x0097E030_FUN_0097E030.cpp
 // FUNCTION: 0x0097E030
-bool GFxASCharacter::FUN_0097E030(GFxHolder *holder, const EventKey *value)
+bool GFxASCharacter::InvokeEventHandlers(GASEnvironment *penv, const GFxEventId &id)
 {
-    GFxASCharacter *self = this;
-    EventKey key;
-    unsigned type = value->type;
-    if (type == 0x40 || type == 0x80)
+    UInt32 keyBuf[sizeof(GFxEventId) / sizeof(UInt32)];
+    GFxEventId &key = *reinterpret_cast<GFxEventId *>(keyBuf);
+    UInt32 type = id.Id;
+    if (type == GFxEventId::Event_KeyDown || type == GFxEventId::Event_KeyUp)
     {
-        key.type = type;
-        key.data = 0;
-        key.s = 0;
-        key.b2 = 0;
-        key.b3 = -1;
-        key.b4 = 0;
-        key.b5 = 0;
+        key.Id = type;
+        key.WcharCode = 0;
+        key.KeyCode = GFxKey::VoidSymbol;
+        key.AsciiCode = 0;
+        key.MouseIndex = 0xFF;
+        key.RollOverCnt = 0;
+        key.SpecialKeysState.States = 0;
     }
     else
     {
-        key = *value;
+        key = id;
     }
 
-    Array *values = self->table.Find(&key);
-    if (values)
+    EventsArray *pevents = EventHandlers.get(key);
+    if (pevents)
     {
-        unsigned count = values->count;
-        for (unsigned j = 0; j < count; ++j)
-            Invoke(&values->data[j], self, holder);
+        UPInt n = pevents->size();
+        for (UPInt i = 0; i < n; ++i)
+        {
+            GASValue &fn = (*pevents)[i];
+            GAS_Invoke(fn, 0, this, penv, 0, penv->GetTopIndex() + 1, 0);
+        }
         return true;
     }
     return false;

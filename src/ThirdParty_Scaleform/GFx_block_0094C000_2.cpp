@@ -1,80 +1,15 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GArray.h"
 #include "gfx/GMemory.h"
-
-struct Wrapper
-{
-    void FUN_00949740(int, int, int, int, int, int, int);
-    void FUN_0094C350(int a, int b, int c, int d, int e);
-};
+#include "gfx/GFxPlayerImpl.h"
+#include "gfx/GFxSprite.h"
 
 // Destroys the entries and frees their array and its storage.
-
-struct Unknown94D2A0
-{
-    int pad[35];
-    unsigned short unk8C;
-    void FUN_0094D2A0(bool value);
-};
-
-struct Inner
-{
-    void FUN_00982A50(void *p);
-};
-struct Thing
-{
-    int *ref;
-    Inner inner;
-    int unk8[3];
-    int unk14;
-    unsigned char unk18;
-    Thing *FUN_0094D3A0(int *p, void *value, unsigned char flag);
-};
-
-struct ScaleformResult
-{
-    int FUN_00934930(void *, int);
-};
-struct ScaleformTarget
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0c();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2c();
-    virtual void f30();
-    virtual void f34();
-    virtual void f38();
-    virtual void f3c();
-    virtual void f40();
-    virtual void f44();
-    virtual void f48();
-    virtual void f4c();
-    virtual void f50();
-    virtual void f54();
-    virtual void f58();
-    virtual ScaleformResult *f5c();
-};
-struct ScaleformOwner
-{
-    int pad[9];
-    ScaleformTarget *unk24;
-    int FUN_0094D400(void *);
-};
-// Returns the result of forwarding the argument through the object at +0x24.
-
-// Appends the supplied link to the chain at +0xb14.
-
 // From src/ThirdParty_Scaleform/0x0094D0E0_FUN_0094D0E0.cpp
 // FUNCTION: 0x0094D0E0
-void FUN_0094D0E0(GArrayDataBase<void *> **array)
+void FUN_0094D0E0(void *arrayArg)
 {
+    GArrayDataBase<void *> **array = static_cast<GArrayDataBase<void *> **>(arrayArg);
     if (*array)
     {
         unsigned count = (*array)->Size;
@@ -108,11 +43,12 @@ void FUN_0094D0E0(GArrayDataBase<void *> **array)
     }
 }
 
+// Resolves a target path through the level-0 movie's AS environment.
 // From src/ThirdParty_Scaleform/0x0094D400_FUN_0094D400.cpp
 // FUNCTION: 0x0094D400
-int ScaleformOwner::FUN_0094D400(void *p)
+GFxASCharacter *GFxMovieRoot::FindTarget(const GASString &path) const
 {
-    if (!unk24)
+    if (!pLevel0Movie)
         return 0;
-    return unk24->f5c()->FUN_00934930(p, 0);
+    return pLevel0Movie->GetASEnvironment()->FindTarget(path, 0);
 }

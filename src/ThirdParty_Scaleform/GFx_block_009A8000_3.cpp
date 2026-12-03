@@ -1,157 +1,30 @@
 #include <ctype.h>
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-void __stdcall Free(void *);
-} // namespace GMemory
-struct Log;
-struct RefThing;
-struct RefVtable
-{
-    void(__thiscall *addref)(RefThing *);
-    void(__fastcall *release)(RefThing *, int);
-};
-struct RefThing
-{
-    int unk0, unk4;
-    RefVtable *unk8;
-    int *FUN_00419080();
-};
-struct Value
-{
-    unsigned char type;
-    unsigned char pad1, pad2, pad3;
-    int unk4, unk8, index;
-    RefThing *FUN_00983120(Log *);
-    void FUN_00983360();
-};
-struct ArrayEntry
-{
-    int *ref;
-    RefThing *object;
-    __forceinline void Assign(RefThing *obj)
-    {
-        object = obj;
-        if (obj)
-        {
-            int *newRef = obj->FUN_00419080();
-            int *old = ref;
-            if (old && --*old == 0)
-                GMemory::Free(old);
-            ref = newRef;
-        }
-        else
-        {
-            int *old = ref;
-            if (old && --*old == 0)
-                GMemory::Free(old);
-            ref = 0;
-        }
-    }
-};
-struct ArrayData
-{
-    ArrayEntry *entries;
-    int unk4, unk8;
-    void FUN_00924580(unsigned);
-};
-struct Interface
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0c();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2c();
-    virtual void f30();
-    virtual bool f34(void *, void *, Value *);
-};
-struct Argument
-{
-    char *unk0;
-};
-struct GASObject
-{
-    char pad[0x38];
-    ArrayData *unk38;
-    void FUN_009A8280(Argument *, unsigned, Interface *);
-};
-// Initializes the array or resolves and stores a referenced object.
-
-class GASRectangleObject
-{
-  public:
-    GASRectangleObject(int arg);
-};
-inline void *operator new(unsigned int, void *p)
-{
-    return p;
-}
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned int size);
-}
-class GASRectangleCtorFunction
-{
-  public:
-    GASRectangleObject *vfunction13(int arg);
-};
-
-struct Token
+struct GFxCssLexToken
 {
     int type;
     char *start;
     int length;
-    Token() : start(0), length(0), type(10)
+    GFxCssLexToken() : start(0), length(0), type(10)
     {
     }
 };
-struct State
+
+struct GFxCssLexState
 {
     char *cur, *end;
-    Token token;
+    GFxCssLexToken token;
     int line, col, dl, dc;
 };
-// Scans the next token from the input.
 
-struct FUN_009A0280_Class
-{
-    void FUN_009A0280(unsigned char);
-};
-struct List
-{
-    FUN_009A0280_Class **data;
-    unsigned size;
-};
-struct Entry
-{
-    int type;
-    const char *text;
-    unsigned length;
-};
-struct Entries
-{
-    Entry *data;
-    unsigned size;
-};
-int FUN_00985740(const char *, const char *, int);
-// Applies none or underline styling to each object according to the supplied
-// entry.
-
+// Scans the next CSS token from the input.
 // From src/ThirdParty_Scaleform/0x009A8AC0_FUN_009A8AC0.cpp
 // FUNCTION: 0x009A8AC0
-Token *__fastcall FUN_009A8AC0(State *s, void *, Token *__restrict out)
+GFxCssLexToken *__fastcall FUN_009A8AC0(GFxCssLexState *s, void *, GFxCssLexToken *__restrict out)
 {
     if (s->token.type == 10)
     {
-        out->Token::Token();
+        out->GFxCssLexToken::GFxCssLexToken();
         return out;
     }
     s->cur += s->token.length;
@@ -164,7 +37,7 @@ Token *__fastcall FUN_009A8AC0(State *s, void *, Token *__restrict out)
     char *p = s->token.start;
     if (p == s->end)
     {
-        s->token = Token();
+        s->token = GFxCssLexToken();
     }
     else if (isspace(*p))
     {

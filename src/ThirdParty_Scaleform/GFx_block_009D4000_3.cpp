@@ -1,203 +1,72 @@
-#include "gfx/GMemory.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GCompoundShape.h"
+#include "gfx/GFxDisplayContext.h"
+#include "gfx/GFxFontCacheManager.h"
 #include "gfx/GMatrix2D.h"
+#include "gfx/GMemory.h"
 #include <math.h>
-#include <intrin.h>
 #include <string.h>
 
-struct Point
-{
-    float x, y;
-};
-struct Path
-{
-    unsigned unk0, count, start;
-    char pad[12];
-};
-typedef struct
-{
-    char pad0[0x14];
-    Point **points;
-    char pad18[4];
-    unsigned count;
-    char pad20[8];
-    Path **paths;
-    void FUN_009D59B0(float tolerance);
-} Unnamed;
-// Replaces adjacent points that lie within the supplied distance.
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
-// Widens the four running extremes (min x, min y, max x, max y) over a run of
-// 2D points: `count` points from index `start` in a table of 256-point pages,
-// 8 bytes (two floats) per point.
-struct PointPageTable
+extern const GFxState::StateType g_gfxDisplayStateTypes[5];
+
+struct GFxPathBoundsRun
 {
-    char unk0[0x14];
-    char **pages;
-};
-struct PointRun
-{
-    PointPageTable *table;
-    unsigned count;
-    unsigned start;
+    GCompoundShape *pShape;
+    unsigned NumVertices;
+    unsigned StartVertex;
 };
 
-struct Resource;
-struct ResourceOps
+struct GFxDisplayContextInit : public GFxDisplayContext
 {
-    void(__fastcall *add)(Resource *);
-    void(__fastcall *release)(Resource *, int);
+    void Init(const GFxSharedState *pstate, GFxResourceWeakLib *plib, GFxResourceBinding *pbinding, Float pixelScale,
+              const Matrix &viewportMatrix);
 };
-struct Resource
-{
-    int unk0, unk4;
-    ResourceOps *unk8;
-};
-struct Loader
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void load(Resource **, const int *, int);
-};
-extern const int g_gfxDisplayStateTypes[5];
-struct Matrix
-{
-    float v[6];
-};
-struct Context
-{
-    Resource *a;
-    int unk4;
-    Resource *b;
-    Resource *c;
-    Resource *d;
-    Resource *e;
-    Resource *f;
-    int unk1C;
-    float unk20;
-    Matrix matrix;
-    int unk3C, unk40, unk44;
-    void FUN_009D68A0(Loader *, Resource *, int, float, const Matrix *);
-};
-// Loads resources and initializes the associated state.
 
-struct ScaleformThing
-{
-    int unk00, unk04, unk08, unk0C, unk10, unk14, unk18, unk1C, unk20;
-    GMatrix2D matrix;
-    void FUN_009D68A0(int, int, int, float, int);
-    ScaleformThing *FUN_009D6A60(int a, int b, int c, float d, int e);
-};
-// Forwards initialization values after clearing state and setting its matrix
-// identity.
-
-struct Entry
+struct GFxGlyphPackerEntry
 {
     unsigned short pad;
     unsigned short value;
     int tail;
 };
-struct FUN_009D78C0
+
+struct GFxGlyphPackerState
 {
     int pad0[24];
     unsigned size;
     int pad64[2];
-    Entry **chunks;
+    GFxGlyphPackerEntry **chunks;
     void Set(unsigned index, unsigned short value);
 };
 
-struct Elem
-{
-    int flag;
-    int pad[4];
-};
-struct Data
-{
-    int unk0;
-    int count;
-    Elem elems[1];
-};
-struct Holder
-{
-    Data *data;
-};
-
-// Marks every element invalid, frees the array and clears the pointer.
-
-struct PageTable
-{
-    int unk0;
-    int count;
-    unsigned int capacity;
-    void **pages;
-    int growBy;
-    void FUN_009D7930(unsigned int index);
-};
-
-// Allocates a 0x200-byte page at the requested slot, growing the page table if
-// needed.
-
-struct ChunkedByteBuffer
-{
-    int unk0;
-    int unk4;
-    unsigned int unk8;
-    void **unkC;
-    int unk10;
-    void FUN_009D79A0(unsigned int index);
-};
-// Allocates a 0x1000-byte page at the requested index, growing the pointer
-// table if needed.
-
-struct Item
-{
-    unsigned short a, b;
-    unsigned c;
-};
-struct Array
-{
-    int size;
-    int unk4, unk8;
-    Item **blocks;
-};
-__forceinline Item &at(Array *a, unsigned i)
-{
-    return a->blocks[i >> 6][i & 63];
-}
-__forceinline void swap(Item &a, Item &b)
-{
-    Item t = a;
-    a = b;
-    b = t;
-}
-// Sorts the segmented array using the supplied comparison function.
-
 // From src/ThirdParty_Scaleform/0x009D59B0_FUN_009D59B0.cpp
 // FUNCTION: 0x009D59B0
-void Unnamed::FUN_009D59B0(float tolerance)
+void GCompoundShape::RemoveShortSegments(GCoordType maxLen)
 {
-    for (unsigned i = 0; i < count; ++i)
+    for (unsigned i = 0; i < Paths.size(); ++i)
     {
-        Path &path = paths[i >> 6][i & 63];
-        if (path.count > 2)
+        SPath &path = Paths[i];
+        if (path.GetNumVertices() > 2)
         {
-            unsigned start = path.start;
-            unsigned end = path.count - 1;
-            Point prev = points[start >> 8][start & 255];
+            unsigned start = path.StartVertex;
+            unsigned end = path.GetNumVertices() - 1;
+            GPointType prev = Vertices[start];
             for (unsigned j = 1; j < end; ++j)
             {
                 unsigned index = start + j;
-                Point &p = points[index >> 8][index & 255];
-                if (fabsf(p.x - prev.x) + fabsf(p.y - prev.y) >= tolerance)
+                GPointType &p = Vertices[index];
+                if (fabsf(p.x - prev.x) + fabsf(p.y - prev.y) >= maxLen)
                     prev = p;
                 else
                     p = prev;
             }
             unsigned index = start + end;
-            prev = points[index >> 8][index & 255];
+            prev = Vertices[index];
             index = start + end - 1;
-            Point &p = points[index >> 8][index & 255];
-            if (fabsf(p.x - prev.x) + fabsf(p.y - prev.y) < tolerance)
+            GPointType &p = Vertices[index];
+            if (fabsf(p.x - prev.x) + fabsf(p.y - prev.y) < maxLen)
                 p = prev;
         }
     }
@@ -205,100 +74,59 @@ void Unnamed::FUN_009D59B0(float tolerance)
 
 // From src/ThirdParty_Scaleform/0x009D5D20_FUN_009D5D20.cpp
 // FUNCTION: 0x009D5D20
-void FUN_009D5D20(PointRun *run, float *minX, float *minY, float *maxX, float *maxY)
+void FUN_009D5D20(GFxPathBoundsRun *run, float *minX, float *minY, float *maxX, float *maxY)
 {
-    for (unsigned i = 0; i < run->count; ++i)
+    for (unsigned i = 0; i < run->NumVertices; ++i)
     {
-        unsigned idx = run->start + i;
-        char *page = run->table->pages[idx >> 8];
-        float *pt = (float *)(page + (idx & 0xff) * 8);
-        if (pt[0] < *minX)
-        {
-            *minX = pt[0];
-        }
-        if (pt[1] < *minY)
-        {
-            *minY = pt[1];
-        }
-        if (pt[0] > *maxX)
-        {
-            *maxX = pt[0];
-        }
-        if (pt[1] > *maxY)
-        {
-            *maxY = pt[1];
-        }
+        const GPointType &pt = run->pShape->GetVertex(run->StartVertex + i);
+        if (pt.x < *minX)
+            *minX = pt.x;
+        if (pt.y < *minY)
+            *minY = pt.y;
+        if (pt.x > *maxX)
+            *maxX = pt.x;
+        if (pt.y > *maxY)
+            *maxY = pt.y;
     }
 }
 
 // From src/ThirdParty_Scaleform/0x009D68A0_FUN_009D68A0.cpp
 // FUNCTION: 0x009D68A0
-void Context::FUN_009D68A0(Loader *loader, Resource *r, int x, float y, const Matrix *m)
+void GFxDisplayContextInit::Init(const GFxSharedState *pstate, GFxResourceWeakLib *plib, GFxResourceBinding *pbinding,
+                                 Float pixelScale, const Matrix &viewportMatrix)
 {
-    Resource *p[5] = {0, 0, 0, 0, 0};
-    loader->load(p, g_gfxDisplayStateTypes, 5);
-    Resource *q = p[0];
-    if (a)
-        a->unk8->release(a, 0);
-    a = q;
+    GFxState *states[5] = {0, 0, 0, 0, 0};
+    pstate->GetStatesAddRef(states, g_gfxDisplayStateTypes, 5);
+    pRenderConfig = *static_cast<GFxRenderConfig *>(states[0]);
     _ReadWriteBarrier();
-    q = p[1];
-    if (b)
-        b->unk8->release(b, 0);
-    b = q;
+    pGradientParams = *static_cast<GFxGradientParams *>(states[1]);
     _ReadWriteBarrier();
-    q = p[2];
-    if (c)
-        c->unk8->release(c, 0);
-    c = q;
+    pImageCreator = *static_cast<GFxImageCreator *>(states[2]);
     _ReadWriteBarrier();
-    q = p[3];
-    if (d)
-        d->unk8->release(d, 0);
-    d = q;
+    pFontCacheManager = *static_cast<GFxFontCacheManager *>(states[3]);
     _ReadWriteBarrier();
-    q = p[4];
-    if (e)
-        e->unk8->release(e, 0);
-    e = q;
-    if (r)
-        r->unk8->add(r);
-    if (f)
-        f->unk8->release(f, 0);
-    f = r;
-    (volatile float &)unk20 = y;
-    unk4 = 0;
-    unk3C = 0;
-    unk44 = 0;
-    unk40 = 0;
-    unk1C = x;
-    matrix.v[0] = m->v[0];
-    matrix.v[1] = m->v[1];
-    matrix.v[2] = m->v[2];
-    matrix.v[3] = m->v[3];
-    matrix.v[4] = m->v[4];
-    matrix.v[5] = m->v[5];
+    pLog = *static_cast<GFxLog *>(states[4]);
+    pWeakLib = plib;
+    (volatile Float &)PixelScale = pixelScale;
+    pRenderStats = 0;
+    MaskRenderCount = 0;
+    MaskStackIndex = 0;
+    MaskStackIndexMax = 0;
+    pResourceBinding = pbinding;
+    ViewportMatrix = viewportMatrix;
 }
 
 // From src/ThirdParty_Scaleform/0x009D6A60_FUN_009D6A60.cpp
 // FUNCTION: 0x009D6A60
-ScaleformThing *ScaleformThing::FUN_009D6A60(int a, int b, int c, float d, int e)
+GFxDisplayContext::GFxDisplayContext(const GFxSharedState *pstate, GFxResourceWeakLib *plib,
+                                     GFxResourceBinding *pbinding, Float pixelScale, const Matrix &viewportMatrix)
 {
-    unk00 = 0;
-    unk08 = 0;
-    unk0C = 0;
-    unk10 = 0;
-    unk14 = 0;
-    int *matrixBase = (int *)&matrix;
-    *(matrixBase - 3) = 0;
-    matrix.SetIdentity();
-    FUN_009D68A0(a, b, c, d, e);
-    return this;
+    static_cast<GFxDisplayContextInit *>(this)->Init(pstate, plib, pbinding, pixelScale, viewportMatrix);
 }
 
 // From src/ThirdParty_Scaleform/0x009D78C0_FUN_009D78C0.cpp
 // FUNCTION: 0x009D78C0
-void FUN_009D78C0::Set(unsigned index, unsigned short value)
+void GFxGlyphPackerState::Set(unsigned index, unsigned short value)
 {
     if (index < size)
         chunks[index >> 6][index & 0x3f].value = value;

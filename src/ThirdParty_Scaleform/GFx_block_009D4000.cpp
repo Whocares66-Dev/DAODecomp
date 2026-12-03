@@ -1,55 +1,42 @@
-extern const unsigned char g_gfxFontStyleMap[16];
-struct Matrix
-{
-    float a, b, c, d, e, f;
-};
-__forceinline void apply(Matrix *m, float *x, float *y)
-{
-    float a = *x, b = *y;
-    *x = b * m->b + a * m->a + m->c;
-    *y = b * m->e + m->d * a + m->f;
-}
-static struct
-{
-    char pad[0x38];
-    Matrix first;
-    char pad50[0x18];
-    float x0, y0, x1, y1;
-    Matrix last;
-    // Transforms a point through three affine matrices, selecting the middle
-    // matrix by region.
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxFontCompactor.h"
+#include "gfx/GFxScale9Grid.h"
 
-    // From src/ThirdParty_Scaleform/0x009D42A0_FUN_009D42A0.cpp
-    // FUNCTION: 0x009D42A0
-    __declspec(noinline) void FUN_009D42A0(float *x, float *y)
-    {
-        apply(&first, x, y);
-        int c1 = *x > x1;
-        int c2 = y1 < *y;
-        int c3 = *x < x0;
-        int c4 = *y < y0;
-        unsigned i = (((c4 * 2 | c3) * 2 | c2) * 2 | c1);
-        Matrix *m = (Matrix *)((char *)this + (g_gfxFontStyleMap[i] + 6) * 24);
-        apply(m, x, y);
-        apply(&last, x, y);
-    }
-} object;
-void use(float *x, float *y)
+extern const UByte g_gfxFontStyleMap[16];
+
+static __forceinline void ApplyMatrix(const GMatrix2D *m, Float *x, Float *y)
 {
-    object.FUN_009D42A0(x, y);
+    Float a = *x, b = *y;
+    *x = b * m->M_[0][1] + a * m->M_[0][0] + m->M_[0][2];
+    *y = b * m->M_[1][1] + m->M_[1][0] * a + m->M_[1][2];
+}
+
+// Transforms a point through three affine matrices, selecting the middle matrix by region.
+// From src/ThirdParty_Scaleform/0x009D42A0_FUN_009D42A0.cpp
+// FUNCTION: 0x009D42A0
+void GFxScale9GridInfo::Transform(Float *x, Float *y) const
+{
+    ApplyMatrix(&ShapeMatrix, x, y);
+    int c1 = *x > ResultingGrid.Right;
+    int c2 = ResultingGrid.Bottom < *y;
+    int c3 = *x < ResultingGrid.Left;
+    int c4 = *y < ResultingGrid.Top;
+    UInt i = (((c4 * 2 | c3) * 2 | c2) * 2 | c1);
+    ApplyMatrix(&ResultingMatrices[g_gfxFontStyleMap[i]], x, y);
+    ApplyMatrix(&InverseMatrix, x, y);
 }
 
 // From src/ThirdParty_Scaleform/0x009D7110_FUN_009D7110.cpp
 // FUNCTION: 0x009D7110
-bool FUN_009D7110(unsigned short *a, unsigned short *b)
+bool GFxPairLess(const GFxFontCompactor::KerningPairType &a, const GFxFontCompactor::KerningPairType &b)
 {
-    return *a == *b ? a[1] < b[1] : *a < *b;
+    return a.Char1 == b.Char1 ? a.Char2 < b.Char2 : a.Char1 < b.Char1;
 }
 
 // From src/ThirdParty_Scaleform/0x009D7590_FUN_009D7590.cpp
 // FUNCTION: 0x009D7590
-void __fastcall FUN_009D7590(void *param)
+void GFxFontCompactor::StartGlyph()
 {
-    *(int *)((char *)param + 0x20) = 0;
-    *(int *)((char *)param + 0x34) = 0;
+    TmpVertices.removeAll();
+    TmpContours.removeAll();
 }

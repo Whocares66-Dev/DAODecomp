@@ -1,241 +1,76 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxASString.h"
 #include "gfx/GMemory.h"
-#include "gfx/GFxStandardMemberTable.h"
-#include <intrin.h>
-#include <string.h>
 
-unsigned __fastcall FUN_0097C0A0(unsigned **self, void *, unsigned **key, unsigned index);
-bool __fastcall FUN_0097E140(unsigned **self, unsigned **, unsigned **key, unsigned char *value);
-
-class GFxLog;
-class GFxCharacter
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual GFxCharacter *vf40();
-    GFxLog *FUN_00933EA0();
-    virtual GFxLog *GetLog() const;
-};
-
-// Forwards the virtual slot 0x40 result to FUN_00933EA0.
-
-class GFxASCharacter;
-class GFxCharacterX
-{
-  public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual GFxCharacterX *v16();
-    void Fn();
-    bool FUN_0092B830(GFxASCharacter *);
-    int pad[688];
-    int *unkAC4;
-    int unkAC8;
-};
-class GFxASCharacter : public GFxCharacterX
-{
-  public:
-    void FUN_0097C1C0();
-};
-// Calls the base handler and clears a reference when the returned object
-// accepts this character.
-
+extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
-struct Entry
-{
-    unsigned next, flags, value;
-    short extra, pad;
-    int pad2[4];
-};
-struct Header
-{
-    int unk0;
-    unsigned mask;
-    Entry entries[1];
-};
-struct Key
-{
-    unsigned flags, unk4, extra;
-};
-struct Table
-{
-    Header *header;
-    unsigned Find(Key **key, unsigned index);
-};
-// Looks up a key in a bucket chain, comparing its tagged value and optional
-// short payload.
 
-#pragma float_control(precise, off, push)
-// Updates position from the current pointer and optional bounds.
-
-__forceinline unsigned Scan(int *p)
+struct GFxKeyMapEntry
 {
-    unsigned limit = p[1], n = 0;
-    int *q = p + 2;
-    do
-    {
-        if (*q != -2)
-            break;
-        ++n;
-        q += 8;
-    } while (n <= limit);
-    return n;
-}
-struct FUN_0097DF10
-{
-    int *items;
-    int *Function(int *out);
-};
-// Finds the first occupied 32-byte entry and returns its owner and index.
-
-struct Buffer
-{
-    unsigned *data;
-    void FUN_0097E1A0(int value);
-    void FUN_0097E300();
+    UInt Next;
+    UInt Flags;
+    UInt Value;
+    SInt16 Extra;
+    SInt16 Pad;
+    int Pad2[4];
 };
 
-// Allocates an initial buffer or shrinks it when usage is low.
-
-struct Tail
+struct GFxKeyMapHeader
 {
-    int a, b, c;
-    void FUN_00924FF0(const Tail &other);
-};
-struct CopyData
-{
-    int a, b, c, d, e;
-    Tail tail;
-    CopyData *FUN_0097EC80(const CopyData &other);
+    int Count;
+    UInt Mask;
+    GFxKeyMapEntry Entries[1];
 };
 
-struct RefObj
+struct GFxKeyMapKey
 {
-    int unk0, unk4, unk8, unkC;
-    unsigned unk10;
-    void FUN_009802B0();
+    UInt Flags;
+    UInt Reserved;
+    UInt Extra;
 };
-void FUN_0097E1A0();
-void FUN_0097EB00();
-RefObj *__fastcall FUN_00980310(unsigned **, void *, const char *, int, unsigned);
-struct Pair
-{
-    RefObj **first;
-    char *second;
-};
-__forceinline void Release(RefObj *p)
-{
-    --p->unkC;
-    if (p->unkC == 0)
-        p->FUN_009802B0();
-}
-__forceinline RefObj *MakeEntry(unsigned **strings, const char *text, int length, unsigned flags)
-{
-    return ((RefObj * (__thiscall *)(unsigned **, const char *, int, unsigned)) FUN_00980310)(strings, text, length,
-                                                                                              flags);
-}
-// Populates a table from the built-in string records.
 
-struct FUN_0097F560Storage
+struct GFxKeyMapTable
 {
-    unsigned size;
-    unsigned capacity;
+    GFxKeyMapHeader *Header;
+    UInt Find(GFxKeyMapKey **key, UInt index);
 };
-struct FUN_0097F560Owner
-{
-    FUN_0097F560Storage *storage;
-    void FUN_0097F3F0(int value);
-    void FUN_0097F560();
-};
-// Checks whether the buffer should be allocated or resized.
 
+// Looks up a key in a bucket chain, comparing its tagged value and optional short payload.
 // From src/ThirdParty_Scaleform/0x0097D960_FUN_0097D960.cpp
 // FUNCTION: 0x0097D960
-unsigned Table::Find(Key **key, unsigned index)
+UInt GFxKeyMapTable::Find(GFxKeyMapKey **key, UInt index)
 {
-    unsigned result = index;
-    Header *data = header;
-    Entry *entry = data->entries + index;
-    if (entry->next != 0xfffffffe)
+    UInt result = index;
+    GFxKeyMapHeader *data = Header;
+    GFxKeyMapEntry *entry = data->Entries + index;
+    if (entry->Next != 0xfffffffe)
     {
-        unsigned mask = data->mask;
-        unsigned value = entry->value;
-        if ((entry->flags & 0x20000) != 0)
-            value ^= (int)entry->extra;
+        UInt mask = data->Mask;
+        UInt value = entry->Value;
+        if ((entry->Flags & 0x20000) != 0)
+            value ^= (int)entry->Extra;
         if ((value & mask) == index)
         {
             for (;;)
             {
-                value = entry->value;
-                if ((entry->flags & 0x20000) != 0)
-                    value ^= (int)entry->extra;
+                value = entry->Value;
+                if ((entry->Flags & 0x20000) != 0)
+                    value ^= (int)entry->Extra;
                 _ReadWriteBarrier();
-                if ((value & mask) == index && entry->flags == (*key)->flags &&
-                    ((entry->flags & 0x20000) == 0 || entry->extra == (short)(*key)->extra))
+                if ((value & mask) == index && entry->Flags == (*key)->Flags &&
+                    ((entry->Flags & 0x20000) == 0 || entry->Extra == (SInt16)(*key)->Extra))
                     return result;
-                result = entry->next;
+                result = entry->Next;
                 if (result == 0xffffffff)
                     break;
-                entry = data->entries + result;
+                entry = data->Entries + result;
             }
         }
     }
-    return -1;
+    return (UInt)-1;
 }
-
-#pragma float_control(pop)
 
 // From src/ThirdParty_Scaleform/0x0097EAA0_FUN_0097EAA0.cpp
-// FUNCTION: 0x0097EAA0
-bool __fastcall FUN_0097EAA0(unsigned **self, void *, unsigned **key, unsigned char *value, bool flag)
-{
-    if (flag)
-    {
-        unsigned *data = *self;
-        if (data)
-        {
-            unsigned hash = (*key)[4] & data[1];
-            int index = FUN_0097C0A0(self, (void *)hash, key, hash);
-            if (index >= 0)
-            {
-                unsigned char *entry = (unsigned char *)(data + index * 3 + 3);
-                if (entry)
-                {
-                    if (value)
-                        *value = entry[4];
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-    return FUN_0097E140(self, key, key, value);
-}
+// FUNCTION: 0x0097EAA0 GASStringHash<char>::get_CaseCheck
+bool (GASStringHash<SByte>::*EmitGASStringHashGetCaseCheck)(const GASString &, SByte *,
+                                                            bool) const = &GASStringHash<SByte>::get_CaseCheck;

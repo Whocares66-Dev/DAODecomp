@@ -1,42 +1,40 @@
-struct Obj
+#include "gfx/GArray.h"
+#include "gfx/Text/GFxStyleSheet.h"
+#include <string.h>
+
+struct GFxSGMLTokenW
 {
-    void FUN_009A0E20(unsigned char);
+    int Type;
+    const wchar_t *pText;
+    unsigned Length;
 };
-struct Array
+
+struct GFxSGMLTokenArrayW
 {
-    Obj **data;
-    unsigned size;
+    GFxSGMLTokenW *pData;
+    unsigned Size;
 };
-struct Entry
-{
-    int type;
-    const wchar_t *text;
-    unsigned length;
-};
-struct Entries
-{
-    Entry *data;
-    unsigned size;
-};
+
 int __cdecl FUN_00985880(const wchar_t *, const char *, int);
+
 // Applies normal or bold styling to each object based on the supplied entry.
 // From src/ThirdParty_Scaleform/0x009AA4E0_FUN_009AA4E0.cpp
 // FUNCTION: 0x009AA4E0
-void __stdcall FUN_009AA4E0(Array *objects, Entries *entries)
+void __stdcall FUN_009AA4E0(GTL::garray<GFxTextFormat *> *objects, GFxSGMLTokenArrayW *entries)
 {
     unsigned index = 0;
-    if (entries->data[0].type == 2)
+    if (entries->pData[0].Type == 2)
     {
         index = 1;
-        if (entries->size < 2)
+        if (entries->Size < 2)
             return;
     }
-    Entry *entry = &entries->data[index];
-    int type = entry->type;
-    if (type != 0 && (type != 1 || entry->length <= 2))
+    GFxSGMLTokenW *entry = &entries->pData[index];
+    int type = entry->Type;
+    if (type != 0 && (type != 1 || entry->Length <= 2))
         return;
-    unsigned length = entry->length;
-    const wchar_t *text = entry->text;
+    unsigned length = entry->Length;
+    const wchar_t *text = entry->pText;
     if (type == 1)
     {
         text += 1;
@@ -45,8 +43,8 @@ void __stdcall FUN_009AA4E0(Array *objects, Entries *entries)
     unsigned n = length < 6 ? length : 6;
     if (FUN_00985880(text, "normal", n) == 0)
     {
-        for (unsigned i = 0; i < objects->size; ++i)
-            objects->data[i]->FUN_009A0E20(0);
+        for (unsigned i = 0; i < objects->size(); ++i)
+            (*objects)[i]->SetBold(false);
     }
     else
     {
@@ -54,16 +52,11 @@ void __stdcall FUN_009AA4E0(Array *objects, Entries *entries)
             length = 4;
         if (FUN_00985880(text, "bold", length) == 0)
         {
-            for (unsigned i = 0; i < objects->size; ++i)
-                objects->data[i]->FUN_009A0E20(1);
+            for (unsigned i = 0; i < objects->size(); ++i)
+                (*objects)[i]->SetBold(true);
         }
     }
 }
-
-#include "gfx/GArray.h"
-#include <windows.h>
-#include <string.h>
-#include "gfx/Text/GFxStyleSheet.h"
 
 // The string-key lookup uses the x86 member calling convention.
 __declspec(nothrow) const GFxTextStyle *__fastcall FUN_009ABC60(const GFxTextStyleManager *, void *,
@@ -80,126 +73,3 @@ const GFxTextStyle *GFxTextStyleManager::GetStyle(GFxTextStyleKey::KeyType type,
                                                       const GFxString &);
     return reinterpret_cast<Lookup>(FUN_009ABC60)(this, type, key);
 }
-
-#include <stddef.h>
-struct Object
-{
-    virtual void f0();
-    virtual void Release();
-};
-#pragma pack(push, 4)
-struct LegacyStyleValue
-{
-    int type;
-    int pad;
-    double number;
-    void FUN_00984200(Object *);
-};
-#pragma pack(pop)
-struct RCPtr
-{
-    int x;
-};
-struct FUN_0094F470_t
-{
-    char pad[0x1c];
-    LegacyStyleValue value;
-    char tail[0x3c];
-    FUN_0094F470_t(int, const RCPtr &, int, bool, char) throw();
-    void *operator new(size_t n) throw()
-    {
-        return GMemory::Alloc(n);
-    }
-};
-struct LookupData
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0c();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void Set(const char *, LegacyStyleValue *, int);
-    virtual bool Get(LegacyStyleValue *, const char *);
-    int FUN_0094E080(int);
-    void FUN_00954470(FUN_0094F470_t *);
-};
-struct Context
-{
-    LookupData *lookup;
-    char pad[0x10];
-    RCPtr ptr;
-};
-struct FUN_009AF0B0_t;
-struct ReleaseTable
-{
-    void *unused;
-    void(__fastcall *release)(void *, int);
-};
-namespace _anon_2DF6E4B4
-{
-struct LangBarLoader : Object
-{
-    int a;
-    ReleaseTable *b;
-    char pad[0x30];
-    LangBarLoader(FUN_009AF0B0_t *, Context *, int) throw();
-    void *operator new(size_t n) throw()
-    {
-        return GMemory::Alloc(n);
-    }
-};
-} // namespace _anon_2DF6E4B4
-struct Movie
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0c();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2c();
-    virtual void f30();
-    virtual void f34();
-    virtual void f38();
-    virtual void f3c();
-    virtual void f40();
-    virtual void f44();
-    virtual void f48();
-    virtual void f4c();
-    virtual void f50();
-    virtual void f54();
-    virtual void f58();
-    virtual int f5c();
-};
-struct FUN_009AF0B0_t
-{
-    char pad[0x14];
-    Context *ctx;
-    bool FUN_009AF0B0();
-};
-
-#include <string.h>
-class GTextureImplNode
-{
-    char pad[0x14];
-    bool unk14;
-    char pad15[3];
-    union {
-        void *unk18;
-        GArrayDataBase<void *> *array;
-    };
-
-  public:
-    void FUN_00A277B0(void *p);
-};

@@ -1,111 +1,31 @@
-#include <string.h>
-#include "GFxResource.h"       // verified class header (tools/adopt.py)
-#include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
-#include "gfx/GRefCount.h"
-#include <windows.h>
-#include "GFxLoader.h" // verified class header (tools/adopt.py)
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFile.h"
+#include "gfx/GFxPlayerImpl.h"
+#include <new>
 
-struct ScaleformData
+void __fastcall FUN_00913500(GFxURLBuilder::LocationInfo *);
+
+struct GFxHash28Header
 {
-    int unk0;
-    unsigned flags;
-};
-struct ScaleformObject
-{
-    ScaleformData *data;
-    int FUN_009520E0(void *key, unsigned mask);
-    void *FUN_00955B90(void *key);
+    int Count;
+    UInt Mask;
 };
 
-struct Ref
+struct GFxHash28Table
 {
-    int a, b;
-    volatile LONG refs;
-    char data[1];
+    GFxHash28Header *Data;
+    int FindIndexCore(void *key, UInt mask); // 0x009520E0
+    void *Get(void *key);
 };
-struct Value
-{
-    unsigned char type;
-    void FUN_00983360();
-};
-struct Node
-{
-    char pad[12];
-    Ref *ref;
-    char pad2[28];
-    Value value;
-};
-int **__fastcall FUN_0090F280(int **);
-int __fastcall FUN_0090EEA0(void *);
-void __fastcall FUN_00913500(void **);
-struct Args
-{
-    int type;
-    Ref *source;
-    Ref *copy;
-};
-void __fastcall FUN_0091DDC0(GFxLoader *, void *, void *, Args *);
-bool __cdecl FUN_0094EFC0(int, Ref **, int *);
-void __fastcall FUN_00955E30(void *, Ref **, Node *, GFxLoader *, Ref **, int);
-// Processes a referenced resource and forwards the resulting value.
-
-struct FUN_00927540_t
-{
-    FUN_00927540_t *next;
-    char pad[0x38];
-    int unk3C;
-};
-struct FUN_00956780_t
-{
-    struct Bucket
-    {
-        FUN_00927540_t *head;
-        FUN_00927540_t *current;
-        FUN_00927540_t *tail;
-    } buckets[7];
-    int unk54;
-    void FUN_00956780(FUN_00927540_t *);
-};
-struct FUN_00956910_t
-{
-    int unk0;
-    FUN_00956780_t *unk4;
-    FUN_00927540_t *unk8;
-    int unkC;
-    int unk10;
-    FUN_00927540_t *FUN_00956910();
-};
-// Removes the next matching entry from the buckets and releases the previous
-// entry.
-
-struct Obj
-{
-    int unk0;
-    int unk4;
-    int unk8;
-    int unkC;
-    Obj(int value);
-    int FUN_00956830();
-};
-
-struct GFxUnkOwner
-{
-    char pad0[4];
-    void *unk4;
-    void *unk8;
-    void FUN_00956810();
-};
-
-// Repeatedly processes the temporary Obj, then releases its owner state.
 
 // From src/ThirdParty_Scaleform/0x00955B90_FUN_00955B90.cpp
 // FUNCTION: 0x00955B90
-void *ScaleformObject::FUN_00955B90(void *key)
+void *GFxHash28Table::Get(void *key)
 {
-    ScaleformData *data = this->data;
+    GFxHash28Header *data = Data;
     if (data != 0)
     {
-        int index = FUN_009520E0(key, *(unsigned *)((*(int **)key) + 4) & data->flags);
+        int index = FindIndexCore(key, *(UInt *)((*(int **)key) + 4) & data->Mask);
         if (index >= 0)
         {
             void *entry = (char *)data + 0xc + index * 0x1c;
@@ -116,44 +36,35 @@ void *ScaleformObject::FUN_00955B90(void *key)
     return 0;
 }
 
+// Processes a LoadVars queue entry, reads the file, and applies the variables.
 // From src/ThirdParty_Scaleform/0x00956640_FUN_00956640.cpp
 // FUNCTION: 0x00956640
-void __fastcall FUN_00956640(void *self, void *, Node *node, GFxLoader *loader, Ref **input)
+void GFxMovieRoot::ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path)
 {
-    Ref *result;
-    FUN_0090F280((int **)&result);
-    Node *original = (Node *volatile &)node;
-    int tag = 0;
-    if (FUN_0090EEA0(&original->ref))
+    GFxString data;
+    GFxLoadQueueEntry *original = (GFxLoadQueueEntry *volatile &)pentry;
+    SInt fileLen = 0;
+    if (original->URL.GetLength())
     {
-        Args args;
-        args.source = original->ref;
-        args.type = 4;
-        InterlockedExchangeAdd(&args.source->refs, 1);
-        args.copy = *input;
-        InterlockedExchangeAdd(&args.copy->refs, 1);
-        FUN_0090F280((int **)&node);
-        FUN_0091DDC0(loader, &node, &node, &args);
-        char *filename = (char *)node + 12;
-        int object = (int)loader->CreateMovie(filename, 0);
-        if (object)
+        UInt locStorage[sizeof(GFxURLBuilder::LocationInfo) / sizeof(UInt)];
+        GFxURLBuilder::LocationInfo *ploc =
+            ::new (locStorage) GFxURLBuilder::LocationInfo(GFxURLBuilder::File_LoadVars, original->URL, level0Path);
         {
-            if (original->value.type == 6)
+            GFxString fileName;
+            pls->BuildURL(&fileName, *ploc);
+            GPtr<GFile> pfile = *pls->OpenFile(fileName.ToCStr());
+            if (pfile)
             {
-                if (!FUN_0094EFC0(object, &result, &tag))
-                    original->value.FUN_00983360();
+                if (original->LoadVarsHolder.GetType() == GASValue::OBJECT)
+                {
+                    if (!GFx_ReadLoadVariables(pfile, &data, &fileLen))
+                        original->LoadVarsHolder.DropRefs();
+                }
+                else
+                    GFx_ReadLoadVariables(pfile, &data, &fileLen);
             }
-            else
-                FUN_0094EFC0(object, &result, &tag);
-            (*(void(__fastcall **)(int, int))(*(int *)(object + 8) + 4))(object, 0);
         }
-        Ref *ptr = (Ref *)node;
-        if (InterlockedExchangeAdd(&ptr->refs, -1) - 1 == 0)
-            GMemory::Free(ptr);
-        FUN_00913500((void **)&args);
+        FUN_00913500(ploc);
     }
-    FUN_00955E30(self, &result, original, loader, &result, tag);
-    Ref *last = result;
-    if (InterlockedExchangeAdd(&last->refs, -1) - 1 == 0)
-        GMemory::Free(last);
+    LoadVars(original, pls, data, fileLen);
 }

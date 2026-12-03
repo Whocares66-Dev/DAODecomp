@@ -1,302 +1,224 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GArray.h"
-#include "gfx/GMemory.h"
-#include "GFxString.h"
-#include <windows.h>
+#include "gfx/GFxString.h"
+#include "gfx/Text/GFxStyleSheet.h"
 #include <stdlib.h>
-#include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
 
 extern "C" void _WriteBarrier();
 #pragma intrinsic(_WriteBarrier)
 
-struct StringData
+struct GFxCssFontToken
 {
-    unsigned sizeAndFlags;
-    unsigned unk4;
-    LONG refs;
-    char text[1];
+    int Type;
+    const char *Text;
+    UPInt Length;
+};
 
-    __forceinline void Release()
+struct GFxCssFontTokenList
+{
+    GFxCssFontToken *Data;
+    UPInt Count;
+
+    __forceinline const GFxCssFontToken &operator[](UPInt index) const
     {
-        if (InterlockedExchangeAdd(&refs, -1) - 1 == 0)
-            GMemory::Free(this);
+        return Data[index];
     }
 };
 
-struct String
+struct GFxCssFormatList
 {
-    StringData *data;
-    void FUN_0090F450(unsigned character);
-    void FUN_0090F610(const char *text, unsigned length);
+    GFxTextFormat **Data;
+    UPInt Count;
 };
 
-String *__fastcall FUN_0090F280(String *str);
-
-class ScaleformObject
+struct GFxCssWideToken
 {
-  public:
-    void FUN_009A0C20(const char *text, unsigned length);
+    UInt Type;
+    const wchar_t *Text;
+    int Length;
 };
 
-struct Entry
+struct GFxCssWideTokenList
 {
-    int type;
-    const char *text;
-    unsigned length;
+    GFxCssWideToken *Data;
+    UPInt Size;
 };
 
-struct Entries
+struct GFxCssToken
 {
-    Entry *data;
-    unsigned count;
-
-    __forceinline const Entry &operator[](unsigned index) const
-    {
-        return data[index];
-    }
+    int Type, Start, Length;
 };
 
-struct Objects
+struct GFxCssLexer
 {
-    ScaleformObject **data;
-    unsigned count;
+    int Start, End, Type, a, b, Line, Col, c, d;
 };
 
-// Builds a comma-separated font family list and applies it to each text format.
+void FUN_009A8AC0();
+static __forceinline GFxCssToken ReadCssToken(GFxCssLexer &lex)
+{
+    return ((GFxCssToken(__thiscall *)(GFxCssLexer *))FUN_009A8AC0)(&lex);
+}
 
-struct Fields;
-void __fastcall FUN_00985A80(Fields *, float);
-struct Value
-{
-    unsigned type;
-    const wchar_t *text;
-    int unk8;
-};
-struct Values
-{
-    Value *data;
-    unsigned size;
-};
-struct FieldList
-{
-    Fields **data;
-    unsigned size;
-};
-// Parses a numeric string and applies its nonzero value to each field.
-
-extern "C" void _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
-int **__fastcall FUN_0090F280(int **);
-class GFxTextParagraphFormat : public GRefCountBaseImpl
-{
-  public:
-    int unk10;
-    short unk14, unk16, unk18, unk1A, unk1C;
-    int unk20, unk24;
-    char unk28;
-    short unk2A;
-    __forceinline GFxTextParagraphFormat()
-        : unk10(0), unk14(0), unk16(0), unk18(0), unk1A(0), unk1C(0), unk20(0), unk24(0), unk28(0), unk2A(0)
-    {
-    }
-    virtual ~GFxTextParagraphFormat() throw();
-};
-class GFxTextFormat : public GRefCountBaseImpl
-{
-  public:
-    int *unk10;
-    int *unk14;
-    int unk18, unk1C, unk20;
-    short unk24, unk26;
-    char unk28;
-    short unk2A;
-    GFxTextFormat() throw();
-    virtual ~GFxTextFormat() throw();
-};
-// Constructs text and paragraph formatting objects in sequence.
-
-struct Token
-{
-    int type, start, length;
-};
-struct Lexer
-{
-    int start, end, type, a, b, line, col, c, d;
-    Token FUN_009A8AC0();
-};
-struct Handler
+struct GFxCssHandler
 {
     virtual void f0();
     virtual void f1(void *, int);
     virtual void f2(int);
-    virtual void f3(Token *, GArrayDataBase<Token> *, int);
+    virtual void f3(GFxCssToken *, GArrayDataBase<GFxCssToken> *, int);
 };
-struct Parser
-{
-    Token first, second;
-    GArrayDataBase<Token> tokens;
-    char flag24, flag25;
-    int line, col;
-    char FUN_009AAFA0(int, int, Handler *, int);
-};
-// Parses tokens and reports them to a handler.
 
+struct GFxCssParser
+{
+    GFxCssToken First, Second;
+    GArrayDataBase<GFxCssToken> Tokens;
+    char Flag24, Flag25;
+    int Line, Col;
+    char Parse(int, int, GFxCssHandler *, int);
+};
+
+// Builds a comma-separated font family list and applies it to each text format.
 // From src/ThirdParty_Scaleform/0x009A9220_FUN_009A9220.cpp
 // FUNCTION: 0x009A9220
-void __stdcall FUN_009A9220(Objects *objects, Entries *entries)
+void __stdcall FUN_009A9220(GFxCssFormatList *objects, GFxCssFontTokenList *entries)
 {
-    unsigned count = entries->count;
-    String families;
-    unsigned i = 0;
-    FUN_0090F280(&families);
+    UPInt count = entries->Count;
+    UPInt i = 0;
+    GFxString families;
 
     while (i < count)
     {
-        if ((families.data->sizeAndFlags & 0x7fffffff) > 0)
-            reinterpret_cast<GFxString *>(&families)->AppendChar(',');
+        if (families.GetSize() > 0)
+            families.AppendChar(',');
 
-        if ((*entries)[i].type == 2)
+        if ((*entries)[i].Type == 2)
         {
             ++i;
             if (count < i + 1)
-            {
-                families.data->Release();
                 return;
-            }
         }
 
-        int type = (*entries)[i].type;
-        if (type != 0 && (type != 1 || (*entries)[i].length <= 2))
-        {
-            families.data->Release();
+        int type = (*entries)[i].Type;
+        if (type != 0 && (type != 1 || (*entries)[i].Length <= 2))
             return;
-        }
-        const char *text = (*entries)[i].text;
-        unsigned length = (*entries)[i].length;
+
+        const char *text = (*entries)[i].Text;
+        UPInt length = (*entries)[i].Length;
         if (type == 1)
         {
             ++text;
             length -= 2;
         }
-        reinterpret_cast<GFxString *>(&families)->AppendString(text, (int)length);
+        families.AppendString(text, (SPInt)length);
 
-        while (i < count && (*entries)[i++].type != 5)
+        while (i < count && (*entries)[i++].Type != 5)
         {
-            // Skip the remaining tokens up to the next separator.
         }
     }
 
-    for (unsigned j = 0; j < objects->count; ++j)
+    for (UPInt j = 0; j < objects->Count; ++j)
     {
-        ScaleformObject **data = objects->data;
-        const char *text = families.data->text;
+        GFxTextFormat **data = objects->Data;
+        const char *text = families.ToCStr();
         _WriteBarrier();
-        data[j]->FUN_009A0C20(text, -1);
+        data[j]->SetFontList(text, GFC_MAX_UPINT);
     }
-    families.data->Release();
 }
 
+// Parses a numeric string and applies its nonzero value to each text format.
 // From src/ThirdParty_Scaleform/0x009A97F0_FUN_009A97F0.cpp
 // FUNCTION: 0x009A97F0
-void __stdcall FUN_009A97F0(FieldList *fields, Values *values)
+void __stdcall FUN_009A97F0(GFxCssFormatList *fields, GFxCssWideTokenList *values)
 {
-    unsigned i = 0;
-    unsigned index = 0;
-    if (values->data[0].type == 2)
+    UPInt i = 0;
+    UPInt index = 0;
+    if (values->Data[0].Type == 2)
     {
         index = 1;
-        if (values->size < 2)
+        if (values->Size < 2)
             return;
     }
-    if (values->data[index].type == 3)
+    if (values->Data[index].Type == 3)
     {
         wchar_t *end = 0;
-        const wchar_t *text = values->data[index].text;
-        float value = (float)wcstod(text, &end);
+        const wchar_t *text = values->Data[index].Text;
+        Float value = (Float)wcstod(text, &end);
         if (value != 0.0f)
         {
-            for (i = 0; i < fields->size; ++i)
-                FUN_00985A80(fields->data[i], value);
+            for (i = 0; i < fields->Count; ++i)
+                fields->Data[i]->SetFontSize(value);
         }
     }
 }
 
+// Constructs text and paragraph formatting objects inside GFxTextStyle.
 // From src/ThirdParty_Scaleform/0x009AAF10_FUN_009AAF10.cpp
-// FUNCTION: 0x009AAF10
-GFxTextFormat::GFxTextFormat() throw()
+// FUNCTION: 0x009AAF10 GFxTextStyle::GFxTextStyle
+GFxTextStyle *EmitGFxTextStyleCtor(void *mem)
 {
-    FUN_0090F280(&unk10);
-    FUN_0090F280(&unk14);
-    unk18 = 0;
-    unk1C = 0;
-    _ReadWriteBarrier();
-    unk20 = 0xff000000;
-    unk24 = 0;
-    unk26 = 0;
-    unk28 = 0;
-    unk2A = 0;
-    SetRefCountMode(1);
-    ((GFxTextParagraphFormat *)(this + 1))->GFxTextParagraphFormat::GFxTextParagraphFormat();
+    return ::new (mem) GFxTextStyle();
 }
 
+// Parses CSS tokens and reports them to a handler.
 // From src/ThirdParty_Scaleform/0x009AAFA0_FUN_009AAFA0.cpp
 // FUNCTION: 0x009AAFA0
-char Parser::FUN_009AAFA0(int start, int size, Handler *handler, int arg)
+char GFxCssParser::Parse(int start, int size, GFxCssHandler *handler, int arg)
 {
-    Lexer lex;
-    lex.start = start;
-    lex.end = start + size;
-    lex.type = 11;
+    GFxCssLexer lex;
+    lex.Start = start;
+    lex.End = start + size;
+    lex.Type = 11;
     lex.a = 0;
     lex.b = 0;
-    lex.line = 1;
-    lex.col = 1;
+    lex.Line = 1;
+    lex.Col = 1;
     lex.c = 0;
     lex.d = 0;
     bool pending = false;
     int state;
-    Token t;
+    GFxCssToken t;
 reset:
     state = 0;
     while (state != 4)
     {
-        t = lex.FUN_009A8AC0();
-        if (t.type == 10)
+        t = ReadCssToken(lex);
+        if (t.Type == 10)
             state = 3;
         switch (state)
         {
         case 0:
-            switch (t.type)
+            switch (t.Type)
             {
             case 0:
-                if (!flag24)
+                if (!Flag24)
                 {
-                    first = t;
-                    t = lex.FUN_009A8AC0();
-                    if (t.type == 9)
+                    First = t;
+                    t = ReadCssToken(lex);
+                    if (t.Type == 9)
                     {
-                        first.length += t.length;
-                        flag24 = 1;
+                        First.Length += t.Length;
+                        Flag24 = 1;
                         break;
                     }
                     pending = true;
                 }
                 else
-                    first.length += t.length;
+                    First.Length += t.Length;
                 handler->f1(this, arg);
                 if (!pending)
-                    t = lex.FUN_009A8AC0();
+                    t = ReadCssToken(lex);
                 else
                     pending = false;
-                if (t.type == 2)
-                    t = lex.FUN_009A8AC0();
-                switch (t.type)
+                if (t.Type == 2)
+                    t = ReadCssToken(lex);
+                switch (t.Type)
                 {
                 case 5:
-                    flag24 = 0;
+                    Flag24 = 0;
                     goto reset;
                 case 6:
                     state = 1;
-                    flag24 = 0;
+                    Flag24 = 0;
                     break;
                 default:
                     state = 4;
@@ -304,7 +226,7 @@ reset:
                 }
                 break;
             case 2:
-                if (flag24)
+                if (Flag24)
                     state = 4;
                 break;
             default:
@@ -313,14 +235,14 @@ reset:
             }
             break;
         case 1:
-            switch (t.type)
+            switch (t.Type)
             {
             case 0:
-                second = t;
-                t = lex.FUN_009A8AC0();
-                if (t.type == 2)
-                    t = lex.FUN_009A8AC0();
-                state = t.type == 9 ? 2 : 4;
+                Second = t;
+                t = ReadCssToken(lex);
+                if (t.Type == 2)
+                    t = ReadCssToken(lex);
+                state = t.Type == 9 ? 2 : 4;
                 break;
             case 2:
                 break;
@@ -334,30 +256,30 @@ reset:
             }
             break;
         case 2:
-            switch (t.type)
+            switch (t.Type)
             {
             case 7:
-                handler->f3(&second, &tokens, arg);
+                handler->f3(&Second, &Tokens, arg);
                 handler->f2(arg);
-                flag25 = 0;
+                Flag25 = 0;
                 state = 0;
                 break;
             case 8:
-                handler->f3(&second, &tokens, arg);
-                flag25 = 0;
+                handler->f3(&Second, &Tokens, arg);
+                Flag25 = 0;
                 state = 1;
                 break;
             default:
-                if (!flag25)
+                if (!Flag25)
                 {
-                    tokens.Resize(0);
-                    flag25 = 1;
-                    if (t.type == 2)
-                        t = lex.FUN_009A8AC0();
-                    line = lex.line;
-                    col = lex.col;
+                    Tokens.Resize(0);
+                    Flag25 = 1;
+                    if (t.Type == 2)
+                        t = ReadCssToken(lex);
+                    Line = lex.Line;
+                    Col = lex.Col;
                 }
-                tokens.PushBack(t);
+                Tokens.PushBack(t);
                 break;
             }
             break;

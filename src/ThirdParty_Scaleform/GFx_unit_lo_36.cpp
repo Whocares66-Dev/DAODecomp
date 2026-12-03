@@ -44,12 +44,7 @@ template <> UInt GFxCompactedFont<GPodBVector<UByte, 12> >::AcquireFont(UInt sta
     return pos + NumKerningPairs * 6 - startPos;
 }
 
-struct GFxHolder;
-struct EventKey;
-struct GFxASCharacter_0097E030
-{
-    bool FUN_0097E030(GFxHolder *, const EventKey *);
-};
+void FUN_0097E030();
 
 // Executes the event associated with the supplied key.
 // From src/ThirdParty_Scaleform/0x0097E340_FUN_0097E340.cpp
@@ -71,8 +66,7 @@ bool GFxASCharacter::ExecuteEvent(const GFxEventId &id)
     GASValue val;
     if (HasEventHandler(id) && !id.RollOverCnt)
     {
-        reinterpret_cast<GFxASCharacter_0097E030 *>(this)->FUN_0097E030(reinterpret_cast<GFxHolder *>(penv),
-                                                                        reinterpret_cast<const EventKey *>(&id));
+        ((bool(__thiscall *)(GFxASCharacter *, GASEnvironment *, const GFxEventId *))FUN_0097E030)(this, penv, &id);
         result = 1;
     }
 
