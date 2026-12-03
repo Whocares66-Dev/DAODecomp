@@ -12,10 +12,10 @@ class AutoLevelUpMessage : public Messages::GameMessage
     virtual void Read(void *stream); // slot 5, 0x007749C0 (folded:
                                      // Messages::Message::Read_UInt)
     virtual void *GetName();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
+    virtual void vf1C(int, int);
+    virtual void vf20(int, int, int, int);
+    virtual void vf24(int, int);
+    virtual void vf28(int);
     virtual void *GetType();
     struct GetType
     {

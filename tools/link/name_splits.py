@@ -359,7 +359,10 @@ SCALAR8 = {'double', '__int64', 'long double'}
 
 
 def _param_bytes(p):
-    t = re.sub(r'\b(?:const|volatile|signed|unsigned)\b', '', p).strip()
+    t = p
+    while re.search(r'<[^<>]*>', t):
+        t = re.sub(r'<[^<>]*>', '', t)  # template arguments say nothing of the parameter's own size
+    t = re.sub(r'\b(?:const|volatile|signed|unsigned)\b', '', t).strip()
     if '::*' in t:
         return None  # a member pointer: 4, 8 or 12 bytes by the class's inheritance
     if t.endswith(('*', '&')) or re.search(r'\*\s*\)\s*\(', t) or re.search(r'\*\s*(?:__ptr64)?$', t):
@@ -374,22 +377,53 @@ def _param_bytes(p):
     return None  # a class, struct or union by value: its size is not known here
 
 
-def expected_ret(sym):
+CONV = {'A': 'cdecl', 'E': 'thiscall', 'G': 'stdcall', 'I': 'fastcall'}
+
+
+def decoration(sym):
+    """(function kind, convention) read off a C++ decorated function name: kind 'member', 'static' or 'free'; None
+    for what is not read here (a function template ??$, a thunk with an adjustor, data)."""
+    if not sym.startswith('?') or sym.startswith('??$'):
+        return None
+    i = 1
+    if sym.startswith('??'):
+        i = 4 if sym[2] == '_' else 3
+    try:
+        _, i = daodb._names(sym, i, [])
+    except (ValueError, IndexError):
+        return None
+    c = sym[i:i + 1]
+    if c in ('Y', 'Z'):
+        kind, at = 'free', i + 1
+    elif c in ('C', 'D', 'K', 'L', 'S', 'T'):
+        kind, at = 'static', i + 1
+    elif c in ('A', 'B', 'E', 'F', 'I', 'J', 'M', 'N', 'Q', 'R', 'U', 'V'):
+        kind, at = 'member', i + 2  # after the this qualifier (A, B, ...)
+    else:
+        return None
+    conv = CONV.get(sym[at:at + 1])
+    return (kind, conv) if conv else None
+
+
+def expected_ret(sym, vbase_classes=frozenset()):
     """The `ret N` the callee of this declaration ends with: (set of acceptable N, convention), or None when unknown
-    (a by-value class parameter, a member pointer, varargs, fastcall, or not code)."""
+    (a by-value class parameter, a member pointer, a function returning a function pointer, fastcall, or not code).
+    vbase_classes: classes with virtual bases (a vbtable ??_8 of theirs exists), whose constructors take a hidden
+    most-derived flag."""
     m = re.fullmatch(r'_[^@?]+@(\d+)', sym)
     if m:
         return {int(m.group(1))}, 'stdcall'
-    if not sym.startswith('?'):
+    dec = decoration(sym)
+    if dec is None or dec[1] == 'fastcall':
         return None
+    kind, conv = dec
     import linklib as L
     full = L.undecorate(sym, 0)
-    conv = re.search(r'\b__(cdecl|stdcall|thiscall|fastcall|clrcall)\b', full or '')
-    if not full or not conv or conv.group(1) not in ('cdecl', 'stdcall', 'thiscall'):
+    if not full:
         return None
     tail = re.sub(r'(?:\s*(?:const|volatile|throw\([^()]*\)))+\s*$', '', full)
-    if not tail.endswith(')'):
-        return None
+    if not tail.endswith(')') or re.search(r'\)\s*\([^()]*\)$', tail):
+        return None  # no parameter list read, or a function returning a function pointer
     depth = 0
     for i in range(len(tail) - 1, -1, -1):
         if tail[i] == ')':
@@ -403,24 +437,29 @@ def expected_ret(sym):
     params = _split_params(tail[i + 1:-1])
     if '...' in params:
         return {0}, 'cdecl (varargs)'
-    if conv.group(1) == 'cdecl':
+    if conv == 'cdecl':
         return {0}, 'cdecl'
     params = [] if params in ([], ['void']) else params
     sizes = [_param_bytes(x) for x in params]
     if None in sizes:
         return None
     n = sum(sizes)
-    head = full[:conv.start()]
-    member = re.match(r'(?:public|protected|private):', head)
-    static = member and re.match(r'\w+:\s*static\b', head)
-    if conv.group(1) == 'thiscall' and (static or not member):
-        n -= sizes[0] if sizes else 0  # a free function declared __thiscall: its first argument comes in ecx
-    elif conv.group(1) == 'stdcall' and member and not static:
+    if conv == 'thiscall' and kind != 'member':
+        n -= sizes[0] if sizes else 0  # a free or static function declared __thiscall: its first argument is in ecx
+    elif conv == 'stdcall' and kind == 'member':
         n += 4  # this, pushed
-    ret_type = re.sub(r'^(?:(?:public|protected|private):\s*)?(?:(?:static|virtual)\s+)*', '', full[:conv.start()]).strip()
-    if re.match(r'(?:class|struct|union)\s', ret_type) and not ret_type.endswith(('*', '&')):
-        return {n, n + 4}, conv.group(1)  # a class returned by value may come through a hidden pointer argument
-    return {n}, conv.group(1)
+    out = {n}
+    head = re.sub(r'^(?:(?:public|protected|private):\s*)?(?:(?:static|virtual)\s+)*', '', full[:i]).strip()
+    conv_at = head.find('__' + conv)
+    ret_type = head[:conv_at].strip() if conv_at >= 0 else ''
+    if (re.match(r'(?:class|struct|union)\s', ret_type) and not ret_type.endswith(('*', '&'))) or \
+            re.search(r'::operator (?:class|struct|union) [^*&]*$', head):
+        out.add(n + 4)  # a class returned by value may come through a hidden pointer argument
+    if sym.startswith('??0'):
+        cls = daodb.strip_templates(head[conv_at + len(conv) + 2:].strip() if conv_at >= 0 else '').rsplit('::', 1)[0]
+        if cls in vbase_classes:
+            out.add(n + 4)  # the hidden most-derived flag of a class with virtual bases
+    return out, conv
 
 
 _RET = re.compile(r'^\s*[0-9a-fA-F]+:\s+RET(?:N)?(?:\s+(0x[0-9a-fA-F]+|\d+))?\s*$', re.M)
@@ -435,10 +474,25 @@ def exe_rets(addr):
     return rets or None
 
 
+def vbase_classes(names):
+    """The classes (templates: without arguments) with a vbtable (??_8) among names: their constructors take the
+    hidden most-derived flag."""
+    import linklib as L
+    out = set()
+    for n in names:
+        if n.startswith('??_8'):
+            u = L.undecorate(n, 0) or ''
+            m = re.match(r"(?:const\s+)?(.*)::`vbtable'", u)
+            if m:
+                out.add(daodb.strip_templates(m.group(1).strip()))  # every instance of a template alike
+    return out
+
+
 def type_mismatches(uses, section_of):
     """Bindings wrong by construction: a function name bound to data, a data name bound to code, or a function whose
     declaration pops another number of argument bytes than the exe's function at the address (`ret N`)."""
     rows, counts = [], Counter()
+    vb = vbase_classes({n for names in uses.values() for n in names})
     for addr in sorted(uses):
         sec = section_of(addr)
         for n, files in sorted(uses[addr].items()):
@@ -451,7 +505,7 @@ def type_mismatches(uses, section_of):
             elif kind == 'data' and sec == '.text':
                 why = 'data name bound to code'
             elif kind == 'code':
-                exp = expected_ret(n)
+                exp = expected_ret(n, vb)
                 rets = exp and exe_rets(addr)
                 if rets and len(rets) == 1 and not rets & exp[0]:
                     why = '%s declaration pops %s bytes, the exe function ret %d' % (

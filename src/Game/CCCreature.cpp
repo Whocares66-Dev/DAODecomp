@@ -11988,19 +11988,19 @@ void CCCreature::UpdateTerrainTilt()
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-void SwitchWeaponSetMessage::vf1C()
+void SwitchWeaponSetMessage::vf1C(int, int)
 {
 }
 
-void SwitchWeaponSetMessage::vf20()
+void SwitchWeaponSetMessage::vf20(int, int, int, int)
 {
 }
 
-void SwitchWeaponSetMessage::vf24()
+void SwitchWeaponSetMessage::vf24(int, int)
 {
 }
 
-void SwitchWeaponSetMessage::vf28()
+void SwitchWeaponSetMessage::vf28(int)
 {
 }
 ECBase::ECString CCCreature::s_tintMaskColoursParamName(L"mml_vTintMaskColours");
