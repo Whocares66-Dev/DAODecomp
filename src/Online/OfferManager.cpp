@@ -83,35 +83,32 @@ void __stdcall ShowDialogBoxOk(unsigned int stringId);
 bool OfferManager::AddOfferSource(const ECBase::ECString *a, const ECBase::ECString *b, int priority,
                                   bool withSubfolders)
 {
-    typedef char (ECResMan::ResMan::*AddSourceCharFn)(ECBase::ECString *, unsigned, void *, void *,
-                                                      ECResMan::ResourceSource **volatile, void *, void *);
-    const AddSourceCharFn addSource = reinterpret_cast<AddSourceCharFn>(
-        static_cast<bool (ECResMan::ResMan::*)(ECBase::ECString *, unsigned, void *, void *,
-                                               ECResMan::ResourceSource **volatile, void *, void *)>(
-            &ECResMan::ResMan::AddSource));
+    typedef char (ECResMan::ResMan::*AddSourceCharFn)(const ECBase::ECString *, unsigned int, int, void *,
+                                                      ECResMan::ResourceSource **, int, int);
+    const AddSourceCharFn addSource = reinterpret_cast<AddSourceCharFn>(&ECResMan::ResMan::AddSource);
     bool result = false;
     if (withSubfolders)
     {
-        if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), 1,
-                                              reinterpret_cast<void *>(priority), 0, 0, 0, 0) != 0)
+        if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), 1, priority, 0, 0, 0,
+                                              0) != 0)
         {
             result = true;
         }
-        else if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), 1,
-                                                   reinterpret_cast<void *>(priority), 0, 0, 0, 0) != 0)
+        else if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), 1, priority,
+                                                   0, 0, 0, 0) != 0)
         {
             result = true;
         }
     }
     else
     {
-        if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), 0,
-                                              reinterpret_cast<void *>(priority), 0, 0, 0, 0) != 0)
+        if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), 0, priority, 0, 0, 0,
+                                              0) != 0)
         {
             result = true;
         }
-        else if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), 0,
-                                                   reinterpret_cast<void *>(priority), 0, 0, 0, 0) != 0)
+        else if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), 0, priority,
+                                                   0, 0, 0, 0) != 0)
         {
             result = true;
         }
@@ -1206,11 +1203,11 @@ bool OfferManager::LoadOffers()
         }
         if (addIns0[i].offerSourceMounted == 0)
         {
-            if (!ECResMan::Manager()->AddSource(&(ECBase::ECString(L"OFFERS:") + addIns0[i].w38 + L"\\"), 0,
-                                                reinterpret_cast<void *>(priority), 0, 0, 0, 0))
+            if (!ECResMan::Manager()->AddSource(&(ECBase::ECString(L"OFFERS:") + addIns0[i].w38 + L"\\"), 0, priority,
+                                                0, 0, 0, 0))
             {
                 ECResMan::Manager()->AddSource(&(ECBase::ECString(L"BUILD_OFFERS:") + addIns0[i].w38 + L"\\"), 0,
-                                               reinterpret_cast<void *>(priority), 0, 0, 0, 0);
+                                               priority, 0, 0, 0, 0);
             }
             addIns0[i].offerSourceMounted = 1;
             ResolveAddInImage(i);

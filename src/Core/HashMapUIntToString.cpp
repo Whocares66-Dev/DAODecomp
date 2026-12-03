@@ -156,8 +156,7 @@ static __forceinline void AddAlias(const ECBase::ECString &name, const ECBase::E
 
 static __forceinline void AddTextureSource(const ECBase::ECString &name, int priority, int flags)
 {
-    ECResMan::Manager()->AddSource(const_cast<ECBase::ECString *>(&name), 1, reinterpret_cast<void *>(priority),
-                                   &g_resourceSourceSkipNames, 0, reinterpret_cast<void *>(flags), 0);
+    ECResMan::Manager()->AddSource(&name, 1, priority, &g_resourceSourceSkipNames, 0, flags, 0);
 }
 
 static __forceinline void ReleaseRimNamed(const ECBase::ECString &name)

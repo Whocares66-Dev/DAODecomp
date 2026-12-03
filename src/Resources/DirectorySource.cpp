@@ -213,8 +213,7 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
                         if (field0xC0 == 1)
                         {
                             ECBase::ECString path = name + item.name + L"\\";
-                            if (manager->AddSource(&path, 1, reinterpret_cast<void *>(priority), 0, 0,
-                                                   reinterpret_cast<void *>(watchFlag), 0))
+                            if (manager->AddSource(&path, 1, priority, 0, 0, watchFlag, 0))
                             {
                                 result = true;
                                 children.push_back(path);
@@ -226,7 +225,7 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
                         if (field0xC0 == 1)
                         {
                             ECBase::ECString path = name + item.name;
-                            if (manager->AddSource(&path, 3, reinterpret_cast<void *>(priority), 0, 0, 0, 0))
+                            if (manager->AddSource(&path, 3, priority, 0, 0, 0, 0))
                             {
                                 result = true;
                                 children.push_back(path);

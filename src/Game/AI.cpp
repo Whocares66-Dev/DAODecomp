@@ -45,7 +45,7 @@ class MatcherPattern : public EffectMatcherVector
         m.fn = f;
         m.arg = a;
         m.flag = b;
-        PushBack(&m);
+        push_back(m);
     }
 };
 
@@ -91,12 +91,12 @@ class EffectObject
 class AbilityMatchers : public EffectMatcherVector
 {
   public:
-    __forceinline AbilityMatchers(EffectMatchRule &r) : EffectMatcherVector(0)
+    __forceinline AbilityMatchers(EffectMatcher &r) : EffectMatcherVector(0)
     {
         r.fn = (void *)&EffectMatcher::AbilityIs;
-        r.value = 0;
+        r.arg = 0;
         r.flag = true;
-        PushBack(&r);
+        push_back(r);
     }
     ~AbilityMatchers()
     {
@@ -174,7 +174,7 @@ class EffectMatchers : public EffectMatcherVector
     __forceinline EffectMatchers(EffectMatcher::Predicate test, int kind, bool inverted) : EffectMatcherVector(0)
     {
         const EffectMatcher matcher(test, kind, inverted);
-        PushBack(matcher);
+        push_back(matcher);
     }
 };
 

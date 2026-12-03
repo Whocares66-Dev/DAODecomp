@@ -3122,15 +3122,15 @@ void CCObject::RemoveInteractiveEffect()
     m.fn = (void *)&EffectMatcher::TypeIs;
     m.arg = 2;
     m.flag = 0;
-    v.PushBack(&m);
+    v.push_back(m);
     m.fn = (void *)&EffectMatcher::DurationTypeIs;
     m.arg = 5;
     m.flag = 0;
-    v.PushBack(&m);
+    v.push_back(m);
     m.fn = (void *)&EffectMatcher::InvalidWordIs;
     m.arg = 0;
     m.flag = 0;
-    v.PushBack(&m);
+    v.push_back(m);
     RemoveMatchingEffects(&v, true);
 }
 
@@ -3145,7 +3145,7 @@ class MatcherPattern : public EffectMatcherVector
         matcher.fn = predicate;
         matcher.arg = argument;
         matcher.flag = flag;
-        PushBack(&matcher);
+        push_back(matcher);
     }
 };
 
@@ -3160,11 +3160,11 @@ void CCObject::AddInteractiveEffect()
         m.fn = (void *)&EffectMatcher::DurationTypeIs;
         m.arg = 5;
         m.flag = false;
-        matchers.PushBack(&m);
+        matchers.push_back(m);
         m.fn = (void *)&EffectMatcher::InvalidWordIs;
         m.arg = 0;
         m.flag = false;
-        matchers.PushBack(&m);
+        matchers.push_back(m);
         EffectList *list = static_cast<SEffectsHolder *>(this)->GetEffectList();
         ECBase::ECDynArray<void *> found(0);
         list->CollectEffectsMatchingPattern(&found, &matchers);

@@ -33,8 +33,7 @@ class LocString
 #ifdef LOCSTRING_ASSIGN
     LocString &operator=(const LocString &other); // 0x00401E90
 #endif
-    bool operator==(LocString &other); // 0x004D1F00
-    bool operator==(const LocString &other) const;
+    bool operator==(const LocString &other) const;       // 0x004D1F00
     bool operator!=(const LocString &other) const;       // 0x004D1F60
     void Reset();                                        // 0x004D1B80
     void SetText(const ECBase::ECString &text);          // 0x004D1BB0: assigns through

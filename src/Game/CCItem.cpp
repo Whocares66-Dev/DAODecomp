@@ -166,7 +166,7 @@ __forceinline void PushBackMatcher(EffectMatcherVector &matchers, EffectMatcher:
     m.fn = (void *)fn;
     m.arg = id;
     m.flag = flag;
-    matchers.PushBack(&m);
+    matchers.push_back(m);
 }
 
 typedef void (Gff4::Template::*SchemaAddField)(unsigned int, Gff4::TypeWord);
@@ -1787,21 +1787,21 @@ void CCItem::RemovePropertyVfx(CCItem *item)
                 m.fn = (void *)EffectMatcher::CreatorIs;
                 m.arg = item->CGameObject_data.Get();
                 m.flag = false;
-                matchers.PushBack(&m);
+                matchers.push_back(m);
             }
             {
                 EffectMatcher m;
                 m.fn = (void *)EffectMatcher::DurationTypeIs;
                 m.arg = 4;
                 m.flag = false;
-                matchers.PushBack(&m);
+                matchers.push_back(m);
             }
             {
                 EffectMatcher m;
                 m.fn = (void *)EffectMatcher::AbilityIs;
                 m.arg = item->currentVfxPropertyId;
                 m.flag = false;
-                matchers.PushBack(&m);
+                matchers.push_back(m);
             }
             item->immediate = 1;
             item->RemoveMatchingEffects(&matchers, true);
@@ -1834,11 +1834,11 @@ void CCItem::RemoveCreatedEffects(CCObject *wearer, unsigned int creatorId)
     m.fn = (void *)&EffectMatcher::CreatorIs;
     m.arg = creatorId;
     m.flag = false;
-    matchers.PushBack(&m);
+    matchers.push_back(m);
     m.fn = (void *)&EffectMatcher::DurationTypeIs;
     m.arg = 4;
     m.flag = false;
-    matchers.PushBack(&m);
+    matchers.push_back(m);
     wearer->RemoveMatchingEffects(&matchers, true);
     immediate = 1;
     RemoveMatchingEffects(&matchers, true);

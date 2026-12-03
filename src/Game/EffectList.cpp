@@ -245,7 +245,7 @@ void EffectList::WriteToSave(void *saveStruct)
                 rule.fn = reinterpret_cast<void *>(&EffectMatcher::InvalidWordIs);
                 rule.arg = 1;
                 rule.flag = false;
-                matchers.PushBack(&rule);
+                matchers.push_back(rule);
             }
         };
         EffectMatcher invalid;

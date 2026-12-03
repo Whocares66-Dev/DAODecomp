@@ -7,7 +7,6 @@ class EffectMatcher
 {
   public:
     typedef bool(__stdcall *Predicate)(CGameEffect *, int);
-    typedef bool (*Fn)(void *);
     static bool __stdcall DurationTypeIs(CGameEffect *, int); // 0x00695400
     static bool __stdcall IdIs(CGameEffect *, int);           // 0x006517B0
     static bool __stdcall CreatorIs(CGameEffect *,
@@ -36,30 +35,13 @@ class EffectMatcher
     {
     }
 };
-struct EffectMatchRule
-{
-    void *fn;
-    int value;
-    bool flag;
-};
-struct EffectMatcherDesc
-{
-    void *fn;
-    int durationType;
-    unsigned char flag;
-};
 class EffectMatcherVector : public ECBase::ECDynArray<EffectMatcher>
 {
   public:
     bool MatchesAll(CGameEffect *effect); // 0x00A64770
     using std::vector<EffectMatcher>::_Tidy;
     EffectMatcherVector(unsigned int);
-    EffectMatcherVector(EffectMatcher::Fn, int, bool);
-    EffectMatcherVector(EffectMatcher::Predicate, int, bool);
-    void PushBack(EffectMatcherDesc *);
-    void PushBack(EffectMatcher *);
-    void PushBack(const EffectMatcher &);
-    void PushBack(EffectMatchRule *);
+    EffectMatcherVector(EffectMatcher::Predicate, int, bool);       // 0x006741E0
     void PushBackMatcher(void *testFunction, int value, bool flag); // 0x00672E70
     void Clear(bool release); // 0x00756700 (12-byte elements; CCItem::RemovePropertyEffects 0x00757DB4)
 };

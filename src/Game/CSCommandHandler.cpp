@@ -1209,11 +1209,11 @@ int CSCommandHandler::UseAbilityEnd(Command *command, CCObject *object)
                     m.fn = (void *)EffectMatcher::AbilityIs;
                     m.arg = row;
                     m.flag = false;
-                    vec.PushBack(&m);
+                    vec.push_back(m);
                     m.arg = vfx;
                     m.fn = (void *)EffectMatcher::VfxIs;
                     m.flag = false;
-                    vec.PushBack(&m);
+                    vec.push_back(m);
                     static_cast<SEffectsHolder *>(object)->RemoveMatchingEffects(&vec, false);
                 }
             }

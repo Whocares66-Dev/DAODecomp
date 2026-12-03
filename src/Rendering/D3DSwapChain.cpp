@@ -376,9 +376,8 @@ void D3DDriver::D3DSwapChain::SaveToFile(const wchar_t *path, int format, int mo
         switch (format)
         {
         case 3: {
-            ECFileAccess::PNGFileAccess file(
-                const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(path)), (void *)DAT_00AF0448,
-                (void *)DAT_00AF0458, (void *)2);
+            ECFileAccess::PNGFileAccess file(static_cast<const ECBase::ECString &>(path), DAT_00AF0448, DAT_00AF0458,
+                                             2);
             if (file.handle != INVALID_HANDLE_VALUE)
                 file.WriteDescriptionAndEndChunks();
             break;

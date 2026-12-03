@@ -8,8 +8,7 @@ namespace ECFileAccess
 class PNGFileAccess : public FileAccess
 {
   public:
-    virtual ~PNGFileAccess();                              // slot 0, 0x00720760 (scalar deleting)
-    PNGFileAccess(void *a1, void *a2, void *a3, void *a4); // 0x00A39A00
+    virtual ~PNGFileAccess(); // slot 0, 0x00720760 (scalar deleting)
     PNGFileAccess(const ECBase::ECString &path, unsigned int access, unsigned int disposition,
                   int accessHint); // 0x00A39A00
     void BuildCrcTable();          // 0x00A39560

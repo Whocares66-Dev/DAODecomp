@@ -12104,8 +12104,7 @@ int ScriptCommand::REMOVEEFFECT(int, int)
         {
             if (obj->durationType != 6 && obj->durationType != 5)
             {
-                h->RemoveMatchingEffects(&EffectMatcherVector((EffectMatcher::Fn)&EffectMatcher::IdIs, obj->id, false),
-                                         false);
+                h->RemoveMatchingEffects(&EffectMatcherVector(&EffectMatcher::IdIs, obj->id, false), false);
             }
         }
     }
@@ -12153,7 +12152,7 @@ int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)
                 CCObject *o2 = g_clientExoApp->GetObjectById(*elem);
                 if (o2 != 0)
                 {
-                    EffectMatcherVector matchers((EffectMatcher::Fn)EffectMatcher::CreatorIs, creator, false);
+                    EffectMatcherVector matchers(EffectMatcher::CreatorIs, creator, false);
 
                     if (ability != 0)
                     {
@@ -12186,7 +12185,7 @@ int ScriptCommand::REMOVEITEMVFX(int, int)
     if (item != 0)
     {
         EffectMatcher entry;
-        EffectMatcherVector filter((EffectMatcher::Fn)EffectMatcher::TypeIs, 4, false);
+        EffectMatcherVector filter(EffectMatcher::TypeIs, 4, false);
         entry.fn = (void *)EffectMatcher::IdIs;
         entry.arg = id;
         entry.flag = false;
@@ -12218,7 +12217,7 @@ int ScriptCommand::REMOVEALLITEMVFXS(int, int)
     if (item)
     {
         item->immediate = true;
-        item->RemoveMatchingEffects(&EffectMatcherVector((EffectMatcher::Fn)&EffectMatcher::TypeIs, 4, false), false);
+        item->RemoveMatchingEffects(&EffectMatcherVector(&EffectMatcher::TypeIs, 4, false), false);
         item->immediate = false;
     }
     return 0;

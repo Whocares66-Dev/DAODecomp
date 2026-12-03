@@ -683,14 +683,14 @@ void ECResMan::ResMan::IndexSourceByType(ResourceSource *incoming)
 }
 
 // FUNCTION: 0x004C7EA0
-bool ECResMan::ResMan::AddSource(ECBase::ECString *name, unsigned key, void *p3, void *p4,
-                                 ResourceSource **volatile out, void *p6, void *p7)
+bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key, int priority, void *skip,
+                                 ResourceSource **out, int flags, int baseArg)
 {
     ResMan *owner = this;
     ResMan *self = owner;
     if (!name->size())
         return false;
-    typedef ResourceSource *(__stdcall * MakerFn)(ECBase::ECString *, void *, void *, void *, void *);
+    typedef ResourceSource *(__stdcall * MakerFn)(const ECBase::ECString *, int, void *, int, int);
     MakerFn maker = (MakerFn)owner->makerMap.FindValue(key);
     if (!maker)
         return false;
@@ -698,7 +698,7 @@ bool ECResMan::ResMan::AddSource(ECBase::ECString *name, unsigned key, void *p3,
     result = false;
     bool needMake = true;
     ECBase::ECList<ResourceSource *>::Cursor pr;
-    ResourceSource **output = out;
+    ResourceSource **output = *reinterpret_cast<ResourceSource **volatile *>(&out);
     ResourceSource *source = 0;
     ResourceSource *other = source;
     if (output)
@@ -725,7 +725,7 @@ bool ECResMan::ResMan::AddSource(ECBase::ECString *name, unsigned key, void *p3,
             owner = self;
         }
         if (needMake == true)
-            other = source = maker(name, p3, p4, p6, p7);
+            other = source = maker(name, priority, skip, flags, baseArg);
     }
 
     if (source)
@@ -774,7 +774,7 @@ bool ECResMan::ResMan::AddSource(ECBase::ECString *name, unsigned key, void *p3,
                 owner = self;
                 result = true;
                 owner->IndexSourceByType(source);
-                ResourceSource **finishedOutput = out;
+                ResourceSource **finishedOutput = *reinterpret_cast<ResourceSource **volatile *>(&out);
                 if (finishedOutput)
                     *finishedOutput = source;
             done:
@@ -848,7 +848,7 @@ bool ECResMan::ResMan::FinishRimLoad(void *source, int a, int b)
                 int priority = src->priority;
                 ResourceSource *local = src;
                 ECBase::ECString *name = &src->name;
-                AddSource(name, src->GetSortRank(), reinterpret_cast<void *>(priority), 0, &local, 0, 0);
+                AddSource(name, src->GetSortRank(), priority, 0, &local, 0, 0);
                 ECBase::ECString lower;
                 src->GetFileName().ToLowerAscii(lower);
                 rimMutex.Lock(-1);

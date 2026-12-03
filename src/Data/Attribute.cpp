@@ -835,7 +835,8 @@ template <> SmartData::Attribute<float, SmartData::NoMemberLookup>::~Attribute()
 }
 
 // FUNCTION: 0x005DDCD0
-template <> TlkAttribute::Attribute(const TlkString &value) : InternalStorage<TlkString>(value)
+template <>
+TlkAttribute::Attribute(const LocString &value) : InternalStorage<TlkString>(static_cast<const TlkString &>(value))
 {
 }
 
@@ -3889,6 +3890,13 @@ void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLook
 template <>
 SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
                      SmartData::ObserverNotification>::Attribute(const ECBase::ECString &)
+{
+}
+
+// Folded with Attribute(const ECBase::ECString &) at 0x007510E0 by ICF.
+template <>
+SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
+                     SmartData::ObserverNotification>::Attribute(const Attribute &)
 {
 }
 

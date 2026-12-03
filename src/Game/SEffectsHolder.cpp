@@ -160,8 +160,7 @@ void SEffectsHolder::StartHeldVisualEffect(int effectId)
                        static_cast<void (EffectsManager::*)(SEffectsHolder *, EffectMatcherVector *,
                                                             int (EffectsManager::*)(SEffectsHolder *, CGameEffect *))>(
                            &EffectsManager::ForEachMatchingEffect)))(
-            this, EffectMatcherVector((EffectMatcher::Fn)EffectMatcher::IdIs, effectId, false),
-            &EffectsManager::StartHeldVisualCallback);
+            this, EffectMatcherVector(EffectMatcher::IdIs, effectId, false), &EffectsManager::StartHeldVisualCallback);
     }
 }
 

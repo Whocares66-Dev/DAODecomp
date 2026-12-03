@@ -61,12 +61,11 @@ class ResMan
     bool RegisterSourceMaker(unsigned int kind, void *maker);                                             // 0x004C6880
     bool ReleaseSourceRef(ResourceSource *source);                                                        // 0x004C7A10
     void IndexSourceByType(ResourceSource *source);                                                       // 0x004C7C50
-    bool AddSource(ECBase::ECString *name, unsigned key, void *p3, void *p4, ResourceSource **volatile out, void *p6,
-                   void *p7);                                                                // 0x004C7EA0
-    char AddSource(const ECBase::ECString *name, bool a, int b, int c, int d, int e, int f); // 0x004C7EA0
-    bool ReleaseSource(const ECBase::ECString &source);                                      // 0x004C80F0
-    bool FinishRimLoad(void *source, int a, int b);                                          // 0x004C8190
-    bool ReleaseRim(const ECBase::ECString &name);                                           // 0x004C8330
+    bool AddSource(const ECBase::ECString *name, unsigned int key, int priority, void *skip, ResourceSource **out,
+                   int flags, int baseArg);             // 0x004C7EA0
+    bool ReleaseSource(const ECBase::ECString &source); // 0x004C80F0
+    bool FinishRimLoad(void *source, int a, int b);     // 0x004C8190
+    bool ReleaseRim(const ECBase::ECString &name);      // 0x004C8330
     bool RegisterRim(ResourceSource *source, const ECBase::ECString *name, int priority,
                      unsigned int flag); // 0x004C7B00
     ECBase::ECDynArray<ECBase::ECString> *RescanDirectorySources(

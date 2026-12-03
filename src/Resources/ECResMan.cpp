@@ -44,8 +44,7 @@ extern CClientOptions *g_ClientOptions;
 
 static __forceinline void AddNamedSource(const ECBase::ECString &name, unsigned flag, int priority, void *skip, int p6)
 {
-    ECResMan::Manager()->AddSource(const_cast<ECBase::ECString *>(&name), flag, (void *)priority, skip, 0, (void *)p6,
-                                   0);
+    ECResMan::Manager()->AddSource(&name, flag, priority, skip, 0, p6, 0);
 }
 
 // FUNCTION: 0x0040DFF0

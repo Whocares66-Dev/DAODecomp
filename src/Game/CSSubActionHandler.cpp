@@ -3791,7 +3791,7 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
                     int creator = data->GetObject(3);
                     int partner = data->GetObject(2);
                     int ability = data->GetInteger(5);
-                    EffectMatcherVector matchers((EffectMatcher::Fn)EffectMatcher::AbilityIs, ability, false);
+                    EffectMatcherVector matchers(EffectMatcher::AbilityIs, ability, false);
                     matchers.push_back(EffectMatcher(EffectMatcher::CreatorIs, creator, false));
                     CCCreature *other = g_clientExoApp->GetCreatureById(partner);
                     if (other)
@@ -3807,7 +3807,7 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
                     CCCreature *creature = owner->GetCreature();
                     if (creature)
                     {
-                        EffectMatcherVector ownMatchers((EffectMatcher::Fn)EffectMatcher::AbilityIs, ability, false);
+                        EffectMatcherVector ownMatchers(EffectMatcher::AbilityIs, ability, false);
                         ownMatchers.push_back(EffectMatcher(EffectMatcher::CreatorIs, creator, false));
                         creature->RemoveMatchingEffects(&ownMatchers, false);
                         SyncAlign *align = &creature->syncAlign;

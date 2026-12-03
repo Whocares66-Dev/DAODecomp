@@ -52,11 +52,6 @@ Messages::ClassInfo Store::s_classInfo = {-1, 0};
 extern CClientExoApp *g_clientExoApp;
 extern unsigned int g_inventoryFlags;
 
-namespace Messages
-{
-bool Send(const Messages::Message &message, void *target); // 0x004D20C0
-}
-
 // Out-of-line VC8 template code the exe calls.
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 template <>
@@ -393,7 +388,8 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
 bool Store::HandleMessage_OpenStoreMessage(const ::OpenStoreMessage &message)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"Store", this);
-    Messages::Send(SetFullScreenGUIMessage(L"Store"), g_clientExoApp->GetGUISystem());
+    Messages::Send(&SetFullScreenGUIMessage(L"Store"),
+                   reinterpret_cast<Messages::MessageReceiver *>(g_clientExoApp->GetGUISystem()));
     return true;
 }
 
@@ -811,8 +807,8 @@ bool Store::BuyItem(CCCreature *creature, CCItem *item, int count)
                         ItemLocation::MoveItemFindingPlace(removed.item, inventory.Get());
                     }
                     Messages::Send(
-                        GUI::InvokeCallbackMessage(L"Store", L"Store.FlashFullOverlay", *removed.message.GetText()),
-                        g_clientExoApp->GetGUISystem());
+                        &GUI::InvokeCallbackMessage(L"Store", L"Store.FlashFullOverlay", *removed.message.GetText()),
+                        reinterpret_cast<Messages::MessageReceiver *>(g_clientExoApp->GetGUISystem()));
                 }
             }
             return *(bool *)&removed.success;

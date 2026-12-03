@@ -10862,7 +10862,7 @@ bool CCCreature::ApplySpawnDead()
         case -1: {
             immediate = 1;
             RemoveDeathEffects();
-            EffectMatcherVector filter((EffectMatcher::Fn)&EffectMatcher::TypeIs, 0x415, false);
+            EffectMatcherVector filter(&EffectMatcher::TypeIs, 0x415, false);
             RemoveMatchingEffects(&filter, true);
             immediate = 0;
         }

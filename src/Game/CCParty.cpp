@@ -138,11 +138,6 @@ unsigned int __cdecl MakeCRL1Template(void *registry);
 
 int __fastcall ControlledCreatureId(CCParty *party);
 
-namespace Messages
-{
-void Send(void *msg, void *controller);
-}
-
 struct FocusMessageScope
 {
     FocusCameraOnObject msg;
@@ -615,7 +610,7 @@ void CCParty::SetControlled(unsigned int id)
             FocusMessageScope scope(id);
             FocusCameraOnObject &msg = scope.msg;
             void *controller = g_clientExoApp->gameModeController;
-            Messages::Send(&msg, controller);
+            Messages::Send(&msg, reinterpret_cast<Messages::MessageReceiver *>(controller));
         }
     }
     this->vf64();

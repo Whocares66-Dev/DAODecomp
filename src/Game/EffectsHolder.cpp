@@ -35,7 +35,7 @@ class MatcherPattern : public EffectMatcherVector
         m.fn = f;
         m.arg = a;
         m.flag = b;
-        PushBack(&m);
+        push_back(m);
     }
 };
 
@@ -85,12 +85,12 @@ namespace Gff4
 class AbilityMatchers : public EffectMatcherVector
 {
   public:
-    __forceinline AbilityMatchers(EffectMatchRule &r) : EffectMatcherVector(0)
+    __forceinline AbilityMatchers(EffectMatcher &r) : EffectMatcherVector(0)
     {
         r.fn = (void *)&EffectMatcher::AbilityIs;
-        r.value = 0;
+        r.arg = 0;
         r.flag = true;
-        PushBack(&r);
+        push_back(r);
     }
     ~AbilityMatchers()
     {
@@ -180,12 +180,12 @@ bool EffectsHolder::HasSimulateDeath(bool param_1)
         t.fn = (void *)&EffectMatcher::EngineFlagIs;
         t.arg = 4;
         t.flag = false;
-        matchers.PushBack(&t);
+        matchers.push_back(t);
     }
     t.fn = (void *)&EffectMatcher::InvalidWordIs;
     t.arg = 0;
     t.flag = false;
-    matchers.PushBack(&t);
+    matchers.push_back(t);
     EffectList *list = vf04();
     std::vector<void *> result(0);
     list->CollectEffectsMatchingPattern(&result, &matchers);
@@ -210,9 +210,9 @@ void EffectsHolder::RemoveMatchingEffects(EffectMatcherVector *matcherVector, bo
     {
         if (!includeProtected)
         {
-            matcherVector->PushBack(EffectMatcher(EffectMatcher::DurationTypeIs, 6, true));
-            matcherVector->PushBack(EffectMatcher(EffectMatcher::DurationTypeIs, 5, true));
-            matcherVector->PushBack(EffectMatcher(EffectMatcher::DurationTypeIs, 4, true));
+            matcherVector->push_back(EffectMatcher(EffectMatcher::DurationTypeIs, 6, true));
+            matcherVector->push_back(EffectMatcher(EffectMatcher::DurationTypeIs, 5, true));
+            matcherVector->push_back(EffectMatcher(EffectMatcher::DurationTypeIs, 4, true));
         }
         mgr->EndMatchingEffects((SEffectsHolder *)this, matcherVector);
     }
@@ -285,19 +285,19 @@ void EffectsHolder::CollectEffects(void *pattern, EffectMatcherVector *matchers,
     {
         if (!includeAll)
         {
-            EffectMatchRule r;
+            EffectMatcher r;
             r.fn = (void *)&EffectMatcher::DurationTypeIs;
-            r.value = 6;
+            r.arg = 6;
             r.flag = true;
-            matchers->PushBack(&r);
+            matchers->push_back(r);
             r.fn = (void *)&EffectMatcher::DurationTypeIs;
-            r.value = 5;
+            r.arg = 5;
             r.flag = true;
-            matchers->PushBack(&r);
+            matchers->push_back(r);
             r.fn = (void *)&EffectMatcher::InvalidWordIs;
-            r.value = 0;
+            r.arg = 0;
             r.flag = false;
-            matchers->PushBack(&r);
+            matchers->push_back(r);
         }
         list->CollectEffectsMatchingPattern(pattern, matchers);
     }
@@ -307,24 +307,24 @@ void EffectsHolder::CollectEffects(void *pattern, EffectMatcherVector *matchers,
 // FUNCTION: 0x00A64FA0
 void EffectsHolder::GetAbilityEffects(void *pattern)
 {
-    EffectMatchRule r;
+    EffectMatcher r;
     AbilityMatchers matchers(r);
     r.fn = (void *)&EffectMatcher::DurationTypeIs;
-    r.value = 1;
+    r.arg = 1;
     r.flag = true;
-    matchers.PushBack(&r);
+    matchers.push_back(r);
     r.fn = (void *)&EffectMatcher::TypeIs;
-    r.value = 4;
+    r.arg = 4;
     r.flag = true;
-    matchers.PushBack(&r);
+    matchers.push_back(r);
     r.fn = (void *)&EffectMatcher::TypeIs;
-    r.value = 6;
+    r.arg = 6;
     r.flag = true;
-    matchers.PushBack(&r);
+    matchers.push_back(r);
     r.fn = (void *)&EffectMatcher::TypeIs;
-    r.value = 10;
+    r.arg = 10;
     r.flag = true;
-    matchers.PushBack(&r);
+    matchers.push_back(r);
     CollectEffects(pattern, &matchers, false);
 }
 
