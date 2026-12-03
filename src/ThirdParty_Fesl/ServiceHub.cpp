@@ -15,10 +15,6 @@ extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 extern Fesl::Debug *DAT_00C1D9E8;
 
-__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
-{
-}
-
 // Reports services and managers that were not cleaned up; the members' destructors free the registration tree and
 // the vector's overflow storage.
 // FUNCTION: 0x0042FFB0 ServiceHubImpl::`scalar deleting destructor'

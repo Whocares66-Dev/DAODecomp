@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/TxnPacket.h"
 #include <stdio.h>
 struct FeslBuf
 {
@@ -201,7 +202,7 @@ void FeslU03ClassA::FUN_00436920(FeslU03Input *input)
     ((FeslU03Class *)&fields)->Init();
 }
 
-struct Fesl::FeslUnknown_0041F960;
+struct Fesl::TxnPacket;
 struct Source
 {
     int data[34];
@@ -228,7 +229,7 @@ FeslRecord *__fastcall FUN_004221B0(FeslRecord *);
 struct FeslChunkFlag
 {
     int data[3];
-    FeslChunkFlag(Fesl::FeslUnknown_0041F960 *);
+    FeslChunkFlag(Fesl::TxnPacket *);
     bool FUN_00426790(FeslRecord *);
 };
 struct Allocator
@@ -293,12 +294,12 @@ struct FeslHandler
     virtual void v3();
     char pad[0x20];
     Table table;
-    void FUN_00439160(Fesl::FeslUnknown_0041F960 *, int);
+    void FUN_00439160(Fesl::TxnPacket *, int);
 };
 // Processes records and schedules the resulting callback.
 // From src/ThirdParty_Fesl/0x00439160_FUN_00439160.cpp
 // FUNCTION: 0x00439160
-void FeslHandler::FUN_00439160(Fesl::FeslUnknown_0041F960 *owner, int unused)
+void FeslHandler::FUN_00439160(Fesl::TxnPacket *owner, int unused)
 {
     int result;
     if (!owner->HasError())

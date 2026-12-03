@@ -1,16 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-class FeslTagOwner
-{
-  public:
-    bool IsDwordSet_0x20();
-    unsigned GetDword_0x20();
-};
+#include "Fesl/TxnPacket.h"
 class FeslChunkFlag
 {
     int data[3];
 
   public:
-    FeslChunkFlag(Fesl::FeslUnknown_0041F960 *);
+    FeslChunkFlag(Fesl::TxnPacket *);
     bool FUN_00426790(void *);
 };
 struct FeslRecord
@@ -78,7 +73,7 @@ class FeslObjectImpl
     Fesl4388Node list;
 
   public:
-    void FUN_00438C30(Fesl::FeslUnknown_0041F960 *, int);
+    void FUN_00438C30(Fesl::TxnPacket *, int);
 };
 
 #include <string.h>
@@ -189,7 +184,7 @@ struct FeslDateTimeObj
 // From src/ThirdParty_Fesl/0x00438C30_FUN_00438C30.cpp
 // Reads records into the list and invokes the registered callback.
 // FUNCTION: 0x00438C30
-void FeslObjectImpl::FUN_00438C30(Fesl::FeslUnknown_0041F960 *owner, int unused)
+void FeslObjectImpl::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
 {
     unsigned code;
     if (!owner->HasError())

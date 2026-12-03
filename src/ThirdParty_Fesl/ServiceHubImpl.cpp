@@ -6,6 +6,7 @@
 #include "Fesl/FeslUnknown_0042A320.h"
 #include "Fesl/TreeNode.h"
 #include "Fesl/TxnPacket.h"
+#include "Fesl/SystemService.h"
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
@@ -148,10 +149,6 @@ ServiceHubImpl *FUN_00430B10()
     return DAT_00C1D9E4;
 }
 
-__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
-{
-}
-
 typedef ServiceHubImpl::Registrations RegistrationMap;
 typedef RegistrationMap::iterator RegistrationIterator;
 template __forceinline RegistrationIterator::rbtree_iterator(const node_type *pNode);
@@ -182,9 +179,9 @@ void *ServiceHubImpl::GetManager6()
 }
 
 // FUNCTION: 0x005CF910
-Fesl::FeslUnknown_00427090 *ServiceHubImpl::GetService6()
+Fesl::SystemService *ServiceHubImpl::GetService6()
 {
-    return static_cast<Fesl::FeslUnknown_00427090 *>(services[6]);
+    return static_cast<Fesl::SystemService *>(services[6]);
 }
 
 // FUNCTION: 0x00844F90

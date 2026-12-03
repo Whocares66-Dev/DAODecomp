@@ -47,12 +47,12 @@ void FeslContext::FUN_0042D110(FeslObject *object, FeslU04Owner *owner, FeslU04E
 
 #include <string.h>
 #include <new>
-class Fesl::FeslUnknown_0041F960;
+class Fesl::TxnPacket;
 class FeslChunkFlag
 {
   public:
     int data[3];
-    FeslChunkFlag(Fesl::FeslUnknown_0041F960 *);
+    FeslChunkFlag(Fesl::TxnPacket *);
 };
 struct FeslU04Achievement
 {
@@ -157,16 +157,16 @@ class FeslHandler
     Allocator allocator;
     int pad90[4];
     CallbackSlot callback;
-    void FUN_0043B9A0(Fesl::FeslUnknown_0041F960 *, int);
+    void FUN_0043B9A0(Fesl::TxnPacket *, int);
 };
 // Reads achievements and dispatches the completion callback.
 // From src/ThirdParty_Fesl/0x0043B9A0_FUN_0043B9A0.cpp
 // FUNCTION: 0x0043B9A0
-void FeslHandler::FUN_0043B9A0(Fesl::FeslUnknown_0041F960 *input, int unused)
+void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
 {
     if (!input->HasError())
     {
-        FeslChunkFlag it((Fesl::FeslUnknown_0041F960 *)input);
+        FeslChunkFlag it((Fesl::TxnPacket *)input);
         int storage[24];
         FUN_00421FB0((char *)storage);
         FeslU04Achievement *a = (FeslU04Achievement *)storage;
@@ -205,7 +205,7 @@ void FeslHandler::FUN_0043B9A0(Fesl::FeslUnknown_0041F960 *input, int unused)
     }
     else
     {
-        unsigned code = input->GetDword_0x20();
+        unsigned code = input->GetStatus();
         Fesl::AchievementManagerImpl *svc = DAT_00C1D9E4->Get();
         int result = svc->FUN_00437650(code);
         callback.FUN_00438090(FUN_00431FE0, result);

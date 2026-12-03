@@ -1,17 +1,18 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR
+#include "Fesl/TxnPacket.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include <string.h>
 #include <stddef.h>
 #include <Fesl/Allocator.h>
 
-class Fesl::FeslUnknown_0041F960;
+class Fesl::TxnPacket;
 class FeslChunkFlag
 {
   public:
-    Fesl::FeslUnknown_0041F960 *owner;
+    Fesl::TxnPacket *owner;
     int index;
     bool flag;
-    FeslChunkFlag(Fesl::FeslUnknown_0041F960 *);
+    FeslChunkFlag(Fesl::TxnPacket *);
     bool FUN_00422120(void *);
 };
 
@@ -174,7 +175,7 @@ struct FeslContext
     FeslAllocator allocator;
     void FUN_00441450(void *, int);
     __declspec(noalias) void FUN_00440600(int **, int *);
-    void FUN_00441B90(Fesl::FeslUnknown_0041F960 *, int);
+    void FUN_00441B90(Fesl::TxnPacket *, int);
 };
 
 __forceinline void initRange(Range &r, const char *s, FeslAllocName &a, bool clearBlock)
@@ -257,11 +258,11 @@ void FUN_00425500();
 // From src/ThirdParty_Fesl/0x00441B90_FUN_00441B90.cpp
 // Reads achievement definitions and submits the resulting request.
 // FUNCTION: 0x00441B90
-void FeslContext::FUN_00441B90(Fesl::FeslUnknown_0041F960 *input, int unused)
+void FeslContext::FUN_00441B90(Fesl::TxnPacket *input, int unused)
 {
     if (!input->HasError())
     {
-        FeslChunkFlag iter((Fesl::FeslUnknown_0041F960 *)input);
+        FeslChunkFlag iter((Fesl::TxnPacket *)input);
         struct
         {
             char pad[2];
@@ -320,7 +321,7 @@ void FeslContext::FUN_00441B90(Fesl::FeslUnknown_0041F960 *input, int unused)
     else
     {
         status = 5;
-        unsigned code = input->GetDword_0x20();
+        unsigned code = input->GetStatus();
         Fesl::AchievementManagerImpl *errors = DAT_00C1D9E4->errors();
         error = errors->FUN_00437650(code);
     }

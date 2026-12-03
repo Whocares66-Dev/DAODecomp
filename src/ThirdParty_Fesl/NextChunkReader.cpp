@@ -97,10 +97,6 @@ __forceinline bool ReadMemcheckString(unsigned char *p, MemcheckText32 &value)
     return false;
 }
 
-__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
-{
-}
-
 __forceinline Fesl::TagFieldReader::~TagFieldReader()
 {
 }

@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+#include "Fesl/TxnPacket.h"
 #include "Fesl/DebugImpl.h"
 #include "Stub.h"
 #include <stddef.h>
@@ -60,7 +61,7 @@ struct FUN_00435730_Class
     int unk08, unk0c;
     RecordData *record;
     int unk14, unk18;
-    void FUN_00434880(Fesl::FeslUnknown_0041F960 *, int);
+    void FUN_00434880(Fesl::TxnPacket *, int);
 };
 // Handles a request result and dispatches it to the context.
 
@@ -90,7 +91,7 @@ struct Dispatcher
     Node *node;
     char pad8[0x14];
     int unk1C;
-    void Run(Fesl::FeslUnknown_0041F960 *s, int);
+    void Run(Fesl::TxnPacket *s, int);
 };
 
 void *FUN_0041E210(size_t);
@@ -380,7 +381,7 @@ namespace footprint_header
 
 // From src/ThirdParty_Fesl/0x00434880_FUN_00434880.cpp
 // FUNCTION: 0x00434880
-void FUN_00435730_Class::FUN_00434880(Fesl::FeslUnknown_0041F960 *result, int unused)
+void FUN_00435730_Class::FUN_00434880(Fesl::TxnPacket *result, int unused)
 {
     unk18 = 0;
     unsigned code = result->GetStatus();
@@ -406,7 +407,7 @@ void FUN_00435730_Class::FUN_00434880(Fesl::FeslUnknown_0041F960 *result, int un
 
 // From src/ThirdParty_Fesl/0x00434A70_FUN_00434A70.cpp
 // FUNCTION: 0x00434A70
-void Dispatcher::Run(Fesl::FeslUnknown_0041F960 *s, int)
+void Dispatcher::Run(Fesl::TxnPacket *s, int)
 {
     unk1C = 0;
     unsigned int code = s->GetStatus();
@@ -515,7 +516,7 @@ void Fesl::FeslUnknown_00431B50::vf10(const char *code, int destination)
 
 // From src/ThirdParty_Fesl/0x00436410_FUN_00436410.cpp
 // FUNCTION: 0x00436410
-void __fastcall FUN_00436410(FeslResponse *self, int, Fesl::FeslUnknown_0041F960 *input, int unused)
+void __fastcall FUN_00436410(FeslResponse *self, int, Fesl::TxnPacket *input, int unused)
 {
     FeslTagHolder tags;
     tags.FUN_00421AE0(input);

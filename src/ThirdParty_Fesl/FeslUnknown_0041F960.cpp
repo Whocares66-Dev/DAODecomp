@@ -283,13 +283,13 @@ unsigned char TxnPacket::Delete(unsigned char *key)
 }
 
 // FUNCTION: 0x0041FCE0
-bool FeslUnknown_0041F960::HasError() const
+bool TxnPacket::HasError() const
 {
     return status != 0;
 }
 
 // FUNCTION: 0x009601A0
-int FeslUnknown_0041F960::GetStatus() const
+int TxnPacket::GetStatus() const
 {
     return status;
 }

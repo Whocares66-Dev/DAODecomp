@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <string.h>
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 #include "Stub.h"
 #include "Fesl/Allocator.h"
 namespace Physics
@@ -47,7 +47,7 @@ extern char DAT_00C1DA14[], DAT_00C1DA15[];
 // From src/ThirdParty_Fesl/0x004365F0_FUN_004365F0.cpp
 // Processes a response and dispatches the resulting list or error.
 // FUNCTION: 0x004365F0
-void __fastcall FUN_004365F0(int *self, void *, Fesl::FeslUnknown_0041F960 *input, int unused)
+void __fastcall FUN_004365F0(int *self, void *, Fesl::TxnPacket *input, int unused)
 {
     self[5] = 0;
     if (!((Stub *)input)->GetDword_0x20())

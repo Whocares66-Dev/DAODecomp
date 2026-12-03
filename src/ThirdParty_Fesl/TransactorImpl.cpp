@@ -15,10 +15,6 @@ extern Fesl::Debug *DAT_00C1D9E8;
 extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 int FUN_0042F420(TxnPacket *packet, const char *direction, Fesl::AriesConnection *transport);
 
-__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
-{
-}
-
 __forceinline Fesl::TxnPacket::TxnPacket()
 {
     data = 0;

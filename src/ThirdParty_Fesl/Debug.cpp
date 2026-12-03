@@ -31,7 +31,7 @@ void Fesl::DebugImpl::SetOutputCallback(int context, void(__cdecl *callback)(int
 }
 
 // FUNCTION: 0x0041CD70
-void Fesl::Debug::SetFlushCallback(void (*callback)())
+void Fesl::DebugImpl::SetFlushCallback(void (*callback)())
 {
     flushCallback = callback;
 }

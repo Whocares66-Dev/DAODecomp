@@ -9,6 +9,7 @@
 #include "Fesl/DebugImpl.h"
 #include "Fesl/TagFieldReader.h"
 #include "Fesl/TxnPacket.h"
+#include "Fesl/FeslUnknown_0041CC30.h"
 #include "Fesl/PendingTransaction.h"
 #include "Fesl/TheaterService.h"
 #include "ServiceHubImpl.h"
@@ -16,10 +17,6 @@
 
 extern Fesl::Allocator *DAT_00C1D9E0;
 extern Fesl::Debug *DAT_00C1D9E8;
-
-__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
-{
-}
 
 __forceinline Fesl::TxnPacket::~TxnPacket()
 {

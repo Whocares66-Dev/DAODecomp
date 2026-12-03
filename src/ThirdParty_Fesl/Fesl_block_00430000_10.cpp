@@ -105,7 +105,7 @@ void Fesl::ConnectionStateMachine::FUN_00433B10(int error, int severity, int cat
 // From src/ThirdParty_Fesl/0x00433F90_FUN_00433F90.cpp
 // Reads fields, reports a result, and frees the copied field names.
 // FUNCTION: 0x00433F90
-int __fastcall FUN_00433F90(Fesl::StateHandler *self, void *, Stub *volatile input)
+int __fastcall FUN_00433F90(Fesl::StateHandler *self, void *, Fesl::TxnPacket *volatile input)
 {
 
     int count;
@@ -149,7 +149,7 @@ int __fastcall FUN_00433F90(Fesl::StateHandler *self, void *, Stub *volatile inp
     Fesl::ListenerList *target =
         dispatcher->overrideListeners ? dispatcher->overrideListeners : &dispatcher->listeners;
     ((void(__thiscall *)(Fesl::ListenerList *, Callback, int, int, void *))FUN_004380E0)(
-        target, FUN_00437BA0, input->GetDword_0x20(), count, pairs);
+        target, FUN_00437BA0, input->GetStatus(), count, pairs);
     for (int i = 0; i < count; ++i)
         Fesl::Allocator::GetInstance()->vf08_Free(names[i], 2);
     return 0x15;

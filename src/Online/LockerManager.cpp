@@ -1,5 +1,5 @@
 #include "LockerManager.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 #include "DirectoryEntry.h"
 #include "LockerEntry.h"
 #include "ECFileAccess/Aliases.h"
@@ -1183,8 +1183,8 @@ LockerManager::LockerManager()
       unk2948(0x15e), unk294c(-1), unk2950(10), unk2954(-1), unk2958(10), unk295c(-1), unk2960(100),
       uploadQueueMutex(true, 0), deleteQueueMutex(true, 0), deleteQueue(0)
 {
-    download2924 = new Fesl::FeslUnknown_0041F960();
-    download2928 = new Fesl::FeslUnknown_0041F960();
+    download2924 = new Fesl::TxnPacket();
+    download2928 = new Fesl::TxnPacket();
     lockerApi = 0;
     transferFile = 0;
     uploadBuffer = 0;
@@ -1202,17 +1202,17 @@ LockerManager::LockerManager()
 LockerManager::~LockerManager()
 {
     Disconnect();
-    Fesl::FeslUnknown_0041F960 *p = download2924;
+    Fesl::TxnPacket *p = download2924;
     if (p != 0)
     {
-        p->~FeslUnknown_0041F960();
+        p->~TxnPacket();
         ::operator delete(p);
         download2924 = 0;
     }
     p = download2928;
     if (p != 0)
     {
-        p->~FeslUnknown_0041F960();
+        p->~TxnPacket();
         ::operator delete(p);
         download2928 = 0;
     }

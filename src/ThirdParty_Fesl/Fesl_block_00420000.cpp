@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/TxnPacket.h"
 #include "TransactorImpl.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/DebugImpl.h"

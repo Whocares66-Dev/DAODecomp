@@ -10,10 +10,6 @@
 
 typedef eastl::generic_iterator<Fesl::PendingTransaction *, void> TransactionIterator;
 
-__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
-{
-}
-
 __forceinline Fesl::TxnPacket::~TxnPacket()
 {
     FUN_0041F960();

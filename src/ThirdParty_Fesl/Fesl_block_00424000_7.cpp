@@ -40,10 +40,6 @@ class FeslIterator
 };
 
 extern int DAT_00AE19D0;
-__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
-{
-}
-
 __forceinline Fesl::TxnPacket::TxnPacket(unsigned char *buffer, int size)
 {
     data = reinterpret_cast<char *>(buffer);

@@ -4,7 +4,7 @@
 void __cdecl operator delete(void *) throw();
 
 #include "LockerUploadRequest.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 #include <stddef.h>
 
 namespace
@@ -78,7 +78,7 @@ class DownloadResultText
   public:
     int unk0;
     char text[256];
-    DownloadResultText *FUN_00421E00(Fesl::FeslUnknown_0041F960 *d);
+    DownloadResultText *FUN_00421E00(Fesl::TxnPacket *d);
 };
 
 #include "EclipseGame.h"
@@ -88,7 +88,7 @@ class IC
 {
   public:
     virtual void vf00();
-    virtual void vf04(Fesl::FeslUnknown_0041F960 *a, Fesl::FeslUnknown_0041F960 *b, int c);
+    virtual void vf04(Fesl::TxnPacket *a, Fesl::TxnPacket *b, int c);
 };
 
 class IB
@@ -105,7 +105,7 @@ class IB
     virtual void vf20();
     virtual void vf24();
     virtual void vf28();
-    virtual void vf2C(Fesl::FeslUnknown_0041F960 *d);
+    virtual void vf2C(Fesl::TxnPacket *d);
 };
 
 class IA

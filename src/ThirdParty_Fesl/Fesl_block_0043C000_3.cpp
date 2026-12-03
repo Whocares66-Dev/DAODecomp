@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/TxnPacket.h"
 #include "Fesl/ListenerList.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include <intrin.h>
@@ -44,7 +45,7 @@ struct FeslDerived : FeslBase
 
 struct ExceptionIterator
 {
-    Fesl::FeslUnknown_0041F960 *owner;
+    Fesl::TxnPacket *owner;
     int index;
     bool FUN_004223B0(char *, int, int *);
 };
@@ -58,9 +59,9 @@ struct Fesl43C3Achievement
 };
 struct FeslIterator
 {
-    Fesl::FeslUnknown_0041F960 *owner;
+    Fesl::TxnPacket *owner;
     int index;
-    FeslIterator(Fesl::FeslUnknown_0041F960 *);
+    FeslIterator(Fesl::TxnPacket *);
     bool FUN_004263A0(Fesl43C3Achievement *);
 };
 namespace Fesl
@@ -115,7 +116,7 @@ struct Fesl43C3ContextB
 {
     char pad[0xa0];
     Fesl::ListenerList callbacks;
-    void FUN_0043C940(Stub *, Handler *);
+    void FUN_0043C940(Fesl::TxnPacket *, Handler *);
 };
 struct LocalTree
 {
@@ -292,7 +293,7 @@ FeslDerived::FeslDerived()
 
 // From src/ThirdParty_Fesl/0x0043C940_FUN_0043C940.cpp
 // FUNCTION: 0x0043C940
-void Fesl43C3ContextB::FUN_0043C940(Fesl::FeslUnknown_0041F960 *input, Handler *handler)
+void Fesl43C3ContextB::FUN_0043C940(Fesl::TxnPacket *input, Handler *handler)
 {
     struct
     {
@@ -327,7 +328,7 @@ void Fesl43C3ContextB::FUN_0043C940(Fesl::FeslUnknown_0041F960 *input, Handler *
         while (iter.FUN_004263A0(&achievement))
             handler->Get((char *)achievement.name)->count = achievement.count;
         FUN_0041E7B0(0x41434849, 0x45564e52, 0);
-        unsigned code = input->GetDword_0x20();
+        unsigned code = input->GetStatus();
         Fesl::AchievementManagerImpl *service = DAT_00C1D9E4->Get();
         status = service->FUN_00437650(code);
         callbacks.FUN_004380E0((Callback)FUN_00437BA0, (int)handler, status, (int)tree);
@@ -342,7 +343,7 @@ void Fesl43C3ContextB::FUN_0043C940(Fesl::FeslUnknown_0041F960 *input, Handler *
         }
         else
         {
-            code = input->GetDword_0x20();
+            code = input->GetStatus();
             Fesl::AchievementManagerImpl *service = DAT_00C1D9E4->Get();
             status = service->FUN_00437650(code);
         }

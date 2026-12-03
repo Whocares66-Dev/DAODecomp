@@ -1,14 +1,14 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <string.h>
 #include "Fesl/FeslDate.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 #include <stdlib.h>
 #include <intrin.h>
 #include <stddef.h>
 #include "Physics/IPhysicsTriggerReport.h"
 #include "Fesl/Allocator.h"
 
-typedef Fesl::FeslUnknown_0041F960 FUN_0041FDE0_context;
+typedef Fesl::TxnPacket FUN_0041FDE0_context;
 struct FUN_00431280_context
 {
     FUN_0041FDE0_context *unk0;
@@ -791,7 +791,7 @@ struct Fn
     char pad4B5[3];
     int unk4B8;
     bool Run(unsigned);
-    void FUN_00433F90(Fesl::FeslUnknown_0041F960 *);
+    void FUN_00433F90(Fesl::TxnPacket *);
     void FUN_004341F0(FUN_0041FDE0_context *, int);
 };
 // Handles the result of a login request and forwards status notifications.
