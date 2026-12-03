@@ -265,7 +265,7 @@ void CTlkTable::RegisterHandler_RimLoadedMessage()
 
 // FUNCTION: 0x004E5EF0
 CTlkTable::CTlkTable(const CTlkTable &other)
-    : Messages::MessageObserver(other), unk1C(other.unk1C), unk20(other.unk20), entries(other.entries)
+    : Messages::MessageObserver(other), unk1C(other.unk1C), reserved20(other.reserved20), entries(other.entries)
 {
 }
 
@@ -301,7 +301,7 @@ int CTlkTable::RegisterClass()
 }
 
 // FUNCTION: 0x004E6060
-CTlkTable::CTlkTable() : unk1C(0), unk20(0), entries(0)
+CTlkTable::CTlkTable() : unk1C(0), reserved20(0), entries(0)
 {
     RegisterMessageHandlers();
 }

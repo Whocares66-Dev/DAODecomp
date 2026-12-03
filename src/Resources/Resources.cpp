@@ -3,6 +3,8 @@
 #include "CClientExoApp.h"
 #include "ECResMan/ResourceSource.h"
 
+void ProfileLoadTag(int);
+
 #include <stddef.h>
 namespace
 {
@@ -38,12 +40,12 @@ void EclipseGame::LoadCoreRimFiles()
     {
         do
         {
-            Stub::NoOp(Resources::s_coreRimTags[i]);
+            ProfileLoadTag(Resources::s_coreRimTags[i]);
             {
                 ResourceStringTemporary name(Resources::s_coreRimNames[i]);
                 ECResMan::Manager()->LoadRim(&name, true, 0, 0, 0x186a4, -1, -1);
             }
-            Stub::NoOp(Resources::s_coreRimTags[i]);
+            ProfileLoadTag(Resources::s_coreRimTags[i]);
             i++;
         } while (i < Resources::s_coreRimCount);
     }

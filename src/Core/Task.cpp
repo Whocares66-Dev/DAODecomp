@@ -16,12 +16,6 @@ extern CTlkTable *g_tlkTable;
 
 extern CClientOptions *g_ClientOptions;
 
-static __forceinline bool LookupText(CTlkTable *table, unsigned id, unsigned char flag, ECBase::ECString *text)
-{
-    table->unk1C = flag;
-    return table->GetString(id, text, 0);
-}
-
 // From src/Core/0x00401C70_Multithreading_Task_RunInline.cpp
 // FUNCTION: 0x00401C70
 int Multithreading::Task::RunInline()

@@ -512,7 +512,7 @@ struct BlockChildMap : Map<unsigned int, Gff4::Block *>
         }
     }
 
-    __declspec(noinline) Iterator FUN_004DB5C0(Iterator &current)
+    __declspec(noinline) Iterator Erase(Iterator &current)
     {
         Iterator next;
         if (current.valid)
@@ -578,7 +578,7 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
                         delete child;
                     }
                     BlockChildMap *map = static_cast<BlockChildMap *>(children);
-                    AssignBlockMapIterator(i, map->FUN_004DB5C0(i));
+                    AssignBlockMapIterator(i, map->Erase(i));
                 }
                 else
                 {
@@ -597,7 +597,7 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
 
 // NONMATCHING: 497 bytes differ; same calls and branches, VC8 lays the keep/drop blocks and the registers out differently
 // FUNCTION: 0x004DC930
-bool Gff4::Block::FUN_004DC930(unsigned int pos, int delta)
+bool Gff4::Block::ShiftData(unsigned int pos, int delta)
 {
     if (pos >= size)
         return false;

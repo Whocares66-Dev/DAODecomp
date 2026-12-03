@@ -8,8 +8,9 @@
 #include "ECMemory/Pools.h"
 #include "Multithreading/ThreadManager.h"
 #include "Compression.h"
-#include "Stub.h"
 #include "TexManager.h"
+
+void ProfileLoadTag(int);
 
 namespace stdext
 {
@@ -68,9 +69,9 @@ bool ECResMan::RIMSource::Inflate()
         }
         else
         {
-            Stub::NoOp(3);
+            ProfileLoadTag(3);
             dest = ::operator new(*destLength);
-            Stub::NoOp(3);
+            ProfileLoadTag(3);
         }
         if (dest != 0)
         {
@@ -400,9 +401,9 @@ bool ECResMan::RIMSource::ReadBlock()
     file->Seek(DAT_00AF0460, off, 0);
     if (unpackedSize > 0)
     {
-        Stub::NoOp(3);
+        ProfileLoadTag(3);
         ptrEC = ::operator new(packedSize);
-        Stub::NoOp(3);
+        ProfileLoadTag(3);
     }
     else
     {

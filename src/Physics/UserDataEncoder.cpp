@@ -39,11 +39,11 @@ template <> void ECBase::ECDynArray<const char *>::RemoveAt(unsigned int index) 
 // FUNCTION: 0x00826740
 Physics::UserDataEncoder::~UserDataEncoder()
 {
-    while (unk2C.size() != 0)
+    while (encodedProperties.size() != 0)
     {
-        unsigned int index = unk2C.size() - 1;
-        delete[] const_cast<char *>(*unk2C.GetOrDefault(index));
-        unk2C.RemoveAt(unk2C.size() - 1);
+        unsigned int index = encodedProperties.size() - 1;
+        delete[] const_cast<char *>(*encodedProperties.GetOrDefault(index));
+        encodedProperties.RemoveAt(encodedProperties.size() - 1);
     }
     if (properties != 0)
     {
@@ -58,7 +58,8 @@ Physics::UserDataEncoder::~UserDataEncoder()
 // FUNCTION: 0x00821570 NXU_userNotify::NXU_preNotifySceneInstance
 
 // FUNCTION: 0x0082A2B0
-Physics::UserDataEncoder::UserDataEncoder(int count, PhysicsScene *scene) : actorRecords(0), shapeRecords(0), unk2C(0)
+Physics::UserDataEncoder::UserDataEncoder(int count, PhysicsScene *scene)
+    : actorRecords(0), shapeRecords(0), encodedProperties(0)
 {
     actorRecordCount = 0;
     shapeRecordCount = 0;
@@ -67,7 +68,7 @@ Physics::UserDataEncoder::UserDataEncoder(int count, PhysicsScene *scene) : acto
     this->scene = scene;
     actorRecords.resize(count);
     shapeRecords.resize(count * 2);
-    unk2C.ReserveIfAboveSize(count * 2);
+    encodedProperties.ReserveIfAboveSize(count * 2);
 }
 
 static __forceinline Physics::ActorUserRecord &AtActor(ECBase::ECDynArray<Physics::ActorUserRecord> &arr,
@@ -103,7 +104,7 @@ static __forceinline void AppendEncoded(Physics::UserDataEncoder *self, const ch
 {
     char *buffer = const_cast<char *>(entry);
     strcpy(buffer, text.ToNarrow().c_str());
-    AppendValue(self->unk2C, buffer, entry);
+    AppendValue(self->encodedProperties, buffer, entry);
 }
 
 #pragma strict_gs_check(on)

@@ -1108,7 +1108,7 @@ int CResGFF::WriteFieldBYTE(void *structRef, unsigned char value, char *label)
             GrowBuffers();
         }
         void *f = 0;
-        if (unkB0 != 0)
+        if (replaceExistingFields != 0)
         {
             unsigned int index = FindFieldIndex((unsigned int *)(structRef), label);
             f = GetStructField((unsigned int *)structRef, index);
@@ -1138,7 +1138,7 @@ int CResGFF::WriteFieldWORD(void *structRef, unsigned short value, char *label)
         {
             GrowBuffers();
         }
-        if (unkB0 != 0)
+        if (replaceExistingFields != 0)
         {
             unsigned int index = FindFieldIndex((unsigned int *)(structRef), label);
             p = GetStructField((unsigned int *)structRef, index);
@@ -1169,7 +1169,7 @@ int CResGFF::WriteFieldDWORD(void *structRef, unsigned int value, const char *la
             GrowBuffers();
         }
         void *p = 0;
-        if (unkB0 != 0)
+        if (replaceExistingFields != 0)
         {
             unsigned int index = FindFieldIndex((unsigned int *)(structRef), (char *)(label));
             p = GetStructField((unsigned int *)structRef, index);
@@ -1198,7 +1198,7 @@ int CResGFF::WriteFieldINT(void *structRef, int value, char *label)
         {
             GrowBuffers();
         }
-        if (unkB0 != 0)
+        if (replaceExistingFields != 0)
         {
             unsigned int index = FindFieldIndex((unsigned int *)(structRef), label);
             p = GetStructField((unsigned int *)structRef, index);
@@ -1229,7 +1229,7 @@ int CResGFF::WriteFieldFLOAT(void *structRef, float value, const char *label)
         {
             GrowBuffers();
         }
-        if (unkB0 != 0)
+        if (replaceExistingFields != 0)
         {
             unsigned int index = FindFieldIndex((unsigned int *)structRef, (char *)label);
             p = GetStructField((unsigned int *)structRef, index);
@@ -1260,7 +1260,7 @@ int CResGFF::WriteFieldCExoString(void *structRef, const ECBase::ECString &value
         GrowBuffers();
     }
     void *f;
-    if (unkB0 == 0 ||
+    if (replaceExistingFields == 0 ||
         (f = GetStructField((unsigned int *)structRef, FindFieldIndex((unsigned int *)structRef, label))) == 0)
     {
         f = AddField((unsigned int *)structRef, label, 10);
@@ -1320,8 +1320,8 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, ResRe
     listIndicesGrowBy = 0xfd4;
     loaded = zero;
     dataInResource = zero;
-    unk64 = zero;
-    unkB0 = zero;
+    selfDemanded = zero;
+    replaceExistingFields = zero;
     char *tag = fileTypeTag;
     *(unsigned int *)tag = 0x20202020;
     strncpy(tag, fileType.ToNarrow().c_str(), 3);
@@ -1391,7 +1391,7 @@ CResGFF::CResGFF(unsigned short resType, const ECBase::ECString &fileType, ResRe
         }
         dataInResource = 1;
         loaded = 1;
-        unk64 = 1;
+        selfDemanded = 1;
     }
 }
 

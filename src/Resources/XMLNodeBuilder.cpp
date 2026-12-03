@@ -11,7 +11,7 @@ extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 // FUNCTION: 0x00852730
 XMLParser3000::XMLNodeBuilder::XMLNodeBuilder()
 {
-    XMLNodeBuilder_data.unk0 = 0;
+    XMLNodeBuilder_data.capacity = 0;
     XMLNodeBuilder_data.unk4 = 0;
     XMLNodeBuilder_data.unk8 = 0;
 }
@@ -21,11 +21,11 @@ XMLParser3000::XMLNodeBuilder::XMLNodeBuilder()
 void XMLParser3000::XMLNodeBuilder::AppendText(void *text, int count)
 {
     int len = XMLNodeBuilder_data.unk4 + count;
-    if ((unsigned int)XMLNodeBuilder_data.unk0 < (unsigned int)(len + 1))
+    if ((unsigned int)XMLNodeBuilder_data.capacity < (unsigned int)(len + 1))
     {
         int cap = len * 2;
         unsigned short *dst = new unsigned short[cap];
-        XMLNodeBuilder_data.unk0 = cap;
+        XMLNodeBuilder_data.capacity = cap;
         if (XMLNodeBuilder_data.unk8 != 0)
         {
             memcpy(dst, XMLNodeBuilder_data.unk8, XMLNodeBuilder_data.unk4 * 2);
@@ -50,7 +50,7 @@ bool XMLParser3000::XMLNodeBuilder::EndChildElement(const wchar_t *name, void *c
 // FUNCTION: 0x008527F0
 void XMLParser3000::TextBuffer::Release()
 {
-    unk0 = 0;
+    capacity = 0;
     unk4 = 0;
     ECMemory::Free(unk8);
     unk8 = 0;
@@ -70,8 +70,10 @@ void *XMLParser3000::XMLNodeBuilder::StartChildElement(const wchar_t *, void *)
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void XMLParser3000::XMLNodeBuilder::EndElement(wchar_t const *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void XMLParser3000::XMLNodeBuilder::ReadAttributes(void *)
-{}
+{
+}

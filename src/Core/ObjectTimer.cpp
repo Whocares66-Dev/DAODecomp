@@ -26,16 +26,16 @@ void ObjectTimer::Update()
     int c = 0;
     EC::WorldTimer *wt = g_clientExoApp->worldTimer;
     wt->WorldTime(&a, &b);
-    if (this->unk0 == 0 && this->unk4 == 0)
+    if (this->lastMilliseconds == 0 && this->lastDay == 0)
     {
-        this->unk0 = b;
-        this->unk4 = a;
+        this->lastMilliseconds = b;
+        this->lastDay = a;
         return;
     }
-    wt->SubtractTimes(a, b, this->unk4, this->unk0, &d, &c);
+    wt->SubtractTimes(a, b, this->lastDay, this->lastMilliseconds, &d, &c);
     this->unk8 = c;
-    this->unk4 = a;
-    this->unk0 = b;
+    this->lastDay = a;
+    this->lastMilliseconds = b;
 }
 
 // From src/Resources/0x006FA260_CResLST_CResLST.cpp

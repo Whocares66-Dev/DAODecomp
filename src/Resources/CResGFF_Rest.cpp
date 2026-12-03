@@ -55,8 +55,8 @@ CResGFF::CResGFF(void *source)
       listIndicesCapacity(((CResGFF *)source)->listIndicesCapacity),
       listIndicesWasted(((CResGFF *)source)->listIndicesWasted), fileType58(((CResGFF *)source)->fileType58),
       loaded(((CResGFF *)source)->loaded), dataInResource(((CResGFF *)source)->dataInResource),
-      unk64(((CResGFF *)source)->unk64), ref68(((CResGFF *)source)->ref68), resourceAC(((CResGFF *)source)->resourceAC),
-      unkB0(((CResGFF *)source)->unkB0)
+      selfDemanded(((CResGFF *)source)->selfDemanded), ref68(((CResGFF *)source)->ref68),
+      resourceAC(((CResGFF *)source)->resourceAC), replaceExistingFields(((CResGFF *)source)->replaceExistingFields)
 {
 }
 

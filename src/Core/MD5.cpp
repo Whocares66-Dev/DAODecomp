@@ -1,4 +1,5 @@
 #include "MD5.h"
+#include "ECBase/ECString.h"
 
 // From src/Core/0x004E37B0_MD5_Init.cpp
 // FUNCTION: 0x004E37B0
@@ -181,25 +182,8 @@ void MD5::Final()
 void MD5::HashString(WString *s, unsigned char *out)
 {
     Init();
-    StrTemp tmp;
-    unsigned int len;
-    StrTemp *r = s->FUN_004C3AE0(&tmp);
-    len = s->length;
-    unsigned char *data;
-    if (r->cap >= 0x10)
-    {
-        data = r->ptr;
-    }
-    else
-    {
-        data = (unsigned char *)&r->ptr;
-    }
-    Update(data, len);
-    if (tmp.cap >= 0x10)
-    {
-        unsigned char *p = tmp.ptr;
-        ::operator delete(p);
-    }
+    const ECBase::ECString *str = reinterpret_cast<const ECBase::ECString *>(s);
+    Update(reinterpret_cast<unsigned char *>(const_cast<char *>(str->ToNarrow().c_str())), str->size());
     Final();
     for (unsigned int i = 0; i < 16; i++)
     {

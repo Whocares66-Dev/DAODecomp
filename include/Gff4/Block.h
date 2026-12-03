@@ -46,8 +46,8 @@ class Block
                                            // erases the child there
     bool ResizeData(unsigned int a, unsigned int b,
                     unsigned int c); // 0x004DC750: reallocates the data (memset/memmove)
-    bool FUN_004DC930(unsigned int pos,
-                      int delta); // 0x004DC930: shifts data and child offsets
+    bool ShiftData(unsigned int pos,
+                   int delta); // 0x004DC930: shifts data and child offsets
     void WriteUint32(unsigned int offset,
                      const unsigned int *value);                     // 0x00474E10
     void WriteVector4AlignedAt(unsigned int offset, __m128 *source); // 0x005FE3E0

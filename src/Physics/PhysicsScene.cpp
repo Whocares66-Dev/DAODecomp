@@ -248,12 +248,6 @@ template <> inline ECBase::ECDynArray<Physics::Contact>::~ECDynArray()
 
 template __declspec(noinline) __declspec(noalias) void std::vector<NxShapeDesc *>::push_back(NxShapeDesc *const &_Val);
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<NxShapeDesc *>::_Tidy();
-
-template <> inline ECBase::ECDynArray<NxShapeDesc *>::~ECDynArray()
-{
-}
-
 // The CRT registers the filter's destructor at startup. Its vptr is already
 // present in the data image before any PhysicsScene is constructed.
 Physics::PhysicsActorPairFiltering Physics::PhysicsScene::s_actorPairFiltering;

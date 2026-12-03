@@ -93,7 +93,7 @@ bool Gff4::BlockRef::RemoveListElement(unsigned int index)
             unsigned int pos = elemSize * index;
             unsigned int newCount = count - 1;
             pos += 4;
-            if (index != newCount && !child->FUN_004DC930(pos + elemSize, static_cast<int>(0u - elemSize)))
+            if (index != newCount && !child->ShiftData(pos + elemSize, static_cast<int>(0u - elemSize)))
                 return false;
             TypeWord type(offset | 0x80000000u);
             unsigned int outSize = 0, outPadded = 0, outAlign = 0;

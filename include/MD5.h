@@ -13,23 +13,11 @@
         (a) += (b);                                                                                                    \
     }
 
-struct StrTemp
-{
-    int unk0;
-    unsigned char *ptr;
-    int unk8;
-    int unkC;
-    int unk10;
-    int unk14;
-    unsigned int cap;
-};
-
 class WString
 {
   public:
     int pad0[5];
     unsigned int length;
-    StrTemp *FUN_004C3AE0(StrTemp *out);
 };
 
 class MD5

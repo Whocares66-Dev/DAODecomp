@@ -7,7 +7,8 @@
 #include "ECLog.h"
 #include "EngineServices.h"
 #include "Graphics.h"
-#include "Stub.h"
+
+bool IsLogSuppressed();
 
 unsigned int g_renderThreadId;
 
@@ -114,14 +115,14 @@ void DAThreadManager::Initialize(bool singleThreaded)
     if (cores > 1)
     {
         Graphics::SetMultiProcessorMode(true);
-        if (!Stub::ReturnFalse() && EngineServices::Get())
+        if (!IsLogSuppressed() && EngineServices::Get())
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DAThreadManager.cpp", 0x84, 0x1f,
                        L"Multi-core system detected. Using multi-threaded renderer.");
     }
     else
     {
         Graphics::SetMultiProcessorMode(false);
-        if (!Stub::ReturnFalse() && EngineServices::Get())
+        if (!IsLogSuppressed() && EngineServices::Get())
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DAThreadManager.cpp", 0x8b, 0x1f,
                        L"Single-core system detected. Using single-threaded renderer.");
     }
@@ -145,7 +146,7 @@ void DAThreadManager::Initialize(bool singleThreaded)
             ++workers;
         }
     }
-    if (!Stub::ReturnFalse() && EngineServices::Get())
+    if (!IsLogSuppressed() && EngineServices::Get())
         ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DAThreadManager.cpp", 0xad, 0x1f,
                    L"%d core(s) detected, %d worker thread(s) created.", total, workers);
     if (workers == 0)

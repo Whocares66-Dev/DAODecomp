@@ -165,12 +165,6 @@ static __forceinline void ReleaseRimNamed(const ECBase::ECString &name)
     ECResMan::Manager()->ReleaseRim(name);
 }
 
-static __forceinline void LogShutdown(int line, unsigned short level, const wchar_t *message)
-{
-    if (!Stub::ReturnFalse() && EngineServices::Get())
-        ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\ECWinApp.cpp", line, level, message);
-}
-
 extern ECBase::ECString g_emptyString;
 
 extern const unsigned int DAT_00AF0444;

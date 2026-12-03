@@ -57,7 +57,7 @@ class CResGFF
     };
     int loaded;
     int dataInResource;
-    int unk64;
+    int selfDemanded;
     ResRef ref68; // +0x68, 0x41 bytes
     inline ResRef GetResRef() const
     {
@@ -65,7 +65,7 @@ class CResGFF
     }
     char padA9[3];
     Resources resourceAC; // +0xAC
-    int unkB0;
+    int replaceExistingFields;
 
     void *AddField(unsigned int *structHandle, char *label,
                    unsigned int type);                           // 0x00A36B90

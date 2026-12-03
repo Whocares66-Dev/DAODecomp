@@ -5,7 +5,7 @@ namespace XMLParser3000
 class TextBuffer
 {
   public:
-    int unk0;
+    int capacity;
     int unk4;
     unsigned short *unk8;
     void Release();
