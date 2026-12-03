@@ -11,10 +11,7 @@ typedef std::wstring WideString;
 namespace Gff4
 {
 
-__declspec(noinline) float ReadFloat(void *base, int fieldOffset)
-{
-    return *(float *)(reinterpret_cast<char *>(base) + fieldOffset);
-}
+float ReadFloat(void *base, int fieldOffset);
 } // namespace Gff4
 
 

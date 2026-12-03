@@ -92,9 +92,9 @@ namespace ShadowMaps
 extern Partition *s_partitions;
 extern int s_partitionCount;
 extern FrameBufferEffect *s_effect;
-FBRenderTargetResource *s_temporaryTarget;
+extern FBRenderTargetResource *s_temporaryTarget;
 extern int s_mapSize;
-int s_mapFormat = 9;
+extern int s_mapFormat;
 extern PartitionDescription *s_partitionDescriptions;
 } // namespace ShadowMaps
 } // namespace Renderer
