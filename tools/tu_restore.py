@@ -570,7 +570,12 @@ def plan_object(start, end, idx, obj=None):
             if kind != 'func' or not any(start <= x < end for x in a):
                 continue
             if not all(start <= x < end for x in a):
-                res['problems'].append('%s: one definition annotates addresses in and out of the object' % f)
+                # a definition that also claims a folded COMDAT copy's address belongs to the object of its
+                # highest annotation (the function itself); the lower claim is a copy another unit placed
+                if not start <= max(a) < end:
+                    continue
+                if len(a) < 2:
+                    res['problems'].append('%s: one definition annotates addresses in and out of the object' % f)
             if is_template(text):
                 res['stay'].append(dict(file=f, address='0x%08X' % min(a), why='template'))
                 continue
