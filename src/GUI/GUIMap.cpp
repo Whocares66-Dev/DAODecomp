@@ -251,7 +251,7 @@ int GUIStartMenu::RegisterClass()
     {
         SmartData::SmartObject::RegisterClass();
     }
-}
+} // HACK(0x0072E7C0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x0072E800
 GUIStartMenu::GUIStartMenu(const GUIStartMenu &other) : GUIScene(other), data(other.data)
@@ -315,7 +315,7 @@ int GUI::GUIOptions::RegisterClass()
             return SmartData::SmartObject::RegisterClass();
         }
     }
-}
+} // HACK(0x0072EC20): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x0072EC60
 SmartData::SmartObject *GUI::GUIOptions::Clone()
@@ -386,7 +386,7 @@ int GUIWorldMap::RegisterClass()
     {
         SmartData::SmartObject::RegisterClass();
     }
-}
+} // HACK(0x0072EF70): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x0072EFB0
 SmartData::SmartObject *GUIWorldMap::Clone()
@@ -510,7 +510,7 @@ int GUI::GUIMap::RegisterClass()
             SmartData::SmartObject::RegisterClass();
         }
     }
-}
+} // HACK(0x0072F3B0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x0072F410
 void GUI::GUIMap::OnShow()
