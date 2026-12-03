@@ -11,17 +11,7 @@ __forceinline void RegisterMember(SmartData::IAttribute *attributes, const ECBas
 }
 } // namespace
 
-// FUNCTION: 0x00728570
-GUI::GUILoading::~GUILoading()
-{
-}
-
 // From src/GUI/0x00728690_GUI_GUILoading_GUILoading_constGUILoading.cpp
-
-// FUNCTION: 0x00728690
-GUI::GUILoading::GUILoading(const GUILoading &other) : GUIScene(other), GUILoading_data(other.GUILoading_data)
-{
-}
 
 // From src/GUI/0x00728850_GUI_GUILoading_Clone.cpp
 
@@ -34,27 +24,9 @@ GUI::GUILoading::GUILoading() : GUIScene(L"Loading", L"load_town", 8, 5, 0x10), 
 
 Messages::ClassInfo GUI::GUILoading::s_classInfo = {-1, 0};
 
-// From src/GUI/0x00728620_GUI_GUILoading_GetClassInfo.cpp
-// FUNCTION: 0x00728620
-Messages::ClassInfo *GUI::GUILoading::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
 // From src/GUI/0x00728650_GUI_GUILoading_RegisterClass.cpp
 // The executable leaves the return value unspecified when the class is already
 // registered.
 #pragma warning(push)
 #pragma warning(disable : 4715 4716)
-// FUNCTION: 0x00728650
-int GUI::GUILoading::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
-        {
-            return SmartData::SmartObject::RegisterClass();
-        }
-    }
-}
 #pragma warning(pop)

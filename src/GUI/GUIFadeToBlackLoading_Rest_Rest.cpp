@@ -31,12 +31,6 @@ template <> inline FadeHandler::MemberFunctionMessageHandler()
 } // namespace Private
 } // namespace Messages
 
-// FUNCTION: 0x00728410
-Messages::ClassInfo *GUI::GUIFadeToBlackLoading::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
 // FUNCTION: 0x00728960
 SmartData::SmartObject *GUI::GUIFadeToBlackLoading::Clone()
 {
