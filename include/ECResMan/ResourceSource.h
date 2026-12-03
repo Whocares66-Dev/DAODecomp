@@ -9,6 +9,7 @@
 #include <vector>
 #include "ECBase/ECString.h"
 #include "ECBase/ECHashMap.h"
+#include "ECBase/ECStringHashParams.h"
 #include "ECBase/ECDynArray.h"
 #include "Multithreading/Mutex.h"
 #include "Resource.h"
