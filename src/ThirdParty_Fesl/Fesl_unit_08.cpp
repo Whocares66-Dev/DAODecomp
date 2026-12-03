@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/AchievementManagerListener.h"
@@ -164,6 +164,10 @@ void FeslState::FUN_0042E1F0(int a, int b, int c, int d, int e)
 }
 
 #include <string.h>
+#include "Fesl/FeslUnknown_00436F30.h"
+#include "Fesl/AchievementRecord.h"
+#include "Fesl/NextChunkReader.h"
+#include "Fesl/AchievementRecordReader.h"
 
 namespace Physics
 {
@@ -173,25 +177,6 @@ struct FeslU08MemoryReadStream
     void *FUN_0041CE80(unsigned, int) throw();
 };
 } // namespace Physics
-struct FeslDateTimeData
-{
-    union {
-        int name[8];
-        char first;
-    };
-    unsigned low, high;
-    int valid, unk2C, count;
-    Fesl::FeslDateTime date;
-    FeslDateTimeData() throw();
-};
-struct FeslChunkFlag
-{
-    Fesl::TxnPacket *owner;
-    int index;
-    bool nextChunk;
-    FeslChunkFlag(Fesl::TxnPacket *) throw();
-    bool FUN_004263A0(FeslDateTimeData *);
-};
 struct List
 {
     List *next;
@@ -205,37 +190,18 @@ struct List
         prev = next;
     }
 };
-struct Derived
+// The award's default constructor as the achievement units expand it.
+__forceinline Fesl::FeslUnknown_00436F30::FeslUnknown_00436F30()
 {
-    virtual ~Derived() throw();
-    virtual void f04();
-    virtual const char *GetName();
-    union {
-        int name[8];
-        char nameFirst;
-    };
-    union {
-        int key[8];
-        char keyFirst;
-    };
-    int count;
-    unsigned low, high;
-    int valid, unk54;
-    Fesl::FeslDateTime date;
-    Fesl::FeslUnknown_004384C0 member;
-    __forceinline Derived() throw() : low(0), high(0), valid(0)
-    {
-        nameFirst = 0;
-        keyFirst = 0;
-        count = 0;
-    }
-    Derived(const Derived &) throw();
-};
+    key[0] = 0;
+    name[0] = 0;
+    count = 0;
+}
 struct FeslU08Node
 {
     FeslU08Node *next;
     FeslU08Node *prev;
-    Derived value;
+    Fesl::FeslUnknown_00436F30 value;
 };
 struct FeslLookup
 {
@@ -296,36 +262,33 @@ void FeslU08OnlineFeatures::FUN_0043BBD0(Fesl::TxnPacket *owner, int unused)
 {
     if (!owner->HasError())
     {
-        FeslChunkFlag iterator(owner);
-        FeslDateTimeData achievement;
+        Fesl::NextChunkReader chunks(owner);
+        // The achievement records are read through the shared record walk (0x004263A0) over the chunk reader.
+        Fesl::AchievementRecordReader &iterator = reinterpret_cast<Fesl::AchievementRecordReader &>(chunks);
+        Fesl::AchievementRecord achievement;
         while (iterator.FUN_004263A0(&achievement))
         {
-            int recordMemory[30];
-            Derived &record = *(Derived *)recordMemory;
-            record.Derived::Derived();
-            strncpy((char *)record.key, (const char *)achievement.name, 32);
+            Fesl::FeslUnknown_00436F30 record;
+            strncpy(record.name, achievement.name, 32);
             FeslU08Entry *p = begin;
             FeslU08Entry *last = end;
             for (; p != last; ++p)
             {
-                void *found = p->lookup.FUN_00439AD0((const char *)achievement.name);
+                void *found = p->lookup.FUN_00439AD0(achievement.name);
                 if (found)
                 {
                     const char *name = (const char *)found + 0x18;
                     if (name == 0)
-                        record.nameFirst = 0;
+                        record.key[0] = 0;
                     else
-                        strncpy((char *)record.name, name, 32);
+                        strncpy(record.key, name, 32);
                     record.count = achievement.count;
-                    record.low = achievement.low;
-                    record.high = achievement.high;
-                    record.valid = achievement.valid;
-                    record.unk54 = achievement.unk2C;
+                    record.owner = achievement.owner;
                     record.date = achievement.date;
                     List *head = &list;
                     FeslU08Node *n = (FeslU08Node *)head->allocator.FUN_0041CE80(0x80, 0);
                     if (&n->value)
-                        n->value.Derived::Derived(record);
+                        n->value.Fesl::FeslUnknown_00436F30::FeslUnknown_00436F30(record);
                     n->next = (FeslU08Node *)head;
                     n->prev = (FeslU08Node *)head->prev;
                     head->prev->next = (List *)n;
@@ -333,7 +296,6 @@ void FeslU08OnlineFeatures::FUN_0043BBD0(Fesl::TxnPacket *owner, int unused)
                     break;
                 }
             }
-            record.Derived::~Derived();
         }
         if (!service.Ready())
             FUN_0041E7B0(0x41434849, 0x45564e5a, 0);

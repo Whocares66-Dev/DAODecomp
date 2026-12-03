@@ -22,6 +22,7 @@
 #include <string.h>
 #include <Fesl/UserManagerImpl.h>
 #include <Fesl/FeslUnknown_0041E270.h>
+#include "Fesl/FeslUnknown_00437050.h"
 #include "Fesl/FeslUnknown_00426370.h"
 extern const char *DAT_00BF1E14;
 extern const char *DAT_00BF1088;
@@ -333,6 +334,36 @@ static __forceinline void CopyName(char *out, const char *name)
         out[0] = 0;
     else
         strncpy(out, name, 32);
+}
+
+// Rebuilds the group's award list from its definitions (one award per definition; online, owned by the current
+// user) and returns it.
+// FUNCTION: 0x00440B50
+void *FeslUnknown_00437050::vf0C()
+{
+    awards.values.clear();
+    FeslUnknown_0043C330 definitions;
+    FeslUnknown_0043C330 *group = GetAchievementManager()->FUN_00439C00(name);
+    if (group)
+        definitions = *group;
+    for (eastl::vector_map<eastl::string, FeslUnknown_0043C3A0>::iterator it = definitions.entries.begin();
+         it != definitions.entries.end();)
+    {
+        FeslUnknown_00436F30 award;
+        CopyName(award.key, it->second.name);
+        CopyName(award.name, it->second.key);
+        award.count = it->second.unk64;
+        if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
+            award.owner =
+                AchievementService::Owner(static_cast<FeslUnknown_0041E270 *>(
+                                              static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->FUN_004431A0())
+                                              ->GetUnk88());
+        if (&it->second.date)
+            award.date = it->second.date;
+        awards.values.push_back(award);
+        ++it;
+    }
+    return &awards;
 }
 
 // Collects local achievement records and reports or submits the request.
@@ -703,3 +734,10 @@ template void eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoC
 
 const char *DAT_00BF1E14 = "display_name";
 const char *DAT_00BF1088 = "gclient";
+
+// The group definition record: an empty attribute map and name, an empty entry map.
+// FUNCTION: 0x0043C330
+Fesl::FeslUnknown_0043C330::FeslUnknown_0043C330()
+{
+    unk3C = 0;
+}
