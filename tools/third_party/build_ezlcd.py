@@ -1,6 +1,6 @@
 """Build Logitech's EZ LCD wrapper (CEzLcd, CLCD*) with the game's flags (VC++ 2005 SP1).
 Sources are GitHub raw files pinned to a commit, fetched into their own empty dirs under
-third_party/dl/ezlcd-<name>/ (by hand, see docs/third_party_builds.md); nothing in them is executed.
+third_party/dl/ezlcd-<name>/ (by hand, see BUILD.md §4); nothing in them is executed.
 Output: third_party/build/ezlcd-<name>[-O2]/*.obj, third_party/built/ezlcd-<name>-{O2Ob1,O2}.lib
 Run: python tools/third_party/build_ezlcd.py [--out DIR] [g15ping]
 The game's LCD strings are UTF-16 ("Logitech LCD"), so UNICODE/_UNICODE are defined.

@@ -104,10 +104,10 @@ Unpacking: check the signature first (PowerShell: `Get-AuthenticodeSignature Phy
 - `SDKs\` holds the headers and import libraries for Physics, Foundation, Cooking, NxCharacter and PhysXLoader. The
   game reaches these DLLs through virtual calls (NxScene, NxActor, NxShape...); the headers name those vtable slots.
 
-Status: NxuStream2 built with the game's flags (2026-11-19, `tools/third_party/build_nxustream.py`): all 21 sources
-compile with only `WIN32` defined (COLLADA and both stream formats are unconditional), into
+Status: NxuStream2 built with the game's flags (`tools/third_party/build_nxustream.py`): all 21 sources
+compile with `WIN32` and `NDEBUG` defined (COLLADA and both stream formats are unconditional), into
 `third_party/built/nxustream2-2.8.1-O2Ob1.lib` and `-O2.lib` (about 4,100 functions each). Recipe in
-`docs/third_party_builds.md`. Matching them against the exe is addr-lib-agent's libmatch.
+`BUILD.md` (§3–§4). Matching them against the exe is addr-lib-agent's libmatch.
 
 ## 3a. DirectX SDK (November 2007)
 
@@ -141,20 +141,20 @@ layouts are 4.24.16's; where the game's code depends on one, its bytes confirm i
 
 ## 4. Open-source libraries compiled into the game
 
-These versions and builds were confirmed by byte matching. Every build and every variant tried is in
-`docs/third_party_builds.md`; sources and builds go in the ignored `third_party\` folder. **Do not decompile
+These versions and builds were confirmed by byte matching. Full build recipes, defines, SHA-256 hashes, and scripts
+are in `BUILD.md` (§3–§4); sources and builds go in the ignored `third_party\` folder. **Do not decompile
 open-source or SDK libraries that match these upstream builds** — build and link against the upstream source/SDK
 instead, and reserve decompilation for engine code, BioWare-modified library functions, and closed-source middleware
 (`Scaleform`, `Fesl`, `DirtySDK`, `FaceFX`, `AMDMultiGPU`).
 
 | Library | Version and build that matches | Compiler flags (VC8 SP1) | Source |
 |---|---|---|---|
-| zlib | 1.2.3, without the gz* layer | `/O2 /Ob1 /Oy /GS /Gy /GF /MT` | https://zlib.net/fossils/zlib-1.2.3.tar.gz |
-| libjpeg | 6b, with `jmemnobs.c` | `/O2 /Ob1 /Oy /GS /Gy /GF /MT` | https://www.ijg.org/files/jpegsrc.v6b.tar.gz |
-| expat | 1.95.7: wide characters, DTD and namespaces on | `/O2 /Ob1 /Oy /GS /Gy /GF /MT` | https://sourceforge.net/projects/expat/files/expat/1.95.7/ |
-| TinyXML (the game's own copy) | 2.5.3, without STL | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | https://sourceforge.net/projects/tinyxml/files/tinyxml/2.5.3/ |
-| TinyXML (inside NxuStream) | 2.4.3, without STL (bundled in PhysX 2.8.1 `NxuStream2`) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | https://sourceforge.net/projects/tinyxml/files/tinyxml/2.4.3/ |
-| Logitech EZ LCD | Monochrome G-series SDK (`ezlcd-g15ping`, `UNICODE`) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | See `docs/third_party_builds.md` |
+| zlib | 1.2.3, without the gz* layer | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | https://zlib.net/fossils/zlib-1.2.3.tar.gz |
+| libjpeg | 6b, with `jmemnobs.c` (C++ front-end, `extern "C"`) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | https://www.ijg.org/files/jpegsrc.v6b.tar.gz |
+| expat | 1.95.7: wide characters, DTD and namespaces on (C++ front-end, `extern "C"`) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | https://github.com/libexpat/libexpat/releases/download/R_1_95_7/expat-1.95.7.tar.gz |
+| TinyXML (the game's own copy) | 2.5.3, without STL (`/DNDEBUG`) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | https://downloads.sourceforge.net/project/tinyxml/tinyxml/2.5.3/tinyxml_2_5_3.zip |
+| TinyXML (inside NxuStream) | 2.4.3, without STL (bundled in PhysX 2.8.1 `NxuStream2`, `/DNDEBUG`) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | Bundled in PhysX 2.8.1 SDK |
+| Logitech EZ LCD | Monochrome G-series SDK (`ezlcd-g15ping`, `UNICODE`) | `/O2 /Oy /GS /EHa /Gy /GF /MT /GR` | See `BUILD.md` §4 |
 
 ### Per-library compiler switches for closed-source middleware & CRT (binary-fingerprinted)
 

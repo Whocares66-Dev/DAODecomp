@@ -4,7 +4,7 @@ libraries and the NVIDIA PhysX SDK 2.8.1. Nothing is installed; everything lands
 
 usage: python tools/third_party/fetch_toolchain_extras.py [--only kb971090|kb2538218|physx281|psdk2003sp1]
 
-Each download is checked against the sha256 recorded here (docs/third_party_builds.md has the same table and what
+Each download is checked against the sha256 recorded here (BUILD.md §2 has the same table and what
 each item was shown to do). Needs curl and 7z on PATH; the PhysX MSI is unpacked with `msiexec /a` (an administrative
 image: files only, no install), after its Authenticode signature is checked (NVIDIA Corporation).
 """
