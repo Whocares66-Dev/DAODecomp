@@ -13,10 +13,10 @@ class UnequipItemMessage : public Messages::GameMessage
     virtual void vf0C();
     virtual void Read(void *stream);
     virtual void *GetName();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
+    virtual void vf20(int, int);
+    virtual void vf24(int, int, int, int);
+    virtual void vf28(int, int);
+    virtual void vf2C(int);
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

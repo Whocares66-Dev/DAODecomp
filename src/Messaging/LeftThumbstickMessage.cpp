@@ -10,10 +10,9 @@
 // FUNCTION: 0x007753F0
 void *LeftThumbstickMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((LeftThumbstickMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        LeftThumbstickMessage::GetType::s_guard = LeftThumbstickMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
@@ -49,10 +48,9 @@ void LeftThumbstickMessage::InitType()
 // FUNCTION: 0x00775490
 void *RightThumbstickMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((RightThumbstickMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        RightThumbstickMessage::GetType::s_guard = RightThumbstickMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

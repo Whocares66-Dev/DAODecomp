@@ -9,7 +9,7 @@ namespace Fesl
 {
 
 struct FeslAriesPacket;
-class FeslUnknown_00432A00;
+class ConnectionState10;
 
 // 0x00424420 constructs the tag packet and its leading value subobject.
 // 0x00424F10 allocates the 0x40-byte packet plus its text.
@@ -138,7 +138,7 @@ class TxnPacket
 
   private:
     friend class ::TransactorImpl;     // 0x00430D70 fills a reply packet's fields directly
-    friend class FeslUnknown_00432A00; // 0x00434530 measures `data` directly (the accessor schedules differently)
+    friend class ConnectionState10; // 0x00434530 measures `data` directly (the accessor schedules differently)
     friend unsigned char FUN_004208C0(FeslAriesPacket *out,
                                       TxnPacket *source); // 0x004208C0
 

@@ -143,8 +143,7 @@ class IRoomLayout
     float rotationX, rotationY, rotationZ, rotationW; // +0x30..0x3C: placement quaternion from RML field 5
     Math::Vector4f dynShadowDirection;                // +0x40 (structs.csv: 0x005D3A75 16-byte copy in
                                                       // CRoom::LoadRml; constructor 0x00A294B7..0x00A294CC)
-    float fogColorRed, fogColorGreen, fogColorBlue;   // +0x50..0x58: SetFogColor, initially white
-    char pad_005C[4];                                 // +0x5C
+    Math::Vector4f fogColor;                          // +0x50: SetFogColor 0x005CE3A0, initially white
     float fogMaxDistance;                             // +0x60: stored from 0x00AFFDF8 (0x00A294E2); read by
                                                       // slot 13
     float fogMinDistance;                             // +0x64: SetFogMinDistance 0x005CE334 fstp [ecx+0x64]

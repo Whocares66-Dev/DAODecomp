@@ -1,9 +1,9 @@
 // FLAGS: /O2 /Ob2 /Oy /GS /EHsc /Gy /GF /MT /GR-
 #include <EASTL/internal/fixed_pool.h>
-#include "Fesl/FeslUnknown_0041CE70.h"
+#include "Fesl/ContainerAllocator.h"
 
 // The container allocator's named constructor stores nothing; the pool constructors below inline it (/Ob2).
-Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const char *name)
+Fesl::ContainerAllocator::ContainerAllocator(const char *name)
 {
 }
 
@@ -29,10 +29,10 @@ void eastl::fixed_pool_base::init(void *pMemory, size_t memorySize, size_t nodeS
 }
 
 // The node pool of ServiceHubImpl's registration map (32 nodes of 0x1C bytes, overflowing to the FESL allocator).
-typedef eastl::fixed_node_pool<0x1C, 32, 4, 0, true, Fesl::FeslUnknown_0041CE70> RegistrationPool;
+typedef eastl::fixed_node_pool<0x1C, 32, 4, 0, true, Fesl::ContainerAllocator> RegistrationPool;
 
-// FUNCTION: 0x004258F0 eastl::fixed_node_pool<28,32,4,0,1,Fesl::FeslUnknown_0041CE70>::fixed_node_pool
+// FUNCTION: 0x004258F0 eastl::fixed_node_pool<28,32,4,0,1,Fesl::ContainerAllocator>::fixed_node_pool
 template RegistrationPool::fixed_node_pool(void *pNodeBuffer);
 
-// FUNCTION: 0x00421500 eastl::fixed_node_pool<28,32,4,0,1,Fesl::FeslUnknown_0041CE70>::fixed_node_pool
+// FUNCTION: 0x00421500 eastl::fixed_node_pool<28,32,4,0,1,Fesl::ContainerAllocator>::fixed_node_pool
 template RegistrationPool::fixed_node_pool(const RegistrationPool &x);

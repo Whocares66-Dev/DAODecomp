@@ -17,5 +17,5 @@ int FUN_004372D0(Fesl::FeslUnknown_00436F10 *left, Fesl::FeslUnknown_00436F10 *r
             return -1;
         return !(*left->GetDate() == *right->GetDate());
     }
-    return _stricmp(left->GetText(), right->GetText());
+    return _stricmp(left->GetName(), right->GetName());
 }

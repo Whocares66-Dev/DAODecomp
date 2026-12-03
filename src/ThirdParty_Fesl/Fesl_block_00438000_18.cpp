@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 struct FeslState
 {
     virtual void f0();
@@ -41,7 +42,6 @@ struct FeslObject
     char unk04[0x74];
     int unk78;
 };
-extern FeslManager *DAT_00C1D9E4;
 FeslState *FUN_0041E260();
 
 struct FeslNode
@@ -89,7 +89,7 @@ bool __fastcall FUN_0043A370(FeslObject *self, void *, int a, char *b, int c)
     }
 success: {
     *b = 0;
-    FeslRegistry *registry = DAT_00C1D9E4->f15();
+    FeslRegistry *registry = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->f15();
     FeslContainer *container = registry->FUN_00439C00(self->unk04);
     if (container)
     {

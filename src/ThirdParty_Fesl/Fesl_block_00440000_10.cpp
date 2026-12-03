@@ -1,9 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR
+#include "ServiceHubImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include <string.h>
 #include <stddef.h>
 #include <Fesl/Allocator.h>
+#include <EASTL/string.h>
 
 class Fesl::TxnPacket;
 class FeslChunkFlag
@@ -27,8 +29,7 @@ struct FeslAllocator
     void FUN_0041CEC0(void *, int);
 };
 
-extern char DAT_00C1DA14[], DAT_00C1DA15[];
-extern char *PTR_s_display_name_00bf1e14;
+extern const char *DAT_00BF1E14;
 
 struct Range
 {
@@ -152,7 +153,6 @@ struct Manager
     virtual void v23();
     virtual Service *service();
 };
-extern Manager *DAT_00C1D9E4;
 
 struct FeslContext;
 #pragma pointers_to_members(full_generality, multiple_inheritance)
@@ -199,8 +199,8 @@ __forceinline void initRange(Range &r, const char *s, FeslAllocName &a, bool cle
     }
     else
     {
-        r.last = DAT_00C1DA14;
-        r.end = DAT_00C1DA15;
+        r.last = reinterpret_cast<char *>(&eastl::gEmptyString);
+        r.end = (reinterpret_cast<char *>(&eastl::gEmptyString) + 1);
     }
     r.first = r.last;
     char *p = r.first;
@@ -283,7 +283,7 @@ void FeslContext::FUN_00441B90(Fesl::TxnPacket *input, int unused)
             count = info.Enum().count();
             while (info.Enum().next(&count, value, 32))
                 lookup->FUN_0043C1F0(value, attribute);
-            lookup->FUN_00439950(PTR_s_display_name_00bf1e14, attribute, 32);
+            lookup->FUN_00439950(const_cast<char *>(DAT_00BF1E14), attribute, 32);
             Range text;
             initRange(text, attribute, tmps.b, false);
             FeslStringNode *head = list;
@@ -309,10 +309,10 @@ void FeslContext::FUN_00441B90(Fesl::TxnPacket *input, int unused)
         FUN_00440600(&out, &count);
         FeslFields fields;
         fields.FUN_00424420();
-        Service *firstService = DAT_00C1D9E4->service();
+        Service *firstService = reinterpret_cast<Manager *>(DAT_00C1D9E4)->service();
         firstService->submit(&fields, out, count, 0);
         MemberCallback callback = &FeslContext::FUN_00441450;
-        Service *service = DAT_00C1D9E4->service();
+        Service *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->service();
         service->request()->FUN_00433700(&fields, this, callback, 0, 10000);
         Fesl::Allocator::GetInstance()->vf08_Free(out, 2);
         fields.FUN_004244C0();
@@ -322,7 +322,7 @@ void FeslContext::FUN_00441B90(Fesl::TxnPacket *input, int unused)
     {
         status = 5;
         unsigned code = input->GetStatus();
-        Fesl::AchievementManagerImpl *errors = DAT_00C1D9E4->errors();
+        Fesl::AchievementManagerImpl *errors = reinterpret_cast<Manager *>(DAT_00C1D9E4)->errors();
         error = errors->FUN_00437650(code);
     }
 }

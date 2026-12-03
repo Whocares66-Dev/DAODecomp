@@ -43,7 +43,7 @@ class Mesh : public Multithreading::SynchSafePointerList<Mesh>, public Graphics:
     int vertexByteSize;
     int indexByteSize;
     int unk50[2];
-    ECBase::ECDynArray<unsigned int> field58; // +0x58
+    ECBase::ECDynArray<MeshChunk *> secondChunks; // +0x58 (searched by FindChunk after chunks)
     int unk68[3];
 };
 } // namespace GraphicsStructures

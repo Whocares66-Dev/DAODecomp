@@ -5,7 +5,7 @@
 #include <math.h>
 #include "dao_vc8_intrin.h"
 
-double g_secondsPerAnimationFrame = 0.033333335f;
+extern const double g_secondsPerAnimationFrame = 0.033333335f;
 
 static __forceinline bool HasClip(PartLookAtController &part, const ECBase::ECString &name)
 {

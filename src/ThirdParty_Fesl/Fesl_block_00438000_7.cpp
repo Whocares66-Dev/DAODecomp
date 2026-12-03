@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslDate.h"
 #include <EASTL/allocator.h>
 
@@ -86,7 +87,6 @@ struct Manager
     virtual void f38();
     virtual Service *f3c();
 };
-extern Manager *DAT_00C1D9E4;
 struct Fesl4387Object
 {
     int pad0;
@@ -133,7 +133,7 @@ Fesl4387FeslB::Fesl4387FeslB(int)
 // FUNCTION: 0x0043A470
 void __fastcall FUN_0043A470(Fesl4387Object *self, void *, int index)
 {
-    Service *service = DAT_00C1D9E4->f3c();
+    Service *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->f3c();
     Fesl4387Result *result = service->FUN_00439C00(self->unk04);
     if (index >= 0 && index < result->last - result->first)
         self->unk78 = index;

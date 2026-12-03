@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/ConnectionManagerImpl.h"
+#include "ServiceHubImpl.h"
 #include <intrin.h>
 #include "Stub.h"
 #include <string.h>
@@ -19,8 +21,6 @@ class FeslContainer
   public:
     void Remove(int);
 };
-extern Fesl4403Obj *DAT_00C1D9E4;
-extern FeslContainer *DAT_00C1DA20;
 void __stdcall FUN_0041CEC0(void *, int);
 struct FeslRecord
 {
@@ -390,8 +390,8 @@ struct Fesl4403Pair
 // FUNCTION: 0x00440450
 ReceiverForVtable<DAT_00AE57B0>::~ReceiverForVtable() throw()
 {
-    DAT_00C1D9E4->Remove((int)(ReceiverForVtable<DAT_00AE1A8C> *)this);
-    DAT_00C1DA20->Remove((int)(ReceiverForVtable<DAT_00AE199C> *)this);
+    reinterpret_cast<Fesl4403Obj *>(DAT_00C1D9E4)->Remove((int)(ReceiverForVtable<DAT_00AE1A8C> *)this);
+    reinterpret_cast<FeslContainer *>(DAT_00C1DA20)->Remove((int)(ReceiverForVtable<DAT_00AE199C> *)this);
     unk38 = 0;
     unk3C = 0;
     unk40 = 0;

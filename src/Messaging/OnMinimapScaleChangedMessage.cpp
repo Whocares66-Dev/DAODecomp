@@ -8,10 +8,9 @@ unsigned int OnMinimapScaleChangedMessage::GetType::s_guard;
 // FUNCTION: 0x0067A570
 void *OnMinimapScaleChangedMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((OnMinimapScaleChangedMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        OnMinimapScaleChangedMessage::GetType::s_guard = OnMinimapScaleChangedMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

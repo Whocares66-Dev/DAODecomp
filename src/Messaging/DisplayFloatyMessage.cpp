@@ -19,15 +19,13 @@ DisplayFloatyMessage::DisplayFloatyMessage(int object, const ECBase::ECString &t
 // FUNCTION: 0x0064F650
 void *DisplayFloatyMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((DisplayFloatyMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        DisplayFloatyMessage::GetType::s_guard = DisplayFloatyMessage::GetType::s_guard | 1;
         {
-            static unsigned int s_guard;
-            if ((s_guard & 1) == 0)
+            if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
             {
-                s_guard = s_guard | 1;
+                Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
                 Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
             }
         }

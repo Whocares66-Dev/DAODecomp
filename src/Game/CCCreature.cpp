@@ -259,7 +259,7 @@ class SoundPlayParams;
 
 extern CRules *g_rules;
 
-float g_defaultCreatureHeight = 1.75f;
+extern const float g_defaultCreatureHeight;
 
 // The node name is the caller's temporary, built before the lookup's receiver.
 static __forceinline GraphicsStructures::ObjectNode *FindNodeNamed(Graphics::IAnimatable *animatable,
@@ -268,7 +268,7 @@ static __forceinline GraphicsStructures::ObjectNode *FindNodeNamed(Graphics::IAn
     return animatable->FindNodeByName(&name);
 }
 
-extern float g_defaultCreatureHeight;
+extern const float g_defaultCreatureHeight;
 
 // Each bone name is the caller's temporary (no /GS buffer cookie).
 static __forceinline GraphicsStructures::ObjectNode *FindBoneNamed(Graphics::IAnimatable *skeleton,
@@ -1834,7 +1834,7 @@ void CCCreature::SetEffectsActive(bool run)
 // FUNCTION: 0x006A1730
 void CCCreature::CreateCoarseSelectionActor()
 {
-    static const wchar_t s_actorName[] = L"CoarseSelectionActor";
+    static wchar_t s_actorName[] = L"CoarseSelectionActor";
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
@@ -6062,7 +6062,7 @@ bool CCCreature::IsPerceivingHostiles()
 void CCCreature::CreateMeleeRings()
 {
     static float s_meleeRingOffsetLimit = 0.5f;
-    static unsigned int s_ringTableIds[9] = {125, 126, 127, 128, 129, 130, 131, 132, 133};
+    static const unsigned int s_ringTableIds[9] = {125, 126, 127, 128, 129, 130, 131, 132, 133};
     CCCreature *volatile self = this;
     unsigned int i;
     MeleeRings *rings = &meleeRings;
@@ -9397,6 +9397,19 @@ Messages::ClassInfo *CCCreature::GetClassInfo()
     return StaticClassInfo();
 }
 
+// SEffectsHolder's slot 14 (this is the SEffectsHolder at +0x70).
+// FUNCTION: 0x006BA790
+void CCCreature::SEffectsHolder_SetControllerInteractionCount(unsigned char count)
+{
+    SetControllerInteractionCount(count);
+}
+
+// ItemPossessor's slot 5: the body the exe shares at 0x007EBCF0 (Store's).
+unsigned int CCCreature::GetOwnerId()
+{
+    return CGameObject_data.Get();
+}
+
 // FUNCTION: 0x006BA800
 ItemLocation *CCCreature::GetItemLocation()
 {
@@ -10557,6 +10570,10 @@ void CCCreature::ForScript_RemoveItemProperty(CCItem *self, unsigned int propert
 #include "CCCreature.h"
 #include "CastRecord.h"
 #include "MovementAnimController.h"
+extern const float DAT_00B0F284;
+extern const double DAT_00B0FED8;
+extern const float DAT_00B0F280;
+extern const double DAT_00B0FEE0;
 
 // FUNCTION: 0x006C0BF0
 bool CCCreature::OnAnimationEvent(void *animationEvent, bool skip)
@@ -11456,14 +11473,10 @@ void CCCreature::CreatePhysicsController(float a, float b)
     float radius = appearance->radius;
     if (IsActivePartyMember())
     {
-        static double s_minHeightLimit = 1.426f;
-        static float s_minHeight = 1.426f;
-        static double s_minRadiusLimit = 0.35f;
-        static float s_minRadius = 0.35f;
-        if (height < s_minHeightLimit)
-            height = s_minHeight;
-        if (radius < s_minRadiusLimit)
-            radius = s_minRadius;
+        if (height < DAT_00B0FEE0)
+            height = DAT_00B0F280;
+        if (radius < DAT_00B0FED8)
+            radius = DAT_00B0F284;
     }
     float body = (float)(radius * 0.6000000238418579);
     float slope = (float)cos(1.0471967458724976) + 1e-06f;
@@ -11656,7 +11669,13 @@ void CCCreature::UpdatePerception()
 extern const unsigned int DAT_00AF0468;
 
 template <>
-CCCreature::SoundSetMap::size_type CCCreature::SoundSetMap::_Mybase::count(const ECBase::ECString &key) const;
+CCCreature::SoundSetMap::iterator CCCreature::SoundSetMap::_Mybase::lower_bound(const ECBase::ECString &key);
+
+// FUNCTION: 0x005066E0 CCCreature::SoundSetData::Contains
+bool CCCreature::SoundSetData::Contains(const ECBase::ECString &key)
+{
+    return !map.empty() && map.find(key) != map.end();
+}
 
 // FUNCTION: 0x006BD0E0
 void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
@@ -11702,7 +11721,7 @@ void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
                     if (hasEntry)
                     {
                         ECBase::ECString fxe = ECBase::ECString(static_cast<long>(entryId), 0) + L"_m.fxe";
-                        if (static_cast<unsigned char>(soundSetData.map.count(fxe)) == 0)
+                        if (!soundSetData.Contains(fxe))
                         {
                             Resources res = Resources::FindNoWait(&fxe, DAT_00AF0468);
                             if (res.State() != 3)
@@ -11969,19 +11988,19 @@ void CCCreature::UpdateTerrainTilt()
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-void SwitchWeaponSetMessage::vf1C()
+void SwitchWeaponSetMessage::vf1C(int, int)
 {
 }
 
-void SwitchWeaponSetMessage::vf20()
+void SwitchWeaponSetMessage::vf20(int, int, int, int)
 {
 }
 
-void SwitchWeaponSetMessage::vf24()
+void SwitchWeaponSetMessage::vf24(int, int)
 {
 }
 
-void SwitchWeaponSetMessage::vf28()
+void SwitchWeaponSetMessage::vf28(int)
 {
 }
 ECBase::ECString CCCreature::s_tintMaskColoursParamName(L"mml_vTintMaskColours");

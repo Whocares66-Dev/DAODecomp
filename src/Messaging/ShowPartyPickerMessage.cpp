@@ -8,10 +8,9 @@ unsigned int ShowPartyPickerMessage::GetType::s_guard;
 // FUNCTION: 0x0064DEA0
 void *ShowPartyPickerMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((ShowPartyPickerMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        ShowPartyPickerMessage::GetType::s_guard = ShowPartyPickerMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

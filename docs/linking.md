@@ -17,7 +17,45 @@ program.
    for byte with `DAOrigins.exe`. Missing callees stay opaque (`/FORCE:MULTIPLE /FORCE:UNRESOLVED`): the image is a
    measurement, not a program.
 
-Reported classes: identical, equivalent (registered NONMATCHING), differs, unresolved symbols, duplicate symbols.
+Reported classes: identical, equivalent (registered NONMATCHING), differs, unresolved symbols, duplicate symbols, name
+splits, unproven references, type mismatches.
+
+### Name splits: one exe address, one name
+
+Renaming every bound reference to `__dao_<address>` makes two different declarations of one thing link as one: a global
+declared with different types in two files (`ECDynArray<int>::s_default` beside `ECDynArray<unsigned int>::s_default`
+for one exe variable), a call to a wrongly named or mistyped function, a placeholder or stand-in struct beside the real
+class. In a real link they are two symbols: a second copy of a variable, or a call that reaches the exe's code.
+`tools/link/name_splits.py`, run by `measure_link.py` before the link, collects for every exe address the decorated
+names our objects use for it (each object's learned bindings, the measuring link's bindings, the annotated definitions)
+and reports, in `build/link/plain/name_splits.json` and as `name_splits N` in the summary line:
+
+- **several names** for one address. Allowed only on evidence: code the linker folded (`/OPT:ICF`: each name is the
+  address library's name there or one `folds.csv` lists for it, template arguments aside; or the library names it
+  `Stub::`; or the exe's vftables use it in several slots; or our definitions of all the names are identical as the
+  linker compares them: bytes and relocation targets), pooled read-only constants (`??_C@` string literals, `__real@`,
+  `__xmm@`, `$SG`, identical vbtables `??_8`) and a function's exception tables. Never two declarations of one function
+  (the same qualified name with other parameter, return or access decoration), never a writable variable (`.data`,
+  `.bss`, `.tls`);
+- **undefined name**: a name bound to the address that no object or library defines while another name for it is
+  defined (the reference reaches the exe's copy, not ours);
+- **several addresses**: a writable variable's name bound to more than one exe address (one variable of ours standing
+  for several per-unit statics or template statics of the exe).
+
+The same tool checks the bindings themselves (one wrong address needs no split):
+
+- **unproven_refs**: names our objects reference that no object or library defines (the custom exe resolves them to
+  exe addresses), bound without proof: by the address library's name only, a parameter-shape guess, or a placeholder
+  name. A name is proven when some object's matched function relocates to it (daocheck's learned bindings);
+- **type_mismatches**: bindings wrong by construction: a function name bound to data, a data name bound to code, or a
+  declaration that pops another number of argument bytes than the exe function's `ret N` (`_f@N`, `__thiscall` and
+  `__stdcall` parameter bytes, `__cdecl` 0; a `static` member declared `__thiscall` takes its first argument in ecx).
+
+`lint.py --strict` fails when any of the three counts exceeds `dev/name-splits-baseline.json`; `python
+tools/link/name_splits.py --check` does the same alone, `--update` lowers the baseline after a fix (it refuses a higher
+count), `--tsv FILE` lists every split with its names and the files using each (`<stem>.unproven.tsv` and
+`<stem>.types.tsv` beside it). Fix the declaration (the real type, the real name, the one owning
+definition); a fold the address library does not know yet goes to `folds.csv` through its owner.
 
 ### Recurring link errors
 
