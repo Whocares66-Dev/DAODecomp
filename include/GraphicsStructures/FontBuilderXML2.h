@@ -2,8 +2,6 @@
 #include "XMLParser2/IBuilder.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
-template <> std::basic_string<wchar_t>::basic_string(const wchar_t *);
-template <> std::basic_string<wchar_t>::~basic_string();
 namespace GraphicsStructures
 {
 class Font;

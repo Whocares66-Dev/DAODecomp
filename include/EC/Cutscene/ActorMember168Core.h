@@ -54,9 +54,6 @@ typedef char EC__Cutscene__ActorMember168Core_off_bucketCount
 // body when ActorMember168 passes its empty comparator and allocator values.
 typedef EC::Cutscene::ActorMember168Core::EntryList ActorLookupList;
 typedef EC::Cutscene::ActorMember168Core::BucketList ActorLookupBuckets;
-template <> ActorLookupList::_Nodeptr ActorLookupList::_Buynode();
-template <> void ActorLookupList::clear();
-template <> void ActorLookupBuckets::_Construct_n(size_type, const value_type &);
 
 __declspec(noinline) inline EC::Cutscene::ActorMember168Core::ActorMember168Core(
     const Compare &compare, const EntryList::allocator_type &allocator)

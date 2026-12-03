@@ -1,8 +1,6 @@
 #include <Gff4/BlockRef.h>
 #include <ECBase/ECDynArray.h>
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int count);
-template <> std::vector<unsigned int>::iterator std::vector<unsigned int>::insert(iterator, const unsigned int &);
-template <> void std::vector<unsigned int>::_Tidy() throw();
+template __declspec(noinline) void std::vector<unsigned int>::_Tidy() throw();
 template <> inline std::vector<unsigned int>::~vector() throw()
 {
     _Tidy();
@@ -27,7 +25,7 @@ template __forceinline void std::vector<unsigned int>::push_back(const unsigned 
 #include <Gff4/TemplateView.h>
 #include <string.h>
 
-template <> void std::vector<PartyMemberApproval *>::_Tidy();
+template __declspec(noinline) void std::vector<PartyMemberApproval *>::_Tidy();
 template <> inline ECBase::ECDynArray<PartyMemberApproval *>::~ECDynArray()
 {
 }

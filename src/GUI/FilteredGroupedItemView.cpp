@@ -33,8 +33,7 @@ typedef FilteredGroupedItemView::Entry ItemViewEntry;
 typedef Map<int, ItemFilter *>::Tree FilterEntries;
 typedef FilterEntries::_Mybase FilterTree;
 
-template <> ItemFilter *&FilterEntries::operator[](const int &);
-template <> void FilterTree::clear();
+template __declspec(noinline) void FilterTree::clear();
 template __declspec(noinline) FilterTree::iterator FilterTree::erase(FilterTree::iterator, FilterTree::iterator);
 
 // FUNCTION: 0x007F8E70 std::vector<FilteredGroupedItemView::Entry>::_Destroy

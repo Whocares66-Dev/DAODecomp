@@ -21,9 +21,6 @@ template <> __forceinline FxArray<FxFaceGraphNodeGroup>::FxArray(unsigned length
     count = 0;
 }
 
-template <> FxArray<FxFaceGraphNodeHashEntry>::FxArray();
-template <> void FxArray<FxFaceGraphNode *>::Reserve(unsigned length); // 0x00A10B20
-
 void DestroyNodeGroups(FxFaceGraphNodeGroup *first, FxFaceGraphNodeGroup *last);
 
 template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray()

@@ -1,8 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxASString.h"
-// GASStringManager::StringSet (GASStringNodeHash): inserts a node with its
-// hash. The one-argument add is a function of its own.
-template <> template <> void GASStringNodeHash::base_class::add<GASStringNode *>(GASStringNode *const &);
 
 bool operator==(GASStringNode *node, const GASStringKey &key);
 

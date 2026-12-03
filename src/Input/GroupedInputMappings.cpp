@@ -470,9 +470,6 @@ static __forceinline void RegisterNamedMember(SmartData::IAttribute *owner, void
     owner->SetMemberName(&name, crc);
 }
 
-// out of line in the exe (0x008940D0)
-template <> ECBase::ECDynArray<Eclipse::GroupedInputMappings::Mapping>::ECDynArray(unsigned int count);
-
 // FUNCTION: 0x00894140
 Eclipse::GroupedInputMappings::GroupedInputs::GroupedInputs(const ECBase::ECString &p, LocString *text, bool valid,
                                                             bool hidden)
@@ -506,10 +503,6 @@ Eclipse::GroupedInputMappings::~GroupedInputMappings()
     attrMap.GetValueAddress()->clear();
     actions.DeleteAll(false);
 }
-
-// From src/Input/0x00895330_Eclipse_GroupedInputMappings_GroupedInputMappings.cpp
-// out of line in the exe (0x0040D610, folded with <unsigned int>)
-template <> ECBase::ECDynArray<Eclipse::GroupedInputMappings::GroupedInputs *>::ECDynArray(unsigned int count);
 
 // FUNCTION: 0x00895330
 Eclipse::GroupedInputMappings::GroupedInputMappings()

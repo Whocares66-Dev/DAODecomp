@@ -18,7 +18,6 @@ class IRenderableNode;
 #include "Quaternion.h"
 #include <string>
 
-template <> std::basic_string<wchar_t>::basic_string();  // 0x004C0D90, out of line
 template <> std::basic_string<wchar_t>::~basic_string(); // 0x004C0DB0
 
 namespace GraphicsStructures
@@ -47,7 +46,6 @@ struct EmitterAttachmentShape
     bool useNormalForVelocity; // +0x9
 };
 } // namespace GraphicsStructures
-template <> ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray(unsigned int); // 0x00541A10
 namespace GraphicsStructures
 {
 

@@ -65,13 +65,11 @@ static __forceinline void SetNamedAnimation(AnimBase *self, int animId, float bl
     self->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, (void *)&name, (void *)&treeName, true);
 }
 
-template <> void std::vector<Math::Float4>::push_back(const Math::Float4 &value);
+template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
-template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+template __declspec(noinline) std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
 
-template <> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
-
-template <> std::vector<TintBlock>::size_type std::vector<TintBlock>::size() const;
+template __declspec(noinline) std::vector<TintBlock>::size_type std::vector<TintBlock>::size() const;
 
 static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name,
                                           ECBase::ECDynArray<Math::Float4> *values)
@@ -137,12 +135,16 @@ static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wcha
 
 #include "Vec4Vector.h"
 
-template __declspec(noinline) void std::_Tree<std::_Tmap_traits<
-    int, AnimClip *, std::less<int>, std::allocator<std::pair<const int, AnimClip *> >, false> >::clear();
+namespace std
+{
+template __declspec(noinline)
+void _Tree<_Tmap_traits<int, AnimClip *, less<int>, allocator<pair<const int, AnimClip *> >, false> >::clear();
 
-template <> void std::_Tree<std::_Tmap_traits<
-    int, AnimBase::ClipEventsEntry *, std::less<int>,
-    std::allocator<std::pair<const int, AnimBase::ClipEventsEntry *> >, false> >::clear();
+template __declspec(noinline) 
+void _Tree<_Tmap_traits<int, AnimBase::ClipEventsEntry *, less<int>,
+                        allocator<pair<const int, AnimBase::ClipEventsEntry *> >, false> >::clear();
+
+} // namespace std
 
 // From src/Animation/0x00A5C7F0_AnimBase_AddModelToScene.cpp
 // FUNCTION: 0x00A5C7F0
@@ -2751,17 +2753,6 @@ bool AnimBase::RemoveTree(void *tree, unsigned int flags)
     }
     return result;
 }
-
-template <> void WStringMap<void *>::Map::_Mybase::const_iterator::_Inc();
-
-template <>
-WStringMap<void *>::Map::_Mybase::iterator WStringMap<void *>::Map::_Mybase::erase(
-    WStringMap<void *>::Map::_Mybase::iterator);
-
-template <>
-std::multimap<ECBase::ECString, void *>::_Mybase::iterator std::multimap<ECBase::ECString, void *>::_Mybase::erase(
-    std::multimap<ECBase::ECString, void *>::_Mybase::iterator,
-    std::multimap<ECBase::ECString, void *>::_Mybase::iterator);
 
 // FUNCTION: 0x00A62300
 AnimBase::~AnimBase()

@@ -9,9 +9,9 @@
 #include "VC8StringOperations.h"
 #include "ECBase/ECDynArray.h"
 
-template <> bool std::vector<unsigned int>::empty() const;
+template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
-template <> void std::vector<unsigned int>::_Tidy() throw();
+template __declspec(noinline) void std::vector<unsigned int>::_Tidy() throw();
 
 template <> __forceinline std::vector<unsigned int>::~vector()
 {

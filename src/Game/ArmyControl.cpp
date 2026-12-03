@@ -36,7 +36,7 @@ extern CRules *g_rules;
 template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 // 0x006FC420: the army list's element access, out of line in the exe
-template <> ArmyInfo *const &ECBase::ECDynArray<ArmyInfo *>::operator[](unsigned int n) const;
+template __declspec(noinline) ArmyInfo *const &ECBase::ECDynArray<ArmyInfo *>::operator[](unsigned int n) const;
 
 // Out of line in the exe (0x00478290, one folded body), its body visible to
 // this unit.
@@ -113,8 +113,6 @@ static __forceinline ArmyInfo *&ArmyListAt(ECBase::ECDynArray<ArmyInfo *> *list,
 #include "Messages/MessageObserver.h"
 #include "Messages/MessageReceiver.h"
 #include <string>
-
-template <> std::basic_string<wchar_t>::~basic_string();
 
 struct SaveTemplate : Gff4::Template
 {

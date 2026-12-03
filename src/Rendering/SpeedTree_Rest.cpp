@@ -192,11 +192,6 @@ void GraphicsStructures::SpeedTreeLibrary::UpdateModels()
     }
 }
 
-template <>
-void std::_Sort<GraphicsStructures::SpeedTreeInstance **, int, SpeedTree::FartherFromPoint>(
-    GraphicsStructures::SpeedTreeInstance **first, GraphicsStructures::SpeedTreeInstance **last, int count,
-    SpeedTree::FartherFromPoint predicate);
-
 namespace SpeedTree
 {
 // FUNCTION: 0x005338B0
@@ -225,8 +220,7 @@ void __fastcall SortInstancesFarToNear(ECBase::ECDynArray<GraphicsStructures::Sp
 #include "Math/Matrix4x4f.h"
 #include "Math/VectorUA4f.h"
 
-template <> ECBase::ECDynArray<Math::VectorUA4f>::ECDynArray(unsigned int count);
-template <> void std::vector<Math::VectorUA4f>::resize(unsigned int count);
+template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(unsigned int count);
 
 namespace SpeedTree
 {

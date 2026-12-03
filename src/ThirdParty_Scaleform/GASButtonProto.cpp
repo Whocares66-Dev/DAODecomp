@@ -3,9 +3,6 @@
 #include "gfx/GASButtonCtorFunction.h"
 
 extern const GASNameFunction DAT_00B4DB6C[];
-template <> GASPrototype<GASButtonObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
-template <>
-void GASPrototype<GASButtonObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 
 // FUNCTION: 0x009722C0
 GASButtonProto::GASButtonProto(GASStringContext *context, GASObject *prototype, const GASFunctionRef &constructor)

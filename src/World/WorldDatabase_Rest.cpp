@@ -10,12 +10,6 @@ typedef stdext::_Hmap_traits<unsigned int, EC::WDObject *, ECBase::ECHashParams<
     WorldObjectHashTraits;
 typedef stdext::_Hash<WorldObjectHashTraits> WorldObjectHash;
 
-// Keep the executable's out-of-line STL calls and inline the vector append.
-template <> void WorldObjectHash::clear();
-template <> WorldObjectHash::size_type WorldObjectHash::erase(const key_type &key);
-template <> std::pair<WorldObjectHash::iterator, bool> WorldObjectHash::insert(const value_type &value);
-template <>
-std::vector<unsigned int>::iterator std::vector<unsigned int>::insert(iterator where, const unsigned int &value);
 template __forceinline void std::vector<unsigned int>::push_back(const unsigned int &value);
 
 // FUNCTION: 0x004C52E0

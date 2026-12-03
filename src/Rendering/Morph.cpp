@@ -32,15 +32,6 @@ template __forceinline ECBase::ECDynArray<Math::Float4>::~ECDynArray();
 
 typedef GraphicsStructures::Morph::TargetMap::Map MorphTargetTable;
 
-template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
-template <> void MorphTargetTable::_Mylist::clear();
-template <>
-MorphTargetTable::_Myvec::iterator MorphTargetTable::_Myvec::erase(MorphTargetTable::_Myvec::iterator,
-                                                                   MorphTargetTable::_Myvec::iterator);
-template <>
-void MorphTargetTable::_Myvec::_Insert_n(MorphTargetTable::_Myvec::iterator, MorphTargetTable::_Myvec::size_type,
-                                         const MorphTargetTable::_Myvec::value_type &);
-
 // The hash reset expands the VC8 bucket assignment into erase and insert.
 template <>
 __forceinline void MorphTargetTable::_Myvec::assign(MorphTargetTable::_Myvec::size_type count,
@@ -56,7 +47,7 @@ __forceinline void MorphTargetTable::_Myvec::assign(MorphTargetTable::_Myvec::si
 template __forceinline void MorphTargetTable::_Mybase::clear();
 
 // The GFF4 templates call the vector cleanup directly.
-template <> __declspec(nothrow) void std::vector<Gff4::Field>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<Gff4::Field>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
 {
 }

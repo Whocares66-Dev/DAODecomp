@@ -5,9 +5,6 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GFxArray.h"
 
-template <> GASPrototype<GASStringObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
-template <>
-void GASPrototype<GASStringObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 extern const GASNameFunction DAT_00C1A8C0[];
 
 // FUNCTION: 0x009B42F0

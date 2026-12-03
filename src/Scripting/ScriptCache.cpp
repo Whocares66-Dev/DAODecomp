@@ -4,10 +4,6 @@
 #undef DAO_ADOPT_AREA_LOAD_TYPES
 
 // The exe keeps push_back out of line for this instantiation (0x005ABD70).
-namespace std
-{
-template <> void vector<Resources, allocator<Resources> >::push_back(const Resources &value);
-}
 extern const unsigned int DAT_00AF0468;
 
 // FUNCTION: 0x00A2EFD0

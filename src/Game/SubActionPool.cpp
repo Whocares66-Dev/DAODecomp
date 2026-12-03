@@ -2,12 +2,8 @@
 #include "GUI/FloatyPool.h"
 #include "SubActionPool.h"
 
-// Called out of line in the exe: push_back 0x006F1340, resize 0x0063D330, and
-// the unsigned vector's size 0x0067D390 (the destructor reads the blocks' count
-// through it).
-template <> void std::vector<void *>::push_back(void *const &value);
-template <> void std::vector<SubAction *>::resize(size_type n);
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template __declspec(noinline) void std::vector<SubAction *>::resize(size_type n);
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 // ~SubActionPool 0x007A7840 tears both arrays down through ECDynArray.h's
 // out-of-line destructor, which folds with vector::_Tidy (0x0046C760, one body
 // across pointer types).

@@ -52,10 +52,6 @@ struct __declspec(align(16)) VectorStorage
     }
 };
 
-template <> std::basic_string<wchar_t>::basic_string();
-template <> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t> &);
-template <> std::basic_string<wchar_t>::~basic_string();
-
 extern const bool DAT_00B59409;
 extern const int DAT_00B5940C;
 

@@ -5,10 +5,6 @@
 #include "Graphics/GraphicsDriver.h"
 #include <vector>
 
-template <>
-std::vector<GraphicsStructures::SpeedTreeInstance *>::iterator std::vector<
-    GraphicsStructures::SpeedTreeInstance *>::begin();
-
 __declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsVisible()
 {
     return visible;

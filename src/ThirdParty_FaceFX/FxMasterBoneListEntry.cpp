@@ -53,9 +53,6 @@ extern FxClass *DAT_00C4BDB0;
 FxClass *FUN_00A150F0();
 FxClass *CreateFxFaceGraphNodeClass();
 
-template <> void FxArray<FxMasterBonePose>::Reserve(unsigned int);
-template <> void FxArray<FxMasterBonePose>::PushBack(const FxMasterBonePose &);
-
 static __forceinline FxClass *BonePoseClass()
 {
     if (!DAT_00C4BDB8)

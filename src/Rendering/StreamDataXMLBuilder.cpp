@@ -19,8 +19,6 @@ void __cdecl FloatsToHalfFloats(unsigned short *, const float *, unsigned int);
 #include "GraphicsStructures/StreamDataXMLBuilder.h"
 
 typedef stdext::hash_map<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > StreamAttrMap;
-template <> ECBase::ECString &StreamAttrMap::operator[](const ECBase::ECString &);
-template <> StreamAttrMap::iterator StreamAttrMap::_Mybase::lower_bound(const ECBase::ECString &);
 
 namespace GraphicsStructures
 {

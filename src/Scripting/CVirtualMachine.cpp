@@ -20,10 +20,6 @@ class CVirtualMachine;
     linker,                                                                                                            \
     "/alternatename:?FUN_00A2DB10@StackValueEntry@@QAEXHPAXPAVCVirtualMachineStack@@@Z=?Init@ScriptStackValue@@QAEXHPAXPAVCVirtualMachineStack@@@Z")
 
-template <> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t> &);
-
-template <> std::basic_string<wchar_t>::~basic_string();
-
 struct WStringBox
 {
     ECBase::ECString str;

@@ -20,9 +20,6 @@ unsigned int __cdecl GetPrimitiveAlignment(unsigned int type);
 unsigned int __cdecl GetPrimitiveSize(unsigned int type);
 } // namespace Gff4
 
-// out of line in the exe (0x004DEC40)
-template <> void std::vector<Gff4::Template>::push_back(const Gff4::Template &value);
-
 extern const unsigned int DAT_00AF0F9C;
 
 namespace
@@ -1134,8 +1131,6 @@ Gff4::Template Gff4::File::MakeSortedStruct(Template def)
     return def;
 }
 
-template <> void std::vector<Gff4::Template>::reserve(size_type);
-
 // The template-array reserve wrapper calls VC8 reserve only above the current count.
 // FUNCTION: 0x004DE870
 template <> inline __declspec(noinline) void ECBase::ECDynArray<Gff4::Template>::ReserveIfAboveSize(unsigned int count)
@@ -1303,3 +1298,7 @@ bool Gff4::File::ConvertToType(Block *block, File *sourceFile, TypeWord target, 
     *out = 0;
     return true;
 }
+
+// FUNCTION: 0x004DE3C0 std::vector<Gff4::Template>::reserve
+
+// FUNCTION: 0x004DEC40 std::vector<Gff4::Template>::push_back

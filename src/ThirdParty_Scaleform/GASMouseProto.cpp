@@ -1,8 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxMouse.h"
 
-template <> GASPrototype<GASMouse>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
-template <> void GASPrototype<GASMouse>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 extern const GASNameFunction DAT_00B52F74[];
 
 // The linker folded this with the identical GASSelectionProto::GlobalCtor (0x009BE430); the exe keeps one copy.

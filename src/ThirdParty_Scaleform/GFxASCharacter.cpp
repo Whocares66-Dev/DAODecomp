@@ -7,7 +7,6 @@
 extern const char *DAT_00C19D48[15];
 
 bool FUN_0097BA20(const GASString &name, GASStringNodeHolder *lowered);
-template <> bool GASStringHash<SByte>::get_CaseCheck(const GASString &key, SByte *value, bool caseSensitive) const;
 
 // FUNCTION: 0x0097ED00
 GFxASCharacter::StandardMember GFxASCharacter::GetStandardMemberConstant(const GASString &name) const

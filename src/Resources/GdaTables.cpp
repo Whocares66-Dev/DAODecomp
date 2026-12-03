@@ -21,10 +21,6 @@ typedef stdext::hash_map<unsigned int, ECBase::ECString> AnimNameMap;
 
 template <> AnimNameMap::size_type AnimNameMap::count(const unsigned int &) const;
 
-template <> ECBase::ECString *ECBase::ECHashMap<unsigned int, ECBase::ECString>::Find(const unsigned int &);
-
-template <> AnimNameMap::iterator AnimNameMap::lower_bound(const unsigned int &);
-
 namespace GdaTables
 {
 extern IdMap<ECBase::ECString> s_animNameById;

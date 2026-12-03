@@ -74,6 +74,5 @@ __forceinline FxArray<FxFaceGraphNodeUserProperty>::FxArray(unsigned length)
 {
 }
 
-template <> FxArray<FxFaceGraphNodeUserProperty>::FxArray(const FxArray &other); // 0x00A1A7D0
 } // namespace Face
 } // namespace OC3Ent

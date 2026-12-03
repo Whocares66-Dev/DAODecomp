@@ -81,8 +81,6 @@ FxClass *CreateFxNamedObjectClass();
 extern FxClass *DAT_00C4BD6C;
 FxClass *CreateFxLinkFnClass();
 
-template <> FxArray<FxLinkFn::Param>::~FxArray();
-
 template <> __declspec(noalias) void FxArray<FxLinkFn *>::PushBack(FxLinkFn *const &);
 
 extern FxClass *DAT_00C4BD74;

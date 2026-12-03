@@ -17,8 +17,6 @@
 
 extern bool DAT_00C4BDE4;
 
-template <> ECBase::PoolCharString &ECBase::PoolCharString::assign(const char *, ECBase::PoolCharString::size_type);
-
 // From src/GUI/0x00A1FA00_Renderer_ScaleformRenderer_BeginFrame.cpp
 // FUNCTION: 0x00A1FA00
 void Renderer::ScaleformRenderer::BeginFrame()

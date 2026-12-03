@@ -5,8 +5,6 @@
 #include "SoundPlayParams.h"
 #include "SoundEventInstance.h"
 
-template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
-
 extern "C" unsigned long __stdcall GetTickCount();
 
 inline SoundPlayParams::SoundPlayParams()

@@ -21,15 +21,6 @@
 #include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/FileAccess.h"
 
-// These VC8 container operations are called out of line in the executable.
-template <> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
-
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &value);
-
-template <>
-EclipsePrivate::CategoryData *&std::map<ECBase::ECString, EclipsePrivate::CategoryData *>::operator[](
-    const ECBase::ECString &key);
-
 extern FMOD::System *g_fmodSystem;
 FMOD::EventSystem *g_fmodEventSystem;
 extern unsigned char g_fmodUp;

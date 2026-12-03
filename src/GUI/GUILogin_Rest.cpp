@@ -55,10 +55,6 @@ Messages::ClassInfo GUI::GUILogin::s_classInfo = {-1, 0};
 #undef GetClassInfo
 #undef RegisterClass
 
-template <>
-void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(
-    size_type count);
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }

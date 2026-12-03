@@ -3,10 +3,6 @@
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GASLoadVarsLoaderCtorFunction.h"
 
-template <> GASPrototype<GASLoadVarsObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
-template <>
-void GASPrototype<GASLoadVarsObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
-
 // FUNCTION: 0x009BC410 GASLoadVarsProto::GlobalCtor
 void GASLoadVarsProto::GlobalCtor(const GASFnCall &call)
 {

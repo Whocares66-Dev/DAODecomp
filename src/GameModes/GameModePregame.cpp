@@ -32,17 +32,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 typedef SmartData::Attribute<ECBase::ECString> CreditEntry;
 typedef ECBase::ECDynArray<CreditEntry> CreditEntries;
 
-// The executable calls these vector operations out of line in this unit.
-template <> void std::vector<CreditEntry>::push_back(const CreditEntry &);
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
-template <> std::vector<AddInRecord>::vector(const std::vector<AddInRecord> &);
 template <> std::vector<AddInRecord>::~vector();
-template <> std::vector<ECBase::ECString>::~vector();
-
-template <> ECBase::ECDynArray<CreditEntry>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
-template <> void CreditEntries::Clear(bool);
-template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
 
 static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECString &from, const ECBase::ECString &to)
 {
@@ -227,8 +217,6 @@ void GameModePregame::Leave(int nextMode)
     DeactivateInputMode(L"GameModePregame");
     GameMode::Leave(nextMode);
 }
-
-template <> void *ECBase::ECDynArray<ECBase::ECString>::At(unsigned int n);
 
 // FUNCTION: 0x0064D050
 bool GameModePregame::HandleMessage_ShowCreditsMessage(ShowCreditsData *message)

@@ -11,9 +11,6 @@
 
 typedef GTL::ghash_set_uncached<void *, GTL::gidentity_hash<void *> > HashSet8;
 
-
-template <> void GASStringHash<SByte>::container::clear();
-
 // From src/ThirdParty_Scaleform/0x00918BE0_FUN_00918BE0.cpp
 // FUNCTION: 0x00918BE0 std::ghash_set::clear
 template void GTL::ghash<GFxResourceId, GFxString>::container::clear();
@@ -67,8 +64,6 @@ class GASEnvironmentAccess : public GASEnvironment
     typedef RecursionGuardHash Hash;
     typedef RecursionDescr Descr;
 };
-
-template <> void GASEnvironmentAccess::Hash::container::set_raw_capacity(size_t);
 
 // GASEnvironment::RecursionGuardHash (ghash_uncached<const void*,
 // RecursionDescr, gidentity_hash<const void*>>): inserts an entry with its

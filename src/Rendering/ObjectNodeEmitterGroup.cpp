@@ -97,10 +97,6 @@ void GraphicsStructures::ObjectNodeEmitterGroup::RenderPasses(void *a, void *pas
     }
 }
 
-template <>
-std::vector<GraphicsStructures::ObjectNodeEmitter *>::iterator std::vector<
-    GraphicsStructures::ObjectNodeEmitter *>::end();
-
 static __forceinline GraphicsStructures::ObjectNodeEmitter **FirstEmitter(
     ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *> &emitters)
 {

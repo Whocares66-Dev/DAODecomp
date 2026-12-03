@@ -6,8 +6,6 @@
 #include "IRoomLayout.h"
 #include "Math/Sphere.h"
 
-template <> std::vector<unsigned>::size_type std::vector<unsigned>::size() const;
-
 extern const unsigned char DAT_00B593FC;
 
 __forceinline Math::Sphere::~Sphere()

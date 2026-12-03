@@ -5,10 +5,7 @@ typedef Math::VectorUA4f Element;
 typedef std::vector<Element> VectorStorage;
 typedef ECBase::ECDynArray<Element> VectorArray;
 
-// VC8 leaves these operations out of line in the vector assignment.
-template <> bool VectorStorage::_Buy(size_type);
-template <> template <> Element *VectorStorage::_Ucopy<Element *>(Element *, Element *, Element *);
-template <> Element *stdext::unchecked_copy(Element *, Element *, Element *);
+template __declspec(noinline) Element *stdext::unchecked_copy(Element *, Element *, Element *);
 
 // FUNCTION: 0x004F2F90 std::vector<Math::VectorUA4f>::clear
 template __declspec(noinline) void VectorStorage::clear();

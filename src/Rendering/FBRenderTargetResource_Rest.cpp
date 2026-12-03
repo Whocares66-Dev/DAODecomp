@@ -12,8 +12,6 @@
 #include "Math/PointUA4f.h"
 #include "WideStringStream.h"
 
-template <> std::wstring std::operator+(const std::wstring &, const wchar_t *);
-
 // The original passes the left operand in ECX and the return buffer on the stack.
 // A VC8 single-inheritance member pointer expresses that convention.
 template <class T> struct LinkedStringOperation
@@ -49,9 +47,6 @@ struct FBTextureParam
 void RemoveAutoClearTarget(void *target);
 
 int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
-
-template <> std::wistream &std::wistream::operator>>(float &);
-template <> std::basic_stringstream<wchar_t>::~basic_stringstream();
 
 namespace Renderer
 {

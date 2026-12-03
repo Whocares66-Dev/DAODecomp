@@ -3,10 +3,6 @@
 #include "Physics/ShapePrototype.h"
 #include "Physics/SphereShapePrototype.h"
 #include "Physics/PhysicsScene.h"
-namespace std
-{
-template <> basic_string<wchar_t> &basic_string<wchar_t>::operator=(const basic_string<wchar_t> &);
-}
 #include "Physics/PhysicsParticleActor.h"
 #include "Physics/RigidBodyPrototype.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"

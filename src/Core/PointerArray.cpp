@@ -3,8 +3,6 @@
 #include "PtrVector.h"
 #include <vector>
 
-template <> void std::vector<void *>::resize(unsigned int, void *);
-
 // FUNCTION: 0x005C8600
 void Core::PointerArray::DeleteAll()
 {

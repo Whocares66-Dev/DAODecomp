@@ -40,13 +40,9 @@ extern CClientExoApp *g_clientExoApp;
 
 extern CRules *g_rules;
 
-template <> void MessageFactoryRegistry::RegisterText<CountIngredientsMessage>(const ECBase::ECString &);
-
-template <> void MessageFactoryRegistry::RegisterText<CraftItemMessage>(const ECBase::ECString &);
-
 // out of line in the exe (folded bodies 0x00640330 and 0x005DE880); OnShow's
 // frame matches only with size's body in this unit
-template <> bool std::vector<SmartData::Attribute<int> >::empty() const;
+template __declspec(noinline) bool std::vector<SmartData::Attribute<int> >::empty() const;
 
 template <>
 __declspec(noinline) inline std::vector<SmartData::Attribute<int> >::size_type std::vector<
@@ -125,14 +121,6 @@ extern CClientOptions *g_ClientOptions;
 
 extern GUI::ScaleformManager *g_scaleformManager;
 
-template <> void std::vector<GUI::HighlightInfo *>::_Tidy() throw();
-
-template <> ECBase::ECDynArray<GUI::HighlightInfo *>::ECDynArray(unsigned int);
-
-template <>
-ECBase::ECDynArray<GUI::HighlightInfo *> &ECBase::ECDynArray<GUI::HighlightInfo *>::operator=(
-    const ECBase::ECDynArray<GUI::HighlightInfo *> &);
-
 namespace CharGen
 {
 extern wchar_t *s_rimNames[2];
@@ -142,8 +130,6 @@ extern unsigned s_rimCount;
 void ReleaseRims();
 
 } // namespace CharGen
-
-template <> void std::vector<GUI::Ingredient *>::push_back(GUI::Ingredient *const &);
 
 // FUNCTION: 0x00725E70
 GUI::Ingredient::Ingredient(const ECBase::ECString &name, int count)

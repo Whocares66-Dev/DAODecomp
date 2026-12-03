@@ -2,7 +2,7 @@
 
 namespace std
 {
-template <> void list<void *>::push_back(void *const &);
+template __declspec(noinline) void list<void *>::push_back(void *const &);
 }
 
 // Proven Actor fields used by this action; the shared owner is still partial.
@@ -25,8 +25,6 @@ extern CRules *g_rules;
 #include "GraphicsStructures/CrustHookMap.h"
 
 typedef std::vector<void *> HookList;
-template <> HookList::const_iterator HookList::begin() const;
-template <> HookList::const_reference HookList::const_iterator::operator*() const;
 namespace EC
 {
 namespace Cutscene

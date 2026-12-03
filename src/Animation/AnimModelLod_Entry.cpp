@@ -11,9 +11,7 @@ inline Resources::~Resources()
 
 extern const unsigned int DAT_00AF0468;
 
-template <> bool std::vector<Resources>::empty() const;
-
-template <> void std::vector<Resources>::push_back(const Resources &value);
+template __declspec(noinline) bool std::vector<Resources>::empty() const;
 
 template __declspec(noinline)
 void std::vector<Multithreading::SynchSafePointer<int> >::push_back(const Multithreading::SynchSafePointer<int> &value);

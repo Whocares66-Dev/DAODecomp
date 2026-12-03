@@ -4,9 +4,6 @@
 #include "ECBase/ECDynArray.h"
 #include "Renderer/IUmbraRenderer.h"
 
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int count);
-template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
-
 namespace Renderer
 {
 class EclipseUmbraScene;

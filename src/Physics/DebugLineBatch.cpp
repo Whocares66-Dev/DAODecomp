@@ -34,8 +34,6 @@ unsigned int __cdecl GetVertexStride(void *elements);
 
 }
 
-template <> void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry &);
-
 // FUNCTION: 0x0053BA00
 void Physics::DebugLineBatch::FillVertexElements(GraphicsStructures::VertexElement *out)
 {

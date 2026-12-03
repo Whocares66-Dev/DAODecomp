@@ -29,6 +29,7 @@ CLASSDEF = re.compile(r'^\s*(?:template\s*<[^>]*>\s*)?(?:class|struct)\s+([A-Za-
 
 
 # a `namespace std { ... }` block holding only `template<>` declarations (members the exe calls out of line, no bodies)
+# or `template __declspec(noinline)` instantiations of them (the same members, defined in the calling unit)
 # is the accepted form, not stand-in machinery
 _STD_BLOCK = re.compile(r'namespace\s+std\s*\{([^{}]*)\}')
 
@@ -40,7 +41,7 @@ def _strip_decl_only_std(text):
         if not joined or not joined.endswith(';'):
             return m.group(0)
         stmts = [s.strip() for s in joined[:-1].split(';')]
-        if stmts and all(re.match(r'^template\s*<\s*>', s) for s in stmts):
+        if stmts and all(re.match(r'^template\s*(<\s*>|__declspec\(noinline\)\s)', s) for s in stmts):
             return ''
         return m.group(0)
     return _STD_BLOCK.sub(keep, text)

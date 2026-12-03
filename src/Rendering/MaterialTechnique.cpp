@@ -9,7 +9,7 @@
 
 namespace std
 {
-template <> basic_string<wchar_t>::basic_string();
+template __declspec(noinline) basic_string<wchar_t>::basic_string();
 
 template <> basic_string<wchar_t>::~basic_string();
 
@@ -29,12 +29,6 @@ __declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graph
 
 #include "Graphics/MaterialLogicBlock.h"
 #include "Stub.h"
-
-namespace std
-{
-template <> void vector<Graphics::MaterialLogicBlock *>::push_back(Graphics::MaterialLogicBlock *const &);
-
-}
 
 extern int g_graphicsDetailLevel;
 

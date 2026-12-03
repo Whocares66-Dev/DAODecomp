@@ -16,10 +16,6 @@
 #include "Physics/RigidBodyPrototype.h"
 #include "Quaternion.h"
 
-template <> __declspec(nothrow) void std::vector<GraphicsStructures::ObjectNodeBlueprint *>::_Tidy();
-
-template <> void std::vector<GraphicsStructures::ModelExport>::_Tidy();
-
 template <> __forceinline ECBase::ECDynArray<GraphicsStructures::ObjectNodeBlueprint *>::~ECDynArray()
 {
 }
@@ -39,14 +35,6 @@ namespace GraphicsStructures
 void __stdcall AddExportBinding(Object *owner, void *source, void *destination, unsigned char size);
 
 }
-
-template <> void std::vector<GraphicsStructures::Object::ExportCopy>::reserve(unsigned int);
-
-template <> void std::vector<GraphicsStructures::Object::ExportCopy>::resize(unsigned int);
-
-template <>
-StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Map::mapped_type &StringMap<
-    GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Map::operator[](const ECBase::ECString &);
 
 // FUNCTION: 0x005B0590
 void GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint(int *a, int *b)

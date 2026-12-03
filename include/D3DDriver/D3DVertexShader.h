@@ -15,7 +15,6 @@ class D3DGraphicsDriver;
 class ShaderConstant;
 } // namespace D3DDriver
 
-template <> ECBase::ECDynArray<D3DDriver::ShaderParameter>::ECDynArray(unsigned int count);
 #ifndef __D3DX9CORE_H__
 struct ID3DXBuffer : IUnknown
 {

@@ -9,16 +9,10 @@
 #include "ECBase/ECString.h"
 #include "GraphicsStructures/PHYBuilder.h"
 
-// Out-of-line vector / ECDynArray / PoolString instantiations called by
-// PHYToXMLBuilder: ECDynArray<void*>: ctor 0x0040D610, _Tidy 0x0046C760,
-// push_back 0x0049D170, resize 0x005AE960 PoolString::resize: 0x004C3F90
-template <> ECBase::ECDynArray<void *>::ECDynArray(unsigned int);
 template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
 template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
 {
 }
-template <> void std::vector<void *>::push_back(void *const &);
-template <> void std::vector<void *>::resize(std::vector<void *>::size_type);
 template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
 namespace GraphicsStructures

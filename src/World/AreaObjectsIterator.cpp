@@ -7,9 +7,8 @@
 #include <vector>
 
 // Out of line in the exe (one folded body each).
-template <> bool std::vector<unsigned int>::empty() const;
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-template <> void std::vector<CCObject *>::push_back(CCObject *const &);
+template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 __declspec(noinline) TargetIterator::TargetIterator(void *searcher)
 {

@@ -16,7 +16,7 @@
 template <> inline __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair() : first(), second()
 {
 }
-template <> std::list<SubAction *>::size_type std::list<SubAction *>::size() const;
+template __declspec(noinline) std::list<SubAction *>::size_type std::list<SubAction *>::size() const;
 
 static __forceinline void AddSaveField(Gff4::Template &tmpl, unsigned int id, unsigned int word)
 {

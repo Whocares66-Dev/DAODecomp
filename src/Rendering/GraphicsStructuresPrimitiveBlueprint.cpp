@@ -17,11 +17,7 @@
 #include "Math/VectorUA4f.h"
 #include "GraphicsStructures/VertexElement.h"
 
-// Out of line in the exe (0x0040AB40, 0x00517700). The chunk vector's insert
-// (0x004AC010, folded with the other pointer vectors') is instantiated in this
-// unit as well, so its body is visible here.
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
-template <>
+template __declspec(noinline) 
 void std::vector<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::push_back(
     const Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &);
 

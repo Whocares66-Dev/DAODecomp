@@ -27,7 +27,7 @@ extern AddInsManager g_addInsManager;
 extern GUI::ScaleformManager *g_scaleformManager;
 void ReplaceDesignerTags(ECBase::ECString *text);
 
-template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type count);
+template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type count);
 
 static __forceinline SmartData::IAttribute *FindAttribute(const char *name)
 {

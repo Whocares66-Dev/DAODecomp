@@ -16,8 +16,6 @@ Messages::ClassInfo GUI::GUILevelUp::s_classInfo = {-1, 0};
 // CharGenSelectLevelupClassMessage's type-init guard (its GetType/InitType,
 // src/Messaging/CharGenSelectLevelupClassMessage.cpp).
 
-template <> void MessageFactoryRegistry::RegisterText<CharGenSelectLevelupClassMessage>(const ECBase::ECString &);
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }

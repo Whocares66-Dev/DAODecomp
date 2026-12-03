@@ -29,7 +29,7 @@ float g_binkTargetWidth;
 float g_binkTargetHeight;
 
 // out of line in this unit (0x004D7340)
-template <> void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
+template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
 
 struct BinkVertex
 {

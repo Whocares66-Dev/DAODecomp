@@ -2,10 +2,7 @@
 #include <vector>
 #include "MapLocationConnection.h"
 
-template <> void std::vector<unsigned int>::_Tidy() throw();
-template <> std::vector<unsigned int>::vector(unsigned int);
 template <> void std::vector<unsigned int>::resize(unsigned int);
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
 
 #include "ECBase/ECDynArray.h"
 

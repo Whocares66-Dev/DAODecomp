@@ -6,7 +6,7 @@
 extern CClientExoApp *g_clientExoApp;
 using Math::Vector4f;
 // The list-size accessor is out of line at this call site.
-template <> unsigned int std::list<unsigned>::size() const;
+template __declspec(noinline) unsigned int std::list<unsigned>::size() const;
 
 template <class T> static __forceinline T &RingElement(FixedArray<T> &values, unsigned index)
 {

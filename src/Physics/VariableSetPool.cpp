@@ -13,25 +13,18 @@ namespace Physics
 class PhysicsNxActorVariableSet_Unknown16;
 }
 
-// The executable calls these container operations out of line.
-template <> ECBase::ECDynArray<void *>::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxMat34> *>::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxQuat> *>::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxVec3> *>::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<Physics::PhysicsNxClothVariableSet<float> *>::ECDynArray(unsigned int count);
-template <> void std::vector<Physics::PhysicsNxActorVariableSet_Unknown16 *>::resize(size_type);
-template <> void std::vector<void *>::push_back(void *const &value);
-template <> void std::vector<Physics::PhysicsNxActorVariableSet<NxMat34> *>::resize(size_type);
-template <> void std::vector<Physics::PhysicsNxActorVariableSet<NxQuat> *>::resize(size_type);
-template <> void std::vector<Physics::PhysicsNxActorVariableSet<NxVec3> *>::resize(size_type);
-template <> void std::vector<Physics::PhysicsNxClothVariableSet<float> *>::resize(size_type);
-template <> std::vector<void *>::size_type std::vector<void *>::size() const;
-template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
-template <> __declspec(nothrow) void std::vector<Physics::PhysicsNxActorVariableSet<NxMat34> *>::_Tidy();
-template <> __declspec(nothrow) void std::vector<Physics::PhysicsNxActorVariableSet<NxQuat> *>::_Tidy();
-template <> __declspec(nothrow) void std::vector<Physics::PhysicsNxActorVariableSet<NxVec3> *>::_Tidy();
-template <> __declspec(nothrow) void std::vector<Physics::PhysicsNxActorVariableSet_Unknown16 *>::_Tidy();
-template <> __declspec(nothrow) void std::vector<Physics::PhysicsNxClothVariableSet<float> *>::_Tidy();
+template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet_Unknown16 *>::resize(size_type);
+template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxMat34> *>::resize(size_type);
+template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxQuat> *>::resize(size_type);
+template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSet<NxVec3> *>::resize(size_type);
+template __declspec(noinline) void std::vector<Physics::PhysicsNxClothVariableSet<float> *>::resize(size_type);
+template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
+template __declspec(noinline) __declspec(nothrow) void std::vector<void *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<Physics::PhysicsNxActorVariableSet<NxMat34> *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<Physics::PhysicsNxActorVariableSet<NxQuat> *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<Physics::PhysicsNxActorVariableSet<NxVec3> *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<Physics::PhysicsNxActorVariableSet_Unknown16 *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<Physics::PhysicsNxClothVariableSet<float> *>::_Tidy();
 
 // Inline the empty engine destructors so the pool calls the vector cleanup
 // directly.
@@ -56,11 +49,6 @@ template <> __forceinline ECBase::ECDynArray<Physics::PhysicsNxClothVariableSet<
 
 namespace Physics
 {
-
-template <>
-void VariableSetPool<PhysicsNxActorVariableSet_Unknown16>::Release(PhysicsNxActorVariableSet_Unknown16 **item);
-template <> void VariableSetPool<PhysicsNxActorVariableSet<NxVec3> >::ReleaseAll();
-template <> void VariableSetPool<PhysicsNxClothVariableSet<float> >::ReleaseAll();
 
 template <class T> void VariableSetPool<T>::Release(T **item)
 {

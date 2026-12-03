@@ -21,7 +21,7 @@
 
 // The destructor calls the folded vector _Tidy 0x0046C760 out of line
 // (docs/compiler_tips.md).
-template <> __declspec(noinline) void std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::_Tidy() throw();
+template __declspec(noinline) __declspec(noinline) void std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::_Tidy() throw();
 
 namespace
 {

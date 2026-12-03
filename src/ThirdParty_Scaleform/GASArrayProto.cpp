@@ -4,15 +4,8 @@
 #include "gfx/GFxLog.h"
 #include "gfx/GContainers.h"
 
-template <> GASPrototype<GASArrayObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
-template <>
-void GASPrototype<GASArrayObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
-
 extern const GASNameFunction DAT_00B518D0[];
 extern const GASNameNumber DAT_00B518A0[];
-
-template <> void GASArrayObject::Sort<GASArraySortFunctor>(GASArraySortFunctor &sf);
-template <> void GASArrayObject::Sort<GASArraySortOnFunctor>(GASArraySortOnFunctor &sf);
 
 static __forceinline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GASString &name)
 {

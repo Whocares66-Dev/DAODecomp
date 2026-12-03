@@ -4,9 +4,6 @@
 #include "Graphics/MaterialParam.h"
 #include <string.h>
 
-template <>
-void std::vector<Graphics::MaterialParameterBlock::Range>::push_back(const Graphics::MaterialParameterBlock::Range &);
-
 namespace
 {
 __forceinline void CopyRange(const Graphics::MaterialParameterBlock *block, const unsigned short &offset,

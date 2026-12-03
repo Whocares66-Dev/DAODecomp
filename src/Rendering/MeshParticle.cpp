@@ -19,12 +19,6 @@ inline Resources::~Resources()
 
 extern const unsigned int DAT_00AF046C;
 
-template <>
-DependencyEntry &stdext::hash_map<const wchar_t *, DependencyEntry, ECBase::ECHashParams<const wchar_t *> >::operator[](
-    const wchar_t *const &key);
-
-template <> void std::vector<Resources>::push_back(const Resources &value);
-
 typedef GraphicsStructures::DependencyList::DependencyMap DependencyMap;
 
 template __declspec(noinline) DependencyMap::Iterator DependencyMap::Base::_Mybase::lower_bound(

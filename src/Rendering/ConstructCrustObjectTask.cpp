@@ -7,8 +7,6 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "Multithreading/Mutex.h" // verified class header (tools/adopt.py)
 
-template <> std::vector<ECBase::ECString>::~vector();
-
 void __cdecl PushPoolId(unsigned int id);
 
 void __cdecl PopPoolId(unsigned int id) throw();

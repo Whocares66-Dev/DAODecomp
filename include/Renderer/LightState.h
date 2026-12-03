@@ -15,7 +15,6 @@ class Texture;
 namespace std
 {
 template <> void vector<void *>::_Tidy() throw();
-template <> void vector<Renderer::LightSlot *>::_Tidy();
 } // namespace std
 namespace GraphicsStructures
 {

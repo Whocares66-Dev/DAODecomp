@@ -18,16 +18,6 @@
 
 Messages::ClassInfo GUI::GUICharGenBase::s_classInfo = {-1, 0};
 
-template <> void MessageFactoryRegistry::RegisterText<CharGenStartMessage>(const ECBase::ECString &);
-template <> void MessageFactoryRegistry::RegisterText<ResetMessage>(const ECBase::ECString &);
-template <> void MessageFactoryRegistry::RegisterText<CharGenEndMessage>(const ECBase::ECString &);
-template <> void MessageFactoryRegistry::RegisterText<CharGenAssignAttributeMessage>(const ECBase::ECString &);
-template <> void MessageFactoryRegistry::RegisterText<CharGenAssignAbilityMessage>(const ECBase::ECString &);
-template <> void MessageFactoryRegistry::RegisterText<AutoLevelUpMessage>(const ECBase::ECString &);
-template <> void MessageFactoryRegistry::RegisterText<LoadSeededCharactersMessage>(const ECBase::ECString &);
-template <>
-void MessageFactoryRegistry::RegisterText<UpdatePaperDollFromSeededCharacterMessage>(const ECBase::ECString &);
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }

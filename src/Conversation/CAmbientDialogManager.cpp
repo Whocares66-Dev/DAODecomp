@@ -29,8 +29,6 @@ typedef ECBase::ECHashMap<unsigned int, AmbientDialogEntry *> EntryMap;
 typedef EntryMap::Base::value_type EntryPair;
 typedef EntryMap::Base::_Mybase EntryHash;
 
-template <> std::pair<EntryMap::Iterator, bool> EntryHash::insert(const EntryPair &);
-
 static __forceinline void AddSaveField(Gff4::Template &saveTemplate, unsigned int id, unsigned int type)
 {
     Gff4::FieldType typeWord(type);
@@ -244,7 +242,6 @@ template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() t
 {
     return this->value;
 }
-template <> void std::list<std::pair<const unsigned int, AmbientDialogEntry *> >::_Tidy() throw();
 
 static __forceinline bool CanUpdateMode(GameModeController *ctrl)
 {
@@ -268,8 +265,6 @@ static __forceinline void CopyEntries(EntryMap &dst, const EntryMap &src)
 {
     static_cast<EntryMap::Base &>(dst) = src;
 }
-
-template <> EntryMap::Iterator EntryMap::Base::_Mybase::lower_bound(const unsigned int &);
 
 // FUNCTION: 0x006FF570
 void CAmbientDialogManager::Update(float dt)

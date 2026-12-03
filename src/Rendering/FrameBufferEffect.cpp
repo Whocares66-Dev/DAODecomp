@@ -14,20 +14,12 @@ extern void *g_pendingFBBind;
 typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
 typedef ResourceMap::_Mybase ResourceTree;
 
-template <> ResourceTree::iterator ResourceTree::find(const key_type &);
-template <> Renderer::FrameBufferResource *&ResourceMap::operator[](const key_type &);
-template <> void ResourceTree::_Erase(_Nodeptr);
-
-template <> ECBase::ECDynArray<Renderer::FrameBufferStage *>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<Renderer::FrameBufferEffect *>::ECDynArray(unsigned int);
-
 template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferStage *>::~ECDynArray()
 {
 }
 template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferEffect *>::~ECDynArray()
 {
 }
-template <> void std::vector<Renderer::FrameBufferStage *>::push_back(Renderer::FrameBufferStage *const &);
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
 static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer::FrameBufferEffect *effect,

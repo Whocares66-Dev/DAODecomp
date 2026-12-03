@@ -160,8 +160,6 @@ void GraphicsStructures::CrustHookMap::AddNode(void *node)
 typedef GraphicsStructures::CrustHookMap::Hooks::Tree NodeMap;
 typedef NodeMap::_Mybase NodeTree;
 
-template <> NodeTree::iterator NodeTree::erase(NodeTree::iterator first, NodeTree::iterator last);
-
 namespace
 {
 struct DetachScope

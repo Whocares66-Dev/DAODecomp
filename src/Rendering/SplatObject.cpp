@@ -18,9 +18,8 @@ struct VertexStream
 };
 } // namespace Renderer
 
-template <> std::vector<Renderer::VertexStream>::vector(size_type);
-template <> void std::vector<Renderer::VertexStream>::push_back(const Renderer::VertexStream &);
-template <> __declspec(nothrow) void std::vector<Renderer::VertexStream>::_Tidy();
+template __declspec(noinline) std::vector<Renderer::VertexStream>::vector(size_type);
+template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::VertexStream>::_Tidy();
 
 namespace D3DDriver
 {

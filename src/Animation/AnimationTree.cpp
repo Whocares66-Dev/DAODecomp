@@ -158,7 +158,7 @@ unsigned char Animation::AnimationTree::GetNodesWithClips(ECBase::ECDynArray<uns
 }
 
 // The exe calls vector<void*>::resize(count) out of line (0x005AE960).
-template <> void std::vector<void *>::resize(unsigned int);
+template __declspec(noinline) void std::vector<void *>::resize(unsigned int);
 
 // From src/Animation/0x008128E0_Animation_AnimationTree_GetNodeNames.cpp
 // FUNCTION: 0x008128E0

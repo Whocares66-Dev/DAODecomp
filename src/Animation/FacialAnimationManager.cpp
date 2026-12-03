@@ -32,7 +32,7 @@ OC3Ent::Face::FxAnimSet *__cdecl CreateFxAnimSet();
 typedef StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString> FacialAnimSetMap;
 typedef StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString> FacialBlueprintMap;
 template <> unsigned int FacialAnimSetMap::Map::_Mybase::erase(const ECBase::ECString &);
-template <> __declspec(noinline) void std::vector<FacialAnimation::FacialAnimationPlayer *>::_Tidy() throw();
+template __declspec(noinline) __declspec(noinline) void std::vector<FacialAnimation::FacialAnimationPlayer *>::_Tidy() throw();
 template <> __forceinline ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer *>::~ECDynArray()
 {
 }
@@ -62,8 +62,8 @@ FacialAnimationBlueprintMap::iterator FacialAnimationBlueprintMap::_Mybase::lowe
 template <>
 FacialAnimationBlueprintMap::iterator FacialAnimationBlueprintMap::_Mybase::erase(
     FacialAnimationBlueprintMap::iterator);
-template <> void std::list<FacialAnimationBlueprintMap::value_type>::clear();
-template <>
+template __declspec(noinline) void std::list<FacialAnimationBlueprintMap::value_type>::clear();
+template __declspec(noinline) 
 void std::vector<FacialAnimationBlueprintMap::_Myvec_value_type>::_Assign_n(
     size_type, const FacialAnimationBlueprintMap::_Myvec_value_type &);
 

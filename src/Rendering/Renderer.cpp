@@ -53,10 +53,6 @@ void SetCameraAndLodFactor(Renderer::ICameraInternal *camera);
 
 }
 
-template <> std::vector<Renderer::ShaderParameter>::vector(size_type);
-
-template <> std::vector<Renderer::ShaderParameter>::~vector();
-
 namespace Renderer
 {
 void ReleaseRenderTargets(unsigned char release);
@@ -221,8 +217,6 @@ namespace Renderer
 void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
 
 }
-
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 namespace Renderer
 {

@@ -11,27 +11,19 @@
 #include <stddef.h>
 #include <string.h>
 
-template <> void std::vector<SoundDuck *>::push_back(SoundDuck *const &);
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
-template <> void std::vector<SoundEventInstance *>::push_back(SoundEventInstance *const &value);
-template <> ECBase::PoolCharString::~basic_string() throw();
+template __declspec(noinline) ECBase::PoolCharString::~basic_string() throw();
 
 // The destructor's member and group cleanup as the exe has it: the pointer
 // arrays' vector _Tidy (0x0046C760) called directly, the string array's ~vector
 // (0x004072E0) out of line.
-template <> __declspec(nothrow) void std::vector<SoundDuck *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<SoundDuck *>::_Tidy();
 template <> inline ECBase::ECDynArray<SoundDuck *>::~ECDynArray()
 {
 }
-template <> __declspec(nothrow) void std::vector<SoundEventInstance *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<SoundEventInstance *>::_Tidy();
 template <> inline ECBase::ECDynArray<SoundEventInstance *>::~ECDynArray()
 {
 }
-template <> std::vector<ECBase::ECString>::~vector();
-
-template <>
-WStringMap<CategoryDuckingEvent *>::FindResult WStringMap<CategoryDuckingEvent *>::Find(const ECBase::ECString &);
-
 
 extern const wchar_t *g_voiceCategoryNames[4];
 ECBase::ECString g_allLinesListName(L"all_lines_list");

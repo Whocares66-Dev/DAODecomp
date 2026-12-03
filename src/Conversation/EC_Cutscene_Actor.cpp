@@ -84,12 +84,6 @@ bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *wield
 bool BuildAppearanceModel(CAppearance *appearance, AnimBase *entity, bool mode, unsigned id);
 
 template <>
-void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(
-    std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::size_type);
-
-template <> ECBase::ECDynArray<Math::CollisionOutputParameter>::ECDynArray(unsigned int count);
-template <> std::vector<Math::CollisionOutputParameter>::~vector();
-template <>
 inline __declspec(noinline) std::vector<Math::CollisionOutputParameter>::size_type std::vector<
     Math::CollisionOutputParameter>::size() const
 {
@@ -98,26 +92,20 @@ inline __declspec(noinline) std::vector<Math::CollisionOutputParameter>::size_ty
 
 #include "Core/Vector.h"
 
-template <> std::vector<unsigned int>::vector(std::vector<unsigned int>::size_type);
-template <> std::vector<unsigned int>::vector(const std::vector<unsigned int> &);
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-template <> void std::vector<unsigned int>::_Tidy() throw();
-template <> ECBase::ECDynArray<EC::Cutscene::Actor::Action *>::ECDynArray(unsigned int);
-template <> void std::vector<EC::Cutscene::Actor::Action *>::_Tidy() throw();
-template <> ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::ECDynArray(unsigned int);
+template __declspec(noinline) std::vector<unsigned int>::vector(std::vector<unsigned int>::size_type);
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template __declspec(noinline) void std::vector<EC::Cutscene::Actor::Action *>::_Tidy() throw();
 template __declspec(noinline) std::vector<EC::Cutscene::Actor::ClipRecord>::~vector();
 template <> __forceinline ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::~ECDynArray()
 {
 }
-template <> ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::ECDynArray(unsigned int);
-template <> void std::vector<EC::Cutscene::Actor::BlendGadRecord>::_Tidy() throw();
+template __declspec(noinline) void std::vector<EC::Cutscene::Actor::BlendGadRecord>::_Tidy() throw();
 template <> __forceinline ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::~ECDynArray()
 {
 }
 template <> __forceinline ECBase::ECDynArray<EC::Cutscene::Actor::Action *>::~ECDynArray()
 {
 }
-template <> void std::vector<void *>::_Tidy() throw();
 
 namespace
 {
@@ -305,8 +293,7 @@ static __forceinline void SetModelPlaceImpl(Math::Vector4f *arg, EC::Cutscene::A
 } // namespace
 
 extern double g_secondsPerAnimationFrame;
-template <> void std::list<EC::Cutscene::Actor *>::push_back(EC::Cutscene::Actor *const &);
-template <> std::vector<float>::iterator std::vector<float>::insert(iterator, const float &);
+template __declspec(noinline) void std::list<EC::Cutscene::Actor *>::push_back(EC::Cutscene::Actor *const &);
 
 namespace EC
 {
@@ -1559,8 +1546,6 @@ void EC::Cutscene::Actor::AddExtendedGad(float time, float *position, float *ori
     extendedList.push_back(rec);
 }
 
-template <> void ECBase::ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::Clear(bool);
-
 // FUNCTION: 0x007D8240
 void EC::Cutscene::Actor::ApplyBlendGads()
 {
@@ -2288,7 +2273,6 @@ template <> FollowerMap::~WStringMap()
 
 static FollowerMap s_followerAniHackEntries((FollowerEntry()));
 template __declspec(noinline) FollowerEntry &FollowerMap::Map::operator[](const ECBase::ECString &);
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 static __forceinline const wchar_t &FollowerCharAt(const ECBase::ECString &s, unsigned i)
 {

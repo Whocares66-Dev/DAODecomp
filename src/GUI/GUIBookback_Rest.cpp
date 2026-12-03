@@ -17,14 +17,6 @@
 
 Messages::ClassInfo GUI::GUIBookback::s_classInfo = {-1, 0};
 
-template <> void MessageFactoryRegistry::RegisterText<ShowBookContentsMessage>(const ECBase::ECString &);
-
-template <> void MessageFactoryRegistry::RegisterText<ShowBookFrontMessage>(const ECBase::ECString &);
-
-template <> void MessageFactoryRegistry::RegisterText<HideBookFrontMessage>(const ECBase::ECString &);
-
-template <> void MessageFactoryRegistry::RegisterText<HideBookBackMessage>(const ECBase::ECString &);
-
 // FUNCTION: 0x00717090
 void GUI::GUIBookback::Close()
 {

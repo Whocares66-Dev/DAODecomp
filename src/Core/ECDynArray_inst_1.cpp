@@ -325,7 +325,7 @@ template <> void ECBase::ECDynArray<unsigned int>::RemoveAt(unsigned int index)
 // emptied vector's destructor is a call in the exe
 // (std::vector<std::wstring>::~vector 0x00406A60).
 
-template <> std::vector<ECBase::ECString>::~vector();
+template __declspec(noinline) std::vector<ECBase::ECString>::~vector();
 
 // FUNCTION: 0x004A68B0 ECBase::ECDynArray<ECBase::ECString>::Clear
 template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
@@ -362,11 +362,6 @@ template bool ECBase::ECDynArray<ECBase::ECString>::operator!=(const ECBase::ECD
 template ECBase::ECDynArray<ECBase::ECString>::ECDynArray(const ECBase::ECDynArray<ECBase::ECString> &);
 
 // From src/Core/0x004AC490_ECBase_ECDynArray_operator.cpp
-namespace std
-{
-template <> vector<ECBase::ECString> &vector<ECBase::ECString>::operator=(const vector<ECBase::ECString> &);
-}
-
 // FUNCTION: 0x004AC490
 template <>
 ECBase::ECDynArray<ECBase::ECString> &ECBase::ECDynArray<ECBase::ECString>::operator=(const ECDynArray &other)

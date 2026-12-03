@@ -53,9 +53,6 @@ namespace Messages
 PostedMessage __cdecl FromCallbackText(const ECBase::ECString &text);
 } // namespace Messages
 
-// out of line in the exe
-template <> void std::deque<Messages::PostedMessage>::push_back(const Messages::PostedMessage &);
-
 // 0x0051C580, a free function (no header declares it yet): the cell at (row,
 // column) as text
 void Gui_Get2DACellAsString(C2DASource *table, ECBase::ECString *out, int row, int column);
@@ -86,12 +83,12 @@ class GuiCursorHost
     ECBase::ECString cursor;
 };
 
-template <>
+template __declspec(noinline) 
 void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(
     size_type count);
 
 // out of line in the exe (0x0051D2C0; ListMemberNames)
-template <> bool std::vector<ECBase::ECString>::empty() const;
+template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
 
 void ReplaceDesignerTags(ECBase::ECString *text);
 
@@ -104,7 +101,6 @@ __forceinline void PlayEvent(const ECBase::ECString &eventName)
 }
 
 typedef std::vector<ECBase::ECString> GuiStringVector;
-template <> GuiStringVector::iterator GuiStringVector::erase(iterator, iterator);
 
 static __forceinline void EraseGuiStrings(GuiStringVector &strings, GuiStringVector::iterator first,
                                           GuiStringVector::iterator last)
@@ -999,9 +995,6 @@ void GuiFSCommand::GetItemStat(GuiMovie *movie, const char *name)
         movie->SetFSCommandReturnValue(GFxValue((Double)item->GetStat(stat)));
     }
 }
-
-// out of line in the exe (0x005DE880)
-template <> unsigned int std::vector<SmartData::Attribute<int> >::size() const;
 
 // out of line in the exe (0x0053CC40), its body visible in this unit
 template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()

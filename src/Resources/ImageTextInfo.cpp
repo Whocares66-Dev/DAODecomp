@@ -56,16 +56,6 @@ extern CClientExoApp *g_clientExoApp;
 
 extern CClientOptions *g_ClientOptions;
 
-// Out of line in the exe for these elements (0x005B74E0, 0x00478240,
-// 0x004782A0).
-template <> void *ECBase::ECDynArray<int>::At(unsigned int n);
-
-template <> void *ECBase::ECDynArray<OnlineFeatures::Achievement>::At(unsigned int n);
-
-template <> void *ECBase::ECDynArray<AddInRecord>::At(unsigned int n);
-
-template <> float SmartData::Attribute<float>::Get() throw();
-
 // The getter (0x00478290, one folded body) is out of line; defined after Update,
 // so Update calls it with the standard convention but knows it only reads.
 template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() throw()

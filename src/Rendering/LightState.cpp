@@ -64,7 +64,7 @@ static __forceinline Math::Vector4f *LightRegister(Math::Vector4f *const &base, 
 // passes a default Float4 to resize(n, T) 0x0046C2F0).
 namespace std
 {
-template <> void vector<Math::Float4>::resize(unsigned int);
+template __declspec(noinline) void vector<Math::Float4>::resize(unsigned int);
 }
 extern std::vector<Math::Float4> g_lightStateVec4Array13, g_lightStateVec4Array14;
 class OwnerGuard

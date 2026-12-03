@@ -18,9 +18,8 @@
 // The console name map erases its tree nodes out of line.
 typedef WStringMap<Console::ConsoleFunc *>::Map ConsoleNameMap;
 typedef ConsoleNameMap::_Mybase ConsoleNameTree;
-template <> void ConsoleNameTree::_Erase(_Nodeptr);
 // The int-keyed maps clear out of line (0x007F93A0).
-template <> void Map<int, void *>::Tree::_Mybase::clear();
+template __declspec(noinline) void Map<int, void *>::Tree::_Mybase::clear();
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -460,8 +459,6 @@ const ECBase::ECString &Console::Console::ExecuteCommand(const ECBase::ECString 
     return s_result;
 }
 
-// PrintAt inlines the engine array destructor and calls the vector destructor.
-template <> std::vector<ECBase::ECString>::~vector();
 template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {
 }
@@ -548,8 +545,7 @@ int Console::Console::PrintAt(ECBase::ECString *text, int row, int fromBottom, f
 }
 
 // Update calls both empty() instantiations out of line.
-template <> bool std::vector<ECBase::ECString>::empty() const;
-template <> bool std::vector<Console::ConsoleString *>::empty() const;
+template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
 
 static __forceinline void BeginStrings(Map<int, void *> &strings, Map<int, void *>::Iterator &it)
 {

@@ -1,6 +1,4 @@
 #include <xlocale>
-// AddResponse uses this locale facet lookup out of line at 0x00408110.
-template <> const std::ctype<wchar_t> &__cdecl std::use_facet<std::ctype<wchar_t> >(const std::locale &);
 
 #define LOCSTRING_ASSIGN
 #include <windows.h>
@@ -82,15 +80,8 @@ void __cdecl Free(void *p);
 extern CRules *g_rules;
 extern ECBase::ECString g_emptyString;
 
-// Out of line in the exe: the vectors' _Tidy, the wide string's constructors
-// and destructor, the cursor's default constructor (0x005389F0).
-template <> void std::vector<int>::_Tidy() throw();
-template <> void std::vector<unsigned int>::_Tidy() throw();
-template <> std::basic_string<wchar_t>::basic_string();
-template <> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t> &);
-template <> std::basic_string<wchar_t>::~basic_string();
 typedef ECBase::ECList<unsigned int>::Cursor HostileCursor;
-template <> HostileCursor::pair();
+template __declspec(noinline) HostileCursor::pair();
 
 static ECBase::ECString s_depthOfFieldEffectName(L"da_dof");
 

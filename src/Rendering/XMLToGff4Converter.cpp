@@ -35,8 +35,7 @@ ECBase::ECString g_emptyString;
 extern float g_jointLimitInfinity;
 
 // These vector members are called out of line in the executable.
-template <> unsigned int &std::vector<unsigned int>::back();
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
+template __declspec(noinline) unsigned int &std::vector<unsigned int>::back();
 
 static __forceinline void AddTemplateField(Gff4::Template &t, unsigned int id, unsigned int type)
 {
@@ -1045,7 +1044,6 @@ bool GraphicsStructures::XMLToGff4Converter::BuildPHY(unsigned char **outData, i
 
 // ---- from g5.cpp
 
-
 static __forceinline void SetFloatFieldByValue_599300(Gff4::FlatRef *ref, unsigned int id, float value)
 {
     ref->SetFloatField(ref->GetTemplateView().FindFieldById(id), &value);
@@ -1337,9 +1335,8 @@ namespace GraphicsStructures
 template <class T> T *__fastcall VectorFrontOrNull(ECBase::ECDynArray<T> *v);
 } // namespace GraphicsStructures
 
-template <> void std::vector<long>::push_back(const long &);
-template <> std::vector<long>::vector(unsigned int);
-template <> void std::vector<long>::_Tidy() throw();
+template __declspec(noinline) std::vector<long>::vector(unsigned int);
+template __declspec(noinline) void std::vector<long>::_Tidy() throw();
 
 // The original unit sees this body (noinline, still called out of line); it
 // changes how the callers' stack slots are shared.
@@ -1992,8 +1989,8 @@ GraphicsStructures::XMLToGff4Converter::XMLToGff4Converter(const char *xml, int 
 }
 
 // The spawn-volume stream calls these ECDynArray accessors out of line.
-template <> float *ECBase::ECDynArray<float>::Begin();
-template <> float *ECBase::ECDynArray<float>::End();
+template __declspec(noinline) float *ECBase::ECDynArray<float>::Begin();
+template __declspec(noinline) float *ECBase::ECDynArray<float>::End();
 template <> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
 
 static __forceinline Gff4::Field *FindSpawnField(Gff4::FlatRef *ref, unsigned int id)

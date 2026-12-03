@@ -12,7 +12,7 @@ IniFile::~IniFile()
     Clear();
 }
 
-template <> void std::list<ECBase::ECString>::clear();
+template __declspec(noinline) void std::list<ECBase::ECString>::clear();
 
 // FUNCTION: 0x004E2900
 void IniFile::Clear()

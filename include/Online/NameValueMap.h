@@ -17,4 +17,3 @@ class NameValueMap
     NameValueMap(ECBase::ECString name); // 0x00489200; the string is passed by value
 };
 } // namespace Online
-template <> ECBase::ECString &Online::StringMap::operator[](const ECBase::ECString &key);

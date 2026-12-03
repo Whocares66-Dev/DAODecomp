@@ -62,14 +62,6 @@ static __forceinline void SetNamedAnimation(AnimBase *self, int animId, float bl
     self->SetCurrentAnimation(animId, 1.0f, blend, 0.0f, (void *)&name, (void *)&treeName, true);
 }
 
-template <> void std::vector<Math::Float4>::push_back(const Math::Float4 &value);
-
-template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
-
-template <> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
-
-template <> std::vector<TintBlock>::size_type std::vector<TintBlock>::size() const;
-
 static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name,
                                           ECBase::ECDynArray<Math::Float4> *values)
 {
@@ -208,17 +200,6 @@ static __forceinline void SetGoreThreshold(Graphics::MaterialObjectInstance *mo,
 {
     mo->SetFloatParameter((void *)&name, value, false);
 }
-
-template <> void WStringMap<void *>::Map::_Mybase::const_iterator::_Inc();
-
-template <>
-WStringMap<void *>::Map::_Mybase::iterator WStringMap<void *>::Map::_Mybase::erase(
-    WStringMap<void *>::Map::_Mybase::iterator);
-
-template <>
-std::multimap<ECBase::ECString, void *>::_Mybase::iterator std::multimap<ECBase::ECString, void *>::_Mybase::erase(
-    std::multimap<ECBase::ECString, void *>::_Mybase::iterator,
-    std::multimap<ECBase::ECString, void *>::_Mybase::iterator);
 
 // FUNCTION: 0x0069F670
 CommandParameterBlock::CommandParameterBlock()

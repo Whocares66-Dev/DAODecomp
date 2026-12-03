@@ -4,11 +4,6 @@
 #include "Graphics/GraphicsCapabilitiesDriver.h"
 #include "Stub.h"
 
-namespace std
-{
-template <> void vector<Graphics::MaterialLogicBlock *>::push_back(Graphics::MaterialLogicBlock *const &);
-}
-
 extern int g_graphicsDetailLevel;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();

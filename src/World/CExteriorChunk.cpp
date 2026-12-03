@@ -15,17 +15,13 @@
 #include "Gff4/StructReader.h"
 #include <hash_map>
 
-template <> void ECBase::ECDynArray<EC::ChunkTile *>::GetRange(EC::ChunkTile ***, EC::ChunkTile ***);
-template <> void ECBase::ECDynArray<EC::ChunkTile *>::Clear(bool);
-template <> void ECBase::ECDynArray<GraphicsStructures::Object *>::Clear(bool);
-template <> __declspec(nothrow) void std::vector<EC::ChunkTile *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<EC::ChunkTile *>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<EC::ChunkTile *>::~ECDynArray()
 {
 }
-template <> bool std::vector<EC::ChunkTile *>::empty() const;
+template __declspec(noinline) bool std::vector<EC::ChunkTile *>::empty() const;
 
-template <> void std::vector<int>::resize(unsigned int);
-template <> void std::vector<int>::push_back(const int &);
+template __declspec(noinline) void std::vector<int>::resize(unsigned int);
 
 // Inline in the original's header: ReadRmlHeader expands its guarded static
 // (its out-of-line copy is 0x0053DD30).
@@ -64,7 +60,6 @@ struct ExteriorModelUseCompare : stdext::hash_compare<ExteriorModelUse>
 };
 
 typedef stdext::hash_map<ExteriorModelUse, int, ExteriorModelUseCompare> ExteriorModelCounts;
-template <> int &ExteriorModelCounts::operator[](const ExteriorModelUse &);
 
 __declspec(noinline) bool EC::CExteriorChunk::EnsurePoolId(int)
 {

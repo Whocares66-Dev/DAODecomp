@@ -3,7 +3,7 @@
 #include "GFxResourceLib/ResourceSlot.h"
 #include "gfx/GFxResource.h"
 
-template <>
+template __declspec(noinline) 
 void GTL::ghash_set<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc, GFxResourceLib::GFxResourcePtrHashFunc,
                     GTL::ghashset_entry<GFxResource *, GFxResourceLib::GFxResourcePtrHashFunc> >::clear();
 

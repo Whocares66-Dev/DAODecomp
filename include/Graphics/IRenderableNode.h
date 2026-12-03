@@ -26,7 +26,6 @@ namespace ECBase
 class ECString;
 }
 
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int count); // 0x0040D610
 template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
 
 namespace Graphics

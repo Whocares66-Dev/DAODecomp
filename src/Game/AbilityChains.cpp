@@ -16,7 +16,6 @@ int __cdecl GetAbilityType(unsigned int ability, int hint);
 extern CRules *g_rules;
 extern DeletingMap<unsigned int, Ability *> g_guiAbilityRecords;
 
-template <> ECBase::ECDynArray<AbilityChains *>::ECDynArray(unsigned int count);
 template <> inline __declspec(noinline) void std::vector<AbilityChains *>::push_back(AbilityChains *const &value)
 {
     if (size() < capacity())
@@ -28,12 +27,9 @@ template <> inline __declspec(noinline) void std::vector<AbilityChains *>::push_
         insert(end(), value);
     }
 }
-template <> void std::vector<AbilityGUIInfo *>::push_back(AbilityGUIInfo *const &value);
-template <> void std::list<Ability *>::push_back(Ability *const &value);
-template <> __declspec(noalias) std::pair<std::list<Ability *>::iterator, bool>::pair();
+template __declspec(noinline) __declspec(noalias) std::pair<std::list<Ability *>::iterator, bool>::pair();
 template <> __declspec(noalias) Ability **ECBase::ECList<Ability *>::GetFirst(Cursor *cursor);
 template <> __declspec(noalias) Ability **ECBase::ECList<Ability *>::GetNext_0xC(Cursor *cursor);
-template <> __declspec(noalias) ECBase::ECList<Ability *>::Cursor ECBase::ECList<Ability *>::erase(Cursor *cursor);
 extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
 template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
@@ -332,10 +328,8 @@ void AbilityChains::Find(CCCreatureStats *stats, int kind, int mask)
 }
 
 typedef ECBase::ECDynArray<Elem8> ChainEntries;
-template <> ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int);
 template <> bool ChainEntries::Contains(const Elem8 &);
 template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &);
-template <> unsigned int std::vector<Elem8>::size() const;
 
 static __forceinline Elem8 &ChainEntryAt(ChainEntries &entries, unsigned int index)
 {

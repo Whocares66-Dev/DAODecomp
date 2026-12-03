@@ -18,10 +18,6 @@ struct LightSlotLess
 };
 } // namespace Renderer
 
-template <>
-void std::_Sort<Renderer::LightSlot **, int, Renderer::LightSlotLess>(Renderer::LightSlot **, Renderer::LightSlot **,
-                                                                      int, Renderer::LightSlotLess);
-
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 extern Eclipse::IGraphicsInternal *g_graphics;

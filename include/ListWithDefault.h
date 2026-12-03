@@ -6,11 +6,6 @@
 // Each section pairs its name with a list of values and its default value.
 typedef std::pair<ECBase::ECString, ECBase::ECList<ECBase::ECString> > ListDefault;
 
-// Out-of-line VC8 STL members called by ListWithDefault and IniFile.
-template <> ListDefault::pair();
-template <> std::list<ListDefault>::_Nodeptr std::list<ListDefault>::_Buynode();
-template <> void std::list<ListDefault>::clear();
-
 namespace Core
 {
 // This instantiation copies its fallback at +0xC when the list is empty.

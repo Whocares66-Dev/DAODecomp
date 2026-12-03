@@ -94,9 +94,6 @@ extern unsigned char g_objectGlowEnabled;
 
 extern CRules *g_rules;
 
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
-template <> void std::vector<void *>::push_back(void *const &value);
-
 extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
 #include "World.h"
 #include "WideStringStream.h"
@@ -106,8 +103,6 @@ extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
 #include "Gff4/FieldIds.h"
 #include "AnimEvent.h"
 #include "CommandParameterBlock.h"
-// Out of line in the exe (CCObject::StepCommands calls both).
-template <> WideStringStream &WideStringStream::operator<< <const char *>(const char *);   // 0x00520660
 template __declspec(noinline) WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
 
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
@@ -126,7 +121,7 @@ class ScopedVisualEffectParams : public VisualEffectParams
     }
     ~ScopedVisualEffectParams()
     {
-        ReleaseTint();
+        ((Stub *)this)->FreeBuffer_0xC();
     }
 };
 
@@ -141,12 +136,13 @@ extern LodManager g_lodManager;
 
 typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
-template <> CommandCursor::pair();
-
-template __declspec(noinline) SubAction *&std::list<SubAction *>::front();
-template <> std::list<unsigned int>::size_type std::list<unsigned int>::size() const;
-template __declspec(noinline) unsigned int &std::list<unsigned int>::front();
-template __declspec(noinline) void std::list<unsigned int>::pop_front();
+namespace std
+{
+template __declspec(noinline) SubAction *&list<SubAction *>::front();
+template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
+template __declspec(noinline) unsigned int &list<unsigned int>::front();
+template __declspec(noinline) void list<unsigned int>::pop_front();
+} // namespace std
 
 class Commands
 {
@@ -155,11 +151,15 @@ class Commands
     void End(CCObject *obj, Command *cmd, int p1, int p2); // 0x0064A510
 };
 
-template __declspec(noinline) void std::list<SubAction *>::push_front(SubAction *const &);
-template <> void std::list<Command *>::push_front(Command *const &);
+namespace std
+{
+template __declspec(noinline) void list<SubAction *>::push_front(SubAction *const &);
+} // namespace std
 
-template <> void std::list<SubAction *>::push_back(SubAction *const &);
-template <> void std::list<Command *>::push_back(Command *const &);
+namespace std
+{
+template __declspec(noinline) void list<SubAction *>::push_back(SubAction *const &);
+} // namespace std
 
 void *operator new(unsigned int size);
 
@@ -173,13 +173,13 @@ extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
 extern ECBase::ECString g_emptyString;
 
-template <> __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
+template __declspec(noinline) __declspec(noalias) std::pair<std::list<Command *>::iterator, bool>::pair();
 
 template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetFirst(Cursor *cursor);
 
 template <> __declspec(noalias) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor);
 
-template <> std::list<Command *>::size_type std::list<Command *>::size() const;
+template __declspec(noinline) std::list<Command *>::size_type std::list<Command *>::size() const;
 
 static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &queue,
                                                   const ECBase::ECList<Command *>::Cursor *__restrict position)
@@ -198,10 +198,13 @@ void *CCObject::GetNameText()
     return nameAttribute.GetValueAddress()->GetText();
 }
 
-template <> std::list<unsigned int>::~list() throw();
-template <> __declspec(nothrow) void std::vector<EventListenerEntry *>::_Tidy();
-template <> __declspec(nothrow) void std::vector<AnimationRequest *>::_Tidy();
-template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+inline EffectsHolder::~EffectsHolder()
+{
+}
+inline SEffectsHolder::~SEffectsHolder()
+{
+}
+
 template <class T> __forceinline void DeleteAndClear(T *&ptr)
 {
     if (ptr)
@@ -235,7 +238,7 @@ __forceinline int MaxInt(int a, int b)
     return a < b ? b : a;
 }
 
-template <> std::pair<std::list<SubAction *>::iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 
 // From src/Game/0x00651A90_CCObject_SetEventScript.cpp
 // FUNCTION: 0x00651A90
@@ -2825,7 +2828,6 @@ template <> inline ECBase::ECDynArray<Graphics::IBaseObject *>::~ECDynArray()
 template <> inline ECBase::ECDynArray<CCVisualEffect *>::~ECDynArray()
 {
 }
-template <> void std::vector<Graphics::IBaseObject *>::push_back(Graphics::IBaseObject *const &);
 
 // FUNCTION: 0x0069A7A0
 void CCObject::ApplyShownInRoomFlag()
@@ -3136,7 +3138,7 @@ void CCObject::RemoveInteractiveEffect()
     RemoveMatchingEffects(&v, true);
 }
 
-template <> bool std::vector<void *>::empty() const;
+template __declspec(noinline) bool std::vector<void *>::empty() const;
 
 class MatcherPattern : public EffectMatcherVector
 {
@@ -3429,7 +3431,7 @@ void CCObject::StartNextCommand()
 
 // From src/Game/0x0073C930_CCObject_ForScript_ClearAllCommands.cpp
 // FUNCTION: 0x0073C930
-void CCObject::ForScript_ClearAllCommands(bool a, bool b)
+void CCObject::ForScript_ClearAllCommands(int param_1, int param_2)
 {
     CSCommandHandler *h = g_clientExoApp->aiMaster->commandHandler;
     CommandCursor it;
@@ -3445,7 +3447,7 @@ void CCObject::ForScript_ClearAllCommands(bool a, bool b)
         }
         item = next;
     }
-    ClearCurrentCommand(ScriptConst::COMMAND_FAILED_COMMAND_CLEARED, 0, a, b);
+    ClearCurrentCommand(ScriptConst::COMMAND_FAILED_COMMAND_CLEARED, 0, param_1, param_2);
 }
 
 // From src/Game/0x0073C9E0_CCObject_ForScript_RemoveCommand.cpp
@@ -3534,7 +3536,7 @@ int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
                     t = elapsed;
                 elapsed = t;
                 int d = delay - dt;
-                sa->SetStartDelayMs(MaxInt(d, 0));
+                ((Stub *)sa)->SetDword_0x18(MaxInt(d, 0));
             }
             if (elapsed < dt && sa->startDelayMs == 0)
             {
@@ -4107,118 +4109,4 @@ int CCObject::ReadFields(CResGFF *gff, unsigned *handle, unsigned flags)
 int CCObject::IsImmortal()
 {
     return immortal;
-}
-
-// Slots of CCObject's tables whose bodies the exe shares with other classes' trivial functions.
-EffectList *CCObject::vf04()
-{
-    return effectList;
-}
-
-EffectList *CCObject::GetEffectList()
-{
-    return effectList;
-}
-
-unsigned int CCObject::Get()
-{
-    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification> *)((char *)this + 4))
-        ->Get();
-}
-
-bool CCObject::IsRoomInView()
-{
-    return true;
-}
-
-bool CCObject::IsUsableNow()
-{
-    return interactive;
-}
-
-bool CCObject::ShouldShowInteractiveEffect()
-{
-    return false;
-}
-
-SubActionProgress *CCObject::GetOrCreateSubActionProgress()
-{
-    return 0;
-}
-
-float CCObject::PersonalSpace()
-{
-    return 0.0f;
-}
-
-int CCObject::ContainsPoint(const float *)
-{
-    return 0;
-}
-
-int CCObject::InMeleeReach(CCCreature *, Math::Vector4f *)
-{
-    return 1;
-}
-
-short CCObject::GetAction(unsigned int)
-{
-    return 0;
-}
-
-void CCObject::AIUpdate(float)
-{
-}
-
-void CCObject::ConsumeAmmunition()
-{
-}
-
-void CCObject::MoveTo(float, Math::Vector4f *, RootMotion *)
-{
-}
-
-void CCObject::OnAnimEventProjectileLoad()
-{
-}
-
-void CCObject::OnCommandStarted(int)
-{
-}
-
-void CCObject::PlayImpactSound(int, int)
-{
-}
-
-void CCObject::SetCurrentHealth(int, int)
-{
-}
-
-void CCObject::SetGlow(int)
-{
-}
-
-void CCObject::SetMaxHealth(int)
-{
-}
-
-void CCObject::UpdateAILevel()
-{
-}
-
-void CCObject::UpdateInteractionMarker(bool, bool)
-{
-}
-
-void CCObject::vf90()
-{
-}
-
-void CCObject::vfBC()
-{
-}
-
-void CCObject::vfC0()
-{
 }

@@ -211,3 +211,27 @@ Details and per-function examples: `dev/2026-12-01-fable-wave.md`.
   earlier ones, a compiler temporary (const-ref argument, `&T(expr)`) can.
 - **Code deleted after colouring still counts**: a repeated range test in a checked accessor or a duplicated loop latch
   adds priority/references without bytes. Declaring a loop counter in its `for` raises its priority.
+
+## Template members called out of line: no body-less `template <>` declarations (2026-12-02)
+
+A body-less explicit specialisation (`template <> void std::vector<int>::resize(size_type);`) keeps a call out of line
+by telling the compiler the member is defined somewhere else, so no object of ours defines it and the final link
+calls the exe's address. The original had none. Measured on the sources (scratch run over every unit, each file's
+annotated functions checked before and after):
+- Most are not needed: with the declaration deleted the callers still MATCH, because VC8 calls the member out of
+  line by itself (too large for the call site, or the caller's inline budget is spent), and the caller's object now
+  instantiates the member with the library's own body, the exe's bytes (e.g. src/AI/AreaGridEntry.cpp: nine
+  `std::vector` declarations deleted, every function still MATCHes). Delete them.
+- Where VC8 would inline the member (small in-class members such as `vector::resize(n)`, `_Tree::_Erase`
+  0x004D94A0 in AreaGridMap::Clear 0x00A48600), write the explicit instantiation with the attribute in the caller's
+  own unit, in place of the declaration: `template __declspec(noinline) void ClipTree::_Erase(_Nodeptr);`. The call
+  stays out of line, the caller sees the body (as the original's caller did), and the object defines the member with
+  the exe's bytes; annotate it there by name (`// FUNCTION: 0x004D94A0 std::_Tree::_Erase`) unless another unit
+  already does. A plain explicit instantiation (without the attribute) is inlined like an implicit one.
+- An engine template member the header only declares (most `SmartData::Attribute` members, several `ECDynArray`
+  ones) needs its body in the header, out of the class and without `inline` (as include/ECBase/ECDynArray.h does for
+  its out-of-line members): /Ob1 never inlines it, every caller sees it, and each caller's object emits it.
+Why the original's VC8 did not inline these stock members is still not identified; tried without effect here, besides
+the flags in the out-of-line STL rule above: /Zi and /Z7, a precompiled header (`#pragma hdrstop`), 150 unrelated
+functions before or after the caller (no unit-wide inline budget), a plain explicit instantiation in the same unit.
+Two checks after deleting one: the member's instance can differ by unit (`std::vector<Resource>::erase` 0x004CD710 is 107 bytes from ResourceArray.cpp, the exe's 105 from ErfSource.cpp; keep the declaration where the instance differs and annotate the matching one), and the new instance can call something no object defines (an only-declared comparator or engine member): the measuring link's unresolved count must not rise.

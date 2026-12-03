@@ -27,14 +27,6 @@
 
 #include "OffscreenIndicatorFloaty.h"
 
-// These batch operations are out of line in the executable.
-template <> __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
-template <> __declspec(noinline) void std::vector<void *>::push_back(void *const &);
-template <> __declspec(noinline) void std::vector<int *>::push_back(int *const &);
-template <> void std::vector<int>::push_back(const int &value);
-template <> void std::vector<float>::push_back(const float &value);
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &value);
-
 // The executable calls the VC8 string constructor and destructor out of line.
 // Declare specializations only; their implementations belong to the library.
 template <> __declspec(noinline) std::basic_string<wchar_t>::basic_string();

@@ -19,9 +19,6 @@ extern const GASValue UnsetValue;
 
 typedef GASObject::WatchpointHash::container WatchpointHashContainer;
 typedef GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> WatchpointHashNode;
-template <>
-void GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::operator=(
-    const GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor>::node_ref &);
 
 // FUNCTION: 0x00920440 GASObject::Set__proto__
 

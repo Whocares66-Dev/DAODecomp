@@ -5,16 +5,6 @@
 #include "Multithreading/TaskQueue.h"
 #undef Yield
 
-// These VC8 instantiations are called out of line by the executable.
-template <> std::vector<Multithreading::Thread *>::vector(unsigned int);
-template <> void std::vector<Multithreading::Thread *>::_Tidy() throw();
-template <> __declspec(noalias) void std::vector<Multithreading::Thread *>::push_back(Multithreading::Thread *const &);
-
-template <> std::vector<Multithreading::TaskQueue *>::vector(unsigned int);
-template <> void std::vector<Multithreading::TaskQueue *>::_Tidy() throw();
-template <>
-__declspec(noalias) void std::vector<Multithreading::TaskQueue *>::push_back(Multithreading::TaskQueue *const &);
-
 inline Multithreading::TaskQueueVector::TaskQueueVector(unsigned int count) : ECBase::ECDynArray<TaskQueue *>(count)
 {
 }
@@ -26,9 +16,6 @@ namespace Multithreading
 {
 void Yield();
 }
-template <> void std::deque<Multithreading::Task *>::push_back(Multithreading::Task *const &);
-template <>
-Multithreading::PriorityQueues::mapped_type &Multithreading::PriorityQueues::operator[](const unsigned int &);
 
 Multithreading::ThreadManager *g_threadManager;
 extern "C" char *__cdecl _strdup(const char *);
@@ -305,3 +292,7 @@ bool Multithreading::ThreadManager::StopWorkerThreads()
     threads.DeleteAllVirtual(0);
     return result;
 }
+
+// FUNCTION: 0x004BCD10 std::deque<Multithreading::Task *>::push_back
+
+// FUNCTION: 0x004BE470 std::map<unsigned int,Multithreading::TaskDeque>::operator[]

@@ -5,9 +5,6 @@
 #include "ChanterEntry.h"
 #include "LocString.h"
 
-template <> ECBase::ECDynArray<ChanterEntry *>::ECDynArray(unsigned int);
-template <> void std::vector<ChanterEntry *>::_Tidy() throw();
-
 // FUNCTION: 0x006F3070
 ChanterBoard::ChanterBoard()
     : field58(ECBase::ECDynArray<ChanterEntry *>(0)), field74(LocString()), fieldA8(ECBase::ECString())

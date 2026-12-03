@@ -1,11 +1,5 @@
 #include "AddInXmlEntry.h"
 
-template <> ECBase::ECDynArray<PrereqItem>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<PrereqItem>::ECDynArray(const ECBase::ECDynArray<PrereqItem> &other);
-template <> ECBase::ECDynArray<PrereqItem>::~ECDynArray();
-template <>
-ECBase::ECDynArray<PrereqItem> &ECBase::ECDynArray<PrereqItem>::operator=(const ECBase::ECDynArray<PrereqItem> &other);
-
 // FUNCTION: 0x005F1FC0
 AddInXmlEntry::~AddInXmlEntry()
 {

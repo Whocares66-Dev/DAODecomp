@@ -27,9 +27,9 @@ extern "C" void _ReadWriteBarrier();
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-template <> void std::vector<int>::resize(size_type);
+template __declspec(noinline) void std::vector<int>::resize(size_type);
 
-template <> void std::vector<GFxValue>::resize(unsigned int);
+template __declspec(noinline) void std::vector<GFxValue>::resize(unsigned int);
 
 static __forceinline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values, const unsigned &index,
                                             GFxValue &fallback)
@@ -544,3 +544,5 @@ GuiMovie::GuiMovie(const ECBase::ECString &movieName, GPtr<GFxMovieView> view, i
 }
 
 const char GuiMovie::s_fscRetvalPath[] = "_root.fsc_retval";
+
+// FUNCTION: 0x00519A20 std::vector<GFxValue>::resize

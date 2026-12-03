@@ -2,8 +2,6 @@
 #include "Gff4/ListPtr.h"
 #include "VC8StringOperations.h"
 #include "ECBase/ECDynArray.h"
-template <> bool std::vector<unsigned int>::empty() const;
-template <> void std::vector<unsigned int>::_Tidy() throw();
 template <> __forceinline std::vector<unsigned int>::~vector()
 {
     this->_Tidy();
@@ -62,8 +60,6 @@ template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 #include "Scripting/VMOpcodes.h"
 
 extern const unsigned int DAT_00AF046C;
-
-template <> void std::vector<Conversation::Participant>::push_back(const Conversation::Participant &value);
 
 struct PlotGuidLocals
 {

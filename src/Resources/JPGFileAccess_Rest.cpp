@@ -10,7 +10,6 @@
 #include "LocString.h"
 #include "OnlineFeatures.h"
 
-template <> std::vector<ECBase::ECString>::~vector();
 #pragma intrinsic(memcmp)
 
 struct ImageTextIterator
@@ -81,8 +80,6 @@ extern CClientOptions *g_ClientOptions;
 
 typedef WStringMap<ECBase::ECString> ImageTextMap;
 typedef ImageTextMap::Map::_Mybase ImageTextTree;
-
-template <> ImageTextTree::_Nodeptr ImageTextTree::_Lbound(const key_type &key) const;
 
 template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() throw()
 {

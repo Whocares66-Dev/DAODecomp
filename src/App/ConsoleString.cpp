@@ -4,8 +4,6 @@
 #include "Math/VectorUA4f.h"
 #include <string>
 
-template <> std::basic_string<wchar_t>::~basic_string();
-
 // From src/App/0x008449A0_Console_ConsoleString_SetText.cpp
 
 // FUNCTION: 0x008449A0

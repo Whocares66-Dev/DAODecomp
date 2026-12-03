@@ -58,10 +58,7 @@ bool Send(const Messages::Message &message, void *target); // 0x004D20C0
 }
 
 // Out-of-line VC8 template code the exe calls.
-template <> bool std::vector<unsigned int>::empty() const;
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
-template <>
-std::vector<unsigned int>::iterator std::vector<unsigned int>::insert(iterator where, const unsigned int &value);
+template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 template <>
 __declspec(noinline) ItemRepository **SmartData::Attribute<ItemRepository *,
                                                            SmartData::IndexedPointerMemberLookup>::GetValueAddress()
@@ -226,15 +223,8 @@ template <> inline CloseStoreHandler::MemberFunctionMessageHandler()
     *reinterpret_cast<Callback *>(&handlerFn) = &Store::HandleMessage_CloseStoreMessage;
 }
 
-// Both Store and CCPlaceable return their ItemPossessor base through this
-// folded override.
-// Out-of-line VC8 template code the exe calls for the close-store lists
-// (the arrays' ECDynArray constructor 0x005D27A0, push_back 0x006F1340,
-// insert 0x006F1160; _Tidy 0x0046C760 is inlined into the destructor).
-template <> void std::vector<CCItem *>::push_back(CCItem *const &);
-template <> std::vector<CCItem *>::iterator std::vector<CCItem *>::insert(iterator, CCItem *const &);
-template <> void std::vector<CCItem *>::_Tidy() throw();
-template <> ECBase::ECDynArray<CCItem *>::ECDynArray(unsigned int);
+template __declspec(noinline) std::vector<CCItem *>::iterator std::vector<CCItem *>::insert(iterator, CCItem *const &);
+template __declspec(noinline) void std::vector<CCItem *>::_Tidy() throw();
 template <> inline ECBase::ECDynArray<CCItem *>::~ECDynArray()
 {
 }
@@ -967,10 +957,6 @@ void Store::RegisterMessageHandlers()
 // src/Game/0x007ED810_Store_RegisterClass.cpp: with StaticClassInfo defined in
 // this unit VC8 knows it keeps ecx and drops the original's `mov ecx, esi`
 // before SmartObject::RegisterClass (as CCPlaceable::RegisterClass).
-
-template <> void MessageFactoryRegistry::RegisterText<BuyItemMessage>(const ECBase::ECString &name);
-template <> void MessageFactoryRegistry::RegisterText<SellItemMessage>(const ECBase::ECString &name);
-template <> void MessageFactoryRegistry::RegisterText<CloseStoreMessage>(const ECBase::ECString &name);
 
 extern const unsigned char DAT_00B59403;
 

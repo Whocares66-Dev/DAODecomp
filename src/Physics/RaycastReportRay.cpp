@@ -6,8 +6,9 @@
 #include "Math/Vector3f.h"
 #include "Physics/PhysicsActor.h"
 
-template <>
-void std::vector<Math::CollisionOutputParameter>::push_back(const Math::CollisionOutputParameter &); // 0x00539F50
+inline Math::CollisionOutputParameter::~CollisionOutputParameter()
+{
+}
 
 namespace Physics
 {

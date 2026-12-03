@@ -6,7 +6,7 @@ class __declspec(novtable) IPhysicsCloth;
 
 namespace std
 {
-template <> vector<unsigned>::size_type vector<unsigned>::size() const;
+template __declspec(noinline) vector<unsigned>::size_type vector<unsigned>::size() const;
 }
 #include "Physics/PhysicsCloth.h"
 #include "Physics/PhysicsScene.h"

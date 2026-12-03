@@ -3,10 +3,6 @@
 #include "XMLParser2/ExpatApi.h"
 #include "XMLParser2/IXMLParser.h"
 
-// ECDynArray<ECString>'s destructor tail-calls the out-of-line vector
-// destructor at 0x00406A60.
-template <> std::vector<ECBase::ECString>::~vector();
-
 namespace XMLParser2
 {
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);

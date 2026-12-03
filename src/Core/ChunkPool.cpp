@@ -2,7 +2,7 @@
 
 // 0x00616C40: the exe calls the record array's element access out of line in
 // Acquire (the other functions inline it)
-template <> unsigned int &ECBase::ECDynArray<unsigned int>::operator[](unsigned int);
+template __declspec(noinline) unsigned int &ECBase::ECDynArray<unsigned int>::operator[](unsigned int);
 
 namespace
 {

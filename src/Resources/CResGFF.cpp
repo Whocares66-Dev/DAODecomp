@@ -1421,10 +1421,6 @@ void Messages::RegisterMessageName(int typeId, const ECBase::ECString &name)
     g_messageIdsByName.Insert(name, *id);
 }
 
-// From src/Messaging/0x004D20E0_Messages_Post.cpp
-// out of line in the exe
-template <> void std::deque<Messages::PostedMessage>::push_back(const Messages::PostedMessage &);
-
 namespace Messages
 {
 // A posted message built in place from its receiver and message: no clone on

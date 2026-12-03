@@ -13,7 +13,7 @@ __forceinline void StoreVector(float *out, const float &x, const float &y, const
 #include "WideStringStream.h"
 
 // out of line in the exe (0x004D29A0)
-template <> std::wistream &std::wistream::get(wchar_t &ch);
+template __declspec(noinline) std::wistream &std::wistream::get(wchar_t &ch);
 
 #include <stddef.h>
 namespace

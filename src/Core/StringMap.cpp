@@ -31,9 +31,7 @@ template __declspec(noinline) stdext::_Hash<ResourceSourceMapTraits>::_Hash(
 template <> UIntStringMap::Cursor UIntStringMap::Map::_Mybase::insert(const UIntStringMap::Map::value_type &);
 template <>
 MorphParameterMap::Cursor MorphParameterMap::Map::_Mybase::insert(const MorphParameterMap::Map::value_type &);
-template <>
-std::pair<const ECBase::ECString, MorphParameterArray>::pair(const ECBase::ECString &, const MorphParameterArray &);
-template <> void std::vector<Math::VectorUA4f>::_Tidy() throw();
+template __declspec(noinline) void std::vector<Math::VectorUA4f>::_Tidy() throw();
 template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 {
 }

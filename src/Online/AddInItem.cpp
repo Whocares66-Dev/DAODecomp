@@ -69,8 +69,6 @@ extern CClientOptions *g_ClientOptions;
 
 #include "XMLParser2/XMLAttributes.h"
 
-template <> void std::list<Online::StringMap::value_type>::clear();
-
 typedef ECBase::ECHashMap<ECBase::ECString, ECBase::ECString, ECBase::ECHashParams<ECBase::ECString> > AttributeMap;
 
 template __forceinline AttributeMap::~ECHashMap();

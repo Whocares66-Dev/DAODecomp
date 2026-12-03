@@ -1,7 +1,5 @@
 #include <new>
 #include <vector>
-template <> unsigned int std::vector<unsigned int>::size() const;
-template <> void std::vector<unsigned int>::_Tidy() throw();
 #include "GameModeLoading.h"
 #include "GameModeLoadingData.h"
 #include "GameModePregameData.h"
@@ -198,7 +196,6 @@ enum SaveKind
 } // namespace
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECBase::ECDynArray<unsigned int> &other);
 
 class CProjectileManager;
 

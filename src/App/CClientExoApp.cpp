@@ -123,7 +123,7 @@ extern CClientOptions *g_ClientOptions;
 class CCParty;
 class WorldMap;
 class Journal;
-template <> bool std::vector<unsigned int>::empty() const;
+template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 class CCModule;
 
@@ -2382,11 +2382,7 @@ template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *AppDirecto
     }
     return cursor->second ? &*cursor->first : &unkC;
 }
-template <> AppDirectoryList::~ECList();
-template <> std::vector<AddInRecord>::vector(const std::vector<AddInRecord> &);
 template <> std::vector<AddInRecord>::~vector();
-template <> unsigned int std::vector<ModuleInfo *>::size() const;
-template <> void std::vector<ModuleInfo *>::push_back(ModuleInfo *const &);
 
 static __forceinline ECFileAccess::DirectoryEntry &CurrentDirEntry(AppDirectoryList &files,
                                                                    const AppDirectoryList::Cursor &cursor)

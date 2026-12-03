@@ -10,10 +10,8 @@ class SubmissionGroup;
 }
 namespace std
 {
-template <> vector<void *>::vector(size_type);
 template <> vector<unsigned>::vector(size_type);
 template <> void vector<unsigned>::_Tidy() throw();
-template <> void vector<unsigned>::push_back(const unsigned &);
 } // namespace std
 #include "ECBase/ECDynArray.h"
 namespace Core

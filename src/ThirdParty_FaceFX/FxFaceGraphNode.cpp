@@ -31,16 +31,7 @@ template <class T> static __forceinline void SerializeGraphElement(T *node, FxAr
 
 FxClass *FUN_00A0DBC0(const FxName &name);
 
-template <> __declspec(noalias) FxArchive &FxArray<char>::Serialize(FxArchive &archive);
-
 void ConstructDefaultUserProperty(FxFaceGraphNodeUserProperty *);
-
-template <> void FxArray<FxFaceGraphNodeLink>::Clear();
-template <> void FxArray<FxFaceGraphNodeUserProperty>::Clear();
-
-template <> inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray();
-
-template <> inline FxArray<FxFaceGraphNodeLink>::~FxArray();
 
 template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray()
 {

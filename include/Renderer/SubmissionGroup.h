@@ -14,7 +14,6 @@ class ExclusionDirective;
 }
 namespace std
 {
-template <> vector<void *>::vector(size_type);
 template <> vector<Renderer::ExclusionDirective *>::vector(size_type);
 } // namespace std
 namespace Renderer

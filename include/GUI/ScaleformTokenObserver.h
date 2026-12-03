@@ -5,9 +5,6 @@
 
 #include "Map.h"
 
-// out of line in the exe: the id map's tree operator[] (0x0051FD90;
-// AddTokenObserver 0x0051A3C0, AddTokenObserverWithID 0x0051A4A0)
-template <> void *&std::map<unsigned int, void *>::operator[](const unsigned int &key);
 #include <hash_map>
 template <> void *&stdext::hash_map<ECBase::ECString, void *>::operator[](const ECBase::ECString &key);
 

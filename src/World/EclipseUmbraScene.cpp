@@ -35,23 +35,11 @@ typedef ECBase::ECList<GraphicsStructures::Object *> SceneObjectList;
 typedef ECBase::ECDynArray<Graphics::IRenderableNode *> RenderableNodes;
 
 // These template members are called out of line in the executable.
-template <> std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::list<GraphicsStructures::Object *>::iterator, bool>::pair();
 
-template <>
-__declspec(noalias) void RenderableNodes::GetRange(Graphics::IRenderableNode ***first,
-                                                   Graphics::IRenderableNode ***last);
+template __declspec(noinline) bool std::vector<Graphics::IRenderableNode *>::empty() const;
 
-template <> bool std::vector<Graphics::IRenderableNode *>::empty() const;
-
-template <> RenderableNodes::size_type std::vector<Graphics::IRenderableNode *>::size() const;
-
-template <> ECBase::ECDynArray<void *>::ECDynArray(unsigned int count);
-
-template <> ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::ECDynArray(unsigned int count);
-
-template <> __declspec(nothrow) ECBase::ECDynArray<void *>::~ECDynArray();
-
-template <> __declspec(nothrow) ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::~ECDynArray();
+template __declspec(noinline) RenderableNodes::size_type std::vector<Graphics::IRenderableNode *>::size() const;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 

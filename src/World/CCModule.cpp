@@ -68,13 +68,6 @@ inline __declspec(noinline) void ECBase::ECDynArray<EventListenerEntry *>::Inser
         this->push_back(value);
 }
 
-template <> std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t> &);
-
-template <> std::basic_string<wchar_t>::~basic_string();
-
-template <> ECBase::ECDynArray<CCModule::AreaListEntry>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<Gff4::ListReader>::ECDynArray(unsigned int);
-
 // The exe inlines the release (PreloadCifResources 0x00602780).
 inline Resources::~Resources()
 {

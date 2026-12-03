@@ -19,7 +19,7 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 void *__cdecl GetFullMapScene();
 
-template <> std::vector<CCWayPoint *>::size_type std::vector<CCWayPoint *>::size() const;
+template __declspec(noinline) std::vector<CCWayPoint *>::size_type std::vector<CCWayPoint *>::size() const;
 
 extern CClientOptions *g_ClientOptions;
 
@@ -51,14 +51,6 @@ extern CClientOptions *g_ClientOptions;
 extern unsigned int g_crc32Table[256];
 
 extern GUI::ScaleformManager *g_scaleformManager;
-
-template <> void std::vector<GUI::HighlightInfo *>::_Tidy() throw();
-
-template <> ECBase::ECDynArray<GUI::HighlightInfo *>::ECDynArray(unsigned int);
-
-template <>
-ECBase::ECDynArray<GUI::HighlightInfo *> &ECBase::ECDynArray<GUI::HighlightInfo *>::operator=(
-    const ECBase::ECDynArray<GUI::HighlightInfo *> &);
 
 namespace CharGen
 {

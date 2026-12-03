@@ -21,7 +21,7 @@ __forceinline bool IsFlag2(const AnimModelLod *lod)
     return ((lod->flags >> 2) & 1) != 0;
 }
 
-template <>
+template __declspec(noinline) 
 void std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
 
 extern ECBase::ECString g_emptyString;

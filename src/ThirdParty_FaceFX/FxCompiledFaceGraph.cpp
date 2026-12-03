@@ -4,8 +4,6 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxArray.h"
 
-template <> __forceinline OC3Ent::Face::FxArray<float>::~FxArray();
-
 #include "OC3Ent/Face/FxCompiledFaceGraph.h"
 #include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxFaceGraphNode.h"

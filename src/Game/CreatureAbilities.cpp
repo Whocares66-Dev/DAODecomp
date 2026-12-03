@@ -28,9 +28,6 @@ extern const unsigned int g_quickbarFieldIds[5] = {16308, 16313, 16314, 16315, 1
 typedef Map<int, QuickslotEntry *> QuickbarMap;
 typedef ECBase::ECDynArray<AbilityInstance *> AbilityInstanceList;
 
-template <>
-std::pair<QuickbarMap::Tree::iterator, bool> QuickbarMap::Tree::insert(const QuickbarMap::Tree::value_type &value);
-
 namespace Destroyer
 {
 void __fastcall AddAbilityInstance(std::list<DestroyerHelperBase *> *helpers, void *, AbilityInstance *instance);
@@ -598,7 +595,7 @@ CreatureAbilities::CreatureAbilities()
 
 // From src/Game/0x0062E680_CreatureAbilities_RebuildMovieQuickSlots.cpp
 // the slot vector's size() is a call (0x005DE880)
-template <>
+template __declspec(noinline) 
 std::vector<CreatureAbilities::QuickslotAttribute>::size_type std::vector<CreatureAbilities::QuickslotAttribute>::size()
     const;
 
@@ -644,8 +641,6 @@ void CreatureAbilities::RebuildMovieQuickSlots()
 #include "CCItem.h"
 #include "CooldownEntry.h"
 
-template <> unsigned int std::vector<Elem8>::size() const;
-
 static __forceinline Elem8 &QueuedEntry(QueuedAbilityList &entries, unsigned int index)
 {
     return index < entries.InlineSize() ? entries.CheckedAt(index) : AbilityChains::s_outOfRangeEntry;
@@ -689,7 +684,7 @@ void CreatureAbilities::RefreshReadyFlags(QueuedAbilityList *list)
 }
 
 typedef QuickbarMap::Tree::_Mybase QuickbarTree;
-template <> void QuickbarTree::_Erase(_Nodeptr);
+template __declspec(noinline) void QuickbarTree::_Erase(_Nodeptr);
 template <> __declspec(noinline) void QuickbarTree::const_iterator::_Inc()
 {
     _SCL_SECURE_VALIDATE(this->_Mycont != NULL);

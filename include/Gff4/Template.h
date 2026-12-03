@@ -41,9 +41,6 @@ struct FieldEntry
     int c;
 };
 } // namespace Gff4
-// out of line in the exe (Template::AddField 0x004860F0 calls 0x00891840,
-// folded with the 12-byte vector's)
-template <> void std::vector<Gff4::Field>::push_back(const Gff4::Field &value);
 namespace Gff4
 {
 class Template;

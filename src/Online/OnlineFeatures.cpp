@@ -93,22 +93,13 @@ namespace DateTimeLocalization
 void __cdecl FormatDate(unsigned __int64 time, void *outString);
 }
 
-// Explicit out-of-line specializations proven in the exe.
-template <> void *ECBase::ECDynArray<OnlineFeatures::Achievement>::At(unsigned int n);
-template <> void *ECBase::ECDynArray<int>::At(unsigned int n);
-template <> void *ECBase::ECDynArray<AddInRecord>::At(unsigned int n);
 namespace std
 {
-template <> void vector<unsigned int>::push_back(const unsigned int &value);
-template <> void vector<int>::push_back(const int &value);
-template <> void vector<OnlineFeatures::Achievement *>::push_back(OnlineFeatures::Achievement *const &value);
-template <> void vector<unsigned int>::_Tidy();
-template <> void vector<int>::_Tidy() throw();
-template <> void vector<ECResMan::ErfSource *>::_Tidy() throw();
-template <> void vector<DADM::ContentEntry *>::_Tidy();
-template <> void vector<DADM::MessageEntry *>::_Tidy();
-template <> void vector<DADM::OfferEntry *>::_Tidy();
-template <> deque<unsigned int>::~deque();
+template __declspec(noinline) void vector<int>::_Tidy() throw();
+template __declspec(noinline) void vector<ECResMan::ErfSource *>::_Tidy() throw();
+template __declspec(noinline) void vector<DADM::ContentEntry *>::_Tidy();
+template __declspec(noinline) void vector<DADM::MessageEntry *>::_Tidy();
+template __declspec(noinline) void vector<DADM::OfferEntry *>::_Tidy();
 } // namespace std
 template <> inline ECBase::ECDynArray<OnlineRec84>::~ECDynArray()
 {
@@ -128,9 +119,6 @@ template <> inline ECBase::ECDynArray<DADM::MessageEntry *>::~ECDynArray()
 template <> inline ECBase::ECDynArray<DADM::OfferEntry *>::~ECDynArray()
 {
 }
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(const ECBase::ECDynArray<unsigned int> &);
-template <> ECBase::ECDynArray<int>::ECDynArray(const ECBase::ECDynArray<int> &);
-template <> ECBase::ECDynArray<ECResMan::ErfSource *>::ECDynArray(const ECBase::ECDynArray<ECResMan::ErfSource *> &);
 // FUNCTION: 0x0048DE90 ECBase::ECDynArray<OnlineRec84>::ECDynArray
 template ECBase::ECDynArray<OnlineRec84>::ECDynArray(const ECBase::ECDynArray<OnlineRec84> &);
 // FUNCTION: 0x0048EC20 ECBase::ECDynArray<Online::DatedRecord>::ECDynArray
@@ -4801,7 +4789,6 @@ static __forceinline TransactorImpl *SummaryTransactor()
 static void IgnoreFlush()
 {
 }
-template <> void MessageFactoryRegistry::RegisterText<ReConnectMessage>(const ECString &);
 
 // The section owns a list whose fallback is passed to its constructor by value.
 template <> inline ListDefault::pair() : first(), second(ECString())

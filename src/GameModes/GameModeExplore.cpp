@@ -122,8 +122,8 @@ Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
 #pragma warning(disable : 4716)
 
 // Out of line in the exe (0x0067D390)
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-template <> std::pair<std::list<int>::iterator, bool>::pair();
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template __declspec(noinline) std::pair<std::list<int>::iterator, bool>::pair();
 
 namespace Messages
 {
@@ -188,7 +188,7 @@ static __forceinline bool IsObjectPickable(CCObject *obj)
     return ((bool(__thiscall *)(CCObject *))(*(void ***)obj)[0x190 / 4])(obj);
 }
 
-template <> CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
+template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
 template __declspec(noinline) __declspec(nothrow) void std::vector<CCCreature *>::_Tidy();
 
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()

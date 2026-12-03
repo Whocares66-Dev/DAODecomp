@@ -1,9 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxAsBroadcaster.h"
 
-template <> GASPrototype<GASAsBroadcaster>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
-template <>
-void GASPrototype<GASAsBroadcaster>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 extern const GASNameFunction DAT_00B4FF54[];
 
 // FUNCTION: 0x009A4720

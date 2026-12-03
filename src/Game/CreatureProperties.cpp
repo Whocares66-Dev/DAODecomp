@@ -8,14 +8,14 @@
 #include "Gff4/Field.h"
 #include "CreatureProperty.h"
 
-template <> __declspec(nothrow) void std::vector<unsigned short>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned short>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<unsigned short>::~ECDynArray()
 {
 }
 
 // Save schema templates destroy the field array inline and call the vector
 // cleanup out of line.
-template <> __declspec(nothrow) void std::vector<Gff4::Field>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<Gff4::Field>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
 {
 }

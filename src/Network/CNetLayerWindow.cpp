@@ -32,7 +32,7 @@ extern const unsigned char DAT_00B58E1C;
 extern const unsigned int DAT_00B58E20;
 
 typedef ECBase::ECList<unsigned short>::Cursor ReceiveCursor;
-template <> __declspec(nothrow) std::pair<std::list<unsigned short>::iterator, bool>::pair();
+template __declspec(noinline) __declspec(nothrow) std::pair<std::list<unsigned short>::iterator, bool>::pair();
 
 void __cdecl Free(void *p);
 

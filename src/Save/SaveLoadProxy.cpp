@@ -92,9 +92,9 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0
 {
 }
 
-template <> ECFileAccess::DirectoryEntry &std::list<ECFileAccess::DirectoryEntry>::front();
+template __declspec(noinline) ECFileAccess::DirectoryEntry &std::list<ECFileAccess::DirectoryEntry>::front();
 
-template <> void std::list<ECFileAccess::DirectoryEntry>::clear();
+template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();
 
 template <>
 inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
@@ -748,7 +748,6 @@ void SaveLoadProxy::ClearSaves()
 
 template <>
 __declspec(noalias) void ECBase::ECDynArray<SaveFileInfo *>::InsertAt(SaveFileInfo *const &value, unsigned int index);
-template <> __declspec(noalias) void std::vector<SaveFileInfo *>::push_back(SaveFileInfo *const &value);
 
 union SaveTimeFields {
     unsigned __int64 value;

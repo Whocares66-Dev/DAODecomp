@@ -7,12 +7,6 @@
 #include <string>
 #include <string.h>
 
-namespace std
-{
-template <> basic_string<wchar_t>::~basic_string();
-}
-
-// The array is Graphics::MaterialObject::declaredTextures (+0x10C; ClearParameters 0x00501A50, Load 0x00502CD0),
 // an ECDynArray<Graphics::MaterialTextureDeclaration>. With that class (its destructor out of line) VC8 calls
 // vector::_Tidy out of line instead of inlining it as the exe does, so this copy of its layout stays until the
 // difference is found.

@@ -12,9 +12,6 @@ void EmitPartyPickerEntryDestructor(PartyPickerEntry *object)
 // From src/GUI/0x00630B80_PartyPickerEntry_PartyPickerEntry.cpp
 #include "PartyPickerEntry.h"
 
-template <> __declspec(noalias) SmartData::Attribute<unsigned int>::Attribute(const unsigned int &) throw();
-
-template <> __declspec(noalias) SmartData::Attribute<int>::Attribute(const int &) throw();
 template <>
 __declspec(noalias) SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::Attribute(
     CCCreature *const &) throw();

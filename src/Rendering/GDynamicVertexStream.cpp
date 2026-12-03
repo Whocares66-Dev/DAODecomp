@@ -18,9 +18,8 @@ __forceinline int Limit(int count, int limit)
 #include "Graphics/Batch.h"
 #include "Graphics/GraphicsDriver.h"
 
-template <> ECBase::ECDynArray<Renderer::VertexStreamEntry>::ECDynArray(unsigned int);
-template <> void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
-template <> void std::vector<Renderer::VertexStreamEntry>::_Tidy() throw();
+template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::resize(size_type);
+template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::_Tidy() throw();
 template <> inline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
 {
 }

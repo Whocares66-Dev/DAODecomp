@@ -6,27 +6,14 @@
 #include "XMLParser2/IXMLParser.h"
 #include "XMLParser2/XMLBuilderBase.h"
 
-// Out-of-line vector / ECDynArray instantiations called by
-// MaterialObjectBuilderXML2: ECDynArray<ECString>: ctor 0x0040D670, ~vector
-// 0x00406A60, Back 0x00507730, pop_back 0x005077A0, push_back 0x0040AB40
-// ECDynArray<Math::Float4>: ctor 0x0046C3B0, _Tidy 0x0046C760, push_back
-// 0x00507D70, Clear 0x00507F00
-template <> std::vector<ECBase::ECString>::~vector();
-template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
 template <> inline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray()
 {
 }
-template <> ECBase::ECString &ECBase::ECDynArray<ECBase::ECString>::Back();
-template <> void std::vector<ECBase::ECString>::pop_back();
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
 
 template <> __declspec(nothrow) void std::vector<Math::Float4>::_Tidy();
-template <> ECBase::ECDynArray<Math::Float4>::ECDynArray(unsigned int);
 template <> inline ECBase::ECDynArray<Math::Float4>::~ECDynArray()
 {
 }
-template <> void std::vector<Math::Float4>::push_back(const Math::Float4 &);
-template <> void ECBase::ECDynArray<Math::Float4>::Clear(bool);
 
 namespace Graphics
 {

@@ -48,9 +48,6 @@ template <> inline FindAbilityChainsHandler::MemberFunctionMessageHandler()
 
 extern LodManager g_lodManager;
 
-template <> void MessageFactoryRegistry::RegisterText<FindAbilityChainsMessage>(const ECBase::ECString &);
-template <> void MessageFactoryRegistry::RegisterText<AreaTransitionMessage>(const ECBase::ECString &);
-
 static __forceinline void ActivateInputMode(int slot, const ECBase::ECString &name)
 {
     static_cast<InputModes *>(InputModes::Get())->Activate(&slot, name);

@@ -154,14 +154,8 @@
 
 #undef GetObject
 
-template <> void *ECBase::ECDynArray<unsigned int>::At(unsigned int n);
-template <> CCItem *&ECBase::ECDynArray<CCItem *>::Back();
-template <> void *ECBase::ECDynArray<float *>::At(unsigned int index);
-template <> void std::vector<int>::push_back(const int &value);
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
-template <> void std::vector<unsigned int>::resize(size_type newSize);
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-template <> std::vector<void *>::size_type std::vector<void *>::size() const;
+template __declspec(noinline) void std::vector<int>::push_back(const int &value);
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 namespace Geometry
 {
@@ -208,9 +202,6 @@ inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::Poi
 {
     return &value;
 }
-
-template <> void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
-template <> void std::vector<int>::resize(size_type newSize);
 
 extern const bool DAT_00B59409;
 extern int g_timeBeforeDecay;
@@ -12391,8 +12382,6 @@ int ScriptCommand::GETFOLLOWERWOULDBELOCATION(int, int)
 #include "CCItem.h"
 #include "EffectList.h"
 #include "CGameEffect.h"
-
-template <> void std::vector<int>::push_back(const int &value);
 
 // FUNCTION: 0x00673BE0
 int ScriptCommand::GETITEMVFXS(int, int)

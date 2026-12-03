@@ -4,14 +4,9 @@
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
 
-// These vector operations have separate call targets in the executable.
-template <> void ECBase::ECDynArray<LightPointer *>::GetRange(LightPointer ***, LightPointer ***);
-template <> void std::vector<LightPointer *>::push_back(LightPointer *const &);
-template <> LightPointer *&std::vector<LightPointer *>::back();
-template <> bool std::vector<LightPointer *>::empty() const;
-template <> __declspec(nothrow) void std::vector<LightPointer *>::_Tidy();
-
-template <> General::SafePointerList<Renderer::ObjectNodeLightReference>::~SafePointerList();
+template __declspec(noinline) LightPointer *&std::vector<LightPointer *>::back();
+template __declspec(noinline) bool std::vector<LightPointer *>::empty() const;
+template __declspec(noinline) __declspec(nothrow) void std::vector<LightPointer *>::_Tidy();
 
 // From src/Core/0x004628A0_General_SafePointerList_RemoveReference.cpp
 // FUNCTION: 0x004628A0

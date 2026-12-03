@@ -4,26 +4,12 @@
 #include "Multithreading/ThreadManager.h"
 #include "Stub.h"
 
-template <>
-StringMap<TexManager::TextureLoadTask *, ECBase::ECString>::StringMap(TexManager::TextureLoadTask *defaultValue);
-
 typedef TexManager::PendingLoads::Map PendingLoadMap;
-
-template <> void std::list<PendingLoadMap::value_type>::clear();
-
-template <>
-void std::vector<PendingLoadMap::_Myvec_value_type>::_Assign_n(size_type, const PendingLoadMap::_Myvec_value_type &);
 
 namespace Multithreading
 {
 void Yield();
 }
-
-template <> void std::list<TexManager::PendingLoads::Map::value_type>::clear();
-
-template <>
-void std::vector<TexManager::PendingLoads::Map::_Myvec_value_type>::_Assign_n(
-    size_type, const TexManager::PendingLoads::Map::_Myvec_value_type &);
 
 template <>
 TexManager::TextureLoadTask *&stdext::hash_map<ECBase::ECString, TexManager::TextureLoadTask *>::operator[](

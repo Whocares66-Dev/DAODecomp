@@ -5,10 +5,7 @@
 #include "Gff4/BlockRef.h"
 #include "Stub.h"
 
-// the exe calls these out of line: push_back 0x006F1340, the vector's _Tidy
-// 0x0046C760 (the array's destructor is empty)
-template <> void std::vector<CGameEffect *>::push_back(CGameEffect *const &value);
-template <> __declspec(nothrow) void std::vector<CGameEffect *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<CGameEffect *>::_Tidy();
 template <> __forceinline ECBase::ECDynArray<CGameEffect *>::~ECDynArray()
 {
 }
@@ -23,8 +20,6 @@ static __forceinline ECBase::ECDynArray<CGameEffect *> &EffectArray(EffectList *
 {
     return *reinterpret_cast<ECBase::ECDynArray<CGameEffect *> *>(list->effects);
 }
-
-template <> ECBase::ECDynArray<CGameEffect *>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x00A64640
 CGameEffect *EffectList::FindTopAnimationEffect()

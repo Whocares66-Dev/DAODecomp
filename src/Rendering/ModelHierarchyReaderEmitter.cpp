@@ -15,8 +15,6 @@
 
 extern ECBase::ECString g_emptyString;
 
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
-
 static __forceinline unsigned char ReadSpawnByte(Gff4::StructReader *reader, unsigned id, const unsigned char &fallback)
 {
     Gff4::Field *field = reader->GetTemplateView().FindFieldById(id);

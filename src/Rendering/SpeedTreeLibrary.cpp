@@ -17,33 +17,18 @@
 extern ECBase::ECString g_emptyString;
 
 typedef std::basic_stringstream<char, std::char_traits<char>, std::allocator<char> > SS;
-template <> SS::basic_stringstream(std::ios_base::openmode mode);
-template <> SS::~basic_stringstream();
-template <> std::ostream &std::operator<< <std::char_traits<char> >(std::ostream &stream, const char *text);
 
-template <> ECBase::ECDynArray<Math::Float4>::ECDynArray(unsigned int count);
-template <> ECBase::ECDynArray<Math::VectorUA4f>::ECDynArray(unsigned int count);
+template __declspec(noinline) void std::vector<Math::Float4>::resize(unsigned int n);
+template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(unsigned int n);
 
-template <> ECBase::ECDynArray<float>::ECDynArray(unsigned int count);
+template __declspec(noinline) void std::vector<float>::resize(unsigned int n);
 
-template <> ECBase::ECDynArray<GraphicsStructures::SpeedTreeModel *>::ECDynArray(unsigned int count);
-template <> void ECBase::ECDynArray<GraphicsStructures::SpeedTreeModel *>::Clear(bool release);
-template <>
-void std::vector<GraphicsStructures::SpeedTreeModel *>::push_back(GraphicsStructures::SpeedTreeModel *const &value);
-
-template <> void std::vector<Math::Float4>::resize(unsigned int n);
-template <> void std::vector<Math::VectorUA4f>::resize(unsigned int n);
-
-template <> void std::vector<float>::resize(unsigned int n);
-
-template <> void std::vector<GraphicsStructures::SpeedTreeModel *>::_Tidy() throw();
+template __declspec(noinline) void std::vector<GraphicsStructures::SpeedTreeModel *>::_Tidy() throw();
 template <> __forceinline ECBase::ECDynArray<GraphicsStructures::SpeedTreeModel *>::~ECDynArray()
 {
 }
 
-template <> ECBase::ECDynArray<Renderer::VertexStreamEntry>::ECDynArray(unsigned int);
-template <> void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry &);
-template <> void std::vector<Renderer::VertexStreamEntry>::_Tidy() throw();
+template __declspec(noinline) void std::vector<Renderer::VertexStreamEntry>::_Tidy() throw();
 template <> __forceinline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray()
 {
 }
@@ -436,3 +421,9 @@ bool GraphicsStructures::SpeedTreeLibrary::FinishLoading()
     }
     return true;
 }
+
+// FUNCTION: 0x004E1D40 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::~basic_stringstream
+
+// FUNCTION: 0x004E2500 std::operator<<
+
+// FUNCTION: 0x004E2710 std::basic_stringstream<char,std::char_traits<char>,std::allocator<char>>::basic_stringstream

@@ -1,8 +1,7 @@
 #include "Pathfinding/AreaGridMap.h"
 
 typedef std::map<int, Pathfinding::AreaGridEntry *>::_Mybase ClipTree;
-template <> void ClipTree::_Erase(_Nodeptr);
-template <> ClipTree::iterator ClipTree::erase(iterator first, iterator last);
+template __declspec(noinline) void ClipTree::_Erase(_Nodeptr);
 
 template <> __declspec(noinline) ClipTree::_Nodeptr ClipTree::_Buynode()
 {

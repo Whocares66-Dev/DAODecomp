@@ -12,12 +12,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 // the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
 // elements)
 
-namespace std
-{
-template <> void vector<Graphics::MaterialSemantic *>::push_back(Graphics::MaterialSemantic *const &value);
-
-}
-
 __forceinline bool validateMaterial(Graphics::Material *m)
 {
     int count = m->semantics.size();

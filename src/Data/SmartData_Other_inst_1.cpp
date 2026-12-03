@@ -119,11 +119,6 @@ namespace SmartData
 // per array type (cdecl)
 template <class T> void ArrayFromText(void *text, T &values);
 } // namespace SmartData
-// out of line in the exe (0x005E3560): declared only, so the element needs no
-// default constructor here
-template <>
-ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                        SmartData::ObserverNotification> >::ECDynArray(unsigned int count);
 
 // FUNCTION: 0x005E3C10
 template <>
@@ -144,11 +139,6 @@ namespace SmartData
 // per array type (cdecl)
 template <class T> void ArrayFromText(void *text, T &values);
 } // namespace SmartData
-// out of line in the exe (0x005E3D00): declared only, so the element needs no
-// default constructor here
-template <>
-ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                        SmartData::ObserverNotification> >::ECDynArray(unsigned int count);
 
 // FUNCTION: 0x005E4B20
 template <>

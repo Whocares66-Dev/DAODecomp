@@ -86,11 +86,6 @@ template <> __forceinline FxArray<FxCompiledFaceGraphLink>::~FxArray()
 {
 }
 
-template <>
-void FxArray<FxCompiledFaceGraphLink>::PushBack(const FxCompiledFaceGraphLink &value); // 0x00A1ACD0
-template <>
-FxArray<FxCompiledFaceGraphLink>::FxArray(const FxArray &other); // 0x00A1B180
-
 typedef char FxCompiledFaceGraphLink_size[sizeof(FxCompiledFaceGraphLink) == 0x14 ? 1 : -1];
 typedef char FxCompiledFaceGraphLinkArray_size[sizeof(FxArray<FxCompiledFaceGraphLink>) == 0xC ? 1 : -1];
 

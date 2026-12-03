@@ -2,7 +2,7 @@
 
 // The event array inlines its destructor down to the stock vector's out-of-line
 // _Tidy.
-template <> void std::vector<void *>::_Tidy() throw();
+template __declspec(noinline) void std::vector<void *>::_Tidy() throw();
 template <> __forceinline std::vector<void *>::~vector()
 {
     _Tidy();
@@ -15,11 +15,10 @@ template <> __forceinline ECBase::ECDynArray<void *>::~ECDynArray()
 
 // The temporary effect lists use the same destructor shape and call At out of
 // line.
-template <> void std::vector<CCVisualEffect *>::_Tidy() throw();
+template __declspec(noinline) void std::vector<CCVisualEffect *>::_Tidy() throw();
 template <> __forceinline ECBase::ECDynArray<CCVisualEffect *>::~ECDynArray()
 {
 }
-template <> void *ECBase::ECDynArray<CCVisualEffect *>::At(unsigned int);
 
 #include "CameraRig.h"
 #include "CClientExoApp.h"

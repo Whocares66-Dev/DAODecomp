@@ -15,8 +15,6 @@ void ECResMan::NameList::Splice(NameList *other)
     splice(end(), *other);
 }
 
-// Destroy the list elements through the separately emitted VC8 clear.
-template <> void std::list<ECBase::ECString>::clear();
 template <> __forceinline ECBase::ECList<ECBase::ECString>::~ECList()
 {
 }
@@ -27,5 +25,3 @@ __forceinline Core::ListQueue<ECBase::ECString>::ListQueue(CopyFallback tag, con
     : ECBase::ECList<ECBase::ECString>(tag, value)
 {
 }
-
-template <> std::list<ECBase::ECString>::_Nodeptr std::list<ECBase::ECString>::_Buynode();

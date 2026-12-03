@@ -6,21 +6,12 @@
 #include "WideStringStream.h"
 #include "XMLParser2/XMLAttributes.h"
 
-namespace std
-{
-template <> wistream &wistream::operator>>(float &);
-
-}
-
 #include "ECBase/ECString.h"
 #include <map>
 
 // The atlas table is a std::map<ECString, Range5>; its insert is out of line
 // (0x00526830).
 typedef std::map<ECBase::ECString, Range5> AtlasRecordMap;
-
-template <>
-std::pair<AtlasRecordMap::iterator, bool> AtlasRecordMap::_Mybase::insert(const AtlasRecordMap::value_type &);
 
 // From src/GUI/0x005265E0_ScaleformAtlasReader_ScaleformAtlasReader.cpp
 // FUNCTION: 0x005265E0

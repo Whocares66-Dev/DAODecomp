@@ -51,10 +51,6 @@ __forceinline void ReleaseReadRequestTask(ReadRequestTask *task)
 
 #include "Multithreading/ScopedLock.h"
 
-template <> ECBase::ECDynArray<void *>::ECDynArray(unsigned int);
-
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
-
 template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
 {
 }
@@ -63,17 +59,17 @@ template <> inline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 {
 }
 
-template <> unsigned int &ECBase::ECDynArray<unsigned int>::operator[](unsigned int);
+template __declspec(noinline) unsigned int &ECBase::ECDynArray<unsigned int>::operator[](unsigned int);
 
-template <> void std::vector<void *>::_Tidy() throw();
+template __declspec(noinline) void std::vector<void *>::_Tidy() throw();
 
-template <> void std::vector<unsigned int>::_Tidy() throw();
+template __declspec(noinline) void std::vector<unsigned int>::_Tidy() throw();
 
-template <> std::vector<void *>::size_type std::vector<void *>::size() const;
+template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
 
 template <> void std::vector<void *>::push_back(void *const &);
 
-template <> void std::vector<unsigned int>::resize(size_type);
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
 
 static __forceinline unsigned int *InlineAt(ECBase::ECDynArray<unsigned int> &arr, unsigned int n)
 {

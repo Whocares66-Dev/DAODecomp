@@ -1,13 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxAction.h"
 
-template <> void GASStringHash<SByte>::container::check_expand();
+template __declspec(noinline) void GASStringHash<SByte>::container::check_expand();
 
-template <> void GASStringHash<GASFunctionRef>::container::check_expand();
-template <>
-template <>
-void GASStringHash<GASValue>::container::add<GTL::ghash_node<GASString, GASValue, GASStringHashFunctor> >(
-    const GTL::ghash_node<GASString, GASValue, GASStringHashFunctor> &);
+template __declspec(noinline) void GASStringHash<GASFunctionRef>::container::check_expand();
 
 // FUNCTION: 0x00934F30 std::ghash_set<GASFunctionRef>::add
 template void GASStringHash<GASFunctionRef>::container::add<

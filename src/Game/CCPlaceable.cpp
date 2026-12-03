@@ -135,7 +135,7 @@ void __cdecl AddObjectNameField(void *builder, void *registry);
 } // namespace SaveSchema
 
 // Out-of-line STL/engine specializations present in the game binary.
-template <> bool std::vector<void *>::empty() const;
+template __declspec(noinline) bool std::vector<void *>::empty() const;
 template <> inline __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value)
 {
     _Insert(end(), value);

@@ -15,8 +15,6 @@ typedef std::map<unsigned int, void *> SplatSlotMap;
 
 typedef SplatSlotMap::_Mybase SplatSlotTree;
 
-template <> SplatSlotTree::size_type SplatSlotTree::erase(const unsigned int &key);
-
 struct SplatVertex
 {
     float position[3];

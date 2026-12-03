@@ -40,8 +40,6 @@ template <class Elem, class List> __forceinline void PushToList(List &list, cons
     values->push_back(value);
 }
 
-template <> void std::vector<StrAttr>::push_back(const StrAttr &);
-
 template __declspec(noinline) void std::vector<BoolAttr>::push_back(const BoolAttr &);
 
 template <>

@@ -22,15 +22,10 @@
 #include "Graphics/MaterialManager.h"
 
 typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
-template <> __declspec(noalias) VectorDefaultTree::iterator VectorDefaultTree::_Mybase::find(const unsigned int &);
 
 int Graphics::MaterialObject::s_instanceCount;
 
-template <> void std::vector<Math::Float4>::resize(size_type newSize);
-template <> void *&std::map<unsigned int, void *>::operator[](const unsigned int &key);
-template <>
-__declspec(noalias) Map<unsigned int, Math::Float4>::Iterator Map<unsigned int, Math::Float4>::Find(
-    const unsigned int &key);
+template __declspec(noinline) void std::vector<Math::Float4>::resize(size_type newSize);
 
 extern const unsigned int DAT_00AF046C;
 
@@ -360,8 +355,6 @@ void Graphics::MaterialObject::SetMaterial(const ECBase::ECString &name)
     semantic = (*reinterpret_cast<GetSemantic **>(material))[5](material);
 }
 
-template <> Math::Float4 &std::map<unsigned int, Math::Float4>::operator[](const unsigned int &);
-
 // FUNCTION: 0x005015D0
 void Graphics::MaterialObject::SetVector4Parameter(void *name, const Math::Float4 &value)
 {
@@ -643,7 +636,6 @@ void Graphics::MaterialObject::Load()
 }
 
 typedef Map<unsigned int, ECBase::ECDynArray<Math::Float4> > VectorArrayDefaults;
-template <> __declspec(noalias) VectorArrayDefaults::Iterator VectorArrayDefaults::Find(const unsigned int &);
 template <> __declspec(noalias) TextureMap::Iterator TextureMap::Find(const unsigned int &);
 
 // FUNCTION: 0x004FF7A0

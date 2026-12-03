@@ -1,13 +1,7 @@
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/JointPrototype.h"
-template <>
-__declspec(noalias) void std::vector<Physics::ShapePrototype *>::push_back(Physics::ShapePrototype *const &);
-template <>
-__declspec(noalias) void std::vector<Physics::JointPrototype *>::push_back(Physics::JointPrototype *const &);
-template <> void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
-template <>
-__declspec(noalias) void std::vector<Physics::RigidBodyPrototype *>::push_back(Physics::RigidBodyPrototype *const &);
+template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
 
 // From src/Physics/0x0081BE20_Physics_RigidBodyPrototype_GetMemoryFootprint.cpp
 // FUNCTION: 0x0081BE20

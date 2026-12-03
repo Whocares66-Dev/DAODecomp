@@ -43,7 +43,7 @@ void Multithreading::TaskQueueVector::DeleteAll(bool erase)
     }
 }
 
-template <> std::deque<Multithreading::Task *>::reference std::deque<Multithreading::Task *>::front();
+template __declspec(noinline) std::deque<Multithreading::Task *>::reference std::deque<Multithreading::Task *>::front();
 
 // FUNCTION: 0x004BC0F0
 Multithreading::Task *&Multithreading::TaskPriorityMap::Front()

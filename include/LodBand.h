@@ -25,12 +25,6 @@ struct LodEntry
 typedef std::map<unsigned int, LodEntry> LodMap;
 typedef LodMap::_Mybase LodMapTree;
 
-// Out-of-line VC8 STL tree members called by LodBand (0x006182F0, 0x00618950,
-// 0x006189C0).
-template <> LodMapTree::size_type LodMapTree::erase(const unsigned int &key);
-template <> LodMapTree::iterator LodMapTree::erase(iterator first, iterator last);
-template <> LodMapTree::_Pairib LodMapTree::insert(const value_type &val);
-
 // Out-of-line Map<unsigned int, LodEntry> constructor in DAOrigins.exe
 // (0x00618740).
 template <> Map<unsigned int, LodEntry>::Map(LodEntry value);

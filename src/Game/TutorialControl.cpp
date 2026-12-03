@@ -335,7 +335,7 @@ TutorialControl::~TutorialControl()
     InputModes::Get()->Pop(L"TrainingTutorialMode");
 }
 
-template <> std::vector<Tutorial *>::size_type std::vector<Tutorial *>::size() const;
+template __declspec(noinline) std::vector<Tutorial *>::size_type std::vector<Tutorial *>::size() const;
 
 static __forceinline Tutorial *&TutorialElement(Tutorial **&first, unsigned int index)
 {

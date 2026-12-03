@@ -21,24 +21,10 @@ using ECBase::ECDynArray;
 using ECBase::ECString;
 
 // The exe calls these template members out of line.
-template <> void std::vector<int>::resize(size_type count);
-template <> ECDynArray<int>::ECDynArray(unsigned int count);
-template <> ECDynArray<int>::~ECDynArray();
-template <> void *ECDynArray<int>::At(unsigned int index);
-template <> unsigned int std::vector<float>::size() const;
-template <> void std::vector<float>::resize(size_type count);
-template <> ECDynArray<float>::ECDynArray(unsigned int count);
-template <> ECDynArray<float>::~ECDynArray();
-template <> void *ECDynArray<float>::At(unsigned int index);
-template <> void std::vector<unsigned int>::resize(size_type count);
-template <> ECDynArray<unsigned int>::ECDynArray(unsigned int count);
-template <> ECDynArray<unsigned int>::~ECDynArray();
-template <> void *ECDynArray<unsigned int>::At(unsigned int index);
-template <> unsigned int std::vector<ECString>::size() const;
-template <> void std::vector<ECString>::resize(size_type count);
-template <> ECDynArray<ECString>::ECDynArray(unsigned int count);
-template <> ECDynArray<ECString>::~ECDynArray();
-template <> void *ECDynArray<ECString>::At(unsigned int index);
+template __declspec(noinline) void std::vector<int>::resize(size_type count);
+template __declspec(noinline) void std::vector<float>::resize(size_type count);
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type count);
+template __declspec(noinline) void std::vector<ECString>::resize(size_type count);
 
 namespace
 {
@@ -638,8 +624,6 @@ inline __declspec(noinline) void GraphicsStructures::Array<Math::Vector4f>::Push
     ++size;
     slot->v = value.v;
 }
-
-template <> void ECBase::ECDynArray<ECBase::ECString>::Clear(bool release);
 
 static __forceinline void AppendInteger(ECBase::ECDynArray<int> &array, const int &value)
 {

@@ -33,10 +33,6 @@ bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b
 #include <dao_x87.h>
 #include <xmmintrin.h>
 
-template <> std::wostream &std::operator<<(std::wostream &, const wchar_t *);
-
-template <> std::wostream &std::wostream::operator<<(float);
-
 static __forceinline float Len2(Vector3 v)
 {
     return v.y * v.y + v.x * v.x + v.z * v.z;

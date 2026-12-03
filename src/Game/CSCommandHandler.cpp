@@ -1,6 +1,5 @@
 #include "ECBase/ECDynArray.h"
-template <> __declspec(nothrow) void std::vector<int>::_Tidy();
-template <> ECBase::ECDynArray<int>::ECDynArray(unsigned int count); // 0x0040D610 (out of line)
+template __declspec(noinline) __declspec(nothrow) void std::vector<int>::_Tidy();
 template <> inline ECBase::ECDynArray<int>::~ECDynArray()
 {
 }
@@ -36,10 +35,6 @@ template <> inline ECBase::ECDynArray<int>::~ECDynArray()
 #include "GameModeController.h"
 #include "CameraControllerExplore.h"
 #include <ostream>
-namespace std
-{
-template <> wostream &operator<< <wchar_t, char_traits<wchar_t> >(wostream &, const char *); // 0x0051FEF0 (out of line)
-}
 #include "WideStringStream.h"
 #include "Stub.h"
 #include "Math/Vector3.h"
@@ -56,8 +51,6 @@ namespace FormPackage
 {
 void __cdecl ReleaseForAbility(int ability);
 }
-
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value); // 0x006F1340 (out of line)
 
 static __forceinline CDataArrays *CommandData(Command *c)
 {

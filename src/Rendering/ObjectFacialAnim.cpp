@@ -10,7 +10,7 @@ inline __declspec(noinline) void std::list<GraphicsStructures::ObjectNode *>::pu
 {
     _Insert(end(), _Val);
 }
-template <> void std::list<GraphicsStructures::ObjectNode *>::clear();
+template __declspec(noinline) void std::list<GraphicsStructures::ObjectNode *>::clear();
 
 static __forceinline bool BindFacialBone(FacialAnimation::FacialAnimationPlayer *player,
                                          GraphicsStructures::ObjectNode *node, int level)

@@ -35,10 +35,6 @@
 #include "Gff4/TemplateView.h"
 #include "WStringMap.h"
 
-// out of line in the exe: the template array's push_back (the constructor
-// 0x00A2C3C0 and AddSortedTemplate 0x0056F010 call 0x004DEC40)
-template <> void std::vector<Gff4::Template>::push_back(const Gff4::Template &value);
-
 namespace Gff4
 {
 class FlatRef;

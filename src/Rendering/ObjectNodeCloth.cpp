@@ -47,13 +47,9 @@ typedef std::pair<unsigned int, unsigned int> RangePair;
 
 typedef ECBase::ECDynArray<RangePair> RangeVec;
 
-template <> ECBase::ECDynArray<Renderer::VertexStreamEntry>::ECDynArray(unsigned int);
+template __declspec(noinline) void std::vector<RangePair>::resize(size_type);
 
-template <> ECBase::ECDynArray<std::pair<unsigned int, unsigned int> >::ECDynArray(unsigned int);
-
-template <> void std::vector<RangePair>::resize(size_type);
-
-template <> __declspec(nothrow) void std::vector<std::pair<unsigned int, unsigned int> >::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<std::pair<unsigned int, unsigned int> >::_Tidy();
 
 template <> inline ECBase::ECDynArray<RangePair>::~ECDynArray()
 {
@@ -62,8 +58,6 @@ template <> inline ECBase::ECDynArray<RangePair>::~ECDynArray()
 inline Math::Sphere::~Sphere()
 {
 }
-
-template <> void std::vector<Renderer::VertexStreamEntry>::push_back(const Renderer::VertexStreamEntry &);
 
 static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)
 {

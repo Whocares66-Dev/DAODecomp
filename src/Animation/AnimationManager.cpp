@@ -19,9 +19,8 @@ void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 extern const unsigned int DAT_00AF046C;
 
-template <> std::pair<std::list<void *>::iterator, bool>::pair();
-template <> void std::vector<void *>::push_back(void *const &);
-template <> unsigned int std::list<void *>::size() const;
+template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
+template __declspec(noinline) unsigned int std::list<void *>::size() const;
 
 // FUNCTION: 0x0080E280
 void Animation::AnimationManager::Update(double now)

@@ -197,3 +197,4 @@ void Graphics::MaterialStateOverride::SetInstance(MaterialObjectInstance *owner)
 {
     instance = owner;
 }
+// FUNCTION: 0x004F3540 std::vector<Graphics::DeviceStatePair>::operator=

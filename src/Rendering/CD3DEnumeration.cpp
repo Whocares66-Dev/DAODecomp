@@ -5,13 +5,13 @@
 #include "D3DDriver/D3DDisplaySettings.h"
 
 // out of line in the exe (one folded body per element size)
-template <> bool std::vector<D3DDISPLAYMODE>::empty() const;
-template <> bool std::vector<D3DMULTISAMPLE_TYPE>::empty() const;
-template <> bool std::vector<D3DDeviceCombo *>::empty() const;
-template <> bool std::vector<D3DDeviceInfo *>::empty() const;
+template __declspec(noinline) bool std::vector<D3DDISPLAYMODE>::empty() const;
+template __declspec(noinline) bool std::vector<D3DMULTISAMPLE_TYPE>::empty() const;
+template __declspec(noinline) bool std::vector<D3DDeviceCombo *>::empty() const;
+template __declspec(noinline) bool std::vector<D3DDeviceInfo *>::empty() const;
 // the local format list's destructor is inline here, its vector's _Tidy out of
 // line (0x0046C760, one folded body)
-template <> void std::vector<D3DFORMAT>::_Tidy() throw();
+template __declspec(noinline) void std::vector<D3DFORMAT>::_Tidy() throw();
 template <> inline ECBase::ECDynArray<D3DFORMAT>::~ECDynArray()
 {
 }

@@ -30,9 +30,6 @@
 
 typedef std::pair<ECBase::ECString, ECBase::ECString> AddInPair;
 
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &_Val);
-template <> void std::vector<AddInPair>::_Tidy();
-
 static __forceinline int AreAllClassified(unsigned pending, unsigned failed)
 {
     return !(failed + pending);

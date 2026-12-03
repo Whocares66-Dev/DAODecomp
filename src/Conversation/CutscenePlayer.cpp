@@ -60,7 +60,7 @@ template <class T> T *__fastcall VectorBackOrDefault(std::vector<T> *times);
 }
 } // namespace EC
 
-template <> bool std::vector<float>::empty() const;
+template __declspec(noinline) bool std::vector<float>::empty() const;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -886,7 +886,6 @@ typedef ActorDependencyMap::Tree::_Mybase ActorDependencyTree;
 template __declspec(noinline) ActorDependencyMap::Map(ActorDependencyList);
 template __declspec(noinline) ActorDependencyList &ActorDependencyMap::Tree::operator[](const unsigned int &key);
 template __declspec(noinline) ActorDependencyTree::iterator ActorDependencyTree::erase(ActorDependencyTree::iterator);
-template <> void ActorDependencyList::ListRemoveValue(const unsigned int *value);
 
 static __forceinline ActorDependencyList &ActorDependencies(ActorDependencyMap &dependencies,
                                                             ActorDependencyMap::Iterator it)

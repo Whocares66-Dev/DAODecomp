@@ -21,8 +21,7 @@ extern const double DAT_00AF14C0;
 extern const float DAT_00AF2670;
 extern const float DAT_00B24554;
 
-template <> void std::list<unsigned int>::push_back(const unsigned int &value);
-template <> void Core::ListQueue<unsigned int>::ListRemoveValue(const unsigned int *value);
+template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value);
 
 const float CameraControllerBase::s_noTargetHeight = -9999.0f;
 

@@ -188,8 +188,6 @@ int GUI::GUIPopupLayer::RegisterClass()
 }
 #pragma warning(pop)
 
-template <> void MessageFactoryRegistry::RegisterText<ScriptDialogResultMessage>(const ECBase::ECString &);
-
 static __forceinline void RegisterPopupToken(const ECBase::ECString &name, GUI::GUIPopupLayer *layer)
 {
     SmartData::TokenManager::Get()->RegisterToken(name, layer);

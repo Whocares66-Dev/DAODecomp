@@ -78,21 +78,8 @@ template <> inline __declspec(noinline) void std::vector<unsigned int>::push_bac
         insert(end(), _Val);
 }
 
-template <> void std::vector<Graphics::MaterialParam *>::push_back(Graphics::MaterialParam *const &value);
-
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &value);
-
-template <> void std::vector<Graphics::MaterialSemanticTemp *>::push_back(Graphics::MaterialSemanticTemp *const &value);
-
-template <> void std::vector<Graphics::MaterialPassTemp *>::push_back(Graphics::MaterialPassTemp *const &value);
-
-template <> void std::vector<Graphics::MaterialBuilderTemp *>::push_back(Graphics::MaterialBuilderTemp *const &value);
-
 namespace ECBase
 {
-// 0x0050BA70 (one folded body for 4-byte elements): the last element moves into
-// the removed one's place
-template <> void ECDynArray<void *>::RemoveAt(unsigned int index);
 
 } // namespace ECBase
 

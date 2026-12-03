@@ -8,10 +8,7 @@
 #include "Stub.h"
 #include <intrin.h>
 
-template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &);
-template <> std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
 inline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(0)
 {

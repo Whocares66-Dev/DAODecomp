@@ -6,7 +6,7 @@
 #include <algorithm>
 
 // Out of line in the exe (one folded body each).
-template <> bool std::vector<CCObject *>::empty() const;
+template __declspec(noinline) bool std::vector<CCObject *>::empty() const;
 
 static __forceinline int Size(ECBase::ECDynArray<CCObject *> &a)
 {

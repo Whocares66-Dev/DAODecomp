@@ -14,10 +14,6 @@ extern Multithreading::Mutex g_observerMutex;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-// These operations are out of line in the game.
-template <> void std::vector<Messages::Observable *>::_Tidy() throw();
-template <> void std::vector<Messages::Observable *>::push_back(Messages::Observable *const &value); // 0x006F1340
-
 static __forceinline unsigned CountObserved(const ECBase::ECDynArray<Messages::Observable *> &observed)
 {
     return observed.RawFirst() == 0 ? 0 : (observed.RawLast() - observed.RawFirst());

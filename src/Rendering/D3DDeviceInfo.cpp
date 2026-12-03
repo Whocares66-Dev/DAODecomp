@@ -1,12 +1,12 @@
 #include "D3DDeviceInfo.h"
 #include "D3DDeviceCombo.h"
 
-template <> __declspec(nothrow) void std::vector<D3DDeviceCombo *>::_Tidy();
-template <> __declspec(nothrow) void std::vector<D3DFORMAT>::_Tidy();
-template <> __declspec(nothrow) void std::vector<D3DMULTISAMPLE_TYPE>::_Tidy();
-template <> __declspec(nothrow) void std::vector<DWORD>::_Tidy();
-template <> __declspec(nothrow) void std::vector<UINT>::_Tidy();
-template <> __declspec(nothrow) void std::vector<D3DDSMSConflict>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDeviceCombo *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<D3DFORMAT>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<D3DMULTISAMPLE_TYPE>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<DWORD>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<UINT>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDSMSConflict>::_Tidy();
 
 template <> __forceinline std::vector<D3DDeviceCombo *>::~vector()
 {

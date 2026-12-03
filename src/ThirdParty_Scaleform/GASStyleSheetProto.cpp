@@ -11,9 +11,6 @@ inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, i
     return *OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
 }
 
-template <> GASPrototype<GASStyleSheetObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
-template <>
-void GASPrototype<GASStyleSheetObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 extern const GASNameFunction DAT_00B508E0[];
 extern const char DAT_00B50920[];
 

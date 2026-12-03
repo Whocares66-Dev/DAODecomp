@@ -8,9 +8,8 @@
 
 namespace std
 {
-template <> wistream &wistream::operator>>(float &);
 
-template <> wistream &wistream::get(wchar_t &);
+template __declspec(noinline) wistream &wistream::get(wchar_t &);
 
 } // namespace std
 
@@ -36,13 +35,13 @@ void CharacterDataCallback();
 
 } // namespace XMLParser2
 
-extern "C"
-{
-    void __cdecl XML_SetUserData(void *parser, void *userData);
-    void __cdecl XML_SetElementHandler(void *parser, void *start, void *end);
-    void __cdecl XML_SetCharacterDataHandler(void *parser, void *handler);
-    bool __cdecl XML_ParserReset(void *parser, void *encodingName);
-}
+void __cdecl XML_SetUserData(void *parser, void *userData);
+
+void __cdecl XML_SetElementHandler(void *parser, void *start, void *end);
+
+void __cdecl XML_SetCharacterDataHandler(void *parser, void *handler);
+
+bool __cdecl XML_ParserReset(void *parser, void *encodingName);
 
 struct ParserFactory
 {
@@ -63,21 +62,13 @@ struct ParserFactory
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/Morph.h"
 
-template <> std::wstring &std::wstring::operator=(const std::wstring &);
+inline Graphics::IAnimatableNode::~IAnimatableNode()
+{
+}
 
-template <> std::vector<GraphicsStructures::ObjectNode *>::vector(size_type);
-
-template <> __declspec(nothrow) void std::vector<GraphicsStructures::ObjectNode *>::_Tidy();
-
-template <>
-__declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_back(
-    GraphicsStructures::ObjectNode *const &);
-
-template <> std::vector<Math::Float4>::vector(size_type);
-
-template <> __declspec(nothrow) void std::vector<Math::Float4>::_Tidy();
-
-template <> void std::vector<Math::Float4>::push_back(const Math::Float4 &);
+inline Physics::ISimulatableNode::~ISimulatableNode()
+{
+}
 
 class OwnerSub
 {
@@ -374,3 +365,5 @@ __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_ba
         _Insert_n(end(), 1, copy);
     }
 }
+
+// FUNCTION: 0x004D29A0 std::basic_istream<wchar_t,std::char_traits<wchar_t>>::get

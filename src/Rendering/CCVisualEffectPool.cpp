@@ -1,9 +1,8 @@
 #include <CCVisualEffectPool.h>
 #include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
 
-template <> void std::vector<void *>::push_back(void *const &value);
-template <> void std::vector<CCVisualEffect *>::resize(size_type n);
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template __declspec(noinline) void std::vector<CCVisualEffect *>::resize(size_type n);
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 // From src/Rendering/0x0079D880_CCVisualEffectPool_Release.cpp
 // FUNCTION: 0x0079D880

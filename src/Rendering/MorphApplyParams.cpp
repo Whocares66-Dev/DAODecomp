@@ -3,7 +3,6 @@
 #include "Math/VectorUA4f.h"
 #include "GUI/HeadPreset.h"
 
-template <> ECBase::ECDynArray<Math::VectorUA4f>::ECDynArray(unsigned);
 // Vector components accumulate by node name and then by material parameter name.
 typedef ECBase::ECDynArray<Math::VectorUA4f> ParameterArray;
 typedef StringMap<ParameterArray, ECBase::ECString> ParameterMap;
@@ -15,8 +14,7 @@ template <>
 __declspec(noalias) ParameterMap::Map::iterator ParameterMap::Map::_Mybase::lower_bound(const ECBase::ECString &);
 template <>
 __declspec(noalias) NodeParameters::Map::iterator NodeParameters::Map::_Mybase::lower_bound(const ECBase::ECString &);
-template <> void std::vector<Math::VectorUA4f>::resize(unsigned, Math::VectorUA4f);
-template <> __declspec(nothrow) void std::vector<Math::VectorUA4f>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<Math::VectorUA4f>::_Tidy();
 template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 {
 }

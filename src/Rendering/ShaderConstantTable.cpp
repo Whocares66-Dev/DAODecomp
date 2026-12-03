@@ -99,10 +99,7 @@ bool D3DDriver::ShaderConstantTable::ReadMembers(ID3DXConstantTable *table, cons
     return true;
 }
 
-template <> ECBase::PoolCharString &ECBase::PoolCharString::assign(const char *, ECBase::PoolCharString::size_type);
-template <> void std::vector<D3DDriver::ShaderParameter>::resize(size_type);
-template <> void std::vector<unsigned char>::resize(size_type, unsigned char);
-template <> unsigned char *ECBase::ECDynArray<unsigned char>::DataOrNull();
+template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::resize(size_type);
 
 // FUNCTION: 0x0087B280
 void D3DDriver::ShaderConstantTable::ReadConstants(ID3DXConstantTable *table, ECBase::ECDynArray<ShaderConstant> *out)

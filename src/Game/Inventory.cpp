@@ -63,9 +63,9 @@ inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::Poi
     return &GetRef();
 }
 
-template <> std::vector<void *>::vector(size_type);
+template __declspec(noinline) std::vector<void *>::vector(size_type);
 
-template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<void *>::_Tidy();
 
 static __forceinline bool IsPartyInventory(unsigned int owner)
 {

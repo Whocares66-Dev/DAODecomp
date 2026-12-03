@@ -4,17 +4,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ItemTemplate.h"
 
-template <> std::vector<AbilityInstance *>::size_type std::vector<AbilityInstance *>::size() const;
-
-// These scalar constructors copy the initial value without letting its address
-// escape.
-template <> __declspec(noalias) SmartData::Attribute<int>::Attribute(const int &) throw();
-template <> __declspec(noalias) SmartData::Attribute<unsigned int>::Attribute(const unsigned int &) throw();
-template <>
-__declspec(noalias) SmartData::Attribute<Ability *, SmartData::PointerMemberLookup>::Attribute(
-    Ability *const &) throw();
-template <>
-__declspec(noalias) SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Attribute(const unsigned int &) throw();
+template __declspec(noinline) std::vector<AbilityInstance *>::size_type std::vector<AbilityInstance *>::size() const;
 
 // FUNCTION: 0x0062A1B0
 void AbilityInstance::ReadItemDisplay(AbilityInstance *instance, ResRef *itemTemplate)

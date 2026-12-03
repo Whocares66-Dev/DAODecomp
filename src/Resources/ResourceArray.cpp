@@ -1,10 +1,5 @@
 #include "ResourceArray.h"
 
-// Clear calls these VC8 vector members out of line in the executable.
-template <> std::vector<Resource>::iterator std::vector<Resource>::erase(iterator first, iterator last);
-template <> void std::vector<Resource>::_Tidy();
-template <> void std::vector<Resource>::resize(size_type count, Resource value);
-
 // FUNCTION: 0x004CC4A0
 ResourceArray::Entry *ResourceArray::Copy(Entry *first, Entry *last, Entry *dest)
 {

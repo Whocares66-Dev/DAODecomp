@@ -50,11 +50,8 @@ template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::Exc
 
 namespace std
 {
-template <> void vector<void *>::_Tidy() throw();
 
 template <> basic_string<wchar_t>::basic_string();
-
-template <> basic_string<wchar_t>::~basic_string();
 
 } // namespace std
 

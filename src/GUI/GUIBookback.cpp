@@ -18,14 +18,6 @@
 #include "Messages/MessageFactoryRegistry.h"
 #include "SmartData/TokenManager.h"
 
-template <> void MessageFactoryRegistry::RegisterText<ShowBookContentsMessage>(const ECBase::ECString &);
-
-template <> void MessageFactoryRegistry::RegisterText<ShowBookFrontMessage>(const ECBase::ECString &);
-
-template <> void MessageFactoryRegistry::RegisterText<HideBookFrontMessage>(const ECBase::ECString &);
-
-template <> void MessageFactoryRegistry::RegisterText<HideBookBackMessage>(const ECBase::ECString &);
-
 template WStringMap<GPtr<GFxMovieDef> >::WStringMap(GPtr<GFxMovieDef>);
 
 // From src/GUI/0x007169D0_GUI_GUIBookback_OnShow.cpp

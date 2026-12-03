@@ -11,10 +11,7 @@
 using ECBase::ECDynArray;
 using ECBase::ECString;
 
-template <> ECBase::ECDynArray<unsigned>::ECDynArray(unsigned);
-template <> void *ECBase::ECDynArray<AddInItem>::At(unsigned);
-template <> void std::vector<unsigned>::_Tidy() throw();
-template <> std::vector<unsigned>::iterator std::vector<unsigned>::insert(iterator, const unsigned &);
+template __declspec(noinline) void std::vector<unsigned>::_Tidy() throw();
 
 static __forceinline bool HasRegionalOffer(DADM *dadm, const ECString &region, const ECString &content)
 {

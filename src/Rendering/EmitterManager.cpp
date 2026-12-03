@@ -27,16 +27,6 @@ struct ObjectNodeEmitter;
 
 } // namespace GraphicsStructures
 
-template <> __declspec(nothrow) void std::vector<void *>::_Tidy();
-
-template <> std::vector<Physics::Contact>::vector(size_type);
-
-template <> std::vector<unsigned int>::vector(size_type);
-
-template <> __declspec(nothrow) void std::vector<Physics::Contact>::_Tidy();
-
-template <> __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
-
 namespace GraphicsStructures
 {
 void LockParticleVertexPools();

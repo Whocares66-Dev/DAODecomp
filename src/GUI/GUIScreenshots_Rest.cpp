@@ -39,9 +39,6 @@ template <class Elem, class List> __forceinline void PushToList(List &list, cons
     values->push_back(value);
 }
 
-template <> void std::vector<StrAttr>::push_back(const StrAttr &);
-template <> void std::vector<BoolAttr>::push_back(const BoolAttr &);
-
 template <>
 inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
     : first(), second()

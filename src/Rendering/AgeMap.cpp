@@ -9,7 +9,7 @@
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "Math/Vector3.h"
 
-template <> unsigned int std::vector<GraphicsStructures::AgeMapKey>::size() const;
+template __declspec(noinline) unsigned int std::vector<GraphicsStructures::AgeMapKey>::size() const;
 
 // FUNCTION: 0x00560620
 void GraphicsStructures::ObjectNodeEmitterBlueprint::PrepareAgeMap(ECBase::ECDynArray<AgeMapKey> *ageMap)

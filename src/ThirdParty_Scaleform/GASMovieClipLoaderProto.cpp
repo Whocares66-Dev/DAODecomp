@@ -3,9 +3,6 @@
 #include "gfx/GFxAsBroadcaster.h"
 #include "gfx/GFxPlayerImpl.h"
 
-template <>
-void GASPrototype<GASMovieClipLoader>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
-
 extern const GASNameFunction DAT_00B52328[];
 
 // FUNCTION: 0x009BAD80 GASMovieClipLoader::commonInit

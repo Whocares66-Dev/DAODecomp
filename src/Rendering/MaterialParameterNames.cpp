@@ -6,7 +6,6 @@ typedef stdext::hash_map<unsigned int, ECBase::ECString> ParameterNameHash;
 
 template <> ParameterIdHash::iterator ParameterIdHash::_Mybase::lower_bound(const ECBase::ECString &);
 template <> unsigned int &ParameterIdHash::operator[](const ECBase::ECString &);
-template <> ECBase::ECString &ParameterNameHash::operator[](const unsigned int &);
 
 // This StringMap lookup returns the checked iterator and a separate found flag.
 // Keep its body visible so VC8 can keep the iterator fields across validation
@@ -75,7 +74,6 @@ unsigned int Graphics::MaterialParameterNames::GetOrAddId(void *name)
     return GetOrAddId(*static_cast<const ECBase::ECString *>(name));
 }
 
-template <> ParameterNameHash::iterator ParameterNameHash::_Mybase::lower_bound(const unsigned int &);
 // The 12-byte result holds a checked hash iterator and a separate validity flag.
 // FUNCTION: 0x00506730
 template <> IdMap<ECBase::ECString>::Cursor IdMap<ECBase::ECString>::Find(const unsigned int &id)

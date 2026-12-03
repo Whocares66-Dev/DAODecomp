@@ -68,8 +68,6 @@ void *KeyedEntryList::TakeByKey(unsigned key, unsigned *extra)
     return 0;
 }
 
-template <> void std::vector<KeyedEntryList::Entry>::push_back(const KeyedEntryList::Entry &);
-
 // From src/Animation/0x00706DE0_KeyedEntryList_Replace.cpp
 // FUNCTION: 0x00706DE0
 void KeyedEntryList::Replace(unsigned key, void *object, unsigned extra)

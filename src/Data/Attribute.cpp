@@ -7,11 +7,6 @@ template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get()
 
 namespace SmartData
 {
-template <> Attribute<bool>::~Attribute();
-template <> Attribute<unsigned int>::~Attribute();
-template <> Attribute<unsigned int>::Attribute(const Attribute &) throw();
-template <> Attribute<int> *Attribute<int>::Set(int);
-template <> Attribute<bool> *Attribute<bool>::Set(bool);
 } // namespace SmartData
 
 #include "AbilityGUIInfo.h"
@@ -75,7 +70,6 @@ typedef SmartData::Attribute<int> IntAttribute;
 typedef ECBase::ECDynArray<IntAttribute> IntArray;
 typedef SmartData::Attribute<bool> BoolAttribute;
 typedef SmartData::Attribute<TlkString> TlkAttribute;
-template <> TlkAttribute *TlkAttribute::Set(const LocString &);
 typedef SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup> CreatureAttribute;
 typedef SmartData::Attribute<unsigned int, ObjectIDMemberLookup> ObjectIDAttribute;
 typedef SmartData::Attribute<unsigned int> UnsignedAttribute;
@@ -83,11 +77,7 @@ typedef SmartData::Attribute<float> FloatAttribute;
 typedef SmartData::Attribute<ECBase::ECDynArray<UnsignedAttribute>, SmartData::IndexedMemberLookup>
     UnsignedAttributeArray;
 typedef SmartData::Attribute<ECBase::ECDynArray<FloatAttribute>, SmartData::IndexedMemberLookup> FloatAttributeArray;
-// These two attribute arrays copy through the VC8 vector copy constructor.
-template <> std::vector<UnsignedAttribute>::vector(const vector &);
 template __declspec(noinline) std::vector<FloatAttribute>::vector(const vector &);
-template <> void std::vector<UnsignedAttribute>::_Tidy();
-template <> void std::vector<FloatAttribute>::_Tidy();
 
 template <>
 __forceinline ECBase::ECDynArray<UnsignedAttribute>::ECDynArray(const ECDynArray &other)
@@ -112,20 +102,14 @@ typedef SmartData::Attribute<ECBase::ECDynArray<ShortAttribute>, SmartData::Inde
 typedef SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> AbilityInstanceAttribute;
 
 template <> bool ECBase::ECDynArray<IntAttribute>::operator!=(const ECDynArray &);
-template <> bool ECBase::ECDynArray<ShortAttribute>::operator!=(const ECDynArray &);
 template <> bool ECBase::ECDynArray<BoolAttribute>::operator!=(const ECDynArray &);
 template <> bool ECBase::ECDynArray<UnsignedAttribute>::operator!=(const ECDynArray &);
 template <> bool ECBase::ECDynArray<FloatAttribute>::operator!=(const ECDynArray &);
-template <> bool ECBase::ECDynArray<SmartData::ECStringAttribute>::operator!=(const ECDynArray &);
 
 template <> bool ECBase::ECDynArray<AbilityInstanceAttribute>::operator==(const ECDynArray &);
 template <> bool ECBase::ECDynArray<ShortAttribute>::operator==(const ECDynArray &);
 
 template <> bool ECBase::ECDynArray<SmartData::Attribute<TlkString> >::operator==(const ECDynArray &);
-
-template <> void std::vector<void *>::_Tidy() throw();
-template <> void std::vector<CCreatureAttribute *>::_Tidy() throw();
-template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, std::allocator<wchar_t> >::~basic_string();
 
 class Alert;
 class ArmyInfo;

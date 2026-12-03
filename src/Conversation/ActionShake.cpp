@@ -4,8 +4,7 @@
 #include <xmmintrin.h>
 
 typedef std::vector<float *> NoiseVector;
-template <> NoiseVector::vector(size_type);
-template <> void NoiseVector::resize(size_type);
+template __declspec(noinline) void NoiseVector::resize(size_type);
 template __declspec(noinline) void NoiseVector::_Tidy();
 
 void __cdecl CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float frequency, int noiseType,

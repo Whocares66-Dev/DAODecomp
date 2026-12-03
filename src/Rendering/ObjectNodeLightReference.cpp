@@ -19,8 +19,6 @@
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
 
-template <> void std::vector<LightPointer>::push_back(const LightPointer &);
-
 namespace Renderer
 {
 template <class T> static __forceinline T &AtOrEmpty(std::vector<T> &v, unsigned index)

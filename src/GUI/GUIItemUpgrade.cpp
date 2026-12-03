@@ -1,9 +1,5 @@
 #include "GUI/GUIItemUpgrade.h"
 
-// These array operations are out of line in the executable.
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<unsigned int>::~ECDynArray();
-
 #include "CCCreature.h"
 #include "CCParty.h"
 #include "CClientExoApp.h"

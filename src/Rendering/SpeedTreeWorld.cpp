@@ -19,11 +19,9 @@ __forceinline void *operator new(size_t, void *storage, InPlace) throw()
 
 // out of line, as the exe calls it (the 4-byte element fold, 0x004E6930 for
 // <unsigned int>)
-namespace std
+// destructor stores its vftable and ends).
+__forceinline Graphics::IWindWorld::~IWindWorld()
 {
-template <>
-void vector<GraphicsStructures::SpeedTreeWorld::WindProxy *>::push_back(
-    GraphicsStructures::SpeedTreeWorld::WindProxy *const &value);
 }
 
 float g_debugSpeedTreeWorldTime;

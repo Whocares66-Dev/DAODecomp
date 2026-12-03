@@ -13,7 +13,6 @@
 #include "XMLParser2/IBuilder.h"
 
 template <> void std::list<int>::push_back(const int &);
-template <> std::list<int>::~list();
 
 namespace Renderer
 {

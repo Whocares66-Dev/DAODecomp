@@ -18,9 +18,8 @@
 extern unsigned int g_inventoryFlags;
 extern CClientExoApp *g_clientExoApp;
 
-template <> unsigned int std::vector<CCItem *>::size() const;
-template <> bool std::vector<CCItem *>::empty() const;
-template <> void std::vector<void *>::push_back(void *const &value);
+template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
+template __declspec(noinline) void std::vector<void *>::push_back(void *const &value);
 
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
 {
@@ -702,7 +701,7 @@ ItemMove ItemLocation::MoveAllItems(ItemLocation *src, ItemLocation *dest)
 }
 
 // From src/Game/0x007626C0_ItemLocation_LoadItemList.cpp
-template <> bool std::vector<void *>::empty() const; // the exe calls it out of line (0x0086BEE0)
+template __declspec(noinline) bool std::vector<void *>::empty() const; // the exe calls it out of line (0x0086BEE0)
 
 static __forceinline int LoadTemplateName(CCItem *item, const ECBase::ECString &name)
 {

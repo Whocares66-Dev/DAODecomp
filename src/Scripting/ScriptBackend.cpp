@@ -2,9 +2,6 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 
-template <> ECBase::ECDynArray<unsigned int>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<ECBase::ECString>::ECDynArray(unsigned int);
-
 #include "CAppearance.h"
 #include "CCCombatData.h"
 #include "CCCreature.h"
@@ -41,14 +38,8 @@ extern const int DAT_00B5940C;
 extern ECBase::ECString g_emptyString;
 extern CRules *g_rules;
 
-template <> ECBase::ECString *ECBase::ECDynArray<ECBase::ECString>::GetOrDefault(unsigned int);
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
-template <> void std::vector<int>::push_back(const int &); // 0x0049D170, a second folded copy of the 4-byte push_back
-template <> void std::vector<ECBase::ECString>::resize(size_type);
-template <> QuickslotEntry *&Map<int, QuickslotEntry *>::FindValue(const int &);
-template <> ECBase::PoolString &ECBase::PoolString::append(ECBase::PoolString::size_type, wchar_t);
-template <> ECBase::PoolString &ECBase::PoolString::erase(ECBase::PoolString::size_type, ECBase::PoolString::size_type);
+template __declspec(noinline) ECBase::ECString *ECBase::ECDynArray<ECBase::ECString>::GetOrDefault(unsigned int);
+template __declspec(noinline) void std::vector<ECBase::ECString>::resize(size_type);
 
 // FUNCTION: 0x0047EB30
 bool OnlineFeatures::ForScript_IncrementAchievementCountByID(unsigned int index, int inc)

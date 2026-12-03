@@ -1,9 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GRenderer.h"
 
-template <> double PixelsToTwips(double);
-template <> double TwipsToPixels(double);
-
 #include "gfx/GFxText.h"
 #include "gfx/GFxAsBroadcaster.h"
 #include "gfx/GFxEditTextCharacter.h"
@@ -21,10 +18,6 @@ class GASStyleSheetObject;
 
 extern const GASNameFunction DAT_00C18170[];
 extern const GASNameFunction DAT_00B49470[];
-
-template <> GASPrototype<GASTextFieldObject>::GASPrototype(GASStringContext *, GASObject *, const GASFunctionRef &);
-template <>
-void GASPrototype<GASTextFieldObject>::InitFunctionMembers(GASStringContext *, const GASNameFunction *, GASObject *);
 
 // Allocates storage and initializes the Scaleform reference-count markers.
 void *FUN_00416D80(unsigned size);

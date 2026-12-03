@@ -26,12 +26,7 @@
 #include <intrin.h>
 #include <math.h>
 
-template <> void std::vector<void *>::push_back(void *const &);
-template <> void std::vector<unsigned int>::_Tidy() throw();
-
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
-template <> bool ECBase::ECDynArray<unsigned int>::VectorContains(const unsigned int &value);
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
 {
     return this->value;

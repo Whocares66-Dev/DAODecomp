@@ -16,9 +16,7 @@ typedef stdext::_Hmap_traits<ECBase::ECString, MorphParameterArray, MorphParamet
 template __declspec(noinline) MorphParameterTable::hash_map(const MorphParameterTable &);
 template __declspec(noinline) MorphParameterTable::~hash_map();
 
-template <> MorphParameterArray::ECDynArray(const MorphParameterArray &);
-template <> MorphParameterArray::ECDynArray(unsigned int);
-template <> void std::vector<Math::VectorUA4f>::_Tidy() throw();
+template __declspec(noinline) void std::vector<Math::VectorUA4f>::_Tidy() throw();
 template __forceinline MorphParameterArray::~ECDynArray();
 
 // The comparator carries no state. Default construction avoids an empty

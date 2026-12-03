@@ -6,7 +6,7 @@
 // vector): the destructor's loop calls it for the blocks. Declared for an
 // element type nothing else here uses, so the other vectors' size() stays
 // inline.
-template <> std::vector<int>::size_type std::vector<int>::size() const;
+template __declspec(noinline) std::vector<int>::size_type std::vector<int>::size() const;
 static inline unsigned int OutOfLineSize(const ECBase::ECDynArray<void *> &v)
 {
     return reinterpret_cast<const std::vector<int> &>(v).size();

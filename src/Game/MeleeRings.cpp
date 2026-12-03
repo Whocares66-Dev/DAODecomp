@@ -22,8 +22,7 @@ void *operator new(size_t);
 
 namespace std
 {
-template <> void vector<unsigned int>::resize(size_type);                       // 0x0063D330
-template <> vector<unsigned int>::size_type vector<unsigned int>::size() const; // 0x0067D390
+template __declspec(noinline) void vector<unsigned int>::resize(size_type);                       // 0x0063D330
 } // namespace std
 
 // From src/Game/0x007CBC50_MeleeRings_ClearBody.cpp

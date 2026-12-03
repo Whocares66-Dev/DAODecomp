@@ -5,7 +5,7 @@
 
 // the exe calls the vector's size out of line (0x008714C0) in ReloadPartModel's
 // loop
-template <> std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
+template __declspec(noinline) std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
 
 // From src/GUI/0x007C0AC0_GUI_ComposeMorphTask_ComposeMorphTask.cpp
 namespace GUI

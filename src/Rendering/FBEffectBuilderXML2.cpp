@@ -3,9 +3,6 @@
 
 // Keep the pool string copy out of line when constructing the filter material.
 typedef std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > EffectString;
-template <>
-std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
-    const EffectString &);
 
 #include "Renderer/FBEffectBuilderXML2.h"
 #include "ECStack.h"
@@ -19,9 +16,8 @@ std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<
 #include "ECBase/ECString.h"
 #include <wchar.h>
 
-template <> void std::list<int>::push_back(const int &);
-template <> std::pair<std::list<int>::iterator, bool>::pair();
-template <> void std::vector<Renderer::FrameBufferEffect *>::push_back(Renderer::FrameBufferEffect *const &);
+template __declspec(noinline) void std::list<int>::push_back(const int &);
+template __declspec(noinline) std::pair<std::list<int>::iterator, bool>::pair();
 
 extern ECBase::ECString g_emptyString;
 

@@ -11,12 +11,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
 // elements)
-namespace std
-{
-template <> void vector<Graphics::IRenderableNode *>::push_back(Graphics::IRenderableNode *const &value);
-}
-
-// From
 // src/Rendering/0x004696B0_Renderer_SubmissionQueueNULL_SubmissionQueueNULL.cpp
 // FUNCTION: 0x004696B0
 Renderer::SubmissionQueueNULL::~SubmissionQueueNULL()

@@ -12,27 +12,17 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-// These member calls remain out of line in the executable.
-template <> int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &);
-template <> void std::vector<void *>::push_back(void *const &);
-template <> void std::vector<unsigned int>::resize(size_type);
-template <> void std::vector<DebugWorldSpaceTextFloaty *>::resize(size_type);
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+template __declspec(noinline) void std::vector<DebugWorldSpaceTextFloaty *>::resize(size_type);
 
-template <> StatsFloaty *&ECBase::ECDynArray<StatsFloaty *>::operator[](unsigned int);
-template <> MessageFloaty *&ECBase::ECDynArray<MessageFloaty *>::operator[](unsigned int);
-template <> IconFloaty *&ECBase::ECDynArray<IconFloaty *>::operator[](unsigned int);
-template <> ActionBarFloaty *&ECBase::ECDynArray<ActionBarFloaty *>::operator[](unsigned int);
-template <> OffscreenIndicatorFloaty *&ECBase::ECDynArray<OffscreenIndicatorFloaty *>::operator[](unsigned int);
-template <> DebugWorldSpaceTextFloaty *&ECBase::ECDynArray<DebugWorldSpaceTextFloaty *>::operator[](unsigned int);
+template __declspec(noinline) StatsFloaty *&ECBase::ECDynArray<StatsFloaty *>::operator[](unsigned int);
+template __declspec(noinline) MessageFloaty *&ECBase::ECDynArray<MessageFloaty *>::operator[](unsigned int);
+template __declspec(noinline) IconFloaty *&ECBase::ECDynArray<IconFloaty *>::operator[](unsigned int);
+template __declspec(noinline) ActionBarFloaty *&ECBase::ECDynArray<ActionBarFloaty *>::operator[](unsigned int);
+template __declspec(noinline) OffscreenIndicatorFloaty *&ECBase::ECDynArray<OffscreenIndicatorFloaty *>::operator[](unsigned int);
+template __declspec(noinline) DebugWorldSpaceTextFloaty *&ECBase::ECDynArray<DebugWorldSpaceTextFloaty *>::operator[](unsigned int);
 
-template <> std::vector<void *>::size_type std::vector<void *>::size() const;
-template <> ECBase::ECDynArray<void *>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<StatsFloaty *>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<MessageFloaty *>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<IconFloaty *>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<ActionBarFloaty *>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<OffscreenIndicatorFloaty *>::ECDynArray(unsigned int);
-template <> ECBase::ECDynArray<DebugWorldSpaceTextFloaty *>::ECDynArray(unsigned int);
+template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
 
 namespace
 {

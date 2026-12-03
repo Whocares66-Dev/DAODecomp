@@ -8,8 +8,6 @@ typedef Messages::Private::MessageHandler RegistryHandler;
 template <> std::vector<RegistryHandler *>::vector(size_type);
 template <> __declspec(nothrow) void std::vector<RegistryHandler *>::_Tidy();
 template <> void std::vector<RegistryHandler *>::resize(size_type);
-template <> std::vector<std::vector<RegistryHandler *> >::vector(size_type);
-template <> void std::vector<std::vector<RegistryHandler *> >::push_back(const std::vector<RegistryHandler *> &);
 
 // Each stored row is a native VC8 vector. GetSlot receives that vector in ECX.
 typedef std::vector<RegistryHandler *> RegistrySlots;

@@ -6,7 +6,7 @@
 #include "Renderer/SubmissionQueueProgram.h"
 
 extern ECBase::ECString g_emptyString;
-template <> std::pair<std::list<int>::iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::list<int>::iterator, bool>::pair();
 struct NameStorage
 {
     unsigned words[sizeof(ECBase::ECString) / sizeof(unsigned)];
@@ -266,8 +266,6 @@ void Renderer::SQProgramBuilderXML2::ReadProgramId(wchar_t **attrs)
         }
     }
 }
-
-template <> std::list<int>::iterator std::list<int>::erase(std::list<int>::iterator position);
 
 // FUNCTION: 0x004729A0
 template <> int Core::ListQueue<int>::PopBack()

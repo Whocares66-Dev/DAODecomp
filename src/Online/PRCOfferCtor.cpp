@@ -1,10 +1,6 @@
 #include "PRCOffer.h"
 #include "AddInItem.h"
 
-template <> ECBase::ECDynArray<int>::~ECDynArray();
-template <> ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
-template <> void std::vector<ECBase::ECString>::push_back(const ECBase::ECString &value);
-
 static __forceinline void RegisterOfferMember(PRCOffer &offer, ECBase::ECString name, SmartData::IAttribute &field)
 {
     offer.AddNamedMember(name, &field);

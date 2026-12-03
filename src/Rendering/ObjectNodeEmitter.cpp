@@ -72,10 +72,6 @@ extern unsigned int g_randomState;
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-template <> std::vector<GraphicsStructures::Dependency *>::vector(size_type);
-
-template <> __declspec(nothrow) void std::vector<GraphicsStructures::Dependency *>::_Tidy();
-
 typedef StringMap<Math::VectorUA4f, ECBase::ECString> UserParamMap;
 
 namespace GraphicsStructures
@@ -131,17 +127,11 @@ extern int g_graphicsDetailLevel;
 
 extern float g_emitterLodDistance0[3];
 
-
-
 extern float g_treeLodFactor;
 
 extern float g_creatureShowDistance;
 
 #include <ostream>
-
-template <> std::wostream &std::operator<<(std::wostream &, const wchar_t *);
-
-template <> std::wostream &std::wostream::operator<<(float);
 
 static __forceinline float Len2(Vector3 v)
 {
@@ -264,9 +254,6 @@ void GraphicsStructures::ObjectNodeEmitter::FadeIn()
 
 namespace GraphicsStructures
 {
-template <> Array<Vector3>::~Array() throw();
-
-template <> Array<Vector3f>::~Array() throw();
 
 template <class T> T &Array<T>::operator[](unsigned int index)
 {

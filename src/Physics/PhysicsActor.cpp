@@ -1,7 +1,7 @@
 #include "Physics/PhysicsActor.h"
 
 // This specialization is called out of line for the box and capsule names.
-template <> ECBase::PoolCharString::~basic_string();
+template __declspec(noinline) ECBase::PoolCharString::~basic_string();
 #include "Physics/ISimulatableNode.h"
 #include "Physics/PhysicsObject.h"
 #include "Physics/PhysicsScene.h"
@@ -47,27 +47,19 @@ NxForceMode ToNxEnum(int *mode);
 // VC8 returns ToNarrow's string through a caller-provided result slot.
 typedef ECBase::PoolCharString *(ECBase::ECString::*NarrowInto)(ECBase::PoolCharString *) const;
 
-template <> void std::vector<NxShapeDesc *>::push_back(NxShapeDesc *const &value);
-
 namespace Physics
 {
 NxMat34 __cdecl ToNxMat34(const float *);
 }
-
-template <> void std::vector<NxTriangleMesh *>::push_back(NxTriangleMesh *const &value);
 
 namespace Physics
 {
 NxMat34 *__cdecl ToNxMat34(void *, const float *);
 }
 
-template <> void std::vector<NxConvexMesh *>::push_back(NxConvexMesh *const &value);
+template __declspec(noinline) void std::vector<NxShape *>::push_back(NxShape *const &value);
 
-template <> void std::vector<NxShape *>::push_back(NxShape *const &value);
-
-template <> void std::vector<Physics::Joint *>::push_back(Physics::Joint *const &value);
-
-template <> void std::vector<NxShape *>::resize(size_type count);
+template __declspec(noinline) void std::vector<NxShape *>::resize(size_type count);
 
 namespace Physics
 {

@@ -1,5 +1,4 @@
 #include "Pathfinding/Path.h"
-template <> void ECBase::ECDynArray<Vector3>::Clear(bool);
 namespace Pathfinding
 {
 void PathFollower::Reset()

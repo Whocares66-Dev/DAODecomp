@@ -1,8 +1,5 @@
 #include "ECBase/ECDynArray.h"
 
-// The validation arrays inline destruction through the VC8 vector's out-of-line
-// _Tidy.
-template <> void std::vector<int>::_Tidy() throw();
 template <> inline ECBase::ECDynArray<int>::~ECDynArray()
 {
 }
@@ -10,14 +7,14 @@ template <> inline ECBase::ECDynArray<int>::~ECDynArray()
 // ListItems 0x007AF6C0's item array destructs through the vector's out-of-line
 // _Tidy (folded with the pointer vectors').
 class CCItem;
-template <> void std::vector<CCItem *>::_Tidy() throw();
+template __declspec(noinline) void std::vector<CCItem *>::_Tidy() throw();
 template <> inline ECBase::ECDynArray<CCItem *>::~ECDynArray()
 {
 }
 
 #include "ChunkPool.h"
 
-template <> void std::vector<unsigned int>::_Tidy() throw();
+template __declspec(noinline) void std::vector<unsigned int>::_Tidy() throw();
 template <> inline std::vector<unsigned int>::~vector() throw()
 {
     _Tidy();
@@ -78,8 +75,6 @@ Messages::ClassInfo PartyTactics::s_classInfo = {-1, 0};
 
 typedef ECBase::ECDynArray<SmartData::Attribute<int> > PresetIds;
 
-template <> void std::vector<SmartData::Attribute<int> >::push_back(const SmartData::Attribute<int> &);
-
 #pragma intrinsic(_ReadWriteBarrier)
 
 template <>
@@ -92,12 +87,11 @@ inline __declspec(noinline) ECBase::ECDynArray<unsigned> *SmartData::Attribute<
 typedef SmartData::Attribute<int> IntAttr;
 typedef ECBase::ECDynArray<PartyTacticEntry *> TacticArray;
 
-template <> void std::vector<PartyTacticEntry *>::resize(unsigned);
-template <> void std::vector<unsigned int>::push_back(const unsigned int &);
+template __declspec(noinline) void std::vector<PartyTacticEntry *>::resize(unsigned);
 
 #pragma intrinsic(_ReadBarrier)
 
-template <> std::vector<PartyTacticEntry *>::size_type std::vector<PartyTacticEntry *>::size() const;
+template __declspec(noinline) std::vector<PartyTacticEntry *>::size_type std::vector<PartyTacticEntry *>::size() const;
 
 static __forceinline IntAttr &PresetIdAt(ECBase::ECDynArray<IntAttr> &ids, unsigned int i)
 {
@@ -125,7 +119,7 @@ template <> inline SavePresetMessageHandler::MemberFunctionMessageHandler()
 
 extern CRules *g_rules;
 
-template <> std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 static __forceinline void Add(Gff4::Template &t, unsigned int id, unsigned int v)
 {
@@ -137,8 +131,6 @@ static __forceinline PartyTacticEntry **ElementAt(void *list, unsigned int idx)
     return &(*(ECBase::ECDynArray<PartyTacticEntry *> *)list)[idx];
 }
 
-template <> void std::vector<ECBase::ECDynArray<PartyTacticEntry *> >::_Tidy() throw();
-template <> std::vector<TacticArray>::vector(unsigned int);
 template __declspec(noinline) void std::vector<TacticArray>::resize(unsigned int);
 template __declspec(noinline) std::vector<TacticArray>::vector(const std::vector<TacticArray> &);
 
@@ -201,13 +193,6 @@ static __forceinline void RegisterNamedAttribute(PartyTactics &tactics, const EC
     tactics.AddMember(memberId, attribute);
     tactics.SetMemberName(const_cast<ECBase::ECString *>(&name), memberId);
 }
-
-template <> void MessageFactoryRegistry::RegisterText<DirtyPresetMessage>(const ECBase::ECString &);
-template <> void MessageFactoryRegistry::RegisterText<LoadPresetMessage>(const ECBase::ECString &);
-template <> void MessageFactoryRegistry::RegisterText<SavePresetMessage>(const ECBase::ECString &);
-template <> void MessageFactoryRegistry::RegisterText<SetBehaviourMessage>(const ECBase::ECString &);
-template <> void MessageFactoryRegistry::RegisterText<RefreshTacticsDataMessage>(const ECBase::ECString &);
-template <> void MessageFactoryRegistry::RegisterText<ValidateActionMessage>(const ECBase::ECString &);
 
 // FUNCTION: 0x007AC000
 unsigned int PartyTactics::TargetTypeToAbilityTargetBit(unsigned int targetType)

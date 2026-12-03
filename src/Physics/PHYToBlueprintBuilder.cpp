@@ -39,7 +39,7 @@ class CookedStream
   public:
     virtual void Process(int);
 };
-template <> void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 template <>
 GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>::Get();
 struct D6DriveData

@@ -3,7 +3,7 @@
 #include "CClientExoApp.h"
 #include "PartyFollow.h"
 
-template <> void std::vector<CCCreature *>::_Tidy() throw();
+template __declspec(noinline) void std::vector<CCCreature *>::_Tidy() throw();
 template <> __forceinline ECBase::ECDynArray<CCCreature *>::~ECDynArray()
 {
 }

@@ -27,23 +27,11 @@ void *AllocateSwapped(int poolId, unsigned int size);
 #include "gfx/GImageInfo.h"
 #include "GFxMovieView.h"
 
-template <>
-StringMap<void *, ECBase::ECString>::Map::iterator StringMap<void *, ECBase::ECString>::Map::_Mybase::lower_bound(
-    const ECBase::ECString &);
-
-template <>
-StringMap<void *, ECBase::ECString>::Map::size_type StringMap<void *, ECBase::ECString>::Map::_Mybase::erase(
-    const ECBase::ECString &);
-
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern "C" void _ReadWriteBarrier();
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-
-template <> void std::vector<int>::resize(size_type);
-
-template <> void std::vector<GFxValue>::resize(unsigned int);
 
 static __forceinline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values, const unsigned &index,
                                             GFxValue &fallback)
@@ -120,4 +108,3 @@ static inline int ScreenHeight(const GUI::ScreenRect &rect)
 {
     return rect.bottom;
 }
-

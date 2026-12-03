@@ -17,9 +17,6 @@ struct ActivePartyMember
     bool selected;
 };
 
-// The list owns the active party entries. The deleting loop is out of line.
-template <> ECBase::ECDynArray<ActivePartyMember *>::~ECDynArray(); // 0x00770FA0
-
 class ActivePartyList : public ECBase::ECDynArray<ActivePartyMember *>
 {
   public:

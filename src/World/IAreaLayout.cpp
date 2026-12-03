@@ -165,8 +165,6 @@ __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::Col
         return hits.CheckedAt(i);
     return g_collisionOutputParameter;
 }
-// out of line in the exe (0x005B8190)
-template <> std::vector<Math::CollisionOutputParameter>::~vector();
 
 // From src/World/0x005D1E00_IAreaLayout_RoomAt.cpp
 // FUNCTION: 0x005D1E00

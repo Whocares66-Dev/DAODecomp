@@ -14,8 +14,6 @@
 
 extern CRules *g_rules;
 
-template <> void std::vector<Alert *>::_Tidy();
-
 static __forceinline unsigned int AlertCount(ECBase::ECDynArray<Alert *> &array)
 {
     Alert **first = array.RawFirst();
@@ -33,10 +31,6 @@ static __forceinline unsigned int AlertCount(ECBase::ECDynArray<Alert *> &array)
 
 #pragma intrinsic(_ReadBarrier)
 #pragma intrinsic(_ReadWriteBarrier)
-
-template <> bool std::vector<void *>::empty() const;
-
-template <> void std::vector<Alert *>::push_back(Alert *const &);
 
 struct ArrayBounds
 {

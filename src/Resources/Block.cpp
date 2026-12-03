@@ -36,7 +36,7 @@ void __cdecl CopyVector3(void *out, void *block, unsigned int offset);
 unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 } // namespace Gff4
 
-template <> Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
+template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
 
 extern const unsigned int DAT_00AF0F9C;
 extern const unsigned int DAT_00B0577C;

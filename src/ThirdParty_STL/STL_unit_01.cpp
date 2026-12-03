@@ -54,8 +54,8 @@ extern __declspec(selectany) ECFileAccess::DirectoryEntry *(DirectoryList::*cons
 #include <utility>
 typedef std::list<void *> PointerList;
 typedef std::pair<PointerList::iterator, bool> InsertResult;
-template <> std::pair<PointerList::iterator, bool>::pair();
-template <> void std::list<void *>::push_back(void *const &);
+template __declspec(noinline) std::pair<PointerList::iterator, bool>::pair();
+template __declspec(noinline) void std::list<void *>::push_back(void *const &);
 // Inserts before an optional iterator, or appends when no position was
 // supplied.
 // From src/ThirdParty_STL/0x00649DB0_std_list_insert.cpp

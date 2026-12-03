@@ -23,12 +23,10 @@ extern CVirtualMachine *g_VirtualMachine;
 extern CClientExoApp *g_clientExoApp;
 
 // The exe calls these list members out of line.
-template <> std::pair<std::list<unsigned int>::iterator, bool>::pair();                                // 0x005389F0
-template <> std::pair<std::list<void *>::iterator, bool>::pair();                                      // 0x005389F0
+template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();                                // 0x005389F0
+template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();                                      // 0x005389F0
 template __declspec(noinline) CAIEvent *&std::list<CAIEvent *>::front();                                                 // 0x00697BF0
-template <> std::list<void *>::iterator std::list<void *>::insert(iterator where, void *const &value); // 0x00649AD0
-template <> void std::list<unsigned int>::push_back(const unsigned int &value);                        // 0x00698C30
-template <> void std::list<void *>::push_back(void *const &value);                                     // 0x00698C30
+template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value);                        // 0x00698C30
 
 // FUNCTION: 0x00649990
 void ClientAIMaster::DiscardDelayedPayload(int kind, void *payload)

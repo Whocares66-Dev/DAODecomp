@@ -21,7 +21,7 @@
 #include <string.h>
 
 template <> void std::vector<void *>::push_back(void *const &);
-template <> void std::vector<TexManager::TextureLoadTask *>::resize(unsigned int);
+template __declspec(noinline) void std::vector<TexManager::TextureLoadTask *>::resize(unsigned int);
 
 extern unsigned int g_streamingThreadId;
 
