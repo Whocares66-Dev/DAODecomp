@@ -1334,9 +1334,8 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
         if (((Fesl::TxnPacket *)response)->GetStatus() == FeslSuccess)
         {
             FeslTosResponse *volatile local_28;
-            unsigned char cVar2 =
-                ((FeslTosResponse *)response)
-                    ->GetString("version", local_24, (local_28 = (FeslTosResponse *)response, 0x20));
+            unsigned char cVar2 = ((FeslTosResponse *)response)
+                                      ->GetString("version", local_24, (local_28 = (FeslTosResponse *)response, 0x20));
             if (cVar2 == 0)
             {
                 local_24[0] = 0;
@@ -3352,7 +3351,7 @@ extern const unsigned int DAT_00AF0458;
 
 namespace ECFileAccess
 {
-bool __cdecl DeleteFile(ECBase::ECString *path);
+bool __cdecl DeleteFile(const ECBase::ECString &path);
 }
 
 // FUNCTION: 0x00481D30
@@ -3382,7 +3381,7 @@ bool OnlineFeatures::LoadProfile()
     }
     if (needDelete)
     {
-        ECFileAccess::DeleteFile(&path);
+        ECFileAccess::DeleteFile(path);
     }
     SyncAchievementsFromAwards();
     LoadProfileOfferList();

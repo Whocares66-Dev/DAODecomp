@@ -127,7 +127,7 @@ namespace ECFileAccess
 {
 bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
                        ECBase::ECList<DirectoryEntry> &files, bool sort);
-bool __cdecl DeleteTree(const ECBase::ECString *path, bool a, bool b, bool c, bool d);
+bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d);
 } // namespace ECFileAccess
 
 __forceinline const wchar_t *WideText(const ECBase::ECString &text)
@@ -1046,7 +1046,7 @@ bool SaveLoadProxy::HandleMessage(const DeleteHeroMessage &message)
         const ECBase::ECString &name = (*list->GetOrDefault(message.field_0x4))->m98;
         ECBase::ECString path;
         ECBase::ECString::Format(&path, L"%ls%ls", WideText(FindAlias(L"PLAYERS")), WideText(name));
-        ECFileAccess::DeleteTree(&path, true, true, true, true);
+        ECFileAccess::DeleteTree(path, true, true, true, true);
         RefreshHeroes(false);
     }
     return true;
@@ -1092,8 +1092,7 @@ void SaveLoadProxy::RefreshSaves()
         if (mode.Get() == 1)
         {
             SaveFileInfo *info = new SaveFileInfo(-1, ManualSave, 0, 0, SaveNameString(L""));
-            ECBase::ECString::Format(info->name.GetValueAddress(),
-                                     (unsigned short *)LocString(0x52172).GetText()->c_str());
+            ECBase::ECString::Format(info->name.GetValueAddress(), LocString(0x52172).GetText()->c_str());
             if (g_clientExoApp->GetParty() != 0)
             {
                 CClientExoApp *app = g_clientExoApp;
@@ -1375,7 +1374,7 @@ bool SaveLoadProxy::HandleMessage(const DeleteSaveGameMessage &message)
     if (message.field4 >= 0)
     {
         ECBase::ECString path = SaveGame::SlotFolder(*currentHeroDir.Get(), message.field4, message.field8);
-        ECFileAccess::DeleteTree(&path, true, true, true, true);
+        ECFileAccess::DeleteTree(path, true, true, true, true);
         RefreshSaves();
         ECBase::ECDynArray<SaveFileInfo *> *p = saveFileList.GetValueAddress();
         if (p->InlineSize() == 0)

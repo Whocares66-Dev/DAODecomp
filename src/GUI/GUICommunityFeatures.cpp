@@ -59,7 +59,7 @@ bool Send(void *message, void *receiver);
 
 namespace ECFileAccess
 {
-bool DeleteFile(const ECBase::ECString *path);
+bool DeleteFile(const ECBase::ECString &path);
 }
 
 // Folded constant-true filter predicate (Stub::ReturnTrue at 0x004137C0).
@@ -611,7 +611,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_GUICanDeleteSSMessage(const ::GUIC
             GUIScreenshotInfo *info = (*attr128.GetValueAddress())[i];
             if (info && info->attr1b8.Get() == true)
             {
-                ECFileAccess::DeleteFile(info->a58.GetValueAddress());
+                ECFileAccess::DeleteFile(*info->a58.GetValueAddress());
             }
         }
         RefreshData();
