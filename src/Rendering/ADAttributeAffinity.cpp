@@ -40,7 +40,7 @@ void Renderer::IAffinityDirective::Merge(void *)
 
 }
 
-void Renderer::ADAttributeAffinity::vf08()
+bool Renderer::ADAttributeAffinity::vf08()
 {
-
+    return true;
 }

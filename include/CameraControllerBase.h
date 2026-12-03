@@ -34,7 +34,7 @@ class CameraControllerBase
     virtual int IsCameraAboveRoofCutoff();               // new slot 14, 0x005C5E80
     virtual bool vf3C();                                 // new slot 15, 0x005C5E80 (slot name unproven; exe
                                                          // target is the shared ReturnFalse)
-    virtual void vf40();                                 // new slot 16, 0x004137C0
+    virtual bool vf40();                                 // new slot 16, Stub::ReturnTrue 0x004137C0
     virtual bool vf44();                                 // new slot 17, 0x005C5E80
     virtual bool IsPanDragging();                        // new slot 18, 0x005C5E80
     virtual void SendCameraTelemetry();                  // new slot 19, 0x005BDCF0

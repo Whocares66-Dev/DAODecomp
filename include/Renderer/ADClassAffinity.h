@@ -7,7 +7,7 @@ class ADClassAffinity : public IAffinityDirective
 {
   public:
     virtual bool Matches(void *node);
-    virtual void vf08();
+    virtual bool vf08();
     virtual void Merge(void *other);
     virtual int GetKind();
     unsigned int unk4;
