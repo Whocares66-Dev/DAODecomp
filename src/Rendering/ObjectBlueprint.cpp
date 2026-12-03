@@ -16,8 +16,7 @@ extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
 // the exe calls the list's push_back out of line (0x0054B3E0)
-template __declspec(noinline) 
-void std::list<GraphicsStructures::ObjectNodeBlueprint *>::push_back(
+template __declspec(noinline) void std::list<GraphicsStructures::ObjectNodeBlueprint *>::push_back(
     GraphicsStructures::ObjectNodeBlueprint *const &value);
 
 // FUNCTION: 0x00565F10
@@ -267,14 +266,6 @@ typedef ECBase::ECDynArray<BlueprintPointer> BlueprintParts;
 
 template __declspec(noinline) void std::_Sort(GraphicsStructures::ExportValue *, GraphicsStructures::ExportValue *, int,
                                               std::less<GraphicsStructures::ExportValue>);
-
-// The entry at 0x005794E0 receives the manager and tail-calls its embedded
-// pool.
-// FUNCTION: 0x005794E0
-__declspec(noinline) Renderer::LightState *GraphicsStructures::GraphicsStructuresManager::AcquireLightState()
-{
-    return lightStatePool.AcquireConstructed();
-}
 
 // FUNCTION: 0x00568590
 GraphicsStructures::Object *GraphicsStructures::ObjectBlueprint::Instantiate(const ECBase::ECString &requestedName,

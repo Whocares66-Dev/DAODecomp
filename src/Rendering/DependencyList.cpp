@@ -44,11 +44,6 @@ static __forceinline void SetDependencyEntry(DependencyEntry *__restrict dst, co
     dst->offset = offset;
 }
 
-// FUNCTION: 0x005796A0
-GraphicsStructures::DependencyList::DependencyList()
-{
-}
-
 // 0x005ABAF0 returns a cursor containing both the checked STL iterator and a
 // found flag. The address library labels it as the STL's iterator-only find.
 // FUNCTION: 0x005ABAF0

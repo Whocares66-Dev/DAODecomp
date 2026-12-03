@@ -82,6 +82,7 @@ SEPARATE_FILES = {
     'src/Rendering/KindGeometry.cpp': 'compiled apart (EH nothrow inference)',
     'src/Rendering/SpeedTreeForest_Ctor.cpp': 'compiled apart (EH nothrow inference)',
     'src/Rendering/SpeedTreeLibrary.cpp': 'compiled apart (EH nothrow inference)',
+    'src/Rendering/XMLToGff4Converter_Dtor.cpp': 'compiled apart (EH nothrow inference)',
 }
 
 def read_src(f):

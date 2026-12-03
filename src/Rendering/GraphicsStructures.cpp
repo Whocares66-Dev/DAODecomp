@@ -1369,40 +1369,5 @@ static __forceinline bool MorphParseSucceeded(bool value)
 
 namespace GraphicsStructures
 {
-// FUNCTION: 0x0057A260
-Multithreading::SynchSafePointer<Morph> LoadMorph(ECBase::ECString *name, Graphics::GraphicsDriver *device)
-{
-    Multithreading::SynchSafePointer<Morph> result(0);
-    ECBase::ECString lower = name->ToLowerAscii();
-    unsigned int extension = lower.find(DAT_00C31D8C, 0);
-    const ECBase::ECString &suffix = extension != ECBase::ECString::npos ? g_emptyString : DAT_00C31D8C;
-    ECBase::ECString morphName = lower + suffix;
-    ECBase::ECString xmlName = morphName + g_xmlExtension;
-    if (ECResMan::IsValidResourceName(xmlName, false))
-    {
-        Resources res = Resources::Find(xmlName, DAT_00AF046C);
-        if (res.resource)
-        {
-            XMLParser3000::ExpatParser parser;
-            MorphBuilderXML builder(device);
-            if (MorphParseSucceeded(parser.Parse(static_cast<const char *>(res.Data()), res.Size(), &builder)))
-            {
-                result = static_cast<Morph *>(builder.TakeMorph());
-            }
-        }
-    }
-    if (!result.target)
-    {
-        Resources res = Resources::Find(morphName, DAT_00AF046C);
-        if (res.resource)
-        {
-            MorphBuilderXML builder(device);
-            if (MorphParseSucceeded(builder.Load(&res)))
-            {
-                result = static_cast<Morph *>(builder.TakeMorph());
-            }
-        }
-    }
-    return result;
-}
+Multithreading::SynchSafePointer<Morph> LoadMorph(ECBase::ECString *name, Graphics::GraphicsDriver *device);
 } // namespace GraphicsStructures

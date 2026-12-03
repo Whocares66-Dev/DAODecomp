@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x0058C1A0..0x00596940 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00576060..0x00576B60 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #include "GraphicsStructures/ModelHierarchyReader.h"
@@ -51,7 +51,6 @@
 #include "GraphicsStructures/ClothAttachment.h"
 #include "Physics/MemoryStream.h"
 #include "Gff4/FieldIds.h"
-
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace GraphicsStructures
@@ -86,7 +85,6 @@ struct ChildRef : Gff4::GenericRef
 } // namespace GraphicsStructures
 
 using namespace GraphicsStructures;
-
 
 #pragma intrinsic(_WriteBarrier, _ReadBarrier)
 
@@ -138,17 +136,41 @@ extern const unsigned int DAT_00AF046C;
 #include "Graphics/MaterialObjectManager.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNodeTerrain.h"
+#include "GraphicsStructures/ConstructObjectTask.h"
+#include "Multithreading/Event.h"
+#include "ECMemory/Pools.h"
+#include "Multithreading/Mutex.h"                // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
+
+namespace GraphicsStructures
+{
+class PoolScope
+{
+  public:
+    unsigned int id;
+    PoolScope(unsigned int i)
+    {
+        id = i;
+        ECMemory::PushPoolId(i);
+    }
+    ~PoolScope()
+    {
+        ECMemory::PopPoolId(id);
+    }
+};
+
+} // namespace GraphicsStructures
 
 // FUNCTION: 0x00576060
 GraphicsStructures::ModelHierarchyReader::~ModelHierarchyReader()
 {
 }
 
-// FUNCTION: 0x0057A510
-Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsStructures::ModelHierarchyReader::
-    GetBlueprint()
+// From
+// src/Rendering/0x00576AE0_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
+// FUNCTION: 0x00576AE0
+GraphicsStructures::ConstructObjectTask::~ConstructObjectTask()
 {
-    return blueprint;
 }
 
 // FUNCTION: 0x0058C1A0
