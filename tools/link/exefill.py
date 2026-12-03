@@ -723,15 +723,19 @@ class Plan:
                     anc = self.name_anchor(n)
                     if anc:
                         break
-                if not anc and r['kind'] == 'initializer / atexit':
-                    # a dynamic initializer is a static COMDAT function (selection any) every unit that needs it carries:
-                    # the linker keeps the copy of the first object on its command line, so that one defines the exe's address
+                if not anc and (r['kind'] == 'initializer / atexit' or m):
+                    # a static COMDAT function every unit that needs it carries (selection any), or the EH funclet of one (an
+                    # associative section that stays or goes with its function): the linker keeps the copy of the first
+                    # object on its command line, so that one defines the exe's address
                     defs = self.static_def.get(r['names'][0], [])
                     infos = [self.index[s]['sections'].get(k) for s, k, v in defs]
-                    if defs and all(i and i[1] & SCN_COMDAT and i[3] == 2 and not i[4] for i in infos):
+                    ok = bool(defs) and all(i and i[1] & SCN_COMDAT and not i[4] and (i[3] == 5 if m else i[3] == 2)
+                                            for i in infos)
+                    if ok:
                         order = {s: i for i, s in enumerate(self.ctx['srcs'])}
                         anc = ('alias',) + tuple(min(defs, key=lambda d: order.get(d[0], 1 << 30)))
-                        self.stats['code pairs: initializer COMDATs named in the first copy'] += 1
+                        self.stats['code pairs: %s named in the first copy' %
+                                   ('EH funclets' if m else 'initializer COMDATs')] += 1
             if not anc:
                 self.stats['code pairs: no nameable definition'] += 1
                 continue
