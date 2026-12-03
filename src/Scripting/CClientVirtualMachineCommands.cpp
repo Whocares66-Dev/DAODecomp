@@ -467,3 +467,11 @@ int CClientVirtualMachineCommands::CompareGameDefinedStructure(int, void *, void
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CClientVirtualMachineCommands::DestroyGameDefinedStructure(int,void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CClientVirtualMachineCommands::ReportError(void *,int)
+{}

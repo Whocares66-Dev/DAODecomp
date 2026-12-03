@@ -257,3 +257,7 @@ int Graphics::RenderTarget::GetHeight()
 {
     return height;
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+void D3DDriver::D3DRenderTarget::vf18()
+{}

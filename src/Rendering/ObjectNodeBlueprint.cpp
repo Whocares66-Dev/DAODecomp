@@ -376,3 +376,13 @@ void GraphicsStructures::ObjectNodeBlueprint::BindExportValues(Object *target, O
         }
     }
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+unsigned char GraphicsStructures::ObjectNodeBlueprint::GetUseVariationTint()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void GraphicsStructures::ObjectNodeBlueprint::AttachToObject(void *,void *)
+{}

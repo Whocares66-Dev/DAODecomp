@@ -24,3 +24,13 @@ SmartData::NullAttribute::~NullAttribute()
 }
 
 SmartData::NullAttribute SmartData::g_nullAttribute;
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool SmartData::NullAttribute::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SmartData::NullAttribute::AddMember(unsigned int,void *)
+{}

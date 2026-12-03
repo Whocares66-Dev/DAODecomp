@@ -357,3 +357,9 @@ bool AABB::IntersectSegment(void *from, void *to, void *hit, void *params, void 
     return ok;
 }
 } // namespace Math
+
+// the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
+bool Math::AABB::vf0C(void *,void *,void *)
+{
+    return 0;
+}

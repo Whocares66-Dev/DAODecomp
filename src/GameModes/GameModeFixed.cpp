@@ -82,3 +82,9 @@ void GameModeFixed::GetCameraPose(void *outPosition, void *outOrientation)
     o[2] = r[2];
     o[3] = r[3];
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GameModeFixed::IsBaseMode()
+{
+    return 1;
+}

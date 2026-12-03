@@ -466,3 +466,15 @@ void GameModeCutscene::Leave(int arg)
         EclipseGame::Get()->Shutdown();
     }
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GameModeCutscene::TakesData()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GameModeCutscene::RunsWorld()
+{
+    return 0;
+}

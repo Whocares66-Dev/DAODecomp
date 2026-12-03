@@ -483,3 +483,7 @@ void CreatureProperty::WriteToSave(void *)
 
 }
 int CreaturePropertyAttribute::s_saveTemplate;
+
+// the exe folds this trivial body with Stub::ReturnThree (0x004CE240)
+void CreaturePropertyDepletable::vf00()
+{}

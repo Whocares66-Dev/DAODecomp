@@ -180,3 +180,9 @@ int GameModeDead::vf78(int)
 {
     return 1;
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GameModeDead::IsBaseMode()
+{
+    return 1;
+}

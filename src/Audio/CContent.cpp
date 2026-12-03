@@ -82,3 +82,77 @@ void EclipsePrivate::CContent::Set3DOrientation(const float *forward)
 EclipsePrivate::CContent::~CContent()
 {
 }
+
+// the exe folds this trivial body with Stub::ReturnMinusOne_Arg1 (0x00401E40)
+int EclipsePrivate::CContent::GetParameterIndex(void *)
+{
+    return -1;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
+bool EclipsePrivate::CContent::GetInfo(float *,int *,int *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
+bool EclipsePrivate::CContent::SetParameter(void *,float,bool)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
+void EclipsePrivate::CContent::vf3C()
+{}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool EclipsePrivate::CContent::ApplyReverbInstance()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool EclipsePrivate::CContent::ApplyVolumeAndPitch()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool EclipsePrivate::CContent::EnsureEventLoaded()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool EclipsePrivate::CContent::FreeEvent()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool EclipsePrivate::CContent::IsReady()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool EclipsePrivate::CContent::IsValid()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool EclipsePrivate::CContent::Pause()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool EclipsePrivate::CContent::Resume()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void EclipsePrivate::CContent::GetSoundDefIndex(int *,ECBase::ECString &)
+{}

@@ -54,3 +54,7 @@ void Graphics::ISceneSubManager::OnObjectEvent(void *object, int kind)
         break;
     }
 }
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void Graphics::ISceneSubManager::BeginUpdate(void *,void *)
+{}

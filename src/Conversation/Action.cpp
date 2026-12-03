@@ -72,3 +72,15 @@ float EC::Cutscene::Actor::Action::GetGroundDelta(void *placePosition)
     }
     return 0.0f;
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+int EC::Cutscene::Actor::Action::WantsSubsteps()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool EC::Cutscene::Actor::Action::vf18()
+{
+    return 0;
+}

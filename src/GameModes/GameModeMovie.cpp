@@ -274,3 +274,9 @@ unsigned char GameModeMovie::PlayStartupMovies()
     }
     return 0;
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GameModeMovie::RunsWorld()
+{
+    return 0;
+}

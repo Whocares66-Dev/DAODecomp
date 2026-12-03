@@ -635,3 +635,9 @@ int Renderer::SOSMResetInvisibles::Get()
 }
 
 Vector3 Renderer::SODistanceSort::s_eyePosition;
+
+// the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)
+int Renderer::SOMaterialSort::Get()
+{
+    return 2;
+}

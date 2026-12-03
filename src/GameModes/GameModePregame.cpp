@@ -363,3 +363,15 @@ int GameModePregame::RegisterClass()
     }
 }
 #pragma warning(pop)
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GameModePregame::IsInterruptible()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GameModePregame::TakesData()
+{
+    return 1;
+}

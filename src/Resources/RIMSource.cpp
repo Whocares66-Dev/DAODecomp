@@ -680,3 +680,13 @@ unsigned int ECResMan::RIMSource::LoadDirectory()
 }
 
 float ECResMan::RIMSource::s_infinity;
+
+// the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)
+int ECResMan::RIMSource::GetSortRank()
+{
+    return 2;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+void ECResMan::RIMSource::vf24()
+{}

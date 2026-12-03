@@ -330,3 +330,25 @@ void SEffectsHolder::SEffectsHolder_OnRevive()
 void SEffectsHolder::SEffectsHolder_SetAbilityUpkeepCost(float)
 {
 }
+
+// the exe folds this trivial body with Stub::ReturnMinusOne_Arg1 (0x00401E40)
+int SEffectsHolder::CreateVisualForEffect(void *)
+{
+    return -1;
+}
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+unsigned char SEffectsHolder::IsActive()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+unsigned char SEffectsHolder::IsNotDeathblowing()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SEffectsHolder::RemoveVfx(int,int)
+{}

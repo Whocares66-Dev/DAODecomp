@@ -397,3 +397,9 @@ void GameModeFlyCam::Update(float dt)
     }
     GameMode::Update(dt);
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GameModeFlyCam::IsBaseMode()
+{
+    return 1;
+}

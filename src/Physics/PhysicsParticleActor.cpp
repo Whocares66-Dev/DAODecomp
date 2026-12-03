@@ -625,3 +625,9 @@ void Physics::PhysicsParticleActor::SetOwner(void *value)
 {
     owner = value;
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool Physics::PhysicsParticleActor::ReturnsTrue()
+{
+    return 1;
+}

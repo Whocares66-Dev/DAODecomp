@@ -344,3 +344,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
         i += 2;
     } while (attributes[i]);
 }
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void Graphics::MaterialObjectBuilderXML2::CharacterData(wchar_t const *,int)
+{}

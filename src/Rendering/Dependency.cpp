@@ -79,3 +79,9 @@ void GraphicsStructures::Dependency::Detach()
     }
     this->Clear();
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GraphicsStructures::Dependency::IsAttachment()
+{
+    return 0;
+}

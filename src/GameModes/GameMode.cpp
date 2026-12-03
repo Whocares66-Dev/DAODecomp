@@ -525,3 +525,67 @@ void GameModeFlyCam::Leave(int arg)
 }
 
 const float GameMode::s_idleCursorSeconds = 3.0f;
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GameMode::RunsWorld()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GameMode::ShouldUpdateLod()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GameMode::UpdatesModule()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GameMode::IsBaseMode()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GameMode::IsFinished()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GameMode::IsInterruptible()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GameMode::RunsAmbientDialog()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GameMode::RunsPerception()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+int GameMode::ShouldShowSelectionRings()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GameMode::TakesData()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void GameMode::GetCameraPose(void *,void *)
+{}

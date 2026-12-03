@@ -96,3 +96,9 @@ EC::Cutscene::Actor::ActionSound::ActionSound(Gff4::StructReader *reader, EC::Cu
         }
     }
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool EC::Cutscene::Actor::ActionSound::vf18()
+{
+    return 1;
+}

@@ -384,3 +384,9 @@ int GraphicsStructures::ObjectNode::GetAssignedRoomId()
 {
     return roomId;
 }
+
+// the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)
+int GraphicsStructures::ObjectNodeLight::GetKind()
+{
+    return 2;
+}

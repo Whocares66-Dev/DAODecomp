@@ -23,3 +23,15 @@ EclipsePrivate::CContentBank::~CContentBank()
     Core::ClearMapOfOwnedVectors(&soundSets);
     lastPlayed.entries.clear();
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
+bool EclipsePrivate::CContentBank::GetGroupProperty(ECBase::ECString *,ECBase::ECString *,int *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool EclipsePrivate::CContentBank::Load()
+{
+    return 0;
+}

@@ -121,3 +121,9 @@ Graphics::MaterialParamVector4Array::MaterialParamVector4Array(const void *name)
 {
     SetName((void *)name);
 }
+
+// the exe folds this trivial body with Stub::ReturnThree (0x004CE240)
+int Graphics::MaterialParamVector4Array::GetType()
+{
+    return 3;
+}

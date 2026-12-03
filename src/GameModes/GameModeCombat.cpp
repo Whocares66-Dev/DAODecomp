@@ -103,3 +103,9 @@ GameModeCombat::GameModeCombat(int a, int b) : GameModeExplore(a, (void *)b)
     disablesSaving = 1;
     enablesSaving = 0;
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+int GameModeCombat::ShouldShowSelectionRings()
+{
+    return 1;
+}

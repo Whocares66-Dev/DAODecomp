@@ -306,3 +306,9 @@ Multithreading::TaskQueue::~TaskQueue()
 Multithreading::TaskQueue::TaskQueue() : mutex(true, 8), sem(0, 0x7fffffff)
 {
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool Multithreading::ThreadManager::IsMultithreaded()
+{
+    return 0;
+}

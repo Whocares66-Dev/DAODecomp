@@ -148,3 +148,9 @@ EC::Cutscene::Actor::ActionAnimateFace::ActionAnimateFace(Gff4::StructReader *gf
     }
     stop = 1e+10f;
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool EC::Cutscene::Actor::ActionAnimateFace::vf18()
+{
+    return 1;
+}

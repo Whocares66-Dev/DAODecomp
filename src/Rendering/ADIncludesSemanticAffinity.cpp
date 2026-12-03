@@ -30,3 +30,7 @@ int Renderer::ADIncludesSemanticAffinity::GetKind()
 {
     return 5;
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+void Renderer::ADIncludesSemanticAffinity::vf08()
+{}

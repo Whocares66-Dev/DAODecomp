@@ -267,3 +267,9 @@ bool ListItemLocation::CanRemove(CCItem *)
 {
     return true;
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool ListItemLocation::vf1C()
+{
+    return 0;
+}

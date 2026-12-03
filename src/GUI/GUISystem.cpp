@@ -497,3 +497,9 @@ SmartData::SmartObject *GUI::GUISystem::Clone()
 }
 
 GUI::GUISystem *g_GUISystem;
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GUI::GUISystem::vf18()
+{
+    return 1;
+}

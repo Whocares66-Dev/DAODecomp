@@ -1400,3 +1400,9 @@ ECBase::ECDynArray<Graphics::MaterialArtParameter *> *Graphics::MaterialPass::Ge
 {
     return &artParameters;
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool Graphics::MaterialPass::vf1C()
+{
+    return 1;
+}

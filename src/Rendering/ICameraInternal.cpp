@@ -423,3 +423,15 @@ int Graphics::ICamera::vf68()
 {
     return 3;
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool Renderer::ICameraInternal::IsOrthogonal()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool Renderer::ICameraInternal::IsPerspective()
+{
+    return 0;
+}

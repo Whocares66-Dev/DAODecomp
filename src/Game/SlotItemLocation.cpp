@@ -265,3 +265,9 @@ bool SlotItemLocation::CanRemove(CCItem *)
 {
     return true;
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool SlotItemLocation::vf1C()
+{
+    return 1;
+}

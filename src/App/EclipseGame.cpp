@@ -1553,3 +1553,21 @@ bool EclipseGame::IsConsoleEnabled()
 {
     return *reinterpret_cast<bool *>(&f270);
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool EclipseGame::OnInitializeConsole()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool EclipseGame::ShutdownConsole()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool EclipseGame::ShutdownInput()
+{
+    return 1;
+}

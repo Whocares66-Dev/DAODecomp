@@ -168,3 +168,7 @@ float CreatureProperty::GetBase()
 {
     return 0.0f;
 }
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CreatureProperty::SetRegenerationParameter(int,int)
+{}
