@@ -1,6 +1,11 @@
 """Build PhysX 2.8.1 NxuStream2 with the game's flags (VC++ 2005 SP1).
 Output: third_party/build/nxustream2[-O2]/*.obj, third_party/built/nxustream2-2.8.1-{O2Ob1,O2}.lib
-Run: python tools/third_party/build_nxustream.py
+Run: python tools/third_party/build_nxustream.py [--out DIR]
+  --out DIR: build into DIR/build and DIR/built instead of third_party (a test build in a worktree's build/ folder)
+
+NDEBUG: the exe's NXU has none of the source's assert() code (SchemaBlock::store's `if (mFlushed) assert(...)`,
+SchemaBlock::~SchemaBlock, the CustomCopy getters, NXU's TinyXML); with it the library has 857 functions byte for byte
+the exe's against 780 without it, and none matches only without it.
 """
 import os, re, glob, shutil, subprocess, sys
 
@@ -9,9 +14,11 @@ SDK = r'C:\toolchains\physx281\PFiles\NVIDIA Corporation\NVIDIA PhysX SDK\v2.8.1
 SRC = SDK + r'\Tools\NxuStream2'
 INCS = [SRC] + [SDK + r'\SDKs' + s for s in (r'\Physics\include', r'\Foundation\include', r'\Cooking\include',
                                              r'\PhysXLoader\include', r'\NxCharacter\include')]
-DEFS = ['WIN32']
+DEFS = ['WIN32', 'NDEBUG']
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 TP = os.path.abspath(os.path.join(ROOT, 'third_party'))
+if '--out' in sys.argv:
+    TP = os.path.abspath(sys.argv[sys.argv.index('--out') + 1])
 
 env = dict(os.environ)
 env['INCLUDE'] = T + r'\VC\INCLUDE;' + T + r'\SDK\Include'
