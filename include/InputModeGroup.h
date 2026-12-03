@@ -15,19 +15,13 @@ class InputModeGroup
     typedef WStringMap<unsigned char> TextSet;
     typedef Map<int, bool> InputSet;
 
-    union {
-        unsigned char barUnlistedText; // +0x00
-        unsigned char unk0;            // legacy alias used by GuiFSCommand.cpp
-    };
-    union {
-        unsigned char barUnlistedInputs; // +0x01
-        unsigned char unk1;              // legacy alias used by GuiFSCommand.cpp
-    };
-    InputSet p1;         // +0x04
-    InputSet p2;         // +0x18
-    bool allowAllText;   // +0x2c
-    TextSet allowedText; // +0x30
-    TextSet barredText;  // +0x5c; total size 0x88
+    unsigned char barUnlistedText;   // +0x00
+    unsigned char barUnlistedInputs; // +0x01
+    InputSet p1;                     // +0x04
+    InputSet p2;                     // +0x18
+    bool allowAllText;               // +0x2c
+    TextSet allowedText;             // +0x30
+    TextSet barredText;              // +0x5c; total size 0x88
 
     void SetAllowAllText(bool);
     bool AllowsInput(unsigned int *);

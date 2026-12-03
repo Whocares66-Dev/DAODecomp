@@ -186,7 +186,7 @@ void __stdcall ShowDialogBoxOk(unsigned int stringId)
 {
     PopupData popup;
     popup.first.SetStringId(stringId);
-    *(volatile char *)&popup.pad138 = 0;
+    *(volatile char *)&popup.showInputBox = 0;
     popup.locs28[0].SetStringId(0x4f76b);
     popup.slots[0].Assign(L"GUI.DialogBoxClosed");
     GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);

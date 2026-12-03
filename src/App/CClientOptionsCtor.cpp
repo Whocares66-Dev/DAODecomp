@@ -79,7 +79,7 @@ inline __declspec(noinline) SmartData::Attribute<float>::Attribute(const float &
 // FUNCTION: 0x005E7DD0
 CClientOptions::CClientOptions()
     : screenResList(ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString> >(0)),
-      antialiasList(ECBase::ECDynArray<SmartData::Attribute<int> >(0)), unk93C(false)
+      antialiasList(ECBase::ECDynArray<SmartData::Attribute<int> >(0)), videoSettingsLoaded(false)
 {
     if (StaticClassInfo()->id == -1)
     {

@@ -160,7 +160,7 @@ class CClientOptions : public SmartData::SmartObject
     SmartData::Attribute<int> antialiasIndex;   // +0x90C: "AntialiasIndex"
     ECBase::ECDynArray<int> anisotropicLevels;  // +0x91C
     SmartData::Attribute<int> anisotropicIndex; // +0x92C: "AnisotropicIndex"
-    bool unk93C;                                // +0x93C
+    bool videoSettingsLoaded;                   // +0x93C
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the

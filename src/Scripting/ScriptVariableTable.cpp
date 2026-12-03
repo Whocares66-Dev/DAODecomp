@@ -470,7 +470,7 @@ void ScriptVariableTable::ReadFromListField17000(Gff4::StructReader *r, int crea
                     unsigned int ty = *e.GetFieldTypeWord(&tw, f);
                     value.ref.offset = e.GetFieldRawDword(f);
                     value.ref.block = reinterpret_cast<Gff4::ValueBlock *>(e.image);
-                    value.ref.unk4 = e.imageSize;
+                    value.ref.imageSize = e.imageSize;
                     value.ref.type = ty;
                     int keyStorage[sizeof(ScriptVariableKey) / sizeof(int)];
                     ScriptVariableKey &key = reinterpret_cast<ScriptVariableKey &>(keyStorage);

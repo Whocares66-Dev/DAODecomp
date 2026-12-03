@@ -27,7 +27,6 @@ class PlayerSteering
     void Reset();
     void LimitTurnRate(float *direction, float dt);
     void ReadInput(float *out, int unused);
-    void ReadInput(float *out, unsigned char *unused);
     float *ReadAnalogAxes(float *out);
     void StopIfNoInput();
     void UpdateDirection(float dt);

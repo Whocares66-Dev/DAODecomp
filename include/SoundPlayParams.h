@@ -6,10 +6,10 @@ class SoundPlayParams
 {
   public:
     SoundPlayParams();
-    int unk0;                 // +0x0 own, 1 files; also: int flags (used, 1 files)
+    int flags;                // +0x0 bitmask: 1=volume, 2=pitch, 4=cutscene, 8=occludable, 0x10=param
     float volume;             // +0x4 used, 1 files [thin]
     float pitch;              // +0x8 used, 1 files [thin]
-    unsigned char unk0C;      // +0xC set with playback flag 4 in 0x006B6290
+    unsigned char cutscene;   // +0xC set with playback flag 4 in 0x006B6290
     unsigned char occludable; // +0xD used, 1 files [thin]
     char pad_000E[0x2];       // +0xE unproven
     float paramValue;         // +0x10 used, 1 files [thin]

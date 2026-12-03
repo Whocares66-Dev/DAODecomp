@@ -112,7 +112,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
             }
         }
         ECBase::ECDynArray<unsigned char> bytes(0);
-        if (!file6F10->FUN_004DBF40(bytes))
+        if (!file6F10->Write(bytes))
             return false;
         ECFileAccess::FileAccess output(path, DAT_00AF0440, DAT_00AF0454, 2);
         if (output.handle == INVALID_HANDLE_VALUE)
@@ -158,7 +158,7 @@ bool OnlineFeatures::LoadOrCreateProfile()
         SaveProfileAddinList(&root);
         SaveProfileOfferList(&root);
         ECBase::ECDynArray<unsigned char> bytes(0);
-        if (!file6F10->FUN_004DBF40(bytes))
+        if (!file6F10->Write(bytes))
             return false;
         file.Write(const_cast<unsigned char *>(bytes.GetData()), bytes.size(), 1);
     }

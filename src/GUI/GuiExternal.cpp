@@ -207,7 +207,7 @@ void GuiExternal::GetMainModuleName(GuiMovie *movie, const GFxValue *args, unsig
             if (e == 1.0)
             {
                 AddInRecord *record = g_addInsManager.Find(L"DAO_PRC_EP_1");
-                if (record != 0 && record->field15d)
+                if (record != 0 && record->enabled)
                 {
                     name = *static_cast<ECBase::ECString *>(record->GetLocalizedText());
                 }

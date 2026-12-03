@@ -102,7 +102,7 @@ CCObject::CCObject(unsigned char objectType, int objectId)
     visualStateLocked = 0;
     sceneControlled = 0;
     lodClass = 2;
-    unk244 = 1.0f;
+    lodCost = 1.0f;
     deactivationPending = 0;
     CGameObjectArray *objects = g_clientExoApp->objectArray;
     CGameObject_data.Set(objects->AddObject(CGameObject_data.Get(), (GameObject *)this));

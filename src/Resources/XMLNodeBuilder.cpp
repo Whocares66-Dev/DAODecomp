@@ -12,30 +12,30 @@ extern "C" void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
 XMLParser3000::XMLNodeBuilder::XMLNodeBuilder()
 {
     XMLNodeBuilder_data.capacity = 0;
-    XMLNodeBuilder_data.unk4 = 0;
-    XMLNodeBuilder_data.unk8 = 0;
+    XMLNodeBuilder_data.length = 0;
+    XMLNodeBuilder_data.buffer = 0;
 }
 
 // From src/Resources/0x00852750_XMLParser3000_XMLNodeBuilder_AppendText.cpp
 // FUNCTION: 0x00852750
 void XMLParser3000::XMLNodeBuilder::AppendText(void *text, int count)
 {
-    int len = XMLNodeBuilder_data.unk4 + count;
+    int len = XMLNodeBuilder_data.length + count;
     if ((unsigned int)XMLNodeBuilder_data.capacity < (unsigned int)(len + 1))
     {
         int cap = len * 2;
         unsigned short *dst = new unsigned short[cap];
         XMLNodeBuilder_data.capacity = cap;
-        if (XMLNodeBuilder_data.unk8 != 0)
+        if (XMLNodeBuilder_data.buffer != 0)
         {
-            memcpy(dst, XMLNodeBuilder_data.unk8, XMLNodeBuilder_data.unk4 * 2);
-            ::operator delete(XMLNodeBuilder_data.unk8);
+            memcpy(dst, XMLNodeBuilder_data.buffer, XMLNodeBuilder_data.length * 2);
+            ::operator delete(XMLNodeBuilder_data.buffer);
         }
-        XMLNodeBuilder_data.unk8 = dst;
+        XMLNodeBuilder_data.buffer = dst;
     }
-    memcpy(XMLNodeBuilder_data.unk8 + XMLNodeBuilder_data.unk4, text, count * 2);
-    XMLNodeBuilder_data.unk4 += count;
-    XMLNodeBuilder_data.unk8[XMLNodeBuilder_data.unk4] = 0;
+    memcpy(XMLNodeBuilder_data.buffer + XMLNodeBuilder_data.length, text, count * 2);
+    XMLNodeBuilder_data.length += count;
+    XMLNodeBuilder_data.buffer[XMLNodeBuilder_data.length] = 0;
 }
 
 // From
@@ -51,9 +51,9 @@ bool XMLParser3000::XMLNodeBuilder::EndChildElement(const wchar_t *name, void *c
 void XMLParser3000::TextBuffer::Release()
 {
     capacity = 0;
-    unk4 = 0;
-    ECMemory::Free(unk8);
-    unk8 = 0;
+    length = 0;
+    ECMemory::Free(buffer);
+    buffer = 0;
 }
 
 // From src/Resources/0x00852820_XMLParser3000_XMLNodeBuilder_XMLNodeBuilder.cpp

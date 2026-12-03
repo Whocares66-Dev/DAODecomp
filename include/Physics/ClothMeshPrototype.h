@@ -14,7 +14,7 @@ class ClothMeshPrototype : public Graphics::IMemoryFootprint
   public:
     ClothMeshPrototype()
         : numVertices(0), numTriangles(0), pointStrideBytes(0), triangleStrideBytes(0), points(0), triangles(0),
-          flags(0), vertexMassStrideBytes(0), vertexFlagStrideBytes(0), vertexMasses(0), vertexFlags(0), unk30(0),
+          flags(0), vertexMassStrideBytes(0), vertexFlagStrideBytes(0), vertexMasses(0), vertexFlags(0), reserved30(0),
           weldingDistance(0.0001f)
     {
     }
@@ -31,7 +31,7 @@ class ClothMeshPrototype : public Graphics::IMemoryFootprint
     unsigned int vertexFlagStrideBytes; // +0x24
     const void *vertexMasses;           // +0x28
     const void *vertexFlags;            // +0x2C
-    unsigned int unk30;                 // +0x30, zeroed, never read by the cooker
+    unsigned int reserved30;            // +0x30, zeroed, never read by the cooker
     float weldingDistance;              // +0x34
 };
 } // namespace Physics

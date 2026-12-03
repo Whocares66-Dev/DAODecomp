@@ -157,7 +157,7 @@ static __forceinline void ShowUploadPopup(unsigned int id)
 {
     PopupData popup;
     popup.first.SetStringId(id);
-    *(unsigned char *)&popup.pad138 = 0;
+    *(unsigned char *)&popup.showInputBox = 0;
     popup.locs28[0].SetStringId(0x4f76b);
     popup.slots[0].Assign(L"GUI.DialogBoxClosed");
     GUI::DragonAgeGUISystem *sys = reinterpret_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
@@ -278,14 +278,14 @@ bool GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage(
     if (selectedScreenshotCount == 0)
     {
         popup.first.SetStringId(0x5cf9e);
-        *(unsigned char *)&popup.pad138 = 0;
+        *(unsigned char *)&popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x4f76b);
         popup.slots[0].Assign(L"GUI.DialogBoxClosed");
     }
     else
     {
         popup.first.SetStringId(0x5cf9f);
-        *(unsigned char *)&popup.pad138 = 0;
+        *(unsigned char *)&popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x4f770);
         popup.slots[0].Assign(L"GUICommunityFeatures.GUICanDeleteSS 1");
         popup.locs28[1].SetStringId(0x4f771);
@@ -446,7 +446,7 @@ void GUI::GUICommunityFeatures::GUIAchievementInfo::Init(OnlineFeatures::Achieve
     AddNamedMember(L"Online", &m178);
     AddNamedMember(L"New", &m188);
     AddNamedMember(L"Secret", &m198);
-    m58.Set(a->unk3C);
+    m58.Set(a->id);
     m68.Set(static_cast<int>(a->points));
     m78.Set(a->str48);
     mA0.Set(a->str64);
@@ -454,7 +454,7 @@ void GUI::GUICommunityFeatures::GUIAchievementInfo::Init(OnlineFeatures::Achieve
     mF0.Set(a->str9C);
     m118.Set(a->strF0);
     m140.Set(a->strD4);
-    m168.Set(reinterpret_cast<const bool &>(a->unk10C));
+    m168.Set(reinterpret_cast<const bool &>(a->isUnlocked));
     m178.Set(reinterpret_cast<const bool &>(a->isOnline));
     m188.Set(reinterpret_cast<const bool &>(a->isNew));
     m198.Set(reinterpret_cast<const bool &>(a->isSecret));
@@ -957,12 +957,12 @@ bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementListMessage(
                         if (s->isDefaultGroup == 1)
                         {
                             s = (*list)[index];
-                            if (s->unk110 != -1)
+                            if (s->requiredCount != -1)
                             {
                                 attr0f8 += 1;
                                 OnlineFeatures::Achievement *r =
                                     *static_cast<OnlineFeatures::Achievement **>(list->At(index));
-                                achievementIds.push_back(*reinterpret_cast<const unsigned int *>(&r->unk3C));
+                                achievementIds.push_back(*reinterpret_cast<const unsigned int *>(&r->id));
                             }
                         }
                     }

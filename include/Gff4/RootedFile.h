@@ -33,7 +33,7 @@ class RootedFile : public File
     int AddTemplate(void *templateByValue);
     void Reset();
     bool Load(const void *volatile image, unsigned int size);
-    bool FUN_004DBF40(ECBase::ECDynArray<unsigned char> &output); // 0x004DBF40
+    bool Write(ECBase::ECDynArray<unsigned char> &output); // 0x004DBF40
     // both read rootBlock (+0x30), past File's 0x2C bytes (addr-lib 5155, 5175)
     BlockRef GetRootRef();   // 0x004DAAA0: {rootBlock, 0, the root template's label}, ret 4
     bool IsRootBlockValid(); // 0x004DB5B0: IsBlockSizeValid(rootBlock)

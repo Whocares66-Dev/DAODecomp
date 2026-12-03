@@ -42,9 +42,9 @@ int CCCreature::LoadFromStruct(void *saveStruct)
     if (block->block)
     {
         SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
-        const unsigned char loadingNow = proxy->field180;
+        const unsigned char loadingNow = proxy->importingHero;
         _ReadWriteBarrier();
-        if (!loadingNow && !proxy->field181)
+        if (!loadingNow && !proxy->importingAppearanceOnly)
             spawnEventSent = 1;
         else
             spawnEventSent = 0;
@@ -315,7 +315,7 @@ int CCCreature::LoadFromStruct(void *saveStruct)
             }
         }
         proxy = g_clientExoApp->saveLoadProxy;
-        if (!proxy->field180 && !proxy->field181 && block->HasField(0x405b))
+        if (!proxy->importingHero && !proxy->importingAppearanceOnly && block->HasField(0x405b))
             heartbeatPeriod = block->GetFloat(0x405b, heartbeatPeriod);
         if (block->HasField(0x405d) && !block->IsFieldUnset(0x405d))
         {

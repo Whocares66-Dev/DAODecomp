@@ -150,7 +150,7 @@ class SaveLoadProxy : public SmartData::SmartObject
         heroList;                                // +0x150: "HeroList" (0x006D23AF)
     float keyFrameSeconds;                       // +0x16C: 0x006D23C3
     SmartData::Attribute<bool> importItemIssues; // +0x170: "ImportItemIssues" (0x006D23D4)
-    unsigned char field180;                      // +0x180: 0x006D23E9
-    unsigned char field181;                      // +0x181: 0x006D23EF
+    unsigned char importingHero;                 // +0x180: 0x006D23E9
+    unsigned char importingAppearanceOnly;       // +0x181: 0x006D23EF
 };
 typedef char SaveLoadProxy_SaveEntry_size[sizeof(SaveLoadProxy::SaveEntry) == 0x50 ? 1 : -1];

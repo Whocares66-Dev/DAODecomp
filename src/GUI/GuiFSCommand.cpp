@@ -291,7 +291,7 @@ void GuiFSCommand::BlockGameStatesByDefault(int unused, const char *text)
     ECBase::ECString local(text);
     // Group's argument is pushed before Get is called: the call's arguments come
     // before its object.
-    static_cast<InputModes *>(InputModes::Get())->Group(local).unk1 = 1;
+    static_cast<InputModes *>(InputModes::Get())->Group(local).barUnlistedInputs = 1;
 }
 
 // FUNCTION: 0x0051C1B0
@@ -318,7 +318,7 @@ void GuiFSCommand::BlockGameMessage(int unused, const char *text)
 void GuiFSCommand::BlockGameMessagesByDefault(int unused, const char *text)
 {
     ECBase::ECString local(text);
-    static_cast<InputModes *>(InputModes::Get())->Group(local).unk0 = true;
+    static_cast<InputModes *>(InputModes::Get())->Group(local).barUnlistedText = true;
 }
 
 // FUNCTION: 0x0051C420

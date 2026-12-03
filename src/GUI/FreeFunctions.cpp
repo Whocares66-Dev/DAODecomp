@@ -427,7 +427,7 @@ void UploadCharacterInfo(bool silent)
         {
             PopupData popup;
             popup.first.SetStringId(0x5cf9d);
-            reinterpret_cast<unsigned char &>(popup.pad138) = queued;
+            reinterpret_cast<unsigned char &>(popup.showInputBox) = queued;
             popup.locs28[0].SetStringId(0x4f76b);
             popup.slots[0].Assign(L"GUI.DialogBoxClosed");
             GUI::DragonAgeGUISystem *gui = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);

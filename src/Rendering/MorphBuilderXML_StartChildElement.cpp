@@ -340,16 +340,16 @@ void GraphicsStructures::TransformBuilder::ParseFloatList()
     WideStringStream ss;
     wchar_t ch;
     float v;
-    const wchar_t *savedText = (const wchar_t *)XMLNodeBuilder_data.unk8;
+    const wchar_t *savedText = (const wchar_t *)XMLNodeBuilder_data.buffer;
     ss.stream.clear();
     ss.stream << savedText;
     for (;;)
     {
-        int d = iswdigit(ss.FUN_004D29C0());
-        while (!d && (wchar_t)ss.FUN_004D29C0() != L'.' && (wchar_t)ss.FUN_004D29C0() != L'-' && !ss.AtEnd())
+        int d = iswdigit(ss.Peek());
+        while (!d && (wchar_t)ss.Peek() != L'.' && (wchar_t)ss.Peek() != L'-' && !ss.AtEnd())
         {
             ss.stream.get(ch);
-            d = iswdigit(ss.FUN_004D29C0());
+            d = iswdigit(ss.Peek());
         }
         if (ss.AtEnd() == 1)
             break;

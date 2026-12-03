@@ -6,8 +6,8 @@ class TextBuffer
 {
   public:
     int capacity;
-    int unk4;
-    unsigned short *unk8;
+    int length;
+    unsigned short *buffer;
     void Release();
 };
 

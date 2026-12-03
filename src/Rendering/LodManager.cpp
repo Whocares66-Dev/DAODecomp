@@ -257,7 +257,7 @@ void LodManager::PutInBand(DistanceEntry *entry, int band, CCObject *obj)
         }
         float previousCost = *totalCost;
         float sum;
-        *totalCost = StoreCost(&sum, obj->unk244 + *totalCost);
+        *totalCost = StoreCost(&sum, obj->lodCost + *totalCost);
         if (band == 3)
         {
             goto placed;
@@ -415,7 +415,7 @@ bool LodManager::AcquireObject(unsigned int level, unsigned int id)
                 if (!e->IsIdSet())
                 {
                     LodEntry buf;
-                    buf.cost = obj->unk244;
+                    buf.cost = obj->lodCost;
                     buf.id = id_00;
                     buf.count = 1;
                     band->Add(&buf);

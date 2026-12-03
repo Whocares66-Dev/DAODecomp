@@ -304,7 +304,7 @@ void GraphicsStructures::FontBuilderXML2::EndElement(unsigned short *name)
         {
             while (!input.AtEnd())
             {
-                if (iswdigit(input.FUN_004D29C0()) != 0 || (short)input.FUN_004D29C0() == 0x2e)
+                if (iswdigit(input.Peek()) != 0 || (short)input.Peek() == 0x2e)
                     break;
                 ss.get(ch);
             }

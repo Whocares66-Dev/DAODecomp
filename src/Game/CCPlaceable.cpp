@@ -1776,10 +1776,10 @@ bool CCPlaceable::LoadWalkPatches(CResGFF *gff, void *ref)
             unsigned int sz = resources.Size();
             unsigned int viewStorage[2];
             Gff4::ImageView &view = *(Gff4::ImageView *)viewStorage;
-            view.unk0 = (unsigned int)resources.Data();
-            view.unk4 = sz;
-            if (view.unk0 && sz > 0x1c && ((unsigned int *)view.unk0)[0] == 0x20464647 &&
-                ((unsigned int *)view.unk0)[1] == 0x302e3456)
+            view.data = resources.Data();
+            view.size = sz;
+            if (view.data && sz > 0x1c && ((unsigned int *)view.data)[0] == 0x20464647 &&
+                ((unsigned int *)view.data)[1] == 0x302e3456)
             {
                 Gff4::StructReader sr;
                 view.GetRootStructReader(&sr);

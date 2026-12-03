@@ -623,7 +623,7 @@ void ContentManager::UpdateInstalledContentList()
             if (*(*list)[j]->microContentId.GetValueAddress() == (*records)[i].w1c)
             {
                 AttrBool *attr = &(*list)[j]->status;
-                attr->Set((*records)[i].field15d);
+                attr->Set((*records)[i].enabled);
                 attr = &(*list)[j]->hadAuthenticationFailures;
                 attr->Set((*records)[i].b160);
                 attr = &(*list)[j]->requiresAuthorization;
@@ -858,7 +858,7 @@ bool PRCGUIShared::ShowInstallContentPopup()
     {
         PopupData popup;
         popup.first.SetStringId(0x6033e);
-        *(char *)&popup.pad138 = 0;
+        *(char *)&popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x61511);
         popup.slots[0].Assign(L"PRCGUIShared.InstallContent 1");
         popup.locs28[1].SetStringId(0x61554);

@@ -477,7 +477,7 @@ void CCVisualEffect::PlayPhaseSound(int phase)
         SoundPlayParams params;
         params.volume = GetImpactSoundVolume();
         params.pitch = GetImpactSoundPitch();
-        params.unk0 = 3;
+        params.flags = 3;
         SoundManager::Get()->PlayOneShot(&GetImpactSoundName(), &pos, false, &params);
     }
     break;
@@ -516,7 +516,7 @@ void CCVisualEffect::PlayPhaseSound(int phase)
         SoundPlayParams params;
         params.volume = GetCessationSoundVolume();
         params.pitch = GetCessationSoundPitch();
-        params.unk0 = 3;
+        params.flags = 3;
         SoundManager::Get()->PlayOneShot(&GetCessationSoundName(), &pos, false, &params);
     }
     break;

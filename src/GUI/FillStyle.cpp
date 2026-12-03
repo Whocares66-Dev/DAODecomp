@@ -347,7 +347,7 @@ bool Renderer::ScaleformRenderer::GetRenderCaps(RenderCaps *caps)
 // FUNCTION: 0x00A1FBD0
 void Renderer::ScaleformRenderer::EndDisplay()
 {
-    if (!unk3FC)
+    if (!renderingToScreen)
     {
         driver->SetRenderState(0x2f, 0);
         driver->SetRenderState(0x32, 0x2e);
@@ -375,7 +375,7 @@ void Renderer::ScaleformRenderer::ApplyBlendMode(int mode)
     driver->SetRenderState(0x21, s_blendStates[mode * 3]);
     driver->SetRenderState(5, s_blendStates[mode * 3 + 1]);
     driver->SetRenderState(6, s_blendStates[mode * 3 + 2]);
-    if (!unk3FC)
+    if (!renderingToScreen)
     {
         return;
     }

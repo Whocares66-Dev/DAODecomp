@@ -160,7 +160,7 @@ bool LockerManager::Connect()
             PopupStorage popupStorage;
             PopupData &pd = *(PopupData *)popupStorage.storage;
             pd.first.AssignText(msg);
-            *(unsigned char *)&pd.pad138 = false;
+            *(unsigned char *)&pd.showInputBox = false;
             pd.locs28[0].SetStringId(0x4f76b);
             ((ECBase::ECString &)pd.slots[0]).Assign(L"GUI.DialogBoxClosed");
             gs->ShowPopup(&pd);

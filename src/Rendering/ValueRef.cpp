@@ -889,7 +889,7 @@ void *Gff4::StructReader::ReadList(void *field, void *valueRef)
         int idx = *(int *)(dataPtr + ((ValueRef *)valueRef)->offset);
         if (idx != -1)
         {
-            unsigned int count = (unsigned short)((ValueRef *)valueRef)->unk4;
+            unsigned int count = (unsigned short)((ValueRef *)valueRef)->imageSize;
             unsigned int *img = (unsigned int *)(unsigned int)image;
             unsigned int size = imageSize;
             ListReader *lr = (ListReader *)field;
@@ -1591,7 +1591,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
                             value.offset = raw;
                             int kind = resource->kind;
                             value.block = reinterpret_cast<Gff4::ValueBlock *>(image);
-                            value.unk4 = imageSize;
+                            value.imageSize = imageSize;
                             value.type = type;
                             switch (kind)
                             {
@@ -2142,7 +2142,7 @@ void __cdecl Renderer::AutoDetectVideoSettings()
     bool apply = true;
     if (g != 0)
     {
-        if (g->unk93C)
+        if (g->videoSettingsLoaded)
             apply = false;
         bool fx = true;
         unsigned int mem = D3DDriver::D3DGraphicsDriverManager::Get()->vf24();
@@ -2242,7 +2242,7 @@ void Renderer::SelectDepthPath()
     Graphics::GraphicsDriver *dev = m->GetCurrentDriver();
     Graphics::GraphicsCapabilitiesDriver *caps = dev->GetCapabilities();
     bool cond = (g_ClientOptions != 0) && g_ClientOptions->disableMRT.Get();
-    if ((g_multisampleRequest > 0u || cond || caps->unk14 != 0) == true)
+    if ((g_multisampleRequest > 0u || cond || caps->aaOverrideEnabled != 0) == true)
     {
         SetDepthPassColorWrite(1);
         fx->SetEnabled(false);
@@ -2976,7 +2976,7 @@ void Renderer::EclipseUmbraCommander::DrawVisible()
         unsigned int samples = g_multisampleLimit;
         if (samples >= g_multisampleRequest)
             samples = g_multisampleRequest;
-        if (samples > 0 || driver->GetCapabilities()->unk14 != 0)
+        if (samples > 0 || driver->GetCapabilities()->aaOverrideEnabled != 0)
             driver->SetRenderState(0x1e, 1);
 
         Graphics::ISceneInstance *scene = static_cast<Eclipse::IGraphics *>(g_graphics)->GetCurrentScene();

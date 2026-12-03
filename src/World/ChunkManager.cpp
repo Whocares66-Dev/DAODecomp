@@ -862,7 +862,7 @@ void __thiscall EC::ChunkManager::SetChunkSize(float width, float height)
 void EC::ChunkManager::SetAtmosphere(void *src)
 {
     liveAtmosphere.AtmosphereConstants::operator=(*static_cast<AtmosphereConstants *>(src));
-    liveAtmosphere.unk84 = 1;
+    liveAtmosphere.dirty = 1;
     reinterpret_cast<AtmosphereSky &>(liveAtmosphere).Recompute(this, 0.0f, 1.0003f, 2.545e25f, 0.0035f);
 }
 
@@ -1144,7 +1144,7 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
         liveAtmosphere.m6c = b.y;
         liveAtmosphere.m70 = b.z;
     }
-    liveAtmosphere.unk84 = 1;
+    liveAtmosphere.dirty = 1;
     areaAtmosphere.operator=(liveAtmosphere);
 }
 

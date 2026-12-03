@@ -136,7 +136,7 @@ bool AddInsManager::LoadAddIns()
         priority -= 7;
         (*this)[i].CheckGameVersion();
         if (!(*this)[i].b177)
-            (*this)[i].field15d = false;
+            (*this)[i].enabled = false;
     }
     hasCompletedAddInLoad = true;
     return result;

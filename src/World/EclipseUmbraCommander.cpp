@@ -120,7 +120,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
             {
                 driver->Clear(2);
             }
-            if (GetMinOfLimits() > 0 || driver->GetCapabilities()->unk14)
+            if (GetMinOfLimits() > 0 || driver->GetCapabilities()->aaOverrideEnabled)
                 driver->SetRenderState(0x1e, 1);
         }
     }

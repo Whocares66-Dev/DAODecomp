@@ -65,7 +65,7 @@ class ObjectBlueprint : public Multithreading::SynchSafePointerList<ObjectBluepr
     int unkD4[3];                                                       // +0xD4
     Math::Vector4f boxMin;                                              // +0xE0
     Math::Vector4f boxMax;                                              // +0xF0
-    float unk100;                                                       // +0x100
+    float volume;                                                       // +0x100
     Core::ListQueue<int> unk104;                                        // +0x104
 };
 } // namespace GraphicsStructures

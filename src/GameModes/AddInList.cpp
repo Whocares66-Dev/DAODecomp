@@ -59,7 +59,7 @@ int AddInList::WriteToSave()
             unsigned count = 0;
             for (unsigned i = 0; i < GetCount(); ++i)
             {
-                if (PickAddIn(*this, i).field15d &&
+                if (PickAddIn(*this, i).enabled &&
                     (!PickAddIn(*this, i).b15e ||
                      (static_cast<AddInRecord *>(At(i))->b15e && static_cast<AddInRecord *>(At(i))->b15f)))
                 {
@@ -71,7 +71,7 @@ int AddInList::WriteToSave()
             unsigned out = 0;
             for (unsigned i = 0; i < GetCount(); ++i)
             {
-                if (PickAddIn(*this, i).field15d &&
+                if (PickAddIn(*this, i).enabled &&
                     (!PickAddIn(*this, i).b15e || (PickAddIn(*this, i).b15e && PickAddIn(*this, i).b15f)))
                 {
                     const Gff4::BlockRef &src = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&temp, out++));

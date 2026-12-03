@@ -24,17 +24,17 @@ class AddInRecord
     ECBase::ECString wfc;
     ECBase::ECString w118; // +0x118 the game version it needs
     ECBase::ECString w134;
-    int pad150;
+    int addInType;
     int sortKey; // +0x154
     int reserved158;
     // The flags are bools: PRCInstalledContent::PRCInstalledContent 0x004ACB90
     // stores +0x15C, +0x15D and +0x177 into bool attributes and passes +0x15E,
     // +0x15F, +0x160 and +0x174 to Attribute<bool>::Set as they are.
-    bool b15c;     // +0x15C BioWare content
-    bool field15d; // +0x15D
-    bool b15e;     // +0x15E requires authorization
-    bool b15f;     // +0x15F authorized
-    bool b160;     // +0x160 had authentication failures
+    bool b15c;    // +0x15C BioWare content
+    bool enabled; // +0x15D
+    bool b15e;    // +0x15E requires authorization
+    bool b15f;    // +0x15F authorized
+    bool b160;    // +0x160 had authentication failures
     unsigned char pad161;
     unsigned char pad162;
     unsigned char pad163;

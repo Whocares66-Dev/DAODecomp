@@ -160,7 +160,7 @@ Gff4::RootedFile::~RootedFile()
 }
 
 // FUNCTION: 0x004DBF40
-bool RootedFile::FUN_004DBF40(ECBase::ECDynArray<unsigned char> &output)
+bool RootedFile::Write(ECBase::ECDynArray<unsigned char> &output)
 {
     unsigned int headerSize = ComputeHeaderSize();
     unsigned int start;

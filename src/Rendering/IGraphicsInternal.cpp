@@ -1538,7 +1538,7 @@ bool Eclipse::IGraphicsInternal::DrawGuiMovies()
     driver->SetClearStencil(0);
     driver->Clear(4);
     Renderer::ScaleformRenderer *scaleform = fieldF0;
-    scaleform->unk3FC = true;
+    scaleform->renderingToScreen = true;
     DefaultSet<GuiMovieEntry>::Iterator it;
     for (bool valid = BeginGuiMovies(guiMovies, it); valid; valid = AdvanceGuiMovies(guiMovies, it))
         DrawGuiMovie(CurrentGuiMovie(guiMovies, it, valid));
@@ -1552,7 +1552,7 @@ void Eclipse::IGraphicsInternal::DisplayMovies()
     if (fieldF0 != 0 && hideInterface == 0 && s_suppressMovies == 0)
     {
         _ReadWriteBarrier();
-        fieldF0->unk3FC = false;
+        fieldF0->renderingToScreen = false;
         fieldF0->BeginFrame();
         DefaultSet<GuiMovieEntry>::Iterator it;
         for (bool valid = BeginGuiMovies(guiMovies, it); valid; valid = AdvanceGuiMovies(guiMovies, it))

@@ -251,7 +251,7 @@ SSP TexManager::TextureManager::LoadWithD3DX(const void *data, unsigned int size
 }
 
 // FUNCTION: 0x00845A50
-void TexManager::TextureManager::FUN_00845A50()
+void TexManager::TextureManager::PruneTextureCache()
 {
     TexturePtr missing = FindCachedTexture(g_defaultMissingTextureName);
     TextureMap::Iterator entry;

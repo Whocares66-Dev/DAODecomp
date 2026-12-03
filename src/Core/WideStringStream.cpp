@@ -17,7 +17,7 @@ ECBase::ECString WideStringStream::str() const
 }
 
 // FUNCTION: 0x004D29C0
-wint_t WideStringStream::FUN_004D29C0()
+wint_t WideStringStream::Peek()
 {
     return stream.peek();
 }
@@ -29,7 +29,7 @@ bool WideStringStream::AtEnd()
     if (stream.eof())
         atEnd = true;
     else
-        atEnd = (wint_t)FUN_004D29C0() == WEOF;
+        atEnd = (wint_t)Peek() == WEOF;
     return atEnd;
 }
 

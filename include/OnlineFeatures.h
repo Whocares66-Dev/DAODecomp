@@ -102,7 +102,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
         ECBase::ECString str1C;       // +0x1C
         unsigned char isDefaultGroup; // +0x38
         char pad39[3];
-        int unk3C;                 // +0x3C
+        int id;                    // +0x3C
         unsigned int rowIndex;     // +0x40
         unsigned int points;       // +0x44
         ECBase::ECString str48;    // +0x48
@@ -112,11 +112,11 @@ class OnlineFeatures : public Fesl::ConnectionListener,
         ECBase::ECString strB8;    // +0xB8
         ECBase::ECString strD4;    // +0xD4
         ECBase::ECString strF0;    // +0xF0
-        unsigned char unk10C;      // +0x10C
+        unsigned char isUnlocked;  // +0x10C
         unsigned char isSecret;    // +0x10D
         unsigned char isOnline;    // +0x10E
         unsigned char isNew;       // +0x10F
-        int unk110;                // +0x110
+        int requiredCount;         // +0x110
         unsigned int currentCount; // +0x114
         unsigned char tableFlag;   // +0x118
         char pad119[3];

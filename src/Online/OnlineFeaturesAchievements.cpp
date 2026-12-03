@@ -12,9 +12,9 @@ unsigned char OnlineFeatures::UnlockAchievementByName(const ECBase::ECString &na
             return 0;
         if (vec6EF0[i].str00 == name)
         {
-            if (vec6EF0[i].unk10C)
+            if (vec6EF0[i].isUnlocked)
                 return 1;
-            vec6EF0[i].unk10C = 1;
+            vec6EF0[i].isUnlocked = 1;
             vec6EF0[i].isNew = 1;
             ECBase::ECString &recordName = const_cast<ECBase::ECString &>(name);
             if (recordName.GetLength() > 32)
@@ -26,7 +26,7 @@ unsigned char OnlineFeatures::UnlockAchievementByName(const ECBase::ECString &na
             if (sent)
             {
                 ECBase::ECString text;
-                ECBase::ECString::Format(&text, L"%d", vec6EF0[i].unk3C);
+                ECBase::ECString::Format(&text, L"%d", vec6EF0[i].id);
                 SendOnlineTelemetry('GAME', 'ACHI', &text, 0);
             }
             return sent;
@@ -73,11 +73,11 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
     ECBase::ECDynArray<Achievement> *arr = &vec6EF0;
     if (index < arr->Count())
     {
-        if (((Achievement *)arr->At(index))->unk10C)
+        if (((Achievement *)arr->At(index))->isUnlocked)
             return 1;
         if (((const WideAccess *)&((Achievement *)arr->At(index))->str00)->_Mysize != 0)
         {
-            ((Achievement *)arr->At(index))->unk10C = 1;
+            ((Achievement *)arr->At(index))->isUnlocked = 1;
             ((Achievement *)arr->At(index))->isNew = 1;
             CopyNarrow(buffer, ((Achievement *)vec6EF0.At(index))->str00.ToNarrow());
             char *record = buffer;
@@ -85,7 +85,7 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
             if (sent)
             {
                 ECBase::ECString text;
-                ECBase::ECString::Format(&text, L"%d", ((Achievement *)vec6EF0.At(index))->unk3C);
+                ECBase::ECString::Format(&text, L"%d", ((Achievement *)vec6EF0.At(index))->id);
                 SendOnlineTelemetry('GAME', 'ACHI', &text, 0);
             }
             return sent;

@@ -5,7 +5,7 @@
 // FUNCTION: 0x00538370
 AtmosphereConstants::AtmosphereConstants(void *owner)
 {
-    unk170 = owner;
+    this->owner = owner;
     ((AtmosphereSky *)this)->SetDefaults(2);
 }
 
@@ -47,7 +47,7 @@ AtmosphereConstants &AtmosphereConstants::operator=(const AtmosphereConstants &s
     m78 = s->m78;
     m7c = s->m7c;
     m80 = s->m80;
-    unk84 = s->unk84;
+    dirty = s->dirty;
     m88 = s->m88;
     if (&v90 != &s->v90)
         v90 = s->v90;
@@ -73,6 +73,6 @@ AtmosphereConstants &AtmosphereConstants::operator=(const AtmosphereConstants &s
     v150 = s->v150;
     if (&v160 != &s->v160)
         v160 = s->v160;
-    unk170 = s->unk170;
+    owner = s->owner;
     return *this;
 }

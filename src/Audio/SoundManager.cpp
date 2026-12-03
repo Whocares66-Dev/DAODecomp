@@ -1066,20 +1066,20 @@ bool SoundManager::PlayOneShot(ECBase::ECString *path, void *pos, bool loadProje
             bool cutscene = false;
             if (params != 0)
             {
-                if (params->unk0 & 1)
+                if (params->flags & 1)
                 {
                     inst->SetVolume(params->volume);
                 }
-                if (params->unk0 & 2)
+                if (params->flags & 2)
                 {
                     inst->SetPitchOffset(params->pitch);
                 }
-                cutscene = (params->unk0 & 4) > 0;
-                if (params->unk0 & 8)
+                cutscene = (params->flags & 4) > 0;
+                if (params->flags & 8)
                 {
                     inst->occludable = params->occludable;
                 }
-                if (params->unk0 & 0x10)
+                if (params->flags & 0x10)
                 {
                     inst->SetParameter(&params->text, params->paramValue, 0);
                 }
@@ -1116,20 +1116,20 @@ bool SoundManager::PlayOnEmitter(void *path, void *emitter, void *params)
         bool cutsceneScale = false;
         if (p != 0)
         {
-            if (p->unk0 & 1)
+            if (p->flags & 1)
             {
                 inst->SetVolume(p->volume);
             }
-            if (p->unk0 & 2)
+            if (p->flags & 2)
             {
                 inst->SetPitchOffset(p->pitch);
             }
-            cutsceneScale = (int)(p->unk0 & 4) > 0;
-            if (p->unk0 & 8)
+            cutsceneScale = (int)(p->flags & 4) > 0;
+            if (p->flags & 8)
             {
                 inst->occludable = p->occludable;
             }
-            if (p->unk0 & 0x10)
+            if (p->flags & 0x10)
             {
                 inst->SetParameter(&p->text, p->paramValue, 0);
             }

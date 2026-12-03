@@ -7,7 +7,7 @@
 // The set keeps the movies ordered by layer (the tree compares +0x04).
 inline bool operator<(const GuiMovieEntry &left, const GuiMovieEntry &right)
 {
-    return left.unk4 < right.unk4;
+    return left.layer < right.layer;
 }
 typedef Eclipse::GuiMovieSet::Set::_Mybase GuiMovieTree;
 // FUNCTION: 0x0052B300 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::insert
@@ -42,7 +42,7 @@ void Eclipse::IGraphicsInternal::AddGuiMovie(GPtr<GFxMovieView> view, int layer,
 }
 
 // FUNCTION: 0x0052A310
-inline GuiMovieEntry::GuiMovieEntry() : unk4(-1), safePtr(0)
+inline GuiMovieEntry::GuiMovieEntry() : layer(-1), safePtr(0)
 {
 }
 

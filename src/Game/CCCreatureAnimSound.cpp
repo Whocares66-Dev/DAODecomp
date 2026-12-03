@@ -9,14 +9,14 @@ extern "C" unsigned long __stdcall GetTickCount();
 
 inline SoundPlayParams::SoundPlayParams()
 {
-    unk0 = 0;
+    flags = 0;
 }
 
 static __forceinline SoundPlayParams *ControlledPlaybackParams(SoundPlayParams &params)
 {
     params.occludable = 0;
-    params.unk0 = 0xc;
-    params.unk0C = 1;
+    params.flags = 0xc;
+    params.cutscene = 1;
     return &params;
 }
 
@@ -104,8 +104,8 @@ bool CCCreature::PlayAnimationEventSound(void *animEvent)
         ECBase::ECString path(value);
         if (!path.empty())
         {
-            params.unk0 = 4;
-            params.unk0C = 1;
+            params.flags = 4;
+            params.cutscene = 1;
             SoundManager::Get()->PlayOnEmitter(&path, &soundEmitter, &params);
         }
         return true;

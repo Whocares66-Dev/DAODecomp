@@ -34,11 +34,11 @@ AddInRecord &AddInRecord::operator=(const AddInRecord &source)
     wfc = s->wfc;
     w118 = s->w118;
     w134 = s->w134;
-    pad150 = s->pad150;
+    addInType = s->addInType;
     sortKey = s->sortKey;
     reserved158 = s->reserved158;
     b15c = s->b15c;
-    field15d = s->field15d;
+    enabled = s->enabled;
     b15e = s->b15e;
     b15f = s->b15f;
     b160 = s->b160;
@@ -69,8 +69,8 @@ AddInRecord &AddInRecord::operator=(const AddInRecord &source)
 AddInRecord::AddInRecord(const AddInRecord &source)
     : w00(source.w00), w1c(source.w1c), w38(source.w38), w54(source.w54), w70(source.w70), w8c(source.w8c),
       wa8(source.wa8), wc4(source.wc4), we0(source.we0), wfc(source.wfc), w118(source.w118), w134(source.w134),
-      pad150(source.pad150), sortKey(source.sortKey), reserved158(source.reserved158), b15c(source.b15c),
-      field15d(source.field15d), b15e(source.b15e), b15f(source.b15f), b160(source.b160), i164(source.i164),
+      addInType(source.addInType), sortKey(source.sortKey), reserved158(source.reserved158), b15c(source.b15c),
+      enabled(source.enabled), b15e(source.b15e), b15f(source.b15f), b160(source.b160), i164(source.i164),
       rootSourceMountCount(source.rootSourceMountCount), b16c(source.b16c), addInState(source.addInState),
       b174(source.b174), b175(source.b175), b176(source.b176), b177(source.b177), i178(source.i178), w17c(source.w17c),
       w198(source.w198), w1b4(source.w1b4), w1d0(source.w1d0), w1ec(source.w1ec), w208(source.w208), w224(source.w224),

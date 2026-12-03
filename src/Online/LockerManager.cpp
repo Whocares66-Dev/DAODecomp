@@ -496,7 +496,7 @@ bool LockerManager::StartUpload()
                 ECBase::ECString msg(*LocString(0x5fe91).GetText());
                 PopupData popup;
                 popup.first.AssignText(msg);
-                *(unsigned char *)&popup.pad138 = 0;
+                *(unsigned char *)&popup.showInputBox = 0;
                 popup.locs28[0].SetStringId(0x4f76b);
                 popup.slots[0].Assign(L"GUI.DialogBoxClosed");
                 gui->ShowPopup(&popup);
@@ -635,7 +635,7 @@ bool LockerManager::StartUpload()
                         ECBase::ECString msg(*LocString(0x5fe92).GetText());
                         PopupData popup;
                         popup.first.AssignText(msg);
-                        *(unsigned char *)&popup.pad138 = 0;
+                        *(unsigned char *)&popup.showInputBox = 0;
                         popup.locs28[0].SetStringId(0x4f76b);
                         popup.slots[0].Assign(L"GUI.DialogBoxClosed");
                         gui->ShowPopup(&popup);
@@ -674,7 +674,7 @@ bool LockerManager::StartUpload()
                     ECBase::ECString msg(*LocString(0x5fe93).GetText());
                     PopupData popup;
                     popup.first.AssignText(msg);
-                    *(unsigned char *)&popup.pad138 = 0;
+                    *(unsigned char *)&popup.showInputBox = 0;
                     popup.locs28[0].SetStringId(0x4f76b);
                     popup.slots[0].Assign(L"GUI.DialogBoxClosed");
                     gui->ShowPopup(&popup);
@@ -1021,7 +1021,7 @@ void LockerManager::LockerCallback(void *handle, int event, void *fileName, void
             {
                 PopupData popup;
                 popup.first.AssignText(text);
-                *(unsigned char *)&popup.pad138 = 0;
+                *(unsigned char *)&popup.showInputBox = 0;
                 popup.locs28[0].SetStringId(0x4f76b);
                 popup.slots[0].Assign(L"GUI.DialogBoxClosed");
                 gui->ShowPopup(&popup);
@@ -1111,7 +1111,7 @@ void LockerManager::LockerCallback(void *handle, int event, void *fileName, void
                         ECBase::ECString msg(*LocString(0x5fe94).GetText());
                         PopupData popup;
                         popup.first.AssignText(msg);
-                        *(unsigned char *)&popup.pad138 = 0;
+                        *(unsigned char *)&popup.showInputBox = 0;
                         popup.locs28[0].SetStringId(0x4f76b);
                         popup.slots[0].Assign(L"GUI.DialogBoxClosed");
                         gui->ShowPopup(&popup);

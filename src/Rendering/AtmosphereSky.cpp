@@ -74,9 +74,9 @@ void AtmosphereSky::SetDefaults(int preset)
     }
 
     m88 = 0.0f;
-    unk84 = 1;
+    dirty = 1;
     Recompute(0, 0.0f, 1.0003000497817993f, 2.544999973274718e+25f, 0.0035000001080334187f);
-    unk84 = 1;
+    dirty = 1;
 }
 
 #include "EC/ChunkManager.h"
@@ -169,7 +169,7 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
     Math::Vector4f &normal = crossNormal.normal;
     Math::Vector4f result;
     Math::Vector4f &scaled = weighted;
-    if (unk84)
+    if (dirty)
     {
         owner = layout;
     }
@@ -274,7 +274,7 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
         Math::Matrix4x4f &output = *(Math::Matrix4x4f *)(&v120);
         CopyRows(output, base);
         CopyRows(output, *Math::Matrix4x4f::Multiply(&matrix, &output, &rotation));
-        unk84 = 0;
+        dirty = 0;
     }
     else
     {
@@ -289,6 +289,6 @@ void AtmosphereSky::Recompute(EC::ChunkManager *volatile layout, float time, flo
         v160.z = 0;
         v160.w = 0;
         _WriteBarrier();
-        unk84 = 0;
+        dirty = 0;
     }
 }

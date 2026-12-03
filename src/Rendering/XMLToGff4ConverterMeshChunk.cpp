@@ -64,11 +64,11 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
                 stream->SetLooping();
             stream->SetFrequency((*it)->frequency);
         }
-        stream->XMLNodeBuilder_data.unk8 = (unsigned short *)(*it)->name50.c_str();
-        stream->XMLNodeBuilder_data.unk4 = (*it)->name50.size();
+        stream->XMLNodeBuilder_data.buffer = (unsigned short *)(*it)->name50.c_str();
+        stream->XMLNodeBuilder_data.length = (*it)->name50.size();
         stream->Finish();
-        stream->XMLNodeBuilder_data.unk8 = 0;
-        stream->XMLNodeBuilder_data.unk4 = 0;
+        stream->XMLNodeBuilder_data.buffer = 0;
+        stream->XMLNodeBuilder_data.length = 0;
         if (stream->isEmpty)
             delete stream;
         else

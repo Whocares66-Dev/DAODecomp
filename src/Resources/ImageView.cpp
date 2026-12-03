@@ -26,15 +26,15 @@ Gff4::TemplateView *Gff4::TemplateView::Init(unsigned int base, unsigned int siz
 // FUNCTION: 0x004D5360
 void *Gff4::ImageView::GetRootStructReader(void *out)
 {
-    unsigned int base = unk0;
-    unsigned int size = unk4;
+    unsigned int base = reinterpret_cast<unsigned int>(data);
+    unsigned int len = size;
     unsigned int *o = (unsigned int *)out;
     unsigned int end = *(unsigned int *)(base + 0x18) + base;
-    o[1] = size;
+    o[1] = len;
     o[0] = base;
     o[2] = 0;
     o[3] = end;
-    if (end <= base + size)
+    if (end <= base + len)
     {
         if (end > base)
         {
@@ -51,13 +51,13 @@ void *Gff4::ImageView::GetRootStructReader(void *out)
 // FUNCTION: 0x004D53A0
 void *Gff4::ImageView::GetTemplateView(void *out, unsigned int index)
 {
-    unsigned int base = unk0;
+    unsigned int base = reinterpret_cast<unsigned int>(data);
     unsigned int p = base + (index << 4) + 0x1c;
     unsigned int e = 0;
     if (p != 0)
     {
         e = ((unsigned int *)p)[2] + base;
     }
-    ((TemplateView *)out)->Init(base, unk4, p, e);
+    ((TemplateView *)out)->Init(base, size, p, e);
     return out;
 }

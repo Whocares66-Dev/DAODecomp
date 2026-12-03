@@ -872,7 +872,7 @@ SaveLoadProxy::SaveLoadProxy(const SaveLoadProxy &other)
       nextPostCampaignSlot(other.nextPostCampaignSlot), mode(other.mode), currentHero(other.currentHero),
       currentHeroDir(other.currentHeroDir), saveName(other.saveName), saveFileList(other.saveFileList),
       heroList(other.heroList), keyFrameSeconds(other.keyFrameSeconds), importItemIssues(other.importItemIssues),
-      field180(other.field180), field181(other.field181)
+      importingHero(other.importingHero), importingAppearanceOnly(other.importingAppearanceOnly)
 {
 }
 
@@ -1461,11 +1461,11 @@ bool SaveLoadProxy::ImportHeroFromSave(unsigned int heroIndex, unsigned int save
 
     if (appearanceOnly)
     {
-        field181 = 1;
+        importingAppearanceOnly = 1;
     }
     else
     {
-        field180 = 1;
+        importingHero = 1;
     }
 
     SaveGame *saveGame = g_clientExoApp->saveGame;
@@ -1491,8 +1491,8 @@ bool SaveLoadProxy::ImportHeroFromSave(unsigned int heroIndex, unsigned int save
         }
     }
 
-    field181 = 0;
-    field180 = 0;
+    importingAppearanceOnly = 0;
+    importingHero = 0;
     return refreshSaves;
 }
 
@@ -1911,8 +1911,8 @@ SaveLoadProxy::SaveLoadProxy()
       currentHero(), currentHeroDir(), saveName(g_emptyString), saveFileList(ECBase::ECDynArray<SaveFileInfo *>()),
       heroList(ECBase::ECDynArray<HeroInfo *>()), keyFrameSeconds(0.0f), importItemIssues(false)
 {
-    field180 = 0;
-    field181 = 0;
+    importingHero = 0;
+    importingAppearanceOnly = 0;
     saveFileList.GetValueAddress()->ReserveIfAboveSize(0x1fa);
     AddNamedMember(L"OpenSlot", &nextManualSlot);
     AddNamedMember(L"SavingEnabled", &savingEnabled);

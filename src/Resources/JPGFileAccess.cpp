@@ -978,7 +978,7 @@ struct AchievementLess
     {
         const int left = static_cast<int>(a->sortOrder);
         const int right = static_cast<int>(b->sortOrder);
-        return left < right || (left == right && a->unk3C < b->unk3C);
+        return left < right || (left == right && a->id < b->id);
     }
 };
 

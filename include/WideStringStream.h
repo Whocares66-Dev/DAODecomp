@@ -46,10 +46,10 @@ class WideStringStream
     // then a peek compared with 0xFFFF); Joint::SetProperty 0x0083A760.
     bool AtEnd();
     WideStringStream *GetLine(ECBase::ECString &line); // 0x004D2A30: std::getline on the stream, returns this
-    // 0x004D29C0 (unnamed upstream): __thiscall on the wrapper, one `jmp
+    // 0x004D29C0 (std::wistream::peek thunk): __thiscall on the wrapper, one `jmp
     // 0x004D2870` (std::wistream::peek); AtEnd calls it (0x004D29DD) and
     // compares ax with WEOF; XML parsers pass its wint_t result to iswdigit.
-    wint_t FUN_004D29C0();
+    wint_t Peek();
 
     std::wstringstream stream;
 };

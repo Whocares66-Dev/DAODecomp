@@ -51,13 +51,13 @@ bool OnlineFeatures::ForScript_IncrementAchievementCountByID(unsigned int index,
         unsigned int count = arr->RawLast() - arr->RawFirst();
         if (index < count)
         {
-            unsigned char locked = static_cast<Achievement *>(arr->At(index))->unk10C;
+            unsigned char locked = static_cast<Achievement *>(arr->At(index))->isUnlocked;
             static_cast<Achievement *>(arr->At(index))->currentCount += inc;
             if (static_cast<int>(static_cast<Achievement *>(arr->At(index))->currentCount) >=
-                static_cast<Achievement *>(arr->At(index))->unk110)
+                static_cast<Achievement *>(arr->At(index))->requiredCount)
             {
                 static_cast<Achievement *>(arr->At(index))->currentCount =
-                    static_cast<Achievement *>(arr->At(index))->unk110;
+                    static_cast<Achievement *>(arr->At(index))->requiredCount;
                 if (!locked)
                 {
                     UnlockAchievementByIndex(index);

@@ -4,5 +4,5 @@
 // FUNCTION: 0x0069F5C0
 SoundPlayParams::SoundPlayParams()
 {
-    unk0 = 0;
+    flags = 0;
 }

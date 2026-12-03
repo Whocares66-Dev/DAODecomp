@@ -735,13 +735,13 @@ bool CClientOptions::ApplyIniVersionDefaults()
 void CClientOptions::LoadFromDragonAgeIni()
 {
     IniFile ini;
-    unk93C = false;
+    videoSettingsLoaded = false;
     for (int group = 0; group < 6; ++group)
     {
         bool loaded = LoadGroupFromIni(group, &ini);
         if (group == 4)
         {
-            unk93C = loaded;
+            videoSettingsLoaded = loaded;
         }
     }
     debugOptions.LoadFromDragonAgeIni();
@@ -860,7 +860,7 @@ CClientOptions::CClientOptions(const CClientOptions &other)
       antialiasIndex(other.antialiasIndex), anisotropicLevels(other.anisotropicLevels),
       anisotropicIndex(other.anisotropicIndex)
 {
-    unk93C = other.unk93C;
+    videoSettingsLoaded = other.videoSettingsLoaded;
 }
 
 // FUNCTION: 0x005E7BF0

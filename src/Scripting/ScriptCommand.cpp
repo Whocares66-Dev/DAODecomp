@@ -6636,7 +6636,7 @@ int ScriptCommand::SHOWPOPUP(int, int argc)
         {
             PopupData popup;
             popup.first.SetStringId(args[4]);
-            *(bool *)&popup.pad138 = args[2] != 0;
+            *(bool *)&popup.showInputBox = args[2] != 0;
             popup.tail13c.SetStringId(args[1]);
             int out = 0;
             bool ok = table->GetIntByRowId(args[0], 0x335f4422, &out);
@@ -7000,103 +7000,103 @@ int ScriptCommand::SETATMOSPHERE(int, int)
         {
         case 0:
             atmosphere->m28 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 1:
             atmosphere->m2c = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 2:
             atmosphere->m30 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 3:
             atmosphere->m34 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 4:
             atmosphere->m38 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 5:
             atmosphere->m3c = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 6:
             atmosphere->m40 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 7:
             atmosphere->m44 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 9:
             atmosphere->m48 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 10:
             atmosphere->m50 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 11:
             atmosphere->m68 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 12:
             atmosphere->m6c = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 13:
             atmosphere->m70 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 14:
             atmosphere->m54 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 15:
             atmosphere->m58 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 16:
             atmosphere->m5c = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 17:
             atmosphere->m60 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 18:
             atmosphere->m64 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 22:
             atmosphere->m4c = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 24:
             atmosphere->m0c = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 25:
             atmosphere->m10 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 26:
             atmosphere->m14 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 27:
             atmosphere->m74 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 28:
             atmosphere->m78 = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             return 0;
         case 29:
             atmosphere->m7c = value;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
             _ReadWriteBarrier();
             return 0;
         default:
@@ -7145,7 +7145,7 @@ int ScriptCommand::SETATMOSPHERE_RGB(int, int)
         default:
             return Scripting::VMError::InvalidOpCode;
         }
-        *(volatile int *)&atmo->unk84 = 1;
+        *(volatile int *)&atmo->dirty = 1;
     }
     return 0;
 }
@@ -9922,7 +9922,7 @@ int ScriptCommand::GETPRCENABLED(int, int)
             AddInRecord *rec = &(*mgr)[i];
             if (rec->w1c == name)
             {
-                value = (*mgr)[i].field15d;
+                value = (*mgr)[i].enabled;
                 if ((*mgr)[i].b15e != 0)
                 {
                     if ((*mgr)[i].b15f == 0)

@@ -1499,7 +1499,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
         ECBase::ECString::Format(&msg, LocString(0x590b9).GetText()->c_str(), originalName.c_str());
         PopupData popup;
         popup.first.AssignText(msg);
-        *(unsigned char *)&popup.pad138 = 0;
+        *(unsigned char *)&popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x4f76c);
         popup.slots[0].Assign(L"CClientExoApp.GUIDialogResult");
         if (guiSystem != 0)
@@ -1564,7 +1564,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
                     popup.slots[btnIdx].Assign(L"CClientExoApp.GUIDialogResult");
                 }
                 popup.first.AssignText(text);
-                *(unsigned char *)&popup.pad138 = 0;
+                *(unsigned char *)&popup.showInputBox = 0;
                 if (guiSystem != 0)
                 {
                     reinterpret_cast<GUI::DragonAgeGUISystem *>(guiSystem)->ShowPopup(&popup);
@@ -1595,7 +1595,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
                 ECBase::ECString msg(*LocString(0x6311e).GetText());
                 msg.append(unauthList);
                 popup.first.AssignText(msg);
-                *(unsigned char *)&popup.pad138 = 0;
+                *(unsigned char *)&popup.showInputBox = 0;
                 moduleName = name;
                 popup.locs28[0].AssignText(*LocString(0x295cd).GetText());
                 popup.slots[0].Assign(L"CClientExoApp.LoadModuleSkipUnauthorized");
@@ -1664,7 +1664,7 @@ bool CClientExoApp::LoadGameFromSlot(ECBase::ECString *path, unsigned int a2, un
         }
         PopupData popup;
         popup.first.SetStringId(0x5b697);
-        *(unsigned char *)&popup.pad138 = false;
+        *(unsigned char *)&popup.showInputBox = false;
         popup.locs28[0].SetStringId(0x4f76b);
         popup.slots[0].Assign(L"GUI.DialogBoxClosed");
         GUI::DragonAgeGUISystem *gs = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
@@ -1719,7 +1719,7 @@ bool CClientExoApp::LoadGameFromFile(ECBase::ECString *path)
             delete newSave;
         PopupData popup;
         popup.first.SetStringId(0x5b697);
-        *(unsigned char *)&popup.pad138 = 0;
+        *(unsigned char *)&popup.showInputBox = 0;
         popup.locs28[0].SetStringId(0x4f76b);
         ((ECBase::ECString *)&popup.slots[0])->Assign(L"GUI.DialogBoxClosed");
         GUI::DragonAgeGUISystem *gs = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
@@ -1765,7 +1765,7 @@ bool CClientExoApp::HandleMessage_GUIDialogResultMessage(const GUIDialogResultMe
         ECBase::ECString title(LocString(0x62a52).GetText()->c_str());
         PopupData popup;
         popup.first.AssignText(title);
-        *(unsigned char *)&popup.pad138 = false;
+        *(unsigned char *)&popup.showInputBox = false;
         popup.locs28[0].AssignText(*LocString(0x60afd).GetText());
         popup.slots[0].Assign(L"CClientExoApp.GUIDialogResult 3 0");
         popup.locs28[1].AssignText(*LocString(0x4f76c).GetText());
@@ -2114,7 +2114,7 @@ void CClientExoApp::ReturnToStartMenu(int showCredits)
         {
             int credits = showCredits ? 62 : -1;
             new (p) GameModePregameData;
-            p->unk4 = credits;
+            p->initialSceneId = credits;
             p->popup = 0;
         }
         else
@@ -2471,7 +2471,7 @@ void CClientExoApp::RefreshModuleInfoList(void *moduleInfoList)
     const int count = records.size();
     for (int i = 0; i < count; ++i)
     {
-        if (GetAddInRecord(records, i).field15d && GetAddInRecord(records, i).pad150 == 2 &&
+        if (GetAddInRecord(records, i).enabled && GetAddInRecord(records, i).addInType == 2 &&
             (GetAddInRecord(records, i).b15f || !GetAddInRecord(records, i).b15e))
         {
             AppendModule(modules, new ModuleInfo(GetAddInRecord(records, i).w1c, GetAddInRecord(records, i).w38, L""));

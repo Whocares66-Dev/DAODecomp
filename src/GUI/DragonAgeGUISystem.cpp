@@ -3541,7 +3541,7 @@ static __forceinline bool ShowRequestedScene(GUI::DragonAgeGUISystem *gui, int s
         {
             PopupData popup;
             popup.first.SetStringId(0x71df0);
-            popup.pad138 = 0;
+            popup.showInputBox = 0;
             popup.locs28[0].SetStringId(0x4f76b);
             popup.slots[0].Assign(L"GUI.DialogBoxClosed");
             gui->ShowPopup(&popup);

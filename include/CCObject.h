@@ -398,7 +398,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char sceneControlled;   // +0x23E
     unsigned char unk23F;
     int lodClass; // +0x240
-    float unk244;
+    float lodCost;
     int reserved248;
     float reserved24C;
     unsigned char unusedFlag250; // +0x250 (cleared by slot 69)

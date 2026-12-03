@@ -98,7 +98,7 @@ int ContentManager::ValidatePurchase()
         {
             if (contents[itemIndex].name.EqualsNoCase((*addIns)[j].w1c))
             {
-                if (!(*addIns)[j].field15d)
+                if (!(*addIns)[j].enabled)
                     missing = true;
                 if (!(*addIns)[j].b175 || !(*addIns)[j].b176)
                     unavailable = true;

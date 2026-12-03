@@ -136,7 +136,7 @@ int __cdecl ParseIndexList(const wchar_t *text, int indexType, void *out)
         char c = (char)ss.AtEnd();
         while (c == 0)
         {
-            int d = iswdigit(ss.FUN_004D29C0());
+            int d = iswdigit(ss.Peek());
             if (d != 0)
                 break;
             wchar_t ch;
@@ -184,7 +184,7 @@ int __cdecl ParseVertexD3DColor(void *text, void *out)
         {
             do
             {
-                if (iswdigit(ss.FUN_004D29C0()) != 0 || (wchar_t)ss.FUN_004D29C0() == L'.')
+                if (iswdigit(ss.Peek()) != 0 || (wchar_t)ss.Peek() == L'.')
                     break;
                 ss.stream.get(ch);
             } while (ss.AtEnd() == 0);
@@ -219,7 +219,7 @@ int __cdecl ParseVertexUDec3(void *text, void *out)
         {
             do
             {
-                if (iswdigit(ss.FUN_004D29C0()) != 0 || (wchar_t)ss.FUN_004D29C0() == L'.')
+                if (iswdigit(ss.Peek()) != 0 || (wchar_t)ss.Peek() == L'.')
                     break;
                 wchar_t ch;
                 ss.stream.get(ch);
@@ -251,7 +251,7 @@ int __cdecl ParseVertexFloat16(const wchar_t *text, void *out, int count)
     {
         while (!ss.AtEnd())
         {
-            if (iswdigit(ss.FUN_004D29C0()) || (wchar_t)ss.FUN_004D29C0() == L'.' || (wchar_t)ss.FUN_004D29C0() == L'-')
+            if (iswdigit(ss.Peek()) || (wchar_t)ss.Peek() == L'.' || (wchar_t)ss.Peek() == L'-')
             {
                 break;
             }
@@ -298,7 +298,7 @@ int __cdecl ParseVertexInt16(const wchar_t *text, void *out, int count)
     {
         while (!ss.AtEnd())
         {
-            if (iswdigit(ss.FUN_004D29C0()) || (wchar_t)ss.FUN_004D29C0() == L'.' || (wchar_t)ss.FUN_004D29C0() == L'-')
+            if (iswdigit(ss.Peek()) || (wchar_t)ss.Peek() == L'.' || (wchar_t)ss.Peek() == L'-')
             {
                 break;
             }
@@ -342,7 +342,7 @@ int __cdecl ParseVertexByte4(void *volatile text, void *out)
     {
         while (ss.AtEnd() == 0)
         {
-            if (iswdigit(ss.FUN_004D29C0()) || (short)ss.FUN_004D29C0() == 0x2e)
+            if (iswdigit(ss.Peek()) || (short)ss.Peek() == 0x2e)
                 break;
             wchar_t ch;
             ss.stream.get(ch);
@@ -580,9 +580,9 @@ void GraphicsStructures::StreamDataXMLBuilder::ChooseCompactFormat()
 void GraphicsStructures::StreamDataXMLBuilder::Finish()
 {
     wchar_t *text = this->text;
-    if ((unsigned int)XMLNodeBuilder_data.unk4 > 0)
+    if ((unsigned int)XMLNodeBuilder_data.length > 0)
     {
-        text = reinterpret_cast<wchar_t *>(XMLNodeBuilder_data.unk8);
+        text = reinterpret_cast<wchar_t *>(XMLNodeBuilder_data.buffer);
     }
     int count;
     int stride;

@@ -185,7 +185,7 @@ class ScaleformRenderer : public GRenderer
     GTL::garray<int> blendStack;                          // +0x2FC
     char pad_0308[4];                                     // +0x308
     FillStyle fillStyles[2];                              // +0x30C (2 * 0x78)
-    bool unk3FC;                                          // +0x3FC (set last by the constructor)
+    bool renderingToScreen;                               // +0x3FC (set last by the constructor)
     GRendererNode textures;                               // +0x400 (empty circular list head)
 };
 } // namespace Renderer

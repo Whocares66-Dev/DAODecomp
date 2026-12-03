@@ -544,7 +544,7 @@ void Graphics::ISceneInstance::UpdateSky()
         atmosphere->m14 = g_fogOverrideZenith;
         AtmosphereConstants *fogSky = atmosphere;
         SetColor(&fogSky->m00, *(const Color4 *)&g_fogOverrideColor);
-        (volatile int &)fogSky->unk84 = 1;
+        (volatile int &)fogSky->dirty = 1;
         ((AtmosphereSky *)atmosphere)
             ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
@@ -626,7 +626,7 @@ void Graphics::ISceneInstance::UpdateSky()
             atmosphere->m78 = s_savedMoonAlpha;
             atmosphere->m80 = s_savedBlock0x80;
             atmosphere->m7c = s_savedDiscAngle;
-            atmosphere->unk84 = 1;
+            atmosphere->dirty = 1;
         }
         ((AtmosphereSky *)atmosphere)
             ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);

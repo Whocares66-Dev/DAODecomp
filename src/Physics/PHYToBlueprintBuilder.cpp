@@ -425,7 +425,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalFlags(unsigned flags
 // FUNCTION: 0x005AF520
 void GraphicsStructures::PHYToBlueprintBuilder::SetObjectVolume(float value)
 {
-    data.Get()->unk100 = value;
+    data.Get()->volume = value;
 }
 
 // From

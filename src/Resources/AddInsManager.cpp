@@ -234,11 +234,11 @@ void AddInsManager::SetTextureQualitySources(int quality)
     int count = InlineSize();
     for (int i = count - 1; i >= 0; --i, priority -= 7)
     {
-        if ((*this)[i].field15d)
+        if ((*this)[i].enabled)
         {
             if ((*this)[i].i178 != desired && (*this)[i].b177)
             {
-                int type = static_cast<AddInRecord *>(At(i))->pad150;
+                int type = static_cast<AddInRecord *>(At(i))->addInType;
                 switch (type)
                 {
                 case 0: {
@@ -292,7 +292,7 @@ bool AddInsManager::IsModuleAddInEnabled(const ECBase::ECString &uid)
     ECBase::ECString lower = uid.ToLowerAscii();
     for (unsigned i = 0; i < GetCount(); ++i)
     {
-        if ((*this)[i].field15d && (*this)[i].pad150 == 2 && (*this)[i].w1c.ToLowerAscii() == lower)
+        if ((*this)[i].enabled && (*this)[i].addInType == 2 && (*this)[i].w1c.ToLowerAscii() == lower)
             return true;
     }
     return false;
@@ -304,7 +304,7 @@ bool AddInsManager::IsEnabled(ECBase::ECString *uid)
     for (unsigned i = 0; i < GetCount(); ++i)
     {
         if ((*this)[i].w1c.ToLowerAscii() == uid->ToLowerAscii())
-            return (*this)[i].field15d;
+            return (*this)[i].enabled;
     }
     return false;
 }
@@ -646,7 +646,7 @@ void AddInsManager::CollectEnabledAddInNames(const ECBase::ECString &filter, uns
     ECBase::ECString lower = filter.ToLowerAscii();
     for (unsigned int i = 0; i < GetCount(); ++i)
     {
-        if ((*this)[i].field15d && (*this)[i].pad150 == 1 && (*this)[i].w00.ToLowerAscii() == lower)
+        if ((*this)[i].enabled && (*this)[i].addInType == 1 && (*this)[i].w00.ToLowerAscii() == lower)
         {
             ECBase::ECString uid = (*this)[i].w1c.ToLowerAscii();
             if (decorate)
@@ -785,7 +785,7 @@ bool AddInsManager::ApplyChanges()
             ReplaceAllStr(name, " ", "");
             ECBase::ECString coreName = name + L"_c";
 
-            if ((*this)[i].field15d && (*this)[i].b177 &&
+            if ((*this)[i].enabled && (*this)[i].b177 &&
                 (((*this)[i].b15e && ((AddInRecord *)At(i))->b15f) || !(*this)[i].b15e))
             {
                 if (!IsLogSuppressed() && EngineServices::Get())
@@ -797,7 +797,7 @@ bool AddInsManager::ApplyChanges()
 
                 if (!((AddInRecord *)At(i))->b175)
                 {
-                    switch (((AddInRecord *)At(i))->pad150)
+                    switch (((AddInRecord *)At(i))->addInType)
                     {
                     case 0:
                         ReleaseFolderSource(((AddInRecord *)At(i))->w1c);
@@ -835,7 +835,7 @@ bool AddInsManager::ApplyChanges()
                                L"Disabled AddIn: %s.", (*this)[i].w1c.c_str());
                 }
 
-                switch ((*this)[i].pad150)
+                switch ((*this)[i].addInType)
                 {
                 case 0:
                     if ((*this)[i].b175)
@@ -940,7 +940,7 @@ int AddInsManager::ClassifyAddInFiles(ECBase::ECDynArray<ECBase::ECString> *out1
         else
         {
             int idx = IndexOfAddInRecord(rec);
-            if (!(*this)[idx].field15d)
+            if (!(*this)[idx].enabled)
             {
                 out2->push_back(files[i].second);
                 out3->push_back(files[i].first);
@@ -969,10 +969,10 @@ void AddInsManager::EnableAddIn(const ECBase::ECString &name, unsigned char recu
         AddInRecord &record = (*this)[i];
         if (record.w1c.ToLowerAscii() == name.ToLowerAscii())
         {
-            if (!record.field15d && record.b177)
+            if (!record.enabled && record.b177)
             {
                 record.b16c = true;
-                record.field15d = true;
+                record.enabled = true;
             }
             if (recurse == 1)
             {
@@ -1007,10 +1007,10 @@ void AddInsManager::Disable(const ECBase::ECString &name, unsigned char recurse,
     {
         if ((*this)[i].w1c.ToLowerAscii() == name.ToLowerAscii())
         {
-            if ((*this)[i].field15d)
+            if ((*this)[i].enabled)
             {
                 (*this)[i].b16c = true;
-                (*this)[i].field15d = false;
+                (*this)[i].enabled = false;
             }
             if (recurse == 1)
             {
@@ -1332,7 +1332,7 @@ void AddInsManager::ReleaseAllResources()
     for (int i = (int)InlineSize() - 1; i >= 0; --i)
     {
         ReleaseFolderSource((*this)[i].w1c);
-        if ((*this)[i].field15d && ((*this)[i].pad150 == 2 || (*this)[i].pad150 == 1))
+        if ((*this)[i].enabled && ((*this)[i].addInType == 2 || (*this)[i].addInType == 1))
         {
             ECBase::ECString tlkName = (*this)[i].w1c.ToLowerAscii();
             ReplaceAllStr(tlkName, " ", "");
@@ -1428,7 +1428,7 @@ bool AddInsManager::SaveAddInsXml()
                     {
                         if (uid == (*this)[i].w1c)
                         {
-                            if ((*this)[i].field15d)
+                            if ((*this)[i].enabled)
                                 element->SetAttribute("Enabled", 1);
                             else
                                 element->SetAttribute("Enabled", 0);
@@ -1474,7 +1474,7 @@ bool AddInsManager::AddParsedEntry()
     }
     if (!flagB)
     {
-        rec.field15d = false;
+        rec.enabled = false;
     }
     if (EclipseGame::Get() != 0)
     {
@@ -1529,7 +1529,7 @@ int AddInsManager::MountResources(const ECBase::ECString &moduleName, bool mount
     ECBase::ECString locale(*g_ClientOptions->attr118.GetValueAddress());
     for (int i = (int)InlineSize() - 1; i >= 0; --i)
     {
-        if ((*this)[i].field15d && (*this)[i].b177 && (*this)[i].w00.ToLowerAscii() == moduleName.ToLowerAscii() &&
+        if ((*this)[i].enabled && (*this)[i].b177 && (*this)[i].w00.ToLowerAscii() == moduleName.ToLowerAscii() &&
             (((*this)[i].b15e && static_cast<AddInRecord *>(At(i))->b15f) || !(*this)[i].b15e))
         {
             ECBase::ECString lower = (*this)[i].w1c.ToLowerAscii();
@@ -1657,8 +1657,8 @@ void AddInsManager::ToAddInRecord(AddInRecord *out_record)
     out_record->wfc = entry30.w9;
     out_record->w118 = entry30.w10;
     out_record->w134 = entry30.w11;
-    out_record->pad150 = entry30.w12.WideToLongSigned();
-    out_record->field15d = entry30.enabled;
+    out_record->addInType = entry30.w12.WideToLongSigned();
+    out_record->enabled = entry30.enabled;
     out_record->addInState = entry30.addInState;
     out_record->b15c = entry30.isBioWare;
     out_record->b15e = entry30.requiresAuthorization;

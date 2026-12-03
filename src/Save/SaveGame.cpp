@@ -1737,11 +1737,11 @@ void SaveGame::Write(int slot, int kind, ECBase::ECString *saveName, ECBase::ECS
 
     ECBase::ECDynArray<unsigned char> saveData(0);
     ECBase::ECDynArray<unsigned char> metaData(0);
-    if (!saveFile->FUN_004DBF40(saveData))
+    if (!saveFile->Write(saveData))
     {
         return;
     }
-    if (!metaFile->FUN_004DBF40(metaData))
+    if (!metaFile->Write(metaData))
     {
         return;
     }

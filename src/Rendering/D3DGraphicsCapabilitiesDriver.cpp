@@ -136,10 +136,10 @@ void D3DDriver::D3DGraphicsCapabilitiesDriver::Initialize(const D3DCAPS9 *c)
                 gpuCount = 1;
             }
             DAO_LOG(0xaa, L"Detected %d Nvidia GPU(s) present.", gpuCount);
-            unk14 = 0;
+            aaOverrideEnabled = 0;
             int x, y, z;
             if (FUN_00A1E948(dev, &x, &y, &z) == 0 && (x != 0 || y != 0))
-                unk14 = 1;
+                aaOverrideEnabled = 1;
             goto done;
         }
         if (id.VendorId == 0x1002)

@@ -107,7 +107,7 @@ bool GameModePregame::AcceptData(void *data)
         return false;
     }
     popup = request->popup;
-    initialSceneId = request->unk4;
+    initialSceneId = request->initialSceneId;
     return true;
 }
 

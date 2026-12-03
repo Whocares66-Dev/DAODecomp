@@ -344,6 +344,6 @@ GraphicsStructures::ObjectBlueprint::ObjectBlueprint()
       sortExportValues(false), exportValueCount(0), exports(0), hasRemoteMaterial(false),
       remoteMaterialInvertFresnel(false), remoteMaterialFresnelFalloff(1.0f),
       remoteMaterialTint(1.0f, 1.0f, 1.0f, 1.0f), remoteMaterialAlpha(0.0f), presimulateTime(0.0f),
-      boxMin(0.0f, 0.0f, 0.0f, 0.0f), boxMax(0.0f, 0.0f, 0.0f, 0.0f), unk100(0.0f), unk104(0)
+      boxMin(0.0f, 0.0f, 0.0f, 0.0f), boxMax(0.0f, 0.0f, 0.0f, 0.0f), volume(0.0f), unk104(0)
 {
 }

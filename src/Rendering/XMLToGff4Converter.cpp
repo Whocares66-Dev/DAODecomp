@@ -2099,7 +2099,7 @@ Physics::MemoryStream *GraphicsStructures::XMLToGff4Converter::CookClothMesh(Mes
     {
         desc.vertexFlags = 0;
     }
-    desc.unk30 = 0;
+    desc.reserved30 = 0;
     if (!vertexFlags->empty())
         desc.flags |= 0x100;
     else

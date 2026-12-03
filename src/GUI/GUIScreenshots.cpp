@@ -240,7 +240,7 @@ bool GUI::GUIScreenshots::HandleMessage_UploadScreenshotsMessage(const UploadScr
             {
                 PopupData popup;
                 popup.first.SetStringId(0x5cf9d);
-                *(unsigned char *)&popup.pad138 = 0;
+                *(unsigned char *)&popup.showInputBox = 0;
                 popup.locs28[0].SetStringId(0x4f76b);
                 popup.slots[0].Assign(L"GUIScreenshots.GUIDialogResult");
                 GUI::DragonAgeGUISystem *gs = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);

@@ -232,7 +232,7 @@ bool GameModeLoading::IsFinished()
 // FUNCTION: 0x006C5200
 void GameModeLoading::ReleaseGraphicsCaches()
 {
-    TexManager::TextureManager::Get()->FUN_00845A50();
+    TexManager::TextureManager::Get()->PruneTextureCache();
     if (Animation::AnimationManager::Get() != 0)
     {
         Animation::AnimationManager::Get()->PurgeReleased();
@@ -380,7 +380,7 @@ void GameModeLoading::FailLoad(int code)
     {
         popup = new PopupData();
         popup->first.SetStringId(stringId);
-        reinterpret_cast<unsigned char &>(popup->pad138) = 0;
+        reinterpret_cast<unsigned char &>(popup->showInputBox) = 0;
         popup->locs28[0].SetStringId(0x4f76b);
         popup->slots[0].Assign(L"GUI.DialogBoxClosed");
     }
@@ -389,7 +389,7 @@ void GameModeLoading::FailLoad(int code)
     if (storage != 0)
     {
         data = new (storage) GameModePregameData;
-        data->unk4 = -1;
+        data->initialSceneId = -1;
         data->popup = popup;
     }
     else

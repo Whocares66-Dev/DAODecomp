@@ -33,7 +33,7 @@ PRCInstalledContent::PRCInstalledContent(AddInRecord &record)
     *aD0.GetValueAddress() = record.w38;
     *microContentId.GetValueAddress() = record.w1c;
     bool *flag = status.GetValueAddress();
-    *flag = record.field15d;
+    *flag = record.enabled;
     *a160.GetValueAddress() = record.we0;
     *a188.GetValueAddress() = record.wfc;
     *a1B0.GetValueAddress() = record.w134;

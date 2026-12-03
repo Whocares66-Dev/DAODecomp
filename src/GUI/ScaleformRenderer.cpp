@@ -376,7 +376,7 @@ void Renderer::ScaleformRenderer::BeginDisplay(GColor backgroundColor, const GVi
                                                float y0, float y1)
 {
     driver = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
-    if (!unk3FC)
+    if (!renderingToScreen)
     {
         driver->SetRenderState(0x2f, 1);
         driver->SetRenderState(0x30, 9);
@@ -710,7 +710,7 @@ Renderer::ScaleformRenderer::ScaleformRenderer() : statTriangles(0), statLines(0
     blendStack.set_size_policy(GTL::garray<int>::Buffer_NoShrink);
     LoadShaders();
     ResetStream(&stream);
-    unk3FC = true;
+    renderingToScreen = true;
 }
 
 static __forceinline void SetTexgenRow(float *row, const float *src, const float &scale)

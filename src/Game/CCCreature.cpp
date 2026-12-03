@@ -10149,7 +10149,7 @@ bool CCCreature::BuildModel(CAppearance *input, char update, unsigned char rebui
             GetLookAt()->StartPartClips();
             Play(GetNextAnimation(), 1.0f, -1.0f, 1);
         }
-        if (!g_clientExoApp->saveLoadProxy->field181 && portraitRenderer)
+        if (!g_clientExoApp->saveLoadProxy->importingAppearanceOnly && portraitRenderer)
         {
             ApplySavedPortraitSettings();
             portraitRenderer->Render(true, true, true);
