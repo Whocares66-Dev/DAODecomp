@@ -386,8 +386,25 @@ def allocation_sizes(cls, pe):
     allocation finder: it also finds those classcheck's earlier per-caller scan missed; 175 of 1281 classes)."""
     names = function_names()
     short = cls.rsplit("::", 1)[-1].split("<")[0]
-    return {f"operator new at {call:#x} -> constructor at {ctor:#x}": size
-            for call, size, ctor in alloc_index.constructor_allocations(names.get(f"{cls}::{short}", []))}
+    # an allocation that ends with another class's vftable is a derived object built on this constructor
+    final, table = alloc_index.final_vftables(), daodb.table()
+    own = {f"{cls}::vftable", f"{cls}::`vftable'"}
+    out = {f"operator new at {call:#x} -> constructor at {ctor:#x}": size
+           for call, size, ctor in alloc_index.constructor_allocations(names.get(f"{cls}::{short}", []))
+           if call not in final or (table.get(final[call]) or {}).get("name") in own}
+    # and those that end with the class's own vftable (an inlined constructor)
+    for vt in [a for a, r in vftables_named().items() if r in own]:
+        for call, size, ctor in alloc_index.allocations(vt):
+            if not any(k.startswith(f"operator new at {call:#x} ") for k in out):
+                out[f"operator new at {call:#x} -> vftable {vt:#x}"] = size
+    return out
+
+
+@lru_cache(1)
+def vftables_named():
+    """{address: name} of the address library's vftables."""
+    return {a: r["name"] for a, r in daodb.table().items()
+            if r["kind"] == "data" and (r["name"] or "").endswith(("::vftable", "::`vftable'"))}
 
 
 def size_evidence(cls, pe, classes=None):
