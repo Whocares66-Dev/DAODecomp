@@ -476,12 +476,6 @@ bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *fil
 
 } // namespace Renderer
 
-// FUNCTION: 0x005C91F0
-template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull()
-{
-    return Begin();
-}
-
 #include "Renderer/FrameBufferResource.h"
 
 typedef WStringMap<Renderer::FrameBufferResource *> RMap;

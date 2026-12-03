@@ -44,7 +44,9 @@ static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer:
     return effect->FindResource(&name);
 }
 
+#define FBIAssignFloat32ToResource(resource, value) FBIAssignFloat32ToResource(resource, value) throw()
 #include "Renderer/FBIAssignFloat32ToResource.h"
+#undef FBIAssignFloat32ToResource
 #include "Renderer/FBIAssignFloat32FromResource.h"
 
 float Renderer::FBFloat32Resource::GetValue()
@@ -623,6 +625,12 @@ template <> void WStringMap<Renderer::FrameBufferResource *>::ClearAndDeleteValu
     map.clear();
 }
 
+// FUNCTION: 0x005C91F0
+template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull()
+{
+    return Begin();
+}
+
 // FUNCTION: 0x004600B0
 void Renderer::FrameBufferEffect::Run(int event)
 {
@@ -753,8 +761,6 @@ void Renderer::FrameBufferFilter::AddInstruction(FrameBufferInstruction *instruc
 #include "Renderer/FBIAssignFloat32.h"
 // the exe sets no cleanup state around this new: its constructor (0x0045D3C0)
 // cannot throw (open: was its body visible here, in the original unit?)
-#define FBIAssignFloat32ToResource(resource, value) FBIAssignFloat32ToResource(resource, value) throw()
-#undef FBIAssignFloat32ToResource
 #include "Renderer/IFBGenericSurfaceResource.h"
 
 namespace Renderer

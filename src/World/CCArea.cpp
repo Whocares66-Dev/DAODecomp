@@ -76,6 +76,119 @@ template <> __forceinline PoolHashTraits::_Hmap_traits(const key_compare &)
 {
 }
 
+
+#include "CCArea.h"
+
+template <> __forceinline ECBase::ECDynArray<PooledVfx>::~ECDynArray()
+{
+}
+
+template __declspec(noinline) __declspec(nothrow) void std::vector<PooledVfx>::_Tidy();
+
+template <>
+__forceinline DefaultHashMap<ECBase::ECString, AreaIdList *>::DefaultHashMap(AreaIdList *value) : PoolStringMap(value)
+{
+}
+
+#include "ObjectTimer.h"
+#include "SoundManager.h"
+#include "OnMinimapScaleChangedMessage.h"
+#include "CClientExoApp.h"
+#include "CGameObjectArray.h"
+#include "CGameObject.h"
+#include <windows.h>
+#include "ECFileAccess/FileAccess.h"
+#include "Graphics/ISceneInstance.h"
+#include "Physics/IPhysicsScene.h"
+#include "EC/ChunkManager.h"
+#include "IRoomLayout.h"
+#include "CCModule.h"
+#include "LoadVFXTask.h"
+#include "CCObject.h"
+#include "CCSoundObject.h"
+#include "MusicController.h"
+#include "CCTriggerAudioReverb.h"
+#include "CCTriggerAudioMusicVolume.h"
+#include "EclipseGame.h"
+#include "Renderer/FrameBufferEffects.h"
+#include "CCPlayer.h"
+#include "CCCreature.h"
+#include "CScriptEvent.h"
+#include "EC/WorldTimer.h"
+#include "MessageRegistry.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "SmartData/Attribute.h"
+#include "Math/Vector4f.h"
+#include <string.h>
+#include <math.h>
+#include "ResRef.h"
+#include "SEffectsHolder.h"
+#include "VisualEffectParams.h"
+#include "Stub.h"
+#include "CGameEffect.h"
+#include "CResARE.h"
+#include "CCPlaceable.h"
+#include "Store.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/Field.h"
+#include "Gff4/Block.h"
+#include "Gff4/File.h"
+#include "CCAreaOfEffectObject.h"
+#include "CRules.h"
+#include "CPhysicsTriggerReport.h"
+#include "EffectList.h"
+#include "MovementPath.h"
+#include "Geometry.h"
+#include "MovementParameters.h"
+#include "Math/CollisionOutputParameter.h"
+#include "Math/Vector3.h"
+#include <xmmintrin.h>
+#include "CCParty.h"
+#include "ExploredAreaMap.h"
+#include "PooledList.h"
+#include "TexManager/DDSResourceHelper.h"
+#include <vector>
+#include "Math/Sphere.h"
+#include <new>
+#include "Messages/Private/MessageHandler.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "Pathfinding/World.h"
+#include "World.h"
+#include "KDCreatureBranch.h"
+#include "KDCreatureNode.h"
+#include "RoomMask.h"
+#include "CRoom.h"
+#include "KDCreatureList.h"
+#include "Resources.h"
+#include "CVirtualMachine.h"
+#include "SpellRimSlots.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/RootedFile.h"
+#include "Gff4/Template.h"
+#include "GroupHostility.h"
+#include "AIEventList.h"
+#include "ClientAIMaster.h"
+#include "CProjectileManager.h"
+#include "Quaternion.h"
+#include "CCTriggerTrap.h"
+#include "CCTriggerAreaTransition.h"
+#include "CCTriggerAudioVolume.h"
+#include "SaveGame.h"
+#include "CreaturePoolRef.h"
+#include "EventListener.h"
+#include "GameModeController.h"
+#include "GameModeLoading.h"
+#include "GameModeLoadingState.h"
+#include "CameraControllerExplore.h"
+#include "CameraRig.h"
+#include "CCWayPoint.h"
+#include "SmartData/TokenManager.h"
+#include "VfxManager.h"
+#include "AIMaster.h"
+#include <float.h>
+#include <algorithm>
+#include "Game/ScriptConstants.h"
 #include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FrameBufferFilter.h"
 #include "Renderer/FBIDumpRenderTarget.h"
@@ -85,6 +198,110 @@ template <> __forceinline PoolHashTraits::_Hmap_traits(const key_compare &)
 #include "Renderer/FrameBufferStage.h"
 #include "Renderer/SubmissionQueueProgram.h"
 #include <wchar.h>
+#include "Renderer/FrameBufferResource.h"
+#include "Gff4/BlockRef.h"
+#include "CClientOptions.h"
+#include "WStringMap.h"
+#include "CCTrigger.h"
+#include "Gff4/FieldIds.h"
+#include "IAreaLayout.h"
+#include "ECResMan/ResMan.h"
+#include <utility>
+
+typedef Math::CollisionOutputParameter GroundHit;
+
+template <> inline __declspec(noinline) std::vector<GroundHit>::size_type std::vector<GroundHit>::size() const
+{
+    return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
+}
+
+template <> __forceinline ECBase::ECDynArray<GroundHit>::~ECDynArray()
+{
+}
+
+extern GroundHit g_collisionOutputParameter;
+
+template <> __forceinline GroundHit &ECBase::ECDynArray<GroundHit>::operator[](unsigned index)
+{
+    if (index < InlineSize())
+        return CheckedAt(index);
+    return g_collisionOutputParameter;
+}
+
+template __declspec(noinline) Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](
+    unsigned);
+
+template <>
+CCArea::CreaturePoolMap::Map::iterator CCArea::CreaturePoolMap::Map::_Mybase::lower_bound(const ECBase::ECString &key);
+
+// The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
+template <>
+__declspec(noinline) CCArea::CreaturePoolMap::Map::size_type CCArea::CreaturePoolMap::Map::_Mybase::count(
+    const ECBase::ECString &key) const
+{
+    return !empty() && const_cast<_Hash *>(this)->find(key) != end();
+}
+
+template <> __forceinline ECBase::ECDynArray<EventListenerEntry *>::~ECDynArray()
+{
+}
+
+template __declspec(noinline) __declspec(nothrow) void std::vector<EventListenerEntry *>::_Tidy();
+
+template <> __forceinline ECBase::ECDynArray<KDCreatureNode *>::~ECDynArray()
+{
+}
+
+template __declspec(noinline) __declspec(nothrow) void std::vector<KDCreatureNode *>::_Tidy();
+
+template <> __forceinline ECBase::ECDynArray<CreatureTreeEntry>::~ECDynArray()
+{
+}
+
+template __declspec(noinline) __declspec(nothrow) void std::vector<CreatureTreeEntry>::_Tidy();
+
+template __declspec(noinline) void std::vector<CreatureTreeEntry>::push_back(const CreatureTreeEntry &value);
+
+template <> __forceinline ECBase::ECDynArray<IKDNode *>::~ECDynArray()
+{
+}
+
+template __declspec(noinline) __declspec(nothrow) void std::vector<IKDNode *>::_Tidy();
+
+template <> __forceinline ECBase::ECDynArray<CGameObject *>::~ECDynArray()
+{
+}
+
+template __declspec(noinline) __declspec(nothrow) void std::vector<CGameObject *>::_Tidy();
+
+template <> __forceinline ECBase::ECDynArray<CCPlaceable *>::~ECDynArray()
+{
+}
+
+template __declspec(noinline) __declspec(nothrow) void std::vector<CCPlaceable *>::_Tidy();
+
+template __declspec(noinline) bool std::vector<CCPlaceable *>::empty() const;
+
+template __declspec(noinline) std::vector<CCArea::StageEntry>::~vector();
+
+template <> __forceinline ECBase::ECDynArray<CCArea::StageEntry>::~ECDynArray()
+{
+}
+
+template __declspec(noinline) void std::vector<CCArea::StageEntry>::push_back(const CCArea::StageEntry &);
+
+template __declspec(noinline) std::vector<PooledVfx>::vector(const std::vector<PooledVfx> &);
+
+template <>
+__forceinline ECBase::ECDynArray<PooledVfx>::ECDynArray(const ECBase::ECDynArray<PooledVfx> &other)
+    : std::vector<PooledVfx>(other)
+{
+}
+
+template __declspec(noinline) std::vector<CCArea::StageEntry> &std::vector<CCArea::StageEntry>::operator=(
+    const std::vector<CCArea::StageEntry> &);
+
+
 
 extern int g_graphicsDetailLevel;
 
@@ -574,7 +791,6 @@ void __thiscall Renderer::FrameBufferEffect::SetFloatParameter(CCArea *, FrameBu
     }
 }
 
-#include "Renderer/FrameBufferResource.h"
 
 typedef WStringMap<Renderer::FrameBufferResource *> RMap;
 
@@ -2510,7 +2726,6 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
     return 1;
 }
 
-#include "Gff4/BlockRef.h"
 
 namespace Math
 {
@@ -2615,7 +2830,6 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
     return 1;
 }
 
-#include "CClientOptions.h"
 
 extern CClientOptions *g_ClientOptions;
 
@@ -3755,7 +3969,6 @@ void *__cdecl CCArea::BuildSaveTemplate(void *definition_arg)
     return SaveGame::s_areaTemplate = (void *)((Gff4::RootedFile *)definition_arg)->AddTemplate(&local);
 }
 
-#include "WStringMap.h"
 
 typedef WStringMap<float> PresetWeights;
 
@@ -4101,8 +4314,6 @@ void CCArea::RemoveObjectFromTeam(CGameObject *object, int team)
     }
 }
 
-#include "CCTrigger.h"
-#include "Gff4/FieldIds.h"
 
 // Loads one trigger (from the save struct when gff is 0, else from the area
 // GFF struct), places it in the area and records its id in the area's reverb,
@@ -4633,120 +4844,6 @@ inline __declspec(noinline) ECBase::ECDynArray<ScriptVariable>::ECDynArray(
 }
 
 class CCCreature;
-
-#include "CCArea.h"
-
-template <> __forceinline ECBase::ECDynArray<PooledVfx>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<PooledVfx>::_Tidy();
-
-template <>
-__forceinline DefaultHashMap<ECBase::ECString, AreaIdList *>::DefaultHashMap(AreaIdList *value) : PoolStringMap(value)
-{
-}
-
-#include "ObjectTimer.h"
-#include "SoundManager.h"
-#include "OnMinimapScaleChangedMessage.h"
-#include "CClientExoApp.h"
-#include "CGameObjectArray.h"
-#include "CGameObject.h"
-#include <windows.h>
-#include "ECFileAccess/FileAccess.h"
-#include "Graphics/ISceneInstance.h"
-#include "Physics/IPhysicsScene.h"
-#include "EC/ChunkManager.h"
-#include "IRoomLayout.h"
-#include "CCModule.h"
-#include "LoadVFXTask.h"
-#include "CCObject.h"
-#include "CCSoundObject.h"
-#include "MusicController.h"
-#include "CCTriggerAudioReverb.h"
-#include "CCTriggerAudioMusicVolume.h"
-#include "EclipseGame.h"
-#include "Renderer/FrameBufferEffects.h"
-#include "CCPlayer.h"
-#include "CCCreature.h"
-#include "CScriptEvent.h"
-#include "EC/WorldTimer.h"
-#include "MessageRegistry.h"
-#include "Messages/MessageFactoryRegistry.h"
-#include "SmartData/Attribute.h"
-#include "Math/Vector4f.h"
-#include <string.h>
-#include <math.h>
-#include "ResRef.h"
-#include "SEffectsHolder.h"
-#include "VisualEffectParams.h"
-#include "Stub.h"
-#include "CGameEffect.h"
-#include "CResARE.h"
-#include "CCPlaceable.h"
-#include "Store.h"
-#include "Gff4/TemplateView.h"
-#include "Gff4/Field.h"
-#include "Gff4/Block.h"
-#include "Gff4/File.h"
-#include "CCAreaOfEffectObject.h"
-#include "CRules.h"
-#include "CPhysicsTriggerReport.h"
-#include "EffectList.h"
-#include "MovementPath.h"
-#include "Geometry.h"
-#include "MovementParameters.h"
-#include "Math/CollisionOutputParameter.h"
-#include "Math/Vector3.h"
-#include <xmmintrin.h>
-#include "CCParty.h"
-#include "ExploredAreaMap.h"
-#include "PooledList.h"
-#include "TexManager/DDSResourceHelper.h"
-#include <vector>
-#include "Math/Sphere.h"
-#include <new>
-#include "Messages/Private/MessageHandler.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "Pathfinding/World.h"
-#include "World.h"
-#include "KDCreatureBranch.h"
-#include "KDCreatureNode.h"
-#include "RoomMask.h"
-#include "CRoom.h"
-#include "KDCreatureList.h"
-#include "Resources.h"
-#include "CVirtualMachine.h"
-#include "SpellRimSlots.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
-#include "Gff4/RootedFile.h"
-#include "Gff4/Template.h"
-#include "GroupHostility.h"
-#include "AIEventList.h"
-#include "ClientAIMaster.h"
-#include "CProjectileManager.h"
-#include "Quaternion.h"
-#include "CCTriggerTrap.h"
-#include "CCTriggerAreaTransition.h"
-#include "CCTriggerAudioVolume.h"
-#include "SaveGame.h"
-#include "CreaturePoolRef.h"
-#include "EventListener.h"
-#include "GameModeController.h"
-#include "GameModeLoading.h"
-#include "GameModeLoadingState.h"
-#include "CameraControllerExplore.h"
-#include "CameraRig.h"
-#include "CCWayPoint.h"
-#include "SmartData/TokenManager.h"
-#include "VfxManager.h"
-#include "AIMaster.h"
-#include <float.h>
-#include <algorithm>
-#include "Game/ScriptConstants.h"
-
 inline Resources::~Resources()
 {
     Release();
@@ -4782,98 +4879,6 @@ inline Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
     }
 }
 
-typedef Math::CollisionOutputParameter GroundHit;
-
-template <> inline __declspec(noinline) std::vector<GroundHit>::size_type std::vector<GroundHit>::size() const
-{
-    return _Myfirst == 0 ? 0 : _Mylast - _Myfirst;
-}
-
-template <> __forceinline ECBase::ECDynArray<GroundHit>::~ECDynArray()
-{
-}
-
-extern GroundHit g_collisionOutputParameter;
-
-template <> __forceinline GroundHit &ECBase::ECDynArray<GroundHit>::operator[](unsigned index)
-{
-    if (index < InlineSize())
-        return CheckedAt(index);
-    return g_collisionOutputParameter;
-}
-
-template __declspec(noinline) Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](
-    unsigned);
-
-template <>
-CCArea::CreaturePoolMap::Map::iterator CCArea::CreaturePoolMap::Map::_Mybase::lower_bound(const ECBase::ECString &key);
-
-// The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
-template <>
-__declspec(noinline) CCArea::CreaturePoolMap::Map::size_type CCArea::CreaturePoolMap::Map::_Mybase::count(
-    const ECBase::ECString &key) const
-{
-    return !empty() && const_cast<_Hash *>(this)->find(key) != end();
-}
-
-template <> __forceinline ECBase::ECDynArray<EventListenerEntry *>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<EventListenerEntry *>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<KDCreatureNode *>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<KDCreatureNode *>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<CreatureTreeEntry>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<CreatureTreeEntry>::_Tidy();
-
-template __declspec(noinline) void std::vector<CreatureTreeEntry>::push_back(const CreatureTreeEntry &value);
-
-template <> __forceinline ECBase::ECDynArray<IKDNode *>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<IKDNode *>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<CGameObject *>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<CGameObject *>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<CCPlaceable *>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<CCPlaceable *>::_Tidy();
-
-template __declspec(noinline) bool std::vector<CCPlaceable *>::empty() const;
-
-template __declspec(noinline) std::vector<CCArea::StageEntry>::~vector();
-
-template <> __forceinline ECBase::ECDynArray<CCArea::StageEntry>::~ECDynArray()
-{
-}
-
-template __declspec(noinline) void std::vector<CCArea::StageEntry>::push_back(const CCArea::StageEntry &);
-
-template __declspec(noinline) std::vector<PooledVfx>::vector(const std::vector<PooledVfx> &);
-
-template <>
-__forceinline ECBase::ECDynArray<PooledVfx>::ECDynArray(const ECBase::ECDynArray<PooledVfx> &other)
-    : std::vector<PooledVfx>(other)
-{
-}
-
-template __declspec(noinline) std::vector<CCArea::StageEntry> &std::vector<CCArea::StageEntry>::operator=(
-    const std::vector<CCArea::StageEntry> &);
 
 // FUNCTION: 0x0068A480 ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray
 template <>
@@ -5077,9 +5082,6 @@ int CCArea::RemoveObject(unsigned int param)
     return 1;
 }
 
-#include "IAreaLayout.h"
-#include "ECResMan/ResMan.h"
-#include <utility>
 
 extern CClientExoApp *g_clientExoApp;
 
