@@ -67,12 +67,12 @@ template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::PushBac
     FxPushBackPointer(*this, value);
 }
 
-extern FxClass *DAT_00C4BDB0;
+extern FxClass *g_fxFaceGraphNodeClass;
 static __forceinline FxClass *GetNodeClass()
 {
-    if (!DAT_00C4BDB0)
-        DAT_00C4BDB0 = FxFaceGraphNode::ConstructClassDesc();
-    return DAT_00C4BDB0;
+    if (!g_fxFaceGraphNodeClass)
+        g_fxFaceGraphNodeClass = FxFaceGraphNode::ConstructClassDesc();
+    return g_fxFaceGraphNodeClass;
 }
 
 // The compiled graph's host hooks (destroy, before and after compiling): empty unless the host installs its own; the
@@ -83,7 +83,7 @@ static void __cdecl IgnoreCompiledFaceGraph(FxCompiledFaceGraph *)
 static void __cdecl IgnoreFaceGraphCompile(FxCompiledFaceGraph *, FxFaceGraph *)
 {
 }
-void (*DAT_00C1C080)(FxCompiledFaceGraph *) = IgnoreCompiledFaceGraph;
+void (*g_fxCompiledFaceGraphCallback)(FxCompiledFaceGraph *) = IgnoreCompiledFaceGraph;
 void(__cdecl *PTR_NoOp_00C1C084)(FxCompiledFaceGraph *, FxFaceGraph *) = IgnoreFaceGraphCompile;
 void(__cdecl *PTR_NoOp_00C1C088)(FxCompiledFaceGraph *, FxFaceGraph *) = IgnoreFaceGraphCompile;
 
@@ -101,7 +101,7 @@ template <> __forceinline FxArray<float>::~FxArray()
 
 bool FUN_00A08DE0(FxString &key, const char *text);
 
-extern const FxCompiledNodeType DAT_00B57BF0[9];
+extern const FxCompiledNodeType g_fxCompiledNodeTypes[9];
 
 FxArchive &FUN_00A118E0(FxArchive &, FxArray<float> &);
 
@@ -118,12 +118,12 @@ int FxCompiledFaceGraphNode::GetCompiledNodeType(FxFaceGraphNode *node)
 {
     const FxName &name = node->vf00()->GetName();
     int index = 0;
-    ptrdiff_t cursor = reinterpret_cast<ptrdiff_t>(DAT_00B57BF0) + offsetof(FxCompiledNodeType, name);
-    const ptrdiff_t end = cursor + sizeof(DAT_00B57BF0);
+    ptrdiff_t cursor = reinterpret_cast<ptrdiff_t>(g_fxCompiledNodeTypes) + offsetof(FxCompiledNodeType, name);
+    const ptrdiff_t end = cursor + sizeof(g_fxCompiledNodeTypes);
     do
     {
         if (name.FUN_00A08FE0(*reinterpret_cast<const char *const *>(cursor)))
-            return DAT_00B57BF0[index].type;
+            return g_fxCompiledNodeTypes[index].type;
         cursor += sizeof(FxCompiledNodeType);
         ++index;
     } while (cursor < end);
@@ -443,7 +443,7 @@ FxArchive &operator<<(FxArchive &arc, FxCompiledFaceGraph &graph)
 // FUNCTION: 0x00A1C310
 FxCompiledFaceGraph::~FxCompiledFaceGraph()
 {
-    DAT_00C1C080(this);
+    g_fxCompiledFaceGraphCallback(this);
     hash.Clear();
     FxCompiledFaceGraphNode *storage = static_cast<FxCompiledFaceGraphNode *volatile &>(nodes.data);
     static_cast<FxCompiledFaceGraphNode *volatile &>(nodes.data) = 0;

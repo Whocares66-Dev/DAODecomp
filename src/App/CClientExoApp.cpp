@@ -178,7 +178,7 @@ extern const bool DAT_00B59409;
 extern const int DAT_00B5940C;
 extern const unsigned int DAT_00AF0444;
 extern const unsigned int DAT_00AF0458;
-extern int DAT_00C4BE88;
+extern int g_udpNetworkHandle;
 extern ECBase::ECString g_emptyString;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern CTlkTable *g_tlkTable;
@@ -1201,7 +1201,7 @@ void CClientExoApp::ShutdownGame()
     if (netLayer != 0)
     {
         netLayer->EndSession();
-        netLayer->CloseUdpSockets(DAT_00C4BE88);
+        netLayer->CloseUdpSockets(g_udpNetworkHandle);
         netLayer->Shutdown();
         if (netLayer != 0)
         {

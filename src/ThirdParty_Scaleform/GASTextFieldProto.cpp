@@ -16,8 +16,8 @@
 
 class GASStyleSheetObject;
 
-extern GASNameFunction DAT_00C18170[];
-extern const GASNameFunction DAT_00B49470[];
+extern GASNameFunction g_gasTextFieldCharacterFunctionTable[];
+extern const GASNameFunction g_gasTextFieldFunctionTable[];
 
 // Allocates storage and initializes the Scaleform reference-count markers.
 void *FUN_00416D80(unsigned size);
@@ -758,7 +758,7 @@ GASTextFieldProto::GASTextFieldProto(GASStringContext *context, GASObject *proto
     : GASPrototype<GASTextFieldObject>(context, prototype, constructor)
 {
     GASAsBroadcaster::InitializeProto(context, this);
-    InitFunctionMembers(context, DAT_00C18170, prototype);
+    InitFunctionMembers(context, g_gasTextFieldCharacterFunctionTable, prototype);
     SetConstMemberRaw(context, "scroll", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
     SetConstMemberRaw(context, "hscroll", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
     SetConstMemberRaw(context, "maxscroll", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
@@ -771,7 +771,7 @@ GASTextFieldProto::GASTextFieldProto(GASStringContext *context, GASObject *proto
     SetConstMemberRaw(context, "bottomScroll", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
     SetConstMemberRaw(context, "mouseWheelEnabled", GASValue::UNSET, GASPropFlags::PropFlag_DontDelete);
 
-    InitFunctionMembers(context, DAT_00B49470, NULL);
+    InitFunctionMembers(context, g_gasTextFieldFunctionTable, NULL);
 
     SetIMECompositionStringStyles(GFxTextCompositionString::GetDefaultStyles());
 }
@@ -793,7 +793,7 @@ GASObject *GASTextFieldCtorFunction::CreateNewObject(GASEnvironment *penv) const
     return new GASTextFieldObject(penv);
 }
 
-const GASNameFunction DAT_00B49470[] = {
+const GASNameFunction g_gasTextFieldFunctionTable[] = {
     {"appendText", &GASTextFieldProto::appendText},
     {"appendHtml", &GASTextFieldProto::appendHtml},
     {"copyToClipboard", &GASTextFieldProto::copyToClipboard},
@@ -815,12 +815,12 @@ const GASNameFunction DAT_00B49470[] = {
     {"updateImageSubstitution", &GASTextFieldProto::updateImageSubstitution},
     {0, 0}};
 
-GASNameFunction DAT_00C18170[] = {{"getDepth", &GFxASCharacter::CharacterGetDepth},
-                                  {"getTextFormat", &GASTextFieldProto::getTextFormat},
-                                  {"getNewTextFormat", &GASTextFieldProto::getNewTextFormat},
-                                  {"setTextFormat", &GASTextFieldProto::setTextFormat},
-                                  {"setNewTextFormat", &GASTextFieldProto::setNewTextFormat},
-                                  {"replaceSel", &GASTextFieldProto::replaceSel},
-                                  {"replaceText", &GASTextFieldProto::replaceText},
-                                  {"removeTextField", &GASTextFieldProto::removeTextField},
-                                  {0, 0}};
+GASNameFunction g_gasTextFieldCharacterFunctionTable[] = {{"getDepth", &GFxASCharacter::CharacterGetDepth},
+                                                          {"getTextFormat", &GASTextFieldProto::getTextFormat},
+                                                          {"getNewTextFormat", &GASTextFieldProto::getNewTextFormat},
+                                                          {"setTextFormat", &GASTextFieldProto::setTextFormat},
+                                                          {"setNewTextFormat", &GASTextFieldProto::setNewTextFormat},
+                                                          {"replaceSel", &GASTextFieldProto::replaceSel},
+                                                          {"replaceText", &GASTextFieldProto::replaceText},
+                                                          {"removeTextField", &GASTextFieldProto::removeTextField},
+                                                          {0, 0}};

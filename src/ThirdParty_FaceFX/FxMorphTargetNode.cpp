@@ -7,10 +7,10 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxClass *DAT_00C4BDC0;
+extern FxClass *g_fxGenericTargetNodeClass;
 FxObject *FUN_00A17F60();
 
-FxClass *DAT_00C4BDD8;
+FxClass *g_fxMorphTargetNodeClass;
 FxClass *CreateFxMorphTargetNodeClass();
 
 // FUNCTION: 0x00A17DB0
@@ -51,25 +51,27 @@ FxObject *FUN_00A17F60()
 FxClass *CreateFxMorphTargetNodeClass()
 {
     return new FxClass("FxMorphTargetNode", 0,
-                       DAT_00C4BDC0 ? DAT_00C4BDC0 : (DAT_00C4BDC0 = FxGenericTargetNode::ConstructClassDesc()),
+                       g_fxGenericTargetNodeClass
+                           ? g_fxGenericTargetNodeClass
+                           : (g_fxGenericTargetNodeClass = FxGenericTargetNode::ConstructClassDesc()),
                        sizeof(FxMorphTargetNode), FUN_00A17F60);
 }
 
 // FUNCTION: 0x00A18060
 FxClass *FxMorphTargetNode::vf00()
 {
-    FxClass *type = DAT_00C4BDD8;
+    FxClass *type = g_fxMorphTargetNodeClass;
     if (!type)
-        DAT_00C4BDD8 = type = CreateFxMorphTargetNodeClass();
+        g_fxMorphTargetNodeClass = type = CreateFxMorphTargetNodeClass();
     return type;
 }
 
 // FUNCTION: 0x00A18080
 void FxMorphTargetNode::vf04()
 {
-    FxClass *type = DAT_00C4BDD8;
+    FxClass *type = g_fxMorphTargetNodeClass;
     if (!type)
-        DAT_00C4BDD8 = type = CreateFxMorphTargetNodeClass();
+        g_fxMorphTargetNodeClass = type = CreateFxMorphTargetNodeClass();
     type->GetCurrentVersion();
 }
 

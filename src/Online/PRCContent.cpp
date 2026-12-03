@@ -6,7 +6,7 @@
 #include "AddInRecord.h"
 
 // Next unique content identifier (PRCContent::s_nextId in the executable).
-int DAT_00C2B2E4;
+int PRCContent::s_nextId;
 
 #include "SmartData/SmartObject.h"
 #include "SmartData/TokenManager.h"
@@ -20,7 +20,7 @@ PRCContent::PRCContent() : a58(0), a68(0), a78(false), a88(false), a98(false), a
     AddNamedMember(L"BioWareContent", &a88);
     AddNamedMember(L"MeetsRequirements", &a98);
     AddNamedMember(L"GameVersion", &aA8);
-    a58.Set(DAT_00C2B2E4++);
+    a58.Set(s_nextId++);
     a68.Set(3);
     a78.Set(false);
 }

@@ -8,7 +8,7 @@ namespace OC3Ent
 namespace Face
 {
 
-FxClass *DAT_00C4BD50;
+FxClass *g_fxActorInstanceClass;
 extern FxClass *DAT_00C4BDA4;
 FxClass *FUN_00A12DC0();
 
@@ -316,18 +316,18 @@ FxActorInstance::~FxActorInstance()
 // FUNCTION: 0x00A0C060
 FxClass *FxActorInstance::vf00()
 {
-    FxClass *type = DAT_00C4BD50;
+    FxClass *type = g_fxActorInstanceClass;
     if (!type)
-        DAT_00C4BD50 = type = FUN_00A0B8A0();
+        g_fxActorInstanceClass = type = FUN_00A0B8A0();
     return type;
 }
 
 // FUNCTION: 0x00A0C080
 void FxActorInstance::vf04()
 {
-    FxClass *type = DAT_00C4BD50;
+    FxClass *type = g_fxActorInstanceClass;
     if (!type)
-        DAT_00C4BD50 = type = FUN_00A0B8A0();
+        g_fxActorInstanceClass = type = FUN_00A0B8A0();
     type->GetCurrentVersion();
 }
 

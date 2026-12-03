@@ -1359,7 +1359,7 @@ Eclipse::IGraphicsInternal::~IGraphicsInternal()
 
 #include "GUI/GUISystem.h"
 
-unsigned char DAT_00C1EAD4;
+unsigned char g_offscreenPassDisableFlag;
 unsigned char g_finalScenePass;
 
 // FUNCTION: 0x00528BB0
@@ -1377,12 +1377,12 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
     frameEffectsSaved = g_frameEffectsEnabled;
     shadowsWere = Renderer::ShadowMaps::IsEnabled();
     fbFlagSaved = (g_currentFrameBufferEffects != 0) ? g_currentFrameBufferEffects->enabled : 0;
-    dat1ead4Saved = DAT_00C1EAD4;
+    dat1ead4Saved = g_offscreenPassDisableFlag;
     Renderer::ShadowMaps::SetEnabled(0);
     g_frameEffectsEnabled = false;
     if (g_currentFrameBufferEffects != 0)
         g_currentFrameBufferEffects->enabled = 0;
-    DAT_00C1EAD4 = 0;
+    g_offscreenPassDisableFlag = 0;
     scenesFlag = f_115;
     f_115 = false;
     renderThreadDriver->BeginScene();
@@ -1405,7 +1405,7 @@ void Eclipse::IGraphicsInternal::EndFrame(bool present)
     g_frameEffectsEnabled = frameEffectsSaved;
     if (g_currentFrameBufferEffects != 0)
         g_currentFrameBufferEffects->enabled = fbFlagSaved;
-    DAT_00C1EAD4 = dat1ead4Saved;
+    g_offscreenPassDisableFlag = dat1ead4Saved;
     Renderer::ShadowMaps::Update(
         scene58, static_cast<Renderer::ICameraInternal *>(Renderer::ResolveCamera(scene58->GetCamera())));
     if (gameRenderingFlag == 0)
@@ -1602,7 +1602,7 @@ int Eclipse::IGraphicsInternal::vf40()
 }
 
 // folded in the exe with Stub::GetDword_0x5C (0x00874E40)
-Renderer::Renderer * Eclipse::IGraphicsInternal::GetRenderer()
+Renderer::Renderer *Eclipse::IGraphicsInternal::GetRenderer()
 {
     return renderer;
 }

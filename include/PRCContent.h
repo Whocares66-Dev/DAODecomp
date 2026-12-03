@@ -21,6 +21,8 @@ class PRCContent : public SmartData::SmartObject
     // declared: secondary table)
     PRCContent(); // 0x004A98E0
 
+    static int s_nextId;
+
     SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         a58; // +0x58

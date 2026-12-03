@@ -12,8 +12,8 @@
 #include "gfx/GCompoundShape.h"
 #include "gfx/GFxScale9Grid.h"
 
-extern double DAT_00AF0E48;
-extern float DAT_00AE752C;
+extern const double g_gfxDefaultScale;
+extern const float g_gfxDefaultCurveError;
 
 // FUNCTION: 0x00944840
 static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 seedArg = 5381)
@@ -106,7 +106,7 @@ bool FUN_00945FE0(float x0, float y0, float x1, float y1, float x2, float y2, fl
 
     float t = y1 + y1 - y0 - y2;
     if (t == 0.0f)
-        t = float(DAT_00AF0E48);
+        t = float(g_gfxDefaultScale);
     else
         t = (y1 - y0) / t;
 
@@ -156,7 +156,7 @@ bool GFxConstShapeNoStyles::vf08(const GFxShapeBase &other) const
 void GFxConstShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
                                  GFxScale9GridInfo *s9g) const
 {
-    FUN_0094A480(mesh, tolerance, ctx, s9g, DAT_00AE752C);
+    FUN_0094A480(mesh, tolerance, ctx, s9g, g_gfxDefaultCurveError);
 }
 
 // FUNCTION: 0x0094C330
@@ -885,5 +885,3 @@ GFxShapeBase::PathsIterator *GFxConstShapeNoStyles::GetPathsIterator() const
 {
     return new GFxVirtualPathIterator<GFxConstShapeNoStyles, GFxSwfPathData>(this);
 }
-
-double DAT_00AF0E48 = -1.0;

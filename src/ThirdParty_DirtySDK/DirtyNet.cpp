@@ -17,7 +17,7 @@ union SocketWord {
 
 namespace DirtySDK
 {
-char DAT_00C1E608;
+char g_socketInAddrBuf[20];
 
 template <bool last> __forceinline void format(char *&p, int n)
 {
@@ -144,7 +144,7 @@ char *SocketInAddrGetText(unsigned int address)
     q[1] = (unsigned char)address;
     address >>= 8;
     q[0] = (unsigned char)address;
-    SocketFormatDottedQuad(p, &DAT_00C1E608, 20);
-    return &DAT_00C1E608;
+    SocketFormatDottedQuad(p, g_socketInAddrBuf, 20);
+    return g_socketInAddrBuf;
 }
 } // namespace DirtySDK

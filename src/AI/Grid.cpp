@@ -47,8 +47,6 @@ template <> __declspec(noinline) void ClipTree::const_iterator::_Inc()
 #include "Pathfinding/MapAbstraction.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
-float DAT_00C4C0D0;
-
 #include <deque>
 
 namespace Pathfinding
@@ -458,7 +456,8 @@ float Pathfinding::Grid::CellHeight(int row, int column)
 // FUNCTION: 0x00A49320
 float Pathfinding::Grid::CellHeightDifference(int row1, int column1, int row2, int column2)
 {
-    float result = DAT_00C4C0D0;
+    static float s_infinityCellHeight;
+    float result = s_infinityCellHeight;
     if (heights != 0 && row1 < rows && column1 < columns && row1 >= 0 && column1 >= 0 && row2 < rows &&
         column2 < columns && row2 >= 0 && column2 >= 0)
     {

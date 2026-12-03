@@ -131,6 +131,7 @@ template ECBase::ECDynArray<Online::DatedRecord>::ECDynArray(const ECBase::ECDyn
 // FUNCTION: 0x0048DEF0 ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray
 template ECBase::ECDynArray<OnlineFeatures::Achievement>::ECDynArray(
     const ECBase::ECDynArray<OnlineFeatures::Achievement> &);
+OnlineFeatures::Achievement ECBase::ECDynArray<OnlineFeatures::Achievement>::s_default;
 
 // The container members the original kept out of line (their callers call them).
 // FUNCTION: 0x00485770 std::vector<OnlineFeatures::Achievement>::resize
@@ -4583,7 +4584,7 @@ OnlineFeatures *OnlineFeatures::Clone()
     return new OnlineFeatures(*this);
 }
 
-unsigned char DAT_00C23980;
+unsigned char g_enablePlasmaLogging;
 
 // FUNCTION: 0x0048F200
 OnlineFeatures::OnlineFeatures()
@@ -4611,7 +4612,7 @@ OnlineFeatures::OnlineFeatures()
     hasLoggedIn.Set(false);
     connectPending = 0;
     createAccountOnConnect = 0;
-    DAT_00C23980 = 0;
+    g_enablePlasmaLogging = 0;
     file6F10 = 0;
     textTable.entries[0].Assign(L"https://biostore.bioware.com/dao_prc/1.0");
     textTable.entries[1] = ECBase::ECString(1L, 0);
@@ -4990,7 +4991,7 @@ Messages::ClassInfo OnlineFeatures::s_classInfo = {-1, 0};
 using ECBase::ECString;
 
 extern CClientOptions *g_ClientOptions;
-extern unsigned char DAT_00C23980;
+extern unsigned char g_enablePlasmaLogging;
 void *__cdecl FUN_00A084C0(unsigned, const char *, int);
 void __cdecl FUN_00A084D0(void *, int);
 void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
@@ -5052,10 +5053,10 @@ bool OnlineFeatures::Initialize(void *locale)
     FUN_0042C2D0();
     Fesl::Debug::GetInstance()->SetFlushCallback(IgnoreFlush);
     Fesl::Debug::GetInstance()->SetOutputCallback(0, Stub::NoOp);
-    DAT_00C23980 = false;
+    g_enablePlasmaLogging = false;
     CClientOptions *options = g_ClientOptions;
     if (options && options->debugOptions.enablePlasmaLogging.Get())
-        DAT_00C23980 = true;
+        g_enablePlasmaLogging = true;
 
     LoadSavedLogin();
     if (httpManager)

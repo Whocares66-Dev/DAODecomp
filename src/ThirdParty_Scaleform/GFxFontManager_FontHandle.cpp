@@ -19,14 +19,14 @@ GFxFontHandle *GFxFontManager::CreateFontHandle(const char *fontNameArg, bool bo
     return CreateFontHandle(fontNameArg, matchFontFlagsVar, allowListOfFonts, psearchInfo);
 }
 
-extern const char *DAT_00C1A0D0;
-extern const char *DAT_00C1A0D4;
-extern const char *DAT_00C1A0D8;
-extern const char *DAT_00C1A0DC;
-extern const char *DAT_00C1A0E0;
-extern const char *DAT_00C1A0E4;
-extern const char *DAT_00C1A0E8;
-extern const char *DAT_00C1A0EC;
+extern const char *g_gfxFontStyleNone;
+extern const char *g_gfxFontStyleBold;
+extern const char *g_gfxFontStyleItalic;
+extern const char *g_gfxFontStyleBoldItalic;
+extern const char *g_gfxFontStyleDevice;
+extern const char *g_gfxFontStyleBoldDevice;
+extern const char *g_gfxFontStyleItalicDevice;
+extern const char *g_gfxFontStyleBoldItalicDevice;
 
 // FUNCTION: 0x0099DE20
 static __declspec(noinline) const char *GetFontFlagsStr(UInt flags)
@@ -36,21 +36,21 @@ static __declspec(noinline) const char *GetFontFlagsStr(UInt flags)
         if (flags & GFxFont::FF_DeviceFont)
         {
             if ((flags & GFxFont::FF_BoldItalic) == GFxFont::FF_BoldItalic)
-                return DAT_00C1A0EC;
+                return g_gfxFontStyleBoldItalicDevice;
             if (flags & GFxFont::FF_Bold)
-                return DAT_00C1A0E4;
+                return g_gfxFontStyleBoldDevice;
             if (flags & GFxFont::FF_Italic)
-                return DAT_00C1A0E8;
-            return DAT_00C1A0E0;
+                return g_gfxFontStyleItalicDevice;
+            return g_gfxFontStyleDevice;
         }
         if ((flags & GFxFont::FF_BoldItalic) == GFxFont::FF_BoldItalic)
-            return DAT_00C1A0DC;
+            return g_gfxFontStyleBoldItalic;
         if (flags & GFxFont::FF_Bold)
-            return DAT_00C1A0D4;
+            return g_gfxFontStyleBold;
         if (flags & GFxFont::FF_Italic)
-            return DAT_00C1A0D8;
+            return g_gfxFontStyleItalic;
     }
-    return DAT_00C1A0D0;
+    return g_gfxFontStyleNone;
 }
 
 // Compares two font handle wrapper nodes by pointer identity, flags, and
@@ -457,8 +457,8 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
                     ((UPInt)psearchInfo == (UPInt)lookupFlags)) // HACK(0x0099F520): phantom compare
                     Trace(psearchInfo, "Searching GFxFontProvider: \"", plookupFontName, "\" ", lookupFlags,
                           " not found.");
-                else if (((UPInt)DAT_00C1A0D0 == (UPInt)lookupFlags) ||
-                         ((UPInt)DAT_00C1A0D4 == (UPInt)lookupFlags)) // HACK(0x0099F520): phantom compare
+                else if (((UPInt)g_gfxFontStyleNone == (UPInt)lookupFlags) ||
+                         ((UPInt)g_gfxFontStyleBold == (UPInt)lookupFlags)) // HACK(0x0099F520): phantom compare
                     Trace(psearchInfo, "Searching GFxFontProvider: \"", plookupFontName, "\" ", lookupFlags,
                           " not found."); // HACK(0x0099F520): identical copy
                 else                      // HACK(0x0099F520): identical copy
@@ -620,11 +620,11 @@ GFxFontHandle *GFxFontManager::CreateFontHandle(const char *__restrict name, UIn
 // FUNCTION: 0x0099F3F0 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontHandle *>
 // FUNCTION: 0x0099F4F0 std::ghash_set<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp,GFxFontManager::NodePtrHashOp,std::ghashset_cached_entry<GFxFontManager::NodePtr,GFxFontManager::NodePtrHashOp> >::add<GFxFontHandle *>
 
-const char *DAT_00C1A0D0 = "";
-const char *DAT_00C1A0D4 = "[Bold]";
-const char *DAT_00C1A0D8 = "[Italic]";
-const char *DAT_00C1A0DC = "[Bold,Italic]";
-const char *DAT_00C1A0E0 = "[Device]";
-const char *DAT_00C1A0E4 = "[Bold,Device]";
-const char *DAT_00C1A0E8 = "[Italic,Device]";
-const char *DAT_00C1A0EC = "[Bold,Italic,Device]";
+const char *g_gfxFontStyleNone = "";
+const char *g_gfxFontStyleBold = "[Bold]";
+const char *g_gfxFontStyleItalic = "[Italic]";
+const char *g_gfxFontStyleBoldItalic = "[Bold,Italic]";
+const char *g_gfxFontStyleDevice = "[Device]";
+const char *g_gfxFontStyleBoldDevice = "[Bold,Device]";
+const char *g_gfxFontStyleItalicDevice = "[Italic,Device]";
+const char *g_gfxFontStyleBoldItalicDevice = "[Bold,Italic,Device]";

@@ -11,16 +11,17 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxClass *DAT_00C4BD6C;
+extern FxClass *g_fxLinkFnClass;
 FxClass *CreateFxLinkFnClass();
 
-FxClass *DAT_00C4BD9C;
+FxClass *g_fxClampedLinearLinkFnClass;
 FxClass *CreateFxClampedLinearLinkFnClass();
 
 // FUNCTION: 0x00A107F0
 FxClass *CreateFxClampedLinearLinkFnClass()
 {
-    return new FxClass("FxClampedLinearLinkFn", 0, DAT_00C4BD6C ? DAT_00C4BD6C : (DAT_00C4BD6C = CreateFxLinkFnClass()),
+    return new FxClass("FxClampedLinearLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
                        sizeof(FxClampedLinearLinkFn), Stub::ReturnZero);
 }
 
@@ -38,18 +39,18 @@ FxClampedLinearLinkFn::~FxClampedLinearLinkFn()
 // FUNCTION: 0x00A115E0
 FxClass *FxClampedLinearLinkFn::vf00()
 {
-    FxClass *type = DAT_00C4BD9C;
+    FxClass *type = g_fxClampedLinearLinkFnClass;
     if (!type)
-        DAT_00C4BD9C = type = CreateFxClampedLinearLinkFnClass();
+        g_fxClampedLinearLinkFnClass = type = CreateFxClampedLinearLinkFnClass();
     return type;
 }
 
 // FUNCTION: 0x00A11600
 void FxClampedLinearLinkFn::vf04()
 {
-    FxClass *type = DAT_00C4BD9C;
+    FxClass *type = g_fxClampedLinearLinkFnClass;
     if (!type)
-        DAT_00C4BD9C = type = CreateFxClampedLinearLinkFnClass();
+        g_fxClampedLinearLinkFnClass = type = CreateFxClampedLinearLinkFnClass();
     type->GetCurrentVersion();
 }
 

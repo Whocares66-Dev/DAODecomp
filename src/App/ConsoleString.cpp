@@ -89,9 +89,9 @@ void Console::ConsoleString::UpdateColor()
     color[3] = r[3];
 }
 
+static Console::ConsoleColorValue s_defaultVisibleColor(255.0f, 255.0f, 255.0f, 255.0f);
+static Console::ConsoleColorValue s_defaultFadedColor(255.0f, 255.0f, 255.0f, 0.0f);
 const float Console::s_lineFadeSeconds = 5.0f;
 int Console::ConsoleString::s_nextId = 1;
-static Console::ConsoleColorValue DAT_00c135ac(255.0f, 255.0f, 255.0f, 255.0f);
-static Console::ConsoleColorValue DAT_00c135bc(255.0f, 255.0f, 255.0f, 0.0f);
-Console::ConsoleColor Console::ConsoleString::s_visibleColor(DAT_00c135ac);
-Console::ConsoleColor Console::ConsoleString::s_fadedColor(DAT_00c135bc);
+Console::ConsoleColor Console::ConsoleString::s_visibleColor(s_defaultVisibleColor);
+Console::ConsoleColor Console::ConsoleString::s_fadedColor(s_defaultFadedColor);

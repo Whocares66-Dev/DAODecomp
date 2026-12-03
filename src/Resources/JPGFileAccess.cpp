@@ -1055,7 +1055,7 @@ class FeslLogoutTarget
 
 } // namespace
 
-extern unsigned char DAT_00C23980;
+extern unsigned char g_enablePlasmaLogging;
 
 // FUNCTION: 0x004E2AC0
 int OnlineFeatures::QueueLockerUpload(LockerUploadRequest req)

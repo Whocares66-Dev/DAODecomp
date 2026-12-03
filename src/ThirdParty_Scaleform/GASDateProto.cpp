@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxDate.h"
 
-extern const char DAT_00B51770[];
+extern const char g_gasDateClassName[];
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -276,7 +276,7 @@ void GASDateProto::setDate(const GASFnCall &fn)
 // FUNCTION: 0x009C19A0
 void GASDateProto::DateSetTime(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, Date, DAT_00B51770);
+    CHECK_THIS_PTR(fn, Date, g_gasDateClassName);
     GASDate *date = static_cast<GASDate *>(fn.ThisPtr);
     if (fn.NArgs >= 1)
         date->SetDate(SInt64(fn.Arg(0).ToNumber(fn.Env)));
@@ -684,7 +684,7 @@ template bool GASPrototype<GASDate, GASEnvironment>::SetConstructor(GASStringCon
 // FUNCTION: 0x009C34D0 GASPrototype<GASDate,GASEnvironment>::~GASPrototype
 template GASPrototype<GASDate, GASEnvironment>::~GASPrototype();
 
-const char DAT_00B51770[] = "Date";
+const char g_gasDateClassName[] = "Date";
 
 const GASNameFunction g_gasDateFunctionTable[] = {{"getDate", &GASDateProto::getDate},
                                                   {"getDay", &GASDateProto::getDay},

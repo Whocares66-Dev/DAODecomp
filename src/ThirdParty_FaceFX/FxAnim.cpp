@@ -11,7 +11,7 @@ namespace Face
 
 extern const double DAT_00B57368;
 
-FxClass *DAT_00C4BD54;
+FxClass *g_fxAnimClass;
 extern FxClass *DAT_00C4BDA4;
 FxClass *FUN_00A12DC0();
 
@@ -324,18 +324,18 @@ FxClass *FUN_00A0D880()
 // FUNCTION: 0x00A0DB10
 FxClass *FxAnim::vf00()
 {
-    FxClass *type = DAT_00C4BD54;
+    FxClass *type = g_fxAnimClass;
     if (!type)
-        DAT_00C4BD54 = type = FUN_00A0D880();
+        g_fxAnimClass = type = FUN_00A0D880();
     return type;
 }
 
 // FUNCTION: 0x00A0DB30
 void FxAnim::vf04()
 {
-    FxClass *type = DAT_00C4BD54;
+    FxClass *type = g_fxAnimClass;
     if (!type)
-        DAT_00C4BD54 = type = FUN_00A0D880();
+        g_fxAnimClass = type = FUN_00A0D880();
     type->GetCurrentVersion();
 }
 

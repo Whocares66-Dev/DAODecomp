@@ -18,9 +18,10 @@
 #include "D3DDriver/D3DViewport.h"
 #include <string>
 
-bool DAT_00C4BDE4;
+bool g_scaleformVertexCacheEnabled;
 
-template __declspec(noinline) ECBase::PoolCharString &ECBase::PoolCharString::assign(const char *, ECBase::PoolCharString::size_type);
+template __declspec(noinline) ECBase::PoolCharString &ECBase::PoolCharString::assign(const char *,
+                                                                                     ECBase::PoolCharString::size_type);
 
 // From src/GUI/0x00A20680_Renderer_ScaleformRenderer_ApplyMatrix.cpp
 // FUNCTION: 0x00A20680
@@ -72,7 +73,7 @@ void Renderer::ScaleformRenderer::SetVertexData(const void *vertices, int count,
                                                 CacheProvider *cache)
 {
     stream.cachedVertexData = 0;
-    if (DAT_00C4BDE4 && cache && format)
+    if (g_scaleformVertexCacheEnabled && cache && format)
     {
         int size = format == Vertex_XY16iC32 ? 8 : (format == Vertex_XY16iCF32 ? 12 : 4);
         if (!cache->GetCachedData(this))
@@ -108,7 +109,7 @@ void Renderer::ScaleformRenderer::SetIndexData(const void *indices, int count, I
     if (format != Index_16)
         return;
     stream.cachedIndexStream = 0;
-    if (DAT_00C4BDE4 && cache)
+    if (g_scaleformVertexCacheEnabled && cache)
     {
         if (!cache->GetCachedData(this))
         {
@@ -724,4 +725,5 @@ bool Renderer::ScaleformRenderer::OnDeviceReset()
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Renderer::ScaleformRenderer::ReleaseResources()
-{}
+{
+}

@@ -43,7 +43,7 @@ static __forceinline bool HasName(const FxAnimGroup &group, const FxName &name)
     return result;
 }
 
-FxClass *DAT_00C4BD44;
+FxClass *g_fxActorClass;
 extern FxClass *DAT_00C4BDA4;
 FxClass *FUN_00A12DC0();
 
@@ -360,18 +360,18 @@ void FUN_00A0B4D0()
 // FUNCTION: 0x00A0B520
 FxClass *FxActor::vf00()
 {
-    FxClass *type = DAT_00C4BD44;
+    FxClass *type = g_fxActorClass;
     if (!type)
-        DAT_00C4BD44 = type = FUN_00A0B410();
+        g_fxActorClass = type = FUN_00A0B410();
     return type;
 }
 
 // FUNCTION: 0x00A0B540
 void FxActor::vf04()
 {
-    FxClass *type = DAT_00C4BD44;
+    FxClass *type = g_fxActorClass;
     if (!type)
-        DAT_00C4BD44 = type = FUN_00A0B410();
+        g_fxActorClass = type = FUN_00A0B410();
     type->GetCurrentVersion();
 }
 

@@ -11,16 +11,17 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxClass *DAT_00C4BD6C;
+extern FxClass *g_fxLinkFnClass;
 FxClass *CreateFxLinkFnClass();
 
-FxClass *DAT_00C4BD8C;
+FxClass *g_fxInverseLinkFnClass;
 FxClass *CreateFxInverseLinkFnClass();
 
 // FUNCTION: 0x00A105B0
 FxClass *CreateFxInverseLinkFnClass()
 {
-    return new FxClass("FxInverseLinkFn", 0, DAT_00C4BD6C ? DAT_00C4BD6C : (DAT_00C4BD6C = CreateFxLinkFnClass()),
+    return new FxClass("FxInverseLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
                        sizeof(FxInverseLinkFn), Stub::ReturnZero);
 }
 
@@ -32,18 +33,18 @@ FxInverseLinkFn::~FxInverseLinkFn()
 // FUNCTION: 0x00A112D0
 FxClass *FxInverseLinkFn::vf00()
 {
-    FxClass *type = DAT_00C4BD8C;
+    FxClass *type = g_fxInverseLinkFnClass;
     if (!type)
-        DAT_00C4BD8C = type = CreateFxInverseLinkFnClass();
+        g_fxInverseLinkFnClass = type = CreateFxInverseLinkFnClass();
     return type;
 }
 
 // FUNCTION: 0x00A112F0
 void FxInverseLinkFn::vf04()
 {
-    FxClass *type = DAT_00C4BD8C;
+    FxClass *type = g_fxInverseLinkFnClass;
     if (!type)
-        DAT_00C4BD8C = type = CreateFxInverseLinkFnClass();
+        g_fxInverseLinkFnClass = type = CreateFxInverseLinkFnClass();
     type->GetCurrentVersion();
 }
 

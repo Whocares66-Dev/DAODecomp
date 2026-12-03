@@ -31,7 +31,7 @@ extern const double DAT_00AFFF78;
 
 extern ECBase::ECString g_emptyString;
 
-int DAT_00C33C80;
+int g_chunkTeleportLoading;
 
 namespace SpeedTree
 {
@@ -382,17 +382,15 @@ void EC::ChunkManager::LoadExteriorChunks()
                         ch->LoadTiles(this);
                         if (ch->loadState != 3)
                         {
-                            IRoomLayout **slot = key >= roomSlots->count
-                                                     ? &FixedArray<IRoomLayout *>::s_default
-                                                     : roomSlots->Data() + key;
+                            IRoomLayout **slot = key >= roomSlots->count ? &FixedArray<IRoomLayout *>::s_default
+                                                                         : roomSlots->Data() + key;
                             *slot = ch;
                         }
                         else
                         {
                             delete ch;
-                            IRoomLayout **slot = key >= roomSlots->count
-                                                     ? &FixedArray<IRoomLayout *>::s_default
-                                                     : roomSlots->Data() + key;
+                            IRoomLayout **slot = key >= roomSlots->count ? &FixedArray<IRoomLayout *>::s_default
+                                                                         : roomSlots->Data() + key;
                             *slot = 0;
                         }
                     }
@@ -552,7 +550,7 @@ void EC::ChunkManager::SetViewer(ChunkViewer *viewer)
         {
             f583 = false;
             f581 = true;
-            DAT_00C33C80 = 1;
+            g_chunkTeleportLoading = 1;
             f584 = false;
             f582 = g_clientExoApp->pausedFlag.Get();
             g_clientExoApp->SetPaused(true, false);
@@ -726,7 +724,7 @@ void EC::ChunkManager::Update()
         {
             f583 = false;
             f581 = true;
-            DAT_00C33C80 = 1;
+            g_chunkTeleportLoading = 1;
             f584 = false;
             f582 = g_clientExoApp->pausedFlag.Get();
             g_clientExoApp->SetPaused(true, false);
@@ -796,7 +794,7 @@ void EC::ChunkManager::Update()
         if (!pending)
         {
             f581 = false;
-            DAT_00C33C80 = 0;
+            g_chunkTeleportLoading = 0;
             if (f583)
             {
                 g_clientExoApp->guiSystem->CloseScene(0x21);

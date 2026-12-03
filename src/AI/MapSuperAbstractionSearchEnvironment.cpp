@@ -11,8 +11,6 @@
 #include "Pathfinding/MapAbstraction.h"
 #pragma intrinsic(_ReadWriteBarrier)
 
-extern float DAT_00C4C0D0;
-
 const float Pathfinding::Grid::s_defaultCellSize = 0.75f;
 
 #include "Pathfinding/SearchEnvironment.h"

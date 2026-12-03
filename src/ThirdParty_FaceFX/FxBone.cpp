@@ -11,7 +11,7 @@ namespace Face
 extern FxClass *DAT_00C4BDA4;
 FxObject *FUN_00A149D0();
 
-FxClass *DAT_00C4BDB4;
+FxClass *g_fxBoneClass;
 FxClass *CreateFxBoneClass();
 
 // FUNCTION: 0x00A148D0
@@ -57,18 +57,18 @@ FxClass *CreateFxBoneClass()
 // FUNCTION: 0x00A14B10
 FxClass *FxBone::vf00()
 {
-    FxClass *type = DAT_00C4BDB4;
+    FxClass *type = g_fxBoneClass;
     if (!type)
-        DAT_00C4BDB4 = type = CreateFxBoneClass();
+        g_fxBoneClass = type = CreateFxBoneClass();
     return type;
 }
 
 // FUNCTION: 0x00A14B30
 void FxBone::vf04()
 {
-    FxClass *type = DAT_00C4BDB4;
+    FxClass *type = g_fxBoneClass;
     if (!type)
-        DAT_00C4BDB4 = type = CreateFxBoneClass();
+        g_fxBoneClass = type = CreateFxBoneClass();
     type->GetCurrentVersion();
 }
 

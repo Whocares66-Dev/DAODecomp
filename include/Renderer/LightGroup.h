@@ -23,8 +23,8 @@ namespace Renderer
 class LightSlot;
 class ObjectNodeLightReference;
 } // namespace Renderer
-extern Renderer::LightSlot *DAT_00C1EF24; // the slot pointer operator[] returns
-                                          // for an index past the end
+extern Renderer::LightSlot *g_defaultLightSlot; // the slot pointer operator[] returns
+                                                // for an index past the end
 
 namespace Renderer
 {
@@ -54,7 +54,7 @@ class LightGroup
         {
             return slots.ElementAt(i);
         }
-        return DAT_00C1EF24;
+        return g_defaultLightSlot;
     }
 
     ECBase::ECDynArray<LightSlot *> slots; // +0x00

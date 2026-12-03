@@ -112,7 +112,7 @@ extern unsigned int g_inventoryFlags;
 extern const unsigned int DAT_00AF046C;
 extern const float DAT_00B0F268;
 extern const unsigned char DAT_00B59400;
-int DAT_00C36E90;
+int s_defaultWalkPatchSlot;
 
 namespace ECBase
 {
@@ -285,7 +285,7 @@ __forceinline bool GetWalkPatchModelName(C2DASource *table, unsigned short row, 
 __forceinline unsigned int &WalkPatchSlot(FixedArray<void *> &arr, unsigned int i)
 {
     if (i >= arr.count)
-        return *(unsigned int *)&DAT_00C36E90;
+        return *(unsigned int *)&s_defaultWalkPatchSlot;
     return ((unsigned int *)arr.data)[i];
 }
 
@@ -1118,7 +1118,7 @@ void CCPlaceable::ApplyWalkPatch(unsigned short param_1, int param_2)
             return;
         int *piVar2;
         if (idx >= walkPatches.count)
-            piVar2 = &DAT_00C36E90;
+            piVar2 = &s_defaultWalkPatchSlot;
         else
             piVar2 = (int *)walkPatches.data + idx;
         int *p = (int *)*piVar2;

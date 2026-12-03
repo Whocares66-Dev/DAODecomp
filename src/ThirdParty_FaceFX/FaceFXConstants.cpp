@@ -20,7 +20,7 @@ extern const float DAT_00B35794 = 1.175494351e-38f;
 extern const double DAT_00B57368 = 1.1754943508222875e-38;
 
 // The compiled face graph's node types (FxCompiledFaceGraphNode::GetCompiledNodeType 0x00A19AC0).
-extern const FxCompiledNodeType DAT_00B57BF0[9] = {
+extern const FxCompiledNodeType g_fxCompiledNodeTypes[9] = {
     {0, "FxCombinerNode", &FxCombinerNode::Create},
     {1, "FxDeltaNode", &FxDeltaNode::Create},
     {2, "FxCurrentTimeNode", &FxCurrentTimeNode::Create},

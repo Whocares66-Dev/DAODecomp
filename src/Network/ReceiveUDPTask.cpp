@@ -9,7 +9,7 @@
 #include "CNetLayer.h"
 #include "dao_x87.h"
 
-int DAT_00C4BE88;
+int g_udpNetworkHandle;
 
 // From src/Network/0x00A411F0_ReceiveUDPTask_ReceiveUDPTask.cpp
 // FUNCTION: 0x00A411F0
@@ -57,7 +57,7 @@ int ReceiveUDPTask::Execute(float timeBudget)
             if (ready > 0)
             {
                 ((RandomGenerator *)EngineServices::GetRandomGenerator())->AddTimingEntropy();
-                net->ReceiveDatagram(DAT_00C4BE88, udpSocket, 0, 1);
+                net->ReceiveDatagram(g_udpNetworkHandle, udpSocket, 0, 1);
             }
             tv.tv_usec -= DAO_FloatToInt((float)(receiveTimer->SinceUpdate() * 1000000.0));
         } while (ready > 0 && tv.tv_usec > 0);

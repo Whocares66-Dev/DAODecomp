@@ -13,8 +13,6 @@ typedef Graphics::MaterialObjectManager::Handle Handle;
 
 typedef WStringMap<Handle> MaterialMap;
 
-int DAT_00c3092c;
-
 extern const unsigned int DAT_00AF046C;
 
 class Resource;
@@ -62,7 +60,7 @@ void Graphics::MaterialObjectManager::GetMemoryFootprint(int *first, int *second
     *first = 0;
     *second = 0;
     *first += sizeof(*this);
-    *first += DAT_00c3092c * 2;
+    *first += s_defaultMaterialName.length() * sizeof(wchar_t);
     MaterialMap::Iterator i;
     for (materials.Begin(i); i.valid; materials.Next(i))
     {

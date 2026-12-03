@@ -11,16 +11,17 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxClass *DAT_00C4BD6C;
+extern FxClass *g_fxLinkFnClass;
 FxClass *CreateFxLinkFnClass();
 
-FxClass *DAT_00C4BD80;
+FxClass *g_fxCubicLinkFnClass;
 FxClass *CreateFxCubicLinkFnClass();
 
 // FUNCTION: 0x00A10400
 FxClass *CreateFxCubicLinkFnClass()
 {
-    return new FxClass("FxCubicLinkFn", 0, DAT_00C4BD6C ? DAT_00C4BD6C : (DAT_00C4BD6C = CreateFxLinkFnClass()),
+    return new FxClass("FxCubicLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
                        sizeof(FxCubicLinkFn), Stub::ReturnZero);
 }
 
@@ -32,18 +33,18 @@ FxCubicLinkFn::~FxCubicLinkFn()
 // FUNCTION: 0x00A11060
 FxClass *FxCubicLinkFn::vf00()
 {
-    FxClass *type = DAT_00C4BD80;
+    FxClass *type = g_fxCubicLinkFnClass;
     if (!type)
-        DAT_00C4BD80 = type = CreateFxCubicLinkFnClass();
+        g_fxCubicLinkFnClass = type = CreateFxCubicLinkFnClass();
     return type;
 }
 
 // FUNCTION: 0x00A11080
 void FxCubicLinkFn::vf04()
 {
-    FxClass *type = DAT_00C4BD80;
+    FxClass *type = g_fxCubicLinkFnClass;
     if (!type)
-        DAT_00C4BD80 = type = CreateFxCubicLinkFnClass();
+        g_fxCubicLinkFnClass = type = CreateFxCubicLinkFnClass();
     type->GetCurrentVersion();
 }
 

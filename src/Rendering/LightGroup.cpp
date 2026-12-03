@@ -22,7 +22,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-Renderer::LightSlot *DAT_00C1EF24;
+Renderer::LightSlot *g_defaultLightSlot;
 
 // FUNCTION: 0x0046AD40
 void Renderer::LightGroup::RemoveSlot(unsigned int index)
@@ -32,7 +32,7 @@ void Renderer::LightGroup::RemoveSlot(unsigned int index)
     if (index < slots.InlineSize())
         entry = &slots.ElementAt(index);
     else
-        entry = &DAT_00C1EF24;
+        entry = &g_defaultLightSlot;
     slot = *entry;
     delete slot;
     slots.RemoveAt(index);
@@ -53,7 +53,7 @@ int Renderer::LightGroup::AdvanceFades(unsigned char force)
         if ((unsigned int)i < size())
             p = (LightSlot **)&(*this)[i];
         else
-            p = &DAT_00C1EF24;
+            p = &g_defaultLightSlot;
         LightSlot *slot = *p;
         if (slot->light.target == 0)
         {

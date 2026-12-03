@@ -21,9 +21,7 @@ namespace XMLParser2
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
 }
 
-wchar_t *DAT_00C3190C;
-
-unsigned DAT_00C31920;
+ECBase::ECString s_defaultFontFace(L"Arial");
 
 // From
 // src/Rendering/0x0053C380_GraphicsStructures_Font_CreateMaterialInstance.cpp
@@ -172,21 +170,11 @@ GraphicsStructures::Font::Font(void *device, int sizeA_, int sizeB_)
     sizeA = sizeA_;
     sizeB = sizeB_;
     material = 0;
-    wchar_t *s = DAT_00C3190C;
-    if (DAT_00C31920 < 8)
-    {
-        s = (wchar_t *)&DAT_00C3190C;
-    }
-    glyphBatch = CreateGlyphBatch(owner, s, sizeA, sizeB);
+    glyphBatch = CreateGlyphBatch(owner, s_defaultFontFace.c_str(), sizeA, sizeB);
     CreateMaterialInstance(s_defaultMaterialName);
     LoadDefinition();
 }
 
 int GraphicsStructures::Font::s_defaultMaterialName[7];
-int GraphicsStructures::Font::s_defaultSemanticName[7];
-
 ECBase::ECString GraphicsStructures::Font::s_defaultDefinitionName(L"Arial12.fnt");
-
-// Globals the exe builds at start-up, named by address; no code of ours reads them yet.
-// A line marked "unit not proven" is placed only by its tu_map object range.
-ECBase::ECString DAT_00c31908(L"Arial");
+int GraphicsStructures::Font::s_defaultSemanticName[7];

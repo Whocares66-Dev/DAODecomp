@@ -52,7 +52,7 @@ template <> __forceinline FxArray<FxLinkFn *>::~FxArray()
 
 typedef OC3Ent::Face::FxArray<FxLinkFn *> FxLinkFnArray;
 
-FxLinkFnArray *DAT_00C4BD70;
+FxLinkFnArray *g_fxLinkFnRegistry;
 
 template <class T> __forceinline void FxSwapVal(T &a, T &b)
 {
@@ -80,22 +80,22 @@ template <class T> __forceinline void FxDestroy(T *p)
 
 extern FxClass *DAT_00C4BDA4;
 
-FxClass *DAT_00C4BD6C;
+FxClass *g_fxLinkFnClass;
 FxClass *CreateFxLinkFnClass();
 
 template <> __declspec(noalias) void FxArray<FxLinkFn *>::PushBack(FxLinkFn *const &);
 
-extern FxClass *DAT_00C4BD74;
-extern FxClass *DAT_00C4BD78;
-extern FxClass *DAT_00C4BD7C;
-extern FxClass *DAT_00C4BD80;
-extern FxClass *DAT_00C4BD84;
-extern FxClass *DAT_00C4BD88;
-extern FxClass *DAT_00C4BD8C;
-extern FxClass *DAT_00C4BD90;
-extern FxClass *DAT_00C4BD94;
-extern FxClass *DAT_00C4BD98;
-extern FxClass *DAT_00C4BD9C;
+extern FxClass *g_fxNullLinkFnClass;
+extern FxClass *g_fxLinearLinkFnClass;
+extern FxClass *g_fxQuadraticLinkFnClass;
+extern FxClass *g_fxCubicLinkFnClass;
+extern FxClass *g_fxSqrtLinkFnClass;
+extern FxClass *g_fxNegateLinkFnClass;
+extern FxClass *g_fxInverseLinkFnClass;
+extern FxClass *g_fxOneClampLinkFnClass;
+extern FxClass *g_fxConstantLinkFnClass;
+extern FxClass *g_fxCorrectiveLinkFnClass;
+extern FxClass *g_fxClampedLinearLinkFnClass;
 
 FxClass *CreateFxLinkFnClass();
 FxClass *CreateFxNullLinkFnClass();
@@ -115,7 +115,7 @@ static __forceinline void RegisterLinkFunction(FxLinkFn *p)
     if (p)
     {
         FindLinkFunction(p->name);
-        DAT_00C4BD70->PushBack(p);
+        g_fxLinkFnRegistry->PushBack(p);
     }
 }
 
@@ -136,14 +136,14 @@ void __fastcall DestroyLinkFunctionName(FxName *name)
 // FUNCTION: 0x00A101C0
 FxLinkFn *FindLinkFunction(const FxName &name)
 {
-    if (DAT_00C4BD70)
+    if (g_fxLinkFnRegistry)
     {
-        unsigned int count = DAT_00C4BD70->count;
+        unsigned int count = g_fxLinkFnRegistry->count;
         for (unsigned int i = 0; i < count; ++i)
         {
-            FxName &current = DAT_00C4BD70->data[i]->name;
+            FxName &current = g_fxLinkFnRegistry->data[i]->name;
             if (current == name)
-                return DAT_00C4BD70->data[i];
+                return g_fxLinkFnRegistry->data[i];
         }
     }
     return 0;
@@ -166,18 +166,18 @@ FxLinkFn::~FxLinkFn()
 // FUNCTION: 0x00A10D20
 FxClass *FxLinkFn::vf00()
 {
-    FxClass *type = DAT_00C4BD6C;
+    FxClass *type = g_fxLinkFnClass;
     if (!type)
-        DAT_00C4BD6C = type = CreateFxLinkFnClass();
+        g_fxLinkFnClass = type = CreateFxLinkFnClass();
     return type;
 }
 
 // FUNCTION: 0x00A10D40
 void FxLinkFn::vf04()
 {
-    FxClass *type = DAT_00C4BD6C;
+    FxClass *type = g_fxLinkFnClass;
     if (!type)
-        DAT_00C4BD6C = type = CreateFxLinkFnClass();
+        g_fxLinkFnClass = type = CreateFxLinkFnClass();
     type->GetCurrentVersion();
 }
 
@@ -219,47 +219,47 @@ FxLinkFn::FxLinkFn() : unk20(0)
 // FUNCTION: 0x00A12450
 void FUN_00A12450()
 {
-    if (!DAT_00C4BD70)
+    if (!g_fxLinkFnRegistry)
     {
-        if (!DAT_00C4BD6C)
-            DAT_00C4BD6C = CreateFxLinkFnClass();
-        DAT_00C4BD70 = static_cast<FxLinkFnArray *>(FxAlloc(sizeof(FxLinkFnArray)));
-        new (DAT_00C4BD70, LinkRegistryPlacement()) FxArray<FxLinkFn *>(0u);
-        DAT_00C4BD70->Reserve(12);
+        if (!g_fxLinkFnClass)
+            g_fxLinkFnClass = CreateFxLinkFnClass();
+        g_fxLinkFnRegistry = static_cast<FxLinkFnArray *>(FxAlloc(sizeof(FxLinkFnArray)));
+        new (g_fxLinkFnRegistry, LinkRegistryPlacement()) FxArray<FxLinkFn *>(0u);
+        g_fxLinkFnRegistry->Reserve(12);
 
-        if (!DAT_00C4BD74)
-            DAT_00C4BD74 = CreateFxNullLinkFnClass();
-        if (!DAT_00C4BD78)
-            DAT_00C4BD78 = CreateFxLinearLinkFnClass();
+        if (!g_fxNullLinkFnClass)
+            g_fxNullLinkFnClass = CreateFxNullLinkFnClass();
+        if (!g_fxLinearLinkFnClass)
+            g_fxLinearLinkFnClass = CreateFxLinearLinkFnClass();
         RegisterLinkFunction(new FxLinearLinkFn());
-        if (!DAT_00C4BD7C)
-            DAT_00C4BD7C = CreateFxQuadraticLinkFnClass();
+        if (!g_fxQuadraticLinkFnClass)
+            g_fxQuadraticLinkFnClass = CreateFxQuadraticLinkFnClass();
         RegisterLinkFunction(new FxQuadraticLinkFn());
-        if (!DAT_00C4BD80)
-            DAT_00C4BD80 = CreateFxCubicLinkFnClass();
+        if (!g_fxCubicLinkFnClass)
+            g_fxCubicLinkFnClass = CreateFxCubicLinkFnClass();
         RegisterLinkFunction(new FxCubicLinkFn());
-        if (!DAT_00C4BD84)
-            DAT_00C4BD84 = CreateFxSqrtLinkFnClass();
+        if (!g_fxSqrtLinkFnClass)
+            g_fxSqrtLinkFnClass = CreateFxSqrtLinkFnClass();
         RegisterLinkFunction(new FxSqrtLinkFn());
-        if (!DAT_00C4BD88)
-            DAT_00C4BD88 = CreateFxNegateLinkFnClass();
+        if (!g_fxNegateLinkFnClass)
+            g_fxNegateLinkFnClass = CreateFxNegateLinkFnClass();
         RegisterLinkFunction(new FxNegateLinkFn());
-        if (!DAT_00C4BD8C)
-            DAT_00C4BD8C = CreateFxInverseLinkFnClass();
+        if (!g_fxInverseLinkFnClass)
+            g_fxInverseLinkFnClass = CreateFxInverseLinkFnClass();
         RegisterLinkFunction(new FxInverseLinkFn());
-        if (!DAT_00C4BD90)
-            DAT_00C4BD90 = CreateFxOneClampLinkFnClass();
+        if (!g_fxOneClampLinkFnClass)
+            g_fxOneClampLinkFnClass = CreateFxOneClampLinkFnClass();
         RegisterLinkFunction(new FxOneClampLinkFn());
-        if (!DAT_00C4BD94)
-            DAT_00C4BD94 = CreateFxConstantLinkFnClass();
+        if (!g_fxConstantLinkFnClass)
+            g_fxConstantLinkFnClass = CreateFxConstantLinkFnClass();
         RegisterLinkFunction(new FxConstantLinkFn());
-        if (!DAT_00C4BD98)
-            DAT_00C4BD98 = CreateFxCorrectiveLinkFnClass();
+        if (!g_fxCorrectiveLinkFnClass)
+            g_fxCorrectiveLinkFnClass = CreateFxCorrectiveLinkFnClass();
         RegisterLinkFunction(new FxCorrectiveLinkFn());
         RegisterLinkFunction(new FxNullLinkFn("custom"));
         RegisterLinkFunction(new FxNullLinkFn("perlin noise"));
-        if (!DAT_00C4BD9C)
-            DAT_00C4BD9C = CreateFxClampedLinearLinkFnClass();
+        if (!g_fxClampedLinearLinkFnClass)
+            g_fxClampedLinearLinkFnClass = CreateFxClampedLinearLinkFnClass();
         RegisterLinkFunction(new FxClampedLinearLinkFn());
     }
 }
@@ -267,21 +267,21 @@ void FUN_00A12450()
 // FUNCTION: 0x00A12960
 void FUN_00A12960()
 {
-    if (DAT_00C4BD70)
+    if (g_fxLinkFnRegistry)
     {
-        unsigned int num = DAT_00C4BD70->count;
+        unsigned int num = g_fxLinkFnRegistry->count;
         for (unsigned int i = 0; i < num; ++i)
         {
-            FxLinkFn *obj = DAT_00C4BD70->data[i];
+            FxLinkFn *obj = g_fxLinkFnRegistry->data[i];
             if (obj)
             {
                 delete obj;
             }
         }
-        FxClearArray(*DAT_00C4BD70);
-        FxDestroy(DAT_00C4BD70);
-        OC3Ent::Face::FxFree(DAT_00C4BD70, sizeof(FxLinkFnArray));
-        DAT_00C4BD70 = 0;
+        FxClearArray(*g_fxLinkFnRegistry);
+        FxDestroy(g_fxLinkFnRegistry);
+        OC3Ent::Face::FxFree(g_fxLinkFnRegistry, sizeof(FxLinkFnArray));
+        g_fxLinkFnRegistry = 0;
     }
 }
 

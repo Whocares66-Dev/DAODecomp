@@ -95,7 +95,7 @@ namespace DirtySDK
 
 namespace DirtySDK
 {
-extern char DAT_00C1E608;
+extern char g_socketInAddrBuf[20];
 }
 
 namespace Physics

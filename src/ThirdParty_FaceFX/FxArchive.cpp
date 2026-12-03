@@ -39,7 +39,7 @@ unsigned int FUN_00A09F80();
 FxString FUN_00A09F90();
 FxString FUN_00A09FC0();
 
-FxArray<FxArchive *> *DAT_00C4BD64;
+FxArray<FxArchive *> *g_fxArchiveRegistry;
 
 static __forceinline void DestroyArchiveRegistry(FxArray<FxArchive *> *registry)
 {
@@ -552,10 +552,10 @@ void FxArchive::NameDirectory::InternNames()
 // FUNCTION: 0x00A0E830
 void FUN_00A0E830()
 {
-    if (!DAT_00C4BD64)
+    if (!g_fxArchiveRegistry)
     {
-        DAT_00C4BD64 = static_cast<FxArray<FxArchive *> *>(FxAlloc(sizeof(*DAT_00C4BD64)));
-        new (DAT_00C4BD64, ArchivePlacement()) FxArray<FxArchive *>(0);
+        g_fxArchiveRegistry = static_cast<FxArray<FxArchive *> *>(FxAlloc(sizeof(*g_fxArchiveRegistry)));
+        new (g_fxArchiveRegistry, ArchivePlacement()) FxArray<FxArchive *>(0);
     }
 }
 
@@ -1135,7 +1135,7 @@ FxArchive::~FxArchive()
 // FUNCTION: 0x00A0FDB0
 void FUN_00A0FDB0(bool destroy)
 {
-    FxArray<FxArchive *> *a = DAT_00C4BD64;
+    FxArray<FxArchive *> *a = g_fxArchiveRegistry;
     if (a)
     {
         unsigned count = a->count;
@@ -1147,8 +1147,8 @@ void FUN_00A0FDB0(bool destroy)
                 p->DiscardObjects(destroy);
                 p->Close();
                 OC3Ent::Face::FxFree(p, sizeof(*p));
-                ((FxArchive * *volatile &)DAT_00C4BD64->data)[i] = 0;
-                a = DAT_00C4BD64;
+                ((FxArchive * *volatile &)g_fxArchiveRegistry->data)[i] = 0;
+                a = g_fxArchiveRegistry;
             }
         }
         FxArchive **p = (FxArchive * *volatile &)a->data;
@@ -1164,9 +1164,9 @@ void FUN_00A0FDB0(bool destroy)
 void FUN_00A0FE40()
 {
     FUN_00A0FDB0(false);
-    DestroyArchiveRegistry(DAT_00C4BD64);
-    FxFree(DAT_00C4BD64, sizeof(*DAT_00C4BD64));
-    DAT_00C4BD64 = 0;
+    DestroyArchiveRegistry(g_fxArchiveRegistry);
+    FxFree(g_fxArchiveRegistry, sizeof(*g_fxArchiveRegistry));
+    g_fxArchiveRegistry = 0;
 }
 
 // FUNCTION: 0x00A19920

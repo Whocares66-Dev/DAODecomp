@@ -7,10 +7,10 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxClass *DAT_00C4BDC0;
+extern FxClass *g_fxGenericTargetNodeClass;
 FxObject *FUN_00A18390();
 
-FxClass *DAT_00C4BDDC;
+FxClass *g_fxEmotionsWeightNodeClass;
 FxClass *CreateFxEmotionsWeightNodeClass();
 
 // FUNCTION: 0x00A180B0
@@ -65,25 +65,27 @@ FxObject *FUN_00A18390()
 FxClass *CreateFxEmotionsWeightNodeClass()
 {
     return new FxClass("FxEmotionsWeightNode", 0,
-                       DAT_00C4BDC0 ? DAT_00C4BDC0 : (DAT_00C4BDC0 = FxGenericTargetNode::ConstructClassDesc()),
+                       g_fxGenericTargetNodeClass
+                           ? g_fxGenericTargetNodeClass
+                           : (g_fxGenericTargetNodeClass = FxGenericTargetNode::ConstructClassDesc()),
                        sizeof(FxEmotionsWeightNode), FUN_00A18390);
 }
 
 // FUNCTION: 0x00A18490
 FxClass *FxEmotionsWeightNode::vf00()
 {
-    FxClass *type = DAT_00C4BDDC;
+    FxClass *type = g_fxEmotionsWeightNodeClass;
     if (!type)
-        DAT_00C4BDDC = type = CreateFxEmotionsWeightNodeClass();
+        g_fxEmotionsWeightNodeClass = type = CreateFxEmotionsWeightNodeClass();
     return type;
 }
 
 // FUNCTION: 0x00A184B0
 void FxEmotionsWeightNode::vf04()
 {
-    FxClass *type = DAT_00C4BDDC;
+    FxClass *type = g_fxEmotionsWeightNodeClass;
     if (!type)
-        DAT_00C4BDDC = type = CreateFxEmotionsWeightNodeClass();
+        g_fxEmotionsWeightNodeClass = type = CreateFxEmotionsWeightNodeClass();
     type->GetCurrentVersion();
 }
 

@@ -116,5 +116,3 @@ int ScaleformOwner::FUN_0094D400(void *p)
         return 0;
     return unk24->f5c()->FUN_00934930(p, 0);
 }
-
-float DAT_00AE752C = 100.0f;

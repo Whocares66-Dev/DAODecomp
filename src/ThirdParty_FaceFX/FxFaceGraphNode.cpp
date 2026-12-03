@@ -43,7 +43,7 @@ template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray()
 
 extern FxClass *DAT_00C4BDA4;
 
-FxClass *DAT_00C4BDB0;
+FxClass *g_fxFaceGraphNodeClass;
 
 // Serializes a node pointer using its archive index and type name.
 // FUNCTION: 0x00A11620
@@ -430,18 +430,18 @@ FxFaceGraphNode::~FxFaceGraphNode()
 // FUNCTION: 0x00A14710
 FxClass *FxFaceGraphNode::vf00()
 {
-    FxClass *type = DAT_00C4BDB0;
+    FxClass *type = g_fxFaceGraphNodeClass;
     if (!type)
-        DAT_00C4BDB0 = type = FxFaceGraphNode::ConstructClassDesc();
+        g_fxFaceGraphNodeClass = type = FxFaceGraphNode::ConstructClassDesc();
     return type;
 }
 
 // FUNCTION: 0x00A14730
 void FxFaceGraphNode::vf04()
 {
-    FxClass *type = DAT_00C4BDB0;
+    FxClass *type = g_fxFaceGraphNodeClass;
     if (!type)
-        DAT_00C4BDB0 = type = FxFaceGraphNode::ConstructClassDesc();
+        g_fxFaceGraphNodeClass = type = FxFaceGraphNode::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

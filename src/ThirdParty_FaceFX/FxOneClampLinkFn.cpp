@@ -11,16 +11,17 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxClass *DAT_00C4BD6C;
+extern FxClass *g_fxLinkFnClass;
 FxClass *CreateFxLinkFnClass();
 
-FxClass *DAT_00C4BD90;
+FxClass *g_fxOneClampLinkFnClass;
 FxClass *CreateFxOneClampLinkFnClass();
 
 // FUNCTION: 0x00A10640
 FxClass *CreateFxOneClampLinkFnClass()
 {
-    return new FxClass("FxOneClampLinkFn", 0, DAT_00C4BD6C ? DAT_00C4BD6C : (DAT_00C4BD6C = CreateFxLinkFnClass()),
+    return new FxClass("FxOneClampLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
                        sizeof(FxOneClampLinkFn), Stub::ReturnZero);
 }
 
@@ -32,18 +33,18 @@ FxOneClampLinkFn::~FxOneClampLinkFn()
 // FUNCTION: 0x00A113A0
 FxClass *FxOneClampLinkFn::vf00()
 {
-    FxClass *type = DAT_00C4BD90;
+    FxClass *type = g_fxOneClampLinkFnClass;
     if (!type)
-        DAT_00C4BD90 = type = CreateFxOneClampLinkFnClass();
+        g_fxOneClampLinkFnClass = type = CreateFxOneClampLinkFnClass();
     return type;
 }
 
 // FUNCTION: 0x00A113C0
 void FxOneClampLinkFn::vf04()
 {
-    FxClass *type = DAT_00C4BD90;
+    FxClass *type = g_fxOneClampLinkFnClass;
     if (!type)
-        DAT_00C4BD90 = type = CreateFxOneClampLinkFnClass();
+        g_fxOneClampLinkFnClass = type = CreateFxOneClampLinkFnClass();
     type->GetCurrentVersion();
 }
 

@@ -8,6 +8,10 @@ extern const unsigned long long g_gasNumberPosInfBits = 0x8000000000000000ULL;
 extern const unsigned long long g_gasNumberNegZeroBits = 0ULL;
 extern const int g_gasDateDaysPerMonth[2][12] = {31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365,
                                                  31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335, 366};
+extern const double g_gfxDefaultScale = -1.0;
+extern const float g_gfxDefaultCurveError = 100.0f;
+extern const float g_gfxDefaultStrokerAAWidth = 1.2f;
+extern const int g_gfxDisplayStateTypes[5] = {1, 21, 12, 17, 4};
 
 #include "GFxFontPackParams.h"
 

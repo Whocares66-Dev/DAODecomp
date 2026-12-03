@@ -299,10 +299,6 @@ inline void *operator new(size_t, Math::VectorUA4f *destination) throw()
     return destination;
 }
 
-extern float DAT_00BF8468[24];
-
-extern unsigned short DAT_00BF84C8[36];
-
 Math::VectorUA4f g_primitiveColor(Math::VectorUA4f::Uninitialized);
 
 extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveBoxMesh;
@@ -323,7 +319,7 @@ extern Graphics::RenderStream *g_primitiveSphereIndexBuffer;
 
 extern Graphics::RenderStream *g_primitiveBoxIndexBuffer;
 
-extern int DAT_00c31aa8;
+extern int g_primitiveDebugScene;
 
 extern bool g_primitiveMaterialText;
 

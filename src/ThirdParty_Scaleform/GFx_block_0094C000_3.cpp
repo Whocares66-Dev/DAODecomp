@@ -2,7 +2,7 @@
 #include "GRenderer.h" // verified class header (tools/adopt.py)
 #include "gfx/GMatrix2D.h"
 
-extern float DAT_00AE752C;
+extern const float g_gfxDefaultCurveError;
 // Forwards the four arguments with a fixed scale value.
 
 struct AnonymousThis

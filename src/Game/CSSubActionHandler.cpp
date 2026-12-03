@@ -99,8 +99,6 @@ int __fastcall ControlledCreatureId(CCParty *party);
 
 extern CRules *g_rules;
 extern const float DAT_00B21168;
-float DAT_00c0f6bc = 4.0f;
-float DAT_00c0f6c0 = 1.5f;
 
 inline CSubActionController::~CSubActionController()
 {
@@ -1920,10 +1918,12 @@ bool CSSubActionHandler::ApproachGoalMoved(CCCreature *creature, CDataArrays *su
     float diff = dist - stop;
     if (DAT_00B21168 < diff)
     {
+        static float s_approachRepathNearRange = 4.0f;
+        static float s_approachRepathFarTolerance = 1.5f;
         float tol = 0.0f;
-        if (DAT_00c0f6bc < diff)
+        if (s_approachRepathNearRange < diff)
         {
-            tol = DAT_00c0f6c0;
+            tol = s_approachRepathFarTolerance;
         }
         bool ok = SubActions::WithinBand(&local, subAction->GetVector(0), tol, 0.0f) != 0;
         if (!ok)

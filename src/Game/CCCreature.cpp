@@ -427,8 +427,6 @@ static __forceinline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&even
 }
 
 extern int g_timeBeforeDecay;
-int DAT_00C35530;
-int DAT_00C35534;
 
 class CreaturePool;
 
@@ -1914,8 +1912,8 @@ Physics::PhysicsActor *CCCreature::FindCoarseSelectionActor()
                     Physics::PhysicsObject *physicsObject = object->physicsObject;
                     if (physicsObject != 0)
                     {
-                        return static_cast<Physics::PhysicsActor *>(physicsObject->FindActorByName(
-                            s_coarseSelectionActorName));
+                        return static_cast<Physics::PhysicsActor *>(
+                            physicsObject->FindActorByName(s_coarseSelectionActorName));
                     }
                 }
             }
@@ -9842,11 +9840,7 @@ void CCCreature::UpdateCorpseDecay(int dtMs)
     if (!CanCorpseDecay())
         return;
 
-    int count;
-    if (DAT_00C35530 == 0)
-        count = 0;
-    else
-        count = (DAT_00C35534 - DAT_00C35530) >> 2;
+    int count = (int)s_pendingCorpseIds.size();
     unsigned int limit = CClientOptions::GetCorpseLimit();
     if ((unsigned int)count > (unsigned int)limit)
         SetDecayDelay(0);

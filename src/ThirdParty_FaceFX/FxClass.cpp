@@ -41,7 +41,7 @@ static __forceinline void DestroyClassArray(FxArray<FxClass *> *array)
     }
 }
 
-FxArray<FxClass *> *DAT_00C4BD60;
+FxArray<FxClass *> *g_fxClassRegistry;
 
 static __forceinline bool SameClassName(FxName &a, const FxName &b)
 {
@@ -81,13 +81,13 @@ bool FxClass::FUN_00A0DBA0(const FxClass *ancestor) const
 // FUNCTION: 0x00A0DBC0
 FxClass *FUN_00A0DBC0(const FxName &name)
 {
-    if (DAT_00C4BD60)
+    if (g_fxClassRegistry)
     {
-        unsigned int count = DAT_00C4BD60->count;
+        unsigned int count = g_fxClassRegistry->count;
         for (unsigned int i = 0; i < count; ++i)
         {
-            if (SameClassName(DAT_00C4BD60->data[i]->name, name))
-                return DAT_00C4BD60->data[i];
+            if (SameClassName(g_fxClassRegistry->data[i]->name, name))
+                return g_fxClassRegistry->data[i];
         }
     }
     return 0;
@@ -107,44 +107,44 @@ FxClass::FxClass(const char *className, unsigned short classVersion, FxClass *pa
     FUN_00A0DBC0(className);
     if (base)
         ++base->numChildren;
-    DAT_00C4BD60->PushBack(this);
+    g_fxClassRegistry->PushBack(this);
 }
 
 // FUNCTION: 0x00A0DD00
 void FUN_00A0DD00()
 {
-    if (!DAT_00C4BD60)
+    if (!g_fxClassRegistry)
     {
-        DAT_00C4BD60 = static_cast<FxArray<FxClass *> *>(FxAlloc(sizeof(*DAT_00C4BD60)));
-        new (DAT_00C4BD60, ClassRegistryPlacement()) FxArray<FxClass *>(0);
-        DAT_00C4BD60->Reserve(64);
+        g_fxClassRegistry = static_cast<FxArray<FxClass *> *>(FxAlloc(sizeof(*g_fxClassRegistry)));
+        new (g_fxClassRegistry, ClassRegistryPlacement()) FxArray<FxClass *>(0);
+        g_fxClassRegistry->Reserve(64);
     }
 }
 
 // FUNCTION: 0x00A0DD80
 void FUN_00A0DD80()
 {
-    if (DAT_00C4BD60)
+    if (g_fxClassRegistry)
     {
-        unsigned int count = DAT_00C4BD60->count;
+        unsigned int count = g_fxClassRegistry->count;
         for (unsigned int i = 0; i < count; ++i)
         {
-            FxClass **slot = &DAT_00C4BD60->data[i];
+            FxClass **slot = &g_fxClassRegistry->data[i];
             if (*slot)
                 (*slot)->~FxClass();
             FxFree(*slot, sizeof(FxClass));
             *slot = 0;
         }
-        FxArray<FxClass *> *array = DAT_00C4BD60;
+        FxArray<FxClass *> *array = g_fxClassRegistry;
         FxClass **data = (FxClass * *volatile &)array->data;
         (FxClass * *volatile &)array->data = 0;
         unsigned int capacity = (volatile unsigned int &)array->capacity;
         array->capacity = 0;
         (volatile unsigned int &)array->count = 0;
         FxFree(data, capacity * sizeof(*data));
-        DestroyClassArray(DAT_00C4BD60);
-        FxFree(DAT_00C4BD60, sizeof(*DAT_00C4BD60));
-        DAT_00C4BD60 = 0;
+        DestroyClassArray(g_fxClassRegistry);
+        FxFree(g_fxClassRegistry, sizeof(*g_fxClassRegistry));
+        g_fxClassRegistry = 0;
     }
 }
 

@@ -42,11 +42,6 @@ inline void *operator new(size_t, Math::VectorUA4f *destination) throw()
     return destination;
 }
 
-float DAT_00BF8468[24] = {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
-                          1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f};
-unsigned short DAT_00BF84C8[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
-                                   2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
-
 extern Math::VectorUA4f g_primitiveColor;
 
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveBoxMesh(0);
@@ -58,7 +53,7 @@ Graphics::RenderStream *g_primitiveSphereVertexBuffer;
 Graphics::RenderStream *g_primitiveBoxVertexBuffer;
 Graphics::RenderStream *g_primitiveSphereIndexBuffer;
 Graphics::RenderStream *g_primitiveBoxIndexBuffer;
-int DAT_00c31aa8;
+int g_primitiveDebugScene;
 
 bool g_primitiveMaterialText;
 float g_primitiveAlpha;
@@ -547,7 +542,7 @@ void __cdecl ShutdownPrimitives()
         drv->DestroyStream(g_primitiveBoxIndexBuffer);
         g_primitiveBoxIndexBuffer = 0;
     }
-    DAT_00c31aa8 = 0;
+    g_primitiveDebugScene = 0;
 }
 
 // FUNCTION: 0x00556D50
@@ -954,7 +949,11 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreatePrimitiveMesh(in
 // FUNCTION: 0x00558AF0
 Multithreading::SynchSafePointer<ObjectBlueprint> CreateBoxMesh()
 {
-    return CreatePrimitiveMesh(0, DAT_00BF8468, 8, DAT_00BF84C8, 36);
+    static float s_boxVertices[24] = {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+                                      1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f};
+    static unsigned short s_boxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
+                                              2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
+    return CreatePrimitiveMesh(0, s_boxVertices, 8, s_boxIndices, 36);
 }
 
 #pragma optimize("y", off)
@@ -1099,7 +1098,7 @@ void __cdecl InitializePrimitives(Graphics::GraphicsDriver *device, int a, int s
     g_primitiveMaterialText = 0;
     g_primitiveMaterialNoD = 1;
     g_primitiveMaterialW = 0;
-    DAT_00c31aa8 = a;
+    g_primitiveDebugScene = a;
 }
 
 // FUNCTION: 0x00559260

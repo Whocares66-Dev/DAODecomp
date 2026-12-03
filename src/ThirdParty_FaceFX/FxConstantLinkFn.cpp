@@ -11,16 +11,17 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxClass *DAT_00C4BD6C;
+extern FxClass *g_fxLinkFnClass;
 FxClass *CreateFxLinkFnClass();
 
-FxClass *DAT_00C4BD94;
+FxClass *g_fxConstantLinkFnClass;
 FxClass *CreateFxConstantLinkFnClass();
 
 // FUNCTION: 0x00A106D0
 FxClass *CreateFxConstantLinkFnClass()
 {
-    return new FxClass("FxConstantLinkFn", 0, DAT_00C4BD6C ? DAT_00C4BD6C : (DAT_00C4BD6C = CreateFxLinkFnClass()),
+    return new FxClass("FxConstantLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
                        sizeof(FxConstantLinkFn), Stub::ReturnZero);
 }
 
@@ -32,18 +33,18 @@ FxConstantLinkFn::~FxConstantLinkFn()
 // FUNCTION: 0x00A11460
 FxClass *FxConstantLinkFn::vf00()
 {
-    FxClass *type = DAT_00C4BD94;
+    FxClass *type = g_fxConstantLinkFnClass;
     if (!type)
-        DAT_00C4BD94 = type = CreateFxConstantLinkFnClass();
+        g_fxConstantLinkFnClass = type = CreateFxConstantLinkFnClass();
     return type;
 }
 
 // FUNCTION: 0x00A11480
 void FxConstantLinkFn::vf04()
 {
-    FxClass *type = DAT_00C4BD94;
+    FxClass *type = g_fxConstantLinkFnClass;
     if (!type)
-        DAT_00C4BD94 = type = CreateFxConstantLinkFnClass();
+        g_fxConstantLinkFnClass = type = CreateFxConstantLinkFnClass();
     type->GetCurrentVersion();
 }
 

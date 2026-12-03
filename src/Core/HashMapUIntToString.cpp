@@ -192,7 +192,7 @@ static __forceinline void SetGameLogFile(const ECBase::ECString &name)
     static_cast<ECLog *>(EngineServices::GetLog())->SetLogFile(&name, 4, 65000);
 }
 
-extern unsigned char DAT_00C1D078;
+extern unsigned char g_eclipseStartupFlag;
 
 extern unsigned char g_removeQueuedSceneObjectsEnabled;
 

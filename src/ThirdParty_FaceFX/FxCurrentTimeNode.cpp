@@ -7,9 +7,9 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxClass *DAT_00C4BDB0;
+extern FxClass *g_fxFaceGraphNodeClass;
 
-FxClass *DAT_00C4BDE0;
+FxClass *g_fxCurrentTimeNodeClass;
 FxClass *CreateFxCurrentTimeNodeClass();
 
 // FUNCTION: 0x00A184D0
@@ -37,25 +37,26 @@ FxObject *FxCurrentTimeNode::Create()
 FxClass *CreateFxCurrentTimeNodeClass()
 {
     return new FxClass("FxCurrentTimeNode", 0,
-                       DAT_00C4BDB0 ? DAT_00C4BDB0 : (DAT_00C4BDB0 = FxFaceGraphNode::ConstructClassDesc()),
+                       g_fxFaceGraphNodeClass ? g_fxFaceGraphNodeClass
+                                              : (g_fxFaceGraphNodeClass = FxFaceGraphNode::ConstructClassDesc()),
                        sizeof(FxCurrentTimeNode), FxCurrentTimeNode::Create);
 }
 
 // FUNCTION: 0x00A18690
 FxClass *FxCurrentTimeNode::vf00()
 {
-    FxClass *type = DAT_00C4BDE0;
+    FxClass *type = g_fxCurrentTimeNodeClass;
     if (!type)
-        DAT_00C4BDE0 = type = CreateFxCurrentTimeNodeClass();
+        g_fxCurrentTimeNodeClass = type = CreateFxCurrentTimeNodeClass();
     return type;
 }
 
 // FUNCTION: 0x00A186B0
 void FxCurrentTimeNode::vf04()
 {
-    FxClass *type = DAT_00C4BDE0;
+    FxClass *type = g_fxCurrentTimeNodeClass;
     if (!type)
-        DAT_00C4BDE0 = type = CreateFxCurrentTimeNodeClass();
+        g_fxCurrentTimeNodeClass = type = CreateFxCurrentTimeNodeClass();
     type->GetCurrentVersion();
 }
 

@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GFxRenderConfig.h"
-extern float DAT_00AE7540;
+extern const float g_gfxDefaultStrokerAAWidth;
 // FUNCTION: 0x0090E5F0
 GFxRenderConfig::GFxRenderConfig() : GFxState(GFxState::State_RenderConfig), MaxCurvePixelError(1.0f)
 {
@@ -13,7 +13,7 @@ GFxRenderConfig::GFxRenderConfig() : GFxState(GFxState::State_RenderConfig), Max
 GFxRenderConfig::GFxRenderConfig(UInt a, UInt b, UInt c)
     : GFxState(GFxState::State_RenderConfig), MaxCurvePixelError(1.0f)
 {
-    StrokerAAWidth = DAT_00AE7540;
+    StrokerAAWidth = g_gfxDefaultStrokerAAWidth;
     RenderFlags = a;
     RendererCapBits = b;
     RendererVtxFmts = c;
@@ -35,5 +35,3 @@ void GFxRenderConfig::SetRenderer(GRenderer *r)
         RendererVtxFmts = 0;
     }
 }
-
-float DAT_00AE7540 = 1.2f;

@@ -9,7 +9,7 @@ namespace Face
 extern FxClass *DAT_00C4BDA0;
 FxObject *CreateFxRefObject();
 
-FxClass *DAT_00C4BDD4;
+FxClass *g_fxRefObjectClass;
 
 // FUNCTION: 0x00A17C00
 inline FxRefObject::FxRefObject() : unk4(0)
@@ -39,18 +39,18 @@ FxClass *FxRefObject::ConstructClassDesc()
 // FUNCTION: 0x00A17D70
 FxClass *FxRefObject::vf00()
 {
-    FxClass *type = DAT_00C4BDD4;
+    FxClass *type = g_fxRefObjectClass;
     if (!type)
-        DAT_00C4BDD4 = type = FxRefObject::ConstructClassDesc();
+        g_fxRefObjectClass = type = FxRefObject::ConstructClassDesc();
     return type;
 }
 
 // FUNCTION: 0x00A17D90
 void FxRefObject::vf04()
 {
-    FxClass *type = DAT_00C4BDD4;
+    FxClass *type = g_fxRefObjectClass;
     if (!type)
-        DAT_00C4BDD4 = type = FxRefObject::ConstructClassDesc();
+        g_fxRefObjectClass = type = FxRefObject::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

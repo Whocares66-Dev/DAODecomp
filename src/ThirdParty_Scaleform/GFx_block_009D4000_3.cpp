@@ -59,7 +59,7 @@ struct Loader
     virtual void f3();
     virtual void load(Resource **, const int *, int);
 };
-extern int DAT_00B550C4;
+extern const int g_gfxDisplayStateTypes[5];
 struct Matrix
 {
     float v[6];
@@ -236,7 +236,7 @@ void FUN_009D5D20(PointRun *run, float *minX, float *minY, float *maxX, float *m
 void Context::FUN_009D68A0(Loader *loader, Resource *r, int x, float y, const Matrix *m)
 {
     Resource *p[5] = {0, 0, 0, 0, 0};
-    loader->load(p, &DAT_00B550C4, 5);
+    loader->load(p, g_gfxDisplayStateTypes, 5);
     Resource *q = p[0];
     if (a)
         a->unk8->release(a, 0);
@@ -303,5 +303,3 @@ void FUN_009D78C0::Set(unsigned index, unsigned short value)
     if (index < size)
         chunks[index >> 6][index & 0x3f].value = value;
 }
-
-int DAT_00B550C4 = 1;

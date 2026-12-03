@@ -7,7 +7,7 @@
 #include "gfx/GMath2D.h"
 #include <string.h>
 
-extern float DAT_00AE752C;
+extern const float g_gfxDefaultCurveError;
 
 static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 seedArg = 5381)
 {
@@ -206,7 +206,7 @@ const UByte *GFxShapeNoStyles::vf16() const
 // FUNCTION: 0x0094C3F0
 void GFxShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g) const
 {
-    FUN_0094A640(mesh, tolerance, ctx, s9g, DAT_00AE752C);
+    FUN_0094A640(mesh, tolerance, ctx, s9g, g_gfxDefaultCurveError);
 }
 
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS

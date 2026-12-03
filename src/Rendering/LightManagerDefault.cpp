@@ -503,7 +503,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-extern Renderer::LightSlot *DAT_00C1EF24;
+extern Renderer::LightSlot *g_defaultLightSlot;
 
 #include "Quaternion.h"
 
@@ -745,7 +745,7 @@ Renderer::LightSlot *Renderer::LightGroup::SlotAt(unsigned int index)
     if (index < slots.InlineSize())
         slot = &slots.ElementAt(index);
     else
-        slot = &DAT_00C1EF24;
+        slot = &g_defaultLightSlot;
     return *slot;
 }
 
@@ -1059,15 +1059,15 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
             // first, as in the exe.
             if (group->size() > i)
             {
-                LightSlot *p = DAT_00C1EF24;  // HACK(0x00463E40): dead block, see above
-                int a = p[0].fadeState;       // HACK(0x00463E40): dead block
-                int b = p[1].fadeState;       // HACK(0x00463E40): dead block
-                p[0].fadeState = chosenCount; // HACK(0x00463E40): dead block
-                p[1].fadeState = chosenCount; // HACK(0x00463E40): dead block
-                p[2].fadeState = a;           // HACK(0x00463E40): dead block
-                p[3].fadeState = b;           // HACK(0x00463E40): dead block
+                LightSlot *p = g_defaultLightSlot; // HACK(0x00463E40): dead block, see above
+                int a = p[0].fadeState;            // HACK(0x00463E40): dead block
+                int b = p[1].fadeState;            // HACK(0x00463E40): dead block
+                p[0].fadeState = chosenCount;      // HACK(0x00463E40): dead block
+                p[1].fadeState = chosenCount;      // HACK(0x00463E40): dead block
+                p[2].fadeState = a;                // HACK(0x00463E40): dead block
+                p[3].fadeState = b;                // HACK(0x00463E40): dead block
             }
-            ref = &DAT_00C1EF24;
+            ref = &g_defaultLightSlot;
         }
         (*ref)->chosen = false;
     }
@@ -1088,22 +1088,22 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
                 // (memory compares on `slots`, as in the exe).
                 if (group->size() > i)
                 {
-                    LightSlot *p = DAT_00C1EF24; // HACK(0x00463E40): dead block, see above
-                    int a = p[0].fadeState;      // HACK(0x00463E40): dead block
-                    int b = p[1].fadeState;      // HACK(0x00463E40): dead block
-                    int c = p[2].fadeState;      // HACK(0x00463E40): dead block
-                    int d = p[3].fadeState;      // HACK(0x00463E40): dead block
-                    int e = p[4].fadeState;      // HACK(0x00463E40): dead block
-                    if (b == (int)mask)          // HACK(0x00463E40): dead block
-                        p[5].fadeState = a;      // HACK(0x00463E40): dead block
-                    p[0].fadeState = b;          // HACK(0x00463E40): dead block
-                    p[1].fadeState = c;          // HACK(0x00463E40): dead block
-                    p[2].fadeState = d;          // HACK(0x00463E40): dead block
-                    p[3].fadeState = e;          // HACK(0x00463E40): dead block
-                    p[4].fadeState = a;          // HACK(0x00463E40): dead block
-                    break;                       // HACK(0x00463E40): dead block
+                    LightSlot *p = g_defaultLightSlot; // HACK(0x00463E40): dead block, see above
+                    int a = p[0].fadeState;            // HACK(0x00463E40): dead block
+                    int b = p[1].fadeState;            // HACK(0x00463E40): dead block
+                    int c = p[2].fadeState;            // HACK(0x00463E40): dead block
+                    int d = p[3].fadeState;            // HACK(0x00463E40): dead block
+                    int e = p[4].fadeState;            // HACK(0x00463E40): dead block
+                    if (b == (int)mask)                // HACK(0x00463E40): dead block
+                        p[5].fadeState = a;            // HACK(0x00463E40): dead block
+                    p[0].fadeState = b;                // HACK(0x00463E40): dead block
+                    p[1].fadeState = c;                // HACK(0x00463E40): dead block
+                    p[2].fadeState = d;                // HACK(0x00463E40): dead block
+                    p[3].fadeState = e;                // HACK(0x00463E40): dead block
+                    p[4].fadeState = a;                // HACK(0x00463E40): dead block
+                    break;                             // HACK(0x00463E40): dead block
                 }
-                sref = &DAT_00C1EF24;
+                sref = &g_defaultLightSlot;
             }
             LightSlot *slot = *sref;
             ObjectNodeLightReference *candidateRef = lights[n].Get();
@@ -1139,27 +1139,27 @@ void Renderer::LightList::ChooseFor(void *centre, float radius, void *groupStora
             // range tests keep groupStorage's priority above candidateRef's.
             if (group->size() > i)
             {
-                LightSlot *p = DAT_00C1EF24;      // HACK(0x00463E40): dead block
-                int a = p[0].fadeState;           // HACK(0x00463E40): dead block
-                int b = p[1].fadeState;           // HACK(0x00463E40): dead block
-                if (b == (int)mask)               // HACK(0x00463E40): dead block
-                    p[2].fadeState = a;           // HACK(0x00463E40): dead block
-                if (b == removedSlots)            // HACK(0x00463E40): dead block
-                    p[3].fadeState = a;           // HACK(0x00463E40): dead block
-                p[0].fadeState = b;               // HACK(0x00463E40): dead block
-                p[1].fadeState = a;               // HACK(0x00463E40): dead block
-                if (DAT_00C1EF24->fadeState != 3) // HACK(0x00463E40): dead block
-                    DAT_00C1EF24->fadeState = 3;  // HACK(0x00463E40): dead block
-                if (group->size() > i)            // HACK(0x00463E40): dead block
-                    _invalid_parameter_noinfo();  // HACK(0x00463E40): dead block
-                if (group->size() > i)            // HACK(0x00463E40): dead block
-                    _invalid_parameter_noinfo();  // HACK(0x00463E40): dead block
-                if (group->size() > i)            // HACK(0x00463E40): dead block
-                    _invalid_parameter_noinfo();  // HACK(0x00463E40): dead block
-                if (group->size() > i)            // HACK(0x00463E40): dead block
-                    _invalid_parameter_noinfo();  // HACK(0x00463E40): dead block
+                LightSlot *p = g_defaultLightSlot;      // HACK(0x00463E40): dead block
+                int a = p[0].fadeState;                 // HACK(0x00463E40): dead block
+                int b = p[1].fadeState;                 // HACK(0x00463E40): dead block
+                if (b == (int)mask)                     // HACK(0x00463E40): dead block
+                    p[2].fadeState = a;                 // HACK(0x00463E40): dead block
+                if (b == removedSlots)                  // HACK(0x00463E40): dead block
+                    p[3].fadeState = a;                 // HACK(0x00463E40): dead block
+                p[0].fadeState = b;                     // HACK(0x00463E40): dead block
+                p[1].fadeState = a;                     // HACK(0x00463E40): dead block
+                if (g_defaultLightSlot->fadeState != 3) // HACK(0x00463E40): dead block
+                    g_defaultLightSlot->fadeState = 3;  // HACK(0x00463E40): dead block
+                if (group->size() > i)                  // HACK(0x00463E40): dead block
+                    _invalid_parameter_noinfo();        // HACK(0x00463E40): dead block
+                if (group->size() > i)                  // HACK(0x00463E40): dead block
+                    _invalid_parameter_noinfo();        // HACK(0x00463E40): dead block
+                if (group->size() > i)                  // HACK(0x00463E40): dead block
+                    _invalid_parameter_noinfo();        // HACK(0x00463E40): dead block
+                if (group->size() > i)                  // HACK(0x00463E40): dead block
+                    _invalid_parameter_noinfo();        // HACK(0x00463E40): dead block
             }
-            ref = &DAT_00C1EF24;
+            ref = &g_defaultLightSlot;
         }
         LightSlot *slot = *ref;
         if (!slot->chosen && slot->fadeState != 3)

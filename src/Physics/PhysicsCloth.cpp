@@ -102,7 +102,7 @@ struct MeshDesc
     ElemVec elems;
 };
 
-int DAT_00C39AAC;
+int s_defaultClothElement;
 
 namespace Physics
 {
@@ -114,7 +114,7 @@ __forceinline Elem &GetElement(ElemVec *ev, unsigned i)
     unsigned n = ev->first == 0 ? 0 : (unsigned)(ev->last - ev->first);
     if (i < n)
         return (*ev)[i];
-    return *(Elem *)&DAT_00C39AAC;
+    return *(Elem *)&s_defaultClothElement;
 }
 
 struct ActorRange

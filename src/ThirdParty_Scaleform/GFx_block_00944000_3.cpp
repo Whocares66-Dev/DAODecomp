@@ -3,7 +3,7 @@
 #include <string.h>
 #include <windows.h>
 
-extern double DAT_00AF0E48;
+extern const double g_gfxDefaultScale;
 struct Curve
 {
     float x0, y0, x1, y1, x2, y2;

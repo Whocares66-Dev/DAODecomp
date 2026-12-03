@@ -18,7 +18,7 @@
 #include "D3DDriver/D3DViewport.h"
 #include <string>
 
-extern bool DAT_00C4BDE4;
+extern bool g_scaleformVertexCacheEnabled;
 
 #include <wchar.h>
 #include "Multithreading/Mutex.h"
@@ -105,7 +105,6 @@ void QueueFBEffectRequest(int owner, const ECBase::ECString &file, const ECBase:
 void AddClearedResource(void *effect);
 
 } // namespace Renderer
-
 
 extern ECBase::ECString g_emptyString;
 
@@ -263,7 +262,7 @@ void Renderer::ScaleformRenderer::BeginFrame()
     stencilRef = 0;
     maxStencilRef = 0;
     ((Graphics::GraphicsDriver *)Graphics::GetCurrentDriver())->SetRenderState(0x2e, 0);
-    bool b = DAT_00C4BDE4;
+    bool b = g_scaleformVertexCacheEnabled;
     if (!b)
     {
         stream.cachedVertexData = 0;

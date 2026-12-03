@@ -9,10 +9,10 @@ namespace Face
 
 FxClass *FUN_00A150F0();
 
-extern FxClass *DAT_00C4BDB0;
+extern FxClass *g_fxFaceGraphNodeClass;
 FxObject *FUN_00A15080();
 
-FxClass *DAT_00C4BDB8;
+FxClass *g_fxBonePoseNodeClass;
 FxClass *CreateFxBonePoseNodeClass();
 
 // FUNCTION: 0x00A14EC0
@@ -54,25 +54,26 @@ FxObject *FUN_00A15080()
 FxClass *FUN_00A150F0()
 {
     return new FxClass("FxBonePoseNode", 0,
-                       DAT_00C4BDB0 ? DAT_00C4BDB0 : (DAT_00C4BDB0 = FxFaceGraphNode::ConstructClassDesc()),
+                       g_fxFaceGraphNodeClass ? g_fxFaceGraphNodeClass
+                                              : (g_fxFaceGraphNodeClass = FxFaceGraphNode::ConstructClassDesc()),
                        sizeof(FxBonePoseNode), FUN_00A15080);
 }
 
 // FUNCTION: 0x00A15180
 FxClass *FxBonePoseNode::vf00()
 {
-    FxClass *type = DAT_00C4BDB8;
+    FxClass *type = g_fxBonePoseNodeClass;
     if (!type)
-        DAT_00C4BDB8 = type = FUN_00A150F0();
+        g_fxBonePoseNodeClass = type = FUN_00A150F0();
     return type;
 }
 
 // FUNCTION: 0x00A151A0
 void FxBonePoseNode::vf04()
 {
-    FxClass *type = DAT_00C4BDB8;
+    FxClass *type = g_fxBonePoseNodeClass;
     if (!type)
-        DAT_00C4BDB8 = type = FUN_00A150F0();
+        g_fxBonePoseNodeClass = type = FUN_00A150F0();
     type->GetCurrentVersion();
 }
 
@@ -82,9 +83,9 @@ void FxBonePoseNode::vfunction6(FxFaceGraphNode *node)
     if (node)
     {
         FxFaceGraphNode::vfunction6(node);
-        if (!DAT_00C4BDB8)
-            DAT_00C4BDB8 = FUN_00A150F0();
-        FxClass *type = DAT_00C4BDB8;
+        if (!g_fxBonePoseNodeClass)
+            g_fxBonePoseNodeClass = FUN_00A150F0();
+        FxClass *type = g_fxBonePoseNodeClass;
         FxClass *actual = node->vf00();
         if (actual && actual->FUN_00A0DBA0(type))
             static_cast<FxBonePoseNode *>(node)->bones = bones;

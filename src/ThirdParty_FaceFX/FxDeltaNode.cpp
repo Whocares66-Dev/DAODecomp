@@ -7,9 +7,9 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxClass *DAT_00C4BDB0;
+extern FxClass *g_fxFaceGraphNodeClass;
 
-FxClass *DAT_00C4BDD0;
+FxClass *g_fxDeltaNodeClass;
 FxClass *CreateFxDeltaNodeClass();
 
 // FUNCTION: 0x00A179A0
@@ -37,7 +37,8 @@ FxObject *FxDeltaNode::Create()
 FxClass *CreateFxDeltaNodeClass()
 {
     return new FxClass("FxDeltaNode", 0,
-                       DAT_00C4BDB0 ? DAT_00C4BDB0 : (DAT_00C4BDB0 = FxFaceGraphNode::ConstructClassDesc()),
+                       g_fxFaceGraphNodeClass ? g_fxFaceGraphNodeClass
+                                              : (g_fxFaceGraphNodeClass = FxFaceGraphNode::ConstructClassDesc()),
                        sizeof(FxDeltaNode), FxDeltaNode::Create);
 }
 
@@ -62,18 +63,18 @@ bool FxDeltaNode::vf18(const FxFaceGraphNodeLink &link)
 // FUNCTION: 0x00A17BC0
 FxClass *FxDeltaNode::vf00()
 {
-    FxClass *type = DAT_00C4BDD0;
+    FxClass *type = g_fxDeltaNodeClass;
     if (!type)
-        DAT_00C4BDD0 = type = CreateFxDeltaNodeClass();
+        g_fxDeltaNodeClass = type = CreateFxDeltaNodeClass();
     return type;
 }
 
 // FUNCTION: 0x00A17BE0
 void FxDeltaNode::vf04()
 {
-    FxClass *type = DAT_00C4BDD0;
+    FxClass *type = g_fxDeltaNodeClass;
     if (!type)
-        DAT_00C4BDD0 = type = CreateFxDeltaNodeClass();
+        g_fxDeltaNodeClass = type = CreateFxDeltaNodeClass();
     type->GetCurrentVersion();
 }
 

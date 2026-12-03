@@ -6,12 +6,12 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxClass *DAT_00C4BDD4;
+extern FxClass *g_fxRefObjectClass;
 FxObject *FUN_00A0FFC0();
 
 FxClass *FUN_00A10030();
 
-FxClass *DAT_00C4BD68;
+FxClass *g_fxRefStringClass;
 
 // FUNCTION: 0x00A0FEA0
 FxRefString::FxRefString()
@@ -38,7 +38,8 @@ FxObject *FUN_00A0FFC0()
 FxClass *FUN_00A10030()
 {
     return new FxClass("FxRefString", 0,
-                       DAT_00C4BDD4 ? DAT_00C4BDD4 : (DAT_00C4BDD4 = FxRefObject::ConstructClassDesc()),
+                       g_fxRefObjectClass ? g_fxRefObjectClass
+                                          : (g_fxRefObjectClass = FxRefObject::ConstructClassDesc()),
                        sizeof(FxRefString), FUN_00A0FFC0);
 }
 
@@ -47,18 +48,18 @@ FxClass *FUN_00A10030()
 // FUNCTION: 0x00A100E0
 FxClass *FxRefString::vf00()
 {
-    FxClass *type = DAT_00C4BD68;
+    FxClass *type = g_fxRefStringClass;
     if (!type)
-        DAT_00C4BD68 = type = FUN_00A10030();
+        g_fxRefStringClass = type = FUN_00A10030();
     return type;
 }
 
 // FUNCTION: 0x00A10100
 void FxRefString::vf04()
 {
-    FxClass *type = DAT_00C4BD68;
+    FxClass *type = g_fxRefStringClass;
     if (!type)
-        DAT_00C4BD68 = type = FUN_00A10030();
+        g_fxRefStringClass = type = FUN_00A10030();
     type->GetCurrentVersion();
 }
 

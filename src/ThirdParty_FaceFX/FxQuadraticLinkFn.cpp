@@ -11,16 +11,17 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxClass *DAT_00C4BD6C;
+extern FxClass *g_fxLinkFnClass;
 FxClass *CreateFxLinkFnClass();
 
-FxClass *DAT_00C4BD7C;
+FxClass *g_fxQuadraticLinkFnClass;
 FxClass *CreateFxQuadraticLinkFnClass();
 
 // FUNCTION: 0x00A10370
 FxClass *CreateFxQuadraticLinkFnClass()
 {
-    return new FxClass("FxQuadraticLinkFn", 0, DAT_00C4BD6C ? DAT_00C4BD6C : (DAT_00C4BD6C = CreateFxLinkFnClass()),
+    return new FxClass("FxQuadraticLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
                        sizeof(FxQuadraticLinkFn), Stub::ReturnZero);
 }
 
@@ -32,18 +33,18 @@ FxQuadraticLinkFn::~FxQuadraticLinkFn()
 // FUNCTION: 0x00A10F90
 FxClass *FxQuadraticLinkFn::vf00()
 {
-    FxClass *type = DAT_00C4BD7C;
+    FxClass *type = g_fxQuadraticLinkFnClass;
     if (!type)
-        DAT_00C4BD7C = type = CreateFxQuadraticLinkFnClass();
+        g_fxQuadraticLinkFnClass = type = CreateFxQuadraticLinkFnClass();
     return type;
 }
 
 // FUNCTION: 0x00A10FB0
 void FxQuadraticLinkFn::vf04()
 {
-    FxClass *type = DAT_00C4BD7C;
+    FxClass *type = g_fxQuadraticLinkFnClass;
     if (!type)
-        DAT_00C4BD7C = type = CreateFxQuadraticLinkFnClass();
+        g_fxQuadraticLinkFnClass = type = CreateFxQuadraticLinkFnClass();
     type->GetCurrentVersion();
 }
 

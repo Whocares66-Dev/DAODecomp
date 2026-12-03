@@ -26,7 +26,7 @@ extern const double DAT_00B0EC48, DAT_00B57368;
 extern FxClass *DAT_00C4BDA4;
 FxObject *FUN_00A171C0();
 
-FxClass *DAT_00C4BDC8;
+FxClass *g_fxAnimCurveClass;
 FxClass *CreateFxAnimCurveClass();
 
 // FUNCTION: 0x00A16800
@@ -156,18 +156,18 @@ FxClass *CreateFxAnimCurveClass()
 // FUNCTION: 0x00A172C0
 FxClass *FxAnimCurve::vf00()
 {
-    FxClass *type = DAT_00C4BDC8;
+    FxClass *type = g_fxAnimCurveClass;
     if (!type)
-        DAT_00C4BDC8 = type = CreateFxAnimCurveClass();
+        g_fxAnimCurveClass = type = CreateFxAnimCurveClass();
     return type;
 }
 
 // FUNCTION: 0x00A172E0
 void FxAnimCurve::vf04()
 {
-    FxClass *type = DAT_00C4BDC8;
+    FxClass *type = g_fxAnimCurveClass;
     if (!type)
-        DAT_00C4BDC8 = type = CreateFxAnimCurveClass();
+        g_fxAnimCurveClass = type = CreateFxAnimCurveClass();
     type->GetCurrentVersion();
 }
 

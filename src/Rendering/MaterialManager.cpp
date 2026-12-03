@@ -13,8 +13,6 @@
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-int DAT_00C30988;
-
 extern "C" void _ReadWriteBarrier();
 
 // From src/Rendering/0x004F7B20_Graphics_MaterialManager_ReloadShaders.cpp
@@ -53,7 +51,7 @@ void Graphics::MaterialManager::GetMemoryFootprint(int *main, int *other)
     *main = 0;
     *other = 0;
     *main = *main + 0x34;
-    *main = *main + DAT_00C30988 * 2;
+    *main = *main + (int)s_defaultMaterialName.length() * (int)sizeof(wchar_t);
     int count = (int)materials.size();
     for (int i = 0; i < count; ++i)
     {

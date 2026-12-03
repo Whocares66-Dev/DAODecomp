@@ -23,7 +23,7 @@ template <> inline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDynArray(
 {
 }
 
-extern bool DAT_00C4BDE4;
+extern bool g_scaleformVertexCacheEnabled;
 
 // FUNCTION: 0x00A26520
 Renderer::GDynamicVertexStream::GDynamicVertexStream()
@@ -306,7 +306,7 @@ bool Renderer::GDynamicVertexStream::PrepareIndexedPrimitive(void *drawParams)
     drawNumVertices = params[2];
     drawStartIndex = params[3];
     drawTriangleCount = params[4];
-    if (DAT_00C4BDE4 != 0 && cachedVertexData != 0 && cachedIndexStream != 0)
+    if (g_scaleformVertexCacheEnabled != 0 && cachedVertexData != 0 && cachedIndexStream != 0)
     {
         return true;
     }
@@ -377,7 +377,7 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
     Graphics::Batch *batch = 0;
     int done;
     int n;
-    if (DAT_00C4BDE4 == 0 || cachedVertexData == 0 || cachedIndexStream == 0)
+    if (g_scaleformVertexCacheEnabled == 0 || cachedVertexData == 0 || cachedIndexStream == 0)
     {
         int mode = drawMode;
         if (mode == 1)
@@ -454,7 +454,7 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
         ((int *)cachedVertexData)[3] = layoutStrides[layoutIndex];
     }
 
-    if (DAT_00C4BDE4 == 0 || cachedVertexData == 0 || cachedIndexStream == 0)
+    if (g_scaleformVertexCacheEnabled == 0 || cachedVertexData == 0 || cachedIndexStream == 0)
     {
         Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
         drv->DrawBatch(batch, 1, vertexLockOffset, 0, 0);

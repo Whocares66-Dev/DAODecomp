@@ -48,22 +48,22 @@ FxMasterBoneListEntry::FxMasterBoneListEntry()
 {
 }
 
-extern FxClass *DAT_00C4BDB8;
-extern FxClass *DAT_00C4BDB0;
+extern FxClass *g_fxBonePoseNodeClass;
+extern FxClass *g_fxFaceGraphNodeClass;
 FxClass *FUN_00A150F0();
 
 static __forceinline FxClass *BonePoseClass()
 {
-    if (!DAT_00C4BDB8)
-        DAT_00C4BDB8 = FUN_00A150F0();
-    return DAT_00C4BDB8;
+    if (!g_fxBonePoseNodeClass)
+        g_fxBonePoseNodeClass = FUN_00A150F0();
+    return g_fxBonePoseNodeClass;
 }
 
 static __forceinline FxClass *GraphNodeClass()
 {
-    if (!DAT_00C4BDB0)
-        DAT_00C4BDB0 = FxFaceGraphNode::ConstructClassDesc();
-    return DAT_00C4BDB0;
+    if (!g_fxFaceGraphNodeClass)
+        g_fxFaceGraphNodeClass = FxFaceGraphNode::ConstructClassDesc();
+    return g_fxFaceGraphNodeClass;
 }
 
 namespace

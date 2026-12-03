@@ -11,16 +11,17 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxClass *DAT_00C4BD6C;
+extern FxClass *g_fxLinkFnClass;
 FxClass *CreateFxLinkFnClass();
 
-FxClass *DAT_00C4BD98;
+FxClass *g_fxCorrectiveLinkFnClass;
 FxClass *CreateFxCorrectiveLinkFnClass();
 
 // FUNCTION: 0x00A10760
 FxClass *CreateFxCorrectiveLinkFnClass()
 {
-    return new FxClass("FxCorrectiveLinkFn", 0, DAT_00C4BD6C ? DAT_00C4BD6C : (DAT_00C4BD6C = CreateFxLinkFnClass()),
+    return new FxClass("FxCorrectiveLinkFn", 0,
+                       g_fxLinkFnClass ? g_fxLinkFnClass : (g_fxLinkFnClass = CreateFxLinkFnClass()),
                        sizeof(FxCorrectiveLinkFn), Stub::ReturnZero);
 }
 
@@ -32,18 +33,18 @@ FxCorrectiveLinkFn::~FxCorrectiveLinkFn()
 // FUNCTION: 0x00A11520
 FxClass *FxCorrectiveLinkFn::vf00()
 {
-    FxClass *type = DAT_00C4BD98;
+    FxClass *type = g_fxCorrectiveLinkFnClass;
     if (!type)
-        DAT_00C4BD98 = type = CreateFxCorrectiveLinkFnClass();
+        g_fxCorrectiveLinkFnClass = type = CreateFxCorrectiveLinkFnClass();
     return type;
 }
 
 // FUNCTION: 0x00A11540
 void FxCorrectiveLinkFn::vf04()
 {
-    FxClass *type = DAT_00C4BD98;
+    FxClass *type = g_fxCorrectiveLinkFnClass;
     if (!type)
-        DAT_00C4BD98 = type = CreateFxCorrectiveLinkFnClass();
+        g_fxCorrectiveLinkFnClass = type = CreateFxCorrectiveLinkFnClass();
     type->GetCurrentVersion();
 }
 
