@@ -58,13 +58,6 @@ void *SwitchWeaponSetMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00778AF0_SwitchWeaponSetMessage_Create.cpp
-// FUNCTION: 0x00778AF0
-void *SwitchWeaponSetMessage::Create()
-{
-    return new SwitchWeaponSetMessage();
-}
-
 // Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
 void SwitchWeaponSetMessage::Read(void *stream)
 {

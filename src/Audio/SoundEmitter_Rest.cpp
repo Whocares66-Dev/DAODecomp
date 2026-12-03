@@ -94,21 +94,5 @@ void SoundEmitter::StopAllInstances()
     dirty = 0;
 }
 
-// FUNCTION: 0x007CD400
-void SoundEmitter::SetFromRotation(const Quaternion *quat)
-{
-    AxisVector3 up;
-    Math::Float4 r;
-    up.x = 0.0f;
-    up.y = 1.0f;
-    up.z = 0.0f;
-    Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&r), quat, reinterpret_cast<const Vector3 *>(&up));
-    if (Vector3::NotEquals(reinterpret_cast<const Vector3 *>(&direction), reinterpret_cast<const Vector3 *>(&r)))
-    {
-        direction.v = *reinterpret_cast<const __m128 *>(&r);
-        dirty = 1;
-    }
-}
-
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"

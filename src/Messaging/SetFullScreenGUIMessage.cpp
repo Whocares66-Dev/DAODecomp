@@ -79,28 +79,25 @@ SetFullScreenGUIMessage::SetFullScreenGUIMessage()
 {
 }
 
-// From src/Messaging/0x00777660_SetFullScreenGUIMessage_Create.cpp
-// FUNCTION: 0x00777660
-void *SetFullScreenGUIMessage::Create()
-{
-    return new SetFullScreenGUIMessage();
-}
-
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SetFullScreenGUIMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void SetFullScreenGUIMessage::vf1C(int,int)
-{}
+void SetFullScreenGUIMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void SetFullScreenGUIMessage::vf24(int,int)
-{}
+void SetFullScreenGUIMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void SetFullScreenGUIMessage::vf20(int,int,int,int)
-{}
+void SetFullScreenGUIMessage::vf20(int, int, int, int)
+{
+}
 
 // Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
 void SetFullScreenGUIMessage::Read(void *stream)
