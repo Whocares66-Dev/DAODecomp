@@ -38,6 +38,7 @@ class MaterialObjectInstance;
 
 namespace Graphics
 {
+class IAnimatableNode;
 class IRenderableNode;
 class ISceneInstance;
 } // namespace Graphics
@@ -152,9 +153,10 @@ class Object : public Graphics::IAnimatable,
     virtual int CountPlayingAnimationEntries();             // slot 40, 0x00546A70
     virtual Graphics::ISceneInstance *GetScene();           // slot 41, 0x0054F610
     virtual void SetScene(Graphics::ISceneInstance *scene); // slot 42, 0x0054F620
-    virtual Multithreading::SynchSafePointer<ObjectBlueprint> *slot43(); // slot 43, 0x00571500 (folded get address 0x40,
-                                                                         // folded: lea eax,[ecx+0x40], &blueprint)
-    virtual void FindMaterialInstanceFromRoot(void *argument);           // slot 44, 0x00542660
+    virtual Multithreading::SynchSafePointer<ObjectBlueprint> *slot43(); // slot 43, 0x00571500 (folded get address
+                                                                         // 0x40, folded: lea eax,[ecx+0x40],
+                                                                         // &blueprint)
+    virtual void FindMaterialInstanceFromRoot(void *argument);                        // slot 44, 0x00542660
     virtual ECBase::ECDynArray<unsigned int> FindMaterialInstancesByName(void *name); // slot 45, 0x0054CCA0
     virtual void ShowBoundsBox(bool show,
                                Graphics::ISceneInstance *scene);     // slot 46, 0x00545830
@@ -199,7 +201,7 @@ class Object : public Graphics::IAnimatable,
     virtual Quaternion GetOrientation();           // slot 14, 0x0054F8D0 (adjustor{4}; IRenderable slot 4
                                                    // 0x0054F720, by value)
     virtual int slot15();                          // slot 15, 0x0055CBD0 (folded get dword 0x28: mov eax,[ecx+0x28])
-    virtual void slot16(int);                         // slot 16, 0x0054F750 (signature not settled)
+    virtual void slot16(int);                      // slot 16, 0x0054F750 (signature not settled)
     virtual bool IsInScene(void *scene);           // slot 17, 0x0054F630
     virtual Graphics::IAnimatable *AsAnimatable(); // slot 19, 0x0054F790 (const/non-const pair: see
                                                    // IBaseObject.h)
@@ -210,21 +212,22 @@ class Object : public Graphics::IAnimatable,
     virtual const Graphics::IRenderable *AsRenderable() const;    // slot 22, 0x0054F780
     virtual FacialAnimation::IFaceAnimatable *AsFaceAnimatable(); // slot 24, 0x0054F7A0
     virtual void *GetSingleMeshInterface();                       // slot 25, 0x00545C90
-    virtual unsigned int GetNodesOfKind(int kind,
-                                        ECBase::ECDynArray<Graphics::IRenderableNode *> *outNodes); // slot 26, 0x0054B6C0
-    virtual CrustHookMap *GetCrustMap();                                             // slot 27, 0x0054F800 (crustMap)
+    virtual unsigned int GetNodesOfKind(
+        int kind,
+        ECBase::ECDynArray<Graphics::IRenderableNode *> *outNodes); // slot 26, 0x0054B6C0
+    virtual CrustHookMap *GetCrustMap();                            // slot 27, 0x0054F800 (crustMap)
     virtual Graphics::IRenderableNode *FindRenderableNodeByName(const ECBase::ECString *name); // slot 28, 0x00545D90
     virtual bool HasNodeOfKind(int kind);                                                      // slot 29, 0x00545D20
     virtual ObjectNodeCrust *FindCrustHookNodeByName(int hookId,
                                                      const ECBase::ECString &name); // slot 30, 0x00547D60
     virtual void *FindCrustHookNode(int hookId);                                    // slot 31, 0x00547D20
-    virtual bool slot32();                            // slot 32, 0x0054F810 (mov al,[ecx+0x270])
-    virtual unsigned char slot33();                   // slot 33, 0x0054F820 (mov al,[ecx+0x271] on the +8 base: flag279)
-    virtual bool HasTriggerSubObject();               // slot 34, 0x00542950
-    virtual void SetKinematic();                      // slot 35, 0x005428B0
-    virtual void SetDynamic();                        // slot 36, 0x005428D0
-    virtual void SetRoom(void *newRoom);              // slot 37, 0x00548D50
-    virtual void SetRoomId(int roomId);               // slot 38, 0x00548DD0
+    virtual bool slot32();               // slot 32, 0x0054F810 (mov al,[ecx+0x270])
+    virtual unsigned char slot33();      // slot 33, 0x0054F820 (mov al,[ecx+0x271] on the +8 base: flag279)
+    virtual bool HasTriggerSubObject();  // slot 34, 0x00542950
+    virtual void SetKinematic();         // slot 35, 0x005428B0
+    virtual void SetDynamic();           // slot 36, 0x005428D0
+    virtual void SetRoom(void *newRoom); // slot 37, 0x00548D50
+    virtual void SetRoomId(int roomId);  // slot 38, 0x00548DD0
     virtual void SetRootNodeScale(const void *scale); // slot 42, 0x00542FE0
     virtual void SetUniformScale(float scale);        // slot 43, 0x00545330
     virtual void GetWorldBoundingBoxCorners(Math::Vector4f *c0, Math::Vector4f *c1, Math::Vector4f *c2,
@@ -268,7 +271,7 @@ class Object : public Graphics::IAnimatable,
     virtual void SetTintColor(void *src);                                 // slot 67, 0x00546920
     virtual void SetTintAlpha(const float *alpha);                        // slot 68, 0x00546970
     virtual void SetVariationTint(const void *tint);                      // slot 69, 0x00546700
-    virtual void slot70(int);                                                // slot 70, 0x00455850 (signature not settled)
+    virtual void slot70(int);                                             // slot 70, 0x00455850 (signature not settled)
     virtual unsigned GetSnapToPointCount();                               // slot 71, 0x0054BAC0
     virtual void GetSnapToPointRotation(float *out, unsigned int index);  // slot 73, 0x00547EF0
     virtual unsigned int GetUsePointCount();                              // slot 74, 0x0054BBC0
@@ -417,9 +420,9 @@ class Object : public Graphics::IAnimatable,
     // end of exportValues (FindExportValueByTarget 0x00547C10, GetMemoryFootprint
     // 0x00548000, BuildExportValues 0x00549E30)
     static ExportValue s_nullExportValue;
-    static ECBase::ECString s_rootBoneName; // 0x00C31A50 (L"Root"; RegisterBoneNode 0x00546D74)
+    static ECBase::ECString s_rootBoneName;       // 0x00C31A50 (L"Root"; RegisterBoneNode 0x00546D74)
     static const float s_triggerSegmentTolerance; // 0x00AF80AC (0.5;
-                                            // IntersectTriggerSegment 0x00546108)
+                                                  // IntersectTriggerSegment 0x00546108)
 
     ECBase::ECString modelName; // +0x14 (Object::Object 0x0054F990 copies its
                                 // name argument here)
@@ -436,7 +439,7 @@ class Object : public Graphics::IAnimatable,
     float scale;                                                                  // +0x5C
     ECBase::ECDynArray<Graphics::IRenderableNode *> renderableNodes;              // +0x60
     ECBase::ECDynArray<ILight *> lightNodes;                                      // +0x70
-    ECBase::ECDynArray<ObjectNode *> boneNodes;                                   // +0x80
+    ECBase::ECDynArray<Graphics::IAnimatableNode *> boneNodes;                    // +0x80 (s_default 0x00C30994)
     ECBase::ECDynArray<Object *> attachedObjects;                                 // +0x90
     ECBase::ECDynArray<ObjectNodeEmitter *> emitters;                             // +0xA0
     ECBase::ECDynArray<ObjectNode *> physicsNodes;                                // +0xB0
@@ -464,7 +467,7 @@ class Object : public Graphics::IAnimatable,
     ECBase::ECDynArray<Animation::ModelAnimationTree *> animationTrees; // +0x17C
     ECBase::ECDynArray<unsigned __int64> clipKeyCursors;                // +0x18C (8-byte elements: resize 0x0054C880 in
                                                                         // ClearAnimationArrays/TakeOverFrom)
-    ECBase::ECDynArray<void *> trackRowsInUse;                          // +0x19C (resize 0x005AE960, 4-byte elements)
+    ECBase::ECDynArray<int> trackRowsInUse; // +0x19C (resize 0x005AE960, s_default 0x00C2A8D4)
     ECBase::ECDynArray<Animation::ProceduralController *>
         controllers;                       // +0x1AC (UpdateControllers 0x00547580 calls each one's slot
                                            // 1 Update(double);

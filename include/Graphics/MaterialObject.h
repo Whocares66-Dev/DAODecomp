@@ -10,11 +10,12 @@
 #include "Multithreading/SynchSafePointer.h"
 #include "Multithreading/SynchSafePointerList.h"
 #include "Math/Float4.h"
+#include "Math/VectorUA4f.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 
-                                                                 // out of line
+// out of line
 template <> inline ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::~ECDynArray()
 {
 } // the vector base calls its out-of-line _Tidy
@@ -22,11 +23,11 @@ template <> inline ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::~EC
 // Out of line in the exe, the default taken by value (ret 0x10): 0x00501F00
 // builds the array default with ECDynArray(0) and operator=, 0x005010F0
 // copy-constructs the 16-byte default (0x00933D70).
-template <> Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Map(ECBase::ECDynArray<Math::Float4>);
+template <> Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Map(ECBase::ECDynArray<Math::VectorUA4f>);
 template <> Map<unsigned int, Math::Float4>::Map(Math::Float4);
 template <>
-Map<unsigned int, ECBase::ECDynArray<Math::Float4> > &Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::operator=(
-    const Map<unsigned int, ECBase::ECDynArray<Math::Float4> > &);
+Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > &Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::
+operator=(const Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > &);
 
 namespace Graphics
 {
@@ -39,16 +40,16 @@ class Texture;
 class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObject>, public IMemoryFootprint
 {
   public:
-    MaterialObject(void *resourceContext);                                 // 0x00502220
-    virtual ~MaterialObject();                                             // 0x00502430
-    virtual void GetMemoryFootprint(int *, int *);                         // 0x004FF470
-    virtual void CollectResourceFootprint(void *);                         // 0x004FEFD0
-    Multithreading::SynchSafePointer<Material> *GetMaterialHandle();       // 0x004F9390
-    void Load();                                                           // 0x00502CD0
-    void ClearParameters();                                                // 0x00501A50
-    int GetResourceContext();                                              // 0x004FE900
-    void SetName(const ECBase::ECString &name); // 0x0057F630 (folded string assign into +0x1C)
-    const ECBase::ECString &GetName();                                     // 0x004FE8F0
+    MaterialObject(void *resourceContext);                           // 0x00502220
+    virtual ~MaterialObject();                                       // 0x00502430
+    virtual void GetMemoryFootprint(int *, int *);                   // 0x004FF470
+    virtual void CollectResourceFootprint(void *);                   // 0x004FEFD0
+    Multithreading::SynchSafePointer<Material> *GetMaterialHandle(); // 0x004F9390
+    void Load();                                                     // 0x00502CD0
+    void ClearParameters();                                          // 0x00501A50
+    int GetResourceContext();                                        // 0x004FE900
+    void SetName(const ECBase::ECString &name);                      // 0x0057F630 (folded string assign into +0x1C)
+    const ECBase::ECString &GetName();                               // 0x004FE8F0
     ECBase::ECDynArray<MaterialTextureDeclaration> *GetDeclaredTextures(); // 0x004FE910
     void AddTextureRequest(const ECBase::ECString &name,
                            const ECBase::ECString &resource_name); // 0x00500DF0
@@ -65,10 +66,10 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     bool HasVector4ArrayParameter(void *name); // 0x004FF3B0
     bool HasFloatParameter(void *name);        // 0x004FF3F0
     bool HasMatrixParameter(void *name);       // 0x004FF430
-    ECBase::ECDynArray<Math::Float4> *FindVector4ArrayParameter(void *name); // 0x004FF730
-    void SetFloatParameter(void *name, float value);                         // 0x00500FD0
-    void SetSoundTypeParameter(void *name, unsigned int value);              // 0x00501010
-    void SetMatrixParameter(void *name, void *matrix);                       // 0x00501050
+    ECBase::ECDynArray<Math::VectorUA4f> *FindVector4ArrayParameter(void *name); // 0x004FF730
+    void SetFloatParameter(void *name, float value);                             // 0x00500FD0
+    void SetSoundTypeParameter(void *name, unsigned int value);                  // 0x00501010
+    void SetMatrixParameter(void *name, void *matrix);                           // 0x00501050
     void SetVector4Parameter(void *name,
                              const Math::Float4 &vector);                                               // 0x005015D0
     bool HasTextureParameter(void *name);                                                               // 0x004FF330
@@ -86,20 +87,20 @@ class MaterialObject : public Multithreading::SynchSafePointerList<MaterialObjec
     static unsigned int s_nextId;           // 0x00C310BC
     static int s_instanceCount;             // 0x00C310C0
 
-    Multithreading::SynchSafePointer<int> handle;                              // +0x08
-    bool field10;                                                              // +0x10 (set to 1)
-    unsigned int field14;                                                      // +0x14
-    int field18;                                                               // +0x18 (-1)
-    ECBase::ECString name1C, name38, name54;                                   // +0x1C, +0x38, +0x54
-    unsigned int materialId;                                                   // +0x70
-    unsigned int semantic;                                                     // +0x74
-    TextureParameterMap textureDefaults;                                       // +0x78
-    Map<unsigned int, ECBase::ECDynArray<Math::Float4> > vector4ArrayDefaults; // +0x90
-    Map<unsigned int, Math::Float4> vector4Defaults;                           // +0xB0
-    Map<unsigned int, float> floatDefaults;                                    // +0xD0
-    Map<unsigned int, unsigned int> soundTypeDefaults;                         // +0xE4
-    Map<unsigned int, void *> matrixDefaults;                                  // +0xF8
-    ECBase::ECDynArray<MaterialTextureDeclaration> declaredTextures;           // +0x10C
-    unsigned int serial;                                                       // +0x11C
+    Multithreading::SynchSafePointer<int> handle;                                  // +0x08
+    bool field10;                                                                  // +0x10 (set to 1)
+    unsigned int field14;                                                          // +0x14
+    int field18;                                                                   // +0x18 (-1)
+    ECBase::ECString name1C, name38, name54;                                       // +0x1C, +0x38, +0x54
+    unsigned int materialId;                                                       // +0x70
+    unsigned int semantic;                                                         // +0x74
+    TextureParameterMap textureDefaults;                                           // +0x78
+    Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > vector4ArrayDefaults; // +0x90
+    Map<unsigned int, Math::Float4> vector4Defaults;                               // +0xB0
+    Map<unsigned int, float> floatDefaults;                                        // +0xD0
+    Map<unsigned int, unsigned int> soundTypeDefaults;                             // +0xE4
+    Map<unsigned int, void *> matrixDefaults;                                      // +0xF8
+    ECBase::ECDynArray<MaterialTextureDeclaration> declaredTextures;               // +0x10C
+    unsigned int serial;                                                           // +0x11C
 };
 } // namespace Graphics

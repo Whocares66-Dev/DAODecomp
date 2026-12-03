@@ -226,7 +226,7 @@ __forceinline void GetExportFootprint(ExportValue &value, unsigned *system, unsi
 
 template <> void std::vector<unsigned __int64>::resize(size_type newSize);
 
-template __declspec(noinline) void std::vector<void *>::resize(size_type newSize);
+template __declspec(noinline) void std::vector<int>::resize(size_type newSize);
 
 template __declspec(noinline) void std::vector<GraphicsStructures::ExportValue>::resize(size_type newSize);
 
@@ -3648,7 +3648,7 @@ void GraphicsStructures::Object::AcquireTrackRow(Animation::ModelAnimationTree *
     unsigned int count = exportValues.InlineSize();
     if (count != 0)
     {
-        void *key = 0;
+        int key = 0;
         unsigned int idx = trackRowsInUse.IndexOf(key);
         if (idx == (unsigned int)-1)
         {
@@ -3656,8 +3656,8 @@ void GraphicsStructures::Object::AcquireTrackRow(Animation::ModelAnimationTree *
             trackRowsInUse.resize(trackRowsInUse.InlineSize() + 1);
             clipKeyCursors.resize(clipKeyCursors.InlineSize() + count);
         }
-        trackRowsInUse[idx] = (void *)1; // the row is in use (the static default is the
-                                         // library's ECDynArray<int>::s_default 0x00C2A8D4)
+        trackRowsInUse[idx] = 1; // the row is in use (the static default is the
+                                 // library's ECDynArray<int>::s_default 0x00C2A8D4)
         idx *= count;
         tree->BindClip(entry, &exportValues, &clipKeyCursors[idx]);
         static_cast<Animation::ModelAnimationTree::Entry *>(entry)->clipId = (unsigned short)idx;

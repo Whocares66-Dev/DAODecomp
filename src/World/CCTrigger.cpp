@@ -82,8 +82,6 @@ static __forceinline void AssignTemplateName(ECBase::ECString &destination, ECBa
 #include "CCTriggerAudioReverb.h"
 #include "ECBase/ECString.h"
 
-unsigned int DAT_00c34aa0; // the out-of-range id the triggers' lookups return
-
 #include "CCSoundObjectPannable.h"
 #pragma intrinsic(_WriteBarrier)
 
@@ -91,7 +89,7 @@ unsigned int DAT_00c34aa0; // the out-of-range id the triggers' lookups return
 static __forceinline unsigned int &SoundAt(FixedArray<unsigned int> &list, unsigned int i)
 {
     if (i >= list.Size())
-        return DAT_00c34aa0;
+        return FixedArray<unsigned int>::s_default;
     return list.Data()[i];
 }
 
@@ -550,7 +548,7 @@ void CCTriggerAudioVolume::WriteSoundListToSave(void *blockRef)
                 unsigned int *p;
                 if (index >= sounds.Size())
                 {
-                    p = &DAT_00c34aa0;
+                    p = &FixedArray<unsigned int>::s_default;
                 }
                 else
                 {

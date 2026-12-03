@@ -42,14 +42,14 @@ class MaterialPass : public IMemoryFootprint
     virtual bool vf1C();
 
     Multithreading::SynchSafePointer<MaterialState> *GetStateBlockRef(); // 0x00503950
-    void *FindStateBlockEntry(int state);    // 0x00503B50
-    void SetStateOverride(void *);           // 0x005060B0
-    VertexStreamMask *GetVertexStreamMask(); // 0x00503960
-    bool HasVertexStream(int usage);         // 0x005039A0
-    void VisitShaders(void *visitor);        // 0x00503B70
-    void *GetVertexShaderHandle();           // 0x00503BB0
-    void *GetPixelShaderHandle();            // 0x00503BC0
-    void ResolveParameters();                // 0x00505150
+    void *FindStateBlockEntry(int state);                                // 0x00503B50
+    void SetStateOverride(void *);                                       // 0x005060B0
+    VertexStreamMask *GetVertexStreamMask();                             // 0x00503960
+    bool HasVertexStream(int usage);                                     // 0x005039A0
+    void VisitShaders(void *visitor);                                    // 0x00503B70
+    void *GetVertexShaderHandle();                                       // 0x00503BB0
+    void *GetPixelShaderHandle();                                        // 0x00503BC0
+    void ResolveParameters();                                            // 0x00505150
     void AssignParameterRegisters(ECBase::ECDynArray<MaterialParam *> *parameters, unsigned int *offset,
                                   bool vertex); // 0x005043B0
     void BuildConstantRanges(ECBase::ECDynArray<MaterialParam *> *parameters,
@@ -77,9 +77,9 @@ class MaterialPass : public IMemoryFootprint
     static void __cdecl ResetParameterPool();                            // 0x00505C90
 
     static int s_frameStat;
-    static void *s_parameterPoolBlock;
+    static char *s_parameterPoolBlock;
     static unsigned int s_parameterPoolUsed;
-    static ECBase::ECDynArray<void *> s_parameterPoolFullBlocks;
+    static ECBase::ECDynArray<char *> s_parameterPoolFullBlocks;
 
     ECBase::ECString vertexShaderName;                                   // +0x04
     ECBase::ECString pixelShaderName;                                    // +0x20

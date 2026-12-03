@@ -3,13 +3,6 @@
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-struct PooledListNode
-{
-    void *unk0;
-    void *unk4;
-    void *owner;
-};
-
 namespace GUI
 {
 class StatsFloaty;
@@ -24,8 +17,6 @@ class StatsFloaty
 };
 } // namespace GUI
 
-extern int DAT_00C4BF28;
-
 extern "C" void _invalid_parameter_noinfo();
 
 // From src/Core/0x00A37EE0_PooledListNodePool_FreeNode.cpp
@@ -34,7 +25,7 @@ void PooledListNodePool::FreeNode(void **node)
 {
     Multithreading::ScopedLock sl(&lock, false);
     sl.Lock(-1);
-    unsigned int idx = freeList.IndexOf(*node);
+    unsigned int idx = freeList.IndexOf(*reinterpret_cast<PooledListNode **>(node));
     if (idx == 0xffffffff)
         return;
     if (idx >= unk20)
@@ -43,7 +34,7 @@ void PooledListNodePool::FreeNode(void **node)
     n->owner = 0;
     --unk20;
     freeList[idx] = freeList[unk20];
-    freeList[unk20] = *node;
+    freeList[unk20] = static_cast<PooledListNode *>(*node);
     *node = 0;
 }
 
@@ -55,7 +46,7 @@ void PooledListNodePool::FreeAll()
     {
         do
         {
-            FreeNode(&freeList[i]);
+            FreeNode(reinterpret_cast<void **>(&freeList[i]));
             ++i;
         } while (i < unk20);
     }
@@ -71,7 +62,7 @@ PooledListNodePool::~PooledListNodePool()
     {
         do
         {
-            ::operator delete((void *)nodes[i]);
+            ::operator delete(nodes[i]);
             ++i;
         } while (i < nodes.size());
     }
@@ -91,7 +82,7 @@ bool PooledListNodePool::Grow(unsigned int nodeCount)
     {
         return false;
     }
-    nodes.push_back((unsigned int)block);
+    nodes.push_back(static_cast<void *>(block));
     unsigned int used = freeList.size();
     freeList.resize(used + count);
     for (unsigned int i = 0; i < count; ++i)

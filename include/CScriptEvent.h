@@ -33,11 +33,15 @@ class CScriptEvent : public CDataArrays
     void GrowEffectList(unsigned int count);                  // 0x0069D050
     void SetEffect(unsigned int index, CGameEffect *effect);  // 0x0069D120
 
-    int type;                                            // +0x20
-    unsigned int creator;                                // +0x24
-    unsigned int target;                                 // +0x28
-    ECBase::ECString ownScript;                          // +0x2C
-    ECBase::ECDynArray<ECBase::ECString> *resourceNames; // +0x48
-    ECBase::ECDynArray<void *> *attachedPointers;        // +0x4C
+    int type;                   // +0x20
+    unsigned int creator;       // +0x24
+    unsigned int target;        // +0x28
+    ECBase::ECString ownScript; // +0x2C
+    struct ResourceName : public ECBase::ECString
+    {
+        using ECBase::ECString::operator=;
+    };
+    ECBase::ECDynArray<ResourceName> *resourceNames; // +0x48 (s_default 0x00C35388)
+    ECBase::ECDynArray<void *> *attachedPointers;    // +0x4C
 };
 typedef char CScriptEvent_size[sizeof(CScriptEvent) == 0x50 ? 1 : -1];

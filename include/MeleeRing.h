@@ -120,11 +120,11 @@ class MeleeRing
     __declspec(noinline) unsigned int PlaceOfPoint(Math::Vector4f *point);
     __declspec(noinline) bool PlaceFacesAway(Place *place, Math::Vector4f *point);
     __declspec(noinline) bool PlaceCoveredByCircle(Place *place, Math::Vector4f *circle, float radius);
-    void PlacesCoveredBy(ECBase::ECDynArray<unsigned int> *out, Math::Vector4f *point, float radius);
+    void PlacesCoveredBy(ECBase::ECDynArray<int> *out, Math::Vector4f *point, float radius);
     __forceinline void markPlaces(unsigned int id, Math::Vector4f &p, Math::Vector4f &q, float radius, float dist)
     {
         unsigned int i = 0;
-        ECBase::ECDynArray<unsigned int> hits(i);
+        ECBase::ECDynArray<int> hits(i);
         hits.ReserveIfAboveSize(places.Size() >> 1);
         PlacesCoveredBy(&hits, &q, radius);
         unsigned int count = hits.InlineSize();

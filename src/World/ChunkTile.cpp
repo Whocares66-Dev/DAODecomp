@@ -147,11 +147,15 @@ void ChunkTile::RemoveOtherDetailModels(void *layout)
 } // namespace EC
 
 // From src/World/0x005CC7D0_EC_ChunkTile_SetModelOpacity.cpp
-static __forceinline unsigned *NodeAt(ECBase::ECDynArray<unsigned int> *nodes, unsigned i)
+template __declspec(noinline) std::vector<Graphics::IRenderableNode *>::size_type std::vector<
+    Graphics::IRenderableNode *>::size() const;
+
+static __forceinline Graphics::IRenderableNode **NodeAt(ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes,
+                                                        unsigned i)
 {
     if (i < nodes->InlineSize())
         return &nodes->CheckedAt(i);
-    return &ECBase::ECDynArray<unsigned int>::s_default;
+    return &ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
 }
 namespace EC
 {
@@ -162,8 +166,9 @@ void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
     {
         return;
     }
-    ECBase::ECDynArray<unsigned int> *nodes = ((ECBase::ECDynArray<unsigned int> * (__thiscall *)(void *))(
-        *(void ***)((char *)model - 4))[1])((char *)model - 4);
+    ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes =
+        ((ECBase::ECDynArray<Graphics::IRenderableNode *> * (__thiscall *)(void *))(*(void ***)((char *)model - 4))[1])(
+            (char *)model - 4);
     float bias;
     if (depthBias)
         bias = -9.999999747378752e-06f;

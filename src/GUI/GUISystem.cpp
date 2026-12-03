@@ -336,7 +336,7 @@ void GUI::GUISystem::CloseScreen(const ECBase::ECString &name)
         const ECBase::ECString &movie = *scene->filename.GetValueAddress();
         m->StopMovie(movie);
         bool alsoUnload = true;
-        if (cachedSceneIds.VectorContains(sceneId))
+        if (cachedSceneIds.VectorContains(reinterpret_cast<const int &>(sceneId)))
         {
             alsoUnload = false;
         }
@@ -351,7 +351,7 @@ void GUI::GUISystem::UncacheScene(unsigned int id)
     unsigned int key = id;
     if (key != 0xffffffff)
     {
-        cachedSceneIds.RemoveValue(id);
+        cachedSceneIds.RemoveValue(reinterpret_cast<const int &>(id));
         GUIScene *scene = Scene(key);
         if (scene != 0)
         {
@@ -387,9 +387,9 @@ void GUI::GUISystem::CacheScene(unsigned int id)
     if (id != 0xffffffff)
     {
         unsigned int key = id;
-        if (cachedSceneIds.IndexOf(id) == -1)
+        if (cachedSceneIds.IndexOf(reinterpret_cast<const int &>(id)) == -1)
         {
-            cachedSceneIds.push_back(id);
+            cachedSceneIds.push_back(reinterpret_cast<const int &>(id));
         }
         GUIScene *scene = Scene(key);
         if (scene != 0)
@@ -506,12 +506,15 @@ bool GUI::GUISystem::vf18()
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void GUI::GUISystem::vf148()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void GUI::GUISystem::vf14C()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void GUI::GUISystem::vf150(int,int)
-{}
+void GUI::GUISystem::vf150(int, int)
+{
+}

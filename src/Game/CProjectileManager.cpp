@@ -59,7 +59,7 @@ int ProjectileLoadTask::Execute(float dt)
 // FUNCTION: 0x006797D0
 unsigned int CProjectileManager::PickTargetHook(int result)
 {
-    FixedArray<unsigned int> *p = &hitHooks;
+    FixedArray<int> *p = &hitHooks;
     if (result == 3)
     {
         p = &missHooks;

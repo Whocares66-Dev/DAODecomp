@@ -551,12 +551,12 @@ void VfxManager::DispatchAnimationEvents()
 {
     struct EventBuffer
     {
-        ECBase::ECDynArray<void *> events;
+        ECBase::ECDynArray<AnimationEvent *> events;
         __forceinline EventBuffer() : events(0)
         {
         }
     } buffer;
-    ECBase::ECDynArray<void *> &events = buffer.events;
+    ECBase::ECDynArray<AnimationEvent *> &events = buffer.events;
     unsigned int n = list44.InlineSize();
     if (n != 0)
     {
@@ -574,9 +574,9 @@ void VfxManager::DispatchAnimationEvents()
                 {
                     do
                     {
-                        void **event = events.RawFirst() && j < events.InlineSize()
-                                           ? events.RawFirst() + j
-                                           : &ECBase::ECDynArray<void *>::s_default;
+                        AnimationEvent **event = events.RawFirst() && j < events.InlineSize()
+                                                     ? events.RawFirst() + j
+                                                     : &ECBase::ECDynArray<AnimationEvent *>::s_default;
                         HandleAnimationEvent(*event);
                         ++j;
                     } while (j < count);

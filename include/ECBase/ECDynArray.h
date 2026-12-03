@@ -101,6 +101,7 @@ template <class T> class ECDynArray : public std::vector<T>
     // <std::wstring*> 0x00A2DAB0; thiscall, ret 4): the element's address when
     // the index is in range (size() tests the null start), else s_default's.
     void *At(unsigned int n);
+    const void *At(unsigned int n) const;
     // At's body inline: the callers the exe inlines it in
     // (Console::GetMatchingNames 0x00843AF0, IsObjectBound 0x007D05B0,
     // ReadRimTreesFromCifs 0x005FF100, ...) match with this, not with At.

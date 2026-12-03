@@ -21,7 +21,11 @@ class BlockRef;
 class SaveGame
 {
   public:
-    typedef std::pair<ECBase::ECString, ECBase::ECString> AddInNames;
+    struct AddInNames
+    {
+        ECBase::ECString first;
+        ECBase::ECString second;
+    };
 
     void RecordStorySoFarLevelUp();                                                                    // 0x00646740
     SaveGame();                                                                                        // 0x00642BA0

@@ -74,17 +74,26 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     virtual Graphics::IRenderable *GetOwnerRenderable();         // 0x0053D9A0
     // virtual ~ObjectNodeCloth();  // override slot 34 of the table at +384,
     // 0x00564920 (not declared: secondary table)
+    struct VertexRange
+    {
+        unsigned int first;
+        unsigned int second;
+        bool operator<(const VertexRange &other) const
+        {
+            return first < other.first || (!(other.first < first) && second < other.second);
+        }
+    };
     bool BuildVertexDeclaration(void *vertexElements); // 0x00563E20
     void CollectVertexRanges(VertexElement *elements, int *outOffset,
-                             ECBase::ECDynArray<std::pair<unsigned int, unsigned int> > *ranges); // 0x005651F0
-    bool CopyParentVertexData();                                                                  // 0x005641B0
-    bool CreateDrawBatch(Physics::MeshFootprint *meshData);                                       // 0x005650E0
-    bool CreateMaterialInstance(void *materialName);                                              // 0x00563740
-    Physics::MeshFootprint *CreateMeshData();                                                     // 0x005653A0
-    bool CreateRenderBuffers(Physics::MeshFootprint *meshData);                                   // 0x00563D60
-    void DisableSimulation();                                                                     // 0x00563590
-    void EnableSimulation();                                                                      // 0x00563570
-    void FreeVertexDeclaration();                                                                 // 0x00563720
+                             ECBase::ECDynArray<VertexRange> *ranges); // 0x005651F0
+    bool CopyParentVertexData();                                       // 0x005641B0
+    bool CreateDrawBatch(Physics::MeshFootprint *meshData);            // 0x005650E0
+    bool CreateMaterialInstance(void *materialName);                   // 0x00563740
+    Physics::MeshFootprint *CreateMeshData();                          // 0x005653A0
+    bool CreateRenderBuffers(Physics::MeshFootprint *meshData);        // 0x00563D60
+    void DisableSimulation();                                          // 0x00563590
+    void EnableSimulation();                                           // 0x00563570
+    void FreeVertexDeclaration();                                      // 0x00563720
     // Renderable slots 29 and 30 dispatch through ObjectNode at 0x005B2430 and
     // 0x005B2450.
     virtual void GetWorldTranslationXYZ(float *out);
@@ -102,14 +111,14 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     void UploadSimulationResults();    // 0x00564300
 
     char pad_01AC[4];
-    Renderer::LightStateOwner lightState;    // +0x1B0
-    bool unk3D0;                             // +0x3D0 (byte store in constructor 0x00564EB0)
-    Physics::PhysicsCloth *physicsCloth;     // +0x3D4 structs.csv
-    GraphicsStructures::MeshChunk *restMesh; // +0x3D8 structs.csv
-    bool tearable;                           // +0x3DC
-    char pad_03DD[0x3];                      // +0x3DD nothing proves a field here
-    ECBase::ECDynArray<std::pair<unsigned int, unsigned int> > uvRanges; // +0x3E0 structs.csv
-    VertexElement *vertexDeclaration;                                    // +0x3F0
+    Renderer::LightStateOwner lightState;     // +0x1B0
+    bool unk3D0;                              // +0x3D0 (byte store in constructor 0x00564EB0)
+    Physics::PhysicsCloth *physicsCloth;      // +0x3D4 structs.csv
+    GraphicsStructures::MeshChunk *restMesh;  // +0x3D8 structs.csv
+    bool tearable;                            // +0x3DC
+    char pad_03DD[0x3];                       // +0x3DD nothing proves a field here
+    ECBase::ECDynArray<VertexRange> uvRanges; // +0x3E0 structs.csv
+    VertexElement *vertexDeclaration;         // +0x3F0
     char pad_03F4[0xC];
     Math::Matrix4x4f simulationWorldMatrix; // +0x400
     unsigned int vertexStride;              // +0x440

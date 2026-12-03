@@ -24,13 +24,18 @@ namespace ECResMan
 
 class NameList;
 
+struct ResourceType : public ECBase::ECString
+{
+    using ECBase::ECString::operator=;
+};
+
 // the source's resources by name: Find 0x004CEF10, Remove 0x004CEF80, Add
 // 0x004D0030 (out of line)
 class ResourceMap : public ECBase::ECHashMap<ECBase::ECString *, Resource *>
 {
   public:
-    void GetFirst(Cursor &cursor); // 0x004CD5E0
-    void Advance(Cursor &cursor);  // 0x0084CBF0
+    void GetFirst(Cursor &cursor);                 // 0x004CD5E0
+    void Advance(Cursor &cursor);                  // 0x0084CBF0
     Resource **Find(ECBase::ECString *const &key); // 0x004CEF10: the value's address, or the default's
     void Remove(ECBase::ECString *const &key);     // 0x004CEF80: erases the entry and deletes its resource
     bool Add(ECBase::ECString *const &key, Resource *const &val); // 0x004D0030
@@ -62,15 +67,15 @@ class ResourceSource
     bool ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b,
                               unsigned int c); // 0x004E6550
 
-    ECBase::ECString name;                     // +0x04
-    ResourceMap map;                           // +0x20
-    ECBase::ECDynArray<ECBase::ECString> list; // +0x50
-    unsigned int priority;                     // +0x60
-    int refCount;                              // +0x64
-    bool closed;                               // +0x68
-    bool open;                                 // +0x69
-    unsigned char flag6a;                      // +0x6A
-    Multithreading::Mutex mutex;               // +0x6C
+    ECBase::ECString name;                 // +0x04
+    ResourceMap map;                       // +0x20
+    ECBase::ECDynArray<ResourceType> list; // +0x50 (s_default 0x00C2BE34)
+    unsigned int priority;                 // +0x60
+    int refCount;                          // +0x64
+    bool closed;                           // +0x68
+    bool open;                             // +0x69
+    unsigned char flag6a;                  // +0x6A
+    Multithreading::Mutex mutex;           // +0x6C
 };
 
 } // namespace ECResMan

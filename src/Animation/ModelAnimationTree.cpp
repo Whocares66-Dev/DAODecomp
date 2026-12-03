@@ -357,7 +357,7 @@ bool ModelAnimationTree::GetClipNames(void *out)
 // FUNCTION: 0x00813D30
 void ModelAnimationTree::GetNodeNames(void *outVector)
 {
-    treeDefinition.Get()->GetNodeNames(static_cast<ECBase::ECDynArray<void *> *>(outVector));
+    treeDefinition.Get()->GetNodeNames(static_cast<ECBase::ECDynArray<const wchar_t *> *>(outVector));
 }
 
 // FUNCTION: 0x00813D50

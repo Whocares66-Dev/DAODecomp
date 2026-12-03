@@ -537,7 +537,7 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
                         if (entries != 0)
                             entries[written++] = resources[i].name;
                         reinterpret_cast<Stub *>(manager)->NoOp_4(&resources.GetOrDefault(i)->name);
-                        static_cast<TypeList &>(list).AddUnique(&name.Right(3).ToLowerAscii());
+                        reinterpret_cast<TypeList &>(list).AddUnique(&name.Right(3).ToLowerAscii());
                     }
                 }
             }
@@ -568,7 +568,7 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
                         if (entries != 0)
                             entries[written++] = resources[i].name;
                         reinterpret_cast<Stub *>(manager)->NoOp_4(&resources.GetOrDefault(i)->name);
-                        static_cast<TypeList &>(list).AddUnique(&name.Right(3).ToLowerAscii());
+                        reinterpret_cast<TypeList &>(list).AddUnique(&name.Right(3).ToLowerAscii());
                     }
                 }
             }

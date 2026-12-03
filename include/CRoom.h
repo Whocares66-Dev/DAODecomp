@@ -21,9 +21,9 @@ class ConstructObjectTask;
 class CRoom : public IRoomLayout
 {
   public:
-    virtual ~CRoom();                             // override slot 0, 0x005D32F0 (body); deleting destructor
-                                                  // at 0x005D3410
-    virtual bool IsLoaded();                      // override slot 1, 0x004137C0
+    virtual ~CRoom();        // override slot 0, 0x005D32F0 (body); deleting destructor
+                             // at 0x005D3410
+    virtual bool IsLoaded(); // override slot 1, 0x004137C0
     virtual bool LoadRml(const CResRef &filename, void *owner); // override slot 3, 0x005D3750
     virtual void Load(int index, void *layout,
                       bool background); // override slot 6, 0x005D2F00
@@ -67,18 +67,18 @@ class CRoom : public IRoomLayout
     int unk314;               // +0x314, zeroed at 0x005D363B
     float unk318;             // +0x318, initialized to 1.0 at 0x005D3633
     char pad_031C[4];
-    int index;                                                  // +0x320 structs.csv
-    Graphics::IBaseObject **modelHandles;                       // +0x324 structs.csv
-    Math::SineFade darknessFade;                                // +0x328 structs.csv
-    ECBase::ECDynArray<Graphics::IBaseObject *> pendingObjects; // +0x348 structs.csv
-    EC::ModelPlacementArray modelPlacements;                    // +0x358, constructed at 0x005D3682
-    float darknessLevel;                                        // +0x364 structs.csv
-    unsigned char objectsPending;                               // +0x368 structs.csv
-    char pad_0369[0x3];                                         // +0x369 nothing proves a field here
-    float appliedDarkness;                                      // +0x36C structs.csv
-    bool shown;                                                 // +0x370 structs.csv
-    unsigned char loadingInBackground;                          // +0x371 structs.csv
-    char pad_0372[0xE];                                         // +0x372 to the end, nothing proves a field
+    int index;                                                       // +0x320 structs.csv
+    Graphics::IBaseObject **modelHandles;                            // +0x324 structs.csv
+    Math::SineFade darknessFade;                                     // +0x328 structs.csv
+    ECBase::ECDynArray<GraphicsStructures::Object *> pendingObjects; // +0x348 structs.csv
+    EC::ModelPlacementArray modelPlacements;                         // +0x358, constructed at 0x005D3682
+    float darknessLevel;                                             // +0x364 structs.csv
+    unsigned char objectsPending;                                    // +0x368 structs.csv
+    char pad_0369[0x3];                                              // +0x369 nothing proves a field here
+    float appliedDarkness;                                           // +0x36C structs.csv
+    bool shown;                                                      // +0x370 structs.csv
+    unsigned char loadingInBackground;                               // +0x371 structs.csv
+    char pad_0372[0xE];                                              // +0x372 to the end, nothing proves a field
 };
 typedef char CRoom_off_pendingEvent[offsetof(CRoom, pendingEvent) == 0x2E0 ? 1 : -1];
 typedef char CRoom_off_objectTasks[offsetof(CRoom, objectTasks) == 0x2E4 ? 1 : -1];

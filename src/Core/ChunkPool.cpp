@@ -216,7 +216,7 @@ template void *ChunkPool<160>::AcquireAndInit();
 // The 8-byte pool's (CCCreature::LockedQueue's base; ~ChunkPool<8> 0x006AF790 calls ReleaseAll): the
 // same bodies, emitted with the creature code.
 // FUNCTION: 0x006AEC30
-template <> void ChunkPool<8>::Release(int *value)
+template <> void ChunkPool<8>::Release(ChunkRecord8 **value)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);

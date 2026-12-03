@@ -9,25 +9,31 @@
 #pragma intrinsic(_ReadWriteBarrier)
 extern void *DAT_00C355F8;
 
+struct ChunkRecord8
+{
+    unsigned int a;
+    unsigned int b;
+};
+
 // Keep these library operations out of line, as in the executable.
 template <> std::vector<void *>::~vector() throw();
 template <> std::vector<unsigned int>::~vector() throw();
 template <> void std::vector<void *>::push_back(void *const &);
 template <> void std::vector<unsigned int>::resize(size_type);
 template <> void std::vector<int>::resize(size_type);
+template <> void std::vector<ChunkRecord8 *>::resize(size_type);
 template <> std::vector<void *>::size_type std::vector<void *>::size() const;
 
 // The records: the 160-byte pool's are its CameraRigBehaviours (their array's
 // default element 0x00C33AE4 is the one CameraRig::behaviours uses); the 8-byte
-// pool (LockedQueue's base) keeps another element type (default 0x00C355F8),
-// 4 bytes, not known.
+// pool (LockedQueue's base) keeps 8-byte record pointers (default 0x00C355F8).
 template <int N> struct ChunkRecord
 {
     typedef CameraRigBehaviour *Type;
 };
 template <> struct ChunkRecord<8>
 {
-    typedef int Type;
+    typedef ChunkRecord8 *Type;
 };
 
 template <int N> class ChunkPool

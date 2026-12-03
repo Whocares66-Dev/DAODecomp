@@ -376,8 +376,8 @@ void ECResMan::ResMan::UnindexSourceByType(ResourceSource *source)
         for (unsigned i = 0; i < count; ++i)
         {
             const ECBase::ECString *name = i < source->list.InlineSize()
-                                               ? source->list.RawFirst() + i
-                                               : &ECBase::ECDynArray<ECBase::ECString>::s_default;
+                                               ? static_cast<const ECBase::ECString *>(source->list.RawFirst() + i)
+                                               : &ECBase::ECDynArray<ResourceType>::s_default;
             StringMap<Core::ListQueue<ResourceSource *> *, ECBase::ECString>::Cursor r = typeMap.FUN_004C5BF0(*name);
             if (r.second)
             {

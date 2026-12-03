@@ -26,7 +26,8 @@
 namespace Graphics
 {
 class MaterialObjectInstance;
-}
+class RenderStream;
+} // namespace Graphics
 class CSpeedWind;
 
 namespace GraphicsStructures
@@ -104,135 +105,135 @@ class SpeedTreeModel : public CSpeedTreeRT
     bool Compute(CSpeedTreeRT::ELightingMethod *lightingMethods,
                  CSpeedTreeRT::EWindMethod *windMethods); // 0x00533DA0
 
-    char pad_0004[0xF4];                                // +0x4: no witness for these bytes (CSpeedTreeRT
-                                                        // subobject region before +0xF8)
-    SpeedTreeLibrary *library;                          // +0xF8: 0x005355F7 mov [esi+0xF8],eax: the SpeedTreeLibrary
-    int index;                                          // +0xFC: 0x00535601 mov [esi+0xFC],0xFFFFFFFF
-    float branchMaterialColors[13];                     // +0x100: 0x00533E37 lea ebp,[ebx+0x100] and
-                                                        // rep movsd 13 dwords from GetBranchMaterial
-                                                        // (0x00533E32)
-    float leafMaterialColors[13];                       // +0x134: 0x00533E51 lea edi,[ebx+0x134] and
-                                                        // rep movsd 13 dwords from GetLeafMaterial
-                                                        // (0x00533E4A)
-    float frondMaterialColors[13];                      // +0x168: 0x00533E67 lea edi,[ebx+0x168] and
-                                                        // rep movsd 13 dwords from GetFrondMaterial
-                                                        // (0x00533E60)
-    CSpeedTreeRT::SLightShaderParams lightShaderParams; // +0x19C, 0x20 bytes: constructor 0x0090A52A at
-                                                        // 0x00535607; members are the eight structs.csv rows
-                                                        // lightScalarGlobal (+0x19C) .. billboardScalarZ
-                                                        // (+0x1B8)
-    unsigned int flags;                                 // +0x1BC: 0x0052C077 and dword [ecx+0x1BC],0xFBFFFFFF
-    float unk1C0;                                       // +0x1C0: -1.0f stored by the constructor
-                                                        // (SpeedTreeModel::SpeedTreeModel 0x005355B0)
-    float unk1C4;                                       // +0x1C4: -1.0f stored by the constructor
-    ECBase::ECString name;                              // +0x1C8: 0x0053560C lea ecx,[esi+0x1C8]
-    unsigned int modelId;                               // +0x1E4: 0x00535711 mov [esi+0x1E4],ecx (first ctor
-                                                        // argument, the counter [0x00C31694] from 0x00536DB2)
-    int instanceCount;                                  // +0x1E8: 0x00532871 mov ecx,[esi+0x1E8]
-    KindGeometry branchGeometry;                        // +0x1EC: 0x00535622 call 0x535440 on esi+0x1EC
-    KindGeometry frondGeometry;                         // +0x3AC: 0x00535632 on esi+0x3AC
-    KindGeometry leafCardGeometry;                      // +0x56C: 0x00535642 on esi+0x56C
-    KindGeometry leafMeshGeometry;                      // +0x72C: 0x00535652 on esi+0x72C
-    KindGeometry billboardGeometry;                     // +0x8EC: 0x00535662 on esi+0x8EC
-    unsigned int kindMask;                              // +0xAAC: 0x0052DD64 test [ecx+0xAAC],eax
-    float leafRockScalar;                               // +0xAB0: 0x00531384 fld [esi+0xAB0] becomes x of
-                                                        // g_vLeafAngleScalars (+0xC6C)
-    float leafRustleScalar;                             // +0xAB4: 0x00531374 fld [esi+0xAB4] becomes y of
-                                                        // g_vLeafAngleScalars
-    int field_0xAB8;                                    // +0xAB8: 0x00535AF2 mov edi, dword ptr [esi + 0xab8]
-    int *field_0xABC;                                   // +0xABC: 0x0052C513 mov eax, dword ptr [esi + 0xabc]
-    int *field_0xAC0;                                   // +0xAC0: 0x0052C530 mov eax, dword ptr [esi + 0xac0]
-    int *lodCounts;                                     // +0xAC4: 0x005309A0 mov ecx, dword ptr [esi + 0xac4]
-    float cameraAzimuth;                                // +0xAC8: 0x00530F9A fst [esi+0xAC8]: atan2(-D.y, -D.x)
-                                                        // of the SpeedTree camera direction D, plus 2*pi when
-                                                        // negative (0x
-    float alphaMultiplier;                              // +0xACC: 0x0052FCA2 lea eax,[esi+0xACC] bound as
-                                                        // g_fAlphaMultiplier
-    float billboardNormals[16];                         // +0xAD0: 0x00531098..0x005310FA stores four
-                                                        // Vector4 (w = 0) from the pointer at scratch
-                                                        // S360Billboard+0x1C after Update (plain floats:
-                                                        // the constructor does not run VectorUA4f())
-    float billboardBinormals[16];                       // +0xB10: 0x00531126..0x0053118B from
-                                                        // S360Billboard+0x20 (plain floats: the
-                                                        // constructor does not run VectorUA4f())
-    float billboardTangents[16];                        // +0xB50: 0x005311B0..0x00531210 from
-                                                        // S360Billboard+0x24 (plain floats: the
-                                                        // constructor does not run VectorUA4f())
-    ECBase::ECDynArray<Math::Float4> irradianceParams;  // +0xB90: 0x00535675 call 0x0046C3B0
-                                                        // (std::vector<Vector4>::vector) with the size argument
-                                                        // ebx = 0 (xor at 0x005355E5),
-    KindGeometry *currentGeometry;                      // +0xBA0: 0x0052DDC6 mov [ecx+0xba0],edx
-    int selectedKind;                                   // +0xBA4: 0x0052DD6A mov [ecx+0xBA4],eax
-    float lightDirection[4];                            // +0xBA8: 0x00530DC1 lea ecx,[esi+0xBA8], copy of
-                                                        // SpeedTree::LightDirection 0x00C31718 (plain
-                                                        // floats: the constructor does not run VectorUA4f())
-    float lightDiffuse[4];                              // +0xBB8: 0x00530DD6 lea ecx,[esi+0xBB8], copy of
-                                                        // SpeedTree::LightDiffuse 0x00C31728, then its w
-                                                        // (+0xBC4) replaced at 0x (plain floats: the
-                                                        // constructor does not run VectorUA4f())
-    float treeScale;                                    // +0xBC8: 0x00535752 constructor store
-    float treePos[4];                                   // +0xBCC: 0x0052FC63 lea eax,[esi+0xBCC] bound as g_vTreePos
-                                                        // (plain floats: the constructor does not run VectorUA4f())
-    float branchAmbient[4];                             // +0xBDC: 0x00530E75 lea ecx,[esi+0xBDC] (plain
-                                                        // floats: the constructor does not run VectorUA4f())
-    float frondAmbient[4];                              // +0xBEC: 0x00530EA6 lea ecx,[esi+0xBEC] (plain
-                                                        // floats: the constructor does not run VectorUA4f())
-    float leafMeshAmbient[4];                           // +0xBFC: 0x0053124C lea ecx,[esi+0xBFC] (plain
-                                                        // floats: the constructor does not run VectorUA4f())
-    float leafCardAmbient[4];                           // +0xC0C: 0x005312B4 lea ecx,[esi+0xC0C] (plain
-                                                        // floats: the constructor does not run VectorUA4f())
-    float branchDiffuse[4];                             // +0xC1C: 0x0053051F lea eax,[esi+0xC1C] bound as
-                                                        // g_vMaterialDiffuse of the branch material (plain
-                                                        // floats: the constructor does not run VectorUA4f())
-    float frondDiffuse[4];                              // +0xC2C: 0x0053063F lea ecx,[esi+0xC2C] bound as
-                                                        // g_vMaterialDiffuse of the frond material (plain
-                                                        // floats: the constructor does not run VectorUA4f())
-    float leafMeshDiffuse[4];                           // +0xC3C: 0x00531297 lea ecx,[esi+0xC3C] (plain
-                                                        // floats: the constructor does not run VectorUA4f())
-    float leafCardDiffuse[4];                           // +0xC4C: 0x005312E5 lea ecx,[esi+0xC4C] (plain
-                                                        // floats: the constructor does not run VectorUA4f())
-    Math::VectorUA4f colorMultiplier;                   // +0xC5C: 0x00535687 constructor lea
-                                                        // ecx,[esi+0xC5C] (1,1,1,1) via 0x004D4DD0
-    float leafAngleScalars[4];                          // +0xC6C: 0x00531316 lea ecx,[esi+0xC6C] (plain
-                                                        // floats: the constructor does not run VectorUA4f())
-    float branchDiffuseScale[4];                        // +0xC7C: 0x00530E0C lea ecx,[esi+0xC7C], copy
-                                                        // of the Vector4 at 0x00BF7410 with rgb times w
-                                                        // (x87 traced 0x00530DFE..0x0
-    float frondDiffuseScale[4];                         // +0xC8C: 0x00530E36 lea ecx,[esi+0xC8C] copy
-    float leafMeshDiffuseScale[4];                      // +0xC9C: 0x00530E46 lea edi,[esi+0xC9C] copy
-    float leafCardDiffuseScale[4];                      // +0xCAC: 0x00530E58 lea ebx,[esi+0xCAC] copy
-    float leafLightingAdjust;                           // +0xCBC: 0x0053123D fstp [esi+0xCBC] from
-                                                        // CSpeedTreeRT::GetLeafLightingAdjustment (call
-                                                        // 0x00531238)
-    float m0cc0[4];                                     // +0xCC0: 0x0052E003 movaps xmmword ptr [edi + 0xcc0], xmm0
-                                                        // (plain floats: the constructor does not run VectorUA4f())
-    float m0cd0[4];                                     // +0xCD0: 0x0052E011 movaps xmmword ptr [edi + 0xcd0], xmm0
-                                                        // (plain floats: the constructor does not run VectorUA4f())
-    float m0ce0[4];                                     // +0xCE0: 0x0052E01F movaps xmmword ptr [edi + 0xce0], xmm0
-                                                        // (plain floats: the constructor does not run VectorUA4f())
-    float m0cf0[4];                                     // +0xCF0: 0x0052E034 movaps xmmword ptr [edi + 0xcf0], xmm0
-                                                        // (plain floats: the constructor does not run VectorUA4f())
-    float rotationTrigValues[4];                        // +0xD00: 0x0052FCCB lea of +0xD00 bound as
-                                                        // g_vRotationTrigValues (plain floats: the
-                                                        // constructor does not run VectorUA4f())
-    float windMatrixOffset;                             // +0xD10: 0x0052FB61 lea edi,[esi+0xD10] bound as
-                                                        // g_fWindMatrixOffset
-    void *field_0xD14;                                  // +0xD14: 0x0052D931 mov dword ptr [esi + 0xd14], eax
-    void *field_0xD18;                                  // +0xD18: 0x0052DB25 mov dword ptr [esi + 0xd18], eax
-    void *field_0xD1C;                                  // +0xD1C: 0x0052DBEB mov dword ptr [esi + 0xd1c], eax
-    void *field_0xD20;                                  // +0xD20: 0x0052D96A mov dword ptr [esi + 0xd20], eax
-    void *field_0xD24;                                  // +0xD24: 0x0052DB5E mov dword ptr [esi + 0xd24], eax
-    Graphics::MaterialObjectInstance *branchMaterial;   // +0xD28: 0x00534D6C mov edi,[esi+0xD28] (kind 1
-    Graphics::MaterialObjectInstance *frondMaterial;    // +0xD2C: 0x0052DD9E mov eax,[ecx+0xd2c]
-    Graphics::MaterialObjectInstance *leafCardMaterial; // +0xD30: 0x0052DDAC mov eax,[ecx+0xd30]
-    Graphics::MaterialObjectInstance *leafMeshMaterial; // +0xD34: 0x0052DDBA mov eax,[ecx+0xd34]
-    Graphics::MaterialObjectInstance *selectedMaterial; // +0xD38: 0x0052DDCC mov [ecx+0xd38],eax
-    ECBase::ECDynArray<void *> indexBufferHandles;      // +0xD3C: 0x0053569F lea ecx,[esi+0xD3C]
-    void *field_0xD4C;                                  // +0xD4C: 0x0052DA34 mov dword ptr [esi + 0xd4c], eax
-    unsigned int *field_0xD50;                          // +0xD50: 0x0052DAF5 mov dword ptr [esi + 0xd50], eax
-    char pad_0D54[0x4];                                 // +0xD54: no row in structs.csv covers these bytes
-    unsigned char d58;                                  // +0xD58: 0x005356FD mov byte ptr [esi + 0xd58], bl
-    char pad_0D59[0x7];                                 // +0xD59: no row in structs.csv covers these bytes
+    char pad_0004[0xF4];                                   // +0x4: no witness for these bytes (CSpeedTreeRT
+                                                           // subobject region before +0xF8)
+    SpeedTreeLibrary *library;                             // +0xF8: 0x005355F7 mov [esi+0xF8],eax: the SpeedTreeLibrary
+    int index;                                             // +0xFC: 0x00535601 mov [esi+0xFC],0xFFFFFFFF
+    float branchMaterialColors[13];                        // +0x100: 0x00533E37 lea ebp,[ebx+0x100] and
+                                                           // rep movsd 13 dwords from GetBranchMaterial
+                                                           // (0x00533E32)
+    float leafMaterialColors[13];                          // +0x134: 0x00533E51 lea edi,[ebx+0x134] and
+                                                           // rep movsd 13 dwords from GetLeafMaterial
+                                                           // (0x00533E4A)
+    float frondMaterialColors[13];                         // +0x168: 0x00533E67 lea edi,[ebx+0x168] and
+                                                           // rep movsd 13 dwords from GetFrondMaterial
+                                                           // (0x00533E60)
+    CSpeedTreeRT::SLightShaderParams lightShaderParams;    // +0x19C, 0x20 bytes: constructor 0x0090A52A at
+                                                           // 0x00535607; members are the eight structs.csv rows
+                                                           // lightScalarGlobal (+0x19C) .. billboardScalarZ
+                                                           // (+0x1B8)
+    unsigned int flags;                                    // +0x1BC: 0x0052C077 and dword [ecx+0x1BC],0xFBFFFFFF
+    float unk1C0;                                          // +0x1C0: -1.0f stored by the constructor
+                                                           // (SpeedTreeModel::SpeedTreeModel 0x005355B0)
+    float unk1C4;                                          // +0x1C4: -1.0f stored by the constructor
+    ECBase::ECString name;                                 // +0x1C8: 0x0053560C lea ecx,[esi+0x1C8]
+    unsigned int modelId;                                  // +0x1E4: 0x00535711 mov [esi+0x1E4],ecx (first ctor
+                                                           // argument, the counter [0x00C31694] from 0x00536DB2)
+    int instanceCount;                                     // +0x1E8: 0x00532871 mov ecx,[esi+0x1E8]
+    KindGeometry branchGeometry;                           // +0x1EC: 0x00535622 call 0x535440 on esi+0x1EC
+    KindGeometry frondGeometry;                            // +0x3AC: 0x00535632 on esi+0x3AC
+    KindGeometry leafCardGeometry;                         // +0x56C: 0x00535642 on esi+0x56C
+    KindGeometry leafMeshGeometry;                         // +0x72C: 0x00535652 on esi+0x72C
+    KindGeometry billboardGeometry;                        // +0x8EC: 0x00535662 on esi+0x8EC
+    unsigned int kindMask;                                 // +0xAAC: 0x0052DD64 test [ecx+0xAAC],eax
+    float leafRockScalar;                                  // +0xAB0: 0x00531384 fld [esi+0xAB0] becomes x of
+                                                           // g_vLeafAngleScalars (+0xC6C)
+    float leafRustleScalar;                                // +0xAB4: 0x00531374 fld [esi+0xAB4] becomes y of
+                                                           // g_vLeafAngleScalars
+    int field_0xAB8;                                       // +0xAB8: 0x00535AF2 mov edi, dword ptr [esi + 0xab8]
+    int *field_0xABC;                                      // +0xABC: 0x0052C513 mov eax, dword ptr [esi + 0xabc]
+    int *field_0xAC0;                                      // +0xAC0: 0x0052C530 mov eax, dword ptr [esi + 0xac0]
+    int *lodCounts;                                        // +0xAC4: 0x005309A0 mov ecx, dword ptr [esi + 0xac4]
+    float cameraAzimuth;                                   // +0xAC8: 0x00530F9A fst [esi+0xAC8]: atan2(-D.y, -D.x)
+                                                           // of the SpeedTree camera direction D, plus 2*pi when
+                                                           // negative (0x
+    float alphaMultiplier;                                 // +0xACC: 0x0052FCA2 lea eax,[esi+0xACC] bound as
+                                                           // g_fAlphaMultiplier
+    float billboardNormals[16];                            // +0xAD0: 0x00531098..0x005310FA stores four
+                                                           // Vector4 (w = 0) from the pointer at scratch
+                                                           // S360Billboard+0x1C after Update (plain floats:
+                                                           // the constructor does not run VectorUA4f())
+    float billboardBinormals[16];                          // +0xB10: 0x00531126..0x0053118B from
+                                                           // S360Billboard+0x20 (plain floats: the
+                                                           // constructor does not run VectorUA4f())
+    float billboardTangents[16];                           // +0xB50: 0x005311B0..0x00531210 from
+                                                           // S360Billboard+0x24 (plain floats: the
+                                                           // constructor does not run VectorUA4f())
+    ECBase::ECDynArray<Math::VectorUA4f> irradianceParams; // +0xB90: 0x00535675 call 0x0046C3B0
+                                                           // (std::vector<Vector4>::vector) with the size argument
+                                                           // ebx = 0 (xor at 0x005355E5),
+    KindGeometry *currentGeometry;                         // +0xBA0: 0x0052DDC6 mov [ecx+0xba0],edx
+    int selectedKind;                                      // +0xBA4: 0x0052DD6A mov [ecx+0xBA4],eax
+    float lightDirection[4];                               // +0xBA8: 0x00530DC1 lea ecx,[esi+0xBA8], copy of
+                                                           // SpeedTree::LightDirection 0x00C31718 (plain
+                                                           // floats: the constructor does not run VectorUA4f())
+    float lightDiffuse[4];                                 // +0xBB8: 0x00530DD6 lea ecx,[esi+0xBB8], copy of
+                                                           // SpeedTree::LightDiffuse 0x00C31728, then its w
+                                                           // (+0xBC4) replaced at 0x (plain floats: the
+                                                           // constructor does not run VectorUA4f())
+    float treeScale;                                       // +0xBC8: 0x00535752 constructor store
+    float treePos[4];                                      // +0xBCC: 0x0052FC63 lea eax,[esi+0xBCC] bound as g_vTreePos
+                                                           // (plain floats: the constructor does not run VectorUA4f())
+    float branchAmbient[4];                                // +0xBDC: 0x00530E75 lea ecx,[esi+0xBDC] (plain
+                                                           // floats: the constructor does not run VectorUA4f())
+    float frondAmbient[4];                                 // +0xBEC: 0x00530EA6 lea ecx,[esi+0xBEC] (plain
+                                                           // floats: the constructor does not run VectorUA4f())
+    float leafMeshAmbient[4];                              // +0xBFC: 0x0053124C lea ecx,[esi+0xBFC] (plain
+                                                           // floats: the constructor does not run VectorUA4f())
+    float leafCardAmbient[4];                              // +0xC0C: 0x005312B4 lea ecx,[esi+0xC0C] (plain
+                                                           // floats: the constructor does not run VectorUA4f())
+    float branchDiffuse[4];                                // +0xC1C: 0x0053051F lea eax,[esi+0xC1C] bound as
+                                                           // g_vMaterialDiffuse of the branch material (plain
+                                                           // floats: the constructor does not run VectorUA4f())
+    float frondDiffuse[4];                                 // +0xC2C: 0x0053063F lea ecx,[esi+0xC2C] bound as
+                                                           // g_vMaterialDiffuse of the frond material (plain
+                                                           // floats: the constructor does not run VectorUA4f())
+    float leafMeshDiffuse[4];                              // +0xC3C: 0x00531297 lea ecx,[esi+0xC3C] (plain
+                                                           // floats: the constructor does not run VectorUA4f())
+    float leafCardDiffuse[4];                              // +0xC4C: 0x005312E5 lea ecx,[esi+0xC4C] (plain
+                                                           // floats: the constructor does not run VectorUA4f())
+    Math::VectorUA4f colorMultiplier;                      // +0xC5C: 0x00535687 constructor lea
+                                                           // ecx,[esi+0xC5C] (1,1,1,1) via 0x004D4DD0
+    float leafAngleScalars[4];                             // +0xC6C: 0x00531316 lea ecx,[esi+0xC6C] (plain
+                                                           // floats: the constructor does not run VectorUA4f())
+    float branchDiffuseScale[4];                           // +0xC7C: 0x00530E0C lea ecx,[esi+0xC7C], copy
+                                                           // of the Vector4 at 0x00BF7410 with rgb times w
+                                                           // (x87 traced 0x00530DFE..0x0
+    float frondDiffuseScale[4];                            // +0xC8C: 0x00530E36 lea ecx,[esi+0xC8C] copy
+    float leafMeshDiffuseScale[4];                         // +0xC9C: 0x00530E46 lea edi,[esi+0xC9C] copy
+    float leafCardDiffuseScale[4];                         // +0xCAC: 0x00530E58 lea ebx,[esi+0xCAC] copy
+    float leafLightingAdjust;                              // +0xCBC: 0x0053123D fstp [esi+0xCBC] from
+                                                           // CSpeedTreeRT::GetLeafLightingAdjustment (call
+                                                           // 0x00531238)
+    float m0cc0[4];                                        // +0xCC0: 0x0052E003 movaps xmmword ptr [edi + 0xcc0], xmm0
+                                                           // (plain floats: the constructor does not run VectorUA4f())
+    float m0cd0[4];                                        // +0xCD0: 0x0052E011 movaps xmmword ptr [edi + 0xcd0], xmm0
+                                                           // (plain floats: the constructor does not run VectorUA4f())
+    float m0ce0[4];                                        // +0xCE0: 0x0052E01F movaps xmmword ptr [edi + 0xce0], xmm0
+                                                           // (plain floats: the constructor does not run VectorUA4f())
+    float m0cf0[4];                                        // +0xCF0: 0x0052E034 movaps xmmword ptr [edi + 0xcf0], xmm0
+                                                           // (plain floats: the constructor does not run VectorUA4f())
+    float rotationTrigValues[4];                           // +0xD00: 0x0052FCCB lea of +0xD00 bound as
+                                                           // g_vRotationTrigValues (plain floats: the
+                                                           // constructor does not run VectorUA4f())
+    float windMatrixOffset;                                // +0xD10: 0x0052FB61 lea edi,[esi+0xD10] bound as
+                                                           // g_fWindMatrixOffset
+    void *field_0xD14;                                     // +0xD14: 0x0052D931 mov dword ptr [esi + 0xd14], eax
+    void *field_0xD18;                                     // +0xD18: 0x0052DB25 mov dword ptr [esi + 0xd18], eax
+    void *field_0xD1C;                                     // +0xD1C: 0x0052DBEB mov dword ptr [esi + 0xd1c], eax
+    void *field_0xD20;                                     // +0xD20: 0x0052D96A mov dword ptr [esi + 0xd20], eax
+    void *field_0xD24;                                     // +0xD24: 0x0052DB5E mov dword ptr [esi + 0xd24], eax
+    Graphics::MaterialObjectInstance *branchMaterial;      // +0xD28: 0x00534D6C mov edi,[esi+0xD28] (kind 1
+    Graphics::MaterialObjectInstance *frondMaterial;       // +0xD2C: 0x0052DD9E mov eax,[ecx+0xd2c]
+    Graphics::MaterialObjectInstance *leafCardMaterial;    // +0xD30: 0x0052DDAC mov eax,[ecx+0xd30]
+    Graphics::MaterialObjectInstance *leafMeshMaterial;    // +0xD34: 0x0052DDBA mov eax,[ecx+0xd34]
+    Graphics::MaterialObjectInstance *selectedMaterial;    // +0xD38: 0x0052DDCC mov [ecx+0xd38],eax
+    ECBase::ECDynArray<Graphics::RenderStream *> indexBufferHandles; // +0xD3C: 0x0053569F lea ecx,[esi+0xD3C]
+    void *field_0xD4C;         // +0xD4C: 0x0052DA34 mov dword ptr [esi + 0xd4c], eax
+    unsigned int *field_0xD50; // +0xD50: 0x0052DAF5 mov dword ptr [esi + 0xd50], eax
+    char pad_0D54[0x4];        // +0xD54: no row in structs.csv covers these bytes
+    unsigned char d58;         // +0xD58: 0x005356FD mov byte ptr [esi + 0xd58], bl
+    char pad_0D59[0x7];        // +0xD59: no row in structs.csv covers these bytes
 };
 typedef char SpeedTreeModel_size[sizeof(SpeedTreeModel) == 0xD60 ? 1 : -1];
 } // namespace GraphicsStructures

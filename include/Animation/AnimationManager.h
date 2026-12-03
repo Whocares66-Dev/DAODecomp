@@ -30,6 +30,8 @@
 // The exe calls std::list<void*>::push_back out of line (AddEvent 0x0080EFF0).
 template <> void std::list<void *>::push_back(void *const &);
 
+class AnimationEvent;
+
 namespace Animation
 {
 class AnimationTree;
@@ -96,7 +98,7 @@ class AnimationManager : public IAnimationManager
                                void *clipNames);               // 0x0080ECF0
     virtual void *PopEvent(unsigned char which);               // 0x0080E8C0
     virtual void AddEvent(void *event, unsigned char targets); // 0x0080EFF0
-    virtual void TakeEventsFor(int owner, ECBase::ECDynArray<void *> &out,
+    virtual void TakeEventsFor(int owner, ECBase::ECDynArray<AnimationEvent *> &out,
                                void *which);                            // 0x0080F380; which: bit 0 selects listA0 (the
                                                                         // exe reuses the slot for the event cursor)
     virtual void ClearEvents(unsigned char which);                      // 0x0080E3A0

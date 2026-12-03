@@ -12,13 +12,11 @@
 #include <intrin.h>
 #pragma intrinsic(_WriteBarrier)
 
-extern unsigned int DAT_00c34aa0;
-
 // An element of the sound list, or the static default past the end.
 static __forceinline unsigned int &SoundAt(FixedArray<unsigned int> &list, unsigned int i)
 {
     if (i >= list.Size())
-        return DAT_00c34aa0;
+        return FixedArray<unsigned int>::s_default;
     return list.Data()[i];
 }
 
@@ -113,7 +111,7 @@ int CCTriggerAudioVolume::LoadSoundListFromSave(void *blockRef)
                         unsigned int id = obj->CGameObject_data.Get();
                         unsigned int *dest;
                         if (index >= soundList->Size())
-                            dest = &DAT_00c34aa0;
+                            dest = &FixedArray<unsigned int>::s_default;
                         else
                             dest = soundList->Data() + index;
                         *dest = id;

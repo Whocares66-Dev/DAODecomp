@@ -6,6 +6,8 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Achievement.h"
+#include "CScriptEvent.h"
+#include "SaveGame.h"
 #include "AnimationEvent.h"
 #include "AddInItem.h"
 #include "AddInRecord.h"
@@ -250,12 +252,14 @@ template void *ECBase::ECDynArray<PRCDownloadingContent *>::At(unsigned int);
 template void *ECBase::ECDynArray<PRCOffer *>::At(unsigned int);
 
 // FUNCTION: 0x004AA9A0
-template <> void *ECBase::ECDynArray<AddInItem>::At(unsigned int index)
+template <> __declspec(noinline) const void *ECBase::ECDynArray<AddInItem>::At(unsigned int index) const
 {
-    AddInItem *result;
+    const AddInItem *result;
     if (index < InlineSize())
     {
-        result = &CheckedAt(index);
+        if (!(index < InlineSize()))
+            _invalid_parameter_noinfo();
+        result = this->_Myfirst + index;
     }
     else
     {
@@ -450,8 +454,8 @@ template void *ECBase::ECDynArray<EC::ChunkViewer *>::At(unsigned int);
 // FUNCTION: 0x005D2480 ECBase::ECDynArray<int >::GetRange
 template void ECBase::ECDynArray<int>::GetRange(int **, int **);
 
-// FUNCTION: 0x005D6390 ECBase::ECDynArray<std::pair<ECBase::ECString,ECBase::ECString> >::At
-template void *ECBase::ECDynArray<StringPair>::At(unsigned int);
+// FUNCTION: 0x005D6390 ECBase::ECDynArray<SaveGame::AddInNames >::At
+template void *ECBase::ECDynArray<SaveGame::AddInNames>::At(unsigned int);
 
 // FUNCTION: 0x005DD830 ECBase::ECDynArray<Attribute<int> >::GetAt
 template void *ECBase::ECDynArray<Attribute<int> >::GetAt(unsigned int);
@@ -758,8 +762,8 @@ template <> void ECDynArray<AnimationEvent *>::DeleteAll(bool release)
     }
 }
 
-// FUNCTION: 0x0069BD60 ECBase::ECDynArray<ECString >::GetOrDefault
-template ECString *ECBase::ECDynArray<ECString>::GetOrDefault(unsigned int);
+// FUNCTION: 0x0069BD60 ECBase::ECDynArray<CScriptEvent::ResourceName >::GetOrDefault
+template CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(unsigned int);
 
 // FUNCTION: 0x006A4830 ECBase::ECDynArray<CGameEffect* >::At
 template void *ECBase::ECDynArray<CGameEffect *>::At(unsigned int);

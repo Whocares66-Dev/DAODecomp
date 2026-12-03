@@ -18,8 +18,9 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 class CGameEffect;
 
-template __declspec(noinline) ECBase::ECString *ECBase::ECDynArray<ECBase::ECString>::GetOrDefault(unsigned int index);
-template __declspec(noinline) void std::vector<ECBase::ECString>::resize(size_type count);
+template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
+    unsigned int index);
+template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type count);
 template __declspec(noinline) void std::vector<void *>::resize(size_type count);
 
 // From src/Scripting/0x0069BAA0_CScriptEvent_InitStaticOnce.cpp
@@ -114,7 +115,7 @@ void CScriptEvent::WriteToSave(void *handle)
     block->GetStructFieldRef(&names, 0x4123);
     if (names.block != 0 && resourceNames != 0)
     {
-        ECBase::ECDynArray<ECBase::ECString> *values = resourceNames;
+        ECBase::ECDynArray<ResourceName> *values = resourceNames;
         unsigned int count = values->InlineSize();
         names.ResizeList(count);
         unsigned int index = 0;
@@ -122,15 +123,15 @@ void CScriptEvent::WriteToSave(void *handle)
         {
             do
             {
-                ECBase::ECDynArray<ECBase::ECString> *values = resourceNames;
-                ECBase::ECString *source;
+                ECBase::ECDynArray<ResourceName> *values = resourceNames;
+                ResourceName *source;
                 if (values->RawFirst() == 0 || index >= values->Count())
                 {
-                    source = &ECBase::ECDynArray<ECBase::ECString>::s_default;
+                    source = &ECBase::ECDynArray<ResourceName>::s_default;
                 }
                 else
                 {
-                    source = static_cast<ECBase::ECString *volatile &>(values->RawFirstRef()) + index;
+                    source = static_cast<ResourceName *volatile &>(values->RawFirstRef()) + index;
                 }
                 names.SetListElementString(index, &ECBase::ECString(*source));
                 ++index;
@@ -144,7 +145,7 @@ void CScriptEvent::WriteToSave(void *handle)
 // FUNCTION: 0x0069C0F0
 void *CScriptEvent::GetResource(unsigned int index)
 {
-    ECBase::ECDynArray<ECBase::ECString> *names = resourceNames;
+    ECBase::ECDynArray<ResourceName> *names = resourceNames;
     if (names && names->RawFirst() && index < names->Count())
         return names->GetOrDefault(index);
     static ECBase::ECString s_emptyString;
@@ -201,7 +202,7 @@ int CScriptEvent::ReadFromSave(void *readerPtr)
         unsigned int count = list.GetListCount();
         if (count > 0)
         {
-            resourceNames = new ECBase::ECDynArray<ECBase::ECString>(0);
+            resourceNames = new ECBase::ECDynArray<ResourceName>(0);
             resourceNames->resize(count);
             for (unsigned int index = 0; index < count; ++index)
                 (*resourceNames)[index] = list.GetListElementString(index);
@@ -271,8 +272,8 @@ CScriptEvent::CScriptEvent(const CScriptEvent &other)
     attachedPointers = 0;
     if (other.resourceNames != 0)
     {
-        resourceNames = static_cast<ECBase::ECDynArray<ECBase::ECString> *>(
-            new std::vector<ECBase::ECString>(*other.resourceNames));
+        resourceNames =
+            static_cast<ECBase::ECDynArray<ResourceName> *>(new std::vector<ResourceName>(*other.resourceNames));
     }
     if (other.attachedPointers != 0)
     {

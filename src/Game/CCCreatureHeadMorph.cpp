@@ -67,7 +67,7 @@ void __cdecl CCCreature::ApplyHeadMorph(CAppearance *appearance, AnimBase *model
         ECString name;
         appearance->HeadPartName(&name, 0);
         Morph::NodeInfo &node = FindNode(morph.Get(), name);
-        ECBase::ECDynArray<Math::Float4> *values = node.FindVector4ArrayParameter(&s_tintMaskColoursParamName);
+        ECBase::ECDynArray<Math::VectorUA4f> *values = node.FindVector4ArrayParameter(&s_tintMaskColoursParamName);
         if (values)
         {
             blocks[1].Colour(0).x = (*values)[0].x;

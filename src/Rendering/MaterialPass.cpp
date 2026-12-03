@@ -74,13 +74,13 @@ extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
 
 int Graphics::MaterialPass::s_frameStat;
 
-void *Graphics::MaterialPass::s_parameterPoolBlock;
+char *Graphics::MaterialPass::s_parameterPoolBlock;
 
 unsigned int Graphics::MaterialPass::s_parameterPoolUsed;
 
-ECBase::ECDynArray<void *> Graphics::MaterialPass::s_parameterPoolFullBlocks;
+ECBase::ECDynArray<char *> Graphics::MaterialPass::s_parameterPoolFullBlocks;
 
-template __declspec(noinline) bool std::vector<void *>::empty() const;
+template __declspec(noinline) bool std::vector<char *>::empty() const;
 
 #include "Graphics/MaterialEffectPass.h"
 #include "Renderer/FrameBufferEffects.h"
@@ -1094,7 +1094,7 @@ unsigned int __cdecl Graphics::MaterialPass::AllocParameterBytes(unsigned int by
     static unsigned int s_parameterPoolSize = 0x200000;
     if (s_parameterPoolBlock == 0)
     {
-        s_parameterPoolBlock = ::operator new(s_parameterPoolSize);
+        s_parameterPoolBlock = new char[s_parameterPoolSize];
         s_parameterPoolUsed = 0;
     }
     unsigned int total = s_parameterPoolUsed + bytes;
@@ -1103,7 +1103,7 @@ unsigned int __cdecl Graphics::MaterialPass::AllocParameterBytes(unsigned int by
         unsigned int newSize =
             s_parameterPoolSize + ((s_parameterPoolSize >> 1) > bytes ? (s_parameterPoolSize >> 1) : bytes);
         s_parameterPoolFullBlocks.push_back(s_parameterPoolBlock);
-        s_parameterPoolBlock = ::operator new(newSize);
+        s_parameterPoolBlock = new char[newSize];
         s_parameterPoolSize = newSize;
     }
     unsigned int old = s_parameterPoolUsed;
@@ -1120,7 +1120,7 @@ void __cdecl Graphics::MaterialPass::ResetParameterPool()
         unsigned int n = s_parameterPoolFullBlocks.InlineSize();
         for (unsigned int i = 0; i < n; ++i)
         {
-            void **p = s_parameterPoolFullBlocks.GetOrDefault(i);
+            char **p = s_parameterPoolFullBlocks.GetOrDefault(i);
             operator delete(*p);
         }
         s_parameterPoolFullBlocks.Clear(false);

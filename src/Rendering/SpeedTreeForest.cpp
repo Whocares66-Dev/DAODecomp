@@ -1565,7 +1565,7 @@ void SpeedTree::SetCameraAndLodFactor(Graphics::ICamera *camera)
 }
 
 // FUNCTION: 0x0052EA80
-void __cdecl SpeedTree::GetShaderMatrices(ECBase::ECDynArray<Math::Float4> *dest)
+void __cdecl SpeedTree::GetShaderMatrices(ECBase::ECDynArray<Math::VectorUA4f> *dest)
 {
     reinterpret_cast<Math::VectorUA4f *>(&(*dest)[0])
         ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[0]));
@@ -3769,8 +3769,8 @@ SpeedTreeModel::~SpeedTreeModel()
     unsigned int count = indexBufferHandles.size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        void **h = indexBufferHandles.GetOrDefault(i);
-        driver->DestroyStream((Graphics::RenderStream *)(*h));
+        Graphics::RenderStream **h = indexBufferHandles.GetOrDefault(i);
+        driver->DestroyStream(*h);
     }
 }
 
@@ -3820,7 +3820,7 @@ void SpeedTreeModel::CreateLeafMeshLodMeshes(void *buffer, unsigned int baseOffs
                 if (n != 0)
                 {
                     mesh = (unsigned int)driver->CreateIndexStream(field_0xABC + field_0xAC0[i], n * 4, 2, 1);
-                    indexBufferHandles.push_back((void *)mesh);
+                    indexBufferHandles.push_back(reinterpret_cast<Graphics::RenderStream *>(mesh));
                     mesh = (unsigned int)driver->CreateIndexedBatch((void *)mesh, buffer, n, 0, baseOffset, 0, 0,
                                                                     leafMeshGeometry.vertexElements,
                                                                     leafMeshGeometry.vertexCount, 0, 0);
@@ -4140,7 +4140,7 @@ void SpeedTreeModel::BuildIndexBuffers(void *vertexBuffers, unsigned int baseVer
                 int n = lists->stripLengths[i][0];
                 void *buf = dev->CreateIndexStream(lists->strips[i][0], n * 4, 2, 1);
                 unsigned int tmpBuf = (unsigned int)buf;
-                indexBufferHandles.push_back((void *)tmpBuf);
+                indexBufferHandles.push_back(reinterpret_cast<Graphics::RenderStream *>(tmpBuf));
                 KindGeometry *current = geom;
                 value = dev->CreateIndexedBatch(buf, vertexBuffers, n, 1, baseVertex, 0, 0, current->vertexElements,
                                                 current->vertexCount, 0, 0);

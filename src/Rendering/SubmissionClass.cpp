@@ -8,6 +8,7 @@ template __declspec(noinline) bool vector<void *>::empty() const;
 }
 
 #include "ECBase/ECDynArray.h"
+#include "Graphics/IRenderableNode.h"
 #include "SmartData/Attribute.h"
 
 class ObjBase
@@ -88,7 +89,7 @@ bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
         int n = 0;
         if (v->_Myfirst == 0 || (n = ((int)v->_Mylast - (int)v->_Myfirst) >> 2) == 0)
         {
-            p = (void **)&ECBase::ECDynArray<void *>::s_default;
+            p = (void **)&ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
         }
         else
         {

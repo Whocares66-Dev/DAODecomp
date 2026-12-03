@@ -2797,7 +2797,7 @@ void CCObject::QueueOnceAnimationRequest(unsigned int animId, int durationMs, fl
 }
 
 // From src/Game/0x0069A7A0_CCObject_ApplyShownInRoomFlag.cpp
-template <> inline __declspec(noinline) void std::vector<Graphics::IBaseObject *>::_Tidy()
+template <> inline __declspec(noinline) void std::vector<GraphicsStructures::Object *>::_Tidy()
 {
     if (_Myfirst != 0)
     {
@@ -2819,7 +2819,7 @@ template <> inline __declspec(noinline) void std::vector<CCVisualEffect *>::_Tid
     _Mylast = 0;
     _Myend = 0;
 }
-template <> inline ECBase::ECDynArray<Graphics::IBaseObject *>::~ECDynArray()
+template <> inline ECBase::ECDynArray<GraphicsStructures::Object *>::~ECDynArray()
 {
 }
 template <> inline ECBase::ECDynArray<CCVisualEffect *>::~ECDynArray()
@@ -2830,7 +2830,7 @@ template <> inline ECBase::ECDynArray<CCVisualEffect *>::~ECDynArray()
 void CCObject::ApplyShownInRoomFlag()
 {
     bool shown = GetShownInRoom();
-    ECBase::ECDynArray<Graphics::IBaseObject *> models(0);
+    ECBase::ECDynArray<GraphicsStructures::Object *> models(0);
     AppendModelObjects(reinterpret_cast<std::vector<unsigned int> *>(&models));
     ECBase::ECDynArray<CCVisualEffect *> effects(0);
     unsigned int objectId = CGameObject_data.Get();
@@ -2844,7 +2844,7 @@ void CCObject::ApplyShownInRoomFlag()
             AnimBase *anim = holder->GetAnimation();
             if (anim != 0)
             {
-                models.Add(anim->modelLods->currentModel);
+                models.Add(reinterpret_cast<GraphicsStructures::Object *>(anim->modelLods->currentModel));
             }
         }
     }
@@ -2854,11 +2854,11 @@ void CCObject::ApplyShownInRoomFlag()
         {
             if (shown)
             {
-                models[i]->SetFlagBits(1);
+                reinterpret_cast<Graphics::IBaseObject *>(models[i])->SetFlagBits(1);
             }
             else
             {
-                models[i]->ClearFlagBits(1);
+                reinterpret_cast<Graphics::IBaseObject *>(models[i])->ClearFlagBits(1);
             }
         }
     }

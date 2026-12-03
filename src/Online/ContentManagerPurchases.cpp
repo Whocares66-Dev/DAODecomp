@@ -30,9 +30,10 @@ void ContentManager::RefreshPurchaseOffer()
                         }
                         else
                         {
-                            field_0x104.Set(static_cast<AddInItem *>(items->At(index))->w00);
-                            field_0x12C.Set(static_cast<AddInItem *>(items->At(index))->w118);
-                            field_0x154.Set(static_cast<AddInItem *>(items->At(index))->w1c);
+                            const ECBase::ECDynArray<AddInItem> *constItems = items;
+                            field_0x104.Set(static_cast<const AddInItem *>(constItems->At(index))->w00);
+                            field_0x12C.Set(static_cast<const AddInItem *>(constItems->At(index))->w118);
+                            field_0x154.Set(static_cast<const AddInItem *>(constItems->At(index))->w1c);
                             return;
                         }
                     } while (index < items->GetCount());

@@ -511,7 +511,7 @@ fail:
 
 // Out of line in the exe for this element (0x004F8DC0), defined after
 // ProvideVector4Parameter, its caller.
-template <> void *ECBase::ECDynArray<GraphicsStructures::ObjectNode *>::At(unsigned int n);
+template <> void *ECBase::ECDynArray<Graphics::IAnimatableNode *>::At(unsigned int n);
 
 // From src/Rendering/0x004F8DF0_Graphics_ProvideVector4Parameter.cpp
 // FUNCTION: 0x004F8DF0
@@ -549,7 +549,7 @@ bool __cdecl Graphics::ProvideVector4Parameter(int usageId, void *renderContext,
         volatile int savedIndex = uVar3;
         if (valid)
         {
-            GraphicsStructures::ObjectNode **piVar4 = (GraphicsStructures::ObjectNode **)h->boneNodes.At(uVar3);
+            Graphics::IAnimatableNode **piVar4 = (Graphics::IAnimatableNode **)h->boneNodes.At(uVar3);
             if (*piVar4 != 0)
             {
                 (*piVar4)->GetWorldTranslation(&v.x);
@@ -913,9 +913,9 @@ void Graphics::SetFogOverride(const void *fog_or_null)
 // The element, or s_default past the end: out of line in the exe for this
 // element type, with Graphics' code.
 // FUNCTION: 0x004F8DC0
-template <> __declspec(noinline) void *ECBase::ECDynArray<GraphicsStructures::ObjectNode *>::At(unsigned int n)
+template <> __declspec(noinline) void *ECBase::ECDynArray<Graphics::IAnimatableNode *>::At(unsigned int n)
 {
     if (n < this->size())
-        return &std::vector<GraphicsStructures::ObjectNode *>::operator[](n);
+        return &std::vector<Graphics::IAnimatableNode *>::operator[](n);
     return &s_default;
 }

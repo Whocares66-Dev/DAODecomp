@@ -166,18 +166,18 @@ unsigned char Animation::AnimationTree::GetNodesWithClips(ECBase::ECDynArray<uns
     return 1;
 }
 
-// The exe calls vector<void*>::resize(count) out of line (0x005AE960).
-template __declspec(noinline) void std::vector<void *>::resize(unsigned int);
+// The exe calls vector<const wchar_t*>::resize(count) out of line (0x005AE960).
+template __declspec(noinline) void std::vector<const wchar_t *>::resize(unsigned int);
 
 // From src/Animation/0x008128E0_Animation_AnimationTree_GetNodeNames.cpp
 // FUNCTION: 0x008128E0
-bool Animation::AnimationTree::GetNodeNames(ECBase::ECDynArray<void *> *outVector)
+bool Animation::AnimationTree::GetNodeNames(ECBase::ECDynArray<const wchar_t *> *outVector)
 {
     outVector->resize(nodeCount);
     for (unsigned int index = 0; index < nodeCount; ++index)
     {
-        void **dst = &(*outVector)[index];
-        void *n = GetNodeName(index);
+        const wchar_t **dst = &(*outVector)[index];
+        const wchar_t *n = static_cast<const wchar_t *>(GetNodeName(index));
         *dst = n;
     }
     return true;

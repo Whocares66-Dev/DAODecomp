@@ -28,7 +28,7 @@ typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 
 int Graphics::MaterialObject::s_instanceCount;
 
-template __declspec(noinline) void std::vector<Math::Float4>::resize(size_type newSize);
+template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(size_type newSize);
 
 extern const unsigned int DAT_00AF046C;
 
@@ -301,12 +301,12 @@ void Graphics::MaterialObject::GetMemoryFootprint(int *size, int *video_size)
     }
 
     {
-        Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Iterator it;
+        Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Iterator it;
         vector4ArrayDefaults.Begin(it);
         while (it.valid)
         {
             *size += sizeof(unsigned int);
-            *size += vector4ArrayDefaults.Value(it).size() * sizeof(Math::Float4);
+            *size += vector4ArrayDefaults.Value(it).size() * sizeof(Math::VectorUA4f);
             vector4ArrayDefaults.Next(it);
         }
     }
@@ -353,16 +353,16 @@ template <class K, class V> typename Map<K, V>::Iterator Map<K, V>::Find(const K
 // From
 // src/Rendering/0x004FF730_Graphics_MaterialObject_FindVector4ArrayParameter.cpp
 // FUNCTION: 0x004FF730
-ECBase::ECDynArray<Math::Float4> *Graphics::MaterialObject::FindVector4ArrayParameter(void *param_1)
+ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialObject::FindVector4ArrayParameter(void *param_1)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     param_1 = (void *)names->FindId(param_1);
-    Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Iterator found =
+    Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Iterator found =
         vector4ArrayDefaults.Find(reinterpret_cast<unsigned int &>(param_1));
     return found.valid ? vector4ArrayDefaults.ValuePtr(found) : 0;
 }
 
-typedef Map<unsigned int, ECBase::ECDynArray<Math::Float4> > VectorArrayDefaults;
+typedef Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > VectorArrayDefaults;
 
 // FUNCTION: 0x004FF7A0
 void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, void *passBlock)
@@ -394,10 +394,10 @@ void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, void 
         break;
     }
     case 3: {
-        Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Iterator pos = vector4ArrayDefaults.Find(key);
+        Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Iterator pos = vector4ArrayDefaults.Find(key);
         if (pos.valid)
         {
-            ECBase::ECDynArray<Math::Float4> *array = &vector4ArrayDefaults.ValueOrDefault(pos);
+            ECBase::ECDynArray<Math::VectorUA4f> *array = &vector4ArrayDefaults.ValueOrDefault(pos);
             value = array->DataOrNull();
             size = array->size() * 16;
         }
@@ -575,8 +575,9 @@ void Graphics::MaterialObject::ClearParameters()
 // From src/Rendering/0x00502220_Graphics_MaterialObject_MaterialObject.cpp
 // FUNCTION: 0x00502220
 Graphics::MaterialObject::MaterialObject(void *resource_context)
-    : handle(0), field14(0), field18(-1), textureDefaults(0), vector4ArrayDefaults(ECBase::ECDynArray<Math::Float4>(0)),
-      vector4Defaults(Math::Float4()), declaredTextures(0)
+    : handle(0), field14(0), field18(-1), textureDefaults(0),
+      vector4ArrayDefaults(ECBase::ECDynArray<Math::VectorUA4f>(0)), vector4Defaults(Math::Float4()),
+      declaredTextures(0)
 {
     materialId = (unsigned)resource_context;
     handle = (int *)0;
@@ -601,7 +602,7 @@ void Graphics::MaterialObject::SetVector4ArrayParameter(void *name, void *array)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
     name = (void *)names->GetOrAddId(name);
-    vector4ArrayDefaults.entries[(unsigned int &)name] = *(ECBase::ECDynArray<Math::Float4> *)array;
+    vector4ArrayDefaults.entries[(unsigned int &)name] = *(ECBase::ECDynArray<Math::VectorUA4f> *)array;
 }
 
 // FUNCTION: 0x005027B0
@@ -672,7 +673,7 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
             {
                 if (param->IsDefault())
                 {
-                    ECBase::ECDynArray<Math::Float4> *values = static_cast<ECBase::ECDynArray<Math::Float4> *>(
+                    ECBase::ECDynArray<Math::VectorUA4f> *values = static_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(
                         static_cast<MaterialArtVector4f *>(param)->GetValuePointer());
                     if (values->Count() == 1)
                         SetVector4Parameter(name, *static_cast<const Math::Float4 *>(values->At(0)));
@@ -692,8 +693,8 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
                 if (param->IsDefault())
                 {
                     MaterialArtVector4f *vectorParam = static_cast<MaterialArtVector4f *>(param);
-                    ECBase::ECDynArray<Math::Float4> *values =
-                        static_cast<ECBase::ECDynArray<Math::Float4> *>(vectorParam->GetValuePointer());
+                    ECBase::ECDynArray<Math::VectorUA4f> *values =
+                        static_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(vectorParam->GetValuePointer());
                     if (values->size() >= vectorParam->count)
                     {
                         values->resize(vectorParam->count);
@@ -701,7 +702,7 @@ bool Graphics::MaterialObject::ApplyParamDefaults(ECBase::ECDynArray<Graphics::M
                     }
                     else
                     {
-                        ECBase::ECDynArray<Math::Float4> defaults(0);
+                        ECBase::ECDynArray<Math::VectorUA4f> defaults(0);
                         unsigned int count = vectorParam->count;
                         defaults.resize(count);
                         SetVector4ArrayParameter(name, &defaults);

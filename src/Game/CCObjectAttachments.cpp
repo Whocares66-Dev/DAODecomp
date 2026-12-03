@@ -46,7 +46,7 @@ void CCObject::AddAttachedObject(unsigned int objectId)
 // FUNCTION: 0x0069A600
 void CCObject::DispatchAnimationEvents(bool soundOnly)
 {
-    static ECBase::ECDynArray<void *> s_events(0);
+    static ECBase::ECDynArray<AnimationEvent *> s_events(0);
     Animation::AnimationManager::Get()->TakeEventsFor(CGameObject_data.Get(), s_events, (void *)1);
     for (unsigned int i = 0; i < s_events.InlineSize(); ++i)
     {

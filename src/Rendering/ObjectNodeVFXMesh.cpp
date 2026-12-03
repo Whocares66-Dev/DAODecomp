@@ -127,7 +127,6 @@ static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)
     return mesh->parentIndicesBegin != 0 || mesh->numParentIndicesPtr != 0;
 }
 
-
 #include "GraphicsStructures/ByteBuffer.h"
 
 namespace GraphicsStructures
@@ -135,7 +134,6 @@ namespace GraphicsStructures
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
 } // namespace GraphicsStructures
-
 
 // 0x005C91F0: ECDynArray<T>::Begin (null when empty, else the first element),
 // out of line and folded across element types; UpdateBonePalette calls it.
@@ -147,8 +145,7 @@ template <> inline __declspec(noinline) unsigned int *ECBase::ECDynArray<unsigne
 }
 
 template <>
-inline __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArray<
-    GraphicsStructures::ObjectNode *>::Begin()
+inline __declspec(noinline) Graphics::IAnimatableNode **ECBase::ECDynArray<Graphics::IAnimatableNode *>::Begin()
 {
     if (!this->empty())
         return &this->front();
@@ -438,7 +435,6 @@ void GraphicsStructures::ObjectNodeMesh::UnlockIndexBuffer()
     m->GetCurrentDriver()->UnlockBuffer((void *)v);
 }
 
-
 // From
 // src/Rendering/0x0055A6D0_GraphicsStructures_ObjectNodeMesh_GetWorldBoundingSphere.cpp
 // FUNCTION: 0x0055A6D0
@@ -678,7 +674,6 @@ bool GraphicsStructures::ObjectNodeMesh::SetVertexPositions(ECBase::ECDynArray<f
     }
 }
 
-
 namespace GraphicsStructures
 {
 // FUNCTION: 0x0055AFA0
@@ -740,13 +735,13 @@ void GraphicsStructures::ObjectNodeMesh::UpdateBonePalette()
             unsigned int boneCount = boneIndices.InlineSize();
             unsigned int *bones = boneIndices.Begin();
             BonePaletteEntry *palette = reinterpret_cast<BonePaletteEntry *>(ptr1B0);
-            ECBase::ECDynArray<ObjectNode *> &nodes = owner->boneNodes;
-            ObjectNode **nodeData = nodes.Begin();
+            ECBase::ECDynArray<Graphics::IAnimatableNode *> &nodes = owner->boneNodes;
+            Graphics::IAnimatableNode **nodeData = nodes.Begin();
             unsigned int nodeCount = nodes.InlineSize();
             unsigned int root = boneCount ? bones[0] : 0;
             for (unsigned int i = 0; i < boneCount; ++i)
             {
-                ObjectNode *node;
+                Graphics::IAnimatableNode *node;
                 if (bones[i] >= nodeCount)
                 {
                     node = nodeData[0];

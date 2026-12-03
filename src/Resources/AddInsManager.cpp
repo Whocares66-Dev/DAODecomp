@@ -28,7 +28,7 @@
 #include "SaveGame.h"
 #include <utility>
 
-typedef std::pair<ECBase::ECString, ECBase::ECString> AddInPair;
+typedef SaveGame::AddInNames AddInPair;
 
 static __forceinline int AreAllClassified(unsigned pending, unsigned failed)
 {

@@ -7,11 +7,12 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Math/Float4.h"
+#include "Math/VectorUA4f.h"
 
-typedef ECBase::ECDynArray<Math::Float4> VectorParameterArray;
+typedef ECBase::ECDynArray<Math::VectorUA4f> VectorParameterArray;
 
 // These container operations are called out of line in the morph writer.
-template __declspec(noinline) __declspec(nothrow) void std::vector<float *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<const float *>::_Tidy();
 
 template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned>::_Tidy();
 
@@ -19,11 +20,11 @@ template __declspec(noinline) std::vector<ECBase::ECString>::~vector();
 
 template __declspec(noinline) __declspec(nothrow) void std::vector<VectorParameterArray *>::_Tidy();
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<Math::Float4>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<Math::VectorUA4f>::_Tidy();
 
-template __declspec(noinline) std::vector<Math::Float4>::size_type std::vector<Math::Float4>::size() const;
+template __declspec(noinline) std::vector<Math::VectorUA4f>::size_type std::vector<Math::VectorUA4f>::size() const;
 
-template __forceinline ECBase::ECDynArray<float *>::~ECDynArray();
+template __forceinline ECBase::ECDynArray<const float *>::~ECDynArray();
 
 template __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray();
 
@@ -31,7 +32,7 @@ template __forceinline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
 
 template __forceinline ECBase::ECDynArray<VectorParameterArray *>::~ECDynArray();
 
-template __forceinline ECBase::ECDynArray<Math::Float4>::~ECDynArray();
+template __forceinline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray();
 
 #include "GraphicsStructures/Morph.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
@@ -77,7 +78,7 @@ template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00569090
-ECBase::ECDynArray<Math::Float4> *Morph::NodeInfo::FindVector4ArrayParameter(void *name)
+ECBase::ECDynArray<Math::VectorUA4f> *Morph::NodeInfo::FindVector4ArrayParameter(void *name)
 {
     if (!material)
         return 0;
@@ -230,16 +231,16 @@ void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
         }
     }
     {
-        Map<unsigned, ECBase::ECDynArray<Math::Float4> > &m = material->vector4ArrayDefaults;
-        Map<unsigned, ECBase::ECDynArray<Math::Float4> >::Iterator it;
+        Map<unsigned, ECBase::ECDynArray<Math::VectorUA4f> > &m = material->vector4ArrayDefaults;
+        Map<unsigned, ECBase::ECDynArray<Math::VectorUA4f> >::Iterator it;
         for (m.Begin(it); it.valid; m.Next(it))
         {
             void *name = names->GetName(m.Key(it));
             if (remove)
                 instance->RemoveVector4ArrayParameter(name);
             else
-                instance->SetVector4ArrayParameter(name, const_cast<ECBase::ECDynArray<Math::Float4> *>(&m.Value(it)),
-                                                   false);
+                instance->SetVector4ArrayParameter(
+                    name, const_cast<ECBase::ECDynArray<Math::VectorUA4f> *>(&m.Value(it)), false);
         }
     }
     {
@@ -357,7 +358,7 @@ namespace GraphicsStructures
 static __forceinline void AddVectorParameter(ECBase::ECDynArray<ECBase::ECString> &names,
                                              ECBase::ECDynArray<VectorParameterArray *> &arrays,
                                              const ECBase::ECString &name, VectorParameterArray *values,
-                                             const Math::Float4 &value)
+                                             const Math::VectorUA4f &value)
 {
     values->push_back(value);
     names.push_back(name);
@@ -413,13 +414,13 @@ static __forceinline const typename MapT::Tree::mapped_type &ValueConstMap(const
 
 struct Float4ArrayView : VectorParameterArray
 {
-    const Math::Float4 &CheckedAtOffset(unsigned int index, unsigned int byteOffset) const
+    const Math::VectorUA4f &CheckedAtOffset(unsigned int index, unsigned int byteOffset) const
     {
         if (!(index < InlineSize()))
             _invalid_parameter_noinfo();
-        return *reinterpret_cast<const Math::Float4 *>(reinterpret_cast<const char *>(this->_Myfirst) + byteOffset);
+        return *reinterpret_cast<const Math::VectorUA4f *>(reinterpret_cast<const char *>(this->_Myfirst) + byteOffset);
     }
-    __forceinline const Math::Float4 &AtByteOffset(unsigned int index, unsigned int byteOffset) const
+    __forceinline const Math::VectorUA4f &AtByteOffset(unsigned int index, unsigned int byteOffset) const
     {
         if (index < InlineSize())
             return CheckedAtOffset(index, byteOffset);
@@ -611,13 +612,13 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
                                 unsigned int byteOffset = 0;
                                 do
                                 {
-                                    const Math::Float4 &elemW =
+                                    const Math::VectorUA4f &elemW =
                                         static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
-                                    const Math::Float4 &elemZ =
+                                    const Math::VectorUA4f &elemZ =
                                         static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
-                                    const Math::Float4 &elemY =
+                                    const Math::VectorUA4f &elemY =
                                         static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
-                                    const Math::Float4 &elemX =
+                                    const Math::VectorUA4f &elemX =
                                         static_cast<const Float4ArrayView &>(value).AtByteOffset(i, byteOffset);
                                     WriteMorphXmlFloat(stream, elemX.x);
                                     WriteMorphXmlText(stream, " ");
@@ -680,7 +681,6 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
     }
 }
 
-
 // FUNCTION: 0x0056CEF0
 void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, const NodeTemplates &templates)
 {
@@ -724,14 +724,14 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
     if (!floats.entries.size() && !arrays.entries.size() && !vectors.entries.size() && !textures.size())
         return;
     Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
-    ECBase::ECDynArray<float *> floatValues(0);
+    ECBase::ECDynArray<const float *> floatValues(0);
     ECBase::ECDynArray<ECBase::ECString> floatNames(0);
     ECBase::ECDynArray<VectorParameterArray *> vectorValues(0);
     ECBase::ECDynArray<ECBase::ECString> vectorNames(0);
     ECBase::ECDynArray<ECBase::ECString> textureValues(0);
     ECBase::ECDynArray<ECBase::ECString> textureNames(0);
     ECBase::ECDynArray<unsigned> ownsVectorArray(0);
-    float *floatValue;
+    const float *floatValue;
     {
         Map<unsigned, float>::Iterator it;
         floats.Begin(it);
@@ -753,7 +753,7 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         while (it.valid)
         {
             ECBase::ECString parameterName(*static_cast<const ECBase::ECString *>(names->GetName(vectors.Key(it))));
-            Math::Float4 *value = static_cast<Math::Float4 *>(material->FindVector4Parameter(&parameterName));
+            Math::VectorUA4f *value = static_cast<Math::VectorUA4f *>(material->FindVector4Parameter(&parameterName));
             if (value)
             {
                 // A single vector uses the same list format as an array parameter.
@@ -806,8 +806,8 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         Gff4::TemplateView view;
         list.GetElement(item, i, view);
         StringField(item, 2, floatNames[i]);
-        float *factor = floatValues[i];
-        item.SetFloatField(FindField(item, 0x59df), factor);
+        const float *factor = floatValues[i];
+        item.SetFloatField(FindField(item, 0x59df), const_cast<float *>(factor));
     }
     offset = AllocateList(*ref, templates.position, textureValues.size());
     ref->SetOffsetField(FindField(*ref, 0x59dc), offset);

@@ -34,7 +34,7 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ActorUserRec
 template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRecord>::~ECDynArray()
 {
 }
-template <> void ECBase::ECDynArray<unsigned int>::RemoveAt(unsigned int index) throw();
+template <> void ECBase::ECDynArray<const char *>::RemoveAt(unsigned int index) throw();
 
 // FUNCTION: 0x00826740
 Physics::UserDataEncoder::~UserDataEncoder()
@@ -42,7 +42,7 @@ Physics::UserDataEncoder::~UserDataEncoder()
     while (unk2C.size() != 0)
     {
         unsigned int index = unk2C.size() - 1;
-        delete[] reinterpret_cast<char *>(*unk2C.GetOrDefault(index));
+        delete[] const_cast<char *>(*unk2C.GetOrDefault(index));
         unk2C.RemoveAt(unk2C.size() - 1);
     }
     if (properties != 0)
@@ -82,13 +82,13 @@ static __forceinline Physics::ShapeUserRecord &AtShape(ECBase::ECDynArray<Physic
     return index < arr.size() ? arr.ElementAt(index) : ECBase::ECDynArray<Physics::ShapeUserRecord>::s_default;
 }
 
-static __forceinline void AppendValue(ECBase::ECDynArray<unsigned int> &buffers, unsigned int value,
-                                      const unsigned int &entry)
+static __forceinline void AppendValue(ECBase::ECDynArray<const char *> &buffers, const char *value,
+                                      const char *const &entry)
 {
     // The in-place append uses the buffer value already held by the caller.
     if (buffers.size() < buffers.capacity())
     {
-        unsigned int *last = buffers.RawLast();
+        const char **last = buffers.RawLast();
         *last = value;
         buffers.RawLastRef() = last + 1;
     }
@@ -98,12 +98,12 @@ static __forceinline void AppendValue(ECBase::ECDynArray<unsigned int> &buffers,
     }
 }
 
-static __forceinline void AppendEncoded(Physics::UserDataEncoder *self, const unsigned int &entry,
+static __forceinline void AppendEncoded(Physics::UserDataEncoder *self, const char *const &entry,
                                         const ECBase::ECString &text)
 {
-    char *buffer = reinterpret_cast<char *>(entry);
+    char *buffer = const_cast<char *>(entry);
     strcpy(buffer, text.ToNarrow().c_str());
-    AppendValue(self->unk2C, reinterpret_cast<unsigned int>(buffer), entry);
+    AppendValue(self->unk2C, buffer, entry);
 }
 
 #pragma strict_gs_check(on)
@@ -147,7 +147,7 @@ const char *Physics::UserDataEncoder::EncodeUserProperties(NxActor *actor)
         }
     }
     char *result = new char[text.size() + 1];
-    AppendEncoded(this, reinterpret_cast<unsigned int>(result), text);
+    AppendEncoded(this, static_cast<const char *>(result), text);
     return result;
 }
 #pragma strict_gs_check(off)

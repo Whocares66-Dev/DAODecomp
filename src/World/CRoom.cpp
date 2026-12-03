@@ -64,7 +64,7 @@ static __forceinline bool TakeObject(CRoom *room, unsigned int i, Graphics::IBas
     {
         if (scene[i])
             delete scene[i];
-        scene[i] = *room->pendingObjects.GetOrDefault(i);
+        scene[i] = reinterpret_cast<Graphics::IBaseObject *>(*room->pendingObjects.GetOrDefault(i));
         scene[i]->SetRoom(room);
         scene[i]->SetFlagBits(0x8000);
         *room->pendingObjects.GetOrDefault(i) = 0;
@@ -235,7 +235,7 @@ unsigned int CRoom::ResetPendingObjects()
     {
         pendingObjects.push_back(0);
     }
-    modelHandles = pendingObjects.Begin();
+    modelHandles = reinterpret_cast<Graphics::IBaseObject **>(pendingObjects.Begin());
     return n;
 }
 

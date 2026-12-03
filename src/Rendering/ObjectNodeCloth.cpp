@@ -43,13 +43,13 @@ unsigned int __cdecl GetVertexElementTypeSize(int type);
 
 }
 
-typedef std::pair<unsigned int, unsigned int> RangePair;
+typedef GraphicsStructures::ObjectNodeCloth::VertexRange RangePair;
 
 typedef ECBase::ECDynArray<RangePair> RangeVec;
 
 template __declspec(noinline) void std::vector<RangePair>::resize(size_type);
 
-template __declspec(noinline) __declspec(nothrow) void std::vector<std::pair<unsigned int, unsigned int> >::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<RangePair>::_Tidy();
 
 template <> inline ECBase::ECDynArray<RangePair>::~ECDynArray()
 {

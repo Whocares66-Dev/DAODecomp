@@ -8,8 +8,6 @@
 #include "ECBase/ECString.h"
 #include "Gff4/BlockRef.h"
 
-extern unsigned int DAT_00c34aa0;
-
 namespace Gff4
 {
 }
@@ -32,7 +30,7 @@ void CCTriggerAudioVolume::RemoveFromArea()
         unsigned int *p;
         if (i >= sounds.Size())
         {
-            p = &DAT_00c34aa0;
+            p = &FixedArray<unsigned int>::s_default;
         }
         else
         {
@@ -56,7 +54,7 @@ void CCTriggerAudioVolume::SetLocation(CCArea *area, void *position, int flag)
         {
             unsigned int *p;
             if (i >= sounds.Size())
-                p = &DAT_00c34aa0;
+                p = &FixedArray<unsigned int>::s_default;
             else
                 p = &sounds.Data()[i];
             CCSoundObject *so = g_clientExoApp->GetSoundObjectById(*p);
@@ -128,31 +126,31 @@ int CCTriggerAudioMusicVolume::LoadFromStruct(void *blockRef)
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-CCTriggerAreaTransition * CCTrigger::AsTriggerAreaTransition()
+CCTriggerAreaTransition *CCTrigger::AsTriggerAreaTransition()
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-CCTriggerAudioMusicVolume * CCTrigger::AsTriggerAudioMusicVolume()
+CCTriggerAudioMusicVolume *CCTrigger::AsTriggerAudioMusicVolume()
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-CCTriggerAudioReverb * CCTrigger::AsTriggerAudioReverb()
+CCTriggerAudioReverb *CCTrigger::AsTriggerAudioReverb()
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-CCTriggerAudioVolume * CCTrigger::AsTriggerAudioVolume()
+CCTriggerAudioVolume *CCTrigger::AsTriggerAudioVolume()
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-CCTriggerTrap * CCTrigger::AsTriggerTrap()
+CCTriggerTrap *CCTrigger::AsTriggerTrap()
 {
     return 0;
 }
@@ -165,12 +163,15 @@ int CCTrigger::GetTriggerKind()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CCTrigger::OnEnter(bool)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CCTrigger::OnExit(bool)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CCTrigger::RestoreState()
-{}
+{
+}

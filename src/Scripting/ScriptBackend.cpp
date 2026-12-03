@@ -38,8 +38,9 @@ extern const int DAT_00B5940C;
 extern ECBase::ECString g_emptyString;
 extern CRules *g_rules;
 
-template __declspec(noinline) ECBase::ECString *ECBase::ECDynArray<ECBase::ECString>::GetOrDefault(unsigned int);
-template __declspec(noinline) void std::vector<ECBase::ECString>::resize(size_type);
+template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
+    unsigned int);
+template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
 
 // FUNCTION: 0x0047EB30
 bool OnlineFeatures::ForScript_IncrementAchievementCountByID(unsigned int index, int inc)
@@ -107,13 +108,13 @@ void GUI::GUILoading::ForScript_SetLoadHint(LocString *hint)
 void CScriptEvent::ForScript_SetEventResource(unsigned int index, ECBase::ECString *value)
 {
     if (resourceNames == 0)
-        resourceNames = new ECBase::ECDynArray<ECBase::ECString>(0);
-    ECBase::ECDynArray<ECBase::ECString> *names = resourceNames;
+        resourceNames = new ECBase::ECDynArray<ResourceName>(0);
+    ECBase::ECDynArray<ResourceName> *names = resourceNames;
     if (names != 0)
     {
         if (index >= names->InlineSize())
             names->resize(index + 1);
-        ECBase::ECString *name = resourceNames->GetOrDefault(index);
+        ResourceName *name = resourceNames->GetOrDefault(index);
         *name = *value;
     }
 }

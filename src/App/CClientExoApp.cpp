@@ -1493,7 +1493,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
     {
         if ((unsigned char)a8 != 0)
         {
-            ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> > addIns(0);
+            ECBase::ECDynArray<SaveGame::AddInNames> addIns(0);
             SaveGame *sg = g_clientExoApp->saveGame;
             sg->LoadAddInNames(&addIns);
             for (unsigned int i = 0; i < addIns.InlineSize(); ++i)

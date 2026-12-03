@@ -61,7 +61,7 @@ class GUISystem : public IGUISystem
                                                                     // to SceneIdByName (slot 12, const ECString&))
     virtual void vf148();                                           // slot 82
     virtual void vf14C();                                           // slot 83
-    virtual void vf150(int, int);                                           // slot 84
+    virtual void vf150(int, int);                                   // slot 84
     void AddScene(int id, GUIScene *scene);                         // 0x005240D0
     GUISystem();                                                    // 0x00524240
     GUISystem(const GUISystem &other);                              // 0x00524710
@@ -72,15 +72,15 @@ class GUISystem : public IGUISystem
     void RegisterHandler_SetCursorMessage();                                     // 0x00523D50
     void UncacheAllScenes();                                                     // 0x005241A0
     ~GUISystem();                                                                // 0x00524880
-    static ECBase::ECString s_name;                  // 0x00C31608: the name the TokenManager knows the system by
-    DeletingMap<int, GUIScene *> scenes;             // +0x58
-    ECBase::ECDynArray<unsigned int> cachedSceneIds; // +0x6C (unsigned: UncacheScene 0x00524085 and CacheScene
-                                                     // 0x00524158 pass the unsigned id's own address to
-                                                     // RemoveValue / ECDynArray<unsigned int>::IndexOf
-                                                     // 0x0063C4B0)
-    bool guiVisible;                                 // +0x7C
-    Messages::MessageReceiver *field80;              // +0x80: deleted through slot 4 by the destructor, zeroed
-                                                     // after; the constructor stores 0
+    static ECBase::ECString s_name;         // 0x00C31608: the name the TokenManager knows the system by
+    DeletingMap<int, GUIScene *> scenes;    // +0x58
+    ECBase::ECDynArray<int> cachedSceneIds; // +0x6C (s_default 0x00C2A8D4 = ECDynArray<int>::s_default)
+                                            // 0x00524158 pass the unsigned id's own address to
+                                            // RemoveValue / ECDynArray<unsigned int>::IndexOf
+                                            // 0x0063C4B0)
+    bool guiVisible;                        // +0x7C
+    Messages::MessageReceiver *field80;     // +0x80: deleted through slot 4 by the destructor, zeroed
+                                            // after; the constructor stores 0
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         testString; // +0x84 ("TestString")

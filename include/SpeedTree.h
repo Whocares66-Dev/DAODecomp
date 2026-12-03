@@ -37,8 +37,8 @@ void SetLightDirection(const float *direction);         // 0x0052D6D0
 void __cdecl SetShaderMatrices(void *matrixA, void *matrixB,
                                void *matrixC); // 0x0052D780
 Quaternion *QuaternionFromAngles(Quaternion *out, float x, float y,
-                                 float z);                                     // 0x0052E6D0
-void __cdecl GetShaderMatrices(ECBase::ECDynArray<Math::Float4> *destination); // 0x0052EA80
+                                 float z);                                         // 0x0052E6D0
+void __cdecl GetShaderMatrices(ECBase::ECDynArray<Math::VectorUA4f> *destination); // 0x0052EA80
 void __cdecl GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInstance *instance, void **outData,
                                    unsigned int *outSize); // 0x0052ED30
 

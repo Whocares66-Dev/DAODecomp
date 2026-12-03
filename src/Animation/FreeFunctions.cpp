@@ -30,14 +30,15 @@ void DecodeRotation64(unsigned __int64, float *);
 
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include "Graphics/IRenderableNode.h"
 #include <vector>
 #include <algorithm>
 
 // FUNCTION: 0x00466F10
-template <> void *ECBase::ECDynArray<void *>::GetAt(unsigned int index)
+template <> void *ECBase::ECDynArray<Graphics::IRenderableNode *>::GetAt(unsigned int index)
 {
     if (index < size())
-        return &std::vector<void *>::operator[](index);
+        return &std::vector<Graphics::IRenderableNode *>::operator[](index);
     return &s_default;
 }
 

@@ -111,10 +111,10 @@ int HostilityRow::AddHostileGroup(unsigned int group)
 {
     unsigned int index = 0;
     if (!groups)
-        groups = new ECBase::ECDynArray<unsigned int>(0);
+        groups = new ECBase::ECDynArray<unsigned long>(0);
     if (!groups->size())
     {
-        groups->push_back(group);
+        groups->push_back(reinterpret_cast<const unsigned long &>(group));
         return 1;
     }
     {
@@ -125,13 +125,13 @@ int HostilityRow::AddHostileGroup(unsigned int group)
                 return 0;
             if (value < (*groups)[index])
             {
-                groups->InsertAt(group, index);
+                groups->InsertAt(reinterpret_cast<const unsigned long &>(group), index);
                 return 1;
             }
             ++index;
         }
     }
-    groups->push_back(group);
+    groups->push_back(reinterpret_cast<const unsigned long &>(group));
     return 1;
 }
 

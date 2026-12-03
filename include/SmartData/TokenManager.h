@@ -65,11 +65,12 @@ class TokenManager
     // paths found go to outTokenPaths
     ECBase::ECString ReplaceTokens(const ECBase::ECString &text, std::vector<TokenPath> *outTokenPaths);
 
-    Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> >, NamedMemberLookup,
-              InternalStorage, ObserverNotification>
-        tokens;                               // +0x04
-    ECBase::ECDynArray<IAttribute *> lookups; // +0x40
-    SmartObject placeholder;                  // +0x50
+    typedef Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> >,
+                      NamedMemberLookup, InternalStorage, ObserverNotification>
+        TokenMap;
+    TokenMap tokens;                        // +0x04
+    ECBase::ECDynArray<TokenMap *> lookups; // +0x40
+    SmartObject placeholder;                // +0x50
 };
 
 } // namespace SmartData
