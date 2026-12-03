@@ -190,17 +190,3 @@ FeslUnknown_0042B840::FeslUnknown_0042B840()
 
 } // namespace Fesl
 
-// From src/ThirdParty_Fesl/0x0042BA50_FUN_0042BA50.cpp
-// FUNCTION: 0x0042BA50
-void Fesl::AchievementService::FUN_0042BA50(TxnPacket *fields, DateRange *range, const char *startKey,
-                                            const char *endKey)
-{
-    int storage[7];
-    char *buf = (char *)storage;
-    buf[0] = 0;
-    range->start.ToString(buf, 25);
-    fields->FUN_00424690(startKey, buf);
-    buf[0] = 0;
-    range->end.ToString(buf, 25);
-    fields->FUN_00424690(endKey, buf);
-}

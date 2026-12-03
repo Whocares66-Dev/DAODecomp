@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <Fesl/MemberCallback.h>
 
 // Calls the contextual dispatch routine or falls back to the plain callback.

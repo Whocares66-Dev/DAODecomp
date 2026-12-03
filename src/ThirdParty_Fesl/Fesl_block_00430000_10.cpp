@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/SystemService.h"
 #include "Fesl/FeslUnknown_00431CE0.h"
 #include "Fesl/ConnectionStateMachine.h"

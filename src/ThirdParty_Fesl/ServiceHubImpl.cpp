@@ -152,21 +152,6 @@ __forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
 {
 }
 
-// Reports services and managers that were not cleaned up; the members' destructors free the registration tree and
-// the vector's overflow storage.
-// FUNCTION: 0x0042FFB0 ServiceHubImpl::`scalar deleting destructor'
-// FUNCTION: 0x0041CB50 Fesl::ServiceHub::`scalar deleting destructor'
-// FUNCTION: 0x0042F830
-ServiceHubImpl::~ServiceHubImpl() throw()
-{
-    for (int i = 0; i < 19; ++i)
-        if (services[i])
-            DAT_00C1D9E8->Printf(0x100, "Error: Service #%i not cleaned up properly!!\n", i);
-    for (int j = 0; j < 9; ++j)
-        if (managers[j])
-            DAT_00C1D9E8->Printf(0x100, "Error: Manager #%i not cleaned up properly!!\n", j);
-}
-
 typedef ServiceHubImpl::Registrations RegistrationMap;
 typedef RegistrationMap::iterator RegistrationIterator;
 template __forceinline RegistrationIterator::rbtree_iterator(const node_type *pNode);

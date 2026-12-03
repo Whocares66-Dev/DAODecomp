@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/ConnectionListener.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_00431E30.h"

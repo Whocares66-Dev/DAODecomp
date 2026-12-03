@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/NameListReader.h"
 #include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
@@ -6,7 +7,6 @@
 
 namespace Fesl
 {
-
 // FUNCTION: 0x00421A30
 NameListReader *NameListReader::FUN_00421A30(TxnPacket *fields)
 {
@@ -46,5 +46,4 @@ bool NameListReader::FUN_00421A70(char *out, int size)
     *out = 0;
     return false;
 }
-
 } // namespace Fesl

@@ -70,26 +70,6 @@ __forceinline Fesl::TxnPacket::~TxnPacket()
     FUN_0041F960();
 }
 
-// From src/ThirdParty_Fesl/0x00430320_FUN_00430320.cpp
-// Creates the hub's account, system and transport services and the
-// achievement manager, then the FESL connection.
-// FUNCTION: 0x00430320
-void CoreServicesRegistration::Initialize()
-{
-    ServiceHubImpl *first = DAT_00C1D9E4;
-    first->services[6] = FUN_00427400(DAT_00C1D9E4);
-    ServiceHubImpl *hub = DAT_00C1D9E4;
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void *mem = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(12, 0) : malloc(12);
-    DAT_00C1D9E4->services[4] = mem ? new (mem) ChunkService(hub) : 0;
-    ServiceHubImpl *second = DAT_00C1D9E4;
-    second->services[0] = FUN_0042B8B0(DAT_00C1D9E4);
-    ServiceHubImpl *third = DAT_00C1D9E4;
-    third->managers[5] = FUN_00443550(DAT_00C1D9E4);
-    DAT_00C1D9E4->FUN_00430000();
-}
-
 // From src/ThirdParty_Fesl/0x00430430_FUN_00430430.cpp
 // Starts a transaction and waits for its completion.
 // FUNCTION: 0x00430430

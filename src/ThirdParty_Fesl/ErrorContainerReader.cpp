@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/ErrorContainerReader.h"
 #include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
@@ -5,7 +6,6 @@
 
 namespace Fesl
 {
-
 static __forceinline bool ReadErrorField(TxnPacket *owner, const char *key, char *out, int size)
 {
     unsigned char *value = owner->FUN_0041FC40(key);
@@ -40,5 +40,4 @@ bool ErrorContainerReader::FUN_00421970(char *name, int *error, int size)
     index = 0;
     return false;
 }
-
 } // namespace Fesl

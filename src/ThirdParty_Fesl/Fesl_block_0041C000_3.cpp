@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include "Fesl/PendingTransaction.h"
@@ -31,26 +32,3 @@ void ServiceHubImpl::FUN_0041E330()
     }
 }
 
-// From src/ThirdParty_Fesl/0x0041F700_FUN_0041F700.cpp
-// Tears down the core services (chunk, account, user manager).
-// FUNCTION: 0x0041F700
-void Fesl::CoreServicesRegistration::Shutdown()
-{
-    DAT_00C1D9E4->FUN_0041E330();
-    UserManagerImpl *&manager = reinterpret_cast<UserManagerImpl *&>(DAT_00C1D9E4->managers[5]);
-    if (manager)
-        delete manager;
-    manager = 0;
-    FeslUnknown_00431180 *&account = reinterpret_cast<FeslUnknown_00431180 *&>(DAT_00C1D9E4->services[0]);
-    if (account)
-        delete account;
-    account = 0;
-    FeslUnknown_00431180 *&chunk = reinterpret_cast<FeslUnknown_00431180 *&>(DAT_00C1D9E4->services[4]);
-    if (chunk)
-        delete chunk;
-    chunk = 0;
-    FeslUnknown_00431180 *&system = reinterpret_cast<FeslUnknown_00431180 *&>(DAT_00C1D9E4->services[6]);
-    if (system)
-        delete system;
-    system = 0;
-}

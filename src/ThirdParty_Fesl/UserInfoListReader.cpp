@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/UserInfoListReader.h"
 #include "Fesl/UserInfoRecord.h"
 #include "Fesl/TxnPacket.h"
@@ -6,7 +7,6 @@
 
 namespace Fesl
 {
-
 // FUNCTION: 0x00421D00
 UserInfoListReader *UserInfoListReader::FUN_00421D00(TxnPacket *fields)
 {
@@ -48,5 +48,4 @@ bool UserInfoListReader::FUN_00425C60(unsigned index, UserInfoRecord *out)
         nameSpace[0] = 0;
     return true;
 }
-
 } // namespace Fesl

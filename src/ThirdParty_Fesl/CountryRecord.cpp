@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/CountryRecord.h"
 #include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
@@ -17,6 +18,7 @@ __forceinline bool ReadString(TxnPacket *owner, const char *key, char *out, int 
     out[0] = 0;
     return false;
 }
+
 __forceinline int ReadNumber(TxnPacket *owner, const char *key, int def)
 {
     unsigned char *value = owner->FUN_0041FC40(key);
@@ -46,5 +48,4 @@ bool CountryRecord::FUN_00421B90(TxnPacket *owner, int index)
     emails = ReadNumber(owner, key, 0) != 0;
     return true;
 }
-
 } // namespace Fesl

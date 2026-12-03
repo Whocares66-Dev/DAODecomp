@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 extern char DAT_00C1DA02;
 extern void *DAT_00BF1354;
 extern void *DAT_00BF1AA4;

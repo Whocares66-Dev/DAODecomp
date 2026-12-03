@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 typedef void (*Callback)();
 void FUN_00437b80();
 void __fastcall FUN_00438090(int *, int, Callback, int);

@@ -13,11 +13,11 @@
 #include <string.h>
 
 extern Fesl::Allocator *DAT_00C1D9E0;
+
 extern Fesl::Debug *DAT_00C1D9E8;
 
 namespace Fesl
 {
-
 // FUNCTION: 0x0041F450
 void ServiceRegistrar::FUN_0041F450()
 {
@@ -212,5 +212,4 @@ void ServiceRegistrar::FUN_004243B0()
         memory = malloc(sizeof(TelemetryManagerRegistration));
     FUN_0041F4A0(memory ? new (memory) TelemetryManagerRegistration : 0);
 }
-
 } // namespace Fesl

@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/TxnPacket.h"
 #include "Fesl/LegacyCommand.h"
 #include "DirtySDK/TagField.h"

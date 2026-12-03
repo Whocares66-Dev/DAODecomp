@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/CountryListReader.h"
 #include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
@@ -5,7 +6,6 @@
 
 namespace Fesl
 {
-
 // FUNCTION: 0x00421930
 CountryListReader *CountryListReader::FUN_00421930(TxnPacket *fields)
 {
@@ -25,5 +25,4 @@ bool CountryListReader::FUN_00425C30(CountryRecord *record)
     ++index;
     return true;
 }
-
 } // namespace Fesl

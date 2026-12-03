@@ -69,32 +69,6 @@ struct CurrentTimeText
 };
 #pragma pack(pop)
 
-// From src/ThirdParty_Fesl/0x004227E0_FUN_004227E0.cpp
-// Reads connection settings and the current time from tag fields.
-// FUNCTION: 0x004227E0
-Fesl::HelloResponse::HelloResponse(TxnPacket *fields)
-{
-    owner = fields;
-    unsigned char *p = owner->FUN_0041FC40("theaterPort");
-    theaterPort = p ? ReadSettingNumber(p, 0) : 0;
-    p = owner->FUN_0041FC40("messengerPort");
-    messengerPort = p ? ReadSettingNumber(p, 0) : 0;
-    ReadSettingString(owner, "theaterIp", theaterIp, 64);
-    ReadSettingString(owner, "messengerIp", messengerIp, 64);
-    ReadSettingString(owner, "addressRemapping", addressRemapping, 1024);
-    p = owner->FUN_0041FC40("activityTimeoutSecs");
-    timeout = p ? ReadSettingNumber(p, 200) : 200;
-    CurrentTimeText buffer = {0};
-    char *time = (char *)&buffer;
-    p = owner->FUN_0041FC40("curTime");
-    if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(time), 32, (unsigned char *)"");
-    else
-        time[0] = 0;
-    currentTime.Parse(time);
-    DAT_00C1D9E8->Printf(128, "Current Time: %s\n", time);
-}
-
 // From src/ThirdParty_Fesl/0x004236A0_FUN_004236A0.cpp
 // FUNCTION: 0x004236A0 Fesl::TelemetryManagerImpl::`scalar deleting destructor'
 

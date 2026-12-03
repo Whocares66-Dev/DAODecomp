@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/TelemetryToken.h"
 #include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
@@ -5,7 +6,6 @@
 
 namespace Fesl
 {
-
 // FUNCTION: 0x00421D40
 TelemetryToken *TelemetryToken::FUN_00421D40(TxnPacket *fields)
 {
@@ -27,5 +27,4 @@ TelemetryToken *TelemetryToken::FUN_00421D40(TxnPacket *fields)
         *output = 0;
     return this;
 }
-
 } // namespace Fesl

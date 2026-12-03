@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 struct FeslObject
 {
     int FUN_0042E1F0(int a, int b, int c, int d, int e);

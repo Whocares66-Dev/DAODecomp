@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include "Fesl/Allocator.h"
@@ -130,13 +130,6 @@ int TransactorImpl::FUN_00430720(TxnPacket *request)
 void EmitCountryListInterfaceDestructor(FeslUnknown_00431160 *list)
 {
     list->FeslUnknown_00431160::~FeslUnknown_00431160();
-}
-
-// From src/ThirdParty_Fesl/0x004311A0_FUN_004311A0.cpp
-// FUNCTION: 0x004311A0 Fesl::ConnectionManager::`scalar deleting destructor'
-void EmitConnectionInterfaceDestructor(ConnectionManager *connection)
-{
-    connection->ConnectionManager::~ConnectionManager();
 }
 
 // From src/ThirdParty_Fesl/0x004311F0_FUN_004311F0.cpp

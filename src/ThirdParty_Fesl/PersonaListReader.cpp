@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/PersonaListReader.h"
 #include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
@@ -5,7 +6,6 @@
 
 namespace Fesl
 {
-
 // FUNCTION: 0x00421AE0
 PersonaListReader *PersonaListReader::FUN_00421AE0(TxnPacket *fields)
 {
@@ -32,5 +32,4 @@ bool PersonaListReader::FUN_00421B20(char *out, int size)
     *out = 0;
     return false;
 }
-
 } // namespace Fesl

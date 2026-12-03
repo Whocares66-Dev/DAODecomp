@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/ExceptionListReader.h"
 #include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
@@ -5,7 +6,6 @@
 
 namespace Fesl
 {
-
 static __forceinline bool ReadExceptionName(TxnPacket *owner, const char *key, char *name, int size)
 {
     unsigned char *value = owner->FUN_0041FC40(key);
@@ -35,5 +35,4 @@ bool ExceptionListReader::FUN_004223B0(char *name, int size, int *error)
     index = 0;
     return false;
 }
-
 } // namespace Fesl

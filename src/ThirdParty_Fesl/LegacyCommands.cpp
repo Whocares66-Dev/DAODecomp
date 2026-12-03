@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/LegacyCommand.h"
 #include "Fesl/TheaterService.h"
 #include "Fesl/TxnPacket.h"

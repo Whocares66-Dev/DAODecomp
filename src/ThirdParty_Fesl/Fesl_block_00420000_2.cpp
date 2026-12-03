@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <stdio.h>
 #include <string.h>
 #include "TransactorImpl.h"
@@ -147,30 +148,3 @@ Fesl::MemCheckRequest::MemCheckRequest(TxnPacket *owner)
     }
 }
 
-// From src/ThirdParty_Fesl/0x004230A0_FUN_004230A0.cpp
-// Initializes game and session identifiers and state from tag fields.
-// FUNCTION: 0x004230A0
-Fesl::GameRecord *Fesl::GameRecord::FUN_004230A0(TxnPacket *p)
-{
-    int storage[16];
-    char *buf = (char *)storage;
-    owner = p;
-    *(volatile char *)gameId = 0;
-    *(volatile char *)sessionId = 0;
-    unsigned char *v = static_cast<TxnPacket *volatile &>(owner)->FUN_0041FC40("gameId");
-    if (v)
-        FieldString(v, buf, 64);
-    else
-        strcpy(buf, "<InvalidGameId>");
-    strncpy(gameId, buf, 64);
-    v = owner->FUN_0041FC40("state");
-    state = v ? FieldNumber(v, -2) : -2;
-    v = owner->FUN_0041FC40("sessionId");
-    if (v)
-    {
-        FieldString(v, buf, 64);
-        strncpy(sessionId, buf, 64);
-    }
-
-    return this;
-}

@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Physics/IPhysicsTriggerReport.h" // verified class header (tools/adopt.py)
 #include <stdio.h>
 #include <stdlib.h>
