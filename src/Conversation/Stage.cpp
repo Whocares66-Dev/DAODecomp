@@ -682,8 +682,8 @@ void EC::Cutscene::Actor::ActionJumpToCamera::Update(float dt, float tLocal)
     actor->fov = fov;
 }
 
-// Globals the exe builds at start-up (initialiser stubs 0x00AD48F0..0x00AD48F0); named by address, no code of ours
-// reads them yet.
+// Globals the exe builds at start-up, named by address; no code of ours reads them yet.
+// A line marked "unit not proven" is placed only by its tu_map object range.
 ECBase::ECString DAT_00c4c158(L"<chest>");
 ECBase::ECString DAT_00c4c174(L"GlovesM1");
 ECBase::ECString DAT_00c4c190(L"BootsM1");

@@ -720,6 +720,6 @@ void SetDetailLevel(int level)
 } // namespace ShadowMaps
 } // namespace Renderer
 
-// Globals the exe builds at start-up (initialiser stubs 0x00AD1080..0x00AD1080); named by address, no code of ours
-// reads them yet.
+// Globals the exe builds at start-up, named by address; no code of ours reads them yet.
+// A line marked "unit not proven" is placed only by its tu_map object range.
 MapWithDescriptor DAT_00c34ffc((LocString()));

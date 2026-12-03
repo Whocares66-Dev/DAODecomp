@@ -464,22 +464,22 @@ int LoadModuleResourcesTask::Execute(float dt)
     return 3;
 }
 
-// Globals the exe builds at start-up (initialiser stubs 0x00AD10B0..0x00AD1640); named by address, no code of ours
-// reads them yet.
+// Globals the exe builds at start-up: named by address, no code of ours reads them yet. Where a line says so, the unit
+// is not proven. reads them yet.
 MapWithDescriptor DAT_00c35060((LocString()));
-MapWithDescriptor DAT_00c35098((LocString()));
-MapWithDescriptor DAT_00c350d0((LocString()));
-MapWithDescriptor DAT_00c35108((LocString()));
-MapWithDescriptor DAT_00c351ac((LocString()));
-MapWithDescriptor DAT_00c351e4((LocString()));
-MapWithDescriptor DAT_00c3521c((LocString()));
+MapWithDescriptor DAT_00c35098((LocString())); // unit not proven: placed by tu_map object range
+MapWithDescriptor DAT_00c350d0((LocString())); // unit not proven: placed by tu_map object range
+MapWithDescriptor DAT_00c35108((LocString())); // unit not proven: placed by tu_map object range
+MapWithDescriptor DAT_00c351ac((LocString())); // unit not proven: placed by tu_map object range
+MapWithDescriptor DAT_00c351e4((LocString())); // unit not proven: placed by tu_map object range
+MapWithDescriptor DAT_00c3521c((LocString())); // unit not proven: placed by tu_map object range
 MapWithDescriptor DAT_00c35260((LocString()));
-MapWithDescriptor DAT_00c35298((LocString()));
-MapWithDescriptor DAT_00c352d0((LocString()));
-MapWithDescriptor DAT_00c35308((LocString()));
-MapWithDescriptor DAT_00c353bc((LocString()));
-MapWithDescriptor DAT_00c353f4((LocString()));
-MapWithDescriptor DAT_00c3542c((LocString()));
+MapWithDescriptor DAT_00c35298((LocString())); // unit not proven: placed by tu_map object range
+MapWithDescriptor DAT_00c352d0((LocString())); // unit not proven: placed by tu_map object range
+MapWithDescriptor DAT_00c35308((LocString())); // unit not proven: placed by tu_map object range
+MapWithDescriptor DAT_00c353bc((LocString())); // unit not proven: placed by tu_map object range
+MapWithDescriptor DAT_00c353f4((LocString())); // unit not proven: placed by tu_map object range
+MapWithDescriptor DAT_00c3542c((LocString())); // unit not proven: placed by tu_map object range
 MapWithDescriptor DAT_00c35464((LocString()));
 MapWithDescriptor DAT_00c35748((LocString()));
 MapWithDescriptor DAT_00c35868((LocString()));
