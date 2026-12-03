@@ -1142,6 +1142,15 @@ static __forceinline unsigned PackParticleColor(const Math::PointUA4f &color)
     return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
 }
 
+static __forceinline unsigned PackScaledColor(const Math::PointUA4f &color)
+{
+    unsigned alpha = DAO_FloatToInt(color.w);
+    unsigned red = DAO_FloatToInt(color.x);
+    unsigned green = DAO_FloatToInt(color.y);
+    unsigned blue = DAO_FloatToInt(color.z);
+    return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
+}
+
 static __forceinline void SetStandardVertex(ParticleVertexStandard *v, const Math::Vector4f &p,
                                             const Math::Float4 &uv, unsigned int color)
 {
@@ -1160,7 +1169,7 @@ static __forceinline void SetStandardVertex(ParticleVertexStandard *v, const Mat
     v->texcoord.w = w;
 }
 
-template <class T> static __forceinline void FillStandardQuads(ObjectNodeEmitterSprite<T> *self)
+template <class T, bool MarkTouched> static __forceinline void FillStandardQuads(ObjectNodeEmitterSprite<T> *self)
 {
     unsigned int count = self->GetParticleCount();
     if (count > 0)
@@ -1195,6 +1204,14 @@ template <class T> static __forceinline void FillStandardQuads(ObjectNodeEmitter
             for (unsigned int i = 0; i < quads; ++i)
             {
                 T &particle = self->particles[i];
+                float touched = 0.0f;
+                if (MarkTouched)
+                {
+                    if (particle.touchedWorld == 0)
+                        touched = 0.0f;
+                    else
+                        touched = 1.0f;
+                }
                 float flip = particle.flipbookPosition;
                 float scaleX, scaleY;
                 float percent;
@@ -1235,7 +1252,7 @@ template <class T> static __forceinline void FillStandardQuads(ObjectNodeEmitter
                 uv.x = 0.0f;
                 uv.y = 0.0f;
                 uv.z = flip;
-                uv.w = 0.0f;
+                uv.w = touched;
                 corner.v = _mm_sub_ps(lower, right.v);
                 SetStandardVertex(&vertices[0], corner, uv, packed);
                 uv.y = 1.0f;
@@ -1264,18 +1281,171 @@ template <class T> static __forceinline void FillStandardQuads(ObjectNodeEmitter
         self->b4ec = true;
     }
 }
+template <class T> static __forceinline void FillTangentQuads(ObjectNodeEmitterSprite<T> *self)
+{
+    unsigned int count = self->GetParticleCount();
+    if (count > 0)
+    {
+        unsigned int quads = count;
+        Math::Vector4f colour(0.0f, 0.0f, 0.0f);
+        Vector3f tangent(0.0f, 0.0f, 0.0f);
+        Vector3f binormal(0.0f, 0.0f, 0.0f);
+        Vector3f normal(0.0f, 0.0f, 0.0f);
+        unsigned int base = 0;
+        Math::Vector4f highest;
+        Math::Vector4f lowest;
+        highest.x = self->boundsMin.x;
+        highest.y = self->boundsMin.y;
+        highest.z = self->boundsMin.z;
+        lowest.x = self->boundsMax.x;
+        lowest.y = self->boundsMax.y;
+        lowest.z = self->boundsMax.z;
+        float margin = 0.05f;
+        ParticleVertexTangent *vertices =
+            static_cast<ParticleVertexTangent *>(g_particleTangentVertexPool->Allocate(&quads, &base));
+        if (vertices)
+        {
+            self->drawBatch->SetStartIndex(0);
+            self->drawBatch->SetFirstVertex(base);
+            self->drawBatch->SetMinVertexIndex(0);
+            self->drawBatch->SetElementCount(quads * 6);
+            self->drawBatch->SetVertexCount((quads * 2) * 2);
+            float alpha = self->distanceFade * self->opacity;
+            unsigned int i = 0;
+            if (quads > 0)
+            {
+                Math::Float4 uv0, uv1, uv2, uv3;
+                uv0.x = 0.0f;
+                uv0.y = 0.0f;
+                uv0.w = 1.0f;
+                uv1.x = 0.0f;
+                uv1.y = 1.0f;
+                uv1.w = 1.0f;
+                uv2.x = 1.0f;
+                uv2.y = 1.0f;
+                uv2.w = 1.0f;
+                uv3.x = 1.0f;
+                uv3.y = 0.0f;
+                uv3.w = 1.0f;
+                do
+                {
+                    T &particle = self->particles[i];
+                    float size = particle.scale;
+                    float scaleX, scaleY;
+                    float percent;
+                    double fraction;
+                    if (particle.inverseLife == -1.0f)
+                        percent = 0.0f;
+                    else if (particle.age < 0.0f)
+                        goto expired;
+                    else if ((fraction = static_cast<const volatile float &>(particle.age) * particle.inverseLife) >=
+                             1.0f)
+                    {
+                    expired:
+                        percent = 1.0f;
+                    }
+                    else
+                        percent = static_cast<float>(fraction);
+                    self->emitterBlueprint->EvaluateAgeMap(
+                        reinterpret_cast<Math::PointUA4f &>(colour), &scaleX, &scaleY,
+                        &self->emitterBlueprint->unk1D4, percent,
+                        *reinterpret_cast<const Math::PointUA4f *>(self->params.ageMapColorMultiplier),
+                        self->params.ageMapScaleXMultiplier, self->params.ageMapScaleYMultiplier, size);
+                    colour.w = colour.w * alpha;
+                    colour.Saturate();
+                    *reinterpret_cast<Math::Float4 *>(&colour) = colour.Scaled(255.0f);
+                    unsigned int packed = PackScaledColor(reinterpret_cast<Math::PointUA4f &>(colour));
+                    Math::Vector4f right;
+                    right.x = scaleX * particle.axisA.m128_f32[0];
+                    right.y = particle.axisA.m128_f32[1] * scaleX;
+                    right.z = particle.axisA.m128_f32[2] * scaleX;
+                    Math::Vector4f up;
+                    up.x = scaleY * particle.axisB.m128_f32[0];
+                    up.y = particle.axisB.m128_f32[1] * scaleY;
+                    up.z = particle.axisB.m128_f32[2] * scaleY;
+                    Math::Vector4f position(particle.position);
+                    Math::Vector4f lower(_mm_sub_ps(position.v, up.v));
+                    Math::Vector4f upper(_mm_add_ps(position.v, up.v));
+                    float flip = particle.flipbookPosition;
+                    tangent = particle.GetAxisA();
+                    binormal = particle.GetAxisB();
+                    normal = particle.GetNormal();
+                    Math::Vector4f corner;
+                    uv0.z = flip;
+                    corner.v = _mm_sub_ps(lower.v, right.v);
+                    vertices[0].SetParticleVertexTangent(reinterpret_cast<Vector3 &>(corner), uv0, packed,
+                                                         reinterpret_cast<Vector3 &>(tangent),
+                                                         reinterpret_cast<Vector3 &>(binormal),
+                                                         reinterpret_cast<Vector3 &>(normal));
+                    uv1.z = flip;
+                    corner.v = _mm_add_ps(lower.v, right.v);
+                    vertices[1].SetParticleVertexTangent(reinterpret_cast<Vector3 &>(corner), uv1, packed,
+                                                         reinterpret_cast<Vector3 &>(tangent),
+                                                         reinterpret_cast<Vector3 &>(binormal),
+                                                         reinterpret_cast<Vector3 &>(normal));
+                    uv2.z = flip;
+                    corner.v = _mm_add_ps(upper.v, right.v);
+                    vertices[2].SetParticleVertexTangent(reinterpret_cast<Vector3 &>(corner), uv2, packed,
+                                                         reinterpret_cast<Vector3 &>(tangent),
+                                                         reinterpret_cast<Vector3 &>(binormal),
+                                                         reinterpret_cast<Vector3 &>(normal));
+                    corner.v = _mm_sub_ps(upper.v, right.v);
+                    uv3.z = flip;
+                    vertices[3].SetParticleVertexTangent(reinterpret_cast<Vector3 &>(corner), uv3, packed,
+                                                         reinterpret_cast<Vector3 &>(tangent),
+                                                         reinterpret_cast<Vector3 &>(binormal),
+                                                         reinterpret_cast<Vector3 &>(normal));
+                    float larger = scaleY;
+                    if (scaleY < scaleX)
+                        larger = scaleX;
+                    if (margin <= larger)
+                        margin = larger;
+                    highest.v = _mm_max_ps(highest.v, position.v);
+                    ++i;
+                    vertices += 4;
+                    lowest.v = _mm_min_ps(lowest.v, position.v);
+                } while (i < quads);
+            }
+            self->unk50C = true;
+        }
+        Math::Vector4f marginVector(margin, margin, margin);
+        self->collision.max.v = _mm_add_ps(marginVector.v, highest.v);
+        self->collision.min.v = _mm_sub_ps(lowest.v, marginVector.v);
+        self->b4ec = true;
+    }
+}
+
 } // namespace
 
+// NONMATCHING: 963 bytes differ; stack slot numbering of the locals and x87 operand order of the first axis multiply; the instruction stream is the exe one
 // FUNCTION: 0x00550860
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsStandardVertex()
 {
-    FillStandardQuads(this);
+    FillStandardQuads<SpriteParticle, false>(this);
 }
 
+// NONMATCHING: 937 bytes differ; stack slot numbering of the locals and x87 operand order of the first axis multiply; the instruction stream is the exe one
 // FUNCTION: 0x00551450
 template <>
 void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex()
 {
-    FillStandardQuads(this);
+    FillStandardQuads<PhysicsSpriteParticle, true>(this);
 }
+
+// NONMATCHING: 1350 bytes differ; stack slot numbering, the tangent/binormal/normal getter results copied through a temporary (exe: written in place), x87 operand order of the first axis multiply
+// FUNCTION: 0x00550D80
+template <>
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsTangentVertex()
+{
+    FillTangentQuads(this);
+}
+
+// NONMATCHING: 1355 bytes differ; stack slot numbering, getter results copied through a temporary, x87 operand order of the first axis multiply
+// FUNCTION: 0x00551990
+template <>
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsTangentVertex()
+{
+    FillTangentQuads(this);
+}
+

@@ -12,11 +12,16 @@
 // folded no op 0x005BDCF0).
 #include <xmmintrin.h>
 
+struct Vector3f;
+
 namespace GraphicsStructures
 {
 class SpriteParticle
 {
   public:
+    Vector3f GetAxisA();  // 0x0057BD90 (a copy of +0x40)
+    Vector3f GetAxisB();  // 0x0057BDB0 (a copy of +0x50)
+    Vector3f GetNormal(); // 0x0057BDD0 (a copy of +0x60)
     static const float s_twoPi;                               // 0x00BF8BF0
     SpriteParticle();                                         // 0x0057BD40
     ~SpriteParticle();                                        // folded with the shared no-op 0x005BDCF0

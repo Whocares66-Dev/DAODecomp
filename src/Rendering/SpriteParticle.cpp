@@ -107,6 +107,24 @@ GraphicsStructures::SpriteParticle::SpriteParticle()
     static_cast<volatile unsigned char &>(touchedWorld) = 0;
 }
 
+// FUNCTION: 0x0057BD90
+Vector3f GraphicsStructures::SpriteParticle::GetAxisA()
+{
+    return Vector3f(axisA);
+}
+
+// FUNCTION: 0x0057BDB0
+Vector3f GraphicsStructures::SpriteParticle::GetAxisB()
+{
+    return Vector3f(axisB);
+}
+
+// FUNCTION: 0x0057BDD0
+Vector3f GraphicsStructures::SpriteParticle::GetNormal()
+{
+    return Vector3f(normal);
+}
+
 // FUNCTION: 0x0057BF30
 void GraphicsStructures::SpriteParticle::Update(void *emitter, void *params, float dt)
 {

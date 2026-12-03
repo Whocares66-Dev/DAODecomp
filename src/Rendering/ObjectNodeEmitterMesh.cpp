@@ -133,12 +133,14 @@ static __forceinline void RenderMeshParticles(MeshEmitter *self, void *context)
     }
 }
 
+// NONMATCHING: 9 bytes differ; the x87 operand order of the opacity multiply on the particle colour alpha (exe: fld alpha, fmul opacity; here fld opacity, fmul alpha)
 // FUNCTION: 0x00583640
 template <> void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Render(void *context)
 {
     RenderMeshParticles(this, context);
 }
 
+// NONMATCHING: 22 bytes differ; x87 operand order of the opacity multiply and of the first variation-tint multiply (exe: fld colour, fmul tint)
 // FUNCTION: 0x00583960
 template <>
 void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::RenderPasses(void *context, void *,
@@ -221,6 +223,14 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern const double g_particleSubstepDivisor;
 extern const float g_particleSubstepSeconds;
 
+// The actor's first shape, or 0 when it has none.
+static __forceinline NxShape **FirstShape(Physics::PhysicsActor *actor)
+{
+    unsigned int count = actor->shapes.size();
+    return count != 0 ? actor->shapes.Begin() : 0;
+}
+
+// NONMATCHING: 623 bytes differ; register colouring (this/particle in esi/edi swapped) and an unreachable secure-SCL _invalid_parameter_noinfo call in the first-shape lookup
 // FUNCTION: 0x00583F80
 template <>
 void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Update(bool presimulate,
@@ -325,7 +335,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                     Physics::PhysicsActor *actor = static_cast<Physics::PhysicsActor *>(it->actor);
                     if (actor == 0)
                         continue;
-                    NxShape **shape = actor->shapes.GetOrDefault(0);
+                    NxShape **shape = FirstShape(actor);
                     if (shape == 0)
                         continue;
                     float volume = Physics::GetShapeVolume(*shape);
