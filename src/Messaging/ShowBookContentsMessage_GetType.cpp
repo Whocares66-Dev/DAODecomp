@@ -1,7 +1,11 @@
+// The original translation unit of the object 0x00716BD0..0x00716D00 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ShowBookContentsMessage.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo ShowBookContentsMessage::s_classInfo = {-1, 0};
+
 unsigned int ShowBookContentsMessage::GetType::s_guard;
 
 // From src/Messaging/0x00716BD0_ShowBookContentsMessage_GetType.cpp
