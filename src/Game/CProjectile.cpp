@@ -129,7 +129,7 @@ float __cdecl HomogeneousLength(const Vector4f &v);
 }
 
 extern const double DAT_00AE7118;
-Vector3 CProjectile::s_gravity(0.0f, 0.0f, -9.81f); // 0x00C11840
+Vector3f CProjectile::s_gravity(0.0f, 0.0f, -9.81f); // 0x00C11840
 ProjectileCache g_projectileCache;
 
 // From src/Game/0x007E67F0_CProjectile_PlaySurfaceHitSound.cpp
@@ -822,7 +822,7 @@ void CProjectile::SetWeaponTrailsActive(bool active)
         {
             static ECBase::ECDynArray<Graphics::IRenderableNode *> s_trailObjects(0);
             s_trailObjects.resize(0);
-            model->GetNodesOfKind(0x15, reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&s_trailObjects));
+            model->GetNodesOfKind(0x15, &s_trailObjects);
             for (unsigned int i = 0; i < s_trailObjects.InlineSize(); ++i)
             {
                 Graphics::IRenderableNode **element = &s_trailObjects.CheckedAt(i);

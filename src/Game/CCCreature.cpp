@@ -7512,7 +7512,7 @@ bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
                 if (weapon != 0)
                 {
                     ECBase::ECDynArray<Graphics::IRenderableNode *> nodes(0);
-                    weapon->GetNodesOfKind(1, reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&nodes));
+                    weapon->GetNodesOfKind(1, &nodes);
                     int count = (int)nodes.InlineSize();
                     for (int i = 0; i < count; ++i)
                     {
@@ -11360,7 +11360,7 @@ void CCCreature::OnItemEquipped(CCItem *item, int slot)
 static __forceinline void ApplyModelGoreToNodes(Graphics::IBaseObject *object, float *goreLevel, int &count)
 {
     ECBase::ECDynArray<Graphics::IRenderableNode *> nodes(0);
-    object->GetNodesOfKind(1, reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&nodes));
+    object->GetNodesOfKind(1, &nodes);
     count = (int)nodes.InlineSize();
     for (int i = 0; i < count; ++i)
     {

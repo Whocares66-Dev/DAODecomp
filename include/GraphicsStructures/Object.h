@@ -211,7 +211,7 @@ class Object : public Graphics::IAnimatable,
     virtual FacialAnimation::IFaceAnimatable *AsFaceAnimatable(); // slot 24, 0x0054F7A0
     virtual void *GetSingleMeshInterface();                       // slot 25, 0x00545C90
     virtual unsigned int GetNodesOfKind(int kind,
-                                        ECBase::ECDynArray<unsigned int> *outNodes); // slot 26, 0x0054B6C0
+                                        ECBase::ECDynArray<Graphics::IRenderableNode *> *outNodes); // slot 26, 0x0054B6C0
     virtual CrustHookMap *GetCrustMap();                                             // slot 27, 0x0054F800 (crustMap)
     virtual Graphics::IRenderableNode *FindRenderableNodeByName(const ECBase::ECString *name); // slot 28, 0x00545D90
     virtual bool HasNodeOfKind(int kind);                                                      // slot 29, 0x00545D20
