@@ -1,40 +1,10 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/FeslDate.h"
+#include "Fesl/TxnPacket.h"
+#include <new>
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 struct FeslU02ClassA;
 typedef void (FeslU02ClassA::*Callback)();
-struct FeslU02Type
-{
-    int data[16];
-    FeslU02Type();
-};
-struct FeslU02Class
-{
-    void Init();
-};
-namespace Fesl
-{
-struct FeslDate
-{
-    virtual ~FeslDate() throw()
-    {
-    }
-    unsigned char a, b;
-    unsigned short c;
-    __forceinline FeslDate(const FeslDate &x)
-    {
-        unsigned month = x.a;
-        unsigned char day = x.b;
-        struct
-        {
-            unsigned short value;
-        } year = {x.c};
-        __assume(month >= 1 && month <= 12);
-        a = month;
-        b = day;
-        c = year.value;
-    }
-};
-} // namespace Fesl
 struct FeslU02Input
 {
     char pad0[0x80];
@@ -74,8 +44,8 @@ struct Service
     virtual void f17();
     virtual void f18();
     virtual void f19();
-    virtual void f20(FeslU02Type *, FeslU02Input *, int *, unsigned, unsigned, int *, Fesl::FeslDate *, int, int, int,
-                     int, int, int, int, int *, int *, int *, void *);
+    virtual void f20(Fesl::TxnPacket *, FeslU02Input *, int *, unsigned, unsigned, int *, Fesl::FeslDate *, int, int,
+                     int, int, int, int, int, int *, int *, int *, void *);
 };
 struct FeslU02Result;
 struct Scheduler
@@ -115,7 +85,7 @@ struct FeslU02ClassA
 };
 struct FeslU02Result
 {
-    void FUN_00433700(FeslU02Type *, void *, Callback, int, int);
+    void FUN_00433700(Fesl::TxnPacket *, void *, Callback, int, int);
 };
 // Starts a Fesl request for the supplied input.
 // From src/ThirdParty_Fesl/0x00436020_FUN_00436020.cpp
@@ -124,13 +94,22 @@ void FeslU02ClassA::FUN_00436020(FeslU02Input *input, bool flag)
 {
     if (!unk10)
     {
-        FeslU02Type local;
+        Fesl::TxnPacket local;
         unk1a = flag;
         if (input != (FeslU02Input *)owner->unk7c->handler)
             owner->unk7c->handler->FUN_004314F0(input);
         int dateStorage[2];
-        Fesl::FeslDate *date = (Fesl::FeslDate *)dateStorage;
-        date->FeslDate::FeslDate(input->unk148);
+        unsigned month = (unsigned char)input->unk148.month;
+        unsigned char day = (unsigned char)input->unk148.day;
+        struct
+        {
+            unsigned short value;
+        } year = {(unsigned short)input->unk148.year};
+        __assume(month >= 1 && month <= 12);
+        Fesl::FeslDate *date = new (dateStorage) Fesl::FeslDate(input->unk148);
+        date->month = (signed char)month;
+        date->day = (signed char)day;
+        date->year = (short)year.value;
         Service *service = owner->unk80->service;
         service->f20(&local, input, &input->unk80, input->unk33c, input->unk33d, &input->unka0, date, 0, 0, 1, 0, 0, 0,
                      0, &input->unk128, &input->unk120, &input->unk124, owner->unk104 ? &owner->unk104 : 0);
@@ -138,8 +117,7 @@ void FeslU02ClassA::FUN_00436020(FeslU02Input *input, bool flag)
         int zero = 0;
         Scheduler *sched = owner->unk80->scheduler;
         sched->run()->FUN_00433700(&local, this, cb, zero, 20000);
-        unk10 = (void *)local.data[9];
+        unk10 = (void *)local.GetUnk24();
         date->FeslDate::~FeslDate();
-        ((FeslU02Class *)&local)->Init();
     }
 }

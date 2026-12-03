@@ -9,7 +9,7 @@ static __forceinline GImage *OpenImage(GFile *file, const GFxLoader::FileFormatT
                                        GRefCountBaseImpl *jpeg, GRefCountBaseImpl *png)
 {
     return GFxImageCreator::LoadBuiltinImage(file, type, 1, log, reinterpret_cast<GFxJpegSupport *>(jpeg),
-                                          reinterpret_cast<GFxPNGSupport *>(png));
+                                             reinterpret_cast<GFxPNGSupport *>(png));
 }
 
 // FUNCTION: 0x009143D0
@@ -59,6 +59,4 @@ void GFxMovieImageLoadTask::Execute()
         decoded->Release();
 }
 
-GFxMovieImageLoadTask::~GFxMovieImageLoadTask()
-{
-}
+// FUNCTION: 0x00915150 GFxMovieImageLoadTask::`scalar deleting destructor'

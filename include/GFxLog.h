@@ -19,7 +19,9 @@ class GFxLog : public GFxState, public GFxLogBase<GFxLog>
     GFxLog() : GFxState(State_Log)
     {
     }
-    virtual ~GFxLog() throw();
+    virtual ~GFxLog()
+    {
+    }
     virtual void LogMessageVarg(LogMessageType messageType, const char *pfmt, va_list argList);
 
     inline void LogMessageByType(LogMessageType messageTypeArg, const char *fmtArg, ...)

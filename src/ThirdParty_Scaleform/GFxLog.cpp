@@ -12,7 +12,3 @@ void GFxLog::LogMessageVarg(LogMessageType, const char *format, va_list args)
         buffer[2047] = 0;
     OutputDebugStringA(buffer);
 }
-
-GFxLog::~GFxLog() throw()
-{
-}

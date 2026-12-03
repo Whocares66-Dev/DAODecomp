@@ -11,7 +11,7 @@
 class EclipseGFxUserEventHandler : public GFxUserEventHandler
 {
   public:
-    virtual ~EclipseGFxUserEventHandler() throw(); // slot 0, 0x00511370
+    // Implicit destructor folds with GFxState's scalar deleting destructor (slot 0, 0x00511370).
     virtual void HandleEvent(GFxMovieView *pmovie,
                              const GFxEvent &event); // slot 1, 0x00738C90
 };

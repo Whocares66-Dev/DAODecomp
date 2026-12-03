@@ -3,10 +3,6 @@
 #include "GFxLoader.h"
 #include "gfx/GFxLoaderImpl.h"
 
-// The exe exports the destructor; the header leaves it unmarked (dllexport on the virtual destructor changes
-// the code of every unit that inlines it).
-#pragma comment(linker, "/EXPORT:??1GFxLoader@@UAE@XZ")
-
 // FUNCTION: 0x0090C320 GFxSharedState::`scalar deleting destructor'
 
 // From src/ThirdParty_Scaleform/0x0090C400_GFxLoader_GFxLoader.cpp
@@ -62,3 +58,4 @@ GFxSharedState *GFxLoader::GetSharedImpl() const
 }
 
 // FUNCTION: 0x0090C340 GFxLoaderImpl::GetTagLoader
+// FUNCTION: 0x0090C520 GFxLoader::`vector deleting destructor'

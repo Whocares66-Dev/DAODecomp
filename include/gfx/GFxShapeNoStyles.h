@@ -14,7 +14,7 @@ class GFxShapeNoStyles : public GFxShapeBase
     // slot 0 (the scalar deleting destructor 0x0094C3C0) is the implicit destructor.
 
     virtual bool PointTestLocal(const GPointF &pt, bool testShape,
-                                const GFxCharacter *pinst) const; // slot 3, 0x0094C720 (via 0x0094CA90)
+                                const GFxCharacter *pinst) const; // slot 3, 0x0094CA90 (forwards to 0x0094C720)
     virtual void vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
                       GFxScale9GridInfo *s9g) const; // 0x0094C3F0
     virtual void ComputeBound(GRectF *out) const;    // 0x00948C90 -> 0x009482B0
@@ -40,8 +40,10 @@ class GFxShapeNoStyles : public GFxShapeBase
     void FUN_009482B0(GRectF *out) const;               // 0x009482B0
     // Workers slots 4 and 6 forward to (the library leaves them unnamed).
     void FUN_0094A640(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g,
-                      Float margin) const;                                 // 0x0094A640
-    void FUN_0094A7D0(GCompoundShape *cs, Float tolerance) const;          // 0x0094A7D0
+                      Float margin) const;                        // 0x0094A640
+    void FUN_0094A7D0(GCompoundShape *cs, Float tolerance) const; // 0x0094A7D0
+    bool FUN_0094C720(const GPointF &pt, bool testShape,
+                      const GFxCharacter *pinst) const; // 0x0094C720
 
   protected:
     GFxPathAllocator PathAllocator; // +0x30 (0xC): ctor 0x0094C380 calls

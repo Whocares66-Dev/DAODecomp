@@ -81,4 +81,12 @@ void *GFxShapeWithStyles::vf09_004137B0()
     return pCachedMeshesS9g;
 }
 
+extern void __cdecl FUN_0094D0E0(void *);
+
+// FUNCTION: 0x0094D200
+GFxShapeWithStyles::~GFxShapeWithStyles()
+{
+    FUN_0094D0E0(&pCachedMeshesS9g);
+}
+
 // FUNCTION: 0x0094D280 GFxShapeWithStyles::`scalar deleting destructor'

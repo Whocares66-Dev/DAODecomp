@@ -12,14 +12,13 @@ class GFxFontManagerStates : public GRefCountBase<GFxFontManagerStates>, public 
     GFxFontManagerStates();
     // Inlined into GFxMovieRoot::GFxMovieRoot (0x0095AB60): the four states start empty and the
     // rest are taken from the movie's shared state.
-    GFxFontManagerStates(GFxSharedState *pdelegate) : unk14(0), unk18(0), unk1C(0), unk20(0), unk24(pdelegate)
+    GFxFontManagerStates(GFxSharedState *pdelegate) : unk24(pdelegate)
     {
     }
-    virtual ~GFxFontManagerStates() throw();
-    GFxState *unk14;
-    GFxState *unk18;
-    GFxState *unk1C;
-    GFxState *unk20;
+    GPtr<GFxState> unk14;
+    GPtr<GFxState> unk18;
+    GPtr<GFxState> unk1C;
+    GPtr<GFxState> unk20;
     GFxSharedState *unk24;
 
   protected:

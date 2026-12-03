@@ -21,6 +21,12 @@
 #include "Stub.h"
 #include "Renderer/ShadowMaps.h"
 
+// SOFBEffectStage.h and SODistanceSort.h set inline_depth(1) and auto_inline(off)
+// for other units; restore defaults here so compiler-generated deleting destructors
+// fold with ISubmissionOperation's (0x0046F230).
+#pragma inline_depth()
+#pragma auto_inline(on)
+
 class EffectName : public ECBase::ECString
 {
   public:
@@ -629,11 +635,13 @@ int Renderer::SOMaterialSort::Get()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Renderer::ISubmissionOperation::Execute(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Renderer::ISubmissionOperation::ExecuteOnObject(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with bytes b806000000c3 (0x00550030)
 int Renderer::SOFBEffectStage::Get()

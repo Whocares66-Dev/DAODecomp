@@ -71,7 +71,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern CClientExoApp *g_clientExoApp;
 extern ECBase::ECString g_emptyString;
 
-
 using Messages::ClassInfo;
 
 ClassInfo StopMovieMessage::s_classInfo = {-1, 0};
@@ -1748,17 +1747,6 @@ void GUI::ScaleformManager::ClearTextureList1F4()
 Messages::MessageReceiver *GUI::ScaleformManager::Clone()
 {
     return new ScaleformManager(*this);
-}
-
-// The engine's log and user-event handler own nothing: their deleting
-// destructors are the bases' (folded with GFxLog's 0x00510FE0 and GFxState's
-// 0x00511370).
-EclipseGFxLog::~EclipseGFxLog() throw()
-{
-}
-
-EclipseGFxUserEventHandler::~EclipseGFxUserEventHandler() throw()
-{
 }
 
 #include "SmartData/TokenManager.h"

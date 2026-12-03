@@ -12,7 +12,7 @@
 class EclipseGFxLog : public GFxLog
 {
   public:
-    virtual ~EclipseGFxLog() throw(); // slot 0, 0x00510FE0
+    // Implicit destructor folds with GFxLog's scalar deleting destructor (slot 0, 0x00510FE0).
     virtual void LogMessageVarg(LogMessageType messageType, const char *pfmt,
                                 va_list argList); // slot 1, 0x0048D0A0
 };

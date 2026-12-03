@@ -147,5 +147,5 @@ void GFxConstShapeCharacterDef::vf11_0094A470(GRectF *out) const
 // FUNCTION: 0x0094D0D0
 bool GFxConstShapeCharacterDef::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
-    return shape.GFxConstShapeNoStyles::PointTestLocal(pt, testShape, pinst);
+    return shape.FUN_0094C540(pt, testShape, pinst);
 }

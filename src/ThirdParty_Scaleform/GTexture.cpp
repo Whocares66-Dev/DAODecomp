@@ -1,4 +1,3 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GRenderer.h"
 #include "gfx/GTLTypes.h"
 #include "GTextureImplNode.h"
@@ -97,5 +96,24 @@ void GTextureImplNode::RemoveChangeHandler(ChangeHandler *phandler)
     else if (pHandler == phandler)
     {
         pHandler = 0;
+    }
+}
+
+// FUNCTION: 0x00A278A0
+GTextureImplNode::~GTextureImplNode()
+{
+    GArrayDataBase<ChangeHandler *> *p = pHandlerArray;
+    if (p && HandlerArrayFlag)
+    {
+        p->Clear();
+        GMemory::Free(p);
+    }
+    if (pNext)
+    {
+        GRendererNode *prev = reinterpret_cast<GRendererNode *volatile &>(pPrev);
+        prev->pNext = (GRendererNode *volatile &)pNext;
+        pNext->pPrev = pPrev;
+        pPrev = 0;
+        pNext = 0;
     }
 }

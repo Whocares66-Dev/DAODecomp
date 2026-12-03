@@ -105,37 +105,21 @@ UByte __thiscall GFxFontManager::UpdateFontStates(GFxFontManagerStates *states, 
     UByte changes = 0;
     if (states->unk14 != lib)
     {
-        if (lib)
-            lib->AddRef();
-        if (states->unk14)
-            states->unk14->Release();
         states->unk14 = lib;
     }
     if (states->unk18 != map)
     {
         changes = 1;
-        if (map)
-            map->AddRef();
-        if (states->unk18)
-            states->unk18->Release();
         states->unk18 = map;
     }
     if (states->unk1C != provider)
     {
         changes |= 2;
-        if (provider)
-            provider->AddRef();
-        if (states->unk1C)
-            states->unk1C->Release();
         states->unk1C = provider;
     }
     if (states->unk20 != translator)
     {
         changes |= 3;
-        if (translator)
-            translator->AddRef();
-        if (states->unk20)
-            states->unk20->Release();
         states->unk20 = translator;
     }
     return changes;
@@ -207,7 +191,6 @@ void EmitCall(GFxFontManager::FontSearchPathInfo *pinfo, const char *s1, const c
 {
     Trace(pinfo, s1, s2, s3, s4, s5, flags);
 }
-
 
 // The font used when no other matches, with a reference for the caller.
 // FUNCTION: 0x0099E950
@@ -331,9 +314,9 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
     FontKey key(pfontName, matchFontFlags);
     GFxFontHandle *pfontHandle = 0;
     GFxFontManagerStates *pstates = pFontStates;
-    GFxFontLib *pfontLib = static_cast<GFxFontLib *>(pstates->unk14);
-    GFxFontProvider *pfontProvider = static_cast<GFxFontProvider *>(pstates->unk1C);
-    GFxFontMap *pfontMap = static_cast<GFxFontMap *>(pstates->unk18);
+    GFxFontLib *pfontLib = static_cast<GFxFontLib *>(pstates->unk14.GetPtr());
+    GFxFontProvider *pfontProvider = static_cast<GFxFontProvider *>(pstates->unk1C.GetPtr());
+    GFxFontMap *pfontMap = static_cast<GFxFontMap *>(pstates->unk18.GetPtr());
 
     int indent = 0;
     GFxMovieDefImpl::SearchInfo resSearchInfo;
@@ -365,7 +348,7 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
         }
 
         GFxFontResource *pfont = pDefImpl ? pDefImpl->GetFontResource(pfontName, matchFontFlags, presSearchInfo) : 0;
-        TraceMovieDefSearch(psearchInfo, pfontName, matchFontFlags, pFontStates->unk14 != 0, resSearchInfo);
+        TraceMovieDefSearch(psearchInfo, pfontName, matchFontFlags, pFontStates->unk14.GetPtr() != 0, resSearchInfo);
 
         if (pfont && ((((UByte) ~(pfont->GetFont()->GetFontFlags() >> 6)) & 1) != 0))
         {
@@ -620,22 +603,10 @@ GFxFontHandle *GFxFontManager::CreateFontHandle(const char *__restrict name, UIn
     return result;
 }
 
-typedef void(__fastcall *StateReleaseFn)(void *, int);
-__forceinline void ReleaseState(void *p)
-{
-    if (p)
-        (*(StateReleaseFn **)((char *)p + 8))[1](p, 0);
-}
-
-// The body is 0x0094DE00 (called by the deleting destructors 0x0094F260 and
-// 0x0094DDF0): four of the states, last first, then the bases.
-GFxFontManagerStates::~GFxFontManagerStates() throw()
-{
-    ReleaseState(unk20);
-    ReleaseState(unk1C);
-    ReleaseState(unk18);
-    ReleaseState(unk14);
-}
+// The compiler-generated destructor is 0x0094DE00 (called by the deleting
+// destructors 0x0094F260 and 0x0094DDF0): four of the states, last first, then
+// the bases.
+// FUNCTION: 0x0094DE00 GFxFontManagerStates::~GFxFontManagerStates
 
 // FUNCTION: 0x009204C0 GFxFontHandle::GFxFontHandle
 // FUNCTION: 0x00924950 GFxFontHandle::Release

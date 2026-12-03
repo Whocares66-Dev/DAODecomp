@@ -25,7 +25,7 @@ void GFxShapeCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *ins
 // FUNCTION: 0x0094D0B0
 bool GFxShapeCharacterDef::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
-    return shape.GFxShapeNoStyles::PointTestLocal(pt, testShape, pinst);
+    return shape.FUN_0094C720(pt, testShape, pinst);
 }
 
 // Shared with GFxConstShapeCharacterDef::GetBoundsLocal (0x00918370).

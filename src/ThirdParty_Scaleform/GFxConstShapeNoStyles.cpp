@@ -863,19 +863,17 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *load, GFxTagType tag, UInt size
 }
 
 // FUNCTION: 0x0094CA80
-bool __fastcall FUN_0094CA80(const GFxConstShapeNoStyles *pthis, void *, const GPointF &pt, bool testShape,
-                             const GFxCharacter *pinst)
+bool GFxConstShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
-    return pthis->GFxConstShapeNoStyles::PointTestLocal(pt, testShape, pinst);
+    return FUN_0094C540(pt, testShape, pinst);
 }
 
 // Virtual slot 3 thunk of GFxShapeNoStyles forwarding to
-// GFxShapeNoStyles::PointTestLocal (0x0094C720).
+// GFxShapeNoStyles::FUN_0094C720 (0x0094C720).
 // FUNCTION: 0x0094CA90
-bool __fastcall FUN_0094CA90(const GFxShapeNoStyles *pthis, void *, const GPointF &pt, bool testShape,
-                             const GFxCharacter *pinst)
+bool GFxShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
-    return pthis->GFxShapeNoStyles::PointTestLocal(pt, testShape, pinst);
+    return FUN_0094C720(pt, testShape, pinst);
 }
 
 GFxConstShapeNoStyles::~GFxConstShapeNoStyles()

@@ -17,7 +17,7 @@ class GFxConstShapeNoStyles : public GFxShapeBase
     virtual ~GFxConstShapeNoStyles(); // slot 0, 0x00949710 (shared with the base)
 
     virtual bool PointTestLocal(const GPointF &pt, bool testShape,
-                                const GFxCharacter *pinst) const; // slot 3, 0x0094C540 (via 0x0094CA80)
+                                const GFxCharacter *pinst) const; // slot 3, 0x0094CA80 (forwards to 0x0094C540)
     virtual void vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
                       GFxScale9GridInfo *s9g) const; // 0x0094C300
     virtual void ComputeBound(GRectF *out) const;    // 0x00949730 -> 0x00948F80
@@ -34,13 +34,15 @@ class GFxConstShapeNoStyles : public GFxShapeBase
     {
         return GFxSwfPathData::PathsIterator(this);
     }
-    UInt32 ComputeGeometryHash() const; // 0x00948830
+    UInt32 ComputeGeometryHash() const;   // 0x00948830
     void FUN_00948F80(GRectF *out) const; // 0x00948F80: the bounds worker slot 5 forwards to
     // Workers the slots 4, 8 and 6 forward to.
     void FUN_0094A480(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g,
-                      Float margin) const;                                 // 0x0094A480
-    bool FUN_00947B00(const GFxShapeBase *other) const;                    // 0x00947B00
-    void FUN_0094A5E0(GCompoundShape *cs, Float tolerance) const;          // 0x0094A5E0
+                      Float margin) const;                        // 0x0094A480
+    bool FUN_00947B00(const GFxShapeBase *other) const;           // 0x00947B00
+    void FUN_0094A5E0(GCompoundShape *cs, Float tolerance) const; // 0x0094A5E0
+    bool FUN_0094C540(const GPointF &pt, bool testShape,
+                      const GFxCharacter *pinst) const; // 0x0094C540
     // PointTestLocal's worker (its only caller): the even-odd fill test over the
     // native paths and, when the shape has line styles, the generated strokes
     // (ret 0x10).

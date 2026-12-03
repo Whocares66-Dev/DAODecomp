@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 // The reference-count implementations a GRefCountBaseImpl points at: none (an
 // object not owned by counting), normal, and thread-safe.
 #include "gfx/GRefCount.h"
@@ -119,3 +120,5 @@ GWeakPtrProxy *GRefCountBaseImpl::CreateWeakProxy() const
     pWeakProxy->AddRef();
     return pWeakProxy;
 }
+
+// FUNCTION: 0x004190C0 GRefCountBaseImpl::`vector deleting destructor'
