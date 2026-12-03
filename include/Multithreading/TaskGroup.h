@@ -13,7 +13,7 @@ class TaskGroup : public Task
   public:
     TaskGroup();
     virtual ~TaskGroup();                       // slot 0, 0x004D7E40 (scalar deleting)
-    virtual int RunInline();                    // slot 1, 0x004D7CA0
+    virtual void RunInline();                   // slot 1, 0x004D7CA0
     virtual int Execute(float dt);              // slot 2, 0x004D7D40
     virtual Task *RemoveFromQueue(void *owner); // slot 3, 0x004D7E60
     virtual int GetStageCount();                // slot 4, 0x0045F4E0: tasks.size() (folded)

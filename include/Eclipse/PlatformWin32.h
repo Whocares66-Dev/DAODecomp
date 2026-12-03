@@ -22,8 +22,8 @@ class PlatformWin32 : public IPlatform
     virtual void CreateSplashScreen();                               // 0x00413EF0
     virtual bool PumpSplashScreenMessages();                         // 0x00413AA0
     virtual void DestroySplashScreen();                              // 0x00413B00
-    virtual int SetForegroundWindow();                               // 0x00413DA0
-    virtual int ShowMainWindow();                                    // 0x00413DB0
+    virtual void SetForegroundWindow();                              // 0x00413DA0
+    virtual void ShowMainWindow();                                   // 0x00413DB0
     virtual bool PumpMessages(int *exitCode);                        // 0x004147B0
     virtual void ClipCursorToWindow();                               // 0x00413900
     virtual void UnclipCursor();                                     // 0x004139A0

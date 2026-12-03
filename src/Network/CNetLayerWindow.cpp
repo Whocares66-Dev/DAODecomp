@@ -400,16 +400,6 @@ int CNetLayerWindow::HasQueuedOutgoing()
     return 1;
 }
 
-// NONMATCHING: 5 bytes differ; the exe calls GetTickCount as a C++ function, so Reset may throw and the constructor sets its last EH state (mov byte [esp+0x18],3) before the Reset call; our extern "C" import call makes Reset nothrow
-// FUNCTION: 0x00A42060
-CNetLayerWindow::CNetLayerWindow() : primaryQueue(0), secondaryQueue(0), unk184(0), unk194(0)
-{
-    deflStream = 0;
-    inflStream = 0;
-    unk0 = 1;
-    Reset(0);
-}
-
 // FUNCTION: 0x00A42110
 void CNetLayerWindow::ReleaseAllFrames()
 {

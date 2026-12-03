@@ -218,17 +218,16 @@ bool Eclipse::PlatformWin32::SetPendingDisplayMode(int a, int b, bool windowed)
 }
 
 // FUNCTION: 0x00413DA0
-int Eclipse::PlatformWin32::SetForegroundWindow()
+void Eclipse::PlatformWin32::SetForegroundWindow()
 {
-    return ::SetForegroundWindow(mainWindow);
+    ::SetForegroundWindow(mainWindow);
 }
 
 // FUNCTION: 0x00413DB0
-int Eclipse::PlatformWin32::ShowMainWindow()
+void Eclipse::PlatformWin32::ShowMainWindow()
 {
     ShowWindow(mainWindow, showCommand);
-    BOOL r = UpdateWindow(mainWindow);
-    return r;
+    UpdateWindow(mainWindow);
 }
 
 // FUNCTION: 0x00413DD0

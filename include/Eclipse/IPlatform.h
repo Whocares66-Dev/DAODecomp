@@ -16,8 +16,8 @@ class IPlatform
     virtual void CreateSplashScreen();
     virtual bool PumpSplashScreenMessages();
     virtual void DestroySplashScreen();
-    virtual int SetForegroundWindow();
-    virtual int ShowMainWindow();
+    virtual void SetForegroundWindow();
+    virtual void ShowMainWindow();
     virtual bool PumpMessages(int *exitCode);
     virtual void ClipCursorToWindow();
     virtual void UnclipCursor();

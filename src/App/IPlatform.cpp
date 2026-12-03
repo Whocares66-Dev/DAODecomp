@@ -50,14 +50,15 @@ bool Eclipse::IPlatform::PumpSplashScreenMessages()
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
-bool Eclipse::IPlatform::SetPendingDisplayMode(int,int,bool)
+bool Eclipse::IPlatform::SetPendingDisplayMode(int, int, bool)
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void Eclipse::IPlatform::SetCursorClientPosition(int,int)
-{}
+void Eclipse::IPlatform::SetCursorClientPosition(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
 bool Eclipse::IPlatform::GetCursorEdge(int *)
@@ -78,53 +79,57 @@ ECBase::ECString Eclipse::IPlatform::GetExecutableVersion()
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void * Eclipse::IPlatform::vf10()
+void *Eclipse::IPlatform::vf10()
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Eclipse::IPlatform::SetCursorByName(ECBase::ECString *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Eclipse::IPlatform::ApplyPendingDisplayMode()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Eclipse::IPlatform::ClipCursorToWindow()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Eclipse::IPlatform::CreateSplashScreen()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Eclipse::IPlatform::DestroySplashScreen()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Eclipse::IPlatform::HoldCursor()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Eclipse::IPlatform::ReleaseCursor()
-{}
+{
+}
 
-#pragma warning(push)
-#pragma warning(disable : 4716) // HACK(0x005BDCF0): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-int Eclipse::IPlatform::SetForegroundWindow()
-{}
-#pragma warning(pop)
+void Eclipse::IPlatform::SetForegroundWindow()
+{
+}
 
-#pragma warning(push)
-#pragma warning(disable : 4716) // HACK(0x005BDCF0): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-int Eclipse::IPlatform::ShowMainWindow()
-{}
-#pragma warning(pop)
+void Eclipse::IPlatform::ShowMainWindow()
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Eclipse::IPlatform::UnclipCursor()
-{}
+{
+}

@@ -1,3 +1,16 @@
+#include "ECMemory/StringAllocator.h"
+#include <string>
+
+template <>
+inline __declspec(noinline) std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::
+    basic_string(
+        const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &_Right)
+    : _Mybase(_Right._Alval)
+{
+    _Tidy();
+    assign(_Right, 0, npos);
+}
+
 #include "Renderer/ObjectNodeLightReference.h"
 #include "General/SafePointerBodies.h"
 #include "HttpManager.h"
@@ -174,8 +187,7 @@ template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) c
 extern __declspec(selectany) Math::Vector4f *(FixedArray<Math::Vector4f>::*const g_vector4ArrayAt)(unsigned int) const =
     &FixedArray<Math::Vector4f>::At;
 
-// NONMATCHING: 4 bytes differ; the copy of the fallback string pushes its source address before loading the destination into ecx (exe: lea ecx first)
 // FUNCTION: 0x00482350
-template <> ECBase::ECList<ECBase::ECString>::ECList(ECBase::ECString fallback) : unkC(fallback)
+template <> ECBase::ECList<ECBase::ECString>::ECList(ECBase::ECString fallback) : unkC(fallback.textref())
 {
 }

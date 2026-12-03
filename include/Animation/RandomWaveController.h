@@ -7,8 +7,6 @@
 #include "Animation/ProceduralController.h"
 namespace Animation
 {
-extern unsigned int g_randomWaveSeed;
-
 template <class T> class RandomWaveController : public ProceduralController
 {
   public:

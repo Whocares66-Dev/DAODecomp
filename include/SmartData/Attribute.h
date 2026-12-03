@@ -55,7 +55,7 @@ template <> struct AttributeArg<TlkString, true>
     virtual bool HasMember(unsigned int);                                                                              \
     virtual void AddMember(unsigned int, void *);                                                                      \
     virtual void RemoveMember(unsigned int);                                                                           \
-    virtual unsigned char SetMemberName(void *, unsigned int);                                                         \
+    virtual void SetMemberName(void *, unsigned int);                                                                  \
     virtual unsigned int GetMemberId(void *);                                                                          \
     virtual void *GetMemberName(unsigned int);                                                                         \
     virtual bool vf20();                                                                                               \
@@ -173,7 +173,7 @@ class Attribute<ECBase::ECString, L, S, N>
     virtual bool HasMember(unsigned int);
     virtual void AddMember(unsigned int, void *);
     virtual void RemoveMember(unsigned int);
-    virtual unsigned char SetMemberName(void *, unsigned int);
+    virtual void SetMemberName(void *, unsigned int);
     virtual unsigned int GetMemberId(void *);
     virtual void *GetMemberName(unsigned int);
     virtual bool vf20();
@@ -263,7 +263,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     virtual ~Attribute();
     virtual void AddMember(unsigned int, void *);
     virtual void RemoveMember(unsigned int);
-    virtual unsigned char SetMemberName(void *, unsigned int);
+    virtual void SetMemberName(void *, unsigned int);
     virtual void *GetMemberName(unsigned int);
     virtual bool vf20();
     virtual void SetFromText(void *);

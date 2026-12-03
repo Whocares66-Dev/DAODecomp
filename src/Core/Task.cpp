@@ -18,9 +18,9 @@ extern CClientOptions *g_ClientOptions;
 
 // From src/Core/0x00401C70_Multithreading_Task_RunInline.cpp
 // FUNCTION: 0x00401C70
-int Multithreading::Task::RunInline()
+void Multithreading::Task::RunInline()
 {
-    return Execute(1000.0f);
+    Execute(1000.0f);
 }
 
 // FUNCTION: 0x00401C90

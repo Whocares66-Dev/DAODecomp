@@ -31,3 +31,12 @@ void CNetLayerWindow::SendQueuedFrame(unsigned short frameBufferId)
     if (unk20 > 0xffffu)
         unk20 = 0;
 }
+
+// FUNCTION: 0x00A42060
+CNetLayerWindow::CNetLayerWindow() : primaryQueue(0), secondaryQueue(0), unk184(0), unk194(0)
+{
+    deflStream = 0;
+    inflStream = 0;
+    unk0 = 1;
+    Reset(0);
+}

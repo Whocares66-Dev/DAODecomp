@@ -11,7 +11,7 @@ class Task
     virtual ~Task()
     {
     }
-    virtual int RunInline();
+    virtual void RunInline();
     virtual int Execute(float dt) = 0;
     virtual Task *RemoveFromQueue(void *owner);
     virtual int GetStageCount()

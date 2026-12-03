@@ -27,7 +27,7 @@ class IAttribute
 #endif
     virtual void AddMember(unsigned int key, void *value) = 0;
     virtual void RemoveMember(unsigned int key) = 0;
-    virtual unsigned char SetMemberName(void *name, unsigned int key) = 0;
+    virtual void SetMemberName(void *name, unsigned int key) = 0;
 #if defined(DAO_ADOPT_STORE_TYPES) || defined(DAO_GUI_WSTRING_OPERATIONS) ||                                           \
     defined(DAO_IATTRIBUTE_INHERIT_MEMBER_LOOKUP)
     virtual unsigned int GetMemberId(void *name);

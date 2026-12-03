@@ -12,7 +12,7 @@ class Unused
 
 namespace Animation
 {
-unsigned int g_randomWaveSeed;
+static unsigned int g_randomWaveSeed;
 
 }
 
@@ -22,7 +22,6 @@ template class std::map<ECBase::ECString, Multithreading::SynchSafePointer<Anima
 
 // FUNCTION: 0x008155D0 Animation::RandomWaveController<float>::`scalar deleting destructor'
 
-// NONMATCHING: 38 bytes differ; exact 230 B size, only scheduling of g_randomWaveSeed load (+0x12) and store (+0x89 vs +0x9a) among independent instructions differs
 // FUNCTION: 0x008155F0
 template <class T>
 Animation::RandomWaveController<T>::RandomWaveController(T *target, T *base, T variation, T period, T periodDelta)

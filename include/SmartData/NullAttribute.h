@@ -11,7 +11,7 @@ class NullAttribute : public IAttribute
     virtual bool HasMember(unsigned int id);
     virtual void AddMember(unsigned int key, void *value);
     virtual void RemoveMember(unsigned int key);
-    virtual unsigned char SetMemberName(void *name, unsigned int key);
+    virtual void SetMemberName(void *name, unsigned int key);
     virtual unsigned int GetMemberId(void *name);
     virtual void *GetMemberName(unsigned int key);
     void GetMemberName();
