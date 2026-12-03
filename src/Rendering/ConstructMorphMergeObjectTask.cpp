@@ -16,6 +16,7 @@ template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
 #include "GraphicsStructures/IObjectNodeMesh.h"
 #include <fstream>
 #include <intrin.h>
+#include <limits>
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/Array.h"
 #include "GraphicsStructures/Mesh.h"

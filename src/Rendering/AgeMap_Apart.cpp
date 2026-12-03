@@ -8,6 +8,7 @@
 #include "ECBase/ECDynArray.h"
 #include "GraphicsStructures/SpawnVolumeMesh.h"
 #include "Math/Vector3.h"
+#include "Math/Vector3f.h"
 
 template __declspec(noinline) unsigned int std::vector<GraphicsStructures::AgeMapKey>::size() const;
 
@@ -68,7 +69,7 @@ inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     if (lenSq <= 0.000001f)
     {
-        Vector3 *u = Vector3::UnitX();
+        const Vector3f *u = &Vector3f::UnitX();
         out->x = u->x;
         out->y = u->y;
         out->z = u->z;

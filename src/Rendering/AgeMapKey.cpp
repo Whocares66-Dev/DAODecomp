@@ -8,6 +8,7 @@
 #define WIN32
 #endif
 #include "GraphicsStructures/EmitterUpdateTask.h"
+#include <limits>
 #include <windows.h>
 #include "dao_x87.h"
 #include "Graphics/Batch.h"

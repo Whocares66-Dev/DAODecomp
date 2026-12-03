@@ -3869,7 +3869,7 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
         facing.angle = facing.angle * 0.017453279346227646;
         Quaternion *orientation = placement.q.FromAxisAngle(&up.x, facing.angle);
         SetStage(&placement.pos, orientation);
-        stageResource = Resources::Find(&stageResRef, DAT_00AF046C);
+        stageResource = Resources::Find(stageResRef, DAT_00AF046C);
         if (stageResource.resource != 0)
         {
             unsigned int sz = stageResource.Size();
@@ -4618,7 +4618,7 @@ void EC::Cutscene::Actor::UpdatePose(float t)
             Animation::AnimationManager::Get()->GetTree(player->blendtree);
         if (tree.target)
         {
-            int index = ((Animation::ModelAnimationTree *)tree.Get())->FindEntryIndex(transitionClip.c_str());
+            int index = tree.Get()->FindEntryIndex(transitionClip.c_str());
             if (index != -1)
             {
                 transitionLength = GetClipLength(static_cast<const wchar_t *>(tree.Get()->GetNodeClipName(index)));

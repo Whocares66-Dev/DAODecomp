@@ -183,15 +183,6 @@ bool Animation::AnimationTree::GetNodeNames(ECBase::ECDynArray<void *> *outVecto
     return true;
 }
 
-// FUNCTION: 0x00812320
-int Animation::AnimationTree::FindEntryIndex(const wchar_t *name)
-{
-    std::pair<NodeIndex::const_iterator, bool> cursor = nodeIndex.FindCursor(name);
-    if (cursor.second)
-        return cursor.first->second;
-    return -1;
-}
-
 // From src/Animation/0x00813030_Animation_AnimationTree_AnimationTree.cpp
 // FUNCTION: 0x00813030
 Animation::AnimationTree::~AnimationTree()

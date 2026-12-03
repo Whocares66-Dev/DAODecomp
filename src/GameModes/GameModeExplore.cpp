@@ -711,6 +711,7 @@ void GUI::GUIPopupLayer::RegisterMessageHandlers()
 }
 
 #pragma warning(push)
+#pragma warning(disable : 4716)
 
 // FUNCTION: 0x00709B20
 int GUI::GUIPopupLayer::RegisterClass()
@@ -723,7 +724,7 @@ int GUI::GUIPopupLayer::RegisterClass()
         }
         GUIPopupLayer::RegisterMessageHandlers();
     }
-}
+} // HACK(0x00709B20): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 #pragma warning(pop)
 

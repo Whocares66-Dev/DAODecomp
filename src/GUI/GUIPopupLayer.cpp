@@ -64,22 +64,6 @@ template <> inline PopupResultHandler::MemberFunctionMessageHandler()
     *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage;
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
-// FUNCTION: 0x00709B20
-int GUI::GUIPopupLayer::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
-        {
-            SmartObject::RegisterClass();
-        }
-        GUIPopupLayer::RegisterMessageHandlers();
-    }
-} // HACK(0x00709B20): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
-
 static __forceinline void RegisterPopupToken(const ECBase::ECString &name, GUI::GUIPopupLayer *layer)
 {
     SmartData::TokenManager::Get()->RegisterToken(name, layer);

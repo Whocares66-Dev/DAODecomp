@@ -832,7 +832,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
         }
         Vector3f forward(*Vector3::UnitY());
         Vector3f cameraUp(Vector3f::UnitZ());
-        Vector3f cameraRight(*Vector3::UnitX());
+        Vector3f cameraRight(Vector3f::UnitX());
         Vector3f position;
         Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
         if (scene)

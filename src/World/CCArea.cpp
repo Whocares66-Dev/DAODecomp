@@ -4825,7 +4825,8 @@ int CCArea::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         CCArea::RegisterMessageHandlers();
     }
-}
+} // HACK(0x00689BF0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+#pragma warning(pop)
 
 template <> __forceinline PoolStringMap::StringMap(AreaIdList *value) : defaultValue(value)
 {

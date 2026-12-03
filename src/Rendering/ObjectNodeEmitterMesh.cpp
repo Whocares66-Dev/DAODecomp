@@ -525,7 +525,7 @@ bool GraphicsStructures::ObjectNodeEmitter::GetTextureDefaultName(void *name, vo
                 for (int k = 0; k < paramCount; ++k)
                 {
                     ECBase::ECString *paramName = static_cast<ECBase::ECString *>((*artParams)[k]->GetName());
-                    if (static_cast<ECBase::ECString *>(name)->EqualsNoCase(paramName) == true)
+                    if (static_cast<ECBase::ECString *>(name)->EqualsNoCase(*paramName) == true)
                     {
                         if ((*artParams)[k]->GetType() != 0)
                         {
