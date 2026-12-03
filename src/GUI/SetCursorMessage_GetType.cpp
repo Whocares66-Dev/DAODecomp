@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include "GUI/SetCursorMessage.h"
-
 #include "GUI/DragonAgeGUISystem.h"
 #include "CClientExoApp.h"
 #include "ECBase/ECString.h" // verified class header (tools/adopt.py)
