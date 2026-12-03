@@ -35,7 +35,6 @@ using namespace Fesl;
 
 extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 
-Fesl::SystemService *FUN_00427400(ServiceHubImpl *hub);                  // 0x00427400
 Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub);                 // 0x0042B8B0
 Fesl::UserManagerImpl *FUN_00443550(ServiceHubImpl *hub);                // 0x00443550
 void FUN_0042EBD0();                                                     // 0x0042EBD0: idles the FESL services
