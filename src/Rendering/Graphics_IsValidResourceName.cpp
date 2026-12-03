@@ -86,7 +86,6 @@ void *__cdecl GetColorCurveTextureRef();
 
 #include "ECBase/ECDynArray.h"
 
-
 struct VectorStorage
 {
     int pad;
