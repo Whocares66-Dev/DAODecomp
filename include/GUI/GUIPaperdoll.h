@@ -580,17 +580,23 @@ class GUI::GUIPaperdoll::SliderEntry
         : id(morphId), text(text), setter(set), getter(get), isInteger(integral), rangeMin(lo), rangeMax(hi)
     {
     }
-    int id;             // +0x00
-    LocString text;     // +0x04
-    char pad_002C[0x4]; // +0x2C
-    Setter setter;      // +0x30 (member pointer: 8 bytes, the second the this
-                        // adjustment, 0)
-    Getter getter;      // +0x38
-    bool isInteger;     // +0x40
-    char pad_0041[0x3]; // +0x41
-    float rangeMin;     // +0x44
-    float rangeMax;     // +0x48
-    char pad_004C[0x4]; // +0x4C
+    union SetterSlot {
+        __int64 align_;
+        Setter fn;
+        __forceinline SetterSlot()
+        {
+        }
+        __forceinline SetterSlot(Setter f) : fn(f)
+        {
+        }
+    };
+    int id;            // +0x00
+    LocString text;    // +0x04
+    SetterSlot setter; // +0x30 (8-byte aligned delegate)
+    Getter getter;     // +0x38
+    bool isInteger;    // +0x40
+    float rangeMin;    // +0x44
+    float rangeMax;    // +0x48
 };
 
 typedef char GUI__GUIPaperdoll_size[sizeof(GUI::GUIPaperdoll) == 0x320 ? 1 : -1];

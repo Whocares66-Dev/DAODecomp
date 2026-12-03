@@ -15,11 +15,9 @@ typedef std::_Tree<std::_Tmap_traits<TexManager::TextureShape, PoolEntries, std:
     ShapeTree;
 
 template __declspec(noinline) ShapeTree::iterator ShapeTree::erase(iterator first, iterator last);
-// Keep the VC8 cleanup routines out of line for the vector destructors.
-template __declspec(noinline) void std::vector<TexManager::TexturePool::Spec>::_Tidy();
-template __declspec(noinline) void std::vector<TexManager::PoolEntry>::_Tidy();
-template __declspec(noinline)
-std::vector<TexManager::TexturePool::Spec>::size_type std::vector<TexManager::TexturePool::Spec>::size() const;
+// (removed noinline on _Tidy which poisoned ~ECDynArray<Spec> and ~ECDynArray<PoolEntry>)
+template __declspec(noinline) std::vector<TexManager::TexturePool::Spec>::size_type std::vector<
+    TexManager::TexturePool::Spec>::size() const;
 template <> inline __declspec(noinline) ShapeTree::iterator ShapeTree::find(const key_type &key)
 {
     iterator found = lower_bound(key);

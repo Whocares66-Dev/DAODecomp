@@ -90,7 +90,7 @@ void *Graphics::IRenderableNode::slot20()
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void Graphics::IRenderableNode::GetWorldTranslationXYZ(float *)
+void Graphics::IRenderableNode::GetWorldPosition(float *)
 {
 }
 

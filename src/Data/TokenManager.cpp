@@ -104,7 +104,7 @@ SmartData::IAttribute *SmartData::TokenManager::ResolvePath(const TokenPath &pat
     {
         for (unsigned int i = 0; i < lookups.InlineSize(); ++i)
         {
-            unsigned int key = path.segs[9][0];
+            unsigned int key = path.hashes[0];
             current = (IAttribute *)(lookups[i]->*find)(key);
             if (current && current != &g_nullAttribute)
                 break;
@@ -119,7 +119,7 @@ SmartData::IAttribute *SmartData::TokenManager::ResolvePath(const TokenPath &pat
                     trail->push_back(current);
                 if (current->vf20())
                 {
-                    const int *keys = &path.unk1C[18];
+                    const unsigned int *keys = path.hashes;
                     unsigned int key = keys[i];
                     current = (IAttribute *)(current->*find)(key);
                 }
@@ -132,8 +132,8 @@ SmartData::IAttribute *SmartData::TokenManager::ResolvePath(const TokenPath &pat
         }
         else
         {
-            SetPlaceholderObject(path.segs[9][0]);
-            unsigned int rootKey = path.segs[9][0];
+            SetPlaceholderObject(path.hashes[0]);
+            unsigned int rootKey = path.hashes[0];
             IAttribute *root = (IAttribute *)FindRoot(rootKey);
             if (trail)
                 trail->push_back(root);

@@ -114,6 +114,18 @@ Math::VectorUA4f::VectorUA4f(const void *src)
     *(int *)&w = p[3];
 }
 
+// Folded with 0x00933D70 in DAOrigins.exe (element assignment in MeshLightmapRecord,
+// HeadPreset::MaterialVector, ClothAttachment).
+Math::VectorUA4f &Math::VectorUA4f::operator=(const VectorUA4f &o)
+{
+    const int *p = (const int *)&o;
+    *(int *)&x = p[0];
+    *(int *)&y = p[1];
+    *(int *)&z = p[2];
+    *(int *)&w = p[3];
+    return *this;
+}
+
 // From src/Core/0x0095BA40_Math_VectorUA4f_VectorUA4f.cpp
 // FUNCTION: 0x0095BA40
 Math::VectorUA4f::VectorUA4f()

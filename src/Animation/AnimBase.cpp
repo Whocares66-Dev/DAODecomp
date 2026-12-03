@@ -68,7 +68,7 @@ static __forceinline void SetNamedAnimation(AnimBase *self, int animId, float bl
 
 template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 
-template __declspec(noinline) std::vector<ECBase::ECString>::size_type std::vector<ECBase::ECString>::size() const;
+// (removed noinline on vector<ECString>::size() which poisoned vector<ECString>::push_back/resize COMDATs)
 
 template __declspec(noinline) std::vector<TintBlock>::size_type std::vector<TintBlock>::size() const;
 
@@ -2144,6 +2144,7 @@ bool AnimBase::StopAnimation(const ECBase::ECString &clip, const ECBase::ECStrin
 }
 
 // FUNCTION: 0x00A60740
+#pragma inline_depth(0)
 bool AnimBase::StopClipGroup(void *clips)
 {
     AnimBase *volatile self = this;
@@ -2184,6 +2185,7 @@ bool AnimBase::StopClipGroup(void *clips)
     }
     return result;
 }
+#pragma inline_depth()
 
 // FUNCTION: 0x00A60810
 void AnimBase::SetBlendTreePriority(void *treeName, int position)

@@ -7,30 +7,14 @@
 #include <string>
 #include <string.h>
 
-// an ECDynArray<Graphics::MaterialTextureDeclaration>. With that class (its destructor out of line) VC8 calls
-// vector::_Tidy out of line instead of inlining it as the exe does, so this copy of its layout stays until the
-// difference is found.
-namespace Online
-{
-class WStringPair
-{
-  public:
-    WStringPair();
-
-    int unk0[2];
-    std::wstring unk8;
-    std::wstring unk24;
-};
-} // namespace Online
-
 // From src/Core/0x00500C20_ECBase_ECDynArray_Clear.cpp
 // FUNCTION: 0x00500C20
-template <> void ECBase::ECDynArray<Online::WStringPair>::Clear(bool release)
+template <> void ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear(bool release)
 {
     if (release)
     {
         erase(begin(), end());
-        std::vector<Online::WStringPair>().swap(*this);
+        std::vector<Graphics::MaterialTextureDeclaration>().swap(*this);
     }
     else
     {

@@ -81,12 +81,12 @@ struct CodexEntryNameLess
     CodexEntryNameLess() : unused(0)
     {
     }
-    bool operator()(CodexEntry *a, CodexEntry *b) const;
+    bool operator()(CodexEntry *const &a, CodexEntry *const &b) const;
 };
-__forceinline bool CodexEntryNameLess::operator()(CodexEntry *a, CodexEntry *b) const
+__forceinline bool CodexEntryNameLess::operator()(CodexEntry *const &a, CodexEntry *const &b) const
 {
-    const ECBase::ECString &x = *a->resRef.GetValueAddress();
     const ECBase::ECString &y = *b->resRef.GetValueAddress();
+    const ECBase::ECString &x = *a->resRef.GetValueAddress();
     return x < y;
 }
 template __declspec(noinline) void std::_Sort<CodexEntry **, int, CodexEntryNameLess>(CodexEntry **, CodexEntry **, int,

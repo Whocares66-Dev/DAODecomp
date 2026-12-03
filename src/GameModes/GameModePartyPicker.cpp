@@ -349,7 +349,7 @@ void *ClearPartyPickerMessage::GetType()
 }
 
 // FUNCTION: 0x007657C0
-bool __stdcall operator<(GameModePartyPicker::StageEntry a, GameModePartyPicker::StageEntry b)
+bool PartyPickerEntryLess::operator()(GameModePartyPicker::StageEntry a, GameModePartyPicker::StageEntry b) const
 {
     bool r = a.sortKey < b.sortKey;
     return r;

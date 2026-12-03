@@ -6,12 +6,11 @@ namespace Graphics
 class MaterialTextureDeclaration
 {
   public:
-    MaterialTextureDeclaration();                                         // 0x004F26B0
-    MaterialTextureDeclaration(const MaterialTextureDeclaration &source); // 0x004FEA00
-    ~MaterialTextureDeclaration();                                        // 0x00491460
-    int parameterNameId;                                                  // +0x00
-    ECBase::ECString prefix;                                              // +0x04
-    ECBase::ECString suffix;                                              // +0x20
-    unsigned int defaultNameId;                                           // +0x3C
+    // Default ctor (folded with 0x004F26B0), copy ctor (0x004FEA00), and dtor
+    // (folded with 0x00491460) are compiler-generated inline.
+    int parameterNameId;        // +0x00
+    ECBase::ECString prefix;    // +0x04
+    ECBase::ECString suffix;    // +0x20
+    unsigned int defaultNameId; // +0x3C
 };
 } // namespace Graphics

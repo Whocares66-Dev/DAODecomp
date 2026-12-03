@@ -6,6 +6,7 @@ class VectorUA4f
 {
   public:
     VectorUA4f(const VectorUA4f &o);
+    VectorUA4f &operator=(const VectorUA4f &o);
     static int __cdecl Equals4(float *a, float *b);
     static bool __cdecl NotEquals4(float *a, float *b);
     static float __cdecl Dot4(float *a, float *b);

@@ -353,8 +353,40 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
                     Math::CollisionOutputParameter *collision); // 0x00685790
     struct StageEntry
     {
-        Vector3 position;
-        Vector3 direction;
+        struct Float3
+        {
+            float x, y, z;
+            Float3()
+            {
+            }
+            Float3(const Float3 &o) : x(o.x), y(o.y), z(o.z)
+            {
+            }
+            Float3 &operator=(const Float3 &o)
+            {
+                x = o.x;
+                y = o.y;
+                z = o.z;
+                return *this;
+            }
+            Float3 &operator=(const Vector3 &o)
+            {
+                x = o.x;
+                y = o.y;
+                z = o.z;
+                return *this;
+            }
+            operator const Vector3 &() const
+            {
+                return *reinterpret_cast<const Vector3 *>(this);
+            }
+            operator Vector3 &()
+            {
+                return *reinterpret_cast<Vector3 *>(this);
+            }
+        };
+        Float3 position;
+        Float3 direction;
         ECBase::ECString tag;
         ECBase::ECString resource;
     };

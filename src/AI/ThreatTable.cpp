@@ -17,14 +17,12 @@ ThreatEntry ThreatTable::s_outOfRangeEntry = {-1, 0.0f, 0.0f};
 
 static __forceinline float TotalThreat(const ThreatEntry &entry)
 {
-    // Round the sum to float before comparing on x87.
-    volatile float total = entry.b + entry.a;
-    return total;
+    return (float)((double)entry.b + (double)entry.a);
 }
 
 inline bool ThreatTable::EntryLess::operator()(const ThreatEntry &left, const ThreatEntry &right) const
 {
-    return TotalThreat(right) < TotalThreat(left);
+    return TotalThreat(left) > TotalThreat(right);
 }
 
 static __forceinline ThreatEntry MakeDefaultThreatEntry()

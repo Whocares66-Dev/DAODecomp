@@ -9,15 +9,13 @@ MapTrailPoint::MapTrailPoint()
 }
 
 // From src/World/0x007C7070_MapTrail_operator.cpp
-// FUNCTION: 0x007C7070
-MapTrail &MapTrail::operator=(const MapTrail &other)
+// FUNCTION: 0x007C7070 MapTrail::operator=
+#pragma inline_depth(0)
+MapTrail &dao_emit_MapTrail_assign(MapTrail *dst, const MapTrail *src)
 {
-    const MapTrail *o = &other;
-    primaryPinTag = o->primaryPinTag;
-    secondPinTag = o->secondPinTag;
-    points.std::vector<MapTrailPoint>::operator=(o->points);
-    return *this;
+    return *dst = *src;
 }
+#pragma inline_depth()
 
 // From src/World/0x0080D5D0_MapTrail_GetPoint.cpp
 // FUNCTION: 0x0080D5D0

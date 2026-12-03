@@ -6,8 +6,8 @@ using namespace SpeedTree;
 
 // From src/Rendering/0x0052D530_SpeedTree_FartherFromPoint_operator.cpp
 // FUNCTION: 0x0052D530
-int FartherFromPoint::operator()(const GraphicsStructures::SpeedTreeInstance *a,
-                                 const GraphicsStructures::SpeedTreeInstance *b)
+bool FartherFromPoint::operator()(const GraphicsStructures::SpeedTreeInstance *a,
+                                  const GraphicsStructures::SpeedTreeInstance *b)
 {
     Math::Vector4f point(x, y, z);
     Math::Vector4f deltaA;
@@ -22,9 +22,5 @@ int FartherFromPoint::operator()(const GraphicsStructures::SpeedTreeInstance *a,
     float bz = deltaB.z;
     float distanceB = by * by + bx * bx + bz * bz;
     float distanceA = ay * ay + ax * ax + az * az;
-    if (distanceA > distanceB)
-    {
-        return 1;
-    }
-    return 0;
+    return distanceA > distanceB;
 }

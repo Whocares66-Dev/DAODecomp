@@ -800,17 +800,12 @@ void Graphics::MaterialState::CreateDeviceStates(void *material)
     word50 = static_cast<unsigned short>(mask);
 }
 
-// FUNCTION: 0x004FA650
-Graphics::MaterialStateEntry::MaterialStateEntry(const MaterialStateEntry &src)
-    : samplerStage(src.samplerStage), samplerState(src.samplerState), samplerStateValue(src.samplerStateValue),
-      useSamplerName(src.useSamplerName), samplerIndex(src.samplerIndex),
-      samplerIndicesByShader(src.samplerIndicesByShader), samplerName(src.samplerName)
+// FUNCTION: 0x004FA650 Graphics::MaterialStateEntry::MaterialStateEntry
+// FUNCTION: 0x004FA860 Graphics::MaterialStateEntry::~MaterialStateEntry
+void dao_emit_MaterialStateEntry_specials(Graphics::MaterialStateEntry *dst, const Graphics::MaterialStateEntry *src)
 {
-}
-
-// FUNCTION: 0x004FA860
-Graphics::MaterialStateEntry::~MaterialStateEntry()
-{
+    new (dst) Graphics::MaterialStateEntry(*src);
+    dst->~MaterialStateEntry();
 }
 
 // From src/Rendering/0x004FA8C0_Graphics_MaterialState_SetMaterialObject.cpp

@@ -29,6 +29,7 @@ typedef std::map<unsigned int, Math::Float4> VectorDefaultTree;
 int Graphics::MaterialObject::s_instanceCount;
 
 template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(size_type newSize);
+template __declspec(noinline) std::vector<Graphics::MaterialTextureDeclaration>::~vector();
 
 extern const unsigned int DAT_00AF046C;
 
@@ -139,21 +140,14 @@ void Graphics::MaterialObject::SetSemantic(void *sem)
 
 // From
 // src/Rendering/0x004FEA00_Graphics_MaterialTextureDeclaration_MaterialTextureDeclaration.cpp
-// FUNCTION: 0x004FEA00
-Graphics::MaterialTextureDeclaration::MaterialTextureDeclaration(const MaterialTextureDeclaration &source)
-    : parameterNameId(source.parameterNameId), prefix(source.prefix), suffix(source.suffix),
-      defaultNameId(source.defaultNameId)
+// FUNCTION: 0x004FEA00 Graphics::MaterialTextureDeclaration::MaterialTextureDeclaration
+#pragma inline_depth(0)
+void dao_emit_MaterialTextureDeclaration_copy(Graphics::MaterialTextureDeclaration *dst,
+                                              const Graphics::MaterialTextureDeclaration *src)
 {
+    new (dst) Graphics::MaterialTextureDeclaration(*src);
 }
-
-// The exe folds the default constructor with WStringPair's (0x004F26B0) and the destructor into 0x00491460.
-Graphics::MaterialTextureDeclaration::MaterialTextureDeclaration()
-{
-}
-
-Graphics::MaterialTextureDeclaration::~MaterialTextureDeclaration()
-{
-}
+#pragma inline_depth()
 
 #include "ECBase/ECDynArray.h"
 

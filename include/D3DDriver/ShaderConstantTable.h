@@ -13,7 +13,9 @@ class ShaderConstant
   public:
     bool operator<(const ShaderConstant &other) const
     {
-        return kind == other.kind && registerIndex < other.registerIndex;
+        if (kind == other.kind)
+            return registerIndex < other.registerIndex;
+        return false;
     }
 
     ECBase::PoolCharString name;

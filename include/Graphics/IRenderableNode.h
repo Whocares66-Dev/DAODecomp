@@ -26,7 +26,6 @@ namespace ECBase
 class ECString;
 }
 
-
 namespace Graphics
 {
 class IBaseObject;
@@ -72,7 +71,7 @@ class IRenderableNode
     virtual Renderer::LightState *GetLightState();                      // 0x68
     virtual int GetRoomId();                                            // 0x00564950 (slot 0x6C)
     virtual void *GetBoundingSphere();                                  // 0x70
-    virtual void GetWorldTranslationXYZ(float *out);                    // 0x74
+    virtual void GetWorldPosition(float *out);                          // 0x74
     virtual bool slot1E();                                              // 0x78
     virtual unsigned char GetWorldBoundingSphere(Math::Sphere *sphere); // 0x7C
     virtual void *slot20();                                             // 0x80

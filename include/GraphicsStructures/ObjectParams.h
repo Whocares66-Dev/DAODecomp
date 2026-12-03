@@ -32,13 +32,12 @@ struct MeshLightmapRecord
     MeshLightmapRecord() : vec(Math::VectorUA4f::Uninitialized)
     {
     }
-    MeshLightmapRecord(const ECBase::PoolString &n, const void *v, const ECBase::PoolString &p)
-        : name(n), vec(v), path(p)
+    MeshLightmapRecord(const ECBase::ECString &n, const void *v, const ECBase::ECString &p) : name(n), vec(v), path(p)
     {
     }
-    ECBase::PoolString name;
+    ECBase::ECString name;
     Math::VectorUA4f vec;
-    ECBase::PoolString path;
+    ECBase::ECString path;
 };
 
 namespace GraphicsStructures

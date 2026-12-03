@@ -24,15 +24,13 @@ class MaterialStateEntry
     MaterialStateEntry()
     {
     }
-    MaterialStateEntry(const MaterialStateEntry &src);          // 0x004FA650
+    // Copy ctor (0x004FA650) and dtor (0x004FA860) are compiler-generated inline.
     MaterialStateEntry &operator=(const MaterialStateEntry &o); // 0x004FA350
-    ~MaterialStateEntry();                                      // 0x004FA860
 
     int samplerStage;             // +0x0
     int samplerState;             // +0x4
     int samplerStateValue;        // +0x8
     unsigned char useSamplerName; // +0xC
-    char pad_000D[0x3];           // +0xD nothing proves a field here
     int samplerIndex;             // +0x10
     MaterialStateMap samplerIndicesByShader;
     ECBase::PoolCharString samplerName; // +0x28

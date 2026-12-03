@@ -80,7 +80,7 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
         unsigned int second;
         bool operator<(const VertexRange &other) const
         {
-            return first < other.first || (!(other.first < first) && second < other.second);
+            return first < other.first;
         }
     };
     bool BuildVertexDeclaration(void *vertexElements); // 0x00563E20
@@ -96,7 +96,7 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
     void FreeVertexDeclaration();                                      // 0x00563720
     // Renderable slots 29 and 30 dispatch through ObjectNode at 0x005B2430 and
     // 0x005B2450.
-    virtual void GetWorldTranslationXYZ(float *out);
+    virtual void GetWorldPosition(float *out);
     virtual bool slot1E();
     const Math::Sphere *GetBoundingSphere() const;          // 0x00563780
     virtual void *GetBoundingSphere();                      // 0x00563780 (IRenderableNode slot at

@@ -33,7 +33,7 @@ class ScriptVariableNames
     // 0x14 bytes: an id and its member list.
     struct Slot
     {
-        int id;
+        unsigned short id;
         ECBase::ECDynArray<Member> members;
     };
     // +0x4014: a vectors-by-id map (the destructor erases it with 0x004E9370) and

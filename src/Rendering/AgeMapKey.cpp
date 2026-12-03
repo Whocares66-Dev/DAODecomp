@@ -208,24 +208,6 @@ class SubmitDriver
 #include <string>
 #include <string.h>
 
-// an ECDynArray<Graphics::MaterialTextureDeclaration>. With that class (its destructor out of line) VC8 calls
-// vector::_Tidy out of line instead of inlining it as the exe does, so this copy of its layout stays until the
-// difference is found.
-
-namespace Online
-{
-class WStringPair
-{
-  public:
-    WStringPair();
-
-    int unk0[2];
-    std::wstring unk8;
-    std::wstring unk24;
-};
-
-} // namespace Online
-
 #include "Graphics/MaterialObjectManager.h" // verified class header (tools/adopt.py)
 #include <new>
 #include <stdlib.h>
@@ -538,7 +520,6 @@ static __forceinline bool AlignParticleAxes(GraphicsStructures::SpriteParticle &
     }
     return true;
 }
-
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 bool GraphicsStructures::SpawnVolumeMesh::vf04()

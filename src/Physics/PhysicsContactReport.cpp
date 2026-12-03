@@ -44,18 +44,18 @@ void Physics::PhysicsContactReport::onContactNotify(NxContactPair &pair, NxU32 e
             Contact rec;
             float normal[3];
             const float *n = ToNxVec3(normal, &it.getPatchNormal().x);
-            rec.normalX = n[0];
-            rec.normalY = n[1];
-            rec.normalZ = n[2];
+            rec.normal.x = n[0];
+            rec.normal.y = n[1];
+            rec.normal.z = n[2];
             while (it.goNextPoint())
             {
                 rec.ownerA = GetActorOwner(pair.actors[0]);
                 rec.ownerB = GetActorOwner(pair.actors[1]);
                 float point[3];
                 const float *p = ToNxVec3(point, &it.getPoint().x);
-                rec.pointX = p[0];
-                rec.pointY = p[1];
-                rec.pointZ = p[2];
+                rec.point.x = p[0];
+                rec.point.y = p[1];
+                rec.point.z = p[2];
                 contacts.push_back(rec);
             }
         }

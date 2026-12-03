@@ -26,7 +26,7 @@ class HeadPreset
     struct ModelWeight
     {
         Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> handle; // +0x0
-        float weight;          // +0x8
+        float weight;                                                                 // +0x8
     };
     // A material float parameter (0x40 bytes: vector<MaterialValue>::push_back
     // 0x00800820 advances 0x40).
@@ -41,7 +41,7 @@ class HeadPreset
     // 0x4C).
     struct MaterialVector
     {
-        MaterialVector()
+        MaterialVector() : vector(Math::VectorUA4f::Uninitialized)
         {
         }
         explicit MaterialVector(Math::VectorUA4f::Initialization init) : vector(init)

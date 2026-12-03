@@ -6,34 +6,16 @@
 SmartData::TokenPath &SmartData::TokenPath::operator=(const TokenPath &other)
 {
     text = other.text;
-    unk1C[0] = other.unk1C[0];
-    unk1C[1] = other.unk1C[1];
-    unk1C[2] = other.unk1C[2];
-    unk1C[3] = other.unk1C[3];
-    unk1C[4] = other.unk1C[4];
-    unk1C[5] = other.unk1C[5];
-    unk1C[6] = other.unk1C[6];
-    unk1C[7] = other.unk1C[7];
-    unk1C[8] = other.unk1C[8];
-    unk1C[9] = other.unk1C[9];
-    unk1C[10] = other.unk1C[10];
-    unk1C[11] = other.unk1C[11];
-    unk1C[12] = other.unk1C[12];
-    unk1C[13] = other.unk1C[13];
-    unk1C[14] = other.unk1C[14];
-    unk1C[15] = other.unk1C[15];
-    unk1C[16] = other.unk1C[16];
-    unk1C[17] = other.unk1C[17];
-    unk1C[18] = other.unk1C[18];
-    unk1C[19] = other.unk1C[19];
-    unk1C[20] = other.unk1C[20];
-    unk1C[21] = other.unk1C[21];
-    unk1C[22] = other.unk1C[22];
-    unk1C[23] = other.unk1C[23];
-    unk1C[24] = other.unk1C[24];
-    unk1C[25] = other.unk1C[25];
-    unk1C[26] = other.unk1C[26];
-    unk1C[27] = other.unk1C[27];
+    for (int i = 0; i < 9; ++i)
+    {
+        segs[i][0] = other.segs[i][0];
+        segs[i][1] = other.segs[i][1];
+    }
+    for (int i = 0; i < 9; ++i)
+    {
+        hashes[i] = other.hashes[i];
+    }
+    count = other.count;
     return *this;
 }
 
@@ -87,11 +69,11 @@ SmartData::TokenPath::TokenPath(const ECBase::ECString &path, int separatorMode)
 {
     int i = 0;
     count = 0;
-    SplitText(&text, (unsigned short)separatorMode, unk1C, &count);
+    SplitText(&text, (unsigned short)separatorMode, segs, &count);
     if ((int)count > 0)
     {
-        unsigned *puVar3 = reinterpret_cast<unsigned *>(&segs[9][0]);
-        int *piVar5 = &unk1C[1];
+        unsigned *puVar3 = hashes;
+        int *piVar5 = &segs[0][1];
         do
         {
             unsigned start = (unsigned)piVar5[-1];

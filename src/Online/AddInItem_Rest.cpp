@@ -218,11 +218,13 @@ void AddInItem::ParsePrereqItem(TiXmlAttribute *element, TiXmlElement *context)
     }
 }
 
-// FUNCTION: 0x0049CFE0
-bool AddInItemPriorityLess::operator()(AddInItem lhs, AddInItem rhs)
+// FUNCTION: 0x0049CFE0 AddInItemPriorityLess::operator()
+#pragma inline_depth(0)
+bool dao_emit_AddInItemPriorityLess(AddInItemPriorityLess *pred, const AddInItem *lhs, const AddInItem *rhs)
 {
-    return lhs.priority < rhs.priority;
+    return (*pred)(*lhs, *rhs);
 }
+#pragma inline_depth()
 
 // FUNCTION: 0x004A0010
 bool AddInItem::ParseOfferFields(void *element)

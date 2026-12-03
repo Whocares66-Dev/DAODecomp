@@ -15,10 +15,9 @@
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 
-// out of line
 template <> inline ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::~ECDynArray()
 {
-} // the vector base calls its out-of-line _Tidy
+}
 
 // Out of line in the exe, the default taken by value (ret 0x10): 0x00501F00
 // builds the array default with ECDynArray(0) and operator=, 0x005010F0

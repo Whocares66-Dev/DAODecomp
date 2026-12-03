@@ -34,6 +34,9 @@ template ECDynArray<Graphics::DeviceStatePair>::ECDynArray(unsigned int);
 template ECDynArray<TexManager::PoolEntry>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x0052BB30 ECBase::ECDynArray<GuiMovieEntry>::ECDynArray
+inline GuiMovieEntry::~GuiMovieEntry()
+{
+}
 template ECDynArray<GuiMovieEntry>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x0058E2D0 ECBase::ECDynArray<GraphicsStructures::ClothAttachment>::ECDynArray

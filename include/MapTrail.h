@@ -12,7 +12,13 @@ class MapTrail
 {
   public:
     virtual ~MapTrail();
-    MapTrail &operator=(const MapTrail &other);
+    MapTrail &operator=(const MapTrail &other)
+    {
+        primaryPinTag = other.primaryPinTag;
+        secondPinTag = other.secondPinTag;
+        points.std::vector<MapTrailPoint>::operator=(other.points);
+        return *this;
+    }
     bool GetPoint(unsigned int index, void *outPoint);
     MapTrail();
     MapTrail(const MapTrail &other);

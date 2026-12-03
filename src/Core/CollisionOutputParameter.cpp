@@ -2,27 +2,14 @@
 
 // From src/Core/0x00538140_Math_CollisionOutputParameter_operator.cpp
 // FUNCTION: 0x0069F740 Math::CollisionOutputParameter::~CollisionOutputParameter
-// FUNCTION: 0x00538140
-Math::CollisionOutputParameter &Math::CollisionOutputParameter::operator=(const Math::CollisionOutputParameter &src)
+// FUNCTION: 0x00538140 Math::CollisionOutputParameter::operator=
+#pragma inline_depth(0)
+Math::CollisionOutputParameter &dao_emit_CollisionOutputParameter_assign(Math::CollisionOutputParameter *dst,
+                                                                         const Math::CollisionOutputParameter *src)
 {
-    const Math::CollisionOutputParameter *s = &src;
-    volatileWrittenFields = s->volatileWrittenFields;
-    pointX = s->pointX;
-    pointY = s->pointY;
-    pointZ = s->pointZ;
-    normalX = s->normalX;
-    normalY = s->normalY;
-    normalZ = s->normalZ;
-    collisionMask = s->collisionMask;
-    ownerSimulatable = s->ownerSimulatable;
-    objectId = s->objectId;
-    i2C = s->i2C;
-    f30 = s->f30;
-    roomId = s->roomId;
-    soundMaterial = s->soundMaterial;
-    physicsActor = s->physicsActor;
-    return *this;
+    return *dst = *src;
 }
+#pragma inline_depth()
 
 // From src/Core/0x00538330_Math_CollisionOutputParameter_Reset.cpp
 // FUNCTION: 0x00538330
@@ -68,4 +55,3 @@ Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
     soundMaterial = s->soundMaterial;
     physicsActor = s->physicsActor;
 }
-

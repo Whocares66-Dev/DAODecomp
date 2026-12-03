@@ -699,7 +699,6 @@ __declspec(align(16)) struct Vec4
 
 #include "Renderer/TransformDistanceLess.h"
 
-
 __declspec(align(16)) struct DistanceVec4
 {
     float x, y, z, w;
@@ -1438,10 +1437,11 @@ namespace Renderer
 class FrameBufferEffect;
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 
-}
+} // namespace Renderer
 
 // FUNCTION: 0x00457AA0
-void Renderer::QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect)
+void Renderer::QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file,
+                                    const ECBase::ECString &effect)
 {
     FBEffectRequest *p = new FBEffectRequest(owner, file, effect);
     s_pendingFBEffectRequests->push_back((unsigned int)p);
@@ -2902,8 +2902,8 @@ bool NodePositionDistanceLess::operator()(Graphics::IRenderableNode *a, Graphics
     pb.x = 0.0f;
     pb.y = 0.0f;
     pb.z = 0.0f;
-    a->GetWorldTranslationXYZ(&pa.x);
-    b->GetWorldTranslationXYZ(&pb.x);
+    a->GetWorldPosition(&pa.x);
+    b->GetWorldPosition(&pb.x);
     __m128 r = *(__m128 *)&ref;
     *(__m128 *)&ref = _mm_sub_ps(*(__m128 *)&pa, r);
     *(__m128 *)&pb = _mm_sub_ps(*(__m128 *)&pb, r);

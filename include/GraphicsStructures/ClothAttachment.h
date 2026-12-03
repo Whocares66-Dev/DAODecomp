@@ -12,7 +12,7 @@
 // ModelNodeRecord's, a class of the same layout), which copies the position
 // through the 16-byte copy at 0x00933D70.
 #include "ECBase/ECString.h"
-#include "Math/Float4.h"
+#include "Math/VectorUA4f.h"
 #include <stddef.h>
 
 namespace GraphicsStructures
@@ -20,11 +20,14 @@ namespace GraphicsStructures
 class ClothAttachment
 {
   public:
+    ClothAttachment() : localPos(Math::VectorUA4f::Uninitialized)
+    {
+    }
     unsigned int type;          // +0x0: ParseClothAttachmentType's value
     unsigned int flags;         // +0x4: bit 0 two-way, bit 1 tearable
     ECBase::ECString shapeName; // +0x8 (types 2 and 3)
     unsigned int vertexId;      // +0x24 (type 3)
-    Math::Float4 localPos;      // +0x28 (type 3; w = 1): no constructor call in 0x0058F3E0
+    Math::VectorUA4f localPos;  // +0x28 (type 3; w = 1): no constructor call in 0x0058F3E0
 };
 } // namespace GraphicsStructures
 typedef char GraphicsStructures__ClothAttachment_size[sizeof(GraphicsStructures::ClothAttachment) == 0x38 ? 1 : -1];

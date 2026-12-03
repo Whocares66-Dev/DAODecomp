@@ -6,15 +6,9 @@ class TokenPath
 {
   public:
     ECBase::ECString text;
-    union {
-        int unk1C[28];
-        int segs[14][2];
-        struct
-        {
-            int padding[27];
-            unsigned count;
-        };
-    };
+    int segs[9][2];     // +0x1C: up to 9 (offset, length) segment spans
+    unsigned hashes[9]; // +0x64: CRC32 hash of each segment
+    unsigned count;     // +0x88: number of segments (0..9)
     TokenPath &operator=(const TokenPath &other);
     ECBase::ECString GetSegment(unsigned index);
     void SplitText(ECBase::ECString *source, unsigned short sep, void *pairs, void *count);

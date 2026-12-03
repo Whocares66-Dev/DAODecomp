@@ -17,8 +17,8 @@ struct FartherFromPoint
     {
     }
 
-    int operator()(const GraphicsStructures::SpeedTreeInstance *a,
-                   const GraphicsStructures::SpeedTreeInstance *b); // 0x0052D530
+    bool operator()(const GraphicsStructures::SpeedTreeInstance *a,
+                    const GraphicsStructures::SpeedTreeInstance *b); // 0x0052D530
 
     float x; // +0x0
     float y; // +0x4

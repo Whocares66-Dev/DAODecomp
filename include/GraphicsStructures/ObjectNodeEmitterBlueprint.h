@@ -24,8 +24,7 @@ struct EmitterPhysicsBindRule
     int type;                  // +0x00 (Object::BindCrustEmittersToPhysics 0x0054B9F8)
     bool spawnOnSurface;       // +0x04 (0x0054BA01)
     bool useNormalForVelocity; // +0x05 (0x0054B9FD)
-    char pad6[2];
-    ECBase::ECString name; // +0x08
+    ECBase::ECString name;     // +0x08
 
     // ReadEmitterAttachments 0x0058E8F0 stores type and both flags before
     // constructing name

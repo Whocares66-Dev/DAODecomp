@@ -29,9 +29,30 @@ class CollisionOutputParameter
             z = _z;
         }
     };
-    virtual ~CollisionOutputParameter() {}
+    virtual ~CollisionOutputParameter()
+    {
+    }
     virtual void Reset();
-    CollisionOutputParameter &operator=(const CollisionOutputParameter &src);
+    CollisionOutputParameter &operator=(const CollisionOutputParameter &src)
+    {
+        const CollisionOutputParameter *s = &src;
+        volatileWrittenFields = s->volatileWrittenFields;
+        pointX = s->pointX;
+        pointY = s->pointY;
+        pointZ = s->pointZ;
+        normalX = s->normalX;
+        normalY = s->normalY;
+        normalZ = s->normalZ;
+        collisionMask = s->collisionMask;
+        ownerSimulatable = s->ownerSimulatable;
+        objectId = s->objectId;
+        i2C = s->i2C;
+        f30 = s->f30;
+        roomId = s->roomId;
+        soundMaterial = s->soundMaterial;
+        physicsActor = s->physicsActor;
+        return *this;
+    }
     CollisionOutputParameter(void *src);
     CollisionOutputParameter()
     {

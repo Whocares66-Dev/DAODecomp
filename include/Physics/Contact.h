@@ -6,21 +6,31 @@
 // s_empty is the ECDynArray<Contact> default element.
 namespace Physics
 {
+struct ContactVec3
+{
+    float x, y, z;
+    ContactVec3()
+    {
+    }
+    ContactVec3(const ContactVec3 &o) : x(o.x), y(o.y), z(o.z)
+    {
+    }
+    ContactVec3 &operator=(const ContactVec3 &o)
+    {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+        return *this;
+    }
+};
+
 class Contact
 {
   public:
-    void *ownerA;                    // +0x00
-    void *ownerB;                    // +0x04
-    float pointX, pointY, pointZ;    // +0x08
-    float normalX, normalY, normalZ; // +0x14
-    Contact()
-    {
-    }
-    Contact(const Contact &o)
-        : ownerA(o.ownerA), ownerB(o.ownerB), pointX(o.pointX), pointY(o.pointY), pointZ(o.pointZ),
-          normalX(o.normalX), normalY(o.normalY), normalZ(o.normalZ)
-    {
-    }
+    void *ownerA;       // +0x00
+    void *ownerB;       // +0x04
+    ContactVec3 point;  // +0x08
+    ContactVec3 normal; // +0x14
     static Contact s_empty;
 };
 } // namespace Physics

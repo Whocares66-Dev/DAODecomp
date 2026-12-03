@@ -32,20 +32,23 @@ class ObjectNodeTerrain : public ObjectNode, public IObjectNodeTerrain
     static ObjectNodeTerrain *Create(void *memory, Object *owner, ObjectNodeBlueprint *blueprint); // 0x005B2B30
     virtual float *GetWorldMatrix();                                                               // 0x0055B430
     virtual float *GetModelWorldMatrix();                                                          // 0x005B0EE0
-    virtual void *GetName();                                     // secondary table thunk 0x005B2480
-    virtual void *GetMaterialInstance();                         // 0x0055B440
-    virtual int GetKind() { return 8; }                                       // secondary table thunk 0x005B2490
-    virtual Graphics::IBaseObject *GetOwnerObject();             // 0x00541610
-    virtual bool SetTextureParameter(void *name, void *texture); // 0x005B2260
-    virtual bool RemoveTextureParameter(unsigned int name);      // 0x005B0CB0
-    virtual int GetRoomId();                                     // 0x00564950
-    virtual void *GetBoundingSphere();                           // 0x00537D70
-    virtual void GetWorldTranslationXYZ(float *out);             // secondary table thunk 0x005B2430
-    virtual bool slot1E();                                       // secondary table thunk 0x005B2450
-    ObjectNodeTerrain(Object *owner, ObjectNodeBlueprint *blueprint);             // 0x005B2720
-    virtual ~ObjectNodeTerrain();                                // slot 0, 0x005B2700 (body 0x005B2300)
-    virtual void CollectResourceFootprint(void *visitor);        // 0x005B2210
-    virtual void GetMemoryFootprint(int *size, int *shared);     // 0x005B1F50
+    virtual void *GetName();             // secondary table thunk 0x005B2480
+    virtual void *GetMaterialInstance(); // 0x0055B440
+    virtual int GetKind()
+    {
+        return 8;
+    }                                                                 // secondary table thunk 0x005B2490
+    virtual Graphics::IBaseObject *GetOwnerObject();                  // 0x00541610
+    virtual bool SetTextureParameter(void *name, void *texture);      // 0x005B2260
+    virtual bool RemoveTextureParameter(unsigned int name);           // 0x005B0CB0
+    virtual int GetRoomId();                                          // 0x00564950
+    virtual void *GetBoundingSphere();                                // 0x00537D70
+    virtual void GetWorldPosition(float *out);                        // secondary table thunk 0x005B2430
+    virtual bool slot1E();                                            // secondary table thunk 0x005B2450
+    ObjectNodeTerrain(Object *owner, ObjectNodeBlueprint *blueprint); // 0x005B2720
+    virtual ~ObjectNodeTerrain();                                     // slot 0, 0x005B2700 (body 0x005B2300)
+    virtual void CollectResourceFootprint(void *visitor);             // 0x005B2210
+    virtual void GetMemoryFootprint(int *size, int *shared);          // 0x005B1F50
     // Overrides in the interface table at +0x180 ("this" there is the interface).
     virtual void Render(void *context);                           // 0x005B2010
     virtual bool SetVector4ArrayParameter(int name, void *array); // 0x005B1EF0

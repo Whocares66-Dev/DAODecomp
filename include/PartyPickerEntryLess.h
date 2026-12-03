@@ -5,8 +5,5 @@
 // The comparison in 0x00766890 takes the entries by value.
 struct PartyPickerEntryLess
 {
-    __forceinline bool operator()(GameModePartyPicker::StageEntry left, GameModePartyPicker::StageEntry right) const
-    {
-        return left.sortKey < right.sortKey;
-    }
+    bool operator()(GameModePartyPicker::StageEntry left, GameModePartyPicker::StageEntry right) const; // 0x007657C0
 };

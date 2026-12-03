@@ -840,6 +840,13 @@ Graphics::IRenderableNode *GraphicsStructures::ObjectNodeCloth::vf2C()
     return this;
 }
 
+// Folded with ObjectNodeTerrain::GetWorldPosition, 0x005B2430 (the annotation is on that one): the renderable table's
+// slot forwards to the node's virtual.
+void GraphicsStructures::ObjectNodeCloth::GetWorldPosition(float *out)
+{
+    GetWorldTranslationXYZ(out);
+}
+
 // Folded with ObjectNodeTerrain::slot1E, 0x005B2450 (the annotation is on that one): the renderable table's slot
 // forwards to the node's virtual.
 bool GraphicsStructures::ObjectNodeCloth::slot1E()
@@ -1170,6 +1177,13 @@ void GraphicsStructures::ObjectNodeMesh::ReplaceMesh(void *resourceName)
             instanceCount = count;
         }
     }
+}
+
+// Folded with ObjectNodeTerrain::GetWorldPosition, 0x005B2430 (the annotation is on that one): the renderable table's
+// slot forwards to the node's virtual.
+void GraphicsStructures::ObjectNodeMesh::GetWorldPosition(float *out)
+{
+    GetWorldTranslationXYZ(out);
 }
 
 // Folded with ObjectNodeTerrain::slot1E, 0x005B2450 (the annotation is on that one): the renderable table's slot

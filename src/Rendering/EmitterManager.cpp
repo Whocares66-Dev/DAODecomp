@@ -124,7 +124,7 @@ void Renderer::EmitterManager::BeginUpdate(void *scene, void *unused)
                 }
                 if (p)
                 {
-                    p->OnContact(&contacts[i].pointX, &contacts[i].normalX);
+                    p->OnContact(&contacts[i].point.x, &contacts[i].normal.x);
                 }
             }
         }

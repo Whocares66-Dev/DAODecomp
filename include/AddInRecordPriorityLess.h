@@ -4,8 +4,8 @@
 // The sort in LoadAddIns passes a one-byte comparison object by value.
 struct AddInRecordPriorityLess
 {
-    __forceinline bool operator()(const AddInRecord &left, const AddInRecord &right) const
+    bool operator()(AddInRecord left, AddInRecord right) const
     {
-        return left < right;
+        return left.sortKey < right.sortKey;
     }
 };

@@ -65,7 +65,7 @@ class ObjectNodeMesh : public ObjectNode, public Graphics::IRenderableNode, publ
     virtual int GetRoomId();                                     // 0x00564950
     // Renderable slots 29 and 30 dispatch through ObjectNode at 0x005B2430 and
     // 0x005B2450.
-    virtual void GetWorldTranslationXYZ(float *out);
+    virtual void GetWorldPosition(float *out);
     virtual bool slot1E();
     virtual Graphics::IRenderable *GetOwnerRenderable();          // 0x0053D9A0
     virtual Graphics::IBaseObject *GetOwnerObject();              // 0x00541610
