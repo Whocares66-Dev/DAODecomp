@@ -19,7 +19,7 @@ Not every agent launched in this repository is decompiling a single function. Re
    - Use real VC8 STL (`<vector>`, `<map>`, `<list>`, `<hash_map>`, `<string>`), real engine types (`ECBase::ECString`, `ECBase::ECDynArray<T>`, `Map<K,V>`, `WStringMap<V>`), and real SDK headers (Direct3D 9 `<d3d9.h>`, PhysX 2.8.1 `#define WIN32` + `<NxPhysics.h>`, FMOD `<fmod.hpp>`).
    - **No inline assembly** (except `include/dao_x87.h`), **no `__declspec(naked)`**, **no hard-coded addresses** (`*(int*)0xC2B58C` — declare `extern` globals by name).
 2. **Scope & Legal Boundaries:**
-   - **NEVER** commit or embed PII, secrets, game binaries, or copyrighted DLC encryption keys. Leave `src/Online/0x00487840_OnlineFeatures_UnlockErfSource.cpp` untouched (it intentionally omits DLC Blowfish keys).
+   - **NEVER** commit or embed PII, secrets, game binaries, or copyrighted DLC encryption keys. UnlockErfSource (0x00487840) is decompiled with the real types, but the DLC key bytes never enter the repo: the source references them by name only and the build extracts their bytes from the user's own exe into the ignored `build/` folder.
    - **NEVER** decompile excluded open-source libraries (`zlib`, `libjpeg`, `expat`, `TinyXML`, `LogitechLCD`, PhysX `NxuStream2`).
    - Treat sibling repos (`C:\project\DAOAddressLibrary`, `C:\project\daolib`) and reference SDKs as **read-only** unless explicitly instructed otherwise.
 3. **Byte Accuracy, Code Quality & Formatting:**
