@@ -44,38 +44,3 @@ PRCInstalledContent::~PRCInstalledContent()
 // Candidate for 0x0047A700 OnlineFeatures::GetAchievement.
 // From src/Online/0x0047A700_OnlineFeatures_GetAchievement.cpp
 // Candidate for 0x0047A700 OnlineFeatures::GetAchievement.
-class OnlineFeatures
-{
-  public:
-    class Achievement
-    {
-      public:
-        Achievement();
-        Achievement(const Achievement &src);
-        ~Achievement();
-        char pad[0x124];
-    };
-    void *GetAchievement(void *out, int index);
-
-  private:
-    char pad0[0x6ef0];
-    ECBase::ECDynArray<Achievement> achievements;
-};
-
-// FUNCTION: 0x0047A700
-void *OnlineFeatures::GetAchievement(void *out, int index)
-{
-    volatile int dead = 0;
-    if (index >= 0)
-    {
-        if (index < (int)achievements.InlineSize())
-        {
-            void *src = achievements.At(index);
-            ((Achievement *)out)->Achievement::Achievement(*(Achievement *)src);
-            return out;
-        }
-    }
-    Achievement tmp;
-    ((Achievement *)out)->Achievement::Achievement(*(Achievement *)&tmp);
-    return out;
-}
