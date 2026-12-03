@@ -16,11 +16,11 @@ class PureResourceHelper
     }
     virtual bool __stdcall LoadResource(void *, unsigned, void **, unsigned *) = 0;
     virtual void FreeResource(void *, unsigned, unsigned) = 0;
-    // whether the loaded object replaces the file's bytes in place (Resource's processor slot 3); the exe's
-    // DDSResourceHelper vftable 0x00B2B2A4 holds Stub::ReturnFalse (0x005C5E80) here
+    // whether the loaded object replaces the file's bytes in place (Resource's processor slot 3): yes here
+    // (vftable 0x00B2B290 holds Stub::ReturnTrue 0x004137C0); DDSResourceHelper's says no (Stub::ReturnFalse)
     virtual bool InPlace()
     {
-        return false;
+        return true;
     }
 };
 } // namespace EC
