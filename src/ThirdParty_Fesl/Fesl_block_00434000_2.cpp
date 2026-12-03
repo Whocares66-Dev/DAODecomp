@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/ListenerSlot.h"
 #include "DirtySDK/NetConn.h"
 #include "Fesl/ConnectionListener.h"
@@ -8,505 +8,57 @@
 #include <stdlib.h>
 #include <intrin.h>
 #include <stddef.h>
-#include "Physics/IPhysicsTriggerReport.h"
+#include <stdio.h>
+#include <new>
+#include "ServiceHubImpl.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/LoginReply.h"
-#include <EASTL/internal/hashtable.h>
+#include "Fesl/LoginActivation.h"
+#include "Fesl/CountryActivation.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/ConnectionState7.h"
+#include "Fesl/ConnectionState12.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/StateHandler.h"
 #include "Fesl/AccountInfo.h"
 #include "Fesl/CountryTable.h"
 #include "Fesl/TextList.h"
+#include "Fesl/UserManagerImpl.h"
+#include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/FeslUnknown_00434E40.h"
-
-typedef Fesl::TxnPacket FUN_0041FDE0_context;
-struct Data
-{
-    int unk0, unk4;
-    struct
-    {
-        int v0;
-        int v1;
-        int v2;
-        int v3;
-        int v4;
-        int v5;
-        int v6;
-        int v7;
-        int v8;
-        int v9;
-        int v10;
-        int v11;
-        int v12;
-        int v13;
-        int v14;
-        int v15;
-    } unk8;
-    char **unk48;
-    int unk4C;
-    char unk50;
-    char pad51a, pad51b, pad51c;
-    struct
-    {
-        int v0;
-        int v1;
-        int v2;
-        int v3;
-        int v4;
-        int v5;
-        int v6;
-        int v7;
-        int v8;
-        int v9;
-        int v10;
-        int v11;
-        int v12;
-        int v13;
-        int v14;
-        int v15;
-    } unk54;
-    void FUN_00431710(const char **, int);
-};
-struct Outer
-{
-    struct
-    {
-        int v0;
-        int v1;
-        int v2;
-        int v3;
-        int v4;
-        int v5;
-        int v6;
-        int v7;
-        int v8;
-        int v9;
-        int v10;
-        int v11;
-        int v12;
-        int v13;
-        int v14;
-        int v15;
-        int v16;
-        int v17;
-        int v18;
-        int v19;
-        int v20;
-        int v21;
-        int v22;
-        int v23;
-        int v24;
-        int v25;
-        int v26;
-        int v27;
-        int v28;
-        int v29;
-        int v30;
-        int v31;
-        int v32;
-        int v33;
-        int v34;
-        int v35;
-        int v36;
-        int v37;
-        int v38;
-        int v39;
-        int v40;
-        int v41;
-        int v42;
-        int v43;
-        int v44;
-        int v45;
-        int v46;
-        int v47;
-        int v48;
-        int v49;
-        int v50;
-        int v51;
-        int v52;
-        int v53;
-        int v54;
-        int v55;
-        int v56;
-        int v57;
-        int v58;
-        int v59;
-        int v60;
-        int v61;
-        int v62;
-        int v63;
-        int v64;
-        int v65;
-        int v66;
-        int v67;
-        int v68;
-        int v69;
-        int v70;
-        int v71;
-        int v72;
-        int v73;
-        int v74;
-        int v75;
-        int v76;
-        int v77;
-        int v78;
-        int v79;
-        int v80;
-        int v81;
-        int v82;
-        int v83;
-        int v84;
-        int v85;
-        int v86;
-        int v87;
-        int v88;
-        int v89;
-        int v90;
-        int v91;
-        int v92;
-        int v93;
-        int v94;
-        int v95;
-        int v96;
-        int v97;
-        int v98;
-        int v99;
-        int v100;
-        int v101;
-        int v102;
-        int v103;
-        int v104;
-        int v105;
-        int v106;
-        int v107;
-        int v108;
-        int v109;
-        int v110;
-        int v111;
-        int v112;
-        int v113;
-        int v114;
-        int v115;
-        int v116;
-        int v117;
-        int v118;
-        int v119;
-        int v120;
-        int v121;
-        int v122;
-        int v123;
-        int v124;
-        int v125;
-        int v126;
-        int v127;
-        int v128;
-        int v129;
-        int v130;
-        int v131;
-        int v132;
-        int v133;
-        int v134;
-        int v135;
-        int v136;
-        int v137;
-        int v138;
-        int v139;
-        int v140;
-        int v141;
-        int v142;
-        int v143;
-        int v144;
-        int v145;
-        int v146;
-        int v147;
-        int v148;
-        int v149;
-        int v150;
-        int v151;
-        int v152;
-        int v153;
-        int v154;
-        int v155;
-        int v156;
-        int v157;
-        int v158;
-        int v159;
-        int v160;
-        int v161;
-        int v162;
-        int v163;
-        int v164;
-        int v165;
-        int v166;
-        int v167;
-        int v168;
-        int v169;
-        int v170;
-        int v171;
-        int v172;
-        int v173;
-        int v174;
-        int v175;
-        int v176;
-        int v177;
-        int v178;
-        int v179;
-        int v180;
-        int v181;
-        int v182;
-        int v183;
-        int v184;
-        int v185;
-        int v186;
-        int v187;
-        int v188;
-        int v189;
-        int v190;
-        int v191;
-        int v192;
-        int v193;
-        int v194;
-        int v195;
-        int v196;
-        int v197;
-        int v198;
-        int v199;
-        int v200;
-        int v201;
-        int v202;
-        int v203;
-        int v204;
-        int v205;
-        int v206;
-        int v207;
-        int v208;
-        int v209;
-        int v210;
-        int v211;
-        int v212;
-        int v213;
-        int v214;
-        int v215;
-        int v216;
-        int v217;
-        int v218;
-        int v219;
-        int v220;
-        int v221;
-        int v222;
-        int v223;
-        int v224;
-        int v225;
-        int v226;
-        int v227;
-        int v228;
-        int v229;
-        int v230;
-        int v231;
-        int v232;
-        int v233;
-        int v234;
-        int v235;
-        int v236;
-        int v237;
-        int v238;
-        int v239;
-        int v240;
-        int v241;
-        int v242;
-        int v243;
-        int v244;
-        int v245;
-        int v246;
-        int v247;
-        int v248;
-        int v249;
-        int v250;
-        int v251;
-        int v252;
-        int v253;
-        int v254;
-        int v255;
-        int v256;
-        int v257;
-        int v258;
-        int v259;
-        int v260;
-        int v261;
-        int v262;
-        int v263;
-        int v264;
-        int v265;
-        int v266;
-        int v267;
-        int v268;
-        int v269;
-        int v270;
-        int v271;
-        int v272;
-        int v273;
-        int v274;
-        int v275;
-        int v276;
-        int v277;
-        int v278;
-        int v279;
-        int v280;
-        int v281;
-        int v282;
-        int v283;
-        int v284;
-        int v285;
-        int v286;
-        int v287;
-        int v288;
-        int v289;
-        int v290;
-        int v291;
-        int v292;
-        int v293;
-        int v294;
-        int v295;
-        int v296;
-        int v297;
-        int v298;
-        int v299;
-        int v300;
-        int v301;
-        int v302;
-        int v303;
-        int v304;
-        int v305;
-        int v306;
-        int v307;
-        int v308;
-        int v309;
-        int v310;
-        int v311;
-        int v312;
-        int v313;
-        int v314;
-        int v315;
-        int v316;
-        int v317;
-        int v318;
-        int v319;
-    } bytes;
-    int FUN_00432150(int, int, int, int);
-};
-void *__fastcall FUN_004321C0(char *, void *, int, const char *, unsigned char, int);
-struct FUN_00442580
-{
-    void Set(char *, unsigned, unsigned);
-};
-struct Service
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual void f9();
-    virtual void f10();
-    virtual void f11();
-    virtual void f12();
-    virtual void f13();
-    virtual void f14();
-    virtual void f15();
-    virtual void f16();
-    virtual void f17();
-    virtual FUN_00442580 *f18();
-};
-Service *FUN_0041E250();
-int FUN_0041E7E0(int, int, int);
-typedef void(__thiscall *Callback)(void *, int, int, int);
-void __fastcall FUN_004380E0(int *, void *, Callback, int, int, int);
-struct Inner
-{
-    char pad[0x10];
-    int state;
-    char pad14[0x404];
-    char unk418[0x54];
-    char unk46C[1024];
-};
-struct Target
-{
-    virtual void f0();
-    virtual void Send(int, void *);
-    char pad[0x6c];
-    int *unk70;
-    char pad74[8];
-    Inner *inner;
-    char pad80[0xaa];
-    char flag;
-    char pad12B[9];
-    char unk134[128];
-    __forceinline int *GetCallbacks()
-    {
-        if (unk70)
-            return unk70;
-        return (int *)((char *)this + 0x30);
-    }
-};
-struct Fn
-{
-    int unk0;
-    Target *target;
-    char pad8[8];
-    int unk10;
-    char unk14[128];
-    char unk94[32];
-    char unkB4[1024];
-    unsigned char unk4B4;
-    char pad4B5[3];
-    int unk4B8;
-    bool Run(unsigned);
-    void FUN_00433F90(Fesl::TxnPacket *);
-    void FUN_004341F0(FUN_0041FDE0_context *, int);
-};
-// Handles the result of a login request and forwards status notifications.
-
-// Polls connection status and reports connection or error state.
-
-struct State;
-void __fastcall FUN_00433EC0(State *);
-struct State
-{
-    void **vtable;
-};
-extern struct
-{
-    void **vtable;
-    State *state;
-} *DAT_00C1DA20;
-// Shuts down the active Fesl object and its state.
+#include <EASTL/internal/hashtable.h>
 
 #pragma intrinsic(_ReadWriteBarrier)
-__forceinline Fesl::AccountInfo::~AccountInfo()
+
+ServiceHubImpl *FUN_0041E250();
+int FUN_0041E7E0(int, int, int);
+void FUN_00433800();
+__int64 FUN_00420BC0(short *, unsigned int);
+void __cdecl operator delete(void *) throw();
+
+namespace Fesl
+{
+__forceinline AccountInfo::~AccountInfo()
 {
 }
+__forceinline NameRequest::~NameRequest()
+{
+    FUN_00431710(0, 0);
+}
+} // namespace Fesl
 
-namespace Physics
+struct LoginStateHelper : Fesl::ConnectionState7
 {
-class MemoryReadStream
-{
-  public:
-    void vfunction8(const char *);
+    void FUN_00433F90(Fesl::TxnPacket *);
 };
-} // namespace Physics
+
 typedef struct
 {
     int data[36];
 } Item;
 typedef Fesl::FeslUnknown_00434E40 Vec;
-void FUN_00433800();
-// Copies an item into allocated storage and appends it to the collection.
 
 struct FeslStream
 {
@@ -516,59 +68,46 @@ struct FeslStream
 
 struct FeslHolder
 {
-    int unk0;
+    int pad0;
     FeslStream *stream;
     int FUN_00436AC0(void *buf);
 };
 
 struct FeslBuffer
 {
-    int unk0;
-    unsigned char *unk4;
+    int pad0;
+    unsigned char *data;
     int pad8[256];
-    unsigned unk408;
-    int unk40C;
-    unsigned unk410;
-    int unk414;
+    unsigned capacity;
+    int maxCapacity;
+    unsigned position;
+    int error;
 };
 struct FeslReader
 {
-    int unk0;
-    FeslBuffer *unk4;
+    int pad0;
+    FeslBuffer *buffer;
 };
 __forceinline void ReadValue(FeslBuffer *b, __int64 &value)
 {
-    if (*(volatile unsigned *)&b->unk410 + 2 > b->unk408)
+    if (*(volatile unsigned *)&b->position + 2 > b->capacity)
     {
-        b->unk414 = -1004;
+        b->error = -1004;
         return;
     }
-    unsigned char *data = b->unk4;
-    if (b->unk414 == 0)
+    unsigned char *data = b->data;
+    if (b->error == 0)
     {
-        value = (__int64)data[b->unk410++] << 8;
-        value |= data[b->unk410++];
+        value = (__int64)data[b->position++] << 8;
+        value |= data[b->position++];
     }
 }
-// Reads a big-endian two-byte value from the buffer.
 
-struct FeslUnknown
+struct TextWriter
 {
     void FUN_00436D30(const char *, unsigned int);
     void FUN_00436E40(const char *);
 };
-// Passes a string and its length to the underlying operation.
-
-// Returns true when the object from FUN_0041E260 has virtual type 5 or 4.
-struct FeslObj
-{
-    virtual void v0();
-    virtual void v1();
-    virtual int GetType();
-};
-FeslObj *FUN_0041E260();
-
-// Copies 16 bytes from src into offset +0x48 of self when src is non-null.
 
 struct FeslBlock16
 {
@@ -584,159 +123,115 @@ struct FeslState
     FeslBlock16 data48;
 };
 
-void __cdecl operator delete(void *) throw();
-
-namespace Physics
+template <class Entries>
+static __forceinline void AppendEntriesLoop(Fesl::GroupMap::iterator cursor, Entries *, char *out, int *storage)
 {
-}
-
-#include <stdio.h>
-struct Entry
-{
-    char unk0[0x28];
-    char unk28[0x24];
-    char unk4C[0x28];
-    int unk74;
-    char unk78[12];
-    char unk84;
-    char unk85[3];
-};
-struct Group
-{
-    char unk0[0x50];
-    Entry *unk50;
-    Entry *unk54;
-    char unk58[12];
-};
-struct FeslData
-{
-    char unk0[0xe0];
-    Group *unkE0;
-    Group *unkE4;
-};
-__int64 FUN_00420BC0(short *, unsigned int);
-
-struct FeslItem
-{
-    char pad[0x84];
-    bool flag;
-    char pad2[3];
-};
-struct FeslItemVec
-{
-    int unk0;
-    FeslItem *first;
-    FeslItem *last;
-    FeslItem *cap;
-    __forceinline void CountFlagged(int &n) const
+    typename Entries::iterator entry = cursor->second.entries.begin();
+    typename Entries::iterator endEntry = cursor->second.entries.end();
+    typename Entries::iterator cursorEntry = entry;
+    for (; entry != endEntry; ++entry, ++cursorEntry)
     {
-        for (const FeslItem *it = first; it != last; ++it)
+        if (cursorEntry->second.unk74)
         {
-            if (it->flag)
-                ++n;
+            sprintf((char *)storage, "%s;%s;%d@", cursorEntry->second.key, cursorEntry->second.name,
+                    cursorEntry->second.unk64);
+            strcat(out + 0x80, (char *)storage);
         }
     }
-};
-struct FeslGroup
+}
+
+template <class Entries>
+static __forceinline void CountEntriesLoop(Fesl::GroupMap::const_iterator cursor, const Entries *, int &n)
 {
-    char pad[0x4c];
-    FeslItemVec items;
-    char pad2[0x64 - 0x5c];
-};
-struct FeslOwner
-{
-    char pad[0xe0];
-    FeslGroup *groupsBegin;
-    FeslGroup *groupsEnd;
-    int FUN_00437DC0();
-};
+    typename Entries::const_iterator it = cursor->second.entries.begin();
+    typename Entries::const_iterator end = cursor->second.entries.end();
+    for (; it != end; ++it)
+    {
+        if (it->second.unk74)
+            ++n;
+    }
+}
 
 // From src/ThirdParty_Fesl/0x004341F0_FUN_004341F0.cpp
+// Handles the result of a login request and forwards status notifications.
 // FUNCTION: 0x004341F0
-void Fn::FUN_004341F0(FUN_0041FDE0_context *input, int unused)
+void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
 {
     struct Work
     {
-        Outer data;
-        int tail0, tail1, tail2, tail3;
+        int words[0x510 / sizeof(int)];
     } work;
     unk4B8 = 0;
-    int *state = &target->inner->state;
+    int *state = &static_cast<ConnectionStateMachine *>(dispatcher)->session->settings.mode;
     if (input->GetStatus() == 0)
     {
-        Fesl::LoginReply &msg = *(Fesl::LoginReply *)&work;
-        msg.Fesl::LoginReply::LoginReply(input);
-        Inner *inner = (Inner *volatile &)target->inner;
-        char *dst = inner->unk46C;
+        LoginReply &msg = *reinterpret_cast<LoginReply *>(&work);
+        new (&msg) LoginReply(input);
+        ConnectionSession *inner =
+            (ConnectionSession *volatile &)static_cast<ConnectionStateMachine *>(dispatcher)->session;
+        char *dst = inner->text46C;
         __assume(dst != 0);
         strncpy(dst, msg.encryptedLoginInfo, 1024);
-        FUN_00442580 *service = FUN_0041E250()->f18();
-        service->Set(msg.nuid, ((unsigned *)&msg.userId)[0], ((unsigned *)&msg.userId)[1]);
-        char *dst2 = target->unk134;
+        UserManagerImpl *users = static_cast<UserManagerImpl *>(FUN_0041E250()->GetManager5());
+        users->FUN_00442580(msg.nuid, msg.userId);
+        char *dst2 = static_cast<ConnectionStateMachine *>(dispatcher)->unk134;
         __assume(dst2 != 0);
         strncpy(dst2, msg.lkey, 128);
-        if (!target->flag)
+        if (!static_cast<ConnectionStateMachine *>(dispatcher)->unk12A)
         {
-            if (((Inner *)((char *)state - 0x10))->unk418[0])
+            ConnectionSession *session = reinterpret_cast<ConnectionSession *>(reinterpret_cast<char *>(state) - 0x10);
+            if (session->settings.names.shortText[0])
             {
-                Data data;
-                data.unk0 = 6;
-                data.unk4 = 2;
-                data.unk48 = 0;
-                data.unk4C = 0;
-                data.unk50 = 0;
-                *(char *)&data.unk8 = 0;
-                const char *p = ((Inner *)((char *)state - 0x10))->unk418;
+                ConnectionState12::Activation activation(2);
+                const char *p = session->settings.names.shortText;
                 if (!p)
-                    *(char *)&data.unk54 = 0;
+                    activation.name[0] = 0;
                 else
-                    strncpy((char *)&data.unk54, p, 64);
-                target->Send(12, &data);
-                ((Data *)((char *)&data + 8))->FUN_00431710(0, 0);
+                    strncpy(activation.name, p, 64);
+                dispatcher->EnterState(12, reinterpret_cast<int>(&activation));
                 return;
             }
             if (*state == 0 || *state == 1)
             {
-                Run(-220);
+                FUN_00433F20(-220);
                 return;
             }
         }
-        target->Send(12, 0);
+        dispatcher->EnterState(12, 0);
         return;
     }
     if (input->GetStatus() == 120)
     {
-        Outer &out = *(Outer *)&work;
-        out.FUN_00432150((int)unk14, (int)unk94, (int)unkB4, unk4B4);
-        target->Send(8, &out);
+        LoginActivation &out = *reinterpret_cast<LoginActivation *>(&work);
+        new (&out) LoginActivation(data.text04, data.text84, data.textA4, data.unk4A4);
+        dispatcher->EnterState(8, reinterpret_cast<int>(&out));
         return;
     }
     if (input->GetStatus() == 260)
     {
-        Outer &out = *(Outer *)&work;
-        ((void *(__thiscall *)(char *, int, const char *, unsigned char, int))FUN_004321C0)((char *)&out, 0,
-                                                                                            (const char *)&unk10, 0, 0);
-        target->Send(10, &out);
+        CountryActivation &out = *reinterpret_cast<CountryActivation *>(&work);
+        new (&out) CountryActivation(0, data, false, 0);
+        dispatcher->EnterState(10, reinterpret_cast<int>(&out));
         return;
     }
-    if (!Run(input->GetStatus()))
+    if (!FUN_00433F20(input->GetStatus()))
     {
         if (input->GetStatus() == 21)
         {
-            FUN_00433F90(input);
+            static_cast<LoginStateHelper *>(this)->FUN_00433F90(input);
             return;
         }
-        Target *t = target;
+        ConnectionStateMachine *t = static_cast<ConnectionStateMachine *>(dispatcher);
         unsigned code = input->GetStatus();
         if (code == 160 || code == 163)
             FUN_0041E7E0(0x41434354, 0x45525252, code);
-        int *p = t->GetCallbacks();
-        ((void(__thiscall *)(int *, Callback, int, int, int))FUN_004380E0)(
-            p, (Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::OnAuthFailed), code, 0, 0);
+        ListenerList *p = t->GetListeners();
+        p->FUN_004380E0((ListenerList::Callback3)Fesl::ListenerSlot(&ConnectionListener::OnAuthFailed), code, 0, 0);
     }
 }
 
 // From src/ThirdParty_Fesl/0x00435250_FUN_00435250.cpp
+// Polls connection status and reports connection or error state.
 // FUNCTION: 0x00435250
 Fesl::ConnectionStateMachine::~ConnectionStateMachine()
 {
@@ -764,6 +259,7 @@ Fesl::ConnectionStateMachine::~ConnectionStateMachine()
 }
 
 // From src/ThirdParty_Fesl/0x004359F0_FUN_004359F0.cpp
+// Copies an item into allocated storage and appends it to the collection.
 // FUNCTION: 0x004359F0
 void __fastcall FUN_004359F0(Vec **self, void *, Item *source)
 {
@@ -776,10 +272,15 @@ void __fastcall FUN_004359F0(Vec **self, void *, Item *source)
             *self = p;
             if (p)
             {
-                p->first = 0;
-                p->last = 0;
-                p->end = 0;
-                reinterpret_cast<Physics::MemoryReadStream *>(&p->allocator)->vfunction8("EASTL vector");
+                struct VecInit
+                {
+                    int *first, *last, *end;
+                    eastl::allocator allocator;
+                    __forceinline VecInit() : first(0), last(0), end(0), allocator("EASTL vector")
+                    {
+                    }
+                };
+                new (p) VecInit;
             }
         }
     }
@@ -807,17 +308,19 @@ int FeslHolder::FUN_00436AC0(void *buf)
 }
 
 // From src/ThirdParty_Fesl/0x00436AE0_FUN_00436AE0.cpp
+// Reads a big-endian two-byte value from the buffer.
 // FUNCTION: 0x00436AE0
 void __fastcall FUN_00436AE0(FeslReader *self, void *, unsigned short *out)
 {
     __int64 value = 0;
-    ReadValue(self->unk4, value);
+    ReadValue(self->buffer, value);
     *out = (unsigned short)value;
 }
 
 // From src/ThirdParty_Fesl/0x00436E40_FUN_00436E40.cpp
+// Passes a string and its length to the underlying operation.
 // FUNCTION: 0x00436E40
-void FeslUnknown::FUN_00436E40(const char *s)
+void TextWriter::FUN_00436E40(const char *s)
 {
     if (!s)
     {
@@ -828,18 +331,20 @@ void FeslUnknown::FUN_00436E40(const char *s)
 }
 
 // From src/ThirdParty_Fesl/0x00436E80_FUN_00436E80.cpp
+// Returns true when the object from FUN_0041E260 has virtual type 5 or 4.
 // FUNCTION: 0x00436E80
 bool FUN_00436E80()
 {
     if (FUN_0041E260())
     {
-        if (FUN_0041E260()->GetType() == 5 || FUN_0041E260()->GetType() == 4)
+        if (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4)
             return true;
     }
     return false;
 }
 
 // From src/ThirdParty_Fesl/0x00436EC0_FUN_00436EC0.cpp
+// Copies 16 bytes from src into offset +0x48 of self when src is non-null.
 // FUNCTION: 0x00436EC0
 void __fastcall FUN_00436EC0(FeslState *self, int, const FeslBlock16 *src)
 {
@@ -852,28 +357,18 @@ void __fastcall FUN_00436EC0(FeslState *self, int, const FeslBlock16 *src)
 // From src/ThirdParty_Fesl/0x00437C80_FUN_00437C80.cpp
 // Appends active entries to the output and writes their checksum.
 // FUNCTION: 0x00437C80
-void __fastcall FUN_00437C80(FeslData *self, void *, char *out, unsigned int size)
+void Fesl::AchievementManagerImpl::PrimarySlot18(char *out, unsigned int size)
 {
     int storage[24];
     if (out && size > 0x80)
     {
         out[0x80] = 0;
-        Group *group = self->unkE0;
-        Group *end = self->unkE4;
-        Group *cursor = group;
+        GroupMap::iterator group = groups.begin();
+        GroupMap::iterator end = groups.end();
+        GroupMap::iterator cursor = group;
         for (; group != end; ++group, ++cursor)
         {
-            Entry *entry = cursor->unk50;
-            Entry *endEntry = cursor->unk54;
-            Entry *cursorEntry = entry;
-            for (; entry != endEntry; ++entry, ++cursorEntry)
-            {
-                if (cursorEntry->unk84)
-                {
-                    sprintf((char *)storage, "%s;%s;%d@", cursorEntry->unk4C, cursorEntry->unk28, cursorEntry->unk74);
-                    strcat(out + 0x80, (char *)storage);
-                }
-            }
+            AppendEntriesLoop(cursor, &cursor->second.entries, out, storage);
         }
         __int64 checksum = FUN_00420BC0((short *)(out + 0x80), strlen(out + 0x80));
         sprintf(out, "%d;%I64d", 3, checksum);
@@ -881,14 +376,16 @@ void __fastcall FUN_00437C80(FeslData *self, void *, char *out, unsigned int siz
 }
 
 // From src/ThirdParty_Fesl/0x00437DC0_FUN_00437DC0.cpp
-// Counts flagged items across all groups; returns the byte size needed (0x80 +
-// 0x60 each) or 0.
+// Counts flagged items across all groups; returns the byte size needed (0x80 + 0x60 each) or 0.
 // FUNCTION: 0x00437DC0
-int FeslOwner::FUN_00437DC0()
+int Fesl::AchievementManagerImpl::PrimarySlot1C() const
 {
     int count = 0;
-    for (FeslGroup *g = groupsBegin; g != groupsEnd; ++g)
-        g->items.CountFlagged(count);
+    GroupMap::const_iterator g = groups.begin();
+    GroupMap::const_iterator end = groups.end();
+    GroupMap::const_iterator cursor = g;
+    for (; g != end; ++g, ++cursor)
+        CountEntriesLoop(cursor, &cursor->second.entries, count);
     int size = count * 0x60;
     if (size != 0)
         return size + 0x80;

@@ -111,7 +111,7 @@ FeslUnknown_0041E270 *UserManagerImpl::FUN_00442810(const unsigned *key)
 // FUNCTION: 0x004430B0
 UserManagerImpl::UserManagerImpl(ServiceHubImpl *)
 {
-    FeslUnknown_004425C0 *__restrict entryPool = &entries;
+    FeslUnknown_00442A80 *__restrict entryPool = &entries;
     FeslUnknown_00442B40 *__restrict callbackPool = &callbacks;
     entryPool->FUN_004428E0();
     entryPool->unk04 = false;
@@ -297,8 +297,7 @@ FeslUnknown_0041E270 *UserManagerImpl::vf0C(FeslUnknown_004424B0 *value, __int64
 }
 
 // FUNCTION: 0x00443B00
-FeslUnknown_0041E270 *UserManagerImpl::vf08(FeslUnknown_004424B0 *value, __int64 id, const char *name,
-                                                 __int64 unused)
+FeslUnknown_0041E270 *UserManagerImpl::vf08(FeslUnknown_004424B0 *value, __int64 id, const char *name, __int64 unused)
 {
     if (value->unk10 >= 0x10000)
         return FUN_00443630(value, id, name);
@@ -306,8 +305,7 @@ FeslUnknown_0041E270 *UserManagerImpl::vf08(FeslUnknown_004424B0 *value, __int64
 }
 
 // FUNCTION: 0x00443B40
-FeslUnknown_0041E270 *UserManagerImpl::vf04(FeslUnknown_004424B0 *value, __int64 id, const char *name,
-                                                 float unused)
+FeslUnknown_0041E270 *UserManagerImpl::vf04(FeslUnknown_004424B0 *value, __int64 id, const char *name, float unused)
 {
     if (value->unk10 >= 0x10000)
         return FUN_00443630(value, id, name);

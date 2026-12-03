@@ -5,149 +5,56 @@
 #include "Fesl/FeslUnknown_00437050.h"
 #include "Fesl/FeslUnknown_00442250.h"
 #include <intrin.h>
-
-template <> void eastl::ListBase<Fesl::FeslUnknown_00437050, eastl::allocator>::DoClear();
 #include <string.h>
 #include <new>
 
-void __stdcall FUN_00437C20(int);
+template <> void eastl::ListBase<Fesl::FeslUnknown_00437050, eastl::allocator>::DoClear();
+template <> void eastl::string::RangeInitialize(const char *pBegin, const char *pEnd);
+template <> eastl::string &eastl::string::assign(const char *pBegin, const char *pEnd);
 
-// Initializes the object, its lists, buffer, and registrations.
+typedef Fesl::GroupMap::base_type GroupVector;
+typedef GroupVector::value_type GroupPair;
+typedef eastl::vector_map<eastl::string, Fesl::FeslUnknown_0043C3A0>::base_type EntryVector;
+template <> EntryVector &EntryVector::operator=(const EntryVector &);
 
-struct FeslOwner
+struct GroupPairCopy : GroupPair
 {
-    int pad0[41];
-    int *first;
-    int *last;
-    void FUN_00440240(int value);
+    GroupPairCopy(const GroupPairCopy &other);
+    GroupPairCopy &operator=(const GroupPairCopy &other);
 };
 
-typedef struct
+struct FixedArrayAllocator
 {
-    void *FUN_0041CE80(unsigned, int);
-    void FUN_0041CEC0(void *, int);
-    int unk0;
-    int *unk4;
+    Fesl::ContainerAllocator allocator;
+    int *inlineBuffer;
     __forceinline void release(int *p, int *end)
     {
-        if (p != unk4)
-            FUN_0041CEC0(p, (end - p) * 4);
+        if (p != inlineBuffer)
+            allocator.Free(p, (end - p) * 4);
     }
-} FeslAllocator;
+};
 struct FeslArray
 {
     int *first, *last, *end;
-    FeslAllocator allocator;
+    FixedArrayAllocator allocator;
 };
 __forceinline void backward(int *first, int *last, int *dest)
 {
     int bytes = (char *)last - (char *)first;
     memmove(dest - (last - first), first, bytes);
 }
-// Inserts an element into a growable array.
 
-// A list sentinel; 0x0043A8C0 frees its nodes.
-struct FeslRecordList
+struct TreeDestroyer
 {
-    void FUN_0043A8C0();
-    FeslRecordList *next;
-    FeslRecordList *prev;
+    unsigned pad0;
+    FeslTreeNode sentinel;
+    unsigned count;
+    Fesl::ContainerAllocator allocator;
+    void FUN_004422B0(FeslTreeNode *node);
 };
-struct FeslContainer
-{
-    int pad[33];
-    FeslRecordList list;
-    void Init();
-};
-
-struct FeslGlobal
-{
-    int pad[0x110 / 4];
-    int FUN_00440070(int);
-};
-void *FUN_0041E210(unsigned);
-
-namespace FESL
-{
-class Fesl440Class
-{
-  public:
-    void Destroy();
-    Fesl440Class *Release(unsigned char flags);
-};
-void Free(void *p, int size);
-} // namespace FESL
-
-class PhysicsMemoryReadStream
-{
-  public:
-    int unk0;
-    void vfunction8(const char *data);
-};
-class BufferTail
-{
-  public:
-    void FUN_00440760(const char *data);
-};
-class FeslBuffer
-{
-  public:
-    int unk0, unk4, unk8;
-    PhysicsMemoryReadStream stream;
-    BufferTail tail;
-    FeslBuffer *FUN_00433270(const char *first, const char *last);
-    FeslBuffer *FUN_00440910(const char **data);
-};
-
-struct FeslStorage
-{
-    char *begin;
-    char *end;
-    FeslStorage *FUN_0042A250(char *, char *);
-};
-struct Fesl440Input
-{
-    int unk[16];
-};
-struct Fesl440Owner
-{
-    int unk[15];
-    int unk3C;
-    Fesl440Owner *FUN_0043C190(const Fesl440Input *);
-};
-struct Tail
-{
-    int unk[4];
-    char unk10;
-    Tail *FUN_0043FD80(const Tail *);
-};
-struct Fesl440Record
-{
-    FeslStorage storage;
-    int pad08[2];
-    Fesl440Owner owner;
-    Tail tail;
-    Fesl440Record *FUN_00440950(const Fesl440Record *);
-};
-// Assignment: copies storage, owner data, and trailing fields from another
-// record.
-
-class FeslContext
-{
-  public:
-    void FUN_004422B0(void *node);
-};
-class ContextAt18
-{
-  public:
-    void __thiscall FUN_0041CEC0(void *p, int n);
-};
-// Iteratively walks child links and releases each node.
-
-// Allocates and inserts a new red-black tree node at position, returning an
-// iterator to it.
 
 // From src/ThirdParty_Fesl/0x00440070_FUN_00440070.cpp
+// Initializes the object, its lists, buffer, and registrations.
 // FUNCTION: 0x00440070
 Fesl::AchievementManagerImpl::AchievementManagerImpl(int value)
 {
@@ -157,21 +64,21 @@ Fesl::AchievementManagerImpl::AchievementManagerImpl(int value)
     unk44 = 0;
     error = 0;
     state = 1;
-    DAT_00C1DA20->FUN_004362B0(static_cast<FeslUnknown_0041CC70 *>(this));
-    DAT_00C1D9E4->FUN_0041E2D0(static_cast<FeslUnknown_0041D440 *>(this));
+    DAT_00C1DA20->FUN_004362B0(this);
+    DAT_00C1D9E4->FUN_0041E2D0(this);
 }
 
 // From src/ThirdParty_Fesl/0x00440240_FUN_00440240.cpp
 // FUNCTION: 0x00440240
-void FeslOwner::FUN_00440240(int value)
+void Fesl::AchievementManagerImpl::RemoveListener(AchievementManagerListener *listener)
 {
-    int *p = first;
-    int *end = last;
+    void **p = callbacks.entries.first;
+    void **end = callbacks.entries.last;
     if (p == end)
         return;
     do
     {
-        if (*p == value)
+        if (*p == listener)
         {
             *p = 0;
             return;
@@ -182,12 +89,13 @@ void FeslOwner::FUN_00440240(int value)
 
 // From src/ThirdParty_Fesl/0x00440270_FUN_00440270.cpp
 // FUNCTION: 0x00440270
-void FUN_00440270()
+void Fesl::AchievementManagerImpl::PrimarySlot10()
 {
     FUN_00437C20(0);
 }
 
 // From src/ThirdParty_Fesl/0x00440280_FUN_00440280.cpp
+// Inserts an element into a growable array.
 // FUNCTION: 0x00440280
 void __fastcall FUN_00440280(FeslArray *self, void *, int *pos, int *value)
 {
@@ -211,7 +119,7 @@ void __fastcall FUN_00440280(FeslArray *self, void *, int *pos, int *value)
             capacity = count + count;
         else
             capacity = 1;
-        int *dst = capacity ? (int *)self->allocator.FUN_0041CE80(capacity * 4, 0) : 0;
+        int *dst = capacity ? static_cast<int *>(self->allocator.allocator.Allocate(capacity * 4, 0)) : 0;
         int n = (char *)pos - (char *)self->first;
         int *p = (int *)memmove(dst, self->first, n) + (n >> 2);
         if (p)
@@ -228,12 +136,9 @@ void __fastcall FUN_00440280(FeslArray *self, void *, int *pos, int *value)
 
 // From src/ThirdParty_Fesl/0x00440410_FUN_00440410.cpp
 // FUNCTION: 0x00440410
-void FeslContainer::Init()
+void Fesl::AchievementManagerImpl::PrimarySlot44()
 {
-    FeslRecordList *p = &list;
-    p->FUN_0043A8C0();
-    p->next = p;
-    p->prev = p;
+    ownedGrants.values.clear();
 }
 
 // From src/ThirdParty_Fesl/0x004405D0_FUN_004405D0.cpp
@@ -252,48 +157,36 @@ Fesl::AchievementManagerImpl *FUN_004405D0(int param)
 
 // From src/ThirdParty_Fesl/0x00440910_FUN_00440910.cpp
 // FUNCTION: 0x00440910
-FeslBuffer *FeslBuffer::FUN_00440910(const char **data)
+GroupPairCopy::GroupPairCopy(const GroupPairCopy &other) : GroupPair(other.first, other.second)
 {
-    unk0 = 0;
-    unk4 = 0;
-    unk8 = 0;
-    stream.vfunction8((const char *)(data + 3));
-    FUN_00433270(data[0], data[1]);
-    tail.FUN_00440760((const char *)(data + 4));
-    return this;
 }
 
 // From src/ThirdParty_Fesl/0x00440950_FUN_00440950.cpp
+// Assignment: copies storage, owner data, and trailing fields from another record.
 // FUNCTION: 0x00440950
-Fesl440Record *Fesl440Record::FUN_00440950(const Fesl440Record *other)
+GroupPairCopy &GroupPairCopy::operator=(const GroupPairCopy &other)
 {
-    if (other != this)
-        storage.FUN_0042A250(other->storage.begin, other->storage.end);
-    const Fesl440Owner *s = &other->owner;
-    Fesl440Owner *d = &owner;
-    d->FUN_0043C190((const Fesl440Input *)s);
-    d->unk3C = s->unk3C;
-    const Tail *st = (const Tail *)(s + 1);
-    Tail *dt = (Tail *)(d + 1);
-    dt->FUN_0043FD80(st);
-    dt->unk10 = st->unk10;
-    return this;
+    first = other.first;
+    second = other.second;
+    return *this;
 }
 
 // From src/ThirdParty_Fesl/0x004422B0_FUN_004422B0.cpp
+// Iteratively walks child links and releases each node.
 // FUNCTION: 0x004422B0
-void FeslContext::FUN_004422B0(void *node)
+void TreeDestroyer::FUN_004422B0(FeslTreeNode *node)
 {
     while (node != 0)
     {
-        FUN_004422B0(*(void **)node);
-        void *next = *((void **)node + 1);
-        ((ContextAt18 *)((char *)this + 0x18))->FUN_0041CEC0(node, 0x14);
+        FUN_004422B0(node->mpNodeRight);
+        FeslTreeNode *next = node->mpNodeLeft;
+        allocator.Free(node, 0x14);
         node = next;
     }
 }
 
 // From src/ThirdParty_Fesl/0x00442370_FUN_00442370.cpp
+// Allocates and inserts a new red-black tree node at position, returning an iterator to it.
 // FUNCTION: 0x00442370
 Fesl::FeslUnknown_00442250::Iterator Fesl::FeslUnknown_00442250::FUN_00442370(FeslTreeNode *parent,
                                                                               const FeslUnknown_004424B0 &key,

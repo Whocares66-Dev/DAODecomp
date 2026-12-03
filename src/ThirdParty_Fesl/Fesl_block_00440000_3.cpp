@@ -8,13 +8,10 @@
 #include <new>
 #include "Stub.h"
 #include <string.h>
-#include "Physics/IPhysicsTriggerReport.h"
 #include "Fesl/AccountService.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/UserManagerImpl.h"
-
-typedef void(__thiscall *FeslVirtualMethod)(void *, int, int, int, int);
 
 template <> void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<Fesl::FeslUnknown_00437050, eastl::allocator>::DoClear();
@@ -28,70 +25,38 @@ template <>
 eastl::vector<eastl::pair<eastl::string, Fesl::FeslUnknown_0043C3A0>, eastl::allocator> &eastl::
     vector<eastl::pair<eastl::string, Fesl::FeslUnknown_0043C3A0>, eastl::allocator>::operator=(
         const eastl::vector<eastl::pair<eastl::string, Fesl::FeslUnknown_0043C3A0>, eastl::allocator> &x);
+template <> eastl::string &eastl::string::assign(const char *pBegin, const char *pEnd);
 
-void __stdcall FUN_0041CEC0(void *, int);
+typedef Fesl::GroupMap::value_type GroupEntry;
 
 #pragma intrinsic(_ReadWriteBarrier)
-// Copies the base and the embedded vector map.
-
-struct FeslStorage
-{
-    char *begin;
-    char *end;
-    FeslStorage *FUN_0042A250(char *, char *);
-};
-struct Tail
-{
-    char pad[0x10];
-    void FUN_0043FD80(const int *);
-};
-
-// Inserts a value into an ordered tree if it is absent.
-
-// Copies a string into the object and stores two values.
-
-// Searches the linked items for a matching nonzero key.
-
-void __cdecl operator delete(void *) throw();
-
-namespace Physics
-{
-}
 
 struct Copy36
 {
     int values[9];
 };
 #pragma pack(push, 1)
-typedef struct
+struct UserRecordCopy
 {
-    int unk0;
-    char unk4[128];
-    int unk84;
-    int unk88, unk8C, unk90, unk94, unk98;
-    char unk9C[12];
-    unsigned char unkA8;
+    int vtable;
+    char name[128];
+    int reserved84;
+    int idLo, idHi, value90, value94, value98;
+    char extra9C[12];
+    unsigned char flagA8;
     char padA9[7];
-    int unkB0, unkB4;
-    char unkB8;
-    Copy36 unkB9;
-    unsigned char unkDD;
+    int masterIdLo, masterIdHi;
+    char flagB8;
+    Copy36 payload;
+    unsigned char active;
     void *FUN_00442970(const void *source);
-} Data;
+};
 #pragma pack(pop)
-// Copies the populated fields of an object.
-
-extern void *__fastcall FUN_00420DC0(int *, void *, unsigned);
-extern int DAT_00AE59C0;
-extern int DAT_00AE59B0;
-// Allocates a block of nodes and links them into a free list.
-
-// Forwards three arguments to virtual slot 0x34 with a zero third argument.
 
 struct FeslValue
 {
-    int unk0, unk4;
-    __int64 unk8, unk10;
+    int a, b;
+    __int64 c, d;
 };
 struct FeslOwnerLink;
 struct FeslInsertResult
@@ -101,9 +66,9 @@ struct FeslInsertResult
 };
 struct FeslTree
 {
-    int unk0;
+    int pad0;
     FeslOwnerLink *head;
-    FeslOwnerLink **FUN_00442250(FeslOwnerLink **, FeslValue *);
+    FeslOwnerLink **Find(FeslOwnerLink **, FeslValue *);
 };
 struct FeslBufferOwner
 {
@@ -118,15 +83,21 @@ struct FeslOwnerLink
     virtual FeslBufferOwner *f1();
     FeslOwnerLink *next;
 };
-struct OwnerSet
+struct KeyTreeNode;
+struct KeyInsertResult
 {
-    void FUN_00442F90(FeslInsertResult *out, FeslBufferOwner **key, int unused);
+    KeyTreeNode *node;
+    bool inserted;
+};
+struct KeyTree
+{
+    void Insert(KeyInsertResult *out, unsigned *key, int unused);
 };
 struct FeslOwnerList
 {
     int pad[6];
     FeslOwnerLink *head;
-    void FUN_004435B0(FeslValue *value, OwnerSet *set);
+    void FUN_004435B0(FeslValue *value, KeyTree *set);
 };
 
 ServiceHubImpl *FUN_0041E250();
@@ -139,14 +110,15 @@ struct UserNamePair
 // FUNCTION: 0x00440450
 Fesl::AchievementManagerImpl::~AchievementManagerImpl()
 {
-    DAT_00C1D9E4->RemoveListener(static_cast<FeslUnknown_0041D440 *>(this));
-    DAT_00C1DA20->FUN_00433310(static_cast<FeslUnknown_0041CC70 *>(this));
+    DAT_00C1D9E4->RemoveListener(this);
+    DAT_00C1DA20->FUN_00433310(this);
     lastStatus = 0;
     unk3C = 0;
     unk40 = 0;
 }
 
 // From src/ThirdParty_Fesl/0x00440760_FUN_00440760.cpp
+// Copies the base and the embedded vector map.
 // FUNCTION: 0x00440760
 Fesl::FeslUnknown_0043C330::FeslUnknown_0043C330(const FeslUnknown_0043C330 &other) : FeslUnknown_00439950(other)
 {
@@ -155,59 +127,40 @@ Fesl::FeslUnknown_0043C330::FeslUnknown_0043C330(const FeslUnknown_0043C330 &oth
 }
 
 // From src/ThirdParty_Fesl/0x00440AD0_FUN_00440AD0.cpp
-// FUNCTION: 0x00440AD0
-int *FUN_00440AD0(int *a, int *b, int *c)
-{
-    if (b != a)
-    {
-        int *q = c + 0x13;
-        int *p = b + 0x13;
-        do
-        {
-            b = b + -0x19;
-            c = c + -0x19;
-            p = p + -0x19;
-            q = q + -0x19;
-            if (b != c)
-                ((FeslStorage *)c)->FUN_0042A250((char *)*b, (char *)p[-0x12]);
-            ((Fesl::FeslUnknown_00439950 *)(q - 0xf))->operator=(*(const Fesl::FeslUnknown_00439950 *)(p - 0xf));
-            q[0] = p[0];
-            ((Tail *)(q + 1))->FUN_0043FD80(p + 1);
-            *((char *)q + 0x14) = *((char *)p + 0x14);
-        } while (b != a);
-    }
-    return c;
-}
+// FUNCTION: 0x00440AD0 eastl::copy_backward_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::FeslUnknown_0043C330> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::FeslUnknown_0043C330> *>
+template GroupEntry *eastl::copy_backward_impl<false, std::random_access_iterator_tag>::do_copy<
+    GroupEntry *, GroupEntry *>(GroupEntry *, GroupEntry *, GroupEntry *);
 
 // From src/ThirdParty_Fesl/0x00442970_FUN_00442970.cpp
+// Copies the populated fields of an object.
 // FUNCTION: 0x00442970
-void *Data::FUN_00442970(const void *source)
+void *UserRecordCopy::FUN_00442970(const void *source)
 {
-    Data *dst = this;
-    const Data *src = (const Data *)source;
+    UserRecordCopy *dst = this;
+    const UserRecordCopy *src = (const UserRecordCopy *)source;
     for (int i = 0; i < 128; ++i)
-        dst->unk4[i] = src->unk4[i];
-    dst->unk88 = src->unk88;
-    dst->unk8C = src->unk8C;
-    dst->unk90 = src->unk90;
-    dst->unk94 = src->unk94;
-    dst->unk98 = src->unk98;
+        dst->name[i] = src->name[i];
+    dst->idLo = src->idLo;
+    dst->idHi = src->idHi;
+    dst->value90 = src->value90;
+    dst->value94 = src->value94;
+    dst->value98 = src->value98;
     for (int j = 0; j < 12; ++j)
-        dst->unk9C[j] = src->unk9C[j];
-    dst->unkA8 = src->unkA8;
-    dst->unkB0 = src->unkB0;
-    dst->unkB4 = src->unkB4;
-    dst->unkB8 = src->unkB8;
+        dst->extra9C[j] = src->extra9C[j];
+    dst->flagA8 = src->flagA8;
+    dst->masterIdLo = src->masterIdLo;
+    dst->masterIdHi = src->masterIdHi;
+    dst->flagB8 = src->flagB8;
 
-    dst->unkB9 = src->unkB9;
-    dst->unkDD = src->unkDD;
+    dst->payload = src->payload;
+    dst->active = src->active;
     return dst;
 }
 
 // From src/ThirdParty_Fesl/0x004435B0_FUN_004435B0.cpp
 // Adds every listed owner whose tree holds the value to the given set.
 // FUNCTION: 0x004435B0
-void FeslOwnerList::FUN_004435B0(FeslValue *value, OwnerSet *set)
+void FeslOwnerList::FUN_004435B0(FeslValue *value, KeyTree *set)
 {
     if (!value)
         return;
@@ -225,14 +178,14 @@ void FeslOwnerList::FUN_004435B0(FeslValue *value, OwnerSet *set)
             }
             FeslOwnerLink *it;
             FeslTree *tree = &entry->tree;
-            tree->FUN_00442250(&it, value);
+            tree->Find(&it, value);
             if (it != (FeslOwnerLink *)&tree->head)
             {
                 unsigned flag;
                 *(bool *)&flag = false;
-                FeslInsertResult result;
-                FeslBufferOwner *e = entry;
-                set->FUN_00442F90(&result, &e, flag);
+                KeyInsertResult result;
+                unsigned e = reinterpret_cast<unsigned>(entry);
+                set->Insert(&result, &e, flag);
             }
         } while (node);
     }

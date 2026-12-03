@@ -3,193 +3,123 @@
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/AchievementManagerListener.h"
 #include "Fesl/AchievementManagerImpl.h"
+#include "Fesl/TitleParametersImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/FeslDateTime.h"
-#include "Fesl/FeslUnknown_004384C0.h"
-#include <intrin.h>
-
-struct FeslNode;
-
-struct FeslList
-{
-    int unk0;
-    FeslNode *unk4;
-    FeslNode *unk8;
-    FeslNode *unkC;
-    FeslNode *unk10;
-};
-
-void __fastcall FUN_0041F450(FeslList *list);
-
-struct FeslU08Receiver
-{
-    FeslList list;
-    void FUN_004241F0();
-};
-
-struct FeslObject
-{
-    void FUN_0041F070();
-};
-
-struct Block1
-{
-    virtual void v0(int);
-    virtual void v4();
-    virtual void v8(int);
-
-    int unk4, unk8, unkC;
-    char pad10[0x20];
-    char unk30;
-    char pad31[0x27];
-    char unk58;
-    char pad59[0x1f];
-    char unk78;
-    char pad79[9];
-    char unk82;
-};
-
-struct Block2
-{
-    virtual void v0(int);
-    virtual void v4();
-    virtual void v8();
-    virtual void vC();
-    virtual void v10(int);
-
-    int unk4, unk8, unkC;
-    char pad10[0x20];
-    char unk30;
-    char pad31[0x1f];
-    char unk50;
-    char pad51[0x3f];
-    char unk90;
-    char pad91[0x3f];
-    char unkD0;
-    char padD1[0x3f];
-    char unk110;
-    char pad111[0xb];
-};
-
-struct Block3
-{
-    virtual void v0();
-    virtual void v4();
-    virtual void v8();
-    virtual void vC(int, int);
-
-    int unk4, unk8, unkC, unk10, unk14, unk18;
-    char pad1C[0x10];
-    int unk2C, unk30;
-};
-
-struct FeslState
-{
-    int unk0;
-    Block1 unk4;
-    Block2 unk88;
-    Block3 unk1A4;
-    FeslU08Receiver receiver;
-    int unk1EC, unk1F0, unk1F4, unk1F8;
-    volatile unsigned unk1FC, unk200;
-    int unk204, unk208, unk20C, unk210, unk214, unk218;
-    FeslObject unk21C;
-
-    void FUN_0042E1F0(int a, int b, int c, int d, int e);
-};
-
-// Configures the FESL components, resets the receiver's lists and sets the
-// default flags.
-// From src/ThirdParty_Fesl/0x0042E1F0_FUN_0042E1F0.cpp
-// FUNCTION: 0x0042E1F0
-void FeslState::FUN_0042E1F0(int a, int b, int c, int d, int e)
-{
-    Block1 &first = unk4;
-    first.v0(b);
-    first.v8(a);
-    first.unk4 = 0;
-    first.unk58 = 0;
-    first.unk30 = 0;
-    first.unk78 = 0;
-    first.unkC = 0;
-    first.unk82 = 1;
-    first.unk8 = 0;
-
-    Block2 &second = unk88;
-    second.unk4 = d;
-    second.unk110 = 0;
-    second.v0(c);
-    second.unk30 = 0;
-    second.v10(e);
-    second.unk50 = 0;
-    second.unk90 = 0;
-    second.unkD0 = 0;
-    second.unk8 = 0;
-    second.unkC = 0;
-
-    Block3 &third = unk1A4;
-    third.unk4 = 0;
-    third.vC(1, 3);
-    third.unkC = 0x1fa0;
-    third.unk14 = 0x80;
-    third.unk10 = 0x400;
-    third.unk18 = 0;
-    third.unk2C = 4;
-    third.unk30 = 0;
-
-    FUN_0041F450(&receiver.list);
-    receiver.FUN_004241F0();
-    unk1F0 = 0;
-    unk1F4 = 0;
-    unk1FC = 0;
-    unk1FC &= ~1u;
-    unk1FC &= ~2u;
-    unk1FC |= 4;
-    unk1FC &= ~8u;
-
-    unk200 = 0;
-    _ReadWriteBarrier();
-    unk200 |= 1;
-    unk200 |= 2;
-    unk200 |= 4;
-    unk200 |= 8;
-
-    unk20C = 0;
-    unk208 = 0;
-    unk214 = 0;
-    unk210 = 0;
-    unk218 = 1;
-    _ReadWriteBarrier();
-    unk21C.FUN_0041F070();
-}
-
-#include <string.h>
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/AchievementRecord.h"
 #include "Fesl/NextChunkReader.h"
 #include "Fesl/AchievementRecordReader.h"
+#include <intrin.h>
+#include <string.h>
 
-namespace Physics
+struct FrameworkParamsFields
 {
-struct FeslU08MemoryReadStream
-{
-    FeslU08MemoryReadStream *vfunction8(const char *) throw();
-    void *FUN_0041CE80(unsigned, int) throw();
+    virtual void v0();
+    virtual void v4();
+    virtual void v8();
+    virtual void SetPS3SysutilCallback(bool, int);
+    unsigned options;
+    int ps3SysutilCallbackSlot;
+    int packetFragmentationSize;
+    int maxTelemetryEvents;
+    int maxDefaultSimultaneousTxnCount;
+    int extra;
+    char pad1C[0x10];
+    int maxActiveNpIdLookups;
+    int npIdLookupThreadPriority;
 };
-} // namespace Physics
-struct List
+
+struct AssociationParamsFields
 {
-    List *next;
-    List *prev;
-    Physics::FeslU08MemoryReadStream allocator;
-    __forceinline List() throw()
-    {
-        memset(&next, 0, 8);
-        allocator.vfunction8("EASTL list");
-        next = this;
-        prev = next;
-    }
+    void *vtable;
+    volatile unsigned flagsA;
+    volatile unsigned flagsB;
 };
+
+struct ClubParamsFields
+{
+    void *vtable;
+    char **clubAttributes;
+    unsigned clubAttributeCount;
+    char **clubMemberAttributes;
+    unsigned clubMemberAttributeCount;
+    int maxMyClubCount;
+};
+
+struct TitleParametersHelper : Fesl::TitleParametersImpl
+{
+    void FUN_0042E1F0(const char *sku, const char *version, const char *clientString, int port, int environment);
+};
+
+// Configures the FESL components, resets the receiver's lists and sets the default flags.
+// From src/ThirdParty_Fesl/0x0042E1F0_FUN_0042E1F0.cpp
+// FUNCTION: 0x0042E1F0
+void TitleParametersHelper::FUN_0042E1F0(const char *sku, const char *version, const char *clientString, int port,
+                                         int environment)
+{
+    Fesl::TitleInfoImpl &first = titleInfo;
+    first.SetClientVersion(version);
+    first.SetSKU(sku);
+    first.xb360TitleId = 0;
+    first.ps3TitleId[0] = 0;
+    first.ps3Spid[0] = 0;
+    first.ps3CommunicationId[0] = 0;
+    first.ps3ContentMinimumAge = 0;
+    first.xb360MultiSessionsCheck = true;
+    first.platformOverride = 0;
+
+    Fesl::ServerInfoImpl &second = serverInfo;
+    second.feslPort = port;
+    second.sslDisabled = false;
+    second.SetClientString(clientString);
+    second.unk30[0] = 0;
+    second.SetEnvironment(environment);
+    second.feslHostOverride[0] = 0;
+    second.messengerHostOverride[0] = 0;
+    second.theaterHostOverride[0] = 0;
+    second.messengerPortOverride = 0;
+    second.theaterPortOverride = 0;
+
+    FrameworkParamsFields &third = *reinterpret_cast<FrameworkParamsFields *>(&frameworkParameters);
+    third.options = 0;
+    third.SetPS3SysutilCallback(true, 3);
+    third.packetFragmentationSize = 0x1fa0;
+    third.maxDefaultSimultaneousTxnCount = 0x80;
+    third.maxTelemetryEvents = 0x400;
+    third.extra = 0;
+    third.maxActiveNpIdLookups = 4;
+    third.npIdLookupThreadPriority = 0;
+
+    registrar.FUN_0041F450();
+    registrar.FUN_004241F0();
+    achievementManagerParameters.offlineAwardIds = 0;
+    achievementManagerParameters.offlineAwardIdCount = 0;
+
+    AssociationParamsFields &assoc = *reinterpret_cast<AssociationParamsFields *>(&associationManagerParameters);
+    assoc.flagsA = 0;
+    assoc.flagsA &= ~1u;
+    assoc.flagsA &= ~2u;
+    assoc.flagsA |= 4;
+    assoc.flagsA &= ~8u;
+
+    assoc.flagsB = 0;
+    _ReadWriteBarrier();
+    assoc.flagsB |= 1;
+    assoc.flagsB |= 2;
+    assoc.flagsB |= 4;
+    assoc.flagsB |= 8;
+
+    ClubParamsFields &club = *reinterpret_cast<ClubParamsFields *>(&clubManagerParameters);
+    club.clubAttributeCount = 0;
+    club.clubAttributes = 0;
+    club.clubMemberAttributeCount = 0;
+    club.clubMemberAttributes = 0;
+    club.maxMyClubCount = 1;
+    _ReadWriteBarrier();
+    gameManagerParameters.FUN_0041F070();
+}
+
 // The award's default constructor as the achievement units expand it.
 __forceinline Fesl::FeslUnknown_00436F30::FeslUnknown_00436F30()
 {
@@ -197,68 +127,18 @@ __forceinline Fesl::FeslUnknown_00436F30::FeslUnknown_00436F30()
     name[0] = 0;
     count = 0;
 }
-struct FeslU08Node
+
+int FUN_0041E7B0(int type, int key, const char *text);
+
+struct AchievementManagerCallbacks : Fesl::AchievementManagerImpl
 {
-    FeslU08Node *next;
-    FeslU08Node *prev;
-    Fesl::FeslUnknown_00436F30 value;
+    void FUN_0043BBD0(Fesl::TxnPacket *owner, int unused);
 };
-struct FeslLookup
-{
-    char pad[0x54];
-    void *FUN_00439AD0(const char *);
-};
-struct FeslU08Entry
-{
-    int pad[4];
-    FeslLookup lookup;
-};
-struct Service
-{
-    virtual void f00();
-    virtual int Ready();
-};
-typedef void(__thiscall *Callback)(void *, int);
-struct Callbacks
-{
-    void FUN_00438090(Callback, int);
-};
-struct Manager
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0C();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1C();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2C();
-    virtual void f30();
-    virtual void f34();
-    virtual void f38();
-    virtual Fesl::AchievementManagerImpl *GetErrors();
-};
-int FUN_0041E7B0(int, int, int);
-struct FeslU08OnlineFeatures
-{
-    int pad[0x80 / 4];
-    Service service;
-    List list;
-    int pad90[4];
-    Callbacks callbacks;
-    int padA4[15];
-    FeslU08Entry *begin;
-    FeslU08Entry *end;
-    void FUN_0043BBD0(Fesl::TxnPacket *, int);
-};
+
 // Copies response achievements into the pending list and queues completion.
 // From src/ThirdParty_Fesl/0x0043BBD0_FUN_0043BBD0.cpp
 // FUNCTION: 0x0043BBD0
-void FeslU08OnlineFeatures::FUN_0043BBD0(Fesl::TxnPacket *owner, int unused)
+void AchievementManagerCallbacks::FUN_0043BBD0(Fesl::TxnPacket *owner, int unused)
 {
     if (!owner->HasError())
     {
@@ -270,14 +150,14 @@ void FeslU08OnlineFeatures::FUN_0043BBD0(Fesl::TxnPacket *owner, int unused)
         {
             Fesl::FeslUnknown_00436F30 record;
             strncpy(record.name, achievement.name, 32);
-            FeslU08Entry *p = begin;
-            FeslU08Entry *last = end;
+            Fesl::GroupMap::iterator p = groups.begin();
+            Fesl::GroupMap::iterator last = groups.end();
             for (; p != last; ++p)
             {
-                void *found = p->lookup.FUN_00439AD0(achievement.name);
+                void *found = p->second.FUN_00439AD0(achievement.name);
                 if (found)
                 {
-                    const char *name = (const char *)found + 0x18;
+                    const char *name = reinterpret_cast<const char *>(found) + 0x18;
                     if (name == 0)
                         record.key[0] = 0;
                     else
@@ -285,29 +165,24 @@ void FeslU08OnlineFeatures::FUN_0043BBD0(Fesl::TxnPacket *owner, int unused)
                     record.count = achievement.count;
                     record.owner = achievement.owner;
                     record.date = achievement.date;
-                    List *head = &list;
-                    FeslU08Node *n = (FeslU08Node *)head->allocator.FUN_0041CE80(0x80, 0);
-                    if (&n->value)
-                        n->value.Fesl::FeslUnknown_00436F30::FeslUnknown_00436F30(record);
-                    n->next = (FeslU08Node *)head;
-                    n->prev = (FeslU08Node *)head->prev;
-                    head->prev->next = (List *)n;
-                    head->prev = (List *)n;
+                    ownedGrants.values.push_back(record);
                     break;
                 }
             }
         }
-        if (!service.Ready())
+        if (!ownedGrants.Count())
             FUN_0041E7B0(0x41434849, 0x45564e5a, 0);
-        Fesl::AchievementManagerImpl *errors = reinterpret_cast<Manager *>(DAT_00C1D9E4)->GetErrors();
-        callbacks.FUN_00438090((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved),
-                               errors->FUN_00437650(0));
+        Fesl::AchievementManagerImpl *errors = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+        callbacks.FUN_00438090(
+            (Fesl::ListenerList::Callback1)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved),
+            errors->FUN_00437650(0));
     }
     else
     {
         int code = owner->GetStatus();
-        Fesl::AchievementManagerImpl *errors = reinterpret_cast<Manager *>(DAT_00C1D9E4)->GetErrors();
-        callbacks.FUN_00438090((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved),
-                               errors->FUN_00437650(code));
+        Fesl::AchievementManagerImpl *errors = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+        callbacks.FUN_00438090(
+            (Fesl::ListenerList::Callback1)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved),
+            errors->FUN_00437650(code));
     }
 }

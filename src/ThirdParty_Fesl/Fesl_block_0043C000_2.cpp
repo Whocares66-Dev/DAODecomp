@@ -4,217 +4,59 @@
 #include "Fesl/AchievementManagerListener.h"
 #include "Fesl/ListenerList.h"
 #include "Fesl/AchievementManagerImpl.h"
+#include "Fesl/AchievementService.h"
+#include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/FeslUnknown_0043C330.h"
 #include "Fesl/TxnPacket.h"
+#include "TransactorImpl.h"
 #include <string.h>
 #include <intrin.h>
 
-typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
+typedef eastl::vector_map<eastl::string, eastl::string> AttributeMap;
+typedef AttributeMap::base_type AttributeVector;
+typedef eastl::pair<eastl::string, eastl::string> AttributePair;
+template <> void eastl::string::RangeInitialize(const char *, const char *);
+template <> AttributePair::pair(const eastl::string &, const eastl::string &);
+template <> AttributeMap::insert_return_type AttributeMap::insert(const AttributePair &);
 template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
+
 typedef eastl::vector_map<eastl::string, Fesl::FeslUnknown_0043C3A0>::base_type EntryVector;
+typedef EntryVector::value_type EntryPair;
 template <> void EntryVector::DoDestroyValues(EntryVector::pointer, EntryVector::pointer);
+template <> template <> EntryPair *EntryVector::DoRealloc(EntryVector::size_type, EntryPair *, EntryPair *);
+template <>
+template <>
+EntryPair *eastl::copy_impl<false, std::random_access_iterator_tag>::do_copy(EntryPair *, EntryPair *, EntryPair *);
+template <>
+eastl::generic_iterator<EntryPair *, void> eastl::uninitialized_copy_impl(eastl::generic_iterator<EntryPair *, void>,
+                                                                          eastl::generic_iterator<EntryPair *, void>,
+                                                                          eastl::generic_iterator<EntryPair *, void>,
+                                                                          eastl::false_type);
+
 __forceinline Fesl::FeslUnknown_00439950::~FeslUnknown_00439950()
 {
 }
 
-void __stdcall FUN_0041CEC0(void *, int);
-// The allocator call sites supply their context in ecx; the shared stdcall
-// deallocator ignores it. Keep the actual free-function declaration and adapt
-// its call ABI explicitly.
-namespace Physics
-{
-struct Fesl43C2MemoryReadStream
-{
-    Fesl43C2MemoryReadStream *vfunction8(const void *);
-    __forceinline void Release(void *p, int n)
-    {
-        typedef void(__thiscall * Deallocate)(Fesl43C2MemoryReadStream *, void *, int);
-        ((Deallocate)&FUN_0041CEC0)(this, p, n);
-    }
-};
-} // namespace Physics
-struct FeslBuffer
-{
-    char *begin, *current, *end;
-    Physics::Fesl43C2MemoryReadStream alloc;
-    void FUN_00433270(const char *, const char *);
-};
-struct Range;
-struct Fesl43C2Obj
-{
-    FeslBuffer a, b;
-    Fesl43C2Obj *FUN_00438D90(int *, int *);
-};
-struct Fesl43C2Pair
-{
-    void *first;
-    bool second;
-};
-struct Fesl43C2ObjA
-{
-    Fesl43C2Pair FUN_0043BFD0(const Range *);
-};
-struct Fesl43C2ObjB
-{
-    int unk0;
-    Fesl43C2ObjA tree;
-    void FUN_0043C1F0(const char *, const char *);
-};
-__forceinline void cleanup(FeslBuffer &f)
-{
-    int n = f.end - f.begin;
-    if (n > 1 && f.begin)
-        f.alloc.Release(f.begin, n);
-}
-// Builds a pair of strings and inserts it into the collection.
-
-// Copies the object and its embedded date and time.
-
 #pragma pointers_to_members(full_generality, multiple_inheritance)
-struct List
-{
-    List *next;
-    List *prev;
-    void FUN_0043A8C0();
-};
-struct Fesl43C2OnlineFeatures;
-typedef void (Fesl43C2OnlineFeatures::*MemberCallback)(void *, int);
-struct Fesl43C2ClassA
-{
-    void FUN_00433700(Fesl::TxnPacket *, Fesl43C2OnlineFeatures *, MemberCallback, int, int);
-};
-struct Service
-{
-    virtual Fesl43C2ClassA *request();
-    virtual void unk4();
-    virtual void unk8();
-    virtual void build(Fesl::TxnPacket *, int, int, int, int, int);
-};
-struct Manager
-{
-    virtual void v00();
-    virtual void v04();
-    virtual void v08();
-    virtual void v0c();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1c();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2c();
-    virtual void v30();
-    virtual void v34();
-    virtual void v38();
-    virtual Fesl::AchievementManagerImpl *errors();
-    virtual void v40();
-    virtual void v44();
-    virtual void v48();
-    virtual void v4c();
-    virtual void v50();
-    virtual void v54();
-    virtual void v58();
-    virtual void v5c();
-    virtual Service *service();
-};
-struct Fesl43C2State
-{
-    virtual void v0();
-    virtual void v4();
-    virtual int status();
-};
-extern Fesl43C2State *FUN_0041E260();
-typedef void(__thiscall *Callback)(void *, int);
-struct Fesl43C2OnlineFeatures
-{
-    char pad0[0x84];
-    List list;
-    char pad8c[0x14];
-    Fesl::ListenerList callbacks;
-    void FUN_0043BBD0(void *, int);
-    void FUN_0043C840(int, int, int, int);
-};
-// Clears the pending list and dispatches an online request or an error
-// callback.
 
-// Releases the two embedded collections and resets their vtables.
-
-struct FeslObject
+struct AchievementManagerCallbacks : Fesl::AchievementManagerImpl
 {
-    virtual void slot0();
-    virtual int count();
-    virtual int lookup(const char *);
-};
-struct FeslContext
-{
-    char pad[0x60];
-    FeslObject object;
+    void FUN_0043BBD0(Fesl::TxnPacket *, int);
     void FUN_0043FB30();
-    int FUN_0043FD30(const char *);
 };
-// Looks up a nonempty string, initializing the object if needed.
-
-struct FeslRecord
-{
-    int data[34];
-};
-
-struct FeslAllocator
-{
-    void FUN_0041CEC0(void *storage, int bytes);
-};
-
-FeslRecord *FUN_0043CBE0(FeslRecord *first, FeslRecord *last, FeslRecord *dest);
-FeslRecord **FUN_0043CB70(FeslRecord **out, FeslRecord *first, FeslRecord *last, FeslRecord *dest, FeslRecord *tag);
-
-namespace eastl
-{
-template <class T, class Allocator> struct Fesl43C2Vector
-{
-    T *first;
-    T *last;
-    T *capacityEnd;
-    Allocator allocator;
-
-    T *FUN_0043F290(unsigned count, T *first, T *last);
-    void FUN_0043B2C0(T *first, T *last);
-    Fesl43C2Vector &FUN_0043FD80(const Fesl43C2Vector &other);
-};
-} // namespace eastl
-
-typedef eastl::Fesl43C2Vector<FeslRecord, FeslAllocator> RecordVector;
-
-// Copy-assigns the records, reusing the existing allocation when they fit.
 
 // From src/ThirdParty_Fesl/0x0043C1F0_FUN_0043C1F0.cpp
+// Builds a pair of strings and inserts it into the collection.
 // FUNCTION: 0x0043C1F0
-void Fesl43C2ObjB::FUN_0043C1F0(const char *a, const char *b)
+void Fesl::FeslUnknown_00439950::FUN_0043C1F0(const char *a, const char *b)
 {
-    Physics::Fesl43C2MemoryReadStream x;
-    Physics::Fesl43C2MemoryReadStream *xp = x.vfunction8("EASTL basic_string");
-    FeslBuffer first;
-    first.begin = 0;
-    first.current = 0;
-    first.end = 0;
-    first.alloc.vfunction8(xp);
-    first.FUN_00433270(a, a + strlen(a));
-    Physics::Fesl43C2MemoryReadStream *yp = ((Physics::Fesl43C2MemoryReadStream *)&a)->vfunction8("EASTL basic_string");
-    FeslBuffer second;
-    second.begin = 0;
-    second.current = 0;
-    second.end = 0;
-    second.alloc.vfunction8(yp);
-    second.FUN_00433270(b, b + strlen(b));
-    Fesl43C2Obj pair;
-    tree.FUN_0043BFD0((Range *)pair.FUN_00438D90((int *)&first, (int *)&second));
-    cleanup(pair.b);
-    cleanup(pair.a);
-    cleanup(second);
-    cleanup(first);
+    eastl::string first(a);
+    eastl::string second(b);
+    attributes.insert(AttributePair(first, second));
 }
 
 // From src/ThirdParty_Fesl/0x0043C3A0_FUN_0043C3A0.cpp
+// Copies the object and its embedded date and time.
 // FUNCTION: 0x0043C3A0
 Fesl::FeslUnknown_0043C3A0::FeslUnknown_0043C3A0(const FeslUnknown_0043C3A0 &other)
     : FeslUnknown_00439950(other), unk5C(other.unk5C), unk60(other.unk60), unk64(other.unk64), date(other.date),
@@ -224,89 +66,61 @@ Fesl::FeslUnknown_0043C3A0::FeslUnknown_0043C3A0(const FeslUnknown_0043C3A0 &oth
 }
 
 // From src/ThirdParty_Fesl/0x0043C840_FUN_0043C840.cpp
+// Clears the pending list and dispatches an online request or an error callback.
 // FUNCTION: 0x0043C840
-void Fesl43C2OnlineFeatures::FUN_0043C840(int a, int b, int c, int d)
+void Fesl::AchievementManagerImpl::PrimarySlot3C(const void *owners, unsigned count, const char **names,
+                                                 unsigned nameCount)
 {
-    List *p = &list;
-    p->FUN_0043A8C0();
-    p->next = p;
-    p->prev = p;
+    ownedGrants.values.clear();
     bool ready = false;
     if (FUN_0041E260())
     {
-        if (FUN_0041E260()->status() == 5)
+        if (FUN_0041E260()->GetConnectionState() == 5)
             ready = true;
-        else if (FUN_0041E260()->status() == 4)
+        else if (FUN_0041E260()->GetConnectionState() == 4)
             ready = true;
     }
     if (!ready)
     {
-        Fesl::AchievementManagerImpl *errors = reinterpret_cast<Manager *>(DAT_00C1D9E4)->errors();
+        AchievementManagerImpl *errors = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
         int e = errors->FUN_00437650(-0x2c3);
-        callbacks.FUN_00438090((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved), e);
+        callbacks.FUN_00438090(
+            (ListenerList::Callback1)Fesl::ListenerSlot(&AchievementManagerListener::OnAwardsRetrieved), e);
         return;
     }
     {
-        Fesl::TxnPacket fields;
-        reinterpret_cast<Manager *>(DAT_00C1D9E4)->service()->build(&fields, a, b, c, d, 0);
-        reinterpret_cast<Manager *>(DAT_00C1D9E4)
-            ->service()
-            ->request()
-            ->FUN_00433700(&fields, this, &Fesl43C2OnlineFeatures::FUN_0043BBD0, 0, 10000);
+        TxnPacket fields;
+        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
+            ->FUN_0042BB70(&fields, static_cast<const AchievementService::Owner *>(owners), count, names, nameCount, 0);
+        reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
+            ->FUN_00433700(&fields, this,
+                           static_cast<TransactorImpl::DefinitionCallback>(&AchievementManagerCallbacks::FUN_0043BBD0),
+                           0, 10000);
     }
 }
 
 // From src/ThirdParty_Fesl/0x0043CE70_FUN_0043CE70.cpp
+// Releases the two embedded collections and resets their vtables.
 // FUNCTION: 0x0043CE70
 Fesl::FeslUnknown_0043C330::~FeslUnknown_0043C330()
 {
 }
 
 // From src/ThirdParty_Fesl/0x0043FD30_FUN_0043FD30.cpp
+// Looks up a nonempty string, initializing the object if needed.
 // FUNCTION: 0x0043FD30
-int FeslContext::FUN_0043FD30(const char *s)
+void *Fesl::AchievementManagerImpl::PrimarySlot28(const char *s)
 {
     if (s && *s)
     {
-        if (object.count() <= 0)
-            FUN_0043FB30();
-        return object.lookup(s);
+        if (static_cast<int>(groupList.Count()) <= 0)
+            static_cast<AchievementManagerCallbacks *>(this)->FUN_0043FB30();
+        return groupList.Find(s);
     }
     return 0;
 }
 
 // From src/ThirdParty_Fesl/0x0043FD80_FUN_0043FD80.cpp
-// FUNCTION: 0x0043FD80
-template <> RecordVector &RecordVector::FUN_0043FD80(const RecordVector &other)
-{
-    if (&other != this)
-    {
-        unsigned count = other.last - other.first;
-        if (count > static_cast<unsigned>(capacityEnd - first))
-        {
-            FeslRecord *storage = FUN_0043F290(count, other.first, other.last);
-            FUN_0043B2C0(first, last);
-            if (first)
-            {
-                allocator.FUN_0041CEC0(first, (capacityEnd - first) * sizeof(FeslRecord));
-            }
-            first = storage;
-            capacityEnd = storage + count;
-        }
-        else if (count > static_cast<unsigned>(last - first))
-        {
-            FUN_0043CBE0(other.first, other.first + (last - first), first);
-            FeslRecord *dest = last;
-            FeslRecord *volatile sourceEnd = other.last;
-            FeslRecord *remainder = other.first + (dest - first);
-            FUN_0043CB70(const_cast<FeslRecord **>(&sourceEnd), remainder, sourceEnd, dest, sourceEnd);
-        }
-        else
-        {
-            FeslRecord *newEnd = FUN_0043CBE0(other.first, other.last, first);
-            FUN_0043B2C0(newEnd, last);
-        }
-        last = first + count;
-    }
-    return *this;
-}
+// Copy-assigns the records, reusing the existing allocation when they fit.
+// FUNCTION: 0x0043FD80 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::FeslUnknown_0043C3A0>>::operator=
+template EntryVector &EntryVector::operator=(const EntryVector &);
