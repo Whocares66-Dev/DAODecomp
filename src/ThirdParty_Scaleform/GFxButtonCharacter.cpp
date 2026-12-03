@@ -380,6 +380,47 @@ GRectF GFxButtonCharacter::GetRectBounds(const Matrix &transform) const
     return bound;
 }
 
+// FUNCTION: 0x009712E0
+bool GFxButtonCharacter::OnKeyEvent(const GFxEventId &id, int *pkeyMask)
+{
+    GASEnvironment *penv = GetASEnvironment();
+    GASStringContext *psc = penv->GetSC();
+    GASString handlerName = id.GetFunctionName(psc);
+    if (handlerName.GetSize() > 0)
+    {
+        GASValue method;
+        if (id.Id == GFxEventId::Event_KeyDown || id.Id == GFxEventId::Event_KeyUp)
+        {
+            if (GetMemberRaw(psc, handlerName, &method) && penv->GetVersion() >= 6 &&
+                GetMovieRoot()->IsKeyboardFocused(this))
+            {
+                GFxMovieRoot::ActionEntry *pe = GetMovieRoot()->InsertEmptyAction();
+                if (pe)
+                    pe->SetAction(this, id);
+            }
+        }
+    }
+
+    if (id.Id == GFxEventId::Event_KeyDown)
+    {
+        if (!(*pkeyMask & GFxCharacter::KeyMask_KeyPress))
+        {
+            if (OnButtonEvent(GFxEventId(GFxEventId::Event_KeyPress, id.KeyCode, id.AsciiCode)))
+                *pkeyMask |= GFxCharacter::KeyMask_KeyPress;
+        }
+        GFxMovieRoot *proot = GetMovieRoot();
+        if (proot->IsFocused(this) && proot->IsShowingRect &&
+            (id.KeyCode == GFxKey::Return || id.KeyCode == GFxKey::Space))
+        {
+            OnButtonEvent(GFxEventId::Event_Press);
+            GPtr<GFxButtonCharacter> holdThis = this;
+            GetMovieRoot()->Advance(0.0f, 0);
+            OnButtonEvent(GFxEventId::Event_Release);
+        }
+    }
+    return true;
+}
+
 // FUNCTION: 0x00971A30
 GFxButtonCharacter::~GFxButtonCharacter()
 {

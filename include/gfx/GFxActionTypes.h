@@ -207,7 +207,13 @@ class GFxEventId
     {
     }
 
-    GFxEventId(UInt32 idArg, short cArg, UByte asciiArg = 0, UInt32 wcharCodeArg = 0, UInt8 mouseIndexArg = 0,
+    // A key event: GFxButtonCharacter::OnKeyEvent 0x009712E0 stores +0xC before +0xD.
+    GFxEventId(UInt32 idArg, short cArg, UByte asciiArg = 0)
+        : Id(idArg), WcharCode(0), KeyCode(cArg), AsciiCode(asciiArg), MouseIndex(0), RollOverCnt(0)
+    {
+    }
+
+    GFxEventId(UInt32 idArg, short cArg, UByte asciiArg, UInt32 wcharCodeArg, UInt8 mouseIndexArg = 0,
                UInt8 rollOverCntArg = 0)
         : Id(idArg), WcharCode(wcharCodeArg), KeyCode(cArg), AsciiCode(asciiArg), MouseIndex(mouseIndexArg)
     {
