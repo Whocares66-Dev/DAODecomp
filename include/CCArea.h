@@ -455,9 +455,9 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     float mapPixelsY;                                                   // +0x57C
     Resources resources;                                                // +0x580
     void *creatureTree;                                                 // +0x584
-    ECBase::ECDynArray<KDCreatureNode *> treeLeavesByY;                 // +0x588
-    ECBase::ECDynArray<KDCreatureNode *> treeLeavesByX;                 // +0x598
-    ECBase::ECDynArray<CreatureTreeEntry> queryResult;                  // +0x5A8
+    ECBase::ECDynArray<IKDNode *> treeLeavesByY;       // +0x588 (one element type with nodePools: default 0x00C34D34)
+    ECBase::ECDynArray<IKDNode *> treeLeavesByX;       // +0x598
+    ECBase::ECDynArray<CreatureTreeEntry> queryResult; // +0x5A8
     // the creature tree's node pools by node type, [0] leaves and [1] branches:
     // AllocCreatureTreeNode 0x00685A60 indexes this+0x5B8 by type * 0x10
     // (treeNodesUsed by type * 4), one s_default (0x00C34D34) for both element

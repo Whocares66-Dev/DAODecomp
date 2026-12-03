@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "SoundEmitter.h"
+#include "Math/Vector3f.h"
 #include "SoundEventInstance.h"
 #include "SoundManager.h"
 #include "Quaternion.h"
@@ -75,7 +76,7 @@ extern const unsigned int DAT_00AF046C;
 
 static __forceinline const Vector3 &GetZeroVector()
 {
-    __pragma(inline_depth(0)) const Vector3 &z = Vector3::Zero();
+    __pragma(inline_depth(0)) const Vector3 &z = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
     __pragma(inline_depth(255)) return z;
 }
 

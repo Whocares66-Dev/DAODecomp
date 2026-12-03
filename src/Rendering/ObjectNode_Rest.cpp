@@ -1,4 +1,5 @@
 #include "IRoomLayout.h"
+#include "Math/Vector3f.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Math/VectorUA4f.h"
 #include <vector>
@@ -401,8 +402,8 @@ int GraphicsStructures::ObjectNode::GetChildCount()
 // FUNCTION: 0x0055E160
 void GraphicsStructures::ObjectNode::ResetToRestPose()
 {
-    *(__m128 *)&animationTranslation = *(const __m128 *)&Vector3::Zero();
-    *(__m128 *)&faceTranslation = *(const __m128 *)&Vector3::Zero();
+    *(__m128 *)&animationTranslation = *(const __m128 *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero());
+    *(__m128 *)&faceTranslation = *(const __m128 *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero());
     Math::VectorUA4f *local = &Math::VectorUA4f(true);
     faceRotation.x = local->x;
     faceRotation.y = local->y;
@@ -805,9 +806,11 @@ bool GraphicsStructures::ObjectNode::ApplyMorph(void *morph, bool highLod, int m
 // FUNCTION: 0x0055ED20
 GraphicsStructures::ObjectNode::ObjectNode(Object *owner, ObjectNodeBlueprint *blueprint)
     : children(0), localRotation(0.0f, 0.0f, 0.0f, 1.0f), faceRotation(0.0f, 0.0f, 0.0f, 1.0f),
-      restTranslation(0.0f, 0.0f, 0.0f), localScale(0.0f, 0.0f, 0.0f), animationTranslation(Vector3::Zero()),
-      faceTranslation(Vector3::Zero()), materialInstance(0), owner(owner), instanceCount(1), physicsActor(0), dirty(0),
-      boundSphere(0), roomId(-1), drawBatch(0), parent(0), blueprint(blueprint), baked(0)
+      restTranslation(0.0f, 0.0f, 0.0f), localScale(0.0f, 0.0f, 0.0f),
+      animationTranslation(reinterpret_cast<const Vector3 &>(Vector3f::Zero())),
+      faceTranslation(reinterpret_cast<const Vector3 &>(Vector3f::Zero())), materialInstance(0), owner(owner),
+      instanceCount(1), physicsActor(0), dirty(0), boundSphere(0), roomId(-1), drawBatch(0), parent(0),
+      blueprint(blueprint), baked(0)
 {
     const Math::Matrix4x4f &id = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
     worldMatrix.row[0] = id.row[0];

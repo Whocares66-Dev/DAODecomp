@@ -41,19 +41,6 @@ namespace PointUA4f
 {
 void *GetOrigin();
 }
-namespace
-{
-namespace Vector4f
-{
-namespace UnitW
-{
-// Inline copies of Math::Vector4f::UnitW's guarded (0, 0, 0, 1) (0x00C1EEF0, guard 0x00C1EF00).
-Math::Float4 s_vector;
-unsigned s_guard;
-} // namespace UnitW
-} // namespace Vector4f
-namespace SunVector = Vector4f;
-} // namespace
 } // namespace Math
 
 namespace Renderer
@@ -210,7 +197,7 @@ inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     if (lenSq <= 0.000001f)
     {
-        Vector3 *u = Vector3::UnitX();
+        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
         out->x = u->x;
         out->y = u->y;
         out->z = u->z;
@@ -515,17 +502,10 @@ bool Renderer::LightManagerDefault::GetSun(float *outDirection, float *outLevelC
     }
     if (!result)
     {
-        if ((Math::SunVector::UnitW::s_guard & 1) == 0)
+        const Math::Vector4f *sun = Math::Vector4f::UnitW();
+        if (outDirection != &sun->x)
         {
-            Math::SunVector::UnitW::s_guard = Math::SunVector::UnitW::s_guard | 1;
-            Math::SunVector::UnitW::s_vector.x = 0.0f;
-            Math::SunVector::UnitW::s_vector.y = 0.0f;
-            Math::SunVector::UnitW::s_vector.z = 0.0f;
-            Math::SunVector::UnitW::s_vector.w = 1.0f;
-        }
-        if (outDirection != &Math::SunVector::UnitW::s_vector.x)
-        {
-            *(Math::Float4 *)outDirection = Math::SunVector::UnitW::s_vector;
+            *(Math::Float4 *)outDirection = *(const Math::Float4 *)sun;
         }
         *(Math::Float4 *)outFigureColour = *(Math::Float4 *)Math::PointUA4f::GetOrigin();
         *(Math::Float4 *)outLevelColour = *(Math::Float4 *)outFigureColour;

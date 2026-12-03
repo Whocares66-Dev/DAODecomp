@@ -30,8 +30,8 @@ unsigned int CombatAnimTable::PackKey(unsigned int first, unsigned int second, u
 }
 
 // FUNCTION: 0x00A3A3B0
-unsigned int CombatAnimTable::PackBitList(ECBase::ECDynArray<unsigned int> *values,
-                                          ECBase::ECDynArray<unsigned int> *widths, int totalBits)
+unsigned int CombatAnimTable::PackBitList(ECBase::ECDynArray<int> *values,
+                                          ECBase::ECDynArray<int> *widths, int totalBits)
 {
     unsigned int result = 0;
     int bits = totalBits;
@@ -46,7 +46,7 @@ unsigned int CombatAnimTable::PackBitList(ECBase::ECDynArray<unsigned int> *valu
 // FUNCTION: 0x00A3A440
 unsigned int CombatAnimTable::PackKeyFromLists(void *firstValues, void *secondValues, void *thirdValues)
 {
-    typedef ECBase::ECDynArray<unsigned int> List;
+    typedef ECBase::ECDynArray<int> List;
     unsigned int first = PackBitList(static_cast<List *>(firstValues), &firstWidths, firstBits);
     unsigned int second = PackBitList(static_cast<List *>(secondValues), &secondWidths, secondBits);
     unsigned int third = PackBitList(static_cast<List *>(thirdValues), &thirdWidths, thirdBits);
@@ -56,7 +56,7 @@ unsigned int CombatAnimTable::PackKeyFromLists(void *firstValues, void *secondVa
 // FUNCTION: 0x00A3A4A0
 unsigned int CombatAnimTable::PickRandomRow(unsigned int key)
 {
-    ECBase::ECDynArray<unsigned int> *list = rowsByKey.FindValue(key);
+    ECBase::ECDynArray<int> *list = rowsByKey.FindValue(key);
     int count;
     if (list == 0 || list->RawFirst() == 0 ||
         (unsigned int)(count = ((int)list->RawLast() - (int)list->RawFirst()) >> 2) < 1)
@@ -74,8 +74,8 @@ unsigned int CombatAnimTable::PickRandomAnimation(void *firstValues, void *secon
 }
 
 // FUNCTION: 0x00A3AD20
-void CombatAnimTable::SplitKey(unsigned int key, ECBase::ECDynArray<unsigned int> *widths, int totalBits,
-                               ECBase::ECDynArray<unsigned int> *outValues)
+void CombatAnimTable::SplitKey(unsigned int key, ECBase::ECDynArray<int> *widths, int totalBits,
+                               ECBase::ECDynArray<int> *outValues)
 {
     int bits = totalBits;
     for (unsigned int i = 0; i < widths->size(); ++i)
@@ -83,19 +83,19 @@ void CombatAnimTable::SplitKey(unsigned int key, ECBase::ECDynArray<unsigned int
         bits -= (*widths)[i];
         unsigned int w = (*widths)[i];
         int value = ((int)key >> bits) & ((1 << w) - 1);
-        outValues->push_back(reinterpret_cast<const unsigned int &>(value));
+        outValues->push_back(value);
     }
 }
 
 // FUNCTION: 0x00A3AE10
 void CombatAnimTable::ComputeColumnWidths(ECBase::ECDynArray<int> *columnIds,
-                                          ECBase::ECDynArray<unsigned int> *outWidths, int *totalBits,
+                                          ECBase::ECDynArray<int> *outWidths, int *totalBits,
                                           C2DASource *gdaTable)
 {
     *totalBits = 0;
     for (unsigned int i = 0; i < columnIds->size(); ++i)
     {
-        unsigned int width = (unsigned int)GetColumnBitWidth((*columnIds)[i], gdaTable);
+        int width = GetColumnBitWidth((*columnIds)[i], gdaTable);
         outWidths->push_back(width);
         *totalBits += width;
     }
@@ -103,13 +103,13 @@ void CombatAnimTable::ComputeColumnWidths(ECBase::ECDynArray<int> *columnIds,
 
 // FUNCTION: 0x00A3AEF0
 bool CombatAnimTable::ReadRowColumns(unsigned int row, ECBase::ECDynArray<int> *columnIds,
-                                     ECBase::ECDynArray<unsigned int> *outValues, C2DASource *gdaTable)
+                                     ECBase::ECDynArray<int> *outValues, C2DASource *gdaTable)
 {
     bool ok = true;
     for (unsigned int i = 0; i < columnIds->size(); ++i)
     {
-        unsigned int value = 0;
-        ok &= gdaTable->GetIntByRowId(row, (*columnIds)[i], (int *)&value);
+        int value = 0;
+        ok &= gdaTable->GetIntByRowId(row, (*columnIds)[i], &value);
         outValues->push_back(value);
     }
     return ok;
@@ -118,7 +118,7 @@ bool CombatAnimTable::ReadRowColumns(unsigned int row, ECBase::ECDynArray<int> *
 // FUNCTION: 0x00A3AFE0
 unsigned int CombatAnimTable::PickNonRepeating(unsigned int key, unsigned int attackerId)
 {
-    ECBase::ECDynArray<unsigned int> *list = rowsByKey.FindValue(key);
+    ECBase::ECDynArray<int> *list = rowsByKey.FindValue(key);
     if (list == 0 || list->Count() < 1)
         return 0;
     Map<unsigned int, std::pair<unsigned int, unsigned int> > *picks =

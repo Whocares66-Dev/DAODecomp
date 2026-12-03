@@ -335,7 +335,7 @@ void GraphicsStructures::SpriteParticle::InitOrientation(void *a0, void *paramet
         break;
     }
     case 2: {
-        axisA = *(__m128 *)Vector3::UnitX();
+        axisA = *(__m128 *)((Vector3 *)&Vector3f::UnitX());
         axisB = *(__m128 *)Vector3::UnitY();
         res.v = Vector3f::UnitZ().simd;
         break;

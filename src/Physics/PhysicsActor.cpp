@@ -187,7 +187,7 @@ float *__stdcall Physics::GetRandomPointInShape(float *out, NxShape *shape)
 {
     if (!shape)
     {
-        const Vector3 &z = Vector3::Zero();
+        const Vector3 &z = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
         out[0] = z.x;
         out[1] = z.y;
         out[2] = z.z;
@@ -236,7 +236,7 @@ float *__stdcall Physics::GetRandomPointInShape(float *out, NxShape *shape)
         *(__m128 *)out = _mm_add_ps(*(__m128 *)&center, *(__m128 *)&vec);
         return out;
     }
-    const Vector3 &z = Vector3::Zero();
+    const Vector3 &z = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
     out[0] = z.x;
     out[1] = z.y;
     out[2] = z.z;
@@ -1106,7 +1106,7 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
 {
     if (!shape)
     {
-        outPoint->simd = *(const __m128 *)&Vector3::Zero();
+        outPoint->simd = *(const __m128 *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero());
         outNormal->simd = Vector3f::UnitZ().simd;
     }
     if (shape->isBox())
@@ -1206,7 +1206,7 @@ void __stdcall Physics::GetRandomPointAndNormalInShape(NxShape *shape, Vector3f 
     }
     else
     {
-        outPoint->simd = *(const __m128 *)&Vector3::Zero();
+        outPoint->simd = *(const __m128 *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero());
         outNormal->simd = Vector3f::UnitZ().simd;
     }
 }

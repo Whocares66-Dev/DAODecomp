@@ -4,7 +4,7 @@
 #include "IAreaLayout.h"
 #include "EC/ChunkManager.h"
 #include "EC/CExteriorChunk.h"
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 #include "Core/Vector.h"
 #include "CCArea.h"
 
@@ -29,7 +29,7 @@ void EC::ChunkManager::BuildRoomMasks()
     int n = rooms.count;
     for (unsigned int i = 0; (int)i < n; ++i)
     {
-        IRoomLayout **slot = &reinterpret_cast<ECBase::ECStaticArray<IRoomLayout *> &>(rooms).At(i);
+        IRoomLayout **slot = &reinterpret_cast<FixedArray<IRoomLayout *> &>(rooms)[i];
         if (*slot)
             (*slot)->BuildVisibilityMasks(this);
     }

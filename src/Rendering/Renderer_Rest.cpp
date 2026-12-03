@@ -830,16 +830,10 @@ namespace Renderer
 {
 typedef General::SafePointer<ObjectNodeLightReference> LightReference;
 
-// FUNCTION: 0x004622F0 Renderer::VectorAtOrEmpty::AtOrEmpty
-template <> LightReference *VectorAtOrEmpty<LightReference>::AtOrEmpty(unsigned int index)
-{
-    if (index < size())
-    {
-        return &(*this)[index];
-    }
-    return &s_default;
-}
 } // namespace Renderer
+
+// FUNCTION: 0x004622F0 ECBase::ECDynArray<General::SafePointer<Renderer::ObjectNodeLightReference>>::At
+template void *ECBase::ECDynArray<General::SafePointer<Renderer::ObjectNodeLightReference> >::At(unsigned int);
 
 #include <windows.h>
 // Keep the request header's original string layout isolated from the STL.

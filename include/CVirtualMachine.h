@@ -79,16 +79,16 @@ class CVirtualMachine
     int levelBaseDepth;                 // +0x1754
     unsigned char balancedRun;          // +0x1758
     char pad1759[3];
-    int returnAddresses[128];                        // +0x175C
-    int resumeAddress;                               // +0x195C
-    int stateLocalsBytes;                            // +0x1960
-    int stateGlobalsBytes;                           // +0x1964
-    CVirtualMachineCmdImplementer *implementer;      // +0x1968
-    int debuggerBreakRequested;                      // +0x196C
-    int unk1970;                                     // +0x1970
-    ScriptCache *scriptCache;                        // +0x1974
-    ECBase::ECDynArray<unsigned char> stringScratch; // +0x1978
-    int profiling;                                   // +0x1988
+    int returnAddresses[128];                   // +0x175C
+    int resumeAddress;                          // +0x195C
+    int stateLocalsBytes;                       // +0x1960
+    int stateGlobalsBytes;                      // +0x1964
+    CVirtualMachineCmdImplementer *implementer; // +0x1968
+    int debuggerBreakRequested;                 // +0x196C
+    int unk1970;                                // +0x1970
+    ScriptCache *scriptCache;                   // +0x1974
+    ECBase::ECDynArray<char> stringScratch;     // +0x1978
+    int profiling;                              // +0x1988
 };
 typedef char CVirtualMachine_size[sizeof(CVirtualMachine) == 0x198C ? 1 : -1];
 

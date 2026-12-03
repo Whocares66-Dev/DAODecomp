@@ -1,4 +1,5 @@
 #include "Renderer/ICameraInternal.h"
+#include "Math/Vector3f.h"
 
 // These published headers carry private support declarations that overlap
 // with the camera header. Keep those unused declarations local to each header.
@@ -14,6 +15,7 @@
 
 #include "Renderer/SubmissionQueueProgram.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Math/Vector3.h"
 
 int g_lastProjectedScreenX;
 
@@ -42,28 +44,6 @@ struct SubmitDriver
     virtual void SetViewport(void *viewport);
 };
 } // namespace Graphics
-
-namespace Vector3
-{
-struct Zero
-{
-    static float s_vector[3];
-    static int s_guard;
-    __forceinline static float *Get()
-    {
-        if ((s_guard & 1) == 0)
-        {
-            s_guard |= 1;
-            s_vector[0] = 0.0f;
-            s_vector[1] = 0.0f;
-            s_vector[2] = 0.0f;
-        }
-        return s_vector;
-    }
-};
-float Zero::s_vector[3];
-int Zero::s_guard;
-} // namespace Vector3
 
 // From src/Rendering/0x004655A0_Renderer_ICameraInternal_GetName.cpp
 // The inline destructor of the camera base: its out-of-line copy is emitted
@@ -398,10 +378,10 @@ void Renderer::ICameraInternal::LoadSubmissionProgram()
 Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queueType)
     : f10(0.0f), f14(0.0f), f18(0.0f), f20(0.0f), f24(0.0f), f28(0.0f), f2c(1.0f), projectionDirty(true), name(nm)
 {
-    float *zv = Vector3::Zero::Get();
-    f120 = zv[0];
-    f124 = zv[1];
-    f128 = zv[2];
+    const Vector3 &zv = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
+    f120 = zv.x;
+    f124 = zv.y;
+    f128 = zv.z;
     nearDistance = 0.001f;
     farDistance = 1000.0f;
     f138 = 0.0f;
@@ -416,7 +396,7 @@ Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queue
     q[1] = 0.0f;
     q[2] = 0.0f;
     q[3] = 1.0f;
-    SetPositionOrientation(Vector3::Zero::Get(), q);
+    SetPositionOrientation(const_cast<float *>(&reinterpret_cast<const Vector3 &>(Vector3f::Zero()).x), q);
 }
 
 int Graphics::ICamera::vf68()

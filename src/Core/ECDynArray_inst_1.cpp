@@ -3,6 +3,7 @@
 #include "Conversation.h"
 #include "HttpManager.h"
 #include "LockerUploadRequest.h"
+#include "LockerDownloadRequest.h"
 #include "Offer.h"
 #include "OfferTag.h"
 #include <vector>
@@ -73,8 +74,9 @@ template <class T> struct CheckedDynIter
 
 } // namespace ECBase
 
-// FUNCTION: 0x007D38B0 ECBase::ECDynArray<Multithreading::Thread*>::Back
-template Multithreading::Thread *&ECBase::ECDynArray<Multithreading::Thread *>::Back();
+// CutscenePlayer::CollectStepTimes' step times (its default 0x00C31858 is ECDynArray<float>'s)
+// FUNCTION: 0x007D38B0 ECBase::ECDynArray<float>::Back
+template float &ECBase::ECDynArray<float>::Back();
 
 // From src/Conversation/0x007EEF00_Conversation_VectorAtOrEmpty.cpp
 // FUNCTION: 0x007EEF00 ECBase::ECDynArray<Conversation::Participant>::At
@@ -138,32 +140,13 @@ template void *ECBase::ECDynArray<ECBase::Achievement>::At(unsigned int n);
 template void *ECBase::ECDynArray<AddInRecord>::At(unsigned int);
 
 // From src/Core/0x00491DA0_ECBase_ECDynArray_At.cpp
-// ECDynArray<LockerUploadRequest>::At: the header's At body; the out-of-range
-// element is the array's s_default (0x00C2AFC8; its sibling 0x00C2B030 is
-// ECDynArray<LockerDownloadRequest>::s_default).
-
-// FUNCTION: 0x00491DA0
-template <> void *ECBase::ECDynArray<LockerUploadRequest>::At(unsigned int n)
-{
-    if (n < this->size())
-        return &std::vector<LockerUploadRequest>::operator[](n);
-    return &s_default;
-}
+// ECDynArray<LockerUploadRequest>::At, the header's At body (its default 0x00C2AFC8).
+// FUNCTION: 0x00491DA0 ECBase::ECDynArray<LockerUploadRequest>::At
+template void *ECBase::ECDynArray<LockerUploadRequest>::At(unsigned int);
 
 // From src/Core/0x00491DE0_ECBase_ECDynArray_At.cpp
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase
-{
-struct LockerDownloadRequest
-{
-    int pad[18];
-};
-
-} // namespace ECBase
-
-// FUNCTION: 0x00491DE0 ECBase::ECDynArray<ECBase::LockerDownloadRequest>::At
-template void *ECBase::ECDynArray<ECBase::LockerDownloadRequest>::At(unsigned int n);
+// FUNCTION: 0x00491DE0 ECBase::ECDynArray<LockerDownloadRequest>::At
+template void *ECBase::ECDynArray<LockerDownloadRequest>::At(unsigned int n);
 
 // From src/Core/0x00492AC0_ECBase_ECDynArray_RemoveAt.cpp
 // ECDynArray<LockerUploadRequest>::RemoveAt (the library's OnlineRec68: the
@@ -241,7 +224,7 @@ template void ECBase::ECDynArray<AddInItem>::Clear(bool);
 // From src/Core/0x004A56F0_ECBase_ECDynArray_At.cpp
 namespace DADM
 {
-struct ContentEntry;
+class ContentEntry;
 }
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
@@ -255,51 +238,8 @@ namespace DADM
 class MessageEntry;
 }
 
-extern "C" void __cdecl _invalid_parameter_noinfo();
-
-namespace ECBase
-{
-
-template <> class ECDynArray<DADM::MessageEntry *>
-{
-  public:
-    virtual void unk0();
-    virtual void unk1();
-    virtual void unk2();
-    virtual void unk3();
-    virtual void unk4();
-    virtual void unk5();
-    virtual void unk6();
-    virtual void unk7();
-    virtual void unk8();
-    virtual void unk9();
-    unsigned int size() const
-    {
-        return first == 0 ? 0 : (unsigned int)(last - first);
-    }
-    DADM::MessageEntry *&operator[](unsigned int n)
-    {
-        if (!(n < size()))
-            _invalid_parameter_noinfo();
-        return *(first + n);
-    }
-    void *At(unsigned int index);
-    DADM::MessageEntry **first;
-    DADM::MessageEntry **last;
-    static void *s_default;
-};
-} // namespace ECBase
-
-// FUNCTION: 0x004A5720
-void *ECBase::ECDynArray<DADM::MessageEntry *>::At(unsigned int index)
-{
-    if (index < size())
-    {
-        return &(*this)[index];
-    }
-    return &s_default;
-}
-void *ECBase::ECDynArray<DADM::MessageEntry *>::s_default;
+// FUNCTION: 0x004A5720 ECBase::ECDynArray<DADM::MessageEntry*>::At
+template void *ECBase::ECDynArray<DADM::MessageEntry *>::At(unsigned int n);
 
 // From src/Core/0x004A62E0_ECBase_ECDynArray_RemoveAt.cpp
 // ECDynArray<unsigned int>::RemoveAt: erases the element at index when the
@@ -327,12 +267,13 @@ template __declspec(noinline) std::vector<ECBase::ECString>::~vector();
 template void ECBase::ECDynArray<ECBase::ECString>::Clear(bool);
 
 // From src/Core/0x004A9810_ECBase_ECDynArray_At.cpp
-struct PRCDownloadingContent;
+// the installed-content list's (its default 0x00C2B330 is the one ContentManager's installed content uses)
+class PRCInstalledContent;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-// FUNCTION: 0x004A9810 ECBase::ECDynArray<PRCDownloadingContent*>::At
-template void *ECBase::ECDynArray<PRCDownloadingContent *>::At(unsigned int n);
+// FUNCTION: 0x004A9810 ECBase::ECDynArray<PRCInstalledContent*>::At
+template void *ECBase::ECDynArray<PRCInstalledContent *>::At(unsigned int n);
 
 // From src/Core/0x004ABFB0_ECBase_ECDynArray_operator.cpp
 // ECDynArray<ECBase::ECString>::operator==: the vectors' comparison

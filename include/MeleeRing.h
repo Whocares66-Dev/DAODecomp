@@ -12,7 +12,7 @@
 #include <list>
 #include "ECBase/ECDynArray.h"
 #include "Core/ListQueue.h"
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 #include "FixedArray.h"
 #include "Quaternion.h"
 #include "Math/Vector3.h"
@@ -93,7 +93,7 @@ class MeleeRing
     {
         return PlaceSlot(i);
     }
-    // the inline accessor: the data slot, or the ECStaticArray default past the
+    // the inline accessor: the data slot, or the FixedArray default past the
     // end
     __forceinline Place *&PlaceSlot(unsigned int i)
     {
@@ -103,7 +103,7 @@ class MeleeRing
             unsigned int count;
         };
         View &v = (View &)places;
-        return i >= v.count ? ECBase::ECStaticArray<Place *>::s_default : v.data[i];
+        return i >= v.count ? FixedArray<Place *>::s_default : v.data[i];
     }
     __forceinline static void SetId(int *dst)
     {

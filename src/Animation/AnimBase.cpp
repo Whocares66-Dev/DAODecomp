@@ -5,6 +5,7 @@
 // (tools/tu_restore.py).
 
 #include "Graphics/ISceneInstance.h"
+#include "Math/Vector3f.h"
 #include "AnimBase.h"
 #include "AnimBaseVFX.h"
 #include "Animation/KeyedEntryList.h"
@@ -2269,11 +2270,11 @@ AnimBase::AnimBase()
     modelLods = new AnimModelLods(this);
 }
 
-static __forceinline void SetHeraldryTexture(const ECBase::ECString &name, ECBase::ECDynArray<void *> &list,
+static __forceinline void SetHeraldryTexture(const ECBase::ECString &name, ECBase::ECDynArray<Graphics::IRenderableNode *> &list,
                                              unsigned int index, void *texture)
 {
-    void **p = reinterpret_cast<void **>(list.At(index));
-    static_cast<Graphics::MaterialObjectInstance *>(static_cast<Graphics::IRenderableNode *>(*p)->GetMaterialInstance())
+    Graphics::IRenderableNode **p = reinterpret_cast<Graphics::IRenderableNode **>(list.At(index));
+    static_cast<Graphics::MaterialObjectInstance *>((*p)->GetMaterialInstance())
         ->SetTextureParameter(name, *static_cast<const ECBase::ECString *>(texture));
 }
 
@@ -2282,8 +2283,8 @@ bool AnimBase::SetHeraldryMap(unsigned char index, void *texture)
 {
     if (index < 3 && !static_cast<const ECBase::ECString *>(texture)->empty() && modelLods->currentModel != 0)
     {
-        ECBase::ECDynArray<void *> local38(0);
-        modelLods->currentModel->GetNodesOfKind(1, reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&local38));
+        ECBase::ECDynArray<Graphics::IRenderableNode *> local38(0);
+        modelLods->currentModel->GetNodesOfKind(1, &local38);
         if (index < local38.InlineSize())
         {
             SetHeraldryTexture(L"mml_tHeraldryMap", local38, index, texture);
@@ -2305,12 +2306,12 @@ bool AnimBase::ResetGore()
     if (cur != 0)
     {
         float zero;
-        ECBase::ECDynArray<unsigned int> list(0);
+        ECBase::ECDynArray<Graphics::IRenderableNode *> list(0);
         modelLods->currentModel->GetNodesOfKind(1, &list);
         int count = (int)list.InlineSize();
         for (int i = 0; i < count; ++i)
         {
-            Graphics::IRenderableNode *elem = reinterpret_cast<Graphics::IRenderableNode *>(list[i]);
+            Graphics::IRenderableNode *elem = list[i];
             Graphics::MaterialObjectInstance *mo =
                 static_cast<Graphics::MaterialObjectInstance *>(elem->GetMaterialInstance());
             if (mo != 0)
@@ -2357,14 +2358,14 @@ bool AnimBase::ApplyModelOpacity(void *modelPtr, float opacity, bool flag)
     static float s_lastOpacity;
 
     Graphics::IBaseObject *model = static_cast<Graphics::IBaseObject *>(modelPtr);
-    ECBase::ECDynArray<unsigned int> nodes(0);
+    ECBase::ECDynArray<Graphics::IRenderableNode *> nodes(0);
     if (model)
     {
         model->GetNodesOfKind(1, &nodes);
         if (opacity < 0.0f)
             opacity = 0.0f;
         s_lastOpacity = opacity;
-        Graphics::IRenderableNode **list = (Graphics::IRenderableNode **)nodes.Begin();
+        Graphics::IRenderableNode **list = nodes.Begin();
         unsigned count = nodes.size();
         if (opacity < 1.0f)
         {
@@ -2444,12 +2445,12 @@ bool AnimBase::SetMeshes28(void *model, int value)
     bool found = false;
     if (model != 0)
     {
-        ECBase::ECDynArray<unsigned int> list(0);
+        ECBase::ECDynArray<Graphics::IRenderableNode *> list(0);
         Graphics::IBaseObject *m = static_cast<Graphics::IBaseObject *>(model);
         m->GetNodesOfKind(1, &list);
         unsigned int flags = m->GetFlags();
         bool all = ((flags >> 16) & 1) != 0;
-        unsigned int *base;
+        Graphics::IRenderableNode **base;
         if (list.RawFirst() != 0 && (list.RawFirst() == 0 ? 0 : (int)(list.RawLast() - list.RawFirst())) != 0)
         {
             base = list.RawFirst();
@@ -2477,7 +2478,7 @@ bool AnimBase::SetMeshes28(void *model, int value)
         }
         for (unsigned int i = 0; i < count; ++i)
         {
-            Graphics::IRenderableNode *node = reinterpret_cast<Graphics::IRenderableNode *>(base[i]);
+            Graphics::IRenderableNode *node = base[i];
             if (all || (node->flags & 0x4000))
             {
                 node->unk28 = value;

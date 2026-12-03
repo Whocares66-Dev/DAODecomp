@@ -1,4 +1,5 @@
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
+#include "Math/Vector3f.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterSpriteLinked.h"
 #include "GraphicsStructures/Object.h"

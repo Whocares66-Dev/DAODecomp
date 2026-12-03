@@ -6,7 +6,7 @@
 // the fourth float). All 11 references
 //   pass it to the vector constructor iterator with element size 0x10. Callers:
 //   GraphicsStructures::Array<Vector3f>:: operator= 0x00A59E50 and SetCapacity
-//   0x0053F150, ECBase::ECStaticArray<Vector3f> 0x0074BF00, CCTrigger,
+//   0x0053F150, FixedArray<Vector3f> 0x0074BF00, CCTrigger,
 //   GeodesicSphere and others.
 // - Members built (0, 0, 0) inline are not evidence of this type: Vector4f(0,
 // 0, 0) gives the same bytes.
@@ -68,14 +68,16 @@ struct __declspec(align(16)) Vector3f
         return x * o.x + y * o.y + z * o.z;
     }
 
-    static __forceinline const Vector3f &Zero()
+    // 16-aligned guarded statics, copied with movaps by the XMLToGff4Converter
+    // joint readers: Zero 0x00465770 (static 0x00C1EF40, guard 0x00C1EF50),
+    // UnitX 0x00451960 (0x00C1E870, guard 0x00C1E880), UnitZ (0x00C1EED0).
+    // Their out-of-line copies are called where the compiler did not inline them.
+    static inline const Vector3f &Zero()
     {
         static Vector3f s_vector;
         return s_vector;
     }
-    // 16-aligned guarded statics (0x00C1EED0 for UnitZ): the XMLToGff4Converter
-    // joint readers copy them with movaps.
-    static __forceinline const Vector3f &UnitX()
+    static inline const Vector3f &UnitX()
     {
         static Vector3f s_vector(1.0f, 0.0f, 0.0f);
         return s_vector;
@@ -86,7 +88,7 @@ struct __declspec(align(16)) Vector3f
         return s_vector;
     }
     // From a Vector3: ObjectNode's constructor builds its 16-aligned
-    // unk120/unk130 from Vector3::Zero()'s static.
+    // unk120/unk130 from Vector3f::Zero()'s static.
     __forceinline Vector3f(const Vector3 &v) : x(v.x), y(v.y), z(v.z)
     {
     }
@@ -110,7 +112,7 @@ inline Vector3f Vector3::Normalized(const Vector3f &v)
     float lenSq = v.x * v.x + v.y * v.y + v.z * v.z;
     if (lenSq <= 0.000001f)
     {
-        const Vector3 *u = UnitX();
+        const Vector3f *u = &Vector3f::UnitX();
         return Vector3f(u->x, u->y, u->z);
     }
     float len = (float)sqrt((double)lenSq);

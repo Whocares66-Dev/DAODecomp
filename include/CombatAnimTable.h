@@ -17,15 +17,15 @@ class CombatAnimTable
               void *thirdColumns); // 0x00A3B240
     int GetColumnBitWidth(unsigned int columnId,
                           C2DASource *gdaTable); // 0x00A3A260
-    void ComputeColumnWidths(ECBase::ECDynArray<int> *columnIds, ECBase::ECDynArray<unsigned int> *outWidths,
+    void ComputeColumnWidths(ECBase::ECDynArray<int> *columnIds, ECBase::ECDynArray<int> *outWidths,
                              int *totalBits, C2DASource *gdaTable); // 0x00A3AE10
     bool ReadRowColumns(unsigned int row, ECBase::ECDynArray<int> *columnIds,
-                        ECBase::ECDynArray<unsigned int> *outValues,
+                        ECBase::ECDynArray<int> *outValues,
                         C2DASource *gdaTable); // 0x00A3AEF0
-    unsigned int PackBitList(ECBase::ECDynArray<unsigned int> *values, ECBase::ECDynArray<unsigned int> *widths,
+    unsigned int PackBitList(ECBase::ECDynArray<int> *values, ECBase::ECDynArray<int> *widths,
                              int totalBits); // 0x00A3A3B0
-    void SplitKey(unsigned int key, ECBase::ECDynArray<unsigned int> *widths, int totalBits,
-                  ECBase::ECDynArray<unsigned int> *outValues); // 0x00A3AD20
+    void SplitKey(unsigned int key, ECBase::ECDynArray<int> *widths, int totalBits,
+                  ECBase::ECDynArray<int> *outValues); // 0x00A3AD20
     unsigned int PackKey(unsigned int first, unsigned int second,
                          unsigned int third); // 0x00A3A340
     void UnpackKey(unsigned int key, unsigned int *first, unsigned int *second,
@@ -42,10 +42,10 @@ class CombatAnimTable
     unsigned int PickAnimation(void *firstValues, void *secondValues, void *thirdValues,
                                unsigned int attackerId); // 0x00A3B0D0
 
-    Map<unsigned int, ECBase::ECDynArray<unsigned int> *> rowsByKey; // +0x00
-    ECBase::ECDynArray<unsigned int> firstWidths;                    // +0x14
-    ECBase::ECDynArray<unsigned int> thirdWidths;                    // +0x24
-    ECBase::ECDynArray<unsigned int> secondWidths;                   // +0x34
+    Map<unsigned int, ECBase::ECDynArray<int> *> rowsByKey; // +0x00
+    ECBase::ECDynArray<int> firstWidths;                    // +0x14
+    ECBase::ECDynArray<int> thirdWidths;                    // +0x24
+    ECBase::ECDynArray<int> secondWidths;                   // +0x34
     int thirdBits;                                                   // +0x44
     int firstBits;                                                   // +0x48
     int secondBits;                                                  // +0x4C

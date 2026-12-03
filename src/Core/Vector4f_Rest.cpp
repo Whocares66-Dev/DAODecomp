@@ -44,13 +44,9 @@ float Math::Vector4f::DistanceSquared(const Vector4f *a, const Vector4f *b)
 extern __declspec(selectany) Math::Vector4f &(Math::Vector4f::*const g_vector4fAssignment)(const Math::Vector4f &) =
     &Math::Vector4f::operator=;
 
-// From src/Core/0x00461FD0_Math_Vector4f_UnitW.cpp
-// FUNCTION: 0x00461FD0
-const Math::Vector4f *__cdecl Math::Vector4f::UnitW()
-{
-    static Math::Vector4f s_vector(0.0f, 0.0f, 0.0f, 1.0f);
-    return &s_vector;
-}
+// The header's inline UnitW, emitted here out of line.
+// FUNCTION: 0x00461FD0 Math::Vector4f::UnitW
+extern __declspec(selectany) const Math::Vector4f *(__cdecl *const g_vector4fUnitW)() = &Math::Vector4f::UnitW;
 
 // From src/Core/0x00462010_Math_Vector4f_ScaledXYZ.cpp
 // FUNCTION: 0x00462010

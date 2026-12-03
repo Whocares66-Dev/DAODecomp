@@ -23,7 +23,6 @@ Messages::ClassInfo ContentManager::s_classInfo = {-1, 0};
 template <> void std::vector<unsigned int>::_Tidy() throw();
 
 extern ECBase::ECString g_emptyString;
-ECBase::ECString DAT_00C2B26C;
 
 template <class T> static __forceinline T *ElemAt(ECBase::ECDynArray<T> *a, unsigned int i, T *dflt)
 {
@@ -47,7 +46,7 @@ static __forceinline ECBase::ECString *getSub(AddInItem *it, unsigned j)
             _invalid_parameter_noinfo();
         return &entries.RawFirst()[j].name;
     }
-    return &DAT_00C2B26C;
+    return &ECBase::ECDynArray<PRCItem>::s_default.name;
 }
 
 static __forceinline AddInItem *getOffer(ECBase::ECDynArray<AddInItem> *arr, unsigned i)
@@ -343,7 +342,7 @@ void ContentManager::RefreshPurchaseState()
                             {
                                 Offer *o = ElemAt(offers, k, &ECBase::ECDynArray<Offer>::s_default);
                                 AddInItem *a2 = ElemAt(addins, i, &ECBase::ECDynArray<AddInItem>::s_default);
-                                PRCItem *s = ElemAt(&a2->v1c0, j, reinterpret_cast<PRCItem *>(&DAT_00C2B26C));
+                                PRCItem *s = ElemAt(&a2->v1c0, j, &ECBase::ECDynArray<PRCItem>::s_default);
                                 if (s->name == o->contentId)
                                 {
                                     found = true;
