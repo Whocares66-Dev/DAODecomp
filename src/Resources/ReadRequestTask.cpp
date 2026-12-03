@@ -80,28 +80,6 @@ static __forceinline unsigned int *InlineAt(ECBase::ECDynArray<unsigned int> &ar
     return &ECBase::ECDynArray<unsigned int>::s_default;
 }
 
-namespace ECResMan
-{
-struct Slot
-{
-    ReadRequestTask *volatile p;
-};
-
-struct TaskGuard
-{
-    ReadRequestTask *q;
-    TaskGuard(ReadRequestTask *x)
-    {
-        *(ReadRequestTask *volatile *)&q = x;
-    }
-    ~TaskGuard()
-    {
-        q = 0;
-    }
-};
-
-} // namespace ECResMan
-
 // From src/Resources/0x004E9B20_ECResMan_ReadRequestTask_ReadRequestTask.cpp
 // FUNCTION: 0x004E9B20
 ECResMan::ReadRequestTask::ReadRequestTask() : Multithreading::Task(3)
@@ -370,13 +348,8 @@ namespace ECResMan
 ReadRequestTask *TaskPool::NewReadRequestTask()
 {
     ReadRequestTask *r = (ReadRequestTask *)Acquire();
-    Slot s;
-    s.p = r;
     if (r != 0)
-    {
-        TaskGuard g(r);
-        r->ReadRequestTask::ReadRequestTask();
-    }
+        new (r) ReadRequestTask;
     return r;
 }
 
