@@ -82,7 +82,7 @@ namespace Renderer
 {
 void *__cdecl FindFrameBufferEffect(void *name);
 void __cdecl ProcessFBEffectRequests();
-void __cdecl QueueFBEffectRequest(void *owner, void *file, void *effect);
+void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 } // namespace Renderer
 
 namespace Graphics
@@ -725,7 +725,7 @@ void Graphics::MaterialEffectParamTemp::Build()
     Renderer::FrameBufferEffect *fb = (Renderer::FrameBufferEffect *)Renderer::FindFrameBufferEffect(&effectID);
     if (fb == 0)
     {
-        Renderer::QueueFBEffectRequest(0, &effectName, &effectID);
+        Renderer::QueueFBEffectRequest(0, effectName, effectID);
         Renderer::ProcessFBEffectRequests();
         fb = (Renderer::FrameBufferEffect *)Renderer::FindFrameBufferEffect(&effectID);
     }

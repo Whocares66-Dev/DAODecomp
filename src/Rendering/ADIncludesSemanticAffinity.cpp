@@ -23,7 +23,7 @@ Renderer::ADIncludesSemanticAffinity::ADIncludesSemanticAffinity(const wchar_t *
     : cachedSlot(-1), cachedResult(false)
 {
     ECBase::ECString s(name);
-    affinity = Graphics::MaterialSemantic::NameToId(&s);
+    affinity = Graphics::MaterialSemantic::NameToId(s);
 }
 
 int Renderer::ADIncludesSemanticAffinity::GetKind()

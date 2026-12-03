@@ -29,7 +29,7 @@ AbilityInstance *AbilityInstance::FindInList(int abilityId, ECBase::ECDynArray<A
             if (instance != 0 && instance->abilityTemplate.Get() != 0 &&
                 instance->abilityTemplate.Get()->abilityId.Get() == abilityId &&
                 (itemTag == 0 || itemTag->size() == 0 ||
-                 itemTag->EqualsNoCase(instance->sourceItemTag.GetValueAddress())))
+                 itemTag->EqualsNoCase(*instance->sourceItemTag.GetValueAddress())))
             {
                 return instance;
             }

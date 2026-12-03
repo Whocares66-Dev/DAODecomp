@@ -996,12 +996,6 @@ extern const unsigned int DAT_00AF0444;
 
 extern const unsigned int DAT_00AF0458;
 
-namespace ECFileAccess
-{
-bool __cdecl DeleteFile(ECBase::ECString *path);
-
-}
-
 namespace Gff4
 {
 struct FileArgument

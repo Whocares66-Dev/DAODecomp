@@ -94,7 +94,7 @@ void __cdecl SetRenderTarget(void *view, unsigned int slot);
 
 void __cdecl ClearAuxRenderTargets(void);
 
-void QueueFBEffectRequest(int owner, const ECBase::ECString &file, const ECBase::ECString &effect);
+void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 
 } // namespace Renderer
 
@@ -115,7 +115,7 @@ extern ECBase::ECString g_emptyString;
 
 namespace Renderer
 {
-void __cdecl QueueFBEffectRequest(void *owner, void *file, void *effect);
+void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 
 void __cdecl LoadFBEffectFileByName(void *fileName);
 

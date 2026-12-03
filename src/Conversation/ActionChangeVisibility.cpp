@@ -39,10 +39,10 @@ EC::Cutscene::Actor::ActionChangeVisibility::ActionChangeVisibility(void *gffStr
     : EC::Cutscene::Actor::Action(static_cast<Gff4::StructReader *>(gffStruct), static_cast<Actor *>(actor))
 {
     Gff4::StructReader *reader = (Gff4::StructReader *)gffStruct;
-    int buf[4];
+    Gff4::TemplateView buf;
     unsigned int dflt = 0;
     *(unsigned char *)&actor = 0;
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x1630);
+    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x1630);
     unsigned char v = reader->ReadByte(field, (unsigned char *)&actor);
     this->visible = v != 0;
 }

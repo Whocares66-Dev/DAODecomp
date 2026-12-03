@@ -3,21 +3,7 @@
 #include "EclipseGame.h"
 #include "Online/HttpRequest.h"
 #include "OnlineFeatures.h"
-namespace DirtySDK
-{
-void ProtoHttpAbort(ProtoHttpRef *);
-ProtoHttpRef *ProtoHttpCreate(int);
-void ProtoHttpControl(ProtoHttpRef *, int, int, int, int);
-int ProtoHttpStatus(ProtoHttpRef *, int, char *, int);
-int ProtoHttpStatus(int, int, int, int);
-int ProtoHttpPost(ProtoHttpRef *, const char *, const char *, int, int) throw();
-int ProtoHttpGet(ProtoHttpRef *, const char *, int) throw();
-int ProtoHttpControl(ProtoHttpRef *, int, int, int, const char *) throw();
-int ProtoHttpSend(ProtoHttpRef *, const char *, int);
-void ProtoHttpUpdate(ProtoHttpRef *);
-int ProtoHttpRecv(ProtoHttpRef *, void *, int, int);
-void ProtoHttpDestroy(ProtoHttpRef *) throw();
-} // namespace DirtySDK
+#include "DirtySDK/ProtoHttp.h"
 __forceinline void LOG(ECBase::ECString &s)
 {
     Stub::NoOp(0, s.ToNarrow().c_str());
@@ -147,7 +133,7 @@ int HttpManager::InitiateRequest(Online::HttpRecord *request)
 
 // From src/Online/0x0048FF50_HttpManager_CheckDone.cpp
 // FUNCTION: 0x0048FF50
-int HttpManager::CheckDone(ProtoHttpRef *&ref, const char *label)
+int HttpManager::CheckDone(DirtySDK::ProtoHttpRef *&ref, const char *label)
 {
     ECBase::ECString msg;
     int result = DirtySDK::ProtoHttpStatus(ref, 0x646f6e65, 0, 0);

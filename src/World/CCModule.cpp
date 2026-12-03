@@ -371,7 +371,7 @@ void CCModule::ReadRimTreesFromCifs(void *reader)
     if (root != 0)
     {
         ReadStringResult text(unk30C, Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
-        if (((ECBase::ECString *)&text)->EqualsNoCase(&mrm->loadedModuleName) == notSame)
+        if (((ECBase::ECString *)&text)->EqualsNoCase(mrm->loadedModuleName) == notSame)
             notSame = false;
     }
     if (notSame)
@@ -866,7 +866,7 @@ void CCModule::PreloadCifResources(void *name)
                 Resources r;
                 ECBase::ECString str(names[i]);
                 str.append(L".cif");
-                r = Resources::FindNoWait(&str, DAT_00AF0468);
+                r = Resources::FindNoWait(str, DAT_00AF0468);
                 if (r.resource)
                     cifs.push_back(r);
             }
@@ -883,7 +883,7 @@ void CCModule::PreloadCifResources(void *name)
                 Resources r;
                 ECBase::ECString str(offers[i]);
                 str.append(L".cif");
-                r = Resources::FindNoWait(&str, DAT_00AF0468);
+                r = Resources::FindNoWait(str, DAT_00AF0468);
                 if (r.resource)
                     cifs.push_back(r);
             }
@@ -906,12 +906,12 @@ void CCModule::OpenCampaignCif(const ECBase::ECString &name)
     ECBase::ECString local2c(name);
     local2c.RemoveInvalidCharacters(true, false, false);
     local2c.append(L".cif");
-    res = Resources::FindNoWait(&local2c, DAT_00AF0468);
+    res = Resources::FindNoWait(local2c, DAT_00AF0468);
     if (res.resource == 0)
     {
         local2c.Assign(L"campaign.cif");
         res.Release();
-        res = Resources::FindNoWait(&local2c, DAT_00AF0468);
+        res = Resources::FindNoWait(local2c, DAT_00AF0468);
     }
     PreloadCifResources((void *)&name);
 }

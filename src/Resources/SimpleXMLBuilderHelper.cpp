@@ -61,7 +61,7 @@ XMLParser2::SimpleXMLBuilderHelper::SimpleXMLBuilderHelper(void *name, bool from
     xmlParser = 0;
     if (fromResources == true)
     {
-        xmlResource = Resources::Find(name, DAT_00AF046C);
+        xmlResource = Resources::Find(*(ECBase::ECString *)name, DAT_00AF046C);
         if (xmlResource.ptr != 0)
         {
             xmlParser = XMLParser2::CreateXMLParser(xmlResource.Data(), xmlResource.Size());

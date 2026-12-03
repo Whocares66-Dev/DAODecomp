@@ -106,9 +106,8 @@ class MaterialObjectInstance : public IMemoryFootprint
     void *CreateVector4Provider(const void *value,
                                 bool byReference); // 0x004F29B0
     void *CreateMatrixProvider(void *value,
-                               bool byReference);                                     // 0x004F2A50 (SetMatrixParameter
-                                                                                      // 0x004F4131 passes this in ecx)
-    static void *__stdcall CreateVector4ArrayProvider(void *value, bool byReference); // 0x004F4670
+                               bool byReference); // 0x004F2A50 (SetMatrixParameter
+                                                  // 0x004F4131 passes this in ecx)
     void *CreateVector4ArrayProvider(ECBase::ECDynArray<Math::VectorUA4f> *value,
                                      bool byReference); // 0x004F4670 (SetVector4ArrayParameter 0x004F4801
                                                         // passes this in ecx)
@@ -153,7 +152,7 @@ class MaterialObjectInstance : public IMemoryFootprint
     void CopyParametersFrom(MaterialObjectInstance *source); // 0x004F5E30 (Object::TakeOverFrom 0x0054E180)
     static int s_constructDestructCount;                     // 0x00C30314
     static ECBase::ECString s_lightmapTextureParamName;      // 0x00C30388
-    static ECBase::ECString s_fallbackMaterialObjectName;        // 0x00C303C0
+    static ECBase::ECString s_fallbackMaterialObjectName;    // 0x00C303C0
 
     Multithreading::SynchSafePointer<MaterialObject> materialObject; // +0x04 (0x004F50BD SynchSafePointer(0))
     MaterialSemantic *semantic;                                      // +0x0C (0x004F50CF)

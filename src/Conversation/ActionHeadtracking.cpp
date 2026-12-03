@@ -130,24 +130,24 @@ void EC::Cutscene::Actor::ActionHeadtracking::Update(float dt, float tLocal)
 EC::Cutscene::Actor::ActionHeadtracking::ActionHeadtracking(Gff4::StructReader *reader, void *actor)
     : EC::Cutscene::Actor::Action(reader, static_cast<Actor *>(actor))
 {
-    int buf[4];
+    Gff4::TemplateView buf;
     union {
         float f;
         unsigned int u;
         unsigned char c;
     } slot;
     slot.f = 1.0f;
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x15f5);
+    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x15f5);
     this->field_0x2C = reader->ReadFloat(field, &slot.f);
     slot.u = 0xffffffff;
-    field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x15f4);
+    field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x15f4);
     this->field_0x28 = reader->ReadDword(field, &slot.u);
     slot.c = 0;
-    field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x15fc);
+    field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x15fc);
     unsigned char b0 = reader->ReadByte(field, &slot.c);
     this->field_0x30 = b0 != 0;
     slot.c = 0;
-    field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x15fd);
+    field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x15fd);
     unsigned char b1 = reader->ReadByte(field, &slot.c);
     this->field_0x34 = 0.0f;
     this->field_0x31 = b1 != 0;

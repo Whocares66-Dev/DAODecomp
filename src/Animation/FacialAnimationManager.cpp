@@ -398,7 +398,7 @@ bool FacialAnimation::FacialAnimationManager::LoadAnimSetInternal(ECBase::ECStri
         return true;
     }
     ECBase::ECString full = lower + s_fxeExtension;
-    Resources res = Resources::Find(&full, DAT_00AF046C);
+    Resources res = Resources::Find(full, DAT_00AF046C);
     if (!res.resource)
     {
         return false;

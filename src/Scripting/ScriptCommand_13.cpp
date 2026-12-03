@@ -279,7 +279,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
     if (g_pVirtualMachine->StackPopInteger(&args[0]) == 0)
         return -639;
 
-    Resources res = Resources::Find(&copy, DAT_00AF046C);
+    Resources res = Resources::Find(copy, DAT_00AF046C);
     if (res.resource == 0)
         return 0;
     {
@@ -311,7 +311,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
                     ScriptArray::ObjectArray *objs = arrays[1]->GetObjectVector();
                     for (unsigned int i = 0; i < n; ++i)
                     {
-                        ECBase::ECString s(**(ECBase::PoolString **)strs->At(i));
+                        ECBase::ECString s(**(ECBase::ECString **)strs->At(i));
                         int id = *(int *)objs->At(i);
                         CutscenePlayer *player = cd->player4;
                         player->BindObjectIdToActorByTag(s, id, true);

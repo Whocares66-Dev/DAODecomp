@@ -1834,10 +1834,10 @@ void EC::Cutscene::Actor::AddOverlayTree()
 // FUNCTION: 0x007DDAA0
 EC::Cutscene::Actor::Action *EC::Cutscene::Actor::CreateAction(Gff4::StructReader *reader)
 {
-    int view[4];
+    Gff4::TemplateView view;
     unsigned char def = 0;
     Action *action = 0;
-    void *field = reader->GetTemplateView(view)->FindFieldById(0x14b4);
+    void *field = reader->GetTemplateView(&view)->FindFieldById(0x14b4);
     unsigned char type = reader->ReadByte(field, &def);
     switch (type)
     {

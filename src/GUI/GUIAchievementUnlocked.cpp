@@ -93,7 +93,7 @@ void GUI::GUIAchievementUnlocked::SetAchievement(const ECBase::ECString &name, c
         attr0E8.Set(description);
         attr110.Set(icon.ToLowerAscii() + L".dds");
         attr138.Set(d);
-        iconRes = Resources::FindNoWait(attr110.GetValueAddress(), DAT_00AF0468);
+        iconRes = Resources::FindNoWait(*(attr110.GetValueAddress()), DAT_00AF0468);
     }
 }
 

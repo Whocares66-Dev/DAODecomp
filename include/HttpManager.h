@@ -4,7 +4,10 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 
+namespace DirtySDK
+{
 struct ProtoHttpRef;
+}
 
 namespace Online
 {
@@ -43,7 +46,7 @@ struct OnlineRec24
 class HttpManager
 {
   public:
-    ProtoHttpRef *proto;            // +0x00
+    DirtySDK::ProtoHttpRef *proto;  // +0x00
     int unk4;                       // +0x04
     int downloadedBytes;            // +0x08
     DWORD tick;                     // +0x0C
@@ -71,7 +74,7 @@ class HttpManager
     int InitiateRequest(Online::HttpRecord *request);
     // 0x0048FF50 reads only its arguments; UpdateUpload passes the session handle
     // by reference (its address is this).
-    int CheckDone(ProtoHttpRef *&ref, const char *label);
+    int CheckDone(DirtySDK::ProtoHttpRef *&ref, const char *label);
     void UpdateUpload();
     void Shutdown();
     void QueueRequest(Online::HttpRequest *request);

@@ -56,7 +56,7 @@ void __cdecl SpellRimSlots::WaitForTemplateRim(void *name)
     for (unsigned int i = 0; i < 9; ++i)
     {
         if (FormPackage::s_slots[i].loaded &&
-            FormPackage::s_slots[i].templateName.EqualsNoCase(static_cast<ECBase::ECString *>(name)))
+            FormPackage::s_slots[i].templateName.EqualsNoCase(*static_cast<ECBase::ECString *>(name)))
         {
             WaitUntilLoaded(&FormPackage::s_slots[i].rimName);
             return;
@@ -136,7 +136,7 @@ void __cdecl ReleaseAll()
     {
         if (g_rimRefCounts.Value(it) > 0)
         {
-            ECResMan::Manager()->ReleaseRim(const_cast<ECBase::ECString *>(&RimKey(g_rimRefCounts, it)));
+            ECResMan::Manager()->ReleaseRim(*(const_cast<ECBase::ECString *>(&RimKey(g_rimRefCounts, it))));
         }
         g_rimRefCounts.Next(it);
     }

@@ -47,7 +47,7 @@ bool GraphicsStructures::SpeedTreeModel::LoadTree(const ECBase::ECString &name, 
     this->name = name;
     ECBase::ECString path(name);
     EnsureSptExtension(&path);
-    Resources res = Resources::Find(&path, DAT_00AF046C);
+    Resources res = Resources::Find(path, DAT_00AF046C);
     if (!res.resource)
     {
         return false;

@@ -74,13 +74,10 @@ class ScriptVariableTable
                                   bool flag);                                                              // 0x007040C0
     void ForScript_SetLocalItemProperty(const ScriptVariableKey *key, void *value, int create, bool flag); // 0x00704160
     void ForScript_SetLocalResource(const ScriptVariableKey *key, ECBase::ECString *value, int create,
-                                    bool flag);                                    // 0x00704200
-    static bool SaveStructHasList(void *saveStruct);                               // 0x00702490
-    static unsigned int __stdcall GetSaveLabelForType(unsigned char variableType); // 0x007024A0
-    unsigned int GetSaveLabelForType(char variableType);                           // 0x007024A0
-    unsigned char GetTypeForSaveLabel(unsigned int label);                         // 0x00702510
-    static void __stdcall WriteValueField(void *volatile record,
-                                          void *saveStruct); // 0x00702BC0
+                                    bool flag);                   // 0x00704200
+    static bool SaveStructHasList(void *saveStruct);              // 0x00702490
+    unsigned int GetSaveLabelForType(unsigned char variableType); // 0x007024A0
+    unsigned char GetTypeForSaveLabel(unsigned int label);        // 0x00702510
     void WriteValueField(ScriptVariable *record,
                          Gff4::BlockRef *saveStruct); // 0x00702BC0
     static void __stdcall AddValueField(const void *record,

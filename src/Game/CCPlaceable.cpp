@@ -1766,7 +1766,7 @@ bool CCPlaceable::LoadWalkPatches(CResGFF *gff, void *ref)
     {
         ECBase::ECString filename;
         ECBase::ECString::Format(&filename, L"%ls_%ld.pwk", StringChars(name), appearanceId);
-        resources = Resources::Find(&filename, DAT_00AF046C);
+        resources = Resources::Find(filename, DAT_00AF046C);
         if (resources.resource)
         {
             unsigned int sz = resources.Size();

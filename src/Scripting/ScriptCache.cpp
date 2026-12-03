@@ -19,7 +19,7 @@ void ScriptCache::Preload(ECBase::ECString *name)
     const wchar_t *ext = extension.c_str();
     const wchar_t *nm = name->c_str();
     ECBase::ECString::Format(&tmp, L"%ls%ls", nm, ext);
-    Resources res = Resources::FindNoWait(&tmp, DAT_00AF0468);
+    Resources res = Resources::FindNoWait(tmp, DAT_00AF0468);
     if (res.resource != 0)
     {
         preloaded.push_back(res);

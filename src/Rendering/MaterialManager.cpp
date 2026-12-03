@@ -151,7 +151,7 @@ Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(ECBase::ECStrin
     }
 
     MaterialHandle result(0);
-    Resources res = Resources::Find(&path, DAT_00AF046C);
+    Resources res = Resources::Find(path, DAT_00AF046C);
     if (res.resource)
     {
         XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
@@ -188,7 +188,7 @@ Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(ECBase::ECString
         if (entry.IsValid())
         {
             Material *material = entry.Get();
-            if (material->GetName()->EqualsNoCase(name))
+            if (material->GetName()->EqualsNoCase(*name))
             {
                 MaterialHandle found(entry);
                 found.MakeStrong();
@@ -198,7 +198,7 @@ Graphics::MaterialHandle Graphics::MaterialManager::GetMaterial(ECBase::ECString
     }
 
     MaterialHandle loaded = LoadMaterial(name, resourceContext);
-    if (!loaded.IsValid() && !name->EqualsNoCase(&s_defaultMaterialName))
+    if (!loaded.IsValid() && !name->EqualsNoCase(s_defaultMaterialName))
         loaded = GetMaterial(&s_defaultMaterialName, resourceContext);
     loaded.MakeStrong();
     return loaded;

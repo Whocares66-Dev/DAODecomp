@@ -113,11 +113,16 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-template __declspec(noinline) void std::vector<GUI::HeadPreset::ModelWeight>::push_back(const GUI::HeadPreset::ModelWeight &value);
-template __declspec(noinline) void std::vector<GUI::HeadPreset::MaterialValue>::push_back(const GUI::HeadPreset::MaterialValue &value);
-template __declspec(noinline) void std::vector<GUI::HeadPreset::MaterialVector>::push_back(const GUI::HeadPreset::MaterialVector &value);
-template __declspec(noinline) void std::vector<GUI::HeadPreset::Texture>::push_back(const GUI::HeadPreset::Texture &value);
-template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::TattooEntry>::push_back(const GUI::GUIPaperdoll::TattooEntry &value);
+template __declspec(noinline) void std::vector<GUI::HeadPreset::ModelWeight>::push_back(
+    const GUI::HeadPreset::ModelWeight &value);
+template __declspec(noinline) void std::vector<GUI::HeadPreset::MaterialValue>::push_back(
+    const GUI::HeadPreset::MaterialValue &value);
+template __declspec(noinline) void std::vector<GUI::HeadPreset::MaterialVector>::push_back(
+    const GUI::HeadPreset::MaterialVector &value);
+template __declspec(noinline) void std::vector<GUI::HeadPreset::Texture>::push_back(
+    const GUI::HeadPreset::Texture &value);
+template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::TattooEntry>::push_back(
+    const GUI::GUIPaperdoll::TattooEntry &value);
 template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::TattooEntry>::resize(unsigned int n);
 template __declspec(noinline) void std::vector<ECBase::ECString>::resize(unsigned int n);
 template __declspec(noinline) void std::vector<GUI::GUIPaperdoll::Command *>::_Tidy();
@@ -346,7 +351,8 @@ template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryL
     return cursor->second ? &*cursor->first : &unkC;
 }
 
-template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<ECFileAccess::DirectoryEntry>::size() const;
+template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<
+    ECFileAccess::DirectoryEntry>::size() const;
 
 namespace ECFileAccess
 {
@@ -881,7 +887,7 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
             model->ClearMorph();
         }
         ResetMorphEditor();
-        Resources res = Resources::Find(fileName, DAT_00AF046C);
+        Resources res = Resources::Find(*(ECBase::ECString *)fileName, DAT_00AF046C);
         if (!res.resource)
             return;
         {
@@ -1482,7 +1488,7 @@ bool GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage(
             }
             {
                 ECBase::ECString name(L"SEEDEDCHARACTERS:");
-                ECResMan::Manager()->ReleaseSource(&name);
+                ECResMan::Manager()->ReleaseSource(name);
             }
             return true;
         }
@@ -3364,8 +3370,7 @@ int GUI::GUIPaperdoll::FindMorphTarget(const ECBase::ECString &name)
             break;
         }
         HeadPreset::ModelWeight *s = VolatileWeightAt(a, i);
-        ECBase::ECString *str =
-            reinterpret_cast<ECBase::ECString *>(reinterpret_cast<char *>(s->handle.Get()) + 8);
+        ECBase::ECString *str = reinterpret_cast<ECBase::ECString *>(reinterpret_cast<char *>(s->handle.Get()) + 8);
         if (str->EqualsNoCase(name))
         {
             found = true;
@@ -5112,7 +5117,7 @@ void GUI::GUIPaperdoll::KeepNonSliderTargets()
 // FUNCTION: 0x0080AB80
 void GUI::GUIPaperdoll::LoadHeadPresetByName(const ECBase::ECString *key)
 {
-    Resources name = Resources::Find((void *)key, DAT_00AF046C);
+    Resources name = Resources::Find(*(ECBase::ECString *)key, DAT_00AF046C);
     if (name.resource == 0)
         return;
     {

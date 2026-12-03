@@ -175,7 +175,7 @@ bool GraphicsStructures::PHYLoader::LoadPHY(void *data, unsigned size, int type)
 // FUNCTION: 0x0058BF00
 bool PHYLoader::LoadFromResource(const void *name, int unused)
 {
-    Resources res = Resources::Find(const_cast<void *>(name), DAT_00AF046C);
+    Resources res = Resources::Find(*(const ECBase::ECString *)name, DAT_00AF046C);
     if (res.resource != 0)
     {
         return LoadPHY(res.Data(), res.Size(), unused);

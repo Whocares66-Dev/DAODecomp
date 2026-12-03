@@ -245,7 +245,7 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
 {
     Gff4::ListReader list;
     union {
-        unsigned int listTemplate[4];
+        Gff4::TemplateView listTemplate;
         __declspec(align(16)) float positionResult[4];
     };
     float rotationResult[4];
@@ -253,7 +253,7 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
     unsigned int n;
     unsigned int i = 0;
 
-    void *field = reader->GetTemplateView(listTemplate)->FindFieldById(0xd1a);
+    void *field = reader->GetTemplateView(&listTemplate)->FindFieldById(0xd1a);
     reader->ReadList(&list, field);
     n = 0;
     if (list.base != 0 && (n = *(unsigned int *)list.base) != 0 && treeInstances.count == 0)
@@ -269,11 +269,11 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
             float tintDefault[4] = {1.0f, 1.0f, 1.0f, 1.0f};
             do
             {
-                unsigned int idTemplate[4];
-                unsigned int positionTemplate[4];
-                unsigned int scaleTemplate[4];
-                unsigned int tintTemplate[4];
-                unsigned int flagsTemplate[4];
+                Gff4::TemplateView idTemplate;
+                Gff4::TemplateView positionTemplate;
+                Gff4::TemplateView scaleTemplate;
+                Gff4::TemplateView tintTemplate;
+                Gff4::TemplateView flagsTemplate;
                 Gff4::StructReader elem = list.GetStructElement(i);
                 TreeInstance *p;
                 if (i >= (unsigned int)arr->count)
@@ -284,9 +284,9 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
                 {
                     p = &arr->data[i];
                 }
-                field = elem.GetTemplateView(idTemplate)->FindFieldById(0xd1d);
+                field = elem.GetTemplateView(&idTemplate)->FindFieldById(0xd1d);
                 p->id = elem.ReadDword((unsigned int *)field, &idDefault);
-                elem.ReadFloatVector3(positionResult, elem.GetTemplateView(positionTemplate)->FindFieldById(4),
+                elem.ReadFloatVector3(positionResult, elem.GetTemplateView(&positionTemplate)->FindFieldById(4),
                                       &static_cast<const Vector3f &>(Vector3f()).x);
                 p->position = *(__m128 *)positionResult;
 
@@ -296,10 +296,10 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
                 p->orientation.z = r[2];
                 p->orientation.w = r[3];
 
-                field = elem.GetTemplateView(scaleTemplate)->FindFieldById(0xd1c);
+                field = elem.GetTemplateView(&scaleTemplate)->FindFieldById(0xd1c);
                 p->scale = elem.ReadFloat(field, &scaleDefault);
 
-                elem.ReadFloatVector4(tintResult, elem.GetTemplateView(tintTemplate)->FindFieldById(0xd2f),
+                elem.ReadFloatVector4(tintResult, elem.GetTemplateView(&tintTemplate)->FindFieldById(0xd2f),
                                       tintDefault);
                 float color[4] = {tintResult[0], tintResult[1], tintResult[2], 0};
                 unsigned int first = *(const volatile unsigned int *)&color[0];
@@ -313,7 +313,7 @@ void IRoomLayout::ReadTreeInstances(Gff4::StructReader *reader)
                 dst[2] = third;
                 dst[3] = fourth;
 
-                field = elem.GetTemplateView(flagsTemplate)->FindFieldById(0xd33);
+                field = elem.GetTemplateView(&flagsTemplate)->FindFieldById(0xd33);
                 p->drawDistance = elem.ReadByte(field, &flagDefault);
             } while (++i < n);
         }

@@ -8,10 +8,10 @@ class SOSMStartPartition : public ISubmissionOperation
   public:
     SOSMStartPartition(int partition);
     virtual void Execute(void *objects);
-    virtual int Get() { return 7; }
-    union {
-        int partition;
-        void *unk0C;
-    };
+    virtual int Get()
+    {
+        return 7;
+    }
+    int partition;
 };
 } // namespace Renderer

@@ -1,7 +1,5 @@
 #pragma once
-#define protected public
 #include <vector>
-#undef protected
 #include "Renderer/SubmissionClass.h"
 #include "ECBase/ECDynArray.h"
 #include "Renderer/SubmissionStage.h"

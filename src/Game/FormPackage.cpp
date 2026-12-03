@@ -64,7 +64,7 @@ void __cdecl FormPackage::ReleaseForCreatureTemplate(void *creature)
         unsigned i = 0;
         do
         {
-            if (s_slots[i].loaded && s_slots[i].templateName.EqualsNoCase(&local))
+            if (s_slots[i].loaded && s_slots[i].templateName.EqualsNoCase(local))
             {
                 RimRefCount::Release(&s_slots[i].rimName);
                 break;

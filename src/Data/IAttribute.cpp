@@ -4,7 +4,7 @@
 
 extern ECBase::ECString g_emptyString;
 
-unsigned int __cdecl Crc32Wide(void *data, int length);
+unsigned int __cdecl Crc32Wide(const void *data, int length);
 
 struct WStr
 {
@@ -42,15 +42,12 @@ class NullAttribute;
 extern NullAttribute g_nullAttribute;
 }
 
-
 // From src/Data/0x00403500_SmartData_IAttribute_GetMemberName.cpp
 // FUNCTION: 0x00403500
 void *SmartData::IAttribute::GetMemberName(unsigned int key)
 {
     return &g_emptyString;
 }
-
-
 
 // From src/Data/0x004AA9F0_SmartData_IAttribute_FindMember.cpp
 // FUNCTION: 0x004AA9F0
@@ -65,9 +62,6 @@ void SmartData::IAttribute::AddMember(unsigned int key, void *value)
 {
     this->NotifyObservers();
 }
-
-
-
 
 // The float attribute's type tag (the address library files this under another attribute type): the
 // address of an .rdata constant. GUIDebugOptions::OnShow calls it.

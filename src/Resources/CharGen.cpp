@@ -159,8 +159,8 @@ static __forceinline const ECBase::ECString &FindFileAlias(const ECBase::ECStrin
 // FUNCTION: 0x007B1910
 void *Gff4::FlatRef::GetFieldRefById(FieldRef *out, unsigned int key)
 {
-    int buf[4];
-    void *field = ((TemplateView *)GetTemplateView(buf))->FindFieldById(key);
+    Gff4::TemplateView buf;
+    void *field = ((TemplateView *)GetTemplateView(&buf))->FindFieldById(key);
     GetFieldRef(out, field);
     return out;
 }

@@ -453,7 +453,7 @@ int CSAreaList::CollectPRCScripts()
         {
             if (parts.M2DA::GetStringByIndices(i, col1, &module) &&
                 (((ECBase::ECString *)&module)->EqualsNoCase(L"any") == true ||
-                 ((ECBase::ECString *)&module)->EqualsNoCase((ECBase::ECString *)&area) == true) &&
+                 ((ECBase::ECString *)&module)->EqualsNoCase(*(ECBase::ECString *)&area) == true) &&
                 parts.M2DA::GetStringByIndices(i, col2, &script) == true)
             {
                 if (((ECBase::ECString *)&script)->EqualsNoCase(L"mem000_additem") &&

@@ -252,7 +252,7 @@ bool RIMTreeManager::ReadTree(Gff4::StructReader *reader, const ECBase::ECString
         TreeName name(field, 0xcdd, ECBase::ECString());
         RIMTree *loaded = rootTree;
         ECBase::ECString *loadedName = &loaded->name;
-        if (reinterpret_cast<ECBase::ECString *>(&name)->EqualsNoCase(loadedName) == true)
+        if (reinterpret_cast<ECBase::ECString *>(&name)->EqualsNoCase(*loadedName) == true)
             result = false;
     }
 
@@ -271,42 +271,34 @@ bool RIMTreeManager::ReadTree(Gff4::StructReader *reader, const ECBase::ECString
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 void RimLoadedMessage::vf1C(int, int)
 {
-
 }
 
 void RimUnloadedMessage::vf1C(int, int)
 {
-
 }
 
 void RimLoadedMessage::vf20(int, int, int, int)
 {
-
 }
 
 void RimUnloadedMessage::vf20(int, int, int, int)
 {
-
 }
 
 void RimLoadedMessage::vf24(int, int)
 {
-
 }
 
 void RimUnloadedMessage::vf24(int, int)
 {
-
 }
 
 void RimLoadedMessage::vf28(int)
 {
-
 }
 
 void RimUnloadedMessage::vf28(int)
 {
-
 }
 
 // FUNCTION: 0x00A58300

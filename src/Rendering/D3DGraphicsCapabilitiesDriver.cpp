@@ -1,22 +1,11 @@
 #include "D3DDriver/D3DGraphicsCapabilitiesDriver.h"
 #include "ECBase/ECString.h"
 
-namespace EngineServices
-{
-int Get();
-}
-
-namespace EngineServices
-{
-void *GetLog();
-}
+#include "EngineServices.h"
+#include "ECLog.h"
+#include "AMDMultiGPU.h"
 
 #include "Stub.h"
-
-namespace ECLog
-{
-void Log(void *log, const wchar_t *file, int line, unsigned short level, const wchar_t *fmt, ...);
-}
 
 namespace D3DDriver
 {
@@ -35,14 +24,10 @@ int __cdecl FUN_00A1E86A(void *dev, void *s);
 
 int __cdecl FUN_00A1E948(void *dev, int *a, int *b, int *c);
 
-namespace AMDMultiGPU
-{
-int __cdecl GetGPUCount();
-}
-
 #define DAO_LOG(line, ...)                                                                                             \
     if (!Stub::ReturnFalse() && EngineServices::Get())                                                                 \
-    ECLog::Log(EngineServices::GetLog(), L".\\D3DGraphicsCapabilities.cpp", line, 0x1a, __VA_ARGS__)
+    ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\D3DGraphicsCapabilities.cpp", line, 0x1a,          \
+               __VA_ARGS__)
 
 // From
 // src/Rendering/0x00867FB0_D3DDriver_D3DGraphicsCapabilitiesDriver_D3DGraphicsCapabilitiesDriver.cpp

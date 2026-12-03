@@ -98,7 +98,6 @@ void *__cdecl GetColorCurveTextureRef();
 
 #include "ECBase/ECDynArray.h"
 
-
 struct VectorStorage
 {
     int pad;
@@ -466,9 +465,9 @@ void Graphics::MaterialSemantic::SetCategories(const ECBase::ECString &list)
 
 // From src/Rendering/0x004F6DA0_Graphics_MaterialSemantic_NameToId.cpp
 // FUNCTION: 0x004F6DA0
-int Graphics::MaterialSemantic::NameToId(const void *name)
+int Graphics::MaterialSemantic::NameToId(const ECBase::ECString &name)
 {
-    ECBase::ECString lower = ((const ECBase::ECString *)name)->ToLowerAscii();
+    ECBase::ECString lower = name.ToLowerAscii();
     int id = s_idsByName.GetOrDefault(lower);
     if (id != -1)
         return id;

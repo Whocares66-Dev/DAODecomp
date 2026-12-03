@@ -1128,7 +1128,7 @@ struct SpawnVolumeVectors_5982A0
 // FUNCTION: 0x005982A0
 void GraphicsStructures::XMLToGff4Converter::ReadXMLSpawnVolume(XML_Document_Node *xmlNode, Gff4::FlatRef *flatRef)
 {
-    int tmp[4];
+    Gff4::TemplateView tmp;
     SpawnVolumeVectors_5982A0 vectors;
     float *axis = vectors.axis;
     float *minc = vectors.minc;
@@ -1148,7 +1148,7 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLSpawnVolume(XML_Document_Nod
     {
         kind = 1;
         flatRef->SetFloatField(
-            flatRef->GetTemplateView(tmp)->FindFieldById(0x188e),
+            flatRef->GetTemplateView(&tmp)->FindFieldById(0x188e),
             &(const float &)(xmlNode->GetAttribute(NameLiteral_5982A0(L"Radius"), NameLiteral_5982A0(L"1"))
                                  .WideToFloat()));
     }
@@ -1157,14 +1157,14 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLSpawnVolume(XML_Document_Nod
         kind = 2;
         ParseVector3Text(xmlNode->GetAttribute(NameLiteral_5982A0(L"Axis"), NameLiteral_5982A0(L"0 0 1")), axis);
         flatRef->SetFloatField(
-            flatRef->GetTemplateView(tmp)->FindFieldById(0x188e),
+            flatRef->GetTemplateView(&tmp)->FindFieldById(0x188e),
             &(const float &)(xmlNode->GetAttribute(NameLiteral_5982A0(L"Radius"), NameLiteral_5982A0(L"1"))
                                  .WideToFloat()));
         flatRef->SetFloatField(
-            flatRef->GetTemplateView(tmp)->FindFieldById(0x188f),
+            flatRef->GetTemplateView(&tmp)->FindFieldById(0x188f),
             &(const float &)(xmlNode->GetAttribute(NameLiteral_5982A0(L"Length"), NameLiteral_5982A0(L"1"))
                                  .WideToFloat()));
-        flatRef->SetVector4Field(flatRef->GetTemplateView(tmp)->FindFieldById(0x1890), axis);
+        flatRef->SetVector4Field(flatRef->GetTemplateView(&tmp)->FindFieldById(0x1890), axis);
     }
     else if (type.EqualsNoCase(L"Box") == 1)
     {
@@ -1174,20 +1174,20 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLSpawnVolume(XML_Document_Nod
         flatRef->SetVector4FieldById(0x1891, minc);
         flatRef->SetVector4FieldById(0x1892, maxc);
     }
-    flatRef->SetByteField(flatRef->GetTemplateView(tmp)->FindFieldById(0x188d),
+    flatRef->SetByteField(flatRef->GetTemplateView(&tmp)->FindFieldById(0x188d),
                           &(const unsigned char &)((unsigned char)kind));
     flatRef->SetByteField(
-        flatRef->GetTemplateView(tmp)->FindFieldById(0x179d),
+        flatRef->GetTemplateView(&tmp)->FindFieldById(0x179d),
         &(const unsigned char &)((
             unsigned char)(xmlNode->GetAttribute(NameLiteral_5982A0(L"SpawnWithinVolume"), g_emptyString)
                                .WideToLong() != 0)));
     flatRef->SetByteField(
-        flatRef->GetTemplateView(tmp)->FindFieldById(0x179e),
+        flatRef->GetTemplateView(&tmp)->FindFieldById(0x179e),
         &(const unsigned char &)((
             unsigned char)(xmlNode->GetAttribute(NameLiteral_5982A0(L"InvertSpawnVolumeNormals"), g_emptyString)
                                .WideToLong() != 0)));
     flatRef->SetByteField(
-        flatRef->GetTemplateView(tmp)->FindFieldById(0x1893),
+        flatRef->GetTemplateView(&tmp)->FindFieldById(0x1893),
         &(const unsigned char &)((
             unsigned char)(xmlNode->GetAttribute(NameLiteral_5982A0(L"UseVolumeNormalsForDirection"), g_emptyString)
                                .WideToLong() != 0)));
@@ -1492,13 +1492,13 @@ void GraphicsStructures::XMLToGff4Converter::ReadXMLNodeWeapontrail(XML_Document
         SetFloat_g7(out, 0x1895, &(value.v = node->GetAttribute(L"Duration", g_emptyString).WideToFloat()));
     }
     {
-        int tv[4];
+        Gff4::TemplateView tv;
         union {
             float v;
             bool b;
         } value;
         out->SetByteField(
-            ((Gff4::TemplateView *)out->GetTemplateView(tv))->FindFieldById(0x18c4),
+            ((Gff4::TemplateView *)out->GetTemplateView(&tv))->FindFieldById(0x18c4),
             (const unsigned char *)&(
                 value.b = node->GetAttribute(L"UseVariationTint", g_emptyString).WideToLongSigned() != 0));
     }

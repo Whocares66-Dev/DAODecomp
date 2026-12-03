@@ -105,13 +105,13 @@ const unsigned int g_crc32Table[256] = {
     0xb40bbe37, 0xc30c8ea1, 0x5a05df1b, 0x2d02ef8d};
 
 // FUNCTION: 0x004CA9A0
-unsigned int Crc32Wide(void *data, int length)
+unsigned int Crc32Wide(const void *data, int length)
 {
     unsigned int crc = 0xFFFFFFFFu;
     unsigned int n = (unsigned int)(length * 2);
     if (n != 0)
     {
-        unsigned char *p = (unsigned char *)data + 1;
+        const unsigned char *p = (const unsigned char *)data + 1;
         unsigned int count = ((n - 1) >> 1) + 1;
         do
         {

@@ -127,7 +127,7 @@ namespace ECFileAccess
 {
 bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
                        ECBase::ECList<DirectoryEntry> &files, bool sort);
-bool __cdecl DeleteTree(const ECBase::ECString *path, bool a, bool b, bool c, bool d);
+bool __cdecl DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d);
 } // namespace ECFileAccess
 
 __forceinline const wchar_t *WideText(const ECBase::ECString &text)
@@ -236,8 +236,7 @@ bool SaveLoadProxy::CanSaveOrLoad()
 
 // From src/Save/0x006CB7A0_SaveLoadProxy_ScreenshotPath.cpp
 // FUNCTION: 0x006CB7A0
-ECBase::ECString __stdcall SaveLoadProxy::ScreenshotPath(const ECBase::ECString &character, int slot, int kind,
-                                                         bool checkExists)
+ECBase::ECString SaveLoadProxy::ScreenshotPath(const ECBase::ECString &character, int slot, int kind, bool checkExists)
 {
     ECBase::ECString result = SaveGame::SlotFolder(character, slot, kind) + L"\\" + L"screen.dds";
     if (checkExists)
@@ -508,11 +507,11 @@ void SaveLoadProxy::ReadMetaStoryText(Gff4::StructReader reader, void *dest)
 // FUNCTION: 0x006CC300
 void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, void *destLocString, unsigned int *volatile outClassId)
 {
-    int buf[4];
+    Gff4::TemplateView buf;
     LocString *d;
     d = LocString().CopyTo((LocString *)destLocString);
     destLocString = 0;
-    void *field = reader.GetTemplateView(buf)->FindFieldById(Gff4::FieldId::SavegameMetaClass);
+    void *field = reader.GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::SavegameMetaClass);
     unsigned int value = reader.ReadDword(field, (unsigned int *)&destLocString);
     unsigned int *id = outClassId;
     *id = value;
@@ -656,7 +655,7 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
 {
     HeroInfo *hero = new HeroInfo(name, time);
     DateTimeLocalization::FormatDateAndTime(time, hero->m194.GetValueAddress());
-    hero->m1E4.Set(ScreenshotPath(&name, slot, kind, true));
+    hero->m1E4.Set(ScreenshotPath(name, slot, kind, true));
     ECBase::ECString *__restrict timePlayed = ResetValue(hero->m1BC, ECBase::ECString(""));
     ECBase::ECString *__restrict heroName = ResetValue(hero->m70, ECBase::ECString(""));
     LocString *__restrict className = ResetText(hero->mB4, LocString());
@@ -1046,7 +1045,7 @@ bool SaveLoadProxy::HandleMessage(const DeleteHeroMessage &message)
         const ECBase::ECString &name = (*list->GetOrDefault(message.field_0x4))->m98;
         ECBase::ECString path;
         ECBase::ECString::Format(&path, L"%ls%ls", WideText(FindAlias(L"PLAYERS")), WideText(name));
-        ECFileAccess::DeleteTree(&path, true, true, true, true);
+        ECFileAccess::DeleteTree(path, true, true, true, true);
         RefreshHeroes(false);
     }
     return true;
@@ -1092,8 +1091,7 @@ void SaveLoadProxy::RefreshSaves()
         if (mode.Get() == 1)
         {
             SaveFileInfo *info = new SaveFileInfo(-1, ManualSave, 0, 0, SaveNameString(L""));
-            ECBase::ECString::Format(info->name.GetValueAddress(),
-                                     (unsigned short *)LocString(0x52172).GetText()->c_str());
+            ECBase::ECString::Format(info->name.GetValueAddress(), LocString(0x52172).GetText()->c_str());
             if (g_clientExoApp->GetParty() != 0)
             {
                 CClientExoApp *app = g_clientExoApp;
@@ -1203,7 +1201,7 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
                 {
                     reader = view.GetRootStructReader();
                 }
-                ECBase::ECString screenshot = ScreenshotPath(currentHeroDir.GetValueAddress(), slotNum, kind, true);
+                ECBase::ECString screenshot = ScreenshotPath(*currentHeroDir.GetValueAddress(), slotNum, kind, true);
                 AddSaveFileInfo(slotNum, kind, fileEntry.name, fileEntry.unk20, reader, screenshot);
                 ::operator delete(metaData);
             }
@@ -1375,7 +1373,7 @@ bool SaveLoadProxy::HandleMessage(const DeleteSaveGameMessage &message)
     if (message.field4 >= 0)
     {
         ECBase::ECString path = SaveGame::SlotFolder(*currentHeroDir.Get(), message.field4, message.field8);
-        ECFileAccess::DeleteTree(&path, true, true, true, true);
+        ECFileAccess::DeleteTree(path, true, true, true, true);
         RefreshSaves();
         ECBase::ECDynArray<SaveFileInfo *> *p = saveFileList.GetValueAddress();
         if (p->InlineSize() == 0)

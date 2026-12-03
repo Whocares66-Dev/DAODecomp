@@ -36,7 +36,7 @@ bool TintFile::Load(TintBlock *block, ECBase::ECString *name)
 {
     if (!name->empty())
     {
-        Resources res = Resources::Find(name, DAT_00AF046C);
+        Resources res = Resources::Find(*name, DAT_00AF046C);
         if (res.resource != 0)
         {
             Gff4::ImageView view;

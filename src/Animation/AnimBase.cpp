@@ -138,12 +138,12 @@ static __forceinline bool HasTreeSuffix(const ECBase::ECString &name, const wcha
 
 namespace std
 {
-template __declspec(noinline)
-void _Tree<_Tmap_traits<int, AnimClip *, less<int>, allocator<pair<const int, AnimClip *> >, false> >::clear();
+template __declspec(noinline) void _Tree<
+    _Tmap_traits<int, AnimClip *, less<int>, allocator<pair<const int, AnimClip *> >, false> >::clear();
 
-template __declspec(noinline) 
-void _Tree<_Tmap_traits<int, AnimBase::ClipEventsEntry *, less<int>,
-                        allocator<pair<const int, AnimBase::ClipEventsEntry *> >, false> >::clear();
+template __declspec(noinline) void _Tree<
+    _Tmap_traits<int, AnimBase::ClipEventsEntry *, less<int>, allocator<pair<const int, AnimBase::ClipEventsEntry *> >,
+                 false> >::clear();
 
 } // namespace std
 
@@ -214,9 +214,9 @@ void AnimBase::StopAll()
     currentAnimId = 0;
     previousAnimId = 0;
     nextAnimId = 1;
-    currentAnimName.Assign("");
-    previousRootTree.Assign("");
-    currentRootTree.Assign("");
+    currentAnimName.Assign(L"");
+    previousRootTree.Assign(L"");
+    currentRootTree.Assign(L"");
 }
 
 // From src/Animation/0x00A5C980_AnimBase_SetAnimationTimeById.cpp
@@ -1806,7 +1806,7 @@ void AnimBase::PlayCurrentAnimation(float startOffset, bool startRootMotion)
     ECBase::ECString *prevTree = &previousRootTree;
     ECBase::ECString *curTree = &currentRootTree;
     bool idChanged = currentAnimId != previousAnimId;
-    bool notEqual = !curTree->EqualsNoCase(prevTree);
+    bool notEqual = !curTree->EqualsNoCase(*prevTree);
     if (looping == true && !idChanged && !notEqual)
     {
         return;
@@ -1952,7 +1952,7 @@ bool AnimBase::CacheClipGad(Map<int, AnimClip *> *cache, const ECBase::ECString 
         AnimClip *entry = cache->FindValue(static_cast<int>(id));
         if (entry == 0)
         {
-            Resources res = Resources::Find((void *)&(clip + L".gad"), DAT_00AF046C);
+            Resources res = Resources::Find(clip + L".gad", DAT_00AF046C);
             if (res.resource != 0)
             {
                 entry = new AnimClip(res, id);

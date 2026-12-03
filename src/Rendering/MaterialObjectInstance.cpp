@@ -496,7 +496,8 @@ void Graphics::MaterialObjectInstance::PreparePassBlock(MaterialPass *pass, unsi
 // From
 // src/Rendering/0x004F4670_Graphics_MaterialObjectInstance_CreateVector4ArrayProvider.cpp
 // FUNCTION: 0x004F4670
-void *__stdcall Graphics::MaterialObjectInstance::CreateVector4ArrayProvider(void *value, bool byReference)
+void *Graphics::MaterialObjectInstance::CreateVector4ArrayProvider(ECBase::ECDynArray<Math::VectorUA4f> *value,
+                                                                   bool byReference)
 {
     if (byReference)
         return new ParameterValueProvider<Vector4Array, ParameterAccessByReference<Vector4Array> >(value);

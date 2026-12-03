@@ -72,7 +72,7 @@ class AIMaster
     static int DefineSaveStruct(void *gffSchema); // 0x0064B4D0
     void RefreshPerceptionForGroupChange(unsigned int groupA,
                                          unsigned int groupB); // 0x0064B750
-    void AppendCommaText(const wchar_t *text);                 // 0x006705F0
+    void AppendCommaText(const ECBase::ECString &text);        // 0x006705F0
 
     LevelList levelLists[5];              // +0x0: __ehvec_ctor 0x0064B31A
     AIEventList eventQueue;               // +0x64: 0x0064B32A

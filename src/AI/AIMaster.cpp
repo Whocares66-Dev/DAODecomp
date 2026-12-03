@@ -122,7 +122,10 @@ __forceinline AIEventList::~AIEventList()
 {
 }
 
-namespace World_Update { extern const int s_phaseBudgetsMicroseconds[5]; }
+namespace World_Update
+{
+extern const int s_phaseBudgetsMicroseconds[5];
+}
 
 class LevelList
 {
@@ -687,7 +690,7 @@ int AIMaster::DefineSaveStruct(void *gffSchema)
 
 // From src/AI/0x006705F0_AIMaster_AppendCommaText.cpp
 // FUNCTION: 0x006705F0
-void AIMaster::AppendCommaText(const wchar_t *text)
+void AIMaster::AppendCommaText(const ECBase::ECString &text)
 {
     if (recordScriptNames != 0)
     {
@@ -766,4 +769,7 @@ void AIMaster::RefreshPerceptionForGroupChange(unsigned int groupA, unsigned int
     }
 }
 
-namespace World_Update { extern const int s_phaseBudgetsMicroseconds[5] = {128, 192, 480, 1200, 3000}; }
+namespace World_Update
+{
+extern const int s_phaseBudgetsMicroseconds[5] = {128, 192, 480, 1200, 3000};
+}

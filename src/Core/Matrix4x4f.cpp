@@ -1,4 +1,5 @@
 #include "Math/Matrix4x4f.h"
+#include "Endian.h"
 #include "Math/Vector3f.h"
 
 extern const float DAT_00AF0DF8[16];
@@ -56,11 +57,6 @@ Math::Matrix4x4f &Math::Matrix4x4f::operator=(const float *src)
 {
     memcpy((void *)this, src, sizeof(Matrix4x4f));
     return *this;
-}
-
-namespace Endian
-{
-void SwapUInt32Array(void *data, unsigned int count);
 }
 
 namespace Gff4

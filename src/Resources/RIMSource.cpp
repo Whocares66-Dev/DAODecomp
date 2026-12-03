@@ -177,7 +177,7 @@ void ECResMan::RIMSource::EndRun()
     if (GetLoadPhase() == 3)
     {
         void *p = &name;
-        Manager()->ReleaseSource(p);
+        Manager()->ReleaseSource(*(ECBase::ECString *)p);
     }
 }
 
@@ -277,7 +277,7 @@ void ECResMan::RIMSource::Close()
             GpuRimName(&local);
             if (local.size() != 0)
             {
-                Manager()->ReleaseRim((void *)&local);
+                Manager()->ReleaseRim(local);
             }
         }
         closed = true;

@@ -41,9 +41,9 @@ float EC::Cutscene::Curve::GetVertexTime(unsigned int index)
 {
     float value = 0.0f;
     int buf1[4];
-    int buf2[4];
+    Gff4::TemplateView buf2;
     Gff4::StructReader *reader = vertices.GetStructElement(buf1, index);
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(buf2))->FindFieldById(0x14fa);
+    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf2))->FindFieldById(0x14fa);
     return reader->ReadFloat(field, &value);
 }
 
@@ -53,9 +53,9 @@ float EC::Cutscene::Curve::GetVertexValue(unsigned int index)
 {
     float value = 0.0f;
     int buf1[4];
-    int buf2[4];
+    Gff4::TemplateView buf2;
     Gff4::StructReader *reader = vertices.GetStructElement(buf1, index);
-    void *field = reader->GetTemplateView(buf2)->FindFieldById(0x14fb);
+    void *field = reader->GetTemplateView(&buf2)->FindFieldById(0x14fb);
     return reader->ReadFloat(field, &value);
 }
 
@@ -66,12 +66,12 @@ EC::Cutscene::Curve::Curve(void *gff4Struct)
     Gff4::StructReader *reader = (Gff4::StructReader *)gff4Struct;
     float def = 0.0f;
     int a[4];
-    int b[4];
+    Gff4::TemplateView b;
     void *f0 = ((Gff4::TemplateView *)reader->GetTemplateView(a))->FindFieldById(0x14e6);
     baseValue = reader->ReadFloat(f0, &def);
-    reader->ReadList(a, ((Gff4::TemplateView *)reader->GetTemplateView(b))->FindFieldById(0x14e7));
+    reader->ReadList(a, ((Gff4::TemplateView *)reader->GetTemplateView(&b))->FindFieldById(0x14e7));
     vertices = *(Gff4::ListReader *)a;
-    reader->ReadList(a, ((Gff4::TemplateView *)reader->GetTemplateView(b))->FindFieldById(0x14e8));
+    reader->ReadList(a, ((Gff4::TemplateView *)reader->GetTemplateView(&b))->FindFieldById(0x14e8));
     overrideValue = 0.0f;
     hasValueOverride = 0;
     transitions = *(Gff4::ListReader *)a;

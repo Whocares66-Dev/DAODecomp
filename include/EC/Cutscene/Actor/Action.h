@@ -47,17 +47,17 @@ __declspec(noinline) inline EC::Cutscene::Actor::Action::Action(Gff4::StructRead
 {
     Gff4::StructReader *const sr = *(Gff4::StructReader *volatile *)&reader;
     unsigned char b1 = 0;
-    int buf[4];
-    void *f = sr->GetTemplateView(buf)->FindFieldById(0x14b4);
+    Gff4::TemplateView buf;
+    void *f = sr->GetTemplateView(&buf)->FindFieldById(0x14b4);
     type = sr->ReadByte(f, &b1);
     *(float *)&reader = 0.0f;
-    f = sr->GetTemplateView(buf)->FindFieldById(0x14b5);
+    f = sr->GetTemplateView(&buf)->FindFieldById(0x14b5);
     start = sr->ReadFloat(f, (float *)&reader);
     *(float *)&reader = 0.0f;
-    f = sr->GetTemplateView(buf)->FindFieldById(0x14b6);
+    f = sr->GetTemplateView(&buf)->FindFieldById(0x14b6);
     stop = sr->ReadFloat(f, (float *)&reader);
     *(unsigned char *)&reader = 0xff;
-    f = sr->GetTemplateView(buf)->FindFieldById(0x14b8);
+    f = sr->GetTemplateView(&buf)->FindFieldById(0x14b8);
     category = sr->ReadByte(f, (unsigned char *)&reader);
     firstFrame = true;
     LoadCurves(sr);

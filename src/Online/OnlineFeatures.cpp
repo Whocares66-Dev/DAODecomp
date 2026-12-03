@@ -3330,7 +3330,7 @@ extern const unsigned int DAT_00AF0458;
 
 namespace ECFileAccess
 {
-bool __cdecl DeleteFile(ECBase::ECString *path);
+bool __cdecl DeleteFile(const ECBase::ECString &path);
 }
 
 // FUNCTION: 0x00481D30
@@ -3360,7 +3360,7 @@ bool OnlineFeatures::LoadProfile()
     }
     if (needDelete)
     {
-        ECFileAccess::DeleteFile(&path);
+        ECFileAccess::DeleteFile(path);
     }
     SyncAchievementsFromAwards();
     LoadProfileOfferList();

@@ -1426,7 +1426,7 @@ Graphics::IRenderableNode *GraphicsStructures::Object::FindRenderableNodeByName(
     for (int i = 0; i < count; ++i)
     {
         if (static_cast<ECBase::ECString *>(renderableNodes[i]->GetName())
-                ->EqualsNoCase(const_cast<ECBase::ECString *>(name)) == true)
+                ->EqualsNoCase(*const_cast<ECBase::ECString *>(name)) == true)
         {
             return renderableNodes[i];
         }
@@ -3487,7 +3487,7 @@ ECBase::ECDynArray<unsigned int> GraphicsStructures::Object::FindMaterialInstanc
             Graphics::Material *material =
                 reinterpret_cast<Graphics::Material *>(static_cast<Stub *>(sp)->GetDword_0x0());
             ECBase::ECString *s = material->GetName();
-            if (s->EqualsNoCase((ECBase::ECString *)name) == true)
+            if (s->EqualsNoCase(*(ECBase::ECString *)name) == true)
             {
                 result.push_back(inst);
             }

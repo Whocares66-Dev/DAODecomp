@@ -179,7 +179,7 @@ void ::Renderer::FrameBufferEffects::SendEvent(void *arg)
         do
         {
             ECBase::ECString *s = &arr[i]->name;
-            if (s->EqualsNoCase(name))
+            if (s->EqualsNoCase(*name))
                 return arr[i];
             i = i + 1;
         } while (i < count);
@@ -338,7 +338,7 @@ void ::Renderer::FrameBufferEffects::Sort()
         _invalid_parameter_noinfo();
     }
     std::_Sort(firstp, lastp, (int)(lastp - firstp),
-                reinterpret_cast<std::less< ::Renderer::FrameBufferEffect *> &>(flag));
+               reinterpret_cast<std::less< ::Renderer::FrameBufferEffect *> &>(flag));
 }
 
 // From

@@ -106,9 +106,7 @@ class SaveLoadProxy : public SmartData::SmartObject
     void FindNewestSaveOfKind(const ECBase::ECString &dir, int kind, long *outSlot, int *outKind,
                               unsigned __int64 *bestTime,
                               ECBase::ECString *outPath); // 0x006CDE50
-    static ECBase::ECString __stdcall ScreenshotPath(const ECBase::ECString &character, int slot, int kind,
-                                                     bool checkExists); // 0x006CB7A0
-    ECBase::ECString ScreenshotPath(const ECBase::ECString *character, int slot, int kind,
+    ECBase::ECString ScreenshotPath(const ECBase::ECString &character, int slot, int kind,
                                     bool checkExists); // 0x006CB7A0
 
     bool HandleMessage(const ::DeleteHeroMessage &message);             // 0x006D0900

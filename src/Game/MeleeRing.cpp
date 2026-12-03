@@ -87,7 +87,7 @@ unsigned int MeleeRing::CeilToPlace(float degrees)
 
 // From src/Game/0x007CAED0_MeleeRing_PlaceFree.cpp
 // FUNCTION: 0x007CAED0
-bool __stdcall MeleeRing::PlaceFree(void *place, unsigned int id, bool nearOK)
+bool MeleeRing::PlaceFree(Place *place, unsigned int id, bool nearOK)
 {
     MeleeRing::Place *p = (MeleeRing::Place *)place;
     if (p->disabled)

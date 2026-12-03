@@ -5,6 +5,7 @@
 #include "ECBase/ECList.h"
 #include <wchar.h>
 #undef RemoveDirectory
+#undef DeleteFile
 
 template <> __forceinline std::pair<ECBase::ECString, ECBase::ECString>::pair() : first(), second()
 {
@@ -14,7 +15,8 @@ template <> __forceinline std::pair<ECBase::ECString, ECBase::ECString>::pair() 
 #include "EngineServices.h"
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(const ECFileAccess::DirectoryEntry &);
+template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(
+    const ECFileAccess::DirectoryEntry &);
 
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(0)
 {
@@ -32,14 +34,14 @@ namespace ECFileAccess
 {
 bool __stdcall FindLanguageEntry(const ECBase::ECString *path, void *unused, ECBase::ECString *wanted,
                                  ECBase::ECDynArray<ECBase::ECString> *fallbacks, ECBase::ECString *out);
-bool DeleteFile(const ECBase::ECString *path) throw();
+bool DeleteFile(const ECBase::ECString &path) throw();
 bool RemoveDirectory(const ECBase::ECString *path);
 bool CopyFile(const ECBase::ECString &source, const ECBase::ECString &destination, bool failIfExists);
 bool CreateDirectory(const ECBase::ECString &path, bool recursive);
 bool FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern, ECBase::ECList<DirectoryEntry> &files,
                bool sort);
 bool FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *files, bool sort);
-bool DeleteTree(const ECBase::ECString *path, bool a, bool b, bool c, bool d);
+bool DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d);
 } // namespace ECFileAccess
 
 static __forceinline const wchar_t &LastPathCharacter(const ECBase::ECString &path)
@@ -65,7 +67,7 @@ bool __stdcall ECFileAccess::FindLanguageEntry(const ECBase::ECString *path, voi
         current = *files.front(&it);
         while (it.second)
         {
-            if (current.name.EqualsNoCase(wanted))
+            if (current.name.EqualsNoCase(*wanted))
             {
                 *out = current.name;
                 return true;
@@ -78,7 +80,7 @@ bool __stdcall ECFileAccess::FindLanguageEntry(const ECBase::ECString *path, voi
             current = *files.front(&it);
             while (it.second)
             {
-                if (current.name.EqualsNoCase(&(*fallbacks)[i]))
+                if (current.name.EqualsNoCase((*fallbacks)[i]))
                 {
                     *out = current.name;
                     return false;
@@ -108,9 +110,9 @@ ECFileAccess::Aliases *ECFileAccess::Aliases::Get()
 }
 
 // FUNCTION: 0x004C8F60
-bool ECFileAccess::DeleteFile(const ECBase::ECString *path) throw()
+bool ECFileAccess::DeleteFile(const ECBase::ECString &path) throw()
 {
-    if (DeleteFileW(path->c_str()))
+    if (DeleteFileW(path.c_str()))
     {
         return true;
     }
@@ -245,14 +247,14 @@ bool ECFileAccess::FindAllFiles(const ECBase::ECString *path, ECBase::ECList<Dir
 }
 
 // FUNCTION: 0x004C9B10
-bool __cdecl ECFileAccess::DeleteTree(const ECBase::ECString *path, bool a, bool b, bool c, bool d)
+bool __cdecl ECFileAccess::DeleteTree(const ECBase::ECString &path, bool a, bool b, bool c, bool d)
 {
     ECBase::ECString unused;
     bool ok = true;
     ECBase::ECList<DirectoryEntry> list((DirectoryEntry()));
     ECBase::ECList<DirectoryEntry>::Cursor it;
     DirectoryEntry entry;
-    ECBase::ECString dir(*path);
+    ECBase::ECString dir(path);
     if (dir.Right(1) != L"\\")
         dir.append(L"\\");
     FindAllFiles(&dir, &list, 0);
@@ -262,11 +264,11 @@ bool __cdecl ECFileAccess::DeleteTree(const ECBase::ECString *path, bool a, bool
         if (entry.unk2C == true)
         {
             if (c || d)
-                ok = DeleteTree(&(dir + entry.name), c, d, c, d);
+                ok = DeleteTree(dir + entry.name, c, d, c, d);
         }
         else if (a)
         {
-            ok = DeleteFile(&(dir + entry.name));
+            ok = DeleteFile(dir + entry.name);
         }
         entry = *list.GetNext(&it);
     }

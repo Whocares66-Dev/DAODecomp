@@ -64,14 +64,12 @@ class Conversation
     void GetLineCut(void *out, unsigned int line);          // 0x007EFCC0
     void *GetLineCutResRef(unsigned int line);              // 0x007EFD80
     int GetLineIcon(int lineIndex);                         // 0x007F0120
-    void *GetLineLocString(void *out, unsigned int line);   // 0x007F00F0
     LocString GetLineLocString(unsigned int line);          // 0x007F00F0
     ECBase::ECString GetResRef();                           // 0x0068CAE0
     void *GetLineSlideShowTexture(int lineIndex);           // 0x007F01C0
     void *GetLineSpeakerTag(int lineIndex);                 // 0x007F03D0
     bool GetLineStageAtCurrentLocation(unsigned int line);  // 0x007EFE40
     void *GetLineStageName(int lineIndex);                  // 0x007F0170
-    void *GetLineText(void *out, unsigned int line);        // 0x007EF520
     LocString GetLineText(unsigned int line);               // 0x007EF520
     unsigned int GetStartingListCount();                    // 0x007EF4C0
     void *GetVOBank();                                      // 0x0068CFD0

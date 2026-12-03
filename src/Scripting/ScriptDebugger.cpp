@@ -598,7 +598,7 @@ int ScriptDebugger::LoadResource(void *name, void *outData, void *outSize, void 
     }
     // SendSource passes its Resources member as the receiver of this call.
     Resources &resource = *reinterpret_cast<Resources *>(this);
-    resource = Resources::Find(&fullName, DAT_00AF046C);
+    resource = Resources::Find(fullName, DAT_00AF046C);
     if (resource.resource == 0)
     {
         return -603;

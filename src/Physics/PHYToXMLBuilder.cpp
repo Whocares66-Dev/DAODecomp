@@ -257,7 +257,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetShapeRadius(float radius)
 {
     static const wchar_t *s_Radius = L"Radius";
     ECBase::ECString *s = &str20;
-    ECBase::ECString::Format(s, (unsigned short *)L"%f", (double)radius);
+    ECBase::ECString::Format(s, L"%f", (double)radius);
     SetAttribute(*nodes8.rbegin(), (void *)s_Radius, (void *)s->c_str());
 }
 
@@ -851,8 +851,8 @@ void GraphicsStructures::PHYToXMLBuilder::SetRevoluteLimits(float *a, float *b)
         void **end;
     } args;
     ECBase::ECString *str = &str20;
-    ECBase::ECString::Format(str, (unsigned short *)L"%f %f %f %f %f %f", (double)a[0], (double)a[1], (double)a[2],
-                             (double)b[0], (double)b[1], (double)b[2]);
+    ECBase::ECString::Format(str, L"%f %f %f %f %f %f", (double)a[0], (double)a[1], (double)a[2], (double)b[0],
+                             (double)b[1], (double)b[2]);
     void *s = (void *)str->c_str();
     SetAttribute(*nodes8.rbegin(), s_Limit, s);
 }
@@ -895,8 +895,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetRevoluteSpring(const Math::Vector4f
 void GraphicsStructures::PHYToXMLBuilder::SetRevoluteMotor(float velocityTarget, float maxForce, bool freeSpin)
 {
     static const wchar_t *s_Motor = L"Motor";
-    ECBase::ECString::Format(&str20, (unsigned short *)L"%f %f %d", (double)velocityTarget, (double)maxForce,
-                             (int)freeSpin);
+    ECBase::ECString::Format(&str20, L"%f %f %d", (double)velocityTarget, (double)maxForce, (int)freeSpin);
     SetAttribute(*nodes8.rbegin(), (void *)s_Motor, (void *)str20.c_str());
 }
 
@@ -972,8 +971,8 @@ void GraphicsStructures::PHYToXMLBuilder::SetSphericalTwistLimits(float *a, floa
 {
     static const wchar_t *s_TwistLimit = L"TwistLimit";
     ECBase::ECString *s = &str20;
-    ECBase::ECString::Format(s, (unsigned short *)L"%f %f %f %f %f %f", (double)a[0], (double)a[1], (double)a[2],
-                             (double)b[0], (double)b[1], (double)b[2]);
+    ECBase::ECString::Format(s, L"%f %f %f %f %f %f", (double)a[0], (double)a[1], (double)a[2], (double)b[0],
+                             (double)b[1], (double)b[2]);
     void *value = (void *)s->c_str();
     NodeVec *p = (NodeVec *)&nodes8;
     __declspec(align(64)) unsigned last = p->f8;
@@ -1392,7 +1391,7 @@ void *GraphicsStructures::PHYToXMLBuilder::FormatVec3(void *v)
 {
     ECBase::ECString *s = &str20;
     float *p = (float *)v;
-    ECBase::ECString::Format(s, (unsigned short *)L"%f %f %f", (double)p[0], (double)p[1], (double)p[2]);
+    ECBase::ECString::Format(s, L"%f %f %f", (double)p[0], (double)p[1], (double)p[2]);
     return (void *)s->c_str();
 }
 
@@ -1402,8 +1401,7 @@ void *GraphicsStructures::PHYToXMLBuilder::FormatVec4(void *v)
 {
     ECBase::ECString *s = &str20;
     float *p = (float *)v;
-    ECBase::ECString::Format(s, (unsigned short *)L"%f %f %f %f", (double)p[0], (double)p[1], (double)p[2],
-                             (double)p[3]);
+    ECBase::ECString::Format(s, L"%f %f %f %f", (double)p[0], (double)p[1], (double)p[2], (double)p[3]);
     return (void *)s->c_str();
 }
 

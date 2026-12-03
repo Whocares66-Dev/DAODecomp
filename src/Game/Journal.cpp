@@ -373,7 +373,7 @@ bool Journal::IsInPlotGroups(ECBase::ECString *resref)
     ECBase::ECDynArray<PlotGroup *> *groups = plotGroups.GetValueAddress();
     for (; i < UncheckedBoundsSize(groups); ++i)
     {
-        if (UncheckedBoundsAt(groups, i)->resRef.GetValueAddress()->EqualsNoCase(resref))
+        if (UncheckedBoundsAt(groups, i)->resRef.GetValueAddress()->EqualsNoCase(*resref))
         {
             return true;
         }

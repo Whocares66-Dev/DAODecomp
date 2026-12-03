@@ -6119,9 +6119,9 @@ int ScriptCommand::DISPLAYPORTRAITMESSAGE(int, int)
     {
         ECBase::ECString text;
         text.reserve(10);
-        text.append((long)obj);
+        text.append((unsigned long)obj);
         text.append(L" ");
-        text.append((unsigned long)n);
+        text.append((long)n);
         text.append(L" ");
         text.append(s);
         Messages::Send(
@@ -12316,8 +12316,8 @@ int ScriptCommand::READINIENTRY(int, int)
         }
         static ECBase::ECString g_debugOptionsKey(L"DebugOptions");
         static ECBase::ECString g_skipCharGenKey(L"SkipCharGen");
-        if (EclipseGame::Get()->f251 != 0 && section.EqualsNoCase(&g_debugOptionsKey) &&
-            key.EqualsNoCase(&g_skipCharGenKey))
+        if (EclipseGame::Get()->f251 != 0 && section.EqualsNoCase(g_debugOptionsKey) &&
+            key.EqualsNoCase(g_skipCharGenKey))
         {
             value.Assign(L"1");
         }

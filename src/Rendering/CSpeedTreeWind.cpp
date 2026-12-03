@@ -348,7 +348,7 @@ void *GraphicsStructures::CSpeedTreeWind::Create(void *arg)
 bool GraphicsStructures::CSpeedTreeWind::LoadWnd(void *name)
 {
     static const float s_defaultGustFrequency = 9.96f;
-    Resources resource = Resources::Find(name, DAT_00AF046C);
+    Resources resource = Resources::Find(*(ECBase::ECString *)name, DAT_00AF046C);
     if (!resource.resource)
         return false;
     {

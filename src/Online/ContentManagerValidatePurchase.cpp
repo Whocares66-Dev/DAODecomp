@@ -96,7 +96,7 @@ int ContentManager::ValidatePurchase()
         }
         for (unsigned j = 0; j < addIns->GetCount(); ++j)
         {
-            if (contents[itemIndex].name.EqualsNoCase(&(*addIns)[j].w1c))
+            if (contents[itemIndex].name.EqualsNoCase((*addIns)[j].w1c))
             {
                 if (!(*addIns)[j].field15d)
                     missing = true;

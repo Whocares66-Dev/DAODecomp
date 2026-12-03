@@ -617,7 +617,7 @@ void CAppearance::EquipmentPartName(ECBase::ECString *out, unsigned char part)
         (out->*assign)(s_equipmentPartNames[part]);
         return;
     }
-    reinterpret_cast<ECBase::ECString *>(out)->Assign("");
+    reinterpret_cast<ECBase::ECString *>(out)->Assign(L"");
 }
 
 // From src/Game/0x00748160_CAppearance_HeadPartName.cpp
@@ -630,7 +630,7 @@ bool CAppearance::HeadPartName(ECBase::ECString *out, unsigned char part)
         *out = reinterpret_cast<ECBase::ECString *>(s_headPartNames)[part];
         return true;
     }
-    out->Assign("");
+    out->Assign(L"");
     return false;
 }
 
@@ -989,7 +989,7 @@ void CAppearance::SaveToStruct(void *saveStruct)
 
 // From src/Game/0x00749020_CAppearance_GenderLetter.cpp
 // FUNCTION: 0x00749020
-wchar_t __stdcall CAppearance::GenderLetter(unsigned char param_1)
+wchar_t CAppearance::GenderLetter(unsigned char param_1)
 {
     ECBase::ECString s("m");
     if (g_rules->GetString(0x5c, param_1, 0x57246f5c, &s) == true)

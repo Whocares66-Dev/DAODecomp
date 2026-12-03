@@ -48,8 +48,8 @@ void Gff4::FlatRef::SetFloatField(void *field, const float *v)
 // FUNCTION: 0x005691E0
 void Gff4::FlatRef::SetOffsetFieldById(int fieldId, unsigned int offset)
 {
-    int buf[4];
-    SetOffsetField(((TemplateView *)GetTemplateView(buf))->FindFieldById(fieldId), offset);
+    Gff4::TemplateView buf;
+    SetOffsetField(((TemplateView *)GetTemplateView(&buf))->FindFieldById(fieldId), offset);
 }
 
 // From src/Resources/0x00569220_Gff4_FlatRef_GetStructListElement.cpp
@@ -66,8 +66,8 @@ void *Gff4::FlatRef::GetStructListElement(void *out, unsigned int index)
 // FUNCTION: 0x00569450
 void Gff4::FlatRef::SetVector4FieldById(unsigned int fieldId, const float *v)
 {
-    int out[4];
-    SetVector4Field(((Gff4::TemplateView *)GetTemplateView(out))->FindFieldById(fieldId), v);
+    Gff4::TemplateView out;
+    SetVector4Field(((Gff4::TemplateView *)GetTemplateView(&out))->FindFieldById(fieldId), v);
 }
 
 // From src/Resources/0x0056C5F0_Gff4_FlatRef_SetStringElement.cpp
@@ -106,8 +106,8 @@ void Gff4::FlatRef::SetStringElement(unsigned int index, void *text)
 // FUNCTION: 0x0056CC70
 void Gff4::FlatRef::SetStringField(unsigned int fieldId, void *text)
 {
-    unsigned int buf[4];
-    void *field = ((TemplateView *)GetTemplateView(buf))->FindFieldById(fieldId);
+    Gff4::TemplateView buf;
+    void *field = ((TemplateView *)GetTemplateView(&buf))->FindFieldById(fieldId);
     void *s;
     s = (void *)((ECBase::ECString *)text)->c_str();
     if (field)
@@ -151,8 +151,8 @@ void Gff4::FlatRef::SetVector4Field(FieldRef *fieldRef, const float *value)
 // FUNCTION: 0x0057F9B0
 void *Gff4::FlatRef::GetFieldRefById(void *out, unsigned int key)
 {
-    int local[4];
-    Field *field = static_cast<TemplateView *>(GetTemplateView(local))->FindFieldById(key);
+    Gff4::TemplateView local;
+    Field *field = static_cast<TemplateView *>(GetTemplateView(&local))->FindFieldById(key);
     if (field != 0)
     {
         ((FlatRef *)out)->Set(file, static_cast<unsigned short>(field->typeWord), field->unk08 + field8);
@@ -347,4 +347,12 @@ Gff4::TemplateView *Gff4::FlatRef::GetTemplateView(void *out)
 {
     file->GetTemplateView(static_cast<TemplateView *>(out), index);
     return static_cast<TemplateView *>(out);
+}
+
+// The by-value overload: the same code, folded with the one above by the linker (/OPT:ICF).
+Gff4::TemplateView Gff4::FlatRef::GetTemplateView()
+{
+    TemplateView view;
+    file->GetTemplateView(&view, index);
+    return view;
 }

@@ -22,11 +22,11 @@ void __stdcall ReadXMLAgeMap(void *xmlNode, void *flatRef);
 // FUNCTION: 0x00597F60
 void __stdcall GraphicsStructures::ReadXMLAgeMap(void *xmlNode, void *flatRef)
 {
-    int tmp[4];
+    Gff4::TemplateView tmp;
     Gff4::FlatRef *flat = (Gff4::FlatRef *)flatRef;
     // One full expression, as the original: the literal's temporary string lives
     // until SetDwordField has returned.
-    flat->SetDwordField(((Gff4::TemplateView *)flat->GetTemplateView(tmp))->FindFieldById(0x1797),
+    flat->SetDwordField(((Gff4::TemplateView *)flat->GetTemplateView(&tmp))->FindFieldById(0x1797),
                         (unsigned int *)&(xmlNode = (void *)((ECBase::ECString *)&((XML_Document_Node *)xmlNode)
                                                                  ->GetAttribute(L"Count", g_emptyString))
                                                         ->WideToLong()));

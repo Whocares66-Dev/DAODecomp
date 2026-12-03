@@ -239,13 +239,14 @@ static __forceinline float ReadFloatId(Gff4::StructReader &reader, unsigned int 
     return reader.ReadFloatById(id, &value);
 }
 
+// NONMATCHING: 4 bytes differ; declaration-count tie: two independent stack loads (eax/ebx) at +0x672 scheduled in the other order
 // FUNCTION: 0x005D1290
 bool IAreaLayout::Load(void *name, int arg2)
 {
     const ECBase::ECString &layout = *static_cast<const ECBase::ECString *>(name);
     layoutName = layout;
     i70 = arg2;
-    res420 = Resources::Find(&(layout + L".arl"), DAT_00AF046C);
+    res420 = Resources::Find(layout + L".arl", DAT_00AF046C);
     if (!res420.resource)
         return false;
 
@@ -392,8 +393,3 @@ void *IAreaLayout::GetLayoutChunk()
 // this one.
 // FUNCTION: 0x005C8CA0 FixedArray<IRoomLayout *>::~FixedArray
 
-// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void * IAreaLayout::GetLayoutChunk()
-{
-    return 0;
-}

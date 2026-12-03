@@ -1654,9 +1654,9 @@ unsigned char CCArea::LoadPathfindExport(Resources *resource)
     {
         Gff4::StructReader reader;
         image.GetRootStructReader(&reader);
-        int tvBuf[4];
+        Gff4::TemplateView tvBuf;
         void *field =
-            ((Gff4::TemplateView *)reader.GetTemplateView(tvBuf))->FindFieldById(Gff4::FieldId::EnvAreaPathfindExport);
+            ((Gff4::TemplateView *)reader.GetTemplateView(&tvBuf))->FindFieldById(Gff4::FieldId::EnvAreaPathfindExport);
         if (field != 0)
         {
             Pathfinding::World *world = g_clientExoApp->pathfindingWorld;
@@ -2204,7 +2204,7 @@ unsigned int CCArea::ObjectPassesSearchFilter(CCObject *candidate, unsigned int 
         result = 1;
         if (tag->size())
         {
-            if (!candidate->tagText.EqualsNoCase(tag))
+            if (!candidate->tagText.EqualsNoCase(*tag))
                 result = 0;
         }
         if (result && group != -1 && candidate->groupId != group)
@@ -4350,12 +4350,12 @@ int CCArea::Load()
         for (unsigned int linkIdx = 0; linkIdx < links.InlineSize(); ++linkIdx)
         {
             ECBase::ECString other(L"");
-            bool matchesFirst = links[linkIdx].first.EqualsNoCase(&areaName);
+            bool matchesFirst = links[linkIdx].first.EqualsNoCase(areaName);
             if (matchesFirst)
             {
                 other = links[linkIdx].second;
             }
-            else if (links[linkIdx].second.EqualsNoCase(&areaName))
+            else if (links[linkIdx].second.EqualsNoCase(areaName))
             {
                 MinimapLink *linkPair = static_cast<MinimapLink *>(links.At(linkIdx));
                 other = linkPair->first;

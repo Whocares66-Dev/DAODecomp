@@ -385,7 +385,7 @@ CutscenePlayer::CutscenePlayer(const ECBase::ECString &resourceName)
         }
     }
     name = resourceName;
-    cutsceneResource = Resources::Find((void *)&resourceName, DAT_00AF046C);
+    cutsceneResource = Resources::Find(resourceName, DAT_00AF046C);
     if (!cutsceneResource.resource)
     {
         *(volatile int *)&state = 6;

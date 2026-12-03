@@ -827,7 +827,7 @@ const wchar_t *ExecuteFile(const wchar_t *args)
                     quiet = true;
                 }
             }
-            Resources res = Resources::Find(&name, DAT_00AF046C);
+            Resources res = Resources::Find(name, DAT_00AF046C);
             if (res.resource != 0)
             {
                 ECBase::ECString text((const char *)res.Data(), res.Size());

@@ -1941,7 +1941,7 @@ void GameModeLoading::Worker(float dt)
             int slot = s->saveSlot;
             SaveGame *save = g_clientExoApp->saveGame;
             SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
-            ECBase::ECString path = proxy->ScreenshotPath(&save->characterFolderName, slot, kind, false);
+            ECBase::ECString path = proxy->ScreenshotPath(save->characterFolderName, slot, kind, false);
             Renderer::ShaderParameter param(path.c_str(), 2, 1, Renderer::ShaderParameter::Vec4I(), 0, 1, -1);
             g_graphics->RequestScreenshot(&param, true, true);
         }

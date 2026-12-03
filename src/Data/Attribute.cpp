@@ -55,9 +55,9 @@ void __cdecl FormatBoolToWString(bool *value, void *out);
 namespace SmartData
 {
 template <class T> void StringToValue(const ECBase::ECString &text, T *value);
-template <class T> void ValueToString(const T *value, void *out);
+template <class T> void ValueToString(T *value, ECBase::ECString *out);
 void ConvertBoolFromString(void *string, unsigned char *out);
-void ConvertBoolToString(const unsigned char *value, void *outString);
+void ConvertBoolToString(const unsigned char *value, ECBase::ECString *outString);
 typedef Attribute<ECBase::ECString> ECStringAttribute;
 bool operator==(const ECStringAttribute &a, const ECStringAttribute &b);
 } // namespace SmartData
@@ -502,7 +502,7 @@ template <> void SmartData::Attribute<short, SmartData::NoMemberLookup>::SetFrom
 template <> void *SmartData::Attribute<short, SmartData::NoMemberLookup>::GetTextInto(void *out)
 {
     short value = Get();
-    ValueToString<short>(&value, out);
+    ValueToString<short>(&value, (ECBase::ECString *)out);
     return out;
 }
 
@@ -3768,7 +3768,7 @@ template <> void SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>:
 template <> void *SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::GetTextInto(void *out)
 {
     unsigned char b = Get();
-    SmartData::ConvertBoolToString(&b, out);
+    SmartData::ConvertBoolToString(&b, (ECBase::ECString *)out);
     return out;
 }
 

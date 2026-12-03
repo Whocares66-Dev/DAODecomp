@@ -432,10 +432,10 @@ void OfferManager::ResolveAddInImage(unsigned int index)
     int count = (int)addIns0.InlineSize();
     if ((int)index >= count)
         return;
-    notFound = !ECResMan::Manager()->HasResource(&(static_cast<AddInItem *>(addIns0.At(index))->w118 + L".dds"));
+    notFound = !ECResMan::Manager()->HasResource(static_cast<AddInItem *>(addIns0.At(index))->w118 + L".dds");
     if (!notFound)
         return;
-    notFound = !ECResMan::Manager()->HasResource(&(static_cast<AddInItem *>(addIns0.At(index))->w118 + L".png"));
+    notFound = !ECResMan::Manager()->HasResource(static_cast<AddInItem *>(addIns0.At(index))->w118 + L".png");
     if (!notFound)
         return;
     static_cast<AddInItem *>(addIns0.At(index))->w118.Assign(L"DefaultAddIn");
@@ -643,7 +643,7 @@ static __forceinline void AuthorizeInstalledAddIn(ECBase::ECString &contentId)
         ECBase::ECDynArray<AddInRecord> *addins = EclipseGame::Get()->GetAddInManager();
         for (unsigned j = 0; j < addins->GetCount(); ++j)
         {
-            if ((*addins)[j].w1c.EqualsNoCase(&contentId))
+            if ((*addins)[j].w1c.EqualsNoCase(contentId))
                 (*addins)[j].b15f = true;
         }
     }
@@ -790,7 +790,7 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
                         bool found = false;
                         for (unsigned i = 0; i < offers.InlineSize(); ++i)
                         {
-                            if (static_cast<Offer *>(offers.At(i))->contentId.EqualsNoCase(&contentId) &&
+                            if (static_cast<Offer *>(offers.At(i))->contentId.EqualsNoCase(contentId) &&
                                 static_cast<Offer *>(offers.At(i))->moduleId == offer.moduleId)
                             {
                                 static_cast<Offer *>(offers.At(i))->size = size;
@@ -798,7 +798,7 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
                                 found = true;
                                 break;
                             }
-                            if (static_cast<Offer *>(offers.At(i))->contentId.EqualsNoCase(&contentId))
+                            if (static_cast<Offer *>(offers.At(i))->contentId.EqualsNoCase(contentId))
                             {
                                 static_cast<Offer *>(offers.At(i))->moduleId = module.WideToLongSigned();
                                 static_cast<Offer *>(offers.At(i))->emailUsedForRequest = 0;
@@ -1207,7 +1207,7 @@ bool OfferManager::LoadOffers()
     {
         for (int j = static_cast<int>(tags.InlineSize()) - 1; j >= 0; --j)
         {
-            if (addIns0[i].w38.EqualsNoCase(&tags[j].name))
+            if (addIns0[i].w38.EqualsNoCase(tags[j].name))
             {
                 addIns0[i].coreMounted = tags[j].coreSourcesRegistered;
                 addIns0[i].moduleMounted = tags[j].moduleSourcesMounted;

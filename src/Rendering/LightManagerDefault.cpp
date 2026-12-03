@@ -622,8 +622,8 @@ void Renderer::LightManagerDefault::ChooseForLevel(void **pr, float *p2, float *
         }
         else
         {
-            levelStatic.AdvanceGroupFades(state + 0x10, layoutChanged);
-            probes.AdvanceGroupFades(state + 0x20, layoutChanged);
+            levelStatic.AdvanceGroupFades(*(LightGroup *)(state + 0x10), layoutChanged);
+            probes.AdvanceGroupFades(*(LightGroup *)(state + 0x20), layoutChanged);
         }
         if (p4)
         {
@@ -633,7 +633,7 @@ void Renderer::LightManagerDefault::ChooseForLevel(void **pr, float *p2, float *
             }
             else
             {
-                ambient.AdvanceGroupFades(state + 0x30, layoutChanged);
+                ambient.AdvanceGroupFades(*(LightGroup *)(state + 0x30), layoutChanged);
             }
         }
         *(int *)(state + 0x210) = lightsStamp;
@@ -678,7 +678,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
         if (atOnce)
             ambient.ChooseFor(&centre, *(float *)&p2, &state->ambientGroup, changed, 0, flags, -1, 0xff, 0);
         else
-            ambient.AdvanceGroupFades(&state->ambientGroup, changed);
+            ambient.AdvanceGroupFades(state->ambientGroup, changed);
     }
     if (g_graphicsDetailLevel == 0 && figureStatic.references.size() > 1 && p3->x == 0.0f && p3->y == 0.0f &&
         p3->z == 0.0f)

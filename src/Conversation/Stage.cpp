@@ -71,11 +71,11 @@ __forceinline unsigned int Gff4::ListReader::GetCount()
 unsigned int Stage::GetPlaceCount()
 {
     Gff4::StructReader local20;
-    int local10[4];
+    Gff4::TemplateView local10;
 
     Gff4::ImageView *view = (Gff4::ImageView *)this;
     view->GetRootStructReader(&local20);
-    Gff4::Field *field = (Gff4::Field *)local20.GetTemplateView(local10)->FindFieldById(0x2af8);
+    Gff4::Field *field = (Gff4::Field *)local20.GetTemplateView(&local10)->FindFieldById(0x2af8);
     Gff4::ListReader list = GetList(local20, field);
     if (list.first != 0)
         return *list.first;
@@ -87,13 +87,13 @@ unsigned int Stage::GetPlaceCount()
 Gff4::StructReader Stage::GetPlaceAt(unsigned int index)
 {
     Gff4::StructReader local20;
-    int local10[4];
+    Gff4::TemplateView local10;
     Gff4::ListReader local30;
     int iVar1 = 0;
 
     Gff4::ImageView *view = (Gff4::ImageView *)this;
     view->GetRootStructReader(&local20);
-    void *field = ((Gff4::TemplateView *)local20.GetTemplateView(local10))->FindFieldById(0x2af8);
+    void *field = ((Gff4::TemplateView *)local20.GetTemplateView(&local10))->FindFieldById(0x2af8);
     if (field == 0 || (iVar1 = *(int *)(local20.dataPtr + ((Gff4::Field *)field)->unk08)) == -1)
     {
         local30.listAddress = 0;
@@ -181,12 +181,12 @@ void Stage::FindPlaceByTag(void *out, const wchar_t *tag)
 unsigned int Stage::GetCameraCount()
 {
     Gff4::StructReader local20;
-    int local10[4];
+    Gff4::TemplateView local10;
 
     Gff4::ImageView *view = (Gff4::ImageView *)this;
     view->GetRootStructReader(&local20);
     Gff4::Field *field =
-        (Gff4::Field *)reinterpret_cast<Gff4::TemplateView *>(local20.GetTemplateView(local10))->FindFieldById(0x2af9);
+        (Gff4::Field *)reinterpret_cast<Gff4::TemplateView *>(local20.GetTemplateView(&local10))->FindFieldById(0x2af9);
     Gff4::ListReader list = GetList(&local20, field);
     return list.GetCount();
 }
@@ -196,13 +196,13 @@ unsigned int Stage::GetCameraCount()
 Gff4::StructReader Stage::GetCameraAt(unsigned int index)
 {
     Gff4::StructReader local20;
-    int local10[4];
+    Gff4::TemplateView local10;
     Gff4::ListReader local30;
     int iVar1 = 0;
 
     Gff4::ImageView *view = (Gff4::ImageView *)this;
     view->GetRootStructReader(&local20);
-    void *field = ((Gff4::TemplateView *)local20.GetTemplateView(local10))->FindFieldById(0x2af9);
+    void *field = ((Gff4::TemplateView *)local20.GetTemplateView(&local10))->FindFieldById(0x2af9);
     if (field == 0 || (iVar1 = *(int *)(local20.dataPtr + ((Gff4::Field *)field)->unk08)) == -1)
     {
         local30.listAddress = 0;
@@ -322,12 +322,12 @@ void *Stage::GetPlaceDefaultCamera(void *out, void *placeTag)
 {
     volatile int zero = 0;
     Gff4::StructReader local;
-    int tmp[4];
+    Gff4::TemplateView tmp;
     FindPlaceByTag(&local, static_cast<const ECBase::ECString *>(placeTag)->c_str());
     if (local.dataPtr != 0)
     {
         placeTag = (void *)"";
-        void *field = ((Gff4::TemplateView *)local.GetTemplateView(tmp))->FindFieldById(0x2afc);
+        void *field = ((Gff4::TemplateView *)local.GetTemplateView(&tmp))->FindFieldById(0x2afc);
         const wchar_t *s = (const wchar_t *)local.ReadStringPtr(field, &placeTag);
         static_cast<ECBase::ECString *>(out)->ECBase::ECString::ECString(s);
         return out;

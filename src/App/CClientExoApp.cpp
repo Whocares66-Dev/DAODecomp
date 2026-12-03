@@ -1,4 +1,5 @@
 #include "CameraRig.h"
+#include "AbilityChains.h"
 #include "Animation/AnimationManager.h"
 #include "EC/WorldTimer.h"
 #include "Graphics/ISceneInstance.h"
@@ -185,10 +186,6 @@ extern CRules *g_rules;
 namespace GUI
 {
 void __stdcall ShowDialogBoxOk(unsigned int stringId); // 0x004B2C00
-}
-namespace AbilityChains
-{
-void Clear();
 }
 __forceinline ECBase::ECString &StrF0(EclipseGame *g)
 {

@@ -276,7 +276,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadGff4(const void *image, unsig
 bool GraphicsStructures::ModelHierarchyReader::LoadModelHierarchy(void *id)
 {
     bool result = false;
-    Resources resource = Resources::Find(id, DAT_00AF046C);
+    Resources resource = Resources::Find(*(ECBase::ECString *)id, DAT_00AF046C);
     if (resource.resource != 0)
         result = ReadGff4(resource.Data(), resource.Size());
     return result;
@@ -286,7 +286,8 @@ bool GraphicsStructures::ModelHierarchyReader::LoadModelHierarchy(void *id)
 
 template __declspec(noinline) void std::vector<GraphicsStructures::ModelExport>::resize(unsigned int count);
 // FUNCTION: 0x0058D1E0 ECBase::ECDynArray<GraphicsStructures::ModelExport>::Back
-template <> __declspec(noinline) GraphicsStructures::ModelExport &ECBase::ECDynArray<GraphicsStructures::ModelExport>::Back()
+template <>
+__declspec(noinline) GraphicsStructures::ModelExport &ECBase::ECDynArray<GraphicsStructures::ModelExport>::Back()
 {
     return this->Count() ? this->back() : s_default;
 }

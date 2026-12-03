@@ -60,14 +60,14 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
         for (int i = 0; i < 2; ++i)
         {
             unsigned int ownerId = *g_threadLoadingSlots[i];
-            if (ownerId != threadId && g_threadLoadingNames[i].EqualsNoCase(&lowerName))
+            if (ownerId != threadId && g_threadLoadingNames[i].EqualsNoCase(lowerName))
             {
                 do
                 {
                     lock.Unlock();
                     Multithreading::Yield();
                     lock.Lock(-1);
-                } while (g_threadLoadingNames[i].EqualsNoCase(&lowerName));
+                } while (g_threadLoadingNames[i].EqualsNoCase(lowerName));
                 Multithreading::SynchSafePointer<Graphics::Texture> found = FindCachedTexture(lowerName);
                 return found;
             }
@@ -95,7 +95,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
             for (unsigned int i = 0; i < 4; ++i)
             {
                 resName = name + s_extensions[i];
-                res = Resources::FindNoWait(&resName, DAT_00AF0468);
+                res = Resources::FindNoWait(resName, DAT_00AF0468);
                 if (res.resource != 0)
                 {
                     break;
@@ -104,7 +104,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
         }
         else
         {
-            res = Resources::FindNoWait(&resName, DAT_00AF0468);
+            res = Resources::FindNoWait(resName, DAT_00AF0468);
         }
 
         if (res.resource != 0)

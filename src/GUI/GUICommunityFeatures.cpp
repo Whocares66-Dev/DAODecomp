@@ -59,7 +59,7 @@ bool Send(void *message, void *receiver);
 
 namespace ECFileAccess
 {
-bool DeleteFile(const ECBase::ECString *path);
+bool DeleteFile(const ECBase::ECString &path);
 }
 
 // Folded constant-true filter predicate (Stub::ReturnTrue at 0x004137C0).
@@ -228,7 +228,7 @@ int GUI::GUICommunityFeatures::UploadCategoryOf(int type)
 
 // From src/GUI/0x00620940_GUI_GUICommunityFeatures_ScreenshotFolderOf.cpp
 // FUNCTION: 0x00620940
-wchar_t *__stdcall GUI::GUICommunityFeatures::ScreenshotFolderOf(int type)
+wchar_t *GUI::GUICommunityFeatures::ScreenshotFolderOf(int type)
 {
     switch (type)
     {
@@ -611,7 +611,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_GUICanDeleteSSMessage(const ::GUIC
             GUIScreenshotInfo *info = (*attr128.GetValueAddress())[i];
             if (info && info->attr1b8.Get() == true)
             {
-                ECFileAccess::DeleteFile(info->a58.GetValueAddress());
+                ECFileAccess::DeleteFile(*info->a58.GetValueAddress());
             }
         }
         RefreshData();
@@ -1040,7 +1040,8 @@ bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pat
                        ECBase::ECList<DirectoryEntry> &files, bool sort);
 }
 
-template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<ECFileAccess::DirectoryEntry>::size() const;
+template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<
+    ECFileAccess::DirectoryEntry>::size() const;
 
 template <>
 inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
@@ -1288,7 +1289,7 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
         element = ShotArrayGet(list, i);
         if (element != 0)
         {
-            if (element->a58.GetValueAddress()->EqualsNoCase(&field178))
+            if (element->a58.GetValueAddress()->EqualsNoCase(field178))
             {
                 found = element;
                 break;

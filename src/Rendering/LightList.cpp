@@ -61,7 +61,7 @@ void Renderer::LightList::SetLimits(int count, bool (*before)(const void *, cons
 }
 
 // FUNCTION: 0x00461F20
-int __stdcall Renderer::LightList::AdvanceGroupFades(LightGroup &group, bool atOnce)
+int Renderer::LightList::AdvanceGroupFades(LightGroup &group, bool atOnce)
 {
     return group.AdvanceFades(atOnce);
 }

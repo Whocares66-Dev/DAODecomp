@@ -118,8 +118,8 @@ __forceinline bool HasAttribute(AttributeMap &map, const ECBase::ECString &key)
 
 __forceinline void WriteDwordField(Gff4::FlatRef *fr, unsigned int id, const unsigned int *v)
 {
-    int out[4];
-    fr->SetDwordField(fr->GetTemplateView(out)->FindFieldById(id), v);
+    Gff4::TemplateView out;
+    fr->SetDwordField(fr->GetTemplateView(&out)->FindFieldById(id), v);
 }
 
 namespace
@@ -240,14 +240,14 @@ bool GraphicsStructures::MeshChunkXMLBuilder::EndChildElement(const wchar_t *nam
 void GraphicsStructures::MeshChunkXMLBuilder::WriteBounds(const float *boxMin, const float *boxMax, const float *sphere)
 {
     int local1c[3];
-    int local10[4];
+    Gff4::TemplateView local10;
     Gff4::FlatRef *ref = (Gff4::FlatRef *)local1c;
 
     flatRef.GetFieldRefById(local1c, 0x1f54);
 
-    ref->SetVector4Field(ref->GetTemplateView(local10)->FindFieldById(0x1f51), boxMin);
-    ref->SetVector4Field(ref->GetTemplateView(local10)->FindFieldById(0x1f52), boxMax);
-    ref->SetVector4Field(ref->GetTemplateView(local10)->FindFieldById(0x1f53), sphere);
+    ref->SetVector4Field(ref->GetTemplateView(&local10)->FindFieldById(0x1f51), boxMin);
+    ref->SetVector4Field(ref->GetTemplateView(&local10)->FindFieldById(0x1f52), boxMax);
+    ref->SetVector4Field(ref->GetTemplateView(&local10)->FindFieldById(0x1f53), sphere);
 }
 
 // From

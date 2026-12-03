@@ -35,33 +35,33 @@ void __cdecl ProcessFBEffectRequests();
 int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
 // FUNCTION: 0x00455980
-int __cdecl ParseFBEffectEvent(void *eventName)
+int __cdecl ParseFBEffectEvent(const wchar_t *eventName)
 {
     if (eventName != 0)
     {
-        if (_wcsicmp((const wchar_t *)eventName, L"start") == 0)
+        if (_wcsicmp(eventName, L"start") == 0)
             return 0;
-        if (_wcsicmp((const wchar_t *)eventName, L"stop") == 0)
+        if (_wcsicmp(eventName, L"stop") == 0)
             return 1;
-        if (_wcsicmp((const wchar_t *)eventName, L"beginframe") == 0)
+        if (_wcsicmp(eventName, L"beginframe") == 0)
             return 2;
-        if (_wcsicmp((const wchar_t *)eventName, L"endframe") == 0)
+        if (_wcsicmp(eventName, L"endframe") == 0)
             return 3;
-        if (_wcsicmp((const wchar_t *)eventName, L"staticgeomend") == 0)
+        if (_wcsicmp(eventName, L"staticgeomend") == 0)
             return 6;
-        if (_wcsicmp((const wchar_t *)eventName, L"staticgeomstart") == 0)
+        if (_wcsicmp(eventName, L"staticgeomstart") == 0)
             return 5;
-        if (_wcsicmp((const wchar_t *)eventName, L"userdefined") == 0)
+        if (_wcsicmp(eventName, L"userdefined") == 0)
             return 10;
-        if (_wcsicmp((const wchar_t *)eventName, L"motiongeometrystart") == 0)
+        if (_wcsicmp(eventName, L"motiongeometrystart") == 0)
             return 7;
-        if (_wcsicmp((const wchar_t *)eventName, L"motiongeometryend") == 0)
+        if (_wcsicmp(eventName, L"motiongeometryend") == 0)
             return 8;
-        if (_wcsicmp((const wchar_t *)eventName, L"distortionmaskend") == 0)
+        if (_wcsicmp(eventName, L"distortionmaskend") == 0)
             return 9;
-        if (_wcsicmp((const wchar_t *)eventName, L"staticgeom_end") == 0)
+        if (_wcsicmp(eventName, L"staticgeom_end") == 0)
             return 6;
-        if (_wcsicmp((const wchar_t *)eventName, L"staticgeom_start") == 0)
+        if (_wcsicmp(eventName, L"staticgeom_start") == 0)
             return 5;
     }
     return 0xb;
@@ -235,11 +235,12 @@ void __cdecl ClearAuxRenderTargets(void)
 // From src/Rendering/0x00457AA0_Renderer_QueueFBEffectRequest.cpp
 namespace Renderer
 {
-void QueueFBEffectRequest(int owner, const ECBase::ECString &file, const ECBase::ECString &effect);
+void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 } // namespace Renderer
 
 // FUNCTION: 0x00457AA0
-void Renderer::QueueFBEffectRequest(int owner, const ECBase::ECString &file, const ECBase::ECString &effect)
+void Renderer::QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file,
+                                    const ECBase::ECString &effect)
 {
     FBEffectRequest *p = new FBEffectRequest(owner, file, effect);
     s_pendingFBEffectRequests->push_back((unsigned int)p);
@@ -274,7 +275,7 @@ extern ECBase::ECString g_emptyString;
 namespace Renderer
 {
 void __cdecl ProcessFBEffectRequests();
-void __cdecl QueueFBEffectRequest(void *owner, void *file, void *effect);
+void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 void __cdecl LoadFBEffectFileByName(void *fileName);
 } // namespace Renderer
 
@@ -284,7 +285,7 @@ void __cdecl Renderer::LoadFBEffectFileByName(void *fileName)
     bool isDefault = ((ECBase::ECString *)fileName)->operator==(g_emptyString);
     ECBase::ECString copy(isDefault ? (const ECBase::ECString &)ECBase::ECString(L"da_init")
                                     : *(const ECBase::ECString *)fileName);
-    QueueFBEffectRequest(0, &copy, &copy);
+    QueueFBEffectRequest(0, copy, copy);
     ProcessFBEffectRequests();
 }
 

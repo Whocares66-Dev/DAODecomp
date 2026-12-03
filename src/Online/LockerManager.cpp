@@ -228,7 +228,7 @@ DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString *name)
                 ECBase::ECString s(reinterpret_cast<const DirectoryEntry *>(entryPtr)->identifier);
                 ECBase::ECString cmp;
                 cmp.AssignUtf8(reinterpret_cast<const DirectoryEntry *>(entryPtr)->fileName);
-                if (cmp.EqualsNoCase(name))
+                if (cmp.EqualsNoCase(*name))
                 {
                     return *(DirectoryEntry *)(obj + 0x70 + i * 0x194);
                 }

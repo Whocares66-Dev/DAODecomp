@@ -307,13 +307,13 @@ void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<F
             g_loadedFrameBufferEffects.Add(effect, 0);
         }
 
-        if (!loop.handled && request->effect.EqualsNoCase(&effect->name))
+        if (!loop.handled && request->effect.EqualsNoCase(effect->name))
         {
             loop.handled = true;
-            FrameBufferEffect *owner = reinterpret_cast<FrameBufferEffect *>(request->owner);
+            FrameBufferEffect *owner = request->owner;
             loop.dependency = reinterpret_cast<unsigned>(effect);
             AddUnique(reinterpret_cast<ECBase::ECDynArray<unsigned> *>(&owner->requirements), loop.dependency);
-            loop.dependency = static_cast<unsigned>(request->owner);
+            loop.dependency = reinterpret_cast<unsigned>(request->owner);
             AddUnique(reinterpret_cast<ECBase::ECDynArray<unsigned> *>(&effect->dependents), loop.dependency);
         }
         ++i;

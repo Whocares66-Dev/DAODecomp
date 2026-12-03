@@ -130,7 +130,7 @@ int __stdcall ParseEmitterAttachmentType(void *name);
 // The literal is the caller's temporary (no /GS buffer cookie).
 static __forceinline bool EqualsNoCase(ECBase::ECString *name, const ECBase::ECString &other)
 {
-    return name->EqualsNoCase((ECBase::ECString *)&other);
+    return name->EqualsNoCase(*(ECBase::ECString *)&other);
 }
 
 // FUNCTION: 0x00597000

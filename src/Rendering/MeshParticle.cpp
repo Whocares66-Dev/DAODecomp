@@ -110,7 +110,7 @@ static __forceinline Math::Vector4f ScaleXYZVal(const Math::Vector4f &v, float s
 // FUNCTION: 0x005AC3D0
 bool GraphicsStructures::DependencyList::Load(const void *name)
 {
-    Resources resource = Resources::Find(const_cast<void *>(name), DAT_00AF046C);
+    Resources resource = Resources::Find(*(const ECBase::ECString *)name, DAT_00AF046C);
     unsigned int i = 0;
     if (resource.resource == 0)
         return false;

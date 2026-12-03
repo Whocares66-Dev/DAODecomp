@@ -177,7 +177,7 @@ bool CTlkTable::LoadFile(const ECBase::ECString &stem, const ECBase::ECString &n
     if (!female)
         text = "";
     ECBase::ECString path = stem + name + text;
-    Resources res = Resources::Find(&(path + ".tlk"), DAT_00AF046C);
+    Resources res = Resources::Find(path + ".tlk", DAT_00AF046C);
     if (res.State() == 2)
     {
         TlkFile *tlk = new TlkFile(stem);

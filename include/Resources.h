@@ -28,7 +28,6 @@ class CClientExoApp; // the real class: CClientExoApp.h, included where its
 extern unsigned int g_graphicsThreadId;
 extern CClientExoApp *g_clientExoApp;
 #include "AddInsManager.h"
-void FUN_004C35F0(void *, const wchar_t *, void *);
 #include "ECFileAccess/Aliases.h"
 
 #else
@@ -50,24 +49,19 @@ class Resources
     void Assign(void *other);
     Resources &operator=(const Resources &other);
     static bool WaitLoaded(Resources *self);
-    static void *FindNoWait(void *out, void *name, unsigned int mode);
-    static void *FindFast(void *out, void *name);
     ~Resources();
     Resources(const Resources &other); // 0x004D58E0
     explicit Resources(Resource *raw); // folded: stores the pointer (0x008C9290)
     Resources();
-    static Resources FindNoWait(void *name, unsigned int mode);
     static Resources FindNoWait(const ECBase::ECString &name, unsigned int mode); // 0x004D5A50
-    static Resources FindFast(void *name);
-    static Resources Find(void *name, unsigned int mode);
+    static Resources FindFast(const ECBase::ECString &name);                      // 0x004D5A90
     static Resources Find(const ECBase::ECString &name,
-                          unsigned int mode);               // 0x004D5BA0
+                          unsigned int mode); // 0x004D5BA0
     bool AreCoreRimFilesLoaded();
     static unsigned s_coreRimCount;
     static int s_coreRimTags[4];
     static const wchar_t *s_coreRimNames[4];
     static ECBase::ECString __stdcall BuildPackagePath(const ECBase::ECString &);
-    static void *__stdcall BuildPackagePath(void *, void *);
     static ECBase::ECString __stdcall BuildPackageFolder(const ECBase::ECString &, const ECBase::ECString &);
     Resource *resource; // +0x00
 };

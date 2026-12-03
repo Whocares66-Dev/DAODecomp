@@ -23,13 +23,13 @@ void MapTrailPoint::LoadFromResource(Gff4::StructReader *resourceStruct)
 {
     Gff4::StructReader *reader = resourceStruct;
     unsigned int local14 = 0;
-    int buf[4];
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x5dd2);
+    Gff4::TemplateView buf;
+    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x5dd2);
     int v = reader->ReadDword((unsigned int *)field, &local14);
     x = (float)v;
 
     unsigned int local28 = 0;
-    field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x5dd3);
+    field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x5dd3);
     v = reader->ReadDword((unsigned int *)field, &local28);
     y = (float)v;
 }

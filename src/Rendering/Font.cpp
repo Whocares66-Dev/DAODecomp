@@ -126,7 +126,7 @@ void GraphicsStructures::Font::LoadDefinition()
 {
     ECBase::ECString name(s_defaultDefinitionName);
     name.append(L".xml");
-    Resources res = Resources::Find(&name, DAT_00AF046C);
+    Resources res = Resources::Find(name, DAT_00AF046C);
     if (res.resource != 0)
     {
         XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());

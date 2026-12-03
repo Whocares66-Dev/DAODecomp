@@ -117,7 +117,7 @@ void CClientVirtualMachineCommands::ReportMessage(void *text)
 {
     if (((ECBase::ECString *)text)->size() != 0)
     {
-        g_clientExoApp->clientAIMaster->AppendCommaText(text);
+        g_clientExoApp->clientAIMaster->AppendCommaText(*(ECBase::ECString *)text);
     }
 }
 

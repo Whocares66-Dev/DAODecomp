@@ -162,10 +162,10 @@ bool Conversation::IsLineNoVOIngame(unsigned int lineIndex)
 {
     unsigned char flag = 0;
     int local20[4];
-    int local10[4];
+    Gff4::TemplateView local10;
     Gff4::StructReader *reader =
         (Gff4::StructReader *)(reinterpret_cast<Conversation *>(&dlgImage.data)->GetLine(local20, lineIndex));
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(local10))
+    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&local10))
                       ->FindFieldById(Gff4::FieldId::ConversationLineNoVOIngame);
     unsigned char v = reader->ReadByte(field, &flag);
     return v != 0;

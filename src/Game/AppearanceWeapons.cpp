@@ -34,7 +34,7 @@ bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *wield,
     name = lookup(app->GetSlotBaseItem((unsigned char)slot), app->GetSlotVariation((unsigned char)slot));
     if (name.size() != 0)
     {
-        ECBase::ECString::Format(&name, (unsigned short *)L"%s%s", L"w_", name.c_str());
+        ECBase::ECString::Format(&name, L"%s%s", L"w_", name.c_str());
     }
     TintBlock tint;
     app->LoadSlotTints(&tint, slot);

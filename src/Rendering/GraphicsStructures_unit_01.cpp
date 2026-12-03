@@ -107,7 +107,7 @@ bool __stdcall GraphicsStructures::ReadNodeBoundingBox(Gff4::StructReader *reade
 
 namespace Renderer
 {
-void *__cdecl CreateFrameBufferResource(const wchar_t *, int);
+FrameBufferResource *CreateFrameBufferResource(const wchar_t *name, int kind);
 namespace ShadowMaps
 {
 extern Partition *s_partitions;

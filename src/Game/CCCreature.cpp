@@ -3913,7 +3913,7 @@ void *CCCreature::FindAbilityItem(int abilityId, ECBase::ECString *tag, bool all
         {
             if (tag->size() == 0)
                 return item;
-            if (item->tagText.EqualsNoCase(tag))
+            if (item->tagText.EqualsNoCase(*tag))
                 return item;
             if (fallback == 0)
                 fallback = item;
@@ -11723,7 +11723,7 @@ void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
                         ECBase::ECString fxe = ECBase::ECString(static_cast<long>(entryId), 0) + L"_m.fxe";
                         if (!soundSetData.Contains(fxe))
                         {
-                            Resources res = Resources::FindNoWait(&fxe, DAT_00AF0468);
+                            Resources res = Resources::FindNoWait(fxe, DAT_00AF0468);
                             if (res.State() != 3)
                             {
                                 soundSetData.InsertName(fxe, &res);

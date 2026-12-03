@@ -541,7 +541,7 @@ void CVirtualMachineCommands::ReportMessage(void *text)
     }
     if (differs)
     {
-        master->AppendCommaText((const wchar_t *)(text));
+        master->AppendCommaText(*(ECBase::ECString *)text);
     }
 }
 

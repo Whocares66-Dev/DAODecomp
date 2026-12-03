@@ -844,7 +844,7 @@ void GuiFSCommand::EnableGameState(int unused, const char *text)
     ECBase::ECString group = name.CheckedSubstring(0, idx);
     ECBase::ECString action = name.CheckedSubstring(idx + 1, 0xffffffff);
     unsigned int id = Input::InputNameTable::Get()->GetId(action);
-    ((InputModes *)InputModes::Get())->Group(group).AllowInput(&id);
+    ((InputModes *)InputModes::Get())->Group(group).AllowInput(id);
 }
 
 // FUNCTION: 0x00521940
@@ -855,7 +855,7 @@ void GuiFSCommand::BlockGameState(int unused, const char *text)
     ECBase::ECString local2c = local64.CheckedSubstring(0, pos);
     ECBase::ECString local48 = local64.CheckedSubstring(pos + 1, 0xffffffff);
     unsigned input = Input::InputNameTable::Get()->GetId(local48);
-    ((InputModes *)InputModes::Get())->Group(local2c).BarInput(&input);
+    ((InputModes *)InputModes::Get())->Group(local2c).BarInput(input);
 }
 
 // FUNCTION: 0x00521A40

@@ -61,7 +61,7 @@ extern ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames;
 
 bool IsFBEffectFileLoaded(ECBase::ECString *name);
 
-void *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
+FrameBufferResource *CreateFrameBufferResource(const wchar_t *name, int kind);
 
 class ObjectNodeLightReference;
 
@@ -75,7 +75,7 @@ class MaterialPass;
 
 }
 
-extern Graphics::MaterialPass * g_lastAppliedMaterialPass;
+extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
 
 extern unsigned char g_rendererSceneEnabled;
 
@@ -153,9 +153,9 @@ void ShutdownUmbra();
 } // namespace Renderer
 
 // FUNCTION: 0x00461990
-void *__cdecl Renderer::CreateFrameBufferResource(const wchar_t *name, int kind)
+Renderer::FrameBufferResource *__cdecl Renderer::CreateFrameBufferResource(const wchar_t *name, int kind)
 {
-    void *pvVar2 = 0;
+    FrameBufferResource *pvVar2 = 0;
     if (name != 0)
     {
         ECBase::ECString s(name);

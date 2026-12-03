@@ -87,7 +87,7 @@ int M2DA::FindColumn(unsigned int columnHash)
 // FUNCTION: 0x004EC130
 int M2DA::FindRow(int rowId)
 {
-    int buf[4];
+    Gff4::TemplateView buf;
     unsigned int local14;
     ECBase::ECDynArray<Gff4::StructReader> &rows = rowReaders;
     int count = rows.size();
@@ -104,7 +104,7 @@ int M2DA::FindRow(int rowId)
         {
             int mid = (hi + lo) / 2;
             Gff4::StructReader &el = rows[mid];
-            void *f = el.GetTemplateView(buf)->FindFieldById(0x2715);
+            void *f = el.GetTemplateView(&buf)->FindFieldById(0x2715);
             int v = el.ReadDword(f, &local14);
             if (rowId <= v)
             {
@@ -118,7 +118,7 @@ int M2DA::FindRow(int rowId)
     }
     local14 = 0;
     Gff4::StructReader &el = rows[hi];
-    void *f = el.GetTemplateView(buf)->FindFieldById(0x2715);
+    void *f = el.GetTemplateView(&buf)->FindFieldById(0x2715);
     if ((int)el.ReadDword(f, &local14) == rowId)
     {
         return hi;

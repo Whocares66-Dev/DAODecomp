@@ -342,7 +342,7 @@ bool CutscenePlayer::SetStageByTag(const ECBase::ECString &tag)
         facing.angle = facing.angle * 0.017453279346227646;
         Quaternion *orientation = placement.q.FromAxisAngle(&up.x, facing.angle);
         SetStage(&placement.pos, orientation);
-        stageResource = Resources::Find(&stageResRef, DAT_00AF046C);
+        stageResource = Resources::Find(stageResRef, DAT_00AF046C);
         if (stageResource.resource != 0)
         {
             unsigned int sz = stageResource.Size();
@@ -961,7 +961,8 @@ static __forceinline void CopyPosition(CutscenePlayer::BindRecord::Float3 &dest,
     dest.z = src.z;
 }
 
-template __declspec(noinline) void std::vector<CutscenePlayer::BindRecord>::push_back(const CutscenePlayer::BindRecord &);
+template __declspec(noinline) void std::vector<CutscenePlayer::BindRecord>::push_back(
+    const CutscenePlayer::BindRecord &);
 
 struct BindRecordStorage
 {
