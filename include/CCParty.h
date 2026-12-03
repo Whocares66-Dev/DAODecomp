@@ -63,8 +63,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
                                                  // 0x00639F80 (library: CCParty::OnNotify)
     virtual void *FindItemByTag(void *tag);      // override slot 1 of the table at +112, matched, 0x0062EC80
     virtual void SendInventoryFullTelemetry(bool *added); // 0x0062F820
-    virtual int unk14();                     // override slot 5 of ItemPossessor (+0x70, body is GetOwnerId)
-    unsigned int GetOwnerId();               // 0x00639DA0
+    virtual unsigned int GetOwnerId();                    // override slot 5 of ItemPossessor (+0x70), 0x00639DA0
     virtual ItemLocation *GetItemLocation(); // override slot 6 of the table at
                                              // +112, matched, 0x0062EC90
     virtual void OnItemAdded(void *item);    // 0x006313A0

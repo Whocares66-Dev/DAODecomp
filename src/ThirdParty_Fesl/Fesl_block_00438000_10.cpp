@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/AchievementManagerListener.h"
 #include "Fesl/FeslUnknown_00437050.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/FeslUnknown_00437920.h"
@@ -39,7 +41,6 @@ template <> inline Fesl::GroupMap::iterator Fesl::GroupMap::find(const eastl::st
 }
 
 // 0x004320B0 forwards to the listener's slot 7 (two arguments; the listener header names it vf1C()).
-void FUN_004320B0();
 
 namespace Fesl
 {
@@ -68,7 +69,8 @@ void FeslUnknown_00437050::vf18(AchievementService::DateRange *range)
         AchievementManagerImpl *manager = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
         int error = manager->FUN_00437650(-707);
         AchievementManagerImpl *listeners = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-        listeners->callbacks.FUN_00437E20((ListenerList::Callback2)FUN_004320B0, (int)this, error);
+        listeners->callbacks.FUN_00437E20(
+            (ListenerList::Callback2)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf1C), (int)this, error);
         return;
     }
     int buffer[64];

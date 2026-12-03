@@ -62,3 +62,8 @@ XMLParser3000::XMLNodeBuilder::~XMLNodeBuilder()
 {
     XMLNodeBuilder_data.Release();
 }
+
+void *XMLParser3000::XMLNodeBuilder::StartChildElement(const wchar_t *, void *)
+{
+    return 0;
+}

@@ -2,7 +2,7 @@
 #include "CCCreature.h"
 #include "CClientExoApp.h"
 
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() throw()
+template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
 {
     return this->value;
 }

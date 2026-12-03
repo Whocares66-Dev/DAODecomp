@@ -64,3 +64,8 @@ FxCubicLinkFn::FxCubicLinkFn() : description(" y = a * x ^3 ", -1)
 
 } // namespace Face
 } // namespace OC3Ent
+
+int OC3Ent::Face::FxCubicLinkFn::vf20()
+{
+    return 3;
+}

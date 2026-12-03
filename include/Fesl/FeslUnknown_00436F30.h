@@ -7,33 +7,48 @@
 namespace Fesl
 {
 class TxnPacket;
+class FeslUnknown_0043C3A0;
 class FeslUnknown_00436F30 : public FeslUnknown_00436F10
 {
   public:
-    virtual ~FeslUnknown_00436F30(); // 0x00438FB0
-    virtual const char *GetText() const;
-    virtual const char *vf08() const;
-    virtual bool vf0C(char *key, char *out, unsigned size);
-    virtual const void *vf10() const;
-    virtual bool vf14();
+    virtual ~FeslUnknown_00436F30();    // 0x00438FB0
+    virtual const char *GetName() const // folded to 0x00A11390
+    {
+        return name;
+    }
+    virtual const char *vf08() const // folded to 0x006EF100
+    {
+        return key;
+    }
+    virtual bool vf0C(char *attribute, char *out, unsigned size); // 0x0043A050: the definition's attribute
+    virtual const void *vf10() const                              // folded to 0x00A58300
+    {
+        return &owner;
+    }
+    virtual bool vf14(); // 0x0043A090: the definition's flag (+0x74)
     virtual int vf18();
     virtual bool HasDate();
-    virtual const FeslDateTime *GetDate();
+    virtual const FeslDateTime *GetDate(); // 0x0043A140
     virtual void vf24(int value);
-    virtual FeslUnknown_00422490 *vf28();
+    virtual Collection<FeslUnknown_00437920> *vf28() // folded to 0x00439020: the history
+    {
+        return &history;
+    }
     virtual void vf2C(); // 0x00439030: clears the award history
-    virtual void vf30();
-    virtual void vf34();
+    virtual void vf30(); // 0x0043F2E0
+    virtual void vf34(); // 0x0043F5A0
     virtual void vf38();
     FeslUnknown_00436F30();
     FeslUnknown_00436F30(const FeslUnknown_00436F30 &);            // 0x00439DA0
     FeslUnknown_00436F30 &operator=(const FeslUnknown_00436F30 &); // 0x00439E70
     bool FUN_00436F30();                                           // 0x00436F30
-    void FUN_0043E110(TxnPacket *, int);                // 0x0043E110
-    void FUN_0043E340(TxnPacket *, int);                // 0x0043E340
-    void FUN_00439050(TxnPacket *response, int);        // 0x00439050
-    void FUN_0043A0D0();                                           // 0x0043A0D0
-    void FUN_00436EC0(const AchievementService::Owner *owner);     // 0x00436EC0
+    // 0x0043E0C0: grants an offline award once (definition flag +0x74 set, count +0x64 still 0), or an error.
+    int FUN_0043E0C0(FeslUnknown_0043C3A0 *definition);
+    void FUN_0043E110(TxnPacket *, int);                       // 0x0043E110
+    void FUN_0043E340(TxnPacket *, int);                       // 0x0043E340
+    void FUN_00439050(TxnPacket *response, int);               // 0x00439050
+    void FUN_0043A0D0();                                       // 0x0043A0D0
+    void FUN_00436EC0(const AchievementService::Owner *owner); // 0x00436EC0
     char key[32], name[32];
     int count;
     AchievementService::Owner owner;

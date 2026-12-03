@@ -62,7 +62,7 @@ template <> inline __declspec(noinline) FilteredGroupedItemView **ItemViewAttrib
     return &value;
 }
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return value;
 }

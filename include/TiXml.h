@@ -1,6 +1,7 @@
 #pragma once
 #include "NXU/TiXmlAttributeSet.h"
 #include "TiXmlParsingData.h"
+#include <stdio.h>
 
 // The game's own TinyXML (global namespace, 0x004B50F0..0x004B8800), a second
 // copy of the library beside PhysX's NXU one (0x008D5xxx). Only what the engine
@@ -8,6 +9,7 @@
 // The attribute set has NXU's layout and TiXmlAttribute::Next is one folded
 // body for both copies (0x008D6090), so the attribute types are NXU's.
 class TiXmlElement;
+class TiXmlVisitor;
 
 // 0x2C bytes: TiXmlBase (vftable, row, col, userData), then the node's links
 // and value.
@@ -15,7 +17,7 @@ class TiXmlNode
 {
   public:
     virtual ~TiXmlNode();
-    virtual void Print(); // slot 1 (exe library name)
+    virtual void Print(FILE *cfile, int depth) const; // slot 1 (exe library name)
     virtual const char *Parse(const char *text, TiXmlParsingData *prevData,
                               TiXmlEncoding encoding); // slot 2 (exe library name)
     virtual void vf0C();

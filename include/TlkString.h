@@ -38,7 +38,10 @@ class Attribute<TlkString, L, S, N> : public IAttribute, public L<TlkString>, pu
     // 0x006ED4B0 (out of line: CCItem::CopyFrom 0x007589D0 assigns nameAttribute
     // and description through it)
     Attribute &operator=(const Attribute &);
-    T Get();
+    // out of line, the value by reference (folded at 0x00403C70: lea eax,
+    // [ecx+0xC]): operator== 0x006F0C40 compares what it returns with
+    // LocString::operator==
+    const T &Get() const;
     T &GetRef()
     {
         return this->value;

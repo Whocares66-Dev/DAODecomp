@@ -296,7 +296,7 @@ class GFxIMEManager : public GFxState
 
     // ActionScript System.IME virtuals (slots 1..8, +0x04..+0x20): proven by
     // GASImeCtorFunction (0x009CADE0 slot 1, 0x009CAE90 slot 3, 0x009CAF10 slot
-    // 4, 0x009CAD40 slot 8) and ~GFxMovieRoot (0x0095B470 calls IsMovieActive at
+    // 4, 0x009CAD40 slot 8, 0x00933190 slot 5) and ~GFxMovieRoot (0x0095B470 calls IsMovieActive at
     // +0x28 = slot 10 and ClearActiveMovie at +0x30 = slot 12).
     virtual bool SetConversionMode(UInt convMode)
     {
@@ -316,9 +316,10 @@ class GFxIMEManager : public GFxState
     {
         return false;
     }
-    virtual bool SendUnsupportedIMEEvent()
+    // Slot 5 (+0x14): the current input language, by value (0x00933190).
+    virtual GFxString GetInputLanguage()
     {
-        return false;
+        return GFxString();
     }
     virtual UInt GetUnsupportedIMEEvent()
     {

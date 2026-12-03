@@ -1,3 +1,4 @@
+#include "ServiceHubImpl.h"
 #include <intrin.h>
 #include <stdlib.h>
 #include <string.h>
@@ -144,7 +145,6 @@ struct FeslManager
     virtual FeslService *v60();
 };
 
-extern FeslManager *DAT_00C1D9E4;
 
 struct __single_inheritance CallbackTarget
 {
@@ -168,11 +168,11 @@ void CallbackTarget::FUN_0043F8F0()
 {
     int result = vc();
     unk78 = result;
-    FeslManager *manager = DAT_00C1D9E4;
+    FeslManager *manager = reinterpret_cast<FeslManager *>(DAT_00C1D9E4);
     if (!result)
     {
         FeslU11Class *p = manager->v60()->v0();
-        FeslLookup *lookup = DAT_00C1D9E4->v3c();
+        FeslLookup *lookup = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->v3c();
         int status = lookup->FUN_00437650(-713);
         p->callbacks.Add(status, FeslU11Callback(this, &CallbackTarget::FUN_0043E640), 0);
         return;
@@ -180,7 +180,7 @@ void CallbackTarget::FUN_0043F8F0()
     if (result == -1)
     {
         FeslU11Class *p = manager->v60()->v0();
-        FeslLookup *failureLookup = DAT_00C1D9E4->v3c();
+        FeslLookup *failureLookup = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->v3c();
         p->FUN_00438420(failureLookup->FUN_00437650(-717), this, &CallbackTarget::FUN_0043E640, 0);
         return;
     }
@@ -195,19 +195,19 @@ void CallbackTarget::FUN_0043F8F0()
             FeslFields fields;
             fields.FUN_00424460((unsigned char *)buffer, 256);
             void *value = item + 0x3c;
-            FeslLookup *lookup = DAT_00C1D9E4->v3c();
-            FeslService *service = DAT_00C1D9E4->v60();
+            FeslLookup *lookup = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->v3c();
+            FeslService *service = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->v60();
             // Preserve the slot address across v68(), then read the function.
             ServiceCall &operation = (*reinterpret_cast<ServiceCall **>(service))[11];
             operation(service, &fields, unk68, &value, 1, lookup->v68());
-            ((FeslInterface *)DAT_00C1D9E4->v60()->v0())
+            ((FeslInterface *)reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->v60()->v0())
                 ->FUN_00438470((int)&fields, this, &CallbackTarget::FUN_0043E640, 0, 10000);
             ((FeslU11ClassA *)&fields)->Init();
             return;
         }
     }
-    FeslU11Class *p = DAT_00C1D9E4->v60()->v0();
-    FeslLookup *failureLookup = DAT_00C1D9E4->v3c();
+    FeslU11Class *p = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->v60()->v0();
+    FeslLookup *failureLookup = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->v3c();
     p->FUN_00438420(failureLookup->FUN_00437650(-715), this, &CallbackTarget::FUN_0043E640, 0);
 }
 

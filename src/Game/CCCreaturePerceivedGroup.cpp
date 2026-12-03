@@ -37,7 +37,7 @@ void CCCreature::QueuePerceivedOfGroup(unsigned int group)
 }
 
 template <class T, template <class> class L, template <class> class S, class N>
-T SmartData::Attribute<T, L, S, N>::Get() throw()
+T SmartData::Attribute<T, L, S, N>::Get() const throw()
 {
     return this->value;
 }

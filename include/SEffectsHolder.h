@@ -19,11 +19,7 @@ class SEffectsHolder : public EffectsHolder
                                                         after CCObject::PlayAnimation */
     virtual void MarkEffectsDirty();                 /* new slot 13, not yet matched, named after
                                                         CCCreature::MarkEffectsDirty */
-    virtual /*?*/ void SetControllerInteractionCount(
-        /* signature not read: see the disassembly */); /* new slot 14, not yet
-                                                           matched, named after
-                                                           CCCreature::SetControllerInteractionCount
-                                                         */
+    virtual void SEffectsHolder_SetControllerInteractionCount(unsigned char count); // new slot 14
     virtual int CreateVisualForEffect(void *effect);    /* new slot 15, not yet matched, named
                                                            after CCArea::CreateVisualForEffect */
     virtual int CreateVisual(int a0, int a1, int a2, int a3,

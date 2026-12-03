@@ -204,7 +204,7 @@ bool UserManagerImpl::vf14(const FeslUnknown_004424B0 *key, const FeslUnknown_00
 {
     if (user && key)
     {
-        FeslUnknown_004422B0 visited((FeslUnknown_0041CE70("EASTL set")));
+        FeslUnknown_004422B0 visited((ContainerAllocator("EASTL set")));
         FeslUnknown_00422490 *node = entries.head;
         while (node)
         {

@@ -156,4 +156,4 @@ void GraphicsStructures::PhysicsSpriteParticle::OnContact(void *contactPoint, vo
     }
 }
 
-const float GraphicsStructures::SpriteParticle::s_twoPi = 6.2831855f;
+float GraphicsStructures::SpriteParticle::s_twoPi = 6.2831855f;

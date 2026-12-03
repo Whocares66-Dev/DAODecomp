@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslDateTime.h"
 #include <string.h>
 namespace Physics
@@ -160,7 +161,6 @@ struct Manager
     virtual void v5C();
     virtual FeslInterface *v60();
 };
-extern Manager *DAT_00C1D9E4;
 __forceinline Fesl43C7Class *GetDispatcher(FeslInterface *p)
 {
     return p->lpVtbl->vf0(p);
@@ -230,41 +230,4 @@ void __fastcall FUN_0043CF10(Fesl43C7Context *self, void *, Fesl43C7Input *input
     int size = key.end - key.begin;
     if (size > 1 && key.begin)
         key.alloc.FUN_0041CEC0(key.begin, size);
-}
-
-// From src/ThirdParty_Fesl/0x0043F5A0_FUN_0043F5A0.cpp
-// Dispatches a Fesl request or reports an error.
-// FUNCTION: 0x0043F5A0
-void __fastcall FUN_0043F5A0(CallbackTarget *self)
-{
-    if (!FUN_0041E260())
-        goto failure;
-    if (FUN_0041E260()->vf8() == 5 || FUN_0041E260()->vf8() == 4)
-        goto success;
-failure: {
-    ManagerPart *mgr = DAT_00C1D9E4->v3C();
-    int status = mgr->FUN_00437650(-707);
-    ManagerPart *part = DAT_00C1D9E4->v3C();
-    part->container.FUN_00437E20(&FeslObject::FUN_00432060, (int)self, status);
-    return;
-}
-success: {
-    if (!self->v1C())
-    {
-        Fesl43C7Class *p = GetDispatcher(DAT_00C1D9E4->v60());
-        ManagerPart *mgr = DAT_00C1D9E4->v3C();
-        p->FUN_00438420(mgr->FUN_00437650(-717), self, &CallbackTarget::FUN_0043E340, 0);
-        return;
-    }
-    int buffer[64];
-    FeslFields fields;
-    fields.FUN_00424460((unsigned char *)buffer, 256);
-    int *ptr = self->unk24;
-    ManagerPart *part = DAT_00C1D9E4->v3C();
-    FeslInterface *iface = DAT_00C1D9E4->v60();
-    void(__thiscall * &request)(FeslInterface *, FeslFields *, void *, void *, int, int) = iface->lpVtbl->vf2C;
-    request(iface, &fields, &self->unk48, &ptr, 1, part->v68());
-    GetDispatcher(DAT_00C1D9E4->v60())->FUN_00438470((int)&fields, self, &CallbackTarget::FUN_0043E340, 0, 10000);
-    fields.Init();
-}
 }

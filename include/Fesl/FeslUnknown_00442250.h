@@ -1,7 +1,7 @@
 #pragma once
 
 #include <stddef.h>
-#include "Fesl/FeslUnknown_0041CE70.h"
+#include "Fesl/ContainerAllocator.h"
 #include "Fesl/FeslUnknown_004424B0.h"
 #include "Fesl/TreeNode.h"
 
@@ -62,7 +62,7 @@ class FeslUnknown_00442250
     unsigned : 32;
     FeslTreeNode sentinel;
     unsigned count;
-    FeslUnknown_0041CE70 allocator;
+    ContainerAllocator allocator;
 };
 
 typedef char FeslUnknown_00442250_node_value_offset[offsetof(FeslUnknown_00442250::Node, value) == 0x10 ? 1 : -1];

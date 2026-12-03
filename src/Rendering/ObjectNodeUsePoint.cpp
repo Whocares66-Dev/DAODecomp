@@ -14,3 +14,9 @@ void GraphicsStructures::ObjectNodeUsePoint::GetMemoryFootprint(int *size, int *
     *puVar1 += *(int *)&size;
     *puVar2 += *(int *)&shared;
 }
+
+// FUNCTION: 0x005B0560
+int GraphicsStructures::ObjectNodeUsePoint::GetKind()
+{
+    return 15;
+}

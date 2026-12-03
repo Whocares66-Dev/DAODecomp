@@ -9,6 +9,7 @@
 #include <new>
 #include <string.h>
 #include "dao_vc8_intrin.h"
+extern const int DAT_00AF7EA0;
 
 #pragma intrinsic(_ReadWriteBarrier)
 
@@ -229,7 +230,6 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::CreatePhysicsEmitter(
     char **cursor, void *a2, Object *owner, void *a4, void *a5, void *a6)
 {
-    static int s_splatGridDimension = 5;
     unsigned int count;
     ObjectNodeEmitter *node;
     if ((flags130 & 0x20) != 0)
@@ -304,7 +304,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterBlueprint::
     if (splat.width > 0.0f)
     {
         node->splatObject = new SplatObject(reinterpret_cast<int>(&splat.name), splat.gridColumns, splat.gridRows,
-                                            s_splatGridDimension, &splat.colourMultiplier);
+                                            DAT_00AF7EA0, &splat.colourMultiplier);
         if (splat.flip.flag0 != 0)
         {
             int w = splat.flip.flag2;
@@ -371,10 +371,10 @@ GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
       scaleRange(0.0f), initialSpeed(0.0f), initialSpeedRange(0.0f), acceleration(0.0f), gravityMultiplier(0.0f),
       unk19C(0.0f), unk1A0(0.0f), initialRotationSpeed(0.0f), initialRotationSpeedRange(0.0f),
       rotationalAcceleration(0.0f), spawnSpreadX(0.0f), spawnSpreadY(0.0f), movementSpreadX(0.0f),
-      movementSpreadY(0.0f), invMovementSpreadUpdateDelay(0.0f), unk1D4(0), ageMapColorMultiplier(Math::PointUA4f::GetOne()),
-      ageMapScaleXMultiplier(1.0f), ageMapScaleYMultiplier(1.0f), spawnVolume(0), physicsBindRules(0),
-      targetAttraction(0.0f), targetRadius(-1.0f), f2A4(0.0f), f2A8(0.0f), unk2B0(0), f2B4(0), i2B8(0), b2BC(0),
-      meshParticleModel(0), unk2D0(Vector3f::UnitZ()), unk2E0(Vector3f::UnitX())
+      movementSpreadY(0.0f), invMovementSpreadUpdateDelay(0.0f), unk1D4(0),
+      ageMapColorMultiplier(Math::PointUA4f::GetOne()), ageMapScaleXMultiplier(1.0f), ageMapScaleYMultiplier(1.0f),
+      spawnVolume(0), physicsBindRules(0), targetAttraction(0.0f), targetRadius(-1.0f), f2A4(0.0f), f2A8(0.0f),
+      unk2B0(0), f2B4(0), i2B8(0), b2BC(0), meshParticleModel(0), unk2D0(Vector3f::UnitZ()), unk2E0(Vector3f::UnitX())
 {
     *(Math::Matrix4x4f *)bindMatrix = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();
     *(Math::Matrix4x4f *)bindInverseMatrix = *(const Math::Matrix4x4f *)Math::Matrix4x4f::GetIdentity();

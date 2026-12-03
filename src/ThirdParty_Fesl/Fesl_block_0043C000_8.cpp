@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include <string.h>
 namespace Physics
 {
@@ -40,7 +41,6 @@ struct __single_inheritance FUN_0043E110_Class;
 struct Fesl43C8Callback;
 typedef void (FUN_0043E110_Class::*Method)(int, int);
 void FUN_00437B40(Fesl43C8Callback *, int, int);
-void FUN_00437B70();
 struct MethodBinding
 {
     FUN_0043E110_Class *object;
@@ -154,7 +154,6 @@ struct FeslInterface
     virtual void f5c();
     virtual Service *f60();
 };
-extern FeslInterface *DAT_00C1D9E4;
 struct Fesl43C8State
 {
     virtual void f0();
@@ -254,69 +253,4 @@ void FeslObject::FUN_0043D000(void *arg)
     int n = key.end - key.first;
     if (n > 1 && key.first)
         key.alloc.FUN_0041CEC0(key.first, n);
-}
-
-// From src/ThirdParty_Fesl/0x0043F2E0_FUN_0043F2E0.cpp
-// Starts a Fesl request or reports its failure.
-// FUNCTION: 0x0043F2E0
-void FUN_0043E110_Class::FUN_0043F2E0()
-{
-    FeslLookup *lookup = DAT_00C1D9E4->f3c();
-    FeslLookup *p = (FeslLookup *)lookup->FUN_00439C00(key);
-    Fesl::Fesl43C8FeslDateTime *q = (Fesl::Fesl43C8FeslDateTime *)p;
-    if (p)
-        q = (Fesl::Fesl43C8FeslDateTime *)p->FUN_00439AD0(key2);
-    Fesl::Fesl43C8FeslDateTime data;
-    data.FUN_0043C3A0(*q);
-    if (FUN_0041E260() && (FUN_0041E260()->f8() == 5 || FUN_0041E260()->f8() == 4))
-    {
-        if (FUN_00436F30((char *)this) && data.valid)
-        {
-            int err = FUN_0043E0C0((FeslData *)&data);
-            if (err)
-            {
-                Fesl43C8Class *s = DAT_00C1D9E4->f60()->f0();
-                FeslLookup *l = DAT_00C1D9E4->f3c();
-                s->FUN_00438420(l->FUN_00437650(err), this, &FUN_0043E110_Class::FUN_0043E110, 0);
-                data.FUN_00439BC0();
-                return;
-            }
-        }
-        struct
-        {
-            int words[64];
-        } buffer;
-        FeslFields fields;
-        fields.FUN_00424460((unsigned char *)&buffer, 256);
-        char *keyptr = key2;
-        FeslLookup *a = DAT_00C1D9E4->f3c();
-        Service *b = DAT_00C1D9E4->f60();
-        typedef void(__thiscall * Send)(Service *, void *, char *, char **, int, int);
-        Send *send = ((Send *)*(void **)b) + 10;
-        (*send)(b, &fields, key3, &keyptr, 1, a->f68());
-        Fesl43C8Class *dispatcher = DAT_00C1D9E4->f60()->f0();
-        dispatcher->f8(&fields, Fesl43C8Callback(this, &FUN_0043E110_Class::FUN_0043E110), 0, 10000);
-        fields.Init();
-    }
-    else if (data.valid)
-    {
-        int err = FUN_0043E0C0((FeslData *)&data);
-        if (err || data.value == -1)
-        {
-            FeslLookup *l = DAT_00C1D9E4->f3c();
-            int status = l->FUN_00437650(err);
-            FeslLookup *l2 = DAT_00C1D9E4->f3c();
-            l2->container.FUN_00437E20(FUN_00437B70, this, status);
-            data.FUN_00439BC0();
-            return;
-        }
-    }
-    else
-    {
-        FeslLookup *l = DAT_00C1D9E4->f3c();
-        int status = l->FUN_00437650(-707);
-        FeslLookup *l2 = DAT_00C1D9E4->f3c();
-        l2->container.FUN_00437E20(FUN_00437B70, this, status);
-    }
-    data.cleanup();
 }

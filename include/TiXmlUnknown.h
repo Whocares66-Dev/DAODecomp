@@ -15,7 +15,7 @@ class TiXmlUnknown : public TiXmlNode
 {
   public:
     virtual ~TiXmlUnknown(); // slot 0, 0x004B6D40
-    virtual void Print();    // slot 1
+    virtual void Print(FILE *cfile, int depth) const; // slot 1
     virtual const char *Parse(const char *text, TiXmlParsingData *prevData,
                               TiXmlEncoding encoding); // slot 2
     virtual void vf1C();                     // slot 7
@@ -26,7 +26,7 @@ class TiXmlUnknown : public TiXmlNode
     virtual void vf30();                     // slot 12
     virtual void vf34();                     // slot 13
     virtual void vf38();                     // slot 14
-    virtual TiXmlNode *Clone();              // slot 15, 0x004B7090
-    virtual void Accept();                   // slot 16, 0x004B58B0
+    virtual TiXmlNode *Clone() const; // slot 15, 0x004B7090
+    virtual bool Accept(TiXmlVisitor *visitor) const; // slot 16, 0x004B58B0
 };
 typedef char TiXmlUnknown_size[sizeof(TiXmlUnknown) == 0x2C ? 1 : -1];

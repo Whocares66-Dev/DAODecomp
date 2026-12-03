@@ -13,7 +13,6 @@ template __declspec(noinline) wistream &wistream::get(wchar_t &);
 
 } // namespace std
 
-int __fastcall FUN_004D29C0(std::wistream *);
 
 namespace ECMemory
 {
@@ -324,7 +323,7 @@ void GraphicsStructures::FontBuilderXML2::EndElement(const wchar_t *name)
         {
             while (!input.AtEnd())
             {
-                if (isdigit(FUN_004D29C0(&ss)) != 0 || (short)FUN_004D29C0(&ss) == 0x2e)
+                if (isdigit(input.FUN_004D29C0()) != 0 || (short)input.FUN_004D29C0() == 0x2e)
                     break;
                 ss.get(ch);
             }

@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/RankingService.h"
 extern char DAT_00C1DA02;
 extern void *DAT_00BF1354;
 extern void *DAT_00BF1AA4;
@@ -33,7 +34,7 @@ extern const char *DAT_00BF1B14;
 extern int DAT_00BF1B18;
 
 // FUNCTION: 0x004231C0
-void FUN_004231C0()
+void Fesl::RankingService::FUN_004231C0()
 {
     if (!DAT_00C1DA02)
     {

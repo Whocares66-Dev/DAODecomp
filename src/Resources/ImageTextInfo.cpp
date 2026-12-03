@@ -58,7 +58,7 @@ extern CClientOptions *g_ClientOptions;
 
 // The getter (0x00478290, one folded body) is out of line; defined after Update,
 // so Update calls it with the standard convention but knows it only reads.
-template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() throw()
+template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
 {
     return value;
 }

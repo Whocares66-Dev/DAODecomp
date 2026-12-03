@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 struct FeslRecord
 {
     char data[0x60];
@@ -76,7 +77,6 @@ class FeslService
     virtual void f14();
     virtual FeslManager *f15();
 };
-extern FeslService *DAT_00C1D9E4;
 
 #include <new>
 struct FeslStorage
@@ -185,7 +185,7 @@ void __fastcall FUN_0043A0D0(char *self)
         if (FUN_0041E260()->f2() == 4)
             return;
     }
-    FeslManager *manager = DAT_00C1D9E4->f15();
+    FeslManager *manager = reinterpret_cast<FeslService *>(DAT_00C1D9E4)->f15();
     FeslGroup *group = manager->FUN_00439C00(self + 4);
     if (group)
     {

@@ -7,6 +7,7 @@
 #include "ECMemory/Pools.h"
 #include <intrin.h>
 #include <string.h>
+#include <stdlib.h>
 #include <wchar.h>
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
@@ -37,6 +38,8 @@ unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
 } // namespace Gff4
 
 template __declspec(noinline) Map<unsigned int, Gff4::Block *>::Map(Gff4::Block *); // 0x004DC000
+// FUNCTION: 0x004DB9D0 Map<unsigned int,Gff4::Block *>::Insert
+template __declspec(noinline) bool Map<unsigned int, Gff4::Block *>::Insert(const unsigned int &, Gff4::Block *const &);
 
 extern const unsigned int DAT_00AF0F9C;
 extern const unsigned int DAT_00B0577C;
@@ -499,6 +502,20 @@ unsigned short Gff4::Block::ReadUInt16Checked(unsigned int offset, TypeWord type
 
 struct BlockChildMap : Map<unsigned int, Gff4::Block *>
 {
+    // FUNCTION: 0x004D9840
+    __declspec(noinline) void BeginInto(Iterator &first) const
+    {
+        if (entries.size() == 0)
+        {
+            first.valid = false;
+        }
+        else
+        {
+            first.it = const_cast<Tree &>(entries).begin();
+            first.valid = true;
+        }
+    }
+
     __declspec(noinline) Iterator FUN_004DB5C0(Iterator &current)
     {
         Iterator next;
@@ -577,6 +594,74 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
                 delete static_cast<BlockChildMap *>(children);
                 children = 0;
             }
+        }
+    }
+    return true;
+}
+
+// NONMATCHING: 497 bytes differ; same calls and branches, VC8 lays the keep/drop blocks and the registers out differently
+// FUNCTION: 0x004DC930
+bool Gff4::Block::FUN_004DC930(unsigned int pos, int delta)
+{
+    if (pos >= size)
+        return false;
+    unsigned int end = pos + delta;
+    if (static_cast<int>(end) < 0 || end >= size)
+        return false;
+    char *src = static_cast<char *>(data) + pos;
+    char *dst = src + delta;
+    unsigned int count = abs(delta);
+    unsigned int moved;
+    if (dst > src)
+    {
+        moved = size - pos - count;
+        memmove(dst, src, moved);
+        memset(src, 0xff, count);
+    }
+    else
+    {
+        moved = size - pos;
+        memmove(dst, src, moved);
+        memset(dst + moved, 0xff, count);
+    }
+    if (children)
+    {
+        Map<unsigned int, Block *> *kept = new Map<unsigned int, Block *>(0);
+        BlockChildMap::Iterator i;
+        static_cast<BlockChildMap *>(children)->BeginInto(i);
+        for (; i.valid; static_cast<BlockChildMap *>(children)->Next(i))
+        {
+            unsigned int key = static_cast<BlockChildMap *>(children)->Key(i);
+            if (key < pos)
+            {
+                if (key < end)
+                    goto keepEntry;
+            }
+            else
+            {
+                if (key >= pos + moved)
+                    goto dropEntry;
+                key += delta;
+            keepEntry:
+                kept->Insert(key, static_cast<BlockChildMap *>(children)->ValueOrDefault(i));
+                continue;
+            }
+        dropEntry:
+            {
+                Block *child = static_cast<BlockChildMap *>(children)->ValueOrDefault(i);
+                if (child)
+                {
+                    child->Clear();
+                    delete child;
+                }
+            }
+        }
+        delete static_cast<BlockChildMap *>(children);
+        children = kept;
+        if (kept->entries.empty())
+        {
+            delete kept;
+            children = 0;
         }
     }
     return true;

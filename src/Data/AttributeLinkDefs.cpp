@@ -3,7 +3,7 @@
 #include "SmartData/ObjectIDArrayMemberLookup.h"
 
 // Shared pointer-value getter at 0x0053CC40, called by GetFirstObjectMaterial.
-template <> void *SmartData::Attribute<void *>::Get() throw()
+template <> void *SmartData::Attribute<void *>::Get() const throw()
 {
     return value;
 }
