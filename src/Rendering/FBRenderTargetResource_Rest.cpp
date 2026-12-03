@@ -80,21 +80,6 @@ namespace Renderer
 void AddClearedResource(FBRenderTargetResource *effect);
 }
 
-// From
-// src/Rendering/0x00458620_Renderer_FBRenderTargetResource_FBRenderTargetResource.cpp
-// FUNCTION: 0x00458620
-Renderer::FBRenderTargetResource::FBRenderTargetResource(const ECBase::ECString &name)
-    : IFBGenericSurfaceResource(name, 0), textureHandle(0)
-{
-    const Math::PointUA4f &o = Math::PointUA4f::GetOrigin();
-    autoClearColor = *(const Vec4Field *)&o;
-    clearFlags = 1;
-    // Preserve the cleanup state when InitFields is defined in this translation
-    // unit.
-    void (FBRenderTargetResource::*initialize)() = &FBRenderTargetResource::InitFields;
-    (this->*initialize)();
-}
-
 // From src/Rendering/0x0045DD80_Renderer_FBRenderTargetResource_InitFields.cpp
 // FUNCTION: 0x0045DD80
 void Renderer::FBRenderTargetResource::InitFields()

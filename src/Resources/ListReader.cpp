@@ -20,17 +20,6 @@ namespace Gff4
 void *__cdecl ReadWString(void *out, void *base, int fieldOffset);
 }
 
-// From src/Resources/0x00456230_Gff4_ListReader_GetCount.cpp
-// FUNCTION: 0x00456230
-unsigned int Gff4::ListReader::GetCount()
-{
-    if (first != 0)
-    {
-        return *first;
-    }
-    return 0;
-}
-
 // From src/Resources/0x004D5120_Gff4_ListReader_GetStructReader.cpp
 // FUNCTION: 0x004D5120
 Gff4::StructReader Gff4::ListReader::GetStructReader(unsigned int index)

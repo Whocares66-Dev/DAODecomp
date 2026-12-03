@@ -380,16 +380,6 @@ void SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::Remov
     NotifyObservers();
 }
 
-// FUNCTION: 0x004564F0 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup>::AddNamedMember
-// The header's inline AddNamedMember, emitted out of line as the exe has it.
-void dao_emit_AddNamedMember(
-    SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-                         SmartData::NamedMemberLookup> *table,
-    const ECBase::ECString &name, SmartData::IAttribute *member)
-{
-    table->AddNamedMember(name, member);
-}
-
 // FUNCTION: 0x00478190
 template <>
 SmartData::Attribute<bool, SmartData::NoMemberLookup>::Attribute(bool const &value) throw()

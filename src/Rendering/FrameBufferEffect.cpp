@@ -28,12 +28,6 @@ static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer:
     return effect->FindResource(&name);
 }
 
-// FUNCTION: 0x00455910
-Renderer::FrameBufferEffect *Renderer::FrameBufferEffect::Create(const wchar_t *name)
-{
-    return new FrameBufferEffect(name);
-}
-
 // FUNCTION: 0x0045F1D0
 int Renderer::FrameBufferEffect::LoadEffectFile(const ECBase::ECString &name,
                                                 ECBase::ECDynArray<FrameBufferEffect *> &effects)

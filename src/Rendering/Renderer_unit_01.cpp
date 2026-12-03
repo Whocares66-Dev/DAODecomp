@@ -273,56 +273,6 @@ FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 
 namespace Renderer
 {
-// From src/Rendering/0x00457430_Renderer_MergeLoadedFBEffects.cpp
-// FUNCTION: 0x00457430
-void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects)
-{
-    unsigned i = 0;
-    struct
-    {
-        unsigned char pad0, pad1, pad2;
-        bool handled;
-        unsigned count;
-        unsigned dependency;
-    } loop;
-
-    loop.handled = request->owner == 0;
-    loop.count = effects->size();
-    _ReadWriteBarrier();
-    while (i < loop.count)
-    {
-        FrameBufferEffect *effect = *effects->GetOrDefault(i);
-        FrameBufferEffect *loaded = FindFrameBufferEffect(&effect->name);
-        if (loaded)
-        {
-            if (loaded != effect)
-            {
-                delete effect;
-                *effects->GetOrDefault(i) = loaded;
-                effect = loaded;
-            }
-        }
-        else
-        {
-            g_loadedFrameBufferEffects.Add(effect, 0);
-        }
-
-        if (!loop.handled && request->effect.EqualsNoCase(&effect->name))
-        {
-            loop.handled = true;
-            FrameBufferEffect *owner = reinterpret_cast<FrameBufferEffect *>(request->owner);
-            loop.dependency = reinterpret_cast<unsigned>(effect);
-            AddUnique(reinterpret_cast<ECBase::ECDynArray<unsigned> *>(&owner->requirements), loop.dependency);
-            loop.dependency = static_cast<unsigned>(request->owner);
-            AddUnique(reinterpret_cast<ECBase::ECDynArray<unsigned> *>(&effect->dependents), loop.dependency);
-        }
-        ++i;
-    }
-
-    if (loop.count == 0)
-        return;
-    g_loadedFrameBufferEffects.Sort();
-}
 } // namespace Renderer
 
 #include "Renderer/FBIBindBackBuffer.h"

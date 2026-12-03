@@ -34,62 +34,11 @@ void __cdecl ProcessFBEffectRequests();
 
 int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
-// FUNCTION: 0x00455980
-int __cdecl ParseFBEffectEvent(void *eventName)
-{
-    if (eventName != 0)
-    {
-        if (_wcsicmp((const wchar_t *)eventName, L"start") == 0)
-            return 0;
-        if (_wcsicmp((const wchar_t *)eventName, L"stop") == 0)
-            return 1;
-        if (_wcsicmp((const wchar_t *)eventName, L"beginframe") == 0)
-            return 2;
-        if (_wcsicmp((const wchar_t *)eventName, L"endframe") == 0)
-            return 3;
-        if (_wcsicmp((const wchar_t *)eventName, L"staticgeomend") == 0)
-            return 6;
-        if (_wcsicmp((const wchar_t *)eventName, L"staticgeomstart") == 0)
-            return 5;
-        if (_wcsicmp((const wchar_t *)eventName, L"userdefined") == 0)
-            return 10;
-        if (_wcsicmp((const wchar_t *)eventName, L"motiongeometrystart") == 0)
-            return 7;
-        if (_wcsicmp((const wchar_t *)eventName, L"motiongeometryend") == 0)
-            return 8;
-        if (_wcsicmp((const wchar_t *)eventName, L"distortionmaskend") == 0)
-            return 9;
-        if (_wcsicmp((const wchar_t *)eventName, L"staticgeom_end") == 0)
-            return 6;
-        if (_wcsicmp((const wchar_t *)eventName, L"staticgeom_start") == 0)
-            return 5;
-    }
-    return 0xb;
-}
-
 // From src/Rendering/0x00455AE0_Renderer_SetEffectPassFlag.cpp
 // Candidate for 0x00455AE0 Renderer::SetEffectPassFlag.
 
-// FUNCTION: 0x00455AE0
-void Renderer::SetEffectPassFlag()
-{
-    if (g_effectPassFlag == false)
-    {
-        g_effectPassFlag = true;
-    }
-}
-
 // From src/Rendering/0x00455B00_Renderer_ClearEffectPassFlag.cpp
 // Candidate for 0x00455B00 Renderer::ClearEffectPassFlag.
-
-// FUNCTION: 0x00455B00
-void Renderer::ClearEffectPassFlag(void)
-{
-    if (g_effectPassFlag)
-    {
-        g_effectPassFlag = false;
-    }
-}
 
 // From src/Rendering/0x00455B20_Renderer_SetFlag_0xC1E8B7.cpp
 // Candidate for 0x00455B20 Renderer::SetFlag_0xC1E8B7. Check: python
@@ -100,12 +49,6 @@ namespace Renderer
 {
 
 extern unsigned char g_readCinematicsElements;
-
-// FUNCTION: 0x00455B20
-void __cdecl SetFlag_0xC1E8B7(unsigned char value)
-{
-    g_readCinematicsElements = value;
-}
 
 } // namespace Renderer
 
@@ -119,19 +62,6 @@ namespace Renderer
 float g_effectDeltaTime;
 void CacheFrameParameters();
 } // namespace Renderer
-
-// FUNCTION: 0x00455D50
-void Renderer::CacheFrameParameters()
-{
-    Graphics::ICamera *cam = static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera());
-    if (cam != 0)
-    {
-        g_sceneFocalPlane = cam->GetFar();
-        g_effectDeltaTime = g_graphics->frameSeconds;
-        return;
-    }
-    g_effectDeltaTime = g_graphics->frameSeconds;
-}
 
 // From src/Rendering/0x00455DA0_Renderer_SetRenderTarget.cpp
 extern Multithreading::Mutex g_renderTargetMutex;
@@ -151,44 +81,6 @@ static __forceinline Graphics::RenderTarget **SlotRef(unsigned int slot)
     return p;
 }
 } // namespace Renderer
-
-// FUNCTION: 0x00455DA0
-void Renderer::SetRenderTarget(void *view, unsigned int slot)
-{
-    if (slot < 5)
-    {
-        Multithreading::ScopedLock lock(&g_renderTargetMutex, false);
-        lock.Lock(-1);
-        if (*SlotRef(slot) != (Graphics::RenderTarget *)view &&
-            (view == 0 || (((Graphics::RenderTarget *)view)->flags & 0x100) == 0))
-        {
-            if (*SlotRef(slot) != 0)
-            {
-                (*SlotRef(slot))->MarkUnbound();
-            }
-            Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-            Graphics::RenderTarget **w;
-            if (slot >= s_boundTargets.Size())
-            {
-                w = &FixedArray<Graphics::RenderTarget *>::s_default;
-            }
-            else
-            {
-                w = (Graphics::RenderTarget **)&s_boundTargets.Data()[slot];
-            }
-            *w = (Graphics::RenderTarget *)view;
-            lock.Unlock();
-            if (view != 0)
-            {
-                drv->SetRenderTargetTexture((Graphics::RenderTarget *)view, slot, 1, 1);
-            }
-            else
-            {
-                drv->UnbindRenderTarget(slot);
-            }
-        }
-    }
-}
 
 // From src/Rendering/0x00456000_Renderer_BindMainRenderTarget.cpp
 // Candidate for 0x00456000 Renderer::BindMainRenderTarget.
@@ -219,16 +111,7 @@ void __cdecl SetRenderTarget(void *view, unsigned int slot);
 
 void __cdecl ClearAuxRenderTargets(void);
 
-// FUNCTION: 0x00456260
-void __cdecl ClearAuxRenderTargets(void)
-{
-    unsigned int slot = 1;
-    do
-    {
-        SetRenderTarget(0, slot);
-        slot = slot + 1;
-    } while (slot < 5);
-}
+void __cdecl ClearAuxRenderTargets(void);
 
 } // namespace Renderer
 
@@ -237,13 +120,6 @@ namespace Renderer
 {
 void QueueFBEffectRequest(int owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 } // namespace Renderer
-
-// FUNCTION: 0x00457AA0
-void Renderer::QueueFBEffectRequest(int owner, const ECBase::ECString &file, const ECBase::ECString &effect)
-{
-    FBEffectRequest *p = new FBEffectRequest(owner, file, effect);
-    s_pendingFBEffectRequests->push_back((unsigned int)p);
-}
 
 // From src/Rendering/0x00457B30_Renderer_AddClearedResource.cpp
 // Candidate for 0x00457B30 Renderer::AddClearedResource. Check: python
@@ -255,12 +131,6 @@ void Renderer::QueueFBEffectRequest(int owner, const ECBase::ECString &file, con
 namespace Renderer
 {
 void AddClearedResource(void *effect);
-}
-
-// FUNCTION: 0x00457B30
-void Renderer::AddClearedResource(void *effect)
-{
-    g_autoClearResources.push_back(effect);
 }
 
 // From src/Rendering/0x00458190_Renderer_LoadFBEffectFileByName.cpp
@@ -278,16 +148,6 @@ void __cdecl QueueFBEffectRequest(void *owner, void *file, void *effect);
 void __cdecl LoadFBEffectFileByName(void *fileName);
 } // namespace Renderer
 
-// FUNCTION: 0x00458190
-void __cdecl Renderer::LoadFBEffectFileByName(void *fileName)
-{
-    bool isDefault = ((ECBase::ECString *)fileName)->operator==(g_emptyString);
-    ECBase::ECString copy(isDefault ? (const ECBase::ECString &)ECBase::ECString(L"da_init")
-                                    : *(const ECBase::ECString *)fileName);
-    QueueFBEffectRequest(0, &copy, &copy);
-    ProcessFBEffectRequests();
-}
-
 // From src/Rendering/0x00458E90_Renderer_SetMultisampleRequest.cpp
 // Candidate for 0x00458E90 Renderer::SetMultisampleRequest.
 
@@ -295,15 +155,6 @@ extern unsigned int g_multisampleRequest;
 
 namespace Renderer
 {
-
-// FUNCTION: 0x00458E90
-void SetMultisampleRequest(int level)
-{
-    if (g_multisampleRequest != level)
-    {
-        g_multisampleRequest = level;
-    }
-}
 
 } // namespace Renderer
 
@@ -375,62 +226,10 @@ namespace Renderer
 void __cdecl AutoDetectVideoSettings();
 }
 
-// FUNCTION: 0x004590B0
-void __cdecl Renderer::AutoDetectVideoSettings()
-{
-    CClientOptions *g = g_ClientOptions;
-    bool apply = true;
-    if (g != 0)
-    {
-        if (g->unk93C)
-            apply = false;
-        bool fx = true;
-        unsigned int mem = D3DDriver::D3DGraphicsDriverManager::Get()->vf24();
-        int level;
-        int detail;
-        if (mem > 0x100)
-        {
-            level = 2;
-            detail = (mem > 0x200) + 2;
-        }
-        else if (mem < 0x100)
-        {
-            detail = 0;
-            level = 0;
-            fx = false;
-        }
-        else
-        {
-            detail = 1;
-            level = 1;
-        }
-        if (apply)
-        {
-            SetTextureQuality(level);
-            SetGraphicsDetailLevel(detail);
-            g_frameEffectsEnabled = fx;
-            g->graphicsDetailLevel.Set(detail);
-            g->texturePack.Set(level);
-            g->enableFrameBufferEffects.Set(fx);
-        }
-        CClientOptions *d = g_ClientOptionsDefaults;
-        d->graphicsDetailLevel.Set(detail);
-        d->texturePack.Set(level);
-        d->enableFrameBufferEffects.Set(fx);
-        d->antialiasingLevel.Set(false);
-    }
-}
-
 // From src/Rendering/0x004593C0_Renderer_ReleaseDriverManagerObject.cpp
 namespace Renderer
 {
 void ReleaseDriverManagerObject();
-}
-
-// FUNCTION: 0x004593C0
-void Renderer::ReleaseDriverManagerObject()
-{
-    D3DDriver::D3DGraphicsDriverManager::Get()->DestroyDriver();
 }
 
 // From src/Rendering/0x00459660_Renderer_ResolveCamera.cpp
@@ -472,36 +271,8 @@ namespace Renderer
 void *ResolveCamera(void *node);
 }
 
-// FUNCTION: 0x00459660
-void *__cdecl Renderer::ResolveCamera(void *node)
-{
-    SceneNode *n = (SceneNode *)node;
-    void *result = 0;
-    if (n != 0)
-    {
-        if (n->GetNodeKind() != 0 && n->GetNodeKind() != 1)
-        {
-            if (n->GetNodeKind() == 2)
-            {
-                result = n->camera;
-            }
-        }
-        else
-        {
-            result = n;
-        }
-    }
-    return result;
-}
-
 // From src/Rendering/0x004597B0_Renderer_SetClearColor.cpp
 // Candidate for 0x004597B0 Renderer::SetClearColor.
-
-// FUNCTION: 0x004597B0
-void Renderer::Renderer::SetClearColor(const ClearColor &rgba)
-{
-    clearColor = rgba;
-}
 
 // From src/Rendering/0x0045C190_Renderer_SetDepthPassColorWrite.cpp
 unsigned char g_depthPassColorWrite = 1;
@@ -509,34 +280,6 @@ unsigned char g_depthPassColorWrite = 1;
 namespace Renderer
 {
 void __cdecl SetDepthPassColorWrite(unsigned char enable);
-}
-
-// FUNCTION: 0x0045C190
-void __cdecl Renderer::SetDepthPassColorWrite(unsigned char enable)
-{
-    if (g_depthPassColorWrite != enable)
-    {
-        g_depthPassColorWrite = enable;
-        static ECBase::ECString s_stateNames[3] = {
-            ECBase::ECString(L"DepthPass.sta"),
-            ECBase::ECString(L"ColorDepthPass.sta"),
-            ECBase::ECString(L"ColorDepthPassTwoSided.sta"),
-        };
-        ECBase::ECString *name = s_stateNames;
-        for (int i = 3; i != 0; name++, --i)
-        {
-            Multithreading::SynchSafePointer<Graphics::MaterialState> local =
-                Graphics::MaterialStateManager::Get()->FindOrLoad((ECBase::ECString *)name);
-            if (local.target != 0)
-            {
-                Graphics::DeviceStatePair *d = local.Get()->FindDeviceState(0x20);
-                if (d != 0)
-                {
-                    d->second = g_depthPassColorWrite ? 0xf : 0;
-                }
-            }
-        }
-    }
 }
 
 // From src/Rendering/0x0045D2F0_Renderer_BindTargetToFilter.cpp
