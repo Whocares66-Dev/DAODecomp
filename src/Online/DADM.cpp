@@ -23,6 +23,8 @@
 #include <string.h>
 #include "dao_vc8_intrin.h"
 #include "Stub.h"
+
+bool IsLogSuppressed();
 #include <string>
 #include <vector>
 #include "ECBase/ECString.h"
@@ -42,7 +44,7 @@ void __stdcall ShowDialogBoxOk(unsigned int stringId);
 }
 
 #define LOG(line, ...)                                                                                                 \
-    if (!Stub::ReturnFalse() && EngineServices::Get())                                                                 \
+    if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
     ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", line, 14, __VA_ARGS__)
 
 inline StartDADMServiceTask::StartDADMServiceTask(DADM *service) : Multithreading::Task(4)
@@ -151,9 +153,9 @@ void DADM::ShutdownHeartBeat()
 {
     if (state == 2)
     {
-        if (!Stub::ReturnFalse() && EngineServices::Get())
+        if (!IsLogSuppressed() && EngineServices::Get())
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x35e, 0xe, L"Received DADM HeartBeat!");
-        if (!Stub::ReturnFalse() && EngineServices::Get())
+        if (!IsLogSuppressed() && EngineServices::Get())
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x35f, 0xe, L"Shutting Down DADM HeartBeat!");
         CloseHeartBeatSocket();
         state = 3;
@@ -406,7 +408,7 @@ bool DADM::Initialize(bool a, bool b, bool c, bool d, bool e)
     {
         if (QueueStartServiceTask())
         {
-            if (!Stub::ReturnFalse())
+            if (!IsLogSuppressed())
             {
                 if (EngineServices::Get())
                     ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x168, 0xe, L"Service was started!");
@@ -414,7 +416,7 @@ bool DADM::Initialize(bool a, bool b, bool c, bool d, bool e)
         }
         else
         {
-            if (!Stub::ReturnFalse())
+            if (!IsLogSuppressed())
             {
                 if (EngineServices::Get())
                     ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x16c, 0xe,
@@ -425,7 +427,7 @@ bool DADM::Initialize(bool a, bool b, bool c, bool d, bool e)
         if (WSAStartup(0x202, &wsa) != 0)
         {
             state = 1;
-            if (!Stub::ReturnFalse())
+            if (!IsLogSuppressed())
             {
                 if (EngineServices::Get())
                 {
@@ -488,10 +490,10 @@ bool DADM::SendConfiguration(const ECBase::PoolString &idString)
     a->WriteWString(idString);
     PacketBuffer *b = new PacketBuffer();
     b->Allocate(len + 4);
-    b->WriteDword(a->unk8);
-    b->WriteBytes((void *)a->unk0, a->unk8);
-    unsigned int n = b->unk8;
-    void *data = (void *)b->unk0;
+    b->WriteDword(a->size);
+    b->WriteBytes(a->data, a->size);
+    unsigned int n = b->size;
+    void *data = b->data;
     return SendToControlSocket(data, n);
 }
 
@@ -676,7 +678,7 @@ DADM::DADM()
 void DADM::HandleDisconnect()
 {
     disconnectCount = disconnectCount + 1;
-    if (!Stub::ReturnFalse() && EngineServices::Get() != 0)
+    if (!IsLogSuppressed() && EngineServices::Get() != 0)
     {
         ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x241, 0xe,
                    L"Disconnected from DADM Control Server!");
@@ -728,8 +730,8 @@ bool DADM::QueueDownloadRequest(void *s1, void *s2, void *s3, void *s4, bool fla
     PacketBuffer *b = new PacketBuffer();
     s3 = b;
     b->Allocate(size + 4);
-    b->WriteDword(a->unk8);
-    b->WriteBytes((void *)a->unk0, a->unk8);
+    b->WriteDword(a->size);
+    b->WriteBytes(a->data, a->size);
     queue.push_back((unsigned int &)s3);
     return true;
 }
@@ -887,7 +889,7 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
                     do
                     {
                         AddInRecord *rec = static_cast<AddInRecord *>(arr->At(index));
-                        if (rec->unk177 == false)
+                        if (rec->b177 == 0)
                         {
                             OnlineFeatures *of2 = EclipseGame::Get()->GetOnlineFeatures();
                             PRCGUIShared *t = of2->contentManager2;
@@ -1547,7 +1549,7 @@ void DADM::HandleOfferResponses(ECBase::ECDynArray<OnlineRec24> *responses)
     }
 }
 
-bool Stub::ReturnTrue()
+bool __fastcall IsDadmReady(void *)
 {
     return true;
 }
@@ -1665,7 +1667,7 @@ void DADM::Update()
 
     if (state == 4)
     {
-        if (((Stub *)this)->ReturnTrue())
+        if (IsDadmReady(this))
         {
             if (offerXmlRequestPending)
             {
@@ -1785,7 +1787,7 @@ bool DADM::ParseOfferXmlQueryResponse(ECBase::ECString *xmlText)
         unk15f = true;
         return true;
     }
-    if (!Stub::ReturnFalse() && EngineServices::Get())
+    if (!IsLogSuppressed() && EngineServices::Get())
         ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", 0x957, 0,
                    L"ParseOfferXmlQueryResponse() : No Offers XML, maybe no internet connection?");
     return false;

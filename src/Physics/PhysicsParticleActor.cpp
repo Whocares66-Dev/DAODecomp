@@ -19,6 +19,7 @@
 #include "Physics/PhysicsAllocator.h"
 #include "Physics/RigidBodyPrototype.h"
 #include "Math/Matrix4x4f.h"
+#include "Math/Vector4f.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/BoxShapePrototype.h"
 #include "Physics/SphereShapePrototype.h"
@@ -32,14 +33,12 @@ float RandomUnitFloat();
 
 namespace Physics
 {
-void __cdecl DestroyActorUserRecord(void *actor);
+void __cdecl DestroyActorUserRecord(NxActor *actor);
 NxMat34 ToNxMat34(const float *m);
 void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
-float *__cdecl ToNxVec3(float *dst, const float *src);
-Vector3f ToNxVec3(const NxVec3 &v);
-NxVec3 ToNxVec3(const Vector3 &v);
+NxVec3 __cdecl ToNxVec3(const float *src);
 int __cdecl ToNxEnum(int *mode);
-void __cdecl SetActorRoomId(void *actor, int roomId);
+void __cdecl SetActorRoomId(NxActor *actor, int roomId);
 void __cdecl SetActorOwner(NxActor *actor, void *owner);
 GeodesicSphere *GetGeodesicSphere();
 } // namespace Physics
@@ -124,10 +123,10 @@ Physics::PhysicsParticleActor::~PhysicsParticleActor()
 {
     if (scene != 0)
     {
-        void *actor = nxActor;
+        NxActor *actor = nxActor;
         if (actor != 0)
         {
-            if (*((int *)actor + 1) != 0)
+            if (actor->userData != 0)
             {
                 DestroyActorUserRecord(actor);
             }
@@ -211,10 +210,8 @@ void Physics::PhysicsParticleActor::AddForceAtPos(const float *force, const floa
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    NxVec3 vecA;
-    NxVec3 vecB;
-    ToNxVec3(&vecA.x, force);
-    ToNxVec3(&vecB.x, pos);
+    NxVec3 vecA = ToNxVec3(force);
+    NxVec3 vecB = ToNxVec3(pos);
     int m = ToNxEnum(&mode);
     nxActor->addForceAtPos(vecA, vecB, (NxForceMode)m, true);
     PhysicsScene *s = scene;
@@ -226,17 +223,13 @@ void Physics::PhysicsParticleActor::AddForceAtPos(const float *force, const floa
 // FUNCTION: 0x00819C80
 void Physics::PhysicsParticleActor::AddForceAtLocalPos(const float *pos, const float *force, int mode)
 {
-    float a[3];
-    float b[3];
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    ToNxVec3(a, pos);
-    ToNxVec3(b, force);
+    NxVec3 a = ToNxVec3(pos);
+    NxVec3 b = ToNxVec3(force);
     int m = ToNxEnum(&mode);
-    typedef void(__thiscall * Fn)(void *, float *, float *, int, int);
-    void *obj = nxActor;
-    ((Fn)(*(void ***)obj)[69])(obj, a, b, m, 1);
+    nxActor->addForceAtLocalPos(a, b, (NxForceMode)m, true);
     PhysicsScene *s = scene;
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -246,17 +239,13 @@ void Physics::PhysicsParticleActor::AddForceAtLocalPos(const float *pos, const f
 // FUNCTION: 0x00819D10
 void Physics::PhysicsParticleActor::AddLocalForceAtPos(const float *a, const float *b, int mode)
 {
-    float vb[3];
-    float va[3];
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    ToNxVec3(va, a);
-    ToNxVec3(vb, b);
+    NxVec3 va = ToNxVec3(a);
+    NxVec3 vb = ToNxVec3(b);
     int m = ToNxEnum(&mode);
-    typedef void(__thiscall * Fn)(void *, float *, float *, int, int);
-    void *obj = nxActor;
-    ((Fn)(*(void ***)obj)[70])(obj, va, vb, m, 1);
+    nxActor->addLocalForceAtPos(va, vb, (NxForceMode)m, true);
     PhysicsScene *s = scene;
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -266,17 +255,13 @@ void Physics::PhysicsParticleActor::AddLocalForceAtPos(const float *a, const flo
 // FUNCTION: 0x00819DA0
 void Physics::PhysicsParticleActor::AddLocalForceAtLocalPos(const float *a, const float *b, int mode)
 {
-    float vecA[3];
-    float vecB[3];
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    ToNxVec3(vecA, a);
-    ToNxVec3(vecB, b);
+    NxVec3 vecA = ToNxVec3(a);
+    NxVec3 vecB = ToNxVec3(b);
     int m = ToNxEnum(&mode);
-    typedef void(__thiscall * Fn)(void *, float *, float *, int, int);
-    void *obj = nxActor;
-    ((Fn)(*(void ***)obj)[71])(obj, vecA, vecB, m, 1);
+    nxActor->addLocalForceAtLocalPos(vecA, vecB, (NxForceMode)m, true);
     PhysicsScene *s = scene;
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -286,11 +271,10 @@ void Physics::PhysicsParticleActor::AddLocalForceAtLocalPos(const float *a, cons
 // FUNCTION: 0x00819E30
 void Physics::PhysicsParticleActor::AddForce(const float *force, int mode)
 {
-    NxVec3 v;
     scene->mutex.Lock(-1);
     PhysicsManager *pm = PhysicsManager::Get();
     pm->Lock(1);
-    ToNxVec3(&v.x, force);
+    NxVec3 v = ToNxVec3(force);
     int e = ToNxEnum(&mode);
     nxActor->addForce(v, (NxForceMode)e, true);
     PhysicsScene *s = scene;
@@ -304,12 +288,9 @@ void Physics::PhysicsParticleActor::AddLocalForce(const float *v, int mode)
 {
     scene->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(1);
-    float vec[3];
-    ToNxVec3(vec, v);
+    NxVec3 vec = ToNxVec3(v);
     int m = ToNxEnum(&mode);
-    typedef void(__thiscall * Fn)(void *, float *, int, int);
-    void *obj = nxActor;
-    ((Fn)(*(void ***)obj)[73])(obj, vec, m, 1);
+    nxActor->addLocalForce(vec, (NxForceMode)m, true);
     PhysicsScene *s = scene;
     PhysicsManager::Get()->Unlock();
     s->mutex.Unlock();
@@ -321,8 +302,7 @@ void Physics::PhysicsParticleActor::AddTorque(const float *v, int mode)
     scene->mutex.Lock(-1);
     PhysicsManager *m = PhysicsManager::Get();
     m->Lock(1);
-    NxVec3 vec;
-    ToNxVec3(&vec.x, v);
+    NxVec3 vec = ToNxVec3(v);
     int e = ToNxEnum(&mode);
     nxActor->addTorque(vec, (NxForceMode)e, true);
     PhysicsScene *s = scene;
@@ -334,15 +314,12 @@ void Physics::PhysicsParticleActor::AddTorque(const float *v, int mode)
 // FUNCTION: 0x00819FB0
 void Physics::PhysicsParticleActor::AddLocalTorque(const float *v, int mode)
 {
-    float vec[3];
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    ToNxVec3(vec, v);
+    NxVec3 vec = ToNxVec3(v);
     int m = ToNxEnum(&mode);
-    typedef void(__thiscall * Fn)(void *, float *, int, int);
-    void *obj = nxActor;
-    ((Fn)(*(void ***)obj)[75])(obj, vec, m, 1);
+    nxActor->addLocalTorque(vec, (NxForceMode)m, true);
     PhysicsScene *s = scene;
     mgr = PhysicsManager::Get();
     mgr->Unlock();
@@ -363,8 +340,11 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
     if (shape->isBox())
     {
         NxBoxShape *box = shape->isBox();
-        Vector3f a = ToNxVec3(box->getGlobalPosition());
-        Vector3f b = ToNxVec3(box->getDimensions());
+        Math::Vector4f a, b;
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const float *)>(&ToNxVec3)(
+            &a, box->getGlobalPosition().get());
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const float *)>(&ToNxVec3)(
+            &b, box->getDimensions().get());
         static unsigned int s_randomSeed;
         unsigned int c1 = s_randomSeed * 0x343fd + 0x269ec3;
         unsigned int c2 = c1 * 0x343fd + 0x269ec3;
@@ -380,18 +360,20 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
     }
     if (shape->isSphere())
     {
-        __declspec(align(16)) float tmp[4];
+        Vector3f tmp(0.0f, 0.0f, 0.0f);
         NxSphere sphere;
         shape->isSphere()->getWorldSphere(sphere);
-        Vector3f center = ToNxVec3(sphere.center);
+        Math::Vector4f center;
+        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const float *)>(&ToNxVec3)(&center,
+                                                                                                  &sphere.center.x);
         float radius = sphere.radius;
         float rnd = RandomUnitFloat();
         Vector3f *v = (Vector3f *)(GetGeodesicSphere()->GetRandomVertex());
         float k = rnd * radius;
-        tmp[0] = v->x * k;
-        tmp[1] = v->y * k;
-        tmp[2] = v->z * k;
-        *(__m128 *)out = _mm_add_ps(*(__m128 *)&center, *(__m128 *)tmp);
+        tmp.x = v->x * k;
+        tmp.y = v->y * k;
+        tmp.z = v->z * k;
+        *(__m128 *)out = _mm_add_ps(center.v, tmp.simd);
         return out;
     }
     const Vector3 &z = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
@@ -440,7 +422,7 @@ float *Physics::PhysicsParticleActor::GetRandomPoint(float *out)
 bool Physics::PhysicsParticleActor::MakeBoxShapeDesc(NxShapeDesc **out, ShapePrototype *proto)
 {
     BoxShapePrototype *boxProto = (BoxShapePrototype *)proto;
-    Vector3 &dims = *(Vector3 *)&boxProto->unkE0;
+    Vector3 &dims = *(Vector3 *)&boxProto->vec0E0;
     if (!(dims.x <= 0.0f) && !(dims.y <= 0.0f) && !(dims.z <= 0.0f))
     {
         NxBoxShapeDesc *p = new NxBoxShapeDesc;
@@ -452,7 +434,7 @@ bool Physics::PhysicsParticleActor::MakeBoxShapeDesc(NxShapeDesc **out, ShapePro
                 strcpy((char *)p->name, proto->name8.ToNarrow().c_str());
             }
         }
-        p->dimensions = ToNxVec3(dims);
+        p->dimensions = ToNxVec3(&dims.x);
         Math::Matrix4x4f pose;
         p->localPose =
             ToNxMat34((float *)((proto->*reinterpret_cast<Math::Matrix4x4f *(ShapePrototype::*)(Math::Matrix4x4f *)>(

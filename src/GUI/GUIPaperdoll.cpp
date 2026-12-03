@@ -144,12 +144,9 @@ AllocPaperdollHandler()
     return 0;
 }
 
-static __forceinline Multithreading::SynchSafePointer<int> CreateRenderTargetHelper(
-    const ECBase::ECString &name, int width, int height, int mipLevels, int format, unsigned char flagB,
-    unsigned char flagA, unsigned char flagC)
+static __forceinline const ECBase::ECString *AsECStringPtr(const ECBase::ECString &s)
 {
-    return TexManager::TextureManager::Get()->CreateRenderTarget((void *)&name, width, height, mipLevels, format, flagB,
-                                                                 flagA, flagC);
+    return &s;
 }
 
 struct ClearColorInit : Renderer::ClearColor
@@ -200,19 +197,12 @@ static __forceinline void CopyQuat(Quaternion *d, const Quaternion *s)
     d->w = s->w;
 }
 
-// ReadWStringById constructs its output in caller-provided storage.
-struct ReadTextStorage
+static __forceinline Vector3 *QuaternionGetXAxis(Quaternion &q, Vector3 *out)
 {
-    char storage[sizeof(ECBase::ECString)];
-    __forceinline ReadTextStorage(Gff4::StructReader *reader, unsigned id, const ECBase::ECString &def)
-    {
-        reader->ReadWStringById(this, id, (void *)&def);
-    }
-    __forceinline ~ReadTextStorage()
-    {
-        ((ECBase::ECString *)this)->~ECString();
-    }
-};
+    typedef Vector3 *(Quaternion::*XAxisWithResult)(Vector3 *);
+    return (q.*
+            reinterpret_cast<XAxisWithResult>(static_cast<void (Quaternion::*)(float *)>(&Quaternion::GetXAxis)))(out);
+}
 
 static __forceinline int RandMod(int n)
 {
@@ -725,10 +715,12 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         work.headDir.x = 0;
         work.headDir.y = s_headDistance;
         work.headDir.z = 0;
-        cameraTargetPosition.v =
-            _mm_sub_ps(cameraTargetPosition.v,
-                       Quaternion::RotateVector(&work.headRotated, &cameraTargetOrientation, &work.headDir)->v);
-        Vector3 *axis = cameraTargetOrientation.GetXAxis(&work.headAxis);
+        cameraTargetPosition.v = _mm_sub_ps(
+            cameraTargetPosition.v,
+            reinterpret_cast<Math::Vector4f *>(Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&work.headRotated),
+                                                                        &cameraTargetOrientation, &work.headDir))
+                ->v);
+        Vector3 *axis = QuaternionGetXAxis(cameraTargetOrientation, &work.headAxis);
         {
             Math::Vector4f side;
             ScaleCameraAxis(&side, axis, view.offset);
@@ -823,10 +815,12 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         work.bodyDir.x = 0;
         work.bodyDir.y = height;
         work.bodyDir.z = 0;
-        cameraTargetPosition.v =
-            _mm_sub_ps(cameraTargetPosition.v,
-                       Quaternion::RotateVector(&work.bodyRotated, &cameraTargetOrientation, &work.bodyDir)->v);
-        Vector3 *axis = cameraTargetOrientation.GetXAxis(&work.bodyAxis);
+        cameraTargetPosition.v = _mm_sub_ps(
+            cameraTargetPosition.v,
+            reinterpret_cast<Math::Vector4f *>(Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&work.bodyRotated),
+                                                                        &cameraTargetOrientation, &work.bodyDir))
+                ->v);
+        Vector3 *axis = QuaternionGetXAxis(cameraTargetOrientation, &work.bodyAxis);
         {
             Math::Vector4f side;
             ScaleCameraAxis(&side, axis, shift);
@@ -900,14 +894,14 @@ void GUI::GUIPaperdoll::LoadHeadFromCharFile(void *fileName)
                 iv.GetRootStructReader(&root);
                 Gff4::StructReader head = root.ReadStructById(Gff4::FieldId::CharMOP);
                 LoadHeadPresetFile(&head, false);
-                ReadTextStorage text(&root, Gff4::FieldId::CharHeadName, ECBase::ECString());
+                ECBase::ECString text = root.ReadWStringById(Gff4::FieldId::CharHeadName, ECBase::ECString());
                 int idx = GetHeroRaceGenderIndex();
                 void *cfg = CharGenMorphConfig::Get();
                 ECBase::ECDynArray<ECBase::ECString> *vec =
                     (ECBase::ECDynArray<ECBase::ECString> *)((char *)cfg + (idx + 1) * 16);
                 for (unsigned i = 0; i < vec->size(); ++i)
                 {
-                    if ((*vec)[i] == *(ECBase::ECString *)&text)
+                    if ((*vec)[i] == text)
                     {
                         headPreset = (float)i;
                         break;
@@ -1927,7 +1921,9 @@ void GUI::GUIPaperdoll::UpdateCharGenScreenshot()
                 s_screenshotIndex = value + 1;
                 ss.stream.clear();
                 ss.stream << value;
-                sync310 = TexManager::TextureManager::Get()->CreateRenderTarget(ss.str(), 0x100, 0x200, 1, 3, 0, 1, 0);
+                reinterpret_cast<TexManager::TextureManager::TexturePtr &>(sync310) =
+                    TexManager::TextureManager::Get()->CreateRenderTarget(AsECStringPtr(ss.str()), 0x100, 0x200, 1, 3,
+                                                                          0, 1, 0);
             }
             if (sync310.target == 0)
             {
@@ -5127,8 +5123,8 @@ void GUI::GUIPaperdoll::LoadHeadPresetByName(const ECBase::ECString *key)
         void *data = name.Data();
         unsigned viewStorage[2];
         Gff4::ImageView &view = *reinterpret_cast<Gff4::ImageView *>(viewStorage);
-        view.unk0 = (unsigned int)data;
-        view.unk4 = size;
+        view.data = data;
+        view.size = size;
         if (data != 0 && size > 0x1c && *(int *)data == 0x20464647 && ((int *)data)[1] == 0x302e3456)
         {
             int reader[4];
@@ -5657,10 +5653,10 @@ static __forceinline void SetFloat(FlatRef &ref, unsigned id, const float &value
 
 static __forceinline void ListElement(FlatFile &file, unsigned offset, unsigned index, FlatRef &storage, FlatRef &out)
 {
-    FlatRef *list = static_cast<FlatRef *>(file.GetOffsetFirstRefAt(&storage, offset));
+    Gff4::FlatListRef *list = file.GetOffsetFirstRefAt(reinterpret_cast<Gff4::FlatListRef *>(&storage), offset);
     Gff4::TemplateView view;
-    unsigned stride = list->file->GetTemplateView(&view, list->field8)->GetStructSize();
-    out.Set(list->file, list->field8, list->offset + 4 + stride * index);
+    unsigned stride = list->file->GetTemplateView(&view, list->index)->GetStructSize();
+    out.Set(list->file, list->index, list->offset + 4 + stride * index);
 }
 
 static __forceinline void SetVector(FlatRef &ref, unsigned id, const Math::VectorUA4f *source)
@@ -5696,8 +5692,7 @@ static __forceinline bool TryGetAttributeElement(FlatFile &file, unsigned offset
         return false;
     Gff4::FlatListRef listStorage;
     Gff4::TemplateView strideView;
-    static_cast<Gff4::FlatListRef *>(file.GetOffsetFirstRefAt(static_cast<void *>(&listStorage), offset))
-        ->GetElement(element, index, strideView);
+    file.GetOffsetFirstRefAt(&listStorage, offset)->GetElement(element, index, strideView);
     return true;
 }
 
@@ -5789,7 +5784,8 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECString &path)
             for (unsigned i = 0; i < morphRecipe->weights.InlineSize(); ++i)
             {
                 FlatRef &element = fields;
-                static_cast<FlatRef *>(file.GetOffsetFirstRefAt(&listStorage, offset))
+                reinterpret_cast<FlatRef *>(
+                    file.GetOffsetFirstRefAt(reinterpret_cast<Gff4::FlatListRef *>(&listStorage), offset))
                     ->GetStructListElement(&element, i);
                 HeadPreset::ModelWeight *weight = static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At(i));
                 GraphicsStructures::ObjectBlueprint *blueprint =
@@ -5925,6 +5921,20 @@ unsigned int GUI::GUIPaperdoll::GetEyeShapeCount()
 }
 
 float GUI::GUIPaperdoll::s_cameraBlendExtraSeconds;
+
+// The exe shares these with other identical folded functions (0x005C5E80, 0x005BDCF0).
+bool IsLogSuppressed()
+{
+    return false;
+}
+
+void ProfileLoadTag(int)
+{
+}
+
+void OnlineDebugOutput(int, const char *)
+{
+}
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"

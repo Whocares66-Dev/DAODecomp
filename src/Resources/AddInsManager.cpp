@@ -6,6 +6,8 @@
 #include "GdaStore.h"
 #include "ModuleResourceManager.h"
 #include "Stub.h"
+
+bool IsLogSuppressed();
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
 #include "ContentManager.h"
@@ -786,7 +788,7 @@ bool AddInsManager::ApplyChanges()
             if ((*this)[i].field15d && (*this)[i].b177 &&
                 (((*this)[i].b15e && ((AddInRecord *)At(i))->b15f) || !(*this)[i].b15e))
             {
-                if (!Stub::ReturnFalse() && EngineServices::Get())
+                if (!IsLogSuppressed() && EngineServices::Get())
                 {
                     ECBase::ECString *uid = &((AddInRecord *)At(i))->w1c;
                     ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\AddInsManager.cpp", 206, 0x2e,
@@ -827,7 +829,7 @@ bool AddInsManager::ApplyChanges()
             }
             else
             {
-                if (!Stub::ReturnFalse() && EngineServices::Get())
+                if (!IsLogSuppressed() && EngineServices::Get())
                 {
                     ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\AddInsManager.cpp", 245, 0x2e,
                                L"Disabled AddIn: %s.", (*this)[i].w1c.c_str());
@@ -967,7 +969,7 @@ void AddInsManager::EnableAddIn(const ECBase::ECString &name, unsigned char recu
         AddInRecord &record = (*this)[i];
         if (record.w1c.ToLowerAscii() == name.ToLowerAscii())
         {
-            if (!record.field15d && record.unk177)
+            if (!record.field15d && record.b177)
             {
                 record.b16c = true;
                 record.field15d = true;

@@ -215,10 +215,7 @@ typedef std::wstring WideString;
 
 namespace Gff4
 {
-__declspec(noinline) void *ReadStringPtrAt(void *base, int offset)
-{
-    return base;
-}
+void *ReadStringPtrAt(void *base, int offset);
 
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 
@@ -622,12 +619,6 @@ struct FBTextureParam
 
 void RemoveAutoClearTarget(void *target);
 
-namespace Renderer
-{
-void *GetSharedTarget(void *name);
-
-}
-
 namespace Core
 {
 class WideIostream
@@ -809,9 +800,8 @@ void *Gff4::StructReader::ReadStringPtr(void *field, void *defaultValue)
     {
         unsigned int buf[2];
         int *p = *(int **)GetQword_0x0(buf);
-        int *base = (int *)(p[6] + (int)p);
-        int offset = (int)dataPtr + ((int *)field)[2] - (int)base;
-        return Gff4::ReadStringPtrAt(base, offset);
+        char *base = (char *)p + p[6];
+        return Gff4::ReadStringPtrAt(base, (int)(dataPtr + ((int *)field)[2] - base));
     }
     return *(void **)defaultValue;
 }
@@ -1210,7 +1200,7 @@ void ::Renderer::FrameBufferEffects::Sort()
 unsigned int ::Renderer::FrameBufferEffects::LoadAndAdd(void *name, bool enabled)
 {
     ECBase::ECDynArray< ::Renderer::FrameBufferEffect *> local(0);
-    unsigned int count = LoadFrameBufferEffects(name, &local);
+    unsigned int count = LoadFrameBufferEffects(*static_cast<const ECBase::ECString *>(name), &local);
     if (count != 0)
     {
         bool en = enabled;
@@ -1678,13 +1668,12 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
     {
         Gff4::StructReader reader;
         view.GetRootStructReader(&reader);
-        Gff4::ListReader list;
         Gff4::StructReader elem;
         Gff4::Field *f = reader.GetTemplateView(&elem)->FindFieldById(0xbcf);
         if (f != 0)
         {
-            reader.GetStructField(&list, f);
-            FrameBufferEffect *p = ::Renderer::LoadFBEffectFromGFF(&list);
+            Gff4::StructReader sub = reader.GetStructField(f);
+            FrameBufferEffect *p = ::Renderer::LoadFBEffectFromGFF(&sub);
             if (p != 0)
             {
                 ((::Renderer::FrameBufferEffect *)p)->SetEnabled(true);
@@ -1693,6 +1682,7 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
         }
         else
         {
+            Gff4::ListReader list;
             Gff4::Field *g = reader.GetTemplateView(&elem)->FindFieldById(0xbd2);
             if (g != 0)
             {
@@ -1828,7 +1818,8 @@ namespace Renderer
 // FUNCTION: 0x00458990
 void FrameBufferEffects::SetAreaColorCurve(void *name)
 {
-    g_areaColorCurveTexture.operator=(TexManager::TextureManager::Get()->Load(name, 1, 0));
+    reinterpret_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(g_areaColorCurveTexture)
+        .operator=(TexManager::TextureManager::Get()->Load(*static_cast<const ECBase::ECString *>(name), 1, 0));
 }
 
 // FUNCTION: 0x00458A10
@@ -1893,8 +1884,8 @@ void ::Renderer::FrameBufferEffects::Startup(void *device, void *initialEffects)
         RegisterTokenObject(L"FrameBuffer", &::Renderer::s_smartObject);
 
         LoadFBEffectFileByName(initialEffects);
-        g_defaultColorCurveTexture = TexManager::TextureManager::Get()->Load(
-            const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(L"da_defaultcc")), 1, 0);
+        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::Texture> &>(g_defaultColorCurveTexture) =
+            TexManager::TextureManager::Get()->Load(static_cast<const ECBase::ECString &>(L"da_defaultcc"), 1, 0);
         s_started = 1;
         g_frameEffectsEnabled = 1;
     }
@@ -1913,9 +1904,9 @@ void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSaf
 }
 
 // FUNCTION: 0x00458E80
-Multithreading::SynchSafePointer<int> &GetSharedTarget(const ECBase::ECString &name)
+void *__cdecl GetSharedTarget(void *name)
 {
-    return s_sharedTargets.map[name];
+    return &s_sharedTargets.map[*static_cast<const ECBase::ECString *>(name)];
 }
 
 } // namespace Renderer
@@ -2219,8 +2210,6 @@ void Renderer::SetLowEndHardwareMode(bool lowEnd)
 
 namespace Renderer
 {
-FrameBufferEffect *FindFrameBufferEffect(const ECBase::ECString &name);
-
 void ProcessFBEffectRequests();
 
 void SetDepthPassColorWrite(unsigned char enable);
@@ -2229,12 +2218,17 @@ void SelectDepthPath();
 
 } // namespace Renderer
 
+static __forceinline Renderer::FrameBufferEffect *FindEffectByName(const ECBase::ECString &name)
+{
+    return Renderer::FindFrameBufferEffect(const_cast<ECBase::ECString *>(&name));
+}
+
 // FUNCTION: 0x00459230
 void Renderer::SelectDepthPath()
 {
     FrameBufferEffect *fx;
     {
-        fx = FindFrameBufferEffect(L"da_depth");
+        fx = FindEffectByName(L"da_depth");
     }
     if (fx == 0)
     {
@@ -2243,7 +2237,7 @@ void Renderer::SelectDepthPath()
         }
         ProcessFBEffectRequests();
         {
-            fx = FindFrameBufferEffect(L"da_depth");
+            fx = FindEffectByName(L"da_depth");
         }
         if (fx == 0)
         {

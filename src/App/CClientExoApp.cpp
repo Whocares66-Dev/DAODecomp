@@ -385,12 +385,12 @@ int CClientExoApp::UnloadModuleResources()
         delete pm;
         this->projectileManager = 0;
     }
-    Stub *u = (Stub *)(this->unk108);
+    Stub *u = (Stub *)unk108;
     if (u != 0)
     {
         typedef void(__thiscall * Slot3Fn)(void *, int);
         (*reinterpret_cast<Slot3Fn **>(u))[3](u, 1);
-        this->unk108 = 0;
+        unk108 = 0;
     }
     ReleaseRimStr(L"moduleglobal.rim");
     ReleaseRimStr(L"extradesignerscripts.rim");
@@ -860,7 +860,7 @@ void CClientExoApp::SendLoadExternalSave(void *path)
     app->playStartupMovies = 1;
     LoadExternalSaveMessage msg;
     msg.name = *reinterpret_cast<const ECBase::ECString *>(path);
-    void *proxy = g_clientExoApp->saveLoadProxy;
+    SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
     Messages::Send(&msg, proxy);
 }
 
@@ -1807,7 +1807,7 @@ bool CClientExoApp::HandleMessage_GUIDialogResultMessage(const GUIDialogResultMe
 // FUNCTION: 0x005DAD90
 bool CClientExoApp::HandleMessage_LoadModuleSkipUnauthorizedMessage(const ::LoadModuleSkipUnauthorizedMessage &message)
 {
-    void *gui = g_clientExoApp->guiSystem;
+    IGUISystem *gui = g_clientExoApp->guiSystem;
     if (gui != 0)
     {
         GUI::DialogBoxClosedMessage msg;
@@ -1897,9 +1897,12 @@ void CClientExoApp::RegisterHandler_LoadModuleSkipUnauthorizedMessage()
                   (unsigned int)h);
 }
 
+bool IsLogSuppressed();
+void ProfileLoadTag(int);
+
 static __forceinline void LogInitializeStep(int line, const wchar_t *message)
 {
-    if (!Stub::ReturnFalse() && EngineServices::Get())
+    if (!IsLogSuppressed() && EngineServices::Get())
         ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\cexoapp.cpp", line, 0x16, message);
 }
 
@@ -1943,10 +1946,10 @@ bool CClientExoApp::Initialize()
     if (!g_rules)
     {
         LogInitializeStep(0x277, L"Initialize - Game Rules");
-        Stub::NoOp(5);
+        ProfileLoadTag(5);
         g_rules = new CRules;
         g_rules->Load();
-        Stub::NoOp(5);
+        ProfileLoadTag(5);
     }
     if (g_rules)
     {
@@ -1955,12 +1958,12 @@ bool CClientExoApp::Initialize()
     }
     if (EclipseGame::Get())
         reinterpret_cast<AddInsManager *>(EclipseGame::Get())->LoadAddInsXml(false);
-    Stub::NoOp(8);
+    ProfileLoadTag(8);
     LogInitializeStep(0x2a1, L"Initialize - Scripting Engine");
     g_pVirtualMachine = new CVirtualMachine(Extension(L".ncs"), Extension(L".nss"), Extension(L".ndb"));
     scriptCommands = new CVirtualMachineCommands;
     g_pVirtualMachine->SetCommandImplementer(scriptCommands);
-    Stub::NoOp(8);
+    ProfileLoadTag(8);
     if (!moduleResourceManager)
     {
         LogInitializeStep(0x2aa, L"Initialize - Module RIM Manager");
@@ -2322,17 +2325,20 @@ ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, E
 
                     ECBase::ECString display;
                     ECBase::ECString description;
+                    typedef Gff4::StructReader (Gff4::ImageView::*GetRootStructReaderValFn)();
+                    GetRootStructReaderValFn getRoot = reinterpret_cast<GetRootStructReaderValFn>(
+                        static_cast<void *(Gff4::ImageView::*)(void *)>(&Gff4::ImageView::GetRootStructReader));
                     if (titleId != 0)
                     {
-                        display = (image.GetRootStructReader().*
+                        display = ((image.*getRoot)().*
                                    reinterpret_cast<ReadWStringByIdValFn>(&Gff4::StructReader::ReadWStringById))(
                             titleId, ECBase::ECString());
                     }
                     if (descId != 0)
                     {
-                        description = (image.GetRootStructReader().*
-                                       reinterpret_cast<ReadWStringByIdValFn>(&Gff4::StructReader::ReadWStringById))(
-                            descId, ECBase::ECString());
+                        description =
+                            ((image.*getRoot)().*reinterpret_cast<ReadWStringByIdValFn>(
+                                                     &Gff4::StructReader::ReadWStringById))(descId, ECBase::ECString());
                     }
                     if (display.empty())
                     {

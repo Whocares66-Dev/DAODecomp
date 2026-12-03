@@ -53,6 +53,8 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "LocString.h"
 #include "PopupData.h"
 #include "Stub.h"
+bool IsLogSuppressed();
+void OnlineDebugOutput(int, const char *);
 #include "ReConnectMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
@@ -531,7 +533,7 @@ void OnlineFeatures::OnAuthNotReady()
     loggedIn.Set(false);
     loggingIn.Set(false);
     connected.Set(false);
-    if (!Stub::ReturnFalse())
+    if (!IsLogSuppressed())
     {
         if (EngineServices::Get() != 0)
         {
@@ -1444,7 +1446,7 @@ void OnlineFeatures::OnAwardRemoved(void *award, int errorCode)
 void OnlineFeatures::LogError(int code, int arg1, int arg2)
 {
     ECBase::ECString text = GetFeslErrorText(code, arg1, (void *)arg2);
-    if (!Stub::ReturnFalse())
+    if (!IsLogSuppressed())
     {
         if (EngineServices::Get() != 0)
         {
@@ -1465,7 +1467,7 @@ void OnlineFeatures::HandleContentInstallerComplete(void *uid, int error)
                                  L"OnlineFeatures::HandleContentInstallerComplete()"
                                  L" Error! UID:[%ls] Error:[%d]",
                                  u->c_str(), error);
-        bool bVar1 = Stub::ReturnFalse();
+        bool bVar1 = IsLogSuppressed();
         if (!bVar1)
         {
             void *eng = EngineServices::Get();
@@ -1678,7 +1680,7 @@ void OnlineFeatures::OnDisconnected(int errorCode)
         }
     }
     connectAttempts = 0;
-    if (!Stub::ReturnFalse() && EngineServices::Get())
+    if (!IsLogSuppressed() && EngineServices::Get())
     {
         ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x920, 0x2e,
                    L"Connection failed.");
@@ -2221,7 +2223,6 @@ class FeslAsyncRequest
 {
   public:
     void FUN_00433700(void *a, OnlineFeatures *self, void (OnlineFeatures::*cb)(void *, int), int b, int timeout);
-    void FUN_00433700(void *a, OnlineFeatures *self, void (OnlineFeatures::*cb)(void *, void *), int b, int timeout);
 };
 
 class FeslServiceRoot
@@ -2427,12 +2428,6 @@ class FeslAchievementSink
 {
   public:
     virtual void vf00(void *list, int count);
-};
-
-class FeslCleanupBlob
-{
-  public:
-    void FUN_004244C0();
 };
 
 class FeslShutdownEngine
@@ -3239,7 +3234,10 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
         {
             static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())
                 ->vf00()
-                ->FUN_00433700(p6D0C, this, &OnlineFeatures::OnStatisticReceived, 0, 10000);
+                ->FUN_00433700(
+                    p6D0C, this,
+                    reinterpret_cast<void (OnlineFeatures::*)(void *, int)>(&OnlineFeatures::OnStatisticReceived), 0,
+                    10000);
             return true;
         }
         GetFeslErrorText((int)((Fesl::TxnPacket *)p6D0C)->GetStatus(), 0, 0);
@@ -3360,7 +3358,7 @@ bool OnlineFeatures::LoadProfile()
         ECFileAccess::FileAccess file(path, DAT_00AF0444, DAT_00AF0458, 2);
         if (!LoadProfileFile(&file, (int)&path))
         {
-            if (!Stub::ReturnFalse() && EngineServices::Get())
+            if (!IsLogSuppressed() && EngineServices::Get())
             {
                 ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\OnlineFeatures.cpp", 0x14d4, 0x2e,
                            L"LoadProfile() : Failed to load profile save file: %ls", path.c_str());
@@ -3410,18 +3408,16 @@ void OnlineFeatures::Shutdown()
             }
             if (unkE1 != 0)
             {
-                FeslCleanupBlob *b = (FeslCleanupBlob *)p6CE0;
+                Fesl::TxnPacket *b = (Fesl::TxnPacket *)p6CE0;
                 if (b != 0)
                 {
-                    b->FUN_004244C0();
-                    ::operator delete(b);
+                    delete b;
                     p6CE0 = 0;
                 }
-                b = (FeslCleanupBlob *)p6CE4;
+                b = (Fesl::TxnPacket *)p6CE4;
                 if (b != 0)
                 {
-                    b->FUN_004244C0();
-                    ::operator delete(b);
+                    delete b;
                     p6CE4 = 0;
                 }
                 unkE1 = 0;
@@ -3436,27 +3432,24 @@ void OnlineFeatures::Shutdown()
             }
             if (unk6D08 != 0)
             {
-                FeslCleanupBlob *b = (FeslCleanupBlob *)p6D0C;
+                Fesl::TxnPacket *b = (Fesl::TxnPacket *)p6D0C;
                 if (b != 0)
                 {
-                    b->FUN_004244C0();
-                    ::operator delete(b);
+                    delete b;
                     p6D0C = 0;
                 }
-                b = (FeslCleanupBlob *)p6D10;
+                b = (Fesl::TxnPacket *)p6D10;
                 if (b != 0)
                 {
-                    b->FUN_004244C0();
-                    ::operator delete(b);
+                    delete b;
                     p6D10 = 0;
                 }
                 unk6D08 = 0;
             }
-            FeslCleanupBlob *b14 = (FeslCleanupBlob *)p6D14;
+            Fesl::TxnPacket *b14 = (Fesl::TxnPacket *)p6D14;
             if (b14 != 0)
             {
-                b14->FUN_004244C0();
-                ::operator delete(b14);
+                delete b14;
                 p6D14 = 0;
             }
             if (lockerManager != 0)
@@ -3593,7 +3586,7 @@ void OnlineFeatures::OnConnectionLost(int code)
             }
         }
     }
-    if (!Stub::ReturnFalse() && EngineServices::Get() != 0)
+    if (!IsLogSuppressed() && EngineServices::Get() != 0)
     {
         ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x96c, 0x2e,
                    L"Online connection lost.");
@@ -3630,7 +3623,7 @@ void OnlineFeatures::OnConnectionClosed()
         }
         lockerManager->Disconnect();
     }
-    if (!Stub::ReturnFalse())
+    if (!IsLogSuppressed())
     {
         if (EngineServices::Get() != 0)
         {
@@ -3714,7 +3707,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
                                      L"> %d). Skipping additional achievements.",
                                      count, 400);
             (msg.*reinterpret_cast<InlineNarrowReturn (ECBase::ECString::*)() const>(&ECBase::ECString::ToNarrow))();
-            if (!Stub::ReturnFalse() && EngineServices::Get())
+            if (!IsLogSuppressed() && EngineServices::Get())
                 ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x13de, 0,
                            msg.c_str());
             count = 400;
@@ -3738,7 +3731,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
                                          id, 400);
                 (msg.*
                  reinterpret_cast<InlineNarrowReturn (ECBase::ECString::*)() const>(&ECBase::ECString::ToNarrow))();
-                if (!Stub::ReturnFalse() && EngineServices::Get())
+                if (!IsLogSuppressed() && EngineServices::Get())
                     ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x13f4, 0x2e,
                                msg.c_str());
             }
@@ -4954,7 +4947,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
         }
     }
     unk60 = 0;
-    if (!Stub::ReturnFalse())
+    if (!IsLogSuppressed())
     {
         if (EngineServices::Get() != 0)
         {
@@ -5003,11 +4996,12 @@ void *__cdecl FUN_00A084C0(unsigned, const char *, int);
 void __cdecl FUN_00A084D0(void *, int);
 void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
 void FUN_0042C2D0();
-Fesl::TitleParametersImpl *FUN_0042ECA0(const char *, const char *, const char *, int, long);
+int FUN_0042ECA0(int, int, int, int, int);
 
 extern ECString g_emptyString;
 extern Fesl::LegacyCommand DAT_00BF19E4;
-int FUN_004310B0(Fesl::TitleParametersImpl *);
+struct FeslObject;
+int FUN_004310B0(FeslObject *);
 ServiceHubImpl *FUN_0041E250();
 static __forceinline Fesl::ServiceRegistrar *Registrar(Fesl::TitleParametersImpl *title)
 {
@@ -5059,7 +5053,7 @@ bool OnlineFeatures::Initialize(void *locale)
     FUN_0042C040(FUN_00A084C0, FUN_00A084D0);
     FUN_0042C2D0();
     Fesl::Debug::GetInstance()->SetFlushCallback(IgnoreFlush);
-    Fesl::Debug::GetInstance()->SetOutputCallback(0, Stub::NoOp);
+    Fesl::Debug::GetInstance()->SetOutputCallback(0, OnlineDebugOutput);
     g_enablePlasmaLogging = false;
     CClientOptions *options = g_ClientOptions;
     if (options && options->debugOptions.enablePlasmaLogging.Get())
@@ -5075,7 +5069,7 @@ bool OnlineFeatures::Initialize(void *locale)
     httpManager->CreateSession();
     if (httpManager)
     {
-        if (!Stub::ReturnFalse() && EngineServices::Get())
+        if (!IsLogSuppressed() && EngineServices::Get())
             ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x14f, 0x2e,
                        L"Server Closed Status requested.");
         Online::HttpRequest request(0x1a, true);
@@ -5098,7 +5092,7 @@ bool OnlineFeatures::Initialize(void *locale)
         {
             const unsigned key = i;
             textTable.entries[key] = value;
-            if (!Stub::ReturnFalse() && EngineServices::Get())
+            if (!IsLogSuppressed() && EngineServices::Get())
                 ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x176, 0x2e,
                            L"Read URL (%d) from ini: %s", i, value.c_str());
         }
@@ -5112,8 +5106,9 @@ bool OnlineFeatures::Initialize(void *locale)
             str6C74 = sku;
     }
 
-    Fesl::TitleParametersImpl *title =
-        FUN_0042ECA0("134835", "1.0", "dragonage-pc", 0x46a1, textTable.entries[1].WideToLongSigned());
+    Fesl::TitleParametersImpl *title = reinterpret_cast<Fesl::TitleParametersImpl *>(
+        FUN_0042ECA0(reinterpret_cast<int>("134835"), reinterpret_cast<int>("1.0"),
+                     reinterpret_cast<int>("dragonage-pc"), 0x46a1, textTable.entries[1].WideToLongSigned()));
     Registrar(title)->FUN_004243B0();
     if (achievementsEnabled)
     {
@@ -5147,7 +5142,7 @@ bool OnlineFeatures::Initialize(void *locale)
     }
 
     bool result = false;
-    if (!FUN_004310B0(title))
+    if (!FUN_004310B0(reinterpret_cast<FeslObject *>(title)))
     {
         static_cast<Fesl::TelemetryManagerImpl *>(FUN_0041E250()->GetManager7())->FUN_0041E530(1);
         if (achievementsEnabled)

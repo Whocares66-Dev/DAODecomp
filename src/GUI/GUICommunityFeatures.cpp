@@ -805,7 +805,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementInfoMessage(
         register int index = message.unk4;
         if (index >= 0)
         {
-            ECBase::ECDynArray<unsigned int> *arr = &self->field1bc;
+            ECBase::ECDynArray<unsigned int> *arr = &field1bc;
             int count = static_cast<int>(arr->InlineSize());
             if (index < count)
             {

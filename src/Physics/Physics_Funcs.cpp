@@ -29,6 +29,7 @@
 #include "SmartData/Attribute.h"
 #include "GeodesicSphere.h"
 #include "Physics/PhysicsCloth.h"
+#include "Physics/MeshFootprint.h"
 #include "Console/Console.h"
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsNxActorVariableSet.h"
@@ -56,13 +57,14 @@ void __stdcall CopyJointLimitSoftDesc(float *dest, float *src);
 
 void __stdcall CopyJointSpringDesc(float *dest, float *src);
 
-void *__cdecl MakeBoxBodyPrototype(void *shapeArg, float *position, void *rotation);
+RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
+                                                 const Math::VectorUA4f *rotation);
 
 Eclipse::IGraphicsInternal *MakeCapsuleBody(float radius, float height, float *pos, int flag);
 
 void *__cdecl GetControllerUser(NxActor *actor);
 
-PhysicsObject *__cdecl GetActorOwner(NxActor *actor);
+PhysicsActor *__cdecl GetActorOwner(NxActor *actor);
 
 int __cdecl GetActorSoundMaterial(NxActor *actor);
 
@@ -109,7 +111,7 @@ int ToNxEnum(int *p);
 
 int __cdecl ToNxPlatform(int *platform);
 
-int __cdecl ToNxControllerUpAxis(int *axis);
+NxHeightFieldAxis __cdecl ToNxControllerUpAxis(int *axis);
 
 int __cdecl ToNxControllerAction(int *action);
 
@@ -117,23 +119,23 @@ unsigned int __cdecl FromNxTriggerFlags(unsigned int *flags);
 
 unsigned long long __cdecl FromNxControllersHit(const NxControllersHit *hit);
 
-float *ToNxJointLimitDesc(float *out, const float *in);
+NxJointLimitDesc __cdecl ToNxJointLimitDesc(const float *in);
 
-void *__cdecl ToNxJointDriveDesc(void *out, void *in);
+NxJointDriveDesc __cdecl ToNxJointDriveDesc(const void *in);
 
-void *__cdecl ToNxJointLimitSoftDesc(void *out, void *in);
+NxJointLimitSoftDesc __cdecl ToNxJointLimitSoftDesc(const void *in);
 
-void *__cdecl ToNxMotorDesc(void *out, void *in);
+NxMotorDesc __cdecl ToNxMotorDesc(const float *in);
 
-void *__cdecl CopyNamedDesc(void *__restrict dst, const void *src);
+NxMeshData __cdecl CopyNamedDesc(const void *src);
 
 void *__cdecl ToNxQuat(void *out, void *in);
 
-Vector3f ToNxVec3(const NxVec3 &v);
+NxVec3 __cdecl ToNxVec3(const float *v);
 
-double *ToNxExtendedVec3(double *__restrict out, const float *__restrict in);
+double *__cdecl ToNxExtendedVec3(double *out, const float *in);
 
-NxVec3 ToNxVec3FromDoubles(const double *src);
+float *__cdecl ToNxVec3FromDoubles(float *out, const double *src);
 
 float *__cdecl ToNxVec3FromVector4(float *dst, const float *vector4);
 
@@ -173,14 +175,15 @@ GeodesicSphere *Physics::GetGeodesicSphere()
 }
 
 // FUNCTION: 0x0081C130
-void *__cdecl Physics::MakeBoxBodyPrototype(void *shapeArg, float *position, void *rotation)
+Physics::RigidBodyPrototype *__cdecl Physics::MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
+                                                                   const Math::VectorUA4f *rotation)
 {
     RigidBodyPrototype *body = 0;
     BoxShapePrototype *shape = new BoxShapePrototype((float *)shapeArg);
     __declspec(align(16)) Math::Vec4a pose;
-    pose.x = position[0];
-    pose.y = position[1];
-    pose.z = position[2];
+    pose.x = position->x;
+    pose.y = position->y;
+    pose.z = position->z;
     pose.w = 1.0f;
     shape->SetPose(*(const IntVec4 *)&pose, *(const Math::Vec4a *)rotation);
     body = new RigidBodyPrototype();
@@ -249,13 +252,13 @@ void *__cdecl Physics::GetControllerUser(NxActor *actor)
 // FUNCTION: 0x0081C4C0
 // The actor's user data is its ActorUserRecord; group 4 actors carry none of
 // interest.
-Physics::PhysicsObject *__cdecl Physics::GetActorOwner(NxActor *actor)
+Physics::PhysicsActor *__cdecl Physics::GetActorOwner(NxActor *actor)
 {
     if (actor != 0 && actor->userData != 0)
     {
         if (actor->getGroup() != 4)
         {
-            return (PhysicsObject *)((ActorUserRecord *)actor->userData)->owner;
+            return (PhysicsActor *)((ActorUserRecord *)actor->userData)->owner;
         }
     }
     return 0;
@@ -768,19 +771,19 @@ int __cdecl Physics::ToNxPlatform(int *platform)
 }
 
 // FUNCTION: 0x008376D0
-int __cdecl Physics::ToNxControllerUpAxis(int *axis)
+NxHeightFieldAxis __cdecl Physics::ToNxControllerUpAxis(int *axis)
 {
     int v = *axis;
     switch (v)
     {
     case 0:
-        return 2;
+        return NX_Z;
     case 1:
-        return 1;
+        return NX_Y;
     case 2:
-        return 2;
+        return NX_Z;
     default:
-        return 0xff;
+        return NX_NOT_HEIGHTFIELD;
     }
 }
 
@@ -812,103 +815,82 @@ unsigned int __cdecl Physics::FromNxTriggerFlags(unsigned int *flags)
 }
 
 // FUNCTION: 0x00837820
-float *Physics::ToNxJointLimitDesc(float *out, const float *in)
+NxJointLimitDesc __cdecl Physics::ToNxJointLimitDesc(const float *in)
 {
-    for (int i = 2; i >= 0; --i)
-        out[i] = in[i];
+    NxJointLimitDesc out;
+    out.hardness = in[2];
+    out.restitution = in[1];
+    out.value = in[0];
     return out;
 }
 
 // FUNCTION: 0x00837840
-void *__cdecl Physics::ToNxJointDriveDesc(void *out, void *in)
+NxJointDriveDesc __cdecl Physics::ToNxJointDriveDesc(const void *in)
 {
-    NxJointDriveDesc *__restrict o = (NxJointDriveDesc *)out;
-    NxJointDriveDesc *s = (NxJointDriveDesc *)in;
-    o->spring = s->spring;
-    o->driveType = s->driveType;
-    o->damping = s->damping;
-    o->forceLimit = s->forceLimit;
-    return o;
+    NxJointDriveDesc out;
+    const NxJointDriveDesc *s = (const NxJointDriveDesc *)in;
+    out.spring = s->spring;
+    out.driveType = s->driveType;
+    out.damping = s->damping;
+    out.forceLimit = s->forceLimit;
+    return out;
 }
 
 // FUNCTION: 0x00837860
-void *__cdecl Physics::ToNxJointLimitSoftDesc(void *out, void *in)
+NxJointLimitSoftDesc __cdecl Physics::ToNxJointLimitSoftDesc(const void *in)
 {
-    float *__restrict d = (float *)out;
-    const float *__restrict s = (const float *)in;
-    d[0] = s[0];
-    d[1] = s[1];
-    d[3] = s[3];
-    d[2] = s[2];
+    NxJointLimitSoftDesc out;
+    const float *s = (const float *)in;
+    out.value = s[0];
+    out.restitution = s[1];
+    out.damping = s[3];
+    out.spring = s[2];
     return out;
 }
 
 // FUNCTION: 0x00837880
 // The engine's motor (velTarget, maxForce, a byte flag) as an NxMotorDesc.
-void *__cdecl Physics::ToNxMotorDesc(void *__restrict out, void *__restrict in)
+NxMotorDesc __cdecl Physics::ToNxMotorDesc(const float *in)
 {
-    NxMotorDesc *o = (NxMotorDesc *)out;
-    const float *i = (const float *)in;
-    o->maxForce = i[1];
-    o->velTarget = i[0];
-    o->freeSpin = ((const unsigned char *)in)[8];
+    NxMotorDesc out;
+    out.maxForce = in[1];
+    out.velTarget = in[0];
+    out.freeSpin = ((const unsigned char *)in)[8];
     return out;
 }
 
 // FUNCTION: 0x008378A0
-void *__cdecl Physics::CopyNamedDesc(void *__restrict dst, const void *src)
+NxMeshData __cdecl Physics::CopyNamedDesc(const void *src)
 {
-    int *d = (int *)dst;
-    const int *s = (const int *)src;
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-    d[3] = s[3];
-    d[4] = s[4];
-    d[5] = s[5];
-    d[6] = s[6];
-    d[7] = s[7];
-    d[8] = s[8];
-    d[9] = s[9];
-    d[10] = s[10];
-    d[11] = s[11];
-    d[12] = s[12];
-    const char *str = (const char *)s[15];
-    int t13 = s[13];
-    int t14 = s[14];
-    d[14] = 0;
-    d[16] = 0;
-    d[13] = t13;
-    d[15] = t14;
-    if (str != 0)
+    NxMeshData dst;
+    const MeshFootprint *s = (const MeshFootprint *)src;
+    dst.verticesPosBegin = s->verticesPosBegin;
+    dst.verticesNormalBegin = s->verticesNormalBegin;
+    dst.verticesPosByteStride = s->verticesPosByteStride;
+    dst.verticesNormalByteStride = s->verticesNormalByteStride;
+    dst.maxVertices = s->maxVertices;
+    dst.numVerticesPtr = s->numVerticesPtr;
+    dst.indicesBegin = s->indicesBegin;
+    dst.indicesByteStride = s->indicesByteStride;
+    dst.maxIndices = s->maxIndices;
+    dst.numIndicesPtr = s->numIndicesPtr;
+    dst.parentIndicesBegin = s->parentIndicesBegin;
+    dst.parentIndicesByteStride = s->parentIndicesByteStride;
+    dst.maxParentIndices = s->maxParentIndices;
+    dst.numParentIndicesPtr = s->numParentIndicesPtr;
+    dst.flags = s->flags;
+    if (s->name != 0)
     {
-        const char *p = str + 1;
-        char c2;
-        do
-        {
-            c2 = *str;
-            ++str;
-        } while (c2 != 0);
-        char *buf = (char *)::operator new((unsigned int)(str - p + 1));
-        d[16] = (int)buf;
+        char *buf = (char *)::operator new(strlen(s->name) + 1);
+        dst.name = buf;
         if (buf != 0)
-        {
-            const char *q = (const char *)s[15];
-            char *o = buf;
-            do
-            {
-                c2 = *q;
-                *o = c2;
-                ++q;
-                ++o;
-            } while (c2 != 0);
-        }
+            strcpy(buf, s->name);
     }
     else
     {
-        *(volatile int *)&d[16] = 0;
+        dst.name = 0;
     }
-    return d;
+    return dst;
 }
 
 // FUNCTION: 0x00837A00
@@ -928,24 +910,31 @@ void *__cdecl Physics::ToNxQuat(void *out, void *in)
 }
 
 // FUNCTION: 0x00837A40
-Vector3f Physics::ToNxVec3(const NxVec3 &v)
+NxVec3 __cdecl Physics::ToNxVec3(const float *v)
 {
-    return reinterpret_cast<const Vector3 &>(v);
+    return NxVec3(v[0], v[1], v[2]);
 }
 
 // FUNCTION: 0x00837A60
-double *Physics::ToNxExtendedVec3(double *__restrict out, const float *__restrict in)
+double *__cdecl Physics::ToNxExtendedVec3(double *out, const float *in)
 {
-    out[0] = in[0];
-    out[1] = in[1];
-    out[2] = in[2];
+    double *__restrict d = out;
+    const float *__restrict s = in;
+    d[0] = s[0];
+    d[1] = s[1];
+    d[2] = s[2];
     return out;
 }
 
 // FUNCTION: 0x00837A80
-NxVec3 Physics::ToNxVec3FromDoubles(const double *src)
+float *__cdecl Physics::ToNxVec3FromDoubles(float *out, const double *src)
 {
-    return NxVec3((float)src[0], (float)src[1], (float)src[2]);
+    float *__restrict d = out;
+    const double *__restrict s = src;
+    d[0] = (float)s[0];
+    d[1] = (float)s[1];
+    d[2] = (float)s[2];
+    return out;
 }
 
 // FUNCTION: 0x00837AA0

@@ -11,7 +11,7 @@ class DirectoryEntry
     char gameName[0x40];
     char fileType[0x10];
     char identifier[0x14];
-    char unk164[0x14];
+    char metadata[0x14];
     int attributes;
     int fileSize;
     int localSize;

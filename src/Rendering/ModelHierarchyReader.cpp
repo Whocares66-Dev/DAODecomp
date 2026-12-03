@@ -350,7 +350,6 @@ bool GraphicsStructures::ModelHierarchyReader::VisitChildNode(ObjectNodeBlueprin
     return true;
 }
 
-
 extern "C" void _ReadWriteBarrier(void);
 
 namespace GraphicsStructures
@@ -366,13 +365,14 @@ __forceinline void CopyRows(float *d, const void *s)
 }
 
 // FUNCTION: 0x0058C320
-void *__cdecl ReadMatrix4x4(float *__restrict dst, const void *base, int offset)
+void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset)
 {
+    float *__restrict dst = static_cast<float *>(out);
     if (offset != -1)
     {
         Math::Matrix4x4f tmp;
         _ReadWriteBarrier();
-        memcpy((void *)&tmp, (const char *)base + offset, 64);
+        memcpy((void *)&tmp, base + offset, 64);
         *(__m128 *)(dst + 0) = *(__m128 *)(tmp.m + 0);
         *(__m128 *)(dst + 4) = *(__m128 *)(tmp.m + 4);
         *(__m128 *)(dst + 8) = *(__m128 *)(tmp.m + 8);
@@ -461,7 +461,6 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolume(Gff4::StructReade
     path->pop_back();
     return true;
 }
-
 
 #include "Gff4/Template.h" // verified class header (tools/adopt.py)
 #include "Gff4/TypeWord.h" // verified class header (tools/adopt.py)
@@ -557,7 +556,6 @@ unsigned short ReadUInt16At(unsigned char *base, int offset);
 
 } // namespace Gff4
 
-
 namespace GraphicsStructures
 {
 void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset);
@@ -566,7 +564,6 @@ void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset);
 
 namespace Gff4
 {
-
 
 } // namespace Gff4
 
@@ -609,11 +606,9 @@ bool GraphicsStructures::ModelHierarchyReader::VisitLightProbeNode(ObjectNodeLig
     return true;
 }
 
-
 // The executable calls the VC8 string copy constructor out of line.
 #pragma inline_depth(0)
 #pragma inline_depth()
-
 
 namespace Gff4
 {
@@ -700,7 +695,6 @@ bool GraphicsStructures::ModelHierarchyReader::VisitNodeChildren(ObjectNodeBluep
     return true;
 }
 
-
 // FUNCTION: 0x0058CF60
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeRotation(Gff4::StructReader *reader, ObjectNodeBlueprint *node)
 {
@@ -730,13 +724,11 @@ bool GraphicsStructures::ModelHierarchyReader::ReadNodeScale(Gff4::StructReader 
     return true;
 }
 
-
 namespace GraphicsStructures
 {
 bool __stdcall ReadAgeMapElement(Gff4::StructReader *volatile reader, AgeMapKey *element);
 
 }
-
 
 template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &value)
 {
@@ -810,7 +802,6 @@ __declspec(noinline) GraphicsStructures::ModelExport &ECBase::ECDynArray<Graphic
     return this->Count() ? this->back() : s_default;
 }
 
-
 #include "Renderer/FrameBufferInstruction.h"
 #include "Renderer/FBIBindTarget.h"
 #include "Renderer/FBIRunSemantic.h"
@@ -865,7 +856,6 @@ void __fastcall AssignUIntVectorFromArray(std::vector<unsigned int> *vec, void *
 }
 } // namespace GraphicsStructures
 
-
 // FUNCTION: 0x0058E5D0
 bool GraphicsStructures::ModelHierarchyReader::ReadLightProbeEnvMapNode(Gff4::StructReader *structReader,
                                                                         ObjectNodeLightProbeBlueprint *blueprint)
@@ -918,7 +908,6 @@ bool GraphicsStructures::ModelHierarchyReader::ReadLightProbeIrradianceNode(Gff4
         v->RawLastRef() = v->RawLast() - 1;
     return true;
 }
-
 
 // FUNCTION: 0x0058EB90
 bool GraphicsStructures::ModelHierarchyReader::ReadNodeAgeMaps(Gff4::StructReader *reader,
@@ -2509,7 +2498,6 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
     return node;
 }
 
-
 // FUNCTION: 0x00593F20
 GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReader::ReadLightProbeBlueprint(
     Gff4::StructReader *reader)
@@ -3547,7 +3535,8 @@ bool GraphicsStructures::ModelHierarchyReader::FinishBlueprint(
         VisitChildNode(n->GetClothBlueprint());
     else if (n->IsWeapontrail())
         VisitNodeChildren(n);
-    handle->Get()->rootNodeBlueprint->ComputeBindMatrices(Math::VectorUA4f(true), reinterpret_cast<const Vector3 &>(Vector3f::Zero()));
+    handle->Get()->rootNodeBlueprint->ComputeBindMatrices(Math::VectorUA4f(true),
+                                                          reinterpret_cast<const Vector3 &>(Vector3f::Zero()));
     return true;
 }
 
@@ -3566,7 +3555,8 @@ bool GraphicsStructures::ModelHierarchyReader::ReadGff4(const void *image, unsig
         return false;
     }
 
-    Gff4::StructReader reader = view.GetRootStructReader();
+    Gff4::StructReader reader;
+    view.GetRootStructReader(&reader);
     blueprint = ReadObjectBlueprint(&reader);
     if (!blueprint.IsValid())
     {

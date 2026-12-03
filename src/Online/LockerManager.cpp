@@ -13,6 +13,8 @@
 #include "CClientExoApp.h"
 #include "ECFileAccess/FileAccess.h"
 #include "Stub.h"
+
+void OnlineDebugOutput(int, const char *);
 #include <string.h>
 #include "IGUISystem.h"
 #include "ECFileAccess/JPGFileAccess.h"
@@ -180,13 +182,13 @@ bool LockerManager::WriteChunk(void *transfer, int count)
         unsigned int n = fa->Write(t + *(int *)(t + 0x28c8) * 0x1000 + 0x8c8, count, 1);
         if (n != (unsigned int)count)
         {
-            Stub::NoOp(0, "WriteChunk FAILED! Failed to write data.\n");
+            OnlineDebugOutput(0, "WriteChunk FAILED! Failed to write data.\n");
             return false;
         }
         *(int *)(t + 0x28cc) += count;
         return true;
     }
-    Stub::NoOp(0, "WriteChunk FAILED! Invalid file handle.\n");
+    OnlineDebugOutput(0, "WriteChunk FAILED! Invalid file handle.\n");
     return false;
 }
 
@@ -247,7 +249,7 @@ DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString *name)
     result.permissions = 0;
     result.version = 0;
     strncpy(result.description, empty.ToNarrow().c_str(), 0x80);
-    strncpy(result.unk164, empty.ToNarrow().c_str(), 0x14);
+    strncpy(result.metadata, empty.ToNarrow().c_str(), 0x14);
     strncpy(result.gameName, empty.ToNarrow().c_str(), 0x40);
     strncpy(result.identifier, empty.ToNarrow().c_str(), 0x14);
     strncpy(result.fileName, empty.ToNarrow().c_str(), 0x80);
@@ -315,7 +317,7 @@ bool LockerManager::StartDownload()
         static_cast<char *>(DirtySDK::LockerApiGetDirectory(reinterpret_cast<DirtySDK::LockerApiRef *>(lockerApi)));
     if (directory == 0)
     {
-        Stub::NoOp(0, "StartDownload() failed! No Directory");
+        OnlineDebugOutput(0, "StartDownload() failed! No Directory");
         return false;
     }
     if (request.state >= *reinterpret_cast<int *>(directory + 0x60))
@@ -340,7 +342,7 @@ bool LockerManager::StartDownload()
     if (transferFile == 0 || transferFile->handle == (void *)-1)
     {
         ECBase::ECString error(*LocString(0x5b699).GetText());
-        Stub::NoOp(0, error.ToNarrow().c_str());
+        OnlineDebugOutput(0, error.ToNarrow().c_str());
         if (transferFile != 0)
         {
             delete transferFile;
@@ -358,7 +360,7 @@ bool LockerManager::StartDownload()
     ECBase::ECString message, name;
     name.AssignUtf8(reinterpret_cast<const DirectoryEntry *>(directory + request.state * 0x194 + 0x70)->fileName);
     ECBase::ECString::Format(&message, L"Downloading file: %s : %d/%d", name.c_str(), bytesTransferred, transferSize);
-    Stub::NoOp(0, message.ToNarrow().c_str());
+    OnlineDebugOutput(0, message.ToNarrow().c_str());
     return true;
 }
 
@@ -749,7 +751,7 @@ int LockerManager::QueueCleanup(LockerRef *locker)
         directoryName.AssignUtf8(directory);
         ECBase::ECString::Format(&message, L"QueueLockerCleanup running on the locker for \"%s\"...",
                                  directoryName.c_str());
-        Stub::NoOp(0, message.ToNarrow().c_str());
+        OnlineDebugOutput(0, message.ToNarrow().c_str());
         state.index = 0;
         if (state.index < DirectoryCount(directory))
         {
@@ -778,7 +780,7 @@ int LockerManager::QueueCleanup(LockerRef *locker)
                                     ECBase::ECString::Format(&message,
                                                              L"QueueLockerCleanup:  file %d: \"%s\" to be removed...",
                                                              n, other.c_str());
-                                    Stub::NoOp(0, message.ToNarrow().c_str());
+                                    OnlineDebugOutput(0, message.ToNarrow().c_str());
                                     break;
                                 }
                             }
@@ -795,11 +797,11 @@ int LockerManager::QueueCleanup(LockerRef *locker)
         }
         ECBase::ECString::Format(&message, L"QueueLockerCleanup:  %d duplicate files to be removed from locker",
                                  result);
-        Stub::NoOp(0, message.ToNarrow().c_str());
+        OnlineDebugOutput(0, message.ToNarrow().c_str());
     }
     else
     {
-        Stub::NoOp(0, "QueueLockerCleanup:  no directory available");
+        OnlineDebugOutput(0, "QueueLockerCleanup:  no directory available");
     }
     return result;
 }
@@ -931,7 +933,7 @@ void LockerManager::LockerCallback(void *handle, int event, void *fileName, void
     ECBase::ECString text;
     ECBase::ECString message;
     ECBase::ECString::Format(&message, L"LockerCallback: Called with eEvent = %d", event);
-    Stub::NoOp(0, message.ToNarrow().c_str());
+    OnlineDebugOutput(0, message.ToNarrow().c_str());
 
     switch (event)
     {
@@ -942,58 +944,58 @@ void LockerManager::LockerCallback(void *handle, int event, void *fileName, void
         {
         case 0:
             text = *LocString(0x5b69a).GetText();
-            Stub::NoOp(0, text.ToNarrow().c_str());
+            OnlineDebugOutput(0, text.ToNarrow().c_str());
             clearQueues = true;
             break;
         case 1:
             text = *LocString(0x5b69a).GetText();
             text = *LocString(0x5b69b).GetText();
-            Stub::NoOp(0, text.ToNarrow().c_str());
+            OnlineDebugOutput(0, text.ToNarrow().c_str());
             clearQueues = true;
             break;
         case 2:
             text = *LocString(0x5b69c).GetText();
-            Stub::NoOp(0, text.ToNarrow().c_str());
+            OnlineDebugOutput(0, text.ToNarrow().c_str());
             clearQueues = true;
             break;
         case 3:
             text = *LocString(0x5b6a1).GetText();
-            Stub::NoOp(0, text.ToNarrow().c_str());
+            OnlineDebugOutput(0, text.ToNarrow().c_str());
             break;
         case 4:
             text = *LocString(0x5b69e).GetText();
-            Stub::NoOp(0, text.ToNarrow().c_str());
+            OnlineDebugOutput(0, text.ToNarrow().c_str());
             clearQueues = true;
             break;
         case 5:
             text = *LocString(0x5b69d).GetText();
-            Stub::NoOp(0, text.ToNarrow().c_str());
+            OnlineDebugOutput(0, text.ToNarrow().c_str());
             clearQueues = true;
             break;
         case 6:
             text = *LocString(0x5b6a0).GetText();
-            Stub::NoOp(0, text.ToNarrow().c_str());
+            OnlineDebugOutput(0, text.ToNarrow().c_str());
             break;
         case 7:
             text = *LocString(0x5b6a2).GetText();
-            Stub::NoOp(0, text.ToNarrow().c_str());
+            OnlineDebugOutput(0, text.ToNarrow().c_str());
             break;
         case 8:
             text = *LocString(0x5b6a3).GetText();
-            Stub::NoOp(0, text.ToNarrow().c_str());
+            OnlineDebugOutput(0, text.ToNarrow().c_str());
             break;
         case 9:
             text = *LocString(0x5b6a4).GetText();
-            Stub::NoOp(0, text.ToNarrow().c_str());
+            OnlineDebugOutput(0, text.ToNarrow().c_str());
             break;
         case 100:
             text = *LocString(0x5b6a5).GetText();
-            Stub::NoOp(0, text.ToNarrow().c_str());
+            OnlineDebugOutput(0, text.ToNarrow().c_str());
             clearQueues = true;
             break;
         case 101:
             text = *LocString(0x5b6a6).GetText();
-            Stub::NoOp(0, text.ToNarrow().c_str());
+            OnlineDebugOutput(0, text.ToNarrow().c_str());
             clearQueues = true;
             break;
         }
@@ -1046,10 +1048,10 @@ void LockerManager::LockerCallback(void *handle, int event, void *fileName, void
         break;
     }
     case 0:
-        Stub::NoOp(0, "_LockerCallback: NULL Event.");
+        OnlineDebugOutput(0, "_LockerCallback: NULL Event.");
         break;
     case 1:
-        Stub::NoOp(0, "_LockerCallback: Directory Update Event.");
+        OnlineDebugOutput(0, "_LockerCallback: Directory Update Event.");
         UpdateDirectoryStats(locker);
         directoryReceived = true;
         if (!cleanupQueued)
@@ -1079,8 +1081,8 @@ void LockerManager::LockerCallback(void *handle, int event, void *fileName, void
                 ECBase::ECString progress;
                 ECBase::ECString::Format(&progress, L"Uploading File %s : %d/%d", name.c_str(), *(int *)(t + 0x28cc),
                                          *(int *)(t + 0x28d0));
-                Stub::NoOp(0, progress.ToNarrow().c_str());
-                Stub::NoOp(0, "locker: Last file chunk copied for upload.\n");
+                OnlineDebugOutput(0, progress.ToNarrow().c_str());
+                OnlineDebugOutput(0, "locker: Last file chunk copied for upload.\n");
                 ShowTransferProgress(locker, (int)fileName, 1);
             }
             else if (result < 0)
@@ -1090,8 +1092,8 @@ void LockerManager::LockerCallback(void *handle, int event, void *fileName, void
                 ECBase::ECString progress;
                 ECBase::ECString::Format(&progress, L"Uploading File %s : %d/%d", name.c_str(), *(int *)(t + 0x28cc),
                                          *(int *)(t + 0x28d0));
-                Stub::NoOp(0, progress.ToNarrow().c_str());
-                Stub::NoOp(0, "locker: operation terminated due to memory read error.\n");
+                OnlineDebugOutput(0, progress.ToNarrow().c_str());
+                OnlineDebugOutput(0, "locker: operation terminated due to memory read error.\n");
                 bool show = true;
                 {
                     Multithreading::ScopedLock lock(&uploadQueueMutex, true);
@@ -1124,7 +1126,7 @@ void LockerManager::LockerCallback(void *handle, int event, void *fileName, void
                 ECBase::ECString progress;
                 ECBase::ECString::Format(&progress, L"Uploading File %s : %d/%d", name.c_str(), *(int *)(t + 0x28cc),
                                          *(int *)(t + 0x28d0));
-                Stub::NoOp(0, progress.ToNarrow().c_str());
+                OnlineDebugOutput(0, progress.ToNarrow().c_str());
                 ShowTransferProgress(locker, (int)fileName, 1);
             }
         }
@@ -1147,10 +1149,10 @@ void LockerManager::LockerCallback(void *handle, int event, void *fileName, void
                 ECBase::ECString progress;
                 ECBase::ECString::Format(&progress, L"Downloading File %s : %d/%d", name.c_str(), *(int *)(t + 0x28cc),
                                          *(int *)(t + 0x28d0));
-                Stub::NoOp(0, progress.ToNarrow().c_str());
+                OnlineDebugOutput(0, progress.ToNarrow().c_str());
                 if (*(int *)(t + 0x28cc) == *(int *)(t + 0x28d0))
                 {
-                    Stub::NoOp(0, "locker: Last file chunk copied for download.\n");
+                    OnlineDebugOutput(0, "locker: Last file chunk copied for download.\n");
                 }
                 ShowTransferProgress(locker, (int)fileName, 0);
             }
@@ -1159,7 +1161,7 @@ void LockerManager::LockerCallback(void *handle, int event, void *fileName, void
         break;
     }
     case 4:
-        Stub::NoOp(0, "_LockerCallback: Data transfer operation is complete.");
+        OnlineDebugOutput(0, "_LockerCallback: Data transfer operation is complete.");
         if (currentOperation == 3)
         {
             FinishDownload(locker, 3);
