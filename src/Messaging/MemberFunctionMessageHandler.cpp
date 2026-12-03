@@ -56,14 +56,8 @@ namespace Private
 {
 // From
 // src/Messaging/0x004785A0_Messages_Private_MemberFunctionMessageHandler_Handle.cpp
-// FUNCTION: 0x004785A0
-template <>
-bool MemberFunctionMessageHandler<OnlineFeatures, ReConnectMessage, &OnlineFeatures::HandleMessage>::Handle(
-    void *receiver, void *message)
-{
-    int off = receiver ? (int)receiver - 8 : 0;
-    return (((Target *)((char *)off + adjust))->*handlerFn)(message);
-}
+// FUNCTION: 0x004785A0 Messages::Private::MemberFunctionMessageHandler<OnlineFeatures,ReConnectMessage>::Handle
+template bool MemberFunctionMessageHandler<OnlineFeatures, ReConnectMessage, &OnlineFeatures::HandleMessage>::Handle(void *, void *);
 } // namespace Private
 } // namespace Messages
 

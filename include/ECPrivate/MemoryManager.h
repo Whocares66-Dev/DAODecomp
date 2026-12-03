@@ -23,7 +23,7 @@ class Pool
     virtual unsigned int GetUsedBytes();
     virtual unsigned int GetFreeBytes();
     virtual bool ContainsAddress(void *ptr);
-    virtual void vf40();
+    virtual void vf40(int);
     virtual void AccumulateUsedByTag(unsigned int *totals);
     virtual bool SetSubPoolGranule(unsigned int size);
     virtual int CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, void *name); // 0x004B9810
