@@ -1,9 +1,20 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxShape.h"
+#include "gfx/GFxShapeBase.h"
+#include "gfx/GFxConstShapeWithStyles.h"
+#include "gfx/GFxMesh.h"
+#include "gfx/GFxScale9Grid.h"
+#include "gfx/GFxAction.h"
+#include "gfx/GFxCharacter.h"
+#include "gfx/GFxObject.h"
+#include "gfx/GFxValue.h"
 #include "gfx/GFunctions.h"
-#include "GASFnCall.h" // verified class header (tools/adopt.py)
+#include "gfx/GStroker.h"
+#include "gfx/GCompoundShape.h"
 #include <new>
-#include "GFxLineStyle.h" // verified class header (tools/adopt.py)
+
+extern bool FUN_00945FE0(float x0, float y0, float x1, float y1, float x2, float y2, float x, float y);
+extern void __fastcall FUN_00946CF0(GFxPathData::PathsIterator *);
 
 static __forceinline UInt SignedCoordinateBits(SInt value)
 {
@@ -26,521 +37,218 @@ void GFxPathPacker::SetMoveTo(SInt xArg, SInt yArg, UInt numBitsArg)
         EdgesNumBits = GTL::gmax(GFx_BitCountSInt(xArg, yArg), EdgesNumBits);
 }
 
-struct GFxHolder;
-struct Value;
-struct PathData
-{
-    int pad[3];
-    int refs;
-};
-struct PathRef
-{
-    PathData *data;
-};
-struct Vtable
-{
-    void(__fastcall *add)(void *);
-    void(__fastcall *release)(void *, void *);
-};
-struct Ref
-{
-    int pad[2];
-    Vtable *table;
-    char padc[0x60];
-};
-struct Value
-{
-    unsigned char type;
-    int pad[3];
-    void FUN_00983360();
-    int FUN_00983120(GFxHolder *);
-    int FUN_00982CA0(GFxHolder *);
-    void FUN_00982CD0(Value *);
-    void FUN_00980CD0(void *, int) throw();
-    bool FUN_00983070(GFxHolder *, void *, Value *);
-};
-struct Args
-{
-    PathRef *path;
-    Value *value;
-    int a, b, c, d;
-};
-struct Stack
-{
-    Value *top;
-    Value *base;
-    Value *end;
-    int pad[2];
-    int index;
-    void FUN_00925520();
-    void FUN_00926290();
-};
-struct Root
-{
-    char pad[0xe0];
-    PathRef path;
-};
-struct GFxHolder
-{
-    char pad[8];
-    Stack stack;
-    char pad20[0x54];
-    Ref *ref;
-    Root *root;
-    bool FUN_00933650(Args *);
-    bool FUN_0093CD50(Args *);
-    bool FUN_0093D7E0(PathRef *, Value &, int, int, int, int);
-};
-void __fastcall FUN_00980BA0(State *, void *, void *, unsigned char) throw();
-void __fastcall FUN_00980BF0(State *) throw();
-void __fastcall FUN_00980CD0(Value *, void *, void *, int) throw();
-bool __fastcall FUN_00983070(Value *, void *, GFxHolder *, void *, Value *);
-inline GASFnCall::GASFnCall(int a, int b, int c, int d, int e) : unk04(a), unk08(b)
-{
-    unk0C.FUN_00980BA0(0, 0);
-    unk18 = c;
-    unk1C = d;
-    unk20 = e;
-}
-inline GASFnCall::~GASFnCall()
-{
-    FUN_00980BF0(&unk0C);
-}
-__forceinline Ref *Retain(Ref *p)
-{
-    if (p)
-        p->table->add(p);
-    return p;
-}
-// Resolves a value and invokes its accessor when necessary.
-// From src/ThirdParty_Scaleform/0x0093D7E0_FUN_0093D7E0.cpp
 // FUNCTION: 0x0093D7E0
-bool GFxHolder::FUN_0093D7E0(PathRef *path, Value &value, int a, int b, int c, int d)
+bool GASEnvironment::GetVariable(const GASString &varname, GASValue *presult,
+                                 const GTL::garray<GASWithStackEntry> *pwithStack, GFxASCharacter **ppnewTarget,
+                                 GASValue *powner, UInt excludeFlags) const
 {
-    Args args;
-    Value temp;
-    void *context;
-    Ref *obj;
-    args.path = path;
-    args.value = &value;
-    args.a = a;
-    args.b = b;
-    args.c = c;
-    args.d = d;
-    bool result = FUN_00933650(&args);
-    if (result && value.type == 9)
+    bool result;
     {
-        context = 0;
-        temp.type = 0;
-        args.path = &root->path;
-        args.value = &temp;
-        args.a = a;
-        args.b = 0;
-        args.c = 0;
-        args.d = 0;
-        if (FUN_0093CD50(&args))
-        {
-            int p = temp.FUN_00983120(this);
-            context = p ? (void *)(p + 16) : 0;
-            obj = Retain((Ref *)temp.FUN_00982CA0(this));
-        }
-        else
-            obj = Retain(ref);
-        void *target = obj ? (char *)obj + 0x6c : context;
-        Value *output = (&value);
-        output->FUN_00983070(this, target, output);
-        if (temp.type >= 5)
-            temp.FUN_00983360();
-        if (obj)
-            obj->table->release(obj, 0);
+        GetVarParams params;
+        params.pVarName = &varname;
+        params.pResult = presult;
+        params.pWithStack = pwithStack;
+        params.ppLastTarget = ppnewTarget;
+        params.pOwner = powner;
+        params.ExcludeFlags = excludeFlags;
+        result = GetVariable(&params);
     }
-    else if (value.type == 12)
+    if (result && presult->IsProperty())
     {
-        Value &local = *(Value *)&args;
-        PathRef *rootPath = &root->path;
-        b = 0;
-        local.type = 0;
-        if (FUN_0093D7E0(rootPath, local, a, 0, 0, 0))
+        GASObjectInterface *pthisObj = NULL;
+        GPtr<GFxASCharacter> pthisChar;
+        GASValue thisVal;
+        GetVarParams params;
+        params.pVarName = &GetBuiltin(GASBuiltin_this);
+        params.pResult = &thisVal;
+        params.pWithStack = pwithStack;
+        params.ppLastTarget = NULL;
+        params.pOwner = NULL;
+        params.ExcludeFlags = 0;
+        if (GetVariableRaw(&params))
         {
-            int p = local.FUN_00983120(this);
-            b = p ? p + 16 : 0;
-            obj = Retain((Ref *)local.FUN_00982CA0(this));
+            pthisObj = thisVal.ToObject(this);
+            pthisChar = thisVal.ToASCharacter(this);
         }
         else
-            obj = Retain(ref);
-        value.FUN_00982CD0(&temp);
-        Stack &st = stack;
-        ++st.top;
-        if (st.top >= st.end)
-            st.FUN_00925520();
-        Value *top = st.top;
-        if (top)
+            pthisChar = Target;
+        presult->GetPropertyValue(const_cast<GASEnvironment *>(this),
+                                  pthisChar ? static_cast<GASObjectInterface *>(pthisChar.GetPtr()) : pthisObj,
+                                  presult);
+    }
+    else if (presult->IsResolveHandler())
+    {
+        GASObjectInterface *pthisObj = NULL;
+        GPtr<GFxASCharacter> pthisChar;
+        GASValue thisVal;
+        if (GetVariable(GetBuiltin(GASBuiltin_this), &thisVal, pwithStack))
         {
-            top->type = 5;
-            PathData *data = path->data;
-            *(PathData **)&top->pad[0] = data;
-            ++data->refs;
+            pthisObj = thisVal.ToObject(this);
+            pthisChar = thisVal.ToASCharacter(this);
         }
-        value.FUN_00983360();
-        value.type = 0;
-        context = obj ? (char *)obj + 0x6c : (void *)b;
-        int index = (st.top - st.base) + st.index * 32 - 32;
+        else
+            pthisChar = Target;
+        GASFunctionRef resolveHandler = presult->ToResolveHandler();
+        GASEnvironment *env = const_cast<GASEnvironment *>(this);
+        env->Push(varname);
+        presult->SetUndefined();
         {
-            GASFnCall call((int)&value, (int)context, (int)this, 1, index);
-            temp.FUN_00980CD0(&call, 0);
+            GASFnCall fn(presult, pthisChar ? static_cast<GASObjectInterface *>(pthisChar.GetPtr()) : pthisObj, env, 1,
+                         env->GetTopIndex());
+            resolveHandler.Invoke(fn);
         }
-        if (st.top->type >= 5)
-            st.top->FUN_00983360();
-        --st.top;
-        if (st.top < st.base)
-            st.FUN_00926290();
-        FUN_00980BF0((State *)&temp);
-        if (local.type >= 5)
-            local.FUN_00983360();
-        if (obj)
-            obj->table->release(obj, 0);
+        env->Drop1();
     }
     return result;
 }
 
-struct Input;
-struct Result
+inline __declspec(noinline) void GFxPathData::PathsIterator::GetStyles(UInt *fill0Arg, UInt *fill1Arg,
+                                                                       UInt *lineArg) const
 {
-    float controlX, controlY, endX, endY;
-    bool curved;
-};
-struct InputRecord
-{
-    unsigned char *unk0;
-    unsigned count, end;
-    int x, y, flags;
-    unsigned mask;
-    short *p16;
-    int *p32;
-    float scale;
-    void FUN_00946AB0(Input *) throw();
-    void FUN_00945AF0(Result *, bool) throw();
-};
-struct Input
-{
-    int unk0;
-    unsigned char *data;
-    int pad[4];
-    unsigned pos, end;
-    float scale;
-    void FUN_00946C10(unsigned *, unsigned *, unsigned *) throw();
-    void FUN_00946CB0(InputRecord *) throw();
-};
-struct Point
-{
-    float x, y;
-};
-struct ArrayData
-{
-    unsigned count, capacity, unk8;
-    Point **pages;
-    unsigned growth;
-    void FUN_00947070(unsigned) throw();
-};
-struct Path
-{
-    int unk0;
-    unsigned count, start;
-    int unkC, unk10, index;
-};
-struct PathArray
-{
-    unsigned count, capacity, unk8;
-    Path **pages;
-    unsigned growth;
-};
-struct FUN_009D0C90
-{
-    int data[5];
-    void Dispose() throw();
-};
-struct Object
-{
-    float value;
-    float unk4;
-    ArrayData points;
-    PathArray paths;
-    Path *current;
-    int pad[7];
-    __forceinline ~Object() throw()
+    UByte flagsVar = *CurPathsPtr;
+    if (flagsVar & GFxPathConsts::PathTypeMask ||
+        (flagsVar & GFxPathConsts::PathSizeMask) == (1 << GFxPathConsts::PathSizeShift))
     {
-        ((FUN_009D0C90 *)((char *)this + 28))->Dispose();
-        ((FUN_009D0C90 *)((char *)this + 8))->Dispose();
+        const UByte *trVar = CurPathsPtr + 1;
+        *fill0Arg = *trVar++;
+        *fill1Arg = *trVar++;
+        *lineArg = *trVar;
     }
-    void FUN_009D5830() throw();
-    bool FUN_009D5DC0(float, float, bool) throw();
-    void FUN_009D5810(float) throw();
-    void FUN_009D6050(int, int, int, float, float) throw();
-    void FUN_009D63C0(float, float, float, float) throw();
-};
-struct ScaleformSettings00947160
-{
-    int data[20];
-};
-struct Shape
-{
-    int data[20];
-    void FUN_009D5810(float) throw();
-    bool FUN_009D5DC0(float, float, bool) throw();
-};
-struct FUN_009CDD70_this
-{
-    float width, absWidth;
-    int join, cap1, cap2;
-    float miter;
-    int rest[4], limit;
-    char flag;
-    __forceinline ~FUN_009CDD70_this() throw()
+    else if (!IsNewShape())
     {
-        ((FUN_009D0C90 *)((char *)this + 24))->Dispose();
-    }
-    void FUN_009CDD70(Path *, float *, bool) throw();
-};
-struct Matrix
-{
-    void FUN_009D42A0(float *, float *) throw();
-};
-struct Style
-{
-    int unk0;
-    unsigned short width;
-    char pad[10];
-    unsigned short flags;
-    short pad2;
-    float miter;
-};
-struct ScaleformObject
-{
-    virtual void f0() throw();
-    virtual void f1() throw();
-    virtual void f2() throw();
-    virtual void f3() throw();
-    virtual void f4() throw();
-    virtual void f5() throw();
-    virtual void f6() throw();
-    virtual void f7() throw();
-    virtual void f8() throw();
-    virtual void f9() throw();
-    virtual void f10() throw();
-    virtual Style *f11(int *) throw();
-    char pad[40];
-    unsigned char flags;
-    bool FUN_0094B2E0(Input *, Matrix *, float, float) throw();
-};
-extern void __fastcall FUN_00945E70(Input *) throw();
-extern bool FUN_00945FE0(float, float, float, float, float, float, float, float) throw();
-extern InputRecord *__fastcall FUN_00946AB0(InputRecord *, void *, Input *) throw();
-extern void __fastcall FUN_00946CF0(Input *) throw();
-extern void __fastcall FUN_00947070(ArrayData *, void *, unsigned) throw();
-extern ScaleformSettings00947160 *__fastcall FUN_00947160(ScaleformSettings00947160 *) throw();
-
-extern void __fastcall FUN_009D5830(Shape *) throw();
-extern void __fastcall FUN_009D6050(Object *, void *, int, int, int, float, float) throw();
-extern void __fastcall FUN_009D63C0(Object *, void *, float, float, float, float) throw();
-void Input::FUN_00946C10(unsigned *a, unsigned *b, unsigned *c) throw()
-{
-    unsigned char *p = data;
-    unsigned char t = *p;
-    if ((t & 1) == 0 && (t & 6) != 2)
-    {
-        if ((t & 7) != 0)
+        if ((flagsVar & GFxPathConsts::PathSizeMask) == (2 << GFxPathConsts::PathSizeShift))
         {
-            if ((t & 6) == 4)
-            {
-                unsigned short *w = (unsigned short *)((unsigned)(p + 2) & ~1u);
-                *a = *w++;
-                *b = *w++;
-                *c = *w;
-                return;
-            }
-            unsigned *d = (unsigned *)((unsigned)(p + 4) & ~3u);
-            *a = *d++;
-            *b = *d++;
-            *c = *d;
-        }
-    }
-    else
-    {
-        *a = *++p;
-        *b = *++p;
-        *c = *++p;
-    }
-}
-
-// Tests a point against packed shape paths and their strokes.
-// From src/ThirdParty_Scaleform/0x0094B2E0_FUN_0094B2E0.cpp
-// FUNCTION: 0x0094B2E0
-bool ScaleformObject::FUN_0094B2E0(Input *input, Matrix *matrix, float x, float y) throw()
-{
-    int count = 0;
-    Style *styles = f11(&count);
-    bool stroke = count && (flags & 0x40);
-    FUN_009CDD70_this settings;
-    settings.width = 1;
-    settings.absWidth = 1;
-    settings.join = 3;
-    settings.cap1 = 2;
-    settings.miter = 4;
-    settings.cap2 = 2;
-    settings.rest[0] = 0;
-    settings.rest[1] = 0;
-    settings.rest[2] = 0;
-    settings.rest[3] = 0;
-    settings.limit = 64;
-    settings.flag = 0;
-    Object object;
-    Object shape;
-    FUN_00947160((ScaleformSettings00947160 *)&object);
-    FUN_00947160((ScaleformSettings00947160 *)&shape);
-    object.FUN_009D5810(20.0f);
-    shape.FUN_009D5810(object.value);
-    unsigned inside = 0;
-    while (input->pos < input->end)
-    {
-        if (!(*input->data & 7))
-        {
-            if (inside)
-                return true;
-            if (input->pos < input->end)
-            {
-                ++input->data;
-                ++input->pos;
-                FUN_00945E70(input);
-            }
-            inside = 0;
+            const UInt16 *tr16Var = (const UInt16 *)(((UPInt)(CurPathsPtr + 2)) & ~(UPInt)1);
+            *fill0Arg = *tr16Var++;
+            *fill1Arg = *tr16Var++;
+            *lineArg = *tr16Var;
         }
         else
         {
-            unsigned aa, bb, c;
-            input->FUN_00946C10(&aa, &bb, &c);
-            unsigned b = bb, a = aa;
-            if (!(c > 0) && ((!a) == (!b)))
-                FUN_00946CF0(input);
+            const UInt32 *tr32Var = (const UInt32 *)(((UPInt)(CurPathsPtr + 4)) & ~(UPInt)3);
+            *fill0Arg = *tr32Var++;
+            *fill1Arg = *tr32Var++;
+            *lineArg = *tr32Var;
+        }
+    }
+    else
+        GASSERT(0);
+}
+
+// FUNCTION: 0x0094B2E0
+bool __fastcall FUN_0094B2E0(const GFxShapeBase *self, void *, GFxPathData::PathsIterator &it,
+                             const GFxScale9GridInfo *s9g, Float x, Float y)
+{
+    UInt lineStylesNum = 0;
+    const GFxLineStyle *plineStyles = self->vf11_00944580(&lineStylesNum);
+    bool hasStrokes = lineStylesNum != 0 && (self->Flags2C & 0x40) != 0;
+
+    GStroker stroker;
+    GCompoundShape cs;
+    GCompoundShape strokeShape;
+
+    cs.SetCurveTolerance(20.0f);
+    strokeShape.SetCurveTolerance(cs.GetCurveTolerance());
+
+    int styleCount = 0;
+    while (!it.IsFinished())
+    {
+        if (it.IsNewShape())
+        {
+            if (styleCount)
+                return true;
+            it.Skip();
+            styleCount = 0;
+        }
+        else
+        {
+            UInt fill0, fill1, line;
+            it.GetStyles(&fill0, &fill1, &line);
+            UInt b = fill1, a = fill0;
+            if (!(line > 0) && ((!a) == (!b)))
+            {
+                FUN_00946CF0(&it);
+            }
             else
             {
-                InputRecord state;
-                state.FUN_00946AB0(input);
-                float sx = state.x * state.scale, sy = state.y * state.scale;
-                if (matrix)
-                    matrix->FUN_009D42A0(&sx, &sy);
-                if (stroke && c > 0)
-                    object.FUN_009D6050(-1, -1, c - 1, sx, sy);
-                while (state.count < state.end)
+                GFxPathData::EdgesIterator edgeIt = it.GetEdgesIterator();
+                Float ay, ax;
+                edgeIt.GetMoveXY(&ax, &ay);
+                if (s9g)
+                    s9g->Transform(&ax, &ay);
+                if (hasStrokes && line > 0)
+                    cs.BeginPath(-1, -1, (int)line - 1, ax, ay);
+
+                while (!edgeIt.IsFinished())
                 {
-                    Result edge;
-                    state.FUN_00945AF0(&edge, false);
-                    if (matrix)
-                        matrix->FUN_009D42A0(&edge.endX, &edge.endY);
-                    float x0 = sx, y0 = sy, x1 = edge.endX, y1 = edge.endY;
-                    if (edge.endY < sy)
+                    GFxPathData::EdgesIterator::Edge edge;
+                    edgeIt.GetEdge(&edge, false);
+                    if (s9g)
+                        s9g->Transform(&edge.Ax, &edge.Ay);
+
+                    Float x1 = ax, y1 = ay, x2 = edge.Ax, y2 = edge.Ay;
+                    if (edge.Ay < ay)
                     {
-                        x0 = edge.endX;
-                        x1 = sx;
-                        y0 = edge.endY;
-                        y1 = sy;
+                        x1 = edge.Ax;
+                        x2 = ax;
+                        y1 = edge.Ay;
+                        y2 = ay;
                     }
-                    if (edge.curved)
+
+                    if (edge.Curve)
                     {
-                        if (matrix)
-                            matrix->FUN_009D42A0(&edge.controlX, &edge.controlY);
-                        if ((!a) != (!b) && FUN_00945FE0(x0, y0, edge.controlX, edge.controlY, x1, y1, x, y))
-                            inside ^= 1;
+                        if (s9g)
+                            s9g->Transform(&edge.Cx, &edge.Cy);
+                        if (((!a) != (!b)) && FUN_00945FE0(x1, y1, edge.Cx, edge.Cy, x2, y2, x, y))
+                            styleCount ^= 1;
                     }
-                    else if (((!a) != (!b)) && y >= y0 && y < y1)
+                    else if (((!a) != (!b)) && y >= y1 && y < y2)
                     {
-                        x0 = (y1 - y0) * (x - x1) - (y - y1) * (x1 - x0);
-                        if (x0 > 0.0f)
-                            inside ^= 1;
+                        x1 = (y2 - y1) * (x - x2) - (y - y2) * (x2 - x1);
+                        if (x1 > 0.0f)
+                            styleCount ^= 1;
                     }
-                    if (stroke && c > 0)
+
+                    if (hasStrokes && line > 0)
                     {
-                        if (edge.curved)
-                            object.FUN_009D63C0(edge.controlX, edge.controlY, edge.endX, edge.endY);
+                        if (edge.Curve)
+                            cs.AddCurve(edge.Cx, edge.Cy, edge.Ax, edge.Ay);
                         else
-                        {
-                            unsigned page = object.points.count >> 8;
-                            Point point = {edge.endX, edge.endY};
-                            if (page >= object.points.capacity)
-                                object.points.FUN_00947070(page);
-                            object.points.pages[page][object.points.count & 255] = point;
-                            ++object.points.count;
-                            ++object.current->count;
-                        }
+                            cs.AddVertex(edge.Ax, edge.Ay);
                     }
-                    sx = edge.endX;
-                    sy = edge.endY;
+
+                    ax = edge.Ax;
+                    ay = edge.Ay;
                 }
-                input->FUN_00946CB0(&state);
+                it.AdvanceBy(edgeIt);
             }
         }
     }
-    if (inside)
+
+    if (styleCount)
         return true;
-    for (unsigned i = 0; i < object.paths.count; ++i)
+
+    for (UInt i = 0; i < cs.GetNumPaths(); ++i)
     {
-        Path *path = &object.paths.pages[i >> 6][i & 63];
-        Style *style = &styles[path->index];
-        float width = style->width < 20.0 ? 20.0f : (float)style->width;
-        settings.width = width * 0.5;
-        settings.absWidth = settings.width < 0 ? -settings.width : settings.width;
-        unsigned v = style->flags & 0x30;
-        int join;
-        switch (v)
-        {
-        case 0x10:
-            join = 4;
-            break;
-        default:
-            join = v == 0x20 ? 0 : 3;
-            break;
-        }
-        settings.join = join;
-        v = style->flags & 0xc0;
-        int cap1;
-        switch (v)
-        {
-        case 0x40:
-            cap1 = 0;
-            break;
-        case 0x80:
-            cap1 = 1;
-            break;
-        default:
-            cap1 = 2;
-            break;
-        }
-        settings.cap1 = cap1;
-        v = (style->flags >> 2) & 0xc0;
-        int cap2;
-        switch (v)
-        {
-        case 0x40:
-            cap2 = 0;
-            break;
-        case 0x80:
-            cap2 = 1;
-            break;
-        default:
-            cap2 = 2;
-            break;
-        }
-        settings.cap2 = cap2;
-        if ((style->flags & 0x30) == 0x20)
-            settings.miter = style->miter;
-        shape.FUN_009D5830();
-        settings.FUN_009CDD70(path, (float *)&shape, true);
-        if (shape.FUN_009D5DC0(x, y, true))
+        const GCompoundShape::SPath &path = cs.GetPath(i);
+        const GFxLineStyle &style = plineStyles[path.GetLineStyle()];
+
+        Float w = (style.GetWidth() < 20.0) ? 20.0f : (Float)style.GetWidth();
+        stroker.SetWidth(w);
+        stroker.SetLineJoin(GFx_SWFToFxStroke_LineJoin(style.GetJoin()));
+        stroker.SetStartLineCap(GFx_SWFToFxStroke_LineCap(style.GetStartCap()));
+        stroker.SetEndLineCap(GFx_SWFToFxStroke_LineCap(style.GetEndCap()));
+        if (style.GetJoin() == GFxLineStyle::LineJoin_Miter)
+            stroker.SetMiterLimit(style.GetMiterSize());
+
+        strokeShape.RemoveAll();
+        stroker.GenerateStroke(path, strokeShape);
+        if (strokeShape.PointInShape(x, y, true))
             return true;
     }
+
     return false;
 }
-
-
 
 // FUNCTION: 0x0094BE20
 void GFxPathPacker::AddLineTo(SInt x, SInt y, UInt numBits)
@@ -563,87 +271,46 @@ void GFxPathPacker::AddLineTo(SInt x, SInt y, UInt numBits)
     Ey += y;
 }
 
-
-struct LineStylePlacement
-{
-};
-__forceinline void *operator new(size_t, void *p, LineStylePlacement) throw()
-{
-    return p;
-}
-class FUN_009CF450
-{
-  public:
-    char data[40];
-    FUN_009CF450 *Init(unsigned char *);
-};
-
-class GFxArrayData
-{
-  public:
-    void *data;
-    unsigned size, capacity;
-    void FUN_009478A0(unsigned);
-    void FUN_00947970(unsigned);
-};
-class GFxConstShapeWithStyles
-{
-  public:
-    char pad[0x38];
-    FUN_009CF450 *fills;
-    GFxLineStyle *lines;
-    unsigned fillCount, lineCount;
-    void FUN_00949740(int, int, int, int, GFxArrayData *, GFxArrayData *, void *);
-    void FUN_0094CC10(int, int, int, int);
-};
-// Copies fill and line styles from temporary arrays.
-// From src/ThirdParty_Scaleform/0x0094CC10_FUN_0094CC10.cpp
 // FUNCTION: 0x0094CC10
-void GFxConstShapeWithStyles::FUN_0094CC10(int a, int b, int c, int d)
+void GFxConstShapeWithStyles::Read(GFxLoadProcess *p, GFxTagType tagType, UInt lenInBytes, bool withStyle)
 {
-    GFxArrayData fillsTmp = {0, 0, 0};
-    GFxArrayData linesTmp = {0, 0, 0};
-    FUN_00949740(a, b, c, d, &fillsTmp, &linesTmp, 0);
-    unsigned i = 0;
-    if (fillsTmp.size)
+    GFxFillStyleArray fillStyles;
+    GFxLineStyleArray lineStyles;
+    GFxConstShapeNoStyles::Read(p, tagType, lenInBytes, withStyle, &fillStyles, &lineStyles, NULL);
+    UInt i = 0;
+    if (fillStyles.size())
     {
-        fillCount = fillsTmp.size;
-        fills = (FUN_009CF450 *)GMemory::Alloc(fillCount * 40);
-        if (i < fillCount)
+        FillStylesNum = (UInt)fillStyles.size();
+        pFillStyles = (GFxFillStyle *)GALLOC(FillStylesNum * sizeof(GFxFillStyle));
+        if (i < FillStylesNum)
         {
-            FUN_009CF450 *p = fills;
-            int delta = (int)fillsTmp.data - (int)fills;
+            GFxFillStyle *dst = pFillStyles;
+            SPInt delta = (SPInt)&fillStyles[0] - (SPInt)pFillStyles;
             do
             {
-                if (p)
-                    p->Init((unsigned char *)((int)p + delta));
+                if (dst)
+                    ::new (dst) GFxFillStyle(*(GFxFillStyle *)((SPInt)dst + delta));
                 ++i;
-                ++p;
-            } while (i < fillCount);
+                ++dst;
+            } while (i < FillStylesNum);
         }
     }
     i = 0;
-    if (linesTmp.size)
+    if (lineStyles.size())
     {
-        lineCount = linesTmp.size;
-        lines = (GFxLineStyle *)GMemory::Alloc(lineCount * 24);
-        if (i < lineCount)
+        LineStylesNum = (UInt)lineStyles.size();
+        pLineStyles = (GFxLineStyle *)GALLOC(LineStylesNum * sizeof(GFxLineStyle));
+        if (i < LineStylesNum)
         {
-            GFxLineStyle *p = lines;
-            int delta = (int)linesTmp.data - (int)lines;
+            GFxLineStyle *dst = pLineStyles;
+            SPInt delta = (SPInt)&lineStyles[0] - (SPInt)pLineStyles;
             do
             {
-                if (p)
-                    new (p, LineStylePlacement()) GFxLineStyle(*(GFxLineStyle *)((int)p + delta));
+                if (dst)
+                    ::new (dst) GFxLineStyle(*(GFxLineStyle *)((SPInt)dst + delta));
                 ++i;
-                ++p;
-            } while (i < lineCount);
+                ++dst;
+            } while (i < LineStylesNum);
         }
     }
-    linesTmp.FUN_00947970(0);
-    if (linesTmp.data)
-        GMemory::Free(linesTmp.data);
-    fillsTmp.FUN_009478A0(0);
-    if (fillsTmp.data)
-        GMemory::Free(fillsTmp.data);
 }
