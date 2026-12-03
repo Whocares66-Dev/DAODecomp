@@ -6,16 +6,16 @@
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslUnknown_0041CB10.h"
 #include "Fesl/TxnPacket.h"
-#include "Fesl/FeslUnknown_004235B0.h"
-#include "Fesl/FeslUnknown_004311F0.h"
+#include "Fesl/ConnectionStateNotifier.h"
+#include "Fesl/LoginCredentials.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_00431B50.h"
-#include "Fesl/FeslUnknown_00431EC0.h"
-#include "Fesl/FeslUnknown_00431F00.h"
-#include "Fesl/FeslUnknown_00431F70.h"
-#include "Fesl/FeslUnknown_00432150.h"
-#include "Fesl/FeslUnknown_00432A00.h"
+#include "Fesl/CountryTable.h"
+#include "Fesl/ConnectionState17.h"
+#include "Fesl/ConnectionState0.h"
+#include "Fesl/ConnectionState4.h"
+#include "Fesl/LoginActivation.h"
+#include "Fesl/ConnectionState10.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/MemberCallback.h"
 #include "ServiceHubImpl.h"
@@ -28,8 +28,8 @@ typedef bool (ErrorQueue::*QueueCallback)(int code, Fesl::MemberCallback callbac
 // Starts an outbound transaction or reports an error.
 // From src/ThirdParty_Fesl/0x004305B0_FUN_004305B0.cpp
 // FUNCTION: 0x004305B0
-void TransactorImpl::FUN_004305B0(Fesl::TxnPacket *request, const Fesl::MemberCallback &callback,
-                                  void *context, unsigned timeout)
+void TransactorImpl::FUN_004305B0(Fesl::TxnPacket *request, const Fesl::MemberCallback &callback, void *context,
+                                  unsigned timeout)
 {
     if (!callback.dispatch && !callback.storage.words[0])
     {
@@ -62,34 +62,9 @@ void TransactorImpl::FUN_004305B0(Fesl::TxnPacket *request, const Fesl::MemberCa
         (errors.*queue)(-111, callback, context);
 }
 
-// From src/ThirdParty_Fesl/0x00430A30_FUN_00430A30.cpp
-// FUNCTION: 0x00430A30
-int TransactorImpl::FUN_00430A30(Fesl::TxnPacket *request)
-{
-    if (request->GetStatusValue())
-        return -103;
-    Fesl::FeslUnknown_004235B0 *a = unk33C0;
-    Fesl::TxnPacket *r = request;
-    int id = r->GetUnk28();
-    int actual = a->GetValue();
-    if (id != actual)
-        return -105;
-    transactionTransport->vf04(request, request->GetUnk24());
-    request->SetFlags(transactionTransport->vf18(request, 0, 0));
-    _ReadWriteBarrier();
-    Fesl::TxnPacket *saved = request;
-    (Fesl::TxnPacket *volatile &)request = 0;
-    Fesl::FeslUnknown_0041CB10 *logger = Fesl::FeslUnknown_0041CB10::GetInstance();
-    if (!logger->vf24(reinterpret_cast<int>(saved),
-                      reinterpret_cast<int>(transactionTransport->vf14(DAT_00C1D9E4, saved))))
-        return FUN_0042FB90(saved, "->R");
-    ++submittedTransactionCount;
-    return (int)request;
-}
-
 // From src/ThirdParty_Fesl/0x00431C20_FUN_00431C20.cpp
 // FUNCTION: 0x00431C20
-bool Fesl::FeslUnknown_00431B50::vf0C(const char *code, int day, int month, int year)
+bool Fesl::CountryTable::vf0C(const char *code, int day, int month, int year)
 {
     Entry *entry = FindByCode(code);
     if (!entry)
@@ -103,50 +78,8 @@ bool Fesl::FeslUnknown_00431B50::vf0C(const char *code, int day, int month, int 
     return (years != threshold || (months >= 0 && (months != 0 || date->day - day >= 0))) ? true : false;
 }
 
-// From src/ThirdParty_Fesl/0x00431DF0_FUN_00431DF0.cpp
-// FUNCTION: 0x00431DF0
-void Fesl::FeslUnknown_00432A00::OnDeactivate(unsigned nextKey)
-{
-    ConnectionSession *session = static_cast<ConnectionStateMachine *>(dispatcher)->session;
-    if (session->termsOfService != 0)
-    {
-        Allocator::GetInstance()->vf08_Free(session->termsOfService, 0);
-        session->termsOfService = 0;
-    }
-}
-
-// From src/ThirdParty_Fesl/0x00431EC0_FUN_00431EC0.cpp
-// FUNCTION: 0x00431EC0
-void Fesl::FeslUnknown_00431EC0::vf18()
-{
-    dispatcher->FUN_0042C430(4, 0);
-}
-
-// From src/ThirdParty_Fesl/0x00431EF0_FUN_00431EF0.cpp
-// FUNCTION: 0x00431EF0
-void Fesl::FeslUnknown_00431F00::vf14()
-{
-    dispatcher->FUN_0042C430(1, 0);
-}
-
-// From src/ThirdParty_Fesl/0x00431F00_FUN_00431F00.cpp
-// FUNCTION: 0x00431F00
-void Fesl::FeslUnknown_00431F00::vf18()
-{
-    dispatcher->FUN_0042C430(2, 0);
-}
-
 // The header declares the DirtySDK entry point without the (unused) parameters its callers push.
 typedef unsigned(__cdecl *NetConnConnectCall)(int, int, int);
-
-// From src/ThirdParty_Fesl/0x00431F70_FUN_00431F70.cpp
-// FUNCTION: 0x00431F70
-void Fesl::FeslUnknown_00431F70::OnActivate(int arg)
-{
-    if (static_cast<ConnectionStateMachine *>(dispatcher)->unk74 != 5)
-        reinterpret_cast<NetConnConnectCall>(DirtySDK::NetConnConnect)(0, 0, 0);
-    dispatcher->FUN_0042C430(5, 0);
-}
 
 // Invokes the callback with its receiver adjusted by the stored offset.
 // From src/ThirdParty_Fesl/0x00431FA0_FUN_00431FA0.cpp
@@ -171,7 +104,7 @@ static __forceinline void CopyText(char *destination, const char *source, unsign
 
 // From src/ThirdParty_Fesl/0x004320C0_FUN_004320C0.cpp
 // FUNCTION: 0x004320C0
-Fesl::FeslUnknown_004311F0::FeslUnknown_004311F0(const char *a, const char *b, const char *c, char flag)
+Fesl::LoginCredentials::LoginCredentials(const char *a, const char *b, const char *c, char flag)
 {
     type = 2;
     CopyText(a ? text04 : text04, a, sizeof(text04));
@@ -182,7 +115,7 @@ Fesl::FeslUnknown_004311F0::FeslUnknown_004311F0(const char *a, const char *b, c
 
 // From src/ThirdParty_Fesl/0x00432150_FUN_00432150.cpp
 // FUNCTION: 0x00432150
-Fesl::FeslUnknown_00432150::FeslUnknown_00432150(const char *a, const char *b, const char *c, char flag) : type(3)
+Fesl::LoginActivation::LoginActivation(const char *a, const char *b, const char *c, char flag) : type(3)
 {
-    data = FeslUnknown_004311F0(a, b, c, flag);
+    data = LoginCredentials(a, b, c, flag);
 }

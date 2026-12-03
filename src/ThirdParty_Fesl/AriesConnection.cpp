@@ -6,7 +6,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 
 static __forceinline int ConnectAries(unsigned short port, unsigned ip, DirtySDK::ProtoAriesRef *aries)

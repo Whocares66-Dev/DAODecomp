@@ -30,6 +30,14 @@ ObjectNodeLight::~ObjectNodeLight()
 {
 }
 
+// ILight's GetPosition: this is the ILight at +0x180, so the world matrix (+0x60)
+// is 0x120 back from it.
+// FUNCTION: 0x0053CC90
+void ObjectNodeLight::GetPosition(float *out)
+{
+    worldMatrix.GetTranslationDivW(out);
+}
+
 } // namespace GraphicsStructures
 
 // From

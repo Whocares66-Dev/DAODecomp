@@ -3,7 +3,11 @@
 #include "gfx/GFxString.h"
 #include <math.h>
 
-extern const GASValue DAT_00C3FC0C[GFxPoint_NumProperties];
+#include "gfx/GFxNumber.h"
+
+// The properties a new point gets: x and y undefined (NaN).
+extern const GASValue DAT_00C3FC0C[GFxPoint_NumProperties] = {GASValue(GASNumberUtil::NaN()),
+                                                              GASValue(GASNumberUtil::NaN())};
 
 // FUNCTION: 0x009C6BC0
 void GASPointProto::equals(const GASFnCall &fn)

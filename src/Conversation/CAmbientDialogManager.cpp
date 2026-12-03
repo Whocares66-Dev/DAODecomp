@@ -53,7 +53,7 @@ static __forceinline void UnloadBank(const ECBase::ECString &bank)
 // FUNCTION: 0x006FE4A0
 bool CAmbientDialogManager::PlayLine(void *entryArg)
 {
-    static float s_lineDelay = 7.0f;
+    static const float s_lineDelay = 7.0f;
     AmbientDialogEntry *entry = (AmbientDialogEntry *)entryArg;
     if (entry == 0)
     {

@@ -1,7 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include <string.h>
 #include <new>
 #include "Fesl/AllocatorImpl.h"
+#include <EASTL/string.h>
 
 // best attempt, score 0 (0 = match), neon, from a run that did not finish
 // (no-result: rate limited: agy usage limit: AGY_ERROR:
@@ -16,7 +18,6 @@ struct Fesl43C4MemoryReadStream
     void FUN_0041CEC0(void *, int);
 };
 } // namespace Physics
-extern char DAT_00C1DA14[];
 struct Fesl43C4Entry
 {
     char *first;
@@ -126,7 +127,6 @@ typedef struct
     virtual void f38();
     virtual FeslResult *f3c();
 } FeslInterface;
-extern FeslInterface *DAT_00C1D9E4;
 typedef struct
 {
     char pad[0x64];
@@ -166,8 +166,8 @@ void Fesl43C4State::FUN_0043C480(int **out, int *count)
                 }
                 else
                 {
-                    s.last = DAT_00C1DA14;
-                    s.end = DAT_00C1DA14 + 1;
+                    s.last = reinterpret_cast<char *>(&eastl::gEmptyString);
+                    s.end = reinterpret_cast<char *>(&eastl::gEmptyString) + 1;
                 }
                 s.first = s.last;
                 char *dst = s.first;
@@ -194,9 +194,9 @@ void Fesl43C4State::FUN_0043C480(int **out, int *count)
                         }
                         else
                         {
-                            p->first = DAT_00C1DA14;
-                            p->last = DAT_00C1DA14;
-                            p->end = DAT_00C1DA14 + 1;
+                            p->first = reinterpret_cast<char *>(&eastl::gEmptyString);
+                            p->last = reinterpret_cast<char *>(&eastl::gEmptyString);
+                            p->end = reinterpret_cast<char *>(&eastl::gEmptyString) + 1;
                         }
                         char *dst = p->first;
                         memmove(dst, copyBegin, copyEnd - copyBegin);
@@ -252,21 +252,4 @@ FeslStringElem **FUN_0043CB70(FeslStringElem **out, FeslStringElem *first, FeslS
         *out = *out + 1;
     }
     return out;
-}
-
-// From src/ThirdParty_Fesl/0x0043E0C0_FUN_0043E0C0.cpp
-// FUNCTION: 0x0043E0C0
-int __stdcall FUN_0043E0C0(FeslData *data)
-{
-    if (data->unk74)
-    {
-        if (!data->unk64)
-        {
-            data->unk64 = 1;
-            DAT_00C1D9E4->f3c()->FUN_0043D000(data);
-            return 0;
-        }
-        return -712;
-    }
-    return -710;
 }

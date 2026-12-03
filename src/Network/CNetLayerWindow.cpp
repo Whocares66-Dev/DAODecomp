@@ -6,6 +6,8 @@
 #include <list>
 #include <string.h>
 
+extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk 0x0041E870, not dllimport
+
 extern const int DAT_00B588F0;
 
 extern "C" int __cdecl deflateInit_(void *strm, int level, const char *version, int stream_size);
@@ -15,8 +17,6 @@ extern "C" int __cdecl deflateReset(void *strm);
 extern "C" int __cdecl inflateInit_(void *strm, const char *version, int stream_size);
 
 extern "C" int __cdecl inflateReset(void *strm);
-
-unsigned int FUN_0041E870();
 
 extern const int DAT_00B588B4;
 
@@ -109,7 +109,7 @@ int CNetLayerWindow::IsInWrappedRange(unsigned int lo, unsigned int x, unsigned 
 void CNetLayerWindow::StartIdleTimer()
 {
     idleTimerActive = 1;
-    unsigned int now = FUN_0041E870();
+    unsigned int now = GetTickCount();
     idleTimerStart = now;
     unsigned __int64 sum = (unsigned __int64)(unsigned int)idleTimeout + (unsigned __int64)now;
     unsigned int hi = (unsigned int)(sum >> 32);
@@ -140,7 +140,7 @@ int CNetLayerWindow::IsBeforeIdleDeadline(unsigned int now)
 void CNetLayerWindow::StartAckTimer()
 {
     ackTimerActive = 1;
-    ackDeadline = FUN_0041E870() + ackInterval;
+    ackDeadline = GetTickCount() + ackInterval;
     if (ackDeadline > 0xffffdfffu)
         ackDeadline = 0;
 }
@@ -158,7 +158,7 @@ int CNetLayerWindow::IsAckTimerExpired(unsigned int now)
 void CNetLayerWindow::StartSendTimer()
 {
     sendTimerActive = 1;
-    DWORD t = FUN_0041E870();
+    DWORD t = GetTickCount();
     sendDeadline = t + sendInterval;
     if (sendDeadline > 0xffffdfffu)
         sendDeadline = 0;
@@ -170,7 +170,7 @@ void CNetLayerWindow::StartSlotTimer(unsigned int slot)
     if (slot < windowSize)
     {
         slotTimerActive[slot] = 1;
-        slotDeadlines[slot] = FUN_0041E870() + resendTimeout;
+        slotDeadlines[slot] = GetTickCount() + resendTimeout;
         if (slotDeadlines[slot] > 0xffffdfffu)
             slotDeadlines[slot] = 0;
     }
@@ -400,6 +400,7 @@ int CNetLayerWindow::HasQueuedOutgoing()
     return 1;
 }
 
+// NONMATCHING: 5 bytes differ; the exe calls GetTickCount as a C++ function, so Reset may throw and the constructor sets its last EH state (mov byte [esp+0x18],3) before the Reset call; our extern "C" import call makes Reset nothrow
 // FUNCTION: 0x00A42060
 CNetLayerWindow::CNetLayerWindow() : primaryQueue(0), secondaryQueue(0), unk184(0), unk194(0)
 {
@@ -488,7 +489,7 @@ int CNetLayerWindow::Service(unsigned int code)
     unsigned int minDeadline = 0;
     unsigned int seq = 0;
     unsigned int chosenId = 0;
-    unsigned int now = FUN_0041E870();
+    unsigned int now = GetTickCount();
     unsigned int state = 0;
     if (windowSize > 0)
     {
@@ -805,7 +806,7 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
         }
     }
 
-    unsigned long now = FUN_0041E870() + resendTimeout;
+    unsigned long now = GetTickCount() + resendTimeout;
     unsigned int totalElapsed = 0;
     unsigned int count = 0;
     int inRange = IsInWrappedRange(unk1C, ack, unk20);

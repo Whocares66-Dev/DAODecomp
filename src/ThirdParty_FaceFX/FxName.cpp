@@ -15,7 +15,7 @@ namespace Face
 {
 
 FxList<FxRefString *> *DAT_00C3FD28;
-extern FxUnknown_00A09060 DAT_00C3FD30;
+FxUnknown_00A09060 DAT_00C3FD30;
 
 static __forceinline FxListNode<FxRefString *> *InsertName(FxList<FxRefString *> *list,
                                                            FxListNode<FxRefString *> *position, FxRefString *value)
@@ -345,3 +345,5 @@ void FUN_00A09BB0()
 
 } // namespace Face
 } // namespace OC3Ent
+
+OC3Ent::Face::FxName OC3Ent::Face::FxName::NullName;

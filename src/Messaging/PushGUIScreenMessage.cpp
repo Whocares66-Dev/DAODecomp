@@ -4,6 +4,7 @@
 #include "VC8StringOperations.h"
 
 Messages::ClassInfo PushGUIScreenMessage::s_classInfo = {-1, 0};
+unsigned int PushGUIScreenMessage::GetType::s_guard;
 
 // From
 // src/Messaging/0x0051B200_PushGUIScreenMessage_PushGUIScreenMessage_FromName.cpp
@@ -16,10 +17,9 @@ PushGUIScreenMessage::PushGUIScreenMessage(const ECBase::ECString &text) : name(
 // FUNCTION: 0x0051B260
 void *PushGUIScreenMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((PushGUIScreenMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        PushGUIScreenMessage::GetType::s_guard = PushGUIScreenMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

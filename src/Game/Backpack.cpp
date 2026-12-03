@@ -1,12 +1,13 @@
 #include "Backpack.h"
 #include "DirtyFlaggable.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 #include "ItemLocation.h"
 #include "ListItemLocation.h"
 
 inline DirtyFlaggable::~DirtyFlaggable() throw()
 {
     void *const value = this;
-    s_registry.VectorRemoveValue(&value);
+    s_registry.RemoveValue(value);
 }
 
 // From src/Game/0x0080D120_Backpack_SaveSchema.cpp

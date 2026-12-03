@@ -51,10 +51,9 @@ namespace Vector4f
 {
 namespace UnitW
 {
-extern Math::Float4 s_vector;
-
-extern unsigned s_guard;
-
+// Inline copies of Math::Vector4f::UnitW's guarded (0, 0, 0, 1) (0x00C1EEF0, guard 0x00C1EF00).
+Math::Float4 s_vector;
+unsigned s_guard;
 } // namespace UnitW
 
 } // namespace Vector4f

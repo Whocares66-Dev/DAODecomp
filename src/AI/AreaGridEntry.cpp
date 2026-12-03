@@ -157,7 +157,7 @@ MapAbstractionBuilder::~MapAbstractionBuilder()
 // FUNCTION: 0x00A48900
 void Pathfinding::AreaGridEntry::Load(Gff4::StructReader key, bool loadAbstraction, void *extra)
 {
-    static float s_minCellSize = 0.01f;
+    static const float s_minCellSize = 0.01f;
     Gff4::StructReader reader;
     Gff4::TemplateView lightView;
     Gff4::Field *field = key.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridArea);

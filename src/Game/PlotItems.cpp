@@ -1,14 +1,15 @@
 #include "PlotItems.h"
 #include "ItemLocation.h"
 #include "DirtyFlaggable.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 #include "ListItemLocation.h"
 
-template <> void Core::VectorBase::VectorRemoveValue<void *>(void **value) throw();
+template <> void ECBase::ECDynArray<void *>::RemoveValue(void *const &value) throw();
 
 inline DirtyFlaggable::~DirtyFlaggable()
 {
     void *self = this;
-    s_registry.VectorRemoveValue(&self);
+    s_registry.RemoveValue(self);
 }
 
 // From src/Game/0x0080CFD0_PlotItems_Save.cpp

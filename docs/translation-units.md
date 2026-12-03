@@ -147,9 +147,26 @@ What the exe says about the original objects:
   and holds them by value; its destructor 0x00429940 is the implicit one. Until the constructor is written against the real
   member classes they stay in their own `/Ob2` units.
 
-Open: the TXN builders of the theater, ranking and game-summary services, the connection state handlers, and the achievement
-and user managers' EASTL internals are still free functions over private structs (`FeslObject`, `TagFieldOwner`,
-`FeslContext`) in fragment files. Each needs its function rewritten as the class's member against the real types, mostly
-reproducing local register tricks (a fastcall view of a member call, volatile loads); the request builders at 0x0042C4A0,
-0x0042C580, 0x0042C620, 0x0042C910, 0x0042C9B0, 0x0042CA80, 0x0042CCB0 use the fastcall view of the attribute writer
-(0x00427C70). A service's TXN command table moves into its own unit only with the table's globals defined beside it.
+Findings since (the services, the connection states, the achievement classes):
+
+- No Fesl function has a `/GS` cookie (none of 0x0041CAD0..0x00443FC0 reads `__security_cookie`): the library was built
+  `/GS-`. A unit without char-array locals compiles the same either way; units that gain such locals switch to `/GS-`.
+- Some objects were built `/Ob2`: an inline function there is expanded at some call sites and called out of line at
+  others (the inliner's per-function budget). `StateMachine::~StateMachine` (0x0042C420) is out of line and expanded in
+  its scalar deleting destructor; the award's grant (0x0043F2E0) expands `TransactorImpl::FUN_00438470` and the
+  definition record's destructor at its last exit but calls 0x00439BC0 on its early returns. Units that only expand a
+  destructor give it a local `__forceinline` definition; `/Ob2` units a plain `inline` one.
+- The core units (below 0x00431000) expand `TxnPacket`'s constructors and destructor inline; the connection, achievement
+  and user units call 0x00424420/0x00424460/0x004244C0. `Fesl/TxnPacketInline.h` holds the inline definitions.
+- Virtual slots the exe folds into one body (empty slots, getters of one member, the list collections' Count/At/Find)
+  are defined on each class: inline in the header when the body is trivial, or once per class in a unit with the
+  annotation on one of them (`Collection.cpp`). An implementation class that sits between an interface and the
+  concrete class would emit a vftable the exe does not have (the history and award lists derive straight from
+  `Collection<T>` / `NamedCollection<T>` and hold their `eastl::list` themselves).
+- Reply handlers go into `MemberCallback` as two-word member pointers under `#pragma pointers_to_members(full_generality,
+  multiple_inheritance)`; the listener walks (`ListenerList`) take one-word ones. An overload set is laid out in
+  reverse declaration order in the vftable.
+
+Open: the connection state handlers' reply code and the state machine core (0x00434..0x00436), the achievement and
+user managers' EASTL containers (0x00437..0x00443) and the remaining request builders are still free functions over
+private structs in fragment files; each is rewritten as the class's member against the real types and daochecked.

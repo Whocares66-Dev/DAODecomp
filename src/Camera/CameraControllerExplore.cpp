@@ -1356,3 +1356,5 @@ float CameraControllerExplore::s_sidewaysFocusFactor;
 void CameraControllerExplore::vf18()
 {
 }
+
+CameraControllerExplore::Point2i CameraControllerExplore::s_noPanDragPoint(-2147483647 - 1, -2147483647 - 1);

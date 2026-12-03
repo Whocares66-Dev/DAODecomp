@@ -20,3 +20,4 @@ extern const unsigned char DAT_00B58E1C = 1;
 extern const unsigned int DAT_00B58E20 = 2U;
 extern const int DAT_00B58E2C = 2;
 extern const unsigned short DAT_00B58EA8 = 0xFFFF;
+extern const unsigned int DAT_00B58E0C = 512;

@@ -8,20 +8,50 @@ namespace Fesl
 class FeslUnknown_0041CB10
 {
   public:
-    virtual ~FeslUnknown_0041CB10() {} // 0x0041CB30
-    virtual bool vf04(int, int, int);
-    virtual void vf08(int);
-    virtual void vf0C();
+    virtual ~FeslUnknown_0041CB10()
+    {
+    } // 0x0041CB30
+    // The default logger does nothing: its slots fold into the exe's empty and zero-returning stubs.
+    virtual bool vf04(int, int, int) // folded to 0x004137D0
+    {
+        return false;
+    }
+    virtual void vf08(int) // folded to 0x00455850
+    {
+    }
+    virtual void vf0C() // folded to 0x005BDCF0
+    {
+    }
     virtual void vf10(int, int, int, int, int, int, int, int); // 0x0041CB10
-    virtual void vf14(int, int);
+    virtual void vf14(int, int)                                // folded to 0x00738C90
+    {
+    }
     virtual void vf18(int, int, int, int, int); // 0x0041CB20
-    virtual void vf1C(int);
-    virtual void vf20();
-    virtual int vf24(int, int);
-    virtual int vf28();
-    virtual int vf2C();
-    virtual int vf30();
-    virtual void vf34();
+    virtual void vf1C(int)                      // folded to 0x00455850
+    {
+    }
+    virtual void vf20() // folded to 0x005BDCF0
+    {
+    }
+    virtual int vf24(int, int) // folded to 0x00A21F90
+    {
+        return 0;
+    }
+    virtual int vf28() // folded to 0x004137B0
+    {
+        return 0;
+    }
+    virtual int vf2C() // folded to 0x004137B0
+    {
+        return 0;
+    }
+    virtual void *vf30() // folded to 0x004137B0: the listener 0x00435AA0 adds to the connection manager's list
+    {
+        return 0;
+    }
+    virtual void vf34() // folded to 0x005BDCF0
+    {
+    }
 
     // The logger behind PTR_DAT_00BF1DEC; the fallback instance is constructed on
     // first use (out-of-line copy at 0x00425C00).

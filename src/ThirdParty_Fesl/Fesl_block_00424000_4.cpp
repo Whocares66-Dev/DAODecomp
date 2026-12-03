@@ -4,7 +4,7 @@
 #include "Fesl/TxnPacket.h"
 #include "Fesl/PendingTransaction.h"
 #include "Fesl/MemCheckRequest.h"
-#include "Fesl/FeslUnknown_004235B0.h"
+#include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/SystemService.h"
 #include "TransactorImpl.h"
 

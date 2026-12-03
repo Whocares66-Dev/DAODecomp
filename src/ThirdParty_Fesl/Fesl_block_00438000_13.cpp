@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
+#include "ServiceHubImpl.h"
 #include <EASTL/allocator.h>
 #include <string.h>
 extern int DAT_00AE56C0;
@@ -71,7 +72,6 @@ struct Service
     virtual void f38();
     virtual Lookup *f3c();
 };
-extern Service *DAT_00C1D9E4;
 
 // From src/ThirdParty_Fesl/0x00439480_FUN_00439480.cpp
 // Copies the object fields and initializes its linked list from the source.
@@ -103,7 +103,7 @@ FeslObject *__fastcall FUN_00439480(FeslObject *self, void *, const FeslObject *
 // FUNCTION: 0x0043A1C0
 int __fastcall FUN_0043A1C0(char *object)
 {
-    Lookup *lookup = DAT_00C1D9E4->f3c();
+    Lookup *lookup = reinterpret_cast<Service *>(DAT_00C1D9E4)->f3c();
     FeslRecordRange *result = lookup->FUN_00439C00(object + 4);
     if (result)
         return result->last - result->first;

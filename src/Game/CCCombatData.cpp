@@ -61,18 +61,14 @@ unsigned char CCCombatData::WeaponsDrawn()
     return result;
 }
 
-extern ECBase::ECString DAT_00C38C08;
-extern ECBase::ECString DAT_00C38C24;
-extern ECBase::ECString DAT_00C38CBC;
-extern ECBase::ECString DAT_00C38CD8;
 
 // FUNCTION: 0x007C3500
 void CCCombatData::ChooseWeaponSetRecord(void *outRecord, void *equipment)
 {
     WeaponSetRecord *r = static_cast<WeaponSetRecord *>(outRecord);
-    r->styleId = s_weaponSetNone;
-    r->nameA = DAT_00C38C08;
-    r->nameB = DAT_00C38C24;
+    r->styleId = s_weaponSetNone.kind;
+    r->nameA = s_weaponSetNone.first;
+    r->nameB = s_weaponSetNone.second;
     typedef SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> EquipmentAttribute;
     EquipmentAttribute *attribute = static_cast<EquipmentAttribute *>(equipment);
     Equipment *a = attribute->Get();
@@ -83,9 +79,9 @@ void CCCombatData::ChooseWeaponSetRecord(void *outRecord, void *equipment)
         {
             if (item->IsTwoHanded())
             {
-                r->styleId = s_weaponSetTW;
-                r->nameA = DAT_00C38CBC;
-                r->nameB = DAT_00C38CD8;
+                r->styleId = s_weaponSetTW.kind;
+                r->nameA = s_weaponSetTW.first;
+                r->nameB = s_weaponSetTW.second;
                 return;
             }
             a = attribute->Get();
@@ -133,7 +129,7 @@ void CCCombatData::SetWeaponSetRecord(const CombatTreeSetRecord &record)
         weaponStyle = 2;
         return;
     }
-    weaponStyle = ((id != s_weaponSetTW) - 1) & 3;
+    weaponStyle = ((id != s_weaponSetTW.kind) - 1) & 3;
 }
 
 // FUNCTION: 0x007C3680
@@ -217,5 +213,9 @@ CCCombatData::~CCCombatData()
     impactEffects.DeleteAllVirtual(0);
 }
 
-int CCCombatData::s_weaponSetNone;
-int CCCombatData::s_weaponSetTW;
+// The weapon styles' tree and overlay names (the exe builds each with WeaponSetRecord's constructor 0x007C3410).
+const StringPairEntry CCCombatData::s_weaponSetNone = {-1, L"", L""};
+const StringPairEntry CCCombatData::s_weaponSetOW = {0, L"OW.anb", L"OWOverlay.anb"};
+const StringPairEntry CCCombatData::s_weaponSetWS = {1, L"WS.anb", L"WSOverlay.anb"};
+const StringPairEntry CCCombatData::s_weaponSetTW = {2, L"TW.anb", L"TWOverlay.anb"};
+const StringPairEntry CCCombatData::s_weaponSetDW = {3, L"DW.anb", L"DWOverlay.anb"};

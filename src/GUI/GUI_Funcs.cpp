@@ -20,8 +20,10 @@ void __stdcall SetSystemAllocator(void *allocator);
 
 namespace GUI
 {
-extern int g_scaleformAllocator;
-extern int g_scaleformDebugAllocator;
+class ScaleformMemoryAllocator;
+extern ScaleformMemoryAllocator g_scaleformAllocator;
+class ScaleformDebugMemoryAllocator;
+extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 
 // FUNCTION: 0x005108E0
 void __cdecl InstallScaleformAllocators()

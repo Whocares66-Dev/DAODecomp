@@ -65,6 +65,6 @@ class Pathfinder
     void *areaGrid;    // +0xD8
 
   private:
-    static float s_pathSmoothingSize;
+    static const float s_pathSmoothingSize;
 };
 } // namespace Pathfinding

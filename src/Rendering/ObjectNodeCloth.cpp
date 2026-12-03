@@ -843,3 +843,10 @@ Graphics::IRenderableNode *GraphicsStructures::ObjectNodeCloth::vf2C()
 {
     return this;
 }
+
+// Folded with ObjectNodeTerrain::slot1E, 0x005B2450 (the annotation is on that one): the renderable table's slot
+// forwards to the node's virtual.
+bool GraphicsStructures::ObjectNodeCloth::slot1E()
+{
+    return IsWorldPlacementBaked();
+}

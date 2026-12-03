@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslDateTime.h"
 struct FeslIdPair
 {
@@ -145,7 +146,6 @@ struct FeslRoot
     virtual void f14();
     virtual FeslManager *f15();
 };
-extern FeslRoot *DAT_00C1D9E4;
 extern FeslObject *FUN_0041E260();
 bool __fastcall FUN_00436F30(char *);
 
@@ -176,30 +176,4 @@ Record::ReceiverForVtable(const Record &other)
     : group(other.group), name(other.name), count(other.count), unk48(other.unk48), unk4C(other.unk4C),
       unk50(other.unk50), unk54(other.unk54), date(other.date), list(other.list)
 {
-}
-
-// From src/ThirdParty_Fesl/0x0043A140_FUN_0043A140.cpp
-// Resolves a stored entry when the current state permits it.
-// FUNCTION: 0x0043A140
-char *__fastcall FUN_0043A140(char *self)
-{
-    if (!FUN_0041E260())
-        goto fail;
-    if (FUN_0041E260()->f2() == 5 || FUN_0041E260()->f2() == 4)
-        goto valid;
-fail:
-    return 0;
-valid:
-    if (FUN_00436F30(self))
-    {
-        FeslManager *manager = DAT_00C1D9E4->f15();
-        FeslGroup *group = manager->FUN_00439C00(self + 4);
-        if (!group)
-            return 0;
-        FeslEntry *entry = group->FUN_00439AD0(self + 0x24);
-        if (!entry)
-            return 0;
-        return (char *)entry + 0x68;
-    }
-    return self + 0x58;
 }

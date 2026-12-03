@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_0041CE70.h"
+#include "Fesl/ContainerAllocator.h"
 #include "Fesl/TreeNode.h"
 
 namespace Fesl
@@ -10,7 +10,7 @@ namespace Fesl
 class FeslUnknown_004422B0
 {
   public:
-    explicit FeslUnknown_004422B0(const FeslUnknown_0041CE70 &allocator); // 0x004422F0
+    explicit FeslUnknown_004422B0(const ContainerAllocator &allocator); // 0x004422F0
     __forceinline ~FeslUnknown_004422B0()
     {
         FUN_004422B0(sentinel.mpNodeParent);
@@ -21,7 +21,7 @@ class FeslUnknown_004422B0
     unsigned : 32;
     FeslTreeNode sentinel;
     unsigned count;
-    FeslUnknown_0041CE70 allocator;
+    ContainerAllocator allocator;
 };
 typedef char FeslUnknown_004422B0_size[sizeof(FeslUnknown_004422B0) == 0x1C ? 1 : -1];
 } // namespace Fesl

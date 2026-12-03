@@ -3,7 +3,8 @@
 
 namespace SmartData
 {
-extern int g_nullAttribute;
+class NullAttribute;
+extern NullAttribute g_nullAttribute;
 }
 
 #include <stddef.h>

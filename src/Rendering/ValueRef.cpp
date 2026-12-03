@@ -50,6 +50,7 @@ typedef char FrameBufferResourceSize[sizeof(Renderer::FrameBufferResource) == 0x
 #include "Graphics/MaterialStateManager.h"
 #include "Renderer/FrameBufferFilter.h"
 #include "Renderer/FrameBufferEffect.h"
+#include "WStringMap.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "Renderer/Renderer.h"
 #include "Eclipse/IGraphicsInternal.h"
@@ -681,7 +682,7 @@ extern float g_creatureShowDistance;
 
 typedef std::vector<Renderer::ShaderParameter> Parameters;
 
-extern Renderer::RenderContext g_viewState;
+Renderer::RenderContext g_viewState;
 
 #include "Math/Float4.h"
 #include "Renderer/NodePositionDistanceLess.h"
@@ -1170,7 +1171,7 @@ template void std::_Sort(::Renderer::FrameBufferEffect **, ::Renderer::FrameBuff
 // FUNCTION: 0x00457150
 int __cdecl Renderer::FBEclipseResource::IsRegistered(void *key)
 {
-    return s_sharedTargets.find(*reinterpret_cast<const ECBase::ECString *>(key)) != s_sharedTargets.end();
+    return s_sharedTargets.map.find(*reinterpret_cast<const ECBase::ECString *>(key)) != s_sharedTargets.map.end();
 }
 
 // From src/Rendering/0x00457250_Renderer_FrameBufferEffects_Sort.cpp
@@ -1790,7 +1791,7 @@ void ::Renderer::FrameBufferEffects::Shutdown()
     g_loadedFrameBufferEffects.DeleteAll();
     ECBase::ECDynArray<unsigned int> *p = ::Renderer::s_pendingFBEffectRequests;
     delete p;
-    ::Renderer::s_sharedTargets.clear();
+    ::Renderer::s_sharedTargets.map.clear();
     g_loadedFrameBufferEffects.DeleteAll();
     g_screenFrameBufferEffects.DeleteAll();
     ::Renderer::g_areaColorCurveTexture = static_cast<void *>(0);
@@ -1900,7 +1901,7 @@ void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSaf
 {
     if (handle->target != 0)
     {
-        Multithreading::SynchSafePointer<int> &entry = s_sharedTargets[name];
+        Multithreading::SynchSafePointer<int> &entry = s_sharedTargets.map[name];
         entry = *handle;
     }
 }
@@ -1908,7 +1909,7 @@ void RegisterSharedTarget(const ECBase::ECString &name, Multithreading::SynchSaf
 // FUNCTION: 0x00458E80
 Multithreading::SynchSafePointer<int> &GetSharedTarget(const ECBase::ECString &name)
 {
-    return s_sharedTargets[name];
+    return s_sharedTargets.map[name];
 }
 
 } // namespace Renderer
@@ -1927,11 +1928,17 @@ Renderer::FBRenderTargetResource **Renderer::FrameBufferEffects::s_preallocatedR
 
 ECBase::ECDynArray<unsigned int> *Renderer::s_pendingFBEffectRequests;
 
+WStringMap<Multithreading::SynchSafePointer<int> > Renderer::s_sharedTargets(Multithreading::SynchSafePointer<int>(0));
+
 Renderer::FrameBufferEffects g_loadedFrameBufferEffects(3);
 
 Renderer::FrameBufferEffects g_screenFrameBufferEffects(3);
 
 ECBase::ECDynArray<void *> g_autoClearResources(0);
+
+Multithreading::SynchSafePointer<void> Renderer::g_areaColorCurveTexture(0);
+
+Multithreading::SynchSafePointer<void> Renderer::g_defaultColorCurveTexture(0);
 
 namespace Renderer
 {
@@ -2826,7 +2833,7 @@ extern Renderer::EclipseUmbraServices *g_umbraServices;
 
 namespace Renderer
 {
-extern SubmissionQueueNULL *g_umbraSubmissionQueue;
+SubmissionQueue *g_umbraSubmissionQueue;
 
 extern bool g_umbraSkippedForMultiGpu;
 
@@ -2910,9 +2917,9 @@ void __cdecl ResolveUmbraDepthPassIds(bool flag)
     int a = Graphics::MaterialSemantic::NameToId(depthWrite);
     int b = Graphics::MaterialSemantic::NameToId(opaque);
     int c = Graphics::MaterialSemantic::NameToId(lowLod);
-    g_umbraSubmissionQueue->f8 = a;
-    g_umbraSubmissionQueue->fC = b;
-    g_umbraSubmissionQueue->f10 = c;
+    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->f8 = a;
+    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->fC = b;
+    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->f10 = c;
 }
 
 } // namespace Renderer

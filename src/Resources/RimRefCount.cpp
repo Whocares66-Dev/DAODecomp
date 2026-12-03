@@ -4,7 +4,7 @@
 
 template __declspec(noinline) int &std::map<ECBase::ECString, int>::operator[](const ECBase::ECString &);
 
-extern WStringMap<int> g_rimRefCounts;
+WStringMap<int> g_rimRefCounts(0);
 
 // FUNCTION: 0x00706D50
 void RimRefCount::Acquire(void *name)

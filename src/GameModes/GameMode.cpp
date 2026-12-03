@@ -64,10 +64,7 @@ __forceinline void DeactivateInputMode(int slotIndex, const ECBase::ECString &na
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-extern float g_cameraFarClipDistance;
-
-
-
+extern const float g_cameraFarClipDistance;
 
 int Stub_ReturnTrue_4();
 
@@ -527,4 +524,4 @@ void GameModeFlyCam::Leave(int arg)
     GameMode::Leave(arg);
 }
 
-float GameMode::s_idleCursorSeconds = 3.0f;
+const float GameMode::s_idleCursorSeconds = 3.0f;

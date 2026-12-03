@@ -9,6 +9,8 @@
 #include "Resource.h"
 #include "ECFileAccess/FileAccess.h"
 
+ECResMan::TaskPool ECResMan::ReadRequestTask::s_taskPool(4);
+
 extern const unsigned int DAT_00AF0444;
 
 extern const unsigned int DAT_00AF0458;
@@ -379,3 +381,4 @@ void *__cdecl ECResMan::ReadRequestTask::CreateForPath(void *path, int a, int b,
     }
     return task;
 }
+

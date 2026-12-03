@@ -5,13 +5,13 @@ namespace Fesl
 
 class TxnPacket;
 
-// Telemetry token and category lists extracted by the registration message.
+// The reply to GetTelemetryToken: the token and the enabled and disabled country lists (TelemetryManagerImpl's
+// reply handler 0x004236F0 reads one on the stack).
 class TelemetryToken
 {
   public:
-    TelemetryToken *FUN_00421D40(TxnPacket *fields); // 0x00421D40
+    explicit TelemetryToken(TxnPacket *fields); // 0x00421D40
 
-  private:
     unsigned char token[0x100];
     unsigned char enabled[0x400];
     unsigned char disabled[0x400];

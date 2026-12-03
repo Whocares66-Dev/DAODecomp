@@ -71,18 +71,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern CClientExoApp *g_clientExoApp;
 extern ECBase::ECString g_emptyString;
 
-int DAT_00C3139C;
-int DAT_00BF64F0;
-extern Messages::ClassInfo DAT_00BF64EC;
-int DAT_00BF0440 = -1;
-int DAT_00C1D264;
-int DAT_00C31368;
-int DAT_00c31370;
-int DAT_00C31374;
-int DAT_00C31378;
-int DAT_00c31388;
-int DAT_00C3138C;
-int DAT_00C31390;
 
 using Messages::ClassInfo;
 
@@ -773,12 +761,12 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorScrollUpMessage(
     {
         h = 0;
     }
-    if ((DAT_00C3138C & 1) == 0)
+    if ((GUICursorScrollUpMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C3138C |= 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        GUICursorScrollUpMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         GUICursorScrollUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -808,12 +796,12 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorScrollDownMessag
     {
         h = 0;
     }
-    if ((DAT_00C31390 & 1) == 0)
+    if ((GUICursorScrollDownMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C31390 |= 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        GUICursorScrollDownMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         GUICursorScrollDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -941,12 +929,12 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonDownMe
     {
         h = 0;
     }
-    if ((DAT_00C31368 & 1) == 0)
+    if ((GUICursorLeftButtonDownMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C31368 |= 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        GUICursorLeftButtonDownMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         GUICursorLeftButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -976,12 +964,12 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonDblCli
     {
         h = 0;
     }
-    if ((DAT_00c31370 & 1) == 0)
+    if ((GUICursorLeftButtonDblClickMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00c31370 |= 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        GUICursorLeftButtonDblClickMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         GUICursorLeftButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -1008,9 +996,9 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorLeftButtonUpMess
     if ((GUICursorLeftButtonUpMessage::GetType::s_guard & 1) == 0)
     {
         GUICursorLeftButtonUpMessage::GetType::s_guard |= 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         GUICursorLeftButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -1038,9 +1026,9 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonDownM
     if ((GUICursorRightButtonDownMessage::GetType::s_guard & 1) == 0)
     {
         GUICursorRightButtonDownMessage::GetType::s_guard |= 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         GUICursorRightButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -1069,12 +1057,12 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorRightButtonDblCl
     {
         h = 0;
     }
-    if ((DAT_00c31388 & 1) == 0)
+    if ((GUICursorRightButtonDblClickMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00c31388 |= 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        GUICursorRightButtonDblClickMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         GUICursorRightButtonDblClickMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -1133,12 +1121,12 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonDown
     {
         h = 0;
     }
-    if ((DAT_00C31374 & 1) == 0)
+    if ((GUICursorMiddleButtonDownMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C31374 |= 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        GUICursorMiddleButtonDownMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         GUICursorMiddleButtonDownMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -1196,12 +1184,12 @@ void __fastcall GUI::ScaleformManager::RegisterHandler_GUICursorMiddleButtonUpMe
     {
         h = 0;
     }
-    if ((DAT_00C31378 & 1) == 0)
+    if ((GUICursorMiddleButtonUpMessage::GetType::s_guard & 1) == 0)
     {
-        DAT_00C31378 |= 1;
-        if ((DAT_00C1D264 & 1) == 0)
+        GUICursorMiddleButtonUpMessage::GetType::s_guard |= 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
-            DAT_00C1D264 |= 1;
+            Messages::GameMessage::GetType::s_guard |= 1;
             Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
         }
         GUICursorMiddleButtonUpMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
@@ -1692,12 +1680,7 @@ void GUI::ScaleformManager::Update(float param_1, float param_2, bool param_3)
 // FUNCTION: 0x00517BF0
 Messages::ClassInfo *GUI::ScaleformManager::GetClassInfo()
 {
-    if ((DAT_00C3139C & 1) == 0)
-    {
-        DAT_00C3139C = DAT_00C3139C | 1;
-        DAT_00BF64F0 = (int)&DAT_00BF0440;
-    }
-    return &DAT_00BF64EC;
+    return StaticClassInfo();
 }
 
 #pragma warning(push)
@@ -1706,19 +1689,13 @@ Messages::ClassInfo *GUI::ScaleformManager::GetClassInfo()
 // FUNCTION: 0x00517C20
 int GUI::ScaleformManager::RegisterClass()
 {
-    int r = 1;
-    if ((DAT_00C3139C & r) == 0)
-    {
-        DAT_00C3139C = DAT_00C3139C | r;
-        DAT_00BF64F0 = (int)&DAT_00BF0440;
-    }
-    if (DAT_00BF64EC.id == -1)
+    if (StaticClassInfo()->id == -1)
     {
         GUI::ScaleformManager::RegisterMessageHandlers();
     }
     else
     {
-        return r;
+        return 1;
     }
 }
 
@@ -1890,9 +1867,6 @@ GPtr<GFxMovieView> GUI::ScaleformManager::CreateMovieView(const ECBase::ECString
 
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
-
-// The exe never constructs the event array's out-of-range element (no initializer), so no unit instantiates it.
-extern template ECInput::Event ECBase::ECDynArray<ECInput::Event>::s_default;
 
 Messages::ClassInfo GUI::ScaleformManager::s_classInfo = {-1, 0};
 

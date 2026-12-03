@@ -21,3 +21,5 @@ inline TiXmlString::~TiXmlString()
     }
 }
 
+// The empty string's shared representation: size 0, capacity 0, the terminator.
+char TiXmlString::nullrep_[12];

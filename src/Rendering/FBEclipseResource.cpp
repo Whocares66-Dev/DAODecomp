@@ -6,10 +6,12 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics.h" // verified class header (tools/adopt.py)
 #include "Eclipse/IGraphicsInternal.h"
+#include "WStringMap.h"
+#include "Multithreading/SynchSafePointer.h"
 
 namespace Renderer
 {
-extern std::map<ECBase::ECString, int> s_sharedTargets;
+extern WStringMap<Multithreading::SynchSafePointer<int> > s_sharedTargets;
 }
 
 extern Eclipse::IGraphicsInternal *g_graphics;

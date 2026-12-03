@@ -56,39 +56,13 @@ template <> bool eastl::operator<(const eastl::string &a, const eastl::string &b
 
 namespace Fesl
 {
-// Finds the award with the given text.
-// FUNCTION: 0x00438280
-FeslUnknown_00436F30 *FeslUnknown_0043AED0::Find(const char *name)
-{
-    if (!name || !*name)
-        return 0;
-    for (eastl::list<FeslUnknown_00436F30>::iterator it = values.begin(); it != values.end(); ++it)
-    {
-        if (strcmp(name, it->GetText()) == 0)
-            return &*it;
-    }
-    return 0;
-}
 } // namespace Fesl
 
 // FUNCTION: 0x00438500 eastl::ListBase<Fesl::FeslUnknown_00437A50>::DoClear
 template void eastl::ListBase<Fesl::FeslUnknown_00437A50, eastl::allocator>::DoClear();
 
-namespace Fesl
-{
-// Returns the error recorded for the key, or zero.
-// FUNCTION: 0x004385C0
-template <class T> int FeslUnknown_004385C0<T>::GetError(T *key)
-{
-    T *wanted = key;
-    typename Map::node_type *node = errors.find(wanted).mpNode;
-    if (node == errors.end().mpNode)
-        return 0;
-    return node->mValue.second;
-}
-} // namespace Fesl
-
-// The award-result table (0x00AE56FC) and its scalar deleting destructor; both instantiations fold.
+// The award-result table (0x00AE56FC), its lookup and its scalar deleting destructor; both instantiations fold.
+// FUNCTION: 0x004385C0 GetError
 template class Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30>;
 
 typedef eastl::vector<eastl::string> StringVector;
@@ -168,7 +142,7 @@ typedef bool (ErrorQueue::*QueueCallback)(int code, MemberCallback callback, uns
 // FUNCTION: 0x00439640
 void FeslUnknown_00436F30::vf24(int value)
 {
-    history.history.clear();
+    history.values.clear();
     if (!FUN_0041E260())
         goto offline;
     if (FUN_0041E260()->GetConnectionState() != 5 && FUN_0041E260()->GetConnectionState() != 4)
