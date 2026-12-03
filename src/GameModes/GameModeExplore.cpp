@@ -633,7 +633,7 @@ bool GameModeExplore::ForwardMessageToParty(void *message)
 // FUNCTION: 0x0070BA30
 void GameModeExplore::BeginTargeting(int ability, int caster, int item)
 {
-    if (((Stub *)((char *)g_ClientOptions + 0x614))->GetByte_0xC())
+    if (g_ClientOptions->debugOptions.enableController.Get())
     {
         DisplayGuiStatus(g_clientExoApp->guiSystem, L"Target Required", 0xff1493);
         return;
