@@ -2,6 +2,7 @@
 
 // From src/ThirdParty_PhysX/0x008D63E0_NXU_TiXmlBase_PutString.cpp
 #include <string.h>
+#include <ctype.h>
 
 int FUN_004B5940(char *buf, unsigned size, const char *fmt, ...);
 
@@ -13,6 +14,26 @@ static __forceinline void AppendCharacter(NXU::TiXmlString *str, char c)
 // From src/ThirdParty_PhysX/0x008DE5A0_NXU_TiXmlBase_ReadName.cpp
 int FUN_004B7120(int c, int encoding);
 int FUN_004B7140(int c, int encoding);
+
+// The ASCII/UTF-8 character tests the name reader uses: the C library's test for a
+// byte below 0x7f, true for every other byte.
+// FUNCTION: 0x004B7120
+int FUN_004B7120(int c, int)
+{
+    unsigned char byte = (unsigned char)c;
+    if (byte < 0x7f)
+        return isalpha(byte);
+    return 1;
+}
+
+// FUNCTION: 0x004B7140
+int FUN_004B7140(int c, int)
+{
+    unsigned char byte = (unsigned char)c;
+    if (byte < 0x7f)
+        return isalnum(byte);
+    return 1;
+}
 
 // FUNCTION: 0x008DE5A0
 const char *NXU::TiXmlBase::ReadName(const char *p, NXU::TiXmlString *name, int encoding)

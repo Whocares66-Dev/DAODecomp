@@ -49,8 +49,7 @@ void ObjectNodeMeshBlueprint::AttachToObject(void *owner, void *node)
     if (object->lightState == 0)
     {
         GraphicsStructuresManager *manager = GraphicsStructuresManager::Get();
-        Renderer::LightStatePool *pool = reinterpret_cast<Renderer::LightStatePool *>(manager);
-        mesh->lightState1BC = pool->AcquireConstructed();
+        mesh->lightState1BC = manager->AcquireLightState();
         return;
     }
     mesh->lightState1BC = object->lightState;

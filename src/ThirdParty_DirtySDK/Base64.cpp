@@ -11,7 +11,7 @@ namespace DirtySDK
 {
 extern const signed char DAT_00AE5F10[80];
 
-int __cdecl FUN_008E5E6E(char *buffer, size_t count, const char *format, va_list args);
+extern "C" int __cdecl _vsnprintf(char *buffer, size_t count, const char *format, va_list args);
 
 extern const int DAT_00ae6858[2][12];
 } // namespace DirtySDK

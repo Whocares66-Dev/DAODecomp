@@ -28,7 +28,6 @@ extern const unsigned char DAT_00AF0460;
 extern const unsigned int DAT_00AF0444;
 extern const unsigned int DAT_00AF0458;
 
-int FUN_0090916c();
 void *__cdecl GetReverbChannelGroup(unsigned int index);
 void __cdecl ReleaseAudioCategoryTable();
 bool __cdecl SetReverbChannelGroupPreset(int index, const ECBase::ECString &name, float unused, float time);
@@ -233,9 +232,9 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetCPUUsage(float *dsp, float *strea
 }
 
 // FUNCTION: 0x005BE780
-int EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats()
+int EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats(int *currentAlloced, int *maxAlloced)
 {
-    return FUN_0090916c();
+    return FMOD_Memory_GetStats(currentAlloced, maxAlloced);
 }
 
 // FUNCTION: 0x005BE790
@@ -842,7 +841,7 @@ EclipsePrivate::CMusicThemeContent_FMOD *EclipsePrivate::CContentRenderer::Creat
     return 0;
 }
 
-int EclipsePrivate::CContentRenderer::GetMemoryStats()
+int EclipsePrivate::CContentRenderer::GetMemoryStats(int *, int *)
 {
     return 0;
 }

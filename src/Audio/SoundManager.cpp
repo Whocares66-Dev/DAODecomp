@@ -222,8 +222,7 @@ void SoundManager::GetMemoryStats(int *current, int *maximum)
         }
         return;
     }
-    typedef void(__thiscall * MemoryStatsMethod)(EclipsePrivate::CContentRenderer *, int *, int *);
-    reinterpret_cast<MemoryStatsMethod>((*reinterpret_cast<void ***>(renderer))[19])(renderer, current, maximum);
+    renderer->GetMemoryStats(current, maximum);
 }
 
 // From src/Audio/0x005B5F00_SoundManager_StopEvent.cpp

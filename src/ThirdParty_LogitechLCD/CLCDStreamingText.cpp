@@ -1,0 +1,67 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /EHa /Gy /GF /MT /GR
+#include "CLCDStreamingText.h"
+#include <string.h>
+#include <wchar.h>
+
+// FUNCTION: 0x00899ED0
+void CLCDStreamingText::SetFontPointSize(int nSize)
+{
+    LOGFONTW lf;
+    memset(&lf, 0, sizeof(lf));
+    GetObjectW(m_hFont, sizeof(lf), &lf);
+    DeleteObject(m_hFont);
+    m_hFont = 0;
+    lf.lfHeight = -MulDiv(nSize, 96, 72);
+    m_hFont = CreateFontIndirectW(&lf);
+}
+
+// FUNCTION: 0x00899F60
+void CLCDStreamingText::SetFontWeight(int nWeight)
+{
+    LOGFONTW lf;
+    memset(&lf, 0, sizeof(lf));
+    GetObjectW(m_hFont, sizeof(lf), &lf);
+    DeleteObject(m_hFont);
+    m_hFont = 0;
+    lf.lfWeight = nWeight;
+    m_hFont = CreateFontIndirectW(&lf);
+}
+
+// FUNCTION: 0x0089A700
+void CLCDStreamingText::SetText(const wchar_t *text)
+{
+    if (text && wcscmp(this->text.c_str(), text) != 0)
+    {
+        this->text.assign(text, wcslen(text));
+        needsTextBoxRecalc = 1;
+        ResetUpdate();
+    }
+}
+
+// Recreates the font with a replacement face name.
+// FUNCTION: 0x00899E40
+void CLCDStreamingText::SetFontFaceName(const wchar_t *name)
+{
+    if (name)
+    {
+        LOGFONTW lf;
+        memset(&lf, 0, sizeof(lf));
+        GetObjectW(m_hFont, sizeof(lf), &lf);
+        DeleteObject(m_hFont);
+        m_hFont = 0;
+        wcsncpy_s(lf.lfFaceName, 32, name, 32);
+        m_hFont = CreateFontIndirectW(&lf);
+    }
+}
+
+// FUNCTION: 0x00899FE0
+void CLCDStreamingText::SetTextAlignment(int alignment)
+{
+    textAlignment = alignment;
+}
+
+// FUNCTION: 0x00899FF0
+void CLCDStreamingText::SetScrollDelay(int delayMs)
+{
+    scrollDelayMs = delayMs;
+}
