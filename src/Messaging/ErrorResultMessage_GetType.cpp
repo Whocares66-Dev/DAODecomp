@@ -1,16 +1,16 @@
+// The original translation unit of the object 0x0061A860..0x0061A9C0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ErrorResultMessage.h"
 #include "ECBase/ECString.h"
 #include "VC8StringOperations.h"
 
 Messages::ClassInfo ErrorResultMessage::s_classInfo = {-1, 0};
+
 unsigned int ErrorResultMessage::GetType::s_guard;
 
-// From src/Messaging/0x00619670_ErrorResultMessage_Create.cpp
-// FUNCTION: 0x00619670
-void *ErrorResultMessage::Create()
-{
-    return new ErrorResultMessage();
-}
+#include "SetForwardingIdMessage.h"
+#include "Messages/DataStream.h"
 
 // From src/Messaging/0x0061A860_ErrorResultMessage_GetType.cpp
 // FUNCTION: 0x0061A860
@@ -40,6 +40,14 @@ void ErrorResultMessage::InitType()
         GetType::s_guard = GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// FUNCTION: 0x0061A920
+void ErrorResultMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadInt32(&field_0x4);
+    input->ReadString(&text);
 }
 
 // From src/Messaging/0x0061A950_ErrorResultMessage_GetName.cpp
