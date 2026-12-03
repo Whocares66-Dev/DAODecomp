@@ -30,6 +30,11 @@ struct GobListPointer
 
 } // namespace
 
+// FUNCTION: 0x00A38B50
+AnimClip::~AnimClip()
+{
+}
+
 // FUNCTION: 0x00A38B60
 void *AnimClip::NextRotationKey(void *key)
 {

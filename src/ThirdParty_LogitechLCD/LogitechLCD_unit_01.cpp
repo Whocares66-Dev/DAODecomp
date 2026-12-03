@@ -138,32 +138,6 @@ void Graphics::MaterialParameterBlock::WriteFloatParameter(void *param, void *sr
     WriteParameter(param, src, 0);
 }
 
-#include <new>
-// The verified header omits the runtime constructor. This call interface
-// supplies its thiscall ABI without redefining std::bad_alloc.
-struct BadAllocConstructor
-{
-    void FUN_00401040(int);
-};
-int DAT_00B93078;
-__declspec(noreturn) void __stdcall _CxxThrowException(void *, void *);
-// Allocates storage for four-byte elements, checking for overflow.
-// From src/ThirdParty_LogitechLCD/0x00898B90_FUN_00898B90.cpp
-// FUNCTION: 0x00898B90
-void *__stdcall FUN_00898B90(unsigned int count)
-{
-    if (count <= 0)
-        count = 0;
-    else if (0xffffffffu / count < 4)
-    {
-        unsigned int local[3];
-        reinterpret_cast<BadAllocConstructor *>(local)->FUN_00401040(0);
-        _CxxThrowException(reinterpret_cast<std::bad_alloc *>(local), &DAT_00B93078);
-    }
-    count *= 4;
-    return ::operator new(count);
-}
-
 // Candidate for 0x00899830 FUN_00899830.
 // From src/ThirdParty_LogitechLCD/0x00899830_FUN_00899830.cpp
 // FUNCTION: 0x00899830
@@ -180,56 +154,6 @@ void __stdcall FUN_00899830(unsigned *destination, const unsigned *source)
 void CLCDStreamingText::Show(BOOL bShow)
 {
     CLCDCollection::Show(bShow);
-}
-
-#include <windows.h>
-#include <string.h>
-#include <wchar.h>
-
-// Recreates the font with a replacement face name.
-// From src/ThirdParty_LogitechLCD/0x00899E40_FUN_00899E40.cpp
-// FUNCTION: 0x00899E40
-void __fastcall FUN_00899E40(void *self, void *, const wchar_t *name)
-{
-    if (name)
-    {
-        LOGFONTW font;
-        memset(&font, 0, sizeof(font));
-        HFONT *current = (HFONT *)((char *)self + 0x98);
-        GetObjectW(*current, sizeof(font), &font);
-        DeleteObject(*current);
-        *current = 0;
-        wcsncpy_s(font.lfFaceName, 32, name, 32);
-        *current = CreateFontIndirectW(&font);
-    }
-}
-
-struct FUN_00899FE0
-{
-    char pad0[0x9c];
-    int unk9C;
-    void Set(int value);
-};
-
-// From src/ThirdParty_LogitechLCD/0x00899FE0_FUN_00899FE0.cpp
-// FUNCTION: 0x00899FE0
-void FUN_00899FE0::Set(int value)
-{
-    unk9C = value;
-}
-
-struct FUN_00899FF0_Class
-{
-    int pad00[17];
-    int unk44;
-    void FUN_00899FF0(int value);
-};
-
-// From src/ThirdParty_LogitechLCD/0x00899FF0_FUN_00899FF0.cpp
-// FUNCTION: 0x00899FF0
-void FUN_00899FF0_Class::FUN_00899FF0(int value)
-{
-    unk44 = value;
 }
 
 #include <new>
