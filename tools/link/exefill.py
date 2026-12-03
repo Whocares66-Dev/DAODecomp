@@ -723,6 +723,15 @@ class Plan:
                     anc = self.name_anchor(n)
                     if anc:
                         break
+            if not anc and r['kind'] == 'initializer / atexit':
+                # a dynamic initializer is a static COMDAT function (selection any) every unit that needs it carries: the
+                # linker keeps the copy of the first object on its command line, so that one defines the exe's address
+                defs = self.static_def.get(r['names'][0], [])
+                infos = [self.index[s]['sections'].get(k) for s, k, v in defs]
+                if defs and all(i and i[1] & SCN_COMDAT and i[3] == 2 and not i[4] for i in infos):
+                    order = {s: i for i, s in enumerate(self.ctx['srcs'])}
+                    anc = ('alias',) + tuple(min(defs, key=lambda d: order.get(d[0], 1 << 30)))
+                    self.stats['code pairs: initializer COMDATs named in the first copy'] += 1
             if not anc:
                 self.stats['code pairs: no nameable definition'] += 1
                 continue
