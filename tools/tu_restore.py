@@ -43,6 +43,7 @@ import argparse
 import bisect
 import collections
 import json
+import os
 import re
 import subprocess
 import sys
@@ -524,6 +525,8 @@ def load_objects():
 
 
 def engine(f):
+    if os.environ.get('TU_THIRDPARTY'):
+        return f.split('/')[1] in os.environ['TU_THIRDPARTY'].split(',')
     return not f.split('/')[1].startswith('ThirdParty_')
 
 
