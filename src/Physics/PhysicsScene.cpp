@@ -581,7 +581,7 @@ void Physics::PhysicsScene::AddRadialImpulse(const float *position, float magnit
 // FUNCTION: 0x00822B10
 void Physics::PhysicsScene::LoadEnvStatPhys(Gff4::StructReader *in)
 {
-    if (((Stub *)&g_ClientOptions->debugOptions.useOptimizedPhysics)->GetByte_0xC())
+    if (g_ClientOptions->debugOptions.useOptimizedPhysics.Get())
     {
         struct ListRef
         {

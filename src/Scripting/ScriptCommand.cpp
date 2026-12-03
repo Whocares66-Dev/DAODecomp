@@ -8785,7 +8785,7 @@ int ScriptCommand::TOGGLEGAMEPAUSE(int, int)
     if (r == 0)
     {
         CClientExoApp *app = g_clientExoApp;
-        app->SetPaused(((Stub *)&app->pausedFlag)->GetByte_0xC() == 0, r);
+        app->SetPaused(app->pausedFlag.Get() == 0, r);
         return 0;
     }
     if (flag != 0)

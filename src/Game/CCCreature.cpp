@@ -2798,7 +2798,7 @@ void CCCreature::ResetStealthCheckCountdown(int otherId, bool force)
     if (force || stealthCheckCountdown <= 0)
     {
         CCParty *party = GetParty();
-        int b = reinterpret_cast<Stub *>(&isInParty)->GetByte_0xC();
+        int b = isInParty.Get();
         int in = party->IsInParty(otherId);
         if (b != 0)
         {

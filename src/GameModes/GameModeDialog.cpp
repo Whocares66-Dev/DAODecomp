@@ -885,7 +885,7 @@ void GameModeDialog::DeactivateHostiles()
         if (obj != 0 && obj->GetCreature() != 0 && obj->GetCreature()->IsDead() == 0)
         {
             CCCreature *creature = obj->GetCreature();
-            if (((Stub *)&creature->isHostile)->GetByte_0xC() && (unsigned char)obj->IsActive())
+            if (creature->isHostile.Get() && (unsigned char)obj->IsActive())
             {
                 obj->SetActive(false);
                 deactivatedHostiles.push_back(obj->CGameObject_data.Get());
