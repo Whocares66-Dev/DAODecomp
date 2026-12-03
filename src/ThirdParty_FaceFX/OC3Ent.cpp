@@ -6,20 +6,20 @@ namespace OC3Ent
 namespace Face
 {
 // FUNCTION: 0x00A09FF0
-bool __cdecl FxLoadFromMemory(FxObject *object, unsigned size, unsigned *data, int callback, float interval)
+unsigned char __cdecl FxLoadFromMemory(FxObject *object, void *data, int size, void (*callback)(float), float interval)
 {
-    if (size)
+    if (data)
     {
-        FxArchive archive(FxArchiveStoreMemoryNoCopy::FUN_00A1C490(size, data), 0, 0);
+        FxArchive archive(FxArchiveStoreMemoryNoCopy::Create(data, static_cast<unsigned int>(size)), 0, 0);
         archive.Open();
         if (archive.active)
         {
-            archive.FUN_00A0DE80(reinterpret_cast<void (*)(float)>(callback), interval);
+            archive.SetProgressCallback(callback, interval);
             object->Serialize(archive);
-            return true;
+            return 1;
         }
     }
-    return false;
+    return 0;
 }
 } // namespace Face
 } // namespace OC3Ent

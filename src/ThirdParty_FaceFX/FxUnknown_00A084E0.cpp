@@ -21,7 +21,7 @@ static __forceinline void InitializePool(FxUnknown_00A084E0 &pool, unsigned int 
 {
     pool.stride = stride;
     pool.count = count;
-    pool.head = static_cast<FxUnknown_00A08540 *>(gAllocationPolicy.unk08(sizeof(FxUnknown_00A08540)));
+    pool.head = static_cast<FxUnknown_00A08540 *>(gAllocationPolicy.userAllocate(sizeof(FxUnknown_00A08540)));
     pool.head->next = 0;
     pool.head->Initialize(pool.stride, pool.count);
 }
@@ -49,7 +49,7 @@ static __forceinline void *AllocateFromPool(FxUnknown_00A084E0 &pool)
         last = p;
         p = p->next;
     }
-    p = (FxUnknown_00A08540 *)gAllocationPolicy.unk08(16);
+    p = (FxUnknown_00A08540 *)gAllocationPolicy.userAllocate(16);
     p->next = 0;
     last->next = p;
     p->Initialize(pool.stride, pool.count);
@@ -79,14 +79,14 @@ void FxUnknown_00A084E0::Clear()
     FxUnknown_00A08540 *node = head;
     while (node)
     {
-        gAllocationPolicy.unk10(node->data, node->size);
+        gAllocationPolicy.userFree(node->data, node->size);
         node->data = 0;
         node->size = 0;
         node->first = 0;
         node->freeCount = 0;
         FxUnknown_00A08540 *old = node;
         node = node->next;
-        gAllocationPolicy.unk10(old, 16);
+        gAllocationPolicy.userFree(old, 16);
     }
     head = 0;
     stride = 0;
@@ -97,7 +97,7 @@ void FxUnknown_00A084E0::Clear()
 void FxUnknown_00A08540::Initialize(unsigned int stride, unsigned char count)
 {
     size = count * stride;
-    data = static_cast<unsigned char *>(gAllocationPolicy.unk08(size));
+    data = static_cast<unsigned char *>(gAllocationPolicy.userAllocate(size));
     first = 0;
     freeCount = count;
     LinkFreeElements(data, stride, count);
@@ -106,7 +106,7 @@ void FxUnknown_00A08540::Initialize(unsigned int stride, unsigned char count)
 // FUNCTION: 0x00A08590
 void FUN_00A08590()
 {
-    if (gAllocationPolicy.unk04)
+    if (gAllocationPolicy.useMemoryPools)
     {
         FxUnknown_00A084E0 *pool = gMemoryPools;
         for (int i = 16; i != 0; --i)
@@ -122,7 +122,7 @@ void __cdecl FxFree(void *p, unsigned size)
 {
     if (p)
     {
-        if (gAllocationPolicy.unk04)
+        if (gAllocationPolicy.useMemoryPools)
         {
             unsigned i;
             i = 0;
@@ -154,7 +154,7 @@ void __cdecl FxFree(void *p, unsigned size)
         }
         }
     fallback:
-        gAllocationPolicy.unk10(p, size);
+        gAllocationPolicy.userFree(p, size);
     }
 }
 
@@ -163,26 +163,26 @@ void FUN_00A08650(const FxMemoryAllocationPolicy *policy)
 {
     if (policy != &gAllocationPolicy)
     {
-        gAllocationPolicy.unk00 = policy->unk00;
-        gAllocationPolicy.unk04 = policy->unk04;
-        gAllocationPolicy.unk08 = policy->unk08;
-        gAllocationPolicy.unk0C = policy->unk0C;
-        gAllocationPolicy.unk10 = policy->unk10;
+        gAllocationPolicy.allocationType = policy->allocationType;
+        gAllocationPolicy.useMemoryPools = policy->useMemoryPools;
+        gAllocationPolicy.userAllocate = policy->userAllocate;
+        gAllocationPolicy.userAllocateDebug = policy->userAllocateDebug;
+        gAllocationPolicy.userFree = policy->userFree;
     }
-    switch (gAllocationPolicy.unk00)
+    switch (gAllocationPolicy.allocationType)
     {
     case 0:
-        gAllocationPolicy.unk08 = FUN_00A084B0;
-        gAllocationPolicy.unk0C = FUN_00A084C0;
-        gAllocationPolicy.unk10 = FUN_00A084D0;
+        gAllocationPolicy.userAllocate = FUN_00A084B0;
+        gAllocationPolicy.userAllocateDebug = FUN_00A084C0;
+        gAllocationPolicy.userFree = FUN_00A084D0;
         break;
     case 1:
-        gAllocationPolicy.unk08 = FUN_00A084A0;
-        gAllocationPolicy.unk0C = FUN_0041CDD0;
-        gAllocationPolicy.unk10 = FUN_0041CDE0;
+        gAllocationPolicy.userAllocate = FUN_00A084A0;
+        gAllocationPolicy.userAllocateDebug = FUN_0041CDD0;
+        gAllocationPolicy.userFree = FUN_0041CDE0;
         break;
     }
-    if (gAllocationPolicy.unk04)
+    if (gAllocationPolicy.useMemoryPools)
     {
         InitializePool(gMemoryPools[0], 8, 255);
         InitializePool(gMemoryPools[1], 16, 255);
@@ -206,7 +206,7 @@ void FUN_00A08650(const FxMemoryAllocationPolicy *policy)
 // FUNCTION: 0x00A08AC0
 void *__cdecl FxAlloc(unsigned int size)
 {
-    if (gAllocationPolicy.unk04)
+    if (gAllocationPolicy.useMemoryPools)
     {
         for (unsigned int i = 0; i < 16; ++i)
         {
@@ -216,7 +216,7 @@ void *__cdecl FxAlloc(unsigned int size)
             }
         }
     }
-    return gAllocationPolicy.unk08(size);
+    return gAllocationPolicy.userAllocate(size);
 }
 
 } // namespace Face

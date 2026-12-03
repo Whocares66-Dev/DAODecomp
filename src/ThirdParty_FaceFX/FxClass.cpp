@@ -58,7 +58,7 @@ unsigned short FxClass::GetCurrentVersion() const
 }
 
 // FUNCTION: 0x00A0DB90
-FxObject *FxClass::FUN_00A0DB90() const
+FxObject *FxClass::ConstructObject() const
 {
     if (constructObject)
         return constructObject();
@@ -66,7 +66,7 @@ FxObject *FxClass::FUN_00A0DB90() const
 }
 
 // FUNCTION: 0x00A0DBA0
-bool FxClass::FUN_00A0DBA0(const FxClass *ancestor) const
+bool FxClass::IsKindOf(const FxClass *ancestor) const
 {
     const FxClass *type = this;
     while (type)

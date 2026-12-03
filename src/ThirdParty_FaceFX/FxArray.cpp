@@ -250,10 +250,10 @@ template <> FxArchive &FxArray<FxAnimGroup>::Serialize(FxArchive &arc)
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
         unsigned int version = 0;
-        arc.FUN_00A0E2E0(reinterpret_cast<unsigned short &>(version));
+        arc.operator<<(reinterpret_cast<unsigned short &>(version));
     }
     unsigned int length = count;
-    arc.FUN_00A0E350(length);
+    arc.operator<<(length);
     bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
     if (saving)
     {
@@ -388,8 +388,8 @@ template <> void FxArray<FxAnim::NamedValue>::Clear()
 
 static __forceinline void SerializeBoneWeight(FxArchive &archive, FxAnim::NamedValue &bone)
 {
-    archive.FUN_00A0F520("FxAnimBoneWeight", 1, 0);
-    (archive << bone.name).FUN_00A0E3C0(bone.value);
+    archive.SerializeClassVersion("FxAnimBoneWeight", 1, 0);
+    (archive << bone.name).operator<<(bone.value);
 }
 
 // FUNCTION: 0x00A0CE00
@@ -398,10 +398,10 @@ template <> FxArchive &FxArray<FxAnim::NamedValue>::Serialize(FxArchive &archive
     if (archive.GetArchiveVersion() < 1700 && archive.IsLoading())
     {
         unsigned int version = 0;
-        archive.FUN_00A0E2E0(reinterpret_cast<unsigned short &>(version));
+        archive.operator<<(reinterpret_cast<unsigned short &>(version));
     }
     unsigned int length = count;
-    archive.FUN_00A0E350(length);
+    archive.operator<<(length);
     bool saving = archive.mode == 4 || archive.mode == 2 || archive.mode == 3;
     if (saving)
     {
@@ -464,10 +464,10 @@ template <> FxArchive &FxArray<FxAnim>::Serialize(FxArchive &arc)
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
         unsigned int version = 0;
-        arc.FUN_00A0E2E0(reinterpret_cast<unsigned short &>(version));
+        arc.operator<<(reinterpret_cast<unsigned short &>(version));
     }
     unsigned int length = count;
-    arc.FUN_00A0E350(length);
+    arc.operator<<(length);
     bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
     if (saving)
     {
@@ -745,10 +745,10 @@ template <> FxArchive &FxArray<unsigned int>::Serialize(FxArchive &input)
     if (archive->GetArchiveVersion() < 1700 && archive->IsLoading())
     {
         unsigned version = 0;
-        archive->FUN_00A0E2E0(reinterpret_cast<unsigned short &>(version));
+        archive->operator<<(reinterpret_cast<unsigned short &>(version));
     }
     unsigned length = count;
-    archive->FUN_00A0E350(length);
+    archive->operator<<(length);
     if (archive->mode == 4)
         goto save;
     if (archive->mode == 2)
@@ -756,12 +756,12 @@ template <> FxArchive &FxArray<unsigned int>::Serialize(FxArchive &input)
     if (archive->mode == 3)
     {
     save:
-        archive->FUN_00A0C900(data, length);
+        archive->SerializePODArray(data, length);
         return input;
     }
     {
         FxArray pending(length);
-        archive->FUN_00A0C900(pending.data, length);
+        archive->SerializePODArray(pending.data, length);
         FxSwap(data, pending.data);
         FxSwap(capacity, pending.capacity);
         count = length;
@@ -798,10 +798,10 @@ template <> FxArchive &FxArray<FxBone>::Serialize(FxArchive &arc)
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
         unsigned int version = 0;
-        arc.FUN_00A0E2E0(reinterpret_cast<unsigned short &>(version));
+        arc.operator<<(reinterpret_cast<unsigned short &>(version));
     }
     unsigned int length = count;
-    arc.FUN_00A0E350(length);
+    arc.operator<<(length);
     bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
     if (saving)
     {
@@ -894,10 +894,10 @@ template <> FxArchive &FxArray<FxFaceGraphNode *>::Serialize(FxArchive &archive)
     if (archive.GetArchiveVersion() < 1700 && archive.IsLoading())
     {
         unsigned version = 0;
-        archive.FUN_00A0E2E0(reinterpret_cast<unsigned short &>(version));
+        archive.operator<<(reinterpret_cast<unsigned short &>(version));
     }
     unsigned length = count;
-    archive.FUN_00A0E350(length);
+    archive.operator<<(length);
     if (!WriteNodes(*this, archive, length))
     {
         unsigned initial = length;
@@ -1047,11 +1047,11 @@ template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
     if (ar->GetArchiveVersion() < 1700 && ar->IsLoading())
     {
         local.version = 0;
-        ar->FUN_00A0E2E0(local.archiveVersion);
+        ar->operator<<(local.archiveVersion);
     }
 
     unsigned length = count;
-    ar->FUN_00A0E350(length);
+    ar->operator<<(length);
     unsigned offset = 0;
     if (ar->IsSaving())
     {
@@ -1059,7 +1059,7 @@ template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
         {
             FxMasterBonePose *pose = data + offset;
             FxBone *bone = &pose->bone;
-            FxArchive &stream = ar->FUN_00A0E350(pose->index);
+            FxArchive &stream = ar->operator<<(pose->index);
             bone->Serialize(stream);
         }
         return *ar;
@@ -1074,7 +1074,7 @@ template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
             for (unsigned i = 0; i < length; ++i, ++pose)
             {
                 FUN_00A186E0(pose);
-                FxArchive &stream = ar->FUN_00A0E350(pose->index);
+                FxArchive &stream = ar->operator<<(pose->index);
                 pose->bone.Serialize(stream);
             }
             allocated = local.capacity;
@@ -1175,10 +1175,10 @@ template <> FxArchive &FxArray<FxMasterBoneListEntry>::Serialize(FxArchive &arch
     if (archive.GetArchiveVersion() < 0x6a4 && archive.IsLoading())
     {
         unsigned short version = 0;
-        archive.FUN_00A0E2E0(version);
+        archive.operator<<(version);
     }
     unsigned int length = count;
-    archive.FUN_00A0E350(length);
+    archive.operator<<(length);
     bool saving = archive.mode == 4 || archive.mode == 2 || archive.mode == 3;
     if (saving)
     {
@@ -1254,10 +1254,10 @@ template <> FxArchive &FxArray<FxCompiledFaceGraphLink>::Serialize(FxArchive &ar
     if (archive.GetArchiveVersion() < 1700 && archive.IsLoading())
     {
         unsigned int version = 0;
-        archive.FUN_00A0E2E0(reinterpret_cast<unsigned short &>(version));
+        archive.operator<<(reinterpret_cast<unsigned short &>(version));
     }
     unsigned int length = count;
-    archive.FUN_00A0E350(length);
+    archive.operator<<(length);
     bool saving = archive.mode == 4 || archive.mode == 2 || archive.mode == 3;
     if (saving)
     {
@@ -1372,10 +1372,10 @@ template <> FxArchive &FxArray<FxCompiledFaceGraphNode>::Serialize(FxArchive &ar
     if (ar.GetArchiveVersion() < 1700 && (ar.mode == 0 || ar.mode == 1))
     {
         unsigned version = 0;
-        ar.FUN_00A0E2E0(reinterpret_cast<unsigned short &>(version));
+        ar.operator<<(reinterpret_cast<unsigned short &>(version));
     }
     unsigned length = count;
-    ar.FUN_00A0E350(length);
+    ar.operator<<(length);
     bool saving = ar.mode == 4 || ar.mode == 2 || ar.mode == 3;
     if (saving)
     {

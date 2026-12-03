@@ -17,7 +17,7 @@ FxClass *CreateFxEmotionsWeightNodeClass();
 void FxEmotionsWeightNode::Serialize(FxArchive &arc)
 {
     FxGenericTargetNode::Serialize(arc);
-    arc.FUN_00A0F520("FxEmotionsWeightNode", 0, 0);
+    arc.SerializeClassVersion("FxEmotionsWeightNode", 0, 0);
 }
 
 // FUNCTION: 0x00A18100
@@ -29,22 +29,22 @@ FxEmotionsWeightNode::FxEmotionsWeightNode()
         FxName name("Mesh node name");
         mesh.SetName(name);
     }
-    mesh.FUN_00A13350(FxString("FaceM1", -1));
-    FUN_00A14770(mesh);
+    mesh.SetStringProperty(FxString("FaceM1", -1));
+    AddUserProperty(mesh);
     FxFaceGraphNodeUserProperty material(3);
     {
         FxName name("Material parameter name");
         material.SetName(name);
     }
-    material.FUN_00A13350(FxString("mml_fEmotionsMapWeight", -1));
-    FUN_00A14770(material);
+    material.SetStringProperty(FxString("mml_fEmotionsMapWeight", -1));
+    AddUserProperty(material);
     FxFaceGraphNodeUserProperty index(0);
     {
         FxName name("Material parameter index");
         index.SetName(name);
     }
-    index.FUN_00A132F0(-1);
-    FUN_00A14770(index);
+    index.SetIntegerProperty(-1);
+    AddUserProperty(index);
 }
 
 // FUNCTION: 0x00A18320

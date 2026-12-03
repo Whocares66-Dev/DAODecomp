@@ -58,8 +58,8 @@ class FxActorInstance : public FxNamedObject
     }
 
     FxActor *actor;                        // +0x08
-    bool unk0C;                            // +0x0C
-    bool unk0D;                            // +0x0D
+    bool hasCurrentTimeNodes;              // +0x0C
+    bool forceTick;                        // +0x0D
     FxActorInstancePlaybackState playback; // +0x10
 
     // Preserve direct reads in the facial animation player while the state is
@@ -75,7 +75,7 @@ class FxActorInstance : public FxNamedObject
     __declspec(property(get = GetPlaybackState)) int state;
     __declspec(property(get = GetPlaybackAnimation)) FxAnim *anim;
     FxArray<FxChannelNodeState> channels; // +0x38
-    bool unk44;                           // +0x44 constructor 0x00A0C6C0 stores byte 0 at 0x00A0C720;
+    bool isNoWorkFrame;                   // +0x44 constructor 0x00A0C6C0 stores byte 0 at 0x00A0C720;
                                           // passed by address to Update in Tick 0x00A0BAF0
     char pad_0045[3];                     // the allocation pushes 0x48 (trace of the constructor's
                                           // callers)

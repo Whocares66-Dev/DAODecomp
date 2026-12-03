@@ -51,7 +51,7 @@ void FxNamedObject::SetName(const FxName &value)
 void FxNamedObject::Serialize(FxArchive &arc)
 {
     FxObject::Serialize(arc);
-    arc.FUN_00A0F520("FxNamedObject", 0, 0);
+    arc.SerializeClassVersion("FxNamedObject", 0, 0);
     arc << name;
 }
 

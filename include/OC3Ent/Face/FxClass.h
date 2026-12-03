@@ -30,13 +30,13 @@ class FxClass
         FxFree(p, size);
     }
     FxClass(const char *name, unsigned short version, FxClass *base, unsigned int size,
-            FxObject *(*constructObject)());          // 0x00A0DC40
-    const FxName &GetName() const;                    // 0x0079AF30
-    unsigned short GetCurrentVersion() const;         // 0x00A0DB80
-    FxObject *FUN_00A0DB90() const;                   // 0x00A0DB90
-    bool IsSameType(const FxClass *other) const;      // 0x00A0DC30
-    bool FUN_00A0DBA0(const FxClass *ancestor) const; // 0x00A0DBA0
-    unsigned int GetSize() const;                     // 0x0041F050
+            FxObject *(*constructObject)());      // 0x00A0DC40
+    const FxName &GetName() const;                // 0x0079AF30
+    unsigned short GetCurrentVersion() const;     // 0x00A0DB80
+    FxObject *ConstructObject() const;            // 0x00A0DB90
+    bool IsSameType(const FxClass *other) const;  // 0x00A0DC30
+    bool IsKindOf(const FxClass *ancestor) const; // 0x00A0DBA0
+    unsigned int GetSize() const;                 // 0x0041F050
 
     FxName name;                    // +0x00
     unsigned short version;         // +0x04

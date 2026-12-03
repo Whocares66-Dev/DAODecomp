@@ -22,7 +22,7 @@ class FxFaceGraphNode;
 class FxFaceGraphNodeLink : public FxObject, public FxDataContainer
 {
   public:
-    void FUN_00A12EB0(FxFaceGraphNode *node);         // 0x00A12EB0
+    void SetNode(FxFaceGraphNode *node);              // 0x00A12EB0
     virtual void Serialize(FxArchive &arc);           // 0x00A13080
     virtual FxClass *vf00();                          // 0x00A132B0
     virtual void vf04();                              // 0x00A132D0
@@ -30,11 +30,11 @@ class FxFaceGraphNodeLink : public FxObject, public FxDataContainer
     FxFaceGraphNodeLink(const FxFaceGraphNodeLink &); // 0x00A12F50
     virtual ~FxFaceGraphNodeLink();                   // 0x00A12FF0 (body), deleting 0x00A13190
 
-    FxName nameA;          // +0x8 an FxName
-    FxFaceGraphNode *unkC; // +0xC
-    FxName nameB;          // +0x10 an FxName
-    unsigned int unk14;    // +0x14
-    FxArray<float> list;   // +0x18 (data, capacity, count); 4-byte elements
+    FxName nameA;            // +0x8 an FxName
+    FxFaceGraphNode *node;   // +0xC
+    FxName nameB;            // +0x10 an FxName
+    unsigned int linkFnType; // +0x14
+    FxArray<float> list;     // +0x18 (data, capacity, count); 4-byte elements
 };
 } // namespace Face
 } // namespace OC3Ent

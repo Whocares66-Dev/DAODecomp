@@ -92,9 +92,9 @@ class FxActor : public FxNamedObject
 
     static FxActor *FindActor(const FxName &name);            // 0x00A0A6B0
     static bool AddActor(FxActor *actor);                     // 0x00A0A760
-    void FUN_00A0ABB0(FxActorInstance *instance);             // 0x00A0ABB0
-    void FUN_00A0AC30(FxActorInstance *instance);             // 0x00A0AC30
-    void FUN_00A0A600();                                      // 0x00A0A600
+    void AddInstance(FxActorInstance *instance);              // 0x00A0ABB0
+    void RemoveInstance(FxActorInstance *instance);           // 0x00A0AC30
+    void CompileFaceGraph();                                  // 0x00A0A600
     bool MountAnimSet(const FxAnimSet &animSet, int *result); // 0x00A0A930
     // Inlined into MountAnimSet 0x00A0A930 (defined in its source file).
     unsigned int FindAnimGroupIndex(const FxName &name, unsigned int numGroups);

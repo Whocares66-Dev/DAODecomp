@@ -75,10 +75,10 @@ template <> FxArchive &FxArray<FxAnimCurve::Key>::Serialize(FxArchive &arc)
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
         unsigned int version = 0;
-        arc.FUN_00A0E2E0(reinterpret_cast<unsigned short &>(version));
+        arc.operator<<(reinterpret_cast<unsigned short &>(version));
     }
     unsigned int length = count;
-    arc.FUN_00A0E350(length);
+    arc.operator<<(length);
     bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
     if (saving)
     {
@@ -111,7 +111,8 @@ template <> FxArchive &FxArray<FxAnimCurve::Key>::Serialize(FxArchive &arc)
 
 // FUNCTION: 0x00A16ED0
 FxAnimCurve::FxAnimCurve(const FxAnimCurve &other)
-    : FxNamedObject(other), FxDataContainer(other), keys(other.keys), pad_0018(-1), unk1C(other.unk1C)
+    : FxNamedObject(other), FxDataContainer(other), keys(other.keys), cachedKeyIndex(-1),
+      interpolationType(other.interpolationType)
 {
 }
 
@@ -121,7 +122,7 @@ FxAnimCurve::~FxAnimCurve()
 }
 
 // FUNCTION: 0x00A170D0
-FxAnimCurve::FxAnimCurve() : pad_0018(-1), unk1C(0)
+FxAnimCurve::FxAnimCurve() : cachedKeyIndex(-1), interpolationType(0)
 {
 }
 
@@ -131,10 +132,10 @@ FxAnimCurve::FxAnimCurve() : pad_0018(-1), unk1C(0)
 void FxAnimCurve::Serialize(FxArchive &arc)
 {
     FxNamedObject::Serialize(arc);
-    unsigned short version = arc.FUN_00A0F520("FxAnimCurve", 0, 0);
-    unsigned int mode = unk1C;
-    arc.FUN_00A0E350(mode);
-    unk1C = mode;
+    unsigned short version = arc.SerializeClassVersion("FxAnimCurve", 0, 0);
+    unsigned int mode = interpolationType;
+    arc.operator<<(mode);
+    interpolationType = mode;
     if (arc.IsLoading() && version < 1)
         keys.Serialize(arc);
 }
@@ -175,7 +176,7 @@ void FxAnimCurve::vf04()
 FxAnimCurve::Key::Key(float position, float v, float in, float out)
 {
     time = position;
-    unk10 = 0;
+    userData = 0;
     value = v;
     inSlope = in;
     outSlope = out;
@@ -183,7 +184,7 @@ FxAnimCurve::Key::Key(float position, float v, float in, float out)
 
 // FUNCTION: 0x00A1C5C0
 FxAnimCurve::Key::Key(const Key &other)
-    : time(other.time), value(other.value), inSlope(other.inSlope), outSlope(other.outSlope), unk10(other.unk10)
+    : time(other.time), value(other.value), inSlope(other.inSlope), outSlope(other.outSlope), userData(other.userData)
 {
 }
 
@@ -196,7 +197,7 @@ FxAnimCurve::Key &FxAnimCurve::Key::operator=(const Key &other)
         value = other.value;
         inSlope = other.inSlope;
         outSlope = other.outSlope;
-        unk10 = other.unk10;
+        userData = other.userData;
     }
     return *this;
 }

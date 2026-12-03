@@ -38,7 +38,7 @@ static __forceinline void ReleaseName(FxRefString **&entry)
 {
     FxRefString *value = *entry;
     FxRefString *key = value;
-    if (value && value->unk4 == 1)
+    if (value && value->referenceCount == 1)
     {
         FxString &text = value->string;
         if (!text.buf.data)
@@ -56,7 +56,7 @@ static __forceinline void ReleaseName(FxRefString **&entry)
         g_fxNameList->RemoveAll(key);
         entry = 0;
     }
-    if (--value->unk4 == 0)
+    if (--value->referenceCount == 0)
     {
         unsigned int size = value->vf00()->GetSize();
         value->~FxRefString();
@@ -70,14 +70,14 @@ FxName::FxName()
     entry = 0;
     entry = NullName.entry;
     if (entry)
-        ++(*entry)->unk4;
+        ++(*entry)->referenceCount;
 }
 
 // FUNCTION: 0x00A08BC0
 FxName::FxName(const FxName &other) : entry(other.entry)
 {
     if (entry)
-        ++(*entry)->unk4;
+        ++(*entry)->referenceCount;
 }
 
 // FUNCTION: 0x00A08BE0
@@ -126,7 +126,7 @@ const char *FxName::GetCString()
 }
 
 // FUNCTION: 0x00A09490
-void OC3Ent::Face::FxName::FUN_00A09490(const char *text)
+void OC3Ent::Face::FxName::SetName(const char *text)
 {
     char buffer[512];
     unsigned end = 0, i = 0;
@@ -164,7 +164,7 @@ void OC3Ent::Face::FxName::FUN_00A09490(const char *text)
         entry = &node->element;
         g_fxNameHashTable.Insert(buffer, entry);
     }
-    ++(*entry)->unk4;
+    ++(*entry)->referenceCount;
 }
 
 static __forceinline const char *TerminatedString(FxString &s)
@@ -181,13 +181,13 @@ static __forceinline const char *TerminatedString(FxString &s)
 static __forceinline void ReleaseNameKeyed(FxName *name, FxRefString *value, FxRefString *&key)
 {
     key = value;
-    if (value && value->unk4 == 1)
+    if (value && value->referenceCount == 1)
     {
         g_fxNameHashTable.Remove(TerminatedString(value->string));
         g_fxNameList->RemoveAll(key);
         name->entry = 0;
     }
-    if (--value->unk4 == 0)
+    if (--value->referenceCount == 0)
     {
         unsigned int size = value->vf00()->GetSize();
         value->~FxRefString();
@@ -212,14 +212,14 @@ FxArchive &__cdecl operator<<(FxArchive &arc, FxName &n)
         unsigned int index;
     } serial;
 
-    serial.version = archive->FUN_00A0F520("FxName", 1, 1);
+    serial.version = archive->SerializeClassVersion("FxName", 1, 1);
     if (archive->IsSaving())
     {
         FxString text;
         if (name->entry)
-            text.FUN_00A08CF0((*name->entry)->string);
-        serial.index = archive->FUN_00A0F010(&text);
-        archive->FUN_00A0E350(serial.index);
+            text.operator=((*name->entry)->string);
+        serial.index = archive->AddName(&text);
+        archive->operator<<(serial.index);
     }
     else
     {
@@ -229,15 +229,15 @@ FxArchive &__cdecl operator<<(FxArchive &arc, FxName &n)
         {
             FxString text;
             text.Serialize(archive);
-            name->FUN_00A09490(TerminatedString(text));
+            name->SetName(TerminatedString(text));
         }
         else
         {
             loaded.index = static_cast<unsigned int>(-1);
-            archive->FUN_00A0E350(loaded.index);
-            name->entry = archive->FUN_00A0E250(loaded.index);
+            archive->operator<<(loaded.index);
+            name->entry = archive->GetNameTableEntry(loaded.index);
             if (name->entry)
-                ++(*name->entry)->unk4;
+                ++(*name->entry)->referenceCount;
         }
     }
     return *archive;
@@ -247,15 +247,15 @@ FxArchive &__cdecl operator<<(FxArchive &arc, FxName &n)
 FxName::FxName(const char *text)
 {
     entry = 0;
-    FUN_00A09490(text);
+    SetName(text);
 }
 
 // FUNCTION: 0x00A09900
-FxName &FxName::FUN_00A09900(const char *text)
+FxName &FxName::operator=(const char *text)
 {
     if (entry)
         ReleaseName(entry);
-    FUN_00A09490(text);
+    SetName(text);
     return *this;
 }
 
@@ -268,7 +268,7 @@ FxName &FxName::operator=(const FxName &other)
             ReleaseName(entry);
         entry = other.entry;
         if (entry)
-            ++(*entry)->unk4;
+            ++(*entry)->referenceCount;
     }
     return *this;
 }
@@ -288,9 +288,9 @@ void FUN_00A09B50()
         g_fxNameList = static_cast<FxList<FxRefString *> *>(FxAlloc(sizeof(*g_fxNameList)));
         if (g_fxNameList)
             new (g_fxNameList) FxList<FxRefString *>;
-        FxName::NullName.FUN_00A09900("");
-        FxAnimGroup::Default.FUN_00A09900("Default");
-        FxActor::defaultActorName.FUN_00A09900("NewActor");
+        FxName::NullName.operator=("");
+        FxAnimGroup::Default.operator=("Default");
+        FxActor::defaultActorName.operator=("NewActor");
     }
 }
 

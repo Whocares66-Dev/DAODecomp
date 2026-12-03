@@ -70,7 +70,7 @@ FxClass *DAT_00C4BDC4;
 FxClass *CreateFxFaceGraphClass();
 
 // FUNCTION: 0x00A15690
-int FxFaceGraph::FUN_00A15690(FxClass *key)
+int FxFaceGraph::FindNodeTypeIndex(FxClass *key)
 {
     return FindNodeType(key);
 }
@@ -192,7 +192,7 @@ FxFaceGraph::FxFaceGraph()
 }
 
 // FUNCTION: 0x00A161B0
-void FxFaceGraph::FUN_00A161B0(bool clear)
+void FxFaceGraph::RebuildNodeGroups(bool clear)
 {
     if (clear)
     {
@@ -246,7 +246,7 @@ FxClass *CreateFxFaceGraphClass()
 }
 
 // FUNCTION: 0x00A163A0
-void FxFaceGraph::FUN_00A163A0()
+void FxFaceGraph::Clear()
 {
     unsigned int count = nodes.count;
     for (unsigned int i = 0; i < count; ++i)
@@ -308,11 +308,11 @@ void FxFaceGraph::Serialize(FxArchive &arc)
 {
     if (arc.IsLoading())
     {
-        FUN_00A163A0();
+        Clear();
     }
 
     FxObject::Serialize(arc);
-    unsigned short version = arc.FUN_00A0F520("FxFaceGraph", 0, 0);
+    unsigned short version = arc.SerializeClassVersion("FxFaceGraph", 0, 0);
     nodes.Serialize(arc);
 
     if (arc.IsLoading())
@@ -326,7 +326,7 @@ void FxFaceGraph::Serialize(FxArchive &arc)
         {
             FxFaceGraphNode *&node = nodes.data[i];
             FxFaceGraphNode *n = node;
-            hash->FUN_00A16010(n->name.GetAsString().c_str(), &node);
+            hash->Insert(n->name.GetAsString().c_str(), &node);
         }
     }
 
@@ -334,14 +334,14 @@ void FxFaceGraph::Serialize(FxArchive &arc)
     {
         unsigned int count = entries.count;
         unsigned int elementCount;
-        arc.FUN_00A0E350(count);
+        arc.operator<<(count);
         if (arc.IsSaving())
         {
             for (unsigned int i = 0; i < count; ++i)
             {
                 FxFaceGraphNodeGroup &group = entries.data[i];
                 unsigned int x = group.nodes.count;
-                arc.FUN_00A0E350(x);
+                arc.operator<<(x);
             }
         }
         else if (arc.IsLoading())
@@ -351,7 +351,7 @@ void FxFaceGraph::Serialize(FxArchive &arc)
             for (unsigned int i = 0; i < count; ++i)
             {
                 elementCount = 0;
-                arc.FUN_00A0E350(elementCount);
+                arc.operator<<(elementCount);
                 groups.PushBack(FxFaceGraphNodeGroup());
                 unsigned int num = elementCount;
                 FxFaceGraphNodeGroup &back = groups.data[groups.count - 1];
@@ -363,8 +363,8 @@ void FxFaceGraph::Serialize(FxArchive &arc)
 
     if (arc.IsLoading())
     {
-        FUN_00A15860(version < 1);
-        FUN_00A161B0(version < 1);
+        Relink(version < 1);
+        RebuildNodeGroups(version < 1);
     }
 }
 
@@ -389,7 +389,7 @@ void FxFaceGraph::vf04()
 // FUNCTION: 0x00A16710
 FxFaceGraph::~FxFaceGraph()
 {
-    FUN_00A163A0();
+    Clear();
     if (hash)
     {
         delete hash;
@@ -422,7 +422,7 @@ inline __declspec(noinline) bool FxHashTable::Find(const char *text, FxFaceGraph
 }
 
 // FUNCTION: 0x00A15860
-void FxFaceGraph::FUN_00A15860(bool clear)
+void FxFaceGraph::Relink(bool clear)
 {
     unsigned n = nodes.count;
     unsigned j = 0;
@@ -457,7 +457,7 @@ void FxFaceGraph::FUN_00A15860(bool clear)
                     hash->Find(link->nameA.GetCString(), indexed);
                     found = indexed;
                 }
-                node->links.data[j].FUN_00A12EB0(found);
+                node->links.data[j].SetNode(found);
                 if (found)
                     found->nodes.PushBack(node);
             }

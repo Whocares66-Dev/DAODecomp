@@ -21,7 +21,7 @@ class FxRefObject : public FxObject
     virtual ~FxRefObject();                 // body 0x00A17C20, deleting 0x00A17D40
     virtual void Serialize(FxArchive &arc); // 0x00455850 (the folded empty body)
 
-    unsigned int unk4; // +0x4 zeroed by the constructor
+    unsigned int referenceCount; // +0x4 zeroed by the constructor
 };
 } // namespace Face
 } // namespace OC3Ent

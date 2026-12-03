@@ -99,8 +99,6 @@ template <> __forceinline FxArray<float>::~FxArray()
     capacity = 0;
 }
 
-bool FUN_00A08DE0(FxString &key, const char *text);
-
 extern const FxCompiledNodeType g_fxCompiledNodeTypes[9];
 
 FxArchive &FUN_00A118E0(FxArchive &, FxArray<float> &);
@@ -144,7 +142,7 @@ unsigned int FxCompiledFaceGraphHash::CountNonEmpty() const
 FxArchive &FUN_00A1A880(FxArchive &archive, FxCompiledFaceGraphLink &link)
 {
     unsigned int count = link.linkFnType;
-    FUN_00A118E0(archive.FUN_00A0E350(link.nodeIndex).FUN_00A0E350(count), link.params);
+    FUN_00A118E0(archive.operator<<(link.nodeIndex).operator<<(count), link.params);
     link.linkFnType = count;
     if (count == 0)
     {
@@ -170,7 +168,7 @@ void FxCompiledFaceGraphLink::Clear()
 }
 
 // FUNCTION: 0x00A1A920
-bool FxCompiledFaceGraphHash::FUN_00A1A920(const char *text, unsigned int &out)
+bool FxCompiledFaceGraphHash::Find(const char *text, unsigned int &out)
 {
     unsigned int hash = 0x1505;
     unsigned int length = strlen(text);
@@ -181,9 +179,9 @@ bool FxCompiledFaceGraphHash::FUN_00A1A920(const char *text, unsigned int &out)
     FxCompiledHashEntry *end = entry + bucket->count;
     for (; entry != end; ++entry)
     {
-        if (FUN_00A08DE0(entry->key, text))
+        if (::FUN_00A08DE0(entry->key, text))
         {
-            ++unkC;
+            ++hits;
             out = entry->value;
             return true;
         }
@@ -192,7 +190,7 @@ bool FxCompiledFaceGraphHash::FUN_00A1A920(const char *text, unsigned int &out)
 }
 
 // FUNCTION: 0x00A1A9C0
-bool FxCompiledFaceGraphHash::FUN_00A1A9C0(const char *text)
+bool FxCompiledFaceGraphHash::Contains(const char *text)
 {
     unsigned int hash = 0x1505;
     unsigned int length = strlen(text);
@@ -203,9 +201,9 @@ bool FxCompiledFaceGraphHash::FUN_00A1A9C0(const char *text)
     FxCompiledHashEntry *end = entry + bucket->count;
     for (; entry != end; ++entry)
     {
-        if (FUN_00A08DE0(entry->key, text))
+        if (::FUN_00A08DE0(entry->key, text))
         {
-            ++unkC;
+            ++hits;
             return true;
         }
     }
@@ -228,7 +226,7 @@ void FUN_00A1AAB0(FxCompiledFaceGraphLink *storage)
 int FxCompiledFaceGraph::FUN_00A1AB50(FxName &name)
 {
     unsigned int index = static_cast<unsigned int>(-1);
-    hash.FUN_00A1A920(name.GetCString(), index);
+    hash.Find(name.GetCString(), index);
     return static_cast<int>(index);
 }
 
@@ -253,7 +251,7 @@ FxArchive &FxCompiledFaceGraphHash::Serialize(FxArchive &archive)
     unsigned int count = 0;
     if (ar->mode == 4 || ar->mode == 2 || ar->mode == 3)
         count = CountNonEmpty();
-    ar->FUN_00A0E350(count);
+    ar->operator<<(count);
 
     unsigned int i;
     bool saving = ar->mode == 4 || ar->mode == 2 || ar->mode == 3;
@@ -263,14 +261,14 @@ FxArchive &FxCompiledFaceGraphHash::Serialize(FxArchive &archive)
         {
             if (buckets[i].count)
             {
-                ar->FUN_00A0E350(i);
+                ar->operator<<(i);
                 FxCompiledHashBucket &bucket = buckets[i];
                 unsigned int length = bucket.count;
-                ar->FUN_00A0E350(length);
+                ar->operator<<(length);
                 FxCompiledHashEntry *item = bucket.data;
                 FxCompiledHashEntry *end = item + bucket.count;
                 for (; item != end; ++item)
-                    item->key.Serialize(ar)->FUN_00A0E350(item->value);
+                    item->key.Serialize(ar)->operator<<(item->value);
             }
         }
     }
@@ -279,13 +277,13 @@ FxArchive &FxCompiledFaceGraphHash::Serialize(FxArchive &archive)
         for (i = 0; i < count; ++i)
         {
             unsigned int index = 0;
-            ar->FUN_00A0E350(index);
+            ar->operator<<(index);
             unsigned int length = 0;
-            ar->FUN_00A0E350(length);
+            ar->operator<<(length);
             for (unsigned int j = 0; j < length; ++j)
             {
                 FxCompiledHashEntry entry;
-                entry.key.Serialize(ar)->FUN_00A0E350(entry.value);
+                entry.key.Serialize(ar)->operator<<(entry.value);
                 // The archive uses the same array append routine for this bucket
                 // layout.
                 reinterpret_cast<FxArray<FxCompiledHashEntry> &>(buckets[index]).PushBack(entry);
@@ -294,10 +292,10 @@ FxArchive &FxCompiledFaceGraphHash::Serialize(FxArchive &archive)
     }
     if (ar->mode == 0 || ar->mode == 1)
     {
-        unk0 = 0;
-        unk4 = 0;
-        unk8 = 0;
-        unkC = 0;
+        this->count = 0;
+        removed = 0;
+        collisions = 0;
+        hits = 0;
     }
     return *ar;
 }
@@ -308,12 +306,12 @@ FxCompiledFaceGraphNode::~FxCompiledFaceGraphNode()
 }
 
 // FUNCTION: 0x00A1B540
-void FxCompiledFaceGraph::FUN_00A1B540(FxFaceGraphNode *node, FxArray<FxFaceGraphNode *> *array,
-                                       FxCompiledFaceGraphHash *hash)
+void FxCompiledFaceGraph::VisitNode(FxFaceGraphNode *node, FxArray<FxFaceGraphNode *> *array,
+                                    FxCompiledFaceGraphHash *hash)
 {
     FxFaceGraphNode *current = node;
     FxName *name = &current->name;
-    if (!hash->FUN_00A1A9C0(name->GetAsString().c_str()))
+    if (!hash->Contains(name->GetAsString().c_str()))
     {
         unsigned count = current->links.count;
         if (count > 0)
@@ -321,19 +319,19 @@ void FxCompiledFaceGraph::FUN_00A1B540(FxFaceGraphNode *node, FxArray<FxFaceGrap
             __assume(count > 0);
             for (unsigned i = 0; i < count; ++i)
             {
-                FUN_00A1B540(current->links.data[i].unkC, array, hash);
+                VisitNode(current->links.data[i].node, array, hash);
             }
             array->PushBack(node);
             unsigned &index = reinterpret_cast<unsigned &>(node);
             index = array->count - 1;
-            hash->FUN_00A16010(name->GetAsString().c_str(), index);
+            hash->Insert(name->GetAsString().c_str(), index);
         }
         else
         {
             array->PushBack(node);
             unsigned &index = reinterpret_cast<unsigned &>(node);
             index = array->count - 1;
-            hash->FUN_00A16010(name->GetAsString().c_str(), index);
+            hash->Insert(name->GetAsString().c_str(), index);
         }
     }
 }
@@ -364,10 +362,10 @@ void FxHashTable::Clear()
         FxFree(entries, capacity * sizeof(FxCompiledHashEntry));
         bucketCount += 3;
     } while (--remaining);
-    self->unk0 = 0;
-    self->unk4 = 0;
-    self->unk8 = 0;
-    self->unkC = 0;
+    self->count = 0;
+    self->removed = 0;
+    self->collisions = 0;
+    self->hits = 0;
 }
 
 // FUNCTION: 0x00A1B720
@@ -375,14 +373,15 @@ FxCompiledFaceGraphNode::FxCompiledFaceGraphNode(const FxCompiledFaceGraphNode &
     : nodeType(other.nodeType), name(other.name), nodeMin(other.nodeMin), oneOverNodeMin(other.oneOverNodeMin),
       nodeMax(other.nodeMax), oneOverNodeMax(other.oneOverNodeMax), trackValue(other.trackValue),
       inputValue(other.inputValue), finalValue(other.finalValue), operation(other.operation), inputOp(other.inputOp),
-      unk2C(other.unk2C), links(other.links), properties(other.properties)
+      nodeFlags(other.nodeFlags), links(other.links), properties(other.properties)
 {
 }
 
 // FUNCTION: 0x00A1B7E0
 FxCompiledFaceGraphNode::FxCompiledFaceGraphNode()
     : nodeType(-1), name(FxName::NullName), nodeMin(0.0f), oneOverNodeMin(0.0f), nodeMax(0.0f), oneOverNodeMax(0.0f),
-      trackValue(0.0f), inputValue(0.0f), finalValue(0.0f), operation(-1), inputOp(-1), unk2C(0), links(), properties(0)
+      trackValue(0.0f), inputValue(0.0f), finalValue(0.0f), operation(-1), inputOp(-1), nodeFlags(0), links(),
+      properties(0)
 {
 }
 
@@ -391,12 +390,12 @@ FxArchive &FUN_00A1B870(FxArchive &archive, FxCompiledFaceGraphNode &node)
 {
     unsigned int type = node.nodeType;
     unsigned int operation = node.operation;
-    node.properties.Serialize(node.links.Serialize((archive.FUN_00A0E350(type) << node.name)
-                                                       .FUN_00A0E3C0(node.nodeMin)
-                                                       .FUN_00A0E3C0(node.oneOverNodeMin)
-                                                       .FUN_00A0E3C0(node.nodeMax)
-                                                       .FUN_00A0E3C0(node.oneOverNodeMax)
-                                                       .FUN_00A0E350(operation)));
+    node.properties.Serialize(node.links.Serialize((archive.operator<<(type) << node.name)
+                                                       .operator<<(node.nodeMin)
+                                                       .operator<<(node.oneOverNodeMin)
+                                                       .operator<<(node.nodeMax)
+                                                       .operator<<(node.oneOverNodeMax)
+                                                       .operator<<(operation)));
     node.nodeType = type;
     node.operation = operation;
     return archive;
@@ -434,7 +433,7 @@ FxCompiledFaceGraph::FxCompiledFaceGraph()
 // FUNCTION: 0x00A1C2E0
 FxArchive &operator<<(FxArchive &arc, FxCompiledFaceGraph &graph)
 {
-    arc.FUN_00A0F520("FxCompiledFaceGraph", 1, 0);
+    arc.SerializeClassVersion("FxCompiledFaceGraph", 1, 0);
     FxArchive &result = graph.nodes.Serialize(arc);
     graph.hash.Serialize(result);
     return arc;
@@ -459,30 +458,30 @@ FxCompiledFaceGraphNode::FxCompiledFaceGraphNode(FxFaceGraphNode *src, void *own
 {
     nodeType = GetCompiledNodeType(src);
     name = src->name;
-    float t = src->unk10;
+    float t = src->minVal;
     nodeMin = t;
     oneOverNodeMin = (t > 0.0f || t < 0.0f) ? 1.0f / t : 1.0f;
-    t = src->unk14;
+    t = src->maxVal;
     nodeMax = t;
     oneOverNodeMax = (t > 0.0f || t < 0.0f) ? 1.0f / t : 1.0f;
     trackValue = inputValue = finalValue = 0.0f;
-    unsigned value = src->unk18;
+    unsigned value = src->inputOp;
     operation = value;
     inputOp = 3;
-    unk2C = 0;
+    nodeFlags = 0;
     unsigned count = src->GetNumUserProperties();
     properties.Reserve(count);
     for (unsigned i = 0; i < count; ++i)
-        properties.PushBack(src->FUN_00A14000(i));
+        properties.PushBack(src->GetUserProperty(i));
     count = src->links.count;
     links.Reserve(count);
     for (unsigned i = 0; i < count; ++i)
     {
         FxFaceGraphNodeLink &s = src->links.data[i];
         FxName n(s.nameA.GetCString());
-        unsigned v = s.unk14;
+        unsigned v = s.linkFnType;
         unsigned index = ~0u;
-        static_cast<FxCompiledFaceGraph *>(owner)->hash.FUN_00A1A920(n.GetCString(), index);
+        static_cast<FxCompiledFaceGraph *>(owner)->hash.Find(n.GetCString(), index);
         links.PushBack(FxCompiledFaceGraphLink(index, v, s.list));
     }
 }
@@ -494,7 +493,7 @@ static __forceinline FxString &NodeGetNameAsString(FxNamedObject *obj)
 
 // Compiles a face graph into topologically ordered compiled nodes and a name hash table.
 // FUNCTION: 0x00A1BE80
-void FxCompiledFaceGraph::FUN_00A1BE80(FxFaceGraph *graph)
+void FxCompiledFaceGraph::Compile(FxFaceGraph *graph)
 {
     PTR_NoOp_00C1C084(this, graph);
     hash.Clear();
@@ -513,7 +512,7 @@ void FxCompiledFaceGraph::FUN_00A1BE80(FxFaceGraph *graph)
         FxFaceGraphNode **begin;
         if (beginKey != GetNodeClass())
         {
-            int idx = graph->FUN_00A15690(beginKey);
+            int idx = graph->FindNodeTypeIndex(beginKey);
             if (idx != -1)
                 begin = graph->entries.data[idx].nodes.data;
             else
@@ -528,7 +527,7 @@ void FxCompiledFaceGraph::FUN_00A1BE80(FxFaceGraph *graph)
         FxFaceGraphNode **end;
         if (endKey != GetNodeClass())
         {
-            int idx = graph->FUN_00A15690(endKey);
+            int idx = graph->FindNodeTypeIndex(endKey);
             if (idx != -1)
             {
                 FxArray<FxFaceGraphNode *> &groupNodes = graph->entries.data[idx].nodes;
@@ -564,7 +563,7 @@ void FxCompiledFaceGraph::FUN_00A1BE80(FxFaceGraph *graph)
                 const unsigned found = ~0u;
                 index = nodes.Length() + found;
                 FxFaceGraphNode *entry = roots.data[i];
-                hash.FUN_00A16010(entry->name.GetAsString().c_str(), index);
+                hash.Insert(entry->name.GetAsString().c_str(), index);
             }
         }
 
@@ -572,19 +571,19 @@ void FxCompiledFaceGraph::FUN_00A1BE80(FxFaceGraph *graph)
         {
             FxArray<FxFaceGraphNode *> ordered;
             FxCompiledFaceGraphHash seen;
-            FUN_00A1B540(roots.data[numNodes], &ordered, &seen);
+            VisitNode(roots.data[numNodes], &ordered, &seen);
             unsigned int orderedCount = ordered.count;
             for (unsigned int j = 0; j < orderedCount; ++j)
             {
                 FxName &name = ordered[j]->name;
                 unsigned index = ~0u;
-                hash.FUN_00A1A920(name.GetCString(), index);
+                hash.Find(name.GetCString(), index);
                 const unsigned found = index;
                 if (found == static_cast<unsigned int>(-1))
                 {
                     nodes.PushBack(FxCompiledFaceGraphNode(ordered.data[j], this));
                     index = nodes.Length() + found;
-                    hash.FUN_00A16010(NodeGetNameAsString(ordered[j]).c_str(), index);
+                    hash.Insert(NodeGetNameAsString(ordered[j]).c_str(), index);
                 }
             }
         }

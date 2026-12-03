@@ -31,7 +31,7 @@ FxClass *CreateFxFaceGraphNodeLinkClass();
 // FUNCTION: 0x00A118E0
 FxArchive &SerializeLinkParameters(FxArchive &archive, FxArray<float> &parameters)
 {
-    unsigned short version = archive.FUN_00A0F520("FxLinkFnParameters", 1, 1);
+    unsigned short version = archive.SerializeClassVersion("FxLinkFnParameters", 1, 1);
     parameters.Serialize(archive);
     if (archive.IsLoading() && version < 1)
     {
@@ -44,12 +44,12 @@ FxArchive &SerializeLinkParameters(FxArchive &archive, FxArray<float> &parameter
 }
 
 // FUNCTION: 0x00A12EB0
-void FxFaceGraphNodeLink::FUN_00A12EB0(FxFaceGraphNode *node)
+void FxFaceGraphNodeLink::SetNode(FxFaceGraphNode *target)
 {
-    if (node)
+    if (target)
     {
-        unkC = node;
-        nameA = node->name;
+        node = target;
+        nameA = target->name;
     }
     else
     {
@@ -81,8 +81,8 @@ template <> FxArray<float> *FxArray<float>::InitializeCopy(const FxArray &other)
 
 // FUNCTION: 0x00A12F50
 FxFaceGraphNodeLink::FxFaceGraphNodeLink(const FxFaceGraphNodeLink &other)
-    : FxObject(other), FxDataContainer(other), nameA(other.nameA), unkC(other.unkC), nameB(other.nameB),
-      unk14(other.unk14), list(other.list)
+    : FxObject(other), FxDataContainer(other), nameA(other.nameA), node(other.node), nameB(other.nameB),
+      linkFnType(other.linkFnType), list(other.list)
 {
 }
 
@@ -95,10 +95,10 @@ FxFaceGraphNodeLink::~FxFaceGraphNodeLink()
 void FxFaceGraphNodeLink::Serialize(FxArchive &arc)
 {
     FxObject::Serialize(arc);
-    arc.FUN_00A0F520("FxFaceGraphNodeLink", 0, 0);
+    arc.SerializeClassVersion("FxFaceGraphNodeLink", 0, 0);
     SerializeLinkParameters(arc << nameA << nameB, list);
-    unk14 = GetLinkFunctionType(nameB);
-    if (!unk14)
+    linkFnType = GetLinkFunctionType(nameB);
+    if (!linkFnType)
     {
         FxArray<float> *__restrict params = &list;
         float *data = static_cast<float *volatile &>(params->data);
@@ -111,7 +111,7 @@ void FxFaceGraphNodeLink::Serialize(FxArchive &arc)
 }
 
 // FUNCTION: 0x00A13100
-FxFaceGraphNodeLink::FxFaceGraphNodeLink() : nameA(FxName::NullName), unkC(0), nameB(FxName::NullName), unk14(-1)
+FxFaceGraphNodeLink::FxFaceGraphNodeLink() : nameA(FxName::NullName), node(0), nameB(FxName::NullName), linkFnType(-1)
 {
 }
 

@@ -53,7 +53,7 @@ OC3Ent::Face::FxWString OC3Ent::Face::FxString::ToWide()
         void *p = OC3Ent::Face::FxAlloc(0x10);
         void *old = buf.data;
         buf.data = (char *)p;
-        int oldSize = buf.size;
+        unsigned int oldSize = buf.size;
         buf.size = 0x10;
         *(volatile int *)&buf.length = 0;
         OC3Ent::Face::FxFree(old, oldSize);
@@ -76,7 +76,7 @@ OC3Ent::Face::FxString::FxString(const FxArrayBase<char> &source) : buf(source, 
 }
 
 // FUNCTION: 0x00A08CF0
-OC3Ent::Face::FxString *OC3Ent::Face::FxString::FUN_00A08CF0(const FxString &source)
+OC3Ent::Face::FxString &OC3Ent::Face::FxString::operator=(const FxString &source)
 {
     FxArrayBase<char> pending(source.buf);
     char *oldData = static_cast<char *volatile &>(buf.data);
@@ -86,7 +86,7 @@ OC3Ent::Face::FxString *OC3Ent::Face::FxString::FUN_00A08CF0(const FxString &sou
     buf.length = pending.length;
     pending.data = oldData;
     pending.size = oldSize;
-    return this;
+    return *this;
 }
 
 // Keep comparisons out of line as in the FaceFX library.
@@ -186,10 +186,10 @@ FxArchive *FxString::Serialize(FxArchive *ar)
     FxArchive &archive = *ar;
     unsigned short version = 1;
     if (archive.GetArchiveVersion() < 0x6a4 && archive.IsLoading())
-        archive.FUN_00A0E2E0(version);
+        archive.operator<<(version);
 
     unsigned int length = buf.length;
-    archive.FUN_00A0E350(length);
+    archive.operator<<(length);
     if (archive.IsSaving())
     {
         SaveCharacters(archive, buf.data, length);

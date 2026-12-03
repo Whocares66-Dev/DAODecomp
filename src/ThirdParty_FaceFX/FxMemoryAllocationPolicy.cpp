@@ -11,7 +11,8 @@ namespace Face
 // FUNCTION: 0x00A08470
 FxMemoryAllocationPolicy::FxMemoryAllocationPolicy(unsigned int kind, unsigned char usePools, Allocate allocate,
                                                    Allocate allocateDebug, Free free)
-    : unk00(kind), unk04(usePools), unk08(allocate), unk0C(allocateDebug), unk10(free)
+    : allocationType(kind), useMemoryPools(usePools), userAllocate(allocate), userAllocateDebug(allocateDebug),
+      userFree(free)
 {
 }
 

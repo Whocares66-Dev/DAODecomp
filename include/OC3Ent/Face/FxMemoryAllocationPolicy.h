@@ -22,17 +22,17 @@ class FxMemoryAllocationPolicy
                              Free free); // 0x00A08470
     ~FxMemoryAllocationPolicy();         // folded Stub::NoOp (0x005BDCF0)
 
-    unsigned int unk00;  // +0x00
-    unsigned char unk04; // +0x04
-    Allocate unk08;      // +0x08
-    Allocate unk0C;      // +0x0C
-    Free unk10;          // +0x10
+    unsigned int allocationType;  // +0x00
+    unsigned char useMemoryPools; // +0x04
+    Allocate userAllocate;        // +0x08
+    Allocate userAllocateDebug;   // +0x0C
+    Free userFree;                // +0x10
 };
 } // namespace Face
 } // namespace OC3Ent
-typedef char OC3Ent__Face__FxMemoryAllocationPolicy_off_unk04
-    [offsetof(OC3Ent::Face::FxMemoryAllocationPolicy, unk04) == 0x4 ? 1 : -1];
-typedef char OC3Ent__Face__FxMemoryAllocationPolicy_off_unk08
-    [offsetof(OC3Ent::Face::FxMemoryAllocationPolicy, unk08) == 0x8 ? 1 : -1];
-typedef char OC3Ent__Face__FxMemoryAllocationPolicy_off_unk10
-    [offsetof(OC3Ent::Face::FxMemoryAllocationPolicy, unk10) == 0x10 ? 1 : -1];
+typedef char OC3Ent__Face__FxMemoryAllocationPolicy_off_useMemoryPools
+    [offsetof(OC3Ent::Face::FxMemoryAllocationPolicy, useMemoryPools) == 0x4 ? 1 : -1];
+typedef char OC3Ent__Face__FxMemoryAllocationPolicy_off_userAllocate
+    [offsetof(OC3Ent::Face::FxMemoryAllocationPolicy, userAllocate) == 0x8 ? 1 : -1];
+typedef char OC3Ent__Face__FxMemoryAllocationPolicy_off_userFree
+    [offsetof(OC3Ent::Face::FxMemoryAllocationPolicy, userFree) == 0x10 ? 1 : -1];

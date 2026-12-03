@@ -90,10 +90,10 @@ void FxActorInstance::PlayAnimAt(const FxName &group, const FxName &animation, f
             if (index != -1)
             {
                 FxCompiledFaceGraphNode *node = &graph->nodes.data[index];
-                node->trackValue = curve->FUN_00A16890(time);
+                node->trackValue = curve->EvaluateAt(time);
             }
         }
-        graph->Update(time, &channels, &unk44);
+        graph->Update(time, &channels, &isNoWorkFrame);
     }
     playback.group = FxName::NullName;
     playback.animation = FxName::NullName;

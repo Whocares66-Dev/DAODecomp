@@ -26,7 +26,7 @@ FxAnimSet::~FxAnimSet()
 void FxAnimSet::Serialize(FxArchive &arc)
 {
     FxNamedObject::Serialize(arc);
-    arc.FUN_00A0F520("FxAnimSet", 0, 0);
+    arc.SerializeClassVersion("FxAnimSet", 0, 0);
     arc << owningActorName << animGroup;
 }
 

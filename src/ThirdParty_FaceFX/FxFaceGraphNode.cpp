@@ -53,7 +53,7 @@ FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
     if (ar->IsLoading())
     {
         unsigned index = -1;
-        ar->FUN_00A0E350(index);
+        ar->operator<<(index);
         if (index != -1)
         {
             FxFaceGraphNode *found = static_cast<FxFaceGraphNode *>(ar->GetObject(index));
@@ -90,15 +90,15 @@ FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
             }
 
             unsigned version;
-            ar->FUN_00A0E350(version);
+            ar->operator<<(version);
             if (item)
             {
-                FxFaceGraphNode *obj = static_cast<FxFaceGraphNode *>(item->FUN_00A0DB90());
+                FxFaceGraphNode *obj = static_cast<FxFaceGraphNode *>(item->ConstructObject());
                 if (obj)
                 {
                     obj->Serialize(archive);
                     node = obj;
-                    ar->FUN_00A0E590(obj, index);
+                    ar->AddObject(obj, index);
                 }
             }
         }
@@ -112,20 +112,20 @@ FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
         if (node)
         {
             bool missing = ar->FindObject(node) == -1;
-            unsigned index = ar->FUN_00A0E590(node, -1);
-            ar->FUN_00A0E350(index);
+            unsigned index = ar->AddObject(node, -1);
+            ar->operator<<(index);
             if (missing)
             {
                 FxName name(node->vf00()->GetName());
                 unsigned version = node->vf00()->GetSize();
-                (archive << name).FUN_00A0E350(version);
+                (archive << name).operator<<(version);
                 node->Serialize(archive);
             }
         }
         else
         {
             unsigned index = -1;
-            ar->FUN_00A0E350(index);
+            ar->operator<<(index);
         }
     }
     return *ar;
@@ -140,15 +140,15 @@ FxClass *FxFaceGraphNode::ConstructClassDesc()
 }
 
 // FUNCTION: 0x00A13E40
-void FxFaceGraphNode::FUN_00A13E40(float value)
+void FxFaceGraphNode::SetMin(float value)
 {
-    unk10 = value;
+    minVal = value;
 }
 
 // FUNCTION: 0x00A13E50
-void FxFaceGraphNode::FUN_00A13E50(float value)
+void FxFaceGraphNode::SetMax(float value)
 {
-    unk14 = value;
+    maxVal = value;
 }
 
 // FUNCTION: 0x00A13E60
@@ -170,7 +170,7 @@ void ConstructGraphNodeLink(FxFaceGraphNodeLink *link)
 }
 
 // FUNCTION: 0x00A13FA0
-unsigned int FxFaceGraphNode::FUN_00A13FA0(const FxName &name)
+unsigned int FxFaceGraphNode::FindUserProperty(const FxName &name)
 {
     unsigned int count = userProperties.count;
     unsigned int i = 0;
@@ -191,7 +191,7 @@ unsigned int FxFaceGraphNode::FUN_00A13FA0(const FxName &name)
 }
 
 // FUNCTION: 0x00A14000
-FxFaceGraphNodeUserProperty &FxFaceGraphNode::FUN_00A14000(unsigned int index)
+FxFaceGraphNodeUserProperty &FxFaceGraphNode::GetUserProperty(unsigned int index)
 {
     return userProperties.data[index];
 }
@@ -202,14 +202,14 @@ void FxFaceGraphNode::vfunction6(FxFaceGraphNode *dst)
     if (dst)
     {
         dst->SetName(name);
-        dst->unk10 = unk10;
-        dst->unk14 = unk14;
-        dst->unk18 = unk18;
+        dst->minVal = minVal;
+        dst->maxVal = maxVal;
+        dst->inputOp = inputOp;
         unsigned int count = userProperties.count;
         for (unsigned int i = 0; i < count; ++i)
         {
             FxFaceGraphNodeUserProperty &property = userProperties.data[i];
-            unsigned int index = dst->FUN_00A13FA0(property.name);
+            unsigned int index = dst->FindUserProperty(property.name);
             if (index != static_cast<unsigned int>(-1))
                 dst->userProperties.data[index].operator=(property);
         }
@@ -329,10 +329,10 @@ template <> FxArchive &FxArray<FxFaceGraphNodeLink>::Serialize(FxArchive &arc)
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
         unsigned int version = 0;
-        arc.FUN_00A0E2E0(reinterpret_cast<unsigned short &>(version));
+        arc.operator<<(reinterpret_cast<unsigned short &>(version));
     }
     unsigned int length = count;
-    arc.FUN_00A0E350(length);
+    arc.operator<<(length);
     bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
     if (saving)
     {
@@ -373,10 +373,10 @@ template <> FxArchive &FxArray<FxFaceGraphNodeUserProperty>::Serialize(FxArchive
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
         unsigned int version = 0;
-        arc.FUN_00A0E2E0(reinterpret_cast<unsigned short &>(version));
+        arc.operator<<(reinterpret_cast<unsigned short &>(version));
     }
     unsigned int length = count;
-    arc.FUN_00A0E350(length);
+    arc.operator<<(length);
     bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
     if (saving)
     {
@@ -453,14 +453,14 @@ bool FxFaceGraphNode::vf18(const FxFaceGraphNodeLink &link)
 }
 
 // FUNCTION: 0x00A14770
-void FxFaceGraphNode::FUN_00A14770(const FxFaceGraphNodeUserProperty &property)
+void FxFaceGraphNode::AddUserProperty(const FxFaceGraphNodeUserProperty &property)
 {
-    if (FUN_00A13FA0(property.name) == static_cast<unsigned int>(-1))
+    if (FindUserProperty(property.name) == static_cast<unsigned int>(-1))
         userProperties.PushBack(property);
 }
 
 // FUNCTION: 0x00A14790
-FxFaceGraphNode::FxFaceGraphNode() : unkC(false), unk10(0.0f), unk14(1.0f), unk18(0), flag34(true)
+FxFaceGraphNode::FxFaceGraphNode() : hasBeenVisited(false), minVal(0.0f), maxVal(1.0f), inputOp(0), flag34(true)
 {
     _ReadWriteBarrier();
 }
@@ -469,16 +469,16 @@ FxFaceGraphNode::FxFaceGraphNode() : unkC(false), unk10(0.0f), unk14(1.0f), unk1
 void FxFaceGraphNode::Serialize(FxArchive &arc)
 {
     FxNamedObject::Serialize(arc);
-    unsigned short version = arc.FUN_00A0F520("FxFaceGraphNode", 0, 0);
-    unsigned int operation = unk18;
-    links.Serialize(arc.FUN_00A0E3C0(unk10).FUN_00A0E3C0(unk14).FUN_00A0E350(operation));
-    unk18 = operation;
+    unsigned short version = arc.SerializeClassVersion("FxFaceGraphNode", 0, 0);
+    unsigned int operation = inputOp;
+    links.Serialize(arc.operator<<(minVal).operator<<(maxVal).operator<<(operation));
+    inputOp = operation;
     if (version >= 1)
         userProperties.Serialize(arc);
     if (version >= 2)
     {
         unsigned int outputCount = nodes.count;
-        arc.FUN_00A0E350(outputCount);
+        arc.operator<<(outputCount);
         if (arc.IsLoading())
             nodes.Reserve(outputCount);
     }

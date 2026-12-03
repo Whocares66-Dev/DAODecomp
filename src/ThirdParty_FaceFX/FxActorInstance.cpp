@@ -268,11 +268,11 @@ int FxActorInstance::Tick(double time, float position)
                     if (index != -1)
                     {
                         FxCompiledFaceGraphNode *node = &graph->nodes.data[index];
-                        node->trackValue = curve->FUN_00A16890(playback.position);
+                        node->trackValue = curve->EvaluateAt(playback.position);
                     }
                 }
             }
-            graph->Update(playback.position, &channels, &unk44);
+            graph->Update(playback.position, &channels, &isNoWorkFrame);
             if (playback.state == 1 && playback.position >= playback.anim->unk1C)
             {
                 playback.group = FxName::NullName;
@@ -295,13 +295,13 @@ int FxActorInstance::Tick(double time, float position)
     }
     else
     {
-        if (unk0D)
+        if (forceTick)
         {
-            graph->Update((float)time, &channels, &unk44);
+            graph->Update((float)time, &channels, &isNoWorkFrame);
             result = 1;
         }
-        else if (unk0C)
-            graph->Update((float)time, &channels, &unk44);
+        else if (hasCurrentTimeNodes)
+            graph->Update((float)time, &channels, &isNoWorkFrame);
     }
     return result;
 }
@@ -310,7 +310,7 @@ int FxActorInstance::Tick(double time, float position)
 FxActorInstance::~FxActorInstance()
 {
     if (actor)
-        actor->FUN_00A0AC30(this);
+        actor->RemoveInstance(this);
 }
 
 // FUNCTION: 0x00A0C060
@@ -367,7 +367,7 @@ void FxActorInstance::SetActor(void *value)
     if (actor)
     {
         if (!same)
-            actor->FUN_00A0AC30(this);
+            actor->RemoveInstance(this);
         FxChannelNodeState *old = static_cast<FxChannelNodeState *volatile &>(channels.data);
         static_cast<FxChannelNodeState *volatile &>(channels.data) = 0;
         unsigned capacity = static_cast<volatile unsigned &>(channels.capacity);
@@ -380,7 +380,7 @@ void FxActorInstance::SetActor(void *value)
     if (target)
     {
         if (!same)
-            target->FUN_00A0ABB0(this);
+            target->AddInstance(this);
         unsigned count = actor->compiled.nodes.count;
         channels.Reserve(count);
         for (; count > 0; --count)
@@ -404,7 +404,8 @@ void FxActorInstance::SetActor(void *value)
 }
 
 // FUNCTION: 0x00A0C6C0
-FxActorInstance::FxActorInstance(void *target) : actor(0), unk0C(false), unk0D(false), unk44(false)
+FxActorInstance::FxActorInstance(void *target)
+    : actor(0), hasCurrentTimeNodes(false), forceTick(false), isNoWorkFrame(false)
 {
     SetActor(target);
 }

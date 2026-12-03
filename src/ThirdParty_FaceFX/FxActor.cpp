@@ -74,10 +74,10 @@ void FUN_00A0A210()
 }
 
 // FUNCTION: 0x00A0A600
-void FxActor::FUN_00A0A600()
+void FxActor::CompileFaceGraph()
 {
-    compiled.FUN_00A1BE80(&graph);
-    bones.FUN_00A19360(&graph, &compiled);
+    compiled.Compile(&graph);
+    bones.LinkToFaceGraph(&graph, &compiled);
     FxActorInstanceList::Iterator node = instances.Begin();
     FxActorInstanceList::Iterator end = instances.End();
     while (node != end)
@@ -180,7 +180,7 @@ bool FxActor::RemoveActor(FxActor *actor)
 }
 
 // FUNCTION: 0x00A0ABB0
-void FxActor::FUN_00A0ABB0(FxActorInstance *instance)
+void FxActor::AddInstance(FxActorInstance *instance)
 {
     FxActorInstanceList::Iterator it = instances.Begin();
     FxActorInstanceList::Iterator end = instances.End();
@@ -191,7 +191,7 @@ void FxActor::FUN_00A0ABB0(FxActorInstance *instance)
 }
 
 // FUNCTION: 0x00A0AC30
-void FxActor::FUN_00A0AC30(FxActorInstance *instance)
+void FxActor::RemoveInstance(FxActorInstance *instance)
 {
     FxActorInstanceList::Iterator it = instances.Begin();
     FxActorInstanceList::Iterator end = instances.End();
@@ -220,15 +220,15 @@ void FxActor::FUN_00A0AC30(FxActorInstance *instance)
 void FxActor::Serialize(FxArchive &arc)
 {
     FxNamedObject::Serialize(arc);
-    unsigned short version = arc.FUN_00A0F520("FxActor", 0, 0);
+    unsigned short version = arc.SerializeClassVersion("FxActor", 0, 0);
     arc << bones;
     if (version < 3)
     {
         if (arc.IsLoading())
         {
             graph.Serialize(arc);
-            FUN_00A0A600();
-            graph.FUN_00A163A0();
+            CompileFaceGraph();
+            graph.Clear();
         }
     }
     else
@@ -259,7 +259,7 @@ void FxActor::Serialize(FxArchive &arc)
     if (arc.IsLoading() && version < 3)
     {
         unsigned int count = 0;
-        arc.FUN_00A0E350(count);
+        arc.operator<<(count);
         for (unsigned int i = 0; i < count; ++i)
         {
             FxName unused;

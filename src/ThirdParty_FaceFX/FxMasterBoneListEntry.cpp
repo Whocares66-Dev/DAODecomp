@@ -105,7 +105,7 @@ static __forceinline BonePoseIterator BeginBonePoses(FxFaceGraph *graph)
     FxClass *type = BonePoseClass();
     if (type != GraphNodeClass())
     {
-        int index = graph->FUN_00A15690(type);
+        int index = graph->FindNodeTypeIndex(type);
         if (index != -1)
             return graph->entries.data[index].nodes.data;
         return graph->nodes.data + graph->nodes.count;
@@ -118,7 +118,7 @@ static __forceinline BonePoseIterator EndBonePoses(FxFaceGraph *graph)
     FxClass *type = BonePoseClass();
     if (type != GraphNodeClass())
     {
-        int index = graph->FUN_00A15690(type);
+        int index = graph->FindNodeTypeIndex(type);
         if (index != -1)
         {
             const FxArray<FxFaceGraphNode *> &nodes = graph->entries.data[index].nodes;
@@ -139,7 +139,7 @@ static __forceinline bool PoseNameMatches(const FxBone &posedBone, const FxName 
 
 // Rebuilds this bone's poses, storing translation and scale relative to the base pose.
 // FUNCTION: 0x00A18F60
-void FxMasterBoneListEntry::FUN_00A18F60(FxFaceGraph *graph, FxCompiledFaceGraph *compiled)
+void FxMasterBoneListEntry::LinkToFaceGraph(FxFaceGraph *graph, FxCompiledFaceGraph *compiled)
 {
     {
         FxArray<FxMasterBonePose> old;
@@ -158,7 +158,7 @@ void FxMasterBoneListEntry::FUN_00A18F60(FxFaceGraph *graph, FxCompiledFaceGraph
         {
             FxClass *type = BonePoseClass();
             FxClass *actual = node->vf00();
-            if (!actual || !actual->FUN_00A0DBA0(type))
+            if (!actual || !actual->IsKindOf(type))
                 node = 0;
         }
         else
@@ -198,12 +198,11 @@ void FUN_00A192E0(FxArchive &archive, FxMasterBoneListEntry &entry)
     if (archive.GetArchiveVersion() < 1700 && archive.IsLoading())
     {
         int version = 2;
-        archive.FUN_00A0E2E0(reinterpret_cast<unsigned short &>(version));
+        archive.operator<<(reinterpret_cast<unsigned short &>(version));
     }
     FxBone *bone = &entry.bone;
     bone->Serialize(archive);
-    entry.poses.Serialize(
-        (archive << entry.inverseRotation).FUN_00A0E350(entry.index).FUN_00A0E3C0(entry.defaultWeight));
+    entry.poses.Serialize((archive << entry.inverseRotation).operator<<(entry.index).operator<<(entry.defaultWeight));
 }
 
 // FUNCTION: 0x00A193A0

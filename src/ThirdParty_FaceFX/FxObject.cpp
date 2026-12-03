@@ -23,7 +23,7 @@ inline FxObject::~FxObject()
 // FUNCTION: 0x00A12A20
 void FxObject::Serialize(FxArchive &arc)
 {
-    arc.FUN_00A0F520("FxObject", 0, 0);
+    arc.SerializeClassVersion("FxObject", 0, 0);
 }
 
 // FUNCTION: 0x00A12A50

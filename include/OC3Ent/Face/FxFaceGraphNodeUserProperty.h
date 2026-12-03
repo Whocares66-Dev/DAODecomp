@@ -19,8 +19,8 @@ namespace Face
 class FxFaceGraphNodeUserProperty : public FxNamedObject
 {
   public:
-    void FUN_00A132F0(unsigned int value);                                            // 0x00A132F0
-    void FUN_00A13350(const FxString &value);                                         // 0x00A13350
+    void SetIntegerProperty(unsigned int value);                                      // 0x00A132F0
+    void SetStringProperty(const FxString &value);                                    // 0x00A13350
     FxFaceGraphNodeUserProperty &operator=(const FxFaceGraphNodeUserProperty &other); // 0x00A13BD0
     explicit FxFaceGraphNodeUserProperty(int type);                                   // 0x00A13B00
     virtual void Serialize(FxArchive &arc);                                           // 0x00A13C10
@@ -30,10 +30,10 @@ class FxFaceGraphNodeUserProperty : public FxNamedObject
     virtual ~FxFaceGraphNodeUserProperty();                                           // 0x00A13A00 (body), deleting
                                                                                       // 0x00A13BB0
 
-    unsigned int unk8;         // +0x8 copied as a dword
-    unsigned int unkC;         // +0xC copied as a dword
-    float unk10;               // +0x10 copied through the x87 stack: a float
-    FxArray<FxString> strings; // +0x14 (data, capacity, count); 12-byte elements
+    unsigned int propertyType;    // +0x8 copied as a dword
+    unsigned int integerProperty; // +0xC copied as a dword
+    float realProperty;           // +0x10 copied through the x87 stack: a float
+    FxArray<FxString> strings;    // +0x14 (data, capacity, count); 12-byte elements
 };
 
 template <> struct FxArrayStorage<FxFaceGraphNodeUserProperty> : public FxArrayFields<FxFaceGraphNodeUserProperty>

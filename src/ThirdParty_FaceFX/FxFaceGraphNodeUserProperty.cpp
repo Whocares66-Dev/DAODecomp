@@ -41,16 +41,16 @@ template <> __forceinline FxArrayBase<FxString>::~FxArrayBase()
 }
 
 // FUNCTION: 0x00A132F0
-void FxFaceGraphNodeUserProperty::FUN_00A132F0(unsigned int value)
+void FxFaceGraphNodeUserProperty::SetIntegerProperty(unsigned int value)
 {
-    if (unk8 == 0)
-        unkC = value;
+    if (propertyType == 0)
+        integerProperty = value;
 }
 
 // FUNCTION: 0x00A13350
-void FxFaceGraphNodeUserProperty::FUN_00A13350(const FxString &value)
+void FxFaceGraphNodeUserProperty::SetStringProperty(const FxString &value)
 {
-    if (unk8 == 3)
+    if (propertyType == 3)
     {
         FxString *destination = strings.data;
         // Transfer the copied buffer to the property before releasing its old
@@ -134,11 +134,11 @@ template <> FxArchive &FxArray<FxString>::Serialize(FxArchive &archive)
     if (ar->GetArchiveVersion() < 0x6a4 && ar->IsLoading())
     {
         unsigned short version = 0;
-        ar->FUN_00A0E2E0(version);
+        ar->operator<<(version);
     }
 
     unsigned int length = count;
-    ar->FUN_00A0E350(length);
+    ar->operator<<(length);
     bool saving = ar->mode == 4 || ar->mode == 2 || ar->mode == 3;
     if (saving)
     {
@@ -174,7 +174,8 @@ template <> void FxArray<FxString>::Clear()
 
 // FUNCTION: 0x00A13980
 FxFaceGraphNodeUserProperty::FxFaceGraphNodeUserProperty(const FxFaceGraphNodeUserProperty &other)
-    : FxNamedObject(other), unk8(other.unk8), unkC(other.unkC), unk10(other.unk10), strings(other.strings)
+    : FxNamedObject(other), propertyType(other.propertyType), integerProperty(other.integerProperty),
+      realProperty(other.realProperty), strings(other.strings)
 {
 }
 
@@ -200,9 +201,10 @@ template <> FxArray<FxString> &FxArray<FxString>::operator=(const FxArray &sourc
 }
 
 // FUNCTION: 0x00A13B00
-FxFaceGraphNodeUserProperty::FxFaceGraphNodeUserProperty(int type) : unk8(type), unkC(0), unk10(0.0f)
+FxFaceGraphNodeUserProperty::FxFaceGraphNodeUserProperty(int type)
+    : propertyType(type), integerProperty(0), realProperty(0.0f)
 {
-    if (unk8 == 3)
+    if (propertyType == 3)
     {
         strings.Reserve(1);
         FxString value;
@@ -220,9 +222,9 @@ FxFaceGraphNodeUserProperty &FxFaceGraphNodeUserProperty::operator=(const FxFace
     if (this != &other)
     {
         FxNamedObject::operator=(other);
-        unk8 = other.unk8;
-        unkC = other.unkC;
-        unk10 = other.unk10;
+        propertyType = other.propertyType;
+        integerProperty = other.integerProperty;
+        realProperty = other.realProperty;
         strings = other.strings;
     }
     return *this;
@@ -232,10 +234,10 @@ FxFaceGraphNodeUserProperty &FxFaceGraphNodeUserProperty::operator=(const FxFace
 void FxFaceGraphNodeUserProperty::Serialize(FxArchive &arc)
 {
     FxNamedObject::Serialize(arc);
-    arc.FUN_00A0F520("FxFaceGraphNodeUserProperty", 0, 0);
-    unsigned int type = unk8;
-    strings.Serialize(arc.FUN_00A0E350(type).FUN_00A0E350(unkC).FUN_00A0E3C0(unk10));
-    unk8 = type;
+    arc.SerializeClassVersion("FxFaceGraphNodeUserProperty", 0, 0);
+    unsigned int type = propertyType;
+    strings.Serialize(arc.operator<<(type).operator<<(integerProperty).operator<<(realProperty));
+    propertyType = type;
 }
 
 // FUNCTION: 0x00A13C70

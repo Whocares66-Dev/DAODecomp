@@ -20,7 +20,7 @@ template <> FxArray<FxAnimCurve::Key>::FxArray(const FxArray &other) : FxArraySt
 
 // Rebuilds the curve keys from groups of four serialized floats.
 // FUNCTION: 0x00A16FB0
-void FxAnimCurve::FUN_00A16FB0(float *values, unsigned keyCount)
+void FxAnimCurve::InsertKeys(float *values, unsigned keyCount)
 {
     if (values && keyCount > 0)
     {
@@ -42,13 +42,13 @@ void FxAnimCurve::FUN_00A16FB0(float *values, unsigned keyCount)
         unsigned oldCount = keys.count;
         keys.count = keyCount;
         temporary.count = oldCount;
-        static_cast<volatile unsigned &>(pad_0018) = -1;
+        static_cast<volatile unsigned &>(cachedKeyIndex) = -1;
     }
 }
 
 // Evaluates a keyed curve at a given time.
 // FUNCTION: 0x00A16890
-float FxAnimCurve::FUN_00A16890(float time)
+float FxAnimCurve::EvaluateAt(float time)
 {
     float result = 0.0f;
     unsigned num = keys.Length();
@@ -66,7 +66,7 @@ float FxAnimCurve::FUN_00A16890(float time)
             // Reload the search state after constructing the scratch keys.
             _ReadWriteBarrier();
             Key a, b;
-            unsigned cached = pad_0018;
+            unsigned cached = cachedKeyIndex;
             unsigned numKeys = keys.Length();
             unsigned i = 0;
             unsigned end = numKeys - 1;
@@ -87,8 +87,8 @@ float FxAnimCurve::FUN_00A16890(float time)
                 a = keys[i - 1];
                 b = keys[i];
             }
-            pad_0018 = i;
-            if (unk1C == 0)
+            cachedKeyIndex = i;
+            if (interpolationType == 0)
             {
                 float dt = b.time - a.time;
                 float t = (time - a.time) / dt;
@@ -98,7 +98,7 @@ float FxAnimCurve::FUN_00A16890(float time)
                               m0) +
                          a.value;
             }
-            else if (unk1C == 1)
+            else if (interpolationType == 1)
             {
                 float dt = b.time - a.time;
                 float t = (time - a.time) / dt;
@@ -114,7 +114,7 @@ float FxAnimCurve::FUN_00A16890(float time)
 FxAnimCurve::Key::Key()
 {
     time = 0.0f;
-    unk10 = 0;
+    userData = 0;
     value = 0.0f;
     inSlope = 0.0f;
     outSlope = 0.0f;

@@ -20,14 +20,14 @@ namespace Face
 class FxAnimCurve : public FxNamedObject, public FxDataContainer
 {
   public:
-    float FUN_00A16890(float time);                   // 0x00A16890
-    void FUN_00A16FB0(float *values, unsigned count); // 0x00A16FB0
-    void GetRange(float *minimum, float *maximum);    // 0x00A16BF0
+    float EvaluateAt(float time);                   // 0x00A16890
+    void InsertKeys(float *values, unsigned count); // 0x00A16FB0
+    void GetRange(float *minimum, float *maximum);  // 0x00A16BF0
 
     struct Key
     {
         float time, value, inSlope, outSlope;
-        unsigned int unk10;
+        unsigned int userData;
 
         __forceinline float GetTime() const
         {
@@ -47,9 +47,9 @@ class FxAnimCurve : public FxNamedObject, public FxDataContainer
     FxAnimCurve(const FxAnimCurve &);       // 0x00A16ED0
     virtual ~FxAnimCurve();                 // body 0x00A16F50, deleting 0x00A17140
 
-    FxArray<Key> keys;     // +0xC
-    unsigned int pad_0018; // +0x18 cached key index, reset to -1
-    unsigned int unk1C;    // +0x1C zeroed and copied
+    FxArray<Key> keys;              // +0xC
+    unsigned int cachedKeyIndex;    // +0x18 cached key index, reset to -1
+    unsigned int interpolationType; // +0x1C 0 = cubic Hermite, 1 = linear
 };
 
 template <> FxArray<FxAnimCurve::Key>::FxArray(unsigned length);      // 0x00A16800

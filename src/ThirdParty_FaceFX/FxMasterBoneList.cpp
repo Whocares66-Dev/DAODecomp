@@ -6,7 +6,7 @@ namespace Face
 {
 
 // FUNCTION: 0x00A19360
-void FxMasterBoneList::FUN_00A19360(FxFaceGraph *graph, FxCompiledFaceGraph *compiled)
+void FxMasterBoneList::LinkToFaceGraph(FxFaceGraph *graph, FxCompiledFaceGraph *compiled)
 {
     unsigned i = 0;
     unsigned n = bones.count;
@@ -14,7 +14,7 @@ void FxMasterBoneList::FUN_00A19360(FxFaceGraph *graph, FxCompiledFaceGraph *com
     {
         do
         {
-            bones.data[i].FUN_00A18F60(graph, compiled);
+            bones.data[i].LinkToFaceGraph(graph, compiled);
             ++i;
         } while (--n != 0);
     }

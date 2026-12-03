@@ -24,7 +24,7 @@ FxFaceGraphNode *FxCurrentTimeNode::Clone()
 void FxCurrentTimeNode::Serialize(FxArchive &arc)
 {
     FxFaceGraphNode::Serialize(arc);
-    arc.FUN_00A0F520("FxCurrentTimeNode", 0, 0);
+    arc.SerializeClassVersion("FxCurrentTimeNode", 0, 0);
 }
 
 // FUNCTION: 0x00A18570

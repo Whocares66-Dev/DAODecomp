@@ -24,7 +24,7 @@ class FxPhonemeMap : public FxObject
     virtual void vf04();                    // 0x00A17980
     struct Record
     {
-        unsigned int unk0;
+        unsigned int phoneme;
         FxName name;
         float weight; // +0x8 serialized by 0x00A17400
     };

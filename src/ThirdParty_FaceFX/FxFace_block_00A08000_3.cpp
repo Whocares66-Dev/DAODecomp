@@ -1,70 +1,47 @@
-#include "OC3Ent/Face/FxString.h" // verified class header (tools/adopt.py)
+#include "OC3Ent/Face/FxUnknown_00A09060.h"
+#include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include <string.h>
 
-struct FaceText
-{
-    char *data;
-    unsigned capacity, length;
-    FaceText &FUN_00A08C90(const FaceText &);
-    FaceText(const OC3Ent::Face::FxString &s)
-    {
-        FUN_00A08C90(*(const FaceText *)&s);
-    }
-    ~FaceText()
-    {
-        OC3Ent::Face::FxFree(data, capacity);
-    }
-};
-struct FaceHashEntry
-{
-    FaceText text;
-    unsigned value;
-    FaceHashEntry(const OC3Ent::Face::FxString &s, unsigned *v) : text(s), value(*v)
-    {
-    }
-};
-struct Bucket
-{
-    FaceHashEntry *data;
-    unsigned capacity, count;
-    void FUN_00A15D40(const FaceHashEntry &);
-};
-struct FxTable
-{
-    unsigned count, unk4, collisions, hits;
-    Bucket buckets[4096];
-    bool FUN_00A09250(const char *, unsigned *);
-};
-bool __cdecl FUN_00A08DE0(unsigned *, const char *);
-// Inserts a string and value into a hash bucket when the string is absent.
+bool FUN_00A08DE0(OC3Ent::Face::FxString &value, const char *text);
 
+namespace OC3Ent
+{
+namespace Face
+{
+
+template <> __declspec(noalias) void FxArray<FxUnknown_00A09060::Entry>::PushBack(const FxUnknown_00A09060::Entry &);
+
+// Inserts a string and value into a hash bucket when the string is absent.
 // From src/ThirdParty_FaceFX/0x00A09250_FUN_00A09250.cpp
 // FUNCTION: 0x00A09250
-bool FxTable::FUN_00A09250(const char *text, unsigned *value)
+bool FxUnknown_00A09060::Insert(const char *text, FxRefString **const &slot)
 {
     unsigned hash = 0x1505;
     unsigned len = strlen(text);
     for (unsigned i = 0; i < len; ++i)
         hash = hash * 33 + text[i];
-    Bucket *b = &buckets[hash & 0xfff];
-    FaceHashEntry *p = b->data;
-    FaceHashEntry *end = p + b->count;
+    FxArray<Entry> *b = &buckets[hash & 0xfff];
+    Entry *p = b->data;
+    Entry *end = p + b->count;
     for (;;)
     {
         if (p == end)
             break;
-        if (FUN_00A08DE0((unsigned *)&p->text, text))
+        if (::FUN_00A08DE0(p->text, text))
         {
             ++hits;
-            return 0;
+            return false;
         }
         ++p;
     }
     if (b->count)
         ++collisions;
     ++count;
-    OC3Ent::Face::FxString str(text, 0xffffffff);
-    FaceHashEntry entry(str, value);
-    b->FUN_00A15D40(entry);
-    return 1;
+    FxString str(text, 0xffffffff);
+    Entry entry(str, slot);
+    b->PushBack(entry);
+    return true;
 }
+
+} // namespace Face
+} // namespace OC3Ent

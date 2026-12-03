@@ -12,7 +12,7 @@ FxObject *CreateFxRefObject();
 FxClass *g_fxRefObjectClass;
 
 // FUNCTION: 0x00A17C00
-inline FxRefObject::FxRefObject() : unk4(0)
+inline FxRefObject::FxRefObject() : referenceCount(0)
 {
 }
 

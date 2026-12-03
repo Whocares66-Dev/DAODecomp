@@ -4,9 +4,9 @@
 //   +0x4 the mode: 0 and 1 load, 2, 3 and 4 save (FxName serialization
 //   0x00A09630 saves for 2, 3 and 4;
 //        FxActor::Serialize 0x00A0AD00 reads its old formats for 0 and 1).
-// FUN_00A0F520 (0x00A0F520) serializes a class's name and version and returns
-// the version read (a word; callers push the class name string, then 0, 0).
-// FUN_00A0E350 (0x00A0E350) serializes one dword.
+// SerializeClassVersion (0x00A0F520) serializes a class's name and version and
+// returns the version read (a word; callers push the class name string, then 0, 0).
+// operator<<(unsigned int &) (0x00A0E350) serializes one dword.
 #include "OC3Ent/Face/FxObject.h"
 #include "OC3Ent/Face/FxArray.h"
 #include "OC3Ent/Face/FxString.h"
@@ -22,22 +22,22 @@ class FxArchiveStore;
 class FxArchive
 {
   public:
-    FxArchive(FxArchiveStore *store, int mode, int byteOrder);       // 0x00A0DE30
-    void FUN_00A0DE80(void (*callback)(float), float interval);      // 0x00A0DE80
-    ~FxArchive();                                                    // 0x00A0FDA0
-    void DiscardObjects(bool reset);                                 // 0x00A0E8A0
-    void Open();                                                     // 0x00A0F8E0
-    void Close();                                                    // 0x00A0FD00
-    FxObject *GetObject(unsigned int index);                         // 0x00A0E200
-    unsigned int FindObject(const FxObject *object);                 // 0x00A0E220
-    FxRefString **FUN_00A0E250(unsigned int index);                  // 0x00A0E250
-    unsigned int FUN_00A0E590(FxObject *object, unsigned int index); // 0x00A0E590
-    unsigned short FUN_00A0F520(const char *className, unsigned int arg1,
-                                unsigned short arg2); // 0x00A0F520
-    FxArchive &FUN_00A0E350(unsigned int &value);     // 0x00A0E350
+    FxArchive(FxArchiveStore *store, int mode, int byteOrder);         // 0x00A0DE30
+    void SetProgressCallback(void (*callback)(float), float interval); // 0x00A0DE80
+    ~FxArchive();                                                      // 0x00A0FDA0
+    void DiscardObjects(bool reset);                                   // 0x00A0E8A0
+    void Open();                                                       // 0x00A0F8E0
+    void Close();                                                      // 0x00A0FD00
+    FxObject *GetObject(unsigned int index);                           // 0x00A0E200
+    unsigned int FindObject(const FxObject *object);                   // 0x00A0E220
+    FxRefString **GetNameTableEntry(unsigned int index);               // 0x00A0E250
+    unsigned int AddObject(FxObject *object, unsigned int index);      // 0x00A0E590
+    unsigned short SerializeClassVersion(const char *className, unsigned int arg1,
+                                         unsigned short arg2); // 0x00A0F520
+    FxArchive &operator<<(unsigned int &value);                // 0x00A0E350
     // Finds a name's string in the name directory, appending it when absent;
     // returns its index (-1 for none).
-    int FUN_00A0F010(const FxString *name); // 0x00A0F010
+    int AddName(const FxString *name); // 0x00A0F010
 
     __forceinline bool IsLoading() const
     {
@@ -54,13 +54,13 @@ class FxArchive
         return false;
     }
 
-    unsigned int GetArchiveVersion() const;              // 0x0041F050
-    void FUN_00A08C00(void *buffer, unsigned int count); // 0x00A08C00
-    void FUN_00A0C900(void *buffer, unsigned int count); // 0x00A0C900
-    void FUN_00A0C790(void *buffer, unsigned int count); // 0x00A0C790
-    FxArchive &FUN_00A0E270(unsigned char &value);       // 0x00A0E270
-    FxArchive &FUN_00A0E2E0(unsigned short &value);      // 0x00A0E2E0
-    FxArchive &FUN_00A0E3C0(float &value);               // 0x00A0E3C0
+    unsigned int GetArchiveVersion() const;                   // 0x0041F050
+    void SerializeBytes(void *buffer, unsigned int count);    // 0x00A08C00
+    void SerializePODArray(void *buffer, unsigned int count); // 0x00A0C900
+    void ByteSwap32Array(void *buffer, unsigned int count);   // 0x00A0C790
+    FxArchive &operator<<(unsigned char &value);              // 0x00A0E270
+    FxArchive &operator<<(unsigned short &value);             // 0x00A0E2E0
+    FxArchive &operator<<(float &value);                      // 0x00A0E3C0
 
     class HeaderString
     {
@@ -87,16 +87,16 @@ class FxArchive
         unsigned int size;
     };
 
-    FxArchiveStore *store; // +0x0
-    int mode;              // +0x4
-    int byteOrder;         // +0x8
-    bool active;           // +0xC
-    unsigned int version;  // +0x10
-    char *unk14;
-    unsigned int unk18;
-    char *unk1C;
-    unsigned int unk20;
-    int unk24;
+    FxArchiveStore *store;                  // +0x0
+    int mode;                               // +0x4
+    int byteOrder;                          // +0x8
+    bool active;                            // +0xC
+    unsigned int version;                   // +0x10
+    char *licenseeName;                     // +0x14
+    unsigned int licenseeNameLength;        // +0x18
+    char *licenseeProjectName;              // +0x1C
+    unsigned int licenseeProjectNameLength; // +0x20
+    int licenseeVersion;                    // +0x24
     struct NameEntry
     {
         explicit NameEntry(const FxString &text); // 0x00A0E530
@@ -157,7 +157,7 @@ class FxArchive
         void InternNames();                       // 0x00A0E770
 
         FxArray<NameEntry> entries;
-        unsigned int unkC;
+        unsigned int numObjects;
         ClassVersions versions;
     };
 
@@ -169,8 +169,8 @@ class FxArchive
         {
             virtual void vf00();
             virtual void vf04(); // Called before clearing the fields in FxArchive::DiscardObjects.
-            unsigned unk4;       // +0x04
-            unsigned unk8;       // +0x08
+            unsigned archive;    // +0x04
+            unsigned position;   // +0x08
         };
         FxArray<FxObject *> objects;           // +0x00
         FxArray<ObjectReference *> references; // +0x0C

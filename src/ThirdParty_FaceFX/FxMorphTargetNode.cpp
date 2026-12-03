@@ -17,7 +17,7 @@ FxClass *CreateFxMorphTargetNodeClass();
 void FxMorphTargetNode::Serialize(FxArchive &arc)
 {
     FxGenericTargetNode::Serialize(arc);
-    arc.FUN_00A0F520("FxMorphTargetNode", 0, 0);
+    arc.SerializeClassVersion("FxMorphTargetNode", 0, 0);
 }
 
 // FUNCTION: 0x00A17E00
@@ -29,8 +29,8 @@ FxMorphTargetNode::FxMorphTargetNode()
         FxName name("Morph Target Name");
         property.SetName(name);
     }
-    property.FUN_00A13350(FxString("Target", -1));
-    FUN_00A14770(property);
+    property.SetStringProperty(FxString("Target", -1));
+    AddUserProperty(property);
 }
 
 // FUNCTION: 0x00A17EF0

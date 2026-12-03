@@ -42,7 +42,7 @@ FxArrayStorage<FxAnimCurve>::~FxArrayStorage()
 }
 
 // FUNCTION: 0x00A0C7E0
-void FxAnim::FUN_00A0C7E0()
+void FxAnim::FindBounds()
 {
     unk18 = 3.4028234663852886e+38f;
     unk1C = 1.1754943508222875e-38f;
@@ -82,10 +82,10 @@ template <> FxArchive &FxArray<FxAnimCurve>::Serialize(FxArchive &arc)
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
         unsigned int version = 0;
-        arc.FUN_00A0E2E0(reinterpret_cast<unsigned short &>(version));
+        arc.operator<<(reinterpret_cast<unsigned short &>(version));
     }
     unsigned int length = count;
-    arc.FUN_00A0E350(length);
+    arc.operator<<(length);
     bool saving = arc.mode == 4 || arc.mode == 2 || arc.mode == 3;
     if (saving)
     {
@@ -127,8 +127,9 @@ template <> inline FxArray<FxAnimCurve>::~FxArray()
 // FUNCTION: 0x00A0D020
 FxAnim::FxAnim(const FxAnim &other)
     : FxNamedObject(other), FxDataContainer(other), curves(other.curves), unk18(other.unk18), unk1C(other.unk1C),
-      unk20(other.unk20), unk24(other.unk24), values(other.values), unk34(other.unk34.buf), unk40(other.unk40.buf),
-      unk4C(other.unk4C), unk50(other.unk50)
+      fadeInTime(other.fadeInTime), fadeOutTime(other.fadeOutTime), values(other.values),
+      audioAssetPath(other.audioAssetPath.buf), audioAssetName(other.audioAssetName.buf),
+      audioAssetIndex(other.audioAssetIndex), audioAssetPointer(other.audioAssetPointer)
 {
 }
 
@@ -138,7 +139,8 @@ FxAnim::~FxAnim()
 }
 
 // FUNCTION: 0x00A0D270
-FxAnim::FxAnim() : unk18(0.0f), unk1C(1.0f), unk20(0.16f), unk24(0.22f), unk4C(-1), unk50(0)
+FxAnim::FxAnim()
+    : unk18(0.0f), unk1C(1.0f), fadeInTime(0.16f), fadeOutTime(0.22f), audioAssetIndex(-1), audioAssetPointer(0)
 {
 }
 
@@ -205,7 +207,7 @@ void FxAnim::Serialize(FxArchive &archive)
 {
     FxArchive *ar = &archive;
     FxNamedObject::Serialize(archive);
-    unsigned short version = ar->FUN_00A0F520("FxAnim", 0, 0);
+    unsigned short version = ar->SerializeClassVersion("FxAnim", 0, 0);
     bool saving;
     if (ar->mode == 4)
         saving = true;
@@ -225,7 +227,7 @@ void FxAnim::Serialize(FxArchive &archive)
             counts.PushBack(c);
             total += c;
         }
-        ar->FUN_00A0E350(total);
+        ar->operator<<(total);
         if (total > 0)
         {
             float *values = (float *)FxAlloc(total * 16);
@@ -247,38 +249,38 @@ void FxAnim::Serialize(FxArchive &archive)
                     ++count;
                 } while (++i < n);
             }
-            ar->FUN_00A0C900(values, total * 4);
+            ar->SerializePODArray(values, total * 4);
             counts.Serialize(archive);
             FxFree(values, total * 16);
         }
-        FxArchive *a = &ar->FUN_00A0E3C0(unk20).FUN_00A0E3C0(unk24);
+        FxArchive *a = &ar->operator<<(fadeInTime).operator<<(fadeOutTime);
         a = &values.Serialize(*a);
-        a = unk34.Serialize(a);
-        unk40.Serialize(a)->FUN_00A0E350(reinterpret_cast<unsigned &>(unk4C));
+        a = audioAssetPath.Serialize(a);
+        audioAssetName.Serialize(a)->operator<<(reinterpret_cast<unsigned &>(audioAssetIndex));
     }
     else
     {
         if (version < 4)
         {
             unsigned v;
-            ar->FUN_00A0E350(v);
+            ar->operator<<(v);
         }
         curves.Serialize(archive);
         if (version >= 6)
         {
             unsigned total;
-            ar->FUN_00A0E350(total);
+            ar->operator<<(total);
             if (total > 0)
             {
                 float *values = (float *)FxAlloc(total * 16);
-                ar->FUN_00A0C900(values, total * 4);
+                ar->SerializePODArray(values, total * 4);
                 FxArray<unsigned> counts;
                 counts.Serialize(archive);
                 unsigned n = curves.count, k = 0;
                 for (unsigned i = 0; i < n; i++)
                 {
                     _ReadWriteBarrier();
-                    curves.data[i].FUN_00A16FB0(values + k, counts.data[i]);
+                    curves.data[i].InsertKeys(values + k, counts.data[i]);
                     k += counts.data[i] * 4;
                 }
                 FxFree(values, total * 16);
@@ -287,18 +289,18 @@ void FxAnim::Serialize(FxArchive &archive)
         if (version < 5)
         {
             unsigned a = 0, b = 0;
-            ar->FUN_00A0E2E0(reinterpret_cast<unsigned short &>(a)).FUN_00A0E350(b);
+            ar->operator<<(reinterpret_cast<unsigned short &>(a)).operator<<(b);
         }
-        ar->FUN_00A0E3C0(unk20).FUN_00A0E3C0(unk24);
+        ar->operator<<(fadeInTime).operator<<(fadeOutTime);
         if (version >= 2)
             values.Serialize(archive);
         if (version >= 1)
         {
-            unk40.Serialize(unk34.Serialize(ar));
+            audioAssetName.Serialize(audioAssetPath.Serialize(ar));
         }
         if (version >= 3)
-            ar->FUN_00A0E350(reinterpret_cast<unsigned &>(unk4C));
-        FUN_00A0C7E0();
+            ar->operator<<(reinterpret_cast<unsigned &>(audioAssetIndex));
+        FindBounds();
     }
 }
 

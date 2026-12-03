@@ -43,9 +43,9 @@ struct FxFaceGraphNodeHash : public FxHashTable
     unsigned collisions;
     unsigned hits;
     FxArray<FxFaceGraphNodeHashEntry> buckets[2048];
-    ~FxFaceGraphNodeHash();                              // 0x00A1B900
-    FxFaceGraphNodeHash();                               // 0x00A16270
-    bool FUN_00A16010(const char *, FxFaceGraphNode **); // 0x00A16010
+    ~FxFaceGraphNodeHash();                        // 0x00A1B900
+    FxFaceGraphNodeHash();                         // 0x00A16270
+    bool Insert(const char *, FxFaceGraphNode **); // 0x00A16010
 };
 
 // FaceFX RTTI class inheriting OC3Ent::Face::FxObject (size 0x20, 4 vftable
@@ -60,10 +60,10 @@ class FxFaceGraph : public FxObject
     virtual void Serialize(FxArchive &arc); // 0x00A16450
 
     void RegisterNodeType(FxFaceGraphNode *node); // 0x00A15F20
-    void FUN_00A163A0();                          // 0x00A163A0
-    void FUN_00A15860(bool clear);                // 0x00A15860
-    void FUN_00A161B0(bool clear);                // 0x00A161B0
-    int FUN_00A15690(FxClass *key);               // 0x00A15690
+    void Clear();                                 // 0x00A163A0
+    void Relink(bool clear);                      // 0x00A15860
+    void RebuildNodeGroups(bool clear);           // 0x00A161B0
+    int FindNodeTypeIndex(FxClass *key);          // 0x00A15690
 
     FxArray<FxFaceGraphNode *> nodes;      // +0x04
     FxFaceGraphNodeHash *hash;             // +0x10

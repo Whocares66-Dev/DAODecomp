@@ -17,6 +17,11 @@ class FxUnknown_00A09060
   public:
     struct Entry
     {
+        __forceinline Entry(const FxString &s, FxRefString **const &entrySlot)
+            : text(s, FxString::CopyBuffer()), slot(entrySlot)
+        {
+        }
+
         __forceinline Entry(const Entry &other) : text(other.text, FxString::CopyBuffer()), slot(other.slot)
         {
         }

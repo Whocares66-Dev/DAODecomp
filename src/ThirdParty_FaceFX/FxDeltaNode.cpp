@@ -24,7 +24,7 @@ FxFaceGraphNode *FxDeltaNode::Clone()
 void FxDeltaNode::Serialize(FxArchive &arc)
 {
     FxFaceGraphNode::Serialize(arc);
-    arc.FUN_00A0F520("FxDeltaNode", 0, 0);
+    arc.SerializeClassVersion("FxDeltaNode", 0, 0);
 }
 
 // FUNCTION: 0x00A17A40
@@ -48,12 +48,12 @@ bool FxDeltaNode::vf18(const FxFaceGraphNodeLink &link)
     if (links.count == 0)
     {
         FxFaceGraphNode::vf18(link);
-        FxFaceGraphNode *input = links.data->unkC;
+        FxFaceGraphNode *input = links.data->node;
         if (input)
         {
-            float range = input->unk14 - input->unk10;
-            FUN_00A13E50(range);
-            FUN_00A13E40(-range);
+            float range = input->maxVal - input->minVal;
+            SetMax(range);
+            SetMin(-range);
         }
         return true;
     }

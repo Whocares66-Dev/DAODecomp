@@ -28,27 +28,27 @@ namespace Face
 class FxFaceGraphNode : public FxNamedObject, public FxDataContainer
 {
   public:
-    static FxClass *ConstructClassDesc();                           // 0x00A13DB0
-    unsigned GetNumUserProperties() const;                          // 0x00875210
-    void FUN_00A13E40(float value);                                 // 0x00A13E40
-    void FUN_00A13E50(float value);                                 // 0x00A13E50
-    FxFaceGraphNodeUserProperty &FUN_00A14000(unsigned int index);  // 0x00A14000
-    unsigned int FUN_00A13FA0(const FxName &name);                  // 0x00A13FA0
-    void FUN_00A14770(const FxFaceGraphNodeUserProperty &property); // 0x00A14770
-    virtual void Serialize(FxArchive &arc);                         // 0x00A14820
-    virtual FxClass *vf00();                                        // 0x00A14710
-    virtual void vf04();                                            // 0x00A14730
-    FxFaceGraphNode();                                              // 0x00A14790
-    virtual ~FxFaceGraphNode() = 0;                                 // body 0x00A14680 (the vftable slot holds
-                                                                    // _purecall)
+    static FxClass *ConstructClassDesc();                              // 0x00A13DB0
+    unsigned GetNumUserProperties() const;                             // 0x00875210
+    void SetMin(float value);                                          // 0x00A13E40
+    void SetMax(float value);                                          // 0x00A13E50
+    FxFaceGraphNodeUserProperty &GetUserProperty(unsigned int index);  // 0x00A14000
+    unsigned int FindUserProperty(const FxName &name);                 // 0x00A13FA0
+    void AddUserProperty(const FxFaceGraphNodeUserProperty &property); // 0x00A14770
+    virtual void Serialize(FxArchive &arc);                            // 0x00A14820
+    virtual FxClass *vf00();                                           // 0x00A14710
+    virtual void vf04();                                               // 0x00A14730
+    FxFaceGraphNode();                                                 // 0x00A14790
+    virtual ~FxFaceGraphNode() = 0;                                    // body 0x00A14680 (the vftable slot holds
+                                                                       // _purecall)
     virtual FxFaceGraphNode *Clone() = 0;
     virtual void vfunction6(FxFaceGraphNode *dst);      // 0x00A14010 (slot 5)
     virtual bool vf18(const FxFaceGraphNodeLink &link); // 0x00A14750 (slot 6)
 
-    char unkC;                          // +0xC
-    float unk10;                        // +0x10 (0.0f)
-    float unk14;                        // +0x14 (1.0f)
-    unsigned int unk18;                 // +0x18
+    char hasBeenVisited;                // +0xC
+    float minVal;                       // +0x10 (0.0f)
+    float maxVal;                       // +0x14 (1.0f)
+    unsigned int inputOp;               // +0x18
     FxArray<FxFaceGraphNodeLink> links; // +0x1C
     FxArray<FxFaceGraphNode *> nodes;   // +0x28 4-byte elements
     char flag34;                        // +0x34 (1)

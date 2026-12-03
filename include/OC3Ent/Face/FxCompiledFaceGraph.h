@@ -104,7 +104,7 @@ struct FxCompiledFaceGraphNode
     float finalValue;                                // +0x20
     int operation;                                   // +0x24
     int inputOp;                                     // +0x28
-    int unk2C;                                       // +0x2C
+    int nodeFlags;                                   // +0x2C
     FxArray<FxCompiledFaceGraphLink> links;          // +0x30
     FxArray<FxFaceGraphNodeUserProperty> properties; // +0x3C
 
@@ -154,6 +154,13 @@ struct FxCompiledNodeType
 
 struct FxCompiledHashEntry
 {
+    __forceinline FxCompiledHashEntry()
+    {
+    }
+    __forceinline FxCompiledHashEntry(const FxString &k, const unsigned int &v)
+        : key(k, FxString::CopyBuffer()), value(v)
+    {
+    }
     FxString key;
     unsigned int value;
 };
@@ -164,28 +171,29 @@ struct FxCompiledHashBucket
     unsigned int capacity;
     unsigned int count;
 
-    FxCompiledHashBucket();  // 0x00A09440
-    ~FxCompiledHashBucket(); // 0x00A09450
+    FxCompiledHashBucket();                                              // 0x00A09440
+    ~FxCompiledHashBucket();                                             // 0x00A09450
+    __declspec(noalias) void PushBack(const FxCompiledHashEntry &entry); // 0x00A15D40
 };
 
 struct FxCompiledFaceGraphHash : public FxHashTable
 {
-    unsigned int unk0;
-    unsigned int unk4;
-    unsigned int unk8;
-    unsigned int unkC;
+    unsigned int count;
+    unsigned int removed;
+    unsigned int collisions;
+    unsigned int hits;
     FxCompiledHashBucket buckets[2048];
 
-    __forceinline FxCompiledFaceGraphHash() : unk0(0), unk4(0), unk8(0), unkC(0)
+    __forceinline FxCompiledFaceGraphHash() : count(0), removed(0), collisions(0), hits(0)
     {
     }
     ~FxCompiledFaceGraphHash(); // 0x00A1B900
 
-    FxArchive &Serialize(FxArchive &arc);                          // 0x00A1AF90
-    bool FUN_00A16010(const char *key, const unsigned int &value); // 0x00A16010
-    bool FUN_00A1A9C0(const char *text);                           // 0x00A1A9C0
-    unsigned int CountNonEmpty() const;                            // 0x00A19B20
-    bool FUN_00A1A920(const char *key, unsigned int &out);         // 0x00A1A920
+    FxArchive &Serialize(FxArchive &arc);                    // 0x00A1AF90
+    bool Insert(const char *key, const unsigned int &value); // 0x00A16010
+    bool Contains(const char *text);                         // 0x00A1A9C0
+    unsigned int CountNonEmpty() const;                      // 0x00A19B20
+    bool Find(const char *key, unsigned int &out);           // 0x00A1A920
 };
 
 typedef char FxCompiledFaceGraphHash_size[sizeof(FxCompiledFaceGraphHash) == 0x6010 ? 1 : -1];
@@ -199,10 +207,10 @@ class FxCompiledFaceGraph
     FxCompiledFaceGraph();                                                       // 0x00A1BE10
     ~FxCompiledFaceGraph();                                                      // 0x00A1C310
     void Update(float time, FxArray<FxChannelNodeState> *states, bool *updated); // 0x00A19B60
-    void FUN_00A1B540(FxFaceGraphNode *node, FxArray<FxFaceGraphNode *> *ordered,
-                      FxCompiledFaceGraphHash *seen); // 0x00A1B540
-    int FUN_00A1AB50(FxName &name);                   // 0x00A1AB50
-    void FUN_00A1BE80(FxFaceGraph *graph);            // 0x00A1BE80
+    void VisitNode(FxFaceGraphNode *node, FxArray<FxFaceGraphNode *> *ordered,
+                   FxCompiledFaceGraphHash *seen); // 0x00A1B540
+    int FUN_00A1AB50(FxName &name);                // 0x00A1AB50
+    void Compile(FxFaceGraph *graph);              // 0x00A1BE80
 };
 
 typedef char FxCompiledFaceGraph_size[sizeof(FxCompiledFaceGraph) == 0x601C ? 1 : -1];

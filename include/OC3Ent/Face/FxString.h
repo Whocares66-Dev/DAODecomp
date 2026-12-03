@@ -10,7 +10,6 @@ class FxArchive;
 class FxString;
 void *__cdecl FxAlloc(unsigned int);
 void __cdecl FxFree(void *, unsigned int);
-void __cdecl FxFree(void *, int);
 template <class T> __forceinline void FxSwap(T &a, T &b)
 {
     T t = a;
@@ -149,7 +148,7 @@ class FxString
     {
     }
 
-    FxString *FUN_00A08CF0(const FxString &); // 0x00A08CF0
+    FxString &operator=(const FxString &); // 0x00A08CF0
     FxString(unsigned int reserve);
     __forceinline FxString(const FxString &other) : buf(other.buf.length == 0 ? 0 : other.buf.length + 1)
     {

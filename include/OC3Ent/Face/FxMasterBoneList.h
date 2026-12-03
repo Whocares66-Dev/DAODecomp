@@ -15,8 +15,8 @@ class FxMasterBoneList
   public:
     virtual inline ~FxMasterBoneList(); // slot 0, 0x00A198D0
     FxMasterBoneList();
-    void FUN_00A19360(FxFaceGraph *graph,
-                      FxCompiledFaceGraph *compiled); // 0x00A19360
+    void LinkToFaceGraph(FxFaceGraph *graph,
+                         FxCompiledFaceGraph *compiled); // 0x00A19360
 
     // Base pose of bone index (the entry's own bone).
     __forceinline const FxBone &GetRefBone(unsigned int index) const

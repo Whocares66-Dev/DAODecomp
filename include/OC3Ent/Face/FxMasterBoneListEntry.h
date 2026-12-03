@@ -110,8 +110,8 @@ struct FxMasterBoneListEntry
     FxMasterBoneListEntry();                                   // 0x00A18EF0
     explicit FxMasterBoneListEntry(const FxBone &bone);        // 0x00A18D60
     FxMasterBoneListEntry(const FxMasterBoneListEntry &other); // 0x00A18E60
-    void FUN_00A18F60(FxFaceGraph *graph,
-                      FxCompiledFaceGraph *compiled); // 0x00A18F60
+    void LinkToFaceGraph(FxFaceGraph *graph,
+                         FxCompiledFaceGraph *compiled); // 0x00A18F60
 
     FxBone bone;
     FxQuat inverseRotation; // conjugate of bone.rotation

@@ -87,7 +87,7 @@ FxAnimGroup &FxAnimGroup::operator=(const FxAnimGroup &other)
 void FxAnimGroup::Serialize(FxArchive &arc)
 {
     FxNamedObject::Serialize(arc);
-    arc.FUN_00A0F520("FxAnimGroup", 0, 0);
+    arc.SerializeClassVersion("FxAnimGroup", 0, 0);
     anims.Serialize(arc);
 }
 

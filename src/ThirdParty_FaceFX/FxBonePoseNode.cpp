@@ -40,7 +40,7 @@ FxFaceGraphNode *FxBonePoseNode::Clone()
 void FxBonePoseNode::Serialize(FxArchive &arc)
 {
     FxFaceGraphNode::Serialize(arc);
-    arc.FUN_00A0F520("FxBonePoseNode", 0, 0);
+    arc.SerializeClassVersion("FxBonePoseNode", 0, 0);
     bones.Serialize(arc);
 }
 
@@ -87,7 +87,7 @@ void FxBonePoseNode::vfunction6(FxFaceGraphNode *node)
             g_fxBonePoseNodeClass = FUN_00A150F0();
         FxClass *type = g_fxBonePoseNodeClass;
         FxClass *actual = node->vf00();
-        if (actual && actual->FUN_00A0DBA0(type))
+        if (actual && actual->IsKindOf(type))
             static_cast<FxBonePoseNode *>(node)->bones = bones;
     }
 }

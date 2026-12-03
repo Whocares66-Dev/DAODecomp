@@ -34,7 +34,7 @@ FxBone::~FxBone()
 void FxBone::Serialize(FxArchive &arc)
 {
     FxNamedObject::Serialize(arc);
-    arc.FUN_00A0F520("FxBone", 0, 0);
+    arc.SerializeClassVersion("FxBone", 0, 0);
     arc << position << rotation << scale;
 }
 
@@ -81,13 +81,13 @@ FxBone::FxBone(const FxBone &other)
 // FUNCTION: 0x00A1C510
 FxArchive &operator<<(FxArchive &arc, FxQuat &quat)
 {
-    return arc.FUN_00A0E3C0(quat.w).FUN_00A0E3C0(quat.x).FUN_00A0E3C0(quat.y).FUN_00A0E3C0(quat.z);
+    return arc.operator<<(quat.w).operator<<(quat.x).operator<<(quat.y).operator<<(quat.z);
 }
 
 // FUNCTION: 0x00A1C540
 FxArchive &operator<<(FxArchive &arc, FxVec3 &vector)
 {
-    return arc.FUN_00A0E3C0(vector.x).FUN_00A0E3C0(vector.y).FUN_00A0E3C0(vector.z);
+    return arc.operator<<(vector.x).operator<<(vector.y).operator<<(vector.z);
 }
 
 } // namespace Face

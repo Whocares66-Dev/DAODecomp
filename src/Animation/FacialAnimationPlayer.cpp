@@ -19,10 +19,10 @@
 #include <math.h>
 #include <xmmintrin.h>
 
-
 // The destructor calls the folded vector _Tidy 0x0046C760 out of line
 // (docs/compiler_tips.md).
-template __declspec(noinline) __declspec(noinline) void std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::_Tidy() throw();
+template __declspec(noinline) __declspec(noinline) void std::vector<
+    FacialAnimation::FacialAnimationPlayer::PoseEntry>::_Tidy() throw();
 
 namespace
 {
@@ -372,7 +372,7 @@ void FacialAnimation::FacialAnimationPlayer::ApplyPose(double time, float weight
                     {
                         if (compiled->nodes.data[i].nodeType == 8)
                         {
-                            int channel = static_cast<int>(compiled->nodes.data[i].properties.data[2].unkC);
+                            int channel = static_cast<int>(compiled->nodes.data[i].properties.data[2].integerProperty);
                             div_t d = div(channel, 4);
                             switch (d.rem)
                             {
@@ -750,7 +750,7 @@ bool FacialAnimation::FacialAnimationPlayer::Update(double now, unsigned char fl
         return false;
     }
     bool bVar12 = actorInstance->state != 2;
-    if (bVar12 || actorInstance->unk0D)
+    if (bVar12 || actorInstance->forceTick)
     {
         float delta = -1.0f;
         if (!flag && soundInstance != 0 && bVar12)

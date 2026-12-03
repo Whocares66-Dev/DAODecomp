@@ -22,7 +22,7 @@ class FxArchiveStore : public FxUseAllocator
     virtual ~FxArchiveStore()
     {
     }
-    virtual void FUN_00A1C480() = 0;
+    virtual void Destroy() = 0;
     virtual unsigned GetKind() = 0;
 };
 class FxArchiveStoreMemoryNoCopy : public FxArchiveStore
@@ -43,39 +43,24 @@ class FxArchiveStoreMemoryNoCopy : public FxArchiveStore
     virtual ~FxArchiveStoreMemoryNoCopy()
     {
     }
-    virtual void FUN_00A1C480();
+    virtual void Destroy();
     virtual unsigned GetKind();
-    static FxArchiveStoreMemoryNoCopy *FUN_00A1C490(unsigned size, unsigned *data);
-    FxArchiveStoreMemoryNoCopy(unsigned n, unsigned *p) : data(p), endPtr(p), capacity(0), flags(0)
+    static FxArchiveStoreMemoryNoCopy *Create(const void *memory, unsigned int size);
+    FxArchiveStoreMemoryNoCopy(const void *memory, unsigned int length)
+        : size(length), allocatedSize(length), buffer(0), cursor(0)
     {
-        if (n != 0 && (unsigned)p > 0)
-            capacity = (unsigned *)n;
+        if (memory != 0 && length > 0)
+            buffer = const_cast<void *>(memory);
         else
         {
-            data = 0;
-            endPtr = 0;
+            size = 0;
+            allocatedSize = 0;
         }
     }
-    union {
-        unsigned *data;
-        unsigned int unk4;
-        unsigned int end;
-        unsigned int unk04;
-    };
-    union {
-        unsigned *endPtr;
-        int pad8;
-    };
-    union {
-        unsigned *capacity;
-        int unkC;
-        int unk0C;
-        void *buffer;
-    };
-    union {
-        unsigned flags;
-        unsigned int cursor;
-    };
+    unsigned int size;
+    unsigned int allocatedSize;
+    void *buffer;
+    unsigned int cursor;
 };
 } // namespace Face
 } // namespace OC3Ent

@@ -15,7 +15,7 @@ FxClass *g_fxGenericTargetNodeClass;
 void FxGenericTargetNode::Serialize(FxArchive &arc)
 {
     FxFaceGraphNode::Serialize(arc);
-    arc.FUN_00A0F520("FxGenericTargetNode", 0, 0);
+    arc.SerializeClassVersion("FxGenericTargetNode", 0, 0);
 }
 
 // FUNCTION: 0x00A15460

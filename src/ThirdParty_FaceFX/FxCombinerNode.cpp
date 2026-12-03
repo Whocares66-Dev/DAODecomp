@@ -24,7 +24,7 @@ FxFaceGraphNode *FxCombinerNode::Clone()
 void FxCombinerNode::Serialize(FxArchive &arc)
 {
     FxFaceGraphNode::Serialize(arc);
-    arc.FUN_00A0F520("FxCombinerNode", 0, 0);
+    arc.SerializeClassVersion("FxCombinerNode", 0, 0);
 }
 
 // FUNCTION: 0x00A152C0
