@@ -1,7 +1,11 @@
+// The original translation unit of the object 0x00620F30..0x00621060 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "RetrieveAchievementListMessage.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo RetrieveAchievementListMessage::s_classInfo = {-1, 0};
+
 unsigned int RetrieveAchievementListMessage::GetType::s_guard;
 
 // From src/Messaging/0x00620F30_RetrieveAchievementListMessage_GetType.cpp
