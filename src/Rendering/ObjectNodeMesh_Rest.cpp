@@ -969,3 +969,19 @@ bool GraphicsStructures::ObjectNodeMesh::slot1E()
 {
     return IsWorldPlacementBaked();
 }
+
+// Overrides with the same code as a sibling class's (the linker folded each pair).
+namespace GraphicsStructures
+{
+using namespace Graphics;
+Graphics::IBaseObject *GraphicsStructures::ObjectNodeMesh::GetOwnerObject()
+{
+    return owner;
+}
+
+void *GraphicsStructures::ObjectNodeMesh::GetName()
+{
+    return ObjectNode::GetName();
+}
+
+} // namespace GraphicsStructures

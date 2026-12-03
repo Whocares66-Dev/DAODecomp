@@ -1,9 +1,9 @@
 {
- "count": 2436,
+ "count": 2412,
  "by_kind": {
-  "code": 2305,
+  "code": 2281,
   "code: several names": 1855,
-  "code: undefined name": 2141,
+  "code: undefined name": 2117,
   "const data": 69,
   "const data: several names": 69,
   "const data: undefined name": 9,
@@ -16,7 +16,7 @@
  "unproven_by_how": {
   "address-library name only": 1,
   "placeholder name (FUN_/DAT_<address>)": 8,
-  "proven": 6438,
+  "proven": 6386,
   "proven by the exe data (a vftable or table slot)": 11,
   "unbound (no address; not counted)": 37
  },

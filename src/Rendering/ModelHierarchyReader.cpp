@@ -3136,3 +3136,32 @@ bool GraphicsStructures::ModelHierarchyReader::ReadSpawnVolumeMeshData(Gff4::Str
     }
     return true;
 }
+
+// Overrides with the same code as a sibling class's (the linker folded each pair).
+namespace GraphicsStructures
+{
+using namespace Graphics;
+unsigned GraphicsStructures::ObjectNodeSnaptoPointBlueprint::GetNodeSize()
+{
+    return 384;
+}
+
+void GraphicsStructures::ObjectNodeSnaptoPointBlueprint::GetMemoryFootprint(int *a, int *b)
+{
+    int &main = *a;
+    int &other = *b;
+    int baseMain, baseOther;
+    main = 0;
+    other = 0;
+    main += sizeof(ObjectNodeUsePointBlueprint);
+    ObjectNodeBlueprint::GetMemoryFootprint(&baseMain, &baseOther);
+    main += baseMain;
+    other += baseOther;
+}
+
+unsigned GraphicsStructures::ObjectNodeCrustBlueprint::GetNodeSize()
+{
+    return 400;
+}
+
+} // namespace GraphicsStructures
