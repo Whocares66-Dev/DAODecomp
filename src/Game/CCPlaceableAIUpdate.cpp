@@ -7,7 +7,7 @@
 
 namespace Math
 {
-bool __cdecl IsWithinTolerance(float a, float b, float tol);
+int __cdecl IsWithinTolerance(float a, float b, float tol);
 }
 
 // FUNCTION: 0x0074BDE0
@@ -39,7 +39,7 @@ void CCPlaceable::AIUpdate(float dt)
             if (ownRoom != 0)
             {
                 float darkness = ownRoom->GetDarknessLevel();
-                if (!Math::IsWithinTolerance(darkness, roomDarkness, 0.000001f))
+                if (!(unsigned char)Math::IsWithinTolerance(darkness, roomDarkness, 0.000001f))
                 {
                     roomDarkness = darkness;
                     Graphics::IBaseObject *model = (Graphics::IBaseObject *)CCObject::GetCurrentModel();

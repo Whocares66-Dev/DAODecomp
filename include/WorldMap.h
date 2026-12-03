@@ -11,7 +11,7 @@
 #include "ECBase/ECDynArray.h"
 #include <string>
 
-struct MapObject;
+class MapObject;
 namespace Gff4
 {
 class BlockRef;

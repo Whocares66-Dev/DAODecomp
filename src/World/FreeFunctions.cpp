@@ -2,6 +2,7 @@
 #include "CGameObject.h" // verified class header (tools/adopt.py)
 #include "CCObject.h"
 #include "CClientExoApp.h"
+#include "Graphics/ISceneInstance.h"
 #include "Stub.h"
 #include <windows.h>
 #include <xmmintrin.h>
@@ -132,8 +133,8 @@ unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, i
         int sx = 0;
         int sy = 0;
         bool ok = false;
-        Stub *s = (Stub *)g_graphics->GetCurrentScene();
-        ((Projector *)(s->GetDword_0xC0()))->Project(p, &sx, &sy, &ok);
+        Graphics::ISceneInstance *s = g_graphics->GetCurrentScene();
+        ((Projector *)(s->GetCamera()))->Project(p, &sx, &sy, &ok);
         if (ok)
         {
             int pt[2];

@@ -77,7 +77,7 @@ World::HitResult::HitResult()
     type = 0;
     positionZ = zero;
     id = -1;
-    unk18 = 0;
+    isWalkable = 0;
     reserved1C = 0;
 }
 
@@ -157,7 +157,7 @@ bool World::RaycastClosest(HitResult *out, const float *from, const float *to, u
             reinterpret_cast<Vector3 *>(&point)->CopyXYZ(&tmp);
             *(__m128 *)out = point.v;
             ClassifyHit(out, &hit);
-            out->unk18 = (char)(~((unsigned int)hit.collisionMask >> 0x18) & 1);
+            out->isWalkable = (char)(~((unsigned int)hit.collisionMask >> 0x18) & 1);
             out->ownerSimulatable = hit.ownerSimulatable;
             out->flags = hit.collisionMask;
             out->soundMaterial = hit.soundMaterial;
@@ -206,7 +206,7 @@ void World::RaycastObjectIds(void *ids, const float *from, const float *to, unsi
 float __cdecl World::DistanceToCamera(CCObject *object, ...)
 {
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(reinterpret_cast<Stub *>(scene)->GetDword_0xC0());
+    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
     Math::Vector4f position;
     position.x = 0.0f;
     position.y = 0.0f;
@@ -222,7 +222,7 @@ int __cdecl World::ObjectScreenX(CCObject *object)
     int y = 0;
     char inFront = 0;
     Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(reinterpret_cast<Stub *>(scene)->GetDword_0xC0());
+    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
     camera->ProjectToScreenInt(
         ProjectablePosition(Math::Vector4f(object->position.x, object->position.y, object->position.z, 1.0f)), &x, &y,
         &inFront);

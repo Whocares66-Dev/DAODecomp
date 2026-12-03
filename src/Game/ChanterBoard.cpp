@@ -7,11 +7,11 @@
 
 // FUNCTION: 0x006F3070
 ChanterBoard::ChanterBoard()
-    : field58(ECBase::ECDynArray<ChanterEntry *>(0)), field74(LocString()), fieldA8(ECBase::ECString())
+    : chanterEntries(ECBase::ECDynArray<ChanterEntry *>(0)), header(LocString()), texture(ECBase::ECString())
 {
-    AddNamedMember(L"ChanterEntries", &field58);
-    AddNamedMember(L"Header", &field74);
-    AddNamedMember(L"Texture", &fieldA8);
+    AddNamedMember(L"ChanterEntries", &chanterEntries);
+    AddNamedMember(L"Header", &header);
+    AddNamedMember(L"Texture", &texture);
 }
 
 // FUNCTION: 0x006F32D0 ChanterBoard::~ChanterBoard
@@ -37,9 +37,9 @@ void ChanterBoard::AddEntry(void *plotRef, int visibleFlag, int acceptedFlag, bo
                 entry->plotRef.Set(*static_cast<const ECBase::ECString *>(plotRef));
                 entry->accepted.Set(accepted);
                 entry->acceptFlag = acceptedFlag;
-                ECBase::ECDynArray<ChanterEntry *> *entries = field58.GetValueAddress();
+                ECBase::ECDynArray<ChanterEntry *> *entries = chanterEntries.GetValueAddress();
                 entries->push_back(entry);
-                field58.NotifyObservers();
+                chanterEntries.NotifyObservers();
             }
         }
     }

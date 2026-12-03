@@ -2,11 +2,11 @@
 
 // FUNCTION: 0x006EBD60
 JournalEntry::JournalEntry()
-    : resRef(ECBase::ECString()), unk80(LocString()), description(LocString()), parentPlot(ECBase::ECString()),
+    : resRef(ECBase::ECString()), title(LocString()), description(LocString()), parentPlot(ECBase::ECString()),
       areaTag(ECBase::ECString()), completed(false), name(L""), updated(false), offerId(ECBase::ECString())
 {
     AddNamedMember(L"ResRef", &resRef);
-    AddNamedMember(L"Name", &this->unk80);
+    AddNamedMember(L"Name", &this->title);
     AddNamedMember(L"Description", &description);
     AddNamedMember(L"ParentPlot", &parentPlot);
     AddNamedMember(L"AreaTag", &areaTag);

@@ -19,16 +19,17 @@ class VisualEffectParams;
 class CGameEffect : public CDataArrays
 {
   public:
-    CGameEffect(int type);                 // 0x00A652A0
-    CGameEffect(const CGameEffect &other); // 0x00A65130
-    virtual ~CGameEffect();                // 0x00A651F0 (deleting 0x00A65360)
-    CGameEffect &operator=(const CGameEffect &source);   // 0x007023D0
-    void ReadEffectRow();                  // 0x00A650C0
-    void SetCreator(int id);               // 0x00A65250
+    CGameEffect(int type);                             // 0x00A652A0
+    CGameEffect(const CGameEffect &other);             // 0x00A65130
+    virtual ~CGameEffect();                            // 0x00A651F0 (deleting 0x00A65360)
+    CGameEffect &operator=(const CGameEffect &source); // 0x007023D0
+    void ReadEffectRow();                              // 0x00A650C0
+    void SetCreator(int id);                           // 0x00A65250
     int GetEffectsTableInt(unsigned int columnHash,
                            int defaultValue); // 0x00A65260
     int GetAnimation();                       // 0x00A53690 (folded getter of +0x34)
     int GetAnimationPriority();               // 0x00A65380
+    int GetFlags();                           // 0x004F6A90 (folded getter of +0x3C)
     int GetIgnoreDeath();                     // 0x00A653A0
     bool ConsidersHostile();                  // 0x00A653B0
     bool IsSync();                            // 0x00A653D0

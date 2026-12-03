@@ -4,7 +4,6 @@ class CreaturePropertyAttribute : public CreaturePropertySimple
 {
   public:
     CreaturePropertyAttribute(CreaturePropertyAttribute *, void *);
-    CreaturePropertyAttribute(void *source, void *stats);
     CreaturePropertyAttribute(void *s, int l) : CreaturePropertySimple(s, l)
     {
         modifier = 0.0f;

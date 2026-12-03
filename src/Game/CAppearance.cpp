@@ -1238,7 +1238,7 @@ void *CAppearance::GetHeadMorph(bool loadNow)
     {
         if (loadNow)
         {
-            GraphicsStructuresManager *manager = Stub::GraphicsStructuresManager_Get_0x555810();
+            GraphicsStructuresManager *manager = GraphicsStructures::GetManager();
             morphRef =
                 reinterpret_cast<const Multithreading::SynchSafePointer<void> &>(manager->GetMorph(&headMorphName));
         }
@@ -1398,7 +1398,7 @@ bool CAppearance::BodyModels(std::vector<ECBase::ECString> *names, ECBase::ECDyn
                 names->push_back(e8);
                 TintBlock cc;
                 LoadSlotTints(&cc, slot.value);
-                EquipmentPartName(&cc.name, slot.value);
+                EquipmentPartName(&cc.name, (unsigned char)slot.value);
                 tints->push_back(cc);
             }
             slot.byte++;
@@ -1409,7 +1409,7 @@ bool CAppearance::BodyModels(std::vector<ECBase::ECString> *names, ECBase::ECDyn
     {
         TintBlock cc;
         LoadSlotTints(&cc, 4);
-        EquipmentPartName(&cc.name, 4u);
+        EquipmentPartName(&cc.name, (unsigned char)4);
         tints->push_back(cc);
     }
     e8 = PartModelName(5, 0, true);
@@ -1417,7 +1417,7 @@ bool CAppearance::BodyModels(std::vector<ECBase::ECString> *names, ECBase::ECDyn
     {
         TintBlock cc;
         LoadSlotTints(&cc, 5);
-        EquipmentPartName(&cc.name, 5u);
+        EquipmentPartName(&cc.name, (unsigned char)5);
         tints->push_back(cc);
     }
     return true;

@@ -163,8 +163,14 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual ~CCCreature();                       // slot 0, 0x006BD4B0
     virtual CCCreature *Clone();                 // covariant: Clone 0x006BD4A0 is the return adjuster (slot 1 of the
                                                  // table at +0x18), the body is 0x006BD3B0 (CloneObject, slot 5)
-    virtual CCCreature *GetCreature();
-    virtual void *GetItemContainer();
+    virtual CCCreature *GetCreature()
+    {
+        return this;
+    }
+    virtual void *GetItemContainer()
+    {
+        return static_cast<ItemPossessor *>(this);
+    }
     virtual void SaveToStruct(void *saveBlock);
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags);
     virtual Math::Vector4f *GetStrikePoint(Math::Vector4f *out, int unused);
@@ -239,8 +245,14 @@ class CCCreature : public CCObject, public ItemPossessor
                                                // 0x0049D170)
     virtual void SetTag(void *tag);            // new slot 112, 0x006A2170 (ret 4: passes its
                                                // argument on to CCObject::SetTag 0x00696590)
-    virtual void vf1C4();
-    virtual int vf1C8(int, int);
+    virtual CCCreature *vf1C4()
+    {
+        return this;
+    }
+    virtual int vf1C8(int, int)
+    {
+        return 0;
+    }
     virtual void ReleaseAnimationState();
     virtual int IsDead();
     virtual int LoadTemplate(void *resref, bool flag,
@@ -618,7 +630,6 @@ class CCCreature : public CCObject, public ItemPossessor
                           const Math::Vector4f &position);      // 0x006B32A0
     void TurnToAngle(float angle);                              // 0x006ADE40
     ItemMove Unequip(CCItem *item);                             // 0x006B7690 (hidden ItemMove return slot)
-    ItemMove *Unequip(ItemMove *out, CCItem *item);             // 0x006B7690
     void UpdateAbilityEffectStatus();                           // 0x006BCF50
     bool UpdateApproachTimeout();                               // 0x0069F150
     void UpdateBodyTilt(float dt);                              // 0x006A7AE0

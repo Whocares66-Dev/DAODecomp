@@ -14,6 +14,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "FixedArray.h"
+#include "ItemRepository.h"
 #ifdef GetClassInfo
 #undef GetClassInfo // windows.h macros: they would rename the
                     // GetClassInfo/RegisterClass overrides (to ...A) and add
@@ -30,7 +31,6 @@ class CCommand;
 class DisplayFloatyMessage;
 class AcquireItemMessage;
 class PlaceableStateTable;
-class ItemRepository;
 namespace Gff4
 {
 class Template;
@@ -238,7 +238,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     int health;            // +0x66C (GetHealth 0x00750F50)
     int maxHealth;         // +0x670 (GetMaxHealth 0x00750F60)
     float occlusionFactor; // +0x674 (SoundOcclusionCache::Query 0x00A2C913)
-    SmartData::Attribute<ItemLocation *, SmartData::IndexedPointerMemberLookup>
+    SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup>
         inventory;         // +0x678 "Inventory" (InitFields 0x0074EE4D; ctor 0x00750E49)
     int reserved688;       // +0x688 (InitFields 0x0074EA90)
     unsigned short action; // +0x68C (0x0074FC4F)

@@ -7,7 +7,7 @@ static __forceinline CFixedPolicy *CreateFixedPolicy(int value)
 {
     CFixedPolicy *policy = new CFixedPolicy;
     if (policy)
-        policy->unk8 = value;
+        policy->fixedState = value;
     return policy;
 }
 
@@ -54,4 +54,3 @@ void *__cdecl ILayoutPolicy::Create(int kind, ...)
     va_end(ap);
     return result;
 }
-

@@ -12,7 +12,7 @@ void EC::IndoorStreamPolicy::Decide(Layout *a, ChunkViewer *b, Chunk *c, int *ou
         IFoo *f = a->holder4e0->obj68;
         if (f != 0)
         {
-            int arg = c->unk14;
+            int arg = c->chunkId;
             if (f->vf15(arg))
             {
                 *out = 4;

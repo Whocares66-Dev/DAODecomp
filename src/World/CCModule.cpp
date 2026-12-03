@@ -564,7 +564,8 @@ void CCModule::UnregisterEventListener(void *listener, int eventId)
     if (pvVar1 != 0)
     {
         eventId = (int)listener;
-        ((Core::Vector *)((char *)pvVar1 + 4))->VectorRemoveValue<void *>((void *)&eventId);
+        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>((char *)pvVar1 + 4)
+            ->RemoveValue(reinterpret_cast<const unsigned int &>(eventId));
     }
 }
 

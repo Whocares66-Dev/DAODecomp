@@ -40,9 +40,9 @@ class CCTrigger : public CCObject
     virtual int Load(void *gff, void *gffStruct,
                      int mode); // slot 112, 0x0079A1D0
     virtual int LoadTemplate(void *templateStruct, bool flag,
-                             int unused);                           // slot 113, 0x00799C80
-    virtual int GetDataClass();                                     // slot 114, 0x0079AF20
-    virtual CCTrigger *AsTrigger() // CGameObject slot 10: Stub::ReturnThis 0x0079AF30
+                             int unused); // slot 113, 0x00799C80
+    virtual int GetDataClass();           // slot 114, 0x0079AF20
+    virtual CCTrigger *AsTrigger()        // CGameObject slot 10: Stub::ReturnThis 0x0079AF30
     {
         return this;
     }
@@ -82,12 +82,12 @@ class CCTrigger : public CCObject
     int creatorId;                // +0x4A0
     int unk4A4;
     int unk4A8;
-    unsigned short unk4AC;
+    unsigned short reserved4AC;
     unsigned short pad4AE;
-    ECBase::ECDynArray<unsigned int> unk4B0; // +0x4B0 (~CCTrigger destroys it through 0x0046C760, ECDynArray's
-                                             // folded destructor)
-    float minX, maxX, minY, maxY;            // +0x4C0
-    int unk4D0;
+    ECBase::ECDynArray<unsigned int> trackedIds4B0; // +0x4B0 (~CCTrigger destroys it through 0x0046C760, ECDynArray's
+                                                    // folded destructor)
+    float minX, maxX, minY, maxY;                   // +0x4C0
+    int reserved4D0;
     int pad4D4[3];
     float cachedQueryX, cachedQueryY, cachedQueryZ; // +0x4E0
     int unk4EC;
@@ -99,7 +99,7 @@ class CCTrigger : public CCObject
 
 typedef char CCTrigger_linkedTo_at_0x440[offsetof(CCTrigger, linkedTo) == 0x440 ? 1 : -1];
 typedef char CCTrigger_keyName_at_0x460[offsetof(CCTrigger, keyName) == 0x460 ? 1 : -1];
-typedef char CCTrigger_unk4B0_at_0x4B0[offsetof(CCTrigger, unk4B0) == 0x4B0 ? 1 : -1];
+typedef char CCTrigger_trackedIds4B0_at_0x4B0[offsetof(CCTrigger, trackedIds4B0) == 0x4B0 ? 1 : -1];
 typedef char CCTrigger_minX_at_0x4C0[offsetof(CCTrigger, minX) == 0x4C0 ? 1 : -1];
 typedef char CCTrigger_spawnHandled_at_0x500[offsetof(CCTrigger, spawnHandled) == 0x500 ? 1 : -1];
 typedef char CCTrigger_size_0x510[sizeof(CCTrigger) == 0x510 ? 1 : -1];

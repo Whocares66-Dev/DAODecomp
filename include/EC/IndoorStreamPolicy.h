@@ -66,7 +66,7 @@ class Chunk
 {
   public:
     char pad0[0x14];
-    int unk14;
+    int chunkId;
     char pad1[0x120 - 0x18];
     Math::AABB box120;
 };

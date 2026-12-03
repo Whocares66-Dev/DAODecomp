@@ -302,13 +302,13 @@ unsigned int Journal::GetPlotDestinationObjectId(unsigned int index)
 // FUNCTION: 0x006EB850
 bool Journal::HandleMessage_AcceptChantersQuestMessage(const AcceptChantersQuestMessage &message)
 {
-    unsigned int count = chanterBoard.Get()->field58.GetValueAddress()->InlineSize();
+    unsigned int count = chanterBoard.Get()->chanterEntries.GetValueAddress()->InlineSize();
     unsigned int idx = message.questIndex;
     if (idx >= count)
     {
         return false;
     }
-    ChanterEntry *entry = (*chanterBoard.Get()->field58.GetValueAddress())[idx];
+    ChanterEntry *entry = (*chanterBoard.Get()->chanterEntries.GetValueAddress())[idx];
     if (entry != 0)
     {
         entry->accepted.Set(true);
@@ -341,7 +341,7 @@ int Journal::FindEntryIndexByName(
         do
         {
             JournalEntry **p = &(*arr)[i];
-            if ((*p)->unk80.GetValueAddress()->operator==(key))
+            if ((*p)->title.GetValueAddress()->operator==(key))
             {
                 return (int)i;
             }
@@ -581,7 +581,7 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
             elem = *static_cast<Gff4::BlockRef *>(plots.GetStructListElement(&tmp, i));
             JournalEntry *entry = (*entries)[i];
             elem.SetStringById(0x407e, entry->resRef.GetValueAddress());
-            elem.SetTlkString(0x407b, entry->unk80.GetValueAddress());
+            elem.SetTlkString(0x407b, entry->title.GetValueAddress());
             elem.SetTlkString(0x407c, entry->description.GetValueAddress());
             elem.SetStringById(0x407d, entry->parentPlot.GetValueAddress());
             elem.SetStringById(0x4080, entry->areaTag.GetValueAddress());
@@ -612,7 +612,7 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
             elem = *static_cast<Gff4::BlockRef *>(completed.GetStructListElement(&tmp, i));
             JournalEntry *entry = (*entries)[i];
             elem.SetStringById(0x407e, entry->resRef.GetValueAddress());
-            elem.SetTlkString(0x407b, entry->unk80.GetValueAddress());
+            elem.SetTlkString(0x407b, entry->title.GetValueAddress());
             elem.SetTlkString(0x407c, entry->description.GetValueAddress());
             elem.SetStringById(0x407d, entry->parentPlot.GetValueAddress());
             elem.SetStringById(0x4080, entry->areaTag.GetValueAddress());
@@ -647,7 +647,7 @@ void Journal::WriteToSave(Gff4::BlockRef *saveStruct)
                 elem = *static_cast<Gff4::BlockRef *>(orphanList.GetStructListElement(&tmp, i));
                 JournalEntry *entry = orphans[i];
                 elem.SetStringById(0x407e, entry->resRef.GetValueAddress());
-                elem.SetTlkString(0x407b, entry->unk80.GetValueAddress());
+                elem.SetTlkString(0x407b, entry->title.GetValueAddress());
                 elem.SetTlkString(0x407c, entry->description.GetValueAddress());
                 elem.SetStringById(0x407d, entry->parentPlot.GetValueAddress());
                 elem.SetStringById(0x4080, entry->areaTag.GetValueAddress());
@@ -934,7 +934,7 @@ void Journal::AddEntry(const ECBase::ECString &resRef, const LocString &name, co
 {
     JournalEntry *const entry = new JournalEntry();
     entry->resRef.Set(resRef);
-    entry->unk80.Set(name);
+    entry->title.Set(name);
     entry->description.Set(description);
     entry->parentPlot.Set(parentPlot);
     entry->areaTag.Set(areaTag);
@@ -1062,7 +1062,7 @@ void Journal::ClearChanterBoard()
 {
     if (chanterBoard.Get() != 0)
     {
-        chanterBoard.Get()->field58.GetValueAddress()->DestroyAll(0);
+        chanterBoard.Get()->chanterEntries.GetValueAddress()->DestroyAll(0);
         ChanterBoard *board = chanterBoard.Get();
         if (board != 0)
         {
@@ -1369,15 +1369,15 @@ void Journal::BuildChanterBoard(int requestedBoardId)
             int value = descriptionId;
             if (value != 0)
             {
-                int *p = reinterpret_cast<int *>(chanterBoard.Get()->field74.GetValueAddress());
+                int *p = reinterpret_cast<int *>(chanterBoard.Get()->header.GetValueAddress());
                 p[1] = value;
             }
             else
             {
-                chanterBoard.Get()->field74.GetValueAddress()->AssignText(L"?" + description);
+                chanterBoard.Get()->header.GetValueAddress()->AssignText(L"?" + description);
             }
-            chanterBoard.Get()->fieldA8.GetValueAddress()->operator=(boardName);
-            chanterBoard.Get()->field58.GetValueAddress()->DestroyAll(0);
+            chanterBoard.Get()->texture.GetValueAddress()->operator=(boardName);
+            chanterBoard.Get()->chanterEntries.GetValueAddress()->DestroyAll(0);
             if (EclipseGame::Get() != 0)
             {
                 OnlineFeatures *f = EclipseGame::Get()->GetOnlineFeatures();
@@ -1565,7 +1565,7 @@ void Journal::CompletePlot(const ECBase::ECString &resref, bool fireEvent)
         CScriptEvent *event = new CScriptEvent;
         event->type = 0x62;
         event->creator = id;
-        event->SetString(0, entry->unk80.GetValueAddress()->GetText());
+        event->SetString(0, entry->title.GetValueAddress()->GetText());
         ai->AddEventDeltaTime(0, 0, id, id, 10, reinterpret_cast<int>(event));
     }
 }
@@ -1619,6 +1619,8 @@ void Journal::SortCodexEntries()
     }
 }
 
+void __fastcall Vector_RemoveValue(std::vector<ECBase::ECString> *self, int, const ECBase::ECString *value);
+
 // FUNCTION: 0x006F58E0
 void Journal::RemovePlotDestination(ECBase::ECString *tag, ECBase::ECString *plotGuid)
 {
@@ -1628,7 +1630,8 @@ void Journal::RemovePlotDestination(ECBase::ECString *tag, ECBase::ECString *plo
     if (r.found)
     {
         ECBase::ECDynArray<ECBase::ECString> *list = &r.it->second;
-        list->Vector_RemoveValue(*plotGuid);
+        typedef void(__thiscall * RemoveValFn)(std::vector<ECBase::ECString> *, const ECBase::ECString *);
+        reinterpret_cast<RemoveValFn>(&Vector_RemoveValue)(list, plotGuid);
         if (list->InlineSize() == 0)
         {
             plotDestinationMap.map.erase(r.it);
@@ -1866,7 +1869,7 @@ void Journal::UpdateEntry(const ECBase::ECString &resRef, const LocString &name,
     {
         JournalEntry *entry = new JournalEntry();
         entry->resRef.Set(resRef);
-        entry->unk80.Set(name);
+        entry->title.Set(name);
         entry->description.Set(description);
         entry->areaTag.Set(areaTag);
         entry->name.Set(areaName);
@@ -1897,7 +1900,7 @@ void Journal::UpdateEntry(const ECBase::ECString &resRef, const LocString &name,
             ECBase::ECString *parent = orphan->parentPlot.GetValueAddress();
             if (parent->EqualsNoCase(resRef))
             {
-                UpdateEntry(*orphan->resRef.GetValueAddress(), *orphan->unk80.GetValueAddress(),
+                UpdateEntry(*orphan->resRef.GetValueAddress(), *orphan->title.GetValueAddress(),
                             *orphan->description.GetValueAddress(), *parent, *orphan->areaTag.GetValueAddress(),
                             *orphan->offerId.GetValueAddress(), L"", false, true);
                 orphans.RemoveValue(removal);

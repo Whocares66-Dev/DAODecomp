@@ -42,8 +42,6 @@ class ResourceStringTemporary
 
 extern WorldDatabase *g_worldDatabase;
 
-void FUN_005BDCF0(); // Folded no-op.
-
 typedef stdext::_Hmap_traits<unsigned int, EC::WDObject *, ECBase::ECHashParams<unsigned int>,
                              std::allocator<std::pair<const unsigned int, EC::WDObject *> >, false>
     WorldObjectHashTraits;
@@ -524,6 +522,14 @@ void *WorldDatabase::FindObject(unsigned int id, bool take)
         }
     }
     return object;
+}
+
+// Identical body folded by /OPT:ICF into WorldDatabase::AddObjectRef (0x004D5950);
+// placed after FindObject so VC8 does not merge the two arms of FindObject.
+bool WorldDatabase::AddObjectRefAlt(EC::WDObject *object, int unused)
+{
+    object->IncrementRefCount();
+    return true;
 }
 
 // FUNCTION: 0x004D5F00

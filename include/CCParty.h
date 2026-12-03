@@ -52,7 +52,10 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     // ItemPossessor +0x70
   public:
     virtual ~CCParty(); // slot 0, 0x0063BF40
-    virtual void *GetItemContainer();
+    virtual void *GetItemContainer()
+    {
+        return static_cast<ItemPossessor *>(this);
+    }
     virtual Messages::ClassInfo *GetClassInfo(); // 0x00639D30
     virtual CCParty *Clone();                    // covariant: Clone 0x0063A3B0 is the return adjuster (slot 1 of the
                                                  // table at +0x18), the body is 0x0063A240 (CloneObject, slot 5)
@@ -64,10 +67,10 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     virtual void *FindItemByTag(void *tag);      // override slot 1 of the table at +112, matched, 0x0062EC80
     virtual void SendInventoryFullTelemetry(bool *added); // 0x0062F820
     virtual unsigned int GetOwnerId();                    // override slot 5 of ItemPossessor (+0x70), 0x00639DA0
-    virtual ItemLocation *GetItemLocation(); // override slot 6 of the table at
-                                             // +112, matched, 0x0062EC90
-    virtual void OnItemAdded(void *item);    // 0x006313A0
-    virtual void OnItemRemoved(void *item);  // 0x00631470
+    virtual ItemLocation *GetItemLocation();              // override slot 6 of the table at
+                                                          // +112, matched, 0x0062EC90
+    virtual void OnItemAdded(void *item);                 // 0x006313A0
+    virtual void OnItemRemoved(void *item);               // 0x00631470
     // matched methods not in the vtable listing above (exact signatures)
     CCParty(int playerId, unsigned int arg);
     CCParty(const CCParty &other);                          // CCParty_Clone

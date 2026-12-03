@@ -45,7 +45,10 @@ ArrivalPoint::ArrivalPoint()
 ArrivalPoint &ArrivalPoint::operator=(const ArrivalPoint &src)
 {
     PS tmp;
-    reinterpret_cast<CResRef *>(this)->CopyLowered((CResRef *)((char *)&tmp + 7), (const CResRef *)&src);
+    typedef void (CResRef::*CopyLoweredOutFn)(CResRef *, const CResRef *);
+    const CopyLoweredOutFn copyLowered =
+        reinterpret_cast<CopyLoweredOutFn>(static_cast<CResRef (CResRef::*)(const CResRef &)>(&CResRef::CopyLowered));
+    (reinterpret_cast<CResRef *>(this)->*copyLowered)((CResRef *)((char *)&tmp + 7), (const CResRef *)&src);
     areaTag = src.areaTag;
     waypointTag = src.waypointTag;
     flags7C = src.flags7C;

@@ -72,9 +72,9 @@ CCObject::CCObject(unsigned char objectType, int objectId)
       placementRotation(0.0f, 0.0f, 0.0f, 1.0f), roomId(-1), animBase(0), effectList(0), animationRequestsOnce(0),
       animationRequestsLooping(0), appliedFadeValue(0.0f), fadeScale(1.0f), appliedFadeScale(0.0f), fadeFlag(0),
       appliedFadeFlag(0), visible(0), groundVector(0.0f, 0.0f, 0.0f), visibilityLock(0), shownInRoom(0),
-      notHeldByCutscene(1), unk248(0), unk24C(0.0f), unusedFlag250(0), areaId(DAT_00B5940C), animBaseCreated(0),
-      isPlotDestination(0), isPlotGiver(0), mapNoteVisibleAttribute(false), eventListeners(0), previousCommand(0),
-      commandQueue(0), interactionRadius(0.0f)
+      notHeldByCutscene(1), reserved248(0), reserved24C(0.0f), unusedFlag250(0), areaId(DAT_00B5940C),
+      animBaseCreated(0), isPlotDestination(0), isPlotGiver(0), mapNoteVisibleAttribute(false), eventListeners(0),
+      previousCommand(0), commandQueue(0), interactionRadius(0.0f)
 {
     fadeValue = 0.0f;
     room = 0;
@@ -92,14 +92,14 @@ CCObject::CCObject(unsigned char objectType, int objectId)
     projectileQueue = 0;
     visibilityState = 0;
     visibilityTarget = 0;
-    unk1A0 = 0;
+    reserved1A0 = 0;
     AssignXYZ(groundVector, 0.0f, 0.0f, 1.0f);
     groundHeight = 0.0f;
     groundCacheValid = 0;
-    field188 = 0;
+    reserved188 = 0;
     objectTimer = new ObjectTimer;
-    unk160 = 0;
-    field164 = 0;
+    reserved160 = 0;
+    visualStateLocked = 0;
     sceneControlled = 0;
     lodClass = 2;
     unk244 = 1.0f;
@@ -124,7 +124,7 @@ CCObject::CCObject(unsigned char objectType, int objectId)
     commandResult = 0x80000000;
     active = 1;
     alwaysVisible = 0;
-    field3D0 = 0;
+    animPlayFlag = 0;
     mapNoteVisibleAttribute.Set(false);
     eventScriptSet = 0;
     AddNamedMember(L"ID", &CGameObject_data);

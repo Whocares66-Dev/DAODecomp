@@ -146,7 +146,7 @@ unsigned int EffectsHolder::GetTopEffectAnimation()
         CGameEffect *q = p->GetDword_0x0();
         if (q != 0)
         {
-            r = reinterpret_cast<Stub *>(q)->GetDword_0x34();
+            r = q->GetAnimation();
         }
     }
     return r;
@@ -335,13 +335,13 @@ unsigned int EffectsHolder::GetDefaultEffectFlags()
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-EffectList * EffectsHolder::GetEffectList()
+EffectList *EffectsHolder::GetEffectList()
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-EffectList * EffectsHolder::vf04()
+EffectList *EffectsHolder::vf04()
 {
     return 0;
 }

@@ -311,7 +311,7 @@ void CGameEffect::WriteToSave(void *resGff, unsigned int parentStruct, void *blo
         }
         if (this_00->HasField(Gff4::FieldId::SavegameEffectFlags))
         {
-            blockRef = (void *)(unsigned int)((Stub *)this)->GetDword_0x3C();
+            blockRef = (void *)(unsigned int)GetFlags();
             this_00->SetInt32(Gff4::FieldId::SavegameEffectFlags, &blockRef);
         }
         a = this_00->GetStructField(Gff4::FieldId::SavegameDataarray);
@@ -370,7 +370,7 @@ void CGameEffect::ReadFromSave(CResGFF *resGff, unsigned int parentStruct, Gff4:
         }
         if (!block->IsFieldUnset(Gff4::FieldId::SavegameEffectFlags))
         {
-            blockRef = (Gff4::BlockRef *)((Stub *)this)->GetDword_0x3C();
+            blockRef = (Gff4::BlockRef *)GetFlags();
             this->flags = block->GetRawDword(Gff4::FieldId::SavegameEffectFlags, (unsigned int *)&blockRef);
         }
         v1 = block->GetStructField(Gff4::FieldId::SavegameDataarray);
@@ -397,6 +397,12 @@ void CGameEffect::ReadFromSave(CResGFF *resGff, unsigned int parentStruct, Gff4:
         this->abilityId = resGff->ReadFieldDWORD((void *)parentStruct, "AbilityId", (int *)&blockRef, 0);
     }
     CDataArrays::ReadFromSave(resGff, parentStruct, &v1);
+}
+
+// Folded getter of +0x3C (0x004F6A90); placed after ReadFromSave so VC8 keeps the call out of line.
+int CGameEffect::GetFlags()
+{
+    return flags;
 }
 
 // FUNCTION: 0x00A659C0

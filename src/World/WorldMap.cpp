@@ -614,7 +614,8 @@ void WorldMap::MergeLoadedMaps()
         {
             if (found->parentMapName.size() == 0)
                 found->CopyPinsFrom(maps[i]);
-            reinterpret_cast<Core::Vector *>(&maps)->VectorRemoveValue<void *>(&key);
+            reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&maps)->RemoveValue(
+                reinterpret_cast<const unsigned int &>(key));
             delete m;
             --i;
         }

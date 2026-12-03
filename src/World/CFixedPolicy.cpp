@@ -4,7 +4,7 @@
 // FUNCTION: 0x005CB850
 void CFixedPolicy::Decide(Layout *layout, EC::ChunkViewer *viewer, Chunk *chunk, int *outState)
 {
-    *outState = unk8;
+    *outState = fixedState;
 }
 
 CFixedPolicy *CreateCFixedPolicyForVerification()

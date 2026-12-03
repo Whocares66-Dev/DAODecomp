@@ -1,4 +1,5 @@
 #include "Map.h"
+#include "WStringMap.h"
 #include <string>
 #include "WorldDatabase.h"
 #include "IAreaLayout.h"
@@ -46,9 +47,12 @@ void *EC::CExteriorChunk::GetSceneObject(unsigned int index)
 // FUNCTION: 0x0067FBF0
 void CCArea::RemoveFromMobileObjectList(unsigned int id)
 {
-    reinterpret_cast<Core::Vector *>(&creatures)->VectorRemoveValue<void *>(&id);
+    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&creatures)->RemoveValue(id);
 }
 
 // From src/World/0x00686080_Map_Map.cpp
-// FUNCTION: 0x00686080 Map<std::basic_string<wchar_t,std::char_traits<wchar_t>,std::allocator<wchar_t>>,float>::Map
-template Map<std::wstring, float>::Map(float);
+// FUNCTION: 0x00686080 WStringMap<float>::WStringMap
+template <> WStringMap<float>::WStringMap(float value)
+{
+    defaultValue = value;
+}

@@ -26,7 +26,7 @@ class JournalEntry : public SmartData::SmartObject
     JournalEntry(); // 0x006EBD60
 
     SmartData::Attribute<ECBase::ECString> resRef; // +0x58
-    SmartData::Attribute<TlkString> unk80;         // +0x80 (built from a LocString by Attribute<TlkString>::Attribute
+    SmartData::Attribute<TlkString> title;         // +0x80 (built from a LocString by Attribute<TlkString>::Attribute
                                                    // 0x005DDCD0 in 0x006EBD60, destroyed by
                                                    // Attribute<TlkString>::~Attribute 0x005DDEF0 in 0x006EC320)
     SmartData::Attribute<TlkString> description;   // +0xB4
@@ -38,7 +38,7 @@ class JournalEntry : public SmartData::SmartObject
     SmartData::Attribute<ECBase::ECString> offerId;    // +0x180
 };
 typedef char JournalEntry_off_resRef[offsetof(JournalEntry, resRef) == 0x58 ? 1 : -1];
-typedef char JournalEntry_off_unk80[offsetof(JournalEntry, unk80) == 0x80 ? 1 : -1];
+typedef char JournalEntry_off_title[offsetof(JournalEntry, title) == 0x80 ? 1 : -1];
 typedef char JournalEntry_off_description[offsetof(JournalEntry, description) == 0xB4 ? 1 : -1];
 typedef char JournalEntry_off_parentPlot[offsetof(JournalEntry, parentPlot) == 0xE8 ? 1 : -1];
 typedef char JournalEntry_off_areaTag[offsetof(JournalEntry, areaTag) == 0x110 ? 1 : -1];

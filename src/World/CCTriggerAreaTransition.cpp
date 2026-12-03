@@ -18,6 +18,17 @@ namespace Gff4
 {
 }
 
+// Identical body folded by /OPT:ICF into CCTriggerTrap::LoadFromStruct (0x0079A9B0).
+int CCTriggerAreaTransition::LoadFromStruct(void *saveStruct)
+{
+    if (*(int *)saveStruct != 0)
+    {
+        CCTrigger::LoadFromStruct(saveStruct);
+        return 1;
+    }
+    return 0;
+}
+
 // From src/World/0x0079B2C0_CCTriggerAreaTransition_CCTriggerAreaTransition.cpp
 // FUNCTION: 0x0079B2C0
 CCTriggerAreaTransition::CCTriggerAreaTransition()

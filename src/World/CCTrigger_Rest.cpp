@@ -201,7 +201,7 @@ int CCTrigger::GetDataClass()
 CCTrigger::CCTrigger()
     : CCObject(DAT_00B593FE, -1), linkedToFlags(0), autoRemoveKey(0), trapOneShot(1), cursor(0), highlightHeight(0.1f),
       pointCount(0), points(0), outlineCount(0), outlineIndices(0), pad49C(0), creatorId(-1), unk4A4(-1), unk4A8(-1),
-      unk4AC(0), unk4B0(0), minX(0.0f), maxX(0.0f), minY(0.0f), maxY(0.0f), unk4D0(0)
+      reserved4AC(0), trackedIds4B0(0), minX(0.0f), maxX(0.0f), minY(0.0f), maxY(0.0f), reserved4D0(0)
 {
     cachedQueryX = 0.0f;
     cachedQueryY = 0.0f;

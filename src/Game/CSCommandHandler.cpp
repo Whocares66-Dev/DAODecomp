@@ -1061,6 +1061,11 @@ CSCommandHandler::~CSCommandHandler()
     pool.ReleaseAll();
 }
 
+namespace std
+{
+template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
+}
+
 // FUNCTION: 0x00745D70
 void CSCommandHandler::ReleaseLookAtAndProjectiles(CCCreature *creature)
 {
@@ -1068,14 +1073,14 @@ void CSCommandHandler::ReleaseLookAtAndProjectiles(CCCreature *creature)
     lookAt->shotLoaded = 0;
     std::list<unsigned int> *queue = creature->GetProjectileQueue();
     unsigned int i = 0;
-    unsigned int n = ((Stub *)queue)->GetDword_0x8();
+    unsigned int n = queue->size();
     while (i < n)
     {
         unsigned int id = ((CCObject *)queue)->ListPopFront();
         void (CProjectileManager::*remove)(unsigned int) = &CProjectileManager::RemoveProjectile;
         (g_clientExoApp->projectileManager->*remove)(id);
         i = i + 1;
-        n = ((Stub *)queue)->GetDword_0x8();
+        n = queue->size();
     }
 }
 

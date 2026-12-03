@@ -357,11 +357,11 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     AnimBase *animBase;                             // +0x154
     EffectList *effectList;                         // +0x158
     Core::ListQueue<unsigned int> *projectileQueue; // +0x15C
-    int unk160;
-    int field164;
+    int reserved160;
+    int visualStateLocked;
     ECBase::ECDynArray<AnimationRequest *> animationRequestsOnce;    // +0x168
     ECBase::ECDynArray<AnimationRequest *> animationRequestsLooping; // +0x178
-    int field188;
+    int reserved188;
     unsigned char visibilityState;  // +0x18C
     unsigned char visibilityTarget; // +0x18D
     unsigned char unk18E;
@@ -370,14 +370,14 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     float appliedFadeValue;
     float fadeScale; // +0x198: constructed 1.0
     float appliedFadeScale;
-    int unk1A0;
+    int reserved1A0;
     bool fadeFlag; // +0x1A4: bool (ApplyFade 0x00695101 and UpdateFade push it
                    // zero-extended, unnormalized, as SetOpacity's / SetFade's
                    // bool)
     unsigned char appliedFadeFlag;
     unsigned char unk1A6;
     unsigned char unk1A7;
-    int unk1A8;
+    int reserved1A8;
     unsigned char visible; // +0x1AC
     unsigned char unk1AD;
     unsigned char unk1AE;
@@ -399,8 +399,8 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned char unk23F;
     int lodClass; // +0x240
     float unk244;
-    int unk248;
-    float unk24C;
+    int reserved248;
+    float reserved24C;
     unsigned char unusedFlag250; // +0x250 (cleared by slot 69)
     unsigned char unk251;
     unsigned char unk252;
@@ -448,7 +448,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     int teamId;                // +0x3C4
     int originalTeamId;
     float interactionRadius; // +0x3CC
-    int field3D0;
+    int animPlayFlag;
     int commandResult; // +0x3D4: constructed 0x80000000
     ResRef resRef;     // +0x3D8 (0x41 bytes)
     unsigned char unk419;

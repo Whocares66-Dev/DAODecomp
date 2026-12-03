@@ -143,8 +143,8 @@ template <> inline __declspec(noinline) void std::list<unsigned int>::push_back(
     _Insert(end(), value);
 }
 template <>
-inline __declspec(noinline) ItemLocation **SmartData::Attribute<
-    ItemLocation *, SmartData::IndexedPointerMemberLookup>::GetValueAddress()
+inline __declspec(noinline) ItemRepository **SmartData::Attribute<
+    ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetValueAddress()
 {
     return &this->value;
 }
@@ -1935,7 +1935,7 @@ void CCPlaceable::SetLocation(CCArea *area, void *position, int flag)
 // FUNCTION: 0x00750CE0
 CCPlaceable::CCPlaceable(int id)
     : CCObject(DAT_00B59400, id), ItemPossessor(), isPlaceable(true), placeableName(LocString()),
-      primaryAction(LocString()), secondaryAction(LocString()), inventory((ItemLocation *)0), walkPatches(0),
+      primaryAction(LocString()), secondaryAction(LocString()), inventory((ItemRepository *)0), walkPatches(0),
       positionList(0)
 {
     loadFinished = 0;

@@ -83,9 +83,14 @@ inline Math::AABB &Math::AABB::operator=(const AABB &source)
     return *this;
 }
 
+namespace Graphics
+{
+class ICamera;
+}
+
 namespace SpeedTree
 {
-void SetCameraAndLodFactor(Renderer::ICameraInternal *camera);
+void SetCameraAndLodFactor(Graphics::ICamera *camera);
 
 }
 
@@ -341,7 +346,7 @@ void EclipseUmbraScene::ResolveVisibilityAndDraw(ICameraInternal *view)
     if (renderingSuspended != 1)
     {
         viewCamera = view;
-        SpeedTree::SetCameraAndLodFactor(view);
+        SpeedTree::SetCameraAndLodFactor(reinterpret_cast<Graphics::ICamera *>(view));
         view->GetPosition(&viewPosition.x);
         ClearObjectsVisibleFlag();
         UpdateUmbraCamera(view);

@@ -118,7 +118,7 @@ void EC::WDObject::SetId(unsigned int id)
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
-EC::GameObjectProxy * EC::GameObjectProxy::vf1C()
+EC::GameObjectProxy *EC::GameObjectProxy::vf1C()
 {
     return this;
 }
@@ -137,7 +137,8 @@ int EC::WDObject::vf20()
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void EC::WDObject::vf00()
-{}
+{
+}
 
 // folded in the exe with Stub::GetDword_0x8 (0x007B51E0)
 unsigned int EC::WDObject::GetRefCount()
@@ -149,4 +150,10 @@ unsigned int EC::WDObject::GetRefCount()
 unsigned int EC::WDObject::GetId()
 {
     return objectId;
+}
+
+// folded in the exe with Stub::IncrementDword_0x8 (0x007268B0)
+void EC::WDObject::IncrementRefCount()
+{
+    ++refCount;
 }

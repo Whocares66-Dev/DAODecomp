@@ -153,16 +153,19 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     static void *__cdecl BuildSaveTemplate(void *definition_arg); // 0x00686490
     CCArea(CResRef resref, int unused, unsigned id);              // 0x00688CB0
     virtual ~CCArea();                                            // 0x0068A7E0
-    virtual int AsArea();                                         // CGameObject slot 2, 0x0079AF30
-    virtual void *AsEffectsHolder();                              // CGameObject slot 15
-    virtual void GetDebugString(void *);                          // CGameObject slot 24
-    virtual EffectList *GetEffectList();                          // EffectsHolder slot 2, 0x00689A90
-    virtual unsigned int Get();                                   // SEffectsHolder slot 8
-    virtual void RunEventScript(int);                             // SEffectsHolder slot 10
-    virtual void *GetObjectTimer();                               // SEffectsHolder slot 11
-    virtual Messages::ClassInfo *GetClassInfo();                  // SmartObject slot 0
-    virtual int RegisterClass();                                  // SmartObject slot 2
-    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()                          // StaticClassInfo 0x0067A5E0
+    virtual int AsArea()                                          // CGameObject slot 2, 0x0079AF30
+    {
+        return reinterpret_cast<int>(this);
+    }
+    virtual void *AsEffectsHolder();             // CGameObject slot 15
+    virtual void GetDebugString(void *);         // CGameObject slot 24
+    virtual EffectList *GetEffectList();         // EffectsHolder slot 2, 0x00689A90
+    virtual unsigned int Get();                  // SEffectsHolder slot 8
+    virtual void RunEventScript(int);            // SEffectsHolder slot 10
+    virtual void *GetObjectTimer();              // SEffectsHolder slot 11
+    virtual Messages::ClassInfo *GetClassInfo(); // SmartObject slot 0
+    virtual int RegisterClass();                 // SmartObject slot 2
+    DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()         // StaticClassInfo 0x0067A5E0
     // 0x0068C1E0: compiler-generated copy constructor CCArea(const CCArea&)
     void *CreateObject(int type, ResRef *templateRef,
                        const Math::Vector4f *position); // 0x00687830
@@ -209,9 +212,6 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     float GetGridClearance(int unused);                       // 0x0067C950
     float GetGridHeightAt(void *position);                    // 0x0073DE20
     float GetGroundHeight(const float *position);             // 0x0073D520
-    // The same, typed: a 16-aligned position (a temporary in CCCreature::UpdateTerrainTilt
-    // 0x006A7520) and its found flag and surface normal
-    float GroundHeight(const Math::Vector4f &position, bool *found, Vector3f *normal); // 0x00685430
     float GroundHeight(void *position, void *found,
                        void *outPoint);       // 0x00685430 (CCCreature::SnapToGround 0x006A5DE0: three
                                               // arguments, ret 0xC, the height in st0)
@@ -333,7 +333,6 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     void UnregisterEventListener(unsigned int listener_id,
                                  int event_id);    // 0x0067FAF0
     void UnregisterFromWorld();                    // 0x0067C130
-    int Update(int unused);                        // 0x0068AF30
     int Update(float dt);                          // 0x0068AF30
     void UpdateLayout();                           // 0x0067B200
     int UpdateTimerAndEffects();                   // 0x0067A050

@@ -38,7 +38,7 @@ CCTriggerTrap::CCTriggerTrap()
     trapDisarmable = 1;
     trapDetection = 0;
     trapDisarm = 0;
-    unk520 = -1;
+    trapOwnerId = -1;
 }
 
 // From src/World/0x0079B290_CCTriggerTrap_GetDataClass.cpp

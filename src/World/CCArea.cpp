@@ -808,9 +808,6 @@ bool CCArea::HandleMessage(const OnMinimapScaleChangedMessage &msg)
     return true;
 }
 
-// FUNCTION: 0x0067A5E0
-DAO_IMPLEMENT_CLASS_INFO(CCArea, SmartData::SmartObject::StaticClassInfo())
-
 // FUNCTION: 0x0067AA80
 int CCArea::ApplyEffectsAfterLoad()
 {
@@ -2701,7 +2698,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
 
 namespace Math
 {
-bool __cdecl IsWithinTolerance(float a, float b, float tolerance);
+int __cdecl IsWithinTolerance(float a, float b, float tolerance);
 
 }
 
@@ -2753,7 +2750,8 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
                             float y = ReadFieldFLOAT(&handle, "YPosition", &success, 0.0f);
                             float placeableX = placeable->position.x;
                             if (!(x + 9.999999974752427e-07 < placeableX) && x - 9.999999974752427e-07 <= placeableX &&
-                                Math::IsWithinTolerance(y, placeable->position.y, 9.999999974752427e-07f))
+                                (unsigned char)Math::IsWithinTolerance(y, placeable->position.y,
+                                                                       9.999999974752427e-07f))
                             {
                                 int r1 = placeable->roomId1;
                                 room1 = ReadFieldINT(&handle, "RoomID1", &success, r1);
@@ -4775,29 +4773,25 @@ EffectList *CCArea::GetEffectList()
     return effectList;
 }
 
-namespace Registration
-{
-class CCArea : public ::CCArea
-{
-  public:
-    static Messages::ClassInfo *GetClassInfo();
-};
-
-} // namespace Registration
-
 #pragma warning(push)
 #pragma warning(disable : 4716)
 
 // FUNCTION: 0x00689BF0
 int CCArea::RegisterClass()
 {
-    if (Registration::CCArea::GetClassInfo()->id == -1)
+    if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
         CCArea::RegisterMessageHandlers();
     }
 } // HACK(0x00689BF0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
+
+// FUNCTION: 0x0067A5E0
+inline __declspec(noinline) Messages::ClassInfo *CCArea::StaticClassInfo()
+{
+    DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
+}
 
 template <> __forceinline PoolStringMap::StringMap(AreaIdList *value) : defaultValue(value)
 {
@@ -5422,3 +5416,14 @@ void CCArea::ActivateSavingPrevious()
 }
 
 PooledVfx CCArea::s_emptyPooledVfx;
+
+// Folded SEffectsHolder overrides (0x00689B20 SEffectsHolder::RunEventScript, 0x00695360 CCObject::RemoveVfx).
+void CCArea::RunEventScript(int eventId)
+{
+    RunAreaEventScript(reinterpret_cast<void *>(eventId));
+}
+
+void CCArea::RemoveVfx(int handle, int immediate)
+{
+    VfxManager::Get()->Remove(handle, *reinterpret_cast<const bool *>(&immediate));
+}

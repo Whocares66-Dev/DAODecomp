@@ -48,7 +48,7 @@ class CCItem : public CCObject, public CItem
     virtual void EventHandler(int event, int a, void *data, int b,
                               int c); // slot 50, 0x00753B10
     virtual void *GetModelObject();   // slot 67, 0x00753E70
-    virtual int AsItem() // CGameObject slot 5: Stub::ReturnThis 0x0079AF30
+    virtual int AsItem()              // CGameObject slot 5: Stub::ReturnThis 0x0079AF30
     {
         return (int)this;
     }
@@ -158,7 +158,7 @@ class CCItem : public CCObject, public CItem
     // own fields (CItem ends at +0x4A8)
     unsigned int wearerId;   // +0x4A8: the creature wearing it, -1 when not
                              // (InitDefaults 0x00752F5C)
-    int unk4AC;              // +0x4AC (InitDefaults 0x00752F60, CopyFrom 0x007589D0)
+    int reserved4AC;         // +0x4AC (InitDefaults 0x00752F60, CopyFrom 0x007589D0)
     unsigned char droppable; // +0x4B0 (SaveToStruct 0x00754071)
     unsigned char stealable; // +0x4B1 (0x007540A0)
     char pad_4B2[0x4B4 - 0x4B2];

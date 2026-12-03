@@ -277,3 +277,9 @@ bool SlotItemLocation::CanAdd(CCItem *, ItemLocationKey const &)
 {
     return 1;
 }
+
+// the exe folds this trivial body with Stub::GetDword_0x10 (0x0041F050)
+int SlotItemLocation::GetItemCount()
+{
+    return static_cast<int>(slots.entries.size());
+}

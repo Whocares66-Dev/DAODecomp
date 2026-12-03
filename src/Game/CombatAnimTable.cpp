@@ -4,11 +4,6 @@
 #include "CombatAnimPicker.h"
 #include "C2DASource.h"
 
-namespace Core
-{
-template <class T> void __fastcall ClearMapOfOwnedVectors(T *map);
-}
-
 // FUNCTION: 0x00A3A260
 int CombatAnimTable::GetColumnBitWidth(unsigned int columnId, C2DASource *gdaTable)
 {
@@ -30,8 +25,8 @@ unsigned int CombatAnimTable::PackKey(unsigned int first, unsigned int second, u
 }
 
 // FUNCTION: 0x00A3A3B0
-unsigned int CombatAnimTable::PackBitList(ECBase::ECDynArray<int> *values,
-                                          ECBase::ECDynArray<int> *widths, int totalBits)
+unsigned int CombatAnimTable::PackBitList(ECBase::ECDynArray<int> *values, ECBase::ECDynArray<int> *widths,
+                                          int totalBits)
 {
     unsigned int result = 0;
     int bits = totalBits;
@@ -88,9 +83,8 @@ void CombatAnimTable::SplitKey(unsigned int key, ECBase::ECDynArray<int> *widths
 }
 
 // FUNCTION: 0x00A3AE10
-void CombatAnimTable::ComputeColumnWidths(ECBase::ECDynArray<int> *columnIds,
-                                          ECBase::ECDynArray<int> *outWidths, int *totalBits,
-                                          C2DASource *gdaTable)
+void CombatAnimTable::ComputeColumnWidths(ECBase::ECDynArray<int> *columnIds, ECBase::ECDynArray<int> *outWidths,
+                                          int *totalBits, C2DASource *gdaTable)
 {
     *totalBits = 0;
     for (unsigned int i = 0; i < columnIds->size(); ++i)
@@ -164,5 +158,5 @@ CombatAnimTable::CombatAnimTable()
 // FUNCTION: 0x00A3B1A0
 CombatAnimTable::~CombatAnimTable()
 {
-    Core::ClearMapOfOwnedVectors(&rowsByKey);
+    reinterpret_cast<Map<int, ECBase::ECDynArray<int> *> *>(&rowsByKey)->ClearMapOfOwnedVectors();
 }

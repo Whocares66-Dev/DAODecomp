@@ -33,11 +33,6 @@ template <class T> struct __declspec(align(16)) InPlace
 
 extern Renderer::IPartitionUmbraCommander *g_pIPartitionUmbraCommander;
 
-struct RenderNodeRange
-{
-    template <class T> void GetVectorRange(T **outBegin, T **outEnd);
-};
-
 namespace Renderer
 {
 namespace ShadowMaps
@@ -111,8 +106,10 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
                                                                                                         &bounds.radius))
     {
         bool any = false;
-        RenderNodeRange *core = ((RenderNodeRange * (__thiscall *)(Graphics::IRenderable *))(*(void ***)iface)[1])(iface);
-        core->GetVectorRange(&bounds.begin, &bounds.end);
+        ECBase::ECDynArray<Graphics::IRenderableNode *> *core =
+            ((ECBase::ECDynArray<Graphics::IRenderableNode *> *
+              (__thiscall *)(Graphics::IRenderable *))(*(void ***)iface)[1])(iface);
+        core->GetRange(&bounds.begin, &bounds.end);
         Graphics::IRenderableNode **it = bounds.begin;
         if (it < bounds.end)
         {

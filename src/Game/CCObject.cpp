@@ -398,18 +398,6 @@ unsigned char CCObject::HasAnimationModel()
     return 0;
 }
 
-// FUNCTION: 0x00694FE0
-int __stdcall BlendLength(int lengthMs, float x)
-{
-    int v = 0x14;
-    if ((-2.0 > x + 9.999999974752427e-07 || !(x - 9.999999974752427e-07 <= -2.0)) &&
-        !(x + 9.999999974752427e-07 < -3.0) && (x - 9.999999974752427e-07 <= -3.0))
-    {
-        v = 5;
-    }
-    return (v * lengthMs) / 100;
-}
-
 // From src/Game/0x00695060_CCObject_SetFade.cpp
 // FUNCTION: 0x00695060
 void CCObject::SetFade(float alpha, bool flag)
@@ -1091,7 +1079,7 @@ void CCObject::QueueExecuteEffect(CGameEffect *param_1)
     CDataArrays *arr = new CDataArrays();
     if (param_1->durationType == ScriptConst::EFFECT_DURATION_TYPE_INSTANT)
     {
-        int v = reinterpret_cast<Stub *>(param_1)->GetDword_0x34();
+        int v = param_1->GetAnimation();
         arr->SetInteger(1, v);
         v = param_1->GetAnimationPriority();
         arr->SetInteger(2, v);
@@ -1477,7 +1465,7 @@ void CCObject::AddToScene(void *scene)
 // FUNCTION: 0x00696F50
 void CCObject::ResetVisualState()
 {
-    if (field164 == 0)
+    if (visualStateLocked == 0)
     {
         RemoveVisualEffects();
         if (animBase != 0)
@@ -3012,7 +3000,7 @@ void CCObject::Play(int animId, float speed, float blend, unsigned char flag)
                     speed = jitter + speed;
                 }
                 PlayNamed(this, animId, speed, blend, L"", L"");
-                field3D0 = 0;
+                animPlayFlag = 0;
             }
         }
         else
@@ -3023,7 +3011,7 @@ void CCObject::Play(int animId, float speed, float blend, unsigned char flag)
             if (!HasAnimation(anim))
                 return;
             PlayNamed(this, anim, speed, blend, L"", L"");
-            field3D0 = 0;
+            animPlayFlag = 0;
         }
         OnAnimationPlayed();
     }
@@ -3529,9 +3517,9 @@ int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
     int ret = 1;
     unsigned int elapsed = 0;
     ECBase::ECList<SubAction *>::Cursor pr;
-    Stub *list = (Stub *)&currentActionQueue->subActions;
-    void **p = ((void **)(list->ListFrontOrDefault(&pr)));
-    SubAction *sa = (SubAction *)*p;
+    ECBase::ECList<SubAction *> *list = &currentActionQueue->subActions;
+    SubAction **p = list->GetFirst(&pr);
+    SubAction *sa = *p;
     if (pr.second != (unsigned char)ret)
         return ret;
     do
@@ -3579,15 +3567,15 @@ int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
                 handler->pool.Release(&tmp);
                 if (ret != 1)
                     return ret;
-                list = (Stub *)&currentActionQueue->subActions;
-                p = ((void **)(list->ListFrontOrDefault(&pr)));
-                sa = (SubAction *)*p;
+                list = &currentActionQueue->subActions;
+                p = list->GetFirst(&pr);
+                sa = *p;
                 continue;
             }
         }
     next:
-        p = (void **)currentActionQueue->subActions.GetNext_0xC(&pr);
-        sa = (SubAction *)*p;
+        p = currentActionQueue->subActions.GetNext_0xC(&pr);
+        sa = *p;
     } while (pr.second == 1);
     return ret;
 }
@@ -4144,6 +4132,11 @@ bool CCObject::IsRoomInView()
     return true;
 }
 
+int CCObject::IsPickable()
+{
+    return interactive;
+}
+
 bool CCObject::IsUsableNow()
 {
     return interactive;
@@ -4233,4 +4226,14 @@ void CCObject::vfBC(int)
 
 void CCObject::vfC0()
 {
+}
+
+// ICF-folded with CCItem::ReleaseAnimation (0x00752B80)
+void CCObject::ReleaseAnimation()
+{
+    AnimBase *anim = (AnimBase *)GetAnimation();
+    if (anim != 0)
+    {
+        anim->Unload();
+    }
 }

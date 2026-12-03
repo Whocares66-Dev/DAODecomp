@@ -535,7 +535,7 @@ namespace Physics
 {
 Eclipse::IGraphicsInternal *MakeCapsuleBody(float radius, float height, float *pos, int flag);
 class PhysicsActor;
-PhysicsActor *GetActorOwner(NxActor *obj);
+PhysicsObject *GetActorOwner(NxActor *obj);
 int GetActorRoomId(NxActor *actor);
 void SetActorObjectId(NxActor *actor, int objectId);
 } // namespace Physics
@@ -576,7 +576,7 @@ __forceinline double ReadStatValue(SmartData::Attribute<CCCreatureStats *, Smart
 }
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
-bool EquipWeaponModel(unsigned char slot, CAppearance *app, AnimBaseWield *anim, unsigned int attr);
+bool EquipWeaponModel(unsigned int slot, CAppearance *app, AnimBaseWield *anim, unsigned int attr);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
@@ -1874,7 +1874,8 @@ void CCCreature::CreateCoarseSelectionActor()
                                     unsigned int id = simulatable->vf20();
                                     Physics::SetActorObjectId(actor->GetNxActor(0), id);
                                     actor->SetGroupsMask(0x20000);
-                                    Physics::PhysicsActor *owner = Physics::GetActorOwner(actor->GetNxActor(0));
+                                    Physics::PhysicsActor *owner = reinterpret_cast<Physics::PhysicsActor *>(
+                                        Physics::GetActorOwner(actor->GetNxActor(0)));
                                     Physics::ISimulatable *ownerSimulatable = owner->GetOwnerSimulatable();
                                     Physics::GetActorRoomId(actor->GetNxActor(0));
                                     if (ownerSimulatable != 0)
@@ -7503,7 +7504,9 @@ bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
             ReloadHeldItemModel(slot);
             if (app->GetSlotBaseItem(slot) != 0xffff && app->GetSlotVariation(slot) != 0xff)
             {
-                if (!EquipWeaponModel(slot, app, anim, CGameObject_data.Get()))
+                typedef bool (*EquipWeaponModelByteFn)(unsigned char, CAppearance *, AnimBaseWield *, unsigned int);
+                if (!reinterpret_cast<EquipWeaponModelByteFn>(&EquipWeaponModel)(slot, app, anim,
+                                                                                 CGameObject_data.Get()))
                     appearance->SetSlotGore(slot, 0.0f);
             }
             if (appearance->ForScript_GetCreatureGoreLevel() != app->ForScript_GetCreatureGoreLevel())

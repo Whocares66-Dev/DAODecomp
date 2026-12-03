@@ -1292,3 +1292,8 @@ int CProjectile::vf1C0(int, int)
 void CProjectile::RestoreState()
 {
 }
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CProjectile::Update()
+{
+}

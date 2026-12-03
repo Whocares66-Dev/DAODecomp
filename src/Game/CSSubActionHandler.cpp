@@ -1888,7 +1888,9 @@ void CSSubActionHandler::SetWeaponState(CCCreature *creature, int mode, unsigned
     }
     if (creature->movementController.combatSpeed == bVar5)
         return;
-    int *piVar4 = creature->combatData->GetVectorCopy_0x1C(local48);
+    typedef int *(CCCombatData::*GetRecordRawFn)(void *);
+    int *piVar4 =
+        (creature->combatData->*reinterpret_cast<GetRecordRawFn>(&CCCombatData::GetCombatTreeSetRecord))(local48);
     bool bVar2 = *piVar4 == CCCombatData::s_weaponSetNone.styleId;
     ((NameRegistry::Entry40 *)local48)->~Entry40();
     if (!bVar2)

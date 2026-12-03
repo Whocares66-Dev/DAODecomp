@@ -650,7 +650,7 @@ void CCTriggerTrap::SaveToStruct(void *saveStruct)
     blk->SetUInt8(0x3ee7, &saveStruct);
     blk->SetInt32(0x3ee9, &trapDetection);
     blk->SetInt32(0x3eea, &trapDisarm);
-    saveStruct = (void *)unk520;
+    saveStruct = (void *)trapOwnerId;
     blk->SetInt32(0x3eeb, &saveStruct);
 }
 

@@ -2,20 +2,13 @@
 #include "AIMaster.h"
 #include "CClientExoApp.h"
 #include "CSCommandHandler.h"
+#include "Core/ListQueue.h"
 template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
 // ~ChunkPool<Command> reads the blocks' count through the unsigned vector's size
 // 0x0067D390 (one body for every element type).
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 extern CClientExoApp *g_clientExoApp;
-
-struct ListQueue
-{
-    int unk0;
-    int unk4;
-    int count;
-    unsigned int PopFront();
-};
 
 // From src/Game/0x0066DE30_CommandPool_Release.cpp
 // FUNCTION: 0x0066DE30
@@ -113,8 +106,8 @@ Command *CommandPool::AllocateCommand()
 // FUNCTION: 0x00698420
 void CommandPool::ReleaseQueue(void *listQueue)
 {
-    ListQueue *q = (ListQueue *)listQueue;
-    while (q->count != 0)
+    Core::ListQueue<unsigned int> *q = static_cast<Core::ListQueue<unsigned int> *>(listQueue);
+    while (q->size() != 0)
     {
         unsigned int item = q->PopFront();
         Release(reinterpret_cast<Command **>(&item));

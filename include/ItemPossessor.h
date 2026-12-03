@@ -23,10 +23,6 @@ class ItemPossessor
     ItemMove MoveItemIn(void *item);
     ItemMove MoveItemListIn(void *items);
     ItemMove MoveAllItemsIn(unsigned int sourceId);
-    // 0x00763040: the library's form, the record through an out pointer (callers
-    // that build the record in a raw buffer and destroy it by hand); returns out.
-    // The same function as the by-value form below.
-    void *RemoveItemFromItsLocation(void *out, void *item, int count);
     // 0x00763040 ItemPossessor::RemoveItemFromItsLocation: thiscall (ecx is the
     // possessor, object+0x440 for the callers; the body ignores it), the record
     // through the hidden result slot.

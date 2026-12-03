@@ -527,3 +527,24 @@ bool Equipment::vf1C()
 {
     return 1;
 }
+
+// ICF-folded with SlotItemLocation::PositionToLocation (0x00797420)
+ItemLocationKey Equipment::PositionToLocation(void *position)
+{
+    const Vector3 &point = *static_cast<const Vector3 *>(position);
+    unsigned int slot = static_cast<unsigned int>(point.x);
+    unsigned int set = static_cast<unsigned int>(point.y);
+    return ItemLocationKey(0, 0, ItemLocationKeySlotSet(slot, set));
+}
+
+// ICF-folded with SlotItemLocation::LocationToPosition (0x00797490)
+void *Equipment::LocationToPosition(void *outPosition, void *record)
+{
+    Vector3 *__restrict out = static_cast<Vector3 *>(outPosition);
+    const ItemLocationKey &location = *static_cast<const ItemLocationKey *>(record);
+    out->x = static_cast<float>(location.slot);
+    unsigned int set = location.set;
+    out->y = static_cast<float>(set);
+    out->z = 0.0f;
+    return outPosition;
+}

@@ -107,7 +107,7 @@ bool World::SweepCapsuleNearest(HitResult *out, const void *from, const void *to
                 *reinterpret_cast<__m128 *>(out) = _mm_add_ps(position.v, offset.v);
                 ClassifyHit(out, &hit);
                 unsigned int flags = hit.collisionMask;
-                out->unk18 = static_cast<char>(~(flags >> 24) & 1);
+                out->isWalkable = static_cast<char>(~(flags >> 24) & 1);
                 return true;
             }
         }

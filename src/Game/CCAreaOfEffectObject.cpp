@@ -767,8 +767,11 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
                     if (from)
                     {
                         sum.v = _mm_add_ps(creature->position.v, destination.v);
-                        const Math::Vector4f *nearest =
-                            Geometry::NearestPointOnSegment(&nearestStorage, &destination, from, &sum);
+                        typedef Math::Vector4f *(*NearestPointOutFn)(Math::Vector4f *, const Math::Vector4f *,
+                                                                     const Math::Vector4f *, const Math::Vector4f *);
+                        const Math::Vector4f *nearest = reinterpret_cast<NearestPointOutFn>(
+                            static_cast<Vector3f (*)(const Vector3f *, const Vector3f *, const Vector3f *)>(
+                                &Geometry::NearestPointOnSegment))(&nearestStorage, &destination, from, &sum);
                         saved.v = creature->position.v;
                         __m128 point = nearest->v;
                         segmentOffset.v = _mm_sub_ps(saved.v, point);
@@ -889,7 +892,7 @@ void CCAreaOfEffectObject::SetLocation(CCArea *area, void *rawPosition, int flag
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
-CCAreaOfEffectObject * CCAreaOfEffectObject::AsAreaOfEffectObject()
+CCAreaOfEffectObject *CCAreaOfEffectObject::AsAreaOfEffectObject()
 {
     return this;
 }

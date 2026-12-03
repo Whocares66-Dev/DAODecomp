@@ -2579,7 +2579,7 @@ void CCParty::ForScript_RestorePartyInventory(CCPlaceable *storage)
 {
     if (storage != 0)
     {
-        SmartData::Attribute<ItemLocation *, SmartData::IndexedPointerMemberLookup> *srcAttr = &storage->inventory;
+        SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup> *srcAttr = &storage->inventory;
         ItemLocation *src = *srcAttr->GetValueAddress();
         Backpack *dst = *inventory->backpack.GetValueAddress();
         ECBase::ECDynArray<CCItem *> items(0);
@@ -2617,7 +2617,7 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
     {
         struct
         {
-            SmartData::Attribute<ItemLocation *, SmartData::IndexedPointerMemberLookup> *source;
+            SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup> *source;
             ItemLocation *destination;
             SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup> *target;
         } locations;

@@ -15,11 +15,11 @@ template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const 
 }
 
 // FUNCTION: 0x0045C5E0 ECBase::ECDynArray::Sort
-template __declspec(noinline) void ECBase::ECDynArray<Graphics::IRenderableNode *>::Sort<Renderer::NodePositionDistanceLess>(
-    const Renderer::NodePositionDistanceLess &);
+template __declspec(noinline) void ECBase::ECDynArray<Graphics::IRenderableNode *>::Sort<
+    Renderer::NodePositionDistanceLess>(const Renderer::NodePositionDistanceLess &);
 // FUNCTION: 0x0045C650 ECBase::ECDynArray::Sort
-template __declspec(noinline) void ECBase::ECDynArray<Graphics::IRenderableNode *>::Sort<Renderer::TransformDistanceLess>(
-    const Renderer::TransformDistanceLess &);
+template __declspec(noinline) void ECBase::ECDynArray<Graphics::IRenderableNode *>::Sort<
+    Renderer::TransformDistanceLess>(const Renderer::TransformDistanceLess &);
 
 template __declspec(noinline) bool std::vector<Graphics::IRenderableNode *>::empty() const;
 
@@ -252,7 +252,7 @@ bool World::OverlapSphereNearest(HitResult *outPos, const void *center, float ra
             query.delta.Vector4f::Vector4f(normal.x * radius, normal.y * radius, normal.z * radius);
             *(__m128 *)outPos = _mm_add_ps(position.v, query.delta.v);
             ClassifyHit(outPos, hit);
-            outPos->unk18 = (char)(~((unsigned int)hit->volatileCollisionMask >> 24) & 1);
+            outPos->isWalkable = (char)(~((unsigned int)hit->volatileCollisionMask >> 24) & 1);
             return true;
         }
     }

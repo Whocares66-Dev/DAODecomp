@@ -625,10 +625,15 @@ void MeleeRing::ClearBody(unsigned int id)
 }
 
 // From src/Game/0x007CBDD0_MeleeRing_Clear.cpp
+namespace std
+{
+template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
+}
+
 // FUNCTION: 0x007CBDD0
 void MeleeRing::Clear()
 {
-    if (((Stub *)&claimants)->GetDword_0x8() > 0)
+    if (claimants.size() > 0)
         return;
     if (updateAlways)
         return;

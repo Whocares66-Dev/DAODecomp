@@ -30,15 +30,15 @@ class ChanterBoard : public SmartData::SmartObject
 
     SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>, SmartData::IndexedPointerMemberLookup,
                          SmartData::InternalStorage, SmartData::ObserverNotification>
-        field58; // +0x58 (destroyed by ~ChanterBoard 0x006F32D0: ~Attribute
-                 // 0x006EF6F0)
+        chanterEntries; // +0x58 (destroyed by ~ChanterBoard 0x006F32D0: ~Attribute
+                        // 0x006EF6F0)
     SmartData::Attribute<TlkString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field74; // +0x74
+        header; // +0x74
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        fieldA8; // +0xA8
+        texture; // +0xA8
 };
-typedef char ChanterBoard_off_field58[offsetof(ChanterBoard, field58) == 0x58 ? 1 : -1];
-typedef char ChanterBoard_off_field74[offsetof(ChanterBoard, field74) == 0x74 ? 1 : -1];
-typedef char ChanterBoard_off_fieldA8[offsetof(ChanterBoard, fieldA8) == 0xA8 ? 1 : -1];
+typedef char ChanterBoard_off_chanterEntries[offsetof(ChanterBoard, chanterEntries) == 0x58 ? 1 : -1];
+typedef char ChanterBoard_off_header[offsetof(ChanterBoard, header) == 0x74 ? 1 : -1];
+typedef char ChanterBoard_off_texture[offsetof(ChanterBoard, texture) == 0xA8 ? 1 : -1];

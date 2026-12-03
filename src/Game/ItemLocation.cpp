@@ -789,5 +789,23 @@ void ItemLocation::LoadItemList(void *structReader, unsigned int listId)
 
 ItemLocationKey ItemLocation::s_invalidLocation;
 
+// Folded trivial base virtuals (Stub::NoOp_4 0x00455850, Stub::ReturnZero 0x004137B0).
+void ItemLocation::ReAddItem(void *)
+{
+}
+
+int ItemLocation::GetSortMode()
+{
+    return 0;
+}
+
+void ItemLocation::OnItemAdded(void *)
+{
+}
+
+void ItemLocation::OnItemRemoved(void *)
+{
+}
+
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"

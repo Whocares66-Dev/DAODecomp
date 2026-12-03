@@ -30,7 +30,7 @@ class CCTriggerTrap : public CCTrigger
     int trapDisarmable; // +0x514
     int trapDetection;  // +0x518
     int trapDisarm;     // +0x51C
-    int unk520;         // +0x520
+    int trapOwnerId;    // +0x520
     int pad524[3];
 };
 

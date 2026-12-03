@@ -12,8 +12,6 @@ class Plots
   public:
     Gff4::StructReader *FindFlagStruct(Gff4::StructReader *out, unsigned int plotIndex,
                                        int flagId); // 0x0075C250
-    Gff4::StructReader FindFlagStruct(unsigned int plotIndex,
-                                      int flagId); // 0x0075C250 (by-value view)
     void *GetFlagAreaLocationTag(unsigned int plotIndex,
                                  int flagId); // 0x0075C6C0
     int GetFlagAssistAdvancesPlot(unsigned int plot, int flag,
@@ -21,15 +19,11 @@ class Plots
     int GetFlagAssistCount(unsigned int plot, int flag); // 0x0075C920
     Gff4::StructReader GetFlagAssistStruct(unsigned int plotIndex, int flagId,
                                            unsigned int index); // 0x0075C330
-    Gff4::StructReader *GetFlagAssistStruct(Gff4::StructReader *out, unsigned int plotIndex, int flagId,
-                                            unsigned int index); // 0x0075C330 (return slot)
     ECBase::ECString GetFlagAssistTag(unsigned int plot, int flag,
                                       unsigned int index); // 0x0075C980
     bool GetFlagEndsPlot(unsigned int plotIndex,
                          unsigned int flagId);                   // 0x0075C7D0
     int GetFlagIdByIndex(unsigned int plot, unsigned int index); // 0x0075CA80
-    LocString *GetFlagJournalText(LocString *out, unsigned int plotIndex,
-                                  int flagId); // 0x0075C720
     LocString GetFlagJournalText(unsigned int plotIndex,
                                  int flagId);                       // 0x0075C720 (by-value view)
     const wchar_t *GetFlagName(unsigned int plotIndex, int flagId); // 0x0075C600
@@ -43,9 +37,7 @@ class Plots
     int GetPlotPriority(unsigned int plotIndex);                    // 0x0075C560
     const wchar_t *GetPlotScript(unsigned int plotIndex);           // 0x0075C4C0
     Gff4::StructReader GetPlotStruct(unsigned int index);           // 0x0075C1B0
-    Gff4::StructReader *GetPlotStruct(Gff4::StructReader *out,
-                                      unsigned int index);        // 0x0075C1B0 (return slot)
-    const wchar_t *GetPlotTemplateResRef(unsigned int plotIndex); // 0x0075C3E0
+    const wchar_t *GetPlotTemplateResRef(unsigned int plotIndex);   // 0x0075C3E0
     bool GetStoredFlag(const unsigned int *words,
                        unsigned int flag); // 0x0075BC70
     bool IsCodexType(int entryType);       // 0x0075BCB0

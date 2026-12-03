@@ -29,8 +29,6 @@ class CCCombatData
     void SetWeaponsDrawn(unsigned char drawn, int which);       // 0x007C33D0
     void StoreImpactEffect(CGameEffect *effect);                // 0x007C3840
     unsigned char WeaponsDrawn();                               // 0x007C34C0
-    int *GetVectorCopy_0x1C(void *out);                         // the same body (0x00616C20) as a raw-buffer call:
-                                                                // SetWeaponState 0x007A4F90 only matches with it
     CombatTreeSetRecord GetCombatTreeSetRecord();               // 0x00616C20 (the copy of weaponSetRecord, by value)
     ~CCCombatData();                                            // 0x007C38D0
 

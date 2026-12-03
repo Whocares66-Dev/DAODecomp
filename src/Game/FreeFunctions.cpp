@@ -21,9 +21,11 @@
 #include "AnimModelLods.h"
 #include "TintBlock.h"
 
+class CCParty;
+
 // From src/Game/0x00606F10_ControlledCreatureId.cpp
 // FUNCTION: 0x00606F10
-int ControlledCreatureId()
+int __fastcall ControlledCreatureId(CCParty *)
 {
     if (g_clientExoApp == 0)
         return -1;

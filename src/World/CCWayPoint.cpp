@@ -62,7 +62,7 @@ void CCWayPoint::SaveToStruct(void *saveStruct)
     block->SetStringById(0x4148, note->GetText());
 }
 
-typedef SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *> > MapNotesAttribute;
+typedef SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>, SmartData::IndexedPointerMemberLookup> MapNotesAttribute;
 
 // FUNCTION: 0x007C4370
 void CCWayPoint::UpdateMapNoteList()
@@ -76,7 +76,8 @@ void CCWayPoint::UpdateMapNoteList()
                 CCWayPoint *local = this;
                 ECBase::ECDynArray<CCWayPoint *> *v =
                     static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->GetValueAddress();
-                if (reinterpret_cast<Core::Vector *>(v)->VectorIndexOf<unsigned int>((unsigned int *)&local) == -1)
+                if (reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(v)->IndexOf(
+                        reinterpret_cast<const unsigned int &>(local)) == -1)
                     v->push_back(local);
             }
             static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->NotifyObservers();
@@ -85,9 +86,9 @@ void CCWayPoint::UpdateMapNoteList()
     }
     {
         CCWayPoint *local = this;
-        reinterpret_cast<Core::Vector *>(
+        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(
             static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->GetValueAddress())
-            ->VectorRemoveValue<void *>((void *)&local);
+            ->RemoveValue(reinterpret_cast<const unsigned int &>(local));
     }
     static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->NotifyObservers();
 }
@@ -106,9 +107,9 @@ CCWayPoint::~CCWayPoint()
     }
     {
         CCWayPoint *local = this;
-        reinterpret_cast<Core::Vector *>(
+        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(
             static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->GetValueAddress())
-            ->VectorRemoveValue<void *>((void *)&local);
+            ->RemoveValue(reinterpret_cast<const unsigned int &>(local));
     }
     static_cast<MapNotesAttribute *>(MapNoteList::GetMapNotes())->NotifyObservers();
 }
@@ -210,7 +211,7 @@ void CCWayPoint::ForScript_SetMapPinState(int enabled)
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
-CCWayPoint * CCWayPoint::AsWayPoint()
+CCWayPoint *CCWayPoint::AsWayPoint()
 {
     return this;
 }
@@ -223,8 +224,10 @@ int CCWayPoint::GetHealth()
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CCWayPoint::RestoreState()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CCWayPoint::Update()
-{}
+{
+}

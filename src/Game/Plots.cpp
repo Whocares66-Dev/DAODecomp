@@ -103,11 +103,24 @@ static __forceinline bool HasFlagElement(const Gff4::ListReader &list, unsigned 
     return list.first != 0 && index < *list.first;
 }
 
+static __forceinline Gff4::StructReader *GetPlotStructOut(Plots *self, Gff4::StructReader *out, unsigned int index)
+{
+    typedef Gff4::StructReader *(Plots::*OutFn)(Gff4::StructReader *, unsigned int);
+    return (self->*reinterpret_cast<OutFn>(&Plots::GetPlotStruct))(out, index);
+}
+
+static __forceinline Gff4::StructReader *GetFlagAssistStructOut(Plots *self, Gff4::StructReader *out,
+                                                                unsigned int plotIndex, int flagId, unsigned int index)
+{
+    typedef Gff4::StructReader *(Plots::*OutFn)(Gff4::StructReader *, unsigned int, int, unsigned int);
+    return (self->*reinterpret_cast<OutFn>(&Plots::GetFlagAssistStruct))(out, plotIndex, flagId, index);
+}
+
 // FUNCTION: 0x0075C250
 Gff4::StructReader *Plots::FindFlagStruct(Gff4::StructReader *out, unsigned int plotIndex, int flagId)
 {
     Gff4::StructReader plot;
-    Gff4::StructReader *reader = GetPlotStruct(&plot, plotIndex);
+    Gff4::StructReader *reader = GetPlotStructOut(this, &plot, plotIndex);
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0x32c8);
     Gff4::ListReader list;
@@ -152,7 +165,7 @@ const wchar_t *Plots::GetPlotGuid(unsigned int plotIndex)
 {
     const wchar_t *defaultValue = 0;
     Gff4::StructReader plot;
-    Gff4::StructReader *reader = GetPlotStruct(&plot, plotIndex);
+    Gff4::StructReader *reader = GetPlotStructOut(this, &plot, plotIndex);
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(13007);
     return static_cast<const wchar_t *>(reader->ReadStringPtr(field, &defaultValue));
@@ -163,7 +176,7 @@ const wchar_t *Plots::GetPlotTemplateResRef(unsigned int plotIndex)
 {
     const wchar_t *defaultValue = 0;
     Gff4::StructReader plot;
-    Gff4::StructReader *reader = GetPlotStruct(&plot, plotIndex);
+    Gff4::StructReader *reader = GetPlotStructOut(this, &plot, plotIndex);
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(3);
     return static_cast<const wchar_t *>(reader->ReadStringPtr(field, &defaultValue));
@@ -172,8 +185,7 @@ const wchar_t *Plots::GetPlotTemplateResRef(unsigned int plotIndex)
 // FUNCTION: 0x0075C430
 LocString Plots::GetPlotName(unsigned int plotIndex)
 {
-    Gff4::StructReader plot;
-    return GetPlotStruct(&plot, plotIndex)->GetLocalisedString(0x32d0, LocString());
+    return GetPlotStruct(plotIndex).GetLocalisedString(0x32d0, LocString());
 }
 
 // FUNCTION: 0x0075C4C0
@@ -181,7 +193,7 @@ const wchar_t *Plots::GetPlotScript(unsigned int plotIndex)
 {
     const wchar_t *defaultValue = 0;
     Gff4::StructReader plot;
-    Gff4::StructReader *reader = GetPlotStruct(&plot, plotIndex);
+    Gff4::StructReader *reader = GetPlotStructOut(this, &plot, plotIndex);
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(13009);
     return static_cast<const wchar_t *>(reader->ReadStringPtr(field, &defaultValue));
@@ -192,7 +204,7 @@ unsigned int Plots::GetPlotEntryType(unsigned int plotIndex)
 {
     unsigned int defaultValue = 0;
     Gff4::StructReader plot;
-    Gff4::StructReader *reader = GetPlotStruct(&plot, plotIndex);
+    Gff4::StructReader *reader = GetPlotStructOut(this, &plot, plotIndex);
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(13022);
     return reader->ReadDword(field, &defaultValue);
@@ -203,7 +215,7 @@ int Plots::GetPlotPriority(unsigned int plotIndex)
 {
     unsigned int defaultValue = 0;
     Gff4::StructReader plot;
-    Gff4::StructReader *reader = GetPlotStruct(&plot, plotIndex);
+    Gff4::StructReader *reader = GetPlotStructOut(this, &plot, plotIndex);
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(13010);
     return reader->ReadDword(field, &defaultValue);
@@ -215,7 +227,7 @@ bool Plots::GetPlotAllowPausing(unsigned int line)
     unsigned char flag = 0;
     Gff4::TemplateView view;
     Gff4::StructReader plot;
-    Gff4::StructReader *reader = GetPlotStruct(&plot, line);
+    Gff4::StructReader *reader = GetPlotStructOut(this, &plot, line);
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0x32df);
     unsigned char v = reader->ReadByte(field, &flag);
     return v != 0;
@@ -329,7 +341,7 @@ int Plots::GetFlagAssistAdvancesPlot(unsigned int plot, int flag, unsigned int i
     Gff4::StructReader assist;
     unsigned char defaultValue = 0;
     Gff4::TemplateView view;
-    Gff4::StructReader *reader = GetFlagAssistStruct(&assist, plot, flag, index);
+    Gff4::StructReader *reader = GetFlagAssistStructOut(this, &assist, plot, flag, index);
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0x32dd);
     return reader->ReadByte(field, &defaultValue) != 0;
 }
@@ -341,7 +353,7 @@ int Plots::GetFlagIdByIndex(unsigned int plot, unsigned int index)
     Gff4::TemplateView view;
     int result = -1;
     Gff4::StructReader plotReader;
-    Gff4::StructReader *reader = GetPlotStruct(&plotReader, plot);
+    Gff4::StructReader *reader = GetPlotStructOut(this, &plotReader, plot);
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0x32c8);
     reader->ReadList(&list, field);
     unsigned int *cp = list.first;
@@ -365,15 +377,13 @@ int Plots::GetFlagIdByIndex(unsigned int plot, unsigned int index)
 // FUNCTION: 0x0075C890
 ECBase::ECString Plots::GetParentPlot(unsigned int plot)
 {
-    Gff4::StructReader buf;
-    return GetPlotStruct(&buf, plot)->ReadWStringById(0x32d9, ECBase::ECString());
+    return GetPlotStruct(plot).ReadWStringById(0x32d9, ECBase::ECString());
 }
 
 // FUNCTION: 0x0075C980
 ECBase::ECString Plots::GetFlagAssistTag(unsigned int plot, int flag, unsigned int index)
 {
-    Gff4::StructReader buf;
-    return GetFlagAssistStruct(&buf, plot, flag, index)->ReadWStringById(0x32dc, ECBase::ECString());
+    return GetFlagAssistStruct(plot, flag, index).ReadWStringById(0x32dc, ECBase::ECString());
 }
 
 static __forceinline CCPlayer *ExoPlayer(CClientExoApp *app)

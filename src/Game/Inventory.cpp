@@ -432,5 +432,19 @@ ItemMove Inventory::Add(CCItem *item, const ItemLocationKey &location)
     return result;
 }
 
+// Folded trivial overrides (Stub::ReturnFalse 0x005C5E80, Stub::NoOp_8 0x00738C90, Stub::NoOp_4 0x00455850).
+bool Inventory::vf1C()
+{
+    return false;
+}
+
+void Inventory::AddAt(CCItem *, const ItemLocationKey &)
+{
+}
+
+void Inventory::RemoveItem(CCItem *)
+{
+}
+
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"

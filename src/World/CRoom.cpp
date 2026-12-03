@@ -642,7 +642,7 @@ CRoom::CRoom(int index, int roomNumber)
 bool CRoom::SeesRoom(CRoom *otherRoom)
 {
     if (otherRoom != 0)
-        return masks.IntersectsRoomMask(&otherRoom->masks);
+        return masks.Intersects(&otherRoom->masks.vis[0]);
     return false;
 }
 

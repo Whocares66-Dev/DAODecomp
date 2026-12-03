@@ -37,7 +37,7 @@ class World
         int unkC;                                // +0xC
         int type;                                // +0x10 (constructor: 0)
         int id;                                  // +0x14 (constructor: -1)
-        char unk18;                              // +0x18 (constructor: 0)
+        char isWalkable;                         // +0x18 (constructor: 0)
         int reserved1C;                          // +0x1C (constructor: 0)
         Physics::ISimulatable *ownerSimulatable; // +0x20
         int flags;                               // +0x24

@@ -262,7 +262,7 @@ int CreaturePropertyDepletable::GetSaveStructType()
 // src/Game/0x0079C7D0_CreaturePropertyDepletable_CreaturePropertyDepletable_constCreaturePropertyDeple.cpp
 // FUNCTION: 0x0079C7D0
 CreaturePropertyDepletable::CreaturePropertyDepletable(void *source, void *stats)
-    : CreaturePropertyAttribute(source, stats)
+    : CreaturePropertyAttribute(static_cast<CreaturePropertyAttribute *>(source), stats)
 {
     CreaturePropertyDepletable *src = (CreaturePropertyDepletable *)source;
     current = src->current;
@@ -470,17 +470,14 @@ void CreaturePropertyDepletable::DefineSaveStruct(void *templ, void *registry)
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
 void CreatureProperty::ReadFromSave(void *)
 {
-
 }
 
 void CreatureProperty::SetBase(float)
 {
-
 }
 
 void CreatureProperty::WriteToSave(void *)
 {
-
 }
 int CreaturePropertyAttribute::s_saveTemplate;
 
