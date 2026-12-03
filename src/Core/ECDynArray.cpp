@@ -398,8 +398,8 @@ template <> ECDynArray<AttachmentShape>::ECDynArray(unsigned int count)
 // FUNCTION: 0x00541AA0 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape >::ResizeZeroFilled
 template void ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ResizeZeroFilled(unsigned int);
 
-// FUNCTION: 0x00544C60 ECBase::ECDynArray<ExportValue>::At
-template void *ECDynArray<ExportValue>::At(unsigned int);
+// FUNCTION: 0x00544C60 ECBase::ECDynArray<Animation::BlendNode>::At
+template void *ECDynArray<Animation::BlendNode>::At(unsigned int);
 
 // FUNCTION: 0x00544CB0 ECBase::ECDynArray<GraphicsStructures::ObjectNodeCrust* >::At
 template void *ECBase::ECDynArray<GraphicsStructures::ObjectNodeCrust *>::At(unsigned int);
@@ -421,8 +421,8 @@ template GraphicsStructures::EmitterPhysicsBindRule *ECBase::ECDynArray<
 // FUNCTION: 0x00548C40 ECBase::ECDynArray::GetRange
 template void ECBase::ECDynArray<VisualEffectEntry>::GetRange(VisualEffectEntry **, VisualEffectEntry **);
 
-// FUNCTION: 0x00549A00 ECBase::ECDynArray<ExportValue>::Back
-template ExportValue &ECDynArray<ExportValue>::Back();
+// FUNCTION: 0x00549A00 ECBase::ECDynArray<Animation::BlendNode>::Back
+template Animation::BlendNode &ECDynArray<Animation::BlendNode>::Back();
 
 // FUNCTION: 0x0054C960 ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray
 template ECBase::ECDynArray<GraphicsStructures::Object::ExportCopy>::ECDynArray(unsigned int);

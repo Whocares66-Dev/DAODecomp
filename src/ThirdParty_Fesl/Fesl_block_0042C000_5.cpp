@@ -9,7 +9,7 @@
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/AriesConnection.h"
 
-extern char *DAT_00BF1988;
+extern const char *DAT_00BF1988;
 class FeslObject : public Fesl::TxnPacket
 {
   public:
@@ -155,7 +155,7 @@ void __stdcall FUN_0042C9B0(FeslObject *obj, const char *session, FeslOwnerId *o
 {
     int storage[16];
     char *buf = (char *)storage;
-    char *txn = DAT_00BF1988;
+    const char *txn = DAT_00BF1988;
     obj->Clear();
     obj->SetMessageType(0x6773756d);
     obj->SetString("TXN", txn);

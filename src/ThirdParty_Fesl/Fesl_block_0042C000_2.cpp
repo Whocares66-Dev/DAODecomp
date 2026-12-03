@@ -8,7 +8,7 @@
 
 // Switches the active handler and invokes its virtual callbacks.
 
-extern char *DAT_00BF194C;
+extern const char *DAT_00BF194C;
 void __fastcall FUN_00427C70(void *, void *, Fesl::TxnPacket *, const char *, unsigned, unsigned, int, int);
 struct Team
 {
@@ -220,7 +220,7 @@ class FeslNodePool
 // FUNCTION: 0x0042C580
 void __fastcall FUN_0042C580(void *self, void *, Fesl::TxnPacket *buf, char *session, Team *team, unsigned *attributes)
 {
-    char *txn = DAT_00BF194C;
+    const char *txn = DAT_00BF194C;
     buf->Clear();
     buf->SetMessageType(0x6773756d);
     buf->SetString("TXN", txn);

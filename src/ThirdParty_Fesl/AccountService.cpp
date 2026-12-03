@@ -190,42 +190,6 @@ extern int DAT_00bf15fc;
 
 extern Fesl::LegacyCommand *DAT_00BF1008[];
 
-extern char *DAT_00BF14C0;
-
-extern const char *DAT_00BF15C8;
-
-extern char *DAT_00BF14CC;
-
-extern char *DAT_00BF14D8;
-
-extern char *DAT_00BF14E4;
-
-extern char *DAT_00BF14F0;
-
-extern char *DAT_00BF14FC;
-
-extern char *DAT_00BF1514;
-
-extern char *DAT_00BF1520;
-
-extern char *DAT_00BF152C;
-
-extern char *DAT_00BF1538;
-
-extern char *DAT_00BF1544;
-
-extern char *DAT_00BF155C;
-
-extern char *DAT_00BF1568;
-
-extern char *DAT_00BF1580;
-
-extern char *DAT_00BF15BC;
-
-extern char *DAT_00BF15EC;
-
-extern char *DAT_00BF15F8;
-
 extern const char DAT_00AE31D8[];
 
 extern const char DAT_00AE39B8[];
@@ -551,7 +515,7 @@ void Fesl::AccountService::vf50(TxnPacket *fields, const char *nuid, const char 
 // FUNCTION: 0x0042A710
 void Fesl::AccountService::vf54(TxnPacket *fields, char *name)
 {
-    char *value = DAT_00BF14C0;
+    const char *value = DAT_00bf14c0;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString(DAT_00AE31D8, value);
@@ -561,7 +525,7 @@ void Fesl::AccountService::vf54(TxnPacket *fields, char *name)
 // FUNCTION: 0x0042A750
 void Fesl::AccountService::vf58(TxnPacket *fields, char *param2)
 {
-    char *p = DAT_00BF14CC;
+    const char *p = DAT_00bf14cc;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString(DAT_00AE31D8, p);
@@ -571,7 +535,7 @@ void Fesl::AccountService::vf58(TxnPacket *fields, char *param2)
 // FUNCTION: 0x0042A790
 void Fesl::AccountService::vf5C(TxnPacket *fields)
 {
-    char *pcVar1 = DAT_00BF14D8;
+    const char *pcVar1 = DAT_00bf14d8;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", pcVar1);
@@ -580,7 +544,7 @@ void Fesl::AccountService::vf5C(TxnPacket *fields)
 // FUNCTION: 0x0042A7C0
 void Fesl::AccountService::vf1C(TxnPacket *fields, char *countryCode)
 {
-    char *value = DAT_00BF14E4;
+    const char *value = DAT_00bf14e4;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -594,7 +558,7 @@ void Fesl::AccountService::vf1C(TxnPacket *fields, char *countryCode)
 void Fesl::AccountService::vf20(TxnPacket *fields, int expires, char **attributes, unsigned count)
 {
     int local_30[12];
-    char *txn = DAT_00BF14F0;
+    const char *txn = DAT_00bf14f0;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString(DAT_00AE31D8, txn);
@@ -615,7 +579,7 @@ void Fesl::AccountService::vf60(TxnPacket *fields, const char *name, const char 
 {
     int keybuf[8];
     char *key = (char *)keybuf;
-    char *txn = DAT_00BF14FC;
+    const char *txn = DAT_00bf14fc;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -632,7 +596,7 @@ void Fesl::AccountService::vf60(TxnPacket *fields, const char *name, const char 
 // FUNCTION: 0x0042A980
 void Fesl::AccountService::vf7C(TxnPacket *fields, const char *password, const char *newPassword, char encrypted)
 {
-    char *txn = DAT_00BF1514;
+    const char *txn = DAT_00bf1514;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -654,7 +618,7 @@ void Fesl::AccountService::vf4C(TxnPacket *fields, const char *name)
 // FUNCTION: 0x0042AA30
 void Fesl::AccountService::vf80(TxnPacket *fields)
 {
-    char *pcVar1 = DAT_00BF1520;
+    const char *pcVar1 = DAT_00bf1520;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", pcVar1);
@@ -663,7 +627,7 @@ void Fesl::AccountService::vf80(TxnPacket *fields)
 // FUNCTION: 0x0042AA60
 void Fesl::AccountService::vf84(TxnPacket *fields, char *nuid, char *password)
 {
-    char *txn = DAT_00BF152C;
+    const char *txn = DAT_00bf152c;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -674,7 +638,7 @@ void Fesl::AccountService::vf84(TxnPacket *fields, char *nuid, char *password)
 // FUNCTION: 0x0042AAB0
 void Fesl::AccountService::vf18(TxnPacket *fields, char *param2)
 {
-    char *p = DAT_00BF1544;
+    const char *p = DAT_00bf1544;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString(DAT_00AE31D8, p);
@@ -730,7 +694,7 @@ void Fesl::AccountService::vf88(TxnPacket *fields, const char *nuid, const char 
 // FUNCTION: 0x0042ACA0
 void Fesl::AccountService::vf38(TxnPacket *fields)
 {
-    char *pcVar1 = DAT_00BF155C;
+    const char *pcVar1 = DAT_00bf155c;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", pcVar1);
@@ -739,7 +703,7 @@ void Fesl::AccountService::vf38(TxnPacket *fields)
 // FUNCTION: 0x0042ACD0
 void Fesl::AccountService::vf68(TxnPacket *fields, const char *unused, const char *tosVersion, const char *macAddr)
 {
-    char *value = DAT_00BF1568;
+    const char *value = DAT_00bf1568;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -824,7 +788,7 @@ void Fesl::AccountService::vf6C(TxnPacket *fields, int unused, const char *nuid,
 // FUNCTION: 0x0042AF00
 void Fesl::AccountService::vf70(TxnPacket *fields, const unsigned char *a, int b, const char *c, const char *d)
 {
-    char *value = DAT_00BF1580;
+    const char *value = DAT_00bf1580;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -885,7 +849,7 @@ void Fesl::AccountService::vf74(TxnPacket *fields, unsigned char *ticket, int co
 // FUNCTION: 0x0042B160
 void Fesl::AccountService::vf78(TxnPacket *fields, const unsigned char *a, int b)
 {
-    char *value = DAT_00BF1538;
+    const char *value = DAT_00bf1538;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -929,7 +893,7 @@ void Fesl::AccountService::vf90(TxnPacket *fields, const char *nuid, const char 
 // FUNCTION: 0x0042B2D0
 void Fesl::AccountService::vf44(TxnPacket *fields, const char *key, const char *productId)
 {
-    char *txn = DAT_00BF15EC;
+    const char *txn = DAT_00bf15ec;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -943,7 +907,7 @@ void Fesl::AccountService::vf44(TxnPacket *fields, const char *key, const char *
 // FUNCTION: 0x0042B330
 void Fesl::AccountService::vf34(TxnPacket *fields)
 {
-    char *value = DAT_00BF15BC;
+    const char *value = DAT_00bf15bc;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -952,7 +916,7 @@ void Fesl::AccountService::vf34(TxnPacket *fields)
 // FUNCTION: 0x0042B360
 void Fesl::AccountService::vf2C(TxnPacket *fields)
 {
-    char *pcVar1 = DAT_00BF15F8;
+    const char *pcVar1 = DAT_00bf15f8;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", pcVar1);
@@ -1138,7 +1102,7 @@ void Fesl::AccountService::vf3C(TxnPacket *fields, __int64 userId, bool master, 
                                 bool global, const char *status, const char *group, const char *catalog,
                                 const char *product, FeslDate *start, FeslDate *end)
 {
-    const char *transaction = DAT_00BF15C8;
+    const const char *transaction = DAT_00bf15c8;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", transaction);

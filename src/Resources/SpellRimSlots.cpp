@@ -3,6 +3,7 @@
 #include "ECResMan.h"
 #include "CScriptEvent.h"
 #include "FormPackage.h"
+#include "FormSlot.h"
 #include "ECBase/ECString.h"
 
 #undef Yield
@@ -14,7 +15,7 @@ void __cdecl Yield();
 
 namespace FormPackage
 {
-extern char s_slots[];
+extern FormSlot s_slots[9];
 }
 
 namespace RimRefCount
@@ -29,8 +30,8 @@ void __cdecl SpellRimSlots::Refresh()
     unsigned int off = 0;
     do
     {
-        void *name = &FormPackage::s_slots[off];
-        FormPackage::s_slots[off + 0x38] = ECResMan::Manager()->IsRimRegistered(name);
+        void *name = &((char *)FormPackage::s_slots)[off];
+        ((char *)FormPackage::s_slots)[off + 0x38] = ECResMan::Manager()->IsRimRegistered(name);
         off += 0x40;
     } while (off < 0x240);
 }
@@ -66,7 +67,7 @@ void __cdecl SpellRimSlots::WaitForTemplateRim(void *name)
     {
         if (p[0x1c] != 0 && ((ECBase::ECString *)p)->EqualsNoCase((ECBase::ECString *)name))
         {
-            WaitUntilLoaded(FormPackage::s_slots + i * 0x40);
+            WaitUntilLoaded(&FormPackage::s_slots[i]);
             return;
         }
         p = p + 0x40;
@@ -78,12 +79,12 @@ void __cdecl SpellRimSlots::WaitForTemplateRim(void *name)
 void __cdecl SpellRimSlots::ReleaseById(unsigned int id)
 {
     unsigned int i;
-    char *p = FormPackage::s_slots + 0x28;
+    char *p = ((char *)FormPackage::s_slots) + 0x28;
     for (i = 0; i < 9; ++i)
     {
         if (*(int *)(p - 0x2c) == (int)id && *(int *)(p + 8) == 0 && p[0x10] != 0)
         {
-            RimRefCount::Release(FormPackage::s_slots + i * 0x40);
+            RimRefCount::Release(&FormPackage::s_slots[i]);
             return;
         }
         p = p + 0x40;
