@@ -547,7 +547,7 @@ const Math::VectorUA4f *__cdecl Math::VectorUA4f::Zero()
 // FUNCTION: 0x004CC020
 const Math::VectorUA4f *__cdecl Math::VectorUA4f::UnitW()
 {
-    static const float s_components[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+    static float s_components[4] = {0.0f, 0.0f, 0.0f, 1.0f};
     static StaticVectorUA4f s_vector(s_components);
     return &s_vector;
 }

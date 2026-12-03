@@ -15,6 +15,7 @@ class EmitterParameters;
 class MeshParticle
 {
   public:
+    static float s_twoPi; // 0x00BF9380
     void ApplyMovementSpread(const EmitterParameters *parameters, const EmitterUpdateContext *__restrict emitter,
                              float dt) __restrict; // 0x005ACB00
     void GetOrientation(float *outQuat, const float *dir); // 0x005ACA20

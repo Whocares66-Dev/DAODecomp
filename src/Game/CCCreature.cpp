@@ -230,7 +230,8 @@ class CreatureProperties;
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 template __declspec(noinline) std::list<Command *>::reference std::list<Command *>::front();
-template __declspec(noinline) void std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear();
+template __declspec(noinline) void std::_Tree<
+    std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear();
 
 class CCCreature;
 
@@ -410,8 +411,8 @@ __forceinline float TiltAbs(float v)
 template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
 template __declspec(noinline) std::list<SubAction *>::reference std::list<SubAction *>::front();
 // FUNCTION: 0x006B36D0 stdext::_Hash<ECString,Resources>::insert
-template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool> CCCreature::SoundSetMap::_Mybase::insert(
-    const CCCreature::SoundSetMap::value_type &);
+template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool> CCCreature::SoundSetMap::_Mybase::
+    insert(const CCCreature::SoundSetMap::value_type &);
 
 template __declspec(noinline) void std::vector<Math::VectorUA4f>::_Tidy();
 template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
@@ -1833,7 +1834,7 @@ void CCCreature::SetEffectsActive(bool run)
 // FUNCTION: 0x006A1730
 void CCCreature::CreateCoarseSelectionActor()
 {
-    static const wchar_t s_actorName[] = L"CoarseSelectionActor";
+    static wchar_t s_actorName[] = L"CoarseSelectionActor";
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {

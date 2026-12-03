@@ -24,8 +24,6 @@ class NullAttribute : public IAttribute
     virtual int *GetTypeTag();
     virtual bool SetFromAttribute(void *other);
     ECBase::ECString name;
-
-    int unk20;
 };
 // the shared null attribute (0x00BF99E0) the member lookups return for an
 // unknown member (0x005DFF60, 0x0060C150)

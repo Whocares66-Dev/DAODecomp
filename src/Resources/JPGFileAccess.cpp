@@ -57,21 +57,7 @@ static __forceinline void NextInfo(const ECFileAccess::ImageTextInfo *info, Imag
     }
 }
 
-unsigned char DAT_00bf4a84;
-
-unsigned char DAT_00bf4a85;
-
-int DAT_00bf4a9a;
-
-int DAT_00bf4aaa;
-
-int DAT_00bf4ab8;
-
-int DAT_00bf4abc;
-
 extern const unsigned char DAT_00AF0460;
-
-unsigned char DAT_00bf4ab2 = 1;
 
 namespace ECResMan
 {
@@ -173,7 +159,6 @@ namespace DateTimeLocalization
 void __cdecl FormatDate(unsigned __int64 time, void *outString);
 
 }
-
 
 template <> inline ECBase::ECDynArray<OnlineRec84>::~ECDynArray()
 {
@@ -478,12 +463,12 @@ static __forceinline ReConnectHandler *ConstructReConnectHandler(void *storage,
 void ECFileAccess::JPGFileAccess::PatchExifTemplate(int arg)
 {
     unsigned int v = (unsigned int)(arg + 0x60);
-    DAT_00bf4a84 = (unsigned char)(v >> 8);
-    DAT_00bf4a85 = (unsigned char)v;
-    DAT_00bf4a9a = 0x14;
-    DAT_00bf4aaa = 0x3a;
-    DAT_00bf4ab8 = arg + 8;
-    DAT_00bf4abc = 0x4c;
+    s_exifTemplate.segmentLength[0] = (unsigned char)(v >> 8);
+    s_exifTemplate.segmentLength[1] = (unsigned char)v;
+    s_exifTemplate.softwareCount = 0x14;
+    s_exifTemplate.exifIfdOffset = 0x3a;
+    s_exifTemplate.makerNoteCount = arg + 8;
+    s_exifTemplate.makerNoteOffset = 0x4c;
 }
 
 // FUNCTION: 0x004E2A10
@@ -1234,10 +1219,10 @@ bool ECFileAccess::JPGFileAccess::WriteExif(const ImageTextInfo *arg)
         Read(buffer + sz + 0x60, fileSize, 1);
         writeLen = fileSize + 2;
     }
-    memcpy(buffer, s_exifTemplate, 0x32);
+    memcpy(buffer, &s_exifTemplate, 0x32);
 
     memcpy(buffer + 0x32, "Dragon Age: Origins", 20);
-    memcpy(buffer + 0x46, &DAT_00bf4ab2, 0x1a);
+    memcpy(buffer + 0x46, &s_exifTemplate.exifEntryCount, 0x1a);
 
     const void *src = info.c_str();
     memcpy(buffer + 0x60, src, sz);

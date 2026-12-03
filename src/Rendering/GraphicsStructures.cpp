@@ -461,8 +461,8 @@ Graphics::Batch *__cdecl CreateBoxDeviceMesh(void *volatile corner0, void *corne
 {
     static float s_corners[24];
     static int s_guard;
-    static const unsigned short s_boxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
-                                                    2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
+    static unsigned short s_boxIndices[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
+                                              2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
     if ((s_guard & 1) == 0)
     {
         float *a = (float *)corner0;
