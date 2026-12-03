@@ -19,6 +19,8 @@ class NameRequest
     }
 
     NameRequest(const char *name, bool flag, const char **strings, int count); // 0x00432360
+    // 0x00432360 again: OnlineFeatures::OnPersonaNameSuggested (0x004749F0) calls it with the name only.
+    explicit NameRequest(const char *name);
     // The inline copy construction in 0x00433760.
     __forceinline explicit NameRequest(const NameRequest *source) : strings(0), stringCount(0), flag(0)
     {

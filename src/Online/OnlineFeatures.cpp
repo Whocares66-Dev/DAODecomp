@@ -41,6 +41,7 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslDate.h"
 #include "Fesl/AccountInfo.h"
+#include "Fesl/NameRequest.h"
 #include "Fesl/TelemetryManagerImpl.h"
 #include "ServiceHubImpl.h"
 #include "ECFileAccess/FileAccess.h"
@@ -258,13 +259,6 @@ struct FeslRecordLocal
     FeslRecordLocal();
     __int64 value;
     int flag;
-};
-
-class FeslTextInit
-{
-  public:
-    char buf[0x40];
-    FeslTextInit(char *s);
 };
 
 class FeslPersonaOut
@@ -612,7 +606,8 @@ void OnlineFeatures::OnAccountCreated(int a)
 void OnlineFeatures::OnPersonaNameSuggested(void *a, void *b)
 {
     FeslPersonaSource *src = (FeslPersonaSource *)a;
-    FeslTextInit text(src->vf04(0, 1, 0, 0));
+    char raw[0x40]; // the original never destroys it
+    ((Fesl::NameRequest *)raw)->Fesl::NameRequest::NameRequest(src->vf04(0, 1, 0, 0));
     FeslPersonaOut out;
     FeslConnectTarget *mgr = (FeslConnectTarget *)FUN_0041E260();
     mgr->vf54(&out);
