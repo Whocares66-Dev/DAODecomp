@@ -926,7 +926,7 @@ void CursorTarget::ResetAbilityTargeting()
     scriptArg3 = 0;
     scriptArg4 = -1;
     scriptArg5 = -1;
-    unk68.Assign(L"");
+    scriptName.Assign(L"");
 }
 
 // FUNCTION: 0x0070ABE0
@@ -1271,7 +1271,7 @@ World::RaycastHit &World::RaycastHit::operator=(const RaycastHit &src)
     type = src.type;
     objectId = src.objectId;
     isWalkable = src.isWalkable;
-    unk1C = src.unk1C;
+    reserved1C = src.reserved1C;
     ownerSimulatable = src.ownerSimulatable;
     collisionFlags = src.collisionFlags;
     soundMaterial = src.soundMaterial;
@@ -1468,7 +1468,7 @@ void GameModeExplore::BeginScriptTargeting(int a0, float a1, float a2, int a3, i
     g_abilityTargeting.scriptArg3 = a3;
     g_abilityTargeting.scriptArg4 = a4;
     g_abilityTargeting.scriptArg5 = a5;
-    g_abilityTargeting.unk68 = a6;
+    g_abilityTargeting.scriptName = a6;
     g_abilityTargeting.size = a1;
     g_abilityTargeting.length = 0.0f;
     if (a1 != 0.0f)
@@ -2526,9 +2526,9 @@ void CursorTarget::DeliverTargetEvent(int targetId, void *point)
     evt->type = scriptArg3;
     evt->SetObject(0, targetId);
     evt->SetVector(0, (Math::Vector4f *)point);
-    if (unk68.size() != 0)
+    if (scriptName.size() != 0)
     {
-        evt->ownScript = unk68;
+        evt->ownScript = scriptName;
     }
     g_clientExoApp->aiMaster->DeliverNow(scriptArg4, scriptArg5, 10, evt);
 }

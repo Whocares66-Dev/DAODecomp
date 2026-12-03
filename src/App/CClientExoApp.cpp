@@ -385,12 +385,12 @@ int CClientExoApp::UnloadModuleResources()
         delete pm;
         this->projectileManager = 0;
     }
-    Stub *u = (Stub *)unk108;
+    Stub *u = (Stub *)moduleSubsystem;
     if (u != 0)
     {
         typedef void(__thiscall * Slot3Fn)(void *, int);
         (*reinterpret_cast<Slot3Fn **>(u))[3](u, 1);
-        unk108 = 0;
+        moduleSubsystem = 0;
     }
     ReleaseRimStr(L"moduleglobal.rim");
     ReleaseRimStr(L"extradesignerscripts.rim");
@@ -1823,26 +1823,28 @@ bool CClientExoApp::HandleMessage_LoadModuleSkipUnauthorizedMessage(const ::Load
 
 // FUNCTION: 0x005DAF60
 CClientExoApp::CClientExoApp(const CClientExoApp &o)
-    : SmartObject(o), moduleInfos(o.moduleInfos), attr74(o.attr74), unk9C(o.unk9C), unkA0(o.unkA0), str_a4(o.str_a4),
-      moduleResourceManager(o.moduleResourceManager), clientAIMaster(o.clientAIMaster), netLayer(o.netLayer),
-      objectArray(o.objectArray), player(o.player), worldTimer(o.worldTimer), pausedFlag(o.pausedFlag),
-      secondPausedFlag(o.secondPausedFlag), pausedSince(o.pausedSince), pausedTotal(o.pausedTotal),
-      worldClocksStopped(o.worldClocksStopped), projectileManager(o.projectileManager), unk108(o.unk108),
-      world(o.world), graphicsDriver(o.graphicsDriver), gameModeController(o.gameModeController),
-      pathfindingWorld(o.pathfindingWorld), keyboard(o.keyboard), saveGame(o.saveGame), saveLoadProxy(o.saveLoadProxy),
-      screenFade(o.screenFade), guiSystem(o.guiSystem), unk15C(o.unk15C), unk160(o.unk160), unk170(o.unk170),
-      unk180(o.unk180), unk190(o.unk190), unk194(o.unk194), unk198(o.unk198), unk19C(o.unk19C), unk1A0(o.unk1A0),
-      unk1A4(o.unk1A4), unk1A8(o.unk1A8), aiMaster(o.aiMaster), groupHostility(o.groupHostility), unk1B4(o.unk1B4),
-      unk1B8(o.unk1B8), unk1BC(o.unk1BC), unk1C0(o.unk1C0), unk1C4(o.unk1C4), unk1C8(o.unk1C8), unk1CC(o.unk1CC),
-      unk1D0(o.unk1D0), unk1D4(o.unk1D4), unk1D8(o.unk1D8),
-      clientVirtualMachineCommands(o.clientVirtualMachineCommands), nameRegistry(o.nameRegistry),
-      scriptCommands(o.scriptCommands), field1E8(o.field1E8), v1ec(o.v1ec), unk1FC(o.unk1FC), unk200(o.unk200),
-      playStartupMovies(o.playStartupMovies), unk208(o.unk208), unk20C(o.unk20C),
-      conversationParameter(o.conversationParameter), conversationAmbient(o.conversationAmbient), str218(o.str218),
-      str234(o.str234), pendingLoadSlot(o.pendingLoadSlot), pendingLoadSlotKind(o.pendingLoadSlotKind), v258(o.v258),
-      v268(o.v268), v278(o.v278), v288(o.v288), addInWarningAccepted(o.addInWarningAccepted),
-      field_0x299(o.field_0x299), moduleName(o.moduleName), moduleId(o.moduleId), timeScale(o.timeScale),
-      timeScaleHolds(o.timeScaleHolds)
+    : SmartObject(o), moduleInfos(o.moduleInfos), attr74(o.attr74), reserved9C(o.reserved9C), reservedA0(o.reservedA0),
+      str_a4(o.str_a4), moduleResourceManager(o.moduleResourceManager), clientAIMaster(o.clientAIMaster),
+      netLayer(o.netLayer), objectArray(o.objectArray), player(o.player), worldTimer(o.worldTimer),
+      pausedFlag(o.pausedFlag), secondPausedFlag(o.secondPausedFlag), pausedSince(o.pausedSince),
+      pausedTotal(o.pausedTotal), worldClocksStopped(o.worldClocksStopped), projectileManager(o.projectileManager),
+      moduleSubsystem(o.moduleSubsystem), world(o.world), graphicsDriver(o.graphicsDriver),
+      gameModeController(o.gameModeController), pathfindingWorld(o.pathfindingWorld), keyboard(o.keyboard),
+      saveGame(o.saveGame), saveLoadProxy(o.saveLoadProxy), screenFade(o.screenFade), guiSystem(o.guiSystem),
+      reserved15C(o.reserved15C), reserved160(o.reserved160), reservedVec170(o.reservedVec170),
+      reservedVec180(o.reservedVec180), reserved190(o.reserved190), reserved194(o.reserved194),
+      reserved198(o.reserved198), reserved19C(o.reserved19C), reserved1A0(o.reserved1A0), reserved1A4(o.reserved1A4),
+      reserved1A8(o.reserved1A8), aiMaster(o.aiMaster), groupHostility(o.groupHostility), reserved1B4(o.reserved1B4),
+      reserved1B8(o.reserved1B8), reserved1BC(o.reserved1BC), reserved1C0(o.reserved1C0), reserved1C4(o.reserved1C4),
+      reserved1C8(o.reserved1C8), reserved1CC(o.reserved1CC), reserved1D0(o.reserved1D0), reserved1D4(o.reserved1D4),
+      reserved1D8(o.reserved1D8), clientVirtualMachineCommands(o.clientVirtualMachineCommands),
+      nameRegistry(o.nameRegistry), scriptCommands(o.scriptCommands), field1E8(o.field1E8), v1ec(o.v1ec),
+      reserved1FC(o.reserved1FC), reserved200(o.reserved200), playStartupMovies(o.playStartupMovies),
+      reserved208(o.reserved208), reserved20C(o.reserved20C), conversationParameter(o.conversationParameter),
+      conversationAmbient(o.conversationAmbient), str218(o.str218), str234(o.str234),
+      pendingLoadSlot(o.pendingLoadSlot), pendingLoadSlotKind(o.pendingLoadSlotKind), v258(o.v258), v268(o.v268),
+      v278(o.v278), v288(o.v288), addInWarningAccepted(o.addInWarningAccepted), field_0x299(o.field_0x299),
+      moduleName(o.moduleName), moduleId(o.moduleId), timeScale(o.timeScale), timeScaleHolds(o.timeScaleHolds)
 {
 }
 
@@ -2037,17 +2039,18 @@ int CClientExoApp::RegisterClass()
 // From src/App/0x005DC510_CClientExoApp_CClientExoApp.cpp
 // FUNCTION: 0x005DC510
 CClientExoApp::CClientExoApp()
-    : moduleInfos(ECBase::ECDynArray<ModuleInfo *>(0)), attr74(ECBase::ECString()), unk9C(0), unkA0(0), str_a4(),
-      moduleResourceManager(0), clientAIMaster(0), netLayer(0), objectArray(0), player(0), worldTimer(0),
+    : moduleInfos(ECBase::ECDynArray<ModuleInfo *>(0)), attr74(ECBase::ECString()), reserved9C(0), reservedA0(0),
+      str_a4(), moduleResourceManager(0), clientAIMaster(0), netLayer(0), objectArray(0), player(0), worldTimer(0),
       pausedFlag(false), secondPausedFlag(false), pausedSince(0), pausedTotal(0), worldClocksStopped(0),
-      projectileManager(0), unk108(0), world(0), graphicsDriver(0), gameModeController(0), pathfindingWorld(0),
-      keyboard(), saveGame(0), saveLoadProxy(0), screenFade(0), guiSystem(0), unk15C(1), unk160(0),
-      unk170(0.0f, 0.0f, 0.0f), unk180(0.0f, 0.0f, 0.0f), unk190(0), unk194(0), unk198(0), unk19C(0), unk1A0(0),
-      unk1A4(0), unk1A8(0), aiMaster(0), groupHostility(0), unk1B4(0), unk1B8(0), unk1BC(0), unk1C0(0), unk1C4(0),
-      clientVirtualMachineCommands(0), nameRegistry(0), scriptCommands(0), field1E8(0), v1ec(0), unk1FC(0), unk200(0),
-      playStartupMovies(1), unk208(0), unk20C(DAT_00B5940C), conversationParameter(0), conversationAmbient(0), str218(),
-      str234(), v258(0), v268(0), v278(0), v288(0), addInWarningAccepted(false), field_0x299(false), moduleName(),
-      moduleId(-1), timeScaleHolds(0)
+      projectileManager(0), moduleSubsystem(0), world(0), graphicsDriver(0), gameModeController(0), pathfindingWorld(0),
+      keyboard(), saveGame(0), saveLoadProxy(0), screenFade(0), guiSystem(0), reserved15C(1), reserved160(0),
+      reservedVec170(0.0f, 0.0f, 0.0f), reservedVec180(0.0f, 0.0f, 0.0f), reserved190(0), reserved194(0),
+      reserved198(0), reserved19C(0), reserved1A0(0), reserved1A4(0), reserved1A8(0), aiMaster(0), groupHostility(0),
+      reserved1B4(0), reserved1B8(0), reserved1BC(0), reserved1C0(0), reserved1C4(0), clientVirtualMachineCommands(0),
+      nameRegistry(0), scriptCommands(0), field1E8(0), v1ec(0), reserved1FC(0), reserved200(0), playStartupMovies(1),
+      reserved208(0), reserved20C(DAT_00B5940C), conversationParameter(0), conversationAmbient(0), str218(), str234(),
+      v258(0), v268(0), v278(0), v288(0), addInWarningAccepted(false), field_0x299(false), moduleName(), moduleId(-1),
+      timeScaleHolds(0)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"CClientExoApp", this);
     if (StaticClassInfo()->id == -1)

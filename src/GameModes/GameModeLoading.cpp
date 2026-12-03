@@ -249,15 +249,15 @@ void GameModeLoading::ReleaseGraphicsCaches()
 
 // From src/GameModes/0x006C57C0_GameModeLoading_GameModeLoading.cpp
 // FUNCTION: 0x006C57C0
-GameModeLoading::GameModeLoading(int a, void *b) : GameMode(a, b), loadKind(LoadIdle), field134()
+GameModeLoading::GameModeLoading(int a, void *b) : GameMode(a, b), loadKind(LoadIdle), loadingResources()
 {
-    unk138 = a;
+    guardArg = a;
     interruptible = false;
     screen = NoLoadingScreen;
     modeNumber = ScriptConst::GM_LOADING;
-    field13C = 0;
-    field140 = 0;
-    field144 = 0;
+    loadPhase = 0;
+    phaseStartTick = 0;
+    loadEndTick = 0;
     disablesSaving = 1;
     enablesSaving = 0;
     GameModeLoadingState *p = new GameModeLoadingState();
@@ -528,7 +528,7 @@ void GameModeLoading::SendLoadFrameRateTelemetry()
     EclipseGame *g = EclipseGame::Get();
     int frames = g->frameCount;
     g->frameCount = 0;
-    DWORD elapsed = GetTickCount() - field150;
+    DWORD elapsed = GetTickCount() - loadStartTick;
     float rate = (float)frames / ((float)elapsed / 1000.0);
     if (EclipseGame::Get() != 0)
     {
@@ -631,18 +631,18 @@ int GameModeLoading::RegisterClass()
 // FUNCTION: 0x006C61E0
 GameModeLoading::GameModeLoading(const GameModeLoading &other)
     : GameMode(other), loadKind(other.loadKind), arrivalPoint(other.arrivalPoint), state(other.state),
-      field134(other.field134)
+      loadingResources(other.loadingResources)
 {
-    unk138 = other.unk138;
-    field13C = other.field13C;
-    field140 = other.field140;
-    field144 = other.field144;
+    guardArg = other.guardArg;
+    loadPhase = other.loadPhase;
+    phaseStartTick = other.phaseStartTick;
+    loadEndTick = other.loadEndTick;
     interruptible = other.interruptible;
-    field149 = other.field149;
+    hasStartupOverride = other.hasStartupOverride;
     saveFailed = other.saveFailed;
     updateLod = other.updateLod;
     screen = other.screen;
-    field150 = other.field150;
+    loadStartTick = other.loadStartTick;
 }
 
 // From src/GameModes/0x006C6330_GameModeLoading_GameModeLoading.cpp
@@ -1014,8 +1014,8 @@ void GameModeLoading::UpdateGameLoad()
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x27f, 0x16, L"Loading - Start");
         }
         ReleaseGraphicsCaches();
-        field13C = 2;
-        field140 = GetTickCount();
+        loadPhase = 2;
+        phaseStartTick = GetTickCount();
         g_clientExoApp->SetPaused(true, false);
         saveFailed = 0;
         EclipseGame::Get()->f1E8 = 1;
@@ -1147,7 +1147,7 @@ void GameModeLoading::UpdateGameLoad()
         break;
     }
     case GameLoadChooseArrival: {
-        field149 = 0;
+        hasStartupOverride = 0;
         if (!IsLoadedFromSave(s))
         {
             if (HasStartupCutscene(*EclipseGame::Get()))
@@ -1169,7 +1169,7 @@ void GameModeLoading::UpdateGameLoad()
                         module->arrival = point;
                     }
                 }
-                field149 = 1;
+                hasStartupOverride = 1;
             }
             if (StartAreaLength(*EclipseGame::Get()) != 0)
             {
@@ -1184,7 +1184,7 @@ void GameModeLoading::UpdateGameLoad()
                     point.waypointTag = g_emptyString;
                     module->arrival = point;
                 }
-                field149 = 1;
+                hasStartupOverride = 1;
             }
         }
         arrivalPoint = module->arrival;
@@ -1219,7 +1219,7 @@ void GameModeLoading::UpdateGameLoad()
         {
             g_clientExoApp->NewSaveGame();
         }
-        if (!field149 && !s->loadedFromSave)
+        if (!hasStartupOverride && !s->loadedFromSave)
         {
             interruptible = true;
             g_clientExoApp->aiMaster->Update(0);
@@ -1409,8 +1409,8 @@ void GameModeLoading::UpdateLightLoading()
                 ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x708, 0x16,
                            L"Area Transition - Start");
             }
-            field13C = 5;
-            field140 = GetTickCount();
+            loadPhase = 5;
+            phaseStartTick = GetTickCount();
             SendLoadFrameRateTelemetry();
             g_clientExoApp->SetPaused(1, 0);
             ResetWorldForLoad();
@@ -1523,8 +1523,8 @@ void GameModeLoading::UpdateAreaListSwap()
             ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\GameModeLoading.cpp", 0x5af, 0x16,
                        L"Area List Swap - Start");
         }
-        field13C = 4;
-        field140 = GetTickCount();
+        loadPhase = 4;
+        phaseStartTick = GetTickCount();
         if (!g_clientExoApp->saveGame)
         {
             break;
@@ -1532,7 +1532,7 @@ void GameModeLoading::UpdateAreaListSwap()
         EclipseGame *game = EclipseGame::Get();
         int frames = game->frameCount;
         game->frameCount = 0;
-        unsigned elapsed = GetTickCount() - field150;
+        unsigned elapsed = GetTickCount() - loadStartTick;
         float fps = frames / ((float)elapsed / 1000.0);
         if (EclipseGame::Get())
         {
@@ -1999,7 +1999,7 @@ void GameModeLoading::AreaLoadSteps()
     case AreaLoadIdle:
         return;
     case AreaLoadEnterExploreMode:
-        field144 = GetTickCount();
+        loadEndTick = GetTickCount();
         g_clientExoApp->GetWorldMap()->RefreshPlayerPins();
         RegisterAreaToken();
         g_clientExoApp->gameModeController->SetGameMode(ScriptConst::GM_EXPLORE, 1, 0);
@@ -2144,7 +2144,7 @@ void GameModeLoading::AreaLoadSteps()
                 EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414d45, 0x4d415242, &right, 0);
         }
         EclipseGame::Get()->frameCount = 0;
-        field150 = GetTickCount();
+        loadStartTick = GetTickCount();
         break;
     }
     }

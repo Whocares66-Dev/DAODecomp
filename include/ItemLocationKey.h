@@ -54,18 +54,18 @@ struct ItemLocationKeyTail
     unsigned int slot; // +0x8: the slot number; 0xFF in a list location's keys
                        // and in the invalid key
     int set;           // +0xC: the weapon set (Equipment's keys); -1 in list keys
-    int field10;       // +0x10: always -1, never read separately
-    int field14;       // +0x14: always -1, never read separately
+    int reserved10;    // +0x10: always -1, never read separately
+    int reserved14;    // +0x14: always -1, never read separately
     ItemLocationKeyTail(const ItemLocationKeySlotSet &p)
     {
         *reinterpret_cast<ItemLocationKeySlotSet *>(&slot) = p;
-        field10 = -1;
-        field14 = -1;
+        reserved10 = -1;
+        reserved14 = -1;
     }
     explicit ItemLocationKeyTail(unsigned int slotNumber)
     {
-        field10 = -1;
-        field14 = -1;
+        reserved10 = -1;
+        reserved14 = -1;
         set = -1;
         slot = slotNumber;
     }
@@ -76,8 +76,8 @@ struct ItemLocationKeyTail
     {
         slot = 0xFF;
         set = -1;
-        field10 = -1;
-        field14 = -1;
+        reserved10 = -1;
+        reserved14 = -1;
     }
 };
 // The key has a destructor of its own: ItemLocation::MoveItemTo (0x00762990)
@@ -106,8 +106,8 @@ struct ItemLocationKey : ItemLocationKeyHead, ItemLocationKeyTail
     {
         *reinterpret_cast<__int64 *>(&index) = headBits;
         *reinterpret_cast<ItemLocationKeySlotSet *>(&slot) = ss;
-        *static_cast<volatile int *>(&field14) = -1;
-        *static_cast<volatile int *>(&field10) = -1;
+        *static_cast<volatile int *>(&reserved14) = -1;
+        *static_cast<volatile int *>(&reserved10) = -1;
     }
     ItemLocationKey(const ItemLocationKeyHead &head) : ItemLocationKeyHead(head)
     {

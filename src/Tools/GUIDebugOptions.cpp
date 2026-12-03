@@ -158,9 +158,12 @@ int GUI::GUIDebugOptions::RegisterClass()
 
 // FUNCTION: 0x0072AD50
 GUI::GUIDebugOptions::GUIDebugOptions(const GUIDebugOptions &other)
-    : GUIScene(other), unkC0(other.unkC0), unkD0(other.unkD0), unkE0(other.unkE0), unkF0(other.unkF0),
-      unk100(other.unk100), unk110(other.unk110), unk12C(other.unk12C), unk13C(other.unk13C), unk14C(other.unk14C),
-      unk15C(other.unk15C), unk16C(other.unk16C)
+    : GUIScene(other), debugFlag(other.debugFlag), reservedCreatureD0(other.reservedCreatureD0),
+      reservedCreatureE0(other.reservedCreatureE0), reservedCreatureF0(other.reservedCreatureF0),
+      reservedCreature100(other.reservedCreature100), reservedCreatureList110(other.reservedCreatureList110),
+      reservedObjectId12C(other.reservedObjectId12C), reservedObjectId13C(other.reservedObjectId13C),
+      reservedObjectRef14C(other.reservedObjectRef14C), reservedObjectRef15C(other.reservedObjectRef15C),
+      reservedObjectIdList16C(other.reservedObjectIdList16C)
 {
 }
 
@@ -172,10 +175,11 @@ SmartData::SmartObject *GUI::GUIDebugOptions::Clone()
 
 // FUNCTION: 0x0072AFC0
 GUI::GUIDebugOptions::GUIDebugOptions()
-    : GUIScene(L"DebugOptions", L"DebugOptions", 8, 0, 0), unkC0(false), unkD0(static_cast<CCCreature *>(0)),
-      unkE0(static_cast<CCCreature *>(0)), unkF0(static_cast<CCCreature *>(0)), unk100(static_cast<CCCreature *>(0)),
-      unk110(ECBase::ECDynArray<CCCreature *>(0)), unk12C(0u), unk13C(0u), unk14C(0u), unk15C(0u),
-      unk16C(ECBase::ECDynArray<unsigned int>(0))
+    : GUIScene(L"DebugOptions", L"DebugOptions", 8, 0, 0), debugFlag(false),
+      reservedCreatureD0(static_cast<CCCreature *>(0)), reservedCreatureE0(static_cast<CCCreature *>(0)),
+      reservedCreatureF0(static_cast<CCCreature *>(0)), reservedCreature100(static_cast<CCCreature *>(0)),
+      reservedCreatureList110(ECBase::ECDynArray<CCCreature *>(0)), reservedObjectId12C(0u), reservedObjectId13C(0u),
+      reservedObjectRef14C(0u), reservedObjectRef15C(0u), reservedObjectIdList16C(ECBase::ECDynArray<unsigned int>(0))
 {
     MessageFactoryRegistry::Get()->RegisterText<TestMessage>(L"TestMessage");
 }

@@ -97,9 +97,9 @@ bool OnlineFeatures::LoadOrCreateProfile()
                                 if (entry.block)
                                 {
                                     entry.SetUInt32(0x6597, &value);
-                                    value = static_cast<Achievement *>(vec6EF0.At(i))->unk10F;
+                                    value = static_cast<Achievement *>(vec6EF0.At(i))->isNew;
                                     entry.SetUInt32(0x6598, &value);
-                                    value = static_cast<Achievement *>(vec6EF0.At(i))->unk10E;
+                                    value = static_cast<Achievement *>(vec6EF0.At(i))->isOnline;
                                     entry.SetUInt32(0x6599, &value);
                                     value = static_cast<Achievement *>(vec6EF0.At(i))->currentCount;
                                     entry.SetUInt32(0x659a, &value);

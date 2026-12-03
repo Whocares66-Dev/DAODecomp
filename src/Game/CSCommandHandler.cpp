@@ -1855,9 +1855,9 @@ applyDeathblow:
     {
         DeathblowParams *newParams = new DeathblowParams;
         params = newParams;
-        newParams->field4 = 1;
+        newParams->isInitiator = 1;
         SmartData::Attribute<unsigned int> *other = &paramsTarget->CGameObject_data;
-        newParams->field0 = other->Get();
+        newParams->partnerId = other->Get();
         unsigned partner = other->Get();
         int syncPlacement = placement;
         creature->syncAlign.partnerId = partner;
@@ -1866,19 +1866,19 @@ applyDeathblow:
             CAppearance *targetAppearance = target->appearance;
             if (targetAppearance)
             {
-                newParams->field8 = syncPlacement + 0x75;
-                newParams->fieldC = targetAppearance->appearanceType;
+                newParams->tableId = syncPlacement + 0x75;
+                newParams->rowId = targetAppearance->appearanceType;
             }
         }
         else
         {
-            newParams->field14 =
+            newParams->distanceOffset =
                 -(CCObject::PersonalSpaces(reinterpret_cast<int *>(creature), reinterpret_cast<int *>(target)) + 1.2f);
-            newParams->field38 = 0.15f;
+            newParams->blendTime = 0.15f;
         }
         unsigned tableId = 0x76;
-        if (newParams->field8 != 0)
-            tableId = newParams->field8;
+        if (newParams->tableId != 0)
+            tableId = newParams->tableId;
         alignment.SetDwarfOffsetFromTable(tableId, target->appearance->appearanceType, id->Get());
         creature->manualPlacement = 1;
     }

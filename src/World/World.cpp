@@ -78,7 +78,7 @@ World::HitResult::HitResult()
     positionZ = zero;
     id = -1;
     unk18 = 0;
-    unk1C = 0;
+    reserved1C = 0;
 }
 
 // FUNCTION: 0x00648B30
@@ -304,7 +304,7 @@ int World::Raycast(RaycastHit *results, int maxHits, Math::Vector4f *from, Math:
         ClassifyHit(reinterpret_cast<HitResult *>(&result), &hit);
         result.ownerSimulatable = hit.ownerSimulatable;
         result.objectId = hit.objectId;
-        result.unk1C = 0;
+        result.reserved1C = 0;
         result.isWalkable = static_cast<unsigned char>(~(hit.collisionMask >> 24) & 1);
         result.collisionFlags = hit.collisionMask;
         result.soundMaterial = hit.soundMaterial;

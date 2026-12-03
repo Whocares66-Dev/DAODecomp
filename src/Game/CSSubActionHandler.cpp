@@ -209,8 +209,8 @@ struct ClipArgs
     unsigned char b1;                         // 0x30
     unsigned char b2;                         // 0x31
     unsigned char p32, p33;
-    int pad34; // 0x34
-    float zf;  // 0x38
+    int reserved34; // 0x34
+    float zf;       // 0x38
 };
 
 struct __declspec(align(16)) FlyLocation
@@ -2307,7 +2307,7 @@ int CSSubActionHandler::PlayClipOnce(void *subAction, void *creature, int value,
             req.rowId = 0;
             req.b1 = 0;
             req.b2 = 0;
-            req.pad34 = 0;
+            req.reserved34 = 0;
             req.zeroB = p6;
             placement.b00 = 0;
             placement.b01 = 0;
@@ -2648,7 +2648,7 @@ void __cdecl CSSubActionHandler::SyncEffectPlacement(CCObject *self, CGameEffect
     ClipArgs a;
     a.zf = 0.0f;
     a.zeroB = 0;
-    a.pad34 = 0;
+    a.reserved34 = 0;
     a.holder = self->IsHolderCreator(effect);
     int partner = self->SyncPartner(effect);
     a.partner = partner;
@@ -2779,18 +2779,18 @@ int CSSubActionHandler::InteractWithObject(SubAction *subAction, CCObject *owner
                     initiator = arrays->GetFlag(2) == 1;
                 }
                 __declspec(align(16)) DeathblowParams params;
-                params.fieldC = creature->interaction.action;
-                params.field8 = type;
+                params.rowId = creature->interaction.action;
+                params.tableId = type;
                 if (playOwnerClip)
                 {
-                    params.field0 = id;
-                    params.field4 = initiator;
+                    params.partnerId = id;
+                    params.isInitiator = initiator;
                     PlayClipWithPlacement(creature, anim, initiator && phase == 0, &params);
                 }
                 if (playClip)
                 {
-                    params.field0 = creature->CGameObject_data.Get();
-                    params.field4 = !initiator;
+                    params.partnerId = creature->CGameObject_data.Get();
+                    params.isInitiator = !initiator;
                     int anim2 = GetInteractionAnimation(type, !initiator, phase, creature->interaction.action,
                                                         creature->interaction.variant);
                     PlayClipWithPlacement(target, anim2, !initiator && phase == 0, &params);

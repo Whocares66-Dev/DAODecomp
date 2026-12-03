@@ -155,7 +155,7 @@ namespace
 struct TagRec
 {
     int pad0[5];
-    int field14;
+    int length;
 };
 
 struct TemplateText
@@ -618,7 +618,7 @@ int CCPlaceable::LoadTemplate(ResRef *resref, bool flag, void *tag)
     wsA = TemplateText(text);
     this->ReadFields(gff, &root, flag ? 9u : 1u);
     delete gff;
-    if (tag != 0 && ((TagRec *)tag)->field14 != 0)
+    if (tag != 0 && ((TagRec *)tag)->length != 0)
     {
         this->SetTag(tag);
     }
@@ -1416,27 +1416,27 @@ void CCPlaceable::InitFields()
     turnRate = 0.0f;
     autoRemoveKey = 1;
     trapDisarmable = 1;
-    unk61C = 1;
+    reserved61C = 1;
     cannotAddItems = 1;
     usesOwnRoom = 1;
     spawnHandled = 0;
-    unk60C = 0;
+    reserved60C = 0;
     trapDetected = 0;
-    unk5F4 = 0;
+    reserved5F4 = 0;
     pickLock = 10;
     keyRequired = 0;
-    unk604 = 0;
-    unk5F0 = 0;
+    reserved604 = 0;
+    reserved5F0 = 0;
     groundPile = 0;
     isPlotGiver = 0;
     isBodyBag = 0;
-    unk608 = 0;
+    reserved608 = 0;
     dieWhenEmpty = 0;
     collisionEventRaised = 0;
     loadFinished = 0;
     isStatic = 0;
     appearance = 0;
-    unk640 = 5;
+    reserved640 = 5;
     state = 0;
     baseType = ScriptConst::PLACEABLE_TYPE_INVALID;
     reinterpret_cast<CResRef &>(artMode).SetFromWideCString(L"");
@@ -1452,7 +1452,7 @@ void CCPlaceable::InitFields()
     trapDisarmable = 1;
     trapDetectable = 1;
     trapOneShot = 1;
-    unk634 = 0;
+    reserved634 = 0;
     trapType = 0xff;
     health = 0;
     maxHealth = 0;
@@ -1460,7 +1460,7 @@ void CCPlaceable::InitFields()
     bodyBagAppearanceType = 0;
     stateTable = 0;
     state = 0;
-    unk688 = 0;
+    reserved688 = 0;
     stateAnimationPlaying = 0;
     action = ScriptConst::PLACEABLE_ACTION_INVALID;
     roomId1 = -1;
@@ -2254,23 +2254,24 @@ void CCPlaceable::OnModelReadyCallback(unsigned int objectId, int failed)
 CCPlaceable::CCPlaceable(const CCPlaceable &source)
     : CCObject(source), ItemPossessor(source), isPlaceable(source.isPlaceable), placeableName(source.placeableName),
       primaryAction(source.primaryAction), secondaryAction(source.secondaryAction), appearance(source.appearance),
-      artMode(source.artMode), field533(source.field533), keyName(source.keyName), locString590(source.locString590),
-      locPopupText(source.locPopupText), pickLock(source.pickLock), keyRequired(source.keyRequired),
-      autoRemoveKey(source.autoRemoveKey), trapDetected(source.trapDetected), unk5F0(source.unk5F0),
-      unk5F4(source.unk5F4), trapDisarmable(source.trapDisarmable), groundPile(source.groundPile),
-      isBodyBag(source.isBodyBag), unk604(source.unk604), unk608(source.unk608), unk60C(source.unk60C),
-      usesOwnRoom(source.usesOwnRoom), dieWhenEmpty(source.dieWhenEmpty), cannotAddItems(source.cannotAddItems),
-      unk61C(source.unk61C), isStatic(source.isStatic), noObjectId(source.noObjectId), trapFlag(source.trapFlag),
-      trapDetectable(source.trapDetectable), trapOneShot(source.trapOneShot), unk634(source.unk634),
-      baseType(source.baseType), turnRate(source.turnRate), unk640(source.unk640), trapDetection(source.trapDetection),
-      trapDisarm(source.trapDisarm), trapType(source.trapType), unk650(source.unk650), stateTable(source.stateTable),
-      state(source.state), roomDarkness(source.roomDarkness), trapCreator(source.trapCreator),
-      lootableObjectId(source.lootableObjectId), bodyBagAppearanceType(source.bodyBagAppearanceType),
-      health(source.health), maxHealth(source.maxHealth), occlusionFactor(source.occlusionFactor),
-      inventory(source.inventory), unk688(source.unk688), action(source.action), walkPatches(source.walkPatches),
-      positionList(source.positionList), roomId1(source.roomId1), roomId2(source.roomId2),
-      doorMoving(source.doorMoving), unk6B4(source.unk6B4), resources(source.resources),
-      treasureRank(source.treasureRank), treasureCategory(source.treasureCategory),
+      artMode(source.artMode), reservedResRef533(source.reservedResRef533), keyName(source.keyName),
+      locString590(source.locString590), locPopupText(source.locPopupText), pickLock(source.pickLock),
+      keyRequired(source.keyRequired), autoRemoveKey(source.autoRemoveKey), trapDetected(source.trapDetected),
+      reserved5F0(source.reserved5F0), reserved5F4(source.reserved5F4), trapDisarmable(source.trapDisarmable),
+      groundPile(source.groundPile), isBodyBag(source.isBodyBag), reserved604(source.reserved604),
+      reserved608(source.reserved608), reserved60C(source.reserved60C), usesOwnRoom(source.usesOwnRoom),
+      dieWhenEmpty(source.dieWhenEmpty), cannotAddItems(source.cannotAddItems), reserved61C(source.reserved61C),
+      isStatic(source.isStatic), noObjectId(source.noObjectId), trapFlag(source.trapFlag),
+      trapDetectable(source.trapDetectable), trapOneShot(source.trapOneShot), reserved634(source.reserved634),
+      baseType(source.baseType), turnRate(source.turnRate), reserved640(source.reserved640),
+      trapDetection(source.trapDetection), trapDisarm(source.trapDisarm), trapType(source.trapType),
+      reserved650(source.reserved650), stateTable(source.stateTable), state(source.state),
+      roomDarkness(source.roomDarkness), trapCreator(source.trapCreator), lootableObjectId(source.lootableObjectId),
+      bodyBagAppearanceType(source.bodyBagAppearanceType), health(source.health), maxHealth(source.maxHealth),
+      occlusionFactor(source.occlusionFactor), inventory(source.inventory), reserved688(source.reserved688),
+      action(source.action), walkPatches(source.walkPatches), positionList(source.positionList),
+      roomId1(source.roomId1), roomId2(source.roomId2), doorMoving(source.doorMoving), reserved6B4(source.reserved6B4),
+      resources(source.resources), treasureRank(source.treasureRank), treasureCategory(source.treasureCategory),
       interactionMarker(source.interactionMarker), height(source.height),
       stateAnimationPlaying(source.stateAnimationPlaying), collisionEventRaised(source.collisionEventRaised),
       spawnHandled(source.spawnHandled), loadFinished(source.loadFinished), collisionMask(source.collisionMask),

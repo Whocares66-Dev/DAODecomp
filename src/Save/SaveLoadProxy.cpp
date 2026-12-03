@@ -188,8 +188,8 @@ __forceinline SaveLoadProxy::SaveEntry::~SaveEntry()
 // src/Save/0x006CB4F0_SaveLoadProxy_SaveEntry_SaveEntry_constSaveLoadProxy_SaveEntry.cpp
 // FUNCTION: 0x006CB4F0
 SaveLoadProxy::SaveEntry::SaveEntry(const SaveEntry &other)
-    : first(other.first), unk1C(other.unk1C), unk20(other.unk20), unk28(other.unk28), unk2C(other.unk2C),
-      second(other.second)
+    : first(other.first), slot(other.slot), kind(other.kind), timestampLow(other.timestampLow),
+      timestampHigh(other.timestampHigh), second(other.second)
 {
 }
 
@@ -736,10 +736,10 @@ void SaveLoadProxy::GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &out)
         {
             SaveEntry entry;
             entry.first = directory;
-            entry.unk20 = kind;
-            entry.unk1C = newestSlot;
-            entry.unk28 = (unsigned int)time;
-            entry.unk2C = (unsigned int)(time >> 32);
+            entry.kind = kind;
+            entry.slot = newestSlot;
+            entry.timestampLow = (unsigned int)time;
+            entry.timestampHigh = (unsigned int)(time >> 32);
             entry.second = path;
             out.push_back(entry);
         }
@@ -1014,7 +1014,7 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
         if (!skipHero)
         {
             AddHero(FolderAt(folders, i, offset).first, FolderAt(folders, i, offset).timestamp, reader,
-                    FolderAt(folders, i, offset).unk1C, FolderAt(folders, i, offset).unk20);
+                    FolderAt(folders, i, offset).slot, FolderAt(folders, i, offset).kind);
         }
         delete[] data;
     }
@@ -1388,9 +1388,9 @@ bool SaveLoadProxy::HandleMessage(const ResumeGameMessage &message)
 // FUNCTION: 0x006D16B0
 bool SaveLoadProxy::HandleMessage(const DeleteSaveGameMessage &message)
 {
-    if (message.field4 >= 0)
+    if (message.slot >= 0)
     {
-        ECBase::ECString path = SaveGame::SlotFolder(*currentHeroDir.Get(), message.field4, message.field8);
+        ECBase::ECString path = SaveGame::SlotFolder(*currentHeroDir.Get(), message.slot, message.saveKind);
         ECFileAccess::DeleteTree(path, true, true, true, true);
         RefreshSaves();
         ECBase::ECDynArray<SaveFileInfo *> *p = saveFileList.GetValueAddress();
@@ -1705,8 +1705,8 @@ bool SaveLoadProxy::HandleMessage(const LoadGameMessage &message)
         {
             ChooseHeroAndRefreshSaves();
         }
-        int type = message.field8;
-        int value = message.field4;
+        int type = message.saveKind;
+        int value = message.slot;
         if (type == QuickSave)
         {
             if (value == -1)

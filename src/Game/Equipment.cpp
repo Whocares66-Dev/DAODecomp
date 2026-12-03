@@ -421,7 +421,7 @@ done:
     key.group = 0;
     int defaults[2];
     memset(defaults, -1, sizeof(defaults));
-    int ItemLocationKeyTail::*const fields[] = {&ItemLocationKeyTail::field10, &ItemLocationKeyTail::field14};
+    int ItemLocationKeyTail::*const fields[] = {&ItemLocationKeyTail::reserved10, &ItemLocationKeyTail::reserved14};
     for (int i = 1; i >= 0; --i)
         key.*fields[i] = defaults[i];
     return key;

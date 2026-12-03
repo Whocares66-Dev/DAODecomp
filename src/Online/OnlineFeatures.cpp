@@ -410,15 +410,15 @@ OnlineFeatures::Achievement::Achievement()
     sortOrder = 0;
     reserved11C = 0;
     currentCount = 0;
-    unk44 = 0;
+    points = 0;
     rowIndex = 0;
     unk110 = 1;
     tableFlag = 0;
-    unk10F = 0;
-    unk10E = 0;
-    unk10D = 0;
+    isNew = 0;
+    isOnline = 0;
+    isSecret = 0;
     unk10C = 0;
-    unk38 = 0;
+    isDefaultGroup = 0;
 }
 
 // FUNCTION: 0x004743A0
@@ -427,16 +427,16 @@ OnlineFeatures::Achievement::~Achievement()
     sortOrder = 0;
     reserved11C = 0;
     currentCount = 0;
-    unk44 = 0;
+    points = 0;
     rowIndex = 0;
     unk3C = 0;
     unk110 = 1;
     tableFlag = 0;
-    unk10F = 0;
-    unk10E = 0;
-    unk10D = 0;
+    isNew = 0;
+    isOnline = 0;
+    isSecret = 0;
     unk10C = 0;
-    unk38 = 0;
+    isDefaultGroup = 0;
 }
 
 // FUNCTION: 0x00474500
@@ -606,11 +606,11 @@ void OnlineFeatures::OnPersonaNameSuggested(void *a, void *b)
 
 // FUNCTION: 0x00474A90
 OnlineFeatures::Achievement::Achievement(const OnlineFeatures::Achievement &src)
-    : str00(src.str00), str1C(src.str1C), unk38(src.unk38), unk3C(src.unk3C), rowIndex(src.rowIndex), unk44(src.unk44),
-      str48(src.str48), str64(src.str64), str80(src.str80), str9C(src.str9C), strB8(src.strB8), strD4(src.strD4),
-      strF0(src.strF0), unk10C(src.unk10C), unk10D(src.unk10D), unk10E(src.unk10E), unk10F(src.unk10F),
-      unk110(src.unk110), currentCount(src.currentCount), tableFlag(src.tableFlag), reserved11C(src.reserved11C),
-      sortOrder(src.sortOrder)
+    : str00(src.str00), str1C(src.str1C), isDefaultGroup(src.isDefaultGroup), unk3C(src.unk3C), rowIndex(src.rowIndex),
+      points(src.points), str48(src.str48), str64(src.str64), str80(src.str80), str9C(src.str9C), strB8(src.strB8),
+      strD4(src.strD4), strF0(src.strF0), unk10C(src.unk10C), isSecret(src.isSecret), isOnline(src.isOnline),
+      isNew(src.isNew), unk110(src.unk110), currentCount(src.currentCount), tableFlag(src.tableFlag),
+      reserved11C(src.reserved11C), sortOrder(src.sortOrder)
 {
 }
 
@@ -619,10 +619,10 @@ OnlineFeatures::Achievement &OnlineFeatures::Achievement::operator=(const Online
 {
     str00 = src.str00;
     str1C = src.str1C;
-    unk38 = src.unk38;
+    isDefaultGroup = src.isDefaultGroup;
     unk3C = src.unk3C;
     rowIndex = src.rowIndex;
-    unk44 = src.unk44;
+    points = src.points;
     str48 = src.str48;
     str64 = src.str64;
     str80 = src.str80;
@@ -631,9 +631,9 @@ OnlineFeatures::Achievement &OnlineFeatures::Achievement::operator=(const Online
     strD4 = src.strD4;
     strF0 = src.strF0;
     unk10C = src.unk10C;
-    unk10D = src.unk10D;
-    unk10E = src.unk10E;
-    unk10F = src.unk10F;
+    isSecret = src.isSecret;
+    isOnline = src.isOnline;
+    isNew = src.isNew;
     unk110 = src.unk110;
     currentCount = src.currentCount;
     tableFlag = src.tableFlag;
@@ -1605,7 +1605,7 @@ void OnlineFeatures::ClearAchievementStatus(int index)
         if (index < (int)vec6EF0.InlineSize())
         {
             Achievement *p = static_cast<Achievement *>(vec6EF0.At(index));
-            p->unk10F = 0;
+            p->isNew = 0;
         }
     }
 }
@@ -1626,9 +1626,9 @@ void OnlineFeatures::ResetAchievements()
     for (unsigned int n = 0; n < vec6EF0.InlineSize(); ++n)
     {
         Achievement *e = AchievementAtInline(vec6EF0, n);
-        e->unk10F = (unsigned char)zero;
+        e->isNew = (unsigned char)zero;
         e = AchievementAtInline(vec6EF0, n);
-        e->unk10E = (unsigned char)zero;
+        e->isOnline = (unsigned char)zero;
         e = AchievementAtInline(vec6EF0, n);
         e->unk10C = (unsigned char)zero;
         e = AchievementAtInline(vec6EF0, n);
@@ -2196,9 +2196,9 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
                                 if (data.block)
                                 {
                                     data.SetUInt32(Gff4::FieldId::SaveprofileAchievementID, &value);
-                                    value = AchievementAtBarrier(vec6EF0, j).unk10F;
+                                    value = AchievementAtBarrier(vec6EF0, j).isNew;
                                     data.SetUInt32(Gff4::FieldId::SaveprofileAchievementNew, &value);
-                                    value = AchievementAtBarrier(vec6EF0, j).unk10E;
+                                    value = AchievementAtBarrier(vec6EF0, j).isOnline;
                                     data.SetUInt32(Gff4::FieldId::SaveprofileAchievementOnline, &value);
                                     value = AchievementAtBarrier(vec6EF0, j).currentCount;
                                     data.SetUInt32(Gff4::FieldId::SaveprofileAchievementCount, &value);
@@ -2603,7 +2603,7 @@ void OnlineFeatures::MergeOnlineAchievements()
         for (unsigned i = 0; i < vec6EF0.InlineSize(); ++i)
         {
             if (vec6EF0[i].unk10C)
-                vec6EF0[i].unk10E = 1;
+                vec6EF0[i].isOnline = 1;
             if (list)
             {
                 FeslAchItem *award = list->v8(vec6EF0[i].str00.ToNarrow().c_str());
@@ -2612,7 +2612,7 @@ void OnlineFeatures::MergeOnlineAchievements()
                     if (award->v1C())
                     {
                         vec6EF0[i].unk10C = 1;
-                        vec6EF0[i].unk10E = 1;
+                        vec6EF0[i].isOnline = 1;
                     }
                     Fesl::FeslDateTime *date = award->v20();
                     if (date && date->year > 1970)
@@ -2640,7 +2640,7 @@ void OnlineFeatures::MergeOnlineAchievements()
         for (unsigned i = 0; i < vec6EF0.InlineSize(); ++i)
         {
             if (vec6EF0[i].unk10C)
-                vec6EF0[i].unk10E = 1;
+                vec6EF0[i].isOnline = 1;
             if (list)
             {
                 FeslAchItem *award = list->v8(vec6EF0[i].str00.ToNarrow().c_str());
@@ -2649,7 +2649,7 @@ void OnlineFeatures::MergeOnlineAchievements()
                     if (award->v1C())
                     {
                         vec6EF0[i].unk10C = 1;
-                        vec6EF0[i].unk10E = 1;
+                        vec6EF0[i].isOnline = 1;
                     }
                     Fesl::FeslDateTime *date = award->v20();
                     if (date && date->year > 1970)
@@ -3181,10 +3181,10 @@ unsigned char OnlineFeatures::LoadProfile(Gff4::BlockRef *root, ECBase::ECString
                                 {
                                     if (item.GetRawDword(Gff4::FieldId::SaveprofileAchievementNew,
                                                          reinterpret_cast<unsigned int *>(&ECBase::ECString())))
-                                        static_cast<Achievement *>(vec6EF0.At(id))->unk10F = 1;
+                                        static_cast<Achievement *>(vec6EF0.At(id))->isNew = 1;
                                     if (item.GetRawDword(Gff4::FieldId::SaveprofileAchievementOnline,
                                                          reinterpret_cast<unsigned int *>(&ECBase::ECString())))
-                                        static_cast<Achievement *>(vec6EF0.At(id))->unk10E = 1;
+                                        static_cast<Achievement *>(vec6EF0.At(id))->isOnline = 1;
                                     static_cast<Achievement *>(vec6EF0.At(id))->currentCount =
                                         item.GetRawDword(Gff4::FieldId::SaveprofileAchievementCount,
                                                          reinterpret_cast<unsigned int *>(&ECBase::ECString()));
@@ -3793,7 +3793,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
                     static_cast<Achievement *>(items.At(id))->rowIndex = i;
                     static_cast<Achievement *>(items.At(id))->sortOrder = k;
                     if (group == "default")
-                        static_cast<Achievement *>(items.At(id))->unk38 = 1;
+                        static_cast<Achievement *>(items.At(id))->isDefaultGroup = 1;
                     static_cast<Achievement *>(items.At(id))->str48 = *LocString(a).GetText();
                     static_cast<Achievement *>(items.At(id))->str64 = *LocString(b).GetText();
                     static_cast<Achievement *>(items.At(id))->str80 = *LocString(c).GetText();
@@ -3801,11 +3801,11 @@ void OnlineFeatures::InitializeOfflineAchievements()
                     if (e > 0)
                         static_cast<Achievement *>(items.At(id))->strB8 = *LocString(e).GetText();
                     static_cast<Achievement *>(items.At(id))->strF0 = extra;
-                    static_cast<Achievement *>(items.At(id))->unk44 = f;
+                    static_cast<Achievement *>(items.At(id))->points = f;
                     if (g)
-                        static_cast<Achievement *>(items.At(id))->unk10D = 1;
+                        static_cast<Achievement *>(items.At(id))->isSecret = 1;
                     else
-                        static_cast<Achievement *>(items.At(id))->unk10D = 0;
+                        static_cast<Achievement *>(items.At(id))->isSecret = 0;
                     if (j)
                         static_cast<Achievement *>(items.At(id))->tableFlag = 1;
                     else
@@ -4503,7 +4503,7 @@ void OnlineFeatures::OnAchievementListReceived(Fesl::FeslUnknown_0043AED0 *list,
                                 DateTimeLocalization::FormatDate(t, &static_cast<Achievement *>(arr->At(j))->strD4);
                                 if (storeAvailable != 0)
                                 {
-                                    static_cast<Achievement *>(arr->At(j))->unk10E = 1;
+                                    static_cast<Achievement *>(arr->At(j))->isOnline = 1;
                                 }
                                 int idx = (int)j;
                                 vec6B80.push_back(idx);

@@ -93,7 +93,7 @@ void LockerManager::UpdateDirectoryStats(void *event)
     if (obj != 0)
     {
         lockerFileCount = *(int *)(obj + 0x60);
-        unk293c = *(int *)(obj + 0x64);
+        maxLockerFiles = *(int *)(obj + 0x64);
         unk2934 = *(int *)(obj + 0x6c);
         unk2938 = *(int *)(obj + 0x68);
         if (*(int *)(obj + 0x60) > 0)
@@ -704,7 +704,7 @@ bool LockerManager::StartUpload()
         GUI::GUICommunityFeatures *cf = (GUI::GUICommunityFeatures *)gui->Scene(0x38);
         if (cf != 0)
         {
-            cf->field178 = req.fileName;
+            cf->pendingUploadFileName = req.fileName;
         }
     }
     transferStartTime = GetTickCount();
@@ -1181,7 +1181,7 @@ LockerManager *g_lockerManager;
 
 // FUNCTION: 0x004940A0
 LockerManager::LockerManager()
-    : uploadQueue(0), downloadQueue(0), unk2934(-1), unk2938(-1), unk293c(-1), lockerFileCount(-1), unk2944(-1),
+    : uploadQueue(0), downloadQueue(0), unk2934(-1), unk2938(-1), maxLockerFiles(-1), lockerFileCount(-1), unk2944(-1),
       unk2948(0x15e), unk294c(-1), unk2950(10), unk2954(-1), unk2958(10), unk295c(-1), unk2960(100),
       uploadQueueMutex(true, 0), deleteQueueMutex(true, 0), deleteQueue(0)
 {

@@ -52,14 +52,8 @@ class OnMinimapScaleChangedMessage;
 class CScriptEvent;
 struct CreatureTreeEntry
 {
-    union {
-        struct
-        {
-            class CCCreature *creature; // +0x00
-            int flags;                  // +0x04
-        };
-        int unk0[2];
-    };
+    class CCCreature *creature; // +0x00
+    int flags;                  // +0x04
 };
 class EventListenerEntry;
 struct HitInfo;

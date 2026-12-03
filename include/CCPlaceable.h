@@ -111,14 +111,14 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual int *GetLocString_0x590();             // slot 114, 0x00750EF0
     virtual void SetLocString_0x590(void *record); // slot 115, 0x00750F00
     // ItemPossessor's slots (table +0x440)
-    virtual void *FindItemByTag(void *tag); // 0x0074CFA0
-    virtual unsigned int GetOwnerId();      // shared body 0x007EBCF0
+    virtual void *FindItemByTag(void *tag);      // 0x0074CFA0
+    virtual unsigned int GetOwnerId();           // shared body 0x007EBCF0
     virtual ItemLocation *GetItemLocation();     // 0x007510D0
     virtual void OnItemAdded(void *item);        // 0x0074BE00
     virtual void OnItemRemoved(void *item);      // 0x0074FC60
     virtual void SetPlotDestination(bool value); // 0x0069F1E0
     virtual void SetPlotGiver(bool flag);        // 0x0074E6A0
-    virtual CCPlaceable *AsPlaceable() // CGameObject slot 9: Stub::ReturnThis 0x0079AF30
+    virtual CCPlaceable *AsPlaceable()           // CGameObject slot 9: Stub::ReturnThis 0x0079AF30
     {
         return this;
     }
@@ -189,7 +189,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     SmartData::Attribute<TlkString> secondaryAction; // +0x4BC "SecondaryAction" (0x0074EC46)
     unsigned short appearance;                       // +0x4F0 (ReadFields 0x007507AD)
     ResRef artMode;                                  // +0x4F2 (ReadFields 0x0075074A): 0x41 bytes
-    ResRef field533;                                 // +0x533 (CCPlaceable 0x00750E06): 0x41 bytes
+    ResRef reservedResRef533;                        // +0x533 (CCPlaceable 0x00750E06): 0x41 bytes
     ECBase::ECString keyName;                        // +0x574 "KeyName" (ReadFields 0x007504C1)
     LocString locString590;                          // +0x590 (slot 114 returns it)
     LocString locPopupText;                          // +0x5B8 "LocPopupText" (ReadFields 0x00750500)
@@ -197,36 +197,36 @@ class CCPlaceable : public CCObject, public ItemPossessor
     int keyRequired;                                 // +0x5E4 (0x007507EF)
     int autoRemoveKey;                               // +0x5E8 (0x0075046A)
     int trapDetected;                                // +0x5EC (ForScript_SetTrapDetected 0x0074FBE7)
-    int unk5F0;                                      // +0x5F0 (InitFields 0x0074EA90)
-    int unk5F4;                                      // +0x5F4 (InitFields 0x0074EA90)
+    int reserved5F0;                                 // +0x5F0 (InitFields 0x0074EA90)
+    int reserved5F4;                                 // +0x5F4 (InitFields 0x0074EA90)
     int trapDisarmable;                              // +0x5F8 (0x0075059A)
     int groundPile;                                  // +0x5FC (0x0075083E)
     int isBodyBag;                                   // +0x600 (SetIsBodyBag 0x0074BD70)
-    int unk604;                                      // +0x604 (InitFields 0x0074EA90)
-    int unk608;                                      // +0x608 (InitFields 0x0074EA90)
-    int unk60C;                                      // +0x60C (InitFields 0x0074EA90)
+    int reserved604;                                 // +0x604 (InitFields 0x0074EA90)
+    int reserved608;                                 // +0x608 (InitFields 0x0074EA90)
+    int reserved60C;                                 // +0x60C (InitFields 0x0074EA90)
     unsigned char usesOwnRoom;                       // +0x610 (AIUpdate 0x0074D8E3)
     char pad_611[0x614 - 0x611];
-    int dieWhenEmpty;     // +0x614 (0x00750813)
-    int cannotAddItems;   // +0x618 (0x0075081B)
-    unsigned char unk61C; // +0x61C (InitFields 0x0074EA90)
+    int dieWhenEmpty;          // +0x614 (0x00750813)
+    int cannotAddItems;        // +0x618 (0x0075081B)
+    unsigned char reserved61C; // +0x61C (InitFields 0x0074EA90)
     char pad_61D[0x620 - 0x61D];
     int isStatic;           // +0x620 (0x00750734)
     int noObjectId;         // +0x624 (InitFields 0x0074EF1D)
     int trapFlag;           // +0x628 (0x0075061C)
     int trapDetectable;     // +0x62C (0x007505B9)
     int trapOneShot;        // +0x630 (0x00750639)
-    int unk634;             // +0x634 (InitFields 0x0074EA90)
+    int reserved634;        // +0x634 (InitFields 0x0074EA90)
     unsigned char baseType; // +0x638 (0x0075087D): a door when 1
     char pad_639[0x63C - 0x639];
-    float turnRate;       // +0x63C (0x007508BF)
-    unsigned char unk640; // +0x640 (InitFields 0x0074EA90)
+    float turnRate;            // +0x63C (0x007508BF)
+    unsigned char reserved640; // +0x640 (InitFields 0x0074EA90)
     char pad_641[0x644 - 0x641];
     int trapDetection;      // +0x644 (0x007505E6)
     int trapDisarm;         // +0x648 (0x007505C7)
     unsigned char trapType; // +0x64C (0x00750652)
     char pad_64D[0x650 - 0x64D];
-    int unk650;                      // +0x650 (copy ctor 0x00752110)
+    int reserved650;                 // +0x650 (copy ctor 0x00752110)
     PlaceableStateTable *stateTable; // +0x654 (0x00750927)
     unsigned short state;            // +0x658 (0x007506DF)
     char pad_65A[0x65C - 0x65A];
@@ -240,25 +240,25 @@ class CCPlaceable : public CCObject, public ItemPossessor
     float occlusionFactor; // +0x674 (SoundOcclusionCache::Query 0x00A2C913)
     SmartData::Attribute<ItemLocation *, SmartData::IndexedPointerMemberLookup>
         inventory;         // +0x678 "Inventory" (InitFields 0x0074EE4D; ctor 0x00750E49)
-    int unk688;            // +0x688 (InitFields 0x0074EA90)
+    int reserved688;       // +0x688 (InitFields 0x0074EA90)
     unsigned short action; // +0x68C (0x0074FC4F)
     char pad_68E[0x690 - 0x68E];
-    FixedArray<void *> walkPatches;                // +0x690 (constructed by FixedArray::FixedArray 0x00455B30
-                                                   // at 0x00750E5B; ApplyWalkPatch 0x0074DBE4)
+    FixedArray<void *> walkPatches;                    // +0x690 (constructed by FixedArray::FixedArray 0x00455B30
+                                                       // at 0x00750E5B; ApplyWalkPatch 0x0074DBE4)
     ECBase::ECDynArray<Math::Vector4f *> positionList; // +0x698 owned points (GetNearestPointInList 0x0074F66B;
-                                                   // constructor 0x00750E6D)
-    int roomId1;                                   // +0x6A8 (0x007509ED)
-    int roomId2;                                   // +0x6AC (0x007509FF)
-    int doorMoving;                                // +0x6B0 (ForScript_SetPlaceableState 0x0074FA06)
-    int unk6B4;                                    // +0x6B4 (copy ctor 0x00752110)
-    Resources resources;                           // +0x6B8 (ctor 0x00750E7D, dtor 0x00751348,
-                                                   // LoadWalkPatches 0x007500E0)
-    int treasureRank;                              // +0x6BC (0x0075099B)
-    int treasureCategory;                          // +0x6C0 (0x007509C1)
-    unsigned int interactionMarker;                // +0x6C4 (UpdateInteractionMarker 0x0074CAFC)
-    float height;                                  // +0x6C8 (GetHeight 0x00750F80)
-    unsigned char stateAnimationPlaying;           // +0x6CC (0x0074FA66)
-    unsigned char collisionEventRaised;            // +0x6CD (0x0074DB08)
+                                                       // constructor 0x00750E6D)
+    int roomId1;                                       // +0x6A8 (0x007509ED)
+    int roomId2;                                       // +0x6AC (0x007509FF)
+    int doorMoving;                                    // +0x6B0 (ForScript_SetPlaceableState 0x0074FA06)
+    int reserved6B4;                                   // +0x6B4 (copy ctor 0x00752110)
+    Resources resources;                               // +0x6B8 (ctor 0x00750E7D, dtor 0x00751348,
+                                                       // LoadWalkPatches 0x007500E0)
+    int treasureRank;                                  // +0x6BC (0x0075099B)
+    int treasureCategory;                              // +0x6C0 (0x007509C1)
+    unsigned int interactionMarker;                    // +0x6C4 (UpdateInteractionMarker 0x0074CAFC)
+    float height;                                      // +0x6C8 (GetHeight 0x00750F80)
+    unsigned char stateAnimationPlaying;               // +0x6CC (0x0074FA66)
+    unsigned char collisionEventRaised;                // +0x6CD (0x0074DB08)
     char pad_6CE[0x6D0 - 0x6CE];
     int spawnHandled;           // +0x6D0 (SetLocation 0x00750B42)
     unsigned char loadFinished; // +0x6D4 (OnModelReady 0x007520A7)

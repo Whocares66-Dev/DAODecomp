@@ -272,7 +272,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage(
 {
     PopupData popup;
 
-    if (field174 == 0)
+    if (selectedScreenshotCount == 0)
     {
         popup.first.SetStringId(0x5cf9e);
         *(unsigned char *)&popup.pad138 = 0;
@@ -308,7 +308,8 @@ bool GUI::GUICommunityFeatures::HandleMessage_ClearAchievementStatusMessage(
         index = message.achievementIndex;
         if (index >= 0)
         {
-            ECBase::ECDynArray<unsigned int> *arr = reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&field1bc);
+            ECBase::ECDynArray<unsigned int> *arr =
+                reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&achievementIds);
             if (index < static_cast<int>(arr->InlineSize()))
             {
                 EclipseGame::Get()->GetOnlineFeatures()->ClearAchievementStatus(
@@ -333,7 +334,7 @@ void GUI::GUICommunityFeatures::UpdateAchievementText()
         if (EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn == 1)
         {
             ECBase::ECString::Format(attr0c0.GetValueAddress(), LocString(0x610aa).GetText()->c_str(),
-                                     ach->lockerFileCount, ach->unk293c);
+                                     ach->lockerFileCount, ach->maxLockerFiles);
             attr0c0.NotifyObservers();
             return;
         }
@@ -443,7 +444,7 @@ void GUI::GUICommunityFeatures::GUIAchievementInfo::Init(OnlineFeatures::Achieve
     AddNamedMember(L"New", &m188);
     AddNamedMember(L"Secret", &m198);
     m58.Set(a->unk3C);
-    m68.Set(static_cast<int>(a->unk44));
+    m68.Set(static_cast<int>(a->points));
     m78.Set(a->str48);
     mA0.Set(a->str64);
     mC8.Set(a->str80);
@@ -451,9 +452,9 @@ void GUI::GUICommunityFeatures::GUIAchievementInfo::Init(OnlineFeatures::Achieve
     m118.Set(a->strF0);
     m140.Set(a->strD4);
     m168.Set(reinterpret_cast<const bool &>(a->unk10C));
-    m178.Set(reinterpret_cast<const bool &>(a->unk10E));
-    m188.Set(reinterpret_cast<const bool &>(a->unk10F));
-    m198.Set(reinterpret_cast<const bool &>(a->unk10D));
+    m178.Set(reinterpret_cast<const bool &>(a->isOnline));
+    m188.Set(reinterpret_cast<const bool &>(a->isNew));
+    m198.Set(reinterpret_cast<const bool &>(a->isSecret));
 }
 
 // From
@@ -492,7 +493,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_SelectScreenshotMessage(const ::Se
                                                 reinterpret_cast<Stub *>(&attr128)->GetAddress_0xC())
                                                 ->At(message.screenshotIndex)))
             ->attr1b8.Set(message.isSelected);
-        field174 += (message.isSelected == 1) ? 1 : -1;
+        selectedScreenshotCount += (message.isSelected == 1) ? 1 : -1;
         return true;
     }
     return false;
@@ -515,7 +516,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_UnselectAllScreenshotsMessage(
         info->attr1b8.Set(false);
     }
     attr128.NotifyObservers();
-    self->field174 = 0;
+    self->selectedScreenshotCount = 0;
     return true;
 }
 
@@ -558,7 +559,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
                             i = i + 1;
                         } while (i < v->size());
                     }
-                    if (lm->lockerFileCount + count > lm->unk293c)
+                    if (lm->lockerFileCount + count > lm->maxLockerFiles)
                     {
                         ShowUploadPopup(0x5b69e);
                         return false;
@@ -649,7 +650,7 @@ void GUI::GUICommunityFeatures::ApplyFilter(int filter)
             predicate = savedPredicate;
         }
     }
-    field174 = 0;
+    selectedScreenshotCount = 0;
 }
 
 // From
@@ -805,7 +806,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementInfoMessage(
         register int index = message.unk4;
         if (index >= 0)
         {
-            ECBase::ECDynArray<unsigned int> *arr = &field1bc;
+            ECBase::ECDynArray<unsigned int> *arr = &achievementIds;
             int count = static_cast<int>(arr->InlineSize());
             if (index < count)
             {
@@ -919,8 +920,9 @@ Messages::ClassInfo *GUI::GUICommunityFeatures::GetClassInfo()
 GUI::GUICommunityFeatures::GUICommunityFeatures(const GUICommunityFeatures &other)
     : GUI::GUIScene(other), attr0c0(other.attr0c0), attr0e8(other.attr0e8), attr0f8(other.attr0f8),
       attr108(other.attr108), attr118(other.attr118), attr128(other.attr128), attr144(other.attr144),
-      attr154(other.attr154), field170(other.field170), field174(other.field174), field178(other.field178),
-      attr194(other.attr194), field1bc(other.field1bc)
+      attr154(other.attr154), selectedFilterIndex(other.selectedFilterIndex),
+      selectedScreenshotCount(other.selectedScreenshotCount), pendingUploadFileName(other.pendingUploadFileName),
+      attr194(other.attr194), achievementIds(other.achievementIds)
 {
 }
 
@@ -939,7 +941,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementListMessage(
         if (list != 0)
         {
             attr0f8.Set(0);
-            field1bc.Clear(false);
+            achievementIds.Clear(false);
             unsigned int index = 0;
             if (index < reinterpret_cast<std::vector<unsigned int> *>(list)->size())
             {
@@ -949,7 +951,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementListMessage(
                     if (s != 0)
                     {
                         s = (*list)[index];
-                        if (s->unk38 == 1)
+                        if (s->isDefaultGroup == 1)
                         {
                             s = (*list)[index];
                             if (s->unk110 != -1)
@@ -957,7 +959,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementListMessage(
                                 attr0f8 += 1;
                                 OnlineFeatures::Achievement *r =
                                     *static_cast<OnlineFeatures::Achievement **>(list->At(index));
-                                field1bc.push_back(*reinterpret_cast<const unsigned int *>(&r->unk3C));
+                                achievementIds.push_back(*reinterpret_cast<const unsigned int *>(&r->unk3C));
                             }
                         }
                     }
@@ -992,7 +994,7 @@ void GUI::GUICommunityFeatures::OnShow()
 void GUI::GUICommunityFeatures::ClearScreenshots()
 {
     attr128.GetValueAddress()->DestroyAll(0);
-    field174 = 0;
+    selectedScreenshotCount = 0;
     attr118.Set(0);
 }
 
@@ -1301,14 +1303,14 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
         element = ShotArrayGet(list, i);
         if (element != 0)
         {
-            if (element->a58.GetValueAddress()->EqualsNoCase(field178))
+            if (element->a58.GetValueAddress()->EqualsNoCase(pendingUploadFileName))
             {
                 found = element;
                 break;
             }
         }
     }
-    ECFileAccess::JPGFileAccess file(&field178, (void *)DAT_00AF0448, (void *)DAT_00AF0458, (void *)2);
+    ECFileAccess::JPGFileAccess file(&pendingUploadFileName, (void *)DAT_00AF0448, (void *)DAT_00AF0458, (void *)2);
     if (file.handle != (void *)-1 && file.isDragonAgeImage)
     {
         AssignLocalizedExif(file.imageText.map, LocString(0x5c000), L"Status");
@@ -1339,7 +1341,7 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
         }
     }
     attr144.Set(0.0f);
-    field178.Assign(L"");
+    pendingUploadFileName.Assign(L"");
 }
 
 // From
@@ -1412,8 +1414,8 @@ void GUI::GUICommunityFeatures::Close()
 GUI::GUICommunityFeatures::GUICommunityFeatures()
     : GUIScene(L"GUICommunityFeatures", L"GUICommunityFeatures", 6, 0, 0x22), attr0c0(L""), attr0e8(0), attr0f8(0),
       attr108(0), attr118(0), attr128(ECBase::ECDynArray<GUIScreenshotInfo *>(0)), attr144(0.0f),
-      attr154(ECBase::ECDynArray<tagFilterData *>(0)), field170(-1), field174(0), field178(L""),
-      attr194(ECBase::ECString()), field1bc(0)
+      attr154(ECBase::ECDynArray<tagFilterData *>(0)), selectedFilterIndex(-1), selectedScreenshotCount(0),
+      pendingUploadFileName(L""), attr194(ECBase::ECString()), achievementIds(0)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUICommunityFeatures", this);
     AddNamedMember(L"AchievementCount", &attr0f8);

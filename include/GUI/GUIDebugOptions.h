@@ -27,19 +27,20 @@ class GUIDebugOptions : public GUI::GUIScene
     void RegisterHandler_TestMessage();                 // 0x0072A970
     bool HandleMessage(const ::TestMessage &message);   // 0x00722AE0 (folded)
 
-    SmartData::Attribute<bool> unkC0;                                          // +0xC0
-    SmartData::Attribute<CCCreature *> unkD0;                                  // +0xD0
-    SmartData::Attribute<CCCreature *> unkE0;                                  // +0xE0
-    SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup> unkF0;  // +0xF0
-    SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup> unk100; // +0x100
+    SmartData::Attribute<bool> debugFlag;                                                   // +0xC0
+    SmartData::Attribute<CCCreature *> reservedCreatureD0;                                  // +0xD0
+    SmartData::Attribute<CCCreature *> reservedCreatureE0;                                  // +0xE0
+    SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup> reservedCreatureF0;  // +0xF0
+    SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup> reservedCreature100; // +0x100
     SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,
-                         SmartData::IndexedPointerMemberLookup> unk110; // +0x110
-    SmartData::Attribute<unsigned int> unk12C;                          // +0x12C
-    SmartData::Attribute<unsigned int> unk13C;                          // +0x13C
-    SmartData::Attribute<unsigned int, ObjectIDMemberLookup> unk14C;    // +0x14C
-    SmartData::Attribute<unsigned int, ObjectIDMemberLookup> unk15C;    // +0x15C
+                         SmartData::IndexedPointerMemberLookup>
+        reservedCreatureList110;                                                   // +0x110
+    SmartData::Attribute<unsigned int> reservedObjectId12C;                        // +0x12C
+    SmartData::Attribute<unsigned int> reservedObjectId13C;                        // +0x13C
+    SmartData::Attribute<unsigned int, ObjectIDMemberLookup> reservedObjectRef14C; // +0x14C
+    SmartData::Attribute<unsigned int, ObjectIDMemberLookup> reservedObjectRef15C; // +0x15C
     SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
-                         ObjectIDArrayMemberLookup> unk16C; // +0x16C
+                         ObjectIDArrayMemberLookup> reservedObjectIdList16C; // +0x16C
 };
 } // namespace GUI
 typedef char GUIDebugOptions_size_check[sizeof(GUI::GUIDebugOptions) == 0x188 ? 1 : -1];

@@ -5,8 +5,8 @@ class DeleteSaveGameMessage : public Messages::GameMessage
   public:
     DeleteSaveGameMessage()
     {
-        field4 = 0;
-        field8 = 0;
+        slot = 0;
+        saveKind = 0;
     }
     static void *Create();
     virtual void *GetName();
@@ -23,6 +23,6 @@ class DeleteSaveGameMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int field4;
-    int field8;
+    int slot;
+    int saveKind;
 };

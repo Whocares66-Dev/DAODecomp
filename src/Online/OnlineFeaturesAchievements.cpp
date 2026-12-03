@@ -15,7 +15,7 @@ unsigned char OnlineFeatures::UnlockAchievementByName(const ECBase::ECString &na
             if (vec6EF0[i].unk10C)
                 return 1;
             vec6EF0[i].unk10C = 1;
-            vec6EF0[i].unk10F = 1;
+            vec6EF0[i].isNew = 1;
             ECBase::ECString &recordName = const_cast<ECBase::ECString &>(name);
             if (recordName.GetLength() > 32)
                 recordName = recordName.Left(32);
@@ -78,7 +78,7 @@ unsigned char OnlineFeatures::UnlockAchievementByIndex(unsigned int index)
         if (((const WideAccess *)&((Achievement *)arr->At(index))->str00)->_Mysize != 0)
         {
             ((Achievement *)arr->At(index))->unk10C = 1;
-            ((Achievement *)arr->At(index))->unk10F = 1;
+            ((Achievement *)arr->At(index))->isNew = 1;
             CopyNarrow(buffer, ((Achievement *)vec6EF0.At(index))->str00.ToNarrow());
             char *record = buffer;
             unsigned char sent = SendOnlineRecords(&record, 1);

@@ -49,27 +49,27 @@ class __declspec(align(16)) ModelPlacement
   public:
     typedef MeshLightmapRecord LightmapAtlas;
 
-    static void *CreateObject(void *);              // 0x005CC5D0
-    ~ModelPlacement();                              // 0x005CD610
-    ModelPlacement();                               // 0x005CE8A0
-    ModelPlacement &operator=(const ModelPlacement &other);                        // 0x005CEDD0
-    ModelPlacement(const ModelPlacement &);         // 0x005CEE60
-    void ReadLightmapAtlases(Gff4::StructReader *); // 0x00A29690
+    static void *CreateObject(void *);                      // 0x005CC5D0
+    ~ModelPlacement();                                      // 0x005CD610
+    ModelPlacement();                                       // 0x005CE8A0
+    ModelPlacement &operator=(const ModelPlacement &other); // 0x005CEDD0
+    ModelPlacement(const ModelPlacement &);                 // 0x005CEE60
+    void ReadLightmapAtlases(Gff4::StructReader *);         // 0x00A29690
 
     Block24 transform;                             // +0x00
-    ECBase::ECString unk24;                        // +0x24
-    ECBase::ECString unk40;                        // +0x40
+    ECBase::ECString defaultAnimation;             // +0x24 (GFF 0xDB0 EnvModelDefaultAnimation)
+    ECBase::ECString blendTreeName;                // +0x40 (GFF 0xDB1 EnvModelBlendTreeName)
     ModelPlacementOverrides overrides;             // +0x5C
     GraphicsStructures::ObjectParams objectParams; // +0xB0
-    unsigned char unk13c;                          // +0x13C
+    unsigned char cutAwayOverride;                 // +0x13C (GFF 0xC25 EnvModelCutAwayOverride)
     unsigned char isProp;                          // +0x13D
 };
 
-typedef char ModelPlacement_off_unk24[offsetof(ModelPlacement, unk24) == 0x24 ? 1 : -1];
-typedef char ModelPlacement_off_unk40[offsetof(ModelPlacement, unk40) == 0x40 ? 1 : -1];
+typedef char ModelPlacement_off_defaultAnimation[offsetof(ModelPlacement, defaultAnimation) == 0x24 ? 1 : -1];
+typedef char ModelPlacement_off_blendTreeName[offsetof(ModelPlacement, blendTreeName) == 0x40 ? 1 : -1];
 typedef char ModelPlacement_off_overrides[offsetof(ModelPlacement, overrides) == 0x5C ? 1 : -1];
 typedef char ModelPlacement_off_objectParams[offsetof(ModelPlacement, objectParams) == 0xB0 ? 1 : -1];
-typedef char ModelPlacement_off_unk13c[offsetof(ModelPlacement, unk13c) == 0x13C ? 1 : -1];
+typedef char ModelPlacement_off_cutAwayOverride[offsetof(ModelPlacement, cutAwayOverride) == 0x13C ? 1 : -1];
 typedef char ModelPlacement_off_isProp[offsetof(ModelPlacement, isProp) == 0x13D ? 1 : -1];
 
 } // namespace EC

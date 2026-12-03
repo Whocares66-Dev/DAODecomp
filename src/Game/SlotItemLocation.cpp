@@ -87,7 +87,7 @@ ItemLocationKey SlotItemLocation::FindLocationFor(CCItem *)
     ItemLocationKey key((UninitializedItemLocationKey()));
     // The staged writes reproduce VC8's stores for the invalid key.
     unsigned int *const headFields[] = {&key.index, &key.group, &key.slot};
-    int *const tailFields[] = {&key.set, &key.field10, &key.field14};
+    int *const tailFields[] = {&key.set, &key.reserved10, &key.reserved14};
     for (int i = 0; i < 3; ++i)
         *headFields[i] = 0xff;
     for (int i = 0; i < 3; ++i)
@@ -98,8 +98,8 @@ ItemLocationKey SlotItemLocation::FindLocationFor(CCItem *)
     key.group = 0;
     key.slot = 0xff;
     key.set = -1;
-    key.field10 = -1;
-    key.field14 = -1;
+    key.reserved10 = -1;
+    key.reserved14 = -1;
     return key;
 }
 
@@ -193,8 +193,8 @@ ItemLocationKey *SlotItemLocation::FindItemLocation(ItemLocationKey *out, CCItem
     out->index = 0;
 found:
     // Keep the final two stores in the same order as the executable.
-    static_cast<volatile ItemLocationKey *>(out)->field14 = -1;
-    static_cast<volatile ItemLocationKey *>(out)->field10 = -1;
+    static_cast<volatile ItemLocationKey *>(out)->reserved14 = -1;
+    static_cast<volatile ItemLocationKey *>(out)->reserved10 = -1;
     return out;
 }
 
@@ -273,7 +273,7 @@ bool SlotItemLocation::vf1C()
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue_8 (0x00821560)
-bool SlotItemLocation::CanAdd(CCItem *,ItemLocationKey const &)
+bool SlotItemLocation::CanAdd(CCItem *, ItemLocationKey const &)
 {
     return 1;
 }

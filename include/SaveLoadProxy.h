@@ -48,15 +48,15 @@ class SaveLoadProxy : public SmartData::SmartObject
         SaveEntry(const SaveEntry &other); // 0x006CB4F0, ret 4
 
         ECBase::ECString first; // +0x00
-        unsigned int unk1C;     // +0x1C
-        unsigned int unk20;     // +0x20
+        unsigned int slot;      // +0x1C
+        unsigned int kind;      // +0x20
         char pad24[4];          // +0x24: not copied
         union {
             unsigned __int64 timestamp; // +0x28, passed as one file time to AddHero
             struct
             {
-                unsigned int unk28;
-                unsigned int unk2C;
+                unsigned int timestampLow;
+                unsigned int timestampHigh;
             };
         };
         ECBase::ECString second; // +0x30

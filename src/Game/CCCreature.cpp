@@ -10693,13 +10693,13 @@ unsigned char CCCreature::Equip(CCItem *item, int slot, int weaponSet)
         DestroyMadeAmmo(weaponSet);
         ItemLocationKey primaryKey;
         *reinterpret_cast<ItemLocationKeySlotSet *>(&primaryKey.slot) = ItemLocationKeySlotSet(0, weaponSet);
-        primaryKey.field10 = -1;
-        primaryKey.field14 = -1;
+        primaryKey.reserved10 = -1;
+        primaryKey.reserved14 = -1;
         CCItem *primary = equipment.Get()->GetItemAt(primaryKey);
         ItemLocationKey secondaryKey;
         *reinterpret_cast<ItemLocationKeySlotSet *>(&secondaryKey.slot) = ItemLocationKeySlotSet(1, weaponSet);
-        secondaryKey.field10 = -1;
-        secondaryKey.field14 = -1;
+        secondaryKey.reserved10 = -1;
+        secondaryKey.reserved14 = -1;
         CCItem *secondary = equipment.Get()->GetItemAt(secondaryKey);
         if (primary != 0)
         {
@@ -10727,8 +10727,8 @@ unsigned char CCCreature::Equip(CCItem *item, int slot, int weaponSet)
     {
         ItemLocationKey destination;
         *reinterpret_cast<ItemLocationKeySlotSet *>(&destination.slot) = ItemLocationKeySlotSet(slot, weaponSet);
-        destination.field10 = -1;
-        destination.field14 = -1;
+        destination.reserved10 = -1;
+        destination.reserved14 = -1;
         move = ItemLocation::MoveItemTo(localItem, equipment.Get(), &destination);
     }
 
@@ -10744,8 +10744,8 @@ unsigned char CCCreature::Equip(CCItem *item, int slot, int weaponSet)
         {
             ItemLocationKey ammoKey;
             *reinterpret_cast<ItemLocationKeySlotSet *>(&ammoKey.slot) = ItemLocationKeySlotSet(2, weaponSet);
-            ammoKey.field10 = -1;
-            ammoKey.field14 = -1;
+            ammoKey.reserved10 = -1;
+            ammoKey.reserved14 = -1;
             CCItem *ammo = equipment.Get()->GetItemAt(ammoKey);
             if (ammo != 0 && !ammo->defaultAmmo.Get())
             {

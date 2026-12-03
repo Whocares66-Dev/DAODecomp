@@ -180,14 +180,14 @@ class GUICommunityFeatures : public GUI::GUIScene
     SmartData::Attribute<ECBase::ECDynArray<tagFilterData *>, SmartData::IndexedPointerMemberLookup,
                          SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr154;               // +0x154
-    int field170;              // +0x170
-    int field174;              // +0x174
-    ECBase::ECString field178; // +0x178
+        attr154;                            // +0x154
+    int selectedFilterIndex;                // +0x170
+    int selectedScreenshotCount;            // +0x174
+    ECBase::ECString pendingUploadFileName; // +0x178
     SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        attr194;                               // +0x194
-    ECBase::ECDynArray<unsigned int> field1bc; // +0x1BC
+        attr194;                                     // +0x194
+    ECBase::ECDynArray<unsigned int> achievementIds; // +0x1BC
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the
@@ -215,11 +215,15 @@ typedef char GUI__GUICommunityFeatures_off_attr118[offsetof(GUI::GUICommunityFea
 typedef char GUI__GUICommunityFeatures_off_attr128[offsetof(GUI::GUICommunityFeatures, attr128) == 0x128 ? 1 : -1];
 typedef char GUI__GUICommunityFeatures_off_attr144[offsetof(GUI::GUICommunityFeatures, attr144) == 0x144 ? 1 : -1];
 typedef char GUI__GUICommunityFeatures_off_attr154[offsetof(GUI::GUICommunityFeatures, attr154) == 0x154 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_off_field170[offsetof(GUI::GUICommunityFeatures, field170) == 0x170 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_off_field174[offsetof(GUI::GUICommunityFeatures, field174) == 0x174 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_off_field178[offsetof(GUI::GUICommunityFeatures, field178) == 0x178 ? 1 : -1];
+typedef char GUI__GUICommunityFeatures_off_selectedFilterIndex
+    [offsetof(GUI::GUICommunityFeatures, selectedFilterIndex) == 0x170 ? 1 : -1];
+typedef char GUI__GUICommunityFeatures_off_selectedScreenshotCount
+    [offsetof(GUI::GUICommunityFeatures, selectedScreenshotCount) == 0x174 ? 1 : -1];
+typedef char GUI__GUICommunityFeatures_off_pendingUploadFileName
+    [offsetof(GUI::GUICommunityFeatures, pendingUploadFileName) == 0x178 ? 1 : -1];
 typedef char GUI__GUICommunityFeatures_off_attr194[offsetof(GUI::GUICommunityFeatures, attr194) == 0x194 ? 1 : -1];
-typedef char GUI__GUICommunityFeatures_off_field1bc[offsetof(GUI::GUICommunityFeatures, field1bc) == 0x1BC ? 1 : -1];
+typedef char
+    GUI__GUICommunityFeatures_off_achievementIds[offsetof(GUI::GUICommunityFeatures, achievementIds) == 0x1BC ? 1 : -1];
 typedef char GUICommunityFeatures_size_check[sizeof(GUI::GUICommunityFeatures) == 0x1CC ? 1 : -1];
 typedef char GUI__GUICommunityFeatures_GUIAchievementInfo_size
     [sizeof(GUI::GUICommunityFeatures::GUIAchievementInfo) == 0x1A8 ? 1 : -1];

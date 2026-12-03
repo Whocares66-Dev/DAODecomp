@@ -94,15 +94,15 @@ class CClientExoApp : public SmartData::SmartObject
     static SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> s_objectsRoot;
     void SendLoadExternalSave(void *path); // 0x005D6060
 
-    bool Initialize();                       // 0x005DB7F0
-    bool InitializeGUISounds();              // 0x005D44F0
-    void ShutdownGame();                     // 0x005D7180
-    bool FrameUpdate();                      // 0x005D7560
-    void UpdateGUI(float delta, float time); // 0x005D5460
-    void UpdateSound(float dt);              // 0x005D54B0
-    void UpdateSoundListener();              // 0x005D6610
-    bool SetGUISystem(IGUISystem *sys);      // 0x005D4F20
-    void DestroyGUISystem();                 // 0x005D4500
+    bool Initialize();                                                            // 0x005DB7F0
+    bool InitializeGUISounds();                                                   // 0x005D44F0
+    void ShutdownGame();                                                          // 0x005D7180
+    bool FrameUpdate();                                                           // 0x005D7560
+    void UpdateGUI(float delta, float time);                                      // 0x005D5460
+    void UpdateSound(float dt);                                                   // 0x005D54B0
+    void UpdateSoundListener();                                                   // 0x005D6610
+    bool SetGUISystem(IGUISystem *sys);                                           // 0x005D4F20
+    void DestroyGUISystem();                                                      // 0x005D4500
     int DeliverFrame(int sender, void *data, unsigned int size, int unconnected); // 0x005D4540 (returns 1)
     __forceinline IGUISystem *GetGUISystem()
     {
@@ -193,8 +193,8 @@ class CClientExoApp : public SmartData::SmartObject
                          SmartData::IndexedPointerMemberLookup>
         moduleInfos;                               // +0x58: 0x005DC57A
     SmartData::Attribute<ECBase::ECString> attr74; // +0x74: 0x005DC59F
-    int unk9C;                                     // +0x9C: zeroed 0x005DC5B8
-    int unkA0;                                     // +0xA0: zeroed 0x005DC5BE
+    int reserved9C;                                // +0x9C: zeroed 0x005DC5B8
+    int reservedA0;                                // +0xA0: zeroed 0x005DC5BE
     ECBase::ECString str_a4;                       // +0xA4: constructed 0x005DC5C4
     ModuleResourceManager *moduleResourceManager;  // +0xC0: 0x005DBEA3 mov [esi+0xc0],eax in
                                                    // Initialize (a 0x94-byte object)
@@ -211,7 +211,7 @@ class CClientExoApp : public SmartData::SmartObject
     bool worldClocksStopped;                       // +0x100: 0x005D5548 in SetWorldClocksStopped
     CProjectileManager *projectileManager;         // +0x104: 0x005D5125 mov [esi+0x104],eax in
                                                    // LoadModuleResources
-    void *unk108;                                  // +0x108: zeroed 0x005DC638
+    void *moduleSubsystem;                         // +0x108: zeroed 0x005DC638; released in UnloadModuleResources
     World *world;                                  // +0x10C: 0x005D73A3 mov edi,[esi+0x10c] in ShutdownGame
     GraphicsDriver *graphicsDriver;                // +0x110: zeroed 0x005DC644
     GameModeController *gameModeController;        // +0x114: 0x005D5E70 mov
@@ -224,46 +224,46 @@ class CClientExoApp : public SmartData::SmartObject
                                                    // CCCreature::BuildModel
     ScreenFade *screenFade;                        // +0x154: 0x005DBFEB
     IGUISystem *guiSystem;                         // +0x158: 0x005D4F25 mov [ecx+0x158],esi in SetGUISystem
-    int unk15C;                                    // +0x15C: set to 1 0x005DC675
-    int unk160;                                    // +0x160: zeroed 0x005DC67F
-    int unk164;
-    int unk168;
-    int unk16C;
-    Vector3 unk170; // +0x170: 0x005DC685 fst x3 (a 16-byte slot: the fourth word
-                    // is the next member)
-    float unk17C;   // +0x17C
-    Vector3 unk180; // +0x180: 0x005DC69D
-    int unk18C;     // +0x18C
-    int unk190;     // +0x190: zeroed 0x005DC6B5
-    int unk194;
-    int unk198;
-    int unk19C;
-    int unk1A0;
-    int unk1A4;
-    int unk1A8;
+    int reserved15C;                               // +0x15C: set to 1 0x005DC675
+    int reserved160;                               // +0x160: zeroed 0x005DC67F
+    int reserved164;
+    int reserved168;
+    int reserved16C;
+    Vector3 reservedVec170; // +0x170: 0x005DC685 fst x3 (a 16-byte slot: the fourth word
+                            // is the next member)
+    float reserved17C;      // +0x17C
+    Vector3 reservedVec180; // +0x180: 0x005DC69D
+    int reserved18C;        // +0x18C
+    int reserved190;        // +0x190: zeroed 0x005DC6B5
+    int reserved194;
+    int reserved198;
+    int reserved19C;
+    int reserved1A0;
+    int reserved1A4;
+    int reserved1A8;
     AIMaster *aiMaster;             // +0x1AC: 0x0079AE27 mov ecx,[eax+0x1ac] in
                                     // CCTrigger::~CCTrigger
     GroupHostility *groupHostility; // +0x1B0: 0x005D515D in LoadModuleResources
-    int unk1B4;
-    int unk1B8;
-    int unk1BC;
-    int unk1C0;
-    int unk1C4;
-    int unk1C8;
-    int unk1CC;
-    int unk1D0;
-    int unk1D4;
-    int unk1D8;
+    int reserved1B4;
+    int reserved1B8;
+    int reserved1BC;
+    int reserved1C0;
+    int reserved1C4;
+    int reserved1C8;
+    int reserved1CC;
+    int reserved1D0;
+    int reserved1D4;
+    int reserved1D8;
     CClientVirtualMachineCommands *clientVirtualMachineCommands; // +0x1DC: 0x005DBB91
     NameRegistry *nameRegistry;                                  // +0x1E0: 0x005D741D in ShutdownGame
     CVirtualMachineCommands *scriptCommands;                     // +0x1E4: 0x005DBE22 in Initialize
     int field1E8;                                                // +0x1E8: 0x00A341A4 in CNetLayer::DisconnectFromHost
     ECBase::ECDynArray<ECBase::ECString> v1ec;                   // +0x1EC: 0x005DC721
-    int unk1FC;                                                  // +0x1FC
-    int unk200;
+    int reserved1FC;                                             // +0x1FC
+    int reserved200;
     int playStartupMovies; // set to 1 0x005DC732
-    int unk208;
-    int unk20C;                                      // 0x005DC752 from [0xb5940c]
+    int reserved208;
+    int reserved20C;                                 // 0x005DC752 from [0xb5940c]
     int conversationParameter;                       // +0x210: 0x007EEDF1 in Conversation::RunAction
     unsigned char conversationAmbient;               // +0x214: 0x007EEE00 in RunAction
     ECBase::ECString str218;                         // +0x218: 0x005DC764

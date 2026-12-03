@@ -37,9 +37,9 @@ class CursorTarget
     int scriptArg3;                 // +0x5C (BeginScriptTargeting 0x0070BB70)
     int scriptArg4;                 // +0x60 (BeginScriptTargeting 0x0070BB70)
     int scriptArg5;                 // +0x64 (BeginScriptTargeting 0x0070BB70)
-    ECBase::ECString unk68;         // +0x68 own, 2 files
+    ECBase::ECString scriptName;    // +0x68 own, 2 files
 };
 
 typedef char CursorTarget_areaRow_at_0x10[offsetof(CursorTarget, areaRow) == 0x10 ? 1 : -1];
 typedef char CursorTarget_scriptRequest_at_0x54[offsetof(CursorTarget, scriptRequest) == 0x54 ? 1 : -1];
-typedef char CursorTarget_unk68_at_0x68[offsetof(CursorTarget, unk68) == 0x68 ? 1 : -1];
+typedef char CursorTarget_scriptName_at_0x68[offsetof(CursorTarget, scriptName) == 0x68 ? 1 : -1];

@@ -1,8 +1,8 @@
 #include "ECMemory/StringAllocator.h"
 #include <string>
-template __declspec(noinline) 
-std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
-    const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &);
+template __declspec(noinline) std::
+    basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
+        const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &);
 template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::~basic_string();
 #include "ECBase/ECString.h"
 #include <vector>
@@ -15,7 +15,6 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::Stri
 __forceinline Math::VectorUA4f::VectorUA4f()
 {
 }
-#define unkC4 objectParams.name.size()
 #define unkCC objectParams.name2
 #define unkE8 objectParams.unk38
 #define unkF4 objectParams.word
@@ -27,7 +26,7 @@ void *EC::ModelPlacement::CreateObject(void *placement)
 {
     ModelPlacement *self = (ModelPlacement *)placement;
     void *result = 0;
-    if (self->unkC4 != 0)
+    if (self->objectParams.name.size() != 0)
     {
         GraphicsStructures::GraphicsStructuresManager *m = GraphicsStructures::GraphicsStructuresManager::Get();
         result = m->CreateObject(&self->objectParams);
@@ -45,7 +44,7 @@ EC::ModelPlacement::~ModelPlacement()
 // FUNCTION: 0x005CE8A0
 EC::ModelPlacement::ModelPlacement() : overrides(Math::VectorUA4f())
 {
-    unk13c = 0;
+    cutAwayOverride = 0;
     isProp = 0;
 }
 
@@ -60,11 +59,11 @@ EC::ModelPlacement &EC::ModelPlacement::operator=(const EC::ModelPlacement &othe
     transform.orientationZ = o->transform.orientationZ;
     transform.orientationW = o->transform.orientationW;
     transform.scale = o->transform.scale;
-    unk24 = o->unk24;
-    unk40 = o->unk40;
+    defaultAnimation = o->defaultAnimation;
+    blendTreeName = o->blendTreeName;
     overrides.parameters = o->overrides.parameters;
     objectParams.operator=(o->objectParams);
-    unk13c = o->unk13c;
+    cutAwayOverride = o->cutAwayOverride;
     isProp = o->isProp;
     return *this;
 }
@@ -73,10 +72,10 @@ EC::ModelPlacement &EC::ModelPlacement::operator=(const EC::ModelPlacement &othe
 // src/World/0x005CEE60_EC_ModelPlacement_ModelPlacement_constEC_ModelPlacement.cpp
 // FUNCTION: 0x005CEE60
 EC::ModelPlacement::ModelPlacement(const ModelPlacement &src)
-    : transform(src.transform), unk24(src.unk24), unk40(src.unk40), overrides(src.overrides),
-      objectParams(src.objectParams)
+    : transform(src.transform), defaultAnimation(src.defaultAnimation), blendTreeName(src.blendTreeName),
+      overrides(src.overrides), objectParams(src.objectParams)
 {
-    unk13c = src.unk13c;
+    cutAwayOverride = src.cutAwayOverride;
     isProp = src.isProp;
 }
 
@@ -201,7 +200,7 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
     {
         const wchar_t *def = 0;
         fld = rd->GetTemplateView().FindFieldById(0xdb0);
-        rec->unk24.Assign((const wchar_t *)rd->ReadStringPtr(fld, &def));
+        rec->defaultAnimation.Assign((const wchar_t *)rd->ReadStringPtr(fld, &def));
     }
 
     fld = rd->GetTemplateView().FindFieldById(0xdb1);
@@ -209,7 +208,7 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
     {
         const wchar_t *def = 0;
         fld = rd->GetTemplateView().FindFieldById(0xdb1);
-        rec->unk40.Assign((const wchar_t *)rd->ReadStringPtr(fld, &def));
+        rec->blendTreeName.Assign((const wchar_t *)rd->ReadStringPtr(fld, &def));
     }
 
     fld = rd->GetTemplateView().FindFieldById(0xc25);
@@ -217,7 +216,7 @@ void IRoomLayout::ReadModelPlacement(Gff4::StructReader *reader, EC::ModelPlacem
     {
         unsigned char d1 = 0;
         fld = rd->GetTemplateView().FindFieldById(0xc25);
-        rec->unk13c = rd->ReadByte(fld, &d1);
+        rec->cutAwayOverride = rd->ReadByte(fld, &d1);
     }
 
     fld = rd->GetTemplateView().FindFieldById(0xdb2);

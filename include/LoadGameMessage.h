@@ -10,13 +10,13 @@ class LoadGameMessage : public Messages::GameMessage
     };
     LoadGameMessage() : Messages::GameMessage()
     {
-        field4 = 0;
-        field8 = 0;
+        slot = 0;
+        saveKind = 0;
     }
     LoadGameMessage(const LoadGameMessage &other) : Messages::GameMessage(other)
     {
-        field4 = other.field4;
-        field8 = other.field8;
+        slot = other.slot;
+        saveKind = other.saveKind;
     }
     static void *Create();
     virtual void *GetName();
@@ -29,6 +29,6 @@ class LoadGameMessage : public Messages::GameMessage
     virtual void InitType();
     virtual void Read(void *stream);
     static Messages::ClassInfo s_classInfo;
-    int field4;
-    int field8;
+    int slot;
+    int saveKind;
 };

@@ -77,7 +77,7 @@ class LockerManager
     int transferDelayCounter;                                // +0x2930
     int unk2934;                                             // +0x2934
     int unk2938;                                             // +0x2938
-    int unk293c;                                             // +0x293C
+    int maxLockerFiles;                                      // +0x293C
     int lockerFileCount;                                     // +0x2940
     int unk2944;                                             // +0x2944
     int unk2948;                                             // +0x2948
@@ -111,7 +111,7 @@ typedef char LockerManager_off_transferDelay[offsetof(LockerManager, transferDel
 typedef char LockerManager_off_transferDelayCounter[offsetof(LockerManager, transferDelayCounter) == 0x2930 ? 1 : -1];
 typedef char LockerManager_off_unk2934[offsetof(LockerManager, unk2934) == 0x2934 ? 1 : -1];
 typedef char LockerManager_off_unk2938[offsetof(LockerManager, unk2938) == 0x2938 ? 1 : -1];
-typedef char LockerManager_off_unk293c[offsetof(LockerManager, unk293c) == 0x293C ? 1 : -1];
+typedef char LockerManager_off_maxLockerFiles[offsetof(LockerManager, maxLockerFiles) == 0x293C ? 1 : -1];
 typedef char LockerManager_off_lockerFileCount[offsetof(LockerManager, lockerFileCount) == 0x2940 ? 1 : -1];
 typedef char LockerManager_off_unk2944[offsetof(LockerManager, unk2944) == 0x2944 ? 1 : -1];
 typedef char LockerManager_off_unk2948[offsetof(LockerManager, unk2948) == 0x2948 ? 1 : -1];

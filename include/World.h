@@ -38,7 +38,7 @@ class World
         int type;                                // +0x10 (constructor: 0)
         int id;                                  // +0x14 (constructor: -1)
         char unk18;                              // +0x18 (constructor: 0)
-        int unk1C;                               // +0x1C (constructor: 0)
+        int reserved1C;                          // +0x1C (constructor: 0)
         Physics::ISimulatable *ownerSimulatable; // +0x20
         int flags;                               // +0x24
         int soundMaterial;                       // +0x28
@@ -60,7 +60,7 @@ class World
         int type;                                // +0x10
         int objectId;                            // +0x14
         unsigned char isWalkable;                // +0x18
-        int unk1C;                               // +0x1C
+        int reserved1C;                          // +0x1C
         Physics::ISimulatable *ownerSimulatable; // +0x20
         int collisionFlags;                      // +0x24
         int soundMaterial;                       // +0x28
@@ -95,4 +95,4 @@ class World
 
 typedef char World__HitResult_size_0x30[sizeof(World::HitResult) == 0x30 ? 1 : -1];
 typedef char World__HitResult_off_id[offsetof(World::HitResult, id) == 0x14 ? 1 : -1];
-typedef char World__HitResult_off_unk1C[offsetof(World::HitResult, unk1C) == 0x1C ? 1 : -1];
+typedef char World__HitResult_off_reserved1C[offsetof(World::HitResult, reserved1C) == 0x1C ? 1 : -1];

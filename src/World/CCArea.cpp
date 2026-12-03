@@ -3682,13 +3682,12 @@ int CCArea::SpatialQueryNode(IKDNode *node, std::vector<CreatureTreeEntry> *resu
     if (node->vf04() == 0)
     {
         ((KDCreatureNode *)node)->GetEntry((unsigned int *)&e);
-        CCCreature *obj = (CCCreature *)e.unk0[0];
+        CCCreature *obj = e.creature;
         _ReadWriteBarrier();
         if (obj != 0)
         {
             CRoom *room = obj->room;
-            if (!(e.unk0[1] & 1) && (e.unk0[1] & 4) && room != 0 &&
-                roomMask->Intersects((unsigned __int64 *)&room->masks))
+            if (!(e.flags & 1) && (e.flags & 4) && room != 0 && roomMask->Intersects((unsigned __int64 *)&room->masks))
             {
                 float d = Math::Vector4f::DistanceSquared(&obj->position, center);
                 queryLeavesTested++;

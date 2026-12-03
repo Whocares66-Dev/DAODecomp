@@ -98,13 +98,13 @@ class OnlineFeatures : public Fesl::ConnectionListener,
         Achievement(const Achievement &src);            // 0x00474A90
         Achievement &operator=(const Achievement &src); // 0x00475410
 
-        ECBase::ECString str00; // +0x00
-        ECBase::ECString str1C; // +0x1C
-        unsigned char unk38;    // +0x38
+        ECBase::ECString str00;       // +0x00
+        ECBase::ECString str1C;       // +0x1C
+        unsigned char isDefaultGroup; // +0x38
         char pad39[3];
         int unk3C;                 // +0x3C
         unsigned int rowIndex;     // +0x40
-        unsigned int unk44;        // +0x44
+        unsigned int points;       // +0x44
         ECBase::ECString str48;    // +0x48
         ECBase::ECString str64;    // +0x64
         ECBase::ECString str80;    // +0x80
@@ -113,9 +113,9 @@ class OnlineFeatures : public Fesl::ConnectionListener,
         ECBase::ECString strD4;    // +0xD4
         ECBase::ECString strF0;    // +0xF0
         unsigned char unk10C;      // +0x10C
-        unsigned char unk10D;      // +0x10D
-        unsigned char unk10E;      // +0x10E
-        unsigned char unk10F;      // +0x10F
+        unsigned char isSecret;    // +0x10D
+        unsigned char isOnline;    // +0x10E
+        unsigned char isNew;       // +0x10F
         int unk110;                // +0x110
         unsigned int currentCount; // +0x114
         unsigned char tableFlag;   // +0x118

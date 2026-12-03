@@ -43,12 +43,12 @@ class GameModeLoading : public GameMode
     virtual unsigned short GetLoadKind();          // override slot 13, 0x006C58D0
     virtual bool SetLoadKind(unsigned short kind); // override slot 14, 0x006C63F0
     virtual bool ShouldUpdateLod();                // override slot 17, 0x006C58E0
-    virtual bool RunsWorld() // override slot 18, Stub::ReturnFalse 0x005C5E80
+    virtual bool RunsWorld()                       // override slot 18, Stub::ReturnFalse 0x005C5E80
     {
         return false;
     }
-    virtual bool UpdatesModule();                  // override slot 20, 0x005C5E80
-    virtual void SetLodBandEdges();                // override slot 26, 0x0070AB10
+    virtual bool UpdatesModule();   // override slot 20, 0x005C5E80
+    virtual void SetLodBandEdges(); // override slot 26, 0x0070AB10
     // virtual ~GameModeLoading();  // override slot 2 of the table at +8,
     // 0x006C58F0 (not declared: secondary table) virtual ~GameModeLoading();  //
     // override slot 1 of the table at +28, 0x006C5900 (not declared: secondary
@@ -81,32 +81,32 @@ class GameModeLoading : public GameMode
     char pad_0086[0xA];          // +0x86 nothing proves a field here
     ArrivalPoint arrivalPoint;   // +0x90
     GameModeLoadingState *state; // +0x130
-    Resources field134;          // +0x134
+    Resources loadingResources;  // +0x134
     union {
-        char field138[16]; // +0x138, type Guard138 has no real header yet: bytes
+        char guard138[16]; // +0x138, type Guard138 has no real header yet: bytes
         struct
         {
-            int unk138;
-            int field13C;
-            unsigned long field140;
-            int field144;
+            int guardArg;
+            int loadPhase;
+            unsigned long phaseStartTick;
+            int loadEndTick;
         };
     };
-    bool interruptible;       // +0x148
-    unsigned char field149;   // +0x149
-    unsigned char saveFailed; // +0x14A structs.csv
-    bool updateLod;           // +0x14B
-    int screen;               // +0x14C
-    int field150;             // +0x150
+    bool interruptible;               // +0x148
+    unsigned char hasStartupOverride; // +0x149
+    unsigned char saveFailed;         // +0x14A structs.csv
+    bool updateLod;                   // +0x14B
+    int screen;                       // +0x14C
+    int loadStartTick;                // +0x150
 };
 typedef char GameModeLoading_off_loadKind[offsetof(GameModeLoading, loadKind) == 0x84 ? 1 : -1];
 typedef char GameModeLoading_off_arrivalPoint[offsetof(GameModeLoading, arrivalPoint) == 0x90 ? 1 : -1];
 typedef char GameModeLoading_off_state[offsetof(GameModeLoading, state) == 0x130 ? 1 : -1];
-typedef char GameModeLoading_off_field134[offsetof(GameModeLoading, field134) == 0x134 ? 1 : -1];
-typedef char GameModeLoading_off_field138[offsetof(GameModeLoading, field138) == 0x138 ? 1 : -1];
+typedef char GameModeLoading_off_loadingResources[offsetof(GameModeLoading, loadingResources) == 0x134 ? 1 : -1];
+typedef char GameModeLoading_off_guard138[offsetof(GameModeLoading, guard138) == 0x138 ? 1 : -1];
 typedef char GameModeLoading_off_interruptible[offsetof(GameModeLoading, interruptible) == 0x148 ? 1 : -1];
-typedef char GameModeLoading_off_field149[offsetof(GameModeLoading, field149) == 0x149 ? 1 : -1];
+typedef char GameModeLoading_off_hasStartupOverride[offsetof(GameModeLoading, hasStartupOverride) == 0x149 ? 1 : -1];
 typedef char GameModeLoading_off_saveFailed[offsetof(GameModeLoading, saveFailed) == 0x14A ? 1 : -1];
 typedef char GameModeLoading_off_updateLod[offsetof(GameModeLoading, updateLod) == 0x14B ? 1 : -1];
 typedef char GameModeLoading_off_screen[offsetof(GameModeLoading, screen) == 0x14C ? 1 : -1];
-typedef char GameModeLoading_off_field150[offsetof(GameModeLoading, field150) == 0x150 ? 1 : -1];
+typedef char GameModeLoading_off_loadStartTick[offsetof(GameModeLoading, loadStartTick) == 0x150 ? 1 : -1];

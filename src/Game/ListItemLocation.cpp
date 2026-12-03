@@ -208,8 +208,8 @@ ItemLocationKey *ListItemLocation::FindItemLocation(ItemLocationKey *out, CCItem
         key->index = idx;
         key->slot = 0xff;
         key->set = -1;
-        key->field10 = -1;
-        key->field14 = -1;
+        key->reserved10 = -1;
+        key->reserved14 = -1;
         return out;
     }
     *out = ItemLocation::s_invalidLocation;
