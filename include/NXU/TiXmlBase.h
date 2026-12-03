@@ -28,6 +28,8 @@ class TiXmlBase
     static void PutString(const TiXmlString &str, TiXmlString *outString);
     static void PutString(const TiXmlString &str, TiXmlString &out);
     static const char *ReadName(const char *p, TiXmlString *name, int encoding);
+    static int IsAlpha(unsigned char anyByte, int encoding);    // 0x004B7120
+    static int IsAlphaNum(unsigned char anyByte, int encoding); // 0x004B7140
     static const char *ReadText(const char *p, TiXmlString *text, bool ignoreWhiteSpace, const char *endTag,
                                 bool ignoreCase, int encoding);
 
