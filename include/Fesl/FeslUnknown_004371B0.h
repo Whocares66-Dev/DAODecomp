@@ -34,7 +34,9 @@ class FeslUnknown_00439280 : public Collection<FeslUnknown_00437A50>
 class FeslUnknown_00437190
 {
   public:
-    virtual ~FeslUnknown_00437190(); // 0x00437190
+    virtual ~FeslUnknown_00437190() // scalar deleting 0x00437190
+    {
+    }
     virtual const char *GetName() const = 0;
     virtual int vf08() = 0;
     virtual int vf0C() = 0;
@@ -62,7 +64,10 @@ class FeslUnknown_004371B0 : public FeslUnknown_00437190
     virtual const char *GetName() const;
     virtual int vf08();
     virtual int vf0C();
-    virtual const void *vf10() const;
+    virtual const void *vf10() const // 0x00439320 (folded, returns +0x68)
+    {
+        return &owner;
+    }
     virtual bool vf14(const char *, char *, unsigned);
     virtual bool vf18(int, const char *, char *, unsigned);
     virtual bool vf1C(const char *, char *, unsigned);
@@ -70,7 +75,10 @@ class FeslUnknown_004371B0 : public FeslUnknown_00437190
     virtual void vf24();
     virtual void vf28();
     virtual void vf2C(int);
-    virtual FeslUnknown_00439280 *vf30();
+    virtual FeslUnknown_00439280 *vf30() // 0x0089AFB0 (folded, returns +0x7C)
+    {
+        return &history;
+    }
     virtual void vf34();
     bool FUN_004371B0();                 // 0x004371B0
     void FUN_0043E500(TxnPacket *, int); // 0x0043E500

@@ -68,7 +68,7 @@ void Fesl::ConnectionStateMachine::FUN_00433B10(int error, int severity, int cat
             }
             else
                 system->Goodbye(&request, category, message);
-            reinterpret_cast<TransactorImpl *>(system->vf00())->FUN_00430720(&request);
+            reinterpret_cast<TransactorImpl *>(system->vf00())->Send(&request);
         }
         ErrorStateActivation event;
         event.c = error;

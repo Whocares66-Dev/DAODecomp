@@ -109,9 +109,6 @@ __forceinline FeslUnknown_00439280::~FeslUnknown_00439280()
 {
 }
 
-__forceinline FeslUnknown_00437190::~FeslUnknown_00437190()
-{
-}
 
 // Cancels the award's pending transactions, then destroys its history.
 // FUNCTION: 0x004392B0

@@ -31,33 +31,6 @@ extern bool DAT_00c1d9f2;
 extern const char DAT_00AE31D8[], DAT_00AE2EF0[], DAT_00AE3AEC[], DAT_00AE3AE4[];
 extern Fesl::LegacyCommand *PTR_PTR_00bf117c[];
 
-// FUNCTION: 0x00422740
-void FUN_00422740()
-{
-    if (!DAT_00c1d9f2)
-    {
-        DAT_00bf1840 = DAT_00bf1178;
-        DAT_00bf1844 = "Hello";
-        DAT_00bf1848 = 0;
-        DAT_00bf184c = DAT_00bf1178;
-        DAT_00bf1850 = "Ping";
-        DAT_00bf1854 = 0;
-        DAT_00bf1858 = DAT_00bf1178;
-        DAT_00bf185c = "Goodbye";
-        DAT_00bf1860 = 0;
-        DAT_00bf1864 = DAT_00bf1178;
-        DAT_00bf1868 = "Suicide";
-        DAT_00bf186c = 0;
-        DAT_00bf1870 = DAT_00bf1178;
-        DAT_00bf1874 = "MemCheck";
-        DAT_00bf1878 = 0;
-        DAT_00bf187c = DAT_00bf1178;
-        DAT_00bf1880 = "GetPingSites";
-        DAT_00bf1884 = 0;
-        DAT_00c1d9f2 = true;
-    }
-}
-
 static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 {
     unsigned char *txn = fields->Find("TXN");
@@ -170,3 +143,12 @@ bool DAT_00c1d9f2;
 const char DAT_00AE3AE4[] = "message";
 const char DAT_00AE2EF0[] = "reason";
 const char DAT_00AE3AEC[] = "GOODBYE_CLIENT_NORMAL";
+
+// Constructs the hub's handler for FESL system transactions and initializes its message names.
+// FUNCTION: 0x00427400
+Fesl::SystemService *FUN_00427400(::ServiceHubImpl *owner)
+{
+    return new Fesl::SystemService(owner);
+}
+
+// FUNCTION: 0x00427390 Fesl::SystemService::`scalar deleting destructor'

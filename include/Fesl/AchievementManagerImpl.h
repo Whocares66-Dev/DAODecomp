@@ -80,7 +80,7 @@ class AchievementManagerImpl : public AchievementManager, public FeslUnknown_004
     void FUN_00441FE0();                                // 0x00441FE0
     void FUN_00442090(TxnPacket *response, int unused); // 0x00442090
 
-    FeslUnknown_0043C330 *FUN_00439C00(const char *group);                  // 0x00439C00
+    FeslUnknown_0043C330 *FindGroup(const char *group);                  // 0x00439C00
     __declspec(noalias) void FUN_00440600(const char ***names, int *count); // 0x00440600
     void FUN_00441450(TxnPacket *response, int unused);                     // 0x00441450
     void FUN_00441330(const FeslUnknown_0043C3A0 &entry);                   // 0x00441330

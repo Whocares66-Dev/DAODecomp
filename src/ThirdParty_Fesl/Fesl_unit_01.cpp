@@ -366,12 +366,3 @@ FeslU01Node *FeslTree::FUN_00442EE0(FeslU01Node *src, FeslU01Node *parent)
     return root;
 }
 
-extern int DAT_00AE16D4;
-extern int DAT_00C1DA18;
-
-// From src/ThirdParty_Fesl/0x00AD5350_FUN_00AD5350.cpp
-// FUNCTION: 0x00AD5350
-void FUN_00AD5350()
-{
-    DAT_00C1DA18 = (int)&DAT_00AE16D4;
-}

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_0041D440.h"
+#include "Fesl/ConnectionStateListener.h"
 #include "Fesl/HubService.h"
 #include "Fesl/TxnService.h"
 
@@ -12,14 +12,30 @@ struct LegacyCommand;
 
 // The FESL system ("fsys") transaction handler: Hello, Ping, Goodbye, Suicide, MemCheck and GetPingSites (command
 // table 0x00422740). The factory 0x00427400 allocates 0x14 bytes: primary vftable 0x00AE3A20 (9 slots), the
-// HubService base at +4 (vftable 0x00AE3A10, hub at +8), the FeslUnknown_0041D440 base at +0xC (vftable
+// HubService base at +4 (vftable 0x00AE3A10, hub at +8), the ConnectionStateListener base at +0xC (vftable
 // 0x00AE3A08) and two flags at +0x10. 0x0042EB10 (slot 3) registers 0x00427480/0x00427490 with the transactor.
-class SystemService : public TxnService, public HubService, public FeslUnknown_0041D440
+class SystemService : public TxnService, public HubService, public ConnectionStateListener
 {
   public:
+    // The factory 0x00427400 inlines the construction: the flags, then the shared command table (0x00422740).
+    explicit __forceinline SystemService(::ServiceHubImpl *owner) : HubService(owner)
+    {
+        unk11 = false;
+        unk10 = false;
+        FUN_00422740();
+    }
+    static __forceinline void *operator new(size_t size)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        return DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(size, 0) : malloc(size);
+    }
+
     virtual int vf00();                             // slot 0, 0x00428460 (folded): the hub's transactor
     virtual LegacyCommand *vf04(TxnPacket *fields); // slot 1, 0x00426FE0
-    virtual ~SystemService();                       // slot 2, 0x00427390 (scalar deleting)
+    virtual ~SystemService() // slot 2: scalar deleting 0x00427390
+    {
+    }
     virtual void FUN_0042EB10(); // slot 3, 0x0042EB10: registers 0x00427480/0x00427490 with the transactor
     virtual void Hello(TxnPacket *fields, const char *clientString, const char *sku, const char *locale,
                        const char *clientVersion, const char *sdkVersion, const char *clientPlatform,
@@ -30,6 +46,10 @@ class SystemService : public TxnService, public HubService, public FeslUnknown_0
     virtual void vf1C(TxnPacket *p);      // slot 7, 0x00427300
     virtual void Ping(TxnPacket *txn);    // slot 8, 0x00427330 (Ping)
 
+    // ConnectionStateListener slot 1 (0x0042E9D0): once connected (state 3), says Hello.
+    virtual void OnStateChange(int state, TransactorImpl *connection, int *error);
+
+    void FUN_00422740();                    // 0x00422740: fills the shared "fsys" command table once
     void FUN_00427090(void *value);         // 0x00427090
     void FUN_00427130(void *value);         // 0x00427130
     void FUN_004274A0(TxnPacket *response); // 0x004274A0 (MemCheck)
@@ -39,3 +59,5 @@ class SystemService : public TxnService, public HubService, public FeslUnknown_0
 };
 
 } // namespace Fesl
+
+Fesl::SystemService *FUN_00427400(::ServiceHubImpl *hub); // 0x00427400: allocates and constructs the handler

@@ -7,6 +7,7 @@
 
 // Placement construction emits the node interface's deleting destructor.
 // FUNCTION: 0x00422490 Fesl::FeslUnknown_00422490::`scalar deleting destructor'
+// FUNCTION: 0x00442950 Fesl::FeslUnknown_00442930::`scalar deleting destructor'
 
 namespace Fesl
 {

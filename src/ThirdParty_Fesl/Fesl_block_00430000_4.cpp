@@ -33,7 +33,7 @@ void TransactorImpl::FUN_004305B0(Fesl::TxnPacket *request, const Fesl::MemberCa
 {
     if (!callback.dispatch && !callback.storage.words[0])
     {
-        FUN_00430720(request);
+        Send(request);
         return;
     }
     QueueCallback queue = reinterpret_cast<QueueCallback>(&ErrorQueue::FUN_00420FF0);

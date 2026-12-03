@@ -35,7 +35,7 @@ class TransactorImpl : public Fesl::Transactor,
                               unsigned timeout); // 0x00430430
     virtual void FUN_004305B0(Fesl::TxnPacket *request, const Fesl::MemberCallback &callback, void *context,
                               unsigned timeout);                                            // 0x004305B0
-    virtual int FUN_00430720(Fesl::TxnPacket *request);                                     // 0x00430720
+    virtual int Send(Fesl::TxnPacket *request);                                     // 0x00430720
     virtual void FUN_00424EC0(int a, int b, int c, int d);                                  // 0x00424EC0
     virtual int FUN_00430A30(Fesl::TxnPacket *request);                                     // 0x00430A30
     virtual void FUN_00424FC0(Fesl::FeslUnknown_00420780 *key, const int *data, int value); // 0x00424FC0

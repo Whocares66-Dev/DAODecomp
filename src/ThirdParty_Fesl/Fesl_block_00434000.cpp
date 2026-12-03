@@ -348,7 +348,7 @@ void Fesl::FeslUnknown_00436F30::vf38()
         const char *p = name;
         static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->FUN_0042BF20(&request, &owner, &p, 1);
         AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        reinterpret_cast<TransactorImpl *>(service->vf00())->FUN_00430720(&request);
+        reinterpret_cast<TransactorImpl *>(service->vf00())->Send(&request);
     }
 }
 

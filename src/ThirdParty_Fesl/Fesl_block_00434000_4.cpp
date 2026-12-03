@@ -428,18 +428,6 @@ void FeslReader::FUN_00436C50(int *out)
     *out = (int)(value + 0x80000000ui64);
 }
 
-// From src/ThirdParty_Fesl/0x00437190_FUN_00437190.cpp
-// FUNCTION: 0x00437190
-Physics::ISimulatable *Physics::ISimulatable::DeletingDestructor(unsigned char flags)
-{
-    this->ISimulatable::~ISimulatable();
-    if (flags & 1)
-    {
-        operator delete(this);
-    }
-    return this;
-}
-
 // From src/ThirdParty_Fesl/0x00437470_FUN_00437470.cpp
 // FUNCTION: 0x00437470
 FUN_00437470::FUN_00437470(const Source &source) : a(0), b(0), c(0)

@@ -3,6 +3,10 @@
 #include "DirtySDK/TelemApi.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "ServiceHubImpl.h"
+#include "Fesl/SystemService.h"
+#include "Fesl/SessionSettings.h"
+#include "Fesl/TxnPacket.h"
+#include "TransactorImpl.h"
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
@@ -126,10 +130,6 @@ struct FeslData
 {
     int data[16];
 };
-struct FeslFields : FeslData
-{
-    void *FUN_00424460(unsigned char *, int);
-};
 void __fastcall FUN_0041F960(FeslData *);
 struct A;
 struct B;
@@ -204,14 +204,6 @@ struct G
     virtual void f6();
     virtual int f7();
 };
-struct H
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4(FeslFields *, int, int, char *, int, const char *, const char *, int);
-};
 struct J;
 struct I
 {
@@ -227,32 +219,6 @@ struct J
 };
 char *__fastcall FUN_00431850(void *);
 void FUN_0042C2B0();
-__forceinline const char *GetPlatform(B *b)
-{
-    int type = b->f22()->f0()->type;
-    const char *platform;
-    switch (type)
-    {
-    case 0:
-        platform = "PC";
-        break;
-    case 1:
-        platform = "XBOX360";
-        break;
-    case 2:
-        platform = "PS3";
-        break;
-    default:
-        platform = "PC";
-    }
-    return platform;
-}
-struct K
-{
-    int pad;
-    char flag1, flag2;
-    void FUN_0042E9D0(int, int, int);
-};
 // Handles the connection state and submits a request.
 
 namespace registry_type
@@ -292,25 +258,6 @@ void FUN_00427490();
 void FUN_0042c2c0();
 // Registers three callbacks with the context returned by the virtual accessor.
 
-struct FeslResult
-{
-    void FUN_0042E390(void *);
-};
-struct FeslService
-{
-    virtual FeslResult *Get();
-};
-struct FeslManager
-{
-    virtual void unused();
-    virtual FeslService *Get();
-};
-struct FeslState
-{
-    int unk0;
-    DirtySDK::TelemApiRef *unk4;
-    int unk8;
-};
 // Stops telemetry and updates its state after notifying the service.
 
 struct Wrapper
@@ -430,25 +377,55 @@ void __stdcall FUN_0042E7F0(FeslItem *first, FeslItem *end)
 }
 
 // From src/ThirdParty_Fesl/0x0042E9D0_FUN_0042E9D0.cpp
+// The platform name Hello reports for the hub's title.
+static __forceinline const char *ClientPlatform(::ServiceHubImpl *hub)
+{
+    const char *platform;
+    switch (static_cast<const Fesl::TitleInfoImpl *>(
+                static_cast<const Fesl::TitleParametersImpl *>(hub->GetTitleParameters())->GetTitleInfo())
+                ->platformOverride)
+    {
+    case 0:
+        platform = "PC";
+        break;
+    case 1:
+        platform = "XBOX360";
+        break;
+    case 2:
+        platform = "PS3";
+        break;
+    default:
+        platform = "PC";
+    }
+    return platform;
+}
+
+// This unit calls the packet constructor 0x00424460 but expands the destructor.
+__forceinline Fesl::TxnPacket::~TxnPacket()
+{
+    FUN_0041F960();
+}
+
 // FUNCTION: 0x0042E9D0
-void K::FUN_0042E9D0(int state, int, int)
+void Fesl::SystemService::OnStateChange(int state, TransactorImpl *, int *)
 {
     if (state == 3)
     {
         int buffer[64];
-        FeslFields fields;
-        fields.FUN_00424460((unsigned char *)buffer, 256);
-        B *b = ((A *)((char *)this - 8))->f3();
-        flag1 = 0;
-        flag2 = 0;
-        F *f = reinterpret_cast<E *>(DAT_00C1DA08)->f1();
-        int x = reinterpret_cast<E *>(DAT_00C1DA08)->f3()->f1();
-        int y = reinterpret_cast<E *>(DAT_00C1DA08)->f3()->f7();
-        char *z = FUN_00431850(reinterpret_cast<void *>(DAT_00C1DA20)) + 0x44a;
-        const char *platform = GetPlatform(b);
-        ((H *)((char *)this - 12))->f4(&fields, x, f->f3(), z, f->f1(), "4.3.7.1.1", platform, y);
-        ((I *)((char *)this - 12))->f0()->f4(&fields, FUN_0042C2B0, (I *)((char *)this - 12), 10000);
-        FUN_0041F960(&fields);
+        TxnPacket request(reinterpret_cast<unsigned char *>(buffer), 256);
+        ::ServiceHubImpl *hub = GetHub();
+        unk10 = false;
+        unk11 = false;
+        TitleInfoImpl *title = static_cast<TitleInfoImpl *>(DAT_00C1DA08->GetTitleInfo());
+        const char *clientString = static_cast<ServerInfoImpl *>(DAT_00C1DA08->GetServerInfo())->GetClientString();
+        const char *clientType = static_cast<ServerInfoImpl *>(DAT_00C1DA08->GetServerInfo())->GetUnk30();
+        const char *locale = DAT_00C1DA20->FUN_00431850()->locale;
+        const char *platform = ClientPlatform(hub);
+        Hello(&request, clientString, title->GetSKU(), locale, title->GetClientVersion(), "4.3.7.1.1", platform,
+              clientType);
+        reinterpret_cast<TransactorImpl *>(vf00())->FUN_00424EC0(reinterpret_cast<int>(&request),
+                                                                 reinterpret_cast<int>(FUN_0042C2B0),
+                                                                 reinterpret_cast<int>(this), 10000);
     }
 }
 

@@ -7,6 +7,8 @@
 #include <Fesl/ExceptionListReader.h>
 #include <Fesl/AchievementManagerImpl.h>
 #include <Fesl/AchievementManagerListener.h>
+#include <Fesl/FeslUnknown_0043C330.h>
+#include <Fesl/ConnectionManagerImpl.h>
 int FUN_0041E7B0(int type, int key, const char *text);
 namespace Fesl
 {
@@ -21,9 +23,6 @@ __forceinline FeslUnknown_004371B0::~FeslUnknown_004371B0()
         Transactions()->FUN_0042E390(this);
 }
 __forceinline FeslUnknown_00439280::~FeslUnknown_00439280()
-{
-}
-__forceinline FeslUnknown_00437190::~FeslUnknown_00437190()
 {
 }
 } // namespace Fesl
@@ -49,7 +48,98 @@ static __forceinline void Notify(void (AchievementManagerListener::*callback)(Fe
     manager->callbacks.FUN_00437E20(callback, award, result);
 }
 
+static __forceinline bool IsOnline()
+{
+    return FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4);
+}
+
+// The number of award definitions in the award's group, -1 while offline.
+// FUNCTION: 0x0043A260
+int FeslUnknown_004371B0::vf08()
+{
+    if (!IsOnline())
+        return -1;
+    FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(name);
+    if (group)
+        return group->entries.size();
+    return 0;
+}
+
+// The highest definition index with a positive count; cached in index.
+// FUNCTION: 0x0043A2D0
+int FeslUnknown_004371B0::vf0C()
+{
+    if (!IsOnline())
+        return -1;
+    if (FUN_004371B0())
+    {
+        FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(name);
+        int best = -1;
+        for (eastl::vector_map<eastl::string, FeslUnknown_0043C3A0>::iterator it = group->entries.begin();
+             it != group->entries.end(); ++it)
+        {
+            const FeslUnknown_0043C3A0 &definition = it->second;
+            if (definition.unk60 > best && definition.unk64 > 0)
+                best = definition.unk60;
+        }
+        index = best;
+    }
+    return index;
+}
+
+// One attribute of the current definition.
+// FUNCTION: 0x0043A370
+bool FeslUnknown_004371B0::vf14(const char *key, char *out, unsigned size)
+{
+    if (!IsOnline())
+        return false;
+    *out = 0;
+    FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(name);
+    if (group)
+    {
+        int current = vf0C();
+        index = current;
+        return group->GetEntryAttribute(current, key, out, size);
+    }
+    return false;
+}
+
+// One attribute of the given definition.
+// FUNCTION: 0x0043A400
+bool FeslUnknown_004371B0::vf18(int i, const char *key, char *out, unsigned size)
+{
+    if (IsOnline())
+    {
+        FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(name);
+        *out = 0;
+        if (group)
+            return group->GetEntryAttribute(i, key, out, size);
+    }
+    return false;
+}
+
+// One attribute of the group (folded with FeslUnknown_00437050::vf10, 0x0043A200).
+bool FeslUnknown_004371B0::vf1C(const char *key, char *out, unsigned size)
+{
+    if (IsOnline())
+    {
+        FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(name);
+        if (group)
+            return group->FUN_00439950(key, out, size);
+    }
+    return false;
+}
+
+// Empties the history.
+// FUNCTION: 0x00439330
+void FeslUnknown_004371B0::vf34()
+{
+    history.values.clear();
+}
+
 // Applies a pending achievement response and notifies listeners.
+// FUNCTION: 0x00437190 Fesl::FeslUnknown_00437190::`scalar deleting destructor'
+
 // FUNCTION: 0x0043E500
 void FeslUnknown_004371B0::FUN_0043E500(TxnPacket *input, int)
 {
@@ -68,7 +158,7 @@ void FeslUnknown_004371B0::FUN_0043E500(TxnPacket *input, int)
         if (FUN_004371B0())
         {
             AchievementManagerImpl *manager = GetAchievementManager();
-            FeslUnknown_0043C330 *group = manager->FUN_00439C00(name);
+            FeslUnknown_0043C330 *group = manager->FindGroup(name);
             if (group)
             {
                 FeslUnknown_0043C3A0 *entry = group->FUN_00437BF0(index);
@@ -113,7 +203,7 @@ void FeslUnknown_004371B0::FUN_0043E640(TxnPacket *input, int)
         if (FUN_004371B0())
         {
             AchievementManagerImpl *manager = GetAchievementManager();
-            FeslUnknown_0043C330 *group = manager->FUN_00439C00(name);
+            FeslUnknown_0043C330 *group = manager->FindGroup(name);
             if (group)
             {
                 FeslUnknown_0043C3A0 *entry = group->FUN_00437BF0(index);

@@ -1,31 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "ServiceHubImpl.h"
-struct Fesl4389Node
-{
-    Fesl4389Node *next;
-    int unk4;
-    int unk8;
-};
-struct Fesl4389Container
-{
-    int unk0;
-    Fesl4389Node *head;
-    int *Get(int index);
-};
-
-struct ListNode
-{
-    ListNode *next;
-    ListNode *prev;
-};
-void __fastcall FUN_00438500(ListNode *);
-
-struct FeslContainer
-{
-    int pad[32];
-    ListNode list;
-    void Init();
-};
 
 #include <string.h>
 
@@ -94,86 +68,6 @@ struct FeslLookup
 
 // Looks up an entry by name (+4), then a sub-entry by name (+0x24), and returns
 // its flag at +0x74.
-struct FeslEntry
-{
-    char pad[0x74];
-    bool flag74;
-};
-struct FeslGroup
-{
-    FeslEntry *FUN_00439AD0(const char *name);
-};
-struct FeslRegistry
-{
-    FeslGroup *FUN_00439C00(const char *name);
-};
-struct FeslProvider
-{
-    virtual void v0()
-    {
-    }
-    virtual void v1()
-    {
-    }
-    virtual void v2()
-    {
-    }
-    virtual void v3()
-    {
-    }
-    virtual void v4()
-    {
-    }
-    virtual void v5()
-    {
-    }
-    virtual void v6()
-    {
-    }
-    virtual void v7()
-    {
-    }
-    virtual void v8()
-    {
-    }
-    virtual void v9()
-    {
-    }
-    virtual void v10()
-    {
-    }
-    virtual void v11()
-    {
-    }
-    virtual void v12()
-    {
-    }
-    virtual void v13()
-    {
-    }
-    virtual void v14()
-    {
-    }
-    virtual FeslRegistry *GetRegistry();
-};
-
-struct FeslKey
-{
-    char pad0[4];
-    char name1[0x20];
-    char name2[0x20];
-    bool FUN_0043A090();
-};
-
-// From src/ThirdParty_Fesl/0x00439330_FUN_00439330.cpp
-// FUNCTION: 0x00439330
-void FeslContainer::Init()
-{
-    ListNode *p = &list;
-    FUN_00438500(p);
-    p->next = p;
-    p->prev = p;
-}
 
 // From src/ThirdParty_Fesl/0x00439AD0_FUN_00439AD0.cpp
 // Looks up a string key in an ordered collection of records and returns its

@@ -479,7 +479,7 @@ void AchievementService::FUN_0042BF20(TxnPacket *fields, const Owner *owner, con
 }
 
 // FUNCTION: 0x0042BFB0
-void AchievementService::FUN_0042BFB0(TxnPacket *fields, const Owner *owner, const char **names, unsigned count)
+void AchievementService::EvalAchievementsByGroup(TxnPacket *fields, const Owner *owner, const char **names, unsigned count)
 {
     int buffer[8];
     const char *txn = DAT_00BF1688;
