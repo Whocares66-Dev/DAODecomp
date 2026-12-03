@@ -107,3 +107,15 @@ vftables reference). After: 3 (only UnlockErfSource: `std::wstring::~wstring`, `
   (0x00407230, 0x00406000, 0x006EB1D0, 0x005C6280, 0x006CD820): now written in the class body (include/SmartData/
   Attribute.h) and annotated in src/Data/Attribute.cpp; slots vf20, GetTextInto, GetNumber, GetMemberCount, GetObservable
   defined in src/Data/Attribute.cpp (folded stubs).
+
+## Readiness report and --strict (same day)
+
+Claude Opus 5.5. Every final link writes `build/final/gaps.json`, `gaps_code.tsv`, `gaps_data.tsv`: each absolute symbol
+of the gap object at an exe address (or a `__dao_` name at no exe address), code (.text) or data (other sections), with
+the exe name and the linked objects whose relocations refer to it. Calls to such a symbol give LNK2016; data references
+(DIR32) link silently and are as fatal at run time. `--strict`: no `/FORCE`, fails and lists them while any remain; a
+success runs the post-link steps and writes `build/final/DAOrigins.exe`. On 1ddf20f134 (`--order tu_map+comdat`): 151
+code gaps (all 57 LNK2016 targets among them; the rest reached by DIR32, e.g. vftable slots), 250 data gaps (223 .data,
+26 .rdata, one `__dao_6E652020` bound to no exe address), referenced by 468 objects. A strict link also stops on 21
+LNK2005 duplicates and the 3 UnlockErfSource unresolved names. The normal link's inputs are unchanged (same link.rsp and
+gaps.obj byte for byte as before the change).
