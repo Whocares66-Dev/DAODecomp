@@ -830,16 +830,10 @@ namespace Renderer
 {
 typedef General::SafePointer<ObjectNodeLightReference> LightReference;
 
-// FUNCTION: 0x004622F0 Renderer::VectorAtOrEmpty::AtOrEmpty
-template <> LightReference *VectorAtOrEmpty<LightReference>::AtOrEmpty(unsigned int index)
-{
-    if (index < size())
-    {
-        return &(*this)[index];
-    }
-    return &s_default;
-}
 } // namespace Renderer
+
+// FUNCTION: 0x004622F0 ECBase::ECDynArray<General::SafePointer<Renderer::ObjectNodeLightReference>>::At
+template void *ECBase::ECDynArray<General::SafePointer<Renderer::ObjectNodeLightReference> >::At(unsigned int);
 
 #include <windows.h>
 // Keep the request header's original string layout isolated from the STL.
@@ -969,3 +963,6 @@ void Renderer::SaveQueuedScreenshots()
 
 ECBase::ECString Renderer::Renderer::s_physicsMaterialName(L"Physics.mao");
 ECBase::ECString Renderer::Renderer::s_physicsSemanticName(L"Default");
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

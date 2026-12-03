@@ -199,7 +199,7 @@ class Object : public Graphics::IAnimatable,
     virtual Quaternion GetOrientation();           // slot 14, 0x0054F8D0 (adjustor{4}; IRenderable slot 4
                                                    // 0x0054F720, by value)
     virtual int slot15();                          // slot 15, 0x0055CBD0 (folded get dword 0x28: mov eax,[ecx+0x28])
-    virtual void slot16();                         // slot 16, 0x0054F750 (signature not settled)
+    virtual void slot16(int);                         // slot 16, 0x0054F750 (signature not settled)
     virtual bool IsInScene(void *scene);           // slot 17, 0x0054F630
     virtual Graphics::IAnimatable *AsAnimatable(); // slot 19, 0x0054F790 (const/non-const pair: see
                                                    // IBaseObject.h)
@@ -211,7 +211,7 @@ class Object : public Graphics::IAnimatable,
     virtual FacialAnimation::IFaceAnimatable *AsFaceAnimatable(); // slot 24, 0x0054F7A0
     virtual void *GetSingleMeshInterface();                       // slot 25, 0x00545C90
     virtual unsigned int GetNodesOfKind(int kind,
-                                        ECBase::ECDynArray<unsigned int> *outNodes); // slot 26, 0x0054B6C0
+                                        ECBase::ECDynArray<Graphics::IRenderableNode *> *outNodes); // slot 26, 0x0054B6C0
     virtual CrustHookMap *GetCrustMap();                                             // slot 27, 0x0054F800 (crustMap)
     virtual Graphics::IRenderableNode *FindRenderableNodeByName(const ECBase::ECString *name); // slot 28, 0x00545D90
     virtual bool HasNodeOfKind(int kind);                                                      // slot 29, 0x00545D20
@@ -268,7 +268,7 @@ class Object : public Graphics::IAnimatable,
     virtual void SetTintColor(void *src);                                 // slot 67, 0x00546920
     virtual void SetTintAlpha(const float *alpha);                        // slot 68, 0x00546970
     virtual void SetVariationTint(const void *tint);                      // slot 69, 0x00546700
-    virtual void slot70();                                                // slot 70, 0x00455850 (signature not settled)
+    virtual void slot70(int);                                                // slot 70, 0x00455850 (signature not settled)
     virtual unsigned GetSnapToPointCount();                               // slot 71, 0x0054BAC0
     virtual void GetSnapToPointRotation(float *out, unsigned int index);  // slot 73, 0x00547EF0
     virtual unsigned int GetUsePointCount();                              // slot 74, 0x0054BBC0

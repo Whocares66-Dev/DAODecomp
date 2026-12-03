@@ -63,7 +63,7 @@ void GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::Fill(void *p
     {
         float arg = (float)i * freq + phase;
         float s = sin(arg);
-        float *out = (i >= Values().count) ? &ECBase::ECStaticArray<float>::s_default : Values().data + i;
+        float *out = (i >= Values().count) ? &FixedArray<float>::s_default : Values().Data() + i;
         *out = s * amp;
     }
 }
@@ -103,16 +103,16 @@ void *GraphicsStructures::CSpeedTreeWind::WindInstance::GetLeafAngleMatrix(unsig
 // FUNCTION: 0x00A563D0
 bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRustleAngles(void *out)
 {
-    ECBase::ECStaticArray<float> *o = (ECBase::ECStaticArray<float> *)out;
+    FixedArray<float> *o = (FixedArray<float> *)out;
     unsigned int count = o->count;
     bool result = false;
     if (count == leafRustle.angles.count)
     {
-        float *src = &((ECBase::ECStaticArray<float> *)&leafRustle.angles)->At(0);
-        float *dst = &ECBase::ECStaticArray<float>::s_default;
+        float *src = ((FixedArray<float> *)&leafRustle.angles)->At(0);
+        float *dst = &FixedArray<float>::s_default;
         if (count > 0)
         {
-            dst = o->data;
+            dst = o->Data();
         }
         memcpy(dst, src, count * 4);
         result = true;
@@ -136,8 +136,8 @@ bool GraphicsStructures::CSpeedTreeWind::WindInstance::GetRockAngles(void *out)
     if (n == leafRock.angles.count)
     {
         _ReadWriteBarrier();
-        float *src = (leafRock.angles.count <= 0) ? &ECBase::ECStaticArray<float>::s_default : (float *)leafRock.angles.data;
-        float *dst = &ECBase::ECStaticArray<float>::s_default;
+        float *src = (leafRock.angles.count <= 0) ? &FixedArray<float>::s_default : (float *)leafRock.angles.data;
+        float *dst = &FixedArray<float>::s_default;
         if (n > 0)
         {
             dst = o->data;
@@ -234,9 +234,9 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
         unsigned count = windMatrices.count;
         for (unsigned i = 0; i < count; ++i)
         {
-            float &bend = branchOscillationY.Values().At(i);
+            float &bend = *branchOscillationY.Values().At(i);
             windMatrices.At(i).RotateAxis(bend + bendAngle, x, y, 0.0f);
-            temp.RotateAxis(branchOscillationX.Values().At(i), -y, x, 0.0f);
+            temp.RotateAxis(*branchOscillationX.Values().At(i), -y, x, 0.0f);
             windMatrices.At(i) = windMatrices.At(i).Multiply3x3(temp);
         }
     }
@@ -266,8 +266,8 @@ void CSpeedTreeWind::WindInstance::Advance(float time, float *cameraDirection, b
             m.Floats()[15] = 1;
             m.RotateZ(z);
             m.RotateY(y);
-            m.RotateZ(leafRustle.Values().At(i));
-            m.RotateX(leafRock.Values().At(i));
+            m.RotateZ(*leafRustle.Values().At(i));
+            m.RotateX(*leafRock.Values().At(i));
         }
     }
     phase += (float)pow(((Smoother *)&v44)->value, 1.0f) * s_phaseRate * dt;
@@ -305,3 +305,6 @@ inline GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::~Oscillati
 }
 
 float GraphicsStructures::CSpeedTreeWind::WindInstance::s_phaseRate = 40.0f;
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

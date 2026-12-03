@@ -3,7 +3,7 @@
 #include "EC/Cutscene/Actor/ActionPlayAnimation.h"
 #include "Graphics/IBaseObject.h"
 #include "Quaternion.h"
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 #include <xmmintrin.h>
 #include <intrin.h>
 #include "CutscenePlayer.h"
@@ -75,11 +75,11 @@ static __forceinline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const C
         clips.push_back(record);
 }
 
-// The emitter times are read as an ECStaticArray<double> (its s_default
+// The emitter times are read as a FixedArray<double> (its s_default
 // 0x00C38E78 past the end).
 static __forceinline double &EmitterTime(FixedArray<double> &times, unsigned int i)
 {
-    return reinterpret_cast<ECBase::ECStaticArray<double> &>(times).At(i);
+    return times[i];
 }
 
 extern const unsigned int DAT_00AF046C;

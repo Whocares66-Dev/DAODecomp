@@ -85,3 +85,21 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterTargetBluep
     }
     return node;
 }
+
+// Overrides with the same code as a sibling class's (the linker folded each pair).
+namespace GraphicsStructures
+{
+using namespace Graphics;
+void GraphicsStructures::ObjectNodeEmitterTarget::GetMemoryFootprint(int *a, int *b)
+{
+    int *pa = a;
+    int *pb = b;
+    *pa = 0;
+    *pb = 0;
+    *pa += 0x190;
+    ObjectNode::GetMemoryFootprint((int *)&a, (int *)&b);
+    *pa += (int)a;
+    *pb += (int)b;
+}
+
+} // namespace GraphicsStructures

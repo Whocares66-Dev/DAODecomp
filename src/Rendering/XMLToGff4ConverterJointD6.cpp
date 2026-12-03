@@ -5,6 +5,7 @@
 #include "Gff4/TemplateView.h"
 #include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
+#include "GraphicsStructures/ZeroVector4.h"
 
 #include <utility>
 #include <string.h>
@@ -21,15 +22,6 @@ static __forceinline JointDrive DefaultJointDrive()
 }
 
 typedef Math::Vector4f Vec4;
-
-namespace GraphicsStructures
-{
-__forceinline const Vec4 *GetZeroVector4()
-{
-    static Vec4 s_zero(0.0f, 0.0f, 0.0f, 0.0f);
-    return &s_zero;
-}
-} // namespace GraphicsStructures
 
 static __forceinline void SetDwordById(Gff4::FlatRef *ref, unsigned int id, const unsigned int &val)
 {

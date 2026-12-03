@@ -97,6 +97,10 @@ The game calls `NxCreatePhysicsSDK(0x02080100)` (`NX_PHYSICS_SDK_VERSION` for 2.
 - **SHA-256:** `d9fd474efc602c1428420759d31be4ced6c027bbbe5b76fc83fda6372d17b501`
 - **Target:** `C:\toolchains\physx281` (`msiexec /a PhysX_2.8.1_SDK_Core.msi /qn TARGETDIR=C:\toolchains\physx281`, or `python tools/third_party/fetch_toolchain_extras.py --only physx281`)
 - Provides `<NxPhysics.h>` headers, import libs (`PhysXLoader.lib`, `NxCooking.lib`, `NxCharacter.lib`), and `Tools\NxuStream2\` source.
+- The exe was built against a slightly different 2.8.1 header revision than this installer's: some descriptors' layouts
+  (`NxCompartmentDesc`, `NxTireFunctionDesc`) and `NxUserAllocator`'s overload order (the exe's vftable has the
+  5-argument `mallocDEBUG` before the 3-argument one) differ. The SDK headers are never edited; the differences that
+  reach a gate are listed in `dev/name-splits-exceptions.tsv`.
 
 ### 2.3a Windows Server 2003 SP1 Platform SDK import libraries (import hints)
 

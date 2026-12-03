@@ -8,6 +8,7 @@
 #include "WideStringStream.h"
 #include <intrin.h>
 #include <new>
+#include "GraphicsStructures/ZeroVector4.h"
 
 extern const unsigned int DAT_00AF046C;
 
@@ -15,31 +16,21 @@ extern const unsigned int DAT_00AF046C;
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include "Animation/RandomWaveController.h"
 
-namespace GraphicsStructures
-{
-static __forceinline float *GetZeroVector4()
-{
-    static Math::Vector4f s_zero(0.0f, 0.0f, 0.0f, 0.0f);
-    return &s_zero.x;
-}
-
-} // namespace GraphicsStructures
-
 // FUNCTION: 0x0055F460
 void GraphicsStructures::ObjectNodeLightProbeBlueprint::ClearIrradiance()
 {
-    irradianceRed.SetRow(0, GetZeroVector4());
-    irradianceRed.SetRow(1, GetZeroVector4());
-    irradianceRed.SetRow(2, GetZeroVector4());
-    irradianceRed.SetRow(3, GetZeroVector4());
-    irradianceGreen.SetRow(0, GetZeroVector4());
-    irradianceGreen.SetRow(1, GetZeroVector4());
-    irradianceGreen.SetRow(2, GetZeroVector4());
-    irradianceGreen.SetRow(3, GetZeroVector4());
-    irradianceBlue.SetRow(0, GetZeroVector4());
-    irradianceBlue.SetRow(1, GetZeroVector4());
-    irradianceBlue.SetRow(2, GetZeroVector4());
-    irradianceBlue.SetRow(3, GetZeroVector4());
+    irradianceRed.SetRow(0, const_cast<float *>(&GetZeroVector4()->x));
+    irradianceRed.SetRow(1, const_cast<float *>(&GetZeroVector4()->x));
+    irradianceRed.SetRow(2, const_cast<float *>(&GetZeroVector4()->x));
+    irradianceRed.SetRow(3, const_cast<float *>(&GetZeroVector4()->x));
+    irradianceGreen.SetRow(0, const_cast<float *>(&GetZeroVector4()->x));
+    irradianceGreen.SetRow(1, const_cast<float *>(&GetZeroVector4()->x));
+    irradianceGreen.SetRow(2, const_cast<float *>(&GetZeroVector4()->x));
+    irradianceGreen.SetRow(3, const_cast<float *>(&GetZeroVector4()->x));
+    irradianceBlue.SetRow(0, const_cast<float *>(&GetZeroVector4()->x));
+    irradianceBlue.SetRow(1, const_cast<float *>(&GetZeroVector4()->x));
+    irradianceBlue.SetRow(2, const_cast<float *>(&GetZeroVector4()->x));
+    irradianceBlue.SetRow(3, const_cast<float *>(&GetZeroVector4()->x));
 }
 
 // FUNCTION: 0x0055F710

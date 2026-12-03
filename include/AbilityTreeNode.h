@@ -13,6 +13,9 @@ class AbilityTreeNode
     AbilityTreeNode() : children(0), data(0)
     {
     }
+    explicit AbilityTreeNode(Ability *ability) : children(0), data(ability)
+    {
+    }
     void DestroyChildren();             // 0x0062D000
     void FreeChildren(char keepBuffer); // 0x0062CDF0
 

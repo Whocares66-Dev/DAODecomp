@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/TitleParametersImpl.h"
+#include "DirtySDK/TelemApi.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "ServiceHubImpl.h"
 #include <stdio.h>
@@ -291,11 +292,6 @@ void FUN_00427490();
 void FUN_0042c2c0();
 // Registers three callbacks with the context returned by the virtual accessor.
 
-namespace DirtySDK
-{
-struct TelemApiRef;
-void TelemApiStop(TelemApiRef *);
-} // namespace DirtySDK
 struct FeslResult
 {
     void FUN_0042E390(void *);

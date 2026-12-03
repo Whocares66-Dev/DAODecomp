@@ -198,12 +198,11 @@ unsigned char ListItemLocation::ContainsItem(void *item)
 // FUNCTION: 0x007CAA00
 ItemLocationKey *ListItemLocation::FindItemLocation(ItemLocationKey *out, CCItem *item)
 {
-    CCItem *saved = item;
     if ((unsigned char)ContainsItemOrFalse(item))
     {
-        item = saved;
-        int idx = items.IndexOf(item);
-        int group = saved->stackingGroupId.Get();
+        // the exe searches a copy of the item word (stored to the argument slot before the call)
+        int idx = items.IndexOf(reinterpret_cast<CCItem *>(reinterpret_cast<unsigned int>(item))); // HACK(0x007CAA00)
+        int group = item->stackingGroupId.Get();
         volatile ItemLocationKey *key = out;
         key->group = group;
         key->index = idx;
@@ -267,3 +266,6 @@ bool ListItemLocation::CanRemove(CCItem *)
 {
     return true;
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

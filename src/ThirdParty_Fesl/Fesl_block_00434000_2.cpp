@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/ListenerSlot.h"
+#include "DirtySDK/NetConn.h"
 #include "Fesl/ConnectionListener.h"
 #include <string.h>
 #include "Fesl/FeslDate.h"
@@ -463,10 +464,6 @@ struct Fn
 };
 // Handles the result of a login request and forwards status notifications.
 
-namespace DirtySDK
-{
-int __cdecl NetConnStatus(int, int, void *, int);
-}
 // Polls connection status and reports connection or error state.
 
 struct State;

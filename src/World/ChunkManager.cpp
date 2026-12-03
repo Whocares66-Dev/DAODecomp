@@ -10,7 +10,7 @@
 #include "GraphicsStructures/SpeedTreeLibrary.h"
 #include "Gff4/StructReader.h"
 #include "Gff4/ListReader.h"
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 #include "CClientExoApp.h"
 #include "EclipseGame.h"
 #include "Stub.h"
@@ -44,7 +44,7 @@ const double EC::ChunkManager::s_viewerJumpDistanceSquared = 900.0;
 static __forceinline IRoomLayout *&RoomRef(FixedArray<IRoomLayout *> &rooms, unsigned int i)
 {
     if (i >= rooms.count)
-        return ECBase::ECStaticArray<IRoomLayout *>::s_default;
+        return FixedArray<IRoomLayout *>::s_default;
     return static_cast<IRoomLayout **>(rooms.data)[i];
 }
 
@@ -339,7 +339,7 @@ void EC::ChunkManager::LoadExteriorChunks()
                         if (ch->loadState != 3)
                         {
                             IRoomLayout **slot = key >= roomSlots->count
-                                                     ? &ECBase::ECStaticArray<IRoomLayout *>::s_default
+                                                     ? &FixedArray<IRoomLayout *>::s_default
                                                      : roomSlots->Data() + key;
                             *slot = ch;
                         }
@@ -347,7 +347,7 @@ void EC::ChunkManager::LoadExteriorChunks()
                         {
                             delete ch;
                             IRoomLayout **slot = key >= roomSlots->count
-                                                     ? &ECBase::ECStaticArray<IRoomLayout *>::s_default
+                                                     ? &FixedArray<IRoomLayout *>::s_default
                                                      : roomSlots->Data() + key;
                             *slot = 0;
                         }
@@ -901,7 +901,7 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
 // FUNCTION: 0x005D0950
 void EC::ChunkManager::ReadLightSubsets(Gff4::StructReader *reader)
 {
-    typedef ECBase::ECStaticArray<unsigned int> Subset;
+    typedef FixedArray<unsigned int> Subset;
     Gff4::ListReader list;
     {
         Gff4::TemplateView view;
@@ -1141,3 +1141,6 @@ void EC::ChunkManager::Update()
         }
     }
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

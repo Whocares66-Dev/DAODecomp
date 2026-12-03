@@ -3313,7 +3313,8 @@ void GraphicsStructures::Object::AppendEntryNames(std::vector<ECBase::ECString> 
 
 // From src/Rendering/0x0054B6C0_GraphicsStructures_Object_GetNodesOfKind.cpp
 // FUNCTION: 0x0054B6C0
-unsigned int GraphicsStructures::Object::GetNodesOfKind(int kind, ECBase::ECDynArray<unsigned int> *outNodes)
+unsigned int GraphicsStructures::Object::GetNodesOfKind(int kind,
+                                                        ECBase::ECDynArray<Graphics::IRenderableNode *> *outNodes)
 {
     unsigned int count = 0;
     unsigned int n = renderableNodes.InlineSize();
@@ -3323,7 +3324,7 @@ unsigned int GraphicsStructures::Object::GetNodesOfKind(int kind, ECBase::ECDynA
         if (NodeAt(renderableNodes, i)->GetKind() == kind)
         {
             ++count;
-            outNodes->push_back(reinterpret_cast<unsigned int &>(NodeAt(renderableNodes, i)));
+            outNodes->push_back(NodeAt(renderableNodes, i));
         }
     }
     return count;
@@ -3887,21 +3888,21 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
         BindEmittersToPhysics(attached[i]);
     }
 
-    ECBase::ECDynArray<unsigned int> sourceNodes;
-    ECBase::ECDynArray<unsigned int> destinationNodes;
+    ECBase::ECDynArray<Graphics::IRenderableNode *> sourceNodes;
+    ECBase::ECDynArray<Graphics::IRenderableNode *> destinationNodes;
     source->GetNodesOfKind(1, &sourceNodes);
     GetNodesOfKind(1, &destinationNodes);
     unsigned int sourceCount = sourceNodes.InlineSize();
     unsigned int destinationCount = destinationNodes.InlineSize();
     if (sourceCount > 0)
     {
-        Graphics::IRenderableNode *first = reinterpret_cast<Graphics::IRenderableNode *>(sourceNodes[0]);
+        Graphics::IRenderableNode *first = sourceNodes[0];
         if (first && (first->flags & 0x4000))
         {
             int value = first->unk28;
             for (unsigned int i = 0; i < destinationCount; ++i)
             {
-                reinterpret_cast<Graphics::IRenderableNode *>(destinationNodes[i])->unk28 = value;
+                destinationNodes[i]->unk28 = value;
             }
         }
     }
@@ -3909,21 +3910,19 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
     {
         for (unsigned int i = 0; i < sourceCount; ++i)
         {
-            Graphics::IRenderableNode *sourceNode = reinterpret_cast<Graphics::IRenderableNode *>(sourceNodes[i]);
+            Graphics::IRenderableNode *sourceNode = sourceNodes[i];
             Graphics::MaterialObjectInstance *sourceMaterial =
                 static_cast<Graphics::MaterialObjectInstance *>(sourceNode->GetMaterialInstance());
             ECBase::ECString *name = static_cast<ECBase::ECString *>(sourceNode->GetName());
             for (unsigned int j = 0; j < destinationCount; ++j)
             {
-                Graphics::IRenderableNode *destinationNode =
-                    reinterpret_cast<Graphics::IRenderableNode *>(destinationNodes[j]);
+                Graphics::IRenderableNode *destinationNode = destinationNodes[j];
                 Graphics::MaterialObjectInstance *destinationMaterial =
                     static_cast<Graphics::MaterialObjectInstance *>(destinationNode->GetMaterialInstance());
                 if (*name == *static_cast<ECBase::ECString *>(destinationNode->GetName()))
                 {
                     destinationMaterial->CopyParametersFrom(sourceMaterial);
-                    CopyRenderableNodeFlags(destinationNode,
-                                            reinterpret_cast<Graphics::IRenderableNode *>(sourceNodes[i]));
+                    CopyRenderableNodeFlags(destinationNode, sourceNodes[i]);
                     break;
                 }
             }
@@ -4593,7 +4592,7 @@ void *GraphicsStructures::Object::GetAnimationNodeClipName(void *treeName, void 
         AnimationTreeResult returned(tree);
         AnimationTreeHandle &handle = returned.Handle();
         const wchar_t *nameKey = static_cast<const ECBase::ECString *>(nodeName)->c_str();
-        int index = reinterpret_cast<Animation::ModelAnimationTree *>(handle.Get())->FindEntryIndex(nameKey);
+        int index = handle.Get()->FindEntryIndex(nameKey);
         if (index != -1)
         {
             result = handle.Get()->GetNodeClipName(index);
@@ -4825,3 +4824,6 @@ template <> inline __declspec(noinline) void std::vector<unsigned __int64>::resi
     *reinterpret_cast<unsigned *>(&value) = 0;
     resize(newSize, value);
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

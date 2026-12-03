@@ -4,7 +4,6 @@
 #include "Graphics/IWindInstanceContainer.h"
 #include "Resources.h"
 #include "ECBase/ECDynArray.h"
-#include "ECBase/ECStaticArray.h"
 #include "FixedArray.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"

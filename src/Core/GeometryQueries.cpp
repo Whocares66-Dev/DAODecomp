@@ -1,4 +1,4 @@
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 #include "Math/Vector3f.h"
 #include <fvec.h>
 #include <math.h>
@@ -245,4 +245,3 @@ int Geometry::SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, c
     return false;
 }
 
-Math::Vector4f ECBase::ECStaticArray<Math::Vector4f>::s_default;

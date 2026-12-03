@@ -223,7 +223,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void SetTag(void *tag);            // new slot 112, 0x006A2170 (ret 4: passes its
                                                // argument on to CCObject::SetTag 0x00696590)
     virtual void vf1C4();
-    virtual void vf1C8();
+    virtual int vf1C8(int, int);
     virtual void ReleaseAnimationState();
     virtual int IsDead();
     virtual int LoadTemplate(void *resref, bool flag,
@@ -298,6 +298,7 @@ class CCCreature : public CCObject, public ItemPossessor
     static void __cdecl CopyNeckTintToBody(CAppearance *appearance, AnimBase *anim,
                                            TintBlock *tintBlock); // 0x006B7400
     static ECBase::ECString s_tintMaskColoursParamName;           // 0x00C3549C
+    static ECBase::ECString s_coarseSelectionActorName;           // 0x00C354B8
     static const float s_partyRangeSquared;                             // 0x00B0FC58
     void CreateBackpack();                                        // 0x006A29A0
     void CreateCoarseSelectionActor();                            // 0x006A1730

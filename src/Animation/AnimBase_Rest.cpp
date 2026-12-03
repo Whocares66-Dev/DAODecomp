@@ -1,4 +1,5 @@
 #include "Graphics/ISceneInstance.h"
+#include "Math/Vector3f.h"
 #include "AnimBase.h"
 #include "AnimBaseVFX.h"
 #include "Animation/KeyedEntryList.h"
@@ -72,7 +73,7 @@ extern const unsigned int DAT_00AF046C;
 
 static __forceinline const Vector3 &GetZeroVector()
 {
-    __pragma(inline_depth(0)) const Vector3 &z = Vector3::Zero();
+    __pragma(inline_depth(0)) const Vector3 &z = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
     __pragma(inline_depth(255)) return z;
 }
 

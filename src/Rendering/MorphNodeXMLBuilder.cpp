@@ -20,7 +20,6 @@ template <> inline ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *
 template __declspec(noinline) void std::vector<GraphicsStructures::StreamDataXMLBuilder *>::_Tidy() throw();
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
-extern GraphicsStructures::StreamDataXMLBuilder *DAT_00c32358;
 extern ECBase::ECString g_morphNameAttribute;
 
 static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
@@ -28,7 +27,7 @@ static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
 {
     if (i < arr.InlineSize())
         return &arr.CheckedAt(i);
-    return &DAT_00c32358;
+    return &arr.s_default;
 }
 
 // From

@@ -179,3 +179,6 @@ void Renderer::FrameBufferFilter::AddInstruction(FrameBufferInstruction *instruc
     if (instruction->enabled)
         instructions.push_back(instruction);
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

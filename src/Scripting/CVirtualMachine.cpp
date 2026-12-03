@@ -615,11 +615,11 @@ void CVirtualMachine::DeleteScript(CVirtualMachineScript *script)
             << 8) +                                                                                                    \
            (((const char *)(p))[(o) + 3] & 0xff)))
 #define ReadBE16(p, o) ((short)(((unsigned short)(p)[o] << 8) ^ (unsigned short)(p)[(o) + 1]))
-template <> inline __declspec(noinline) void std::vector<unsigned char>::resize(size_type count)
+template <> inline __declspec(noinline) void std::vector<char>::resize(size_type count)
 {
     resize(count, value_type());
 }
-template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned char>::ReserveIfAboveSize(unsigned int count)
+template <> inline __declspec(noinline) void ECBase::ECDynArray<char>::ReserveIfAboveSize(unsigned int count)
 {
     if (count > this->size())
         this->reserve(count);
@@ -741,9 +741,9 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
                 int i = 0;
                 for (; i < len; i++)
                 {
-                    *(unsigned char *)stringScratch.At(i) = codeBytes[*pc + 4 + i];
+                    *(char *)stringScratch.At(i) = codeBytes[*pc + 4 + i];
                 }
-                *(unsigned char *)stringScratch.At(len) = 0;
+                *(char *)stringScratch.At(len) = 0;
                 ECBase::ECString str((const char *)stringScratch.At(0));
                 int ok;
                 if (subtype == Scripting::ScriptType::String)

@@ -9,6 +9,7 @@
 #include "AttackRecordList.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector3.h"
+#include "Math/Vector3f.h"
 #include "Math/Vector4f.h"
 #include <vector>
 #include <stddef.h>
@@ -79,7 +80,7 @@ class CProjectile : public CCObject
     void Arrive(void *position);             // 0x007E90B0
     void UpdateFlying(float step);           // 0x007E9170
 
-    static Vector3 s_gravity; // 0x00C11840
+    static Vector3f s_gravity; // 0x00C11840 (16-aligned)
 
     bool launched;      // +0x440 0x007E83C7
     bool stuckInTarget; // +0x441 0x007E7CC6

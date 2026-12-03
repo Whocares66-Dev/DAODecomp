@@ -61,7 +61,7 @@ class SceneCamera : public Graphics::ICamera
     Graphics::ISceneInstance *scene;        // +0x28 own, 2 files; also: void* scene (own, 1 files)
     unsigned char ownsScene;                // +0x2C own, 2 files; also: bool ownsScene (own, 1 files)
     char pad_002D[0x3];                     // +0x2D unproven
-    Vector3f vec120;                        // +0x30: built from Vector3::Zero() x,y,z only (0x00537A00),
-                                            // stored whole by SetVec120 0x00537B80
+    Vector3f vec120; // +0x30: built from reinterpret_cast<const Vector3 &>(Vector3f::Zero()) x,y,z only (0x00537A00),
+                     // stored whole by SetVec120 0x00537B80
 };
 } // namespace GraphicsStructures

@@ -1856,7 +1856,8 @@ void CCCreature::CreateCoarseSelectionActor()
                         {
                             float radius = appearance->radius;
                             Physics::RigidBodyPrototype *rb = Physics::MakeCapsuleBody(
-                                radius, GetHeight(false), (float *)&Vector3::Zero(), Math::VectorUA4f(true));
+                                radius, GetHeight(false), (float *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero()),
+                                Math::VectorUA4f(true));
                             float h2 = GetHeight(false);
                             __declspec(align(16)) Math::Vector4f offset(0.0f, 0.0f, h2);
                             _mm_store_ps(&rb->position.x, _mm_add_ps(position.v, *(__m128 *)&offset));
@@ -1898,7 +1899,6 @@ void CCCreature::CreateCoarseSelectionActor()
 // FUNCTION: 0x006A19E0
 Physics::PhysicsActor *CCCreature::FindCoarseSelectionActor()
 {
-    static const wchar_t s_coarseSelectionActorName[] = L"CoarseSelectionActor";
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
@@ -1916,7 +1916,7 @@ Physics::PhysicsActor *CCCreature::FindCoarseSelectionActor()
                     if (physicsObject != 0)
                     {
                         return static_cast<Physics::PhysicsActor *>(physicsObject->FindActorByName(
-                            *reinterpret_cast<const ECBase::ECString *>(s_coarseSelectionActorName)));
+                            s_coarseSelectionActorName));
                     }
                 }
             }
@@ -7512,7 +7512,7 @@ bool CCCreature::ReapplyGoreThreshold(CAppearance *app)
                 if (weapon != 0)
                 {
                     ECBase::ECDynArray<Graphics::IRenderableNode *> nodes(0);
-                    weapon->GetNodesOfKind(1, reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&nodes));
+                    weapon->GetNodesOfKind(1, &nodes);
                     int count = (int)nodes.InlineSize();
                     for (int i = 0; i < count; ++i)
                     {
@@ -9899,7 +9899,7 @@ int CCCreature::GetSummonEffectObject()
         m.arg = 0x3f1;
         m.flag = 0;
         matchers.PushBack(&m);
-        ECBase::ECDynArray<void *> found(0);
+        ECBase::ECDynArray<CGameEffect *> found(0);
         EffectList *list = vf04();
         if (list != 0)
         {
@@ -9908,7 +9908,7 @@ int CCCreature::GetSummonEffectObject()
         int count = found.InlineSize();
         if (count == 1)
         {
-            result = static_cast<CGameEffect *>(found[0])->GetObject(0);
+            result = found[0]->GetObject(0);
         }
     }
     return result;
@@ -11360,7 +11360,7 @@ void CCCreature::OnItemEquipped(CCItem *item, int slot)
 static __forceinline void ApplyModelGoreToNodes(Graphics::IBaseObject *object, float *goreLevel, int &count)
 {
     ECBase::ECDynArray<Graphics::IRenderableNode *> nodes(0);
-    object->GetNodesOfKind(1, reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&nodes));
+    object->GetNodesOfKind(1, &nodes);
     count = (int)nodes.InlineSize();
     for (int i = 0; i < count; ++i)
     {
@@ -12004,6 +12004,7 @@ void SwitchWeaponSetMessage::vf28(int)
 {
 }
 ECBase::ECString CCCreature::s_tintMaskColoursParamName(L"mml_vTintMaskColours");
+ECBase::ECString CCCreature::s_coarseSelectionActorName(L"CoarseSelectionActor");
 ECBase::ECDynArray<unsigned int> CCCreature::s_pendingCorpseIds(0);
 
 #include "Journal.h"
@@ -12054,3 +12055,6 @@ void CCCreature::SetPlotGiver(bool flag)
 
 int CCCreature::s_corpseFadeMs = 2000;
 int CCCreature::s_corpseDecayStepMs = 1500;
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

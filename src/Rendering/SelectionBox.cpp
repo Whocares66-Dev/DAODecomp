@@ -141,12 +141,12 @@ class MaterialInstance
   public:
     virtual void vfunc0();
     virtual void vfunc1();
-    virtual void Draw(void *batch, void *viewState);
+    virtual void Draw(void *batch, void *viewState, int count);
 };
 
 namespace Renderer
 {
-void *__stdcall GetViewState(int);
+void *GetViewState();
 }
 
 namespace GraphicsStructures
@@ -229,8 +229,8 @@ void GraphicsStructures::SelectionBox::Execute()
     *(VertexBlock *)locked = *(VertexBlock *)this->vertices;
     dev->UnlockVB(this->vertexBuffer);
     void **vt = *(void ***)this->materialInstance;
-    void *view = Renderer::GetViewState(1);
-    ((void(__thiscall *)(void *, void *, void *))vt[2])(this->materialInstance, this->drawBatch, view);
+    ((void(__thiscall *)(void *, void *, void *, int))vt[2])(this->materialInstance, this->drawBatch,
+                                                             Renderer::GetViewState(), 1);
 }
 
 // From

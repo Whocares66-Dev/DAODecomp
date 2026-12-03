@@ -87,30 +87,12 @@ void GraphicsStructures::ObjectAttachDependency::SetTarget(void *target)
 
 #include "Math/Vector4f.h"
 
-// These references share the guard and vector used by Math::Vector4f::UnitW().
-// Math::Vector4f::UnitW's guarded (0, 0, 0, 1) as this unit builds it inline (guard 0x00C1EF00).
-unsigned int DAT_00C1EF00;
-Math::Vector4f DAT_00C1EEF0;
-
-static __forceinline const Math::Vector4f &AttachmentUnitW()
-{
-    if (!(DAT_00C1EF00 & 1))
-    {
-        DAT_00C1EF00 |= 1;
-        DAT_00C1EEF0.x = 0.0f;
-        DAT_00C1EEF0.y = 0.0f;
-        DAT_00C1EEF0.z = 0.0f;
-        DAT_00C1EEF0.w = 1.0f;
-    }
-    return DAT_00C1EEF0;
-}
-
 // From src/Rendering/0x00542DD0_GraphicsStructures_ObjectAttachDependency_ObjectAttachDependency.cpp
 // FUNCTION: 0x00542DD0
 GraphicsStructures::ObjectAttachDependency::ObjectAttachDependency(Object *childObject)
 {
     follower = childObject;
-    const Math::Vector4f &t = AttachmentUnitW();
+    const Math::Vector4f &t = *Math::Vector4f::UnitW();
     offsetTranslation[0] = t.x;
     offsetTranslation[1] = t.y;
     offsetTranslation[2] = t.z;

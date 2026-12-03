@@ -18,7 +18,7 @@ class ISceneSubManager
     virtual void BeginUpdate(void *unused1, void *unused2);
     virtual void WaitForUpdate();
     virtual void AddObject(void *object) = 0;
-    virtual void vf18();
+    virtual void vf18(int);
     virtual void RemoveObject(void *object) = 0;
     virtual void OnObjectEvent(void *object, int kind) = 0;
     struct Data

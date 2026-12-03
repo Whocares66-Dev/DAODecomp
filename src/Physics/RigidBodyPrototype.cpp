@@ -1,4 +1,5 @@
 #include "Physics/RigidBodyPrototype.h"
+#include "Math/Vector3f.h"
 #include "Physics/ShapePrototype.h"
 #include "Physics/JointPrototype.h"
 template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
@@ -40,8 +41,8 @@ void Physics::RigidBodyPrototype::GetMemoryFootprint(int *sizeOut, int *extraOut
 // From src/Physics/0x0081BFA0_Physics_RigidBodyPrototype_RigidBodyPrototype.cpp
 // FUNCTION: 0x0081BFA0
 Physics::RigidBodyPrototype::RigidBodyPrototype()
-    : position(Vector3::Zero()), bodyType(-1), collisionResponseEnabled(true), density(10.0f), volume(0.0f),
-      collisionGroup(0)
+    : position(reinterpret_cast<const Vector3 &>(Vector3f::Zero())), bodyType(-1), collisionResponseEnabled(true),
+      density(10.0f), volume(0.0f), collisionGroup(0)
 {
 }
 
@@ -96,3 +97,6 @@ const ECBase::ECString &Physics::RigidBodyPrototype::GetName() const
 {
     return name;
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

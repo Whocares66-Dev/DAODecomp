@@ -166,3 +166,42 @@ Graphics::IRenderableNode *GraphicsStructures::ObjectNodeEmitterGroup::vf2C()
 {
     return this;
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"
+
+// Overrides with the same code as a sibling class's (the linker folded each pair).
+namespace GraphicsStructures
+{
+using namespace Graphics;
+IRenderable *GraphicsStructures::ObjectNodeEmitterGroup::GetOwnerRenderable()
+{
+    return owner;
+}
+
+Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitterGroup::GetOwnerObject()
+{
+    return owner;
+}
+
+float *GraphicsStructures::ObjectNodeEmitterGroup::GetWorldMatrix()
+{
+    return reinterpret_cast<float *>(&worldMatrix);
+}
+
+void *GraphicsStructures::ObjectNodeEmitterGroup::GetMaterialInstance()
+{
+    return materialInstance;
+}
+
+float *GraphicsStructures::ObjectNodeEmitterGroup::GetModelWorldMatrix()
+{
+    return reinterpret_cast<float *>(&objectWorldMatrix);
+}
+
+void *GraphicsStructures::ObjectNodeEmitterGroup::GetName()
+{
+    return ObjectNode::GetName();
+}
+
+} // namespace GraphicsStructures

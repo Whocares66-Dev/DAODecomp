@@ -17,6 +17,10 @@ program.
    for byte with `DAOrigins.exe`. Missing callees stay opaque (`/FORCE:MULTIPLE /FORCE:UNRESOLVED`): the image is a
    measurement, not a program.
 
+Before linking, `measure_link.py` checks every object against its unit's content hash (`build_objs.plan`: flags,
+source, project headers, checker) and rebuilds the stale ones; a unit that stays stale (a failed compile) stops the
+link. `--allow-stale` measures the objects as they are and says so in the summary line and `summary.json`.
+
 Reported classes: identical, equivalent (registered NONMATCHING), differs, unresolved symbols, duplicate symbols, name
 splits, unproven references, type mismatches.
 
@@ -32,8 +36,10 @@ and reports, in `build/link/plain/name_splits.json` and as `name_splits N` in th
 
 - **several names** for one address. Allowed only on evidence: code the linker folded (`/OPT:ICF`: each name is the
   address library's name there or one `folds.csv` lists for it, template arguments aside; or the library names it
-  `Stub::`; or the exe's vftables use it in several slots; or our definitions of all the names are identical as the
-  linker compares them: bytes and relocation targets), pooled read-only constants (`??_C@` string literals, `__real@`,
+  `Stub::`; or the exe's vftables use it in several slots; or the names are instances of one template, each defined by
+  us; or our definitions of all the names are identical as the linker compares them: bytes and relocation targets)
+  (the template-instance rule is safe only because the custom exe build keeps bodies that are not identical apart:
+  `tools/link/exefill.py`'s same_body rule binds a reference to one instance only when its body is the exe's), pooled read-only constants (`??_C@` string literals, `__real@`,
   `__xmm@`, `$SG`, identical vbtables `??_8`) and a function's exception tables. Never two declarations of one function
   (the same qualified name with other parameter, return or access decoration), never a writable variable (`.data`,
   `.bss`, `.tls`);
@@ -46,10 +52,17 @@ The same tool checks the bindings themselves (one wrong address needs no split):
 
 - **unproven_refs**: names our objects reference that no object or library defines (the custom exe resolves them to
   exe addresses), bound without proof: by the address library's name only, a parameter-shape guess, or a placeholder
-  name. A name is proven when some object's matched function relocates to it (daocheck's learned bindings);
+  name. A name is proven when some object's matched function relocates to it (daocheck's learned bindings), or when
+  it fills a slot of a vftable or other initialized data of ours that matched code binds to an exe address and the exe
+  holds the same address in that slot;
 - **type_mismatches**: bindings wrong by construction: a function name bound to data, a data name bound to code, or a
   declaration that pops another number of argument bytes than the exe function's `ret N` (`_f@N`, `__thiscall` and
   `__stdcall` parameter bytes, `__cdecl` 0; a `static` member declared `__thiscall` takes its first argument in ecx).
+
+Rows whose cause cannot be fixed in our source (a vendor SDK header revision that differs from the exe's, documented
+in `BUILD.md`) are listed in `dev/name-splits-exceptions.tsv` (address, decorated name, kind, reason, evidence): they
+are left out of the gated counts and printed separately on every run; the list may only shrink (its length is part
+of the baseline).
 
 `lint.py --strict` fails when any of the three counts exceeds `dev/name-splits-baseline.json`; `python
 tools/link/name_splits.py --check` does the same alone, `--update` lowers the baseline after a fix (it refuses a higher

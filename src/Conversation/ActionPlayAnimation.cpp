@@ -53,7 +53,7 @@ static __forceinline void Sample(Math::Vector4f &delta, float *const &yaw, float
 #include "EC/Cutscene/Actor/ActionPlayAnimation.h"
 #include "Graphics/IBaseObject.h"
 #include "Quaternion.h"
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 #include <intrin.h>
 #include "CutscenePlayer.h"
 #include "Animation/AnimationTree.h"
@@ -188,11 +188,11 @@ static __forceinline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const C
         clips.push_back(record);
 }
 
-// The emitter times are read as an ECStaticArray<double> (its s_default
+// The emitter times are read as a FixedArray<double> (its s_default
 // 0x00C38E78 past the end).
 static __forceinline double &EmitterTime(FixedArray<double> &times, unsigned int i)
 {
-    return reinterpret_cast<ECBase::ECStaticArray<double> &>(times).At(i);
+    return times[i];
 }
 
 extern const unsigned int DAT_00AF046C;
@@ -221,3 +221,6 @@ static __forceinline void Assign(Gff4::StructReader &item, const Gff4::StructRea
 
 // The string array's destructor (a jump to Clear), emitted out of line.
 // FUNCTION: 0x007CEFB0 WStringArray::~WStringArray
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

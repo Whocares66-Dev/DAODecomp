@@ -354,7 +354,7 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
 {
     if (!shape)
     {
-        const Vector3 &z = Vector3::Zero();
+        const Vector3 &z = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
         out->x = z.x;
         out->y = z.y;
         out->z = z.z;
@@ -394,7 +394,7 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
         *(__m128 *)out = _mm_add_ps(*(__m128 *)&center, *(__m128 *)tmp);
         return out;
     }
-    const Vector3 &z = Vector3::Zero();
+    const Vector3 &z = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
     out->x = z.x;
     out->y = z.y;
     out->z = z.z;

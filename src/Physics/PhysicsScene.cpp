@@ -2704,3 +2704,6 @@ Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16> Physics::
     s_nxUnknown16VariableSetPool(30);
 
 // FUNCTION: 0x00539F50 std::vector<Math::CollisionOutputParameter>::push_back
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"
