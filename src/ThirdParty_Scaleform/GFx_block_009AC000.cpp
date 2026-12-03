@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GArray.h"
 #include "gfx/GMemory.h"
 #include <windows.h>
@@ -235,7 +236,6 @@ struct UnknownAt0
 };
 int FUN_009AF3F0(UnknownAt0 *, int, int);
 
-
 // From src/ThirdParty_Scaleform/0x009AE730_FUN_009AE730.cpp
 // FUNCTION: 0x009AE730
 bool __fastcall FUN_009AE730(Object *self)
@@ -250,37 +250,6 @@ bool __fastcall FUN_009AE730(Object *self)
             value.number = 0.0;
         }
         return (*self->unk14)->FUN_0094E080(9999) && value.number == 2.0;
-    }
-    return false;
-}
-
-// From src/ThirdParty_Scaleform/0x009AE7E0_FUN_009AE7E0.cpp
-// FUNCTION: 0x009AE7E0
-bool Widget::FUN_009AE7E0(const Blob44 &b)
-{
-    if (*unk14 != 0)
-        (*unk14)->FUN_0094D8A0(b);
-    if (FUN_009AE730())
-    {
-        Apply(b);
-        return true;
-    }
-    return false;
-}
-
-// From src/ThirdParty_Scaleform/0x009AE820_FUN_009AE820.cpp
-// FUNCTION: 0x009AE820
-bool Obj::FUN_009AE820(unsigned *out)
-{
-    if (FUN_009AE730())
-    {
-        v60(out);
-        return true;
-    }
-    if (*unk14)
-    {
-        (*unk14)->Copy(out);
-        return true;
     }
     return false;
 }
