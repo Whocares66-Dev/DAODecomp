@@ -558,3 +558,54 @@ class ScaleformOwner
 
 // Inserts a hashed entry, moving the displaced entry and fixing its chain when
 // the home slot is occupied.
+
+// Handles the button properties: scale9Grid and hitTestDisable.
+// FUNCTION: 0x00970A70
+bool GFxButtonCharacter::SetStandardMember(StandardMember member, const GASValue &val, bool opcode)
+{
+    if (GFxASCharacter::SetStandardMember(member, val, opcode))
+        return true;
+
+    switch (member)
+    {
+    case M_scale9Grid:
+        if (GetASEnvironment()->GetVersion() >= 8)
+        {
+            GASEnvironment *env = GetASEnvironment();
+            GASObject *obj = val.ToObject(env);
+            if (obj && obj->GetObjectType() == Object_Rectangle)
+            {
+                GASRectangleObject *rect = static_cast<GASRectangleObject *>(obj);
+                GASRect r;
+                rect->GetProperties(env, r);
+                GFxScale9Grid grid;
+                grid.x = PixelsToTwips(Float(r.Left));
+                grid.y = PixelsToTwips(Float(r.Top));
+                grid.w = PixelsToTwips(Float(r.Right - r.Left));
+                grid.h = PixelsToTwips(Float(r.Bottom - r.Top));
+                SetScale9Grid(&grid);
+            }
+            else
+            {
+                const bool changed = pScale9Grid != 0;
+                GFxScale9Grid::operator delete(pScale9Grid);
+                SetScale9GridExists(false);
+                pScale9Grid = 0;
+                GetMovieRoot()->SetDirtyFlag();
+                if (changed)
+                    PropagateScale9GridExists();
+            }
+            return true;
+        }
+        break;
+
+    case M_hitTestDisable:
+        if (GetASEnvironment()->CheckExtensions())
+        {
+            SetHitTestDisableFlag(val.ToBool(GetASEnvironment()));
+            return true;
+        }
+        break;
+    }
+    return false;
+}

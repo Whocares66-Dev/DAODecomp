@@ -245,6 +245,33 @@ GASString GFxMovieRoot::CreateNewInstanceName()
     return pGlobalContext->CreateString(name);
 }
 
+/// Builds a movie definition around one image so it can be shown like a
+// loaded movie; makes its own load states when none are passed.
+// FUNCTION: 0x0094E140
+GFxMovieDefImpl *GFxMovieRoot::CreateImageMovieDef(GFxImageResource *pimageResource, bool bilinear, const char *purl,
+                                                   GFxLoadStates *pls)
+{
+    GFxMovieDefImpl *pdefImpl = 0;
+    GPtr<GFxLoadStates> plsRef;
+    if (!pls)
+    {
+        plsRef = *new GFxLoadStates(pLevel0Def->pLoaderImpl, pSharedState);
+        pls = plsRef;
+    }
+    if (pimageResource)
+    {
+        GFxResourceKey key = GFxMovieDataDef::CreateMovieFileKey(purl, 0, 0, 0, 0);
+        GPtr<GFxMovieDataDef> pdataDef = *new GFxMovieDataDef(key, GFxMovieDataDef::MT_Image, purl);
+        if (!pdataDef)
+            return pdefImpl;
+        pdataDef->InitImageFileMovieDef(0, pimageResource, bilinear);
+        pls->SetRelativePathForDataDef(pdataDef);
+        pdefImpl = new GFxMovieDefImpl(pdataDef, pls->GetBindStates(), pls->pLoaderImpl, 0,
+                                       pSharedState->GetDelegate(), true);
+    }
+    return pdefImpl;
+}
+
 // FUNCTION: 0x0094E4C0
 bool GFxMovieRoot::GetLevel0Path(GFxString *path) const
 {
@@ -3099,3 +3126,17 @@ template <> inline __declspec(noinline) void GFxEventHandlerSet::check_expand()
 // From src/ThirdParty_Scaleform/0x0097F170_FUN_0097F170.cpp
 // FUNCTION: 0x0097F170 std::ghash_set::add
 template void GFxEventHandlerSet::add<GFxEventHandlerNode>(const GFxEventHandlerNode &, size_t);
+
+// Registers the object or character and the function Invoke calls for an alias name.
+// FUNCTION: 0x0095B880
+void GFxMovieRoot::AddInvokeAlias(const GASString &alias, GFxCharacterHandle *pthisChar, GASObject *pthisObj,
+                                  const GASFunctionRef &func)
+{
+    if (!pInvokeAliases)
+        pInvokeAliases = new GASStringHash<InvokeAliasInfo>;
+    InvokeAliasInfo info;
+    info.ThisObject = pthisObj;
+    info.ThisChar = pthisChar;
+    info.Function = func;
+    pInvokeAliases->add(alias, info);
+}
