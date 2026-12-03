@@ -209,7 +209,7 @@ void __cdecl FUN_0042C2B0(void *arg, FeslHandler *object)
 // FUNCTION: 0x0042C2C0
 void __cdecl FUN_0042C2C0(void *value, void *userData)
 {
-    static_cast<Fesl::SystemService *>(userData)->FUN_004274A0(static_cast<Fesl::TxnPacket *>(value));
+    static_cast<Fesl::SystemService *>(userData)->HandleMemCheck(static_cast<Fesl::TxnPacket *>(value));
 }
 
 // From src/ThirdParty_Fesl/0x0042D310_ServiceHubImpl_Idle.cpp

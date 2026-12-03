@@ -29,7 +29,7 @@ static __forceinline bool IsUserId(__int64 id, const UserInfo *user)
 // From src/ThirdParty_Fesl/0x00436F30_FUN_00436F30.cpp
 // Checks the current state and compares the stored identifier.
 // FUNCTION: 0x00436F30
-bool FeslUnknown_00436F30::IsOffline()
+bool AchievementGrant::IsOffline()
 {
     return FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4) &&
            IsUserId(owner.id, static_cast<UserInfo *>(

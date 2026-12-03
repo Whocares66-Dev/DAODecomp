@@ -15,9 +15,9 @@
 #include "Fesl/TxnPacket.h"
 #include "Fesl/UserManagerImpl.h"
 
-template <> void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::DoClear();
-template <> void eastl::ListBase<Fesl::FeslUnknown_004371B0, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<Fesl::FeslDateTime, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<eastl::string, eastl::allocator>::DoClear();
 template <>
@@ -86,16 +86,16 @@ template GroupEntry *eastl::copy_backward_impl<false, std::random_access_iterato
 Fesl::UserInfoImpl &Fesl::UserInfoImpl::operator=(const UserInfoImpl &source)
 {
     for (int i = 0; i < 128; ++i)
-        unk04[i] = source.unk04[i];
-    unk88 = source.unk88;
-    unk90 = source.unk90;
-    unk94 = source.unk94;
-    unk98 = source.unk98;
+        name[i] = source.name[i];
+    userId = source.userId;
+    sessionIdLow = source.sessionIdLow;
+    sessionIdHigh = source.sessionIdHigh;
+    sequenceId = source.sequenceId;
     for (int j = 0; j < 12; ++j)
-        unk9C[j] = source.unk9C[j];
-    unk9C[12] = source.unk9C[12];
-    unkB0 = source.unkB0;
-    unkB8 = source.unkB8;
+        flags[j] = source.flags[j];
+    flags[12] = source.flags[12];
+    externalId = source.externalId;
+    hasExternalId = source.hasExternalId;
     *reinterpret_cast<Copy36 *>(data) = *reinterpret_cast<const Copy36 *>(source.data);
     active = source.active;
     return *this;

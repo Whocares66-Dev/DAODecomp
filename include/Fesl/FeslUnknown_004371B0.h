@@ -53,14 +53,14 @@ class AchievementAwardBase
 };
 
 // 0x00439480 copies the award and its history, and 0x004392B0 destroys them.
-class FeslUnknown_004371B0 : public AchievementAwardBase
+class AchievementAward : public AchievementAwardBase
 {
   public:
-    virtual ~FeslUnknown_004371B0(); // 0x004392B0
-    FeslUnknown_004371B0();
+    virtual ~AchievementAward(); // 0x004392B0
+    AchievementAward();
     void SetIndex(int i); // 0x0043A470
     // Compiler-generated copy constructor is at 0x00439480.
-    FeslUnknown_004371B0 &operator=(const FeslUnknown_004371B0 &); // 0x00439EF0
+    AchievementAward &operator=(const AchievementAward &); // 0x00439EF0
     virtual const char *GetName() const;
     virtual int vf08();
     virtual int vf0C();
@@ -88,6 +88,6 @@ class FeslUnknown_004371B0 : public AchievementAwardBase
     int index;
     AwardHistoryList history;
 };
-typedef char AwardIndex[offsetof(FeslUnknown_004371B0, index) == 0x78 ? 1 : -1];
-typedef char AwardSize[sizeof(FeslUnknown_004371B0) == 0x90 ? 1 : -1];
+typedef char AwardIndex[offsetof(AchievementAward, index) == 0x78 ? 1 : -1];
+typedef char AwardSize[sizeof(AchievementAward) == 0x90 ? 1 : -1];
 } // namespace Fesl

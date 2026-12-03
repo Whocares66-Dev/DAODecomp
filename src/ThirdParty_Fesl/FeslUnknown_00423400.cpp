@@ -54,7 +54,7 @@ static bool FUN_004232B0(TxnPacket *owner, const char *prefix, volatile FeslStat
 }
 
 // FUNCTION: 0x004233C0
-StatsReader *StatsReader::FUN_004233C0(TxnPacket *fields)
+StatsReader *StatsReader::Attach(TxnPacket *fields)
 {
     owner = fields;
     index = 0;

@@ -36,8 +36,7 @@ void Fesl::AchievementGroup::FUN_00439160(Fesl::TxnPacket *owner, int unused)
             do
             {
                 Fesl::AchievementHistoryEntry dest(&record);
-                Fesl::FeslUnknown_00436F30 *entry =
-                    static_cast<Fesl::FeslUnknown_00436F30 *>(awards.Find(record.text10));
+                Fesl::AchievementGrant *entry = static_cast<Fesl::AchievementGrant *>(awards.Find(record.text10));
                 FeslU03Node *head = reinterpret_cast<FeslU03Node *>(&entry->history.values);
                 FeslU03Node *node = (FeslU03Node *)((Fesl::ContainerAllocator *)((char *)head + 8))->Allocate(0x78, 0);
                 if (&node->value)

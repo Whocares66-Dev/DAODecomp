@@ -5,10 +5,10 @@
 
 namespace Fesl
 {
-template <class T> class FeslUnknown_004385C0 : public AwardResultMap<T>
+template <class T> class AwardResultMapImpl : public AwardResultMap<T>
 {
   public:
-    virtual ~FeslUnknown_004385C0()
+    virtual ~AwardResultMapImpl()
     {
     }
     typedef eastl::fixed_map<T *, int, 50> Map;
@@ -26,7 +26,7 @@ template <class T> class FeslUnknown_004385C0 : public AwardResultMap<T>
     {
         return errors.size();
     }
-    __forceinline FeslUnknown_004385C0()
+    __forceinline AwardResultMapImpl()
     {
     }
     Map errors;

@@ -49,10 +49,10 @@ class SystemService : public TxnService, public HubService, public ConnectionSta
     // ConnectionStateListener slot 1 (0x0042E9D0): once connected (state 3), says Hello.
     virtual void OnStateChange(int state, TransactorImpl *connection, int *error);
 
-    void FUN_00422740();                    // 0x00422740: fills the shared "fsys" command table once
-    void HandlePing(void *value);           // 0x00427090
-    void HandleGoodbye(void *value);        // 0x00427130
-    void FUN_004274A0(TxnPacket *response); // 0x004274A0 (MemCheck)
+    void FUN_00422740();                      // 0x00422740: fills the shared "fsys" command table once
+    void HandlePing(void *value);             // 0x00427090
+    void HandleGoodbye(void *value);          // 0x00427130
+    void HandleMemCheck(TxnPacket *response); // 0x004274A0 (MemCheck)
 
     bool unk10; // +0x10
     bool unk11; // +0x11 (set once the first MemCheck result was sent)

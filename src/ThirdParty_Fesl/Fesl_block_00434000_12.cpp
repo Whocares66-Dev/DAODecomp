@@ -17,7 +17,7 @@ using namespace Fesl;
 // From src/ThirdParty_Fesl/0x00437220_FUN_00437220.cpp
 // Builds and sends the award request when the service state is 4 or 5.
 // FUNCTION: 0x00437220
-void FeslUnknown_004371B0::vf20()
+void AchievementAward::vf20()
 {
     if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
     {

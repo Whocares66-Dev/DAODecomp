@@ -74,7 +74,7 @@ bool LockerManager::AcquireLockerUrl()
                 else
                 {
                     Fesl::TagBufferReader buf;
-                    buf.FUN_00421E00(download2928);
+                    buf.ReadUrl(download2928);
                     wname4 = buf.GetValue();
                     return true;
                 }

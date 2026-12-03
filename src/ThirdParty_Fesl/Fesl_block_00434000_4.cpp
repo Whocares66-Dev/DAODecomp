@@ -242,7 +242,7 @@ AwardHistoryEntry::AwardHistoryEntry(const AwardRecordSource &source) : a(0), b(
 
 // From src/ThirdParty_Fesl/0x00437560_FUN_00437560.cpp
 // FUNCTION: 0x00437560
-void Fesl::AchievementDefinition::FUN_00437560(const char *s)
+void Fesl::AchievementDefinition::SetDescription(const char *s)
 {
     copyAwardString(description, s);
 }

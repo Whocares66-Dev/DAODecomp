@@ -161,7 +161,7 @@ void ServiceRegistrar::RegisterCoreServices()
 }
 
 // FUNCTION: 0x00424260
-void ServiceRegistrar::FUN_00424260()
+void ServiceRegistrar::RegisterGameSummaryService()
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -174,7 +174,7 @@ void ServiceRegistrar::FUN_00424260()
 }
 
 // FUNCTION: 0x004242D0
-void ServiceRegistrar::FUN_004242D0()
+void ServiceRegistrar::RegisterRankingService()
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -187,7 +187,7 @@ void ServiceRegistrar::FUN_004242D0()
 }
 
 // FUNCTION: 0x00424340
-void ServiceRegistrar::FUN_00424340()
+void ServiceRegistrar::RegisterAchievementManager()
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -200,7 +200,7 @@ void ServiceRegistrar::FUN_00424340()
 }
 
 // FUNCTION: 0x004243B0
-void ServiceRegistrar::FUN_004243B0()
+void ServiceRegistrar::RegisterTelemetryManager()
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");

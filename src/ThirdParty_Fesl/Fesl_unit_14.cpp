@@ -37,7 +37,7 @@ Fesl::UserInfo *Fesl::UserManagerImpl::FUN_00443630(UserKey *value, __int64 id, 
     }
     entry = static_cast<UserRecordEntry *>(entries.SetAt(-1, 0));
 found:
-    entry->user.FUN_004255D0(name, static_cast<int>(id), static_cast<int>(static_cast<unsigned __int64>(id) >> 32));
+    entry->user.SetNameAndId(name, static_cast<int>(id), static_cast<int>(static_cast<unsigned __int64>(id) >> 32));
     {
         bool absent;
         {

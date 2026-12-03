@@ -14,7 +14,7 @@ extern Fesl::AchievementAwardList::Compare DAT_00BF1E08;
 int FUN_004373A0(Fesl::AchievementAwardBase *left, Fesl::AchievementAwardBase *right);
 namespace Fesl
 {
-bool __cdecl FUN_004395E0(FeslUnknown_004371B0 a, FeslUnknown_004371B0 b);
+bool __cdecl FUN_004395E0(AchievementAward a, AchievementAward b);
 }
 
 // The list collections' Count, Find and At: every collection's copy compiles to the same code and the exe keeps
@@ -22,11 +22,11 @@ bool __cdecl FUN_004395E0(FeslUnknown_004371B0 a, FeslUnknown_004371B0 b);
 namespace Fesl
 {
 // FUNCTION: 0x00438280
-FeslUnknown_00436F30 *FeslUnknown_0043AED0::Find(const char *name)
+AchievementGrant *AchievementGrantList::Find(const char *name)
 {
     if (!name || !*name)
         return 0;
-    for (eastl::list<FeslUnknown_00436F30>::iterator it = values.begin(); it != values.end(); ++it)
+    for (eastl::list<AchievementGrant>::iterator it = values.begin(); it != values.end(); ++it)
     {
         if (strcmp(name, it->GetName()) == 0)
             return &*it;
@@ -35,11 +35,11 @@ FeslUnknown_00436F30 *FeslUnknown_0043AED0::Find(const char *name)
 }
 
 // FUNCTION: 0x00438D40
-FeslUnknown_00436F30 *FeslUnknown_0043AED0::At(int index)
+AchievementGrant *AchievementGrantList::At(int index)
 {
     if (index >= 0 && (unsigned)index < values.size())
     {
-        eastl::list<FeslUnknown_00436F30>::iterator it = values.begin();
+        eastl::list<AchievementGrant>::iterator it = values.begin();
         if (index > 0)
         {
             int n = index;
@@ -53,16 +53,16 @@ FeslUnknown_00436F30 *FeslUnknown_0043AED0::At(int index)
 }
 
 // FUNCTION: 0x0043FB10
-unsigned FeslUnknown_0043AED0::Count() const
+unsigned AchievementGrantList::Count() const
 {
     return values.size();
 }
 
-FeslUnknown_004371B0 *AchievementAwardList::Find(const char *name)
+AchievementAward *AchievementAwardList::Find(const char *name)
 {
     if (!name || !*name)
         return 0;
-    for (eastl::list<FeslUnknown_004371B0>::iterator it = values.begin(); it != values.end(); ++it)
+    for (eastl::list<AchievementAward>::iterator it = values.begin(); it != values.end(); ++it)
     {
         if (strcmp(name, it->GetName()) == 0)
             return &*it;
@@ -70,11 +70,11 @@ FeslUnknown_004371B0 *AchievementAwardList::Find(const char *name)
     return 0;
 }
 
-FeslUnknown_004371B0 *AchievementAwardList::At(int index)
+AchievementAward *AchievementAwardList::At(int index)
 {
     if (index >= 0 && (unsigned)index < values.size())
     {
-        eastl::list<FeslUnknown_004371B0>::iterator it = values.begin();
+        eastl::list<AchievementAward>::iterator it = values.begin();
         if (index > 0)
         {
             int n = index;

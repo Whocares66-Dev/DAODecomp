@@ -20,11 +20,11 @@ class TxnPacket;
 class TelemetryManagerImpl : public ManagerBase, public IdleListener, public ConnectionLifecycleListener
 {
   public:
-    explicit TelemetryManagerImpl(::ServiceHubImpl *hub);            // 0x00428A90
-    virtual ~TelemetryManagerImpl();                                 // 0x0041E4B0, scalar deleting 0x004236A0
-    virtual int FUN_0041E560(int type, int value, const char *text); // 0x0041E560
-    virtual void FUN_0041E530(char enabled);                         // 0x0041E530
-    virtual int GetState() const                                     // folded to 0x0096BDF0
+    explicit TelemetryManagerImpl(::ServiceHubImpl *hub);           // 0x00428A90
+    virtual ~TelemetryManagerImpl();                                // 0x0041E4B0, scalar deleting 0x004236A0
+    virtual int SubmitEvent(int type, int value, const char *text); // 0x0041E560
+    virtual void SetEnabled(char enabled);                          // 0x0041E530
+    virtual int GetState() const                                    // folded to 0x0096BDF0
     {
         return state;
     }

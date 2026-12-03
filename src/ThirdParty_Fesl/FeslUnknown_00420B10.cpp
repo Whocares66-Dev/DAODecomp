@@ -13,33 +13,33 @@ namespace Fesl
 // FUNCTION: 0x00425580
 UserInfoImpl::~UserInfoImpl()
 {
-    unk04[0] = 0;
-    unk88 = 0;
-    unk90 = 0;
-    unk94 = 0;
-    unkB8 = 0;
+    name[0] = 0;
+    userId = 0;
+    sessionIdLow = 0;
+    sessionIdHigh = 0;
+    hasExternalId = 0;
     active = 0;
-    memset(unk9C, 0, sizeof(unk9C));
+    memset(flags, 0, sizeof(flags));
 }
 
 // FUNCTION: 0x00420B10
 void UserInfoImpl::SetSessionId(int first, int second)
 {
-    if (!(unk90 | unk94))
+    if (!(sessionIdLow | sessionIdHigh))
     {
-        unk90 = first;
-        unk94 = second;
+        sessionIdLow = first;
+        sessionIdHigh = second;
     }
 }
 
 // FUNCTION: 0x00420B40
 unsigned char UserInfoImpl::GetSessionId(unsigned int *out)
 {
-    if (out != 0 && unkB8 != 0)
+    if (out != 0 && hasExternalId != 0)
     {
-        memcpy(out, &unkB0, sizeof(unkB0));
+        memcpy(out, &externalId, sizeof(externalId));
     }
-    return unkB8;
+    return hasExternalId;
 }
 
 // FUNCTION: 0x00420B70
@@ -53,48 +53,48 @@ unsigned char UserInfoImpl::FUN_00420B70(unsigned *out)
 // FUNCTION: 0x00420BA0
 int UserInfoImpl::FUN_00420BA0(int index) const
 {
-    return 0 < unk9C[index];
+    return 0 < flags[index];
 }
 
 // FUNCTION: 0x00425500
 UserInfoImpl::UserInfoImpl()
 {
-    unk04[0] = 0;
-    unk88 = 0;
-    unk90 = 0;
-    unk94 = 0;
-    unkB8 = 0;
+    name[0] = 0;
+    userId = 0;
+    sessionIdLow = 0;
+    sessionIdHigh = 0;
+    hasExternalId = 0;
     active = 0;
-    memset(unk9C, 0, sizeof(unk9C));
-    unk98 = DAT_00C1DA0C;
+    memset(flags, 0, sizeof(flags));
+    sequenceId = DAT_00C1DA0C;
     DAT_00C1DA0C = DAT_00C1DA0C + 1;
 }
 
 // FUNCTION: 0x00425560
 unsigned __int64 UserInfoImpl::GetUnk88() const
 {
-    return unk88;
+    return userId;
 }
 
 // FUNCTION: 0x00425570
 unsigned __int64 UserInfoImpl::GetUnkB0() const
 {
-    return unkB0;
+    return externalId;
 }
 
 // FUNCTION: 0x004255D0
-void UserInfoImpl::FUN_004255D0(const char *source, int first, int second)
+void UserInfoImpl::SetNameAndId(const char *source, int first, int second)
 {
-    if (!unk04[0])
+    if (!name[0])
     {
         if (!source)
-            unk04[0] = 0;
+            name[0] = 0;
         else
-            strncpy(unk04, source, 0x80);
+            strncpy(name, source, 0x80);
     }
-    if (!unk88)
+    if (!userId)
     {
-        unsigned *pair = reinterpret_cast<unsigned *>(&unk88);
+        unsigned *pair = reinterpret_cast<unsigned *>(&userId);
         pair[0] = first;
         pair[1] = second;
     }
@@ -102,12 +102,12 @@ void UserInfoImpl::FUN_004255D0(const char *source, int first, int second)
 
 const char *UserInfoImpl::GetUnk04() const
 {
-    return unk04;
+    return name;
 }
 
 unsigned UserInfoImpl::GetUnkAC() const
 {
-    return static_cast<unsigned>(unk98);
+    return static_cast<unsigned>(sequenceId);
 }
 
 } // namespace Fesl

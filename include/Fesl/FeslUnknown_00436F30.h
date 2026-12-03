@@ -8,10 +8,10 @@ namespace Fesl
 {
 class TxnPacket;
 class AchievementDefinitionEntry;
-class FeslUnknown_00436F30 : public AchievementGrantBase
+class AchievementGrant : public AchievementGrantBase
 {
   public:
-    virtual ~FeslUnknown_00436F30();    // 0x00438FB0
+    virtual ~AchievementGrant();        // 0x00438FB0
     virtual const char *GetName() const // folded to 0x00A11390
     {
         return name;
@@ -38,10 +38,10 @@ class FeslUnknown_00436F30 : public AchievementGrantBase
     virtual void vf30(); // 0x0043F2E0
     virtual void vf34(); // 0x0043F5A0
     virtual void vf38();
-    FeslUnknown_00436F30();
+    AchievementGrant();
     // Implicit copy constructor is 0x00439DA0.
-    FeslUnknown_00436F30 &operator=(const FeslUnknown_00436F30 &); // 0x00439E70
-    bool IsOffline();                                              // 0x00436F30
+    AchievementGrant &operator=(const AchievementGrant &); // 0x00439E70
+    bool IsOffline();                                      // 0x00436F30
     // 0x0043E0C0: grants an offline award once (definition flag +0x74 set, count +0x64 still 0), or an error.
     int FUN_0043E0C0(AchievementDefinitionEntry *definition);
     void FUN_0043E110(TxnPacket *, int);                   // 0x0043E110
@@ -55,5 +55,5 @@ class FeslUnknown_00436F30 : public AchievementGrantBase
     FeslDateTime date;
     AchievementHistoryList history;
 };
-typedef char AwardDateOffset[offsetof(FeslUnknown_00436F30, date) == 0x58 ? 1 : -1];
+typedef char AwardDateOffset[offsetof(AchievementGrant, date) == 0x58 ? 1 : -1];
 } // namespace Fesl

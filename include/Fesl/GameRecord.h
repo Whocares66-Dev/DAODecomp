@@ -9,12 +9,12 @@ class TxnPacket;
 // OnlineFeatures::OnGameRecordCallback, 0x00487730).
 struct GameRecord
 {
-    GameRecord *FUN_004230A0(TxnPacket *fields); // 0x004230A0
+    GameRecord *Read(TxnPacket *fields); // 0x004230A0
 
-    TxnPacket *owner; // +0x00
-    char gameId[64];             // +0x04
-    char sessionId[64];          // +0x44
-    int state;                   // +0x84
+    TxnPacket *owner;   // +0x00
+    char gameId[64];    // +0x04
+    char sessionId[64]; // +0x44
+    int state;          // +0x84
 };
 
 } // namespace Fesl

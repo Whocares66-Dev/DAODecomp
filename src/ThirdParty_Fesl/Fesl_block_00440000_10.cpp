@@ -56,7 +56,7 @@ void Fesl::AchievementManagerImpl::FUN_00441B90(TxnPacket *input, int unused)
         firstService->GetAchievementDefinitionsByGroup(&fields, out, count, 0);
         TransactorImpl::DefinitionCallback callback = &AchievementManagerImpl::FUN_00441450;
         AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        reinterpret_cast<TransactorImpl *>(service->vf00())->FUN_00433700(&fields, this, callback, 0, 10000);
+        reinterpret_cast<TransactorImpl *>(service->vf00())->SendRequest(&fields, this, callback, 0, 10000);
         Allocator::GetInstance()->vf08_Free(out, 2);
     }
     else

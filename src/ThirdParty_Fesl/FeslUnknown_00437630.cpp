@@ -56,16 +56,16 @@ __forceinline Fesl::AttributedRecord::~AttributedRecord()
 {
 }
 
-template <> void eastl::ListBase<Fesl::FeslUnknown_004371B0, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::DoClear();
 
-typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> AwardResults;
+typedef Fesl::AwardResultMapImpl<Fesl::AchievementGrant> AwardResults;
 typedef AwardResults::Map ErrorMap;
 typedef ErrorMap::base_type ErrorMapBase;
 typedef ErrorMapBase::base_type ErrorTree;
 
 template <> ErrorTree::rbtree(const allocator_type &);
 template <> ErrorMap::fixed_map();
-template <> int &ErrorMapBase::operator[](Fesl::FeslUnknown_00436F30 *const &);
+template <> int &ErrorMapBase::operator[](Fesl::AchievementGrant *const &);
 template <> void ErrorTree::DoNukeSubtree(ErrorTree::node_type *);
 
 int FUN_0041E7B0(int type, int key, const char *text);
@@ -74,9 +74,9 @@ template <> inline ErrorMap::fixed_map() : base_type(fixed_allocator_type(mBuffe
 {
 }
 
-template <> void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear();
 
-typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_004371B0> IndexedAwardResults;
+typedef Fesl::AwardResultMapImpl<Fesl::AchievementAward> IndexedAwardResults;
 typedef IndexedAwardResults::Map IndexedAwardErrorMap;
 typedef IndexedAwardErrorMap::base_type::base_type IndexedAwardErrorTree;
 template <> IndexedAwardErrorMap::fixed_map();
@@ -103,14 +103,14 @@ __forceinline AchievementDefinitionEntry::AchievementDefinitionEntry()
     binary = false;
 }
 
-__forceinline FeslUnknown_004371B0::FeslUnknown_004371B0()
+__forceinline AchievementAward::AchievementAward()
 {
     name[0] = 0;
     text24[0] = 0;
     text44[0] = 0;
     index = -1;
 }
-static __forceinline void SetAwardIndex(FeslUnknown_004371B0 &award, int i)
+static __forceinline void SetAwardIndex(AchievementAward &award, int i)
 {
     AchievementGroupEntry *group = GetAchievementManager()->FindGroup(award.name);
     if (i >= 0 && i < group->entries.end() - group->entries.begin())
@@ -127,7 +127,7 @@ void AchievementManagerImpl::FUN_0043AF50(TxnPacket *response, int)
         AchievementDefinitionRecord achievement;
         while (reader.ReadNextDefinition(&achievement))
         {
-            FeslUnknown_004371B0 *award = ownedAwards.FindOwned(achievement.group, achievement.owner.id);
+            AchievementAward *award = ownedAwards.FindOwned(achievement.group, achievement.owner.id);
             if (award)
             {
                 AchievementGroupEntry *group = FindGroup(achievement.group);
@@ -144,7 +144,7 @@ void AchievementManagerImpl::FUN_0043AF50(TxnPacket *response, int)
             }
             else
             {
-                FeslUnknown_004371B0 item;
+                AchievementAward item;
                 AchievementGroupEntry *group = FindGroup(achievement.group);
                 if (group)
                 {
@@ -183,7 +183,7 @@ void AchievementManagerImpl::FUN_0043B6F0()
     {
         if (it->second.indexed == 1)
         {
-            FeslUnknown_004371B0 award;
+            AchievementAward award;
             const char *name = it->second.name;
             if (!name)
                 *award.name = 0;
@@ -192,7 +192,7 @@ void AchievementManagerImpl::FUN_0043B6F0()
             UserManagerImpl *users = static_cast<UserManagerImpl *>(DAT_00C1D9E4->GetManager5());
             UserInfo *user = static_cast<UserInfo *>(users->GetCurrentUser());
             award.owner = AchievementService::Owner(user->GetUnk88());
-            SetAwardIndex(award, award.FeslUnknown_004371B0::vf0C());
+            SetAwardIndex(award, award.AchievementAward::vf0C());
             awards.values.push_back(award);
         }
     }
@@ -254,7 +254,7 @@ static __forceinline AchievementDefinitionEntry *FindAward(AchievementManagerImp
 
 // Processes achievement results and notifies the registered callbacks.
 // FUNCTION: 0x0043D390
-void AchievementManagerImpl::FUN_0043D390(TxnPacket *response, FeslUnknown_0043AED0 *list)
+void AchievementManagerImpl::FUN_0043D390(TxnPacket *response, AchievementGrantList *list)
 {
     AwardResults results;
     if (!response->HasError())
@@ -268,7 +268,7 @@ void AchievementManagerImpl::FUN_0043D390(TxnPacket *response, FeslUnknown_0043A
             int error = 0;
             while (errors.ReadNext(name, sizeof(name), &error))
             {
-                FeslUnknown_00436F30 *award = list->Find(name);
+                AchievementGrant *award = list->Find(name);
                 int value = error;
                 results.errors[award] = value;
                 name[0] = 0;
@@ -280,7 +280,7 @@ void AchievementManagerImpl::FUN_0043D390(TxnPacket *response, FeslUnknown_0043A
         AchievementRecord achievement;
         while (reader.ReadNextAchievement(&achievement))
         {
-            FeslUnknown_00436F30 *award = list->Find(achievement.name);
+            AchievementGrant *award = list->Find(achievement.name);
             award->count = achievement.count;
             award->date = achievement.date;
             AchievementDefinitionEntry copy(*FindAward(*this, award->GetName(), award->vf08()));
@@ -309,7 +309,7 @@ void AchievementManagerImpl::FUN_0043D390(TxnPacket *response, FeslUnknown_0043A
         callbacks.Notify3(&AchievementManagerListener::OnAchievementListReceived, list, status, &results);
     }
 
-    list->~FeslUnknown_0043AED0();
+    list->~AchievementGrantList();
     Allocator::GetInstance()->vf08_Free(list, 2);
 }
 
@@ -326,7 +326,7 @@ static __forceinline AchievementDefinitionEntry *FindDefinition(GroupMap &groups
     return 0;
 }
 
-__forceinline FeslUnknown_00436F30::FeslUnknown_00436F30()
+__forceinline AchievementGrant::AchievementGrant()
 {
     key[0] = 0;
     name[0] = 0;
@@ -354,7 +354,7 @@ void *AchievementGroup::vf0C()
     for (eastl::vector_map<eastl::string, AchievementDefinitionEntry>::iterator it = definitions.entries.begin();
          it != definitions.entries.end();)
     {
-        FeslUnknown_00436F30 award;
+        AchievementGrant award;
         CopyName(award.key, it->second.name);
         CopyName(award.name, it->second.key);
         award.count = it->second.count;
@@ -417,13 +417,13 @@ void AchievementGroup::vf14()
 // FUNCTION: 0x0043E900
 void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owner, const char **names, unsigned count)
 {
-    FeslUnknown_0043AED0 *list =
-        static_cast<FeslUnknown_0043AED0 *>(Allocator::GetInstance()->vf07_Allocate(sizeof(FeslUnknown_0043AED0), 2));
+    AchievementGrantList *list =
+        static_cast<AchievementGrantList *>(Allocator::GetInstance()->vf07_Allocate(sizeof(AchievementGrantList), 2));
     if (list)
-        new (list) FeslUnknown_0043AED0;
+        new (list) AchievementGrantList;
     for (unsigned i = 0; i < count; ++i)
     {
-        FeslUnknown_00436F30 item;
+        AchievementGrant item;
         const char *key = names[i];
         GroupMap::iterator it = groups.begin(), end = groups.end();
         for (; it != end; ++it)
@@ -442,7 +442,7 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
     AwardResults results;
     for (int i = 0; i < static_cast<int>(list->Count()); ++i)
     {
-        FeslUnknown_00436F30 *selected = list->At(i);
+        AchievementGrant *selected = list->At(i);
         AchievementDefinitionEntry copy(*FindDefinition(groups, selected->GetName()));
         if (copy.binary)
         {
@@ -454,7 +454,7 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
             }
             else
             {
-                FeslUnknown_00436F30 *key = selected;
+                AchievementGrant *key = selected;
                 results.errors[key] = -712;
             }
         }
@@ -466,7 +466,7 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
     {
         FUN_0041E7B0('ACHI', 'EVNG', 0);
         GetAchievementManager()->lastStatus = 0;
-        typedef void (AchievementManagerListener::*Notify)(FeslUnknown_0043AED0 *, int, AwardResults *);
+        typedef void (AchievementManagerListener::*Notify)(AchievementGrantList *, int, AwardResults *);
         Notify notify = &AchievementManagerListener::OnAchievementListReceived;
         ++callbacks.dispatchDepth;
         void **end = callbacks.entries.last;
@@ -476,7 +476,7 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
         if (callbacks.extraEntry)
             (static_cast<AchievementManagerListener *>(callbacks.extraEntry)->*notify)(list, 0, &results);
         --callbacks.dispatchDepth;
-        list->~FeslUnknown_0043AED0();
+        list->~AchievementGrantList();
         Allocator::GetInstance()->vf08_Free(list, 2);
         return;
     }
@@ -485,7 +485,7 @@ void AchievementManagerImpl::PrimarySlot54(const AchievementService::Owner *owne
         TxnPacket request;
         static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
             ->SetAchievements(&request, owner, names, count, &client);
-        typedef void (AchievementManagerImpl::*Completion)(TxnPacket *, FeslUnknown_0043AED0 *);
+        typedef void (AchievementManagerImpl::*Completion)(TxnPacket *, AchievementGrantList *);
         Completion method = &AchievementManagerImpl::FUN_0043D390;
         AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
         TransactorImpl *dispatcher = reinterpret_cast<TransactorImpl *>(service->vf00());
@@ -536,13 +536,13 @@ template <class Method> static __forceinline ListenerList::Callback3 ListenerCal
 void AchievementManagerImpl::PrimarySlot58(const void *ownerPtr, const char **names, unsigned count)
 {
     const AchievementService::Owner *owner = static_cast<const AchievementService::Owner *>(ownerPtr);
-    FeslUnknown_0043AED0 *list =
-        static_cast<FeslUnknown_0043AED0 *>(Allocator::GetInstance()->vf07_Allocate(sizeof(FeslUnknown_0043AED0), 2));
+    AchievementGrantList *list =
+        static_cast<AchievementGrantList *>(Allocator::GetInstance()->vf07_Allocate(sizeof(AchievementGrantList), 2));
     if (list)
-        new (list) FeslUnknown_0043AED0;
+        new (list) AchievementGrantList;
     for (unsigned i = 0; i < count; ++i)
     {
-        FeslUnknown_00436F30 item;
+        AchievementGrant item;
         const char *key = names[i];
         GroupMap::iterator it = groups.begin(), end = groups.end();
         for (; it != end; ++it)
@@ -572,7 +572,7 @@ void AchievementManagerImpl::PrimarySlot58(const void *ownerPtr, const char **na
     TxnPacket request;
     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
         ->UnsetAchievements(&request, owner, names, count, &client);
-    typedef void (AchievementManagerImpl::*Completion)(TxnPacket *, FeslUnknown_0043AED0 *);
+    typedef void (AchievementManagerImpl::*Completion)(TxnPacket *, AchievementGrantList *);
     Completion method = &AchievementManagerImpl::FUN_0043C940;
     AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
     TransactorImpl *dispatcher = reinterpret_cast<TransactorImpl *>(service->vf00());
@@ -587,7 +587,7 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
         return;
     AchievementRecordReader cursor(input);
     ChangeRecord change;
-    FeslUnknown_0043AED0 added, removed;
+    AchievementGrantList added, removed;
     AchievementAwardList changed, deleted;
     AwardResults achievementResults;
     IndexedAwardResults awardResults;
@@ -602,7 +602,7 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
             if (found->awardIndex >= 0)
             {
                 AchievementGroupEntry *group = FindGroup(found->name);
-                FeslUnknown_004371B0 *award = static_cast<FeslUnknown_004371B0 *>(PrimarySlot34(group->name));
+                AchievementAward *award = static_cast<AchievementAward *>(PrimarySlot34(group->name));
                 if (add)
                 {
                     int index = award->vf0C() + 1;
@@ -626,7 +626,7 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
             else
             {
                 bool newValue = found->binary;
-                FeslUnknown_00436F30 *achievement = static_cast<FeslUnknown_00436F30 *>(PrimarySlot2C(found->key));
+                AchievementGrant *achievement = static_cast<AchievementGrant *>(PrimarySlot2C(found->key));
                 if (add)
                 {
                     int count = newValue ? 1 : achievement->vf18() + 1;
@@ -754,7 +754,7 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
         typedef void (AchievementManagerImpl::*ResponseCallback)(TxnPacket *, int);
         ResponseCallback callback = &AchievementManagerImpl::FUN_0043D0E0;
         service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        reinterpret_cast<TransactorImpl *>(service->vf00())->FUN_00433700(&request, this, callback, 0, 10000);
+        reinterpret_cast<TransactorImpl *>(service->vf00())->SendRequest(&request, this, callback, 0, 10000);
         Allocator::GetInstance()->vf08_Free(requestedNames, 2);
     }
     else
@@ -773,10 +773,10 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
 // The award history and attribute record tables (inlined above) emit their deleting destructors here too.
 // FUNCTION: 0x00438F80 Fesl::AchievementHistoryList::`scalar deleting destructor'
 // FUNCTION: 0x0043A4C0 Fesl::AttributedRecord::`scalar deleting destructor'
-// FUNCTION: 0x0043C0A0 Fesl::FeslUnknown_0043AED0::`scalar deleting destructor'
+// FUNCTION: 0x0043C0A0 Fesl::AchievementGrantList::`scalar deleting destructor'
 // FUNCTION: 0x0043CEF0 Fesl::AchievementGroupEntry::`scalar deleting destructor'
 // FUNCTION: 0x0043C0D0 Fesl::AchievementAwardList::`scalar deleting destructor'
-// FUNCTION: 0x00439480 Fesl::FeslUnknown_004371B0::FeslUnknown_004371B0
+// FUNCTION: 0x00439480 Fesl::AchievementAward::AchievementAward
 
 // FUNCTION: 0x004384C0 eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear
 template void eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear();

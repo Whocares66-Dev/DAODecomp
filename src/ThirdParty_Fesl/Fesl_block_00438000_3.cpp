@@ -117,7 +117,7 @@ bool AchievementGroupEntry::GetEntryAttribute(int index, const char *key, char *
 
 // Refreshes the award's count and returns it.
 // FUNCTION: 0x0043AEA0
-int FeslUnknown_00436F30::vf18()
+int AchievementGrant::vf18()
 {
     FUN_0043A0D0();
     return count;
@@ -125,7 +125,7 @@ int FeslUnknown_00436F30::vf18()
 
 // Refreshes the award's count and reports whether it has been granted.
 // FUNCTION: 0x0043AEB0
-bool FeslUnknown_00436F30::HasDate()
+bool AchievementGrant::HasDate()
 {
     FUN_0043A0D0();
     return 0 < count;
@@ -156,7 +156,7 @@ void *AchievementManagerImpl::PrimarySlot2C(const char *name)
         FUN_0043B390();
         return granted.Find(name);
     }
-    FeslUnknown_00436F30 *award = granted.Find(name);
+    AchievementGrant *award = granted.Find(name);
     if (!award)
     {
         FUN_0043B390();

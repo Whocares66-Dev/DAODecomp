@@ -93,9 +93,9 @@ void Fesl::AchievementManagerImpl::PrimarySlot3C(const void *owners, unsigned co
             ->GetOwnerAchievements(&fields, static_cast<const AchievementService::Owner *>(owners), count, names,
                                    nameCount, 0);
         reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
-            ->FUN_00433700(&fields, this,
-                           static_cast<TransactorImpl::DefinitionCallback>(&AchievementManagerCallbacks::FUN_0043BBD0),
-                           0, 10000);
+            ->SendRequest(&fields, this,
+                          static_cast<TransactorImpl::DefinitionCallback>(&AchievementManagerCallbacks::FUN_0043BBD0),
+                          0, 10000);
     }
 }
 

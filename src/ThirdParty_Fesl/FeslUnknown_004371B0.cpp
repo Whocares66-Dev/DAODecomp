@@ -18,7 +18,7 @@ static __forceinline TransactionCanceller *Transactions()
     AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
     return service ? reinterpret_cast<TransactionCanceller *>(service->vf00()) : 0;
 }
-__forceinline FeslUnknown_004371B0::~FeslUnknown_004371B0()
+__forceinline AchievementAward::~AchievementAward()
 {
     if (Transactions())
         Transactions()->CancelByOwner(this);
@@ -27,7 +27,7 @@ __forceinline AwardHistoryList::~AwardHistoryList()
 {
 }
 } // namespace Fesl
-typedef Fesl::FeslUnknown_004371B0 Award;
+typedef Fesl::AchievementAward Award;
 typedef eastl::list<Award>::iterator AwardIterator;
 typedef bool(__cdecl *AwardOrder)(Award, Award);
 
@@ -42,8 +42,8 @@ static __forceinline AchievementManagerImpl *GetAchievementManager()
     return static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
 }
 
-static __forceinline void Notify(void (AchievementManagerListener::*callback)(FeslUnknown_004371B0 *, int),
-                                 FeslUnknown_004371B0 *award, int result)
+static __forceinline void Notify(void (AchievementManagerListener::*callback)(AchievementAward *, int),
+                                 AchievementAward *award, int result)
 {
     AchievementManagerImpl *manager = GetAchievementManager();
     manager->callbacks.Notify2(callback, award, result);
@@ -56,7 +56,7 @@ static __forceinline bool IsOnline()
 
 // The number of award definitions in the award's group, -1 while offline.
 // FUNCTION: 0x0043A260
-int FeslUnknown_004371B0::vf08()
+int AchievementAward::vf08()
 {
     if (!IsOnline())
         return -1;
@@ -68,7 +68,7 @@ int FeslUnknown_004371B0::vf08()
 
 // The highest definition index with a positive count; cached in index.
 // FUNCTION: 0x0043A2D0
-int FeslUnknown_004371B0::vf0C()
+int AchievementAward::vf0C()
 {
     if (!IsOnline())
         return -1;
@@ -90,7 +90,7 @@ int FeslUnknown_004371B0::vf0C()
 
 // One attribute of the current definition.
 // FUNCTION: 0x0043A370
-bool FeslUnknown_004371B0::vf14(const char *key, char *out, unsigned size)
+bool AchievementAward::vf14(const char *key, char *out, unsigned size)
 {
     if (!IsOnline())
         return false;
@@ -107,7 +107,7 @@ bool FeslUnknown_004371B0::vf14(const char *key, char *out, unsigned size)
 
 // One attribute of the given definition.
 // FUNCTION: 0x0043A400
-bool FeslUnknown_004371B0::vf18(int i, const char *key, char *out, unsigned size)
+bool AchievementAward::vf18(int i, const char *key, char *out, unsigned size)
 {
     if (IsOnline())
     {
@@ -120,7 +120,7 @@ bool FeslUnknown_004371B0::vf18(int i, const char *key, char *out, unsigned size
 }
 
 // One attribute of the group (folded with FeslUnknown_00437050::vf10, 0x0043A200).
-bool FeslUnknown_004371B0::vf1C(const char *key, char *out, unsigned size)
+bool AchievementAward::vf1C(const char *key, char *out, unsigned size)
 {
     if (IsOnline())
     {
@@ -133,7 +133,7 @@ bool FeslUnknown_004371B0::vf1C(const char *key, char *out, unsigned size)
 
 // Empties the history.
 // FUNCTION: 0x00439330
-void FeslUnknown_004371B0::vf34()
+void AchievementAward::vf34()
 {
     history.values.clear();
 }
@@ -142,7 +142,7 @@ void FeslUnknown_004371B0::vf34()
 // FUNCTION: 0x00437190 Fesl::AchievementAwardBase::`scalar deleting destructor'
 
 // FUNCTION: 0x0043E500
-void FeslUnknown_004371B0::FUN_0043E500(TxnPacket *input, int)
+void AchievementAward::FUN_0043E500(TxnPacket *input, int)
 {
     int status = input->GetStatus();
     ExceptionListReader stream;
@@ -187,7 +187,7 @@ void FeslUnknown_004371B0::FUN_0043E500(TxnPacket *input, int)
 
 // Applies the response that clears a pending achievement and notifies listeners.
 // FUNCTION: 0x0043E640
-void FeslUnknown_004371B0::FUN_0043E640(TxnPacket *input, int)
+void AchievementAward::FUN_0043E640(TxnPacket *input, int)
 {
     int status = input->GetStatus();
     ExceptionListReader stream;
@@ -230,14 +230,14 @@ void FeslUnknown_004371B0::FUN_0043E640(TxnPacket *input, int)
     Notify(&AchievementManagerListener::vf08, this, result);
 }
 
-const char *FeslUnknown_004371B0::GetName() const
+const char *AchievementAward::GetName() const
 {
     return name;
 }
 } // namespace Fesl
 
-// Folded fixed_map<FeslUnknown_004371B0*, int, 50> helpers (0x00439420, 0x00438600).
-typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_004371B0>::Map IndexedAwardErrorMap;
+// Folded fixed_map<AchievementAward*, int, 50> helpers (0x00439420, 0x00438600).
+typedef Fesl::AwardResultMapImpl<Fesl::AchievementAward>::Map IndexedAwardErrorMap;
 typedef IndexedAwardErrorMap::base_type::base_type IndexedAwardErrorTree;
 template IndexedAwardErrorMap::fixed_map();
 template void IndexedAwardErrorTree::DoNukeSubtree(IndexedAwardErrorTree::node_type *);

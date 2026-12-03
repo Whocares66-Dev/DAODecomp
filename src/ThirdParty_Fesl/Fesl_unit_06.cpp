@@ -15,7 +15,7 @@ inline AwardHistoryList::~AwardHistoryList()
 {
 }
 
-inline FeslUnknown_004371B0::~FeslUnknown_004371B0()
+inline AchievementAward::~AchievementAward()
 {
     if (Transactions())
         Transactions()->CancelByOwner(this);
@@ -27,5 +27,5 @@ inline FeslUnknown_004371B0::~FeslUnknown_004371B0()
 
 // Destroys the nodes in a Fesl list and their nested date nodes.
 // From src/ThirdParty_Fesl/0x0043A900_FUN_0043A900.cpp
-// FUNCTION: 0x0043A900 eastl::ListBase<Fesl::FeslUnknown_004371B0, eastl::allocator>::DoClear
-template void eastl::ListBase<Fesl::FeslUnknown_004371B0, eastl::allocator>::DoClear();
+// FUNCTION: 0x0043A900 eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::DoClear
+template void eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::DoClear();

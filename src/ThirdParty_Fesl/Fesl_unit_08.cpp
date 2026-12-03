@@ -116,7 +116,7 @@ void Fesl::TitleParametersImpl::Init(const char *sku, const char *version, const
 }
 
 // The award's default constructor as the achievement units expand it.
-__forceinline Fesl::FeslUnknown_00436F30::FeslUnknown_00436F30()
+__forceinline Fesl::AchievementGrant::AchievementGrant()
 {
     key[0] = 0;
     name[0] = 0;
@@ -143,7 +143,7 @@ void AchievementManagerCallbacks::FUN_0043BBD0(Fesl::TxnPacket *owner, int unuse
         Fesl::AchievementRecord achievement;
         while (iterator.ReadNextAchievement(&achievement))
         {
-            Fesl::FeslUnknown_00436F30 record;
+            Fesl::AchievementGrant record;
             strncpy(record.name, achievement.name, 32);
             Fesl::GroupMap::iterator p = groups.begin();
             Fesl::GroupMap::iterator last = groups.end();

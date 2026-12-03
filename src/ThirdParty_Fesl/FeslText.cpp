@@ -9,7 +9,7 @@ FeslText::FeslText()
 }
 
 // FUNCTION: 0x0041E130
-FeslText *FeslText::FUN_0041E130(const char *src)
+FeslText *FeslText::Set(const char *src)
 {
     if (buf != src)
     {

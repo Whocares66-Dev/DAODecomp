@@ -18,10 +18,10 @@
 
 #pragma function(memcmp)
 
-typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> AwardResults;
+typedef Fesl::AwardResultMapImpl<Fesl::AchievementGrant> AwardResults;
 typedef AwardResults::Map::base_type::base_type ErrorTree;
 
-// FUNCTION: 0x00438140 eastl::rbtree<Fesl::FeslUnknown_00436F30 *>::rbtree
+// FUNCTION: 0x00438140 eastl::rbtree<Fesl::AchievementGrant *>::rbtree
 template ErrorTree::rbtree(const ErrorTree::allocator_type &);
 
 // The tree's iterator construction is expanded inline in the search.
@@ -32,8 +32,8 @@ inline eastl::rbtree_iterator<ErrorValue, ErrorValue *, ErrorValue &>::rbtree_it
 {
 }
 
-// FUNCTION: 0x004381C0 eastl::rbtree<Fesl::FeslUnknown_00436F30 *>::find
-template ErrorTree::iterator ErrorTree::find(Fesl::FeslUnknown_00436F30 *const &);
+// FUNCTION: 0x004381C0 eastl::rbtree<Fesl::AchievementGrant *>::find
+template ErrorTree::iterator ErrorTree::find(Fesl::AchievementGrant *const &);
 
 // Orders two strings by their bytes, then by length; the comparison is expanded inline.
 // FUNCTION: 0x00438210
@@ -63,7 +63,7 @@ template void eastl::ListBase<Fesl::AwardHistoryRecord, eastl::allocator>::DoCle
 
 // The award-result table (0x00AE56FC), its lookup and its scalar deleting destructor; both instantiations fold.
 // FUNCTION: 0x004385C0 GetError
-template class Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30>;
+template class Fesl::AwardResultMapImpl<Fesl::AchievementGrant>;
 
 typedef eastl::vector<eastl::string> StringVector;
 
@@ -126,8 +126,8 @@ template void AttributeVector::DoDestroyValues(AttributeVector::pointer, Attribu
 
 namespace Fesl
 {
-typedef void (FeslUnknown_00436F30::*AwardCompletion)(TxnPacket *, int);
-static __forceinline MemberCallback AwardCallback(FeslUnknown_00436F30 *award, AwardCompletion method)
+typedef void (AchievementGrant::*AwardCompletion)(TxnPacket *, int);
+static __forceinline MemberCallback AwardCallback(AchievementGrant *award, AwardCompletion method)
 {
     MemberCallback callback;
     callback.Init(FUN_00437B40, award, &method, sizeof(method));
@@ -140,7 +140,7 @@ typedef bool (ErrorQueue::*QueueCallback)(int code, MemberCallback callback, uns
 
 // Clears the history, then requests it for the award's owner, or queues the offline error when disconnected.
 // FUNCTION: 0x00439640
-void FeslUnknown_00436F30::vf24(int value)
+void AchievementGrant::vf24(int value)
 {
     history.values.clear();
     if (!FUN_0041E260())
@@ -153,7 +153,7 @@ offline: {
         reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
     AchievementManagerImpl *manager = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
     int code = manager->TranslateError(-707);
-    AwardCompletion method = &FeslUnknown_00436F30::FUN_00439050;
+    AwardCompletion method = &AchievementGrant::FUN_00439050;
     QueueCallback queue = reinterpret_cast<QueueCallback>(&ErrorQueue::FUN_00420FF0);
     (transactor->errors.*queue)(code, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0);
     return;
@@ -167,9 +167,9 @@ online: {
                                   0);
     TransactorImpl *dispatcher =
         reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
-    dispatcher->SendWithCallback(&request, AwardCallback(this, &FeslUnknown_00436F30::FUN_00439050), 0, 10000);
+    dispatcher->SendWithCallback(&request, AwardCallback(this, &AchievementGrant::FUN_00439050), 0, 10000);
 }
 }
 } // namespace Fesl
 
-// FUNCTION: 0x0043A010 Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30>::`scalar deleting destructor'
+// FUNCTION: 0x0043A010 Fesl::AwardResultMapImpl<Fesl::AchievementGrant>::`scalar deleting destructor'

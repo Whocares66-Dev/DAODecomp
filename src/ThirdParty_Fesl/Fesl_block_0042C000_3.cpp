@@ -98,13 +98,13 @@ char **__fastcall FUN_0042E6E0(char **self, void *, const char *first, const cha
             size_t needed = length + count;
             size_t grown = capacity > 8 ? capacity * 2 : 8;
             size_t n = maxval(grown, needed) + 1;
-            char *dst = static_cast<char *>(reinterpret_cast<Fesl::CharBuffer *>(self)->FUN_00421550(n));
+            char *dst = static_cast<char *>(reinterpret_cast<Fesl::CharBuffer *>(self)->Allocate(n));
             char *end = copyRange(self[0], self[1], dst);
             end = copyRange(first, last, end);
             *end = 0;
             int oldcapacity = self[2] - self[0];
             if (oldcapacity > 1)
-                reinterpret_cast<Fesl::IntVector *>(self)->FUN_004215A0(reinterpret_cast<int *>(self[0]), oldcapacity);
+                reinterpret_cast<Fesl::IntVector *>(self)->Deallocate(reinterpret_cast<int *>(self[0]), oldcapacity);
             self[0] = dst;
             self[1] = end;
             self[2] = dst + n;
@@ -175,7 +175,7 @@ void Fesl::SystemService::OnStateChange(int state, TransactorImpl *, int *)
 static __forceinline void RegisterSystemCommand(TransactorImpl *p, const Fesl::LegacyCommand *cmd,
                                                 void(__cdecl *cb)(void *, void *), void *ctx)
 {
-    p->FUN_00424F80(cmd, cb, ctx);
+    p->RegisterCommandHandler(cmd, cb, ctx);
 }
 
 // From src/ThirdParty_Fesl/0x0042EB10_FUN_0042EB10.cpp

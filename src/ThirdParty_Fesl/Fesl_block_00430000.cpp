@@ -246,8 +246,8 @@ void DefaultConnectionManager::vf37()
 // Wraps the receiver and member callback and forwards the request to virtual
 // slot 2.
 // FUNCTION: 0x00433700
-void TransactorImpl::FUN_00433700(TxnPacket *request, AchievementManagerImpl *receiver, DefinitionCallback method,
-                                  int flags, int timeout)
+void TransactorImpl::SendRequest(TxnPacket *request, AchievementManagerImpl *receiver, DefinitionCallback method,
+                                 int flags, int timeout)
 {
     MemberCallback callback;
     callback.receiver = receiver;

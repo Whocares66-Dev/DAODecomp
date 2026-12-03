@@ -2533,11 +2533,11 @@ void OnlineFeatures::RequestTermsOfService()
                 static_cast<FeslTosService *>(FUN_0041E250()->GetService0())->vf1c(p6D14, str6C20.ToNarrow().c_str());
                 static_cast<FeslTosService *>(FUN_0041E250()->GetService0())
                     ->vf00()
-                    ->FUN_00433700(static_cast<Fesl::TxnPacket *>(p6D14),
-                                   reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
-                                   reinterpret_cast<TransactorImpl::DefinitionCallback>(
-                                       &OnlineFeatures::OnTermsOfServiceDownloaded),
-                                   0, 10000);
+                    ->SendRequest(static_cast<Fesl::TxnPacket *>(p6D14),
+                                  reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
+                                  reinterpret_cast<TransactorImpl::DefinitionCallback>(
+                                      &OnlineFeatures::OnTermsOfServiceDownloaded),
+                                  0, 10000);
             }
         }
     }
@@ -2804,8 +2804,8 @@ void OnlineFeatures::LoadAchievementDefinitions(void *sink)
                         table->GetStringByRowId(rowId, 0xbb263395, &name) &&
                         table->GetStringByRowId(rowId, 0x781b98a7, &description) && rowId <= 399 && name.size() < 32)
                     {
-                        row->FUN_00437540(name.ToNarrow().c_str());
-                        row->FUN_00437560(description.ToNarrow().c_str());
+                        row->SetName(name.ToNarrow().c_str());
+                        row->SetDescription(description.ToNarrow().c_str());
                         ++okCount;
                         ++row;
                     }
@@ -3195,7 +3195,7 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
         {
             static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())
                 ->vf00()
-                ->FUN_00433700(
+                ->SendRequest(
                     static_cast<Fesl::TxnPacket *>(p6D0C), reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
                     reinterpret_cast<TransactorImpl::DefinitionCallback>(&OnlineFeatures::OnStatisticReceived), 0,
                     10000);
@@ -3490,8 +3490,8 @@ void OnlineFeatures::Shutdown()
 void OnlineFeatures::QueueGameRecord(void *first, void *second, int *value)
 {
     OnlineRec84 rec;
-    rec.first.Set(first);
-    rec.second.Set(second);
+    rec.first.Set(static_cast<const char *>(first));
+    rec.second.Set(static_cast<const char *>(second));
     rec.value = *value;
     vec6CE8.push_back(rec);
 }
@@ -3801,7 +3801,7 @@ void __cdecl OnlineFeatures::OnGameRecordCallback(void *response, void *owner)
         if (!static_cast<Fesl::TxnPacket *>(response)->HasError())
         {
             Fesl::GameRecord obj;
-            obj.FUN_004230A0(static_cast<Fesl::TxnPacket *>(response));
+            obj.Read(static_cast<Fesl::TxnPacket *>(response));
             GameRecordHalf first = *reinterpret_cast<GameRecordHalf *>(obj.sessionId);
             GameRecordHalf second = *reinterpret_cast<GameRecordHalf *>(obj.gameId);
             int value = obj.state;
@@ -4435,8 +4435,8 @@ void OnlineFeatures::OnConnected()
 }
 
 // FUNCTION: 0x0048C610
-void OnlineFeatures::OnAchievementListReceived(Fesl::FeslUnknown_0043AED0 *list, int result,
-                                               Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> *)
+void OnlineFeatures::OnAchievementListReceived(Fesl::AchievementGrantList *list, int result,
+                                               Fesl::AwardResultMapImpl<Fesl::AchievementGrant> *)
 {
     if (result == FeslSuccess && list != 0)
     {
@@ -4446,7 +4446,7 @@ void OnlineFeatures::OnAchievementListReceived(Fesl::FeslUnknown_0043AED0 *list,
         {
             do
             {
-                const Fesl::FeslUnknown_00436F30 *entry = list->At(i);
+                const Fesl::AchievementGrant *entry = list->At(i);
                 if (entry != 0)
                 {
                     ECBase::ECString nameW(entry->GetName());
@@ -4668,7 +4668,7 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
         if (((Fesl::TxnPacket *)p6D0C)->HasError() != 1 && ((Fesl::TxnPacket *)p6D0C)->GetStatus() == FeslSuccess)
         {
             reinterpret_cast<TransactorImpl *>(static_cast<Fesl::StatService *>(FUN_0041E250()->GetService16())->vf00())
-                ->FUN_00433700(
+                ->SendRequest(
                     static_cast<Fesl::TxnPacket *>(p6D0C), reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
                     reinterpret_cast<TransactorImpl::DefinitionCallback>(&OnlineFeatures::FormatFeslResultError), 0,
                     10000);
@@ -4688,7 +4688,7 @@ void OnlineFeatures::OnStatisticReceived(void *result, void *userData)
     {
         ECBase::ECString error = GetFeslErrorText(statResult->GetStatus(), 0, 0);
         Fesl::StatsReader iterator;
-        iterator.FUN_004233C0(statResult);
+        iterator.Attach(statResult);
 
         Fesl::StatsReader::Stat data;
         data.value = 0.0f;
@@ -4770,7 +4770,7 @@ void OnlineFeatures::SendOnlineTelemetry(int category, int event, ECBase::ECStri
     memset(payload, 0, sizeof(payload));
     strcpy(payload, value.ToNarrow().c_str());
     Fesl::TelemetryManagerImpl *manager = static_cast<Fesl::TelemetryManagerImpl *>(FUN_0041E250()->GetManager7());
-    manager->FUN_0041E560(category, event, payload);
+    manager->SubmitEvent(category, event, payload);
     if (remaining.size())
     {
         if (partNumber > 1)
@@ -5067,22 +5067,22 @@ bool OnlineFeatures::Initialize(void *locale)
     Fesl::TitleParametersImpl *title = reinterpret_cast<Fesl::TitleParametersImpl *>(
         FUN_0042ECA0(reinterpret_cast<int>("134835"), reinterpret_cast<int>("1.0"),
                      reinterpret_cast<int>("dragonage-pc"), 0x46a1, textTable.entries[1].WideToLongSigned()));
-    Registrar(title)->FUN_004243B0();
+    Registrar(title)->RegisterTelemetryManager();
     if (achievementsEnabled)
     {
-        Registrar(title)->FUN_00424340();
+        Registrar(title)->RegisterAchievementManager();
         InitializeOfflineAchievements();
         LoadAchievementDefinitions(title->GetAchievementManagerParameters());
     }
     if (gameRecordsEnabled)
     {
-        Registrar(title)->FUN_00424260();
+        Registrar(title)->RegisterGameSummaryService();
         p6CE0 = new Fesl::TxnPacket;
         p6CE4 = new Fesl::TxnPacket;
     }
     if (statsEnabled)
     {
-        Registrar(title)->FUN_004242D0();
+        Registrar(title)->RegisterRankingService();
         p6D0C = new Fesl::TxnPacket;
         p6D10 = new Fesl::TxnPacket;
     }
@@ -5102,7 +5102,7 @@ bool OnlineFeatures::Initialize(void *locale)
     bool result = false;
     if (!FUN_004310B0(reinterpret_cast<FeslObject *>(title)))
     {
-        static_cast<Fesl::TelemetryManagerImpl *>(FUN_0041E250()->GetManager7())->FUN_0041E530(1);
+        static_cast<Fesl::TelemetryManagerImpl *>(FUN_0041E250()->GetManager7())->SetEnabled(1);
         if (achievementsEnabled)
         {
             static_cast<Fesl::AchievementManager *>(FUN_0041E250()->GetManager0())->AddListener(this);
@@ -5133,7 +5133,7 @@ bool OnlineFeatures::Initialize(void *locale)
             else
                 LoadOrCreateProfile();
             if (gameRecordsEnabled && FUN_0041E250() && SummaryService() && SummaryTransactor())
-                SummaryTransactor()->FUN_00424F80(&DAT_00BF19E4, OnGameRecordCallback, this);
+                SummaryTransactor()->RegisterCommandHandler(&DAT_00BF19E4, OnGameRecordCallback, this);
             result = true;
         }
     }
@@ -5311,11 +5311,11 @@ void OnlineFeatures::vf64(int, int, int, int)
 {
 }
 
-void OnlineFeatures::vf04(Fesl::FeslUnknown_004371B0 *, int)
+void OnlineFeatures::vf04(Fesl::AchievementAward *, int)
 {
 }
 
-void OnlineFeatures::vf08(Fesl::FeslUnknown_004371B0 *, int)
+void OnlineFeatures::vf08(Fesl::AchievementAward *, int)
 {
 }
 

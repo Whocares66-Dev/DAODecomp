@@ -26,7 +26,7 @@ Fesl::TitleParametersImpl *FUN_0042ECA0(const char *sku, const char *version, co
     return object;
 }
 
-template <> void eastl::ListBase<Fesl::FeslUnknown_004371B0, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::DoClear();
 extern template void Fesl::ListenerList::Notify1<Fesl::AchievementManagerListener>(
     void (Fesl::AchievementManagerListener::*)(int), int);
 
@@ -48,7 +48,7 @@ void Fesl::AchievementManagerImpl::PrimarySlot48(const void *owners, unsigned co
                 ->GetOwnerAchievementsByGroup(&request, static_cast<const AchievementService::Owner *>(owners), count,
                                               names, nameCount, 0);
             reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
-                ->FUN_00433700(&request, this, &AchievementManagerImpl::FUN_0043AF50, 0, 10000);
+                ->SendRequest(&request, this, &AchievementManagerImpl::FUN_0043AF50, 0, 10000);
             return;
         }
     } while (false);

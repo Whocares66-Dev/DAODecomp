@@ -5,7 +5,7 @@
 #include "Fesl/FeslUnknown_00437050.h"
 #include <string.h>
 
-typedef eastl::list<Fesl::FeslUnknown_00436F30> AwardList;
+typedef eastl::list<Fesl::AchievementGrant> AwardList;
 template <>
 template <>
 void AwardList::DoInsert<AwardList::const_iterator>(eastl::ListNodeBase *, AwardList::const_iterator,
@@ -20,7 +20,7 @@ static __forceinline TransactionCanceller *Transactions()
     return service ? reinterpret_cast<TransactionCanceller *>(service->vf00()) : 0;
 }
 
-__forceinline FeslUnknown_00436F30::~FeslUnknown_00436F30()
+__forceinline AchievementGrant::~AchievementGrant()
 {
     if (Transactions())
         Transactions()->CancelByOwner(this);

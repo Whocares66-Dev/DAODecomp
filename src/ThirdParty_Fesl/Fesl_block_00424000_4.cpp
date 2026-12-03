@@ -27,7 +27,7 @@ static __forceinline void NotifyConnected(TransactorImpl *transactor)
 
 // Sends a memory check result and notifies the listener on the first response.
 // FUNCTION: 0x004274A0
-void Fesl::SystemService::FUN_004274A0(TxnPacket *response)
+void Fesl::SystemService::HandleMemCheck(TxnPacket *response)
 {
     if (response->GetStatusValue() == 0)
     {

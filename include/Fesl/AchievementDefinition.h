@@ -9,8 +9,8 @@ namespace Fesl
 class AchievementDefinition
 {
   public:
-    void FUN_00437540(const char *source); // 0x00437540: copies at most 32 bytes into name
-    void FUN_00437560(const char *source); // 0x00437560: copies at most 32 bytes into description
+    void SetName(const char *source);        // 0x00437540: copies at most 32 bytes into name
+    void SetDescription(const char *source); // 0x00437560: copies at most 32 bytes into description
 
     char name[32];        // +0x00
     char description[32]; // +0x20

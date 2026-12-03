@@ -25,8 +25,8 @@ struct FeslRecord
 
 // From src/ThirdParty_Fesl/0x0043A8C0_FUN_0043A8C0.cpp
 // Walks the linked list, cleans up each payload, and frees each node.
-// FUNCTION: 0x0043A8C0 eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear
-template void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear();
+// FUNCTION: 0x0043A8C0 eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear
+template void eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear();
 
 // From src/ThirdParty_Fesl/0x0043B2C0_FUN_0043B2C0.cpp
 // Destroys a range of records and releases their buffers.

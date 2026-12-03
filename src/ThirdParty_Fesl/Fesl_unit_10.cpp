@@ -26,7 +26,7 @@ static __forceinline TransactionCanceller *Transactions()
 }
 } // namespace Fesl
 
-__forceinline Fesl::FeslUnknown_00436F30::~FeslUnknown_00436F30()
+__forceinline Fesl::AchievementGrant::~AchievementGrant()
 {
     if (Transactions())
         Transactions()->CancelByOwner(this);

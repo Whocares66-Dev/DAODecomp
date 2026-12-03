@@ -5,7 +5,7 @@
 #include "Fesl/FeslUnknown_0043C3A0.h"
 #include "ServiceHubImpl.h"
 
-typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30>::Map ErrorMap;
+typedef Fesl::AwardResultMapImpl<Fesl::AchievementGrant>::Map ErrorMap;
 typedef ErrorMap::base_type::base_type ErrorTree;
 
 template <>
@@ -34,7 +34,7 @@ struct FeslRecord
 
 // From src/ThirdParty_Fesl/0x00439F80_FUN_00439F80.cpp
 // Searches the tree and inserts the value if it is absent.
-// FUNCTION: 0x00439F80 eastl::rbtree<Fesl::FeslUnknown_00436F30 *,eastl::pair<Fesl::FeslUnknown_00436F30 * const,int>,eastl::less<Fesl::FeslUnknown_00436F30 *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<Fesl::FeslUnknown_00436F30 * const,int> >,1,1>::DoInsertValue
+// FUNCTION: 0x00439F80 eastl::rbtree<Fesl::AchievementGrant *,eastl::pair<Fesl::AchievementGrant * const,int>,eastl::less<Fesl::AchievementGrant *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<Fesl::AchievementGrant * const,int> >,1,1>::DoInsertValue
 template eastl::pair<ErrorTree::iterator, bool> ErrorTree::DoInsertValue(const ErrorTree::value_type &value,
                                                                          eastl::true_type);
 

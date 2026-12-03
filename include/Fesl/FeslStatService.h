@@ -47,7 +47,7 @@ class TxnPacket;
 class AsyncRequest
 {
   public:
-    void FUN_00433700(void *a, OnlineFeatures *self, void (OnlineFeatures::*cb)(void *, int), int b, int timeout);
+    void SendRequest(void *a, OnlineFeatures *self, void (OnlineFeatures::*cb)(void *, int), int b, int timeout);
 };
 
 class Persona

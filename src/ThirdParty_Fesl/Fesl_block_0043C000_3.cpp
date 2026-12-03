@@ -16,14 +16,14 @@
 #include <string.h>
 #include "Stub.h"
 
-typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> AwardResults;
+typedef Fesl::AwardResultMapImpl<Fesl::AchievementGrant> AwardResults;
 typedef AwardResults::Map ErrorMap;
 typedef ErrorMap::base_type ErrorMapBase;
 typedef ErrorMapBase::base_type ErrorTree;
 
 template <> ErrorTree::rbtree(const allocator_type &);
 template <> ErrorMap::fixed_map();
-template <> int &ErrorMapBase::operator[](Fesl::FeslUnknown_00436F30 *const &);
+template <> int &ErrorMapBase::operator[](Fesl::AchievementGrant *const &);
 template <> void ErrorTree::DoNukeSubtree(ErrorTree::node_type *);
 template <> inline ErrorMap::fixed_map() : base_type(fixed_allocator_type(mBuffer))
 {
@@ -87,7 +87,7 @@ FeslRecord *eastl::copy_backward_impl<false, EASTL_ITC_NS::random_access_iterato
 // From src/ThirdParty_Fesl/0x0043C940_FUN_0043C940.cpp
 // Reads achievement values and dispatches the resulting status.
 // FUNCTION: 0x0043C940
-void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, FeslUnknown_0043AED0 *handler)
+void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, AchievementGrantList *handler)
 {
     AwardResults results;
     int status;
@@ -105,7 +105,7 @@ void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, FeslUnknown_00
         it.owner = input;
         while (it.ReadNext(name, 32, &value))
         {
-            FeslUnknown_00436F30 *key = handler->Find(name);
+            AchievementGrant *key = handler->Find(name);
             int saved = value;
             results.errors[key] = saved;
             name[0] = 0;
@@ -142,7 +142,7 @@ void Fesl::AchievementManagerImpl::FUN_0043C940(TxnPacket *input, FeslUnknown_00
         callbacks.Notify3((ListenerList::Callback3)Fesl::ListenerSlot(&AchievementManagerListener::OnClientError),
                           (int)handler, status, (int)&results);
     }
-    handler->~FeslUnknown_0043AED0();
+    handler->~AchievementGrantList();
     Allocator::GetInstance()->vf08_Free(handler, 2);
 }
 

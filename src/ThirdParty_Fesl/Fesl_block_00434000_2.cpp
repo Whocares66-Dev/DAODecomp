@@ -294,7 +294,7 @@ bool FUN_00436E80()
 // From src/ThirdParty_Fesl/0x00436EC0_FUN_00436EC0.cpp
 // Copies 16 bytes from src into offset +0x48 of self when src is non-null.
 // FUNCTION: 0x00436EC0
-void Fesl::FeslUnknown_00436F30::SetOwner(const AchievementService::Owner *src)
+void Fesl::AchievementGrant::SetOwner(const AchievementService::Owner *src)
 {
     if (src != 0)
     {

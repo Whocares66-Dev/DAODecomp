@@ -2,13 +2,12 @@
 #include "Fesl/FeslUnknown_00436F30.h"
 #include <EASTL/list.h>
 
-typedef eastl::list<Fesl::FeslUnknown_00436F30, eastl::allocator> AwardList;
-typedef eastl::ListIterator<Fesl::FeslUnknown_00436F30, const Fesl::FeslUnknown_00436F30 *,
-                            const Fesl::FeslUnknown_00436F30 &>
+typedef eastl::list<Fesl::AchievementGrant, eastl::allocator> AwardList;
+typedef eastl::ListIterator<Fesl::AchievementGrant, const Fesl::AchievementGrant *, const Fesl::AchievementGrant &>
     AwardConstIterator;
 
 // From src/ThirdParty_Fesl/0x0043AB40_FUN_0043AB40.cpp
 // Copies a range of linked records before the given position.
-// FUNCTION: 0x0043AB40 eastl::list<Fesl::FeslUnknown_00436F30,eastl::allocator>::DoInsert<eastl::ListIterator<Fesl::FeslUnknown_00436F30,Fesl::FeslUnknown_00436F30 const *,Fesl::FeslUnknown_00436F30 const &> >
+// FUNCTION: 0x0043AB40 eastl::list<Fesl::AchievementGrant,eastl::allocator>::DoInsert<eastl::ListIterator<Fesl::AchievementGrant,Fesl::AchievementGrant const *,Fesl::AchievementGrant const &> >
 template void AwardList::DoInsert<AwardConstIterator>(eastl::ListNodeBase *pNode, AwardConstIterator first,
                                                       AwardConstIterator last, eastl::false_type);

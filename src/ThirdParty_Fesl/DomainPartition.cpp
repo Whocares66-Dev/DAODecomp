@@ -6,7 +6,7 @@
 #include <string.h>
 
 // FUNCTION: 0x0041E010
-void Fesl::DomainPartition::FUN_0041E010(char *out)
+void Fesl::DomainPartition::Format(char *out)
 {
     char *p = components[0];
     struct

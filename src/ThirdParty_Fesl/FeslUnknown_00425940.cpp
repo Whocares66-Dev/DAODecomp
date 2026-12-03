@@ -8,7 +8,7 @@
 #include <string.h>
 
 // FUNCTION: 0x00421550
-void *Fesl::CharBuffer::FUN_00421550(size_t size)
+void *Fesl::CharBuffer::Allocate(size_t size)
 {
     if (DAT_00C1D9E0 == 0)
         printf("no FESL allocator defined\n");
@@ -44,7 +44,7 @@ static __forceinline char *CopyRange(const char *first, const char *last, char *
 }
 
 // FUNCTION: 0x00425AB0
-Fesl::CharBuffer *Fesl::CharBuffer::FUN_00425AB0(const char *begin, const char *finish)
+Fesl::CharBuffer *Fesl::CharBuffer::Append(const char *begin, const char *finish)
 {
     if (begin != finish)
     {
@@ -56,7 +56,7 @@ Fesl::CharBuffer *Fesl::CharBuffer::FUN_00425AB0(const char *begin, const char *
             size_t needed = length + count;
             size_t grown = capacity > 8 ? capacity * 2 : 8;
             size_t size = MaxCapacity(grown, needed) + 1;
-            char *buffer = static_cast<char *>(FUN_00421550(size));
+            char *buffer = static_cast<char *>(Allocate(size));
             char *newEnd = CopyRange(first, last, buffer);
             newEnd = CopyRange(begin, finish, newEnd);
             *newEnd = 0;
@@ -103,7 +103,7 @@ template <> eastl::string &eastl::string::assign(const char *begin, const char *
     else
     {
         memmove(mpBegin, begin, mpEnd - mpBegin);
-        reinterpret_cast<Fesl::CharBuffer *>(this)->FUN_00425AB0(begin + (mpEnd - mpBegin), finish);
+        reinterpret_cast<Fesl::CharBuffer *>(this)->Append(begin + (mpEnd - mpBegin), finish);
     }
     return *this;
 }

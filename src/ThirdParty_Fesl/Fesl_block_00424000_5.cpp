@@ -27,10 +27,10 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
                                : malloc(sizeof(Fesl::TransactionPayload));
         b = p ? new (p) Fesl::TransactionPayload : 0;
         req->block = b;
-        b->unk00 = transactionTransport->vf24(reinterpret_cast<int>(msg));
+        b->expectedSize = transactionTransport->vf24(reinterpret_cast<int>(msg));
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
-        b->data = DAT_00C1D9E0->vf07_Allocate(b->unk00 + 4, 1);
+        b->data = DAT_00C1D9E0->vf07_Allocate(b->expectedSize + 4, 1);
     }
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -49,11 +49,11 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     DAT_00C1D9E0->vf08_Free(text, 0);
-    if (b->size < static_cast<unsigned>(b->unk00))
+    if (b->size < static_cast<unsigned>(b->expectedSize))
         return false;
     Fesl::FeslAriesPacket result(msg->messageType, msg->flags & 0xdfffffff);
     result.payload = static_cast<const char *>(b->data);
-    result.size = b->unk00;
+    result.size = b->expectedSize;
     result.fields.address = msg->value.address;
     result.fields.port = msg->value.port;
     OnPacket(&result);

@@ -37,7 +37,7 @@ Fesl::AriesConnection::~AriesConnection()
 }
 
 // FUNCTION: 0x00426A80
-void Fesl::AriesConnection::FUN_00426A80()
+void Fesl::AriesConnection::Close()
 {
     connectTime = 0;
     lastReceiveTime = 0;
@@ -73,7 +73,7 @@ int Fesl::AriesConnection::Send(const FeslAriesPacket *packet)
 }
 
 // FUNCTION: 0x00426B10
-int Fesl::AriesConnection::FUN_00426B10(FeslAriesAddress *__restrict address, bool secure)
+int Fesl::AriesConnection::Connect(FeslAriesAddress *__restrict address, bool secure)
 {
     if (!aries)
         return -202;
@@ -139,18 +139,18 @@ int Fesl::AriesConnection::Update(unsigned now)
     if (connectTime && now - connectTime > 16000)
     {
         listener->OnError(-201);
-        FUN_00426A80();
+        Close();
     }
     if (connected && timeoutEnabled && timeout > 0 && now - lastReceiveTime > timeout)
     {
         listener->OnError(-206);
-        FUN_00426A80();
+        Close();
     }
     if (disconnectPending)
     {
         disconnectPending = false;
         listener->OnError(-206);
-        FUN_00426A80();
+        Close();
     }
     return 0;
 }

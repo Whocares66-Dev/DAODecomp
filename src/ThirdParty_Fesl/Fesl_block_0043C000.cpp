@@ -20,14 +20,14 @@
 #include <new>
 #include <string.h>
 
-typedef eastl::list<Fesl::FeslUnknown_00436F30> AwardList;
+typedef eastl::list<Fesl::AchievementGrant> AwardList;
 typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
 typedef Fesl::GroupMap::base_type GroupVector;
 typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry>::base_type Definitions;
 typedef Definitions::value_type Def;
 typedef eastl::generic_iterator<Def *, void> DefIterator;
 
-template <> void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear();
 template <> AwardList::iterator AwardList::erase(AwardList::iterator, AwardList::iterator);
 template <>
 template <>
@@ -59,7 +59,7 @@ int FUN_004373A0(Fesl::AchievementAwardBase *, Fesl::AchievementAwardBase *);
 bool FUN_0043CD40(Fesl::AchievementGroup, Fesl::AchievementGroup);
 
 // From src/ThirdParty_Fesl/0x0043C030_FUN_0043C030.cpp
-// FUNCTION: 0x0043C030 eastl::list<Fesl::FeslUnknown_00436F30>::operator=
+// FUNCTION: 0x0043C030 eastl::list<Fesl::AchievementGrant>::operator=
 template AwardList &AwardList::operator=(const AwardList &);
 
 // From src/ThirdParty_Fesl/0x0043C100_FUN_0043C100.cpp
@@ -121,7 +121,7 @@ void Fesl::AchievementManagerImpl::PrimarySlot38(const void *owners, unsigned co
         ->GetOwnerAchievementsByGroup(&fields, static_cast<const AchievementService::Owner *>(owners), count, names,
                                       nameCount, 0);
     reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
-        ->FUN_00433700(&fields, reinterpret_cast<FeslHandler *>(this), &FeslHandler::FUN_0043B9A0, 0, 10000);
+        ->SendRequest(&fields, reinterpret_cast<FeslHandler *>(this), &FeslHandler::FUN_0043B9A0, 0, 10000);
 }
 
 // From src/ThirdParty_Fesl/0x0043F250_FUN_0043F250.cpp

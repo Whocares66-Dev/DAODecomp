@@ -67,14 +67,14 @@ class AriesConnection : public AriesTransport
 {
   public:
     explicit __forceinline AriesConnection(int size);
-    virtual inline ~AriesConnection();                         // 0x00426CF0
-    virtual void SetListener(FeslAriesConnectionListener *);   // 0x00837BF0
-    virtual int Update(unsigned now);                          // 0x00426B80
-    virtual int Send(const FeslAriesPacket *packet);           // 0x00426AE0
-    virtual int FUN_00426B10(FeslAriesAddress *, bool secure); // 0x00426B10
-    virtual void FUN_00426A80();                               // 0x00426A80
-    virtual void SetTimeout(unsigned timeout);                 // 0x00426AB0
-    virtual void FUN_00426AD0();                               // 0x00426AD0
+    virtual inline ~AriesConnection();                       // 0x00426CF0
+    virtual void SetListener(FeslAriesConnectionListener *); // 0x00837BF0
+    virtual int Update(unsigned now);                        // 0x00426B80
+    virtual int Send(const FeslAriesPacket *packet);         // 0x00426AE0
+    virtual int Connect(FeslAriesAddress *, bool secure);    // 0x00426B10
+    virtual void Close();                                    // 0x00426A80
+    virtual void SetTimeout(unsigned timeout);               // 0x00426AB0
+    virtual void FUN_00426AD0();                             // 0x00426AD0
 
     // The deleting destructor (0x00426CF0) frees through the FESL allocator.
     static __forceinline void operator delete(void *memory)

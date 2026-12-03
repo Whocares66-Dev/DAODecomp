@@ -26,10 +26,10 @@ class ServiceRegistrar : public ManagerBase
     void ShutdownConnectTimeServices();         // 0x0041F620
     void Dump() const;                          // 0x0041F640
     void RegisterCoreServices();                // 0x004241F0
-    void FUN_00424260();                        // 0x00424260
-    void FUN_004242D0();                        // 0x004242D0
-    void FUN_00424340();                        // 0x00424340
-    void FUN_004243B0();                        // 0x004243B0
+    void RegisterGameSummaryService();          // 0x00424260
+    void RegisterRankingService();              // 0x004242D0
+    void RegisterAchievementManager();          // 0x00424340
+    void RegisterTelemetryManager();            // 0x004243B0
 
   private:
     RegisteredService *first;

@@ -13,11 +13,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern template void TransactorImpl::QueueMemberError<Fesl::FeslUnknown_004371B0>(
-    int, Fesl::FeslUnknown_004371B0 *, void (Fesl::FeslUnknown_004371B0::*)(Fesl::TxnPacket *, int), unsigned);
-extern template void TransactorImpl::SendToMember<Fesl::FeslUnknown_004371B0>(
-    Fesl::TxnPacket *, Fesl::FeslUnknown_004371B0 *, void (Fesl::FeslUnknown_004371B0::*)(Fesl::TxnPacket *, int),
-    void *, unsigned);
+extern template void TransactorImpl::QueueMemberError<Fesl::AchievementAward>(
+    int, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), unsigned);
+extern template void TransactorImpl::SendToMember<Fesl::AchievementAward>(
+    Fesl::TxnPacket *, Fesl::AchievementAward *, void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), void *,
+    unsigned);
 
 struct NoThrowPlacement
 {
@@ -37,14 +37,14 @@ static __forceinline int TranslateError(int code)
     return lookup->TranslateError(code);
 }
 
-static __forceinline void QueueAwardFailure(Fesl::FeslUnknown_004371B0 *self, int code)
+static __forceinline void QueueAwardFailure(Fesl::AchievementAward *self, int code)
 {
     TransactorImpl *p = reinterpret_cast<TransactorImpl *>(
         static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
-    p->QueueMemberError(TranslateError(code), self, &Fesl::FeslUnknown_004371B0::FUN_0043E640, 0);
+    p->QueueMemberError(TranslateError(code), self, &Fesl::AchievementAward::FUN_0043E640, 0);
 }
 
-template <class T> static __forceinline bool SendAwardEntry(Fesl::FeslUnknown_004371B0 *self, T *item)
+template <class T> static __forceinline bool SendAwardEntry(Fesl::AchievementAward *self, T *item)
 {
     if (!item)
         return false;
@@ -59,8 +59,8 @@ template <class T> static __forceinline bool SendAwardEntry(Fesl::FeslUnknown_00
     operation(service, reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw), &self->owner, &value, 1,
               reinterpret_cast<const Fesl::AchievementService::Source *>(lookup->GetClient()));
     reinterpret_cast<TransactorImpl *>(static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
-        ->SendToMember(reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw), self, &Fesl::FeslUnknown_004371B0::FUN_0043E640,
-                       0, 10000);
+        ->SendToMember(reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw), self, &Fesl::AchievementAward::FUN_0043E640, 0,
+                       10000);
     reinterpret_cast<Fesl::TxnPacket *>(fieldsRaw)->~TxnPacket();
     return true;
 }
@@ -68,7 +68,7 @@ template <class T> static __forceinline bool SendAwardEntry(Fesl::FeslUnknown_00
 // Starts the operation and reports lookup or initialization failures.
 // From src/ThirdParty_Fesl/0x0043F8F0_FUN_0043F8F0.cpp
 // FUNCTION: 0x0043F8F0
-void Fesl::FeslUnknown_004371B0::vf28()
+void Fesl::AchievementAward::vf28()
 {
     int result = vf0C();
     index = result;
@@ -77,7 +77,7 @@ void Fesl::FeslUnknown_004371B0::vf28()
         TransactorImpl *p =
             reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
         int status = TranslateError(-713);
-        void (FeslUnknown_004371B0::*method)(TxnPacket *, int) = &FeslUnknown_004371B0::FUN_0043E640;
+        void (AchievementAward::*method)(TxnPacket *, int) = &AchievementAward::FUN_0043E640;
         TransactorImpl::QueueStatus queue = reinterpret_cast<TransactorImpl::QueueStatus>(&ErrorQueue::FUN_00420FF0);
         (p->errors.*queue)(status, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0);
         return;

@@ -16,7 +16,7 @@ class TransactionPayload
     __forceinline TransactionPayload()
     {
         size = 0;
-        unk00 = 0;
+        expectedSize = 0;
         data = 0;
     }
 
@@ -26,7 +26,7 @@ class TransactionPayload
             printf("no FESL allocator defined\n");
         DAT_00C1D9E0->vf08_Free(data, 1);
         size = 0;
-        unk00 = 0;
+        expectedSize = 0;
         data = 0;
     }
 
@@ -40,7 +40,7 @@ class TransactionPayload
             free(memory);
     }
 
-    int unk00;
+    int expectedSize;
     unsigned size;
     void *data;
 };

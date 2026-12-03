@@ -25,13 +25,13 @@ namespace Fesl
 {
 // Finds the award with the given name and owner id.
 // FUNCTION: 0x00438300
-FeslUnknown_004371B0 *AchievementAwardList::FindOwned(const char *name, __int64 id)
+AchievementAward *AchievementAwardList::FindOwned(const char *name, __int64 id)
 {
     if (!name || !*name)
         return 0;
-    for (eastl::list<FeslUnknown_004371B0>::iterator it = values.begin(); it != values.end(); ++it)
+    for (eastl::list<AchievementAward>::iterator it = values.begin(); it != values.end(); ++it)
     {
-        FeslUnknown_004371B0 *award = &*it;
+        AchievementAward *award = &*it;
         const AchievementService::Owner *owner = static_cast<const AchievementService::Owner *>(award->vf10());
         if (owner->id == id && strcmp(name, award->GetName()) == 0)
             return &*it;
@@ -115,26 +115,26 @@ __forceinline AwardHistoryList::~AwardHistoryList()
 
 // Cancels the award's pending transactions, then destroys its history.
 // FUNCTION: 0x004392B0
-FeslUnknown_004371B0::~FeslUnknown_004371B0()
+AchievementAward::~AchievementAward()
 {
     if (Transactions())
         Transactions()->CancelByOwner(this);
 }
 
-// FUNCTION: 0x00439930 Fesl::FeslUnknown_004371B0::`scalar deleting destructor'
+// FUNCTION: 0x00439930 Fesl::AchievementAward::`scalar deleting destructor'
 
-extern FeslUnknown_0043AED0::Compare PTR_FUN_00BF1E00;
+extern AchievementGrantList::Compare PTR_FUN_00BF1E00;
 
 // Orders two awards by the comparator the award-list sort installed.
 // FUNCTION: 0x004395A0
-bool __cdecl FUN_004395A0(FeslUnknown_00436F30 a, FeslUnknown_00436F30 b)
+bool __cdecl FUN_004395A0(AchievementGrant a, AchievementGrant b)
 {
     return PTR_FUN_00BF1E00(&a, &b) < 0;
 }
 
 // Orders two indexed awards by the comparator the award-list sort installed.
 // FUNCTION: 0x004395E0
-bool __cdecl FUN_004395E0(FeslUnknown_004371B0 a, FeslUnknown_004371B0 b)
+bool __cdecl FUN_004395E0(AchievementAward a, AchievementAward b)
 {
     return DAT_00BF1E08(&a, &b) < 0;
 }
@@ -155,7 +155,7 @@ namespace Fesl
 {
 // Copies the award's texts, count, owner, date and history.
 // FUNCTION: 0x00439E70
-FeslUnknown_00436F30 &FeslUnknown_00436F30::operator=(const FeslUnknown_00436F30 &other)
+AchievementGrant &AchievementGrant::operator=(const AchievementGrant &other)
 {
     for (int i = 0; i < 32; i++)
         key[i] = other.key[i];

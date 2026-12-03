@@ -40,14 +40,14 @@ void TelemetryManagerImpl::Idle(int)
 }
 
 // FUNCTION: 0x0041E530
-void TelemetryManagerImpl::FUN_0041E530(char enabled)
+void TelemetryManagerImpl::SetEnabled(char enabled)
 {
     if (state == 2)
         DirtySDK::TelemApiControl(telemetry, 0x68616c74, enabled == 0, 0);
 }
 
 // FUNCTION: 0x0041E560
-int TelemetryManagerImpl::FUN_0041E560(int type, int value, const char *text)
+int TelemetryManagerImpl::SubmitEvent(int type, int value, const char *text)
 {
     if (DirtySDK::TelemApiStatus(telemetry, 0x68616c74, 0, 0) == 0)
     {
@@ -64,7 +64,7 @@ __declspec(noinline) int TelemetryManagerImpl::SubmitIntEvent(int type, int key,
     TelemetryValueText buffer = {0};
     char *text = reinterpret_cast<char *>(&buffer);
     sprintf(text, "%d", value);
-    return FUN_0041E560(type, key, text);
+    return SubmitEvent(type, key, text);
 }
 
 // Formats a floating-point value for the telemetry event.
@@ -74,7 +74,7 @@ __declspec(noinline) void TelemetryManagerImpl::FUN_0041E610(int type, int key, 
     TelemetryValueText buffer = {0};
     char *text = reinterpret_cast<char *>(&buffer);
     sprintf(text, "%f", value);
-    FUN_0041E560(type, key, text);
+    SubmitEvent(type, key, text);
 }
 
 // Enables event transmission and updates the telemetry interface state.
@@ -90,9 +90,9 @@ void TelemetryManagerImpl::FUN_0041E6A0()
 {
     int mode = DAT_00C1DA20->GetSessionSettings()->mode;
     if (mode == 0 || mode == 1)
-        FUN_0041E560(0x434f4e4e, 0x45564e53, 0);
+        SubmitEvent(0x434f4e4e, 0x45564e53, 0);
     SessionSettings *settings = DAT_00C1DA20->GetSessionSettings();
-    FUN_0041E560(0x48445752, 0x4c4f434c, settings->locale);
+    SubmitEvent(0x48445752, 0x4c4f434c, settings->locale);
 }
 
 } // namespace Fesl
@@ -102,7 +102,7 @@ int FUN_0041E7B0(int type, int key, const char *text)
 {
     Fesl::TelemetryManagerImpl *telemetry = static_cast<Fesl::TelemetryManagerImpl *>(DAT_00C1D9E4->managers[7]);
     if (telemetry)
-        return telemetry->FUN_0041E560(type, key, text);
+        return telemetry->SubmitEvent(type, key, text);
     return -1;
 }
 
@@ -148,7 +148,7 @@ void Fesl::TelemetryManagerImpl::FUN_004236F0(TxnPacket *response, int)
             state = 2;
             DirtySDK::TelemApiControl(telemetry, 0x68616c74, 0, 0);
         }
-        FUN_0041E560(0x48445752, 0x434e5452, (const char *)&country);
+        SubmitEvent(0x48445752, 0x434e5452, (const char *)&country);
         FUN_0041E6A0();
         return;
     }
@@ -160,7 +160,7 @@ void Fesl::TelemetryManagerImpl::FUN_004236F0(TxnPacket *response, int)
 // FUNCTION: 0x00423840
 void Fesl::TelemetryManagerImpl::ReportSystemInfo()
 {
-    FUN_0041E560(0x48445752, 0x4f505359, FUN_0041E700());
+    SubmitEvent(0x48445752, 0x4f505359, FUN_0041E700());
     float space = 0.0f;
     LARGE_INTEGER available;
     if (GetDiskFreeSpaceExA(0, reinterpret_cast<PULARGE_INTEGER>(&available), 0, 0))

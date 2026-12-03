@@ -58,7 +58,7 @@ void Fesl::ConnectionState9::FUN_00435EC0(TxnPacket *field, int unused)
     }
 }
 
-static __forceinline bool MatchesCurrentOwner(Fesl::FeslUnknown_004371B0 *self)
+static __forceinline bool MatchesCurrentOwner(Fesl::AchievementAward *self)
 {
     Fesl::UserManagerImpl *users = static_cast<Fesl::UserManagerImpl *>(DAT_00C1D9E4->GetManager5());
     Fesl::UserInfo *obj = static_cast<Fesl::UserInfo *>(users->GetCurrentUser());
@@ -70,7 +70,7 @@ static __forceinline bool MatchesCurrentOwner(Fesl::FeslUnknown_004371B0 *self)
 // Checks the current service state and compares its identifier with the stored
 // identifier.
 // FUNCTION: 0x004371B0
-bool Fesl::FeslUnknown_004371B0::FUN_004371B0()
+bool Fesl::AchievementAward::FUN_004371B0()
 {
     return FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4) &&
            MatchesCurrentOwner(this);

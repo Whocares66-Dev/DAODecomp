@@ -272,7 +272,7 @@ void Fesl::ByteStream::ReadBytes(void *out, unsigned size)
 // Serializes the two fields and submits them when the service is in state 4
 // or 5.
 // FUNCTION: 0x00436FA0
-void Fesl::FeslUnknown_00436F30::vf38()
+void Fesl::AchievementGrant::vf38()
 {
     if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
     {

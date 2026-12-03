@@ -35,7 +35,7 @@ void __fastcall FUN_00441010(Fesl::AchievementManagerImpl *s)
     GroupVector::iterator p = s->groups.begin();
     GroupVector::iterator end = s->groups.end();
     for (; p != end; ++p)
-        p->second.FUN_004407C0();
+        p->second.PruneInactiveEntries();
     p = s->groups.begin();
     while (p != s->groups.end())
     {

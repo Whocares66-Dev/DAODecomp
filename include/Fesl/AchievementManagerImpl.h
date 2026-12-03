@@ -19,7 +19,7 @@
 namespace Fesl
 {
 class TxnPacket;
-class FeslUnknown_0043AED0;
+class AchievementGrantList;
 
 // 0x00440070 constructs a 0x110-byte manager with its listener bases at
 // +4 and +8. 0x00440230 adjusts the latter by -8 before destruction.
@@ -90,13 +90,13 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     void FUN_00441330(const AchievementDefinitionEntry &entry);                            // 0x00441330
     void UpsertEntry(const AchievementDefinitionEntry &entry);                             // 0x0043D000
 
-    void FUN_0043C940(TxnPacket *, FeslUnknown_0043AED0 *); // 0x0043C940
+    void FUN_0043C940(TxnPacket *, AchievementGrantList *); // 0x0043C940
     void FUN_0043D0E0(TxnPacket *response, int unused);     // 0x0043D0E0
     void FUN_0043AF50(TxnPacket *response, int unused);     // 0x0043AF50
     void FUN_0043B6F0();                                    // 0x0043B6F0
     void RebuildGroupList();                                // 0x0043FB30
     void FUN_0043B390();                                    // 0x0043B390
-    void FUN_0043D390(TxnPacket *, FeslUnknown_0043AED0 *); // 0x0043D390
+    void FUN_0043D390(TxnPacket *, AchievementGrantList *); // 0x0043D390
     void FUN_0043DA00(TxnPacket *response, int unused);     // 0x0043DA00
 
     static void operator delete(void *p, unsigned int size)
@@ -112,10 +112,10 @@ class AchievementManagerImpl : public AchievementManager, public IdleListener, p
     int unk44; // +0x44, PrimarySlot20 (0x00437630) returns unk44 * 0x60 + 0x80
     int state;
     int error;
-    FeslUnknown_0043AED0 granted;
+    AchievementGrantList granted;
     AchievementGroupList groupList;
     AchievementAwardList awards;
-    FeslUnknown_0043AED0 ownedGrants;
+    AchievementGrantList ownedGrants;
     AchievementAwardList ownedAwards;
     ListenerList callbacks;
     GroupMap groups;

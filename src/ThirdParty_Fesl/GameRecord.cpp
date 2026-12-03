@@ -12,7 +12,6 @@
 #include "Fesl/FeslUnknown_00426370.h"
 #include "DirtySDK/TagField.h"
 
-
 static __forceinline int FieldNumber(unsigned char *field, int fallback)
 {
     return DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), fallback);
@@ -54,7 +53,7 @@ __forceinline bool ReadMemcheckString(unsigned char *p, MemcheckText32 &value)
 // From src/ThirdParty_Fesl/0x004230A0_FUN_004230A0.cpp
 // Initializes game and session identifiers and state from tag fields.
 // FUNCTION: 0x004230A0
-Fesl::GameRecord *Fesl::GameRecord::FUN_004230A0(TxnPacket *p)
+Fesl::GameRecord *Fesl::GameRecord::Read(TxnPacket *p)
 {
     int storage[16];
     char *buf = (char *)storage;

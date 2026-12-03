@@ -29,7 +29,7 @@ template <class T> static __forceinline void CopyEntryCount(int &out, T *entry)
 // From src/ThirdParty_Fesl/0x0043A0D0_FUN_0043A0D0.cpp
 // Resolves the named group and entry and copies its value.
 // FUNCTION: 0x0043A0D0
-void Fesl::FeslUnknown_00436F30::FUN_0043A0D0()
+void Fesl::AchievementGrant::FUN_0043A0D0()
 {
     if (!IsOffline() && FUN_0041E260())
     {

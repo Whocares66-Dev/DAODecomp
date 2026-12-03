@@ -634,8 +634,8 @@ namespace
 class FeslAsyncRequest
 {
   public:
-    void FUN_00433700(void *a, OnlineFeatures *self, void (OnlineFeatures::*cb)(void *, int), int b, int timeout);
-    void FUN_00433700(void *a, OnlineFeatures *self, void (OnlineFeatures::*cb)(void *, void *), int b, int timeout);
+    void SendRequest(void *a, OnlineFeatures *self, void (OnlineFeatures::*cb)(void *, int), int b, int timeout);
+    void SendRequest(void *a, OnlineFeatures *self, void (OnlineFeatures::*cb)(void *, void *), int b, int timeout);
 };
 
 class FeslServiceRoot
@@ -827,7 +827,7 @@ class FeslAwardList
 class FeslDefEntry
 {
   public:
-    void FUN_00437540(const char *source);
+    void SetName(const char *source);
     char value[0x44];
 };
 
@@ -890,7 +890,7 @@ struct GameRecordBlob
     GameRecordHalf lo;
     GameRecordHalf hi;
     int tail;
-    void FUN_004230A0(void *response);
+    void Read(void *response);
 };
 
 static __forceinline void CopyNarrowText(char *dst, const char *src)
@@ -1081,7 +1081,7 @@ struct FeslStatData
 class FeslStatIter
 {
   public:
-    FeslStatIter *FUN_004233C0(void *result);
+    FeslStatIter *Attach(void *result);
     unsigned char FUN_004288E0(FeslStatData &data);
 
     void *field;

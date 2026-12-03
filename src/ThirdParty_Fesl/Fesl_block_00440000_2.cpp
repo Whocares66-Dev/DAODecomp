@@ -16,7 +16,7 @@ typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry> Entry
 typedef EntryMap::value_type EntryPair;
 typedef EntryMap::iterator EntryIterator;
 
-template <> void eastl::ListBase<Fesl::FeslUnknown_004371B0, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::DoClear();
 template <> eastl::string &eastl::string::assign(const char *, const char *);
 template <> bool eastl::operator<(const eastl::string &, const eastl::string &);
 template <>

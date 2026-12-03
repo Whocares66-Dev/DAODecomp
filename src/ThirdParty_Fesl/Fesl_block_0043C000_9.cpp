@@ -71,7 +71,7 @@ int Fesl::AchievementManagerImpl::PrimarySlot14(char *data, int size)
 // From src/ThirdParty_Fesl/0x0043F720_FUN_0043F720.cpp
 // Advances to the next entry and schedules its completion callback.
 // FUNCTION: 0x0043F720
-void Fesl::FeslUnknown_004371B0::vf24()
+void Fesl::AchievementAward::vf24()
 {
     index = vf0C();
     AchievementManagerImpl *mgr = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
@@ -83,7 +83,7 @@ void Fesl::FeslUnknown_004371B0::vf24()
             TransactorImpl *p = reinterpret_cast<TransactorImpl *>(
                 static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
             AchievementManagerImpl *l = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
-            p->QueueMemberError(l->TranslateError(-0x2c8), this, &FeslUnknown_004371B0::FUN_0043E500, 0);
+            p->QueueMemberError(l->TranslateError(-0x2c8), this, &AchievementAward::FUN_0043E500, 0);
             return;
         }
         AchievementDefinitionEntry *entry = c->GetEntryByIndex(index + 1);
@@ -100,7 +100,7 @@ void Fesl::FeslUnknown_004371B0::vf24()
             (*submit)(service, &fields, &owner, &value, 1,
                       reinterpret_cast<const AchievementService::Source *>(lookup->GetClient()));
             reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
-                ->SendToMember(&fields, this, &FeslUnknown_004371B0::FUN_0043E500, 0, 10000);
+                ->SendToMember(&fields, this, &AchievementAward::FUN_0043E500, 0, 10000);
             return;
         }
     }
@@ -108,7 +108,7 @@ void Fesl::FeslUnknown_004371B0::vf24()
         reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
     AchievementManagerImpl *l = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
     int status = l->TranslateError(-0x2ca);
-    void (FeslUnknown_004371B0::*method)(TxnPacket *, int) = &FeslUnknown_004371B0::FUN_0043E500;
+    void (AchievementAward::*method)(TxnPacket *, int) = &AchievementAward::FUN_0043E500;
     TransactorImpl::QueueStatus queue = reinterpret_cast<TransactorImpl::QueueStatus>(&ErrorQueue::FUN_00420FF0);
     (p->errors.*queue)(status, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0);
 }

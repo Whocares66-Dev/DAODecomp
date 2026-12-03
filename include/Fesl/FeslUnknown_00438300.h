@@ -4,18 +4,18 @@
 namespace Fesl
 {
 // Table 0x00AE5720 extends the collection interface with a name/owner lookup.
-class AchievementAwardList : public NamedCollection<FeslUnknown_004371B0>
+class AchievementAwardList : public NamedCollection<AchievementAward>
 {
   public:
     virtual ~AchievementAwardList() // scalar deleting 0x0043C0D0
     {
     }
-    virtual unsigned Count() const;                                        // 0x0043FB10
-    virtual FeslUnknown_004371B0 *Find(const char *name);                  // 0x00438280
-    virtual FeslUnknown_004371B0 *At(int index);                           // 0x00438D40
-    virtual void Sort(Compare compare);                                    // 0x0043AF10
-    virtual FeslUnknown_004371B0 *FindOwned(const char *name, __int64 id); // 0x00438300
+    virtual unsigned Count() const;                                    // 0x0043FB10
+    virtual AchievementAward *Find(const char *name);                  // 0x00438280
+    virtual AchievementAward *At(int index);                           // 0x00438D40
+    virtual void Sort(Compare compare);                                // 0x0043AF10
+    virtual AchievementAward *FindOwned(const char *name, __int64 id); // 0x00438300
 
-    eastl::list<FeslUnknown_004371B0> values;
+    eastl::list<AchievementAward> values;
 };
 } // namespace Fesl

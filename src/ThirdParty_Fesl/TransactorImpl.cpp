@@ -240,8 +240,8 @@ void TransactorImpl::SendRaw(int a, int b, int c, int d)
 
 // Registers a plain callback for a legacy command through virtual slot 6.
 // FUNCTION: 0x00424F80
-void TransactorImpl::FUN_00424F80(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),
-                                  void *context)
+void TransactorImpl::RegisterCommandHandler(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),
+                                            void *context)
 {
     Fesl::MemberCallback descriptor(reinterpret_cast<Fesl::MemberCallback::PlainCallback>(callback));
     RegisterHandler(reinterpret_cast<Fesl::HandlerKey *>(const_cast<Fesl::LegacyCommand *>(command)),

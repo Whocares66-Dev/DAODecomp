@@ -8,7 +8,7 @@
 #include "ServiceHubImpl.h"
 #include <string.h>
 
-template <> void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear();
 
 namespace Fesl
 {
@@ -18,14 +18,14 @@ static __forceinline TransactionCanceller *Transactions()
     return service ? reinterpret_cast<TransactionCanceller *>(service->vf00()) : 0;
 }
 
-__forceinline FeslUnknown_00436F30::FeslUnknown_00436F30()
+__forceinline AchievementGrant::AchievementGrant()
 {
     key[0] = 0;
     name[0] = 0;
     count = 0;
 }
 
-__forceinline FeslUnknown_00436F30::~FeslUnknown_00436F30()
+__forceinline AchievementGrant::~AchievementGrant()
 {
     if (Transactions())
         Transactions()->CancelByOwner(this);
@@ -36,7 +36,7 @@ static __forceinline void AppendGroupEntries(GroupMap::iterator group, EntryMap 
 {
     for (typename EntryMap::iterator entry = group->second.entries.begin(); entry != group->second.entries.end();)
     {
-        FeslUnknown_00436F30 data;
+        AchievementGrant data;
         if (!entry->second.name)
             data.key[0] = 0;
         else

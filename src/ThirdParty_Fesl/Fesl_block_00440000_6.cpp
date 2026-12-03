@@ -19,8 +19,8 @@ typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry> Defin
 
 template <> void eastl::string::RangeInitialize(const char *, const char *);
 template <> eastl::pair<DefinitionMap::iterator, bool> DefinitionMap::insert(const DefinitionMap::value_type &);
-template <> void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear();
-template <> void eastl::ListBase<Fesl::FeslUnknown_004371B0, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<Fesl::AchievementGroup, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<eastl::string, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<Fesl::FeslDateTime, eastl::allocator>::DoClear();

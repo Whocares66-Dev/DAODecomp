@@ -4,6 +4,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Fesl/ConnectionListener.h"
 #include "Fesl/AchievementManagerListener.h"
+#include "FeslText.h"
 #include "SmartData/SmartObject.h"
 #include "SmartData/Attribute.h"
 #include "Online/TextTable.h"
@@ -33,27 +34,12 @@ class BlockRef;
 class RootedFile;
 } // namespace Gff4
 
-// One half of an OnlineRec84 game record (0x40 bytes, ctor 0x0041E120, Set
-// 0x0041E130).
-class OnlineRecPart
-{
-  public:
-    OnlineRecPart();
-    void Set(void *value);
-    OnlineRecPart &operator=(const OnlineRecPart &other)
-    {
-        Set((void *)&other);
-        return *this;
-    }
-    char d[0x40];
-};
-
 // One queued game record in OnlineFeatures::vec6CE8 (0x84 bytes).
 struct OnlineRec84
 {
-    OnlineRecPart first;  // +0x00
-    OnlineRecPart second; // +0x40
-    int value;            // +0x80
+    FeslText first;  // +0x00
+    FeslText second; // +0x40
+    int value;       // +0x80
 };
 
 // One entry in OnlineFeatures::definitions (0x44 bytes; 400 * 0x44 = 0x6A40).
@@ -75,12 +61,6 @@ struct OnlineAchievementDefEntry
 struct OnlineAchievementDefTable
 {
     OnlineAchievementDefEntry entries[400];
-};
-
-struct OnlineDwordBlock6CA0
-{
-    OnlineDwordBlock6CA0(); // 0x0041E120
-    unsigned int d[16];
 };
 
 class OnlineFeatures : public Fesl::ConnectionListener,
@@ -159,8 +139,8 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     virtual ~OnlineFeatures(); // 0x0048CE60
 
     // Fesl::AchievementManagerListener overrides (secondary vftable +0x4)
-    virtual void vf04(Fesl::FeslUnknown_004371B0 *award, int status); // 0x00738C90
-    virtual void vf08(Fesl::FeslUnknown_004371B0 *award, int status); // 0x00738C90
+    virtual void vf04(Fesl::AchievementAward *award, int status); // 0x00738C90
+    virtual void vf08(Fesl::AchievementAward *award, int status); // 0x00738C90
     virtual void vf0C(void *subject, int status);
     virtual void vf10(void *subject, int status);
     virtual void OnAwardGranted(void *award, int errorCode); // 0x00478E60
@@ -168,10 +148,9 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     virtual void vf1C(void *subject, int status);
     virtual void OnAwardsRetrieved(int errorCode); // 0x00480300
     virtual void vf24(int status);
-    virtual void OnAchievementListReceived(
-        Fesl::FeslUnknown_0043AED0 *list, int result,
-        Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> *errors); // 0x0048C610
-    virtual void OnClientError(int code, int a, int b);                  // 0x00477E60
+    virtual void OnAchievementListReceived(Fesl::AchievementGrantList *list, int result,
+                                           Fesl::AwardResultMapImpl<Fesl::AchievementGrant> *errors); // 0x0048C610
+    virtual void OnClientError(int code, int a, int b);                                               // 0x00477E60
     virtual void vf30(void *awards, int status, void *results);
     virtual void vf34(void *awards, int status, void *results);
 
@@ -340,7 +319,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     ECBase::ECString str6C58;                          // +0x6C58
     ECBase::ECString str6C74;                          // +0x6C74
     ECBase::ECDynArray<ECResMan::ErfSource *> vec6C90; // +0x6C90
-    OnlineDwordBlock6CA0 gameRecordBuffer;             // +0x6CA0..+0x6CE0
+    FeslText gameRecordBuffer;                         // +0x6CA0..+0x6CE0
     void *p6CE0;                                       // +0x6CE0
     void *p6CE4;                                       // +0x6CE4
     ECBase::ECDynArray<OnlineRec84> vec6CE8;           // +0x6CE8

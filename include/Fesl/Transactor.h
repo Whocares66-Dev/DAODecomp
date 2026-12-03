@@ -23,7 +23,8 @@ class Transactor
     virtual void SendRaw(int a, int b, int c, int d) = 0;
     virtual int SendResponse(TxnPacket *request) = 0;
     virtual void RegisterHandler(HandlerKey *key, const int *data, int value) = 0;
-    virtual void FUN_00424F80(const LegacyCommand *command, void(__cdecl *callback)(void *, void *), void *context) = 0;
+    virtual void RegisterCommandHandler(const LegacyCommand *command, void(__cdecl *callback)(void *, void *),
+                                        void *context) = 0;
     virtual void FUN_0042E340(int value) = 0;
 };
 

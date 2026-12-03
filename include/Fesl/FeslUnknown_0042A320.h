@@ -47,7 +47,7 @@ class IntVector
 
     void FUN_0042FD90(int *position, const int &value); // 0x0042FD90
 
-    void FUN_004215A0(int *storage, int capacity); // 0x004215A0
+    void Deallocate(int *storage, int capacity); // 0x004215A0
 
   private:
     int *first;

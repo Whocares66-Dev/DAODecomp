@@ -37,9 +37,9 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
     virtual void SendRaw(int a, int b, int c, int d);                                // 0x00424EC0
     virtual int SendResponse(Fesl::TxnPacket *request);                              // 0x00430A30
     virtual void RegisterHandler(Fesl::HandlerKey *key, const int *data, int value); // 0x00424FC0
-    virtual void FUN_00424F80(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),
-                              void *context); // 0x00424F80
-    virtual void FUN_0042E340(int value);     // 0x0042E340
+    virtual void RegisterCommandHandler(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),
+                                        void *context); // 0x00424F80
+    virtual void FUN_0042E340(int value);               // 0x0042E340
     virtual void Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallback *callback, const void *payload,
                           unsigned size, int timeout); // 0x00430840
 
@@ -51,13 +51,13 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
     virtual void Idle(int now); // 0x0042F4C0 (+8 base)
 
     typedef void (Fesl::AchievementManagerImpl::*DefinitionCallback)(Fesl::TxnPacket *, int);
-    void FUN_00433700(Fesl::TxnPacket *request, Fesl::AchievementManagerImpl *receiver, DefinitionCallback method,
-                      int flags, int timeout); // 0x00433700
+    void SendRequest(Fesl::TxnPacket *request, Fesl::AchievementManagerImpl *receiver, DefinitionCallback method,
+                     int flags, int timeout); // 0x00433700
     // The same 0x00433700 body serves every receiver type (identical instantiations).
     template <class Receiver>
-    __declspec(noinline) void FUN_00433700(Fesl::TxnPacket *request, Receiver *receiver,
-                                           void (Receiver::*method)(Fesl::TxnPacket *, int), int flags,
-                                           int timeout) // 0x00433700
+    __declspec(noinline) void SendRequest(Fesl::TxnPacket *request, Receiver *receiver,
+                                          void (Receiver::*method)(Fesl::TxnPacket *, int), int flags,
+                                          int timeout) // 0x00433700
     {
         SendWithCallback(request, Fesl::MemberCallback(receiver, method), reinterpret_cast<void *>(flags), timeout);
     }

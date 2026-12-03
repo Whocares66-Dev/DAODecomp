@@ -4,17 +4,17 @@
 namespace Fesl
 {
 // Named group of awards with the collection table at 0x00AE570C.
-class FeslUnknown_0043AED0 : public NamedCollection<FeslUnknown_00436F30>
+class AchievementGrantList : public NamedCollection<AchievementGrant>
 {
   public:
-    virtual ~FeslUnknown_0043AED0() // scalar deleting 0x0043C0A0
+    virtual ~AchievementGrantList() // scalar deleting 0x0043C0A0
     {
     }
-    virtual unsigned Count() const;                       // 0x0043FB10
-    virtual FeslUnknown_00436F30 *Find(const char *name); // 0x00438280
-    virtual FeslUnknown_00436F30 *At(int index);          // 0x00438D40
-    virtual void Sort(Compare compare);                   // 0x0043AED0
+    virtual unsigned Count() const;                   // 0x0043FB10
+    virtual AchievementGrant *Find(const char *name); // 0x00438280
+    virtual AchievementGrant *At(int index);          // 0x00438D40
+    virtual void Sort(Compare compare);               // 0x0043AED0
 
-    eastl::list<FeslUnknown_00436F30> values;
+    eastl::list<AchievementGrant> values;
 };
 } // namespace Fesl

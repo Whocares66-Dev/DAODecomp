@@ -2,7 +2,7 @@
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/FeslUnknown_004385C0.h"
 
-typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30>::Map ErrorMap;
+typedef Fesl::AwardResultMapImpl<Fesl::AchievementGrant>::Map ErrorMap;
 typedef ErrorMap::base_type::base_type ErrorTree;
 
 template <>
@@ -13,6 +13,6 @@ ErrorTree::iterator ErrorTree::DoInsertValueImpl(ErrorTree::node_type *pNodePare
 
 // From src/ThirdParty_Fesl/0x0043ABA0_FUN_0043ABA0.cpp
 // Inserts a value using a hint when it lies between neighboring tree nodes.
-// FUNCTION: 0x0043ABA0 eastl::rbtree<Fesl::FeslUnknown_00436F30 *,eastl::pair<Fesl::FeslUnknown_00436F30 * const,int>,eastl::less<Fesl::FeslUnknown_00436F30 *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<Fesl::FeslUnknown_00436F30 * const,int> >,1,1>::DoInsertValue
+// FUNCTION: 0x0043ABA0 eastl::rbtree<Fesl::AchievementGrant *,eastl::pair<Fesl::AchievementGrant * const,int>,eastl::less<Fesl::AchievementGrant *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<Fesl::AchievementGrant * const,int> >,1,1>::DoInsertValue
 template ErrorTree::iterator ErrorTree::DoInsertValue(ErrorTree::iterator position, const ErrorTree::value_type &value,
                                                       eastl::true_type);

@@ -41,7 +41,7 @@ class AchievementGroup : public AchievementGroupBase
     virtual void vf1C();                                     // 0x00437150
     void FUN_00439160(TxnPacket *response, int);             // 0x00439160
     char name[32];
-    FeslUnknown_0043AED0 awards;
+    AchievementGrantList awards;
 };
 
 typedef char FeslUnknown_00437050_awards[offsetof(AchievementGroup, awards) == 0x24 ? 1 : -1];

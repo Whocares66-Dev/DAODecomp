@@ -18,16 +18,16 @@
 // parameters, which share the by-value layout.
 typedef bool (ErrorQueue::*QueueCallback)(int code, Fesl::MemberCallback callback, unsigned context);
 
-template void TransactorImpl::QueueMemberError(int, Fesl::FeslUnknown_00436F30 *,
-                                               void (Fesl::FeslUnknown_00436F30::*)(Fesl::TxnPacket *, int), unsigned);
-template void TransactorImpl::QueueMemberError(int, Fesl::FeslUnknown_004371B0 *,
-                                               void (Fesl::FeslUnknown_004371B0::*)(Fesl::TxnPacket *, int), unsigned);
+template void TransactorImpl::QueueMemberError(int, Fesl::AchievementGrant *,
+                                               void (Fesl::AchievementGrant::*)(Fesl::TxnPacket *, int), unsigned);
+template void TransactorImpl::QueueMemberError(int, Fesl::AchievementAward *,
+                                               void (Fesl::AchievementAward::*)(Fesl::TxnPacket *, int), unsigned);
 
-typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> AwardResults;
+typedef Fesl::AwardResultMapImpl<Fesl::AchievementGrant> AwardResults;
 typedef AwardResults::Map::base_type::base_type ErrorTree;
 
 // The award-result trees (both instantiations fold to this body) return their nodes to the fixed pool.
-// FUNCTION: 0x00438600 eastl::rbtree<Fesl::FeslUnknown_00436F30 *, ...>::DoNukeSubtree
+// FUNCTION: 0x00438600 eastl::rbtree<Fesl::AchievementGrant *, ...>::DoNukeSubtree
 template void ErrorTree::DoNukeSubtree(ErrorTree::node_type *);
 
 typedef eastl::vector_map<eastl::string, eastl::string> AttributeMap;
@@ -49,14 +49,14 @@ template Attribute *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator
                                                                                                Attribute *);
 
 template <> void eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear();
-template <> void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear();
 
 int FUN_004372D0(Fesl::AchievementGrantBase *left, Fesl::AchievementGrantBase *right); // 0x004372D0
 
-typedef bool(__cdecl *GrantOrder)(Fesl::FeslUnknown_00436F30, Fesl::FeslUnknown_00436F30);
+typedef bool(__cdecl *GrantOrder)(Fesl::AchievementGrant, Fesl::AchievementGrant);
 template <>
-void eastl::insertion_sort(eastl::list<Fesl::FeslUnknown_00436F30>::iterator,
-                           eastl::list<Fesl::FeslUnknown_00436F30>::iterator, GrantOrder);
+void eastl::insertion_sort(eastl::list<Fesl::AchievementGrant>::iterator, eastl::list<Fesl::AchievementGrant>::iterator,
+                           GrantOrder);
 
 namespace Fesl
 {
@@ -68,17 +68,17 @@ static __forceinline TransactionCanceller *Transactions()
 
 // Cancels the award's pending transactions, then destroys its history and date.
 // FUNCTION: 0x00438FB0
-FeslUnknown_00436F30::~FeslUnknown_00436F30()
+AchievementGrant::~AchievementGrant()
 {
     if (Transactions())
         Transactions()->CancelByOwner(this);
 }
 
-// FUNCTION: 0x00439620 Fesl::FeslUnknown_00436F30::`scalar deleting destructor'
+// FUNCTION: 0x00439620 Fesl::AchievementGrant::`scalar deleting destructor'
 
 // Copies the award's texts, owner, index and history.
 // FUNCTION: 0x00439EF0
-FeslUnknown_004371B0 &FeslUnknown_004371B0::operator=(const FeslUnknown_004371B0 &other)
+AchievementAward &AchievementAward::operator=(const AchievementAward &other)
 {
     for (int i = 0; i < 32; ++i)
         name[i] = other.name[i];
@@ -92,12 +92,12 @@ FeslUnknown_004371B0 &FeslUnknown_004371B0::operator=(const FeslUnknown_004371B0
     return *this;
 }
 
-bool __cdecl FUN_004395A0(FeslUnknown_00436F30 a, FeslUnknown_00436F30 b);
-extern FeslUnknown_0043AED0::Compare PTR_FUN_00BF1E00;
+bool __cdecl FUN_004395A0(AchievementGrant a, AchievementGrant b);
+extern AchievementGrantList::Compare PTR_FUN_00BF1E00;
 
 // Sorts the awards with the given comparator, which the by-value adaptor reads from a global.
 // FUNCTION: 0x0043AED0
-void FeslUnknown_0043AED0::Sort(Compare compare)
+void AchievementGrantList::Sort(Compare compare)
 {
     if (compare)
         PTR_FUN_00BF1E00 = compare;
@@ -106,9 +106,9 @@ void FeslUnknown_0043AED0::Sort(Compare compare)
 }
 } // namespace Fesl
 
-typedef eastl::list<Fesl::FeslUnknown_00436F30> AwardList;
+typedef eastl::list<Fesl::AchievementGrant> AwardList;
 
-// FUNCTION: 0x0043B340 eastl::list<Fesl::FeslUnknown_00436F30>::erase
+// FUNCTION: 0x0043B340 eastl::list<Fesl::AchievementGrant>::erase
 template AwardList::iterator AwardList::erase(AwardList::iterator, AwardList::iterator);
 
 namespace Fesl

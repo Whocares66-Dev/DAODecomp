@@ -12,7 +12,7 @@
 #include <string.h>
 
 typedef eastl::list<Fesl::AchievementHistoryEntry> HistoryList;
-typedef eastl::fixed_map<Fesl::FeslUnknown_00436F30 *, int, 50, true> ErrorMap;
+typedef eastl::fixed_map<Fesl::AchievementGrant *, int, 50, true> ErrorMap;
 typedef ErrorMap::base_type::base_type ErrorTree;
 
 template <> void eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear();
@@ -33,14 +33,14 @@ template void HistoryList::DoInsert<HistoryList::const_iterator>(eastl::ListNode
 
 // From src/ThirdParty_Fesl/0x00439030_FUN_00439030.cpp
 // FUNCTION: 0x00439030
-void Fesl::FeslUnknown_00436F30::vf2C()
+void Fesl::AchievementGrant::vf2C()
 {
     history.values.clear();
 }
 
 // From src/ThirdParty_Fesl/0x00439350_FUN_00439350.cpp
 // FUNCTION: 0x00439350
-void Fesl::FeslUnknown_004371B0::vf2C(int arg)
+void Fesl::AchievementAward::vf2C(int arg)
 {
     history.values.clear();
     int buffer[64];
@@ -56,7 +56,7 @@ void Fesl::FeslUnknown_004371B0::vf2C(int arg)
 }
 
 // From src/ThirdParty_Fesl/0x00439420_FUN_00439420.cpp
-// FUNCTION: 0x00439420 eastl::fixed_map<Fesl::FeslUnknown_00436F30 *,int,50,1,eastl::less<Fesl::FeslUnknown_00436F30 *>,eastl::allocator>::fixed_map
+// FUNCTION: 0x00439420 eastl::fixed_map<Fesl::AchievementGrant *,int,50,1,eastl::less<Fesl::AchievementGrant *>,eastl::allocator>::fixed_map
 template ErrorMap::fixed_map();
 
 // From src/ThirdParty_Fesl/0x0043B950_FUN_0043B950.cpp

@@ -55,7 +55,7 @@ static __forceinline ListenerList::Callback2 AwardCallback(AwardMethod callback)
 
 // The award definition's attribute (looked up by group and name).
 // FUNCTION: 0x0043A050
-bool FeslUnknown_00436F30::vf0C(char *attribute, char *out, unsigned size)
+bool AchievementGrant::vf0C(char *attribute, char *out, unsigned size)
 {
     AchievementGroupEntry *group = GetAchievementManager()->FindGroup(key);
     if (group)
@@ -68,7 +68,7 @@ bool FeslUnknown_00436F30::vf0C(char *attribute, char *out, unsigned size)
 }
 
 // FUNCTION: 0x0043A090
-bool FeslUnknown_00436F30::vf14()
+bool AchievementGrant::vf14()
 {
     AchievementGroupEntry *group = GetAchievementManager()->FindGroup(key);
     if (group)
@@ -82,7 +82,7 @@ bool FeslUnknown_00436F30::vf14()
 
 // Online: the definition's date for an offline-granted award, else the award's own.
 // FUNCTION: 0x0043A140
-const FeslDateTime *FeslUnknown_00436F30::GetDate()
+const FeslDateTime *AchievementGrant::GetDate()
 {
     if (!IsOnline())
         return 0;
@@ -100,7 +100,7 @@ const FeslDateTime *FeslUnknown_00436F30::GetDate()
 }
 
 // FUNCTION: 0x0043E0C0
-int FeslUnknown_00436F30::FUN_0043E0C0(AchievementDefinitionEntry *definition)
+int AchievementGrant::FUN_0043E0C0(AchievementDefinitionEntry *definition)
 {
     if (definition->binary)
     {
@@ -117,7 +117,7 @@ int FeslUnknown_00436F30::FUN_0043E0C0(AchievementDefinitionEntry *definition)
 
 // Updates the granted achievement's count and date, then notifies listeners.
 // FUNCTION: 0x0043E110
-void FeslUnknown_00436F30::FUN_0043E110(TxnPacket *input, int)
+void AchievementGrant::FUN_0043E110(TxnPacket *input, int)
 {
     int result;
     int status = input->GetStatus();
@@ -182,7 +182,7 @@ void FeslUnknown_00436F30::FUN_0043E110(TxnPacket *input, int)
 
 // Updates the removed achievement's count, then notifies listeners.
 // FUNCTION: 0x0043E340
-void FeslUnknown_00436F30::FUN_0043E340(TxnPacket *input, int)
+void AchievementGrant::FUN_0043E340(TxnPacket *input, int)
 {
     int result;
     int status = input->GetStatus();
@@ -240,7 +240,7 @@ void FeslUnknown_00436F30::FUN_0043E340(TxnPacket *input, int)
 // Grants the award: online by a request (offline-granted awards first through FUN_0043E0C0), offline through the
 // definition; the listeners hear OnAwardGranted on failure.
 // FUNCTION: 0x0043F2E0
-void FeslUnknown_00436F30::vf30()
+void AchievementGrant::vf30()
 {
     AchievementGroupEntry *group = GetAchievementManager()->FindGroup(key);
     const AttributedRecord *entry = group;
@@ -257,7 +257,7 @@ void FeslUnknown_00436F30::vf30()
                 TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(
                     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
                 transactor->QueueMemberError(GetAchievementManager()->TranslateError(error), this,
-                                             &FeslUnknown_00436F30::FUN_0043E110, 0);
+                                             &AchievementGrant::FUN_0043E110, 0);
                 return;
             }
         }
@@ -268,7 +268,7 @@ void FeslUnknown_00436F30::vf30()
         static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
             ->SetAchievements(&request, &owner, &names, 1, manager->GetClient());
         reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
-            ->SendToMember(&request, this, &FeslUnknown_00436F30::FUN_0043E110, 0, 10000);
+            ->SendToMember(&request, this, &AchievementGrant::FUN_0043E110, 0, 10000);
     }
     else if (definition.binary)
     {
@@ -293,7 +293,7 @@ void FeslUnknown_00436F30::vf30()
 
 // Removes the award (online only; the listeners hear OnAwardRemoved offline).
 // FUNCTION: 0x0043F5A0
-void FeslUnknown_00436F30::vf34()
+void AchievementGrant::vf34()
 {
     if (!IsOnline())
     {
@@ -308,7 +308,7 @@ void FeslUnknown_00436F30::vf34()
         TransactorImpl *transactor =
             reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
         transactor->QueueMemberError(GetAchievementManager()->TranslateError(-717), this,
-                                     &FeslUnknown_00436F30::FUN_0043E340, 0);
+                                     &AchievementGrant::FUN_0043E340, 0);
         return;
     }
     unsigned char buffer[0x100];
@@ -318,17 +318,18 @@ void FeslUnknown_00436F30::vf34()
     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
         ->UnsetAchievements(&request, &owner, &names, 1, manager->GetClient());
     reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
-        ->SendToMember(&request, this, &FeslUnknown_00436F30::FUN_0043E340, 0, 10000);
+        ->SendToMember(&request, this, &AchievementGrant::FUN_0043E340, 0, 10000);
 }
 // The definition record's implicit destructor: vf30 calls its out-of-line copy on its early returns.
 // FUNCTION: 0x00439BC0 Fesl::AchievementDefinitionEntry::~AchievementDefinitionEntry
 } // namespace Fesl
 
 // FUNCTION: 0x00438420 QueueMemberError
-template void TransactorImpl::QueueMemberError<Fesl::FeslUnknown_00436F30>(
-    int, Fesl::FeslUnknown_00436F30 *, void (Fesl::FeslUnknown_00436F30::*)(Fesl::TxnPacket *, int), unsigned);
+template void TransactorImpl::QueueMemberError<Fesl::AchievementGrant>(
+    int, Fesl::AchievementGrant *, void (Fesl::AchievementGrant::*)(Fesl::TxnPacket *, int), unsigned);
 
 // FUNCTION: 0x00438470 SendToMember
-template void TransactorImpl::SendToMember<Fesl::FeslUnknown_00436F30>(
-    Fesl::TxnPacket *, Fesl::FeslUnknown_00436F30 *, void (Fesl::FeslUnknown_00436F30::*)(Fesl::TxnPacket *, int),
-    void *, unsigned);
+template void TransactorImpl::SendToMember<Fesl::AchievementGrant>(Fesl::TxnPacket *, Fesl::AchievementGrant *,
+                                                                   void (Fesl::AchievementGrant::*)(Fesl::TxnPacket *,
+                                                                                                    int),
+                                                                   void *, unsigned);

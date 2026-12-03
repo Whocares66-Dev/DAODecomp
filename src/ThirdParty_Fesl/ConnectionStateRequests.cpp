@@ -72,7 +72,7 @@ void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password
         int zero = 0;
         AccountService *account =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-        reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&request, this, method, zero, 20000);
+        reinterpret_cast<TransactorImpl *>(account->vf00())->SendRequest(&request, this, method, zero, 20000);
         pendingRequestId = request.GetUnk24();
         data = LoginCredentials(nuid, password, info, encrypted);
     }
@@ -136,7 +136,7 @@ void Fesl::ConnectionState12::FUN_00435840(const char *text)
         int zero = 0;
         AccountService *account =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-        reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&request, this, method, zero, 10000);
+        reinterpret_cast<TransactorImpl *>(account->vf00())->SendRequest(&request, this, method, zero, 10000);
         nameTransaction = request.GetUnk24();
     }
 }
@@ -156,7 +156,7 @@ void ConnectionState12::vf48(int value)
         int zero = 0;
         AccountService *account =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-        reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&request, this, method, zero, 10000);
+        reinterpret_cast<TransactorImpl *>(account->vf00())->SendRequest(&request, this, method, zero, 10000);
         valueTransaction = request.GetUnk24();
     }
 }
@@ -195,7 +195,7 @@ void ConnectionState12::OnActivate(int value)
         void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00436410;
         AccountService *account =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-        reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&fields, this, method, zero, 10000);
+        reinterpret_cast<TransactorImpl *>(account->vf00())->SendRequest(&fields, this, method, zero, 10000);
         break;
     }
     case 1:

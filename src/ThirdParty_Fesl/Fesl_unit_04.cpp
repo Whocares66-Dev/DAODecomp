@@ -29,7 +29,7 @@ struct Allocator
 {
     void *FUN_0041CE80(unsigned, int);
 };
-__forceinline Fesl::FeslUnknown_00436F30::FeslUnknown_00436F30()
+__forceinline Fesl::AchievementGrant::AchievementGrant()
 {
     key[0] = 0;
     name[0] = 0;
@@ -39,7 +39,7 @@ struct FeslU04Node
 {
     FeslU04Node *next;
     FeslU04Node *prev;
-    Fesl::FeslUnknown_00436F30 value;
+    Fesl::AchievementGrant value;
 };
 int FUN_0041E7B0(int, int, const char *);
 struct Check
@@ -75,9 +75,9 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
             Allocator *alloc = (Allocator *)(head + 1);
             do
             {
-                int temp[sizeof(Fesl::FeslUnknown_00436F30) / sizeof(int)];
-                Fesl::FeslUnknown_00436F30 &d = *reinterpret_cast<Fesl::FeslUnknown_00436F30 *>(temp);
-                new (&d) Fesl::FeslUnknown_00436F30();
+                int temp[sizeof(Fesl::AchievementGrant) / sizeof(int)];
+                Fesl::AchievementGrant &d = *reinterpret_cast<Fesl::AchievementGrant *>(temp);
+                new (&d) Fesl::AchievementGrant();
                 strncpy(d.key, a->group, 32);
                 strncpy(d.name, a->name, 32);
                 d.count = a->count;
@@ -85,12 +85,12 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
                 d.date = a->date;
                 FeslU04Node *n = (FeslU04Node *)reinterpret_cast<Fesl::ContainerAllocator *>(alloc)->Allocate(0x80, 0);
                 if (&n->value)
-                    new (&n->value) Fesl::FeslUnknown_00436F30(d);
+                    new (&n->value) Fesl::AchievementGrant(d);
                 n->next = (FeslU04Node *)head;
                 n->prev = (FeslU04Node *)head->prev;
                 head->prev->next = (List *)n;
                 head->prev = (List *)n;
-                d.Fesl::FeslUnknown_00436F30::~FeslUnknown_00436F30();
+                d.Fesl::AchievementGrant::~AchievementGrant();
             } while (it.ReadNextDefinition(a));
         }
         if (!check.f1())

@@ -106,7 +106,7 @@ struct KeyInsertResult
 // From src/ThirdParty_Fesl/0x004407C0_FUN_004407C0.cpp
 // Removes inactive 0x88-byte records from the range.
 // FUNCTION: 0x004407C0
-void Fesl::AchievementGroupEntry::FUN_004407C0()
+void Fesl::AchievementGroupEntry::PruneInactiveEntries()
 {
     RecordPair *p = entries.begin();
     while (p != entries.end())
@@ -163,7 +163,7 @@ void Fesl::AchievementManagerImpl::vf10()
             AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
             service->SynchAchievements(&fields, &key, data, length);
             reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
-                ->FUN_00433700(&fields, this, &AchievementManagerImpl::FUN_00442090, 0, 10000);
+                ->SendRequest(&fields, this, &AchievementManagerImpl::FUN_00442090, 0, 10000);
             Allocator::GetInstance()->vf08_Free(data, 2);
             return;
         }

@@ -168,7 +168,7 @@ bool LockerManager::Connect()
         return false;
     }
     char *name = (char *)AS(AS(FUN_0041E250()->GetManager5())->vf28())->vf04();
-    reinterpret_cast<Fesl::DomainPartition *>(FUN_0041E250()->vf54())->FUN_0041E010(buf);
+    reinterpret_cast<Fesl::DomainPartition *>(FUN_0041E250()->vf54())->Format(buf);
     strncpy(host64, FUN_0041E260()->vf26(), 0x80);
     strncpy(name24, name, 0x40);
     void *pv;

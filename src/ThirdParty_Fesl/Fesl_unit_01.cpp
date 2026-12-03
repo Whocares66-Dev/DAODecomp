@@ -24,7 +24,7 @@ void ServiceHubImpl::FUN_0041E3B0(int value, void *arg)
         theaterTransactor->stateNotifier->NotifyStateChange(2, 0);
         theaterFields.port = static_cast<short>(value);
         theaterFields.address = reinterpret_cast<int>(arg);
-        theaterConnection->FUN_00426B10(reinterpret_cast<Fesl::FeslAriesAddress *>(&theaterFields), false);
+        theaterConnection->Connect(reinterpret_cast<Fesl::FeslAriesAddress *>(&theaterFields), false);
     }
     else
     {

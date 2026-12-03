@@ -56,11 +56,11 @@ void ServiceHubImpl::DisconnectFesl()
     if (TransactorImpl *t = feslTransactor)
     {
         t->stateNotifier->NotifyStateChange(0, &result);
-        feslConnection->FUN_00426A80();
+        feslConnection->Close();
     }
     if (TransactorImpl *t = theaterTransactor)
     {
         t->stateNotifier->NotifyStateChange(0, &result);
-        theaterConnection->FUN_00426A80();
+        theaterConnection->Close();
     }
 }

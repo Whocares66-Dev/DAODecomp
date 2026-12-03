@@ -18,8 +18,8 @@ void ServiceHubImpl::FUN_00423460(short a, int b)
         feslTransactor->stateNotifier->NotifyStateChange(2, 0);
         *reinterpret_cast<bool *>(&b) =
             !static_cast<const Fesl::ServerInfoImpl *>(DAT_00C1DA08->GetServerInfo())->IsSSLDisabled();
-        int result = feslConnection->FUN_00426B10(reinterpret_cast<Fesl::FeslAriesAddress *>(&feslFields),
-                                                  *reinterpret_cast<bool *>(&b));
+        int result = feslConnection->Connect(reinterpret_cast<Fesl::FeslAriesAddress *>(&feslFields),
+                                             *reinterpret_cast<bool *>(&b));
         if (!result)
             return;
         b = result;

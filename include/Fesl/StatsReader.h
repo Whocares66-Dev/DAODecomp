@@ -15,8 +15,8 @@ class StatsReader
         char text[0x100];
     };
 
-    StatsReader *FUN_004233C0(TxnPacket *fields); // 0x004233C0
-    bool FUN_00423400(unsigned index, Stat *out);                     // 0x00423400
+    StatsReader *Attach(TxnPacket *fields);       // 0x004233C0
+    bool FUN_00423400(unsigned index, Stat *out); // 0x00423400
 
     void FUN_004288E0(Stat *out); // 0x004288E0
 

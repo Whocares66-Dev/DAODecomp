@@ -38,7 +38,7 @@ struct HistoryList
 // Appends the response's history entries and notifies listeners of the mapped
 // status.
 // FUNCTION: 0x00439050
-void Fesl::FeslUnknown_00436F30::FUN_00439050(Fesl::TxnPacket *owner, int unused)
+void Fesl::AchievementGrant::FUN_00439050(Fesl::TxnPacket *owner, int unused)
 {
     if (!owner->HasError())
     {

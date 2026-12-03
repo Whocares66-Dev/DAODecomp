@@ -10,7 +10,7 @@ class TxnPacket;
 class TagBufferReader
 {
   public:
-    TagBufferReader *FUN_00421E00(TxnPacket *fields); // 0x00421E00
+    TagBufferReader *ReadUrl(TxnPacket *fields); // 0x00421E00
     const char *GetValue() const
     {
         return reinterpret_cast<const char *>(value);
