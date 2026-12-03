@@ -90,59 +90,59 @@ void GASStyleSheetProto::getStyle(const GASFnCall &fn)
         UInt8 b = c.GetBlue();
         colorStr.AppendChar(hex[b >> 4]);
         colorStr.AppendChar(hex[b & 0xF]);
-        pobj->SetMember(fn.Env, psc->CreateConstString("color"), psc->CreateString(colorStr));
+        pobj->SetMember(fn.Env, psc->CreateString("color"), psc->CreateString(colorStr));
     }
     if (tf.IsFontListSet())
     {
-        pobj->SetMember(fn.Env, psc->CreateConstString("fontFamily"), psc->CreateString(tf.GetFontList()));
+        pobj->SetMember(fn.Env, psc->CreateString("fontFamily"), psc->CreateString(tf.GetFontList()));
     }
     if (tf.IsFontSizeSet())
     {
-        pobj->SetMember(fn.Env, psc->CreateConstString("fontSize"), tf.GetFontSize());
+        pobj->SetMember(fn.Env, psc->CreateString("fontSize"), tf.GetFontSize());
     }
     if (tf.IsItalicSet())
     {
-        pobj->SetMember(fn.Env, psc->CreateConstString("fontStyle"),
-                        tf.IsItalic() ? psc->CreateConstString("italic") : psc->CreateConstString("normal"));
+        pobj->SetMember(fn.Env, psc->CreateString("fontStyle"),
+                        tf.IsItalic() ? psc->CreateString("italic") : psc->CreateString("normal"));
     }
     if (tf.IsBoldSet())
     {
-        pobj->SetMember(fn.Env, psc->CreateConstString("fontWeight"),
-                        tf.IsBold() ? psc->CreateConstString("bold") : psc->CreateConstString("normal"));
+        pobj->SetMember(fn.Env, psc->CreateString("fontWeight"),
+                        tf.IsBold() ? psc->CreateString("bold") : psc->CreateString("normal"));
     }
     if (tf.IsKerningSet())
     {
-        pobj->SetMember(fn.Env, psc->CreateConstString("kerning"),
-                        tf.IsKerning() ? psc->CreateConstString("true") : psc->CreateConstString("false"));
+        pobj->SetMember(fn.Env, psc->CreateString("kerning"),
+                        tf.IsKerning() ? psc->CreateString("true") : psc->CreateString("false"));
     }
     if (tf.IsLetterSpacingSet())
     {
-        pobj->SetMember(fn.Env, psc->CreateConstString("letterSpacing"), tf.GetLetterSpacing());
+        pobj->SetMember(fn.Env, psc->CreateString("letterSpacing"), tf.GetLetterSpacing());
     }
     if (pf.IsLeftMarginSet())
     {
-        pobj->SetMember(fn.Env, psc->CreateConstString("marginLeft"), (GASNumber)(SInt)pf.GetLeftMargin());
+        pobj->SetMember(fn.Env, psc->CreateString("marginLeft"), (GASNumber)(SInt)pf.GetLeftMargin());
     }
     if (pf.IsRightMarginSet())
     {
-        pobj->SetMember(fn.Env, psc->CreateConstString("marginRight"), (GASNumber)(SInt)pf.GetRightMargin());
+        pobj->SetMember(fn.Env, psc->CreateString("marginRight"), (GASNumber)(SInt)pf.GetRightMargin());
     }
     if (pf.IsAlignmentSet())
     {
-        pobj->SetMember(fn.Env, psc->CreateConstString("textAlign"),
-                        pf.IsLeftAlignment()     ? psc->CreateConstString("left")
-                        : pf.IsCenterAlignment() ? psc->CreateConstString("center")
-                        : pf.IsRightAlignment()  ? psc->CreateConstString("right")
-                                                 : psc->CreateConstString("justify"));
+        pobj->SetMember(fn.Env, psc->CreateString("textAlign"),
+                        pf.IsLeftAlignment()     ? psc->CreateString("left")
+                        : pf.IsCenterAlignment() ? psc->CreateString("center")
+                        : pf.IsRightAlignment()  ? psc->CreateString("right")
+                                                 : psc->CreateString("justify"));
     }
     if (tf.IsUnderlineSet())
     {
-        pobj->SetMember(fn.Env, psc->CreateConstString("textDecoration"),
-                        tf.IsUnderline() ? psc->CreateConstString("underline") : psc->CreateConstString("none"));
+        pobj->SetMember(fn.Env, psc->CreateString("textDecoration"),
+                        tf.IsUnderline() ? psc->CreateString("underline") : psc->CreateString("none"));
     }
     if (pf.IsIndentSet())
     {
-        pobj->SetMember(fn.Env, psc->CreateConstString("textIndent"), (GASNumber)pf.GetIndent());
+        pobj->SetMember(fn.Env, psc->CreateString("textIndent"), (GASNumber)pf.GetIndent());
     }
 
     fn.Result->SetAsObject(pobj);

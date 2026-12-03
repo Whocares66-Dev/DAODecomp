@@ -303,6 +303,23 @@ template <class T> void *ECDynArray<T>::At(unsigned int n)
     return &s_default;
 }
 
+template <class T, class U> __forceinline void ECDynArrayResize(std::vector<T> &v, unsigned int n, U *const *)
+{
+    v.resize(n, static_cast<U *>(0));
+}
+template <class T> __forceinline void ECDynArrayResize(std::vector<T> &v, unsigned int n, const unsigned int *)
+{
+    v.resize(n, 0u);
+}
+template <class T> __forceinline void ECDynArrayResize(std::vector<T> &v, unsigned int n, const int *)
+{
+    v.resize(n, 0);
+}
+template <class T> __forceinline void ECDynArrayResize(std::vector<T> &v, unsigned int n, const void *)
+{
+    v.resize(n);
+}
+
 // Out of line, one COMDAT per element type (e.g. ECDynArray<Math::Float4>
 // 0x0046C3B0, <ECBase::ECString> 0x0040D670): the base vector starts empty and
 // the count is filled through resize, which VC8's own vector(n) never calls.
@@ -310,7 +327,7 @@ template <class T> ECDynArray<T>::ECDynArray(unsigned int count)
 {
     if (count > 0)
     {
-        this->resize(count);
+        this->resize(count, T());
     }
 }
 
@@ -339,9 +356,9 @@ template <class T> void ECDynArray<T>::Clear(bool release)
         this->clear();
         std::vector<T>().swap(*this);
     }
-    else if (!this->empty())
+    else if (this->InlineSize() != 0)
     {
-        this->resize(0);
+        ECDynArrayResize(*this, 0, static_cast<const T *>(0));
     }
 }
 

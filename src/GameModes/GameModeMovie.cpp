@@ -115,8 +115,7 @@ static __forceinline bool IsDifferent(const ECBase::ECString &value, const ECBas
 
 static __forceinline SmartData::IAttribute *FindOptionMember(SmartData::IAttribute *attribute, unsigned int id)
 {
-    void *(SmartData::IAttribute::*find)(unsigned int) = &SmartData::IAttribute::FindMember;
-    return static_cast<SmartData::IAttribute *>((attribute->*find)(id));
+    return static_cast<SmartData::IAttribute *>(attribute->CallVirtualSlot0(id));
 }
 
 static __forceinline SmartData::IAttribute *TabAttribute(SmartData::SmartObject *tab)

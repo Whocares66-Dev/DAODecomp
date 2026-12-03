@@ -83,7 +83,13 @@ template <> ECDynArray<TexManager::TexturePool::Spec>::ECDynArray(unsigned int c
 }
 
 // FUNCTION: 0x00872870 ECBase::ECDynArray<D3DDriver::ShaderMember>::ECDynArray
-template ECDynArray<D3DDriver::ShaderMember>::ECDynArray(unsigned int);
+template <> ECDynArray<D3DDriver::ShaderMember>::ECDynArray(unsigned int count)
+{
+    if (count > 0)
+    {
+        this->resize(count);
+    }
+}
 
 // FUNCTION: 0x008940D0 ECBase::ECDynArray<Eclipse::GroupedInputMappings::Mapping>::ECDynArray
 // the default element is left as the stack has it

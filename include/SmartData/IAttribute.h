@@ -15,7 +15,9 @@ class IAttribute
 {
   public:
     virtual void *FindMember(unsigned int token) = 0;
-    virtual ~IAttribute() {}
+    virtual ~IAttribute()
+    {
+    }
 // These attribute tables inherit the out-of-line IAttribute implementations.
 #if defined(DAO_ADOPT_STORE_TYPES) || defined(DAO_GUI_WSTRING_OPERATIONS) ||                                           \
     defined(DAO_IATTRIBUTE_INHERIT_MEMBER_LOOKUP)
@@ -72,13 +74,17 @@ class IAttribute
     virtual void RefreshData()
     {
     }
+    // Non-virtual tail-call thunk to vftable slot 0 (0x006796E0: mov eax,[ecx]; mov eax,[eax]; jmp eax).
+    inline __declspec(noinline) void *CallVirtualSlot0(unsigned int token)
+    {
+        return FindMember(token);
+    }
     // A member by name: GetMemberId (slot 6), then FindMember through the slot-0
-    // vcall thunk 0x006796E0 (inline in CClientOptions::ApplyChangedOptions
+    // thunk 0x006796E0 (inline in CClientOptions::ApplyChangedOptions
     // 0x005E1370, +0xD3..+0xEA, on a tab's IAttribute base).
     __forceinline IAttribute *FindMemberByName(const ECBase::ECString &name)
     {
-        void *(IAttribute::*find)(unsigned int) = &IAttribute::FindMember;
-        return static_cast<IAttribute *>((this->*find)(GetMemberId(const_cast<ECBase::ECString *>(&name))));
+        return static_cast<IAttribute *>(CallVirtualSlot0(GetMemberId(const_cast<ECBase::ECString *>(&name))));
     }
 };
 } // namespace SmartData

@@ -226,8 +226,7 @@ SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> *SmartData::At
         this->value = text;
         // the observers through Observable's slot 3 (NotifyObservers), called by
         // member pointer: the vcall thunk 0x00868040
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -361,8 +360,7 @@ void *SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::Set(
     if (value != members)
     {
         value.Base::operator=(members);
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -456,8 +454,7 @@ SmartData::Attribute<short, SmartData::NoMemberLookup> *SmartData::Attribute<sho
         this->value = value;
         // the observers through Observable's slot 3 (NotifyObservers), called by
         // member pointer: the vcall thunk 0x00868040
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -521,8 +518,7 @@ SmartData::Attribute<int, SmartData::NoMemberLookup> *SmartData::Attribute<int, 
         this->value = value;
         // the observers through Observable's slot 3 (NotifyObservers), called by
         // member pointer: the vcall thunk 0x00868040
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -672,8 +668,7 @@ SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLo
         this->value = value;
         // the observers through Observable's slot 3 (NotifyObservers), called by
         // member pointer: the vcall thunk 0x00868040
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -811,9 +806,7 @@ SmartData::Attribute<float, SmartData::NoMemberLookup> *SmartData::Attribute<flo
     if (this->value != value)
     {
         this->value = value;
-        // through the vcall thunk 0x00868040 (Observable's slot 3)
-        void (Messages::Observable::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (static_cast<ObserverNotification *>(this)->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -877,8 +870,7 @@ SmartData::Attribute<TlkString, SmartData::NoMemberLookup> *SmartData::Attribute
     if (this->value != value)
     {
         value.CopyTo(&this->value);
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -997,8 +989,7 @@ SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, S
     if (this->value != value)
     {
         this->value = value;
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -1022,8 +1013,7 @@ SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoM
     if (this->value != value)
     {
         this->value = value;
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -1125,8 +1115,7 @@ template <> void *SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Find
     CCObject *object = g_clientExoApp->GetObjectById(*GetValueAddress());
     if (object != 0)
     {
-        void *(SmartData::IAttribute::*find)(unsigned int) = &SmartData::IAttribute::FindMember;
-        return (static_cast<SmartData::IAttribute &>(*object).*find)(token);
+        return static_cast<SmartData::IAttribute &>(*object).CallVirtualSlot0(token);
     }
     return &SmartData::g_nullAttribute;
 }
@@ -1640,8 +1629,7 @@ SmartData::Attribute<ECBase::ECDynArray<AbilityInstanceAttribute>, SmartData::In
     if (this->value != newArray)
     {
         this->value = newArray;
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -1680,8 +1668,7 @@ template <> void *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLoo
     int *p = (int *)((Stub *)this)->GetAddress_0xC();
     if (*p != 0)
     {
-        void *(SmartData::IAttribute::*find)(unsigned int) = &SmartData::IAttribute::FindMember;
-        return (reinterpret_cast<SmartData::IAttribute *>(*p + 0x34)->*find)(token);
+        return reinterpret_cast<SmartData::IAttribute *>(*p + 0x34)->CallVirtualSlot0(token);
     }
     return &g_nullAttribute;
 }
@@ -1903,8 +1890,7 @@ template <> BoolAttributeArray *BoolAttributeArray::Set(const ECBase::ECDynArray
     if (this->value != value)
     {
         this->value = value;
-        void (BoolAttributeArray::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -2000,8 +1986,7 @@ template <> ExternalStringAttribute *ExternalStringAttribute::Set(const ECBase::
     if (this->value->operator!=((ECBase::ECString *)&value))
     {
         *this->value = value;
-        void (ExternalStringAttribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -2129,8 +2114,7 @@ void *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::F
     int *p = (int *)((Stub *)this)->GetAddress_0xC();
     if (*p != 0)
     {
-        void *(SmartData::IAttribute::*find)(unsigned int) = &SmartData::IAttribute::FindMember;
-        return (reinterpret_cast<SmartData::IAttribute *>(*p + 0x1c)->*find)(token);
+        return reinterpret_cast<SmartData::IAttribute *>(*p + 0x1c)->CallVirtualSlot0(token);
     }
     return &g_nullAttribute;
 }
@@ -2422,8 +2406,7 @@ template <> ShortAttributeArray *ShortAttributeArray::Set(const ECBase::ECDynArr
     if (this->value != value)
     {
         this->value = value;
-        void (ShortAttributeArray::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -2965,8 +2948,7 @@ SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartDat
     if (this->value != value)
     {
         this->value = value;
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -3521,8 +3503,7 @@ SmartData::Attribute<bool, SmartData::NoMemberLookup> *SmartData::Attribute<bool
     if (this->value != value)
     {
         this->value = value;
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -3577,8 +3558,7 @@ SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
     if (getter->Call() != value)
     {
         setter->Call(value);
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -3976,8 +3956,7 @@ SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int, Smart
     if (this->value != value)
     {
         this->value = value;
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -4073,8 +4052,7 @@ SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float, SmartData::N
     if (this->value != value)
     {
         this->value = value;
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -4238,8 +4216,7 @@ SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup> *SmartD
     if (this->value != value)
     {
         this->value = value;
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }
@@ -4254,8 +4231,7 @@ SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>, SmartData::Indexe
     if (this->value != value)
     {
         this->value = value;
-        void (Attribute::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (this->*notify)(this);
+        this->TailCallNotifyObservers(this);
     }
     return this;
 }

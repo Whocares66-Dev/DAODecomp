@@ -5,13 +5,6 @@
 #include "gfx/GFxFontCacheManager.h"
 #include "gfx/GFxShapeCharacterDef.h"
 
-GFxFontCacheManager::GFxFontCacheManager(bool enableDynamicCacheArg)
-    : GFxState(State_FontCacheManager), DynamicCacheEnabled(enableDynamicCacheArg), MaxRasterScale(1),
-      MaxVectorCacheSize(512), FauxItalicAngle(0.28f), FauxBoldRatio(0.045f), pCache(new GFxFontCacheManagerImpl())
-{
-    SetTextureConfig(TextureConfig());
-}
-
 GFxFontCacheManager::GFxFontCacheManager(const TextureConfig &configArg, bool enableDynamicCacheArg)
     : GFxState(State_FontCacheManager), DynamicCacheEnabled(enableDynamicCacheArg), MaxRasterScale(1),
       MaxVectorCacheSize(512), FauxItalicAngle(0.3f), FauxBoldRatio(0.055f), pCache(new GFxFontCacheManagerImpl())
@@ -63,7 +56,6 @@ UInt GFxFontCacheManagerImpl::FontSizeRamp[] = {0,  0,  2,  4,  6,  8,  12,  16,
 #include "gfx/GAtomic.h"
 #include "gfx/GMemory.h"
 #include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
-
 
 struct GFxRenderer
 {

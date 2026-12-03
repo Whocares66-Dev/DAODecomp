@@ -25,8 +25,7 @@ void (GFxTextDocView::*EmitTextDocViewSetShadowAlpha)(Float) = &GFxTextDocView::
 #include "gfx/Text/GFxTextEditorKit.h"
 
 #include "gfx/GFxFontManager.h"
-template __declspec(noinline) 
-void GTL::garray_base<
+template __declspec(noinline) void GTL::garray_base<
     GFxTextDocView::ImageSubstitutor::Element,
     GTL::garray<GFxTextDocView::ImageSubstitutor::Element> >::insert(UPInt,
                                                                      const GFxTextDocView::ImageSubstitutor::Element &);
@@ -169,7 +168,8 @@ void GFxParagraphFormatter::InitCustomWordWrapping()
 Float GFxParagraphFormatter::GetActualFontSize()
 {
     Float fontSizeVar = FindFontInfo.pCurrentFormat->GetFontSize();
-
+    if (FindFontInfo.pCurrentFont->FontScaleFactor != 1.0f)
+        fontSizeVar *= FindFontInfo.pCurrentFont->FontScaleFactor;
     if (pDocView->HasFontScaleFactor())
         fontSizeVar *= pDocView->GetFontScaleFactor();
     return fontSizeVar;
@@ -568,17 +568,17 @@ bool GFxTextDocView::SetHScrollOffset(UInt hscroll)
 bool GFxTextDocView::SetVScrollOffset(UInt vscrollArg)
 {
     bool rvVar = false;
-    if (vscrollArg <= GetMaxVScroll())
+    UInt maxVScrollVar = GetMaxVScroll();
+    if (vscrollArg > maxVScrollVar)
+        vscrollArg = maxVScrollVar;
+    if (LineBuffer.GetFirstVisibleLineIndex() != vscrollArg)
     {
-        if (LineBuffer.GetFirstVisibleLineIndex() != vscrollArg)
+        LineBuffer.SetFirstVisibleLine(vscrollArg);
+        if (GetDocumentListener())
         {
-            LineBuffer.SetFirstVisibleLine(vscrollArg);
-            if (GetDocumentListener())
-            {
-                GetDocumentListener()->View_OnVScroll(*this, vscrollArg);
-            }
-            rvVar = true;
+            GetDocumentListener()->View_OnVScroll(*this, vscrollArg);
         }
+        rvVar = true;
     }
     return rvVar;
 }
@@ -587,7 +587,7 @@ UInt GFxTextDocView::GetMaxHScrollValue() const
 {
     if (IsWordWrap())
         return 0;
-    SInt editorDeltaVar = (HasEditorKit() && !GetEditorKit()->IsReadOnly()) ? GFX_EDIT_HSCROLL_DELTA : 0;
+    SInt editorDeltaVar = !IsReadOnly() ? GFX_EDIT_HSCROLL_DELTA : 0;
     UInt vVar = UInt(GTL::gmax(0.f, ((TextWidth > 0) ? Float(TextWidth) : 0) - GetTextRect().Width() + editorDeltaVar));
     return vVar;
 }

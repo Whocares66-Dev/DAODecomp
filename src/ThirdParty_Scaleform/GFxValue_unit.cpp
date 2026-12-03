@@ -18,130 +18,6 @@ GASValueProperty::GASValueProperty(const GASFunctionRef &getterMethodArg, const 
 {
 }
 
-GASValue::GASValue(const GASValue &vArg)
-{
-    T.Type = vArg.T.Type;
-
-    switch (vArg.T.Type)
-    {
-    case BOOLEAN:
-        V.BooleanValue = vArg.V.BooleanValue;
-        break;
-
-    case STRING:
-        V.pStringNode = vArg.V.pStringNode;
-        V.pStringNode->AddRef();
-        break;
-
-    case NUMBER:
-        NV.NumberValue = vArg.NV.NumberValue;
-        break;
-
-    case INTEGER:
-        NV.Int32Value = vArg.NV.Int32Value;
-        break;
-
-    case OBJECT:
-        if (vArg.V.pObjectValue)
-        {
-            if (vArg.V.pObjectValue->IsFunction())
-            {
-                T.Type = FUNCTION;
-                V.FunctionValue.Init(vArg.V.pObjectValue->ToFunction());
-            }
-            else
-            {
-                V.pObjectValue = vArg.V.pObjectValue;
-                V.pObjectValue->AddRef();
-            }
-        }
-        else
-        {
-            V.pObjectValue = 0;
-        }
-        break;
-
-    case CHARACTER:
-        V.pCharHandle = vArg.V.pCharHandle;
-        if (V.pCharHandle)
-            V.pCharHandle->AddRef();
-        break;
-
-    case FUNCTION:
-        V.FunctionValue.Init(vArg.V.FunctionValue);
-        break;
-
-    case PROPERTY:
-        V.pProperty = vArg.V.pProperty;
-        V.pProperty->AddRef();
-        break;
-    }
-}
-
-void GASValue::operator=(const GASValue &vArg)
-{
-
-    if (T.Type >= STRING)
-        DropRefs();
-
-    T.Type = vArg.T.Type;
-
-    switch (vArg.T.Type)
-    {
-    case BOOLEAN:
-        V.BooleanValue = vArg.V.BooleanValue;
-        break;
-
-    case STRING:
-        V.pStringNode = vArg.V.pStringNode;
-        V.pStringNode->AddRef();
-        break;
-
-    case NUMBER:
-        NV.NumberValue = vArg.NV.NumberValue;
-        break;
-
-    case INTEGER:
-        NV.Int32Value = vArg.NV.Int32Value;
-        break;
-
-    case OBJECT:
-        if (vArg.V.pObjectValue)
-        {
-            if (vArg.V.pObjectValue->IsFunction())
-            {
-                T.Type = FUNCTION;
-                V.FunctionValue.Init(vArg.V.pObjectValue->ToFunction());
-            }
-            else
-            {
-                V.pObjectValue = vArg.V.pObjectValue;
-                V.pObjectValue->AddRef();
-            }
-        }
-        else
-        {
-            V.pObjectValue = 0;
-        }
-        break;
-
-    case CHARACTER:
-        V.pCharHandle = vArg.V.pCharHandle;
-        if (V.pCharHandle)
-            V.pCharHandle->AddRef();
-        break;
-
-    case FUNCTION:
-        V.FunctionValue.Init(vArg.V.FunctionValue);
-        break;
-
-    case PROPERTY:
-        V.pProperty = vArg.V.pProperty;
-        V.pProperty->AddRef();
-        break;
-    }
-}
-
 GASValue::GASValue(GASObject *objArg)
 {
     if (objArg && objArg->IsFunction())
@@ -186,104 +62,6 @@ GASValue::GASValue(const GASFunctionRef &getterArg, const GASFunctionRef &setter
 {
     T.Type = PROPERTY;
     V.pProperty = new GASValueProperty(getterArg, setterArg);
-}
-
-GASString GASValue::ToStringImpl(GASEnvironment *envArg, int recisionArg, bool debugArg) const
-{
-    GASSERT(envArg);
-    GASString stringValVar(envArg->GetBuiltin(GASBuiltin_empty_));
-
-    if (T.Type == STRING)
-    {
-
-        stringValVar.AssignNode(V.pStringNode);
-    }
-
-    else if (T.Type == NUMBER)
-    {
-        GFxString stringValueVar;
-        GASNumberUtil::ToString(NV.NumberValue, stringValueVar, (recisionArg < 0) ? 10 : -recisionArg);
-        stringValVar = envArg->CreateString(stringValueVar);
-    }
-    else if (T.Type == INTEGER)
-    {
-        GFxString stringValueVar;
-        GASNumberUtil::IntToString(NV.Int32Value, stringValueVar, (recisionArg < 0) ? 10 : -recisionArg);
-        stringValVar = envArg->CreateString(stringValueVar);
-    }
-    else if (T.Type == UNDEFINED)
-    {
-
-        stringValVar = envArg->GetBuiltin(GASBuiltin_undefined);
-    }
-    else if (T.Type == NULLTYPE)
-    {
-        stringValVar = envArg->GetBuiltin(GASBuiltin_null);
-    }
-    else if (T.Type == BOOLEAN)
-    {
-        stringValVar = envArg->GetBuiltin(V.BooleanValue ? GASBuiltin_true : GASBuiltin_false);
-    }
-    else if ((T.Type == OBJECT) || (T.Type == CHARACTER))
-    {
-
-        GASValue toStringFuncVar;
-        GASObjectInterface *iobjVar = ToObjectInterface(envArg);
-
-        if (!debugArg && iobjVar &&
-            iobjVar->GetMemberRaw(envArg->GetSC(), envArg->GetBuiltin(GASBuiltin_toString), &toStringFuncVar))
-        {
-
-            if (envArg->RecursionGuardStart(GASEnvironment::RG_ToString, iobjVar, 1))
-            {
-                GASValue resultVar;
-                GAS_Invoke(toStringFuncVar, &resultVar, iobjVar, envArg, 0, 0);
-                stringValVar = resultVar.ToString(envArg);
-                envArg->RecursionGuardEnd(GASEnvironment::RG_ToString, iobjVar);
-            }
-            else
-            {
-
-                stringValVar = envArg->GetBuiltin(GASBuiltin_typeObject_);
-            }
-        }
-        else
-        {
-
-            const char *textVar;
-
-            if ((T.Type == OBJECT) && V.pObjectValue && (textVar = V.pObjectValue->GetTextValue(envArg)) != 0)
-            {
-                stringValVar = envArg->CreateString(textVar);
-            }
-            else if ((T.Type == CHARACTER) && V.pCharHandle)
-            {
-                stringValVar = GetCharacterNamePath(envArg);
-            }
-            else
-            {
-
-                stringValVar = envArg->GetBuiltin(GASBuiltin_objectObject_);
-            }
-        }
-    }
-    else if (T.Type == FUNCTION)
-    {
-
-        stringValVar = envArg->GetBuiltin(GASBuiltin_typeFunction_);
-    }
-    else if (T.Type == PROPERTY)
-    {
-
-        stringValVar = envArg->CreateConstString("[property]");
-    }
-    else
-    {
-        stringValVar = envArg->GetBuiltin(GASBuiltin_badtype_);
-        GASSERT(0);
-    }
-
-    return stringValVar;
 }
 
 GASString GASValue::ToString(GASEnvironment *envArg, int recisionArg) const
@@ -396,40 +174,6 @@ UInt32 GASValue::ToUInt32(GASEnvironment *envArg) const
             uvVar = 0u - uvVar;
         return uvVar;
     }
-}
-
-GASObject *GASValue::ToObject(const GASEnvironment *envArg) const
-{
-    if (T.Type == OBJECT)
-    {
-
-        return V.pObjectValue;
-    }
-    else if (T.Type == FUNCTION && !V.FunctionValue.IsNull())
-    {
-        return V.FunctionValue.GetObjectPtr();
-    }
-    else if (T.Type == CHARACTER)
-    {
-
-        GFC_DEBUG_WARNING(1, "GASValue::ToObject() invoked on a character. Need to "
-                             "use ToObjectInterface?");
-    }
-    else if (T.Type == PROPERTY && envArg)
-    {
-        if (IsProperty())
-        {
-            GPtr<GFxASCharacter> ascharVar = envArg->GetTarget();
-            if (ascharVar)
-            {
-                GASValue valVar;
-
-                if (GetPropertyValue(const_cast<GASEnvironment *>(envArg), ascharVar.GetPtr(), &valVar))
-                    return valVar.ToObject(envArg);
-            }
-        }
-    }
-    return NULL;
 }
 
 GASObjectInterface *GASValue::ToObjectInterface(const GASEnvironment *envArg) const
@@ -709,44 +453,6 @@ GASValue GASValue::Compare(GASEnvironment *envArg, const GASValue &vArg, int act
     return GASValue(resultVar);
 }
 
-GASValue GASValue::ToPrimitive(GASEnvironment *envArg, GASValue::Hint) const
-{
-    if ((T.Type == OBJECT) || (T.Type == CHARACTER) || (T.Type == FUNCTION))
-    {
-        GASValue toValueFuncVar;
-        GASObjectInterface *iobjVar = ToObjectInterface(envArg);
-
-        if (envArg && iobjVar &&
-            iobjVar->GetMemberRaw(envArg->GetSC(), envArg->GetBuiltin(GASBuiltin_valueOf), &toValueFuncVar))
-        {
-            GASValue resultVar;
-            GAS_Invoke(toValueFuncVar, &resultVar, iobjVar, envArg, 0, 0);
-            return resultVar;
-        }
-        else
-        {
-            GASValue retVar;
-            const char *strVar;
-
-            if ((T.Type == CHARACTER) && V.pCharHandle)
-            {
-                retVar.SetString(GetCharacterNamePath(envArg));
-            }
-            else if ((T.Type == OBJECT) && V.pObjectValue && (strVar = V.pObjectValue->GetTextValue(envArg)) != 0)
-            {
-                retVar.SetString(envArg->CreateString(strVar));
-            }
-            else
-            {
-                retVar.SetString(ToString(envArg));
-            }
-            return retVar;
-        }
-    }
-
-    return *this;
-}
-
 // FUNCTION: 0x00983070
 bool GASValue::GetPropertyValue(GASEnvironment *envArg, GASObjectInterface *thisArg, GASValue *valueArg) const
 {
@@ -766,25 +472,6 @@ bool GASValue::GetPropertyValue(GASEnvironment *envArg, GASObjectInterface *this
         }
     }
     return false;
-}
-
-void GASValue::SetPropertyValue(GASEnvironment *envArg, GASObjectInterface *thisArg, const GASValue &valArg)
-{
-    if (IsProperty() && envArg)
-    {
-        if (!V.pProperty->SetterMethod.IsNull())
-        {
-            GASValue resultVar;
-            envArg->Push(valArg);
-            V.pProperty->SetterMethod(GASFnCall(&resultVar, thisArg, envArg, 1, envArg->GetTopIndex()));
-            envArg->Drop(1);
-        }
-        else
-        {
-            if (envArg->IsVerboseActionErrors())
-                envArg->LogScriptError("Error: setter method is null.");
-        }
-    }
 }
 
 GFxLog *GASFnCall::GetLog() const

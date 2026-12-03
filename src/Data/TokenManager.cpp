@@ -41,8 +41,7 @@ void SmartData::TokenManager::RemoveRoot(unsigned int key)
 // FUNCTION: 0x005C5F90
 void *SmartData::TokenManager::FindRoot(unsigned int key)
 {
-    void *(IAttribute::*find)(unsigned int) = &IAttribute::FindMember;
-    return (tokens.*find)(key);
+    return static_cast<IAttribute &>(tokens).CallVirtualSlot0(key);
 }
 
 // From src/Data/0x005C6230_SmartData_TokenManager_GetObject.cpp
@@ -98,14 +97,13 @@ void SmartData::TokenManager::SetPlaceholderObject(unsigned int key)
 // FUNCTION: 0x005C6C80
 SmartData::IAttribute *SmartData::TokenManager::ResolvePath(const TokenPath &path, std::vector<IAttribute *> *trail)
 {
-    void *(IAttribute::*find)(unsigned int) = &IAttribute::FindMember;
     IAttribute *current = 0;
     if ((int)path.count > 0)
     {
         for (unsigned int i = 0; i < lookups.InlineSize(); ++i)
         {
             unsigned int key = path.hashes[0];
-            current = (IAttribute *)(lookups[i]->*find)(key);
+            current = (IAttribute *)lookups[i]->CallVirtualSlot0(key);
             if (current && current != &g_nullAttribute)
                 break;
         }
@@ -121,11 +119,11 @@ SmartData::IAttribute *SmartData::TokenManager::ResolvePath(const TokenPath &pat
                 {
                     const unsigned int *keys = path.hashes;
                     unsigned int key = keys[i];
-                    current = (IAttribute *)(current->*find)(key);
+                    current = (IAttribute *)current->CallVirtualSlot0(key);
                 }
                 else
                 {
-                    current = (IAttribute *)(current->*find)(
+                    current = (IAttribute *)current->CallVirtualSlot0(
                         current->GetMemberId(&const_cast<TokenPath &>(path).GetSegment(i)));
                 }
             }

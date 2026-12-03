@@ -22,6 +22,11 @@ extern "C" void _ReadWriteBarrier();
 #include <string.h>
 #include "gfx/GASTextFieldCtorFunction.h"
 
+template
+    __declspec(noinline) void GTL::garray_base<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>,
+                                               GTL::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> > >::
+        insert(UPInt, const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
+
 void (GFxEditTextCharacter::*EmitTextFieldSetHtml)(bool) = &GFxEditTextCharacter::SetHtml;
 void (GFxEditTextCharacter::*EmitTextFieldSetPassword)(bool) = &GFxEditTextCharacter::SetPassword;
 void (GFxEditTextCharacter::*EmitTextFieldSetMouseWheelEnabled)(bool) = &GFxEditTextCharacter::SetMouseWheelEnabled;

@@ -233,10 +233,10 @@ void GUI::CharGenMorphConfig::HandleElement(const wchar_t *name, const wchar_t *
                     {
                         for (unsigned int i = 0; i < cutStr.size(); ++i)
                         {
-                            if (cutStr[i] >= L'0' && cutStr[i] <= L'4')
+                            if (cutStr._Ptr_at_clamped(i) >= L'0' && cutStr._Ptr_at_clamped(i) <= L'4')
                             {
                                 PushStr(list70[*(ptrs0.rbegin() + 1)], nameAttr);
-                                PushUint(listD0[*(ptrs0.rbegin() + 1)], cutStr[i] - L'0');
+                                PushUint(listD0[*(ptrs0.rbegin() + 1)], cutStr._Ptr_at_clamped(i) - L'0');
                             }
                         }
                     }

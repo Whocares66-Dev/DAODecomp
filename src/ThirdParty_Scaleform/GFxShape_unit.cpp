@@ -3409,33 +3409,6 @@ void GFxPathData::PathsIterator::AddForTessellation(GCompoundShape *csArg)
     AdvanceBy(itVar);
 }
 
-void GFxPathPacker::SetMoveTo(SInt xArg, SInt yArg, UInt numBitsArg)
-{
-    Ax = Ex = xArg;
-    Ay = Ey = yArg;
-    if (numBitsArg > EdgesNumBits)
-        EdgesNumBits = (UByte)numBitsArg;
-    else if (numBitsArg == 0)
-        EdgesNumBits = GTL::gmax(GFx_BitCountSInt(xArg, yArg), EdgesNumBits);
-}
-
-void GFxPathPacker::AddLineTo(SInt xArg, SInt yArg, UInt numBitsArg)
-{
-    Edge eVar(xArg, yArg);
-    if (EdgesIndex < Edges.size())
-        Edges[EdgesIndex] = eVar;
-    else
-        Edges.push_back(eVar);
-    ++EdgesIndex;
-    ++LinesNum;
-    if (numBitsArg > EdgesNumBits)
-        EdgesNumBits = (UByte)numBitsArg;
-    else if (numBitsArg == 0)
-        EdgesNumBits = GTL::gmax(GFx_BitCountSInt(xArg, yArg), EdgesNumBits);
-    Ex += xArg;
-    Ey += yArg;
-}
-
 void GFxPathPacker::AddCurve(SInt cxArg, SInt cyArg, SInt axArg, SInt ayArg, UInt numBitsArg)
 {
     Edge eVar(cxArg, cyArg, axArg, ayArg);

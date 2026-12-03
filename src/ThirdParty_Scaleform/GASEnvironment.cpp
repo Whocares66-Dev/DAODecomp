@@ -514,11 +514,15 @@ GFxASCharacter *GASEnvironment::FindTarget(const GASString &athArg, UInt exclude
     return envVar;
 }
 
-GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType typeArg) const
+inline __declspec(noinline) GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType type) const
 {
-    GPtr<GASObject> resultVar;
-    Prototypes.get(typeArg, &resultVar);
-    return resultVar;
+    const GPtr<GASObject> *pproto = Prototypes.get(type);
+    if (!pproto)
+    {
+        FUN_00939590(GetBuiltin(type));
+        pproto = Prototypes.get(type);
+    }
+    return pproto ? *pproto : GPtr<GASObject>();
 }
 
 // FUNCTION: 0x00939AB0

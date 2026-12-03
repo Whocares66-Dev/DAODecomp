@@ -679,7 +679,7 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
     GASObject *FUN_00939590(const GASString &className) const;  // 0x00939590
     void SetPrototype(GASBuiltinType typeArg, GPtr<GASObject> objPtrArg)
     {
-        Prototypes.set(typeArg, objPtrArg);
+        Prototypes.add(typeArg, objPtrArg);
     }
 
     bool RegisterClass(GASStringContext *psc, const GASString &className, const GASFunctionRef &ctorFunction);

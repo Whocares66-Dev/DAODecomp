@@ -238,8 +238,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     virtual void IAttribute::NotifyObservers()
     {
         Messages::Observable *observable = reinterpret_cast<Messages::Observable *>(reinterpret_cast<char *>(this) + 4);
-        void (Messages::Observable::*notify)(void *) = &Messages::Observable::NotifyObservers;
-        (observable->*notify)(this);
+        observable->TailCallNotifyObservers(this);
     }
     virtual int *IAttribute::GetTypeTag()
     {

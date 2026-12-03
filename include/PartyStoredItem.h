@@ -7,10 +7,6 @@
 class PartyStoredItem
 {
   public:
-    PartyStoredItem() : ownerId(0), slot(0), weaponSet(0)
-    {
-    }
-
     unsigned int ownerId; // +0x0
     unsigned int slot;    // +0x4 structs.csv
     int weaponSet;        // +0x8

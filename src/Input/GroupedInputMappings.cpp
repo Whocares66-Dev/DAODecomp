@@ -206,8 +206,7 @@ void Eclipse::GroupedInputMappings::GroupedInputs::AddInputBindingEntries(int *i
 // member), not the attribute's own call.
 static __forceinline void *FindMemberOf(SmartData::IAttribute *attr, unsigned int id)
 {
-    void *(SmartData::IAttribute::*find)(unsigned int) = &SmartData::IAttribute::FindMember;
-    return (attr->*find)(id);
+    return attr->CallVirtualSlot0(id);
 }
 
 // FUNCTION: 0x00894630

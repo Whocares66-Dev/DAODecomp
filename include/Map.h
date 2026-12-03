@@ -168,7 +168,8 @@ template <class K, class V> V &Map<K, V>::ValueOrDefault(const Iterator &i)
 
 template <class K, class V> V &Map<K, V>::FindValue(const K &key)
 {
-    typename Tree::iterator f = entries.find(key);
+    typename Tree::iterator f;
+    f = entries.find(key);
     return f != entries.end() ? f->second : defaultValue;
 }
 

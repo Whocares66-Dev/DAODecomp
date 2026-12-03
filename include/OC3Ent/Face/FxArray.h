@@ -174,36 +174,39 @@ template <class T> __forceinline void FxPushBackPointer(FxArray<T *> &array, T *
 {
     if (array.count >= array.capacity)
     {
-        T **storage;
-        unsigned capacity;
+        struct Growth
+        {
+            T **data;
+            unsigned int capacity, count;
+        } temp;
         if (array.capacity == 0)
-            capacity = 1;
+            temp.capacity = 1;
         else
         {
-            capacity = array.capacity * 2;
-            if (!capacity)
+            temp.capacity = array.capacity * 2;
+            if (!temp.capacity)
             {
-                storage = 0;
+                temp.data = 0;
                 goto copyElements;
             }
         }
-        storage = static_cast<T **>(FxAlloc(capacity * sizeof(T *)));
+        temp.data = static_cast<T **>(FxAlloc(temp.capacity * sizeof(T *)));
     copyElements:
-        unsigned count = 0;
-        for (; count < array.count; ++count)
+        temp.count = 0;
+        for (; temp.count < array.count; ++temp.count)
         {
-            T **destination = storage + count;
+            T **destination = temp.data + temp.count;
             if (destination)
-                *destination = array.data[count];
+                *destination = array.data[temp.count];
         }
-        T **destination = storage + count;
+        T **destination = temp.data + temp.count;
         if (destination)
             *destination = value;
         T **oldData = array.data;
-        array.data = storage;
+        array.data = temp.data;
         unsigned oldCapacity = array.capacity;
-        static_cast<volatile unsigned &>(array.capacity) = capacity;
-        static_cast<volatile unsigned &>(array.count) = count + 1;
+        static_cast<volatile unsigned &>(array.capacity) = temp.capacity;
+        static_cast<volatile unsigned &>(array.count) = temp.count + 1;
         FxFree(oldData, oldCapacity * sizeof(T *));
     }
     else

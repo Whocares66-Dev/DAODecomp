@@ -3836,28 +3836,6 @@ void GASEnvironment::SetTargetOnConstruct(GFxASCharacter *targetArg)
     StringContext.pContext = targetArg->GetGC();
 }
 
-void GASEnvironment::LogScriptError(const char *fmtArg, ...) const
-{
-    va_list argListVar;
-    va_start(argListVar, fmtArg);
-    if (pASLogger)
-        pASLogger->LogScriptMessageVarg(Log_ScriptError, fmtArg, argListVar);
-    else
-        GetLog()->LogMessageVarg(Log_ScriptError, fmtArg, argListVar);
-    va_end(argListVar);
-}
-
-void GASEnvironment::LogScriptWarning(const char *fmtArg, ...) const
-{
-    va_list argListVar;
-    va_start(argListVar, fmtArg);
-    if (pASLogger)
-        pASLogger->LogScriptMessageVarg(Log_ScriptWarning, fmtArg, argListVar);
-    else
-        GetLog()->LogMessageVarg(Log_ScriptWarning, fmtArg, argListVar);
-    va_end(argListVar);
-}
-
 void GASEnvironment::LogScriptMessage(const char *fmtArg, ...) const
 {
     va_list argListVar;
@@ -3904,97 +3882,64 @@ bool GASEnvironment::GetVariable(const GASString &varnameArg, GASValue *resultAr
                                  const GTL::garray<GASWithStackEntry> *withStackArg, GFxASCharacter **pnewTargetArg,
                                  GASValue *ownerArg, UInt excludeFlagsArg) const
 {
-
-    if (varnameArg.IsNotPath() || !IsPath(varnameArg))
+    bool retVal;
     {
-        return GetVariableRaw(varnameArg, resultArg, withStackArg, ownerArg, excludeFlagsArg);
+        GetVarParams params;
+        params.pVarName = &varnameArg;
+        params.pResult = resultArg;
+        params.pWithStack = withStackArg;
+        params.ppLastTarget = pnewTargetArg;
+        params.pOwner = ownerArg;
+        params.ExcludeFlags = excludeFlagsArg;
+        retVal = GetVariable(&params);
     }
-    else
+    if (retVal && resultArg->IsProperty())
     {
-        GASValue ownerVar;
-        bool retValVar = FindVariable(varnameArg, resultArg, withStackArg, pnewTargetArg, &ownerVar, false);
-        if (ownerVar.IsUndefined())
+        GPtr<GFxASCharacter> pchar;
+        GASObjectInterface *pobj = 0;
+        GASValue thisVal;
+        bool gotThis;
         {
-            if (!(excludeFlagsArg & NoLogOutput))
-                LogScriptError("Error: GetVariable failed: can't resolve the path \"%s\"\n", varnameArg.ToCStr());
-            return false;
+            GetVarParams params;
+            params.pVarName = &GetBuiltin(GASBuiltin_this);
+            params.pResult = &thisVal;
+            params.pWithStack = withStackArg;
+            params.ppLastTarget = 0;
+            params.pOwner = 0;
+            params.ExcludeFlags = 0;
+            gotThis = GetVariableRaw(&params);
+        }
+        if (gotThis)
+        {
+            pobj = thisVal.ToObject(this);
+            pchar = thisVal.ToASCharacter(this);
         }
         else
+            pchar = Target;
+        resultArg->GetPropertyValue(const_cast<GASEnvironment *>(this),
+                                    pchar ? (GASObjectInterface *)pchar.GetPtr() : pobj, resultArg);
+    }
+    else if (resultArg->IsResolveHandler())
+    {
+        GPtr<GFxASCharacter> pchar;
+        GASObjectInterface *pobj = 0;
+        GASValue thisVal;
+        if (GetVariable(GetBuiltin(GASBuiltin_this), &thisVal, withStackArg))
         {
-            if (ownerArg)
-                *ownerArg = ownerVar;
-            return retValVar;
+            pobj = thisVal.ToObject(this);
+            pchar = thisVal.ToASCharacter(this);
         }
+        else
+            pchar = Target;
+        GASFunctionRef func = resultArg->ToResolveHandler();
+        GASEnvironment *penv = const_cast<GASEnvironment *>(this);
+        penv->Push(varnameArg);
+        resultArg->SetUndefined();
+        func.Invoke(
+            GASFnCall(resultArg, pchar ? (GASObjectInterface *)pchar.GetPtr() : pobj, penv, 1, penv->GetTopIndex()));
+        penv->Drop(1);
     }
-}
-
-bool GASEnvironment::IsAvailable(const GASString &varnameArg, const GTL::garray<GASWithStackEntry> *withStackArg) const
-{
-
-    GFxASCharacter *targetVar = Target;
-    GASString athVar(GetBuiltin(GASBuiltin_empty_));
-    GASString varVar(GetBuiltin(GASBuiltin_empty_));
-    GASValue valVar;
-    GASStringContext *scVar = GetSC();
-
-    if (GetVariable(varnameArg, &valVar, withStackArg, NULL, NULL, NoLogOutput))
-        return true;
-
-    if (ParsePath(scVar, varnameArg, &athVar, &varVar))
-    {
-        if ((targetVar = FindTarget(athVar, NoLogOutput)) == 0)
-            return 0;
-        return targetVar->GetMemberRaw(scVar, varVar, &valVar);
-    }
-
-    if (withStackArg)
-    {
-
-        for (int iVar = (int)withStackArg->size() - 1; iVar >= 0; iVar--)
-        {
-            GASObjectInterface *objVar = (*withStackArg)[iVar].GetObjectInterface();
-
-            if (objVar && objVar->GetMemberRaw(scVar, varnameArg, &valVar))
-                return true;
-        }
-    }
-
-    if (FindLocal(varnameArg))
-        return true;
-    if (Target && Target->GetMemberRaw(scVar, varnameArg, &valVar))
-        return true;
-
-    if (IsCaseSensitive())
-    {
-        if (GetBuiltin(GASBuiltin_this) == varnameArg || GetBuiltin(GASBuiltin__root) == varnameArg ||
-            GetBuiltin(GASBuiltin__global) == varnameArg)
-            return true;
-    }
-    else
-    {
-        varnameArg.ResolveLowercase();
-        if (GetBuiltin(GASBuiltin_this).CompareBuiltIn_CaseInsensitive_Unchecked(varnameArg) ||
-            GetBuiltin(GASBuiltin__root).CompareBuiltIn_CaseInsensitive_Unchecked(varnameArg) ||
-            GetBuiltin(GASBuiltin__global).CompareBuiltIn_CaseInsensitive_Unchecked(varnameArg))
-            return true;
-    }
-
-    if (varnameArg[0] == '_')
-    {
-        const char *tailVar = 0;
-        SInt levelVar = GFxMovieRoot::ParseLevelName(varnameArg.ToCStr(), &tailVar, IsCaseSensitive());
-        if ((levelVar != -1) && !*tailVar)
-        {
-            if (Target->GetLevelMovie(levelVar))
-                return true;
-        }
-    }
-
-    GASObject *globalVar = GetGC()->pGlobal;
-    if (globalVar && globalVar->GetMemberRaw(scVar, varnameArg, &valVar))
-        return true;
-
-    return false;
+    return retVal;
 }
 
 bool GASEnvironment::GetVariableRaw(const GASString &varnameArg, GASValue *resultArg,
@@ -4251,24 +4196,6 @@ const GASValue *GASEnvironment::FindLocal(const GASString &varnameArg) const
         do
         {
             const GASValue *trVar = localFrameVar->Variables.get_CaseCheck(varnameArg, IsCaseSensitive());
-            if (trVar)
-                return trVar;
-            localFrameVar = localFrameVar->PrevFrame;
-        } while (localFrameVar);
-    }
-    return 0;
-}
-
-GASValue *GASEnvironment::FindLocal(const GASString &varnameArg)
-{
-    if (LocalFrames.size() > 0)
-    {
-        GPtr<GASLocalFrame> localFrameVar = GetTopLocalFrame();
-        if (!localFrameVar)
-            return false;
-        do
-        {
-            GASValue *trVar = localFrameVar->Variables.get_CaseCheck(varnameArg, IsCaseSensitive());
             if (trVar)
                 return trVar;
             localFrameVar = localFrameVar->PrevFrame;
@@ -4740,60 +4667,6 @@ GFxASCharacter *GASEnvironment::FindTarget(const GASString &athArg, UInt exclude
     return envVar;
 }
 
-GASObject *GASEnvironment::OperatorNew(const GASFunctionRef &constructorArg, int nargsArg, int argsTopOffArg)
-{
-    GASValue newObjValVar;
-
-    GASSERT(!constructorArg.IsNull());
-
-    if (argsTopOffArg < 0)
-        argsTopOffArg = GetTopIndex();
-
-    GPtr<GASObject> newObjVar;
-
-    GASValue rototypeValVar;
-    if (!constructorArg->GetMemberRaw(GetSC(), GetBuiltin(GASBuiltin_prototype), &rototypeValVar))
-    {
-        rototypeValVar.SetAsObject(GetPrototype(GASBuiltin_Object));
-    }
-
-    newObjVar = *constructorArg->CreateNewObject(this);
-    if (newObjVar)
-    {
-
-        newObjVar->Set__proto__(GetSC(), rototypeValVar.ToObject());
-        newObjVar->Set__constructor__(GetSC(), constructorArg);
-    }
-
-    GASValue resultVar;
-    GAS_Invoke(constructorArg, &resultVar, newObjVar.GetPtr(), this, nargsArg, argsTopOffArg);
-    if (!newObjVar)
-    {
-        newObjVar = resultVar.ToObject();
-        if (newObjVar)
-        {
-            GASFunctionRef ctorVar = newObjVar->Get_constructor(GetSC());
-            if (ctorVar.IsNull() || ctorVar == constructorArg)
-
-            {
-                GPtr<GASObject> rototypeVar = rototypeValVar.ToObject();
-
-                newObjVar->Set__proto__(GetSC(), rototypeVar);
-                newObjVar->Set__constructor__(GetSC(), constructorArg);
-            }
-        }
-    }
-
-    if (newObjVar)
-    {
-
-        if (resultVar.IsPrimitive())
-            newObjVar->SetValue(this, resultVar);
-    }
-
-    return newObjVar.GetPtr();
-}
-
 inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &classNameArg, int nargsArg, int argsTopOffArg)
 {
     GASSERT(classNameArg != "");
@@ -4811,16 +4684,6 @@ inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &classNameArg
     return 0;
 }
 
-GASFunctionRef GASEnvironment::GetConstructor(GASBuiltinType classNameArg)
-{
-    GASValue ctorVar;
-    if (GetGC()->pGlobal->GetMemberRaw(GetSC(), GetBuiltin(classNameArg), &ctorVar) && ctorVar.IsFunction())
-    {
-        return ctorVar.ToFunction();
-    }
-    return 0;
-}
-
 void GASEnvironment::ForceReleaseLocalFrames()
 {
     for (UPInt frameIdx = 0; frameIdx < LocalFrames.size(); ++frameIdx)
@@ -4828,29 +4691,6 @@ void GASEnvironment::ForceReleaseLocalFrames()
         if (LocalFrames[frameIdx])
             LocalFrames[frameIdx]->ReleaseFramesForLocalFuncs();
     }
-}
-
-GASValue GASEnvironment::PrimitiveToTempObject(int indexArg)
-{
-    GASBuiltinType ctorNameVar;
-
-    const GASValue &topVar = Top(indexArg);
-    switch (topVar.GetType())
-    {
-    case GASValue::BOOLEAN:
-        ctorNameVar = GASBuiltin_Boolean;
-        break;
-    case GASValue::STRING:
-        ctorNameVar = GASBuiltin_String;
-        break;
-    default:
-        if (topVar.IsNumber())
-            ctorNameVar = GASBuiltin_Number;
-        else
-            return GASValue();
-    }
-
-    return OperatorNew(GetBuiltin(ctorNameVar), 1, GetTopIndex() - indexArg).GetPtr();
 }
 
 void GASEnvironment::Reset()
@@ -5350,7 +5190,7 @@ void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
 
 // Out-of-line copies of inline members, kept alive by taking their addresses:
 static GASValue &(GASEnvironment::*const EmitTop1)() = &GASEnvironment::Top1;
-static bool (GASValue::*const EmitIsPrimitive)() const = &GASValue::IsPrimitive;
+extern __declspec(selectany) bool (GASValue::*const EmitIsPrimitive)() const = &GASValue::IsPrimitive;
 // FUNCTION: 0x00931870 GASEnvironment::Top1
 // FUNCTION: 0x00982910 GASValue::IsPrimitive
 

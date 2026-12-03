@@ -203,70 +203,6 @@ void GASTextFieldObject::SetIMECompositionStringStyles(const GFxTextIMEStyle &im
         *pIMECompositionStringStyles = imeStylesArg;
 }
 
-GFxTextHighlightInfo GASTextFieldProto::ParseStyle(const GASFnCall &fnArg, UInt aramIndexArg,
-                                                   const GFxTextHighlightInfo &initialHInfoArg)
-{
-    GFxTextHighlightInfo hinfoVar = initialHInfoArg;
-    if (fnArg.NArgs >= 1)
-    {
-        GPtr<GASObject> objVar = fnArg.Arg(aramIndexArg).ToObject();
-        if (objVar)
-        {
-            GASValue valVar;
-            if (objVar->GetMember(fnArg.Env, fnArg.Env->CreateConstString("textColor"), &valVar))
-            {
-                if (valVar.ToString(fnArg.Env) == "none")
-                    hinfoVar.ClearTextColor();
-                else
-                {
-                    GASNumber nVar = valVar.ToNumber(fnArg.Env);
-                    if (!GASNumberUtil::IsNaNOrInfinity(nVar))
-                        hinfoVar.SetTextColor(((UInt32)nVar) | 0xFF000000u);
-                }
-            }
-            if (objVar->GetMember(fnArg.Env, fnArg.Env->CreateConstString("backgroundColor"), &valVar))
-            {
-                if (valVar.ToString(fnArg.Env) == "none")
-                    hinfoVar.ClearBackgroundColor();
-                else
-                {
-                    GASNumber nVar = valVar.ToNumber(fnArg.Env);
-                    if (!GASNumberUtil::IsNaNOrInfinity(nVar))
-                        hinfoVar.SetBackgroundColor(((UInt32)nVar) | 0xFF000000u);
-                }
-            }
-            if (objVar->GetMember(fnArg.Env, fnArg.Env->CreateConstString("underlineColor"), &valVar))
-            {
-                if (valVar.ToString(fnArg.Env) == "none")
-                    hinfoVar.ClearUnderlineColor();
-                else
-                {
-                    GASNumber nVar = valVar.ToNumber(fnArg.Env);
-                    if (!GASNumberUtil::IsNaNOrInfinity(nVar))
-                        hinfoVar.SetUnderlineColor(((UInt32)nVar) | 0xFF000000u);
-                }
-            }
-            if (objVar->GetMember(fnArg.Env, fnArg.Env->CreateConstString("underlineStyle"), &valVar))
-            {
-                GASString strVar = valVar.ToString(fnArg.Env);
-                if (strVar == "dotted")
-                    hinfoVar.SetDottedUnderline();
-                else if (strVar == "single")
-                    hinfoVar.SetSingleUnderline();
-                else if (strVar == "thick")
-                    hinfoVar.SetThickUnderline();
-                else if (strVar == "ditheredSingle")
-                    hinfoVar.SetDitheredSingleUnderline();
-                else if (strVar == "ditheredThick")
-                    hinfoVar.SetDitheredThickUnderline();
-                else
-                    hinfoVar.ClearUnderlineStyle();
-            }
-        }
-    }
-    return hinfoVar;
-}
-
 // FUNCTION: 0x00923FA0
 void GASTextFieldProto::MakeStyle(const GASFnCall &fnArg, const GFxTextHighlightInfo &hinfoArg)
 {
@@ -495,9 +431,9 @@ struct KeyCodeComparator
 // The original calls this instantiation out of line (0x009261F0, instantiated in GFxEditTextCharacter.cpp);
 // garray_base::insert is GINLINE for
 // GFxButtonCharacterDef::Read (0x0096FAC0), which inlines it.
-template __declspec(noinline) 
-void GTL::garray_base<GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(
-    UPInt, const GFxTextKeyMap::KeyMapEntry &);
+template __declspec(noinline) void GTL::garray_base<
+    GFxTextKeyMap::KeyMapEntry, GTL::garray<GFxTextKeyMap::KeyMapEntry> >::insert(UPInt,
+                                                                                  const GFxTextKeyMap::KeyMapEntry &);
 
 // FUNCTION: 0x00926AF0
 void GFxTextKeyMap::AddKeyEntry(const KeyMapEntry &keyMapEntryArg)

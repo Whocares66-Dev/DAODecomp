@@ -14,6 +14,7 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
+template __declspec(noinline) bool std::vector<void *>::empty() const;
 template __declspec(noinline) void std::vector<Renderer::IAffinityDirective *>::_Tidy() throw();
 template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::_Tidy() throw();
 template __declspec(noinline) void std::vector<Renderer::ISubmissionOperation *>::_Tidy() throw();
@@ -28,12 +29,26 @@ template <> inline ECBase::ECDynArray<Renderer::ISubmissionOperation *>::~ECDynA
 {
 }
 
-bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
+inline __declspec(noinline) bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
 {
     ECBase::ECDynArray<void *> *v = reinterpret_cast<ECBase::ECDynArray<void *> *>(&objects);
     if (!v->empty())
     {
-        Graphics::IRenderableNode *o = static_cast<Graphics::IRenderableNode *>((*v)[0]);
+        void **p;
+        int n = 0;
+        if (v->RawFirst() == 0 || (n = ((int)v->RawLast() - (int)v->RawFirst()) >> 2) == 0)
+        {
+            p = (void **)&ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
+        }
+        else
+        {
+            if (!((unsigned int)n > 0u))
+            {
+                _invalid_parameter_noinfo();
+            }
+            p = v->RawFirst();
+        }
+        Graphics::IRenderableNode *o = static_cast<Graphics::IRenderableNode *>(*p);
         void *m = o->GetMaterialInstance();
         if (m != 0)
         {
