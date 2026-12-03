@@ -1459,32 +1459,6 @@ void EC::Cutscene::Actor::UpdatePose(float t)
     ResetModel();
 }
 
-// From src/Conversation/0x007D7180_EC_Cutscene_Actor_CollectDependencies.cpp
-// FUNCTION: 0x007D7180
-void EC::Cutscene::Actor::CollectDependencies(void *list)
-{
-    if (cameraTarget != -1)
-    {
-        Actor *a = player->FindActorById(cameraTarget);
-        if (a != 0)
-        {
-            ((std::list<Actor *> *)list)->push_back(a);
-        }
-    }
-    for (unsigned int i = 0; i < actions.size(); ++i)
-    {
-        actions[i]->CollectDependencies(list);
-    }
-}
-
-// From
-// src/Conversation/0x007D7640_EC_Cutscene_Actor_FollowerAniHackEntry_FollowerAniHackEntry.cpp
-// FUNCTION: 0x007D7640
-EC::Cutscene::Actor::FollowerAniHackEntry::FollowerAniHackEntry(const FollowerAniHackEntry &src)
-    : name(src.name), list0(src.list0), list1(src.list1)
-{
-}
-
 // FUNCTION: 0x007D7CE0
 EC::Cutscene::Actor::FollowerAniHackEntry::FollowerAniHackEntry() : list0(0), list1(0)
 {

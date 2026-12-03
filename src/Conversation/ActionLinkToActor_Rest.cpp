@@ -266,14 +266,5 @@ void Actor::ActionLinkToActor::Update(float dt, float tLocal)
             models.self->vfF8(c);
     }
 }
-// FUNCTION: 0x007D7210
-void Actor::ActionLinkToActor::CollectDependencies(void *actorList)
-{
-    void *found = actor->player->FindActorById(actorId);
-    if (found != 0)
-    {
-        static_cast<std::list<void *> *>(actorList)->push_back(found);
-    }
-}
 } // namespace Cutscene
 } // namespace EC
