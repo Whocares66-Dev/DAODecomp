@@ -8,14 +8,14 @@
 #include "Fesl/ConnectionListener.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/ErrorContainerReader.h"
-#include "Fesl/FeslUnknown_00432A00.h"
-#include "Fesl/FeslUnknown_00432B50.h"
-#include "Fesl/FeslUnknown_00433580.h"
-#include "Fesl/FeslUnknown_00431E50.h"
+#include "Fesl/ConnectionState10.h"
+#include "Fesl/ConnectionState11.h"
+#include "Fesl/ConnectionState15.h"
+#include "Fesl/ConnectionState14.h"
 #include "Fesl/FeslUnknown_0041CC70.h"
 #include "Fesl/CriticalSection.h"
 #include "Fesl/ConnectionSession.h"
-#include "Fesl/FeslUnknown_004337B0.h"
+#include "Fesl/ConnectionState12.h"
 #include "Fesl/FeslUnknown_00436AA0.h"
 #include "Fesl/FeslUnknown_00437050.h"
 #include "Fesl/FeslUnknown_004371B0.h"
@@ -26,7 +26,6 @@
 
 void operator delete(void *) throw();
 int FUN_0041E7E0(int, int, int);
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 Fesl::CriticalSection *FUN_0041E850(); // 0x0041E850
 
 // One rejected field of a reply (0x004346A0 hands the array to the listeners' slot 9).
@@ -69,8 +68,7 @@ using Fesl::ListenerList;
 
 // The listener dispatches resolve to the folded out-of-line bodies (0x00438090, 0x004380E0).
 extern template void ListenerList::FUN_00438090<ConnectionListener>(void (ConnectionListener::*)(int), int);
-extern template void ListenerList::FUN_00438090<ConnectionListener, void>(void (ConnectionListener::*)(void *),
-                                                                                  void *);
+extern template void ListenerList::FUN_00438090<ConnectionListener, void>(void (ConnectionListener::*)(void *), void *);
 extern template void ListenerList::FUN_004380E0<ConnectionListener, int, int, int>(
     void (ConnectionListener::*)(int, int, int), int, int, int);
 
@@ -130,7 +128,7 @@ static __forceinline void NotifyLoginSuccess(ListenerList *l, void *notice)
 
 // From src/ThirdParty_Fesl/0x00434530_FUN_00434530.cpp
 // FUNCTION: 0x00434530
-void Fesl::FeslUnknown_00432A00::FUN_00434530(TxnPacket *response, int unused)
+void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
 {
     if (response->GetStatus() == 0)
     {
@@ -182,7 +180,7 @@ void Fesl::FeslUnknown_00432A00::FUN_00434530(TxnPacket *response, int unused)
 
 // From src/ThirdParty_Fesl/0x004346A0_FUN_004346A0.cpp
 // FUNCTION: 0x004346A0
-int Fesl::FeslUnknown_00432B50::FUN_004346A0(TxnPacket *response)
+int Fesl::ConnectionState11::FUN_004346A0(TxnPacket *response)
 {
     bool dispatch;
     struct
@@ -256,35 +254,9 @@ int Fesl::FeslUnknown_00432B50::FUN_004346A0(TxnPacket *response)
     return status.result;
 }
 
-// Handler 14's state listener: a failed theater connection reports the error; once the connection the hub uses is
-// up (status 3), the dispatcher takes over listening to it.
-// From src/ThirdParty_Fesl/0x00434AF0_FUN_00434AF0.cpp
-// FUNCTION: 0x00434AF0
-void Fesl::FeslUnknown_00431E50::OnValueChanged(int value, int context, int arg)
-{
-    ServiceHubImpl *hub = DAT_00C1D9E4;
-    if (!value)
-    {
-        const int *error = reinterpret_cast<const int *>(arg);
-        int code = -201;
-        if (error)
-            code = *error;
-        static_cast<ConnectionStateMachine *>(dispatcher)->FUN_00433B10(code, 2, 5, "");
-    }
-    else if (value == 3 && reinterpret_cast<int>(hub->unkF4) == context)
-    {
-        pending = true;
-        hub->unkF4->unk33C0->FUN_00423580(this);
-        ConnectionStateListener *owner = static_cast<ConnectionStateMachine *>(dispatcher);
-        TransactorImpl *transactor = hub->unkF4;
-        transactor->unk33C0->FUN_00423550(reinterpret_cast<FeslUnknown_004235B0Listener *>(owner),
-                                          reinterpret_cast<int>(transactor));
-    }
-}
-
 // From src/ThirdParty_Fesl/0x00434B90_FUN_00434B90.cpp
 // FUNCTION: 0x00434B90
-void Fesl::FeslUnknown_00433580::vf0C()
+void Fesl::ConnectionState15::vf0C()
 {
     bool ok = true;
     ListenerList *c = DAT_00C1DA20->GetStateListeners();
@@ -330,37 +302,6 @@ void Fesl::FeslUnknown_00433580::vf0C()
         NotifyLoginSuccess(l, 0);
     }
 }
-// From src/ThirdParty_Fesl/0x00435840_FUN_00435840.cpp
-// FUNCTION: 0x00435840
-void Fesl::FeslUnknown_004337B0::FUN_00435840(const char *text)
-{
-    if (!nameTransaction)
-    {
-        char *dest = name;
-        if (!text)
-            *dest = 0;
-        else
-            strncpy(dest, text, 64);
-        int buffer[64];
-        TxnPacket request((unsigned char *)buffer, 256);
-        static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-            ->vf4C(&request, text);
-        void (FeslUnknown_004337B0::*method)(TxnPacket *, int) = &FeslUnknown_004337B0::FUN_00434950;
-        int zero = 0;
-        AccountService *account =
-            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-        reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&request, this, method, zero, 10000);
-        nameTransaction = request.GetUnk24();
-    }
-}
-
-// From src/ThirdParty_Fesl/0x00436290_FUN_00436290.cpp
-// FUNCTION: 0x00436290
-void Fesl::ConnectionManagerImpl::AddConnectionListener(ConnectionListener *listener)
-{
-    if (listener != 0)
-        listeners.FUN_00440390(listener);
-}
 
 // From src/ThirdParty_Fesl/0x00436B80_FUN_00436B80.cpp
 // FUNCTION: 0x00436B80
@@ -400,7 +341,7 @@ void Fesl::FeslUnknown_00436AA0::FUN_00436D30(const char *text, unsigned length)
 // FUNCTION: 0x00437150
 void Fesl::FeslUnknown_00437050::vf1C()
 {
-    FeslUnknown_00438280<FeslUnknown_00436F30> *list = &awards;
+    NamedCollection<FeslUnknown_00436F30> *list = &awards;
     for (int i = 0; i < (int)list->Count(); ++i)
         list->At(i)->vf2C();
 }

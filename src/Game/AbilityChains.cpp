@@ -36,12 +36,12 @@ template <> __declspec(noalias) Ability **ECBase::ECList<Ability *>::GetFirst(Cu
 template <> __declspec(noalias) Ability **ECBase::ECList<Ability *>::GetNext_0xC(Cursor *cursor);
 extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
+template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
 {
     return this->value;
 }
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
 }

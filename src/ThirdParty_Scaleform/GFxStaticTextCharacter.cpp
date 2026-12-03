@@ -88,4 +88,10 @@ void GFxStaticTextCharacter::AdvanceFrame(bool nextFrame, Float)
         Flags &= ~2;
 }
 
+// FUNCTION: 0x00943AE0
+void GFxStaticTextCharacter::SetFilters(const GFxTextFilter &f)
+{
+    Filter = f;
+}
+
 // FUNCTION: 0x009431C0 GFxTextLineBuffer::GlyphEntry::SetAdvance

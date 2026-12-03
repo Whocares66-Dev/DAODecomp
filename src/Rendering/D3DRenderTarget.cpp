@@ -252,3 +252,8 @@ void D3DDriver::D3DRenderTarget::OnDeviceReset(IDirect3DDevice9 *device)
         }
     }
 }
+
+int Graphics::RenderTarget::GetHeight()
+{
+    return height;
+}

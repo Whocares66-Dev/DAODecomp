@@ -6,12 +6,14 @@ typedef Fesl::GroupMap GroupMap;
 
 template <> void eastl::string::RangeInitialize(const char *, const char *);
 template <> bool eastl::operator<(const eastl::string &, const eastl::string &);
-template <> GroupMap::iterator eastl::lower_bound(GroupMap::iterator, GroupMap::iterator, const eastl::string &,
-                                                 GroupMap::value_compare);
+template <>
+GroupMap::iterator eastl::lower_bound(GroupMap::iterator, GroupMap::iterator, const eastl::string &,
+                                      GroupMap::value_compare);
 template <> GroupMap::mapped_type &GroupMap::operator[](const key_type &);
 
-static __forceinline eastl::pair<GroupMap::iterator, GroupMap::iterator>
-FindGroupRange(GroupMap *groups, const eastl::string &key, GroupMap::iterator end)
+static __forceinline eastl::pair<GroupMap::iterator, GroupMap::iterator> FindGroupRange(GroupMap *groups,
+                                                                                        const eastl::string &key,
+                                                                                        GroupMap::iterator end)
 {
     // Capture the range before the out-of-line search.
     GroupMap::iterator pos = eastl::lower_bound(groups->mpBegin, end, key, groups->value_comp());
@@ -20,8 +22,8 @@ FindGroupRange(GroupMap *groups, const eastl::string &key, GroupMap::iterator en
     return eastl::pair<GroupMap::iterator, GroupMap::iterator>(end, end);
 }
 
-static __forceinline void ApplyGroupEntry(Fesl::AchievementManagerImpl *manager, const Fesl::FeslUnknown_0043C3A0 &entry,
-                                        const eastl::allocator &allocator)
+static __forceinline void ApplyGroupEntry(Fesl::AchievementManagerImpl *manager,
+                                          const Fesl::FeslUnknown_0043C3A0 &entry, const eastl::allocator &allocator)
 {
     Fesl::AchievementManagerImpl *self = manager;
     const char *name = entry.name;
@@ -44,6 +46,93 @@ static __forceinline void ApplyGroupEntry(Fesl::AchievementManagerImpl *manager,
         group = &pos->second;
     group->unk3C = entry.unk60 >= 0;
     group->FUN_00440D80(entry);
+}
+
+// From src/ThirdParty_Fesl/0x00437630_FUN_00437630.cpp
+// FUNCTION: 0x00437630
+int Fesl::AchievementManagerImpl::PrimarySlot20() const
+{
+    int size = unk44 * 0x60;
+    if (size != 0)
+        return size + 0x80;
+    return 0;
+}
+
+// From src/ThirdParty_Fesl/0x00437650_FUN_00437650.cpp
+// FUNCTION: 0x00437650
+int Fesl::AchievementManagerImpl::FUN_00437650(int code)
+{
+    int result;
+    switch (code)
+    {
+    case 0:
+        result = 0;
+        break;
+    case -102:
+        result = -102;
+        break;
+    case -109:
+    case -105:
+    case -104:
+    case -103:
+    case -100:
+    case 20:
+        result = -702;
+        break;
+    case 99:
+        result = -701;
+        break;
+    case 19052:
+        result = -722;
+        break;
+    case 19042:
+        result = -709;
+        break;
+    case 19001:
+        result = -721;
+        break;
+    case 19020:
+    case 19021:
+    case 19023:
+        result = -717;
+        break;
+    default:
+        result = code;
+        break;
+    }
+    lastStatus = code;
+    return result;
+}
+
+// From src/ThirdParty_Fesl/0x00437910_FUN_00437910.cpp
+// FUNCTION: 0x00437910
+void Fesl::AchievementManagerImpl::PrimarySlot64(int a, int b, int c)
+{
+    PrimarySlot60(a, b, c);
+}
+
+// From src/ThirdParty_Fesl/0x00437C20_FUN_00437C20.cpp
+// Clears entry fields in each group unless the state is 3.
+// FUNCTION: 0x00437C20
+void Fesl::AchievementManagerImpl::FUN_00437C20(int unused)
+{
+    if (state != 3)
+    {
+        GroupMap::iterator group = groups.begin();
+        GroupMap::iterator end = groups.end();
+        GroupMap::iterator cursor = group;
+        for (; group != end; ++group, ++cursor)
+        {
+            eastl::vector_map<eastl::string, FeslUnknown_0043C3A0>::iterator entry = cursor->second.entries.begin();
+            eastl::vector_map<eastl::string, FeslUnknown_0043C3A0>::iterator endEntry = cursor->second.entries.end();
+            eastl::vector_map<eastl::string, FeslUnknown_0043C3A0>::iterator cursorEntry = entry;
+            for (; entry != endEntry; ++entry, ++cursorEntry)
+            {
+                cursorEntry->second.unk60 = -1;
+                cursorEntry->second.unk64 = 0;
+            }
+        }
+    }
 }
 
 // Finds or inserts the achievement group and applies the entry to it.

@@ -32,7 +32,7 @@ class GUIMain : public GUI::GUIScene
     // declared: secondary table)
     GUIMain(); // 0x00733320
 
-    static float s_defaultMinimapDistance;
+    static const float s_defaultMinimapDistance;
 
     SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>

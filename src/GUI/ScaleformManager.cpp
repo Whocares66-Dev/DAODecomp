@@ -1363,8 +1363,8 @@ void GUI::ScaleformManager::RemoveUnshownMovies()
     for (i = 0; i < unshown.InlineSize(); ++i)
     {
         (*unshown.GetOrDefault(i))->Reset();
-        PairIB found = reinterpret_cast<GuiMovieSet *>(&movies)->Find(
-            reinterpret_cast<const ViewRef &>(ViewGuard(*unshown.GetOrDefault(i))));
+        std::pair<GuiMovieSet::iterator, bool> found = reinterpret_cast<GuiMovieSet *>(&movies)->Find(
+            reinterpret_cast<const GPtr<GFxMovieView> &>(ViewGuard(*unshown.GetOrDefault(i))));
         movies.Erase(*reinterpret_cast<DefaultSet<GuiMovie *>::Iterator *>(&found));
         hoveredMovies.RemoveValue(*unshown.GetOrDefault(i));
         draggedMovies.RemoveValue(*unshown.GetOrDefault(i));

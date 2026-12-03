@@ -53,66 +53,7 @@ struct Input
     unsigned len;
 };
 struct Items;
-template <class T> class TextStyleParserHandler
-{
-  public:
-    void FUN_009A9650(Items *, Args *) throw();
-    void FUN_009AA310(Items *, Args *) throw();
-    void FUN_009A96E0(Items *, Args *) throw();
-    void FUN_009A97F0(Items *, Args *) throw();
-    void FUN_009AA400(Items *, Args *) throw();
-    void FUN_009AA4E0(Items *, Args *) throw();
-    void FUN_009AA5C0(Items *, Args *) throw();
-    void FUN_009A9870(Items *, Args *) throw();
-    void FUN_009A9910(Items *, Args *) throw();
-    void FUN_009A99C0(Items *, Args *) throw();
-    void FUN_009AA6A0(Items *, Args *) throw();
-    void FUN_009AA820(Items *, Args *) throw();
-    void FUN_009A9A70(Items *, Args *) throw();
-    void FUN_009AAC10(Input *, Args *, Items *);
-};
 // Parses a text style property and applies its value.
-// From src/ThirdParty_Scaleform/0x009AAC10_FUN_009AAC10.cpp
-// FUNCTION: 0x009AAC10
-template <> void TextStyleParserHandler<wchar_t>::FUN_009AAC10(Input *input, Args *args, Items *items)
-{
-    StringHolder name;
-    name.FUN_0090F560(input->text, input->len);
-    if (args->count < 1)
-    {
-        StringData *p = name.data;
-        if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0)
-            GMemory::Free(p);
-        return;
-    }
-    if (!strcmp(name.data->text, "color"))
-        FUN_009A9650(items, args);
-    else if (name.FUN_0091F8C0("display"))
-        FUN_009AA310(items, args);
-    else if (name.FUN_0091F8C0("font-family"))
-        FUN_009A96E0(items, args);
-    else if (name.FUN_0091F8C0("font-size"))
-        FUN_009A97F0(items, args);
-    else if (name.FUN_0091F8C0("font-style"))
-        FUN_009AA400(items, args);
-    else if (name.FUN_0091F8C0("font-weight"))
-        FUN_009AA4E0(items, args);
-    else if (name.FUN_0091F8C0("kerning"))
-        FUN_009AA5C0(items, args);
-    else if (name.FUN_0091F8C0("letter-spacing"))
-        FUN_009A9870(items, args);
-    else if (name.FUN_0091F8C0("margin-left"))
-        FUN_009A9910(items, args);
-    else if (name.FUN_0091F8C0("margin-right"))
-        FUN_009A99C0(items, args);
-    else if (name.FUN_0091F8C0("text-align"))
-        FUN_009AA6A0(items, args);
-    else if (name.FUN_0091F8C0("text-decoration"))
-        FUN_009AA820(items, args);
-    else if (name.FUN_0091F8C0("text-indent"))
-        FUN_009A9A70(items, args);
-    ((StringData *volatile &)name.data)->Release();
-}
 
 #include <windows.h>
 struct RefData

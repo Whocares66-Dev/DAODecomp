@@ -2,10 +2,12 @@
 namespace std
 {
 // out of line in the exe (0x004C3F90)
-template __declspec(noinline) void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(size_type);
+template
+    __declspec(noinline) void basic_string<wchar_t, char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::resize(
+        size_type);
 } // namespace std
 
-double g_minTurnAngleDegrees = 0.999999f;
+extern const double g_minTurnAngleDegrees = 0.999999f;
 
 __forceinline unsigned int SelectDirectionalStart(MovementAnimController *self, float &yaw,
                                                   const float &s_straightStartMaxDegrees,
@@ -59,6 +61,8 @@ class WideLocalString : public ECBase::ECString
 };
 
 #include "GdaTables.h"
+extern const float DAT_00B59A70;
+extern const float DAT_00B59A6C;
 
 // The blend parameters and blend-node names (dynamic initialisers 0x00AD4DE0..0x00AD4FA0).
 ECBase::ECString MovementAnimController::s_paramMotion(L"Motion");
@@ -732,8 +736,6 @@ void MovementAnimController::EnterStop()
 // FUNCTION: 0x00A6AE30
 void MovementAnimController::EnterStart()
 {
-    static float s_straightStartMaxDegrees = 45.0f;
-    static float s_halfTurnStartMinDegrees = 157.5f;
     float local_c = 1.0f;
     float local_8 = 1.0f;
     unsigned int clip;
@@ -747,7 +749,7 @@ void MovementAnimController::EnterStart()
         {
             if (!(data.moveFlags & 1))
                 goto end;
-            clip = SelectDirectionalStart(this, local_c, s_straightStartMaxDegrees, s_halfTurnStartMinDegrees);
+            clip = SelectDirectionalStart(this, local_c, DAT_00B59A6C, DAT_00B59A70);
         }
         AnimClip *node = (AnimClip *)data.animBase->GetNodeById(clip);
         if (node)

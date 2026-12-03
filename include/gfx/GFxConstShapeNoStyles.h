@@ -35,6 +35,7 @@ class GFxConstShapeNoStyles : public GFxShapeBase
         return GFxSwfPathData::PathsIterator(this);
     }
     UInt32 ComputeGeometryHash() const; // 0x00948830
+    void FUN_00948F80(GRectF *out) const; // 0x00948F80: the bounds worker slot 5 forwards to
     // Workers the slots 4, 8 and 6 forward to.
     void FUN_0094A480(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g,
                       Float margin) const;                                 // 0x0094A480

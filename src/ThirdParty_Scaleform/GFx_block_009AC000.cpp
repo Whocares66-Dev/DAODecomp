@@ -61,12 +61,6 @@ struct Input
     const char *text;
     unsigned length;
 };
-template <class T> struct TextStyleParserHandler
-{
-    void *vftable;
-    Table *table;
-    void FUN_009AC070(Input *, GArrayDataBase<GFxTextFormat *> *);
-};
 // Finds or creates a formatting object for a selector and appends it to the
 // array.
 
@@ -241,54 +235,6 @@ struct UnknownAt0
 };
 int FUN_009AF3F0(UnknownAt0 *, int, int);
 
-// From src/ThirdParty_Scaleform/0x009AC070_FUN_009AC070.cpp
-// FUNCTION: 0x009AC070
-template <> void TextStyleParserHandler<char>::FUN_009AC070(Input *input, GArrayDataBase<GFxTextFormat *> *out)
-{
-    Str str;
-    str.FUN_0090F280();
-    int type = 0;
-    if (input->length > 0 && input->text[0] == '.')
-    {
-        type = 1;
-        str.FUN_0090F610(input->text + 1, input->length - 1);
-    }
-    else
-        str.FUN_0090F610(input->text, input->length);
-    Handle key(type, *(Ref *)&str);
-    GFxTextFormat *value = 0;
-    Table *t = table;
-    if (t->data)
-    {
-        unsigned hash = t->data->mask & key.hash;
-        int i = t->FUN_009AA900(key, hash);
-        if (i >= 0)
-        {
-            Entry *e = &t->data->entries[i];
-            if (e && &e->value)
-                value = e->value;
-        }
-    }
-    if (!value)
-    {
-        void *mem = GMemory::Alloc(0x58);
-        value = mem ? new (mem) GFxTextFormat : 0;
-        Pair pair = {&key, (GFxTextFormat **)&input};
-        input = (Input *)value;
-        table->FUN_009ABAC0(&pair, key.hash);
-    }
-    else
-        FUN_009AB7B0(value);
-    unsigned n = out->Size + 1;
-    out->Resize(n);
-    out->Data[n - 1] = value;
-    unsigned *q = key.data.p;
-    if (InterlockedExchangeAdd((LONG *)(q + 2), -1) - 1 == 0)
-        GMemory::Free(q);
-    q = str.p;
-    if (InterlockedExchangeAdd((LONG *)(q + 2), -1) - 1 == 0)
-        GMemory::Free(q);
-}
 
 // From src/ThirdParty_Scaleform/0x009AE730_FUN_009AE730.cpp
 // FUNCTION: 0x009AE730

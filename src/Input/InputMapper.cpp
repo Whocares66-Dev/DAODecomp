@@ -27,6 +27,7 @@ LocString g_shiftPrefixText;
 LocString g_ctrlPrefixText;
 LocString g_altPrefixText;
 LocString g_unknownKeyText;
+WStringMap<unsigned int> InputMapper::s_keyCodesByName(0);
 
 InputMapper *g_inputMapper;
 
@@ -644,4 +645,3 @@ void InputMapper::BuildKeyNames()
     ADD_KEY_GAMEPAD(3035, 35, L"Gamepad::ThumbRY");
 }
 
-WStringMap<unsigned int> InputMapper::s_keyCodesByName(0);

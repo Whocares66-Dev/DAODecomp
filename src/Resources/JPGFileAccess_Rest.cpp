@@ -54,21 +54,7 @@ static __forceinline void NextInfo(const ECFileAccess::ImageTextInfo *info, Imag
     }
 }
 
-extern unsigned char DAT_00bf4a84;
-
-extern unsigned char DAT_00bf4a85;
-
-extern int DAT_00bf4a9a;
-
-extern int DAT_00bf4aaa;
-
-extern int DAT_00bf4ab8;
-
-extern int DAT_00bf4abc;
-
 extern const unsigned char DAT_00AF0460;
-
-extern unsigned char DAT_00bf4ab2;
 
 // FUNCTION: 0x00495990
 ECFileAccess::JPGFileAccess::~JPGFileAccess()
@@ -81,7 +67,7 @@ extern CClientOptions *g_ClientOptions;
 typedef WStringMap<ECBase::ECString> ImageTextMap;
 typedef ImageTextMap::Map::_Mybase ImageTextTree;
 
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() throw()
+template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
 {
     return this->value;
 }
@@ -106,8 +92,28 @@ static __forceinline void UploadScreenshot(const ECBase::ECString &name, int kin
     EclipseGame::Get()->GetOnlineFeatures()->QueueLockerUpload(request);
 }
 
-unsigned char ECFileAccess::JPGFileAccess::s_exifTemplate[0x32] = {
-    0xFF, 0xD8, 0xFF, 0xE1, 0x00, 0x00, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00, 0x49, 0x49, 0x2A, 0x00, 0x08,
-    0x00, 0x00, 0x00, 0x02, 0x00, 0x31, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x26, 0x00, 0x00, 0x00,
-    0x69, 0x87, 0x04, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-};
+ECFileAccess::JPGFileAccess::ExifTemplate ECFileAccess::JPGFileAccess::s_exifTemplate = {
+    {0xFF, 0xD8},
+    {0xFF, 0xE1},
+    {0, 0},
+    {'E', 'x', 'i', 'f', 0, 0},
+    {'I', 'I'},
+    0x2A,
+    8,
+    2,
+    0x131,
+    2,
+    0,
+    0x26,
+    0x8769,
+    4,
+    1,
+    0,
+    0,
+    1,
+    0x927C,
+    7,
+    0,
+    0,
+    0,
+    {'U', 'N', 'I', 'C', 'O', 'D', 'E', 0}};

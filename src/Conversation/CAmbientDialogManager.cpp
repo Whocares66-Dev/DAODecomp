@@ -53,7 +53,7 @@ static __forceinline void UnloadBank(const ECBase::ECString &bank)
 // FUNCTION: 0x006FE4A0
 bool CAmbientDialogManager::PlayLine(void *entryArg)
 {
-    static float s_lineDelay = 7.0f;
+    static const float s_lineDelay = 7.0f;
     AmbientDialogEntry *entry = (AmbientDialogEntry *)entryArg;
     if (entry == 0)
     {
@@ -238,7 +238,7 @@ void CAmbientDialogManager::EndEntry(unsigned int id, bool flag)
     }
 }
 
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() throw()
+template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
 {
     return this->value;
 }

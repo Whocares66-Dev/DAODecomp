@@ -17,7 +17,7 @@ template void GFxTextStyleManager::StyleHash::container::const_iterator::operato
 // Applies a "#rrggbb" colour to each style.
 // FUNCTION: 0x009A9190
 template <>
-void __stdcall GFxTextStyleParserHandler<char>::FUN_009A9190(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<char>::FUN_009A9190(GTL::garray<GFxTextStyle *> &styles,
                                                              const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
@@ -40,7 +40,7 @@ void __stdcall GFxTextStyleParserHandler<char>::FUN_009A9190(GTL::garray<GFxText
 // Applies a numeric letter spacing to each style.
 // FUNCTION: 0x009A93B0
 template <>
-void __stdcall GFxTextStyleParserHandler<char>::FUN_009A93B0(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<char>::FUN_009A93B0(GTL::garray<GFxTextStyle *> &styles,
                                                              const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
@@ -64,7 +64,7 @@ void __stdcall GFxTextStyleParserHandler<char>::FUN_009A93B0(GTL::garray<GFxText
 // Applies a numeric left margin to each style.
 // FUNCTION: 0x009A9450
 template <>
-void __stdcall GFxTextStyleParserHandler<char>::FUN_009A9450(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<char>::FUN_009A9450(GTL::garray<GFxTextStyle *> &styles,
                                                              const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
@@ -88,7 +88,7 @@ void __stdcall GFxTextStyleParserHandler<char>::FUN_009A9450(GTL::garray<GFxText
 // Applies a numeric right margin to each style.
 // FUNCTION: 0x009A9500
 template <>
-void __stdcall GFxTextStyleParserHandler<char>::FUN_009A9500(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<char>::FUN_009A9500(GTL::garray<GFxTextStyle *> &styles,
                                                              const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
@@ -112,7 +112,7 @@ void __stdcall GFxTextStyleParserHandler<char>::FUN_009A9500(GTL::garray<GFxText
 // Applies a numeric indent to each style.
 // FUNCTION: 0x009A95B0
 template <>
-void __stdcall GFxTextStyleParserHandler<char>::FUN_009A95B0(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<char>::FUN_009A95B0(GTL::garray<GFxTextStyle *> &styles,
                                                              const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
@@ -136,7 +136,7 @@ void __stdcall GFxTextStyleParserHandler<char>::FUN_009A95B0(GTL::garray<GFxText
 // Applies a "#rrggbb" colour to each style.
 // FUNCTION: 0x009A9650
 template <>
-void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009A9650(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<wchar_t>::FUN_009A9650(GTL::garray<GFxTextStyle *> &styles,
                                                                 const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
@@ -159,7 +159,7 @@ void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009A9650(GTL::garray<GFxT
 // Applies a numeric letter spacing to each style.
 // FUNCTION: 0x009A9870
 template <>
-void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009A9870(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<wchar_t>::FUN_009A9870(GTL::garray<GFxTextStyle *> &styles,
                                                                 const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
@@ -183,7 +183,7 @@ void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009A9870(GTL::garray<GFxT
 // Applies a numeric left margin to each style.
 // FUNCTION: 0x009A9910
 template <>
-void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009A9910(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<wchar_t>::FUN_009A9910(GTL::garray<GFxTextStyle *> &styles,
                                                                 const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
@@ -207,7 +207,7 @@ void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009A9910(GTL::garray<GFxT
 // Applies a numeric right margin to each style.
 // FUNCTION: 0x009A99C0
 template <>
-void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009A99C0(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<wchar_t>::FUN_009A99C0(GTL::garray<GFxTextStyle *> &styles,
                                                                 const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
@@ -231,7 +231,7 @@ void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009A99C0(GTL::garray<GFxT
 // Applies a numeric indent to each style.
 // FUNCTION: 0x009A9A70
 template <>
-void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009A9A70(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<wchar_t>::FUN_009A9A70(GTL::garray<GFxTextStyle *> &styles,
                                                                 const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
@@ -260,7 +260,7 @@ template GTL::ghashset_entry<GFxTextStyleNode, GFxTextStyleNode::node_hashf>::gh
 
 // FUNCTION: 0x009A9D20
 template <>
-void __stdcall GFxTextStyleParserHandler<char>::FUN_009A9D20(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<char>::FUN_009A9D20(GTL::garray<GFxTextStyle *> &styles,
                                                              const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
@@ -294,7 +294,7 @@ void __stdcall GFxTextStyleParserHandler<char>::FUN_009A9D20(GTL::garray<GFxText
 // Applies font-style ("normal" or "italic") to each style.
 // FUNCTION: 0x009A9E10
 template <>
-void __stdcall GFxTextStyleParserHandler<char>::FUN_009A9E10(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<char>::FUN_009A9E10(GTL::garray<GFxTextStyle *> &styles,
                                                              const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
@@ -329,7 +329,7 @@ void __stdcall GFxTextStyleParserHandler<char>::FUN_009A9E10(GTL::garray<GFxText
 // Applies kerning (true or false) to each style.
 // FUNCTION: 0x009A9FD0
 template <>
-void __stdcall GFxTextStyleParserHandler<char>::FUN_009A9FD0(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<char>::FUN_009A9FD0(GTL::garray<GFxTextStyle *> &styles,
                                                              const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
@@ -365,7 +365,7 @@ void __stdcall GFxTextStyleParserHandler<char>::FUN_009A9FD0(GTL::garray<GFxText
 // each GFxTextStyle.
 // FUNCTION: 0x009AA0B0
 template <>
-void __stdcall GFxTextStyleParserHandler<char>::ParseTextAlign(GTL::garray<GFxTextStyle *> *styles,
+void TextStyleParserHandler<char>::ParseTextAlign(GTL::garray<GFxTextStyle *> *styles,
                                                                GTL::garray<GFxCSSValue<char> > *values)
 {
     UPInt idx = 0;
@@ -411,7 +411,7 @@ void __stdcall GFxTextStyleParserHandler<char>::ParseTextAlign(GTL::garray<GFxTe
 // Applies the text decoration (none or underline) to each style.
 // FUNCTION: 0x009AA230
 template <>
-void __stdcall GFxTextStyleParserHandler<char>::ParseTextDecoration(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<char>::ParseTextDecoration(GTL::garray<GFxTextStyle *> &styles,
                                                                     const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
@@ -445,7 +445,7 @@ void __stdcall GFxTextStyleParserHandler<char>::ParseTextDecoration(GTL::garray<
 
 // FUNCTION: 0x009AA310
 template <>
-void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009AA310(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<wchar_t>::FUN_009AA310(GTL::garray<GFxTextStyle *> &styles,
                                                                 const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
@@ -479,7 +479,7 @@ void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009AA310(GTL::garray<GFxT
 // Applies the font style (normal or italic) to each style.
 // FUNCTION: 0x009AA400
 template <>
-void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009AA400(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<wchar_t>::FUN_009AA400(GTL::garray<GFxTextStyle *> &styles,
                                                                 const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
@@ -513,7 +513,7 @@ void __stdcall GFxTextStyleParserHandler<wchar_t>::FUN_009AA400(GTL::garray<GFxT
 
 // FUNCTION: 0x009AA6A0
 template <>
-void __stdcall GFxTextStyleParserHandler<wchar_t>::ParseTextAlign(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<wchar_t>::ParseTextAlign(GTL::garray<GFxTextStyle *> &styles,
                                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
@@ -558,7 +558,7 @@ void __stdcall GFxTextStyleParserHandler<wchar_t>::ParseTextAlign(GTL::garray<GF
 // Applies the text decoration (none or underline) to each style.
 // FUNCTION: 0x009AA820
 template <>
-void __stdcall GFxTextStyleParserHandler<wchar_t>::ParseTextDecoration(GTL::garray<GFxTextStyle *> &styles,
+void TextStyleParserHandler<wchar_t>::ParseTextDecoration(GTL::garray<GFxTextStyle *> &styles,
                                                                        const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
@@ -595,6 +595,80 @@ template void GFxTextStyleManager::StyleHash::container::clear();
 
 // FUNCTION: 0x009A9BA0 std::garray<GFxCSSValue<char> >::resize_impl
 template void GTL::garray<GFxCSSValue<char> >::resize_impl(UPInt);
+
+// Dispatches a parsed property to its value parser.
+// FUNCTION: 0x009AA9E0
+template <>
+void TextStyleParserHandler<char>::OnDeclaration(Token *property, Tokens *values, Styles *styles)
+{
+    GFxString name;
+    name.AppendString(property->pData, property->Length);
+    if (values->size() < 1)
+        return;
+    if (name == "color")
+        FUN_009A9190(*styles, *values);
+    else if (name == "display")
+        FUN_009A9D20(*styles, *values);
+    else if (name == "font-family")
+        FUN_009A9220(*styles, *values);
+    else if (name == "font-size")
+        FUN_009A9330(*styles, *values);
+    else if (name == "font-style")
+        FUN_009A9E10(*styles, *values);
+    else if (name == "font-weight")
+        FUN_009A9EF0(*styles, *values);
+    else if (name == "kerning")
+        FUN_009A9FD0(*styles, *values);
+    else if (name == "letter-spacing")
+        FUN_009A93B0(*styles, *values);
+    else if (name == "margin-left")
+        FUN_009A9450(*styles, *values);
+    else if (name == "margin-right")
+        FUN_009A9500(*styles, *values);
+    else if (name == "text-align")
+        ParseTextAlign(styles, values);
+    else if (name == "text-decoration")
+        ParseTextDecoration(*styles, *values);
+    else if (name == "text-indent")
+        FUN_009A95B0(*styles, *values);
+}
+
+// Dispatches a parsed property to its value parser.
+// FUNCTION: 0x009AAC10
+template <>
+void TextStyleParserHandler<wchar_t>::OnDeclaration(Token *property, Tokens *values, Styles *styles)
+{
+    GFxString name;
+    name.AppendString(property->pData, property->Length);
+    if (values->size() < 1)
+        return;
+    if (name == "color")
+        FUN_009A9650(*styles, *values);
+    else if (name == "display")
+        FUN_009AA310(*styles, *values);
+    else if (name == "font-family")
+        FUN_009A96E0(*styles, *values);
+    else if (name == "font-size")
+        FUN_009A97F0(*styles, *values);
+    else if (name == "font-style")
+        FUN_009AA400(*styles, *values);
+    else if (name == "font-weight")
+        FUN_009AA4E0(*styles, *values);
+    else if (name == "kerning")
+        FUN_009AA5C0(*styles, *values);
+    else if (name == "letter-spacing")
+        FUN_009A9870(*styles, *values);
+    else if (name == "margin-left")
+        FUN_009A9910(*styles, *values);
+    else if (name == "margin-right")
+        FUN_009A99C0(*styles, *values);
+    else if (name == "text-align")
+        ParseTextAlign(*styles, *values);
+    else if (name == "text-decoration")
+        ParseTextDecoration(*styles, *values);
+    else if (name == "text-indent")
+        FUN_009A9A70(*styles, *values);
+}
 
 // FUNCTION: 0x009AB7B0
 void GFxTextStyle::Reset()
@@ -790,7 +864,7 @@ struct StyleParseState
     StyleParseState() : a(0xb), b(0), c(0), d(0xb), e(0), f(0), g(0), h(0), i(false), j(false)
     {
     }
-    bool FUN_009AB2F0(int p1, int p2, CSSHandler<wchar_t> *h, GArrayDataBase<GFxTextFormat *> *arr) throw();
+    bool FUN_009AB2F0(int p1, int p2, CSSHandler<wchar_t> *h, GTL::garray<GFxTextStyle *> *arr) throw();
 };
 
 struct Holder
@@ -983,10 +1057,7 @@ bool Holder::Run(int p1, int p2)
     StyleParseState st;
     bool r;
     {
-        GArrayDataBase<GFxTextFormat *> arr;
-        arr.Data = 0;
-        arr.Size = 0;
-        arr.Capacity = 0;
+        GTL::garray<GFxTextStyle *> arr;
         TextStyleParserHandler<wchar_t> h(reinterpret_cast< ::GFxTextStyleManager *>(this));
         r = st.FUN_009AB2F0(p1, p2, &h, &arr);
     }

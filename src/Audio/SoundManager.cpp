@@ -26,6 +26,7 @@
 #include "SoundDuck.h"
 #include "Stub.h"
 #include <new>
+extern const float DAT_00AFEBB8;
 
 extern const wchar_t *g_voiceCategoryNames[4];
 extern ECBase::ECString g_allLinesListName;
@@ -314,9 +315,8 @@ void *SoundManager::GetOutputHandle()
 // FUNCTION: 0x005B61B0
 float SoundManager::VolumeSliderToDecibels(float slider)
 {
-    static float s_fullVolumeSliderThreshold = 9.99f;
     float result = -60.0f;
-    if (s_fullVolumeSliderThreshold < slider)
+    if (DAT_00AFEBB8 < slider)
     {
         result = 0.0f;
     }

@@ -397,3 +397,8 @@ Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queue
     q[3] = 1.0f;
     SetPositionOrientation(const_cast<float *>(&Vector3::Zero().x), q);
 }
+
+int Graphics::ICamera::vf68()
+{
+    return 3;
+}

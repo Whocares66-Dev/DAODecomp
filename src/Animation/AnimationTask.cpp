@@ -23,7 +23,7 @@
 
 namespace Animation
 {
-extern unsigned char g_keySizeByTarget[12];
+extern const unsigned char g_keySizeByTarget[12];
 
 }
 

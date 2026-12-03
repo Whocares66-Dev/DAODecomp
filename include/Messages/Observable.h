@@ -1,6 +1,11 @@
 #pragma once
 #include "Messages/IObservable.h"
 
+namespace ECBase
+{
+template <class T> class ECDynArray;
+}
+
 namespace Messages
 {
 class Observable : public IObservable
@@ -11,10 +16,9 @@ class Observable : public IObservable
         observers = 0;
     }
     virtual ~Observable();
-    virtual void AddObserver(void *observer);
-    virtual void RemoveObserver(void *observer);
+    virtual void AddObserver(Observer *observer);
+    virtual void RemoveObserver(Observer *observer);
     virtual void NotifyObservers(void *arg);
-    void *observers; // a Core::Vector* (Observable.cpp: the observer array,
-                     // allocated on the first AddObserver)
+    ECBase::ECDynArray<Observer *> *observers; // allocated on the first AddObserver
 };
 } // namespace Messages

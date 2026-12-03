@@ -133,3 +133,9 @@ void D3DDriver::D3DTextureVolume::CollectResourceFootprint(Graphics::MemoryFootp
     GetMemoryFootprint(&hi, &lo);
     tally->Add(reinterpret_cast<unsigned int>(d3dTexture), lo);
 }
+
+// FUNCTION: 0x00875220
+int D3DDriver::D3DTextureVolume::GetBytesPerPixel()
+{
+    return bytesPerPixel;
+}

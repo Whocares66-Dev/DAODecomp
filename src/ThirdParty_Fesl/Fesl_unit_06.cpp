@@ -1,44 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/TagFieldReader.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/TheaterService.h"
 #include "Fesl/FeslDate.h"
-// Initializes a Fesl request with game and player filters.
-// From src/ThirdParty_Fesl/0x0042D4B0_FUN_0042D4B0.cpp
-// FUNCTION: 0x0042D4B0
-void Fesl::TheaterService::FUN_0042D4B0(TxnPacket *p, unsigned lid, int type, bool fav, bool full,
-                                              bool priv, bool closed, unsigned minsize, void *attrs, const char *player,
-                                              const char *game, int gid, unsigned count, const char *playeruid,
-                                              const char *gameuid)
-{
-    p->Clear();
-    p->SetMessageType(0x474c5354);
-    p->SetUnk28(3);
-    p->SetNumber("LID", lid);
-    switch (type)
-    {
-    case 0:
-        p->SetString("TYPE", "G");
-        break;
-    case 1:
-        p->SetString("TYPE", "P");
-        break;
-    }
-    p->SetNumber("FILTER-FAV-ONLY", fav != 0);
-    p->SetNumber("FILTER-NOT-FULL", full != 0);
-    p->SetNumber("FILTER-NOT-PRIVATE", priv != 0);
-    p->SetNumber("FILTER-NOT-CLOSED", closed != 0);
-    p->SetNumber("FILTER-MIN-SIZE", minsize);
-    if (attrs)
-        static_cast<TagFieldReader *>(attrs)->vf58(p, "FILTER-ATTR-U-", "");
-    p->SetString("FAV-PLAYER", player);
-    p->SetString("FAV-GAME", game);
-    if (gid > 0)
-        p->SetNumber("GID", gid);
-    p->SetNumber("COUNT", count);
-    p->SetString("FAV-PLAYER-UID", playeruid);
-    p->SetString("FAV-GAME-UID", gameuid);
-}
 
 class FeslContext
 {
@@ -79,7 +44,6 @@ class Manager
     virtual void f5c();
     virtual ContextProvider *Get();
 };
-extern Manager *DAT_00C1D9E4;
 extern int DAT_00AE56C0, DAT_00AE5674, DAT_00AE1A0C, DAT_00AE55A0;
 void __stdcall FUN_0041CEC0(void *, int);
 struct FeslU06Node
@@ -123,10 +87,10 @@ void __fastcall FUN_0043A900(FeslU06Node *head)
         cursor = node->next;
         FeslU06Object *obj = (FeslU06Object *)&node->vtable;
         node->vtable = &DAT_00AE56C0;
-        ContextProvider *first = DAT_00C1D9E4->Get();
+        ContextProvider *first = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get();
         if (first && first->Get())
         {
-            ContextProvider *p = DAT_00C1D9E4->Get();
+            ContextProvider *p = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get();
             FeslContext *context = p ? p->Get() : 0;
             context->FUN_0042E390((int)obj);
         }

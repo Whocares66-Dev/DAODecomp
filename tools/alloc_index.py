@@ -58,33 +58,145 @@ def is_vftable(v):
     return oc is not None and exe[oc:oc + 4] == b'\0\0\0\0' and T0 <= struct.unpack_from('<I', exe, file_off(v) or 0)[0] < T0 + TSZ
 
 
-def insns(va, n):
-    o = va - T0
-    if not 0 <= o < TSZ:
-        return []
-    return list(md.disasm(text[o:o + n * 8], va, n))
+class Code:
+    """A view of x86 code the scan runs on: the exe's .text (the module default), or another image such as an object
+    file laid out with its relocations applied (tools/link/layoutgate.py). text holds the bytes from address base on;
+    is_vftable(v) tells whether a constant is a vftable's address."""
 
+    def __init__(self, text, base, is_vftable):
+        self.text, self.base, self.size, self.is_vftable = text, base, len(text), is_vftable
+        self._ctor_vt = {}
 
-def size_before(call_va):
-    """the last push imm before the call, from a disassembly that lands exactly on the call"""
-    for back in range(32, 0, -1):
-        start = call_va - back
-        o = start - T0
-        last = None
-        ok = False
-        for ins in md.disasm(text[o:o + back + 5], start):
-            if ins.address == call_va:
-                ok = True
+    def insns(self, va, n):
+        o = va - self.base
+        if not 0 <= o < self.size:
+            return []
+        return list(md.disasm(self.text[o:o + n * 8], va, n))
+
+    def size_before(self, call_va):
+        """the last push imm before the call, from a disassembly that lands exactly on the call"""
+        for back in range(32, 0, -1):
+            start = call_va - back
+            o = start - self.base
+            if o < 0:
+                continue
+            last = None
+            ok = False
+            for ins in md.disasm(self.text[o:o + back + 5], start):
+                if ins.address == call_va:
+                    ok = True
+                    break
+                if ins.address > call_va:
+                    break
+                if ins.mnemonic == 'push' and ins.operands and ins.operands[0].type == x86.X86_OP_IMM:
+                    last = ins.operands[0].imm & 0xFFFFFFFF
+                elif ins.mnemonic in ('call', 'ret', 'jmp'):
+                    last = None
+            if ok and last is not None:
+                return last
+        return None
+
+    def trace(self, start_va, obj_regs, limit=60, want_call=True):
+        """follow obj (in obj_regs) forward from start_va along the fallthrough path.
+        Returns (first call target receiving obj in ecx or None, last vftable stored at [obj+0] or None)."""
+        regs = set(obj_regs)
+        last_vt = None
+        first = None
+        vt_after = None
+        for ins in self.insns(start_va, limit):
+            m = ins.mnemonic
+            ops = ins.operands
+            if m in ('ret', 'jmp', 'int3'):
                 break
-            if ins.address > call_va:
-                break
-            if ins.mnemonic == 'push' and ins.operands and ins.operands[0].type == x86.X86_OP_IMM:
-                last = ins.operands[0].imm & 0xFFFFFFFF
-            elif ins.mnemonic in ('call', 'ret', 'jmp'):
-                last = None
-        if ok and last is not None:
-            return last
-    return None
+            if m == 'call':
+                if want_call and 'ecx' in regs:
+                    if first is not None or not (ops and ops[0].type == x86.X86_OP_IMM):
+                        break  # a second call on obj (a method), or an indirect one: stop
+                    first = ops[0].imm & 0xFFFFFFFF
+                regs -= {'eax', 'ecx', 'edx'}
+                if not regs:
+                    break
+                continue
+            if m == 'mov' and len(ops) == 2:
+                d, s = ops
+                if d.type == x86.X86_OP_MEM and s.type == x86.X86_OP_IMM:
+                    b = d.mem.base
+                    if b and reg(ins, b) in regs and d.mem.index == 0 and d.mem.disp == 0 and \
+                            self.is_vftable(s.imm & 0xFFFFFFFF):
+                        last_vt = s.imm & 0xFFFFFFFF
+                        if first is not None:
+                            vt_after = last_vt
+                    continue
+                if d.type == x86.X86_OP_REG:
+                    dn = reg(ins, d.reg)
+                    if s.type == x86.X86_OP_REG and reg(ins, s.reg) in regs:
+                        regs.add(dn)
+                    else:
+                        regs.discard(dn)
+                    continue
+                continue
+            if ops and ops[0].type == x86.X86_OP_REG and m not in ('test', 'cmp', 'push'):
+                regs.discard(reg(ins, ops[0].reg))
+                if not regs:
+                    break
+        if want_call:
+            return first, last_vt, vt_after
+        return None, last_vt
+
+    def ctor_final_vt(self, fva):
+        if fva not in self._ctor_vt:
+            self._ctor_vt[fva] = self.trace(fva, {'ecx'}, limit=120, want_call=False)[1]
+        return self._ctor_vt[fva]
+
+    def scan(self, allocators, ranges=None):
+        """{'ctor': {ctor: [(alloc call, size)]}, 'vft': {vftable: [(alloc call, size, ctor or None)]},
+        'ctor_novt': {ctor: [(alloc call, size)]}}: every allocation with its traced constructor and final vftable
+        (ranges: the (lo, hi) offsets of text holding code; default all of it)"""
+        by_ctor = collections.defaultdict(list)
+        by_vft = collections.defaultdict(list)
+        by_ctor_novt = collections.defaultdict(list)
+        text = self.text
+        for lo, hi in ranges or [(0, self.size)]:
+            i = text.find(b'\xe8', lo, hi)
+            while i >= 0:
+                if i + 5 <= hi:
+                    tgt = (self.base + i + 5 + struct.unpack_from('<i', text, i + 1)[0]) & 0xFFFFFFFF
+                    if tgt in allocators:
+                        cva = self.base + i
+                        n = self.size_before(cva)
+                        if n is not None and 0 < n < 0x100000:
+                            ctor, vt_any, vt_after = self.trace(cva + 5, {'eax'})
+                            vt = vt_after
+                            if ctor is not None:
+                                by_ctor[ctor].append((cva, n))
+                                if vt is None:
+                                    vt = self.ctor_final_vt(ctor)
+                            if vt is None:
+                                vt = vt_any
+                            if vt is not None:
+                                by_vft[vt].append((cva, n, ctor))
+                            elif ctor is not None:
+                                by_ctor_novt[ctor].append((cva, n))
+                i = text.find(b'\xe8', i + 1, hi)
+        return dict(ctor=dict(by_ctor), vft=dict(by_vft), ctor_novt=dict(by_ctor_novt))
+
+    def freed_sizes(self, functions):
+        """sizes freed by scalar deleting destructors (their addresses): `test byte [esp+8],1` then
+        `push N; push esi; call F` (allocators that take the size, e.g. FaceFX's FxFree)."""
+        out = collections.Counter()
+        for va in functions:
+            o = va - self.base
+            if not 0 <= o < self.size:
+                continue
+            code = self.text[o:o + 80]
+            if bytes([0xF6, 0x44, 0x24, 0x08, 0x01]) not in code:
+                continue
+            for k in range(len(code) - 8):
+                if code[k] == 0x6A and code[k + 2] == 0x56 and code[k + 3] == 0xE8:
+                    out[code[k + 1]] += 1
+                elif code[k] == 0x68 and code[k + 5] == 0x56 and code[k + 6] == 0xE8:
+                    out[struct.unpack_from('<I', code, k + 1)[0]] += 1
+        return out
 
 
 REGNAME = {}
@@ -94,90 +206,30 @@ def reg(ins, r):
     return ins.reg_name(r)
 
 
+_EXE = Code(text, T0, is_vftable)
+
+
+def insns(va, n):
+    return _EXE.insns(va, n)
+
+
+def size_before(call_va):
+    """the last push imm before the call, from a disassembly that lands exactly on the call"""
+    return _EXE.size_before(call_va)
+
+
 def trace(start_va, obj_regs, limit=60, want_call=True):
-    """follow obj (in obj_regs) forward from start_va along the fallthrough path.
-    Returns (first call target receiving obj in ecx or None, last vftable stored at [obj+0] or None)."""
-    regs = set(obj_regs)
-    last_vt = None
-    first = None
-    vt_after = None
-    for ins in insns(start_va, limit):
-        m = ins.mnemonic
-        ops = ins.operands
-        if m in ('ret', 'jmp', 'int3'):
-            break
-        if m == 'call':
-            if want_call and 'ecx' in regs:
-                if first is not None or not (ops and ops[0].type == x86.X86_OP_IMM):
-                    break  # a second call on obj (a method), or an indirect one: stop
-                first = ops[0].imm & 0xFFFFFFFF
-            regs -= {'eax', 'ecx', 'edx'}
-            if not regs:
-                break
-            continue
-        if m == 'mov' and len(ops) == 2:
-            d, s = ops
-            if d.type == x86.X86_OP_MEM and s.type == x86.X86_OP_IMM:
-                b = d.mem.base
-                if b and reg(ins, b) in regs and d.mem.index == 0 and d.mem.disp == 0 and is_vftable(s.imm & 0xFFFFFFFF):
-                    last_vt = s.imm & 0xFFFFFFFF
-                    if first is not None:
-                        vt_after = last_vt
-                continue
-            if d.type == x86.X86_OP_REG:
-                dn = reg(ins, d.reg)
-                if s.type == x86.X86_OP_REG and reg(ins, s.reg) in regs:
-                    regs.add(dn)
-                else:
-                    regs.discard(dn)
-                continue
-            continue
-        if ops and ops[0].type == x86.X86_OP_REG and m not in ('test', 'cmp', 'push'):
-            regs.discard(reg(ins, ops[0].reg))
-            if not regs:
-                break
-    if want_call:
-        return first, last_vt, vt_after
-    return None, last_vt
-
-
-_ctor_vt = {}
+    return _EXE.trace(start_va, obj_regs, limit, want_call)
 
 
 def ctor_final_vt(fva):
-    if fva not in _ctor_vt:
-        _ctor_vt[fva] = trace(fva, {'ecx'}, limit=120, want_call=False)[1]
-    return _ctor_vt[fva]
+    return _EXE.ctor_final_vt(fva)
 
 
 def build():
     """{'ctor': {ctor: [(alloc call, size)]}, 'vft': {vftable: [(alloc call, size, ctor or None)]},
     'ctor_novt': {ctor: [(alloc call, size)]}}: every allocation with its traced constructor and final vftable"""
-    by_ctor = collections.defaultdict(list)
-    by_vft = collections.defaultdict(list)
-    by_ctor_novt = collections.defaultdict(list)
-    i = text.find(b'\xe8')
-    while i >= 0:
-        if i + 5 <= TSZ:
-            tgt = T0 + i + 5 + struct.unpack_from('<i', text, i + 1)[0]
-            if tgt in ALLOCATORS:
-                cva = T0 + i
-                n = size_before(cva)
-                if n is not None and 0 < n < 0x100000:
-                    ctor, vt_any, vt_after = trace(cva + 5, {'eax'})
-                    vt = vt_after
-                    if ctor is not None:
-                        by_ctor[ctor].append((cva, n))
-                        if vt is None:
-                            vt = ctor_final_vt(ctor)
-                    if vt is None:
-                        vt = vt_any
-                    if vt is not None:
-                        by_vft[vt].append((cva, n, ctor))
-                    elif ctor is not None:
-                        by_ctor_novt[ctor].append((cva, n))
-        i = text.find(b'\xe8', i + 1)
-    return dict(ctor=dict(by_ctor), vft=dict(by_vft), ctor_novt=dict(by_ctor_novt))
+    return _EXE.scan(ALLOCATORS)
 
 
 def load():
@@ -223,20 +275,7 @@ def constructor_allocations(ctors):
 def freed_sizes(slots):
     """sizes freed by a scalar deleting destructor among the vftable's slots: `test byte [esp+8],1` then
     `push N; push esi; call F` (allocators that take the size, e.g. FaceFX's FxFree)."""
-    out = collections.Counter()
-    for va in (slots or [])[:6]:
-        o = va - T0
-        if not 0 <= o < TSZ:
-            continue
-        code = text[o:o + 80]
-        if bytes([0xF6, 0x44, 0x24, 0x08, 0x01]) not in code:
-            continue
-        for k in range(len(code) - 8):
-            if code[k] == 0x6A and code[k + 2] == 0x56 and code[k + 3] == 0xE8:
-                out[code[k + 1]] += 1
-            elif code[k] == 0x68 and code[k + 5] == 0x56 and code[k + 6] == 0xE8:
-                out[struct.unpack_from('<I', code, k + 1)[0]] += 1
-    return out
+    return _EXE.freed_sizes((slots or [])[:6])
 
 
 if __name__ == '__main__':

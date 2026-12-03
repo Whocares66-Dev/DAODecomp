@@ -132,6 +132,10 @@ void GFxTextLineBuffer::CheckIntegrity() const
 }
 #endif
 
+// Moves the matrix to the rectangle's origin and scales down a rectangle larger
+// than 32767 in either dimension; returns the (clamped) rectangle at the
+// origin.
+// FUNCTION: 0x009AF720
 void GFx_RecalculateRectToFit16Bit(GRenderer::Matrix &matrixArg, const GRectF &srcRectArg, GRectF *destRectArg)
 {
     matrixArg.PrependTranslation(srcRectArg.Left, srcRectArg.Top);

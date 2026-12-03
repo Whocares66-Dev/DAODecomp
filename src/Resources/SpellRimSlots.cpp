@@ -2,7 +2,6 @@
 #include "ECResMan/ResMan.h"
 #include "ECResMan.h"
 #include "CScriptEvent.h"
-#include "FormPackage.h"
 #include "FormSlot.h"
 #include "ECBase/ECString.h"
 
@@ -13,27 +12,20 @@ namespace Multithreading
 void __cdecl Yield();
 }
 
-namespace FormPackage
-{
-extern FormSlot s_slots[9];
-}
-
 namespace RimRefCount
 {
 void __cdecl Release(void *name);
 }
 
-
 // FUNCTION: 0x00706360
 void __cdecl SpellRimSlots::Refresh()
 {
-    unsigned int off = 0;
+    unsigned int i = 0;
     do
     {
-        void *name = &((char *)FormPackage::s_slots)[off];
-        ((char *)FormPackage::s_slots)[off + 0x38] = ECResMan::Manager()->IsRimRegistered(name);
-        off += 0x40;
-    } while (off < 0x240);
+        FormPackage::s_slots[i].loaded = ECResMan::Manager()->IsRimRegistered(&FormPackage::s_slots[i].rimName);
+        ++i;
+    } while (i < 9);
 }
 
 // From src/Resources/0x00706390_SpellRimSlots_WaitUntilLoaded.cpp
@@ -61,16 +53,14 @@ void __cdecl SpellRimSlots::WaitForTemplateRim(void *name)
     {
         return;
     }
-    unsigned int i = 0;
-    char *p = "";
-    for (; i < 9; ++i)
+    for (unsigned int i = 0; i < 9; ++i)
     {
-        if (p[0x1c] != 0 && ((ECBase::ECString *)p)->EqualsNoCase((ECBase::ECString *)name))
+        if (FormPackage::s_slots[i].loaded &&
+            FormPackage::s_slots[i].templateName.EqualsNoCase(static_cast<ECBase::ECString *>(name)))
         {
-            WaitUntilLoaded(&FormPackage::s_slots[i]);
+            WaitUntilLoaded(&FormPackage::s_slots[i].rimName);
             return;
         }
-        p = p + 0x40;
     }
 }
 
@@ -78,16 +68,14 @@ void __cdecl SpellRimSlots::WaitForTemplateRim(void *name)
 // FUNCTION: 0x00706EF0
 void __cdecl SpellRimSlots::ReleaseById(unsigned int id)
 {
-    unsigned int i;
-    char *p = ((char *)FormPackage::s_slots) + 0x28;
-    for (i = 0; i < 9; ++i)
+    for (unsigned int i = 0; i < 9; ++i)
     {
-        if (*(int *)(p - 0x2c) == (int)id && *(int *)(p + 8) == 0 && p[0x10] != 0)
+        if (FormPackage::s_slots[i].abilityId == (int)id && FormPackage::s_slots[i].templateName.size() == 0 &&
+            FormPackage::s_slots[i].loaded)
         {
-            RimRefCount::Release(&FormPackage::s_slots[i]);
+            RimRefCount::Release(&FormPackage::s_slots[i].rimName);
             return;
         }
-        p = p + 0x40;
     }
 }
 

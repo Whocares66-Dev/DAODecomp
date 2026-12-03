@@ -12,7 +12,7 @@
 
 extern float DAT_00C4C0D0;
 
-float Pathfinding::Grid::s_defaultCellSize = 0.75f;
+const float Pathfinding::Grid::s_defaultCellSize = 0.75f;
 
 #include "Pathfinding/SearchEnvironment.h"
 #include "Pathfinding/MapSuperAbstractionSearchEnvironment.h"

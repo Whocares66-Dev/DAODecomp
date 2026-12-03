@@ -89,17 +89,12 @@ extern const unsigned char DAT_00B593FD;
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace SmartData
-{
-bool operator==(Attribute<int> &, Attribute<int> &);
-}
-
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
+template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
 {
     return this->value;
 }
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
 }

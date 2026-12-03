@@ -19,7 +19,7 @@ void __cdecl FormatBoolToWString(bool *value, void *out)
     static_cast<ECBase::ECString *>(out)->Assign(stream.str().c_str());
 }
 
-template <> __declspec(noinline) inline bool SmartData::Attribute<bool, SmartData::NoMemberLookup>::Get() throw()
+template <> __declspec(noinline) inline bool SmartData::Attribute<bool, SmartData::NoMemberLookup>::Get() const throw()
 {
     return value;
 }

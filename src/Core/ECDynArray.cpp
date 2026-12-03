@@ -142,12 +142,6 @@ template <> void std::vector<Resources>::resize(size_type, Resources);
 template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
 template <> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
 template <> bool std::operator==(const std::vector<Attribute<ECString> > &, const std::vector<Attribute<ECString> > &);
-template <> bool std::operator==(const std::vector<Attribute<int> > &, const std::vector<Attribute<int> > &);
-template <> bool std::operator==(const std::vector<Attribute<bool> > &, const std::vector<Attribute<bool> > &);
-template <> bool std::operator==(const std::vector<Attribute<short> > &, const std::vector<Attribute<short> > &);
-template <> bool std::operator==(const std::vector<Attribute<float> > &, const std::vector<Attribute<float> > &);
-template <>
-bool std::operator==(const std::vector<Attribute<TlkString> > &, const std::vector<Attribute<TlkString> > &);
 
 template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
 {
@@ -518,6 +512,7 @@ template <> void *ECBase::ECDynArray<Attribute<int> >::At(unsigned int index)
     return index < size() ? &(*this)[index] : &s_default;
 }
 
+// FUNCTION: 0x005E0800 std::operator==<SmartData::Attribute<int>>
 // FUNCTION: 0x005E0890 ECBase::ECDynArray<Attribute<int> >::operator==
 template bool ECBase::ECDynArray<Attribute<int> >::operator==(const ECBase::ECDynArray<Attribute<int> > &);
 
@@ -682,6 +677,7 @@ template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::ope
 // FUNCTION: 0x0062F680 ECBase::ECDynArray<CCItem* >::At
 template void *ECBase::ECDynArray<CCItem *>::At(unsigned int);
 
+// FUNCTION: 0x006336A0 std::operator==<SmartData::Attribute<bool>>
 // FUNCTION: 0x00633730 ECBase::ECDynArray<Attribute<bool> >::operator==
 template bool ECBase::ECDynArray<Attribute<bool> >::operator==(const ECBase::ECDynArray<Attribute<bool> > &);
 
@@ -826,6 +822,7 @@ template ECString *ECBase::ECDynArray<ECString>::GetOrDefault(unsigned int);
 // FUNCTION: 0x006A4830 ECBase::ECDynArray<CGameEffect* >::At
 template void *ECBase::ECDynArray<CGameEffect *>::At(unsigned int);
 
+// FUNCTION: 0x006B0240 std::operator==<SmartData::Attribute<short>>
 // FUNCTION: 0x006B02D0 ECBase::ECDynArray<Attribute<short> >::operator==
 template bool ECBase::ECDynArray<Attribute<short> >::operator==(const ECBase::ECDynArray<Attribute<short> > &);
 
@@ -857,6 +854,7 @@ template <> ConversationRecord **ECBase::ECDynArray<ConversationRecord *>::GetLa
     return &(size() ? back() : s_default);
 }
 
+// FUNCTION: 0x006F0F30 std::operator==<SmartData::Attribute<TlkString>>
 // FUNCTION: 0x006F0FE0 ECBase::ECDynArray<Attribute<TlkString> >::operator==
 template bool ECBase::ECDynArray<Attribute<TlkString> >::operator==(const ECBase::ECDynArray<Attribute<TlkString> > &);
 
@@ -1052,6 +1050,7 @@ template <> void *ECBase::ECDynArray<Attribute<float> >::At(unsigned int index)
 // FUNCTION: 0x007B2830 ECBase::ECDynArray<GUI::GUIPaperdoll::CharData* >::At
 template void *ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>::At(unsigned int);
 
+// FUNCTION: 0x007B68C0 std::operator==<SmartData::Attribute<float>>
 // FUNCTION: 0x007B6950 ECBase::ECDynArray<Attribute<float> >::operator==
 template bool ECBase::ECDynArray<Attribute<float> >::operator==(const ECBase::ECDynArray<Attribute<float> > &);
 

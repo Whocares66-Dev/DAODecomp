@@ -734,7 +734,7 @@ bool GameModeLoading::AcceptData(void *data)
         {
             return false;
         }
-        if (gmc->modes[*(int *)gmc->baseRequest.unk0]->enablesSaving == 0)
+        if (gmc->modes[gmc->baseRequest.mode]->enablesSaving == 0)
         {
             return false;
         }

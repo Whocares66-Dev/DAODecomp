@@ -28,6 +28,7 @@
 #include <new>
 #include <stdlib.h>
 #include <xmmintrin.h>
+extern const float DAT_00B23A50;
 
 template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::resize(size_type newSize);
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
@@ -258,8 +259,7 @@ void CProjectile::BeginCessation()
     ProjectileCache::ProjectileEntry *entry = GetProjectileEntry(&g_projectileCache, row);
     if (entry->alphaFade)
     {
-        static float s_minAlphaFadeSeconds = 0.75f;
-        const float minimum = s_minAlphaFadeSeconds;
+        const float minimum = DAT_00B23A50;
         volatile float fadeSeconds =
             minimum < (volatile float &)cessationLength ? (volatile float &)cessationLength : minimum;
         cessationLength = fadeSeconds;
@@ -635,7 +635,7 @@ void CProjectile::ScatterMissAim()
     delta.v = Difference(targetPosition, position);
     scale = (float)(1.0 < Length(delta, scratch.value) / 10.0 ? 1.0 : Length(delta, scratch.value) / 10.0);
     scale = (float)((double)rand() / 32767.0) * scale;
-    static float s_minScatterScale = 0.2f;
+    static const float s_minScatterScale = 0.2f;
     float scatterScale = scale < 0.20000000298023224 ? s_minScatterScale : scale;
 
     __m128 origin = position.v;
@@ -1280,4 +1280,9 @@ void CProjectile::Update(float param_1)
 CastRecord *CProjectile::GetCastRecord()
 {
     return records.GetCastRecord();
+}
+
+int CProjectile::vf1C0(int, int)
+{
+    return 0;
 }

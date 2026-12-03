@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "ServiceHubImpl.h"
 #include <string.h>
 #include <new>
 #include <intrin.h>
@@ -117,7 +118,6 @@ struct Manager
     virtual void f44();
     virtual Service *f48();
 };
-extern Manager *DAT_00C1D9E4;
 Service *FUN_0041E260();
 void *__stdcall FUN_0041CE80(unsigned, int);
 struct TimeValue
@@ -293,7 +293,7 @@ void *FeslObject::FUN_00440B50()
     } frame;
     FeslDerived &result = *(FeslDerived *)frame.storage;
     result.FeslDerived::FeslDerived();
-    FeslLookup *lookup = DAT_00C1D9E4->f3c();
+    FeslLookup *lookup = reinterpret_cast<Manager *>(DAT_00C1D9E4)->f3c();
     Fesl4405Input *input = lookup->FUN_00439C00(key);
     if (input)
     {
@@ -316,7 +316,7 @@ void *FeslObject::FUN_00440B50()
         d.value = p->value;
         if (FUN_0041E260() && (FUN_0041E260()->f08() == 5 || FUN_0041E260()->f08() == 4))
         {
-            d.time = TimeValue(DAT_00C1D9E4->f48()->f28()->f08());
+            d.time = TimeValue(reinterpret_cast<Manager *>(DAT_00C1D9E4)->f48()->f28()->f08());
         }
         if (&p->date)
             d.date = p->date;

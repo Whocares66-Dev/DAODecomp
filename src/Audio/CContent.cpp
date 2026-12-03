@@ -70,6 +70,13 @@ void EclipsePrivate::CContent::Set3DPosition(const float *pos)
     position.v = *(const __m128 *)pos;
 }
 
+// Folded with IRoomLayout::SetFogColor, 0x005CE3A0 (a 16-byte copy into the member at +0x50); the
+// annotation is on that one.
+void EclipsePrivate::CContent::Set3DOrientation(const float *forward)
+{
+    orientation.v = *(const __m128 *)forward;
+}
+
 // From src/Audio/0x005BDEE0_EclipsePrivate_CContent_CContent.cpp
 // FUNCTION: 0x005BDEE0
 EclipsePrivate::CContent::~CContent()
