@@ -24,26 +24,6 @@ class PoolScope
 } // namespace GraphicsStructures
 
 // From
-// src/Rendering/0x00572C40_GraphicsStructures_ConstructObjectTask_Execute.cpp
-// FUNCTION: 0x00572C40
-int GraphicsStructures::ConstructObjectTask::Execute(float timeout)
-{
-    GraphicsStructures::PoolScope scope(unkB0);
-    Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
-    q->drainMutex.Lock(-1);
-    GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
-    unk18 = mgr->CreateObjectDirect(&unk20, &unk20.name2, unkAC, unkB0, unk20.unk38, unk20.unk3C, unk20.groupsMask,
-                                    &unk20.word, &unk20.pool, &unk20.meshes);
-    Multithreading::SynchSafeDeleteQueue *q2 = Multithreading::SynchSafeDeleteQueue::Get();
-    q2->drainMutex.Unlock();
-    if (unk1C != 0)
-    {
-        ((Multithreading::Event *)unk1C)->Set();
-    }
-    return 3;
-}
-
-// From
 // src/Rendering/0x00576AE0_GraphicsStructures_ConstructObjectTask_ConstructObjectTask.cpp
 // FUNCTION: 0x00576AE0
 GraphicsStructures::ConstructObjectTask::~ConstructObjectTask()

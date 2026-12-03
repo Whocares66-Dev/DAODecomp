@@ -9,27 +9,6 @@ namespace ECMemory
 unsigned int GetCurrentPoolId();
 }
 
-// From src/Rendering/0x005733C0_GraphicsStructures_GraphicsStructuresManager_CreateCrustObject.cpp
-// FUNCTION: 0x005733C0
-void *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(void *name, void *name2, int a3, int a4, int a5,
-                                                                       int a6)
-{
-    Graphics::IBaseObject *target = reinterpret_cast<Graphics::IBaseObject *>(a3);
-    if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId)
-    {
-        static Multithreading::Event s_doneEvent(0, 0);
-        static ConstructCrustObjectTask s_task;
-        s_doneEvent.Reset();
-        s_task.SetParameters(&s_doneEvent, *static_cast<const ECBase::ECString *>(name),
-                             *static_cast<const ECBase::ECString *>(name2), target, GetMaxInt(),
-                             ECMemory::GetCurrentPoolId(), a4, a5, a6);
-        static_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->QueueTask(&s_task, 0);
-        s_doneEvent.Wait(0xffffffff);
-        return s_task.unk18;
-    }
-    return CreateCrustObjectDirect(name, name2, target, GetMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
-}
-
 #include "Gff4/StructReader.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "GraphicsStructures/ObjectNode.h"

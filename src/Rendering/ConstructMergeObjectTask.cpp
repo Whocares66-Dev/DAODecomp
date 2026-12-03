@@ -22,25 +22,6 @@ struct PoolIdScope
 };
 
 // From
-// src/Rendering/0x00572E90_GraphicsStructures_ConstructMergeObjectTask_Execute.cpp
-// FUNCTION: 0x00572E90
-int GraphicsStructures::ConstructMergeObjectTask::Execute(float timeout)
-{
-    PoolIdScope scope(memoryPoolId);
-    Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
-    q->drainMutex.Lock(-1);
-    GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-    unk18 = mgr->CreateMergeObjectDirect(mergePartNames, &name, unk4C, memoryPoolId, unk40, unk44, groupsMask);
-    q = Multithreading::SynchSafeDeleteQueue::Get();
-    q->drainMutex.Unlock();
-    if (completionEvent != 0)
-    {
-        completionEvent->Set();
-    }
-    return 3;
-}
-
-// From
 // src/Rendering/0x00576B60_GraphicsStructures_ConstructMergeObjectTask_ConstructMergeObjectTask.cpp
 // FUNCTION: 0x00576B60
 GraphicsStructures::ConstructMergeObjectTask::~ConstructMergeObjectTask()
