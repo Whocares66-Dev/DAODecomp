@@ -5,6 +5,20 @@ template __declspec(noinline) void GPodBVector<UByte, 12>::push_back(const UByte
 
 typedef GFxPathDataEncoder<GPodBVector<UByte, 12> > FontPathEncoder;
 
+// Writes an unsigned value of up to 15 bits in one or two bytes.
+// FUNCTION: 0x009D8A20
+template <> UInt FontPathEncoder::WriteUInt15(UInt value)
+{
+    if (value <= 0x7f)
+    {
+        Data->add(static_cast<UByte>(value << 1));
+        return 1;
+    }
+    Data->add(static_cast<UByte>((value << 1) | 1));
+    Data->add(static_cast<UByte>(value >> 7));
+    return 2;
+}
+
 // FUNCTION: 0x009D8AD0
 template <> UInt FontPathEncoder::WriteUInt30(UInt value)
 {
