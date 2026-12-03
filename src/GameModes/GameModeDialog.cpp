@@ -366,7 +366,7 @@ bool GameModeDialog::HandleMessage_SkipDialogMessage(const ::SkipDialogMessage &
         lineTimer = -1.0f;
         conv->OfferReplies(line);
     }
-    ECBase::ECDynArray<int> *replies = &offeredReplies;
+    ECBase::ECDynArray<unsigned int> *replies = &offeredReplies;
     bool take = replies->size() &&
                 (*(int *)replies->At(0) == -1 ||
                  ((int *)(conversation->*reinterpret_cast<GetLineLocStringVal>(&Conversation::GetLineLocString))(
@@ -1086,7 +1086,7 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, bool cont
 {
     ECBase::ECDynArray<unsigned int> &ids = *static_cast<ECBase::ECDynArray<unsigned int> *>(replies);
     conversationData.ClearResponses();
-    offeredReplies.operator=(reinterpret_cast<ECBase::ECDynArray<int> &>(ids));
+    offeredReplies.operator=(ids);
     continueWaitsForClick = continueWaits;
     if (lineCutscene != 0 && !lineCutscene->playUntilVoCompletes)
     {

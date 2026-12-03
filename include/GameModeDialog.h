@@ -96,7 +96,7 @@ class GameModeDialog : public GameMode
     Math::Vector4f savedCameraPosition;                                              // +0x180
     Quaternion savedCameraOrientation;                                               // +0x190
     float savedCameraFov;                                                            // +0x1A0
-    ECBase::ECDynArray<int> offeredReplies;                                          // +0x1A4 structs.csv
+    ECBase::ECDynArray<unsigned int> offeredReplies;                                 // +0x1A4 structs.csv
     bool continueWaitsForClick;                                                      // +0x1B4
     char unk1B5;                                                                     // +0x1B5
     char unk1B6;                                                                     // +0x1B6
