@@ -3,6 +3,8 @@
 namespace Physics
 {
 class PhysicsActor;
+class ISimulatable;
+class ISimulatable;
 class ISimulatableNode
 {
   public:
@@ -11,7 +13,7 @@ class ISimulatableNode
     }
     virtual void GetWorldMatrix(void *outMatrix) = 0;
     virtual PhysicsActor *GetPhysicsActor() = 0;
-    virtual void *GetOwnerSimulatable() = 0;
+    virtual ISimulatable *GetOwnerSimulatable() = 0;
     virtual void ClearPhysicsActor() = 0;
     virtual void MarkPhysicsMoved()
     {

@@ -51,9 +51,9 @@ struct SubmitDriver
 // FUNCTION: 0x004657A0 Graphics::ICamera::~ICamera
 
 // FUNCTION: 0x004655A0
-int *Renderer::ICameraInternal::GetName()
+const ECBase::ECString *Renderer::ICameraInternal::GetName()
 {
-    return (int *)&name;
+    return &name;
 }
 
 // From src/Rendering/0x004655B0_Renderer_ICameraInternal_SetViewport.cpp
@@ -128,7 +128,7 @@ void *Renderer::ICameraInternal::GetOrientation(float *outQuat)
 // FUNCTION: 0x004656F0
 Renderer::SubmissionQueue *Renderer::ICameraInternal::GetSubmissionQueue(int a0)
 {
-    return reinterpret_cast<SubmissionQueue *>(data);
+    return queue;
 }
 
 // From src/Rendering/0x00465700_Renderer_ICameraInternal_ProjectToScreenInt.cpp
@@ -160,9 +160,9 @@ float Renderer::ICameraInternal::GetFar()
 // FUNCTION: 0x004657D0
 Renderer::ICameraInternal::~ICameraInternal()
 {
-    if (data)
+    if (queue)
     {
-        delete data;
+        delete queue;
     }
     ((Graphics::SubmitDriver *)Graphics::GetSubmitDriver())->SetViewport(viewport);
 }
@@ -177,9 +177,9 @@ void Renderer::ICameraInternal::SetVec120(float *color)
 
 // From src/Rendering/0x00465870_Renderer_ICameraInternal_GetVec120.cpp
 // FUNCTION: 0x00465870
-int *Renderer::ICameraInternal::GetVec120()
+float *Renderer::ICameraInternal::GetVec120()
 {
-    return reinterpret_cast<int *>(&vec120);
+    return &f120;
 }
 
 // From
@@ -357,7 +357,7 @@ void Renderer::ICameraInternal::ProjectToScreen(float *world, float *x, float *y
 // FUNCTION: 0x00465D00
 void Renderer::ICameraInternal::LoadSubmissionProgram()
 {
-    SubmissionQueueProgram *p = program;
+    SubmissionQueueProgram *p = static_cast<SubmissionQueueProgram *>(queue);
     if (p)
     {
         int kind = p->kind;
@@ -366,7 +366,7 @@ void Renderer::ICameraInternal::LoadSubmissionProgram()
             ECBase::ECString name(g_graphics->strD0);
             if (!name.empty())
             {
-                SubmissionQueueProgram *q = program;
+                SubmissionQueueProgram *q = static_cast<SubmissionQueueProgram *>(queue);
                 q->Load(&name, true);
             }
         }
@@ -386,7 +386,7 @@ Renderer::ICameraInternal::ICameraInternal(const ECBase::ECString &nm, int queue
     farDistance = 1000.0f;
     f138 = 0.0f;
     f13c = 0.0f;
-    data = (ICameraData *)SubmissionQueue::Create(queueType);
+    queue = static_cast<SubmissionQueue *>(SubmissionQueue::Create(queueType));
     LoadSubmissionProgram();
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     viewport = (Viewport *)mgr->GetCurrentDriver()->CreateViewport();
@@ -435,8 +435,10 @@ Graphics::ISceneInstance * Graphics::ICamera::CreateGuiScene()
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void Graphics::ICamera::vf58()
-{}
+Graphics::ISceneInstance * Graphics::ICamera::GetScene()
+{
+    return 0;
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Graphics::ICamera::SetScene(Graphics::ISceneInstance *)
@@ -450,4 +452,10 @@ void Graphics::ICamera::SetNearFar(float,float)
 Renderer::SubmissionQueue * Graphics::ICamera::GetSubmissionQueue(int)
 {
     return 0;
+}
+
+// the exe folds this trivial body with Stub::SetDword_0x8 (0x0041CD70)
+void Renderer::ICameraInternal::SetSubmissionQueue(SubmissionQueue *q)
+{
+    queue = q;
 }

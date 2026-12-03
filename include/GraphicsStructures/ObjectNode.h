@@ -137,7 +137,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void SetOwner(Object *);
     virtual void GetWorldMatrix(void *);
     virtual Physics::PhysicsActor *GetPhysicsActor();
-    virtual void *GetOwnerSimulatable();
+    virtual Physics::ISimulatable *GetOwnerSimulatable();
     virtual void ClearPhysicsActor();
     virtual void MarkPhysicsMoved();
     virtual void SetFaceFXTransform(const float *, const float *, int);

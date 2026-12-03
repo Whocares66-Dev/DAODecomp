@@ -1,4 +1,8 @@
 #pragma once
+namespace Physics
+{
+class ISimulatable;
+}
 namespace Math
 {
 class CollisionOutputParameter
@@ -103,8 +107,8 @@ class CollisionOutputParameter
         };
     };
     union {
-        int ownerSimulatable;
-        volatile int volatileOwnerSimulatable;
+        Physics::ISimulatable *ownerSimulatable;
+        Physics::ISimulatable *volatile volatileOwnerSimulatable;
     };
     union {
         int objectId;

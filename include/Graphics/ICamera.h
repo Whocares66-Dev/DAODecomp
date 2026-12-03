@@ -1,5 +1,9 @@
 #pragma once
 
+namespace ECBase
+{
+class ECString;
+}
 namespace Math
 {
 class Vector4f;
@@ -27,13 +31,13 @@ class ICamera
     virtual void SetViewport(int x, int y, int width, int height) = 0;
     virtual void SetFieldOfView(float fov) = 0;
     virtual void SetVec120(float *value) = 0;
-    virtual int *GetVec120() = 0;
+    virtual float *GetVec120() = 0;
     virtual void SetNearFar(float nearPlane,
                             float farPlane); // 0x00738C90, an empty body
     virtual float GetAspectRatio();          // 0x0096BDE0: fld1; ret
     virtual void SetFloat13C(float value) = 0;
     virtual void SetFloat138(float value) = 0;
-    virtual int *GetName() = 0;
+    virtual const ECBase::ECString *GetName() = 0;
     virtual void *GetForward(float *out) = 0;
     virtual void *GetUp(float *out) = 0;
     virtual void *GetRight(float *out) = 0;
@@ -45,7 +49,7 @@ class ICamera
     virtual void ProjectToScreen(float *world, float *x, float *y, char *inFront) = 0;
     virtual void GetFrustumCorners(Math::Vector4f *outCorners) = 0;
     virtual void GetFrustumPlanes(void *planesOut) = 0;
-    virtual void vf58();                                              // 0x004137B0: returns 0
+    virtual ISceneInstance *GetScene();                               // 0x004137B0: returns 0
     virtual ISceneInstance *CreateGuiScene();                         // 0x004137B0
     virtual void SetScene(ISceneInstance *scene);                     // 0x00455850, an empty body
     virtual Renderer::SubmissionQueue *GetSubmissionQueue(int which); // 0x009BD510: returns 0

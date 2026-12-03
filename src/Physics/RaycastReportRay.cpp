@@ -54,7 +54,7 @@ bool Physics::RaycastReportRay::onHit(const NxRaycastHit &hit)
         PhysicsActor *owner = GetActorOwner(&actor);
         if (owner)
         {
-            unsigned value = owner->GetOwnerSimulatable();
+            ISimulatable *value = owner->GetOwnerSimulatable();
             record->ownerSimulatable = value;
             record->writtenFields |= 8;
         }

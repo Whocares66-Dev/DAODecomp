@@ -1877,8 +1877,7 @@ void CCCreature::CreateCoarseSelectionActor()
                                     Physics::SetActorObjectId(actor->GetNxActor(0), id);
                                     actor->SetGroupsMask(0x20000);
                                     Physics::PhysicsActor *owner = Physics::GetActorOwner(actor->GetNxActor(0));
-                                    Physics::ISimulatable *ownerSimulatable =
-                                        reinterpret_cast<Physics::ISimulatable *>(owner->GetOwnerSimulatable());
+                                    Physics::ISimulatable *ownerSimulatable = owner->GetOwnerSimulatable();
                                     Physics::GetActorRoomId(actor->GetNxActor(0));
                                     if (ownerSimulatable != 0)
                                     {

@@ -338,13 +338,9 @@ Physics::PhysicsActor *GraphicsStructures::ObjectNode::GetPhysicsActor()
 }
 
 // FUNCTION: 0x0053CC00
-void *GraphicsStructures::ObjectNode::GetOwnerSimulatable()
+Physics::ISimulatable *GraphicsStructures::ObjectNode::GetOwnerSimulatable()
 {
-    if (owner != 0)
-    {
-        return (char *)(char *)owner + 0xc;
-    }
-    return 0;
+    return owner;
 }
 
 // FUNCTION: 0x0053CC20

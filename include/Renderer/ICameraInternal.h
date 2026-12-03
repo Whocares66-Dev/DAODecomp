@@ -7,13 +7,6 @@
 #include "Graphics/ICamera.h"
 namespace Renderer
 {
-struct ICameraData
-{
-    virtual ~ICameraData()
-    {
-    }
-};
-struct SubmissionQueueProgram;
 struct Viewport
 {
     virtual int slot0();
@@ -45,12 +38,12 @@ class ICameraInternal : public Graphics::ICamera
     virtual void SetViewport(int x, int y, int width,
                              int height); // override slot 2, matched, 0x004655B0
     virtual void SetVec120(float *color); // override slot 4, matched, 0x00465850
-    virtual int *GetVec120();             // override slot 5, matched, 0x00465870
+    virtual float *GetVec120();           // override slot 5, matched, 0x00465870
     virtual void SetNearFar(float nearValue,
                             float farValue);      // override slot 6, matched, 0x00465670
     virtual void SetFloat13C(float value);        // override slot 8, matched, 0x004656C0
     virtual void SetFloat138(float value);        // override slot 9, matched, 0x00465690
-    virtual int *GetName();                       // override slot 10, matched, 0x004655A0
+    virtual const ECBase::ECString *GetName();    // override slot 10, matched, 0x004655A0
     virtual void *GetForward(float *out);         // override slot 11, matched, 0x00465A60
     virtual void *GetUp(float *out);              // override slot 12, matched, 0x00465B30
     virtual void *GetRight(float *out);           // override slot 13, matched, 0x00465B70
@@ -71,7 +64,7 @@ class ICameraInternal : public Graphics::ICamera
     virtual float GetFieldOfView() = 0;
     virtual Math::Matrix4x4f GetProjectionMatrix();          // new slot 34, matched, 0x00465AA0
     virtual float *GetViewMatrix(float *out);                // new slot 35, matched, 0x00465AF0
-    virtual void SetSubmissionQueue(SubmissionQueue *queue); // slot 36
+    virtual void SetSubmissionQueue(SubmissionQueue *queue); // slot 36, folded setter of +0x8 (0x0041CD70)
     virtual float GetNear();                                 // new slot 37, matched, 0x00465750
     virtual float GetFloat138();                             // new slot 38, matched, 0x004656A0
     virtual float GetFloat13C();                             // new slot 39, matched, 0x004656B0
@@ -80,10 +73,7 @@ class ICameraInternal : public Graphics::ICamera
     void LoadSubmissionProgram();
     ICameraInternal(const ECBase::ECString &nm, int queueType);
     Viewport *viewport;
-    union {
-        ICameraData *data;
-        SubmissionQueueProgram *program;
-    };
+    SubmissionQueue *queue; // +0x8: SubmissionQueue::Create(queueType); GetSubmissionQueue, SetSubmissionQueue
     int pad0c;
     union {
         float cachedPosition[4];

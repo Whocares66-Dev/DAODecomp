@@ -154,9 +154,9 @@ static __forceinline bool ReadKinematicResult(Physics::PhysicsObject *object)
 }
 
 // PhysicsObject slot 18 (GetOwnerSimulatable / f48 in overlap reports).
-static __forceinline int ReadOwnerSimulatable(Physics::PhysicsObject *object)
+static __forceinline Physics::ISimulatable *ReadOwnerSimulatable(Physics::PhysicsObject *object)
 {
-    typedef int(__thiscall * Call)(Physics::PhysicsObject *);
+    typedef Physics::ISimulatable *(__thiscall * Call)(Physics::PhysicsObject *);
     return reinterpret_cast<Call>((*reinterpret_cast<void ***>(object))[0x48 / 4])(object);
 }
 
@@ -524,9 +524,9 @@ bool Physics::PhysicsScene::RaycastActor(RaycastResult *out, void *object, const
                             unsigned group = shapes[i]->getGroupsMask().bits0;
                             out->writtenFields |= 4;
                             out->collisionMask = group;
-                            unsigned flags = actorObject->GetOwnerSimulatable();
+                            ISimulatable *simulatable = actorObject->GetOwnerSimulatable();
                             out->writtenFields |= 8;
-                            out->ownerSimulatable = flags;
+                            out->ownerSimulatable = simulatable;
                             unsigned id = GetActorObjectId(actor);
                             out->writtenFields |= 0x10;
                             out->objectId = id;
@@ -2141,7 +2141,7 @@ bool Physics::PhysicsScene::RaycastClosestSegment(RaycastResult *out, const floa
         if (owner)
         {
             out->physicsActor = (int)owner;
-            unsigned v = static_cast<PhysicsActor *>(owner)->GetOwnerSimulatable();
+            ISimulatable *v = static_cast<PhysicsActor *>(owner)->GetOwnerSimulatable();
             out->writtenFields |= 8;
             out->ownerSimulatable = v;
         }
@@ -2306,7 +2306,7 @@ bool Physics::PhysicsScene::RaycastClosestRay(RaycastResult *out, const float *o
         if (owner != 0)
         {
             out->physicsActor = (int)owner;
-            unsigned uv = static_cast<PhysicsActor *>(owner)->GetOwnerSimulatable();
+            ISimulatable *uv = static_cast<PhysicsActor *>(owner)->GetOwnerSimulatable();
             out->writtenFields |= 8;
             out->ownerSimulatable = uv;
         }

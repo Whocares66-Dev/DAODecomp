@@ -196,8 +196,7 @@ int __cdecl Physics::GetActorSoundMaterial(NxActor *actor)
             if (record->owner)
             {
                 int result = 0;
-                ISimulatable *simulatable =
-                    reinterpret_cast<ISimulatable *>(((PhysicsActor *)record->owner)->GetOwnerSimulatable());
+                ISimulatable *simulatable = ((PhysicsActor *)record->owner)->GetOwnerSimulatable();
                 if (simulatable)
                 {
                     GraphicsStructures::Object *object =
@@ -226,8 +225,7 @@ int __cdecl Physics::GetActorRoomId(NxActor *actor)
             if (record->owner)
             {
                 int result = -1;
-                ISimulatable *simulatable =
-                    reinterpret_cast<ISimulatable *>(((PhysicsActor *)record->owner)->GetOwnerSimulatable());
+                ISimulatable *simulatable = ((PhysicsActor *)record->owner)->GetOwnerSimulatable();
                 if (simulatable)
                 {
                     GraphicsStructures::Object *object =
