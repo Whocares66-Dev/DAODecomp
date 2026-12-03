@@ -8,7 +8,7 @@ class ADMaterialNameAffinity : public IAffinityDirective
   public:
     virtual ~ADMaterialNameAffinity();
     virtual bool Matches(void *node);
-    virtual void vf08();
+    virtual bool vf08();
     virtual void Merge(void *other);
     virtual int GetKind();
     ADMaterialNameAffinity(const wchar_t *name);

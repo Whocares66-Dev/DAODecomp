@@ -30,5 +30,7 @@ Renderer::ADMaterialNameAffinity::~ADMaterialNameAffinity()
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-void Renderer::ADMaterialNameAffinity::vf08()
-{}
+bool Renderer::ADMaterialNameAffinity::vf08()
+{
+    return false;
+}

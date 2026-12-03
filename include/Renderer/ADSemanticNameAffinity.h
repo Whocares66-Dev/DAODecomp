@@ -9,7 +9,7 @@ class ADSemanticNameAffinity : public Renderer::IAffinityDirective
 {
   public:
     virtual bool Matches(void *node); // override slot 1, matched, 0x0046E350
-    virtual void vf08();              /* override slot 2, not yet matched */
+    virtual bool vf08();              /* override slot 2, not yet matched */
     ADSemanticNameAffinity(const wchar_t *name);
     virtual int GetKind() { return 4; }
     int unk4; // +0x4 own, 2 files; also: ? unk4 (own, 1 files)

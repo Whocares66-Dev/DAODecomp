@@ -39,7 +39,7 @@ int Renderer::ADClassAffinity::GetKind()
     return 1;
 }
 
-void Renderer::ADClassAffinity::vf08()
+bool Renderer::ADClassAffinity::vf08()
 {
-
+    return true;
 }

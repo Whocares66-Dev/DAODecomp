@@ -17,7 +17,7 @@ class GraphicsCapabilitiesDriver
     virtual ~GraphicsCapabilitiesDriver()
     {
     } // slot 0, 0x00867F90
-    virtual void vf04() = 0;
+    virtual bool vf04() = 0;
     virtual bool IsShaderModel(unsigned int version) = 0;
     virtual bool SupportsShaderModel(unsigned int version) = 0;
     virtual unsigned int GetMaxSimultaneousTextures() = 0;

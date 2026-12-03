@@ -12,7 +12,7 @@ class ADNoShadowCastAffinity : public IAffinityDirective
         return static_cast<const ADNoShadowCastAffinity *>(this)->Matches(node);
     }
     bool Matches(void *node) const;
-    virtual void vf08();
+    virtual bool vf08();
     virtual int GetKind();
 };
 } // namespace Renderer

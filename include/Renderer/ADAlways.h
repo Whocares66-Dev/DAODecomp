@@ -19,10 +19,10 @@ class ADAlways : public IAffinityDirective
     {
         return true;
     } // slot 1
-    virtual void vf08()
+    virtual bool vf08()
     {
-    } // slot 2: the exe's body returns true (ReturnTrue
-      // 0x004137C0); the base declares void
+        return true;
+    } // slot 2 (folded Stub::ReturnTrue 0x004137C0)
     virtual void Merge(void *other)
     {
     } // slot 3

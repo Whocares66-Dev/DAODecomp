@@ -23,7 +23,7 @@ class ILight
     virtual void MarkPriority() = 0;
     virtual void GetPosition(float *out) = 0;
     virtual void *GetLightName() = 0;
-    virtual void vf10() = 0;
+    virtual int vf10() = 0; // the light kind
     virtual int Get() = 0;
 };
 
@@ -43,7 +43,7 @@ class ObjectNodeLight : public ObjectNode, public ILight
     virtual void MarkPriority();           // 0x0053CC30
     virtual void GetPosition(float *out);
     virtual void *GetLightName();
-    virtual void vf10();
+    virtual int vf10();
     virtual int Get(); // 0x0053CC40
     // The derived light's colour, which each derived class keeps right after this
     // one (+0x1A0): the point and ambient lights (0x1C0, 0x1B0 bytes) have it;

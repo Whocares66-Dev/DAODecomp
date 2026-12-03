@@ -179,9 +179,23 @@ done:
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-void D3DDriver::D3DGraphicsCapabilitiesDriver::vf04()
-{}
+bool D3DDriver::D3DGraphicsCapabilitiesDriver::vf04()
+{
+    return true;
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void D3DDriver::D3DGraphicsCapabilitiesDriver::OnDeviceLost(int)
 {}
+
+// folded in the exe with Stub::GetDword_0xC0 (0x0086E0F0)
+unsigned int D3DDriver::D3DGraphicsCapabilitiesDriver::GetMaxSimultaneousTextures()
+{
+    return caps.MaxSimultaneousTextures;
+}
+
+// folded in the exe with Stub::GetDword_0x94 (0x0086E100)
+unsigned int D3DDriver::D3DGraphicsCapabilitiesDriver::GetMaxAnisotropy()
+{
+    return caps.MaxAnisotropy;
+}
