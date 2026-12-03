@@ -477,11 +477,6 @@ extern struct
     void **vtable;
     State *state;
 } *DAT_00C1DA20;
-extern void *DAT_00BF1DEC;
-extern unsigned DAT_00C1DA1C;
-extern void *DAT_00C1DA18;
-extern void *PTR_FUN_00AE16D4;
-void __cdecl FUN_00AD5350();
 // Shuts down the active Fesl object and its state.
 
 #pragma intrinsic(_ReadWriteBarrier)
@@ -1004,4 +999,3 @@ int FeslOwner::FUN_00437DC0()
     return 0;
 }
 
-unsigned DAT_00C1DA1C;

@@ -24,4 +24,6 @@ FeslUnknown_0041CB10 *FUN_00425C00()
     return PTR_DAT_00BF1DEC;
 }
 
+// FUNCTION: 0x00AD5350 `Fesl::FUN_00425C00'::`2'::`dynamic atexit destructor for 'fallback''
+
 } // namespace Fesl
