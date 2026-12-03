@@ -89,6 +89,14 @@ class __declspec(align(16)) Actor
     class BlendGadRecord
     {
       public:
+        // the default element resize(n, T()) copies: the identity orientation (0x007D7940)
+        BlendGadRecord()
+        {
+            orientation.x = 0.0f;
+            orientation.y = 0.0f;
+            orientation.z = 0.0f;
+            orientation.w = 1.0f;
+        }
         float weight;           // +0x00
         float position[3];      // +0x04
         Quaternion orientation; // +0x10

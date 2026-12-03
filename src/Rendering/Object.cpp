@@ -224,7 +224,7 @@ __forceinline void GetExportFootprint(ExportValue &value, unsigned *system, unsi
 }
 } // namespace GraphicsStructures
 
-template __declspec(noinline) void std::vector<unsigned __int64>::resize(size_type newSize);
+template <> void std::vector<unsigned __int64>::resize(size_type newSize);
 
 template __declspec(noinline) void std::vector<void *>::resize(size_type newSize);
 
@@ -4799,3 +4799,12 @@ ECBase::ECString GraphicsStructures::Object::s_rootBoneName(L"Root");
 // FUNCTION: 0x005484B0 std::list<GraphicsStructures::ObjectNode *>::clear
 
 // FUNCTION: 0x0054C920 std::vector<GraphicsStructures::ExportValue>::resize
+
+// FUNCTION: 0x0054C880 std::vector<unsigned __int64>::resize
+template <> inline __declspec(noinline) void std::vector<unsigned __int64>::resize(size_type newSize)
+{
+    // value-initialised as the stock resize(n) wrote it: only the low word is set
+    unsigned __int64 value;
+    *reinterpret_cast<unsigned *>(&value) = 0;
+    resize(newSize, value);
+}

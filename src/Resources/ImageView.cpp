@@ -1,12 +1,26 @@
 #include "Gff4/ImageView.h"
+#include "Gff4/TemplateView.h"
 
-namespace Gff4
+// FUNCTION: 0x004D5070
+Gff4::TemplateView *Gff4::TemplateView::FUN_004D5070(unsigned int base, unsigned int size, unsigned int recordAddress,
+                                                     unsigned int fieldsAddress)
 {
-struct TemplateOut
-{
-    void FUN_004D5070(unsigned int a, unsigned int b, unsigned int c, unsigned int d);
-};
-} // namespace Gff4
+    unk0 = base;
+    unk4 = size;
+    record = reinterpret_cast<TemplateRecord *>(recordAddress);
+    fields = reinterpret_cast<void *>(fieldsAddress);
+    if (base && size && recordAddress && fieldsAddress)
+    {
+        unsigned int end = size + base;
+        if (recordAddress <= end && recordAddress > base && fieldsAddress <= end && fieldsAddress > base)
+            return this;
+    }
+    unk0 = 0;
+    unk4 = 0;
+    record = 0;
+    fields = 0;
+    return this;
+}
 
 // From src/Resources/0x004D5360_Gff4_ImageView_GetRootStructReader.cpp
 // FUNCTION: 0x004D5360
@@ -44,6 +58,6 @@ void *Gff4::ImageView::GetTemplateView(void *out, unsigned int index)
     {
         e = ((unsigned int *)p)[2] + base;
     }
-    ((TemplateOut *)out)->FUN_004D5070(base, unk4, p, e);
+    ((TemplateView *)out)->FUN_004D5070(base, unk4, p, e);
     return out;
 }

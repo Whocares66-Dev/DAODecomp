@@ -1,9 +1,15 @@
+#include "ECBase/ECStringHashParams.h"
 #include "FacialAnimation/FacialAnimationManager.h"
 #include "FacialAnimation/FacialAnimationBlueprint.h"
 #include "Multithreading/ScopedLock.h"
 #include "OC3Ent/Face/FxActor.h"
 #include "OC3Ent/Face/FxAnimSet.h"
 #include "Resources.h"
+
+template <> __forceinline size_t stdext::hash_compare<ECBase::ECString>::operator()(const ECBase::ECString &key) const
+{
+    return ECBase::ECHashParams<ECBase::ECString>()(key);
+}
 
 extern const unsigned int DAT_00AF046C;
 
@@ -32,9 +38,8 @@ template <> inline __declspec(noinline) __declspec(noalias) void FacialAnimSetMa
     Next(*cursor);
 }
 
-template <>
-std::pair<FacialAnimationBlueprintMap::iterator, bool> FacialAnimationBlueprintMap::_Mybase::insert(
-    const FacialAnimationBlueprintMap::value_type &);
+template __declspec(noinline) std::pair<FacialAnimationBlueprintMap::iterator, bool>
+FacialAnimationBlueprintMap::_Mybase::insert(const FacialAnimationBlueprintMap::value_type &);
 
 template <>
 inline __declspec(noinline) bool FacialBlueprintMap::Insert(const ECBase::ECString &key,

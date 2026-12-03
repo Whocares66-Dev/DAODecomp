@@ -68,3 +68,24 @@ unsigned char SoundProjectMap::LoadProject(void *name, unsigned char precache)
     }
     return 1;
 }
+
+// NONMATCHING: 30 bytes differ; VC8 saves edi before esi and runs the iterator checks after the saves (exe: esi, edi saved between the first test and its branch)
+// FUNCTION: 0x005B82A0
+unsigned char SoundProjectMap::UnloadProject(void *name, unsigned char force)
+{
+    ECBase::ECString *n = (ECBase::ECString *)name;
+    WStringMap<EclipsePrivate::CContentBank *>::FindResult r = map.Find(*n);
+    if (r.found)
+    {
+        SoundProject *p = r.it->second;
+        if (p->users != 1 && !force)
+        {
+            p->users -= 1;
+            return 1;
+        }
+        map.map.erase(r.it);
+        delete p;
+        return 1;
+    }
+    return 0;
+}

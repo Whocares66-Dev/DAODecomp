@@ -387,3 +387,5 @@ namespace Endian
 {
 void SwapUInt32Array(void *data, unsigned int count);
 }
+
+extern const float DAT_00AF0DF8[16] = {};

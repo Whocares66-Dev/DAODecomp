@@ -67,7 +67,7 @@ SoundOcclusionCache::SoundOcclusionCache() : hits(0)
     entries[7].to.y = 0.0f;
     entries[7].to.z = 0.0f;
     unk0 = 0.0f;
-    hits.resize(0x30);
+    hits.Reserve(0x30);
 }
 
 #include "SoundOcclusionCache.h"

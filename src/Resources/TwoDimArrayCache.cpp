@@ -1,3 +1,28 @@
+#include "ECBase/ECHashParams.h"
+
+// This unit's table orders its unsigned keys as signed values (jl, not jb, in
+// the exe's insert 0x004E0050); the specialisation stays here so no other unit
+// gains a declaration.
+namespace ECBase
+{
+template <> class ECHashParams<unsigned int>
+{
+  public:
+    enum
+    {
+        bucket_size = 4,
+        min_buckets = 8
+    };
+    size_t operator()(const unsigned int &key) const
+    {
+        return key;
+    }
+    bool operator()(const unsigned int &left, const unsigned int &right) const
+    {
+        return (int)left < (int)right;
+    }
+};
+} // namespace ECBase
 #include "TwoDimArrayCache.h"
 #include "dao_vc8_intrin.h"
 
@@ -15,6 +40,10 @@ template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &val
 } // namespace std
 namespace stdext
 {
+// FUNCTION: 0x004E0050 stdext::_Hash<ECHashParams,unsigned int>::insert
+template __declspec(noinline) std::pair<EntryHash::iterator, bool> EntryHash::insert(const EntryHash::value_type &value);
+// FUNCTION: 0x004E07B0 stdext::_Hash<ECHashParams,unsigned int>::erase
+template __declspec(noinline) EntryHash::size_type EntryHash::erase(const unsigned int &key);
 } // namespace stdext
 
 void TwoDimArrayCache::Entry::Reset()

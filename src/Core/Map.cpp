@@ -133,6 +133,10 @@ template <> void Map<unsigned int, void *>::DeleteValues()
     entries.clear();
 }
 
+// FUNCTION: 0x007BBC70 std::_Tree<std::_Tmap_traits<unsigned int,RefHandle>>::erase
+template __declspec(noinline) HandleMap::Tree::_Mybase::iterator HandleMap::Tree::_Mybase::erase(
+    HandleMap::Tree::iterator, HandleMap::Tree::iterator);
+
 // FUNCTION: 0x007BD760 Map<unsigned int,RefHandle>::~Map
 template void std::_Destroy<HandleMap>(HandleMap *);
 
@@ -149,3 +153,14 @@ typedef RoomDoorMapStorage::Tree::_Mybase RoomDoorTree;
 // The room-door map leaves the default key untouched.
 // FUNCTION: 0x006889D0 Map<RoomDoorKey,ECBase::ECDynArray<unsigned int>>::Map
 template RoomDoorMapStorage::Map(RoomDoorIds);
+
+namespace Gff4
+{
+class Block;
+}
+typedef Map<unsigned int, Gff4::Block *> BlockMapStorage;
+typedef BlockMapStorage::Tree::_Mybase BlockTree;
+template <> BlockTree::_Nodeptr BlockTree::_Buynode();
+
+// FUNCTION: 0x004DC000 Map<unsigned int,Gff4::Block*>::Map
+template BlockMapStorage::Map(Gff4::Block *);

@@ -16,6 +16,12 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
     *other += nodeOther;
 }
 
+// FUNCTION: 0x005832F0
+template <> int GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::GetKind()
+{
+    return 0x13;
+}
+
 // FUNCTION: 0x00583340
 template <> GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::~ObjectNodeEmitterMesh()
 {

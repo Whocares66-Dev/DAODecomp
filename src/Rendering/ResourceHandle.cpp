@@ -1,5 +1,7 @@
 #include "Graphics/Texture.h"
 #include "GraphicsStructures/Mesh.h"
+#include "GraphicsStructures/Morph.h"
+#include "Graphics/MaterialState.h"
 #include "Multithreading/SynchSafePointer.h"
 
 // SynchSafePointer<T>::operator=: one body for every T whose virtual
@@ -26,3 +28,7 @@ template Multithreading::SynchSafePointer<Graphics::Texture> &Multithreading::Sy
     Graphics::Texture>::operator=(const Multithreading::SynchSafePointer<Graphics::Texture> &);
 template Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &Multithreading::SynchSafePointer<
     GraphicsStructures::Mesh>::operator=(const Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &);
+template Multithreading::SynchSafePointer<GraphicsStructures::Morph> &Multithreading::SynchSafePointer<
+    GraphicsStructures::Morph>::operator=(const Multithreading::SynchSafePointer<GraphicsStructures::Morph> &);
+template Multithreading::SynchSafePointer<Graphics::MaterialState> &Multithreading::SynchSafePointer<
+    Graphics::MaterialState>::operator=(const Multithreading::SynchSafePointer<Graphics::MaterialState> &);

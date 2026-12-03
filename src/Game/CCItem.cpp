@@ -1480,6 +1480,15 @@ void CCItem::RemoveProperty(int propertyId)
     }
 }
 
+// FUNCTION: 0x00756510
+void PropertyArrayReserve::FUN_00756510(unsigned int count)
+{
+    if (count > InlineSize())
+    {
+        reserve(count);
+    }
+}
+
 // FUNCTION: 0x00756540
 void CCItem::SetMaterialType(int type)
 {

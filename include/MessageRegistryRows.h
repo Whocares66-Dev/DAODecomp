@@ -48,7 +48,5 @@ class MessageRegistry::Rows : public std::vector<RegistrySlots>
 
 inline MessageRegistry::Rows &MessageRegistry::rows()
 {
-    typedef char
-        CheckStorage[sizeof(Rows) == sizeof(rowStorage) && __alignof(Rows) <= __alignof(MessageRegistry) ? 1 : -1];
-    return *reinterpret_cast<Rows *>(rowStorage);
+    return static_cast<Rows &>(rowVector);
 }

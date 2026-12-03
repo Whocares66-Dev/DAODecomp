@@ -818,7 +818,7 @@ void CCObject::PlayOnAnimBase(unsigned int anim, float speed, float blend, float
 // FUNCTION: 0x00695970
 void CCObject::OnAnimationPlayed()
 {
-    unk250 = 0;
+    unusedFlag250 = 0;
 }
 
 // From src/Game/0x00695980_CCObject_ApplyRootMotion.cpp

@@ -879,6 +879,28 @@ unsigned int MeleeRing::WrapPlaceIndex(int index)
 
 #include <utility>
 
+// FUNCTION: 0x007CADD0
+template <> FixedArray<std::pair<unsigned int, float> >::FixedArray(unsigned int count)
+{
+    data = 0;
+    this->count = count;
+    if (count > 0)
+    {
+        data = reinterpret_cast<std::pair<unsigned int, float> *>(new unsigned __int64[count]());
+    }
+}
+
+// the same 8-byte-element body (folded at 0x007CADD0)
+template <> FixedArray<double>::FixedArray(unsigned int count)
+{
+    data = 0;
+    this->count = count;
+    if (count > 0)
+    {
+        data = new double[count]();
+    }
+}
+
 // From src/Game/0x007CB370_FixedArray_Resize.cpp
 // FUNCTION: 0x007CB370
 template <> void FixedArray<std::pair<unsigned int, float> >::Resize(unsigned int count)
