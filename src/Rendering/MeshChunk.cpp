@@ -57,7 +57,7 @@ void GraphicsStructures::MeshChunk::SetBounds(const void *sphere, const void *aa
     boundingSphere = *(const Math::Sphere *)sphere;
     Math::AABB *box = reinterpret_cast<Math::AABB *>(bounds);
     const Math::AABB *source = static_cast<const Math::AABB *>(aabb);
-    box->Math::CollisionObject::operator=(const_cast<Math::AABB *>(source));
+    box->Math::CollisionObject::operator=(*source);
     box->min.v = source->min.v;
     box->max.v = source->max.v;
     box->center.v = source->center.v;
@@ -82,7 +82,7 @@ void GraphicsStructures::MeshChunk::GetBounds(void *outSphere, void *outBox)
     ((Math::Sphere *)outSphere)->operator=(boundingSphere);
     Math::AABB *box = reinterpret_cast<Math::AABB *>(bounds);
     Math::AABB *destination = static_cast<Math::AABB *>(outBox);
-    destination->Math::CollisionObject::operator=(box);
+    destination->Math::CollisionObject::operator=(*box);
     destination->min.v = box->min.v;
     destination->max.v = box->max.v;
     destination->center.v = box->center.v;

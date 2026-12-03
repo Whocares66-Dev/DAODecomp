@@ -52,7 +52,7 @@ class __declspec(align(16)) ModelPlacement
     static void *CreateObject(void *);              // 0x005CC5D0
     ~ModelPlacement();                              // 0x005CD610
     ModelPlacement();                               // 0x005CE8A0
-    void *operator=(void *);                        // 0x005CEDD0
+    ModelPlacement &operator=(const ModelPlacement &other);                        // 0x005CEDD0
     ModelPlacement(const ModelPlacement &);         // 0x005CEE60
     void ReadLightmapAtlases(Gff4::StructReader *); // 0x00A29690
 

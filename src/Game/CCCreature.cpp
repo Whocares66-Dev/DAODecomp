@@ -8728,7 +8728,7 @@ LAB_709f:
         else if (flags.type == 0x19)
         {
             cr = proj->records.GetCastRecord();
-            cr->operator=(GetCastRecord());
+            cr->operator=(*GetCastRecord());
             GetCastRecord()->Reset();
         }
 

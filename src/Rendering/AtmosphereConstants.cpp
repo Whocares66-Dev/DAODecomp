@@ -11,9 +11,9 @@ AtmosphereConstants::AtmosphereConstants(void *owner)
 
 // From src/Rendering/0x00538490_AtmosphereConstants_operator.cpp
 // FUNCTION: 0x00538490
-void *AtmosphereConstants::operator=(void *source)
+AtmosphereConstants &AtmosphereConstants::operator=(const AtmosphereConstants &source)
 {
-    AtmosphereConstants *s = (AtmosphereConstants *)source;
+    const AtmosphereConstants *s = &source;
     m00 = s->m00;
     m04 = s->m04;
     m08 = s->m08;
@@ -74,5 +74,5 @@ void *AtmosphereConstants::operator=(void *source)
     if (&v160 != &s->v160)
         v160 = s->v160;
     unk170 = s->unk170;
-    return this;
+    return *this;
 }

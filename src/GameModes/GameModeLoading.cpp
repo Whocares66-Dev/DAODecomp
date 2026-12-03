@@ -756,7 +756,7 @@ bool GameModeLoading::AcceptData(void *data)
     case LoadLightAreaTransition:
     case LoadResolveArrival:
         this->SetLoadKind(kind);
-        this->arrivalPoint.operator=(&r->arrivalPoint);
+        this->arrivalPoint.operator=(r->arrivalPoint);
         return true;
     case LoadWriteSave:
         this->SetLoadKind(kind);
@@ -1160,7 +1160,7 @@ void GameModeLoading::UpdateGameLoad()
                         point.areaTag = tag;
                         point.position = position;
                         point.waypointTag = g_emptyString;
-                        module->arrival = &point;
+                        module->arrival = point;
                     }
                 }
                 field149 = 1;
@@ -1176,12 +1176,12 @@ void GameModeLoading::UpdateGameLoad()
                     reinterpret_cast<CResRef *>(&point.areaResRef)->SetFromWString(res);
                     point.areaTag = tag;
                     point.waypointTag = g_emptyString;
-                    module->arrival = &point;
+                    module->arrival = point;
                 }
                 field149 = 1;
             }
         }
-        arrivalPoint = &module->arrival;
+        arrivalPoint = module->arrival;
         s->SetGameLoadStep(GameLoadCreateParty);
         break;
     }
@@ -1235,7 +1235,7 @@ void GameModeLoading::UpdateGameLoad()
                 {
                     areaRef->SetFromWString(res);
                     CCModule *loadedModule = g_clientExoApp->GetModule();
-                    loadedModule->arrival = &arrivalPoint;
+                    loadedModule->arrival = arrivalPoint;
                 }
             }
             g_clientExoApp->GetModule()->CreateAreaList(&arrivalPoint.areaResRef);
@@ -2214,6 +2214,6 @@ void GameModeLoading::PlaceParty()
         }
     }
     CCModule *module = g_clientExoApp->GetModule();
-    module->arrival = &arrivalPoint;
+    module->arrival = arrivalPoint;
     g_clientExoApp->RefreshAreaCreatureLightSubsets(area);
 }

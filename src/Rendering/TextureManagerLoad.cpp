@@ -22,6 +22,7 @@ extern ECBase::ECString g_imageExtensionTga;
 extern ECBase::ECString g_imageExtensionPng;
 extern ECBase::ECString g_imageExtensionJpg;
 
+// NONMATCHING: 8 bytes differ; two register loads swap places (mov esi,[esp+0x18] / mov edi,[esp+0x38]) twice
 // FUNCTION: 0x00845D80
 Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::Load(const ECBase::ECString &name,
                                                                                      int flags,

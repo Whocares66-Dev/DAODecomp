@@ -66,7 +66,7 @@ class AddInRecord
     ECBase::ECDynArray<PrereqItem> v294;                      // +0x294
     ~AddInRecord();                                           // 0x00484600
     AddInRecord(const AddInRecord &source);                   // 0x005D8FD0
-    void *operator=(void *source);                            // 0x005D8BB0
+    AddInRecord &operator=(const AddInRecord &source);                            // 0x005D8BB0
     bool UidEqualsNoCase(void *other);                        // 0x005ECA90
     void CheckGameVersion();                                  // 0x005EDDE0
     void *GetLocalizedText();                                 // 0x005EDEE0

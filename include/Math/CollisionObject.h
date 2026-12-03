@@ -13,7 +13,7 @@ class CollisionObject
     virtual bool IntersectSegment(void *from, void *to, void *hit, void *params, void *p5) = 0;
     virtual void SetMatrixA(void *matrix);
     virtual void SetMatrixB(void *matrix);
-    void *operator=(void *source);
+    CollisionObject &operator=(const CollisionObject &source);
     // Four 64-byte matrices at +0x10. Integer storage preserves the stack-buffer
     // classification of the original callers while retaining 16-byte alignment.
     __declspec(align(16)) int matrices[64];

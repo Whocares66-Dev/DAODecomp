@@ -42,16 +42,16 @@ ArrivalPoint::ArrivalPoint()
     facing.z = 0.0f;
 }
 // FUNCTION: 0x006C52B0
-void *ArrivalPoint::operator=(void *src)
+ArrivalPoint &ArrivalPoint::operator=(const ArrivalPoint &src)
 {
     PS tmp;
-    reinterpret_cast<CResRef *>(this)->CopyLowered((CResRef *)((char *)&tmp + 7), (const CResRef *)src);
-    areaTag = ((ArrivalPoint *)src)->areaTag;
-    waypointTag = ((ArrivalPoint *)src)->waypointTag;
-    flags7C = ((ArrivalPoint *)src)->flags7C;
-    position = ((ArrivalPoint *)src)->position;
-    facing = ((ArrivalPoint *)src)->facing;
-    return this;
+    reinterpret_cast<CResRef *>(this)->CopyLowered((CResRef *)((char *)&tmp + 7), (const CResRef *)&src);
+    areaTag = src.areaTag;
+    waypointTag = src.waypointTag;
+    flags7C = src.flags7C;
+    position = src.position;
+    facing = src.facing;
+    return *this;
 }
 // FUNCTION: 0x006C53A0
 ArrivalPoint::ArrivalPoint(const ArrivalPoint &src)
