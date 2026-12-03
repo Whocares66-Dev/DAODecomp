@@ -13,7 +13,7 @@
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_00431B50.h"
 #include "Fesl/FeslUnknown_00431D70.h"
-#include "Fesl/FeslUnknown_00431ED0.h"
+#include "Fesl/ConnectionState16.h"
 #include "Fesl/FeslUnknown_00432220.h"
 #include "Fesl/ConnectionSession.h"
 #include "ServiceHubImpl.h"
@@ -86,7 +86,7 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
 
 // From src/ThirdParty_Fesl/0x00431ED0_FUN_00431ED0.cpp
 // FUNCTION: 0x00431ED0
-void Fesl::FeslUnknown_00431ED0::vf1C()
+void Fesl::ConnectionState16::vf1C()
 {
     static_cast<ConnectionStateMachine *>(dispatcher)->unk12A = true;
     dispatcher->FUN_0042C430(7, 0);
@@ -178,67 +178,6 @@ Fesl::FeslUnknown_00431710::~FeslUnknown_00431710()
     FUN_00431710(0, 0);
 }
 
-// From src/ThirdParty_Fesl/0x004323C0_FUN_004323C0.cpp
-// FUNCTION: 0x004323C0
-void Fesl::ConnectionManagerImpl::FUN_004323C0()
-{
-    if (dispatcher)
-    {
-        if (!(dispatcher->flags12C & 2))
-            DirtySDK::NetConnIdle();
-        FeslUnknown_0041D430 *handler = dispatcher->activeHandler;
-        if (handler)
-            handler->vf0C();
-    }
-    vf40();
-}
-
-// From src/ThirdParty_Fesl/0x00432440_FUN_00432440.cpp
-// FUNCTION: 0x00432440
-void Fesl::ConnectionManagerImpl::vf07(const char *text)
-{
-    if (dispatcher)
-    {
-        char *dst = dispatcher->session->unk8AC;
-        if (!text)
-        {
-            *dst = 0;
-        }
-        else
-        {
-            strncpy(dst, text, 0x80);
-        }
-        dispatcher->activeHandler->vf18();
-    }
-}
-
-// From src/ThirdParty_Fesl/0x004324B0_FUN_004324B0.cpp
-// FUNCTION: 0x004324B0
-void Fesl::ConnectionManagerImpl::vf12()
-{
-    ConnectionStateMachine *owner = dispatcher;
-    if (owner)
-        owner->activeHandler->vf24();
-}
-
-// From src/ThirdParty_Fesl/0x00432570_FUN_00432570.cpp
-// FUNCTION: 0x00432570
-void Fesl::ConnectionManagerImpl::vf18()
-{
-    ConnectionStateMachine *owner = dispatcher;
-    if (owner)
-        owner->activeHandler->vf30();
-}
-
-// From src/ThirdParty_Fesl/0x004325C0_FUN_004325C0.cpp
-// FUNCTION: 0x004325C0
-void Fesl::ConnectionManagerImpl::vf19(int value)
-{
-    ConnectionStateMachine *owner = dispatcher;
-    if (owner)
-        owner->activeHandler->vf38(0, 0, value, 0);
-}
-
 // Frees each entry, the vector's storage and the vector.
 // From src/ThirdParty_Fesl/0x00433800_FUN_00433800.cpp
 // FUNCTION: 0x00433800
@@ -254,14 +193,3 @@ void Fesl::FeslUnknown_00433800::FUN_00433800()
     }
 }
 
-// Clears the dispatcher's listener override, then destroys the two listener lists and the two date-times.
-// From src/ThirdParty_Fesl/0x004339F0_FUN_004339F0.cpp
-// FUNCTION: 0x004339F0
-Fesl::ConnectionManagerImpl::~ConnectionManagerImpl()
-{
-    if (dispatcher)
-        dispatcher->overrideListeners = 0;
-}
-
-// From src/ThirdParty_Fesl/0x00433DE0_FUN_00433DE0.cpp
-// FUNCTION: 0x00433DE0 Fesl::ConnectionManagerImpl::`scalar deleting destructor'

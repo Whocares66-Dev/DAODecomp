@@ -1,5 +1,5 @@
 #pragma once
-#include "Fesl/FeslUnknown_0041D430.h"
+#include "Fesl/ConnectionStateHandler.h"
 
 namespace Fesl
 {
@@ -8,7 +8,7 @@ class FeslUnknown_00431350;
 
 // Handler 11 in 0x00432E20: 0x20 bytes allocated at 0x0043304D, vftable 0x00AE4E48 (scalar deleting destructor
 // 0x00432B50, OnActivate 0x00436380, vf34 0x00436400).
-class FeslUnknown_00432B50 : public FeslUnknown_0041D430
+class ConnectionState11 : public ConnectionStateHandler
 {
   public:
     // The OnActivate argument (type 5): unk04 goes to +0x14; when `send` is set the account request is sent at once.
@@ -20,7 +20,7 @@ class FeslUnknown_00432B50 : public FeslUnknown_0041D430
         bool unknown9; // +0x09, the request's flag (0x00436020)
     };
 
-    virtual ~FeslUnknown_00432B50();            // 0x00432B50 (scalar deleting)
+    virtual ~ConnectionState11();            // 0x00432B50 (scalar deleting)
     virtual void OnActivate(int value);         // 0x00436380
     virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op
     {
@@ -43,6 +43,6 @@ class FeslUnknown_00432B50 : public FeslUnknown_0041D430
     int error;        // +0x1C
 };
 
-typedef char FeslUnknown_00432B50_size[sizeof(FeslUnknown_00432B50) == 0x20 ? 1 : -1];
+typedef char ConnectionState11_size[sizeof(ConnectionState11) == 0x20 ? 1 : -1];
 
 } // namespace Fesl

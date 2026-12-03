@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/SystemService.h"
-#include "Fesl/FeslUnknown_00431CE0.h"
+#include "Fesl/ConnectionState6.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/TxnPacket.h"
@@ -8,7 +8,7 @@
 #include "TransactorImpl.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_0041D430.h"
+#include "Fesl/ConnectionStateHandler.h"
 extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 
 #include <string.h>
@@ -41,19 +41,10 @@ struct AccountErrorField
 // Calls the global interface, then sends values 7 and 0 to the interface at
 // offset 4.
 // FUNCTION: 0x00431D30
-void Fesl::FeslUnknown_00431CE0::vf20()
+void Fesl::ConnectionState6::vf20()
 {
     DAT_00C1DA20->vf38();
     dispatcher->FUN_0042C430(7, 0);
-}
-
-// From src/ThirdParty_Fesl/0x00432550_FUN_00432550.cpp
-// FUNCTION: 0x00432550
-void Fesl::ConnectionManagerImpl::vf17(bool value)
-{
-    ConnectionStateMachine *owner = dispatcher;
-    if (owner != 0)
-        owner->activeHandler->vf2C(value);
 }
 
 // From src/ThirdParty_Fesl/0x00433B10_FUN_00433B10.cpp

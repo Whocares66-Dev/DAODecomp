@@ -1,16 +1,16 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_0041D430.h"
+#include "Fesl/ConnectionStateHandler.h"
 
 namespace Fesl
 {
 class TxnPacket;
 
 // Handler 9 in 0x00432E20: 0x10 bytes allocated at 0x00432FFB, table 0x00AE4DF0. It adds no members.
-class FeslUnknown_004328C0 : public FeslUnknown_0041D430
+class ConnectionState9 : public ConnectionStateHandler
 {
   public:
-    virtual ~FeslUnknown_004328C0();             // 0x004322C0 (scalar deleting, shared)
+    virtual ~ConnectionState9();             // 0x004322C0 (scalar deleting, shared)
     virtual void OnActivate(int value);          // 0x00436800
     virtual void OnDeactivate(unsigned nextKey); // 0x00433870
     virtual void vf28(int value);                // 0x004328C0
@@ -21,5 +21,5 @@ class FeslUnknown_004328C0 : public FeslUnknown_0041D430
     void FUN_004362D0();                                           // 0x004362D0
 };
 
-typedef char FeslUnknown_004328C0_size[sizeof(FeslUnknown_004328C0) == 0x10 ? 1 : -1];
+typedef char ConnectionState9_size[sizeof(ConnectionState9) == 0x10 ? 1 : -1];
 } // namespace Fesl

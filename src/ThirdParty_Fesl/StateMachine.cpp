@@ -1,12 +1,12 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_0042C430.h"
-#include "Fesl/FeslUnknown_0041D430.h"
+#include "Fesl/StateMachine.h"
+#include "Fesl/ConnectionStateHandler.h"
 
 extern float DAT_00AE1998;
 extern Fesl::FeslHandlerNode *DAT_00BF149C;
 
 // FUNCTION: 0x0042C430
-void Fesl::FeslUnknown_0042C430::FUN_0042C430(unsigned key, int arg)
+void Fesl::StateMachine::FUN_0042C430(unsigned key, int arg)
 {
     if (activeHandler)
     {
@@ -15,20 +15,20 @@ void Fesl::FeslUnknown_0042C430::FUN_0042C430(unsigned key, int arg)
         activeHandler = 0;
     }
     unsigned saved = key;
-    FeslUnknown_0042A150 *map = &table;
-    FeslUnknown_0042A150::Iterator result = map->FUN_0042A1B0(saved);
-    FeslUnknown_0041D430 *handler =
-        result.entry == map->buckets[map->bucketCount] ? 0 : static_cast<FeslUnknown_0041D430 *>(result.entry->value);
+    HandlerMap *map = &table;
+    HandlerMap::Iterator result = map->FUN_0042A1B0(saved);
+    ConnectionStateHandler *handler =
+        result.entry == map->buckets[map->bucketCount] ? 0 : static_cast<ConnectionStateHandler *>(result.entry->value);
     activeHandler = handler;
     if (handler)
         handler->OnActivate(arg);
 }
 
 // Scalar deleting destructor emitted for the callback dispatcher.
-// FUNCTION: 0x0042EB70 Fesl::FeslUnknown_0042C430::`scalar deleting destructor'
+// FUNCTION: 0x0042EB70 Fesl::StateMachine::`scalar deleting destructor'
 
-// FUNCTION: 0x0042EF70 Fesl::FeslUnknown_0042C430::FeslUnknown_0042C430
-Fesl::FeslUnknown_0042C430::FeslUnknown_0042C430()
+// FUNCTION: 0x0042EF70 Fesl::StateMachine::StateMachine
+Fesl::StateMachine::StateMachine()
 {
     table.growth.loadFactor = 1.0f;
     table.growth.growthFactor = DAT_00AE1998;
@@ -41,12 +41,12 @@ Fesl::FeslUnknown_0042C430::FeslUnknown_0042C430()
 }
 
 // FUNCTION: 0x0042EFB0
-void Fesl::FeslUnknown_0042C430::FUN_0042EFB0(unsigned key, StateHandler *handler)
+void Fesl::StateMachine::FUN_0042EFB0(unsigned key, StateHandler *handler)
 {
-    FeslUnknown_0042A150::InsertValue value;
+    HandlerMap::InsertValue value;
     value.key = key;
     value.handler = handler;
-    FeslUnknown_0042A150::InsertHint hint;
+    HandlerMap::InsertHint hint;
     hint.enabled = false;
     table.FUN_0042E620(value, hint);
     handler->key = key;

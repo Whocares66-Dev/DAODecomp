@@ -1,14 +1,14 @@
 #pragma once
-#include "Fesl/FeslUnknown_0041D430.h"
+#include "Fesl/ConnectionStateHandler.h"
 
 namespace Fesl
 {
 
 // The 0x14-byte handler with vftable 0x00AE50B8 in 0x00432E20 (allocated at 0x00432EAB).
-class FeslUnknown_00432DF0 : public FeslUnknown_0041D430
+class ConnectionState3 : public ConnectionStateHandler
 {
   public:
-    virtual ~FeslUnknown_00432DF0();            // 0x00432DF0 (scalar deleting)
+    virtual ~ConnectionState3();            // 0x00432DF0 (scalar deleting)
     virtual void OnActivate(int value);         // 0x00434D90: starts the network connection (DirtySDK::NetConnConnect)
     virtual void OnDeactivate(unsigned nextKey) // folded one-argument no-op
     {
@@ -18,6 +18,6 @@ class FeslUnknown_00432DF0 : public FeslUnknown_0041D430
     bool connected; // +0x10, set by OnActivate
 };
 
-typedef char FeslUnknown_00432DF0_size[sizeof(FeslUnknown_00432DF0) == 0x14 ? 1 : -1];
+typedef char ConnectionState3_size[sizeof(ConnectionState3) == 0x14 ? 1 : -1];
 
 } // namespace Fesl

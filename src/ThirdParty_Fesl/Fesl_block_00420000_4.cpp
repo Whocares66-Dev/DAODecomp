@@ -16,15 +16,9 @@ typedef eastl::VectorBase<
 // FUNCTION: 0x004215A0 eastl::VectorBase<int,eastl::fixed_vector_allocator<4,32,4,0,1,Fesl::FeslUnknown_0041CE70> >::DoFree
 template void FeslIntVectorBase::DoFree(int *, FeslIntVectorBase::size_type);
 
+
 __forceinline Fesl::TagFieldReader::~TagFieldReader()
 {
-}
-
-// From src/ThirdParty_Fesl/0x00422100_FUN_00422100.cpp
-// FUNCTION: 0x00422100
-Fesl::AchievementGroupDefinition::AchievementGroupDefinition()
-{
-    name[0] = 0;
 }
 
 static __forceinline bool ReadGroupString(Fesl::TxnPacket *owner, const char *key, char *out)
@@ -39,4 +33,3 @@ static __forceinline bool ReadGroupString(Fesl::TxnPacket *owner, const char *ke
     return false;
 }
 
-// FUNCTION: 0x004224B0 Fesl::TagFieldReader::`scalar deleting destructor'

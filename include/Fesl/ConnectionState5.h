@@ -1,12 +1,12 @@
 #pragma once
-#include "Fesl/FeslUnknown_0041D430.h"
+#include "Fesl/ConnectionStateHandler.h"
 
 namespace Fesl
 {
 
 // The 0x10-byte handler with vftable 0x00AE4D40 in 0x00432E20 (scalar deleting destructor 0x004322C0, shared by the
 // 0x10-byte handlers). It adds no members.
-class FeslUnknown_004340E0 : public FeslUnknown_0041D430
+class ConnectionState5 : public ConnectionStateHandler
 {
   public:
     // 0x004340E0: asks the connection's state listeners to finish (slot 5); once none is busy, enters state 0x11.
@@ -16,6 +16,6 @@ class FeslUnknown_004340E0 : public FeslUnknown_0041D430
     }
 };
 
-typedef char FeslUnknown_004340E0_size[sizeof(FeslUnknown_004340E0) == 0x10 ? 1 : -1];
+typedef char ConnectionState5_size[sizeof(ConnectionState5) == 0x10 ? 1 : -1];
 
 } // namespace Fesl

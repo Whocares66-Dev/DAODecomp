@@ -8,10 +8,10 @@ namespace Fesl
 {
 class TxnPacket;
 // Handler 8 in 0x00432E20, allocated at 0x00432FAA, table 0x00AE51D0.
-class FeslUnknown_00431E30 : public StateHandler
+class ConnectionState8 : public StateHandler
 {
   public:
-    virtual ~FeslUnknown_00431E30();               // 0x00432890 (scalar deleting)
+    virtual ~ConnectionState8();               // 0x00432890 (scalar deleting)
     virtual void OnActivate(int value);            // 0x00433420
     virtual void OnDeactivate(unsigned nextKey);   // 0x00455850
     virtual void vf0C();                           // 0x005BDCF0
@@ -40,5 +40,5 @@ class FeslUnknown_00431E30 : public StateHandler
     int type;
     FeslUnknown_004311F0 data;
 };
-typedef char ConnectionHandlerSize[sizeof(FeslUnknown_00431E30) == 0x4BC ? 1 : -1];
+typedef char ConnectionHandlerSize[sizeof(ConnectionState8) == 0x4BC ? 1 : -1];
 } // namespace Fesl

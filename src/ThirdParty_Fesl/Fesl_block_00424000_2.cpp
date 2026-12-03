@@ -50,31 +50,3 @@ bool TransactorImpl::FUN_00424B90(Fesl::TxnPacket *fields)
     return false;
 }
 
-// Returns the pending transaction with the given id, or null.
-// FUNCTION: 0x00425020
-Fesl::PendingTransaction *TransactorImpl::FUN_00425020(int id)
-{
-    unsigned count = transactions.size();
-    unsigned i = 0;
-    if (count != 0)
-    {
-        Fesl::PendingTransaction *p = transactions.begin();
-        do
-        {
-            if (p->id == id)
-                return p;
-            ++i;
-            ++p;
-        } while (i < count);
-    }
-    return 0;
-}
-
-// Clears a transaction record and releases its block.
-// FUNCTION: 0x00425060
-void TransactorImpl::FUN_00425060(Fesl::PendingTransaction *transaction)
-{
-    if (transaction->id == activeTransaction)
-        activeTransaction = 0;
-    transaction->Reset();
-}

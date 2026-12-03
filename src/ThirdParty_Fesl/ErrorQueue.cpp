@@ -81,3 +81,23 @@ bool ErrorQueue::FUN_00420FF0(unsigned code, unsigned a, unsigned b, unsigned c,
     ++count;
     return true;
 }
+
+// Clears the ten error cases and marks the queue empty.
+// FUNCTION: 0x0042A0F0
+ErrorQueue::ErrorQueue()
+{
+    ErrorCase *errorCase = cases;
+    int count = 9;
+    do
+    {
+        errorCase->statusCallback.Clear();
+        errorCase->callback.Clear();
+        errorCase->code = 0;
+        errorCase->payload[0] = 0;
+        errorCase->statusCallbackContext = 0;
+        errorCase->size = 0;
+        ++errorCase;
+        --count;
+    } while (count >= 0);
+    this->count = -1;
+}

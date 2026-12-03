@@ -5,7 +5,7 @@
 namespace Fesl
 {
 
-class FeslUnknown_0042C430;
+class StateMachine;
 
 // Base of the handlers registered in 0x00432E20. Its vftable at 0x00AE4C0C
 // has the deleting destructor and two pure slots used by the dispatcher.
@@ -22,7 +22,7 @@ class StateHandler
         FESL::Free(p, size);
     }
 
-    FeslUnknown_0042C430 *dispatcher;
+    StateMachine *dispatcher;
     unsigned key;
 };
 

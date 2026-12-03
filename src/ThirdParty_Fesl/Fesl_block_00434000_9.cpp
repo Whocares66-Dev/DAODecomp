@@ -9,7 +9,7 @@
 #include "Fesl/FeslUnknown_00431710.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_004337B0.h"
+#include "Fesl/ConnectionState12.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/MemberCallback.h"
 #include "ServiceHubImpl.h"
@@ -29,7 +29,7 @@ using namespace Fesl;
 // From src/ThirdParty_Fesl/0x00435730_FUN_00435730.cpp
 // Copies a record and submits a request with a callback.
 // FUNCTION: 0x00435730
-void FeslUnknown_004337B0::FUN_00435730(const FeslUnknown_00431710 *source)
+void ConnectionState12::FUN_00435730(const FeslUnknown_00431710 *source)
 {
     int buffer[32];
     TxnPacket request((unsigned char *)buffer, 128);
@@ -41,7 +41,7 @@ void FeslUnknown_004337B0::FUN_00435730(const FeslUnknown_00431710 *source)
     record->CopyFrom(source);
     static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
         ->vf54(&request, const_cast<char *>(source->name));
-    void (FeslUnknown_004337B0::*method)(TxnPacket *, int) = &FeslUnknown_004337B0::FUN_00434880;
+    void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434880;
     AccountService *account =
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
     TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(account->vf00());

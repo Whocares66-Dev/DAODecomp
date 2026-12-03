@@ -11,11 +11,11 @@
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_00431B50.h"
-#include "Fesl/FeslUnknown_00431EC0.h"
-#include "Fesl/FeslUnknown_00431F00.h"
-#include "Fesl/FeslUnknown_00431F70.h"
+#include "Fesl/ConnectionState17.h"
+#include "Fesl/ConnectionState0.h"
+#include "Fesl/ConnectionState4.h"
 #include "Fesl/FeslUnknown_00432150.h"
-#include "Fesl/FeslUnknown_00432A00.h"
+#include "Fesl/ConnectionState10.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/MemberCallback.h"
 #include "ServiceHubImpl.h"
@@ -105,7 +105,7 @@ bool Fesl::FeslUnknown_00431B50::vf0C(const char *code, int day, int month, int 
 
 // From src/ThirdParty_Fesl/0x00431DF0_FUN_00431DF0.cpp
 // FUNCTION: 0x00431DF0
-void Fesl::FeslUnknown_00432A00::OnDeactivate(unsigned nextKey)
+void Fesl::ConnectionState10::OnDeactivate(unsigned nextKey)
 {
     ConnectionSession *session = static_cast<ConnectionStateMachine *>(dispatcher)->session;
     if (session->termsOfService != 0)
@@ -117,21 +117,21 @@ void Fesl::FeslUnknown_00432A00::OnDeactivate(unsigned nextKey)
 
 // From src/ThirdParty_Fesl/0x00431EC0_FUN_00431EC0.cpp
 // FUNCTION: 0x00431EC0
-void Fesl::FeslUnknown_00431EC0::vf18()
+void Fesl::ConnectionState17::vf18()
 {
     dispatcher->FUN_0042C430(4, 0);
 }
 
 // From src/ThirdParty_Fesl/0x00431EF0_FUN_00431EF0.cpp
 // FUNCTION: 0x00431EF0
-void Fesl::FeslUnknown_00431F00::vf14()
+void Fesl::ConnectionState0::vf14()
 {
     dispatcher->FUN_0042C430(1, 0);
 }
 
 // From src/ThirdParty_Fesl/0x00431F00_FUN_00431F00.cpp
 // FUNCTION: 0x00431F00
-void Fesl::FeslUnknown_00431F00::vf18()
+void Fesl::ConnectionState0::vf18()
 {
     dispatcher->FUN_0042C430(2, 0);
 }
@@ -141,7 +141,7 @@ typedef unsigned(__cdecl *NetConnConnectCall)(int, int, int);
 
 // From src/ThirdParty_Fesl/0x00431F70_FUN_00431F70.cpp
 // FUNCTION: 0x00431F70
-void Fesl::FeslUnknown_00431F70::OnActivate(int arg)
+void Fesl::ConnectionState4::OnActivate(int arg)
 {
     if (static_cast<ConnectionStateMachine *>(dispatcher)->unk74 != 5)
         reinterpret_cast<NetConnConnectCall>(DirtySDK::NetConnConnect)(0, 0, 0);

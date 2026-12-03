@@ -1,5 +1,5 @@
 #pragma once
-#include "Fesl/FeslUnknown_0041D430.h"
+#include "Fesl/ConnectionStateHandler.h"
 #include "Fesl/FeslUnknown_004311F0.h"
 
 namespace Fesl
@@ -8,7 +8,7 @@ class TxnPacket;
 
 // Handler 7 in 0x00432E20: 0x4C0 bytes allocated at 0x00432F5A, vftable 0x00AE5178 (scalar deleting
 // destructor 0x00432860, OnActivate 0x00435DE0, vf38 0x00435EA0, vf4C 0x00433400).
-class FeslUnknown_00431D60 : public FeslUnknown_0041D430
+class ConnectionState7 : public ConnectionStateHandler
 {
   public:
     virtual void vf10(); // 0x00431D60: enters state 9
@@ -23,6 +23,6 @@ class FeslUnknown_00431D60 : public FeslUnknown_0041D430
     int unk4BC;
 };
 
-typedef char FeslUnknown_00431D60_size[sizeof(FeslUnknown_00431D60) == 0x4C0 ? 1 : -1];
+typedef char ConnectionState7_size[sizeof(ConnectionState7) == 0x4C0 ? 1 : -1];
 
 } // namespace Fesl

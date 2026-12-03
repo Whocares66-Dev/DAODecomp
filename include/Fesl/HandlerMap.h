@@ -20,7 +20,7 @@ struct FeslHandlerNode
 };
 
 // The dispatcher's table at +4 is passed to 0x0042A150 and 0x0042A1B0.
-struct FeslUnknown_0042A150
+struct HandlerMap
 {
     struct Iterator
     {
@@ -77,7 +77,7 @@ struct FeslUnknown_0042A150
         unsigned threshold;
     };
 
-    __forceinline ~FeslUnknown_0042A150()
+    __forceinline ~HandlerMap()
     {
         FUN_0042A150();
     }
@@ -101,6 +101,6 @@ struct FeslUnknown_0042A150
     char pad1C[4];
 };
 
-typedef char FeslUnknown_0042A150Size[sizeof(FeslUnknown_0042A150) == 0x20 ? 1 : -1];
+typedef char HandlerMapSize[sizeof(HandlerMap) == 0x20 ? 1 : -1];
 
 } // namespace Fesl

@@ -4,7 +4,7 @@
 namespace Fesl
 {
 
-// The type-3 activation record (0x4AC bytes) passed to handler 8 (FeslUnknown_00431E30, key 8), built on the
+// The type-3 activation record (0x4AC bytes) passed to handler 8 (ConnectionState8, key 8), built on the
 // stack by 0x00434340 with the constructor 0x00432150.
 struct FeslUnknown_00432150
 {

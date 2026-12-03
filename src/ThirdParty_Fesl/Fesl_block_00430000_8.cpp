@@ -226,45 +226,6 @@ void Fesl::FeslUnknown_00431350::SetLanguage(const char *text)
     CopyText(language, text, sizeof(language));
 }
 
-// FUNCTION: 0x00431880
-Fesl::FeslDateTime *Fesl::ConnectionManagerImpl::GetServerTime()
-{
-    __int64 now = FUN_00420D40();
-    serverTime.FUN_0041DB20(serverTimeOffset + now);
-    return &serverTime;
-}
-
-// FUNCTION: 0x004318B0
-Fesl::FeslDateTime *Fesl::ConnectionManagerImpl::GetLocalServerTime()
-{
-    __time64_t now = _time64(0);
-    tm utc = *_gmtime64(&now);
-    __time64_t local = _mktime64(&utc);
-    int offset = (int)_difftime64(local, now);
-    __int64 result = serverTimeOffset - offset + now;
-    if (utc.tm_isdst)
-        result += 3600;
-    localServerTime.FUN_0041DB20(result);
-    return &localServerTime;
-}
-
-// FUNCTION: 0x00431950
-void Fesl::ConnectionManagerImpl::SetServerTime(FeslDateTime *time)
-{
-    FeslDateTime now;
-    now.FUN_0041DB20(FUN_00420D40());
-    serverTimeOffset = time->ToTime64() - now.ToTime64();
-}
-
-// FUNCTION: 0x004319A0
-void Fesl::ConnectionManagerImpl::SetServerTimeFields(int month, int day, int year, int hour, int minute, int second)
-{
-    FeslDateTime date;
-    date.FUN_0041D9F0(month, (signed char)day, (short)year, (unsigned char)hour, (unsigned char)minute,
-                      (unsigned char)second);
-    serverTimeOffset = date.ToTime64() - FUN_00420D40();
-}
-
 // From src/ThirdParty_Fesl/0x00432510_FUN_00432510.cpp
 // Forwards the argument to virtual slot 15 of the inner object's target, if
 // any.

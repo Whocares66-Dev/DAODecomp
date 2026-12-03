@@ -8,14 +8,14 @@
 #include "Fesl/ConnectionListener.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/ErrorContainerReader.h"
-#include "Fesl/FeslUnknown_00432A00.h"
-#include "Fesl/FeslUnknown_00432B50.h"
-#include "Fesl/FeslUnknown_00433580.h"
-#include "Fesl/FeslUnknown_00431E50.h"
+#include "Fesl/ConnectionState10.h"
+#include "Fesl/ConnectionState11.h"
+#include "Fesl/ConnectionState15.h"
+#include "Fesl/ConnectionState14.h"
 #include "Fesl/FeslUnknown_0041CC70.h"
 #include "Fesl/CriticalSection.h"
 #include "Fesl/ConnectionSession.h"
-#include "Fesl/FeslUnknown_004337B0.h"
+#include "Fesl/ConnectionState12.h"
 #include "Fesl/FeslUnknown_00436AA0.h"
 #include "Fesl/FeslUnknown_00437050.h"
 #include "Fesl/FeslUnknown_004371B0.h"
@@ -130,7 +130,7 @@ static __forceinline void NotifyLoginSuccess(ListenerList *l, void *notice)
 
 // From src/ThirdParty_Fesl/0x00434530_FUN_00434530.cpp
 // FUNCTION: 0x00434530
-void Fesl::FeslUnknown_00432A00::FUN_00434530(TxnPacket *response, int unused)
+void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
 {
     if (response->GetStatus() == 0)
     {
@@ -182,7 +182,7 @@ void Fesl::FeslUnknown_00432A00::FUN_00434530(TxnPacket *response, int unused)
 
 // From src/ThirdParty_Fesl/0x004346A0_FUN_004346A0.cpp
 // FUNCTION: 0x004346A0
-int Fesl::FeslUnknown_00432B50::FUN_004346A0(TxnPacket *response)
+int Fesl::ConnectionState11::FUN_004346A0(TxnPacket *response)
 {
     bool dispatch;
     struct
@@ -260,7 +260,7 @@ int Fesl::FeslUnknown_00432B50::FUN_004346A0(TxnPacket *response)
 // up (status 3), the dispatcher takes over listening to it.
 // From src/ThirdParty_Fesl/0x00434AF0_FUN_00434AF0.cpp
 // FUNCTION: 0x00434AF0
-void Fesl::FeslUnknown_00431E50::OnValueChanged(int value, int context, int arg)
+void Fesl::ConnectionState14::OnValueChanged(int value, int context, int arg)
 {
     ServiceHubImpl *hub = DAT_00C1D9E4;
     if (!value)
@@ -284,7 +284,7 @@ void Fesl::FeslUnknown_00431E50::OnValueChanged(int value, int context, int arg)
 
 // From src/ThirdParty_Fesl/0x00434B90_FUN_00434B90.cpp
 // FUNCTION: 0x00434B90
-void Fesl::FeslUnknown_00433580::vf0C()
+void Fesl::ConnectionState15::vf0C()
 {
     bool ok = true;
     ListenerList *c = DAT_00C1DA20->GetStateListeners();
@@ -332,7 +332,7 @@ void Fesl::FeslUnknown_00433580::vf0C()
 }
 // From src/ThirdParty_Fesl/0x00435840_FUN_00435840.cpp
 // FUNCTION: 0x00435840
-void Fesl::FeslUnknown_004337B0::FUN_00435840(const char *text)
+void Fesl::ConnectionState12::FUN_00435840(const char *text)
 {
     if (!nameTransaction)
     {
@@ -345,21 +345,13 @@ void Fesl::FeslUnknown_004337B0::FUN_00435840(const char *text)
         TxnPacket request((unsigned char *)buffer, 256);
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
             ->vf4C(&request, text);
-        void (FeslUnknown_004337B0::*method)(TxnPacket *, int) = &FeslUnknown_004337B0::FUN_00434950;
+        void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434950;
         int zero = 0;
         AccountService *account =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
         reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&request, this, method, zero, 10000);
         nameTransaction = request.GetUnk24();
     }
-}
-
-// From src/ThirdParty_Fesl/0x00436290_FUN_00436290.cpp
-// FUNCTION: 0x00436290
-void Fesl::ConnectionManagerImpl::AddConnectionListener(ConnectionListener *listener)
-{
-    if (listener != 0)
-        listeners.FUN_00440390(listener);
 }
 
 // From src/ThirdParty_Fesl/0x00436B80_FUN_00436B80.cpp

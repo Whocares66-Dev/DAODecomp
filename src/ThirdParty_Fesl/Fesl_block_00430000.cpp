@@ -13,16 +13,16 @@
 #include "Fesl/HostResolverImpl.h"
 #include "Fesl/FeslUnknown_00431160.h"
 #include "Fesl/FeslUnknown_004311F0.h"
-#include "Fesl/FeslUnknown_00431E30.h"
+#include "Fesl/ConnectionState8.h"
 #include "Fesl/FeslUnknown_00431280.h"
 #include "Fesl/FeslUnknown_00431300.h"
 #include "Fesl/FeslUnknown_00431710.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_00431B50.h"
-#include "Fesl/FeslUnknown_00431E40.h"
+#include "Fesl/ConnectionState13.h"
 #include "Fesl/FeslUnknown_00431F10.h"
-#include "Fesl/FeslUnknown_004328C0.h"
-#include "Fesl/FeslUnknown_004337B0.h"
+#include "Fesl/ConnectionState9.h"
+#include "Fesl/ConnectionState12.h"
 #include "Fesl/FeslUnknown_00433E60.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/TitleParametersImpl.h"
@@ -235,56 +235,6 @@ void FeslUnknown_00431710::FUN_00431710(const char **source, int count)
     }
 }
 
-// From src/ThirdParty_Fesl/0x00431810_FUN_00431810.cpp
-// FUNCTION: 0x00431810
-unsigned ConnectionManagerImpl::vf05()
-{
-    ConnectionStateMachine *owner = dispatcher;
-    if (owner == 0)
-        return 0;
-    return owner->unk130;
-}
-
-// From src/ThirdParty_Fesl/0x00431820_FUN_00431820.cpp
-// FUNCTION: 0x00431820
-int ConnectionManagerImpl::GetConnectionState() const
-{
-    if (dispatcher != 0)
-    {
-        return dispatcher->unk74;
-    }
-    return 0;
-}
-
-// From src/ThirdParty_Fesl/0x00431830_FUN_00431830.cpp
-// FUNCTION: 0x00431830
-int ConnectionManagerImpl::vf03()
-{
-    if (dispatcher != 0)
-    {
-        return dispatcher->unk78;
-    }
-    return 0;
-}
-
-// From src/ThirdParty_Fesl/0x00431850_FUN_00431850.cpp
-// FUNCTION: 0x00431850
-FeslUnknown_00432220 *ConnectionManagerImpl::FUN_00431850()
-{
-    if (dispatcher != 0)
-    {
-        return &dispatcher->session->settings;
-    }
-    return 0;
-}
-
-// From src/ThirdParty_Fesl/0x00431AA0_FUN_00431AA0.cpp
-// FUNCTION: 0x00431AA0
-void ConnectionStateMachine::FUN_0042C430(unsigned key, int arg)
-{
-    FeslUnknown_0042C430::FUN_0042C430(key, arg);
-}
-
 // From src/ThirdParty_Fesl/0x00431F40_FUN_00431F40.cpp
 // Shuts the network down unless the dispatcher was told to keep it.
 // FUNCTION: 0x00431F40
@@ -303,7 +253,7 @@ void FeslUnknown_00431F10::vf37()
 // From src/ThirdParty_Fesl/0x00432C50_FUN_00432C50.cpp
 // Tells the connection listeners about the persona list.
 // FUNCTION: 0x00432C50
-void FeslUnknown_004337B0::vf4C()
+void ConnectionState12::vf4C()
 {
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     void *personas = owner->session->list08;
@@ -315,33 +265,7 @@ void FeslUnknown_004337B0::vf4C()
     targets->FUN_00438090(&ConnectionListener::OnPersonaListReceived, personas);
 }
 
-// From src/ThirdParty_Fesl/0x00433310_FUN_00433310.cpp
-// Clears a matching listener from the state listeners.
-// FUNCTION: 0x00433310
-void ConnectionManagerImpl::FUN_00433310(FeslUnknown_0041CC70 *listener)
-{
-    void *value = listener;
-    if (value != 0)
-    {
-        void **p = stateListeners.entries.first;
-        if (p != stateListeners.entries.last)
-        {
-            for (;;)
-            {
-                if (*p == value)
-                    break;
-                ++p;
-                if (p != stateListeners.entries.last)
-                    continue;
-                else
-                    return;
-            }
-            *p = 0;
-        }
-    }
-}
-
-__forceinline FeslUnknown_00431E40::~FeslUnknown_00431E40()
+__forceinline ConnectionState13::~ConnectionState13()
 {
     if (record)
     {
@@ -351,10 +275,10 @@ __forceinline FeslUnknown_00431E40::~FeslUnknown_00431E40()
 }
 
 // From src/ThirdParty_Fesl/0x00433490_FUN_00433490.cpp
-// FUNCTION: 0x00433490 Fesl::FeslUnknown_00431E40::`scalar deleting destructor'
-void EmitHandler13Destructor(FeslUnknown_00431E40 *handler)
+// FUNCTION: 0x00433490 Fesl::ConnectionState13::`scalar deleting destructor'
+void EmitHandler13Destructor(ConnectionState13 *handler)
 {
-    handler->FeslUnknown_00431E40::~FeslUnknown_00431E40();
+    handler->ConnectionState13::~ConnectionState13();
 }
 
 // From src/ThirdParty_Fesl/0x00433700_FUN_00433700.cpp
@@ -383,38 +307,21 @@ void TransactorImpl::FUN_00433700(TxnPacket *request, Receiver *receiver,
     FUN_004305B0(request, MemberCallback(receiver, method), (void *)flags, timeout);
 }
 
-template void TransactorImpl::FUN_00433700<FeslUnknown_004337B0>(TxnPacket *, FeslUnknown_004337B0 *,
-                                                                 void (FeslUnknown_004337B0::*)(TxnPacket *,
+template void TransactorImpl::FUN_00433700<ConnectionState12>(TxnPacket *, ConnectionState12 *,
+                                                                 void (ConnectionState12::*)(TxnPacket *,
                                                                                                 int),
                                                                  int, int);
-template void TransactorImpl::FUN_00433700<FeslUnknown_00431E30>(TxnPacket *, FeslUnknown_00431E30 *,
-                                                                 void (FeslUnknown_00431E30::*)(TxnPacket *,
+template void TransactorImpl::FUN_00433700<ConnectionState8>(TxnPacket *, ConnectionState8 *,
+                                                                 void (ConnectionState8::*)(TxnPacket *,
                                                                                                 int),
                                                                  int, int);
 
 // From src/ThirdParty_Fesl/0x00433870_FUN_00433870.cpp
 // Frees the session's country entries.
 // FUNCTION: 0x00433870
-void FeslUnknown_004328C0::OnDeactivate(unsigned)
+void ConnectionState9::OnDeactivate(unsigned)
 {
     static_cast<ConnectionStateMachine *>(dispatcher)->session->countries->FUN_00433800();
-}
-
-// From src/ThirdParty_Fesl/0x00433970_FUN_00433970.cpp
-// FUNCTION: 0x00433970
-ConnectionManagerImpl::ConnectionManagerImpl(ConnectionStateMachine *owner) : dispatcher(owner)
-{
-    if (dispatcher != 0)
-    {
-        dispatcher->overrideListeners = &listeners;
-    }
-}
-
-// From src/ThirdParty_Fesl/0x004339E0_FUN_004339E0.cpp
-// FUNCTION: 0x004339E0
-__int64 ConnectionManagerImpl::vf30()
-{
-    return serverTimeOffset;
 }
 
 // From src/ThirdParty_Fesl/0x00433A80_FUN_00433A80.cpp
@@ -422,14 +329,6 @@ __int64 ConnectionManagerImpl::vf30()
 FeslUnknown_00431160::Entry *FeslUnknown_00431B50::GetAt(unsigned index)
 {
     return (*entries)[index];
-}
-
-// From src/ThirdParty_Fesl/0x00433E30_FUN_00433E30.cpp
-// FUNCTION: 0x00433E30
-void ConnectionManagerImpl::FUN_00433E30(int error, int severity, int category, const char *message)
-{
-    if (dispatcher)
-        dispatcher->FUN_00433B10(error, severity, category, message);
 }
 
 // From src/ThirdParty_Fesl/0x00433E40_FUN_00433E40.cpp

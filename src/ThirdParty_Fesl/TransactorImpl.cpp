@@ -8,6 +8,10 @@
 #include "DirtySDK/Util.h"
 #include <string.h>
 #include <stdio.h>
+extern Fesl::FeslUnknown_00420780 DAT_00BF17C8;
+extern Fesl::FeslUnknown_00420780 DAT_00BF172C;
+extern Fesl::FeslUnknown_00420780 DAT_00BF1738;
+extern Fesl::FeslUnknown_00420780 DAT_00BF1744;
 
 using Fesl::TxnPacket;
 extern Fesl::AllocatorImpl *DAT_00C1D9E0;
@@ -55,6 +59,131 @@ __forceinline void *Fesl::IntrusiveList::Append(unsigned bytes)
     ++count;
     tail = node;
     return node + 1;
+}
+
+// FUNCTION: 0x00420960
+TransactorImpl::Slot *TransactorImpl::FUN_00420960()
+{
+    for (int i = 0; i < 0x20; ++i)
+    {
+        if (!slots[i].used)
+        {
+            slots[i].used = true;
+            if (i + 1 > slotCount)
+                slotCount = i + 1;
+            return &slots[i];
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: 0x00424A80
+TransactorImpl::Slot *TransactorImpl::FUN_00424A80(const char *name)
+{
+    if (!strcmp(name, DAT_00BF17C8.qualifier))
+        return FUN_004209A0(&DAT_00BF17C8);
+    if (!strcmp(name, DAT_00BF172C.qualifier))
+        return FUN_004209A0(&DAT_00BF172C);
+    if (!strcmp(name, DAT_00BF1738.qualifier))
+        return FUN_004209A0(&DAT_00BF1738);
+    if (!strcmp(name, DAT_00BF1744.qualifier))
+        return FUN_004209A0(&DAT_00BF1744);
+    return 0;
+}
+
+// FUNCTION: 0x00424EC0
+void TransactorImpl::FUN_00424EC0(int a, int b, int c, int d)
+{
+    Fesl::MemberCallback callback(reinterpret_cast<Fesl::MemberCallback::PlainCallback>(b));
+    FUN_004305B0(reinterpret_cast<Fesl::TxnPacket *>(a), callback, reinterpret_cast<void *>(c), d);
+}
+
+// Registers a plain callback for a legacy command through virtual slot 6.
+// FUNCTION: 0x00424F80
+void TransactorImpl::FUN_00424F80(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),
+                                  void *context)
+{
+    Fesl::MemberCallback descriptor(reinterpret_cast<Fesl::MemberCallback::PlainCallback>(callback));
+    FUN_00424FC0(reinterpret_cast<Fesl::FeslUnknown_00420780 *>(const_cast<Fesl::LegacyCommand *>(command)),
+                 reinterpret_cast<const int *>(&descriptor), reinterpret_cast<int>(context));
+}
+
+// FUNCTION: 0x00424FC0
+void TransactorImpl::FUN_00424FC0(Fesl::FeslUnknown_00420780 *key, const int *data, int value)
+{
+    Slot *slot = FUN_004209A0(key);
+    if (!slot)
+        slot = FUN_00420960();
+    slot->key = *key;
+    slot->callback = *reinterpret_cast<const Fesl::MemberCallback *>(data);
+    slot->context = value;
+}
+
+// Returns the pending transaction with the given id, or null.
+// FUNCTION: 0x00425020
+Fesl::PendingTransaction *TransactorImpl::FUN_00425020(int id)
+{
+    unsigned count = transactions.size();
+    unsigned i = 0;
+    if (count != 0)
+    {
+        Fesl::PendingTransaction *p = transactions.begin();
+        do
+        {
+            if (p->id == id)
+                return p;
+            ++i;
+            ++p;
+        } while (i < count);
+    }
+    return 0;
+}
+
+// Clears a transaction record and releases its block.
+// FUNCTION: 0x00425060
+void TransactorImpl::FUN_00425060(Fesl::PendingTransaction *transaction)
+{
+    if (transaction->id == activeTransaction)
+        activeTransaction = 0;
+    transaction->Reset();
+}
+
+// Processes debug error overrides for pending transactions.
+// FUNCTION: 0x004250D0
+void TransactorImpl::FUN_004250D0()
+{
+    unsigned n = transactions.size();
+    for (unsigned i = 0; i < n; ++i)
+    {
+        if (submittedTransactionCount <= 0)
+            break;
+        Fesl::PendingTransaction *p = &transactions[i];
+        if (p->state && p->debugError && p->debugError != -102)
+        {
+            --submittedTransactionCount;
+            if (p->response)
+            {
+                DAT_00C1D9E8->Printf(0, "TID %i --- returning debug error override, err=%i\n", p->id, p->debugError);
+                p->response->SetStatus(p->debugError);
+                p->state = 2;
+                return;
+            }
+            if (p->callback.dispatch ? 1 : (int)p->callback.storage.words[0])
+            {
+                unsigned char buffer[256];
+                Fesl::TxnPacket fields(buffer, 256);
+                DAT_00C1D9E8->Printf(0, "TID %i --- returning debug error override, err=%i\n", p->id, p->debugError);
+                transactionTransport->vf04(&fields, p->id);
+                fields.SetStatus(p->debugError);
+                p->Invoke(&fields);
+            }
+            else
+            {
+                DAT_00C1D9E8->Printf(0, "TID %i --- ignoring debug error override, err=%i\n", p->id, p->debugError);
+            }
+            FUN_00425060(p);
+        }
+    }
 }
 
 // Splits a base64 payload into queued packets of the configured fragment size.
@@ -135,6 +264,37 @@ static __forceinline void Dispatch(FeslCallback cb, TxnPacket *data, int arg)
         reinterpret_cast<Member>(cb.prefix.dispatchThunk)(&cb, data, arg);
     else if (cb.prefix.callbackFunction)
         reinterpret_cast<Plain>(cb.prefix.callbackFunction)(data, arg);
+}
+
+// Handles a request timeout and dispatches its callback if present.
+// FUNCTION: 0x00429F00
+void TransactorImpl::FUN_00429F00(Fesl::PendingTransaction *transaction, int status)
+{
+    if (transaction)
+    {
+        if (transaction->response)
+        {
+            DAT_00C1D9E8->Printf(0, "TID %i --- timeout of Block request\n", transaction->id);
+            transaction->response->SetStatus(status);
+            transaction->state = 2;
+            return;
+        }
+        if (transaction->callback.dispatch ? 1 : (int)transaction->callback.storage.words[0])
+        {
+            {
+                unsigned char buffer[0x100];
+                Fesl::TxnPacket fields(buffer, 0x100);
+                DAT_00C1D9E8->Printf(0, "TID %i --- timeout of Nonblock request\n", transaction->id);
+                transactionTransport->vf04(&fields, transaction->id);
+                fields.SetStatus(status);
+                transaction->Invoke(&fields);
+            }
+            FUN_00425060(transaction);
+            return;
+        }
+        DAT_00C1D9E8->Printf(0, "TID %i --- ignored timeout\n", transaction->id);
+        FUN_00425060(transaction);
+    }
 }
 
 // Dispatches pending error callbacks, advances the transport, and retries the front queued packet.

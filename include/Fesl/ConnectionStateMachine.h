@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Fesl/FeslAlloc.h"
-#include "Fesl/FeslUnknown_0042C430.h"
+#include "Fesl/StateMachine.h"
 #include "Fesl/ConnectionStateListener.h"
 #include "Fesl/ListenerList.h"
 
@@ -13,7 +13,7 @@ class ConnectionSession;
 
 // 0x00435190 constructs the dispatcher, the +0x2C listener base and the
 // +0x30 callback list. 0x00435AA0 allocates 0x1B8 bytes for this object.
-class ConnectionStateMachine : public FeslUnknown_0042C430, public ConnectionStateListener
+class ConnectionStateMachine : public StateMachine, public ConnectionStateListener
 {
   public:
     ConnectionStateMachine(::ServiceHubImpl *hub, unsigned flags);                   // 0x00435190

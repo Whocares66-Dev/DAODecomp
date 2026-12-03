@@ -6,8 +6,8 @@
 #include "Fesl/AccountService.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_00432A00.h"
-#include "Fesl/FeslUnknown_004337B0.h"
+#include "Fesl/ConnectionState10.h"
+#include "Fesl/ConnectionState12.h"
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/UserManagerImpl.h"
 #include "Fesl/MemberCallback.h"
@@ -53,14 +53,14 @@ typedef bool(__cdecl *Compare)(InlineRecord, FeslRecord);
 // From src/ThirdParty_Fesl/0x00435560_FUN_00435560.cpp
 // Requests the text for a country code.
 // FUNCTION: 0x00435560
-void FeslUnknown_00432A00::FUN_00435560(const char *code)
+void ConnectionState10::FUN_00435560(const char *code)
 {
     TxnPacket request;
     if (code && !*code)
         code = 0;
     static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
         ->vf1C(&request, const_cast<char *>(code));
-    void (FeslUnknown_00432A00::*method)(TxnPacket *, int) = &FeslUnknown_00432A00::FUN_00434530;
+    void (ConnectionState10::*method)(TxnPacket *, int) = &ConnectionState10::FUN_00434530;
     TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])->vf00());
     transactor->FUN_004305B0(&request, MemberCallback(this, method), 0, 30000);
@@ -69,7 +69,7 @@ void FeslUnknown_00432A00::FUN_00435560(const char *code)
 // From src/ThirdParty_Fesl/0x00436840_FUN_00436840.cpp
 // Starts the login the activation asks for.
 // FUNCTION: 0x00436840
-void FeslUnknown_004337B0::OnActivate(int value)
+void ConnectionState12::OnActivate(int value)
 {
     int zero = 0;
     const Activation *input = reinterpret_cast<const Activation *>(value);
@@ -83,7 +83,7 @@ void FeslUnknown_004337B0::OnActivate(int value)
         TxnPacket fields((unsigned char *)buffer, 128);
         static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
             ->vf64(&fields);
-        void (FeslUnknown_004337B0::*method)(TxnPacket *, int) = &FeslUnknown_004337B0::FUN_00436410;
+        void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00436410;
         AccountService *account =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
         reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&fields, this, method, zero, 10000);

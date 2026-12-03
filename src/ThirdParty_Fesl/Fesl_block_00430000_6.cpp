@@ -8,12 +8,12 @@
 #include "Fesl/FeslUnknown_00431710.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_00431E40.h"
-#include "Fesl/FeslUnknown_00431E50.h"
-#include "Fesl/FeslUnknown_00431ED0.h"
+#include "Fesl/ConnectionState13.h"
+#include "Fesl/ConnectionState14.h"
+#include "Fesl/ConnectionState16.h"
 #include "Fesl/FeslUnknown_00431F10.h"
-#include "Fesl/FeslUnknown_00432B50.h"
-#include "Fesl/FeslUnknown_00433580.h"
+#include "Fesl/ConnectionState11.h"
+#include "Fesl/ConnectionState15.h"
 #include "Fesl/FeslUnknown_00433760.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/TitleParametersImpl.h"
@@ -55,7 +55,7 @@ __forceinline StateHandler::~StateHandler()
 // Handler 14: once the theater connection exists, listens for its state and starts the lookup; otherwise waits.
 // From src/ThirdParty_Fesl/0x00431E50_FUN_00431E50.cpp
 // FUNCTION: 0x00431E50
-void FeslUnknown_00431E50::OnActivate(int arg)
+void ConnectionState14::OnActivate(int arg)
 {
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     ServiceHubImpl *hub = DAT_00C1D9E4;
@@ -88,24 +88,15 @@ int FeslUnknown_00431F10::vf36()
 
 // The handlers' default slots 20 and 21: the dispatcher re-enters its post-login state.
 // FUNCTION: 0x004322B0
-void FeslUnknown_0041D430::vf50()
+void ConnectionStateHandler::vf50()
 {
     static_cast<ConnectionStateMachine *>(dispatcher)->FUN_00431AB0();
 }
 
 // Folded with vf50 at 0x004322B0.
-void FeslUnknown_0041D430::vf54()
+void ConnectionStateHandler::vf54()
 {
     static_cast<ConnectionStateMachine *>(dispatcher)->FUN_00431AB0();
-}
-
-// From src/ThirdParty_Fesl/0x00432590_FUN_00432590.cpp
-// FUNCTION: 0x00432590
-void ConnectionManagerImpl::vf20(int a, int b, int c)
-{
-    ConnectionStateMachine *owner = dispatcher;
-    if (owner)
-        owner->activeHandler->vf38(a, b, 0, c);
 }
 
 // Reports the error and tells the listeners which step failed.
@@ -187,7 +178,7 @@ void ConnectionStateMachine::FUN_00432700(int op, int error)
 // Tells the listeners about the session's account: slot 19 when the text is to be cleared, else slot 18.
 // From src/ThirdParty_Fesl/0x00432C10_FUN_00432C10.cpp
 // FUNCTION: 0x00432C10
-void FeslUnknown_00432B50::vf4C()
+void ConnectionState11::vf4C()
 {
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     int account = reinterpret_cast<int>(owner->session->account);
@@ -205,7 +196,7 @@ void FeslUnknown_00432B50::vf4C()
 // Passes the session's first string list and the record to the listeners (slot 23).
 // From src/ThirdParty_Fesl/0x00432C70_FUN_00432C70.cpp
 // FUNCTION: 0x00432C70
-void FeslUnknown_00431E40::vf4C()
+void ConnectionState13::vf4C()
 {
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     void *list = owner->session->list04;
@@ -215,45 +206,22 @@ void FeslUnknown_00431E40::vf4C()
 }
 
 // From src/ThirdParty_Fesl/0x00432CA0_FUN_00432CA0.cpp
-// FUNCTION: 0x00432CA0 Fesl::FeslUnknown_00431E50::`scalar deleting destructor'
-FeslUnknown_00431E50 *EmitHandler14()
+// FUNCTION: 0x00432CA0 Fesl::ConnectionState14::`scalar deleting destructor'
+ConnectionState14 *EmitHandler14()
 {
-    return new FeslUnknown_00431E50;
-}
-
-// Searches the listener list and clears the matching entry.
-// From src/ThirdParty_Fesl/0x004332E0_FUN_004332E0.cpp
-// FUNCTION: 0x004332E0
-void ConnectionManagerImpl::RemoveConnectionListener(ConnectionListener *listener)
-{
-    if (listener)
-    {
-        void **p = listeners.entries.first;
-        if (p != listeners.entries.last)
-        {
-            do
-            {
-                if (*p == listener)
-                {
-                    *p = 0;
-                    return;
-                }
-                ++p;
-            } while (p != listeners.entries.last);
-        }
-    }
+    return new ConnectionState14;
 }
 
 // From src/ThirdParty_Fesl/0x00433580_FUN_00433580.cpp
 // FUNCTION: 0x00433580
-void FeslUnknown_00433580::OnActivate(int arg)
+void ConnectionState15::OnActivate(int arg)
 {
     DAT_00C1DA20->GetStateListeners()->FUN_00433210(&FeslUnknown_0041CC70::vf10);
 }
 
 // From src/ThirdParty_Fesl/0x004335A0_FUN_004335A0.cpp
 // FUNCTION: 0x004335A0
-void FeslUnknown_00431ED0::vf0C()
+void ConnectionState16::vf0C()
 {
     if (pending != 0)
     {
@@ -283,7 +251,7 @@ void ConnectionStateMachine::FUN_00433EC0()
     if (activeHandler && (unk74 || unk78))
     {
         FUN_00433B10(0, 0, 5, "");
-        FeslUnknown_0041D430 *handler = activeHandler;
+        ConnectionStateHandler *handler = activeHandler;
         if (handler)
             handler->vf0C();
     }
@@ -294,7 +262,7 @@ void ConnectionStateMachine::FUN_00433EC0()
 // Sends a state message through the dispatcher unless it is busy.
 // From src/ThirdParty_Fesl/0x00433F20_FUN_00433F20.cpp
 // FUNCTION: 0x00433F20
-bool FeslUnknown_0041D430::FUN_00433F20(int status)
+bool ConnectionStateHandler::FUN_00433F20(int status)
 {
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     unsigned st = LoadStatus(&owner->session->settings.mode);

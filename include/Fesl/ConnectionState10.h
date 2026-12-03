@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_0041D430.h"
+#include "Fesl/ConnectionStateHandler.h"
 #include "Fesl/FeslUnknown_00431D70.h"
 #include <stddef.h>
 
@@ -9,11 +9,11 @@ namespace Fesl
 class TxnPacket;
 
 // Handler 10 in 0x00432E20: 0x4CC bytes allocated at 0x00433026, constructor 0x00432A00, table 0x00AE5228.
-class FeslUnknown_00432A00 : public FeslUnknown_0041D430
+class ConnectionState10 : public ConnectionStateHandler
 {
   public:
-    explicit FeslUnknown_00432A00(FeslUnknown_0042C430 *owner); // 0x00432A00
-    virtual ~FeslUnknown_00432A00();                            // 0x00432A60 (scalar deleting)
+    explicit ConnectionState10(StateMachine *owner); // 0x00432A00
+    virtual ~ConnectionState10();                            // 0x00432A60 (scalar deleting)
     virtual void OnActivate(int value);                         // 0x00435FE0
     virtual void OnDeactivate(unsigned nextKey);                // 0x00431DF0
     virtual void vf2C(bool value);                              // 0x00432A90
@@ -26,6 +26,6 @@ class FeslUnknown_00432A00 : public FeslUnknown_0041D430
     FeslUnknown_00431D70 record; // +0x10, assigned by OnActivate (0x00435FE0) from a type-4 argument
 };
 
-typedef char FeslUnknown_00432A00_off_record[offsetof(FeslUnknown_00432A00, record) == 0x10 ? 1 : -1];
-typedef char FeslUnknown_00432A00_size[sizeof(FeslUnknown_00432A00) == 0x4CC ? 1 : -1];
+typedef char ConnectionState10_off_record[offsetof(ConnectionState10, record) == 0x10 ? 1 : -1];
+typedef char ConnectionState10_size[sizeof(ConnectionState10) == 0x4CC ? 1 : -1];
 } // namespace Fesl

@@ -16,10 +16,10 @@
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_00431B50.h"
-#include "Fesl/FeslUnknown_00431EF0.h"
+#include "Fesl/ConnectionState18.h"
 #include "Fesl/FeslUnknown_00432220.h"
-#include "Fesl/FeslUnknown_00432B50.h"
-#include "Fesl/FeslUnknown_004337B0.h"
+#include "Fesl/ConnectionState11.h"
+#include "Fesl/ConnectionState12.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/UserManagerImpl.h"
 #include "Fesl/ServerInfoImpl.h"
@@ -125,31 +125,6 @@ void ServiceHubImpl::FUN_00430210()
     }
 }
 
-// From src/ThirdParty_Fesl/0x00431840_FUN_00431840.cpp
-// FUNCTION: 0x00431840
-char *ConnectionManagerImpl::vf26()
-{
-    if (dispatcher != 0)
-    {
-        return dispatcher->text84;
-    }
-    return 0;
-}
-
-// From src/ThirdParty_Fesl/0x00431A10_FUN_00431A10.cpp
-// FUNCTION: 0x00431A10
-char *ConnectionManagerImpl::vf31()
-{
-    ConnectionStateMachine *owner = dispatcher;
-    if (owner != 0)
-    {
-        FeslUnknown_00432220 *settings = &owner->session->settings;
-        if (settings != 0)
-            return settings->locale;
-    }
-    return 0;
-}
-
 #pragma inline_depth(0)
 // Verify the out-of-line key methods used by this caller.
 // FUNCTION: 0x00442230 Fesl::FeslUnknown_004424B0::`scalar deleting destructor'
@@ -179,26 +154,6 @@ void ConnectionStateMachine::FUN_00431A30(const char *text, const char *name, __
 }
 #pragma inline_depth()
 
-// From src/ThirdParty_Fesl/0x00431AB0_FUN_00431AB0.cpp
-// FUNCTION: 0x00431AB0
-void ConnectionStateMachine::FUN_00431AB0()
-{
-    int list[10] = {7, 8, 9, 10, 11, 12, 13, 14, 15, -1};
-    for (int i = 0; list[i] != -1; i++)
-    {
-        if (activeHandler->key == list[i])
-        {
-            if (session->settings.mode == 1)
-            {
-                FUN_0042C430(0x10, 0);
-                return;
-            }
-            FUN_0042C430(0x12, 0);
-            return;
-        }
-    }
-}
-
 // From src/ThirdParty_Fesl/0x00431B50_FUN_00431B50.cpp
 // Linear search of the list for the entry whose code equals the given string.
 // FUNCTION: 0x00431B50
@@ -213,20 +168,10 @@ FeslUnknown_00431160::Entry *FeslUnknown_00431B50::FindByCode(const char *code)
     return 0;
 }
 
-// From src/ThirdParty_Fesl/0x00432490_FUN_00432490.cpp
-// Forwards to slot 7 of the dispatcher's active handler.
-// FUNCTION: 0x00432490
-void ConnectionManagerImpl::vf08()
-{
-    ConnectionStateMachine *p = dispatcher;
-    if (p != 0)
-        p->activeHandler->vf1C();
-}
-
 // From src/ThirdParty_Fesl/0x00432B80_FUN_00432B80.cpp
 // Clears the pending account text, enters the error state, or enters state 7.
 // FUNCTION: 0x00432B80
-void FeslUnknown_00432B50::vf50()
+void ConnectionState11::vf50()
 {
     if (clearText)
     {
@@ -236,7 +181,7 @@ void FeslUnknown_00432B50::vf50()
     }
     else if (reportError)
     {
-        FeslUnknown_00431EF0::Activation r;
+        ConnectionState18::Activation r;
         r.unk0C = error;
         r.type = 0;
         r.unk04 = 0;
@@ -269,7 +214,7 @@ template <> void eastl::string::RangeInitialize(const char *pBegin, const char *
     *mpEnd = 0;
 }
 
-__forceinline FeslUnknown_004337B0::~FeslUnknown_004337B0()
+__forceinline ConnectionState12::~ConnectionState12()
 {
     if (record)
     {
@@ -279,8 +224,8 @@ __forceinline FeslUnknown_004337B0::~FeslUnknown_004337B0()
 }
 
 // From src/ThirdParty_Fesl/0x004337B0_FUN_004337B0.cpp
-// FUNCTION: 0x004337B0 Fesl::FeslUnknown_004337B0::`scalar deleting destructor'
-void EmitHandler12Destructor(FeslUnknown_004337B0 *handler)
+// FUNCTION: 0x004337B0 Fesl::ConnectionState12::`scalar deleting destructor'
+void EmitHandler12Destructor(ConnectionState12 *handler)
 {
-    handler->FeslUnknown_004337B0::~FeslUnknown_004337B0();
+    handler->ConnectionState12::~ConnectionState12();
 }

@@ -38,17 +38,3 @@ int Fesl::TagFieldReader::vf04(void *output)
     return archive->stream->error;
 }
 
-// From src/ThirdParty_Fesl/0x0041E300_FUN_0041E300.cpp
-// Clears the slot holding listener, if any.
-// FUNCTION: 0x0041E300
-void ServiceHubImpl::RemoveListener(Fesl::FeslUnknown_0041D440 *listener)
-{
-    for (int i = 0; i < 16; ++i)
-    {
-        if (listeners[i] == listener)
-        {
-            listeners[i] = 0;
-            return;
-        }
-    }
-}

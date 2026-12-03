@@ -1,11 +1,11 @@
 #pragma once
-#include "Fesl/FeslUnknown_0041D430.h"
+#include "Fesl/ConnectionStateHandler.h"
 
 namespace Fesl
 {
 
 // Handler 16 in 0x00432E20: 0x18 bytes, vftable 0x00AE5060 (scalar deleting destructor 0x00432CE0).
-class FeslUnknown_00431ED0 : public FeslUnknown_0041D430
+class ConnectionState16 : public ConnectionStateHandler
 {
   public:
     virtual void OnActivate(int value); // 0x00432D10: enters dispatcher state 3, keeps the activation's +4 word
@@ -19,6 +19,6 @@ class FeslUnknown_00431ED0 : public FeslUnknown_0041D430
     bool pending; // +0x14, set by OnActivate, cleared by vf0C
 };
 
-typedef char FeslUnknown_00431ED0_size[sizeof(FeslUnknown_00431ED0) == 0x18 ? 1 : -1];
+typedef char ConnectionState16_size[sizeof(ConnectionState16) == 0x18 ? 1 : -1];
 
 } // namespace Fesl

@@ -11,7 +11,7 @@ class FeslUnknown_00431710;
 // its 22 slots with the no-op defaults below folded to 0x005BDCF0 (ret), 0x00455850 (ret 4),
 // 0x00738C90 (ret 8) and 0x0041D430 (ret 0x10). The dispatcher calls slot 8 on its active handler
 // in 0x00433C50.
-class FeslUnknown_0041D430 : public StateHandler
+class ConnectionStateHandler : public StateHandler
 {
   public:
     virtual void vf0C()
@@ -75,5 +75,5 @@ class FeslUnknown_0041D430 : public StateHandler
     int unk0C; // zeroed by every allocation in 0x00432E20
 };
 
-typedef char FeslUnknown_0041D430_size[sizeof(FeslUnknown_0041D430) == 0x10 ? 1 : -1];
+typedef char ConnectionStateHandler_size[sizeof(ConnectionStateHandler) == 0x10 ? 1 : -1];
 } // namespace Fesl

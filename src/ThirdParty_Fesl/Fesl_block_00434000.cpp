@@ -12,15 +12,15 @@
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_0041CC70.h"
-#include "Fesl/FeslUnknown_00432DF0.h"
-#include "Fesl/FeslUnknown_004340E0.h"
+#include "Fesl/ConnectionState3.h"
+#include "Fesl/ConnectionState5.h"
 #include "Fesl/FeslUnknown_00431B50.h"
 #include "Fesl/FeslUnknown_00433E60.h"
-#include "Fesl/FeslUnknown_00431E30.h"
-#include "Fesl/FeslUnknown_00432A00.h"
-#include "Fesl/FeslUnknown_00432B50.h"
-#include "Fesl/FeslUnknown_004328C0.h"
-#include "Fesl/FeslUnknown_004337B0.h"
+#include "Fesl/ConnectionState8.h"
+#include "Fesl/ConnectionState10.h"
+#include "Fesl/ConnectionState11.h"
+#include "Fesl/ConnectionState9.h"
+#include "Fesl/ConnectionState12.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/FeslUnknown_00436AA0.h"
 #include "Fesl/FeslUnknown_00436F30.h"
@@ -130,7 +130,7 @@ void Free(void *p, int size);
 
 // From src/ThirdParty_Fesl/0x004340E0_FUN_004340E0.cpp
 // FUNCTION: 0x004340E0
-void Fesl::FeslUnknown_004340E0::OnActivate(int unused)
+void Fesl::ConnectionState5::OnActivate(int unused)
 {
     static_cast<ConnectionStateMachine *>(dispatcher)->unk78 = 1;
     DAT_00C1DA20->GetStateListeners()->FUN_00433210(&FeslUnknown_0041CC70::vf14);
@@ -160,7 +160,7 @@ void Fesl::FeslUnknown_004340E0::OnActivate(int unused)
 }
 // From src/ThirdParty_Fesl/0x00434480_FUN_00434480.cpp
 // FUNCTION: 0x00434480
-void Fesl::FeslUnknown_00431E30::FUN_00434480(TxnPacket *response, int unused)
+void Fesl::ConnectionState8::FUN_00434480(TxnPacket *response, int unused)
 {
     if (response->HasError())
     {
@@ -179,7 +179,7 @@ void Fesl::FeslUnknown_00431E30::FUN_00434480(TxnPacket *response, int unused)
 
 // From src/ThirdParty_Fesl/0x00434D90_FUN_00434D90.cpp
 // FUNCTION: 0x00434D90
-void Fesl::FeslUnknown_00432DF0::OnActivate(int unused)
+void Fesl::ConnectionState3::OnActivate(int unused)
 {
     static_cast<ConnectionStateMachine *>(dispatcher)->unk74 = 1;
     bool success = DirtySDK::NetConnConnect(0, 0, 0) >= 0;
@@ -245,14 +245,14 @@ FeslObject *FeslObject::FUN_00435190(int a, int b)
 }
 // From src/ThirdParty_Fesl/0x00435610_FUN_00435610.cpp
 // FUNCTION: 0x00435610
-void Fesl::FeslUnknown_00432A00::vf4C()
+void Fesl::ConnectionState10::vf4C()
 {
     FUN_00435560(record.countryCode);
 }
 
 // From src/ThirdParty_Fesl/0x00435620_FUN_00435620.cpp
 // FUNCTION: 0x00435620
-void Fesl::FeslUnknown_00432B50::FUN_00435620(TxnPacket *response, int unused)
+void Fesl::ConnectionState11::FUN_00435620(TxnPacket *response, int unused)
 {
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     unk10 = 0;
@@ -303,7 +303,7 @@ FeslObject *FeslObject::vfunction3(unsigned char flags)
 }
 // From src/ThirdParty_Fesl/0x00436140_FUN_00436140.cpp
 // FUNCTION: 0x00436140
-void Fesl::FeslUnknown_004337B0::vf44(const FeslUnknown_00431710 *source)
+void Fesl::ConnectionState12::vf44(const FeslUnknown_00431710 *source)
 {
     if (recordTransaction == 0)
     {
@@ -313,14 +313,14 @@ void Fesl::FeslUnknown_004337B0::vf44(const FeslUnknown_00431710 *source)
 
 // From src/ThirdParty_Fesl/0x00436150_FUN_00436150.cpp
 // FUNCTION: 0x00436150
-void Fesl::FeslUnknown_004337B0::vf40(const char *text)
+void Fesl::ConnectionState12::vf40(const char *text)
 {
     FUN_00435840(text);
 }
 
 // From src/ThirdParty_Fesl/0x00436370_FUN_00436370.cpp
 // FUNCTION: 0x00436370
-void Fesl::FeslUnknown_004328C0::vf4C()
+void Fesl::ConnectionState9::vf4C()
 {
     FUN_004362D0();
 }
@@ -329,7 +329,7 @@ void Fesl::FeslUnknown_004328C0::vf4C()
 // Initialises from an optional kind-5 node, either starting a request or
 // deferring via callback list.
 // FUNCTION: 0x00436380
-void Fesl::FeslUnknown_00432B50::OnActivate(int value)
+void Fesl::ConnectionState11::OnActivate(int value)
 {
     unk10 = 0;
     clearText = 0;
@@ -355,7 +355,7 @@ void Fesl::FeslUnknown_00432B50::OnActivate(int value)
 
 // From src/ThirdParty_Fesl/0x00436400_FUN_00436400.cpp
 // FUNCTION: 0x00436400
-void Fesl::FeslUnknown_00432B50::vf34(int account, int flag)
+void Fesl::ConnectionState11::vf34(int account, int flag)
 {
     FUN_00436020(reinterpret_cast<const FeslUnknown_00431350 *>(account), flag);
 }
@@ -393,13 +393,6 @@ void Fesl::FeslUnknown_00436F30::vf38()
     }
 }
 
-// From src/ThirdParty_Fesl/0x00437910_FUN_00437910.cpp
-// FUNCTION: 0x00437910
-void Fesl::AchievementManagerImpl::PrimarySlot64(int a, int b, int c)
-{
-    PrimarySlot60(a, b, c);
-}
-
 // From src/ThirdParty_Fesl/0x00437AD0_FUN_00437AD0.cpp
 // FUNCTION: 0x00437AD0
 Fesl::FeslUnknown_00437A50 &Fesl::FeslUnknown_00437A50::operator=(const FeslUnknown_00437A50 &other)
@@ -412,30 +405,6 @@ Fesl::FeslUnknown_00437A50 &Fesl::FeslUnknown_00437A50::operator=(const FeslUnkn
     for (int j = 0; j < 0x20; ++j)
         group[j] = other.group[j];
     return *this;
-}
-
-// From src/ThirdParty_Fesl/0x00437C20_FUN_00437C20.cpp
-// Clears entry fields in each group unless the state is 3.
-// FUNCTION: 0x00437C20
-void Fesl::AchievementManagerImpl::FUN_00437C20(int unused)
-{
-    if (state != 3)
-    {
-        GroupMap::iterator group = groups.begin();
-        GroupMap::iterator end = groups.end();
-        GroupMap::iterator cursor = group;
-        for (; group != end; ++group, ++cursor)
-        {
-            eastl::vector_map<eastl::string, FeslUnknown_0043C3A0>::iterator entry = cursor->second.entries.begin();
-            eastl::vector_map<eastl::string, FeslUnknown_0043C3A0>::iterator endEntry = cursor->second.entries.end();
-            eastl::vector_map<eastl::string, FeslUnknown_0043C3A0>::iterator cursorEntry = entry;
-            for (; entry != endEntry; ++entry, ++cursorEntry)
-            {
-                cursorEntry->second.unk60 = -1;
-                cursorEntry->second.unk64 = 0;
-            }
-        }
-    }
 }
 
 // From src/ThirdParty_Fesl/0x00437E70_FUN_00437E70.cpp

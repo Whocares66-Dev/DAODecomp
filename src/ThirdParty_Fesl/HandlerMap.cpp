@@ -1,8 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_0042A150.h"
+#include "Fesl/HandlerMap.h"
 
 // FUNCTION: 0x00421420
-void Fesl::FeslUnknown_0042A150::FUN_00421420(FeslHandlerNode **table, unsigned count)
+void Fesl::HandlerMap::FUN_00421420(FeslHandlerNode **table, unsigned count)
 {
     for (unsigned i = 0; i < count; ++i)
     {
@@ -25,7 +25,7 @@ void Fesl::FeslUnknown_0042A150::FUN_00421420(FeslHandlerNode **table, unsigned 
 void *__stdcall FUN_004214A0(unsigned);
 
 // FUNCTION: 0x00425990
-Fesl::FeslHandlerNode *Fesl::FeslUnknown_0042A150::FUN_00425990(const InsertValue &value)
+Fesl::FeslHandlerNode *Fesl::HandlerMap::FUN_00425990(const InsertValue &value)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -42,7 +42,7 @@ Fesl::FeslHandlerNode *Fesl::FeslUnknown_0042A150::FUN_00425990(const InsertValu
 }
 
 // FUNCTION: 0x004259F0
-void Fesl::FeslUnknown_0042A150::FUN_004259F0(unsigned size)
+void Fesl::HandlerMap::FUN_004259F0(unsigned size)
 {
     FeslHandlerNode **newBuckets = static_cast<FeslHandlerNode **>(FUN_004214A0(size));
     for (unsigned i = 0; i < bucketCount; ++i)
@@ -70,7 +70,7 @@ void Fesl::FeslUnknown_0042A150::FUN_004259F0(unsigned size)
 }
 
 // FUNCTION: 0x0042A150
-void Fesl::FeslUnknown_0042A150::FUN_0042A150()
+void Fesl::HandlerMap::FUN_0042A150()
 {
     FUN_00421420(buckets, bucketCount);
     FeslHandlerNode **buffer = buckets;
@@ -89,7 +89,7 @@ void Fesl::FeslUnknown_0042A150::FUN_0042A150()
 // Scalar deleting destructor emitted for the callback dispatcher.
 
 // FUNCTION: 0x0042A1B0
-Fesl::FeslUnknown_0042A150::Iterator Fesl::FeslUnknown_0042A150::FUN_0042A1B0(const unsigned &key)
+Fesl::HandlerMap::Iterator Fesl::HandlerMap::FUN_0042A1B0(const unsigned &key)
 {
     unsigned k = key;
     unsigned count = bucketCount;
@@ -127,7 +127,7 @@ unsigned int *LowerBoundU32(unsigned int *first, unsigned int *last, const unsig
 }
 
 // FUNCTION: 0x0042E620
-Fesl::FeslUnknown_0042A150::InsertResult Fesl::FeslUnknown_0042A150::FUN_0042E620(const InsertValue &value,
+Fesl::HandlerMap::InsertResult Fesl::HandlerMap::FUN_0042E620(const InsertValue &value,
                                                                                   InsertHint insertHint)
 {
     unsigned key = value.key;

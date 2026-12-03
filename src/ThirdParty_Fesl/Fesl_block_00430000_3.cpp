@@ -16,13 +16,13 @@
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_00431B50.h"
-#include "Fesl/FeslUnknown_00431C80.h"
-#include "Fesl/FeslUnknown_00431CB0.h"
-#include "Fesl/FeslUnknown_00431D60.h"
-#include "Fesl/FeslUnknown_00431E30.h"
-#include "Fesl/FeslUnknown_00431E40.h"
-#include "Fesl/FeslUnknown_00431E50.h"
-#include "Fesl/FeslUnknown_00431EF0.h"
+#include "Fesl/ConnectionState1.h"
+#include "Fesl/ConnectionState2.h"
+#include "Fesl/ConnectionState7.h"
+#include "Fesl/ConnectionState8.h"
+#include "Fesl/ConnectionState13.h"
+#include "Fesl/ConnectionState14.h"
+#include "Fesl/ConnectionState18.h"
 #include "Fesl/UserManagerImpl.h"
 #include "Fesl/TitleParametersImpl.h"
 #include <new>
@@ -203,18 +203,6 @@ void TransactorImpl::OnPacket(FeslAriesPacket *packet)
     }
 }
 
-// From src/ThirdParty_Fesl/0x00431870_FUN_00431870.cpp
-// FUNCTION: 0x00431870
-char *ConnectionManagerImpl::vf27()
-{
-    ConnectionStateMachine *owner = dispatcher;
-    if (owner != 0)
-    {
-        return owner->unk134;
-    }
-    return 0;
-}
-
 // From src/ThirdParty_Fesl/0x00431BC0_FUN_00431BC0.cpp
 // Whether someone born on the given date is old enough for the country's
 // first age limit, by the server's local date.
@@ -235,7 +223,7 @@ bool FeslUnknown_00431B50::vf08(const char *code, int day, int month, int year)
 
 // From src/ThirdParty_Fesl/0x00431C80_FUN_00431C80.cpp
 // FUNCTION: 0x00431C80
-void FeslUnknown_00431C80::OnActivate(int arg)
+void ConnectionState1::OnActivate(int arg)
 {
     static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F600();
     dispatcher->FUN_0042C430(3, arg);
@@ -243,7 +231,7 @@ void FeslUnknown_00431C80::OnActivate(int arg)
 
 // From src/ThirdParty_Fesl/0x00431CB0_FUN_00431CB0.cpp
 // FUNCTION: 0x00431CB0
-void FeslUnknown_00431CB0::OnActivate(int)
+void ConnectionState2::OnActivate(int)
 {
     static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F600();
     dispatcher->FUN_0042C430(4, 0);
@@ -251,28 +239,28 @@ void FeslUnknown_00431CB0::OnActivate(int)
 
 // From src/ThirdParty_Fesl/0x00431D60_FUN_00431D60.cpp
 // FUNCTION: 0x00431D60
-void FeslUnknown_00431D60::vf10()
+void ConnectionState7::vf10()
 {
     dispatcher->FUN_0042C430(9, 0);
 }
 
 // From src/ThirdParty_Fesl/0x00431E30_FUN_00431E30.cpp
 // FUNCTION: 0x00431E30
-void FeslUnknown_00431E30::FUN_00431E30()
+void ConnectionState8::FUN_00431E30()
 {
     dispatcher->FUN_0042C430(7, 0);
 }
 
 // From src/ThirdParty_Fesl/0x00431E40_FUN_00431E40.cpp
 // FUNCTION: 0x00431E40
-void FeslUnknown_00431E40::vf50()
+void ConnectionState13::vf50()
 {
     dispatcher->FUN_0042C430(0xc, 0);
 }
 
 // From src/ThirdParty_Fesl/0x00431EA0_FUN_00431EA0.cpp
 // FUNCTION: 0x00431EA0
-void FeslUnknown_00431E50::vf0C()
+void ConnectionState14::vf0C()
 {
     if (pending)
     {
@@ -283,7 +271,7 @@ void FeslUnknown_00431E50::vf0C()
 // From src/ThirdParty_Fesl/0x00432D80_FUN_00432D80.cpp
 // Copies a type-0 activation or clears the record.
 // FUNCTION: 0x00432D80
-void FeslUnknown_00431EF0::OnActivate(int value)
+void ConnectionState18::OnActivate(int value)
 {
     const Activation *p = reinterpret_cast<const Activation *>(value);
     if (p)
@@ -299,11 +287,3 @@ void FeslUnknown_00431EF0::OnActivate(int value)
     active = 1;
 }
 
-// From src/ThirdParty_Fesl/0x00433E10_FUN_00433E10.cpp
-// Reports a category and message through the dispatcher with no error code.
-// FUNCTION: 0x00433E10
-void ConnectionManagerImpl::vf24(int category, const char *message)
-{
-    if (dispatcher)
-        dispatcher->FUN_00433B10(0, 0, category, message);
-}

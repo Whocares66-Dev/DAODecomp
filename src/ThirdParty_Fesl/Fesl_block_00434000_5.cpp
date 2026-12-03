@@ -20,8 +20,8 @@ template <> void Fesl::FeslUnknown_00433890::Strings::reserve(Fesl::FeslUnknown_
 #include "Fesl/TxnPacket.h"
 #include "Fesl/AccountService.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_00431D60.h"
-#include "Fesl/FeslUnknown_004337B0.h"
+#include "Fesl/ConnectionState7.h"
+#include "Fesl/ConnectionState12.h"
 #include "Fesl/ConnectionSession.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
@@ -47,7 +47,7 @@ static __forceinline void NotifyLoginError(ConnectionStateMachine *owner, int co
 
 // From src/ThirdParty_Fesl/0x00434950_FUN_00434950.cpp
 // FUNCTION: 0x00434950
-void Fesl::FeslUnknown_004337B0::FUN_00434950(TxnPacket *response, int unused)
+void Fesl::ConnectionState12::FUN_00434950(TxnPacket *response, int unused)
 {
     nameTransaction = 0;
     unsigned error = response->GetStatus();
@@ -82,7 +82,7 @@ void Fesl::FeslUnknown_004337B0::FUN_00434950(TxnPacket *response, int unused)
 
 // From src/ThirdParty_Fesl/0x00435360_FUN_00435360.cpp
 // FUNCTION: 0x00435360
-void Fesl::FeslUnknown_00431D60::FUN_00435360(const char *nuid, const char *password, const char *info, char encrypted,
+void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password, const char *info, char encrypted,
                                               const char *tos)
 {
     if (!unk4B8)
@@ -101,7 +101,7 @@ void Fesl::FeslUnknown_00431D60::FUN_00435360(const char *nuid, const char *pass
         else
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
                 ->vf48(&request, nuid, password, encrypted, 0, tos);
-        void (FeslUnknown_00431D60::*method)(TxnPacket *, int) = &FeslUnknown_00431D60::FUN_004341F0;
+        void (ConnectionState7::*method)(TxnPacket *, int) = &ConnectionState7::FUN_004341F0;
         int zero = 0;
         AccountService *account =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
@@ -125,14 +125,6 @@ void Fesl::FeslUnknown_00433890::FUN_00436160(int count)
     }
     if (count > 0)
         strings->reserve(count);
-}
-
-// From src/ThirdParty_Fesl/0x004362B0_FUN_004362B0.cpp
-// FUNCTION: 0x004362B0
-void Fesl::ConnectionManagerImpl::FUN_004362B0(FeslUnknown_0041CC70 *listener)
-{
-    if (listener != 0)
-        stateListeners.FUN_00440390(listener);
 }
 
 // From src/ThirdParty_Fesl/0x00436DE0_FUN_00436DE0.cpp
@@ -164,62 +156,6 @@ void Fesl::FeslUnknown_00436AA0::FUN_00436DE0(char *out, int size)
         count = size;
     }
     out[count] = 0;
-}
-
-// From src/ThirdParty_Fesl/0x00437630_FUN_00437630.cpp
-// FUNCTION: 0x00437630
-int Fesl::AchievementManagerImpl::PrimarySlot20() const
-{
-    int size = unk44 * 0x60;
-    if (size != 0)
-        return size + 0x80;
-    return 0;
-}
-
-// From src/ThirdParty_Fesl/0x00437650_FUN_00437650.cpp
-// FUNCTION: 0x00437650
-int Fesl::AchievementManagerImpl::FUN_00437650(int code)
-{
-    int result;
-    switch (code)
-    {
-    case 0:
-        result = 0;
-        break;
-    case -102:
-        result = -102;
-        break;
-    case -109:
-    case -105:
-    case -104:
-    case -103:
-    case -100:
-    case 20:
-        result = -702;
-        break;
-    case 99:
-        result = -701;
-        break;
-    case 19052:
-        result = -722;
-        break;
-    case 19042:
-        result = -709;
-        break;
-    case 19001:
-        result = -721;
-        break;
-    case 19020:
-    case 19021:
-    case 19023:
-        result = -717;
-        break;
-    default:
-        result = code;
-        break;
-    }
-    lastStatus = code;
-    return result;
 }
 
 // From src/ThirdParty_Fesl/0x00437920_FUN_00437920.cpp
