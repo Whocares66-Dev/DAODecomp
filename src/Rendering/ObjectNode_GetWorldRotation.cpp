@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0055DAE0..0x0055F1E0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "IRoomLayout.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Math/VectorUA4f.h"
@@ -9,9 +12,11 @@
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 #include "GraphicsStructures/Morph.h"
+
 template <>
 __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::push_back(
     GraphicsStructures::ObjectNode *const &);
+
 class OwnerSub
 {
   public:
@@ -119,23 +124,23 @@ class VSlots
     virtual void vf6C();
     virtual void vf70(void *visitor);
 };
-} // namespace GraphicsStructures
 
-namespace GraphicsStructures
-{
 class Visitor
 {
   public:
     int pad0[9];
     unsigned flags; // +0x24
 };
+
 } // namespace GraphicsStructures
 
 extern ECBase::ECString g_emptyString;
+
 struct MorphTmp
 {
     float x, y, z, w;
 };
+
 __forceinline void CopyMatrix(Math::Matrix4x4f *d, const Math::Matrix4x4f *s)
 {
     _mm_store_ps(&d->m00, _mm_load_ps(&s->m00));
@@ -253,6 +258,8 @@ void *GraphicsStructures::ObjectNode::GetDrawBatch()
     }
     return blueprint->drawBatch;
 }
+
+// FUNCTION: 0x0055DD40 FacialAnimation::IFaceAnimatableNode::~IFaceAnimatableNode
 
 // FUNCTION: 0x0055DD70
 void GraphicsStructures::ObjectNode::GetBindMatrices(float *bind16, float *inverseBind16)
@@ -631,6 +638,18 @@ void GraphicsStructures::ObjectNode::BakeWorldPlacement()
     self->owner->modelName = g_emptyString;
 }
 
+// From
+// src/Rendering/0x0055E860_GraphicsStructures_ObjectNode_AttachToObject.cpp
+// FUNCTION: 0x0055E860
+void GraphicsStructures::ObjectNode::AttachToObject()
+{
+    blueprint->AttachToObject(owner, this);
+    for (unsigned int i = 0; i < children.InlineSize(); ++i)
+    {
+        children[i]->AttachToObject();
+    }
+}
+
 // FUNCTION: 0x0055E8D0
 GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNode::FindDescendant(const ECBase::ECString *name)
 {
@@ -895,17 +914,3 @@ void GraphicsStructures::ObjectNode::CollectAttachmentEmitters(std::vector<Objec
         node->CollectAttachmentEmitters(outNodes);
     }
 }
-
-// From
-// src/Rendering/0x0055E860_GraphicsStructures_ObjectNode_AttachToObject.cpp
-// FUNCTION: 0x0055E860
-void GraphicsStructures::ObjectNode::AttachToObject()
-{
-    blueprint->AttachToObject(owner, this);
-    for (unsigned int i = 0; i < children.InlineSize(); ++i)
-    {
-        children[i]->AttachToObject();
-    }
-}
-
-// FUNCTION: 0x0055DD40 FacialAnimation::IFaceAnimatableNode::~IFaceAnimatableNode

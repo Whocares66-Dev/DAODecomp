@@ -13,24 +13,6 @@ struct Vec3T
     }
 };
 
-// From src/Physics/0x0052D2E0_Physics_BoxShapePrototype_BoxShapePrototype.cpp
-// FUNCTION: 0x0052D2E0
-Physics::BoxShapePrototype::BoxShapePrototype(float *src)
-    : Physics::ShapePrototype(2, Vec4f(0.0f, 0.0f, 0.0f, 1.0f), Vec4f(0.0f, 0.0f, 0.0f, 1.0f))
-{
-    unkE0 = src[0];
-    unkE4 = src[1];
-    unkE8 = src[2];
-}
-
-// From src/Physics/0x0052D490_Physics_BoxShapePrototype_GetMemoryFootprint.cpp
-// FUNCTION: 0x0052D490
-void Physics::BoxShapePrototype::GetMemoryFootprint(int *size, int *extra)
-{
-    *size = 0xf0;
-    *extra = 0;
-}
-
 // From src/Physics/0x005AF3D0_Physics_BoxShapePrototype_BoxShapePrototype.cpp
 // FUNCTION: 0x005AF3D0
 Physics::BoxShapePrototype::BoxShapePrototype()
