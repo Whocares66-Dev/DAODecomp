@@ -8,10 +8,9 @@ unsigned int UnselectAllScreenshotsMessage::GetType::s_guard;
 // FUNCTION: 0x006217B0
 void *UnselectAllScreenshotsMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((UnselectAllScreenshotsMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        UnselectAllScreenshotsMessage::GetType::s_guard = UnselectAllScreenshotsMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

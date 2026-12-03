@@ -8,10 +8,9 @@ unsigned int CancelPurchaseMessage::GetType::s_guard;
 // FUNCTION: 0x00724850
 void *CancelPurchaseMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((CancelPurchaseMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        CancelPurchaseMessage::GetType::s_guard = CancelPurchaseMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

@@ -33,10 +33,9 @@ void *GUI::PrintToLogMessage::Create()
 // FUNCTION: 0x00525980
 void *GUI::PrintToLogMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::PrintToLogMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::PrintToLogMessage::GetType::s_guard = GUI::PrintToLogMessage::GetType::s_guard | 1;
         if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
         {
             GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;

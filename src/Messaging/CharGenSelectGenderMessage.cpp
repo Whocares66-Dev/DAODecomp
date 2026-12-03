@@ -19,10 +19,9 @@ inline CharGenSelectGenderMessage::CharGenSelectGenderMessage()
 // FUNCTION: 0x00734810
 void *CharGenSelectGenderMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((CharGenSelectGenderMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        CharGenSelectGenderMessage::GetType::s_guard = CharGenSelectGenderMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

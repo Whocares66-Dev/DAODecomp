@@ -8,10 +8,9 @@ unsigned int HideAllFloatiesMessage::GetType::s_guard;
 // FUNCTION: 0x0070AD50
 void *HideAllFloatiesMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((HideAllFloatiesMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        HideAllFloatiesMessage::GetType::s_guard = HideAllFloatiesMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

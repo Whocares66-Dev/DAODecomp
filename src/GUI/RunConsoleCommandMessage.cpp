@@ -65,10 +65,9 @@ void *GUI::RunConsoleCommandMessage::Create()
 // FUNCTION: 0x00525AC0
 void *GUI::RunConsoleCommandMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::RunConsoleCommandMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::RunConsoleCommandMessage::GetType::s_guard = GUI::RunConsoleCommandMessage::GetType::s_guard | 1;
         if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
         {
             GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;

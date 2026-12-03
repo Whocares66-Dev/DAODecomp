@@ -28,10 +28,9 @@ GUI::PrintToConsoleMessage::PrintToConsoleMessage(const PrintToConsoleMessage &o
 // FUNCTION: 0x00525830
 void *GUI::PrintToConsoleMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::PrintToConsoleMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::PrintToConsoleMessage::GetType::s_guard = GUI::PrintToConsoleMessage::GetType::s_guard | 1;
         if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
         {
             GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;

@@ -15,10 +15,9 @@ AutoLevelUpMessage::AutoLevelUpMessage(int value)
 // FUNCTION: 0x0064DC50
 void *AutoLevelUpMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((AutoLevelUpMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        AutoLevelUpMessage::GetType::s_guard = AutoLevelUpMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

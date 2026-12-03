@@ -8,10 +8,9 @@ unsigned int SelectedGUICharacterChangedMessage::GetType::s_guard;
 // FUNCTION: 0x00730E90
 void *SelectedGUICharacterChangedMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((SelectedGUICharacterChangedMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        SelectedGUICharacterChangedMessage::GetType::s_guard = SelectedGUICharacterChangedMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;
