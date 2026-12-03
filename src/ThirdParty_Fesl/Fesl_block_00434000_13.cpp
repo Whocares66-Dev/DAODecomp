@@ -26,7 +26,6 @@ void __fastcall FUN_004361C0(TextStore *, int, const eastl::string *);
 
 // From src/ThirdParty_Fesl/0x004365F0_FUN_004365F0.cpp
 // Processes a response and dispatches the resulting list or error.
-// NONMATCHING: 8 bytes differ; two saved values swap stack slots (declaration-count tie)
 // FUNCTION: 0x004365F0
 void ConnectionState13::FUN_004365F0(TxnPacket *input, int unused)
 {
