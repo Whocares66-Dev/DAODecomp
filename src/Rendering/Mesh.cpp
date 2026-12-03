@@ -146,3 +146,9 @@ void GraphicsStructures::Mesh::SetDeviceBuffer0(Graphics::RenderStream *stream)
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"
+
+// folded in the exe with Stub::GetAddress_0x8 (0x004F9390)
+ECBase::ECString *GraphicsStructures::Mesh::GetName()
+{
+    return &name;
+}
