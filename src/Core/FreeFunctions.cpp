@@ -140,12 +140,6 @@ extern unsigned int g_randomState;
 // <this file> Put the declarations it needs above (classes, callees, globals),
 // then the function.
 
-// FUNCTION: 0x007CD860
-double __cdecl GetDoubleAtOffset(char *base, int offset)
-{
-    return *(double *)(base + offset);
-}
-
 #include "ClampedUnitFloat.h"
 
 // FUNCTION: 0x0069F8D0
@@ -167,19 +161,6 @@ void ClampedUnitFloat::SetValue(float value)
 
 // From src/Core/0x0070A9B0_Rect_ContainsPointWithMargin.cpp
 #include "Rect.h"
-
-// FUNCTION: 0x0070A9B0
-int Rect::ContainsPointWithMargin(int *point, int marginX, int marginY)
-{
-    if (point[0] >= x + marginX && point[0] < w - marginX + x)
-    {
-        if (point[1] >= y + marginY && point[1] < h - marginY + y)
-        {
-            return 1;
-        }
-    }
-    return 0;
-}
 
 // The script variable name entry registered under key in a name table (the global table when table is null),
 // or the default entry.

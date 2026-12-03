@@ -42,13 +42,6 @@ void ClearChanterBoardMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776850_ClearChanterBoardMessage_Create.cpp
-// FUNCTION: 0x00776850
-void *ClearChanterBoardMessage::Create()
-{
-    return new ClearChanterBoardMessage();
-}
-
 // From src/Messaging/0x0077DB60_ClearChanterBoardMessage_Clone.cpp
 // FUNCTION: 0x0077DB60
 void *ClearChanterBoardMessage::Clone()

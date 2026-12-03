@@ -45,13 +45,6 @@ void TeleportPlayerMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007790E0_TeleportPlayerMessage_Create.cpp
-// FUNCTION: 0x007790E0
-void *TeleportPlayerMessage::Create()
-{
-    return new TeleportPlayerMessage();
-}
-
 // From src/Messaging/0x0077F3E0_TeleportPlayerMessage_Clone.cpp
 // FUNCTION: 0x0077F3E0
 void *TeleportPlayerMessage::Clone()

@@ -60,13 +60,6 @@ EnableKeyRemappingMessage::EnableKeyRemappingMessage(const EnableKeyRemappingMes
     bindingSlot = other.bindingSlot;
 }
 
-// From src/Messaging/0x007796A0_EnableKeyRemappingMessage_Create.cpp
-// FUNCTION: 0x007796A0
-void *EnableKeyRemappingMessage::Create()
-{
-    return new EnableKeyRemappingMessage();
-}
-
 // From src/Messaging/0x0077FCC0_EnableKeyRemappingMessage_Clone.cpp
 // FUNCTION: 0x0077FCC0
 void *EnableKeyRemappingMessage::Clone()

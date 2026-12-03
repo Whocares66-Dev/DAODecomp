@@ -1,4 +1,11 @@
+// The original translation unit of the object 0x004C4D00..0x004C4DE0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Multithreading/ScopedLock.h"
+#include "Multithreading/Task.h"
+#include "Multithreading/TaskQueue.h"
+#include "ECMemory/Pools.h"
+#include "IntLimits.h"
 
 // From src/Core/0x004C4D00_Multithreading_ScopedLock_ScopedLock.cpp
 // FUNCTION: 0x004C4D00
@@ -50,4 +57,16 @@ bool Multithreading::ScopedLock::Unlock()
         return false;
     unk0 = false;
     return true;
+}
+
+// From src/Core/0x004C4DA0_Multithreading_Task_Task.cpp
+// FUNCTION: 0x00572A50 Multithreading::Task::~Task
+// FUNCTION: 0x004C4DA0
+Multithreading::Task::Task(int kind)
+{
+    unk4 = 100;
+    unk8 = 0;
+    priority = kind;
+    unk10[0] = ECMemory::GetCurrentPoolId();
+    unk10[1] = GetMaxInt();
 }

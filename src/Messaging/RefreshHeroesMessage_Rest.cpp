@@ -21,13 +21,6 @@ void *RefreshHeroesMessage::GetType()
     return &s_classInfo;
 }
 
-// From src/Messaging/0x00777E00_RefreshHeroesMessage_Create.cpp
-// FUNCTION: 0x00777E00
-Messages::Message *RefreshHeroesMessage::Create()
-{
-    return new RefreshHeroesMessage();
-}
-
 // From src/Messaging/0x0077C2C0_RefreshHeroesMessage_Clone.cpp
 // FUNCTION: 0x0077C2C0
 void *RefreshHeroesMessage::Clone()

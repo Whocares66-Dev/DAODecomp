@@ -42,13 +42,6 @@ void CycleFullScreenGUILeftMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00777A20_CycleFullScreenGUILeftMessage_Create.cpp
-// FUNCTION: 0x00777A20
-void *CycleFullScreenGUILeftMessage::Create()
-{
-    return new CycleFullScreenGUILeftMessage();
-}
-
 // From src/Messaging/0x0077BE60_CycleFullScreenGUILeftMessage_Clone.cpp
 // FUNCTION: 0x0077BE60
 void *CycleFullScreenGUILeftMessage::Clone()

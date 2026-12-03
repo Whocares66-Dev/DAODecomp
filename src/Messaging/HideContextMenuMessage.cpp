@@ -42,13 +42,6 @@ void HideContextMenuMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00778530_HideContextMenuMessage_Create.cpp
-// FUNCTION: 0x00778530
-void *HideContextMenuMessage::Create()
-{
-    return new HideContextMenuMessage();
-}
-
 // From src/Messaging/0x0077CF10_HideContextMenuMessage_Clone.cpp
 // FUNCTION: 0x0077CF10
 void *HideContextMenuMessage::Clone()

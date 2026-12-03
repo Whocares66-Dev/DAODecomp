@@ -83,13 +83,6 @@ RimLoadedMessage::RimLoadedMessage(const RimLoadedMessage &other) : Messages::Ga
 {
 }
 
-// From src/Messaging/0x00778EE0_RimLoadedMessage_Create.cpp
-// FUNCTION: 0x00778EE0
-void *RimLoadedMessage::Create()
-{
-    return new RimLoadedMessage();
-}
-
 // From src/Messaging/0x0077E420_RimLoadedMessage_Clone.cpp
 // FUNCTION: 0x0077E420
 void *RimLoadedMessage::Clone()

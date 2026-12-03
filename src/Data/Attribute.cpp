@@ -730,14 +730,6 @@ SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, EC
 {
 }
 
-// FUNCTION: 0x005C5C20
-SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-                     SmartData::NamedMemberLookup>::
-    Attribute(const ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > &value)
-    : InternalStorage<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashParams<unsigned int> > >(value)
-{
-}
-
 // FUNCTION: 0x005C6250
 template <>
 SmartData::Attribute<SmartData::SmartObject *, SmartData::PointerMemberLookup>::Attribute(

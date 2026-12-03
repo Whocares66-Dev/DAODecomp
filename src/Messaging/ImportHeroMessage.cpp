@@ -25,13 +25,6 @@ void ImportHeroMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00778040_ImportHeroMessage_Create.cpp
-// FUNCTION: 0x00778040
-void *ImportHeroMessage::Create()
-{
-    return new ImportHeroMessage();
-}
-
 // From src/Messaging/0x0077C730_ImportHeroMessage_Clone.cpp
 // FUNCTION: 0x0077C730
 void *ImportHeroMessage::Clone()

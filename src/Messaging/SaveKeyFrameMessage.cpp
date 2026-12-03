@@ -42,13 +42,6 @@ void SaveKeyFrameMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00777DA0_SaveKeyFrameMessage_Create.cpp
-// FUNCTION: 0x00777DA0
-SaveKeyFrameMessage *SaveKeyFrameMessage::Create()
-{
-    return new SaveKeyFrameMessage();
-}
-
 // From src/Messaging/0x0077C1E0_SaveKeyFrameMessage_Clone.cpp
 // FUNCTION: 0x0077C1E0
 void *SaveKeyFrameMessage::Clone()

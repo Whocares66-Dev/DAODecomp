@@ -42,13 +42,6 @@ void ToggleTacticalCameraMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776D20_ToggleTacticalCameraMessage_Create.cpp
-// FUNCTION: 0x00776D20
-void *ToggleTacticalCameraMessage::Create()
-{
-    return new ToggleTacticalCameraMessage();
-}
-
 // From src/Messaging/0x00779FB0_ToggleTacticalCameraMessage_Clone.cpp
 // FUNCTION: 0x00779FB0
 void *ToggleTacticalCameraMessage::Clone()

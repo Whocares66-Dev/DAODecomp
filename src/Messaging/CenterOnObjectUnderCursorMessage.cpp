@@ -42,13 +42,6 @@ void CenterOnObjectUnderCursorMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776670_CenterOnObjectUnderCursorMessage_Create.cpp
-// FUNCTION: 0x00776670
-Messages::Message *CenterOnObjectUnderCursorMessage::Create()
-{
-    return new CenterOnObjectUnderCursorMessage();
-}
-
 // From src/Messaging/0x0077D7E0_CenterOnObjectUnderCursorMessage_Clone.cpp
 // FUNCTION: 0x0077D7E0
 void *CenterOnObjectUnderCursorMessage::Clone()

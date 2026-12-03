@@ -1,8 +1,14 @@
+// The original translation unit of the object 0x00734460..0x00734560 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CharGenUpdateBeardMessage.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo CharGenUpdateBeardMessage::s_classInfo = {-1, 0};
+
 unsigned int CharGenUpdateBeardMessage::GetType::s_guard;
+
+#include "Messages/DataStream.h"
 
 // From src/Messaging/0x00734460_CharGenUpdateBeardMessage_GetType.cpp
 // FUNCTION: 0x00734460
@@ -19,14 +25,6 @@ void *CharGenUpdateBeardMessage::GetType()
         s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
     return &s_classInfo;
-}
-
-// From
-// src/Messaging/0x007344A0_CharGenUpdateBeardMessage_CharGenUpdateBeardMessage.cpp
-// FUNCTION: 0x007344A0
-inline CharGenUpdateBeardMessage::CharGenUpdateBeardMessage()
-{
-    unk4 = 0;
 }
 
 // From src/Messaging/0x007344C0_CharGenUpdateBeardMessage_InitType.cpp
@@ -53,9 +51,8 @@ void CharGenUpdateBeardMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007780C0_CharGenUpdateBeardMessage_Create.cpp
-// FUNCTION: 0x007780C0
-void *CharGenUpdateBeardMessage::Create()
+// FUNCTION: 0x00734520
+void CharGenUpdateBeardMessage::Read(void *stream)
 {
-    return new CharGenUpdateBeardMessage();
+    static_cast<Messages::DataStream *>(stream)->ReadFloat(&unk4);
 }

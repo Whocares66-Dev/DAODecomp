@@ -10,7 +10,8 @@ void *SelectPartyMemberUnderCursorMessage::GetType()
 {
     if ((SelectPartyMemberUnderCursorMessage::GetType::s_guard & 1) == 0)
     {
-        SelectPartyMemberUnderCursorMessage::GetType::s_guard = SelectPartyMemberUnderCursorMessage::GetType::s_guard | 1;
+        SelectPartyMemberUnderCursorMessage::GetType::s_guard =
+            SelectPartyMemberUnderCursorMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
@@ -41,13 +42,6 @@ void SelectPartyMemberUnderCursorMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-}
-
-// From src/Messaging/0x007764D0_SelectPartyMemberUnderCursorMessage_Create.cpp
-// FUNCTION: 0x007764D0
-void *SelectPartyMemberUnderCursorMessage::Create()
-{
-    return new SelectPartyMemberUnderCursorMessage();
 }
 
 // From src/Messaging/0x0077D620_SelectPartyMemberUnderCursorMessage_Clone.cpp

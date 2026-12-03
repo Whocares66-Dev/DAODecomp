@@ -42,13 +42,6 @@ void RequestTargetMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007760F0_RequestTargetMessage_Create.cpp
-// FUNCTION: 0x007760F0
-void *RequestTargetMessage::Create()
-{
-    return new RequestTargetMessage();
-}
-
 // From src/Messaging/0x0077B130_RequestTargetMessage_Clone.cpp
 // FUNCTION: 0x0077B130
 void *RequestTargetMessage::Clone()

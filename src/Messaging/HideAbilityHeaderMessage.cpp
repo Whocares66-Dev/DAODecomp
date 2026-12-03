@@ -51,13 +51,6 @@ void HideAbilityHeaderMessage::Read(void *stream)
     input->ReadUInt8(&field6);
 }
 
-// From src/Messaging/0x00779910_HideAbilityHeaderMessage_Create.cpp
-// FUNCTION: 0x00779910
-void *HideAbilityHeaderMessage::Create()
-{
-    return new HideAbilityHeaderMessage();
-}
-
 // From src/Messaging/0x0077F940_HideAbilityHeaderMessage_Clone.cpp
 // FUNCTION: 0x0077F940
 void *HideAbilityHeaderMessage::Clone()

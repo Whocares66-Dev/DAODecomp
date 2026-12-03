@@ -42,13 +42,6 @@ void UnpauseMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007786D0_UnpauseMessage_Create.cpp
-// FUNCTION: 0x007786D0
-void *UnpauseMessage::Create()
-{
-    return new UnpauseMessage();
-}
-
 // From src/Messaging/0x0077E0A0_UnpauseMessage_Clone.cpp
 // FUNCTION: 0x0077E0A0
 void *UnpauseMessage::Clone()

@@ -57,13 +57,6 @@ void *ShowPartyPickerMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x007765B0_ShowPartyPickerMessage_Create.cpp
-// FUNCTION: 0x007765B0
-void *ShowPartyPickerMessage::Create()
-{
-    return new ShowPartyPickerMessage();
-}
-
 // The implicit destructor (a jump to Message's); the linker folds every message class's copy into this one.
 // FUNCTION: 0x0064DF40 ShowPartyPickerMessage::~ShowPartyPickerMessage
 

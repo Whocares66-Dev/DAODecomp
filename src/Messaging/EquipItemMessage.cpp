@@ -42,13 +42,6 @@ void EquipItemMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007789F0_EquipItemMessage_Create.cpp
-// FUNCTION: 0x007789F0
-void *EquipItemMessage::Create()
-{
-    return new EquipItemMessage();
-}
-
 // From src/Messaging/0x0077CB90_EquipItemMessage_Clone.cpp
 // FUNCTION: 0x0077CB90
 void *EquipItemMessage::Clone()

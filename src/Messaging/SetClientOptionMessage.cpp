@@ -88,13 +88,6 @@ SetClientOptionMessage::~SetClientOptionMessage()
 {
 }
 
-// From src/Messaging/0x00779260_SetClientOptionMessage_Create.cpp
-// FUNCTION: 0x00779260
-void *SetClientOptionMessage::Create()
-{
-    return new SetClientOptionMessage();
-}
-
 // From src/Messaging/0x0077F680_SetClientOptionMessage_Clone.cpp
 // FUNCTION: 0x0077F680
 void *SetClientOptionMessage::Clone()

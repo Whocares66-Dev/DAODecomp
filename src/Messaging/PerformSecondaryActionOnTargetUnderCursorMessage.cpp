@@ -11,7 +11,8 @@ void *PerformSecondaryActionOnTargetUnderCursorMessage::GetType()
 {
     if ((PerformSecondaryActionOnTargetUnderCursorMessage::GetType::s_guard & 1) == 0)
     {
-        PerformSecondaryActionOnTargetUnderCursorMessage::GetType::s_guard = PerformSecondaryActionOnTargetUnderCursorMessage::GetType::s_guard | 1;
+        PerformSecondaryActionOnTargetUnderCursorMessage::GetType::s_guard =
+            PerformSecondaryActionOnTargetUnderCursorMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
@@ -42,14 +43,6 @@ void PerformSecondaryActionOnTargetUnderCursorMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-}
-
-// From
-// src/Messaging/0x00778470_PerformSecondaryActionOnTargetUnderCursorMessage_Create.cpp
-// FUNCTION: 0x00778470
-Messages::Message *PerformSecondaryActionOnTargetUnderCursorMessage::Create()
-{
-    return new PerformSecondaryActionOnTargetUnderCursorMessage();
 }
 
 // From

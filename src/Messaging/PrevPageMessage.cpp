@@ -42,13 +42,6 @@ void PrevPageMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00779410_PrevPageMessage_Create.cpp
-// FUNCTION: 0x00779410
-void *PrevPageMessage::Create()
-{
-    return new PrevPageMessage();
-}
-
 // From src/Messaging/0x0077A250_PrevPageMessage_Clone.cpp
 // FUNCTION: 0x0077A250
 void *PrevPageMessage::Clone()

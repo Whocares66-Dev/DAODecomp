@@ -933,12 +933,6 @@ void __cdecl CClientOptions::CreateGlobals(void)
     g_ClientOptions->CopyToSaved(false);
 }
 
-// FUNCTION: 0x006DBFE0
-ECBase::ECString &CClientOptions::GetStartupMovie(unsigned int index)
-{
-    return *startupMovies[index].GetValueAddress();
-}
-
 // FUNCTION: 0x007C4BD0
 int CClientOptions::GetCorpseLimit()
 {

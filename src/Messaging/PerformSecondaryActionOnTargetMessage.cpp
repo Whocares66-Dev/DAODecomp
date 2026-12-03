@@ -11,7 +11,8 @@ void *PerformSecondaryActionOnTargetMessage::GetType()
 {
     if ((PerformSecondaryActionOnTargetMessage::GetType::s_guard & 1) == 0)
     {
-        PerformSecondaryActionOnTargetMessage::GetType::s_guard = PerformSecondaryActionOnTargetMessage::GetType::s_guard | 1;
+        PerformSecondaryActionOnTargetMessage::GetType::s_guard =
+            PerformSecondaryActionOnTargetMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
@@ -42,14 +43,6 @@ void PerformSecondaryActionOnTargetMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-}
-
-// From
-// src/Messaging/0x00776BA0_PerformSecondaryActionOnTargetMessage_Create.cpp
-// FUNCTION: 0x00776BA0
-void *PerformSecondaryActionOnTargetMessage::Create()
-{
-    return new PerformSecondaryActionOnTargetMessage();
 }
 
 // From src/Messaging/0x00779C30_PerformSecondaryActionOnTargetMessage_Clone.cpp

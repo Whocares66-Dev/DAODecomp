@@ -42,13 +42,6 @@ void PauseMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00778670_PauseMessage_Create.cpp
-// FUNCTION: 0x00778670
-void *PauseMessage::Create()
-{
-    return new PauseMessage();
-}
-
 // From src/Messaging/0x0077DFC0_PauseMessage_Clone.cpp
 // FUNCTION: 0x0077DFC0
 void *PauseMessage::Clone()

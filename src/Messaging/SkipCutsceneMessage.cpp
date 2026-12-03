@@ -42,13 +42,6 @@ void SkipCutsceneMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00778E20_SkipCutsceneMessage_Create.cpp
-// FUNCTION: 0x00778E20
-Messages::Message *SkipCutsceneMessage::Create()
-{
-    return new SkipCutsceneMessage();
-}
-
 // From src/Messaging/0x0077EF80_SkipCutsceneMessage_Clone.cpp
 // FUNCTION: 0x0077EF80
 void *SkipCutsceneMessage::Clone()

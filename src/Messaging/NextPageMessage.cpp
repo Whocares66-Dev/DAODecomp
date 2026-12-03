@@ -42,13 +42,6 @@ void NextPageMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007793B0_NextPageMessage_Create.cpp
-// FUNCTION: 0x007793B0
-Messages::Message *NextPageMessage::Create()
-{
-    return new NextPageMessage();
-}
-
 // From src/Messaging/0x0077A170_NextPageMessage_Clone.cpp
 // FUNCTION: 0x0077A170
 void *NextPageMessage::Clone()

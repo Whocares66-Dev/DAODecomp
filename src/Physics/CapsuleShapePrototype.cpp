@@ -30,15 +30,4 @@ Physics::CapsuleShapePrototype::CapsuleShapePrototype()
     height = 1.0f;
 }
 
-// From src/Physics/0x0081B9D0_Physics_CapsuleShapePrototype_Clone.cpp
-// FUNCTION: 0x0081B9D0
-Physics::CapsuleShapePrototype *Physics::CapsuleShapePrototype::Clone()
-{
-    CapsuleShapePrototype *dest = new CapsuleShapePrototype(0.0f, 0.0f);
-    CopyCommonFieldsTo(dest);
-    dest->radius = radius;
-    dest->height = height;
-    return dest;
-}
-
 const float Physics::CapsuleShapePrototype::s_capsuleAxisRotation = -1.5707964f;

@@ -68,6 +68,8 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "Game/ScriptConstants.h"
 #include "Gff4/FieldIds.h"
 
+template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+
 extern CClientExoApp *g_clientExoApp;
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;

@@ -42,13 +42,6 @@ void SelectNextUsableObjectMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00777460_SelectNextUsableObjectMessage_Create.cpp
-// FUNCTION: 0x00777460
-void *SelectNextUsableObjectMessage::Create()
-{
-    return new SelectNextUsableObjectMessage();
-}
-
 // From src/Messaging/0x0077B680_SelectNextUsableObjectMessage_Clone.cpp
 // FUNCTION: 0x0077B680
 void *SelectNextUsableObjectMessage::Clone()

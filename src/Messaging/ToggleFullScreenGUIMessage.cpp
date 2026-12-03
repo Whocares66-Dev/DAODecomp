@@ -58,13 +58,6 @@ ToggleFullScreenGUIMessage::ToggleFullScreenGUIMessage(const ToggleFullScreenGUI
 {
 }
 
-// From src/Messaging/0x007776D0_ToggleFullScreenGUIMessage_Create.cpp
-// FUNCTION: 0x007776D0
-void *ToggleFullScreenGUIMessage::Create()
-{
-    return new ToggleFullScreenGUIMessage();
-}
-
 // From src/Messaging/0x0077BA00_ToggleFullScreenGUIMessage_Clone.cpp
 // FUNCTION: 0x0077BA00
 void *ToggleFullScreenGUIMessage::Clone()

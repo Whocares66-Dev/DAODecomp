@@ -43,13 +43,6 @@ void SetSaveLoadModeMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00777AE0_SetSaveLoadModeMessage_Create.cpp
-// FUNCTION: 0x00777AE0
-void *SetSaveLoadModeMessage::Create()
-{
-    return new SetSaveLoadModeMessage();
-}
-
 // From src/Messaging/0x0077C020_SetSaveLoadModeMessage_Clone.cpp
 // FUNCTION: 0x0077C020
 void *SetSaveLoadModeMessage::Clone()

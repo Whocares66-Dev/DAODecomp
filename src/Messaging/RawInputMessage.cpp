@@ -47,13 +47,6 @@ void RawInputMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00779620_RawInputMessage_Create.cpp
-// FUNCTION: 0x00779620
-void *RawInputMessage::Create()
-{
-    return new RawInputMessage();
-}
-
 // From src/Messaging/0x0077FBE0_RawInputMessage_Clone.cpp
 // FUNCTION: 0x0077FBE0
 void *RawInputMessage::Clone()

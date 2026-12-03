@@ -42,13 +42,6 @@ void ExitToStartMenuMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007791A0_ExitToStartMenuMessage_Create.cpp
-// FUNCTION: 0x007791A0
-void *ExitToStartMenuMessage::Create()
-{
-    return new ExitToStartMenuMessage();
-}
-
 // From src/Messaging/0x0077F5A0_ExitToStartMenuMessage_Clone.cpp
 // FUNCTION: 0x0077F5A0
 void *ExitToStartMenuMessage::Clone()

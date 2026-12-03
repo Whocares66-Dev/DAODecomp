@@ -42,13 +42,6 @@ void InventoryClosedMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00778610_InventoryClosedMessage_Create.cpp
-// FUNCTION: 0x00778610
-Messages::Message *InventoryClosedMessage::Create()
-{
-    return new InventoryClosedMessage();
-}
-
 // From src/Messaging/0x0077D0E0_InventoryClosedMessage_Clone.cpp
 // FUNCTION: 0x0077D0E0
 void *InventoryClosedMessage::Clone()

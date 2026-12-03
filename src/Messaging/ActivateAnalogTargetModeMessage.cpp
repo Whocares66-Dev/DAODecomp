@@ -42,13 +42,6 @@ void ActivateAnalogTargetModeMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00777340_ActivateAnalogTargetModeMessage_Create.cpp
-// FUNCTION: 0x00777340
-Messages::Message *ActivateAnalogTargetModeMessage::Create()
-{
-    return new ActivateAnalogTargetModeMessage();
-}
-
 // From src/Messaging/0x0077AE90_ActivateAnalogTargetModeMessage_Clone.cpp
 // FUNCTION: 0x0077AE90
 void *ActivateAnalogTargetModeMessage::Clone()

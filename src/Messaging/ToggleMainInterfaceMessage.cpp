@@ -42,13 +42,6 @@ void ToggleMainInterfaceMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00777800_ToggleMainInterfaceMessage_Create.cpp
-// FUNCTION: 0x00777800
-void *ToggleMainInterfaceMessage::Create()
-{
-    return new ToggleMainInterfaceMessage();
-}
-
 // From src/Messaging/0x0077BBC0_ToggleMainInterfaceMessage_Clone.cpp
 // FUNCTION: 0x0077BBC0
 void *ToggleMainInterfaceMessage::Clone()

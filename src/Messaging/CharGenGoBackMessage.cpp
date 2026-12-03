@@ -42,13 +42,6 @@ void CharGenGoBackMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00779200_CharGenGoBackMessage_Create.cpp
-// FUNCTION: 0x00779200
-void *CharGenGoBackMessage::Create()
-{
-    return new CharGenGoBackMessage();
-}
-
 // From src/Messaging/0x0077F860_CharGenGoBackMessage_Clone.cpp
 // FUNCTION: 0x0077F860
 void *CharGenGoBackMessage::Clone()

@@ -42,13 +42,6 @@ void GUICursorMovedMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007771C0_GUICursorMovedMessage_Create.cpp
-// FUNCTION: 0x007771C0
-void *GUICursorMovedMessage::Create()
-{
-    return new GUICursorMovedMessage();
-}
-
 // From src/Messaging/0x0077AB10_GUICursorMovedMessage_Clone.cpp
 // FUNCTION: 0x0077AB10
 void *GUICursorMovedMessage::Clone()

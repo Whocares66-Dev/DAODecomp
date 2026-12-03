@@ -466,30 +466,6 @@ void GameMode::RegisterMessageHandlers()
     self->RegisterHandler_PrevPageMessage();
 }
 
-// From src/GameModes/0x0070AB10_GameModeExplore_SetLodBandEdges.cpp
-// FUNCTION: 0x0070AB10
-void GameModeExplore::SetLodBandEdges()
-{
-    GameMode::SetLodBandEdges();
-    g_lodManager.skipDistanceScale = true;
-}
-
-// From src/GameModes/0x0070B950_GameModeExplore_OnPausedChanged.cpp
-// FUNCTION: 0x0070B950
-void GameModeExplore::OnPausedChanged(bool paused)
-{
-    GameMode::OnPausedChanged(paused);
-    if ((unsigned char)paused == 0)
-    {
-        CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
-        if (creature != 0)
-        {
-            PlayerSteering *steering = creature->playerSteering;
-            steering->StopIfNoInput();
-        }
-    }
-}
-
 // From
 // src/GameModes/0x007183A0_GameMode_HandleMessage_ShowPartyPickerMessage.cpp
 // FUNCTION: 0x007183A0

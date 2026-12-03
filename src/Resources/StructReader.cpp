@@ -384,22 +384,6 @@ void *Gff4::StructReader::GetLocalisedString(void *out, unsigned int fieldId, co
     return out;
 }
 
-// From src/Resources/0x007CEC90_Gff4_StructReader_ReadDouble.cpp
-// FUNCTION: 0x007CEC90
-double Gff4::StructReader::ReadDouble(void *field, double *default_)
-{
-    if (field != 0)
-    {
-        unsigned int local[2];
-        unsigned int *q = GetQword_0x0(local);
-        char *obj = *(char **)q;
-        int rel = *(int *)(obj + 0x18);
-        char *base = obj + rel;
-        return GetDoubleAtOffset(base, ((int *)field)[2] + (int)dataPtr - (int)base);
-    }
-    return *default_;
-}
-
 // From src/Resources/0x00A38EA0_Gff4_StructReader_HasGff4Header.cpp
 // FUNCTION: 0x00A38EA0
 int Gff4::StructReader::HasGff4Header()

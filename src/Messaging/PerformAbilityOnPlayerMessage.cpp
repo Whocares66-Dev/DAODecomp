@@ -43,13 +43,6 @@ void PerformAbilityOnPlayerMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00778390_PerformAbilityOnPlayerMessage_Create.cpp
-// FUNCTION: 0x00778390
-void *PerformAbilityOnPlayerMessage::Create()
-{
-    return new PerformAbilityOnPlayerMessage();
-}
-
 // From src/Messaging/0x0077EB20_PerformAbilityOnPlayerMessage_Clone.cpp
 // FUNCTION: 0x0077EB20
 void *PerformAbilityOnPlayerMessage::Clone()

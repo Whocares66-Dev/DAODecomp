@@ -1,6 +1,3 @@
-// The original translation unit of the object 0x00401130..0x00401BD0 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 // The original translation unit of the object 0x00401000..0x00401BD0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
@@ -12,7 +9,7 @@
 #include "Graphics.h"
 #include "Stub.h"
 
-extern unsigned int g_renderThreadId;
+unsigned int g_renderThreadId;
 
 extern unsigned int g_streamingThreadId;
 
@@ -56,7 +53,38 @@ inline Multithreading::TaskQueue *&Multithreading::TaskQueueVector::FirstOrDefau
     return ECBase::ECDynArray<TaskQueue *>::s_default;
 }
 
+extern unsigned int g_renderThreadId;
+
 // From src/Core/0x004017D0_Eclipse_DAThreadManager_Initialize.cpp
+
+// From src/Core/0x00401000_Eclipse_DAThreadManager_DAThreadManager.cpp
+// FUNCTION: 0x00401000
+Eclipse::DAThreadManager::DAThreadManager()
+{
+    unk68 = 1;
+}
+
+// From src/Core/0x00401020_Eclipse_DAThreadManager_IsMultithreaded.cpp
+// FUNCTION: 0x00401020
+bool Eclipse::DAThreadManager::IsMultithreaded()
+{
+    return f;
+}
+
+// From src/Core/0x00401030_Eclipse_DAThreadManager_DAThreadManager.cpp
+// FUNCTION: 0x00401030
+Eclipse::DAThreadManager::~DAThreadManager()
+{
+}
+
+// From src/Core/0x004010C0_Multithreading_ThreadManager_Create.cpp
+// FUNCTION: 0x004010C0
+Multithreading::ThreadManager *Multithreading::ThreadManager::Create()
+{
+    Eclipse::DAThreadManager *local = new Eclipse::DAThreadManager();
+    g_threadManager = local;
+    return local;
+}
 
 namespace Eclipse
 {

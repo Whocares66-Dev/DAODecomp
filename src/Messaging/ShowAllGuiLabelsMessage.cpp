@@ -43,13 +43,6 @@ void ShowAllGuiLabelsMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007795A0_ShowAllGuiLabelsMessage_Create.cpp
-// FUNCTION: 0x007795A0
-void *ShowAllGuiLabelsMessage::Create()
-{
-    return new ShowAllGuiLabelsMessage();
-}
-
 // From src/Messaging/0x0077FB00_ShowAllGuiLabelsMessage_Clone.cpp
 // FUNCTION: 0x0077FB00
 void *ShowAllGuiLabelsMessage::Clone()

@@ -4,13 +4,6 @@
 Messages::ClassInfo RightThumbstickMessage::s_classInfo = {-1, 0};
 unsigned int RightThumbstickMessage::GetType::s_guard;
 
-// From src/Messaging/0x00779080_RightThumbstickMessage_Create.cpp
-// FUNCTION: 0x00779080
-Messages::Message *RightThumbstickMessage::Create()
-{
-    return new RightThumbstickMessage();
-}
-
 // From src/Messaging/0x0077F300_RightThumbstickMessage_Clone.cpp
 // FUNCTION: 0x0077F300
 void *RightThumbstickMessage::Clone()

@@ -42,13 +42,6 @@ void CursorMovedMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776E00_CursorMovedMessage_Create.cpp
-// FUNCTION: 0x00776E00
-Messages::Message *CursorMovedMessage::Create()
-{
-    return new CursorMovedMessage();
-}
-
 // From src/Messaging/0x0077A090_CursorMovedMessage_Clone.cpp
 // FUNCTION: 0x0077A090
 void *CursorMovedMessage::Clone()

@@ -43,13 +43,6 @@ void UsePlotActionMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00778130_UsePlotActionMessage_Create.cpp
-// FUNCTION: 0x00778130
-void *UsePlotActionMessage::Create()
-{
-    return new UsePlotActionMessage();
-}
-
 // From src/Messaging/0x0077C810_UsePlotActionMessage_Clone.cpp
 // FUNCTION: 0x0077C810
 void *UsePlotActionMessage::Clone()

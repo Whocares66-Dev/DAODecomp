@@ -43,7 +43,7 @@ class Notifications : public SmartData::SmartObject
     void SetLevelUp(unsigned int id, Alert *p);                      // 0x00629770
     void AddApprovalChange(int follower, int amount);                // 0x006298F0
 
-    ECBase::ECDynArray<void *> vec58; // +0x58
+    ECBase::ECDynArray<unsigned int> vec58; // +0x58 (built by ECDynArray<unsigned>::ECDynArray 0x00519A40)
     SmartData::Attribute<ECBase::ECDynArray<Alert *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         alerts; // +0x68 structs.csv

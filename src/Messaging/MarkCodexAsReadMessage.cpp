@@ -58,13 +58,6 @@ MarkCodexAsReadMessage::MarkCodexAsReadMessage(const MarkCodexAsReadMessage &oth
 {
 }
 
-// From src/Messaging/0x00776A70_MarkCodexAsReadMessage_Create.cpp
-// FUNCTION: 0x00776A70
-void *MarkCodexAsReadMessage::Create()
-{
-    return new MarkCodexAsReadMessage();
-}
-
 // From src/Messaging/0x0077DE00_MarkCodexAsReadMessage_Clone.cpp
 // FUNCTION: 0x0077DE00
 void *MarkCodexAsReadMessage::Clone()

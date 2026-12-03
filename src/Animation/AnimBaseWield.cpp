@@ -23,6 +23,8 @@ template <> inline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 #include "GraphicsStructures/ObjectNodeWeapontrail.h"
 #include "Physics/PhysicsObject.h"
 
+template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+
 extern CRules *g_rules;
 
 namespace Math

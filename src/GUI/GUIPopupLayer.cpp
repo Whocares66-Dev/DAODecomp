@@ -50,85 +50,6 @@ void GUI::GUIPopupLayer::ResetPopup()
     SetPopupAttribute(a130, 0);
 }
 
-// FUNCTION: 0x00709280
-void GUI::GUIPopupLayer::SetPopupData(void *popupData)
-{
-    ResetPopup();
-    int count = 0;
-    PopupData *data = static_cast<PopupData *>(popupData);
-    LocString *label = data->locs28;
-    do
-    {
-        const ECBase::ECString *text = label->GetText();
-        if (text->size() == 0)
-            break;
-        ++count;
-        ++label;
-    } while (count < 4);
-
-    SetPopupAttribute(a0e8, count);
-    (&a0c0)->Set(*data->first.GetText());
-    (&a210)->Set(*data->locs28[0].GetText());
-    (&a260)->Set(*data->locs28[1].GetText());
-    (&a2b0)->Set(*data->locs28[2].GetText());
-    (&a300)->Set(*data->locs28[3].GetText());
-    SetPopupAttribute(a238, data->slots[0]);
-    SetPopupAttribute(a288, data->slots[1]);
-    SetPopupAttribute(a2d8, data->slots[2]);
-    SetPopupAttribute(a328, data->slots[3]);
-    SetPopupAttribute(a0f8, static_cast<unsigned char>(data->pad138));
-    (&a108)->Set(*data->tail13c.GetText());
-}
-
-// FUNCTION: 0x00709400
-GUI::GUIPopupLayer::~GUIPopupLayer()
-{
-}
-
-// FUNCTION: 0x00709610
-Messages::ClassInfo *GUI::GUIPopupLayer::GetClassInfo()
-{
-    return StaticClassInfo();
-}
-
-// FUNCTION: 0x00709670
-GUI::GUIPopupLayer::GUIPopupLayer(const GUIPopupLayer &other)
-    : GUIScene(other), a0c0(other.a0c0), a0e8(other.a0e8), a0f8(other.a0f8), a108(other.a108), a130(other.a130),
-      a140(other.a140), a150(other.a150), a178(other.a178), a1a0(other.a1a0), a1c8(other.a1c8), a1f0(other.a1f0),
-      a200(other.a200), a210(other.a210), a238(other.a238), a260(other.a260), a288(other.a288), a2b0(other.a2b0),
-      a2d8(other.a2d8), a300(other.a300), a328(other.a328), a350(other.a350), a360(other.a360), a370(other.a370)
-{
-}
-
-// FUNCTION: 0x007098C0
-bool GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage(const ScriptDialogResultMessage &message)
-{
-    bool result = false;
-    CCModule *module = g_clientExoApp->GetModule();
-    if (module != 0)
-    {
-        ObjectId moduleId = module->CGameObject_data.Get();
-        ObjectId creatureId = g_clientExoApp->GetControlledCreatureId();
-        CScriptEvent *event = new CScriptEvent();
-        event->creator = creatureId;
-        event->SetObject(0, message.ScriptDialogResultMessage_data.field8);
-        event->type = 0x4c;
-        event->SetInteger(0, message.ScriptDialogResultMessage_data.field0);
-        event->SetInteger(1, message.ScriptDialogResultMessage_data.field4);
-        event->SetString(0, a108.GetValueAddress());
-        g_clientExoApp->aiMaster->DeliverNow(moduleId, moduleId, 10, event);
-
-        IGUISystem *guiSystem = g_clientExoApp->guiSystem;
-        if (guiSystem != 0)
-        {
-            DialogBoxClosedMessage closed;
-            Messages::Send(&closed, guiSystem);
-        }
-        result = true;
-    }
-    return result;
-}
-
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
@@ -141,35 +62,6 @@ template <> inline PopupResultHandler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUIPopupLayer::*Callback)(const ScriptDialogResultMessage &);
     *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage;
-}
-
-// FUNCTION: 0x00709A00
-void GUI::GUIPopupLayer::RegisterHandler_ScriptDialogResultMessage()
-{
-    PopupResultHandler *handler = new PopupResultHandler;
-    if ((ScriptDialogResultMessage::GetType::s_guard & 1) == 0)
-    {
-        ScriptDialogResultMessage::GetType::s_guard |= 1;
-        ScriptDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-    }
-    Messages::ClassInfo *info = StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(
-        reinterpret_cast<unsigned int *>(info),
-        reinterpret_cast<unsigned int *>(&ScriptDialogResultMessage::s_classInfo),
-        reinterpret_cast<unsigned int>(handler));
-}
-
-// FUNCTION: 0x00709A80
-SmartData::SmartObject *GUI::GUIPopupLayer::Clone()
-{
-    return new GUIPopupLayer(*this);
-}
-
-// FUNCTION: 0x00709B10
-void GUI::GUIPopupLayer::RegisterMessageHandlers()
-{
-    GUIPopupLayer *self = reinterpret_cast<GUIPopupLayer *>(MessageRegistry::Get());
-    self->RegisterHandler_ScriptDialogResultMessage();
 }
 
 #pragma warning(push)
@@ -210,35 +102,3 @@ inline __declspec(noinline) SmartData::Attribute<int>::Attribute(const int &init
 template <>
 __declspec(noalias) SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Attribute(
     const unsigned int &initialValue) throw();
-
-// FUNCTION: 0x00709C30
-GUI::GUIPopupLayer::GUIPopupLayer()
-    : GUIScene(L"PopupLayer", L"PopupLayer", 7, 0, 0x20), a0e8(0), a0f8(0), a130(0), a140(0), a1f0(0), a200(0), a350(0),
-      a360(0), a370(static_cast<unsigned int>(-1))
-{
-    RegisterPopupToken(L"GUIPopupLayer", this);
-    AddNamedMember(L"DialogBoxText", &a0c0);
-    AddNamedMember(L"NumButtons", &a0e8);
-    AddNamedMember(L"InputBox", &a0f8);
-    AddNamedMember(L"InputText", &a108);
-    AddNamedMember(L"Filter", &a130);
-    AddNamedMember(L"Checkbox", &a140);
-    AddNamedMember(L"CheckboxText", &a150);
-    AddNamedMember(L"CheckboxControlledAttribute", &a178);
-    AddNamedMember(L"PickerList", &a1a0);
-    AddNamedMember(L"PickerDescriptions", &a1c8);
-    AddNamedMember(L"PickerDefault", &a1f0);
-    AddNamedMember(L"PickerResult", &a200);
-    AddNamedMember(L"Label0", &a210);
-    AddNamedMember(L"Callback0", &a238);
-    AddNamedMember(L"Label1", &a260);
-    AddNamedMember(L"Callback1", &a288);
-    AddNamedMember(L"Label2", &a2b0);
-    AddNamedMember(L"Callback2", &a2d8);
-    AddNamedMember(L"Label3", &a300);
-    AddNamedMember(L"Callback3", &a328);
-    AddNamedMember(L"ItemSplitAmount", &a350);
-    AddNamedMember(L"ItemSplitMax", &a360);
-    AddNamedMember(L"ItemStack", &a370);
-    RegisterPopupResultMessage(L"ScriptDialogResultMessage");
-}

@@ -42,13 +42,6 @@ void ToggleRunWalkMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776CC0_ToggleRunWalkMessage_Create.cpp
-// FUNCTION: 0x00776CC0
-void *ToggleRunWalkMessage::Create()
-{
-    return new ToggleRunWalkMessage();
-}
-
 // From src/Messaging/0x00779ED0_ToggleRunWalkMessage_Clone.cpp
 // FUNCTION: 0x00779ED0
 void *ToggleRunWalkMessage::Clone()

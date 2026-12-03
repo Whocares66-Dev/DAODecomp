@@ -74,13 +74,6 @@ void *LoadExternalSaveMessage::GetName()
     return &s_name;
 }
 
-// From src/Messaging/0x00777CB0_LoadExternalSaveMessage_Create.cpp
-// FUNCTION: 0x00777CB0
-void *LoadExternalSaveMessage::Create()
-{
-    return new LoadExternalSaveMessage();
-}
-
 // Read: the exe has one body for every message that reads a single string; the linker folds this with
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
 void LoadExternalSaveMessage::Read(void *stream)

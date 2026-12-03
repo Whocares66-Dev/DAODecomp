@@ -22,13 +22,3 @@ Physics::BoxShapePrototype::BoxShapePrototype()
     this->unkE4 = 1.0f;
     this->unkE8 = 1.0f;
 }
-
-// From src/Physics/0x0081B930_Physics_BoxShapePrototype_Clone.cpp
-// FUNCTION: 0x0081B930
-Physics::BoxShapePrototype *Physics::BoxShapePrototype::Clone()
-{
-    BoxShapePrototype *dest = new BoxShapePrototype(Vec3T(0.0f, 0.0f, 0.0f).p());
-    CopyCommonFieldsTo(dest);
-    *(__m128 *)&dest->vec0E0 = *(__m128 *)&this->vec0E0;
-    return dest;
-}

@@ -42,13 +42,6 @@ void ActivateLinearTargetModeMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007772E0_ActivateLinearTargetModeMessage_Create.cpp
-// FUNCTION: 0x007772E0
-Messages::Message *ActivateLinearTargetModeMessage::Create()
-{
-    return new ActivateLinearTargetModeMessage();
-}
-
 // From src/Messaging/0x0077ADB0_ActivateLinearTargetModeMessage_Clone.cpp
 // FUNCTION: 0x0077ADB0
 void *ActivateLinearTargetModeMessage::Clone()
