@@ -12,10 +12,9 @@ bool Send(Message *message, MessageReceiver *receiver);
 
 // From src/Messaging/0x00402A90_Messages_MessageObserver_RegisterClass.cpp
 // FUNCTION: 0x00402A90
-int Messages::MessageObserver::RegisterClass()
+void Messages::MessageObserver::RegisterClass()
 {
     SmartData::MessageObserverClassInfo();
-    return 1;
 }
 
 // From src/Messaging/0x004C5080_Messages_MessageObserver_MessageObserver.cpp

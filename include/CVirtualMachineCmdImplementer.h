@@ -47,7 +47,7 @@ class CVirtualMachineCmdImplementer
     virtual void DescribeObject(unsigned int objectId, int *status, void **outLabel, void **outValue) = 0;
     virtual int ConnectDebugger() = 0;
     virtual void DisconnectDebugger() = 0;
-    virtual int SendToDebugger(void *buffer, int length) = 0;
+    virtual void SendToDebugger(void *buffer, int length) = 0;
     virtual int ReceiveFromDebugger(void *buffer, void *length) = 0;
     virtual void vf64() = 0;
     int selfValid;

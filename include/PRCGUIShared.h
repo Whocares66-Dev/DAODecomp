@@ -26,7 +26,7 @@ class PRCGUIShared : public SmartData::SmartObject
 
     virtual Messages::ClassInfo *GetClassInfo(); // 0x004B2910
     virtual SmartData::SmartObject *Clone();     // 0x004B3BF0
-    virtual int RegisterClass();                 // 0x004B4E30
+    virtual void RegisterClass();                // 0x004B4E30
     virtual void RegisterMessageHandlers();      // 0x004B4DC0
     virtual ~PRCGUIShared();                     // 0x004B28F0
 

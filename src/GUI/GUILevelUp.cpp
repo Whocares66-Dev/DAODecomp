@@ -75,8 +75,6 @@ namespace GUI
 {
 // The inherited declaration returns int, but this override leaves EAX
 // unspecified.
-#pragma warning(push)
-#pragma warning(disable : 4716)
 
 } // namespace GUI
 
@@ -123,7 +121,7 @@ static __forceinline void LinkGameMessage(unsigned int &guard, Messages::ClassIn
 namespace GUI
 {
 // FUNCTION: 0x00733BF0
-int GUICharGenBase::RegisterClass()
+void GUICharGenBase::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -133,9 +131,7 @@ int GUICharGenBase::RegisterClass()
         }
         GUICharGenBase::RegisterMessageHandlers();
     }
-} // HACK(0x00733BF0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x00733C60
 Messages::ClassInfo *GUICharGenBase::GetClassInfo()
@@ -256,7 +252,7 @@ void GUILevelUp::RegisterMessageHandlers()
 }
 
 // FUNCTION: 0x00734110
-int GUILevelUp::RegisterClass()
+void GUILevelUp::RegisterClass()
 {
     StaticClassInfo();
     if (s_classInfo.id == -1)

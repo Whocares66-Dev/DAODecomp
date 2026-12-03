@@ -156,7 +156,7 @@ class CCCreature : public CCObject, public ItemPossessor
     bool HandleMessage(const SwitchWeaponSetNowMessage &message);
     bool HandleMessage(const UnequipItemMessage &message);
     virtual Messages::ClassInfo *GetClassInfo(); // 0x006BA780
-    virtual int RegisterClass();                 // 0x006C13E0 (SmartObject's slot)
+    virtual void RegisterClass();                // 0x006C13E0 (SmartObject's slot)
     void RegisterMessageHandlers();              // 0x006C1310
     CCCreature(int id, int a, int b);            // 0x006B9ED0
     CCCreature(const CCCreature &other);         // 0x006BA890 (Clone 0x006BD3B0 news a copy)

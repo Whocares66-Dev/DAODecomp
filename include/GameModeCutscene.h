@@ -24,11 +24,11 @@ class GameModeCutscene : public GameMode
   public:
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual int vf78(int arg);                                  // new slot 30, 0x00917480
-    virtual int vf7C();                                        // new slot 31, 0x0079B310
+    virtual int vf7C();                                         // new slot 31, 0x0079B310
     virtual int vf80(int arg);                                  // new slot 32, 0x00917480
-    virtual int vf84();                                        // new slot 33, 0x0079B310
+    virtual int vf84();                                         // new slot 33, 0x0079B310
     virtual int vf88(int arg);                                  // new slot 34, 0x00917480
-    virtual int vf8C();                                        // new slot 35, 0x0079B310
+    virtual int vf8C();                                         // new slot 35, 0x0079B310
     virtual int vf90(int arg);                                  // new slot 36, 0x00917480
     virtual int vf94(int arg);                                  // new slot 37, 0x00917480
     virtual int vf98(int arg);                                  // new slot 38, 0x00917480
@@ -36,7 +36,7 @@ class GameModeCutscene : public GameMode
     virtual int vfA0(int arg);                                  // new slot 40, 0x00917480
     virtual Messages::ClassInfo *GetClassInfo();                // override slot 0, 0x00692310
     virtual SmartData::SmartObject *Clone();                    // override slot 1, 0x006927B0
-    virtual int RegisterClass();                                // override slot 2, 0x00692DA0
+    virtual void RegisterClass();                               // override slot 2, 0x00692DA0
     virtual void RegisterMessageHandlers();                     // override slot 3, 0x00692D90
     virtual ~GameModeCutscene();                                // override slot 4, 0x00692820
     virtual bool AcceptData(void *data);                        // override slot 5, 0x00691D20

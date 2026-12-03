@@ -22,7 +22,7 @@ class GUIFloatyLayer : public GUI::GUIScene
     GUIFloatyLayer();                            // 0x00724FE0
     virtual Messages::ClassInfo *GetClassInfo(); // slot 0, 0x00725110
     virtual SmartData::SmartObject *Clone();     // slot 1, 0x00725180
-    virtual int RegisterClass();                 // slot 2, 0x00725140
+    virtual void RegisterClass();                // slot 2, 0x00725140
     virtual ~GUIFloatyLayer()
     {
     } // slot 4, 0x007250A0 (scalar deleting)

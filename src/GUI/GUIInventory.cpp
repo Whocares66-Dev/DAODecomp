@@ -640,10 +640,8 @@ void GUI::GUIInventory::RegisterMessageHandlers()
 
 // The base declaration returns int. The executable returns without setting a
 // result.
-#pragma warning(push)
-#pragma warning(disable : 4716)
 // FUNCTION: 0x00732230
-int GUI::GUIInventory::RegisterClass()
+void GUI::GUIInventory::RegisterClass()
 {
     StaticClassInfo();
     if (s_classInfo.id == -1)
@@ -652,8 +650,7 @@ int GUI::GUIInventory::RegisterClass()
             SmartData::SmartObject::RegisterClass();
         GUIInventory::RegisterMessageHandlers();
     }
-} // HACK(0x00732230): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x007327C0
 GUI::GUIInventory::GUIInventory(const GUIInventory &other)

@@ -17,7 +17,7 @@ class GUIWorldMap : public GUI::GUIScene
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x0072EEF0
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0072EFB0
-    virtual int RegisterClass();                 // override slot 2, 0x0072EF70
+    virtual void RegisterClass();                // override slot 2, 0x0072EF70
     virtual ~GUIWorldMap();                      // 0x0072EDA0 (slot 4 deleting destructor: 0x0072EF20)
     virtual void Close();                        // override slot 6, 0x0072EF40
     // virtual ~GUIWorldMap();  // override slot 2 of the table at +8, 0x0072EEE0

@@ -146,7 +146,7 @@ class DragonAgeGUISystem : public GUISystem
     DAO_DECLARE_CLASS_INFO(GUISystem::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo(); // slot 0, 0x00610B10
     virtual SmartData::SmartObject *Clone();     // slot 1, 0x006116B0
-    virtual int RegisterClass();                 // slot 2, 0x00616990
+    virtual void RegisterClass();                // slot 2, 0x00616990
     virtual void RegisterMessageHandlers();      // slot 3, 0x00616780
     virtual ~DragonAgeGUISystem();               // slot 4, 0x00611720 (deleting; body
                                                  // 0x00610B60)

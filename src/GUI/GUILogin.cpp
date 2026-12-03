@@ -713,14 +713,13 @@ Messages::ClassInfo *GUI::GUILogin::GetClassInfo()
 }
 
 // FUNCTION: 0x0061C9B0
-int GUI::GUIScene::RegisterClass()
+void GUI::GUIScene::RegisterClass()
 {
     Messages::ClassInfo *info = static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)();
     if (info->id == -1)
     {
-        return SmartObject::RegisterClass();
+        SmartObject::RegisterClass();
     }
-    return reinterpret_cast<int>(info);
 }
 
 // FUNCTION: 0x0061C9D0
@@ -1108,11 +1107,9 @@ void GUI::GUILogin::RegisterMessageHandlers()
 }
 
 // The executable leaves the return value unspecified.
-#pragma warning(push)
-#pragma warning(disable : 4715 4716)
 
 // FUNCTION: 0x0061E900
-int GUI::GUILogin::RegisterClass()
+void GUI::GUILogin::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -1122,9 +1119,7 @@ int GUI::GUILogin::RegisterClass()
         }
         GUILogin::RegisterMessageHandlers();
     }
-} // HACK(0x0061E900): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x0061E950
 GUI::GUILogin::GUILogin()

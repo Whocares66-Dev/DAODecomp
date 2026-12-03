@@ -25,7 +25,7 @@ class GameModePregame : public GameMode
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo();   // override slot 0, 0x0064D370
     virtual SmartData::SmartObject *Clone();       // override slot 1, 0x0064D730
-    virtual int RegisterClass();                   // override slot 2, 0x0064DB50
+    virtual void RegisterClass();                  // override slot 2, 0x0064DB50
     virtual void RegisterMessageHandlers();        // override slot 3, 0x0064DB30
     virtual ~GameModePregame();                    // override slot 4, 0x0064D430
     virtual bool AcceptData(void *data);           // override slot 5, 0x0064CA30

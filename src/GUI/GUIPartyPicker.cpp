@@ -2,8 +2,7 @@
 #include "CCParty.h"
 #include "CClientExoApp.h"
 
-#pragma warning(disable : 4716) // RegisterClass has an int signature and no
-                                // result on the fall-through path.
+// result on the fall-through path.
 
 namespace GUI
 {
@@ -34,13 +33,13 @@ void GUIPartyPicker::Close()
 }
 
 // FUNCTION: 0x0072B570
-int GUIPartyPicker::RegisterClass()
+void GUIPartyPicker::RegisterClass()
 {
     if (StaticClassInfo()->id == -1 && static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
     }
-} // HACK(0x0072B570): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 // FUNCTION: 0x0072B5B0
 void GUIPartyPicker::OnShow()

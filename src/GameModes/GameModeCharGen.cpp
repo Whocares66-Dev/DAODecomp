@@ -317,10 +317,8 @@ void GameModeCharGen::RegisterMessageHandlers()
     self->RegisterHandler_CharGenGoBackMessage();
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
 // FUNCTION: 0x00719940
-int GameModeCharGen::RegisterClass()
+void GameModeCharGen::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -331,8 +329,7 @@ int GameModeCharGen::RegisterClass()
         }
         GameModeCharGen::RegisterMessageHandlers();
     }
-} // HACK(0x00719940): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 ECBase::ECString GameModeCharGen::HandleMessage_CharGenGoBackMessage::s_charGenScreenName(L"CharGen");
 

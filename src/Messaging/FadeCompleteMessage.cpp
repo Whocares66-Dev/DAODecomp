@@ -125,9 +125,6 @@ Messages::ClassInfo *GUI::GUIFadeToBlackLoading::GetClassInfo()
 }
 
 // The executable leaves EAX unspecified when the class is already registered.
-#pragma warning(push)
-#pragma warning(disable : 4715 4716)
-#pragma warning(pop)
 
 // From src/Messaging/0x00728460_FadeCompleteMessage_Create.cpp
 // FUNCTION: 0x00728460
@@ -144,13 +141,13 @@ void *FadeCompleteMessage::Clone()
 }
 
 // FUNCTION: 0x00728530
-int GUI::GUILightLoading::RegisterClass()
+void GUI::GUILightLoading::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
         {
-            return SmartData::SmartObject::RegisterClass();
+            SmartData::SmartObject::RegisterClass();
         }
     }
 }
@@ -168,13 +165,13 @@ Messages::ClassInfo *GUI::GUILoading::GetClassInfo()
 }
 
 // FUNCTION: 0x00728650
-int GUI::GUILoading::RegisterClass()
+void GUI::GUILoading::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
         {
-            return SmartData::SmartObject::RegisterClass();
+            SmartData::SmartObject::RegisterClass();
         }
     }
 }
@@ -186,16 +183,20 @@ GUI::GUILoading::GUILoading(const GUILoading &other) : GUIScene(other), GUILoadi
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void FadeCompleteMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void FadeCompleteMessage::vf1C(int,int)
-{}
+void FadeCompleteMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void FadeCompleteMessage::vf24(int,int)
-{}
+void FadeCompleteMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void FadeCompleteMessage::vf20(int,int,int,int)
-{}
+void FadeCompleteMessage::vf20(int, int, int, int)
+{
+}

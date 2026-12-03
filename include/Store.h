@@ -27,7 +27,7 @@ class Store : public CCObject, public ItemPossessor
 {
   public:
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() // StaticClassInfo 0x007EB340
-    virtual int vf1C0(int, int);                // new slot 112, 0x00A21F90
+    virtual int vf1C0(int, int);         // new slot 112, 0x00A21F90
     virtual void vf1C4();                // new slot 113, 0x005BDCF0
     virtual int LoadTemplate(void *resref, bool skipItems,
                              int unused);       // new slot 114, 0x007EB3A0
@@ -43,7 +43,7 @@ class Store : public CCObject, public ItemPossessor
     virtual Messages::ClassInfo *GetClassInfo();  // override slot 0 of the table at +24, 0x007EBCE0
     virtual Store *Clone();                       // covariant: the body 0x007ED2D0 (slot 5 of the table
                                                   // at +24); 0x007ED7D0 is the return adjuster (slot 1)
-    virtual int RegisterClass();                  // override slot 2 of the table at +24, 0x007ED810
+    virtual void RegisterClass();                 // override slot 2 of the table at +24, 0x007ED810
     virtual void RegisterMessageHandlers();       // override slot 3 of the table at +24, 0x007ED7E0
     // virtual ~Store();  // override slot 4 of the table at +24, 0x007EBCA0 (not
     // declared: secondary table) virtual ~Store();  // override slot 2 of the

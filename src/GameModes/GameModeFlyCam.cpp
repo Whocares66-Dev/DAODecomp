@@ -314,11 +314,8 @@ SmartData::SmartObject *GameModeFlyCam::Clone()
     return new GameModeFlyCam(*this);
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
-
 // FUNCTION: 0x0076DDA0
-int GameModeFlyCam::RegisterClass()
+void GameModeFlyCam::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -328,8 +325,7 @@ int GameModeFlyCam::RegisterClass()
             GameMode::RegisterMessageHandlers();
         }
     }
-} // HACK(0x0076DDA0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x0076DDF0
 void GameModeFlyCam::Update(float dt)
@@ -406,4 +402,5 @@ bool GameModeFlyCam::IsBaseMode()
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void GameModeFlyCam::RegisterMessageHandlers()
-{}
+{
+}

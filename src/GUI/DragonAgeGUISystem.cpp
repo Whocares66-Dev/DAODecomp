@@ -3508,18 +3508,15 @@ void GUI::DragonAgeGUISystem::RegisterMessageHandlers()
 }
 
 // From src/GUI/0x00616990_GUI_DragonAgeGUISystem_RegisterClass.cpp
-#pragma warning(push)
-#pragma warning(disable : 4716)
 // FUNCTION: 0x00616990
-int GUI::DragonAgeGUISystem::RegisterClass()
+void GUI::DragonAgeGUISystem::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         GUISystem::RegisterClass();
         DragonAgeGUISystem::RegisterMessageHandlers();
     }
-} // HACK(0x00616990): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 #include "PopupData.h"
 

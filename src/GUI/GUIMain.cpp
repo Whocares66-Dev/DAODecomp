@@ -1,8 +1,7 @@
 #include "GUI/GUIMain.h"
 #include "SmartData/TokenManager.h"
 
-#pragma warning(disable : 4716) // RegisterClass has an int signature and no
-                                // result on the fall-through path.
+// result on the fall-through path.
 
 namespace GUI
 {
@@ -21,13 +20,13 @@ Messages::ClassInfo *GUIMain::GetClassInfo()
 }
 
 // FUNCTION: 0x00733230
-int GUIMain::RegisterClass()
+void GUIMain::RegisterClass()
 {
     if (StaticClassInfo()->id == -1 && static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
     }
-} // HACK(0x00733230): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 // FUNCTION: 0x00733270
 SmartData::SmartObject *GUIMain::Clone()

@@ -22,7 +22,7 @@ class GUIBookback : public GUI::GUIScene
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo *GetClassInfo();                                          // override slot 0, 0x00717210
     virtual SmartData::SmartObject *Clone();                                              // override slot 1, 0x007174A0
-    virtual int RegisterClass();                                                          // override slot 2, 0x00717560
+    virtual void RegisterClass();                                                         // override slot 2, 0x00717560
     virtual void RegisterMessageHandlers();                                               // override slot 3, 0x00717530
     virtual ~GUIBookback();                                                               // override slot 4, 0x00717510
     virtual void OnShow();                                                                // override slot 5, 0x007169D0

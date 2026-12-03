@@ -19,8 +19,6 @@
 Messages::ClassInfo GUI::GUISystem::s_classInfo = {-1, 0};
 ECBase::ECString GUI::GUISystem::s_name(L"GUI");
 
-#pragma warning(disable : 4716)
-
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -453,7 +451,7 @@ Messages::ClassInfo *GUI::GUISystem::GetClassInfo()
 
 // From src/GUI/0x005246C0_GUI_GUISystem_RegisterClass.cpp
 // FUNCTION: 0x005246C0
-int GUI::GUISystem::RegisterClass()
+void GUI::GUISystem::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -463,7 +461,7 @@ int GUI::GUISystem::RegisterClass()
         }
         GUISystem::RegisterMessageHandlers();
     }
-} // HACK(0x005246C0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 // From src/GUI/0x00524710_GUI_GUISystem_GUISystem_constGUISystem.cpp
 // FUNCTION: 0x00524710

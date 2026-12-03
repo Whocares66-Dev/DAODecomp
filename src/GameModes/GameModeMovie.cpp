@@ -294,7 +294,6 @@ static __forceinline void SendTelemetry(CClientOptions *options, unsigned int ta
 }
 
 // This override leaves the return register as set by its last call.
-#pragma warning(disable : 4716)
 
 // FUNCTION: 0x006DBFE0
 ECBase::ECString &CClientOptions::GetStartupMovie(unsigned int index)
@@ -401,7 +400,7 @@ Messages::ClassInfo *GameModeMovie::GetClassInfo()
 }
 
 // FUNCTION: 0x006DC410
-int GameModeMovie::RegisterClass()
+void GameModeMovie::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -412,8 +411,7 @@ int GameModeMovie::RegisterClass()
         }
         GameModeMovie::RegisterMessageHandlers();
     }
-} // HACK(0x006DC410): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x006DC480
 GameModeMovie::GameModeMovie(const GameModeMovie &other)

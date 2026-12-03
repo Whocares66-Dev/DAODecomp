@@ -25,7 +25,7 @@ class ConversationData : public SmartData::SmartObject
 
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x00690300
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x006907A0
-    virtual int RegisterClass();                 // override slot 2, 0x006903A0
+    virtual void RegisterClass();                // override slot 2, 0x006903A0
     virtual void RegisterMessageHandlers();      // override slot 3, 0x00690390
     // No user-declared destructor: the original's is implicit. Its body at
     // 0x0068EE70 stores none of ConversationData's vftables

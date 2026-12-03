@@ -27,7 +27,7 @@ class ArmyControl : public SmartData::SmartObject
     ArmyControl(const ArmyControl &other);       // 0x006FD960
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x006FD8B0
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x006FDF60
-    virtual int RegisterClass();                 // override slot 2, 0x006FD8C0
+    virtual void RegisterClass();                // override slot 2, 0x006FD8C0
     virtual void RegisterMessageHandlers();      // override slot 3, 0x006FCF30
     virtual ~ArmyControl();                      // override slot 4, 0x006FDFD0
 

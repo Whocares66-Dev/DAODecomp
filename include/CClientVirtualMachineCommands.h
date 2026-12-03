@@ -18,8 +18,14 @@ class CClientVirtualMachineCommands : public CVirtualMachineCmdImplementer
     virtual void DestroyGameDefinedStructure(int type, void *obj);
     virtual int CompareGameDefinedStructure(int type, void *a, void *b);
     virtual void *CopyGameDefinedStructure(int structureType, void *source);
-    virtual int SaveGameDefinedStructure(int type, void *structure, void *gff, void *gffStruct) { return 0; }
-    virtual int LoadGameDefinedStructure(int type, void **out, void *reader, int fieldId) { return 0; }
+    virtual int SaveGameDefinedStructure(int type, void *structure, void *gff, void *gffStruct)
+    {
+        return 0;
+    }
+    virtual int LoadGameDefinedStructure(int type, void **out, void *reader, int fieldId)
+    {
+        return 0;
+    }
     virtual int WaitFor(void *state, float seconds);
     virtual int WaitUntil(void *state, int delay);
     virtual int GetWaitUntilTimeout();
@@ -31,7 +37,7 @@ class CClientVirtualMachineCommands : public CVirtualMachineCmdImplementer
     virtual void DescribeObject(unsigned int objectId, int *status, void **outLabel, void **outValue);
     virtual int ConnectDebugger();
     virtual void DisconnectDebugger();
-    virtual int SendToDebugger(void *buffer, int length);
+    virtual void SendToDebugger(void *buffer, int length);
     virtual int ReceiveFromDebugger(void *buffer, void *length);
     virtual void vf64();
     void LogScriptOutput(void *message, int logChannel);

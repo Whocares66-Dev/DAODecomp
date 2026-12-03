@@ -38,7 +38,7 @@ class CTlkTable : public Messages::MessageObserver
     CTlkTable(const CTlkTable &);
     virtual Messages::ClassInfo *GetClassInfo();
     virtual Messages::MessageObserver *Clone();
-    virtual int RegisterClass();
+    virtual void RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~CTlkTable();
     bool GetString(unsigned, ECBase::ECString *, int);

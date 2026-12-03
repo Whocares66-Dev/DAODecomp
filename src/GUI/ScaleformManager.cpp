@@ -1682,23 +1682,15 @@ Messages::ClassInfo *GUI::ScaleformManager::GetClassInfo()
     return StaticClassInfo();
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
 // From src/GUI/0x00517C20_GUI_ScaleformManager_RegisterClass.cpp
 // FUNCTION: 0x00517C20
-int GUI::ScaleformManager::RegisterClass()
+void GUI::ScaleformManager::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         GUI::ScaleformManager::RegisterMessageHandlers();
     }
-    else
-    {
-        return 1;
-    }
-} // HACK(0x00517C20): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-
-#pragma warning(pop)
+}
 
 // From src/GUI/0x00518060_GUI_ScaleformManager_PreloadSharedAtlases.cpp
 // FUNCTION: 0x00518060

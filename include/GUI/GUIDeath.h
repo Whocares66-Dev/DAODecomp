@@ -18,7 +18,7 @@ class GUIDeath : public GUI::GUIScene
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x0072E370
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0072E460
-    virtual int RegisterClass();                 // override slot 2, 0x0072E3A0
+    virtual void RegisterClass();                // override slot 2, 0x0072E3A0
     virtual ~GUIDeath();                         // override slot 4, 0x0072E4D0
     virtual void Close();                        // override slot 6, 0x0072E250
     // virtual ~GUIDeath();  // override slot 2 of the table at +8, 0x0072E340

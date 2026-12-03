@@ -18,7 +18,7 @@ class TutorialControl : public SmartData::SmartObject
     static Messages::ClassInfo *StaticClassInfo(); // 0x00692E00
     virtual Messages::ClassInfo *GetClassInfo();   // override slot 0, 0x00693C60
     virtual SmartData::SmartObject *Clone();       // override slot 1, 0x00694180
-    virtual int RegisterClass();                   // override slot 2, 0x00693C70
+    virtual void RegisterClass();                  // override slot 2, 0x00693C70
     virtual void RegisterMessageHandlers();        // override slot 3, 0x00693950
     virtual ~TutorialControl();                    // override slot 4, 0x00693DE0 (deleting
                                                    // 0x006941F0)
@@ -33,7 +33,7 @@ class TutorialControl : public SmartData::SmartObject
     void RefreshPopup();                           // 0x006931E0
     void RegisterHandler_ConsumeTutorialMessage(); // 0x006938D0
     void SendEvent(int type, CScriptEvent *ev);    // 0x00693290
-    void ClearPendingFlag(); // 0x007CD350 (folded setter: b84 = 0)
+    void ClearPendingFlag();                       // 0x007CD350 (folded setter: b84 = 0)
     void SetEnabled(bool enabled);                 // 0x00692E60
 
     SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,

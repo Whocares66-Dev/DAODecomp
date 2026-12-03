@@ -190,11 +190,8 @@ void GUI::GUIBookback::RegisterMessageHandlers()
     self->RegisterHandler_HideBookBackMessage();
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
-
 // FUNCTION: 0x00717560
-int GUI::GUIBookback::RegisterClass()
+void GUI::GUIBookback::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -204,9 +201,7 @@ int GUI::GUIBookback::RegisterClass()
         }
         GUIBookback::RegisterMessageHandlers();
     }
-} // HACK(0x00717560): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x007178B0
 GUI::GUIBookback::GUIBookback() : GUIScene(L"BookBack", L"BookBack", 2, 0, 0), attr0C0(false), attr0D0(false)

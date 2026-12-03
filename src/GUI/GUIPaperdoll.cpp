@@ -1836,17 +1836,14 @@ void GUI::GUIPaperdoll::RegisterMessageHandlers()
     self->RegisterHandler_UpdatePaperDollFromSeededCharacterMessage();
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
 // FUNCTION: 0x007BD8F0
-int GUI::GUIPaperdoll::RegisterClass()
+void GUI::GUIPaperdoll::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         GUIPaperdoll::RegisterMessageHandlers();
     }
-} // HACK(0x007BD8F0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 static __forceinline void CopyXYZ(Math::Vector4f &dest, const Math::Vector4f &src)
 {

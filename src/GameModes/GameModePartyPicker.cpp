@@ -1357,11 +1357,8 @@ Messages::ClassInfo *GameModePartyPicker::GetClassInfo()
     return StaticClassInfo();
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
-
 // FUNCTION: 0x0076AB20
-int GameModePartyPicker::RegisterClass()
+void GameModePartyPicker::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -1372,9 +1369,7 @@ int GameModePartyPicker::RegisterClass()
         }
         GameModePartyPicker::RegisterMessageHandlers();
     }
-} // HACK(0x0076AB20): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-
-#pragma warning(pop)
+}
 
 // This copy constructor assigns the vector base after default construction.
 template <>

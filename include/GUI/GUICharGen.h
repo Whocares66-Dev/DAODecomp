@@ -71,7 +71,7 @@ class GUICharGen : public GUI::GUICharGenBase, public GUI::IPaperdollLister
     DAO_DECLARE_CLASS_INFO_MEMBER(GUICharGenBase::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x00739890
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0073A610
-    virtual int RegisterClass();                 // override slot 2, 0x0073B400
+    virtual void RegisterClass();                // override slot 2, 0x0073B400
     virtual void RegisterMessageHandlers();      // override slot 3, 0x0073B140
     virtual ~GUICharGen();                       // override slot 4, 0x0073A680
     virtual void OnShow();                       // override slot 5, 0x007354D0

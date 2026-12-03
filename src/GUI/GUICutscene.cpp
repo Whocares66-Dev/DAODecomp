@@ -1,7 +1,6 @@
 #include "GUI/GUICutscene.h"
 
-#pragma warning(disable : 4716) // RegisterClass has an int signature and no
-                                // result on the fall-through path.
+// result on the fall-through path.
 
 namespace GUI
 {
@@ -25,13 +24,13 @@ Messages::ClassInfo *GUICutscene::GetClassInfo()
 }
 
 // FUNCTION: 0x00733620
-int GUICutscene::RegisterClass()
+void GUICutscene::RegisterClass()
 {
     if (StaticClassInfo()->id == -1 && static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
     }
-} // HACK(0x00733620): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 // FUNCTION: 0x00733660
 SmartData::SmartObject *GUICutscene::Clone()

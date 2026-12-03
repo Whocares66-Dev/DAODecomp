@@ -8,13 +8,12 @@
 // Inlines StaticClassInfo() and the guarded link in
 // MessageObserver::RegisterClass (0x00402A90).
 // FUNCTION: 0x00402B30
-int SmartData::SmartObject::RegisterClass()
+void SmartData::SmartObject::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         MessageObserverClassInfo();
     }
-    return (int)&Messages::MessageReceiver::s_classInfo;
 }
 
 #include "IGUISystem.h"
@@ -39,14 +38,13 @@ SmartData::SmartObject *IGUISystem::Clone()
 #include "FilteredGroupedItemView.h"
 
 // FUNCTION: 0x00402C10
-int IGUISystem::RegisterClass()
+void IGUISystem::RegisterClass()
 {
     int *p = (int *)StaticClassIdPtr();
     if (*p == -1)
     {
-        return SmartData::SmartObject::RegisterClass();
+        SmartData::SmartObject::RegisterClass();
     }
-    return (int)p;
 }
 
 // Input::DeviceStates' source file: the event list and the raw input devices

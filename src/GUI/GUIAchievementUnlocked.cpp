@@ -14,8 +14,6 @@
 
 Messages::ClassInfo GUI::GUIAchievementUnlocked::s_classInfo = {-1, 0};
 
-#pragma warning(disable : 4716)
-
 #undef GetClassInfo
 
 #undef RegisterClass
@@ -124,7 +122,7 @@ Messages::ClassInfo *GUI::GUIAchievementUnlocked::GetClassInfo()
 
 // From src/GUI/0x00707A50_GUI_GUIAchievementUnlocked_RegisterClass.cpp
 // FUNCTION: 0x00707A50
-int GUI::GUIAchievementUnlocked::RegisterClass()
+void GUI::GUIAchievementUnlocked::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -133,7 +131,7 @@ int GUI::GUIAchievementUnlocked::RegisterClass()
             SmartData::SmartObject::RegisterClass();
         }
     }
-} // HACK(0x00707A50): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 // From src/GUI/0x00707A90_GUI_GUIAchievementUnlocked_GUIAchievementUnlocked.cpp
 // FUNCTION: 0x00707A90

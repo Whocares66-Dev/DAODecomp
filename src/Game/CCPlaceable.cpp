@@ -2027,19 +2027,16 @@ ItemLocation *CCPlaceable::GetItemLocation()
 // StaticClassInfo in this TU omits `mov ecx, esi`.
 
 // From src/Game/0x00751140_CCPlaceable_RegisterClass.cpp
-#pragma warning(push)
-#pragma warning(disable : 4716)
 
 // FUNCTION: 0x00751140
-int CCPlaceable::RegisterClass()
+void CCPlaceable::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
         CCPlaceable::RegisterMessageHandlers();
     }
-} // HACK(0x00751140): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x00751160
 CCPlaceable::~CCPlaceable()

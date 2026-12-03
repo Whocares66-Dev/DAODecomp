@@ -485,10 +485,8 @@ void GameModeGUI::RegisterMessageHandlers()
     self->RegisterHandler_ShowPartyPickerMessage();
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
 // FUNCTION: 0x00718EB0
-int GameModeGUI::RegisterClass()
+void GameModeGUI::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -499,8 +497,7 @@ int GameModeGUI::RegisterClass()
         }
         GameModeGUI::RegisterMessageHandlers();
     }
-} // HACK(0x00718EB0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x00719080
 GameModeGUI::GameModeGUI(GameModeController *controller, CameraRig *camera)

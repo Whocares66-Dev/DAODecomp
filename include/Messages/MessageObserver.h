@@ -13,7 +13,7 @@ class MessageObserver : public MessageReceiver, public Observer
     MessageObserver(const MessageObserver &source);
     virtual ClassInfo *GetClassInfo();
     virtual MessageObserver *Clone();
-    virtual int RegisterClass();
+    virtual void RegisterClass();
     virtual ~MessageObserver();
     virtual void OnNotify(void *message);
 };

@@ -900,18 +900,15 @@ void CClientOptions::RegisterMessageHandlers()
 }
 
 // This override leaves the return register as set by its last call.
-#pragma warning(push)
-#pragma warning(disable : 4716)
 // FUNCTION: 0x005E7DB0
-int CClientOptions::RegisterClass()
+void CClientOptions::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
         CClientOptions::RegisterMessageHandlers();
     }
-} // HACK(0x005E7DB0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x005EC7A0
 void __cdecl CClientOptions::CreateGlobals(void)

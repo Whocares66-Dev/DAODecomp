@@ -59,7 +59,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     virtual Messages::ClassInfo *GetClassInfo(); // 0x00639D30
     virtual CCParty *Clone();                    // covariant: Clone 0x0063A3B0 is the return adjuster (slot 1 of the
                                                  // table at +0x18), the body is 0x0063A240 (CloneObject, slot 5)
-    virtual int RegisterClass();                 // 0x0063BA30
+    virtual void RegisterClass();                // 0x0063BA30
     virtual void RegisterMessageHandlers();      // override slot 3 of the table at
                                                  // +24, matched, 0x0063B830
     virtual void OnNotify(void *message);        // Observer slot 0 (table at +0x20 0x00B05E58),

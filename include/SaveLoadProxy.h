@@ -66,7 +66,7 @@ class SaveLoadProxy : public SmartData::SmartObject
     SaveLoadProxy(const SaveLoadProxy &other); // 0x006D0530
     virtual Messages::ClassInfo *GetClassInfo();
     virtual SmartData::SmartObject *Clone();
-    virtual int RegisterClass();
+    virtual void RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~SaveLoadProxy(); // 0x006D02C0
 

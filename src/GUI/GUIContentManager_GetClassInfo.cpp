@@ -408,10 +408,8 @@ void GUI::GUIContentManager::RegisterMessageHandlers()
     self->RegisterHandler_GUIPRCDialogResultMessage();
 }
 
-#pragma warning(disable : 4716)
-
 // FUNCTION: 0x00723EF0
-int GUI::GUIContentManager::RegisterClass()
+void GUI::GUIContentManager::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -421,7 +419,7 @@ int GUI::GUIContentManager::RegisterClass()
         }
         GUIContentManager::RegisterMessageHandlers();
     }
-} // HACK(0x00723EF0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 // FUNCTION: 0x007243C0
 GUI::GUIContentManager::GUIContentManager() : GUIScene(L"PRCContentManager", L"PRCContentManager", 5, 0, 0x20)
@@ -462,8 +460,6 @@ template <> inline CancelPurchaseHandler::MemberFunctionMessageHandler()
 
 // The executable leaves eax as is when already registered and otherwise
 // tail-calls the handlers.
-#pragma warning(push)
-#pragma warning(pop)
 
 static __forceinline void RegisterPurchaseConfirmToken(const ECBase::ECString &name, GUI::GUIPurchaseConfirm *scene)
 {

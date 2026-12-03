@@ -1,6 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHs /Gy /GF /MT /GR
 #include "GUI/GUICharGen.h"
-#pragma warning(disable : 4716)
 #include "GUI/GUIPaperdoll.h"
 #include "GUI/AppearanceSlider.h"
 #include "GUI/AppearanceSliderGroup.h"
@@ -1537,7 +1536,7 @@ void GUI::GUICharGen::RegisterMessageHandlers()
 
 // From src/GUI/0x0073B400_GUI_GUICharGen_RegisterClass.cpp
 // FUNCTION: 0x0073B400
-int GUI::GUICharGen::RegisterClass()
+void GUI::GUICharGen::RegisterClass()
 {
     StaticClassInfo();
     if (s_classInfo.id == -1)
@@ -1545,7 +1544,7 @@ int GUI::GUICharGen::RegisterClass()
         GUICharGenBase::RegisterClass();
         GUICharGen::RegisterMessageHandlers();
     }
-} // HACK(0x0073B400): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 template <> inline __declspec(noinline) ECBase::ECDynArray<GUI::AppearanceSliderGroup *>::~ECDynArray()
 {

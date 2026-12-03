@@ -332,11 +332,8 @@ Messages::ClassInfo *GUI::GUIScreenshots::GetClassInfo()
     return StaticClassInfo();
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
-
 // FUNCTION: 0x00721730
-int GUI::GUIScreenshots::RegisterClass()
+void GUI::GUIScreenshots::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -346,9 +343,7 @@ int GUI::GUIScreenshots::RegisterClass()
         }
         GUIScreenshots::RegisterMessageHandlers();
     }
-} // HACK(0x00721730): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x00721A20
 GUI::GUIScreenshots::GUIScreenshots(const GUIScreenshots &other)

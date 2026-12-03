@@ -81,7 +81,7 @@ class GroupedInputMappings : public SmartData::SmartObject
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()         // StaticClassInfo 0x00892790
     virtual Messages::ClassInfo *GetClassInfo(); // 0x00894B70
     virtual SmartData::SmartObject *Clone();     // 0x008952A0
-    virtual int RegisterClass();                 // 0x00895310
+    virtual void RegisterClass();                // 0x00895310
     virtual void RegisterMessageHandlers();      // 0x00895270
     virtual ~GroupedInputMappings();             // slot 4, 0x00895110
 

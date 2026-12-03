@@ -152,19 +152,15 @@ SmartData::SmartObject *GameMode::Clone()
     return new GameMode(*this);
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
-
 // FUNCTION: 0x0064D410
-int GameMode::RegisterClass()
+void GameMode::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
         GameMode::RegisterMessageHandlers();
     }
-} // HACK(0x0064D410): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // From src/GameModes/0x0068CD50_GameModeDialog_UpdateCursorShape.cpp
 // FUNCTION: 0x0068CD50

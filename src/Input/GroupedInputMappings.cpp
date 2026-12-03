@@ -379,18 +379,15 @@ SmartData::SmartObject *Eclipse::GroupedInputMappings::Clone()
     return new GroupedInputMappings(*this);
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
 // FUNCTION: 0x00895310
-int Eclipse::GroupedInputMappings::RegisterClass()
+void Eclipse::GroupedInputMappings::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
         Eclipse::GroupedInputMappings::RegisterMessageHandlers();
     }
-} // HACK(0x00895310): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x00895580
 void Eclipse::GroupedInputMappings::LoadFromConfig(const ECBase::ECString &fileName)

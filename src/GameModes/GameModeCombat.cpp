@@ -77,17 +77,14 @@ Messages::ClassInfo *GameModeCombat::GetClassInfo()
     return StaticClassInfo();
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4715)
 // FUNCTION: 0x0076E830
-int GameModeCombat::RegisterClass()
+void GameModeCombat::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
-        return GameModeExplore::RegisterClass();
+        GameModeExplore::RegisterClass();
     }
-} // HACK(0x0076E830): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x0076E8A0
 SmartData::SmartObject *GameModeCombat::Clone()
@@ -112,8 +109,10 @@ bool GameModeCombat::ShouldShowSelectionRings()
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void GameModeCombat::RegisterMessageHandlers()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void GameModeCombat::UpdateLookAtOffset()
-{}
+{
+}

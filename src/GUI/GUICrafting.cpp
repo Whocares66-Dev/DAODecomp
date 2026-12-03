@@ -337,11 +337,9 @@ Messages::ClassInfo *GUI::GUICrafting::GetClassInfo()
 
 // The inherited declaration returns int, but this override leaves EAX
 // unspecified.
-#pragma warning(push)
-#pragma warning(disable : 4716)
 
 // FUNCTION: 0x00727570
-int GUI::GUICrafting::RegisterClass()
+void GUI::GUICrafting::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -351,9 +349,7 @@ int GUI::GUICrafting::RegisterClass()
         }
         GUICrafting::RegisterMessageHandlers();
     }
-} // HACK(0x00727570): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x00727640
 GUI::GUICrafting::GUICrafting(const GUICrafting &src)

@@ -33,7 +33,7 @@ class PartyTactics : public SmartData::SmartObject
     PartyTactics(const PartyTactics &other);     // 0x007B0F70
     virtual Messages::ClassInfo *GetClassInfo(); // slot 0, 0x007B09C0
     virtual SmartData::SmartObject *Clone();     // slot 1, 0x007B1080
-    virtual int RegisterClass();                 // slot 2, 0x007B0EC0
+    virtual void RegisterClass();                // slot 2, 0x007B0EC0
     virtual void RegisterMessageHandlers();      // slot 3, 0x007B0D20
     virtual ~PartyTactics();                     // slot 4, 0x007B0CC0 (body 0x007B08D0)
 

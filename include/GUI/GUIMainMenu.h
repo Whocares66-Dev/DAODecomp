@@ -18,7 +18,7 @@ class GUIMainMenu : public GUI::GUIScene
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x0072E0E0
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0072E1D0
-    virtual int RegisterClass();                 // override slot 2, 0x0072E190
+    virtual void RegisterClass();                // override slot 2, 0x0072E190
     virtual ~GUIMainMenu();                      // 0x0072E090 (slot 4 deleting destructor: 0x0072E110)
     virtual void OnShow();                       // override slot 5, 0x0072E130
     // virtual ~GUIMainMenu();  // override slot 2 of the table at +8, 0x0072E0D0

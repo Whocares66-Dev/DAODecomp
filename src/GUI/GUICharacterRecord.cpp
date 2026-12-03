@@ -104,10 +104,8 @@ Messages::ClassInfo *GUI::GUICharacterRecord::GetClassInfo()
 }
 
 // The executable leaves EAX unspecified when the class is already registered.
-#pragma warning(push)
-#pragma warning(disable : 4715 4716)
 // FUNCTION: 0x0073C140
-int GUI::GUICharacterRecord::RegisterClass()
+void GUI::GUICharacterRecord::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -116,8 +114,7 @@ int GUI::GUICharacterRecord::RegisterClass()
             SmartData::SmartObject::RegisterClass();
         }
     }
-} // HACK(0x0073C140): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x0073C180
 GUI::GUICharacterRecord::GUICharacterRecord(const GUICharacterRecord &other)

@@ -26,7 +26,7 @@ class GameModeFlyCam : public GameMode
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x0076D450
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0076DD20
-    virtual int RegisterClass();                 // override slot 2, 0x0076DDA0
+    virtual void RegisterClass();                // override slot 2, 0x0076DDA0
     virtual void RegisterMessageHandlers();      // override slot 3, 0x005BDCF0
     virtual ~GameModeFlyCam();                   // override slot 4, 0x0076D480
     virtual void Enter();                        // override slot 6, 0x0076D4A0
@@ -38,10 +38,10 @@ class GameModeFlyCam : public GameMode
     // override slot 1 of the table at +28, 0x0076D420 (not declared: secondary
     // table) virtual ~GameModeFlyCam();  // override slot 0 of the table at +32,
     // 0x0076D430 (not declared: secondary table)
-    GameModeFlyCam(int a, void *b);   // 0x0076D3C0
-    bool UpdateAnalogInput(float dt); // 0x0076D950
-    int UpdateMouseLook();            // 0x0076D620
-    static const float s_slowSpeedFactor;   // 0x00B1D698
-    static const float s_fastSpeedFactor;   // 0x00B1D69C
+    GameModeFlyCam(int a, void *b);       // 0x0076D3C0
+    bool UpdateAnalogInput(float dt);     // 0x0076D950
+    int UpdateMouseLook();                // 0x0076D620
+    static const float s_slowSpeedFactor; // 0x00B1D698
+    static const float s_fastSpeedFactor; // 0x00B1D69C
 };
 typedef char GameModeFlyCam_size[sizeof(GameModeFlyCam) == 0x84 ? 1 : -1];

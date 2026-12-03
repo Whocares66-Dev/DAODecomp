@@ -525,20 +525,15 @@ Messages::ClassInfo *ArmyControl::GetClassInfo()
 // RegisterClass (0x006FD8C0) remains standalone. The inherited int signature
 // conflicts with the exe's tail call to the void RegisterMessageHandlers.
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
-
 // FUNCTION: 0x006FD8C0
-int ArmyControl::RegisterClass()
+void ArmyControl::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
         ArmyControl::RegisterMessageHandlers();
     }
-} // HACK(0x006FD8C0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x006FD960
 ArmyControl::ArmyControl(const ArmyControl &other)

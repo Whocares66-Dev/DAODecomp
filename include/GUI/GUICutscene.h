@@ -18,7 +18,7 @@ class GUICutscene : public GUI::GUIScene
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x007335D0
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x00733660
-    virtual int RegisterClass();                 // override slot 2, 0x00733620
+    virtual void RegisterClass();                // override slot 2, 0x00733620
     virtual ~GUICutscene();                      // 0x00733580 (slot 4 deleting destructor: 0x00733600)
     // virtual ~GUICutscene();  // override slot 2 of the table at +8, 0x007335A0
     // (not declared: secondary table) virtual ~GUICutscene();  // override slot 1

@@ -164,7 +164,7 @@ class CCArea : public CGameObject, public CResARE, public SEffectsHolder, public
     virtual void RunEventScript(int);            // SEffectsHolder slot 10
     virtual void *GetObjectTimer();              // SEffectsHolder slot 11
     virtual Messages::ClassInfo *GetClassInfo(); // SmartObject slot 0
-    virtual int RegisterClass();                 // SmartObject slot 2
+    virtual void RegisterClass();                // SmartObject slot 2
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE()         // StaticClassInfo 0x0067A5E0
     // 0x0068C1E0: compiler-generated copy constructor CCArea(const CCArea&)
     void *CreateObject(int type, ResRef *templateRef,

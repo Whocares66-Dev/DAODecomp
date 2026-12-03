@@ -82,7 +82,7 @@ class CClientExoApp : public SmartData::SmartObject
     CClientExoApp(const CClientExoApp &o); // 0x005DAF60
     virtual Messages::ClassInfo *GetClassInfo();
     virtual SmartData::SmartObject *Clone();
-    virtual int RegisterClass();
+    virtual void RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~CClientExoApp(); // 0x005D9340 (the vftable slot 4 entry is the
                               // deleting destructor 0x005DB4A0)

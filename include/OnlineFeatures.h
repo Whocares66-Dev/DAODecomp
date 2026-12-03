@@ -157,7 +157,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     // SmartData::SmartObject overrides (secondary vftable +0x8)
     virtual Messages::ClassInfo *GetClassInfo(); // 0x0048D090
     virtual OnlineFeatures *Clone();             // 0x0048F190 (covariant thunk 0x0048F710)
-    virtual int RegisterClass();                 // 0x0048D4B0
+    virtual void RegisterClass();                // 0x0048D4B0
     virtual void RegisterMessageHandlers();      // 0x0047FC70
 
     // Message handler overload (used by MemberFunctionMessageHandler) and named

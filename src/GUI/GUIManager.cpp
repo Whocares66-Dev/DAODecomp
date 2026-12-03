@@ -119,14 +119,13 @@ void GUI::GUIManager::PlaySound(void *eventName)
 
 // From src/GUI/0x00522C10_GUI_GUIManager_RegisterClass.cpp
 // FUNCTION: 0x00522C10
-int GUI::GUIManager::RegisterClass()
+void GUI::GUIManager::RegisterClass()
 {
     Messages::ClassInfo *info = StaticClassInfo();
     if (info->id == -1)
     {
-        return SmartData::SmartObject::RegisterClass();
+        SmartData::SmartObject::RegisterClass();
     }
-    return (int)info;
 }
 
 // From src/GUI/0x00522C30_GUI_GUIManager_PlayGUISound.cpp

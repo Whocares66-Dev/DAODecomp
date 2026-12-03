@@ -207,7 +207,7 @@ class GUIPaperdoll : public SmartData::SmartObject
     GUIPaperdoll(const GUIPaperdoll &other);     // 0x007BDEE0
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x007BCD10
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x007BE420
-    virtual int RegisterClass();                 // override slot 2, 0x007BD8F0
+    virtual void RegisterClass();                // override slot 2, 0x007BD8F0
     virtual void RegisterMessageHandlers();      // override slot 3, 0x007BD640
     virtual ~GUIPaperdoll();                     // override slot 4, 0x007BCAA0
 

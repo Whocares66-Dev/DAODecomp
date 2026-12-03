@@ -16,7 +16,7 @@ class GameMode : public SmartData::SmartObject
     static Messages::ClassInfo *StaticClassInfo() throw(); // 0x0064CAF0
     virtual Messages::ClassInfo *GetClassInfo();           // slot 0, 0x0064D2E0
     virtual SmartData::SmartObject *Clone();               // slot 1, 0x0064D3A0
-    virtual int RegisterClass();                           // slot 2, 0x0064D410
+    virtual void RegisterClass();                          // slot 2, 0x0064D410
     virtual void RegisterMessageHandlers();                // slot 3, 0x00694C20
     virtual ~GameMode();                                   // slot 4, 0x0064D2F0
     virtual bool AcceptData(void *data);                   // 0x006942A0
@@ -56,7 +56,7 @@ class GameMode : public SmartData::SmartObject
     static void ResetTimeInModes();                           // 0x00694340
     static void SendTimeInModesTelemetry();                   // 0x00694390
     static unsigned int s_timeInModes[13];                    // 0x00C35140 (bss)
-    static const float s_idleCursorSeconds;                         // 0x00B0EB34 (rdata)
+    static const float s_idleCursorSeconds;                   // 0x00B0EB34 (rdata)
     void UpdateIdleCursor(float dt);                          // 0x00694880
 
     CameraRig *cameraRig;     // +0x58

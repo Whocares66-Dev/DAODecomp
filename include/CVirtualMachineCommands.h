@@ -27,7 +27,7 @@ class CVirtualMachineCommands : public CVirtualMachineCmdImplementer
     virtual void DescribeObject(unsigned int objectId, int *status, void **outLabel, void **outValue);
     virtual int ConnectDebugger();
     virtual void DisconnectDebugger();
-    virtual int SendToDebugger(void *buffer, int length);
+    virtual void SendToDebugger(void *buffer, int length);
     virtual int ReceiveFromDebugger(void *buffer, void *length);
     virtual void vf64();
     void Register(int index, void *handler, int unused); // 0x0064DD40

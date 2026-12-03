@@ -12,10 +12,10 @@ class MessageReceiver
     MessageReceiver(const MessageReceiver &source);
     virtual ClassInfo *GetClassInfo();
     virtual MessageReceiver *Clone() = 0;
-    virtual int RegisterClass();
+    virtual void RegisterClass();
     virtual void RegisterMessageHandlers();
     virtual ~MessageReceiver();
-    int CallInitMessageReceiver();
+    void CallInitMessageReceiver();
     static ClassInfo s_classInfo;
     bool enabled;
 };

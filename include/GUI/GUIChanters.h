@@ -18,7 +18,7 @@ class GUIChanters : public GUI::GUIScene
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x0072DD70
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0072DE00
-    virtual int RegisterClass();                 // override slot 2, 0x0072DDC0
+    virtual void RegisterClass();                // override slot 2, 0x0072DDC0
     virtual ~GUIChanters();                      // override slot 4, 0x0072DDA0
     // virtual ~GUIChanters();  // override slot 2 of the table at +8, 0x0072DD40
     // (not declared: secondary table) virtual ~GUIChanters();  // override slot 1

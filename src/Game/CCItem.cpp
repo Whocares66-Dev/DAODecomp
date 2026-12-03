@@ -2665,19 +2665,15 @@ void CCItem::RegisterMessageHandlers()
     self->RegisterHandler_DetachRuneFromItemMessage();
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
-
 // FUNCTION: 0x00759F80
-int CCItem::RegisterClass()
+void CCItem::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
         CCItem::RegisterMessageHandlers();
     }
-} // HACK(0x00759F80): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // 0x007A83C0 CCItem::AddReservationIfAbsent left standalone: genuine
 // TU-boundary COMDAT mismatch (in its original TU at 0x007A8xxx,

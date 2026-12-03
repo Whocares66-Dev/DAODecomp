@@ -24,7 +24,7 @@ class SmartObject : public Messages::MessageObserver,
                                            // 0x004A9C80 calls it with *this
     virtual Messages::ClassInfo *GetClassInfo();
     virtual SmartObject *Clone();
-    virtual int RegisterClass();
+    virtual void RegisterClass();
     virtual ~SmartObject();
     virtual void *GetOwner();
 };

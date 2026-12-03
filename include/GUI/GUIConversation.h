@@ -12,7 +12,7 @@ class GUIConversation : public GUI::GUIScene
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x007337F0
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x007338B0
-    virtual int RegisterClass();                 // override slot 2, 0x00733870
+    virtual void RegisterClass();                // override slot 2, 0x00733870
     virtual ~GUIConversation();                  // override slot 4, 0x007337A0 (deleting
                                                  // destructor 0x00733820)
     virtual void OnShow();                       // override slot 5, 0x00733840

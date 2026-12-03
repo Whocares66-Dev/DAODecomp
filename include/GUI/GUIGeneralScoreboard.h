@@ -29,7 +29,7 @@ class GUIGeneralScoreboard : public GUI::GUIScene
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x0072D640
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0072D970
-    virtual int RegisterClass();                 // override slot 2, 0x0072D670
+    virtual void RegisterClass();                // override slot 2, 0x0072D670
     virtual ~GUIGeneralScoreboard();             // override slot 4, 0x0072D9E0
     virtual void OnShow();                       // override slot 5, 0x0072B2A0
     virtual void Close();                        // override slot 6, 0x0072D840

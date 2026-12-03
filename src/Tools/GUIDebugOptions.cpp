@@ -140,10 +140,8 @@ Messages::ClassInfo *GUI::GUIDebugOptions::GetClassInfo()
 
 // The inherited declaration returns int, but this override leaves EAX
 // unspecified.
-#pragma warning(push)
-#pragma warning(disable : 4716)
 // FUNCTION: 0x0072ABE0
-int GUI::GUIDebugOptions::RegisterClass()
+void GUI::GUIDebugOptions::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -153,8 +151,7 @@ int GUI::GUIDebugOptions::RegisterClass()
         }
         GUIDebugOptions::RegisterMessageHandlers();
     }
-} // HACK(0x0072ABE0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x0072AD50
 GUI::GUIDebugOptions::GUIDebugOptions(const GUIDebugOptions &other)

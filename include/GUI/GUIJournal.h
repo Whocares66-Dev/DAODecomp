@@ -18,7 +18,7 @@ class GUIJournal : public GUI::GUIScene
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x00708080
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x00708360
-    virtual int RegisterClass();                 // override slot 2, 0x007080B0
+    virtual void RegisterClass();                // override slot 2, 0x007080B0
     virtual ~GUIJournal();                       // override slot 4, 0x007083D0 (body 0x00707F10)
     virtual void OnShow();                       // override slot 5, 0x00708280
     virtual void Close();                        // override slot 6, 0x00707CB0

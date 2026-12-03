@@ -27,7 +27,7 @@ class WorldMap : public SmartData::SmartObject
     WorldMap(const WorldMap &other);             // 0x00701800
     virtual Messages::ClassInfo *GetClassInfo(); // 0x007017C0
     virtual SmartData::SmartObject *Clone();     // 0x00701920
-    virtual int RegisterClass();                 // 0x00701620
+    virtual void RegisterClass();                // 0x00701620
     virtual void RegisterMessageHandlers();      // 0x00701520
     virtual ~WorldMap();                         // 0x00701690 (the slot 4 entry is 0x00701D10)
 

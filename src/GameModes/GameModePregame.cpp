@@ -347,10 +347,8 @@ void GameModePregame::RegisterMessageHandlers()
     self->RegisterHandler_ShowCreditsMessage();
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
 // FUNCTION: 0x0064DB50
-int GameModePregame::RegisterClass()
+void GameModePregame::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -361,8 +359,7 @@ int GameModePregame::RegisterClass()
         }
         GameModePregame::RegisterMessageHandlers();
     }
-} // HACK(0x0064DB50): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
 bool GameModePregame::IsInterruptible()

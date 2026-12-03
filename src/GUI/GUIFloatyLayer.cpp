@@ -20,20 +20,17 @@ Messages::ClassInfo *GUI::GUIFloatyLayer::GetClassInfo()
 }
 
 // The original leaves EAX unspecified when the class is already registered.
-#pragma warning(push)
-#pragma warning(disable : 4715 4716)
 // FUNCTION: 0x00725140
-int GUI::GUIFloatyLayer::RegisterClass()
+void GUI::GUIFloatyLayer::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
         {
-            return SmartData::SmartObject::RegisterClass();
+            SmartData::SmartObject::RegisterClass();
         }
     }
-} // HACK(0x00725140): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x00725180
 SmartData::SmartObject *GUI::GUIFloatyLayer::Clone()

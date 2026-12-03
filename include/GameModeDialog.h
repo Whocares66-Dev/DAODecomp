@@ -48,7 +48,7 @@ class GameModeDialog : public GameMode
                                                       // Stub::ReturnOne_4: mov eax,1; ret 4)
     virtual Messages::ClassInfo *GetClassInfo();      // override slot 0, 0x0068F0C0
     virtual SmartData::SmartObject *Clone();          // override slot 1, 0x00691C80
-    virtual int RegisterClass();                      // override slot 2, 0x0068F2A0
+    virtual void RegisterClass();                     // override slot 2, 0x0068F2A0
     virtual void RegisterMessageHandlers();           // override slot 3, 0x0068F280
     virtual ~GameModeDialog();                        // override slot 4, 0x0068FA50
     virtual bool AcceptData(void *data);              // override slot 5, 0x0068FDA0

@@ -461,9 +461,9 @@ void CVirtualMachineCommands::DisconnectDebugger()
 
 // From src/Scripting/0x006535C0_CVirtualMachineCommands_SendToDebugger.cpp
 // FUNCTION: 0x006535C0
-int CVirtualMachineCommands::SendToDebugger(void *buffer, int length)
+void CVirtualMachineCommands::SendToDebugger(void *buffer, int length)
 {
-    return g_clientExoApp->netLayer->SendTcpSocket(0, buffer, length);
+    g_clientExoApp->netLayer->SendTcpSocket(0, buffer, length);
 }
 
 // From src/Scripting/0x006535F0_CVirtualMachineCommands_ReceiveFromDebugger.cpp

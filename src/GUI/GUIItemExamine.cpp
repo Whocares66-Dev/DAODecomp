@@ -104,11 +104,9 @@ void GUIItemExamine::RegisterMessageHandlers()
 }
 
 // RegisterClass leaves the return register unspecified.
-#pragma warning(push)
-#pragma warning(disable : 4716)
 
 // FUNCTION: 0x00720350
-int GUIItemExamine::RegisterClass()
+void GUIItemExamine::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -118,9 +116,7 @@ int GUIItemExamine::RegisterClass()
         }
         GUIItemExamine::RegisterMessageHandlers();
     }
-} // HACK(0x00720350): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x00720460
 GUIItemExamine::GUIItemExamine()

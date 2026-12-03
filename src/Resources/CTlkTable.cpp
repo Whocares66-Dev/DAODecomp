@@ -276,19 +276,14 @@ void CTlkTable::RegisterMessageHandlers()
 }
 
 // FUNCTION: 0x004E6000
-int CTlkTable::RegisterClass()
+void CTlkTable::RegisterClass()
 {
     CTlkTable::StaticClassInfo();
     if (s_classInfo.id == -1)
     {
         SmartData::MessageObserverClassInfo();
-        // the exe tail-calls it and returns whatever it leaves in eax
-        typedef int (CTlkTable::*Handlers)();
-        return (this->*reinterpret_cast<Handlers>(&CTlkTable::RegisterMessageHandlers))();
+        CTlkTable::RegisterMessageHandlers();
     }
-    // the exe's version returns nothing: eax still holds the last class-info
-    // address it loaded
-    return (int)&Messages::MessageReceiver::s_classInfo;
 }
 
 // FUNCTION: 0x004E6060

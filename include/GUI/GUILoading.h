@@ -24,7 +24,7 @@ class GUILoading : public GUI::GUIScene
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x00728620
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x00728850
-    virtual int RegisterClass();                 // override slot 2, 0x00728650
+    virtual void RegisterClass();                // override slot 2, 0x00728650
     virtual ~GUILoading();                       // override slot 4, 0x007288C0
     virtual void OnShow();                       // override slot 5, 0x0072B2A0
     virtual void Close();                        // override slot 6, 0x0072E250

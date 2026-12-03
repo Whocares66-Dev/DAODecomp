@@ -187,18 +187,15 @@ void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float f
 #include "MessageRegistry.h" // verified class header (tools/adopt.py)
 #include "ConversationData.h"
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
 // FUNCTION: 0x006903A0
-int ConversationData::RegisterClass()
+void ConversationData::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
         ((ConversationData *)MessageRegistry::Get())->RegisterHandler_SelectResponseMessage();
     }
-} // HACK(0x006903A0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // From src/Conversation/0x006FE8A0_CAmbientDialogManager_ResetEntryTimers.cpp
 #include <string.h>

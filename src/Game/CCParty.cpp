@@ -3086,19 +3086,16 @@ void CCParty::SetFollowerState(unsigned int id, int state)
         return;
     }
 }
-#pragma warning(push)
-#pragma warning(disable : 4716)
 
 // FUNCTION: 0x0063BA30
-int CCParty::RegisterClass()
+void CCParty::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
         CCParty::RegisterMessageHandlers();
     }
-} // HACK(0x0063BA30): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // From src/Game/0x00631F30_CCParty_UpdateSurvival.cpp
 #include "CCParty.h"

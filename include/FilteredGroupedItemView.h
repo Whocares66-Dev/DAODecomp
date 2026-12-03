@@ -81,7 +81,7 @@ class FilteredGroupedItemView : public SmartData::SmartObject
 
     virtual Messages::ClassInfo *GetClassInfo(); // slot 0, 0x007FB1A0
     virtual SmartData::SmartObject *Clone();     // slot 1, 0x007FBB20
-    virtual int RegisterClass();                 // slot 2, 0x007FB1B0
+    virtual void RegisterClass();                // slot 2, 0x007FB1B0
     virtual ~FilteredGroupedItemView();          // slot 4, 0x007FBB90 (scalar deleting),
                                                  // body 0x007FB4B0
 

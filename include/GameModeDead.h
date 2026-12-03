@@ -15,10 +15,10 @@ class GameModeDead : public GameMode
   public:
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual int vf78(int arg);                   // new slot 30, 0x00917480 (Stub::ReturnOne_4)
-    virtual int vf7C();                         // new slot 31, 0x0079B310
+    virtual int vf7C();                          // new slot 31, 0x0079B310
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x0076E050
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0076E380
-    virtual int RegisterClass();                 // override slot 2, 0x0076E560
+    virtual void RegisterClass();                // override slot 2, 0x0076E560
     virtual void RegisterMessageHandlers();      // override slot 3, 0x0076E550
     virtual ~GameModeDead();                     // override slot 4, 0x0076E080
     virtual void Enter();                        // override slot 6, 0x0076E0F0

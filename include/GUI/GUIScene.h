@@ -22,7 +22,7 @@ class GUIScene : public SmartData::SmartObject
     virtual Messages::ClassInfo *GetClassInfo();   // slot 0, 0x0061CAE0 (a jmp to the static one)
     static Messages::ClassInfo *GetClassInfo(...); // 0x00619AF0, called by the scenes' class infos with no this set up
     virtual SmartData::SmartObject *Clone();       // slot 1, 0x0061CAF0
-    virtual int RegisterClass();                   // slot 2, 0x0061C9B0
+    virtual void RegisterClass();                  // slot 2, 0x0061C9B0
     virtual ~GUIScene();                           // slot 4, 0x00A559E0 (deleting 0x00733C90)
     virtual void OnShow();                         // slot 5, 0x00A55820
     virtual void Close();                          // slot 6, 0x00A55910

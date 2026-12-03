@@ -6,7 +6,6 @@
 #include "CCModule.h"
 #include "GUI/GUISystem.h"
 #include "TutorialControl.h"
-#pragma warning(disable : 4716) // RegisterClass inherits an int return type,
 
 // but the original returns no value.
 
@@ -149,13 +148,13 @@ void GUIMainMenu::OnShow()
 }
 
 // FUNCTION: 0x0072E190
-int GUIMainMenu::RegisterClass()
+void GUIMainMenu::RegisterClass()
 {
     if (StaticClassInfo()->id == -1 && SceneClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
     }
-} // HACK(0x0072E190): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 // FUNCTION: 0x0072E1D0
 SmartData::SmartObject *GUIMainMenu::Clone()
@@ -189,20 +188,18 @@ Messages::ClassInfo *GUI::GUIDeath::GetClassInfo()
 // From src/GUI/0x0072E3A0_GUI_GUIDeath_RegisterClass.cpp
 // The executable leaves the return value unspecified when the class is already
 // registered.
-#pragma warning(push)
-#pragma warning(disable : 4715 4716)
 
 // FUNCTION: 0x0072E3A0
-int GUI::GUIDeath::RegisterClass()
+void GUI::GUIDeath::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
         {
-            return SmartData::SmartObject::RegisterClass();
+            SmartData::SmartObject::RegisterClass();
         }
     }
-} // HACK(0x0072E3A0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 // FUNCTION: 0x0072E3E0
 GUI::GUIDeath::GUIDeath(const GUIDeath &other) : GUIScene(other), deathHint(other.deathHint)
@@ -221,8 +218,6 @@ GUI::GUIDeath::GUIDeath() : GUIScene(L"DeathScreen", L"DeathScreen", 5, 0, 0), d
     SmartData::TokenManager::Get()->RegisterToken(L"GUIDeath", this);
     RegisterMember(this, L"DeathHint", &deathHint);
 }
-
-#pragma warning(pop)
 
 namespace GUI
 {
@@ -245,13 +240,13 @@ Messages::ClassInfo *GUIStartMenu::GetClassInfo()
 }
 
 // FUNCTION: 0x0072E7C0
-int GUIStartMenu::RegisterClass()
+void GUIStartMenu::RegisterClass()
 {
     if (StaticClassInfo()->id == -1 && SceneClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
     }
-} // HACK(0x0072E7C0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 // FUNCTION: 0x0072E800
 GUIStartMenu::GUIStartMenu(const GUIStartMenu &other) : GUIScene(other), data(other.data)
@@ -306,16 +301,16 @@ void GUI::GUIOptions::Close()
 }
 
 // FUNCTION: 0x0072EC20
-int GUI::GUIOptions::RegisterClass()
+void GUI::GUIOptions::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
         {
-            return SmartData::SmartObject::RegisterClass();
+            SmartData::SmartObject::RegisterClass();
         }
     }
-} // HACK(0x0072EC20): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 // FUNCTION: 0x0072EC60
 SmartData::SmartObject *GUI::GUIOptions::Clone()
@@ -380,13 +375,13 @@ void GUIWorldMap::Close()
 }
 
 // FUNCTION: 0x0072EF70
-int GUIWorldMap::RegisterClass()
+void GUIWorldMap::RegisterClass()
 {
     if (StaticClassInfo()->id == -1 && SceneClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
     }
-} // HACK(0x0072EF70): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 // FUNCTION: 0x0072EFB0
 SmartData::SmartObject *GUIWorldMap::Clone()
@@ -501,7 +496,7 @@ Messages::ClassInfo *GUI::GUIMap::GetClassInfo()
 }
 
 // FUNCTION: 0x0072F3B0
-int GUI::GUIMap::RegisterClass()
+void GUI::GUIMap::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -510,7 +505,7 @@ int GUI::GUIMap::RegisterClass()
             SmartData::SmartObject::RegisterClass();
         }
     }
-} // HACK(0x0072F3B0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 // FUNCTION: 0x0072F410
 void GUI::GUIMap::OnShow()
@@ -672,23 +667,19 @@ void GUISkills::OnShow()
 }
 
 // The executable leaves eax as is when registration is skipped.
-#pragma warning(push)
-#pragma warning(disable : 4715)
 
 // FUNCTION: 0x0072FC50
-int GUISkills::RegisterClass()
+void GUISkills::RegisterClass()
 {
     StaticClassInfo();
     if (s_classInfo.id == -1)
     {
         if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
         {
-            return SmartObject::RegisterClass();
+            SmartObject::RegisterClass();
         }
     }
-} // HACK(0x0072FC50): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x0072FC90
 SmartData::SmartObject *GUISkills::Clone()
@@ -715,17 +706,15 @@ Messages::ClassInfo *GUI::GUISpellsTalents::GetClassInfo()
     return StaticClassInfo();
 }
 
-#pragma warning(disable : 4715)
-
 // FUNCTION: 0x0072FED0
-int GUI::GUISpellsTalents::RegisterClass()
+void GUI::GUISpellsTalents::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
-            return SmartData::SmartObject::RegisterClass();
+            SmartData::SmartObject::RegisterClass();
     }
-} // HACK(0x0072FED0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 // FUNCTION: 0x0072FF10
 void GUI::GUISpellsTalents::OnShow()

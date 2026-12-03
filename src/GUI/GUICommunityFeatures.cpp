@@ -1477,9 +1477,8 @@ void GUI::GUICommunityFeatures::RegisterMessageHandlers()
 }
 
 // From src/GUI/0x00627D00_GUI_GUICommunityFeatures_RegisterClass.cpp
-#pragma warning(disable : 4716)
 // FUNCTION: 0x00627D00
-int GUI::GUICommunityFeatures::RegisterClass()
+void GUI::GUICommunityFeatures::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -1489,7 +1488,7 @@ int GUI::GUICommunityFeatures::RegisterClass()
         }
         GUICommunityFeatures::RegisterMessageHandlers();
     }
-} // HACK(0x00627D00): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 // The achievement list's out-of-line At (its default element 0x00C34068 is the one this file's achievement
 // lists use).

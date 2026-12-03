@@ -36,7 +36,7 @@ class GUILogin : public GUI::GUIScene
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x0061C980
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0061CE40
-    virtual int RegisterClass();                 // override slot 2, 0x0061E900
+    virtual void RegisterClass();                // override slot 2, 0x0061E900
     virtual void RegisterMessageHandlers();      // override slot 3, 0x0061E850
     virtual ~GUILogin();                         // override slot 4, 0x0061E570
     virtual void OnShow();                       // override slot 5, 0x0061B2B0

@@ -61,7 +61,7 @@ class CCItem : public CCObject, public CItem
     virtual Messages::ClassInfo *GetClassInfo(); // 0x00756270
     virtual CCItem *Clone();                     // covariant: Clone 0x00758330 is the return adjuster (slot 1 of the
                                                  // table at +0x18), the body is 0x007582C0 (CloneObject, slot 5)
-    virtual int RegisterClass();                 // 0x00759F80
+    virtual void RegisterClass();                // 0x00759F80
     virtual void RegisterMessageHandlers();      // 0x00759F50
     // CItem's slot 1 (table +0x440)
     virtual void SetBaseItem(unsigned short baseItem); // 0x00752B10

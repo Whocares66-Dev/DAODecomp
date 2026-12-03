@@ -1456,18 +1456,15 @@ void GameModeController::RegisterMessageHandlers()
 }
 
 // From src/GameModes/0x00642B80_GameModeController_RegisterClass.cpp
-#pragma warning(push)
-#pragma warning(disable : 4716)
 // FUNCTION: 0x00642B80
-int GameModeController::RegisterClass()
+void GameModeController::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
         GameModeController::RegisterMessageHandlers();
     }
-} // HACK(0x00642B80): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x00694990
 void *GetControlledCreature()

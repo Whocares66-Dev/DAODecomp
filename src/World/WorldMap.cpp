@@ -622,18 +622,15 @@ void WorldMap::MergeLoadedMaps()
     }
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
 // FUNCTION: 0x00701620
-int WorldMap::RegisterClass()
+void WorldMap::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
         WorldMap::RegisterMessageHandlers();
     }
-} // HACK(0x00701620): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // From src/World/0x00701690_WorldMap_WorldMap.cpp
 // FUNCTION: 0x00701690

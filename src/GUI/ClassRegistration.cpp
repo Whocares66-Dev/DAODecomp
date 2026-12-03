@@ -3,12 +3,11 @@
 #include "FilteredGroupedItemView.h"
 
 // FUNCTION: 0x007FB1B0
-int FilteredGroupedItemView::RegisterClass()
+void FilteredGroupedItemView::RegisterClass()
 {
     Messages::ClassInfo *info = StaticClassInfo();
     if (info->id == -1)
     {
-        return SmartData::SmartObject::RegisterClass();
+        SmartData::SmartObject::RegisterClass();
     }
-    return reinterpret_cast<int>(info);
 }

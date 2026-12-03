@@ -102,7 +102,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     virtual Messages::ClassInfo *GetClassInfo(); // 0x00750EB0
     virtual CCPlaceable *Clone();                // covariant: Clone 0x007528C0 is the return adjuster (slot 1 of the
                                                  // table at +0x18), the body is 0x00752850 (CloneObject, slot 5)
-    virtual int RegisterClass();                 // 0x00751140
+    virtual void RegisterClass();                // 0x00751140
     virtual void RegisterMessageHandlers();      // 0x00750AE0
     // own slots
     virtual int LoadTemplate(ResRef *resref, bool flag,

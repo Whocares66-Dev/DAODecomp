@@ -502,13 +502,10 @@ void CClientVirtualMachineCommands::vf64()
 {
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-int CClientVirtualMachineCommands::SendToDebugger(void *, int)
+void CClientVirtualMachineCommands::SendToDebugger(void *, int)
 {
 }
-#pragma warning(pop)
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
 void CClientVirtualMachineCommands::DescribeObject(unsigned int, int *, void **, void **)

@@ -35,18 +35,15 @@ Messages::MessageReceiver::~MessageReceiver()
 // From
 // src/Messaging/0x00692DF0_Messages_MessageReceiver_CallInitMessageReceiver.cpp
 // FUNCTION: 0x00692DF0
-int Messages::MessageReceiver::CallInitMessageReceiver()
+void Messages::MessageReceiver::CallInitMessageReceiver()
 {
-    return (int)RegisterClass();
+    RegisterClass();
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716) // HACK(0x005BDCF0): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
-int Messages::MessageReceiver::RegisterClass()
+void Messages::MessageReceiver::RegisterClass()
 {
 }
-#pragma warning(pop)
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Messages::MessageReceiver::RegisterMessageHandlers()

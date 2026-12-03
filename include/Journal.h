@@ -39,7 +39,7 @@ class Journal : public SmartData::SmartObject
 
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x006F6B30
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x006F8530
-    virtual int RegisterClass();                 // override slot 2, 0x006F6110
+    virtual void RegisterClass();                // override slot 2, 0x006F6110
     virtual void RegisterMessageHandlers();      // override slot 3, 0x006F6050
     virtual ~Journal();                          // override slot 4, 0x006F7070
 

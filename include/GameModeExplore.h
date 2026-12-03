@@ -117,7 +117,7 @@ class GameModeExplore : public GameMode
     virtual int vf7C(int arg);                              // new slot 31, 0x00917480
     virtual Messages::ClassInfo *GetClassInfo();            // override slot 0, 0x0070B4B0
     virtual SmartData::SmartObject *Clone();                // override slot 1, 0x0070E7B0
-    virtual int RegisterClass();                            // override slot 2, 0x007138D0
+    virtual void RegisterClass();                           // override slot 2, 0x007138D0
     virtual void RegisterMessageHandlers();                 // override slot 3, 0x007136D0
     virtual ~GameModeExplore();                             // override slot 4, 0x0070C750
     virtual void Enter();                                   // override slot 6, 0x0070E820
@@ -125,7 +125,7 @@ class GameModeExplore : public GameMode
     virtual void Update(float dt);                          // override slot 8, 0x00712F90
     virtual bool IsBaseMode();                              // override slot 10, 0x004137C0
     virtual void OnPausedChanged(bool paused);              // override slot 15, 0x0070B950
-    virtual bool ShouldShowSelectionRings();                 // override slot 16, 0x0070B540
+    virtual bool ShouldShowSelectionRings();                // override slot 16, 0x0070B540
     virtual bool RunsPerception();                          // override slot 19, 0x004137C0
     virtual bool RunsAmbientDialog();                       // override slot 21, 0x004137C0
     virtual void UpdateCamera(float dt);                    // override slot 22, 0x0070B6C0

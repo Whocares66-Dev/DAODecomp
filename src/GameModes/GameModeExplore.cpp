@@ -698,11 +698,8 @@ void GUI::GUIPopupLayer::RegisterMessageHandlers()
     self->RegisterHandler_ScriptDialogResultMessage();
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
-
 // FUNCTION: 0x00709B20
-int GUI::GUIPopupLayer::RegisterClass()
+void GUI::GUIPopupLayer::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -712,9 +709,7 @@ int GUI::GUIPopupLayer::RegisterClass()
         }
         GUIPopupLayer::RegisterMessageHandlers();
     }
-} // HACK(0x00709B20): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-
-#pragma warning(pop)
+}
 
 static __forceinline void RegisterPopupToken(const ECBase::ECString &name, GUI::GUIPopupLayer *layer)
 {
@@ -5825,10 +5820,8 @@ void GameModeExplore::RegisterMessageHandlers()
     self->RegisterHandler_DisableObjectGlowMessage();
 }
 
-#pragma warning(push)
-#pragma warning(disable : 4716)
 // FUNCTION: 0x007138D0
-int GameModeExplore::RegisterClass()
+void GameModeExplore::RegisterClass()
 {
     StaticClassInfo();
     if (s_classInfo.id == -1)
@@ -5840,8 +5833,7 @@ int GameModeExplore::RegisterClass()
         }
         GameModeExplore::RegisterMessageHandlers();
     }
-} // HACK(0x007138D0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // FUNCTION: 0x00713920
 GameModeExplore::GameModeExplore(int a, void *b)

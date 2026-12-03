@@ -36,7 +36,7 @@ class GUISystem : public IGUISystem
     DAO_DECLARE_CLASS_INFO(IGUISystem::StaticClassIdPtr())
     virtual Messages::ClassInfo *GetClassInfo();                        // slot 0
     virtual SmartData::SmartObject *Clone();                            // slot 1
-    virtual int RegisterClass();                                        // slot 2
+    virtual void RegisterClass();                                       // slot 2
     virtual void RegisterMessageHandlers();                             // slot 3
     virtual bool Initialize(void *arg);                                 // slot 5
     virtual bool vf18();                                                // slot 6

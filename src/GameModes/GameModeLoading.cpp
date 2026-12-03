@@ -610,10 +610,8 @@ void GameModeLoading::BeginFade()
 }
 
 // From src/GameModes/0x006C6190_GameModeLoading_RegisterClass.cpp
-#pragma warning(push)
-#pragma warning(disable : 4716)
 // FUNCTION: 0x006C6190
-int GameModeLoading::RegisterClass()
+void GameModeLoading::RegisterClass()
 {
     StaticClassInfo();
     if (s_classInfo.id == -1)
@@ -624,8 +622,7 @@ int GameModeLoading::RegisterClass()
             GameMode::RegisterMessageHandlers();
         }
     }
-} // HACK(0x006C6190): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
-#pragma warning(pop)
+}
 
 // From
 // src/GameModes/0x006C61E0_GameModeLoading_GameModeLoading_constGameModeLoading.cpp

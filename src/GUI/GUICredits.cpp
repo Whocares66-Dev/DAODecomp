@@ -12,8 +12,6 @@
 
 Messages::ClassInfo GUI::GUICredits::s_classInfo = {-1, 0};
 
-#pragma warning(disable : 4716)
-
 #undef GetClassInfo
 #undef RegisterClass
 
@@ -46,7 +44,7 @@ Messages::ClassInfo *GUI::GUICredits::GetClassInfo()
 }
 
 // FUNCTION: 0x0071F7C0
-int GUI::GUICredits::RegisterClass()
+void GUI::GUICredits::RegisterClass()
 {
     if (StaticClassInfo()->id == -1)
     {
@@ -55,7 +53,7 @@ int GUI::GUICredits::RegisterClass()
             SmartData::SmartObject::RegisterClass();
         }
     }
-} // HACK(0x0071F7C0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
+}
 
 // FUNCTION: 0x0071F800
 GUI::GUICredits::GUICredits(const GUICredits &other)

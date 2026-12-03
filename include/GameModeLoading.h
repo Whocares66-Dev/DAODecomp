@@ -30,7 +30,7 @@ class GameModeLoading : public GameMode
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual Messages::ClassInfo *GetClassInfo();   // override slot 0, 0x006C5920
     virtual SmartData::SmartObject *Clone();       // override slot 1, 0x006C6D00
-    virtual int RegisterClass();                   // override slot 2, 0x006C6190
+    virtual void RegisterClass();                  // override slot 2, 0x006C6190
     virtual void RegisterMessageHandlers();        // override slot 3, 0x005BDCF0
     virtual ~GameModeLoading();                    // override slot 4, 0x006C6D70
     virtual bool AcceptData(void *data);           // override slot 5, 0x006C6D90

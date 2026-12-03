@@ -25,7 +25,7 @@ class GUICredits : public GUI::GUIScene
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x0071F790
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0071F8F0
-    virtual int RegisterClass();                 // override slot 2, 0x0071F7C0
+    virtual void RegisterClass();                // override slot 2, 0x0071F7C0
     virtual ~GUICredits();                       // override slot 4, 0x0071F960
     virtual void OnShow();                       // override slot 5, 0x0071FBC0
     virtual void Close();                        // override slot 6, 0x0071F620
@@ -43,7 +43,7 @@ class GUICredits : public GUI::GUIScene
         attrString; // +0xC0
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        data0e8;          // +0xE8
+        data0e8;              // +0xE8
     ECBase::ECString credits; // +0xF8 (assigned with ECString::operator= 0x004C2AB0 in 0x005DD310)
 };
 } // namespace GUI

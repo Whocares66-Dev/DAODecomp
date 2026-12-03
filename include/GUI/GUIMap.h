@@ -27,7 +27,7 @@ class GUIMap : public GUIScene
     DAO_DECLARE_CLASS_INFO_MEMBER(static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)())
     virtual Messages::ClassInfo *GetClassInfo(); // override slot 0, 0x0072F380
     virtual SmartData::SmartObject *Clone();     // override slot 1, 0x0072F9A0
-    virtual int RegisterClass();                 // override slot 2, 0x0072F3B0
+    virtual void RegisterClass();                // override slot 2, 0x0072F3B0
     virtual ~GUIMap();                           // override slot 4, 0x0072F2D0
     virtual void OnShow();                       // override slot 5, 0x0072F410
     virtual void Close();                        // override slot 6
