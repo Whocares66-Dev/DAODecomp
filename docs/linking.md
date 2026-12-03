@@ -17,6 +17,10 @@ program.
    for byte with `DAOrigins.exe`. Missing callees stay opaque (`/FORCE:MULTIPLE /FORCE:UNRESOLVED`): the image is a
    measurement, not a program.
 
+Before linking, `measure_link.py` checks every object against its unit's content hash (`build_objs.plan`: flags,
+source, project headers, checker) and rebuilds the stale ones; a unit that stays stale (a failed compile) stops the
+link. `--allow-stale` measures the objects as they are and says so in the summary line and `summary.json`.
+
 Reported classes: identical, equivalent (registered NONMATCHING), differs, unresolved symbols, duplicate symbols, name
 splits, unproven references, type mismatches.
 

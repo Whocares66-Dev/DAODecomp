@@ -442,9 +442,12 @@ CONV = {'A': 'cdecl', 'E': 'thiscall', 'G': 'stdcall', 'I': 'fastcall'}
 
 def decoration(sym):
     """(function kind, convention) read off a C++ decorated function name: kind 'member', 'static' or 'free'; None
-    for what is not read here (a function template ??$, a thunk with an adjustor, data)."""
+    for what is not read here (a function template ??$, a member of a function-local class, a thunk with an
+    adjustor, data)."""
     if not sym.startswith('?') or sym.startswith('??$'):
         return None
+    if re.search(r'@\?[0-9A-P]+\?\?', sym):
+        return None  # a member of a function-local class (?1??Function...): its scope is not read here
     i = 1
     if sym.startswith('??'):
         i = 4 if sym[2] == '_' else 3
