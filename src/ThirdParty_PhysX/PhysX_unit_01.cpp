@@ -13,22 +13,6 @@ NxPointInPlaneJointDesc jointDescriptor;
 
 #include <../../../Tools/NxuStream2/NXU_schema.h>
 
-// From src/ThirdParty_PhysX/0x0089E430_NXU_EnumToString.cpp
-// FUNCTION: 0x0089E430 NXU::EnumToString
-const char *NXU::EnumToString(NxD6JointFlag value)
-{
-    const char *result = 0;
-    switch (value)
-    {
-    case 1:
-        result = "NX_D6JOINT_SLERP_DRIVE";
-        break;
-    case 2:
-        return "NX_D6JOINT_GEAR_ENABLED";
-    }
-    return result;
-}
-
 namespace ECMemory
 {
 void __cdecl Free(void *p);

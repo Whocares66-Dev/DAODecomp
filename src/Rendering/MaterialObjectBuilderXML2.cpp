@@ -3,14 +3,18 @@
 #include <stdlib.h>
 #include "Math/VectorUA4f.h"
 #include "WideStringStream.h"
+#include "Stub.h"
 #include "Graphics/Material.h"
 #include "Graphics/MaterialObject.h"
 
 int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
-extern "C" void __cdecl XML_SetUserData(void *, void *);
-extern "C" void __cdecl XML_SetElementHandler(void *, void *, void *);
-extern "C" void __cdecl XML_SetCharacterDataHandler(void *, void *);
-extern "C" bool __cdecl XML_ParserReset(void *, void *);
+extern "C"
+{
+    void __cdecl XML_SetUserData(void *, void *);
+    void __cdecl XML_SetElementHandler(void *, void *, void *);
+    void __cdecl XML_SetCharacterDataHandler(void *, void *);
+    bool __cdecl XML_ParserReset(void *, void *);
+}
 namespace Core
 {
 class WideIostream
@@ -112,7 +116,8 @@ void Graphics::MaterialObjectBuilderXML2::EndElement(unsigned short *rawName)
         if (s64.length() > 0)
         {
             materialObject->SetSemantic(
-                materialObject->GetMaterialHandle()->Get()->FindSemanticByName(&s64));
+                ((Graphics::Material *)((Stub *)((Stub *)materialObject)->GetAddress_0x8())->GetDword_0x0())
+                    ->FindSemanticByName(&s64));
             s64.Assign(L"");
         }
     }

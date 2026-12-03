@@ -1,7 +1,10 @@
 #include "XMLParser2/ExpatParser.h"
 
-extern "C" void *__cdecl XML_ParserCreate_MM(void *encoding, void *memsuite, void *nameSep);
-extern "C" void __cdecl XML_ParserFree(void *parser);
+extern "C"
+{
+    void *__cdecl XML_ParserCreate_MM(void *encoding, void *memsuite, void *nameSep);
+    void __cdecl XML_ParserFree(void *parser);
+}
 
 // FUNCTION: 0x008514F0
 XMLParser2::ExpatParser::ExpatParser() throw()

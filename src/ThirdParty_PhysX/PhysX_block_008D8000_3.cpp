@@ -146,23 +146,6 @@ __forceinline int sampleDirection(const float3 *points, int count, const float3 
 // Finds the furthest allowed vertex and confirms it with neighboring
 // directions.
 
-// From src/ThirdParty_PhysX/0x008D8790_FUN_008D8790.cpp
-// FUNCTION: 0x008D8790
-NXU::MemoryWriteBuffer &NXU::MemoryWriteBuffer::storeDouble(double value)
-{
-    storeBuffer(&value, 8);
-    return *this;
-}
-
-// From
-// src/ThirdParty_PhysX/0x008D88B0_NXU_ImportMemoryReadBuffer_readBuffer.cpp
-// FUNCTION: 0x008D88B0
-void NXU::ImportMemoryReadBuffer::readBuffer(void *dst, unsigned int size)
-{
-    memcpy(dst, this->cursor, size);
-    this->cursor += size;
-}
-
 // From src/ThirdParty_PhysX/0x008DAAD0_FUN_008DAAD0.cpp
 // FUNCTION: 0x008DAAD0
 template <class T> int maxdirsterid(const T *points, int count, const T &direction, Array<int> &allow)

@@ -148,24 +148,6 @@ class ConvexH
 } // namespace NXU
 // Creates a unit cube convex hull.
 
-// From src/ThirdParty_PhysX/0x008D86A0_FUN_008D86A0.cpp
-// FUNCTION: 0x008D86A0
-Px8D8NxStream &NXU::MemoryWriteBuffer::storeByte(unsigned char value)
-{
-    storeBuffer(&value, 1);
-    return *this;
-}
-
-// From src/ThirdParty_PhysX/0x008D8870_NXU_ImportMemoryReadBuffer_readFloat.cpp
-// FUNCTION: 0x008D8870
-float NXU::ImportMemoryReadBuffer::readFloat()
-{
-    unsigned int *next = this->cursor + 1;
-    unsigned int v = next[-1];
-    this->cursor = next;
-    return *(float *)&v;
-}
-
 // From src/ThirdParty_PhysX/0x008DA080_FUN_008DA080.cpp
 // FUNCTION: 0x008DA080
 int FUN_008DA080(const float *vectors, int count, const float *direction)
