@@ -1096,3 +1096,10 @@ ECBase::ECString Console::Console::s_result;
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"
+
+// folded in the exe with Stub::SetFloat_0x20 (0x00A55D60); out of line here: the constructor
+// 0x008449B0 calls it
+void Console::ConsoleString::SetTimeToLive(float seconds)
+{
+    remainingSeconds = seconds;
+}
