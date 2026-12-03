@@ -399,5 +399,15 @@ wchar_t ECLog::s_iniPath[260];
 wchar_t ECLog::s_logFilePath[260];
 
 #include "Core/ListQueue.h"
-// Startup-constructed pending log queue adjacent to s_logFilePath (0x00C2BDE8).
+#include "ECBase/ECDynArray.h"
+// Startup-constructed log arrays and pending queue immediately following s_logFilePath
+// (0x00C2BDC8, 0x00C2BDD8, 0x00C2BDE8; inits 0x00ACEBD0, 0x00ACEBF0, 0x00ACEC10).
+#pragma bss_seg(push, ".bss$lg0")
+static ECBase::ECDynArray<void *> s_logChannels(0);
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$lg1")
+static ECBase::ECDynArray<void *> s_logFilters(0);
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$lg2")
 static Core::ListQueue<unsigned int> s_logPendingQueue(0);
+#pragma bss_seg(pop)

@@ -1094,8 +1094,19 @@ float Console::Console::s_lineDuration = 10.0f;
 
 ECBase::ECString Console::Console::s_result;
 
-// Startup-constructed console mutex adjacent to Console::s_result (0x00C39CD4).
+// Startup-constructed arrays preceding RefreshModuleResources/AddRecipe (0x00C33A9C, 0x00C33AAC;
+// inits 0x00AD05C0, 0x00AD05E0, atexit 0x00AD6880, 0x00AD6890).
+#pragma bss_seg(push, ".bss$c0")
+static ECBase::ECDynArray<void *> s_consoleCommandNodes(0);
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$c1")
+static ECBase::ECDynArray<ECBase::ECString> s_consoleCommandNames(0);
+#pragma bss_seg(pop)
+
+// Startup-constructed console mutex (0x00C39CD4; init 0x00AD3930, atexit 0x00AD8AE0).
+#pragma bss_seg(push, ".bss$cm")
 static Multithreading::Mutex s_consoleMutex(1, 0);
+#pragma bss_seg(pop)
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"

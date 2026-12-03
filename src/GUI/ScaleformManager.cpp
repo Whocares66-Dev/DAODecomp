@@ -1912,8 +1912,10 @@ void GUI::ScaleformManager::SendKeysAndText()
     }
 }
 
-// Startup-constructed debug movie name (0x00C3134C).
+// Startup-constructed debug movie name (0x00C3134C; init 0x00ACF370, atexit 0x00AD5B70).
+#pragma bss_seg(push, ".bss$dbg")
 static ECBase::ECString s_debugMovieName(L"Debug");
+#pragma bss_seg(pop)
 
 // the exe folds this trivial body with Stub::NoOp_12 (0x0048D0A0)
 void EclipseGFxLog::LogMessageVarg(LogMessageType, const char *, va_list)

@@ -176,3 +176,8 @@ bool ScriptVariableKey::operator==(ScriptVariableKey *other)
 }
 
 ScriptVariableNames ScriptVariableNames::s_instance;
+
+// Startup-constructed entry list immediately following s_instance (0x00C3015C; init 0x00ACEDB0, atexit 0x00AD5880).
+#pragma bss_seg(push, ".bss$sv0")
+static ECBase::ECDynArray<void *> s_scriptVarEntriesUnused(0);
+#pragma bss_seg(pop)

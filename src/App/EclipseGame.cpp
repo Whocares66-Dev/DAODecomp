@@ -64,7 +64,9 @@ MapWithDescriptor DAT_00c1d0b0((LocString()));
 MapWithDescriptor DAT_00c1d0e8((LocString()));
 MapWithDescriptor DAT_00c1d120((LocString()));
 MapWithDescriptor DAT_00c1d158((LocString()));
-ECBase::ECDynArray<unsigned int> DAT_00c1d1a4(0);
+#pragma bss_seg(push, ".bss$eg0")
+static ECBase::ECDynArray<unsigned int> s_eclipseGameUnusedIds(0);
+#pragma bss_seg(pop)
 MapWithDescriptor DAT_00c1d2b8((LocString()));
 MapWithDescriptor DAT_00c1d2f0((LocString()));
 MapWithDescriptor DAT_00c1d328((LocString()));

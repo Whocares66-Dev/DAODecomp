@@ -78,6 +78,11 @@ extern ECBase::ECDynArray<unsigned int> g_floatyBatchUpdateOffscreenYs;
 extern GUI::ScaleformManager *g_scaleformManager;
 
 ECBase::ECString g_floatyLayerMovieName(L"FloatyLayer");
+// Startup-constructed movie name immediately following g_floatyLayerMovieName (0x00C372B8; init 0x00AD2640, atexit
+// 0x00AD7B50).
+#pragma bss_seg(push, ".bss$fd0")
+static ECBase::ECString s_floatyDataMovieName(L"FloatyData");
+#pragma bss_seg(pop)
 
 // From src/GUI/0x00764550_Floaty_Floaty.cpp
 // FUNCTION: 0x00764550
@@ -608,9 +613,6 @@ LAB_show:
     g_floatyBatchUpdateOffscreenXs.push_back(*(unsigned int *)&dt);
     g_floatyBatchUpdateOffscreenYs.push_back(*(unsigned int *)&a0);
 }
-
-// Startup-constructed movie name adjacent to g_floatyLayerMovieName (0x00C372B8).
-ECBase::ECString g_floatyDataMovieName(L"FloatyData");
 
 // the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
 bool Floaty::HasStyle(int)

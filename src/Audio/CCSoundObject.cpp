@@ -28,7 +28,7 @@
 #include "CCModule.h"
 
 extern const unsigned char DAT_00B59404;
-ECBase::ECString DAT_00C38BE8(L"global_amb_");
+static ECBase::ECString s_globalAmbiencePrefix(L"global_amb_");
 
 __forceinline float DecibelToLinear(float v)
 {
@@ -201,7 +201,7 @@ int CCSoundObject::CreateEventInstance()
         if (n > 0)
         {
             ECBase::ECString lower = sound.Left(n).ToLowerAscii();
-            if (lower.find(DAT_00C38BE8, 0) == 0)
+            if (lower.find(s_globalAmbiencePrefix, 0) == 0)
                 flag = false;
         }
         if (!eventInstance->Resolve(sound, true, flag, 0))

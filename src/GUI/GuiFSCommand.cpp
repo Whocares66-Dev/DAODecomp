@@ -92,6 +92,8 @@ template __declspec(noinline) bool std::vector<ECBase::ECString>::empty() const;
 void ReplaceDesignerTags(ECBase::ECString *text);
 
 ECBase::ECDynArray<ECBase::ECString> g_guiContextStack(0);
+// Startup-constructed string immediately following g_guiContextStack (0x00C315CC; init 0x00ACF4D0, atexit 0x00AD5C30).
+static ECBase::ECString s_guiContextName;
 
 // GUIManager::PlaySound (declared void*) takes the event name by reference
 __forceinline void PlayEvent(const ECBase::ECString &eventName)

@@ -7,6 +7,9 @@
 unsigned char g_scriptVarNamePoolInit;
 NameEntryPool g_scriptVarNameEntryPool(0x400);
 
+// Startup-constructed default slot element (0x00C2C110, members at 0x00C2C114; init 0x00ACEDF0, atexit 0x00AD5890).
+template ScriptVariableNames::Slot ECBase::ECDynArray<ScriptVariableNames::Slot>::s_default;
+
 // FUNCTION: 0x004E9480
 ScriptVariableNames::Group::Group(ECBase::ECDynArray<Slot> initial) : slots(0)
 {
