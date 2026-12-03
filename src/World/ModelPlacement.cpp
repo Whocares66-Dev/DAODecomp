@@ -51,10 +51,10 @@ EC::ModelPlacement::ModelPlacement() : overrides(Math::VectorUA4f())
 
 // From src/World/0x005CEDD0_EC_ModelPlacement_operator.cpp
 // FUNCTION: 0x005CEDD0
-void *EC::ModelPlacement::operator=(void *other)
+EC::ModelPlacement &EC::ModelPlacement::operator=(const EC::ModelPlacement &other)
 {
-    ModelPlacement *o = (ModelPlacement *)other;
-    *(__m128 *)this = *(__m128 *)other;
+    const EC::ModelPlacement *o = &other;
+    *(__m128 *)this = *(const __m128 *)&other;
     transform.orientationX = o->transform.orientationX;
     transform.orientationY = o->transform.orientationY;
     transform.orientationZ = o->transform.orientationZ;
@@ -66,7 +66,7 @@ void *EC::ModelPlacement::operator=(void *other)
     objectParams.operator=(o->objectParams);
     unk13c = o->unk13c;
     isProp = o->isProp;
-    return this;
+    return *this;
 }
 
 // From

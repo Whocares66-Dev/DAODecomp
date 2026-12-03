@@ -99,12 +99,25 @@ def import_libraries(L):
     copies like the C runtime's."""
     implibs = L.import_libs()
     syslibs, static = [], []
+    only = OUT / 'implibs'  # import-only copies of libraries that also hold static members (dinput8's data formats)
+    only.mkdir(parents=True, exist_ok=True)
+    L.PRIORITY_LIB_DIRS.insert(0, only)
     for n in L.SYSLIBS:
+        (only / n).unlink(missing_ok=True)
         path = next((d / n for d in L.lib_dirs() if (d / n).exists()), None)
         if path is None:
             continue
-        imports = any(s.startswith('__IMPORT_DESCRIPTOR_') for _, _, syms in L.read_archive(path) for s in syms)
-        (syslibs if imports else static).append(n)
+        members = L.read_archive(path)
+        imports = [m for m in members if m[1][:4] == b'\0\0\xff\xff' or any(
+            s.startswith(('__imp_', '__IMPORT_DESCRIPTOR_', '__NULL_IMPORT_DESCRIPTOR')) or s.endswith('_NULL_THUNK_DATA')
+            for s in m[2])]
+        if not any(s.startswith('__IMPORT_DESCRIPTOR_') for m in imports for s in m[2]):
+            static.append(n)
+            continue
+        if len(imports) < len(members):
+            L.write_archive(only / n, imports)
+            static.append('%s (%d static members)' % (n, len(members) - len(imports)))
+        syslibs.append(n)
     return implibs, syslibs, static
 
 
@@ -132,7 +145,7 @@ def crt_absolutes(L, names):
     return out
 
 
-def make_plan(jobs):
+def make_plan(jobs, source_ranges=None):
     """The plan build() links and tools/link/codegate.py measures: the measurements read, exefill's decisions made
     (what our source supplies, what is redirected to the exe's copy, what the exe fills) up to our_references.
     Returns (plan, ctx, exe, facts, libs, implibs, syslibs)."""
@@ -147,6 +160,12 @@ def make_plan(jobs):
     import final_link as F
     import linklib as L
     import measure_link as M
+    # a unit that failed to compile has no object: its functions would silently be the exe's
+    manifest = json.loads((L.LINK / 'plain' / 'manifest.json').read_text(encoding='utf-8'))
+    failed = sorted(s for s, r in manifest.items() if isinstance(r, dict) and r.get('ok') is False)
+    if failed:
+        raise SystemExit('custom_exe: %d units failed to compile (fix them, then extract again): %s' % (
+            len(failed), ', '.join(failed)))
     LINKDIR.mkdir(parents=True, exist_ok=True)
     if F.PSDK.is_dir():
         L.PRIORITY_LIB_DIRS.append(F.PSDK)
@@ -156,10 +175,17 @@ def make_plan(jobs):
     facts = F.exe_facts()
     ns = argparse.Namespace(only=None, jobs=jobs)
     ctx = M.prepare(ns, LINKDIR, only_exports=set(facts['exports']), exe_vftables=False, libraries=(implibs, syslibs))
+    # the names the linked import libraries define (the first library of each name on the path: the import-only copy
+    # where there is one; linklib.library_symbols reads every copy)
+    ctx['libsyms'] = {s for p in list(implibs) + [next(d / n for d in L.lib_dirs() if (d / n).exists()) for n in syslibs]
+                      for _m, _b, syms in L.read_archive(p) for s in syms}
     compare, pairs, items, inferred = X.load_measurements()
     exe = X.Exe(image)
     plan = X.Plan(exe, ctx, compare, pairs, items, inferred, jobs=jobs,
                   log=lambda s: print(s, flush=True))
+    if source_ranges is not None:
+        plan.source_ranges = [tuple(int(x, 16) for x in r.split('-')) for r in source_ranges.split(',') if r]
+        print('[custom-exe] source limited to %s (bisection: the rest comes from the exe)' % source_ranges, flush=True)
     plan.library_sources()
     plan.build_source()
     plan.library_fixups()
@@ -185,7 +211,7 @@ def build(a):
         stale.unlink(missing_ok=True)
     for stale in (LINKDIR / (NAME + '.exe'), LINKDIR / (NAME + '.map')):
         stale.unlink(missing_ok=True)
-    plan, ctx, exe, facts, libs, implibs, syslibs, F, L, M = make_plan(a.jobs)
+    plan, ctx, exe, facts, libs, implibs, syslibs, F, L, M = make_plan(a.jobs, a.source_ranges)
     # the exe's exports no object of ours exports: by an alternate name onto the symbol at that address
     export_flags, added = F.added_exports(ctx, facts['exports'])
     fixed = []
@@ -253,7 +279,9 @@ def build(a):
         raise SystemExit('custom_exe: the link failed (see %s); no exe written' % (LINKDIR / 'link.log'))
     report['post'] = F.post_link(img)
     import exe_audit as A
-    audit = A.audit(img, LINKDIR / (NAME + '.map'), exe, plan, log, absolutes_obj, objects, flags, F)
+    audit = A.audit(img, LINKDIR / (NAME + '.map'), exe, plan, log, absolutes_obj, objects, flags, F, ctx)
+    (OUT / 'addrmap.json').write_text(json.dumps(A.address_map(img, LINKDIR / (NAME + '.map'), exe, plan)),
+                                      encoding='utf-8')
     (OUT / 'audit.json').write_text(json.dumps(audit, indent=1), encoding='utf-8')
     report['audit'] = {k: v['ok'] for k, v in audit.items()}
     report['seconds'] = round(time.time() - t0)
@@ -276,6 +304,11 @@ def print_coverage(cov):
     print('  functions (address library starts in .text): %s' % cov['functions'])
     print('  %d exe-filled ranges in the image, %d redirected definitions of ours; %d source claims dropped '
           '(overlap)' % (len(cov['exe_filled']), len(cov['redirected']), cov['source_claims_dropped_count']), flush=True)
+    print('  deliberate fallbacks to the exe (source to fix; coverage.json fallbacks_to_exe):')
+    for why, v in list(cov['fallbacks_to_exe'].items())[:12]:
+        print('    %5d %s' % (v['count'], why))
+    for m in cov['fallbacks_library_members']:
+        print('    library member linked alone: %s %s (%s)' % (m['library'], m['member'], ', '.join(m['provides'])))
 
 
 def main():
@@ -286,6 +319,9 @@ def main():
     e.add_argument('--jobs', type=int, default=4)
     b = sub.add_parser('build', help='generate, link, audit, write build/custom-exe/DAOrigins.exe')
     b.add_argument('--jobs', type=int, default=4)
+    b.add_argument('--source-ranges', default=None,
+                   help='bisecting a fault: only these exe address ranges (lo-hi,lo-hi, hex) are supplied by source; '
+                        'the rest is the exe\'s ("" = none)')
     a = ap.parse_args()
     if a.cmd == 'extract':
         if a.image is None:

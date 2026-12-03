@@ -1206,7 +1206,7 @@ void CAppearance::CopyFrom(CAppearance *src)
     SetHeight(src->height);
     SetRadius(src->radius);
     field0x128 = src->field0x128;
-    tintBlock.operator=(&src->tintBlock);
+    tintBlock.operator=(src->tintBlock);
     helmetFullFace = src->helmetFullFace;
     for (slot = 0; slot < 7; slot++)
     {
@@ -1516,7 +1516,7 @@ bool __cdecl CAppearance::SetupHeadParts(void *appearance, AnimBase *sink)
             }
             a->HeadPartName(&part, 1);
             sink->AddModelByName(&part, reinterpret_cast<int>(&eye));
-            a->tintBlock.operator=(&eye);
+            a->tintBlock.operator=(eye);
             a->field0x128 = 1;
             a->HeadPartName(&part, 2);
             sink->AddModelByName(&part, reinterpret_cast<int>(&hair));
@@ -1548,7 +1548,7 @@ bool __cdecl CAppearance::SetupHeadParts(void *appearance, AnimBase *sink)
             sink->AddModelByName(&part, reinterpret_cast<int>(&body));
             a->HeadPartName(&part, 1);
             sink->AddModelByName(&part, reinterpret_cast<int>(&eye));
-            a->tintBlock.operator=(&eye);
+            a->tintBlock.operator=(eye);
             a->field0x128 = 1;
             a->HeadPartName(&part, 2);
             sink->AddModelByName(&part, reinterpret_cast<int>(&hair));

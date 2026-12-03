@@ -15,7 +15,7 @@ class TokenPath
             unsigned count;
         };
     };
-    void *operator=(const TokenPath &other);
+    TokenPath &operator=(const TokenPath &other);
     ECBase::ECString GetSegment(unsigned index);
     void SplitText(ECBase::ECString *source, unsigned short sep, void *pairs, void *count);
     // The count constructor of ECDynArray<TokenPath> (0x005C79EF) constructs

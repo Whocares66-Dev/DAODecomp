@@ -37,9 +37,9 @@ TintBlock::TintBlock(const TintBlock &src) : name(src.name)
 }
 
 // FUNCTION: 0x0069F6A0
-void *TintBlock::operator=(const void *source)
+TintBlock &TintBlock::operator=(const TintBlock &source)
 {
-    TintBlock *s = (TintBlock *)source;
+    TintBlock *s = const_cast<TintBlock *>(&source);
     this->name = s->name;
     Colour(0).Math::VectorUA4f::VectorUA4f(s->Colour(0));
     Colour(1).Math::VectorUA4f::VectorUA4f(s->Colour(1));
@@ -51,7 +51,7 @@ void *TintBlock::operator=(const void *source)
     Colour(7).Math::VectorUA4f::VectorUA4f(s->Colour(7));
     Colour(8).Math::VectorUA4f::VectorUA4f(s->Colour(8));
     Colour(9).Math::VectorUA4f::VectorUA4f(s->Colour(9));
-    return this;
+    return *this;
 }
 
 // FUNCTION: 0x006AB2A0 CopyTintBlockToTintMaskColors

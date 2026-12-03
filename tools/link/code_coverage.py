@@ -58,6 +58,39 @@ THIRD = {'nxustream2-2.8.1-O2Ob1': 'NXU (PhysX NxuStream2 + its TinyXML)', 'expa
          'zlib-1.2.3-O2Ob1': 'zlib', 'tinyxml-2.5.3-nostl-O2Ob1': 'TinyXML'}
 
 
+def _plain(name):
+    return re.sub(r'(?:struct|class|const)\s+', '', re.sub(r'\s+', '', name or '')).replace('std::', '').replace('ECBase::', '')
+
+
+def _first_arg(name):
+    i = name.find('<')
+    if i < 0:
+        return ''
+    depth = 0
+    for j in range(i, len(name)):
+        ch = name[j]
+        if ch == '<':
+            depth += 1
+        elif ch == '>':
+            depth -= 1
+            if depth == 0:
+                return name[i + 1:j].split(',')[0] if '<' not in name[i + 1:j].split(',')[0] else name[i + 1:j]
+        elif ch == ',' and depth == 1:
+            return name[i + 1:j]
+    return name[i + 1:]
+
+
+def instance_agrees(ours_sym, exe_name):
+    """Whether the address library's name for an exe function is the same template instance as our symbol. A name with
+    no template arguments (ours or theirs) is not an instance name: nothing to refuse. The ambiguous last-two-components
+    match of the address library pairs vector<A>::empty with vector<B>::empty; only the instance name proves a pair."""
+    ours = _plain(L.undecorate(ours_sym) or '')
+    exe = _plain(exe_name)
+    if '<' not in ours or '<' not in exe or re.search(r'\?|Elem\d+|FUN_|DAT_', exe):
+        return True  # not an instance name (the library marks unknown types with ? and ElemN)
+    return _first_arg(ours) == _first_arg(exe) and ours.rsplit('::', 1)[-1] == exe.rsplit('::', 1)[-1]
+
+
 def read_map_rows(path):
     """[(section, name, address, is_function, origin, member)] for the map's public and static symbols in the image
     (absolute symbols and COMDATs the linker discarded, listed at section offset fffff000, left out). origin: 'src' for
@@ -474,6 +507,149 @@ class Coverage:
                     new += 1
         return new
 
+    # ---- another exe copy of the same code ---------------------------------------------------------------------
+    COPY_CAP = 256
+
+    def exe_text_index(self):
+        """(numpy bytes of the exe's .text padded for window reads, numpy array of the offsets a function can start at:
+        16-aligned places and the known function starts)."""
+        if getattr(self, '_text_index', None) is None:
+            import numpy as np
+            lo, hi = self.exe.text
+            raw = self.cmp._read(self.cmp.exe, lo, hi - lo)
+            arr = np.frombuffer(raw + bytes([0xCC]) * 4096, dtype=np.uint8)
+            # where a function can start: a known function start, or a 16-aligned place after padding that no known
+            # function covers (an aligned place inside a function is not a start)
+            inside = sorted((a, b) for rs in self.exe_ranges.values() for a, b in rs)
+            los = [a for a, _ in inside]
+
+            def covered(addr):
+                k = bisect.bisect_right(los, addr) - 1
+                return k >= 0 and inside[k][0] < addr < inside[k][1]
+
+            starts = {a - lo for a in self.exe_starts if lo <= a < hi}
+            for a in range(lo - lo % 16 + (16 if lo % 16 else 0), hi, 16):
+                if raw[a - lo - 1] in PAD and not covered(a):
+                    starts.add(a - lo)
+            self._text_index = (arr, np.array(sorted(starts), dtype=np.int64), lo)
+        return self._text_index
+
+    def exe_copies_of(self, code, relocs):
+        """Exe addresses holding these bytes (the relocated fields, 4 bytes each, not compared) as a whole function: the
+        exe compiles one template instance into many objects, and the link kept one copy of each; ours may be the
+        bytes of another."""
+        import numpy as np
+        arr, starts, lo = self.exe_text_index()
+        n = len(code)
+        if n < 2:
+            return []
+        masked = bytearray(n)
+        for o in relocs:
+            masked[o:o + 4] = bytes([1]) * min(4, n - o)
+        fixed = [i for i in range(n) if not masked[i]]
+        if len(fixed) < 2:
+            return []
+        cand = starts
+        for i in fixed[:12]:
+            cand = cand[arr[cand + i] == code[i]]
+            if not len(cand):
+                return []
+        out = []
+        for c in cand.tolist():
+            window = arr[c:c + n]
+            if len(window) < n:
+                continue
+            raw = window.tobytes()
+            if all(raw[i] == code[i] for i in fixed) and self.exe_ends(lo + c, n):
+                out.append(lo + c)
+                if len(out) >= self.COPY_CAP:
+                    break
+        return out
+
+    def load_obj_copies(self):
+        """{name: [(code, relocation offsets)]}: the distinct bytes each non-annotated function of ours has across the
+        objects that define it."""
+        from concurrent.futures import ProcessPoolExecutor
+        names = {n for a in self.starts if self.origin.get(a) == 'src' for n in self.names[a] if not n.startswith('__dao_')}
+        objs = sorted((L.LINK / 'plain' / 'objs2').rglob('*.obj'))
+        copies = defaultdict(dict)
+        with ProcessPoolExecutor(self.jobs, initializer=_init_copies, initargs=(names,)) as ex:
+            for got in ex.map(_copies_job, objs, chunksize=16):
+                for name, code, relocs in got:
+                    copies[name][(code, tuple(relocs))] = None
+        return {n: list(v) for n, v in copies.items()}
+
+    def copy_pass(self, ann_at, results, queue):
+        """Pair a function of ours whose exe counterpart differs with every exe function that has its bytes (any one of
+        the exe's copies of the instance): identical to any copy is identical. Returns the pairs queued."""
+        if getattr(self, '_obj_copies', None) is None:
+            t0 = time.time()
+            self._obj_copies = self.load_obj_copies()
+            print('[coverage] %d functions with their bytes from the objects (%d s)' % (len(self._obj_copies), time.time() - t0), flush=True)
+            self._copy_done = set()
+        paired = {u for (u, v), r in results.items() if r['status'] == 'identical'} | set(ann_at)
+        new = 0
+        for u in sorted({u for (u, v), r in results.items() if r['status'] == 'differs'}):
+            if u in paired or u in self._copy_done or self.origin.get(u) != 'src':
+                continue
+            self._copy_done.add(u)
+            seen = set()
+            for n in self.names[u]:
+                for code, relocs in self._obj_copies.get(n, ()):
+                    for v in self.exe_copies_of(code, relocs):
+                        if v not in seen and (u, v) not in results:
+                            seen.add(v)
+                            queue.append((u, v, 'another exe copy of the same code'))
+                            new += 1
+        print('[coverage] %d pairs to other exe copies of differing functions' % new, flush=True)
+        return new
+
+    def branch_targets(self, pe, a, size):
+        """[(offset, target)] of the call and jump instructions at a that leave [a, a+size)."""
+        out = []
+        for i in self.md.disasm(self.cmp._read(pe, a, size), a):
+            if i.mnemonic in ('call', 'jmp') and re.fullmatch(r'0x[0-9a-f]+', i.op_str):
+                t = int(i.op_str, 16)
+                if not a <= t < a + size:
+                    out.append((i.address - a, t))
+        return out
+
+    def verify_copy_pairs(self, ann_at, results):
+        """A pair to another exe copy, or to an exe function the address library names as another template instance
+        (the same bytes serve many element types), compared the bytes with the calls masked; it stands only where every
+        call leaving the function goes to the function the exe's copy calls (a paired function, or one of its copies):
+        the exe's copy of a small function may call an import thunk where ours calls its own helper. Pairs failing are
+        marked differs."""
+        dropped = 0
+        for _ in range(6):
+            sets = defaultdict(set)
+            for (u, v), r in results.items():
+                if r['status'] == 'identical':
+                    sets[u].add(v)
+            for u, v in ann_at.items():
+                sets[u].add(v)
+            bad = []
+            for (u, v), r in results.items():
+                if r['status'] != 'identical':
+                    continue
+                if r['how'] != {'another exe copy of the same code'} and instance_agrees(
+                        self.names[u][0], (daodb.table().get(v) or {}).get('name')):
+                    continue  # proven by the instance name, or by its own evidence
+                ours, theirs = self.branch_targets(self.cmp.ours, u, r['size']), self.branch_targets(self.cmp.exe, v, r['size'])
+                ok = len(ours) == len(theirs)
+                for (oo, tu), (eo, te) in zip(ours, theirs) if ok else ():
+                    if oo != eo or te not in sets.get(tu, ()):
+                        ok = False
+                        break
+                if not ok:
+                    bad.append((u, v))
+            for key in bad:
+                results[key].update(status='differs', detail="a call goes to a function other than the exe copy's")
+            dropped += len(bad)
+            if not bad:
+                break
+        print("[coverage] %d pairs to exe functions of another instance or another copy dropped: their calls differ from the exe copy's" % dropped, flush=True)
+
     # ---- the run ----------------------------------------------------------------------------------------------
     def run(self, link_dir, manifest):
         t0 = time.time()
@@ -581,11 +757,14 @@ class Coverage:
         for rnd in range(4):
             new = self.fingerprint_pass(ann_at, results, learned, annotated, status_of, queue)
             drain()
+            new += self.copy_pass(ann_at, results, queue)
+            drain()
             new += self.initializer_pass(ann_at, results, learned, status_of, queue)
             drain()
             found += new
             if not new:
                 break
+        self.verify_copy_pairs(ann_at, results)
         print('[coverage] %d pairs compared, %d ambiguous-name candidates tried, %d pairs by references (%d s)' % (
             len(results), tried, found, time.time() - t0), flush=True)
         return self.report(ann_at, status_of, annotated, compare, others, results, t0)
@@ -837,6 +1016,91 @@ def comdat_copies(cov, results, jobs):
                     hits.add(obj)
         out[(u, v)] = (sorted(hits), max((len(copies.get(n, ())) for n in cov.names[u]), default=0))
     return out
+
+
+def eh_funcinfo(read, v):
+    """The exe address of the EH FuncInfo of the function at v, or None. read(address, n) gives the exe's bytes. A function
+    with an exception handler starts `push <handler stub>; mov eax, fs:[0]`, and the stub (after its security-cookie
+    check) is `mov eax, <FuncInfo>; jmp ___CxxFrameHandler3`."""
+    try:
+        code = read(v, 32)
+    except ValueError:
+        return None
+    k = code.find(b'\x68')
+    while 0 <= k <= len(code) - 11:
+        if code[k + 5:k + 11] == b'\x64\xa1\x00\x00\x00\x00':
+            stub = struct.unpack_from('<I', code, k + 1)[0]
+            try:
+                b = read(stub, 40)
+                for i in range(len(b) - 5):
+                    if b[i] == 0xB8 and b[i + 5] == 0xE9:  # mov eax, <FuncInfo>; jmp ___CxxFrameHandler3
+                        fi = struct.unpack_from('<I', b, i + 1)[0]
+                        if struct.unpack('<I', read(fi, 4))[0] in EH_MAGIC:
+                            return fi
+                        break
+            except ValueError:
+                return None
+        k = code.find(b'\x68', k + 1)
+    return None
+
+
+class CopyMap:
+    """The exe's copies of one function: every exe address whose code is identical to the same function of ours (the exe
+    compiles a template instance into many objects; a pair of ours with any copy is identical). equivalent(a, b) is
+    whether two exe addresses are the same place in two copies, for a data comparison whose pointers go into whichever
+    copy the exe's table belongs to (an EH table into its function's catch handlers)."""
+
+    def __init__(self, pairs_path):
+        groups = defaultdict(dict)
+        names = {}
+        with open(pairs_path, encoding='utf-8') as f:
+            for line in f:
+                if '"identical"' not in line:
+                    continue
+                r = json.loads(line)
+                if r['status'] == 'identical':
+                    groups[r['ours']][int(r['exe'], 16)] = r['size']
+                    names[r['ours']] = r['names']
+        self.of = {}  # exe start -> (the group's exe starts, size)
+        self.by_name = {}  # a function of ours (a name) -> the exe addresses of its identical copies
+        for u, g in groups.items():
+            members = frozenset(g)
+            for n in names[u]:
+                self.by_name[n] = members
+            if len(g) > 1:
+                for a, n in g.items():
+                    self.of[a] = (members, n)
+        self.starts = sorted(self.of)
+
+    def locate(self, a):
+        """(start, group, size) of the copy group's function holding address a, or None."""
+        k = bisect.bisect_right(self.starts, a) - 1
+        if k >= 0:
+            s = self.starts[k]
+            members, n = self.of[s]
+            if a < s + n:
+                return s, members, n
+        return None
+
+    def equivalent(self, a, b):
+        hit = self.locate(a)
+        return bool(hit) and b - (a - hit[0]) in hit[1] and a != b
+
+    @staticmethod
+    def chosen(members, usable=lambda a: True):
+        """The copy that stands for the function: the lowest exe address that is usable."""
+        return next((a for a in sorted(members) if usable(a)), None)
+
+    def copies_of(self, a):
+        """The addresses that are a's place in every copy of its function (a itself included)."""
+        hit = self.locate(a)
+        return [m + (a - hit[0]) for m in sorted(hit[1])] if hit else [a]
+
+
+def copy_map(out=None):
+    """The CopyMap of build/exe/code_pairs.jsonl, or None when the pairing has not run."""
+    path = Path(out or L.ROOT / 'build' / 'exe') / 'code_pairs.jsonl'
+    return CopyMap(path) if path.exists() else None
 
 
 def identical_names(link_dir=None, out=None, jobs=8):

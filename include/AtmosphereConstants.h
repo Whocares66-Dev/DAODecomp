@@ -13,7 +13,7 @@ class AtmosphereConstants
 {
   public:
     AtmosphereConstants(void *owner);
-    void *operator=(void *source);
+    AtmosphereConstants &operator=(const AtmosphereConstants &source);
     float m00, m04, m08, m0c, m10, m14, m18, m1c, m20, m24, m28, m2c, m30, m34, m38, m3c;
     float m40, m44, m48, m4c, m50, m54, m58, m5c, m60, m64, m68, m6c, m70, m74, m78, m7c;
     float m80;

@@ -40,11 +40,14 @@ struct Entry20
 extern "C" int __stdcall DirectInput8Create(void *hinst, unsigned int dwVersion, const void *riidltf, void **ppvOut,
                                             void *punkOuter);
 
-extern const int DAT_00B47EA4;
-extern const int DAT_00B47E44;
-extern const int DAT_00B47E2C;
-extern const int DAT_00B47E54;
-extern const int DAT_00B47C24;
+// DirectInput's own data (dxguid.lib, dinput8.lib; the exe holds them at 0x00B47EA4, 0x00B47E44, 0x00B47E54,
+// 0x00B47E2C, 0x00B47C24): the interface and device GUIDs and the keyboard and mouse data formats
+struct _DIDATAFORMAT;
+extern "C" const GUID IID_IDirectInput8W;
+extern "C" const GUID GUID_SysKeyboard;
+extern "C" const GUID GUID_SysMouse;
+extern "C" const _DIDATAFORMAT c_dfDIKeyboard;
+extern "C" const _DIDATAFORMAT c_dfDIMouse;
 
 __forceinline Eclipse::IPlatform *GameWindow(const EclipseGame *game)
 {
@@ -592,7 +595,7 @@ ECInput::RawInputWin32::RawInputWin32()
     directInput = 0;
 
     void *hInst = ((Eclipse::PlatformWin32 *)EclipseGame::Get()->platform)->instanceHandle;
-    if (DirectInput8Create(hInst, 0x800, &DAT_00B47EA4, (void **)&directInput, 0) < 0)
+    if (DirectInput8Create(hInst, 0x800, &IID_IDirectInput8W, (void **)&directInput, 0) < 0)
     {
         directInputInitialized = false;
     }
@@ -611,11 +614,11 @@ ECInput::RawInputWin32::RawInputWin32()
     dipdw.dwHow = 0;
     dipdw.dwData = 0x400;
 
-    if (directInputInitialized && directInput->CreateDevice(&DAT_00B47E44, &keyboard, 0) < 0)
+    if (directInputInitialized && directInput->CreateDevice(&GUID_SysKeyboard, &keyboard, 0) < 0)
     {
         directInputInitialized = false;
     }
-    if (directInputInitialized && keyboard->SetDataFormat(&DAT_00B47E2C) < 0)
+    if (directInputInitialized && keyboard->SetDataFormat(&c_dfDIKeyboard) < 0)
     {
         directInputInitialized = false;
     }
@@ -631,11 +634,11 @@ ECInput::RawInputWin32::RawInputWin32()
     {
         directInputInitialized = false;
     }
-    if (directInputInitialized && directInput->CreateDevice(&DAT_00B47E54, &mouse, 0) < 0)
+    if (directInputInitialized && directInput->CreateDevice(&GUID_SysMouse, &mouse, 0) < 0)
     {
         directInputInitialized = false;
     }
-    if (directInputInitialized && mouse->SetDataFormat(&DAT_00B47C24) < 0)
+    if (directInputInitialized && mouse->SetDataFormat(&c_dfDIMouse) < 0)
     {
         directInputInitialized = false;
     }

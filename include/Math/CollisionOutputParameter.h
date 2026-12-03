@@ -27,7 +27,7 @@ class CollisionOutputParameter
     };
     virtual ~CollisionOutputParameter() {}
     virtual void Reset();
-    void *operator=(void *src);
+    CollisionOutputParameter &operator=(const CollisionOutputParameter &src);
     CollisionOutputParameter(void *src);
     CollisionOutputParameter()
     {

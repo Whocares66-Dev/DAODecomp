@@ -49,6 +49,7 @@ FLAGS = {'.text': 0x60000020 | ALIGN16, '.rdata': 0x40000040 | ALIGN16, '.data':
          '.bss': 0xC0000080 | ALIGN16, '.tls': 0xC0000040 | 0x00100000, '.CRT$XCT': 0x40000040 | 0x00300000,
          '.CRT$XCV': 0x40000040 | 0x00300000}
 PAD = (0xCC, 0x90)
+PLACEHOLDER = re.compile(r'(?:^|[?_])(?:DAT|PTR)_[0-9A-Fa-f]{8}(?:@|$)')
 
 
 def label(addr):
@@ -313,18 +314,22 @@ class ObjPatch:
         return raw.rstrip(b'\0').decode('latin-1')
 
     def symbols(self):
-        """[(index, name, value, section, type, storage)] of the primary records."""
+        """[(index, name, value, section, type, storage)] of the primary records (cached until a symbol changes)."""
+        if getattr(self, '_symcache', None) is not None:
+            return self._symcache
         out, i = [], 0
         while i < self.nsym:
             value, sec, typ, storage, aux = struct.unpack_from('<IhHBB', self.syms, i * 18 + 8)
             out.append((i, self._name(i), value, sec, typ, storage))
             i += 1 + aux
+        self._symcache = out
         return out
 
     def _set_name(self, i, name):
         pos = len(self.strtab)
         self.strtab += name.encode('latin-1') + b'\0'
         struct.pack_into('<II', self.syms, i * 18, 0, pos)
+        self._symcache = None
         self.changed = True
 
     def rename(self, i, name):
@@ -344,16 +349,24 @@ class ObjPatch:
     def repoint(self, old, new, keep=None, delta=0):
         """Every relocation naming symbol old names new instead; keep(section, reloc) may refuse one; delta is added to
         the relocated field. Returns the count."""
-        n = 0
-        for k in range(1, self.nsec + 1):
-            for pos, va, idx, typ in self.relocs(k):
-                if idx != old or (keep and not keep(k, va, typ)):
-                    continue
-                struct.pack_into('<I', self.data, pos + 4, new)
-                if delta:
-                    f = self.secs[k - 1]['ptr'] + va
-                    struct.pack_into('<I', self.data, f, (struct.unpack_from('<I', self.data, f)[0] + delta) & 0xFFFFFFFF)
-                n += 1
+        if not hasattr(self, 'byidx'):  # every relocation by the symbol it names, built once
+            self.byidx = defaultdict(list)
+            for k in range(1, self.nsec + 1):
+                for pos, va, idx, typ in self.relocs(k):
+                    self.byidx[idx].append((k, pos, va, typ))
+        n, kept = 0, []
+        for k, pos, va, typ in self.byidx.pop(old, []):
+            if keep and not keep(k, va, typ):
+                kept.append((k, pos, va, typ))
+                continue
+            struct.pack_into('<I', self.data, pos + 4, new)
+            if delta:
+                f = self.secs[k - 1]['ptr'] + va
+                struct.pack_into('<I', self.data, f, (struct.unpack_from('<I', self.data, f)[0] + delta) & 0xFFFFFFFF)
+            self.byidx[new].append((k, pos, va, typ))
+            n += 1
+        if kept:
+            self.byidx[old].extend(kept)
         self.changed = self.changed or n > 0
         return n
 
@@ -370,6 +383,7 @@ class ObjPatch:
                     struct.pack_into('<I', self.data, pos + 4, new)
                     struct.pack_into('<I', self.data, f, v - lo)
                     n += 1
+        self.__dict__.pop('byidx', None)
         self.changed = self.changed or n > 0
         return n
 
@@ -384,6 +398,7 @@ class ObjPatch:
         """Section k keeps no relocations (a definition nothing uses any more: what it referred to need not exist)."""
         s = self.secs[k - 1]
         struct.pack_into('<H', self.data, s['h'] + 32, 0)
+        self.__dict__.pop('byidx', None)
         struct.pack_into('<I', self.data, s['h'] + 24, 0)
         struct.pack_into('<I', self.data, s['h'] + 36, s['flags'] & ~SCN_OVFL)
         s['nrel'] = 0
@@ -591,6 +606,7 @@ class Plan:
         self.redirected = {}         # exe address -> what of ours was redirected there
         self.absolutes = {}          # absolute symbols (constants below the image base)
         self.stripped = set()        # (src, section): redirected definitions, their relocations dropped
+        self.source_ranges = None    # [(lo, hi)]: only these exe ranges may be supplied by source (bisection)
         self.new_refs = defaultdict(set)  # exe address -> objects the patches make refer to it (__dao_ names)
         self.redirected_names = set()
         self.members = []            # library members linked alone (functions the exe does not contain)
@@ -606,12 +622,75 @@ class Plan:
         self.lib_same = {}  # (member, our address, exe address) -> size: a library pair the member's bytes prove identical
 
     # ---------------------------------------------------------------- source pieces
+    # aligned 128-bit memory operands: a misaligned address faults at run time
+    ALIGNED_SSE = {'movaps', 'movapd', 'movdqa', 'movntps', 'movntpd', 'movntdq', 'movntdqa', 'addps', 'addpd', 'subps',
+                   'subpd', 'mulps', 'mulpd', 'divps', 'divpd', 'minps', 'minpd', 'maxps', 'maxpd', 'andps', 'andpd',
+                   'andnps', 'andnpd', 'orps', 'orpd', 'xorps', 'xorpd', 'sqrtps', 'sqrtpd', 'unpcklps', 'unpckhps',
+                   'unpcklpd', 'unpckhpd', 'cmpps', 'cmppd', 'haddps', 'hsubps', 'addsubps', 'cvtdq2ps', 'cvtps2dq',
+                   'cvttps2dq', 'pand', 'pandn', 'por', 'pxor', 'paddb', 'paddw', 'paddd', 'paddq', 'psubb', 'psubw',
+                   'psubd', 'psubq', 'pmullw', 'pmuludq', 'pcmpeqb', 'pcmpeqw', 'pcmpeqd', 'pcmpgtb', 'pcmpgtw',
+                   'pcmpgtd', 'punpcklbw', 'punpcklwd', 'punpckldq', 'punpckhbw', 'punpckhwd', 'punpckhdq', 'pshufb',
+                   'pshufd', 'rsqrtps', 'rcpps', 'comiss_', 'packuswb', 'packsswb', 'packssdw'}
+
+    def sse_aligned_sites(self):
+        """Sorted data addresses the exe's code reaches with an aligned SSE memory operand, directly (the absolute
+        displacement of the instruction; an array indexed from it is reached through the same base) or through a pointer
+        derived from the symbol: a function that passes the address (push, mov or lea of it within a few instructions
+        before the call) to a function whose aligned SSE operands are based on a register, such as a constructor storing
+        matrices with movaps [this]."""
+        if getattr(self, '_sse_sites', None) is not None:
+            return self._sse_sites
+        import capstone
+        md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+        md.detail = True
+        text = self.exe.sections['.text']
+        relocs = self.exe.relocs
+        starts = sorted(a for a, r in self.table.items() if r['kind'] == 'function' and text['lo'] <= a < text['hi'])
+        found, based, calls = set(), set(), []  # based: functions with an aligned SSE operand on a register
+        for k, lo in enumerate(starts):
+            hi = starts[k + 1] if k + 1 < len(starts) else text['hi']
+            code = self.exe.read(lo, hi - lo)
+            recent = []
+            for ins in md.disasm(code, lo):
+                refs = [relocs[x] for x in (ins.address + ins.disp_offset, ins.address + ins.imm_offset)
+                        if (ins.disp_size == 4 and x == ins.address + ins.disp_offset
+                            or ins.imm_size == 4 and x == ins.address + ins.imm_offset) and x in relocs
+                        and not text['lo'] <= relocs[x] < text['hi']]
+                recent = (recent + [refs])[-6:]
+                if ins.mnemonic in self.ALIGNED_SSE:
+                    for o in ins.operands:
+                        if o.type == 3 and o.size == 16:
+                            if o.mem.base not in (0, capstone.x86.X86_REG_ESP, capstone.x86.X86_REG_EBP) or o.mem.index:
+                                based.add(lo)
+                            found.update(refs)
+                elif ins.mnemonic == 'call' and ins.operands and ins.operands[0].type == 2:
+                    calls.append((ins.operands[0].imm & 0xFFFFFFFF, [t for r in recent for t in r]))
+        starts_set = set(starts)
+        for target, refs in calls:
+            if target in based and target in starts_set:
+                found.update(refs)
+        self._sse_sites = sorted(found)
+        self.stats['data addresses reached by aligned SSE accesses'] = len(found)
+        return self._sse_sites
+
+    def needs_alignment(self, lo, hi):
+        sites = self.sse_aligned_sites()
+        k = bisect.bisect_left(sites, lo)
+        return k < len(sites) and sites[k] < hi
+
     def cuts_pointer(self, lo, hi):
         """Whether [lo, hi) starts or ends inside one of the exe's relocated pointers (then it is not the exe's object)."""
         return any(s + 4 > lo for s in self.exe.sites_in(lo - 3, lo)) or any(s + 4 > hi for s in self.exe.sites_in(hi - 3, hi))
 
+    def allowed(self, a):
+        """Whether source may supply exe address a (custom_exe.py build --source-ranges: bisecting a fault)."""
+        return self.source_ranges is None or any(lo <= a < hi for lo, hi in self.source_ranges)
+
     def claim(self, lo, hi, payload):
         payload['lo'] = lo
+        if not self.allowed(lo):
+            self.stats['source claims outside --source-ranges (the exe supplies them)'] += 1
+            return False
         if self.cuts_pointer(lo, hi):
             self.stats['source claims refused: they cut a pointer of the exe'] += 1
             self.dropped.append(dict(address='0x%08X' % lo, size=hi - lo, what=payload['what'], overlaps=['cuts a pointer']))
@@ -771,8 +850,21 @@ class Plan:
             sym = self.renamed(src, it['name']) if it['external'] else it['name']
             fits = not self.cuts_pointer(a, a + it['size'])
             refuse = '' if fits else 'cuts a pointer'
-            # alignment is part of the object: where the exe's address is 16-aligned (SSE loads and stores rely on it),
-            # ours must be at a 16-aligned offset of its section, and the section is then aligned to 16
+            # a placeholder name (DAT_/PTR_<address>): the source does not know the object yet (its type, often a
+            # stand-in int for a table or struct, says nothing of its extent): the exe's object supplies it
+            # A const scalar (float, int, char, bool, ...) is the exception: its type is its extent, and identical bytes
+            # make it the exe's object. Build-generated units (the DLC keys) stay the exe's.
+            const_scalar = (it['status'] == 'identical' and re.search(r'@@3(?:[DEFGHIJKMN]|_N)B$', it['name'])
+                            and not src.replace('\\', '/').startswith('build/'))
+            if (PLACEHOLDER.search(it['name']) and not const_scalar) or not self.allowed(a):
+                if fits:
+                    self.stats['data refused: a placeholder name (the exe object supplies it)'] += 1
+                    refuse = 'a placeholder name: the exe object supplies it' if self.allowed(a) else 'outside --source-ranges'
+                fits = False
+            # alignment matters only where code relies on it: a symbol the exe's code reaches with an aligned SSE load or
+            # store (movaps, movdqa, packed arithmetic with a memory operand) must be at a 16-aligned offset of its
+            # section, and the section is then aligned to 16; a __declspec(align) symbol is already at one in ours.
+            # The exe's address being 16-aligned by chance asks nothing of ours.
             # and so is writability: what the exe keeps writable (code writes it) must not be read-only in ours
             if self.exe.section_of(a) in ('.data', '.tls') and not it['section'].startswith(('.data', '.bss', '.tls')):
                 if fits:
@@ -780,7 +872,10 @@ class Plan:
                     refuse = 'writable in the exe, read-only in ours'
                 fits = False
             raise16 = []
-            if a % 16 == 0 and it['section'].startswith(('.data', '.bss')):
+            # (a pointer derived from the symbol counts too, e.g. a global RenderContext whose constructor stores its
+            # matrices with movaps [this]: sse_aligned_sites follows the address into the call)
+            if a % 16 == 0 and it['section'].startswith(('.data', '.bss')) and (
+                    self.needs_alignment(a, a + it['size'])):
                 places = ([(s, k, v + it['offset'] - it['value']) for s, k, v in self.ext_def.get(sym, ())]
                           if it['external'] else [(src, it['idx'], it['offset'])])
                 # a section our compiler aligned to 16 starts at a 16-aligned exe address, so a symbol at an unaligned
@@ -808,6 +903,12 @@ class Plan:
                     self.new_refs[a + it['value'] - it['offset']].add(src)
                     self.redirected[a] = 'duplicate %s' % it['name']
                     self.stats['redirected: duplicate static data'] += 1
+                continue
+            if not direct(it) and it['status'] != 'identical':
+                # only its section's layout puts it here (no code proves the address): unless its bytes are the exe's,
+                # the place is a guess, and a claim would lay our object over the exe's (a unit's own
+                # __bad_alloc_Message over a float constant, say)
+                self.stats['data refused: a layout-only place whose bytes are not the exe\'s'] += 1
                 continue
             if it['status'] in ('identical', 'unresolved') and fits:
                 anc = self.item_anchor(it, sym)
@@ -846,14 +947,84 @@ class Plan:
                 else:
                     self.source.remove(lo)
                     self.stats['source claims withdrawn: named through a redirected symbol'] += 1
+        self.withdraw_differing_callers()
         # a definition of ours named by its exe address (an annotated function, a global bound by name) that supplies
         # no source piece (its claim overlapped another, or no measurement placed it) is not used: the exe's bytes are
         claimed = {pay['anchor'][0] for _lo, _hi, pay in self.source.items if pay['anchor'][0] != 'alias'}
         for name in sorted(self.ext_def):
             if re.fullmatch(r'__dao_[0-9A-F]{8}', name) and name not in claimed and name not in self.redirected_names:
-                self.redirect_ext(name, name, int(name[6:], 16), 'definition of ours that supplies no source piece')
+                at = int(name[6:], 16)
+                other = self.source.find(at)
+                if other and other[2]['kind'] == 'code' and other[2]['anchor'][0] != 'alias' and \
+                        not self.same_body(name, other[2]['anchor'][0]):
+                    # another function of ours supplies that address and this one's bytes or references differ:
+                    # both bodies stay (ours is reached by its own name), never one in place of the other
+                    self.stats['kept: a body of ours that differs from the one at its address'] += 1
+                    continue
+                self.redirect_ext(name, name, at, 'definition of ours that supplies no source piece')
         self.covered_keys = {x[2]['key'] for x in self.source.items}
 
+    def withdraw_differing_callers(self):
+        """A function of ours placed at its exe address whose call reaches a copy of ours that code_coverage finds
+        different from the exe function the exe copy's call reaches is not the exe function in behaviour (the comparison
+        masks call targets): the exe's copy stays, and the definition is a deliberate fallback (the callee's group is the
+        type-confusion batch: fix the callee's declaration)."""
+        differing = {(n, int(r['exe'], 16)) for r in self.pairs if r['status'] == 'differs' for n in r['names']}
+        if not differing:
+            return
+        by_obj = defaultdict(list)
+        for lo, hi, pay in self.source.items:
+            if pay['kind'] != 'code':
+                continue
+            anc = pay['anchor']
+            if anc[0] == 'alias':  # a static of its object (an EH funclet, a static function): its section and offset
+                place = tuple(anc[1:4])
+            elif self.ext_def.get(anc[0]):
+                place = self.ext_def[anc[0]][0]
+            else:
+                continue
+            by_obj[place[0]].append((lo, hi, pay, place))
+        for src in sorted(by_obj):
+            c = Coff(self.ctx['objs2'] / (src + '.obj'))
+            for lo, hi, pay, place in by_obj[src]:
+                self.withdraw_one(c, lo, hi, pay, place, differing)
+
+    def withdraw_one(self, c, lo, hi, pay, place, differing):
+        _src, k, v = place
+        relocs = sorted((o - v, t, c.symbols[i]['name']) for o, i, t in c.sections[k]['relocs'] if o >= v)
+        for off, typ, target in relocs:
+            if typ != 0x14 or off < 1 or lo + off + 4 > hi:
+                continue
+            if self.exe.read(lo + off - 1, 1)[0] not in (0xE8, 0xE9):
+                continue
+            t = (lo + off + 4 + struct.unpack('<i', self.exe.read(lo + off, 4))[0]) & 0xFFFFFFFF
+            if lo <= t < hi or (target, t) not in differing:
+                continue
+            there = self.source.find(t)
+            if there and there[0] == t and there[2]['anchor'][0] == target:
+                continue  # our copy supplies the exe function there: the same function
+            self.source.remove(lo)
+            self.redirected[lo] = '%s (calls a differing copy of ours: %s at exe 0x%08X)' % (
+                pay['what'][:60], target[:60], t)
+            self.stats['source withdrawn: calls a differing copy of ours where the exe calls its own'] += 1
+            return
+
+    def body(self, name):
+        """(bytes, [(offset, type, target name)]) of the section defining external name in our renamed objects (its
+        first definition), or None."""
+        defs = self.ext_def.get(name)
+        if not defs:
+            return None
+        src, k, v = defs[0]
+        c = Coff(self.ctx['objs2'] / (src + '.obj'))
+        sec = c.sections[k]
+        return sec['data'][v:], sorted((o - v, t, c.symbols[i]['name']) for o, i, t in sec['relocs'] if o >= v)
+
+    def same_body(self, a, b):
+        """Whether two of our functions are one body as the linker's /OPT:ICF compares them: equal bytes, relocations
+        of the same types at the same places naming the same symbols."""
+        x, y = self.body(a), self.body(b)
+        return x is not None and x == y
     def member_place(self, src, n):
         """(src, section, value, external) of name n defined in library member src, or None."""
         ext = [(s, k, v) for s, k, v in self.ext_def.get(n, ()) if s == src]
@@ -2273,6 +2444,17 @@ class Plan:
                                           owner=', '.join('%s %d' % kv for kv in owners.most_common(3)),
                                           functions=names, redirected=self.redirected.get(p['lo'])))
         out['redirected'] = {'0x%08X' % a: w for a, w in sorted(self.redirected.items())}
+        # deliberate fallbacks: definitions of ours the build does not use, the exe's object at that address instead,
+        # by reason (each is a source fix to make: the right type, size, alignment, one definition, the right bytes)
+        reasons = defaultdict(list)
+        for a, w in sorted(self.redirected.items()):
+            m = re.search(r'\(([^()]*)\)\s*$', w)
+            why = m.group(1) if m else w
+            why = re.sub(r'^differs: .+', 'its bytes differ from the exe\'s', why) or 'its bytes differ from the exe\'s'
+            reasons[why.split(':')[0][:80]].append('0x%08X %s' % (a, w[:120]))
+        out['fallbacks_to_exe'] = {k: dict(count=len(v), items=v[:300]) for k, v in
+                                   sorted(reasons.items(), key=lambda kv: -len(kv[1]))}
+        out['fallbacks_library_members'] = [dict(m, path=str(m['path'])) for m in self.members]
         out['source_claims_dropped'] = self.dropped[:500]
         out['source_claims_dropped_count'] = len(self.dropped)
         return out

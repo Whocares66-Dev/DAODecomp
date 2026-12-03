@@ -32,7 +32,7 @@ GameModeLoadingData::GameModeLoadingData(int kind, void *request)
 {
     InitDefaults();
     baseData[0] = kind;
-    arrivalPoint = request;
+    arrivalPoint = *static_cast<ArrivalPoint *>(request);
 }
 
 // From

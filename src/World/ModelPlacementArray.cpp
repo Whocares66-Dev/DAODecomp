@@ -33,7 +33,7 @@ void EC::ModelPlacementArray::SetCapacity(unsigned int newCount)
     base = new EC::ModelPlacement[newCount];
     for (unsigned int i = 0; i < count; ++i)
     {
-        base[i].operator=(&old[i]);
+        base[i].operator=(old[i]);
     }
     if (old != 0)
     {

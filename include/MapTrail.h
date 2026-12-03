@@ -12,7 +12,7 @@ class MapTrail
 {
   public:
     virtual ~MapTrail();
-    void *operator=(void *other);
+    MapTrail &operator=(const MapTrail &other);
     bool GetPoint(unsigned int index, void *outPoint);
     MapTrail();
     MapTrail(const MapTrail &other);

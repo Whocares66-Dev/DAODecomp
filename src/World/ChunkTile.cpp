@@ -689,7 +689,7 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const CResRef &resource, Chunk
         }
         if (radius == 0.0f && placement.objectParams.name.GetLength() != 0)
             radius = 40.0f;
-        tile->records[level].operator=(&placement);
+        tile->records[level].operator=(placement);
         tile->SetBounds(&center, radius);
     }
     sceneObjects.ReserveIfAboveSize(total * 2);

@@ -8,7 +8,7 @@ class CastRecord
   public:
     void Reset();
     CastRecord();
-    void *operator=(void *other);
+    CastRecord &operator=(const CastRecord &other);
     int ability;
     unsigned int targetId;
     int result;

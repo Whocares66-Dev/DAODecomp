@@ -26,7 +26,7 @@ class ArrivalPoint
     Pathfinding::Vector4f facing;
     ~ArrivalPoint();
     ArrivalPoint();
-    void *operator=(void *src);
+    ArrivalPoint &operator=(const ArrivalPoint &src);
     ArrivalPoint(const ArrivalPoint &src);
 };
 #pragma pack(pop)

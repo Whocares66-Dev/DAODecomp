@@ -85,9 +85,9 @@ bool AddInItem::IsComplete()
 }
 
 // FUNCTION: 0x0049CDA0
-void *AddInItem::operator=(void *other)
+AddInItem &AddInItem::operator=(const AddInItem &other)
 {
-    AddInItem *o = (AddInItem *)other;
+    const AddInItem *o = &other;
     w00 = o->w00;
     w1c = o->w1c;
     w38 = o->w38;
@@ -118,7 +118,7 @@ void *AddInItem::operator=(void *other)
     textureQuality = o->textureQuality;
     v1b0 = o->v1b0;
     v1c0 = o->v1c0;
-    return this;
+    return *this;
 }
 
 // FUNCTION: 0x0049D330

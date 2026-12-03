@@ -32,7 +32,7 @@ __forceinline static void CopyMatrixRows(float *__restrict dst, float *__restric
 
 static __forceinline void CopyBounds(Math::AABB &dest, Math::AABB *world)
 {
-    dest.CollisionObject::operator=(world);
+    dest.CollisionObject::operator=(*world);
     *(__m128 *)&dest.min = *(const __m128 *)&world->min;
     *(__m128 *)&dest.max = *(const __m128 *)&world->max;
     *(__m128 *)&dest.center = *(const __m128 *)&world->center;
@@ -155,7 +155,7 @@ static __forceinline float RoundDown(float x)
 
 static __forceinline void CopyAABB(Math::AABB &dst, const Math::AABB &src)
 {
-    dst.Math::CollisionObject::operator=((void *)&src);
+    dst.Math::CollisionObject::operator=(src);
     _mm_store_ps(&dst.min.x, _mm_load_ps(&src.min.x));
     _mm_store_ps(&dst.max.x, _mm_load_ps(&src.max.x));
     _mm_store_ps(&dst.center.x, _mm_load_ps(&src.center.x));

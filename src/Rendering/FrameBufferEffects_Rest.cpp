@@ -1,3 +1,4 @@
+#include "SmartData/SmartObject.h"
 #include "ECBase/ECString.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Renderer/FrameBufferFilter.h"
@@ -652,9 +653,11 @@ static __forceinline void RegisterTokenObject(const ECBase::ECString &name, void
 
 namespace Renderer
 {
-// 0x00C1E8D8: built before main (dynamic initializer 0x00ACE550); Startup registers it as the "FrameBuffer" token.
+// The frame buffer's token object (0x00C1E8D8, 0x58 bytes): built at startup by the initializer table
+// (0x00ACE550 calls SmartData::SmartObject's constructor on it), so this unit's object, not a function-local static
 SmartData::SmartObject s_smartObject;
 } // namespace Renderer
+typedef char Renderer__s_smartObject_size[sizeof(SmartData::SmartObject) == 0x58 ? 1 : -1];
 
 // FUNCTION: 0x00458B10
 void ::Renderer::FrameBufferEffects::Startup(void *device, void *initialEffects)

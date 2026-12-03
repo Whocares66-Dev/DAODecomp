@@ -8,7 +8,7 @@ class ADMultiPassAffinity : public Renderer::IAffinityDirective
   public:
     ADMultiPassAffinity();
     virtual bool Matches(void *node); // override slot 1, matched, 0x0046E670
-    virtual void vf08();              /* override slot 2, not yet matched */
+    virtual bool vf08();              /* override slot 2, not yet matched */
     virtual int GetKind();
     char unk4;
 };

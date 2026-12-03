@@ -12,7 +12,7 @@ class ADNodeInvisibleShadowCasterAffinity : public ADNodeShadowCasterAffinity
         return static_cast<const ADNodeInvisibleShadowCasterAffinity *>(this)->Matches(node);
     }
     bool Matches(void *node) const;
-    virtual void vf08();
+    virtual bool vf08();
     virtual void Merge(void *other);
     virtual int GetKind() { return 8; }
 };

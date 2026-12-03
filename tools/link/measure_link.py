@@ -219,13 +219,17 @@ def exe_sections():
     return lambda addr: next((name for name, lo, hi in spans if lo <= addr < hi), '?')
 
 
-def prepare(a, outdir, only_exports=None, exe_vftables=True, libraries=None):
+def prepare(a, outdir, only_exports=None, exe_vftables=True, libraries=None, own_names=False):
     """The part of the plain link that both the measuring and the final link share: the objects with symbols renamed
     by address (outdir/objs2), the gap object, the libraries. only_exports: when given, an /EXPORT directive for a
     name outside it is dropped from every object (the final link: the exe's export table). exe_vftables False: our
     vftables stay ours (the final link; the measuring link points them at the exe's tables). libraries: (libs,
     syslibs) to link instead of linklib.libraries() (the custom exe: import libraries only, so a reference to a C
-    runtime or third-party library name is bound to its exe address like any other). Returns a dict."""
+    runtime or third-party library name is bound to its exe address like any other). own_names: a reference to a name
+    one of our objects defines keeps that name and so reaches our own body (an annotated function or bound global:
+    its own address); only names no object of ours defines are bound to the exe addresses matched code proves (the
+    custom exe: two of our functions the checker binds to one address, such as two instances of one template whose
+    node layouts differ, stay two functions). Returns a dict."""
     t0 = time.time()
     outdir.mkdir(parents=True, exist_ok=True)
     plain = load_manifest('plain')
@@ -277,7 +281,12 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True, libraries=None):
         for r in obj.refs:
             if not exe_vftables and r.startswith('??_7'):
                 continue
-            if r in mine:
+            if own_names and r in own_addr:
+                addr, how_ = own_addr[r], 'a global of ours' if r in data_addrs else 'an annotated function of ours'
+            elif own_names and r in all_def and r not in sym_addrs:
+                bind_how['kept: a name our objects define'] += 1
+                continue
+            elif r in mine:
                 addr, how_ = mine[r], 'proven by the object\'s matched code'
             elif r in own_addr:
                 addr, how_ = own_addr[r], 'a global of ours' if r in data_addrs else 'an annotated function of ours'

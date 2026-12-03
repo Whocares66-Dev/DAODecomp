@@ -43,7 +43,7 @@ class CGameObject
                                                      has Stub::ReturnThis 0x0079AF30 here) */
     virtual void *GetItemContainer();                     /* new slot 13, not yet matched, named after
                                                              CCObject::GetItemContainer */
-    virtual void vf38();                                  /* new slot 14, not yet matched */
+    virtual void *vf38();                                 /* new slot 14: 0 in every table (Stub::ReturnZero) */
     virtual void *AsEffectsHolder();                      /* new slot 15, not yet matched, named after
                                                              CCArea::AsEffectsHolder */
     virtual CCSoundObject *AsSoundObject();               /* slot 16: the object as a CCSoundObject, or 0 (CCSoundObject

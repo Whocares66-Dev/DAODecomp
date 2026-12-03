@@ -3,9 +3,9 @@
 // From src/Core/0x00538140_Math_CollisionOutputParameter_operator.cpp
 // FUNCTION: 0x0069F740 Math::CollisionOutputParameter::~CollisionOutputParameter
 // FUNCTION: 0x00538140
-void *Math::CollisionOutputParameter::operator=(void *src)
+Math::CollisionOutputParameter &Math::CollisionOutputParameter::operator=(const Math::CollisionOutputParameter &src)
 {
-    Math::CollisionOutputParameter *s = (Math::CollisionOutputParameter *)src;
+    const Math::CollisionOutputParameter *s = &src;
     volatileWrittenFields = s->volatileWrittenFields;
     pointX = s->pointX;
     pointY = s->pointY;
@@ -21,7 +21,7 @@ void *Math::CollisionOutputParameter::operator=(void *src)
     roomId = s->roomId;
     soundMaterial = s->soundMaterial;
     physicsActor = s->physicsActor;
-    return this;
+    return *this;
 }
 
 // From src/Core/0x00538330_Math_CollisionOutputParameter_Reset.cpp

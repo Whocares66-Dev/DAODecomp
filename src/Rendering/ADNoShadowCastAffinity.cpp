@@ -32,7 +32,7 @@ int Renderer::ADNoShadowCastAffinity::GetKind()
     return 6;
 }
 
-void Renderer::ADNoShadowCastAffinity::vf08()
+bool Renderer::ADNoShadowCastAffinity::vf08()
 {
-
+    return true;
 }

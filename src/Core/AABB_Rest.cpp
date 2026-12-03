@@ -13,14 +13,14 @@ void ConstructAABB(Math::AABB *out)
 
 // From src/Core/0x00452F40_Math_AABB_operator.cpp
 // FUNCTION: 0x00452F40
-void *Math::AABB::operator=(void *source)
+Math::AABB &Math::AABB::operator=(const Math::AABB &source)
 {
-    Math::AABB *s = (Math::AABB *)source;
+    const Math::AABB *s = &source;
     CollisionObject::operator=(source);
     *(__m128 *)&min = *(__m128 *)&s->min;
     *(__m128 *)&max = *(__m128 *)&s->max;
     *(__m128 *)&center = *(__m128 *)&s->center;
-    return this;
+    return *this;
 }
 
 float Math::AABB::s_infinity;

@@ -27,6 +27,27 @@ template <> class ECHashParams<ECString>
         return left < right;
     }
 };
+
+// A resource source's name map (ECResMan::ResourceMap, ECHashMap<ECString*, Resource*>) keys by the string a
+// pointer names: its find 0x004CCF00 hashes key->c_str() over key->size() characters with Crc32Wide and orders
+// two keys by their characters, as the string-keyed maps do.
+template <> class ECHashParams<ECString *>
+{
+  public:
+    enum
+    {
+        bucket_size = 4,
+        min_buckets = 8
+    };
+    size_t operator()(ECString *const &key) const
+    {
+        return Crc32Wide(const_cast<wchar_t *>(key->c_str()), key->length());
+    }
+    bool operator()(ECString *const &left, ECString *const &right) const
+    {
+        return *left < *right;
+    }
+};
 } // namespace ECBase
 
 // The engine's string-keyed stdext::hash_maps (StringMap<T, ECString>, default

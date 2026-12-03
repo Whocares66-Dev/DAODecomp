@@ -19,9 +19,9 @@ AddInRecord::AddInRecord()
 }
 
 // FUNCTION: 0x005D8BB0
-void *AddInRecord::operator=(void *source)
+AddInRecord &AddInRecord::operator=(const AddInRecord &source)
 {
-    AddInRecord *s = (AddInRecord *)source;
+    const AddInRecord *s = &source;
     w00 = s->w00;
     w1c = s->w1c;
     w38 = s->w38;
@@ -62,7 +62,7 @@ void *AddInRecord::operator=(void *source)
     w25c = s->w25c;
     w278 = s->w278;
     v294 = s->v294;
-    return this;
+    return *this;
 }
 
 // FUNCTION: 0x005D8FD0

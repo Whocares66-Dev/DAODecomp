@@ -24,7 +24,7 @@ class AABB : public CollisionObject
 
     AABB();
     AABB(void *points, unsigned int count) throw();
-    void *operator=(void *source);
+    AABB &operator=(const AABB &source);
     void UpdateCenter();
     float DistanceSquared(const Vector4f *p);
     void Merge(float *min3, float *max3);

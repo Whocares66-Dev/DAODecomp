@@ -465,7 +465,7 @@ void EC::CExteriorChunk::CountModelUses(void *counts)
             ModelPlacement placement(tile->records[0]);
             if (placement.objectParams.name.empty())
             {
-                placement.operator=(&tile->records[1]);
+                placement.operator=(tile->records[1]);
                 if (placement.objectParams.name.empty())
                 {
                     Graphics::IBaseObject *object = static_cast<Graphics::IBaseObject *>(

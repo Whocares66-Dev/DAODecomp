@@ -14,8 +14,10 @@ written as build/custom-exe/DAOrigins.exe. Each audit returns {ok, summary, deta
   loader      the file and optional header settings, the section names, order and flags, the entry point and the
               load configuration (every value field the exe's, the security cookie at the cookie's symbol).
 """
+import json
 import struct
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -171,6 +173,11 @@ def audit_exe_filled(im, exe, plan):
         len(plan.live), nbytes, nrel, len(bad)), bad[:80])
 
 
+# calls from exe-placed code into a copy of ours that code_coverage finds different from the exe function the call
+# targets: the count may not exceed this baseline (it only goes down)
+COPY_BASELINE = L.ROOT / 'dev' / 'custom-exe-differing-copies-baseline.json'
+
+
 def audit_references(im, exe, plan):
     """Our source pieces with the exe's bytes: does each pointer and each call or jump leaving them reach what the
     exe's reaches? The per-function comparisons mask these targets. A difference that involves an import (an IAT slot
@@ -184,6 +191,16 @@ def audit_references(im, exe, plan):
     tab = L.daodb.table()
     thunk = lambda a: a in exe.iat or subs.get((tab.get(a) or {}).get('id'), ('',))[0] == 'Linker:ImportThunk'  # noqa: E731
     counts, fatal, other = {'agree': 0, 'our own copy': 0, 'differs': 0, 'same import': 0}, [], []
+    # our functions code_coverage pairs with an exe function but finds different: (exe address) -> our names
+    differing = {}
+    for r in plan.pairs:
+        if r['status'] == 'differs':
+            for n in r['names']:
+                differing[(n, int(r['exe'], 16))] = r.get('detail', '')
+    at_addr = {}
+    for n, a in im.sym.items():
+        at_addr.setdefault(a, []).append(n)
+    copies, copy_rows = [], []
     im.pe.parse_data_directories(directories=[1])
     our_iat = {}
     for e in getattr(im.pe, 'DIRECTORY_ENTRY_IMPORT', []):
@@ -215,6 +232,13 @@ def audit_references(im, exe, plan):
             fatal.append(what)
         elif want is None:
             counts['our own copy'] += 1
+            hit = [n for n in at_addr.get(ours, ()) if (n, exe_target) in differing]
+            if hit:  # our copy is not the exe's function: what the exe's code does there, ours does otherwise
+                copy_rows.append(dict(site='0x%08X' % site, kind=kind, ours=hit[0], exe='0x%08X' % exe_target,
+                                      exe_name=(tab.get(exe_target) or {}).get('name') or '',
+                                      detail=differing[(hit[0], exe_target)][:200]))
+                copies.append('%s -> our %s, which differs from the exe function 0x%08X (%s)' % (
+                    what.split(':')[0], hit[0], exe_target, differing[(hit[0], exe_target)][:80]))
         else:
             counts['differs'] += 1
             if exe.section_of(exe_target) in ('.data', '.tls'):
@@ -259,13 +283,17 @@ def audit_references(im, exe, plan):
                 elif 3 in ins.groups or ins.mnemonic in ('jmp', 'int3', 'hlt', 'ud2'):
                     break
                 a += ins.size
-    return _ok(not fatal, '%d targets agree (%d more: the same import through the import library\'s thunk), %d reach '
+    base = json.loads(COPY_BASELINE.read_text(encoding='utf-8'))['errors'] if COPY_BASELINE.exists() else None
+    out = _ok(not fatal and (base is None or len(copies) <= base), '%d targets agree (%d more: the same import through the import library\'s thunk), %d reach '
                           'our own copy of what the exe keeps elsewhere, %d reach another symbol (%d of them writable '
                           'data: two copies of one variable); %d reach another import or none (fatal); %d source pieces '
-                          'nothing refers to (not linked)' % (
+                          'nothing refers to (not linked); %d calls reach a copy of ours that differs from the exe function (baseline %s)' % (
                               counts['agree'], counts['same import'], counts['our own copy'], counts['differs'],
-                              counts.get('writable', 0), len(fatal), counts.get('source pieces not linked', 0)),
-               fatal[:60] + other[:200])
+                              counts.get('writable', 0), len(fatal), counts.get('source pieces not linked', 0), len(copies),
+                              base),
+              fatal[:60] + ['DIFFERING COPY ' + c for c in copies[:400]] + other[:200])
+    out['differing_copies'] = copy_rows  # every call into a differing copy of ours (the type-confusion candidates)
+    return out
 
 
 def audit_relocations(im):
@@ -361,9 +389,119 @@ def audit_loader(im, exe, plan):
                         'directory is not reproduced)' % len(bad), bad)
 
 
-def audit(img, mapfile, exe, plan, log, gap_path, objects, flags, F):
+INIT_BASELINE = L.ROOT / 'dev' / 'custom-exe-initializers-baseline.json'
+
+
+def audit_initializers(plan, ctx):
+    """The exe's C++ initializer table against ours (tools/link/layoutgate.initializer_objects, the one shared check):
+    each object an initializer constructs must be ours at that place, unit-scope, as large and as aligned as its class,
+    and built once. Rows other than 'no counterpart' are errors; their count may not exceed
+    dev/custom-exe-initializers-baseline.json (which only goes down)."""
+    import layoutgate
+    rows = layoutgate.initializer_objects(plan, ctx)
+    errors = [r for r in rows if r['kind'] != 'no counterpart']
+    base = json.loads(INIT_BASELINE.read_text(encoding='utf-8'))['errors'] if INIT_BASELINE.exists() else None
+    kinds = Counter(r['kind'] for r in rows)
+    ok = base is None or len(errors) <= base
+    return _ok(ok, '%d initializer objects checked: %s; %d errors (baseline %s)' % (
+        len(rows), dict(kinds.most_common()), len(errors), base),
+        ['%s %s %s: %s' % (r.get('init'), r.get('object'), r.get('kind'), r.get('detail', '')) for r in errors][:200])
+
+
+VFT_BASELINE = L.ROOT / 'dev' / 'custom-exe-vftables-baseline.json'
+
+
+def _shape(read, a):
+    """The instruction shape of the function at a: mnemonics (register-only operands kept) up to its first ret or jmp."""
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    out = []
+    for i in md.disasm(read(a, 160), a):
+        keep = i.mnemonic == 'ret' or ('ptr' not in i.op_str and '0x' not in i.op_str and i.mnemonic in ('xor', 'mov'))
+        out.append((i.mnemonic + ' ' + i.op_str).strip() if keep else i.mnemonic)
+        if i.mnemonic in ('ret', 'jmp') or len(out) >= 24:
+            break
+    return tuple(out)
+
+
+def audit_vftables(im, exe, plan, amap):
+    """Every exe vftable our image holds, slot by slot: the slot must reach the exe slot's function (through the address
+    map) or code of the same shape. The code comparison masks call targets and a vftable's slots compare only as
+    'some function', so a slot bound to another body (an empty void where the exe returns a bool, ret where the exe
+    pops arguments, another class's destructor) passes everything else and fails at run time. Rows are errors; their
+    count may not exceed dev/custom-exe-vftables-baseline.json (which only goes down)."""
+    import bisect
+    import daodb
+    t = daodb.table()
+    fwd = sorted(amap)
+    flo = [r[0] for r in fwd]
+    inv = sorted((r[2], r[2] + r[1] - r[0], r[0]) for r in amap)
+    ilo = [r[0] for r in inv]
+
+    def ours(a):
+        k = bisect.bisect_right(flo, a) - 1
+        return fwd[k][2] + a - fwd[k][0] if k >= 0 and fwd[k][0] <= a < fwd[k][1] else None
+
+    def back(v):
+        k = bisect.bisect_right(ilo, v) - 1
+        return inv[k][2] + v - inv[k][0] if k >= 0 and inv[k][0] <= v < inv[k][1] else None
+
+    text = exe.sections['.text']
+    vts = sorted(a for a, r in t.items() if r.get('kind') == 'data' and (r.get('name') or '').endswith('vftable'))
+    starts, rows, checked, kinds = set(vts), [], 0, Counter()
+    for a in vts:
+        o = ours(a)
+        if o is None:
+            continue
+        for k in range(1000):
+            x = a + 4 * k
+            if (k and x in starts) or x not in exe.relocs:
+                break
+            g = struct.unpack('<I', exe.read(x, 4))[0]
+            if not text['lo'] <= g < text['hi']:
+                break
+            w = im.dword(o + 4 * k)
+            checked += 1
+            if back(w) == g:
+                continue
+            sg, so = _shape(exe.read, g), _shape(im.img.read, w)
+            if sg == so:
+                continue
+            kind = 'destructor' if 'destructor' in (t.get(g, {}).get('name') or '') else \
+                'stub' if len(sg) <= 3 or len(so) <= 3 else 'body'
+            kinds[kind] += 1
+            b = back(w)
+            rows.append('%s 0x%08X[%d]: exe 0x%08X %s %s; ours %s %s (%s)' % (
+                kind, a, k, g, t.get(g, {}).get('name') or '', '/'.join(sg[:3]),
+                '0x%08X' % b if b else 'image 0x%08X' % w, '/'.join(so[:3]), t[a]['name']))
+    base = json.loads(VFT_BASELINE.read_text(encoding='utf-8'))['errors'] if VFT_BASELINE.exists() else None
+    ok = base is None or len(rows) <= base
+    return _ok(ok, '%d vftable slots checked; %d bound to code of another shape %s (baseline %s)' % (
+        checked, len(rows), dict(kinds.most_common()), base), rows[:400])
+
+
+def address_map(img, mapfile, exe, plan):
+    """[(exe lo, exe hi, image lo, what)] for every exe range the image holds: source pieces (our symbol there) and the
+    live exe-filled pieces, sorted (tools/link/snapshot_diff.py translates the exe's addresses to ours with it)."""
     im = Image(img, mapfile)
-    return dict(link=audit_link(log, gap_path, objects, flags, F), imports=audit_imports(im, exe),
+    out = []
+    for lo, hi, pay in plan.source.items:
+        at = expected(plan, im, lo)
+        if at is not None:
+            out.append((lo, hi, at, 'source ' + pay['what'][:100]))
+    for p in plan.live:
+        labels = sorted(p.get('labels', ()))
+        where = [im.sym.get('__dao_%08X' % a) for a in labels]
+        if labels and None not in where:
+            out.append((p['lo'], p['hi'], where[0] - (labels[0] - p['lo']), 'exe ' + p['sec']))
+    return sorted(out)
+
+
+def audit(img, mapfile, exe, plan, log, gap_path, objects, flags, F, ctx=None):
+    im = Image(img, mapfile)
+    extra = dict(initializers=audit_initializers(plan, ctx)) if ctx is not None else {}
+    extra['vftables'] = audit_vftables(im, exe, plan, address_map(img, mapfile, exe, plan))
+    return dict(extra, link=audit_link(log, gap_path, objects, flags, F), imports=audit_imports(im, exe),
                 exports=audit_exports(im, exe, plan), exe_filled=audit_exe_filled(im, exe, plan),
                 references=audit_references(im, exe, plan),
                 relocations=audit_relocations(im), tls=audit_tls(im, exe, plan), resources=audit_resources(im, exe),

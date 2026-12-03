@@ -37,9 +37,9 @@ void DestroyCollisionObject(Math::CollisionObject *object)
 namespace Math
 {
 // FUNCTION: 0x004522E0
-void *CollisionObject::operator=(void *source)
+CollisionObject &CollisionObject::operator=(const CollisionObject &source)
 {
-    CollisionObject *src = (CollisionObject *)source;
+    const CollisionObject *src = &source;
     __m128 *m = (__m128 *)matrices;
     __m128 *sm = (__m128 *)src->matrices;
     m[0] = sm[0];
@@ -58,7 +58,7 @@ void *CollisionObject::operator=(void *source)
     m[13] = sm[13];
     m[14] = sm[14];
     m[15] = sm[15];
-    return this;
+    return *this;
 }
 
 } // namespace Math

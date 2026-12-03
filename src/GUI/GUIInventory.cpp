@@ -1,3 +1,4 @@
+#include "OnlineFeatures.h"
 #include "GUI/GUIInventory.h"
 #include "GUI/GUIScene.h"
 #include "GUI/GUIPaperdoll.h"
@@ -273,7 +274,7 @@ void GUI::GUIInventory::OnShow()
 // FUNCTION: 0x007315E0
 void GUI::GUIInventory::Close()
 {
-    if (paperdoll != 0 && g_clientExoApp->GetParty() != 0 && s_portraitRefreshEnabled)
+    if (paperdoll != 0 && g_clientExoApp->GetParty() != 0 && g_onlineFeatures.isLoggedIn)
     {
         CClientExoApp *app = g_clientExoApp;
         CCCreature *creature = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
@@ -400,7 +401,7 @@ bool GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage(const S
         {
             CCCreature *creature = GetHeroCreature(g_clientExoApp);
             if (paperdoll != 0 && unk1F8 != 0 && g_clientExoApp->GetParty()->heroEquipmentChanged != 0 &&
-                s_portraitRefreshEnabled)
+                g_onlineFeatures.isLoggedIn)
             {
                 paperdoll->UpdateCharacterPortrait();
                 if (creature != 0 && creature->portraitRenderer != 0)
@@ -701,4 +702,3 @@ GUI::GUIInventory::GUIInventory()
     unk1F8 = 0;
 }
 
-bool GUI::GUIInventory::s_portraitRefreshEnabled;

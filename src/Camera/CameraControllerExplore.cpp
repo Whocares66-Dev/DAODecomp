@@ -1336,9 +1336,9 @@ void CameraControllerBase::vf28(int,int)
 
 }
 
-void CameraControllerBase::vf40()
+bool CameraControllerBase::vf40()
 {
-
+    return true;
 }
 
 float CameraControllerExplore::s_closeViewZoom = 0.5f;

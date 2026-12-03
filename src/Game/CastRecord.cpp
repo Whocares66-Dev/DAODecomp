@@ -41,9 +41,9 @@ CastRecord::CastRecord() : location(0.0f, 0.0f, 0.0f)
     targetHook = 0;
 }
 // FUNCTION: 0x0069EBF0
-void *CastRecord::operator=(void *other)
+CastRecord &CastRecord::operator=(const CastRecord &other)
 {
-    CastRecord *o = (CastRecord *)other;
+    const CastRecord *o = &other;
     ability = o->ability;
     targetId = o->targetId;
     result = o->result;
@@ -52,5 +52,5 @@ void *CastRecord::operator=(void *other)
     eventName = o->eventName;
     itemId = o->itemId;
     targetHook = o->targetHook;
-    return this;
+    return *this;
 }

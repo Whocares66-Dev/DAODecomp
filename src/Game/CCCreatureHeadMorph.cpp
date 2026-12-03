@@ -86,7 +86,7 @@ void __cdecl CCCreature::ApplyHeadMorph(CAppearance *appearance, AnimBase *model
     ApplyTattooTintParameters(model, &part, &blocks[6]);
     appearance->HeadPartName(&part, 1);
     ApplyTint(model, part, blocks[2]);
-    appearance->tintBlock.operator=(&blocks[2]);
+    appearance->tintBlock.operator=(blocks[2]);
     appearance->field0x128 = true;
     appearance->HeadPartName(&part, 2);
     ApplyTint(model, part, blocks[3]);

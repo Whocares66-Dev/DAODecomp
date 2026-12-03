@@ -428,7 +428,7 @@ bool MapObject::GetTrail(unsigned int index, void *outTrail)
         {
             if (index < v->InlineSize())
             {
-                ((MapTrail *)outTrail)->operator=(v->At(index));
+                ((MapTrail *)outTrail)->operator=(*static_cast<MapTrail *>(v->At(index)));
                 result = true;
             }
         }

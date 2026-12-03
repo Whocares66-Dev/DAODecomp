@@ -384,6 +384,7 @@ typedef char OnlineFeatures_off_dadm[offsetof(OnlineFeatures, dadm) == 0x6D2C ? 
 typedef char OnlineFeatures_off_p6EE8[offsetof(OnlineFeatures, p6EE8) == 0x6EE8 ? 1 : -1];
 typedef char OnlineFeatures_off_vec6EF0[offsetof(OnlineFeatures, vec6EF0) == 0x6EF0 ? 1 : -1];
 typedef char OnlineFeatures_off_file6F10[offsetof(OnlineFeatures, file6F10) == 0x6F10 ? 1 : -1];
+extern OnlineFeatures g_onlineFeatures; // 0x00C23998 (EclipseGame.cpp)
 typedef char OnlineFeatures_size[sizeof(OnlineFeatures) == 0x6F14 ? 1 : -1];
 // The achievement array's out-of-range element is constructed by Achievement() (0x00474290, initializer 0x00ACE860),
 // not decompiled yet: only the unit whose matched code calls that constructor instantiates the element.

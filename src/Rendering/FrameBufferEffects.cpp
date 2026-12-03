@@ -49,17 +49,12 @@ void *__cdecl GetPreallocatedResource(int index);
 
 namespace Renderer
 {
-// 0x00C1E930: built before main (dynamic initializer 0x00ACE530), DrawFilterQuad its only user.
+// The filter quads' render context (0x00C1E930), this file's global: constructed at startup by the initializer
+// table (0x00ACE530; its constructor stores the matrices with movaps: 16-aligned)
 RenderContext s_renderContext;
 } // namespace Renderer
 
 // From src/Rendering/0x00456040_Renderer_FrameBufferEffects_DrawFilterQuad.cpp
-namespace Renderer
-{
-// The render context the filter quads draw with, built at startup (0x00ACE530).
-static RenderContext s_renderContext;
-} // namespace Renderer
-
 // FUNCTION: 0x00456040
 void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, void *semanticP)
 {

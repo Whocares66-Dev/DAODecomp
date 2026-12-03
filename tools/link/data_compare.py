@@ -175,6 +175,7 @@ class Space:
         self.contested = set()   # keys learned two ways
         self.seckind = {}        # seckey -> 'code' | 'data'
         self.layout_conflicts = Counter()
+        self.copies = None       # code_coverage.CopyMap, when the code pairs exist
         self._same = {}
         self._starts = None
 
@@ -279,6 +280,83 @@ class Space:
         return new
 
 
+def is_empty_literal(t):
+    """1 for the empty narrow string literal, 2 for the empty wide one, else 0: their mangled names carry the length."""
+    name = t[1] if t[0] == 'N' else t[3] if t[0] == 'D' else None
+    return (1 if name.startswith('??_C@_00') else 2 if name.startswith('??_C@_11') else 0) if name else 0
+
+
+def empty_string_at(pe, a, wide):
+    """Whether the exe holds an empty string (a NUL, or a wide NUL) at address a in a read-only section."""
+    if pe.section_of(a) != '.rdata':
+        return False
+    try:
+        return pe.read(a, 2 if wide else 1) == bytes(2 if wide else 1)
+    except ValueError:
+        return False
+
+
+def retarget_eh(sp, units, pe):
+    """A function of ours the exe holds in several copies, one of them with its bytes (code_coverage's CopyMap), but whose
+    learned address is another copy: its EH tables are the identical copy's, not the learned one's. The tables are found
+    from that copy's FuncInfo (its handler stub) by walking our tables' relocations over the exe's pointers; the sections
+    of the tables, funclets and catch blocks (and the names they define) then bind there. Returns the number of
+    functions moved."""
+    import code_coverage as CC
+    unit_of = {u['key']: u for u in units}
+    root_of = '__ehfuncinfo$'
+    moved, why = 0, Counter()
+    for fname, members in sp.copies.by_name.items():
+        rootkey = ('C', root_of + fname)
+        if rootkey not in unit_of:
+            why['no table'] += 1
+            continue
+        fi = {c: f for c, f in ((c, CC.eh_funcinfo(pe.read, c)) for c in sorted(members)) if f}
+        if not fi:
+            why['no funcinfo'] += 1
+            continue
+        cur = sp.name.get(root_of + fname)
+        learned = sp.name.get(fname)
+        if cur and cur[0] in fi.values() and (not learned or learned[0] in members):
+            why['already'] += 1
+            continue
+        copy = sp.copies.chosen(fi)
+        roff = next((v for n, v, _ in unit_of[rootkey]['syms'] if n == root_of + fname), 0)
+        base = {rootkey: fi[copy] - roff, ('C', fname): copy}  # section key -> exe address of its start
+        todo, ok = [rootkey], True
+        while todo and ok:
+            key = todo.pop()
+            for off, typ, t, addend in unit_of[key]['relocs']:
+                if typ != DIR32 or t[0] != 'D' or t[1][0] != 'C':
+                    continue
+                tk, toff = t[1], t[2]
+                if not (tk[1] == fname or (tk[1].startswith('__') and '$' + fname in tk[1])):
+                    continue
+                try:
+                    ev = struct.unpack('<I', pe.read(base[key] + off, 4))[0]
+                except ValueError:
+                    ok = False
+                    break
+                addr = (ev - addend - toff) & 0xffffffff
+                if tk in base:
+                    ok = base[tk] == addr
+                    if not ok:
+                        break
+                else:
+                    base[tk] = addr
+                    if tk in unit_of:
+                        todo.append(tk)
+        why['walked ok' if ok else 'walk failed'] += 1
+        if ok:
+            for k, b in base.items():
+                sp.base[k] = (b, 'another exe copy of the function')
+                for n, v, _ in sp.section_syms.get(k, ()):
+                    sp.name[n] = (b + v, 'another exe copy of the function')
+            moved += 1
+    print('[data] EH retarget: %s' % dict(why), flush=True)
+    return moved
+
+
 def compare_unit(sp, u, base):
     """Compare one data section placed at base. Returns dict(diffs=[offsets of differing non-relocated bytes],
     relocs=[(off, status, how, exe value, expected, target)], inferred=[(key, value)], exe=bytes)."""
@@ -303,6 +381,11 @@ def compare_unit(sp, u, base):
             implied = (ev - addend + sp.base_addr) & 0xffffffff
         else:
             implied = (ev - addend + base + off + 4) & 0xffffffff
+        if typ == DIR32 and is_empty_literal(t) and empty_string_at(sp.pe, implied, is_empty_literal(t) == 2):
+            # an empty string literal: string pooling gives each object its own empty string, and the exe's pointers go
+            # to whichever pooled copy it kept; ours comes from source, so any empty string at the target matches
+            relocs.append((off, 'match', 'empty string literal', ev, implied, t))
+            continue
         if r is None:
             k, v = sp.infer_key(t, implied)
             if k is not None and k in sp.contested:
@@ -316,7 +399,7 @@ def compare_unit(sp, u, base):
                                'in the wrong kind of section', ev, None, t))
             continue
         a, how = r
-        status = 'match' if a == implied or sp.same_code(a, implied) else 'mismatch'
+        status = 'match' if a == implied or sp.same_code(a, implied) or (sp.copies and sp.copies.equivalent(a, implied)) else 'mismatch'
         relocs.append((off, status, how, ev, a, t))
     diffs = [i for i in range(len(d)) if not mask[i] and d[i] != exe[i]]
     return dict(diffs=diffs, relocs=relocs, inferred=inferred, inferred_at=inferred_at, exe=exe, outside=False)
@@ -373,6 +456,8 @@ def measure_objects(a):
     print('[data] %d objects read (%d s)' % (len(objs), time.time() - t0), flush=True)
     pe = Pe(L.daodb.EXE)
     sp = Space(pe)
+    import code_coverage as CC
+    sp.copies = CC.copy_map()  # the exe's copies of one function (its code pairs): a pointer into any of them matches
 
     # sections, definitions, COMDAT copies
     units, seen, copies, code_units = [], {}, Counter(), []
@@ -468,6 +553,9 @@ def measure_objects(a):
                 init_names.add(n)
                 sp.name.setdefault(n, (next(iter(ads)), 'code pair'))
     proven_names = len(sp.name)
+    if sp.copies:
+        print('[data] %d EH table families moved onto the copy of their function that is ours' % retarget_eh(
+            sp, units, pe), flush=True)
     # code sections whose function matched per file: their absolute references are proven by the exe's bytes
     matched = {(src, r['symbol']) for src, addr, sym, r in funcs if r.get('match') or r.get('byte_diffs') == 0}
     code_units = [(key, rel) for src, key, syms, rel in code_units

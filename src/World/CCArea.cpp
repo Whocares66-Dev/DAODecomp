@@ -193,7 +193,7 @@ inline Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
 {
     if (src)
     {
-        *this = src;
+        *this = *static_cast<Math::CollisionOutputParameter *>(src);
     }
     else
     {
@@ -5290,7 +5290,7 @@ float CCArea::GroundHeight(void *position, void *found, void *outPoint)
                     } while (i < hits.size());
                     if (best != ~0u)
                     {
-                        hit = &hits[best];
+                        hit = hits[best];
                         success = true;
                     }
                 }

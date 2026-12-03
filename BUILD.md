@@ -318,6 +318,14 @@ python tools/custom_exe.py build [--jobs 4]                                    #
   (bytes and functions from source vs from the exe per section, and the exe-filled ranges by owner: the to-do list),
   `audit.json`, `build.json`.
 
+- Deliberate fallbacks are listed, never silent: `coverage.json` `fallbacks_to_exe` (our definitions not used, the
+  exe's object instead, by reason: bytes differ, a placeholder `DAT_` name, alignment, writability, a second definition)
+  and `fallbacks_library_members`; each is a source fix to make.
+- Crash triage (dev only): `python tools/exe_triage.py --exe <bin_ship>\DAOrigins_decomp.exe --map
+  build/custom-exe/DAOrigins.map [--break SYMBOL[+off]] [--peek SYMBOL] [--trace __imp__CreateFileW@28]` runs the exe
+  under a small debugger and symbolizes the unhandled exception, its registers and stack from the map.
+  `build --source-ranges lo-hi,...` limits what source supplies (the rest from the exe), for bisecting a fault.
+
 **Running it.** The build never writes into a game folder. Copy `DAOrigins.exe` over the one in the game's
 `bin_ship` folder (keep the original) and start it as usual. The game finds its data from its working directory: the
 game root is the working directory if it has a `modules` folder, else its parent (so `bin_ship` works); the user folder

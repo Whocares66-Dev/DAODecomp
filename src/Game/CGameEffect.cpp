@@ -52,9 +52,9 @@ void __stdcall CGameEffect::Prepare(CGameEffect *self, int type, float f, int cr
 }
 
 // FUNCTION: 0x007023D0
-void *CGameEffect::operator=(const void *source)
+CGameEffect &CGameEffect::operator=(const CGameEffect &source)
 {
-    CGameEffect *s = (CGameEffect *)source;
+    const CGameEffect *s = &source;
     CDataArrays::integers = s->CDataArrays::integers;
     CDataArrays::floats = s->CDataArrays::floats;
     CDataArrays::flags = s->CDataArrays::flags;
@@ -84,7 +84,7 @@ void *CGameEffect::operator=(const void *source)
     engineParams.quaternions = s->engineParams.quaternions;
     vfxHandle = s->vfxHandle;
     aoeObjectId = s->aoeObjectId;
-    return this;
+    return *this;
 }
 
 // FUNCTION: 0x0079F2A0

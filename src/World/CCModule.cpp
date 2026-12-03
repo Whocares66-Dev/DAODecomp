@@ -1667,8 +1667,9 @@ void CGameObject::SetId(int)
 {
 }
 
-void CGameObject::vf38()
+void *CGameObject::vf38()
 {
+    return 0;
 }
 
 void CGameObject::vf64()
