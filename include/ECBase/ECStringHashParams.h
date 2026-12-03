@@ -32,7 +32,11 @@ template <> class ECHashParams<ECString>
 // The engine's string-keyed stdext::hash_maps (StringMap<T, ECString>, default
 // traits) hash with the same function, not hash_compare's scramble: the
 // blueprint map's erase 0x0084CF30 masks Crc32Wide's result directly.
+// (StringMap.h holds the same definition for the units that do not include this header: one per unit.)
+#ifndef DAO_ECSTRING_HASH_COMPARE
+#define DAO_ECSTRING_HASH_COMPARE
 template <> __forceinline size_t stdext::hash_compare<ECBase::ECString>::operator()(const ECBase::ECString &key) const
 {
     return ECBase::ECHashParams<ECBase::ECString>()(key);
 }
+#endif

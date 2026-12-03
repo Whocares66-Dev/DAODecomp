@@ -46,6 +46,12 @@ template <> inline ECBase::ECDynArray<D3DDriver::VertexStreamBinding>::~ECDynArr
 }
 template __declspec(noinline) __declspec(nothrow) void std::vector<D3DDriver::VertexStreamBinding>::_Tidy();
 
+// FUNCTION: 0x00550030
+template <> int GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetKind()
+{
+    return 6;
+}
+
 // FUNCTION: 0x008CC510
 template <> int GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::GetKind()
 {
@@ -736,12 +742,17 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
                             {
                                 if (it->spawnOnSurface)
                                 {
-                                    actor->GetRandomPointAndNormalInShape(*shape, &spawnPosition, &spawnDirection);
+                                    reinterpret_cast<Physics::ShapePointAndNormalSampler>(
+                                        &Physics::GetRandomPointAndNormalInShape)(actor, *shape, &spawnPosition,
+                                                                                  &spawnDirection);
                                 }
                                 else
                                 {
                                     NxShape *target = *shape;
-                                    spawnPosition = actor->GetRandomPointInShape(target);
+                                    Math::Vector4f point;
+                                    spawnPosition = *reinterpret_cast<const Vector3f *>(
+                                        reinterpret_cast<Physics::ShapePointSampler>(&Physics::GetRandomPointInShape)(
+                                            actor, &point.x, target));
                                 }
                                 SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
                             }
@@ -794,8 +805,8 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
 
 // FUNCTION: 0x00552CF0
 template <>
-void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Update(
-    bool presimulate, float presimulateTime)
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::Update(bool presimulate,
+                                                                                             float presimulateTime)
 {
     bool allowed;
     if (g_graphics->IsGameRenderingEnabled() && (emitterBlueprint->flags131 & 2))
@@ -901,12 +912,17 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                             {
                                 if (it->spawnOnSurface)
                                 {
-                                    actor->GetRandomPointAndNormalInShape(*shape, &spawnPosition, &spawnDirection);
+                                    reinterpret_cast<Physics::ShapePointAndNormalSampler>(
+                                        &Physics::GetRandomPointAndNormalInShape)(actor, *shape, &spawnPosition,
+                                                                                  &spawnDirection);
                                 }
                                 else
                                 {
                                     NxShape *target = *shape;
-                                    spawnPosition = actor->GetRandomPointInShape(target);
+                                    Math::Vector4f point;
+                                    spawnPosition = *reinterpret_cast<const Vector3f *>(
+                                        reinterpret_cast<Physics::ShapePointSampler>(&Physics::GetRandomPointInShape)(
+                                            actor, &point.x, target));
                                 }
                                 SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
                             }
@@ -1151,8 +1167,8 @@ static __forceinline unsigned PackScaledColor(const Math::PointUA4f &color)
     return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
 }
 
-static __forceinline void SetStandardVertex(ParticleVertexStandard *v, const Math::Vector4f &p,
-                                            const Math::Float4 &uv, unsigned int color)
+static __forceinline void SetStandardVertex(ParticleVertexStandard *v, const Math::Vector4f &p, const Math::Float4 &uv,
+                                            unsigned int color)
 {
     float z = p.z;
     float y = p.y;
@@ -1227,8 +1243,8 @@ template <class T, bool MarkTouched> static __forceinline void FillStandardQuads
                 }
                 else
                     percent = static_cast<float>(fraction);
-                self->emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, ageMap, percent, colourMul, mulX,
-                                                       mulY, particle.scale);
+                self->emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, ageMap, percent, colourMul, mulX, mulY,
+                                                       particle.scale);
                 colour.w = colour.w * alpha;
                 reinterpret_cast<Math::Vector4f &>(colour).Saturate();
                 unsigned int packed = PackParticleColor(colour);
@@ -1347,9 +1363,8 @@ template <class T> static __forceinline void FillTangentQuads(ObjectNodeEmitterS
                     else
                         percent = static_cast<float>(fraction);
                     self->emitterBlueprint->EvaluateAgeMap(
-                        reinterpret_cast<Math::PointUA4f &>(colour), &scaleX, &scaleY,
-                        &self->emitterBlueprint->unk1D4, percent,
-                        *reinterpret_cast<const Math::PointUA4f *>(self->params.ageMapColorMultiplier),
+                        reinterpret_cast<Math::PointUA4f &>(colour), &scaleX, &scaleY, &self->emitterBlueprint->unk1D4,
+                        percent, *reinterpret_cast<const Math::PointUA4f *>(self->params.ageMapColorMultiplier),
                         self->params.ageMapScaleXMultiplier, self->params.ageMapScaleYMultiplier, size);
                     colour.w = colour.w * alpha;
                     colour.Saturate();
@@ -1373,28 +1388,24 @@ template <class T> static __forceinline void FillTangentQuads(ObjectNodeEmitterS
                     Math::Vector4f corner;
                     uv0.z = flip;
                     corner.v = _mm_sub_ps(lower.v, right.v);
-                    vertices[0].SetParticleVertexTangent(reinterpret_cast<Vector3 &>(corner), uv0, packed,
-                                                         reinterpret_cast<Vector3 &>(tangent),
-                                                         reinterpret_cast<Vector3 &>(binormal),
-                                                         reinterpret_cast<Vector3 &>(normal));
+                    vertices[0].SetParticleVertexTangent(
+                        reinterpret_cast<Vector3 &>(corner), uv0, packed, reinterpret_cast<Vector3 &>(tangent),
+                        reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
                     uv1.z = flip;
                     corner.v = _mm_add_ps(lower.v, right.v);
-                    vertices[1].SetParticleVertexTangent(reinterpret_cast<Vector3 &>(corner), uv1, packed,
-                                                         reinterpret_cast<Vector3 &>(tangent),
-                                                         reinterpret_cast<Vector3 &>(binormal),
-                                                         reinterpret_cast<Vector3 &>(normal));
+                    vertices[1].SetParticleVertexTangent(
+                        reinterpret_cast<Vector3 &>(corner), uv1, packed, reinterpret_cast<Vector3 &>(tangent),
+                        reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
                     uv2.z = flip;
                     corner.v = _mm_add_ps(upper.v, right.v);
-                    vertices[2].SetParticleVertexTangent(reinterpret_cast<Vector3 &>(corner), uv2, packed,
-                                                         reinterpret_cast<Vector3 &>(tangent),
-                                                         reinterpret_cast<Vector3 &>(binormal),
-                                                         reinterpret_cast<Vector3 &>(normal));
+                    vertices[2].SetParticleVertexTangent(
+                        reinterpret_cast<Vector3 &>(corner), uv2, packed, reinterpret_cast<Vector3 &>(tangent),
+                        reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
                     corner.v = _mm_sub_ps(upper.v, right.v);
                     uv3.z = flip;
-                    vertices[3].SetParticleVertexTangent(reinterpret_cast<Vector3 &>(corner), uv3, packed,
-                                                         reinterpret_cast<Vector3 &>(tangent),
-                                                         reinterpret_cast<Vector3 &>(binormal),
-                                                         reinterpret_cast<Vector3 &>(normal));
+                    vertices[3].SetParticleVertexTangent(
+                        reinterpret_cast<Vector3 &>(corner), uv3, packed, reinterpret_cast<Vector3 &>(tangent),
+                        reinterpret_cast<Vector3 &>(binormal), reinterpret_cast<Vector3 &>(normal));
                     float larger = scaleY;
                     if (scaleY < scaleX)
                         larger = scaleX;
@@ -1448,4 +1459,3 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpri
 {
     FillTangentQuads(this);
 }
-

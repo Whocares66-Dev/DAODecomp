@@ -72,28 +72,26 @@ template <> bool GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
 #include "Math/VectorUA4f.h"
 #include "Quaternion.h"
 
-typedef GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle> MeshEmitter;
-
 // Draws every particle: the model is placed at the particle and submitted to the queue.
-static __forceinline void RenderMeshParticles(MeshEmitter *self, void *context)
+// FUNCTION: 0x00583640
+template <> void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Render(void *context)
 {
-    using namespace GraphicsStructures;
     float zero = 0.0f;
-    if (!(self->opacity <= zero))
+    if (!(opacity <= zero))
     {
-        unsigned int count = self->particles.size;
+        unsigned int count = particles.size;
         if (count != 0)
         {
-            Object *model = static_cast<Object *>(self->emitterBlueprint->GetMeshParticleModel());
+            Object *model = static_cast<Object *>(emitterBlueprint->GetMeshParticleModel());
             float percent;
             float scaleX, scaleY;
             Quaternion orientation(0.0f, 0.0f, 0.0f, 1.0f);
             Math::PointUA4f colour(0.0f, 0.0f, 0.0f, 0.0f);
             MeshParticle particle;
             Renderer::RenderContext *renderContext = static_cast<Renderer::RenderContext *>(context);
-            for (unsigned int i = 0; i < self->particles.size; ++i)
+            for (unsigned int i = 0; i < particles.size; ++i)
             {
-                particle = self->particles[i];
+                particle = particles[i];
                 double p;
                 if (particle.inverseLife == -1.0f)
                     percent = 0.0f;
@@ -106,47 +104,92 @@ static __forceinline void RenderMeshParticles(MeshEmitter *self, void *context)
                 }
                 else
                     percent = (float)p;
-                self->emitterBlueprint->EvaluateAgeMap(
-                    colour, &scaleX, &scaleY, &self->emitterBlueprint->unk1D4, percent,
-                    *reinterpret_cast<const Math::PointUA4f *>(self->params.ageMapColorMultiplier),
-                    self->params.ageMapScaleXMultiplier, self->params.ageMapScaleYMultiplier, particle.scale);
-                colour.w = colour.w * self->opacity;
-                if (self->emitterBlueprint->GetUseVariationTint())
+                emitterBlueprint->EvaluateAgeMap(
+                    colour, &scaleX, &scaleY, &emitterBlueprint->unk1D4, percent,
+                    *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier),
+                    params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, particle.scale);
+                colour.w = colour.w * opacity;
+                if (emitterBlueprint->GetUseVariationTint())
                 {
-                    const float *tint = &self->owner->variationTint.x;
+                    const float *tint = &owner->variationTint.x;
                     colour.x *= tint[0];
                     colour.y *= tint[1];
                     colour.z *= tint[2];
                     colour.w *= tint[3];
                 }
                 reinterpret_cast<Math::PointUA4f &>(renderContext->externalColor) = colour;
-                if (self->emitterBlueprint->flip.flag0)
+                if (emitterBlueprint->flip.flag0)
                     renderContext->flipbookCoord = particle.flipbookPosition;
                 model->SetPlaceXYZ(&particle.position.x);
-                particle.GetOrientation(&orientation.x, &self->params.vD0.x);
+                particle.GetOrientation(&orientation.x, &params.vD0.x);
                 model->SetOrientation(&orientation);
                 model->SetUniformScale(scaleX);
                 model->UpdateTransforms(0);
-                self->queue.Render(renderContext);
+                queue.Render(renderContext);
             }
         }
     }
 }
 
-// NONMATCHING: 9 bytes differ; the x87 operand order of the opacity multiply on the particle colour alpha (exe: fld alpha, fmul opacity; here fld opacity, fmul alpha)
-// FUNCTION: 0x00583640
-template <> void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Render(void *context)
-{
-    RenderMeshParticles(this, context);
-}
-
-// NONMATCHING: 22 bytes differ; x87 operand order of the opacity multiply and of the first variation-tint multiply (exe: fld colour, fmul tint)
+// The same drawing as Render, written out again (the exe holds two copies of the code).
 // FUNCTION: 0x00583960
 template <>
 void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::RenderPasses(void *context, void *,
-                                                                                                void *)
+                                                                                               void *)
 {
-    RenderMeshParticles(this, context);
+    float zero = 0.0f;
+    if (!(opacity <= zero))
+    {
+        unsigned int count = particles.size;
+        if (count != 0)
+        {
+            Object *model = static_cast<Object *>(emitterBlueprint->GetMeshParticleModel());
+            float percent;
+            float scaleX, scaleY;
+            Quaternion orientation(0.0f, 0.0f, 0.0f, 1.0f);
+            Math::PointUA4f colour(0.0f, 0.0f, 0.0f, 0.0f);
+            MeshParticle particle;
+            for (unsigned int i = 0; i < particles.size; ++i)
+            {
+                particle = particles[i];
+                double p;
+                if (particle.inverseLife == -1.0f)
+                    percent = 0.0f;
+                else if (particle.age < 0.0f)
+                    goto one;
+                else if ((p = particle.age * particle.inverseLife) >= 1.0f)
+                {
+                one:
+                    percent = 1.0f;
+                }
+                else
+                    percent = (float)p;
+                emitterBlueprint->EvaluateAgeMap(
+                    colour, &scaleX, &scaleY, &emitterBlueprint->unk1D4, percent,
+                    *reinterpret_cast<const Math::PointUA4f *>(params.ageMapColorMultiplier),
+                    params.ageMapScaleXMultiplier, params.ageMapScaleYMultiplier, particle.scale);
+                colour.w = colour.w * opacity;
+                if (emitterBlueprint->GetUseVariationTint())
+                {
+                    const float *tint = &owner->variationTint.x;
+                    colour.x *= tint[0];
+                    colour.y *= tint[1];
+                    colour.z *= tint[2];
+                    colour.w *= tint[3];
+                }
+                reinterpret_cast<Math::PointUA4f &>(static_cast<Renderer::RenderContext *>(context)->externalColor) =
+                    colour;
+                if (emitterBlueprint->flip.flag0)
+                    static_cast<Renderer::RenderContext *>(context)->flipbookCoord = particle.flipbookPosition;
+                model->SetPlaceXYZ(&particle.position.x);
+                particle.GetOrientation(&orientation.x, &params.vD0.x);
+                model->SetOrientation(&orientation);
+                model->SetUniformScale(scaleX);
+                model->UpdateTransforms(0);
+                queue.Render(static_cast<Renderer::RenderContext *>(context));
+            }
+        }
+    }
 }
 
 namespace GraphicsStructures
@@ -227,10 +270,10 @@ extern const float g_particleSubstepSeconds;
 static __forceinline NxShape **FirstShape(Physics::PhysicsActor *actor)
 {
     unsigned int count = actor->shapes.size();
-    return count != 0 ? actor->shapes.Begin() : 0;
+    return count != 0 ? actor->shapes.GetOrDefault(0) : 0;
 }
 
-// NONMATCHING: 623 bytes differ; register colouring (this/particle in esi/edi swapped) and an unreachable secure-SCL _invalid_parameter_noinfo call in the first-shape lookup
+// NONMATCHING: 671 bytes differ; register colouring (the emitter in esi and the particle in edi, the exe has them the other way round) and the scratch registers that follow from it
 // FUNCTION: 0x00583F80
 template <>
 void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Update(bool presimulate,
@@ -348,9 +391,16 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                         for (unsigned int k = 0; k < n; ++k)
                         {
                             if (it->spawnOnSurface)
-                                actor->GetRandomPointAndNormalInShape(*shape, &spawnPosition, &spawnDirection);
+                                reinterpret_cast<Physics::ShapePointAndNormalSampler>(
+                                    &Physics::GetRandomPointAndNormalInShape)(actor, *shape, &spawnPosition,
+                                                                              &spawnDirection);
                             else
-                                spawnPosition = actor->GetRandomPointInShape(*shape);
+                            {
+                                Math::Vector4f point;
+                                spawnPosition =
+                                    *reinterpret_cast<const Vector3f *>(reinterpret_cast<Physics::ShapePointSampler>(
+                                        &Physics::GetRandomPointInShape)(actor, &point.x, *shape));
+                            }
                             SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
                         }
                     }
@@ -363,11 +413,12 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
             for (unsigned int i = 0; i < spawnCount; ++i)
             {
                 ParticleRandomSeedMesh = ParticleRandomSeedMesh * 0x343fd + 0x269ec3;
-                emitPosition.simd = _mm_add_ps(
-                    movement.ScaledDirection((float)((int)((ParticleRandomSeedMesh >> 16) & 0x7fff) *
-                                                     3.0518509447574615e-05))
-                        .simd,
-                    previousWorldPosition.v);
+                emitPosition.simd =
+                    _mm_add_ps(movement
+                                   .ScaledDirection(
+                                       (float)((int)((ParticleRandomSeedMesh >> 16) & 0x7fff) * 3.0518509447574615e-05))
+                                   .simd,
+                               previousWorldPosition.v);
                 SpawnParticle(&emitPosition, &spawnDirection, &context, false);
             }
         }

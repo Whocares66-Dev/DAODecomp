@@ -984,6 +984,12 @@ const std::wstring &GraphicsStructures::ObjectNodeEmitter::GetPhysicsMaterial() 
     return *(const std::wstring *)&text;
 }
 
+// folded with 0x005B0F00
+void *GraphicsStructures::ObjectNodeEmitter::GetName()
+{
+    return ObjectNode::GetName();
+}
+
 Graphics::IRenderableNode *GraphicsStructures::ObjectNodeEmitter::vf2C()
 {
     return this;
