@@ -2189,7 +2189,7 @@ float GUI::GUIPaperdoll::GetLipIntensity()
 // FUNCTION: 0x007FDC90
 float GUI::GUIPaperdoll::GetPortraitExpressionMax()
 {
-    static float s_expressionMax;
+    static const float s_expressionMax = 0.13333334f;
     return s_expressionMax;
 }
 
