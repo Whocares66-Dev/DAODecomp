@@ -273,7 +273,7 @@ def build(a):
         raise SystemExit('custom_exe: the link failed (see %s); no exe written' % (LINKDIR / 'link.log'))
     report['post'] = F.post_link(img)
     import exe_audit as A
-    audit = A.audit(img, LINKDIR / (NAME + '.map'), exe, plan, log, absolutes_obj, objects, flags, F)
+    audit = A.audit(img, LINKDIR / (NAME + '.map'), exe, plan, log, absolutes_obj, objects, flags, F, ctx)
     (OUT / 'addrmap.json').write_text(json.dumps(A.address_map(img, LINKDIR / (NAME + '.map'), exe, plan)),
                                       encoding='utf-8')
     (OUT / 'audit.json').write_text(json.dumps(audit, indent=1), encoding='utf-8')

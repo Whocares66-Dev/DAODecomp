@@ -14,8 +14,10 @@ written as build/custom-exe/DAOrigins.exe. Each audit returns {ok, summary, deta
   loader      the file and optional header settings, the section names, order and flags, the entry point and the
               load configuration (every value field the exe's, the security cookie at the cookie's symbol).
 """
+import json
 import struct
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -375,6 +377,25 @@ def audit_loader(im, exe, plan):
                         'directory is not reproduced)' % len(bad), bad)
 
 
+INIT_BASELINE = L.ROOT / 'dev' / 'custom-exe-initializers-baseline.json'
+
+
+def audit_initializers(plan, ctx):
+    """The exe's C++ initializer table against ours (tools/link/layoutgate.initializer_objects, the one shared check):
+    each object an initializer constructs must be ours at that place, unit-scope, as large and as aligned as its class,
+    and built once. Rows other than 'no counterpart' are errors; their count may not exceed
+    dev/custom-exe-initializers-baseline.json (which only goes down)."""
+    import layoutgate
+    rows = layoutgate.initializer_objects(plan, ctx)
+    errors = [r for r in rows if r['kind'] != 'no counterpart']
+    base = json.loads(INIT_BASELINE.read_text(encoding='utf-8'))['errors'] if INIT_BASELINE.exists() else None
+    kinds = Counter(r['kind'] for r in rows)
+    ok = base is None or len(errors) <= base
+    return _ok(ok, '%d initializer objects checked: %s; %d errors (baseline %s)' % (
+        len(rows), dict(kinds.most_common()), len(errors), base),
+        ['%s %s %s: %s' % (r.get('init'), r.get('object'), r.get('kind'), r.get('detail', '')) for r in errors][:200])
+
+
 def address_map(img, mapfile, exe, plan):
     """[(exe lo, exe hi, image lo, what)] for every exe range the image holds: source pieces (our symbol there) and the
     live exe-filled pieces, sorted (tools/link/snapshot_diff.py translates the exe's addresses to ours with it)."""
@@ -392,9 +413,10 @@ def address_map(img, mapfile, exe, plan):
     return sorted(out)
 
 
-def audit(img, mapfile, exe, plan, log, gap_path, objects, flags, F):
+def audit(img, mapfile, exe, plan, log, gap_path, objects, flags, F, ctx=None):
     im = Image(img, mapfile)
-    return dict(link=audit_link(log, gap_path, objects, flags, F), imports=audit_imports(im, exe),
+    extra = dict(initializers=audit_initializers(plan, ctx)) if ctx is not None else {}
+    return dict(extra, link=audit_link(log, gap_path, objects, flags, F), imports=audit_imports(im, exe),
                 exports=audit_exports(im, exe, plan), exe_filled=audit_exe_filled(im, exe, plan),
                 references=audit_references(im, exe, plan),
                 relocations=audit_relocations(im), tls=audit_tls(im, exe, plan), resources=audit_resources(im, exe),
