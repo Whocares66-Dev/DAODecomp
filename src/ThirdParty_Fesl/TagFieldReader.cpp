@@ -8,7 +8,6 @@
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslUnknown_00436AA0.h"
 #include "ServiceHubImpl.h"
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 extern const char DAT_00AE1A84[];
 

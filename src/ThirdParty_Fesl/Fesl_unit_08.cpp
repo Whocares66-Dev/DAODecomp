@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "ServiceHubImpl.h"
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/AchievementManagerListener.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/FeslDateTime.h"
@@ -273,9 +276,7 @@ struct Manager
     virtual void f38();
     virtual Fesl::AchievementManagerImpl *GetErrors();
 };
-extern Manager *DAT_00C1D9E4;
 int FUN_0041E7B0(int, int, int);
-void FUN_00431FE0();
 struct FeslU08OnlineFeatures
 {
     int pad[0x80 / 4];
@@ -336,13 +337,15 @@ void FeslU08OnlineFeatures::FUN_0043BBD0(Fesl::TxnPacket *owner, int unused)
         }
         if (!service.Ready())
             FUN_0041E7B0(0x41434849, 0x45564e5a, 0);
-        Fesl::AchievementManagerImpl *errors = DAT_00C1D9E4->GetErrors();
-        callbacks.FUN_00438090((Callback)FUN_00431FE0, errors->FUN_00437650(0));
+        Fesl::AchievementManagerImpl *errors = reinterpret_cast<Manager *>(DAT_00C1D9E4)->GetErrors();
+        callbacks.FUN_00438090((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved),
+                               errors->FUN_00437650(0));
     }
     else
     {
         int code = owner->GetStatus();
-        Fesl::AchievementManagerImpl *errors = DAT_00C1D9E4->GetErrors();
-        callbacks.FUN_00438090((Callback)FUN_00431FE0, errors->FUN_00437650(code));
+        Fesl::AchievementManagerImpl *errors = reinterpret_cast<Manager *>(DAT_00C1D9E4)->GetErrors();
+        callbacks.FUN_00438090((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved),
+                               errors->FUN_00437650(code));
     }
 }

@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/AchievementManagerListener.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/ListenerList.h"
 #include "Fesl/AchievementManagerImpl.h"
@@ -107,11 +110,9 @@ struct Service
     virtual void a14();
     virtual Fesl::AchievementManagerImpl *Get();
 };
-extern Service *DAT_00C1D9E4;
 int FUN_0041E7B0(int, int, int);
 
 typedef void(__thiscall *Callback)(void *, int, int, int);
-void FUN_00437BA0();
 struct Fesl43C3ContextB
 {
     char pad[0xa0];
@@ -358,25 +359,27 @@ void Fesl43C3ContextB::FUN_0043C940(Fesl::TxnPacket *input, Handler *handler)
             handler->Get((char *)achievement.name)->count = achievement.count;
         FUN_0041E7B0(0x41434849, 0x45564e52, 0);
         unsigned code = input->GetStatus();
-        Fesl::AchievementManagerImpl *service = DAT_00C1D9E4->Get();
+        Fesl::AchievementManagerImpl *service = reinterpret_cast<Service *>(DAT_00C1D9E4)->Get();
         status = service->FUN_00437650(code);
-        callbacks.FUN_004380E0((Callback)FUN_00437BA0, (int)handler, status, (int)tree);
+        callbacks.FUN_004380E0((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnClientError),
+                               (int)handler, status, (int)tree);
     }
     else
     {
         unsigned code = input->GetStatus();
         if (code == 0x4a4d)
         {
-            Fesl::AchievementManagerImpl *service = DAT_00C1D9E4->Get();
+            Fesl::AchievementManagerImpl *service = reinterpret_cast<Service *>(DAT_00C1D9E4)->Get();
             status = service->FUN_00437650(-711);
         }
         else
         {
             code = input->GetStatus();
-            Fesl::AchievementManagerImpl *service = DAT_00C1D9E4->Get();
+            Fesl::AchievementManagerImpl *service = reinterpret_cast<Service *>(DAT_00C1D9E4)->Get();
             status = service->FUN_00437650(code);
         }
-        callbacks.FUN_004380E0((Callback)FUN_00437BA0, (int)handler, status, (int)tree);
+        callbacks.FUN_004380E0((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnClientError),
+                               (int)handler, status, (int)tree);
     }
     handler->Destroy(0);
     Fesl::Allocator::GetInstance()->vf08_Free(handler, 2);

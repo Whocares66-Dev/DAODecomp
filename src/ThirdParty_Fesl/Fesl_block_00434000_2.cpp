@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/ConnectionListener.h"
 #include <string.h>
 #include "Fesl/FeslDate.h"
 #include "Fesl/TxnPacket.h"
@@ -8,8 +10,6 @@
 #include "Physics/IPhysicsTriggerReport.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/Allocator.h"
-#include "Fesl/HandlerMap.h"
-#include "Fesl/LoginReply.h"
 
 typedef Fesl::TxnPacket FUN_0041FDE0_context;
 struct Data
@@ -416,7 +416,6 @@ struct Service
 Service *FUN_0041E250();
 int FUN_0041E7E0(int, int, int);
 typedef void(__thiscall *Callback)(void *, int, int, int);
-void FUN_00437BA0();
 void __fastcall FUN_004380E0(int *, void *, Callback, int, int, int);
 struct Inner
 {
@@ -488,7 +487,7 @@ void __cdecl FUN_00AD5350();
 // Shuts down the active Fesl object and its state.
 
 #pragma intrinsic(_ReadWriteBarrier)
-extern int DAT_00AE54AC, DAT_00AE54A4, DAT_00AE52EC, DAT_00AE1A8C, DAT_00AE4580;
+extern int DAT_00AE54AC, DAT_00AE54A4, DAT_00AE52EC, DAT_00AE1A8C;
 namespace FESL
 {
 void Free(void *, unsigned);
@@ -823,32 +822,8 @@ void Fn::FUN_004341F0(FUN_0041FDE0_context *input, int unused)
         if (code == 160 || code == 163)
             FUN_0041E7E0(0x41434354, 0x45525252, code);
         int *p = t->GetCallbacks();
-        ((void(__thiscall *)(int *, Callback, int, int, int))FUN_004380E0)(p, (Callback)FUN_00437BA0, code, 0, 0);
-    }
-}
-
-// From src/ThirdParty_Fesl/0x00434FD0_FUN_00434FD0.cpp
-// FUNCTION: 0x00434FD0
-void FUN_00434FD0()
-{
-    if (DAT_00C1DA20)
-    {
-        State *state = DAT_00C1DA20->state;
-        if (state)
-            FUN_00433EC0(state);
-        ((void(__thiscall *)(void *))DAT_00C1DA20->vtable[0x94 / 4])(DAT_00C1DA20);
-        if (DAT_00C1DA20)
-            ((void(__thiscall *)(void *, int))DAT_00C1DA20->vtable[0x80 / 4])(DAT_00C1DA20, 1);
-        DAT_00C1DA20 = 0;
-        if (state)
-            ((void(__thiscall *)(State *, int))state->vtable[0])(state, 1);
-        if (!(DAT_00C1DA1C & 1))
-        {
-            DAT_00C1DA1C |= 1;
-            DAT_00C1DA18 = &PTR_FUN_00AE16D4;
-            atexit(FUN_00AD5350);
-        }
-        ((void(__thiscall *)(void *))(*(void ***)DAT_00BF1DEC)[8])(DAT_00BF1DEC);
+        ((void(__thiscall *)(int *, Callback, int, int, int))FUN_004380E0)(
+            p, (Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::OnAuthFailed), code, 0, 0);
     }
 }
 
@@ -897,14 +872,6 @@ void FeslObject::FUN_00435250()
         allocator.release(first, end);
     vt2 = &DAT_00AE1A8C;
     FUN_0042C420();
-}
-
-// Resets to the base class's vftable, then empties the handler table at +4.
-// FUNCTION: 0x0042C420
-void FeslObject::FUN_0042C420()
-{
-    vt = &DAT_00AE4580;
-    reinterpret_cast<Fesl::HandlerMap *>(&unk4)->FUN_0042A150();
 }
 
 // From src/ThirdParty_Fesl/0x004359F0_FUN_004359F0.cpp

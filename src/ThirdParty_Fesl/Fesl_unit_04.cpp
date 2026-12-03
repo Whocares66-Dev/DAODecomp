@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "ServiceHubImpl.h"
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/AchievementManagerListener.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/AllocatorImpl.h"
@@ -82,7 +85,6 @@ struct FeslU04Node
 void *__stdcall FUN_0041CE80(unsigned, int);
 int FUN_0041E7B0(int, int, int);
 typedef void (*Callback)();
-void FUN_00431FE0();
 struct CallbackSlot
 {
     void FUN_00438090(Callback, int);
@@ -106,7 +108,6 @@ struct Manager
     virtual void f38();
     virtual Fesl::AchievementManagerImpl *Get();
 };
-extern Manager *DAT_00C1D9E4;
 struct Check
 {
     virtual void f0();
@@ -163,16 +164,16 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
         }
         if (!check.f1())
             FUN_0041E7B0(0x41434849, 0x45564e5a, 0);
-        Fesl::AchievementManagerImpl *svc = DAT_00C1D9E4->Get();
+        Fesl::AchievementManagerImpl *svc = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get();
         int result = svc->FUN_00437650(0);
-        callback.FUN_00438090(FUN_00431FE0, result);
+        callback.FUN_00438090(Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved), result);
     }
     else
     {
         unsigned code = input->GetStatus();
-        Fesl::AchievementManagerImpl *svc = DAT_00C1D9E4->Get();
+        Fesl::AchievementManagerImpl *svc = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get();
         int result = svc->FUN_00437650(code);
-        callback.FUN_00438090(FUN_00431FE0, result);
+        callback.FUN_00438090(Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved), result);
     }
 }
 

@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/ConnectionListener.h"
 #include "Fesl/TxnPacket.h"
 struct FeslItem
 {
@@ -31,8 +34,6 @@ struct Scheduler
     int unk0;
 };
 void __fastcall FUN_00438090(Scheduler *, void *, Callback, int);
-void __fastcall FUN_00432000(void *, void *, int);
-void __fastcall FUN_00431FE0(void *, void *, int);
 int FUN_0041E7E0(int, int, int);
 struct FeslRecordRec
 {
@@ -103,7 +104,6 @@ struct Object18
     virtual void f17();
     virtual Object10 *get();
 };
-extern Object18 *DAT_00C1D9E4;
 extern Object2 *__cdecl FUN_0041E260();
 struct FeslContext
 {
@@ -130,8 +130,9 @@ void Fn::FUN_00435EC0(Fesl::TxnPacket *field, int unused)
         list.unk4 = 0;
         while (((FeslObject *)&list)->FUN_00425C30(&item))
             ((void(__thiscall *)(VectorRef *, FeslItem *))FUN_004359F0)(&record->vec, &item);
-        ((void(__thiscall *)(Scheduler *, Callback, int))FUN_00438090)(target->other ? target->other : &target->list,
-                                                                       (Callback)FUN_00432000, (int)record);
+        ((void(__thiscall *)(Scheduler *, Callback, int))FUN_00438090)(
+            target->other ? target->other : &target->list,
+            (Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::OnCountryListReceived), (int)record);
     }
     else
     {
@@ -139,8 +140,9 @@ void Fn::FUN_00435EC0(Fesl::TxnPacket *field, int unused)
         unsigned error = field->GetStatus();
         if (error == 0xa0 || error == 0xa3)
             FUN_0041E7E0(0x41434354, 0x45525252, error);
-        ((void(__thiscall *)(Scheduler *, Callback, int))FUN_00438090)(t->other ? t->other : &t->list,
-                                                                       (Callback)FUN_00431FE0, error);
+        ((void(__thiscall *)(Scheduler *, Callback, int))FUN_00438090)(
+            t->other ? t->other : &t->list,
+            (Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::OnTermsOfServiceError), error);
     }
 }
 
@@ -152,7 +154,7 @@ int __fastcall FUN_004371B0(FeslContext *self)
 {
     if (FUN_0041E260() && (FUN_0041E260()->get() == 5 || FUN_0041E260()->get() == 4))
     {
-        ObjectId *obj = DAT_00C1D9E4->get()->get();
+        ObjectId *obj = reinterpret_cast<Object18 *>(DAT_00C1D9E4)->get()->get();
         __int64 value = self->value;
         return value == obj->get();
     }

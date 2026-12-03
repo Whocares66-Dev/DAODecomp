@@ -1,4 +1,3 @@
-void FUN_00432080();
 
 typedef void (*Callback)();
 void FUN_00437B80();

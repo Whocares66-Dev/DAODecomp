@@ -190,42 +190,6 @@ extern int DAT_00bf15fc;
 
 extern Fesl::LegacyCommand *DAT_00BF1008[];
 
-extern char *DAT_00BF14C0;
-
-extern const char *DAT_00BF15C8;
-
-extern char *DAT_00BF14CC;
-
-extern char *DAT_00BF14D8;
-
-extern char *DAT_00BF14E4;
-
-extern char *DAT_00BF14F0;
-
-extern char *DAT_00BF14FC;
-
-extern char *DAT_00BF1514;
-
-extern char *DAT_00BF1520;
-
-extern char *DAT_00BF152C;
-
-extern char *DAT_00BF1538;
-
-extern char *DAT_00BF1544;
-
-extern char *DAT_00BF155C;
-
-extern char *DAT_00BF1568;
-
-extern char *DAT_00BF1580;
-
-extern char *DAT_00BF15BC;
-
-extern char *DAT_00BF15EC;
-
-extern char *DAT_00BF15F8;
-
 extern const char DAT_00AE31D8[];
 
 extern const char DAT_00AE39B8[];

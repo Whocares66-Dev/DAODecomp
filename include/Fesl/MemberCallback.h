@@ -54,13 +54,13 @@ struct MemberCallback
         memcpy(storage.words, temporary.storage.words, sizeof(storage.words));
     }
 
-    // Builds the descriptor in place: cleared words, dispatch thunk, receiver, then the member pointer
-    // (the error-queue callbacks of 0x00439640).
+    // Builds the descriptor in place: dispatch thunk, receiver, cleared words, then the member pointer
+    // (the error-queue callbacks of 0x00439640, the transactor's 0x00438420 and 0x00438470).
     __forceinline MemberCallback(Dispatch d, void *owner, const void *cb, size_t sz)
     {
-        memset(storage.words, 0, sizeof(storage.words));
         dispatch = d;
         receiver = owner;
+        memset(storage.words, 0, sizeof(storage.words));
         memcpy(storage.words, cb, sz);
     }
 

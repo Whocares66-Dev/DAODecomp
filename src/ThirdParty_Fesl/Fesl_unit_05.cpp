@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslDateTime.h"
 struct Owner;
 extern const char *DAT_00BF1AD8;
@@ -41,7 +42,6 @@ struct Manager
     virtual void f5c();
     virtual Service *Get();
 };
-extern Manager *DAT_00C1D9E4;
 void __stdcall FUN_0041CEC0(void *, int);
 struct Leaf
 {
@@ -92,10 +92,10 @@ template <> struct ReceiverForVtable<PTR_FUN_00AE5684>
 {
     __forceinline virtual ~ReceiverForVtable() throw()
     {
-        Service *s = DAT_00C1D9E4->Get();
+        Service *s = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get();
         if (s && s->Get())
         {
-            Service *t = DAT_00C1D9E4->Get();
+            Service *t = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get();
             FeslContext *c = t ? t->Get() : 0;
             c->FUN_0042E390((int)this);
         }

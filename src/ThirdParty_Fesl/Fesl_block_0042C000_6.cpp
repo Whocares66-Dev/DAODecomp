@@ -12,7 +12,6 @@
 #include "TransactorImpl.h"
 
 extern const char *DAT_00BF1AA8;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 typedef TransactorImpl::Transactions::base_type TransactionVector;
 

@@ -9,10 +9,10 @@
 #include <stdlib.h>
 #include <stddef.h>
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 namespace Fesl
 {
+class TxnPacket;
 
 // 0x00429B90 allocates 0x1C bytes. 0x00428A90 installs vftables
 // 0x00AE1C50, 0x00AE1C48 and 0x00AE1C14 at +0, +4 and +8.
@@ -22,23 +22,52 @@ class TelemetryManagerImpl : public FeslUnknown_0041CC30, public FeslUnknown_004
     virtual ~TelemetryManagerImpl();                                 // 0x0041E4B0, scalar deleting 0x004236A0
     virtual int FUN_0041E560(int type, int value, const char *text); // 0x0041E560
     virtual void FUN_0041E530(char enabled);                         // 0x0041E530
-    virtual int GetState() const;                                    // 0x0096BDF0
+    virtual int GetState() const                                     // folded to 0x0096BDF0
+    {
+        return state;
+    }
 
-    virtual void Idle(int unused);    // 0x0041E520
-    virtual void vf04();              // 0x0041E670
-    virtual void vf08(void *context); // 0x00455850
-    virtual void vf0C();              // 0x005BDCF0
-    virtual void vf10();              // 0x0042D3B0
-    virtual void vf14();              // 0x005BDCF0
-    virtual void vf18();              // 0x0042EC30
-    virtual void vf1C();              // 0x005BDCF0
-    virtual void vf20(void *context); // 0x00455850
-    virtual int vf24();               // 0x007B51E0
-    virtual int vf28();               // 0x004137B0
-    // This slot folds with SmartData::Attribute::Get at 0x0053CC40.
-    virtual int vf2C();
-    virtual int vf30(); // 0x004137B0
+    virtual void Idle(int unused); // 0x0041E520
+    virtual void vf04();           // 0x0041E670
+    // The state listener's slots (+8 base); the empty ones fold to 0x00455850 (ret 4) and 0x005BDCF0 (ret).
+    virtual void vf08(int)
+    {
+    }
+    virtual void vf0C()
+    {
+    }
+    virtual void vf10(); // 0x0042D3B0
+    virtual void vf14()
+    {
+    }
+    virtual void vf18(); // 0x0042EC30
+    virtual void vf1C()
+    {
+    }
+    virtual void vf20(void *)
+    {
+    }
+    virtual int vf24() // folded to 0x007B51E0
+    {
+        return unk10;
+    }
+    virtual int vf28() // folded to 0x004137B0
+    {
+        return 0;
+    }
+    virtual int vf2C() // folded to 0x0053CC40
+    {
+        return unk14;
+    }
+    virtual int vf30() // folded to 0x004137B0
+    {
+        return 0;
+    }
 
+    // 0x004236F0: the reply to the telemetry token request vf10 sends.
+    void FUN_004236F0(TxnPacket *response, int unused);
+    // 0x0041E6A0: reports the connection mode (modes 0 and 1) and the session locale.
+    void FUN_0041E6A0();
     int FUN_0041E5B0(int type, int key, int value);    // 0x0041E5B0
     void FUN_0041E610(int type, int key, float value); // 0x0041E610
     void FUN_00423840();                               // 0x00423840

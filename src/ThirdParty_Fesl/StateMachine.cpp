@@ -1,9 +1,15 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR-
 #include "Fesl/StateMachine.h"
 #include "Fesl/ConnectionStateHandler.h"
 
 extern float DAT_00AE1998;
 extern Fesl::FeslHandlerNode *DAT_00BF149C;
+
+// Restores the base table and empties the handler map (the scalar deleting destructor expands it inline).
+// FUNCTION: 0x0042C420
+Fesl::StateMachine::~StateMachine()
+{
+}
 
 // FUNCTION: 0x0042C430
 void Fesl::StateMachine::FUN_0042C430(unsigned key, int arg)

@@ -34,8 +34,6 @@
 
 using namespace Fesl;
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 extern Fesl::FeslTransactionTransport DAT_00BF1DDC;
 
@@ -306,6 +304,17 @@ unsigned CountryTable::GetCount()
 const char *TextList::GetAt(unsigned index)
 {
     return (*strings)[index]->c_str();
+}
+
+// The same body as CountryTable::GetCount, folded with it at 0x00433E40.
+unsigned TextList::GetCount()
+{
+    Strings *a = strings;
+    if (a != 0)
+    {
+        return a->size();
+    }
+    return 0;
 }
 
 // From src/ThirdParty_Fesl/0x00433E80_FUN_00433E80.cpp

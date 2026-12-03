@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 struct FeslRequestContext;
 struct FeslGroupEntry
 {
@@ -42,7 +43,6 @@ struct FeslRequestState
     virtual void f1();
     virtual int f2();
 };
-extern Manager *DAT_00C1D9E4;
 extern FeslRequestState *FUN_0041E260();
 int __fastcall FUN_004371B0(FeslRequestContext *);
 struct FeslRequestContext
@@ -91,7 +91,7 @@ int FeslRequestContext::FUN_0043A2D0()
     }
     if ((char)FUN_004371B0(this))
     {
-        Service *service = DAT_00C1D9E4->f15();
+        Service *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->f15();
         FeslLookupResult *r = service->FUN_00439C00(unk04);
         int best = -1;
         FeslGroupEntry *p = r->begin;

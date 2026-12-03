@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
+#include "Fesl/TitleParametersImpl.h"
 #include "Fesl/TxnPacket.h"
 #include <stdio.h>
 
@@ -93,8 +95,6 @@ struct Logger
     virtual void __cdecl Log(int, const char *, ...);
 };
 
-extern Provider *DAT_00C1DA08;
-extern Logger *DAT_00C1D9E8;
 void __fastcall FUN_0042F740(FeslItem **);
 
 // From src/ThirdParty_Fesl/0x0042FC80_FUN_0042FC80.cpp
@@ -120,8 +120,8 @@ FeslItem *Manager::FUN_0042FC80()
     {
         FUN_0042F740(&v->first);
         result = items.last - 1;
-        TitleParametersImpl *params = DAT_00C1DA08->vf14();
-        Logger *log = DAT_00C1D9E8;
+        TitleParametersImpl *params = reinterpret_cast<Provider *>(DAT_00C1DA08)->vf14();
+        Logger *log = reinterpret_cast<Logger *>(DAT_00C1D9E8);
         unsigned count = v->last - v->first;
         log->Log(0x100,
                  "Warning: You currently have %d simultaneous outbound transactions, "

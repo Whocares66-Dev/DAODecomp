@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/TitleParametersImpl.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "ServiceHubImpl.h"
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
@@ -93,7 +96,6 @@ __forceinline char *copyRange(const char *first, const char *last, char *out)
 // Appends a range of characters to the buffer.
 
 extern "C" int __cdecl printf(const char *, ...);
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 struct Quad
 {
     int a, b, c, d;
@@ -117,7 +119,7 @@ struct FeslItem
 // the wrapper's own method. Stand-in classes: the names of the classes are not
 // known from the exe.
 
-extern char *DAT_00BF15C8;
+extern const char *DAT_00bf15c8;
 
 struct FeslData
 {
@@ -222,8 +224,6 @@ struct J
     virtual void f3();
     virtual void f4(FeslData *, void (*)(), I *, int);
 };
-extern E *DAT_00C1DA08;
-extern void *DAT_00C1DA20;
 char *__fastcall FUN_00431850(void *);
 void FUN_0042C2B0();
 __forceinline const char *GetPlatform(B *b)
@@ -285,7 +285,7 @@ typedef struct
     virtual context_type::Type *get();
     int unk04, unk08, unk0c;
 } Object;
-extern int PTR_DAT_00bf184c, PTR_DAT_00bf1858, PTR_DAT_00bf1870;
+extern void *DAT_00bf184c, *DAT_00bf1858, *DAT_00bf1870;
 void FUN_00427480();
 void FUN_00427490();
 void FUN_0042c2c0();
@@ -309,7 +309,6 @@ struct FeslManager
     virtual void unused();
     virtual FeslService *Get();
 };
-extern FeslManager *DAT_00C1D9E4;
 struct FeslState
 {
     int unk0;
@@ -446,10 +445,10 @@ void K::FUN_0042E9D0(int state, int, int)
         B *b = ((A *)((char *)this - 8))->f3();
         flag1 = 0;
         flag2 = 0;
-        F *f = DAT_00C1DA08->f1();
-        int x = DAT_00C1DA08->f3()->f1();
-        int y = DAT_00C1DA08->f3()->f7();
-        char *z = FUN_00431850(DAT_00C1DA20) + 0x44a;
+        F *f = reinterpret_cast<E *>(DAT_00C1DA08)->f1();
+        int x = reinterpret_cast<E *>(DAT_00C1DA08)->f3()->f1();
+        int y = reinterpret_cast<E *>(DAT_00C1DA08)->f3()->f7();
+        char *z = FUN_00431850(reinterpret_cast<void *>(DAT_00C1DA20)) + 0x44a;
         const char *platform = GetPlatform(b);
         ((H *)((char *)this - 12))->f4(&fields, x, f->f3(), z, f->f1(), "4.3.7.1.1", platform, y);
         ((I *)((char *)this - 12))->f0()->f4(&fields, FUN_0042C2B0, (I *)((char *)this - 12), 10000);
@@ -463,21 +462,9 @@ void __fastcall FUN_0042EB10(Object *self)
 {
     context_type::Type *p = self->get();
     p->registry->setup(&self->unk0c, 0);
-    p->reg(&PTR_DAT_00bf184c, FUN_00427480, self);
-    p->reg(&PTR_DAT_00bf1858, FUN_00427490, self);
-    p->reg(&PTR_DAT_00bf1870, FUN_0042c2c0, self);
-}
-
-// From src/ThirdParty_Fesl/0x0042EC30_FUN_0042EC30.cpp
-// FUNCTION: 0x0042EC30
-void __fastcall FUN_0042EC30(FeslState *state)
-{
-    DirtySDK::TelemApiStop(state->unk4);
-    if (DAT_00C1D9E4->Get() && DAT_00C1D9E4->Get()->Get())
-    {
-        DAT_00C1D9E4->Get()->Get()->FUN_0042E390((char *)state - 8);
-    }
-    state->unk8 = 2;
+    p->reg(reinterpret_cast<int *>(&DAT_00bf184c), FUN_00427480, self);
+    p->reg(reinterpret_cast<int *>(&DAT_00bf1858), FUN_00427490, self);
+    p->reg(reinterpret_cast<int *>(&DAT_00bf1870), FUN_0042c2c0, self);
 }
 
 // From src/ThirdParty_Fesl/0x0042ECE0_FUN_0042ECE0.cpp

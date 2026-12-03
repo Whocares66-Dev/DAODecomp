@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "Fesl/DebugImpl.h"
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/TelemetryManagerImpl.h"
@@ -9,9 +10,7 @@
 #include "DirtySDK/TagField.h"
 #include "DirtySDK/TelemApi.h"
 
-extern Fesl::Debug *DAT_00C1D9E8;
 
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 
 __forceinline Fesl::FeslDate::FeslDate() : month(1), day(1), year(0x7b2)
 {

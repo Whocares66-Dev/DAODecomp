@@ -32,10 +32,6 @@ __forceinline Fesl::FeslUnknown_00436F30::~FeslUnknown_00436F30()
         Transactions()->FUN_0042E390(this);
 }
 
-__forceinline Fesl::FeslUnknown_0043AED0::~FeslUnknown_0043AED0()
-{
-}
-
 __forceinline Fesl::FeslUnknown_00437050::~FeslUnknown_00437050()
 {
 }

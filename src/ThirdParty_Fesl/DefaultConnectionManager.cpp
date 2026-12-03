@@ -41,10 +41,11 @@
 #include "Fesl/TelemetryManagerImpl.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/NameActivation.h"
+#include "Fesl/FeslUnknown_0041CB10.h"
+#include "Fesl/FrameworkParametersImpl.h"
+#include "DirtySDK/Socket.h"
 typedef unsigned(__cdecl *NetConnStartupCall)(const char *);
 
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 // The header declares the DirtySDK entry point without the (unused) parameters its callers push.
 typedef unsigned(__cdecl *NetConnConnectCall)(int, int, int);
@@ -666,4 +667,66 @@ void DefaultConnectionManager::RegisterStates()
 // FUNCTION: 0x00432CE0 Fesl::ConnectionState16::`scalar deleting destructor'
 // FUNCTION: 0x00432D50 Fesl::ConnectionState18::`scalar deleting destructor'
 
+} // namespace Fesl
+
+namespace Fesl
+{
+// FUNCTION: 0x00434FD0
+void DefaultConnectionManager::FUN_00434FD0()
+{
+    if (DAT_00C1DA20)
+    {
+        ConnectionStateMachine *dispatcher = static_cast<DefaultConnectionManager *>(DAT_00C1DA20)->dispatcher;
+        if (dispatcher)
+            dispatcher->FUN_00433EC0();
+        DAT_00C1DA20->vf37();
+        delete DAT_00C1DA20;
+        DAT_00C1DA20 = 0;
+        delete dispatcher;
+        FeslUnknown_0041CB10::GetInstance()->vf20();
+    }
+}
+
+// FUNCTION: 0x00434D60 Fesl::DefaultConnectionManager::`scalar deleting destructor'
+
+// NONMATCHING: 23 bytes differ; the hub pointer for the telemetry check is loaded into eax (exe: ecx)
+// FUNCTION: 0x00435AA0
+int DefaultConnectionManager::FUN_00435AA0(::ServiceHubImpl *hub, unsigned flags)
+{
+    int result = 0;
+    if (!DAT_00C1DA20)
+    {
+        DAT_00C1DA20 = new DefaultConnectionManager(new ConnectionStateMachine(hub, flags));
+        if (DAT_00C1DA20)
+        {
+            DAT_00C1DA20->RegisterStates();
+            static_cast<DefaultConnectionManager *>(DAT_00C1DA20)->listeners.extraEntry =
+                FeslUnknown_0041CB10::GetInstance()->vf30();
+            result = static_cast<DefaultConnectionManager *>(DAT_00C1DA20)->dispatcher->FUN_00433370();
+            if (!result)
+            {
+                if (DAT_00C1DA20->vf36() < 0)
+                    result = -0x73;
+                else
+                {
+                    TitleParametersImpl *parameters = DAT_00C1DA08;
+                    if (static_cast<FrameworkParametersImpl *>(parameters->GetFrameworkParameters())->lookup.unk04)
+                    {
+                        int address =
+                            static_cast<FrameworkParametersImpl *>(parameters->GetFrameworkParameters())->lookup.unk04;
+                        DirtySDK::SocketControl(0, 'ladr', address, 0, 0);
+                    }
+                    DAT_00C1DA08->Dump("Logging TitleParameters.");
+                    TelemetryManagerImpl *telemetry = static_cast<TelemetryManagerImpl *>(DAT_00C1D9E4->managers[7]);
+                    if (telemetry)
+                        telemetry->FUN_00423840();
+                }
+            }
+            if (result != 0)
+                FUN_00434FD0();
+        }
+    }
+    FeslUnknown_0041CB10::GetInstance()->vf1C(result);
+    return result;
+}
 } // namespace Fesl

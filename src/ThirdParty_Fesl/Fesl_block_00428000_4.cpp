@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
+#include "Fesl/TitleParametersImpl.h"
+#include "Fesl/ConnectionManagerImpl.h"
 #include <stdio.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -10,7 +13,6 @@
 #include "Fesl/RankingService.h"
 
 extern const char *DAT_00BF1AFC;
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 // Allocates and initializes a 12-byte FESL object.
 
@@ -48,8 +50,6 @@ struct FeslConfig
     virtual void f24();
     virtual int f28();
 };
-extern FeslManager *DAT_00C1DA08;
-extern FeslObject *DAT_00C1DA20;
 extern int DAT_00AE199C, DAT_00AE1A8C, DAT_00AE1C14, DAT_00AE1C48, DAT_00AE1C50;
 struct FeslRegistry
 {
@@ -99,7 +99,6 @@ struct Logger
     virtual void Print(const char *);
     virtual void Log(int, const char *, ...);
 };
-extern Logger *DAT_00C1D9E8;
 extern const char DAT_00AE4158[];
 struct Flags
 {
@@ -135,7 +134,7 @@ FeslObject *FeslObject::FUN_00428A90(FeslRegistry *registry)
     ((volatile int *)p)[4] = 1;
     ((int *)p)[5] = 0;
     ((int *)p)[6] = 0;
-    FeslConfig *config = (FeslConfig *)DAT_00C1DA08->f14();
+    FeslConfig *config = (FeslConfig *)reinterpret_cast<FeslManager *>(DAT_00C1DA08)->f14();
     int size = config->f28();
     p[3] = DirtySDK::TelemApiCreate(size, 1);
     for (int i = 0; i < 16; ++i)
@@ -146,7 +145,7 @@ FeslObject *FeslObject::FUN_00428A90(FeslRegistry *registry)
             break;
         }
     }
-    DAT_00C1DA20->FUN_004362B0((int)(p + 2));
+    reinterpret_cast<FeslObject *>(DAT_00C1DA20)->FUN_004362B0((int)(p + 2));
     return self;
 }
 

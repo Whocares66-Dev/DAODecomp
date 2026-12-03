@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/AchievementManagerListener.h"
 #include "Fesl/TxnPacket.h"
 #include <stdio.h>
 extern const char *DAT_00BF1ACC;
@@ -197,9 +200,7 @@ struct Global
     virtual void v14();
     virtual Manager *v15();
 };
-extern Global *DAT_00C1D9E4;
 
-void FUN_004320B0();
 struct FeslHandler
 {
     virtual void v0();
@@ -239,17 +240,17 @@ void FeslHandler::FUN_00439160(Fesl::TxnPacket *owner, int unused)
                 head->prev = node;
             } while (flag.FUN_00426790(&record));
         }
-        Manager *manager = DAT_00C1D9E4->v15();
+        Manager *manager = reinterpret_cast<Global *>(DAT_00C1D9E4)->v15();
         result = manager->FUN_00437650(0);
     }
     else
     {
         int code = owner->GetStatus();
-        Manager *manager = DAT_00C1D9E4->v15();
+        Manager *manager = reinterpret_cast<Global *>(DAT_00C1D9E4)->v15();
         result = manager->FUN_00437650(code);
     }
-    Manager *manager = DAT_00C1D9E4->v15();
-    manager->container.FUN_00437E20(FUN_004320B0, (int)this, result);
+    Manager *manager = reinterpret_cast<Global *>(DAT_00C1D9E4)->v15();
+    manager->container.FUN_00437E20(Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf1C), (int)this, result);
 }
 
 const char *DAT_00BF1ACC;

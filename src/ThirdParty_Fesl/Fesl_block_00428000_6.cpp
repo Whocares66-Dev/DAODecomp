@@ -1,9 +1,14 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/AchievementService.h"
 #include "Fesl/TxnPacket.h"
+extern const char *DAT_00bf14d8;
+extern const char *DAT_00bf152c;
+extern const char *DAT_00bf15bc;
+extern const char *DAT_00bf1580;
 
 struct Entry
 {
@@ -24,8 +29,6 @@ struct Context
     char pad[0xd4];
     Object *unkD4;
 };
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-extern Context *DAT_00C1D9E4;
 static __forceinline Object *Make(Context *context)
 {
     void *p;
@@ -42,14 +45,9 @@ static __forceinline Object *Make(Context *context)
 extern const char *DAT_00bf14a8;
 // Builds an account request with credentials and a MAC address.
 
-extern char *DAT_00BF14D8;
-
 // Starts a "TXN" transaction on the object: stamps the tag and calls the
 // initializer.
 
-extern char *DAT_00BF152C;
-
-extern char *DAT_00BF1580;
 typedef struct
 {
     int unk0[6];
@@ -62,8 +60,6 @@ typedef struct
 
 extern const char *DAT_00bf15b0;
 // Initializes a request with screen-name search parameters.
-
-extern char *DAT_00BF15BC;
 
 extern const char DAT_00AE1A84[];
 
@@ -107,10 +103,10 @@ class FeslUnknown_0042B840 : public FeslBase1_0042B840, public FeslBase2_0042B84
 // FUNCTION: 0x00429B90
 void FUN_00429B90()
 {
-    Context *context = DAT_00C1D9E4;
+    Context *context = reinterpret_cast<Context *>(DAT_00C1D9E4);
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
-    DAT_00C1D9E4->unkD4 = Make(context);
+    reinterpret_cast<Context *>(DAT_00C1D9E4)->unkD4 = Make(context);
 }
 
 // From src/ThirdParty_Fesl/0x0042B840_FUN_0042B840.cpp
@@ -124,4 +120,3 @@ FeslUnknown_0042B840::FeslUnknown_0042B840()
 }
 
 } // namespace Fesl
-
