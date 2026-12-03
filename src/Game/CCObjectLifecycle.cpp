@@ -82,7 +82,7 @@ CCObject::CCObject(unsigned char objectType, int objectId)
     savedModelLodLevel = -1;
     interactive = 1;
     highlighted = 0;
-    unk42E = 0;
+    areaTargetHighlight = 0;
     mouseOver = 0;
     dragSelectHighlight = 0;
     registeredInWorld = 0;

@@ -524,9 +524,9 @@ void CCCreatureStats::ForScript_Engine_SetModalAbilityGUI(unsigned int id, int s
             if (text.size() != 0 && allow == 1)
             {
                 CommandParameterBlock cpb;
-                cpb.unk0 = 0x89;
-                cpb.unk4 = 1;
-                cpb.unk8 = 2;
+                cpb.animationId = 0x89;
+                cpb.playFlag = 1;
+                cpb.animationType = 2;
                 cpb.name = text;
                 creature->QueuePlayAnimation(&cpb, 1, 1, 0);
             }
@@ -541,9 +541,9 @@ void CCCreatureStats::ForScript_Engine_SetModalAbilityGUI(unsigned int id, int s
             if (text.size() != 0 && allow == 1)
             {
                 CommandParameterBlock cpb;
-                cpb.unk0 = 0x88;
-                cpb.unk4 = 1;
-                cpb.unk8 = (quiet == 0);
+                cpb.animationId = 0x88;
+                cpb.playFlag = 1;
+                cpb.animationType = (quiet == 0);
                 cpb.name = text;
                 creature->QueuePlayAnimation(&cpb, 1, 1, -1);
             }

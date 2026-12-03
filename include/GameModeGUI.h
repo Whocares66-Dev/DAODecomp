@@ -31,7 +31,7 @@ class GameModeGUI : public GameMode
     virtual void Leave(int arg);                                                      // override slot 7, 0x007188C0
     virtual void Update(float dt);                                                    // override slot 8, 0x00717FA0
     virtual bool IsFinished();                                                        // override slot 11, 0x00718730
-    virtual bool IsInterruptible();                                                    // override slot 12, 0x00718740
+    virtual bool IsInterruptible();                                                   // override slot 12, 0x00718740
     GameModeGUI(const GameModeGUI &other);                                            // 0x00718760
     GameModeGUI(GameModeController *controller, CameraRig *camera);                   // 0x00719080
     bool HandleMessage_AreaTransitionMessage(const ::AreaTransitionMessage &message); // 0x007180E0
@@ -51,7 +51,7 @@ class GameModeGUI : public GameMode
 
     SmartData::Attribute<bool> closeSceneCompletely; // +0x84 structs.csv
     bool wasPaused;                                  // +0x94
-    unsigned char unk95;                             // +0x95
+    unsigned char popFullScreensOnLeave;             // +0x95
     char pad_0096[0x2];                              // +0x96 nothing proves a field here
     int screen;                                      // +0x98
 
@@ -69,6 +69,6 @@ class GameModeGUI : public GameMode
 };
 typedef char GameModeGUI_off_closeSceneCompletely[offsetof(GameModeGUI, closeSceneCompletely) == 0x84 ? 1 : -1];
 typedef char GameModeGUI_off_wasPaused[offsetof(GameModeGUI, wasPaused) == 0x94 ? 1 : -1];
-typedef char GameModeGUI_off_unk95[offsetof(GameModeGUI, unk95) == 0x95 ? 1 : -1];
+typedef char GameModeGUI_off_popFullScreensOnLeave[offsetof(GameModeGUI, popFullScreensOnLeave) == 0x95 ? 1 : -1];
 typedef char GameModeGUI_off_screen[offsetof(GameModeGUI, screen) == 0x98 ? 1 : -1];
 typedef char GameModeGUI_size_check[sizeof(GameModeGUI) == 0x9C ? 1 : -1];

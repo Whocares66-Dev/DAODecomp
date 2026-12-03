@@ -19,8 +19,8 @@ class Task
         return 1;
     }
 
-    int unk4;
-    Task *unk8;
+    int queuePriority;
+    Task *statusTask;
     union {
         unsigned int index;
         int priority;
@@ -28,7 +28,7 @@ class Task
     int unk10[2];
 };
 
-// 0x004C4E10: the queue-key extractor (reads its argument's unk4, ignores its this).
+// 0x004C4E10: the queue-key extractor (reads its argument's queuePriority, ignores its this).
 struct TaskKeyOf
 {
     unsigned int operator()(const Task *task) const;

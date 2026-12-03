@@ -161,7 +161,7 @@ void TutorialControl::ForScript_SetTrainingMode(int mode)
         {
             GUI::GUIPartyPicker *window = static_cast<GUI::GUIPartyPicker *>(g_clientExoApp->guiSystem->Scene(0x1b));
             if (window)
-                window->unkC0 = 0;
+                window->wasPaused = 0;
         }
     }
     g_clientExoApp->saveLoadProxy->PublishSavingEnabled();

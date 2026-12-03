@@ -38,6 +38,6 @@ void *GUI::DialogBoxClosedMessage::Create()
 void GUI::StartDraggingMessage::Read(void *stream)
 {
     Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
-    input->ReadFloat(&unk4);
-    input->ReadFloat(&unk8);
+    input->ReadFloat(&x);
+    input->ReadFloat(&y);
 }

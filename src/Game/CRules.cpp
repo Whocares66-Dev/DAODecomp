@@ -13,9 +13,9 @@ void operator delete(void *p) throw();
 // FUNCTION: 0x00A2CB60
 void CRules::PurgeUnused()
 {
-    if (unk8)
+    if (placeableStateTableCache)
     {
-        unk8->PurgeUnused();
+        placeableStateTableCache->PurgeUnused();
     }
 }
 
@@ -30,12 +30,12 @@ CRules::~CRules()
         ::operator delete(store);
         gdaStore = 0;
     }
-    PlaceableStateTableCache *cache = unk8;
+    PlaceableStateTableCache *cache = placeableStateTableCache;
     if (cache)
     {
         cache->~PlaceableStateTableCache();
         ::operator delete(cache);
-        unk8 = 0;
+        placeableStateTableCache = 0;
     }
 }
 
@@ -140,7 +140,7 @@ PooledList::~PooledList()
 CRules::CRules()
 {
     gdaStore = 0;
-    unk8 = new PlaceableStateTableCache();
+    placeableStateTableCache = new PlaceableStateTableCache();
 }
 
 // FUNCTION: 0x00A2CE70

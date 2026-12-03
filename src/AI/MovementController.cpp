@@ -267,7 +267,7 @@ MovementController::MovementController()
     slopeFactor = 1.0f;
     state = 0;
     driven = false;
-    unkF5 = false;
+    suppressRun = false;
     speedOffset = 0.0f;
     unkF6 = false;
     speed = 0.0f;

@@ -355,12 +355,11 @@ void __cdecl SoftwareResample(void *dst, int dstWidth, int dstHeight, int dstPit
 #include "GUI/TournamentScoreboardEntry.h"
 
 // FUNCTION: 0x0072B750
-GUI::TournamentScoreboardEntry::TournamentScoreboardEntry()
-    : field58(ECBase::ECString()), field80(false), field90(false)
+GUI::TournamentScoreboardEntry::TournamentScoreboardEntry() : name(ECBase::ECString()), defeated(false), isPlayer(false)
 {
-    AddNamedMember(L"Name", &field58);
-    AddNamedMember(L"Defeated", &field80);
-    AddNamedMember(L"IsPlayer", &field90);
+    AddNamedMember(L"Name", &name);
+    AddNamedMember(L"Defeated", &defeated);
+    AddNamedMember(L"IsPlayer", &isPlayer);
 }
 
 // From src/GUI/0x007B2DF0_Online_UploadCharacterInfo.cpp

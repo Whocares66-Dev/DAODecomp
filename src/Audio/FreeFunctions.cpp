@@ -260,7 +260,7 @@ void SoundManager::TestOcclusion(SoundEventInstance *instance, bool atStart)
     if (atStart)
     {
         instance->GetPosition(&a);
-        if (instance->unk1C & 1)
+        if (instance->headRelative & 1)
         {
             dist = Vector3::Magnitude(reinterpret_cast<const Vector3 &>(a));
         }

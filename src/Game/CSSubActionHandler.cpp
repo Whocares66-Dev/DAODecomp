@@ -1983,7 +1983,7 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
                 snap.velocity.z = 0.0f;
                 snap.area = 0;
                 snap.target = 0;
-                snap.delta = obj->objectTimer->unk8;
+                snap.delta = obj->objectTimer->deltaMilliseconds;
                 snap.area = obj->GetArea();
                 snap.position.v = obj->position.v;
                 snap.orientation.v = obj->orientation.v;
@@ -3684,7 +3684,7 @@ int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
                 if ((unsigned char)target->InMeleeReach(creature, &spot))
                     return 1;
             }
-            int timer = data->GetInteger(3) - creature->objectTimer->unk8;
+            int timer = data->GetInteger(3) - creature->objectTimer->deltaMilliseconds;
             if (timer < 0)
             {
                 refresh = true;
@@ -4353,7 +4353,8 @@ static __forceinline void StartMoving(MovementController &controller, CCCreature
     controller.driven = false;
     bool run = false;
     bool walking = data->GetFlag(1) != 0;
-    if ((walking || HasCombatState(creature->combatData->combatState)) && !controller.unkF5 && path->IsLongPath(2.0f))
+    if ((walking || HasCombatState(creature->combatData->combatState)) && !controller.suppressRun &&
+        path->IsLongPath(2.0f))
         run = true;
     controller.SetMoving(run);
 }
@@ -4462,7 +4463,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *__restrict creature, CDataArrays 
         int result = 0;
         UpdateApproach(creature, data, vectors.goal, approachTarget);
         __declspec(align(16)) MoveUpdateFrame frame;
-        frame.dtMs = Timer(*creature).unk8;
+        frame.dtMs = Timer(*creature).deltaMilliseconds;
         CCArea *frameArea = creature->GetArea();
         CClientExoApp *app = g_clientExoApp;
         frame.area = frameArea;
@@ -4542,7 +4543,7 @@ int CSSubActionHandler::MoveUpdate(CCCreature *__restrict creature, CDataArrays 
                 {
                     if (standing == 1 && creature->aiLevel > 1)
                     {
-                        int dt = creature->objectTimer->unk8;
+                        int dt = creature->objectTimer->deltaMilliseconds;
                         if (dt < 300)
                         {
                             int elapsed = data->GetInteger(1) + dt;

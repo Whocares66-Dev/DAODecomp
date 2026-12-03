@@ -183,7 +183,7 @@ int ScriptCommand::GETMAXLEVEL(int, int)
     int level = 0;
     CCParty *party = g_clientExoApp->GetParty();
     if (party != 0)
-        level = party->unkC4;
+        level = party->maxLevel;
     int r = g_pVirtualMachine->StackPushInteger(level);
     return (r != 0) ? 0 : -639;
 }

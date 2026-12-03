@@ -463,7 +463,7 @@ void ChunkTile::ChooseDetail(void *pos, void *layout)
     }
     if (mgrLayout->f580 != 0 && detailIndex == 1)
     {
-        const Math::Vector4f &t = mgrLayout->field570;
+        const Math::Vector4f &t = mgrLayout->lodPosition;
         V4 a;
         a.x = t.x;
         a.y = t.y;

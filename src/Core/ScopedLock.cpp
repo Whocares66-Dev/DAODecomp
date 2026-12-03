@@ -64,8 +64,8 @@ bool Multithreading::ScopedLock::Unlock()
 // FUNCTION: 0x004C4DA0
 Multithreading::Task::Task(int kind)
 {
-    unk4 = 100;
-    unk8 = 0;
+    queuePriority = 100;
+    statusTask = 0;
     priority = kind;
     unk10[0] = ECMemory::GetCurrentPoolId();
     unk10[1] = GetMaxInt();

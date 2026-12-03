@@ -328,7 +328,7 @@ void UnselectPartyMemberMessage::InitType()
 // FUNCTION: 0x00765630
 void UnselectPartyMemberMessage::Read(void *stream)
 {
-    ((MessageStream *)stream)->ReadField(&field4);
+    ((MessageStream *)stream)->ReadField(&slot);
 }
 
 // From src/Messaging/0x00765650_ClearPartyPickerMessage_GetType.cpp
@@ -875,7 +875,7 @@ bool GameModePartyPicker::HandleMessage_UnselectPartyMemberMessage(const ::Unsel
         for (unsigned int i = 0; i < entries.size(); ++i)
         {
             StageEntry &entry = GetStageEntry(entries, i);
-            if (FieldValue(entry.slot) == message.field4 && !FieldValue(entry.isLeader) && FieldValue(entry.state) == 1)
+            if (FieldValue(entry.slot) == message.slot && !FieldValue(entry.isLeader) && FieldValue(entry.state) == 1)
             {
                 DeselectEntry(&entry);
                 return true;
@@ -895,7 +895,7 @@ bool GameModePartyPicker::HandleMessage_ClearPartyPickerMessage(void *msg)
     {
         {
             UnselectPartyMemberMessage m;
-            m.field4 = i;
+            m.slot = i;
             HandleMessage_UnselectPartyMemberMessage(m);
         }
         i = i + 1;
@@ -1694,7 +1694,7 @@ void GameModePartyPicker::Update(float dt)
     if (showing)
     {
         phaseTimer += dt;
-        if (!fade || (fade->behaviourMask & 1) || fade->unkC0 || !(phaseTimer < s_idleSeconds))
+        if (!fade || (fade->behaviourMask & 1) || fade->fadeComplete || !(phaseTimer < s_idleSeconds))
         {
             CCModule *module = g_clientExoApp->GetModule();
             unsigned id = module->CGameObject_data.Get();
@@ -1717,7 +1717,7 @@ void GameModePartyPicker::Update(float dt)
     else if (leaving)
     {
         phaseTimer += dt;
-        if (!fade || (fade->behaviourMask & 1) || fade->unkC0 || !(phaseTimer < s_idleSeconds))
+        if (!fade || (fade->behaviourMask & 1) || fade->fadeComplete || !(phaseTimer < s_idleSeconds))
         {
             g_clientExoApp->guiSystem->CloseScene(0x1b);
             leaving = false;
@@ -1765,9 +1765,7 @@ void GameModePartyPicker::Update(float dt)
         VfxManager::Get()->Update(dt, false);
         UpdateInputContext();
         CCModule *module = g_clientExoApp->GetModule();
-        typedef int (CCArea::*AreaUpdateFloatFn)(float);
-        (module->overrideArea->*reinterpret_cast<AreaUpdateFloatFn>(
-                                    static_cast<int (CCArea::*)(int)>(&CCArea::Update)))(dt);
+        module->overrideArea->Update(dt);
     }
 }
 

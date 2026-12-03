@@ -8,11 +8,11 @@ class GoToItemMessage : public Messages::Message
   public:
     GoToItemMessage() : Messages::Message()
     {
-        field4 = 0;
+        itemId = 0;
     }
     GoToItemMessage(const GoToItemMessage &other) : Messages::Message(other)
     {
-        field4 = other.field4;
+        itemId = other.itemId;
     }
     virtual void *GetName();
     virtual void *GetType();
@@ -24,7 +24,7 @@ class GoToItemMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int field4;
+    int itemId;
     static void *Create();
 };
 } // namespace GUI

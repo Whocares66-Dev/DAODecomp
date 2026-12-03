@@ -107,7 +107,7 @@ bool GameModePregame::AcceptData(void *data)
         return false;
     }
     popup = request->popup;
-    field84 = request->unk4;
+    initialSceneId = request->unk4;
     return true;
 }
 
@@ -150,9 +150,9 @@ void GameModePregame::Enter()
         {
             gui->ShowPopup(popup);
         }
-        if (field84 != -1)
+        if (initialSceneId != -1)
         {
-            gui->ShowAndPushScene(field84);
+            gui->ShowAndPushScene(initialSceneId);
         }
     }
 
@@ -269,8 +269,8 @@ Messages::ClassInfo *GameModePregame::GetClassInfo()
 
 // FUNCTION: 0x0064D450
 GameModePregame::GameModePregame(const GameModePregame &other)
-    : GameMode(other), field84(other.field84), popup(other.popup), member8C(other.member8C), member9C(other.member9C),
-      memberB8(other.memberB8)
+    : GameMode(other), initialSceneId(other.initialSceneId), popup(other.popup), member8C(other.member8C),
+      member9C(other.member9C), memberB8(other.memberB8)
 {
 }
 

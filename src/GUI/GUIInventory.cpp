@@ -353,7 +353,7 @@ void GUI::GUIInventory::Close()
         }
     }
     attr22C.Set(false);
-    field1F4 = 0;
+    activeFilterKey = 0;
     ClearTokenObject(L"Container");
 }
 
@@ -400,7 +400,7 @@ bool GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage(const S
         if (g_clientExoApp->GetParty() != 0)
         {
             CCCreature *creature = GetHeroCreature(g_clientExoApp);
-            if (paperdoll != 0 && unk1F8 != 0 && g_clientExoApp->GetParty()->heroEquipmentChanged != 0 &&
+            if (paperdoll != 0 && heroSelected != 0 && g_clientExoApp->GetParty()->heroEquipmentChanged != 0 &&
                 g_onlineFeatures.isLoggedIn)
             {
                 paperdoll->UpdateCharacterPortrait();
@@ -408,9 +408,9 @@ bool GUI::GUIInventory::HandleMessage_SelectedGUICharacterChangedMessage(const S
                     creature->portraitRenderer->SavePortraitImage(0);
                 g_clientExoApp->GetParty()->heroEquipmentChanged = 0;
             }
-            unk1F8 = 0;
+            heroSelected = 0;
             if (system != 0 && creature != 0 && creature->CGameObject_data.Get() == system->selectedChar.Get())
-                unk1F8 = 1;
+                heroSelected = 1;
         }
         if (system != 0)
         {
@@ -429,8 +429,8 @@ bool GUI::GUIInventory::HandleMessage_SetItemListFilterMessage(const SetItemList
         (*attr1FC.GetValueAddress())->SetFilterByKey(message.unk4);
         attr1FC.NotifyObservers();
     }
-    if (EclipseGame::Get() != 0 && field1F4 != message.unk4)
-        field1F4 = message.unk4;
+    if (EclipseGame::Get() != 0 && activeFilterKey != message.unk4)
+        activeFilterKey = message.unk4;
     return true;
 }
 
@@ -658,8 +658,9 @@ int GUI::GUIInventory::RegisterClass()
 // FUNCTION: 0x007327C0
 GUI::GUIInventory::GUIInventory(const GUIInventory &other)
     : GUIScene(other), paperdoll(other.paperdoll), n0C4(other.n0C4), n110(other.n110), n15C(other.n15C),
-      n1A8(other.n1A8), field1F4(other.field1F4), unk1F8(other.unk1F8), attr1FC(other.attr1FC), attr20C(other.attr20C),
-      attr21C(other.attr21C), attr22C(other.attr22C), attr23C(other.attr23C), attr24C(other.attr24C)
+      n1A8(other.n1A8), activeFilterKey(other.activeFilterKey), heroSelected(other.heroSelected),
+      attr1FC(other.attr1FC), attr20C(other.attr20C), attr21C(other.attr21C), attr22C(other.attr22C),
+      attr23C(other.attr23C), attr24C(other.attr24C)
 {
 }
 
@@ -681,8 +682,8 @@ GUI::GUIInventory::GUIInventory()
       n0C4(TokenPathArg(L"Party.Backpack"), new PartyBackpackChangedMessage, this),
       n110(TokenPathArg(L"Party.PlotItems"), new PartyPlotItemsChangedMessage, this),
       n15C(TokenPathArg(L"Container.Inventory"), new ContainerChangedMessage, this),
-      n1A8(TokenPathArg(L"GUI.SelectedChar"), new SelectedGUICharacterChangedMessage, this), field1F4(0), attr1FC(0),
-      attr20C(0), attr21C(0), attr22C(false), attr23C(false), attr24C(false)
+      n1A8(TokenPathArg(L"GUI.SelectedChar"), new SelectedGUICharacterChangedMessage, this), activeFilterKey(0),
+      attr1FC(0), attr20C(0), attr21C(0), attr22C(false), attr23C(false), attr24C(false)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"GUIInventory", this);
     AddNamedMember(L"PartyBackpackView", &attr1FC);
@@ -699,6 +700,5 @@ GUI::GUIInventory::GUIInventory()
     MessageFactoryRegistry::Get()->RegisterText<SetItemListFilterMessage>(L"SetItemListFilterMessage");
     MessageFactoryRegistry::Get()->RegisterText<ClearNewlyAcquiredFlagMessage>(L"ClearNewlyAcquiredFlagMessage");
     MessageFactoryRegistry::Get()->RegisterText<SetBackpackSortMessage>(L"SetBackpackSortMessage");
-    unk1F8 = 0;
+    heroSelected = 0;
 }
-

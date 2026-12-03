@@ -263,7 +263,7 @@ void CCAreaOfEffectObject::Update()
     this->objectTimer->Update();
     if (this->durationType == 2)
     {
-        unsigned int r = this->objectTimer->unk8;
+        unsigned int r = this->objectTimer->deltaMilliseconds;
         if (this->durationMs <= r)
         {
             ForScript_DestroyObject(0);
@@ -767,11 +767,8 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
                     if (from)
                     {
                         sum.v = _mm_add_ps(creature->position.v, destination.v);
-                        typedef Math::Vector4f *(*NearestPointOutFn)(Math::Vector4f *, const Math::Vector4f *,
-                                                                     const Math::Vector4f *, const Math::Vector4f *);
-                        const Math::Vector4f *nearest = reinterpret_cast<NearestPointOutFn>(
-                            static_cast<Vector3f (*)(const Vector3f *, const Vector3f *, const Vector3f *)>(
-                                &Geometry::NearestPointOnSegment))(&nearestStorage, &destination, from, &sum);
+                        const Math::Vector4f *nearest =
+                            Geometry::NearestPointOnSegment(&nearestStorage, &destination, from, &sum);
                         saved.v = creature->position.v;
                         __m128 point = nearest->v;
                         segmentOffset.v = _mm_sub_ps(saved.v, point);

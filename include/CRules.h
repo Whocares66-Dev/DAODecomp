@@ -36,7 +36,7 @@ class CRules
     int FindRow(unsigned int tableId, unsigned int key);
     static float GetGlobalFloat(unsigned int row, unsigned int columnHash, float defaultValue);
     CRules();
-    GdaStore *gdaStore;             // +0x4 own, 60 files; also: int unk4 (own, 1 files), ?
-                                    // gdaStore (used, 1 files)
-    PlaceableStateTableCache *unk8; // +0x8 own, 5 files
+    GdaStore *gdaStore;                                 // +0x4 own, 60 files; also: int unk4 (own, 1 files), ?
+                                                        // gdaStore (used, 1 files)
+    PlaceableStateTableCache *placeableStateTableCache; // +0x8 own, 5 files
 };

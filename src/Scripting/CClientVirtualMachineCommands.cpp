@@ -539,7 +539,7 @@ extern const bool DAT_00AF1110;
 
 static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
 {
-    table->unk1C = DAT_00AF1110;
+    table->tlkFlag = DAT_00AF1110;
     table->GetString(id, out, 0);
 }
 

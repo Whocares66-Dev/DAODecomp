@@ -106,7 +106,7 @@ class SoundEventInstance
     float maxDistance;                                    // +0x10
     int maxPlaybacks;                                     // +0x14
     int is3D;                                             // +0x18
-    int unk1C;                                            // +0x1C
+    int headRelative;                                     // +0x1C
     int timeParamIndex;                                   // +0x20
     float occlusionDirectWanted;                          // +0x24
     float occlusionReverbWanted;                          // +0x28

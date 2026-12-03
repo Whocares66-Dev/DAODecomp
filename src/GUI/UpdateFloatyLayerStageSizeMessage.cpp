@@ -40,8 +40,8 @@ void GUI::UpdateFloatyLayerStageSizeMessage::InitType()
 // FUNCTION: 0x00609010
 void GUI::UpdateFloatyLayerStageSizeMessage::Read(void *ar)
 {
-    ((Messages::DataStream *)ar)->ReadInt32(&unk4);
-    ((Messages::DataStream *)ar)->ReadInt32(&unk8);
+    ((Messages::DataStream *)ar)->ReadInt32(&width);
+    ((Messages::DataStream *)ar)->ReadInt32(&height);
 }
 
 // From src/GUI/0x00609040_GUI_UpdateFloatyLayerStageSizeMessage_GetName.cpp

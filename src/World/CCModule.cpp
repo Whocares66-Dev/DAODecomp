@@ -923,7 +923,7 @@ void CCModule::OpenCampaignCif(const ECBase::ECString &name)
 // From src/World/0x00604410_CCModule_CCModule.cpp
 // FUNCTION: 0x00604410
 CCModule::CCModule(ECBase::ECString n)
-    : CGameObject(DAT_00B593FA, -1), CResIFO(reinterpret_cast<ResRef *>(&CResRef("CAMPAIGN"))), unk174(false),
+    : CGameObject(DAT_00B593FA, -1), CResIFO(reinterpret_cast<ResRef *>(&CResRef("CAMPAIGN"))), hasCampaignCif(false),
       eventListeners(0), tagIndex(0), extraEventScriptNames(0), unk278(0), areaMap(-1), addInAreaMaps(0),
       unk30C(0, 0, 0), areaListReader(0, 0, 0, 0), unk32C(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
       journal(0), armyControl(0), field_0x498(0)
@@ -1243,7 +1243,7 @@ int CCModule::Load()
     unsigned char resourceLoaded = Resources::WaitLoaded(&res);
     if (resourceLoaded == 1)
     {
-        unk174 = resourceLoaded != 0;
+        hasCampaignCif = resourceLoaded != 0;
         unsigned int index = 0;
         while (index < cifs.InlineSize())
         {
@@ -1259,7 +1259,7 @@ int CCModule::Load()
     vf68();
     ECBase::ECString::Format(&formattedName, L"(%u)%ls", CGameObject_data.Get(), name.c_str());
     vf70(formattedName.c_str());
-    if (unk174)
+    if (hasCampaignCif)
     {
         LoadCampaignCif();
     }

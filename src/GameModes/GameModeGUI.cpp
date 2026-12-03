@@ -228,7 +228,7 @@ bool GameModeGUI::IsInterruptible()
 GameModeGUI::GameModeGUI(const GameModeGUI &other) : GameMode(other), closeSceneCompletely(other.closeSceneCompletely)
 {
     wasPaused = other.wasPaused;
-    unk95 = other.unk95;
+    popFullScreensOnLeave = other.popFullScreensOnLeave;
     screen = other.screen;
 }
 
@@ -236,7 +236,7 @@ GameModeGUI::GameModeGUI(const GameModeGUI &other) : GameMode(other), closeScene
 void GameModeGUI::Enter()
 {
     closeSceneCompletely.Set(false);
-    unk95 = 1;
+    popFullScreensOnLeave = 1;
     GameMode::Enter();
     ActivateInputMode(0, L"GameModeGUI");
     wasPaused = g_clientExoApp->pausedFlag.Get();
@@ -253,7 +253,7 @@ void GameModeGUI::Enter()
 void GameModeGUI::Leave(int arg)
 {
     DeactivateInputMode(0, L"GameModeGUI");
-    if (unk95)
+    if (popFullScreensOnLeave)
     {
         g_clientExoApp->guiSystem->PopAllFullScreens();
     }
@@ -507,7 +507,7 @@ GameModeGUI::GameModeGUI(GameModeController *controller, CameraRig *camera)
     : GameMode(reinterpret_cast<int>(controller), camera), closeSceneCompletely(false)
 {
     wasPaused = false;
-    unk95 = 1;
+    popFullScreensOnLeave = 1;
     screen = -1;
     modeNumber = 3;
 

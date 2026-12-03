@@ -56,14 +56,14 @@ GUI::GoToJournalPRCTabMessage::GoToJournalPRCTabMessage(const GoToJournalPRCTabM
 // FUNCTION: 0x00605B30
 GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage()
 {
-    unk20 = 0;
+    followerId = 0;
 }
 
 // FUNCTION: 0x00605B90
 GUI::GoToGuiWithFollowerMessage::GoToGuiWithFollowerMessage(const GoToGuiWithFollowerMessage &other)
     : Messages::Message(other), name(other.name)
 {
-    unk20 = other.unk20;
+    followerId = other.followerId;
 }
 
 // the exe folds this body with Messages::Message::Read_WString_UInt (0x00775D50)
@@ -73,5 +73,5 @@ void GUI::GoToGuiWithFollowerMessage::Read(void *stream)
 {
     Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
     input->ReadString(&name);
-    input->ReadUInt32(reinterpret_cast<unsigned int *>(&unk20));
+    input->ReadUInt32(reinterpret_cast<unsigned int *>(&followerId));
 }

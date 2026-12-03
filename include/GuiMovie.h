@@ -163,7 +163,7 @@ class GuiMovie
                                  // (0x00AE01F0) by 0x004C2480 at 0x0051A16C;
                                  //        GuiFSCommand::SetCursor 0x0051C466 assigns it
                                  //        (0x004C2AB0)
-    unsigned char unk100;        // +0x100: mov byte [esi+0x100],bl (0) at 0x0051A17A;
+    unsigned char sceneFlagBF;   // +0x100: mov byte [esi+0x100],bl (0) at 0x0051A17A;
                                  // GUISystem::OpenScreen 0x00523C5B stores its scene's +0xBF byte
     bool outroStarted;           // +0x101: byte 0 at 0x0051A180; PlayOutro 0x00511A34 sets
                                  // 1; Step tests it (0x0051AE72)
@@ -191,6 +191,6 @@ typedef char GuiMovie_off_pendingTokenValues[offsetof(GuiMovie, pendingTokenValu
 typedef char GuiMovie_off_tokenObserverAddBatch[offsetof(GuiMovie, tokenObserverAddBatch) == 0xC4 ? 1 : -1];
 typedef char GuiMovie_off_tokenObserverRemoveIds[offsetof(GuiMovie, tokenObserverRemoveIds) == 0xD4 ? 1 : -1];
 typedef char GuiMovie_off_cursorName[offsetof(GuiMovie, cursorName) == 0xE4 ? 1 : -1];
-typedef char GuiMovie_off_unk100[offsetof(GuiMovie, unk100) == 0x100 ? 1 : -1];
+typedef char GuiMovie_off_sceneFlagBF[offsetof(GuiMovie, sceneFlagBF) == 0x100 ? 1 : -1];
 typedef char GuiMovie_off_outroStarted[offsetof(GuiMovie, outroStarted) == 0x101 ? 1 : -1];
 typedef char GuiMovie_off_manualFrameAdvanceCount[offsetof(GuiMovie, manualFrameAdvanceCount) == 0x104 ? 1 : -1];

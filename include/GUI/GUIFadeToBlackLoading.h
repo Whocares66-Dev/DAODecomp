@@ -26,12 +26,12 @@ class GUIFadeToBlackLoading : public GUI::GUIScene
     GUIFadeToBlackLoading();                     // 0x00728ED0
     GUIFadeToBlackLoading(const GUIFadeToBlackLoading &other) : GUIScene(other)
     {
-        unkC0 = other.unkC0;
+        fadeComplete = other.fadeComplete;
     }
     bool HandleMessage_FadeCompleteMessage(const ::FadeCompleteMessage &message); // 0x007281B0
     void RegisterHandler_FadeCompleteMessage();                                   // 0x007287C0
 
-    bool unkC0;         // +0xC0
+    bool fadeComplete;  // +0xC0
     char pad_00C1[0x3]; // +0xC1 to the end, nothing proves a field
 
     // Overloads the handler templates are named by
@@ -41,6 +41,7 @@ class GUIFadeToBlackLoading : public GUI::GUIScene
     bool HandleMessage(const ::FadeCompleteMessage &message);
 };
 } // namespace GUI
-typedef char GUI__GUIFadeToBlackLoading_off_unkC0[offsetof(GUI::GUIFadeToBlackLoading, unkC0) == 0xC0 ? 1 : -1];
+typedef char
+    GUI__GUIFadeToBlackLoading_off_fadeComplete[offsetof(GUI::GUIFadeToBlackLoading, fadeComplete) == 0xC0 ? 1 : -1];
 typedef char GUI__GUIFadeToBlackLoading_size[sizeof(GUI::GUIFadeToBlackLoading) == 0xC4 ? 1 : -1];
 typedef char GUIFadeToBlackLoading_size_check[sizeof(GUI::GUIFadeToBlackLoading) == 0xC4 ? 1 : -1];

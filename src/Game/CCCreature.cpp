@@ -1629,7 +1629,7 @@ void CCCreature::SetSoundMaterials(bool keepFootstepAndSize)
         field950 = name1.Trim(L" \t").ToLowerAscii().Crc32();
         ECBase::ECString name2("Unknown");
         g_rules->GetString(2, appearanceType, 0xc7cb6561, &name2);
-        field934 = name2.Trim(L" \t").ToLowerAscii().Crc32();
+        movementSoundMaterial = name2.Trim(L" \t").ToLowerAscii().Crc32();
     }
     mainHandSoundMaterial = -1;
     offHandSoundMaterial = -1;
@@ -2494,7 +2494,7 @@ void CCCreature::CheckRoamDistance()
             }
             roamCheckTimer = 0;
         }
-        roamCheckTimer = roamCheckTimer + objectTimer->unk8;
+        roamCheckTimer = roamCheckTimer + objectTimer->deltaMilliseconds;
     }
 }
 
@@ -3516,7 +3516,7 @@ void CCCreature::UpdateVegetationSound(const float *position)
                     if (table != 0)
                     {
                         ECBase::ECString s;
-                        bool ok = table->GetStringByRowId(rowId, field934, &s);
+                        bool ok = table->GetStringByRowId(rowId, movementSoundMaterial, &s);
                         if (ok)
                         {
                             SoundManager::Get()->PlayOneShot(&s, &pos, false, 0);
@@ -3647,7 +3647,7 @@ void CCCreature::ResetTwitchCountdown(int initial)
 bool CCCreature::MakeBodyfallSoundKey(unsigned int *key)
 {
     key[0] = 1;
-    key[1] = field934;
+    key[1] = movementSoundMaterial;
     key[2] = GetSurfaceSoundRow();
     key[3] = bodySoundMaterial;
     return true;
@@ -5587,8 +5587,8 @@ bool CCCreature::PlayMissEvadeReaction(void *event, void *handRecord)
                     if (rand() % 2 == 0)
                         cid = 0xb0;
                     CommandParameterBlock block;
-                    block.unk0 = cid;
-                    block.unk4 = 1;
+                    block.animationId = cid;
+                    block.playFlag = 1;
                     c->QueuePlayAnimation(&block, 1, 0, 2);
                 }
             }
@@ -5734,7 +5734,7 @@ void CCCreature::UpdateThreatTable()
     if (combatData->combatState != 0)
     {
         float factor = CreatureProperties_GetFloat(&stats.Get()->properties, 0x28);
-        float t = (float)((float)(unsigned int)objectTimer->unk8 * 0.0010000000474974513);
+        float t = (float)((float)(unsigned int)objectTimer->deltaMilliseconds * 0.0010000000474974513);
         float amount = t * factor;
         combatData->threatTable.UpdateAndSort(amount, (const Vec4 *)&position);
     }
@@ -5763,7 +5763,7 @@ void CCCreature::UpdateIdleTwitch()
     }
 
     int *countdown = &idleTwitchCountdown;
-    int delta = objectTimer->unk8;
+    int delta = objectTimer->deltaMilliseconds;
     *countdown -= delta;
     if (*countdown > 0)
         return;
@@ -9306,9 +9306,9 @@ void CCCreature::SwitchModalAbilityOff(unsigned int abilityId)
         if (idle)
         {
             CommandParameterBlock block(1.0f);
-            block.unk8 = 2;
-            block.unk0 = 0x89;
-            block.unk4 = 1;
+            block.animationType = 2;
+            block.animationId = 0x89;
+            block.playFlag = 1;
             block.name = animationName;
             QueuePlayAnimation(&block, 1, 1, 0);
         }
@@ -11582,7 +11582,7 @@ void CCCreature::UpdatePerception()
     stealthCheckDue = false;
     if (stealthCheckCountdown > 0)
     {
-        stealthCheckCountdown -= objectTimer->unk8;
+        stealthCheckCountdown -= objectTimer->deltaMilliseconds;
     }
     if (stealthCheckCountdown <= 0)
     {

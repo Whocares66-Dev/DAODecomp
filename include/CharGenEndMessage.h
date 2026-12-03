@@ -7,13 +7,13 @@ class CharGenEndMessage : public Messages::GameMessage
     {
         creatureId = 0;
         isLevelUp = 0;
-        unkC = 0;
+        confirmed = 0;
     }
     CharGenEndMessage(const CharGenEndMessage &other) : Messages::GameMessage(other)
     {
         creatureId = other.creatureId;
         isLevelUp = other.isLevelUp;
-        unkC = other.unkC;
+        confirmed = other.confirmed;
     }
     static void *Create();
     virtual void *GetType();
@@ -29,7 +29,7 @@ class CharGenEndMessage : public Messages::GameMessage
     virtual void vf28(int);
     unsigned int creatureId;
     unsigned int isLevelUp;
-    int unkC;
+    int confirmed;
     static Messages::ClassInfo s_classInfo;
     struct GetType
     {

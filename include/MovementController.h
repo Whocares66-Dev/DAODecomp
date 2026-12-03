@@ -104,7 +104,7 @@ class MovementController
     char pad_EE[0xF0 - 0xEE];
     int state;             // +0xF0
     bool driven;           // +0xF4
-    bool unkF5;            // +0xF5
+    bool suppressRun;      // +0xF5
     bool unkF6;            // +0xF6
     bool aimAtStrikePoint; // +0xF7
     bool hasMoveTarget;    // +0xF8

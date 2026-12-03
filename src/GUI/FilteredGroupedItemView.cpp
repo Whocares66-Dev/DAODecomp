@@ -145,7 +145,7 @@ bool FilteredGroupedItemView::EntryOrder::operator()(Entry &a, Entry &b) const
 }
 
 // FUNCTION: 0x007F84A0
-FilteredGroupedItemView::Entry::Entry() : item(0xffffffff), groupSize(0), unk78(0)
+FilteredGroupedItemView::Entry::Entry() : item(0xffffffff), groupSize(0), abilityInstance(0)
 {
 }
 
@@ -163,11 +163,11 @@ FilteredGroupedItemView::MemberTable *FilteredGroupedItemView::GetEntry(unsigned
 
 // FUNCTION: 0x007F8640
 FilteredGroupedItemView::Entry::Entry(const Entry &other)
-    : item(other.item), groupSize(other.groupSize), unk78(other.unk78)
+    : item(other.item), groupSize(other.groupSize), abilityInstance(other.abilityInstance)
 {
     RegisterEntryMember(this, L"Item", &item);
     RegisterEntryMember(this, L"GroupSize", &groupSize);
-    RegisterEntryMember(this, L"AbilityInstance", &unk78);
+    RegisterEntryMember(this, L"AbilityInstance", &abilityInstance);
 }
 
 static __forceinline AbilityInstance *const &EmptyAbility(unsigned int &itemId)
@@ -179,11 +179,11 @@ static __forceinline AbilityInstance *const &EmptyAbility(unsigned int &itemId)
 
 // FUNCTION: 0x007F8800
 FilteredGroupedItemView::Entry::Entry(unsigned int item, int groupSize)
-    : item(item), groupSize(groupSize), unk78(EmptyAbility(item))
+    : item(item), groupSize(groupSize), abilityInstance(EmptyAbility(item))
 {
     RegisterEntryMember(this, L"Item", &this->item);
     RegisterEntryMember(this, L"GroupSize", &this->groupSize);
-    RegisterEntryMember(this, L"AbilityInstance", &unk78);
+    RegisterEntryMember(this, L"AbilityInstance", &abilityInstance);
 }
 
 // FUNCTION: 0x007F89C0
@@ -209,7 +209,7 @@ FilteredGroupedItemView::Entry &FilteredGroupedItemView::Entry::operator=(const 
     CallBaseNoOp(this, const_cast<Entry *>(&other));
     item = other.item;
     groupSize = other.groupSize;
-    unk78 = other.unk78;
+    abilityInstance = other.abilityInstance;
     return *this;
 }
 
@@ -314,14 +314,14 @@ void FilteredGroupedItemView::Refresh(ItemLocation *loc)
         if (stats)
         {
             SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> &destination =
-                entries[entries.InlineSize() - 1].unk78;
+                entries[entries.InlineSize() - 1].abilityInstance;
             int ability = item->abilityId.Get();
             destination.Set(static_cast<AbilityInstance *>(
                 stats->GetAbilityGuiInfo(ability, reinterpret_cast<int>(&item->tagText))));
         }
         else
         {
-            entries[entries.InlineSize() - 1].unk78.Set(0);
+            entries[entries.InlineSize() - 1].abilityInstance.Set(0);
         }
     }
     switch (loc->GetSortMode())

@@ -112,7 +112,7 @@ class CCModule : public CGameObject, public CResIFO
     // until a function proves them
     ArrivalPoint arrival; // +0xD0 (aligned to 16 after CResIFO ending at +0xCC)
     int unk170;           // +0x170 (CCModule::Load 0x0060584C)
-    bool unk174;          // +0x174 (CCArea::LoadLayout 0x0067F290)
+    bool hasCampaignCif;  // +0x174 (CCArea::LoadLayout 0x0067F290)
     unsigned char unk175[0x3];
     std::set<int> disabledEvents;                            // +0x178
     ECBase::ECDynArray<EventListenerEntry *> eventListeners; // +0x184

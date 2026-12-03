@@ -463,7 +463,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     int savedModelLodLevel;
     unsigned char interactive; // +0x42C: constructed 1
     unsigned char highlighted; // +0x42D
-    unsigned char unk42E;
+    unsigned char areaTargetHighlight;
     unsigned char mouseOver;
     unsigned char dragSelectHighlight;
     unsigned char registeredInWorld; // +0x431

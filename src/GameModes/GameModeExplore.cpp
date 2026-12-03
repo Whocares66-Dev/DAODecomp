@@ -4341,15 +4341,15 @@ void GameModeExplore::MarkAimedArea()
         CCObject *object = g_clientExoApp->GetObjectById(ids[i]);
         if (valid && object->objectType != DAT_00B593FC && IsInsideAimedArea(object, g_abilityTargeting))
         {
-            if (object->unk42E == 1)
+            if (object->areaTargetHighlight == 1)
                 continue;
-            object->unk42E = 1;
+            object->areaTargetHighlight = 1;
         }
         else
         {
-            if (!object->unk42E)
+            if (!object->areaTargetHighlight)
                 continue;
-            object->unk42E = 0;
+            object->areaTargetHighlight = 0;
         }
         object->UpdateGlow();
     }
@@ -4372,9 +4372,9 @@ void GameModeExplore::MarkAimedArea()
     {
         CCCreature *object = first[i].creature;
         if (object && IsInsideAimedArea(object, g_abilityTargeting) && object->interactive &&
-            object != g_clientExoApp->GetControlledCreature() && object->unk42E != 1)
+            object != g_clientExoApp->GetControlledCreature() && object->areaTargetHighlight != 1)
         {
-            object->unk42E = 1;
+            object->areaTargetHighlight = 1;
             object->UpdateGlow();
         }
     }

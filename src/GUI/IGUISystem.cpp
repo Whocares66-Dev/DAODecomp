@@ -24,7 +24,7 @@ extern CClientOptions *g_ClientOptions;
 
 static __forceinline bool LookupText(CTlkTable *table, unsigned id, unsigned char flag, ECBase::ECString *text)
 {
-    table->unk1C = flag;
+    table->tlkFlag = flag;
     return table->GetString(id, text, 0);
 }
 

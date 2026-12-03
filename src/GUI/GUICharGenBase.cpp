@@ -146,7 +146,7 @@ bool GUI::GUICharGenBase::HandleMessage(const CharGenEndMessage &message)
         }
         else
         {
-            if (message.creatureId == g_clientExoApp->GetParty()->GetHero() && message.unkC == 1)
+            if (message.creatureId == g_clientExoApp->GetParty()->GetHero() && message.confirmed == 1)
             {
                 SendTelemetry();
             }
@@ -157,7 +157,7 @@ bool GUI::GUICharGenBase::HandleMessage(const CharGenEndMessage &message)
         ev->SetObject(0, message.creatureId);
         ev->type = 0x3b;
         ev->SetInteger(0, message.isLevelUp);
-        ev->SetInteger(1, message.unkC);
+        ev->SetInteger(1, message.confirmed);
         g_clientExoApp->aiMaster->DeliverNow(attr, attr, 10, ev);
         if (g_clientExoApp != 0 && g_clientExoApp->saveGame != 0)
         {
@@ -168,7 +168,7 @@ bool GUI::GUICharGenBase::HandleMessage(const CharGenEndMessage &message)
                 if (cr != 0)
                 {
                     if (!cr->canLevelUp.Get() && message.creatureId == g_clientExoApp->GetParty()->GetHero() &&
-                        message.unkC == 1)
+                        message.confirmed == 1)
                     {
                         if (message.isLevelUp != 0)
                         {

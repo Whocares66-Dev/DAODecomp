@@ -100,8 +100,8 @@ int GUI::ComposeMorphTask::Execute(float unused)
     Graphics::IBaseObject *object = *model;
     g->AddObjectMorphTargets(object, ss.str(), &headPreset);
     morph = *(*model)->GetMorphSafePointer();
-    Multithreading::Task *task = unk8;
-    task->unk4 = 3;
+    Multithreading::Task *task = statusTask;
+    task->queuePriority = 3;
     done.Set();
     return 3;
 }

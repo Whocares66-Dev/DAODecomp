@@ -124,15 +124,15 @@ class ChunkManager : public IAreaLayout
     char pad_0544[0xC];                                // +0x544 nothing proves a field here
     Math::Vector4f streamPoint;                        // +0x550 structs.csv
     bool useViewers;                                   // +0x560 structs.csv
-    unsigned char f561;      // +0x561: copied from EclipseGame::f258 without a bool conversion
-    char pad_0562[0xE];      // +0x562 nothing proves a field here
-    Math::Vector4f field570; // +0x570
-    bool f580;               // +0x580 structs.csv
-    bool f581;               // +0x581 structs.csv
-    unsigned char f582;      // +0x582 structs.csv
-    bool f583;               // +0x583 structs.csv
-    bool f584;               // +0x584 structs.csv
-    char pad_0585[0xB];      // +0x585 to the end, nothing proves a field
+    unsigned char f561;         // +0x561: copied from EclipseGame::f258 without a bool conversion
+    char pad_0562[0xE];         // +0x562 nothing proves a field here
+    Math::Vector4f lodPosition; // +0x570
+    bool f580;                  // +0x580 structs.csv
+    bool f581;                  // +0x581 structs.csv
+    unsigned char f582;         // +0x582 structs.csv
+    bool f583;                  // +0x583 structs.csv
+    bool f584;                  // +0x584 structs.csv
+    char pad_0585[0xB];         // +0x585 to the end, nothing proves a field
 };
 } // namespace EC
 typedef char EC__ChunkManager_off_field520[offsetof(EC::ChunkManager, field520) == 0x520 ? 1 : -1];
@@ -144,7 +144,7 @@ typedef char EC__ChunkManager_off_f540[offsetof(EC::ChunkManager, f540) == 0x540
 typedef char EC__ChunkManager_off_streamPoint[offsetof(EC::ChunkManager, streamPoint) == 0x550 ? 1 : -1];
 typedef char EC__ChunkManager_off_useViewers[offsetof(EC::ChunkManager, useViewers) == 0x560 ? 1 : -1];
 typedef char EC__ChunkManager_off_f561[offsetof(EC::ChunkManager, f561) == 0x561 ? 1 : -1];
-typedef char EC__ChunkManager_off_field570[offsetof(EC::ChunkManager, field570) == 0x570 ? 1 : -1];
+typedef char EC__ChunkManager_off_lodPosition[offsetof(EC::ChunkManager, lodPosition) == 0x570 ? 1 : -1];
 typedef char EC__ChunkManager_off_f580[offsetof(EC::ChunkManager, f580) == 0x580 ? 1 : -1];
 typedef char EC__ChunkManager_off_f581[offsetof(EC::ChunkManager, f581) == 0x581 ? 1 : -1];
 typedef char EC__ChunkManager_off_f582[offsetof(EC::ChunkManager, f582) == 0x582 ? 1 : -1];

@@ -1267,7 +1267,7 @@ void CCObject::UpdateGlow()
                 SetGlow(1);
                 return;
             }
-            if (unk42E != 0)
+            if (areaTargetHighlight != 0)
             {
                 SetGlow(1);
                 return;
@@ -3632,10 +3632,10 @@ int CCObject::QueuePlayAnimation(void *block, int a2, int a3, int a4)
 {
     CDataArrays *p = new CDataArrays();
     CommandParameterBlock *params = (CommandParameterBlock *)block;
-    p->SetInteger(0, params->unk0);
-    p->SetInteger(7, params->unk4);
-    p->SetInteger(1, params->unk8);
-    p->SetFloat(3, params->unkC);
+    p->SetInteger(0, params->animationId);
+    p->SetInteger(7, params->playFlag);
+    p->SetInteger(1, params->animationType);
+    p->SetFloat(3, params->speed);
     p->SetString(0, &params->name);
     QueueNewCommand(ScriptConst::COMMAND_TYPE_PLAY_ANIMATION, (int)p, a2, a3, 0, a4, 1);
     return 1;
@@ -3655,7 +3655,7 @@ void CCObject::StepCommands(int p1, int p2)
             return;
         StartNextCommand();
     }
-    int dt = objectTimer->unk8;
+    int dt = objectTimer->deltaMilliseconds;
     int r = RunCurrentCommand(p1, p2, dt);
     if (r != 1 && r != 0)
     {

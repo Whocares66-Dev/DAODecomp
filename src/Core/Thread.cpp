@@ -103,7 +103,7 @@ int Multithreading::Thread::Run()
             if (reinterpret_cast<int(__thiscall *)(Task *, float)>((*reinterpret_cast<void ***>(waiter))[2])(
                     waiter, 1.0f / 60.0f) == 2)
             {
-                Task *task = waiter->unk8;
+                Task *task = waiter->statusTask;
                 ((ThreadManager *)ThreadManager::Get())->QueueTask(waiter, task);
             }
         }

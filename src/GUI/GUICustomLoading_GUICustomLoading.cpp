@@ -84,7 +84,7 @@ int GUI::GUIFadeToBlackLoading::RegisterClass()
 GUI::GUIFadeToBlackLoading::GUIFadeToBlackLoading() : GUIScene(L"FadeToBlackLoading", L"load_fade", 8, 0, 0)
 {
     behaviourMask += 4;
-    unkC0 = false;
+    fadeComplete = false;
     SmartData::TokenManager::Get()->RegisterToken(L"GUIFadeToBlackLoading", this);
     MessageFactoryRegistry::Get()->RegisterText<FadeCompleteMessage>(L"FadeCompleteMessage");
 }

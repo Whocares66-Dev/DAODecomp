@@ -33,7 +33,7 @@ class GameModePregame : public GameMode
     virtual void Leave(int arg);                   // override slot 7, 0x0064CF30
     virtual void Update(float dt);                 // override slot 8, 0x0064CD20
     virtual bool TakesData();                      // override slot 9, 0x004137C0
-    virtual bool IsInterruptible();                 // override slot 12, 0x004137C0
+    virtual bool IsInterruptible();                // override slot 12, 0x004137C0
     GameModePregame(const GameModePregame &other); // 0x0064D450
     GameModePregame(GameModeController *controller,
                     CameraRig *camera);                                                         // 0x0064D520
@@ -43,8 +43,8 @@ class GameModePregame : public GameMode
     void RegisterHandler_ShowCreditsMessage();                                                  // 0x0064D0F0
     static ECBase::ECString __cdecl MakeCreditsFileName(const ECBase::ECString &name);          // 0x0064CD70
 
-    int field84;      // +0x84
-    PopupData *popup; // +0x88
+    int initialSceneId; // +0x84
+    PopupData *popup;   // +0x88
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         member8C; // +0x8C
@@ -63,7 +63,7 @@ class GameModePregame : public GameMode
     bool HandleMessage(const ::RefreshCreditEntriesMessage &message);
     bool HandleMessage(const ::ShowCreditsMessage &message);
 };
-typedef char GameModePregame_off_field84[offsetof(GameModePregame, field84) == 0x84 ? 1 : -1];
+typedef char GameModePregame_off_initialSceneId[offsetof(GameModePregame, initialSceneId) == 0x84 ? 1 : -1];
 typedef char GameModePregame_off_popup[offsetof(GameModePregame, popup) == 0x88 ? 1 : -1];
 typedef char GameModePregame_off_member8C[offsetof(GameModePregame, member8C) == 0x8C ? 1 : -1];
 typedef char GameModePregame_off_member9C[offsetof(GameModePregame, member9C) == 0x9C ? 1 : -1];

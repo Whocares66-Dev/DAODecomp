@@ -20,7 +20,7 @@ class GoToGuiWithFollowerMessage : public Messages::Message
         static unsigned int s_guard;
     };
     ECBase::ECString name;
-    int unk20;
+    int followerId;
     static void *Create();
 };
 } // namespace GUI

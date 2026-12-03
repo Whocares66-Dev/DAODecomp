@@ -7,11 +7,11 @@ class TestSoundSetMessage : public Messages::Message
   public:
     TestSoundSetMessage()
     {
-        unk4 = 0;
+        soundSetId = 0;
     }
     TestSoundSetMessage(const TestSoundSetMessage &other) : Messages::Message(other)
     {
-        unk4 = other.unk4;
+        soundSetId = other.soundSetId;
     }
     virtual void *GetType();
     virtual void *Clone();
@@ -24,6 +24,6 @@ class TestSoundSetMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int unk4;
+    int soundSetId;
 };
 } // namespace GUI

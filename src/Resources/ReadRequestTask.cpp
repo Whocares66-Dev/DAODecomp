@@ -110,7 +110,7 @@ void ECResMan::ReadRequestTask::Init(void *file, int a1, int a2, int a3, unsigne
     poolId = a4;
     unk40 = a5;
     accessHint = a2;
-    unk4 = a1;
+    queuePriority = a1;
 }
 
 // From src/Resources/0x004E9C20_ECResMan_ReadRequestTask_InitWithPath.cpp
@@ -124,7 +124,7 @@ void ECResMan::ReadRequestTask::InitWithPath(const ECBase::ECString &path, int a
     poolId = a4;
     unk40 = a5;
     accessHint = a2;
-    unk4 = a1;
+    queuePriority = a1;
 }
 
 // From src/Resources/0x004E9CB0_ECResMan_TaskPool_Release.cpp
@@ -184,13 +184,13 @@ void TaskPool::ReleaseAll()
 int ECResMan::ReadRequestTask::Execute(float param_1)
 {
     ECMemory::PoolGuard guard(this->poolId);
-    if (this->unk8 == 0)
+    if (this->statusTask == 0)
     {
         return 5;
     }
     ECFileAccess::FileAccess *f = this->file;
-    ((ReadRequest *)this->unk8)->mutex.Lock(-1);
-    ReadRequest *st = (ReadRequest *)this->unk8;
+    ((ReadRequest *)this->statusTask)->mutex.Lock(-1);
+    ReadRequest *st = (ReadRequest *)this->statusTask;
     int status = st->status;
     if (status != 4)
     {
@@ -221,11 +221,11 @@ int ECResMan::ReadRequestTask::Execute(float param_1)
     }
     if (f != 0 && this->file == 0)
         delete f;
-    ((ReadRequest *)this->unk8)->status = status;
-    ((ReadRequest *)this->unk8)->mutex.Unlock();
+    ((ReadRequest *)this->statusTask)->status = status;
+    ((ReadRequest *)this->statusTask)->mutex.Unlock();
     if (status == 4)
     {
-        ReadRequest *s = (ReadRequest *)this->unk8;
+        ReadRequest *s = (ReadRequest *)this->statusTask;
         if (s != 0)
         {
             s->mutex.~Mutex();

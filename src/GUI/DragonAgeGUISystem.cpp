@@ -395,8 +395,8 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const UpdateFloatyLayerStageSizeMess
     FloatyLayer *layer = FloatyLayer::Get();
     if (layer != 0)
     {
-        int h = message.unk8;
-        int w = message.unk4;
+        int h = message.height;
+        int w = message.width;
         layer->stageWidth = w;
         layer->stageHeight = h;
     }
@@ -735,9 +735,9 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::HideCraftingGUIMessage &mess
 // FUNCTION: 0x0060B430
 bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::GoToGuiWithFollowerMessage &message_)
 {
-    if (g_clientExoApp->GetParty()->IsInPartyPool(message_.unk20))
+    if (g_clientExoApp->GetParty()->IsInPartyPool(message_.followerId))
     {
-        SetFollowerForGui(message_.unk20);
+        SetFollowerForGui(message_.followerId);
         Messages::Send(&SetFullScreenGUIMessage(message_.name), reinterpret_cast<Messages::MessageReceiver *>(this));
     }
     return true;
@@ -847,7 +847,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::TestSoundSetMessage &me
         CCCreature *creature = g->paperdoll110->paperCreature.Get();
         if (creature != 0)
         {
-            creature->PlaySoundSet(message.unk4, 1.0f, true);
+            creature->PlaySoundSet(message.soundSetId, 1.0f, true);
             return true;
         }
     }
@@ -2337,8 +2337,8 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::StartDraggingMessage &m
         movie->SendMouseMove(out, true);
         movie->Step(0.0f, 0.0f, false);
         GFxValue args[2];
-        args[0].SetNumber(message.unk4);
-        args[1].SetNumber(message.unk8);
+        args[0].SetNumber(message.x);
+        args[1].SetNumber(message.y);
         movie->Invoke("Tooltips.StartDragging", 0, args, 2);
     }
     scaleformManager->StartDragging(scaleformManager->FindMovie(L"Tooltips"));

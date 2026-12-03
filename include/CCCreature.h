@@ -764,7 +764,7 @@ class CCCreature : public CCObject, public ItemPossessor
     SoundEmitter soundEmitter;        // +0x870
     SoundEmitter soundEmitter2;       // +0x8D0
     int bodySoundMaterial;            // +0x930
-    int field934;                     // +0x934
+    int movementSoundMaterial;        // +0x934
     int mainHandSoundMaterial;        // +0x938
     int offHandSoundMaterial;         // +0x93C
     int unk940;                       // +0x940
@@ -959,7 +959,7 @@ typedef char CCCreature_dialogNotEmpty_at_0x860[offsetof(CCCreature, dialogNotEm
 typedef char CCCreature_soundEmitter_at_0x870[offsetof(CCCreature, soundEmitter) == 0x870 ? 1 : -1];
 typedef char CCCreature_soundEmitter2_at_0x8D0[offsetof(CCCreature, soundEmitter2) == 0x8D0 ? 1 : -1];
 typedef char CCCreature_bodySoundMaterial_at_0x930[offsetof(CCCreature, bodySoundMaterial) == 0x930 ? 1 : -1];
-typedef char CCCreature_field934_at_0x934[offsetof(CCCreature, field934) == 0x934 ? 1 : -1];
+typedef char CCCreature_movementSoundMaterial_at_0x934[offsetof(CCCreature, movementSoundMaterial) == 0x934 ? 1 : -1];
 typedef char CCCreature_mainHandSoundMaterial_at_0x938[offsetof(CCCreature, mainHandSoundMaterial) == 0x938 ? 1 : -1];
 typedef char CCCreature_offHandSoundMaterial_at_0x93C[offsetof(CCCreature, offHandSoundMaterial) == 0x93C ? 1 : -1];
 typedef char CCCreature_unk940_at_0x940[offsetof(CCCreature, unk940) == 0x940 ? 1 : -1];

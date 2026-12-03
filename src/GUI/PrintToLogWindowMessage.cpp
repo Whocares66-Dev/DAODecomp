@@ -16,14 +16,14 @@ extern ECBase::ECString g_emptyString;
 GUI::PrintToLogWindowMessage::PrintToLogWindowMessage(const std::wstring &text, const std::wstring &logType, bool flag)
     : text4(text), text20(logType)
 {
-    unk3C = flag;
+    this->flag = flag;
 }
 
 // From
 // src/GUI/0x005183E0_GUI_PrintToLogWindowMessage_PrintToLogWindowMessage_constPrintToLogWindowMessage.cpp
 // FUNCTION: 0x005183E0
 GUI::PrintToLogWindowMessage::PrintToLogWindowMessage(const PrintToLogWindowMessage &other)
-    : GUI::GUIMessage(other), text4(other.text4), text20(other.text20), unk3C(other.unk3C)
+    : GUI::GUIMessage(other), text4(other.text4), text20(other.text20), flag(other.flag)
 {
 }
 
@@ -90,7 +90,7 @@ void GUI::PrintToLogWindowMessage::Read(void *archive)
 {
     ((Messages::DataStream *)archive)->ReadString(&text4);
     ((Messages::DataStream *)archive)->ReadString(&text20);
-    ((Messages::DataStream *)archive)->ReadBool(&unk3C);
+    ((Messages::DataStream *)archive)->ReadBool(&flag);
 }
 
 // From src/GUI/0x00525600_GUI_PrintToLogWindowMessage_CreateDefault.cpp

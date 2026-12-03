@@ -33,7 +33,7 @@ void ObjectTimer::Update()
         return;
     }
     wt->SubtractTimes(a, b, this->lastDay, this->lastMilliseconds, &d, &c);
-    this->unk8 = c;
+    this->deltaMilliseconds = c;
     this->lastDay = a;
     this->lastMilliseconds = b;
 }

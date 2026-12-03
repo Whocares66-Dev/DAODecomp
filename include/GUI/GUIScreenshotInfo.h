@@ -69,7 +69,7 @@ class GUIScreenshotInfo : public SmartData::SmartObject
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         a1d8;           // +0x1D8
-    int unk1E8;         // +0x1E8
+    int category;       // +0x1E8
     bool loaded;        // +0x1EC
     char pad_01ED[0x3]; // +0x1ED to the end, nothing proves a field
 };
@@ -87,6 +87,6 @@ typedef char GUI__GUIScreenshotInfo_off_a1a8[offsetof(GUI::GUIScreenshotInfo, a1
 typedef char GUI__GUIScreenshotInfo_off_attr1b8[offsetof(GUI::GUIScreenshotInfo, attr1b8) == 0x1B8 ? 1 : -1];
 typedef char GUI__GUIScreenshotInfo_off_a1c8[offsetof(GUI::GUIScreenshotInfo, a1c8) == 0x1C8 ? 1 : -1];
 typedef char GUI__GUIScreenshotInfo_off_a1d8[offsetof(GUI::GUIScreenshotInfo, a1d8) == 0x1D8 ? 1 : -1];
-typedef char GUI__GUIScreenshotInfo_off_unk1E8[offsetof(GUI::GUIScreenshotInfo, unk1E8) == 0x1E8 ? 1 : -1];
+typedef char GUI__GUIScreenshotInfo_off_category[offsetof(GUI::GUIScreenshotInfo, category) == 0x1E8 ? 1 : -1];
 typedef char GUI__GUIScreenshotInfo_off_loaded[offsetof(GUI::GUIScreenshotInfo, loaded) == 0x1EC ? 1 : -1];
 typedef char GUI__GUIScreenshotInfo_size[sizeof(GUI::GUIScreenshotInfo) == 0x1F0 ? 1 : -1];

@@ -1158,10 +1158,10 @@ GameModeDialog::GameModeDialog(int arg1, void *camera)
     : GameMode(arg1, camera), conversationData(this), speakerId(-1),
       savedCameraOrientation(InitialPosition(savedCameraPosition), 0, 0, 1), savedCameraFov(90.0f), offeredReplies(0),
       continueWaitsForClick(false), deactivatedHostiles(0), conversation(0), pendingConversation(0), lineCutscene(0),
-      lineHasCut(false), forced(false), unk220(InitialPosition(unk210), 0, 0, 1), wasPaused(false), queuedReply(-1),
-      finished(false), began(false), npcLine(0), lineTimer(0.0f), revertAnim(false), skipped(false),
-      depthOfFieldEffect(0), keptCreatures((InitialPosition(boundsMin), InitialPosition(boundsMax), 0)), syncPtr(0),
-      leaving(false), lineSkippedOnce(false), skippedCount(0), watchedCount(0)
+      lineHasCut(false), forced(false), cameraOrientation220(InitialPosition(cameraPosition210), 0, 0, 1),
+      wasPaused(false), queuedReply(-1), finished(false), began(false), npcLine(0), lineTimer(0.0f), revertAnim(false),
+      skipped(false), depthOfFieldEffect(0), keptCreatures((InitialPosition(boundsMin), InitialPosition(boundsMax), 0)),
+      syncPtr(0), leaving(false), lineSkippedOnce(false), skippedCount(0), watchedCount(0)
 {
     modeNumber = ScriptConst::GM_DIALOG;
     guiShown = false;
@@ -1256,11 +1256,12 @@ GameModeDialog::GameModeDialog(const GameModeDialog &other)
       conversation(other.conversation), pendingConversation(other.pendingConversation),
       conversationName(other.conversationName), soundProjectName(other.soundProjectName),
       lineCutscene(other.lineCutscene), lineHasCut(other.lineHasCut), forced(other.forced),
-      unk220(CopyPosition(unk210, other.unk210, other.unk220)), f230(other.f230), f234(other.f234),
-      wasPaused(other.wasPaused), field238(other.field238), queuedReply(other.queuedReply),
-      inputLockout(other.inputLockout), field25C(other.field25C), field28C(other.field28C), finished(other.finished),
-      guiShown(other.guiShown), began(other.began), npcLine(other.npcLine), lineTimer(other.lineTimer),
-      revertAnim(other.revertAnim), skipped(other.skipped), depthOfFieldEffect(other.depthOfFieldEffect),
+      cameraOrientation220(CopyPosition(cameraPosition210, other.cameraPosition210, other.cameraOrientation220)),
+      f230(other.f230), f234(other.f234), wasPaused(other.wasPaused), areaResRef(other.areaResRef),
+      queuedReply(other.queuedReply), inputLockout(other.inputLockout), idMap25C(other.idMap25C),
+      idMap28C(other.idMap28C), finished(other.finished), guiShown(other.guiShown), began(other.began),
+      npcLine(other.npcLine), lineTimer(other.lineTimer), revertAnim(other.revertAnim), skipped(other.skipped),
+      depthOfFieldEffect(other.depthOfFieldEffect),
       keptCreatures((CopyPosition(boundsMin, other.boundsMin, 0), CopyPosition(boundsMax, other.boundsMax, 0),
                      other.keptCreatures)),
       syncPtr(other.syncPtr), leaving(other.leaving), lineSkippedOnce(other.lineSkippedOnce),
@@ -1308,7 +1309,7 @@ bool GameModeDialog::BeginConversation()
     conversationName = conversation->GetResRef();
     ObjectId owner = conversation->ownerId;
     ownerId = owner;
-    field238 = g_emptyString;
+    areaResRef = g_emptyString;
     conversationData.SetTextAndHasVO(L"", 1);
     conversationData.ClearResponses();
 
@@ -1372,7 +1373,7 @@ bool GameModeDialog::BeginConversation()
         }
         if (partner->GetArea() != 0 && partner->GetArea()->AsArea() != 0)
         {
-            partner->GetArea()->GetResRef().ToString(&field238);
+            partner->GetArea()->GetResRef().ToString(&areaResRef);
         }
     }
 

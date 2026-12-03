@@ -138,7 +138,7 @@ extern const bool DAT_00AF1111;
 
 static __forceinline void SetTlkFlagAndGet(CTlkTable *t, unsigned char flag, int id, ECBase::ECString *out)
 {
-    t->unk1C = flag;
+    t->tlkFlag = flag;
     t->GetString(id, out, 0);
 }
 

@@ -57,7 +57,7 @@ class FilteredGroupedItemView : public SmartData::SmartObject
             groupSize; // +0x68
         SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
                              SmartData::ObserverNotification>
-            unk78; // +0x78
+            abilityInstance; // +0x78
     };
 
     // The two sort predicates over Entry (empty function objects, `this` in ecx,

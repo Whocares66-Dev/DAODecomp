@@ -2108,7 +2108,7 @@ bool CCArea::LoadLayout(void *are_gff)
 {
     int success = 0;
     layoutName = ReadFieldCExoString(are_gff, "Layout", &success, L"");
-    if (g_clientExoApp->GetModule() != 0 && !g_clientExoApp->GetModule()->unk174)
+    if (g_clientExoApp->GetModule() != 0 && !g_clientExoApp->GetModule()->hasCampaignCif)
     {
         ECBase::ECString rim = layoutName + L".rim";
         ECResMan::Manager()->LoadRim(&rim, false, 0, 0, -1, -1, -1);
@@ -3154,7 +3154,7 @@ void CCArea::DestroyContents()
         module->RemoveNamedSlot(&tag, CGameObject_data.Get());
     }
 
-    if (g_clientExoApp->GetModule() != 0 && !g_clientExoApp->GetModule()->unk174)
+    if (g_clientExoApp->GetModule() != 0 && !g_clientExoApp->GetModule()->hasCampaignCif)
     {
         ECBase::ECString rimName = layoutName + L".rim";
         ECResMan::Manager()->ReleaseRim(rimName);

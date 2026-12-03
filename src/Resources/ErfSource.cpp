@@ -169,7 +169,7 @@ bool ECResMan::ErfSource::RequestRead(Resource *resource, unsigned int a, unsign
             void *task = resource->GetReadRequest();
             if (immediate)
             {
-                waiter->unk8 = (Multithreading::Task *)task;
+                waiter->statusTask = (Multithreading::Task *)task;
                 waiter->Execute(0.0f);
             }
             else

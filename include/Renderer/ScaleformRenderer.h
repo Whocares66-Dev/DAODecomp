@@ -32,18 +32,18 @@ class ScaleformRenderer : public GRenderer
     class ShaderRecord
     {
       public:
-        ShaderRecord(); // 0x00A217F0
-        ~ShaderRecord(); // 0x00A216B0
+        ShaderRecord();                                                    // 0x00A217F0
+        ~ShaderRecord();                                                   // 0x00A216B0
         Multithreading::SynchSafePointer<Graphics::MaterialShader> handle; // +0x00
         void *shader;                                                      // +0x08
-        int unkC;                                                          // +0x0C
+        int primaryParam;                                                  // +0x0C ("mvp" for VS, "cmul" for PS)
     };
 
     struct PixelShaderRecord : public ShaderRecord
     {
-        int unk10;    // +0x10
-        int texture0; // +0x14
-        int texture1; // +0x18
+        int colorAddParam; // +0x10 ("cadd")
+        int texture0;      // +0x14
+        int texture1;      // +0x18
     };
 
     struct VertexShaderRecord : public ShaderRecord

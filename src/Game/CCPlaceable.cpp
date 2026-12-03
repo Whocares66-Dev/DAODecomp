@@ -1852,7 +1852,7 @@ int CCPlaceable::ReadFields(CResGFF *gff, unsigned int *h, unsigned int flags)
     ECBase::ECString table;
     data = g_rules->gdaStore->FindTable(0x5d);
     if (ReadTableString(data, appearance, 0x9a320a51, table) && table.size() > 0)
-        stateTable = AcquireStateTableByName(g_rules->unk8, table);
+        stateTable = AcquireStateTableByName(g_rules->placeableStateTableCache, table);
     if (!walkPatches.count)
         LoadWalkPatches(gff, h);
     if ((flags & 9) != 9 && inventory.Get())

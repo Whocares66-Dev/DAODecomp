@@ -762,7 +762,7 @@ skip:
         ObjectTimer *p = (ObjectTimer *)holder->GetObjectTimer();
         if (p != 0 && effect->started)
         {
-            effect->AddElapsed(p->unk8);
+            effect->AddElapsed(p->deltaMilliseconds);
         }
         if (effect->duration - effect->elapsed <= 0)
         {

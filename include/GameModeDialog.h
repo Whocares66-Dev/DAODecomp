@@ -113,18 +113,18 @@ class GameModeDialog : public GameMode
     bool forced;                                                                     // +0x20D
     char unk20E;                                                                     // +0x20E
     char unk20F;                                                                     // +0x20F
-    Math::Vector4f unk210;                                                           // +0x210
-    Quaternion unk220;                                                               // +0x220
+    Math::Vector4f cameraPosition210;                                                // +0x210
+    Quaternion cameraOrientation220;                                                 // +0x220
     float f230;                                                                      // +0x230
     char f234;                                                                       // +0x234
     bool wasPaused;                                                                  // +0x235
     char unk236;                                                                     // +0x236
     char unk237;                                                                     // +0x237
-    ECBase::ECString field238;                                                       // +0x238
+    ECBase::ECString areaResRef;                                                     // +0x238
     int queuedReply;                                                                 // +0x254
     float inputLockout;                                                              // +0x258
-    ECBase::ECHashMap<unsigned, unsigned, ECBase::ECHashParams<unsigned> > field25C; // +0x25C
-    ECBase::ECHashMap<unsigned, unsigned, ECBase::ECHashParams<unsigned> > field28C; // +0x28C
+    ECBase::ECHashMap<unsigned, unsigned, ECBase::ECHashParams<unsigned> > idMap25C; // +0x25C
+    ECBase::ECHashMap<unsigned, unsigned, ECBase::ECHashParams<unsigned> > idMap28C; // +0x28C
     bool finished;                                                                   // +0x2BC
     bool guiShown;                                                                   // +0x2BD
     bool began;                                                                      // +0x2BE
@@ -180,18 +180,18 @@ typedef char GameModeDialog_off_lineHasCut[offsetof(GameModeDialog, lineHasCut) 
 typedef char GameModeDialog_off_forced[offsetof(GameModeDialog, forced) == 0x20D ? 1 : -1];
 typedef char GameModeDialog_off_unk20E[offsetof(GameModeDialog, unk20E) == 0x20E ? 1 : -1];
 typedef char GameModeDialog_off_unk20F[offsetof(GameModeDialog, unk20F) == 0x20F ? 1 : -1];
-typedef char GameModeDialog_off_unk210[offsetof(GameModeDialog, unk210) == 0x210 ? 1 : -1];
-typedef char GameModeDialog_off_unk220[offsetof(GameModeDialog, unk220) == 0x220 ? 1 : -1];
+typedef char GameModeDialog_off_cameraPosition210[offsetof(GameModeDialog, cameraPosition210) == 0x210 ? 1 : -1];
+typedef char GameModeDialog_off_cameraOrientation220[offsetof(GameModeDialog, cameraOrientation220) == 0x220 ? 1 : -1];
 typedef char GameModeDialog_off_f230[offsetof(GameModeDialog, f230) == 0x230 ? 1 : -1];
 typedef char GameModeDialog_off_f234[offsetof(GameModeDialog, f234) == 0x234 ? 1 : -1];
 typedef char GameModeDialog_off_wasPaused[offsetof(GameModeDialog, wasPaused) == 0x235 ? 1 : -1];
 typedef char GameModeDialog_off_unk236[offsetof(GameModeDialog, unk236) == 0x236 ? 1 : -1];
 typedef char GameModeDialog_off_unk237[offsetof(GameModeDialog, unk237) == 0x237 ? 1 : -1];
-typedef char GameModeDialog_off_field238[offsetof(GameModeDialog, field238) == 0x238 ? 1 : -1];
+typedef char GameModeDialog_off_areaResRef[offsetof(GameModeDialog, areaResRef) == 0x238 ? 1 : -1];
 typedef char GameModeDialog_off_queuedReply[offsetof(GameModeDialog, queuedReply) == 0x254 ? 1 : -1];
 typedef char GameModeDialog_off_inputLockout[offsetof(GameModeDialog, inputLockout) == 0x258 ? 1 : -1];
-typedef char GameModeDialog_off_field25C[offsetof(GameModeDialog, field25C) == 0x25C ? 1 : -1];
-typedef char GameModeDialog_off_field28C[offsetof(GameModeDialog, field28C) == 0x28C ? 1 : -1];
+typedef char GameModeDialog_off_idMap25C[offsetof(GameModeDialog, idMap25C) == 0x25C ? 1 : -1];
+typedef char GameModeDialog_off_idMap28C[offsetof(GameModeDialog, idMap28C) == 0x28C ? 1 : -1];
 typedef char GameModeDialog_off_finished[offsetof(GameModeDialog, finished) == 0x2BC ? 1 : -1];
 typedef char GameModeDialog_off_guiShown[offsetof(GameModeDialog, guiShown) == 0x2BD ? 1 : -1];
 typedef char GameModeDialog_off_began[offsetof(GameModeDialog, began) == 0x2BE ? 1 : -1];

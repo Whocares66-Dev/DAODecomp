@@ -50,7 +50,7 @@ CCObject::CCObject(const CCObject &o)
       commandResult(o.commandResult), resRef(o.resRef), room(o.room), manualPlacement(o.manualPlacement),
       deactivationPending(o.deactivationPending), savedUnavailableLodLevels(o.savedUnavailableLodLevels),
       savedModelLodLevel(o.savedModelLodLevel), interactive(o.interactive), highlighted(o.highlighted),
-      unk42E(o.unk42E), mouseOver(o.mouseOver), dragSelectHighlight(o.dragSelectHighlight),
+      areaTargetHighlight(o.areaTargetHighlight), mouseOver(o.mouseOver), dragSelectHighlight(o.dragSelectHighlight),
       registeredInWorld(o.registeredInWorld)
 {
 }

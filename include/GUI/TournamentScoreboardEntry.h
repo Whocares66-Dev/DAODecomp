@@ -23,19 +23,18 @@ class TournamentScoreboardEntry : public SmartData::SmartObject
     // 0x0072C4C0 (not declared: secondary table)
     TournamentScoreboardEntry(); // 0x0072B750
 
-    SmartData::Attribute<ECBase::ECString> field58; // +0x58
+    SmartData::Attribute<ECBase::ECString> name; // +0x58
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field80; // +0x80
+        defeated; // +0x80
     SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
-        field90; // +0x90
+        isPlayer; // +0x90
 };
 } // namespace GUI
+typedef char GUI__TournamentScoreboardEntry_off_name[offsetof(GUI::TournamentScoreboardEntry, name) == 0x58 ? 1 : -1];
 typedef char
-    GUI__TournamentScoreboardEntry_off_field58[offsetof(GUI::TournamentScoreboardEntry, field58) == 0x58 ? 1 : -1];
+    GUI__TournamentScoreboardEntry_off_defeated[offsetof(GUI::TournamentScoreboardEntry, defeated) == 0x80 ? 1 : -1];
 typedef char
-    GUI__TournamentScoreboardEntry_off_field80[offsetof(GUI::TournamentScoreboardEntry, field80) == 0x80 ? 1 : -1];
-typedef char
-    GUI__TournamentScoreboardEntry_off_field90[offsetof(GUI::TournamentScoreboardEntry, field90) == 0x90 ? 1 : -1];
+    GUI__TournamentScoreboardEntry_off_isPlayer[offsetof(GUI::TournamentScoreboardEntry, isPlayer) == 0x90 ? 1 : -1];
 typedef char GUI__TournamentScoreboardEntry_size[sizeof(GUI::TournamentScoreboardEntry) == 0xA0 ? 1 : -1];

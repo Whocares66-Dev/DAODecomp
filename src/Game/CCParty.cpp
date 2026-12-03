@@ -3469,7 +3469,7 @@ static __forceinline void RegisterRootToken(const ECBase::ECString &name, SmartD
 
 // FUNCTION: 0x0063A3C0
 CCParty::CCParty(int playerId, unsigned int objectId)
-    : CGameObject(DAT_00B59405, objectId), unkC4(0), members(ECBase::ECDynArray<unsigned int>(0)),
+    : CGameObject(DAT_00B59405, objectId), maxLevel(0), members(ECBase::ECDynArray<unsigned int>(0)),
       memberSelected(ECBase::ECDynArray<SmartData::Attribute<bool> >(0)), summons(ECBase::ECDynArray<unsigned int>(0)),
       summonSelected(ECBase::ECDynArray<SmartData::Attribute<bool> >(0)), unk138(ECBase::ECDynArray<unsigned int>(0)),
       selectedChar(0xffffffff), selectedCreatures(ECBase::ECDynArray<CCCreature *>(0)), maxMembers(4),
@@ -3558,7 +3558,7 @@ CCParty::CCParty(int playerId, unsigned int objectId)
                 {
                     break;
                 }
-                unkC4 = i;
+                maxLevel = i;
             }
         }
     }

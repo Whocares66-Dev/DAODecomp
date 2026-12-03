@@ -52,7 +52,7 @@ void Renderer::ScaleformRenderer::ApplyMatrix(void *mat)
     m[15] = 1.0f;
 
     Graphics::GraphicsDriver *dev = driver;
-    dev->SetShaderParameterData(shaderSlotsB[currentShader].shader, shaderSlotsB[currentShader].unkC, m, 0x40);
+    dev->SetShaderParameterData(shaderSlotsB[currentShader].shader, shaderSlotsB[currentShader].primaryParam, m, 0x40);
 }
 
 // From src/GUI/0x00A20770_Renderer_ScaleformRenderer_FillStyleColor.cpp
@@ -637,7 +637,8 @@ bool Renderer::ScaleformRenderer::LoadShaders()
             (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("texgenx1", 8));
         vslot->texgenY[1] =
             (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("texgeny1", 8));
-        vslot->unkC = (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("mvp", 3));
+        vslot->primaryParam =
+            (int)(*(GetShaderParamFn **)driver)[70](driver, vslot->shader, &ECBase::PoolCharString("mvp", 3));
         p += 1;
         vslot += 1;
     } while ((int)p < (int)(s_vertexShaderNames + 5));
@@ -655,9 +656,9 @@ bool Renderer::ScaleformRenderer::LoadShaders()
         }
         Graphics::MaterialPixelShader *ps = reinterpret_cast<Graphics::MaterialPixelShader *>(pslot->handle.Get());
         pslot->shader = ps->GetDeviceShader();
-        pslot->unkC =
+        pslot->primaryParam =
             (int)(*(GetShaderParamFn **)driver)[70](driver, pslot->shader, &ECBase::PoolCharString("cmul", 4));
-        pslot->unk10 =
+        pslot->colorAddParam =
             (int)(*(GetShaderParamFn **)driver)[70](driver, pslot->shader, &ECBase::PoolCharString("cadd", 4));
         pslot->texture0 = (int)(*(GetShaderParamFn **)driver)[70](driver, pslot->shader,
                                                                   &ECBase::PoolCharString("cAtlasOffsetScale0", 0x12));

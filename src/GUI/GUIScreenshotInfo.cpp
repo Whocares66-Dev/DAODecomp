@@ -59,5 +59,5 @@ void GUI::GUIScreenshotInfo::Init(const ECBase::ECString *a, const ECBase::ECStr
     a1d8.Set(l);
     a198.Set(0.0f);
     loaded = false;
-    unk1E8 = 0;
+    category = 0;
 }

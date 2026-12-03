@@ -5,7 +5,7 @@ class UnselectPartyMemberMessage : public Messages::GameMessage
   public:
     UnselectPartyMemberMessage()
     {
-        field4 = 0;
+        slot = 0;
     }
     virtual void *GetType();
     virtual void *Clone();
@@ -21,6 +21,6 @@ class UnselectPartyMemberMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    unsigned char field4;
+    unsigned char slot;
     static void *Create();
 };

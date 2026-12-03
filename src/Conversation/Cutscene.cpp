@@ -4161,7 +4161,7 @@ void CutscenePlayer::UpdateLodPositions(float t)
                 time = runTime;
             }
             SampleLodPosition((float *)&p, (float)time);
-            *(__m128 *)&cm->field570 = *(__m128 *)&p;
+            *(__m128 *)&cm->lodPosition = *(__m128 *)&p;
         }
     }
 }

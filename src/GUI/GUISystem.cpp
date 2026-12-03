@@ -217,7 +217,7 @@ void GUI::GUISystem::OpenScreen(const ECBase::ECString &name)
             GuiMovie *movie = scaleformManager->FindMovie(movieName);
             if (movie != 0)
             {
-                movie->unk100 = scene->field_0xBF;
+                movie->sceneFlagBF = scene->field_0xBF;
             }
         }
     }

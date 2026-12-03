@@ -86,14 +86,14 @@ CScriptLocation::~CScriptLocation()
 // From src/Scripting/0x0072B690_GUI_GUITournamentScoreboard_ForScript_SetTournamentScoreboardEntry.cpp
 // FUNCTION: 0x0072B690
 void GUI::GUITournamentScoreboard::ForScript_SetTournamentScoreboardEntry(unsigned int index,
-                                                                          const ECBase::ECString &name,
-                                                                          bool winner, bool isPlayer)
+                                                                          const ECBase::ECString &name, bool winner,
+                                                                          bool isPlayer)
 {
     if (index < 0xf)
     {
         ECBase::ECDynArray<TournamentScoreboardEntry *> *entries = GUITournamentScoreboard_data.GetValueAddress();
-        (*entries->GetOrDefault(index))->field58.Set(name);
-        (*entries->GetOrDefault(index))->field80.Set(winner);
-        (*entries->GetOrDefault(index))->field90.Set(isPlayer);
+        (*entries->GetOrDefault(index))->name.Set(name);
+        (*entries->GetOrDefault(index))->defeated.Set(winner);
+        (*entries->GetOrDefault(index))->isPlayer.Set(isPlayer);
     }
 }

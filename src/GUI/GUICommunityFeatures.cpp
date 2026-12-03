@@ -250,21 +250,21 @@ wchar_t *GUI::GUICommunityFeatures::ScreenshotFolderOf(int type)
 // FUNCTION: 0x00620980
 bool __cdecl GUI::GUICommunityFeatures::IsAchievementShot(GUIScreenshotInfo *info)
 {
-    return info->unk1E8 == 1;
+    return info->category == 1;
 }
 
 // From src/GUI/0x006209A0_GUI_GUICommunityFeatures_IsPlayerShot.cpp
 // FUNCTION: 0x006209A0
 bool __cdecl GUI::GUICommunityFeatures::IsPlayerShot(GUIScreenshotInfo *info)
 {
-    return info->unk1E8 == 0;
+    return info->category == 0;
 }
 
 // From src/GUI/0x006209B0_GUI_GUICommunityFeatures_IsStoryShot.cpp
 // FUNCTION: 0x006209B0
 bool __cdecl GUI::GUICommunityFeatures::IsStoryShot(GUIScreenshotInfo *info)
 {
-    return info->unk1E8 == 2;
+    return info->category == 2;
 }
 
 // From
@@ -579,7 +579,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
                 if (info && info->attr1b8.Get() == true)
                 {
                     req.fileName = *info->a58.GetValueAddress();
-                    req.category = UploadCategoryOf(info->unk1E8);
+                    req.category = UploadCategoryOf(info->category);
                     req.description = *info->aa8.GetValueAddress();
                     req.overwrite = true;
                     if (EclipseGame::Get())
@@ -1117,7 +1117,7 @@ void GUI::GUICommunityFeatures::RefreshData()
                 info->attr1b8.Set(false);
                 info->a1d8.Set(false);
                 info->a1c8.Set(true);
-                info->unk1E8 = (int)i;
+                info->category = (int)i;
                 screenshots->push_back(info);
             }
             lists[i].GetNext(&cursor);

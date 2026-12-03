@@ -73,7 +73,7 @@ unsigned char __cdecl Audio::ShouldPlayMovementSound(CCCreature *creature)
 {
     int iVar1;
 
-    if (creature->field934 == 0xd0ed12a || creature->field934 == -0x31f5ac98)
+    if (creature->movementSoundMaterial == 0xd0ed12a || creature->movementSoundMaterial == -0x31f5ac98)
     {
         iVar1 = reinterpret_cast<Sub70 *>(static_cast<SEffectsHolder *>(creature))->vf64();
         if (iVar1 == 3)

@@ -218,10 +218,10 @@ bool Multithreading::ThreadManager::QueueTask(Task *waiter, Task *task)
 {
     if (task != 0)
     {
-        task->unk4 = 1;
+        task->queuePriority = 1;
     }
     Task *arg = waiter;
-    arg->unk8 = task;
+    arg->statusTask = task;
     TaskQueue *slot = queueByKind[arg->index];
     if (slot == 0)
     {
@@ -259,7 +259,7 @@ bool Multithreading::ThreadManager::DrainWorkerQueues()
             {
                 Task *task = slot->queues.Front();
                 slot->queues.PopFront();
-                QueueTask(task, task->unk8);
+                QueueTask(task, task->statusTask);
             }
             slot->mutex.Unlock();
         }

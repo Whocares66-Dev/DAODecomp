@@ -215,7 +215,7 @@ class CCParty : public CGameObject, public SmartData::SmartObject, public ItemPo
     SmartData::Attribute<bool> quickbarLocked;               // +0x94
     SmartData::Attribute<bool> holdPositions;                // +0xA4
     SmartData::Attribute<float> quickbarExpandValue;         // +0xB4
-    int unkC4;
+    int maxLevel;                                            // +0xC4
     SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
                          ObjectIDArrayMemberLookup> members; // +0xC8
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >,

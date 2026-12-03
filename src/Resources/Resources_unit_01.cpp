@@ -23,7 +23,7 @@ bool ECResMan::DirectorySource::RequestRead(Resource *resource, unsigned int a, 
                 Multithreading::Task *req = static_cast<Multithreading::Task *>(resource->GetReadRequest());
                 if (wait)
                 {
-                    task->unk8 = req;
+                    task->statusTask = req;
                     task->Execute(0.0f);
                     result = true;
                 }

@@ -27,7 +27,7 @@ extern CClientExoApp *g_clientExoApp;
 void CCCreature::TickApproachTimer()
 {
     if (approachTimerActive)
-        approachTimer -= objectTimer->unk8;
+        approachTimer -= objectTimer->deltaMilliseconds;
 }
 
 // FUNCTION: 0x006BE4B0
@@ -61,7 +61,7 @@ void CCCreature::Update()
     }
 
     objectTimer->Update();
-    int delta = objectTimer->unk8;
+    int delta = objectTimer->deltaMilliseconds;
     float ms = (float)delta;
     float dt = ms * 0.001f;
     bool ambient = false;

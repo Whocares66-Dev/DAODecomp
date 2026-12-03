@@ -7,13 +7,13 @@ class CharGenStartMessage : public Messages::GameMessage
   public:
     CharGenStartMessage()
     {
-        field4 = 0;
-        field8 = 0;
+        creatureId = 0;
+        isLevelUp = 0;
     }
     CharGenStartMessage(const CharGenStartMessage &other) : Messages::GameMessage(other)
     {
-        field4 = other.field4;
-        field8 = other.field8;
+        creatureId = other.creatureId;
+        isLevelUp = other.isLevelUp;
     }
     virtual void *GetType();
     virtual void *Clone();
@@ -30,6 +30,6 @@ class CharGenStartMessage : public Messages::GameMessage
     {
         static unsigned int s_guard;
     };
-    int field4;
-    int field8;
+    int creatureId;
+    int isLevelUp;
 };

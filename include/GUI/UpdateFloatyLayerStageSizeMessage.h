@@ -5,7 +5,7 @@ namespace GUI
 class UpdateFloatyLayerStageSizeMessage : public Messages::Message
 {
   public:
-    UpdateFloatyLayerStageSizeMessage() : unk4(0), unk8(0)
+    UpdateFloatyLayerStageSizeMessage() : width(0), height(0)
     {
     }
     static UpdateFloatyLayerStageSizeMessage *Create();
@@ -19,7 +19,7 @@ class UpdateFloatyLayerStageSizeMessage : public Messages::Message
     {
         static unsigned int s_guard;
     };
-    int unk4;
-    int unk8;
+    int width;
+    int height;
 };
 } // namespace GUI

@@ -36,14 +36,14 @@ extern const bool DAT_00AF1110;
 
 __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
 {
-    table->unk1C = DAT_00AF1110;
+    table->tlkFlag = DAT_00AF1110;
     table->GetString(id, static_cast<ECBase::ECString *>(out), 0);
 }
 
 __forceinline ECBase::ECString LookupText(int id)
 {
     ECBase::ECString tmp;
-    g_tlkTable->unk1C = DAT_00AF1110;
+    g_tlkTable->tlkFlag = DAT_00AF1110;
     g_tlkTable->GetString(id, static_cast<ECBase::ECString *>(&tmp), 0);
     return tmp;
 }

@@ -367,7 +367,7 @@ void ClientAIMaster::Update()
     int a4, a8, target, kind, t;
     void **payload;
     timer->Update();
-    float dt = (float)(unsigned int)timer->unk8 * 0.001f;
+    float dt = (float)(unsigned int)timer->deltaMilliseconds * 0.001f;
     if (g_clientExoApp->worldClocksStopped)
     {
         UpdateObjectsPaused();

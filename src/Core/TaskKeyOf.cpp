@@ -9,5 +9,5 @@
 // FUNCTION: 0x004C4E10
 unsigned int Multithreading::TaskKeyOf::operator()(const Task *task) const
 {
-    return task->unk4;
+    return task->queuePriority;
 }

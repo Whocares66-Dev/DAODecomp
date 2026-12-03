@@ -30,7 +30,7 @@ Messages::ClassInfo *GUIPartyPicker::GetClassInfo()
 void GUIPartyPicker::Close()
 {
     GUIScene::Close();
-    g_clientExoApp->SetPaused(unkC0, false);
+    g_clientExoApp->SetPaused(wasPaused, false);
 }
 
 // FUNCTION: 0x0072B570
@@ -46,7 +46,7 @@ int GUIPartyPicker::RegisterClass()
 void GUIPartyPicker::OnShow()
 {
     g_clientExoApp->GetParty()->BuildPartyPickerList();
-    unkC0 = g_clientExoApp->pausedFlag.Get();
+    wasPaused = g_clientExoApp->pausedFlag.Get();
     g_clientExoApp->SetPaused(false, false);
     GUIScene::OnShow();
 }

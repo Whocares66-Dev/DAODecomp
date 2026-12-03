@@ -679,7 +679,7 @@ void Renderer::ScaleformRenderer::ApplyColor(GColor color)
     }
     Graphics::GraphicsDriver *dev = driver;
     int idx = currentPixelShader;
-    dev->SetShaderParameterData(vertexShaders[idx].shader, vertexShaders[idx].unkC, &f[1], 0x10);
+    dev->SetShaderParameterData(vertexShaders[idx].shader, vertexShaders[idx].primaryParam, &f[1], 0x10);
 }
 
 // From src/GUI/0x00A204B0_Renderer_ScaleformRenderer_FillStyleDisable.cpp

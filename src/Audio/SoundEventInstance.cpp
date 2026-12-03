@@ -661,7 +661,7 @@ SoundEventInstance::SoundEventInstance()
     maxPlaybacks = 0;
     is3D = 0;
     distanceScale = 1.0f;
-    unk1C = 0;
+    headRelative = 0;
     timeParamIndex = -1;
     lengthMs = 0;
     cachedProperties = 0;
@@ -870,7 +870,7 @@ bool SoundEventInstance::Resolve(const ECBase::ECString &path, bool loadProject,
             {
                 maxDistance = props.maxDistance;
                 is3D = props.is3D;
-                unk1C = props.headRelative;
+                headRelative = props.headRelative;
             }
             {
                 ECBase::ECString time(L"time");

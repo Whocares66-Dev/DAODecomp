@@ -61,13 +61,13 @@ GUI::GUIFadeToBlackLoading::~GUIFadeToBlackLoading()
 // FUNCTION: 0x007281B0
 bool GUI::GUIFadeToBlackLoading::HandleMessage_FadeCompleteMessage(const FadeCompleteMessage &)
 {
-    unkC0 = true;
+    fadeComplete = true;
     return true;
 }
 
 // FUNCTION: 0x007281C0
 void GUI::GUIFadeToBlackLoading::OnShow()
 {
-    unkC0 = false;
+    fadeComplete = false;
     GUIScene::OnShow();
 }

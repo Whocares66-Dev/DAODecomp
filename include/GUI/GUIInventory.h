@@ -66,16 +66,16 @@ class GUIInventory : public GUI::GUIScene
     void RegisterHandler_SetBackpackSortMessage();                                          // 0x00732130
     void RegisterHandler_SetItemListFilterMessage();                                        // 0x00731FB0
     // Close and the equipment update test g_onlineFeatures.isLoggedIn (0x00C23A75 is that byte of the object)
-                                          // (HandleMessage_SelectedGUICharacterChangedMessage
-                                          // 0x00731A5E)
+    // (HandleMessage_SelectedGUICharacterChangedMessage
+    // 0x00731A5E)
 
     GUIPaperdoll *paperdoll;             // +0xC0
     SmartData::TokenStringNotifier n0C4; // +0xC4
     SmartData::TokenStringNotifier n110; // +0x110
     SmartData::TokenStringNotifier n15C; // +0x15C
     SmartData::TokenStringNotifier n1A8; // +0x1A8
-    int field1F4;                        // +0x1F4
-    unsigned char unk1F8;                // +0x1F8
+    int activeFilterKey;                 // +0x1F4
+    unsigned char heroSelected;          // +0x1F8
     char pad_01F9[0x3];                  // +0x1F9 nothing proves a field here
     SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
@@ -116,8 +116,8 @@ typedef char GUI__GUIInventory_off_n0C4[offsetof(GUI::GUIInventory, n0C4) == 0xC
 typedef char GUI__GUIInventory_off_n110[offsetof(GUI::GUIInventory, n110) == 0x110 ? 1 : -1];
 typedef char GUI__GUIInventory_off_n15C[offsetof(GUI::GUIInventory, n15C) == 0x15C ? 1 : -1];
 typedef char GUI__GUIInventory_off_n1A8[offsetof(GUI::GUIInventory, n1A8) == 0x1A8 ? 1 : -1];
-typedef char GUI__GUIInventory_off_field1F4[offsetof(GUI::GUIInventory, field1F4) == 0x1F4 ? 1 : -1];
-typedef char GUI__GUIInventory_off_unk1F8[offsetof(GUI::GUIInventory, unk1F8) == 0x1F8 ? 1 : -1];
+typedef char GUI__GUIInventory_off_activeFilterKey[offsetof(GUI::GUIInventory, activeFilterKey) == 0x1F4 ? 1 : -1];
+typedef char GUI__GUIInventory_off_heroSelected[offsetof(GUI::GUIInventory, heroSelected) == 0x1F8 ? 1 : -1];
 typedef char GUI__GUIInventory_off_attr1FC[offsetof(GUI::GUIInventory, attr1FC) == 0x1FC ? 1 : -1];
 typedef char GUI__GUIInventory_off_attr20C[offsetof(GUI::GUIInventory, attr20C) == 0x20C ? 1 : -1];
 typedef char GUI__GUIInventory_off_attr21C[offsetof(GUI::GUIInventory, attr21C) == 0x21C ? 1 : -1];

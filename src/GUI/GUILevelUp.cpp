@@ -155,9 +155,9 @@ bool GUILevelUp::HandleMessage_CharGenStartMessage(const CharGenStartMessage &me
     ObjectId creator = module->CGameObject_data.Get();
     CScriptEvent *event = new CScriptEvent();
     event->creator = creator;
-    event->SetObject(0, message.field4);
+    event->SetObject(0, message.creatureId);
     event->type = 0x2C;
-    event->SetInteger(0, message.field8);
+    event->SetInteger(0, message.isLevelUp);
     g_clientExoApp->aiMaster->DeliverNow(creator, creator, 10, event);
     return true;
 }

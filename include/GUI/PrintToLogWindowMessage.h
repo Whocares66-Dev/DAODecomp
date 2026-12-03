@@ -21,6 +21,6 @@ class PrintToLogWindowMessage : public GUIMessage
     static void *Create();
     std::wstring text4;
     std::wstring text20;
-    bool unk3C;
+    bool flag;
 };
 } // namespace GUI
