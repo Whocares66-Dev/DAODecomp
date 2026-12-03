@@ -30,7 +30,6 @@ class MeleeRing
     static float __stdcall ArcLength(float start, float end);
     unsigned int FloorToPlace(float degrees);
     unsigned int CeilToPlace(float degrees);
-    static bool __stdcall PlaceFree(void *place, unsigned int id, bool nearOK);
     __declspec(noinline) Math::Vector4f PointAtRingHeight(const Math::Vector4f &point);
     unsigned int PlaceOfPoint(void *point);
     __declspec(noinline) unsigned int WrapPlaceIndex(int index);

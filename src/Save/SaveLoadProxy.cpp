@@ -236,8 +236,7 @@ bool SaveLoadProxy::CanSaveOrLoad()
 
 // From src/Save/0x006CB7A0_SaveLoadProxy_ScreenshotPath.cpp
 // FUNCTION: 0x006CB7A0
-ECBase::ECString __stdcall SaveLoadProxy::ScreenshotPath(const ECBase::ECString &character, int slot, int kind,
-                                                         bool checkExists)
+ECBase::ECString SaveLoadProxy::ScreenshotPath(const ECBase::ECString &character, int slot, int kind, bool checkExists)
 {
     ECBase::ECString result = SaveGame::SlotFolder(character, slot, kind) + L"\\" + L"screen.dds";
     if (checkExists)
@@ -656,7 +655,7 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
 {
     HeroInfo *hero = new HeroInfo(name, time);
     DateTimeLocalization::FormatDateAndTime(time, hero->m194.GetValueAddress());
-    hero->m1E4.Set(ScreenshotPath(&name, slot, kind, true));
+    hero->m1E4.Set(ScreenshotPath(name, slot, kind, true));
     ECBase::ECString *__restrict timePlayed = ResetValue(hero->m1BC, ECBase::ECString(""));
     ECBase::ECString *__restrict heroName = ResetValue(hero->m70, ECBase::ECString(""));
     LocString *__restrict className = ResetText(hero->mB4, LocString());
@@ -1202,7 +1201,7 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
                 {
                     reader = view.GetRootStructReader();
                 }
-                ECBase::ECString screenshot = ScreenshotPath(currentHeroDir.GetValueAddress(), slotNum, kind, true);
+                ECBase::ECString screenshot = ScreenshotPath(*currentHeroDir.GetValueAddress(), slotNum, kind, true);
                 AddSaveFileInfo(slotNum, kind, fileEntry.name, fileEntry.unk20, reader, screenshot);
                 ::operator delete(metaData);
             }

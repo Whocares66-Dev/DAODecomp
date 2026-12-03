@@ -986,7 +986,7 @@ void CAppearance::SaveToStruct(void *saveStruct)
 
 // From src/Game/0x00749020_CAppearance_GenderLetter.cpp
 // FUNCTION: 0x00749020
-wchar_t __stdcall CAppearance::GenderLetter(unsigned char param_1)
+wchar_t CAppearance::GenderLetter(unsigned char param_1)
 {
     ECBase::ECString s("m");
     if (g_rules->GetString(0x5c, param_1, 0x57246f5c, &s) == true)

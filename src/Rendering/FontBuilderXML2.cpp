@@ -3,6 +3,7 @@
 #define NOMINMAX
 
 #include "GraphicsStructures/FontBuilderXML2.h"
+#include "XMLParser2/XMLBuilderBase.h"
 #include "GraphicsStructures/Font.h"
 #include "WideStringStream.h"
 
@@ -20,20 +21,6 @@ namespace ECMemory
 void operator_delete(void *p) throw();
 
 }
-
-namespace XMLParser2
-{
-namespace XMLBuilderBase
-{
-void StartElementCallback();
-
-void EndElementCallback();
-
-void CharacterDataCallback();
-
-} // namespace XMLBuilderBase
-
-} // namespace XMLParser2
 
 extern "C"
 {
@@ -276,9 +263,9 @@ GraphicsStructures::FontBuilderXML2::FontBuilderXML2(void *parserFactory, void *
     parser = ((ParserFactory *)parserFactory)->Create();
     XML_ParserReset(parser, 0);
     XML_SetUserData(parser, this);
-    XML_SetElementHandler(parser, XMLParser2::XMLBuilderBase::StartElementCallback,
-                          XMLParser2::XMLBuilderBase::EndElementCallback);
-    XML_SetCharacterDataHandler(parser, XMLParser2::XMLBuilderBase::CharacterDataCallback);
+    XML_SetElementHandler(parser, (void *)XMLParser2::XMLBuilderBase::StartElementCallback,
+                          (void *)XMLParser2::XMLBuilderBase::EndElementCallback);
+    XML_SetCharacterDataHandler(parser, (void *)XMLParser2::XMLBuilderBase::CharacterDataCallback);
 }
 
 // From

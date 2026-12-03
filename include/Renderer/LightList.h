@@ -44,9 +44,8 @@ class LightList
     void SetLimits(int, bool (*)(const void *, const void *));                     // 0x00461F10
     void RefreshBrightness();                                                      // 0x00462790
     void ChooseFor(void *, float, void *, bool, bool, int, int, unsigned, void *); // 0x00463E40
-    int AdvanceGroupFades(void *, bool);
-    static int __stdcall AdvanceGroupFades(LightGroup &, bool); // 0x00461F20
-    void Insert(GraphicsStructures::ObjectNodePointLight *);    // 0x00464A50
+    int AdvanceGroupFades(LightGroup &group, bool atOnce);                         // 0x00461F20
+    void Insert(GraphicsStructures::ObjectNodePointLight *);                       // 0x00464A50
     void Erase(GraphicsStructures::ObjectNodePointLight *);
     void Erase(int id); // 0x00464B50
 };

@@ -30,8 +30,7 @@ class WorldTimer : public EC::ITimer
     void WorldTime(int *day, unsigned int *ms);
     int AddTime(int day1, int ms1, int day2, int ms2, int *outDay, int *outMs);
     int CompareTimes(int day1, int ms1, int day2, int ms2);
-    static int __stdcall DayNumber(unsigned int year, unsigned int month, unsigned int day);
-    int DayNumber(int year, int month, int day);
+    int DayNumber(unsigned int year, unsigned int month, unsigned int day);
     int MillisecondsOfDay(unsigned int hour, unsigned int minute, unsigned int second, int ms);
     int SecondsToDayMilliseconds(float seconds);
     int SecondsToDays(float seconds);

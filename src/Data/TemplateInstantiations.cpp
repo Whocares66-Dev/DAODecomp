@@ -15,13 +15,15 @@
 #include "ArmyInfo.h"
 #include "ItemRepository.h"
 #include "MapLocation.h"
+#include "Convert.h"
+#include "String/String.h"
 
 extern ECBase::ECString g_emptyString;
 class PRCInstalledContent;
-void __cdecl ParseUIntFromWString(void *text, unsigned int *out); // 0x004B19E0
-void __cdecl FormatUIntToWString(unsigned int *value, void *outString);
+void __cdecl ParseUIntFromWString(const ECBase::ECString &text, unsigned int *out); // 0x004B19E0
+void __cdecl FormatUIntToWString(unsigned int *value, ECBase::ECString *outString);
 class AbilityInstance;
-void __cdecl IntegerToECString(int value, void *out);
+void __cdecl IntegerToECString(int value, ECBase::ECString *out);
 class ModuleInfo;
 typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
                              SmartData::ObserverNotification>
@@ -38,16 +40,6 @@ class MapLocation;
 namespace SmartData
 {
 extern NullAttribute g_nullAttribute;
-}
-
-namespace String
-{
-void __cdecl IntToText(int *value, void *out);
-}
-
-namespace Convert
-{
-void __cdecl Uint16ToString(unsigned short *value, void *outString);
 }
 
 inline void *operator new(unsigned int size, SmartData::UIntArray *c) throw()
@@ -131,7 +123,7 @@ void SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::In
                           SmartData::ObserverNotification>::SetFromText(void *text)
 {
     unsigned int value = Get();
-    ParseUIntFromWString(text, &value);
+    ParseUIntFromWString(*(ECBase::ECString *)text, &value);
     Set(value);
 }
 
@@ -142,7 +134,7 @@ void *SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::I
                            SmartData::ObserverNotification>::GetTextInto(void *out)
 {
     unsigned int v = Get();
-    FormatUIntToWString(&v, out);
+    FormatUIntToWString(&v, (ECBase::ECString *)out);
     return out;
 }
 
@@ -152,7 +144,7 @@ template <>
 void *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::GetTextInto(void *out)
 {
-    IntegerToECString((int)Get(), out);
+    IntegerToECString((int)Get(), (ECBase::ECString *)out);
     return out;
 }
 
@@ -648,7 +640,7 @@ void *SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalSt
                            SmartData::ObserverNotification>::GetTextInto(void *out)
 {
     int value = Get();
-    String::IntToText(&value, out);
+    String::IntToText(&value, (ECBase::ECString *)out);
     return out;
 }
 
@@ -659,7 +651,7 @@ void *SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData:
                            SmartData::ObserverNotification>::GetTextInto(void *out)
 {
     unsigned short value = Get();
-    Convert::Uint16ToString(&value, out);
+    Convert::Uint16ToString(&value, (ECBase::ECString *)out);
     return out;
 }
 

@@ -32,11 +32,11 @@ struct IntToTextFrame
 };
 
 // FUNCTION: 0x004B1A90
-void FormatUIntToWString(int *value, void *out)
+void FormatUIntToWString(unsigned int *value, ECBase::ECString *out)
 {
     IntToTextFrame f;
     ((std::basic_ostream<wchar_t, std::char_traits<wchar_t> > *)&f.ssStorage[2])->operator<<((long)*value);
-    ((ECBase::ECString *)out)->Assign(((WStringStream *)f.ssStorage)->str().c_str());
+    out->Assign(((WStringStream *)f.ssStorage)->str().c_str());
 }
 
 // From src/Data/0x005C7350_IntegerToECString.cpp
@@ -63,7 +63,7 @@ __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, Smar
 template <> ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText()
 {
     ECBase::ECString text;
-    int value = Get();
+    unsigned int value = Get();
     FormatUIntToWString(&value, &text);
     return text;
 }
@@ -80,7 +80,7 @@ __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, Expl
 template <> ECBase::ECString SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::GetText()
 {
     ECBase::ECString result;
-    int value = Get();
+    unsigned int value = Get();
     FormatUIntToWString(&value, &result);
     return result;
 }

@@ -175,21 +175,21 @@ template <> bool WStringMap<unsigned char>::Insert(const ECBase::ECString &key, 
 
 // From src/Input/0x0088F750_InputModeGroup_AllowInput.cpp
 // FUNCTION: 0x0088F750
-void InputModeGroup::AllowInput(unsigned int *input)
+void InputModeGroup::AllowInput(const unsigned int &input)
 {
-    if (p1.entries.find(*input) == p1.entries.end())
+    if (p1.entries.find(input) == p1.entries.end())
     {
-        p1.entries.insert(std::pair<const unsigned int, bool>(*input, true));
+        p1.entries.insert(std::pair<const unsigned int, bool>(input, true));
     }
 }
 
 // From src/Input/0x0088F7B0_InputModeGroup_BarInput.cpp
 // FUNCTION: 0x0088F7B0
-void InputModeGroup::BarInput(unsigned int *input)
+void InputModeGroup::BarInput(const unsigned int &input)
 {
-    if (p2.entries.find(*input) == p2.entries.end())
+    if (p2.entries.find(input) == p2.entries.end())
     {
-        p2.entries.insert(std::pair<const unsigned int, bool>(*input, true));
+        p2.entries.insert(std::pair<const unsigned int, bool>(input, true));
     }
 }
 

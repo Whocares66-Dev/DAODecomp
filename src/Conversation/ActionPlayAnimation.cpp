@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "EC/Cutscene/Actor/ActionShake.h"
+#include "AnimClip.h"
 #include "Conversation.h"
 #include "Gff4/TemplateView.h"
 #include <xmmintrin.h>
@@ -61,14 +62,6 @@ static __forceinline void Sample(Math::Vector4f &delta, float *const &yaw, float
 #include "Animation/ModelAnimationTree.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/BlockRef.h"
-
-namespace AnimClip
-{
-float *__cdecl SampleVectorKeys(float *out, void *keys, unsigned int count, float time);
-
-float *__cdecl SampleRotationKeys(float *out, void *keys, unsigned int count, float time);
-
-} // namespace AnimClip
 
 extern ECBase::ECString g_emptyWString;
 

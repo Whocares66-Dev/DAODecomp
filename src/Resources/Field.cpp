@@ -1,9 +1,5 @@
 #include "Gff4/Field.h"
-
-namespace Endian
-{
-void SwapUInt32(void *p);
-}
+#include "Endian.h"
 
 // From src/Resources/0x004D9680_Gff4_Field_LabelLess.cpp
 // FUNCTION: 0x004D9680

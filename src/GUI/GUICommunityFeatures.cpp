@@ -228,7 +228,7 @@ int GUI::GUICommunityFeatures::UploadCategoryOf(int type)
 
 // From src/GUI/0x00620940_GUI_GUICommunityFeatures_ScreenshotFolderOf.cpp
 // FUNCTION: 0x00620940
-wchar_t *__stdcall GUI::GUICommunityFeatures::ScreenshotFolderOf(int type)
+wchar_t *GUI::GUICommunityFeatures::ScreenshotFolderOf(int type)
 {
     switch (type)
     {

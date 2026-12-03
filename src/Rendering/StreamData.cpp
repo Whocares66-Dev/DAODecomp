@@ -1,6 +1,7 @@
 #include "GraphicsStructures/StreamData.h"
 #include <vector>
 #include "ECBase/ECString.h"
+#include "GraphicsStructures/XMLToGff4Converter.h"
 #include "WideStringStream.h"
 #include <istream>
 
@@ -34,15 +35,10 @@ void __fastcall GraphicsStructures::DeleteAllStreamData(std::vector<StreamData *
     }
 }
 
-namespace GraphicsStructures
-{
-int __cdecl ParseVertexSemantic(void *semanticName);
-}
-
 // FUNCTION: 0x005B3AF0
-int __cdecl GraphicsStructures::ParseVertexSemantic(void *semanticName)
+int __cdecl GraphicsStructures::ParseVertexSemantic(ECBase::ECString *semanticName)
 {
-    ECBase::ECString *s = (ECBase::ECString *)semanticName;
+    ECBase::ECString *s = semanticName;
     if (s->EqualsNoCase(L"POSITION"))
         return 0;
     if (s->EqualsNoCase(L"BLENDWEIGHT"))
@@ -73,15 +69,10 @@ int __cdecl GraphicsStructures::ParseVertexSemantic(void *semanticName)
     return cVar1 != 0 ? 13 : -1;
 }
 
-namespace GraphicsStructures
-{
-int __cdecl ParseVertexElementType(void *typeName);
-}
-
 // FUNCTION: 0x005B3C40
-int __cdecl GraphicsStructures::ParseVertexElementType(void *typeName)
+int __cdecl GraphicsStructures::ParseVertexElementType(ECBase::ECString *typeName)
 {
-    ECBase::ECString *s = (ECBase::ECString *)typeName;
+    ECBase::ECString *s = typeName;
     if (s->EqualsNoCase(L"FLOAT1"))
         return 0;
     if (s->EqualsNoCase(L"FLOAT2"))
@@ -123,28 +114,18 @@ int __cdecl GraphicsStructures::ParseVertexElementType(void *typeName)
 // python tools/daocheck.py <this file> Put the declarations it needs above
 // (classes, callees, globals), then the function.
 
-namespace GraphicsStructures
-{
-int ParsePrimitiveType(void *primitiveType);
-}
-
 // FUNCTION: 0x005B3DD0
-int GraphicsStructures::ParsePrimitiveType(void *primitiveType)
+int GraphicsStructures::ParsePrimitiveType(ECBase::ECString *primitiveType)
 {
-    ECBase::ECString *s = (ECBase::ECString *)primitiveType;
+    ECBase::ECString *s = primitiveType;
     char r = s->EqualsNoCase(L"TRIANGLES");
     return (r != 0) - 1;
 }
 
-namespace GraphicsStructures
-{
-int ParseIndexType(void *indexType);
-}
-
 // FUNCTION: 0x005B3DF0
-int GraphicsStructures::ParseIndexType(void *indexType)
+int GraphicsStructures::ParseIndexType(ECBase::ECString *indexType)
 {
-    ECBase::ECString *s = (ECBase::ECString *)indexType;
+    ECBase::ECString *s = indexType;
     if (s->EqualsNoCase(L"Index32") != 0)
     {
         return 1;

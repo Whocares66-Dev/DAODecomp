@@ -1,4 +1,5 @@
 #include <CameraControllerExplore.h>
+#include "Camera.h"
 #include <Math/Vector3f.h>
 
 #include "CameraRig.h"
@@ -28,11 +29,6 @@
 #include <math.h>
 #include <windows.h>
 #include <xmmintrin.h>
-
-namespace Camera
-{
-void *GetCurrentAreaChunkManager();
-}
 
 // The executable calls this VC8 vector member out of line.
 template __declspec(noinline) std::vector<ActivePartyMember *>::size_type std::vector<ActivePartyMember *>::size()

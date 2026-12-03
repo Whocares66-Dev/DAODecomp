@@ -1,4 +1,5 @@
 #include "ScriptCommand.h"
+#include "EngineServices.h"
 #include <string>
 #include "CVirtualMachine.h"
 #include <windows.h>
@@ -86,11 +87,6 @@ struct __declspec(align(16)) VecAligned
     float z;
     float w;
 };
-
-namespace EngineServices
-{
-void *__cdecl GetRandomGenerator();
-}
 
 struct PowArgs
 {

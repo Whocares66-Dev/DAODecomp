@@ -39,25 +39,24 @@ class __declspec(align(16)) CAppearance
     void EquipmentPartName(ECBase::ECString *out,
                            unsigned char part); // 0x00748120 (a member: FindEquipmentPartNode passes ecx at 0x006A10F1)
     void EquipmentPartName(ECBase::ECString *out,
-                           unsigned int part);                    // 0x00748120 (BodyModels passes this in ecx)
-    C2DASource *EquipmentVariationTable(unsigned int slot);       // 0x00748550
-    float ForScript_GetCreatureGoreLevel();                       // 0x00748520
-    static wchar_t __stdcall GenderLetter(unsigned char param_1); // 0x00749020
-    wchar_t GenderLetter(unsigned int param_1);                   // 0x00749020 (callers pass this in ecx)
-    ECBase::ECString GetBodyTintMaskFile();                       // 0x00748790
-    void *GetHeadMorph(bool loadNow);                             // 0x0074A7C0
-    float GetHeadPartGore(unsigned char part);                    // 0x00747ED0
-    unsigned short GetHeadPartId(unsigned char part);             // 0x00747E70
-    unsigned char GetHeadPartVariation(unsigned char part);       // 0x00747E90
-    unsigned int GetModelKind(unsigned char original);            // 0x007490D0
-    unsigned short GetSlotBaseItem(unsigned char slot);           // 0x00747CF0
-    float GetSlotGore(unsigned char slot);                        // 0x00747E30
-    unsigned char GetSlotHeraldry(unsigned char slot);            // 0x00747D70
-    int GetSlotMaterialType(unsigned char slot);                  // 0x00747DB0
-    int GetSlotSoundMatType(unsigned int slot);                   // 0x007485D0
-    int GetSlotTintOverride(unsigned char slot);                  // 0x00747DF0
-    unsigned char GetSlotVariation(unsigned char slot);           // 0x00747D30
-    ECBase::ECString GetTattooMaskFile();                         // 0x007486C0
+                           unsigned int part);              // 0x00748120 (BodyModels passes this in ecx)
+    C2DASource *EquipmentVariationTable(unsigned int slot); // 0x00748550
+    float ForScript_GetCreatureGoreLevel();                 // 0x00748520
+    wchar_t GenderLetter(unsigned char param_1);            // 0x00749020 (callers pass this in ecx)
+    ECBase::ECString GetBodyTintMaskFile();                 // 0x00748790
+    void *GetHeadMorph(bool loadNow);                       // 0x0074A7C0
+    float GetHeadPartGore(unsigned char part);              // 0x00747ED0
+    unsigned short GetHeadPartId(unsigned char part);       // 0x00747E70
+    unsigned char GetHeadPartVariation(unsigned char part); // 0x00747E90
+    unsigned int GetModelKind(unsigned char original);      // 0x007490D0
+    unsigned short GetSlotBaseItem(unsigned char slot);     // 0x00747CF0
+    float GetSlotGore(unsigned char slot);                  // 0x00747E30
+    unsigned char GetSlotHeraldry(unsigned char slot);      // 0x00747D70
+    int GetSlotMaterialType(unsigned char slot);            // 0x00747DB0
+    int GetSlotSoundMatType(unsigned int slot);             // 0x007485D0
+    int GetSlotTintOverride(unsigned char slot);            // 0x00747DF0
+    unsigned char GetSlotVariation(unsigned char slot);     // 0x00747D30
+    ECBase::ECString GetTattooMaskFile();                   // 0x007486C0
     bool HeadModels(ECBase::ECDynArray<ECBase::ECString> *names, bool flag,
                     bool fixed); // 0x0074B010
     // 0x00748160: a member that does not read this (ret 8, the arguments at

@@ -46,7 +46,7 @@ namespace Renderer
 
 void BindMainRenderTarget(unsigned char flag);
 void AddClearedResource(void *resource);
-void *CreateFrameBufferResource(const wchar_t *name, int kind);
+FrameBufferResource *CreateFrameBufferResource(const wchar_t *name, int kind);
 
 namespace ShadowMaps
 {

@@ -54,7 +54,7 @@ namespace Renderer
 void ReleaseRenderTargets(unsigned char release);
 ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames(0);
 bool IsFBEffectFileLoaded(ECBase::ECString *name);
-void *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
+FrameBufferResource *CreateFrameBufferResource(const wchar_t *name, int kind);
 class ObjectNodeLightReference;
 void *__cdecl GetViewState();
 } // namespace Renderer
@@ -877,11 +877,10 @@ void __cdecl Renderer::ApplyFBEffectRequestToLoaded(FBEffectRequest *request)
             if (request->effect.EqualsNoCase(effect->name))
             {
                 found = true;
-                AddUnique(reinterpret_cast<ECBase::ECDynArray<unsigned> *>(
-                              &reinterpret_cast<FrameBufferEffect *>(request->owner)->requirements),
+                AddUnique(reinterpret_cast<ECBase::ECDynArray<unsigned> *>(&request->owner->requirements),
                           reinterpret_cast<unsigned>(effect));
                 AddUnique(reinterpret_cast<ECBase::ECDynArray<unsigned> *>(&effect->dependents),
-                          static_cast<unsigned>(request->owner));
+                          reinterpret_cast<unsigned>(request->owner));
             }
             ++index;
         } while (!found);

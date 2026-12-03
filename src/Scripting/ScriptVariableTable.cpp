@@ -44,7 +44,7 @@ bool ScriptVariableTable::SaveStructHasList(void *saveStruct)
 
 // From src/Scripting/0x007024A0_ScriptVariableTable_GetSaveLabelForType.cpp
 // FUNCTION: 0x007024A0
-unsigned int __stdcall ScriptVariableTable::GetSaveLabelForType(unsigned char variableType)
+unsigned int ScriptVariableTable::GetSaveLabelForType(unsigned char variableType)
 {
     switch (variableType)
     {
@@ -90,13 +90,13 @@ unsigned char ScriptVariableTable::GetTypeForSaveLabel(unsigned int label)
 
 // From src/Scripting/0x00702BC0_ScriptVariableTable_WriteValueField.cpp
 // FUNCTION: 0x00702BC0
-void __stdcall ScriptVariableTable::WriteValueField(void *volatile record, void *saveStruct)
+void ScriptVariableTable::WriteValueField(ScriptVariable *volatile record, Gff4::BlockRef *saveStruct)
 {
     unsigned char *__restrict rec = (unsigned char *)record;
     switch (rec[8])
     {
     case 1: {
-        record = *(void **)(rec + 0xc);
+        record = *(ScriptVariable **)(rec + 0xc);
         ((Gff4::BlockRef *)saveStruct)->SetInt32(Gff4::FieldId::ScriptVarTableValue, (void *)&record);
         return;
     }
@@ -104,8 +104,8 @@ void __stdcall ScriptVariableTable::WriteValueField(void *volatile record, void 
         ((Gff4::BlockRef *)saveStruct)->SetFloat(Gff4::FieldId::ScriptVarTableValue, (float *)(rec + 0xc));
         return;
     case 4: {
-        Gff4::BlockRef *save = (Gff4::BlockRef *)(void *volatile &)saveStruct;
-        record = *(void **)(rec + 0xc);
+        Gff4::BlockRef *save = (Gff4::BlockRef *volatile &)saveStruct;
+        record = *(ScriptVariable **)(rec + 0xc);
         save->SetUInt32(Gff4::FieldId::ScriptVarTableValue, (void *)&record);
         return;
     }
@@ -875,25 +875,6 @@ static __forceinline unsigned int ReadLabel(Gff4::BlockRef &ref)
     return (*ref.ReadDword(&word) &= ~0x40000000u);
 }
 
-unsigned int ScriptVariableTable::GetSaveLabelForType(char variableType)
-{
-    switch ((unsigned char)variableType)
-    {
-    case 1:
-        return g_scriptVarTemplateSVI1;
-    case 2:
-        return g_scriptVarTemplateSVF1;
-    case 3:
-        return g_scriptVarTemplateSVS1;
-    case 4:
-        return g_scriptVarTemplateSVO1;
-    case 12:
-        return g_scriptVarTemplateSVR1;
-    default:
-        return 0;
-    }
-}
-
 // FUNCTION: 0x00705A70
 void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
 {
@@ -935,7 +916,8 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                                     element.offset = source->typeWord;
                                 }
                                 void *fallback;
-                                if (element.block && ReadLabel(generic) == GetSaveLabelForType((char)variable.type) &&
+                                if (element.block &&
+                                    ReadLabel(generic) == GetSaveLabelForType((unsigned char)variable.type) &&
                                     variable.id.NameEquals_wstring(
                                         &element.GetStringById(Gff4::FieldId::ScriptVarTableName, &(fallback = 0))))
                                 {
@@ -964,7 +946,7 @@ void ScriptVariableTable::WriteToSave(Gff4::BlockRef *saveStruct)
                 variable = byType[p.first][p.second];
                 Gff4::RefOut field = list.GetGenericListElement(i + base);
                 Gff4::BlockRef &generic = reinterpret_cast<Gff4::BlockRef &>(field);
-                generic.NewStructBlock(GetSaveLabelForType((char)variable.type));
+                generic.NewStructBlock(GetSaveLabelForType((unsigned char)variable.type));
                 {
                     Gff4::Handle resolved;
                     const Gff4::Handle *__restrict source = generic.ResolveStruct(&resolved);

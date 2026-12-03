@@ -216,7 +216,7 @@ int EC::WorldTimer::CompareTimes(int day1, int ms1, int day2, int ms2)
 
 // From src/Core/0x00A35C40_EC_WorldTimer_DayNumber.cpp
 // FUNCTION: 0x00A35C40
-int __stdcall EC::WorldTimer::DayNumber(unsigned int year, unsigned int month, unsigned int day)
+int EC::WorldTimer::DayNumber(unsigned int year, unsigned int month, unsigned int day)
 {
     unsigned int result;
     if (year <= 0x7d00)

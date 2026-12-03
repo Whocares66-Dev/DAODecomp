@@ -73,7 +73,8 @@ template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 
 extern const unsigned int DAT_00AF046C;
 
-template __declspec(noinline) void std::vector<Conversation::Participant>::push_back(const Conversation::Participant &value);
+template __declspec(noinline) void std::vector<Conversation::Participant>::push_back(
+    const Conversation::Participant &value);
 
 struct PlotGuidLocals
 {
@@ -373,7 +374,7 @@ unsigned char Conversation::Open(unsigned int ownerId, unsigned int otherId, voi
     name = *(ECBase::ECString *)dlgName;
     if (reinterpret_cast<ECBase::ECString *>(this)->Find(L".dlg", 0) < 0)
         name.append(L".dlg");
-    resourceHandle = Resources::Find(this, DAT_00AF046C);
+    resourceHandle = Resources::Find(name, DAT_00AF046C);
     if (resourceHandle.resource != 0)
     {
         unsigned int uVar2 = resourceHandle.Size();
@@ -878,11 +879,9 @@ bool ConversationLine::GetRevertAnim(unsigned int param_2)
 
 // From src/Conversation/0x007F00F0_Conversation_GetLineLocString.cpp
 // FUNCTION: 0x007F00F0
-void *Conversation::GetLineLocString(void *out, unsigned int line)
+LocString Conversation::GetLineLocString(unsigned int line)
 {
-    volatile int x = 0;
-    reinterpret_cast<Conversation *>(reinterpret_cast<char *>(this) + 0x20)->GetLineText(out, line);
-    return out;
+    return reinterpret_cast<Conversation *>(reinterpret_cast<char *>(this) + 0x20)->GetLineText(line);
 }
 
 // From src/Conversation/0x007F0120_Conversation_GetLineIcon.cpp
@@ -1221,7 +1220,6 @@ bool Conversation::WasLineSeenInGame(int line)
     unsigned int seen = 0;
     int buf1[4];
     int buf2[4];
-    int text[10];
     Conversation *dlg = reinterpret_cast<Conversation *>(&dlgImage.data);
     int line_00 = line;
     Gff4::StructReader *reader = (Gff4::StructReader *)(dlg->GetLine(buf1, line_00));
@@ -1233,10 +1231,8 @@ bool Conversation::WasLineSeenInGame(int line)
         CCParty *party = g_clientExoApp->GetParty();
         if (party != 0)
         {
-            void *t = reinterpret_cast<Conversation *>(&dlgImage.data)->GetLineText(text, line_00);
-            bool b = ContainsUInt(party->seenLines, ((LocString *)t)->stringId);
-            reinterpret_cast<ECBase::ECString *>((char *)text + 8)->~ECString();
-            return b;
+            return ContainsUInt(party->seenLines,
+                                reinterpret_cast<Conversation *>(&dlgImage.data)->GetLineText(line_00).stringId);
         }
     }
     return false;
@@ -1966,7 +1962,6 @@ bool Conversation::Start()
             {
                 int tmp[4];
                 int rootBuf[4];
-                int text[10];
             } b;
             image->GetRootStructReader(b.rootBuf);
             int *p = (int *)reinterpret_cast<Gff4::StructReader *>(b.rootBuf)->GetListPtrById(
@@ -1978,9 +1973,7 @@ bool Conversation::Start()
             {
                 do
                 {
-                    int *r = (int *)reinterpret_cast<Conversation *>(image)->GetLineText(b.text, i);
-                    bool eq = r[1] == startStrref;
-                    reinterpret_cast<ECBase::ECString *>(b.text + 2)->~ECString();
+                    bool eq = reinterpret_cast<Conversation *>(image)->GetLineText(i).stringId == startStrref;
                     if (eq)
                     {
                         startLine = i;
