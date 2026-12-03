@@ -188,3 +188,24 @@ void GFxDrawingContext::Clear()
     Shapes = *new GFxShapeWithStyles(0x1fe2);
     NewShapeFlag = false;
 }
+
+// Makes sure the current line style is in the shape, then gives it a complex fill.
+// FUNCTION: 0x009DBAF0
+GFxFillStyle *GFxDrawingContext::CreateLineComplexFill()
+{
+    if (!FreshLineStyle)
+    {
+        GFxShapeWithStyles *shape = Shapes;
+        shape->LineStyles.push_back(LineStyle);
+        PathPacker.SetLine(shape->LineStyles.size());
+    }
+    return Shapes->LineStyles[Shapes->LineStyles.size() - 1].CreateComplexFill();
+}
+
+// FUNCTION: 0x009DBBB0
+void GFxDrawingContext::SetBitmapFill(GFxFillType fillType, GFxImageResource *pimageRes, const Matrix &mtx)
+{
+    GFxFillStyle *fill = SetNewFill();
+    if (fill)
+        fill->SetImageFill(fillType, pimageRes, mtx);
+}
