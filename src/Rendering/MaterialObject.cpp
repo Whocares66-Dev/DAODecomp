@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004FE900..0x00503120 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/MaterialObject.h"
 #include "Graphics/MaterialParameterNames.h"
 #include "Graphics/Texture.h"
@@ -31,6 +34,8 @@ extern const unsigned int DAT_00AF046C;
 
 typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureMap;
 
+template <> __declspec(noalias) TextureMap::Iterator TextureMap::Find(const unsigned int &);
+
 // TextureParameterMap has the same tree, default key and default handle as this
 // Map instantiation.
 static __forceinline TextureMap &AsTextureMap(Graphics::TextureParameterMap &textures)
@@ -41,18 +46,10 @@ static __forceinline TextureMap &AsTextureMap(Graphics::TextureParameterMap &tex
 namespace XMLParser2
 {
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
-}
 
-namespace XMLParser2
-{
 void __cdecl DestroyXMLParser(IXMLParser *parser);
-}
 
-// FUNCTION: 0x004F9390
-Multithreading::SynchSafePointer<Graphics::Material> *Graphics::MaterialObject::GetMaterialHandle()
-{
-    return reinterpret_cast<Multithreading::SynchSafePointer<Material> *>(&handle);
-}
+} // namespace XMLParser2
 
 // folded with CLCDBase's 0x004FE8F0
 const ECBase::ECString &Graphics::MaterialObject::GetName()
@@ -64,6 +61,44 @@ void Graphics::MaterialObject::SetName(const ECBase::ECString &value)
 {
     name1C = value;
 }
+
+#include "Graphics/MaterialTextureDeclaration.h"
+
+#include "Graphics/TextureParameterMap.h"
+#include "Graphics/MaterialPassStateArray.h"
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+// The verified empty destructor is inline at this call site in the executable.
+
+// the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
+// elements)
+__forceinline bool validateMaterial(Graphics::Material *m)
+{
+    int count = m->semantics.size();
+    if (count == 0)
+        m->isValid = false;
+    if (m->defaultSemantic == 0)
+        m->isValid = false;
+    if (m->isValid)
+    {
+        unsigned int n = m->semantics.size();
+        bool r = false;
+        while (n != 0)
+        {
+            --n;
+            if (!(*m->semantics.GetOrDefault(n))->IsValid())
+                m->isValid = false;
+            else
+                r = true;
+        }
+        m->isValid = r;
+        return r;
+    }
+    return *(volatile bool *)&m->isValid;
+}
+
+int Graphics::Material::s_nextSerial;
 
 // From src/Rendering/0x004FE900_Graphics_MaterialObject_GetResourceContext.cpp
 // FUNCTION: 0x004FE900
@@ -77,6 +112,14 @@ int Graphics::MaterialObject::GetResourceContext()
 ECBase::ECDynArray<Graphics::MaterialTextureDeclaration> *Graphics::MaterialObject::GetDeclaredTextures()
 {
     return &declaredTextures;
+}
+
+unsigned int Graphics::MaterialObject::s_nextId;
+
+// FUNCTION: 0x004FE920
+bool Graphics::MaterialObject::IsValid()
+{
+    return field10;
 }
 
 // From src/Rendering/0x004FE930_Graphics_MaterialObject_SetOverride.cpp
@@ -93,6 +136,29 @@ void Graphics::MaterialObject::SetSemantic(void *sem)
     if (sem != 0)
         semantic = (unsigned int)sem;
 }
+
+// From
+// src/Rendering/0x004FEA00_Graphics_MaterialTextureDeclaration_MaterialTextureDeclaration.cpp
+// FUNCTION: 0x004FEA00
+Graphics::MaterialTextureDeclaration::MaterialTextureDeclaration(const MaterialTextureDeclaration &source)
+    : parameterNameId(source.parameterNameId), prefix(source.prefix), suffix(source.suffix),
+      defaultNameId(source.defaultNameId)
+{
+}
+
+// The exe folds the default constructor with WStringPair's (0x004F26B0) and the destructor into 0x00491460.
+Graphics::MaterialTextureDeclaration::MaterialTextureDeclaration()
+{
+}
+
+Graphics::MaterialTextureDeclaration::~MaterialTextureDeclaration()
+{
+}
+
+#include "ECBase/ECDynArray.h"
+
+// The declarations' out-of-range element (MaterialObjectInstance's lookups).
+template Graphics::MaterialTextureDeclaration ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default;
 
 // FUNCTION: 0x004FEFD0
 void Graphics::MaterialObject::CollectResourceFootprint(void *collector)
@@ -268,8 +334,102 @@ void Graphics::MaterialObject::GetMemoryFootprint(int *size, int *video_size)
     *size += declaredTextures.capacity() * sizeof(MaterialTextureDeclaration);
 }
 
+// Find's body is visible here, as the original unit's template gave it (one
+// folded out-of-line body for 4-byte keys and values, 0x004FF140): the caller
+// keeps the found node in a register across the call only so.
+template <class K, class V> typename Map<K, V>::Iterator Map<K, V>::Find(const K &key)
+{
+    Iterator result;
+    typename Tree::iterator found(entries.find(key));
+    const typename Tree::iterator end(entries.end());
+    if (found != end)
+    {
+        result.valid = true;
+        result.it = found;
+    }
+    return result;
+}
+
+// From
+// src/Rendering/0x004FF730_Graphics_MaterialObject_FindVector4ArrayParameter.cpp
+// FUNCTION: 0x004FF730
+ECBase::ECDynArray<Math::Float4> *Graphics::MaterialObject::FindVector4ArrayParameter(void *param_1)
+{
+    MaterialParameterNames *names = MaterialParameterNames::Get();
+    param_1 = (void *)names->FindId(param_1);
+    Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Iterator found =
+        vector4ArrayDefaults.Find(reinterpret_cast<unsigned int &>(param_1));
+    return found.valid ? vector4ArrayDefaults.ValuePtr(found) : 0;
+}
+
+typedef Map<unsigned int, ECBase::ECDynArray<Math::Float4> > VectorArrayDefaults;
+
+// FUNCTION: 0x004FF7A0
+void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, void *passBlock)
+{
+    // Pass bindings use MaterialParam slots 6 (kind) and 8 (SetValue).
+    MaterialParam *parameter = reinterpret_cast<MaterialParam *>(request);
+    unsigned int size = 0;
+    void *value = 0;
+    unsigned int key = parameter->nameId;
+    switch (parameter->GetType())
+    {
+    case 0: {
+        TextureMap &textures = AsTextureMap(textureDefaults);
+        TextureMap::Iterator pos = textures.Find(key);
+        if (pos.valid)
+        {
+            value = &textures.ValueOrDefault(pos);
+            size = 8;
+        }
+        break;
+    }
+    case 2: {
+        Map<unsigned int, Math::Float4>::Iterator pos = vector4Defaults.Find(key);
+        if (pos.valid)
+        {
+            value = &vector4Defaults.ValueOrDefault(pos);
+            size = 16;
+        }
+        break;
+    }
+    case 3: {
+        Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Iterator pos = vector4ArrayDefaults.Find(key);
+        if (pos.valid)
+        {
+            ECBase::ECDynArray<Math::Float4> *array = &vector4ArrayDefaults.ValueOrDefault(pos);
+            value = array->DataOrNull();
+            size = array->size() * 16;
+        }
+        break;
+    }
+    case 1: {
+        Map<unsigned int, float>::Iterator pos = floatDefaults.TryFind(key);
+        if (pos.valid)
+        {
+            value = &floatDefaults.ValueOrDefault(pos);
+            size = 4;
+        }
+        break;
+    }
+    case 5: {
+        Map<unsigned int, void *>::Iterator pos = matrixDefaults.TryFind(key);
+        if (pos.valid)
+        {
+            value = matrixDefaults.ValueOrDefault(pos);
+            size = 64;
+        }
+        break;
+    }
+    case 8:
+        return;
+    }
+    parameter->SetValue(value, size, passBlock);
+}
+
 // From src/Rendering/0x00500DF0_Graphics_MaterialObject_AddTextureRequest.cpp
 extern Eclipse::IGraphicsInternal *g_graphics;
+
 extern ECBase::ECString g_defaultMissingTextureName;
 
 // FUNCTION: 0x00500DF0
@@ -338,6 +498,7 @@ void Graphics::MaterialObject::SetMatrixParameter(void *name, void *matrix)
 template <> __declspec(noinline) Map<unsigned int, Math::VectorUA4f>::Map(Math::VectorUA4f value) : defaultValue(&value)
 {
 }
+
 void dao_emit_Map_VectorUA4f_ctor(Map<unsigned int, Math::VectorUA4f> *p, Math::VectorUA4f v)
 {
     new (p) Map<unsigned int, Math::VectorUA4f>(v);
@@ -441,6 +602,18 @@ void Graphics::MaterialObject::SetVector4ArrayParameter(void *name, void *array)
     MaterialParameterNames *names = MaterialParameterNames::Get();
     name = (void *)names->GetOrAddId(name);
     vector4ArrayDefaults.entries[(unsigned int &)name] = *(ECBase::ECDynArray<Math::Float4> *)array;
+}
+
+// FUNCTION: 0x005027B0
+Graphics::TextureParameterMap &Graphics::TextureParameterMap::operator=(const TextureParameterMap &other)
+{
+    if (this != &other)
+    {
+        std::map<unsigned int, Multithreading::SynchSafePointer<int> >::operator=(other);
+        defaultKey = other.defaultKey;
+        defaultValue.ptr = other.defaultValue.ptr;
+    }
+    return *this;
 }
 
 // FUNCTION: 0x00502800
@@ -635,104 +808,9 @@ void Graphics::MaterialObject::Load()
     ApplyMaterialDefaults();
 }
 
-typedef Map<unsigned int, ECBase::ECDynArray<Math::Float4> > VectorArrayDefaults;
-template <> __declspec(noalias) TextureMap::Iterator TextureMap::Find(const unsigned int &);
-
-// FUNCTION: 0x004FF7A0
-void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, void *passBlock)
+// FUNCTION: 0x00503110
+bool Graphics::Material::SetDefaultSemantic(MaterialSemantic *semantic)
 {
-    // Pass bindings use MaterialParam slots 6 (kind) and 8 (SetValue).
-    MaterialParam *parameter = reinterpret_cast<MaterialParam *>(request);
-    unsigned int size = 0;
-    void *value = 0;
-    unsigned int key = parameter->nameId;
-    switch (parameter->GetType())
-    {
-    case 0: {
-        TextureMap &textures = AsTextureMap(textureDefaults);
-        TextureMap::Iterator pos = textures.Find(key);
-        if (pos.valid)
-        {
-            value = &textures.ValueOrDefault(pos);
-            size = 8;
-        }
-        break;
-    }
-    case 2: {
-        Map<unsigned int, Math::Float4>::Iterator pos = vector4Defaults.Find(key);
-        if (pos.valid)
-        {
-            value = &vector4Defaults.ValueOrDefault(pos);
-            size = 16;
-        }
-        break;
-    }
-    case 3: {
-        Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Iterator pos = vector4ArrayDefaults.Find(key);
-        if (pos.valid)
-        {
-            ECBase::ECDynArray<Math::Float4> *array = &vector4ArrayDefaults.ValueOrDefault(pos);
-            value = array->DataOrNull();
-            size = array->size() * 16;
-        }
-        break;
-    }
-    case 1: {
-        Map<unsigned int, float>::Iterator pos = floatDefaults.TryFind(key);
-        if (pos.valid)
-        {
-            value = &floatDefaults.ValueOrDefault(pos);
-            size = 4;
-        }
-        break;
-    }
-    case 5: {
-        Map<unsigned int, void *>::Iterator pos = matrixDefaults.TryFind(key);
-        if (pos.valid)
-        {
-            value = matrixDefaults.ValueOrDefault(pos);
-            size = 64;
-        }
-        break;
-    }
-    case 8:
-        return;
-    }
-    parameter->SetValue(value, size, passBlock);
-}
-
-unsigned int Graphics::MaterialObject::s_nextId;
-
-// FUNCTION: 0x004FE920
-bool Graphics::MaterialObject::IsValid()
-{
-    return field10;
-}
-
-// Find's body is visible here, as the original unit's template gave it (one
-// folded out-of-line body for 4-byte keys and values, 0x004FF140): the caller
-// keeps the found node in a register across the call only so.
-template <class K, class V> typename Map<K, V>::Iterator Map<K, V>::Find(const K &key)
-{
-    Iterator result;
-    typename Tree::iterator found(entries.find(key));
-    const typename Tree::iterator end(entries.end());
-    if (found != end)
-    {
-        result.valid = true;
-        result.it = found;
-    }
-    return result;
-}
-
-// From
-// src/Rendering/0x004FF730_Graphics_MaterialObject_FindVector4ArrayParameter.cpp
-// FUNCTION: 0x004FF730
-ECBase::ECDynArray<Math::Float4> *Graphics::MaterialObject::FindVector4ArrayParameter(void *param_1)
-{
-    MaterialParameterNames *names = MaterialParameterNames::Get();
-    param_1 = (void *)names->FindId(param_1);
-    Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Iterator found =
-        vector4ArrayDefaults.Find(reinterpret_cast<unsigned int &>(param_1));
-    return found.valid ? vector4ArrayDefaults.ValuePtr(found) : 0;
+    defaultSemantic = semantic;
+    return true;
 }
