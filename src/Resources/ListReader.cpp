@@ -57,12 +57,3 @@ int Gff4::ListReader::IsValid()
     }
     return 0;
 }
-
-// From src/Resources/0x0058C970_Gff4_ListReader_GetElement.cpp
-// FUNCTION: 0x0058C970
-void *Gff4::ListReader::GetElement(void *out, unsigned int index)
-{
-    volatile int local = 0;
-    Gff4::ReadWString(out, base, fieldBase + index * 4 + 4);
-    return out;
-}
