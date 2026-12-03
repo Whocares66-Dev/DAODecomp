@@ -123,3 +123,19 @@ template <> UInt FontPathEncoder::WriteLine(SInt x, SInt y)
 }
 
 // FUNCTION: 0x009D8820 GPodBVector<unsigned char,12>::add
+
+// FUNCTION: 0x009D89B0
+template <> void FontPathEncoder::WriteSInt16fixlen(SInt value)
+{
+    Data->add(static_cast<UByte>(value));
+    Data->add(static_cast<UByte>(value >> 8));
+}
+
+// FUNCTION: 0x009D88D0
+template <> void FontPathEncoder::WriteUInt32fixlen(UInt32 value)
+{
+    Data->add(static_cast<UByte>(value));
+    Data->add(static_cast<UByte>(value >> 8));
+    Data->add(static_cast<UByte>(value >> 16));
+    Data->add(static_cast<UByte>(value >> 24));
+}

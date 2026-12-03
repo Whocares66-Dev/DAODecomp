@@ -179,3 +179,12 @@ bool GFxDrawingContext::DefPointTestLocal(const GPointF &pt, bool testShape, con
     const_cast<GFxDrawingContext *>(this)->AcquirePath(true);
     return Shapes->PointTestLocal(pt, testShape, pinst);
 }
+
+// Resets the path packer and starts over with a fresh, empty shape.
+// FUNCTION: 0x009DB820
+void GFxDrawingContext::Clear()
+{
+    PathPacker.Reset();
+    Shapes = *new GFxShapeWithStyles(0x1fe2);
+    NewShapeFlag = false;
+}
