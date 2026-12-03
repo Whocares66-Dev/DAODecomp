@@ -1219,3 +1219,8 @@ bool Physics::PhysicsActor::ReturnsFalse()
 {
     return false;
 }
+
+void *Physics::PhysicsActor::GetUnk1C()
+{
+    return node;
+}

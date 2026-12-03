@@ -64,7 +64,7 @@ extern ECBase::ECString g_emptyString;
 // Out-of-line STL/container instantiations present in DAOrigins.exe.
 template __declspec(noinline) std::vector<CodexGroup *>::size_type std::vector<CodexGroup *>::size() const;
 template __declspec(noinline) std::vector<CodexEntry *>::size_type std::vector<CodexEntry *>::size() const;
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() throw()
+template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
 {
     return this->value;
 }
@@ -541,7 +541,7 @@ void Journal::RefreshCodexUpdated()
 
 #include "Gff4/BlockRef.h"
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
 }

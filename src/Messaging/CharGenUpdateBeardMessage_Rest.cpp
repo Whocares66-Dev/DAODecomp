@@ -8,10 +8,9 @@ unsigned int CharGenUpdateBeardMessage::GetType::s_guard;
 // FUNCTION: 0x00734460
 void *CharGenUpdateBeardMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((CharGenUpdateBeardMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        CharGenUpdateBeardMessage::GetType::s_guard = CharGenUpdateBeardMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

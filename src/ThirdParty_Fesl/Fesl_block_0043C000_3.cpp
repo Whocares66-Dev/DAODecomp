@@ -227,8 +227,23 @@ struct FeslStorage
 };
 struct FeslCopyObject
 {
-    int data[0x78 / 4];
+    int pad0[15];
+    char text[0x20];
+    int unk5C, unk60, unk64;
+    Fesl::FeslDateTime dateTime;
+    unsigned char unk74;
+    void FUN_0043C190(const FeslCopyObject &);
     FeslCopyObject &FUN_0043C430(const FeslCopyObject &rhs);
+    __forceinline void CopyFrom(const FeslCopyObject &rhs)
+    {
+        FUN_0043C190(rhs);
+        strcpy(text, rhs.text);
+        unk5C = rhs.unk5C;
+        unk60 = rhs.unk60;
+        unk64 = rhs.unk64;
+        dateTime = rhs.dateTime;
+        unk74 = rhs.unk74;
+    }
 };
 struct FeslRecord
 {
@@ -267,7 +282,7 @@ static __forceinline FeslIter ucopy(FeslIter f, FeslIter l, FeslIter d)
 {
     return FUN_0043CB70(f, l, d, FeslFalseType());
 }
-void FUN_0043CC90(FeslRecord *first, FeslRecord *last, FeslRecord *dest);
+FeslRecord *FUN_0043CC90(FeslRecord *first, FeslRecord *last, FeslRecord *dest);
 struct FeslVector
 {
     FeslRecord *mpBegin;
@@ -277,6 +292,20 @@ struct FeslVector
     void FUN_0043B2C0(FeslRecord *first, FeslRecord *last);
     void FUN_0043FEE0(FeslIter position, const FeslRecord &value);
 };
+
+// FUNCTION: 0x0043CC90
+FeslRecord *FUN_0043CC90(FeslRecord *first, FeslRecord *last, FeslRecord *dest)
+{
+    while (last != first)
+    {
+        --last;
+        --dest;
+        if (last != dest)
+            dest->storage.FUN_0042A250(last->storage.first, last->storage.last);
+        dest->rest.CopyFrom(last->rest);
+    }
+    return dest;
+}
 
 // From src/ThirdParty_Fesl/0x0043C330_FUN_0043C330.cpp
 // FUNCTION: 0x0043C330

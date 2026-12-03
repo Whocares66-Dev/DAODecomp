@@ -1,57 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/TxnPacket.h"
 #include <stdio.h>
-struct FeslBuf
-{
-    void Reset();
-};
-struct FeslObject
-{
-    char pad0[0x18];
-    unsigned unk18;
-    void SetString(const char *, const char *);
-    void SetNumber(const char *, unsigned);
-    void FUN_00428530(FeslObject *, const char **, unsigned);
-    void FUN_0042D020(FeslObject *, const void *, unsigned, const char **, unsigned, unsigned);
-};
 extern const char *DAT_00BF1ACC;
 int FUN_0041E160(unsigned);
-struct FeslU03Owner
-{
-    __int64 id;
-    unsigned type;
-    unsigned unkC;
-};
-// Writes owner IDs, types and period into a FESL request.
-// From src/ThirdParty_Fesl/0x0042D020_FUN_0042D020.cpp
-// FUNCTION: 0x0042D020
-void FeslObject::FUN_0042D020(FeslObject *object, const void *data, unsigned count, const char **values, unsigned n,
-                              unsigned period)
-{
-    const char *txn = DAT_00BF1ACC;
-    ((FeslBuf *)object)->Reset();
-    object->unk18 = 0x72616e6b;
-    object->SetString("TXN", txn);
-    object->SetNumber("owners.[]", count);
-    if (data)
-    {
-        const FeslU03Owner *owners = (const FeslU03Owner *)data;
-        for (unsigned i = 0; i < count; ++i)
-        {
-            int keyStorage[8];
-            int valueStorage[8];
-            char *key = (char *)keyStorage;
-            char *value = (char *)valueStorage;
-            sprintf(key, "owners.%d.ownerId", i);
-            sprintf(value, "%I64d", owners[i].id);
-            object->SetString(key, value);
-            sprintf(key, "owners.%d.ownerType", i);
-            object->SetNumber(key, owners[i].type);
-        }
-    }
-    object->SetNumber("periodId", FUN_0041E160(period));
-    FUN_00428530(object, values, n);
-}
 
 #include <string.h>
 #include "Fesl/AllocatorImpl.h"
@@ -59,10 +10,6 @@ struct FeslFields
 {
     int data[16];
     void *FUN_00424460(unsigned char *, int);
-};
-struct FeslU03Class
-{
-    void Init();
 };
 struct FeslU03Data
 {
@@ -168,39 +115,6 @@ struct FeslU03ClassA
     void FUN_00436920(FeslU03Input *);
     void FUN_004365F0();
 };
-// Copies the input data and schedules a request.
-// From src/ThirdParty_Fesl/0x00436920_FUN_00436920.cpp
-// FUNCTION: 0x00436920
-void FeslU03ClassA::FUN_00436920(FeslU03Input *input)
-{
-    FeslU03Input *p = input ? (input->kind == 7 ? input : 0) : 0;
-    FeslU03Data *src = &p->data;
-    data = (FeslU03Data *)Fesl::Allocator::GetInstance()->vf07_Allocate(0x4c, 0);
-    FeslU03Data *allocated = data;
-    if (allocated)
-    {
-        allocated->unk40 = 0;
-        allocated->unk44 = 0;
-        allocated->unk48 = 0;
-        allocated->text[0] = 0;
-    }
-    FeslU03Data *dst = data;
-    if (!src)
-        dst->text[0] = 0;
-    else
-        strncpy(dst->text, src->text, 0x40);
-    dst->unk48 = src->unk48;
-    dst->FUN_00431710(src->unk40, src->unk44);
-    int buffer[256];
-    FeslFields fields;
-    fields.FUN_00424460((unsigned char *)buffer, 0x400);
-    context->iface->writer->write(&fields, src, src->unk40, src->unk44, 4);
-    Method m = &FeslU03ClassA::FUN_004365F0;
-    Scheduler *scheduler = context->iface->get()->get();
-    scheduler->run(&fields, FeslU03Callback(this, m), 0, 10000);
-    result = fields.data[9];
-    ((FeslU03Class *)&fields)->Init();
-}
 
 struct Fesl::TxnPacket;
 struct Source

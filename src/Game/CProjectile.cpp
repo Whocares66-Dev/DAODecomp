@@ -129,7 +129,7 @@ float __cdecl HomogeneousLength(const Vector4f &v);
 }
 
 extern const double DAT_00AE7118;
-Vector3 CProjectile::s_gravity; // 0x00C11840
+Vector3 CProjectile::s_gravity(0.0f, 0.0f, -9.81f); // 0x00C11840
 ProjectileCache g_projectileCache;
 
 // From src/Game/0x007E67F0_CProjectile_PlaySurfaceHitSound.cpp
@@ -1280,4 +1280,9 @@ void CProjectile::Update(float param_1)
 CastRecord *CProjectile::GetCastRecord()
 {
     return records.GetCastRecord();
+}
+
+int CProjectile::vf1C0(int, int)
+{
+    return 0;
 }

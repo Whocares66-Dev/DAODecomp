@@ -8,10 +8,9 @@ unsigned int SkipCutsceneMessage::GetType::s_guard;
 // FUNCTION: 0x00775290
 void *SkipCutsceneMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((SkipCutsceneMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        SkipCutsceneMessage::GetType::s_guard = SkipCutsceneMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

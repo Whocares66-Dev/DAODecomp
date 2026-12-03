@@ -1365,10 +1365,9 @@ void GUI::DragonAgeGUISystem::RegisterHandler_HideInventoryGUIMessage()
 // src/GUI/0x0060CFA0_GUI_DragonAgeGUISystem_RegisterHandler_ShowJournalGUIMessage.cpp
 inline void *GUI::ShowJournalGUIMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::ShowJournalGUIMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::ShowJournalGUIMessage::GetType::s_guard = GUI::ShowJournalGUIMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;
@@ -1406,10 +1405,9 @@ void GUI::DragonAgeGUISystem::RegisterHandler_ShowJournalGUIMessage()
 // src/GUI/0x0060D030_GUI_DragonAgeGUISystem_RegisterHandler_HideJournalGUIMessage.cpp
 inline void *GUI::HideJournalGUIMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::HideJournalGUIMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::HideJournalGUIMessage::GetType::s_guard = GUI::HideJournalGUIMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;
@@ -2000,10 +1998,9 @@ void GUI::DragonAgeGUISystem::RegisterHandler_TestSoundSetMessage()
 // src/GUI/0x0060DCF0_GUI_DragonAgeGUISystem_RegisterHandler_ForceInventoryRefreshMessage.cpp
 inline void *GUI::ForceInventoryRefreshMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::ForceInventoryRefreshMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::ForceInventoryRefreshMessage::GetType::s_guard = GUI::ForceInventoryRefreshMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;
@@ -2125,7 +2122,7 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::InvokeCallbackMessage &
 namespace SmartData
 {
 template <class T, template <class> class L, template <class> class S, class N>
-__declspec(noinline) T Attribute<T, L, S, N>::Get() throw()
+__declspec(noinline) T Attribute<T, L, S, N>::Get() const throw()
 {
     return this->value;
 }

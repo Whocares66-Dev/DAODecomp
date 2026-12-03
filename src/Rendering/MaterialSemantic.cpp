@@ -8,6 +8,8 @@
 #include "Graphics/MaterialLogicBlock.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 
+WStringMap<int> Graphics::MaterialSemantic::s_idsByName(-1);
+
 namespace Graphics
 {
 unsigned long long ParseMaterialCategories(const wchar_t *text);
@@ -497,4 +499,3 @@ bool Graphics::MaterialSemantic::IsValid()
     return isValid;
 }
 
-WStringMap<int> Graphics::MaterialSemantic::s_idsByName(-1);

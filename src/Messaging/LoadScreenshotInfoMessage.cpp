@@ -8,10 +8,9 @@ unsigned int LoadScreenshotInfoMessage::GetType::s_guard;
 // FUNCTION: 0x00621C70
 void *LoadScreenshotInfoMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((LoadScreenshotInfoMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        LoadScreenshotInfoMessage::GetType::s_guard = LoadScreenshotInfoMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

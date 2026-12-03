@@ -1303,8 +1303,33 @@ void FUN_009CC4C0(const GASFnCall &fn);
 
 void FUN_00965C20(const GASFnCall &);
 void FUN_009352B0(const GASFnCall &);
-void FUN_00933190(const GASFnCall &);
-void FUN_009330D0(const GASFnCall &);
+// showLanguageBar(path): the IME manager loads and shows its language bar movie.
+// FUNCTION: 0x009330D0
+static void GAS_ShowLanguageBar(const GASFnCall &fnArg)
+{
+    if (fnArg.NArgs >= 1)
+    {
+        GPtr<GFxIMEManager> pimeManager = fnArg.Env->GetTarget()->GetMovieRoot()->GetIMEManager();
+        if (pimeManager)
+        {
+            GASString path = fnArg.Arg(0).ToString(fnArg.Env);
+            pimeManager->ShowLanguageBar(path.ToCStr());
+        }
+    }
+}
+// getInputLanguage(): the IME manager's current input language, "UNKNOWN" without one.
+// FUNCTION: 0x00933190
+static void GAS_GetInputLanguage(const GASFnCall &fnArg)
+{
+    if (fnArg.Env)
+    {
+        GPtr<GFxIMEManager> pimeManager = fnArg.Env->GetMovieRoot()->GetIMEManager();
+        GASString language = fnArg.Env->GetGC()->GetStringManager()->CreateConstString("UNKNOWN", 7);
+        if (pimeManager)
+            language = pimeManager->GetInputLanguage().ToCStr();
+        fnArg.Result->SetString(language);
+    }
+}
 // System.IME.showStatusWindow(): the IME manager loads and shows its status window.
 // FUNCTION: 0x00933150
 static void GAS_ShowStatusWindow(const GASFnCall &fnArg)
@@ -1343,8 +1368,8 @@ GASGlobalContext::GASGlobalContext(GFxMovieRoot *movie)
     pGlobal->SetConstMemberRaw(&sc, "isFinite", GASValue(GAS_GlobalIsFinite));
     pGlobal->SetConstMemberRaw(&sc, "imecommand", GASValue(GAS_GlobalIMECommand));
     pGlobal->SetConstMemberRaw(&sc, "setIMECandidateListStyle", GASValue(GAS_SetIMECandidateListStyle));
-    pGlobal->SetConstMemberRaw(&sc, "getInputLanguage", GASValue(FUN_00933190));
-    pGlobal->SetConstMemberRaw(&sc, "showLanguageBar", GASValue(FUN_009330D0));
+    pGlobal->SetConstMemberRaw(&sc, "getInputLanguage", GASValue(GAS_GetInputLanguage));
+    pGlobal->SetConstMemberRaw(&sc, "showLanguageBar", GASValue(GAS_ShowLanguageBar));
     pGlobal->SetConstMemberRaw(&sc, "showStatusWindow", GASValue(GAS_ShowStatusWindow));
     pGlobal->SetConstMemberRaw(&sc, "getIMECandidateListStyle", GASValue(GAS_GetIMECandidateListStyle));
     pGlobal->SetMemberRaw(&sc, GetBuiltin(GASBuiltin_Object), GASValue(objectCtor));

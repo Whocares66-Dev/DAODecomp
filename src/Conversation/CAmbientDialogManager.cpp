@@ -238,7 +238,7 @@ void CAmbientDialogManager::EndEntry(unsigned int id, bool flag)
     }
 }
 
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() throw()
+template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
 {
     return this->value;
 }

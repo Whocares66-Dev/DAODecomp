@@ -18,10 +18,10 @@ extern Fesl::LegacyCommand *PTR_DAT_00bf1120[];
 namespace Fesl
 {
 
-// FUNCTION: 0x00421660 Fesl::FeslUnknown_00421660::`scalar deleting destructor'
+// FUNCTION: 0x00421660 Fesl::HubService::`scalar deleting destructor'
 
 // FUNCTION: 0x00426DE0
-ChunkService::ChunkService(ServiceHubImpl *hub) throw() : FeslUnknown_00421660(hub)
+ChunkService::ChunkService(ServiceHubImpl *hub) throw() : HubService(hub)
 {
     if (!DAT_00C1D9F0)
     {

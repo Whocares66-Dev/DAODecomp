@@ -34,9 +34,9 @@ class GFxConstShapeCharacterDef : public GFxShapeBaseCharacterDef
                                                   GFxMovieDefImpl *pbindingImpl); // +0x20, 0x0095B9C0
     virtual void f9();                                                            // +0x24
     virtual void vfunction11(float, GFxRenderConfig *);                           // +0x28
-    virtual void f11();                                                           // +0x2C
+    virtual void f11(GRectF *out) const;                                         // +0x2C, 0x0094A470 forwards to the shape member's bounds
     virtual void vfunction13(int, float);                                         // +0x30
-    virtual void f13();                                                           // +0x34
+    virtual UInt32 f13() const;                                                 // +0x34, 0x00948D10 forwards to the shape member's ComputeGeometryHash
     virtual void FUN_00948D20(Input *);                                           // +0x38
     virtual void f15();                                                           // +0x3C
     virtual void f16();                                                           // +0x40

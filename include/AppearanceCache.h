@@ -10,7 +10,7 @@
 class AppearanceCache : public TwoDimArrayCache
 {
   public:
-    AppearanceCache() : TwoDimArrayCache(20)
+    __forceinline AppearanceCache() : TwoDimArrayCache(20)
     {
     }
     class AppearanceEntry : public TwoDimArrayCache::Entry

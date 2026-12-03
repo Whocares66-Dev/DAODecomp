@@ -8,10 +8,9 @@ unsigned int GUICursorMiddleButtonUpMessage::GetType::s_guard;
 // FUNCTION: 0x00771E00
 void *GUICursorMiddleButtonUpMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUICursorMiddleButtonUpMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUICursorMiddleButtonUpMessage::GetType::s_guard = GUICursorMiddleButtonUpMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

@@ -1,6 +1,7 @@
 // TOOLCHAIN: rtm
 #include "DirtySDK/Util.h"
 #include <stddef.h>
+#include <stdio.h>
 #include <stdarg.h>
 #include <ctype.h>
 #include <string.h>
@@ -9,8 +10,6 @@
 
 namespace DirtySDK
 {
-
-extern "C" int __cdecl _vsnprintf(char *buffer, size_t count, const char *format, va_list args);
 
 extern const int DAT_00ae6858[2][12];
 } // namespace DirtySDK

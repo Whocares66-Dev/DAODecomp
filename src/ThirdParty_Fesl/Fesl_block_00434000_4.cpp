@@ -14,7 +14,7 @@
 #include "Physics/ShapePrototype.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Fesl/AllocatorImpl.h"
-#include "Fesl/FeslUnknown_00431B50.h"
+#include "Fesl/CountryTable.h"
 
 void operator delete(void *) throw();
 
@@ -463,7 +463,7 @@ int FUN_00435AA0(int a, int b)
 
 // From src/ThirdParty_Fesl/0x00435C60_FUN_00435C60.cpp
 // FUNCTION: 0x00435C60
-void Fesl::FeslUnknown_00431B50::vf10(const char *code, int destination)
+void Fesl::CountryTable::vf10(const char *code, int destination)
 {
     Entry record;
     unsigned index = 0;

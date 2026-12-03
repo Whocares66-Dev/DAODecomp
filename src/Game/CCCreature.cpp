@@ -359,7 +359,7 @@ extern CClientExoApp *g_clientExoApp;
 namespace SmartData
 {
 template <class T, template <class> class L, template <class> class S, class N>
-__declspec(noinline) T Attribute<T, L, S, N>::Get()
+__declspec(noinline) T Attribute<T, L, S, N>::Get() const
 {
     return this->value;
 }
@@ -1834,7 +1834,7 @@ void CCCreature::SetEffectsActive(bool run)
 // FUNCTION: 0x006A1730
 void CCCreature::CreateCoarseSelectionActor()
 {
-    static const wchar_t s_actorName[] = L"CoarseSelectionActor";
+    static wchar_t s_actorName[] = L"CoarseSelectionActor";
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
@@ -9397,6 +9397,19 @@ Messages::ClassInfo *CCCreature::GetClassInfo()
     return StaticClassInfo();
 }
 
+// SEffectsHolder's slot 14 (this is the SEffectsHolder at +0x70).
+// FUNCTION: 0x006BA790
+void CCCreature::SEffectsHolder_SetControllerInteractionCount(unsigned char count)
+{
+    SetControllerInteractionCount(count);
+}
+
+// ItemPossessor's slot 5: the body the exe shares at 0x007EBCF0 (Store's).
+unsigned int CCCreature::GetOwnerId()
+{
+    return CGameObject_data.Get();
+}
+
 // FUNCTION: 0x006BA800
 ItemLocation *CCCreature::GetItemLocation()
 {
@@ -11656,7 +11669,13 @@ void CCCreature::UpdatePerception()
 extern const unsigned int DAT_00AF0468;
 
 template <>
-CCCreature::SoundSetMap::size_type CCCreature::SoundSetMap::_Mybase::count(const ECBase::ECString &key) const;
+CCCreature::SoundSetMap::iterator CCCreature::SoundSetMap::_Mybase::lower_bound(const ECBase::ECString &key);
+
+// FUNCTION: 0x005066E0 CCCreature::SoundSetData::Contains
+bool CCCreature::SoundSetData::Contains(const ECBase::ECString &key)
+{
+    return !map.empty() && map.find(key) != map.end();
+}
 
 // FUNCTION: 0x006BD0E0
 void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
@@ -11702,7 +11721,7 @@ void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
                     if (hasEntry)
                     {
                         ECBase::ECString fxe = ECBase::ECString(static_cast<long>(entryId), 0) + L"_m.fxe";
-                        if (static_cast<unsigned char>(soundSetData.map.count(fxe)) == 0)
+                        if (!soundSetData.Contains(fxe))
                         {
                             Resources res = Resources::FindNoWait(&fxe, DAT_00AF0468);
                             if (res.State() != 3)

@@ -12,7 +12,7 @@ class TheaterTransactionTransport : public TransactionTransport
     virtual void vf04(TxnPacket *request, int id);                                     // 0x004254C0
     virtual int vf08(TxnPacket *packet);                                               // 0x00420A30
     virtual int vf0C(const TxnPacket *packet);                                         // 0x00420A60
-    virtual FeslUnknown_00431180 *vf14(::ServiceHubImpl *hub, TxnPacket *fields);      // 0x00420A70
+    virtual TxnService *vf14(::ServiceHubImpl *hub, TxnPacket *fields);                // 0x00420A70
     virtual unsigned vf18(const TxnPacket *packet, char isRequest, char isFragmented); // 0x00420A80
     virtual bool vf1C(const TxnPacket *packet);                                        // 0x0091FC50 (folded)
 };

@@ -1000,10 +1000,6 @@ void CClientOptions::BuildRefreshRateChoices()
 typedef std::pair<int, int> Resolution;
 typedef SmartData::Attribute<int> IntAttribute;
 typedef SmartData::Attribute<ECBase::ECString> StringAttribute;
-namespace SmartData
-{
-bool operator==(IntAttribute &, IntAttribute &);
-}
 
 // The lookup body is visible to this caller in the original translation unit.
 template <> __declspec(noinline) int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution &value)

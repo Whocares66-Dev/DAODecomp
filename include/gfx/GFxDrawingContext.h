@@ -43,8 +43,6 @@ class GFxDrawingContext : public GRefCountBase<GFxDrawingContext>
 
     void Display(GFxDisplayContext &context, const Matrix &mat, const Cxform &cx, BlendType blend, bool edgeAADisabled);
 
-    void ResetFill();
-
     void MoveTo(Float x, Float y);
     void LineTo(Float x, Float y);
     void CurveTo(Float cx, Float cy, Float ax, Float ay);

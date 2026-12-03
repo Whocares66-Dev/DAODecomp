@@ -18,6 +18,19 @@ SoundProjectMap::SoundProjectMap() : map(0)
 {
 }
 
+// The exe keeps this body for the sound code's pointer-valued maps at 0x005B7BC0 and reaches it from the project
+// map's destructor through the jmp at 0x005B8120.
+// FUNCTION: 0x005B7BC0
+template <> void WStringMap<SoundProject *>::ClearAndDeleteValues()
+{
+    Map &entries = map;
+    for (Map::iterator it = entries.begin(); it != entries.end(); ++it)
+    {
+        delete it->second;
+    }
+    entries.clear();
+}
+
 // From src/Audio/0x005B8B50_SoundProjectMap_SoundProjectMap.cpp
 // FUNCTION: 0x005B8B50
 SoundProjectMap::~SoundProjectMap()

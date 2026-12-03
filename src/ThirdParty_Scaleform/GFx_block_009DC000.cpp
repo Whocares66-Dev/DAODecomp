@@ -107,16 +107,6 @@ struct State
         return *this;
     }
 };
-struct Stub9DBE60
-{
-    Array *unk0;
-    unsigned unk4, unk8;
-    State unkC;
-    bool Check() const;
-    void FUN_009DC2F0();
-};
-// Updates the current state from entries covering the current position.
-
 struct FUN_009DC410
 {
     volatile int unk00;
@@ -137,26 +127,6 @@ struct FUN_009DC410
     FUN_009DC410 *FUN_009DC410_fn(int a, int b, int c);
 };
 void __fastcall FUN_009DC0B0(FUN_009DC410 *);
-
-struct S
-{
-    volatile int unk0;
-    int unk4;
-    volatile int unk8, unkC, unk10;
-    int unk14;
-    volatile int unk18, unk1C, unk20;
-    int pad24[3];
-    volatile unsigned char unk30;
-    S *FUN_009DC460(int, int, int);
-    void FUN_009DC2F0();
-};
-// Initializes three input fields, resets state, and invokes the setup routine.
-
-struct Receiver
-{
-    void FUN_009DC460(void *a, void *b, void *c);
-    Receiver *FUN_009DC4C0(Receiver *p, void *a, void *b);
-};
 
 // From src/ThirdParty_Scaleform/0x009DC280_FUN_009DC280.cpp
 // FUNCTION: 0x009DC280
@@ -182,42 +152,6 @@ void Cursor::FUN_009DC2D0(int unused)
         FUN_009DC0B0(this);
 }
 
-// From src/ThirdParty_Scaleform/0x009DC2F0_FUN_009DC2F0.cpp
-// FUNCTION: 0x009DC2F0
-void Stub9DBE60::FUN_009DC2F0()
-{
-    if (!Check())
-    {
-        State s;
-        s.a = -1;
-        s.c = -1;
-        unsigned n = unk0->count;
-        s.b = 0;
-        s.d = 0;
-        s.e = 0;
-        s.f = 0;
-        s.j = false;
-        unsigned i = 0;
-        for (; i < n; ++i)
-        {
-            Entry *p = &unk0->entries[i];
-            unsigned length = p->length;
-            unsigned position = unk4;
-            if (length > 0 && position >= p->start && position < p->start + length)
-                ((Data *)&s.g)->FUN_009DC060(&p->data);
-        }
-        unkC = s;
-        unkC.e = 1;
-    }
-    else
-    {
-        unkC.j = 0;
-        unkC.e = 0;
-    }
-    unkC.d = unk4;
-    unkC.f = 0;
-}
-
 // From src/ThirdParty_Scaleform/0x009DC410_FUN_009DC410.cpp
 // FUNCTION: 0x009DC410
 FUN_009DC410 *FUN_009DC410::FUN_009DC410_fn(int a, int b, int c)
@@ -235,33 +169,4 @@ FUN_009DC410 *FUN_009DC410::FUN_009DC410_fn(int a, int b, int c)
     unk34 = c;
     FUN_009DC0B0(this);
     return this;
-}
-
-// From src/ThirdParty_Scaleform/0x009DC460_FUN_009DC460.cpp
-// FUNCTION: 0x009DC460
-S *S::FUN_009DC460(int p1, int p2, int p3)
-{
-    int x = p1;
-    int y = p2;
-    int z = p3;
-    unk0 = x;
-    unk4 = y;
-    unk8 = z;
-    unkC = -1;
-    unk10 = 0;
-    unk14 = -1;
-    unk18 = 0;
-    unk1C = 0;
-    unk20 = 0;
-    unk30 = 0;
-    FUN_009DC2F0();
-    return this;
-}
-
-// From src/ThirdParty_Scaleform/0x009DC4A0_FUN_009DC4A0.cpp
-// FUNCTION: 0x009DC4A0
-Receiver *Receiver::FUN_009DC4C0(Receiver *p, void *a, void *b)
-{
-    p->FUN_009DC460(this, a, b);
-    return p;
 }

@@ -30,8 +30,8 @@ class ConnectionManager
     virtual void vf16() = 0;
     virtual void vf17(bool value) = 0;
     virtual void vf18() = 0;
-    virtual void vf19(int value) = 0;
-    virtual void vf20(int a, int b, int c) = 0;
+    virtual void vf19(const char *info) = 0;
+    virtual void vf20(const char *nuid, const char *password, char encrypted) = 0;
     virtual void vf21() = 0;
     virtual void vf22(const char *value) = 0;
     virtual void vf23() = 0;

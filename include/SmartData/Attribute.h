@@ -82,7 +82,10 @@ class Attribute : public IAttribute, public L<T>, public S<T>, public N
     // Attribute<unsigned int>::Attribute 0x004A9730 called on a zero temporary.
     Attribute(const T & = T()) throw();
     Attribute(const Attribute &) throw();
-    T Get() throw();
+    // out of line, const (operator== below calls it on const attributes):
+    // 0x0053CC40 (mov eax, [ecx+0xC]; 4-byte values), <bool> 0x00838210,
+    // <short> 0x00424010, <float> 0x00478290
+    T Get() const throw();
     T &GetRef()
     {
         return this->value;
@@ -97,6 +100,16 @@ class Attribute : public IAttribute, public L<T>, public S<T>, public N
     // slot 21: scalars by value; returns this (Attribute<int> 0x004A97D0, <short>
     // 0x004985C0: mov eax, esi; ret 4)
 };
+// Two attributes compare their values, __cdecl with both by address (<int>
+// and pointers 0x0062BA50, <bool> 0x006334D0, <short> 0x0069FC20, <TlkString>
+// 0x006F0C40, <float> 0x007B1CA0). Out of line: std::find and the vectors'
+// operator== call it on const elements (std::_Mismatch 0x006335C0, std::find
+// 0x00765C80).
+template <class T, template <class> class L, template <class> class S, class N>
+bool operator==(const Attribute<T, L, S, N> &a, const Attribute<T, L, S, N> &b)
+{
+    return a.Get() == b.Get();
+}
 // Arrays: the constructors can throw (the array's copy allocates), so callers
 // keep the unwinding state around the call; scalar and pointer values (the
 // primary template) construct without it.
@@ -154,7 +167,7 @@ class Attribute<ECBase::ECString, L, S, N>
     // string an ExternalStorage attribute points at (Attribute<ECString,
     // NoMemberLookup, ExternalStorage> 0x00696760 SetFromText, 0x00696800
     // GetTextInto)
-    ECBase::ECString *Get();
+    ECBase::ECString *Get() const;
     virtual void *FindMember(unsigned int);
     virtual ~Attribute();
     virtual bool HasMember(unsigned int);

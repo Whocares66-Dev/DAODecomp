@@ -393,7 +393,7 @@ void *DAT_00bf15f4 = (void *)"";
 
 int DAT_00bf15fc;
 
-__forceinline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : FeslUnknown_00421660(hub)
+__forceinline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : HubService(hub)
 {
     FUN_004216B0();
 }
@@ -417,6 +417,12 @@ void Fesl::AccountService::vf64(TxnPacket *fields)
 void Fesl::AccountService::vf0C(TxnPacket *txn, const char *password, const char *newPassword, char encrypted)
 {
     vf7C(txn, password, newPassword, encrypted);
+}
+
+// FUNCTION: 0x0042A3B0
+void Fesl::AccountService::vf10(TxnPacket *fields)
+{
+    vf80(fields);
 }
 
 // FUNCTION: 0x0042A3C0

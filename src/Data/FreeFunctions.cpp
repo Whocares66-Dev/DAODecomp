@@ -52,7 +52,8 @@ void IntegerToECString(int value, ECBase::ECString *out)
 class AbilityInstance;
 
 template <>
-__declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Get() throw()
+__declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Get() const
+    throw()
 {
     return value;
 }
@@ -68,7 +69,8 @@ template <> ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMem
 }
 
 template <>
-__declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::Get() throw()
+__declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::Get() const
+    throw()
 {
     return value;
 }
@@ -85,7 +87,7 @@ template <> ECBase::ECString SmartData::Attribute<unsigned int, ExplicitObjectID
 
 template <>
 __declspec(noinline) inline AbilityInstance *SmartData::Attribute<AbilityInstance *,
-                                                                  SmartData::PointerMemberLookup>::Get() throw()
+                                                                  SmartData::PointerMemberLookup>::Get() const throw()
 {
     return value;
 }

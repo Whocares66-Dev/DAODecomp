@@ -6,3 +6,8 @@ void *Graphics::MaterialParamVector4Array::Create(const void *name)
 {
     return new MaterialParamVector4Array(name);
 }
+
+int Graphics::MaterialParamVector4Array::GetType()
+{
+    return 3;
+}

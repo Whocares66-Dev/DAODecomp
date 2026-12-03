@@ -46,7 +46,7 @@ void GFxInputEventsQueue::PushMouseButtons(UInt index, const GPointF &pos, UInt1
 }
 
 // FUNCTION: 0x0094DC90
-void GFxInputEventsQueue::PushMouseWheel(SInt index, const GPointF &pos, UInt8 wheel)
+void GFxInputEventsQueue::PushMouseWheel(SInt index, const GPointF &pos, SInt wheel)
 {
     if (pos.x != GFC_MIN_FLOAT)
         PendingMouseMask &= ~(1 << index);

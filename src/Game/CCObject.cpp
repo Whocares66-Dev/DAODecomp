@@ -102,7 +102,8 @@ extern CRules *g_rules;
 #include "Gff4/FieldIds.h"
 #include "AnimEvent.h"
 #include "CommandParameterBlock.h"
-template __declspec(noinline) WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
+template __declspec(noinline)
+WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
 
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 
@@ -1410,7 +1411,7 @@ fade:
 // FUNCTION: 0x00696D20
 unsigned char CCObject::OnAnimEventGameSpeed(void *eventRecord)
 {
-    static const float s_rampSeconds = 0.1f;
+    static float s_rampSeconds = 0.1f;
     ECBase::ECString name(((AnimEvent *)eventRecord)->value);
     float scale = ((ECBase::ECString *)&name)->WideToFloat();
     if (scale > 0.0f)

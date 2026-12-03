@@ -1,9 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_00431180.h"
+#include "Fesl/TxnService.h"
 
 // Emit the deleting destructor for the account-service interface vftable.
-// FUNCTION: 0x00431180 Fesl::FeslUnknown_00431180::`scalar deleting destructor'
-void EmitAccountServiceDestructor(Fesl::FeslUnknown_00431180 *service)
+// FUNCTION: 0x00431180 Fesl::TxnService::`scalar deleting destructor'
+void EmitAccountServiceDestructor(Fesl::TxnService *service)
 {
-    service->FeslUnknown_00431180::~FeslUnknown_00431180();
+    service->TxnService::~TxnService();
 }

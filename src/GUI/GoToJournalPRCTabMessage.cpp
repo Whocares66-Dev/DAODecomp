@@ -8,10 +8,9 @@ unsigned int GUI::GoToJournalPRCTabMessage::GetType::s_guard;
 // FUNCTION: 0x00609360
 void *GUI::GoToJournalPRCTabMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::GoToJournalPRCTabMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::GoToJournalPRCTabMessage::GetType::s_guard = GUI::GoToJournalPRCTabMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

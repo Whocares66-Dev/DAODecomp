@@ -15,10 +15,9 @@ void *CancelTOSMessage::Create()
 // FUNCTION: 0x0061A3A0
 void *CancelTOSMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((CancelTOSMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        CancelTOSMessage::GetType::s_guard = CancelTOSMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

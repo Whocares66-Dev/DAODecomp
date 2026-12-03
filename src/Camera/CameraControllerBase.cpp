@@ -29,12 +29,12 @@ float CameraControllerBase::s_inputCurveGainA = 1.25f;
 float CameraControllerBase::s_inputCurveGainB = 4.0f;
 extern CClientOptions *g_ClientOptions;
 
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
+template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
 {
     return this->value;
 }
 
-template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() throw()
+template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
 {
     return this->value;
 }

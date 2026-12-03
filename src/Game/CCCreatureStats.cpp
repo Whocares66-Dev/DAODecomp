@@ -62,12 +62,16 @@ template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &va
 
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-template <>
-stdext::hash_map<ECBase::ECString, int>::size_type stdext::_Hash<stdext::_Hmap_traits<
-    ECBase::ECString, int, stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> >,
-    std::allocator<std::pair<const ECBase::ECString, int> >, false> >::count(const ECBase::ECString &key) const;
 
 template <> int &stdext::hash_map<ECBase::ECString, int>::operator[](const ECBase::ECString &key);
+template <>
+StringMap<int, ECBase::ECString>::Map::iterator StringMap<int, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &key);
+// The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
+template <>
+__declspec(noinline) StringMap<int, ECBase::ECString>::Map::size_type StringMap<int, ECBase::ECString>::Map::_Mybase::count(const ECBase::ECString &key) const
+{
+    return !empty() && const_cast<_Hash *>(this)->find(key) != end();
+}
 
 template <>
 stdext::hash_map<ECBase::ECString, int>::size_type stdext::_Hash<stdext::_Hmap_traits<
@@ -75,8 +79,8 @@ stdext::hash_map<ECBase::ECString, int>::size_type stdext::_Hash<stdext::_Hmap_t
     std::allocator<std::pair<const ECBase::ECString, int> >, false> >::erase(const ECBase::ECString &key);
 
 template <>
-inline __declspec(noinline) Equipment *SmartData::Attribute<Equipment *,
-                                                            SmartData::IndexedPointerMemberLookup>::Get() throw()
+inline __declspec(noinline) Equipment *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::Get()
+    const throw()
 {
     return this->value;
 }

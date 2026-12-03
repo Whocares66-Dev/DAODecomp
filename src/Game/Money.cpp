@@ -6,17 +6,18 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/MessageObserver.h"
 #include "DirtyFlaggable.h"
+#include "ECBase/ECDynArray.h"
 #include "DirtyFlaggableInline.h"
 #include "Gff4/TypeWord.h" // verified class header (tools/adopt.py)
 #include "Gff4/Template.h" // verified class header (tools/adopt.py)
 
 typedef void(__thiscall *AttrSetFn)(void *self, int value);
 
-template <> void Core::VectorBase::VectorRemoveValue<void *>(void **value) throw();
+template <> void ECBase::ECDynArray<void *>::RemoveValue(void *const &value) throw();
 
 inline DirtyFlaggable::~DirtyFlaggable()
 {
-    s_registry.VectorRemoveValue<void *>(const_cast<void **>(&((void *const &)this)));
+    s_registry.RemoveValue((void *const &)this);
 }
 
 // From src/Game/0x007C9F50_Money_UpdateDenominations.cpp

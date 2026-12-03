@@ -10,6 +10,7 @@ class AddInDetailsMessage : public Messages::Message
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
+    virtual void Read(void *stream);
 
     std::wstring name;
     static Messages::ClassInfo s_classInfo;
