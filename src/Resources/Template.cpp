@@ -24,6 +24,26 @@ template ECBase::ECDynArray<Gff4::Template> &ECBase::ECDynArray<Gff4::Template>:
 // FUNCTION: 0x004DECD0 ECBase::ECDynArray<Gff4::Template>::ECDynArray
 template ECBase::ECDynArray<Gff4::Template>::ECDynArray(unsigned int);
 
+// FUNCTION: 0x004D5150
+bool Gff4::operator==(const TemplateHeader &a, const TemplateHeader &b)
+{
+    return (a.unkC == b.unkC) & (a.unk8 == b.unk8) & (a.fieldCount == b.fieldCount) & (a.templateId == b.templateId);
+}
+
+// FUNCTION: 0x004DA850 ECBase::ECDynArray<Gff4::Field>::operator==
+template bool ECBase::ECDynArray<Gff4::Field>::operator==(const ECBase::ECDynArray<Gff4::Field> &);
+
+// FUNCTION: 0x004DBA20 ECBase::ECDynArray<Gff4::Template>::IndexOf
+template <> int ECBase::ECDynArray<Gff4::Template>::IndexOf(const Gff4::Template &value)
+{
+    std::vector<Gff4::Template>::iterator it = std::find(begin(), end(), value);
+    if (it == end())
+    {
+        return -1;
+    }
+    return it - begin();
+}
+
 // FUNCTION: 0x004DED50 ECBase::ECDynArray<Gff4::Template>::Clear
 template void ECBase::ECDynArray<Gff4::Template>::Clear(bool);
 

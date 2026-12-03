@@ -1,6 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/ConnectionListener.h"
 #include "Fesl/SystemService.h"
-#include "Fesl/FeslUnknown_00431CE0.h"
+#include "Fesl/ConnectionState6.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/TxnPacket.h"
@@ -8,8 +10,7 @@
 #include "TransactorImpl.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_0041D430.h"
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
+#include "Fesl/ConnectionStateHandler.h"
 
 #include <string.h>
 #include <stdio.h>
@@ -29,32 +30,12 @@ bool __fastcall FUN_00421970(Fields *, void *, char *, int *, int);
 int FUN_0041E7E0(int, int, int);
 #include "Fesl/AllocatorImpl.h"
 typedef void (*Callback)();
-void FUN_00437BA0();
 void __fastcall FUN_004380E0(int *, void *, Callback, int, int, void *);
 struct AccountErrorField
 {
     char *name;
     int value;
 };
-
-// From src/ThirdParty_Fesl/0x00431D30_FUN_00431D30.cpp
-// Calls the global interface, then sends values 7 and 0 to the interface at
-// offset 4.
-// FUNCTION: 0x00431D30
-void Fesl::FeslUnknown_00431CE0::vf20()
-{
-    DAT_00C1DA20->vf38();
-    dispatcher->FUN_0042C430(7, 0);
-}
-
-// From src/ThirdParty_Fesl/0x00432550_FUN_00432550.cpp
-// FUNCTION: 0x00432550
-void Fesl::ConnectionManagerImpl::vf17(bool value)
-{
-    ConnectionStateMachine *owner = dispatcher;
-    if (owner != 0)
-        owner->activeHandler->vf2C(value);
-}
 
 // From src/ThirdParty_Fesl/0x00433B10_FUN_00433B10.cpp
 // Records an error and notifies the receiver.
@@ -146,10 +127,10 @@ int __fastcall FUN_00433F90(Fesl::StateHandler *self, void *, Fesl::TxnPacket *v
     if (code == 0xa0 || code == 0xa3)
         FUN_0041E7E0(0x41434354, 0x45525252, code);
     Fesl::ConnectionStateMachine *dispatcher = static_cast<Fesl::ConnectionStateMachine *>(self->dispatcher);
-    Fesl::ListenerList *target =
-        dispatcher->overrideListeners ? dispatcher->overrideListeners : &dispatcher->listeners;
+    Fesl::ListenerList *target = dispatcher->overrideListeners ? dispatcher->overrideListeners : &dispatcher->listeners;
     ((void(__thiscall *)(Fesl::ListenerList *, Callback, int, int, void *))FUN_004380E0)(
-        target, FUN_00437BA0, input->GetStatus(), count, pairs);
+        target, (Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::OnAuthFailed), input->GetStatus(), count,
+        pairs);
     for (int i = 0; i < count; ++i)
         Fesl::Allocator::GetInstance()->vf08_Free(names[i], 2);
     return 0x15;

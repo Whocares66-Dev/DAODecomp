@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
+#include "Fesl/TitleParametersImpl.h"
+#include "Fesl/ConnectionManagerImpl.h"
 #include <stdio.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -10,30 +13,6 @@
 #include "Fesl/RankingService.h"
 
 extern const char *DAT_00BF1AFC;
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-
-struct FeslBaseA
-{
-    virtual void a0() = 0;
-};
-struct FeslBaseB
-{
-    int unk8;
-    FeslBaseB(int p) : unk8(p)
-    {
-    }
-    virtual void b0() = 0;
-};
-struct FeslObj : FeslBaseA, FeslBaseB
-{
-    FeslObj(int p) : FeslBaseB(p)
-    {
-        FUN_004231C0();
-    }
-    virtual void a0();
-    virtual void b0();
-    void FUN_004231C0() throw();
-};
 
 // Allocates and initializes a 12-byte FESL object.
 
@@ -71,8 +50,6 @@ struct FeslConfig
     virtual void f24();
     virtual int f28();
 };
-extern FeslManager *DAT_00C1DA08;
-extern FeslObject *DAT_00C1DA20;
 extern int DAT_00AE199C, DAT_00AE1A8C, DAT_00AE1C14, DAT_00AE1C48, DAT_00AE1C50;
 struct FeslRegistry
 {
@@ -122,7 +99,6 @@ struct Logger
     virtual void Print(const char *);
     virtual void Log(int, const char *, ...);
 };
-extern Logger *DAT_00C1D9E8;
 extern const char DAT_00AE4158[];
 struct Flags
 {
@@ -144,53 +120,6 @@ void __fastcall FUN_0041ECD0(Params *);
 void __fastcall FUN_0041F250(void *);
 // Prints the configuration sections to the global logger.
 
-// Writes indexed keys and rank orders and their counts.
-// FUNCTION: 0x004285A0
-void Fesl::RankingService::FUN_004285A0(TxnPacket *request, const RankedKey *keys, unsigned count)
-{
-    int storage[8];
-    char *buffer = (char *)storage;
-    for (unsigned i = 0; i < count; ++i, ++keys)
-    {
-        sprintf(buffer, "keys.%d", i);
-        request->SetString(buffer, keys->key);
-        sprintf(buffer, "rankOrders.%d", i);
-        request->SetNumber(buffer, keys->rankOrder);
-    }
-    request->SetNumber("keys.[]", count);
-    request->SetNumber("rankOrders.[]", count);
-}
-
-// Writes the TXN header to the request, then the ranking keys and the indexed values.
-// FUNCTION: 0x004287A0
-void Fesl::RankingService::FUN_004287A0(TxnPacket *request, const char *key, int ownerType,
-                                              int minRank, int maxRank, unsigned periodId, int periodPast,
-                                              const char **values, unsigned count, int rankOrder)
-{
-    const char *txn = DAT_00BF1AFC;
-    request->Clear();
-    request->SetMessageType(0x72616e6b);
-    request->SetString("TXN", txn);
-    FUN_00428640(request, key, ownerType, minRank, maxRank, periodId, periodPast, rankOrder);
-    FUN_00428530(request, values, count);
-}
-
-// From src/ThirdParty_Fesl/0x00428870_FUN_00428870.cpp
-// FUNCTION: 0x00428870
-FeslObj *FUN_00428870(int param)
-{
-    void *mem;
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    if (DAT_00C1D9E0)
-        mem = DAT_00C1D9E0->vf07_Allocate(12, 0);
-    else
-        mem = malloc(12);
-    if (mem)
-        return new (mem) FeslObj(param);
-    return 0;
-}
-
 // From src/ThirdParty_Fesl/0x00428A90_FUN_00428A90.cpp
 // FUNCTION: 0x00428A90
 FeslObject *FeslObject::FUN_00428A90(FeslRegistry *registry)
@@ -205,7 +134,7 @@ FeslObject *FeslObject::FUN_00428A90(FeslRegistry *registry)
     ((volatile int *)p)[4] = 1;
     ((int *)p)[5] = 0;
     ((int *)p)[6] = 0;
-    FeslConfig *config = (FeslConfig *)DAT_00C1DA08->f14();
+    FeslConfig *config = (FeslConfig *)reinterpret_cast<FeslManager *>(DAT_00C1DA08)->f14();
     int size = config->f28();
     p[3] = DirtySDK::TelemApiCreate(size, 1);
     for (int i = 0; i < 16; ++i)
@@ -216,7 +145,7 @@ FeslObject *FeslObject::FUN_00428A90(FeslRegistry *registry)
             break;
         }
     }
-    DAT_00C1DA20->FUN_004362B0((int)(p + 2));
+    reinterpret_cast<FeslObject *>(DAT_00C1DA20)->FUN_004362B0((int)(p + 2));
     return self;
 }
 

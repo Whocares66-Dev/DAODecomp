@@ -55,7 +55,7 @@ class Store : public CCObject, public ItemPossessor
     // virtual ~Store();  // override slot 0 of the table at +1088, 0x007EBCD0
     // (not declared: secondary table) ItemPossessor overrides (table at +0x440)
     virtual void *FindItemByTag(void *tag);                      // override slot 1 of the table at +1088, 0x007EB4E0
-    virtual int unk14();                                         // override slot 5 of the table at +1088
+    virtual unsigned int GetOwnerId();                           // override slot 5 of the table at +1088, 0x007EBCF0
     virtual ItemLocation *GetItemLocation();                     // override slot 6 of the table at +1088, 0x007EB500
     bool BuyItem(CCCreature *creature, CCItem *item, int count); // 0x007ECF00
     int GetBuyPrice(CCItem *item, int count);                    // 0x007EB770

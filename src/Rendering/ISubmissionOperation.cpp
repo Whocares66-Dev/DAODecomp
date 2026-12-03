@@ -609,4 +609,29 @@ void Renderer::SOMaterialSort::Execute(void *nodes)
                reinterpret_cast< ::Renderer::SOMaterialSort::Less &>(flag));
 }
 
+
+// FUNCTION: 0x0046E640
+int Renderer::SOFBEffectEventTrigger::Get()
+{
+    return 5;
+}
+
+// FUNCTION: 0x0046F5D0
+int Renderer::SOSMBlurPartition::Get()
+{
+    return 9;
+}
+
+// FUNCTION: 0x004CE240
+int Renderer::SOSemanticOverride::Get()
+{
+    return 3;
+}
+
+// FUNCTION: 0x00533040
+int Renderer::SOSMResetInvisibles::Get()
+{
+    return 11;
+}
+
 Vector3 Renderer::SODistanceSort::s_eyePosition;

@@ -8,6 +8,9 @@ Who supplies an exe address range is decided fresh on every build from the measu
              places with the exe's bytes (build/link/data/items.json: identical, or equal bytes with a relocation it
              cannot name). A reference into such a range binds to our symbol (an external name, a COMDAT's name plus an
              offset, or an alias added to the object for a static);
+  library    a C runtime or third-party library function code_coverage pairs as identical, from its library member
+             linked as an object (library_sources); the pair checked against the data and code it names
+             (check_member_claims); the member's data and other functions bound to the exe's copies (library_fixups);
   exe        everything else in .text, .rdata, .data and .tls: one relocatable piece per maximal range, its pointers
              (the exe's base relocations) and its rel32 calls and jumps leaving the piece (found by recursive
              disassembly with capstone from every known entry) made symbolic, a label __dao_<address> at every address
@@ -443,6 +446,53 @@ def _coff_parse(body):
     return secs, syms
 
 
+CONSTANT_PREFIXES = ('??_C@', '__real@', '__xmm@')
+LINKER_NAMES = {'___ImageBase'}  # names link.exe defines itself
+
+
+def _member_object(body, stats):
+    """A library member as it is linked on its own: its communal variables (a C tentative definition: external, no
+    section, its size as the value) made plain references, so the variable is the exe's (bound like any library name)
+    and not a second copy the linker would allocate; its debug sections left out (the library's program database is
+    not there, and their records would name every variable the member's code only mentions)."""
+    data = bytearray(body)
+    _m, nsec, _t, symptr, nsym, opt, _c = struct.unpack_from('<HHIIIHH', data, 0)
+    for k in range(nsec):
+        h = 20 + opt + 40 * k
+        if data[h:h + 6] == b'.debug':
+            struct.pack_into('<I', data, h + 24, 0)
+            struct.pack_into('<H', data, h + 32, 0)
+            flags, = struct.unpack_from('<I', data, h + 36)
+            struct.pack_into('<I', data, h + 36, (flags | SCN_REMOVE) & ~SCN_OVFL)
+    i = 0
+    while i < nsym:
+        value, sec, _ty, storage, aux = struct.unpack_from('<IhHBB', data, symptr + 18 * i + 8)
+        if storage == 2 and sec == 0 and value:
+            struct.pack_into('<I', data, symptr + 18 * i + 8, 0)
+            stats['library communal variables made references to the exe copy'] += 1
+        i += 1 + aux
+    return bytes(data)
+
+
+def _external_definitions(c):
+    """(the names a Coff object defines outside COMDATs, {COMDAT name: (selection, bytes, [(offset, symbol, type)])})."""
+    symptr, = struct.unpack_from('<I', c.data, 8)
+    plain, comdats = set(), {}
+    for i, s in c.symbols.items():
+        k = s['section']
+        if s['storage'] != 2 or k == 0:
+            continue
+        if k < 0 or not c.sections[k]['flags'] & SCN_COMDAT:
+            plain.add(s['name'])
+            continue
+        sec = c.sections[k]
+        aux = next((symptr + (j + 1) * 18 for j, t in c.symbols.items() if t['section'] == k and t['storage'] == 3
+                    and t['value'] == 0 and t['name'] == sec['name']), None)
+        sel = c.data[aux + 14] if aux else 0
+        comdats[s['name']] = (sel, sec['data'], tuple((o, c.symbols[j]['name'], t) for o, j, t in sec['relocs']))
+    return plain, comdats
+
+
 def _coff_full(body):
     """A library member's sections [(name, raw bytes, flags, [(offset, symbol index, type)])] and symbols
     [(name, value, section, storage)] (auxiliary records left out)."""
@@ -563,6 +613,13 @@ class Plan:
         self.member_defs = set()
         self.unbound = defaultdict(list)
         self.table = L.daodb.table()
+        # library members linked as objects of ours (library_sources): their src keys, the pair rows' member -> src,
+        # the names they hold, their external definitions, the functions they supply as source pieces
+        self.lib_srcs, self.lib_set, self.lib_member, self.lib_names, self.lib_defined = [], set(), {}, set(), set()
+        self.member_claims = defaultdict(list)
+        self.lib_left, self.lib_data_kept = [], []
+        self.member_waiting = []  # library pairs whose place another claim took
+        self.lib_same = {}  # (member, our address, exe address) -> size: a library pair the member's bytes prove identical
 
     # ---------------------------------------------------------------- source pieces
     # aligned 128-bit memory operands: a misaligned address faults at run time
@@ -653,6 +710,12 @@ class Plan:
         defined = ctx['defined_dao']
         self.index_wanted = set()
         pair_rows = [r for r in self.pairs if r['status'] == 'identical']
+        for r in self.pairs:
+            if r['status'] != 'identical' and r.get('member'):
+                size = self.lib_same.get((r['member'].lower(), r['ours'], r['exe']))
+                if size:
+                    pair_rows.append(dict(r, status='identical', size=size))
+                    self.stats['library pairs identical by the member bytes'] += 1
         for r in pair_rows:
             self.index_wanted.update(r['names'])
         for it in self.items:
@@ -660,20 +723,22 @@ class Plan:
                 self.index_wanted.add(it['name'])
         # names no object defines (their references' places are recorded to learn their exe addresses)
         self.index_wanted |= {r for o in ctx['syms'].values() for r in o.refs} - ctx['all_def']
-        objs = [(s, ctx['objs2'] / (s + '.obj')) for s in ctx['srcs']]
-        self.log('[exefill] indexing %d objects' % len(objs))
+        self.index_wanted |= self.lib_names
+        objs = [(s, ctx['objs2'] / (s + '.obj')) for s in ctx['srcs'] + self.lib_srcs]
+        self.log('[exefill] indexing %d objects (%d of them library members)' % (len(objs), len(self.lib_srcs)))
         self.index = index_objects(objs, self.index_wanted, self.jobs)
         bad = {s: r['error'] for s, r in self.index.items() if 'error' in r}
         if bad:
             raise SystemExit('exefill: unreadable objects: %s' % list(bad.items())[:5])
         self.ext_def = defaultdict(list)
         self.static_def = defaultdict(list)
+        self.lib_static_def = defaultdict(list)  # a library member's statics: found only through that member's rows
         self.undef_users = defaultdict(set)
         for s, r in self.index.items():
             for n, k, v in r['ext']:
                 self.ext_def[n].append((s, k, v))
             for n, k, v in r['statics']:
-                self.static_def[n].append((s, k, v))
+                (self.lib_static_def if s in self.lib_set else self.static_def)[n].append((s, k, v))
             for n in r['undef']:
                 self.undef_users[n].add(s)
             for n, _secs in r['undef_dao']:
@@ -707,18 +772,47 @@ class Plan:
             if m and m.group(1) not in source_names:
                 self.stats['code pairs: EH funclets of a function the exe supplies'] += 1
                 continue
-            anc = None
-            for n in r['names']:
-                anc = self.name_anchor(n)
-                if anc:
-                    break
+            anc, place = None, None
+            if r.get('member'):
+                # a library function: only its own member's definition (another member's static may share the name)
+                src = self.lib_member.get(r['member'].lower())
+                if src is None:
+                    self.stats['code pairs: library member not linked'] += 1
+                    continue
+                for n in r['names']:
+                    place = self.member_place(src, n)
+                    if place:
+                        anc = (n, 0) if place[3] else self.anchor(src, place[1], place[2])
+                        break
+            else:
+                for n in r['names']:
+                    anc = self.name_anchor(n)
+                    if anc:
+                        break
+                if not anc and r['kind'] == 'initializer / atexit':
+                    # a dynamic initializer is a static COMDAT function (selection any) every unit that needs it carries:
+                    # the linker keeps the copy of the first object on its command line, so that one defines the exe's address
+                    defs = self.static_def.get(r['names'][0], [])
+                    infos = [self.index[s]['sections'].get(k) for s, k, v in defs]
+                    if defs and all(i and i[1] & SCN_COMDAT and i[3] == 2 and not i[4] for i in infos):
+                        order = {s: i for i, s in enumerate(self.ctx['srcs'])}
+                        anc = ('alias',) + tuple(min(defs, key=lambda d: order.get(d[0], 1 << 30)))
+                        self.stats['code pairs: initializer COMDATs named in the first copy'] += 1
             if not anc:
                 self.stats['code pairs: no nameable definition'] += 1
                 continue
             if self.claim(a, a + r['size'], dict(what='%s %s' % (r['kind'], r['names'][0]), kind='code', anchor=anc,
                                                  exact=True, key=('pair', r['names'][0]))):
-                self.stats['source: compiler-produced functions'] += 1
                 source_names.update(r['names'])
+                if place:
+                    self.member_claims[place[0]].append((place[1], place[2], a, a + r['size'], r['names'][0]))
+                    self.stats['source: library functions'] += 1
+                    self.stats['source: library function bytes'] += r['size']
+                else:
+                    self.stats['source: compiler-produced functions'] += 1
+            elif place:
+                # its place taken by another pair (functions of one shape): tried again once wrong pairs are dropped
+                self.member_waiting.append((place[0], place[1], place[2], a, a + r['size'], r['names'][0], anc))
         # 3. data our objects place at the exe's address; a symbol's extent (to the next symbol of our section) ends
         # where the exe places the next object
         # (a symbol whose own address is proven first; one only its section's layout places takes what is left)
@@ -763,12 +857,16 @@ class Plan:
                     self.needs_alignment(a, a + it['size']) or it['size'] >= 16):
                 places = ([(s, k, v + it['offset'] - it['value']) for s, k, v in self.ext_def.get(sym, ())]
                           if it['external'] else [(src, it['idx'], it['offset'])])
-                if any(off % 16 for s, k, off in places):
+                # a section our compiler aligned to 16 starts at a 16-aligned exe address, so a symbol at an unaligned
+                # offset of it cannot be at a 16-aligned address there; a section aligned less (a 4-byte symbol ahead of
+                # a class-info object, say) was placed where it fell, and the symbol's 16-aligned address is chance
+                if any(off % 16 and (self.index[s]['sections'][k][1] >> 20 & 0xF) >= 5 for s, k, off in places):
                     if fits:
                         self.stats['data refused: the exe aligns it to 16, our section offset does not'] += 1
                         refuse = 'the exe aligns it to 16, our offset does not'
                     fits = False
-                raise16 = [(s, k) for s, k, off in places if (self.index[s]['sections'][k][1] >> 20 & 0xF) < 5]
+                raise16 = [(s, k) for s, k, off in places
+                           if off % 16 == 0 and (self.index[s]['sections'][k][1] >> 20 & 0xF) < 5]
             twin = self.source.find(a)
             if twin and twin[0] == a and it['status'] in ('identical', 'unresolved') and fits and direct(it) \
                     and it['section'].startswith(('.data', '.bss')) and it.get('placed_by') not in ('inferred', None):
@@ -854,6 +952,13 @@ class Plan:
         of the same types at the same places naming the same symbols."""
         x, y = self.body(a), self.body(b)
         return x is not None and x == y
+    def member_place(self, src, n):
+        """(src, section, value, external) of name n defined in library member src, or None."""
+        ext = [(s, k, v) for s, k, v in self.ext_def.get(n, ()) if s == src]
+        if len(ext) == 1:
+            return ext[0] + (True,)
+        st = [(s, k, v) for s, k, v in self.lib_static_def.get(n, ()) if s == src]
+        return st[0] + (False,) if len(st) == 1 else None
 
     def renamed(self, src, name):
         a = self.ctx['annotated_by_src'].get(src, {}).get(name)
@@ -906,6 +1011,497 @@ class Plan:
         self.redirected_names.add(name)
         self.redirected[addr] = why
         self.stats['redirected: ' + why.split(' ')[0]] += 1
+
+    # ---------------------------------------------------------------- library members
+    def library_sources(self):
+        """The C runtime and third-party library members that hold a function code_coverage pairs as identical (its
+        row names the member the measuring link linked): written to objs2/lib/<library>/<member>.obj and linked as
+        objects of ours, so those functions are the library's code, not the exe's (library_fixups binds the rest of
+        each member to the exe). A member stays in the library (its code the exe's) when a name it defines is defined
+        by one of our objects, an import library or an earlier member, unless as a COMDAT of the same bytes and
+        relocations (the copy the link takes) or a constant named by its content; or when it holds thread data or TLS
+        callbacks (the exe's TLS template and directory are kept). Run before build_source."""
+        want, other = defaultdict(set), defaultdict(list)
+        for r in self.pairs:
+            if r.get('member'):
+                want[r['member'].lower()].update(r['names'])
+                if r['status'] != 'identical':
+                    other[r['member'].lower()].append(r)
+        identical = {r['member'].lower() for r in self.pairs if r.get('member') and r['status'] == 'identical'}
+        libs = [L.CRT_LIB / 'libcmt.lib', L.CRT_LIB / 'libcpmt.lib'] + [L.third_party_dir() / n for n in L.THIRD_PARTY_LIBS]
+        taken = set(self.ctx['all_def']) | set(self.ctx['libsyms'])
+        shared, first, copies = {}, {}, {}
+        for s in self.ctx['srcs']:
+            for n in self.ctx['syms'][s].defined:
+                first.setdefault(n, s)
+
+        def our_copy(n):
+            s = first.get(n)
+            if s is None:
+                return None
+            if s not in copies:
+                copies[s] = _external_definitions(Coff(L.LINK / 'plain' / 'objs' / (s + '.obj')))[1]
+            return copies[s].get(n)
+        for lib in libs:
+            stem = lib.stem.lower()
+            if not lib.exists() or not any(k.startswith(stem + ':') for k in want):
+                continue
+            chosen = {}
+            for m, body, _syms in L.read_archive(lib, long_names=True):
+                base = m.rstrip('/').replace('\\', '/').rsplit('/', 1)[-1]
+                key = '%s:%s' % (stem, base.lower())
+                names = want.get(key)
+                if not names or body[:4] == b'\0\0\xff\xff' or struct.unpack_from('<H', body, 0)[0] != 0x14C:
+                    continue
+                secs, symbols = _coff_parse(body)
+                # one basename, several members (the C runtime's directories): the one defining the pair's names
+                hit = len(names & {n for n, sec, st in symbols if sec > 0})
+                if hit > chosen.get(key, (0,))[0]:
+                    chosen[key] = (hit, base, body, secs, symbols)
+            for key, (_hit, base, body, secs, symbols) in sorted(chosen.items()):
+                if any(s.startswith(('.tls', '.CRT$XL')) for s in secs):
+                    self.stats['library members left out: thread data or TLS callbacks'] += 1
+                    continue
+                src = 'lib/%s/%s' % (stem, re.sub(r'\.obj$', '', base, flags=re.I))
+                path = self.ctx['objs2'] / (src + '.obj')
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(_member_object(body, self.stats))
+                c = Coff(path)
+                # a pair the listing comparison calls different (a function that runs on into the next object, a
+                # switch table its disassembly reads as code): the same when the member's bytes, its relocated fields
+                # left out, are the exe's over the function's whole extent
+                same = {}
+                for r in other.get(key, ()):
+                    for n in r['names']:
+                        d = [x for x in c.symbols.values() if x['name'] == n and x['section'] > 0 and x['storage'] in (2, 3)]
+                        if len(d) == 1:
+                            size = self.member_bytes_equal(c, d[0], int(r['exe'], 16))
+                            if size:
+                                same[(r['ours'], r['exe'])] = size
+                            break
+                if key not in identical and not same:
+                    path.unlink()
+                    continue
+                plain, comdats = _external_definitions(c)
+                # a name defined twice: only a COMDAT whose copy the link takes (our first object's, an earlier
+                # member's) has the same bytes and relocations (the names they bind may differ: our headers declare
+                # some library members under other types; each binds to its exe place), a constant whose name is its
+                # content, or a standard library template or inline (one source, the VC8 headers; the library's copy
+                # built with other flags)
+                for n in set(comdats) & set(self.ctx['all_def']) - set(shared):
+                    shared[n] = our_copy(n)
+                shape = lambda sig: sig and (sig[0], sig[1], [(o, t) for o, _n, t in sig[2]])  # noqa: E731
+                clash = sorted(n for n in plain | set(comdats) if n in taken and not (
+                    n in comdats and (shape(shared.get(n)) == shape(comdats[n]) or n.startswith(CONSTANT_PREFIXES)
+                                      or '@std@@' in n)))
+                if clash:
+                    path.unlink()
+                    self.stats['library members left out: a name another object defines'] += 1
+                    self.lib_left.append('%s (%s)' % (key, ', '.join(clash[:3])))
+                    continue
+                for n, sig in comdats.items():
+                    shared.setdefault(n, sig)
+                taken |= plain | set(comdats)
+                self.lib_srcs.append(src)
+                self.lib_member[key] = src
+                for (u, a), size in same.items():
+                    self.lib_same[(key, u, a)] = size
+                self.lib_names |= {n for n, sec, st in symbols}
+                self.lib_defined |= plain | set(comdats) | {n for n, sec, st in symbols if st == 2 and sec == -1}
+        self.lib_set = set(self.lib_srcs)
+        self.stats['library members linked as objects'] = len(self.lib_srcs)
+        return self.lib_srcs
+
+    def member_bytes_equal(self, c, sym, a):
+        """The extent of function sym of Coff c (to the next function of its section, or the section end) when its
+        bytes, relocated fields left out, are the exe's at a; else None."""
+        k, v = sym['section'], sym['value']
+        sec = c.sections[k]
+        if not sec['flags'] & SCN_CODE:
+            return None
+        nxt = [x['value'] for x in c.symbols.values() if x['section'] == k and x['value'] > v and x['storage'] in (2, 3)
+               and x['type'] == 0x20]
+        end = min(nxt) if nxt else len(sec['data'])
+        if end <= v or self.exe.section_of(a) != '.text':
+            return None
+        ours = bytearray(sec['data'][v:end])
+        try:
+            theirs = bytearray(self.exe.read(a, end - v))
+        except (ValueError, IndexError):
+            return None
+        for o, _j, _t in sec['relocs']:
+            for i in range(max(o - v, 0), min(o - v + 4, end - v)):
+                ours[i] = theirs[i] = 0
+        return end - v if ours == theirs else None
+
+    def check_member_claims(self, coffs, starts):
+        """Drops the library functions whose pair is not the exe's function: code_coverage compares listings with the
+        addresses masked, so a function can pair with another of the same shape (a run of enum-to-string switches)
+        that names other data. A claim stands when every object its identical code names is the exe's there: a
+        constant (read-only, no relocations) by its bytes at the exe address the code holds; other data by the place
+        most claims prove (a strict majority); a function of the member that supplies a source piece by that piece's
+        address. EH funclets go with their function. A dropped function is paired again by content: the exe places
+        that hold its bytes (relocated fields left out), the one place whose references pass the same test. Repeated
+        until nothing changes. Returns {(src, name)} dropped and not paired again."""
+        funclet = re.compile(r'^__(?:unwindfunclet|catch|ehhandler)\$(.+?)(?:\$\d+)?$')
+        dropped = {}
+        for _round in range(12):
+            at_of, majority = self._claim_state(coffs, starts)
+            bad = {(src, ci) for src, c in coffs.items() for ci, cl in enumerate(self.member_claims.get(src, ()))
+                   if self._claim_faults(src, c, cl, at_of, majority, starts)}
+            gone = {(src, self.member_claims[src][ci][4]) for src, ci in bad}
+            for src, claims in self.member_claims.items():
+                for ci, (k, v, lo, hi, n) in enumerate(claims):
+                    m = funclet.match(n)
+                    if m and (src, m.group(1)) in gone | set(dropped):
+                        bad.add((src, ci))
+            for src, ci in sorted(bad, reverse=True):
+                k, v, lo, hi, n = self.member_claims[src].pop(ci)
+                self.source.remove(lo)
+                if not funclet.match(n):
+                    dropped[(src, n)] = (k, v)
+                self.stats['library functions dropped: their pair names other data or code'] += 1
+                self.stats['source: library functions'] -= 1
+                self.stats['source: library function bytes'] -= hi - lo
+            if bad:
+                continue
+            if not self._pair_again(coffs, starts, dropped):
+                break
+        self.covered_keys = {x[2]['key'] for x in self.source.items}
+        return set(dropped)
+
+    def _claim_state(self, coffs, starts):
+        """({(src, symbol index): exe addresses of its claims}, {(src, data section, object start): the majority place
+        of that writable or relocated object, or None})."""
+        at_of, votes = defaultdict(set), defaultdict(Counter)
+        for src, c in coffs.items():
+            places = defaultdict(set)
+            for k, v, lo, hi, n in self.member_claims.get(src, ()):
+                places[(k, v)].add(lo)
+            for sym in c.symbols.values():
+                if (sym['section'], sym['value']) in places:
+                    at_of[(src, sym['index'])] |= places[(sym['section'], sym['value'])]
+            for cl in self.member_claims.get(src, ()):
+                for s, t, d, f, site in self._claim_refs(c, cl):
+                    m, item, end, off = self._ref_item(src, c, s, f, starts)
+                    if t == DIR32 and self._variable(c.sections[m]):
+                        votes[(src, m, item)][(d - off + item) & 0xFFFFFFFF] += 1
+        majority = {}
+        for key, cnt in votes.items():
+            (b, k), *rest = cnt.most_common()
+            majority[key] = b if k > sum(x for _, x in rest) else None
+        return at_of, majority
+
+    @staticmethod
+    def _variable(sec):
+        """A data section whose place matters (writable, zero-fill, or holding addresses), not a constant."""
+        return not sec['flags'] & SCN_CODE and bool(sec['relocs'] or sec['flags'] & (0x80000000 | SCN_BSS))
+
+    @staticmethod
+    def _ref_item(src, c, s, f, starts):
+        """(section, object start, object end, offset) of what a relocation naming symbol s with field f addresses:
+        the named object (a section symbol: the object holding the offset), in the member's layout."""
+        m = s['section']
+        st = starts.get((src, m), [])
+        off = s['value'] + f
+        item = s['value'] if s['name'] != c.sections[m]['name'] else (st[bisect.bisect_right(st, off) - 1]
+                                                                     if st and st[0] <= off else 0)
+        i = bisect.bisect_right(st, item)
+        end = st[i] if i < len(st) else len(c.sections[m]['data'])
+        return m, item, end, off
+
+    def _claim_refs(self, c, claim):
+        """(symbol, type, exe dword, our field, exe site) for each relocation of a claimed function that names a
+        symbol the member defines."""
+        k, v, lo, hi, _n = claim
+        sec = c.sections[k]
+        for o, j, t in sec['relocs']:
+            s = c.symbols.get(j)
+            if not (v <= o and o + 4 <= v + hi - lo) or not s or s['section'] <= 0 or t not in (DIR32, REL32):
+                continue
+            site = lo + o - v
+            d, = struct.unpack('<I', self.exe.read(site, 4))
+            f, = struct.unpack_from('<I', sec['data'], o)
+            yield s, t, d, f, site
+
+    def _claim_faults(self, src, c, claim, at_of, majority, starts):
+        """Whether a claimed function names something the exe's code at that place does not: a member function
+        another place than its piece's, a variable another place than most claims prove, a constant other bytes (an
+        address past the object, such as an end pointer, is only placed with it)."""
+        for s, t, d, f, site in self._claim_refs(c, claim):
+            m = s['section']
+            ms = c.sections[m]
+            if ms['flags'] & SCN_CODE:
+                want = at_of.get((src, s['index']))
+                if want and (d - f if t == DIR32 else d + site + 4 - f) & 0xFFFFFFFF not in want:
+                    return True
+                continue
+            if t != DIR32:
+                continue
+            m, item, end, off = self._ref_item(src, c, s, f, starts)
+            if self._variable(ms):
+                key = (src, m, item)
+                if key in majority and majority[key] != (d - off + item) & 0xFFFFFFFF:
+                    return True
+                continue
+            if not item <= off < end:
+                continue
+            end = min(end, off + 64)
+            try:
+                if self.exe.read(d, end - off) != ms['data'][off:end]:
+                    return True
+            except (ValueError, IndexError):
+                return True
+        return False
+
+    def _pair_again(self, coffs, starts, dropped):
+        """Each dropped function at the one exe place that holds its bytes (relocated fields left out) and whose
+        references pass the claim test, outside every source piece. Returns how many were paired again."""
+        text = self.exe.sections['.text']
+        if not hasattr(self, '_text_bytes'):
+            self._text_bytes = self.exe.read(text['lo'], text['hi'] - text['lo'])
+        at_of, majority = self._claim_state(coffs, starts)
+        added = 0
+        for x in list(self.member_waiting):
+            src, k, v, lo, hi, n, anc = x
+            if src not in coffs or self.source.overlap(lo, hi) or self._claim_faults(src, coffs[src], (k, v, lo, hi, n),
+                                                                                    at_of, majority, starts):
+                continue
+            if self.claim(lo, hi, dict(what='library %s' % n, kind='code', anchor=anc, exact=True, key=('pair', n))):
+                self.member_waiting.remove(x)
+                self.member_claims[src].append((k, v, lo, hi, n))
+                dropped.pop((src, n), None)
+                added += 1
+                self.stats['library functions paired again (the place of a wrong pair freed)'] += 1
+                self.stats['source: library functions'] += 1
+                self.stats['source: library function bytes'] += hi - lo
+        for (src, n), (k, v) in sorted(dropped.items()):
+            c = coffs[src]
+            sec = c.sections[k]
+            nxt = [x['value'] for x in c.symbols.values() if x['section'] == k and x['value'] > v and x['storage'] in (2, 3)
+                   and x['type'] == 0x20]
+            end = min(nxt) if nxt else len(sec['data'])
+            if end - v < 16:
+                continue
+            mask = set()
+            for o, _j, _t in sec['relocs']:
+                mask.update(range(o - v, o - v + 4))
+            raw = sec['data'][v:end]
+            pat = b''.join(b'.' if i in mask else re.escape(raw[i:i + 1]) for i in range(len(raw)))
+            hits = []
+            for mt in re.finditer(pat, self._text_bytes, re.S):
+                a = text['lo'] + mt.start()
+                if self.source.overlap(a, a + end - v):
+                    continue
+                if not self._claim_faults(src, c, (k, v, a, a + end - v, n), at_of, majority, starts):
+                    hits.append(a)
+                if len(hits) > 1:
+                    break
+            if len(hits) != 1:
+                continue
+            a = hits[0]
+            anc = (n, 0) if self.member_place(src, n) and self.member_place(src, n)[3] else self.anchor(src, k, v)
+            if anc and self.claim(a, a + end - v, dict(what='library %s' % n, kind='code', anchor=anc, exact=True,
+                                                       key=('pair', n))):
+                self.member_claims[src].append((k, v, a, a + end - v, n))
+                del dropped[(src, n)]
+                added += 1
+                self.stats['library functions paired again by content'] += 1
+                self.stats['source: library functions'] += 1
+                self.stats['source: library function bytes'] += end - v
+        return added
+
+    def library_fixups(self):
+        """A linked library member's data and the functions of it that supply no source piece are the exe's: one copy
+        (the exe's initialisation, heap and locale state). A data section's place in the exe is proven by the exe's
+        dword under each relocation of identical code that names it (the member's own source pieces, and for an
+        external name every identical piece of ours, learn_from_pieces, and the measuring link's learned bindings);
+        where every proof agrees, its references go to the exe's copy and the section keeps no relocations. A
+        function the exe has elsewhere (code_coverage's pair of it, any status, or the place the identical code
+        calls) is redirected there. The member's C initializer and terminator slots are emptied (the exe's tables run
+        them). Run after build_source."""
+        exe = self.exe
+        pair_at = defaultdict(set)
+        for r in self.pairs:
+            src = self.lib_member.get((r.get('member') or '').lower())
+            if src:
+                for n in r['names']:
+                    pair_at[(src, n)].add(int(r['exe'], 16))
+        coffs = {src: Coff(self.ctx['objs2'] / (src + '.obj')) for src in self.lib_srcs}
+        # per data section: the exe address of the section (sec_votes) and of each named object in it (item_votes:
+        # where the exe orders a section's objects otherwise, each object found on its own)
+        sec_votes, sym_votes, item_votes = defaultdict(Counter), defaultdict(Counter), defaultdict(Counter)
+        starts = {}
+        for src, c in coffs.items():
+            for s in c.symbols.values():
+                if s['section'] > 0 and s['storage'] in (2, 3, 6) and s['name'] != c.sections[s['section']]['name']:
+                    starts.setdefault((src, s['section']), set()).add(s['value'])
+        starts = {k: sorted(v) for k, v in starts.items()}
+        mispaired = self.check_member_claims(coffs, starts)
+
+        def vote(src, m, off, a, k=1, item=None):
+            """Object offset off of data section m is at exe address a (item: the object it addresses)."""
+            sec_votes[(src, m)][(a - off) & 0xFFFFFFFF] += k
+            if item is None:
+                st = starts.get((src, m), [0])
+                i = bisect.bisect_right(st, off) - 1
+                item = st[i] if i >= 0 else 0
+            item_votes[(src, m, item)][(a - off + item) & 0xFFFFFFFF] += k
+        for src, c in coffs.items():
+            for claim in self.member_claims.get(src, ()):
+                for s, t, d, f, site in self._claim_refs(c, claim):
+                    if c.sections[s['section']]['flags'] & SCN_CODE:
+                        sym_votes[(src, s['index'])][(d - f if t == DIR32 else d + site + 4 - f) & 0xFFFFFFFF] += 1
+                    elif t == DIR32:
+                        m, item, _end, off = self._ref_item(src, c, s, f, starts)
+                        vote(src, m, off, d, item=item)
+        # an external data name: every identical piece that refers to it, and the measuring link's bindings
+        data_ext = {s['name']: (src, s['section'], s['value']) for src, c in coffs.items() for s in c.symbols.values()
+                    if s['storage'] == 2 and s['section'] > 0 and not c.sections[s['section']]['flags'] & SCN_CODE}
+        for n, cnt in self.learn_from_pieces(set(data_ext)).items():
+            src, m, value = data_ext[n]
+            for a, k in cnt.items():
+                vote(src, m, value, a, k)
+        for binds in self.ctx['learned'].values():
+            for n, a in binds.items():
+                if n in data_ext:
+                    src, m, value = data_ext[n]
+                    vote(src, m, value, int(a, 16))
+        # a section no identical code refers to: its names' exe addresses by exe_addresses' other proofs
+        rest = {n for n, (src, m, value) in data_ext.items() if (src, m) not in sec_votes}
+        for n, a in self.exe_addresses(rest, rest, Counter()).items():
+            src, m, value = data_ext[n]
+            vote(src, m, value, a)
+        # names a source piece is anchored at, or one of our objects defines too (a shared constant): not redirected
+        ours = {n for n, defs in self.ext_def.items() if any(d[0] not in self.lib_set for d in defs)}
+        keep = ours | {pay['anchor'][0] for _lo, _hi, pay in self.source.items}
+        for src, c in coffs.items():
+            claimed = {(k, v) for k, v, lo, hi, _n in self.member_claims.get(src, ())}
+            ops = []
+            for m in range(1, len(c.sections)):
+                sec = c.sections[m]
+                syms = [s for s in c.symbols.values() if s['section'] == m]
+                if sec['name'].startswith('.CRT$X'):
+                    self.ops[src].append(('empty_slots', m))
+                    self.stripped.add((src, m))
+                    continue
+                if sec['flags'] & (SCN_REMOVE | 0x02000000) or sec['name'].startswith(('.debug', '.drectve')):
+                    continue
+                if sec['flags'] & SCN_CODE:
+                    for s in syms:
+                        if s['storage'] not in (2, 3) or (m, s['value']) in claimed:
+                            continue
+                        secsym = s['storage'] == 3 and s['name'] == sec['name']
+                        if secsym and any(k == m for k, v in claimed):
+                            continue
+                        at, votes = pair_at.get((src, s['name']), set()), sym_votes.get((src, s['index']))
+                        if (src, s['name']) in mispaired:
+                            at = set()
+                        a = next(iter(at)) if len(at) == 1 else next(iter(votes)) if votes and len(votes) == 1 else None
+                        if a is None or exe.section_of(a) != '.text':
+                            if not secsym:
+                                self.stats['library functions kept ours (no exe place known)'] += 1
+                            continue
+                        if s['storage'] == 2:
+                            if s['name'] not in keep:
+                                self.redirect_ext(s['name'], label(a), a, 'library function %s (no identical pair)'
+                                                  % s['name'])
+                            continue
+                        ops.append((s['index'], a))
+                        if not secsym:
+                            self.stats['library static functions redirected to the exe'] += 1
+                        if sec['flags'] & SCN_COMDAT and s['value'] == 0 and not secsym:
+                            self.stripped.add((src, m))
+                            self.ops[src].append(('strip', m))
+                    continue
+                votes = sec_votes.get((src, m))
+                if not votes:
+                    if sec['flags'] & 0x80000000 and any(s['storage'] == 2 for s in syms):
+                        self.stats['library writable data kept ours (no identical code proves its place)'] += 1
+                        self.lib_data_kept.append('%s %s' % (src, [s['name'] for s in syms if s['storage'] == 2][:3]))
+                    continue
+                if any(s['storage'] == 2 and s['name'] in keep for s in syms):
+                    self.stats['library data sections kept: a name our objects define too'] += 1
+                    continue
+                if len(votes) != 1 or exe.section_of(next(iter(votes))) is None:
+                    # the exe orders the section's objects otherwise: each object its proven place
+                    st = starts.get((src, m), [])
+                    for i, item in enumerate(st):
+                        iv = item_votes.get((src, m, item))
+                        if not iv or len(iv) != 1 or exe.section_of(next(iter(iv))) is None:
+                            self.stats['library data objects kept ours (no single proven place)'] += 1
+                            self.lib_data_kept.append('%s section %d %s +%d: %s' % (
+                                src, m, sec['name'], item, sorted('0x%08X' % a for a in iv or ())[:4]))
+                            continue
+                        a = next(iter(iv))
+                        for s in syms:
+                            if s['value'] == item and s['storage'] == 2:
+                                self.redirect_ext(s['name'], label(a), a, 'library data %s' % s['name'])
+                            elif s['value'] == item and s['storage'] in (3, 6) and s['name'] != sec['name']:
+                                ops.append((s['index'], a))
+                        end = st[i + 1] if i + 1 < len(st) else len(sec['data']) or 1 << 30
+                        self.ops[src].append(('retarget', m, item, end, a))
+                        self.new_refs[a].add(src)
+                        self.stats['library data objects onto the exe copy'] += 1
+                    continue
+                base = next(iter(votes))
+                for s in syms:
+                    if s['storage'] == 2:
+                        self.redirect_ext(s['name'], label(base + s['value']), base + s['value'],
+                                          'library data %s' % s['name'])
+                    elif s['storage'] in (3, 6):
+                        ops.append((s['index'], base + s['value']))
+                self.stripped.add((src, m))
+                self.ops[src].append(('strip', m))
+                self.stats['library data sections onto the exe\'s copy'] += 1
+            if ops:
+                self.ops[src].append(('redirect_symbols', ops))
+                for _i, a in ops:
+                    self.new_refs[a].add(src)
+        self.library_liveness(coffs)
+
+    def library_liveness(self, coffs):
+        """A member section nothing live reaches keeps no relocations, so what only it names need not exist: live are
+        the sections of the member functions that supply source pieces, the sections defining a name one of our
+        objects refers to (outside its dropped definitions), and what live member sections name."""
+        defs = defaultdict(list)
+        for src, c in coffs.items():
+            for s in c.symbols.values():
+                if s['storage'] == 2 and s['section'] > 0:
+                    defs[s['name']].append((src, s['section']))
+        done = {x for x in self.stripped if x[0] in self.lib_set}
+        todo = [(src, k) for src in coffs for k, v, lo, hi, n in self.member_claims.get(src, ())]
+        for n, places in defs.items():
+            if n in self.redirected_names:
+                continue
+            if any(s2 not in self.lib_set and any((s2, k) not in self.stripped for k in self.index[s2]['undef'].get(n, ()))
+                   for s2 in self.undef_users.get(n, ())):
+                todo += places
+        live = set()
+        while todo:
+            x = todo.pop()
+            if x in live or x in done:
+                continue
+            live.add(x)
+            src, m = x
+            c = coffs[src]
+            for _o, j, _t in c.sections[m]['relocs']:
+                s = c.symbols.get(j)
+                if not s:
+                    continue
+                if s['section'] > 0:
+                    todo.append((src, s['section']))
+                elif s['storage'] == 2 and s['name'] not in self.redirected_names:
+                    todo += defs.get(s['name'], ())
+        for src, c in coffs.items():
+            for m in range(1, len(c.sections)):
+                sec = c.sections[m]
+                if (src, m) in live or (src, m) in done or not sec['relocs'] or sec['flags'] & (SCN_REMOVE | 0x02000000) \
+                        or sec['name'].startswith(('.debug', '.drectve')):
+                    continue
+                self.stripped.add((src, m))
+                self.ops[src].append(('strip', m))
+                self.stats['library member sections nothing live reaches (no relocations kept)'] += 1
 
     # ---------------------------------------------------------------- exe pieces
     def build_pieces(self):
@@ -1259,7 +1855,7 @@ class Plan:
                 if not hit or body[:4] == b'\0\0\xff\xff':
                     continue
                 path = outdir / ('%s_%s.obj' % (lib.stem, re.sub(r'\W', '_', m.strip('/')) or 'member'))
-                path.write_bytes(body)
+                path.write_bytes(_member_object(body, self.stats))
                 p = ObjPatch(path)
                 for i, name, value, sec, typ, storage in p.symbols():
                     if storage == 2 and sec > 0 and name not in hit:
@@ -1287,7 +1883,7 @@ class Plan:
                 users[n].add(src)
                 if any((src, k) not in self.stripped for k in secs):
                     used.add(n)
-        names = set(users) - set(self.ext_def) - self.ctx['libsyms'] - set(skip)
+        names = set(users) - set(self.ext_def) - self.ctx['libsyms'] - self.lib_defined - set(skip) - LINKER_NAMES
         names -= {f.split(':', 1)[1].split('=', 1)[0] for f in self.ctx['alt'] if f.startswith('/ALTERNATENAME:')}
         names = {n for n in names if not re.fullmatch(r'__dao_[0-9A-F]{8}', n)}
         how = Counter()
@@ -1434,6 +2030,8 @@ class Plan:
         keep = drop = 0
         pair_names = {x[2]['key'][1] for x in self.source.items if x[2]['key'][0] == 'pair'}
         for src, r in self.index.items():
+            if src in self.lib_set:  # a library member's slots: emptied by library_fixups
+                continue
             for k, targets in r['crt']:
                 covered = False
                 for f in targets:
@@ -1600,8 +2198,10 @@ class Plan:
                             if new is None:
                                 new = p.add(target)
                             p.repoint(i, new)
-                            # unique per object: two objects' copies of a redirected definition never clash
-                            p.rename(i, '__daoold_%d_%d_%s' % (serial, i, target[6:] if target.startswith('__dao_') else target))
+                            # unique: two objects' copies of a redirected definition, or two definitions of one object
+                            # redirected to one place, never clash
+                            p.rename(i, '__daoold_%d_%d_%s' % (serial, i, target[6:] if target.startswith('__dao_')
+                                                                else target))
                             if p.secs[sec - 1]['flags'] & SCN_COMDAT:
                                 p.strip_relocs(sec)
                 elif kind == 'redirect_static':
@@ -1625,6 +2225,13 @@ class Plan:
                         if name == old and sec == 0 and storage == 2:
                             p.rename(i, anchor)
                             p.repoint(i, i, delta=d)
+                elif kind == 'redirect_symbols':
+                    for i, a in op[1]:
+                        p.repoint(i, p.add(label(a)))
+                elif kind == 'retarget':
+                    _, sec, lo, hi, a = op
+                    secsyms = {i for i, nm, v, s, t, st in syms if s == sec and st == 3 and v == 0 and nm == p.secs[sec - 1]['name']}
+                    p.retarget_range(secsyms, sec, lo, hi, p.add(label(a)))
                 elif kind == 'empty_slots':
                     p.empty_slots(op[1])
                 elif kind == 'strip':
@@ -1640,7 +2247,7 @@ class Plan:
                         if sec == 0 and storage == 2:
                             p.rename(i, new)
                 n[kind] += 1
-            if any(op[0] in ('redirect_ext', 'strip', 'empty_slots') for op in ops):
+            if any(op[0] in ('redirect_ext', 'strip', 'empty_slots', 'redirect_symbols', 'retarget') for op in ops):
                 # an external only the dropped relocations named: the placeholder measure_link.prepare uses for the same
                 # case (rewrite: externals left unreferenced by dropped copies), defined as 0 by the constants object
                 used = {idx for k in range(1, p.nsec + 1) for _pos, _va, idx, _t in p.relocs(k)}

@@ -4,6 +4,8 @@
 #include "GraphicsStructures/Mesh.h"
 #include "Graphics/GraphicsDriver.h"
 #include "GraphicsStructures/MeshChunk.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
 
 namespace Graphics
 {
@@ -38,6 +40,48 @@ class ISubmitDriver
 };
 
 } // namespace Graphics
+
+// FUNCTION: 0x00555280
+void GraphicsStructures::Mesh::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
+{
+    if (deviceBuffer0 != 0)
+    {
+        static_cast<D3DDriver::D3DVertexStream *>(deviceBuffer0)->CollectResourceFootprint(tally);
+    }
+    if (deviceBuffer1 != 0)
+    {
+        static_cast<D3DDriver::D3DIndexStream *>(deviceBuffer1)->CollectResourceFootprint(tally);
+    }
+}
+
+// FUNCTION: 0x005552C0
+GraphicsStructures::MeshChunk *GraphicsStructures::Mesh::FindChunk(ECBase::ECString *key)
+{
+    if (key->size() == 0)
+    {
+        return 0;
+    }
+    unsigned int n = chunks.size();
+    unsigned int i;
+    for (i = 0; i < n; ++i)
+    {
+        ECBase::ECString *candidate = &(*chunks.GetOrDefault(i))->name;
+        if (candidate->EqualsNoCase(key) == true)
+        {
+            return *chunks.GetOrDefault(i);
+        }
+    }
+    n = secondChunks.size();
+    for (i = 0; i < n; ++i)
+    {
+        ECBase::ECString *candidate = &(*secondChunks.GetOrDefault(i))->name;
+        if (candidate->EqualsNoCase(key))
+        {
+            return *secondChunks.GetOrDefault(i);
+        }
+    }
+    return 0;
+}
 
 // From src/Rendering/0x005553D0_GraphicsStructures_Mesh_GetMemoryFootprint.cpp
 // FUNCTION: 0x005553D0
@@ -91,7 +135,7 @@ GraphicsStructures::Mesh::~Mesh()
 // FUNCTION: 0x005556F0
 GraphicsStructures::Mesh::Mesh(int flag)
     : Multithreading::SynchSafePointerList<GraphicsStructures::Mesh>(), name(), version(1), ownsDeviceBuffers(flag),
-      deviceBuffer0(0), deviceBuffer1(0), chunks(0), field58(0)
+      deviceBuffer0(0), deviceBuffer1(0), chunks(0), secondChunks(0)
 {
 }
 

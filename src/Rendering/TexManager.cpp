@@ -712,9 +712,8 @@ Graphics::Texture2D *TexManager::CreateTexture2DFromDDS(const DDSFileHeader *h, 
     if (width != 0 && height != 0)
     {
         TextureManager *mgr = TextureManager::Get();
-        Graphics::Texture2D *tex = static_cast<Graphics::Texture2D *>(
-            static_cast<Graphics::TextureInternal *>(mgr->GetTexturePool()
-                                                         ->AcquireTexture(width, height, mips, fi->format, arg5)));
+        Graphics::Texture2D *tex = static_cast<Graphics::Texture2D *>(static_cast<Graphics::TextureInternal *>(
+            mgr->GetTexturePool()->AcquireTexture(width, height, mips, fi->format, arg5)));
         if (tex != 0)
         {
             for (unsigned int level = 0; level < mips; level++)
@@ -1260,7 +1259,7 @@ namespace TexManager
 {
 const void *__cdecl TGA::GetFormatInfo(void *header)
 {
-    static int s_formatInfo[5] = {3, 4, 4, 0, 0};
+    static const int s_formatInfo[5] = {3, 4, 4, 0, 0};
     if (Is24BitTrueColor(header))
     {
         return s_formatInfo;
@@ -1418,4 +1417,6 @@ Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader
 }
 } // namespace TexManager
 
-extern const unsigned int DAT_00B2B3E0[50] = {0, 0x16, 4, 8, 8, 1, 0x18, 4, 0x10, 0x10, 2, 0x1A, 4, 0x10, 0x10, 9, 0x28, 4, 0x10, 0x10, 3, 3, 1, 4, 4, 4, 4, 1, 3, 4, 5, 4, 1, 4, 4, 6, 0x25, 1, 2, 2, 7, 0x21, 1, 8, 8, 8, 0xC, 1, 1, 1};
+extern const unsigned int DAT_00B2B3E0[50] = {
+    0, 0x16, 4, 8, 8, 1, 0x18, 4, 0x10, 0x10, 2, 0x1A, 4, 0x10, 0x10, 9, 0x28, 4, 0x10, 0x10, 3, 3,   1, 4, 4,
+    4, 4,    1, 3, 4, 5, 4,    1, 4,    4,    6, 0x25, 1, 2,    2,    7, 0x21, 1, 8,    8,    8, 0xC, 1, 1, 1};

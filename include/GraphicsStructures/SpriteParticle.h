@@ -17,7 +17,7 @@ namespace GraphicsStructures
 class SpriteParticle
 {
   public:
-    static const float s_twoPi;                               // 0x00BF8BF0
+    static float s_twoPi;                                     // 0x00BF8BF0
     SpriteParticle();                                         // 0x0057BD40
     ~SpriteParticle();                                        // folded with the shared no-op 0x005BDCF0
     float GetPercentLifeElapsed();                            // 0x0053F380

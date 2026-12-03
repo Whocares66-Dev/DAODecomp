@@ -5,7 +5,7 @@
 #include "Physics/PhysicsObject.h"
 #include "Physics/DebugLineBatch.h"
 
-float g_physicsGravityZ = -9.8f;
+extern const float g_physicsGravityZ = -9.8f;
 
 __forceinline void AddScene(std::vector<unsigned int> &v, const unsigned int &value, NxScene *sdk,
                             Physics::PhysicsScene *scene)
@@ -129,7 +129,7 @@ Physics::PhysicsWorld::~PhysicsWorld()
 // FUNCTION: 0x00837410
 Physics::PhysicsScene *Physics::PhysicsWorld::CreateScene(int flag)
 {
-    static float s_maxTimestepSeconds = 1.0f / 30.0f;
+    static const float s_maxTimestepSeconds = 1.0f / 30.0f;
     NxScene *sdkScene;
     {
         NxSceneDesc desc;

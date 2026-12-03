@@ -11,7 +11,7 @@
 #include <xmmintrin.h>
 
 extern CRules *g_rules;
-extern double g_minTurnAngleDegrees;
+extern const double g_minTurnAngleDegrees;
 
 namespace Angle
 {

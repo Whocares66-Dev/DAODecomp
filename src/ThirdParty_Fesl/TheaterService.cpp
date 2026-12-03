@@ -4,6 +4,10 @@
 #include "ServiceHubImpl.h"
 #include "Fesl/LegacyCommand.h"
 #include "DirtySDK/NetConn.h"
+#include "Fesl/AllocatorImpl.h"
+#include "Fesl/GameManagerParametersImpl.h"
+#include "Fesl/TagFieldReader.h"
+#include "Fesl/TitleParametersImpl.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -68,8 +72,8 @@ void Fesl::TheaterService::FUN_00428C10(TxnPacket *fields)
 }
 
 // FUNCTION: 0x00428C30
-void Fesl::TheaterService::FUN_00428C30(TxnPacket *__restrict buf, const char *prod, const char *vers,
-                                              const char *plat, const char *locale, const char *sdk)
+void Fesl::TheaterService::FUN_00428C30(TxnPacket *__restrict buf, const char *prod, const char *vers, const char *plat,
+                                        const char *locale, const char *sdk)
 {
     buf->Clear();
     buf->SetMessageType(0x434f4e4e);
@@ -84,8 +88,8 @@ void Fesl::TheaterService::FUN_00428C30(TxnPacket *__restrict buf, const char *p
 }
 
 // FUNCTION: 0x00428CE0
-void Fesl::TheaterService::FUN_00428CE0(TxnPacket *fields, const char *a, const char *b, const char *c,
-                                              const char *d, const char *e)
+void Fesl::TheaterService::FUN_00428CE0(TxnPacket *fields, const char *a, const char *b, const char *c, const char *d,
+                                        const char *e)
 {
     fields->Clear();
     fields->SetMessageType(0x55534552);
@@ -95,6 +99,28 @@ void Fesl::TheaterService::FUN_00428CE0(TxnPacket *fields, const char *a, const 
     fields->SetString("SKU", c);
     fields->SetString("LKEY", d);
     fields->SetString("NAME", e);
+}
+
+// Builds a lobby list request and writes its filters and favorites.
+// FUNCTION: 0x00428D60
+void Fesl::TheaterService::FUN_00428D60(TxnPacket *out, char fav, char full, char priv, char closed, unsigned size,
+                                        TagFieldReader *attrs, const char *player, const char *game,
+                                        const char *playerUid, const char *gameUid)
+{
+    out->Clear();
+    out->SetMessageType(0x4c4c5354);
+    out->SetUnk28(3);
+    out->SetNumber("FILTER-FAV-ONLY", fav != 0);
+    out->SetNumber("FILTER-NOT-FULL", full != 0);
+    out->SetNumber("FILTER-NOT-PRIVATE", priv != 0);
+    out->SetNumber("FILTER-NOT-CLOSED", closed != 0);
+    out->SetNumber("FILTER-MIN-SIZE", size);
+    if (attrs)
+        attrs->vf58(out, "FILTER-ATTR-U-", "");
+    out->SetString("FAV-PLAYER", player);
+    out->SetString("FAV-GAME", game);
+    out->SetString("FAV-PLAYER-UID", playerUid);
+    out->SetString("FAV-GAME-UID", gameUid);
 }
 
 // FUNCTION: 0x00428E50
@@ -125,8 +151,8 @@ void Fesl::TheaterService::FUN_00428E90(TxnPacket *object, int status)
 }
 
 // FUNCTION: 0x00428EF0
-void Fesl::TheaterService::FUN_00428EF0(TxnPacket *target, int lid, int gid, int status,
-                                              const LobbyLimits *limits, const ObserverCounts *counts)
+void Fesl::TheaterService::FUN_00428EF0(TxnPacket *target, int lid, int gid, int status, const LobbyLimits *limits,
+                                        const ObserverCounts *counts)
 {
     target->Clear();
     target->SetMessageType(0x5547414d);
@@ -137,6 +163,49 @@ void Fesl::TheaterService::FUN_00428EF0(TxnPacket *target, int lid, int gid, int
     target->SetNumber("MAX-PLAYERS", limits->maxPlayers);
     target->SetNumber("B-maxObservers", limits->maxObservers);
     target->SetNumber("B-numObservers", counts->numObservers);
+}
+
+// Builds a MAGU request with LID, GID, NAME, optional B-U- attributes, JOIN status, and optional RT.
+// FUNCTION: 0x00428F80
+void Fesl::TheaterService::FUN_00428F80(TxnPacket *fields, unsigned lid, unsigned gid, const char *name,
+                                        TagFieldReader *attrs, int status, const char *rt)
+{
+    fields->Clear();
+    fields->SetMessageType(0x5547414d);
+    fields->SetUnk28(3);
+    fields->SetNumber("LID", lid);
+    fields->SetNumber("GID", gid);
+    fields->SetString("NAME", name);
+    if (attrs)
+        attrs->vf58(fields, "B-U-", "");
+    FUN_00428E90(fields, status);
+    if (rt)
+        fields->SetString("RT", rt);
+}
+
+// FUNCTION: 0x00429020
+void Fesl::TheaterService::FUN_00429020(TxnPacket *fields, int lid, int gid, TagFieldReader *attrs)
+{
+    fields->Clear();
+    fields->SetMessageType(0x55474445);
+    fields->SetUnk28(3);
+    fields->SetNumber("LID", lid);
+    fields->SetNumber("GID", gid);
+    attrs->vf58(fields, "D-", "");
+}
+
+// FUNCTION: 0x00429080
+void Fesl::TheaterService::FUN_00429080(TxnPacket *fields, int lid, int gid, int pid, TagFieldReader *attrs,
+                                        int hostMode)
+{
+    fields->Clear();
+    fields->SetMessageType(0x55504c41);
+    fields->SetUnk28(3);
+    fields->SetNumber("LID", lid);
+    fields->SetNumber("GID", gid);
+    fields->SetNumber("PID", pid);
+    fields->SetNumber("HMO", hostMode);
+    attrs->vf58(fields, "P-", "");
 }
 
 // FUNCTION: 0x00429100
@@ -151,9 +220,8 @@ void Fesl::TheaterService::FUN_00429100(TxnPacket *message, int param2, int para
 }
 
 // FUNCTION: 0x00429160
-void Fesl::TheaterService::FUN_00429160(TxnPacket *fields, int lid, int gid, unsigned port,
-                                              unsigned internalPort, void *callback, __int64 *groups, unsigned count,
-                                              int type, __int64 groupId)
+void Fesl::TheaterService::FUN_00429160(TxnPacket *fields, int lid, int gid, unsigned port, unsigned internalPort,
+                                        void *callback, __int64 *groups, unsigned count, int type, __int64 groupId)
 {
     FUN_0042DB70(fields, port, internalPort, callback, groups, count, type, groupId);
     fields->SetNumber("LID", lid);
@@ -171,8 +239,7 @@ void Fesl::TheaterService::FUN_004291C0(TxnPacket *message, int param2, int para
 }
 
 // FUNCTION: 0x00429200
-void Fesl::TheaterService::FUN_00429200(TxnPacket *msg, int lid, int gid, bool allowed, int pid,
-                                              int reason)
+void Fesl::TheaterService::FUN_00429200(TxnPacket *msg, int lid, int gid, bool allowed, int pid, int reason)
 {
     int storage[7];
     char *buf = (char *)storage;
@@ -189,8 +256,7 @@ void Fesl::TheaterService::FUN_00429200(TxnPacket *msg, int lid, int gid, bool a
 }
 
 // FUNCTION: 0x004292A0
-void Fesl::TheaterService::FUN_004292A0(TxnPacket *fields, int lid, int gid, int pid,
-                                              const FieldPair *pairs, int count)
+void Fesl::TheaterService::FUN_004292A0(TxnPacket *fields, int lid, int gid, int pid, const FieldPair *pairs, int count)
 {
     fields->Clear();
     fields->SetMessageType(0x50454e54);
@@ -231,8 +297,8 @@ void Fesl::TheaterService::FUN_004293B0(TxnPacket *object, int lid, int gid)
 }
 
 // FUNCTION: 0x004293F0
-void Fesl::TheaterService::FUN_004293F0(TxnPacket *fields, unsigned lid, unsigned gid, unsigned pid,
-                                              int type, const char *reason)
+void Fesl::TheaterService::FUN_004293F0(TxnPacket *fields, unsigned lid, unsigned gid, unsigned pid, int type,
+                                        const char *reason)
 {
     fields->Clear();
     fields->SetMessageType(0x41425553);
@@ -273,8 +339,8 @@ void Fesl::TheaterService::FUN_004293F0(TxnPacket *fields, unsigned lid, unsigne
 }
 
 // FUNCTION: 0x004294D0
-void Fesl::TheaterService::FUN_004294D0(TxnPacket *obj, unsigned lid, unsigned gid,
-                                              const __int64 *values, unsigned count, int action, unsigned timo)
+void Fesl::TheaterService::FUN_004294D0(TxnPacket *obj, unsigned lid, unsigned gid, const __int64 *values,
+                                        unsigned count, int action, unsigned timo)
 {
     int buffer[64];
     obj->Clear();
@@ -335,8 +401,7 @@ void Fesl::TheaterService::FUN_00429660(TxnPacket *self, int a, int b, int c)
 }
 
 // FUNCTION: 0x004296C0
-void Fesl::TheaterService::FUN_004296C0(TxnPacket *obj, unsigned lid, unsigned gid, unsigned *ids,
-                                              unsigned count)
+void Fesl::TheaterService::FUN_004296C0(TxnPacket *obj, unsigned lid, unsigned gid, unsigned *ids, unsigned count)
 {
     int tempStorage[4];
     int queueStorage[128];
@@ -358,6 +423,54 @@ void Fesl::TheaterService::FUN_004296C0(TxnPacket *obj, unsigned lid, unsigned g
     }
     if (count > 0)
         obj->SetString("QUEUE", queue);
+}
+
+// Creates the lobby service for the shared hub.
+// FUNCTION: 0x004297C0
+Fesl::TheaterService *FUN_004297C0(ServiceHubImpl *hub)
+{
+    if (!DAT_00C1D9E0)
+        printf("no FESL allocator defined\n");
+    void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::TheaterService), 0)
+                                : malloc(sizeof(Fesl::TheaterService));
+    return memory ? new (memory) Fesl::TheaterService(hub) : 0;
+}
+
+// Initializes a Fesl request with game and player filters.
+// From src/ThirdParty_Fesl/0x0042D4B0_FUN_0042D4B0.cpp
+// FUNCTION: 0x0042D4B0
+void Fesl::TheaterService::FUN_0042D4B0(TxnPacket *p, unsigned lid, int type, bool fav, bool full, bool priv,
+                                        bool closed, unsigned minsize, void *attrs, const char *player,
+                                        const char *game, int gid, unsigned count, const char *playeruid,
+                                        const char *gameuid)
+{
+    p->Clear();
+    p->SetMessageType(0x474c5354);
+    p->SetUnk28(3);
+    p->SetNumber("LID", lid);
+    switch (type)
+    {
+    case 0:
+        p->SetString("TYPE", "G");
+        break;
+    case 1:
+        p->SetString("TYPE", "P");
+        break;
+    }
+    p->SetNumber("FILTER-FAV-ONLY", fav != 0);
+    p->SetNumber("FILTER-NOT-FULL", full != 0);
+    p->SetNumber("FILTER-NOT-PRIVATE", priv != 0);
+    p->SetNumber("FILTER-NOT-CLOSED", closed != 0);
+    p->SetNumber("FILTER-MIN-SIZE", minsize);
+    if (attrs)
+        static_cast<TagFieldReader *>(attrs)->vf58(p, "FILTER-ATTR-U-", "");
+    p->SetString("FAV-PLAYER", player);
+    p->SetString("FAV-GAME", game);
+    if (gid > 0)
+        p->SetNumber("GID", gid);
+    p->SetNumber("COUNT", count);
+    p->SetString("FAV-PLAYER-UID", playeruid);
+    p->SetString("FAV-GAME-UID", gameuid);
 }
 
 // FUNCTION: 0x0042D600
@@ -394,6 +507,212 @@ void Fesl::TheaterService::FUN_0042D670(TxnPacket *msg, __int64 uid, int type)
         break;
     case 1:
         msg->SetString("TYPE", "P");
+        break;
+    }
+}
+
+// Builds game session fields in a FESL object.
+// From src/ThirdParty_Fesl/0x0042D700_FUN_0042D700.cpp
+// FUNCTION: 0x0042D700
+void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, unsigned port)
+{
+    out->Clear();
+    out->SetMessageType(0x4347414d);
+    out->SetUnk28(3);
+    out->SetNumber("LID", p->lid);
+    out->SetNumber("RESERVE-HOST", p->reserveHost != 0);
+    out->SetString("NAME", p->name);
+    out->SetNumber("PORT", port);
+    switch (
+        static_cast<GameManagerParametersImpl *>(DAT_00C1DA08->GetGameManagerParameters())->GetDedicatedServerType())
+    {
+    case 2:
+        out->SetNumber("SG-PORT", p->sgPort);
+        out->SetString("SID", p->sid);
+        break;
+    case 3:
+        out->SetNumber("XLSP-PORT", p->xlspPort);
+        out->SetString("XLSP-NAME", p->xlspName);
+        break;
+    }
+    out->SetString("HTTYPE", p->httype == 0 ? "A" : "D");
+    switch (p->type)
+    {
+    case 0:
+        out->SetString("TYPE", "G");
+        break;
+    case 1:
+        out->SetString("TYPE", "P");
+        break;
+    }
+    out->SetNumber("QLEN", p->qlen);
+    out->SetNumber("DISABLE-AUTO-DEQUEUE", p->disable != 0);
+    out->SetNumber("HXFR", p->hxfr != 0);
+    unsigned ip = DirtySDK::NetConnStatus('addr', 0, 0, 0);
+    int storage[16];
+    char *buf = (char *)storage;
+    if (ip)
+    {
+        sprintf(buf, "%hu.%hu.%hu.%hu", ip >> 24, (unsigned char)(ip >> 16), (unsigned char)(ip >> 8),
+                (unsigned char)ip);
+        out->SetNumber("INT-PORT", p->intPort);
+        out->SetString("INT-IP", buf);
+    }
+    out->SetNumber("MAX-PLAYERS", p->maxPlayers);
+    out->SetNumber("B-maxObservers", p->maxObservers);
+    out->SetNumber("B-numObservers", 0);
+    if (p->password)
+        out->SetNumber("PASSWORD", 1);
+    if (p->ugid)
+    {
+        out->SetString("UGID", p->ugid);
+        out->SetString("SECRET", p->secret);
+    }
+    p->attrs->vf58(out, "B-U-", "");
+    out->SetString("B-version", p->version);
+    unsigned count = p->count;
+    __int64 *ids = p->ids;
+    if (ids && count)
+    {
+        char *temp = buf;
+        unsigned size = count * 35;
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        char *result = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(size, 0));
+        result[0] = 0;
+        for (unsigned i = 0; i < count; i++)
+        {
+            sprintf(temp, "%I64d", ids[i]);
+            strcat(result, temp);
+            strcat(result, "-");
+            sprintf(temp, "%d", i + 1);
+            strcat(result, temp);
+            if (i < count - 1)
+                strcat(result, ";");
+        }
+        out->SetString("RESERVE-IDS", result);
+        out->SetNumber("RESERVE-TIMEOUT", p->timeout);
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        DAT_00C1D9E0->vf08_Free(result, 0);
+    }
+    switch (p->join)
+    {
+    case 0:
+        out->SetString("JOIN", "O");
+        break;
+    case 1:
+        out->SetString("JOIN", "W");
+        break;
+    case 2:
+        out->SetString("JOIN", "C");
+        break;
+    }
+    if (p->rt)
+        out->SetString("RT", p->rt);
+}
+
+// From src/ThirdParty_Fesl/0x0042DB70_FUN_0042DB70.cpp
+// Builds a Fesl request with connection and group information.
+// FUNCTION: 0x0042DB70
+void Fesl::TheaterService::FUN_0042DB70(TxnPacket *obj, unsigned port, unsigned intPort, void *callback,
+                                        __int64 *groups, unsigned count, int type, __int64 groupId)
+{
+    int bufData[16];
+    char *buf = (char *)bufData;
+    int keyData[64];
+    char *key = (char *)keyData;
+    obj->Clear();
+    obj->SetMessageType(0x4547414d);
+    obj->SetUnk28(3);
+    if (callback)
+        static_cast<TagFieldReader *>(callback)->vf58(obj, "R-U-", "");
+    obj->SetNumber("PORT", port);
+    unsigned addr = DirtySDK::NetConnStatus('addr', 0, 0, 0);
+    if (addr)
+    {
+        sprintf(buf, "%hu.%hu.%hu.%hu", addr >> 24, (unsigned char)(addr >> 16), (unsigned char)(addr >> 8),
+                (unsigned char)addr);
+        obj->SetNumber("R-INT-PORT", intPort);
+        obj->SetString("R-INT-IP", buf);
+    }
+    if (groups && count > 0)
+    {
+        obj->SetNumber("GROUP.[]", count);
+        for (unsigned i = 0; i < count; ++i)
+        {
+            sprintf(key, "GROUP.%i", i);
+            sprintf(buf, "%I64d", groups[i]);
+            obj->SetString(key, buf);
+        }
+    }
+    if (groupId)
+    {
+        sprintf(buf, "%I64d", groupId);
+        obj->SetString("R-GROUPID", buf);
+    }
+    if (type == 0)
+        obj->SetString("PTYPE", "P");
+    else if (type == 1)
+        obj->SetString("PTYPE", "O");
+}
+
+// From src/ThirdParty_Fesl/0x0042DD20_FUN_0042DD20.cpp
+// FUNCTION: 0x0042DD20
+void Fesl::TheaterService::FUN_0042DD20(TxnPacket *fields, const char *user, unsigned port, unsigned intPort, int type,
+                                        void *attrs, __int64 *groups, unsigned count, int playerType, __int64 groupId)
+{
+    FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
+    fields->SetString("USER", user);
+    fields->SetString("R-USER", user);
+    switch (type)
+    {
+    case 0:
+        fields->SetString("TYPE", "G");
+        break;
+    case 1:
+        fields->SetString("TYPE", "P");
+        break;
+    }
+}
+
+// From src/ThirdParty_Fesl/0x0042DDC0_FUN_0042DDC0.cpp
+// Adds UID, R-UID and TYPE fields after forwarding the other arguments.
+// FUNCTION: 0x0042DDC0
+void Fesl::TheaterService::FUN_0042DDC0(TxnPacket *fields, __int64 userId, unsigned port, unsigned intPort, int type,
+                                        void *attrs, __int64 *groups, unsigned count, int playerType, __int64 groupId)
+{
+    int buf[8];
+    FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
+    sprintf((char *)buf, "%I64d", userId);
+    fields->SetString("UID", (char *)buf);
+    sprintf((char *)buf, "%I64d", userId);
+    fields->SetString("R-UID", (char *)buf);
+    switch (type)
+    {
+    case 0:
+        fields->SetString("TYPE", "G");
+        break;
+    case 1:
+        fields->SetString("TYPE", "P");
+        break;
+    }
+}
+
+// From src/ThirdParty_Fesl/0x0042DE80_FUN_0042DE80.cpp
+// FUNCTION: 0x0042DE80
+void Fesl::TheaterService::FUN_0042DE80(TxnPacket *fields, int, unsigned port, unsigned intPort, int type, void *attrs,
+                                        __int64 *groups, unsigned count, int playerType, __int64 groupId)
+{
+    FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
+    fields->SetStatus(-112);
+    switch (type)
+    {
+    case 0:
+        fields->SetString("TYPE", "G");
+        break;
+    case 1:
+        fields->SetString("TYPE", "P");
         break;
     }
 }
@@ -449,8 +768,7 @@ void Fesl::TheaterService::FUN_0042E000(TxnPacket *object, int lid, int gid, int
 }
 
 // FUNCTION: 0x0042E070
-void Fesl::TheaterService::FUN_0042E070(TxnPacket *object, int lid, int gid, int intPort, int port,
-                                              int)
+void Fesl::TheaterService::FUN_0042E070(TxnPacket *object, int lid, int gid, int intPort, int port, int)
 {
     int buf[16];
     object->Clear();

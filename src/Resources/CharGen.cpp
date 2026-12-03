@@ -46,7 +46,7 @@ static __forceinline ECBase::ECString *RimNameArgument(const ECBase::ECString &n
 // From src/GUI/0x004CA960_Crc32.cpp
 // Candidate for 0x004CA960 Crc32.
 
-extern unsigned int g_crc32Table[256];
+extern const unsigned int g_crc32Table[256];
 
 extern CClientOptions *g_ClientOptions;
 

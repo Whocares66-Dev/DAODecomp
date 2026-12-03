@@ -49,3 +49,11 @@ template <> class ECHashParams<ECString *>
     }
 };
 } // namespace ECBase
+
+// The engine's string-keyed stdext::hash_maps (StringMap<T, ECString>, default
+// traits) hash with the same function, not hash_compare's scramble: the
+// blueprint map's erase 0x0084CF30 masks Crc32Wide's result directly.
+template <> __forceinline size_t stdext::hash_compare<ECBase::ECString>::operator()(const ECBase::ECString &key) const
+{
+    return ECBase::ECHashParams<ECBase::ECString>()(key);
+}

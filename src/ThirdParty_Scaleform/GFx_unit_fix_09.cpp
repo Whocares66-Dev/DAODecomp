@@ -405,37 +405,6 @@ class GASStringObject : public GASObject
   public:
     bool FUN_009B41E0(int *, int *, unsigned char *);
 };
-// Checks a string property and supplies its length when needed.
-// FUNCTION: 0x009B41E0
-bool GASStringObject::FUN_009B41E0(int *a, int *b, unsigned char *out)
-{
-    int *p = (int *)(*a + 0x238);
-    bool eq;
-    if (((unsigned char *)a)[4] > 6)
-        eq = *p == *b;
-    else
-    {
-        if (((int *)*b)[2] == 0)
-            FUN_009808A0((int *)*b);
-        eq = ((int *)*p)[2] == ((int *)*b)[2];
-    }
-    if (eq)
-    {
-        if (!GASObject::GetMemberRaw(a, b, out) || *out == 10)
-        {
-            int n = ((ScaleformStringRef *)((char *)this + 0x20))->GetLengthCached();
-            if (*out >= 5)
-                FUN_00983360(out);
-            *out = 4;
-            *(int *)(out + 4) = n;
-        }
-        return true;
-    }
-    if (GASObject::GetMemberRaw(a, b, out))
-        return true;
-    return false;
-}
-
 // From src/ThirdParty_Scaleform/0x009B5ED0_FUN_009B5ED0.cpp
 struct Owner
 {
@@ -479,25 +448,6 @@ class GASArrayObject : public GASObject
         return GASObject::GetMemberRaw(context, name, result);
     }
 };
-// Retrieves an array element or delegates a property lookup.
-// FUNCTION: 0x009B6230
-bool GASArrayObject::vfunction14(GASValueContext *context, GASString *name, Value_9B6230 *result)
-{
-    int index = FUN_009B5DE0(name);
-    if (index >= 0)
-    {
-        if (index < (int)unk28 && unk24[index])
-            result->FUN_00983480(unk24[index]);
-        else
-        {
-            result->FUN_00983360();
-            result->type = 0;
-        }
-        return true;
-    }
-    return GetNamed(context, name, result);
-}
-
 // From src/ThirdParty_Scaleform/0x009B6390_FUN_009B6390.cpp
 int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
 struct RefObj

@@ -139,6 +139,7 @@ class ClientScriptCommand : public CClientVirtualMachineCommands
     int FIREPROJECTILE(int commandId, int argumentCount);
     int GETITEMVALUE(int commandId, int argumentCount);
     int PRINTTOLOG(int commandId, int argumentCount);
+    int PRINTTOLOGANDFLUSH(int commandId, int argumentCount);
     int ASSERT(int commandId, int argumentCount);
     int GETCURRENTHEALTH(int commandId, int argumentCount);
     int GETARMOUR(int commandId, int argumentCount);

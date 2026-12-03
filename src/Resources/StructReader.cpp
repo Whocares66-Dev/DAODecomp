@@ -556,28 +556,3 @@ int Gff4::StructReader::HasGff4Header()
     }
     return 0;
 }
-
-// From src/Resources/0x00A485A0_Gff4_StructReader_MakeListReader.cpp
-// FUNCTION: 0x00A485A0
-void *Gff4::StructReader::MakeListReader(void *valueRef, void *result)
-{
-    unsigned int local_8[2];
-    if (result != 0)
-    {
-        unsigned int idx = *(unsigned int *)((char *)((Field *)result)->unk08 + (unsigned int)dataPtr);
-        if (idx != 0xffffffff)
-        {
-            char *base = *(char **)GetQword_0x0(local_8);
-            unsigned int off = *(unsigned int *)(base + 0x18);
-            char *data = base + off;
-            ListPointer *vr = static_cast<ListPointer *>(valueRef);
-            vr->offset = idx;
-            vr->data = data;
-            return valueRef;
-        }
-    }
-    unsigned int *vr = (unsigned int *)valueRef;
-    vr[0] = 0;
-    vr[1] = 0xffffffff;
-    return valueRef;
-}

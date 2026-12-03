@@ -135,7 +135,6 @@ struct GFxMovieRoot
     ScaleformObject *state;
     void FUN_0094EAB0(bool);
     int FUN_009D64C0(Event *);
-    int FUN_009503F0(Event *);
 };
 // Dispatches input events to the movie's input queue.
 
@@ -517,90 +516,6 @@ struct Owner
     void FUN_00953890(unsigned);
 };
 // Resizes the table and reinserts its occupied entries.
-
-// From src/ThirdParty_Scaleform/0x009503F0_FUN_009503F0.cpp
-// FUNCTION: 0x009503F0
-int GFxMovieRoot::FUN_009503F0(Event *e)
-{
-    if (!f46() && e->type != 8)
-        return 0;
-    if (state && e->flags)
-    {
-        state->FUN_009B3CD0(0x90, (e->flags >> 4) & 1);
-        state->FUN_009B3CD0(0x14, (e->flags >> 3) & 1);
-        state->FUN_009B3CD0(0x91, (e->flags >> 5) & 1);
-    }
-    int type = e->type;
-    if (type == 8)
-    {
-        FUN_0094EAB0(true);
-        return 1;
-    }
-    float p[2];
-    p[0] = FUN_00920110(sx * e->x + ox);
-    p[1] = FUN_00920110(sy * e->y + oy);
-    switch (type)
-    {
-    case 1:
-        if (e->index < count)
-        {
-            queue.FUN_0094DBF0(e->index, p);
-            return 3;
-        }
-        break;
-    case 3:
-        if (e->index < count)
-        {
-            queue.FUN_0094DC30(e->index, p, 1 << e->button, 0x80);
-            return 3;
-        }
-        break;
-    case 2:
-        if (e->index < count)
-        {
-            queue.FUN_0094DC30(e->index, p, 1 << e->button, 0);
-            return 3;
-        }
-        break;
-    case 4:
-        if (e->index < count)
-        {
-            queue.FUN_0094DC90(e->index, p, (int)e->wheel);
-            return 3;
-        }
-        break;
-    case 5:
-        if (state)
-            state->FUN_009B3D10(e->key, (unsigned char)e->byteval, e->flags);
-        queue.FUN_0094DE70((unsigned short)e->key, (unsigned char)e->byteval, e->flags);
-        if (e->code >= 32 && e->code != 127)
-            queue.FUN_0094DEB0(e->code);
-        return 3;
-    case 6:
-        if (state)
-            state->FUN_009B3D60(e->key, (unsigned char)e->byteval, e->flags);
-        queue.FUN_0094DE90((unsigned short)e->key, (unsigned char)e->byteval, e->flags);
-        return 3;
-
-    case 13:
-        queue.FUN_0094DEB0(e->key);
-        return 3;
-    case 14: {
-        Handler *h = dispatch.Find(26);
-        if (h)
-        {
-            int r = h->Handle(this, e);
-            h->ref->Release(h, 0);
-            return r;
-        }
-        return FUN_009D64C0(e);
-    }
-    case 9:
-        FUN_0094EAB0(false);
-        break;
-    }
-    return 0;
-}
 
 // From src/ThirdParty_Scaleform/0x00951580_FUN_00951580.cpp
 // FUNCTION: 0x00951580

@@ -35,7 +35,7 @@ class TiXmlDocument : public TiXmlNode
     TiXmlDocument();                         // 0x004B6090
     TiXmlDocument(const char *documentName); // 0x004B6120
     virtual ~TiXmlDocument();                // slot 0, 0x004980F0 (body 0x004980C0)
-    virtual void Print();                    // slot 1 override, TiXmlDocument::Print 0x004B5710
+    virtual void Print(FILE *cfile, int depth) const; // slot 1 override, TiXmlDocument::Print 0x004B5710
     virtual const char *Parse(const char *text, TiXmlParsingData *prevData,
                               TiXmlEncoding encoding); // slot 2 override, TiXmlDocument::Parse 0x004B7EF0
     virtual void vf1C();                     // slot 7
@@ -46,8 +46,10 @@ class TiXmlDocument : public TiXmlNode
     virtual void vf30();                     // slot 12
     virtual void vf34();                     // slot 13
     virtual void vf38();                     // slot 14
-    virtual TiXmlNode *Clone();              // slot 15, 0x004B6460
-    virtual void Accept();                   // slot 16, 0x004B5750
+  protected:
+    virtual TiXmlNode *Clone() const; // slot 15, 0x004B6460
+  public:
+    virtual bool Accept(TiXmlVisitor *visitor) const; // slot 16, 0x004B5750
 
     bool LoadFile(FILE *file, TiXmlEncoding encoding); // 0x004B61D0
     bool SaveFile(const char *filename) const; // 0x004B63B0

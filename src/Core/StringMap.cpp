@@ -3,11 +3,6 @@
 #include "ECBase/ECHashMap.h"
 #include "ECBase/ECStringHashParams.h"
 
-template <> __forceinline size_t stdext::hash_compare<ECBase::ECString>::operator()(const ECBase::ECString &key) const
-{
-    return ECBase::ECHashParams<ECBase::ECString>()(key);
-}
-
 #include "ECBase/ECDynArray.h"
 #include "ECResMan/ResMan.h"
 #include "GraphicsStructures/Morph.h"

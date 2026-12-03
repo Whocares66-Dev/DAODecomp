@@ -279,7 +279,7 @@ static __forceinline void SetModelPlaceImpl(Math::Vector4f *arg, EC::Cutscene::A
 }
 } // namespace
 
-extern double g_secondsPerAnimationFrame;
+extern const double g_secondsPerAnimationFrame;
 template __declspec(noinline) void std::list<EC::Cutscene::Actor *>::push_back(EC::Cutscene::Actor *const &);
 
 namespace EC
@@ -1672,7 +1672,7 @@ void EC::Cutscene::Actor::CollectStepTimes(float prev, float time, std::vector<f
 // FUNCTION: 0x007D8EB0
 bool EC::Cutscene::Actor::TraceGroundHeight(float *position, float range)
 {
-    static float s_noGroundHeight = -100000.0f;
+    static const float s_noGroundHeight = -100000.0f;
     Physics::IPhysicsScene *scene = (Physics::IPhysicsScene *)player->scene->GetPhysicsScene(0);
     if (scene == 0)
         return false;

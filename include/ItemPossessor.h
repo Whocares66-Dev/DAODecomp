@@ -13,7 +13,7 @@ class ItemPossessor
     virtual ItemMove TakeItemsByTag(void *tag, int count);
     virtual int CountItemsByTag(void *tag);
     virtual void SendInventoryFullTelemetry(bool *added);
-    virtual int unk14() = 0;
+    virtual unsigned int GetOwnerId() = 0; // the possessor's object id
     virtual ItemLocation *GetItemLocation() = 0;
     virtual void OnItemAdded(void *item);
     virtual void OnItemRemoved(void *item);

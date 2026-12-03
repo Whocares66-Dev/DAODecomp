@@ -8,7 +8,7 @@
 
 // SmartData::Attribute<unsigned int>::Get's body is visible to these callers
 // (DispatchAnimationEvents keeps the manager's vftable in a register across it).
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
 }

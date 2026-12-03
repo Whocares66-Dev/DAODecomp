@@ -399,7 +399,7 @@ void PartyFollow::ResetCatchUp(CCParty *party)
 void PartyFollow::Update(void *partyObject)
 {
     CCParty *party = static_cast<CCParty *>(partyObject);
-    static float s_followMoveDistance = 1e-6f;
+    static const float s_followMoveDistance = 1e-6f;
     if (party != 0)
     {
         unsigned int leaderId;

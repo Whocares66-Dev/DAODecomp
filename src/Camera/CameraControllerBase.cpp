@@ -16,7 +16,7 @@
 #include <intrin.h>
 #include <math.h>
 
-double g_cameraYawOffsetDegrees = 270.0;
+extern const double g_cameraYawOffsetDegrees = 270.0;
 extern const double DAT_00AF14C0;
 extern const float DAT_00AF2670;
 extern const float DAT_00B24554;
@@ -29,12 +29,12 @@ float CameraControllerBase::s_inputCurveGainA = 1.25f;
 float CameraControllerBase::s_inputCurveGainB = 4.0f;
 extern CClientOptions *g_ClientOptions;
 
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
+template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
 {
     return this->value;
 }
 
-template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() throw()
+template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
 {
     return this->value;
 }

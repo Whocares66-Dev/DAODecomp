@@ -190,4 +190,9 @@ const char *ScaleformResourceFile::GetFilePath()
 
 } // namespace GUI
 
+SInt GUI::ScaleformResourceFile::Write(const UByte *, SInt)
+{
+    return 0;
+}
+
 ECBase::PoolCharString GUI::ScaleformResourceFile::s_path;

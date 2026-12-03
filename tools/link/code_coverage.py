@@ -28,9 +28,10 @@ bytes (the link took one object's copy of a shared COMDAT function, the exe anot
 The .text picture is per exe byte: identical annotated / identical other / NONMATCHING / differs / exe functions with no
 counterpart in our image (by kind) / int3 and nop padding / switch tables (dwords the exe relocates) / the rest.
 
-Outputs build/exe/code_coverage.json (numbers, per library, per category, samples), code_pairs.jsonl (every pair),
-and caches manifest-extract.json, exe-functions.json. identical_names() gives the identical pairs as {name: exe address}
-(tools/link/layout.py orders the final link's COMDATs by them).
+Outputs build/exe/code_coverage.json (numbers, per library, per category, samples), code_pairs.jsonl (every pair; a
+C runtime or third-party library function's row names its library member), and caches manifest-extract.json,
+exe-functions.json. identical_names() gives the identical pairs as {name: exe address} (tools/link/layout.py orders
+the final link's COMDATs by them).
 usage: python tools/link/code_coverage.py [--link-dir build/link/plain] [--manifest build/link/plain/manifest.json]
                                         [--out build/exe] [--samples 12] [--jobs 12]
 """
@@ -91,9 +92,9 @@ def instance_agrees(ours_sym, exe_name):
 
 
 def read_map_rows(path):
-    """[(section, name, address, is_function, origin)] for the map's public and static symbols in the image (absolute
-    symbols and COMDATs the linker discarded, listed at section offset fffff000, left out). origin: 'src' for one of
-    our objects, else the library's name (the Lib:Object column's library)."""
+    """[(section, name, address, is_function, origin, member)] for the map's public and static symbols in the image
+    (absolute symbols and COMDATs the linker discarded, listed at section offset fffff000, left out). origin: 'src' for
+    one of our objects, else the library's name (the Lib:Object column's library); member: the Lib:Object column."""
     rows = []
     for line in Path(path).read_text(errors='replace').splitlines():
         p = line.split()
@@ -103,7 +104,7 @@ def read_map_rows(path):
             continue
         obj = p[-1]
         origin = obj.split(':', 1)[0] if ':' in obj else ('src' if obj.endswith('.obj') else obj)
-        rows.append((int(p[0][:4]), p[1], int(p[2], 16), 'f' in p[3:-1], origin))
+        rows.append((int(p[0][:4]), p[1], int(p[2], 16), 'f' in p[3:-1], origin, obj))
     return rows
 
 
@@ -231,11 +232,14 @@ class Coverage:
         rows = read_map_rows(link_dir / 'measure.map')
         self.names = defaultdict(list)  # our address -> [names]
         self.origin = {}
+        self.member = {}  # our address -> 'library:member.obj' of a C runtime or third-party library function
         self.data_names = {}
-        for sec, n, a, f, origin in rows:
+        for sec, n, a, f, origin, obj in rows:
             if self.ours.in_text(a):
                 self.names[a].append(n)
                 self.origin.setdefault(a, origin)
+                if origin in LIB_GROUPS or origin in THIRD:
+                    self.member.setdefault(a, obj)
             else:
                 self.data_names.setdefault(a, n)
         self.starts = sorted(self.names)
@@ -805,6 +809,8 @@ class Coverage:
                            detail=r['detail'], size=r['size'], how=sorted(r['how']))
                 if (u, v) in copies:
                     row['exe_copy_in'], row['objects_defining'] = copies[(u, v)]
+                if u in self.member:
+                    row['member'] = self.member[u]
                 lines.append(json.dumps(row))
         (self.out / 'code_pairs.jsonl').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 

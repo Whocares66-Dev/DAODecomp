@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 struct Fesl4389Node
 {
     Fesl4389Node *next;
@@ -155,7 +156,6 @@ struct FeslProvider
     }
     virtual FeslRegistry *GetRegistry();
 };
-extern FeslProvider *DAT_00C1D9E4;
 
 struct FeslKey
 {
@@ -164,41 +164,6 @@ struct FeslKey
     char name2[0x20];
     bool FUN_0043A090();
 };
-
-// From src/ThirdParty_Fesl/0x00438D40_FUN_00438D40.cpp
-// Returns the indexed list element payload, or null when out of range.
-// FUNCTION: 0x00438D40
-int *Fesl4389Container::Get(int index)
-{
-    int n = index;
-    if (n < 0)
-        return 0;
-    Fesl4389Node *p = head;
-    Fesl4389Node *end = reinterpret_cast<Fesl4389Node *>(reinterpret_cast<char *>(this) + 4);
-    unsigned count = 0;
-    if (p != end)
-    {
-        do
-        {
-            p = p->next;
-            ++count;
-        } while (p != end);
-        if ((unsigned)n < count)
-        {
-            p = end->next;
-            if (n <= 0)
-                return &p->unk8;
-            int i = n;
-            do
-            {
-                --i;
-                p = p->next;
-            } while (i != 0);
-            return &p->unk8;
-        }
-    }
-    return 0;
-}
 
 // From src/ThirdParty_Fesl/0x00439330_FUN_00439330.cpp
 // FUNCTION: 0x00439330
@@ -239,19 +204,4 @@ void *FeslLookup::FUN_00439AD0(const char *key)
         ((void(__thiscall *)(Physics::Fesl4389MemoryReadStream *, void *, int))FUN_0041CEC0)(&str.alloc, str.first,
                                                                                              str.end - str.first);
     return ret;
-}
-
-// From src/ThirdParty_Fesl/0x0043A090_FUN_0043A090.cpp
-// FUNCTION: 0x0043A090
-bool FeslKey::FUN_0043A090()
-{
-    FeslRegistry *r = DAT_00C1D9E4->GetRegistry();
-    FeslGroup *g = r->FUN_00439C00(name1);
-    if (g)
-    {
-        FeslEntry *e = g->FUN_00439AD0(name2);
-        if (e)
-            return e->flag74;
-    }
-    return false;
 }

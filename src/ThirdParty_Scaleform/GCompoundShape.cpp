@@ -10,6 +10,15 @@ GCompoundShape *ConstructEmptyCompoundShape(GCompoundShape *storage)
 }
 #pragma inline_depth()
 
+// Stores the curve tolerance and the squared quarter of it used when flattening.
+// FUNCTION: 0x009D5810
+void GCompoundShape::SetCurveTolerance(GCoordType t)
+{
+    CurveTolerance = t;
+    GCoordType quarter = t * 0.25;
+    ToleranceSquare = quarter * quarter;
+}
+
 // FUNCTION: 0x009D5830
 void GCompoundShape::RemoveAll()
 {
@@ -22,6 +31,55 @@ void GCompoundShape::RemoveAll()
     MinStyle = 0x7fffffff;
     MaxY = 0.0f;
     MaxStyle = -0x7fffffff;
+}
+
+// Computes the bounds over the stored vertices.
+// FUNCTION: 0x009D5860
+void GCompoundShape::PerceiveBounds(GCoordType *x1, GCoordType *y1, GCoordType *x2, GCoordType *y2) const
+{
+    *x1 = 1.0f;
+    *y1 = 1.0f;
+    *x2 = 0.0f;
+    *y2 = 0.0f;
+    if (Vertices.size())
+    {
+        *x1 = *x2 = Vertices[0].x;
+        *y1 = *y2 = Vertices[0].y;
+        for (unsigned i = 1; i < Vertices.size(); ++i)
+        {
+            const GPointType &p = Vertices[i];
+            if (p.x < *x1)
+                *x1 = p.x;
+            if (p.y < *y1)
+                *y1 = p.y;
+            if (p.x > *x2)
+                *x2 = p.x;
+            if (p.y > *y2)
+                *y2 = p.y;
+        }
+    }
+}
+
+// Starts a new path at the current vertex count and widens the style index range.
+// FUNCTION: 0x009D5FB0
+void GCompoundShape::BeginPath(int lStyle, int rStyle, int lineStyle)
+{
+    Paths.add(SPath(this, Vertices.size(), lStyle, rStyle, lineStyle));
+    CurrPath = &Paths.last();
+    if (lStyle >= 0)
+    {
+        if (lStyle < MinStyle)
+            MinStyle = lStyle;
+        if (lStyle > MaxStyle)
+            MaxStyle = lStyle;
+    }
+    if (rStyle >= 0)
+    {
+        if (rStyle < MinStyle)
+            MinStyle = rStyle;
+        if (rStyle > MaxStyle)
+            MaxStyle = rStyle;
+    }
 }
 
 // FUNCTION: 0x009D5940
@@ -48,6 +106,17 @@ void GCompoundShape::BeginPath(int left, int right, int line, GCoordType x, GCoo
     BeginPath(left, right, line);
     Vertices.push_back(GPointType(x, y));
     ++CurrPath->NumVertices;
+}
+
+// Repeats the path's first vertex at its end when it has more than one.
+// FUNCTION: 0x009D60D0
+void GCompoundShape::ClosePath()
+{
+    if (CurrPath && CurrPath->NumVertices > 1)
+    {
+        const GPointType &first = CurrPath->GetVertex(0);
+        AddVertex(first.x, first.y);
+    }
 }
 
 // Splits the quadratic curve at its midpoint until the control point lies close

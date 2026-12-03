@@ -232,9 +232,9 @@ bool EclipsePrivate::CContentRenderer_FMOD::GetCPUUsage(float *dsp, float *strea
 }
 
 // FUNCTION: 0x005BE780
-int EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats(int *currentAlloced, int *maxAlloced)
+int EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats(int *current, int *maximum)
 {
-    return FMOD_Memory_GetStats(currentAlloced, maxAlloced);
+    return FMOD_Memory_GetStats(current, maximum);
 }
 
 // FUNCTION: 0x005BE790

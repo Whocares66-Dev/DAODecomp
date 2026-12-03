@@ -7,6 +7,13 @@
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include <string.h>
 
+// ILight's light name: the node's own name (this is the ILight at +0x180).
+// FUNCTION: 0x0053C850
+void *GraphicsStructures::ObjectNodeLight::GetLightName()
+{
+    return ObjectNode::GetName();
+}
+
 // From
 // src/Rendering/0x0053C860_GraphicsStructures_ObjectNodeLight_GetExportValue.cpp
 // FUNCTION: 0x0053C860
