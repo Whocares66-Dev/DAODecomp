@@ -1,8 +1,8 @@
+// The original translation unit of the object 0x00606040..0x006060E0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ShowCraftingGUIMessage.h"
 #include "ECBase/ECString.h"
-
-Messages::ClassInfo ShowCraftingGUIMessage::s_classInfo = {-1, 0};
-unsigned int ShowCraftingGUIMessage::GetType::s_guard;
 
 // From src/Messaging/0x00606040_ShowCraftingGUIMessage_GetType.cpp
 // FUNCTION: 0x00606040
@@ -41,20 +41,4 @@ void ShowCraftingGUIMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-}
-
-// From src/Messaging/0x0060A840_ShowCraftingGUIMessage_Clone.cpp
-// FUNCTION: 0x0060A840
-void *ShowCraftingGUIMessage::Clone()
-{
-    ShowCraftingGUIMessage *p = new ShowCraftingGUIMessage(*this);
-    return p;
-}
-
-// From src/Messaging/0x0060A8B0_ShowCraftingGUIMessage_GetName.cpp
-// FUNCTION: 0x0060A8B0
-void *ShowCraftingGUIMessage::GetName()
-{
-    static ECBase::ECString s_name(L"ShowCraftingGUIMessage");
-    return &s_name;
 }
