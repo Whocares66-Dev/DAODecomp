@@ -43,6 +43,15 @@ NameEntryPool::~NameEntryPool()
         ::operator delete(blocks[i]);
 }
 
+// FUNCTION: 0x004E8350
+NameEntryPool::NameEntryPool(unsigned int count) : blocks(0), slots(0), inUse(0), mutex(false, 0)
+{
+    if (count > 0)
+    {
+        Grow(count);
+    }
+}
+
 // FUNCTION: 0x004E83E0
 ScriptVariableNames::Entry *NameEntryPool::AllocateEntry()
 {

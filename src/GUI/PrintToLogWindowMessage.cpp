@@ -5,6 +5,8 @@
 
 Messages::ClassInfo GUI::PrintToLogWindowMessage::s_classInfo = {-1, 0};
 unsigned int GUI::PrintToLogWindowMessage::GetType::s_guard;
+Messages::ClassInfo GUI::GUIMessage::s_classInfo = {-1, 0};
+unsigned int GUI::GUIMessage::GetType::s_guard;
 
 extern ECBase::ECString g_emptyString;
 

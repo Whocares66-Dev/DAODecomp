@@ -10,7 +10,7 @@ namespace Stub
 {
 namespace Vector4One
 {
-extern Vector4f s_vector;
+extern Math::Float4 s_vector;
 }
 } // namespace Stub
 

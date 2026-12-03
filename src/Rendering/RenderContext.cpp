@@ -3,6 +3,7 @@
 
 #include "Renderer/RenderContext.h"
 #include "Math/Matrix4x4f.h"
+#include "Math/Float4.h"
 
 namespace Stub
 {
@@ -10,9 +11,10 @@ void __cdecl NoOp();
 
 namespace Vector4One
 {
-extern Vector4f s_vector;
+// The guarded (1, 1, 1, 1) the render context and the splat parameters copy (0x00C1E884, guard 0x00C1E894).
+Math::Float4 s_vector;
 
-extern int s_guard;
+int s_guard;
 
 } // namespace Vector4One
 

@@ -88,3 +88,5 @@ void DefaultSet<GuiMovieEntry>::Insert(const GuiMovieEntry &entry)
 {
     set.insert(entry);
 }
+
+GuiMovieEntry Eclipse::IGraphicsInternal::s_nullMixGuiMovie;

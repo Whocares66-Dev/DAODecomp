@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include "GraphicsStructures/SplatObjectVertexPool.h"
 #include "GraphicsStructures/EmitterSplatParameters.h"
+#include "Math/Float4.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Math/PointUA4f.h"
@@ -32,7 +33,7 @@ void __cdecl NoOp();
 namespace Vector4One
 {
 extern int s_guard;
-extern Math::PointUA4f s_vector;
+extern Math::Float4 s_vector;
 } // namespace Vector4One
 } // namespace Stub
 
@@ -51,7 +52,7 @@ GraphicsStructures::EmitterSplatParameters::EmitterSplatParameters() : colourMul
         new (&Stub::Vector4One::s_vector) Math::PointUA4f(1.0f, 1.0f, 1.0f, 1.0f);
         atexit(Stub::NoOp);
     }
-    colourMultiplier = Stub::Vector4One::s_vector;
+    colourMultiplier = *reinterpret_cast<Math::PointUA4f *>(&Stub::Vector4One::s_vector);
 }
 
 // From src/Rendering/0x00541BD0_GraphicsStructures_SplatObject_SplatObject.cpp

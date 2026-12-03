@@ -26,7 +26,7 @@ void IniFile::Clear()
     path.Assign(L"");
 }
 
-extern const wchar_t *g_iniUnassigned; // 0x00BF4890
+const wchar_t *g_iniUnassigned = L"(UNASSIGNED)"; // 0x00BF4890
 
 // FUNCTION: 0x004E1BF0
 bool IniFile::ReadIniString(ECBase::ECString &out, const ECBase::ECString &file, const ECBase::ECString &section,

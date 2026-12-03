@@ -5,7 +5,7 @@
 #include <vector>
 
 unsigned char DAT_00C2C108;
-extern NameEntryPool DAT_00C30178;
+NameEntryPool DAT_00C30178(0x400);
 
 // NONMATCHING: 175 bytes differ; VC8 colours entry/count the other way round (ebx/edi) and the exe's two inline size computations of the final entries[id] are not shared (219 vs 236 bytes)
 // FUNCTION: 0x004E7EF0

@@ -631,3 +631,5 @@ void LodManager::UpdateObjectBand(unsigned int id)
         lists[band].push_back(buf);
     }
 }
+
+LodManager::DistanceEntry LodManager::s_defaultEntry;

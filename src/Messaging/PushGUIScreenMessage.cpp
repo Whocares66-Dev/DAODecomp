@@ -4,6 +4,7 @@
 #include "VC8StringOperations.h"
 
 Messages::ClassInfo PushGUIScreenMessage::s_classInfo = {-1, 0};
+unsigned int PushGUIScreenMessage::GetType::s_guard;
 
 // From
 // src/Messaging/0x0051B200_PushGUIScreenMessage_PushGUIScreenMessage_FromName.cpp

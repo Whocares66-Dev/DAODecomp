@@ -189,3 +189,5 @@ const char *ScaleformResourceFile::GetFilePath()
 }
 
 } // namespace GUI
+
+ECBase::PoolCharString GUI::ScaleformResourceFile::s_path;

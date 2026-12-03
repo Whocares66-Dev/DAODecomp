@@ -1,7 +1,7 @@
 #include "SwapRemoveList.h"
 #include "Multithreading/ScopedLock.h" // verified class header (tools/adopt.py)
 
-extern unsigned int DAT_00c355f8;
+unsigned int DAT_00c355f8;
 
 void __cdecl _invalid_parameter_noinfo();
 

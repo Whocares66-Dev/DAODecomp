@@ -89,7 +89,10 @@ void *GUI::ScaleformDebugMemoryAllocator::AllocAligned(unsigned int size, unsign
     return ECMemory::AllocateSwapped(align, size);
 }
 
-GUI::ScaleformDebugMemoryAllocator g_scaleformDebugMemoryAllocator;
+namespace GUI
+{
+ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
+}
 
 // FUNCTION: 0x00510FA0
 GPtr<GFxMovieView> GuiMovie::GetMovieView()

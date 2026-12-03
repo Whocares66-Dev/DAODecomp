@@ -12,6 +12,14 @@
 // adjustment and Remove call (0x00538F30).
 #pragma comment(linker, "/alternatename:?Release@?$SynchSafePointer@H@Multithreading@@QAEXXZ="                         \
                         "?Release@?$SynchSafePointer@VTexture@Graphics@@@Multithreading@@QAEXXZ")
+// So do their constructor (0x00534A70) and copy assignment (0x004F4710): the shared render targets
+// (Renderer::s_sharedTargets) and the colour-curve textures hold such targets.
+#pragma comment(linker, "/alternatename:??0?$SynchSafePointer@H@Multithreading@@QAE@PAX@Z="                            \
+                        "??0?$SynchSafePointer@VTexture@Graphics@@@Multithreading@@QAE@PAX@Z")
+#pragma comment(linker, "/alternatename:??0?$SynchSafePointer@X@Multithreading@@QAE@PAX@Z="                            \
+                        "??0?$SynchSafePointer@VTexture@Graphics@@@Multithreading@@QAE@PAX@Z")
+#pragma comment(linker, "/alternatename:??4?$SynchSafePointer@H@Multithreading@@QAEAAV01@ABV01@@Z="                    \
+                        "??4?$SynchSafePointer@VTexture@Graphics@@@Multithreading@@QAEAAV01@ABV01@@Z")
 
 // Targets with the vbptr at +4 use the Remove and const AddHolder entry points.
 // FUNCTION: 0x00458420 Multithreading::SynchSafePointer<GraphicsStructures::Morph>::operator=
@@ -40,6 +48,11 @@ template void Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::
 
 // FUNCTION: 0x004D7420 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::SynchSafePointer
 template Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::SynchSafePointer(void *);
+// The Bink shaders' holders (BinkVideo) are built by the same body (the pixel shaders' instance, which the exe
+// folds into this one).
+template Multithreading::SynchSafePointer<Graphics::MaterialPixelShader>::SynchSafePointer(void *);
+#pragma comment(linker, "/alternatename:??0?$SynchSafePointer@VMaterialShader@Graphics@@@Multithreading@@QAE@PAX@Z="   \
+                        "??0?$SynchSafePointer@VMaterialPixelShader@Graphics@@@Multithreading@@QAE@PAX@Z")
 
 // FUNCTION: 0x004D7450 Multithreading::SynchSafePointer<Graphics::MaterialVertexShader>::operator=
 template Multithreading::SynchSafePointer<Graphics::MaterialVertexShader> &Multithreading::SynchSafePointer<
@@ -151,3 +164,6 @@ template <> void SynchSafePointer<Graphics::Texture>::Release()
 }
 template void SynchSafePointer<Graphics::MaterialPixelShader>::Release();
 } // namespace Multithreading
+
+// The +4 family's constructor under Texture's name (folded into 0x00534A70): the erased holders' alias target.
+template Multithreading::SynchSafePointer<Graphics::Texture>::SynchSafePointer(void *);

@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUICursorLeftButtonDblClickMessage::s_classInfo = {-1, 0};
+unsigned int GUICursorLeftButtonDblClickMessage::GetType::s_guard;
 
 // From src/Messaging/0x00771CC0_GUICursorLeftButtonDblClickMessage_GetType.cpp
 // FUNCTION: 0x00771CC0

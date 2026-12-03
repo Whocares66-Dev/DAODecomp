@@ -204,3 +204,5 @@ void MessageRegistry::Register(unsigned int *classId, unsigned int *slot, unsign
 }
 
 RegistryHandler *MessageRegistry::s_defaultSlot;
+
+MessageRegistry::Row MessageRegistry::s_defaultRow;

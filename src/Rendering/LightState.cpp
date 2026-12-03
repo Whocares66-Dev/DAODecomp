@@ -66,7 +66,7 @@ namespace std
 {
 template __declspec(noinline) void vector<Math::Float4>::resize(unsigned int);
 }
-extern std::vector<Math::Float4> g_lightStateVec4Array13, g_lightStateVec4Array14;
+ECBase::ECDynArray<Math::Float4> g_lightStateVec4Array13(0), g_lightStateVec4Array14(0);
 class OwnerGuard
 {
   public:

@@ -110,7 +110,7 @@ int __cdecl LoadFrameBufferEffects(void *fileName, void *effectsOut);
 int __cdecl LoadFrameBufferEffects(const ECBase::ECString &fileName, void *effectsOut);
 FrameBufferEffect *LoadFBEffectFromGFF(void *gffStruct);
 extern ECBase::ECDynArray<unsigned int> *s_pendingFBEffectRequests;
-extern std::map<ECBase::ECString, Multithreading::SynchSafePointer<int> > s_sharedTargets;
+extern WStringMap<Multithreading::SynchSafePointer<int> > s_sharedTargets;
 extern Multithreading::SynchSafePointer<void> g_areaColorCurveTexture, g_defaultColorCurveTexture;
 void __cdecl LoadFBEffectFileByName(void *fileName);
 void __cdecl CreateFullScreenQuad();
@@ -120,7 +120,7 @@ extern ECBase::ECDynArray<void *> g_autoClearResources; // the FBRenderTargetRes
                                                         // walks
 extern Graphics::RenderTarget *g_mainRenderTarget;
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern unsigned char g_frameEffectsEnabled;
+extern bool g_frameEffectsEnabled;
 extern Renderer::FrameBufferEffects g_loadedFrameBufferEffects, g_screenFrameBufferEffects;
 extern Renderer::FrameBufferEffects *g_currentFrameBufferEffects;
 extern Renderer::TreeNode *DAT_00C1EA84;

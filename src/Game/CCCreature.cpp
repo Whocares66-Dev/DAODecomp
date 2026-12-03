@@ -10651,7 +10651,7 @@ int CCCreature::GetDeathblowAttackAnimationId()
     {
         iVar1 = 0x150;
     }
-    else if (v == CCCombatData::s_weaponSetTW)
+    else if (v == CCCombatData::s_weaponSetTW.kind)
     {
         iVar1 = 0x151;
     }
@@ -10955,7 +10955,7 @@ int CCCreature::GetKillerDeathAnimation()
                 {
                     result = 0x16c;
                 }
-                else if (w == CCCombatData::s_weaponSetTW)
+                else if (w == CCCombatData::s_weaponSetTW.kind)
                 {
                     result = 0x16d;
                 }

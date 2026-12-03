@@ -28,7 +28,7 @@
 #include "CCModule.h"
 
 extern const unsigned char DAT_00B59404;
-extern ECBase::ECString DAT_00C38BE8;
+ECBase::ECString DAT_00C38BE8(L"global_amb_");
 
 __forceinline float DecibelToLinear(float v)
 {

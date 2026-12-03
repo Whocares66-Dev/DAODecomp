@@ -47,7 +47,7 @@ float DAT_00BF8468[24] = {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 
 unsigned short DAT_00BF84C8[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
                                    2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
 
-extern Math::VectorUA4f g_primitiveColor;
+Math::VectorUA4f g_primitiveColor(Math::VectorUA4f::Uninitialized);
 
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveBoxMesh(0);
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveConeMesh(0);
@@ -101,7 +101,7 @@ __declspec(noalias) void __cdecl BuildSphereMesh(const Math::Vector4f *, float, 
 
 namespace GraphicsStructures
 {
-extern unsigned int s_frameStamp;
+unsigned short s_frameStamp = 1; // 0x00BF8510 (a word: UpdateBonePalette 0x0055B180 reads it with movzx)
 }
 
 #include "GraphicsStructures/LoadMorph.h"
@@ -1255,10 +1255,10 @@ void AdvanceFrameStamp()
     unsigned int v = (s_frameStamp + 1) & 0xffff;
     if (v == 0)
     {
-        reinterpret_cast<unsigned short &>(s_frameStamp) = 1;
+        s_frameStamp = 1;
         return;
     }
-    reinterpret_cast<unsigned short &>(s_frameStamp) = (unsigned short)v;
+    s_frameStamp = (unsigned short)v;
 }
 
 } // namespace GraphicsStructures
@@ -1366,7 +1366,7 @@ void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant
 #include "Resources.h"
 #include "ECResMan.h"
 
-extern ECBase::ECString DAT_00C31D8C;
+ECBase::ECString DAT_00C31D8C(L".mor");
 extern ECBase::ECString g_xmlExtension;
 extern ECBase::ECString g_emptyString;
 extern const unsigned int DAT_00AF046C;

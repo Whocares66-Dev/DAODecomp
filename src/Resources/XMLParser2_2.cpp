@@ -18,3 +18,10 @@ XMLParser2::ExpatParser::~ExpatParser()
 {
     XML_ParserFree(parser);
 }
+
+#include "ECMemory/Pools.h"
+
+// Expat's memory handling suite: malloc, realloc and free.
+void *XMLParser2::ExpatParser::s_memorySuite[3] = {
+    (void *)static_cast<void *(__cdecl *)(unsigned int)>(&::operator new), (void *)&ECMemory::ReallocateOrAllocate,
+    (void *)static_cast<void(__cdecl *)(void *)>(&::operator delete)};

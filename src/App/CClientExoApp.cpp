@@ -2495,3 +2495,5 @@ void LoadExternalSaveMessage::vf24()
 void LoadExternalSaveMessage::vf28()
 {
 }
+
+SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> CClientExoApp::s_objectsRoot;

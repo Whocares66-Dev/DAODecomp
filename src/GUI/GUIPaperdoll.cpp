@@ -97,7 +97,8 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern LodManager g_lodManager;
 extern int g_paperCreatureTag;
 ECBase::ECDynArray<CCCreature *> g_paperdollCreatures(0);
-extern Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature;
+Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature(
+    Multithreading::SynchSafePointer<GraphicsStructures::Morph>(0));
 extern const unsigned int DAT_00AF046C;
 
 namespace CharGen
@@ -5915,3 +5916,5 @@ unsigned int GUI::GUIPaperdoll::GetEyeShapeCount()
 {
     return 4;
 }
+
+float GUI::GUIPaperdoll::s_cameraBlendExtraSeconds;

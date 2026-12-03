@@ -18,7 +18,6 @@ extern "C" unsigned long __stdcall GetTickCount(); // called through the import 
 
 extern const int DAT_00B58DE0;
 
-extern int(__stdcall *__imp__closesocket)(unsigned int);
 
 extern const int DAT_00B58E00;
 
@@ -544,7 +543,7 @@ CNetLayerInternal::~CNetLayerInternal()
     unsigned int i = 0;
     if ((unsigned int)DAT_00B58DE0 > 0)
     {
-        int(__stdcall * closeFn)(unsigned int) = __imp__closesocket;
+        int(__stdcall * closeFn)(SOCKET) = closesocket;
         do
         {
             if (sockets[i] != 0xffffffff)
