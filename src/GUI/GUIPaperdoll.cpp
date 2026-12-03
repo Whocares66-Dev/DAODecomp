@@ -5654,7 +5654,7 @@ static __forceinline void SetFloat(FlatRef &ref, unsigned id, const float &value
 
 static __forceinline void ListElement(FlatFile &file, unsigned offset, unsigned index, FlatRef &storage, FlatRef &out)
 {
-    Gff4::FlatListRef *list = file.GetOffsetFirstRefAt(reinterpret_cast<Gff4::FlatListRef *>(&storage), offset);
+    Gff4::FlatListRef *list = static_cast<Gff4::FlatListRef *>(file.GetOffsetFirstRefAt(&storage, offset));
     Gff4::TemplateView view;
     unsigned stride = list->file->GetTemplateView(&view, list->index)->GetStructSize();
     out.Set(list->file, list->index, list->offset + 4 + stride * index);
@@ -5693,7 +5693,8 @@ static __forceinline bool TryGetAttributeElement(FlatFile &file, unsigned offset
         return false;
     Gff4::FlatListRef listStorage;
     Gff4::TemplateView strideView;
-    file.GetOffsetFirstRefAt(&listStorage, offset)->GetElement(element, index, strideView);
+    static_cast<Gff4::FlatListRef *>(file.GetOffsetFirstRefAt(&listStorage, offset))
+        ->GetElement(element, index, strideView);
     return true;
 }
 
@@ -5785,8 +5786,7 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECString &path)
             for (unsigned i = 0; i < morphRecipe->weights.InlineSize(); ++i)
             {
                 FlatRef &element = fields;
-                reinterpret_cast<FlatRef *>(
-                    file.GetOffsetFirstRefAt(reinterpret_cast<Gff4::FlatListRef *>(&listStorage), offset))
+                static_cast<FlatRef *>(file.GetOffsetFirstRefAt(&listStorage, offset))
                     ->GetStructListElement(&element, i);
                 HeadPreset::ModelWeight *weight = static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At(i));
                 GraphicsStructures::ObjectBlueprint *blueprint =

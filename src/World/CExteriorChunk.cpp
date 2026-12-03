@@ -668,7 +668,8 @@ void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
 
     int size = res.Size();
     Gff4::ImageView img(res.Data(), size);
-    Gff4::StructReader root = img.GetRootStructReader();
+    Gff4::StructReader root;
+    img.GetRootStructReader(&root);
     ReadRmlHeader(&root, parent);
 
     Gff4::ListReader scatter;

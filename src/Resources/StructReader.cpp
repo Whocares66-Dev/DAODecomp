@@ -127,29 +127,21 @@ unsigned int Gff4::StructReader::ReadDwordById(unsigned int fieldId, unsigned in
     return ReadDword(field, value);
 }
 
-// The executable calls the VC8 string copy constructor out of line.
-#pragma inline_depth(0)
 // From src/Resources/0x004EBF00_Gff4_StructReader_ReadWString.cpp
 // FUNCTION: 0x004EBF00
-void *Gff4::StructReader::ReadWString(void *out, void *field, void *defaultText)
+ECBase::ECString Gff4::StructReader::ReadWString(void *field, const ECBase::ECString &defaultText)
 {
-    unsigned int local[2];
-    local[0] = 0;
     if (field != 0)
     {
+        unsigned int local[2];
         int *p = (int *)GetQword_0x0(&local[0]);
         int *q = (int *)*p;
         char *base = (char *)q + ((ImageHeader *)q)->dataBase;
         int off = ((Field *)field)->offset + (int)dataPtr - (int)base;
-        Gff4::ReadWString(out, base, off);
-        return out;
+        return Gff4::ReadWString(base, off);
     }
-    std::wstring *dst = (std::wstring *)out;
-    dst->WideString::basic_string(*static_cast<const std::wstring *>(defaultText));
-    return out;
+    return defaultText;
 }
-
-#pragma inline_depth()
 
 // From src/Resources/0x004EBF70_Gff4_StructReader_ReadFloat.cpp
 // FUNCTION: 0x004EBF70
@@ -183,16 +175,14 @@ unsigned char Gff4::StructReader::ReadByte(void *field, unsigned char *defaultVa
 
 // From src/Resources/0x004EC010_Gff4_StructReader_ReadWStringById.cpp
 // FUNCTION: 0x004EC010
-void *Gff4::StructReader::ReadWStringById(void *out, unsigned int fieldId, void *defaultText)
+ECBase::ECString Gff4::StructReader::ReadWStringById(unsigned int fieldId, const ECBase::ECString &fallback)
 {
     struct B
     {
-        int tag, a, b, c, d;
+        int a, b, c, d;
     } buf;
-    buf.tag = 0;
-    Field *f = GetTemplateView(&buf.a)->FindFieldById(fieldId);
-    ReadWString(out, f, defaultText);
-    return out;
+    Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
+    return ReadWString(f, fallback);
 }
 
 // From src/Resources/0x004EC060_Gff4_StructReader_ReadFloatById.cpp

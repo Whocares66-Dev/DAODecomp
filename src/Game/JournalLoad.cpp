@@ -40,7 +40,8 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 if (elem.block != 0)
                 {
                     void *const groupNameDefault = 0;
-                    ECBase::ECString name = elem.GetStringById(0x408e, &groupNameDefault);
+                    ECBase::ECString name =
+                        elem.GetStringById(0x408e, *reinterpret_cast<const ECBase::ECString *>(&groupNameDefault));
                     PlotGroup *group = AddPlotGroup(name, LocString());
                     if (group != 0)
                     {
@@ -77,20 +78,24 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
             if (elem.block != 0)
             {
                 void *const resRefDefault = 0;
-                ECBase::ECString resRef = elem.GetStringById(0x407e, &resRefDefault);
+                ECBase::ECString resRef =
+                    elem.GetStringById(0x407e, *reinterpret_cast<const ECBase::ECString *>(&resRefDefault));
                 void *nameDefault = 0;
-                LocString name = elem.GetTlkString(0x407b, &nameDefault);
+                LocString name = elem.GetTlkString(0x407b, *reinterpret_cast<const LocString *>(&nameDefault));
                 void *descriptionDefault = 0;
-                LocString description = elem.GetTlkString(0x407c, &descriptionDefault);
+                LocString description =
+                    elem.GetTlkString(0x407c, *reinterpret_cast<const LocString *>(&descriptionDefault));
                 void *const parentPlotDefault = 0;
-                ECBase::ECString parentPlot = elem.GetStringById(0x407d, &parentPlotDefault);
+                ECBase::ECString parentPlot =
+                    elem.GetStringById(0x407d, *reinterpret_cast<const ECBase::ECString *>(&parentPlotDefault));
                 void *const areaTagDefault = 0;
-                ECBase::ECString areaTag = elem.GetStringById(0x4080, &areaTagDefault);
+                ECBase::ECString areaTag =
+                    elem.GetStringById(0x4080, *reinterpret_cast<const ECBase::ECString *>(&areaTagDefault));
                 ECBase::ECString offerId("");
                 if (!elem.IsFieldUnset(0x409d))
                 {
                     void *const offerIdDefault = 0;
-                    offerId = elem.GetStringById(0x409d, &offerIdDefault);
+                    offerId = elem.GetStringById(0x409d, *reinterpret_cast<const ECBase::ECString *>(&offerIdDefault));
                 }
                 bool completed = false;
                 if (elem.HasField(0x408b))
@@ -130,20 +135,24 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
             if (elem.block != 0)
             {
                 void *const resRefDefault = 0;
-                ECBase::ECString resRef = elem.GetStringById(0x407e, &resRefDefault);
+                ECBase::ECString resRef =
+                    elem.GetStringById(0x407e, *reinterpret_cast<const ECBase::ECString *>(&resRefDefault));
                 void *nameDefault = 0;
-                LocString name = elem.GetTlkString(0x407b, &nameDefault);
+                LocString name = elem.GetTlkString(0x407b, *reinterpret_cast<const LocString *>(&nameDefault));
                 void *descriptionDefault = 0;
-                LocString description = elem.GetTlkString(0x407c, &descriptionDefault);
+                LocString description =
+                    elem.GetTlkString(0x407c, *reinterpret_cast<const LocString *>(&descriptionDefault));
                 void *const parentPlotDefault = 0;
-                ECBase::ECString parentPlot = elem.GetStringById(0x407d, &parentPlotDefault);
+                ECBase::ECString parentPlot =
+                    elem.GetStringById(0x407d, *reinterpret_cast<const ECBase::ECString *>(&parentPlotDefault));
                 void *const areaTagDefault = 0;
-                ECBase::ECString areaTag = elem.GetStringById(0x4080, &areaTagDefault);
+                ECBase::ECString areaTag =
+                    elem.GetStringById(0x4080, *reinterpret_cast<const ECBase::ECString *>(&areaTagDefault));
                 ECBase::ECString offerId("");
                 if (!elem.IsFieldUnset(0x409d))
                 {
                     void *const offerIdDefault = 0;
-                    offerId = elem.GetStringById(0x409d, &offerIdDefault);
+                    offerId = elem.GetStringById(0x409d, *reinterpret_cast<const ECBase::ECString *>(&offerIdDefault));
                 }
                 bool completed = false;
                 if (elem.HasField(0x408b))
@@ -181,20 +190,25 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 if (elem.block != 0)
                 {
                     void *const resRefDefault = 0;
-                    ECBase::ECString resRef = elem.GetStringById(0x407e, &resRefDefault);
+                    ECBase::ECString resRef =
+                        elem.GetStringById(0x407e, *reinterpret_cast<const ECBase::ECString *>(&resRefDefault));
                     void *nameDefault = 0;
-                    LocString name = elem.GetTlkString(0x407b, &nameDefault);
+                    LocString name = elem.GetTlkString(0x407b, *reinterpret_cast<const LocString *>(&nameDefault));
                     void *descriptionDefault = 0;
-                    LocString description = elem.GetTlkString(0x407c, &descriptionDefault);
+                    LocString description =
+                        elem.GetTlkString(0x407c, *reinterpret_cast<const LocString *>(&descriptionDefault));
                     void *const parentPlotDefault = 0;
-                    ECBase::ECString parentPlot = elem.GetStringById(0x407d, &parentPlotDefault);
+                    ECBase::ECString parentPlot =
+                        elem.GetStringById(0x407d, *reinterpret_cast<const ECBase::ECString *>(&parentPlotDefault));
                     void *const areaTagDefault = 0;
-                    ECBase::ECString areaTag = elem.GetStringById(0x4080, &areaTagDefault);
+                    ECBase::ECString areaTag =
+                        elem.GetStringById(0x4080, *reinterpret_cast<const ECBase::ECString *>(&areaTagDefault));
                     ECBase::ECString offerId("");
                     if (!elem.IsFieldUnset(0x409d))
                     {
                         void *const offerIdDefault = 0;
-                        offerId = elem.GetStringById(0x409d, &offerIdDefault);
+                        offerId =
+                            elem.GetStringById(0x409d, *reinterpret_cast<const ECBase::ECString *>(&offerIdDefault));
                     }
                     AddEntry(resRef, name, description, parentPlot, areaTag, offerId);
                 }
@@ -217,7 +231,8 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
             if (elem.block != 0)
             {
                 void *const tagDefault = 0;
-                ECBase::ECString tag = elem.GetStringById(0x4082, &tagDefault);
+                ECBase::ECString tag =
+                    elem.GetStringById(0x4082, *reinterpret_cast<const ECBase::ECString *>(&tagDefault));
                 Gff4::BlockRef guids;
                 elem.GetStructFieldRef(&guids, 0x4083);
                 unsigned int guidCount = guids.GetListCount();
@@ -264,7 +279,8 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                                 lineElem = *source;
                                 if (lineElem.block != 0)
                                 {
-                                    unsigned int lineStrRef = lineElem.GetRawDword(0x4087, 0U);
+                                    unsigned int lineStrRefDefault = 0;
+                                    unsigned int lineStrRef = lineElem.GetRawDword(0x4087, &lineStrRefDefault);
                                     unsigned int playerDefault = 0;
                                     bool isPlayer = lineElem.GetUInt8(
                                                         0x4088, reinterpret_cast<unsigned char *>(&playerDefault)) != 0;
@@ -274,7 +290,8 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                                     }
                                     else
                                     {
-                                        unsigned int speaker = lineElem.GetRawDword(0x4086, 0U);
+                                        unsigned int speakerDefault = 0;
+                                        unsigned int speaker = lineElem.GetRawDword(0x4086, &speakerDefault);
                                         AddConversationLine(speaker, lineStrRef);
                                     }
                                 }

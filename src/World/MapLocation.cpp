@@ -183,7 +183,7 @@ void MapLocation::LoadFromSave(void *saveStruct)
         if (block->HasField(0x419e))
         {
             value = 0;
-            LocString loc = block->GetTlkString(0x419e, reinterpret_cast<void **>(&value));
+            LocString loc = block->GetTlkString(0x419e, *reinterpret_cast<const LocString *>(&value));
             if (!loc.GetText()->empty())
                 name.Set(loc);
         }

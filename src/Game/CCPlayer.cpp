@@ -205,7 +205,7 @@ CCCreature *CCPlayer::CreateHero(unsigned int arg, Gff4::BlockRef *record, int a
     if (record->block != 0)
     {
         void *const defaultValue = 0;
-        tmpl.CopyLowered(CResRef(record->GetStringById(3, &defaultValue)));
+        tmpl.CopyLowered(CResRef(record->GetStringById(3, *reinterpret_cast<const ECBase::ECString *>(&defaultValue))));
     }
     hero = new CCCreature(arg, 1, 1);
     hero->playerId = playerId;
@@ -437,7 +437,7 @@ void CCPlayer::ResetForCharGen()
 }
 
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
-CCPlayer * CCPlayer::vf14()
+CCPlayer *CCPlayer::vf14()
 {
     return this;
 }

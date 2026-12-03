@@ -13,7 +13,6 @@ class ImageView
   public:
     void *GetRootStructReader(void *out);
     void *GetTemplateView(void *out, unsigned int index);
-    StructReader GetRootStructReader();
     ImageView()
     {
     }

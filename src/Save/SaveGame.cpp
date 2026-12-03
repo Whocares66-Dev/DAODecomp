@@ -895,7 +895,9 @@ void *SaveGame::GetCampaignResource(void *outString)
         }
         if (field.dataPtr != 0)
         {
-            field.ReadWStringById(outString, Gff4::FieldId::SavegameCampaignResource, &ECBase::ECString());
+            typedef void *(Gff4::StructReader::*ReadWStrOutFn)(void *, unsigned int, void *);
+            (field.*reinterpret_cast<ReadWStrOutFn>(&Gff4::StructReader::ReadWStringById))(
+                outString, Gff4::FieldId::SavegameCampaignResource, &ECBase::ECString());
             return outString;
         }
     }
@@ -1090,8 +1092,7 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
     // an output pointer by the GFF4 reader declarations.
     typedef ECBase::ECString (Gff4::StructReader::*ReadText)(unsigned int, const ECBase::ECString &);
     typedef ECBase::ECString (Gff4::ListReader::*ReadElement)(unsigned int);
-    const ReadText readText = reinterpret_cast<ReadText>(
-        static_cast<void *(Gff4::StructReader::*)(void *, unsigned int, void *)>(&Gff4::StructReader::ReadWStringById));
+    const ReadText readText = reinterpret_cast<ReadText>(&Gff4::StructReader::ReadWStringById);
     const ReadElement readElement = reinterpret_cast<ReadElement>(&Gff4::ListReader::GetElement);
     // The image header, template view and list readers reuse stack storage.
     union {

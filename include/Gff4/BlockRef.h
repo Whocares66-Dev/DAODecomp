@@ -89,25 +89,23 @@ class BlockRef
     unsigned short GetUInt16(int fieldId, short *defaultValue);                                    // 0x006AD530
     __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId,
                                                  unsigned int *defaultValue); // 0x0047C8E0
-    __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId,
-                                                 const unsigned int &defaultValue); // 0x0047C8E0
     unsigned long long GetUInt64(int fieldId,
                                  unsigned long long *defaultValue);  // 0x00643ED0
     float GetFloat(unsigned int fieldId, const float &defaultValue); // 0x006315C0
     void *ReadVector3ById(void *out, unsigned int label,
                           void *defaultValue);                                      // 0x005FF7A0
     Quaternion GetQuaternion(unsigned int fieldId, const Quaternion &defaultValue); // 0x00697C10
+#ifdef DAO_GFF4_GETSTRINGBYID_NOALIAS
+    __declspec(noalias) ECBase::ECString GetStringById(unsigned int id,
+                                                       const ECBase::ECString &defaultValue); // 0x00479960
+#else
     ECBase::ECString GetStringById(unsigned int id,
-                                   const ECBase::ECString &defaultValue);                     // 0x00479960
-    __declspec(noalias) ECBase::ECString GetStringById(unsigned int id, void **defaultValue); // 0x00479960
-    ECBase::ECString GetStringById(unsigned int id, void *const *defaultValue);               // 0x00479960
-    void *GetWideStringPointer(unsigned int fieldId,
-                               void *defaultValue); // 0x0062A260
+                                   const ECBase::ECString &defaultValue); // 0x00479960
+#endif
     const wchar_t *GetWideStringPointer(unsigned int fieldId,
                                         const wchar_t *const &defaultValue); // 0x0062A260
     LocString GetTlkString(unsigned int id,
-                           const LocString &defaultValue);        // 0x00630880
-    LocString GetTlkString(unsigned int id, void **defaultValue); // 0x00630880
+                           const LocString &defaultValue); // 0x00630880
 
     // fields and structs
     unsigned int GetStructLabel();                             // 0x004D9F30
@@ -128,7 +126,6 @@ class BlockRef
     void NewStructBlock(unsigned int structType);                     // 0x004DD940
 
     // references
-    Handle ResolveStruct();                    // 0x00642D10
     Handle *ResolveStruct(Handle *out);        // 0x00642D10
     BlockRef *ResolveReference(BlockRef *out); // 0x00643220
     Handle ResolveReference();                 // 0x00643220

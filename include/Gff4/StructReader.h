@@ -28,7 +28,7 @@ struct ImageHeader;
 
 __declspec(noinline) void *ReadStringPtrAt(void *base, int offset);
 unsigned int ReadDwordAt(void *base, unsigned int offset);
-void *__cdecl ReadWString(void *out, void *base, int fieldOffset);
+ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset);
 unsigned char ReadByte(void *base, int fieldOffset);
 void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
@@ -86,11 +86,10 @@ class StructReader
     bool HasField(unsigned int fieldId);
     unsigned int ReadDword(void *field, unsigned int *value);
     __declspec(noalias) unsigned int ReadDwordById(unsigned int fieldId, unsigned int *value);
-    void *ReadWString(void *out, void *field, void *defaultText);
+    ECBase::ECString ReadWString(void *field, const ECBase::ECString &defaultText);
     float ReadFloat(void *field, float *defaultValue);
     unsigned char ReadByte(void *field, unsigned char *defaultValue);
     ECBase::ECString ReadWStringById(unsigned int fieldId, const ECBase::ECString &fallback); // 0x004EC010
-    void *ReadWStringById(void *out, unsigned int fieldId, void *defaultText);
     __declspec(noalias) float ReadFloatById(unsigned int fieldId, float *defaultValue);
     unsigned char ReadByteById(unsigned int fieldId, unsigned char *defaultValue);
     void *ReadStructById(void *out, unsigned int id);
@@ -105,18 +104,12 @@ class StructReader
     };
     __declspec(noalias) void *MakeListReader(void *out, void *valueRef);
     void *GetListReaderById(void *out, unsigned int id);
-    __declspec(noalias) Quaternion ReadFloatVector4ById(unsigned int fieldId,
-                                                        const Math::Vector4f &fallback); // 0x00589D70
-    Math::Vector4f ReadFloatVector4ById(unsigned int id, float *defaultValue);           // 0x0057E790
-    void *ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue);
-    void *ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue);
-    Quaternion ReadFloatVector4ById(unsigned int id, const Math::VectorUA4f &fallback); // 0x00589D70
+    void *ReadFloatVector4ById(void *out, unsigned int id, float *defaultValue);                    // 0x0057E790
+    __declspec(noalias) void *ReadFloatVector4ById(void *out, unsigned int id, void *defaultValue); // 0x00589D70
     void *ReadFloatVector3(void *out, const void *field, const float *defaultValue);
     Math::Vector4f *ReadFloatVector3(Math::Vector4f *out, const void *field,
-                                     const Math::Vector4f &fallback);                 // 0x00587F20
-    Math::Vector4f ReadFloatVector3ById(int fieldId, const float *defaultValue);      // 0x00588290
-    Math::Vector4f ReadFloatVector3ById(int fieldId, const Math::Vector4f &fallback); // 0x00588290
-    void *ReadFloatVector3ById(void *out, int fieldId, const float *defaultValue);
+                                     const Math::Vector4f &fallback);              // 0x00587F20
+    void *ReadFloatVector3ById(void *out, int fieldId, const float *defaultValue); // 0x00588290
     __declspec(noalias) void *GetListPtrById(void *__restrict out, unsigned int id);
     void *ReadMatrix4(void *out, void *field, void *defaultValue);
     void *ReadVector4(void *out, void *field, void *defaultValue);

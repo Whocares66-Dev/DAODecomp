@@ -763,7 +763,11 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
     {
         const Math::Vector4f *unit = Math::Vector4f::UnitZW();
         Math::Vector4f fallback(-unit->x, -unit->y, -unit->z, unit->w);
-        dynShadowDirection = root.ReadFloatVector4ById(Gff4::FieldId::DynamicShadowVectorGame, &fallback.x);
+        typedef Math::Vector4f (Gff4::StructReader::*ReadVec4ValFn)(unsigned int, float *);
+        dynShadowDirection =
+            (root.*
+             reinterpret_cast<ReadVec4ValFn>(static_cast<void *(Gff4::StructReader::*)(void *, unsigned int, float *)>(
+                 &Gff4::StructReader::ReadFloatVector4ById)))(Gff4::FieldId::DynamicShadowVectorGame, &fallback.x);
     }
     else
     {

@@ -83,22 +83,19 @@ void *Gff4::ReadStringPtrAt(void *base, int offset)
 // From src/Resources/0x004753C0_Gff4_ReadChildString.cpp
 namespace Gff4
 {
-void *__cdecl ReadChildString(void *out, void *block, unsigned int offset);
+ECBase::ECString __cdecl ReadChildString(void *block, unsigned int offset);
 }
 
 // FUNCTION: 0x004753C0
-void *__cdecl Gff4::ReadChildString(void *out, void *block, unsigned int offset)
+ECBase::ECString __cdecl Gff4::ReadChildString(void *block, unsigned int offset)
 {
-    Gff4::Block *volatile local = 0;
-    local = 0;
+    Gff4::Block *local = 0;
     Gff4::Block *b = (Gff4::Block *)block;
-    if (b->FindChild(offset, (Gff4::Block **)&local))
+    if (b->FindChild(offset, &local))
     {
-        StringTable::GetStringAtOffset(out, local, 0);
-        return out;
+        return StringTable::GetStringAtOffset(local, 0);
     }
-    static_cast<ECBase::ECString *>(out)->ECString::ECString();
-    return out;
+    return ECBase::ECString();
 }
 
 // From src/Resources/0x004785E0_Gff4_ReadUint32.cpp
@@ -417,10 +414,8 @@ bool Gff4::File::TranslateStructType(File *srcFile, TypeWord typeWord, File *dst
 namespace Gff4
 {
 // FUNCTION: 0x004EBCA0
-void *ReadStringAt(void *out, void *base, unsigned int offset)
+ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset)
 {
-    volatile int z = 0;
-    ECBase::ECString *o = (ECBase::ECString *)out;
     const wchar_t *s;
     if (offset != 0xffffffff)
     {
@@ -430,8 +425,7 @@ void *ReadStringAt(void *out, void *base, unsigned int offset)
     {
         s = L"";
     }
-    o->ECBase::ECString::ECString(s);
-    return out;
+    return ECBase::ECString(s);
 }
 } // namespace Gff4
 
@@ -455,11 +449,9 @@ unsigned int Gff4::ReadDwordAt(void *base, unsigned int offset)
 // FUNCTION: 0x004EBD00
 namespace Gff4
 {
-void *__cdecl ReadWString(void *out, void *base, int fieldOffset)
+ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset)
 {
-    volatile int zero = 0;
-    ReadStringAt(out, base, *(unsigned int *)(reinterpret_cast<char *>(base) + fieldOffset));
-    return out;
+    return ReadStringAt(base, *(unsigned int *)(reinterpret_cast<char *>(base) + fieldOffset));
 }
 } // namespace Gff4
 

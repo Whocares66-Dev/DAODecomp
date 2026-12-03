@@ -63,7 +63,6 @@ class Block
     // readers take their result's address (the library's rows)
     void SetString(unsigned int field, std::wstring *text);                     // 0x00478A40
     void SetStringPtr(unsigned int offset, wchar_t **str);                      // 0x00475930
-    void *ReadStringChecked(void *out, unsigned int offset, TypeWord typeWord); // 0x004784F0
     ECBase::ECString ReadStringChecked(unsigned int offset, TypeWord typeWord); // 0x004784F0
     unsigned int ReadUint32Checked(unsigned int offset,
                                    TypeWord typeWord); // 0x00479A90

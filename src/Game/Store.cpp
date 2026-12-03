@@ -359,7 +359,8 @@ unsigned int Store::LoadFromAreaStruct(CResGFF *gff, unsigned int *structHandle,
     {
         InventoryFlagGuard guard(2);
         void *defaultValue = 0;
-        CResRef templateRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef, &defaultValue));
+        CResRef templateRef(blockRef->GetStringById(Gff4::FieldId::TemplateResRef,
+                                                    *reinterpret_cast<const ECBase::ECString *>(&defaultValue)));
         result = LoadTemplate(&templateRef, true, 0);
         if (result != 0)
             result = LoadFromStruct(blockRef);

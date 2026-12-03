@@ -736,7 +736,8 @@ void ItemLocation::LoadItemList(void *structReader, unsigned int listId)
                 list.GetStructListElement(&entry, i);
                 if (entry.block != 0)
                 {
-                    unsigned int itemId = entry.GetRawDword(0x17, (unsigned int)-1);
+                    unsigned int defItemId = (unsigned int)-1;
+                    unsigned int itemId = entry.GetRawDword(0x17, &defItemId);
                     CCItem *item = g_clientExoApp->GetItemById(itemId);
                     if (item == 0)
                     {

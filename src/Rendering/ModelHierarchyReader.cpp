@@ -186,7 +186,7 @@ struct StructBuf
     int a, b, c, d;
 };
 
-void *__cdecl ReadWString(void *out, void *base, int fieldOffset);
+ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 
 } // namespace Gff4
 
@@ -529,7 +529,7 @@ static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, uns
 
 namespace Gff4
 {
-void *__cdecl ReadChildString(void *out, void *block, unsigned int offset);
+ECBase::ECString __cdecl ReadChildString(void *block, unsigned int offset);
 
 // Retain the original nontrivial value-copy calling convention.
 

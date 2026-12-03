@@ -169,7 +169,8 @@ void CCParty::Load()
                         if (approvalEntry.HasField(0x3fa9) && !approvalEntry.IsFieldUnset(0x3fa9))
                         {
                             unsigned int noText = 0;
-                            approvalEntry.GetTlkString(0x3fa9, reinterpret_cast<void **>(&noText)).CopyTo(&description);
+                            approvalEntry.GetTlkString(0x3fa9, *reinterpret_cast<const LocString *>(&noText))
+                                .CopyTo(&description);
                         }
                         SetApprovalEnabled(follower, true);
                         ModifyFollowerApproval(follower, approvalValue);

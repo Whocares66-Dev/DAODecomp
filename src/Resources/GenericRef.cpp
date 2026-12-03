@@ -50,7 +50,8 @@ void *Gff4::GenericRef::GetWideString(void *outWString)
 
     if (block->FindChild(imageSize + 4, (Block **)&(local = 0)))
     {
-        StringTable::GetStringAtOffset(outWString, local, result);
+        reinterpret_cast<void *(__cdecl *)(void *, void *, int)>(&StringTable::GetStringAtOffset)(outWString, local,
+                                                                                                  result);
         return outWString;
     }
     ((std::wstring *)outWString)->std::basic_string<wchar_t>::basic_string();

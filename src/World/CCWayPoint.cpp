@@ -156,7 +156,8 @@ int CCWayPoint::Load(CResGFF *gff3, unsigned int *structId, Gff4::BlockRef *save
             if (hasMapNote != 0)
             {
                 mapNoteEnabled = (defaultByte = 0, r->GetUInt8(0x4147, &defaultByte));
-                unsigned int t = r->GetRawDword(0x4149, static_cast<const unsigned int &>(0));
+                unsigned int defType = 0;
+                unsigned int t = r->GetRawDword(0x4149, &defType);
                 mapNoteType = t;
                 if (t != 0)
                 {

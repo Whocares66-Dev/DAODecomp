@@ -51,14 +51,12 @@ void dao_emit_EntitlementInfo_dtor(Online::EntitlementInfo *p)
 
 // From src/Resources/0x00474240_StringTable_GetStringAtOffset.cpp
 // FUNCTION: 0x00474240
-void *__cdecl StringTable::GetStringAtOffset(void *out, void *blob, int offset)
+ECBase::ECString __cdecl StringTable::GetStringAtOffset(void *blob, int offset)
 {
-    volatile int z = 0;
     const wchar_t *s;
     if (offset != -1)
         s = (const wchar_t *)((int)((StringTable *)blob)->data + 4 + offset);
     else
         s = L"";
-    ((ECBase::ECString *)out)->ECBase::ECString::ECString(s);
-    return out;
+    return ECBase::ECString(s);
 }

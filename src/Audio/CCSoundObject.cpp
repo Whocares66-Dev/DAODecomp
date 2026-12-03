@@ -1,3 +1,4 @@
+#define DAO_GFF4_GETSTRINGBYID_NOALIAS
 #include "SoundEventInstance.h"
 #include "CCSoundObject.h"
 #include "CCSoundObjectPannable.h"
@@ -371,11 +372,11 @@ int CCSoundObject::LoadFromSaveStruct(void *saveStruct)
 
     ok |= 1;
     saveStruct = 0;
-    tagText = blk->GetStringById(0x4204, &saveStruct);
+    tagText = blk->GetStringById(0x4204, *reinterpret_cast<const ECBase::ECString *>(&saveStruct));
     saveStruct = 0;
     active = blk->GetRawDword(0x4205, reinterpret_cast<unsigned int *>(&saveStruct)) != 0;
     saveStruct = 0;
-    sound = blk->GetStringById(0x4206, &saveStruct);
+    sound = blk->GetStringById(0x4206, *reinterpret_cast<const ECBase::ECString *>(&saveStruct));
     saveStruct = 0;
     position.x = blk->GetFloat(0x4207, *reinterpret_cast<const float *>(&saveStruct));
     saveStruct = 0;

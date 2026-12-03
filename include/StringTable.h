@@ -3,11 +3,15 @@
 // is from what matched files prove.
 #include <stddef.h>
 
+namespace ECBase
+{
+class ECString;
+}
+
 class StringTable
 {
   public:
-    static void *__cdecl GetStringAtOffset(void *out, void *blob,
-                                           int offset); // 0x00474240
+    static ECBase::ECString __cdecl GetStringAtOffset(void *blob, int offset); // 0x00474240
 
     char pad_0000[0x8];   // +0x0 nothing proves a field here
     unsigned char *data;  // +0x8

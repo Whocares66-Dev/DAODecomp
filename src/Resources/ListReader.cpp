@@ -17,7 +17,7 @@ struct StructBuf
 
 namespace Gff4
 {
-void *__cdecl ReadWString(void *out, void *base, int fieldOffset);
+ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 }
 
 // From src/Resources/0x004D5120_Gff4_ListReader_GetStructReader.cpp

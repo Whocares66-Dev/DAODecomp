@@ -19,9 +19,7 @@ typedef ECBase::ECString (Gff4::StructReader::*ReadWideString)(unsigned int, con
 // FUNCTION: 0x006CC090
 void HeroInfo::ReadMetaName(Gff4::StructReader reader, ECBase::ECString *dest)
 {
-    *dest = (reader.*
-             reinterpret_cast<ReadWideString>(static_cast<void *(Gff4::StructReader::*)(void *, unsigned int, void *)>(
-                 &Gff4::StructReader::ReadWStringById)))(0x41a7, L"");
+    *dest = reader.ReadWStringById(0x41a7, L"");
 }
 
 // FUNCTION: 0x006CC440

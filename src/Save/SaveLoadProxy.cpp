@@ -476,11 +476,16 @@ struct ReadECStringStorage
     __forceinline ReadECStringStorage(Gff4::StructReader *reader, unsigned int id, const ECBase::ECString &fallback,
                                       ECBase::ECString *&result)
     {
-        result = static_cast<ECBase::ECString *>(reader->ReadWStringById(storage, id, (void *)&fallback));
+        typedef void *(Gff4::StructReader::*ReadWStrOutFn)(void *, unsigned int, void *);
+        result = static_cast<ECBase::ECString *>(
+            (reader->*reinterpret_cast<ReadWStrOutFn>(&Gff4::StructReader::ReadWStringById))(storage, id,
+                                                                                             (void *)&fallback));
     }
     __forceinline ReadECStringStorage(Gff4::StructReader *reader, unsigned int id, const ECBase::ECString &fallback)
     {
-        reader->ReadWStringById(storage, id, const_cast<ECBase::ECString *>(&fallback));
+        typedef void *(Gff4::StructReader::*ReadWStrOutFn)(void *, unsigned int, void *);
+        (reader->*reinterpret_cast<ReadWStrOutFn>(&Gff4::StructReader::ReadWStringById))(
+            storage, id, const_cast<ECBase::ECString *>(&fallback));
     }
     __forceinline ~ReadECStringStorage()
     {

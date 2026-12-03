@@ -2319,17 +2319,11 @@ ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, E
                         static_cast<void *(Gff4::ImageView::*)(void *)>(&Gff4::ImageView::GetRootStructReader));
                     if (titleId != 0)
                     {
-                        display = ((image.*getRoot)().*
-                                   reinterpret_cast<ReadWStringByIdValFn>(
-                                       static_cast<void *(Gff4::StructReader::*)(void *, unsigned int, void *)>(
-                                           &Gff4::StructReader::ReadWStringById)))(titleId, ECBase::ECString());
+                        display = (image.*getRoot)().ReadWStringById(titleId, ECBase::ECString());
                     }
                     if (descId != 0)
                     {
-                        description = ((image.*getRoot)().*
-                                       reinterpret_cast<ReadWStringByIdValFn>(
-                                           static_cast<void *(Gff4::StructReader::*)(void *, unsigned int, void *)>(
-                                               &Gff4::StructReader::ReadWStringById)))(descId, ECBase::ECString());
+                        description = (image.*getRoot)().ReadWStringById(descId, ECBase::ECString());
                     }
                     if (display.empty())
                     {

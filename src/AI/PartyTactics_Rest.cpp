@@ -1,3 +1,4 @@
+#define DAO_GFF4_GETSTRINGBYID_NOALIAS
 #include "ECBase/ECDynArray.h"
 
 template <> inline ECBase::ECDynArray<int>::~ECDynArray()
@@ -485,9 +486,9 @@ void PartyTacticEntry::ReadFromSave(void *saveStruct)
         if (block->HasField(0x41c5))
         {
             saveStruct = 0;
-            itemTag = block->GetStringById(0x41c5, &saveStruct);
+            itemTag = block->GetStringById(0x41c5, *reinterpret_cast<const ECBase::ECString *>(&saveStruct));
             saveStruct = 0;
-            itemResRef = block->GetStringById(0x41c6, &saveStruct);
+            itemResRef = block->GetStringById(0x41c6, *reinterpret_cast<const ECBase::ECString *>(&saveStruct));
         }
         saveStruct = (void *)0xffffffff;
         targetId.Set(block->GetRawDword(0x41b2, (unsigned int *)&saveStruct));

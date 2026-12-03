@@ -9,9 +9,11 @@ struct ValueBlock
 };
 } // namespace Gff4
 
+#include "ECBase/ECString.h"
+
 namespace Gff4
 {
-void *__cdecl ReadStringAt(void *out, void *base, unsigned int offset);
+ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset);
 }
 
 // From src/Resources/0x00702E20_Gff4_ValueRef_ReadDword.cpp
@@ -31,7 +33,8 @@ namespace Gff4
 void *ValueRef::ReadString(void *outWString)
 {
     volatile int tmp = 0;
-    ReadStringAt(outWString, (char *)block + block->base, offset);
+    reinterpret_cast<void *(__cdecl *)(void *, void *, unsigned int)>(&ReadStringAt)(
+        outWString, (char *)block + block->base, offset);
     return outWString;
 }
 } // namespace Gff4

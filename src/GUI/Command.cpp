@@ -236,7 +236,8 @@ struct ReadTextStorage
     char storage[sizeof(ECBase::ECString)];
     __forceinline ReadTextStorage(Gff4::StructReader *reader, unsigned id, const ECBase::ECString &def)
     {
-        reader->ReadWStringById(this, id, (void *)&def);
+        typedef void *(Gff4::StructReader::*ReadWStrOutFn)(void *, unsigned int, void *);
+        (reader->*reinterpret_cast<ReadWStrOutFn>(&Gff4::StructReader::ReadWStringById))(this, id, (void *)&def);
     }
     __forceinline ~ReadTextStorage()
     {

@@ -38,7 +38,7 @@ static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, uns
 // From src/Resources/0x004753C0_Gff4_ReadChildString.cpp
 namespace Gff4
 {
-void *__cdecl ReadChildString(void *out, void *block, unsigned int offset);
+ECBase::ECString __cdecl ReadChildString(void *block, unsigned int offset);
 }
 
 // From src/Resources/0x004785E0_Gff4_ReadUint32.cpp

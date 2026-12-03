@@ -23,7 +23,7 @@ struct StructBuf
     int a, b, c, d;
 };
 
-void *__cdecl ReadWString(void *out, void *base, int fieldOffset);
+ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 
 } // namespace Gff4
 
@@ -518,7 +518,7 @@ struct ValueBlock
     int base; // +0x18
 };
 
-void *__cdecl ReadStringAt(void *out, void *base, unsigned int offset);
+ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset);
 
 } // namespace Gff4
 

@@ -27,7 +27,7 @@ float __cdecl ReadFloatAtOffset(void *buffer, unsigned int offset);
 
 namespace Gff4
 {
-void *__cdecl ReadChildString(void *out, void *block, unsigned int offset);
+ECBase::ECString __cdecl ReadChildString(void *block, unsigned int offset);
 void *__cdecl CopyFloatVector4At(void *out, void *data, int offset);
 void *__cdecl CopyVector3(void *out, void *block, unsigned int offset);
 unsigned int __cdecl ReadUint32(void *block, unsigned int offset);
@@ -57,16 +57,13 @@ void Gff4::Block::SetStringPtr(unsigned int offset, wchar_t **str)
 }
 
 // FUNCTION: 0x004784F0
-void *Gff4::Block::ReadStringChecked(void *out, unsigned int offset, TypeWord typeWord)
+ECBase::ECString Gff4::Block::ReadStringChecked(unsigned int offset, TypeWord typeWord)
 {
-    volatile int result = 0;
     if (offset + 4 <= this->size)
     {
-        ReadChildString(out, this, offset);
-        return out;
+        return ReadChildString(this, offset);
     }
-    static_cast<ECBase::ECString *>(out)->ECString::ECString();
-    return out;
+    return ECBase::ECString();
 }
 
 // FUNCTION: 0x00478A40

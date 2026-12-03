@@ -67,9 +67,7 @@ class FlatFile : public File
     bool FieldAlignmentGreater(const Field &a, const Field &b);           // 0x00A2A630
     FlatRef *GetRefAtOffset(FlatRef *out, unsigned int offset);           // 0x00A2AEB0
     void *GetOffsetFirstRefAt(void *__restrict out, unsigned int offset); // 0x00A2AEE0
-    FlatListRef *GetOffsetFirstRefAt(FlatListRef *out,
-                                     unsigned int offset); // 0x00A2AEE0
-    Template MakeAlignedStruct(Template def);              // 0x00A2BB00
+    Template MakeAlignedStruct(Template def);                             // 0x00A2BB00
     unsigned int AppendData(unsigned int size, unsigned int alignment, const void *data, bool hasCount,
                             int count); // 0x00A2B800
     unsigned int AllocStruct(unsigned int templateIndex,
