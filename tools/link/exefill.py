@@ -852,7 +852,11 @@ class Plan:
             refuse = '' if fits else 'cuts a pointer'
             # a placeholder name (DAT_/PTR_<address>): the source does not know the object yet (its type, often a
             # stand-in int for a table or struct, says nothing of its extent): the exe's object supplies it
-            if PLACEHOLDER.search(it['name']) or not self.allowed(a):
+            # A const scalar (float, int, char, bool, ...) is the exception: its type is its extent, and identical bytes
+            # make it the exe's object. Build-generated units (the DLC keys) stay the exe's.
+            const_scalar = (it['status'] == 'identical' and re.search(r'@@3(?:[DEFGHIJKMN]|_N)B$', it['name'])
+                            and not src.replace('\\', '/').startswith('build/'))
+            if (PLACEHOLDER.search(it['name']) and not const_scalar) or not self.allowed(a):
                 if fits:
                     self.stats['data refused: a placeholder name (the exe object supplies it)'] += 1
                     refuse = 'a placeholder name: the exe object supplies it' if self.allowed(a) else 'outside --source-ranges'
