@@ -50,7 +50,6 @@ class GameModePartyPicker : public GameMode
         int state;                  // +0x8
         int sortKey;                // +0xC
         bool isLeader;              // +0x10
-        char pad_0011[0x3];         // +0x11
         int addAnimation;           // +0x14
         int removeAnimation;        // +0x18
         int addSound;               // +0x1C

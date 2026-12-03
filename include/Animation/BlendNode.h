@@ -11,12 +11,12 @@ struct BlendNode
         float value;       // +0x00 (Animation::BlendTreeFloat 0x0054441A)
         float rotation[4]; // +0x00 (Animation::BlendTreeRotation 0x00544700)
     };
-    char sample[0x0C];    // +0x10 (passed to the track sampler)
+    float sample[3];      // +0x10 (passed to the track sampler)
     int firstChild;       // +0x1C (BuildClipLists 0x0054D5FF)
     int childCount;       // +0x20 (0x0054D602)
     float weight;         // +0x24 (0x0054D5FC)
     unsigned short track; // +0x28 (INFERRED)
     unsigned short time;  // +0x2A (INFERRED)
-    char pad2C[0x30 - 0x2C];
+    int unk2C;            // +0x2C
 };
 } // namespace Animation
