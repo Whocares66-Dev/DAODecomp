@@ -3,7 +3,6 @@
 
 #include "GraphicsStructures/ObjectNodeLight.h"
 #include "CRoom.h"
-
 #include "GraphicsStructures/ObjectNodePointLight.h"
 #include <string.h>
 #include "GraphicsStructures/ObjectNodeLightProbe.h"
