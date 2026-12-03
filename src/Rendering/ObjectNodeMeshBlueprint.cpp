@@ -876,6 +876,11 @@ bool GraphicsStructures::ObjectNodeBlueprint::IsLightProbe()
 
 bool GraphicsStructures::ObjectNodeBlueprint::IsMesh()
 {
+    return false;
+}
+
+bool GraphicsStructures::ObjectNodeMeshBlueprint::IsMesh()
+{
     return true;
 }
 
