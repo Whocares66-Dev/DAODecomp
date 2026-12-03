@@ -240,14 +240,16 @@ def class_of_function(name, table):
     return ''
 
 
-def class_of_vftable(name, exe_tables):
+def class_of_vftable(name, exe_tables, primary_known=False):
     if name.startswith('__dao_'):
         t = exe_tables.get(int(name[6:], 16))
         return t[0] if t and t[1] == 0 else ''
-    if not name.startswith('??_7') or '6B@' not in name or name.endswith('@@@'):
-        return ''  # a secondary table ({for `Base'}) is not the complete object's
+    if not name.startswith('??_7'):
+        return ''
+    if not primary_known and ('6B@' not in name or name.endswith('@@@')):
+        return ''  # a secondary table ({for `Base'}) is not the complete object's unless stored at [obj+0]
     u = _undecorate(name)
-    return u.replace("::`vftable'", '').strip()
+    return u.split("::`vftable'", 1)[0].strip()
 
 
 def _alloc_job(args):
@@ -268,7 +270,7 @@ def _alloc_job(args):
     out = []
     idx = code.scan(alloc_addrs, lay.code_ranges())
     for vt, sites in idx['vft'].items():
-        cls = class_of_vftable(lay.name_of.get(vt, ''), exe_tables)
+        cls = class_of_vftable(lay.name_of.get(vt, ''), exe_tables, primary_known=True)
         for cva, n, ctor in sites:
             if not cls and ctor is not None:
                 cls = class_of_function(lay.name_of.get(ctor, ''), table)
@@ -357,13 +359,16 @@ def layout_gate(plan, ctx, names, jobs, log):
     e = header_gen.exe_evidence()
     table = names.table
     exe_tables = {a: v for a, v in e.tables.items()}
-    # our allocations and deleting destructors
-    allocators = {'__dao_%08X' % a for a in (0x00413660, 0x00419220)}
+    # our allocations and deleting destructors (scan raw objs so defined ??_7 vftables aren't hidden as __daovt_*)
+    import linklib as L
+    raw_objs = L.LINK / 'plain' / 'objs'
+    allocators = {'??2@YAPAXI@Z', '??_U@YAPAXI@Z'} | {'__dao_%08X' % a for a in (0x00413660, 0x00419220)}
     for a in (0x00413660, 0x00419220):
         allocators |= ctx['bound_names'].get(a, set())
     allocators |= {n for n, s in names.learned.items() if s & {0x00413660, 0x00419220} and len(s) == 1}
     vt_names = {'__dao_%08X' % a for a in exe_tables}
-    jobs_args = [(s, str(ctx['objs2'] / (s + '.obj')), allocators, vt_names, exe_tables) for s in ctx['srcs']]
+    jobs_args = [(s, str((raw_objs / (s + '.obj')) if (raw_objs / (s + '.obj')).exists() else (ctx['objs2'] / (s + '.obj'))),
+                  allocators, vt_names, exe_tables) for s in ctx['srcs']]
     ours = defaultdict(list)
     with ProcessPoolExecutor(jobs) as ex:
         for src, rows, err in ex.map(_alloc_job, jobs_args, chunksize=16):
@@ -398,7 +403,7 @@ def layout_gate(plan, ctx, names, jobs, log):
     wanted_by_header = defaultdict(set)
     headless = 0
     for cls in scope:
-        if '<' in cls or cls.startswith(('std::', 'stdext::')):
+        if '<' in cls or cls == 'Stub' or cls.startswith(('std::', 'stdext::')):
             continue
         hs = defs.get(cls, [])
         if len(hs) == 1:
