@@ -20,6 +20,8 @@ template <class T> class FixedArray : public Core::PointerArray
     // storage freed; ret 4.
     void Copy(const FixedArray &source, unsigned int count); // 0x00750FD0 (unsigned int)
     void Resize(unsigned int count);
+    // deletes each element and clears its slot (0x0074D470, <Pathfinding::AreaGridEntry*>)
+    void DeleteElements();
 
     T *Data() const
     {
@@ -39,6 +41,13 @@ template <class T> class FixedArray : public Core::PointerArray
     T *At(unsigned int i) const
     {
         return i >= count ? &s_default : &Data()[i];
+    }
+    // The same lookup by reference, the out-of-range read landing on s_default
+    // (the emitter times in ActionPlayAnimation::ActionPlayAnimation 0x007DB2F8
+    // and Update 0x007DB808 load the data word into a register of its own).
+    __forceinline T &operator[](unsigned int i)
+    {
+        return i >= count ? s_default : static_cast<T *>(data)[i];
     }
     static T s_default;
 };

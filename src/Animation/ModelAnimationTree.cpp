@@ -111,7 +111,7 @@ int ModelAnimationTree::GetTreeName()
 // FUNCTION: 0x00813720
 int ModelAnimationTree::FindNode(const void *nameKey)
 {
-    return reinterpret_cast<ModelAnimationTree *>(treeDefinition.Get())->FindEntryIndex(nameKey);
+    return treeDefinition.Get()->FindEntryIndex(static_cast<const wchar_t *>(nameKey));
 }
 
 // FUNCTION: 0x00813740

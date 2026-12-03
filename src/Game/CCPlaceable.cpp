@@ -75,7 +75,9 @@
 #include "LocString.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
+// its element access is out of line (0x0074BF90, TemplateInstantiations.cpp)
+template <> Math::Vector4f *FixedArray<Math::Vector4f>::At(unsigned int index) const;
 #include "FixedArray.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/ImageView.h"
@@ -1156,7 +1158,7 @@ bool CCPlaceable::Covers(float *point)
             Pathfinding::Grid *grid = *entry;
             if (grid && grid->rows && grid->columns)
             {
-                ECBase::ECStaticArray<Math::Vector4f> pts(4);
+                FixedArray<Math::Vector4f> pts(4);
                 __declspec(align(16)) Math::Vector4f tmp;
                 __m128 *s = (__m128 *)grid->CellPosition(&tmp.x, 0, 0, false, 0);
                 *(__m128 *)pts.At(0) = *s;
@@ -2050,7 +2052,7 @@ CCPlaceable::~CCPlaceable()
         }
         ClearNamedTokenObject(L"Container");
     }
-    reinterpret_cast<ECBase::ECStaticArray<Pathfinding::AreaGridEntry *> *>(&walkPatches)->DeleteElements();
+    reinterpret_cast<FixedArray<Pathfinding::AreaGridEntry *> *>(&walkPatches)->DeleteElements();
     CCModule *m = g_clientExoApp->GetModule();
     if (m)
         m->RemoveNamedSlot(&tagText, CGameObject_data.Get());

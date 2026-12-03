@@ -6,7 +6,7 @@
 #include "EC/Cutscene/Actor/ActionPlayAnimation.h"
 #include "Graphics/IBaseObject.h"
 #include "Quaternion.h"
-#include "ECBase/ECStaticArray.h"
+#include "FixedArray.h"
 #include <xmmintrin.h>
 #include <intrin.h>
 #include "CutscenePlayer.h"
@@ -165,11 +165,11 @@ static __forceinline void AddClip(ECBase::ECDynArray<ClipRecord> &clips, const C
         clips.push_back(record);
 }
 
-// The emitter times are read as an ECStaticArray<double> (its s_default
+// The emitter times are read as a FixedArray<double> (its s_default
 // 0x00C38E78 past the end).
 static __forceinline double &EmitterTime(FixedArray<double> &times, unsigned int i)
 {
-    return reinterpret_cast<ECBase::ECStaticArray<double> &>(times).At(i);
+    return times[i];
 }
 
 extern const unsigned int DAT_00AF046C;
@@ -285,7 +285,7 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
         reinterpret_cast<const ECBase::ECString &>(actor->player->blendtree));
     if (tree.target)
     {
-        int node = reinterpret_cast<Animation::ModelAnimationTree *>(tree.Get())->FindEntryIndex(name28.c_str());
+        int node = tree.Get()->FindEntryIndex(name28.c_str());
         if (node != -1)
             name44.Assign(static_cast<const wchar_t *>(tree.Get()->GetNodeClipName(node)));
     }

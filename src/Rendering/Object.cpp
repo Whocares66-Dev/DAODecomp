@@ -4592,7 +4592,7 @@ void *GraphicsStructures::Object::GetAnimationNodeClipName(void *treeName, void 
         AnimationTreeResult returned(tree);
         AnimationTreeHandle &handle = returned.Handle();
         const wchar_t *nameKey = static_cast<const ECBase::ECString *>(nodeName)->c_str();
-        int index = reinterpret_cast<Animation::ModelAnimationTree *>(handle.Get())->FindEntryIndex(nameKey);
+        int index = handle.Get()->FindEntryIndex(nameKey);
         if (index != -1)
         {
             result = handle.Get()->GetNodeClipName(index);

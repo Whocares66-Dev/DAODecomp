@@ -11,11 +11,11 @@
 
 // The rooms' element, or the static default past the end, as the layout's
 // members read it inline (the address library's
-// ECBase::ECStaticArray<IRoomLayout*>::s_default 0x00C326EC)
+// FixedArray<IRoomLayout*>::s_default 0x00C326EC)
 __forceinline IRoomLayout **RoomSlot(FixedArray<IRoomLayout *> &rooms, unsigned int i)
 {
     if (i >= rooms.count)
-        return &ECBase::ECStaticArray<IRoomLayout *>::s_default;
+        return &FixedArray<IRoomLayout *>::s_default;
     return rooms.Data() + i;
 }
 
