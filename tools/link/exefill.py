@@ -46,6 +46,7 @@ FLAGS = {'.text': 0x60000020 | ALIGN16, '.rdata': 0x40000040 | ALIGN16, '.data':
          '.bss': 0xC0000080 | ALIGN16, '.tls': 0xC0000040 | 0x00100000, '.CRT$XCT': 0x40000040 | 0x00300000,
          '.CRT$XCV': 0x40000040 | 0x00300000}
 PAD = (0xCC, 0x90)
+PLACEHOLDER = re.compile(r'(?:^|[?_])(?:DAT|PTR)_[0-9A-Fa-f]{8}(?:@|$)')
 
 
 def label(addr):
@@ -341,16 +342,24 @@ class ObjPatch:
     def repoint(self, old, new, keep=None, delta=0):
         """Every relocation naming symbol old names new instead; keep(section, reloc) may refuse one; delta is added to
         the relocated field. Returns the count."""
-        n = 0
-        for k in range(1, self.nsec + 1):
-            for pos, va, idx, typ in self.relocs(k):
-                if idx != old or (keep and not keep(k, va, typ)):
-                    continue
-                struct.pack_into('<I', self.data, pos + 4, new)
-                if delta:
-                    f = self.secs[k - 1]['ptr'] + va
-                    struct.pack_into('<I', self.data, f, (struct.unpack_from('<I', self.data, f)[0] + delta) & 0xFFFFFFFF)
-                n += 1
+        if not hasattr(self, 'byidx'):  # every relocation by the symbol it names, built once
+            self.byidx = defaultdict(list)
+            for k in range(1, self.nsec + 1):
+                for pos, va, idx, typ in self.relocs(k):
+                    self.byidx[idx].append((k, pos, va, typ))
+        n, kept = 0, []
+        for k, pos, va, typ in self.byidx.pop(old, []):
+            if keep and not keep(k, va, typ):
+                kept.append((k, pos, va, typ))
+                continue
+            struct.pack_into('<I', self.data, pos + 4, new)
+            if delta:
+                f = self.secs[k - 1]['ptr'] + va
+                struct.pack_into('<I', self.data, f, (struct.unpack_from('<I', self.data, f)[0] + delta) & 0xFFFFFFFF)
+            self.byidx[new].append((k, pos, va, typ))
+            n += 1
+        if kept:
+            self.byidx[old].extend(kept)
         self.changed = self.changed or n > 0
         return n
 
@@ -367,6 +376,7 @@ class ObjPatch:
                     struct.pack_into('<I', self.data, pos + 4, new)
                     struct.pack_into('<I', self.data, f, v - lo)
                     n += 1
+        self.__dict__.pop('byidx', None)
         self.changed = self.changed or n > 0
         return n
 
@@ -381,6 +391,7 @@ class ObjPatch:
         """Section k keeps no relocations (a definition nothing uses any more: what it referred to need not exist)."""
         s = self.secs[k - 1]
         struct.pack_into('<H', self.data, s['h'] + 32, 0)
+        self.__dict__.pop('byidx', None)
         struct.pack_into('<I', self.data, s['h'] + 24, 0)
         struct.pack_into('<I', self.data, s['h'] + 36, s['flags'] & ~SCN_OVFL)
         s['nrel'] = 0
@@ -541,6 +552,7 @@ class Plan:
         self.redirected = {}         # exe address -> what of ours was redirected there
         self.absolutes = {}          # absolute symbols (constants below the image base)
         self.stripped = set()        # (src, section): redirected definitions, their relocations dropped
+        self.source_ranges = None    # [(lo, hi)]: only these exe ranges may be supplied by source (bisection)
         self.new_refs = defaultdict(set)  # exe address -> objects the patches make refer to it (__dao_ names)
         self.redirected_names = set()
         self.members = []            # library members linked alone (functions the exe does not contain)
@@ -553,8 +565,15 @@ class Plan:
         """Whether [lo, hi) starts or ends inside one of the exe's relocated pointers (then it is not the exe's object)."""
         return any(s + 4 > lo for s in self.exe.sites_in(lo - 3, lo)) or any(s + 4 > hi for s in self.exe.sites_in(hi - 3, hi))
 
+    def allowed(self, a):
+        """Whether source may supply exe address a (custom_exe.py build --source-ranges: bisecting a fault)."""
+        return self.source_ranges is None or any(lo <= a < hi for lo, hi in self.source_ranges)
+
     def claim(self, lo, hi, payload):
         payload['lo'] = lo
+        if not self.allowed(lo):
+            self.stats['source claims outside --source-ranges (the exe supplies them)'] += 1
+            return False
         if self.cuts_pointer(lo, hi):
             self.stats['source claims refused: they cut a pointer of the exe'] += 1
             self.dropped.append(dict(address='0x%08X' % lo, size=hi - lo, what=payload['what'], overlaps=['cuts a pointer']))
@@ -672,6 +691,12 @@ class Plan:
             src = it['obj']
             sym = self.renamed(src, it['name']) if it['external'] else it['name']
             fits = not self.cuts_pointer(a, a + it['size'])
+            # a placeholder name (DAT_/PTR_<address>): the source does not know the object yet (its type, often a
+            # stand-in int for a table or struct, says nothing of its extent): the exe's object supplies it
+            if PLACEHOLDER.search(it['name']) or not self.allowed(a):
+                if fits:
+                    self.stats['data refused: a placeholder name (the exe object supplies it)'] += 1
+                fits = False
             # alignment is part of the object: where the exe's address is 16-aligned (SSE loads and stores rely on it),
             # ours must be at a 16-aligned offset of its section, and the section is then aligned to 16
             # and so is writability: what the exe keeps writable (code writes it) must not be read-only in ours
@@ -1495,7 +1520,7 @@ class Plan:
                                 new = p.add(target)
                             p.repoint(i, new)
                             # unique per object: two objects' copies of a redirected definition never clash
-                            p.rename(i, '__daoold_%d_%s' % (serial, target[6:] if target.startswith('__dao_') else target))
+                            p.rename(i, '__daoold_%d_%d_%s' % (serial, i, target[6:] if target.startswith('__dao_') else target))
                             if p.secs[sec - 1]['flags'] & SCN_COMDAT:
                                 p.strip_relocs(sec)
                 elif kind == 'redirect_static':

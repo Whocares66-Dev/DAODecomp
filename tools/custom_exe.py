@@ -97,12 +97,25 @@ def import_libraries(L):
     copies like the C runtime's."""
     implibs = L.import_libs()
     syslibs, static = [], []
+    only = OUT / 'implibs'  # import-only copies of libraries that also hold static members (dinput8's data formats)
+    only.mkdir(parents=True, exist_ok=True)
+    L.PRIORITY_LIB_DIRS.insert(0, only)
     for n in L.SYSLIBS:
+        (only / n).unlink(missing_ok=True)
         path = next((d / n for d in L.lib_dirs() if (d / n).exists()), None)
         if path is None:
             continue
-        imports = any(s.startswith('__IMPORT_DESCRIPTOR_') for _, _, syms in L.read_archive(path) for s in syms)
-        (syslibs if imports else static).append(n)
+        members = L.read_archive(path)
+        imports = [m for m in members if m[1][:4] == b'\0\0\xff\xff' or any(
+            s.startswith(('__imp_', '__IMPORT_DESCRIPTOR_', '__NULL_IMPORT_DESCRIPTOR')) or s.endswith('_NULL_THUNK_DATA')
+            for s in m[2])]
+        if not any(s.startswith('__IMPORT_DESCRIPTOR_') for m in imports for s in m[2]):
+            static.append(n)
+            continue
+        if len(imports) < len(members):
+            L.write_archive(only / n, imports)
+            static.append('%s (%d static members)' % (n, len(members) - len(imports)))
+        syslibs.append(n)
     return implibs, syslibs, static
 
 
@@ -156,10 +169,17 @@ def build(a):
     facts = F.exe_facts()
     ns = argparse.Namespace(only=None, jobs=a.jobs)
     ctx = M.prepare(ns, LINKDIR, only_exports=set(facts['exports']), exe_vftables=False, libraries=(implibs, syslibs))
+    # the names the linked import libraries define (the first library of each name on the path: the import-only copy
+    # where there is one; linklib.library_symbols reads every copy)
+    ctx['libsyms'] = {s for p in list(implibs) + [next(d / n for d in L.lib_dirs() if (d / n).exists()) for n in syslibs]
+                      for _m, _b, syms in L.read_archive(p) for s in syms}
     compare, pairs, items, inferred = X.load_measurements()
     exe = X.Exe(image)
     plan = X.Plan(exe, ctx, compare, pairs, items, inferred, jobs=a.jobs,
                   log=lambda s: print(s, flush=True))
+    if a.source_ranges is not None:
+        plan.source_ranges = [tuple(int(x, 16) for x in r.split('-')) for r in a.source_ranges.split(',') if r]
+        print('[custom-exe] source limited to %s (bisection; the rest is the exe\'s)' % a.source_ranges, flush=True)
     plan.build_source()
     plan.build_pieces()
     libs = L.final_library_order(implibs, syslibs)
@@ -272,6 +292,9 @@ def main():
     e.add_argument('--jobs', type=int, default=4)
     b = sub.add_parser('build', help='generate, link, audit, write build/custom-exe/DAOrigins.exe')
     b.add_argument('--jobs', type=int, default=4)
+    b.add_argument('--source-ranges', default=None,
+                   help='bisecting a fault: only these exe address ranges (lo-hi,lo-hi, hex) are supplied by source; '
+                        'the rest is the exe\'s ("" = none)')
     a = ap.parse_args()
     if a.cmd == 'extract':
         if a.image is None:
