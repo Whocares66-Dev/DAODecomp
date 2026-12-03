@@ -91,18 +91,6 @@ static ECBase::ECString s_leafNamesCombatList[7] = {
     MovementAnimController::s_nameWalkForwardRight, MovementAnimController::s_nameWalkBackward,
     MovementAnimController::s_nameWalkBackwardLeft, MovementAnimController::s_nameWalkBackwardRight,
     MovementAnimController::s_nameRunForward};
-// The animation ids OnAnimEvent tests (0x00B59A84, 0x00B59A98).
-static const unsigned int s_runAnimIdList[5] = {70, 71, 72, 66, 65};
-static const unsigned int s_walkAnimIdList[8] = {56, 79, 78, 57, 52, 55, 54, 53};
-// FUNCTION: 0x00A6CA90 ECBase::ECDynArray<unsigned int>::ECDynArray
-
-ECBase::ECDynArray<unsigned int> MovementAnimController::s_runAnimIds(s_runAnimIdList, 5);
-ECBase::ECDynArray<unsigned int> MovementAnimController::s_walkAnimIds(s_walkAnimIdList, 8);
-
-// FUNCTION: 0x00A6CA10 ECBase::ECDynArray<ECBase::ECString>::ECDynArray
-
-ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesNonCombat(s_leafNamesNonCombatList, 5);
-ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesCombat(s_leafNamesCombatList, 7);
 
 // From
 // src/Animation/0x00A69A00_MovementAnimController_MovementAnimController.cpp
@@ -820,6 +808,19 @@ void MovementAnimController::EnterTurnInPlace()
 fail:
     EndTransition();
 }
+
+// The animation ids OnAnimEvent tests (0x00B59A84, 0x00B59A98).
+static const unsigned int s_runAnimIdList[5] = {70, 71, 72, 66, 65};
+static const unsigned int s_walkAnimIdList[8] = {56, 79, 78, 57, 52, 55, 54, 53};
+// FUNCTION: 0x00A6CA90 ECBase::ECDynArray<unsigned int>::ECDynArray
+
+ECBase::ECDynArray<unsigned int> MovementAnimController::s_runAnimIds(s_runAnimIdList, 5);
+ECBase::ECDynArray<unsigned int> MovementAnimController::s_walkAnimIds(s_walkAnimIdList, 8);
+
+// FUNCTION: 0x00A6CA10 ECBase::ECDynArray<ECBase::ECString>::ECDynArray
+
+ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesNonCombat(s_leafNamesNonCombatList, 5);
+ECBase::ECDynArray<ECBase::ECString> MovementAnimController::s_leafNamesCombat(s_leafNamesCombatList, 7);
 
 // From src/Animation/0x00A6B180_MovementAnimController_SetInput.cpp
 // FUNCTION: 0x00A6B180

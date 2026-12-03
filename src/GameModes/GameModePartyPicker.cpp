@@ -1867,5 +1867,7 @@ void GameModePartyPicker::Enter()
 
 float GameModePartyPicker::s_selectSoundCooldownSeconds = 0.1f;
 
-// The friendly glow colour (120, 100, 50) / 255.
-Vector3 GameModePartyPicker::s_mouseOverTint(120.0f / 255.0f, 100.0f / 255.0f, 50.0f / 255.0f);
+// The friendly glow colour (120, 100, 50) / 255: the exe keeps it as static data (0x00C02218) and copies it into the
+// tint at start-up.
+Vector3 DAT_00c02218(120.0f / 255.0f, 100.0f / 255.0f, 50.0f / 255.0f);
+Vector3 GameModePartyPicker::s_mouseOverTint(DAT_00c02218);
