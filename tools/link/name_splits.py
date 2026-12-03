@@ -180,12 +180,20 @@ class Bodies:
         return [n for n in names if n not in best]
 
 
-def code_fold(addr, names, bodies):
-    """None when the names are one exe function folded under several names by evidence, else why not."""
-    if len({qualified(n) for n in names}) < len(names):
-        dup = Counter(qualified(n) for n in names).most_common(1)[0][0]
-        return 'two declarations of %s' % dup
+def code_fold(addr, names, bodies, defined=frozenset()):
+    """None when the names are one exe function folded under several names by evidence, else why not. Two decorations
+    of one qualified name are two declarations of one function unless every one of them is defined (distinct
+    overloads, each with its body: then the fold evidence decides)."""
     row = daodb.table().get(addr) or {}
+    if row.get('name') == '_purecall':
+        own = sorted(n for n in names if n not in ('__purecall', '_purecall'))
+        if not own:
+            return None
+        return 'declared with a body where the exe\'s table has _purecall (declare it = 0): %s' % ' '.join(own)
+    same = Counter(qualified(n) for n in names)
+    dup = [q for q, k in same.items() if k > 1]
+    if dup and not all(n in defined for n in names if qualified(n) in dup):
+        return 'two declarations of %s' % dup[0]
     if (row.get('name') or '').startswith('Stub::'):
         return None
     if addr in daodb._multi_slot():
@@ -228,7 +236,7 @@ def check(uses, defined, section_of, bodies=None):
         if kind == 'writable data':
             problems.append('several names for one variable')
         elif len(plain) > 1 and not all(POOLED.match(n) for n in plain):
-            why = code_fold(addr, plain, bodies) if kind == 'code' else 'several names for one constant'
+            why = code_fold(addr, plain, bodies, defined) if kind == 'code' else 'several names for one constant'
             if why:
                 problems.append(why)
         undefined = sorted(n for n in names if n not in defined)
