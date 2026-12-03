@@ -281,6 +281,19 @@ template <> MaterialParam *TemplateShaderParam<Math::Matrix4x4f>::Create(const v
     return new TemplateShaderParam<Math::Matrix4x4f>(name, 0);
 }
 
+// the float instance folds with the other +0x30 getters (0x004431A0), the Vector4f one with
+// Stub::GetDword_0x50 (0x00875220)
+template <class T> void *TemplateShaderParamRef<T>::GetValueReference()
+{
+    return ref;
+}
+
+// the float instance folds with Stub::SetDword_0x30 (0x00747B90), the Vector4f one at 0x00510400
+template <class T> void TemplateShaderParamRef<T>::vf2C(T *value)
+{
+    ref = value;
+}
+
 // FUNCTION: 0x005103C0
 template <> void TemplateShaderParamRef<float>::GetMemoryFootprint(int *own, int *children)
 {
@@ -399,3 +412,9 @@ unsigned int Graphics::MaterialParam::GetValueSize()
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Graphics::MaterialParam::SetSamplerIndex(unsigned short)
 {}
+
+// folded in the exe with Stub::GetDword_0x48 (0x0081F0F0)
+void *Graphics::MaterialTextureParamRef::GetValueReference()
+{
+    return valueReference;
+}

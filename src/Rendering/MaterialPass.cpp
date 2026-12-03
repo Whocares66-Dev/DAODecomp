@@ -997,8 +997,7 @@ void Graphics::MaterialPass::ResolveParameters()
                 break;
             }
             }
-            static_cast<MaterialTextureParamRef *>(created)->unk48 =
-                reinterpret_cast<unsigned int>(&target->textureHandle);
+            static_cast<MaterialTextureParamRef *>(created)->valueReference = &target->textureHandle;
             created->SetValue(created->GetValueReference(), sizeof(target->textureHandle), 0);
             created->usage = 0x14;
         }
