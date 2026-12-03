@@ -12,43 +12,7 @@ class Unused
 
 void __cdecl _invalid_parameter_noinfo();
 
-namespace stdext
-{
-template <class K, class V> class hash_map
-{
-  public:
-    void *find(void *out, const void *key);
-};
-} // namespace stdext
-
-namespace Animation
-{
-class ModelAnimationTree
-{
-  public:
-    int pad0[9];
-    stdext::hash_map<const wchar_t *, int> nameMap;
-    int FindEntryIndex(const void *nameKey);
-};
-} // namespace Animation
-
 using namespace Animation;
-
-#pragma pack(push, 1)
-struct FindResult
-{
-    int node;
-    int entry;
-    bool found;
-};
-#pragma pack(pop)
-
-struct FindOut
-{
-    int a;
-    int b;
-    int c;
-};
 
 namespace Animation
 {
@@ -59,27 +23,6 @@ unsigned int g_randomWaveSeed;
 // From src/Animation/0x00810A60_Animation_AnimationManager_NameMap_operator.cpp
 // FUNCTION: 0x00810A60 std::map<ECBase::ECString,Multithreading::SynchSafePointer<?>>::operator[]
 template class std::map<ECBase::ECString, Multithreading::SynchSafePointer<Animation::AnimationTree> >;
-
-// From src/Animation/0x00812320_Animation_ModelAnimationTree_FindEntryIndex.cpp
-// FUNCTION: 0x00812320
-int ModelAnimationTree::FindEntryIndex(const void *nameKey)
-{
-    FindOut out;
-    FindResult r = *(FindResult *)nameMap.find(&out, &nameKey);
-    if (r.found)
-    {
-        if (r.node == 0)
-        {
-            _invalid_parameter_noinfo();
-        }
-        if (r.entry == *(int *)(r.node + 4))
-        {
-            _invalid_parameter_noinfo();
-        }
-        return *(int *)(r.entry + 0xc);
-    }
-    return -1;
-}
 
 // FUNCTION: 0x008155D0 Animation::RandomWaveController<float>::`scalar deleting destructor'
 

@@ -285,7 +285,7 @@ EC::Cutscene::Actor::ActionPlayAnimation::ActionPlayAnimation(Gff4::StructReader
         reinterpret_cast<const ECBase::ECString &>(actor->player->blendtree));
     if (tree.target)
     {
-        int node = reinterpret_cast<Animation::ModelAnimationTree *>(tree.Get())->FindEntryIndex(name28.c_str());
+        int node = tree.Get()->FindEntryIndex(name28.c_str());
         if (node != -1)
             name44.Assign(static_cast<const wchar_t *>(tree.Get()->GetNodeClipName(node)));
     }

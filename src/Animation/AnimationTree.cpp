@@ -110,6 +110,15 @@ void Animation::AnimationTree::GetMemoryFootprint(unsigned int *bytes, unsigned 
 }
 
 // From src/Animation/0x00812830_Animation_AnimationTree_GetClipNames.cpp
+// FUNCTION: 0x00812320
+int Animation::AnimationTree::FindEntryIndex(const wchar_t *name)
+{
+    std::pair<NodeIndex::const_iterator, bool> found = nodeIndex.FindCursor(name);
+    if (found.second)
+        return found.first->second;
+    return -1;
+}
+
 // FUNCTION: 0x00812830
 bool Animation::AnimationTree::GetClipNames(ECBase::ECDynArray<unsigned int> *outVector)
 {

@@ -1385,7 +1385,7 @@ void EC::Cutscene::Actor::UpdatePose(float t)
             Animation::AnimationManager::Get()->GetTree(player->blendtree);
         if (tree.target)
         {
-            int index = ((Animation::ModelAnimationTree *)tree.Get())->FindEntryIndex(transitionClip.c_str());
+            int index = tree.Get()->FindEntryIndex(transitionClip.c_str());
             if (index != -1)
             {
                 transitionLength = GetClipLength(static_cast<const wchar_t *>(tree.Get()->GetNodeClipName(index)));
