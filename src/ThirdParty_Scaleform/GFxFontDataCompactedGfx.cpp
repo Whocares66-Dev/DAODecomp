@@ -102,13 +102,11 @@ void GFxFontDataCompactedGfx::SetTextureGlyphData(GFxTextureGlyphData *ptextureG
     pTGData = ptextureGlyphData;
 }
 
-// FUNCTION: 0x00424040
 UInt GFxFontDataCompactedGfx::GetGlyphShapeCount() const
 {
     return CompactedFont.NumGlyphs;
 }
 
-// FUNCTION: 0x00874E40
 const char *GFxFontDataCompactedGfx::GetName() const
 {
     return CompactedFont.GetName();

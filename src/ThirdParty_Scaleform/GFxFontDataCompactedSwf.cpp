@@ -103,13 +103,11 @@ GFxTextureGlyphData *GFxFontDataCompactedSwf::GetTextureGlyphData() const
     return pTGData;
 }
 
-// FUNCTION: 0x00985E50
 void GFxFontDataCompactedSwf::SetTextureGlyphData(GFxTextureGlyphData *ptextureGlyphData)
 {
     pTGData = ptextureGlyphData;
 }
 
-// FUNCTION: 0x0090AA60
 const char *GFxFontDataCompactedSwf::GetName() const
 {
     return CompactedFont.GetName();
