@@ -45,7 +45,6 @@ extern CRules *g_rules;
 
 WideStringStream &__cdecl operator<<(WideStringStream &stream, const Vector3 &position);
 
-float __fastcall ClampReach60(CCCreature *creature, float value);
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 namespace FormPackage
 {
@@ -459,7 +458,7 @@ int CSCommandHandler::AttackStart(Command *command, CCObject *object)
                     unsigned short row = item->baseItemRow;
                     g_rules->GetFloat(6, row, 0x81f2a384, &reach);
                 }
-                reach = ClampReach60(self, reach);
+                reach = self->ClampReach60(reach);
                 float pers = CCObject::PersonalSpaces((int *)self, (int *)target);
                 CDataArrays *a = new CDataArrays();
                 a->SetObject(0, id);
@@ -688,7 +687,6 @@ void CSCommandHandler::SendCommandComplete(Command *command, CCObject *object)
 #include <Math/Vector4f.h>
 
 extern CRules *g_rules;
-float __fastcall ClampReach60(CCCreature *creature, float value);
 
 // FUNCTION: 0x00743F50
 int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
@@ -790,7 +788,7 @@ int CSCommandHandler::UseAbilityStart(Command *command, CCObject *object)
                 {
                     float distance = 0.0f;
                     g_rules->GetFloat(0x86, values.reach, 0x45bd822c, &distance);
-                    distance = ClampReach60(creature, distance);
+                    distance = creature->ClampReach60(distance);
                     int ruleFlag = 0;
                     g_rules->GetInt(1, ability, 0x015032bb, &ruleFlag);
                     int flag = ruleFlag != 0;
@@ -1924,7 +1922,7 @@ int CSCommandHandler::DisappearStart(Command *, CCObject *)
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue_8 (0x007421D0)
-int CSCommandHandler::FUN_007421D0(Command *,CCObject *)
+int CSCommandHandler::FUN_007421D0(Command *, CCObject *)
 {
     return 1;
 }

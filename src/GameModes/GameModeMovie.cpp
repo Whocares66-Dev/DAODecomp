@@ -303,31 +303,6 @@ ECBase::ECString &CClientOptions::GetStartupMovie(unsigned int index)
     return *startupMovies[index].GetValueAddress();
 }
 
-// From src/App/0x005E3980_CClientOptions_BuildRefreshRateChoices.cpp
-#include "Graphics/ExternalDeviceCaps.h"
-#include <algorithm>
-
-typedef std::pair<int, int> Resolution;
-
-typedef SmartData::Attribute<int> IntAttribute;
-
-typedef SmartData::Attribute<ECBase::ECString> StringAttribute;
-
-// The lookup body is visible to this caller in the original translation unit.
-template <> __declspec(noinline) int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution &value)
-{
-    iterator found = std::find(begin(), end(), value);
-    if (found == end())
-        return -1;
-    return static_cast<int>(found - begin());
-}
-
-static __forceinline bool MatchesAspectRatio(float ratio, float target)
-{
-    const float tolerance = 0.000001f;
-    return !(ratio + tolerance < target) && ratio - tolerance <= target;
-}
-
 // FUNCTION: 0x006DC040
 void GameModeMovie::Finish()
 {

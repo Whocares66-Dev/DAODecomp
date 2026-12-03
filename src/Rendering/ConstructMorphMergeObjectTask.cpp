@@ -7,6 +7,8 @@
 #include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
 
+template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned int>::_Tidy();
+
 template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
 {
 }
@@ -1455,7 +1457,8 @@ struct AmbientChildRef : Gff4::GenericRef
 // The list element as ReadPointLightBlueprint builds it: the offset read first.
 struct PointLightChildRef_5946F0 : Gff4::GenericRef
 {
-    __forceinline PointLightChildRef_5946F0(Gff4::Block *const &b, const unsigned int &size, const ChildListEntry *entry)
+    __forceinline PointLightChildRef_5946F0(Gff4::Block *const &b, const unsigned int &size,
+                                            const ChildListEntry *entry)
     {
         a = entry->offset;
         block = b;
@@ -1558,7 +1561,6 @@ static __forceinline Gff4::GenericRef ObjectChildRef_595E90(const Gff4::ListPtr 
     ref.imageSize = list.imageSize;
     return ref;
 }
-
 
 // Points a prototype at the parsed vertex (xyz floats) and triangle (3 indices) lists for cooking.
 static __forceinline void SetCookSource(Physics::ConvexShapePrototype &shape, std::vector<float> *vertices,

@@ -292,6 +292,7 @@ class CCCreature : public CCObject, public ItemPossessor
     bool CanPerformPlaceableAction(CCPlaceable *placeable); // 0x006A8860
     void CheckRoamDistance();                               // 0x006A2D30
     void ChooseAmbientIdle();                               // 0x006A26D0
+    float ClampReach60(float value);                        // 0x0069F330
     static void ClearHandItemStealth(void *item);           // 0x006BC340
     void ClearRootMotionFlags();                            // 0x006A3CD0
     bool ControllerOverlaps(void *position);                // 0x006B1600
@@ -299,7 +300,7 @@ class CCCreature : public CCObject, public ItemPossessor
                                            TintBlock *tintBlock); // 0x006B7400
     static ECBase::ECString s_tintMaskColoursParamName;           // 0x00C3549C
     static ECBase::ECString s_coarseSelectionActorName;           // 0x00C354B8
-    static const float s_partyRangeSquared;                             // 0x00B0FC58
+    static const float s_partyRangeSquared;                       // 0x00B0FC58
     void CreateBackpack();                                        // 0x006A29A0
     void CreateCoarseSelectionActor();                            // 0x006A1730
     void CreateMeleeRings();                                      // 0x006AC2A0
@@ -554,7 +555,7 @@ class CCCreature : public CCObject, public ItemPossessor
                               unsigned char p3); // 0x006AFCF0
     bool SetAppearance(CAppearance *requested, bool async, bool flag,
                        bool force);                             // 0x006C1400
-    static const float s_wieldBodyOverlayWeight;                      // 0x00B0F26C
+    static const float s_wieldBodyOverlayWeight;                // 0x00B0F26C
     void SetBodyOverlayWeightSlot0(float blend);                // 0x006A6D90
     void SetBodyOverlayWeightSlot1(float blend);                // 0x006A6F60
     void SetCombatState(int state);                             // 0x006AE0A0
