@@ -52,9 +52,14 @@ template <>
 inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::front(
     Cursor *cursor)
 {
+    if (empty())
+    {
+        cursor->second = false;
+        return &unkC;
+    }
     cursor->first = begin();
-    cursor->second = (cursor->first != end());
-    return cursor->second ? &*cursor->first : &unkC;
+    cursor->second = true;
+    return &*cursor->first;
 }
 
 template <>
@@ -64,9 +69,16 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
     if (cursor->second)
     {
         ++cursor->first;
-        cursor->second = (cursor->first != end());
+        if (cursor->first == end())
+        {
+            cursor->second = false;
+        }
+        else
+        {
+            return &*cursor->first;
+        }
     }
-    return cursor->second ? &*cursor->first : &unkC;
+    return &unkC;
 }
 
 namespace ECFileAccess

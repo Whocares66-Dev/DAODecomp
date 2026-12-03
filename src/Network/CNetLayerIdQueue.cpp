@@ -14,7 +14,7 @@ unsigned short CNetLayerIdQueue::PopFront()
 {
     if (!ids.empty())
     {
-        unsigned short result = ids.front();
+        unsigned short result = ids.std::list<unsigned short>::front();
         ids.pop_front();
         return result;
     }

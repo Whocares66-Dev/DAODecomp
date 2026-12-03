@@ -48,12 +48,6 @@ template <class T> template <class Pred> inline void ECBase::ECDynArray<T>::Sort
     std::sort(this->begin(), this->end(), pred);
 }
 
-template __declspec(noinline) void std::vector<Graphics::MaterialParam *>::_Tidy() throw();
-
-template <> inline ECBase::ECDynArray<Graphics::MaterialParam *>::~ECDynArray()
-{
-}
-
 namespace Renderer
 {
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
@@ -85,12 +79,6 @@ template __declspec(noinline) bool std::vector<char *>::empty() const;
 #include "Graphics/MaterialEffectPass.h"
 #include "Renderer/FrameBufferEffects.h"
 #include "Renderer/FrameBufferStage.h"
-
-template __declspec(noinline) __declspec(nothrow) void std::vector<Renderer::FrameBufferStage *>::_Tidy();
-
-template <> inline ECBase::ECDynArray<Renderer::FrameBufferStage *>::~ECDynArray()
-{
-}
 
 typedef ECBase::ECDynArray<Renderer::FrameBufferStage *> StageArray;
 

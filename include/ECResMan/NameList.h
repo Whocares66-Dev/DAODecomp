@@ -11,6 +11,7 @@ namespace Core
 template <> class ListQueue<ECBase::ECString> : public ECBase::ECList<ECBase::ECString>
 {
   public:
+    using std::list<ECBase::ECString>::front;
     ~ListQueue();                // inline in NameList's destructor
     ECBase::ECString PopFront(); // 0x00616E50
 

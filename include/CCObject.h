@@ -133,9 +133,15 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                                                  // (fld), its position and &anim->rootMotion;
                                                  // CCCreature's 0x006BBB70 compares the position
                                                  // with Vector3::NotEquals
-    virtual int GetHealth() { return -1; }
+    virtual int GetHealth()
+    {
+        return -1;
+    }
     virtual void SetCurrentHealth(int value, int flag);
-    virtual int GetMaxHealth() { return -1; }
+    virtual int GetMaxHealth()
+    {
+        return -1;
+    }
     virtual void SetMaxHealth(int value);
     virtual void ForScript_SetLocName(const LocString &locName);
     virtual void SetShownInRoom(unsigned char on);
@@ -187,7 +193,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
                                                // al; RaiseEnterOrExitEvent 0x006988AF
                                                // compares eax with 1)
     void QueuePlayerCommand(int, int, int);
-    std::list<unsigned int> *GetProjectileQueue(); // 0x006984F0
+    Core::ListQueue<unsigned int> *GetProjectileQueue(); // 0x006984F0
     void RunEventScript(CScriptEvent *&);
     void ForScript_ClearAllCommands(bool a, bool b);              // 0x0073C930
     void RefreshGroundCache();                                    // 0x006954C0
@@ -344,13 +350,13 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     unsigned int attachedToId;                     // +0x118: id of the object this one is attached
                                                    // to, -1 when none
     int unk11C;
-    Math::Vector4f position;                  // +0x120
-    Math::Vector4f orientation;               // +0x130
-    Quaternion placementRotation;             // +0x140
-    int roomId;                               // +0x150
-    AnimBase *animBase;                       // +0x154
-    EffectList *effectList;                   // +0x158
-    std::list<unsigned int> *projectileQueue; // +0x15C
+    Math::Vector4f position;                        // +0x120
+    Math::Vector4f orientation;                     // +0x130
+    Quaternion placementRotation;                   // +0x140
+    int roomId;                                     // +0x150
+    AnimBase *animBase;                             // +0x154
+    EffectList *effectList;                         // +0x158
+    Core::ListQueue<unsigned int> *projectileQueue; // +0x15C
     int unk160;
     int field164;
     ECBase::ECDynArray<AnimationRequest *> animationRequestsOnce;    // +0x168

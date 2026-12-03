@@ -25,7 +25,6 @@ extern CClientExoApp *g_clientExoApp;
 // The exe calls these list members out of line.
 template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();         // 0x005389F0
 template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();               // 0x005389F0
-template __declspec(noinline) CAIEvent *&std::list<CAIEvent *>::front();                          // 0x00697BF0
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
 
 // FUNCTION: 0x00649990

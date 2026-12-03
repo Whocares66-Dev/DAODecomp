@@ -19,7 +19,7 @@ template <> class ECList<ECFileAccess::DirectoryEntry> : public std::list<ECFile
     explicit ECList(ECFileAccess::DirectoryEntry fallback);
 
     ECFileAccess::DirectoryEntry *GetNext(Cursor *cursor);
-    using std::list<ECFileAccess::DirectoryEntry>::front;
+    ECFileAccess::DirectoryEntry &front(); // 0x00645630
     ECFileAccess::DirectoryEntry *front(Cursor *cursor);
     ECFileAccess::DirectoryEntry &ValueOrDefault(Cursor *cursor); // 0x004CEEA0
 

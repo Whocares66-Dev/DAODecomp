@@ -138,9 +138,7 @@ typedef ECBase::ECList<Command *>::Cursor CommandCursor;
 
 namespace std
 {
-template __declspec(noinline) SubAction *&list<SubAction *>::front();
 template __declspec(noinline) list<unsigned int>::size_type list<unsigned int>::size() const;
-template __declspec(noinline) unsigned int &list<unsigned int>::front();
 template __declspec(noinline) void list<unsigned int>::pop_front();
 } // namespace std
 
@@ -2092,7 +2090,7 @@ void CCObject::RemoveAttachedObject(unsigned int objectId)
 // FUNCTION: 0x00698460
 unsigned int CCObject::ListPopFront()
 {
-    std::list<unsigned int> *list = reinterpret_cast<std::list<unsigned int> *>(this);
+    ECBase::ECList<unsigned int> *list = reinterpret_cast<ECBase::ECList<unsigned int> *>(this);
     unsigned int result = 0xffffffff;
     if (list->size() > 0)
     {
@@ -3986,7 +3984,7 @@ struct ProjectileQueue : Core::ListQueue<unsigned int>
 } // namespace
 
 // FUNCTION: 0x006984F0
-std::list<unsigned int> *CCObject::GetProjectileQueue()
+Core::ListQueue<unsigned int> *CCObject::GetProjectileQueue()
 {
     if (!projectileQueue)
     {

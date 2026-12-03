@@ -379,9 +379,16 @@ template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryL
     if (cursor->second)
     {
         ++cursor->first;
-        cursor->second = (cursor->first != end());
+        if (cursor->first == end())
+        {
+            cursor->second = false;
+        }
+        else
+        {
+            return &*cursor->first;
+        }
     }
-    return cursor->second ? &*cursor->first : &unkC;
+    return &unkC;
 }
 
 namespace ECFileAccess

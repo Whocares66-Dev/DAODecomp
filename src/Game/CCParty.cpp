@@ -365,13 +365,6 @@ static __forceinline void RegisterTokenObject(SmartData::TokenManager *&tm, cons
 typedef stdext::hash_map<unsigned int, FollowerInfo, ECBase::ECHashParams<unsigned int> > FollowerMap;
 
 template <>
-inline __declspec(noinline) FollowerMap::hash_map(const FollowerMap::key_compare &c,
-                                                  const FollowerMap::allocator_type &a)
-    : _Mybase(c, a)
-{
-}
-
-template <>
 inline ECBase::ECHashMap<unsigned int, FollowerInfo>::ECHashMap(const unsigned int &key, const FollowerInfo &value)
     : Base(FollowerMap::key_compare(), FollowerMap::allocator_type()), defaultKey(key), defaultValue(value)
 {

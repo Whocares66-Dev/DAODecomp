@@ -1,7 +1,3 @@
-#include <list>
-
-template __declspec(noinline) unsigned int &std::list<unsigned int>::front();
-
 #include "LookAt.h"
 #include <xmmintrin.h>
 #include "Quaternion.h"

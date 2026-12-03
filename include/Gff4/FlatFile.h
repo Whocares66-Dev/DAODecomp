@@ -43,8 +43,7 @@ struct FlatListRef;
 class FlatFile : public File
 {
   public:
-    typedef ECBase::ECHashMap<unsigned int, unsigned int, stdext::hash_compare<unsigned int, std::less<unsigned int> > >
-        RefMap;
+    typedef ECBase::ECHashMap<unsigned int, unsigned int, ECBase::ECHashParams<unsigned int> > RefMap;
 
     FlatFile(unsigned int platform, unsigned int fileType); // 0x00A2C3C0
     ~FlatFile();                                            // 0x0056CE50

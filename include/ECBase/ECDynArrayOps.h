@@ -36,10 +36,10 @@ template <class T> void ECBase::ECDynArray<T>::Resize(unsigned int count)
 // CCParty and the exploration camera share this pointer-deleting loop at 0x006352C0.
 template <class T> void ECBase::ECDynArray<T>::DeleteAll(bool release)
 {
-    const size_t count = this->size();
+    const size_t count = this->InlineSize();
     for (size_t i = 0; i < count; ++i)
     {
-        T member = this->ElementAt(i);
+        T member = this->CheckedAt(i);
         delete member;
     }
     if (release)

@@ -15,19 +15,6 @@
 #pragma intrinsic(_ReadWriteBarrier)
 
 template __declspec(noinline) bool std::vector<void *>::empty() const;
-template __declspec(noinline) void std::vector<Renderer::IAffinityDirective *>::_Tidy() throw();
-template __declspec(noinline) void std::vector<Graphics::IRenderableNode *>::_Tidy() throw();
-template __declspec(noinline) void std::vector<Renderer::ISubmissionOperation *>::_Tidy() throw();
-
-template <> inline ECBase::ECDynArray<Renderer::IAffinityDirective *>::~ECDynArray()
-{
-}
-template <> inline ECBase::ECDynArray<Graphics::IRenderableNode *>::~ECDynArray()
-{
-}
-template <> inline ECBase::ECDynArray<Renderer::ISubmissionOperation *>::~ECDynArray()
-{
-}
 
 inline __declspec(noinline) bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
 {

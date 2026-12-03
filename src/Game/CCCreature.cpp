@@ -3,8 +3,6 @@
 #include "Math/Vector3f.h"
 #define NOMINMAX
 #include "EffectVectorStorage.h"
-#include <list>
-template __declspec(noinline) std::list<unsigned int>::reference std::list<unsigned int>::front();
 #include "Graphics/IRenderableNode.h"
 #include "CCCreature.h"
 #include "CCreatureAttribute.h"
@@ -229,7 +227,6 @@ class CCCreature;
 class CreatureProperties;
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
-template __declspec(noinline) std::list<Command *>::reference std::list<Command *>::front();
 template __declspec(noinline) void std::_Tree<
     std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear();
 
@@ -409,7 +406,6 @@ __forceinline float TiltAbs(float v)
 #include "SoundEventInstance.h"
 
 template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
-template __declspec(noinline) std::list<SubAction *>::reference std::list<SubAction *>::front();
 // FUNCTION: 0x006B36D0 stdext::_Hash<ECString,Resources>::insert
 template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool> CCCreature::SoundSetMap::_Mybase::
     insert(const CCCreature::SoundSetMap::value_type &);
@@ -7103,7 +7099,7 @@ unsigned char CCCreature::RaiseProjectileLaunched(void *eventRecord)
 {
     CastRecord *rec;
     GetLookAt()->shotLoaded = 0;
-    std::list<unsigned int> *q = (std::list<unsigned int> *)GetProjectileQueue();
+    ECBase::ECList<unsigned int> *q = GetProjectileQueue();
     unsigned int *id = &q->front();
     CProjectile *proj = g_clientExoApp->GetProjectileById(*id);
     if (proj != 0)

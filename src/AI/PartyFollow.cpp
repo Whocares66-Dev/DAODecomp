@@ -27,9 +27,6 @@ static __forceinline __m128 SubtractVector(__m128 left, __m128 right)
     return _mm_sub_ps(left, right);
 }
 
-template __declspec(noinline) Command *&std::list<Command *>::front();
-template __declspec(noinline) SubAction *&std::list<SubAction *>::front();
-
 unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
 // FUNCTION: 0x00760460

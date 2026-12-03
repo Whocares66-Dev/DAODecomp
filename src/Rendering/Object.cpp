@@ -253,9 +253,6 @@ class ILight;
 
 template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &);
 template __declspec(noinline) unsigned std::vector<Animation::ModelAnimationTree *>::size() const;
-template <> inline ECBase::ECDynArray<GraphicsStructures::Object *>::~ECDynArray()
-{
-}
 
 // This instantiation also has callers that use the out-of-line vector::size().
 static __forceinline Animation::ModelAnimationTree **AnimationTreeAt(
@@ -360,7 +357,6 @@ static __forceinline void CopyRenderableNodeFlags(Graphics::IRenderableNode *dst
 namespace std
 {
 template __declspec(noinline) void vector<Animation::ModelAnimationTree *>::resize(size_type);
-template __declspec(noinline) void vector<GraphicsStructures::Object *>::_Tidy() throw();
 } // namespace std
 
 namespace

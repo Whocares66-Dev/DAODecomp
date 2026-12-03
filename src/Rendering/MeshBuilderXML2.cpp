@@ -20,11 +20,6 @@ int g_meshChunkTemplate;
 
 template __declspec(noinline) std::vector<void *>::vector(size_type count);
 template __declspec(noinline) void std::vector<void *>::_Tidy() throw();
-template __declspec(noinline) void std::vector<GraphicsStructures::XMLBuilder *>::_Tidy() throw();
-
-template <> __forceinline ECBase::ECDynArray<GraphicsStructures::XMLBuilder *>::~ECDynArray()
-{
-}
 
 int g_meshVertexDeclaratorTemplate;
 int g_meshChunkBoundsTemplate;

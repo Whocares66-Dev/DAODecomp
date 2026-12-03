@@ -35,11 +35,6 @@ OC3Ent::Face::FxAnimSet *__cdecl CreateFxAnimSet();
 typedef StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString> FacialAnimSetMap;
 typedef StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString> FacialBlueprintMap;
 template <> unsigned int FacialAnimSetMap::Map::_Mybase::erase(const ECBase::ECString &);
-template __declspec(noinline) __declspec(noinline) void std::vector<
-    FacialAnimation::FacialAnimationPlayer *>::_Tidy() throw();
-template <> __forceinline ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer *>::~ECDynArray()
-{
-}
 
 template <class T, class K>
 static __forceinline void BeginIter(StringMap<T, K> &map, typename StringMap<T, K>::Iterator &out)

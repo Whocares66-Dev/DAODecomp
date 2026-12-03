@@ -18,7 +18,7 @@ template <class T> T ListQueue<T>::PopFront()
 {
     if (!this->empty())
     {
-        T value = this->front();
+        T value = this->std::list<T>::front();
         this->erase(this->begin());
         return value;
     }
