@@ -2,7 +2,7 @@
 #include "Fesl/CriticalSection.h"
 #include "DirtySDK/Net.h"
 
-extern Fesl::FeslUnknown_0041E860 DAT_00bf1dd4;
+extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 
 namespace Fesl
 {
@@ -12,7 +12,7 @@ namespace Fesl
 // FUNCTION: 0x0041E850
 Fesl::CriticalSection *FUN_0041E850()
 {
-    return &DAT_00bf1dd4;
+    return &DAT_00BF1DD4;
 }
 
 namespace Fesl

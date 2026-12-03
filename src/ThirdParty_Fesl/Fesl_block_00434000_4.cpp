@@ -17,6 +17,7 @@
 #include "Graphics/IMemoryFootprint.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/CountryTable.h"
+#include <EASTL/string.h>
 
 void operator delete(void *) throw();
 
@@ -157,7 +158,6 @@ void *__stdcall FUN_0041CE80(unsigned, int);
 void __stdcall FUN_0041CEC0(void *, int);
 typedef void(__thiscall *Callback)(void *, int);
 void __fastcall FUN_00438090(int *, int, Callback, int);
-extern char DAT_00C1DA14[], DAT_00C1DA15[];
 extern const char DAT_00AE54D0[];
 // Reads persona strings and notifies registered callbacks.
 
@@ -382,8 +382,8 @@ void __fastcall FUN_00436410(FeslResponse *self, int, Fesl::TxnPacket *input, in
             }
             else
             {
-                storage.end = DAT_00C1DA14;
-                storage.capacity = DAT_00C1DA15;
+                storage.end = reinterpret_cast<char *>(&eastl::gEmptyString);
+                storage.capacity = (reinterpret_cast<char *>(&eastl::gEmptyString) + 1);
             }
             storage.begin = storage.end;
             char *dst = storage.begin;

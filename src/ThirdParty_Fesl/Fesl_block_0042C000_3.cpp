@@ -119,7 +119,7 @@ struct FeslItem
 // the wrapper's own method. Stand-in classes: the names of the classes are not
 // known from the exe.
 
-extern char *DAT_00BF15C8;
+extern const char *DAT_00bf15c8;
 
 struct FeslData
 {
@@ -285,7 +285,7 @@ typedef struct
     virtual context_type::Type *get();
     int unk04, unk08, unk0c;
 } Object;
-extern int PTR_DAT_00bf184c, PTR_DAT_00bf1858, PTR_DAT_00bf1870;
+extern void *DAT_00bf184c, *DAT_00bf1858, *DAT_00bf1870;
 void FUN_00427480();
 void FUN_00427490();
 void FUN_0042c2c0();
@@ -462,9 +462,9 @@ void __fastcall FUN_0042EB10(Object *self)
 {
     context_type::Type *p = self->get();
     p->registry->setup(&self->unk0c, 0);
-    p->reg(&PTR_DAT_00bf184c, FUN_00427480, self);
-    p->reg(&PTR_DAT_00bf1858, FUN_00427490, self);
-    p->reg(&PTR_DAT_00bf1870, FUN_0042c2c0, self);
+    p->reg(reinterpret_cast<int *>(&DAT_00bf184c), FUN_00427480, self);
+    p->reg(reinterpret_cast<int *>(&DAT_00bf1858), FUN_00427490, self);
+    p->reg(reinterpret_cast<int *>(&DAT_00bf1870), FUN_0042c2c0, self);
 }
 
 // From src/ThirdParty_Fesl/0x0042ECE0_FUN_0042ECE0.cpp

@@ -5,6 +5,7 @@
 #include "Fesl/TxnPacket.h"
 #include "Stub.h"
 #include "Fesl/AllocatorImpl.h"
+#include <EASTL/string.h>
 namespace Physics
 {
 struct MemoryReadStream
@@ -43,7 +44,6 @@ int FUN_0041E7E0(int, int, int);
 void FUN_00432020();
 void __fastcall FUN_00437E20(int *, void *, void (*)(), int, int);
 void __fastcall FUN_004380E0(int *, void *, void (*)(), int, int, int);
-extern char DAT_00C1DA14[], DAT_00C1DA15[];
 
 // From src/ThirdParty_Fesl/0x004365F0_FUN_004365F0.cpp
 // Processes a response and dispatches the resulting list or error.
@@ -99,8 +99,8 @@ void __fastcall FUN_004365F0(int *self, void *, Fesl::TxnPacket *input, int unus
             }
             else
             {
-                locals.value.end = locals.value.begin = DAT_00C1DA14;
-                locals.value.capacity = DAT_00C1DA15;
+                locals.value.end = locals.value.begin = reinterpret_cast<char *>(&eastl::gEmptyString);
+                locals.value.capacity = (reinterpret_cast<char *>(&eastl::gEmptyString) + 1);
             }
             char *destination = locals.value.begin;
             memmove(destination, buffer, end - buffer);

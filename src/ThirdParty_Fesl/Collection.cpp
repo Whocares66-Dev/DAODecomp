@@ -7,6 +7,15 @@
 #include "Fesl/FeslUnknown_00437050.h"
 #include "Fesl/FeslUnknown_004384C0.h"
 #include "Fesl/FeslUnknown_004371B0.h"
+#include <EASTL/sort.h>
+
+// The record list's sort comparator (installed by Sort, reset to FUN_004373A0 after).
+extern Fesl::FeslUnknown_00438300::Compare DAT_00BF1E08;
+int FUN_004373A0(Fesl::FeslUnknown_00437190 *left, Fesl::FeslUnknown_00437190 *right);
+namespace Fesl
+{
+bool __cdecl FUN_004395E0(FeslUnknown_004371B0 a, FeslUnknown_004371B0 b);
+}
 
 // The list collections' Count, Find and At: every collection's copy compiles to the same code and the exe keeps
 // one of each (the first collection's here; the others fold into it).
@@ -161,4 +170,12 @@ unsigned FeslUnknown_00439280::Count() const
     return values.size();
 }
 
+// FUNCTION: 0x0043AF10
+void FeslUnknown_00438300::Sort(Compare compare)
+{
+    if (compare)
+        DAT_00BF1E08 = compare;
+    eastl::insertion_sort(values.begin(), values.end(), FUN_004395E0);
+    DAT_00BF1E08 = reinterpret_cast<Compare>(FUN_004373A0);
+}
 } // namespace Fesl

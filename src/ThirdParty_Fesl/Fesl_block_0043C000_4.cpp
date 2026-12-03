@@ -3,6 +3,7 @@
 #include <string.h>
 #include <new>
 #include "Fesl/AllocatorImpl.h"
+#include <EASTL/string.h>
 
 // best attempt, score 0 (0 = match), neon, from a run that did not finish
 // (no-result: rate limited: agy usage limit: AGY_ERROR:
@@ -17,7 +18,6 @@ struct Fesl43C4MemoryReadStream
     void FUN_0041CEC0(void *, int);
 };
 } // namespace Physics
-extern char DAT_00C1DA14[];
 struct Fesl43C4Entry
 {
     char *first;
@@ -166,8 +166,8 @@ void Fesl43C4State::FUN_0043C480(int **out, int *count)
                 }
                 else
                 {
-                    s.last = DAT_00C1DA14;
-                    s.end = DAT_00C1DA14 + 1;
+                    s.last = reinterpret_cast<char *>(&eastl::gEmptyString);
+                    s.end = reinterpret_cast<char *>(&eastl::gEmptyString) + 1;
                 }
                 s.first = s.last;
                 char *dst = s.first;
@@ -194,9 +194,9 @@ void Fesl43C4State::FUN_0043C480(int **out, int *count)
                         }
                         else
                         {
-                            p->first = DAT_00C1DA14;
-                            p->last = DAT_00C1DA14;
-                            p->end = DAT_00C1DA14 + 1;
+                            p->first = reinterpret_cast<char *>(&eastl::gEmptyString);
+                            p->last = reinterpret_cast<char *>(&eastl::gEmptyString);
+                            p->end = reinterpret_cast<char *>(&eastl::gEmptyString) + 1;
                         }
                         char *dst = p->first;
                         memmove(dst, copyBegin, copyEnd - copyBegin);

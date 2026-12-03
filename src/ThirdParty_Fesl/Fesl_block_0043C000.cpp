@@ -322,7 +322,7 @@ struct Fesl43CSortedList
     static void __cdecl FUN_0043EE20(Fesl43CRef, Fesl43CRef, void (*)());
     void FUN_0043FAD0(void *);
 };
-extern void (*DAT_00BF1E04)();
+extern int(__cdecl *DAT_00BF1E04)(void *, void *);
 void FUN_004373a0();
 void FUN_0043cd40();
 // Resets the callback after processing the object at offset 4.
@@ -460,7 +460,10 @@ void Fesl43COnlineFeatures::FUN_0043C740(int a, int b, int c, int d)
     Fesl43CType storage;
     FeslFields &fields = *(FeslFields *)&storage;
     reinterpret_cast<Manager *>(DAT_00C1D9E4)->service()->fill(&fields, a, b, c, d, 0);
-    reinterpret_cast<Manager *>(DAT_00C1D9E4)->service()->request()->FUN_00433700(&fields, this, &Fesl43COnlineFeatures::FUN_0043B9A0, 0, 10000);
+    reinterpret_cast<Manager *>(DAT_00C1D9E4)
+        ->service()
+        ->request()
+        ->FUN_00433700(&fields, this, &Fesl43COnlineFeatures::FUN_0043B9A0, 0, 10000);
     ((Fesl43CClass *)&fields)->Init();
 }
 
@@ -514,9 +517,9 @@ FeslElem88 *FeslVec88::FUN_0043F290(unsigned count, FeslElem88 *srcFirst, FeslEl
 void Fesl43CSortedList::FUN_0043FAD0(void *p)
 {
     if (p)
-        DAT_00BF1E04 = (void (*)())p;
+        DAT_00BF1E04 = (int(__cdecl *)(void *, void *))p;
     FUN_0043EE20(Fesl43CRef(unk4), Fesl43CRef(&unk4), FUN_0043cd40);
-    DAT_00BF1E04 = FUN_004373a0;
+    DAT_00BF1E04 = (int(__cdecl *)(void *, void *))FUN_004373a0;
 }
 
 // From src/ThirdParty_Fesl/0x0043FD20_FUN_0043FD20.cpp

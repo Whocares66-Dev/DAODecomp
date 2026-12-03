@@ -180,7 +180,7 @@ struct Manager
     virtual void v23();
     virtual Service *v24();
 };
-extern int DAT_00BF1690;
+extern void *DAT_00BF1690;
 struct Fesl4404OnlineFeatures
 {
     void FUN_00441FE0();
@@ -414,7 +414,7 @@ void Fesl4404ClassA::FUN_004420E0()
         Method m = &Fesl4404OnlineFeatures::FUN_0043DA00;
         Request *request = (Request *)manager->v24()->v0();
         self = (Fesl4404OnlineFeatures *)((char *)this - 8);
-        request->v6(&DAT_00BF1690, Fesl4404Callback(self, m), 0);
+        request->v6(reinterpret_cast<int *>(&DAT_00BF1690), Fesl4404Callback(self, m), 0);
         void *data;
         unsigned size = 0;
         self->FUN_0043C480(&data, &size);
@@ -431,7 +431,10 @@ void Fesl4404ClassA::FUN_004420E0()
             key.valid = 1;
             Service *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->v24();
             service->v12(&fields, &key, data, length);
-            reinterpret_cast<Manager *>(DAT_00C1D9E4)->v24()->v0()->FUN_00433700(&fields, self, &Fesl4404OnlineFeatures::FUN_00442090, 0, 10000);
+            reinterpret_cast<Manager *>(DAT_00C1D9E4)
+                ->v24()
+                ->v0()
+                ->FUN_00433700(&fields, self, &Fesl4404OnlineFeatures::FUN_00442090, 0, 10000);
             Fesl::Allocator::GetInstance()->vf08_Free(data, 2);
             fields.Init();
             return;

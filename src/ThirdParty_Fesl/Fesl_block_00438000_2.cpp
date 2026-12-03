@@ -95,6 +95,8 @@ GroupIterator eastl::lower_bound(GroupIterator first, GroupIterator last, const 
 
 template <> void eastl::ListBase<Fesl::FeslUnknown_00437A50, eastl::allocator>::DoClear();
 
+extern Fesl::FeslUnknown_00438300::Compare DAT_00BF1E08;
+
 namespace Fesl
 {
 static __forceinline FeslUnknown_00429F00 *Transactions()
@@ -129,8 +131,6 @@ bool __cdecl FUN_004395A0(FeslUnknown_00436F30 a, FeslUnknown_00436F30 b)
 {
     return PTR_FUN_00BF1E00(&a, &b) < 0;
 }
-
-extern FeslUnknown_00438300::Compare DAT_00BF1E08;
 
 // Orders two indexed awards by the comparator the award-list sort installed.
 // FUNCTION: 0x004395E0

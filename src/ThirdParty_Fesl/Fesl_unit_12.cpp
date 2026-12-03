@@ -52,6 +52,7 @@ class FeslContext
 void __stdcall FUN_0041CEC0(void *p, int size);
 void *__stdcall FUN_0041CE80(unsigned size, int unused);
 #include <string.h>
+#include "ServiceHubImpl.h"
 namespace Physics
 {
 struct FeslU12MemoryReadStream
@@ -83,13 +84,12 @@ class FeslU12FeslDateTime : public FeslDate
 
 typedef FeslContext *(__thiscall *ContextGetter)(void *);
 typedef void *(__thiscall *ServiceGetter)(void *);
-extern void *volatile DAT_00C1D9E4;
 
 namespace
 {
 __forceinline FeslContext *GetContext()
 {
-    void *manager = DAT_00C1D9E4;
+    void *manager = *reinterpret_cast<void *volatile *>(&DAT_00C1D9E4);
     void *service = ((ServiceGetter *)*(void ***)manager)[24](manager);
     return service ? ((ContextGetter *)*(void ***)service)[0](service) : 0;
 }

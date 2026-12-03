@@ -33,7 +33,7 @@ struct FeslCallbacks
     void (*b)();
 };
 extern int DAT_00AE2DD4;
-extern char DAT_00C1D9FC, DAT_00C1D9FD;
+extern bool DAT_00C1D9FC, DAT_00C1D9FD;
 void FUN_0041CDD0();
 void FUN_0041CDE0();
 
@@ -137,8 +137,7 @@ int FUN_004310B0(FeslObject *p)
         FUN_00430B10();
         FeslResult *result = p->vtable->get(p);
         ServiceHubImpl *x = DAT_00C1D9E4;
-        status = Fesl::DefaultConnectionManager::FUN_00435AA0(x,
-                                                              result->vtable->get(result));
+        status = Fesl::DefaultConnectionManager::FUN_00435AA0(x, result->vtable->get(result));
         if (status)
         {
             FUN_00427E20();

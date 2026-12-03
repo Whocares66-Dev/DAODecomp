@@ -5,6 +5,10 @@
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/AchievementService.h"
 #include "Fesl/TxnPacket.h"
+extern const char *DAT_00bf14d8;
+extern const char *DAT_00bf152c;
+extern const char *DAT_00bf15bc;
+extern const char *DAT_00bf1580;
 
 struct Entry
 {
@@ -41,14 +45,9 @@ static __forceinline Object *Make(Context *context)
 extern const char *DAT_00bf14a8;
 // Builds an account request with credentials and a MAC address.
 
-extern char *DAT_00BF14D8;
-
 // Starts a "TXN" transaction on the object: stamps the tag and calls the
 // initializer.
 
-extern char *DAT_00BF152C;
-
-extern char *DAT_00BF1580;
 typedef struct
 {
     int unk0[6];
@@ -61,8 +60,6 @@ typedef struct
 
 extern const char *DAT_00bf15b0;
 // Initializes a request with screen-name search parameters.
-
-extern char *DAT_00BF15BC;
 
 extern const char DAT_00AE1A84[];
 
@@ -123,4 +120,3 @@ FeslUnknown_0042B840::FeslUnknown_0042B840()
 }
 
 } // namespace Fesl
-

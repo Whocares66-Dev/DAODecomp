@@ -100,6 +100,10 @@ extern int DAT_00BF1698;
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <stdlib.h>
 #include "Fesl/AllocatorImpl.h"
+extern const char *DAT_00bf14d8;
+extern const char *DAT_00bf152c;
+extern const char *DAT_00bf15bc;
+extern const char *DAT_00bf1580;
 
 struct Entry
 {
@@ -125,8 +129,6 @@ struct Context
     Object *unkD4;
 };
 
-
-
 static __forceinline Object *Make(Context *context)
 {
     void *p;
@@ -145,14 +147,8 @@ extern const char *DAT_00bf14a8;
 
 // Builds an account request with credentials and a MAC address.
 
-extern char *DAT_00BF14D8;
-
 // Starts a "TXN" transaction on the object: stamps the tag and calls the
 // initializer.
-
-extern char *DAT_00BF152C;
-
-extern char *DAT_00BF1580;
 
 typedef struct
 {
@@ -168,8 +164,6 @@ typedef struct
 extern const char *DAT_00bf15b0;
 
 // Initializes a request with screen-name search parameters.
-
-extern char *DAT_00BF15BC;
 
 extern const char DAT_00AE1A84[];
 

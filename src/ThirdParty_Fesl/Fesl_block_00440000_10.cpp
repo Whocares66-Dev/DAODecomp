@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stddef.h>
 #include <Fesl/Allocator.h>
+#include <EASTL/string.h>
 
 class Fesl::TxnPacket;
 class FeslChunkFlag
@@ -28,8 +29,7 @@ struct FeslAllocator
     void FUN_0041CEC0(void *, int);
 };
 
-extern char DAT_00C1DA14[], DAT_00C1DA15[];
-extern char *PTR_s_display_name_00bf1e14;
+extern const char *DAT_00BF1E14;
 
 struct Range
 {
@@ -199,8 +199,8 @@ __forceinline void initRange(Range &r, const char *s, FeslAllocName &a, bool cle
     }
     else
     {
-        r.last = DAT_00C1DA14;
-        r.end = DAT_00C1DA15;
+        r.last = reinterpret_cast<char *>(&eastl::gEmptyString);
+        r.end = (reinterpret_cast<char *>(&eastl::gEmptyString) + 1);
     }
     r.first = r.last;
     char *p = r.first;
@@ -283,7 +283,7 @@ void FeslContext::FUN_00441B90(Fesl::TxnPacket *input, int unused)
             count = info.Enum().count();
             while (info.Enum().next(&count, value, 32))
                 lookup->FUN_0043C1F0(value, attribute);
-            lookup->FUN_00439950(PTR_s_display_name_00bf1e14, attribute, 32);
+            lookup->FUN_00439950(const_cast<char *>(DAT_00BF1E14), attribute, 32);
             Range text;
             initRange(text, attribute, tmps.b, false);
             FeslStringNode *head = list;
