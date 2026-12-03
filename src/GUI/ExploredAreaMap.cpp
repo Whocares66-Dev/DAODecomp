@@ -543,8 +543,10 @@ void ExploredAreaMap::UpdateMapNoteVisibility()
     }
 }
 
+#include "GUI/GUIMain.h"
+
 ExploredAreaMap *ExploredAreaMap::s_current;
 
-float ExploredAreaMap::s_exploreRadius;
+float ExploredAreaMap::s_exploreRadius = GUI::GUIMain::s_defaultMinimapDistance;
 
-float ExploredAreaMap::s_noExploredCellRadius;
+float ExploredAreaMap::s_noExploredCellRadius = (float)(ExploredAreaMap::s_exploreRadius * (double)0.95f);

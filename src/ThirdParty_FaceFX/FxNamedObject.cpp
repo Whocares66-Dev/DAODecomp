@@ -7,9 +7,9 @@ namespace OC3Ent
 namespace Face
 {
 
-FxClass *DAT_00C4BDA4;
+FxClass *g_fxNamedObjectClass;
 
-extern FxClass *DAT_00C4BDA0;
+extern FxClass *g_fxObjectClass;
 FxObject *FUN_00A12D50();
 
 // FUNCTION: 0x00A12B60
@@ -65,7 +65,7 @@ FxObject *FUN_00A12D50()
 FxClass *FxNamedObject::ConstructClassDesc()
 {
     return new FxClass("FxNamedObject", 0,
-                       DAT_00C4BDA0 ? DAT_00C4BDA0 : (DAT_00C4BDA0 = FxObject::ConstructClassDesc()),
+                       g_fxObjectClass ? g_fxObjectClass : (g_fxObjectClass = FxObject::ConstructClassDesc()),
                        sizeof(FxNamedObject), FUN_00A12D50);
 }
 
@@ -74,18 +74,18 @@ FxClass *FxNamedObject::ConstructClassDesc()
 // FUNCTION: 0x00A12E70
 FxClass *FxNamedObject::vf00()
 {
-    FxClass *type = DAT_00C4BDA4;
+    FxClass *type = g_fxNamedObjectClass;
     if (!type)
-        DAT_00C4BDA4 = type = FxNamedObject::ConstructClassDesc();
+        g_fxNamedObjectClass = type = FxNamedObject::ConstructClassDesc();
     return type;
 }
 
 // FUNCTION: 0x00A12E90
 void FxNamedObject::vf04()
 {
-    FxClass *type = DAT_00C4BDA4;
+    FxClass *type = g_fxNamedObjectClass;
     if (!type)
-        DAT_00C4BDA4 = type = FxNamedObject::ConstructClassDesc();
+        g_fxNamedObjectClass = type = FxNamedObject::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

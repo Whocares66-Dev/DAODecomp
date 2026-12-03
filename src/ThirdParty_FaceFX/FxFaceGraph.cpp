@@ -63,10 +63,10 @@ template <> __forceinline FxArray<FxFaceGraphNodeGroup>::~FxArray()
     capacity = 0;
 }
 
-extern FxClass *DAT_00C4BDA0;
+extern FxClass *g_fxObjectClass;
 FxObject *FUN_00A162A0();
 
-FxClass *DAT_00C4BDC4;
+FxClass *g_fxFaceGraphClass;
 FxClass *CreateFxFaceGraphClass();
 
 // FUNCTION: 0x00A15690
@@ -241,7 +241,8 @@ FxObject *FUN_00A162A0()
 // FUNCTION: 0x00A16310
 FxClass *CreateFxFaceGraphClass()
 {
-    return new FxClass("FxFaceGraph", 1, DAT_00C4BDA0 ? DAT_00C4BDA0 : (DAT_00C4BDA0 = FxObject::ConstructClassDesc()),
+    return new FxClass("FxFaceGraph", 1,
+                       g_fxObjectClass ? g_fxObjectClass : (g_fxObjectClass = FxObject::ConstructClassDesc()),
                        sizeof(FxFaceGraph), FUN_00A162A0);
 }
 
@@ -371,18 +372,18 @@ void FxFaceGraph::Serialize(FxArchive &arc)
 // FUNCTION: 0x00A166D0
 FxClass *FxFaceGraph::vf00()
 {
-    FxClass *type = DAT_00C4BDC4;
+    FxClass *type = g_fxFaceGraphClass;
     if (!type)
-        DAT_00C4BDC4 = type = CreateFxFaceGraphClass();
+        g_fxFaceGraphClass = type = CreateFxFaceGraphClass();
     return type;
 }
 
 // FUNCTION: 0x00A166F0
 void FxFaceGraph::vf04()
 {
-    FxClass *type = DAT_00C4BDC4;
+    FxClass *type = g_fxFaceGraphClass;
     if (!type)
-        DAT_00C4BDC4 = type = CreateFxFaceGraphClass();
+        g_fxFaceGraphClass = type = CreateFxFaceGraphClass();
     type->GetCurrentVersion();
 }
 

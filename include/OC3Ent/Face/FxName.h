@@ -46,6 +46,14 @@ class FxName
         }
     }
 
+    enum NullNameTag
+    {
+        kNullName
+    };
+    __forceinline explicit FxName(NullNameTag)
+    {
+    }
+
     static FxName NullName; // 0x00C3FD2C
 
     mutable FxRefString **entry; // +0x0 the name-table slot

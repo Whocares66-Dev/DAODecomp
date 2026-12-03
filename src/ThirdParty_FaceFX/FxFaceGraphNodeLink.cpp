@@ -22,7 +22,7 @@ template <> __forceinline FxArray<float>::~FxArray()
     capacity = 0;
 }
 
-extern FxClass *DAT_00C4BDA0;
+extern FxClass *g_fxObjectClass;
 FxObject *FUN_00A131B0();
 
 FxClass *g_fxFaceGraphNodeLinkClass;
@@ -127,7 +127,7 @@ FxObject *FUN_00A131B0()
 FxClass *CreateFxFaceGraphNodeLinkClass()
 {
     return new FxClass("FxFaceGraphNodeLink", 0,
-                       DAT_00C4BDA0 ? DAT_00C4BDA0 : (DAT_00C4BDA0 = FxObject::ConstructClassDesc()),
+                       g_fxObjectClass ? g_fxObjectClass : (g_fxObjectClass = FxObject::ConstructClassDesc()),
                        sizeof(FxFaceGraphNodeLink), FUN_00A131B0);
 }
 

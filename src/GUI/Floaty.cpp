@@ -608,3 +608,6 @@ LAB_show:
     g_floatyBatchUpdateOffscreenXs.push_back(*(unsigned int *)&dt);
     g_floatyBatchUpdateOffscreenYs.push_back(*(unsigned int *)&a0);
 }
+
+// Startup-constructed movie name adjacent to g_floatyLayerMovieName (0x00C372B8).
+ECBase::ECString g_floatyDataMovieName(L"FloatyData");

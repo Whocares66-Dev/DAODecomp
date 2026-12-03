@@ -41,7 +41,7 @@ template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray()
     capacity = 0;
 }
 
-extern FxClass *DAT_00C4BDA4;
+extern FxClass *g_fxNamedObjectClass;
 
 FxClass *g_fxFaceGraphNodeClass;
 
@@ -135,7 +135,8 @@ FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
 FxClass *FxFaceGraphNode::ConstructClassDesc()
 {
     return new FxClass("FxFaceGraphNode", 2,
-                       DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FxNamedObject::ConstructClassDesc()),
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass
+                                            : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
                        sizeof(FxFaceGraphNode), Stub::ReturnZero);
 }
 

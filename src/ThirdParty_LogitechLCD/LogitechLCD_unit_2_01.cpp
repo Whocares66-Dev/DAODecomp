@@ -14,8 +14,8 @@ struct LcdFunctions
     unsigned long(__stdcall *request)(int, int, int);
 };
 
-int DAT_00C3FAD4;
-extern LcdFunctions *DAT_00C4DAE4;
+int g_lcdInitialized;
+extern LcdFunctions *g_lcdFunctions;
 
 // Returns an error when uninitialized, otherwise forwards the request through
 // slot 24.
@@ -23,9 +23,9 @@ extern LcdFunctions *DAT_00C4DAE4;
 // FUNCTION: 0x00908FF7
 unsigned long __stdcall FUN_00908FF7(int a, int b, int c)
 {
-    if (!DAT_00C3FAD4)
+    if (!g_lcdInitialized)
         return 0x426;
-    LcdFunctions *table = DAT_00C4DAE4;
+    LcdFunctions *table = g_lcdFunctions;
     return table->request(a, b, c);
 }
 
@@ -34,9 +34,9 @@ unsigned long __stdcall FUN_00908FF7(int a, int b, int c)
 // FUNCTION: 0x00909010
 int __stdcall FUN_00909010(int a, int b, int c)
 {
-    if (!DAT_00C3FAD4)
+    if (!g_lcdInitialized)
         return 0x426;
-    return DAT_00C4DAE4->connect(a, b, c);
+    return g_lcdFunctions->connect(a, b, c);
 }
 
 // Returns an error when uninitialized, otherwise forwards to the function
@@ -45,9 +45,9 @@ int __stdcall FUN_00909010(int a, int b, int c)
 // FUNCTION: 0x00909029
 unsigned long __stdcall FUN_00909029(int arg)
 {
-    if (!DAT_00C3FAD4)
+    if (!g_lcdInitialized)
         return 0x426;
-    LcdFunctions *p = DAT_00C4DAE4;
+    LcdFunctions *p = g_lcdFunctions;
     return p->open(arg);
 }
 
@@ -55,10 +55,10 @@ unsigned long __stdcall FUN_00909029(int arg)
 // FUNCTION: 0x00909042
 unsigned long __stdcall lgLcdClose(int device)
 {
-    if (!DAT_00C3FAD4)
+    if (!g_lcdInitialized)
         return 0x426;
 
-    LcdFunctions *functions = DAT_00C4DAE4;
+    LcdFunctions *functions = g_lcdFunctions;
     return functions->close(device);
 }
 
@@ -66,9 +66,9 @@ unsigned long __stdcall lgLcdClose(int device)
 // FUNCTION: 0x0090905B
 unsigned long __stdcall lgLcdReadSoftButtons(int device, unsigned long *buttons)
 {
-    if (!DAT_00C3FAD4)
+    if (!g_lcdInitialized)
         return 0x426;
-    LcdFunctions *table = DAT_00C4DAE4;
+    LcdFunctions *table = g_lcdFunctions;
     return table->readSoftButtons(device, buttons);
 }
 
@@ -76,9 +76,9 @@ unsigned long __stdcall lgLcdReadSoftButtons(int device, unsigned long *buttons)
 // FUNCTION: 0x00909074
 unsigned long __stdcall lgLcdUpdateBitmap(int device, const void *bitmap, unsigned long priority)
 {
-    if (!DAT_00C3FAD4)
+    if (!g_lcdInitialized)
         return 0x426;
-    LcdFunctions *p = DAT_00C4DAE4;
+    LcdFunctions *p = g_lcdFunctions;
     return p->updateBitmap(device, bitmap, priority);
 }
 
@@ -86,8 +86,8 @@ unsigned long __stdcall lgLcdUpdateBitmap(int device, const void *bitmap, unsign
 // FUNCTION: 0x0090908D
 unsigned long __stdcall lgLcdSetAsLCDForegroundApp(int device, int foreground)
 {
-    if (!DAT_00C3FAD4)
+    if (!g_lcdInitialized)
         return 0x426;
-    LcdFunctions *p = DAT_00C4DAE4;
+    LcdFunctions *p = g_lcdFunctions;
     return p->setForeground(device, foreground);
 }

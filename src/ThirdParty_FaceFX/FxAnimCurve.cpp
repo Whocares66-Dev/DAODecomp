@@ -23,7 +23,7 @@ template <class T> static __forceinline void SwapStorage(T *&left, T *&right)
 extern const float DAT_00AF0D18, DAT_00B35794;
 extern const double DAT_00B0EC48, DAT_00B57368;
 
-extern FxClass *DAT_00C4BDA4;
+extern FxClass *g_fxNamedObjectClass;
 FxObject *FUN_00A171C0();
 
 FxClass *g_fxAnimCurveClass;
@@ -150,7 +150,8 @@ FxObject *FUN_00A171C0()
 FxClass *CreateFxAnimCurveClass()
 {
     return new FxClass("FxAnimCurve", 1,
-                       DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FxNamedObject::ConstructClassDesc()),
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass
+                                            : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
                        sizeof(FxAnimCurve), FUN_00A171C0);
 }
 

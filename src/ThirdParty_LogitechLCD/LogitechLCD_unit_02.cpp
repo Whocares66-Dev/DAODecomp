@@ -1,20 +1,20 @@
 #include <intrin.h>
-extern int DAT_00C3FAD4;
+extern int g_lcdInitialized;
 struct LcdFunctions;
-extern LcdFunctions *DAT_00C4DAE4;
+extern LcdFunctions *g_lcdFunctions;
 extern int FUN_00908ED7();
 // Initializes the LCD interface when available.
 // From src/ThirdParty_LogitechLCD/0x00908F6F_FUN_00908F6F.cpp
 // FUNCTION: 0x00908F6F
 int FUN_00908F6F()
 {
-    if (DAT_00C3FAD4)
+    if (g_lcdInitialized)
         return 0x4df;
     if (FUN_00908ED7())
     {
-        DAT_00C3FAD4 = 1;
+        g_lcdInitialized = 1;
         _ReadWriteBarrier();
-        int (*f)() = *reinterpret_cast<int (*volatile *)()>(DAT_00C4DAE4);
+        int (*f)() = *reinterpret_cast<int (*volatile *)()>(g_lcdFunctions);
         return f();
     }
     return 0x6ba;
@@ -32,10 +32,10 @@ struct LcdTable
 // FUNCTION: 0x00908F9E
 unsigned long __stdcall lgLcdDeInit()
 {
-    if (!DAT_00C3FAD4)
+    if (!g_lcdInitialized)
         return 0;
-    unsigned long result = ((LcdTable *)DAT_00C4DAE4)->deInit();
+    unsigned long result = ((LcdTable *)g_lcdFunctions)->deInit();
     FUN_00908EB5();
-    DAT_00C3FAD4 = 0;
+    g_lcdInitialized = 0;
     return result;
 }

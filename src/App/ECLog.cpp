@@ -398,3 +398,7 @@ const wchar_t *ECLog::s_channelNames[0x30] = {L"Error",
                                               L"Plasma"};
 wchar_t ECLog::s_iniPath[260];
 wchar_t ECLog::s_logFilePath[260];
+
+#include "Core/ListQueue.h"
+// Startup-constructed pending log queue adjacent to s_logFilePath (0x00C2BDE8).
+static Core::ListQueue<unsigned int> s_logPendingQueue(0);

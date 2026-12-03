@@ -44,7 +44,7 @@ static __forceinline bool HasName(const FxAnimGroup &group, const FxName &name)
 }
 
 FxClass *g_fxActorClass;
-extern FxClass *DAT_00C4BDA4;
+extern FxClass *g_fxNamedObjectClass;
 FxClass *FUN_00A12DC0();
 
 static __forceinline void DestroyActors(FxList<FxActor *> *actors)
@@ -343,8 +343,9 @@ FxObject *FUN_00A0B3A0()
 // FUNCTION: 0x00A0B410
 FxClass *FUN_00A0B410()
 {
-    return new FxClass("FxActor", 3, DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FUN_00A12DC0()), sizeof(FxActor),
-                       FUN_00A0B3A0);
+    return new FxClass("FxActor", 3,
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass : (g_fxNamedObjectClass = FUN_00A12DC0()),
+                       sizeof(FxActor), FUN_00A0B3A0);
 }
 
 // Emitted with the FxActor vftable.

@@ -43,9 +43,6 @@ static __forceinline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values
     return fallback;
 }
 
-// Zero-initialized fallback referenced by the original batch reader.
-extern GFxValue DAT_00C313D0;
-
 #include "Multithreading/ScopedLock.h"
 
 extern Multithreading::Mutex g_observerMutex;

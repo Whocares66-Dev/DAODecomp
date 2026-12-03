@@ -8,7 +8,7 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxClass *DAT_00C4BDA4;
+extern FxClass *g_fxNamedObjectClass;
 FxObject *FUN_00A149D0();
 
 FxClass *g_fxBoneClass;
@@ -48,7 +48,9 @@ FxObject *FUN_00A149D0()
 // FUNCTION: 0x00A14A50
 FxClass *CreateFxBoneClass()
 {
-    return new FxClass("FxBone", 0, DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FxNamedObject::ConstructClassDesc()),
+    return new FxClass("FxBone", 0,
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass
+                                            : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
                        sizeof(FxBone), FUN_00A149D0);
 }
 

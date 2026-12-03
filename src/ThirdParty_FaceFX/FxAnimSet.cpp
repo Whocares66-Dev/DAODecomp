@@ -9,7 +9,7 @@ namespace Face
 {
 
 FxClass *g_fxAnimSetClass;
-extern FxClass *DAT_00C4BDA4;
+extern FxClass *g_fxNamedObjectClass;
 FxClass *FUN_00A12DC0();
 
 // FUNCTION: 0x00A0B560
@@ -39,8 +39,9 @@ FxObject *FUN_00A0B680()
 // FUNCTION: 0x00A0B6F0
 FxClass *FUN_00A0B6F0()
 {
-    return new FxClass("FxAnimSet", 0, DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FUN_00A12DC0()), sizeof(FxAnimSet),
-                       FUN_00A0B680);
+    return new FxClass("FxAnimSet", 0,
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass : (g_fxNamedObjectClass = FUN_00A12DC0()),
+                       sizeof(FxAnimSet), FUN_00A0B680);
 }
 
 // FUNCTION: 0x00A0B780 OC3Ent::Face::FxAnimSet::`scalar deleting destructor'

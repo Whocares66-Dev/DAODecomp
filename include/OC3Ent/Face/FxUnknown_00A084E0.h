@@ -27,7 +27,10 @@ struct FxUnknown_00A084E0
     FxUnknown_00A08540 *head;
 
     FxUnknown_00A084E0(); // 0x00A084E0
-    void Clear();         // 0x00A084F0
+    ~FxUnknown_00A084E0()
+    {
+    }
+    void Clear(); // 0x00A084F0
 };
 
 // 0x00A08650 allocates 0x10 bytes per block. 0x00A08590 walks pools at a 0xC

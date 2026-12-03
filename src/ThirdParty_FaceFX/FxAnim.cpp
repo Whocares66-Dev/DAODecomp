@@ -12,7 +12,7 @@ namespace Face
 extern const double DAT_00B57368;
 
 FxClass *g_fxAnimClass;
-extern FxClass *DAT_00C4BDA4;
+extern FxClass *g_fxNamedObjectClass;
 FxClass *FUN_00A12DC0();
 
 void ConstructAtFxAnimCurve(FxAnimCurve *curve);
@@ -319,8 +319,9 @@ FxObject *FUN_00A0D810()
 // FUNCTION: 0x00A0D880
 FxClass *FUN_00A0D880()
 {
-    return new FxClass("FxAnim", 6, DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FUN_00A12DC0()), sizeof(FxAnim),
-                       FUN_00A0D810);
+    return new FxClass("FxAnim", 6,
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass : (g_fxNamedObjectClass = FUN_00A12DC0()),
+                       sizeof(FxAnim), FUN_00A0D810);
 }
 
 // FUNCTION: 0x00A0DB10

@@ -17,7 +17,7 @@ DWORD WINAPI lgLcdOpen(lgLcdOpenContext *);
 DWORD WINAPI lgLcdClose(int);
 DWORD WINAPI lgLcdSetAsLCDForegroundApp(int, BOOL);
 
-LONG DAT_00C3BBD4; // the LCD library's initialization count
+LONG g_lcdInitRefCount; // the LCD library's initialization count
 int FUN_00908F6F();
 DWORD WINAPI lgLcdDeInit();
 DWORD WINAPI lgLcdDisconnect(int);
@@ -133,7 +133,7 @@ void CLCDOutput::Shutdown()
 {
     OnClosingDevice(m_hDevice);
     OnDisconnecting(m_hConnection);
-    if (InterlockedDecrement(&DAT_00C3BBD4) == 0)
+    if (InterlockedDecrement(&g_lcdInitRefCount) == 0)
         lgLcdDeInit();
 }
 
@@ -275,9 +275,9 @@ HRESULT CLCDOutput::Initialize(const lgLcdConnectContextW *context, BOOL)
     for (std::vector<CLCDManager *>::iterator it = m_LCDMgrList.begin(); it != m_LCDMgrList.end(); ++it)
         (*it)->Initialize();
 
-    if (InterlockedIncrement(&DAT_00C3BBD4) == 1 && FUN_00908F6F())
+    if (InterlockedIncrement(&g_lcdInitRefCount) == 1 && FUN_00908F6F())
     {
-        InterlockedDecrement(&DAT_00C3BBD4);
+        InterlockedDecrement(&g_lcdInitRefCount);
         return E_FAIL;
     }
     m_lcdConnectCtx.appFriendlyName = L"My App";
@@ -307,9 +307,9 @@ HRESULT CLCDOutput::Initialize(const lgLcdConnectContextExW *context, BOOL)
     for (std::vector<CLCDManager *>::iterator it = m_LCDMgrList.begin(); it != m_LCDMgrList.end(); ++it)
         (*it)->Initialize();
 
-    if (InterlockedIncrement(&DAT_00C3BBD4) == 1 && FUN_00908F6F())
+    if (InterlockedIncrement(&g_lcdInitRefCount) == 1 && FUN_00908F6F())
     {
-        InterlockedDecrement(&DAT_00C3BBD4);
+        InterlockedDecrement(&g_lcdInitRefCount);
         return E_FAIL;
     }
     m_lcdConnectCtx.appFriendlyName = L"My App";

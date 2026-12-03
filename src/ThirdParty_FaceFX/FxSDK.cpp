@@ -13,19 +13,19 @@ void FUN_00A09B50();
 void FUN_00A12450();
 void FUN_00A0E830();
 void FUN_00A0A210();
-extern FxClass *DAT_00C4BDA0;
+extern FxClass *g_fxObjectClass;
 FxClass *FUN_00A12A70();
 extern FxClass *g_fxRefObjectClass;
 FxClass *FUN_00A17CB0();
 extern FxClass *g_fxRefStringClass;
 FxClass *FUN_00A10030();
-extern FxClass *DAT_00C4BDA4;
+extern FxClass *g_fxNamedObjectClass;
 FxClass *FUN_00A12DC0();
 extern FxClass *g_fxBoneClass;
 FxClass *FUN_00A14A50();
 extern FxClass *g_fxFaceGraphNodeClass;
 FxClass *FUN_00A13DB0();
-extern FxClass *DAT_00C4BDAC;
+extern FxClass *g_fxFaceGraphNodeUserPropertyClass;
 FxClass *FUN_00A13CE0();
 extern FxClass *g_fxFaceGraphNodeLinkClass;
 FxClass *FUN_00A13220();
@@ -43,7 +43,7 @@ extern FxClass *g_fxMorphTargetNodeClass;
 FxClass *FUN_00A17FD0();
 extern FxClass *g_fxEmotionsWeightNodeClass;
 FxClass *FUN_00A18400();
-extern FxClass *DAT_00C4BDC4;
+extern FxClass *g_fxFaceGraphClass;
 FxClass *FUN_00A16310();
 extern FxClass *g_fxAnimCurveClass;
 FxClass *FUN_00A17230();
@@ -72,20 +72,20 @@ void FxSDKStartup(const FxMemoryAllocationPolicy *p)
     FUN_00A08650(p);
     FUN_00A0DD00();
     FUN_00A09B50();
-    if (!DAT_00C4BDA0)
-        DAT_00C4BDA0 = FUN_00A12A70();
+    if (!g_fxObjectClass)
+        g_fxObjectClass = FUN_00A12A70();
     if (!g_fxRefObjectClass)
         g_fxRefObjectClass = FUN_00A17CB0();
     if (!g_fxRefStringClass)
         g_fxRefStringClass = FUN_00A10030();
-    if (!DAT_00C4BDA4)
-        DAT_00C4BDA4 = FUN_00A12DC0();
+    if (!g_fxNamedObjectClass)
+        g_fxNamedObjectClass = FUN_00A12DC0();
     if (!g_fxBoneClass)
         g_fxBoneClass = FUN_00A14A50();
     if (!g_fxFaceGraphNodeClass)
         g_fxFaceGraphNodeClass = FUN_00A13DB0();
-    if (!DAT_00C4BDAC)
-        DAT_00C4BDAC = FUN_00A13CE0();
+    if (!g_fxFaceGraphNodeUserPropertyClass)
+        g_fxFaceGraphNodeUserPropertyClass = FUN_00A13CE0();
     if (!g_fxFaceGraphNodeLinkClass)
         g_fxFaceGraphNodeLinkClass = FUN_00A13220();
     if (!g_fxBonePoseNodeClass)
@@ -102,8 +102,8 @@ void FxSDKStartup(const FxMemoryAllocationPolicy *p)
         g_fxMorphTargetNodeClass = FUN_00A17FD0();
     if (!g_fxEmotionsWeightNodeClass)
         g_fxEmotionsWeightNodeClass = FUN_00A18400();
-    if (!DAT_00C4BDC4)
-        DAT_00C4BDC4 = FUN_00A16310();
+    if (!g_fxFaceGraphClass)
+        g_fxFaceGraphClass = FUN_00A16310();
     if (!g_fxAnimCurveClass)
         g_fxAnimCurveClass = FUN_00A17230();
     if (!g_fxAnimGroupClass)

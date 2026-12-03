@@ -952,6 +952,9 @@ template <> __forceinline FxArray<FxUnknown_00A09060::Entry>::~FxArray()
 {
     FxArray<FxUnknown_00A09060::Entry>::DestroyRange16(data, data + count);
     FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
 }
 
 // Appends an interned name entry. The executable folds this specialization

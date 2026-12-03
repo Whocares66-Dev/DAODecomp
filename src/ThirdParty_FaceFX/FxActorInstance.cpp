@@ -9,7 +9,7 @@ namespace Face
 {
 
 FxClass *g_fxActorInstanceClass;
-extern FxClass *DAT_00C4BDA4;
+extern FxClass *g_fxNamedObjectClass;
 FxClass *FUN_00A12DC0();
 
 FxObject *Stub_ReturnZero();
@@ -156,7 +156,8 @@ FxActorInstancePlaybackState::FxActorInstancePlaybackState()
 // FUNCTION: 0x00A0B8A0
 FxClass *FUN_00A0B8A0()
 {
-    return new FxClass("FxActorInstance", 0, DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FUN_00A12DC0()),
+    return new FxClass("FxActorInstance", 0,
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass : (g_fxNamedObjectClass = FUN_00A12DC0()),
                        sizeof(FxActorInstance), Stub_ReturnZero);
 }
 

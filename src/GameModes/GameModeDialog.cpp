@@ -1519,3 +1519,7 @@ void GameModeDialog::InvokeConversationOnNPCLineFinished()
         movie->Invoke("Conversation.OnNPCLineFinished", &result, 0, 0);
     }
 }
+
+// Startup-constructed DOF parameter strings adjacent to s_depthOfFieldEffectName (0x00C34F14, 0x00C34F30).
+static ECBase::ECString s_conversationDofParameters(L"conversation_dof_parameters");
+static ECBase::ECString s_conversationDofValues(L"conversation_dof_values");

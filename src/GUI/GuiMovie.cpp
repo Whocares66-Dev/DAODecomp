@@ -41,9 +41,6 @@ static __forceinline GFxValue &BatchValueAt(ECBase::ECDynArray<GFxValue> &values
     return fallback;
 }
 
-// Zero-initialized fallback referenced by the original batch reader.
-GFxValue DAT_00C313D0;
-
 #include "Multithreading/ScopedLock.h"
 #include "Eclipse/IGraphicsInternal.h"
 Multithreading::Mutex g_observerMutex(1, 0);
@@ -383,10 +380,13 @@ Multithreading::SynchSafePointer<int> GuiMovie::BindRenderTargetImage(const ECBa
     return handle;
 }
 
+// Zero-initialized fallback referenced by the original batch reader.
+static GFxValue s_defaultValue;
+
 // FUNCTION: 0x0051A8B0
 void GuiMovie::ProcessAddTokenObserverBatch()
 {
-    GFxValue &fallback = DAT_00C313D0;
+    GFxValue &fallback = s_defaultValue;
     unsigned count = GetMovieView()->GetVariableArraySize("TokenManager.AddTokenObserverBatchData") / 3;
     if (count > 0)
     {

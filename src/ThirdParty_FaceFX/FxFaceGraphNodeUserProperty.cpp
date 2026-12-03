@@ -18,10 +18,10 @@ template <> __forceinline FxArray<FxString>::~FxArray()
 {
 }
 
-extern FxClass *DAT_00C4BDA4;
+extern FxClass *g_fxNamedObjectClass;
 FxObject *FUN_00A13C70();
 
-FxClass *DAT_00C4BDAC;
+FxClass *g_fxFaceGraphNodeUserPropertyClass;
 FxClass *CreateFxFaceGraphNodeUserPropertyClass();
 
 template <> __forceinline FxArrayBase<FxString>::FxArrayBase(unsigned n)
@@ -250,25 +250,26 @@ FxObject *FUN_00A13C70()
 FxClass *CreateFxFaceGraphNodeUserPropertyClass()
 {
     return new FxClass("FxFaceGraphNodeUserProperty", 0,
-                       DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FxNamedObject::ConstructClassDesc()),
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass
+                                            : (g_fxNamedObjectClass = FxNamedObject::ConstructClassDesc()),
                        sizeof(FxFaceGraphNodeUserProperty), FUN_00A13C70);
 }
 
 // FUNCTION: 0x00A13D70
 FxClass *FxFaceGraphNodeUserProperty::vf00()
 {
-    FxClass *type = DAT_00C4BDAC;
+    FxClass *type = g_fxFaceGraphNodeUserPropertyClass;
     if (!type)
-        DAT_00C4BDAC = type = CreateFxFaceGraphNodeUserPropertyClass();
+        g_fxFaceGraphNodeUserPropertyClass = type = CreateFxFaceGraphNodeUserPropertyClass();
     return type;
 }
 
 // FUNCTION: 0x00A13D90
 void FxFaceGraphNodeUserProperty::vf04()
 {
-    FxClass *type = DAT_00C4BDAC;
+    FxClass *type = g_fxFaceGraphNodeUserPropertyClass;
     if (!type)
-        DAT_00C4BDAC = type = CreateFxFaceGraphNodeUserPropertyClass();
+        g_fxFaceGraphNodeUserPropertyClass = type = CreateFxFaceGraphNodeUserPropertyClass();
     type->GetCurrentVersion();
 }
 

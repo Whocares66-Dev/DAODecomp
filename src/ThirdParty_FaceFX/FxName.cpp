@@ -346,4 +346,4 @@ void FUN_00A09BB0()
 } // namespace Face
 } // namespace OC3Ent
 
-OC3Ent::Face::FxName OC3Ent::Face::FxName::NullName;
+OC3Ent::Face::FxName OC3Ent::Face::FxName::NullName(OC3Ent::Face::FxName::kNullName);

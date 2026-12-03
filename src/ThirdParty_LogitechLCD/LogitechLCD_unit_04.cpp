@@ -27,8 +27,8 @@ struct LcdFunctions
     unsigned long(__stdcall *connectW)(lgLcdConnectContextW *);
 };
 
-extern int DAT_00C3FAD4;
-extern LcdFunctions *DAT_00C4DAE4;
+extern int g_lcdInitialized;
+extern LcdFunctions *g_lcdFunctions;
 
 // Forwards a wide-character LCD connection request when the library is
 // initialized.
@@ -36,9 +36,9 @@ extern LcdFunctions *DAT_00C4DAE4;
 // FUNCTION: 0x00908FC5
 unsigned long __stdcall lgLcdConnectW(lgLcdConnectContextW *context)
 {
-    if (!DAT_00C3FAD4)
+    if (!g_lcdInitialized)
         return 0x426;
 
-    LcdFunctions *table = DAT_00C4DAE4;
+    LcdFunctions *table = g_lcdFunctions;
     return table->connectW(context);
 }

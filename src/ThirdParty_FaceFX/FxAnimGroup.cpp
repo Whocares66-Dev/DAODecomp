@@ -9,7 +9,7 @@ namespace Face
 {
 
 FxClass *g_fxAnimGroupClass;
-extern FxClass *DAT_00C4BDA4;
+extern FxClass *g_fxNamedObjectClass;
 FxClass *FUN_00A12DC0();
 
 // FUNCTION: 0x00A0A0C0
@@ -45,7 +45,8 @@ FxObject *FUN_00A0CFA0()
 // FUNCTION: 0x00A0D1A0
 FxClass *FUN_00A0D1A0()
 {
-    return new FxClass("FxAnimGroup", 0, DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FUN_00A12DC0()),
+    return new FxClass("FxAnimGroup", 0,
+                       g_fxNamedObjectClass ? g_fxNamedObjectClass : (g_fxNamedObjectClass = FUN_00A12DC0()),
                        sizeof(FxAnimGroup), FUN_00A0CFA0);
 }
 

@@ -213,11 +213,11 @@ CCCombatData::~CCCombatData()
 }
 
 // The weapon styles' tree and overlay names (the exe builds each with WeaponSetRecord's constructor 0x007C3410).
-const WeaponSetRecord CCCombatData::s_weaponSetNone(-1, ECBase::ECString(L""), ECBase::ECString(L""));
-const WeaponSetRecord CCCombatData::s_weaponSetOW(0, ECBase::ECString(L"OW.anb"), ECBase::ECString(L"OWOverlay.anb"));
-const WeaponSetRecord CCCombatData::s_weaponSetWS(1, ECBase::ECString(L"WS.anb"), ECBase::ECString(L"WSOverlay.anb"));
-const WeaponSetRecord CCCombatData::s_weaponSetTW(2, ECBase::ECString(L"TW.anb"), ECBase::ECString(L"TWOverlay.anb"));
-const WeaponSetRecord CCCombatData::s_weaponSetDW(3, ECBase::ECString(L"DW.anb"), ECBase::ECString(L"DWOverlay.anb"));
+const WeaponSetRecord CCCombatData::s_weaponSetNone(-1, L"", L"");
+const WeaponSetRecord CCCombatData::s_weaponSetOW(0, L"OW.anb", L"OWOverlay.anb");
+const WeaponSetRecord CCCombatData::s_weaponSetWS(1, L"WS.anb", L"WSOverlay.anb");
+const WeaponSetRecord CCCombatData::s_weaponSetTW(2, L"TW.anb", L"TWOverlay.anb");
+const WeaponSetRecord CCCombatData::s_weaponSetDW(3, L"DW.anb", L"DWOverlay.anb");
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"

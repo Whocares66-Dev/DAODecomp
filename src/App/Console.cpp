@@ -1094,6 +1094,9 @@ float Console::Console::s_lineDuration = 10.0f;
 
 ECBase::ECString Console::Console::s_result;
 
+// Startup-constructed console mutex adjacent to Console::s_result (0x00C39CD4).
+static Multithreading::Mutex s_consoleMutex(1, 0);
+
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"
 

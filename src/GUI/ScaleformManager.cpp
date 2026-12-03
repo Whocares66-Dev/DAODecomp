@@ -1911,3 +1911,6 @@ void GUI::ScaleformManager::SendKeysAndText()
         }
     }
 }
+
+// Startup-constructed debug movie name (0x00C3134C).
+static ECBase::ECString s_debugMovieName(L"Debug");

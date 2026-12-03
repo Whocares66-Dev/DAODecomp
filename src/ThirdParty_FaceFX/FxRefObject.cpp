@@ -6,7 +6,7 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxClass *DAT_00C4BDA0;
+extern FxClass *g_fxObjectClass;
 FxObject *CreateFxRefObject();
 
 FxClass *g_fxRefObjectClass;
@@ -30,7 +30,8 @@ FxObject *CreateFxRefObject()
 // FUNCTION: 0x00A17CB0
 FxClass *FxRefObject::ConstructClassDesc()
 {
-    return new FxClass("FxRefObject", 0, DAT_00C4BDA0 ? DAT_00C4BDA0 : (DAT_00C4BDA0 = FxObject::ConstructClassDesc()),
+    return new FxClass("FxRefObject", 0,
+                       g_fxObjectClass ? g_fxObjectClass : (g_fxObjectClass = FxObject::ConstructClassDesc()),
                        sizeof(FxRefObject), CreateFxRefObject);
 }
 
