@@ -4825,3 +4825,6 @@ template <> inline __declspec(noinline) void std::vector<unsigned __int64>::resi
     *reinterpret_cast<unsigned *>(&value) = 0;
     resize(newSize, value);
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

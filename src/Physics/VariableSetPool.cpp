@@ -338,3 +338,6 @@ template VariableSetPool<PhysicsNxClothVariableSet<float> >::VariableSetPool(uns
 // FUNCTION: 0x0082C1B0 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::Acquire
 template PhysicsNxClothVariableSet<float> *VariableSetPool<PhysicsNxClothVariableSet<float> >::Acquire();
 } // namespace Physics
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

@@ -1241,3 +1241,6 @@ void PushGUIScreenMessage::vf24(int, int)
 void PushGUIScreenMessage::vf28(int)
 {
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

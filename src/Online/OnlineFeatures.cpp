@@ -5291,3 +5291,6 @@ template void std::vector<Online::DatedRecord>::_Tidy();
 template void std::vector<OnlineRec84>::clear();
 // FUNCTION: 0x0048EA50 std::vector<Online::DatedRecord>::clear
 template void std::vector<Online::DatedRecord>::clear();
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

@@ -13,8 +13,9 @@ bindings and the measuring link's bindings for its references, and the annotated
                     names:
                     - code the linker folded (/OPT:ICF): every name is the address library's name there or one of
                       the functions folds.csv lists for it (template arguments aside: instances of one template), or
-                      the library names the code Stub::, or the exe's vftables put it in several slots, or our
-                      definitions of every name are identical as the linker compares them (Bodies). Never two
+                      the library names the code Stub::, or the exe's vftables put it in several slots, or every
+                      name is an instance of one template with a body of ours, or our definitions of every name
+                      are identical as the linker compares them (Bodies). Never two
                       declarations of one function (the same qualified name, different parameter or return types);
                     - pooled read-only constants (/GF string literals ??_C@, __real@, __xmm@, $SG, identical
                       vbtables ??_8) and a function's exception tables (their function's address is checked);
@@ -207,6 +208,8 @@ def code_fold(addr, names, bodies, defined=frozenset()):
             return None
         if len(keys) > 1:
             return 'not a folded name (folds.csv): %s' % ', '.join(sorted(odd))
+    if all(n in defined for n in names) and len({daodb.strip_templates(qualified(n)) for n in names}) == 1:
+        return None  # instances of one template, each with its body: the linker folds them (or keeps each, both right)
     if bodies is None:
         return 'no evidence of a fold'
     odd = bodies.odd(sorted(names))

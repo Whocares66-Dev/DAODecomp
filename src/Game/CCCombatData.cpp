@@ -219,3 +219,6 @@ const StringPairEntry CCCombatData::s_weaponSetOW = {0, L"OW.anb", L"OWOverlay.a
 const StringPairEntry CCCombatData::s_weaponSetWS = {1, L"WS.anb", L"WSOverlay.anb"};
 const StringPairEntry CCCombatData::s_weaponSetTW = {2, L"TW.anb", L"TWOverlay.anb"};
 const StringPairEntry CCCombatData::s_weaponSetDW = {3, L"DW.anb", L"DWOverlay.anb"};
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"
