@@ -65,3 +65,8 @@ void Graphics::VertexStreamMask::SetTexCoords(unsigned int value)
 {
     texcoordSets = value;
 }
+
+// folded in the exe with Stub::NoOp (0x005BDCF0)
+Graphics::VertexStreamMask::~VertexStreamMask()
+{
+}

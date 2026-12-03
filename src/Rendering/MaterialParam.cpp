@@ -435,13 +435,13 @@ int Graphics::MaterialTextureParam::GetType()
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void * Graphics::MaterialParam::GetValueAddress()
+void *Graphics::MaterialParam::GetValueAddress()
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-void * Graphics::MaterialParam::GetValueReference()
+void *Graphics::MaterialParam::GetValueReference()
 {
     return 0;
 }
@@ -454,7 +454,8 @@ unsigned int Graphics::MaterialParam::GetValueSize()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Graphics::MaterialParam::SetSamplerIndex(unsigned short)
-{}
+{
+}
 
 // folded in the exe with Stub::GetDword_0x48 (0x0081F0F0)
 void *Graphics::MaterialTextureParamRef::GetValueReference()
@@ -618,6 +619,18 @@ void *Graphics::MaterialParamVector4Array::Create(const void *name)
 int Graphics::MaterialParamVector4Array::GetType()
 {
     return 3;
+}
+
+// folded in the exe with Graphics::TemplateShaderParam<float>::Apply (0x00510020)
+bool Graphics::MaterialParamVector4Array::Apply(void *, void *, void *, void *)
+{
+    return true;
+}
+
+// folded in the exe with Graphics::MaterialParamVector4ArrayRef::SetValue (0x00510090)
+void Graphics::MaterialParamVector4Array::SetValue(const void *data, unsigned int size, void *block)
+{
+    ((Graphics::MaterialParameterBlock *)block)->WriteParameter(this, (void *)data, size);
 }
 
 // From src/Rendering/0x00510350_Graphics_MaterialParamRef_Create.cpp

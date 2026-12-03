@@ -5,6 +5,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "Graphics.h"
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/MaterialObjectInstance.h"
+#include "MaterialObjectRef.h"
 #include "Graphics/MaterialSemantic.h"
 #include "ECBase/ECDynArray.h"
 #include <xmmintrin.h>
@@ -75,7 +76,7 @@ void Renderer::SubmissionQueueNULL::Render(void *drawContext)
                 cats.hi &= f1C;
                 if (cats.value != 0)
                 {
-                    material = obj->FindMaterialById(f10);
+                    material = reinterpret_cast<MaterialObjectRef *>(obj)->FindMaterialById(f10);
                 }
                 else
                 {
@@ -85,10 +86,10 @@ void Renderer::SubmissionQueueNULL::Render(void *drawContext)
                     {
                         unsigned __int64 mask = EclipseUmbraScene::s_nonOpaquePassMask;
                         if ((semantic->GetCategories() & mask) == 0)
-                            material = obj->FindMaterialById(fC);
+                            material = reinterpret_cast<MaterialObjectRef *>(obj)->FindMaterialById(fC);
                     }
                     if (material == 0)
-                        material = obj->FindMaterialById(f8);
+                        material = reinterpret_cast<MaterialObjectRef *>(obj)->FindMaterialById(f8);
                 }
                 if (material == 0)
                     goto next;

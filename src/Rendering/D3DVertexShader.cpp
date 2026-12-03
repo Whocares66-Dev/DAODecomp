@@ -204,3 +204,55 @@ D3DDriver::D3DVertexShader::D3DVertexShader(const unsigned long *bytecode, IDire
     memcpy(dst, bytecode, size);
     bytecodeCopy = dst;
 }
+
+// folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
+int Graphics::VertexShader::vf04()
+{
+    return unk4;
+}
+
+// folded in the exe with D3DResetable::OnDeviceLost (0x0086FF60)
+void D3DDriver::D3DVertexShader::OnDeviceLost(int)
+{
+    IDirect3DVertexShader9 *s = shader;
+    lost = true;
+    if (s != 0)
+    {
+        s->Release();
+    }
+    shader = 0;
+}
+
+// folded in the exe with D3DVertexShader::SetParameterVector (0x00874290)
+void D3DDriver::D3DVertexShader::SetParameterVector2(unsigned int a, int b)
+{
+    SetFloatConstant(reinterpret_cast<ShaderParameter *>(a), static_cast<unsigned int>(b), 0x10u);
+}
+
+// folded in the exe with Graphics::Shader::GetParameterByName (0x008740A0)
+void *D3DDriver::D3DVertexShader::GetParameterByName(const char *name)
+{
+    return reinterpret_cast<ShaderConstantTable *>(&params)->FindParameterByName(
+        *reinterpret_cast<const std::string *>(name));
+}
+
+// folded in the exe with Graphics::Shader::IsValid (0x008740B0)
+bool D3DDriver::D3DVertexShader::IsValid() const
+{
+    if (lost != 0)
+    {
+        return false;
+    }
+    return shader != 0 ? true : false;
+}
+
+// folded in the exe with Graphics::Shader::GetMemoryFootprint (0x00872820)
+void D3DDriver::D3DVertexShader::GetMemoryFootprint(void *tally)
+{
+    if (compiledBytecode != 0 && shader != 0)
+    {
+        unsigned int local = 0;
+        shader->GetFunction(0, &local);
+        reinterpret_cast<Graphics::MemoryFootprintTally *>(tally)->Add(reinterpret_cast<unsigned int>(shader), local);
+    }
+}

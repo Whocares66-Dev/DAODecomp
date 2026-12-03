@@ -52,3 +52,21 @@ int D3DDriver::D3DViewport::GetLeft()
 {
     return left;
 }
+
+// folded in the exe with SmartData::Attribute::Get (0x0053CC40)
+int D3DDriver::D3DViewport::GetWidth()
+{
+    return width;
+}
+
+// folded in the exe with GMatrix2D::GetY (0x00977C30)
+float D3DDriver::D3DViewport::GetY()
+{
+    return minDepth.f;
+}
+
+// folded in the exe with Graphics::MaterialArtFloat::GetMax (0x0050F1E0)
+float D3DDriver::D3DViewport::GetMax()
+{
+    return maxDepth.f;
+}

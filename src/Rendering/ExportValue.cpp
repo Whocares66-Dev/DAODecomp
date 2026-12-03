@@ -4,7 +4,7 @@
 // FUNCTION: 0x00565A00
 void GraphicsStructures::ExportValue::InitScalar2(float *source, wchar_t *name)
 {
-    InitScalar(source);
+    Set(source);
     unk18 = -1;
     unk1C = -1;
     this->name = name;
@@ -88,7 +88,7 @@ void GraphicsStructures::ExportValue::Init2(void *source, wchar_t *name)
 // FUNCTION: 0x00565E90
 void GraphicsStructures::ExportValue::Init2(float *source, wchar_t *name)
 {
-    Init(source);
+    Init(const_cast<const float *>(source));
     unk18 = -1;
     unk1C = -1;
     this->name = name;
@@ -132,21 +132,12 @@ void *GraphicsStructures::ExportValue::GetValuePointer()
     }
 }
 
-// From src/Rendering/0x005657D0_GraphicsStructures_ExportValue_ExportValue.cpp
-// FUNCTION: 0x005657D0
-void GraphicsStructures::ExportValue::Set(float *source)
+// folded in the exe with Stub::GetDword_0x20 (0x009601A0)
+template <unsigned int Type> const wchar_t *GraphicsStructures::ExportValue::GetName() const
 {
-    target = source;
-    value = *source;
+    return name;
 }
-
-// From src/Rendering/0x00565A50_GraphicsStructures_ExportValue_ExportValue.cpp
-// FUNCTION: 0x00565A50
-void GraphicsStructures::ExportValue::Init(const float *source)
-{
-    target = (float *)source;
-    x = source[0];
-    y = source[1];
-    z = source[2];
-    w = source[3];
-}
+template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<0>() const;
+template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<1>() const;
+template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<2>() const;
+template __declspec(noinline) const wchar_t *GraphicsStructures::ExportValue::GetName<3>() const;

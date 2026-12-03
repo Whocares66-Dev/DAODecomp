@@ -35,7 +35,7 @@ void *__cdecl ReadWString(void *out, void *base, int fieldOffset);
 typedef char FrameBufferResourceSize[sizeof(Renderer::FrameBufferResource) == 0x2C ? 1 : -1];
 
 #include <wchar.h>
-#include "Stub.h"
+#include "MaterialObjectRef.h"
 #include "Multithreading/Mutex.h"
 #include "FixedArray.h"
 #include <windows.h>
@@ -1070,10 +1070,10 @@ void ::Renderer::FrameBufferEffects::TriggerEvent(int event)
 {
     if (event == 2 && g_graphics != 0)
     {
-        Stub *s = (Stub *)g_graphics->GetCurrentScene();
+        Graphics::ISceneInstance *s = g_graphics->GetCurrentScene();
         if (s != 0)
         {
-            void *node = s->GetDword_0xC0();
+            void *node = s->GetCamera();
             ::Renderer::ICameraInternal *cam = (::Renderer::ICameraInternal *)::Renderer::ResolveCamera(node);
             if (cam != 0)
             {
@@ -2672,7 +2672,7 @@ Renderer::Renderer::Renderer(Graphics::GraphicsDriver *dev, int a2, int a3, int 
                 static_cast<Graphics::MaterialObjectInstance *>(manager->CreateInstance(&s_physicsMaterialName));
             if (physicsDebugMaterial != 0)
             {
-                physicsDebugMaterial->SelectSemantic(&s_physicsSemanticName);
+                reinterpret_cast<MaterialObjectRef *>(physicsDebugMaterial)->SelectSemantic(&s_physicsSemanticName);
             }
             moviePlayer78 = new MoviePlayerInternal(device);
         }
@@ -3051,4 +3051,21 @@ void __cdecl Renderer::SetDepthPassColorWrite(unsigned char enable)
 namespace Renderer
 {
 bool __stdcall StripHashComment(wchar_t *text);
+}
+
+// folded in the exe with Stub::NoOp_4 (0x00455850)
+void Renderer::Renderer::vf08(int)
+{
+}
+
+// folded in the exe with Stub::GetDword_0x10 (0x0041F050)
+Graphics::RenderTarget *Renderer::Renderer::GetRenderTarget()
+{
+    return r10;
+}
+
+// folded in the exe with SmartData::Attribute::Get (0x0053CC40)
+Graphics::SwapChain *Renderer::Renderer::GetSwapChain()
+{
+    return surface0C;
 }

@@ -483,7 +483,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                 {
                     (*arr)[index] = (*arr)[last];
                 }
-                reinterpret_cast<Stub *>(&(*arr)[index])->NoOp();
+                (*arr)[index].~SpriteParticle();
                 arr->SetSize(last);
                 --index;
                 --count;
@@ -504,7 +504,7 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
                         last = static_cast<const volatile unsigned &>(last);
                         _ReadWriteBarrier();
                     }
-                    reinterpret_cast<Stub *>(&(*arr)[index])->NoOp();
+                    (*arr)[index].~SpriteParticle();
                     arr->SetSize(last);
                     --index;
                     --count;

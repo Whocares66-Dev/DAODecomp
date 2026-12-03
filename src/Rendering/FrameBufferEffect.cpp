@@ -138,40 +138,10 @@ struct FBTextureParam
 
 } // namespace Renderer
 
-void RemoveAutoClearTarget(void *target);
-
-namespace Renderer
-{
-void *GetSharedTarget(void *name);
-
-}
-
-// 0x00454F20 is WideStringStream's member (WideStringStream.h), but the address
-// library names it Core::WideIostreamClearAndWrite, and the reference check
-// wants that name: called under it until the library takes the member's name.
-
-namespace Core
-{
-class WideIostream
-{
-  public:
-    WideStringStream *WideIostreamClearAndWrite(const wchar_t *text); // 0x00454F20
-};
-
-} // namespace Core
-
 __forceinline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
 {
     return s->viewport;
 }
-
-namespace Renderer
-{
-void RegisterSharedTarget(void *name, Multithreading::SynchSafePointer<int> *handle);
-
-void AddClearedResource(FBRenderTargetResource *effect);
-
-} // namespace Renderer
 
 #include <xutility>
 #undef FindResource
@@ -212,6 +182,8 @@ bool __cdecl FBParseCopy(FrameBufferFilter *, FrameBufferEffect *);
 
 #include "Renderer/FBTextureResource.h"
 #include "TexManager/TextureManager.h"
+#include "Renderer/Renderer.h"
+#include "Renderer/FrameBufferEffects.h"
 
 // From src/Rendering/0x0045F1C0_Renderer_FrameBufferResource_IsValid.cpp
 // FUNCTION: 0x0045F1C0
@@ -224,14 +196,14 @@ bool Renderer::FrameBufferResource::IsValid()
 int Renderer::FrameBufferEffect::LoadEffectFile(const ECBase::ECString &name,
                                                 ECBase::ECDynArray<FrameBufferEffect *> &effects)
 {
-    Renderer::FBEffectBuilderXML2 *builder = 0;
+    ::Renderer::FBEffectBuilderXML2 *builder = 0;
     int before = effects.size();
     ECBase::ECString path = name + L".ffx.xml";
     Resources res = Resources::Find(path, DAT_00AF046C);
     if (res.resource != 0)
     {
         XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());
-        builder = new Renderer::FBEffectBuilderXML2(parser, &effects);
+        builder = new ::Renderer::FBEffectBuilderXML2(parser, &effects);
         parser->Parse();
         XMLParser2::DestroyXMLParser(parser);
         delete builder;
@@ -349,8 +321,8 @@ void Renderer::FBIDumpRenderTarget::Execute()
 {
     if (this->enabled != 0)
     {
-        Renderer::DumpDevice *dev = *(Renderer::DumpDevice **)((char *)this->target + 0x54);
-        Renderer::DumpQuad q;
+        ::Renderer::DumpDevice *dev = *(::Renderer::DumpDevice **)((char *)this->target + 0x54);
+        ::Renderer::DumpQuad q;
         q.a = 0;
         q.b = 0;
         q.c = 0;
@@ -570,7 +542,7 @@ Renderer::FBRenderTargetResource::~FBRenderTargetResource()
     bool d = dirty;
     if (d && (configurationFlags & 0x80) != 0)
     {
-        RemoveAutoClearTarget(this);
+        FrameBufferEffects::RemoveAutoClearTarget(this);
     }
     ReleaseTexture();
 }
@@ -774,7 +746,7 @@ bool __cdecl BindTargetToFilter(void *, void *, wchar_t *);
 bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBufferEffect *effect)
 {
     ECBase::ECString name(lhs);
-    FBFloat32Resource *resource = (Renderer::FBFloat32Resource *)(effect->FindResource(&name));
+    FBFloat32Resource *resource = (FBFloat32Resource *)(effect->FindResource(&name));
     wchar_t *token = wcstok(0, L" \t");
     while (!_wcsicmp(token, L"="))
     {
@@ -797,7 +769,7 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
         return false;
     }
     name.Assign(token);
-    resource = (Renderer::FBFloat32Resource *)(effect->FindResource(&name));
+    resource = (FBFloat32Resource *)(effect->FindResource(&name));
     if (resource)
     {
         FrameBufferInstruction *ins = 0;
@@ -848,7 +820,7 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
         return false;
     ECBase::ECString base = name.CheckedSubstring(0u, pos);
     ECBase::ECString field = name.CheckedSubstring(pos + 1, name.size() - pos - 1);
-    resource = (Renderer::FBFloat32Resource *)(effect->FindResource(&base));
+    resource = (FBFloat32Resource *)(effect->FindResource(&base));
     if (!resource || (resource->kind != 0 && resource->kind != 1))
         return false;
     FBFloat32Resource *target = 0;
@@ -1335,7 +1307,7 @@ void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t *name, const w
         {
             configurationFlags |= 0x80;
             WideStringStream ss;
-            reinterpret_cast<Core::WideIostream *>(&ss)->WideIostreamClearAndWrite(value);
+            ss.WideIostreamClearAndWrite(value);
             float *p = (float *)&autoClearColor;
             if (!ss.AtEnd())
             {

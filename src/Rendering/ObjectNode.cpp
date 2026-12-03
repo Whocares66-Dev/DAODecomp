@@ -413,3 +413,21 @@ void GraphicsStructures::ObjectNode::DeleteAttachDependency()
 void GraphicsStructures::ObjectNodeLight::RefreshBrightness()
 {
 }
+
+// folded in the exe with Stub::ReturnZero (0x004137B0)
+Graphics::IRenderableNode *Graphics::IAnimatableNode::vf2C()
+{
+    return 0;
+}
+
+// folded in the exe with Graphics::MaterialPass::GetVertexStreamMask (0x00503960)
+int *GraphicsStructures::ObjectNode::GetVertexStreamMask()
+{
+    return reinterpret_cast<int *>(&localRotation);
+}
+
+// folded in the exe with SmartData::Attribute::Get (0x0053CC40)
+int GraphicsStructures::ObjectNodeLight::Get()
+{
+    return affectDomain;
+}

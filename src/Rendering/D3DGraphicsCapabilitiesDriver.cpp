@@ -5,7 +5,7 @@
 #include "ECLog.h"
 #include "AMDMultiGPU.h"
 
-#include "Stub.h"
+bool IsLogSuppressed();
 
 namespace D3DDriver
 {
@@ -25,7 +25,7 @@ int __cdecl FUN_00A1E86A(void *dev, void *s);
 int __cdecl FUN_00A1E948(void *dev, int *a, int *b, int *c);
 
 #define DAO_LOG(line, ...)                                                                                             \
-    if (!Stub::ReturnFalse() && EngineServices::Get())                                                                 \
+    if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
     ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\D3DGraphicsCapabilities.cpp", line, 0x1a,          \
                __VA_ARGS__)
 
@@ -173,7 +173,8 @@ bool D3DDriver::D3DGraphicsCapabilitiesDriver::vf04()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void D3DDriver::D3DGraphicsCapabilitiesDriver::OnDeviceLost(int)
-{}
+{
+}
 
 // folded in the exe with Stub::GetDword_0xC0 (0x0086E0F0)
 unsigned int D3DDriver::D3DGraphicsCapabilitiesDriver::GetMaxSimultaneousTextures()

@@ -8,6 +8,7 @@
 #include "GraphicsStructures/ObjectNodeTerrain.h"
 #include <new>
 #include "TexManager/TextureManager.h"
+#include "MaterialObjectRef.h"
 
 extern int g_terrainMaskTextureCounter;
 
@@ -91,7 +92,7 @@ void GraphicsStructures::ObjectNodeTerrain::Render(void *context)
 {
     if (mesh.target == 0)
         return;
-    if (!materialInstance->IsValid())
+    if (!reinterpret_cast<MaterialObjectRef *>(materialInstance)->IsValid())
         return;
     materialInstance->Render(GetDrawBatch(), context, (void *)instanceCount);
 }

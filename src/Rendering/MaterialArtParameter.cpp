@@ -328,6 +328,34 @@ bool Graphics::MaterialArtParameter::IsValid()
 {
     return valid;
 }
+
+// folded in the exe with G2DA::IsLoaded (0x004ECF60)
+bool Graphics::MaterialArtParameter::IsDefault()
+{
+    return flag4;
+}
+
+// folded in the exe with GMatrix2D::GetY (0x00977C30)
+float Graphics::MaterialArtFloat::GetMin()
+{
+    return min;
+}
+
+// folded in the exe with Graphics::MaterialArtMatrix4x4f::Validate (0x0050F2D0)
+bool Graphics::MaterialArtTexture::Validate()
+{
+    bool result = MaterialArtParameter::Validate();
+    valid = result;
+    return result;
+}
+
+// folded in the exe with Graphics::MaterialArtMatrix4x4f::Validate (0x0050F2D0)
+bool Graphics::MaterialArtVector4f::Validate()
+{
+    bool result = MaterialArtParameter::Validate();
+    valid = result;
+    return result;
+}
 namespace Graphics
 {
 

@@ -1841,3 +1841,75 @@ Graphics::MaterialLogicBlock *Graphics::MaterialLogicTemp::GetBlock()
 {
     return block;
 }
+
+// folded in the exe with Graphics::MaterialPassTemp::SetPixelShader (0x005093A0)
+void Graphics::MaterialParamTemp::SetDefault(const ECBase::ECString &value)
+{
+    defaultValue = value;
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetPixelShader (0x005093A0)
+void Graphics::MaterialEffectParamTemp::SetEffectName(const ECBase::ECString &value)
+{
+    effectName = value;
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetVertexShader (0x00509610)
+void Graphics::MaterialParamTemp::SetParamName(const ECBase::ECString &value)
+{
+    name = value;
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetVertexShader (0x00509610)
+void Graphics::MaterialEffectParamTemp::SetParamName(const ECBase::ECString &value)
+{
+    name = value;
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetVertexShader (0x00509610)
+void Graphics::MaterialInternalParamTemp::SetParamName(const ECBase::ECString &value)
+{
+    name = value;
+}
+
+// folded in the exe with Graphics::MaterialEffectParamTemp::SetEffectID (0x00509F60)
+void Graphics::MaterialPassTemp::SetState(const ECBase::ECString &value)
+{
+    state = value;
+}
+
+// folded in the exe with Graphics::MaterialTechniqueTemp::AddPass (0x0050C3D0)
+void Graphics::MaterialLogicTemp::AddPass(unsigned int child)
+{
+    data.push_back(reinterpret_cast<MaterialLogicTemp *const &>(child));
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetName (0x0050C500)
+void Graphics::MaterialLogicTemp::SetName(const ECBase::ECString &value)
+{
+    name = value;
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetName (0x0050C500)
+void Graphics::MaterialRequiredStreamTemp::SetName(const ECBase::ECString &value)
+{
+    name = value;
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetName (0x0050C500)
+void Graphics::MaterialSemanticTemp::SetName(const ECBase::ECString &value)
+{
+    name = value;
+}
+
+// folded in the exe with Graphics::MaterialPassTemp::SetName (0x0050C500)
+void Graphics::MaterialTechniqueTemp::SetName(const ECBase::ECString &value)
+{
+    name = value;
+}
+
+// folded in the exe with 0x00424040
+Graphics::MaterialSemantic *Graphics::MaterialSemanticTemp::GetSemantic()
+{
+    return semantic;
+}

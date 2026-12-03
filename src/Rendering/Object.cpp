@@ -1588,11 +1588,8 @@ void GraphicsStructures::Object::ApplyRemoteMaterial(void *param)
                     static_cast<Graphics::MaterialObjectInstance *>(NodeAt(renderableNodes, i)->GetMaterialInstance());
                 if (mi != 0)
                 {
-                    bool has =
-                        reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(
-                            reinterpret_cast<Stub *>(mi)->GetAddress_0x4())
-                            ->Get()
-                            ->HasTextureParameter(const_cast<ECBase::ECString *>(NameArgument(L"mml_tRMPDecal")));
+                    bool has = mi->GetMaterialObjectHandle()->Get()->HasTextureParameter(
+                        const_cast<ECBase::ECString *>(NameArgument(L"mml_tRMPDecal")));
                     if (has)
                     {
                         mi->SetTextureParameter(L"mml_tRMPDecal",
@@ -1623,10 +1620,8 @@ void GraphicsStructures::Object::RemoveRemoteMaterial(void *material)
                 static_cast<Graphics::MaterialObjectInstance *>(NodeAt(renderableNodes, i)->GetMaterialInstance());
             if (inst != 0)
             {
-                bool has = reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialObject> *>(
-                               reinterpret_cast<Stub *>(inst)->GetAddress_0x4())
-                               ->Get()
-                               ->HasTextureParameter(const_cast<ECBase::ECString *>(NameArgument(L"mml_tRMPDecal")));
+                bool has = inst->GetMaterialObjectHandle()->Get()->HasTextureParameter(
+                    const_cast<ECBase::ECString *>(NameArgument(L"mml_tRMPDecal")));
                 if (has)
                 {
                     inst->RemoveTextureParameter(const_cast<ECBase::ECString *>(NameArgument(L"mml_tRMPDecal")));
@@ -3489,7 +3484,7 @@ ECBase::ECDynArray<unsigned int> GraphicsStructures::Object::FindMaterialInstanc
             void *sp = (((MaterialObjectRef *)inst)
                             ->*reinterpret_cast<ShaderPointerGetter>(&MaterialObjectRef::GetShaderPointer))();
             Graphics::Material *material =
-                reinterpret_cast<Graphics::Material *>(static_cast<Stub *>(sp)->GetDword_0x0());
+                reinterpret_cast<Multithreading::SynchSafePointer<Graphics::Material> *>(sp)->Get();
             ECBase::ECString *s = material->GetName();
             if (s->EqualsNoCase(*(ECBase::ECString *)name) == true)
             {
@@ -3676,6 +3671,8 @@ void GraphicsStructures::Object::RemoveAllAnimationTrees()
     animationTrees.DeleteAll(false);
 }
 
+void ProfileLoadTag(int);
+
 // From
 // src/Rendering/0x0054D730_GraphicsStructures_Object_CreateNodePhysicsActors.cpp
 // FUNCTION: 0x0054D730
@@ -3684,11 +3681,11 @@ void GraphicsStructures::Object::CreateNodePhysicsActors()
     if (blueprint.target != 0 && physicsObject != 0)
     {
         physicsObject->SetUnk2C(1);
-        Stub::NoOp(7);
+        ProfileLoadTag(7);
         rootNode->CreatePhysicsActors(physicsObject);
         physicsObject->SetUnk2C(1);
         HasPhysicsNodes();
-        Stub::NoOp(7);
+        ProfileLoadTag(7);
     }
 }
 
@@ -4833,6 +4830,35 @@ void GraphicsStructures::Object::AddCrustNode(void *crustNode)
 }
 
 ECBase::ECString GraphicsStructures::Object::s_rootBoneName(L"Root");
+
+// folded in the exe with Stub::GetAddress_0xC (0x00403C70)
+void *GraphicsStructures::Object::slot02()
+{
+    return &modelName;
+}
+
+// folded in the exe with Stub::GetDword_0x28 (0x0055CBD0)
+int GraphicsStructures::Object::slot15()
+{
+    return static_cast<int>(unk30);
+}
+
+// folded in the exe with Stub::GetAddress_0x40 (0x00571500)
+Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> *GraphicsStructures::Object::slot43()
+{
+    return &blueprint;
+}
+
+// folded in the exe with Stub::NoOp_4 (0x00455850)
+void GraphicsStructures::Object::slot70(int)
+{
+}
+
+// folded in the exe with Stub::GetDword_0x28 (0x0055CBD0)
+unsigned int GraphicsStructures::Object::vf20()
+{
+    return unk34;
+}
 
 // FUNCTION: 0x00543F80 std::vector<GraphicsStructures::LightmapRecord>::empty
 

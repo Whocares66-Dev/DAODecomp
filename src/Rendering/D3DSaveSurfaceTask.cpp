@@ -103,7 +103,7 @@ int D3DDriver::D3DSaveSurfaceTask::Execute(float unused)
     switch (this->imageFormat)
     {
     case 3: {
-        ECFileAccess::PNGFileAccess png(*name, DAT_00AF0448, DAT_00AF0458, 2);
+        ECFileAccess::PNGFileAccess png(name, (void *)DAT_00AF0448, (void *)DAT_00AF0458, (void *)2);
         if (png.handle != INVALID_HANDLE_VALUE)
         {
             png.WriteDescriptionAndEndChunks();

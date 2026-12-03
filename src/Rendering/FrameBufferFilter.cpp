@@ -103,7 +103,7 @@ void *Renderer::FrameBufferFilter::FindSemantic(wchar_t *name)
                     ((ECBase::ECString *)storage)->~ECString();
                 }
             } s(name);
-            return ((MaterialObjectRef *)material)->FindSemantic(s.get());
+            return material->FindSemantic(*s.get());
         }
         return material->GetSemantic();
     }

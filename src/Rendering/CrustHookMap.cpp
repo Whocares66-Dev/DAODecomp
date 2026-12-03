@@ -6,11 +6,6 @@
 #include "GraphicsStructures/NodeAttachDependency.h"
 #include "GraphicsStructures/Dependency.h"
 
-namespace Core
-{
-template <class K, class V> V __stdcall MapFindValue(const K &key);
-}
-
 namespace
 {
 // find(key)'s value or the map's default, inline here (std::map::find out of
@@ -30,7 +25,7 @@ __forceinline const V &FindOrDefault(const Map<K, V> &map, const K &key,
 // FUNCTION: 0x00562E00
 void **GraphicsStructures::CrustHookMap::FindSlot(unsigned int hookId)
 {
-    return (void **)Core::MapFindValue<unsigned int, void *>(hookId);
+    return reinterpret_cast<void **>(&hooks.FindValue(hookId));
 }
 
 // From
@@ -39,7 +34,7 @@ void **GraphicsStructures::CrustHookMap::FindSlot(unsigned int hookId)
 unsigned int GraphicsStructures::CrustHookMap::GetNodeCount(unsigned int hookId)
 {
     unsigned int count = 0;
-    std::vector<void *> *nodes = *(std::vector<void *> **)Core::MapFindValue<unsigned int, void *>(hookId);
+    NodeList *nodes = hooks.FindValue(hookId);
     if (nodes != 0)
         count = nodes->size();
     return count;

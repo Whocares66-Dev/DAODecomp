@@ -1579,6 +1579,24 @@ void D3DDriver::D3DGraphicsDriver::DestroyBatch(Graphics::Batch *batch)
     delete batch;
 }
 
+// folded in the exe with Stub::DeleteObject (0x00869960)
+void D3DDriver::D3DGraphicsDriver::DestroySwapChain(Graphics::SwapChain *swapChain)
+{
+    delete swapChain;
+}
+
+// folded in the exe with Stub::DeleteObject (0x00869960)
+void D3DDriver::D3DGraphicsDriver::DestroyViewport(Graphics::IViewport *viewport)
+{
+    delete viewport;
+}
+
+// folded in the exe with Stub::DeleteObject (0x00869960)
+void D3DDriver::D3DGraphicsDriver::DestroyRenderTarget(Graphics::RenderTarget *target)
+{
+    delete target;
+}
+
 // folded in the exe with Stub::GetDword_0x168 (0x0086B4D0)
 HWND__ *D3DDriver::D3DGraphicsDriver::GetWindowHandle()
 {

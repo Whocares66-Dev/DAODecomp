@@ -335,3 +335,32 @@ int Graphics::Batch::GetResourceContext()
 void Graphics::Batch::SetIndexStream(void *)
 {
 }
+
+// folded in the exe with 0x0041CB20
+void Graphics::Batch::AddVertexStream(void *, unsigned, unsigned, unsigned, bool)
+{
+}
+
+// folded in the exe with Graphics::MaterialInternalParamTemp::GetParam (0x005097F0)
+int D3DDriver::D3DBatch::GetParam()
+{
+    return static_cast<int>(firstVertex);
+}
+
+// folded in the exe with GJPEGInputImpl_jpeglib::GetHeight (0x0090AA50)
+unsigned D3DDriver::D3DBatch::vf40()
+{
+    return primitiveType;
+}
+
+// folded in the exe with 0x0042F940
+int D3DDriver::D3DBatchIndex::GetStartIndex()
+{
+    return static_cast<int>(startIndex);
+}
+
+// folded in the exe with Console::Console::SetFont (0x00840D30)
+void D3DDriver::D3DBatchIndex::SetVertexCount(unsigned int count)
+{
+    vertexCount = count;
+}

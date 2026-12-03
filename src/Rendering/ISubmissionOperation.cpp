@@ -16,9 +16,9 @@
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/IRenderableNode.h"
 #include "Eclipse/IGraphicsInternal.h"
+#include "Graphics/ISceneInstance.h"
 #include "MaterialObjectRef.h"
 #include "SpeedTree/DrawFadedInstances.h"
-#include "Stub.h"
 #include "Renderer/ShadowMaps.h"
 
 // SOFBEffectStage.h and SODistanceSort.h set inline_depth(1) and auto_inline(off)
@@ -409,10 +409,8 @@ bool Renderer::SOMaterialSort::Less::operator()(SQObject *a, SQObject *b) const
     int d = (int)pvVar1 - (int)pvVar2;
     if (d == 0)
     {
-        void *p = ((Stub *)x)->GetAddress_0x4();
-        int iVar3 = (int)((Stub *)p)->GetDword_0x0();
-        void *q = ((Stub *)y)->GetAddress_0x4();
-        int iVar4 = (int)((Stub *)q)->GetDword_0x0();
+        int iVar3 = (int)x->GetMaterialObjectHandle()->Get();
+        int iVar4 = (int)y->GetMaterialObjectHandle()->Get();
         int d2 = iVar3 - iVar4;
         if (d2 == 0)
         {
@@ -563,7 +561,7 @@ void Renderer::SODistanceSort::SortFarthestFirst(CameraDistanceGreater &pred)
 // FUNCTION: 0x004721C0
 void Renderer::SODistanceSort::Execute(void *nodes)
 {
-    EyeTarget *t = (EyeTarget *)(((Stub *)g_graphics->GetCurrentScene())->GetDword_0xC0());
+    EyeTarget *t = (EyeTarget *)(g_graphics->GetCurrentScene()->GetCamera());
     t->SetEye(&s_eyePosition);
     switch (this->farthest)
     {
@@ -665,4 +663,10 @@ int Renderer::ISubmissionOperation::Get()
 int Renderer::SOSMRenderFadedSpeedTrees::Get()
 {
     return 12;
+}
+
+// folded in the exe with SmartData::Attribute::Get (0x0053CC40)
+int Renderer::SODistanceSort::Get()
+{
+    return farthest;
 }

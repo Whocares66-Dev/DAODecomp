@@ -7,6 +7,7 @@
 #include <new>
 #include "VC8StringOperations.h"
 #include "XMLParser2/IXMLParser.h"
+#include "MaterialObjectRef.h"
 #undef DrawText
 
 extern const unsigned int DAT_00AF046C;
@@ -37,7 +38,7 @@ void GraphicsStructures::Font::CreateMaterialInstance(void *materialName)
     material = inst;
     if (inst != 0)
     {
-        inst->SelectSemantic(&s_defaultSemanticName);
+        reinterpret_cast<MaterialObjectRef *>(inst)->SelectSemantic(&s_defaultSemanticName);
     }
 }
 
@@ -98,7 +99,7 @@ void GraphicsStructures::Font::Flush(void *context)
     if (glyphBatch->GetVertexCount() != 0)
     {
         static ECBase::ECString s_defaultSemantic(L"Default");
-        material->SelectSemantic(&s_defaultSemantic);
+        reinterpret_cast<MaterialObjectRef *>(material)->SelectSemantic(&s_defaultSemantic);
         glyphBatch->GetBatch()->SetElementCount(glyphBatch->GetVertexCount());
         material->Slot2(glyphBatch->GetBatch(), context, 1);
     }
@@ -141,7 +142,7 @@ void GraphicsStructures::Font::DrawText(void *text, int x, int y, unsigned int c
     static int s_drawEnabled = 1;
     if (material != 0)
     {
-        if (!material->IsValid())
+        if (!reinterpret_cast<MaterialObjectRef *>(material)->IsValid())
         {
             CreateMaterialInstance(s_defaultMaterialName);
         }

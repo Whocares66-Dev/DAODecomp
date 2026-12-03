@@ -389,3 +389,9 @@ unsigned char GraphicsStructures::ObjectNodeBlueprint::GetUseVariationTint()
 void GraphicsStructures::ObjectNodeBlueprint::AttachToObject(void *, void *)
 {
 }
+
+// folded in the exe with Stub::GetAddress_0x40 (0x00571500)
+void *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0x40()
+{
+    return bindMatrix;
+}

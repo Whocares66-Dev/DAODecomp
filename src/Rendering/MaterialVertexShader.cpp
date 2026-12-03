@@ -20,7 +20,7 @@ class VertexParams
     virtual void unkSlot06();
     virtual void unkSlot07();
     virtual void unkSlot08();
-    virtual void unkSlot09();
+    virtual bool IsValid();
     virtual void ApplyParameters(void *visitor);
 };
 
@@ -163,7 +163,27 @@ Graphics::MaterialVertexShader::MaterialVertexShader(const ECBase::ECString *n) 
 }
 
 // folded in the exe with Stub::GetDword_0x34 (0x00A53690)
-Graphics::VertexParams * Graphics::MaterialVertexShader::GetDeviceShader()
+Graphics::VertexParams *Graphics::MaterialVertexShader::GetDeviceShader()
 {
     return deviceShader;
+}
+
+// folded in the exe with Graphics::MaterialPixelShader::IsValid (0x004FCCA0)
+bool Graphics::MaterialVertexShader::IsValid()
+{
+    if (deviceShader == 0 || !deviceShader->IsValid())
+        valid = false;
+    return valid;
+}
+
+// folded in the exe with Graphics::MaterialPixelShader::GetMemoryFootprint (0x004FD110)
+void Graphics::MaterialVertexShader::GetMemoryFootprint(int *total, int *video)
+{
+    *total = 0;
+    *video = 0;
+    *total += GetListByteSize() + sizeof(MaterialVertexShader);
+    unsigned int t = *total + name.size() * 2;
+    *total = t;
+    *total = byteSize + t;
+    *video += byteSize;
 }

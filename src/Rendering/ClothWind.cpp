@@ -448,3 +448,9 @@ void GraphicsStructures::ClothWind::SetGustDurationRange(float minimum, float ma
     gustDurationMin = minimum;
     gustDurationMax = maximum;
 }
+
+// folded in the exe with CreaturePropertyAttribute::SetModifier (0x00795A40)
+void GraphicsStructures::ClothWind::SetWorldWindSamplePeriod(float seconds)
+{
+    worldWindSamplePeriod = seconds;
+}

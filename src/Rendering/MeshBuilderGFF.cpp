@@ -164,4 +164,10 @@ bool __fastcall ReadMesh(MeshBuilderGFF *builder, int, Gff4::StructReader struct
 
     return result;
 }
+
+// folded in the exe with GraphicsStructures::PHYToBlueprintBuilder::GetBlueprint (0x0057F3F0)
+Multithreading::SynchSafePointer<Mesh> MeshBuilderGFF::GetMesh()
+{
+    return mesh;
+}
 } // namespace GraphicsStructures

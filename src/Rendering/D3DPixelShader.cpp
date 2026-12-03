@@ -258,3 +258,44 @@ int D3DDriver::D3DPixelShader::vf04()
 {
     return unk4;
 }
+
+// folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
+int Graphics::PixelShader::vf04()
+{
+    return unk4;
+}
+
+// folded in the exe with D3DPixelShader::SetParameterVector (0x00871900)
+void D3DDriver::D3DPixelShader::SetParameterVector2(unsigned reg, float *data)
+{
+    SetFloatConstant(reinterpret_cast<ShaderParameter *>(reg), reinterpret_cast<unsigned int>(data), 0x10u);
+}
+
+// folded in the exe with Graphics::Shader::GetParameterByName (0x008740A0)
+void *D3DDriver::D3DPixelShader::GetParameterByName(const char *name)
+{
+    return reinterpret_cast<ShaderConstantTable *>(&parameters)
+        ->FindParameterByName(*reinterpret_cast<const std::string *>(name));
+}
+
+// folded in the exe with Graphics::Shader::IsValid (0x008740B0)
+bool D3DDriver::D3DPixelShader::IsValid()
+{
+    if (lost != 0)
+    {
+        return false;
+    }
+    return d3dResource != 0 ? true : false;
+}
+
+// folded in the exe with Graphics::Shader::GetMemoryFootprint (0x00872820)
+void D3DDriver::D3DPixelShader::GetMemoryFootprint(int *tally)
+{
+    if (compiledCode != 0 && d3dResource != 0)
+    {
+        unsigned int local = 0;
+        d3dResource->GetFunction(0, &local);
+        reinterpret_cast<Graphics::MemoryFootprintTally *>(tally)->Add(reinterpret_cast<unsigned int>(d3dResource),
+                                                                       local);
+    }
+}

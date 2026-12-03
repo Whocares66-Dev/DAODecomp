@@ -229,7 +229,7 @@ bool Graphics::ISceneInstance::IsPhysicsSimulationEnabled()
 // FUNCTION: 0x00537E20
 void Graphics::ISceneInstance::DrawScene()
 {
-    void *node = reinterpret_cast<Stub *>(this)->GetDword_0xC0();
+    void *node = this->GetCamera();
     void *camera = Renderer::ResolveCamera(node);
     unsigned char saved = MaterialStateManager::Get()->forceSeparateAlphaBlend;
     SetState(this->unk8C);
@@ -669,7 +669,7 @@ void Graphics::ISceneInstance::RemoveObject(void *param_1, bool flag)
         {
             reinterpret_cast<ECBase::ECDynArray<void *> &>(updateObjects).RemoveValue(local);
         }
-        ((Core::Vector *)&objects)->ListRemoveValue((unsigned int *)&local);
+        objects.ListRemoveValue(reinterpret_cast<GraphicsStructures::Object *const *>(&local));
         this->OnObjectRemoved(iface);
         if (physicsManager != 0 && physicsScene != 0 &&
             (physicsScene->IsStaticPhysicsLoaded() == 0 || (iface->GetFlags() & 0x40) == 0 || iface->HasNodeOfKind(10)))

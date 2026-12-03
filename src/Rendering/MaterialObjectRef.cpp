@@ -1,6 +1,7 @@
 #include "MaterialObjectRef.h"
 #include "Graphics/Material.h" // verified class header (tools/adopt.py)
 #include "Graphics/MaterialObject.h"
+#include "Graphics/MaterialObjectInstance.h"
 
 using Graphics::MaterialObject;
 
@@ -103,12 +104,12 @@ void MaterialObjectRef::CallShaderSlot4()
 
 // From src/Rendering/0x004F27B0_MaterialObjectRef_FindSemantic.cpp
 // FUNCTION: 0x004F27B0
-void *MaterialObjectRef::FindSemantic(void *name)
+Graphics::MaterialSemantic *Graphics::MaterialObjectInstance::FindSemantic(const ECBase::ECString &name)
 {
-    MaterialObject *a = reinterpret_cast<Multithreading::SynchSafePointer<MaterialObject> *>(&inner)->Get();
+    MaterialObject *a = materialObject.Get();
     Multithreading::SynchSafePointer<Graphics::Material> *b = a->GetMaterialHandle();
     SemanticTable *c = (SemanticTable *)b->Get();
-    return c->FindSemantic(name);
+    return reinterpret_cast<Graphics::MaterialSemantic *>(c->FindSemantic(const_cast<ECBase::ECString *>(&name)));
 }
 
 // From src/Rendering/0x004F27D0_MaterialObjectRef_FindMaterialById.cpp

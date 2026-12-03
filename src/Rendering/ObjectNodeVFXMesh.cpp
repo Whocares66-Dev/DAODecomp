@@ -413,10 +413,7 @@ void GraphicsStructures::ObjectNodeMesh::GetBounds(void *sphere, void *aabb)
 void GraphicsStructures::ObjectNodeMesh::UnlockVertexBuffer()
 {
     unsigned index = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->meshIndex;
-    void *buf =
-        *(void **)((char *)((Stub *)((ObjectBlueprint *)((Stub *)owner->slot43())->GetDword_0x0())->GetMesh(index))
-                       ->GetDword_0x0() +
-                   0x2c);
+    void *buf = owner->slot43()->Get()->GetMesh(index)->Get()->deviceBuffer0;
     D3DDriver::D3DGraphicsDriverManager *mgr = D3DDriver::D3DGraphicsDriverManager::Get();
     Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
     dev->UnlockBuffer(buf);
@@ -428,11 +425,9 @@ void GraphicsStructures::ObjectNodeMesh::UnlockVertexBuffer()
 void GraphicsStructures::ObjectNodeMesh::UnlockIndexBuffer()
 {
     unsigned index = static_cast<ObjectNodeMeshBlueprint *>(blueprint)->meshIndex;
-    int v = *(int *)((char *)((Stub *)((ObjectBlueprint *)((Stub *)owner->slot43())->GetDword_0x0())->GetMesh(index))
-                         ->GetDword_0x0() +
-                     0x30);
+    void *v = owner->slot43()->Get()->GetMesh(index)->Get()->deviceBuffer1;
     D3DDriver::D3DGraphicsDriverManager *m = D3DDriver::D3DGraphicsDriverManager::Get();
-    m->GetCurrentDriver()->UnlockBuffer((void *)v);
+    m->GetCurrentDriver()->UnlockBuffer(v);
 }
 
 // From

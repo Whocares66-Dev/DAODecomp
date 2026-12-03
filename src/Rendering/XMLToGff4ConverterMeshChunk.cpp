@@ -114,7 +114,7 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
     unsigned int offset = vertexFile->AllocStructArray(tmplVertexDecl, count, 0);
     out->SetOffsetField(out->GetTemplateView().FindFieldById(0x1f59), offset);
     Gff4::FlatListRef list;
-    out->file->GetOffsetFirstRefAt(&list, offset);
+    out->file->GetOffsetFirstRefAt(static_cast<void *>(&list), offset);
     for (unsigned int i = 0; i < count; ++i)
     {
         Gff4::TemplateView view;

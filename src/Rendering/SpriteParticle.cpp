@@ -494,3 +494,8 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, 
     }
     Vector3::NormalizedPair(AsVector3(axisA), AsVector3(axisB), axisA.m128_f32, axisB.m128_f32);
 }
+
+// folded in the exe with Stub::NoOp (0x005BDCF0)
+GraphicsStructures::SpriteParticle::~SpriteParticle()
+{
+}

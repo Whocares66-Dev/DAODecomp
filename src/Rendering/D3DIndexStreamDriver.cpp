@@ -54,3 +54,15 @@ IDirect3DIndexBuffer9 *D3DDriver::D3DIndexStreamDriver::GetD3DIndexBuffer()
 {
     return indexBuffer;
 }
+
+// folded in the exe with D3DResetable::OnDeviceLost (0x0086FF60)
+void D3DDriver::D3DIndexStreamDriver::OnDeviceLost(int)
+{
+    IDirect3DIndexBuffer9 *ib = indexBuffer;
+    lost = true;
+    if (ib != 0)
+    {
+        ib->Release();
+    }
+    indexBuffer = 0;
+}

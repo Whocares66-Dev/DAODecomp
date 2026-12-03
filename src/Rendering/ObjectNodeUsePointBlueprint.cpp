@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "GraphicsStructures/ObjectNodeUsePointBlueprint.h"
+#include "GraphicsStructures/ObjectNodeSnaptoPointBlueprint.h"
 #include "GraphicsStructures/ObjectNodeUsePoint.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "GraphicsStructures/Object.h"
@@ -62,4 +63,37 @@ void *GraphicsStructures::ObjectNodeUsePoint::Create(void *where, void *owner, v
     void *p = where;
     result = new (where) GraphicsStructures::ObjectNodeUsePoint(owner, blueprint);
     return result;
+}
+
+// folded in the exe with GraphicsStructures::ObjectNodeUsePointBlueprint::GetMemoryFootprint (0x005B0590)
+void GraphicsStructures::ObjectNodeSnaptoPointBlueprint::GetMemoryFootprint(int *a, int *b)
+{
+    int &main = *a;
+    int &other = *b;
+    int baseMain, baseOther;
+    main = 0;
+    other = 0;
+    main += sizeof(ObjectNodeSnaptoPointBlueprint);
+    ObjectNodeBlueprint::GetMemoryFootprint(&baseMain, &baseOther);
+    main += baseMain;
+    other += baseOther;
+}
+
+// From src/Rendering/0x005657D0_GraphicsStructures_ExportValue_ExportValue.cpp
+// FUNCTION: 0x005657D0
+void GraphicsStructures::ExportValue::Set(float *source)
+{
+    target = source;
+    value = *source;
+}
+
+// From src/Rendering/0x00565A50_GraphicsStructures_ExportValue_ExportValue.cpp
+// FUNCTION: 0x00565A50
+void GraphicsStructures::ExportValue::Init(const float *source)
+{
+    target = (float *)source;
+    x = source[0];
+    y = source[1];
+    z = source[2];
+    w = source[3];
 }

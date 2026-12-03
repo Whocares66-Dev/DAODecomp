@@ -255,3 +255,10 @@ void GraphicsStructures::SplatObjectVertexPool::ReleaseSlot(unsigned int id)
     usedSlotCount = usedSlotCount - 1;
     slotById.entries.erase(id);
 }
+
+// folded in the exe with GraphicsStructures::ParticleVertexPool::Lock (0x005624D0)
+void GraphicsStructures::SplatObjectVertexPool::Lock()
+{
+    Graphics::GraphicsDriver *dev = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
+    lockedVertices = dev->LockBuffer(reinterpret_cast<void *>(vertexBuffer), 0, 0, 1);
+}

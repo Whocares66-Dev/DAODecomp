@@ -124,7 +124,8 @@ void D3DDriver::D3DRenderTarget::SaveToFile(const wchar_t *path, int format, Gra
     switch (format)
     {
     case 3: {
-        ECFileAccess::PNGFileAccess png(path, DAT_00AF0448, DAT_00AF0458, 2);
+        ECFileAccess::PNGFileAccess png(const_cast<ECBase::ECString *>(&static_cast<const ECBase::ECString &>(path)),
+                                        (void *)DAT_00AF0448, (void *)DAT_00AF0458, (void *)2);
         if (png.handle != INVALID_HANDLE_VALUE)
         {
             png.WriteDescriptionAndEndChunks();

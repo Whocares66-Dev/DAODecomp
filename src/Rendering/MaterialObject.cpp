@@ -809,3 +809,14 @@ bool Graphics::Material::SetDefaultSemantic(MaterialSemantic *semantic)
     defaultSemantic = semantic;
     return true;
 }
+
+// folded in the exe with 0x0042F940
+unsigned int Graphics::MaterialObject::GetSemantic()
+{
+    return semantic;
+}
+
+// folded in the exe with Stub::NoOp (0x005BDCF0)
+Graphics::TechniquePassState::~TechniquePassState()
+{
+}

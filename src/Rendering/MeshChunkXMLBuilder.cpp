@@ -279,7 +279,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::WriteVertexDeclarators(const Verte
         unsigned int offset;
     } output;
     output.offset = AllocStructList(flatRef.file, g_meshVertexDeclaratorTemplate, count);
-    flatRef.file->GetOffsetFirstRefAt(&output.list, output.offset);
+    flatRef.file->GetOffsetFirstRefAt(static_cast<void *>(&output.list), output.offset);
     for (unsigned int i = 0; i < output.list.GetCount(); ++i)
     {
         struct

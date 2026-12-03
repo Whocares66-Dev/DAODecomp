@@ -1313,3 +1313,9 @@ unsigned int D3DDriver::D3DGraphicsDriverManager::vf24()
 {
     return videoMemoryMiB;
 }
+
+// folded in the exe with Stub::ReturnTrue (0x004137C0)
+bool D3DDriver::D3DGraphicsCapabilitiesDriverManager::vf04()
+{
+    return true;
+}

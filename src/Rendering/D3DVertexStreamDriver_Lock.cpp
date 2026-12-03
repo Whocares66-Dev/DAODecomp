@@ -253,3 +253,15 @@ void D3DDriver::D3DIndexStreamDriver::CollectResourceFootprint(Graphics::MemoryF
 {
     tally->Add((unsigned int)indexBuffer, length);
 }
+
+// folded in the exe with D3DResetable::OnDeviceLost (0x0086FF60)
+void D3DDriver::D3DVertexStreamDriver::OnDeviceLost(int)
+{
+    IDirect3DVertexBuffer9 *vb = vertexBuffer;
+    lost = true;
+    if (vb != 0)
+    {
+        vb->Release();
+    }
+    vertexBuffer = 0;
+}

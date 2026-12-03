@@ -332,8 +332,9 @@ enum SamplerStateValueId
 
 // From src/Rendering/0x004F93B0_Graphics_ParseDeviceStateName.cpp
 // FUNCTION: 0x004F93B0
-int __stdcall Graphics::ParseDeviceStateName(ECBase::ECString *name)
+int Graphics::MaterialState::ParseDeviceStateName(const ECBase::ECString &nameRef)
 {
+    ECBase::ECString *name = const_cast<ECBase::ECString *>(&nameRef);
     if (*name == L"DS_ZENABLE")
         return DS_ZENABLE;
     if (*name == L"DS_FILLMODE")
@@ -439,9 +440,9 @@ int __stdcall Graphics::ParseDeviceStateName(ECBase::ECString *name)
 
 // From src/Rendering/0x004F98B0_Graphics_ParseDeviceStateValue.cpp
 // FUNCTION: 0x004F98B0
-unsigned int __stdcall Graphics::ParseDeviceStateValue(void *value)
+unsigned int Graphics::MaterialState::ParseDeviceStateValue(const ECBase::ECString &value)
 {
-    ECBase::ECString *s = (ECBase::ECString *)value;
+    ECBase::ECString *s = const_cast<ECBase::ECString *>(&value);
     if (*s == L"ZBUFFERENABLE_FALSE")
         return ZBUFFERENABLE_FALSE;
     if (*s == L"ZBUFFERENABLE_TRUE")
@@ -544,10 +545,10 @@ unsigned int __stdcall Graphics::ParseDeviceStateValue(void *value)
         return 1;
     if (*s == L"FALSE")
         return 0;
-    int result = ((ECBase::ECString *)value)->WideToLong();
+    int result = const_cast<ECBase::ECString *>(s)->WideToLong();
     if (result == 0)
     {
-        float f = ((ECBase::ECString *)value)->WideToFloat();
+        float f = const_cast<ECBase::ECString *>(s)->WideToFloat();
         if (f != 0.0f)
             return *(unsigned int *)&f;
     }
@@ -556,11 +557,12 @@ unsigned int __stdcall Graphics::ParseDeviceStateValue(void *value)
 
 // From src/Rendering/0x004F9DE0_Graphics_ParseSamplerStateName.cpp
 // FUNCTION: 0x004F9DE0
-int __stdcall Graphics::ParseSamplerStateName(void *name)
+int Graphics::MaterialState::ParseSamplerStateName(const ECBase::ECString &nameRef)
 {
+    ECBase::ECString *name = const_cast<ECBase::ECString *>(&nameRef);
     bool bVar1;
 
-    bVar1 = ((ECBase::ECString *)name)->operator==((const wchar_t *)L"SAMP_ADDRESSU");
+    bVar1 = name->operator==((const wchar_t *)L"SAMP_ADDRESSU");
     if (bVar1)
     {
         return SAMP_ADDRESSU;
@@ -624,9 +626,9 @@ int __stdcall Graphics::ParseSamplerStateName(void *name)
 
 // From src/Rendering/0x004F9F10_Graphics_ParseSamplerStateValue.cpp
 // FUNCTION: 0x004F9F10
-unsigned int __stdcall Graphics::ParseSamplerStateValue(void *value)
+unsigned int Graphics::MaterialState::ParseSamplerStateValue(const ECBase::ECString &value)
 {
-    ECBase::ECString *s = (ECBase::ECString *)value;
+    ECBase::ECString *s = const_cast<ECBase::ECString *>(&value);
     if (s->operator==((const wchar_t *)L"TEXADD_WRAP"))
         return TEXADD_WRAP;
     if (s->operator==((const wchar_t *)L"TEXADD_MIRROR"))
@@ -649,10 +651,10 @@ unsigned int __stdcall Graphics::ParseSamplerStateValue(void *value)
         return TEXFILT_PYRAMIDALQUAD;
     if (s->operator==((const wchar_t *)L"TEXFILT_GAUSSIANQUAD"))
         return TEXFILT_GAUSSIANQUAD;
-    int result = ((ECBase::ECString *)value)->WideToLong();
+    int result = s->WideToLong();
     if (result == 0)
     {
-        float f = ((ECBase::ECString *)value)->WideToFloat();
+        float f = s->WideToFloat();
         if (f != 0.0f)
             return *(unsigned int *)&f;
     }
@@ -890,3 +892,9 @@ void Graphics::MaterialState::Clone(void *into)
 }
 
 unsigned int Graphics::MaterialState::s_nextId;
+
+// folded in the exe with Graphics::MaterialBuilderTemp::SetName (0x0050C500)
+void Graphics::MaterialState::SetName(const ECBase::ECString &value)
+{
+    name = value;
+}

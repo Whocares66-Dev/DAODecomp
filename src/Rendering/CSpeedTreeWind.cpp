@@ -484,3 +484,10 @@ bool GraphicsStructures::CSpeedTreeWind::LoadWnd(void *name)
     }
     return false;
 }
+
+// folded in the exe with ClothWind::SetGustDurationRange (0x00A55D20)
+void GraphicsStructures::CSpeedTreeWind::SetFloat2_0x24(float a, float b)
+{
+    bendExponent = a;
+    leafExponent = b;
+}

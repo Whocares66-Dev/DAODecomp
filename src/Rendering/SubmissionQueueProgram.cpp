@@ -5,6 +5,7 @@
 // (tools/tu_restore.py).
 
 #include "Renderer/SubmissionQueueProgram.h"
+#include "ECBase/ECDynArray.h"
 #include "Renderer/ADAlways.h"
 #include <new>
 #include "Renderer/ADClassAffinity.h"
@@ -303,7 +304,7 @@ Renderer::SubmissionGroup *Renderer::SubmissionQueueProgram::AddGroup()
 void Renderer::SubmissionQueueProgram::Clear(bool releaseStorage)
 {
     reinterpret_cast<SubmissionQueueProgram *>(&groupsA)->DeleteGroups(releaseStorage);
-    reinterpret_cast<Core::VectorHolder *>(&groupsB)->VectorClear<unsigned>(false);
+    reinterpret_cast<ECBase::ECDynArray<unsigned> *>(&groupsB)->Clear(false);
     SetActiveList(0);
     groupCount = 0;
     BumpVersion();
@@ -314,7 +315,7 @@ void Renderer::SubmissionQueueProgram::Clear(bool releaseStorage)
 // FUNCTION: 0x0046CD50
 void Renderer::SubmissionQueueProgram::RebuildFilteredPasses()
 {
-    ((Core::VectorHolder *)&groupsB)->VectorClear<unsigned>(false);
+    reinterpret_cast<ECBase::ECDynArray<unsigned> *>(&groupsB)->Clear(false);
     unsigned count = groupsA.size();
     unsigned *p = VectorData(groupsA);
     for (unsigned i = 0; i < count; ++i)

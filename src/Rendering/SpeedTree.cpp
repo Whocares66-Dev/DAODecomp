@@ -34,7 +34,7 @@ extern float g_treeLodFactor;
 
 namespace Math
 {
-void __cdecl FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
+unsigned short *__cdecl FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
 
 }
 
@@ -142,12 +142,14 @@ static __forceinline void AssignMeshName(GraphicsStructures::Mesh *target, const
     target->name = name;
 }
 
+#include "GraphicsStructures/SpeedTreeModel.h"
+
 // FUNCTION: 0x0052BFA0
-void __stdcall SpeedTree::EnsureSptExtension(ECBase::ECString &path)
+void GraphicsStructures::SpeedTreeModel::EnsureSptExtension(ECBase::ECString *path)
 {
-    ECBase::ECString lower = path.ToLowerAscii();
+    ECBase::ECString lower = path->ToLowerAscii();
     if (lower.Find(L".spt", 0) == -1)
-        path.append(L".spt");
+        path->append(L".spt");
 }
 
 // FUNCTION: 0x0052C040

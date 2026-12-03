@@ -13,7 +13,6 @@
 #include "Renderer/FrameBufferResource.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Graphics/MaterialVertexShader.h"
-#include "Stub.h"
 #include "D3DDriver/ShaderConstantTable.h"
 #include "Graphics/MaterialArtEffectTexture.h"
 #include "D3DDriver/D3DVertexShader.h"
@@ -249,13 +248,13 @@ void Graphics::MaterialPass::VisitShaders(void *visitor)
 // FUNCTION: 0x00503BB0
 void *Graphics::MaterialPass::GetVertexShaderHandle()
 {
-    return reinterpret_cast<void *>(reinterpret_cast<Stub *>(vertexShader.Get())->GetDword_0x34());
+    return reinterpret_cast<void *>(vertexShader.Get()->GetDeviceShader());
 }
 
 // FUNCTION: 0x00503BC0
 void *Graphics::MaterialPass::GetPixelShaderHandle()
 {
-    return reinterpret_cast<void *>(reinterpret_cast<Stub *>(pixelShader.Get())->GetDword_0x34());
+    return reinterpret_cast<void *>(pixelShader.Get()->GetDeviceShader());
 }
 
 // FUNCTION: 0x00503D40
@@ -1177,8 +1176,8 @@ bool Graphics::MaterialEffectPass::Load()
 // FUNCTION: 0x00505ED0
 void Graphics::MaterialPass::Rebind()
 {
-    unk4C = reinterpret_cast<Stub *>(vertexShader.Get())->GetDword_0x34();
-    unk50 = reinterpret_cast<Stub *>(pixelShader.Get())->GetDword_0x34();
+    unk4C = reinterpret_cast<int>(vertexShader.Get()->GetDeviceShader());
+    unk50 = reinterpret_cast<int>(pixelShader.Get()->GetDeviceShader());
     ResolveParameters();
 }
 
@@ -1249,7 +1248,7 @@ bool Graphics::MaterialPass::LoadVertexShader()
                 return false;
             }
             reinterpret_cast<Multithreading::SynchSafePointer<MaterialShader> &>(vertexShader) = shader;
-            unk4C = reinterpret_cast<Stub *>(vertexShader.Get())->GetDword_0x34();
+            unk4C = reinterpret_cast<int>(vertexShader.Get()->GetDeviceShader());
             return true;
         }
     }
@@ -1274,7 +1273,7 @@ bool Graphics::MaterialPass::LoadPixelShader()
                 return false;
             }
             reinterpret_cast<Multithreading::SynchSafePointer<MaterialShader> &>(pixelShader) = shader;
-            unk50 = reinterpret_cast<Stub *>(pixelShader.Get())->GetDword_0x34();
+            unk50 = reinterpret_cast<int>(pixelShader.Get()->GetDeviceShader());
             return true;
         }
     }
@@ -1391,6 +1390,22 @@ done:
 ECBase::ECDynArray<Graphics::MaterialArtParameter *> *Graphics::MaterialPass::GetArtParameters()
 {
     return &artParameters;
+}
+
+// folded in the exe with Stub::ReturnTrue (0x004137C0)
+bool Graphics::MaterialPass::vf1C()
+{
+    return true;
+}
+
+// folded in the exe with Stub::NoOp_4 (0x00455850)
+void Graphics::MaterialPass::SetName(const void *)
+{
+}
+
+// folded in the exe with Stub::NoOp_4 (0x00455850)
+void Graphics::MaterialEffectPass::SetName(const ECBase::ECString &)
+{
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

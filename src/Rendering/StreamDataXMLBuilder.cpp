@@ -8,7 +8,7 @@ template <> std::wistream &std::wistream::get(wchar_t &ch);
 
 namespace Math
 {
-void __cdecl FloatsToHalfFloats(unsigned short *, const float *, unsigned int);
+unsigned short *__cdecl FloatsToHalfFloats(unsigned short *, const float *, unsigned int);
 }
 
 #include <stdlib.h>
@@ -1050,4 +1050,16 @@ int GraphicsStructures::StreamDataXMLBuilder::GetDataType()
 int GraphicsStructures::StreamDataXMLBuilder::GetIndexType()
 {
     return indexType;
+}
+
+// folded in the exe with Graphics::MaterialSemantic::GetTechnique (0x004F6A80)
+int GraphicsStructures::StreamDataXMLBuilder::GetElementCount()
+{
+    return elementCount;
+}
+
+// folded in the exe with GEvent::IsSignaled (0x00507270)
+bool GraphicsStructures::StreamDataXMLBuilder::IsSignaled()
+{
+    return isIndexData;
 }

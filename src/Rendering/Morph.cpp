@@ -335,7 +335,7 @@ static __forceinline unsigned AllocateList(FlatRef &ref, const unsigned &index, 
 static __forceinline FlatListRef *GetList(FlatRef &ref, FlatListRef &out, unsigned offset)
 {
     FlatFile *file = ref.file;
-    return file->GetOffsetFirstRefAt(&out, offset);
+    return static_cast<FlatListRef *>(file->GetOffsetFirstRefAt(static_cast<void *>(&out), offset));
 }
 
 static __forceinline void SetStringOffset(FlatRef &ref, void *field, const wchar_t *value)
@@ -991,7 +991,7 @@ unsigned char Morph::Write(unsigned int platformTag, void **outData, unsigned in
     unsigned int nodeOffset = root.file->AllocStructArray(templates.node, nodes.map.size(), 0);
     SetListField(root, Gff4::FieldId::MorphNodes, nodeOffset);
     Gff4::FlatListRef first;
-    root.file->GetOffsetFirstRefAt(&first, nodeOffset);
+    root.file->GetOffsetFirstRefAt(static_cast<void *>(&first), nodeOffset);
     unsigned int i = 0;
     NodeMap::Cursor cursor = nodes.First();
     while (cursor.second)

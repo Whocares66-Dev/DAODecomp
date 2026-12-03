@@ -295,8 +295,40 @@ template <> void TemplateShaderParam<Math::Vector4f>::SetValue(const void *data,
 {
     static_cast<MaterialParameterBlock *>(block)->WriteVector4Parameter(this, data);
 }
+
+// folded in the exe with Graphics::TemplateShaderParam<Math::Vector4f>::SetValue (0x0050FF70)
+template <> void TemplateShaderParam<Math::Color4f>::SetValue(const void *data, unsigned int, void *block)
+{
+    static_cast<MaterialParameterBlock *>(block)->WriteVector4Parameter(this, data);
+}
+
+// folded in the exe with Stub::ReturnTwo (0x004CCAE0)
+template <> int TemplateShaderParam<Math::Vector4f>::GetType()
+{
+    return 2;
+}
+
+// folded in the exe with Stub::ReturnFour (0x00A11120)
+template <> int TemplateShaderParam<Math::Color4f>::GetType()
+{
+    return 4;
+}
+
+// folded in the exe with Stub::ReturnFive (0x0046E640)
+template <> int TemplateShaderParam<Math::Matrix4x4f>::GetType()
+{
+    return 5;
+}
+
+// folded in the exe with 0x00A11390
+template <> void *TemplateShaderParam<float>::GetValueAddress()
+{
+    return &value;
+}
+
+// folded in the exe with 0x00A11390
+template <> void *TemplateShaderParam<Math::Color4f>::GetValueAddress()
+{
+    return &value;
+}
 } // namespace Graphics
-
-
-
-

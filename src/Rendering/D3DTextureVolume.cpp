@@ -24,22 +24,10 @@ typedef void(__stdcall *LockFace5Fn)(void *self, unsigned, unsigned, unsigned, u
 
 typedef void(__stdcall *LockFace6Fn)(void *self, unsigned, unsigned, unsigned, unsigned, unsigned);
 
-namespace D3DDriver
-{
-void *GetScratchTexture(int w, int h, unsigned format, unsigned usage);
-
-}
-
 __forceinline unsigned CubeFaceFlags(unsigned a)
 {
     return ((a & 1) ? 0x2000 : 0) | ((a & 2) ? 0x0010 : 0) | ((a & 4) ? 0x4000 : 0) | ((a & 8) ? 0x8000 : 0) |
            ((a & 0x10) ? 0x1000 : 0) | ((a & 0x20) ? 0x0800 : 0);
-}
-
-namespace D3DDriver
-{
-void *GetScratchTexture(int w, int h, unsigned format, void *device);
-
 }
 
 #include "D3DDriver/D3DTextureVolume.h"
@@ -60,14 +48,6 @@ void D3DDriver::D3DTextureVolume::BindToStage(int stage)
 }
 
 #include "D3DDriver/D3DTexture2D.h"
-
-namespace D3DDriver
-{
-void *GetScratchTexture(int width, int height, unsigned format, unsigned pool);
-
-void *GetScratchTexture(int w, int h, unsigned format, IDirect3DDevice9 *device);
-
-} // namespace D3DDriver
 
 #include "M2DA.h"
 
@@ -476,4 +456,28 @@ int D3DDriver::D3DTextureVolume::GetWidth()
 bool D3DDriver::D3DTextureCubeMap::HasDeviceTexture()
 {
     return deviceTexture ? true : false;
+}
+
+// folded in the exe with 0x00424040
+int D3DDriver::D3DTexture2D::GetWidth()
+{
+    return width;
+}
+
+// folded in the exe with 0x0052AE60
+int D3DDriver::D3DTexture2D::GetBytesPerPixel()
+{
+    return bytesPerPixel;
+}
+
+// folded in the exe with 0x00424040
+int D3DDriver::D3DTextureVolume::GetDepth()
+{
+    return depth;
+}
+
+// folded in the exe with 0x004F6A80
+IDirect3DBaseTexture9 *D3DDriver::D3DTextureVolume::GetBaseTexture()
+{
+    return d3dTexture;
 }

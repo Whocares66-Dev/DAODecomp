@@ -22,7 +22,7 @@
 
 namespace Math
 {
-void FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
+unsigned short *FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
 }
 
 namespace Graphics
@@ -529,7 +529,7 @@ struct BillboardTexCoord
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00533880
-template <> inline __declspec(noinline) bool Map<int, int>::Insert(const int &key, const int &value)
+template <> bool Map<int, int>::Insert(const int &key, const int &value)
 {
     return entries.insert(std::pair<const int, int>(key, value)).second;
 }

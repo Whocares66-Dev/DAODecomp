@@ -7,7 +7,6 @@
 #include "Resources.h"
 #include "XMLParser2/IXMLParser.h"
 #include <utility>
-#include "Stub.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsDriver.h"
 
@@ -116,7 +115,8 @@ void Graphics::MaterialStateManager::GetMemoryFootprint(int *main, int *other)
         }
         if (*p != 0)
         {
-            Graphics::IMemoryFootprint *f = (Graphics::IMemoryFootprint *)((Stub *)p)->GetDword_0x0();
+            Graphics::IMemoryFootprint *f =
+                reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialState> *>(p)->Get();
             int x;
             int y;
             f->GetMemoryFootprint(&y, &x);
@@ -301,7 +301,6 @@ void __cdecl DestroyXMLParser(IXMLParser *parser);
 } // namespace XMLParser2
 
 extern const unsigned int DAT_00AF046C;
-
 
 // FUNCTION: 0x004FC720
 Multithreading::SynchSafePointer<Graphics::MaterialState> Graphics::MaterialStateManager::Load(ECBase::ECString *name,

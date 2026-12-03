@@ -37,3 +37,14 @@ void __stdcall ModelDeleteTask::Queue(void *model)
         }
     }
 }
+
+// folded in the exe with ECResMan::DeleteSourceTask::Execute (0x00A67AD0)
+int ModelDeleteTask::Execute(float)
+{
+    if (model != 0)
+    {
+        delete static_cast<Multithreading::Task *>(model);
+    }
+    delete this;
+    return 3;
+}

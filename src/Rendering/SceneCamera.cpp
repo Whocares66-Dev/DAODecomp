@@ -249,3 +249,15 @@ Graphics::ISceneInstance *GraphicsStructures::SceneCamera::GetScene()
 {
     return this->scene;
 }
+
+// folded in the exe with 0x00A21F40
+void GraphicsStructures::SceneCamera::GetFrustumPlanes(void *planesOut)
+{
+    this->innerCamera->GetFrustumPlanes(planesOut);
+}
+
+// folded in the exe with 0x00A22060
+float GraphicsStructures::SceneCamera::GetAspectRatio()
+{
+    return this->innerCamera->GetAspectRatio();
+}

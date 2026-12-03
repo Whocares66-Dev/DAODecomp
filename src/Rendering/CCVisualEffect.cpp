@@ -22,7 +22,7 @@ VisualEffectCache g_visualEffectCache;
 #include "AnimBase.h"
 #include "FixedArray.h"
 #include "Graphics/IBaseObject.h"
-#include "Stub.h"
+bool IsLogSuppressed();
 
 extern ECBase::ECString g_emptyWString;
 
@@ -591,7 +591,7 @@ bool CCVisualEffect::LoadFromRow(const VisualEffectParams &params, Graphics::IBa
         return false;
     if (!LoadModel(name, crustTarget, crust))
         return false;
-    if (Stub::ReturnFalse())
+    if (IsLogSuppressed())
         vf70(StringChars(name));
     unsigned flagKey = row;
     VisualEffectCacheEntry *flagEntry = static_cast<VisualEffectCacheEntry *>(g_visualEffectCache.GetEntry(flagKey));

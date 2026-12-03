@@ -904,3 +904,9 @@ bool GraphicsStructures::ObjectNodeCloth::slot0F()
 {
     return 1;
 }
+
+// folded in the exe with GraphicsStructures::ObjectNodeCloth::GetWorldMatrix (0x00564980)
+float *GraphicsStructures::ObjectNodeCloth::GetModelWorldMatrix()
+{
+    return static_cast<float *>(Math::Matrix4x4f::GetIdentity());
+}

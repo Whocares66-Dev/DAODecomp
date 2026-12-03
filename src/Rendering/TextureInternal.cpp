@@ -320,7 +320,7 @@ void Graphics::TextureInternal::SetFormat(int value)
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
-bool Graphics::TextureInternal::WriteLevel(void *,int,int)
+bool Graphics::TextureInternal::WriteLevel(void *, int, int)
 {
     return 0;
 }
@@ -332,19 +332,19 @@ int Graphics::TextureInternal::GetWidth()
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_16 (0x00554620)
-bool Graphics::TextureInternal::LockTopLevel(int *,int *,int *,void * *)
+bool Graphics::TextureInternal::LockTopLevel(int *, int *, int *, void **)
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_16 (0x00554620)
-bool Graphics::TextureInternal::ReadRect(int *,void *,int,int)
+bool Graphics::TextureInternal::ReadRect(int *, void *, int, int)
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::ReturnFalse_16 (0x00554620)
-bool Graphics::TextureInternal::WriteRect(int *,void *,int,int)
+bool Graphics::TextureInternal::WriteRect(int *, void *, int, int)
 {
     return 0;
 }
@@ -359,4 +359,10 @@ bool Graphics::TextureInternal::UnlockTopLevel()
 int Graphics::TextureInternal::vf2C()
 {
     return format;
+}
+
+// folded in the exe with SmartData::Attribute::Get (0x0053CC40)
+int Graphics::TextureInternal::GetKind()
+{
+    return kind;
 }

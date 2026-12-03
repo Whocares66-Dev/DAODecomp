@@ -870,6 +870,12 @@ void *Graphics::MaterialPassStateArray::GetDword_0x0()
     return data;
 }
 
+// folded in the exe with SmartData::Attribute::Get (0x0053CC40)
+Graphics::MaterialSemantic *Graphics::MaterialObjectInstance::GetSemantic() const
+{
+    return semantic;
+}
+
 // From
 // src/Rendering/0x004F4CC0_Graphics_MaterialObjectInstance_RemoveTextureParameter.cpp
 // FUNCTION: 0x004F4CC0

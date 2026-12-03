@@ -29,7 +29,7 @@
 #include "Renderer/ShaderParameter.h"
 #include "Renderer/ShadowMaps.h"
 #include "Renderer/SubmissionQueueNULL.h"
-#include "Stub.h"
+bool IsLogSuppressed();
 #include "GraphicsStructures/VertexElement.h"
 #include "Renderer/VertexStreamList.h"
 #include "ResourceHandle.h"
@@ -392,10 +392,9 @@ void Eclipse::IGraphicsInternal::SetWindowSize(int width, int height)
 {
     field50 = width;
     field54 = height;
-    if (scene58 != 0 && reinterpret_cast<Stub *>(scene58)->GetDword_0xC0() != 0)
+    if (scene58 != 0 && scene58->GetCamera() != 0)
     {
-        Graphics::ICamera *camera =
-            static_cast<Graphics::ICamera *>(reinterpret_cast<Stub *>(scene58)->GetDword_0xC0());
+        Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene58->GetCamera());
         camera->SetViewport(0, 0, width, height);
     }
     static_cast<Console::Console *>(Console::Console::Get())->SetViewportHeight(height);
@@ -683,7 +682,7 @@ void Eclipse::IGraphicsInternal::DrawMixGui(const void *arg)
 void *Eclipse::IGraphicsInternal::CreateModelNodeFromNames(void *names, void *a2, int a3, int a4, int a5)
 {
     ECBase::ECDynArray<ECBase::ECString> *nameList = (ECBase::ECDynArray<ECBase::ECString> *)names;
-    if (Stub::ReturnFalse())
+    if (IsLogSuppressed())
     {
         ECBase::ECString combined;
         for (unsigned int i = 0; i < nameList->size(); ++i)
@@ -1619,4 +1618,10 @@ int Eclipse::IGraphicsInternal::GetFrequency()
 void Eclipse::IGraphicsInternal::SetIgnoreVoicePosition(unsigned char flag)
 {
     f_c8 = flag;
+}
+
+// folded in the exe with Stub::DeleteObject (0x00869960)
+void Eclipse::IGraphicsInternal::vf30(void *object)
+{
+    delete static_cast<Graphics::ICamera *>(object);
 }

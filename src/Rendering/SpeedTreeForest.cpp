@@ -48,7 +48,7 @@ extern float g_treeLodFactor;
 
 namespace Math
 {
-void __cdecl FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
+unsigned short *__cdecl FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
 
 }
 
@@ -75,7 +75,7 @@ Math::VectorUA4f CameraAngles(0.0f, 0.0f, 0.0f, 1.0f); // 0x00C31708
 
 namespace Math
 {
-void FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
+unsigned short *FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
 
 }
 
@@ -1455,7 +1455,7 @@ void GraphicsStructures::SpeedTreeWorld::WindProxy::SetPosition(void *pos)
 
 // From src/Core/0x0052E6D0_Quaternion_FromYawPitchRoll.cpp
 // FUNCTION: 0x0052E6D0
-Quaternion *Quaternion::FromYawPitchRoll(Quaternion *__restrict out, float x, float y, float z)
+Quaternion *SpeedTree::QuaternionFromAngles(Quaternion *out, float x, float y, float z)
 {
     static unsigned s_guard2;
     static float s_axisX2[3];
