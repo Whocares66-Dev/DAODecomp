@@ -117,7 +117,7 @@ int ContentManager::ValidatePurchase()
     bool selected = false;
     for (unsigned i = 0; i < offers.size(); ++i)
     {
-        if (offers[i]->a0D0 == field_0xDC)
+        if (SmartData::operator==(offers[i]->a0D0, field_0xDC))
         {
             selected = true;
             break;

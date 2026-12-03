@@ -266,6 +266,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     bool UnlockErfSource(ECResMan::ErfSource *erfSource);  // 0x00487840
     void UnlockPendingErfSources();                        // 0x004885D0
     void ProcessHttpResponses();                           // 0x00488CF0
+    void OnOfferBanned(void *offer);                       // 0x00455850 (Stub::NoOp_4)
     void Update();                                         // 0x004896D0
     bool DefineProfileFields(Gff4::RootedFile *file);      // 0x00489E20
     bool LoadOrCreateProfile();                            // 0x0048A030

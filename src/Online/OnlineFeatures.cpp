@@ -43,8 +43,14 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "Fesl/FeslDate.h"
 #include "Fesl/AccountInfo.h"
 #include "Fesl/NameRequest.h"
+#include "Fesl/IntrusiveList.h"
+#include "Fesl/AchievementDefinition.h"
+#include "Fesl/GameRecord.h"
+#include "Fesl/StatsReader.h"
 #include "Fesl/TelemetryManagerImpl.h"
 #include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
+#include "BuildVersion.h"
 #include "ECFileAccess/FileAccess.h"
 #include "ECFileAccess/Aliases.h"
 #include "ECResMan/ErfSource.h"
@@ -265,17 +271,11 @@ class FeslRecordTarget
 
 struct FeslRecordLocal
 {
-    FeslRecordLocal();
+    inline __declspec(noinline) FeslRecordLocal() : value(0), flag(0)
+    {
+    }
     __int64 value;
     int flag;
-};
-
-class FeslTosResponse
-{
-  public:
-    char pad0[0xC];
-    char *body;
-    unsigned char GetString(const char *name, char *out, int size);
 };
 
 class FeslAwardObject
@@ -1320,14 +1320,15 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
     {
         if (((Fesl::TxnPacket *)response)->GetStatus() == FeslSuccess)
         {
-            FeslTosResponse *volatile local_28;
-            unsigned char cVar2 = ((FeslTosResponse *)response)
-                                      ->GetString("version", local_24, (local_28 = (FeslTosResponse *)response, 0x20));
+            Fesl::TxnPacket *volatile local_28;
+            unsigned char cVar2 = static_cast<unsigned char>(static_cast<Fesl::TxnPacket *>(response)->GetString(
+                "version", reinterpret_cast<unsigned char *>(local_24),
+                (local_28 = static_cast<Fesl::TxnPacket *>(response), 0x20)));
             if (cVar2 == 0)
             {
                 local_24[0] = 0;
             }
-            char *pcVar4 = local_28->body;
+            char *pcVar4 = local_28->data;
             char *pcVar1 = pcVar4 + 1;
             char c;
             do
@@ -1337,7 +1338,7 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
             } while (c != 0);
             int len = (int)pcVar4 - (int)pcVar1;
             char *text = (char *)::operator new(len + 1);
-            local_28->GetString("tos", text, len);
+            local_28->GetString("tos", reinterpret_cast<unsigned char *>(text), len);
             text[len] = 0;
             GUI::GUILogin *login =
                 static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));
@@ -2101,7 +2102,7 @@ bool OnlineFeatures::BindDefaultProfileToAccount(ECBase::ECString *name)
             int version = 0;
             if (EngineServices::GetBuildVersion() != 0)
             {
-                version = (int)((Stub *)EngineServices::GetBuildVersion())->GetDword_0x0();
+                version = reinterpret_cast<BuildVersion *>(EngineServices::GetBuildVersion())->GetBuildNumber();
             }
             root.SetInt32(Gff4::FieldId::SaveprofileBuildNumber, &version);
             root.SetStringById(Gff4::FieldId::SaveprofileLastUsedProfile, name);
@@ -2145,7 +2146,8 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
     {
         unsigned value = 0;
         if (EngineServices::GetBuildVersion())
-            value = (unsigned)((Stub *)EngineServices::GetBuildVersion())->GetDword_0x0();
+            value = static_cast<unsigned>(
+                reinterpret_cast<BuildVersion *>(EngineServices::GetBuildVersion())->GetBuildNumber());
         profile->SetInt32(Gff4::FieldId::SaveprofileBuildNumber, &value);
         profile->SetStringById(Gff4::FieldId::SaveprofileLastUsedProfile, name);
         Gff4::BlockRef list;
@@ -2217,19 +2219,19 @@ bool OnlineFeatures::SaveProfile(Gff4::BlockRef *profile, ECBase::ECString *name
     return false;
 }
 
-namespace
-{
-
-class FeslAsyncRequest
+class FeslTextOwner
 {
   public:
-    void FUN_00433700(void *a, OnlineFeatures *self, void (OnlineFeatures::*cb)(void *, int), int b, int timeout);
+    void SetText(const char *s);
 };
+
+namespace
+{
 
 class FeslServiceRoot
 {
   public:
-    virtual FeslAsyncRequest *vf00();
+    virtual TransactorImpl *vf00();
     virtual FeslServiceRoot *vf04();
     virtual __int64 vf08();
     virtual FeslServiceRoot *vf0C();
@@ -2253,7 +2255,7 @@ class FeslServiceRoot
 class FeslTosService
 {
   public:
-    virtual FeslAsyncRequest *vf00();
+    virtual TransactorImpl *vf00();
     virtual FeslTosService *vf04();
     virtual void vf08();
     virtual void vf0C();
@@ -2328,24 +2330,6 @@ class FeslAwardCategoryHolder
     virtual void *vf0C();
 };
 
-struct FeslPersonaBuffer
-{
-    char data[0x3f];
-    char unk3F;
-    int rowIndex, unk44;
-    char unk48;
-    void *FUN_00432360(const char *, char, int, int);
-    void FUN_004323B0();
-    __forceinline FeslPersonaBuffer(const char *text)
-    {
-        FUN_00432360(text, 1, 0, 0);
-    }
-    __forceinline ~FeslPersonaBuffer()
-    {
-        FUN_004323B0();
-    }
-};
-
 class FeslPersonaManager
 {
   public:
@@ -2370,7 +2354,7 @@ class FeslPersonaManager
     virtual void vf48();
     virtual void vf4C(const char *);
     virtual void vf50(const char *, const char *, bool);
-    virtual void vf54(FeslPersonaBuffer *);
+    virtual void vf54(Fesl::NameRequest *);
     virtual void vf58(void *);
     virtual void vf5C();
     virtual void vf60(int, const char *);
@@ -2412,19 +2396,6 @@ class FeslAwardList
     virtual FeslAwardEntry *GetAt(int);
 };
 
-class FeslDefEntry
-{
-  public:
-    void FUN_00437540(const char *source);
-    char value[0x44];
-};
-
-class FeslTextOwner
-{
-  public:
-    void SetText(const char *s);
-};
-
 class FeslAchievementSink
 {
   public:
@@ -2464,15 +2435,6 @@ class FeslShutdownEngine
 struct GameRecordHalf
 {
     int w[16];
-};
-
-struct GameRecordBlob
-{
-    char pad[4];
-    GameRecordHalf lo;
-    GameRecordHalf hi;
-    int tail;
-    void FUN_004230A0(void *response);
 };
 
 static __forceinline void CopyNarrowText(char *dst, const char *src)
@@ -2532,7 +2494,8 @@ struct TelemetryString
     }
     __forceinline TelemetryString(int (*f)())
     {
-        new (reinterpret_cast<NoThrowPlace *>(storage)) ECBase::ECString((long)((Stub *)f())->GetDword_0x0(), 0);
+        new (reinterpret_cast<NoThrowPlace *>(storage))
+            ECBase::ECString((long)reinterpret_cast<BuildVersion *>(f())->GetBuildNumber(), 0);
     }
     __forceinline TelemetryString(long n, const wchar_t *fmt)
     {
@@ -2577,7 +2540,11 @@ void OnlineFeatures::RequestTermsOfService()
                 static_cast<FeslTosService *>(FUN_0041E250()->GetService0())->vf1c(p6D14, str6C20.ToNarrow().c_str());
                 static_cast<FeslTosService *>(FUN_0041E250()->GetService0())
                     ->vf00()
-                    ->FUN_00433700(p6D14, this, &OnlineFeatures::OnTermsOfServiceDownloaded, 0, 10000);
+                    ->FUN_00433700(static_cast<Fesl::TxnPacket *>(p6D14),
+                                   reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
+                                   reinterpret_cast<TransactorImpl::DefinitionCallback>(
+                                       &OnlineFeatures::OnTermsOfServiceDownloaded),
+                                   0, 10000);
             }
         }
     }
@@ -2703,7 +2670,7 @@ void OnlineFeatures::OnPersonaListFailed(int errorCode)
         dragon.append(ECBase::ECString((long)rand(), 0));
         if (dragon.size() > 0x3f)
             dragon = dragon.Left(0x3f);
-        FeslPersonaBuffer text(dragon.ToNarrow().c_str());
+        Fesl::NameRequest text(dragon.ToNarrow().c_str(), true, 0, 0);
         ((FeslPersonaManager *)FUN_0041E260())->vf54(&text);
     }
     else if (g_clientExoApp != 0)
@@ -2780,7 +2747,7 @@ void OnlineFeatures::OnPersonaListReceived(void *personaList)
         name.append(ECBase::ECString((long)rand(), 0));
         if (name.size() > 0x3f)
             name = name.Left(0x3f);
-        FeslPersonaBuffer buffer(name.ToNarrow().c_str());
+        Fesl::NameRequest buffer(name.ToNarrow().c_str(), true, 0, 0);
         ((FeslPersonaManager *)FUN_0041E260())->vf54(&buffer);
     }
 }
@@ -2837,7 +2804,7 @@ void OnlineFeatures::LoadAchievementDefinitions(void *sink)
             ECBase::ECString description;
             if (count > 0)
             {
-                FeslDefEntry *row = reinterpret_cast<FeslDefEntry *>(definitions.entries);
+                Fesl::AchievementDefinition *row = reinterpret_cast<Fesl::AchievementDefinition *>(definitions.entries);
                 do
                 {
                     if (table->GetIntByIndices(i, 0, (int *)&rowId) &&
@@ -2845,7 +2812,7 @@ void OnlineFeatures::LoadAchievementDefinitions(void *sink)
                         table->GetStringByRowId(rowId, 0x781b98a7, &description) && rowId <= 399 && name.size() < 32)
                     {
                         row->FUN_00437540(name.ToNarrow().c_str());
-                        ((FeslTextOwner *)row)->SetText(description.ToNarrow().c_str());
+                        ((::FeslTextOwner *)row)->SetText(description.ToNarrow().c_str());
                         ++okCount;
                         ++row;
                     }
@@ -3236,8 +3203,8 @@ bool OnlineFeatures::ForScript_GetOnlineStatistic(ECBase::ECString name, int fla
             static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())
                 ->vf00()
                 ->FUN_00433700(
-                    p6D0C, this,
-                    reinterpret_cast<void (OnlineFeatures::*)(void *, int)>(&OnlineFeatures::OnStatisticReceived), 0,
+                    static_cast<Fesl::TxnPacket *>(p6D0C), reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
+                    reinterpret_cast<TransactorImpl::DefinitionCallback>(&OnlineFeatures::OnStatisticReceived), 0,
                     10000);
             return true;
         }
@@ -3320,7 +3287,7 @@ unsigned char OnlineFeatures::LoadProfileFile(ECFileAccess::FileAccess *file, in
             if (ref.block)
             {
                 if (EngineServices::GetBuildVersion())
-                    ((Stub *)EngineServices::GetBuildVersion())->GetDword_0x0();
+                    reinterpret_cast<BuildVersion *>(EngineServices::GetBuildVersion())->GetBuildNumber();
                 unsigned int value = 0;
                 ref.GetRawDword(Gff4::FieldId::SaveprofileBuildNumber, &value);
                 ECBase::ECString name =
@@ -3839,11 +3806,11 @@ void __cdecl OnlineFeatures::OnGameRecordCallback(void *response, void *owner)
     {
         if (!static_cast<Fesl::TxnPacket *>(response)->HasError())
         {
-            GameRecordBlob obj;
-            obj.FUN_004230A0(response);
-            GameRecordHalf first = obj.hi;
-            GameRecordHalf second = obj.lo;
-            int value = obj.tail;
+            Fesl::GameRecord obj;
+            obj.FUN_004230A0(static_cast<Fesl::TxnPacket *>(response));
+            GameRecordHalf first = *reinterpret_cast<GameRecordHalf *>(obj.sessionId);
+            GameRecordHalf second = *reinterpret_cast<GameRecordHalf *>(obj.gameId);
+            int value = obj.state;
             self->QueueGameRecord(&first, &second, &value);
         }
     }
@@ -4707,9 +4674,11 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
         static_cast<Fesl::StatService *>(FUN_0041E250()->GetService16())->vf0C(p6D0C, &update, 1);
         if (((Fesl::TxnPacket *)p6D0C)->HasError() != 1 && ((Fesl::TxnPacket *)p6D0C)->GetStatus() == FeslSuccess)
         {
-            static_cast<Fesl::StatService *>(FUN_0041E250()->GetService16())
-                ->vf00()
-                ->FUN_00433700(p6D0C, this, &OnlineFeatures::FormatFeslResultError, 0, 10000);
+            reinterpret_cast<TransactorImpl *>(static_cast<Fesl::StatService *>(FUN_0041E250()->GetService16())->vf00())
+                ->FUN_00433700(
+                    static_cast<Fesl::TxnPacket *>(p6D0C), reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
+                    reinterpret_cast<TransactorImpl::DefinitionCallback>(&OnlineFeatures::FormatFeslResultError), 0,
+                    10000);
             return true;
         }
         GetFeslErrorText((int)((Fesl::TxnPacket *)p6D0C)->GetStatus(), 0, 0);
@@ -4718,24 +4687,6 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
 }
 
 // From src/Online/0x0047FA60_OnlineFeatures_OnStatisticReceived.cpp
-struct FeslStatData
-{
-    char name[64];
-    float value;
-    char text[256];
-};
-
-class FeslStatIter
-{
-  public:
-    FeslStatIter *FUN_004233C0(void *result);
-    unsigned char FUN_004288E0(FeslStatData &data);
-
-    void *field;
-    int value;
-    int unk8;
-};
-
 // FUNCTION: 0x0047FA60
 void OnlineFeatures::OnStatisticReceived(void *result, void *userData)
 {
@@ -4743,16 +4694,19 @@ void OnlineFeatures::OnStatisticReceived(void *result, void *userData)
     if (!statResult->HasError())
     {
         ECBase::ECString error = GetFeslErrorText(statResult->GetStatus(), 0, 0);
-        FeslStatIter iterator;
-        iterator.FUN_004233C0(result);
+        Fesl::StatsReader iterator;
+        iterator.FUN_004233C0(statResult);
 
-        FeslStatData data;
+        Fesl::StatsReader::Stat data;
         data.value = 0.0f;
-        data.name[0] = 0;
+        data.key[0] = 0;
         data.text[0] = 0;
-        while (iterator.FUN_004288E0(data))
+        typedef unsigned char (Fesl::StatsReader::*ReadNextStatFn)(Fesl::StatsReader::Stat *);
+        const ReadNextStatFn readNext = reinterpret_cast<ReadNextStatFn>(
+            static_cast<void (Fesl::StatsReader::*)(Fesl::StatsReader::Stat *)>(&Fesl::StatsReader::FUN_004288E0));
+        while ((iterator.*readNext)(&data))
         {
-            ECBase::ECString name(data.name);
+            ECBase::ECString name(data.key);
             ECBase::ECString text(data.text);
             ECBase::ECString line;
             ECBase::ECString::Format(&line, L"Stat Name (%s), Stat Value (%f), Stat Text(%s)\n", name.c_str(),
@@ -4997,8 +4951,14 @@ using ECBase::ECString;
 
 extern CClientOptions *g_ClientOptions;
 extern unsigned char g_enablePlasmaLogging;
-void *__cdecl FUN_00A084C0(unsigned, const char *, int);
-void __cdecl FUN_00A084D0(void *, int);
+namespace OC3Ent
+{
+namespace Face
+{
+void *__cdecl FUN_00A084C0(unsigned int size);
+void __cdecl FUN_00A084D0(void *p, size_t size);
+} // namespace Face
+} // namespace OC3Ent
 void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
 void FUN_0042C2D0();
 int FUN_0042ECA0(int, int, int, int, int);
@@ -5055,7 +5015,8 @@ bool OnlineFeatures::Initialize(void *locale)
     AddNamedMember(L"AccountName", &accountName);
     AddNamedMember(L"HasLoggedIn", &hasLoggedIn);
 
-    FUN_0042C040(FUN_00A084C0, FUN_00A084D0);
+    FUN_0042C040(reinterpret_cast<Fesl::Allocator::AllocFn>(&OC3Ent::Face::FUN_00A084C0),
+                 reinterpret_cast<Fesl::Allocator::FreeFn>(&OC3Ent::Face::FUN_00A084D0));
     FUN_0042C2D0();
     Fesl::Debug::GetInstance()->SetFlushCallback(IgnoreFlush);
     Fesl::Debug::GetInstance()->SetOutputCallback(0, OnlineDebugOutput);
@@ -5343,6 +5304,10 @@ void OnlineFeatures::vf50()
 }
 
 void OnlineFeatures::vf54(int)
+{
+}
+
+__declspec(noinline) void OnlineFeatures::OnOfferBanned(void *)
 {
 }
 

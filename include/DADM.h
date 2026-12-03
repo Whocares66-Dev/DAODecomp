@@ -50,7 +50,6 @@ class DADM
         void WriteWChars(void *src, unsigned int count);
         bool Allocate(unsigned int size);
         PacketBuffer *Append(void *data, unsigned int length);
-        ECBase::PoolString *ReadWString(ECBase::PoolString *out);
         ECBase::ECString ReadWString();
         void WriteWString(const ECBase::PoolString &str);
         void *data;

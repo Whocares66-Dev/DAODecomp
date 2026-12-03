@@ -54,6 +54,10 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
         else if (refs.structList.block)
             count = refs.structList.GetListCount();
 
+        typedef Gff4::Handle *(Gff4::BlockRef::*ResolveStructOutFn)(Gff4::Handle *);
+        const ResolveStructOutFn resolveStruct = reinterpret_cast<ResolveStructOutFn>(
+            static_cast<Gff4::Handle (Gff4::BlockRef::*)()>(&Gff4::BlockRef::ResolveStruct));
+
         for (unsigned int i = 0; i < count; ++i)
         {
             Gff4::Handle *handle;
@@ -62,7 +66,7 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
                 refs.genericList.GetGenericListElement(&refs.element, i);
                 if (!refs.element.block)
                     continue;
-                handle = reinterpret_cast<Gff4::BlockRef *>(&refs.element)->ResolveStruct(&refs.resolved);
+                handle = (reinterpret_cast<Gff4::BlockRef *>(&refs.element)->*resolveStruct)(&refs.resolved);
                 refs.area.offset = handle->typeWord;
             }
             else if (refs.structList.block)
@@ -80,7 +84,8 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
             if (block)
             {
                 refs.defaultName = 0;
-                const wchar_t *savedName = refs.area.GetWideStringPointer(areaNameField, refs.defaultName);
+                const wchar_t *savedName =
+                    static_cast<const wchar_t *>(refs.area.GetWideStringPointer(areaNameField, &refs.defaultName));
                 if (const_cast<ECBase::ECString &>(areaName) == savedName)
                 {
                     if (create)
@@ -112,7 +117,7 @@ Gff4::BlockRef SaveGame::GetAreaStruct(const ECBase::ECString &areaName, bool cr
                     goto missing;
                 reinterpret_cast<Gff4::BlockRef *>(&refs.created)
                     ->NewStructBlock(reinterpret_cast<unsigned int>(s_areaTemplate));
-                handle = reinterpret_cast<Gff4::BlockRef *>(&refs.created)->ResolveStruct(&refs.result);
+                handle = (reinterpret_cast<Gff4::BlockRef *>(&refs.created)->*resolveStruct)(&refs.result);
                 typeWord = handle->typeWord;
             }
             else if (refs.structList.block)

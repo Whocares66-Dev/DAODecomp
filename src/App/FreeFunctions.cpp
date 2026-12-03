@@ -59,16 +59,10 @@ template <> void Core::ListQueue<void *>::ExecuteAndDeleteAll()
 #include "BuildVersion.h"         // verified class header (tools/adopt.py)
 #include "RandomGenerator.h"      // verified class header (tools/adopt.py)
 
-void NoOp();
-
-namespace Multithreading
-{
-}
-
 // FUNCTION: 0x004C0050
 EngineServices::EngineServices()
 {
-    NoOp();
+    EngineServices::InitHooks();
     unkE4 = 0;
     log = new ECLog();
     buildVersion = new BuildVersion();
@@ -100,20 +94,51 @@ template <> int ECBase::ECDynArray<std::pair<int, int> >::IndexOf(const std::pai
 // tools/daocheck.py <this file>
 
 #include "Console/Console.h"
-#include "Stub.h"
-
-struct ConsoleFont
-{
-    int unk0;
-    Stub *unk4;
-};
+#include "GraphicsStructures/Font.h"
+#include "CGameObjectArray.h"
+#include "World.h"
+#include "GraphicsDriver.h"
+#include "EclipseGame.h"
 
 // FUNCTION: 0x00840D40
 int Console::Console::GetLineHeight()
 {
     if (font != 0)
     {
-        return ((ConsoleFont *)font)->unk4->GetDword_0x848();
+        return static_cast<GraphicsStructures::Font *>(font)->GetGlyphBatch()->GetLineHeight();
     }
     return 0;
+}
+
+__declspec(noinline) CGameObjectArray::CGameObjectArray()
+{
+}
+
+__declspec(noinline) CGameObjectArray::~CGameObjectArray()
+{
+}
+
+__declspec(noinline) World::World()
+{
+}
+
+__declspec(noinline) World::~World()
+{
+}
+
+__declspec(noinline) GraphicsDriver::GraphicsDriver()
+{
+}
+
+__declspec(noinline) GraphicsDriver::~GraphicsDriver()
+{
+}
+
+__declspec(noinline) void EclipseGame::InitDebugHooks()
+{
+}
+
+__declspec(noinline) int BuildVersion::GetBuildNumber() const
+{
+    return buildNumber;
 }

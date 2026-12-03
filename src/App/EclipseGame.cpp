@@ -31,6 +31,7 @@
 #include "Graphics.h"
 #include "GraphicsStructures/SceneCamera.h"
 #include "InputMapper.h"
+#include "Language.h"
 #include "ModuleResourceManager.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
@@ -97,7 +98,19 @@ namespace ECFileAccess
 {
 bool __cdecl CreateDirectory(const ECBase::ECString &path, bool recursive);
 bool __cdecl FindAllFiles(const ECBase::ECString *path, ECBase::ECList<DirectoryEntry> *files, bool sort);
+bool __stdcall FindLanguageEntry(const ECBase::ECString *path, void *unused, ECBase::ECString *wanted,
+                                 ECBase::ECDynArray<ECBase::ECString> *fallbacks, ECBase::ECString *out);
 } // namespace ECFileAccess
+
+template <class MemFn, class FreeFn> static __forceinline MemFn AsEclipseGameMethod(FreeFn fn)
+{
+    union {
+        FreeFn f;
+        MemFn m;
+    } u;
+    u.f = fn;
+    return u.m;
+}
 
 void FUN_0042EBD0();
 
@@ -1068,7 +1081,7 @@ EclipseGame::EclipseGame(Eclipse::PlatformWin32 *platform)
 {
     reinterpret_cast<bool(__fastcall *)(EclipseGame *)>(
         static_cast<bool(__cdecl *)()>(&EngineServices::CreateServices))(this);
-    reinterpret_cast<Stub *>(this)->NoOp();
+    InitDebugHooks();
     tickCount = GetTickCount();
     Eclipse::CreateGraphics();
     CClientExoApp::CreateInstance();
@@ -1353,8 +1366,12 @@ void EclipseGame::SetUpFileAliases()
         }
     }
 
-    ECBase::ECString installedCode = ReadInstalledCode();
-    ECBase::ECString localeName = CodeToLocaleName(installedCode);
+    typedef bool (EclipseGame::*FindLanguageEntryMemFn)(const ECBase::ECString &, const ECBase::ECString &,
+                                                        ECBase::ECString &, ECBase::ECDynArray<ECBase::ECString> &,
+                                                        ECBase::ECString &);
+
+    ECBase::ECString installedCode = reinterpret_cast<Language *>(this)->ReadInstalledCode();
+    ECBase::ECString localeName = reinterpret_cast<Language *>(this)->CodeToLocaleName(installedCode);
 
     bool bothEmpty = false;
     if (*g_ClientOptions->attr118.GetValueAddress() == L"" && *g_ClientOptions->attr140.GetValueAddress() == L"")
@@ -1374,7 +1391,8 @@ void EclipseGame::SetUpFileAliases()
             voFallbacks.push_back(localeName);
         }
         voFallbacks.push_back(L"en-us");
-        if (!FindLanguageEntry(voDir, L"VO Language", wantedVo, voFallbacks, voLang))
+        if (!(this->*AsEclipseGameMethod<FindLanguageEntryMemFn>(&ECFileAccess::FindLanguageEntry))(
+                voDir, L"VO Language", wantedVo, voFallbacks, voLang))
         {
             if (voLang.size() != 0)
             {
@@ -1404,7 +1422,8 @@ void EclipseGame::SetUpFileAliases()
         tlkFallbacks.push_back((L"core_" + localeName) + L".tlk");
     }
     tlkFallbacks.push_back(L"core_en-us.tlk");
-    if (!FindLanguageEntry(tlkDir, L"Locale Language (Talk Tables)", wantedTlk, tlkFallbacks, foundTlk))
+    if (!(this->*AsEclipseGameMethod<FindLanguageEntryMemFn>(&ECFileAccess::FindLanguageEntry))(
+            tlkDir, L"Locale Language (Talk Tables)", wantedTlk, tlkFallbacks, foundTlk))
     {
         if (foundTlk.size() != 0)
         {

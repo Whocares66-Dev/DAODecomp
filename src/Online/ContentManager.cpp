@@ -69,7 +69,7 @@ static __forceinline AddInRecord *getRecord(ECBase::ECDynArray<AddInRecord> *mgr
 
 namespace Online
 {
-void __cdecl ParseReleaseDate(ECBase::ECString *dateText);
+void __cdecl ParseReleaseDate(ECBase::ECString &dateText);
 }
 
 // From src/Online/0x004A9550_ContentManager_SetWalletBalance.cpp
@@ -244,7 +244,7 @@ bool ContentManager::FillDownloadingContentFromOffer(void *contentIdArg, void *c
                         *(unsigned char *)&content->offerInfoLoaded = 1;
                         *content->a68.GetValueAddress() |= 1;
                         content->a68.NotifyObservers();
-                        Online::ParseReleaseDate(content->a1c8.GetValueAddress());
+                        Online::ParseReleaseDate(*content->a1c8.GetValueAddress());
                         result = true;
                     }
                     break;
@@ -516,8 +516,7 @@ void ContentManager::UpdateOfferList()
 
     if (EclipseGame::Get() != 0 && EclipseGame::Get()->GetOnlineFeatures()->offerMgr != 0)
     {
-        ECBase::ECDynArray<AddInItem> *items =
-            (ECBase::ECDynArray<AddInItem> *)((Stub *)EclipseGame::Get()->GetOnlineFeatures()->offerMgr)->ReturnThis();
+        ECBase::ECDynArray<AddInItem> *items = EclipseGame::Get()->GetOnlineFeatures()->offerMgr->GetAddInItems();
         if (items != 0)
         {
             for (unsigned int i = 0; i < items->GetCount(); ++i)

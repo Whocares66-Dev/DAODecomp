@@ -1,11 +1,13 @@
 #pragma once
-// Language: free functions (no this, no vftable, no RTTI), stdcall, returning
-// an ECString through a hidden pointer; signatures from the matched definitions
-// (src/*/0x00402270, 0x00402390).
+// Language: language helpers called with this in ecx from
+// EclipseGame::SetUpFileAliases (0x0040F000), returning an ECString through
+// the hidden pointer; signatures from the matched definitions
+// (src/App/Language.cpp: 0x00402270, 0x00402390).
 #include "ECBase/ECString.h"
 
-namespace Language
+class Language
 {
-ECBase::ECString __stdcall ReadInstalledCode();                                    // 0x00402270
-ECBase::ECString __stdcall CodeToLocaleName(const ECBase::ECString &languageCode); // 0x00402390
-} // namespace Language
+  public:
+    ECBase::ECString ReadInstalledCode();                                    // 0x00402270
+    ECBase::ECString CodeToLocaleName(const ECBase::ECString &languageCode); // 0x00402390
+};

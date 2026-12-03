@@ -3,7 +3,7 @@
 using ECBase::ECString;
 
 // FUNCTION: 0x00402270
-ECBase::ECString __stdcall Language::ReadInstalledCode()
+ECBase::ECString Language::ReadInstalledCode()
 {
     ECBase::ECString result;
     HKEY key;
@@ -23,7 +23,7 @@ ECBase::ECString __stdcall Language::ReadInstalledCode()
 }
 
 // FUNCTION: 0x00402390
-ECString __stdcall Language::CodeToLocaleName(const ECString &languageCode)
+ECString Language::CodeToLocaleName(const ECString &languageCode)
 {
     ECString result;
     ECString &code = const_cast<ECString &>(languageCode);

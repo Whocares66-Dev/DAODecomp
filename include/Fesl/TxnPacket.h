@@ -4,6 +4,7 @@
 #include <stddef.h>
 
 class TransactorImpl;
+class OnlineFeatures;
 
 namespace Fesl
 {
@@ -138,6 +139,7 @@ class TxnPacket
 
   private:
     friend class ::TransactorImpl;  // 0x00430D70 fills a reply packet's fields directly
+    friend class ::OnlineFeatures;  // 0x00478AE0 measures `data` directly (the accessor schedules differently)
     friend class ConnectionState10; // 0x00434530 measures `data` directly (the accessor schedules differently)
     friend unsigned char FUN_004208C0(FeslAriesPacket *out,
                                       TxnPacket *source); // 0x004208C0

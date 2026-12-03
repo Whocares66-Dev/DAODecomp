@@ -18,10 +18,8 @@ class Mutex;
 class EngineServices
 {
   public:
-    static bool CreateServices(); // 0x00401F40
-    // 0x00401F40 as EclipseGame's constructor 0x0040DCB0 calls it: ecx = the game
-    // (0x0040DF29 mov ecx,esi), no stack arguments; the body ignores ecx
-    static bool __fastcall CreateServices(class EclipseGame *game);
+    static bool CreateServices();      // 0x00401F40
+    static void InitHooks();           // 0x005BDCF0 (folded no-op)
     EngineServices();                  // 0x004C0050
     static void *Get();                // 0x004BFFC0
     static int GetBuildVersion();      // 0x004BFFA0
@@ -31,7 +29,7 @@ class EngineServices
     static void *GetRandomGenerator(); // 0x004C0030
     void InitPerformanceFrequency();   // 0x004BFF10
     void LaunchProcess(const ECBase::ECString &app, const ECBase::ECString &cmd, bool postQuit); // 0x004C0260
-    ~EngineServices();                                  // 0x004C01A0
+    ~EngineServices();                                                                           // 0x004C01A0
 
     BuildVersion *buildVersion;              // +0x0
     ECLog *log;                              // +0x4
@@ -44,8 +42,9 @@ class EngineServices
     bool unkE4;                              // +0xE4
 
   private:
-    BuildVersion *GetBuildVersionInstance() const; // 0x004621C0, folded getter at +0x0
-    ECLog *GetLogInstance() const;                 // 0x00A222A0, folded getter at +0x4
+    BuildVersion *GetBuildVersionInstance() const;       // 0x004621C0, folded getter at +0x0
+    ECLog *GetLogInstance() const;                       // 0x00A222A0, folded getter at +0x4
+    RandomGenerator *GetRandomGeneratorInstance() const; // 0x007B51E0, folded getter at +0x8
 };
 typedef char EngineServices_off_buildVersion[offsetof(EngineServices, buildVersion) == 0x0 ? 1 : -1];
 typedef char EngineServices_off_log[offsetof(EngineServices, log) == 0x4 ? 1 : -1];

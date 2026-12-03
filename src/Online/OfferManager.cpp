@@ -84,41 +84,37 @@ void __stdcall ShowDialogBoxOk(unsigned int stringId);
 bool OfferManager::AddOfferSource(const ECBase::ECString *a, const ECBase::ECString *b, int priority,
                                   bool withSubfolders)
 {
+    typedef char (ECResMan::ResMan::*AddSourceCharFn)(ECBase::ECString *, unsigned, void *, void *,
+                                                      ECResMan::ResourceSource **volatile, void *, void *);
+    const AddSourceCharFn addSource = reinterpret_cast<AddSourceCharFn>(
+        static_cast<bool (ECResMan::ResMan::*)(ECBase::ECString *, unsigned, void *, void *,
+                                               ECResMan::ResourceSource **volatile, void *, void *)>(
+            &ECResMan::ResMan::AddSource));
     bool result = false;
     if (withSubfolders)
     {
-        bool ok = ECResMan::Manager()->AddSource(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), true, priority, 0,
-                                                 0, 0, 0) != 0;
-        if (ok)
+        if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), 1,
+                                              reinterpret_cast<void *>(priority), 0, 0, 0, 0) != 0)
         {
             result = true;
         }
-        else
+        else if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), 1,
+                                                   reinterpret_cast<void *>(priority), 0, 0, 0, 0) != 0)
         {
-            ok = ECResMan::Manager()->AddSource(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), true, priority,
-                                                0, 0, 0, 0) != 0;
-            if (ok)
-            {
-                result = true;
-            }
+            result = true;
         }
     }
     else
     {
-        bool ok = ECResMan::Manager()->AddSource(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), false, priority, 0,
-                                                 0, 0, 0) != 0;
-        if (ok)
+        if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), 0,
+                                              reinterpret_cast<void *>(priority), 0, 0, 0, 0) != 0)
         {
             result = true;
         }
-        else
+        else if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), 0,
+                                                   reinterpret_cast<void *>(priority), 0, 0, 0, 0) != 0)
         {
-            ok = ECResMan::Manager()->AddSource(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), false,
-                                                priority, 0, 0, 0, 0) != 0;
-            if (ok)
-            {
-                result = true;
-            }
+            result = true;
         }
     }
     return result;
@@ -772,7 +768,7 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
                         {
                             if (EclipseGame::Get())
                                 // The linker folded the banned-offer callback into Stub::NoOp_4.
-                                reinterpret_cast<Stub *>(EclipseGame::Get()->GetOnlineFeatures())->NoOp_4(&offer);
+                                EclipseGame::Get()->GetOnlineFeatures()->OnOfferBanned(&offer);
                             item = item->NextSiblingElement("microContent");
                             changed = true;
                             continue;
@@ -1435,3 +1431,8 @@ done:
 
 // FUNCTION: 0x00497B70 std::vector<Offer>::size
 template std::vector<Offer>::size_type std::vector<Offer>::size() const;
+
+__declspec(noinline) ECBase::ECDynArray<AddInItem> *OfferManager::GetAddInItems()
+{
+    return &addIns0;
+}

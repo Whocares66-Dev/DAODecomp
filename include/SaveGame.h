@@ -71,10 +71,8 @@ class SaveGame
     void *GetCampaignResource(void *outString);        // 0x006453E0
     void GetCampaignStruct(void *outHandle);           // 0x00642EF0
     void GetGameStateStruct(void *outHandle);          // 0x00643040
-    Gff4::BlockRef GetGameStateStruct();               // 0x00643040
     void GetMetaRootStruct(void *outHandle);           // 0x00643120
     void GetPartyListStruct(void *outHandle);          // 0x00642F60
-    Gff4::BlockRef GetPartyListStruct();               // 0x00642F60
     void GetPlayerCharStruct(void *outHandle);         // 0x00642FD0
     Gff4::BlockRef GetPlayerCharCharStruct();          // 0x00643420
     Gff4::BlockRef GetRootStruct();                    // 0x00643180

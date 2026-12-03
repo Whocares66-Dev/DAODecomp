@@ -107,6 +107,10 @@ class PopupStorage
 // FUNCTION: 0x00479760 ATL::CW2AEX<128>::CW2AEX
 template __declspec(noinline) ATL::CW2AEX<128>::CW2AEX(const wchar_t *);
 
+#include "ServiceHubImpl.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/DomainPartition.h"
+
 class VObj
 {
   public:
@@ -121,29 +125,12 @@ class VObj
     virtual void *vf20();
     virtual void *vf24();
     virtual void *vf28();
-    virtual void *vf2C();
-    virtual void *vf30();
-    virtual void *vf34();
-    virtual void *vf38();
-    virtual void *vf3C();
-    virtual void *vf40();
-    virtual void *vf44();
-    virtual void *vf48();
-    virtual void *vf4C();
-    virtual void *vf50();
-    virtual void *vf54();
-    virtual void *vf58();
-    virtual void *vf5C();
-    virtual void *vf60();
-    virtual void *vf64();
-    virtual void *vf68();
-    void FUN_0041E010(void *buf);
 };
 
 #define AS(p) ((VObj *)(p))
 
-VObj *FUN_0041E250();
-VObj *FUN_0041E260();
+ServiceHubImpl *FUN_0041E250();
+Fesl::ConnectionManagerImpl *FUN_0041E260();
 namespace DirtySDK
 {
 struct LockerApiRef;
@@ -163,8 +150,8 @@ bool LockerManager::Connect()
     {
         return false;
     }
-    if (!(wname4.size() != 0 && wname4.size() <= 0x100 && FUN_0041E250() != 0 && FUN_0041E250()->vf48() != 0 &&
-          AS(FUN_0041E250()->vf48())->vf28() != 0 && FUN_0041E250()->vf54() != 0))
+    if (!(wname4.size() != 0 && wname4.size() <= 0x100 && FUN_0041E250() != 0 && FUN_0041E250()->GetManager5() != 0 &&
+          AS(FUN_0041E250()->GetManager5())->vf28() != 0 && FUN_0041E250()->vf54() != 0))
     {
         GUI::DragonAgeGUISystem *gs = (GUI::DragonAgeGUISystem *)g_clientExoApp->guiSystem;
         if (gs != 0)
@@ -180,9 +167,9 @@ bool LockerManager::Connect()
         }
         return false;
     }
-    char *name = (char *)AS(AS(FUN_0041E250()->vf48())->vf28())->vf04();
-    AS(FUN_0041E250()->vf54())->FUN_0041E010(buf);
-    strncpy(host64, (char *)AS(FUN_0041E260()->vf68()), 0x80);
+    char *name = (char *)AS(AS(FUN_0041E250()->GetManager5())->vf28())->vf04();
+    reinterpret_cast<Fesl::DomainPartition *>(FUN_0041E250()->vf54())->FUN_0041E010(buf);
+    strncpy(host64, FUN_0041E260()->vf26(), 0x80);
     strncpy(name24, name, 0x40);
     void *pv;
     if (wname4.capacity() >= 8)

@@ -19,21 +19,10 @@ LockerDownloadRequest::~LockerDownloadRequest()
 
 // From src/Online/0x004914C0_LockerManager_AcquireLockerUrl.cpp
 #include "ECBase/ECString.h"
-class IC;
-class IB;
-class IA;
-
-#include "Stub.h"
+#include "ServiceHubImpl.h"
+#include "Fesl/FeslUnknown_00421E00.h"
 
 void OnlineDebugOutput(int, const char *);
-
-class DownloadResultText
-{
-  public:
-    int unk0;
-    char text[256];
-    DownloadResultText *FUN_00421E00(Fesl::TxnPacket *d);
-};
 
 #include "EclipseGame.h"
 #include "OnlineFeatures.h"
@@ -62,26 +51,19 @@ class IB
     virtual void vf2C(Fesl::TxnPacket *d);
 };
 
-class IA
-{
-  public:
-    virtual void vf00();
-    virtual IB *vf04();
-};
-
-IA *FUN_0041E250();
+ServiceHubImpl *FUN_0041E250();
 
 // FUNCTION: 0x004914C0
 bool LockerManager::AcquireLockerUrl()
 {
     if (FUN_0041E250() != 0)
     {
-        if (FUN_0041E250()->vf04() != 0)
+        if (FUN_0041E250()->GetService0() != 0)
         {
-            if (FUN_0041E250()->vf04()->vf00() != 0)
+            if (static_cast<IB *>(FUN_0041E250()->GetService0())->vf00() != 0)
             {
-                FUN_0041E250()->vf04()->vf2C(download2924);
-                IC *u = FUN_0041E250()->vf04()->vf00();
+                static_cast<IB *>(FUN_0041E250()->GetService0())->vf2C(download2924);
+                IC *u = static_cast<IB *>(FUN_0041E250()->GetService0())->vf00();
                 u->vf04(download2924, download2928, 10000);
                 if (download2928->HasError() == 1 || download2928->GetStatus() != 0)
                 {
@@ -91,9 +73,9 @@ bool LockerManager::AcquireLockerUrl()
                 }
                 else
                 {
-                    DownloadResultText buf;
+                    Fesl::TagBufferReader buf;
                     buf.FUN_00421E00(download2928);
-                    wname4 = buf.text;
+                    wname4 = buf.GetValue();
                     return true;
                 }
             }

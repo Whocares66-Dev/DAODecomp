@@ -142,10 +142,7 @@ static __forceinline void StopPauseDucking(const ECBase::ECString &path)
     SoundManager::Get()->StopByPath(&const_cast<ECBase::ECString &>(path));
 }
 
-namespace Messages
-{
-bool Send(void *param_1, void *param_2);
-}
+#include "MessageRegistry.h"
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -372,11 +369,9 @@ Math::Vector4f CClientExoApp::GetCameraPosition()
 // FUNCTION: 0x005D5290
 int CClientExoApp::UnloadModuleResources()
 {
-    Stub *s = (Stub *)(this->graphicsDriver);
-    if (s != 0)
+    if (this->graphicsDriver != 0)
     {
-        s->NoOp();
-        ::operator delete(s);
+        delete this->graphicsDriver;
         this->graphicsDriver = 0;
     }
     CProjectileManager *pm = this->projectileManager;
@@ -1178,9 +1173,7 @@ void CClientExoApp::ShutdownGame()
     }
     if (objectArray != 0)
     {
-        Stub *s = (Stub *)objectArray;
-        s->NoOp();
-        ::operator delete(s);
+        delete objectArray;
         objectArray = 0;
     }
     if (clientVirtualMachineCommands != 0)
@@ -1211,9 +1204,7 @@ void CClientExoApp::ShutdownGame()
     }
     if (world != 0)
     {
-        Stub *s = (Stub *)world;
-        s->NoOp();
-        ::operator delete(s);
+        delete world;
         world = 0;
     }
     Pathfinding::World::DestroyInstance();
@@ -1278,9 +1269,7 @@ void CClientExoApp::ShutdownGame()
         screenFade->Release();
         if (screenFade != 0)
         {
-            Stub *s = (Stub *)screenFade;
-            s->NoOp();
-            ::operator delete(s);
+            delete screenFade;
         }
         screenFade = 0;
     }
@@ -2334,14 +2323,16 @@ ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, E
                     if (titleId != 0)
                     {
                         display = ((image.*getRoot)().*
-                                   reinterpret_cast<ReadWStringByIdValFn>(&Gff4::StructReader::ReadWStringById))(
-                            titleId, ECBase::ECString());
+                                   reinterpret_cast<ReadWStringByIdValFn>(
+                                       static_cast<void *(Gff4::StructReader::*)(void *, unsigned int, void *)>(
+                                           &Gff4::StructReader::ReadWStringById)))(titleId, ECBase::ECString());
                     }
                     if (descId != 0)
                     {
-                        description =
-                            ((image.*getRoot)().*reinterpret_cast<ReadWStringByIdValFn>(
-                                                     &Gff4::StructReader::ReadWStringById))(descId, ECBase::ECString());
+                        description = ((image.*getRoot)().*
+                                       reinterpret_cast<ReadWStringByIdValFn>(
+                                           static_cast<void *(Gff4::StructReader::*)(void *, unsigned int, void *)>(
+                                               &Gff4::StructReader::ReadWStringById)))(descId, ECBase::ECString());
                     }
                     if (display.empty())
                     {

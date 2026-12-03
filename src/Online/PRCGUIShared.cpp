@@ -32,7 +32,7 @@ Messages::ClassInfo PRCGUIShared::s_classInfo = {-1, 0};
 
 extern CClientExoApp *g_clientExoApp;
 
-void __fastcall OpenWebPage(OnlineFeatures *features, ECBase::ECString url);
+bool __stdcall OpenWebPage(ECBase::ECString url);
 
 namespace GUI
 {
@@ -166,7 +166,8 @@ bool PRCGUIShared::HandleMessage_OpenTechnicalHelpMessage(const OpenTechnicalHel
         if (EclipseGame::Get() != 0)
         {
             ECBase::ECString url(*LocString(0x6150a).GetText());
-            OpenWebPage(EclipseGame::Get()->GetOnlineFeatures(), url);
+            reinterpret_cast<void(__fastcall *)(OnlineFeatures *, ECBase::ECString)>(&OpenWebPage)(
+                EclipseGame::Get()->GetOnlineFeatures(), url);
             IGUISystem *guiSystem = g_clientExoApp->guiSystem;
             if (guiSystem != 0)
             {

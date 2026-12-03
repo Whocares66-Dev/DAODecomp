@@ -13,6 +13,7 @@ class ScreenFade
     void CreateEffects();           // 0x0064C630
     void Release();                 // 0x0064C540
     ScreenFade();                   // 0x0064C3F0
+    ~ScreenFade();                  // 0x005BDCF0 (folded destructor)
     void SetBlurState(int mode);    // 0x0064C420
     void SetColorFade(float value); // 0x0064C5A0
 

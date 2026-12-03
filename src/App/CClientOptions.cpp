@@ -681,7 +681,7 @@ void CClientOptions::SaveToDragonAgeIni()
         SaveGroupToIni(group, &ini);
     }
     // The debug-options save hook is folded into the release-build no-op.
-    reinterpret_cast<Stub &>(debugOptions).NoOp();
+    debugOptions.SaveToDragonAgeIni();
 }
 
 // FUNCTION: 0x005E6360

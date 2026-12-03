@@ -738,7 +738,7 @@ Console::Console::Console()
     historyIndex = 0;
     disabled = 0;
     timer = 0;
-    unk13C = 0;
+    modeFlag = 0;
     printingQueuedLines = 0;
 }
 
@@ -761,7 +761,7 @@ Console::Console::~Console()
 // FUNCTION: 0x00844120
 void Console::Console::vfunction14(int value)
 {
-    this->unk13C = value;
+    this->modeFlag = value;
 }
 
 // FUNCTION: 0x008442B0

@@ -34,11 +34,6 @@ typedef char StdSizePrereq[sizeof(PrereqItem) == 0x40 ? 1 : -1];
 typedef char StdSizePRC[sizeof(PRCItem) == 0x20 ? 1 : -1];
 } // namespace
 
-namespace DateTimeLocalization
-{
-void __cdecl FormatDate(unsigned long long time, ECBase::ECString &outString);
-}
-
 // FUNCTION: 0x00485EF0
 AddInItem::AddInItem()
     : w00(""), w1c(""), w38(""), w54(""), w70(""), w8c(""), wa8(""), wc4(""), we0(""), wfc(""), w118(""),
@@ -347,7 +342,7 @@ void __cdecl Online::ParseReleaseDate(ECBase::ECString &dateText)
         __time64_t time = _mktime64(&t);
         if (time >= 0)
         {
-            DateTimeLocalization::FormatDate(time, dateText);
+            DateTimeLocalization::FormatDate(time, &dateText);
         }
     }
 }

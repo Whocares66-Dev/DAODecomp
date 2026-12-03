@@ -19,7 +19,9 @@ typedef ECBase::ECString (Gff4::StructReader::*ReadWideString)(unsigned int, con
 // FUNCTION: 0x006CC090
 void HeroInfo::ReadMetaName(Gff4::StructReader reader, ECBase::ECString *dest)
 {
-    *dest = (reader.*reinterpret_cast<ReadWideString>(&Gff4::StructReader::ReadWStringById))(0x41a7, L"");
+    *dest = (reader.*
+             reinterpret_cast<ReadWideString>(static_cast<void *(Gff4::StructReader::*)(void *, unsigned int, void *)>(
+                 &Gff4::StructReader::ReadWStringById)))(0x41a7, L"");
 }
 
 // FUNCTION: 0x006CC440
@@ -99,9 +101,11 @@ void HeroInfo::ReadMetaBackground(Gff4::StructReader reader, LocString *dest)
 
 // FUNCTION: 0x006CCF30
 HeroInfo::HeroInfo(ECBase::ECString name, unsigned __int64 time)
-    : unk58(static_cast<unsigned int>(time)), unk5C(static_cast<int>(time >> 32)), m60(0), m70(ECBase::ECString()),
-      m98(name), mB4(LocString()), mE8(0), mF8(LocString()), m12C(LocString()), m160(LocString()),
-      m194(ECBase::ECString()), m1BC(ECBase::ECString()), m1E4(ECBase::ECString()), m20C(ECBase::ECString())
+    : timestampLow(static_cast<unsigned int>(time)), timestampHigh(static_cast<int>(time >> 32)), m60(0),
+      m70(ECBase::ECString()), m98(name), mB4(reinterpret_cast<const TlkString &>(LocString())), mE8(0),
+      mF8(reinterpret_cast<const TlkString &>(LocString())), m12C(reinterpret_cast<const TlkString &>(LocString())),
+      m160(reinterpret_cast<const TlkString &>(LocString())), m194(ECBase::ECString()), m1BC(ECBase::ECString()),
+      m1E4(ECBase::ECString()), m20C(ECBase::ECString())
 {
     AddNamedMember(L"Level", &m60);
     AddNamedMember(L"Name", &m70);

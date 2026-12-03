@@ -17,7 +17,6 @@ class FileAccess
   public:
     virtual ~FileAccess(); // slot 0, 0x004C8E10
     unsigned int Tell();
-    FileAccess(void *path, unsigned int access, unsigned int disposition, int accessHint);
     unsigned long Seek(unsigned char origin, long distance, long distanceHigh);
     unsigned int Size();
     int Truncate();

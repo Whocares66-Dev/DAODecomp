@@ -99,16 +99,16 @@ void DebugOptions::LoadFromDragonAgeIni()
     ECBase::ECString value;
     for (SmartData::MemberIterator it(static_cast<SmartData::IAttribute *>(this)); it.IsValid(); it.MoveNext())
     {
-        if (ini.ReadIniString(&value, &(g_ClientOptions->str550 + L"DragonAge.ini"), &s_iniSectionName,
-                              static_cast<const ECBase::ECString *>(it.GetName())))
+        if (ini.ReadIniString(value, g_ClientOptions->str550 + L"DragonAge.ini", s_iniSectionName,
+                              *static_cast<const ECBase::ECString *>(it.GetName())))
         {
             static_cast<SmartData::IAttribute *>(it.GetValue())->SetFromText(&value);
         }
     }
     for (SmartData::MemberIterator it2(static_cast<SmartData::IAttribute *>(&obj2A0)); it2.IsValid(); it2.MoveNext())
     {
-        if (ini.ReadIniString(&value, &(g_ClientOptions->str550 + L"DragonAge.ini"), &s_iniSectionName,
-                              static_cast<const ECBase::ECString *>(it2.GetName())))
+        if (ini.ReadIniString(value, g_ClientOptions->str550 + L"DragonAge.ini", s_iniSectionName,
+                              *static_cast<const ECBase::ECString *>(it2.GetName())))
         {
             static_cast<SmartData::IAttribute *>(it2.GetValue())->SetFromText(&value);
         }
@@ -125,3 +125,7 @@ float *DebugOptions::GetSliderRange(void *name)
 }
 
 ECBase::ECString DebugOptions::s_iniSectionName("DebugOptions");
+
+__declspec(noinline) void DebugOptions::SaveToDragonAgeIni()
+{
+}

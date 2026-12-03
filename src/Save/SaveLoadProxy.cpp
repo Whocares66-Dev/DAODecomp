@@ -472,19 +472,23 @@ struct ECStringStorage
 
 struct ReadECStringStorage
 {
-    int storage[sizeof(ECBase::ECString) / sizeof(int)];
+    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
     __forceinline ReadECStringStorage(Gff4::StructReader *reader, unsigned int id, const ECBase::ECString &fallback,
                                       ECBase::ECString *&result)
     {
-        typedef void *(Gff4::StructReader::*ReadWStrOutFn)(void *, unsigned int, void *);
-        result = static_cast<ECBase::ECString *>(
-            (reader->*reinterpret_cast<ReadWStrOutFn>(
-                          static_cast<ECBase::ECString (Gff4::StructReader::*)(unsigned int, const ECBase::ECString &)>(
-                              &Gff4::StructReader::ReadWStringById)))(storage, id, (void *)&fallback));
+        result = static_cast<ECBase::ECString *>(reader->ReadWStringById(storage, id, (void *)&fallback));
+    }
+    __forceinline ReadECStringStorage(Gff4::StructReader *reader, unsigned int id, const ECBase::ECString &fallback)
+    {
+        reader->ReadWStringById(storage, id, const_cast<ECBase::ECString *>(&fallback));
     }
     __forceinline ~ReadECStringStorage()
     {
         reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
+    }
+    __forceinline ECBase::ECString &value()
+    {
+        return *reinterpret_cast<ECBase::ECString *>(storage);
     }
 };
 
@@ -702,7 +706,7 @@ void SaveLoadProxy::AddHero(const ECBase::ECString &name, __int64 time, Gff4::St
     for (unsigned int i = 0; i < count; ++i)
     {
         HeroInfo *other = *heroes->GetOrDefault(i);
-        if (time > *reinterpret_cast<const __int64 *>(&other->unk58))
+        if (time > *reinterpret_cast<const __int64 *>(&other->timestampLow))
         {
             heroes->InsertAt(hero, i);
             return;
@@ -964,7 +968,8 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
         bool skipHero = false;
         if (importing && reader.dataPtr && reader.HasField(0x41a9))
         {
-            ECBase::ECString overrides = reader.ReadWStringById(0x41aa, L"");
+            ReadECStringStorage overridesBuf(&reader, 0x41aa, L"");
+            ECBase::ECString &overrides = overridesBuf.value();
             ECBase::ECDynArray<ECBase::ECString> required(0);
             overrides.Split(L";", &required);
             bool foundModule = false;
@@ -1005,7 +1010,8 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
 
             if (!foundModule && g_clientExoApp && g_clientExoApp->GetModule())
             {
-                ECBase::ECString name = reader.ReadWStringById(0x41a9, L"");
+                ReadECStringStorage nameBuf(&reader, 0x41a9, L"");
+                ECBase::ECString &name = nameBuf.value();
                 if (name.find(module, 0) != ECBase::ECString::npos)
                     skipHero = true;
             }
@@ -1390,7 +1396,7 @@ bool SaveLoadProxy::HandleMessage(const DeleteSaveGameMessage &message)
 {
     if (message.slot >= 0)
     {
-        ECBase::ECString path = SaveGame::SlotFolder(*currentHeroDir.Get(), message.slot, message.saveKind);
+        ECBase::ECString path = SaveGame::SlotFolder(*currentHeroDir.GetValueAddress(), message.slot, message.saveKind);
         ECFileAccess::DeleteTree(path, true, true, true, true);
         RefreshSaves();
         ECBase::ECDynArray<SaveFileInfo *> *p = saveFileList.GetValueAddress();
@@ -1418,9 +1424,9 @@ bool SaveLoadProxy::HandleMessage(const SelectHeroMessage &msg)
             HeroInfo *h = DynArrayAt(*list, idx, first);
             if (h != 0)
             {
-                *currentHero.Get() = *h->m70.Get();
+                *currentHero.GetValueAddress() = *h->m70.GetValueAddress();
                 currentHero.NotifyObservers();
-                *currentHeroDir.Get() = h->m98;
+                *currentHeroDir.GetValueAddress() = h->m98;
                 currentHeroDir.NotifyObservers();
             }
         }
@@ -1686,7 +1692,7 @@ bool SaveLoadProxy::HandleMessage(const SaveGameMessage &message)
         return done;
     if (kind != ManualSave)
         saveName.Set(g_emptyString);
-    ECBase::ECString *flag = saveName.Get();
+    ECBase::ECString *flag = saveName.GetValueAddress();
     g_clientExoApp->BeginSave(slot, kind, const_cast<ECBase::ECString *>(&message.name), (unsigned int)flag);
     saveName.Set(g_emptyString);
     SetMode(0);

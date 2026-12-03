@@ -36,6 +36,7 @@ template <> inline __declspec(noinline) std::vector<unsigned>::size_type std::ve
 #include "Equipment.h"
 #include "CCItem.h"
 #include "ItemIteratorHandle.h"
+#include "BuildVersion.h"
 #include <time.h>
 #include <string.h>
 
@@ -81,7 +82,8 @@ static __forceinline float PropertyValue(CreatureProperties &properties, unsigne
 {
     float value;
     if (id < properties.size() && properties[id] != 0)
-        value = current ? (*properties.GetProperty(id))->GetCurrent() : (*properties.GetProperty(id))->GetTotal();
+        value = current ? (*reinterpret_cast<CreatureProperty **>(properties.At(id)))->GetCurrent()
+                        : (*reinterpret_cast<CreatureProperty **>(properties.At(id)))->GetTotal();
     else
         value = 0.0f;
     return value;
@@ -548,7 +550,7 @@ void SaveGame::StampVersion()
     if (local_c[0] != 0)
     {
         int v = EngineServices::GetBuildVersion();
-        local_10 = ((int)(((Stub *)v)->GetDword_0x0()));
+        local_10 = reinterpret_cast<BuildVersion *>(v)->GetBuildNumber();
         ((Gff4::BlockRef *)local_c)->SetInt32(Gff4::FieldId::SavegameBuildNumber, &local_10);
         local_10 = 1;
         ((Gff4::BlockRef *)local_c)->SetInt32(Gff4::FieldId::SavegameSaveVersionInternal, &local_10);
@@ -570,7 +572,7 @@ void __fastcall SaveGame::ForScript_SetCheatUsedFlag(SaveGame *save)
     if (ref.block != 0)
     {
         int v = EngineServices::GetBuildVersion();
-        ((Stub *)v)->GetDword_0x0();
+        reinterpret_cast<BuildVersion *>(v)->GetBuildNumber();
         if (ref.HasField(Gff4::FieldId::SavegameCheatUsed))
         {
             flag = 1;
@@ -894,11 +896,7 @@ void *SaveGame::GetCampaignResource(void *outString)
         }
         if (field.dataPtr != 0)
         {
-            typedef void *(Gff4::StructReader::*ReadWStrOutFn)(void *, unsigned int, void *);
-            (field.*reinterpret_cast<ReadWStrOutFn>(
-                        static_cast<ECBase::ECString (Gff4::StructReader::*)(unsigned int, const ECBase::ECString &)>(
-                            &Gff4::StructReader::ReadWStringById)))(outString, Gff4::FieldId::SavegameCampaignResource,
-                                                                    &ECBase::ECString());
+            field.ReadWStringById(outString, Gff4::FieldId::SavegameCampaignResource, &ECBase::ECString());
             return outString;
         }
     }
@@ -1093,7 +1091,8 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
     // an output pointer by the GFF4 reader declarations.
     typedef ECBase::ECString (Gff4::StructReader::*ReadText)(unsigned int, const ECBase::ECString &);
     typedef ECBase::ECString (Gff4::ListReader::*ReadElement)(unsigned int);
-    const ReadText readText = static_cast<ReadText>(&Gff4::StructReader::ReadWStringById);
+    const ReadText readText = reinterpret_cast<ReadText>(
+        static_cast<void *(Gff4::StructReader::*)(void *, unsigned int, void *)>(&Gff4::StructReader::ReadWStringById));
     const ReadElement readElement = reinterpret_cast<ReadElement>(&Gff4::ListReader::GetElement);
     // The image header, template view and list readers reuse stack storage.
     union {
@@ -1113,8 +1112,7 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
         } readers;
     };
     InitImage(image, fileBuffer, fileSize);
-    Stub *language = reinterpret_cast<Stub *>(&g_ClientOptions->attr118);
-    ECBase::ECString lang(*static_cast<ECBase::ECString *>(language->GetAddress_0xC()));
+    ECBase::ECString lang(*g_ClientOptions->attr118.GetValueAddress());
     lang = lang.ToLowerAscii();
     unsigned int id;
     if (lang == L"fr-fr")

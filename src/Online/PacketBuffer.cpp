@@ -157,16 +157,14 @@ DADM::PacketBuffer *DADM::PacketBuffer::Append(void *appendData, unsigned int le
 
 // From src/Online/0x004A5660_DADM_PacketBuffer_ReadWString.cpp
 // FUNCTION: 0x004A5660
-ECBase::PoolString *DADM::PacketBuffer::ReadWString(ECBase::PoolString *out)
+ECBase::ECString DADM::PacketBuffer::ReadWString()
 {
-    ECBase::PoolString *result = (ECBase::PoolString *volatile &)out;
-    volatile unsigned int zero = 0;
     unsigned int bytes = ReadDword();
     unsigned int count = bytes >> 1;
     __assume(count <= 0x7fffffffu);
     wchar_t *buffer = new wchar_t[count + 1];
     ReadWChars(buffer, count);
-    ((ECBase::ECString *)result)->ECBase::ECString::ECString(buffer, count);
+    ECBase::ECString result(buffer, count);
     delete[] buffer;
-    return out;
+    return result;
 }

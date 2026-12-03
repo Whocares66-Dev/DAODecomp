@@ -112,7 +112,7 @@ class Console : public IConsole
     Multithreading::Mutex mutex;
     unsigned char disabled;
     unsigned char pad139[3];
-    int unk13C;
+    int modeFlag;
     unsigned char printingQueuedLines;
     char pad141[3];
 };
