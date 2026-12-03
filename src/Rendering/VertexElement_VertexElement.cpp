@@ -1,7 +1,11 @@
+// The original translation unit of the object 0x0053AF00..0x0053AF50 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GraphicsStructures/VertexElement.h"
 #include "ECBase/ECDynArray.h"
 
 typedef ECBase::ECDynArray<unsigned int> StreamIndices;
+
 template <> __forceinline ECBase::ECDynArray<StreamIndices>::~ECDynArray()
 {
 }
@@ -9,9 +13,13 @@ template <> __forceinline ECBase::ECDynArray<StreamIndices>::~ECDynArray()
 namespace GraphicsStructures
 {
 bool __cdecl GetVertexElementMasks(void *, unsigned int *, unsigned int *, unsigned char *);
+
 unsigned int __cdecl CountVertexElements(void *);
+
 unsigned int __cdecl GetVertexStride(VertexElement *);
+
 VertexElement *__cdecl GroupVertexElementsByStream(VertexElement *, unsigned int);
+
 } // namespace GraphicsStructures
 
 // From
