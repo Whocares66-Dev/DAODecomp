@@ -30,14 +30,6 @@ template <> __forceinline ECBase::ECList<void *>::~ECList()
 {
 }
 
-// The constructor of the list queues of pointers: one body in the exe (0x004C5C60, annotated with ListQueue<void *>
-// in ListQueue.cpp); the inlined constructors of the three TwoDimArrayCache globals call this one.
-template <class T> Core::ListQueue<T>::ListQueue(T fallback) : ECBase::ECList<T>(CopyFallback(), fallback)
-{
-}
-
-template Core::ListQueue<TwoDimArrayCache::Entry *>::ListQueue(TwoDimArrayCache::Entry *);
-
 template <class T> Core::ListQueue<T>::~ListQueue() throw()
 {
 }
