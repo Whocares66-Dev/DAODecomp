@@ -32,6 +32,14 @@ class ConnectionStateMachine : public StateMachine, public ConnectionStateListen
     }
     void FUN_00431AB0(); // 0x00431AB0: re-enters state 0x10 or 0x12 from the active handler states 7..15
 
+    // 0x00433370: refreshes the registrar, tells the state listeners (slot 1) and hands over to the listener of
+    // kind 5 (its slot 11), or enters state 0.
+    int FUN_00433370();
+
+    static __forceinline void *operator new(size_t size)
+    {
+        return FUN_0041E210(size);
+    }
     // The scalar deleting destructor 0x00435C30 frees 0x1B8 bytes through FESL::Free.
     static void operator delete(void *p, unsigned int size)
     {

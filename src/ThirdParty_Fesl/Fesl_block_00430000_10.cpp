@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/ConnectionListener.h"
 #include "Fesl/SystemService.h"
 #include "Fesl/ConnectionState6.h"
 #include "Fesl/ConnectionStateMachine.h"
@@ -9,7 +11,6 @@
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/ConnectionStateHandler.h"
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 
 #include <string.h>
 #include <stdio.h>
@@ -29,7 +30,6 @@ bool __fastcall FUN_00421970(Fields *, void *, char *, int *, int);
 int FUN_0041E7E0(int, int, int);
 #include "Fesl/AllocatorImpl.h"
 typedef void (*Callback)();
-void FUN_00437BA0();
 void __fastcall FUN_004380E0(int *, void *, Callback, int, int, void *);
 struct AccountErrorField
 {
@@ -127,10 +127,10 @@ int __fastcall FUN_00433F90(Fesl::StateHandler *self, void *, Fesl::TxnPacket *v
     if (code == 0xa0 || code == 0xa3)
         FUN_0041E7E0(0x41434354, 0x45525252, code);
     Fesl::ConnectionStateMachine *dispatcher = static_cast<Fesl::ConnectionStateMachine *>(self->dispatcher);
-    Fesl::ListenerList *target =
-        dispatcher->overrideListeners ? dispatcher->overrideListeners : &dispatcher->listeners;
+    Fesl::ListenerList *target = dispatcher->overrideListeners ? dispatcher->overrideListeners : &dispatcher->listeners;
     ((void(__thiscall *)(Fesl::ListenerList *, Callback, int, int, void *))FUN_004380E0)(
-        target, FUN_00437BA0, input->GetStatus(), count, pairs);
+        target, (Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::OnAuthFailed), input->GetStatus(), count,
+        pairs);
     for (int i = 0; i < count; ++i)
         Fesl::Allocator::GetInstance()->vf08_Free(names[i], 2);
     return 0x15;

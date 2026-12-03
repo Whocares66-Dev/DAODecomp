@@ -61,7 +61,7 @@ float s_cameraNear = 0.01f;
 float s_cameraFar = 10000.0f;
 float s_unusedArgument = 1.0f;
 float s_farReachSquared = 900.0f;
-float s_overrideReach = 15.0f;
+extern float s_overrideReach;
 float s_reachWhenOverridden = 15.0f;
 float s_splitBlendReach = 20.0f;
 Math::Vector4f s_lightDirection(0.0f, 0.0f, -1.0f, 0.0f);

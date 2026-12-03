@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/TagFieldReader.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/TheaterService.h"
@@ -43,7 +44,6 @@ class Manager
     virtual void f5c();
     virtual ContextProvider *Get();
 };
-extern Manager *DAT_00C1D9E4;
 extern int DAT_00AE56C0, DAT_00AE5674, DAT_00AE1A0C, DAT_00AE55A0;
 void __stdcall FUN_0041CEC0(void *, int);
 struct FeslU06Node
@@ -87,10 +87,10 @@ void __fastcall FUN_0043A900(FeslU06Node *head)
         cursor = node->next;
         FeslU06Object *obj = (FeslU06Object *)&node->vtable;
         node->vtable = &DAT_00AE56C0;
-        ContextProvider *first = DAT_00C1D9E4->Get();
+        ContextProvider *first = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get();
         if (first && first->Get())
         {
-            ContextProvider *p = DAT_00C1D9E4->Get();
+            ContextProvider *p = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get();
             FeslContext *context = p ? p->Get() : 0;
             context->FUN_0042E390((int)obj);
         }

@@ -13,6 +13,7 @@
 #include "Fesl/AchievementDefinition.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
+#include <EASTL/string.h>
 
 // Defined before the pragma below: ConnectionListener callbacks keep the one-word form, while the
 // handler callbacks after it use two words.
@@ -51,8 +52,6 @@ struct List
     void FUN_00434ED0(FeslStorage **, FeslStorage **);
 };
 void __fastcall FUN_00433890(List **);
-extern char DAT_00C1DA14[];
-extern char DAT_00C1DA15[];
 
 // From src/ThirdParty_Fesl/0x00435480_FUN_00435480.cpp
 // Builds and schedules a request, or reports a missing argument.
@@ -109,9 +108,9 @@ void __fastcall FUN_004361C0(List **self, int unused, FeslStorage *source)
         entry->end = 0;
         entry->capacity = 0;
         entry->alloc.vfunction8("EASTL basic_string");
-        entry->begin = DAT_00C1DA14;
-        entry->end = DAT_00C1DA14;
-        entry->capacity = DAT_00C1DA15;
+        entry->begin = reinterpret_cast<char *>(&eastl::gEmptyString);
+        entry->end = reinterpret_cast<char *>(&eastl::gEmptyString);
+        entry->capacity = (reinterpret_cast<char *>(&eastl::gEmptyString) + 1);
     }
     if (source != entry)
         entry->FUN_0042A250(source->begin, source->end);

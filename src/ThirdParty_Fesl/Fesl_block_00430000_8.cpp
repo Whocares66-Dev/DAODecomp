@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/TitleParametersImpl.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/AccountInfo.h"
 #include "Fesl/ConnectionManagerImpl.h"
@@ -87,12 +88,9 @@ struct Globals
     char pad[0x48];
     Registry reg;
 };
-extern Provider *DAT_00C1DA08;
-extern Globals *DAT_00C1DA20;
 
 void __fastcall FUN_0041F5C0(List *list);
 unsigned __fastcall FUN_00433250(Registry *self);
-void __fastcall FUN_00442700(void *);
 
 struct Sub
 {
@@ -211,34 +209,6 @@ Fesl::AccountInfo &Fesl::AccountInfo::operator=(const AccountInfo &other)
 void Fesl::AccountInfo::SetLanguage(const char *text)
 {
     CopyText(language, text, sizeof(language));
-}
-
-// From src/ThirdParty_Fesl/0x00432510_FUN_00432510.cpp
-// Forwards the argument to virtual slot 15 of the inner object's target, if
-// any.
-// FUNCTION: 0x00432510
-void FeslHolder::FUN_00432510(int arg)
-{
-    FeslInner *i = inner;
-    if (i != 0)
-        i->target->Forward(arg);
-}
-
-// From src/ThirdParty_Fesl/0x00433370_FUN_00433370.cpp
-// FUNCTION: 0x00433370
-int __fastcall FUN_00433370(FeslCompletionSink *self)
-{
-    FUN_0041F5C0(DAT_00C1DA08->GetList());
-    Registry *reg = &DAT_00C1DA20->reg;
-    reg->FUN_00433210((Callback)FUN_00442700);
-    for (unsigned i = 0; i < FUN_00433250(reg); ++i)
-    {
-        FeslRegisteredService *it = reg->items[i];
-        if (it->GetKind() == 5)
-            return it->Run();
-    }
-    self->Done(0, 0);
-    return 0;
 }
 
 // From src/ThirdParty_Fesl/0x00433A90_FUN_00433A90.cpp

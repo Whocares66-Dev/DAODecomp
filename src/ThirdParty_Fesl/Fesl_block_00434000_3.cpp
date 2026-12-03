@@ -26,7 +26,6 @@
 
 void operator delete(void *) throw();
 int FUN_0041E7E0(int, int, int);
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 Fesl::CriticalSection *FUN_0041E850(); // 0x0041E850
 
 // One rejected field of a reply (0x004346A0 hands the array to the listeners' slot 9).
@@ -342,7 +341,7 @@ void Fesl::FeslUnknown_00436AA0::FUN_00436D30(const char *text, unsigned length)
 // FUNCTION: 0x00437150
 void Fesl::FeslUnknown_00437050::vf1C()
 {
-    FeslUnknown_00438280<FeslUnknown_00436F30> *list = &awards;
+    NamedCollection<FeslUnknown_00436F30> *list = &awards;
     for (int i = 0; i < (int)list->Count(); ++i)
         list->At(i)->vf2C();
 }

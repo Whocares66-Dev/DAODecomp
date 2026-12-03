@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/Debug.h"
 #include <intrin.h>
 #include <string.h>
 #include "DirtySDK/NetConn.h"
@@ -21,7 +22,6 @@
 
 #pragma intrinsic(_ReadWriteBarrier)
 
-extern Fesl::Debug *DAT_00C1D9E8;
 
 // From src/ThirdParty_Fesl/0x004321C0_FUN_004321C0.cpp
 // FUNCTION: 0x004321C0

@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "Fesl/TxnPacket.h"
 #include <stdio.h>
 #include <ctype.h>
@@ -40,7 +41,6 @@ struct Logger
     virtual void f8();
     virtual bool enabled();
 };
-extern Logger *DAT_00C1D9E8;
 extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 namespace DirtySDK
 {
@@ -103,7 +103,6 @@ struct FeslAllocator
     virtual void f7();
     virtual void f8(int, int);
 };
-extern FeslAllocator *DAT_00c1d9e0;
 extern unsigned char FUN_004208C0(FeslData *, FeslObject *);
 extern void FUN_0042F070(FeslData *, int);
 extern int FUN_0042F420(FeslObject *, int, FeslCallback *);
@@ -148,7 +147,7 @@ namespace Fesl
 // FUNCTION: 0x0042F070
 void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
 {
-    if (!DAT_00C1D9E8 || !DAT_00C1D9E8->enabled())
+    if (!reinterpret_cast<Logger *>(DAT_00C1D9E8) || !reinterpret_cast<Logger *>(DAT_00C1D9E8)->enabled())
         return;
     struct
     {
@@ -203,7 +202,7 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
         if ((unsigned)(local.w.end - local.w.begin + strlen(((char *)local.b.tempData))) >=
             (unsigned)(local.w.limit - local.w.begin - 1))
         {
-            DAT_00C1D9E8->output(local.w.begin);
+            reinterpret_cast<Logger *>(DAT_00C1D9E8)->output(local.w.begin);
             if (local.w.begin != local.w.end)
             {
                 *local.w.begin = 0;
@@ -223,7 +222,7 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
         n = DirtySDK::TagFieldGetDelim(p, value, 128, (unsigned char *)"");
     }
     ((Append)FUN_0042E6E0)(&local.w, "}\n", "}\n" + 2);
-    DAT_00C1D9E8->output(local.w.begin);
+    reinterpret_cast<Logger *>(DAT_00C1D9E8)->output(local.w.begin);
     if (local.w.limit - local.w.begin > 1)
     {
         char *allocated = local.w.begin;
@@ -258,9 +257,9 @@ int FeslOwner::FUN_0042FB90(FeslObject *obj, int arg)
         FUN_0042F070(&data, arg);
         if (allocated)
         {
-            if (!DAT_00c1d9e0)
+            if (!reinterpret_cast<FeslAllocator *>(DAT_00C1D9E0))
                 printf("no FESL allocator defined\n");
-            DAT_00c1d9e0->f8(data.unk8, 2);
+            reinterpret_cast<FeslAllocator *>(DAT_00C1D9E0)->f8(data.unk8, 2);
         }
         return FUN_00429C00(obj);
     }

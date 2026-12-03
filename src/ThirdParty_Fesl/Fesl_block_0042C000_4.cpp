@@ -16,11 +16,8 @@
 extern const char *DAT_00BF1964;
 
 extern bool DAT_00C1D9FE;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 // Runs the service hub and network idle processing.
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 typedef TransactorImpl::Transactions::base_type TransactionVector;
 typedef eastl::VectorBase<Fesl::PendingTransaction, TransactorImpl::Transactions::fixed_allocator_type>
     TransactionVectorBase;

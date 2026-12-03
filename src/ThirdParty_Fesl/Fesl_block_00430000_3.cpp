@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include "Fesl/AllocatorImpl.h"
@@ -32,10 +33,6 @@
 
 using namespace Fesl;
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-extern Fesl::Debug *DAT_00C1D9E8;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 
 Fesl::SystemService *FUN_00427400(ServiceHubImpl *hub);                  // 0x00427400

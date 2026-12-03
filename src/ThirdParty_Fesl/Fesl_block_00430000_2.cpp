@@ -33,9 +33,6 @@
 
 using namespace Fesl;
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 extern Fesl::TheaterTransactionTransport DAT_00BF1DE0;
 
 Fesl::AriesConnection *FUN_00426D60(int size);           // 0x00426D60

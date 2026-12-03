@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 
 #include "Fesl/HostResolverImpl.h"
 #include "Fesl/AllocatorImpl.h"
@@ -14,9 +15,7 @@
 #include "Fesl/RankingService.h"
 #include "Fesl/TheaterService.h"
 #include "DirtySDK/SocketLookup.h"
-extern Fesl::Debug *DAT_00C1D9E8;
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 namespace Fesl
 {

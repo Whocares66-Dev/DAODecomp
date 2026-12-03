@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 namespace Fesl
 {

@@ -1,5 +1,5 @@
 #pragma once
-#include <EASTL/list.h>
+#include "Fesl/Collection.h"
 #include "Fesl/AchievementService.h"
 #include "Fesl/FeslDateTime.h"
 #include <stddef.h>
@@ -18,27 +18,16 @@ struct FeslUnknown_00437A50
     char name[32], group[32];
 };
 
-// The history's abstract interface; its table folds into 0x00AE1A0C (destructor 0x00422490, three pure slots).
-class FeslUnknown_00439280Base
-{
-  public:
-    virtual ~FeslUnknown_00439280Base()
-    {
-    }
-    virtual unsigned Size() const = 0;
-    virtual FeslUnknown_00437A50 *At(int index) = 0;
-    virtual void Sort(int(__cdecl *)(const FeslUnknown_00437A50 *, const FeslUnknown_00437A50 *)) = 0;
-};
-
 // History list at +0x7C in the award. Its four-entry vftable is 0x00AE5674.
-class FeslUnknown_00439280 : public FeslUnknown_00439280Base
+class FeslUnknown_00439280 : public Collection<FeslUnknown_00437A50>
 {
   public:
-    virtual ~FeslUnknown_00439280();                                                               // 0x00439280
-    virtual unsigned Size() const;                                                                 // 0x0043FB10
-    virtual FeslUnknown_00437A50 *At(int index);                                                   // 0x00438D40
-    virtual void Sort(int(__cdecl *)(const FeslUnknown_00437A50 *, const FeslUnknown_00437A50 *)); // 0x004383E0
-    eastl::list<FeslUnknown_00437A50> history;
+    virtual ~FeslUnknown_00439280();             // 0x00439280
+    virtual unsigned Count() const;              // 0x0043FB10
+    virtual FeslUnknown_00437A50 *At(int index); // 0x00438D40
+    virtual void Sort(Compare compare);          // 0x004383E0
+
+    eastl::list<FeslUnknown_00437A50> values;
 };
 
 // 0x004392B0 restores the fourteen-slot base table 0x00AE55A0.
@@ -83,7 +72,7 @@ class FeslUnknown_004371B0 : public FeslUnknown_00437190
     virtual void vf2C(int);
     virtual FeslUnknown_00439280 *vf30();
     virtual void vf34();
-    bool FUN_004371B0();                            // 0x004371B0
+    bool FUN_004371B0();                 // 0x004371B0
     void FUN_0043E500(TxnPacket *, int); // 0x0043E500
     void FUN_0043E640(TxnPacket *, int); // 0x0043E640
     char name[32], text24[32], text44[32];

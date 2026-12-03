@@ -13,7 +13,7 @@ class FeslUnknown_0041CC70
     {
     }
     virtual void vf04() = 0;
-    virtual void vf08(void *context) = 0;
+    virtual void vf08(int value) = 0; // ConnectionManagerImpl::vf04 (0x00432400) passes the new +0x130 value
     virtual void vf0C() = 0;
     virtual void vf10() = 0;
     virtual void vf14() = 0;

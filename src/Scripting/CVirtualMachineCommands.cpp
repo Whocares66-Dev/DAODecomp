@@ -26,14 +26,7 @@ class CNetLayer;
 
 extern CClientExoApp *g_clientExoApp;
 
-// The VM command table stores a single VC8 member-function address per entry.
-template <class Handler> static __forceinline void *HandlerAddress(Handler handler)
-{
-    typedef char SingleWordHandler[sizeof(Handler) == sizeof(void *) ? 1 : -1];
-    void *address;
-    memcpy(&address, &handler, sizeof(address));
-    return address;
-}
+#include "VMCommandHandler.h"
 
 typedef int(__thiscall *ReceiveTcpSocketFn)(CNetLayer *, int *, void *, void *);
 

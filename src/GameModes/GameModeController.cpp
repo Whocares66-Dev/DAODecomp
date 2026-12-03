@@ -303,7 +303,7 @@ bool GameModeController::HasLoadingRequest()
     bool result = false;
     for (unsigned i = 0; i < static_cast<RequestArray &>(requestQueue).size(); ++i)
     {
-        if (*reinterpret_cast<int *>(static_cast<RequestArray &>(requestQueue)[i].unk0) == 9)
+        if (static_cast<RequestArray &>(requestQueue)[i].mode == 9)
             result = true;
     }
     return result;
@@ -774,9 +774,9 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
             if (*fromQueue)
             {
                 GameModeRequest *b = &queue->Back();
-                ((int *)out->unk0)[0] = ((int *)b->unk0)[0];
-                ((int *)out->unk0)[1] = ((int *)b->unk0)[1];
-                ((int *)out->unk0)[2] = ((int *)b->unk0)[2];
+                out->mode = b->mode;
+                out->filedInMode = b->filedInMode;
+                out->force = b->force;
                 out->data = b->data;
                 if (queue->RawFirst() != 0 && (unsigned)(((int)queue->RawLast() - (int)queue->RawFirst()) >> 4) > 0)
                 {
@@ -785,12 +785,12 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
             }
             else
             {
-                ((int *)out->unk0)[0] = ((int *)baseRequest.unk0)[0];
-                ((int *)out->unk0)[1] = ((int *)baseRequest.unk0)[1];
-                ((int *)out->unk0)[2] = ((int *)baseRequest.unk0)[2];
+                out->mode = baseRequest.mode;
+                out->filedInMode = baseRequest.filedInMode;
+                out->force = baseRequest.force;
                 out->data = baseRequest.data;
             }
-            if (((int *)out->unk0)[2] != 0 || currentMode != ((int *)out->unk0)[0])
+            if (out->force != 0 || currentMode != out->mode)
             {
                 *taken = true;
                 break;
@@ -812,7 +812,7 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
 
         {
             bool ret = true;
-            if (((int *)out->unk0)[0] == -1)
+            if (out->mode == -1)
             {
                 if (out->data == 0)
                     return true;
@@ -824,13 +824,13 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
                 }
                 return true;
             }
-            GameMode *m = modes[((int *)out->unk0)[0]];
+            GameMode *m = modes[out->mode];
             bool takes = m->TakesData();
             if (takes)
             {
                 if (out->data == 0)
                     goto fail;
-                m = modes[((int *)out->unk0)[0]];
+                m = modes[out->mode];
                 ret = m->AcceptData(out->data);
                 if (!*fromQueue)
                     ret = true;
@@ -869,9 +869,9 @@ GameModeController::GameModeController(const GameModeController &other)
 // constructor stores them, before the queue is built; the queue starts empty.
 static __forceinline unsigned int EmptyQueueAfterBaseRequest(GameModeRequest &request)
 {
-    ((int *)request.unk0)[0] = -1;
-    ((int *)request.unk0)[1] = -1;
-    ((int *)request.unk0)[2] = 0;
+    request.mode = -1;
+    request.filedInMode = -1;
+    request.force = 0;
     request.data = 0;
     return 0;
 }
@@ -896,17 +896,17 @@ GameModeController::GameModeController()
 // array.
 static __forceinline int &RequestMode(GameModeRequest &request)
 {
-    return reinterpret_cast<int *>(request.unk0)[0];
+    return request.mode;
 }
 
 static __forceinline int &RequestFiledInMode(GameModeRequest &request)
 {
-    return reinterpret_cast<int *>(request.unk0)[1];
+    return request.filedInMode;
 }
 
 static __forceinline int &RequestForce(GameModeRequest &request)
 {
-    return reinterpret_cast<int *>(request.unk0)[2];
+    return request.force;
 }
 
 static __forceinline void InitializeRequest(GameModeRequest &request)
@@ -923,7 +923,7 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
     // Aligned word storage preserves the stack layout of the request's scalar
     // fields.
     unsigned int requestStorage[sizeof(GameModeRequest) / sizeof(unsigned int)];
-    GameModeRequest &request = *new (requestStorage) GameModeRequest;
+    GameModeRequest &request = *reinterpret_cast<GameModeRequest *>(requestStorage);
     const int activeMode = static_cast<const volatile int &>(mode);
     const int savedMode = mode;
     RequestMode(request) = savedMode;
@@ -968,7 +968,7 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
         return;
     }
     unsigned int updatedStorage[sizeof(GameModeRequest) / sizeof(unsigned int)];
-    GameModeRequest &updated = *new (updatedStorage) GameModeRequest;
+    GameModeRequest &updated = *reinterpret_cast<GameModeRequest *>(updatedStorage);
     RequestMode(updated) = savedMode;
     RequestFiledInMode(updated) = RequestFiledInMode(request);
     RequestForce(updated) = RequestForce(request);
@@ -1149,7 +1149,7 @@ void GameModeController::SwitchMode()
     // Aligned word storage preserves the stack layout of the request's scalar
     // fields.
     unsigned int requestStorage[sizeof(GameModeRequest) / sizeof(unsigned int)];
-    GameModeRequest &request = *new (requestStorage) GameModeRequest;
+    GameModeRequest &request = *reinterpret_cast<GameModeRequest *>(requestStorage);
     InitializeRequest(request);
     GameModeData *piVar12;
     bool a = false, b = false;
@@ -1166,7 +1166,7 @@ void GameModeController::SwitchMode()
         if (!b && !static_cast<RequestArray &>(requestQueue).IsEmpty())
         {
             unsigned int nextStorage[sizeof(GameModeRequest) / sizeof(unsigned int)];
-            GameModeRequest &req2 = *new (nextStorage) GameModeRequest;
+            GameModeRequest &req2 = *reinterpret_cast<GameModeRequest *>(nextStorage);
             InitializeRequest(req2);
             if (TakeRequest(&req2, &a, &b))
             {

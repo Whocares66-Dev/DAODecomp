@@ -66,17 +66,6 @@ struct FeslObject : FeslBase
     FeslObject(int value);
 };
 
-// From src/ThirdParty_Fesl/0x00432680_FUN_00432680.cpp
-// Forwards to virtual slot 21 of the target held by the inner object, if
-// present.
-// FUNCTION: 0x00432680
-void FeslOuter::FUN_00432680()
-{
-    FeslInner *p = inner;
-    if (p != 0)
-        p->target->Slot21();
-}
-
 // From src/ThirdParty_Fesl/0x00432A00_FUN_00432A00.cpp
 // FUNCTION: 0x00432A00
 FeslObject::FeslObject(int value) : FeslBase(value)

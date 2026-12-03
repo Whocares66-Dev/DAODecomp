@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/DefaultConnectionManager.h"
 #include "Fesl/LoginCredentials.h"
 #include "Fesl/TxnPacket.h"
@@ -9,7 +10,6 @@ extern "C" void _ReadWriteBarrier();
 typedef void(__thiscall *Callback)(void *);
 
 void __fastcall FUN_00433210(int *, void *, Callback);
-void __fastcall FUN_00432080(void *, void *);
 
 typedef Fesl::LoginCredentials Data;
 
@@ -24,7 +24,6 @@ struct FeslParam
     __int64 value;
     int flag;
 };
-extern void *DAT_00C1D9E4;
 #define VCALL(obj, slot, type) ((type)(*(void ***)(obj))[slot])
 
 struct FeslObject
@@ -34,18 +33,6 @@ struct FeslObject
     void FUN_00435560(const char *data);
     void FUN_00435FE0(const FeslObject *param);
 };
-
-// From src/ThirdParty_Fesl/0x00434D60_FUN_00434D60.cpp
-// Scalar deleting destructor of DefaultConnectionManager (vftable 0x00AE53F0, slot
-// 32, size 0xA8).
-// FUNCTION: 0x00434D60 Fesl::DefaultConnectionManager::`scalar deleting destructor'
-namespace Fesl
-{
-DefaultConnectionManager::DefaultConnectionManager()
-{
-}
-
-} // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x00435FE0_FUN_00435FE0.cpp
 // Filters an optional object pointer, copies it into the embedded FeslObject,
@@ -85,14 +72,14 @@ void __fastcall FUN_00437050(char *self)
             for (int i = 0; i < 3; ++i)
                 ((int *)&param)[i] = 0;
             void *ptr = self;
-            void *a = VCALL(DAT_00C1D9E4, 18, void *(__thiscall *)(void *))(DAT_00C1D9E4);
+            void *a = VCALL(reinterpret_cast<void *>(DAT_00C1D9E4), 18, void *(__thiscall *)(void *))(reinterpret_cast<void *>(DAT_00C1D9E4));
             void *b = VCALL(a, 10, void *(__thiscall *)(void *))(a);
             param.value = VCALL(b, 2, __int64(__thiscall *)(void *))(b);
             param.flag = 1;
-            void *c = VCALL(DAT_00C1D9E4, 24, void *(__thiscall *)(void *))(DAT_00C1D9E4);
+            void *c = VCALL(reinterpret_cast<void *>(DAT_00C1D9E4), 24, void *(__thiscall *)(void *))(reinterpret_cast<void *>(DAT_00C1D9E4));
             VCALL(c, 14, void(__thiscall *)(void *, FeslFields *, __int64 *, void **, int))(c, &fields, &param.value,
                                                                                             &ptr, 1);
-            c = VCALL(DAT_00C1D9E4, 24, void *(__thiscall *)(void *))(DAT_00C1D9E4);
+            c = VCALL(reinterpret_cast<void *>(DAT_00C1D9E4), 24, void *(__thiscall *)(void *))(reinterpret_cast<void *>(DAT_00C1D9E4));
             c = VCALL(c, 0, void *(__thiscall *)(void *))(c);
             VCALL(c, 3, void(__thiscall *)(void *, FeslFields *))(c, &fields);
         }

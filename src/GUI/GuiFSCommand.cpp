@@ -1226,18 +1226,18 @@ template <> void ECBase::ECDynArray<ECBase::ECString>::RemoveRange(unsigned int 
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-void PushGUIScreenMessage::GetClearColor()
+void PushGUIScreenMessage::vf20(int, int, int, int)
 {
 }
 
-void PushGUIScreenMessage::vf1C()
+void PushGUIScreenMessage::vf1C(int, int)
 {
 }
 
-void PushGUIScreenMessage::vf24()
+void PushGUIScreenMessage::vf24(int, int)
 {
 }
 
-void PushGUIScreenMessage::vf28()
+void PushGUIScreenMessage::vf28(int)
 {
 }

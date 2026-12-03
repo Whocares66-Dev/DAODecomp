@@ -2962,6 +2962,19 @@ int ClientScriptCommand::PRINTTOLOG(int commandId, int argumentCount)
     return 0;
 }
 
+// The same code as PRINTTOLOG: the linker folded the two into 0x006D99F0.
+int ClientScriptCommand::PRINTTOLOGANDFLUSH(int commandId, int argumentCount)
+{
+    ECBase::ECString s;
+    int n = 0;
+    if (g_VirtualMachine->StackPopString(&s) == 0)
+        return VMError::StackUnderflow;
+    if (g_VirtualMachine->StackPopInteger(&n) == 0)
+        return VMError::StackUnderflow;
+    ((CClientVirtualMachineCommands *)this)->LogScriptOutput(&s, n);
+    return 0;
+}
+
 #pragma inline_depth()
 
 // FUNCTION: 0x006D9AC0

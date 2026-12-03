@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/AchievementManagerListener.h"
 #include "Fesl/ListenerList.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include <string.h>
@@ -142,9 +145,7 @@ struct Fesl43C2State
     virtual int status();
 };
 extern Fesl43C2State *FUN_0041E260();
-extern Manager *DAT_00C1D9E4;
 typedef void(__thiscall *Callback)(void *, int);
-extern void FUN_00431FE0();
 struct Fesl43C2OnlineFeatures
 {
     char pad0[0x84];
@@ -246,56 +247,6 @@ typedef eastl::Fesl43C2Vector<FeslRecord, FeslAllocator> RecordVector;
 
 // Copy-assigns the records, reusing the existing allocation when they fit.
 
-// Scalar deleting destructor of Fesl43C2Fesl43C2Fesl (vftable 0x00AE5720, base
-// 0x00AE1C00).
-
-struct Fesl43C2FeslList
-{
-    void FUN_0043A900();
-    __forceinline ~Fesl43C2FeslList()
-    {
-        FUN_0043A900();
-    }
-    int unk0;
-    int unk4;
-    int unk8;
-};
-
-struct Fesl43C2FeslListInterface
-{
-    virtual ~Fesl43C2FeslListInterface()
-    {
-    }
-    virtual int vf04() = 0;
-    virtual void *vf08(const char *) = 0;
-    virtual void *vf0C(int) = 0;
-    virtual void vf10(void *) = 0;
-};
-
-struct Fesl43C2Fesl43C2Fesl : Fesl43C2FeslListInterface
-{
-    Fesl43C2Fesl43C2Fesl()
-    {
-    }
-    virtual ~Fesl43C2Fesl43C2Fesl()
-    {
-    }
-    virtual int vf04();
-    virtual void *vf08(const char *);
-    virtual void *vf0C(int);
-    virtual void vf10(void *);
-    Fesl43C2FeslList list;
-};
-
-// From src/ThirdParty_Fesl/0x0043C0D0_FUN_0043C0D0.cpp
-// Destroys the owned list via FUN_0043A900, restores base vftable 0x00AE1C00,
-// and frees if bit 0 is set.
-// FUNCTION: 0x0043C0D0 Fesl43C2Fesl43C2Fesl::`scalar deleting destructor'
-Fesl43C2Fesl43C2Fesl *Emit_0043C0D0()
-{
-    return new Fesl43C2Fesl43C2Fesl;
-}
-
 // From src/ThirdParty_Fesl/0x0043C1F0_FUN_0043C1F0.cpp
 // FUNCTION: 0x0043C1F0
 void Fesl43C2ObjB::FUN_0043C1F0(const char *a, const char *b)
@@ -363,15 +314,15 @@ void Fesl43C2OnlineFeatures::FUN_0043C840(int a, int b, int c, int d)
     }
     if (!ready)
     {
-        Fesl::AchievementManagerImpl *errors = DAT_00C1D9E4->errors();
+        Fesl::AchievementManagerImpl *errors = reinterpret_cast<Manager *>(DAT_00C1D9E4)->errors();
         int e = errors->FUN_00437650(-0x2c3);
-        callbacks.FUN_00438090((Callback)FUN_00431FE0, e);
+        callbacks.FUN_00438090((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved), e);
         return;
     }
     {
         Fesl43C2Type fields;
-        DAT_00C1D9E4->service()->build(&fields, a, b, c, d, 0);
-        DAT_00C1D9E4->service()->request()->FUN_00433700((FeslFields *)&fields, this,
+        reinterpret_cast<Manager *>(DAT_00C1D9E4)->service()->build(&fields, a, b, c, d, 0);
+        reinterpret_cast<Manager *>(DAT_00C1D9E4)->service()->request()->FUN_00433700((FeslFields *)&fields, this,
                                                          &Fesl43C2OnlineFeatures::FUN_0043BBD0, 0, 10000);
         ((Fesl43C2Class *)&fields)->Init();
     }

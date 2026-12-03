@@ -8,7 +8,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 // FUNCTION: 0x0041CDD0
 void *__cdecl FUN_0041CDD0(unsigned size, const char *, int)

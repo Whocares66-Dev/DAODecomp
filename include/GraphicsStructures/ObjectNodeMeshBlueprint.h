@@ -41,6 +41,10 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
     virtual ObjectNodeBlueprint *GetMeshBlueprint() { return this; }      // slot 27, folded Stub::ReturnThis 0x0079AF30
     virtual bool IsMesh() { return true; }                               // slot 12, folded Stub::ReturnTrue 0x004137C0
     virtual void CollectResourceFootprint(void *collector);              // 0x0057CC70
+    virtual bool IsMesh() // folded with the shared return-true stub 0x004137C0
+    {
+        return true;
+    }
 
     virtual unsigned char GetByte_0x1A4(); // 0x0057CED0, vftable +0xA4
     virtual unsigned char GetByte_0x1A8(); // 0x0057CEE0, vftable +0xA8

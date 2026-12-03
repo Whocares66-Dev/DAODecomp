@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/RankingService.h"
 #include "Fesl/AllocatorImpl.h"
@@ -12,9 +13,6 @@
 #include <stdio.h>
 #include <string.h>
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
-extern Fesl::Debug *DAT_00C1D9E8;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 static const unsigned char s_hexHi[] = "0000000000000000111111111111111122222222222222223333333333333333"
                                        "4444444444444444555555555555555566666666666666667777777777777777"
