@@ -66,7 +66,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 extern const float g_cameraFarClipDistance;
 
-int Stub_ReturnTrue_4();
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {
@@ -370,14 +369,8 @@ void GameMode::RegisterHandler_NextPageMessage()
     if (h != 0)
     {
         h->Handler::MemberFunctionMessageHandler();
-        struct HandlerTarget
-        {
-            void *fn;
-            int adj;
-        } v;
-        v.fn = (void *)Stub_ReturnTrue_4;
-        v.adj = 0;
-        *(HandlerTarget *)&h->handlerFn = v;
+        typedef bool (GameMode::*Callback)(void *);
+        *reinterpret_cast<Callback *>(&h->handlerFn) = &GameMode::HandleMessage_NextPageMessage;
     }
     else
     {
@@ -408,14 +401,8 @@ void GameMode::RegisterHandler_PrevPageMessage()
     if (h != 0)
     {
         h->Handler::MemberFunctionMessageHandler();
-        struct TargetValue
-        {
-            void *fn;
-            int adj;
-        } v;
-        v.fn = (void *)Stub_ReturnTrue_4;
-        v.adj = 0;
-        *(TargetValue *)&h->handlerFn = v;
+        typedef bool (GameMode::*Callback)(void *);
+        *reinterpret_cast<Callback *>(&h->handlerFn) = &GameMode::HandleMessage_PrevPageMessage;
     }
     else
     {
@@ -525,3 +512,14 @@ void GameModeFlyCam::Leave(int arg)
 }
 
 const float GameMode::s_idleCursorSeconds = 3.0f;
+
+// Both handlers only return true: the linker folded them into Stub::ReturnTrue_4 (0x00722AE0).
+bool GameMode::HandleMessage_NextPageMessage(void *message)
+{
+    return true;
+}
+
+bool GameMode::HandleMessage_PrevPageMessage(void *message)
+{
+    return true;
+}

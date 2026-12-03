@@ -2205,3 +2205,6 @@ void CCCreatureStats::ApplyPassive(unsigned int ability, int condition, bool app
 
 const unsigned int CCCreatureStats::s_abilityListFieldIds[4] = {16306, 16305, 16307, 0xffffffff};
 const unsigned char CCCreatureStats::s_abilityListEnabled[4] = {1, 1, 1};
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

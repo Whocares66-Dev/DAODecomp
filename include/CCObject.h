@@ -87,7 +87,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual int InMeleeReach(CCCreature *other, Math::Vector4f *param_2);
     virtual int LoadFromStruct(void *saveStruct); // slot 34, 0x00698ED0
     virtual void RemoveVisualEffects();
-    virtual void vf90(int); // slot 36: Stub::NoOp_4 in every table
+    virtual void vf90(int);
     virtual bool ShouldShowInteractiveEffect();
     virtual unsigned char MeleeRingSpot(unsigned int attackerId, Math::Vector4f *out, float space, bool claim,
                                         int flag);
@@ -102,7 +102,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     virtual void Play(int animId, float speed, float blend, unsigned char flag);
     virtual int GetAnimBaseField_0xBC();
     virtual bool OnAnimationEvent(void *event, bool skip);
-    virtual void vfBC(int); // slot 47: Stub::NoOp_4 in every table
+    virtual void vfBC(int);
     virtual void vfC0();
     virtual void *GetObjectById(unsigned int objectId);
     virtual void EventHandler(int event, int a, void *data, int b, int c);

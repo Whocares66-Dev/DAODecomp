@@ -45,7 +45,7 @@ class Renderer
 
     virtual void ApplyCamera(void *camera, void *viewState); // slot 0, 0x004597D0
     virtual bool IsValid();                                  // slot 1, 0x0045A9C0
-    virtual void vf08();                                     // slot 2 (NoOp)
+    virtual void vf08(int);                                  // slot 2 (Stub::NoOp_4)
     virtual void RenderMovieFrame();                         // slot 3, 0x00459B90
     virtual void ResetDisplay();                             // slot 4, 0x004594D0
     virtual bool AttachWindow(void *hwnd, int *width, int *height,

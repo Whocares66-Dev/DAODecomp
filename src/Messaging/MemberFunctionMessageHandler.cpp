@@ -50,9 +50,16 @@ class __single_inheritance ScaleformManager;
 #include "TutorialControl.h"
 #include "Journal.h"
 
-// FUNCTION: 0x004785A0 Messages::Private::MemberFunctionMessageHandler<OnlineFeatures,ReConnectMessage,&OnlineFeatures::HandleMessage>::Handle
-template bool Messages::Private::MemberFunctionMessageHandler<OnlineFeatures, ReConnectMessage,
-                                                              &OnlineFeatures::HandleMessage>::Handle(void *, void *);
+namespace Messages
+{
+namespace Private
+{
+// From
+// src/Messaging/0x004785A0_Messages_Private_MemberFunctionMessageHandler_Handle.cpp
+// FUNCTION: 0x004785A0 Messages::Private::MemberFunctionMessageHandler<OnlineFeatures,ReConnectMessage>::Handle
+template bool MemberFunctionMessageHandler<OnlineFeatures, ReConnectMessage, &OnlineFeatures::HandleMessage>::Handle(void *, void *);
+} // namespace Private
+} // namespace Messages
 
 // Emit the packet's proven template specializations.
 template class Messages::Private::MemberFunctionMessageHandler<ArmyControl, UsePlotActionMessage,

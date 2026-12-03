@@ -47,9 +47,9 @@ extern const double DAT_00AE7D48;
 
 float g_cutoffFade = 1.0f;
 
-inline Math::CollisionObject &Math::CollisionObject::operator=(const Math::CollisionObject &source)
+inline void *Math::CollisionObject::operator=(void *source)
 {
-    const CollisionObject *src = &source;
+    const CollisionObject *src = static_cast<const CollisionObject *>(source);
     __m128 *m = reinterpret_cast<__m128 *>(matrices);
     const __m128 *sm = reinterpret_cast<const __m128 *>(src->matrices);
     m[0] = sm[0];
@@ -68,17 +68,17 @@ inline Math::CollisionObject &Math::CollisionObject::operator=(const Math::Colli
     m[13] = sm[13];
     m[14] = sm[14];
     m[15] = sm[15];
-    return *this;
+    return this;
 }
 
-inline Math::AABB &Math::AABB::operator=(const Math::AABB &source)
+inline void *Math::AABB::operator=(void *source)
 {
-    const Math::AABB *s = &source;
+    const Math::AABB *s = static_cast<const Math::AABB *>(source);
     CollisionObject::operator=(source);
     min.v = s->min.v;
     max.v = s->max.v;
     center.v = s->center.v;
-    return *this;
+    return this;
 }
 
 namespace SpeedTree
@@ -694,7 +694,7 @@ static __forceinline void BindNode(Umbra::Object *proxy, Graphics::IRenderableNo
     reinterpret_cast<Umbra::ReferenceCount *>(proxy)->setUserPointer(user);
 }
 
-// NONMATCHING: 6 bytes differ; two register loads swap places (mov esi,[ebp+8] / mov edi,[esp+0x2c])
+// NONMATCHING: 6 bytes differ; two independent loads after Umbra::Object::set (+0x51e) swap order with the declaration count
 // FUNCTION: 0x004678F0
 void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
 {
@@ -783,7 +783,7 @@ void EclipseUmbraScene::AddNode(Graphics::IRenderableNode *node)
             return;
         }
         Math::AABB bounds;
-        bounds = forest->cameraBounds;
+        bounds = &forest->cameraBounds;
         model = CreateObbModel(bounds);
         object = Umbra::Object::create(reinterpret_cast<Umbra::Model *>(model));
         enabled = true;

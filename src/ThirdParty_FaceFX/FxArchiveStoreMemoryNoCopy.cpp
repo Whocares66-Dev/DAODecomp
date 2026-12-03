@@ -43,6 +43,36 @@ bool OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vf14(const void *, unsigned int)
     return false;
 }
 
+bool OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vf08()
+{
+    return false;
+}
+
+bool OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vf0C()
+{
+    return true;
+}
+
+unsigned OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vf18()
+{
+    return flags;
+}
+
+void OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vf1C(int value)
+{
+    flags = value;
+}
+
+int OC3Ent::Face::FxArchiveStoreMemoryNoCopy::vf20()
+{
+    return unk4;
+}
+
+unsigned OC3Ent::Face::FxArchiveStoreMemoryNoCopy::GetKind()
+{
+    return 0x14;
+}
+
 // From src/ThirdParty_FaceFX/0x00A1C480_FUN_00A1C480.cpp
 // FUNCTION: 0x00A1C480
 void OC3Ent::Face::FxArchiveStoreMemoryNoCopy::FUN_00A1C480()

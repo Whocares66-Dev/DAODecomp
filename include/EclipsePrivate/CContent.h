@@ -53,7 +53,7 @@ class CContent
     virtual bool GetInfo(float *audibility, int *numInstances,
                          int *instancesActive); /* new slot 14, not yet matched, named after
                                                    EclipsePrivate::CContent_FMOD::GetInfo */
-    virtual void vf3C();                        /* new slot 15, not yet matched */
+    virtual bool vf3C(int, int, int);                        /* new slot 15, not yet matched */
     virtual bool Stop(bool immediate);          /* new slot 16, not yet matched, named after
                                                    EclipsePrivate::CContent_FMOD::Stop */
     virtual float GetVolume();                  /* new slot 17, not yet matched, named after
