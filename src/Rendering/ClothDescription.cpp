@@ -56,11 +56,6 @@ __forceinline void GraphicsStructures::ClothDescription::SetDefaults()
     useWorldWindParameters = 1;
 }
 
-// FUNCTION: 0x0058E460
-GraphicsStructures::ClothDescription::ClothDescription() : attachments((SetDefaults(), 0)), clothMeshStream(0)
-{
-}
-
 // FUNCTION: 0x005B3980
 GraphicsStructures::ClothDescription::~ClothDescription()
 {

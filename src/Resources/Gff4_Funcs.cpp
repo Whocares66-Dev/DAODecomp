@@ -559,15 +559,6 @@ namespace Gff4
 unsigned short ReadUInt16At(unsigned char *base, int offset);
 }
 
-// FUNCTION: 0x0058C600
-namespace Gff4
-{
-unsigned short ReadUInt16At(unsigned char *base, int offset)
-{
-    return *(unsigned short *)(base + offset);
-}
-} // namespace Gff4
-
 // From src/Resources/0x0058C660_Gff4_ReadMatrix4At.cpp
 namespace GraphicsStructures
 {
@@ -576,41 +567,16 @@ void *__cdecl ReadMatrix4x4(void *out, unsigned char *base, int offset);
 
 namespace Gff4
 {
-// FUNCTION: 0x0058C660
-void *__cdecl ReadMatrix4At(void *out, unsigned char *base, int offset)
-{
-    GraphicsStructures::ReadMatrix4x4(out, base, offset);
-    return out;
-}
 } // namespace Gff4
 
 namespace Gff4
 {
-// FUNCTION: 0x0058C680
-void *CopyVector4At(void *out, unsigned char *base, int offset)
-{
-    unsigned int *dst = static_cast<unsigned int *>(out);
-    const unsigned int *src = reinterpret_cast<const unsigned int *>(base + offset);
-    dst[0] = src[0];
-    dst[1] = src[1];
-    unsigned int z = src[2];
-    unsigned int w = src[3];
-    dst[3] = w;
-    dst[2] = z;
-    return out;
-}
 } // namespace Gff4
 
 // From src/Resources/0x0058CA80_Gff4_ReadVector4At.cpp
 namespace Gff4
 {
 
-// FUNCTION: 0x0058CA80
-void *__cdecl ReadVector4At(void *out, unsigned char *base, int offset)
-{
-    CopyVector4At(out, base, offset);
-    return out;
-}
 } // namespace Gff4
 
 namespace Gff4

@@ -24,7 +24,7 @@ template <class T> static __forceinline T &AtOrEmpty(std::vector<T> &v, unsigned
     {
         return v[index];
     }
-    return VectorAtOrEmpty<T>::s_default;
+    return ECBase::ECDynArray<T>::s_default;
 }
 
 typedef General::SafePointer<ObjectNodeLightReference> LightRef;

@@ -706,19 +706,11 @@ void *Renderer::LightManagerDefault::LightSubsetOf(void *renderable)
     return 0;
 }
 
-namespace Renderer
+// FUNCTION: 0x004622F0
+template <> void *ECBase::ECDynArray<Renderer::LightReference>::At(unsigned int index)
 {
-// FUNCTION: 0x004622F0 Renderer::VectorAtOrEmpty::AtOrEmpty
-template <> LightReference *VectorAtOrEmpty<LightReference>::AtOrEmpty(unsigned int index)
-{
-    if (index < size())
-    {
-        return &(*this)[index];
-    }
-    return &ECBase::ECDynArray<LightReference>::s_default;
+    return GetOrDefault(index);
 }
-
-} // namespace Renderer
 
 #include <windows.h>
 // Keep the request header's original string layout isolated from the STL.
@@ -1350,8 +1342,7 @@ void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **
         p3->z == 0.0f)
     {
         General::SafePointer<ObjectNodeLightReference> *handle =
-            ((VectorAtOrEmpty<General::SafePointer<ObjectNodeLightReference> > *)&figureStatic.references)
-                ->AtOrEmpty(1);
+            static_cast<General::SafePointer<ObjectNodeLightReference> *>(figureStatic.references.At(1));
         GraphicsStructures::ObjectNodeLight *light = (GraphicsStructures::ObjectNodeLight *)handle->Get()->unk18;
         Math::Vector4f position;
         position.x = 0.0f;
