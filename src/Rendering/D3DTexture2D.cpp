@@ -78,9 +78,3 @@ int D3DDriver::D3DTexture2D::GetHeight()
 {
     return height;
 }
-
-// FUNCTION: 0x00874E40
-int D3DDriver::D3DTexture2D::GetPool()
-{
-    return pool;
-}

@@ -437,9 +437,3 @@ int M2DA::AddMatchingParts(ECBase::ECList<ECBase::ECString> *resourceList, bool 
     }
     return -1;
 }
-
-// FUNCTION: 0x00875210
-unsigned int M2DA::GetColumnCount()
-{
-    return columnCount;
-}
