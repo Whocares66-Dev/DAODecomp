@@ -982,7 +982,7 @@ def _copies_job(path):
             sec = sym['section']
             if sec <= 0 or not c.sections[sec]['flags'] & 0x20:
                 continue
-            nxt = [x['value'] for x in c.section_symbols(sec) if x['value'] > sym['value']]
+            nxt = [x['value'] for x in c.section_symbols(sec) if x['value'] > sym['value'] and (x['type'] & 0x20)]
             start, end = sym['value'], min(nxt) if nxt else len(c.sections[sec]['data'])
             out.append((name, c.sections[sec]['data'][start:end],
                         [o - start for o, _, _ in c.sections[sec]['relocs'] if start <= o < end]))

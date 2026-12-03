@@ -31,6 +31,7 @@ import difflib
 import json
 import os
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -298,11 +299,16 @@ class Checker:
             data = bytes.fromhex(name.split('@', 1)[1])[::-1]
         else:
             sec = self.coff.sections[sym['section']]['data']
-            end = sec.find(b'\0\0' if name.startswith('??_C@_1') else b'\0', sym['value'])
-            data = sec[sym['value']:end + (2 if name.startswith('??_C@_1') else 1)]
+            pos = sym['value']
+            if name.startswith('??_C@_1'):
+                end = next((i for i in range(pos, len(sec) - 1, 2) if sec[i:i + 2] == b'\0\0'), -1)
+                data = sec[pos:end + 2] if end >= 0 else sec[pos:]
+            else:
+                end = sec.find(b'\0', pos)
+                data = sec[pos:end + 1] if end >= 0 else sec[pos:]
         start = observed - addend
         try:
-            ok = self.pe.read(start, len(data)) == data
+            ok = bool(data) and self.pe.read(start, len(data)) == data
         except ValueError:
             ok = False
         if not ok:
@@ -317,8 +323,9 @@ class Checker:
         self.aux_done.add((index, sym['value']))
         data = self.coff.sections[index]['data']
         # One section can hold several pieces (an EH section: unwind funclets, then the handler stub), and the
-        # linker does not keep them together: compare only this symbol's piece, from it to the next symbol.
-        nxt = [x['value'] for x in self.coff.section_symbols(index) if x['value'] > sym['value']]
+        # linker does not keep them together: compare only this symbol's piece, from it to the next function symbol
+        # (ignoring internal $LN labels whose type has no 0x20 function bit).
+        nxt = [x['value'] for x in self.coff.section_symbols(index) if x['value'] > sym['value'] and (x['type'] & 0x20)]
         start, end = sym['value'], (min(nxt) if nxt else len(data))
         if sym['name'].startswith('??_7'):
             start, end = 0, len(data)  # a vftable's section starts with its RTTI locator pointer
@@ -635,6 +642,14 @@ def main(*, record_attempt=False):
     tmp_root.mkdir(parents=True, exist_ok=True)
     work = Path(args.keep) if args.keep else Path(tempfile.mkdtemp(prefix='daocheck', dir=str(tmp_root)))
     work.mkdir(parents=True, exist_ok=True)
+    try:
+        return _run_check(args, src, pe, work, record_attempt=record_attempt)
+    finally:
+        if not args.keep:
+            shutil.rmtree(work, ignore_errors=True)
+
+
+def _run_check(args, src, pe, work, *, record_attempt=False):
     flags = args.flags
     # a file may carry its own flags (`// FLAGS: /O1 ...`): some of the game's libraries were built otherwise (the C
     # runtime, libjpeg, parts of the STL and Scaleform optimise for size: tools/flagsearch.py, 2026-11-21)
@@ -704,7 +719,7 @@ def main(*, record_attempt=False):
     bound = {k: int(v, 16) for k, v in bound.items()}
     ck = Checker(coff, pe, annotated, bound)
     names = {a: t['name'] for a, t in daodb.table().items() if t['name']}
-    results, allok = [], not errors
+    results, allok, all_problems = [], not errors, []
     passed = allok  # allok: every function matches; passed: every function matches or is NONMATCHING (the exit code)
     for addr, (sym, dem, line) in annotated:
         s = coff.defined(sym)
@@ -716,10 +731,14 @@ def main(*, record_attempt=False):
         first_size, size = extents[addr]
         rep = ck.compare(s['section'], addr, compiled, sym, start=s['value'])
         mine = [p for p in ck.problems]
+        all_problems.extend(mine)
         ck.problems.clear()
         if size is not None and size != len(compiled):
             end = addr + len(compiled)
-            ends_clean = pe.read(end, 1)[0] in (0xcc, 0x90) or end in daodb.table()
+            try:
+                ends_clean = pe.read(end, 1)[0] in (0xcc, 0x90) or end in daodb.table()
+            except ValueError:
+                ends_clean = end in daodb.table()
             if first_size == size and len(compiled) > size and not rep['diffs'] and ends_clean:
                 # every byte matches over a longer span than Ghidra's extent, and the original ends there too:
                 # Ghidra cut the function short (it does at calls it takes for no-return), not the candidate
@@ -804,7 +823,7 @@ def main(*, record_attempt=False):
         else:
             # a partly matching file: a matched (or byte-identical) function's own references are verified by its bytes; a symbol counts
             # only when no function that references it disagreed about its address (problems name the symbol)
-            disputed = {p[0] for p in ck.problems if isinstance(p, tuple)}
+            disputed = {p[0] for p in all_problems if isinstance(p, tuple)}
             for r in results:
                 # bytes identical: every reference's address is proven by them, even where a name check failed
                 # (a stand-in's name at the right address); the link binds by address
@@ -829,10 +848,6 @@ def main(*, record_attempt=False):
                 cur.setdefault(k, '0x%08x' % v)
         SYMBOLS.parent.mkdir(exist_ok=True)
         SYMBOLS.write_text(json.dumps(dict(sorted(cur.items())), indent=1) + '\n')
-    if not args.keep:
-        for f in work.iterdir():
-            f.unlink()
-        work.rmdir()
     return 0 if passed else 1
 
 

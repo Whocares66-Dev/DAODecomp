@@ -376,17 +376,33 @@ def unproven(bind_sources, binds, defined, learned=None, objdir=None):
 
 
 DATA_CODES = ('_7', '_8', '_R', '_C', '_B')  # ??_7 vftable, ??_8 vbtable, ??_R RTTI, ??_C string, ??_B guard
+LOCAL_SCOPE_RX = re.compile(r'@\?(?:\d|[A-P]+@)\?\?')
+STD_VBASE_CLASSES = frozenset({
+    'std::basic_istream', 'std::basic_ostream', 'std::basic_iostream',
+    'std::basic_ifstream', 'std::basic_ofstream', 'std::basic_fstream',
+    'std::basic_istringstream', 'std::basic_ostringstream', 'std::basic_stringstream',
+    'std::istrstream', 'std::ostrstream', 'std::strstream',
+})
 
 
 def symbol_kind(sym):
     """'code', 'data' or None (a C name without decoration: either), read off the decoration."""
     if sym.startswith('__imp_'):
         return 'data'  # an import address table entry
-    if re.match(r'\?[^?@]+@\?[0-9A-P]+\?\?', sym):
-        return 'data'  # a function's local static: ?name@?1??function...@4<type>
+    if re.match(r'\?[^?@]+@\?(?:\d|[A-P]+@)\?\?', sym):
+        return 'data'  # a function's local static: ?name@?1??function...@4<type> or ?name@?BL@??function...
     if sym.startswith('?'):
+        if sym.startswith('??') and sym[2:4] in DATA_CODES:
+            return 'data'
+        if LOCAL_SCOPE_RX.search(sym):
+            import linklib as L
+            full = L.undecorate(sym, 0) or ''
+            prefix = full.split('`', 1)[0]
+            if re.search(r'\b__(?:cdecl|thiscall|stdcall|fastcall)\b', prefix):
+                return 'code'
+            return 'data' if full else None
         if sym.startswith('??'):
-            return 'data' if sym[2:4] in DATA_CODES else 'code'
+            return 'code'
         try:
             _, i = daodb._names(sym, 1, [])
         except (ValueError, IndexError):
@@ -443,12 +459,21 @@ CONV = {'A': 'cdecl', 'E': 'thiscall', 'G': 'stdcall', 'I': 'fastcall'}
 
 def decoration(sym):
     """(function kind, convention) read off a C++ decorated function name: kind 'member', 'static' or 'free'; None
-    for what is not read here (a function template ??$, a member of a function-local class, a thunk with an
-    adjustor, data)."""
+    for what is not read here (a function template ??$, a thunk with an adjustor, data)."""
     if not sym.startswith('?') or sym.startswith('??$'):
         return None
-    if re.search(r'@\?[0-9A-P]+\?\?', sym):
-        return None  # a member of a function-local class (?1??Function...): its scope is not read here
+    if LOCAL_SCOPE_RX.search(sym):
+        # A member of a function-local class (?1??Func... or ?BL@??Func...): read its own outer declaration before
+        # the enclosing function's backtick-quoted signature so we never confuse the enclosing function's convention.
+        import linklib as L
+        full = L.undecorate(sym, 0) or ''
+        prefix = full.split('`', 1)[0]
+        m = re.search(r'\b__(cdecl|thiscall|stdcall|fastcall)\b', prefix)
+        if not m:
+            return None
+        kind = 'static' if re.search(r'\bstatic\b', prefix) else (
+            'member' if re.search(r'\b(?:public|protected|private):', prefix) else 'free')
+        return kind, m.group(1)
     i = 1
     if sym.startswith('??'):
         i = 4 if sym[2] == '_' else 3
@@ -516,8 +541,9 @@ def expected_ret(sym, vbase_classes=frozenset()):
     head = re.sub(r'^(?:(?:public|protected|private):\s*)?(?:(?:static|virtual)\s+)*', '', full[:i]).strip()
     conv_at = head.find('__' + conv)
     ret_type = head[:conv_at].strip() if conv_at >= 0 else ''
-    if (re.match(r'(?:class|struct|union)\s', ret_type) and not ret_type.endswith(('*', '&'))) or \
-            re.search(r'::operator (?:class|struct|union) [^*&]*$', head):
+    ret_plain = re.sub(r'\b(?:const|volatile)\b', '', ret_type).strip()
+    if (re.match(r'(?:class|struct|union)\s', ret_plain) and not ret_plain.endswith(('*', '&'))) or \
+            re.search(r'::operator (?:const\s+|volatile\s+)*(?:class|struct|union) [^*&]*$', head):
         out.add(n + 4)  # a class returned by value may come through a hidden pointer argument
     if sym.startswith('??0'):
         cls = daodb.strip_templates(head[conv_at + len(conv) + 2:].strip() if conv_at >= 0 else '').rsplit('::', 1)[0]
@@ -539,10 +565,10 @@ def exe_rets(addr):
 
 
 def vbase_classes(names):
-    """The classes (templates: without arguments) with a vbtable (??_8) among names: their constructors take the
-    hidden most-derived flag."""
+    """The classes (templates: without arguments) with a vbtable (??_8) among names (plus the standard C++ iostream
+    classes that virtually inherit std::basic_ios): their constructors take the hidden most-derived flag."""
     import linklib as L
-    out = set()
+    out = set(STD_VBASE_CLASSES)
     for n in names:
         if n.startswith('??_8'):
             u = L.undecorate(n, 0) or ''
@@ -552,11 +578,11 @@ def vbase_classes(names):
     return out
 
 
-def type_mismatches(uses, section_of):
+def type_mismatches(uses, section_of, extra_names=()):
     """Bindings wrong by construction: a function name bound to data, a data name bound to code, or a function whose
     declaration pops another number of argument bytes than the exe's function at the address (`ret N`)."""
     rows, counts = [], Counter()
-    vb = vbase_classes({n for names in uses.values() for n in names})
+    vb = vbase_classes({n for names in uses.values() for n in names} | set(extra_names))
     for addr in sorted(uses):
         sec = section_of(addr)
         for n, files in sorted(uses[addr].items()):
@@ -632,7 +658,7 @@ def run(ctx, section_of, outdir, partial=False):
     out['rows'] = rows
     out['unproven_refs'] = unproven(ctx.get('bind_sources', {}), ctx['binds_by_src'], defined, ctx['learned'],
                                     ctx['objdir'])
-    out['type_mismatches'] = type_mismatches(uses, section_of)
+    out['type_mismatches'] = type_mismatches(uses, section_of, extra_names=defined)
     apply_exceptions(out)
     (outdir / 'name_splits.json').write_text(json.dumps(out, indent=0), encoding='utf-8')
     return out
@@ -760,7 +786,7 @@ def main():
         return
     if a.check:
         print(msg)
-        sys.exit(1 if ok is False else 0)
+        sys.exit(0 if ok is True else 1)
 
 
 if __name__ == '__main__':

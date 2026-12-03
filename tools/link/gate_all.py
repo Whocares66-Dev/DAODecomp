@@ -8,11 +8,13 @@ import argparse, os, subprocess, sys, time
 from pathlib import Path
 
 NO_WINDOW_LOW = 0x08000000 | 0x00004000
-GATES = [  # name, command (run from the worktree root). custom_exe build runs its extract first; codegate and layoutgate
-    # read that extract, so they come after it (they failed on stale measurements when run before, 2026-12-03)
-    ('lint', ['tools/lint.py', '--strict']),
+GATES = [  # name, command (run from the worktree root).
+    # build_objs + measure_link come first so lint (standin_kinds fake overload) and name_splits read fresh
+    # measurements rather than stale/absent ones; extract reuses the just-built plain link instead of running it twice;
+    # codegate and layoutgate read that extract, so they come after it.
     ('build_objs', ['tools/link/build_objs.py', '--set', 'plain', '--jobs', '{jobs}']),
-    ('measure_link', ['tools/link/measure_link.py', 'plain', '--jobs', '{jobs}']),
+    ('measure_link', ['tools/link/measure_link.py', 'plain', '--jobs', '{jobs}', '--strict']),
+    ('lint', ['tools/lint.py', '--strict']),
     ('name_splits', ['tools/link/name_splits.py', '--check']),
     ('extract', ['tools/custom_exe.py', 'extract', '--jobs', '{jobs}']),
     ('custom_exe', ['tools/custom_exe.py', 'build', '--jobs', '{jobs}']),
@@ -41,10 +43,13 @@ def main():
             print('%-13s MISSING on this branch (%s): merge claude/other-exe-integ' % (name, cmd[0]), flush=True)
             failed.append(name)
             continue
+        run_cmd = [c.format(jobs=a.jobs) for c in cmd]
+        if name == 'extract' and 'build_objs' not in skip and 'measure_link' not in skip:
+            run_cmd.append('--reuse-plain')
         t0 = time.time()
         log = out / (name + '.log')
         with open(log, 'w', encoding='utf-8', errors='replace') as f:
-            r = subprocess.run([sys.executable] + [c.format(jobs=a.jobs) for c in cmd], cwd=root, stdout=f,
+            r = subprocess.run([sys.executable] + run_cmd, cwd=root, stdout=f,
                                stderr=subprocess.STDOUT, creationflags=NO_WINDOW_LOW)
         tail = ''
         try:

@@ -438,6 +438,19 @@ def plain_mode(a):
     print('[plain] compared: %s, %s (%d s)%s' % (summary['compare'], name_splits.line(splits), summary['seconds'],
                                                  ' *** STALE: %d units not current (--allow-stale) ***' % len(stale_units)
                                                  if a.allow_stale else ''))
+    if a.strict:
+        cmp_ = summary['compare']
+        problems = []
+        for k in ('differs', 'absent', 'duplicate'):
+            if cmp_.get(k, 0):
+                problems.append('%s=%d' % (k, cmp_[k]))
+        if summary.get('duplicate_symbols', 0):
+            problems.append('duplicate_symbols=%d' % summary['duplicate_symbols'])
+        if summary.get('left_out_corrupt'):
+            problems.append('left_out_corrupt=%d' % len(summary['left_out_corrupt']))
+        if problems:
+            print('[plain] STRICT FAIL: %s' % ', '.join(problems), file=sys.stderr, flush=True)
+            sys.exit(1)
 
 
 def main():
@@ -448,6 +461,9 @@ def main():
     ap.add_argument('--allow-stale', action='store_true',
                     help='link the objects as they are, even those older than their sources or headers (the summary '
                          'line and summary.json say so)')
+    ap.add_argument('--strict', action='store_true',
+                    help='exit 1 if any annotated function differs/is absent/duplicate, or if duplicate_symbols or '
+                         'corrupt objects occurred')
     a = ap.parse_args()
     plain_mode(a)
 

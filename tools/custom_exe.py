@@ -82,8 +82,17 @@ def extract(a):
     logs = OUT / 'logs'
     logs.mkdir(exist_ok=True)
     jobs = str(a.jobs)
-    run_step(['tools/link/build_objs.py', '--set', 'plain', '--jobs', jobs], logs / 'build_objs.log', env)
-    run_step(['tools/link/measure_link.py', 'plain', '--jobs', jobs], logs / 'measure_link.log', env)
+    skip_plain = False
+    if getattr(a, 'reuse_plain', False):
+        sys.path.insert(0, str(ROOT / 'tools' / 'link'))
+        import build_objs
+        plain_dir = ROOT / 'build' / 'link' / 'plain'
+        if (plain_dir / 'compare.json').exists() and (plain_dir / 'summary.json').exists() and not build_objs.stale('plain'):
+            skip_plain = True
+            print('[custom-exe] reusing current plain objects and measuring link (--reuse-plain)', flush=True)
+    if not skip_plain:
+        run_step(['tools/link/build_objs.py', '--set', 'plain', '--jobs', jobs], logs / 'build_objs.log', env)
+        run_step(['tools/link/measure_link.py', 'plain', '--jobs', jobs], logs / 'measure_link.log', env)
     run_step(['tools/link/code_coverage.py', '--jobs', jobs], logs / 'code_coverage.log', env)
     run_step(['tools/link/data_compare.py', '--jobs', jobs], logs / 'data_compare.log', env)
     (OUT / 'extract.json').write_text(json.dumps(dict(image=str(image), sha256=digest, time=time.ctime()), indent=1),
@@ -101,7 +110,8 @@ def import_libraries(L):
     syslibs, static = [], []
     only = OUT / 'implibs'  # import-only copies of libraries that also hold static members (dinput8's data formats)
     only.mkdir(parents=True, exist_ok=True)
-    L.PRIORITY_LIB_DIRS.insert(0, only)
+    if only not in L.PRIORITY_LIB_DIRS:
+        L.PRIORITY_LIB_DIRS.insert(0, only)
     for n in L.SYSLIBS:
         (only / n).unlink(missing_ok=True)
         path = next((d / n for d in L.lib_dirs() if (d / n).exists()), None)
@@ -167,7 +177,7 @@ def make_plan(jobs, source_ranges=None):
         raise SystemExit('custom_exe: %d units failed to compile (fix them, then extract again): %s' % (
             len(failed), ', '.join(failed)))
     LINKDIR.mkdir(parents=True, exist_ok=True)
-    if F.PSDK.is_dir():
+    if F.PSDK.is_dir() and F.PSDK not in L.PRIORITY_LIB_DIRS:
         L.PRIORITY_LIB_DIRS.append(F.PSDK)
     implibs, syslibs, static = import_libraries(L)
     print('[custom-exe] import libraries: %d from the exe, %d system; static libraries left out: %s' % (
@@ -317,6 +327,8 @@ def main():
     e = sub.add_parser('extract', help='check the image and refresh the measurements')
     e.add_argument('--image', default=None, help='your own DAOrigins.exe (default: tools/daodb.py EXE)')
     e.add_argument('--jobs', type=int, default=4)
+    e.add_argument('--reuse-plain', action='store_true',
+                   help='skip build_objs and measure_link when plain objects and compare.json are already current')
     b = sub.add_parser('build', help='generate, link, audit, write build/custom-exe/DAOrigins.exe')
     b.add_argument('--jobs', type=int, default=4)
     b.add_argument('--source-ranges', default=None,

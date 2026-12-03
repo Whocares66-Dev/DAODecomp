@@ -957,7 +957,7 @@ def class_size(cls):
     return _CLASS_SIZES[cls]
 
 
-LOCAL_STATIC = re.compile(r'^\?[^@]+@\?\d+\?\?')  # ?name@?1??Function@@...: a function-local static
+LOCAL_STATIC = re.compile(r'^\?[^@]+@\?(?:\d|[A-P]+@)\?\?')  # ?name@?1??Function@@... or ?name@?BL@??Function@@...: a function-local static
 KINDS = ('starts elsewhere', 'function-local static', 'smaller than the class', 'misaligned', 'constructed twice',
          'no counterpart')
 

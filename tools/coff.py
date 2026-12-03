@@ -18,6 +18,9 @@ class Coff:
         self.sections = [None]
         for i in range(count):
             name, _, _, length, raw, relptr, _, relcount, _, flags = struct.unpack_from('<8sIIIIIIHHI', self.data, 20 + i * 40)
+            if (flags & 0x01000000) and relcount == 0xFFFF and relptr:
+                relcount = struct.unpack_from('<I', self.data, relptr)[0] - 1
+                relptr += 10
             self.sections.append(dict(
                 index=i + 1, name=name.rstrip(b'\0').decode(errors='replace'), flags=flags,
                 data=bytes(length) if raw == 0 else self.data[raw:raw + length],

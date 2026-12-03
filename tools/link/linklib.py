@@ -298,6 +298,7 @@ def undecorate(sym, flags=0x1000):
 def _params(symbol):
     """A symbol's parameter list, normalized (spaces, const, class/struct/enum keys, conventions dropped)."""
     full = undecorate(symbol, 0)
+    full = re.sub(r'(?:\s*(?:const|volatile|throw\([^()]*\)))+\s*$', '', full)
     if '(' not in full:
         return None
     depth, start = 0, None
@@ -644,6 +645,8 @@ class Comparer:
         pairs functions by address: file-local names such as EH funclets repeat across objects)."""
         exe_raw = self._read(self.exe, address, size)
         our_raw = self._read(self.ours, a, size)
+        if len(exe_raw) != size or len(our_raw) != size:
+            return 'differs', 'unreadable bytes (exe %d, ours %d, want %d)' % (len(exe_raw), len(our_raw), size)
         exe_norm, our_norm = _tables_pair(exe_raw, address, our_raw, a, size)
         orig = list(self.md.disasm(exe_norm, address))
         mine = list(self.md.disasm(our_norm, a))

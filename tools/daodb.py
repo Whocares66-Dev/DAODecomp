@@ -273,6 +273,27 @@ def _skip_func(s, i, back):
     return i
 
 
+def _skip_mangled_symbol(s, i, back):
+    """Skip a mangled symbol embedded in a template non-type argument ($1/$2/$H/$I/$J): name up to '@@', then
+    storage/access code and function signature or variable type."""
+    if s[i] == '?':
+        i += 1
+    if s[i] == '?':  # special name (??0, ??_G, ...)
+        i += 2 if s[i + 1] == '_' else 1
+    _, i = _names(s, i, [])
+    c = s[i]
+    if c in 'YZ':  # free function: calling conv + sig
+        return _skip_func(s, i + 1, back)
+    if c in 'CDKLST':  # static member function: calling conv + sig
+        return _skip_func(s, i + 1, back)
+    if c in 'ABEFIJMNQRUV':  # member function: this-cv + calling conv + sig
+        return _skip_func(s, i + 2, back)
+    if c in '01234':  # data: type + cv char
+        i = _skip_type(s, i + 1, back)
+        return i + 1
+    return s.index('@', i) + 1 if s[i] != '@' else i
+
+
 def _skip_targs(s, i):
     """Template argument list after '?$Name@': types and '$' non-type arguments up to the closing '@'."""
     back = []
@@ -281,11 +302,12 @@ def _skip_targs(s, i):
             k = s[i + 1]
             if k == '0':
                 i = _skip_number(s, i + 2)
-            elif k in '12':  # address of a member / function: a mangled name up to '@@' (+ type); crude
-                _, i = _names(s, i + 2 + (1 if s[i + 2] == '?' else 0), [])
-                while s[i] != '@' and s[i] not in 'ABCD0123456789'[:0]:
-                    break
-                i = s.index('@', i) + 1 if s[i] != '@' else i
+            elif k in '12':  # address of a member / function / global
+                i = _skip_mangled_symbol(s, i + 2, back)
+            elif k in 'HIJ':  # member function pointer with 1/2/3 integer offsets
+                i = _skip_mangled_symbol(s, i + 2, back)
+                for _ in range('HIJ'.index(k) + 1):
+                    i = _skip_number(s, i)
             else:
                 i += 3 if k == 'D' else 2  # $D<n>: template parameter index
                 if k == 'D':
@@ -379,7 +401,7 @@ def _norm(n):
     if m:  # an import: user32.dll!ShowWindow, binkw32.dll!_BinkPause@8 are the functions ShowWindow, BinkPause
         n = m.group(1)
     n = re.sub(r'\?\d+\?\?(?:\?0)?', '', n)  # a function-local static (scope < 10, incl. ctor ?0): Class::?1???0Class::var -> Class::Class::var
-    n = re.sub(r'\?\?([^:]+)::\?[A-P]+::', r'\1::', n)  # a function-local static (scope >= 10): Class::??Func::?BC::var -> Class::Func::var
+    n = re.sub(r'\?\?(?:\?0)?([^:]+)::\?[A-P]+::', r'\1::', n)  # a function-local static (scope >= 10): Class::??Func::?BC::var -> Class::Func::var
     n = n.replace('`', '').replace("'", '').replace('vector deleting destructor', 'scalar deleting destructor')
     # the standard typedefs are their templates: std::wstring::assign is std::basic_string<wchar_t,...>::assign
     n = re.sub(r'\bstd::wstring\b', 'std::basic_string<wchar_t>', n)

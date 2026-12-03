@@ -89,6 +89,67 @@ def iter_code_files():
                 yield p
 
 
+FUNC_ANNOT_RX = re.compile(r"//\s*FUNCTION:\s*(?:DAO\s+)?(0x[0-9a-fA-F]+)[ \t]*([^\r\n]*)")
+
+
+def _is_comdat_annotation(named, head):
+    """True when a // FUNCTION: annotation emits a COMDAT (SELECT_ANY) that link.exe merges across TUs:
+    a named annotation (header template/inline/explicit instantiation), an inline/__forceinline definition,
+    or a template/explicit instantiation (not a non-inline full specialization `template <>`)."""
+    if named:
+        return True
+    if re.search(r"\b(?:inline|__forceinline)\b", head):
+        return True
+    if re.search(r"\btemplate\b", head) and not re.search(r"\btemplate\s*<\s*>", head):
+        return True
+    return False
+
+
+def _scan_function_annotations(rel, text, by_addr):
+    if "FUNCTION:" not in text:
+        return
+    code = standin_kinds.classdb.strip(text)
+    for m in FUNC_ANNOT_RX.finditer(text):
+        addr = int(m.group(1), 16)
+        named = m.group(2).strip()
+        line_no = text.count("\n", 0, m.start()) + 1
+        # Collect the declaration/definition header up to its '{' or ';' (blanked of comments/strings)
+        rest = code[m.end():]
+        end = len(rest)
+        for ch in ("{", ";"):
+            idx = rest.find(ch)
+            if 0 <= idx < end:
+                end = idx
+        head = rest[:min(end, 400)]
+        by_addr.setdefault(addr, []).append((rel, line_no, named, _is_comdat_annotation(named, head)))
+
+
+def duplicate_function_violations(by_addr):
+    """Flag duplicate // FUNCTION: annotations that cause LNK4006/LNK2005 duplicate definitions
+    (non-COMDAT duplicates across files, or duplicate addresses within one file unless distinct named folds)."""
+    out = []
+    for addr, entries in sorted(by_addr.items()):
+        if len(entries) < 2:
+            continue
+        by_file = {}
+        for e in entries:
+            by_file.setdefault(e[0], []).append(e)
+        for rel, fent in by_file.items():
+            if len(fent) > 1:
+                names = [x[2] for x in fent]
+                if not (all(names) and len(set(names)) == len(names)):
+                    lines = ", ".join(str(x[1]) for x in fent)
+                    out.append(f"{rel}:{fent[0][1]}: Duplicate // FUNCTION: 0x{addr:08X} in same file (lines {lines})")
+        if len(by_file) > 1 and not all(e[3] for e in entries):
+            first = entries[0]
+            for rel, line_no, _named, _comdat in entries[1:]:
+                out.append(
+                    f"{rel}:{line_no}: Duplicate non-COMDAT // FUNCTION: 0x{addr:08X} "
+                    f"(also in {first[0]}:{first[1]}; use inline __declspec(noinline) or remove duplicate)"
+                )
+    return out
+
+
 def run_lint(strict=False, standin_tsv=None, standin_update=False):
     hard_errors = []
     consolidated_standins = []
@@ -98,6 +159,7 @@ def run_lint(strict=False, standin_tsv=None, standin_update=False):
     total_ox = 0
     nm_marks = {}   # address -> (file, line, diff_bytes)
     hack_marks = {}  # address -> first file:line
+    func_annots = {}  # address -> [(file, line, named, is_comdat)]
 
     for p in iter_code_files():
         rel = p.relative_to(ROOT).as_posix()
@@ -128,8 +190,9 @@ def run_lint(strict=False, standin_tsv=None, standin_update=False):
                 line_no = text.count("\n", 0, m.start()) + 1
                 hard_errors.append(f"{rel}:{line_no}: Raw inline __asm: {m.group(0)}")
 
-        if p.suffix.lower() == ".cpp":
+        if p.suffix.lower() in (".cpp", ".c"):
             total_cpp += 1
+            _scan_function_annotations(rel, text, func_annots)
             is_ox = p.name.startswith("0x")
             if is_ox:
                 total_ox += 1
@@ -139,12 +202,13 @@ def run_lint(strict=False, standin_tsv=None, standin_update=False):
                     legacy_ox_standins += 1
                 else:
                     consolidated_standins.append(rel)
-        elif p.suffix.lower() == ".h":
+        elif p.suffix.lower() in (".h", ".hpp"):
             # Exclude VC8 explicit-specialization helper headers and upstream open-source EA SDK headers
             if p.name != "VC8StringOperations.h" and not is_upstream_sdk:
                 if workgraph.DIRTY.search(workgraph._strip_decl_only_std(text)):
                     header_standins.append(rel)
 
+    hard_errors += duplicate_function_violations(func_annots)
     hard_errors += registry_violations(nm_marks, hack_marks)
 
     print(f"Scanned {total_cpp:,} .cpp ({total_cpp - total_ox:,} consolidated, {total_ox:,} 0x*.cpp)")
@@ -329,8 +393,11 @@ def run_format(target_str, check_only=False):
         tmp.write_text(formatted, encoding="utf-8")
         pr = subprocess.run([sys.executable, str(ROOT / "tools" / "daocheck.py"), "--json", str(tmp)],
                             capture_output=True, text=True, cwd=str(ROOT))
+        if pr.returncode != 0:
+            print(f"ABORTED format on {p.name}: formatted copy failed daocheck (rc={pr.returncode})", file=sys.stderr)
+            return 1
         try:
-            res = json.loads(pr.stdout)
+            res = json.loads(pr.stdout[pr.stdout.index("["):])
         except Exception:
             print(f"ABORTED format on {p.name}: formatted copy failed to compile", file=sys.stderr)
             return 1
@@ -338,7 +405,10 @@ def run_format(target_str, check_only=False):
         # a NONMATCHING function keeps exactly the byte count its marker records
         marks = nonmatching.markers(formatted)[0]
         want = lambda x: (marks.get(int(x["address"], 16), (0, -1))[1] if x.get("nonmatching") else 0)  # noqa: E731
-        if not rows or not all(x.get("byte_diffs", 1) == want(x) for x in rows):
+        if not rows or not all(
+            x.get("byte_diffs", 1) == want(x) and (x.get("nonmatching") or x.get("match"))
+            for x in rows
+        ):
             print(f"ABORTED format on {p.name}: byte diff detected after formatting!", file=sys.stderr)
             return 1
     p.write_text(formatted, encoding="utf-8")

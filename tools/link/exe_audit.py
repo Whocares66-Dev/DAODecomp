@@ -405,7 +405,7 @@ def audit_initializers(plan, ctx):
     ok = base is None or len(errors) <= base
     return _ok(ok, '%d initializer objects checked: %s; %d errors (baseline %s)' % (
         len(rows), dict(kinds.most_common()), len(errors), base),
-        ['%s %s %s: %s' % (r.get('init'), r.get('object'), r.get('kind'), r.get('detail', '')) for r in errors][:200])
+        ['0x%08X 0x%08X %s: %s' % (r['init'], r['object'], r.get('kind'), r.get('detail', '')) for r in errors][:200])
 
 
 VFT_BASELINE = L.ROOT / 'dev' / 'custom-exe-vftables-baseline.json'

@@ -106,7 +106,10 @@ def measure(jobs, refresh):
     import linklib as L
     link_dir, out = L.LINK / 'plain', OUTDIR
     out.mkdir(parents=True, exist_ok=True)
-    if refresh or not (out / 'code_pairs.jsonl').exists():
+    pairs_path, cov_path, map_path = out / 'code_pairs.jsonl', out / 'code_coverage.json', link_dir / 'measure.map'
+    stale = (not pairs_path.exists() or not cov_path.exists()
+             or (map_path.exists() and pairs_path.stat().st_mtime < map_path.stat().st_mtime))
+    if refresh or stale:
         print('[codegate] pairing (code_coverage)', flush=True)
         cov = C.Coverage(link_dir, out, 12, jobs)
         cov.run(link_dir, link_dir / 'manifest.json')

@@ -27,6 +27,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -35,18 +36,20 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 import daocheck  # noqa: E402
 import extract_keys  # noqa: E402
+import nonmatching  # noqa: E402
 
 LINK = ROOT / 'build' / 'link'
 NO_WINDOW_LOW = 0x08000000 | 0x00004000  # CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS (children inherit both)
 INCLUDE_RE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*([<"])([^">]+)[">]', re.M)
-CHECKER_FILES = ('daocheck.py', 'coff.py', 'daodb.py')
+CHECKER_FILES = ('daocheck.py', 'coff.py', 'daodb.py', 'nonmatching.py')
 
 
 class Deps:
     """Transitive project-header closure of a file, by its #include lines (cached per header)."""
 
     def __init__(self, root):
-        self.inc = root / 'include'
+        self.root = Path(root).resolve()
+        self.inc = self.root / 'include'
         self.cache = {}
         self.text = {}
 
@@ -59,6 +62,8 @@ class Deps:
         return self.text[p]
 
     def _direct(self, p):
+        if p in self.cache:
+            return self.cache[p]
         out = []
         for quote, name in INCLUDE_RE.findall(self._read(p).decode('utf-8', 'replace')):
             name = name.replace('\\', '/')
@@ -67,6 +72,7 @@ class Deps:
                 if c.is_file():
                     out.append(c.resolve())
                     break
+        self.cache[p] = out
         return out
 
     def closure(self, p):
@@ -83,7 +89,7 @@ class Deps:
         h = hashlib.sha1(extra.encode())
         h.update(self._read(src))
         for d in sorted(self.closure(src)):
-            h.update(str(d.relative_to(ROOT) if ROOT in d.parents else d).encode())
+            h.update(str(d.relative_to(self.root) if self.root in d.parents else d).encode())
             h.update(self._read(d))
         return h.hexdigest()
 
@@ -128,13 +134,35 @@ def cache_get(cdir, key, out_obj):
 def cache_put(cdir, key, out_obj, row):
     """Keep a successfully built unit (object first, then its row: a reader never sees a row without an object)."""
     try:
-        tmp = cdir / ('%s.%d.tmp' % (key, os.getpid()))
+        tmp = cdir / ('%s.%d.%d.tmp' % (key, os.getpid(), threading.get_ident()))
         shutil.copyfile(out_obj, tmp)
         os.replace(tmp, cdir / (key + '.obj'))
         tmp.write_text(json.dumps({k: v for k, v in row.items() if k != 'hash'}), encoding='utf-8')
         os.replace(tmp, cdir / (key + '.json'))
     except OSError:
         pass
+
+
+def _parse_json_list(stdout):
+    """Parse the JSON list printed by daocheck.py --json, tolerating leading NOT FOUND lines."""
+    s = stdout.strip()
+    if s.startswith('['):
+        try:
+            got = json.loads(s)
+            if isinstance(got, list):
+                return got
+        except ValueError:
+            pass
+    pos = stdout.rfind('\n[')
+    while pos >= 0:
+        try:
+            got = json.loads(stdout[pos + 1:])
+            if isinstance(got, list):
+                return got
+        except ValueError:
+            pass
+        pos = stdout.rfind('\n[', 0, pos)
+    return None
 
 
 def compile_plain(src, rel, out_obj, work):
@@ -147,16 +175,13 @@ def compile_plain(src, rel, out_obj, work):
         obj = wd / 'unit.obj'
         if not obj.exists():
             return dict(ok=False, error=(r.stdout + r.stderr).strip()[-600:])
-        try:
-            results = json.loads(r.stdout[r.stdout.index('['):])
-        except ValueError:
-            results = None
+        results = _parse_json_list(r.stdout)
+        if results is None:
+            return dict(ok=False, error='checker output unreadable: ' + (r.stdout + r.stderr).strip()[-300:],
+                        results=None)
         out_obj.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(obj, out_obj)
-        row = dict(ok=True, error=None, results=results)
-        if results is None:
-            row['error'] = 'checker output unreadable: ' + (r.stdout + r.stderr).strip()[-300:]
-        return row
+        return dict(ok=True, error=None, results=results)
     finally:
         shutil.rmtree(wd, ignore_errors=True)
 
@@ -168,8 +193,12 @@ def plan(kind, manifest, only=None, force=False):
     objs = LINK / kind / 'objs'
     deps = Deps(ROOT)
     checker = ''
+    nm_stamp = ''
     if kind == 'plain':
         checker = hashlib.sha1(b''.join((ROOT / 'tools' / f).read_bytes() for f in CHECKER_FILES)).hexdigest()
+        nm_path = nonmatching.registry_path()
+        if nm_path.exists():
+            nm_stamp = hashlib.sha1(nm_path.read_bytes()).hexdigest()
     # the src units, and the data the build reads from the exe (tools/extract_keys.py: build/generated/keys.cpp)
     files = sorted((ROOT / 'src').rglob('*.cpp')) + extract_keys.generate()
     rels = {f: f.relative_to(ROOT).as_posix() for f in files}
@@ -178,7 +207,10 @@ def plan(kind, manifest, only=None, force=False):
     todo = []
     for f in files:
         rel = rels[f]
-        h = deps.digest(f, kind + '|' + daocheck.source_flags(f) + '|' + checker)
+        extra = kind + '|' + daocheck.source_flags(f) + '|' + checker
+        if nm_stamp and b'NONMATCHING' in deps._read(f):
+            extra += '|nm:' + nm_stamp
+        h = deps.digest(f, extra)
         row = manifest.get(rel)
         if force or not row or not row.get('ok') or row.get('hash') != h or not (objs / (rel + '.obj')).exists():
             todo.append((f, rel, h))
@@ -252,7 +284,12 @@ def main():
     ap.add_argument('--force', action='store_true', help='rebuild even when the hash is unchanged (no cache)')
     ap.add_argument('--no-cache', action='store_true', help='compile every unit to build; neither read nor fill the cache')
     a = ap.parse_args()
-    build(a.set, max(1, a.jobs), a.only, a.force, use_cache=not a.no_cache)
+    manifest = build(a.set, max(1, a.jobs), a.only, a.force, use_cache=not a.no_cache)
+    failed = sorted(rel for rel, r in manifest.items() if (not a.only or re.search(a.only, rel)) and not r.get('ok'))
+    if failed:
+        print('[%s] FAIL: %d unit(s) failed to build: %s' % (a.set, len(failed), ', '.join(failed[:20])),
+              file=sys.stderr, flush=True)
+        sys.exit(1)
 
 
 if __name__ == '__main__':

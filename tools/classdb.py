@@ -25,12 +25,26 @@ ANNOT = re.compile(r'//\s*FUNCTION:\s*(0x[0-9a-fA-F]+)')
 OPEN = re.compile(r'\b(namespace|class|struct|union)\s+([A-Za-z_]\w*)\s*(?::[^{;()]*)?\{')
 
 
+_STRIP_RX = re.compile(
+    r"//[^\n]*|/\*.*?\*/|L?\"(?:\\.|[^\"\\\n])*\"|L?'(?:\\.|[^'\\\n])*'",
+    re.S,
+)
+
+
 def strip(text):
-    """Comments and string literals blanked out (same length), so braces inside them do not count."""
-    out = re.sub(r'//[^\n]*', lambda m: ' ' * len(m.group(0)), text)
-    out = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', ' ', m.group(0)), out, flags=re.S)
-    out = re.sub(r'L?"(?:\\.|[^"\\\n])*"', lambda m: '"' + ' ' * (len(m.group(0)) - 2) + '"', out)
-    return out
+    """Comments, string literals and char literals blanked out (same length), so braces inside them do not count."""
+    def _blank(m):
+        s = m.group(0)
+        if s.startswith('/*'):
+            return re.sub(r'[^\n]', ' ', s)
+        if s.startswith(('"', 'L"')):
+            q = s.index('"')
+            return s[:q + 1] + ' ' * (len(s) - q - 2) + '"'
+        if s.startswith(("'", "L'")):
+            q = s.index("'")
+            return s[:q + 1] + ' ' * (len(s) - q - 2) + "'"
+        return ' ' * len(s)
+    return _STRIP_RX.sub(_blank, text)
 
 
 def scan(path):

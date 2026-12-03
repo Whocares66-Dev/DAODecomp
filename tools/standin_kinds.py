@@ -51,31 +51,60 @@ def code_files():
                 yield p
 
 
-WARNING_HACK = re.compile(r'#\s*pragma\s+warning\s*\(\s*disable\s*:([^)]*)\)')
+PRAGMA_WARN = re.compile(r'#\s*pragma\s+warning\s*\(([^)]*)\)')
+PRAGMA_ACTION = re.compile(r'\b(disable|default|error|once|suppress|[1-4])\s*:\s*([0-9\s]+)')
 WARNING_CODES = re.compile(r'\b(4716|4715|4033)\b')
-WARNING_POP = re.compile(r'#\s*pragma\s+warning\s*\(\s*pop\s*\)')
-ANNOT = re.compile(r'//\s*FUNCTION:\s*(0x[0-9A-Fa-f]+)')
+ANNOT = re.compile(r'//\s*FUNCTION:\s*(?:DAO\s+)?(0x[0-9A-Fa-f]+)')
 SIGNATURE = re.compile(r'\s*((?:[\w:<>,*&\s]|\([^)]*\))*?)([~\w:<>]+)\s*\(')
-SPECIFIERS = re.compile(r'\b(?:inline|static|virtual|__forceinline|__declspec\([^)]*\)|template\s*<[^>]*>)\s*')
+SPECIFIERS = re.compile(
+    r'\b(?:inline|static|virtual|__forceinline|__cdecl|__stdcall|__thiscall|__fastcall|'
+    r'__declspec\([^)]*\)|template\s*<[^>]*>)\s*|extern\s+"C"\s*'
+)
+GOTO_LABELS = re.compile(r'^(?:[A-Za-z_]\w*\s*:\s*)+')
+
+
+def _disabled_spans(code):
+    """[(start, end)] byte spans of code where warning 4716, 4715 or 4033 is disabled,
+    tracking `#pragma warning(push)` / `pop` nesting and `disable` / `default` / `error` / level changes."""
+    stack, active, spans, start = [], set(), [], None
+    for m in PRAGMA_WARN.finditer(code):
+        arg = m.group(1).strip()
+        if re.fullmatch(r'push(?:\s*,\s*\d+)?', arg):
+            stack.append(set(active))
+        elif arg == 'pop':
+            active = stack.pop() if stack else set()
+        else:
+            for part in PRAGMA_ACTION.finditer(arg):
+                action, nums = part.group(1), set(WARNING_CODES.findall(part.group(2)))
+                if not nums:
+                    continue
+                if action == 'disable':
+                    active |= nums
+                elif action in ('default', 'error', '1', '2', '3', '4'):
+                    active -= nums
+        if active and start is None:
+            start = m.end()
+        elif not active and start is not None:
+            spans.append((start, m.start()))
+            start = None
+    if start is not None:
+        spans.append((start, len(code)))
+    return spans
 
 
 def missing_returns(text, registry=None):
     """[(address, name, closing-brace line, marked)] of the annotated functions a `#pragma warning(disable : 4716 / 4715
-    / 4033)` covers (to its `#pragma warning(pop)`, else the end of the file) that return a value and do not end with a
-    return or throw statement: the warning silenced so that the function falls off its end with whatever EAX holds, a
-    hack. marked: a `// HACK(<address>)` marker for it in the text and its row in dev/hack-matches.tsv."""
+    / 4033)` covers (respecting `push`/`pop` nesting and `default`/`error` re-enables) that return a value and do not
+    end with a return or throw statement: the warning silenced so that the function falls off its end with whatever EAX
+    holds, a hack. marked: a `// HACK(<address>)` marker for it in the text and its row in dev/hack-matches.tsv."""
     if 'pragma' not in text or not WARNING_CODES.search(text):
         return []
     code = classdb.strip(text)
     rows = registry if registry is not None else nonmatching.hack_registry()[0]
     marks = nonmatching.hack_markers(text)
     out, seen = [], set()
-    for m in WARNING_HACK.finditer(code):
-        if not WARNING_CODES.search(m.group(1)):
-            continue
-        pop = WARNING_POP.search(code, m.end())
-        end = pop.start() if pop else len(code)
-        for f in ANNOT.finditer(text, m.end(), end):
+    for span_start, span_end in _disabled_spans(code):
+        for f in ANNOT.finditer(text, span_start, span_end):
             addr = int(f.group(1), 16)
             if addr in seen:
                 continue
@@ -103,6 +132,7 @@ def missing_returns(text, registry=None):
                 i += 1
             body = code[brace + 1:i].rstrip()
             last = re.split(r'[;{}]', body[:-1])[-1].strip() if body.endswith(';') else ''
+            last = GOTO_LABELS.sub('', last)
             if re.match(r'(?:return|throw)\b', last):
                 continue
             seen.add(addr)
@@ -113,6 +143,7 @@ def missing_returns(text, registry=None):
 def census(splits=name_splits.OUTPUT):
     """{kind: {file: [items]}}. The fake overloads need the measuring link's name_splits.json (None when absent)."""
     out = {k: defaultdict(list) for k in KINDS}
+    hack_rows = nonmatching.hack_registry()[0]
     for p in code_files():
         rel = p.relative_to(ROOT).as_posix()
         text = p.read_text(encoding='utf-8', errors='replace')
@@ -123,7 +154,7 @@ def census(splits=name_splits.OUTPUT):
             out['placeholder'][rel] += ['%s %s' % (what, m) for m in rx.findall(code)]
         if rel.startswith('src/') and p.suffix.lower() == '.cpp':
             out['class copy'][rel] += [n for n in accept.standins(text) if not FESL.search(n)]
-        out['unmarked warning hack'][rel] += ['0x%08X %s' % (a, n) for a, n, _l, marked in missing_returns(text)
+        out['unmarked warning hack'][rel] += ['0x%08X %s' % (a, n) for a, n, _l, marked in missing_returns(text, hack_rows)
                                               if not marked]
     fake = name_splits.fake_overloads(splits)
     if fake is None:

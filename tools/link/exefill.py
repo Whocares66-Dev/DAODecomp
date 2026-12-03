@@ -403,7 +403,7 @@ class ObjPatch:
         struct.pack_into('<I', self.data, s['h'] + 36, s['flags'] & ~SCN_OVFL)
         s['nrel'] = 0
         for i, name, value, sec, typ, storage in self.symbols():
-            if sec == k and storage == 3 and value == 0 and name == s['name']:
+            if sec == k and storage == 3 and value == 0 and name == s['name'] and self.syms[i * 18 + 17]:
                 struct.pack_into('<H', self.syms, (i + 1) * 18 + 4, 0)
         self.changed = True
 
