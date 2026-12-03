@@ -757,7 +757,10 @@ class Plan:
                     refuse = 'writable in the exe, read-only in ours'
                 fits = False
             raise16 = []
-            if a % 16 == 0 and it['section'].startswith(('.data', '.bss')) and self.needs_alignment(a, a + it['size']):
+            # (an object of 16 bytes or more at a 16-aligned exe address counts too: its address reaches SSE code as a
+            # pointer, e.g. a global RenderContext whose constructor stores its matrices with movaps [this])
+            if a % 16 == 0 and it['section'].startswith(('.data', '.bss')) and (
+                    self.needs_alignment(a, a + it['size']) or it['size'] >= 16):
                 places = ([(s, k, v + it['offset'] - it['value']) for s, k, v in self.ext_def.get(sym, ())]
                           if it['external'] else [(src, it['idx'], it['offset'])])
                 if any(off % 16 for s, k, off in places):
