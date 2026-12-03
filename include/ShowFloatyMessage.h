@@ -5,11 +5,11 @@ class ShowFloatyMessage : public Messages::GameMessage
   public:
     ShowFloatyMessage() : Messages::GameMessage()
     {
-        unk4 = 0;
+        floatyId = 0;
     }
     ShowFloatyMessage(const ShowFloatyMessage &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
+        floatyId = other.floatyId;
     }
     virtual void *GetName();
     virtual void vf1C(int, int);
@@ -26,5 +26,5 @@ class ShowFloatyMessage : public Messages::GameMessage
         static unsigned int s_guard;
     };
     static Messages::GameMessage *Create();
-    int unk4;
+    int floatyId;
 };

@@ -8,16 +8,16 @@ class RequestTargetMessage : public Messages::GameMessage
   public:
     __forceinline RequestTargetMessage()
     {
-        unk4 = 0;
-        unk8 = 0;
+        targetType = 0;
+        targetFlags = 0;
     }
     __forceinline RequestTargetMessage(const RequestTargetMessage &other) : Messages::GameMessage(other)
     {
-        unk4 = other.unk4;
-        unk8 = other.unk8;
+        targetType = other.targetType;
+        targetFlags = other.targetFlags;
     }
-    unsigned int unk4;
-    unsigned int unk8;
+    unsigned int targetType;
+    unsigned int targetFlags;
     virtual void *GetName();
     virtual void vf1C(int, int);
     virtual void vf20(int, int, int, int);

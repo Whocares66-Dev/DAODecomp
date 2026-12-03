@@ -11,16 +11,16 @@ extern const unsigned int DAT_00B58DF4;
 // FUNCTION: 0x00A32B50
 CNetLayerSessionInfo::CNetLayerSessionInfo()
 {
-    unk4 = (unsigned char)255;
-    unk5 = (unsigned char)255;
-    unk0 = 0;
-    unk6 = 0;
-    unk7 = 0;
-    unk24 = 1;
-    unk28 = 0;
-    unk2C = 0;
-    unk30 = 1;
-    unk6C = 0;
+    minPlayers = (unsigned char)255;
+    maxPlayers = (unsigned char)255;
+    sessionId = 0;
+    playerCount = 0;
+    sessionFlags = 0;
+    protocolVersion = 1;
+    gameType = 0;
+    pvpSetting = 0;
+    isActive = 1;
+    difficulty = 0;
 }
 
 // From

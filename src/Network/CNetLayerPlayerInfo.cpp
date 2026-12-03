@@ -15,22 +15,22 @@ void CNetLayerPlayerInfo::Clear()
 {
     inUse = 0;
     name4.Assign(L"");
-    unk20 = 0;
-    unk28 = 0;
-    unk2c = 0;
-    unk50 = 0;
-    unk54 = 0;
-    unk58 = 0;
-    unk5c = 0;
+    language = 0;
+    isGameMaster = 0;
+    isPlayer = 0;
+    flags50 = 0;
+    flags54 = 0;
+    flags58 = 0;
+    flags5c = 0;
     str60.Assign(L"");
     str98.Assign(L"");
     strD8.Assign(L"");
-    unkF8 = 0;
+    expansionFlagsF8 = 0;
     str7c.Assign(L"");
-    unkF4 = 0;
-    unkB4 = 0;
-    unkB8 = 0;
-    unkFC = 0;
+    expansionFlagsF4 = 0;
+    statusB4 = 0;
+    stateB8 = 0;
+    portFC = 0;
 }
 
 // From src/Network/0x00A41710_CNetLayerPlayerInfo_CNetLayerPlayerInfo.cpp

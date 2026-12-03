@@ -652,7 +652,7 @@ LookAt::LookAt(AnimBase *model)
 
 namespace Lod
 {
-unsigned char __cdecl IsModelLevelAtMost2OrNull(void *object);
+unsigned char __cdecl IsModelLevelAtMost2OrNull(CCObject *object);
 }
 unsigned int RandomBelow(unsigned int limit);
 float RandomUnitFloat();

@@ -8,16 +8,11 @@
 #include "Gff4/StructReader.h"
 #include "TlkString.h"
 #include <string>
-#include <utility>
 #include <stddef.h>
 class LocString;
 class HeroInfo : public SmartData::SmartObject
 {
   public:
-    HeroInfo(std::pair<ECBase::ECString, std::pair<unsigned int, int> > info); // 0x006CCF30
-    // The same constructor as SaveLoadProxy::AddHero 0x006CEA00 calls it: the
-    // time's two dwords pushed, then the name copied below them (the same
-    // stack layout as the pair above).
     HeroInfo(ECBase::ECString name, unsigned __int64 time); // 0x006CCF30
     virtual ~HeroInfo();                                    // 0x006CBC20 (deleting destructor in slot 4 at
                                                             // 0x006CD590)

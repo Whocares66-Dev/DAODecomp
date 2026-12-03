@@ -3,40 +3,40 @@
 // FUNCTION: 0x00891090
 InputBinding::InputBinding()
 {
-    unk0 = 0;
-    unk4 = 0;
-    unk8 = 0;
-    unk9 = 0;
+    firstKey = 0;
+    secondKey = 0;
+    hasFirstKey = 0;
+    hasSecondKey = 0;
 }
 
 // FUNCTION: 0x008910A0
 InputBinding::InputBinding(int key)
 {
-    unk0 = key;
-    unk4 = 0;
-    unk8 = 1;
-    unk9 = 0;
+    firstKey = key;
+    secondKey = 0;
+    hasFirstKey = 1;
+    hasSecondKey = 0;
 }
 
 // FUNCTION: 0x008910C0
 InputBinding::InputBinding(int key1, int key2)
 {
-    unk0 = key1;
-    unk4 = key2;
-    unk8 = 1;
-    unk9 = 1;
+    firstKey = key1;
+    secondKey = key2;
+    hasFirstKey = 1;
+    hasSecondKey = 1;
 }
 
 // FUNCTION: 0x008910E0
 int *InputBinding::FirstKey(int *out)
 {
-    *out = unk0;
+    *out = firstKey;
     return out;
 }
 
 // FUNCTION: 0x008910F0
 int *InputBinding::SecondKey(int *out)
 {
-    *out = unk4;
+    *out = secondKey;
     return out;
 }

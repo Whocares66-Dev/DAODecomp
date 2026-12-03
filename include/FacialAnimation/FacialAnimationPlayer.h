@@ -153,7 +153,7 @@ class FacialAnimationPlayer : public IFacialAnimationPlayer
     // constructor 0x004C0D90 in the constructor 0x008509A0.
     ECBase::ECString animationGroupName;
     ECBase::ECString animationName;
-    ECBase::ECString unkBC;
+    ECBase::ECString poseRootName;
     ECBase::ECString poseStoreKey;
 };
 } // namespace FacialAnimation

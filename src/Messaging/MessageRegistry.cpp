@@ -124,7 +124,7 @@ bool MessageRegistry::Dispatch(Messages::MessageReceiver *receiver, Messages::Me
 {
     Messages::ClassInfo *receiverType = receiver->GetClassInfo();
     Messages::ClassInfo *messageType = static_cast<Messages::ClassInfo *>(message->GetType());
-    if (receiver->unk4)
+    if (receiver->enabled)
     {
         RegistryHandler *h = Find(receiverType, messageType);
         if (h != 0)
@@ -152,7 +152,7 @@ void MessageRegistry::DeliverPosted()
 }
 
 // FUNCTION: 0x004D8970
-void MessageRegistry::FUN_004D8970(int receiver)
+void MessageRegistry::RemovePostedForReceiver(int receiver)
 {
     std::deque<Messages::PostedMessage>::iterator it = posted.begin();
     while (it != posted.end())

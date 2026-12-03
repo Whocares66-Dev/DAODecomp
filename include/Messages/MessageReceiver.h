@@ -17,6 +17,6 @@ class MessageReceiver
     virtual ~MessageReceiver();
     int CallInitMessageReceiver();
     static ClassInfo s_classInfo;
-    bool unk4;
+    bool enabled;
 };
 } // namespace Messages

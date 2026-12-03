@@ -10,6 +10,9 @@ struct PostedMessage
 {
     MessageReceiver *receiver;
     Message *message;
+    PostedMessage(MessageReceiver *r, Message *m) : receiver(r), message(m)
+    {
+    }
     PostedMessage(const PostedMessage &o)
     {
         receiver = o.receiver;

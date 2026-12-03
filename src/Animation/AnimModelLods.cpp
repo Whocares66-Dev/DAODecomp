@@ -300,7 +300,7 @@ static __forceinline void RecycleCurrentModel(AnimModelLods &owner, ModelCollect
 }
 
 // FUNCTION: 0x00A67CF0
-void AnimModelLods::FUN_00A67CF0(unsigned int level)
+void AnimModelLods::ReleaseModelLod(unsigned int level)
 {
     ModelMap::Iterator found = mapB.TryFind(reinterpret_cast<const int &>(level));
     if (found.valid == true)
@@ -594,7 +594,7 @@ bool AnimModelLods::LoadCrustModel(int a, int b, int c, int d, int e, void *crus
 }
 
 // FUNCTION: 0x00A686E0
-void AnimModelLods::FUN_00A686E0(int level, bool role, bool flag)
+void AnimModelLods::RequestModelLod(int level, bool role, bool flag)
 {
     if (!role)
     {
@@ -691,10 +691,10 @@ bool AnimModelLods::ActivatePendingModel(int mode, int level)
     {
         for (unsigned i = 0; i < 4; ++i)
         {
-            FUN_00A67CF0(i);
-            FUN_00A686E0(i, false, true);
+            ReleaseModelLod(i);
+            RequestModelLod(i, false, true);
             if (owner->IsLodRequested(i))
-                FUN_00A686E0(i, true, true);
+                RequestModelLod(i, true, true);
         }
     }
     return hadPending;

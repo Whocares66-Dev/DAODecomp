@@ -59,11 +59,11 @@ class GroupedInputMappings : public SmartData::SmartObject
         bool IsKeyValid(unsigned int *key);                // 0x00893840
         void SetKey(const InputWord &word, int slot);      // 0x00893A40
 
-        BoolAttr field58;                              // +0x58
-        BoolAttr field68;                              // +0x68
-        StringAttr field78;                            // +0x78
-        StringAttr fieldA0;                            // +0xA0
-        StringAttr fieldC8;                            // +0xC8
+        BoolAttr remappingPrimary;                     // +0x58
+        BoolAttr remappingSecondary;                   // +0x68
+        StringAttr description;                        // +0x78
+        StringAttr primaryMappedKey;                   // +0xA0
+        StringAttr secondaryMappedKey;                 // +0xC8
         ECBase::ECDynArray<Mapping> firstKeyMappings;  // +0xF0
         ECBase::ECDynArray<Mapping> secondKeyMappings; // +0x100
         unsigned int keyWord0;                         // +0x110

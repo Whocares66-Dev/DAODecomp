@@ -38,12 +38,12 @@ class AnimModelLods
     void ReleasePendingLod(unsigned int level);            // 0x00A679C0
     void RequestLodLikeCurrent(int lod, int reason);       // 0x00A68640
     void RequestLodModel(int level, int role, int a, int b, int c,
-                         int d);            // 0x00A68430
-    void ReloadModel(bool band);            // 0x00A68DB0
-    void ReleaseCurrentModel(bool recycle); // 0x00A67D80
-    void FUN_00A67CF0(unsigned int level);  // 0x00A67CF0 (unnamed)
-    void FUN_00A686E0(int level, bool role,
-                      bool flag);             // 0x00A686E0 (unnamed)
+                         int d);              // 0x00A68430
+    void ReloadModel(bool band);              // 0x00A68DB0
+    void ReleaseCurrentModel(bool recycle);   // 0x00A67D80
+    void ReleaseModelLod(unsigned int level); // 0x00A67CF0
+    void RequestModelLod(int level, bool keep,
+                         bool async);         // 0x00A686E0
     void Reset();                             // 0x00A67FC0
     void PollLoads();                         // 0x00A68A40
     void Queue(Graphics::IBaseObject *model); // 0x00A67B00 (all 7 exe callers

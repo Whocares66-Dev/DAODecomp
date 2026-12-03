@@ -15,21 +15,21 @@ CNetLayerSessionInfo::~CNetLayerSessionInfo()
 // FUNCTION: 0x00A32D20
 CNetLayerSessionInfo *CNetLayerSessionInfo::AssignFromListEntry(const CNetLayerSessionListEntry *entry)
 {
-    unk0 = entry->sessionInfo->unk0;
-    unk4 = entry->sessionInfo->unk4;
-    unk5 = entry->sessionInfo->unk5;
-    unk6 = entry->sessionInfo->unk6;
-    unk7 = entry->sessionInfo->unk7;
+    sessionId = entry->sessionInfo->sessionId;
+    minPlayers = entry->sessionInfo->minPlayers;
+    maxPlayers = entry->sessionInfo->maxPlayers;
+    playerCount = entry->sessionInfo->playerCount;
+    sessionFlags = entry->sessionInfo->sessionFlags;
     first = entry->sessionInfo->first;
-    unk24 = entry->sessionInfo->unk24;
-    unk28 = entry->sessionInfo->unk28;
-    unk2C = entry->sessionInfo->unk2C;
-    unk30 = entry->sessionInfo->unk30;
+    protocolVersion = entry->sessionInfo->protocolVersion;
+    gameType = entry->sessionInfo->gameType;
+    pvpSetting = entry->sessionInfo->pvpSetting;
+    isActive = entry->sessionInfo->isActive;
     second = entry->sessionInfo->second;
     third = entry->sessionInfo->third;
-    unk6C = entry->sessionInfo->unk6C;
-    unk70 = entry->sessionInfo->unk70;
-    unk74 = entry->sessionInfo->unk74;
-    unk31 = entry->sessionInfo->unk31;
+    difficulty = entry->sessionInfo->difficulty;
+    buildVersion = entry->sessionInfo->buildVersion;
+    regionId = entry->sessionInfo->regionId;
+    isPrivate = entry->sessionInfo->isPrivate;
     return this;
 }

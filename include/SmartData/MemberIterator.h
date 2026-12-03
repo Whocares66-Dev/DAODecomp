@@ -6,7 +6,7 @@ struct MemberIteratorNode
     virtual ~MemberIteratorNode();
     virtual void Advance();
     virtual bool Slot2();
-    virtual unsigned int unk0C();
+    virtual unsigned int GetKey();
     virtual void *GetValue();
     virtual void Slot5();
     virtual void Slot6();
@@ -22,14 +22,7 @@ class MemberIterator
     unsigned int GetKey();
     void *GetValue();
     void *GetName();
-    union {
-        void *owner;
-        MemberIteratorNode *unk4;
-    };
-    union {
-        MemberIteratorNode *current;
-        MemberIteratorNode *target;
-        MemberIteratorNode *unk8;
-    };
+    void *owner;
+    MemberIteratorNode *current;
 };
 } // namespace SmartData

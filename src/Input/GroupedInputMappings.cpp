@@ -91,13 +91,13 @@ void Eclipse::GroupedInputMappings::GroupedInputs::SetKey(const InputWord &word,
 {
     keysToSave |= 1u << slot;
     ECBase::ECDynArray<Mapping> *mappings = &firstKeyMappings;
-    StringAttr *attr = &fieldA0;
+    StringAttr *attr = &primaryMappedKey;
     unsigned int *keyWord = &keyWord0;
 
     if (slot == 1)
     {
         mappings = &secondKeyMappings;
-        attr = &fieldC8;
+        attr = &secondaryMappedKey;
         keyWord = &keyWord1;
     }
 
@@ -225,10 +225,10 @@ Eclipse::GroupedInputMappings::GroupedInputs *Eclipse::GroupedInputMappings::Get
 void *Eclipse::GroupedInputMappings::GetKeyText(const ECBase::ECString &name)
 {
     GroupedInputs *g = GetAction(name);
-    ECBase::ECString *p = g->fieldA0.GetValueAddress();
+    ECBase::ECString *p = g->primaryMappedKey.GetValueAddress();
     if (p->empty())
     {
-        p = g->fieldC8.GetValueAddress();
+        p = g->secondaryMappedKey.GetValueAddress();
         if (p->empty())
         {
             static ECBase::ECString s_noKeyMappedText(*LocString(0x61727).GetText());
@@ -247,12 +247,12 @@ bool Eclipse::GroupedInputMappings::HandleMessage_EnableKeyRemappingMessage(void
         reinterpret_cast<const ECBase::ECString &>(m->name); // the message header spells its +0x4 string std::wstring
     if (m->bindingSlot == 0)
     {
-        GetAction(name)->field58.Set(true);
+        GetAction(name)->remappingPrimary.Set(true);
         return true;
     }
     if (m->bindingSlot == 1)
     {
-        GetAction(name)->field68.Set(true);
+        GetAction(name)->remappingSecondary.Set(true);
         return true;
     }
     return true;
@@ -261,8 +261,8 @@ bool Eclipse::GroupedInputMappings::HandleMessage_EnableKeyRemappingMessage(void
 // FUNCTION: 0x00894880
 bool Eclipse::GroupedInputMappings::HandleMessage_DisableKeyRemappingMessage(void *msg)
 {
-    GetAction(name)->field58.Set(false);
-    GetAction(name)->field68.Set(false);
+    GetAction(name)->remappingPrimary.Set(false);
+    GetAction(name)->remappingSecondary.Set(false);
     InputMapper::Get()->remapping = 0;
     name.Assign(L"");
     return true;
@@ -315,7 +315,7 @@ bool Eclipse::GroupedInputMappings::SetKey(const ECBase::ECString &key, unsigned
             else
             {
                 GroupedInputs *g2 = GetAction(keyName);
-                attrString.Set(*g2->field78.Get() + L" " + *LocString(0x5eab5).GetText());
+                attrString.Set(*g2->description.Get() + L" " + *LocString(0x5eab5).GetText());
             }
         }
         return true;
@@ -341,7 +341,7 @@ bool Eclipse::GroupedInputMappings::HandleRawInput(unsigned int param)
                     {
                         if (param != *InputWord().MakeKeyboard(0xdd, 0))
                         {
-                            if (SetKey(name, &word.value, GetAction(name)->field58.Get() == 0, true))
+                            if (SetKey(name, &word.value, GetAction(name)->remappingPrimary.Get() == 0, true))
                             {
                                 DisableKeyRemappingMessage msg;
                                 HandleMessage_DisableKeyRemappingMessage(&msg);
@@ -475,17 +475,18 @@ static __forceinline void RegisterNamedMember(SmartData::IAttribute *owner, void
 // FUNCTION: 0x00894140
 Eclipse::GroupedInputMappings::GroupedInputs::GroupedInputs(const ECBase::ECString &p, LocString *text, bool valid,
                                                             bool hidden)
-    : field58(false), field68(false), field78(*text->GetText()), fieldA0(ECBase::ECString()),
-      fieldC8(ECBase::ECString()), firstKeyMappings(0), secondKeyMappings(0),
+    : remappingPrimary(false), remappingSecondary(false), description(*text->GetText()),
+      primaryMappedKey(ECBase::ECString()), secondaryMappedKey(ECBase::ECString()), firstKeyMappings(0),
+      secondKeyMappings(0),
       anyMappingValid((memset(&keyWord0, 0, sizeof(keyWord0)), memset(&keyWord1, 0, sizeof(keyWord1)), valid)),
       hiddenFromIni(hidden), name(p), keysToSave(0)
 {
-    field78.Set(*text->GetText());
-    RegisterNamedMember(this, &field78, L"Description");
-    RegisterNamedMember(this, &fieldA0, L"PrimaryMappedKey");
-    RegisterNamedMember(this, &fieldC8, L"SecondaryMappedKey");
-    RegisterNamedMember(this, &field58, L"RemappingPrimary");
-    RegisterNamedMember(this, &field68, L"RemappingSecondary");
+    description.Set(*text->GetText());
+    RegisterNamedMember(this, &description, L"Description");
+    RegisterNamedMember(this, &primaryMappedKey, L"PrimaryMappedKey");
+    RegisterNamedMember(this, &secondaryMappedKey, L"SecondaryMappedKey");
+    RegisterNamedMember(this, &remappingPrimary, L"RemappingPrimary");
+    RegisterNamedMember(this, &remappingSecondary, L"RemappingSecondary");
 }
 
 // From src/Input/0x008949F0_Eclipse_GroupedInputMappings_GroupedInputMappings.cpp

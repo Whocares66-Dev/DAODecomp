@@ -98,10 +98,10 @@ void HeroInfo::ReadMetaBackground(Gff4::StructReader reader, LocString *dest)
 }
 
 // FUNCTION: 0x006CCF30
-HeroInfo::HeroInfo(std::pair<ECBase::ECString, std::pair<unsigned int, int> > info)
-    : unk58(info.second.first), unk5C(info.second.second), m60(0), m70(ECBase::ECString()), m98(info.first),
-      mB4(LocString()), mE8(0), mF8(LocString()), m12C(LocString()), m160(LocString()), m194(ECBase::ECString()),
-      m1BC(ECBase::ECString()), m1E4(ECBase::ECString()), m20C(ECBase::ECString())
+HeroInfo::HeroInfo(ECBase::ECString name, unsigned __int64 time)
+    : unk58(static_cast<unsigned int>(time)), unk5C(static_cast<int>(time >> 32)), m60(0), m70(ECBase::ECString()),
+      m98(name), mB4(LocString()), mE8(0), mF8(LocString()), m12C(LocString()), m160(LocString()),
+      m194(ECBase::ECString()), m1BC(ECBase::ECString()), m1E4(ECBase::ECString()), m20C(ECBase::ECString())
 {
     AddNamedMember(L"Level", &m60);
     AddNamedMember(L"Name", &m70);

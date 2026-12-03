@@ -14,7 +14,7 @@ extern ECBase::ECString g_emptyString;
 SmartData::MemberIterator::MemberIterator(void *owner)
 {
     this->owner = owner;
-    unk8 = owner ? (MemberIteratorNode *)((SmartData::IAttribute *)owner)->CreateMemberIterator() : 0;
+    current = owner ? (MemberIteratorNode *)((SmartData::IAttribute *)owner)->CreateMemberIterator() : 0;
 }
 
 // From src/Data/0x005C7D90_SmartData_MemberIterator_MemberIterator.cpp
@@ -38,8 +38,8 @@ void SmartData::MemberIterator::MoveNext()
 // FUNCTION: 0x005C7DD0
 bool SmartData::MemberIterator::IsValid()
 {
-    if (target != 0)
-        return target->Slot2();
+    if (current != 0)
+        return current->Slot2();
     return false;
 }
 
@@ -48,7 +48,7 @@ bool SmartData::MemberIterator::IsValid()
 unsigned int SmartData::MemberIterator::GetKey()
 {
     if (current != 0)
-        return current->unk0C();
+        return current->GetKey();
     return 0;
 }
 
@@ -56,9 +56,9 @@ unsigned int SmartData::MemberIterator::GetKey()
 // FUNCTION: 0x005C7E10
 void *SmartData::MemberIterator::GetValue()
 {
-    if (unk8 != 0)
+    if (current != 0)
     {
-        void *v = unk8->GetValue();
+        void *v = current->GetValue();
         if (v != 0)
         {
             return v;
@@ -71,9 +71,9 @@ void *SmartData::MemberIterator::GetValue()
 // FUNCTION: 0x005C7E50
 void *SmartData::MemberIterator::GetName()
 {
-    if (unk4 != 0)
+    if (owner != 0)
     {
-        return unk4->GetNameForKey(GetKey());
+        return static_cast<MemberIteratorNode *>(owner)->GetNameForKey(GetKey());
     }
     return &g_emptyString;
 }

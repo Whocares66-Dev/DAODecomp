@@ -11,10 +11,10 @@ class InputBinding
     int *FirstKey(int *out);
     int *SecondKey(int *out);
 
-    int unk0;
-    int unk4;
-    unsigned char unk8;
-    unsigned char unk9;
+    int firstKey;
+    int secondKey;
+    unsigned char hasFirstKey;
+    unsigned char hasSecondKey;
 };
 
 #endif

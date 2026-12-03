@@ -294,8 +294,9 @@ int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, u
     {
         unsigned int uVar7 = *puVar6;
         if (uVar7 == (unsigned int)target ||
-            (uVar7 != 0xfffffffe && ((puVar6[-1] == 1 && target == -1) ||
-                                     (target == -9 && ((CNetLayerPlayerInfo *)GetPlayerInfo(uVar7))->unk28 == 1))))
+            (uVar7 != 0xfffffffe &&
+             ((puVar6[-1] == 1 && target == -1) ||
+              (target == -9 && ((CNetLayerPlayerInfo *)GetPlayerInfo(uVar7))->isGameMaster == 1))))
         {
             int channel;
             unsigned char *frame;
@@ -1286,7 +1287,7 @@ int CNetLayer::Shutdown()
 
 static inline bool AcceptsTargetMinusNine(const CNetLayerPlayerInfo *info)
 {
-    return info->unk28 == 1;
+    return info->isGameMaster == 1;
 }
 
 // FUNCTION: 0x00A349D0
@@ -1803,10 +1804,11 @@ void *CNetLayer::CreateInstance()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CNetLayer::vf65(void *)
-{}
+{
+}
 
 // folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
-CClientExoApp * CNetLayer::GetOwner()
+CClientExoApp *CNetLayer::GetOwner()
 {
     return owner;
 }

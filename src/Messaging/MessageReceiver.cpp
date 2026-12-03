@@ -8,7 +8,7 @@ Messages::ClassInfo Messages::MessageReceiver::s_classInfo = {-1, 0};
 // FUNCTION: 0x004E98C0
 Messages::MessageReceiver::MessageReceiver()
 {
-    unk4 = true;
+    enabled = true;
 }
 
 // From
@@ -29,7 +29,7 @@ Messages::ClassInfo *Messages::MessageReceiver::GetClassInfo()
 // FUNCTION: 0x004E98F0
 Messages::MessageReceiver::~MessageReceiver()
 {
-    MessageRegistry::Get()->FUN_004D8970(reinterpret_cast<int>(this));
+    MessageRegistry::Get()->RemovePostedForReceiver(reinterpret_cast<int>(this));
 }
 
 // From
@@ -44,9 +44,11 @@ int Messages::MessageReceiver::CallInitMessageReceiver()
 #pragma warning(disable : 4716) // HACK(0x005BDCF0): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 int Messages::MessageReceiver::RegisterClass()
-{}
+{
+}
 #pragma warning(pop)
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void Messages::MessageReceiver::RegisterMessageHandlers()
-{}
+{
+}

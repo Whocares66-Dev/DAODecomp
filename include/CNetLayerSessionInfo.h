@@ -12,21 +12,21 @@ class CNetLayerSessionInfo
     CNetLayerSessionInfo *AssignFromListEntry(const CNetLayerSessionListEntry *entry);
 
   private:
-    int unk0;
-    unsigned char unk4;
-    unsigned char unk5;
-    char unk6;
-    char unk7;
+    int sessionId;
+    unsigned char minPlayers;
+    unsigned char maxPlayers;
+    char playerCount;
+    char sessionFlags;
     ECBase::ECString first;
-    int unk24;
-    int unk28;
-    int unk2C;
-    unsigned char unk30;
-    char unk31;
+    int protocolVersion;
+    int gameType;
+    int pvpSetting;
+    unsigned char isActive;
+    char isPrivate;
     char pad0[0x34 - 0x32];
     ECBase::ECString second;
     ECBase::ECString third;
-    short unk6C;
-    int unk70;
-    int unk74;
+    short difficulty;
+    int buildVersion;
+    int regionId;
 };

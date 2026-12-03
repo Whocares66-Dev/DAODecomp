@@ -436,7 +436,7 @@ void Animation::ModelAnimation::Load()
                 unsigned int keyCount = keys ? *keys : 0;
                 Animation::KeyTrack &keyTrack = node->keyTrack;
                 node->name = trackName;
-                node->unk8 = 1;
+                node->ownsKeyData = 1;
                 node->keyType = target;
                 keyTrack.count = keyCount;
                 keyTrack.stride = keySize;

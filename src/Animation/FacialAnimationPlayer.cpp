@@ -555,7 +555,7 @@ FacialAnimation::FacialAnimationPlayer::FacialAnimationPlayer()
 // FUNCTION: 0x00850AE0
 int *FacialAnimation::FacialAnimationPlayer::GetString_BC()
 {
-    return (int *)(&unkBC);
+    return (int *)(&poseRootName);
 }
 
 // FUNCTION: 0x00850AF0
@@ -832,7 +832,7 @@ FacialAnimationPlayer *FacialAnimationPlayer::Create(FacialAnimationBlueprint *b
     {
         if (GraphNode(actor, i).nodeType == 8)
         {
-            player->unkBC = PropertyText(GraphNode(actor, i).properties.data[0]);
+            player->poseRootName = PropertyText(GraphNode(actor, i).properties.data[0]);
             player->poseStoreKey = PropertyText(GraphNode(actor, i).properties.data[1]);
             break;
         }

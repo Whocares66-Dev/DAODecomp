@@ -164,37 +164,14 @@ Messages::Message *Messages::FromBindingText(const ECBase::ECString &text)
 // From src/Messaging/0x004D20E0_Messages_Post.cpp
 namespace Messages
 {
-// A posted message built in place from its receiver and message: no clone on
-// construction, the message deleted (vftable slot 4) when it dies.
-struct ScopedPostedMessage
-{
-    unsigned storage[sizeof(PostedMessage) / sizeof(unsigned)];
-    ScopedPostedMessage(void *r, void *m)
-    {
-        PostedMessage &value = *(PostedMessage *)storage;
-        value.receiver = static_cast<MessageReceiver *>(r);
-        value.message = static_cast<Message *>(m);
-    }
-    ~ScopedPostedMessage()
-    {
-        Message *message = ((PostedMessage *)storage)->message;
-        if (message)
-            delete message;
-    }
-    const PostedMessage &value() const
-    {
-        return *(const PostedMessage *)storage;
-    }
-};
-
 void Post(void *message, void *receiver);
 } // namespace Messages
 
 // FUNCTION: 0x004D20E0
 void Messages::Post(void *message, void *receiver)
 {
-    ScopedPostedMessage m(receiver, message);
-    MessageRegistry::Get()->Post(m.value());
+    PostedMessage m(static_cast<MessageReceiver *>(receiver), static_cast<Message *>(message));
+    MessageRegistry::Get()->Post(m);
 }
 
 // From src/Messaging/0x00524BE0_Messages_FromCallbackText.cpp
@@ -202,11 +179,11 @@ namespace Messages
 {
 // "Receiver.Path MessageName args": the receiver the token path names and the
 // message the rest of the text builds.
-ScopedPostedMessage FromCallbackText(const ECBase::ECString &text);
+PostedMessage FromCallbackText(const ECBase::ECString &text);
 } // namespace Messages
 
 // FUNCTION: 0x00524BE0
-Messages::ScopedPostedMessage Messages::FromCallbackText(const ECBase::ECString &text)
+Messages::PostedMessage Messages::FromCallbackText(const ECBase::ECString &text)
 {
     ECBase::ECString head = text.CheckedSubstring(0, text.find_first_of(L" ", 0));
     unsigned int dot = head.find_last_of(L".", 0xffffffff);
@@ -220,8 +197,8 @@ Messages::ScopedPostedMessage Messages::FromCallbackText(const ECBase::ECString 
         {
             Message *message = FromText(rest);
             if (message)
-                return ScopedPostedMessage(receiver, message);
+                return PostedMessage(static_cast<MessageReceiver *>(receiver), message);
         }
     }
-    return ScopedPostedMessage(0, 0);
+    return PostedMessage(0, 0);
 }

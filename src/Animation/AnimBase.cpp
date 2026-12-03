@@ -283,7 +283,7 @@ void AnimBase::UpdateModelLoads()
 // FUNCTION: 0x00A5CA50
 void AnimBase::ReleaseModelLod(int lod)
 {
-    modelLods->FUN_00A67CF0(lod);
+    modelLods->ReleaseModelLod(lod);
 }
 
 // From src/Animation/0x00A5CA60_AnimBase_SetRequestedLods.cpp
@@ -308,7 +308,7 @@ bool AnimBase::IsLodRequested(unsigned int level)
 // FUNCTION: 0x00A5CAD0
 void AnimBase::RequestModelLod(int lod, bool keep, bool async)
 {
-    modelLods->FUN_00A686E0(lod, keep, async);
+    modelLods->RequestModelLod(lod, keep, async);
 }
 
 // From src/Animation/0x00A5CAE0_AnimBase_SetUnavailableLevels.cpp

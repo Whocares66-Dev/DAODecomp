@@ -131,7 +131,7 @@ void AnimBaseWield::ReleaseModelLod(int lod)
     AnimModelLods **p = weaponLods;
     for (int i = 2; i != 0; --i)
     {
-        (*p)->FUN_00A67CF0(lod);
+        (*p)->ReleaseModelLod(lod);
         ++p;
     }
 }
@@ -143,7 +143,7 @@ void AnimBaseWield::RequestModelLod(int lod, bool keep, bool async)
     AnimModelLods **p = weaponLods;
     for (int i = 2; i != 0; --i)
     {
-        (*p)->FUN_00A686E0(lod, keep, async);
+        (*p)->RequestModelLod(lod, keep, async);
         ++p;
     }
 }

@@ -629,7 +629,7 @@ bool Input::IsDown(int *key)
     while (it.second)
     {
         InputBinding *b = &bindings[CurrentBindingIndex(list, &it)];
-        if (b->unk9)
+        if (b->hasSecondKey)
         {
             StateAnswer a, c;
             int k1, k2;
