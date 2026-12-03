@@ -6,6 +6,9 @@ namespace D3DDriver
 {
 struct D3DStateChange
 {
+    D3DStateChange()
+    {
+    }
     int type;
     union {
         int a;
@@ -36,13 +39,6 @@ struct StreamSlot
     };
 };
 } // namespace D3DDriver
-
-// std::vector<D3DStateChange>::resize(size_type) 0x0086E8E0 is out of line in
-// the exe
-namespace std
-{
-template <> void vector<D3DDriver::D3DStateChange>::resize(size_type _Newsize);
-}
 
 namespace D3DDriver
 {

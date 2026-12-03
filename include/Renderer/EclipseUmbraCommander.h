@@ -3,6 +3,7 @@
 #include "Umbra/Commander.h"
 #include "ECBase/ECDynArray.h"
 #include "Renderer/IUmbraRenderer.h"
+#include "Graphics/IRenderableNode.h"
 
 namespace Renderer
 {
@@ -21,9 +22,9 @@ class EclipseUmbraCommander : public Umbra::Commander
 
     EclipseUmbraScene *owner;            // +0x08
     unsigned char flag;                  // +0x0C
-    ECBase::ECDynArray<unsigned int> v1; // +0x10
+    ECBase::ECDynArray<Graphics::IRenderableNode *> v1; // +0x10
     ECBase::ECDynArray<unsigned int> v2; // +0x20
-    ECBase::ECDynArray<unsigned int> v3; // +0x30
+    ECBase::ECDynArray<Graphics::IRenderableNode *> v3; // +0x30
 };
 typedef char EclipseUmbraCommander_off_owner[offsetof(EclipseUmbraCommander, owner) == 0x08 ? 1 : -1];
 typedef char EclipseUmbraCommander_off_flag[offsetof(EclipseUmbraCommander, flag) == 0x0C ? 1 : -1];

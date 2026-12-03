@@ -3,7 +3,6 @@
 #include <algorithm>
 
 typedef EC::Cutscene::Actor::ClipRecord ClipRecord;
-template <> ClipRecord *std::_Find(ClipRecord *, ClipRecord *, const ClipRecord &);
 
 namespace EC
 {

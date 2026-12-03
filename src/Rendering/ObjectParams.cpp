@@ -1,14 +1,11 @@
 #include "GraphicsStructures/ObjectParams.h"
 
 template <> ECBase::ECDynArray<MeshLightmapRecord>::ECDynArray(unsigned int count);
-template <> std::vector<MeshLightmapRecord>::~vector();
-template <> std::vector<MeshLightmapRecord>::vector(const vector &source);
-template <>
-__forceinline ECBase::ECDynArray<MeshLightmapRecord>::ECDynArray(const ECDynArray &source)
-    : std::vector<MeshLightmapRecord>(source)
-{
-}
-template <> std::vector<MeshLightmapRecord> &std::vector<MeshLightmapRecord>::operator=(const vector &source);
+// FUNCTION: 0x00576D80 ECBase::ECDynArray::operator=
+template __declspec(noinline) ECBase::ECDynArray<MeshLightmapRecord> &ECBase::ECDynArray<MeshLightmapRecord>::operator=(
+    const ECDynArray &);
+// FUNCTION: 0x00575740 std::vector::~vector
+template __declspec(noinline) std::vector<MeshLightmapRecord>::~vector();
 template <> __forceinline ECBase::ECDynArray<MeshLightmapRecord>::~ECDynArray()
 {
 }
@@ -35,7 +32,7 @@ GraphicsStructures::ObjectParams &GraphicsStructures::ObjectParams::operator=(co
     groupsMask = source.groupsMask;
     word = source.word;
     pool = source.pool;
-    static_cast<std::vector<MeshLightmapRecord> &>(meshes) = source.meshes;
+    meshes = source.meshes;
     return *this;
 }
 

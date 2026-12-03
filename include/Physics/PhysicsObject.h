@@ -66,8 +66,6 @@ template <class T> class vector : public ECBase::ECDynArray<T>
 {
   public:
     vector(unsigned);
-    void push_back(const T &);
-    bool empty() const;
     typedef std::_Vector_iterator<T, std::allocator<T> > iterator;
     __forceinline iterator begin()
     {

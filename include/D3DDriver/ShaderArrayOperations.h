@@ -8,9 +8,6 @@ namespace D3DDriver
 class ShaderConstant;
 }
 
-template <> void std::vector<D3DDriver::ShaderConstant>::_Tidy() throw();
-template <> void std::vector<D3DDriver::ShaderParameter>::_Tidy() throw();
-
 template <> inline ECBase::ECDynArray<D3DDriver::ShaderConstant>::~ECDynArray()
 {
 }

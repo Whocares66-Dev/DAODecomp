@@ -5,18 +5,6 @@
 #include "Multithreading/Mutex.h"                // verified class header (tools/adopt.py)
 #include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
 
-// 0x00577310 is an ECDynArray<MeshLightmapRecord>::Clear(bool) that the address
-// library names std::vector<MeshLightmapRecord>::_Tidy (NAME inconsistency, to
-// be reconciled); declared under that name for the checker
-namespace ConstructObjectTaskTypes
-{
-template <class T> class vector
-{
-  public:
-    void _Tidy(unsigned char);
-};
-} // namespace ConstructObjectTaskTypes
-
 namespace GraphicsStructures
 {
 class PoolScope
@@ -106,5 +94,5 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask(void *event, void *
     unk20.groupsMask = (int)variant;
     unk20.word = *(ECBase::ECString *)word;
     unk20.pool = *(ECBase::ECString *)pool;
-    reinterpret_cast<ConstructObjectTaskTypes::vector<MeshLightmapRecord> &>(unk20.meshes)._Tidy(0);
+    unk20.meshes.Clear(false);
 }

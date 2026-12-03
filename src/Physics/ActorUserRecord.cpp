@@ -17,3 +17,7 @@ void Physics::ActorUserRecord::ResetObjectAndOwner()
     owner = 0;
     objectId = -1;
 }
+
+Physics::ActorUserRecord::~ActorUserRecord()
+{
+}

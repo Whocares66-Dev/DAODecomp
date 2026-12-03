@@ -15,6 +15,12 @@
 #include "SaveLoadProxy.h"
 #include "CResRef.h"
 
+template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
+{
+    this->reserve(this->size() + other->size());
+    this->insert(this->end(), other->begin(), other->end());
+}
+
 extern unsigned int g_inventoryFlags;
 extern CClientExoApp *g_clientExoApp;
 

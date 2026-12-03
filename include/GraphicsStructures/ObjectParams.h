@@ -18,9 +18,16 @@
 // (constructor 0x00577430 with push 0; copy 0x00576D20; _Tidy 0x00577310).
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include "Math/VectorUA4f.h"
 #include <stddef.h>
 
-struct MeshLightmapRecord;
+// 0x48 bytes (std::copy 0x00572BA0: operator= on each member in order)
+struct MeshLightmapRecord
+{
+    ECBase::ECString name;     // +0x00
+    Math::VectorUA4f vector;   // +0x1C
+    ECBase::ECString lightmap; // +0x2C
+};
 
 namespace GraphicsStructures
 {
@@ -41,7 +48,7 @@ class ObjectParams
     int groupsMask;                                // +0x40: 0 in the constructor
     ECBase::ECString word;                         // +0x44
     ECBase::ECString pool;                         // +0x60
-    ECBase::ECDynArray<MeshLightmapRecord> meshes; // +0x7C: element size not shown by a header yet
+    ECBase::ECDynArray<MeshLightmapRecord> meshes; // +0x7C
 };
 typedef char ObjectParams_size[sizeof(ObjectParams) == 0x8C ? 1 : -1];
 typedef char ObjectParams_off_name2[offsetof(ObjectParams, name2) == 0x1C ? 1 : -1];

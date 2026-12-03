@@ -16,8 +16,10 @@ template __declspec(noinline) void std::vector<Physics::ShapeUserRecord>::resize
 
 // The record arrays use out-of-line destructors that tail-call the vectors'
 // cleanup.
-template <> void std::vector<Physics::ActorUserRecord>::_Tidy();
-template <> void std::vector<Physics::ShapeUserRecord>::_Tidy();
+// FUNCTION: 0x00824410 std::vector<Physics::ActorUserRecord>::_Tidy
+template __declspec(noinline) void std::vector<Physics::ActorUserRecord>::_Tidy();
+// FUNCTION: 0x00824460 std::vector<Physics::ShapeUserRecord>::_Tidy
+template __declspec(noinline) void std::vector<Physics::ShapeUserRecord>::_Tidy();
 template <> __forceinline std::vector<Physics::ActorUserRecord>::~vector()
 {
     _Tidy();
