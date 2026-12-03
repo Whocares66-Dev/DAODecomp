@@ -3,7 +3,7 @@
   plan     per object (tu_map's build/tu/map.json): the src files and annotated functions that make it up, which of
            them move and which stay (and why), and whether the merge can be done by script (problems listed).
   restore  writes the merged file and takes the moved functions out of their old files (a file left with no annotated
-           function is deleted); dev/nonmatching.tsv and dev/hack-matches.tsv rows follow their function's file.
+           function is deleted; the target's functions of other objects go to their own objects' files, below); dev/nonmatching.tsv and dev/hack-matches.tsv rows follow their function's file.
            --check then runs tools/daocheck.py on the new file and on every file that lost functions and compares each
            function with its status before (build/link/plain/manifest.json results); --revert-on-fail puts every file
            back when a function that matched no longer does.
@@ -23,12 +23,24 @@ The merge (one file per object, functions in exe address order):
   - refused (reported): `// FLAGS:` or `// TOOLCHAIN:` lines that differ, different #define/#undef/#pragma switches in
     the files' preambles (a switch changes the header for every function after it), two different definitions of
     one file-local name, a relative #include that does not resolve from the new folder.
-The file keeps the name and folder of the file holding most of the moved functions, unless --name gives one.
+The file keeps the name and folder of the file holding most of the moved functions, unless --name gives one; when
+that file is a holding file (<stem>_Rest.cpp, 0x<address>_*.cpp) the unit is named for its object instead.
+
+Displaced functions (never a holding file): when the target also holds functions of other objects, each of those goes
+to the file of its OWN tu_map object first: the existing file (not the target, not a holding file) that holds most of
+that object's functions, else a new file named for that object in the target's folder: <MainClass>.cpp (the class most
+of its functions belong to, then its other keys), else <MainClass>_<FirstFunction>.cpp when that name is a file of
+other objects; never an address, never _Rest. A restore refuses when it would create a holding file. A file left
+without annotated functions is deleted (a _Rest or 0x file dissolves). --file F restores every object with functions in
+F in one step (address order), so F dissolves. A unit restored with --end (its first line records the range) counts
+as one object. Steps are planned in memory and written together; --check covers every file written.
 
 usage: python tools/tu_restore.py plan [0xSTART ...] [--all] [--json OUT]
        python tools/tu_restore.py restore 0xSTART [--name src/Sub/Name.cpp] [--check] [--revert-on-fail] [--dry]
+       python tools/tu_restore.py restore --file src/Sub/X_Rest.cpp [--check] [--revert-on-fail] [--dry]
 """
 import argparse
+import bisect
 import collections
 import json
 import re
@@ -53,6 +65,30 @@ NOWIN = 0x08000000 | 0x00004000  # CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLAS
 
 class Unsupported(Exception):
     pass
+
+
+# a restore's planned file states (repo-relative src path -> text, None: deleted), built step by step and written at
+# the end: each step reads the files as the earlier steps left them
+PENDING = {}
+
+
+def read_src(f):
+    if f in PENDING:
+        if PENDING[f] is None:
+            raise Unsupported('%s is deleted by an earlier step' % f)
+        return PENDING[f]
+    return (REPO / f).read_text(encoding='utf-8').replace('\r\n', '\n')
+
+
+def src_exists(f):
+    return PENDING[f] is not None if f in PENDING else (REPO / f).is_file()
+
+
+def holding(f):
+    """A holding file: `<stem>_Rest.cpp` (functions an earlier restore displaced) or `0x<address>_*.cpp` (one
+    function's file from the decompilation). A restore never creates one; one left without functions is deleted."""
+    name = f.rsplit('/', 1)[-1]
+    return name.endswith('_Rest.cpp') or name.lower().startswith('0x')
 
 
 # ------------------------------------------------------------------------------------------------------ parsing
@@ -114,7 +150,7 @@ def _def_end(t, m, i):
 
 def parse(path):
     """[(kind, scope, text, addrs)]: kind 'glue' | 'func' | 'open' | 'close'."""
-    t = path.read_text(encoding='utf-8').replace('\r\n', '\n')
+    t = read_src(Path(path).relative_to(REPO).as_posix())
     m = mask(t)
     lines_at = [mm.start() for mm in re.finditer(r'^', t, re.M)]
     # function blocks
@@ -142,7 +178,7 @@ def parse(path):
         addrs = [int(x, 16) for x in FUNC.findall(run)]
         for mm in FUNC.finditer(run):
             used.add(s + mm.start())
-        if e2 >= len(t) or t[e2:_line_end(t, e2)].lstrip().startswith(('//', '/*')) or t[e2] == '}':
+        if e2 >= len(t) or t[e2:_line_end(t, e2)].lstrip().startswith(('//', '/*', '#')) or t[e2] == '}':
             # an annotation with no definition of its own: the function is emitted implicitly (bound by its name)
             blocks.append((s, e, addrs))
             continue
@@ -334,21 +370,71 @@ def ctor_variable(code):
     return all(re.match(r'(-?\d[\w.]*|L?"[^"]*"|true|false|nullptr|NULL)$', a) for a in args)
 
 
+def strip_declspec(code):
+    """code without its leading `__declspec(...)` groups (`__declspec(align(16)) struct`, `__declspec(noinline) inline`)."""
+    while True:
+        mm = re.match(r'__declspec\s*\(', code)
+        if not mm:
+            return code
+        depth, k = 0, mm.end() - 1
+        while k < len(code):
+            depth += {'(': 1, ')': -1}.get(code[k], 0)
+            k += 1
+            if depth == 0:
+                break
+        code = code[k:].lstrip()
+
+
+def function_name(unit):
+    """The qualified name a function definition defines (`A::B::f`, `A::~A`), or None."""
+    code = strip_declspec(' '.join(mask(unit).split()))
+    head = re.sub(r'\s*::\s*', '::', code.split('{')[0])
+    if re.search(r'\boperator\b', head):
+        return None
+    mm = re.match(r'(.*?)([\w:~]+)\s*\(', head)
+    return mm.group(2) if mm and mm.group(2) not in ('__declspec', 'operator') else None
+
+
+def as_declaration(unit):
+    """A free function's definition as its declaration (the text before its body, then `;`)."""
+    m = mask(unit)
+    lead = len(m) - len(m.lstrip())
+    brace = m.find('{', lead)
+    return unit[:brace].rstrip() + ';\n'
+
+
+def moved_declaration(piece, remaining):
+    """What a moved function leaves in a file that keeps functions: nothing, or its declaration when it is a free
+    function (no header declares it: no class qualifier) that the code left behind still names."""
+    code = ' '.join(mask(piece).split())
+    name = function_name(piece)
+    if not name or '::' in name or re.match(r'(template\b|static\b)', strip_declspec(code)) or '{' not in code:
+        return ''
+    if not re.search(r'(?<![\w~:.>])' + re.escape(name) + r'\s*\(', remaining):
+        return ''
+    m = mask(piece)
+    lead = len(m) - len(m.lstrip())
+    return piece[lead:m.find('{', lead)].rstrip() + ';\n'
+
+
 def external_definition(unit):
     """'variable' or 'function' when a glue unit defines something with external linkage (a namespace-scope variable
     that is not static/extern/const, a function body that is not static/inline/a template), else None."""
-    code = ' '.join(mask(unit).split())
+    code = strip_declspec(' '.join(mask(unit).split()))
     if not code or code.startswith(('#', 'static ', 'extern ', 'typedef ', 'template', 'using ', 'class ', 'struct ',
                                     'union ', 'enum ', 'namespace', 'inline ', '__forceinline ', 'friend ')):
         return None
     if re.search(r'\b(inline|__forceinline|static)\b', code.split('(')[0]):
         return None
+    if re.search(r'\boperator\b', code.split('{')[0]):
+        return 'function' if '{' in code else None  # an operator's definition or declaration (`operator==`)
     head = code.split('=')[0]
     if ctor_variable(code):
         return 'variable'
     if code.endswith(';') and '(' not in head and '{' not in head:
-        if re.match(r'const\b', code) and '*' not in head:
-            return None  # a namespace-scope const: internal linkage
+        last = re.sub(r'\s*::\s*', '::', head).split()[-1]
+        if re.match(r'const\b', code) and '*' not in head and '::' not in last:
+            return None  # a namespace-scope const: internal linkage (a static member's is external)
         return 'variable'
     if '{' in code and ')' in code.split('{')[0]:
         return 'function'
@@ -366,7 +452,7 @@ def as_extern(unit):
         eq = mb.find('(')
     semi = mb.rfind(';')
     decl = body[:eq if eq >= 0 else semi].rstrip()
-    if '::' in decl.split()[-1]:
+    if '::' in re.sub(r'\s*::\s*', '::', decl).split()[-1]:
         return unit[:lead]  # a static data member's definition: the class already declares it
     return unit[:lead] + 'extern ' + decl + ';' + body[semi + 1:]
 
@@ -406,15 +492,35 @@ def src_index():
     """address -> repo-relative src file (engine and third-party), from the `// FUNCTION:` annotations."""
     idx = {}
     for p in sorted(SRC.rglob('*.cpp')):
+        if p.name.startswith('__tu_'):
+            continue  # a trial's temporary file
         t = p.read_text(encoding='utf-8', errors='replace')
         for a in FUNC.findall(t):
             idx[int(a, 16)] = p.relative_to(REPO).as_posix()
     return idx
 
 
+UNIT_HEAD = re.compile(r'// The original translation unit of the object (0x[0-9A-Fa-f]+)\.\.(0x[0-9A-Fa-f]+) ')
+
+
 def load_objects():
+    """tu_map's objects, in address order. A unit restored with --end (one original object that tu_map cut in
+    several; its file's first line records the range) is one object."""
     m = json.loads(TU_MAP.read_text(encoding='utf-8'))
-    return [(int(o['start'], 16), int(o['end'], 16), o) for o in m['objects']]
+    objs = sorted(((int(o['start'], 16), int(o['end'], 16), o) for o in m['objects']), key=lambda o: o[0])
+    for p in SRC.rglob('*.cpp'):
+        with p.open(encoding='utf-8', errors='replace') as fh:
+            mm = UNIT_HEAD.match(fh.readline())
+        if not mm:
+            continue
+        s, e = int(mm.group(1), 16), int(mm.group(2), 16)
+        inside = [o for o in objs if s <= o[0] and o[1] <= e]
+        if len(inside) < 2 or inside[0][0] != s or inside[-1][1] != e:
+            continue
+        one = dict(inside[0][2], end=mm.group(2), keys=[k for o in inside for k in o[2].get('keys', [])],
+                   functions=[x for o in inside for x in key_functions(o[2])])
+        objs = sorted([o for o in objs if o not in inside] + [(s, e, one)], key=lambda o: o[0])
+    return objs
 
 
 def engine(f):
@@ -472,8 +578,8 @@ def merge(plan, target, late=False):
     problems = []
     folder = (REPO / target).parent
     # FLAGS / TOOLCHAIN and preamble switches must agree
-    texts = {f: (REPO / f).read_text(encoding='utf-8').replace('\r\n', '\n') for f in files}
-    if target not in texts and (REPO / target).is_file():
+    texts = {f: read_src(f) for f in files}
+    if target not in texts and src_exists(target):
         problems.append('the target %s exists and is not one of the object\'s files' % target)
     for tag in ('FLAGS', 'TOOLCHAIN'):
         vals = {f: tuple(re.findall(r'^[ \t]*//[ \t]*%s:[ \t]*(.*?)[ \t]*$' % tag, texts[f], re.M)) for f in files}
@@ -520,6 +626,19 @@ def merge(plan, target, late=False):
     # files that keep functions (of other objects) keep their definitions of globals: the copy here declares them
     kept = {f for f in files if any(p[0] == 'func' and min(p[3]) not in moving[f] for p in plan['pieces'][f])}
 
+    # what stays in the kept files, and the code that moves (for the helpers' references below)
+    remaining = {}
+    for f in kept:
+        t = texts[f]
+        for kind, scope, ptext, a in plan['pieces'][f]:
+            if kind == 'func' and min(a) in moving[f]:
+                t = t.replace(ptext, '', 1)
+        remaining[f] = mask(t)
+    moved_code = mask('\n'.join(p[2] for f in files for p in plan['pieces'][f]
+                                if p[0] == 'func' and min(p[3]) in moving[f]))
+    moved_code += mask('\n'.join(p[2] for f in files if f not in kept for p in plan['pieces'][f] if p[0] == 'glue'))
+    helpers_out = collections.defaultdict(list)  # kept file -> helper definitions that move to the unit
+
     def adapt(u, f):
         if f not in kept:
             return u
@@ -527,8 +646,23 @@ def merge(plan, target, late=False):
         if kind == 'variable':
             return as_extern(u)
         if kind == 'function':
-            problems.append('%s defines a non-inline function outside the moved ones, and keeps other functions: %s'
-                            % (f, ' '.join(mask(u).split())[:80]))
+            # a non-inline helper defined in the glue of a file that keeps functions: one definition only. It moves
+            # with the unit when only the moved code names it; otherwise it stays, and the unit declares a free one
+            # (a member's declaration is its class's)
+            name = function_name(u)
+            if not name:
+                problems.append('%s defines a non-inline function outside the moved ones, and keeps other functions: '
+                                '%s' % (f, ' '.join(mask(u).split())[:80]))
+                return u
+            short = name.split('::')[-1]
+            word = re.compile(r'(?<![\w~])' + re.escape(short) + r'\b')
+            in_kept = len(word.findall(remaining[f])) > len(word.findall(mask(u)))
+            if word.search(moved_code) and not in_kept:
+                helpers_out[f].append(u)
+                plan['notes'].append('%s: helper %s moves with the unit' % (f, name))
+                return u
+            plan['notes'].append('%s: helper %s stays' % (f, name))
+            return '' if '::' in name else as_declaration(u)
         return u
 
     # the pieces: preamble units, then functions with the glue before them
@@ -656,6 +790,10 @@ def merge(plan, target, late=False):
     out += ['}\n'] * len(cur)
     text = ''.join(out)
     text = re.sub(r'\n{3,}', '\n\n', text).lstrip('\n')
+    # a file restored before (merged into again): its old first line goes, the new one says what the unit is now
+    head = text.index('\n') + 1
+    text = text[:head] + re.sub(r'// The original translation unit of the object 0x[0-9A-Fa-f]+\.\.0x[0-9A-Fa-f]+ '
+                                r'\(tools/tu_map\.py\)[^\n]*\n(//[ \t]*\(tools/tu_restore\.py\)\.\n)?', '', text[head:])
     if int(plan['start'], 16) in NOMINMAX:  # PhysX NxMath.h: #error min or max is #defined (windows.h came first)
         text = text.replace('\n', '\n#define NOMINMAX\n', 1)
     # what is left of the old files
@@ -668,7 +806,9 @@ def merge(plan, target, late=False):
             continue
         for kind, scope, ptext, a in plan['pieces'][f]:
             if kind == 'func' and min(a) in moving[f]:
-                t = t.replace(ptext, '', 1)
+                t = t.replace(ptext, moved_declaration(ptext, remaining.get(f, '')), 1)
+        for u in helpers_out.get(f, []):
+            t = t.replace(u.strip('\n'), '', 1)
         rest[f] = re.sub(r'\n{3,}', '\n\n', t)
     return text, rest, problems
 
@@ -721,90 +861,289 @@ def registries(homes):
             p.write_bytes(nl.join(lines).encode('utf-8'))
 
 
-def choose_target(plan):
-    """The file holding most of the moved functions (on a tie, the one with the lowest address)."""
+def key_functions(obj):
+    """An object's function rows from tu_map (some objects carry only a count)."""
+    fns = (obj or {}).get('functions')
+    return [x for x in fns if isinstance(x, dict)] if isinstance(fns, list) else []
+
+
+def class_names(obj):
+    """Names for an object's own file, best first: the class (or namespace) most of its keyed functions belong to,
+    then its other tu_map keys. Never an address."""
+    c = collections.Counter()
+    for fn in key_functions(obj):
+        if not isinstance(fn, dict) or fn.get('kind') != 'key':
+            continue
+        name = fn.get('name') or ''
+        while True:
+            plain = re.sub(r'<[^<>]*>', '', name)
+            if plain == name:
+                break
+            name = plain
+        parts = name.split('::')
+        if len(parts) >= 2:
+            c[parts[-2]] += 1
+    out = [n for n, _ in c.most_common()] + [k.split('::')[-1] for k in (obj or {}).get('keys', [])]
+    out = [n for n in dict.fromkeys(out)
+           if re.match(r'[A-Za-z_]\w*$', n) and not re.match(r'(FUN|DAT|LAB|Stub|std|stdext)(_|$)', n)]
+    # the class's name taken (one class's functions in several objects): the class and the object's first function
+    for fn in key_functions(obj):
+        if isinstance(fn, dict) and fn.get('kind') == 'key':
+            parts = re.sub(r'<[^<>]*>', '', fn.get('name') or '').split('::')
+            if len(parts) >= 2 and parts[-2] in out:
+                out.append('%s_%s' % (parts[-2], re.sub(r'\W', '', parts[-1].replace('~', 'Destroy_'))))
+    return list(dict.fromkeys(out))
+
+
+def canonical(f):
+    """f with the case of the file on disk when one exists (Windows: Foo.cpp and foo.cpp are one file)."""
+    p = REPO / f
+    if p.parent.is_dir() and p.exists():
+        for q in p.parent.iterdir():
+            if q.name.lower() == p.name.lower():
+                return q.relative_to(REPO).as_posix()
+    return f
+
+
+def object_file(ob, folder, exclude, idx):
+    """The file named for an object: <folder>/<MainClass>.cpp, else <MainClass>_<FirstFunction>.cpp; a name is taken
+    when a file of that name holds functions of other objects (or is excluded). None when every name is taken."""
+    s, e, obj = ob
+    low = {x.lower() for x in exclude}
+    for n in class_names(obj):
+        f = canonical('%s/%s.cpp' % (folder, n))
+        if f.lower() in low or holding(f):
+            continue
+        if src_exists(f) and any(g == f and not s <= a < e for a, g in idx.items()):
+            continue
+        return f
+    return None
+
+
+def choose_target(plan, ob, idx):
+    """The file holding most of the moved functions (on a tie, the one with the lowest address). When that is a
+    holding file (<stem>_Rest.cpp, 0x<address>_*.cpp), the file named for the object in its folder."""
     counts = collections.Counter(mv['file'] for mv in plan['move'])
     first = {f: min(int(m['address'], 16) for m in plan['move'] if m['file'] == f) for f in counts}
-    return max(counts, key=lambda f: (counts[f], -first[f]))
+    best = max(counts, key=lambda f: (counts[f], -first[f]))
+    if not holding(best):
+        return best
+    return object_file(ob, best.rsplit('/', 1)[0], set(), idx) or best
 
 
 def take_target_templates(plan, target):
-    """Template code of the object that sits in the target file moves with the rest (it stays in this object)."""
-    keep = [x for x in plan['stay'] if x['file'] == target]
-    plan['stay'] = [x for x in plan['stay'] if x['file'] != target]
+    """Template code of the object that sits in the target file, or in a _Rest file (an earlier restore put it there
+    with the target's other functions), moves with the rest (it stays in this object)."""
+    take = lambda f: f == target or f.endswith('_Rest.cpp')  # noqa: E731
+    keep = [x for x in plan['stay'] if take(x['file'])]
+    plan['stay'] = [x for x in plan['stay'] if not take(x['file'])]
     plan['move'] += [dict(file=x['file'], address=x['address']) for x in keep]
     for x in plan['files']:
-        if x['file'] == target:
-            x['moving'] += len(keep)
+        x['moving'] += sum(1 for k in keep if k['file'] == x['file'])
 
 
-def evict_name(target):
-    """Where the target's functions of other objects go until their own objects are restored: <stem>_Rest.cpp."""
-    name = target[:-4] + '_Rest.cpp'
-    if (REPO / name).exists():
-        raise Unsupported('%s exists' % name)
-    return name
+def object_at(objects, a):
+    """The tu_map object (start, end, obj) whose extent holds address a, or None."""
+    k = bisect.bisect_right([o[0] for o in objects], a) - 1
+    return objects[k] if k >= 0 and objects[k][0] <= a < objects[k][1] else None
+
+
+def home_of(ob, idx, exclude, folder):
+    """Where an object's functions go when a restore displaces them: the file (not excluded, not a holding file)
+    holding most of the object's functions, else the file named for the object in `folder`."""
+    s, e, obj = ob
+    low = {x.lower() for x in exclude}
+    files = [f for a, f in idx.items() if s <= a < e and f.lower() not in low and engine(f) and not holding(f)]
+    if files:
+        counts = collections.Counter(files)
+        first = {f: min(a for a, g in idx.items() if g == f and s <= a < e) for f in counts}
+        return max(counts, key=lambda f: (counts[f], -first[f]))
+    return object_file(ob, folder, exclude, idx)
+
+
+def apply_step(target, text, rest, idx):
+    """A merge's result into PENDING; idx follows (address -> file)."""
+    for f, t in rest.items():
+        if f != target:
+            PENDING[f] = t
+    PENDING[target] = text
+    for f in set(rest) | {target}:
+        for a in [a for a, g in idx.items() if g == f]:
+            del idx[a]
+        if PENDING[f]:
+            for a in FUNC.findall(PENDING[f]):
+                idx[int(a, 16)] = f
+
+
+def move_to(dest, sources, ob, idx, late, rep):
+    """One step: the functions `sources` ({file: lowest annotated addresses}) merge into dest with every function
+    dest has (dest's text is rebuilt as the unit of object ob, functions in address order)."""
+    s, e, obj = ob
+    files = list(sources) + ([dest] if src_exists(dest) else [])
+    pieces, move = {}, []
+    for f in files:
+        try:
+            pieces[f] = parse(REPO / f)
+        except Unsupported as ex:
+            rep['problems'].append('%s: %s' % (f, ex))
+            return
+        for kind, scope, text, a in pieces[f]:
+            if kind == 'func' and (f == dest or min(a) in sources.get(f, ())):
+                move.append(dict(file=f, address='0x%08X' % min(a)))
+    plan = dict(start='0x%08X' % s, end='0x%08X' % e, keys=obj.get('keys', []), files=[], move=move, stay=[],
+                problems=[], pieces=pieces, notes=[])
+    text, rest, problems = merge(plan, dest, late=late)
+    rep['notes'] += plan['notes']
+    if problems:
+        rep['problems'] += problems
+        return
+    apply_step(dest, text, rest, idx)
+    rep['steps'].append(dict(object='0x%08X' % s, to=dest, functions=sum(len(v) for v in sources.values()),
+                             **{'from': sorted(sources)}))
+
+
+def restore_object(ob, idx, objects, name=None, late=False):
+    """Plan one object's restore in PENDING. First the target's functions of other objects go to their own objects'
+    files (home_of), then the object's functions merge into the target. A report (problems listed)."""
+    s, e, obj = ob
+    plan = plan_object(s, e, idx, obj)
+    rep = dict(object=plan['start'], end=plan['end'], keys=plan['keys'], target=None, steps=[], moved=0,
+               stayed=plan['stay'], notes=[], problems=list(plan['problems']))
+    if not plan['move']:
+        rep['problems'].append('nothing to move')
+        return rep
+    target = canonical(name) if name else choose_target(plan, ob, idx)
+    rep['target'] = target
+    if holding(target):
+        rep['problems'].append('no file name for the object (its functions are in holding files and tu_map names '
+                               'no class): give --name')
+    if rep['problems']:
+        return rep
+    # 1. the target's functions of other objects: to their own objects' files
+    if src_exists(target):
+        take_target_templates(plan, target)
+        own = {int(m['address'], 16) for m in plan['move']}
+        groups, who = collections.OrderedDict(), {}
+        for kind, scope, text, a in parse(REPO / target):
+            if kind == 'func' and min(a) not in own:
+                ob2 = object_at(objects, min(a))
+                key = ob2[0] if ob2 else None
+                who[key] = ob2
+                groups.setdefault(key, set()).add(min(a))
+        for key, addrs in groups.items():
+            other = who[key]
+            if other is None:
+                rep['problems'].append('%s: functions outside every tu_map object: %s'
+                                       % (target, ' '.join('0x%08X' % a for a in sorted(addrs))))
+                continue
+            dest = home_of(other, idx, {target}, target.rsplit('/', 1)[0])
+            if not dest:
+                rep['problems'].append('%s: no file for the functions of object 0x%08X (names taken or none: %s)'
+                                       % (target, other[0], ', '.join(class_names(other[2]))))
+                continue
+            move_to(dest, {target: addrs}, other, idx, late, rep)
+        if rep['problems']:
+            return rep
+    # 2. the object into the target
+    plan = plan_object(s, e, idx, obj)
+    take_target_templates(plan, target)
+    rep['stayed'] = plan['stay']
+    text, rest, problems = merge(plan, target, late=late)
+    rep['notes'] += plan.get('notes', [])
+    rep['problems'] += plan['problems'] + problems
+    if rest.get(target):
+        rep['problems'].append('%s keeps functions of other objects' % target)
+    if rep['problems']:
+        return rep
+    apply_step(target, text, rest, idx)
+    rep['moved'] = len(plan['move'])
+    return rep
+
+
+def before_state(files, check):
+    """address -> matched, for the functions of the files as they are now: the plain build's manifest when it has
+    every annotated function of the file, else (with --check) daocheck now."""
+    man = json.loads(PLAIN.read_text(encoding='utf-8')) if PLAIN.is_file() else {}
+    before = {}
+    for f in files:
+        if not (REPO / f).is_file():
+            continue
+        have = {int(a, 16) for a in FUNC.findall((REPO / f).read_text(encoding='utf-8', errors='replace'))}
+        rows = {int(r['address'], 16): bool(r.get('match') or r.get('nonmatching'))
+                for r in (man.get(f, {}).get('results') or [])}
+        if have <= set(rows) or not check:
+            before.update({a: ok for a, ok in rows.items() if a in have})
+        else:  # a file written since the manifest was built (an earlier restore): check it as it is now
+            r, _ = daocheck(f)
+            before.update(r or {})
+    return before
 
 
 def restore(args, objects, idx):
-    start = int(args.start, 16)
-    hit = [o for o in objects if o[0] == start]
-    if not hit:
-        sys.exit('no tu_map object starts at %s' % args.start)
-    s, e, obj = hit[0]
-    if args.end:
-        # one original object that tu_map cut in several (evidence in the caller's notes): its objects up to END
-        e = int(args.end, 16)
-        obj = dict(obj, keys=[k for o in objects if s <= o[0] < e for k in o[2].get('keys', [])])
-    plan = plan_object(s, e, idx, obj)
-    if not plan['move']:
-        sys.exit('nothing to move: %s' % plan['problems'])
-    target = args.name or choose_target(plan)
-    take_target_templates(plan, target)
-    text, rest, problems = merge(plan, target, late=args.late)
-    problems = plan['problems'] + problems
-    evict = None
-    if rest.get(target):
-        # the target file also holds functions of other objects: they move to a file of their own
-        try:
-            evict = evict_name(target)
-        except Unsupported as ex:
-            problems.append(str(ex))
-    report = dict(object=plan['start'], end=plan['end'], keys=plan['keys'], target=target, evicted_to=evict,
-                  files={f: ('deleted' if v is None else 'kept') for f, v in rest.items()},
-                  moved=len(plan['move']), stayed=plan['stay'], notes=plan.get('notes', []), problems=problems)
+    PENDING.clear()
+    if bool(args.start) == bool(args.file):
+        sys.exit('give 0xSTART or --file')
+    idx0 = dict(idx)
+    if args.file:
+        f = canonical(args.file.replace('\\', '/'))
+        if not (REPO / f).is_file():
+            sys.exit('no file %s' % args.file)
+        if args.name or args.end:
+            sys.exit('--file names every unit itself (no --name, no --end)')
+        found = [object_at(objects, a) for a, g in idx.items() if g == f]
+        if not found:
+            sys.exit('%s has no annotated function' % f)
+        if None in found:
+            sys.exit('%s: functions outside every tu_map object' % f)
+        jobs = [(o, None) for o in sorted({o[0]: o for o in found}.values(), key=lambda o: o[0])]
+    else:
+        start = int(args.start, 16)
+        hit = [o for o in objects if o[0] == start]
+        if not hit:
+            sys.exit('no tu_map object starts at %s' % args.start)
+        s, e, obj = hit[0]
+        if args.end:
+            # one original object that tu_map cut in several (evidence in the caller's notes): its objects up to END
+            e = int(args.end, 16)
+            obj = dict(obj, keys=[k for o in objects if s <= o[0] < e for k in o[2].get('keys', [])],
+                       functions=[x for o in objects if s <= o[0] < e for x in key_functions(o[2])])
+        jobs = [((s, e, obj), args.name)]
+    reps = []
+    for ob, name in jobs:
+        rep = restore_object(ob, idx, objects, name=name, late=args.late)
+        reps.append(rep)
+        if rep['problems']:
+            break
+    problems = [p for r in reps for p in r['problems']]
+    files = {f: ('deleted' if t is None else 'changed' if (REPO / f).is_file() else 'new') for f, t in PENDING.items()}
+    files = {f: k for f, k in files.items() if not (k == 'deleted' and not (REPO / f).is_file())}
+    made = sorted(f for f, k in files.items() if k == 'new' and holding(f))
+    if made:
+        problems.append('would create holding files: %s' % made)
+    report = reps[0] if len(reps) == 1 and not args.file else dict(file=args.file, objects=reps)
+    report.update(files=dict(sorted(files.items())), problems=problems)
+    if args.file and src_exists(canonical(args.file.replace('\\', '/'))):
+        report['notes_file'] = '%s keeps functions (template code stays)' % args.file
     if problems or args.dry:
-        if args.dry:
-            print(text)
         print(json.dumps(report, indent=1))
+        PENDING.clear()
         return 1 if problems else 0
-    before = {}
-    if PLAIN.is_file():
-        man = json.loads(PLAIN.read_text(encoding='utf-8'))
-        for f in rest:
-            for r in man.get(f, {}).get('results', []) or []:
-                before[int(r['address'], 16)] = bool(r.get('match') or r.get('nonmatching'))
-    touched = set(rest) | {target} | ({evict} if evict else set())
-    saved = {f: (REPO / f).read_bytes() for f in touched if (REPO / f).is_file()}
-    homes = {}
-    for f, t in rest.items():
-        if f == target:
-            continue
+    before = before_state(files, args.check)
+    saved = {f: (REPO / f).read_bytes() for f in files if (REPO / f).is_file()}
+    written = [f for f, t in PENDING.items() if t is not None]
+    for f, t in PENDING.items():
         if t is None:
-            (REPO / f).unlink()
+            if (REPO / f).is_file():
+                (REPO / f).unlink()
         else:
             write(REPO / f, t)
-    if evict:
-        write(REPO / evict, rest[target])
-        homes.update({'0x%08X' % int(x, 16): evict for x in FUNC.findall(rest[target])})
-    write(REPO / target, text)
-    homes.update({'0x%08X' % int(mv['address'], 16): target for mv in plan['move']})
-    checked = [target] + ([evict] if evict else []) + [f for f, t in rest.items() if t is not None and f != target]
-    for f in checked:
+    PENDING.clear()
+    for f in written:
         clang_format(REPO / f)
+    homes = {'0x%08X' % a: f for a, f in idx.items() if idx0.get(a) != f}
     if args.check:
         after, errs = {}, []
-        for f in checked:
+        for f in written:
             r, err = daocheck(f)
             if r is None:
                 errs.append('%s: %s' % (f, err))
@@ -814,7 +1153,7 @@ def restore(args, objects, idx):
         gained = sorted('0x%08X' % a for a, ok in after.items() if ok and not before.get(a, True))
         report.update(lost=lost, gained=gained, errors=errs, checked=len(after), matched_before=sum(before.values()))
         if (lost or errs) and args.revert_on_fail:
-            for f in touched:
+            for f in files:
                 if f in saved:
                     (REPO / f).write_bytes(saved[f])
                 elif (REPO / f).is_file():
@@ -832,7 +1171,7 @@ def trial_one(s, e, o, idx, late, before):
     res = dict(start=pl['start'], end=pl['end'], keys=pl['keys'][:3], late=late, moved=len(pl['move']))
     if not pl['move']:
         return dict(res, status='nothing')
-    target = choose_target(pl)
+    target = choose_target(pl, (s, e, o), idx)
     take_target_templates(pl, target)
     res.update(target=target, moved=len(pl['move']), files=len(pl['files']))
     text, rest, probs = merge(pl, target, late=late)
@@ -899,7 +1238,8 @@ def main():
     p.add_argument('--all', action='store_true', help='every engine object with functions in several files')
     p.add_argument('--json')
     r = sub.add_parser('restore')
-    r.add_argument('start')
+    r.add_argument('start', nargs='?')
+    r.add_argument('--file', help='restore every object with functions in this src file (it dissolves)')
     r.add_argument('--name', help='repo-relative path of the restored file')
     r.add_argument('--end', help="the object's end, when tu_map cut one original object in several")
     r.add_argument('--check', action='store_true')
@@ -927,7 +1267,7 @@ def main():
             continue
         pl = plan_object(s, e, idx, o)
         if pl['move']:
-            pl['target'] = choose_target(pl)
+            pl['target'] = choose_target(pl, (s, e, o), idx)
             take_target_templates(pl, pl['target'])
             _, _, probs = merge(pl, pl['target'])
             pl['problems'] += probs

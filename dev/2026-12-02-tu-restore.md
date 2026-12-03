@@ -25,7 +25,7 @@ between two functions goes with the next one; functions sorted by address. Rules
 - `// FLAGS:` / `// TOOLCHAIN:` must agree, else refused. Differing #define/#undef/#pragma switches are noted, not
   refused (the check decides); #define-only switch groups go first.
 - The unit takes the name and folder of the file holding most of its functions. If that file also holds functions of
-  other objects they move to `<stem>_Rest.cpp` until their own objects are restored.
+  other objects they moved to `<stem>_Rest.cpp` until their own objects were restored (replaced: section 9).
 - A namespace-scope global defined in a file that keeps functions stays defined there; the unit gets `extern`
   (a static data member's definition is dropped). A non-inline helper function in such glue is refused.
 - Known original names win: the object 0x007EED30 is `src/Conversation/CConversation.cpp` (the exe logs
@@ -173,3 +173,37 @@ file must keep every function that matched):
 - merged and compiling but losing same-unit inlining (functions reverted): the inline body a file kept to get the call
   inlined is the annotated function in the merged unit (IGraphicsInternal GuiMovies, ObjectNode 0x0055EF20,
   Equipment 0x007980B0, CNetLayerInternal, MeleeRing).
+
+## 9. No holding files: displaced functions go to their own object's file (2026-12-02, Claude Opus 5.5)
+
+The eviction to `<target>_Rest.cpp` made every restore a possible new holding file (a run of 20 restores took the
+repo's `*_Rest.cpp` count from 130 to 136, and `_Rest_Rest_Rest_Rest_Rest` chains exist). tools/tu_restore.py now never
+creates a holding file (`<stem>_Rest.cpp` or `0x<address>_*.cpp`):
+- The target's functions of other objects go, before the merge, to the file of their OWN tu_map object: the existing
+  file (not the target, not a holding file, engine) holding most of that object's functions; else a new file named for
+  that object in the target's folder: `<MainClass>.cpp` (the class most of its keyed functions belong to, then its other
+  tu_map keys), and when a file of that name holds other objects' functions, `<MainClass>_<FirstFunction>.cpp`
+  (`RotatePaperdollLeftMessage_GetType.cpp`). Never an address, never `_Rest`. The move into an existing file is the
+  same merge (the file is rebuilt as that object's unit, functions in address order; `--check` covers it).
+- The restored object's own target: the file holding most of its functions, as before; when that is a holding file,
+  the file named for the object (same rule).
+- A file left without annotated functions is deleted, so `_Rest` and `0x` files only shrink and dissolve. Template code
+  of the object in a `_Rest` file moves with it (it was the target's before the eviction); 0x template files keep theirs.
+- `restore --file src/.../X_Rest.cpp` restores every object with functions in X in one step (address order): X
+  dissolves. A restore that would create a holding file is refused.
+- A unit restored with `--end` (its first line records `0xS..0xE`) counts as one object (its file is not broken up
+  again by a later restore of a neighbour).
+- All steps are planned in memory and written together; `--check` / `--revert-on-fail` cover every file written;
+  the before-state comes from the plain manifest when it has every function of the file, else from daocheck now.
+  The data-order gate stays the driver's (scratch compare after a batch), unchanged.
+
+Tests (worktree turest, reverted after): `--file src/Messaging/RotatePaperdollLeftMessage_Rest.cpp` (2 objects, both
+only there: `RotatePaperdollLeftMessage_GetType.cpp`, `RotatePaperdollLeftMessage_Clone.cpp`; the class's file is the
+restored factory unit 0x00607A20..0x00607DA0), `--file src/GUI/RunClientScriptMessage_Rest.cpp` (2 objects over 6
+files: 3 files deleted, one displaced object's 2 functions into its own PrintToLogMessage.cpp), `restore 0x00A45650`
+(MapSuperAbstractionSearchEnvironment.cpp holds 2 objects: the other one's 3 functions to a new SearchEnvironment.cpp;
+the old tool refused here because the `_Rest` name was taken), and a 0x file (the only engine one, UnlockErfSource,
+stays untouched: `--dry` only; for real on ActionOrientationFollowsCurve.cpp renamed to `0x007DCD30_*.cpp`: merged
+into ActionSnapToWalkmesh.cpp, the 0x file deleted). `*_Rest.cpp` 130 -> 127, `0x*.cpp` 47 (48 -> 47 for the renamed
+one), no new holding file; every function that matched still matches (4/4, 30/30, 8/8, 3/3), daocheck exit 0 on every
+written file.
