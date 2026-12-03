@@ -708,3 +708,31 @@ bool Graphics::MaterialObject::IsValid()
 {
     return field10;
 }
+
+// Find's body is visible here, as the original unit's template gave it (one
+// folded out-of-line body for 4-byte keys and values, 0x004FF140): the caller
+// keeps the found node in a register across the call only so.
+template <class K, class V> typename Map<K, V>::Iterator Map<K, V>::Find(const K &key)
+{
+    Iterator result;
+    typename Tree::iterator found(entries.find(key));
+    const typename Tree::iterator end(entries.end());
+    if (found != end)
+    {
+        result.valid = true;
+        result.it = found;
+    }
+    return result;
+}
+
+// From
+// src/Rendering/0x004FF730_Graphics_MaterialObject_FindVector4ArrayParameter.cpp
+// FUNCTION: 0x004FF730
+ECBase::ECDynArray<Math::Float4> *Graphics::MaterialObject::FindVector4ArrayParameter(void *param_1)
+{
+    MaterialParameterNames *names = MaterialParameterNames::Get();
+    param_1 = (void *)names->FindId(param_1);
+    Map<unsigned int, ECBase::ECDynArray<Math::Float4> >::Iterator found =
+        vector4ArrayDefaults.Find(reinterpret_cast<unsigned int &>(param_1));
+    return found.valid ? vector4ArrayDefaults.ValuePtr(found) : 0;
+}
