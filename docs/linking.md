@@ -59,6 +59,11 @@ The same tool checks the bindings themselves (one wrong address needs no split):
   declaration that pops another number of argument bytes than the exe function's `ret N` (`_f@N`, `__thiscall` and
   `__stdcall` parameter bytes, `__cdecl` 0; a `static` member declared `__thiscall` takes its first argument in ecx).
 
+Rows whose cause cannot be fixed in our source (a vendor SDK header revision that differs from the exe's, documented
+in `BUILD.md`) are listed in `dev/name-splits-exceptions.tsv` (address, decorated name, kind, reason, evidence): they
+are left out of the gated counts and printed separately on every run; the list may only shrink (its length is part
+of the baseline).
+
 `lint.py --strict` fails when any of the three counts exceeds `dev/name-splits-baseline.json`; `python
 tools/link/name_splits.py --check` does the same alone, `--update` lowers the baseline after a fix (it refuses a higher
 count), `--tsv FILE` lists every split with its names and the files using each (`<stem>.unproven.tsv` and

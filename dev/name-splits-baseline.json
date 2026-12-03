@@ -23,5 +23,6 @@
  "type_mismatches": 35,
  "type_mismatches_by_kind": {
   "argument bytes differ (ret N)": 35
- }
+ },
+ "exceptions": 1
 }
