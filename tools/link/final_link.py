@@ -2,7 +2,7 @@
 build/final/DragonAge.exe from the same plain objects (build/link/plain/objs, the same renaming and binding as the
 measuring link: measure_link.prepare).
 
-What is the game's, read off the exe (docs/toolchain.md section 5; dev/2026-12-02-final-link.md):
+What is the game's, read off the exe (docs/toolchain.md section 5; docs/linking.md section 3):
   flags      /OPT:REF /OPT:ICF /LARGEADDRESSAWARE /FIXED:NO /SAFESEH:NO /INCREMENTAL:NO /DEBUG /PDB:DragonAge.pdb
              /OUT:DragonAge.exe, the exe's subsystem, subsystem version, stack and heap sizes, its entry point
              (WinMainCRTStartup); no /FORCE (a failing link reports what fails and writes no image; --force adds
