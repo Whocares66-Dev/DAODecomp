@@ -627,7 +627,7 @@ int WorldMap::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         WorldMap::RegisterMessageHandlers();
     }
-}
+} // HACK(0x00701620): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
 
 // From src/World/0x00701690_WorldMap_WorldMap.cpp

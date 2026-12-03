@@ -2898,7 +2898,7 @@ void GUI::DragonAgeGUISystem::ShowFadeMap()
 void __thiscall GUI::DragonAgeGUISystem::CloseFadeMap()
 {
     CloseScene(ScriptConst::GUI_FADE_MAP);
-}
+} // HACK(0x006109F0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // From src/GUI/0x00610A00_GUI_DragonAgeGUISystem_ShowCharacterRecord.cpp
 // FUNCTION: 0x00610A00
@@ -3518,7 +3518,7 @@ int GUI::DragonAgeGUISystem::RegisterClass()
         GUISystem::RegisterClass();
         DragonAgeGUISystem::RegisterMessageHandlers();
     }
-}
+} // HACK(0x00616990): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 #include "PopupData.h"
 

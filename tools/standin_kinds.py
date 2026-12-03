@@ -11,6 +11,9 @@ counted per file and kind. tools/lint.py --strict fails when a kind's total grow
   class copy          a class a src/ file defines that is a shared class, the standard library's, or a placeholder
                       name (tools/accept.py's standins rule), in every src/ file, the legacy and leftover ones
                       (0x*.cpp, *_block_*, *_Rest*) too; the Fesl names below are counted there, not here
+  unmarked warning hack  a function a `#pragma warning(disable : 4716/4715/4033)` lets fall off its end without a return
+                      (whatever EAX holds is the result) with no `// HACK(<address>)` marker and dev/hack-matches.tsv
+                      row (missing_returns)
   Fesl stand-in       a made-up Fesl class name (FeslUnknown_<address>, Fesl<hex digits><Name> such as Fesl43CNode,
                       FeslBase / FeslDerived): distinct names per file, definitions and uses
 """
@@ -26,9 +29,10 @@ sys.path.insert(0, str(ROOT / 'tools' / 'link'))
 import accept  # noqa: E402
 import classdb  # noqa: E402
 import name_splits  # noqa: E402
+import nonmatching  # noqa: E402
 
 BASELINE = ROOT / 'dev' / 'stand-in-baseline.json'
-KINDS = ('fake overload', 'placeholder', 'class copy', 'Fesl stand-in')
+KINDS = ('fake overload', 'placeholder', 'class copy', 'Fesl stand-in', 'unmarked warning hack')
 
 FESL = re.compile(r'\bFesl(?:Unknown_[0-9A-Fa-f]{6,8}|(?=[0-9A-F]*\d)[0-9A-F]{3,}[A-Za-z]\w*|Base|Derived)\b')
 PLACEHOLDERS = (
@@ -47,6 +51,65 @@ def code_files():
                 yield p
 
 
+WARNING_HACK = re.compile(r'#\s*pragma\s+warning\s*\(\s*disable\s*:([^)]*)\)')
+WARNING_CODES = re.compile(r'\b(4716|4715|4033)\b')
+WARNING_POP = re.compile(r'#\s*pragma\s+warning\s*\(\s*pop\s*\)')
+ANNOT = re.compile(r'//\s*FUNCTION:\s*(0x[0-9A-Fa-f]+)')
+SIGNATURE = re.compile(r'\s*((?:[\w:<>,*&\s]|\([^)]*\))*?)([~\w:<>]+)\s*\(')
+SPECIFIERS = re.compile(r'\b(?:inline|static|virtual|__forceinline|__declspec\([^)]*\)|template\s*<[^>]*>)\s*')
+
+
+def missing_returns(text, registry=None):
+    """[(address, name, closing-brace line, marked)] of the annotated functions a `#pragma warning(disable : 4716 / 4715
+    / 4033)` covers (to its `#pragma warning(pop)`, else the end of the file) that return a value and do not end with a
+    return or throw statement: the warning silenced so that the function falls off its end with whatever EAX holds, a
+    hack. marked: a `// HACK(<address>)` marker for it in the text and its row in dev/hack-matches.tsv."""
+    if 'pragma' not in text or not WARNING_CODES.search(text):
+        return []
+    code = classdb.strip(text)
+    rows = registry if registry is not None else nonmatching.hack_registry()[0]
+    marks = nonmatching.hack_markers(text)
+    out, seen = [], set()
+    for m in WARNING_HACK.finditer(code):
+        if not WARNING_CODES.search(m.group(1)):
+            continue
+        pop = WARNING_POP.search(code, m.end())
+        end = pop.start() if pop else len(code)
+        for f in ANNOT.finditer(text, m.end(), end):
+            addr = int(f.group(1), 16)
+            if addr in seen:
+                continue
+            brace = code.find('{', f.end())
+            if brace < 0:
+                continue
+            head = code[f.end():brace]
+            if ';' in head:  # a declaration-only annotation (a COMDAT the compiler makes)
+                continue
+            sig = SIGNATURE.match(head)
+            if not sig:
+                continue
+            ret = SPECIFIERS.sub('', sig.group(1)).strip()
+            name = sig.group(2)
+            if not ret or ret == 'void' or '~' in name:
+                continue  # a constructor, destructor or void function
+            depth, i = 0, brace
+            while i < len(code):
+                if code[i] == '{':
+                    depth += 1
+                elif code[i] == '}':
+                    depth -= 1
+                    if depth == 0:
+                        break
+                i += 1
+            body = code[brace + 1:i].rstrip()
+            last = re.split(r'[;{}]', body[:-1])[-1].strip() if body.endswith(';') else ''
+            if re.match(r'(?:return|throw)\b', last):
+                continue
+            seen.add(addr)
+            out.append((addr, name, text.count('\n', 0, i) + 1, addr in marks and addr in rows))
+    return out
+
+
 def census(splits=name_splits.OUTPUT):
     """{kind: {file: [items]}}. The fake overloads need the measuring link's name_splits.json (None when absent)."""
     out = {k: defaultdict(list) for k in KINDS}
@@ -60,6 +123,8 @@ def census(splits=name_splits.OUTPUT):
             out['placeholder'][rel] += ['%s %s' % (what, m) for m in rx.findall(code)]
         if rel.startswith('src/') and p.suffix.lower() == '.cpp':
             out['class copy'][rel] += [n for n in accept.standins(text) if not FESL.search(n)]
+        out['unmarked warning hack'][rel] += ['0x%08X %s' % (a, n) for a, n, _l, marked in missing_returns(text)
+                                              if not marked]
     fake = name_splits.fake_overloads(splits)
     if fake is None:
         out['fake overload'] = None

@@ -164,7 +164,7 @@ int GameMode::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         GameMode::RegisterMessageHandlers();
     }
-}
+} // HACK(0x0064D410): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
 
 // From src/GameModes/0x0068CD50_GameModeDialog_UpdateCursorShape.cpp

@@ -16,4 +16,4 @@ int CCCreature::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         CCCreature::RegisterMessageHandlers();
     }
-}
+} // HACK(0x006C13E0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe

@@ -197,7 +197,7 @@ int ConversationData::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         ((ConversationData *)MessageRegistry::Get())->RegisterHandler_SelectResponseMessage();
     }
-}
+} // HACK(0x006903A0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
 
 // From src/Conversation/0x006FE8A0_CAmbientDialogManager_ResetEntryTimers.cpp

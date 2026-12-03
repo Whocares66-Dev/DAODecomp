@@ -910,7 +910,7 @@ int CClientOptions::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         CClientOptions::RegisterMessageHandlers();
     }
-}
+} // HACK(0x005E7DB0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
 
 // FUNCTION: 0x005EC7A0

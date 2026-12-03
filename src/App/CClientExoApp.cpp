@@ -2031,7 +2031,7 @@ int CClientExoApp::RegisterClass()
         static_cast<SmartData::SmartObject *>(this)->SmartData::SmartObject::RegisterClass();
         CClientExoApp::RegisterMessageHandlers();
     }
-}
+} // HACK(0x005DC3A0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
 
 // From src/App/0x005DC510_CClientExoApp_CClientExoApp.cpp

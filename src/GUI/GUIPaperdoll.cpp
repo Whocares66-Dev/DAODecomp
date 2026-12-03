@@ -1837,7 +1837,7 @@ int GUI::GUIPaperdoll::RegisterClass()
     {
         GUIPaperdoll::RegisterMessageHandlers();
     }
-}
+} // HACK(0x007BD8F0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 static __forceinline void CopyXYZ(Math::Vector4f &dest, const Math::Vector4f &src)
 {
@@ -2205,7 +2205,7 @@ int GUI::GUIPaperdoll::GetRaceGenderIndex(CCCreature *creature)
     default:
         return creature->GetGender() != ScriptConst::GENDER_MALE;
     }
-}
+} // HACK(0x007FDCA0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x007FDCF0
 int GUI::GUIPaperdoll::GetHeroRaceGenderIndex()
@@ -2833,7 +2833,7 @@ int GUI::GUIPaperdoll::GetNoseShapeCount()
     default:
         return 0;
     }
-}
+} // HACK(0x007FE610): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x007FE650
 void GUI::GUIPaperdoll::GetNoseShapeTarget(int shape, ECBase::ECString *outName, float *outWeight)

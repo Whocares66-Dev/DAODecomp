@@ -386,7 +386,7 @@ int GUI::GUIStore::RegisterClass()
             SmartData::SmartObject::RegisterClass();
         GUIStore::RegisterMessageHandlers();
     }
-}
+} // HACK(0x0072A070): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 #include "SmartData/TokenStringObserver.h"
 #include "Messages/Observer.h"

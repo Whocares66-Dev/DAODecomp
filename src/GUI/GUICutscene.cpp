@@ -31,7 +31,7 @@ int GUICutscene::RegisterClass()
     {
         SmartData::SmartObject::RegisterClass();
     }
-}
+} // HACK(0x00733620): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x00733660
 SmartData::SmartObject *GUICutscene::Clone()

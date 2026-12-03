@@ -133,7 +133,7 @@ int GUI::GUIAchievementUnlocked::RegisterClass()
             SmartData::SmartObject::RegisterClass();
         }
     }
-}
+} // HACK(0x00707A50): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // From src/GUI/0x00707A90_GUI_GUIAchievementUnlocked_GUIAchievementUnlocked.cpp
 // FUNCTION: 0x00707A90

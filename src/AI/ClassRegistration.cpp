@@ -11,4 +11,4 @@ int PartyTactics::RegisterClass()
         SmartData::SmartObject::RegisterClass();
         PartyTactics::RegisterMessageHandlers();
     }
-}
+} // HACK(0x007B0EC0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe

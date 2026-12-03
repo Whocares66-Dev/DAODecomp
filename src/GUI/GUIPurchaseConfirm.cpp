@@ -164,7 +164,7 @@ int GUI::GUIPurchaseConfirm::RegisterClass()
         }
         GUIPurchaseConfirm::RegisterMessageHandlers();
     }
-}
+} // HACK(0x00724C90): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)
 
 static __forceinline void RegisterPurchaseConfirmToken(const ECBase::ECString &name, GUI::GUIPurchaseConfirm *scene)

@@ -1471,7 +1471,7 @@ int GUI::GUICommunityFeatures::RegisterClass()
         }
         GUICommunityFeatures::RegisterMessageHandlers();
     }
-}
+} // HACK(0x00627D00): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"

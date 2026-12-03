@@ -425,7 +425,7 @@ int GameModeExplore::AimRingEffect(int param_1, char param_2)
     default:
         return 0x7541;
     }
-}
+} // HACK(0x0070AB20): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x0070AB60
 void CursorTarget::ResetAbilityTargeting()
@@ -1079,7 +1079,7 @@ int GameModeExplore::GetPrimaryActionKind(void *param_1)
     }
 zero:
     return 0;
-}
+} // HACK(0x0070CAD0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x0070CC50
 int GameModeExplore::GetSecondaryActionKind(void *object)
@@ -2832,7 +2832,7 @@ int GameModeExplore::GetHostileTargetOfCreature(void *creature)
     }
 done:
     return id;
-}
+} // HACK(0x0070F2F0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x0070F400
 bool GameModeExplore::HandleMessage_SelectNextHostileTargetMessage(const ::SelectNextHostileTargetMessage &messageRef)
@@ -4681,7 +4681,7 @@ int GameModeExplore::RegisterClass()
         }
         GameModeExplore::RegisterMessageHandlers();
     }
-}
+} // HACK(0x007138D0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 // FUNCTION: 0x00713920
 GameModeExplore::GameModeExplore(int a, void *b)

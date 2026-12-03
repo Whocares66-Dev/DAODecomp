@@ -42,5 +42,5 @@ int GUI::GUIChanters::RegisterClass()
             return SmartData::SmartObject::RegisterClass();
         }
     }
-}
+} // HACK(0x0072DDC0): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 #pragma warning(pop)

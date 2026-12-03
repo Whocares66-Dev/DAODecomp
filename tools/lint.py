@@ -13,7 +13,8 @@ Checks:
       and type mismatches (build/link/plain/name_splits.json, tools/link/name_splits.py) must not exceed
       dev/name-splits-baseline.json.
   3d. Stand-in kinds the check of 3 does not see (--strict; tools/standin_kinds.py): fake overloads, placeholders used
-      as if real, class copies in any src/ file (the legacy and leftover ones too), Fesl stand-in classes; each kind's
+      as if real, class copies in any src/ file (the legacy and leftover ones too), Fesl stand-in classes, functions a
+      warning pragma (4716/4715/4033) lets fall off their end without a HACK marker and row; each kind's
       total must not exceed dev/stand-in-baseline.json. --standin-tsv FILE lists them per file; --standin-update lowers
       the baseline to the current totals.
   4. Byte-safe formatting (--format FILE): runs clang-format only if tools/daocheck.py remains MATCH.

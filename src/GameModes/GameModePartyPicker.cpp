@@ -1372,7 +1372,7 @@ int GameModePartyPicker::RegisterClass()
         }
         GameModePartyPicker::RegisterMessageHandlers();
     }
-}
+} // HACK(0x0076AB20): no return (C4716/C4715 off), the result is what EAX holds, as in the exe
 
 #pragma warning(pop)
 
