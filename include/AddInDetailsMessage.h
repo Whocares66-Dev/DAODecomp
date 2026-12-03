@@ -1,6 +1,7 @@
 #pragma once
 #include "Messages/Message.h"
 #include "VC8StringOperations.h"
+#include "ECBase/ECString.h"
 class AddInDetailsMessage : public Messages::Message
 {
   public:
@@ -10,8 +11,9 @@ class AddInDetailsMessage : public Messages::Message
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();
+    virtual void Read(void *stream);
 
-    std::wstring name;
+    ECBase::ECString name;
     static Messages::ClassInfo s_classInfo;
     static void *Create();
     struct GetType

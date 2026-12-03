@@ -1,8 +1,15 @@
+#include "Messages/DataStream.h"
 #include "AddInDetailsMessage.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo AddInDetailsMessage::s_classInfo = {-1, 0};
 unsigned int AddInDetailsMessage::GetType::s_guard;
+
+// Read: the exe has one body for every message that reads a single string (GUI::GoToCodexMessage::Read 0x006092D0).
+void AddInDetailsMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+}
 
 // From src/Messaging/0x00722C10_AddInDetailsMessage_Create.cpp
 // FUNCTION: 0x00722C10
