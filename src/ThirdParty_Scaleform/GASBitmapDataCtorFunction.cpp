@@ -1,8 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxBitmapData.h"
 
-void FUN_009A5D40(const GASFnCall &fn);
-
 // FUNCTION: 0x009A5C90
 GASBitmapDataCtorFunction::GASBitmapDataCtorFunction(GASStringContext *context) : GASCFunctionObject(GlobalCtor)
 {
@@ -27,4 +25,19 @@ GASFunctionRef GASBitmapDataCtorFunction::Register(GASGlobalContext *gc)
     return ctor;
 }
 
-const GASNameFunction GASBitmapDataCtorFunction::StaticFunctionTable[] = {{"loadBitmap", &FUN_009A5D40}, {0, 0}};
+// BitmapData.loadBitmap(linkageId): null, or the bitmap the linkage id names.
+// FUNCTION: 0x009A5D40
+void GASBitmapDataCtorFunction::LoadBitmap(const GASFnCall &fn)
+{
+    fn.Result->SetNull();
+    if (fn.NArgs >= 1)
+    {
+        GASString linkageId(fn.Arg(0).ToString(fn.Env));
+        GPtr<GASBitmapData> bitmap = *GASBitmapData::LoadBitmap(fn.Env, linkageId);
+        if (bitmap)
+            fn.Result->SetAsObject(bitmap);
+    }
+}
+
+const GASNameFunction GASBitmapDataCtorFunction::StaticFunctionTable[] = {
+    {"loadBitmap", &GASBitmapDataCtorFunction::LoadBitmap}, {0, 0}};
