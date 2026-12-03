@@ -405,7 +405,7 @@ template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute()
 // FUNCTION: 0x00478230
 template <> double SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetNumber()
 {
-    char v = ((Stub *)this)->GetByte_0xC();
+    char v = Get();
     if (v != 0)
     {
         return 1.0;
@@ -424,7 +424,7 @@ template <> void SmartData::Attribute<bool, SmartData::NoMemberLookup>::SetFromT
 // FUNCTION: 0x00489C80
 template <> void *SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetTextInto(void *out)
 {
-    unsigned char b = ((Stub *)this)->GetByte_0xC();
+    unsigned char b = Get();
     FormatBoolToWString((bool *)&b, out);
     return out;
 }
@@ -3545,7 +3545,7 @@ SmartData::Attribute<bool, SmartData::NoMemberLookup> *SmartData::Attribute<bool
 // FUNCTION: 0x007358E0
 template <> double SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::GetNumber()
 {
-    return (double)reinterpret_cast<Stub *>(this)->GetByte_0xC();
+    return (double)Get();
 }
 
 // FUNCTION: 0x00735900
@@ -3759,7 +3759,7 @@ SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,
 template <> void SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::SetFromText(void *text)
 {
     int v;
-    *(unsigned char *)&v = ((Stub *)this)->GetByte_0xC();
+    *(unsigned char *)&v = Get();
     SmartData::ConvertBoolFromString(text, (unsigned char *)&v);
     this->Set(v);
 }
@@ -3767,7 +3767,7 @@ template <> void SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>:
 // FUNCTION: 0x0073B240
 template <> void *SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::GetTextInto(void *out)
 {
-    unsigned char b = ((Stub *)this)->GetByte_0xC();
+    unsigned char b = Get();
     SmartData::ConvertBoolToString(&b, out);
     return out;
 }
