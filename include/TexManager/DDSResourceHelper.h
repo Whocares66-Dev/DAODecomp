@@ -16,8 +16,11 @@ class PureResourceHelper
     }
     virtual bool __stdcall LoadResource(void *, unsigned, void **, unsigned *) = 0;
     virtual void FreeResource(void *, unsigned, unsigned) = 0;
-    virtual void vf0C()
+    // whether the loaded object replaces the file's bytes in place (Resource's processor slot 3); the exe's
+    // DDSResourceHelper vftable 0x00B2B2A4 holds Stub::ReturnFalse (0x005C5E80) here
+    virtual bool InPlace()
     {
+        return false;
     }
 };
 } // namespace EC
@@ -35,6 +38,6 @@ class DDSResourceHelper : public EC::PureResourceHelper
     }
     virtual bool __stdcall LoadResource(void *ddsBytes, unsigned size, void **outObject, unsigned *outObjectSize);
     virtual void FreeResource(void *holder, unsigned a, unsigned b);
-    virtual void vf0C();
+    virtual bool InPlace();
 };
 } // namespace TexManager

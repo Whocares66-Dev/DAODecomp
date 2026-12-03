@@ -269,7 +269,7 @@ def main():
     t0 = time.time()
     lo, hi = 0x400000, 0x400000 + 0x2000000
     first, counts, seen_windows, initial_bp, stops = 0, {}, set(), False, {}
-    traces, rearm, traced = {}, {}, 0
+    traces, rearm, traced, left = {}, {}, 0, {}
     ev = DEBUG_EVENT()
     result = 'timeout'
     try:
@@ -299,6 +299,8 @@ def main():
                     k32.CloseHandle(info.hFile)
                 print('[%5.1f s] started, image base 0x%08X' % (time.time() - t0, lo), flush=True)
                 for spec in a.breaks:
+                    spec, _, times = spec.partition('#')  # SYMBOL[+off]#N: the first N hits
+                    left[syms.address(spec)] = int(times or 1)
                     at = syms.address(spec)
                     orig = read(pi.hProcess, at, 1)
                     k32.WriteProcessMemory(pi.hProcess, ctypes.c_void_p(at), b'\xcc', 1, None)
@@ -363,6 +365,11 @@ def main():
                     k32.WriteProcessMemory(pi.hProcess, ctypes.c_void_p(at), orig, 1, None)
                     k32.FlushInstructionCache(pi.hProcess, ctypes.c_void_p(at), 1)
                     ctx.Eip = at
+                    left[at] = left.get(at, 1) - 1
+                    if left[at] > 0:  # stop here again: one step, then the breakpoint goes back
+                        stops[at] = (spec, orig)
+                        ctx.EFlags |= 0x100
+                        rearm[ev.dwThreadId] = at
                     k32.Wow64SetThreadContext(h, ctypes.byref(ctx))
                     k32.CloseHandle(h)
                 elif ec in (STATUS_BREAKPOINT, STATUS_WX86_BREAKPOINT) and ev.u.Exception.dwFirstChance:
