@@ -168,33 +168,6 @@ FeslUnknown_00431160::Entry *FeslUnknown_00431B50::FindByCode(const char *code)
     return 0;
 }
 
-// From src/ThirdParty_Fesl/0x00432B80_FUN_00432B80.cpp
-// Clears the pending account text, enters the error state, or enters state 7.
-// FUNCTION: 0x00432B80
-void ConnectionState11::vf50()
-{
-    if (clearText)
-    {
-        strncpy(static_cast<ConnectionStateMachine *>(dispatcher)->session->account->textA0, "", 128);
-        clearText = 0;
-        vf4C();
-    }
-    else if (reportError)
-    {
-        ConnectionState18::Activation r;
-        r.unk0C = error;
-        r.type = 0;
-        r.unk04 = 0;
-        r.unk08 = 0;
-        r.unk10 = 1;
-        dispatcher->FUN_0042C430(0x12, (int)&r);
-    }
-    else
-    {
-        dispatcher->FUN_0042C430(7, 0);
-    }
-}
-
 // From src/ThirdParty_Fesl/0x00433270_FUN_00433270.cpp
 // The string copy the FESL callers share. The exe's AllocateSelf(n + 1) is inline here.
 // FUNCTION: 0x00433270 eastl::basic_string<char>::RangeInitialize
@@ -213,5 +186,4 @@ template <> void eastl::string::RangeInitialize(const char *pBegin, const char *
     mpEnd = CharStringUninitializedCopy(pBegin, pEnd, mpBegin);
     *mpEnd = 0;
 }
-
 

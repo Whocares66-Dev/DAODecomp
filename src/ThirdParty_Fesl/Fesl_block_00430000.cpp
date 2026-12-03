@@ -250,23 +250,6 @@ void DefaultConnectionManager::vf37()
     }
 }
 
-// From src/ThirdParty_Fesl/0x00432C50_FUN_00432C50.cpp
-// Tells the connection listeners about the persona list.
-// FUNCTION: 0x00432C50
-void ConnectionState12::vf4C()
-{
-    ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
-    void *personas = owner->session->list08;
-    ListenerList *targets = owner->overrideListeners;
-    if (targets == 0)
-    {
-        targets = &owner->listeners;
-    }
-    targets->FUN_00438090(&ConnectionListener::OnPersonaListReceived, personas);
-}
-
-
-
 // From src/ThirdParty_Fesl/0x00433700_FUN_00433700.cpp
 // Wraps the receiver and member callback and forwards the request to virtual
 // slot 2.
@@ -301,14 +284,6 @@ template void TransactorImpl::FUN_00433700<ConnectionState8>(TxnPacket *, Connec
                                                                  void (ConnectionState8::*)(TxnPacket *,
                                                                                                 int),
                                                                  int, int);
-
-// From src/ThirdParty_Fesl/0x00433870_FUN_00433870.cpp
-// Frees the session's country entries.
-// FUNCTION: 0x00433870
-void ConnectionState9::OnDeactivate(unsigned)
-{
-    static_cast<ConnectionStateMachine *>(dispatcher)->session->countries->FUN_00433800();
-}
 
 // From src/ThirdParty_Fesl/0x00433A80_FUN_00433A80.cpp
 // FUNCTION: 0x00433A80

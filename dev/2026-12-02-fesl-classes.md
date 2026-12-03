@@ -126,3 +126,40 @@ SetBinary, Find, Delete, GetString, GetNumber64, Reserve.
 - File-private struct definitions: 1,174 -> 1,092. FeslUnknown_<addr> headers: 154 -> 90.
 - Placeholder names still in use: the remaining FeslUnknown_<addr> classes (records, the state handlers 0..18, the
   EASTL containers' element types) and FUN_/vfNN method names.
+
+## Second pass (fesl2): builders, the connection states, class units
+
+Claude Opus 5.5, branch claude/other-exe-fesl2.
+
+- The request builders are service members. The game summary attribute writer 0x00427C70 is a thiscall member that
+  does not read `this` (GameSummaryService::WriteAttributes); its callers keep the service in ecx because they are
+  members too, so no fastcall view is needed. The ranking builders share `StatOwner`/`StatValue` with the game
+  (FeslStatService.h) and their helpers (WriteKeys, WriteRankedKeys, WriteLeaderboard, WriteOwners,
+  WriteOwnerQuery) are members; the stats writer 0x0042C2E0 is a free cdecl function. GetRankedStats and
+  GetRankedStatsForOwners are overload pairs: VC8 lays an overload set out in reverse declaration order (checked
+  with a two-slot test class), so each pair is declared slot 7 before slot 6. Slot names are the TXN names.
+- The flag variants are mostly not needed: ConnectionManagerImpl's members from /GS-, /EHsc and
+  /DEASTL_USER_DEFINED_ALLOCATOR fragments all match in one /GS unit. Where a unit is /GS- it is because a local
+  holds a struct with a char array (VC8 /GS treats any struct containing a char array as a GS buffer unless the
+  array sits in a union; checked with a test unit) and the exe has no cookie there.
+- 0x00432E20 is slot 33 of the concrete manager 0x00435AA0 builds (DefaultConnectionManager::RegisterStates). It
+  creates the nineteen states with `new` (StateHandler's operator new is 0x0041E210) and their inline
+  constructors, which emits every state's scalar deleting destructor in that unit: the destructor-emitting
+  stand-in functions are gone and the annotations sit there. A state's scalar deleting destructor passes its size
+  to FESL::Free, which is why states of one size share one (0x004322C0 for 0x10 bytes, 0x00432DF0 for 0x14).
+- The notifier at TransactorImpl+0x33C0 calls its listeners through ConnectionStateListener (one vftable,
+  0x00AE1A8C, one slot shape): the separate listener interface was the same class.
+- Reply handlers are stored in MemberCallback as two-word (multiple-inheritance) member pointers, the listener
+  walks (ListenerList::FUN_00433210) take one-word ones. One unit cannot have both: the request senders go in
+  ConnectionStateRequests.cpp under `#pragma pointers_to_members(full_generality, multiple_inheritance)`.
+- An implicit annotation (a scalar deleting destructor, a vftable-emitted body) belongs with the code that makes
+  the compiler emit it; moving that code without it loses the function (0x004224B0, 0x00433DE0 moved with theirs).
+- Changing a slot's parameter types in an implementation class needs the interface's declaration changed too,
+  or the slot becomes a new virtual and every later slot shifts (ConnectionManager vf19/vf20).
+- ConnectionState16::OnActivate (0x00432D10) is NONMATCHING: only eax/edx swap (dev/nonmatching.tsv).
+- The address library's 2026-12-02 19:15 commit (67f15f7, "523 functions from decomp-agent's list") gives several
+  Fesl addresses names the code contradicts, so daocheck now reports name-only reference problems (0 bytes differ)
+  in 40 Fesl functions that match byte for byte: 0x0041CE80 `Fesl::Alloc` and 0x0041CEC0 `Fesl::Free` are the
+  EASTL allocator's allocate/deallocate (called with the allocator in ecx), 0x00421FB0 `FeslDateTime::FeslDateTime`
+  is the achievement reader record's constructor, 0x004314F0 `FeslDate::FromString` is the 0x340-byte account
+  record's assignment (it copies every field, the FeslDate at +0x148 among them). To go to the address-library agent.

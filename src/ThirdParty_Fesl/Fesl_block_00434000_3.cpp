@@ -256,30 +256,6 @@ int Fesl::ConnectionState11::FUN_004346A0(TxnPacket *response)
     return status.result;
 }
 
-// Handler 14's state listener: a failed theater connection reports the error; once the connection the hub uses is
-// up (status 3), the dispatcher takes over listening to it.
-// From src/ThirdParty_Fesl/0x00434AF0_FUN_00434AF0.cpp
-// FUNCTION: 0x00434AF0
-void Fesl::ConnectionState14::OnStateChange(int value, TransactorImpl *connection, int *error)
-{
-    ServiceHubImpl *hub = DAT_00C1D9E4;
-    if (!value)
-    {
-        int code = -201;
-        if (error)
-            code = *error;
-        static_cast<ConnectionStateMachine *>(dispatcher)->FUN_00433B10(code, 2, 5, "");
-    }
-    else if (value == 3 && hub->unkF4 == connection)
-    {
-        pending = true;
-        hub->unkF4->unk33C0->FUN_00423580(this);
-        ConnectionStateListener *owner = static_cast<ConnectionStateMachine *>(dispatcher);
-        TransactorImpl *transactor = hub->unkF4;
-        transactor->unk33C0->FUN_00423550(owner, transactor);
-    }
-}
-
 // From src/ThirdParty_Fesl/0x00434B90_FUN_00434B90.cpp
 // FUNCTION: 0x00434B90
 void Fesl::ConnectionState15::vf0C()

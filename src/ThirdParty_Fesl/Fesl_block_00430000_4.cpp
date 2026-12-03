@@ -103,50 +103,8 @@ bool Fesl::FeslUnknown_00431B50::vf0C(const char *code, int day, int month, int 
     return (years != threshold || (months >= 0 && (months != 0 || date->day - day >= 0))) ? true : false;
 }
 
-// From src/ThirdParty_Fesl/0x00431DF0_FUN_00431DF0.cpp
-// FUNCTION: 0x00431DF0
-void Fesl::ConnectionState10::OnDeactivate(unsigned nextKey)
-{
-    ConnectionSession *session = static_cast<ConnectionStateMachine *>(dispatcher)->session;
-    if (session->termsOfService != 0)
-    {
-        Allocator::GetInstance()->vf08_Free(session->termsOfService, 0);
-        session->termsOfService = 0;
-    }
-}
-
-// From src/ThirdParty_Fesl/0x00431EC0_FUN_00431EC0.cpp
-// FUNCTION: 0x00431EC0
-void Fesl::ConnectionState17::vf18()
-{
-    dispatcher->FUN_0042C430(4, 0);
-}
-
-// From src/ThirdParty_Fesl/0x00431EF0_FUN_00431EF0.cpp
-// FUNCTION: 0x00431EF0
-void Fesl::ConnectionState0::vf14()
-{
-    dispatcher->FUN_0042C430(1, 0);
-}
-
-// From src/ThirdParty_Fesl/0x00431F00_FUN_00431F00.cpp
-// FUNCTION: 0x00431F00
-void Fesl::ConnectionState0::vf18()
-{
-    dispatcher->FUN_0042C430(2, 0);
-}
-
 // The header declares the DirtySDK entry point without the (unused) parameters its callers push.
 typedef unsigned(__cdecl *NetConnConnectCall)(int, int, int);
-
-// From src/ThirdParty_Fesl/0x00431F70_FUN_00431F70.cpp
-// FUNCTION: 0x00431F70
-void Fesl::ConnectionState4::OnActivate(int arg)
-{
-    if (static_cast<ConnectionStateMachine *>(dispatcher)->unk74 != 5)
-        reinterpret_cast<NetConnConnectCall>(DirtySDK::NetConnConnect)(0, 0, 0);
-    dispatcher->FUN_0042C430(5, 0);
-}
 
 // Invokes the callback with its receiver adjusted by the stored offset.
 // From src/ThirdParty_Fesl/0x00431FA0_FUN_00431FA0.cpp

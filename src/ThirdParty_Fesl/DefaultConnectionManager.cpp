@@ -41,6 +41,9 @@
 extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
+// The header declares the DirtySDK entry point without the (unused) parameters its callers push.
+typedef unsigned(__cdecl *NetConnConnectCall)(int, int, int);
+
 namespace Fesl
 {
 
@@ -73,6 +76,22 @@ __forceinline FeslUnknown_00431710::~FeslUnknown_00431710()
     FUN_00431710(0, 0);
 }
 
+// From src/ThirdParty_Fesl/0x00431C80_FUN_00431C80.cpp
+// FUNCTION: 0x00431C80
+void ConnectionState1::OnActivate(int arg)
+{
+    static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F600();
+    dispatcher->FUN_0042C430(3, arg);
+}
+
+// From src/ThirdParty_Fesl/0x00431CB0_FUN_00431CB0.cpp
+// FUNCTION: 0x00431CB0
+void ConnectionState2::OnActivate(int)
+{
+    static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F600();
+    dispatcher->FUN_0042C430(4, 0);
+}
+
 // FUNCTION: 0x00431CE0
 void ConnectionState6::OnActivate(int arg)
 {
@@ -82,6 +101,48 @@ void ConnectionState6::OnActivate(int arg)
     TransactorImpl *connection = static_cast<ConnectionStateMachine *>(dispatcher)->hub->unkE0;
     connection->unk33C0->FUN_00423550(listener, connection);
     static_cast<ConnectionStateMachine *>(dispatcher)->hub->FUN_00428940();
+}
+
+// From src/ThirdParty_Fesl/0x00432B80_FUN_00432B80.cpp
+// Clears the pending account text, enters the error state, or enters state 7.
+// FUNCTION: 0x00432B80
+void ConnectionState11::vf50()
+{
+    if (clearText)
+    {
+        strncpy(static_cast<ConnectionStateMachine *>(dispatcher)->session->account->textA0, "", 128);
+        clearText = 0;
+        vf4C();
+    }
+    else if (reportError)
+    {
+        ConnectionState18::Activation r;
+        r.unk0C = error;
+        r.type = 0;
+        r.unk04 = 0;
+        r.unk08 = 0;
+        r.unk10 = 1;
+        dispatcher->FUN_0042C430(0x12, (int)&r);
+    }
+    else
+    {
+        dispatcher->FUN_0042C430(7, 0);
+    }
+}
+
+// From src/ThirdParty_Fesl/0x00432C50_FUN_00432C50.cpp
+// Tells the connection listeners about the persona list.
+// FUNCTION: 0x00432C50
+void ConnectionState12::vf4C()
+{
+    ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
+    void *personas = owner->session->list08;
+    ListenerList *targets = owner->overrideListeners;
+    if (targets == 0)
+    {
+        targets = &owner->listeners;
+    }
+    targets->FUN_00438090(&ConnectionListener::OnPersonaListReceived, personas);
 }
 
 // NONMATCHING: 17 bytes differ; the dispatcher and the argument swap eax/edx
@@ -103,6 +164,17 @@ void ConnectionState16::OnActivate(int value)
     }
 }
 
+// Dispatches slot 20 to the active connection listeners.
+// FUNCTION: 0x00433470
+void Fesl::ConnectionState8::vf4C()
+{
+    ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
+    ListenerList *listeners = owner->overrideListeners;
+    if (!listeners)
+        listeners = &owner->listeners;
+    listeners->FUN_00433210(&ConnectionListener::vf50);
+}
+
 // FUNCTION: 0x004334E0
 void ConnectionState13::vf44(const FeslUnknown_00431710 *source)
 {
@@ -112,6 +184,14 @@ void ConnectionState13::vf44(const FeslUnknown_00431710 *source)
         activation.record.CopyFrom(source);
         dispatcher->FUN_0042C430(12, reinterpret_cast<int>(&activation));
     }
+}
+
+// From src/ThirdParty_Fesl/0x00433870_FUN_00433870.cpp
+// Frees the session's country entries.
+// FUNCTION: 0x00433870
+void ConnectionState9::OnDeactivate(unsigned)
+{
+    static_cast<ConnectionStateMachine *>(dispatcher)->session->countries->FUN_00433800();
 }
 
 // FUNCTION: 0x00433D40
@@ -173,6 +253,30 @@ void ConnectionState8::OnActivate(int value)
     static_cast<ConnectionStateMachine *>(dispatcher)->GetListeners()->FUN_00433210(&ConnectionListener::vf50);
 }
 
+// Handler 14's state listener: a failed theater connection reports the error; once the connection the hub uses is
+// up (status 3), the dispatcher takes over listening to it.
+// From src/ThirdParty_Fesl/0x00434AF0_FUN_00434AF0.cpp
+// FUNCTION: 0x00434AF0
+void Fesl::ConnectionState14::OnStateChange(int value, TransactorImpl *connection, int *error)
+{
+    ServiceHubImpl *hub = DAT_00C1D9E4;
+    if (!value)
+    {
+        int code = -201;
+        if (error)
+            code = *error;
+        static_cast<ConnectionStateMachine *>(dispatcher)->FUN_00433B10(code, 2, 5, "");
+    }
+    else if (value == 3 && hub->unkF4 == connection)
+    {
+        pending = true;
+        hub->unkF4->unk33C0->FUN_00423580(this);
+        ConnectionStateListener *owner = static_cast<ConnectionStateMachine *>(dispatcher);
+        TransactorImpl *transactor = hub->unkF4;
+        transactor->unk33C0->FUN_00423550(owner, transactor);
+    }
+}
+
 // FUNCTION: 0x00434DE0
 void ConnectionState3::vf0C()
 {
@@ -203,12 +307,50 @@ __forceinline FeslUnknown_00431350::~FeslUnknown_00431350()
 {
 }
 
+// From src/ThirdParty_Fesl/0x00436140_FUN_00436140.cpp
+// FUNCTION: 0x00436140
+void Fesl::ConnectionState12::vf44(const FeslUnknown_00431710 *source)
+{
+    if (recordTransaction == 0)
+    {
+        return FUN_00435730(source);
+    }
+}
+
+// From src/ThirdParty_Fesl/0x00436150_FUN_00436150.cpp
+// FUNCTION: 0x00436150
+void Fesl::ConnectionState12::vf40(const char *text)
+{
+    FUN_00435840(text);
+}
+
+// From src/ThirdParty_Fesl/0x00436370_FUN_00436370.cpp
+// FUNCTION: 0x00436370
+void Fesl::ConnectionState9::vf4C()
+{
+    FUN_004362D0();
+}
+
+// From src/ThirdParty_Fesl/0x00436400_FUN_00436400.cpp
+// FUNCTION: 0x00436400
+void Fesl::ConnectionState11::vf34(int account, int flag)
+{
+    FUN_00436020(reinterpret_cast<const FeslUnknown_00431350 *>(account), flag);
+}
+
 // FUNCTION: 0x00436800
 void ConnectionState9::OnActivate(int value)
 {
     ConnectionSession *session = static_cast<ConnectionStateMachine *>(dispatcher)->session;
     *session->account = FeslUnknown_00431350();
     FUN_004362D0();
+}
+
+// From src/ThirdParty_Fesl/0x00435610_FUN_00435610.cpp
+// FUNCTION: 0x00435610
+void Fesl::ConnectionState10::vf4C()
+{
+    FUN_00435560(record.countryCode);
 }
 
 // FUNCTION: 0x00435DE0
@@ -240,6 +382,123 @@ void ConnectionState7::OnActivate(int value)
     FUN_00435360(login->text04, login->text84, login->textA4, login->unk4A4, machine->unk104[0] ? machine->unk104 : 0);
 }
 
+// From src/ThirdParty_Fesl/0x00431D30_FUN_00431D30.cpp
+// Calls the global interface, then sends values 7 and 0 to the interface at
+// offset 4.
+// FUNCTION: 0x00431D30
+void Fesl::ConnectionState6::vf20()
+{
+    DAT_00C1DA20->vf38();
+    dispatcher->FUN_0042C430(7, 0);
+}
+
+// From src/ThirdParty_Fesl/0x00431D60_FUN_00431D60.cpp
+// FUNCTION: 0x00431D60
+void ConnectionState7::vf10()
+{
+    dispatcher->FUN_0042C430(9, 0);
+}
+
+// From src/ThirdParty_Fesl/0x00431DF0_FUN_00431DF0.cpp
+// FUNCTION: 0x00431DF0
+void Fesl::ConnectionState10::OnDeactivate(unsigned nextKey)
+{
+    ConnectionSession *session = static_cast<ConnectionStateMachine *>(dispatcher)->session;
+    if (session->termsOfService != 0)
+    {
+        Allocator::GetInstance()->vf08_Free(session->termsOfService, 0);
+        session->termsOfService = 0;
+    }
+}
+
+// From src/ThirdParty_Fesl/0x00431E30_FUN_00431E30.cpp
+// FUNCTION: 0x00431E30
+void ConnectionState8::vf50()
+{
+    dispatcher->FUN_0042C430(7, 0);
+}
+
+// From src/ThirdParty_Fesl/0x00431E40_FUN_00431E40.cpp
+// FUNCTION: 0x00431E40
+void ConnectionState13::vf50()
+{
+    dispatcher->FUN_0042C430(0xc, 0);
+}
+
+// Handler 14: once the theater connection exists, listens for its state and starts the lookup; otherwise waits.
+// From src/ThirdParty_Fesl/0x00431E50_FUN_00431E50.cpp
+// FUNCTION: 0x00431E50
+void ConnectionState14::OnActivate(int arg)
+{
+    ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
+    ServiceHubImpl *hub = DAT_00C1D9E4;
+    owner->unk74 = 4;
+    if (hub->managers[3])
+    {
+        TransactorImpl *transactor = hub->unkF4;
+        transactor->unk33C0->FUN_00423550(this, transactor);
+        hub->FUN_00430210();
+        pending = false;
+    }
+    else
+        pending = true;
+}
+
+// From src/ThirdParty_Fesl/0x00431EA0_FUN_00431EA0.cpp
+// FUNCTION: 0x00431EA0
+void ConnectionState14::vf0C()
+{
+    if (pending)
+    {
+        dispatcher->FUN_0042C430(15, 0);
+    }
+}
+
+// From src/ThirdParty_Fesl/0x00431EC0_FUN_00431EC0.cpp
+// FUNCTION: 0x00431EC0
+void Fesl::ConnectionState17::vf18()
+{
+    dispatcher->FUN_0042C430(4, 0);
+}
+
+// From src/ThirdParty_Fesl/0x00431ED0_FUN_00431ED0.cpp
+// FUNCTION: 0x00431ED0
+void Fesl::ConnectionState16::vf1C()
+{
+    static_cast<ConnectionStateMachine *>(dispatcher)->unk12A = true;
+    dispatcher->FUN_0042C430(7, 0);
+}
+
+// From src/ThirdParty_Fesl/0x00431EF0_FUN_00431EF0.cpp
+// FUNCTION: 0x00431EF0
+void Fesl::ConnectionState0::vf14()
+{
+    dispatcher->FUN_0042C430(1, 0);
+}
+
+// From src/ThirdParty_Fesl/0x00431F00_FUN_00431F00.cpp
+// FUNCTION: 0x00431F00
+void Fesl::ConnectionState0::vf18()
+{
+    dispatcher->FUN_0042C430(2, 0);
+}
+
+// From src/ThirdParty_Fesl/0x00431F70_FUN_00431F70.cpp
+// FUNCTION: 0x00431F70
+void Fesl::ConnectionState4::OnActivate(int arg)
+{
+    if (static_cast<ConnectionStateMachine *>(dispatcher)->unk74 != 5)
+        reinterpret_cast<NetConnConnectCall>(DirtySDK::NetConnConnect)(0, 0, 0);
+    dispatcher->FUN_0042C430(5, 0);
+}
+
+// The handlers' default slots 20 and 21: the dispatcher re-enters its post-login state.
+// FUNCTION: 0x004322B0
+void ConnectionStateHandler::vf50()
+{
+    static_cast<ConnectionStateMachine *>(dispatcher)->FUN_00431AB0();
+}
+
 // FUNCTION: 0x004328C0
 void ConnectionState9::vf28(const char *countryCode)
 {
@@ -261,6 +520,30 @@ void ConnectionState9::vf28(const char *countryCode)
     }
     FeslUnknown_00431D70 record(1, countryCode);
     dispatcher->FUN_0042C430(10, reinterpret_cast<int>(&record));
+}
+
+// From src/ThirdParty_Fesl/0x00433580_FUN_00433580.cpp
+// FUNCTION: 0x00433580
+void ConnectionState15::OnActivate(int arg)
+{
+    DAT_00C1DA20->GetStateListeners()->FUN_00433210(&FeslUnknown_0041CC70::vf10);
+}
+
+// From src/ThirdParty_Fesl/0x004335A0_FUN_004335A0.cpp
+// FUNCTION: 0x004335A0
+void ConnectionState16::vf0C()
+{
+    if (pending != 0)
+    {
+        ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
+        ListenerList *target = owner->overrideListeners;
+        if (target == 0)
+        {
+            target = &owner->listeners;
+        }
+        target->FUN_00433210(&ConnectionListener::OnAuthNotReady);
+        pending = 0;
+    }
 }
 
 // FUNCTION: 0x004335D0
@@ -303,6 +586,25 @@ void ConnectionState18::vf0C()
             dispatcher->FUN_0042C430(1, reinterpret_cast<int>(&reopen));
         }
     }
+}
+
+// From src/ThirdParty_Fesl/0x00432D80_FUN_00432D80.cpp
+// Copies a type-0 activation or clears the record.
+// FUNCTION: 0x00432D80
+void ConnectionState18::OnActivate(int value)
+{
+    const Activation *p = reinterpret_cast<const Activation *>(value);
+    if (p)
+    {
+        const Activation *src = (const Activation *)(~((p->type != 0) ? ~0u : 0u) & (unsigned)p);
+        activation = *src;
+    }
+    else
+    {
+        Activation temp;
+        activation = temp;
+    }
+    active = 1;
 }
 
 // Creates the connection states and registers each with the dispatcher under its key.

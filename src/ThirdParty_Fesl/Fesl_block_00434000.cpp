@@ -243,12 +243,6 @@ FeslObject *FeslObject::FUN_00435190(int a, int b)
     unk104 = 0;
     return this;
 }
-// From src/ThirdParty_Fesl/0x00435610_FUN_00435610.cpp
-// FUNCTION: 0x00435610
-void Fesl::ConnectionState10::vf4C()
-{
-    FUN_00435560(record.countryCode);
-}
 
 // From src/ThirdParty_Fesl/0x00435620_FUN_00435620.cpp
 // FUNCTION: 0x00435620
@@ -301,29 +295,6 @@ FeslObject *FeslObject::vfunction3(unsigned char flags)
         FESL::Free(this, 0x1b8);
     return this;
 }
-// From src/ThirdParty_Fesl/0x00436140_FUN_00436140.cpp
-// FUNCTION: 0x00436140
-void Fesl::ConnectionState12::vf44(const FeslUnknown_00431710 *source)
-{
-    if (recordTransaction == 0)
-    {
-        return FUN_00435730(source);
-    }
-}
-
-// From src/ThirdParty_Fesl/0x00436150_FUN_00436150.cpp
-// FUNCTION: 0x00436150
-void Fesl::ConnectionState12::vf40(const char *text)
-{
-    FUN_00435840(text);
-}
-
-// From src/ThirdParty_Fesl/0x00436370_FUN_00436370.cpp
-// FUNCTION: 0x00436370
-void Fesl::ConnectionState9::vf4C()
-{
-    FUN_004362D0();
-}
 
 // From src/ThirdParty_Fesl/0x00436380_FUN_00436380.cpp
 // Initialises from an optional kind-5 node, either starting a request or
@@ -351,13 +322,6 @@ void Fesl::ConnectionState11::OnActivate(int value)
         unk14 = 0;
     }
     NotifyAccountCreated(owner, reinterpret_cast<int>(account));
-}
-
-// From src/ThirdParty_Fesl/0x00436400_FUN_00436400.cpp
-// FUNCTION: 0x00436400
-void Fesl::ConnectionState11::vf34(int account, int flag)
-{
-    FUN_00436020(reinterpret_cast<const FeslUnknown_00431350 *>(account), flag);
 }
 
 // From src/ThirdParty_Fesl/0x00436A50_FUN_00436A50.cpp

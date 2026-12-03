@@ -37,16 +37,6 @@ struct AccountErrorField
     int value;
 };
 
-// From src/ThirdParty_Fesl/0x00431D30_FUN_00431D30.cpp
-// Calls the global interface, then sends values 7 and 0 to the interface at
-// offset 4.
-// FUNCTION: 0x00431D30
-void Fesl::ConnectionState6::vf20()
-{
-    DAT_00C1DA20->vf38();
-    dispatcher->FUN_0042C430(7, 0);
-}
-
 // From src/ThirdParty_Fesl/0x00433B10_FUN_00433B10.cpp
 // Records an error and notifies the receiver.
 // FUNCTION: 0x00433B10

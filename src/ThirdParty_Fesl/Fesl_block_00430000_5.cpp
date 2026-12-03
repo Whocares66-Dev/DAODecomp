@@ -84,14 +84,6 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
     _ReadWriteBarrier();
 }
 
-// From src/ThirdParty_Fesl/0x00431ED0_FUN_00431ED0.cpp
-// FUNCTION: 0x00431ED0
-void Fesl::ConnectionState16::vf1C()
-{
-    static_cast<ConnectionStateMachine *>(dispatcher)->unk12A = true;
-    dispatcher->FUN_0042C430(7, 0);
-}
-
 // From src/ThirdParty_Fesl/0x004321C0_FUN_004321C0.cpp
 // FUNCTION: 0x004321C0
 Fesl::FeslUnknown_00431D70::FeslUnknown_00431D70(int mode, const FeslUnknown_004311F0 &data, bool unk4B4, int unk4B8)

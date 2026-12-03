@@ -52,25 +52,6 @@ __forceinline StateHandler::~StateHandler()
 {
 }
 
-// Handler 14: once the theater connection exists, listens for its state and starts the lookup; otherwise waits.
-// From src/ThirdParty_Fesl/0x00431E50_FUN_00431E50.cpp
-// FUNCTION: 0x00431E50
-void ConnectionState14::OnActivate(int arg)
-{
-    ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
-    ServiceHubImpl *hub = DAT_00C1D9E4;
-    owner->unk74 = 4;
-    if (hub->managers[3])
-    {
-        TransactorImpl *transactor = hub->unkF4;
-        transactor->unk33C0->FUN_00423550(this, transactor);
-        hub->FUN_00430210();
-        pending = false;
-    }
-    else
-        pending = true;
-}
-
 // Starts DirtySDK networking unless the dispatcher keeps it up (flag bit 0) or NetConn is already open.
 // From src/ThirdParty_Fesl/0x00431F10_FUN_00431F10.cpp
 // FUNCTION: 0x00431F10
@@ -84,13 +65,6 @@ int DefaultConnectionManager::vf36()
         }
     }
     return 0;
-}
-
-// The handlers' default slots 20 and 21: the dispatcher re-enters its post-login state.
-// FUNCTION: 0x004322B0
-void ConnectionStateHandler::vf50()
-{
-    static_cast<ConnectionStateMachine *>(dispatcher)->FUN_00431AB0();
 }
 
 // Folded with vf50 at 0x004322B0.
@@ -203,31 +177,6 @@ void ConnectionState13::vf4C()
     (owner->overrideListeners ? owner->overrideListeners : &owner->listeners)
         ->FUN_00437E20(reinterpret_cast<ListenerPair>(&ConnectionListener::OnPersonaNameSuggested), list,
                        reinterpret_cast<int>(record));
-}
-
-
-// From src/ThirdParty_Fesl/0x00433580_FUN_00433580.cpp
-// FUNCTION: 0x00433580
-void ConnectionState15::OnActivate(int arg)
-{
-    DAT_00C1DA20->GetStateListeners()->FUN_00433210(&FeslUnknown_0041CC70::vf10);
-}
-
-// From src/ThirdParty_Fesl/0x004335A0_FUN_004335A0.cpp
-// FUNCTION: 0x004335A0
-void ConnectionState16::vf0C()
-{
-    if (pending != 0)
-    {
-        ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
-        ListenerList *target = owner->overrideListeners;
-        if (target == 0)
-        {
-            target = &owner->listeners;
-        }
-        target->FUN_00433210(&ConnectionListener::OnAuthNotReady);
-        pending = 0;
-    }
 }
 
 // Copies a record's text, flag and strings into a type-7 record.
