@@ -130,49 +130,50 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     OnlineFeatures(const OnlineFeatures &other); // 0x0048EC80
 
     // Fesl::ConnectionListener overrides (primary vftable +0x0)
-    virtual void vf00();
+    virtual void vf00(int a, int b);
     virtual void OnLoginSuccess(void *name); // 0x0048C040
     virtual void vf08();
     virtual void OnAuthNotReady();              // 0x004748B0
     virtual void OnConnectionClosed();          // 0x00486830
     virtual void OnDisconnected(int errorCode); // 0x0047A4C0
-    virtual void vf18();
+    virtual void vf18(int error);
     virtual void OnConnectionLost(int code);                  // 0x004866D0
     virtual void OnTermsOfServiceError(int code);             // 0x00478D00
     virtual void OnLoginFailed(int code, int arg1, int arg2); // 0x00480FB0
     virtual void OnPersonaListFailed(int errorCode);          // 0x0047E370
     virtual void OnAuthFailed(int a, int b, int c);           // 0x004869D0
     virtual void OnLoginError(int code);                      // 0x00478DF0
-    virtual void vf34();
+    virtual void vf34(int code);
     virtual void OnConnected();                            // 0x0048C5A0
     virtual void OnStoreAvailable();                       // 0x004749A0
     virtual void OnCountryListReceived(void *countryList); // 0x0047E560
     virtual void OnTermsOfServiceReceived(void *text);     // 0x00486930
     virtual void OnAccountCreated(int a);                  // 0x004749B0
-    virtual void vf4C();
+    virtual void vf4C(int account);
     virtual void vf50();
-    virtual void vf54();
+    virtual void vf54(int value);
     virtual void OnPersonaListReceived(void *personaList); // 0x0047E780
     virtual void OnPersonaNameSuggested(void *a, void *b); // 0x004749F0
-    virtual void vf60();
-    virtual void GetClearColor();
+    virtual void vf60(int a, int b, int c);
+    virtual void vf64(int a, int b, int c, int d);
     virtual ~OnlineFeatures(); // 0x0048CE60
 
     // Fesl::AchievementManagerListener overrides (secondary vftable +0x4)
     virtual void vf04(Fesl::FeslUnknown_004371B0 *award, int status); // 0x00738C90
     virtual void vf08(Fesl::FeslUnknown_004371B0 *award, int status); // 0x00738C90
-    virtual void vf0C();
-    virtual void vf10();
+    virtual void vf0C(void *subject, int status);
+    virtual void vf10(void *subject, int status);
     virtual void OnAwardGranted(void *award, int errorCode); // 0x00478E60
     virtual void OnAwardRemoved(void *award, int errorCode); // 0x00478F70
-    virtual void vf1C();
+    virtual void vf1C(void *subject, int status);
     virtual void OnAwardsRetrieved(int errorCode); // 0x00480300
     virtual void vf24(int status);
     virtual void OnAchievementListReceived(
         Fesl::FeslUnknown_0043AED0 *list, int result,
         Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> *errors); // 0x0048C610
     virtual void OnClientError(int code, int a, int b);                  // 0x00477E60
-    virtual void vf30();
+    virtual void vf30(void *awards, int status, void *results);
+    virtual void vf34();
 
     // SmartData::SmartObject overrides (secondary vftable +0x8)
     virtual Messages::ClassInfo *GetClassInfo(); // 0x0048D090
