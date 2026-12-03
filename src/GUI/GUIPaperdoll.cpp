@@ -5918,3 +5918,6 @@ unsigned int GUI::GUIPaperdoll::GetEyeShapeCount()
 }
 
 float GUI::GUIPaperdoll::s_cameraBlendExtraSeconds;
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

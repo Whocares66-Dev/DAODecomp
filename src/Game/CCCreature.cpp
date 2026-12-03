@@ -1899,7 +1899,6 @@ void CCCreature::CreateCoarseSelectionActor()
 // FUNCTION: 0x006A19E0
 Physics::PhysicsActor *CCCreature::FindCoarseSelectionActor()
 {
-    static const wchar_t s_coarseSelectionActorName[] = L"CoarseSelectionActor";
     AnimBase *anim = GetAnimation();
     if (anim != 0)
     {
@@ -1917,7 +1916,7 @@ Physics::PhysicsActor *CCCreature::FindCoarseSelectionActor()
                     if (physicsObject != 0)
                     {
                         return static_cast<Physics::PhysicsActor *>(physicsObject->FindActorByName(
-                            *reinterpret_cast<const ECBase::ECString *>(s_coarseSelectionActorName)));
+                            s_coarseSelectionActorName));
                     }
                 }
             }
@@ -12005,6 +12004,7 @@ void SwitchWeaponSetMessage::vf28(int)
 {
 }
 ECBase::ECString CCCreature::s_tintMaskColoursParamName(L"mml_vTintMaskColours");
+ECBase::ECString CCCreature::s_coarseSelectionActorName(L"CoarseSelectionActor");
 ECBase::ECDynArray<unsigned int> CCCreature::s_pendingCorpseIds(0);
 
 #include "Journal.h"
@@ -12055,3 +12055,6 @@ void CCCreature::SetPlotGiver(bool flag)
 
 int CCCreature::s_corpseFadeMs = 2000;
 int CCCreature::s_corpseDecayStepMs = 1500;
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

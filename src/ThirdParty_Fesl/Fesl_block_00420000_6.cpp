@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/TitleParametersImpl.h"
+#include "DirtySDK/TagField.h"
 #include "Fesl/MemberCallback.h"
 #include "Fesl/PendingTransaction.h"
 #include <stdlib.h>
@@ -10,28 +11,14 @@
 
 // Allocates and clears an array with a trailing sentinel.
 
-namespace DirtySDK
-{
-void TagFieldGetString(int field, char *out, int size, const char *name);
-}
-
 extern int sprintf(char *, const char *, ...);
 
-namespace DirtySDK
-{
-void TagFieldGetString(int field, char *out, int size, const char *name);
-}
 extern const char DAT_00AE2AAC[];
 
 void __cdecl operator delete(void *) throw();
 
 namespace Physics
 {
-}
-
-namespace DirtySDK
-{
-void TagFieldGetString(int, char *, int, const char *);
 }
 
 // Looks up a tag by key (optionally prefixed/suffixed) and copies its string
@@ -47,11 +34,6 @@ __forceinline void Dispatch(Fesl::MemberCallback *callback, int value, int conte
 // The callback descriptor at +0x20 and its context word at +0x3C.
 
 // Splits a slash-prefixed path into three fixed-size components.
-
-namespace DirtySDK
-{
-int TagFieldGetNumber(int value, int defaultValue);
-}
 
 struct Object48
 {

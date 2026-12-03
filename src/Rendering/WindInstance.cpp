@@ -305,3 +305,6 @@ inline GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::~Oscillati
 }
 
 float GraphicsStructures::CSpeedTreeWind::WindInstance::s_phaseRate = 40.0f;
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

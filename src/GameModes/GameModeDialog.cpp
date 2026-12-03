@@ -1492,3 +1492,6 @@ int GameModeDialog::vf78(int)
 {
     return 1;
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

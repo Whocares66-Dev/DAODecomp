@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/AllocatorImpl.h"
+#include "DirtySDK/NetConn.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/TagFieldReader.h"
@@ -9,11 +10,6 @@
 #include "Fesl/TitleParametersImpl.h"
 #include <stdio.h>
 #include <string.h>
-namespace DirtySDK
-{
-int __cdecl NetConnStatus(int, int, void *, int);
-}
-
 #include <string.h>
 #include <intrin.h>
 #pragma intrinsic(_WriteBarrier)

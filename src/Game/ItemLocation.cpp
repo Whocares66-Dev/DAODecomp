@@ -788,3 +788,6 @@ void ItemLocation::LoadItemList(void *structReader, unsigned int listId)
 }
 
 ItemLocationKey ItemLocation::s_invalidLocation;
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

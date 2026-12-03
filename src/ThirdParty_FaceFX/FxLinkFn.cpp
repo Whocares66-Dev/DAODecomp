@@ -25,7 +25,10 @@ __forceinline void *operator new(size_t, void *storage, LinkRegistryPlacement)
 {
     return storage;
 }
-void operator delete(void *, void *, LinkRegistryPlacement);
+// The matching delete the unwind calls if construction throws: empty (folded into the shared no-op 0x005BDCF0).
+inline void operator delete(void *, void *, LinkRegistryPlacement)
+{
+}
 
 namespace Stub
 {

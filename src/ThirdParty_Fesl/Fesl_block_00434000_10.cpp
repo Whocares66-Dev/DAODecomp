@@ -7,25 +7,6 @@
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
-typedef void(__thiscall *Callback)(void *);
-
-void __fastcall FUN_00433210(int *, void *, Callback);
-
-typedef Fesl::LoginCredentials Data;
-
-typedef unsigned int uint;
-typedef Fesl::TxnPacket FeslFields;
-struct FeslTagBuffer
-{
-    int data[64];
-};
-struct FeslParam
-{
-    __int64 value;
-    int flag;
-};
-#define VCALL(obj, slot, type) ((type)(*(void ***)(obj))[slot])
-
 struct FeslObject
 {
     int unk00, unk04, unk08, unk0C;
@@ -52,36 +33,4 @@ void FeslObject::FUN_00435FE0(const FeslObject *param)
     }
     ((FeslObject *)((char *)this + 0x10))->FUN_00431D70(*value);
     FUN_00435560((const char *)this + 0x4c0);
-}
-
-// From src/ThirdParty_Fesl/0x00437050_FUN_00437050.cpp
-// Sends a request using the object's field and the current Fesl context.
-// FUNCTION: 0x00437050
-void __fastcall FUN_00437050(char *self)
-{
-    if (FUN_0041E260())
-    {
-        void *p = FUN_0041E260();
-        if (VCALL(p, 2, int(__thiscall *)(void *))(p) == 5 ||
-            VCALL((p = FUN_0041E260()), 2, int(__thiscall *)(void *))(p) == 4)
-        {
-            FeslTagBuffer buffer;
-            FeslFields fields((unsigned char *)&buffer, 256);
-            FeslParam param;
-            self += 4;
-            for (int i = 0; i < 3; ++i)
-                ((int *)&param)[i] = 0;
-            void *ptr = self;
-            void *a = VCALL(reinterpret_cast<void *>(DAT_00C1D9E4), 18, void *(__thiscall *)(void *))(reinterpret_cast<void *>(DAT_00C1D9E4));
-            void *b = VCALL(a, 10, void *(__thiscall *)(void *))(a);
-            param.value = VCALL(b, 2, __int64(__thiscall *)(void *))(b);
-            param.flag = 1;
-            void *c = VCALL(reinterpret_cast<void *>(DAT_00C1D9E4), 24, void *(__thiscall *)(void *))(reinterpret_cast<void *>(DAT_00C1D9E4));
-            VCALL(c, 14, void(__thiscall *)(void *, FeslFields *, __int64 *, void **, int))(c, &fields, &param.value,
-                                                                                            &ptr, 1);
-            c = VCALL(reinterpret_cast<void *>(DAT_00C1D9E4), 24, void *(__thiscall *)(void *))(reinterpret_cast<void *>(DAT_00C1D9E4));
-            c = VCALL(c, 0, void *(__thiscall *)(void *))(c);
-            VCALL(c, 3, void(__thiscall *)(void *, FeslFields *))(c, &fields);
-        }
-    }
 }

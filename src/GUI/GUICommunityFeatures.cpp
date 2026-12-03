@@ -1477,3 +1477,5 @@ int GUI::GUICommunityFeatures::RegisterClass()
 // lists use).
 // FUNCTION: 0x00621EF0 ECBase::ECDynArray<OnlineFeatures::Achievement*>::At
 template void *ECBase::ECDynArray<OnlineFeatures::Achievement *>::At(unsigned int);
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"
