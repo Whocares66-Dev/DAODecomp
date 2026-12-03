@@ -31,7 +31,7 @@
 #include <string.h>
 #pragma intrinsic(_ReadWriteBarrier)
 
-ECBase::ECString g_emptyString;
+extern ECBase::ECString g_emptyString;
 extern float g_jointLimitInfinity;
 
 // These vector members are called out of line in the executable.

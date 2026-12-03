@@ -47,7 +47,7 @@ float DAT_00BF8468[24] = {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 
 unsigned short DAT_00BF84C8[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
                                    2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
 
-Math::VectorUA4f g_primitiveColor(Math::VectorUA4f::Uninitialized);
+extern Math::VectorUA4f g_primitiveColor;
 
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveBoxMesh(0);
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveConeMesh(0);

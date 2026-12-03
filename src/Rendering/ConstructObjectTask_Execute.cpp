@@ -253,7 +253,7 @@ extern float DAT_00BF8468[24];
 
 extern unsigned short DAT_00BF84C8[36];
 
-Math::VectorUA4f g_primitiveColor(Math::VectorUA4f::Uninitialized);
+extern Math::VectorUA4f g_primitiveColor;
 
 extern Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveBoxMesh;
 

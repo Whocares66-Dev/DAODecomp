@@ -59,37 +59,14 @@ template <class T> __forceinline T *GetData(ECBase::ECDynArray<T> &a)
 }
 } // namespace
 
-// Out-of-line bodies of SpeedTreeInstance's accessors: Cull's register use
-// relies on them being in this unit.
-__declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsActive()
-{
-    return unk8;
-}
-__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::SetVisible(bool visible)
-{
-    if (visible)
-    {
-        flags |= 2;
-        return;
-    }
-    flags &= ~2u;
-}
 
-Math::Vector4f g_speedTreeCameraPosition;
+extern Math::Vector4f g_speedTreeCameraPosition;
 extern Renderer::ICameraInternal *g_speedTreeCamera;
-unsigned char g_captureMovie;
+extern unsigned char g_captureMovie;
 extern bool g_inUmbraDepthPass;
 extern unsigned char g_depthPassColorWrite;
 extern bool g_shadowPartitionActive;
 
-__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(void *vertices)
-{
-    float *v = static_cast<float *>(vertices);
-    v[0x1C / 4] = billboardFade;
-    v[0x6C / 4] = billboardFade;
-    v[0xBC / 4] = billboardFade;
-    v[0x10C / 4] = billboardFade;
-}
 
 namespace GraphicsStructures
 {
@@ -173,7 +150,3 @@ static __forceinline void *ParameterName(const ECBase::ECString &name)
 
 
 
-int GraphicsStructures::SpeedTreeForest::GetKind()
-{
-    return 11;
-}

@@ -74,73 +74,6 @@ template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
 #include "Gff4/FlatListRef.h"
 #include "Math/Point4f.h"
 #include "Math/VectorUA4f.h"
-#include "dao_vc8_intrin.h"
-#include <xmmintrin.h>
-#include <math.h>
-#include "SpeedTree.h"
-#include "Graphics/Batch.h"
-#include "Renderer/ObjectNodeLightReference.h"
-#include "GraphicsStructures/SpeedTreeModel.h"
-#include "GraphicsStructures/SpeedTreeForest.h"
-#include "GraphicsStructures/SpeedTreeInstance.h"
-#include "D3DDriver/D3DIndexStreamDriver.h"
-#include "GraphicsStructures/ObjectNodeLightProbe.h"
-#include "Graphics/ISceneInstance.h"
-#include "Eclipse/IGraphicsInternal.h"
-#include "Renderer/LightManagerDefault.h"
-#include "Renderer/LightSlot.h"
-#include "Math/Matrix4x4f.h"
-#include "GraphicsStructures/SpeedTreeLibrary.h"
-#include "Graphics/MaterialObjectManager.h"
-#include "Renderer/VertexStreamList.h"
-#include "String/String.h"
-#include "GraphicsStructures/BillboardVertex.h"
-
-// The forest destructor inlines the array destructor and calls vector::_Tidy.
-template __declspec(noinline) __declspec(nothrow) void std::vector<
-    GraphicsStructures::SpeedTreeForest::ModelGroup *>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::~ECDynArray()
-{
-}
-
-// The exe calls these out of line (empty 0x0086BEE0, folded across pointer
-// element types).
-template __declspec(noinline) bool std::vector<GraphicsStructures::SpeedTreeInstance *>::empty() const;
-
-extern Eclipse::IGraphicsInternal *g_graphics;
-
-extern float g_cutoffFade;
-
-extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeInstances;
-
-namespace
-{
-__forceinline int GetLightKind(GraphicsStructures::ILight *light)
-{
-    typedef int(__thiscall * LightKind)(GraphicsStructures::ILight *);
-    return (*reinterpret_cast<LightKind **>(light))[4](light);
-}
-
-template <class T> __forceinline T *GetData(ECBase::ECDynArray<T> &a)
-{
-    return a.size() ? &*a.begin() : 0;
-}
-
-} // namespace
-
-extern Math::Vector4f g_speedTreeCameraPosition;
-
-extern Renderer::ICameraInternal *g_speedTreeCamera;
-
-extern unsigned char g_captureMovie;
-
-extern bool g_inUmbraDepthPass;
-
-extern unsigned char g_depthPassColorWrite;
-
-extern bool g_shadowPartitionActive;
-
 namespace GraphicsStructures
 {
 // FUNCTION: 0x00569090
@@ -548,6 +481,37 @@ static __forceinline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s
     return s;
 }
 
+// FUNCTION: 0x0056C6F0
+bool Morph::WriteXML(WideStringStream &stream)
+{
+    if (name.empty())
+    {
+        return false;
+    }
+
+    stream << "<?xml version=\"1.0\" ?>\n";
+    *(stream << "<Morph Name=\"").ResetWideStringStream(name) << ".mor.xml\">\n";
+
+    for (unsigned int i = 0; i < partNames.InlineSize(); ++i)
+    {
+        *(stream << "<Part Name=\"").ResetWideStringStream(partNames[i]) << "\"/>\n";
+    }
+    for (unsigned int i = 0; i < tintFileNames.InlineSize(); ++i)
+    {
+        *(stream << "<TintFile Name=\"").ResetWideStringStream(tintFileNames[i]) << "\"/>\n";
+    }
+
+    NodeMap::Cursor pos;
+    for (nodes.Begin(pos); pos.second; nodes.Next(pos))
+    {
+        const ECBase::ECString &key = pos.second ? pos.first->first : nodes.name;
+        nodes.GetValue(pos).WriteXML(&stream, key);
+    }
+
+    stream << "</Morph>\n";
+    return true;
+}
+
 // FUNCTION: 0x0056B500
 void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString &name)
 {
@@ -716,36 +680,6 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
     }
 }
 
-// FUNCTION: 0x0056C6F0
-bool Morph::WriteXML(WideStringStream &stream)
-{
-    if (name.empty())
-    {
-        return false;
-    }
-
-    stream << "<?xml version=\"1.0\" ?>\n";
-    *(stream << "<Morph Name=\"").ResetWideStringStream(name) << ".mor.xml\">\n";
-
-    for (unsigned int i = 0; i < partNames.InlineSize(); ++i)
-    {
-        *(stream << "<Part Name=\"").ResetWideStringStream(partNames[i]) << "\"/>\n";
-    }
-    for (unsigned int i = 0; i < tintFileNames.InlineSize(); ++i)
-    {
-        *(stream << "<TintFile Name=\"").ResetWideStringStream(tintFileNames[i]) << "\"/>\n";
-    }
-
-    NodeMap::Cursor pos;
-    for (nodes.Begin(pos); pos.second; nodes.Next(pos))
-    {
-        const ECBase::ECString &key = pos.second ? pos.first->first : nodes.name;
-        nodes.GetValue(pos).WriteXML(&stream, key);
-    }
-
-    stream << "</Morph>\n";
-    return true;
-}
 
 // FUNCTION: 0x0056CEF0
 void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, const NodeTemplates &templates)
@@ -1089,38 +1023,7 @@ unsigned char Morph::Write(unsigned int platformTag, void **outData, unsigned in
 
 } // namespace GraphicsStructures
 
-static __forceinline void SetMin(Math::AABB &box, float v)
-{
-    box.min.x = v;
-    box.min.y = v;
-    box.min.z = v;
-    box.UpdateCenter();
-}
-
-static __forceinline void SetMax(Math::AABB &box, float v)
-{
-    box.max.x = v;
-    box.max.y = v;
-    box.max.z = v;
-    box.UpdateCenter();
-}
-
-namespace SpeedTree
-{
-extern Math::VectorUA4f CameraAngles; // 0x00C31708
-
-}
-
-namespace GraphicsStructures
-{
-unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
-
-static __forceinline void *ParameterName(const ECBase::ECString &name)
-{
-    return const_cast<ECBase::ECString *>(&name);
-}
-
-} // namespace GraphicsStructures
+#include "GraphicsStructures/SpeedTreeForest.h"
 
 // FUNCTION: 0x00571510
 float *GraphicsStructures::SpeedTreeForest::GetModelWorldMatrix()

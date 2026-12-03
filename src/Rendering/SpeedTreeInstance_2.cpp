@@ -10,13 +10,13 @@
 #include "Stub.h"
 #include "CSpeedWind.h"
 
-float g_treeLodDistances = 15.0f;
+extern float g_treeLodDistances;
 
-float DAT_00bf73e4 = 20.0f;
+extern float DAT_00bf73e4;
 
-float DAT_00bf73e8 = 35.0f;
+extern float DAT_00bf73e8;
 
-float DAT_00bf73ec = 120.0f;
+extern float DAT_00bf73ec;
 
 namespace Math
 {
@@ -104,7 +104,6 @@ extern "C"
     int __cdecl rand();
 }
 
-unsigned int GraphicsStructures::SpeedTreeInstance::s_windCounter;
 
 // From
 // src/Rendering/0x0052E260_GraphicsStructures_SpeedTreeInstance_SetLodDistances.cpp

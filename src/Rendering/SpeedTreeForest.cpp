@@ -3625,7 +3625,7 @@ template <class T> void ECDynArray<T>::DeleteAll(bool release)
 template void ECBase::ECDynArray<ActivePartyMember *>::DeleteAll(bool);
 
 template <>
-void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >::RemoveAt(unsigned int index)
+inline void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >::RemoveAt(unsigned int index)
 {
     if (index < size())
     {
@@ -3634,7 +3634,7 @@ void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState
 }
 
 template <>
-void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::VectorEraseAt(unsigned int index)
+inline void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::VectorEraseAt(unsigned int index)
 {
     if (index < size())
     {
@@ -3643,7 +3643,7 @@ void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mes
 }
 
 template <>
-void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::VectorEraseAt(unsigned int index)
+inline void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::VectorEraseAt(unsigned int index)
 {
     if (index < size())
     {
@@ -3670,7 +3670,7 @@ template <class T> void ECBase::ECDynArray<T>::RemoveRange(unsigned int index, u
 
 // The executable's folded Clear for 4-byte elements (one body shared by the
 // ECDynArray<int>, <unsigned int> and <void *> callers).
-template <> void ECBase::ECDynArray<void *>::FUN_005198D0(bool releaseMemory)
+template <> inline void ECBase::ECDynArray<void *>::FUN_005198D0(bool releaseMemory)
 {
     if (releaseMemory)
     {
@@ -3683,7 +3683,7 @@ template <> void ECBase::ECDynArray<void *>::FUN_005198D0(bool releaseMemory)
     }
 }
 
-template <> void ECBase::ECDynArray<int>::FUN_005198D0(bool releaseMemory)
+template <> inline void ECBase::ECDynArray<int>::FUN_005198D0(bool releaseMemory)
 {
     if (releaseMemory)
     {
@@ -3696,7 +3696,7 @@ template <> void ECBase::ECDynArray<int>::FUN_005198D0(bool releaseMemory)
     }
 }
 
-template <> void ECBase::ECDynArray<unsigned int>::FUN_005198D0(bool releaseMemory)
+template <> inline void ECBase::ECDynArray<unsigned int>::FUN_005198D0(bool releaseMemory)
 {
     if (releaseMemory)
     {

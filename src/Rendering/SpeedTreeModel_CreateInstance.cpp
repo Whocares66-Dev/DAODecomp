@@ -58,15 +58,6 @@ template __declspec(noinline) void std::vector<Math::Float4>::resize(size_type);
 namespace GraphicsStructures
 {
 
-void GraphicsStructures::SpeedTreeModel::ScaleExtent(float *colors, float scale)
-{
-    if (colors)
-    {
-        colors[3] = scale * colors[3];
-        colors[4] = scale * colors[4];
-        colors[5] = scale * colors[5];
-    }
-}
 
 
 static const unsigned int leafElementSize = 4 * sizeof(unsigned short);
@@ -294,4 +285,3 @@ namespace GraphicsStructures
 {
 } // namespace GraphicsStructures
 
-int GraphicsStructures::SpeedTreeModel::s_instanceCount;
