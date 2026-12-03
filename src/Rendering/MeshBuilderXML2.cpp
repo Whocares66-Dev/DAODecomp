@@ -246,3 +246,6 @@ GraphicsStructures::MeshBuilderXML2::MeshBuilderXML2(XMLParser2::IXMLParser *par
 {
     DefineMeshTemplates();
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

@@ -214,3 +214,6 @@ static __forceinline void Assign(Gff4::StructReader &item, const Gff4::StructRea
 
 // The string array's destructor (a jump to Clear), emitted out of line.
 // FUNCTION: 0x007CEFB0 WStringArray::~WStringArray
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

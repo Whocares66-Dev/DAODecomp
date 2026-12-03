@@ -729,3 +729,6 @@ Renderer::FrameBufferEffects g_screenFrameBufferEffects(3);
 ECBase::ECDynArray<void *> g_autoClearResources(0);
 Multithreading::SynchSafePointer<void> Renderer::g_areaColorCurveTexture(0);
 Multithreading::SynchSafePointer<void> Renderer::g_defaultColorCurveTexture(0);
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

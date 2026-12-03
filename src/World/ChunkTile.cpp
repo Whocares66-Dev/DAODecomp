@@ -27,11 +27,6 @@ namespace ECMemory
 unsigned int __cdecl GetCurrentPoolId();
 }
 
-namespace Graphics
-{
-bool __cdecl SetMaterialOpacity(MaterialStateOverride *self, int id, float opacity);
-}
-
 namespace EC
 {
 __forceinline void ReleaseModel(DetailModel *p)
@@ -192,8 +187,7 @@ void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
                 {
                     mi = (Graphics::MaterialObjectInstance *)node->GetMaterialInstance();
                     Graphics::MaterialStateOverride *mso = &mi->stateOverride;
-                    if (!((bool(__thiscall *)(Graphics::MaterialStateOverride *, int,
-                                              float))Graphics::SetMaterialOpacity)(mso, 5, opacity))
+                    if (!mso->SetMaterialOpacity(5, opacity))
                     {
                         if (!mso->IsIdle())
                         {
@@ -206,8 +200,7 @@ void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
                         mso->AddState(6, 0xd);
                         mso->AddState(0, 1);
                         mso->AddState(3, 0);
-                        ((bool(__thiscall *)(Graphics::MaterialStateOverride *, int,
-                                             float))Graphics::SetMaterialOpacity)(mso, 5, opacity);
+                        mso->SetMaterialOpacity(5, opacity);
                     }
                     unsigned int f = node->flags;
                     node->flags = f | 0x20;
@@ -704,3 +697,6 @@ bool EC::CExteriorChunk::LoadTileLevel(int level, const CResRef &resource, Chunk
 }
 
 int EC::TileFade::s_activeCount;
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

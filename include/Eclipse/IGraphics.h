@@ -50,7 +50,7 @@ class IGraphics
     virtual Graphics::ISceneInstance *GetCurrentScene() = 0;
     virtual void SetPlayerPosition(const Math::Vector4f *position) = 0;
     virtual void *CreateSceneCamera(void *name) = 0;
-    virtual void vf30() = 0;
+    virtual void vf30(void *object) = 0;
     virtual Graphics::ISceneInstance *CreateScene() = 0;
     virtual void DestroyScene(Graphics::ISceneInstance *scene) = 0;
     virtual int GetFrequency() = 0;

@@ -1,5 +1,7 @@
 #pragma once
 
+struct TriggerObj;
+
 namespace Physics
 {
 class IPhysicsTriggerReport
@@ -8,7 +10,7 @@ class IPhysicsTriggerReport
     virtual ~IPhysicsTriggerReport()
     {
     }
-    virtual void OnTrigger() = 0;
+    virtual void OnTrigger(TriggerObj *a, unsigned char flags, TriggerObj *b, unsigned char c, unsigned char d) = 0;
     IPhysicsTriggerReport *DeletingDestructor(unsigned char flags);
 };
 } // namespace Physics

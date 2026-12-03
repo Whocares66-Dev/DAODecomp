@@ -11,6 +11,10 @@ struct FloatyVec
     }
     float x, y, z, w;
 };
+namespace ECBase
+{
+class ECString;
+}
 class Floaty
 {
   public:
@@ -20,7 +24,7 @@ class Floaty
     virtual bool IsKind(int kind) = 0;
     virtual bool HasStyle(int style);
     virtual void Update(float dt);
-    virtual void SetMessage();
+    virtual void SetMessage(ECBase::ECString *text, int style, unsigned int colour, float duration);
     virtual void SetIcon(const std::wstring *name);
     virtual void OnSignalDamage(void *creature);
     void QueueCreate(int symbolId);

@@ -1917,3 +1917,6 @@ void SaveLoadProxy::SetLastPlayedGame(ECBase::ECString *path)
         self->CopyToSaved(true);
     }
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

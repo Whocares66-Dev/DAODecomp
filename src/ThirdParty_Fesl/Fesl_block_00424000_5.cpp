@@ -1,5 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/AllocatorImpl.h"
+#include "DirtySDK/TagField.h"
+#include "DirtySDK/Util.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -28,11 +30,6 @@ struct TagFieldOwner
     int unk1C;
     int Find(const char *);
 };
-namespace DirtySDK
-{
-void TagFieldGetString(int, char *, unsigned, const char *);
-void Base64Decode(unsigned, const char *, void *);
-} // namespace DirtySDK
 struct FeslBuffer
 {
     unsigned size;
@@ -139,11 +136,11 @@ bool FeslContext::FUN_00424CE0(TagFieldOwner *msg, Request *req)
     capacity = *(volatile unsigned *)&msg->unk10;
     int field = msg->Find("data");
     if (field)
-        DirtySDK::TagFieldGetString(field, text, capacity, "");
+        DirtySDK::TagFieldGetString((unsigned char *)field, (unsigned char *)text, capacity, (unsigned char *)"");
     else
         *text = 0;
     unsigned len = strlen(text);
-    DirtySDK::Base64Decode(len, text, b->data + b->used);
+    DirtySDK::Base64Decode(len, (const char *)text, (char *)b->data + b->used);
     b->used += (len >> 2) * 3;
     if (!reinterpret_cast<Allocator *>(DAT_00C1D9E0))
         printf("no FESL allocator defined\n");

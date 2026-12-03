@@ -673,9 +673,7 @@ int FloatyLayer::AddMessageFloaty(void *object, void *text, int style, unsigned 
     Floaty *f = floaties.FindValue(key);
     if (f != 0)
     {
-        // Floaty::SetMessage occupies slot 0x14; the header omits its arguments.
-        typedef void(__thiscall * SetMessageFn)(Floaty *, ECBase::ECString *, int, unsigned int, float);
-        ((SetMessageFn)(*(void ***)f)[0x14 / 4])(f, (ECBase::ECString *)text, style, colour, duration);
+        f->SetMessage((ECBase::ECString *)text, style, colour, duration);
     }
     else
     {
@@ -742,3 +740,6 @@ GUI::FloatyPool<ActionBarFloaty> FloatyLayer::s_actionBarFloatyPool(5);
 GUI::FloatyPool<OffscreenIndicatorFloaty> FloatyLayer::s_offscreenIndicatorFloatyPool(5);
 
 GUI::FloatyPool<DebugWorldSpaceTextFloaty> FloatyLayer::s_debugWorldSpaceTextFloatyPool(2);
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

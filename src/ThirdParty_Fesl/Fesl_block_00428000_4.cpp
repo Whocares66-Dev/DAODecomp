@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/Debug.h"
+#include "DirtySDK/TelemApi.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include <stdio.h>
@@ -17,10 +18,6 @@ extern const char *DAT_00BF1AFC;
 // Allocates and initializes a 12-byte FESL object.
 
 struct TelemApi;
-namespace DirtySDK
-{
-TelemApi *TelemApiCreate(int, int);
-}
 struct FeslRegistry;
 struct FeslObject
 {

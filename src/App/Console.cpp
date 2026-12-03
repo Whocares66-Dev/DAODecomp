@@ -1093,3 +1093,6 @@ const wchar_t *__cdecl Command_RunScript(const wchar_t *commandLine)
 float Console::Console::s_lineDuration = 10.0f;
 
 ECBase::ECString Console::Console::s_result;
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

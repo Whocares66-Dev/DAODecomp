@@ -645,3 +645,6 @@ void InputMapper::BuildKeyNames()
     ADD_KEY_GAMEPAD(3035, 35, L"Gamepad::ThumbRY");
 }
 
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"
