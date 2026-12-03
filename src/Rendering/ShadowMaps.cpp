@@ -1,3 +1,5 @@
+#include "MapWithDescriptor.h"
+#include "LocString.h"
 #include "Renderer/ShadowMaps.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Renderer/LightManagerDefault.h"
@@ -717,3 +719,7 @@ void SetDetailLevel(int level)
 
 } // namespace ShadowMaps
 } // namespace Renderer
+
+// Globals the exe builds at start-up (initialiser stubs 0x00AD1080..0x00AD1080); named by address, no code of ours
+// reads them yet.
+MapWithDescriptor DAT_00c34ffc((LocString()));

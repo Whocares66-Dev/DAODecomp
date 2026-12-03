@@ -1,6 +1,8 @@
 // The original translation unit of the object 0x005FB800..0x005FE060 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "MapWithDescriptor.h"
+#include "LocString.h"
 #include "ModuleResourceManager.h"
 #include "Resources.h"
 #include "LoadModuleResourcesTask.h"
@@ -461,3 +463,23 @@ int LoadModuleResourcesTask::Execute(float dt)
     delete this;
     return 3;
 }
+
+// Globals the exe builds at start-up (initialiser stubs 0x00AD10B0..0x00AD1640); named by address, no code of ours
+// reads them yet.
+MapWithDescriptor DAT_00c35060((LocString()));
+MapWithDescriptor DAT_00c35098((LocString()));
+MapWithDescriptor DAT_00c350d0((LocString()));
+MapWithDescriptor DAT_00c35108((LocString()));
+MapWithDescriptor DAT_00c351ac((LocString()));
+MapWithDescriptor DAT_00c351e4((LocString()));
+MapWithDescriptor DAT_00c3521c((LocString()));
+MapWithDescriptor DAT_00c35260((LocString()));
+MapWithDescriptor DAT_00c35298((LocString()));
+MapWithDescriptor DAT_00c352d0((LocString()));
+MapWithDescriptor DAT_00c35308((LocString()));
+MapWithDescriptor DAT_00c353bc((LocString()));
+MapWithDescriptor DAT_00c353f4((LocString()));
+MapWithDescriptor DAT_00c3542c((LocString()));
+MapWithDescriptor DAT_00c35464((LocString()));
+MapWithDescriptor DAT_00c35748((LocString()));
+MapWithDescriptor DAT_00c35868((LocString()));

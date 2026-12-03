@@ -1,3 +1,5 @@
+#include "MapWithDescriptor.h"
+#include "LocString.h"
 #include "Animation/AnimationManager.h"
 #include "AnimationEvent.h"
 #include "Animation/AnimationTree.h"
@@ -722,3 +724,10 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
 }
 
 // FUNCTION: 0x00815870 Graphics::IMemoryFootprint::~IMemoryFootprint
+
+// Globals the exe builds at start-up (initialiser stubs 0x00AD3490..0x00AD3520); named by address, no code of ours
+// reads them yet.
+MapWithDescriptor DAT_00c38f74((LocString()));
+MapWithDescriptor DAT_00c38fac((LocString()));
+MapWithDescriptor DAT_00c38fe4((LocString()));
+MapWithDescriptor DAT_00c3901c((LocString()));

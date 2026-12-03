@@ -691,3 +691,25 @@ void AnimBaseWield::SetWeaponTrailsEnabled(bool enabled)
 // FUNCTION: 0x00AD94C0 `AnimBaseWield::LoadWeapon'::`9'::`dynamic atexit destructor for 's_meshList''
 
 // FUNCTION: 0x00AD94D0 `AnimBaseWield::SetWeaponTrailsEnabled'::`10'::`dynamic atexit destructor for 's_nodeList''
+
+// Globals the exe builds at start-up (initialiser stubs 0x00AD4770..0x00AD4CA0); named by address, no code of ours
+// reads them yet.
+ECBase::ECString DAT_00c4be0c(L"paperdoll");
+ECBase::ECString DAT_00c4be28(L"player");
+ECBase::ECString DAT_00c4be4c(L"");
+ECBase::ECString DAT_00c4c2b8(L"FaceM1");
+ECBase::ECString DAT_00c4c2d4(L"EyesM1");
+ECBase::ECString DAT_00c4c2f0(L"HairM1");
+ECBase::ECString DAT_00c4c30c(L"BeardM1");
+ECBase::ECString DAT_00c4c328(L"NeckM1");
+ECBase::ECString DAT_00c4c344(L"LashesM1");
+ECBase::ECString DAT_00c4c368(L"<chest>");
+ECBase::ECString DAT_00c4c384(L"GlovesM1");
+ECBase::ECString DAT_00c4c3a0(L"BootsM1");
+ECBase::ECString DAT_00c4c3bc(L"<main_weapon>");
+ECBase::ECString DAT_00c4c3d8(L"<offhand_weapon>");
+ECBase::ECString DAT_00c4c3f4(L"HelmetM1");
+ECBase::ECString DAT_00c4c410(L"CloakM1");
+ECBase::ECString DAT_00c4c488(L"FaceM1");
+ECBase::ECString DAT_00c4c4a4(L"EyesM1");
+ECBase::ECString DAT_00c4c4c0(L"HairM1");
