@@ -1,3 +1,28 @@
+#include "ECBase/ECHashParams.h"
+
+// This unit's table orders its unsigned keys as signed values (jl, not jb, in
+// the exe's insert 0x004E0050); the specialisation stays here so no other unit
+// gains a declaration.
+namespace ECBase
+{
+template <> class ECHashParams<unsigned int>
+{
+  public:
+    enum
+    {
+        bucket_size = 4,
+        min_buckets = 8
+    };
+    size_t operator()(const unsigned int &key) const
+    {
+        return key;
+    }
+    bool operator()(const unsigned int &left, const unsigned int &right) const
+    {
+        return (int)left < (int)right;
+    }
+};
+} // namespace ECBase
 #include "TwoDimArrayCache.h"
 #include "dao_vc8_intrin.h"
 

@@ -236,7 +236,7 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0
 {
 }
 
-template __declspec(noinline) ECFileAccess::DirectoryEntry &std::list<ECFileAccess::DirectoryEntry>::front();
+template <> ECFileAccess::DirectoryEntry &std::list<ECFileAccess::DirectoryEntry>::front();
 
 template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::clear();
 

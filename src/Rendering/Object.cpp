@@ -224,7 +224,7 @@ __forceinline void GetExportFootprint(ExportValue &value, unsigned *system, unsi
 }
 } // namespace GraphicsStructures
 
-template __declspec(noinline) void std::vector<unsigned __int64>::resize(size_type newSize);
+template <> void std::vector<unsigned __int64>::resize(size_type newSize);
 
 template __declspec(noinline) void std::vector<void *>::resize(size_type newSize);
 
