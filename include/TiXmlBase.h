@@ -28,7 +28,7 @@ class TiXmlBase
     virtual ~TiXmlBase();                                // slot 0, 0x004B5390 (deleting form)
     virtual void Print(FILE *file, int depth) const = 0; // slot 1
     virtual const char *Parse(const char *p, TiXmlParsingData *data,
-                              int encoding) = 0; // slot 2
+                              TiXmlEncoding encoding) = 0; // slot 2
 
     static void EncodeString(const TiXmlString &str,
                              TiXmlString *outString); // 0x004B5AA0

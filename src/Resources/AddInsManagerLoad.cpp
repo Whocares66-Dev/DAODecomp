@@ -54,7 +54,7 @@ bool AddInsManager::LoadAddIns()
     FILE *file = _wfopen(path.c_str(), L"rb");
     if (file)
     {
-        result = document.LoadFile(file, 0);
+        result = document.LoadFile(file, TIXML_ENCODING_UNKNOWN);
         fclose(file);
     }
     if (result)

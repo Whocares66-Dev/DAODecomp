@@ -1,34 +1,11 @@
 #include "ECBase/ECHashParams.h"
 
-// This unit's table orders its unsigned keys as signed values (jl, not jb, in
-// the exe's insert 0x004E0050); the specialisation stays here so no other unit
-// gains a declaration.
-namespace ECBase
-{
-template <> class ECHashParams<unsigned int>
-{
-  public:
-    enum
-    {
-        bucket_size = 4,
-        min_buckets = 8
-    };
-    size_t operator()(const unsigned int &key) const
-    {
-        return key;
-    }
-    bool operator()(const unsigned int &left, const unsigned int &right) const
-    {
-        return (int)left < (int)right;
-    }
-};
-} // namespace ECBase
 #include "TwoDimArrayCache.h"
 #include "dao_vc8_intrin.h"
 
 typedef TwoDimArrayCache::Entry *EntryPtr;
-typedef stdext::_Hash<stdext::_Hmap_traits<unsigned int, EntryPtr, ECBase::ECHashParams<unsigned int>,
-                                           std::allocator<std::pair<const unsigned int, EntryPtr> >, false> >
+typedef stdext::_Hash<stdext::_Hmap_traits<int, EntryPtr, ECBase::ECHashParams<int>,
+                                           std::allocator<std::pair<const int, EntryPtr> >, false> >
     EntryHash;
 
 // The exe calls these list and hash members out of line.
@@ -40,11 +17,18 @@ template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &val
 } // namespace std
 namespace stdext
 {
-// FUNCTION: 0x004E0050 stdext::_Hash<ECHashParams,unsigned int>::insert
+// FUNCTION: 0x004E0050 stdext::_Hash<ECHashParams,int>::insert
 template __declspec(noinline) std::pair<EntryHash::iterator, bool> EntryHash::insert(const EntryHash::value_type &value);
-// FUNCTION: 0x004E07B0 stdext::_Hash<ECHashParams,unsigned int>::erase
-template __declspec(noinline) EntryHash::size_type EntryHash::erase(const unsigned int &key);
+// FUNCTION: 0x004E07B0 stdext::_Hash<ECHashParams,int>::erase
+template __declspec(noinline) EntryHash::size_type EntryHash::erase(const int &key);
 } // namespace stdext
+
+// The folded body behind several -1 returns; MaterialStateBuilderXML2::EndElement calls it for the cleared sampler id.
+// FUNCTION: 0x004E13D0
+int __cdecl FUN_004E13D0()
+{
+    return -1;
+}
 
 void TwoDimArrayCache::Entry::Reset()
 {
@@ -54,7 +38,7 @@ void TwoDimArrayCache::Entry::Reset()
 
 // From src/Resources/0x004E1140_TwoDimArrayCache_GetEntry.cpp
 // FUNCTION: 0x004E1140
-TwoDimArrayCache::Entry *TwoDimArrayCache::GetEntry(unsigned int key)
+TwoDimArrayCache::Entry *TwoDimArrayCache::GetEntry(int key)
 {
     Entry *e = *entryMap.Find(key);
     if (e != 0)
@@ -85,7 +69,7 @@ TwoDimArrayCache::Entry *TwoDimArrayCache::GetEntry(unsigned int key)
 
 // From src/Resources/0x004E11F0_TwoDimArrayCache_AddReference.cpp
 // FUNCTION: 0x004E11F0
-TwoDimArrayCache::Entry *TwoDimArrayCache::AddReference(unsigned int key)
+TwoDimArrayCache::Entry *TwoDimArrayCache::AddReference(int key)
 {
     Entry *entry = GetEntry(key);
     entry->referenceCount++;
@@ -94,7 +78,7 @@ TwoDimArrayCache::Entry *TwoDimArrayCache::AddReference(unsigned int key)
 
 // From src/Resources/0x004E1210_TwoDimArrayCache_ReleaseReference.cpp
 // FUNCTION: 0x004E1210
-void TwoDimArrayCache::ReleaseReference(unsigned int key)
+void TwoDimArrayCache::ReleaseReference(int key)
 {
     Entry *e = *entryMap.Find(key);
     if (e != 0 && e->referenceCount > 0 && --e->referenceCount == 0)

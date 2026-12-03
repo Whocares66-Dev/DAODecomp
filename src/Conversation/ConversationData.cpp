@@ -1,4 +1,5 @@
 #include "ConversationData.h"
+#include "Conversation.h"
 #include "GameModeDialog.h"
 #include "Response.h"
 #include "SelectResponseMessage.h"
@@ -18,6 +19,12 @@ inline Messages::Private::MessageHandler::MessageHandler()
 typedef Messages::Private::MemberFunctionMessageHandler<ConversationData, SelectResponseMessage,
                                                         &ConversationData::HandleMessage>
     SelectResponseHandler;
+
+// FUNCTION: 0x0068CAE0
+ECBase::ECString Conversation::GetResRef()
+{
+    return name;
+}
 
 // FUNCTION: 0x0068CBD0
 void ConversationData::SetTextAndHasVO(const ECBase::ECString &text, bool value)

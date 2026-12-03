@@ -73,6 +73,9 @@ class Vector3
 {
   public:
     float coordinates[3];
+    Vector3()
+    {
+    }
     static Vector3 *Cross(Vector3 *out, const Vector3 *a, const Vector3 *b);
     static void *Scale3(void *out, const float *v, float scale);
 };
@@ -103,20 +106,13 @@ template <class T> class Array
     }
 };
 
-class float3
-{
-  public:
-    Vector3 value;
-    float3()
-    {
-    }
-};
+typedef ::Vector3 float3;
 
-const float3 &FUN_008D8A80(float3 &out, const float3 &a, const float3 &b);
+float3 operator+(const float3 &a, const float3 &b);
 
 __forceinline void cross(float3 &out, const float3 &a, const float3 &b)
 {
-    Vector3::Cross(&out.value, &a.value, &b.value);
+    Vector3::Cross(&out, &a, &b);
 }
 
 float3 orth(const float3 &direction);
@@ -127,19 +123,17 @@ const float degreesToRadians = 3.14159265358979323846f / 180.0f;
 __forceinline int sampleDirection(const float3 *points, int count, const float3 &direction, Array<int> &allow,
                                   const float3 &u, const float3 &v, float angle)
 {
-    float3 alongV, alongU, sum, offset, perturbed;
+    float3 alongV, alongU, offset;
     float s = sinf(degreesToRadians * angle);
     float c = cosf(degreesToRadians * angle);
     return FUN_008DA1D0(
         points, count,
-        FUN_008D8A80(
-            perturbed, direction,
-            *static_cast<const float3 *>(Vector3::Scale3(
-                &offset,
-                FUN_008D8A80(sum, *static_cast<const float3 *>(Vector3::Scale3(&alongU, u.value.coordinates, s)),
-                             *static_cast<const float3 *>(Vector3::Scale3(&alongV, v.value.coordinates, c)))
-                    .value.coordinates,
-                0.025f))),
+        direction + *static_cast<const float3 *>(Vector3::Scale3(
+                        &offset,
+                        (*static_cast<const float3 *>(Vector3::Scale3(&alongU, u.coordinates, s)) +
+                         *static_cast<const float3 *>(Vector3::Scale3(&alongV, v.coordinates, c)))
+                            .coordinates,
+                        0.025f)),
         allow);
 }
 

@@ -183,6 +183,12 @@ Gff4::FlatRef *Gff4::FlatFile::GetRootRef(FlatRef *out)
     return out;
 }
 
+// FUNCTION: 0x00A2A5E0
+std::pair<Gff4::FlatFile *, unsigned> Gff4::FlatFile::GetBlockRef(unsigned offset)
+{
+    return std::pair<FlatFile *, unsigned>(this, offset);
+}
+
 // FUNCTION: 0x00A2A630
 bool Gff4::FlatFile::FieldAlignmentGreater(const Field &a, const Field &b)
 {

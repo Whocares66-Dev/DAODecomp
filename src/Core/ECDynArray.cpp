@@ -637,6 +637,12 @@ template unsigned int &ECBase::ECDynArray<unsigned int>::Back();
 // FUNCTION: 0x0062A150 ECBase::ECDynArray<std::pair<unsigned int,unsigned int> >::IsEmpty
 template bool ECBase::ECDynArray<IdPair>::IsEmpty();
 
+// FUNCTION: 0x00640330 ECBase::ECDynArray<GameModeRequest>::IsEmpty
+template bool ECBase::ECDynArray<GameModeRequest>::IsEmpty();
+
+// FUNCTION: 0x00795B40 ECBase::ECDynArray<unsigned short>::IsEmpty
+template bool ECBase::ECDynArray<unsigned short>::IsEmpty();
+
 namespace
 {
 class IdPairMatches
