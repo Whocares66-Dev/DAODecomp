@@ -284,10 +284,13 @@ python tools/custom_exe.py build [--jobs 4]                                    #
     compiler-produced function `code_coverage` pairs as identical (an EH funclet only with its function); a data
     symbol `data_compare` places with the exe's bytes. References into such a range bind to our symbol;
   - **library**: a function of the C runtime or a third-party library that `code_coverage` pairs as identical (its row
-    names the library member) comes from that member, linked as an object. A pair stands only when every constant
-    its code names has the exe's bytes at the address the exe's code holds there, every variable the place most pairs
-    prove, every function of the member the address its own piece takes (the comparison masks addresses, so
-    functions of one shape, such as NXU's enum-to-string switches, can pair with the wrong one). The member's data and
+    names the library member) comes from that member, linked as an object; so does one it calls different whose
+    bytes, relocated fields left out, are the exe's over the whole function (one running on into the next object, a
+    switch table the listing reads as code). A pair stands only when every constant its code names has the exe's bytes
+    at the address the exe's code holds there, every variable the place most pairs prove, every function of the
+    member the address its own piece takes (the comparison masks addresses, so functions of one shape, such as NXU's
+    enum-to-string switches, can pair with the wrong one); a function whose pair fails is paired again at the one
+    exe place that holds its bytes and passes the same test. The member's data and
     its other functions stay the exe's, one copy (its initialisation order, heap, locale and TLS): their references
     go to the exe's copies at the places the identical code proves; its communal variables and debug sections are
     left out, its initializer slots emptied, and a section nothing live reaches keeps no relocations. A member stays

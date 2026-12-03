@@ -601,6 +601,8 @@ class Plan:
         self.lib_srcs, self.lib_set, self.lib_member, self.lib_names, self.lib_defined = [], set(), {}, set(), set()
         self.member_claims = defaultdict(list)
         self.lib_left, self.lib_data_kept = [], []
+        self.member_waiting = []  # library pairs whose place another claim took
+        self.lib_same = {}  # (member, our address, exe address) -> size: a library pair the member's bytes prove identical
 
     # ---------------------------------------------------------------- source pieces
     def cuts_pointer(self, lo, hi):
@@ -641,6 +643,12 @@ class Plan:
         defined = ctx['defined_dao']
         self.index_wanted = set()
         pair_rows = [r for r in self.pairs if r['status'] == 'identical']
+        for r in self.pairs:
+            if r['status'] != 'identical' and r.get('member'):
+                size = self.lib_same.get((r['member'].lower(), r['ours'], r['exe']))
+                if size:
+                    pair_rows.append(dict(r, status='identical', size=size))
+                    self.stats['library pairs identical by the member bytes'] += 1
         for r in pair_rows:
             self.index_wanted.update(r['names'])
         for it in self.items:
@@ -726,6 +734,9 @@ class Plan:
                     self.stats['source: library function bytes'] += r['size']
                 else:
                     self.stats['source: compiler-produced functions'] += 1
+            elif place:
+                # its place taken by another pair (functions of one shape): tried again once wrong pairs are dropped
+                self.member_waiting.append((place[0], place[1], place[2], a, a + r['size'], r['names'][0], anc))
         # 3. data our objects place at the exe's address; a symbol's extent (to the next symbol of our section) ends
         # where the exe places the next object
         # (a symbol whose own address is proven first; one only its section's layout places takes what is left)
@@ -857,10 +868,13 @@ class Plan:
         by one of our objects, an import library or an earlier member, unless as a COMDAT of the same bytes and
         relocations (the copy the link takes) or a constant named by its content; or when it holds thread data or TLS
         callbacks (the exe's TLS template and directory are kept). Run before build_source."""
-        want = defaultdict(set)
+        want, other = defaultdict(set), defaultdict(list)
         for r in self.pairs:
-            if r['status'] == 'identical' and r.get('member'):
+            if r.get('member'):
                 want[r['member'].lower()].update(r['names'])
+                if r['status'] != 'identical':
+                    other[r['member'].lower()].append(r)
+        identical = {r['member'].lower() for r in self.pairs if r.get('member') and r['status'] == 'identical'}
         libs = [L.CRT_LIB / 'libcmt.lib', L.CRT_LIB / 'libcpmt.lib'] + [L.third_party_dir() / n for n in L.THIRD_PARTY_LIBS]
         taken = set(self.ctx['all_def']) | set(self.ctx['libsyms'])
         shared, first, copies = {}, {}, {}
@@ -899,7 +913,23 @@ class Plan:
                 path = self.ctx['objs2'] / (src + '.obj')
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(_member_object(body, self.stats))
-                plain, comdats = _external_definitions(Coff(path))
+                c = Coff(path)
+                # a pair the listing comparison calls different (a function that runs on into the next object, a
+                # switch table its disassembly reads as code): the same when the member's bytes, its relocated fields
+                # left out, are the exe's over the function's whole extent
+                same = {}
+                for r in other.get(key, ()):
+                    for n in r['names']:
+                        d = [x for x in c.symbols.values() if x['name'] == n and x['section'] > 0 and x['storage'] in (2, 3)]
+                        if len(d) == 1:
+                            size = self.member_bytes_equal(c, d[0], int(r['exe'], 16))
+                            if size:
+                                same[(r['ours'], r['exe'])] = size
+                            break
+                if key not in identical and not same:
+                    path.unlink()
+                    continue
+                plain, comdats = _external_definitions(c)
                 # a name defined twice: only a COMDAT whose copy the link takes (our first object's, an earlier
                 # member's) has the same bytes and relocations (the names they bind may differ: our headers declare
                 # some library members under other types; each binds to its exe place), or a constant whose name is
@@ -919,11 +949,35 @@ class Plan:
                 taken |= plain | set(comdats)
                 self.lib_srcs.append(src)
                 self.lib_member[key] = src
+                for (u, a), size in same.items():
+                    self.lib_same[(key, u, a)] = size
                 self.lib_names |= {n for n, sec, st in symbols}
                 self.lib_defined |= plain | set(comdats) | {n for n, sec, st in symbols if st == 2 and sec == -1}
         self.lib_set = set(self.lib_srcs)
         self.stats['library members linked as objects'] = len(self.lib_srcs)
         return self.lib_srcs
+
+    def member_bytes_equal(self, c, sym, a):
+        """The extent of function sym of Coff c (to the next function of its section, or the section end) when its
+        bytes, relocated fields left out, are the exe's at a; else None."""
+        k, v = sym['section'], sym['value']
+        sec = c.sections[k]
+        if not sec['flags'] & SCN_CODE:
+            return None
+        nxt = [x['value'] for x in c.symbols.values() if x['section'] == k and x['value'] > v and x['storage'] in (2, 3)
+               and x['type'] == 0x20]
+        end = min(nxt) if nxt else len(sec['data'])
+        if end <= v or self.exe.section_of(a) != '.text':
+            return None
+        ours = bytearray(sec['data'][v:end])
+        try:
+            theirs = bytearray(self.exe.read(a, end - v))
+        except (ValueError, IndexError):
+            return None
+        for o, _j, _t in sec['relocs']:
+            for i in range(max(o - v, 0), min(o - v + 4, end - v)):
+                ours[i] = theirs[i] = 0
+        return end - v if ours == theirs else None
 
     def check_member_claims(self, coffs, starts):
         """Drops the library functions whose pair is not the exe's function: code_coverage compares listings with the
@@ -931,75 +985,176 @@ class Plan:
         that names other data. A claim stands when every object its identical code names is the exe's there: a
         constant (read-only, no relocations) by its bytes at the exe address the code holds; other data by the place
         most claims prove (a strict majority); a function of the member that supplies a source piece by that piece's
-        address. EH funclets go with their function. Repeated until no claim drops. Returns {(src, name)} dropped."""
-        exe = self.exe
-        dropped = set()
+        address. EH funclets go with their function. A dropped function is paired again by content: the exe places
+        that hold its bytes (relocated fields left out), the one place whose references pass the same test. Repeated
+        until nothing changes. Returns {(src, name)} dropped and not paired again."""
         funclet = re.compile(r'^__(?:unwindfunclet|catch|ehhandler)\$(.+?)(?:\$\d+)?$')
-        for _round in range(10):
-            at_of = defaultdict(set)
-            for src, c in coffs.items():
-                places = defaultdict(set)
-                for k, v, lo, hi, n in self.member_claims.get(src, ()):
-                    places[(k, v)].add(lo)
-                for sym in c.symbols.values():
-                    if (sym['section'], sym['value']) in places:
-                        at_of[(src, sym['index'])] |= places[(sym['section'], sym['value'])]
-            votes, refs, bad = defaultdict(Counter), [], set()
-            for src, c in coffs.items():
-                for ci, (k, v, lo, hi, n) in enumerate(self.member_claims.get(src, ())):
-                    sec = c.sections[k]
-                    for o, j, t in sec['relocs']:
-                        s = c.symbols.get(j)
-                        if not (v <= o and o + 4 <= v + hi - lo) or not s or s['section'] <= 0 or t not in (DIR32, REL32):
-                            continue
-                        site = lo + o - v
-                        d, = struct.unpack('<I', exe.read(site, 4))
-                        f, = struct.unpack_from('<I', sec['data'], o)
-                        m = s['section']
-                        ms = c.sections[m]
-                        if ms['flags'] & SCN_CODE:
-                            want = at_of.get((src, j))
-                            target = (d - f if t == DIR32 else d + site + 4 - f) & 0xFFFFFFFF
-                            if want and target not in want:
-                                bad.add((src, ci))
-                            continue
-                        if t != DIR32:
-                            continue
-                        off = s['value'] + f
-                        if ms['relocs'] or ms['flags'] & (0x80000000 | SCN_BSS):
-                            votes[(src, m)][(d - off) & 0xFFFFFFFF] += 1
-                            refs.append(((src, m), (d - off) & 0xFFFFFFFF, (src, ci)))
-                            continue
-                        st = starts.get((src, m), [])
-                        i = bisect.bisect_right(st, off)
-                        end = min(st[i] if i < len(st) else len(ms['data']), off + 64)
-                        try:
-                            same = end <= off or exe.read(d, end - off) == ms['data'][off:end]
-                        except (ValueError, IndexError):
-                            same = False
-                        if not same:
-                            bad.add((src, ci))
-            for key, base, claim in refs:
-                (b, k), *rest = votes[key].most_common()
-                if base != b or k <= sum(x for _, x in rest):
-                    bad.add(claim)
+        dropped = {}
+        for _round in range(12):
+            at_of, majority = self._claim_state(coffs, starts)
+            bad = {(src, ci) for src, c in coffs.items() for ci, cl in enumerate(self.member_claims.get(src, ()))
+                   if self._claim_faults(src, c, cl, at_of, majority, starts)}
             gone = {(src, self.member_claims[src][ci][4]) for src, ci in bad}
             for src, claims in self.member_claims.items():
                 for ci, (k, v, lo, hi, n) in enumerate(claims):
                     m = funclet.match(n)
-                    if m and (src, m.group(1)) in gone | dropped:
+                    if m and (src, m.group(1)) in gone | set(dropped):
                         bad.add((src, ci))
-            if not bad:
-                break
             for src, ci in sorted(bad, reverse=True):
                 k, v, lo, hi, n = self.member_claims[src].pop(ci)
                 self.source.remove(lo)
-                dropped.add((src, n))
+                if not funclet.match(n):
+                    dropped[(src, n)] = (k, v)
                 self.stats['library functions dropped: their pair names other data or code'] += 1
                 self.stats['source: library functions'] -= 1
                 self.stats['source: library function bytes'] -= hi - lo
+            if bad:
+                continue
+            if not self._pair_again(coffs, starts, dropped):
+                break
         self.covered_keys = {x[2]['key'] for x in self.source.items}
-        return dropped
+        return set(dropped)
+
+    def _claim_state(self, coffs, starts):
+        """({(src, symbol index): exe addresses of its claims}, {(src, data section, object start): the majority place
+        of that writable or relocated object, or None})."""
+        at_of, votes = defaultdict(set), defaultdict(Counter)
+        for src, c in coffs.items():
+            places = defaultdict(set)
+            for k, v, lo, hi, n in self.member_claims.get(src, ()):
+                places[(k, v)].add(lo)
+            for sym in c.symbols.values():
+                if (sym['section'], sym['value']) in places:
+                    at_of[(src, sym['index'])] |= places[(sym['section'], sym['value'])]
+            for cl in self.member_claims.get(src, ()):
+                for s, t, d, f, site in self._claim_refs(c, cl):
+                    m, item, end, off = self._ref_item(src, c, s, f, starts)
+                    if t == DIR32 and self._variable(c.sections[m]):
+                        votes[(src, m, item)][(d - off + item) & 0xFFFFFFFF] += 1
+        majority = {}
+        for key, cnt in votes.items():
+            (b, k), *rest = cnt.most_common()
+            majority[key] = b if k > sum(x for _, x in rest) else None
+        return at_of, majority
+
+    @staticmethod
+    def _variable(sec):
+        """A data section whose place matters (writable, zero-fill, or holding addresses), not a constant."""
+        return not sec['flags'] & SCN_CODE and bool(sec['relocs'] or sec['flags'] & (0x80000000 | SCN_BSS))
+
+    @staticmethod
+    def _ref_item(src, c, s, f, starts):
+        """(section, object start, object end, offset) of what a relocation naming symbol s with field f addresses:
+        the named object (a section symbol: the object holding the offset), in the member's layout."""
+        m = s['section']
+        st = starts.get((src, m), [])
+        off = s['value'] + f
+        item = s['value'] if s['name'] != c.sections[m]['name'] else (st[bisect.bisect_right(st, off) - 1]
+                                                                     if st and st[0] <= off else 0)
+        i = bisect.bisect_right(st, item)
+        end = st[i] if i < len(st) else len(c.sections[m]['data'])
+        return m, item, end, off
+
+    def _claim_refs(self, c, claim):
+        """(symbol, type, exe dword, our field, exe site) for each relocation of a claimed function that names a
+        symbol the member defines."""
+        k, v, lo, hi, _n = claim
+        sec = c.sections[k]
+        for o, j, t in sec['relocs']:
+            s = c.symbols.get(j)
+            if not (v <= o and o + 4 <= v + hi - lo) or not s or s['section'] <= 0 or t not in (DIR32, REL32):
+                continue
+            site = lo + o - v
+            d, = struct.unpack('<I', self.exe.read(site, 4))
+            f, = struct.unpack_from('<I', sec['data'], o)
+            yield s, t, d, f, site
+
+    def _claim_faults(self, src, c, claim, at_of, majority, starts):
+        """Whether a claimed function names something the exe's code at that place does not: a member function
+        another place than its piece's, a variable another place than most claims prove, a constant other bytes (an
+        address past the object, such as an end pointer, is only placed with it)."""
+        for s, t, d, f, site in self._claim_refs(c, claim):
+            m = s['section']
+            ms = c.sections[m]
+            if ms['flags'] & SCN_CODE:
+                want = at_of.get((src, s['index']))
+                if want and (d - f if t == DIR32 else d + site + 4 - f) & 0xFFFFFFFF not in want:
+                    return True
+                continue
+            if t != DIR32:
+                continue
+            m, item, end, off = self._ref_item(src, c, s, f, starts)
+            if self._variable(ms):
+                key = (src, m, item)
+                if key in majority and majority[key] != (d - off + item) & 0xFFFFFFFF:
+                    return True
+                continue
+            if not item <= off < end:
+                continue
+            end = min(end, off + 64)
+            try:
+                if self.exe.read(d, end - off) != ms['data'][off:end]:
+                    return True
+            except (ValueError, IndexError):
+                return True
+        return False
+
+    def _pair_again(self, coffs, starts, dropped):
+        """Each dropped function at the one exe place that holds its bytes (relocated fields left out) and whose
+        references pass the claim test, outside every source piece. Returns how many were paired again."""
+        text = self.exe.sections['.text']
+        if not hasattr(self, '_text_bytes'):
+            self._text_bytes = self.exe.read(text['lo'], text['hi'] - text['lo'])
+        at_of, majority = self._claim_state(coffs, starts)
+        added = 0
+        for x in list(self.member_waiting):
+            src, k, v, lo, hi, n, anc = x
+            if src not in coffs or self.source.overlap(lo, hi) or self._claim_faults(src, coffs[src], (k, v, lo, hi, n),
+                                                                                    at_of, majority, starts):
+                continue
+            if self.claim(lo, hi, dict(what='library %s' % n, kind='code', anchor=anc, exact=True, key=('pair', n))):
+                self.member_waiting.remove(x)
+                self.member_claims[src].append((k, v, lo, hi, n))
+                dropped.pop((src, n), None)
+                added += 1
+                self.stats['library functions paired again (the place of a wrong pair freed)'] += 1
+                self.stats['source: library functions'] += 1
+                self.stats['source: library function bytes'] += hi - lo
+        for (src, n), (k, v) in sorted(dropped.items()):
+            c = coffs[src]
+            sec = c.sections[k]
+            nxt = [x['value'] for x in c.symbols.values() if x['section'] == k and x['value'] > v and x['storage'] in (2, 3)
+                   and x['type'] == 0x20]
+            end = min(nxt) if nxt else len(sec['data'])
+            if end - v < 16:
+                continue
+            mask = set()
+            for o, _j, _t in sec['relocs']:
+                mask.update(range(o - v, o - v + 4))
+            raw = sec['data'][v:end]
+            pat = b''.join(b'.' if i in mask else re.escape(raw[i:i + 1]) for i in range(len(raw)))
+            hits = []
+            for mt in re.finditer(pat, self._text_bytes, re.S):
+                a = text['lo'] + mt.start()
+                if self.source.overlap(a, a + end - v):
+                    continue
+                if not self._claim_faults(src, c, (k, v, a, a + end - v, n), at_of, majority, starts):
+                    hits.append(a)
+                if len(hits) > 1:
+                    break
+            if len(hits) != 1:
+                continue
+            a = hits[0]
+            anc = (n, 0) if self.member_place(src, n) and self.member_place(src, n)[3] else self.anchor(src, k, v)
+            if anc and self.claim(a, a + end - v, dict(what='library %s' % n, kind='code', anchor=anc, exact=True,
+                                                       key=('pair', n))):
+                self.member_claims[src].append((k, v, a, a + end - v, n))
+                del dropped[(src, n)]
+                added += 1
+                self.stats['library functions paired again by content'] += 1
+                self.stats['source: library functions'] += 1
+                self.stats['source: library function bytes'] += end - v
+        return added
 
     def library_fixups(self):
         """A linked library member's data and the functions of it that supply no source piece are the exe's: one copy
@@ -1029,28 +1184,22 @@ class Plan:
         starts = {k: sorted(v) for k, v in starts.items()}
         mispaired = self.check_member_claims(coffs, starts)
 
-        def vote(src, m, off, a, k=1):
-            """Object offset off of data section m is at exe address a."""
+        def vote(src, m, off, a, k=1, item=None):
+            """Object offset off of data section m is at exe address a (item: the object it addresses)."""
             sec_votes[(src, m)][(a - off) & 0xFFFFFFFF] += k
-            st = starts.get((src, m), [0])
-            i = bisect.bisect_right(st, off) - 1
-            item = st[i] if i >= 0 else 0
+            if item is None:
+                st = starts.get((src, m), [0])
+                i = bisect.bisect_right(st, off) - 1
+                item = st[i] if i >= 0 else 0
             item_votes[(src, m, item)][(a - off + item) & 0xFFFFFFFF] += k
         for src, c in coffs.items():
-            for k, v, lo, hi, _n in self.member_claims.get(src, ()):
-                sec = c.sections[k]
-                for o, j, t in sec['relocs']:
-                    s = c.symbols.get(j)
-                    if not (v <= o and o + 4 <= v + hi - lo) or not s or s['section'] <= 0 or t not in (DIR32, REL32):
-                        continue
-                    site = lo + o - v
-                    d, = struct.unpack('<I', exe.read(site, 4))
-                    f, = struct.unpack_from('<I', sec['data'], o)
-                    at = (d - f if t == DIR32 else d + site + 4 - f) & 0xFFFFFFFF
+            for claim in self.member_claims.get(src, ()):
+                for s, t, d, f, site in self._claim_refs(c, claim):
                     if c.sections[s['section']]['flags'] & SCN_CODE:
-                        sym_votes[(src, j)][at] += 1
+                        sym_votes[(src, s['index'])][(d - f if t == DIR32 else d + site + 4 - f) & 0xFFFFFFFF] += 1
                     elif t == DIR32:
-                        vote(src, s['section'], s['value'] + f, d)
+                        m, item, _end, off = self._ref_item(src, c, s, f, starts)
+                        vote(src, m, off, d, item=item)
         # an external data name: every identical piece that refers to it, and the measuring link's bindings
         data_ext = {s['name']: (src, s['section'], s['value']) for src, c in coffs.items() for s in c.symbols.values()
                     if s['storage'] == 2 and s['section'] > 0 and not c.sections[s['section']]['flags'] & SCN_CODE}
