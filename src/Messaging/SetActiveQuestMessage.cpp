@@ -14,10 +14,9 @@ SetActiveQuestMessage::SetActiveQuestMessage()
 // FUNCTION: 0x006EAD60
 void *SetActiveQuestMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((SetActiveQuestMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        SetActiveQuestMessage::GetType::s_guard = SetActiveQuestMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

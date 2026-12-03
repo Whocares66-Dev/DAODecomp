@@ -386,9 +386,12 @@ void GraphicsStructures::MeshParticle::UpdateSpinAndMovementSpread(void *emitter
     {
         rotationSpeed = rotationSpeed + parameters->rotationalAcceleration * dt;
     }
-    spinAngle = dt * rotationSpeed * 6.283185482025146484375f + spinAngle;
+    float turn = dt * rotationSpeed;
+    spinAngle = turn * s_twoPi + spinAngle;
 }
 
 #pragma float_control(pop)
+
+float GraphicsStructures::MeshParticle::s_twoPi = 6.2831855f;
 
 const double g_randomScale15 = 0.00006103702f;

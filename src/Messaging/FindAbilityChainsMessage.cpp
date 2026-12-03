@@ -23,10 +23,9 @@ class Archive
 // FUNCTION: 0x00717C00
 void *FindAbilityChainsMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((FindAbilityChainsMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        FindAbilityChainsMessage::GetType::s_guard = FindAbilityChainsMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

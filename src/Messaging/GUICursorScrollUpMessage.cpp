@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUICursorScrollUpMessage::s_classInfo = {-1, 0};
+unsigned int GUICursorScrollUpMessage::GetType::s_guard;
 
 extern "C" int atexit(void(__cdecl *func)(void));
 
@@ -11,10 +12,9 @@ void FUN_00AD7FC0();
 // FUNCTION: 0x007721C0
 void *GUICursorScrollUpMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUICursorScrollUpMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUICursorScrollUpMessage::GetType::s_guard = GUICursorScrollUpMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

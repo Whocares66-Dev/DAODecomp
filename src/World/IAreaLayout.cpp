@@ -157,7 +157,7 @@ found:
 
 // The out-of-range hit of a raycast's result array (0x00BF9CB0; read inline,
 // like ECDynArray's default)
-extern Math::CollisionOutputParameter g_collisionOutputParameter;
+Math::CollisionOutputParameter g_collisionOutputParameter;
 __forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
                                                     unsigned int i)
 {

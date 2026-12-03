@@ -8,10 +8,9 @@ unsigned int SetGameModeMessage::GetType::s_guard;
 // FUNCTION: 0x00771540
 void *SetGameModeMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((SetGameModeMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        SetGameModeMessage::GetType::s_guard = SetGameModeMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

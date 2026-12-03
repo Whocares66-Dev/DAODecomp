@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/AllocatorImpl.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -15,7 +16,6 @@ struct Allocator
     virtual void *Alloc(unsigned, int);
     virtual void Free(void *, int);
 };
-extern Allocator *DAT_00C1D9E0;
 struct TagFieldOwner
 {
     char pad[4];
@@ -122,20 +122,20 @@ bool FeslContext::FUN_00424CE0(TagFieldOwner *msg, Request *req)
     FeslBuffer *b = req->buffer;
     if (!b)
     {
-        if (!DAT_00C1D9E0)
+        if (!reinterpret_cast<Allocator *>(DAT_00C1D9E0))
             printf("no FESL allocator defined\n");
-        void *p = DAT_00C1D9E0 ? DAT_00C1D9E0->Alloc(12, 0) : malloc(12);
+        void *p = reinterpret_cast<Allocator *>(DAT_00C1D9E0) ? reinterpret_cast<Allocator *>(DAT_00C1D9E0)->Alloc(12, 0) : malloc(12);
         b = p ? new (p) FeslBuffer : 0;
         req->buffer = b;
         b->size = source->GetSize(msg);
-        if (!DAT_00C1D9E0)
+        if (!reinterpret_cast<Allocator *>(DAT_00C1D9E0))
             printf("no FESL allocator defined\n");
-        b->data = (char *)DAT_00C1D9E0->Alloc(b->size + 4, 1);
+        b->data = (char *)reinterpret_cast<Allocator *>(DAT_00C1D9E0)->Alloc(b->size + 4, 1);
     }
-    if (!DAT_00C1D9E0)
+    if (!reinterpret_cast<Allocator *>(DAT_00C1D9E0))
         printf("no FESL allocator defined\n");
     unsigned capacity = msg->unk10;
-    char *text = (char *)DAT_00C1D9E0->Alloc(capacity, 0);
+    char *text = (char *)reinterpret_cast<Allocator *>(DAT_00C1D9E0)->Alloc(capacity, 0);
     capacity = *(volatile unsigned *)&msg->unk10;
     int field = msg->Find("data");
     if (field)
@@ -145,9 +145,9 @@ bool FeslContext::FUN_00424CE0(TagFieldOwner *msg, Request *req)
     unsigned len = strlen(text);
     DirtySDK::Base64Decode(len, text, b->data + b->used);
     b->used += (len >> 2) * 3;
-    if (!DAT_00C1D9E0)
+    if (!reinterpret_cast<Allocator *>(DAT_00C1D9E0))
         printf("no FESL allocator defined\n");
-    DAT_00C1D9E0->Free(text, 0);
+    reinterpret_cast<Allocator *>(DAT_00C1D9E0)->Free(text, 0);
     if (b->used < b->size)
         return false;
     FeslResultRec result;

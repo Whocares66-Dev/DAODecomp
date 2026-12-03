@@ -8,10 +8,9 @@ unsigned int CameraZoomInMessage::GetType::s_guard;
 // FUNCTION: 0x0070ABF0
 void *CameraZoomInMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((CameraZoomInMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        CameraZoomInMessage::GetType::s_guard = CameraZoomInMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

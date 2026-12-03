@@ -134,7 +134,7 @@ CVirtualMachine *g_VirtualMachine;
 extern const bool DAT_00B59409;
 extern const unsigned char DAT_00B593FC;
 extern const unsigned char DAT_00B59400;
-float g_lineOfSightEyeHeight = 1.8f;
+extern const float g_lineOfSightEyeHeight;
 
 CCCreature *GetControlledCreature();
 
@@ -2962,7 +2962,7 @@ int ClientScriptCommand::PRINTTOLOG(int commandId, int argumentCount)
     return 0;
 }
 
-// The linker folded it into PRINTTOLOG (the same code).
+// The same code as PRINTTOLOG: the linker folded the two into 0x006D99F0.
 int ClientScriptCommand::PRINTTOLOGANDFLUSH(int commandId, int argumentCount)
 {
     ECBase::ECString s;

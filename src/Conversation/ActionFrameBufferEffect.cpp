@@ -275,3 +275,7 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
         effect = 0;
     }
 }
+
+EC::Cutscene::Actor::ActionFrameBufferEffect::Key EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyKey;
+EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue
+    EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyParameter;

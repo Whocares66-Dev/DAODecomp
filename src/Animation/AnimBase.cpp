@@ -2820,3 +2820,5 @@ AnimBase::~AnimBase()
         modelLods = 0;
     }
 }
+
+WStringMap<AnimBase::TreeClipCache *> AnimBase::s_treesByName(0);

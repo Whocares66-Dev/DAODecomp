@@ -94,11 +94,11 @@ struct InventoryFlagGuard
 // FUNCTION: 0x007974D0 ECBase::ECDynArray<EquipmentSet>::operator[]
 template __declspec(noinline) EquipmentSet &ECBase::ECDynArray<EquipmentSet>::operator[](unsigned int index);
 
-template <> void Core::VectorBase::VectorRemoveValue<void *>(void **value) throw();
+template <> void ECBase::ECDynArray<void *>::RemoveValue(void *const &value) throw();
 
 template <class T> static __forceinline void RemoveRegistryValue(const T &value) throw()
 {
-    DirtyFlaggable::s_registry.VectorRemoveValue<T>(const_cast<T *>(&value));
+    DirtyFlaggable::s_registry.RemoveValue(value);
 }
 
 inline DirtyFlaggable::~DirtyFlaggable()

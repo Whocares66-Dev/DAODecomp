@@ -8,10 +8,9 @@ unsigned int SwitchWeaponSetMessage::GetType::s_guard;
 // FUNCTION: 0x0069E3E0
 void *SwitchWeaponSetMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((SwitchWeaponSetMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        SwitchWeaponSetMessage::GetType::s_guard = SwitchWeaponSetMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

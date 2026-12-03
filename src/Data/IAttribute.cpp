@@ -38,7 +38,8 @@ static inline int HasKey(AttrMap *h, unsigned int key)
 
 namespace SmartData
 {
-extern int g_nullAttribute;
+class NullAttribute;
+extern NullAttribute g_nullAttribute;
 }
 
 // From src/Data/0x00403500_SmartData_IAttribute_GetMemberName.cpp

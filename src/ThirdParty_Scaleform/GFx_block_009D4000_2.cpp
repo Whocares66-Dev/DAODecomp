@@ -291,7 +291,6 @@ struct Event
     int lparam;
     void *hwnd;
 };
-extern const int DAT_00ADEF14;
 Item **__fastcall FUN_00966F30(GFxMovieRoot *, void *, Item **);
 // Handles Korean IME composition messages.
 
@@ -491,7 +490,7 @@ int GFxMovieRoot::HandleKoreanIME(void *p)
             item->ref->add(item);
             if (item->get140())
             {
-                item->set13c(&DAT_00ADEF14, item->get12c(), item->get130(), -1);
+                item->set13c(L"", item->get12c(), item->get130(), -1);
                 item->call144();
             }
         }

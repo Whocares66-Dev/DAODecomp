@@ -361,7 +361,7 @@ void SpeedTreeModel::UpdateAlphaMultiplier()
 {
     if ((flags & 0x40000000) != 0)
     {
-        static const double s_minAlphaMultiplierCompare = 0.12;
+        static const double s_minAlphaMultiplierCompare = 0.12f;
         static const float s_minAlphaMultiplier = 0.12f;
         float fVar1;
         if (g_cutoffFade < s_minAlphaMultiplierCompare)
@@ -877,7 +877,6 @@ bool GraphicsStructures::SpeedTreeModel::Compute(CSpeedTreeRT::ELightingMethod *
     }
     return false;
 }
-
 
 typedef std::map<int, int>::_Mybase IntMapTree;
 template __declspec(noinline) IntMapTree::size_type IntMapTree::count(const int &) const;
@@ -2004,3 +2003,5 @@ bool SpeedTreeModel::SetupMaterials()
     return true;
 }
 } // namespace GraphicsStructures
+
+int GraphicsStructures::SpeedTreeModel::s_instanceCount;

@@ -8,10 +8,9 @@ unsigned int UsePlotActionMessage::GetType::s_guard;
 // FUNCTION: 0x00773620
 void *UsePlotActionMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((UsePlotActionMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        UsePlotActionMessage::GetType::s_guard = UsePlotActionMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

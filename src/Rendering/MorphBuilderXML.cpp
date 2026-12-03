@@ -23,9 +23,15 @@ extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
 typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
 
-template <> MorphNodeMap::size_type MorphNodeMap::_Mybase::count(const ECBase::ECString &) const;
 
 template <> GraphicsStructures::Morph::NodeInfo &MorphNodeMap::operator[](const ECBase::ECString &);
+template <> MorphNodeMap::iterator MorphNodeMap::_Mybase::lower_bound(const ECBase::ECString &);
+// The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
+template <>
+__declspec(noinline) MorphNodeMap::size_type MorphNodeMap::_Mybase::count(const ECBase::ECString &key) const
+{
+    return !empty() && const_cast<_Hash *>(this)->find(key) != end();
+}
 
 extern ECBase::ECString g_morphNameAttribute;
 

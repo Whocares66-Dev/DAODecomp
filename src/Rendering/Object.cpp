@@ -616,7 +616,7 @@ __declspec(noinline) void GraphicsStructures::Object::SetForceUpdate(bool force)
     forceUpdate = force;
 }
 
-unsigned char DAT_00bf7b74;
+unsigned char DAT_00bf7b74 = 1;
 
 // The setter IGraphicsInternal::SetFlag_BF7B74 calls.
 // FUNCTION: 0x00542970
@@ -4325,6 +4325,12 @@ Quaternion GraphicsStructures::Object::GetOrientation()
 unsigned char GraphicsStructures::Object::GetByte_0xEF()
 {
     return flagEF;
+}
+
+// FUNCTION: 0x0054F820
+unsigned char GraphicsStructures::Object::slot33()
+{
+    return flag279;
 }
 
 // From src/Rendering/0x0054F770_GraphicsStructures_Object_AsSimulatable.cpp

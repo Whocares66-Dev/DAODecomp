@@ -59,7 +59,7 @@ template __declspec(noinline) bool std::vector<Graphics::MaterialTextureDeclarat
 extern template Graphics::MaterialTextureDeclaration
     ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default;
 
-extern ECBase::ECString DAT_00c303a4;
+ECBase::ECString DAT_00c303a4(L"mml_vLightmapOffsetAndScale");
 
 template __declspec(noinline) void Map<unsigned int, void *>::Tree::_Mybase::clear();
 

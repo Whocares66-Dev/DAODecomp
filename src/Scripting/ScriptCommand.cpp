@@ -166,8 +166,8 @@ extern const int DAT_00B5940C;
 extern const unsigned char DAT_00B593FC;
 extern const unsigned char DAT_00B59400;
 extern const unsigned char DAT_00B59403;
-extern float g_lineOfSightEyeHeight;
-extern int g_invalidTeamId;
+extern const float g_lineOfSightEyeHeight;
+extern const int g_invalidTeamId;
 
 extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;

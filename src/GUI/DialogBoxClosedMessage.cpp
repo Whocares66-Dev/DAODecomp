@@ -8,10 +8,9 @@ unsigned int GUI::DialogBoxClosedMessage::GetType::s_guard;
 // FUNCTION: 0x004B24A0
 void *GUI::DialogBoxClosedMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::DialogBoxClosedMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::DialogBoxClosedMessage::GetType::s_guard = GUI::DialogBoxClosedMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

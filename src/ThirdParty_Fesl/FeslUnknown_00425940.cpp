@@ -5,7 +5,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 // FUNCTION: 0x00421550
 void *Fesl::FeslUnknown_00425940::FUN_00421550(size_t size)

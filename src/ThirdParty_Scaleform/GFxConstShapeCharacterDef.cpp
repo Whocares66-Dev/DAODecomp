@@ -85,6 +85,12 @@ void GFxConstShapeCharacterDef::vfunction11(float param_1, GFxRenderConfig *para
     shape.FUN_0094AA90(param_1, param_2, 100.0f);
 }
 
+// 0x0094D0C0 is folded with GFxShapeCharacterDef::Display (annotated there)
+void GFxConstShapeCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *inst)
+{
+    shape.Display(context, inst);
+}
+
 // From src/ThirdParty_Scaleform/0x00918370_FUN_00918370.cpp
 // FUNCTION: 0x00918370
 GRectF GFxConstShapeCharacterDef::GetBoundsLocal() const

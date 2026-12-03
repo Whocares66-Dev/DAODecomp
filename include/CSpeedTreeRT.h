@@ -21,6 +21,9 @@ class CSpeedTreeRT
     CSpeedTreeRT();          // 0x0090A530, called on the model by
                              // GraphicsStructures::SpeedTreeModel::SpeedTreeModel
                              // (0x005355DC)
+    // the SDK's own deallocation (import thunk 0x0090A554): SpeedTreeModel's
+    // scalar deleting destructor 0x00536E60 frees the model with it (0x00536E70)
+    static void operator delete(void *p);
     enum ELightingMethod
     {
     };

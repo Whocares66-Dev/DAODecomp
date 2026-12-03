@@ -42,7 +42,7 @@ namespace Renderer
 {
 namespace ShadowMaps
 {
-extern float s_lightViewMatrix[16];
+extern Math::Matrix4x4f s_lightViewMatrix;
 }
 } // namespace Renderer
 
@@ -174,7 +174,7 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
             in.w = 1.0f;
             __declspec(align(16)) Math::Vector4f outv;
             float *transformed = ((float *(__cdecl *)(float *, float *, float *))Math::Matrix4x4f::MultiplyVector4)(
-                &outv.x, ShadowMaps::s_lightViewMatrix, &in.x);
+                &outv.x, ShadowMaps::s_lightViewMatrix.m, &in.x);
             center.NormalizedW(transformed);
             partition->AddSphere(&center.x, bounds.radius);
         }
@@ -218,7 +218,7 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
                 v.z = sphere.center.z;
                 v.w = 1.0f;
                 vs.NormalizedW(((float *(__cdecl *)(float *, float *, float *))Math::Matrix4x4f::MultiplyVector4)(
-                    (float *)&out, ShadowMaps::s_lightViewMatrix, (float *)&v));
+                    (float *)&out, ShadowMaps::s_lightViewMatrix.m, (float *)&v));
                 partition->AddSphere((float *)&vs, sphere.radius);
                 unsigned int b = bounds->GetFlags();
                 unsigned int flags = n->flags;

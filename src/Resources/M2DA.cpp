@@ -237,6 +237,12 @@ void M2DA::Clear()
 }
 
 // From src/Resources/0x004EC900_M2DA_Reset.cpp
+// Folded with ObjectNodeMesh::slot08 at 0x0055B450 (a byte member returned as it is).
+bool M2DA::IsLoaded()
+{
+    return isLoaded;
+}
+
 // FUNCTION: 0x004EC900
 bool M2DA::Reset()
 {

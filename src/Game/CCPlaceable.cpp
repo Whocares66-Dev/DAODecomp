@@ -2002,6 +2002,12 @@ bool CCPlaceable::IsUsableNow()
     return (stateAnimationPlaying == 0) & interactive;
 }
 
+// ItemPossessor's slot 5: the body the exe shares at 0x007EBCF0 (Store's).
+unsigned int CCPlaceable::GetOwnerId()
+{
+    return CGameObject_data.Get();
+}
+
 // FUNCTION: 0x007510D0
 ItemLocation *CCPlaceable::GetItemLocation()
 {

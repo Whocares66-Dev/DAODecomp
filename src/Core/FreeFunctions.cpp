@@ -72,7 +72,8 @@ bool WideEqualNoCase(const wchar_t *a, const wchar_t *b, unsigned count)
 }
 
 // From src/Core/0x004CA9A0_Crc32Wide.cpp
-unsigned int g_crc32Table[256] = {
+extern const unsigned int g_crc32Table[256];
+const unsigned int g_crc32Table[256] = {
     0,          0x77073096, 0xee0e612c, 0x990951ba, 0x76dc419,  0x706af48f, 0xe963a535, 0x9e6495a3, 0xedb8832,
     0x79dcb8a4, 0xe0d5e91e, 0x97d2d988, 0x9b64c2b,  0x7eb17cbd, 0xe7b82d07, 0x90bf1d91, 0x1db71064, 0x6ab020f2,
     0xf3b97148, 0x84be41de, 0x1adad47d, 0x6ddde4eb, 0xf4d4b551, 0x83d385c7, 0x136c9856, 0x646ba8c0, 0xfd62f97a,

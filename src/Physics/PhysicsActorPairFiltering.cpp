@@ -7,7 +7,7 @@ namespace Physics
 // FUNCTION: 0x00821A40
 void PhysicsActorPairFiltering::onActorPairs(NxActorPairFilter *pairs, NxU32 count)
 {
-    static unsigned short s_collidingGroups[3] = {4, 1, 6};
+    static const unsigned short s_collidingGroups[3] = {4, 1, 6};
     if ((unsigned int)count <= 0)
         return;
     {

@@ -5,6 +5,8 @@
 
 Messages::ClassInfo GUI::PrintToLogWindowMessage::s_classInfo = {-1, 0};
 unsigned int GUI::PrintToLogWindowMessage::GetType::s_guard;
+Messages::ClassInfo GUI::GUIMessage::s_classInfo = {-1, 0};
+unsigned int GUI::GUIMessage::GetType::s_guard;
 
 extern ECBase::ECString g_emptyString;
 
@@ -41,10 +43,9 @@ GUI::PrintToLogWindowMessage::~PrintToLogWindowMessage()
 // FUNCTION: 0x005185F0
 void *GUI::PrintToLogWindowMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::PrintToLogWindowMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::PrintToLogWindowMessage::GetType::s_guard = GUI::PrintToLogWindowMessage::GetType::s_guard | 1;
         if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
         {
             GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;

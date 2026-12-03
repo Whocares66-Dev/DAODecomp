@@ -303,3 +303,5 @@ GraphicsStructures::CSpeedTreeWind::WindInstance::~WindInstance()
 inline GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::~Oscillation()
 {
 }
+
+float GraphicsStructures::CSpeedTreeWind::WindInstance::s_phaseRate = 40.0f;

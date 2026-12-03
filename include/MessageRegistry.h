@@ -1,6 +1,8 @@
 #pragma once
 
 #include <vector>
+#include <deque>
+#include "Messages/PostedMessage.h"
 
 namespace Messages
 {
@@ -33,9 +35,7 @@ class MessageRegistry
 
   public:
     int nextClassId;
-    char pad14[4];
-    Messages::PostedMessage **blocks;
-    unsigned int cap, head, count;
+    std::deque<Messages::PostedMessage> posted; // +0x14: messages queued by Messages::Post, delivered by DeliverPosted
 
     static Row s_defaultRow;
     static RegistryHandler *s_defaultSlot;

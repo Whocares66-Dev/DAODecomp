@@ -720,18 +720,18 @@ WorldMap::WorldMap()
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-void HideGUIScreenMessage::vf1C()
+void HideGUIScreenMessage::vf1C(int, int)
 {
 }
 
-void HideGUIScreenMessage::vf20()
+void HideGUIScreenMessage::vf20(int, int, int, int)
 {
 }
 
-void HideGUIScreenMessage::vf24()
+void HideGUIScreenMessage::vf24(int, int)
 {
 }
 
-void HideGUIScreenMessage::vf28()
+void HideGUIScreenMessage::vf28(int)
 {
 }

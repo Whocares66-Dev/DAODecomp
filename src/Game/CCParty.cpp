@@ -2790,9 +2790,7 @@ Messages::ClassInfo *CCParty::GetClassInfo()
 // FUNCTION: 0x00639DA0
 unsigned int CCParty::GetOwnerId()
 {
-    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification> *)((char *)this - 0x6C))
-        ->Get();
+    return CGameObject_data.Get();
 }
 
 // FUNCTION: 0x00639DB0

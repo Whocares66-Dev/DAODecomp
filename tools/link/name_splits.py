@@ -24,10 +24,21 @@ bindings and the measuring link's bindings for its references, and the annotated
   several addresses a writable variable's name bound to more than one exe address: one variable of ours stands for
                     several of the exe's (a per-unit static in the original, or a template static of the wrong type).
 
-Output: build/link/plain/name_splits.json ({'count', 'by_kind', 'rows'}), written by tools/link/measure_link.py.
-`python tools/link/name_splits.py --check` compares the count with dev/name-splits-baseline.json (exit 1 when it
-grew); `--update` lowers the baseline to the current count (refused when the count grew, unless --force);
-`--tsv FILE` writes the rows as a table.
+Two more checks on the bindings themselves (a reference can be bound to one wrong address without any split):
+
+  unproven_refs     the names our objects reference that no object or library defines (the custom exe resolves them to
+                    exe addresses), bound without proof: by the address library's name only, a parameter-shape guess
+                    or a placeholder name (FUN_/DAT_<address>). Proven = learned from the relocation of a function
+                    daocheck matched, in any object.
+  type_mismatches   bindings wrong by construction: a function name bound to data, a data name bound to code, or a
+                    function whose declaration pops another number of argument bytes than the exe function's `ret N`
+                    (stdcall @N, __thiscall/__stdcall parameter bytes, cdecl 0; unknown when a class is passed by value).
+
+Output: build/link/plain/name_splits.json ({'count', 'by_kind', 'rows', 'unproven_refs', 'type_mismatches'}), written
+by tools/link/measure_link.py. `python tools/link/name_splits.py --check` compares the three counts with
+dev/name-splits-baseline.json (exit 1 when one grew); `--update` lowers the baseline to the current counts (refused
+when one grew, unless --force); `--tsv FILE` writes the splits to FILE, the unproven references to <stem>.unproven.tsv
+and the type mismatches to <stem>.types.tsv.
 """
 import argparse
 import json
@@ -255,8 +266,8 @@ def summarize(rows):
 
 
 def analyze(srcs, defined_by_src, refs_by_src, learned, binds, annotated, libsyms, section_of, objdir):
-    """The rows for one set of plain objects (objdir/<src>.obj): defined_by_src / refs_by_src are each object's
-    external definitions and references, learned / binds / annotated as in collect()."""
+    """(rows, uses, defined) for one set of plain objects (objdir/<src>.obj): defined_by_src / refs_by_src are each
+    object's external definitions and references, learned / binds / annotated as in collect()."""
     external = {s: defined_by_src[s] | refs_by_src[s] for s in srcs}
     uses = collect(learned, binds, annotated, external)
     defining = defaultdict(list)
@@ -269,69 +280,343 @@ def analyze(srcs, defined_by_src, refs_by_src, learned, binds, annotated, libsym
         for n in names:
             addresses[n].add(addr)
     defined = set(defining) | libsyms
-    return check(uses, defined, section_of, Bodies(objdir, defining, bindings, addresses))
+    return check(uses, defined, section_of, Bodies(objdir, defining, bindings, addresses)), uses, defined
+
+
+# How the measuring link bound a reference (measure_link.prepare's bind_sources): 'learned' is proven by the
+# relocation of a function daocheck matched; the alias table's kinds are not.
+HOW = {'alias: library name': 'address-library name only', 'alias: overload by parameters': 'guessed by shape (parameters)',
+       'alias: placeholder': 'placeholder name (FUN_/DAT_<address>)'}
+
+
+def unproven(bind_sources, binds, defined):
+    """The references to names no object or library defines (the custom exe resolves them to exe addresses), by how
+    they were bound. A name is proven when any object's matched code proves it. Rows only for the unproven ones."""
+    how, where = defaultdict(set), defaultdict(lambda: defaultdict(set))
+    for src, b in binds.items():
+        for n, addr in b.items():
+            if n in defined:
+                continue
+            h = bind_sources.get(src, {}).get(n, 'learned')
+            how[n].add(h)
+            where[n][int(addr, 16)].add(src)
+    counts, rows = Counter(), []
+    unbound = {n for b in bind_sources.values() for n, h in b.items() if h == 'unbound' and n not in defined}
+    if unbound:
+        counts['unbound (no address; not counted)'] = len(unbound - set(how))
+    for n in sorted(how):
+        h = 'proven' if 'learned' in how[n] else HOW.get(min(how[n]), min(how[n]))
+        counts[h] += 1
+        if h != 'proven':
+            rows.append(dict(name=n, how=h, address=' '.join('0x%08X' % a for a in sorted(where[n])),
+                             exe_name=' | '.join((daodb.table().get(a) or {}).get('name') or '' for a in sorted(where[n])),
+                             files=sorted(set().union(*where[n].values()))))
+    return dict(count=len(rows), by_how=dict(sorted(counts.items())), rows=rows)
+
+
+DATA_CODES = ('_7', '_8', '_R', '_C', '_B')  # ??_7 vftable, ??_8 vbtable, ??_R RTTI, ??_C string, ??_B guard
+
+
+def symbol_kind(sym):
+    """'code', 'data' or None (a C name without decoration: either), read off the decoration."""
+    if sym.startswith('__imp_'):
+        return 'data'  # an import address table entry
+    if re.match(r'\?[^?@]+@\?[0-9A-P]+\?\?', sym):
+        return 'data'  # a function's local static: ?name@?1??function...@4<type>
+    if sym.startswith('?'):
+        if sym.startswith('??'):
+            return 'data' if sym[2:4] in DATA_CODES else 'code'
+        try:
+            _, i = daodb._names(sym, 1, [])
+        except (ValueError, IndexError):
+            return None
+        c = sym[i:i + 1]
+        return 'data' if c.isdigit() else 'code' if c.isalpha() or c == '$' else None
+    if re.fullmatch(r'[_@][^@]+@\d+', sym):
+        return 'code'
+    return None
+
+
+def _split_params(text):
+    out, depth, cur = [], 0, ''
+    for ch in text:
+        if ch in '<(':
+            depth += 1
+        elif ch in '>)':
+            depth -= 1
+        if ch == ',' and depth == 0:
+            out.append(cur.strip())
+            cur = ''
+        else:
+            cur += ch
+    if cur.strip():
+        out.append(cur.strip())
+    return out
+
+
+SCALAR4 = {'char', 'short', 'int', 'long', 'bool', 'float', 'wchar_t', '__wchar_t', 'short int', 'long int'}
+SCALAR8 = {'double', '__int64', 'long double'}
+
+
+def _param_bytes(p):
+    t = p
+    while re.search(r'<[^<>]*>', t):
+        t = re.sub(r'<[^<>]*>', '', t)  # template arguments say nothing of the parameter's own size
+    t = re.sub(r'\b(?:const|volatile|signed|unsigned)\b', '', t).strip()
+    if '::*' in t:
+        return None  # a member pointer: 4, 8 or 12 bytes by the class's inheritance
+    if t.endswith(('*', '&')) or re.search(r'\*\s*\)\s*\(', t) or re.search(r'\*\s*(?:__ptr64)?$', t):
+        return 4
+    if t.startswith('enum '):
+        return 4
+    t = ' '.join(t.split())
+    if t in SCALAR4 or t == '':  # '' : plain 'unsigned'
+        return 4
+    if t in SCALAR8:
+        return 8
+    return None  # a class, struct or union by value: its size is not known here
+
+
+CONV = {'A': 'cdecl', 'E': 'thiscall', 'G': 'stdcall', 'I': 'fastcall'}
+
+
+def decoration(sym):
+    """(function kind, convention) read off a C++ decorated function name: kind 'member', 'static' or 'free'; None
+    for what is not read here (a function template ??$, a thunk with an adjustor, data)."""
+    if not sym.startswith('?') or sym.startswith('??$'):
+        return None
+    i = 1
+    if sym.startswith('??'):
+        i = 4 if sym[2] == '_' else 3
+    try:
+        _, i = daodb._names(sym, i, [])
+    except (ValueError, IndexError):
+        return None
+    c = sym[i:i + 1]
+    if c in ('Y', 'Z'):
+        kind, at = 'free', i + 1
+    elif c in ('C', 'D', 'K', 'L', 'S', 'T'):
+        kind, at = 'static', i + 1
+    elif c in ('A', 'B', 'E', 'F', 'I', 'J', 'M', 'N', 'Q', 'R', 'U', 'V'):
+        kind, at = 'member', i + 2  # after the this qualifier (A, B, ...)
+    else:
+        return None
+    conv = CONV.get(sym[at:at + 1])
+    return (kind, conv) if conv else None
+
+
+def expected_ret(sym, vbase_classes=frozenset()):
+    """The `ret N` the callee of this declaration ends with: (set of acceptable N, convention), or None when unknown
+    (a by-value class parameter, a member pointer, a function returning a function pointer, fastcall, or not code).
+    vbase_classes: classes with virtual bases (a vbtable ??_8 of theirs exists), whose constructors take a hidden
+    most-derived flag."""
+    m = re.fullmatch(r'_[^@?]+@(\d+)', sym)
+    if m:
+        return {int(m.group(1))}, 'stdcall'
+    dec = decoration(sym)
+    if dec is None or dec[1] == 'fastcall':
+        return None
+    kind, conv = dec
+    import linklib as L
+    full = L.undecorate(sym, 0)
+    if not full:
+        return None
+    tail = re.sub(r'(?:\s*(?:const|volatile|throw\([^()]*\)))+\s*$', '', full)
+    if not tail.endswith(')') or re.search(r'\)\s*\([^()]*\)$', tail):
+        return None  # no parameter list read, or a function returning a function pointer
+    depth = 0
+    for i in range(len(tail) - 1, -1, -1):
+        if tail[i] == ')':
+            depth += 1
+        elif tail[i] == '(':
+            depth -= 1
+            if depth == 0:
+                break
+    else:
+        return None
+    params = _split_params(tail[i + 1:-1])
+    if '...' in params:
+        return {0}, 'cdecl (varargs)'
+    if conv == 'cdecl':
+        return {0}, 'cdecl'
+    params = [] if params in ([], ['void']) else params
+    sizes = [_param_bytes(x) for x in params]
+    if None in sizes:
+        return None
+    n = sum(sizes)
+    if conv == 'thiscall' and kind != 'member':
+        n -= sizes[0] if sizes else 0  # a free or static function declared __thiscall: its first argument is in ecx
+    elif conv == 'stdcall' and kind == 'member':
+        n += 4  # this, pushed
+    out = {n}
+    head = re.sub(r'^(?:(?:public|protected|private):\s*)?(?:(?:static|virtual)\s+)*', '', full[:i]).strip()
+    conv_at = head.find('__' + conv)
+    ret_type = head[:conv_at].strip() if conv_at >= 0 else ''
+    if (re.match(r'(?:class|struct|union)\s', ret_type) and not ret_type.endswith(('*', '&'))) or \
+            re.search(r'::operator (?:class|struct|union) [^*&]*$', head):
+        out.add(n + 4)  # a class returned by value may come through a hidden pointer argument
+    if sym.startswith('??0'):
+        cls = daodb.strip_templates(head[conv_at + len(conv) + 2:].strip() if conv_at >= 0 else '').rsplit('::', 1)[0]
+        if cls in vbase_classes:
+            out.add(n + 4)  # the hidden most-derived flag of a class with virtual bases
+    return out, conv
+
+
+_RET = re.compile(r'^\s*[0-9a-fA-F]+:\s+RET(?:N)?(?:\s+(0x[0-9a-fA-F]+|\d+))?\s*$', re.M)
+
+
+def exe_rets(addr):
+    """The set of N in the exe function's `ret N` instructions (0 for a bare ret), or None (no facts, no ret)."""
+    f = daodb.facts(addr)
+    if not f or not f.get('disassembly'):
+        return None
+    rets = {int(m.group(1), 0) if m.group(1) else 0 for m in _RET.finditer(f['disassembly'])}
+    return rets or None
+
+
+def vbase_classes(names):
+    """The classes (templates: without arguments) with a vbtable (??_8) among names: their constructors take the
+    hidden most-derived flag."""
+    import linklib as L
+    out = set()
+    for n in names:
+        if n.startswith('??_8'):
+            u = L.undecorate(n, 0) or ''
+            m = re.match(r"(?:const\s+)?(.*)::`vbtable'", u)
+            if m:
+                out.add(daodb.strip_templates(m.group(1).strip()))  # every instance of a template alike
+    return out
+
+
+def type_mismatches(uses, section_of):
+    """Bindings wrong by construction: a function name bound to data, a data name bound to code, or a function whose
+    declaration pops another number of argument bytes than the exe's function at the address (`ret N`)."""
+    rows, counts = [], Counter()
+    vb = vbase_classes({n for names in uses.values() for n in names})
+    for addr in sorted(uses):
+        sec = section_of(addr)
+        for n, files in sorted(uses[addr].items()):
+            if POOLED.match(n) or EH.match(n):
+                continue
+            kind = symbol_kind(n)
+            why = None
+            if kind == 'code' and sec != '.text':
+                why = 'function name bound to data (%s)' % sec
+            elif kind == 'data' and sec == '.text':
+                why = 'data name bound to code'
+            elif kind == 'code':
+                exp = expected_ret(n, vb)
+                rets = exp and exe_rets(addr)
+                if rets and len(rets) == 1 and not rets & exp[0]:
+                    why = '%s declaration pops %s bytes, the exe function ret %d' % (
+                        exp[1], '/'.join(str(x) for x in sorted(exp[0])), next(iter(rets)))
+            if why:
+                counts[why.split(' (')[0] if 'bound' in why else 'argument bytes differ (ret N)'] += 1
+                rows.append(dict(address='0x%08X' % addr, name=n, why=why,
+                                 exe_name=(daodb.table().get(addr) or {}).get('name') or '', files=sorted(files)))
+    return dict(count=len(rows), by_kind=dict(sorted(counts.items())), rows=rows)
 
 
 def run(ctx, section_of, outdir, partial=False):
-    """The measuring link's check (tools/link/measure_link.py prepare's ctx). Writes outdir/name_splits.json; returns
-    the summary."""
+    """The measuring link's checks (tools/link/measure_link.py prepare's ctx). Writes outdir/name_splits.json; returns
+    it."""
     syms, srcs = ctx['syms'], ctx['srcs']
-    rows = analyze(srcs, {s: syms[s].defined for s in srcs}, {s: syms[s].refs for s in srcs}, ctx['learned'],
-                   ctx['binds_by_src'], ctx['annotated_by_src'], ctx['libsyms'], section_of, ctx['objdir'])
+    rows, uses, defined = analyze(srcs, {s: syms[s].defined for s in srcs}, {s: syms[s].refs for s in srcs},
+                                  ctx['learned'], ctx['binds_by_src'], ctx['annotated_by_src'], ctx['libsyms'],
+                                  section_of, ctx['objdir'])
     out = summarize(rows)
     out['partial'] = partial
     out['rows'] = rows
+    out['unproven_refs'] = unproven(ctx.get('bind_sources', {}), ctx['binds_by_src'], defined)
+    out['type_mismatches'] = type_mismatches(uses, section_of)
     (outdir / 'name_splits.json').write_text(json.dumps(out, indent=0), encoding='utf-8')
     return out
 
 
-def write_tsv(rows, path):
+def line(cur):
+    """The summary line's counts."""
+    return 'name_splits %d, unproven_refs %d, type_mismatches %d' % (
+        cur['count'], cur['unproven_refs']['count'], cur['type_mismatches']['count'])
+
+
+def write_tsv(cur, path):
+    """The splits to path; the unproven references and the type mismatches beside it (<stem>.unproven.tsv,
+    <stem>.types.tsv)."""
+    path = Path(path)
     with open(path, 'w', encoding='utf-8', newline='') as f:
         f.write('address\tkind\tproblem\texe_name\tname\tdefined\tfiles\n')
-        for r in rows:
+        for r in cur['rows']:
             for n, files in r['names'].items():
                 f.write('%s\t%s\t%s\t%s\t%s\t%s\t%s\n' % (
                     r['address'], r['kind'], '; '.join(r['problems']), r['exe_name'], n,
                     'yes' if n in r['defined'] else 'no', ' '.join(files)))
+    with open(path.with_suffix('.unproven.tsv'), 'w', encoding='utf-8', newline='') as f:
+        f.write('name\thow\taddress\texe_name\tfiles\n')
+        for r in cur['unproven_refs']['rows']:
+            f.write('%s\t%s\t%s\t%s\t%s\n' % (r['name'], r['how'], r['address'], r['exe_name'], ' '.join(r['files'])))
+    with open(path.with_suffix('.types.tsv'), 'w', encoding='utf-8', newline='') as f:
+        f.write('address\tname\twhy\texe_name\tfiles\n')
+        for r in cur['type_mismatches']['rows']:
+            f.write('%s\t%s\t%s\t%s\t%s\n' % (r['address'], r['name'], r['why'], r['exe_name'], ' '.join(r['files'])))
+
+
+METRICS = (('name splits', lambda c: c['count'], 'count'),
+           ('unproven refs', lambda c: c['unproven_refs']['count'], 'unproven_refs'),
+           ('type mismatches', lambda c: c['type_mismatches']['count'], 'type_mismatches'))
 
 
 def gate(path=OUTPUT):
-    """(ok, message): the current count against the committed baseline. ok None when there is no current count."""
+    """(ok, message): the current counts against the committed baseline (each may only go down). ok None when there is
+    no current count."""
     if not path.exists():
         return None, 'no %s: run tools/link/measure_link.py plain' % path.relative_to(ROOT)
     cur = json.loads(path.read_text(encoding='utf-8'))
     if cur.get('partial'):
         return None, 'name_splits.json is from a partial link (--only)'
-    base = json.loads(BASELINE.read_text(encoding='utf-8'))['count'] if BASELINE.exists() else None
-    if base is None:
+    if 'unproven_refs' not in cur:
+        return None, 'name_splits.json predates the binding checks: run tools/link/measure_link.py plain'
+    if not BASELINE.exists():
         return False, 'no baseline %s' % BASELINE.relative_to(ROOT)
-    if cur['count'] > base:
-        return False, 'name splits %d > baseline %d (build/link/plain/name_splits.json lists them)' % (cur['count'], base)
-    return True, 'name splits %d (baseline %d)' % (cur['count'], base)
+    base = json.loads(BASELINE.read_text(encoding='utf-8'))
+    worse, parts = [], []
+    for label, get, key in METRICS:
+        b = base.get(key)
+        parts.append('%s %d (baseline %s)' % (label, get(cur), b))
+        if b is None or get(cur) > b:
+            worse.append(label)
+    msg = ', '.join(parts)
+    if worse:
+        return False, msg + ': grew: %s (build/link/plain/name_splits.json lists them)' % ', '.join(worse)
+    return True, msg
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--check', action='store_true', help='compare with the baseline; exit 1 when the count grew')
-    ap.add_argument('--update', action='store_true', help='set the baseline to the current count')
-    ap.add_argument('--force', action='store_true', help='with --update: also when the count grew')
-    ap.add_argument('--tsv', help='write the rows to this file')
+    ap.add_argument('--check', action='store_true', help='compare with the baseline; exit 1 when a count grew')
+    ap.add_argument('--update', action='store_true', help='set the baseline to the current counts')
+    ap.add_argument('--force', action='store_true', help='with --update: also when a count grew')
+    ap.add_argument('--tsv', help='write the splits to this file (and <stem>.unproven.tsv, <stem>.types.tsv)')
     a = ap.parse_args()
     if not OUTPUT.exists():
         raise SystemExit('no %s: run tools/link/measure_link.py plain' % OUTPUT)
     cur = json.loads(OUTPUT.read_text(encoding='utf-8'))
-    print('name_splits %d %s' % (cur['count'], json.dumps(cur['by_kind'])))
+    print(line(cur))
+    print('  splits %s' % json.dumps(cur['by_kind']))
+    print('  unproven %s' % json.dumps(cur['unproven_refs']['by_how']))
+    print('  types %s' % json.dumps(cur['type_mismatches']['by_kind']))
     if a.tsv:
-        write_tsv(cur['rows'], a.tsv)
+        write_tsv(cur, a.tsv)
     ok, msg = gate()
     if a.update:
         if cur.get('partial'):
             raise SystemExit('refused: a partial link (--only)')
         if ok is False and BASELINE.exists() and not a.force:
             raise SystemExit('refused: %s' % msg)
-        BASELINE.write_text(json.dumps(dict(count=cur['count'], by_kind=cur['by_kind']), indent=1) + '\n',
-                            encoding='utf-8')
-        print('baseline %d written' % cur['count'])
+        BASELINE.write_text(json.dumps(dict(
+            count=cur['count'], by_kind=cur['by_kind'], unproven_refs=cur['unproven_refs']['count'],
+            unproven_by_how=cur['unproven_refs']['by_how'], type_mismatches=cur['type_mismatches']['count'],
+            type_mismatches_by_kind=cur['type_mismatches']['by_kind']), indent=1) + '\n', encoding='utf-8')
+        print('baseline written: %s' % line(cur))
         return
     if a.check:
         print(msg)

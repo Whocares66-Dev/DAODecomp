@@ -5,7 +5,7 @@
 
 namespace Console
 {
-extern float s_lineFadeSeconds;
+extern const float s_lineFadeSeconds;
 
 class ConsoleString
 {
