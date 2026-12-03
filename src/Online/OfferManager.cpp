@@ -677,7 +677,7 @@ void OfferManager::ParseEntitlementListResponse(const ECBase::ECString *xmlText)
     ECString list;
     unk94 = 404;
     TiXmlDocument doc("EntitlementListResponse");
-    doc.Parse(xmlText->ToNarrow().c_str(), 0, 0);
+    doc.Parse(xmlText->ToNarrow().c_str(), 0, TIXML_ENCODING_UNKNOWN);
     TiXmlElement *root = doc.FirstChildElement();
     if (!root)
     {
@@ -1156,7 +1156,7 @@ bool OfferManager::LoadOffers()
     FILE *fp = _wfopen(path.c_str(), L"rb");
     if (fp != 0)
     {
-        loaded = doc.LoadFile(fp, 0);
+        loaded = doc.LoadFile(fp, TIXML_ENCODING_UNKNOWN);
         fclose(fp);
     }
 
@@ -1293,7 +1293,7 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
     unsigned int dialog = 0x615c8;
     {
         TiXmlDocument doc("PurchaseResponse");
-        doc.Parse(response->ToNarrow().c_str(), 0, 0);
+        doc.Parse(response->ToNarrow().c_str(), 0, TIXML_ENCODING_UNKNOWN);
         TiXmlNode *err = doc.FirstChild("error");
         if (err && err->vf14())
         {
@@ -1390,7 +1390,7 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
 void OfferManager::HandleWalletResponse(ECBase::ECString *responseText)
 {
     TiXmlDocument doc("WalletResponse");
-    doc.Parse(responseText->ToNarrow().c_str(), 0, 0);
+    doc.Parse(responseText->ToNarrow().c_str(), 0, TIXML_ENCODING_UNKNOWN);
     TiXmlNode *node = doc.FirstChild("balance");
     int value = -1;
     if (node != 0 && node->vf14() != 0 && node->vf14()->GetText() != 0)

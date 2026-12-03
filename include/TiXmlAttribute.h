@@ -18,7 +18,7 @@ class TiXmlAttribute : public TiXmlBase
     virtual ~TiXmlAttribute();                           // slot 0, body 0x004B5A20
     virtual void Print(FILE *file, int depth) const;     // slot 1, 0x004B6AF0
     virtual const char *Parse(const char *p, TiXmlParsingData *data,
-                              int encoding); // slot 2, 0x004B8430
+                              TiXmlEncoding encoding); // slot 2, 0x004B8430
 
     void Print(FILE *file, int depth,
                TiXmlString *str) const; // 0x004B64F0 (the body behind slot 1)

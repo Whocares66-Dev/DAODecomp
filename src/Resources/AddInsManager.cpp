@@ -565,8 +565,7 @@ bool AddInsManager::CreateDefaultAddInsXml()
         ECFileAccess::Aliases::Get()->Find(static_cast<const ECBase::ECString &>(L"OPTIONS")) + L"AddIns.xml";
     TiXmlDocument doc(path.ToNarrow().c_str());
     doc.Parse("<?xml version=\"1.0\" encoding=\"utf-8\" ?>\n<!--   AddIn "
-              "information -->\n<AddInsList>\n</AddInsList>",
-              0, 0);
+              "information -->\n<AddInsList>\n</AddInsList>", 0, TIXML_ENCODING_UNKNOWN);
     FILE *fp = _wfopen(path.c_str(), L"wb");
     if (!fp || !doc.SaveFile(fp))
     {
@@ -1402,7 +1401,7 @@ bool AddInsManager::SaveAddInsXml()
     FILE *file = _wfopen(path.c_str(), L"rb");
     if (file)
     {
-        result = doc.LoadFile(file, 0);
+        result = doc.LoadFile(file, TIXML_ENCODING_UNKNOWN);
         fclose(file);
         if (result)
         {

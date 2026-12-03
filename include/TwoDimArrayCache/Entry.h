@@ -13,7 +13,7 @@ class TwoDimArrayCache::Entry
     }
     virtual void Load() = 0;
     union {
-        unsigned int key;
+        int key;
         int pad4;
     };
     union {

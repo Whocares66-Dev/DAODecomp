@@ -766,10 +766,10 @@ bool GameModeController::TakeRequest(GameModeRequest *out, bool *taken, bool *fr
         while (currentModeObject == 0 || (*(GameMode *volatile *)&currentModeObject)->IsBaseMode() ||
                (*(GameMode *volatile *)&currentModeObject)->IsFinished() ||
                ((unsigned char)(*(GameMode *volatile *)&currentModeObject)->IsInterruptible() &&
-                !reinterpret_cast<Stub *>(&requestQueue)->VectorEmpty_Shift4()))
+                !static_cast<RequestArray &>(requestQueue).IsEmpty()))
         {
             RequestArray *queue = static_cast<RequestArray *>(&requestQueue);
-            bool empty = reinterpret_cast<Stub *>(queue)->VectorEmpty_Shift4();
+            bool empty = queue->IsEmpty();
             *fromQueue = !empty;
             if (*fromQueue)
             {
@@ -1163,7 +1163,7 @@ void GameModeController::SwitchMode()
     {
         previousMode = ModeNumberOf(currentModeObject);
         currentModeObject->Leave(iVar13);
-        if (!b && !reinterpret_cast<Stub *>(&requestQueue)->VectorEmpty_Shift4())
+        if (!b && !static_cast<RequestArray &>(requestQueue).IsEmpty())
         {
             unsigned int nextStorage[sizeof(GameModeRequest) / sizeof(unsigned int)];
             GameModeRequest &req2 = *new (nextStorage) GameModeRequest;

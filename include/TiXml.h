@@ -1,5 +1,6 @@
 #pragma once
 #include "NXU/TiXmlAttributeSet.h"
+#include "TiXmlParsingData.h"
 
 // The game's own TinyXML (global namespace, 0x004B50F0..0x004B8800), a second
 // copy of the library beside PhysX's NXU one (0x008D5xxx). Only what the engine
@@ -15,8 +16,8 @@ class TiXmlNode
   public:
     virtual ~TiXmlNode();
     virtual void Print(); // slot 1 (exe library name)
-    virtual const char *Parse(const char *text, void *prevData,
-                              int encoding); // slot 2 (exe library name)
+    virtual const char *Parse(const char *text, TiXmlParsingData *prevData,
+                              TiXmlEncoding encoding); // slot 2 (exe library name)
     virtual void vf0C();
     virtual void vf10();
     virtual TiXmlElement *vf14(); // slot 5 (0x14): the element cast SaveAddInsXml 0x005FA090 calls on a non-const node
