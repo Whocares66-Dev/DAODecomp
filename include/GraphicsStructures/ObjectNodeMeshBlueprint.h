@@ -37,9 +37,19 @@ class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
                             char apply);                                 // 0x0057D940
     virtual void CollectMaterialNames(std::vector<std::wstring> *names); // 0x0057CF30
     virtual unsigned char GetUseVariationTint();                         // 0x0057CF00
-    virtual ObjectNodeMeshBlueprint *vf68() { return this; }              // slot 26, folded Stub::ReturnThis 0x0079AF30
-    virtual ObjectNodeBlueprint *GetMeshBlueprint() { return this; }      // slot 27, folded Stub::ReturnThis 0x0079AF30
     virtual void CollectResourceFootprint(void *collector);              // 0x0057CC70
+    virtual bool IsMesh() // slot 12: the exe's folded return true (0x004137C0)
+    {
+        return true;
+    }
+    virtual ObjectNodeMeshBlueprint *vf68() // slot 26: the exe's folded return this (0x0079AF30)
+    {
+        return this;
+    }
+    virtual ObjectNodeBlueprint *GetMeshBlueprint() // slot 27: the exe's folded return this (0x0079AF30)
+    {
+        return this;
+    }
 
     virtual unsigned char GetByte_0x1A4(); // 0x0057CED0, vftable +0xA4
     virtual unsigned char GetByte_0x1A8(); // 0x0057CEE0, vftable +0xA8

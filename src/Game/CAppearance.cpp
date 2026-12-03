@@ -604,14 +604,17 @@ unsigned char CAppearance::SlotOfInventorySlot(unsigned int inventorySlot)
 }
 
 // From src/Game/0x00748120_CAppearance_EquipmentPartName.cpp
+// Built at startup (0x00AD1FF0).
+static ECBase::ECString s_equipmentPartNames[7] = {L"<chest>",          L"GlovesM1", L"BootsM1", L"<main_weapon>",
+                                                   L"<offhand_weapon>", L"HelmetM1", L"CloakM1"};
+
 // FUNCTION: 0x00748120
 void CAppearance::EquipmentPartName(ECBase::ECString *out, unsigned char part)
 {
-    static unsigned char s_equipmentPartNames[7 * sizeof(ECBase::ECString)];
     if (part < 7)
     {
         ECBase::ECString &(ECBase::ECString::*assign)(const ECBase::ECString &) = &ECBase::ECString::operator=;
-        (out->*assign)(reinterpret_cast<ECBase::ECString *>(s_equipmentPartNames)[part]);
+        (out->*assign)(s_equipmentPartNames[part]);
         return;
     }
     reinterpret_cast<ECBase::ECString *>(out)->Assign("");

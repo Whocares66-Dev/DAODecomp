@@ -1221,5 +1221,25 @@ void *Physics::PhysicsActor::GetUnk1C()
     return node;
 }
 
+void Physics::PhysicsActor::SetUnk1C(void *value)
+{
+    node = static_cast<ISimulatableNode *>(value);
+}
+
+int Physics::PhysicsActor::GetUnk48()
+{
+    return unk48;
+}
+
+int Physics::PhysicsActor::Slot32()
+{
+    return unk44;
+}
+
+ECBase::ECString *Physics::PhysicsActor::GetName()
+{
+    return &name;
+}
+
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"

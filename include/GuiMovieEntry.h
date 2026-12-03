@@ -18,6 +18,5 @@ class GuiMovieEntry
     int unk4;                                      // +0x04
     Multithreading::SynchSafePointer<int> safePtr; // +0x08
     bool dirty;                                    // +0x10
-    char pad11[3];
 };
 

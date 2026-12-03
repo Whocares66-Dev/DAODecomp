@@ -625,3 +625,46 @@ void Physics::PhysicsParticleActor::SetOwner(void *value)
 {
     owner = value;
 }
+
+// Stub virtuals the exe shares with identical code (folded by the linker): 0x0053CC40 the dword at +0xC, 0x004137C0
+// `return true`, 0x004137B0 `return 0`, 0x00455850 and 0x005BDCF0 the empty bodies, 0x0041F050 the dword at +0x10.
+int Physics::PhysicsParticleActor::GetMode()
+{
+    return mode;
+}
+
+bool Physics::PhysicsParticleActor::ReturnsTrue()
+{
+    return true;
+}
+
+int Physics::PhysicsParticleActor::Slot18()
+{
+    return 0;
+}
+
+void Physics::PhysicsParticleActor::Slot19(void *)
+{
+}
+
+int Physics::PhysicsParticleActor::Slot20()
+{
+    return 0;
+}
+
+int Physics::PhysicsParticleActor::GetUnk10()
+{
+    return unk10;
+}
+
+void Physics::PhysicsParticleActor::Slot29()
+{
+}
+
+void Physics::PhysicsParticleActor::Slot30()
+{
+}
+
+void Physics::PhysicsParticleActor::Slot32(void *)
+{
+}

@@ -583,6 +583,15 @@ void GFxEditTextCharacter::TextDocumentListener::View_OnMaxScrollChanged(GFxText
     FUN_00927F90(view);
 }
 
+// The editor changed the text: the owner notifies its listeners (onChanged).
+// FUNCTION: 0x00928200
+void GFxEditTextCharacter::TextDocumentListener::Editor_OnChanged(GFxTextEditorKit &)
+{
+    GFxEditTextCharacter *owner = reinterpret_cast<GFxEditTextCharacter *>(
+        reinterpret_cast<char *>(this) - offsetof(GFxEditTextCharacter, TextDocListener));
+    owner->NotifyChanged();
+}
+
 // FUNCTION: 0x00928AA0
 void GFxEditTextCharacter::ClearIdImageDescAssoc()
 {

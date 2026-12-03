@@ -178,7 +178,8 @@ struct VertexElemEntry
 } // namespace GraphicsStructures
 
 // 0x0087EBD0 is folded with std::vector<ECInput::Event>::push_back (annotated in RawInputWin32.cpp)
-template <> void std::vector<GraphicsStructures::VertexElemEntry>::push_back(const GraphicsStructures::VertexElemEntry &_Val)
+template <>
+void std::vector<GraphicsStructures::VertexElemEntry>::push_back(const GraphicsStructures::VertexElemEntry &_Val)
 {
     if (size() < capacity())
     {
@@ -365,4 +366,9 @@ GraphicsStructures::SelectionBox::SelectionBox(unsigned char r, unsigned char g,
         i = i - 1;
     } while (i != 0);
     this->CreateGraphics();
+}
+
+// Slot 2: the exe shares this empty body with the other no-argument no-ops (0x005BDCF0).
+void GraphicsStructures::SelectionBox::Restore()
+{
 }

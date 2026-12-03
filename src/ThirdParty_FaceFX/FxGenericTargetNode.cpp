@@ -71,5 +71,12 @@ void FxGenericTargetNode::vf04()
     type->GetCurrentVersion();
 }
 
+// Slot 5: the exe shares this body with identical code (0x00A15420, FxCombinerNode::vfunction6).
+void FxGenericTargetNode::vfunction6(FxFaceGraphNode *dst)
+{
+    if (dst)
+        FxFaceGraphNode::vfunction6(dst);
+}
+
 } // namespace Face
 } // namespace OC3Ent

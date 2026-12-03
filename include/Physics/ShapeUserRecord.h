@@ -20,7 +20,6 @@ class ShapeUserRecord
     PhysicsActor *owner;             // +0x0
     float volume;                    // +0x4
     unsigned char allowEmitterSpawn; // +0x8 (SetShapeAllowEmitterSpawn stores the byte as passed)
-    char pad_0009[0x3];              // +0x9 to the end, nothing proves a field
 };
 } // namespace Physics
 typedef char Physics__ShapeUserRecord_off_owner[offsetof(Physics::ShapeUserRecord, owner) == 0x0 ? 1 : -1];

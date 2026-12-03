@@ -181,6 +181,22 @@ void FxLinkFn::vf04()
     type->GetCurrentVersion();
 }
 
+// Slots 3 to 5: the exe shares these bodies with identical code (0x00455850 the one-argument no-op, 0x004F9390 the
+// address of +8, 0x0086A210 the dword at +0x1C).
+void FxLinkFn::Serialize(FxArchive &)
+{
+}
+
+const FxString &FxLinkFn::vf10() const
+{
+    return unk8;
+}
+
+unsigned int FxLinkFn::vf14()
+{
+    return params.Length();
+}
+
 // FUNCTION: 0x00A10D60
 FxString &FxLinkFn::vf18(unsigned int index)
 {

@@ -239,7 +239,13 @@ writes them there).
   disassembly), as the custom exe binds them (a global of ours, or the exe-filled copy). A global read before the
   initializer that constructs it runs is an error unless the exe runs the two in the same order. An exe table slot that
   runs our initializer, which constructs another global than the exe's initializer does, is an error: the exe's copy is
-  never built (two copies of one global, usually a name or type our declaration gets wrong).
+  never built (two copies of one global, usually a name or type our declaration gets wrong). And for every exe
+  initializer of the form `mov ecx, <global>; call <constructor>`, the object it constructs (address, the
+  constructor's class, its sizeof from the exe's evidence or the class's measured header) against our definition bound
+  to that address: an error when ours starts elsewhere (the address is inside another object of ours), is a
+  function-local static (built on first use; the exe builds it at startup), holds fewer bytes than the class, is
+  aligned less than a class with `__m128` members needs, or is built again by one of our initializers that still runs.
+  `layoutgate.initializer_objects(plan, ctx)` returns these rows for the custom exe's audits (one implementation).
 
 `--check` compares with `dev/layoutgate-baseline.json` and exits 1 when a gate has more errors than the baseline or an
 error the baseline does not list. `--update` writes the baseline (refused while `--check` fails; `--force` overrides).

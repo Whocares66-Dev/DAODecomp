@@ -250,7 +250,7 @@ class GFxSprite : public GFxASCharacter
 
     bool GetMember(GASEnvironment *penv, GASStringContext *psc, const GASString &name, GASValue *pval);
 
-    GFxSprite *FUN_00966BF0(); // 0x00966BF0
+    GFxSprite *FUN_00966BF0();     // 0x00966BF0
     SPInt GetHitAreaIndex() const; // 0x00966C20
     void SetDirtyFlag();
 
@@ -259,7 +259,6 @@ class GFxSprite : public GFxASCharacter
     void SetRendererFloat(Float value);    // 0x00964E30
 
   private:
-
   public:
     enum MouseState
     {
@@ -306,7 +305,8 @@ class GFxSprite : public GFxASCharacter
     {
         return &ASEnvironment;
     }
-    GASObject *GetASObject();
+    GASObject *CreateASObject(); // 0x0096CFA0: the movie clip object, built on first use
+    GASObject *GetASObject();    // slots 53 and 54 hold the one body (0x0096D010)
     GASObject *GetASObject() const;
     GINLINE GASMovieClipObject *GetMovieClipObject()
     {

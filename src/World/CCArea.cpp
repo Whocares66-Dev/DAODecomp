@@ -71,6 +71,7 @@ inline __declspec(noinline) ECBase::ECDynArray<ScriptVariable>::ECDynArray(
 class CCCreature;
 
 #include "CCArea.h"
+#include "AreaEntry.h"
 
 template <>
 __forceinline DefaultHashMap<ECBase::ECString, AreaIdList *>::DefaultHashMap(AreaIdList *value) : PoolStringMap(value)
@@ -1498,10 +1499,12 @@ int CCArea::FindObjectIndexByX(unsigned int *outIndex, float x)
     return 0;
 }
 
+// Built at startup (0x00AD0E70): what FindNearestNamedEntry returns when nothing is near.
+static AreaEntry s_noEntry;
+
 // FUNCTION: 0x0067CDD0
 void *CCArea::FindNearestNamedEntry(void *name, float *position)
 {
-    static char s_noEntry[0x50];
     float bestDist = FLT_MAX;
     int bestIdx = -1;
     unsigned i = 0;
@@ -1537,7 +1540,7 @@ void *CCArea::FindNearestNamedEntry(void *name, float *position)
     {
         return InlineGetOrDefault(stages, bestIdx);
     }
-    return s_noEntry;
+    return &s_noEntry;
 }
 
 // FUNCTION: 0x0067CFA0

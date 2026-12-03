@@ -121,18 +121,6 @@ template void *ECBase::ECDynArray<ECBase::AddInItem>::At(unsigned int n);
 // From src/Core/0x00478240_ECBase_ECDynArray_At.cpp
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase
-{
-struct Achievement
-{
-    int pad[73];
-};
-
-} // namespace ECBase
-
-// FUNCTION: 0x00478240 ECBase::ECDynArray<ECBase::Achievement>::At
-template void *ECBase::ECDynArray<ECBase::Achievement>::At(unsigned int n);
-
 // From src/Core/0x004782A0_ECBase_ECDynArray_At.cpp
 // ECDynArray<AddInRecord>::At, the header's template body instantiated here.
 

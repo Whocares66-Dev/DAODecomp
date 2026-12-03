@@ -28,6 +28,12 @@ from the plan the custom exe links (custom_exe.make_plan, as tools/link/codegate
              relocations, exe-filled code by disassembly); a global read before the initializer that constructs it
              runs is an error unless the exe runs the two in the same order. An exe initializer whose slot now runs
              our code constructing another copy than the exe's is an error too (the exe's copy is never built).
+             And the object each exe initializer constructs (`mov ecx, <global>; call <constructor>`: the address,
+             the constructor's class and its sizeof) against our definition bound to that address
+             (constructed_object, also called by the custom exe's audits through initializer_objects): it starts
+             elsewhere (inside another object of ours), is a function-local static (built on first use, not at
+             startup), has fewer bytes than the class, is aligned less than a class with __m128 members needs, or
+             one of our initializers that still runs builds it again; 'no counterpart' (the exe's copy) is listed.
 
 Outputs build/exe/layoutgate.json and gate_layout.tsv, gate_vftables.tsv, gate_initorder.tsv (one row per finding;
 `--tsv-dir DIR` also writes the three lists there). The plan needs the measurements of `custom_exe.py extract`.
@@ -521,6 +527,24 @@ def _vft_job(args):
     return src, out
 
 
+_CMP = []
+
+
+def same_code(sym, x):
+    """Whether our definition of sym, in the measuring link's image, compares identical with the exe's function at x
+    (linklib.Comparer, the measuring link's own comparison): an unannotated function of ours that code_coverage did
+    not pair with this address (several instances folded to one exe body)."""
+    import daodb
+    import linklib as L
+    if not _CMP:
+        d = L.LINK / 'plain'
+        _CMP.append(L.Comparer(d / 'measure.exe', d / 'measure.map') if (d / 'measure.exe').exists() else None)
+    size = daodb.extent(x)
+    if not _CMP[0] or not size:
+        return False
+    return _CMP[0].compare(sym, x, size)[0] == 'identical'
+
+
 def vftable_gate(plan, ctx, names, jobs, log):
     from coff import Pe
     import daodb
@@ -595,6 +619,9 @@ def vftable_gate(plan, ctx, names, jobs, log):
             if a is None and s and same_name(s, lib):
                 stats['slot ok by name (unbound)'] += 1
                 continue
+            if s and h not in ('bound', 'annotated', 'learned') and same_code(s, x):
+                stats['slot ok (identical code, unpaired)'] += 1
+                continue
             if a is not None:
                 kind = 'wrong target'
                 ours = '%s = 0x%08X %s (%s)' % (qualified(s)[:100], a, names.name_at(a)[:60], h)
@@ -626,7 +653,7 @@ class Reach:
         self.table = daodb.table()
         self.data_starts = sorted(a for a, r in self.table.items() if r['kind'] != 'function')
         self.fn_starts = sorted(a for a, r in self.table.items() if r['kind'] == 'function')
-        self.objs, self.memo = {}, {}
+        self.objs, self.memo, self.starts = {}, {}, {}
         # names exefill adds to our objects for a source piece without an external name (an alias of a section)
         self.alias = {op[1]: (src, op[2], op[3]) for src, ops in plan.ops.items() for op in ops if op[0] == 'alias'}
         self.exe = plan.exe
@@ -645,31 +672,30 @@ class Reach:
                  and not x['name'].startswith(('.', '$'))]
         return named[0] if named else '%s section %d' % node[1:]
 
-    def static_identity(self, src, k, value):
-        """A file-local global of ours: its symbol in its object, or the section when no symbol starts there."""
-        named = [x['name'] for x in self.coff(src).section_symbols(k) if x['value'] == value
-                 and not x['name'].startswith('.')]
-        return '%s:%s' % (src, named[0]) if named else '%s:section %d+0x%x' % (src, k, value)
-
     def is_code_addr(self, a):
         return self.text[0] <= a < self.text[1]
 
     def exe_identity(self, a):
-        """The identity of exe address a (code or writable global; constants are left out)."""
+        """The identity of exe address a (code, or the writable global holding it; constants are left out)."""
         if not self.is_code_addr(a) and self.exe.section_of(a) not in ('.data', '.tls'):
             return (None, None)
         r = self.plan.resolve(a)
         if r[0] == 'bind':
-            name = r[1]
-            hits = self.plan.ext_def.get(name)
-            if name in self.alias:
-                hits = [self.alias[name]]
+            name, d = r[1], r[2]
+            hits = [self.alias[name]] if name in self.alias else self.plan.ext_def.get(name)
             if hits and self.is_code_addr(a):
                 s, k, _v = hits[0]
                 return ('code', ('ours', s, k))
-            if hits and not self.is_code_addr(a) and name in self.alias:
-                return ('data', ('ours', self.static_identity(*hits[0])))
-            return ('data', ('ours', name)) if not self.is_code_addr(a) else ('code', ('name', name))
+            if self.is_code_addr(a):
+                return ('code', ('name', name))
+            piece = self.plan.source.find(a)
+            if piece and piece[2].get('place'):  # where the plan places one of our globals (a static has no name)
+                s, k, v = piece[2]['place']
+                return ('data', ('ours', self.locate(s, k, v + a - piece[0])))
+            if hits:
+                s, k, v = hits[0]
+                return ('data', ('ours', self.locate(s, k, v + d)))
+            return ('data', ('ours', name))
         if r[0] == 'label':
             if self.is_code_addr(a):
                 return ('code', ('exe', a))
@@ -677,10 +703,46 @@ class Reach:
             return ('data', ('exe', self.data_starts[k] if k >= 0 else a))
         return (None, None)
 
+    def where(self, a):
+        """(object, section, offset) holding exe address a among our placed definitions, or None."""
+        r = self.plan.resolve(a)
+        if r[0] != 'bind':
+            return None
+        piece = self.plan.source.find(a)
+        if piece and piece[2].get('place'):
+            s, k, v = piece[2]['place']
+            return (s, k, v + a - piece[0])
+        name = r[1]
+        hits = [self.alias[name]] if name in self.alias else self.plan.ext_def.get(name)
+        if hits:
+            s, k, v = hits[0]
+            return (s, k, v + r[2])
+        return None
+
+    def symbol_size(self, src, k, v):
+        """Bytes from our symbol at offset v of section k to the next symbol there (or the section's end)."""
+        self.locate(src, k, v)
+        st = self.starts[(src, k)]
+        i = bisect.bisect_right(st, v)
+        end = st[i] if i < len(st) else len(self.coff(src).sections[k]['data'])
+        return end - v
+
+    def locate(self, src, k, off):
+        """A global of ours by where it is: (object, section, offset of the symbol holding offset off)."""
+        key = (src, k)
+        if key not in self.starts:
+            self.starts[key] = sorted({x['value'] for x in self.coff(src).section_symbols(k)
+                                       if not x['name'].startswith('.')} | {0})
+        st = self.starts[key]
+        return (src, k, st[max(0, bisect.bisect_right(st, off) - 1)])
+
     def name_identity(self, src, c, j):
         """The identity of symbol j of object src."""
         sym = c.symbols[j]
         n = sym['name']
+        t = self.plan.alternates.get(n, '') if sym['storage'] == 2 else ''
+        if t.startswith('__dao_'):  # exefill redirected our definition: every reference goes to the exe's copy
+            n = t
         if n.startswith('__dao_'):
             return self.exe_identity(int(n[6:], 16))
         k = sym['section']
@@ -690,15 +752,25 @@ class Reach:
                 return ('code', ('ours', src, k))
             if not c.sections[k]['flags'] & SCN_WRITE:
                 return (None, None)
-            return ('data', ('ours', n if sym['storage'] == 2 else self.static_identity(src, k, sym['value'])))
+            return ('data', ('ours', self.locate(src, k, sym['value'])))
         hits = self.plan.ext_def.get(n)
         if hits:
-            s, k2, _v = hits[0]
+            s, k2, v = hits[0]
             flags = self.coff(s).sections[k2]['flags']
             if flags & SCN_CODE:
                 return ('code', ('ours', s, k2))
-            return ('data', ('ours', n)) if flags & SCN_WRITE else (None, None)
-        return (None, None)
+            return ('data', ('ours', self.locate(s, k2, v))) if flags & SCN_WRITE else (None, None)
+        return ('data', ('ours', n)) if not n.startswith('__imp_') else (None, None)
+
+    def global_name(self, loc):
+        """The name of a global of ours given by location (its first symbol there)."""
+        if isinstance(loc, str):
+            return loc, None
+        src, k, v = loc
+        named = [x['name'] for x in self.coff(src).section_symbols(k) if x['value'] == v
+                 and not x['name'].startswith('.')]
+        named.sort(key=lambda n: n.startswith('__dao_'))
+        return (named[0] if named else 'section %d+0x%x' % (k, v)), src
 
     def body(self, node):
         """(calls, globals in order) of one piece of code."""
@@ -822,7 +894,7 @@ def initorder_gate(plan, ctx, names, jobs, log):
                 stats['read before construction, as in the exe'] += 1
                 continue
             stats['read before construction'] += 1
-            rows.append(dict(reader=seq[pos][0], kind='read before construction', glob=fmt_ident(g, names),
+            rows.append(dict(reader=seq[pos][0], kind='read before construction', glob=fmt_ident(g, names, R),
                              constructor=seq[cpos][0], reader_pos=pos, constructor_pos=cpos,
                              exe_order='%s / %s' % (exe_index.get(ra, '-'), exe_index.get(ca, '-')),
                              detail='', error=True))
@@ -835,23 +907,183 @@ def initorder_gate(plan, ctx, names, jobs, log):
         ours_first = R.body(node)[1][:1]
         if exe_first and ours_first and exe_first != ours_first:
             stats['constructs another copy'] += 1
-            rows.append(dict(reader=label, kind='constructs another copy', glob=fmt_ident(ours_first[0], names),
-                             constructor=fmt_ident(exe_first[0], names), reader_pos=pos, constructor_pos='',
+            rows.append(dict(reader=label, kind='constructs another copy', glob=fmt_ident(ours_first[0], names, R),
+                             constructor=fmt_ident(exe_first[0], names, R), reader_pos=pos, constructor_pos='',
                              exe_order=exe_index.get(a, '-'),
                              detail='the exe\'s initializer builds the second; the custom exe never does', error=True))
+    # the object each exe initializer constructs against our definition bound to its address
+    ours_build = {R.body(node)[1][0] for _s, _i, _k, _l, node, _f in our_kept if R.body(node)[1]}
+    for pos in range(n_exe):
+        a = seq[pos][2]
+        for o in constructed_object(R, names, a, ours_build):
+            stats[o['kind']] += 1
+            rows.append(dict(kind='initializer object: ' + o['kind'], reader=seq[pos][0], reader_pos=pos,
+                             glob='0x%08X %s (exe) = %s (ours%s)' % (o['object'], names.name_at(o['object']),
+                                                                    _undecorate(o['ours'] or '-')[:120],
+                                                                    ', ' + o['src'] if o['src'] else ''),
+                             constructor='%s, sizeof %s; ours 0x%X bytes' % (
+                                 o['cls'], '0x%X' % o['sizeof'] if o['sizeof'] else '?', o['extent'] or 0),
+                             constructor_pos='', exe_order=exe_index.get(a, '-'), detail=o['detail'],
+                             error=o['kind'] != 'no counterpart'))
     info = dict(initializers=len(seq), exe_table=n_exe, ours_after=len(our_kept), seconds=round(time.time() - t0),
                 **stats)
     log('[initorder] %s (%d s)' % (dict(stats), time.time() - t0))
     return rows, info
 
 
-def fmt_ident(g, names):
+_CLASS_SIZES = {}
+
+
+def measured_layouts():
+    """{class: VC8 layout} from the layout gate's header cache (build/exe/layoutgate-probes.json)."""
+    if '_full' not in _CLASS_SIZES:
+        full = {}
+        if CACHE.exists():
+            for v in json.loads(CACHE.read_text(encoding='utf-8')).values():
+                for l in v['result'].get('layouts', ()):
+                    full.setdefault(l['name'], l)
+        _CLASS_SIZES['_full'] = full
+    return _CLASS_SIZES['_full']
+
+
+def class_size(cls):
+    """sizeof a class: the exe's exact evidence (header_gen Evidence.sizes) when it has one value, else the size VC8
+    measured for its header in the layout gate's cache, else None."""
+    if cls not in _CLASS_SIZES:
+        import header_gen
+        got = set(header_gen.exe_evidence().sizes(cls).values()) if '<' not in cls else set()
+        lay = measured_layouts().get(cls)
+        _CLASS_SIZES[cls] = next(iter(got)) if len(got) == 1 else (lay['size'] if lay else None)
+    return _CLASS_SIZES[cls]
+
+
+LOCAL_STATIC = re.compile(r'^\?[^@]+@\?\d+\?\?')  # ?name@?1??Function@@...: a function-local static
+KINDS = ('starts elsewhere', 'function-local static', 'smaller than the class', 'misaligned', 'constructed twice',
+         'no counterpart')
+
+
+def needs16(cls):
+    """Whether VC8 aligns the class to 16 (an __m128 member or base, as measured for its header)."""
+    lay = measured_layouts().get(cls)
+    return bool(lay) and any('__m128' in (f.get('type') or '') or 'align(16)' in (f.get('type') or '')
+                             for f in lay['fields'] + lay.get('inherited', []))
+
+
+def constructed_object(R, names, a, ours_build=()):
+    """The object exe initializer a constructs (`mov ecx, <writable global>; call <constructor>`) against our
+    definition bound to that address, as [dict(init, object, cls, sizeof, ours, src, extent, kind, detail)] with kind:
+      starts elsewhere        our definition holding the address starts before it (it is part of another object);
+      function-local static   ours is a static inside a function: built on first use, the exe builds it at startup;
+      smaller than the class  our definition there has fewer bytes than the constructor's class;
+      misaligned              the class needs 16-byte alignment (__m128) and our section is aligned less;
+      constructed twice       one of our initializers that still runs (exefill keeps its slot) builds it again;
+      no counterpart          no definition of ours is bound there (the exe's copy is used; listed, not an error).
+    ours_build: the identities (Reach) our kept initializers construct. Nothing for an initializer of another shape."""
+    from classview import split_owner
+    try:
+        code = R.exe.read(a, 0x40)
+    except Exception:  # noqa: BLE001
+        return []
+    obj = ctor = None
+    for ins in R.md.disasm(code, a):
+        if ins.mnemonic == 'mov' and ins.op_str.startswith('ecx, 0x') and ins.imm_size == 4 and \
+                ins.address + ins.imm_offset in R.exe.relocs:
+            t = R.exe.relocs[ins.address + ins.imm_offset]
+            obj = t if R.exe.section_of(t) in ('.data', '.tls') else None
+        elif ins.mnemonic == 'call':
+            if obj is not None and ins.operands and ins.operands[0].type == 2:
+                ctor = ins.operands[0].imm & 0xFFFFFFFF
+            break
+        elif ins.mnemonic in ('ret', 'jmp'):
+            break
+    if ctor is None:
+        return []
+    owner, method = split_owner(names.name_at(ctor))
+    short = owner.rsplit('::', 1)[-1].split('<')[0]
+    if not owner or method != short:
+        return []
+    need = class_size(owner)
+    row = dict(init=a, object=obj, cls=owner, sizeof=need, ours=None, src=None, extent=None, kind='', detail='')
+    r = R.plan.resolve(obj)
+    if r[0] != 'bind':
+        return [dict(row, kind='no counterpart', detail='the exe-filled copy is constructed')]
+    piece = R.plan.source.find(obj)
+    kind, ident = R.exe_identity(obj)
+    if ident and ident[0] == 'ours':
+        row['ours'], row['src'] = R.global_name(ident[1])
+    else:
+        row['ours'] = r[1]
+    at = R.where(obj)  # (object, section, offset) of the address in our objects
+    size = inner = None
+    if at and ident and ident[0] == 'ours' and not isinstance(ident[1], str):
+        size = R.symbol_size(*ident[1])
+        inner = at[2] - ident[1][2]
+    row['extent'] = size
+    out = []
+    if inner and need and size is not None and inner + need > size:
+        out.append(dict(row, kind='starts elsewhere', detail='inside our %s at +0x%X: 0x%X bytes do not fit its 0x%X' % (
+            _undecorate(row['ours'] or '')[:80], inner, need, size)))
+    if not inner and LOCAL_STATIC.match(row['ours'] or ''):
+        out.append(dict(row, kind='function-local static',
+                        detail='built on first use; the exe builds it at startup: %s' % qualified(row['ours'])[:120]))
+    if not inner and need and size is not None and size < need:
+        out.append(dict(row, kind='smaller than the class', detail='ours (%s) is 0x%X bytes, the class 0x%X' % (
+            _undecorate_full(row['ours'])[:100], size, need)))
+    if ident and ident[0] == 'ours' and not isinstance(ident[1], str) and needs16(owner):
+        src, k, _v = ident[1]
+        al = (R.coff(src).sections[k]['flags'] >> 20) & 0xF
+        if al and (1 << (al - 1)) < 16:
+            out.append(dict(row, kind='misaligned', detail='our section is %d-aligned, the class needs 16' % (
+                1 << (al - 1))))
+    if ident in ours_build:
+        out.append(dict(row, kind='constructed twice', detail='one of our initializers that still runs builds it too'))
+    return out
+
+
+def initializer_objects(plan, ctx, exe=None):
+    """constructed_object for every initializer of the exe's table, from exefill's plan alone (exe_audit calls it):
+    the rows of all kinds, 'no counterpart' included."""
+    from coff import Pe
+    import daodb
+    names = Names(plan, ctx)
+    R = Reach(plan, ctx, Pe(daodb.EXE))
+    if not plan.crt_cut:
+        return []
+    lo, hi = plan.crt_cut
+    kept = set()
+    for src in ctx['srcs']:
+        r = plan.index.get(src) or {}
+        emptied = {op[1] for op in plan.ops.get(src, ()) if op[0] == 'empty_slots'}
+        for k, targets in r.get('crt', ()):
+            if k in emptied:
+                continue
+            c = R.coff(src)
+            for f in targets:
+                d = c.defined(f) or next((x for x in c.by_name.get(f, []) if x['section'] > 0), None)
+                if d:
+                    first = R.body(('ours', src, d['section']))[1]
+                    if first:
+                        kept.add(first[0])
+    out = []
+    for k in range((hi - lo) // 4):
+        a = struct.unpack('<I', R.exe.read(lo + 4 * k, 4))[0]
+        if a:
+            out += constructed_object(R, names, a, kept)
+    return out
+
+
+def _undecorate_full(sym):
+    import linklib as L
+    return (L.undecorate(sym, 0) or sym) if sym.startswith('?') else sym
+
+
+def fmt_ident(g, names, R=None):
     if g[0] == 'exe':
         return '0x%08X %s (exe-filled)' % (g[1], names.name_at(g[1]))
-    n = g[1].split(':')[-1]
+    n, src = R.global_name(g[1]) if R else (g[1], None)
     if n.startswith('__dao_'):
-        return '0x%s %s (ours)' % (n[6:], names.name_at(int(n[6:], 16)))
-    return '%s (ours%s)' % (_undecorate(n)[:140], ', ' + g[1].split(':')[0] if ':' in g[1] else '')
+        return '0x%s %s (ours%s)' % (n[6:], names.name_at(int(n[6:], 16)), ', ' + src if src else '')
+    return '%s (ours%s)' % (_undecorate(n)[:140], ', ' + src if src else '')
 
 
 # ----------------------------------------------------------------------------------------------- driver

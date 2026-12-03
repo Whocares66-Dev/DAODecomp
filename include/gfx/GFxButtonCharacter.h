@@ -50,6 +50,11 @@ class GFxButtonCharacter : public GFxASCharacter
                                        GFxFocusMovedType fmt); // 0x009703B0
     virtual void OnGettingKeyboardFocus();                     // 0x00970350
     virtual GASObject *GetASObject();                          // 0x0042F9C0
+    virtual GASObject *GetASObject() const;                    // slot 53: the same bytes as slot 54 (0x0042F9C0)
+    virtual ObjectType GetObjectType() const                   // slot 37: the exe's folded return 3 (0x004CE240)
+    {
+        return Object_Button;
+    }
     virtual bool OnButtonEvent(const GFxEventId &id);
     virtual unsigned long GetStandardMemberBitMask() const; // 0x00970410
     virtual bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);

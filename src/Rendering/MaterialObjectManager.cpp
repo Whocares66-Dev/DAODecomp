@@ -29,10 +29,12 @@ void __cdecl DestroyXMLParser(IXMLParser *parser);
 
 // From
 // src/Rendering/0x004F6F30_Graphics_MaterialObjectManager_GetDefaultMaterialName.cpp
+// Built at startup (0x00ACF000).
+static ECBase::ECString s_defaultMaterialName(L"Default_Miss01.mao");
+
 // FUNCTION: 0x004F6F30
-int *Graphics::MaterialObjectManager::GetDefaultMaterialName()
+ECBase::ECString *Graphics::MaterialObjectManager::GetDefaultMaterialName()
 {
-    static int s_defaultMaterialName;
     return &s_defaultMaterialName;
 }
 
@@ -188,8 +190,8 @@ Handle Graphics::MaterialObjectManager::GetObject(void *name)
         }
         if (result.target == 0)
         {
-            int *other = GetDefaultMaterialName();
-            if (!((ECBase::ECString *)name)->EqualsNoCase((ECBase::ECString *)other))
+            ECBase::ECString *other = GetDefaultMaterialName();
+            if (!((ECBase::ECString *)name)->EqualsNoCase(other))
             {
                 result = GetObject(other);
             }

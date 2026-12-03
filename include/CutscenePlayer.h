@@ -75,7 +75,6 @@ class CutscenePlayer
         Float3 finalPos;                   // +0x1C
         Quaternion finalOri;               // +0x28
         bool putBack;                      // +0x38
-        char pad39[3];
         ECBase::ECDynArray<ECBase::ECString> animationTreeNames; // +0x3C (AppendEntryNames fills it)
     };
 
