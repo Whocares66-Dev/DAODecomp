@@ -248,3 +248,9 @@ IDirect3DPixelShader9 * D3DDriver::D3DPixelShader::GetD3DPixelShader()
 {
     return d3dResource;
 }
+
+// folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
+int D3DDriver::D3DPixelShader::vf04()
+{
+    return unk4;
+}

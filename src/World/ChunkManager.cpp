@@ -1144,3 +1144,9 @@ void EC::ChunkManager::Update()
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"
+
+// folded in the exe with Stub::GetDword_0x84 (0x005CF910)
+unsigned int EC::ChunkManager::GetTreeControllerCount()
+{
+    return i84;
+}
