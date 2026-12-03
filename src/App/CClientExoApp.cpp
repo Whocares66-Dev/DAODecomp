@@ -2480,18 +2480,18 @@ int GameModeData::vf18()
     return 0;
 }
 
-void LoadExternalSaveMessage::vf1C()
+void LoadExternalSaveMessage::vf1C(int, int)
 {
 }
 
-void LoadExternalSaveMessage::vf20()
+void LoadExternalSaveMessage::vf20(int, int, int, int)
 {
 }
 
-void LoadExternalSaveMessage::vf24()
+void LoadExternalSaveMessage::vf24(int, int)
 {
 }
 
-void LoadExternalSaveMessage::vf28()
+void LoadExternalSaveMessage::vf28(int)
 {
 }
