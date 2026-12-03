@@ -9397,6 +9397,19 @@ Messages::ClassInfo *CCCreature::GetClassInfo()
     return StaticClassInfo();
 }
 
+// SEffectsHolder's slot 14 (this is the SEffectsHolder at +0x70).
+// FUNCTION: 0x006BA790
+void CCCreature::SEffectsHolder_SetControllerInteractionCount(unsigned char count)
+{
+    SetControllerInteractionCount(count);
+}
+
+// ItemPossessor's slot 5: the body the exe shares at 0x007EBCF0 (Store's).
+unsigned int CCCreature::GetOwnerId()
+{
+    return CGameObject_data.Get();
+}
+
 // FUNCTION: 0x006BA800
 ItemLocation *CCCreature::GetItemLocation()
 {

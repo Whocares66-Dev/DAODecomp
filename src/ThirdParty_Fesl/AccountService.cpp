@@ -419,6 +419,12 @@ void Fesl::AccountService::vf0C(TxnPacket *txn, const char *password, const char
     vf7C(txn, password, newPassword, encrypted);
 }
 
+// FUNCTION: 0x0042A3B0
+void Fesl::AccountService::vf10(TxnPacket *fields)
+{
+    vf80(fields);
+}
+
 // FUNCTION: 0x0042A3C0
 void Fesl::AccountService::vf14(TxnPacket *fields, const char *nuid, const char *password, char optin, char third,
                                 const char *email, FeslDate *dob, const char *first, const char *last, int gender,
