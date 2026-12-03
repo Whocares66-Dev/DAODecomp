@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUICursorMiddleButtonUpMessage::s_classInfo = {-1, 0};
+unsigned int GUICursorMiddleButtonUpMessage::GetType::s_guard;
 
 // From src/Messaging/0x00771E00_GUICursorMiddleButtonUpMessage_GetType.cpp
 // FUNCTION: 0x00771E00

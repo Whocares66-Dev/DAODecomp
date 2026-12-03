@@ -142,7 +142,7 @@ namespace Graphics
 bool g_fogOverrideEnabled;
 bool CompareRenderablesByZDescending(IRenderable *, IRenderable *);
 } // namespace Graphics
-extern Math::Vector4f g_treeColorLevelTint;
+Math::Vector4f g_treeColorLevelTint(1.0f, 1.0f, 1.0f, 1.0f);
 
 // FUNCTION: 0x00537C60
 void Graphics::ISceneInstance::SetCamera(void *camera, bool ownsCamera, unsigned char setOwnership)
@@ -1028,3 +1028,6 @@ ECBase::ECList<GraphicsStructures::Object *> *Graphics::ISceneInstance::GetObjec
 {
     return &objects;
 }
+
+unsigned __int64 Graphics::ISceneInstance::s_backgroundCategories;
+unsigned __int64 Graphics::ISceneInstance::s_terrainCategory;

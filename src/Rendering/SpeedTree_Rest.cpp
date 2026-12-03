@@ -270,4 +270,13 @@ void __cdecl GetInstanceWindMatrices(void *instanceData, void **outData, unsigne
 
 float SpeedTree::s_lodFactorSquared = 1.0f;
 float SpeedTree::LightAzimuth;
+Math::VectorUA4f SpeedTree::LightDirection(Math::VectorUA4f::Uninitialized);
+Math::VectorUA4f SpeedTree::LightDiffuse(Math::VectorUA4f::Uninitialized);
+Math::VectorUA4f SpeedTree::s_lightProbeIrradiance[12] = {
+    Math::VectorUA4f(Math::VectorUA4f::Uninitialized), Math::VectorUA4f(Math::VectorUA4f::Uninitialized),
+    Math::VectorUA4f(Math::VectorUA4f::Uninitialized), Math::VectorUA4f(Math::VectorUA4f::Uninitialized),
+    Math::VectorUA4f(Math::VectorUA4f::Uninitialized), Math::VectorUA4f(Math::VectorUA4f::Uninitialized),
+    Math::VectorUA4f(Math::VectorUA4f::Uninitialized), Math::VectorUA4f(Math::VectorUA4f::Uninitialized),
+    Math::VectorUA4f(Math::VectorUA4f::Uninitialized), Math::VectorUA4f(Math::VectorUA4f::Uninitialized),
+    Math::VectorUA4f(Math::VectorUA4f::Uninitialized), Math::VectorUA4f(Math::VectorUA4f::Uninitialized)};
 float SpeedTree::LightElevation;

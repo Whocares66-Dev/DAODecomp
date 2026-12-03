@@ -21,76 +21,6 @@ template __declspec(noinline) unsigned int &std::list<unsigned int>::front();
 #include "CRules.h"
 #include "PartLookAtController.h"
 
-float DAT_00c390a0;
-
-float DAT_00c390a4;
-
-float DAT_00c390a8;
-
-float DAT_00c390ac;
-
-float DAT_00c390b0;
-
-float DAT_00c390b4;
-
-float DAT_00c390b8;
-
-float DAT_00c390bc;
-
-float DAT_00c390c0;
-
-float DAT_00c390c4;
-
-float DAT_00c390c8;
-
-float DAT_00c390cc;
-
-float DAT_00c390d0;
-
-float DAT_00c390d4;
-
-float DAT_00c390d8;
-
-float DAT_00c390dc;
-
-float DAT_00c390e0;
-
-float DAT_00c39104;
-
-float DAT_00c39108;
-
-float DAT_00c3910c;
-
-float DAT_00c39110;
-
-float DAT_00c39114;
-
-float DAT_00c39118;
-
-float DAT_00c39138;
-
-float DAT_00c3913c;
-
-float DAT_00c39140;
-
-float DAT_00c39144;
-
-float DAT_00c39148;
-
-float DAT_00c3914c;
-
-float DAT_00c3916c;
-
-float DAT_00c39170;
-
-float DAT_00c39174;
-
-float DAT_00c39178;
-
-float DAT_00c3917c;
-
-float DAT_00c39180;
-
 extern CRules *g_rules;
 
 static __forceinline void SetPartTurnSpeedMultiplier(PartLookAtController &part, float multiplier)
@@ -602,24 +532,24 @@ void __cdecl LookAt::ApplyDegreeTuning()
 {
     if (LookAt::s_degreeTuningEnabled != 0)
     {
-        DAT_00c3910c = LookAt::s_limitsRadians[0] * 0.017453279346227646;
-        DAT_00c39110 = DAT_00c390a0 * 0.017453279346227646;
-        DAT_00c39114 = cos((float)(DAT_00c390a4 * 0.017453279346227646 * 0.5));
-        DAT_00c39118 = cos((float)(DAT_00c390a8 * 0.017453279346227646 * 0.5));
-        DAT_00c39104 = DAT_00c390ac * 0.017453279346227646;
-        DAT_00c39108 = DAT_00c390b0 * 0.017453279346227646;
-        DAT_00c39140 = DAT_00c390b4 * 0.017453279346227646;
-        DAT_00c39144 = DAT_00c390b8 * 0.017453279346227646;
-        DAT_00c39148 = cos((float)(DAT_00c390bc * 0.017453279346227646 * 0.5));
-        DAT_00c3914c = cos((float)(DAT_00c390c0 * 0.017453279346227646 * 0.5));
-        DAT_00c39138 = DAT_00c390c4 * 0.017453279346227646;
-        DAT_00c3913c = DAT_00c390c8 * 0.017453279346227646;
-        DAT_00c39174 = DAT_00c390cc * 0.017453279346227646;
-        DAT_00c39178 = DAT_00c390d0 * 0.017453279346227646;
-        DAT_00c3917c = cos((float)(DAT_00c390d4 * 0.017453279346227646 * 0.5));
-        DAT_00c39180 = cos((float)(DAT_00c390d8 * 0.017453279346227646 * 0.5));
-        DAT_00c3916c = DAT_00c390dc * 0.017453279346227646;
-        DAT_00c39170 = DAT_00c390e0 * 0.017453279346227646;
+        LookAt::s_partConfigs[0].minSpeed = LookAt::s_limitsRadians[0] * 0.017453279346227646;
+        LookAt::s_partConfigs[0].maxSpeed = LookAt::s_limitsRadians[1] * 0.017453279346227646;
+        LookAt::s_partConfigs[0].slowCos = cos((float)(LookAt::s_limitsRadians[2] * 0.017453279346227646 * 0.5));
+        LookAt::s_partConfigs[0].fastCos = cos((float)(LookAt::s_limitsRadians[3] * 0.017453279346227646 * 0.5));
+        LookAt::s_partConfigs[0].maxAllowedYaw = LookAt::s_limitsRadians[4] * 0.017453279346227646;
+        LookAt::s_partConfigs[0].maxAllowedPitch = LookAt::s_limitsRadians[5] * 0.017453279346227646;
+        LookAt::s_partConfigs[1].minSpeed = LookAt::s_limitsRadians[6] * 0.017453279346227646;
+        LookAt::s_partConfigs[1].maxSpeed = LookAt::s_limitsRadians[7] * 0.017453279346227646;
+        LookAt::s_partConfigs[1].slowCos = cos((float)(LookAt::s_limitsRadians[8] * 0.017453279346227646 * 0.5));
+        LookAt::s_partConfigs[1].fastCos = cos((float)(LookAt::s_limitsRadians[9] * 0.017453279346227646 * 0.5));
+        LookAt::s_partConfigs[1].maxAllowedYaw = LookAt::s_limitsRadians[10] * 0.017453279346227646;
+        LookAt::s_partConfigs[1].maxAllowedPitch = LookAt::s_limitsRadians[11] * 0.017453279346227646;
+        LookAt::s_partConfigs[2].minSpeed = LookAt::s_limitsRadians[12] * 0.017453279346227646;
+        LookAt::s_partConfigs[2].maxSpeed = LookAt::s_limitsRadians[13] * 0.017453279346227646;
+        LookAt::s_partConfigs[2].slowCos = cos((float)(LookAt::s_limitsRadians[14] * 0.017453279346227646 * 0.5));
+        LookAt::s_partConfigs[2].fastCos = cos((float)(LookAt::s_limitsRadians[15] * 0.017453279346227646 * 0.5));
+        LookAt::s_partConfigs[2].maxAllowedYaw = LookAt::s_limitsRadians[16] * 0.017453279346227646;
+        LookAt::s_partConfigs[2].maxAllowedPitch = LookAt::s_limitsRadians[17] * 0.017453279346227646;
     }
 }
 
@@ -628,30 +558,30 @@ void __cdecl LookAt::ApplyDegreeTuning()
 void __cdecl LookAt::ComputeLimitsInDegrees()
 {
     float t;
-    LookAt::s_limitsRadians[0] = (float)(DAT_00c3910c * 57.29582595825195);
-    LookAt::s_limitsRadians[1] = (float)(DAT_00c39110 * 57.29582595825195);
-    t = (float)acos((double)DAT_00c39114);
+    LookAt::s_limitsRadians[0] = (float)(LookAt::s_partConfigs[0].minSpeed * 57.29582595825195);
+    LookAt::s_limitsRadians[1] = (float)(LookAt::s_partConfigs[0].maxSpeed * 57.29582595825195);
+    t = (float)acos((double)LookAt::s_partConfigs[0].slowCos);
     LookAt::s_limitsRadians[2] = (float)(t * 57.29582595825195 * 2.0);
-    t = (float)acos((double)DAT_00c39118);
+    t = (float)acos((double)LookAt::s_partConfigs[0].fastCos);
     LookAt::s_limitsRadians[3] = (float)(t * 57.29582595825195 * 2.0);
-    LookAt::s_limitsRadians[4] = (float)(DAT_00c39104 * 57.29582595825195);
-    LookAt::s_limitsRadians[5] = (float)(DAT_00c39108 * 57.29582595825195);
-    LookAt::s_limitsRadians[6] = (float)(DAT_00c39140 * 57.29582595825195);
-    LookAt::s_limitsRadians[7] = (float)(DAT_00c39144 * 57.29582595825195);
-    t = (float)acos((double)DAT_00c39148);
+    LookAt::s_limitsRadians[4] = (float)(LookAt::s_partConfigs[0].maxAllowedYaw * 57.29582595825195);
+    LookAt::s_limitsRadians[5] = (float)(LookAt::s_partConfigs[0].maxAllowedPitch * 57.29582595825195);
+    LookAt::s_limitsRadians[6] = (float)(LookAt::s_partConfigs[1].minSpeed * 57.29582595825195);
+    LookAt::s_limitsRadians[7] = (float)(LookAt::s_partConfigs[1].maxSpeed * 57.29582595825195);
+    t = (float)acos((double)LookAt::s_partConfigs[1].slowCos);
     LookAt::s_limitsRadians[8] = (float)(t * 57.29582595825195 * 2.0);
-    t = (float)acos((double)DAT_00c3914c);
+    t = (float)acos((double)LookAt::s_partConfigs[1].fastCos);
     LookAt::s_limitsRadians[9] = (float)(t * 57.29582595825195 * 2.0);
-    LookAt::s_limitsRadians[10] = (float)(DAT_00c39138 * 57.29582595825195);
-    LookAt::s_limitsRadians[11] = (float)(DAT_00c3913c * 57.29582595825195);
-    LookAt::s_limitsRadians[12] = (float)(DAT_00c39174 * 57.29582595825195);
-    LookAt::s_limitsRadians[13] = (float)(DAT_00c39178 * 57.29582595825195);
-    t = (float)acos((double)DAT_00c3917c);
+    LookAt::s_limitsRadians[10] = (float)(LookAt::s_partConfigs[1].maxAllowedYaw * 57.29582595825195);
+    LookAt::s_limitsRadians[11] = (float)(LookAt::s_partConfigs[1].maxAllowedPitch * 57.29582595825195);
+    LookAt::s_limitsRadians[12] = (float)(LookAt::s_partConfigs[2].minSpeed * 57.29582595825195);
+    LookAt::s_limitsRadians[13] = (float)(LookAt::s_partConfigs[2].maxSpeed * 57.29582595825195);
+    t = (float)acos((double)LookAt::s_partConfigs[2].slowCos);
     LookAt::s_limitsRadians[14] = (float)(t * 57.29582595825195 * 2.0);
-    t = (float)acos((double)DAT_00c39180);
+    t = (float)acos((double)LookAt::s_partConfigs[2].fastCos);
     LookAt::s_limitsRadians[15] = (float)(t * 57.29582595825195 * 2.0);
-    LookAt::s_limitsRadians[16] = (float)(DAT_00c3916c * 57.29582595825195);
-    LookAt::s_limitsRadians[17] = (float)(DAT_00c39170 * 57.29582595825195);
+    LookAt::s_limitsRadians[16] = (float)(LookAt::s_partConfigs[2].maxAllowedYaw * 57.29582595825195);
+    LookAt::s_limitsRadians[17] = (float)(LookAt::s_partConfigs[2].maxAllowedPitch * 57.29582595825195);
 }
 
 // From src/Animation/0x007F62F0_LookAt_EnsureConfigsLoaded.cpp
@@ -898,3 +828,6 @@ void LookAt::Update(float dt)
 
 unsigned char LookAt::s_configsLoaded;
 unsigned char LookAt::s_degreeTuningEnabled;
+float LookAt::s_limitsRadians[18];
+LookAt::PartConfig LookAt::s_partConfigs[3];
+Quaternion LookAt::s_modelEyeRotation = Quaternion::FromYawPitchRoll(-180.0f, 0.0f, -90.0f);

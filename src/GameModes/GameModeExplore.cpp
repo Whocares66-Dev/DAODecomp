@@ -4857,3 +4857,5 @@ bool GameModeExplore::s_dragSelecting;
 bool GameModeExplore::s_dragBoxMoved;
 bool GameModeExplore::s_movePressed;
 bool GameModeExplore::s_steeringReset;
+
+int GameModeExplore::s_dragSelectStart[2];

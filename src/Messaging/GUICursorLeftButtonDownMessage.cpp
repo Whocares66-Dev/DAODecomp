@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUICursorLeftButtonDownMessage::s_classInfo = {-1, 0};
+unsigned int GUICursorLeftButtonDownMessage::GetType::s_guard;
 
 // From src/Messaging/0x00771B80_GUICursorLeftButtonDownMessage_GetType.cpp
 // FUNCTION: 0x00771B80

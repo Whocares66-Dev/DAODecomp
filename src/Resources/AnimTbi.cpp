@@ -116,3 +116,5 @@ AnimTbi *AnimTbi::Acquire(const ECBase::ECString &name)
     ++tbi->refCount;
     return tbi;
 }
+
+WStringMap<AnimTbi *> AnimTbi::s_cache(0);

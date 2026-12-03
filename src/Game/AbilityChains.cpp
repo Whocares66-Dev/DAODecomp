@@ -14,7 +14,11 @@
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
 extern CRules *g_rules;
-extern DeletingMap<unsigned int, Ability *> g_guiAbilityRecords;
+DeletingMap<unsigned int, Ability *> g_guiAbilityRecords;
+AbilityTreeNode AbilityChains::s_skillRoot;
+AbilityTreeNode AbilityChains::s_spellRoot;
+AbilityTreeNode AbilityChains::s_talentRoot;
+Elem8 AbilityChains::s_outOfRangeEntry = {0, 0xFFFFFFFF};
 
 template <> inline __declspec(noinline) void std::vector<AbilityChains *>::push_back(AbilityChains *const &value)
 {

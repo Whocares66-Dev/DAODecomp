@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUICursorScrollUpMessage::s_classInfo = {-1, 0};
+unsigned int GUICursorScrollUpMessage::GetType::s_guard;
 
 extern "C" int atexit(void(__cdecl *func)(void));
 

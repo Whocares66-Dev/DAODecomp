@@ -8,6 +8,9 @@
 class ProjectileCache : public TwoDimArrayCache
 {
   public:
+    ProjectileCache() : TwoDimArrayCache(20)
+    {
+    }
     class ProjectileEntry : public TwoDimArrayCache::Entry
     {
       public:

@@ -609,3 +609,4 @@ void Renderer::SOMaterialSort::Execute(void *nodes)
                reinterpret_cast< ::Renderer::SOMaterialSort::Less &>(flag));
 }
 
+Vector3 Renderer::SODistanceSort::s_eyePosition;

@@ -148,7 +148,7 @@ struct FxCompiledNodeType
 {
     int type;
     const char *name;
-    int unk8;
+    FxObject *(*create)(); // the node class's create function (none for the two engine-side node types)
 };
 
 struct FxCompiledHashEntry

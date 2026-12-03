@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUI::GoToJournalPRCTabMessage::s_classInfo = {-1, 0};
+unsigned int GUI::GoToJournalPRCTabMessage::GetType::s_guard;
 
 // From src/GUI/0x00609360_GUI_GoToJournalPRCTabMessage_GetType.cpp
 // FUNCTION: 0x00609360

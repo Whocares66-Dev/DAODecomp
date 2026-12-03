@@ -28,12 +28,6 @@ Renderer::IPartitionUmbraCommander *g_pIPartitionUmbraCommander;
 extern int g_graphicsDetailLevel;
 bool g_shadowPartitionActive;
 extern float g_shadowRangeOverrideSq;
-extern Math::Matrix4x4f DAT_00c1e790;
-float DAT_00c1e7cc;
-unsigned int DAT_00c1e7d0;
-unsigned int DAT_00c1e7d4;
-unsigned int DAT_00c1e7d8;
-unsigned int DAT_00c1e7dc;
 extern ECBase::ECString g_emptyString;
 
 namespace SpeedTree
@@ -71,8 +65,16 @@ float s_overrideReach = 15.0f;
 float s_reachWhenOverridden = 15.0f;
 float s_splitBlendReach = 20.0f;
 Math::Vector4f s_lightDirection;
-extern Math::Matrix4x4f s_lightViewMatrix;
-Math::Matrix4x4f s_shaderBuffer;
+Math::Matrix4x4f s_lightViewMatrix = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+// The 0x90 bytes the shadow shaders read (Graphics::ProvideBufferParameter usage 0x19): the near and far partitions'
+// texture matrices (the far one's last element holds the near slice's depth span) and the near partition's end plane.
+struct ShaderBuffer
+{
+    Math::Matrix4x4f nearTextureMatrix; // +0x00
+    Math::Matrix4x4f farTextureMatrix;  // +0x40
+    unsigned int nearEndPlane[4];       // +0x80: the plane's x, y, z words and its distance
+};
+ShaderBuffer s_shaderBuffer;
 ICameraInternal *s_camera;
 Partition *s_partitions;
 PartitionDescription *s_partitionDescriptions;
@@ -305,8 +307,8 @@ void ResetMatrices()
     float zero = 0.0f;
     temp.m22 = zero;
     temp.row[3] = identity->row[3];
-    memcpy((void *)&s_shaderBuffer, &temp, sizeof(temp));
-    memcpy((void *)&DAT_00c1e790, &temp, sizeof(temp));
+    memcpy((void *)&s_shaderBuffer.nearTextureMatrix, &temp, sizeof(temp));
+    memcpy((void *)&s_shaderBuffer.farTextureMatrix, &temp, sizeof(temp));
     if (g_shadowRangeOverrideSq > zero)
     {
         s_farReachSquared = g_shadowRangeOverrideSq;
@@ -323,16 +325,17 @@ void StopPartition()
         s_flags = s_flags & 0xfffffff7;
         Partition *nearPartition = s_partitions + s_nearPartitionIndex;
         s_currentPartitionIndex = -1;
-        memcpy((void *)&s_shaderBuffer, &nearPartition->textureMatrix, sizeof(s_shaderBuffer));
-        memcpy(&DAT_00c1e7d0, &nearPartition->endPlane.normal.x, sizeof(DAT_00c1e7d0));
-        memcpy(&DAT_00c1e7d4, &nearPartition->endPlane.normal.y, sizeof(DAT_00c1e7d4));
-        memcpy(&DAT_00c1e7d8, &nearPartition->endPlane.normal.z, sizeof(DAT_00c1e7d8));
+        memcpy((void *)&s_shaderBuffer.nearTextureMatrix, &nearPartition->textureMatrix,
+               sizeof(s_shaderBuffer.nearTextureMatrix));
+        memcpy(&s_shaderBuffer.nearEndPlane[0], &nearPartition->endPlane.normal.x, sizeof(unsigned int));
+        memcpy(&s_shaderBuffer.nearEndPlane[1], &nearPartition->endPlane.normal.y, sizeof(unsigned int));
+        memcpy(&s_shaderBuffer.nearEndPlane[2], &nearPartition->endPlane.normal.z, sizeof(unsigned int));
         unsigned int distance;
         memcpy(&distance, &nearPartition->endPlane.normal.w, sizeof(distance));
         Math::Matrix4x4f *farMatrix = &s_partitions[s_farPartitionIndex].textureMatrix;
-        DAT_00c1e7dc = distance;
-        memcpy((void *)&DAT_00c1e790, farMatrix, sizeof(*farMatrix));
-        DAT_00c1e7cc = s_partitions[0].sliceEnd - s_partitions[1].sliceEnd;
+        s_shaderBuffer.nearEndPlane[3] = distance;
+        memcpy((void *)&s_shaderBuffer.farTextureMatrix, farMatrix, sizeof(*farMatrix));
+        s_shaderBuffer.farTextureMatrix.m33 = s_partitions[0].sliceEnd - s_partitions[1].sliceEnd;
         g_shadowPartitionActive = false;
     }
 }

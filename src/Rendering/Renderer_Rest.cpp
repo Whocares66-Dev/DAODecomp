@@ -749,14 +749,14 @@ unsigned int GetMinOfLimits(void)
 }
 } // namespace Renderer
 
-extern Renderer::RenderContext g_viewState;
+Renderer::RenderContext g_viewState;
 bool g_umbraInitialized;
 bool g_umbraDrawDisabled;
 Renderer::IUmbraRenderer *g_pUmbraRenderer;
 Renderer::EclipseUmbraServices *g_umbraServices;
 namespace Renderer
 {
-SubmissionQueueNULL *g_umbraSubmissionQueue;
+SubmissionQueue *g_umbraSubmissionQueue;
 bool g_umbraSkippedForMultiGpu;
 void InitUmbra(bool toolset);
 void ShutdownUmbra();
@@ -798,9 +798,9 @@ void __cdecl ResolveUmbraDepthPassIds(bool flag)
     int a = Graphics::MaterialSemantic::NameToId(depthWrite);
     int b = Graphics::MaterialSemantic::NameToId(opaque);
     int c = Graphics::MaterialSemantic::NameToId(lowLod);
-    g_umbraSubmissionQueue->f8 = a;
-    g_umbraSubmissionQueue->fC = b;
-    g_umbraSubmissionQueue->f10 = c;
+    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->f8 = a;
+    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->fC = b;
+    static_cast<SubmissionQueueNULL *>(g_umbraSubmissionQueue)->f10 = c;
 }
 } // namespace Renderer
 

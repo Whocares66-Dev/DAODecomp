@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo MakeDonationMessage::s_classInfo = {-1, 0};
+unsigned int MakeDonationMessage::GetType::s_guard;
 
 // From src/Messaging/0x007744B0_MakeDonationMessage_GetType.cpp
 // FUNCTION: 0x007744B0

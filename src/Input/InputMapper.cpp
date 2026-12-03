@@ -19,10 +19,10 @@
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern CRules *g_rules;
-extern Map<int, LocString> g_keyboardKeyTexts;
-extern Map<int, LocString> g_mouseKeyTexts;
-extern Map<int, LocString> g_axisTexts;
-extern Map<int, LocString> g_triggerTexts;
+Map<int, LocString> g_keyboardKeyTexts((LocString()));
+Map<int, LocString> g_mouseKeyTexts((LocString()));
+Map<int, LocString> g_axisTexts((LocString()));
+Map<int, LocString> g_triggerTexts((LocString()));
 LocString g_shiftPrefixText;
 LocString g_ctrlPrefixText;
 LocString g_altPrefixText;
@@ -174,10 +174,6 @@ unsigned int InputMapper::AddEntry(unsigned int *word, unsigned int *state, ECBa
     (*mappings)[key].push_back(index);
     return count;
 }
-
-// The exe never constructs these arrays' out-of-range elements (no initializer), so no unit instantiates them.
-extern template InputMapper::Entry ECBase::ECDynArray<InputMapper::Entry>::s_default;
-extern template ECInput::Event ECBase::ECDynArray<ECInput::Event>::s_default;
 
 static __forceinline InputMapper::Entry &FindMappingEntry(ECBase::ECDynArray<InputMapper::Entry> &entries,
                                                           const unsigned &index)
@@ -647,3 +643,5 @@ void InputMapper::BuildKeyNames()
     ADD_KEY_GAMEPAD(3034, 34, L"Gamepad::ThumbRX");
     ADD_KEY_GAMEPAD(3035, 35, L"Gamepad::ThumbRY");
 }
+
+WStringMap<unsigned int> InputMapper::s_keyCodesByName(0);
