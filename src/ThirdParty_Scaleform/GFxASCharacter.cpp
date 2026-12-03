@@ -784,6 +784,14 @@ template void EventHandlersHash::container::add<
     GTL::ghash_node<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::node_ref>(
     const GTL::ghash_node<GFxEventId, GTL::garray<GASValue>, GFxEventIdHashFunctor>::node_ref &, size_t);
 
+// Folded with GASObject::SetMember (0x0099AE10): the same body through the
+// same vftable slot.
+bool GFxASCharacter::SetMember(GASEnvironment *penv, const GASValue &name, const GASValue &val,
+                               const GASPropFlags &flags)
+{
+    return SetMember(penv, name.ToString(penv), val, flags);
+}
+
 // Folded with GASObject::GetMember (0x0099AE60): the same body through the
 // same vftable slot.
 bool GFxASCharacter::GetMember(GASEnvironment *penv, const GASValue &name, GASValue *val)

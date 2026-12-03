@@ -27,13 +27,14 @@ class GFxEditTextCharacter : public GASTextField
       public:
         TextDocumentListener(); // 0x00920870
 
-        void FUN_00927F90(GFxTextDocView &view);                    // 0x00927F90
-        void UpdateLineFormatHandler();                             // 0x0092AC10
+        void FUN_00927F90(GFxTextDocView &view); // 0x00927F90
+        void UpdateLineFormatHandler();          // 0x0092AC10
         virtual bool View_OnLineFormat(GFxTextDocView &view,
                                        GFxTextDocView::LineFormatDesc &desc); // 0x009208F0 slot 1
-        virtual GFxString GetCharacterPath();                                  // 0x00920A10 slot 9
-        virtual void View_OnMaxScrollChanged(GFxTextDocView &view); // 0x009281F0
-        virtual void View_OnChanged(GFxTextDocView &view);          // 0x009208D0
+        virtual GFxString GetCharacterPath();                                 // 0x00920A10 slot 9
+        virtual void View_OnMaxScrollChanged(GFxTextDocView &view);           // 0x009281F0
+        virtual void Editor_OnChanged(GFxTextEditorKit &editor);              // 0x00928200
+        virtual void View_OnChanged(GFxTextDocView &view);                    // 0x009208D0
         virtual void View_OnHScroll(GFxTextDocView &view,
                                     UInt newScroll); // 0x009281E0
         virtual void View_OnVScroll(GFxTextDocView &view,
@@ -329,7 +330,7 @@ class GFxEditTextCharacter : public GASTextField
     void UpdateVariable();                                     // 0x00920A60
     bool UpdateTextFromVariable();                             // 0x00929B70
     void NotifyChanged();                                      // 0x00927440
-    void FUN_009287F0();                                       // 0x009287F0 (groups the text's link ranges into the style sheet holder)
+    void FUN_009287F0(); // 0x009287F0 (groups the text's link ranges into the style sheet holder)
     bool IsUrlUnderMouseCursor(UInt mouseIndex, GPointF *ppnt = NULL,
                                GRange *purlRangePos = NULL); // 0x0092BCE0
 
@@ -403,12 +404,12 @@ class GFxEditTextCharacter : public GASTextField
 
     // Refreshes the geometry data's X/Y from the view rectangle's top-left corner through the matrix.
     GeomDataType &UpdateAndGetGeomData(GeomDataType &geomData, bool force = false); // 0x0092C6C0
-    virtual void OnEventLoad();                                                                  // 0x0092D800
-    virtual bool OnKeyEvent(const GFxEventId &id, int *keyMask);                                 // 0x0092DDF0
-    virtual bool OnCharEvent(UInt32 wcharCode);                                                  // 0x0092DF90
+    virtual void OnEventLoad();                                                     // 0x0092D800
+    virtual bool OnKeyEvent(const GFxEventId &id, int *keyMask);                    // 0x0092DDF0
+    virtual bool OnCharEvent(UInt32 wcharCode);                                     // 0x0092DF90
     // Queued by OnKeyEvent/OnCharEvent; params: 0 key down, 1 key up (then the key code with the
     // special-key state << 16) or 2 char (then the character).
-    static void KeyProcessing(const GASFnCall &fn); // 0x0092B280
+    static void KeyProcessing(const GASFnCall &fn);                                              // 0x0092B280
     virtual void PropagateMouseEvent(const GFxEventId &id);                                      // 0x0092D8C0
     virtual bool SetStandardMember(StandardMember member, const GASValue &val, bool opcodeFlag); // 0x0092B910
     using GFxASCharacter::GetMember;
