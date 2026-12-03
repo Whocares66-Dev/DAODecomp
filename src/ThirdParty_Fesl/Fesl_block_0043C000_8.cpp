@@ -40,7 +40,6 @@ struct __single_inheritance FUN_0043E110_Class;
 struct Fesl43C8Callback;
 typedef void (FUN_0043E110_Class::*Method)(int, int);
 void FUN_00437B40(Fesl43C8Callback *, int, int);
-void FUN_00437B70();
 struct MethodBinding
 {
     FUN_0043E110_Class *object;

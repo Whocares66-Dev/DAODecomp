@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/ConnectionListener.h"
 #include <string.h>
 #include "Fesl/FeslDate.h"
 #include "Fesl/TxnPacket.h"
@@ -750,7 +752,6 @@ struct Service
 Service *FUN_0041E250();
 int FUN_0041E7E0(int, int, int);
 typedef void(__thiscall *Callback)(void *, int, int, int);
-void FUN_00437BA0();
 void __fastcall FUN_004380E0(int *, void *, Callback, int, int, int);
 struct Inner
 {
@@ -1157,7 +1158,8 @@ void Fn::FUN_004341F0(FUN_0041FDE0_context *input, int unused)
         if (code == 160 || code == 163)
             FUN_0041E7E0(0x41434354, 0x45525252, code);
         int *p = t->GetCallbacks();
-        ((void(__thiscall *)(int *, Callback, int, int, int))FUN_004380E0)(p, (Callback)FUN_00437BA0, code, 0, 0);
+        ((void(__thiscall *)(int *, Callback, int, int, int))FUN_004380E0)(
+            p, (Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::OnAuthFailed), code, 0, 0);
     }
 }
 

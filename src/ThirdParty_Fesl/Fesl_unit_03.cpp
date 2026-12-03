@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/AchievementManagerListener.h"
 #include "Fesl/TxnPacket.h"
 #include <stdio.h>
 extern const char *DAT_00BF1ACC;
@@ -199,7 +201,6 @@ struct Global
 };
 extern Global *DAT_00C1D9E4;
 
-void FUN_004320B0();
 struct FeslHandler
 {
     virtual void v0();
@@ -249,7 +250,7 @@ void FeslHandler::FUN_00439160(Fesl::TxnPacket *owner, int unused)
         result = manager->FUN_00437650(code);
     }
     Manager *manager = DAT_00C1D9E4->v15();
-    manager->container.FUN_00437E20(FUN_004320B0, (int)this, result);
+    manager->container.FUN_00437E20(Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf1C), (int)this, result);
 }
 
 const char *DAT_00BF1ACC;

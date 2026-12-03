@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/AchievementManagerListener.h"
 #include "Fesl/TxnPacket.h"
 class FeslChunkFlag
 {
@@ -211,7 +213,8 @@ void FeslObjectImpl::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
         Service *service = DAT_00C1D9E4->get();
         code = service->FUN_00437650(0);
         Service *notify = DAT_00C1D9E4->get();
-        notify->container.FUN_00437E20(&FeslObject::FUN_00437B90, (int)this, code);
+        notify->container.FUN_00437E20((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf0C), (int)this,
+                                       code);
     }
     else
     {
@@ -219,7 +222,8 @@ void FeslObjectImpl::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
         Service *service = DAT_00C1D9E4->get();
         code = service->FUN_00437650(v);
         Service *notify = DAT_00C1D9E4->get();
-        notify->container.FUN_00437E20(&FeslObject::FUN_00437B90, (int)this, code);
+        notify->container.FUN_00437E20((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf0C), (int)this,
+                                       code);
     }
 }
 

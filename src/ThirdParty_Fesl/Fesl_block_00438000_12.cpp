@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/AchievementManagerListener.h"
 #include "Fesl/ListenerList.h"
 #include "Fesl/TxnPacket.h"
 #include <EASTL/allocator.h>
@@ -57,7 +59,6 @@ struct FeslObject
 };
 
 typedef void (FeslObject::*Callback)(FeslValue *, int);
-
 
 struct ManagerResult
 {
@@ -179,7 +180,9 @@ void FeslValue::FUN_00439050(Fesl::TxnPacket *owner, int unused)
         ManagerResult *result = DAT_00C1D9E4->f15();
         int status = reinterpret_cast<MapStatus>(FUN_00437650)(result, 0);
         result = DAT_00C1D9E4->f15();
-        result->container.FUN_00437E20(&FeslObject::FUN_00437B60, this, status);
+        result->container.FUN_00437E20(
+            (Fesl::ListenerList::Callback2)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf10), (int)this,
+            status);
     }
     else
     {
@@ -187,7 +190,9 @@ void FeslValue::FUN_00439050(Fesl::TxnPacket *owner, int unused)
         ManagerResult *result = DAT_00C1D9E4->f15();
         status = reinterpret_cast<MapStatus>(FUN_00437650)(result, status);
         result = DAT_00C1D9E4->f15();
-        result->container.FUN_00437E20(&FeslObject::FUN_00437B60, this, status);
+        result->container.FUN_00437E20(
+            (Fesl::ListenerList::Callback2)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf10), (int)this,
+            status);
     }
 }
 

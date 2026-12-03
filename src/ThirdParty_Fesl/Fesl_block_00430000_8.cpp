@@ -92,7 +92,6 @@ extern Globals *DAT_00C1DA20;
 
 void __fastcall FUN_0041F5C0(List *list);
 unsigned __fastcall FUN_00433250(Registry *self);
-void __fastcall FUN_00442700(void *);
 
 struct Sub
 {

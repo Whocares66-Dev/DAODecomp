@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/ConnectionListener.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/DebugImpl.h"
 #include "Stub.h"
@@ -45,7 +47,6 @@ __forceinline int *dispatch(Context *c)
     return c->unk70 ? c->unk70 : c->unk30;
 }
 typedef void(__thiscall *Callback)(void *, int);
-void __fastcall FUN_00432070(void *, int, int);
 void __fastcall FUN_00438090(int *self, int, Callback callback, int arg);
 
 typedef void(__thiscall *DispatchFn)(int *, Callback, int);
@@ -81,7 +82,6 @@ struct ListObj
 {
     void FUN_00438090(Callback callback, int arg);
 };
-void FUN_00432030(void *, int);
 
 // Dispatches a message code: zero goes to the node's virtual slot 1, otherwise
 // forwards to the listener list.
@@ -157,7 +157,6 @@ void *__stdcall FUN_0041CE80(unsigned, int);
 void __stdcall FUN_0041CEC0(void *, int);
 typedef void(__thiscall *Callback)(void *, int);
 void __fastcall FUN_00438090(int *, int, Callback, int);
-void __fastcall FUN_004320A0(void *, int, int);
 extern char DAT_00C1DA14[], DAT_00C1DA15[];
 extern const char DAT_00AE54D0[];
 // Reads persona strings and notifies registered callbacks.
@@ -268,7 +267,7 @@ void FUN_00435730_Class::FUN_00434880(Fesl::TxnPacket *result, int unused)
     if (code == 0xa0 || code == 0xa3)
         FUN_0041E7E0(0x41434354, 0x45525252, code);
     int *p = dispatch(c);
-    ((DispatchFn)FUN_00438090)(p, (Callback)FUN_00432070, code);
+    ((DispatchFn)FUN_00438090)(p, (Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::OnPersonaListFailed), code);
 }
 
 // From src/ThirdParty_Fesl/0x00434A70_FUN_00434A70.cpp
@@ -285,7 +284,8 @@ void Dispatcher::Run(Fesl::TxnPacket *s, int)
     Node *n = node;
     if (code == 0xa0 || code == 0xa3)
         FUN_0041E7E0(0x41434354, 0x45525252, code);
-    ((ListObj *)(n->ptr70 ? n->ptr70 : (void *)n->list30))->FUN_00438090((Callback)FUN_00432030, code);
+    ((ListObj *)(n->ptr70 ? n->ptr70 : (void *)n->list30))
+        ->FUN_00438090((Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::vf34), code);
 }
 
 // From src/ThirdParty_Fesl/0x00435C60_FUN_00435C60.cpp
@@ -398,7 +398,8 @@ void __fastcall FUN_00436410(FeslResponse *self, int, Fesl::TxnPacket *input, in
     int *callbacks = self->connection->callbackPtr;
     if (!callbacks)
         callbacks = self->connection->callbacks;
-    ((FeslConnection *)callbacks)->FUN_00438090((Callback)FUN_004320A0, (int)state);
+    ((FeslConnection *)callbacks)
+        ->FUN_00438090((Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::OnPersonaListReceived), (int)state);
 }
 
 // From src/ThirdParty_Fesl/0x00436C50_FUN_00436C50.cpp

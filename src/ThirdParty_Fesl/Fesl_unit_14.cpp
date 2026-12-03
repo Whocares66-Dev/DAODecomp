@@ -1,3 +1,5 @@
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/UserManagerListener.h"
 void FUN_00432010();
 
 #include <string.h>
@@ -42,7 +44,6 @@ struct List
 };
 typedef void(__thiscall *Callback)(void *, int, int, int);
 void __fastcall FUN_004380E0(int *, void *, Callback, int, int, int);
-void FUN_00442700();
 // Finds or creates an entry and adds a value to its tree, notifying on
 // insertion.
 // From src/ThirdParty_Fesl/0x00443630_FUN_00443630.cpp
@@ -88,8 +89,9 @@ found:
     if (inserted)
     {
         name = (const char *)entry;
-        ((void(__thiscall *)(int *, Callback, int, int, int))FUN_004380E0)((int *)(self + 0xc0), (Callback)FUN_00442700,
-                                                                           (int)value, (int)&name, 1);
+        ((void(__thiscall *)(int *, Callback, int, int, int))FUN_004380E0)(
+            (int *)(self + 0xc0), (Callback)Fesl::ListenerSlot(&Fesl::UserManagerListener::vf04), (int)value,
+            (int)&name, 1);
     }
     return entry;
 }

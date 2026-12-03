@@ -9,7 +9,6 @@ extern "C" void _ReadWriteBarrier();
 typedef void(__thiscall *Callback)(void *);
 
 void __fastcall FUN_00433210(int *, void *, Callback);
-void __fastcall FUN_00432080(void *, void *);
 
 typedef Fesl::LoginCredentials Data;
 

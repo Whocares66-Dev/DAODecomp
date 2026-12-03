@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/AchievementManagerListener.h"
 #include "Fesl/ListenerList.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include <string.h>
@@ -144,7 +146,6 @@ struct Fesl43C2State
 extern Fesl43C2State *FUN_0041E260();
 extern Manager *DAT_00C1D9E4;
 typedef void(__thiscall *Callback)(void *, int);
-extern void FUN_00431FE0();
 struct Fesl43C2OnlineFeatures
 {
     char pad0[0x84];
@@ -315,7 +316,7 @@ void Fesl43C2OnlineFeatures::FUN_0043C840(int a, int b, int c, int d)
     {
         Fesl::AchievementManagerImpl *errors = DAT_00C1D9E4->errors();
         int e = errors->FUN_00437650(-0x2c3);
-        callbacks.FUN_00438090((Callback)FUN_00431FE0, e);
+        callbacks.FUN_00438090((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved), e);
         return;
     }
     {

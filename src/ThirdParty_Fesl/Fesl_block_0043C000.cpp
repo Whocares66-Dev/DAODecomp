@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/AchievementManagerListener.h"
 #include <string.h>
 #include "Stub.h"
 #include <new>
@@ -187,7 +189,6 @@ Fesl43CState *FUN_0041E260();
 int __fastcall FUN_00437650(int *, int, int);
 typedef void(__thiscall *Callback)(void *, int);
 void __fastcall FUN_00438090(int *, int, Callback, int);
-void FUN_00431FE0();
 
 struct Fesl43COnlineFeatures
 {
@@ -452,7 +453,8 @@ void Fesl43COnlineFeatures::FUN_0043C740(int a, int b, int c, int d)
     {
         int *err = DAT_00C1D9E4->errors();
         ((void(__thiscall *)(int *, Callback, int))FUN_00438090)(
-            callbacks, (Callback)FUN_00431FE0, ((int(__thiscall *)(int *, int))FUN_00437650)(err, -707));
+            callbacks, (Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved),
+            ((int(__thiscall *)(int *, int))FUN_00437650)(err, -707));
         return;
     }
     Fesl43CType storage;

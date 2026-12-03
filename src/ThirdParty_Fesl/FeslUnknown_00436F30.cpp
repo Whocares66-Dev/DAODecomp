@@ -328,7 +328,6 @@ void FeslUnknown_00436F30::vf34()
 template void TransactorImpl::FUN_00438420<Fesl::FeslUnknown_00436F30>(
     int, Fesl::FeslUnknown_00436F30 *, void (Fesl::FeslUnknown_00436F30::*)(Fesl::TxnPacket *, int), unsigned);
 
-// NONMATCHING: 8 bytes differ; the callback's receiver is stored after its four cleared words (exe: before)
 // FUNCTION: 0x00438470 FUN_00438470
 template void TransactorImpl::FUN_00438470<Fesl::FeslUnknown_00436F30>(
     Fesl::TxnPacket *, Fesl::FeslUnknown_00436F30 *, void (Fesl::FeslUnknown_00436F30::*)(Fesl::TxnPacket *, int),
