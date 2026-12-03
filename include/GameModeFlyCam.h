@@ -41,7 +41,7 @@ class GameModeFlyCam : public GameMode
     GameModeFlyCam(int a, void *b);   // 0x0076D3C0
     bool UpdateAnalogInput(float dt); // 0x0076D950
     int UpdateMouseLook();            // 0x0076D620
-    static float s_slowSpeedFactor;   // 0x00B1D698
-    static float s_fastSpeedFactor;   // 0x00B1D69C
+    static const float s_slowSpeedFactor;   // 0x00B1D698
+    static const float s_fastSpeedFactor;   // 0x00B1D69C
 };
 typedef char GameModeFlyCam_size[sizeof(GameModeFlyCam) == 0x84 ? 1 : -1];

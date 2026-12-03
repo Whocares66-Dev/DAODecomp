@@ -134,7 +134,7 @@ CVirtualMachine *g_VirtualMachine;
 extern const bool DAT_00B59409;
 extern const unsigned char DAT_00B593FC;
 extern const unsigned char DAT_00B59400;
-float g_lineOfSightEyeHeight = 1.8f;
+extern const float g_lineOfSightEyeHeight;
 
 CCCreature *GetControlledCreature();
 

@@ -54,7 +54,7 @@ class GameMode : public SmartData::SmartObject
     static void ResetTimeInModes();                           // 0x00694340
     static void SendTimeInModesTelemetry();                   // 0x00694390
     static unsigned int s_timeInModes[13];                    // 0x00C35140 (bss)
-    static float s_idleCursorSeconds;                         // 0x00B0EB34 (rdata)
+    static const float s_idleCursorSeconds;                         // 0x00B0EB34 (rdata)
     void UpdateIdleCursor(float dt);                          // 0x00694880
 
     CameraRig *cameraRig;     // +0x58

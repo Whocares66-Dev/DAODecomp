@@ -1867,7 +1867,7 @@ void CCCreatureStats::LoadFromStruct(Gff4::BlockRef *structure)
 {
     properties.Load(structure, creature->charType == 1);
     int i = 1;
-    unsigned int *ids = s_abilityListFieldIds;
+    const unsigned int *ids = s_abilityListFieldIds;
     int k = 0;
     do
     {
@@ -2199,5 +2199,5 @@ void CCCreatureStats::ApplyPassive(unsigned int ability, int condition, bool app
     }
 }
 
-unsigned int CCCreatureStats::s_abilityListFieldIds[4] = {16306, 16305, 16307, 0xffffffff};
-unsigned char CCCreatureStats::s_abilityListEnabled[4] = {1, 1, 1};
+const unsigned int CCCreatureStats::s_abilityListFieldIds[4] = {16306, 16305, 16307, 0xffffffff};
+const unsigned char CCCreatureStats::s_abilityListEnabled[4] = {1, 1, 1};

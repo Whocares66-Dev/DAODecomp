@@ -17,7 +17,7 @@ extern const unsigned int DAT_00AF0458;
 #include "ECResMan/TypeList.h"
 #include "Stub.h"
 
-int g_one = 1;
+extern const int g_one;
 extern const unsigned char DAT_00AF0460;
 template __declspec(noinline) bool std::vector<Resource>::empty() const;
 

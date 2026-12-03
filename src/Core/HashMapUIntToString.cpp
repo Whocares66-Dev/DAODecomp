@@ -72,7 +72,7 @@ extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
 
 extern const double DAT_00ADE210;
 
-extern float g_cameraFarClipDistance;
+extern const float g_cameraFarClipDistance;
 
 extern float g_framesPerSecond;
 
