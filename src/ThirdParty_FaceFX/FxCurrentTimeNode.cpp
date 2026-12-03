@@ -60,5 +60,18 @@ void FxCurrentTimeNode::vf04()
     type->GetCurrentVersion();
 }
 
+// Slots 5 and 6: the exe shares these bodies with identical code (0x00A15420, FxCombinerNode::vfunction6; 0x0091FC50,
+// a one-argument `return false`).
+void FxCurrentTimeNode::vfunction6(FxFaceGraphNode *dst)
+{
+    if (dst)
+        FxFaceGraphNode::vfunction6(dst);
+}
+
+bool FxCurrentTimeNode::vf18(const FxFaceGraphNodeLink &)
+{
+    return false;
+}
+
 } // namespace Face
 } // namespace OC3Ent

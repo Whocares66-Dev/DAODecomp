@@ -56,5 +56,10 @@ void FxRefObject::vf04()
     type->GetCurrentVersion();
 }
 
+// Slot 3: the exe shares this empty body with the other one-argument no-ops (0x00455850).
+void FxRefObject::Serialize(FxArchive &)
+{
+}
+
 } // namespace Face
 } // namespace OC3Ent

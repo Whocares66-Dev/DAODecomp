@@ -88,5 +88,11 @@ void FxEmotionsWeightNode::vf04()
     type->GetCurrentVersion();
 }
 
+// Slot 5: the exe shares this body with identical code (0x00A180A0, FxMorphTargetNode::vfunction6).
+void FxEmotionsWeightNode::vfunction6(FxFaceGraphNode *dst)
+{
+    FxGenericTargetNode::vfunction6(dst);
+}
+
 } // namespace Face
 } // namespace OC3Ent
