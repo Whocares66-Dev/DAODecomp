@@ -4,7 +4,7 @@
 // Updates the embedded object and returns its status as an HRESULT.
 // From src/ThirdParty_LogitechLCD/0x008974F0_FUN_008974F0.cpp
 // FUNCTION: 0x008974F0
-int CEzLcd::FUN_008974F0(int arg)
+int CEzLcd::SelectDeviceFamily(int arg)
 {
     CLCDOutput *p = &lcdOutput;
     p->SetDeviceFamily(arg, 0);
@@ -21,7 +21,7 @@ int CEzLcd::FUN_00897530(int mode)
     unk338 = mode;
     if (lcdOutput.IsDeviceFamilySupported(mode, 0))
     {
-        if (unk334 != mode && !FUN_008974F0(mode))
+        if (unk334 != mode && !SelectDeviceFamily(mode))
         {
             unk334 = mode;
             return 0;
@@ -31,27 +31,27 @@ int CEzLcd::FUN_00897530(int mode)
     {
         if (lcdOutput.IsDeviceFamilySupported(8, 0))
         {
-            if (unk334 != 8 && !FUN_008974F0(8))
+            if (unk334 != 8 && !SelectDeviceFamily(8))
                 unk334 = 8;
         }
         else if (lcdOutput.IsDeviceFamilySupported(4, 0))
         {
-            if (unk334 != 4 && !FUN_008974F0(4))
+            if (unk334 != 4 && !SelectDeviceFamily(4))
                 unk334 = 4;
         }
         else if (lcdOutput.IsDeviceFamilySupported(1, 0))
         {
-            if (unk334 != 1 && !FUN_008974F0(1))
+            if (unk334 != 1 && !SelectDeviceFamily(1))
                 unk334 = 1;
         }
         else if (lcdOutput.IsDeviceFamilySupported(2, 0))
         {
-            if (unk334 != 2 && !FUN_008974F0(2))
+            if (unk334 != 2 && !SelectDeviceFamily(2))
                 unk334 = 2;
         }
         else if (lcdOutput.IsDeviceFamilySupported(0x80000000, 0))
         {
-            if (unk334 != 0x80000000 && !FUN_008974F0(0x80000000))
+            if (unk334 != 0x80000000 && !SelectDeviceFamily(0x80000000))
                 unk334 = 0x80000000;
         }
     }
@@ -78,7 +78,7 @@ void *FUN_00897740(const int *first, const int *last, int *end)
 // Selects a page by index and locks it on the LCD.
 // From src/ThirdParty_LogitechLCD/0x008978D0_FUN_008978D0.cpp
 // FUNCTION: 0x008978D0
-int CEzLcd::FUN_008978D0(int index)
+int CEzLcd::ShowPage(int index)
 {
     if (index >= unk2F8)
         return 0;

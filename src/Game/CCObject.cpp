@@ -188,7 +188,7 @@ static __forceinline Command *&ReadCurrentCommand(Core::ListQueue<Command *> &qu
     {
         return *position->first;
     }
-    return queue.unkC;
+    return queue.defaultValue;
 }
 
 // From src/Game/0x00640310_CCObject_GetNameText.cpp

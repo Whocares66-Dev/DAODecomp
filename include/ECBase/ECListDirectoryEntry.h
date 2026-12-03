@@ -23,6 +23,6 @@ template <> class ECList<ECFileAccess::DirectoryEntry> : public std::list<ECFile
     ECFileAccess::DirectoryEntry *front(Cursor *cursor);
     ECFileAccess::DirectoryEntry &ValueOrDefault(Cursor *cursor); // 0x004CEEA0
 
-    ECFileAccess::DirectoryEntry unkC;
+    ECFileAccess::DirectoryEntry defaultValue;
 };
 } // namespace ECBase

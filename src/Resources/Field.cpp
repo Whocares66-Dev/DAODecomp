@@ -10,9 +10,9 @@ bool __cdecl Gff4::Field::LabelLess(void *a, void *b)
 
 // From src/Resources/0x0062F0C0_Gff4_Field_StoreFloat.cpp
 // FUNCTION: 0x0062F0C0
-void Gff4::Field::StoreFloat(int offset, float *value)
+void Gff4::Field::StoreFloat(int baseOffset, float *value)
 {
-    *(float *)(offset + unk08) = *value;
+    *(float *)(baseOffset + offset) = *value;
 }
 
 // From src/Resources/0x00A2A5B0_Gff4_Field_SwapEndian.cpp

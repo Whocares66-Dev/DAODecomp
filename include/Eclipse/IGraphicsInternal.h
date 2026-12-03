@@ -129,7 +129,7 @@ class IGraphicsInternal : public IGraphics
     int unk38;
     float frameSeconds;                                             // +0x3C
     double applicationTime;                                         // +0x40
-    double field48;                                                 // +0x48
+    double sceneTime;                                               // +0x48
     int field50;                                                    // +0x50 (width)
     int field54;                                                    // +0x54 (height)
     Graphics::ISceneInstance *scene58;                              // +0x58

@@ -92,7 +92,7 @@ static __forceinline Ability *&CurrentAbility(ECBase::ECList<Ability *> *list,
     {
         return *cursor->first;
     }
-    return list->unkC;
+    return list->defaultValue;
 }
 
 // FUNCTION: 0x0062DB40

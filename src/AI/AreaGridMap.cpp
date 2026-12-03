@@ -31,7 +31,7 @@ inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3
         Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageInfo));
         const Gff4::Field *field = static_cast<const Gff4::Field *>(fieldRef);
         const char *dataBase = reinterpret_cast<const char *>(header) + header->dataBase;
-        int offset = dataPtr + field->unk08 - dataBase;
+        int offset = dataPtr + field->offset - dataBase;
         Gff4::CopyFloatVector3(&out->x, dataBase, offset);
     }
     else
@@ -166,7 +166,7 @@ void *Gff4::StructReader::MakeListReader(void *valueRef, void *result)
     unsigned int local_8[2];
     if (result != 0)
     {
-        unsigned int idx = *(unsigned int *)((char *)((Field *)result)->unk08 + (unsigned int)dataPtr);
+        unsigned int idx = *(unsigned int *)((char *)((Field *)result)->offset + (unsigned int)dataPtr);
         if (idx != 0xffffffff)
         {
             char *base = *(char **)GetQword_0x0(local_8);

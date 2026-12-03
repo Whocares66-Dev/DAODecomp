@@ -34,7 +34,7 @@ template <> inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase:
     if (this->empty())
     {
         position->second = false;
-        return &unkC;
+        return &defaultValue;
     }
     position->first = this->begin();
     position->second = true;
@@ -52,7 +52,7 @@ inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase::ECString>::
         else
             return &*position->first;
     }
-    return &unkC;
+    return &defaultValue;
 }
 
 #include <algorithm>
@@ -270,7 +270,7 @@ int GdaStore::LoadEnvironmentTables()
     names.GetFirst(&position);
     while (position.second)
     {
-        ECBase::ECString *name = position.second ? &*position.first : &names.unkC;
+        ECBase::ECString *name = position.second ? &*position.first : &names.defaultValue;
         unsigned int length = name->GetLength();
         if (length != 0)
         {

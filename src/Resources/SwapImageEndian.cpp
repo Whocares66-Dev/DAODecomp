@@ -124,7 +124,7 @@ void __cdecl Gff4::SwapStructEndian(ImageView image, TypeWord type, unsigned int
         for (unsigned int i = 0; i < static_cast<unsigned int>(layout.GetFieldCount()); ++i)
         {
             Field *member = static_cast<Field *>(layout.GetFieldByIndex(i));
-            unsigned int memberOffset = member->unk08 + offset;
+            unsigned int memberOffset = member->offset + offset;
             SwapStructEndian(image, TypeWord(member->typeWord), memberOffset, visited);
         }
     }

@@ -1058,7 +1058,7 @@ void Eclipse::IGraphicsInternal::TickScene(Graphics::ISceneInstance *scene, bool
     s->WaitAnimationUpdate();
     if (tickFaces)
     {
-        FacialAnimation::FacialAnimationManager::Get()->Update(field48);
+        FacialAnimation::FacialAnimationManager::Get()->Update(sceneTime);
         FacialAnimation::FacialAnimationManager::Get()->vf38();
     }
     s->UpdateObjects();
@@ -1266,7 +1266,7 @@ Eclipse::IGraphicsInternal::IGraphicsInternal()
     frameSeconds = 0.0f;
     overlay60 = 0;
     scene58 = 0;
-    field48 = 0.0;
+    sceneTime = 0.0;
     renderer = 0;
     applicationTime = 0.0;
     directDriver = 0;
@@ -1337,7 +1337,7 @@ void Eclipse::IGraphicsInternal::AdvanceApplicationTime(float dt)
 // FUNCTION: 0x0052AEA0
 void Eclipse::IGraphicsInternal::SetSceneTime(double time)
 {
-    field48 = time;
+    sceneTime = time;
 }
 
 // FUNCTION: 0x0052AEB0

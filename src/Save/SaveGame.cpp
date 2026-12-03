@@ -232,7 +232,7 @@ static __forceinline void Field(Gff4::Template &t, unsigned int id)
     t.AddField(id, Gff4::FieldType(0xe));
 }
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(false)
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }
 
@@ -1012,7 +1012,7 @@ ECBase::ECString __cdecl SaveGame::FindSave(const ECBase::ECString &character, i
     ECBase::ECList<ECFileAccess::DirectoryEntry> files((ECFileAccess::DirectoryEntry()));
     ECFileAccess::FindFiles(folder, L"*.das", files, true);
     ECFileAccess::DirectoryEntry &entry = files.front();
-    if (!entry.unk2C && entry.unk28 > 0)
+    if (!entry.isDirectory && entry.fileSize > 0)
     {
         result = folder + L"\\" + entry.name;
     }
@@ -1827,7 +1827,7 @@ inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId,
             return;
         if ((flags & 0xffff) == 4)
         {
-            block->WriteUint32(field->unk08 + blockOffset, static_cast<const unsigned int *>(value));
+            block->WriteUint32(field->offset + blockOffset, static_cast<const unsigned int *>(value));
         }
     }
 }

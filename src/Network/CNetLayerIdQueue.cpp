@@ -6,7 +6,7 @@ extern const unsigned int DAT_00B58E18;
 // FUNCTION: 0x00A41FE0
 CNetLayerIdQueue::CNetLayerIdQueue(unsigned short tag)
 {
-    ids.unkC = tag;
+    ids.defaultValue = tag;
 }
 
 // FUNCTION: 0x00A42010
@@ -18,7 +18,7 @@ unsigned short CNetLayerIdQueue::PopFront()
         ids.pop_front();
         return result;
     }
-    return ids.unkC;
+    return ids.defaultValue;
 }
 
 // FUNCTION: 0x00A41F30

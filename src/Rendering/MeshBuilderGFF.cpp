@@ -80,7 +80,7 @@ static __forceinline unsigned int ListCount(const Gff4::StructReader::ListPointe
 static __forceinline Gff4::ListReader ReadChunks(Gff4::StructReader &reader, Gff4::Field *field)
 {
     int offset;
-    if (field && (offset = *reinterpret_cast<int *>(reader.dataPtr + field->unk08)) != -1)
+    if (field && (offset = *reinterpret_cast<int *>(reader.dataPtr + field->offset)) != -1)
     {
         unsigned int type = static_cast<unsigned short>(field->typeWord);
         unsigned int image = reinterpret_cast<unsigned int>(reader.image);

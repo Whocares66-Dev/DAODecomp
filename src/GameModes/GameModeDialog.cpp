@@ -805,7 +805,7 @@ void GameModeDialog::ResetConversationState()
     ownerId = -1;
     shownLine = -1;
     speakerId = -1;
-    offeredReplies.FUN_005198D0(false);
+    offeredReplies.ClearStorage(false);
     continueWaitsForClick = false;
     lineHasCut = false;
     skippedCount = 0;
@@ -1071,7 +1071,7 @@ static __forceinline void ReadListStruct(Gff4::StructReader *out, Gff4::ImageHea
     ref.block = (Gff4::Block *)image;
     ref.imageSize = size;
     ref.a = offset;
-    ref.unkC = type;
+    ref.typeIndex = type;
     ref.GetStructReader((unsigned int *)out);
 }
 
@@ -1106,7 +1106,7 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, bool cont
             const unsigned int *entries;
             Gff4::ImageHeader *gImage;
             unsigned int gSize;
-            if (field == 0 || (ofs = *reinterpret_cast<const int *>(root.dataPtr + field->unk08)) == -1)
+            if (field == 0 || (ofs = *reinterpret_cast<const int *>(root.dataPtr + field->offset)) == -1)
             {
                 entries = 0;
                 gImage = 0;

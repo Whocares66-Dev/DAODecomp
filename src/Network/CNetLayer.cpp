@@ -812,7 +812,7 @@ int CNetLayer::JoinSession(unsigned int index, int a2, int a3, int a4, ECBase::E
         if (index < sessionEntryCount)
         {
             CClientExoApp *app = owner;
-            app->field1E8 = 0;
+            app->netHostState = 0;
             joinInProgress = 1;
             hostConnected = 0;
             windowState1 = 0;
@@ -898,7 +898,7 @@ int CNetLayer::DisconnectFromHost()
 {
     if (IsConnectedToHost())
     {
-        owner->field1E8 = 0;
+        owner->netHostState = 0;
         windows[hostWindowIndex].ReleaseAllFrames();
         hostWindowIndex = -1;
     }

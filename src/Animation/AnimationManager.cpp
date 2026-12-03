@@ -161,7 +161,7 @@ static __forceinline const unsigned int *ResolveClipList(Gff4::StructReader &rea
 {
     if (field)
     {
-        int fieldOffset = field->unk08;
+        int fieldOffset = field->offset;
         const char *fields = reader.dataPtr;
         unsigned int offset = *reinterpret_cast<const unsigned int *>(fields + fieldOffset);
         if (offset != ~0u)
@@ -662,7 +662,7 @@ static __forceinline Gff4::ListReader ReadListById(Gff4::StructReader *sr, unsig
     if (field != 0)
     {
         int offset;
-        memcpy(&offset, sr->dataPtr + field->unk08, sizeof(offset));
+        memcpy(&offset, sr->dataPtr + field->offset, sizeof(offset));
         if (offset != -1)
         {
             const unsigned int type = static_cast<unsigned short>(field->typeWord);

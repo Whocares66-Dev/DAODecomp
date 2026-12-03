@@ -23,11 +23,11 @@ class GenericRef
     Block *block;           // +0x0
     unsigned int imageSize; // +0x4
     unsigned int a;         // +0x8
-    unsigned int unkC;      // +0xC
+    unsigned int typeIndex; // +0xC
 };
 } // namespace Gff4
 typedef char Gff4__GenericRef_off_block[offsetof(Gff4::GenericRef, block) == 0x0 ? 1 : -1];
 typedef char Gff4__GenericRef_off_imageSize[offsetof(Gff4::GenericRef, imageSize) == 0x4 ? 1 : -1];
 typedef char Gff4__GenericRef_off_a[offsetof(Gff4::GenericRef, a) == 0x8 ? 1 : -1];
-typedef char Gff4__GenericRef_off_unkC[offsetof(Gff4::GenericRef, unkC) == 0xC ? 1 : -1];
+typedef char Gff4__GenericRef_off_typeIndex[offsetof(Gff4::GenericRef, typeIndex) == 0xC ? 1 : -1];
 typedef char Gff4__GenericRef_size[sizeof(Gff4::GenericRef) == 0x10 ? 1 : -1];

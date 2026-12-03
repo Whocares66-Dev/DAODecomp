@@ -49,7 +49,7 @@ void *TlkFile::FindString(unsigned int key)
     }
     if (listField != 0)
     {
-        int fieldOffset = listField->unk08;
+        int fieldOffset = listField->offset;
         int listOffset = *reinterpret_cast<const int *>(root.dataPtr + fieldOffset);
         if (listOffset != -1)
         {

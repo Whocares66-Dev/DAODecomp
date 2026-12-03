@@ -834,7 +834,7 @@ class CCCreature : public CCObject, public ItemPossessor
     DefaultSet<int> perceivedIds;                                                       // +0xC18
     // ECDynArray: built by ECDynArray<?>::ECDynArray(unsigned) 0x00519A40 in the
     // copy constructor (0x006BAF40); ForScript_ClearPerceptionList 0x006B8D20
-    // empties it with ECDynArray::FUN_005198D0
+    // empties it with ECDynArray::ClearStorage
     ECBase::ECDynArray<unsigned int> pendingHostilityChanged; // +0xC28
     int stealthCheckCountdown;                                // +0xC38
     bool stealthCheckDue;                                     // +0xC3C

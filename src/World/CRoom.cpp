@@ -692,7 +692,7 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *out
         ImageHeader *header = reinterpret_cast<ImageHeader *>(*p);
         const char *base = reinterpret_cast<const char *>(header) + header->dataBase;
         const Field *field = static_cast<const Field *>(valueRef);
-        int offset = dataPtr + field->unk08 - base;
+        int offset = dataPtr + field->offset - base;
         CopyFloatVector3(static_cast<float *>(outVector3), base, offset);
         return outVector3;
     }

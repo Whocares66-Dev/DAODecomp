@@ -98,7 +98,7 @@ void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, float *defaul
         unsigned int *p = GetQword_0x0(buf);
         ImageHeader *image = reinterpret_cast<ImageHeader *>(*p);
         char *data = reinterpret_cast<char *>(image) + image->dataBase;
-        int offset = static_cast<Field *>(field)->unk08 + static_cast<int>(dataPtr - data);
+        int offset = static_cast<Field *>(field)->offset + static_cast<int>(dataPtr - data);
         CopyFloatVector4At(out, data, offset);
         return out;
     }
@@ -177,7 +177,7 @@ unsigned Gff4::StructReader::ReadDword(void *field, unsigned *value)
         unsigned *q = s->GetQword_0x0(buf);
         ImageHeader *image = reinterpret_cast<ImageHeader *>(*q);
         char *data = reinterpret_cast<char *>(image) + image->dataBase;
-        return ReadDwordAt(data, static_cast<Field *>(field)->unk08 + static_cast<unsigned int>(dataPtr - data));
+        return ReadDwordAt(data, static_cast<Field *>(field)->offset + static_cast<unsigned int>(dataPtr - data));
     }
     return *value;
 }
@@ -235,7 +235,7 @@ bool __stdcall GraphicsStructures::ReadMeshChunk(Gff4::StructReader reader, Mesh
     Field *field = reader.GetTemplateView().FindFieldById(8025);
     ListReader list;
     int listOffset;
-    if (!field || (listOffset = *reinterpret_cast<int *>(reader.dataPtr + field->unk08)) == -1)
+    if (!field || (listOffset = *reinterpret_cast<int *>(reader.dataPtr + field->offset)) == -1)
     {
         list.listAddress = 0;
         list.imageAddress = 0;

@@ -91,7 +91,7 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field,
         unsigned int imageWords[2];
         Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageWords));
         char *base = reinterpret_cast<char *>(header) + header->dataBase;
-        return Gff4::ReadStringPtrAt(base, (dataPtr + static_cast<Gff4::Field *>(field)->unk08) - base);
+        return Gff4::ReadStringPtrAt(base, (dataPtr + static_cast<Gff4::Field *>(field)->offset) - base);
     }
     return *static_cast<void **>(fallback);
 }

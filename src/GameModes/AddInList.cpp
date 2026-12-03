@@ -38,7 +38,7 @@ inline __declspec(noinline) void Gff4::BlockRef::SetStringById(unsigned int id, 
                 {
                     if ((tw & 0xffff) == 0xe)
                     {
-                        block->SetString(field->unk08 + blockOffset, static_cast<std::wstring *>(value));
+                        block->SetString(field->offset + blockOffset, static_cast<std::wstring *>(value));
                     }
                 }
             }

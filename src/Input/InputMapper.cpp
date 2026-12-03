@@ -72,7 +72,7 @@ static __forceinline unsigned int &CurrentIndex(ECBase::ECList<unsigned int> *li
 {
     if (cursor->second)
         return *cursor->first;
-    return list->unkC;
+    return list->defaultValue;
 }
 
 // Turns each listed mapping whose text the active input modes allow into its

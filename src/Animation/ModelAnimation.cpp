@@ -321,7 +321,7 @@ static __forceinline void ResolveList(Gff4::ListReader &list, const Gff4::Struct
                                       const Gff4::Field *field)
 {
     unsigned int raw;
-    if (field && (raw = *reinterpret_cast<const unsigned int *>(reader.dataPtr + field->unk08)) != ~0u)
+    if (field && (raw = *reinterpret_cast<const unsigned int *>(reader.dataPtr + field->offset)) != ~0u)
     {
         unsigned int type = static_cast<unsigned short>(field->typeWord);
         Gff4::ImageHeader *image = reader.image;
@@ -343,7 +343,7 @@ static __forceinline Gff4::ListReader ResolveList(const Gff4::StructReader &read
 {
     Gff4::ListReader list;
     unsigned int raw;
-    if (field && (raw = *reinterpret_cast<const unsigned int *>(reader.dataPtr + field->unk08)) != ~0u)
+    if (field && (raw = *reinterpret_cast<const unsigned int *>(reader.dataPtr + field->offset)) != ~0u)
     {
         Gff4::ImageHeader *image = reader.image;
         list.elementType = static_cast<unsigned short>(field->typeWord);

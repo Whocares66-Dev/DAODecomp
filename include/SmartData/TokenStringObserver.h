@@ -69,7 +69,7 @@ class TokenStringObserver : public Messages::Observer
     unsigned char pad_0033;     // +0x33: nothing reads or writes it
     IAttribute *finalAttribute; // +0x34: 0 in the constructor (0x005C7A88); the
                                 // ResolvePath result stored by Resolve (0x005C7B4B)
-    int unk38;                  // +0x38: -1 in the constructor (0x005C7A8B)
+    int reserved38;             // +0x38: -1 in the constructor (0x005C7A8B)
     float delay;                // +0x3C: the constructor's float argument (0x005C7A6B); compared
                                 // by Update (0x005C7D04)
     float elapsed;              // +0x40: 0.0 in the constructor (0x005C7A7A); accumulated by
@@ -80,7 +80,7 @@ typedef char TokenStringObserver_off_text[offsetof(TokenStringObserver, text) ==
 typedef char TokenStringObserver_off_resolved[offsetof(TokenStringObserver, resolved) == 0x30 ? 1 : -1];
 typedef char TokenStringObserver_off_singlePath[offsetof(TokenStringObserver, singlePath) == 0x32 ? 1 : -1];
 typedef char TokenStringObserver_off_finalAttribute[offsetof(TokenStringObserver, finalAttribute) == 0x34 ? 1 : -1];
-typedef char TokenStringObserver_off_unk38[offsetof(TokenStringObserver, unk38) == 0x38 ? 1 : -1];
+typedef char TokenStringObserver_off_reserved38[offsetof(TokenStringObserver, reserved38) == 0x38 ? 1 : -1];
 typedef char TokenStringObserver_off_delay[offsetof(TokenStringObserver, delay) == 0x3C ? 1 : -1];
 typedef char TokenStringObserver_off_elapsed[offsetof(TokenStringObserver, elapsed) == 0x40 ? 1 : -1];
 } // namespace SmartData

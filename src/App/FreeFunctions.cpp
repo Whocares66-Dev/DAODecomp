@@ -152,5 +152,5 @@ template <> __declspec(noinline) void *Core::ListQueue<void *>::PopFront() throw
         this->erase(this->begin());
         return value;
     }
-    return unkC;
+    return defaultValue;
 }

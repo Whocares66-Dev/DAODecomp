@@ -102,7 +102,7 @@ static __forceinline Gff4::ListReader ReadEventList(Gff4::StructReader &reader, 
 {
     Gff4::ListReader result;
     int offset;
-    if (field && (offset = ReadEventListOffset(field->unk08, reader.dataPtr)) != -1)
+    if (field && (offset = ReadEventListOffset(field->offset, reader.dataPtr)) != -1)
     {
         result.elementType = static_cast<unsigned short>(field->typeWord);
         result.imageAddress = reinterpret_cast<int>(reader.image);

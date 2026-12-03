@@ -273,7 +273,7 @@ inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, 
     ListPointer *list = static_cast<ListPointer *>(out);
     if (field != 0)
     {
-        unsigned int offset = *reinterpret_cast<unsigned int *>(dataPtr + field->unk08);
+        unsigned int offset = *reinterpret_cast<unsigned int *>(dataPtr + field->offset);
         if (offset != ~0u)
         {
             ImageHeader *header = reinterpret_cast<ImageHeader *>(Gff4::ReadStringPtrAt(local, 0));
@@ -295,7 +295,7 @@ static __forceinline Gff4::ListReader ReadChildList(const Gff4::StructReader &re
 {
     if (field)
     {
-        const int index = *reinterpret_cast<const int *>(reader.dataPtr + field->unk08);
+        const int index = *reinterpret_cast<const int *>(reader.dataPtr + field->offset);
         if (index != -1)
         {
             Gff4::ListReader result;

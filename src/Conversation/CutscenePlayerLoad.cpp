@@ -55,7 +55,7 @@ static __forceinline Gff4::ListReader ReadList(StructReader *reader, unsigned id
     Gff4::Field *field = FieldById(reader, id);
     if (field)
     {
-        int fieldOffset = field->unk08;
+        int fieldOffset = field->offset;
         int offset = *reinterpret_cast<const int *>(reader->dataPtr + fieldOffset);
         if (offset != -1)
         {
@@ -75,7 +75,7 @@ static __forceinline Gff4::ListReader ReadCurveList(StructReader *reader, unsign
     Gff4::Field *field = FieldById(reader, id);
     if (field)
     {
-        int fieldOffset = field->unk08;
+        int fieldOffset = field->offset;
         int offset = *reinterpret_cast<const int *>(reader->dataPtr + fieldOffset);
         if (offset != -1)
         {
@@ -97,7 +97,7 @@ static __forceinline Gff4::ListPtr ReadActionList(StructReader *reader, unsigned
     Gff4::Field *field = FieldById(reader, id);
     if (field)
     {
-        int fieldOffset = field->unk08;
+        int fieldOffset = field->offset;
         int offset = *reinterpret_cast<const int *>(reader->dataPtr + fieldOffset);
         if (offset != -1)
         {

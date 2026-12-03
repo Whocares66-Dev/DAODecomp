@@ -119,7 +119,7 @@ __forceinline bool ContainsUInt(ECBase::ECDynArray<unsigned int> &v, unsigned in
 
 static __forceinline void ReadCutStruct(const Gff4::GenericRef *value, Gff4::StructReader &reader)
 {
-    Gff4::GenericRef ref = {value->block, value->imageSize, value->a, static_cast<unsigned short>(value->unkC)};
+    Gff4::GenericRef ref = {value->block, value->imageSize, value->a, static_cast<unsigned short>(value->typeIndex)};
     ref.GetStructReader(reinterpret_cast<unsigned int *>(&reader));
 }
 
@@ -149,7 +149,7 @@ void *Conversation::GetLine(void *out, unsigned int index)
     char *item = (char *)list[0] + index * 8;
     int v = *(int *)(item + 8);
     ref.block = (Gff4::Block *)ref2[0];
-    ref.unkC = *(unsigned short *)(item + 4);
+    ref.typeIndex = *(unsigned short *)(item + 4);
     ref.a = v;
     ref.imageSize = ref2[1];
     ref.GetStructReader((unsigned int *)out);
@@ -270,7 +270,7 @@ static __forceinline Gff4::GenericRef MakeLineRef(Gff4::Block *block, unsigned s
     ref.imageSize = size;
     ref.block = block;
     ref.a = offset;
-    ref.unkC = static_cast<unsigned short>(type);
+    ref.typeIndex = static_cast<unsigned short>(type);
     return ref;
 }
 
@@ -284,7 +284,7 @@ static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
     int offset;
     if (field)
     {
-        int fieldOffset = field->unk08;
+        int fieldOffset = field->offset;
         offset = *reinterpret_cast<const int *>(fieldOffset + root.dataPtr);
     }
     if (!field || offset == -1)

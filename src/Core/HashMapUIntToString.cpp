@@ -108,7 +108,7 @@ bool __cdecl FindAllFiles(const ECBase::ECString *path, ECBase::ECList<Directory
 
 void FUN_0042EBD0();
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(0)
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
 {
 }
 

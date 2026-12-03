@@ -66,7 +66,7 @@ template void Core::ListQueue<unsigned int>::ListRemoveValue(const unsigned int 
 // FUNCTION: 0x0079A190
 template <> int *Core::ListQueue<int>::DerefValidListIterator(ECBase::ECList<int>::Cursor *cursor)
 {
-    return cursor->second ? &*cursor->first : &this->unkC;
+    return cursor->second ? &*cursor->first : &this->defaultValue;
 }
 
 // FUNCTION: 0x007D67E0 Core::Vector::VectorReserveIfLarger<EC::Cutscene::Actor::ClipRecord>

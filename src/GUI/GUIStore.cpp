@@ -405,7 +405,7 @@ SmartData::TokenStringObserver::TokenStringObserver(const TokenStringObserver &o
     dirty = other.dirty;
     singlePath = other.singlePath;
     finalAttribute = other.finalAttribute;
-    unk38 = other.unk38;
+    reserved38 = other.reserved38;
     delay = other.delay;
     elapsed = other.elapsed;
 }

@@ -824,7 +824,7 @@ int Pathfinding::World::Step(void *start, void *goal, unsigned int params, void 
             d->fineExpansions = 0;
             ((Path *)*pathPtr)->waypointExtra->elapsedTime = 0.0f;
             ((Path *)*pathPtr)->waypointExtra->list14.Clear(false);
-            ((Path *)*pathPtr)->waypointExtra->list24.FUN_005198D0(false);
+            ((Path *)*pathPtr)->waypointExtra->list24.ClearStorage(false);
             d->currentNode = 0;
         }
         iVar3 = StepPath(start, goal, params, reinterpret_cast<Path **>(pathPtr), timeLimit);

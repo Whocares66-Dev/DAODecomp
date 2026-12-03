@@ -57,8 +57,8 @@ void Gff4::FlatRef::SetOffsetFieldById(int fieldId, unsigned int offset)
 void *Gff4::FlatRef::GetStructListElement(void *out, unsigned int index)
 {
     TemplateView view;
-    unsigned int size = file->GetTemplateView(&view, field8)->GetStructSize();
-    ((FlatRef *)out)->Set(file, field8, size * index + 4 + offset);
+    unsigned int size = file->GetTemplateView(&view, dataOffset)->GetStructSize();
+    ((FlatRef *)out)->Set(file, dataOffset, size * index + 4 + offset);
     return out;
 }
 
@@ -155,7 +155,7 @@ void *Gff4::FlatRef::GetFieldRefById(void *out, unsigned int key)
     Field *field = static_cast<TemplateView *>(GetTemplateView(&local))->FindFieldById(key);
     if (field != 0)
     {
-        ((FlatRef *)out)->Set(file, static_cast<unsigned short>(field->typeWord), field->unk08 + field8);
+        ((FlatRef *)out)->Set(file, static_cast<unsigned short>(field->typeWord), field->offset + dataOffset);
         return out;
     }
     ((FlatRef *)out)->Set(file, 0, 0);
@@ -221,7 +221,7 @@ void *Gff4::FlatRef::Set(FlatFile *file, unsigned int index, unsigned int offset
 {
     this->file = file;
     this->index = index;
-    this->field8ptr = reinterpret_cast<unsigned char *>(offset);
+    this->dataOffsetPtr = reinterpret_cast<unsigned char *>(offset);
     return this;
 }
 
@@ -232,7 +232,7 @@ void *Gff4::FlatRef::GetFieldRef(void *out, void *field)
     if (field)
     {
         FieldRef *f = (FieldRef *)field;
-        unsigned int off = f->offset + field8;
+        unsigned int off = f->offset + dataOffset;
         ((FlatRef *)out)->Set(file, f->index, off);
         return out;
     }
@@ -244,14 +244,14 @@ void *Gff4::FlatRef::GetFieldRef(void *out, void *field)
 // FUNCTION: 0x00A2A9C0
 void *Gff4::FlatRef::GetDataPtr()
 {
-    return field8ptr + (unsigned int)file->data.GetData();
+    return dataOffsetPtr + (unsigned int)file->data.GetData();
 }
 
 // From src/Resources/0x00A2AA10_Gff4_FlatRef_GetFieldPtr.cpp
 // FUNCTION: 0x00A2AA10
 void *Gff4::FlatRef::GetFieldPtr(void *field)
 {
-    int off = ((Field *)field)->unk08;
+    int off = ((Field *)field)->offset;
     return (char *)GetDataPtr() + off;
 }
 

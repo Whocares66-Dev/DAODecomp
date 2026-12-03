@@ -19,7 +19,7 @@ template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>:
 template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(
     const ECFileAccess::DirectoryEntry &);
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(0)
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
 {
 }
 
@@ -209,14 +209,14 @@ bool ECFileAccess::FindFiles(const ECBase::ECString &path, const ECBase::ECStrin
             ECBase::ECString name;
             if (wcscmp(data.cFileName, L".") != 0 && wcscmp(data.cFileName, L"..") != 0)
             {
-                entry.unk2C = (data.dwFileAttributes >> 4) & 1;
+                entry.isDirectory = (data.dwFileAttributes >> 4) & 1;
                 name.Assign(data.cFileName);
                 entry.name = name;
-                entry.unk28 = data.nFileSizeLow;
-                entry.unk20 = (((unsigned __int64)data.ftLastWriteTime.dwHighDateTime << 32) |
-                               data.ftLastWriteTime.dwLowDateTime) -
-                              116444736000000000ULL;
-                entry.unk20 /= 10000000;
+                entry.fileSize = data.nFileSizeLow;
+                entry.lastWriteTime = (((unsigned __int64)data.ftLastWriteTime.dwHighDateTime << 32) |
+                                       data.ftLastWriteTime.dwLowDateTime) -
+                                      116444736000000000ULL;
+                entry.lastWriteTime /= 10000000;
                 files.push_back(entry);
             }
             if (!nextFile(handle, &data))
@@ -262,7 +262,7 @@ bool __cdecl ECFileAccess::DeleteTree(const ECBase::ECString &path, bool a, bool
     entry = *list.front(&it);
     while (it.second == true && ok == true)
     {
-        if (entry.unk2C == true)
+        if (entry.isDirectory == true)
         {
             if (c || d)
                 ok = DeleteTree(dir + entry.name, c, d, c, d);
@@ -339,6 +339,7 @@ done:
 // ECList's constructor for the directory-entry list: the head node, the
 // fallback entry, the size
 // FUNCTION: 0x00408280
-template <> ECBase::ECList<ECFileAccess::DirectoryEntry>::ECList(ECFileAccess::DirectoryEntry fallback) : unkC(fallback)
+template <>
+ECBase::ECList<ECFileAccess::DirectoryEntry>::ECList(ECFileAccess::DirectoryEntry fallback) : defaultValue(fallback)
 {
 }

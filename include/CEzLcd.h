@@ -86,7 +86,7 @@ class CEzLcd
     int Initialize(const wchar_t *, int, int, Pair *, int, int);
     // Additional operations called by CKeyboardLCD (0x008974F0, 0x00897600,
     // 0x008978D0).
-    int FUN_008974F0(int);
+    int SelectDeviceFamily(int);
     int IsConnected();
-    int FUN_008978D0(int);
+    int ShowPage(int);
 };

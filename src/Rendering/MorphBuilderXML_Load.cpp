@@ -84,7 +84,7 @@ static __forceinline unsigned NodeListCount(const Gff4::ListReader &list)
 static __forceinline int MorphListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
 {
     int offset;
-    memcpy(&offset, reader.dataPtr + field.unk08, sizeof(offset));
+    memcpy(&offset, reader.dataPtr + field.offset, sizeof(offset));
     return offset;
 }
 

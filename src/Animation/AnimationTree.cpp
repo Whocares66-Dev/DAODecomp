@@ -44,7 +44,7 @@ __declspec(noinline) void *Gff4::StructReader::ReadList(void *field, void *value
     Gff4::ListReader *out = (Gff4::ListReader *)field;
     if (valueRef != 0)
     {
-        int idx = *(int *)(dataPtr + ((Gff4::Field *)valueRef)->unk08);
+        int idx = *(int *)(dataPtr + ((Gff4::Field *)valueRef)->offset);
         if (idx != -1)
         {
             unsigned int count = (unsigned short)((Gff4::Field *)valueRef)->typeWord;

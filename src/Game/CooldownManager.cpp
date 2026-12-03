@@ -37,7 +37,7 @@ template <> inline __declspec(noinline) CooldownEntry **ECBase::ECList<CooldownE
     if (this->empty())
     {
         cursor->second = false;
-        return &this->unkC;
+        return &this->defaultValue;
     }
     cursor->first = this->begin();
     cursor->second = true;
@@ -67,7 +67,7 @@ static __forceinline CooldownEntry *&Current(Core::ListQueue<CooldownEntry *> &l
     {
         return *pos.first;
     }
-    return list.unkC;
+    return list.defaultValue;
 }
 
 static __forceinline void AssignCursor(ListCursor &dst, const ListCursor &src)

@@ -167,7 +167,7 @@ static __forceinline unsigned NodeListCount(const Gff4::ListReader &list)
 static __forceinline int MorphListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
 {
     int offset;
-    memcpy(&offset, reader.dataPtr + field.unk08, sizeof(offset));
+    memcpy(&offset, reader.dataPtr + field.offset, sizeof(offset));
     return offset;
 }
 
@@ -223,7 +223,7 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field,
         unsigned int imageWords[2];
         Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageWords));
         char *base = reinterpret_cast<char *>(header) + header->dataBase;
-        return Gff4::ReadStringPtrAt(base, (dataPtr + static_cast<Gff4::Field *>(field)->unk08) - base);
+        return Gff4::ReadStringPtrAt(base, (dataPtr + static_cast<Gff4::Field *>(field)->offset) - base);
     }
     return *static_cast<void **>(fallback);
 }

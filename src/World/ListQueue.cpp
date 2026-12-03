@@ -10,5 +10,5 @@ ECBase::ECString Core::ListQueue<ECBase::ECString>::PopFront()
         erase(begin());
         return value;
     }
-    return unkC;
+    return defaultValue;
 }

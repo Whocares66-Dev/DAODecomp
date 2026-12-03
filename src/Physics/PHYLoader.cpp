@@ -69,7 +69,7 @@ __forceinline GenericRef MakeRef(Block *block, unsigned imageSize, unsigned offs
     ref.imageSize = imageSize;
     ref.block = block;
     ref.a = offset;
-    ref.unkC = type & 0xffff;
+    ref.typeIndex = type & 0xffff;
     return ref;
 }
 
@@ -118,7 +118,7 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field,
         unsigned int imageWords[2];
         Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageWords));
         char *base = reinterpret_cast<char *>(header) + header->dataBase;
-        return Gff4::ReadStringPtrAt(base, (dataPtr + static_cast<Gff4::Field *>(field)->unk08) - base);
+        return Gff4::ReadStringPtrAt(base, (dataPtr + static_cast<Gff4::Field *>(field)->offset) - base);
     }
     return *static_cast<void **>(fallback);
 }
@@ -209,7 +209,7 @@ static __forceinline void ReadPhyListEntry(Gff4::GenericRef &ref, const Gff4::Li
     ref.block = list.block;
     ref.imageSize = list.imageSize;
     ref.a = offset;
-    ref.unkC = static_cast<unsigned short>(entry[0]);
+    ref.typeIndex = static_cast<unsigned short>(entry[0]);
 }
 
 static __forceinline float ReadPhyFloatField(Gff4::StructReader *reader, unsigned int id, float initial)
@@ -306,7 +306,7 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
         Gff4::GenericRef ref;
         ref.block = value.block;
         ref.imageSize = value.imageSize;
-        ref.unkC = static_cast<unsigned short>(value.unkC);
+        ref.typeIndex = static_cast<unsigned short>(value.typeIndex);
         ref.a = value.a;
         ref.GetStructReader(reinterpret_cast<unsigned int *>(&shape));
     }
@@ -481,7 +481,7 @@ void GraphicsStructures::PHYLoader::ReadPHYJoint(Gff4::StructReader *reader)
         Gff4::GenericRef jointRef;
         jointRef.block = tmpRef.block;
         jointRef.imageSize = tmpRef.imageSize;
-        jointRef.unkC = static_cast<unsigned short>(tmpRef.unkC);
+        jointRef.typeIndex = static_cast<unsigned short>(tmpRef.typeIndex);
         jointRef.a = tmpRef.a;
         jointRef.GetStructReader(reinterpret_cast<unsigned int *>(&jointData));
     }

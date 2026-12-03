@@ -173,7 +173,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ModelHierarchyReade
             unsigned offset = *offsetWord;
             _ReadBarrier();
             ref.block = list.block;
-            ref.unkC = static_cast<unsigned short>(type);
+            ref.typeIndex = static_cast<unsigned short>(type);
             ref.imageSize = list.imageSize;
             ref.a = offset;
             ref.GetStructReader(reinterpret_cast<unsigned *>(&childReader));

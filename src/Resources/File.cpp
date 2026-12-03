@@ -58,9 +58,9 @@ static __forceinline unsigned int FindOrAppendTemplate(ECBase::ECDynArray<Gff4::
 static __forceinline void InitializeField(Gff4::Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
-    field.unk0 = id;
+    field.label = id;
     field.typeWord = type;
-    field.unk08 = offset;
+    field.offset = offset;
 }
 
 // FUNCTION: 0x004D96A0
@@ -354,7 +354,7 @@ bool Gff4::File::FieldLess(const Field &a, const Field &b)
     {
         return false;
     }
-    bool less = a.unk0 < b.unk0;
+    bool less = a.label < b.label;
     return less;
 }
 
@@ -572,7 +572,7 @@ static __forceinline unsigned char IsGenericValue(unsigned word)
 
 static __forceinline const Gff4::Field *FindCorrespondingField(Gff4::TemplateView &view, const Gff4::Field &field)
 {
-    unsigned id = field.unk0;
+    unsigned id = field.label;
     return view.FindFieldById(id);
 }
 
@@ -660,7 +660,7 @@ bool Gff4::File::ConvertValue(File *srcFile, Block *src, unsigned srcOffset, Typ
                         if (to)
                         {
                             unsigned fromType = from.typeWord, toType = to->typeWord;
-                            unsigned fromOffset = from.unk08, toOffset = to->unk08;
+                            unsigned fromOffset = from.offset, toOffset = to->offset;
                             _ReadBarrier();
                             const unsigned fromAbsolute = AddFieldOffset(srcOffset, fromOffset);
                             const unsigned toAbsolute = AddFieldOffset(dstOffset, toOffset);
@@ -864,7 +864,7 @@ static __forceinline TypeWord ReadFieldTypeWord(const Field *field)
 
 static __forceinline unsigned ReadFieldOffset(const Field *field, unsigned base)
 {
-    return base + field->unk08;
+    return base + field->offset;
 }
 
 static __forceinline File *ResetChildOut(File *self, Block *&out)
@@ -959,7 +959,7 @@ Gff4::Template Gff4::File::BuildTemplate(Template value)
             Field &field = value.fields[i];
             unsigned int alignment = GetTypeAlignment(*(TypeWord *)&field.typeWord);
             total += (alignment - total % alignment) % alignment;
-            field.unk08 = total;
+            field.offset = total;
             total += GetTypeSize(*(TypeWord *)&field.typeWord);
             ++i;
         } while (i < value.fieldCount);
@@ -987,7 +987,7 @@ Gff4::Template Gff4::File::BuildTemplate(Template value)
     {
         Field *source = (Field *)view.GetFieldByIndex(j);
         Field field;
-        InitializeField(field, source->unk0, source->typeWord, source->unk08);
+        InitializeField(field, source->label, source->typeWord, source->offset);
         fields.push_back(field);
         result.fieldCount = result.fields.size();
     }
@@ -1018,7 +1018,7 @@ bool Gff4::File::ExpandStructTemplates(unsigned int templateIndex)
                     do
                     {
                         Field *field = static_cast<Field *>(view.GetFieldByIndex(k));
-                        local.AddField(field->unk0, reinterpret_cast<const FieldType &>(field->typeWord));
+                        local.AddField(field->label, reinterpret_cast<const FieldType &>(field->typeWord));
                         ++k;
                     } while (k < fieldCount);
                     templates[i] = MakeSortedStruct(BuildTemplate(local));

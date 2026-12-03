@@ -5,9 +5,9 @@ extern "C" int __cdecl _wcsnicmp(const wchar_t *a, const wchar_t *b, unsigned n)
 // FUNCTION: 0x00401C50
 ECFileAccess::DirectoryEntry::DirectoryEntry()
 {
-    unk20 = 0;
-    unk28 = 0;
-    unk2C = 0;
+    lastWriteTime = 0;
+    fileSize = 0;
+    isDirectory = 0;
 }
 
 // FUNCTION: 0x004C8E30
@@ -23,9 +23,9 @@ bool ECFileAccess::DirectoryEntry::operator<(const DirectoryEntry &other) const
     {
         return r < 0;
     }
-    if (unk28 != other.unk28)
+    if (fileSize != other.fileSize)
     {
-        return unk28 < other.unk28;
+        return fileSize < other.fileSize;
     }
-    return unk20 < other.unk20;
+    return lastWriteTime < other.lastWriteTime;
 }

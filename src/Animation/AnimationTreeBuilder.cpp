@@ -222,16 +222,16 @@ static __forceinline Gff4::FlatRef GetStructListRef(Gff4::FlatFile *file, unsign
     Gff4::FlatRef list;
     list.file = file;
     list.offset = offset;
-    list.field8 = static_cast<unsigned short>(*file->refs.Find(offset));
+    list.dataOffset = static_cast<unsigned short>(*file->refs.Find(offset));
     return list;
 }
 
 static __forceinline Gff4::FlatRef GetStructListElement(const Gff4::FlatRef &list, unsigned int i)
 {
     Gff4::TemplateView view;
-    unsigned int size = list.file->GetTemplateView(&view, list.field8)->GetStructSize();
+    unsigned int size = list.file->GetTemplateView(&view, list.dataOffset)->GetStructSize();
     Gff4::FlatRef element;
-    element.Set(list.file, list.field8, size * i + 4 + list.offset);
+    element.Set(list.file, list.dataOffset, size * i + 4 + list.offset);
     return element;
 }
 

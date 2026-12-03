@@ -521,18 +521,18 @@ float FacialAnimation::FacialAnimationManager::GetAnimDuration(ECBase::ECString 
     {
         const OC3Ent::Face::FxAnimGroup *b = &set->GetAnimGroup();
         const OC3Ent::Face::FxAnim &e = b->anims.data[found];
-        result = e.unk1C - e.unk18;
-        float temp = set->GetAnimGroup().anims.data[found].unk1C;
+        result = e.endTime - e.startTime;
+        float temp = set->GetAnimGroup().anims.data[found].endTime;
         if (result > temp)
         {
             const OC3Ent::Face::FxAnim &c = set->GetAnimGroup().anims.data[found];
-            float duration = c.unk1C - c.unk18;
+            float duration = c.endTime - c.startTime;
             _ReadWriteBarrier();
             result = duration;
         }
         else
         {
-            result = set->GetAnimGroup().anims.data[found].unk1C;
+            result = set->GetAnimGroup().anims.data[found].endTime;
         }
     }
     if (loaded)

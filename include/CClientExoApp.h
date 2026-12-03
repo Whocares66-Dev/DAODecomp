@@ -257,7 +257,7 @@ class CClientExoApp : public SmartData::SmartObject
     CClientVirtualMachineCommands *clientVirtualMachineCommands; // +0x1DC: 0x005DBB91
     NameRegistry *nameRegistry;                                  // +0x1E0: 0x005D741D in ShutdownGame
     CVirtualMachineCommands *scriptCommands;                     // +0x1E4: 0x005DBE22 in Initialize
-    int field1E8;                                                // +0x1E8: 0x00A341A4 in CNetLayer::DisconnectFromHost
+    int netHostState;                                            // +0x1E8: 0x00A341A4 in CNetLayer::DisconnectFromHost
     ECBase::ECDynArray<ECBase::ECString> v1ec;                   // +0x1EC: 0x005DC721
     int reserved1FC;                                             // +0x1FC
     int reserved200;
@@ -281,7 +281,7 @@ class CClientExoApp : public SmartData::SmartObject
     unsigned int moduleId;                           // +0x2B8: 0x005D4FD4 in GetModule
     Math::SineFade timeScale;                        // +0x2BC: 0x005D77AA in FrameUpdate
     ECBase::ECDynArray<unsigned int> timeScaleHolds; // +0x2DC: 0x005DC80F
-    int unk2EC;                                      // +0x2EC
+    int reserved2EC;                                 // +0x2EC
 
     // Overloads the handler templates are named by
     // (Messages/Private/MemberFunctionMessageHandler.h); the registrations in the

@@ -713,7 +713,7 @@ static __forceinline Gff4::ListReader ReadListField(Gff4::StructReader &root, Gf
 {
     if (field)
     {
-        int fieldOffset = field->unk08;
+        int fieldOffset = field->offset;
         char *fields = root.dataPtr;
         int listOffset = *reinterpret_cast<int *>(fields + fieldOffset);
         if (listOffset != -1)

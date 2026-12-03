@@ -3656,7 +3656,7 @@ template <class T> void ECBase::ECDynArray<T>::RemoveRange(unsigned int index, u
 
 // The executable's folded Clear for 4-byte elements (one body shared by the
 // ECDynArray<int>, <unsigned int> and <void *> callers).
-template <> inline void ECBase::ECDynArray<void *>::FUN_005198D0(bool releaseMemory)
+template <> inline void ECBase::ECDynArray<void *>::ClearStorage(bool releaseMemory)
 {
     if (releaseMemory)
     {
@@ -3669,7 +3669,7 @@ template <> inline void ECBase::ECDynArray<void *>::FUN_005198D0(bool releaseMem
     }
 }
 
-template <> inline void ECBase::ECDynArray<int>::FUN_005198D0(bool releaseMemory)
+template <> inline void ECBase::ECDynArray<int>::ClearStorage(bool releaseMemory)
 {
     if (releaseMemory)
     {
@@ -3682,7 +3682,7 @@ template <> inline void ECBase::ECDynArray<int>::FUN_005198D0(bool releaseMemory
     }
 }
 
-template <> inline void ECBase::ECDynArray<unsigned int>::FUN_005198D0(bool releaseMemory)
+template <> inline void ECBase::ECDynArray<unsigned int>::ClearStorage(bool releaseMemory)
 {
     if (releaseMemory)
     {

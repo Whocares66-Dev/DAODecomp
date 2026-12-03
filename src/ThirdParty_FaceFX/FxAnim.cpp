@@ -43,23 +43,23 @@ FxArrayStorage<FxAnimCurve>::~FxArrayStorage()
 // FUNCTION: 0x00A0C7E0
 void FxAnim::FindBounds()
 {
-    unk18 = 3.4028234663852886e+38f;
-    unk1C = 1.1754943508222875e-38f;
+    startTime = 3.4028234663852886e+38f;
+    endTime = 1.1754943508222875e-38f;
     float low = 0.0f, high = 0.0f;
     unsigned count = curves.count;
 
     for (unsigned i = 0; i < count; ++i)
     {
         curves.data[i].GetRange(&low, &high);
-        float a = low < unk18 ? low : unk18;
-        unk18 = a;
-        float b = high > unk1C ? high : unk1C;
-        unk1C = b;
+        float a = low < startTime ? low : startTime;
+        startTime = a;
+        float b = high > endTime ? high : endTime;
+        endTime = b;
     }
-    if (unk18 == 3.4028234663852886e+38 && unk1C == DAT_00B57368)
+    if (startTime == 3.4028234663852886e+38 && endTime == DAT_00B57368)
     {
-        unk18 = 0.0f;
-        unk1C = 1.0f;
+        startTime = 0.0f;
+        endTime = 1.0f;
     }
 }
 
@@ -125,8 +125,8 @@ template <> inline FxArray<FxAnimCurve>::~FxArray()
 
 // FUNCTION: 0x00A0D020
 FxAnim::FxAnim(const FxAnim &other)
-    : FxNamedObject(other), FxDataContainer(other), curves(other.curves), unk18(other.unk18), unk1C(other.unk1C),
-      fadeInTime(other.fadeInTime), fadeOutTime(other.fadeOutTime), values(other.values),
+    : FxNamedObject(other), FxDataContainer(other), curves(other.curves), startTime(other.startTime),
+      endTime(other.endTime), fadeInTime(other.fadeInTime), fadeOutTime(other.fadeOutTime), values(other.values),
       audioAssetPath(other.audioAssetPath.buf), audioAssetName(other.audioAssetName.buf),
       audioAssetIndex(other.audioAssetIndex), audioAssetPointer(other.audioAssetPointer)
 {
@@ -139,7 +139,7 @@ FxAnim::~FxAnim()
 
 // FUNCTION: 0x00A0D270
 FxAnim::FxAnim()
-    : unk18(0.0f), unk1C(1.0f), fadeInTime(0.16f), fadeOutTime(0.22f), audioAssetIndex(-1), audioAssetPointer(0)
+    : startTime(0.0f), endTime(1.0f), fadeInTime(0.16f), fadeOutTime(0.22f), audioAssetIndex(-1), audioAssetPointer(0)
 {
 }
 

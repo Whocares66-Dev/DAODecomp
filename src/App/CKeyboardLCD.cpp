@@ -107,7 +107,7 @@ void CKeyboardLCD::Refresh()
 {
     if (lcd != 0)
     {
-        lcd->FUN_008978D0(0);
+        lcd->ShowPage(0);
         lcd->Update();
         return;
     }
@@ -141,7 +141,7 @@ void CKeyboardLCD::Initialize()
     ECBase::ECString *t = local.GetText();
     int iVar4 = (int)t->c_str();
     iVar4 = lcd->Initialize((const wchar_t *)iVar4, 0, 0, 0, 0xa0, 0x2b);
-    if (iVar4 == 0 && (lcd->FUN_008974F0(1), lcd->IsConnected()))
+    if (iVar4 == 0 && (lcd->SelectDeviceFamily(1), lcd->IsConnected()))
     {
         lcd->SetAsLCDForegroundApp(1);
         EclipseGame *g = EclipseGame::Get();
@@ -241,7 +241,7 @@ void CKeyboardLCD::ShowLoading()
 {
     if (lcd != 0)
     {
-        lcd->FUN_008978D0(1);
+        lcd->ShowPage(1);
         LocString name(0x52153);
         ECBase::ECString *t = name.GetText();
         int iVar3 = (int)t->c_str();

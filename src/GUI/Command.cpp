@@ -352,7 +352,7 @@ template <class T> static __forceinline void RegisterMessageText(const ECBase::E
 
 typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(false)
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }
 
@@ -367,7 +367,7 @@ template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryL
     if (empty())
     {
         cursor->second = false;
-        return &unkC;
+        return &defaultValue;
     }
     cursor->first = begin();
     cursor->second = true;
@@ -388,7 +388,7 @@ template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryL
             return &*cursor->first;
         }
     }
-    return &unkC;
+    return &defaultValue;
 }
 
 namespace ECFileAccess
@@ -669,7 +669,7 @@ __forceinline Gff4::ListReader Gff4::StructReader::ReadList(void *valueRef)
     const Gff4::Field *field = static_cast<const Gff4::Field *>(valueRef);
     if (field)
     {
-        int fieldOffset = field->unk08;
+        int fieldOffset = field->offset;
         int listOffset = *reinterpret_cast<const int *>(fieldOffset + dataPtr);
         if (listOffset != -1)
         {
@@ -762,7 +762,7 @@ __forceinline Gff4::ListReader ReadListById(Gff4::StructReader &reader, unsigned
     Gff4::Field *field = FindField(reader, id);
     if (field)
     {
-        int fieldOffset = field->unk08;
+        int fieldOffset = field->offset;
         int offset = *reinterpret_cast<const int *>(reader.dataPtr + fieldOffset);
         if (offset != -1)
         {
@@ -918,8 +918,8 @@ static __forceinline void ListElement(FlatFile &file, unsigned offset, unsigned 
 {
     FlatRef *list = static_cast<FlatRef *>(file.GetOffsetFirstRefAt(&storage, offset));
     Gff4::TemplateView view;
-    unsigned stride = list->file->GetTemplateView(&view, list->field8)->GetStructSize();
-    out.Set(list->file, list->field8, list->offset + 4 + stride * index);
+    unsigned stride = list->file->GetTemplateView(&view, list->dataOffset)->GetStructSize();
+    out.Set(list->file, list->dataOffset, list->offset + 4 + stride * index);
 }
 
 static __forceinline void SetVector(FlatRef &ref, unsigned id, const Math::VectorUA4f *source)

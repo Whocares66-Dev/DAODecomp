@@ -38,26 +38,26 @@ struct AtiEscapeInput
 {
     DWORD headerSize;
     DWORD command;
-    DWORD unk08;
-    DWORD unk0C;
+    DWORD reserved08;
+    DWORD reserved0C;
     DWORD payloadSize;
-    DWORD unk14;
-    DWORD unk18[14];
+    DWORD queryType;
+    DWORD payload[14];
 };
 
 struct AtiEscapeOutput
 {
-    DWORD unk00;
+    DWORD outputSize;
     volatile DWORD gpuCount;
-    DWORD unk08[78];
+    DWORD reserved[78];
 };
 
 struct AtiVistaPrivateData
 {
     DWORD headerSize;
-    DWORD unk04;
-    DWORD unk08;
-    DWORD unk0C;
+    DWORD version;
+    DWORD escapeCode;
+    DWORD reserved0C;
     ULONGLONG headerPad[14];
     DWORD inputSize;
     AtiEscapeInput input;
@@ -129,10 +129,10 @@ int FUN_00A1E3D0(int *pGpuCount)
     AtiEscapeOutput output;
     input.headerSize = 0x10;
     input.command = 0x400134;
-    input.unk08 = 0;
-    input.unk0C = 0;
+    input.reserved08 = 0;
+    input.reserved0C = 0;
     input.payloadSize = 0x40;
-    input.unk14 = 1;
+    input.queryType = 1;
     memset(&output, 0, sizeof(output));
 
     HDC hdc = CreateDCA("DISPLAY", NULL, NULL, NULL);
@@ -210,19 +210,19 @@ int FUN_00A1E480(int *pGpuCount)
     AtiVistaPrivateData privateData;
     memset(&privateData, 0, sizeof(privateData));
     privateData.outputSize = sizeof(AtiEscapeOutput);
-    privateData.output.unk00 = sizeof(AtiEscapeOutput);
+    privateData.output.outputSize = sizeof(AtiEscapeOutput);
 
     memset(&query.escape, 0, sizeof(query.escape));
     privateData.headerSize = 0x80;
-    privateData.unk04 = 0x10000;
-    privateData.unk08 = 0x03000003;
+    privateData.version = 0x10000;
+    privateData.escapeCode = 0x03000003;
     privateData.inputSize = sizeof(AtiEscapeInput);
     privateData.input.headerSize = 0x10;
     privateData.input.command = 0x400134;
-    privateData.input.unk08 = 0;
-    privateData.input.unk0C = 0;
+    privateData.input.reserved08 = 0;
+    privateData.input.reserved0C = 0;
     privateData.input.payloadSize = 0x40;
-    privateData.input.unk14 = 1;
+    privateData.input.queryType = 1;
 
     query.escape.hAdapter = hAdapter;
     query.escape.pPrivateDriverData = &privateData;

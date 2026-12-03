@@ -277,7 +277,7 @@ template <> inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase:
     if (this->empty())
     {
         cursor->second = false;
-        return &unkC;
+        return &defaultValue;
     }
     cursor->first = this->begin();
     cursor->second = true;
@@ -294,7 +294,7 @@ template <> inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase:
         else
             return &*cursor->first;
     }
-    return &unkC;
+    return &defaultValue;
 }
 
 static __forceinline unsigned int PlotCount(Plots &plots)
@@ -306,7 +306,7 @@ static __forceinline unsigned int PlotCount(Plots &plots)
     if (!field)
         return 0;
     int offset;
-    memcpy(&offset, root.dataPtr + field->unk08, sizeof(offset));
+    memcpy(&offset, root.dataPtr + field->offset, sizeof(offset));
     if (offset == -1)
         return 0;
     const Gff4::ImageHeader *image = root.image;
@@ -356,7 +356,7 @@ bool PlotManager::LoadPlotResources()
     names.GetFirst(&it);
     while (it.second)
     {
-        ECBase::ECString &name = it.second ? *it.first : names.unkC;
+        ECBase::ECString &name = it.second ? *it.first : names.defaultValue;
         Resources res = Resources::Find(name, DAT_00AF046C);
         if (!res.resource)
             continue;

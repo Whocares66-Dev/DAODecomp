@@ -2,7 +2,7 @@
 #include "ECBase/ECList.h"
 
 // A list of ids: the exe stores ECBase::ECList<unsigned short> (proxy word,
-// sentinel node, size, and the default id in unkC at +0xC).
+// sentinel node, size, and the default id in defaultValue at +0xC).
 class CNetLayerIdQueue
 {
   public:

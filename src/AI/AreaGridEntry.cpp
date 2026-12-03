@@ -55,7 +55,7 @@ inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *value
     if (result != 0)
     {
         Field *field = static_cast<Field *>(result);
-        unsigned int idx = *reinterpret_cast<unsigned int *>(dataPtr + field->unk08);
+        unsigned int idx = *reinterpret_cast<unsigned int *>(dataPtr + field->offset);
         if (idx != 0xffffffff)
         {
             ImageHeader *header = *reinterpret_cast<ImageHeader **>(GetQword_0x0(local_8));
@@ -90,7 +90,7 @@ inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3
         Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageInfo));
         const Gff4::Field *field = static_cast<const Gff4::Field *>(fieldRef);
         const char *dataBase = reinterpret_cast<const char *>(header) + header->dataBase;
-        int offset = dataPtr + field->unk08 - dataBase;
+        int offset = dataPtr + field->offset - dataBase;
         Gff4::CopyFloatVector3(&out->x, dataBase, offset);
     }
     else

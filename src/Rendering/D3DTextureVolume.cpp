@@ -387,7 +387,7 @@ static __forceinline ECBase::ECString &CursorElement(ECBase::ECList<ECBase::ECSt
             _invalid_parameter_noinfo();
         return ListPeek::ValueOf(node);
     }
-    return list->unkC;
+    return list->defaultValue;
 }
 
 // FUNCTION: 0x00875210

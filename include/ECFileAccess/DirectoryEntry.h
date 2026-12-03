@@ -7,9 +7,9 @@ class DirectoryEntry
 {
   public:
     ECBase::ECString name;
-    unsigned __int64 unk20;
-    unsigned unk28;
-    char unk2C;
+    unsigned __int64 lastWriteTime;
+    unsigned fileSize;
+    char isDirectory;
 
     DirectoryEntry();
     bool operator<(const DirectoryEntry &other) const;

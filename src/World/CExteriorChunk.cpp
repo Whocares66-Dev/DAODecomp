@@ -639,7 +639,7 @@ static __forceinline void ReadList(Gff4::ListReader &list, Gff4::StructReader &r
 {
     Gff4::Field *field = root.GetTemplateView().FindFieldById(id);
     int offset;
-    if (field == 0 || (offset = readOffset(field->unk08, root.dataPtr)) == -1)
+    if (field == 0 || (offset = readOffset(field->offset, root.dataPtr)) == -1)
     {
         list.listAddress = 0;
         list.imageAddress = 0;

@@ -46,7 +46,7 @@ bool GraphicsStructures::ModelHierarchyReader::ReadEmitterAttachments(Gff4::Stru
         _ReadBarrier();
         Gff4::GenericRef ref;
         ref.block = list.block;
-        ref.unkC = static_cast<unsigned short>(type);
+        ref.typeIndex = static_cast<unsigned short>(type);
         ref.imageSize = list.imageSize;
         ref.a = offset;
         Gff4::StructReader entry;

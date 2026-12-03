@@ -188,6 +188,6 @@ extern __declspec(selectany) Math::Vector4f *(FixedArray<Math::Vector4f>::*const
     &FixedArray<Math::Vector4f>::At;
 
 // FUNCTION: 0x00482350
-template <> ECBase::ECList<ECBase::ECString>::ECList(ECBase::ECString fallback) : unkC(fallback.textref())
+template <> ECBase::ECList<ECBase::ECString>::ECList(ECBase::ECString fallback) : defaultValue(fallback.textref())
 {
 }

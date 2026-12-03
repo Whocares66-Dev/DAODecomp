@@ -1061,7 +1061,7 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
     if (empty())
     {
         cursor->second = false;
-        return &unkC;
+        return &defaultValue;
     }
     cursor->first = begin();
     cursor->second = true;
@@ -1084,7 +1084,7 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
             return &*cursor->first;
         }
     }
-    return &unkC;
+    return &defaultValue;
 }
 
 // FUNCTION: 0x00625830
@@ -1109,7 +1109,7 @@ void GUI::GUICommunityFeatures::RefreshData()
         lists[i].front(&cursor);
         while (cursor.second)
         {
-            ECFileAccess::DirectoryEntry &entry = cursor.second ? *cursor.first : lists[i].unkC;
+            ECFileAccess::DirectoryEntry &entry = cursor.second ? *cursor.first : lists[i].defaultValue;
             GUIScreenshotInfo *info = new GUIScreenshotInfo();
             if (info != 0)
             {

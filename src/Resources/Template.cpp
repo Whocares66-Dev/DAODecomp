@@ -59,7 +59,7 @@ void Gff4::Template::AddField(unsigned int id, FieldType typeWord)
     {
         Field b = Field();
         b.typeWord = typeWord.value;
-        b.unk0 = id;
+        b.label = id;
         fields.push_back(b);
         fieldCount = fields.size();
     }
@@ -78,9 +78,9 @@ Gff4::View Gff4::Template::GetView() const
 void Gff4::Template::AddField(unsigned int id, FieldType type, int offset)
 {
     Field bd = Field();
-    bd.unk0 = id;
+    bd.label = id;
     bd.typeWord = type.value;
-    bd.unk08 = offset;
+    bd.offset = offset;
     fields.push_back(bd);
     fieldCount = fields.size();
 }

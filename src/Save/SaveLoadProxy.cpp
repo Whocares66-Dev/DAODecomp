@@ -88,7 +88,7 @@ extern CClientOptions *g_ClientOptions;
 extern CRules *g_rules;
 extern ECBase::ECString g_emptyString;
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(false)
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }
 
@@ -107,7 +107,7 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
     if (empty())
     {
         cursor->second = false;
-        return &unkC;
+        return &defaultValue;
     }
     cursor->first = begin();
     cursor->second = true;
@@ -130,7 +130,7 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
             return &*cursor->first;
         }
     }
-    return &unkC;
+    return &defaultValue;
 }
 
 namespace ECFileAccess
@@ -620,19 +620,19 @@ void SaveLoadProxy::FindNewestSaveOfKind(const ECBase::ECString &dir, int kind, 
     {
         ECBase::ECString folder;
         ECBase::ECList<ECFileAccess::DirectoryEntry> innerFiles((ECFileAccess::DirectoryEntry()));
-        ECFileAccess::DirectoryEntry &dirEntry = it.second ? *it.first : files.unkC;
-        if (dirEntry.unk2C)
+        ECFileAccess::DirectoryEntry &dirEntry = it.second ? *it.first : files.defaultValue;
+        if (dirEntry.isDirectory)
         {
             innerFiles.clear();
             ECBase::ECString::Format(&folder, L"%ls\\%ls", dir.c_str(), dirEntry.name.c_str());
             ECFileAccess::FindFiles(folder, L"*.das", innerFiles, true);
             ECFileAccess::DirectoryEntry &fileEntry = innerFiles.front();
-            if (!fileEntry.unk2C && fileEntry.unk28 > 0 && fileEntry.unk20 > *bestTime)
+            if (!fileEntry.isDirectory && fileEntry.fileSize > 0 && fileEntry.lastWriteTime > *bestTime)
             {
                 ECBase::ECString slotStr = dirEntry.name.CheckedSubstring(prefixLen, (unsigned)-1);
                 *outSlot = slotStr.WideToLongSigned();
                 *outKind = kind;
-                *bestTime = fileEntry.unk20;
+                *bestTime = fileEntry.lastWriteTime;
                 *outPath = folder + L"\\" + fileEntry.name;
             }
         }
@@ -725,7 +725,7 @@ void SaveLoadProxy::GatherCharacterFolders(ECBase::ECDynArray<SaveEntry> &out)
     files.front(&cursor);
     while (cursor.second)
     {
-        const ECBase::ECString &directory = (cursor.second ? *cursor.first : files.unkC).name;
+        const ECBase::ECString &directory = (cursor.second ? *cursor.first : files.defaultValue).name;
         long slot = -1;
         int kind = ManualSave;
         unsigned __int64 time = 0;
@@ -1190,14 +1190,14 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
     dirs.front(&it);
     while (it.second)
     {
-        ECFileAccess::DirectoryEntry &dirEntry = it.second ? *it.first : dirs.unkC;
-        if (dirEntry.unk2C)
+        ECFileAccess::DirectoryEntry &dirEntry = it.second ? *it.first : dirs.defaultValue;
+        if (dirEntry.isDirectory)
         {
             files.clear();
             ECBase::ECString::Format(&subFolder, L"%ls%ls", folder.c_str(), dirEntry.name.c_str());
             ECFileAccess::FindFiles(subFolder, L"*.das", files, true);
             ECFileAccess::DirectoryEntry &fileEntry = files.front();
-            if (!fileEntry.unk2C && fileEntry.unk28 > 0)
+            if (!fileEntry.isDirectory && fileEntry.fileSize > 0)
             {
                 ECBase::ECString slotStr = dirEntry.name.CheckedSubstring(prefixLen, (unsigned)-1);
                 int slotNum = slotStr.WideToLongSigned();
@@ -1226,7 +1226,7 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
                     reader = *static_cast<Gff4::StructReader *>(view.GetRootStructReader(rootBuf));
                 }
                 ECBase::ECString screenshot = ScreenshotPath(*currentHeroDir.GetValueAddress(), slotNum, kind, true);
-                AddSaveFileInfo(slotNum, kind, fileEntry.name, fileEntry.unk20, reader, screenshot);
+                AddSaveFileInfo(slotNum, kind, fileEntry.name, fileEntry.lastWriteTime, reader, screenshot);
                 ::operator delete(metaData);
             }
         }

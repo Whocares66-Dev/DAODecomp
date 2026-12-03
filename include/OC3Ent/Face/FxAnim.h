@@ -72,8 +72,8 @@ class FxAnim : public FxNamedObject, public FxDataContainer
     virtual void Serialize(FxArchive &arc); // 0x00A0D330
 
     FxArray<FxAnimCurve> curves;    // +0xC
-    float unk18;                    // +0x18 startTime (0.0f)
-    float unk1C;                    // +0x1C endTime (1.0f)
+    float startTime;                // +0x18 (0.0f)
+    float endTime;                  // +0x1C (1.0f)
     float fadeInTime;               // +0x20 (0.16f)
     float fadeOutTime;              // +0x24 (0.22f)
     FxArray<NamedValue> values;     // +0x28

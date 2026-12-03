@@ -23,12 +23,10 @@ extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
 typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
 
-
 template <> GraphicsStructures::Morph::NodeInfo &MorphNodeMap::operator[](const ECBase::ECString &);
 template <> MorphNodeMap::iterator MorphNodeMap::_Mybase::lower_bound(const ECBase::ECString &);
 // The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
-template <>
-__declspec(noinline) MorphNodeMap::size_type MorphNodeMap::_Mybase::count(const ECBase::ECString &key) const
+template <> __declspec(noinline) MorphNodeMap::size_type MorphNodeMap::_Mybase::count(const ECBase::ECString &key) const
 {
     return !empty() && const_cast<_Hash *>(this)->find(key) != end();
 }
@@ -90,7 +88,7 @@ static __forceinline unsigned NodeListCount(const Gff4::ListReader &list)
 static __forceinline int MorphListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
 {
     int offset;
-    memcpy(&offset, reader.dataPtr + field.unk08, sizeof(offset));
+    memcpy(&offset, reader.dataPtr + field.offset, sizeof(offset));
     return offset;
 }
 

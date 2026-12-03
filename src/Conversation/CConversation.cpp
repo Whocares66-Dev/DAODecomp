@@ -134,7 +134,7 @@ __forceinline bool ContainsUInt(ECBase::ECDynArray<unsigned int> &v, unsigned in
 
 static __forceinline void ReadCutStruct(const Gff4::GenericRef *value, Gff4::StructReader &reader)
 {
-    Gff4::GenericRef ref = {value->block, value->imageSize, value->a, static_cast<unsigned short>(value->unkC)};
+    Gff4::GenericRef ref = {value->block, value->imageSize, value->a, static_cast<unsigned short>(value->typeIndex)};
     ref.GetStructReader(reinterpret_cast<unsigned int *>(&reader));
 }
 
@@ -1340,7 +1340,7 @@ int Conversation::FirstAvailable(unsigned int count, unsigned int *lines)
             int off = 0;
             void *refImage;
             unsigned int refSize;
-            if (field == 0 || (off = *reinterpret_cast<const int *>(root.dataPtr + field->unk08)) == -1)
+            if (field == 0 || (off = *reinterpret_cast<const int *>(root.dataPtr + field->offset)) == -1)
             {
                 entry = 0;
                 refImage = 0;
@@ -1358,7 +1358,7 @@ int Conversation::FirstAvailable(unsigned int count, unsigned int *lines)
             unsigned int a = *(unsigned int *)(entry + 8 + line * 8);
             ref.block = static_cast<Gff4::Block *>(refImage);
             unsigned short b = *(unsigned short *)(entry + 4 + line * 8);
-            ref.unkC = b;
+            ref.typeIndex = b;
             ref.imageSize = refSize;
             ref.a = a;
             ref.GetStructReader(reinterpret_cast<unsigned int *>(&local30));
@@ -1392,7 +1392,7 @@ int Conversation::FirstAvailableReply(unsigned int count, unsigned int *lines)
             int off = 0;
             void *refImage;
             unsigned int refSize;
-            if (field == 0 || (off = *reinterpret_cast<const int *>(root.dataPtr + field->unk08)) == -1)
+            if (field == 0 || (off = *reinterpret_cast<const int *>(root.dataPtr + field->offset)) == -1)
             {
                 entry = 0;
                 refImage = 0;
@@ -1410,7 +1410,7 @@ int Conversation::FirstAvailableReply(unsigned int count, unsigned int *lines)
             unsigned int a = *(unsigned int *)(entry + 8 + line * 8);
             ref.block = static_cast<Gff4::Block *>(refImage);
             unsigned short b = *(unsigned short *)(entry + 4 + line * 8);
-            ref.unkC = b;
+            ref.typeIndex = b;
             ref.imageSize = refSize;
             ref.a = a;
             ref.GetStructReader(reinterpret_cast<unsigned int *>(&local30));
@@ -1680,7 +1680,7 @@ static __forceinline Gff4::GenericRef MakeLineRef(Gff4::Block *block, unsigned s
     ref.imageSize = size;
     ref.block = block;
     ref.a = offset;
-    ref.unkC = static_cast<unsigned short>(type);
+    ref.typeIndex = static_cast<unsigned short>(type);
     return ref;
 }
 
@@ -1694,7 +1694,7 @@ static __forceinline Gff4::ListPtr LineList(Gff4::ImageView &image)
     int offset;
     if (field)
     {
-        int fieldOffset = field->unk08;
+        int fieldOffset = field->offset;
         offset = *reinterpret_cast<const int *>(fieldOffset + root.dataPtr);
     }
     if (!field || offset == -1)

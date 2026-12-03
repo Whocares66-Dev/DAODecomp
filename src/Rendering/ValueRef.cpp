@@ -1680,7 +1680,7 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
             Gff4::Field *g = reader.GetTemplateView(&elem)->FindFieldById(0xbd2);
             if (g != 0)
             {
-                int idx = *(int *)(reader.dataPtr + g->unk08);
+                int idx = *(int *)(reader.dataPtr + g->offset);
                 if (idx != -1)
                 {
                     SetList(list, (char *)((int)reader.image + idx + *(int *)((char *)reader.image + 0x18)),

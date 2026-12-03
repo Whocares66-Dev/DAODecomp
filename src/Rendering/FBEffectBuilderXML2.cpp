@@ -37,7 +37,7 @@ template <class T> T *ECStack<T>::Top(Cursor *cursor)
     if (this->empty())
     {
         cursor->second = false;
-        return &this->unkC;
+        return &this->defaultValue;
     }
     cursor->first = this->end();
     --cursor->first;

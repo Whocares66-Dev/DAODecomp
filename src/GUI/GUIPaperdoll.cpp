@@ -308,7 +308,7 @@ template <class T> static __forceinline void RegisterMessageText(const ECBase::E
 
 typedef ECBase::ECList<ECFileAccess::DirectoryEntry> DirectoryList;
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(false)
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }
 
@@ -323,7 +323,7 @@ template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryL
     if (empty())
     {
         cursor->second = false;
-        return &unkC;
+        return &defaultValue;
     }
     cursor->first = begin();
     cursor->second = true;
@@ -344,7 +344,7 @@ template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryL
             return &*cursor->first;
         }
     }
-    return &unkC;
+    return &defaultValue;
 }
 
 template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<
@@ -414,7 +414,7 @@ void GUI::GUIPaperdoll::SetOrientation(float *quaternion)
 // FUNCTION: 0x007B2310
 bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage(void *msg)
 {
-    float scale = (float)g_graphics->field48;
+    float scale = (float)g_graphics->sceneTime;
     float angle = (float)(scale * rotationSpeed * 0.0010000000474974513);
     Quaternion local20;
     Quaternion local10;
@@ -433,7 +433,7 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollLeftMessage(void *msg)
 bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollRightMessage(void *msg)
 {
     Quaternion qa;
-    float a = (float)g_graphics->field48;
+    float a = (float)g_graphics->sceneTime;
     Quaternion *quat = &creatureOrientation;
     float yaw = (float)(-a * rotationSpeed * 0.0010000000474974513);
     Quaternion *r = Quaternion::FromYawPitchRoll(&qa, yaw, 0.0f, 0.0f);
@@ -1373,7 +1373,7 @@ bool GUI::GUIPaperdoll::HandleMessage_LoadSeededCharactersMessage(void *)
         for (unsigned int i = 0; i < count; ++i)
         {
             CharData character;
-            ECFileAccess::DirectoryEntry &entry = cursor.second ? *cursor.first : files.unkC;
+            ECFileAccess::DirectoryEntry &entry = cursor.second ? *cursor.first : files.defaultValue;
             ReadCharFile(&entry.name, &character);
             AppendCharacter(*characters, new CharData(character));
             files.GetNext(&cursor);
@@ -4938,7 +4938,7 @@ __forceinline Gff4::ListReader Gff4::StructReader::ReadList(void *valueRef)
     const Gff4::Field *field = static_cast<const Gff4::Field *>(valueRef);
     if (field)
     {
-        int fieldOffset = field->unk08;
+        int fieldOffset = field->offset;
         int listOffset = *reinterpret_cast<const int *>(fieldOffset + dataPtr);
         if (listOffset != -1)
         {
@@ -5452,7 +5452,7 @@ __forceinline Gff4::ListReader ReadListById(Gff4::StructReader &reader, unsigned
     Gff4::Field *field = FindField(reader, id);
     if (field)
     {
-        int fieldOffset = field->unk08;
+        int fieldOffset = field->offset;
         int offset = *reinterpret_cast<const int *>(reader.dataPtr + fieldOffset);
         if (offset != -1)
         {

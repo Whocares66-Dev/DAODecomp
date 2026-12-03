@@ -22,7 +22,7 @@
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(false)
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }
 
@@ -55,7 +55,7 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
     if (empty())
     {
         cursor->second = false;
-        return &unkC;
+        return &defaultValue;
     }
     cursor->first = begin();
     cursor->second = true;
@@ -78,7 +78,7 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
             return &*cursor->first;
         }
     }
-    return &unkC;
+    return &defaultValue;
 }
 
 namespace ECFileAccess
@@ -393,7 +393,7 @@ void GUI::GUIScreenshots::RefreshData()
     while (it.second)
     {
         {
-            ECFileAccess::DirectoryEntry entry(it.second ? *it.first : files.unkC);
+            ECFileAccess::DirectoryEntry entry(it.second ? *it.first : files.defaultValue);
             ECFileAccess::PNGFileAccess png(dir + entry.name, DAT_00AF0444, DAT_00AF0458, 2);
             if (png.handle != INVALID_HANDLE_VALUE && png.descriptionWritten == 1)
             {

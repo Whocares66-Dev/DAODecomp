@@ -27,7 +27,7 @@ static __forceinline unsigned int &CurrentBindingIndex(Input::BindingList *list,
 {
     if (cursor->second)
         return *cursor->first;
-    return list->unkC;
+    return list->defaultValue;
 }
 
 // FUNCTION: 0x006DC880
@@ -1244,7 +1244,7 @@ template <> inline __declspec(noinline) unsigned int *ECBase::ECList<unsigned in
     if (empty())
     {
         cursor->second = false;
-        return &unkC;
+        return &defaultValue;
     }
     cursor->first = begin();
     cursor->second = true;
@@ -1265,7 +1265,7 @@ template <> inline __declspec(noinline) unsigned int *ECBase::ECList<unsigned in
             return &*cursor->first;
         }
     }
-    return &unkC;
+    return &defaultValue;
 }
 
 template <>

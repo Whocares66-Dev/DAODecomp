@@ -13,12 +13,12 @@
 
 static __forceinline unsigned int GetFieldOffset(const Gff4::Field *field)
 {
-    return field->unk08;
+    return field->offset;
 }
 
 static __forceinline unsigned int GetFieldOffset(const volatile Gff4::Field *field)
 {
-    return field->unk08;
+    return field->offset;
 }
 
 static __forceinline Gff4::Field *Find(Gff4::BlockRef *ref, Gff4::TemplateView *out, unsigned int id)

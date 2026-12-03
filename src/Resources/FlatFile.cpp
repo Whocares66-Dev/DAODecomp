@@ -12,9 +12,9 @@ namespace Gff4
 static __forceinline void InitializeField(Field &field, unsigned int id, unsigned int type, unsigned int offset)
 {
     memset(&field, 0, sizeof(field));
-    field.unk0 = id;
+    field.label = id;
     field.typeWord = type;
-    field.unk08 = offset;
+    field.offset = offset;
 }
 
 static __forceinline int AddUniqueTemplate(ECBase::ECDynArray<Template> &templates, const Template &sorted)
@@ -221,7 +221,7 @@ Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
             Field &field = value.fields[i];
             unsigned alignment = GetTypeAlignment(reinterpret_cast<const TypeWord &>(field.typeWord));
             total += (alignment - total % alignment) % alignment;
-            field.unk08 = total;
+            field.offset = total;
             total += GetTypeSize(reinterpret_cast<const TypeWord &>(field.typeWord));
             ++i;
         } while (i < value.fieldCount);
@@ -249,7 +249,7 @@ Gff4::Template Gff4::FlatFile::MakeAlignedStruct(Template value)
     {
         Field *source = (Field *)view.GetFieldByIndex(i);
         Field field;
-        InitializeField(field, source->unk0, source->typeWord, source->unk08);
+        InitializeField(field, source->label, source->typeWord, source->offset);
         fields.push_back(field);
         result.fieldCount = result.fields.size();
     }

@@ -78,7 +78,7 @@ struct ChildRef : Gff4::GenericRef
         block = b;
         a = offset;
         imageSize = size;
-        unkC = type;
+        typeIndex = type;
     }
 };
 
@@ -106,7 +106,7 @@ struct ListPtr_58FAC0
         r.block = block;
         r.imageSize = size;
         r.a = offset;
-        r.unkC = (unsigned short)p[0];
+        r.typeIndex = (unsigned short)p[0];
         return r;
     }
     __forceinline Gff4::GenericRef GetElement(const unsigned int *p, unsigned int imageSize) const
@@ -117,7 +117,7 @@ struct ListPtr_58FAC0
         r.block = block;
         r.imageSize = imageSize;
         r.a = offset;
-        r.unkC = (unsigned short)p[0];
+        r.typeIndex = (unsigned short)p[0];
         return r;
     }
 };
@@ -262,7 +262,7 @@ inline __declspec(noinline) unsigned int Gff4::StructReader::ReadDword(void *fie
         unsigned int buf[2];
         ImageHeader *header = reinterpret_cast<ImageHeader *>(*GetQword_0x0(buf));
         char *data = reinterpret_cast<char *>(header) + header->dataBase;
-        return ReadDwordAt(data, static_cast<Field *>(field)->unk08 + static_cast<unsigned int>(dataPtr - data));
+        return ReadDwordAt(data, static_cast<Field *>(field)->offset + static_cast<unsigned int>(dataPtr - data));
     }
     return *value;
 }
@@ -273,7 +273,7 @@ inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, 
     ListPointer *list = static_cast<ListPointer *>(out);
     if (field)
     {
-        unsigned int offset = *reinterpret_cast<unsigned int *>(dataPtr + field->unk08);
+        unsigned int offset = *reinterpret_cast<unsigned int *>(dataPtr + field->offset);
         if (offset != (unsigned int)-1)
         {
             unsigned int buf[2];
@@ -382,7 +382,7 @@ struct ClothChildRef_5918A0 : Gff4::GenericRef
         block = b;
         imageSize = size;
         a = offset;
-        unkC = type;
+        typeIndex = type;
     }
 };
 
@@ -401,7 +401,7 @@ struct AmbientChildRef : Gff4::GenericRef
         block = list.block;
         imageSize = list.imageSize;
         a = offset;
-        unkC = static_cast<unsigned short>(*entry);
+        typeIndex = static_cast<unsigned short>(*entry);
     }
 };
 
@@ -413,7 +413,7 @@ struct PointLightChildRef_5946F0 : Gff4::GenericRef
         a = entry->offset;
         block = b;
         imageSize = size;
-        unkC = entry->type;
+        typeIndex = entry->type;
     }
 };
 
@@ -424,7 +424,7 @@ static __forceinline Gff4::GenericRef MeshChildRef(const Gff4::ListPtr &list, co
     unsigned type = offsetWord[-1];
     unsigned offset = *offsetWord;
     Gff4::GenericRef ref;
-    ref.unkC = static_cast<unsigned short>(type);
+    ref.typeIndex = static_cast<unsigned short>(type);
     ref.block = list.block;
     ref.a = offset;
     ref.imageSize = list.imageSize;
@@ -472,7 +472,7 @@ static __forceinline void ReadChildList_595E90(Gff4::StructReader *reader, Gff4:
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(Gff4::FieldId::MMHChildren);
     if (field)
     {
-        unsigned base = field->unk08;
+        unsigned base = field->offset;
         int offset = *reinterpret_cast<const int *>(base + reader->dataPtr);
         if (offset != -1)
         {
@@ -507,7 +507,7 @@ static __forceinline Gff4::GenericRef ObjectChildRef_595E90(const Gff4::ListPtr 
     unsigned type = offsetWord[-1];
     unsigned offset = *offsetWord;
     Gff4::GenericRef ref;
-    ref.unkC = static_cast<unsigned short>(type);
+    ref.typeIndex = static_cast<unsigned short>(type);
     ref.block = list.block;
     ref.a = offset;
     ref.imageSize = list.imageSize;

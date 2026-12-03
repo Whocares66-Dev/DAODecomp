@@ -248,7 +248,7 @@ int FxActorInstance::Tick(double time, float position)
                 double diff = playback.startTime - -2147483648.0;
                 if (diff < 1.1920928955078125e-07 && diff > -1.1920928955078125e-07)
                 {
-                    float start = playback.anim->unk18;
+                    float start = playback.anim->startTime;
                     if (!(start < 0.0f) || playback.ignoreNegativeTime)
                         playback.startOffset = 0.0f;
                     else
@@ -277,7 +277,7 @@ int FxActorInstance::Tick(double time, float position)
                 }
             }
             graph->Update(playback.position, &channels, &isNoWorkFrame);
-            if (playback.state == 1 && playback.position >= playback.anim->unk1C)
+            if (playback.state == 1 && playback.position >= playback.anim->endTime)
             {
                 playback.group = FxName::NullName;
                 playback.animation = FxName::NullName;

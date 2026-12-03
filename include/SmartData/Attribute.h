@@ -253,7 +253,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
         if (b == a)
         {
             void **vt = *(void ***)this;
-            void *p = ((Stub *)other)->GetAddress_0xC();
+            void *p = static_cast<Attribute *>(other)->GetValueAddress();
             ((void(__thiscall *)(void *, void *))vt[21])(this, p);
             return true;
         }

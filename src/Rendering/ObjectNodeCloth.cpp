@@ -369,7 +369,7 @@ void GraphicsStructures::ObjectNodeCloth::Update()
     }
     owner->placeChanged = true;
     owner->transformsPending = true;
-    windDeltaTime = static_cast<float>(g_graphics->field48 * 0.0010000000474974513);
+    windDeltaTime = static_cast<float>(g_graphics->sceneTime * 0.0010000000474974513);
 
     if (!(*physicsCloth->footprint->numIndicesPtr > 0))
     {

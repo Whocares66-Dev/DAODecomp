@@ -40,7 +40,7 @@ template <> ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::Directory
             return &*cursor->first;
         }
     }
-    return &unkC;
+    return &defaultValue;
 }
 
 // FUNCTION: 0x006AD400
@@ -57,7 +57,7 @@ template <> Command **ECBase::ECList<Command *>::GetPrev(Cursor *cursor)
             return &*--cursor->first;
         }
     }
-    return &unkC;
+    return &defaultValue;
 }
 
 // FUNCTION: 0x0071C190
@@ -75,5 +75,5 @@ template <> Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor)
             return &*cursor->first;
         }
     }
-    return &unkC;
+    return &defaultValue;
 }

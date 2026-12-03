@@ -162,7 +162,7 @@ template <> inline __declspec(noinline) CAIEvent **ECBase::ECList<CAIEvent *>::G
     if (this->empty())
     {
         cursor->second = false;
-        return &unkC;
+        return &defaultValue;
     }
     cursor->first = this->begin();
     cursor->second = true;
@@ -179,7 +179,7 @@ template <> inline __declspec(noinline) CAIEvent **ECBase::ECList<CAIEvent *>::G
         else
             return &*cursor->first;
     }
-    return &unkC;
+    return &defaultValue;
 }
 
 // FUNCTION: 0x00649E40
@@ -197,7 +197,7 @@ int ClientAIMaster::AddEventNow(int day, int time, int caller, int target, int k
     delayedEvents.GetFirst(&pos);
     while (pos.second && !inserted)
     {
-        CAIEvent *const &cur = pos.second ? *pos.first : delayedEvents.unkC;
+        CAIEvent *const &cur = pos.second ? *pos.first : delayedEvents.defaultValue;
         int curMs = cur->dueMilliseconds;
         int curDay = cur->dueDay;
         EC::WorldTimer *timer = g_clientExoApp->worldTimer;
@@ -226,7 +226,7 @@ template <> inline __declspec(noinline) CAIEvent **ECStack<CAIEvent *>::Top(Curs
     if (this->empty())
     {
         cursor->second = false;
-        return &this->unkC;
+        return &this->defaultValue;
     }
     cursor->first = this->end();
     --cursor->first;
@@ -246,7 +246,7 @@ template <> inline __declspec(noinline) CAIEvent **ECBase::ECList<CAIEvent *>::G
             return &*cursor->first;
         }
     }
-    return &unkC;
+    return &defaultValue;
 }
 
 template <class T>
@@ -292,7 +292,7 @@ int ClientAIMaster::AddEventLater(int day, int time, int caller, int target, int
     reinterpret_cast<ECStack<CAIEvent *> &>(delayedEvents).Top(&pos);
     while (pos.second && !inserted)
     {
-        CAIEvent *const &cur = pos.second ? *pos.first : delayedEvents.unkC;
+        CAIEvent *const &cur = pos.second ? *pos.first : delayedEvents.defaultValue;
         int curMs = cur->dueMilliseconds;
         int curDay = cur->dueDay;
         EC::WorldTimer *timer = g_clientExoApp->worldTimer;

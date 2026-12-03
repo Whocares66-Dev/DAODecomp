@@ -28,7 +28,7 @@ template <class T> class ECList : public std::list<T>
     struct CopyFallback
     {
     };
-    __forceinline ECList(CopyFallback, const T &value) : unkC(value)
+    __forceinline ECList(CopyFallback, const T &value) : defaultValue(value)
     {
     }
 
@@ -59,7 +59,7 @@ template <class T> class ECList : public std::list<T>
     // passes its own scan cursor as the result.
     Cursor *Insert(void *out, const T &value, const Cursor &position);
 
-    T unkC; // the fallback element
+    T defaultValue; // the fallback element
 };
 
 // Keep the primary destructor out of line in callers that use the list

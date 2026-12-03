@@ -811,7 +811,7 @@ static __forceinline Gff4::ListReader GetList(Gff4::StructReader &reader, Gff4::
 {
     Gff4::ListReader result;
     int offset = 0;
-    if (field == 0 || (offset = *(int *)(reader.dataPtr + field->unk08)) == -1)
+    if (field == 0 || (offset = *(int *)(reader.dataPtr + field->offset)) == -1)
     {
         result.first = 0;
         result.imageAddress = 0;
@@ -832,7 +832,7 @@ __forceinline Gff4::ListReader GetList(Gff4::StructReader *reader, Gff4::Field *
 {
     Gff4::ListReader r;
     int iVar1 = 0;
-    if (f == 0 || (iVar1 = *(int *)(reader->dataPtr + f->unk08)) == -1)
+    if (f == 0 || (iVar1 = *(int *)(reader->dataPtr + f->offset)) == -1)
     {
         r.first = 0;
         r.imageAddress = 0;
@@ -3145,7 +3145,7 @@ Gff4::StructReader Stage::GetPlaceAt(unsigned int index)
     Gff4::ImageView *view = (Gff4::ImageView *)this;
     view->GetRootStructReader(&local20);
     void *field = ((Gff4::TemplateView *)local20.GetTemplateView(&local10))->FindFieldById(0x2af8);
-    if (field == 0 || (iVar1 = *(int *)(local20.dataPtr + ((Gff4::Field *)field)->unk08)) == -1)
+    if (field == 0 || (iVar1 = *(int *)(local20.dataPtr + ((Gff4::Field *)field)->offset)) == -1)
     {
         local30.listAddress = 0;
         local30.imageAddress = 0;
@@ -3182,7 +3182,7 @@ void Stage::FindPlaceByTag(void *out, const wchar_t *tag)
     void *field =
         reinterpret_cast<Gff4::TemplateView *>(locals.reader.GetTemplateView(locals.tmp))->FindFieldById(0x2af8);
     int iVar1 = 0;
-    if (field == 0 || (iVar1 = *(int *)(locals.reader.dataPtr + ((Gff4::Field *)field)->unk08)) == -1)
+    if (field == 0 || (iVar1 = *(int *)(locals.reader.dataPtr + ((Gff4::Field *)field)->offset)) == -1)
     {
         locals.list.listAddress = 0;
         locals.list.imageAddress = 0;
@@ -3254,7 +3254,7 @@ Gff4::StructReader Stage::GetCameraAt(unsigned int index)
     Gff4::ImageView *view = (Gff4::ImageView *)this;
     view->GetRootStructReader(&local20);
     void *field = ((Gff4::TemplateView *)local20.GetTemplateView(&local10))->FindFieldById(0x2af9);
-    if (field == 0 || (iVar1 = *(int *)(local20.dataPtr + ((Gff4::Field *)field)->unk08)) == -1)
+    if (field == 0 || (iVar1 = *(int *)(local20.dataPtr + ((Gff4::Field *)field)->offset)) == -1)
     {
         local30.listAddress = 0;
         local30.imageAddress = 0;
@@ -3293,7 +3293,7 @@ void Stage::FindCameraByTag(void *out, const wchar_t *tag)
     void *field =
         reinterpret_cast<Gff4::TemplateView *>(locals.local20.GetTemplateView(locals.local10))->FindFieldById(0x2af9);
     int off = 0;
-    if (field == 0 || (off = *(int *)(locals.local20.dataPtr + ((Gff4::Field *)field)->unk08)) == -1)
+    if (field == 0 || (off = *(int *)(locals.local20.dataPtr + ((Gff4::Field *)field)->offset)) == -1)
     {
         locals.local30.listAddress = 0;
         locals.local30.imageAddress = 0;
@@ -5323,7 +5323,7 @@ static __forceinline Gff4::ListReader ReadParameters(Gff4::StructReader &reader)
     Gff4::Field *field = reader.GetTemplateView().FindFieldById(0x1592);
     if (field)
     {
-        int fieldOffset = field->unk08;
+        int fieldOffset = field->offset;
         unsigned offset = *reinterpret_cast<unsigned *>(fieldOffset + reader.dataPtr);
         if (offset != ~0u)
         {
@@ -6977,7 +6977,7 @@ void CutscenePlayer::ApplyHenchmanActions()
             unsigned int value = henchmanActions.list[i * 2 + 2];
             Gff4::GenericRef ref;
             ref.block = image.block;
-            ref.unkC = *(const unsigned short *)&henchmanActions.list[i * 2 + 1];
+            ref.typeIndex = *(const unsigned short *)&henchmanActions.list[i * 2 + 1];
             ref.imageSize = image.offset;
             ref.a = value;
             unsigned int reader[4];
@@ -7273,7 +7273,7 @@ EC::Cutscene::Actor::Actor(Gff4::StructReader *r, CutscenePlayer *p)
             locals.ref.block = (Gff4::Block *)locals.list[1];
             locals.ref.imageSize = locals.list[2];
             locals.ref.a = offset;
-            locals.ref.unkC = *(unsigned short *)entry;
+            locals.ref.typeIndex = *(unsigned short *)entry;
             locals.ref.GetStructReader((unsigned *)&action);
             if (action.dataPtr)
                 AddAction(&action);

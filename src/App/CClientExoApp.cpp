@@ -1402,7 +1402,7 @@ void CClientExoApp::ReleaseTimeScale(unsigned int id)
 // FUNCTION: 0x005D8E50
 void CClientExoApp::ResetTimeScale()
 {
-    timeScaleHolds.FUN_005198D0(0);
+    timeScaleHolds.ClearStorage(0);
     SetTimeScale(1.0f, 0.0f, -1);
 }
 
@@ -1827,7 +1827,7 @@ CClientExoApp::CClientExoApp(const CClientExoApp &o)
       reserved1B8(o.reserved1B8), reserved1BC(o.reserved1BC), reserved1C0(o.reserved1C0), reserved1C4(o.reserved1C4),
       reserved1C8(o.reserved1C8), reserved1CC(o.reserved1CC), reserved1D0(o.reserved1D0), reserved1D4(o.reserved1D4),
       reserved1D8(o.reserved1D8), clientVirtualMachineCommands(o.clientVirtualMachineCommands),
-      nameRegistry(o.nameRegistry), scriptCommands(o.scriptCommands), field1E8(o.field1E8), v1ec(o.v1ec),
+      nameRegistry(o.nameRegistry), scriptCommands(o.scriptCommands), netHostState(o.netHostState), v1ec(o.v1ec),
       reserved1FC(o.reserved1FC), reserved200(o.reserved200), playStartupMovies(o.playStartupMovies),
       reserved208(o.reserved208), reserved20C(o.reserved20C), conversationParameter(o.conversationParameter),
       conversationAmbient(o.conversationAmbient), str218(o.str218), str234(o.str234),
@@ -2036,10 +2036,10 @@ CClientExoApp::CClientExoApp()
       reservedVec170(0.0f, 0.0f, 0.0f), reservedVec180(0.0f, 0.0f, 0.0f), reserved190(0), reserved194(0),
       reserved198(0), reserved19C(0), reserved1A0(0), reserved1A4(0), reserved1A8(0), aiMaster(0), groupHostility(0),
       reserved1B4(0), reserved1B8(0), reserved1BC(0), reserved1C0(0), reserved1C4(0), clientVirtualMachineCommands(0),
-      nameRegistry(0), scriptCommands(0), field1E8(0), v1ec(0), reserved1FC(0), reserved200(0), playStartupMovies(1),
-      reserved208(0), reserved20C(DAT_00B5940C), conversationParameter(0), conversationAmbient(0), str218(), str234(),
-      v258(0), v268(0), v278(0), v288(0), addInWarningAccepted(false), field_0x299(false), moduleName(), moduleId(-1),
-      timeScaleHolds(0)
+      nameRegistry(0), scriptCommands(0), netHostState(0), v1ec(0), reserved1FC(0), reserved200(0),
+      playStartupMovies(1), reserved208(0), reserved20C(DAT_00B5940C), conversationParameter(0), conversationAmbient(0),
+      str218(), str234(), v258(0), v268(0), v278(0), v288(0), addInWarningAccepted(false), field_0x299(false),
+      moduleName(), moduleId(-1), timeScaleHolds(0)
 {
     SmartData::TokenManager::Get()->RegisterToken(L"CClientExoApp", this);
     if (StaticClassInfo()->id == -1)
@@ -2355,7 +2355,7 @@ namespace ECFileAccess
 bool __cdecl FindAllFiles(const ECBase::ECString *path, AppDirectoryList *files, bool sort);
 }
 
-__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(false)
+__forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(false)
 {
 }
 
@@ -2369,7 +2369,7 @@ template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *AppDirecto
     if (empty())
     {
         cursor->second = false;
-        return &unkC;
+        return &defaultValue;
     }
     cursor->first = begin();
     cursor->second = true;
@@ -2389,14 +2389,14 @@ template <> inline __declspec(noinline) ECFileAccess::DirectoryEntry *AppDirecto
             return &*cursor->first;
         }
     }
-    return &unkC;
+    return &defaultValue;
 }
 template <> std::vector<AddInRecord>::~vector();
 
 static __forceinline ECFileAccess::DirectoryEntry &CurrentDirEntry(AppDirectoryList &files,
                                                                    const AppDirectoryList::Cursor &cursor)
 {
-    return cursor.second ? *cursor.first : files.unkC;
+    return cursor.second ? *cursor.first : files.defaultValue;
 }
 
 static __forceinline AddInRecord &GetAddInRecord(std::vector<AddInRecord> &records, unsigned int index)

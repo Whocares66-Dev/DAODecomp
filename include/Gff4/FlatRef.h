@@ -43,8 +43,8 @@ class FlatRef
         unsigned int index;
     };
     union {
-        unsigned int field8;
-        unsigned char *field8ptr;
+        unsigned int dataOffset;
+        unsigned char *dataOffsetPtr;
     };
     void *GetFieldPtr(void *);
     void SetVector4Field(void *, const float *);

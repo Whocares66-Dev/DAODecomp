@@ -276,7 +276,7 @@ template <> int Core::ListQueue<int>::PopBack()
         this->pop_back();
         return value;
     }
-    return this->unkC;
+    return this->defaultValue;
 }
 
 // From

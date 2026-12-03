@@ -14,29 +14,10 @@ namespace Gff4
 float ReadFloat(void *base, int fieldOffset);
 } // namespace Gff4
 
-
-
-
-
-
-
-
 // The executable calls the VC8 string copy constructor out of line.
 #pragma inline_depth(0)
 
 #pragma inline_depth()
-
-
-
-
-
-
-
-
-
-
-
-
 
 // From src/Resources/0x0058C9D0_Gff4_StructReader_ReadMatrix4.cpp
 // FUNCTION: 0x0058C9D0
@@ -47,7 +28,7 @@ void *Gff4::StructReader::ReadMatrix4(void *out, void *field, void *defaultValue
         unsigned int local[2];
         int *r = (int *)GetQword_0x0(local);
         unsigned char *base = (unsigned char *)(*r + *(int *)(*r + 0x18));
-        int offset = ((Field *)field)->unk08 + (int)dataPtr - (int)base;
+        int offset = ((Field *)field)->offset + (int)dataPtr - (int)base;
         ReadMatrix4At(out, base, offset);
         return out;
     }
@@ -96,6 +77,3 @@ void *Gff4::StructReader::ReadVector4ById(void *out, unsigned int fieldId, void 
 #pragma inline_depth(0)
 
 #pragma inline_depth()
-
-
-

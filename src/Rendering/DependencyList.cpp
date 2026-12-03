@@ -24,7 +24,7 @@ static __forceinline Gff4::ListReader ReadList(Gff4::StructReader &reader, Gff4:
 {
     if (field)
     {
-        int offset = field->unk08;
+        int offset = field->offset;
         char *ptr = reader.dataPtr;
         int off = *(int *)(ptr + offset);
         if (off != -1)

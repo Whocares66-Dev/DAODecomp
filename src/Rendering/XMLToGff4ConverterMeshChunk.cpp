@@ -95,9 +95,9 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
     Gff4::FlatRef bounds;
     if (field)
     {
-        unsigned int offset = field->unk08;
+        unsigned int offset = field->offset;
         Gff4::TypeWord type = field->typeWord;
-        bounds.Set(out->file, static_cast<unsigned short>(type), out->field8 + offset);
+        bounds.Set(out->file, static_cast<unsigned short>(type), out->dataOffset + offset);
     }
     else
         bounds.Set(out->file, 0, 0);

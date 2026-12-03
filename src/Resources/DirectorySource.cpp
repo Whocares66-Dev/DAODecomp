@@ -10,7 +10,7 @@
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
 
-inline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(0)
+inline ECFileAccess::DirectoryEntry::DirectoryEntry() : lastWriteTime(0), fileSize(0), isDirectory(0)
 {
 }
 
@@ -109,7 +109,7 @@ ECFileAccess::DirectoryEntry &ECBase::ECList<ECFileAccess::DirectoryEntry>::Valu
 {
     if (cursor->second)
         return *cursor->first;
-    return unkC;
+    return defaultValue;
 }
 
 namespace ECResMan
@@ -208,7 +208,7 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
                 }
                 if (!skipped)
                 {
-                    if (item.unk2C == 1)
+                    if (item.isDirectory == 1)
                     {
                         if (field0xC0 == 1)
                         {
@@ -237,7 +237,7 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
                     {
                         if (field0xC0 == 1)
                         {
-                            unsigned int bytes = item.unk28;
+                            unsigned int bytes = item.fileSize;
                             unsigned int rank = priority;
                             manager->RegisterRim(this, &item.name, rank, bytes);
                             result = true;
@@ -245,7 +245,7 @@ bool DirectorySource::Scan(ECBase::ECDynArray<ECBase::ECString> *skip)
                     }
                     else
                     {
-                        if (Add(&item.name, item.unk28))
+                        if (Add(&item.name, item.fileSize))
                         {
                             result = true;
                         }
@@ -366,7 +366,7 @@ bool DirectorySource::Empty(bool a, bool b)
                             files.front(&cursor);
                             while (cursor.second)
                             {
-                                if (files.ValueOrDefault(&cursor).unk2C == true)
+                                if (files.ValueOrDefault(&cursor).isDirectory == true)
                                 {
                                     ECBase::ECString path = name + files.ValueOrDefault(&cursor).name;
                                     path.append(L"\\");

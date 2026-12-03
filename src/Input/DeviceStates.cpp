@@ -31,7 +31,7 @@ void Input::DeviceStates::GetInputState(unsigned int *word, void *out)
 // FUNCTION: 0x0087DAC0
 // ECList's constructor for the event list (DeviceStates' base): the head node,
 // the fallback event, the size
-template <> ECBase::ECList<ECInput::Event>::ECList(ECInput::Event fallback) : unkC(fallback)
+template <> ECBase::ECList<ECInput::Event>::ECList(ECInput::Event fallback) : defaultValue(fallback)
 {
 }
 
@@ -51,7 +51,8 @@ Input::DeviceStates::~DeviceStates()
 }
 
 // FUNCTION: 0x0087DBD0
-template <> void ECBase::ECDynArray<ECInput::IRawInput *>::InsertAt(ECInput::IRawInput *const &value, unsigned int index)
+template <>
+void ECBase::ECDynArray<ECInput::IRawInput *>::InsertAt(ECInput::IRawInput *const &value, unsigned int index)
 {
     if (this->RawFirst() && index < this->size())
     {

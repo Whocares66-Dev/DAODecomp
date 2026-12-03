@@ -314,7 +314,7 @@ GraphicsStructures::MeshChunkXMLBuilder::MeshChunkXMLBuilder(MeshChunk *meshChun
     buf5c = 0;
     optimizationMode = 0;
     buildFailed = false;
-    flatRef.field8 = flatRef_.field8;
+    flatRef.dataOffset = flatRef_.dataOffset;
     allVertexStreamsInstanced = false;
 }
 

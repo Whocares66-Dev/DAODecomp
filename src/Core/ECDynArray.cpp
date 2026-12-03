@@ -1196,7 +1196,7 @@ template <> ECBase::ECDynArray<GraphicsStructures::ExportValue>::ECDynArray(unsi
 
 // The executable's folded Clear for 4-byte elements (one body shared by the
 // ECDynArray<int>, <unsigned int> and <void *> callers).
-template <> void ECBase::ECDynArray<void *>::FUN_005198D0(bool releaseMemory)
+template <> void ECBase::ECDynArray<void *>::ClearStorage(bool releaseMemory)
 {
     if (releaseMemory)
     {
@@ -1209,7 +1209,7 @@ template <> void ECBase::ECDynArray<void *>::FUN_005198D0(bool releaseMemory)
     }
 }
 
-template <> void ECBase::ECDynArray<int>::FUN_005198D0(bool releaseMemory)
+template <> void ECBase::ECDynArray<int>::ClearStorage(bool releaseMemory)
 {
     if (releaseMemory)
     {
@@ -1222,7 +1222,7 @@ template <> void ECBase::ECDynArray<int>::FUN_005198D0(bool releaseMemory)
     }
 }
 
-template <> void ECBase::ECDynArray<unsigned int>::FUN_005198D0(bool releaseMemory)
+template <> void ECBase::ECDynArray<unsigned int>::ClearStorage(bool releaseMemory)
 {
     if (releaseMemory)
     {
@@ -1235,7 +1235,7 @@ template <> void ECBase::ECDynArray<unsigned int>::FUN_005198D0(bool releaseMemo
     }
 }
 // FUNCTION: 0x005198D0
-template <> void ECBase::ECDynArray<SoundEventInstance *>::FUN_005198D0(bool releaseMemory)
+template <> void ECBase::ECDynArray<SoundEventInstance *>::ClearStorage(bool releaseMemory)
 {
     if (releaseMemory)
     {

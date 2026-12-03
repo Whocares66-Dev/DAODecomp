@@ -22,7 +22,7 @@ template <class T> T ListQueue<T>::PopFront()
         this->erase(this->begin());
         return value;
     }
-    return this->unkC;
+    return this->defaultValue;
 }
 } // namespace Core
 

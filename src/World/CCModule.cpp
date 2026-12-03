@@ -1329,7 +1329,7 @@ __forceinline unsigned int Gff4::ListReader::GetCount()
 
 static __forceinline int ListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
 {
-    return *reinterpret_cast<const int *>(reader.dataPtr + field.unk08);
+    return *reinterpret_cast<const int *>(reader.dataPtr + field.offset);
 }
 
 static __forceinline Gff4::ListReader ReadAreaList(Gff4::StructReader &reader)
@@ -1510,7 +1510,7 @@ static __forceinline Gff4::ListReader CampaignAreaRows(Gff4::StructReader &row)
     Gff4::Field *field = CampaignFieldById(row, 0xcdc);
     if (field)
     {
-        int offset = *reinterpret_cast<const int *>(row.dataPtr + field->unk08);
+        int offset = *reinterpret_cast<const int *>(row.dataPtr + field->offset);
         if (offset != -1)
         {
             unsigned int image = reinterpret_cast<unsigned int>(row.image);

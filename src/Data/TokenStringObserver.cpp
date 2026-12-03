@@ -78,7 +78,7 @@ SmartData::TokenStringObserver::TokenStringObserver(void *path, float delayTime)
     resolved = false;
     dirty = false;
     finalAttribute = 0;
-    unk38 = -1;
+    reserved38 = -1;
     singlePath = true;
     path = this;
     s_all.push_back(path);

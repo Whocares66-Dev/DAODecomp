@@ -184,7 +184,7 @@ GeodesicSphere::GeodesicSphere(int levels)
                 SubdivideTriangle((*src)[i], (*src)[i + 1], (*src)[i + 2], dst);
             }
             std::swap(src, dst);
-            dst->FUN_005198D0(false);
+            dst->ClearStorage(false);
         }
     }
 }

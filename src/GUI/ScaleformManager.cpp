@@ -103,7 +103,7 @@ template <class T> T *ECBase::ECList<T>::GetFirst(Cursor *cursor)
         return &*cursor->first;
     }
     cursor->second = false;
-    return &unkC;
+    return &defaultValue;
 }
 
 template <class T> T *ECBase::ECList<T>::GetNext_0xC(Cursor *cursor)
@@ -120,7 +120,7 @@ template <class T> T *ECBase::ECList<T>::GetNext_0xC(Cursor *cursor)
             return &*cursor->first;
         }
     }
-    return &unkC;
+    return &defaultValue;
 }
 
 __forceinline void ListXmlNames(ECResMan::NameList &names, const ECBase::ECString &ext)
@@ -1500,7 +1500,7 @@ void GUI::ScaleformManager::LoadAtlasDescriptors()
     names.GetFirst(&it);
     while (it.second)
     {
-        ECBase::ECString *value = it.second ? &*it.first : &names.unkC;
+        ECBase::ECString *value = it.second ? &*it.first : &names.defaultValue;
         if (value->Find(L"atl_shared_", 0) != -1)
         {
             atl.InsertAt(*value, 0);

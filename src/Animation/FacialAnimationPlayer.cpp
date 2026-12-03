@@ -120,13 +120,13 @@ float FacialAnimation::FacialAnimationPlayer::GetAnimDuration()
         return 0.0f;
     }
     float r;
-    if (*(volatile float *)&c->unk1C > (float)(c->unk1C - c->unk18))
+    if (*(volatile float *)&c->endTime > (float)(c->endTime - c->startTime))
     {
-        r = c->unk1C;
+        r = c->endTime;
     }
     else
     {
-        volatile float d = c->unk1C - c->unk18;
+        volatile float d = c->endTime - c->startTime;
         r = d;
     }
     return r;
@@ -707,7 +707,7 @@ bool FacialAnimation::FacialAnimationPlayer::SeekAnimation(void *groupArg, void 
         FxAnim *track = FindAnim(actorInstance->actor, animName, groupName);
         if (track)
         {
-            volatile float offset = track->unk18;
+            volatile float offset = track->startTime;
             position += offset;
         }
     }

@@ -75,7 +75,7 @@ Gff4::StructReader Plots::GetPlotStruct(unsigned int index)
     Gff4::Field *fd = root.GetTemplateView(&view)->FindFieldById(0x32d8);
     Gff4::ListReader list;
     unsigned int off;
-    if (fd == 0 || (off = *(unsigned int *)(root.dataPtr + fd->unk08)) == 0xffffffff)
+    if (fd == 0 || (off = *(unsigned int *)(root.dataPtr + fd->offset)) == 0xffffffff)
     {
         list.listAddress = 0;
         list.imageAddress = 0;

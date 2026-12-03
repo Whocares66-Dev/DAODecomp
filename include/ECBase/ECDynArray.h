@@ -27,7 +27,7 @@ template <class T> class ECDynArray : public std::vector<T>
     // 0x00825E90 (<Physics::Contact>): address-library name for Reserve on the
     // contact vector
     void ReserveContactVector(unsigned int n);
-    void FUN_005198D0(bool releaseMemory);
+    void ClearStorage(bool releaseMemory);
     ~ECDynArray();
     static T s_default;
     // A second default slot is referenced by the duplicate ECString* At at 0x00A2DAE0.

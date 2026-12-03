@@ -24,7 +24,7 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *DirectoryList::front(C
     if (empty())
     {
         cursor->second = false;
-        return &unkC;
+        return &defaultValue;
     }
     cursor->first = begin();
     cursor->second = true;
