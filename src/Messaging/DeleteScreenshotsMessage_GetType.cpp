@@ -1,7 +1,11 @@
+// The original translation unit of the object 0x00720940..0x00720A70 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "DeleteScreenshotsMessage.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo DeleteScreenshotsMessage::s_classInfo = {-1, 0};
+
 unsigned int DeleteScreenshotsMessage::GetType::s_guard;
 
 // From src/Messaging/0x00720940_DeleteScreenshotsMessage_GetType.cpp
