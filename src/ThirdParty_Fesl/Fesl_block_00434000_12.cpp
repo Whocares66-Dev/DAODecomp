@@ -14,21 +14,6 @@
 
 using namespace Fesl;
 
-// From src/ThirdParty_Fesl/0x004362D0_FUN_004362D0.cpp
-// Initializes a request and submits it to the service with a callback.
-// FUNCTION: 0x004362D0
-void ConnectionState9::FUN_004362D0()
-{
-    TxnPacket request;
-    static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-        ->vf5C(&request);
-    void (ConnectionState9::*method)(TxnPacket *, int) = &ConnectionState9::FUN_00435EC0;
-    AccountService *account =
-        static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-    TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(account->vf00());
-    transactor->FUN_004305B0(&request, MemberCallback(this, method), 0, 10000);
-}
-
 // From src/ThirdParty_Fesl/0x00437220_FUN_00437220.cpp
 // Builds and sends the award request when the service state is 4 or 5.
 // FUNCTION: 0x00437220

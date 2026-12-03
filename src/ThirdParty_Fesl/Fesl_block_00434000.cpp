@@ -8,14 +8,14 @@
 #include "Fesl/AchievementService.h"
 #include "Fesl/ConnectionListener.h"
 #include "Fesl/TxnPacket.h"
-#include "Fesl/FeslUnknown_00431350.h"
+#include "Fesl/AccountInfo.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_0041CC70.h"
 #include "Fesl/ConnectionState3.h"
 #include "Fesl/ConnectionState5.h"
-#include "Fesl/FeslUnknown_00431B50.h"
-#include "Fesl/FeslUnknown_00433E60.h"
+#include "Fesl/CountryTable.h"
+#include "Fesl/TextList.h"
 #include "Fesl/ConnectionState8.h"
 #include "Fesl/ConnectionState10.h"
 #include "Fesl/ConnectionState11.h"
@@ -34,7 +34,7 @@
 using namespace Fesl;
 
 // The out-of-line reserve body (0x00434E40, shared by the FESL pointer vectors).
-template <> void FeslUnknown_00433800::Entries::reserve(FeslUnknown_00433800::Entries::size_type);
+template <> void CountryStore::Entries::reserve(CountryStore::Entries::size_type);
 
 // The listener dispatches resolve to the folded out-of-line bodies (0x00438090, 0x004380E0).
 extern template void ListenerList::FUN_00438090<ConnectionListener>(void (ConnectionListener::*)(int), int);
@@ -172,7 +172,7 @@ void Fesl::ConnectionState8::FUN_00434480(TxnPacket *response, int unused)
     }
     else
     {
-        FeslUnknown_004311F0 login(data.text04, data.text84, data.textA4, data.unk4A4);
+        LoginCredentials login(data.text04, data.text84, data.textA4, data.unk4A4);
         dispatcher->FUN_0042C430(7, reinterpret_cast<int>(&login));
     }
 }
@@ -194,20 +194,20 @@ void Fesl::ConnectionState3::OnActivate(int unused)
 // FUNCTION: 0x00435070
 Fesl::ConnectionSession::ConnectionSession() : settings(g_localeCodes[0])
 {
-    void *memory = FUN_0041E210(sizeof(FeslUnknown_00431B50));
-    countries = memory ? new (memory) FeslUnknown_00431B50 : 0;
-    memory = FUN_0041E210(sizeof(FeslUnknown_00433E60));
-    list04 = memory ? new (memory) FeslUnknown_00433E60 : 0;
-    memory = FUN_0041E210(sizeof(FeslUnknown_00433E60));
-    list08 = memory ? new (memory) FeslUnknown_00433E60 : 0;
-    account = new FeslUnknown_00431350;
+    void *memory = FUN_0041E210(sizeof(CountryTable));
+    countries = memory ? new (memory) CountryTable : 0;
+    memory = FUN_0041E210(sizeof(TextList));
+    list04 = memory ? new (memory) TextList : 0;
+    memory = FUN_0041E210(sizeof(TextList));
+    list08 = memory ? new (memory) TextList : 0;
+    account = new AccountInfo;
     text46C[0] = 0;
     name86C[0] = 0;
     termsOfService = 0;
 }
 
 // From src/ThirdParty_Fesl/0x00435150_FUN_00435150.cpp
-// FUNCTION: 0x00435150 Fesl::FeslUnknown_00433E60::`scalar deleting destructor'
+// FUNCTION: 0x00435150 Fesl::TextList::`scalar deleting destructor'
 
 // From src/ThirdParty_Fesl/0x00435190_FUN_00435190.cpp
 // FUNCTION: 0x00435190
@@ -250,11 +250,11 @@ void Fesl::ConnectionState11::FUN_00435620(TxnPacket *response, int unused)
 {
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     unk10 = 0;
-    FeslUnknown_00431350 *account = owner->session->account;
+    AccountInfo *account = owner->session->account;
     unsigned int result = response->GetStatus();
     if (result == 0)
     {
-        FeslUnknown_004311F0 login(account->name, account->password, flag1A);
+        LoginCredentials login(account->name, account->password, flag1A);
         dispatcher->FUN_0042C430(7, reinterpret_cast<int>(&login));
         return;
     }
@@ -272,7 +272,7 @@ void Fesl::ConnectionState11::FUN_00435620(TxnPacket *response, int unused)
 
 // From src/ThirdParty_Fesl/0x00435990_FUN_00435990.cpp
 // FUNCTION: 0x00435990
-void Fesl::FeslUnknown_00433800::FUN_00435990(int count)
+void Fesl::CountryStore::FUN_00435990(int count)
 {
     FUN_00433800();
     if (!entries)
@@ -307,7 +307,7 @@ void Fesl::ConnectionState11::OnActivate(int value)
     Activation *node = reinterpret_cast<Activation *>(value);
     Activation *p = node ? (node->type == 5 ? node : 0) : 0;
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
-    FeslUnknown_00431350 *account = owner->session->account;
+    AccountInfo *account = owner->session->account;
     if (p)
     {
         unk14 = p->unk04;

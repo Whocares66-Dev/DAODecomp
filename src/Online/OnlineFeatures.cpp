@@ -40,7 +40,7 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "Fesl/TxnPacket.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslDate.h"
-#include "Fesl/FeslUnknown_00431350.h"
+#include "Fesl/AccountInfo.h"
 #include "Fesl/TelemetryManagerImpl.h"
 #include "ServiceHubImpl.h"
 #include "ECFileAccess/FileAccess.h"
@@ -1334,9 +1334,8 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
         if (((Fesl::TxnPacket *)response)->GetStatus() == FeslSuccess)
         {
             FeslTosResponse *volatile local_28;
-            unsigned char cVar2 =
-                ((FeslTosResponse *)response)
-                    ->GetString("version", local_24, (local_28 = (FeslTosResponse *)response, 0x20));
+            unsigned char cVar2 = ((FeslTosResponse *)response)
+                                      ->GetString("version", local_24, (local_28 = (FeslTosResponse *)response, 0x20));
             if (cVar2 == 0)
             {
                 local_24[0] = 0;
@@ -3883,7 +3882,7 @@ static __forceinline void AddProfileTemplateField(Template &t, unsigned int id, 
 namespace
 {
 
-typedef void(__thiscall *CreateAccountCallback)(void *, Fesl::FeslUnknown_00431350 *, bool);
+typedef void(__thiscall *CreateAccountCallback)(void *, Fesl::AccountInfo *, bool);
 
 class FeslLogoutTarget
 {
@@ -4199,8 +4198,8 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
     strA = a;
     accountName.Set(strA);
 
-    Fesl::FeslUnknown_00431350 fields(a.ToNarrow().c_str(), b.ToNarrow().c_str(), &date, "", c.ToNarrow().c_str(), "",
-                                      (char)flag1, (char)flag2);
+    Fesl::AccountInfo fields(a.ToNarrow().c_str(), b.ToNarrow().c_str(), &date, "", c.ToNarrow().c_str(), "",
+                             (char)flag1, (char)flag2);
     fields.SetLanguage(d.ToNarrow().c_str());
 
     IGUISystem *gui;
@@ -4728,13 +4727,13 @@ void OnlineFeatures::OnLoginSuccess(void *name)
 
 #include "Fesl/ServiceRegistrar.h"
 #include "Fesl/TxnPacket.h"
-#include "Fesl/FeslUnknown_00432220.h"
+#include "Fesl/SessionSettings.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/TelemetryManagerImpl.h"
 #include "Fesl/FrameworkParametersImpl.h"
 #include "Fesl/AchievementManager.h"
 #include "Fesl/ConnectionManagerImpl.h"
-#include "Fesl/FeslUnknown_00431180.h"
+#include "Fesl/TxnService.h"
 #include "Fesl/LegacyCommand.h"
 #include "TransactorImpl.h"
 #include "OnlineFeatures.h"
@@ -4779,9 +4778,9 @@ static __forceinline Fesl::FrameworkParametersImpl *Framework(Fesl::TitleParamet
 {
     return static_cast<Fesl::FrameworkParametersImpl *>(title->GetFrameworkParameters());
 }
-static __forceinline Fesl::FeslUnknown_00431180 *SummaryService()
+static __forceinline Fesl::TxnService *SummaryService()
 {
-    return static_cast<Fesl::FeslUnknown_00431180 *>(FUN_0041E250()->GetService10());
+    return static_cast<Fesl::TxnService *>(FUN_0041E250()->GetService10());
 }
 static __forceinline TransactorImpl *SummaryTransactor()
 {
@@ -4900,7 +4899,7 @@ bool OnlineFeatures::Initialize(void *locale)
     Framework(title)->SetOptions(settings);
     if (!p6EE8)
     {
-        Fesl::FeslUnknown_00432220 *config = new Fesl::FeslUnknown_00432220(static_cast<const char *>(locale), 2, 0, 0);
+        Fesl::SessionSettings *config = new Fesl::SessionSettings(static_cast<const char *>(locale), 2, 0, 0);
         p6EE8 = config;
         if (config)
             config->enabled = true;

@@ -114,7 +114,7 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "Fesl/FeslUnknown_0043AED0.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslDate.h"
-#include "Fesl/FeslUnknown_00431350.h"
+#include "Fesl/AccountInfo.h"
 #include "Fesl/TelemetryManagerImpl.h"
 #include "ServiceHubImpl.h"
 #include "ECFileAccess/Aliases.h"
@@ -173,7 +173,6 @@ namespace DateTimeLocalization
 void __cdecl FormatDate(unsigned __int64 time, void *outString);
 
 }
-
 
 template <> inline ECBase::ECDynArray<OnlineRec84>::~ECDynArray()
 {
@@ -1042,7 +1041,7 @@ static __forceinline void AddProfileTemplateField(Template &t, unsigned int id, 
 
 namespace
 {
-typedef void(__thiscall *CreateAccountCallback)(void *, Fesl::FeslUnknown_00431350 *, bool);
+typedef void(__thiscall *CreateAccountCallback)(void *, Fesl::AccountInfo *, bool);
 
 class FeslLogoutTarget
 {
@@ -1112,10 +1111,10 @@ class FeslStatIter
 
 #include "Fesl/ServiceRegistrar.h"
 #include "Fesl/TxnPacket.h"
-#include "Fesl/FeslUnknown_00432220.h"
+#include "Fesl/SessionSettings.h"
 #include "Fesl/FrameworkParametersImpl.h"
 #include "Fesl/AchievementManager.h"
-#include "Fesl/FeslUnknown_00431180.h"
+#include "Fesl/TxnService.h"
 #include "Fesl/LegacyCommand.h"
 #include "TransactorImpl.h"
 #include "PRCGUIShared.h"
@@ -1153,9 +1152,9 @@ static __forceinline Fesl::FrameworkParametersImpl *Framework(Fesl::TitleParamet
     return static_cast<Fesl::FrameworkParametersImpl *>(title->GetFrameworkParameters());
 }
 
-static __forceinline Fesl::FeslUnknown_00431180 *SummaryService()
+static __forceinline Fesl::TxnService *SummaryService()
 {
-    return static_cast<Fesl::FeslUnknown_00431180 *>(FUN_0041E250()->GetService10());
+    return static_cast<Fesl::TxnService *>(FUN_0041E250()->GetService10());
 }
 
 static __forceinline TransactorImpl *SummaryTransactor()

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Fesl/ConnectionStateHandler.h"
-#include "Fesl/FeslUnknown_004311F0.h"
+#include "Fesl/LoginCredentials.h"
 #include <stddef.h>
 
 namespace Fesl
@@ -15,7 +15,7 @@ class ConnectionState8 : public ConnectionStateHandler
     struct Activation
     {
         int type; // 3
-        FeslUnknown_004311F0 login;
+        LoginCredentials login;
     };
 
     explicit __forceinline ConnectionState8(StateMachine *owner) : ConnectionStateHandler(owner), type(3)
@@ -32,7 +32,7 @@ class ConnectionState8 : public ConnectionStateHandler
     void FUN_00434480(TxnPacket *response, int unused); // 0x00434480
 
     int type;
-    FeslUnknown_004311F0 data;
+    LoginCredentials data;
 };
 typedef char ConnectionHandlerSize[sizeof(ConnectionState8) == 0x4BC ? 1 : -1];
 } // namespace Fesl

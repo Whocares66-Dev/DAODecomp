@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Fesl/AllocatorImpl.h"
-#include "Fesl/FeslUnknown_00431180.h"
+#include "Fesl/TxnService.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -14,13 +14,13 @@ namespace Fesl
 
 // Secondary interface at 0x00AE282C. The factory 0x0042B8B0 stores
 // the service hub at +4 relative to this subobject.
-class FeslUnknown_00421660 : public FeslUnknown_00431180
+class HubService : public TxnService
 {
   public:
-    explicit __forceinline FeslUnknown_00421660(::ServiceHubImpl *owner) : hub(owner)
+    explicit __forceinline HubService(::ServiceHubImpl *owner) : hub(owner)
     {
     }
-    virtual __forceinline ~FeslUnknown_00421660()
+    virtual __forceinline ~HubService()
     {
     } // 0x00421660, scalar deleting destructor
     virtual __forceinline ::ServiceHubImpl *GetHub()
@@ -42,6 +42,6 @@ class FeslUnknown_00421660 : public FeslUnknown_00431180
     ::ServiceHubImpl *hub;
 };
 
-typedef char FeslUnknown_00421660_size[sizeof(FeslUnknown_00421660) == 8 ? 1 : -1];
+typedef char HubService_size[sizeof(HubService) == 8 ? 1 : -1];
 
 } // namespace Fesl

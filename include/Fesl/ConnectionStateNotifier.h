@@ -1,16 +1,16 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_00423600.h"
+#include "Fesl/ConnectionStateSource.h"
 #include "Fesl/ConnectionStateListener.h"
 
 namespace Fesl
 {
 
 // Vftable 0x00AE32A4, inline table+0x08, eight entries of eight bytes.
-class FeslUnknown_004235B0 : public FeslUnknown_00423600
+class ConnectionStateNotifier : public ConnectionStateSource
 {
   public:
-    FeslUnknown_004235B0();
+    ConnectionStateNotifier();
 
     virtual int GetValue() const;
     // 0x00423500: on a change of state, tells every registered listener (OnStateChange).
@@ -35,8 +35,8 @@ class FeslUnknown_004235B0 : public FeslUnknown_00423600
     Entry entries[8];
 };
 
-typedef char FeslUnknown_004235B0_size[sizeof(FeslUnknown_004235B0) == 0x48 ? 1 : -1];
+typedef char ConnectionStateNotifier_size[sizeof(ConnectionStateNotifier) == 0x48 ? 1 : -1];
 
-FeslUnknown_004235B0 *FUN_00423620(); // 0x00423620: allocates and constructs one (TransactorImpl's +0x33C0)
+ConnectionStateNotifier *FUN_00423620(); // 0x00423620: allocates and constructs one (TransactorImpl's +0x33C0)
 
 } // namespace Fesl

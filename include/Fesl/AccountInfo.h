@@ -14,17 +14,16 @@
 
 namespace Fesl
 {
-class FeslUnknown_00431350
+class AccountInfo
 {
   public:
-    FeslUnknown_00431350(); // 0x00431350
+    AccountInfo(); // 0x00431350
     // 0x004313C0 (ret 0x20): null texts and date are skipped.
-    FeslUnknown_00431350(const char *newName, const char *newPassword, const FeslDate *newBirthDate,
-                         const char *newText128, const char *newCountry, const char *newTextA0, char newFlag33C,
-                         char newFlag33D);
-    ~FeslUnknown_00431350();                                            // 0x004314E0
-    FeslUnknown_00431350 &operator=(const FeslUnknown_00431350 &other); // 0x004314F0
-    void SetLanguage(const char *text);                                 // 0x004316E0: strncpy into +0x124
+    AccountInfo(const char *newName, const char *newPassword, const FeslDate *newBirthDate, const char *newText128,
+                const char *newCountry, const char *newTextA0, char newFlag33C, char newFlag33D);
+    ~AccountInfo();                                   // 0x004314E0
+    AccountInfo &operator=(const AccountInfo &other); // 0x004314F0
+    void SetLanguage(const char *text);               // 0x004316E0: strncpy into +0x124
 
     char name[0x80];     // +0x000
     char password[0x20]; // +0x080
@@ -45,7 +44,6 @@ class FeslUnknown_00431350
 };
 } // namespace Fesl
 
-typedef char
-    Fesl__FeslUnknown_00431350_off_birthDate[offsetof(Fesl::FeslUnknown_00431350, birthDate) == 0x148 ? 1 : -1];
-typedef char Fesl__FeslUnknown_00431350_off_unk338[offsetof(Fesl::FeslUnknown_00431350, unk338) == 0x338 ? 1 : -1];
-typedef char Fesl__FeslUnknown_00431350_size[sizeof(Fesl::FeslUnknown_00431350) == 0x340 ? 1 : -1];
+typedef char Fesl__FeslUnknown_00431350_off_birthDate[offsetof(Fesl::AccountInfo, birthDate) == 0x148 ? 1 : -1];
+typedef char Fesl__FeslUnknown_00431350_off_unk338[offsetof(Fesl::AccountInfo, unk338) == 0x338 ? 1 : -1];
+typedef char Fesl__FeslUnknown_00431350_size[sizeof(Fesl::AccountInfo) == 0x340 ? 1 : -1];

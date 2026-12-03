@@ -8,10 +8,10 @@ namespace Fesl
 class ConnectionStateListener;
 
 // Abstract notification source at vftable 0x00AE1C00.
-class FeslUnknown_00423600
+class ConnectionStateSource
 {
   public:
-    virtual __forceinline ~FeslUnknown_00423600()
+    virtual __forceinline ~ConnectionStateSource()
     {
     } // 0x00423600 (scalar deleting)
     virtual int GetValue() const = 0;

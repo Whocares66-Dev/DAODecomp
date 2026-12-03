@@ -1,6 +1,6 @@
 #pragma once
 #include "Fesl/ConnectionStateHandler.h"
-#include "Fesl/FeslUnknown_004311F0.h"
+#include "Fesl/LoginCredentials.h"
 
 namespace Fesl
 {
@@ -27,8 +27,8 @@ class ConnectionState7 : public ConnectionStateHandler
     void FUN_00435360(const char *nuid, const char *password, const char *info, char encrypted, const char *tos);
     void FUN_004341F0(TxnPacket *response, int unused); // 0x004341F0
 
-    FeslUnknown_004311F0 data; // +0x10
-    int unk4B8;                // +0x4B8, cleared by 0x00435DE0
+    LoginCredentials data; // +0x10
+    int unk4B8;            // +0x4B8, cleared by 0x00435DE0
     int unk4BC;
 };
 

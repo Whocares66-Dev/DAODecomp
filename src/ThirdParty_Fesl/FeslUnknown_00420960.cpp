@@ -23,26 +23,3 @@ bool FeslUnknown_00420780::FUN_00420780(const FeslUnknown_00420780 &other)
 }
 
 } // namespace Fesl
-
-// FUNCTION: 0x004209A0
-TransactorImpl::Slot *TransactorImpl::FUN_004209A0(Fesl::FeslUnknown_00420780 *value)
-{
-    int i = 0;
-    if (value)
-    {
-        int limit = slotCount;
-        Slot *record = slots;
-        for (;;)
-        {
-            _ReadWriteBarrier();
-            if (!value || i >= limit)
-                break;
-            if (record->used && value->FUN_00420780(record->key))
-                return record;
-            ++i;
-            ++record;
-        }
-    }
-    return 0;
-}
-

@@ -50,54 +50,6 @@ struct InlineRecord
 };
 typedef bool(__cdecl *Compare)(InlineRecord, FeslRecord);
 
-// From src/ThirdParty_Fesl/0x00435560_FUN_00435560.cpp
-// Requests the text for a country code.
-// FUNCTION: 0x00435560
-void ConnectionState10::FUN_00435560(const char *code)
-{
-    TxnPacket request;
-    if (code && !*code)
-        code = 0;
-    static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-        ->vf1C(&request, const_cast<char *>(code));
-    void (ConnectionState10::*method)(TxnPacket *, int) = &ConnectionState10::FUN_00434530;
-    TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(
-        static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])->vf00());
-    transactor->FUN_004305B0(&request, MemberCallback(this, method), 0, 30000);
-}
-
-// From src/ThirdParty_Fesl/0x00436840_FUN_00436840.cpp
-// Starts the login the activation asks for.
-// FUNCTION: 0x00436840
-void ConnectionState12::OnActivate(int value)
-{
-    int zero = 0;
-    const Activation *input = reinterpret_cast<const Activation *>(value);
-    const Activation *p = input ? (input->type == 6 ? input : 0) : 0;
-    int kind = p ? p->kind : zero;
-    name[0] = zero;
-    switch (kind)
-    {
-    case 0: {
-        int buffer[32];
-        TxnPacket fields((unsigned char *)buffer, 128);
-        static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-            ->vf64(&fields);
-        void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00436410;
-        AccountService *account =
-            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-        reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&fields, this, method, zero, 10000);
-        break;
-    }
-    case 1:
-        FUN_00435730(&p->record);
-        break;
-    case 2:
-        FUN_00435840(p->name);
-        break;
-    }
-}
-
 static __forceinline bool IsUserId(__int64 id, const FeslUnknown_0041E270 *user)
 {
     return id == user->GetUnk88();

@@ -27,7 +27,7 @@ char *TagFieldSplit(char *, char *, int);
 #include "TransactorImpl.h"
 #include "Fesl/AriesConnection.h"
 #include "Fesl/HostResolverImpl.h"
-#include "Fesl/FeslUnknown_00431180.h"
+#include "Fesl/TxnService.h"
 #include "Fesl/UserManagerImpl.h"
 #include "Fesl/CoreServicesRegistration.h"
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-

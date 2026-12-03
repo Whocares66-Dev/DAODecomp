@@ -4,7 +4,7 @@
 #include "Fesl/PendingTransaction.h"
 #include "Fesl/AriesConnection.h"
 #include "Fesl/HostResolverImpl.h"
-#include "Fesl/FeslUnknown_00431180.h"
+#include "Fesl/TxnService.h"
 #include "Fesl/UserManagerImpl.h"
 #include "Fesl/CoreServicesRegistration.h"
 #include "Fesl/AllocatorImpl.h"
@@ -13,13 +13,13 @@
 #include "Fesl/CriticalSection.h"
 #include "Fesl/ServiceRegistrar.h"
 #include "Fesl/TxnPacket.h"
-#include "Fesl/FeslUnknown_004235B0.h"
+#include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/ChunkService.h"
 #include "Fesl/SystemService.h"
 #include "Fesl/AccountService.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_00431B50.h"
+#include "Fesl/CountryTable.h"
 #include "Fesl/ConnectionState1.h"
 #include "Fesl/ConnectionState2.h"
 #include "Fesl/ConnectionState7.h"
@@ -87,15 +87,15 @@ void Fesl::CoreServicesRegistration::Shutdown()
     if (manager)
         delete manager;
     manager = 0;
-    FeslUnknown_00431180 *&account = reinterpret_cast<FeslUnknown_00431180 *&>(DAT_00C1D9E4->services[0]);
+    TxnService *&account = reinterpret_cast<TxnService *&>(DAT_00C1D9E4->services[0]);
     if (account)
         delete account;
     account = 0;
-    FeslUnknown_00431180 *&chunk = reinterpret_cast<FeslUnknown_00431180 *&>(DAT_00C1D9E4->services[4]);
+    TxnService *&chunk = reinterpret_cast<TxnService *&>(DAT_00C1D9E4->services[4]);
     if (chunk)
         delete chunk;
     chunk = 0;
-    FeslUnknown_00431180 *&system = reinterpret_cast<FeslUnknown_00431180 *&>(DAT_00C1D9E4->services[6]);
+    TxnService *&system = reinterpret_cast<TxnService *&>(DAT_00C1D9E4->services[6]);
     if (system)
         delete system;
     system = 0;

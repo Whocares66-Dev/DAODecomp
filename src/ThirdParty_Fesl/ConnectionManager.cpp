@@ -8,22 +8,22 @@
 #include "Fesl/CriticalSection.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/FeslTransactionTransport.h"
-#include "Fesl/FeslUnknown_004235B0.h"
+#include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/AriesConnection.h"
 #include "Fesl/HostResolverImpl.h"
-#include "Fesl/FeslUnknown_00431160.h"
-#include "Fesl/FeslUnknown_004311F0.h"
+#include "Fesl/CountryTableInterface.h"
+#include "Fesl/LoginCredentials.h"
 #include "Fesl/ConnectionState8.h"
 #include "Fesl/FeslUnknown_00431280.h"
-#include "Fesl/FeslUnknown_00431300.h"
-#include "Fesl/FeslUnknown_00431710.h"
+#include "Fesl/SessionNames.h"
+#include "Fesl/NameRequest.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_00431B50.h"
+#include "Fesl/CountryTable.h"
 #include "Fesl/ConnectionState13.h"
 #include "Fesl/DefaultConnectionManager.h"
 #include "Fesl/ConnectionState9.h"
 #include "Fesl/ConnectionState12.h"
-#include "Fesl/FeslUnknown_00433E60.h"
+#include "Fesl/TextList.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/NetConn.h"
@@ -81,9 +81,7 @@ void TransactorImpl::FUN_00433700(TxnPacket *request, Receiver *receiver, void (
 }
 
 template void TransactorImpl::FUN_00433700<ConnectionState12>(TxnPacket *, ConnectionState12 *,
-                                                                 void (ConnectionState12::*)(TxnPacket *, int), int,
-                                                                 int);
+                                                              void (ConnectionState12::*)(TxnPacket *, int), int, int);
 
 template void TransactorImpl::FUN_00433700<ConnectionState8>(TxnPacket *, ConnectionState8 *,
-                                                                 void (ConnectionState8::*)(TxnPacket *, int), int,
-                                                                 int);
+                                                             void (ConnectionState8::*)(TxnPacket *, int), int, int);

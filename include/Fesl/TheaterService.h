@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_00421660.h"
+#include "Fesl/HubService.h"
 
 class ServiceHubImpl;
 
@@ -11,7 +11,7 @@ class TagFieldReader;
 
 // The lobby service factory at 0x004297C0 allocates 0xC bytes and
 // installs 0x00AE3DF0 at +0 and 0x00AE3DDC at +4.
-class TheaterService : public FeslUnknown_00431180, public FeslUnknown_00421660
+class TheaterService : public TxnService, public HubService
 {
   public:
     // The create-game request read by 0x0042D700 (MAGC).
@@ -63,7 +63,7 @@ class TheaterService : public FeslUnknown_00431180, public FeslUnknown_00421660
         const char *value;
     };
 
-    explicit __forceinline TheaterService(::ServiceHubImpl *hub) : FeslUnknown_00421660(hub)
+    explicit __forceinline TheaterService(::ServiceHubImpl *hub) : HubService(hub)
     {
         FUN_004238B0();
     }

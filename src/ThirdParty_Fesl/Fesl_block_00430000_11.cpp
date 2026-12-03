@@ -3,12 +3,12 @@
 #include "Fesl/ConnectionStateHandler.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_00431D70.h"
+#include "Fesl/CountryActivation.h"
 #include "ServiceHubImpl.h"
 
 // From src/ThirdParty_Fesl/0x00431D70_FUN_00431D70.cpp
 // FUNCTION: 0x00431D70
-Fesl::FeslUnknown_00431D70 &Fesl::FeslUnknown_00431D70::operator=(const FeslUnknown_00431D70 &other)
+Fesl::CountryActivation &Fesl::CountryActivation::operator=(const CountryActivation &other)
 {
     type = other.type;
     data = other.data;
@@ -20,40 +20,4 @@ Fesl::FeslUnknown_00431D70 &Fesl::FeslUnknown_00431D70::operator=(const FeslUnkn
     unk4B4 = other.unk4B4;
     unk4B8 = other.unk4B8;
     return *this;
-}
-
-// From src/ThirdParty_Fesl/0x00433C50_FUN_00433C50.cpp
-// Handles connection state notifications and reports connection errors.
-// FUNCTION: 0x00433C50
-void Fesl::ConnectionStateMachine::OnStateChange(int state, TransactorImpl *connection, int *error)
-{
-    if (state != 0)
-    {
-        if (state == 4 && connection == hub->unkE0)
-        {
-            unk129 = true;
-            activeHandler->vf20();
-        }
-        return;
-    }
-    if (unk128)
-        return;
-    if (error)
-    {
-        int e = *error;
-        if (e == -205)
-            return;
-        int severity = 4;
-        if (e == -201 || e == -203 || e == -202)
-            severity = 2;
-        if (connection == hub->unkE0)
-            Fesl::Debug::GetInstance()->Write("FeslConn broken\n");
-        else if (connection == hub->unkF4)
-            Fesl::Debug::GetInstance()->Write("TheaterConn broken\n");
-        FUN_00433B10(e, severity, 5, "");
-    }
-    else
-    {
-        FUN_00433B10(-205, 4, 5, "");
-    }
 }

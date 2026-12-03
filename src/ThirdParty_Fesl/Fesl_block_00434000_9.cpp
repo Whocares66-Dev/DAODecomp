@@ -6,7 +6,7 @@
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/AccountService.h"
-#include "Fesl/FeslUnknown_00431710.h"
+#include "Fesl/NameRequest.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/ConnectionState12.h"
@@ -25,29 +25,6 @@ struct FeslHistoryEntry
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 
 using namespace Fesl;
-
-// From src/ThirdParty_Fesl/0x00435730_FUN_00435730.cpp
-// Copies a record and submits a request with a callback.
-// FUNCTION: 0x00435730
-void ConnectionState12::FUN_00435730(const FeslUnknown_00431710 *source)
-{
-    int buffer[32];
-    TxnPacket request((unsigned char *)buffer, 128);
-    FeslUnknown_00431710 *allocated =
-        static_cast<FeslUnknown_00431710 *>(Allocator::GetInstance()->vf07_Allocate(sizeof(FeslUnknown_00431710), 0));
-    record = allocated;
-    if (allocated)
-        new (allocated) FeslUnknown_00431710;
-    record->CopyFrom(source);
-    static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-        ->vf54(&request, const_cast<char *>(source->name));
-    void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434880;
-    AccountService *account =
-        static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-    TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(account->vf00());
-    transactor->FUN_004305B0(&request, MemberCallback(this, method), 0, 10000);
-    recordTransaction = request.GetUnk24();
-}
 
 // From src/ThirdParty_Fesl/0x00437500_FUN_00437500.cpp
 // Compares and then tests the objects embedded at +0x10.

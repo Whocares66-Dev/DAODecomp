@@ -69,8 +69,7 @@ using Fesl::ListenerList;
 
 // The listener dispatches resolve to the folded out-of-line bodies (0x00438090, 0x004380E0).
 extern template void ListenerList::FUN_00438090<ConnectionListener>(void (ConnectionListener::*)(int), int);
-extern template void ListenerList::FUN_00438090<ConnectionListener, void>(void (ConnectionListener::*)(void *),
-                                                                                  void *);
+extern template void ListenerList::FUN_00438090<ConnectionListener, void>(void (ConnectionListener::*)(void *), void *);
 extern template void ListenerList::FUN_004380E0<ConnectionListener, int, int, int>(
     void (ConnectionListener::*)(int, int, int), int, int, int);
 
@@ -302,29 +301,6 @@ void Fesl::ConnectionState15::vf0C()
         if (!l)
             l = &static_cast<ConnectionStateMachine *>(dispatcher)->listeners;
         NotifyLoginSuccess(l, 0);
-    }
-}
-// From src/ThirdParty_Fesl/0x00435840_FUN_00435840.cpp
-// FUNCTION: 0x00435840
-void Fesl::ConnectionState12::FUN_00435840(const char *text)
-{
-    if (!nameTransaction)
-    {
-        char *dest = name;
-        if (!text)
-            *dest = 0;
-        else
-            strncpy(dest, text, 64);
-        int buffer[64];
-        TxnPacket request((unsigned char *)buffer, 256);
-        static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-            ->vf4C(&request, text);
-        void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434950;
-        int zero = 0;
-        AccountService *account =
-            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-        reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&request, this, method, zero, 10000);
-        nameTransaction = request.GetUnk24();
     }
 }
 

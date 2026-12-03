@@ -1,5 +1,5 @@
 #pragma once
-#include "Fesl/FeslUnknown_004311F0.h"
+#include "Fesl/LoginCredentials.h"
 
 namespace Fesl
 {
@@ -10,8 +10,8 @@ struct FeslUnknown_00432150
 {
     FeslUnknown_00432150(const char *a, const char *b, const char *c, char flag); // 0x00432150
 
-    int type;                  // +0x000, 3
-    FeslUnknown_004311F0 data; // +0x004
+    int type;              // +0x000, 3
+    LoginCredentials data; // +0x004
 };
 
 typedef char FeslUnknown_00432150_size[sizeof(FeslUnknown_00432150) == 0x4AC ? 1 : -1];

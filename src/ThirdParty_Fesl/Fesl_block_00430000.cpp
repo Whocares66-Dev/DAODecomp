@@ -8,22 +8,22 @@
 #include "Fesl/CriticalSection.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/FeslTransactionTransport.h"
-#include "Fesl/FeslUnknown_004235B0.h"
+#include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/AriesConnection.h"
 #include "Fesl/HostResolverImpl.h"
-#include "Fesl/FeslUnknown_00431160.h"
-#include "Fesl/FeslUnknown_004311F0.h"
+#include "Fesl/CountryTableInterface.h"
+#include "Fesl/LoginCredentials.h"
 #include "Fesl/ConnectionState8.h"
 #include "Fesl/FeslUnknown_00431280.h"
-#include "Fesl/FeslUnknown_00431300.h"
-#include "Fesl/FeslUnknown_00431710.h"
+#include "Fesl/SessionNames.h"
+#include "Fesl/NameRequest.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_00431B50.h"
+#include "Fesl/CountryTable.h"
 #include "Fesl/ConnectionState13.h"
 #include "Fesl/DefaultConnectionManager.h"
 #include "Fesl/ConnectionState9.h"
 #include "Fesl/ConnectionState12.h"
-#include "Fesl/FeslUnknown_00433E60.h"
+#include "Fesl/TextList.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/NetConn.h"
@@ -40,7 +40,7 @@ extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 extern Fesl::FeslTransactionTransport DAT_00BF1DDC;
 
 Fesl::HostResolverImpl *FUN_00428400(ServiceHubImpl *hub); // 0x00428400
-Fesl::AriesConnection *FUN_00426D60(int size);            // 0x00426D60
+Fesl::AriesConnection *FUN_00426D60(int size);             // 0x00426D60
 
 namespace DirtySDK
 {
@@ -126,15 +126,15 @@ int TransactorImpl::FUN_00430720(TxnPacket *request)
 }
 
 // From src/ThirdParty_Fesl/0x00431160_FUN_00431160.cpp
-// FUNCTION: 0x00431160 Fesl::FeslUnknown_00431160::`scalar deleting destructor'
-void EmitCountryListInterfaceDestructor(FeslUnknown_00431160 *list)
+// FUNCTION: 0x00431160 Fesl::CountryTableInterface::`scalar deleting destructor'
+void EmitCountryListInterfaceDestructor(CountryTableInterface *list)
 {
-    list->FeslUnknown_00431160::~FeslUnknown_00431160();
+    list->CountryTableInterface::~CountryTableInterface();
 }
 
 // From src/ThirdParty_Fesl/0x004311F0_FUN_004311F0.cpp
 // FUNCTION: 0x004311F0
-FeslUnknown_004311F0 &FeslUnknown_004311F0::operator=(const FeslUnknown_004311F0 &other)
+LoginCredentials &LoginCredentials::operator=(const LoginCredentials &other)
 {
     const char *src = other.text04;
     char *dst = text04;
@@ -173,7 +173,7 @@ FeslUnknown_00431280::FeslUnknown_00431280(TxnPacket *packet)
 // From src/ThirdParty_Fesl/0x00431300_FUN_00431300.cpp
 // Copies the first 0x400 bytes and then the trailing 0x40-byte region.
 // FUNCTION: 0x00431300
-FeslUnknown_00431300 &FeslUnknown_00431300::operator=(const FeslUnknown_00431300 &other)
+SessionNames &SessionNames::operator=(const SessionNames &other)
 {
     if (other.text == 0)
     {
@@ -199,9 +199,9 @@ FeslUnknown_00431300 &FeslUnknown_00431300::operator=(const FeslUnknown_00431300
 // From src/ThirdParty_Fesl/0x00431710_FUN_00431710.cpp
 // Frees existing strings and copies up to four input strings.
 // FUNCTION: 0x00431710
-void FeslUnknown_00431710::FUN_00431710(const char **source, int count)
+void NameRequest::FUN_00431710(const char **source, int count)
 {
-    FeslUnknown_00431710 *self = this;
+    NameRequest *self = this;
     int i = 0;
     int zero = i;
     if (self->stringCount > i)
@@ -254,8 +254,8 @@ void DefaultConnectionManager::vf37()
 // Wraps the receiver and member callback and forwards the request to virtual
 // slot 2.
 // FUNCTION: 0x00433700
-void TransactorImpl::FUN_00433700(TxnPacket *request, AchievementManagerImpl *receiver,
-                                  DefinitionCallback method, int flags, int timeout)
+void TransactorImpl::FUN_00433700(TxnPacket *request, AchievementManagerImpl *receiver, DefinitionCallback method,
+                                  int flags, int timeout)
 {
     MemberCallback callback;
     callback.receiver = receiver;
@@ -270,24 +270,20 @@ void TransactorImpl::FUN_00433700(TxnPacket *request, AchievementManagerImpl *re
 }
 
 template <class Receiver>
-void TransactorImpl::FUN_00433700(TxnPacket *request, Receiver *receiver,
-                                  void (Receiver::*method)(TxnPacket *, int), int flags, int timeout)
+void TransactorImpl::FUN_00433700(TxnPacket *request, Receiver *receiver, void (Receiver::*method)(TxnPacket *, int),
+                                  int flags, int timeout)
 {
     FUN_004305B0(request, MemberCallback(receiver, method), (void *)flags, timeout);
 }
 
 template void TransactorImpl::FUN_00433700<ConnectionState12>(TxnPacket *, ConnectionState12 *,
-                                                                 void (ConnectionState12::*)(TxnPacket *,
-                                                                                                int),
-                                                                 int, int);
+                                                              void (ConnectionState12::*)(TxnPacket *, int), int, int);
 template void TransactorImpl::FUN_00433700<ConnectionState8>(TxnPacket *, ConnectionState8 *,
-                                                                 void (ConnectionState8::*)(TxnPacket *,
-                                                                                                int),
-                                                                 int, int);
+                                                             void (ConnectionState8::*)(TxnPacket *, int), int, int);
 
 // From src/ThirdParty_Fesl/0x00433A80_FUN_00433A80.cpp
 // FUNCTION: 0x00433A80
-FeslUnknown_00431160::Entry *FeslUnknown_00431B50::GetAt(unsigned index)
+CountryTableInterface::Entry *CountryTable::GetAt(unsigned index)
 {
     return (*entries)[index];
 }
@@ -295,7 +291,7 @@ FeslUnknown_00431160::Entry *FeslUnknown_00431B50::GetAt(unsigned index)
 // From src/ThirdParty_Fesl/0x00433E40_FUN_00433E40.cpp
 // Returns the entry count, or 0 without a vector.
 // FUNCTION: 0x00433E40
-unsigned FeslUnknown_00431B50::GetCount()
+unsigned CountryTable::GetCount()
 {
     Entries *a = entries;
     if (a != 0)
@@ -307,7 +303,7 @@ unsigned FeslUnknown_00431B50::GetCount()
 
 // From src/ThirdParty_Fesl/0x00433E60_FUN_00433E60.cpp
 // FUNCTION: 0x00433E60
-const char *FeslUnknown_00433E60::GetAt(unsigned index)
+const char *TextList::GetAt(unsigned index)
 {
     return (*strings)[index]->c_str();
 }
@@ -315,8 +311,8 @@ const char *FeslUnknown_00433E60::GetAt(unsigned index)
 // From src/ThirdParty_Fesl/0x00433E80_FUN_00433E80.cpp
 // Frees the entries (0x00433800), restores the interface table 0x00AE4B64 and
 // frees the list with FESL::Free.
-// FUNCTION: 0x00433E80 Fesl::FeslUnknown_00431B50::`scalar deleting destructor'
-FeslUnknown_00431B50 *Emit_00433E80()
+// FUNCTION: 0x00433E80 Fesl::CountryTable::`scalar deleting destructor'
+CountryTable *Emit_00433E80()
 {
-    return new FeslUnknown_00431B50;
+    return new CountryTable;
 }

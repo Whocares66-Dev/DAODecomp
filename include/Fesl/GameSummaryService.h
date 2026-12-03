@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_00421660.h"
-#include "Fesl/FeslUnknown_00431180.h"
+#include "Fesl/HubService.h"
+#include "Fesl/TxnService.h"
 #include "Fesl/GameSummaryData.h"
 
 class ServiceHubImpl;
@@ -16,8 +16,8 @@ struct StatValue;
 
 // The FESL game summary ("gsum") service: GetSessionId, StartReport, AddGameEvents and the other summary requests
 // (command table 0x00422F20). The factory at 0x00427DB0 allocates 0xC bytes: primary vftable 0x00AE3BD8 (19 slots)
-// and the FeslUnknown_00421660 base at +4 (vftable 0x00AE3BC4, hub at +8).
-class GameSummaryService : public FeslUnknown_00431180, public FeslUnknown_00421660
+// and the HubService base at +4 (vftable 0x00AE3BC4, hub at +8).
+class GameSummaryService : public TxnService, public HubService
 {
   public:
     // A report's game (AddGameSummary).

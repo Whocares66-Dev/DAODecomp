@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include <stdio.h>
 #include <stdlib.h>
-#include "Fesl/FeslUnknown_004235B0.h"
+#include "Fesl/ConnectionStateNotifier.h"
 #include "TransactorImpl.h"
 #include "Fesl/AchievementService.h"
 #include "Fesl/FeslUnknown_00429F00.h"
@@ -14,22 +14,6 @@ typedef TransactorImpl::Transactions::base_type TransactionVector;
 
 // The transaction vector's destructor is out of line (0x0042ED10).
 template <> TransactionVector::~vector();
-
-// ~TransactorImpl inlines the interface destructor, so its vftable and scalar deleting destructor come from here.
-// FUNCTION: 0x00423180 Fesl::Transactor::`scalar deleting destructor'
-
-// Deletes the notifier, clears the list, and destroys the transaction array.
-// From src/ThirdParty_Fesl/0x0042EFF0_FUN_0042EFF0.cpp
-// FUNCTION: 0x0042EFF0
-TransactorImpl::~TransactorImpl()
-{
-    delete unk33C0;
-    unk33C0 = 0;
-    list.Clear();
-}
-
-// From src/ThirdParty_Fesl/0x0042FB40_FUN_0042FB40.cpp
-// FUNCTION: 0x0042FB40 TransactorImpl::`scalar deleting destructor'
 
 // The achievement groups' list clear (FeslUnknown_00440040's list) destroys every group, its award list, each
 // award's history and date inline.

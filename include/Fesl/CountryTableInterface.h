@@ -5,7 +5,7 @@ namespace Fesl
 
 // The abstract country list the session keeps at +0x00 (vftable 0x00AE4B64: five pure slots, then the scalar
 // deleting destructor 0x00431160, which frees with the global operator delete).
-class FeslUnknown_00431160
+class CountryTableInterface
 {
   public:
     // One 0x90-byte entry (0x00435C60 copies one with rep movsd 0x24): a display name, the code the lookups
@@ -24,11 +24,11 @@ class FeslUnknown_00431160
     virtual bool vf08(const char *code, int day, int month, int year) = 0;
     virtual bool vf0C(const char *code, int day, int month, int year) = 0;
     virtual void vf10(const char *code, int position) = 0;
-    virtual __forceinline ~FeslUnknown_00431160()
+    virtual __forceinline ~CountryTableInterface()
     {
     } // 0x00431160 (scalar deleting)
 };
 
-typedef char FeslUnknown_00431160_Entry_size[sizeof(FeslUnknown_00431160::Entry) == 0x90 ? 1 : -1];
+typedef char FeslUnknown_00431160_Entry_size[sizeof(CountryTableInterface::Entry) == 0x90 ? 1 : -1];
 
 } // namespace Fesl

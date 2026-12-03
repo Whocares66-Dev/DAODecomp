@@ -7,17 +7,17 @@
 #include "TransactorImpl.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/HostResolver.h"
-#include "Fesl/FeslUnknown_004235B0.h"
+#include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/TheaterTransactionTransport.h"
 #include "Fesl/AriesConnection.h"
 #include "Fesl/HostResolverImpl.h"
 #include "Fesl/TheaterService.h"
-#include "Fesl/FeslUnknown_00431350.h"
+#include "Fesl/AccountInfo.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_00431B50.h"
+#include "Fesl/CountryTable.h"
 #include "Fesl/ConnectionState18.h"
-#include "Fesl/FeslUnknown_00432220.h"
+#include "Fesl/SessionSettings.h"
 #include "Fesl/ConnectionState11.h"
 #include "Fesl/ConnectionState12.h"
 #include "Fesl/ConnectionSession.h"
@@ -38,7 +38,7 @@ extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 extern Fesl::TheaterTransactionTransport DAT_00BF1DE0;
 
-Fesl::AriesConnection *FUN_00426D60(int size);            // 0x00426D60
+Fesl::AriesConnection *FUN_00426D60(int size);           // 0x00426D60
 Fesl::TheaterService *FUN_004297C0(ServiceHubImpl *hub); // 0x004297C0
 
 __forceinline Fesl::StateHandler::~StateHandler()
@@ -116,7 +116,7 @@ void ServiceHubImpl::FUN_00430210()
     }
     else
     {
-        FeslUnknown_00432220 *settings = DAT_00C1DA20->FUN_00431850();
+        SessionSettings *settings = DAT_00C1DA20->FUN_00431850();
         LookupCallback method = &ServiceHubImpl::FUN_0041E3B0;
         HostResolver::Callbacks callbacks;
         MakeLookupCallbacks(callbacks, this, &method, sizeof(method));
@@ -157,7 +157,7 @@ void ConnectionStateMachine::FUN_00431A30(const char *text, const char *name, __
 // From src/ThirdParty_Fesl/0x00431B50_FUN_00431B50.cpp
 // Linear search of the list for the entry whose code equals the given string.
 // FUNCTION: 0x00431B50
-FeslUnknown_00431160::Entry *FeslUnknown_00431B50::FindByCode(const char *code)
+CountryTableInterface::Entry *CountryTable::FindByCode(const char *code)
 {
     for (unsigned int i = 0; i < GetCount(); i++)
     {
@@ -186,4 +186,3 @@ template <> void eastl::string::RangeInitialize(const char *pBegin, const char *
     mpEnd = CharStringUninitializedCopy(pBegin, pEnd, mpBegin);
     *mpEnd = 0;
 }
-

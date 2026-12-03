@@ -8,22 +8,22 @@
 #include "Fesl/CriticalSection.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/FeslTransactionTransport.h"
-#include "Fesl/FeslUnknown_004235B0.h"
+#include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/AriesConnection.h"
 #include "Fesl/HostResolverImpl.h"
-#include "Fesl/FeslUnknown_00431160.h"
-#include "Fesl/FeslUnknown_004311F0.h"
+#include "Fesl/CountryTableInterface.h"
+#include "Fesl/LoginCredentials.h"
 #include "Fesl/ConnectionState8.h"
 #include "Fesl/FeslUnknown_00431280.h"
-#include "Fesl/FeslUnknown_00431300.h"
-#include "Fesl/FeslUnknown_00431710.h"
+#include "Fesl/SessionNames.h"
+#include "Fesl/NameRequest.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_00431B50.h"
+#include "Fesl/CountryTable.h"
 #include "Fesl/ConnectionState13.h"
 #include "Fesl/DefaultConnectionManager.h"
 #include "Fesl/ConnectionState9.h"
 #include "Fesl/ConnectionState12.h"
-#include "Fesl/FeslUnknown_00433E60.h"
+#include "Fesl/TextList.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/NetConn.h"
@@ -36,7 +36,7 @@
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateHandler.h"
 #include "Fesl/DebugImpl.h"
-#include "Fesl/FeslUnknown_00431D70.h"
+#include "Fesl/CountryActivation.h"
 #include "Fesl/ServiceRegistrar.h"
 #include "Fesl/CoreServicesRegistration.h"
 #include "Fesl/ChunkService.h"
@@ -52,8 +52,8 @@
 #include "Fesl/ConnectionState16.h"
 #include "Fesl/ConnectionState11.h"
 #include "Fesl/ConnectionState15.h"
-#include "Fesl/FeslUnknown_00433760.h"
-#include "Fesl/FeslUnknown_00431350.h"
+#include "Fesl/NameActivation.h"
+#include "Fesl/AccountInfo.h"
 #include <time.h>
 __int64 FUN_00420D40();
 using namespace Fesl;
@@ -103,7 +103,7 @@ char *ConnectionManagerImpl::vf26()
 
 // From src/ThirdParty_Fesl/0x00431850_FUN_00431850.cpp
 // FUNCTION: 0x00431850
-FeslUnknown_00432220 *ConnectionManagerImpl::FUN_00431850()
+SessionSettings *ConnectionManagerImpl::FUN_00431850()
 {
     if (dispatcher != 0)
     {
@@ -170,7 +170,7 @@ char *ConnectionManagerImpl::vf31()
     ConnectionStateMachine *owner = dispatcher;
     if (owner != 0)
     {
-        FeslUnknown_00432220 *settings = &owner->session->settings;
+        SessionSettings *settings = &owner->session->settings;
         if (settings != 0)
             return settings->locale;
     }

@@ -10,7 +10,7 @@ namespace Fesl
 class ConnectionListener;
 class ConnectionStateMachine;
 class FeslUnknown_0041CC70;
-class FeslUnknown_00432220;
+class SessionSettings;
 
 // Base table 0x00AE52F0. The constructor at 0x00433970 initializes
 // two listener lists and two date-time values.
@@ -77,7 +77,7 @@ class ConnectionManagerImpl : public ConnectionManager
     {
         return &stateListeners;
     }
-    FeslUnknown_00432220 *FUN_00431850(); // 0x00431850: the session settings (+0x10 of the session)
+    SessionSettings *FUN_00431850(); // 0x00431850: the session settings (+0x10 of the session)
     // 0x00433E30: ConnectionStateMachine::FUN_00433B10 when a dispatcher is set.
     void FUN_00433E30(int error, int severity, int category, const char *message);
 

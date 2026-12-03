@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/AllocatorImpl.h"
-#include "Fesl/FeslUnknown_00431350.h"
+#include "Fesl/AccountInfo.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include <time.h>
 #include <string.h>
@@ -104,7 +104,7 @@ struct FeslSessionData
     Sub *a;
     Sub *b;
     Sub *c;
-    Fesl::FeslUnknown_00431350 *d;
+    Fesl::AccountInfo *d;
     char pad[0x92c - 0x10];
     void *buf;
     void FUN_00433A90();
@@ -127,7 +127,7 @@ static __forceinline void CopyText(char *destination, const char *source, size_t
 }
 
 // FUNCTION: 0x00431350
-Fesl::FeslUnknown_00431350::FeslUnknown_00431350()
+Fesl::AccountInfo::AccountInfo()
 {
     flag33C = 0;
     flag33D = 0;
@@ -147,10 +147,9 @@ Fesl::FeslUnknown_00431350::FeslUnknown_00431350()
 }
 
 // FUNCTION: 0x004313C0
-Fesl::FeslUnknown_00431350::FeslUnknown_00431350(const char *newName, const char *newPassword,
-                                                 const FeslDate *newBirthDate, const char *newText128,
-                                                 const char *newCountry, const char *newTextA0, char newFlag33C,
-                                                 char newFlag33D)
+Fesl::AccountInfo::AccountInfo(const char *newName, const char *newPassword, const FeslDate *newBirthDate,
+                               const char *newText128, const char *newCountry, const char *newTextA0, char newFlag33C,
+                               char newFlag33D)
 {
     flag33C = newFlag33C;
     flag33D = newFlag33D;
@@ -182,12 +181,12 @@ Fesl::FeslUnknown_00431350::FeslUnknown_00431350(const char *newName, const char
 }
 
 // FUNCTION: 0x004314E0
-Fesl::FeslUnknown_00431350::~FeslUnknown_00431350()
+Fesl::AccountInfo::~AccountInfo()
 {
 }
 
 // FUNCTION: 0x004314F0
-Fesl::FeslUnknown_00431350 &Fesl::FeslUnknown_00431350::operator=(const FeslUnknown_00431350 &other)
+Fesl::AccountInfo &Fesl::AccountInfo::operator=(const AccountInfo &other)
 {
     CopyText(name, other.name, sizeof(name));
     CopyText(password, other.password, sizeof(password));
@@ -209,7 +208,7 @@ Fesl::FeslUnknown_00431350 &Fesl::FeslUnknown_00431350::operator=(const FeslUnkn
 }
 
 // FUNCTION: 0x004316E0
-void Fesl::FeslUnknown_00431350::SetLanguage(const char *text)
+void Fesl::AccountInfo::SetLanguage(const char *text)
 {
     CopyText(language, text, sizeof(language));
 }
@@ -246,7 +245,7 @@ int __fastcall FUN_00433370(FeslCompletionSink *self)
 // FUNCTION: 0x00433A90
 void FeslSessionData::FUN_00433A90()
 {
-    *d = Fesl::FeslUnknown_00431350();
+    *d = Fesl::AccountInfo();
     ((Obj1 *)((char *)a + 4))->FUN_00433800();
     ((Obj2 *)((char *)b + 4))->FUN_00433890();
     ((Obj2 *)((char *)c + 4))->FUN_00433890();
@@ -258,4 +257,3 @@ void FeslSessionData::FUN_00433A90()
     ((char *)this)[0x46c] = 0;
     ((char *)this)[0x86c] = 0;
 }
-

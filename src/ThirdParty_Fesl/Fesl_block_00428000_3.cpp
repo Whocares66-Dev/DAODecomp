@@ -13,36 +13,6 @@
 extern Fesl::Debug *DAT_00C1D9E8;
 extern const char *DAT_00BF1AF0;
 
-// Finishes completed hostname lookups: reports each result and frees the slot.
-// FUNCTION: 0x00428290
-void Fesl::HostResolverImpl::Idle(int)
-{
-    for (int i = 0; i < 4; ++i)
-    {
-        Entry &entry = entries[i];
-        if ((entry.callbacks.callback || entry.callbacks.payload.fallback) && entry.lookup &&
-            entry.lookup->done(entry.lookup))
-        {
-            --count;
-            if (count < 1)
-                hub->RemoveListener(this);
-            unsigned address = entry.lookup->address;
-            int port = entry.port;
-            if (entry.callbacks.callback)
-                entry.callbacks.callback(&entry.callbacks, port, address);
-            else if (entry.callbacks.payload.fallback)
-                entry.callbacks.payload.fallback(port, address);
-            Fesl::Debug *logger = DAT_00C1D9E8;
-            logger->Printf(0x100, "name: %s,port: %d,address: %d\n", entry.lookup->name, entry.port,
-                           entry.lookup->address);
-            entry.lookup->release(entry.lookup);
-            entry.callbacks.Clear();
-            entry.port = 0;
-            entry.lookup = 0;
-        }
-    }
-}
-
 // 0x00428940 is ServiceHubImpl's connect step (ecx = the hub; +0x04 lookup manager, +0x48 MAC, +0xE0
 // transactor); it stays on its local view until the hub's member-pointer representation is settled.
 

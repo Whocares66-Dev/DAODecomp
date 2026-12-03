@@ -1,22 +1,22 @@
 #pragma once
 
 #include "Fesl/FeslAlloc.h"
-#include "Fesl/FeslUnknown_00431160.h"
+#include "Fesl/CountryTableInterface.h"
 #include <EASTL/vector.h>
 
 namespace Fesl
 {
 
 // The entry store behind the country list (its +4 base). The vector and each entry come from the FESL allocator.
-class FeslUnknown_00433800
+class CountryStore
 {
   public:
-    typedef eastl::vector<FeslUnknown_00431160::Entry *> Entries;
+    typedef eastl::vector<CountryTableInterface::Entry *> Entries;
 
-    __forceinline FeslUnknown_00433800() : entries(0)
+    __forceinline CountryStore() : entries(0)
     {
     }
-    __forceinline ~FeslUnknown_00433800()
+    __forceinline ~CountryStore()
     {
         FUN_00433800();
     }
@@ -28,7 +28,7 @@ class FeslUnknown_00433800
 };
 
 // The session's country list (8 bytes, vftable 0x00AE5394); 0x00435070 creates one at session +0x00.
-class FeslUnknown_00431B50 : public FeslUnknown_00431160, public FeslUnknown_00433800
+class CountryTable : public CountryTableInterface, public CountryStore
 {
   public:
     virtual unsigned GetCount();                                       // 0x00433E40 (folded with 0x00AE5494's)
@@ -46,6 +46,6 @@ class FeslUnknown_00431B50 : public FeslUnknown_00431160, public FeslUnknown_004
     }
 };
 
-typedef char FeslUnknown_00431B50_size[sizeof(FeslUnknown_00431B50) == 8 ? 1 : -1];
+typedef char CountryTable_size[sizeof(CountryTable) == 8 ? 1 : -1];
 
 } // namespace Fesl

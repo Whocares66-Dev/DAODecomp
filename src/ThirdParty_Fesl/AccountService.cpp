@@ -393,7 +393,7 @@ void *DAT_00bf15f4 = (void *)"";
 
 int DAT_00bf15fc;
 
-__forceinline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : FeslUnknown_00421660(hub)
+__forceinline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : HubService(hub)
 {
     FUN_004216B0();
 }

@@ -8,14 +8,14 @@
 #include "Fesl/ServiceRegistrar.h"
 #include "Fesl/CoreServicesRegistration.h"
 #include "Fesl/TxnPacket.h"
-#include "Fesl/FeslUnknown_004235B0.h"
+#include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/AriesConnection.h"
 #include "Fesl/ChunkService.h"
 #include "Fesl/SystemService.h"
 #include "Fesl/AccountService.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_00431B50.h"
+#include "Fesl/CountryTable.h"
 #include "Fesl/ConnectionState1.h"
 #include "Fesl/ConnectionState2.h"
 #include "Fesl/ConnectionState7.h"
@@ -38,9 +38,9 @@ extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 
-Fesl::SystemService *FUN_00427400(ServiceHubImpl *hub);           // 0x00427400
-Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub);           // 0x0042B8B0
-Fesl::UserManagerImpl *FUN_00443550(ServiceHubImpl *hub);           // 0x00443550
+Fesl::SystemService *FUN_00427400(ServiceHubImpl *hub);                  // 0x00427400
+Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub);                 // 0x0042B8B0
+Fesl::UserManagerImpl *FUN_00443550(ServiceHubImpl *hub);                // 0x00443550
 void FUN_0042EBD0();                                                     // 0x0042EBD0: idles the FESL services
 void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *direction); // 0x0042F070: logs a packet
 
@@ -207,7 +207,7 @@ void TransactorImpl::OnPacket(FeslAriesPacket *packet)
 // Whether someone born on the given date is old enough for the country's
 // first age limit, by the server's local date.
 // FUNCTION: 0x00431BC0
-bool FeslUnknown_00431B50::vf08(const char *code, int day, int month, int year)
+bool CountryTable::vf08(const char *code, int day, int month, int year)
 {
     Entry *item = FindByCode(code);
     if (!item)
@@ -220,4 +220,3 @@ bool FeslUnknown_00431B50::vf08(const char *code, int day, int month, int year)
         return false;
     return (years != threshold || (months >= 0 && (months != 0 || date->day - day >= 0))) ? true : false;
 }
-

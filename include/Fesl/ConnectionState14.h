@@ -1,6 +1,6 @@
 #pragma once
 #include "Fesl/ConnectionStateHandler.h"
-#include "Fesl/FeslUnknown_004235B0.h"
+#include "Fesl/ConnectionStateNotifier.h"
 
 namespace Fesl
 {

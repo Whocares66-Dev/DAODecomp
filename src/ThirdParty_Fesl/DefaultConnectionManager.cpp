@@ -2,10 +2,10 @@
 #include "Fesl/DefaultConnectionManager.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/AllocatorImpl.h"
-#include "Fesl/FeslUnknown_00431710.h"
-#include "Fesl/FeslUnknown_004235B0.h"
+#include "Fesl/NameRequest.h"
+#include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/ConnectionSession.h"
-#include "Fesl/FeslUnknown_00433E60.h"
+#include "Fesl/TextList.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/ConnectionListener.h"
 #include "DirtySDK/NetConn.h"
@@ -13,9 +13,9 @@
 #include "Fesl/FeslUnknown_0041CC70.h"
 #include "Fesl/ServiceRegistrar.h"
 #include "Fesl/TitleParametersImpl.h"
-#include "Fesl/FeslUnknown_00431350.h"
-#include "Fesl/FeslUnknown_00431B50.h"
-#include "Fesl/FeslUnknown_00431D70.h"
+#include "Fesl/AccountInfo.h"
+#include "Fesl/CountryTable.h"
+#include "Fesl/CountryActivation.h"
 #include <string.h>
 #include "TransactorImpl.h"
 #include "Fesl/ConnectionState0.h"
@@ -37,6 +37,10 @@
 #include "Fesl/ConnectionState16.h"
 #include "Fesl/ConnectionState17.h"
 #include "Fesl/ConnectionState18.h"
+#include "Fesl/TelemetryManagerImpl.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/NameActivation.h"
+typedef unsigned(__cdecl *NetConnStartupCall)(const char *);
 
 extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 extern Fesl::TitleParametersImpl *DAT_00C1DA08;
@@ -71,7 +75,7 @@ __forceinline ConnectionState13::~ConnectionState13()
 }
 
 // The record's strings are released inline here (the out-of-line copy is 0x004323B0).
-__forceinline FeslUnknown_00431710::~FeslUnknown_00431710()
+__forceinline NameRequest::~NameRequest()
 {
     FUN_00431710(0, 0);
 }
@@ -176,7 +180,7 @@ void Fesl::ConnectionState8::vf4C()
 }
 
 // FUNCTION: 0x004334E0
-void ConnectionState13::vf44(const FeslUnknown_00431710 *source)
+void ConnectionState13::vf44(const NameRequest *source)
 {
     if (!unk14)
     {
@@ -303,13 +307,13 @@ void ConnectionState7::vf38(const char *nuid, const char *password, const char *
 }
 
 // The account's destructor is inline here (its out-of-line copy is 0x004314E0).
-__forceinline FeslUnknown_00431350::~FeslUnknown_00431350()
+__forceinline AccountInfo::~AccountInfo()
 {
 }
 
 // From src/ThirdParty_Fesl/0x00436140_FUN_00436140.cpp
 // FUNCTION: 0x00436140
-void Fesl::ConnectionState12::vf44(const FeslUnknown_00431710 *source)
+void Fesl::ConnectionState12::vf44(const NameRequest *source)
 {
     if (recordTransaction == 0)
     {
@@ -335,14 +339,14 @@ void Fesl::ConnectionState9::vf4C()
 // FUNCTION: 0x00436400
 void Fesl::ConnectionState11::vf34(int account, int flag)
 {
-    FUN_00436020(reinterpret_cast<const FeslUnknown_00431350 *>(account), flag);
+    FUN_00436020(reinterpret_cast<const AccountInfo *>(account), flag);
 }
 
 // FUNCTION: 0x00436800
 void ConnectionState9::OnActivate(int value)
 {
     ConnectionSession *session = static_cast<ConnectionStateMachine *>(dispatcher)->session;
-    *session->account = FeslUnknown_00431350();
+    *session->account = AccountInfo();
     FUN_004362D0();
 }
 
@@ -358,7 +362,7 @@ void ConnectionState7::OnActivate(int value)
 {
     ConnectionStateMachine *machine = static_cast<ConnectionStateMachine *>(dispatcher);
     unk4B8 = 0;
-    FeslUnknown_00432220 *settings = &machine->session->settings;
+    SessionSettings *settings = &machine->session->settings;
     if (!machine->unk12A)
     {
         if (settings->names.text[0])
@@ -372,7 +376,7 @@ void ConnectionState7::OnActivate(int value)
             return;
         }
     }
-    const FeslUnknown_004311F0 *login = reinterpret_cast<const FeslUnknown_004311F0 *>(value);
+    const LoginCredentials *login = reinterpret_cast<const LoginCredentials *>(value);
     if (!login)
     {
         machine->GetListeners()->FUN_00433210(&ConnectionListener::OnConnected);
@@ -483,6 +487,21 @@ void Fesl::ConnectionState0::vf18()
     dispatcher->FUN_0042C430(2, 0);
 }
 
+// Starts DirtySDK networking unless the dispatcher keeps it up (flag bit 0) or NetConn is already open.
+// From src/ThirdParty_Fesl/0x00431F10_FUN_00431F10.cpp
+// FUNCTION: 0x00431F10
+int DefaultConnectionManager::vf36()
+{
+    if ((dispatcher->flags12C & 1) == 0)
+    {
+        if (DirtySDK::NetConnStatus(0x6f70656e, 0, 0, 0) == 0)
+        {
+            return reinterpret_cast<NetConnStartupCall>(DirtySDK::NetConnStartup)(0);
+        }
+    }
+    return 0;
+}
+
 // From src/ThirdParty_Fesl/0x00431F70_FUN_00431F70.cpp
 // FUNCTION: 0x00431F70
 void Fesl::ConnectionState4::OnActivate(int arg)
@@ -502,23 +521,23 @@ void ConnectionStateHandler::vf50()
 // FUNCTION: 0x004328C0
 void ConnectionState9::vf28(const char *countryCode)
 {
-    FeslUnknown_00431350 *account = static_cast<ConnectionStateMachine *>(dispatcher)->session->account;
+    AccountInfo *account = static_cast<ConnectionStateMachine *>(dispatcher)->session->account;
     char *country = account->country;
     if (!countryCode)
         *country = 0;
     else
         strncpy(country, countryCode, 4);
-    FeslUnknown_00431B50 *countries = static_cast<ConnectionStateMachine *>(dispatcher)->session->countries;
+    CountryTable *countries = static_cast<ConnectionStateMachine *>(dispatcher)->session->countries;
     for (unsigned i = 0; i < countries->GetCount(); ++i)
     {
-        FeslUnknown_00431160::Entry *entry = countries->GetAt(i);
+        CountryTableInterface::Entry *entry = countries->GetAt(i);
         if (strcmp(countryCode, entry->code) == 0)
         {
             account->flag33C = static_cast<char>(entry->unk8C);
             break;
         }
     }
-    FeslUnknown_00431D70 record(1, countryCode);
+    CountryActivation record(1, countryCode);
     dispatcher->FUN_0042C430(10, reinterpret_cast<int>(&record));
 }
 

@@ -80,26 +80,6 @@ void ConnectionState8::vf3C(int value)
     }
 }
 
-// From src/ThirdParty_Fesl/0x004358F0_FUN_004358F0.cpp
-// Initializes request fields, dispatches the request, and saves its handle.
-// FUNCTION: 0x004358F0
-void ConnectionState12::vf48(int value)
-{
-    if (valueTransaction == 0)
-    {
-        int buffer[64];
-        TxnPacket request((unsigned char *)buffer, 0x100);
-        static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-            ->vf58(&request, reinterpret_cast<char *>(value));
-        void (ConnectionState12::*method)(TxnPacket *, int) = &ConnectionState12::FUN_00434A70;
-        int zero = 0;
-        AccountService *account =
-            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-        reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&request, this, method, zero, 10000);
-        valueTransaction = request.GetUnk24();
-    }
-}
-
 // From src/ThirdParty_Fesl/0x004361C0_FUN_004361C0.cpp
 // Copies a string into a newly allocated entry and appends it to the list.
 // FUNCTION: 0x004361C0

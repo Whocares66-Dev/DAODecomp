@@ -8,6 +8,44 @@
 #include "DirtySDK/Util.h"
 #include <string.h>
 #include <stdio.h>
+#include "ServiceHubImpl.h"
+#include "Fesl/CriticalSection.h"
+#include "Fesl/PendingTransaction.h"
+#include "Fesl/ConnectionStateNotifier.h"
+#include "Fesl/NextChunkReader.h"
+#include "Fesl/MemCheckRequest.h"
+#include "Fesl/GameRecord.h"
+#include "Fesl/FeslUnknown_00426370.h"
+#include "DirtySDK/TagField.h"
+#include "Fesl/FeslUnknown_00420960.h"
+#include <intrin.h>
+#include "Fesl/TxnService.h"
+#include <stdlib.h>
+#include "Fesl/AchievementService.h"
+#include "Fesl/FeslUnknown_00429F00.h"
+#include "Fesl/FeslUnknown_00436F30.h"
+#include "Fesl/FeslUnknown_00437050.h"
+#include "Fesl/FeslUnknown_00440040.h"
+#include "DirtySDK/NetConn.h"
+#include "ErrorQueue.h"
+#include "Fesl/FeslUnknown_0041CB10.h"
+#include "Fesl/NameRequest.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/ConnectionStateMachine.h"
+#include "Fesl/CountryTable.h"
+#include "Fesl/CountryActivation.h"
+#include "Fesl/ConnectionState16.h"
+#include "Fesl/SessionSettings.h"
+#include "Fesl/ConnectionSession.h"
+#include "Fesl/LoginCredentials.h"
+#include "Fesl/ConnectionState17.h"
+#include "Fesl/ConnectionState0.h"
+#include "Fesl/ConnectionState4.h"
+#include "Fesl/FeslUnknown_00432150.h"
+#include "Fesl/ConnectionState10.h"
+#include "Fesl/MemberCallback.h"
+extern Fesl::FeslUnknown_00420780 DAT_00BF175C;
+extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 extern Fesl::FeslUnknown_00420780 DAT_00BF17C8;
 extern Fesl::FeslUnknown_00420780 DAT_00BF172C;
 extern Fesl::FeslUnknown_00420780 DAT_00BF1738;
@@ -61,6 +99,34 @@ __forceinline void *Fesl::IntrusiveList::Append(unsigned bytes)
     return node + 1;
 }
 
+// From src/ThirdParty_Fesl/0x00420820_FUN_00420820.cpp
+// FUNCTION: 0x00420820
+void TransactorImpl::OnConnected()
+{
+    DAT_00C1D9E8->Write("conn made\n");
+    unk33C0->FUN_00423500(3, 0);
+}
+
+// From src/ThirdParty_Fesl/0x00420850_FUN_00420850.cpp
+// FUNCTION: 0x00420850
+void TransactorImpl::OnClosed()
+{
+    Fesl::Debug *logger = DAT_00C1D9E8;
+    logger->Write("conn broken\n");
+    unk33C0->FUN_00423500(0, 0);
+}
+
+// From src/ThirdParty_Fesl/0x00420880_FUN_00420880.cpp
+// Logs a connection error and forwards it to the connection state listeners.
+// FUNCTION: 0x00420880
+void TransactorImpl::OnError(int error)
+{
+    Fesl::Debug *logger = DAT_00C1D9E8;
+    int local = error;
+    logger->Printf(0, "conn err %d\n", error);
+    unk33C0->FUN_00423500(0, &local);
+}
+
 // FUNCTION: 0x00420960
 TransactorImpl::Slot *TransactorImpl::FUN_00420960()
 {
@@ -77,6 +143,40 @@ TransactorImpl::Slot *TransactorImpl::FUN_00420960()
     return 0;
 }
 
+// FUNCTION: 0x004209A0
+TransactorImpl::Slot *TransactorImpl::FUN_004209A0(Fesl::FeslUnknown_00420780 *value)
+{
+    int i = 0;
+    if (value)
+    {
+        int limit = slotCount;
+        Slot *record = slots;
+        for (;;)
+        {
+            _ReadWriteBarrier();
+            if (!value || i >= limit)
+                break;
+            if (record->used && value->FUN_00420780(record->key))
+                return record;
+            ++i;
+            ++record;
+        }
+    }
+    return 0;
+}
+
+// From src/ThirdParty_Fesl/0x004209F0_FUN_004209F0.cpp
+// Sets the transaction's deadline and keeps the earliest one.
+// FUNCTION: 0x004209F0
+void TransactorImpl::FUN_004209F0(Fesl::PendingTransaction *transaction, unsigned delay)
+{
+    Fesl::CriticalSection &clock = DAT_00BF1DD4;
+    unsigned now = clock.GetTickCount();
+    transaction->unk50 = now + delay;
+    if (!deadline || transaction->unk50 < deadline)
+        deadline = transaction->unk50;
+}
+
 // FUNCTION: 0x00424A80
 TransactorImpl::Slot *TransactorImpl::FUN_00424A80(const char *name)
 {
@@ -89,6 +189,45 @@ TransactorImpl::Slot *TransactorImpl::FUN_00424A80(const char *name)
     if (!strcmp(name, DAT_00BF1744.qualifier))
         return FUN_004209A0(&DAT_00BF1744);
     return 0;
+}
+
+// Dispatches a transaction to its registered handler.
+// FUNCTION: 0x00424B90
+bool TransactorImpl::FUN_00424B90(Fesl::TxnPacket *fields)
+{
+    Fesl::TxnService *service = transactionTransport->vf14(owner, fields);
+    if (!service)
+    {
+        char txn[32] = {0};
+        unsigned char *field = fields->Find("TXN");
+        if (field)
+            DirtySDK::TagFieldGetString(field, (unsigned char *)txn, 32, (unsigned char *)"");
+        else
+            txn[0] = 0;
+        DAT_00C1D9E8->Printf(0, "Received serviceless TXN: %s\n", txn);
+        return false;
+    }
+    Fesl::FeslUnknown_00420780 *command = reinterpret_cast<Fesl::FeslUnknown_00420780 *>(service->vf04(fields));
+    if (command)
+    {
+        Slot *slot;
+        if (command->FUN_00420780(DAT_00BF175C))
+        {
+            char chunkTxn[32] = {0};
+            fields->GetString("chunkTxn", (unsigned char *)chunkTxn, 32);
+            slot = FUN_00424A80(chunkTxn);
+        }
+        else
+            slot = FUN_004209A0(command);
+        if (slot)
+        {
+            ++dispatchDepth;
+            slot->callback.FUN_004213E0(fields, slot->context);
+            --dispatchDepth;
+            return true;
+        }
+    }
+    return false;
 }
 
 // FUNCTION: 0x00424EC0
@@ -297,6 +436,16 @@ void TransactorImpl::FUN_00429F00(Fesl::PendingTransaction *transaction, int sta
     }
 }
 
+// Deletes the notifier, clears the list, and destroys the transaction array.
+// From src/ThirdParty_Fesl/0x0042EFF0_FUN_0042EFF0.cpp
+// FUNCTION: 0x0042EFF0
+TransactorImpl::~TransactorImpl()
+{
+    delete unk33C0;
+    unk33C0 = 0;
+    list.Clear();
+}
+
 // Dispatches pending error callbacks, advances the transport, and retries the front queued packet.
 // FUNCTION: 0x0042F4C0
 void TransactorImpl::Idle(int now)
@@ -343,3 +492,93 @@ void TransactorImpl::Idle(int now)
         DAT_00C1D9E8->Write("Queued packet missed from congestion, will try next idle.\n");
     }
 }
+
+// From src/ThirdParty_Fesl/0x00430840_TransactorImpl_Nonblock.cpp
+// FUNCTION: 0x00430840
+void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallback *callback, const void *payload,
+                              unsigned size, int timeout)
+{
+    if (!callback->dispatch && !callback->storage.words[0])
+    {
+        FUN_00430720(request);
+        return;
+    }
+
+    volatile unsigned length = size;
+    if (size > 16)
+    {
+        length = 16;
+        DAT_00C1D9E8->Printf(0,
+                             "TransactorImpl::Nonblock exceeded max payload size, "
+                             "payload truncated from %d down to %d bytes\n",
+                             size, 16);
+    }
+    const FeslCallback &queued = *reinterpret_cast<const FeslCallback *>(callback);
+    if (request->GetStatusValue())
+    {
+        errors.AddNewErrorCase(-0x67, queued, payload, length);
+        return;
+    }
+
+    int owner = request->GetUnk28();
+    if (owner != unk33C0->GetValue())
+    {
+        errors.AddNewErrorCase(-0x69, queued, payload, length);
+    }
+    else
+    {
+        Fesl::PendingTransaction *transaction = FUN_0042FC80();
+        FUN_004209F0(transaction, timeout);
+        transaction->statusCallback = *callback;
+        transaction->unk4C = length;
+        memcpy(transaction->payload, payload, transaction->unk4C);
+        transaction->state = 1;
+
+        transactionTransport->vf04(request, transaction->id);
+        request->SetUnk24(transaction->id);
+        request->SetFlags(transactionTransport->vf18(request, 1, 0));
+
+        transaction->debugError = Fesl::FUN_00425C00()->vf24(
+            reinterpret_cast<int>(request), reinterpret_cast<int>(transactionTransport->vf14(DAT_00C1D9E4, request)));
+        if (!transaction->debugError)
+        {
+            if (FUN_0042FB90(request, "->N"))
+                errors.AddNewErrorCase(-0x6f, queued, payload, length);
+        }
+        else
+        {
+            ++submittedTransactionCount;
+            return;
+        }
+    }
+    _ReadWriteBarrier();
+}
+
+// From src/ThirdParty_Fesl/0x00430A30_FUN_00430A30.cpp
+// FUNCTION: 0x00430A30
+int TransactorImpl::FUN_00430A30(Fesl::TxnPacket *request)
+{
+    if (request->GetStatusValue())
+        return -103;
+    Fesl::ConnectionStateNotifier *a = unk33C0;
+    Fesl::TxnPacket *r = request;
+    int id = r->GetUnk28();
+    int actual = a->GetValue();
+    if (id != actual)
+        return -105;
+    transactionTransport->vf04(request, request->GetUnk24());
+    request->SetFlags(transactionTransport->vf18(request, 0, 0));
+    _ReadWriteBarrier();
+    Fesl::TxnPacket *saved = request;
+    (Fesl::TxnPacket *volatile &)request = 0;
+    Fesl::FeslUnknown_0041CB10 *logger = Fesl::FeslUnknown_0041CB10::GetInstance();
+    if (!logger->vf24(reinterpret_cast<int>(saved),
+                      reinterpret_cast<int>(transactionTransport->vf14(DAT_00C1D9E4, saved))))
+        return FUN_0042FB90(saved, "->R");
+    ++submittedTransactionCount;
+    return (int)request;
+}
+
+// ~TransactorImpl inlines the interface destructor, so its vftable and scalar deleting destructor come from here.
+// FUNCTION: 0x00423180 Fesl::Transactor::`scalar deleting destructor'
+// FUNCTION: 0x0042FB40 TransactorImpl::`scalar deleting destructor'

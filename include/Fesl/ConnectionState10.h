@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Fesl/ConnectionStateHandler.h"
-#include "Fesl/FeslUnknown_00431D70.h"
+#include "Fesl/CountryActivation.h"
 #include <stddef.h>
 
 namespace Fesl
@@ -23,7 +23,7 @@ class ConnectionState10 : public ConnectionStateHandler
     void FUN_00434530(TxnPacket *response, int unused); // 0x00434530
     void FUN_00435560(const char *code);                // 0x00435560
 
-    FeslUnknown_00431D70 record; // +0x10, assigned by OnActivate (0x00435FE0) from a type-4 argument
+    CountryActivation record; // +0x10, assigned by OnActivate (0x00435FE0) from a type-4 argument
 };
 
 typedef char ConnectionState10_off_record[offsetof(ConnectionState10, record) == 0x10 ? 1 : -1];

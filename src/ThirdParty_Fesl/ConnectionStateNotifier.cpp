@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_004235B0.h"
+#include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/ConnectionManagerImpl.h"
@@ -20,7 +20,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00423500
-void FeslUnknown_004235B0::FUN_00423500(int value, int *error)
+void ConnectionStateNotifier::FUN_00423500(int value, int *error)
 {
     if (value != currentValue)
     {
@@ -34,7 +34,7 @@ void FeslUnknown_004235B0::FUN_00423500(int value, int *error)
 }
 
 // FUNCTION: 0x00423550
-void FeslUnknown_004235B0::FUN_00423550(ConnectionStateListener *listener, TransactorImpl *connection)
+void ConnectionStateNotifier::FUN_00423550(ConnectionStateListener *listener, TransactorImpl *connection)
 {
     for (Entry *entry = entries; entry < entries + 8; ++entry)
     {
@@ -48,7 +48,7 @@ void FeslUnknown_004235B0::FUN_00423550(ConnectionStateListener *listener, Trans
 }
 
 // FUNCTION: 0x00423580
-void FeslUnknown_004235B0::FUN_00423580(ConnectionStateListener *listener)
+void ConnectionStateNotifier::FUN_00423580(ConnectionStateListener *listener)
 {
     Entry *entry = entries;
     Entry *end = entries + 8;
@@ -66,7 +66,7 @@ clear:
     entry->connection = 0;
 }
 
-__forceinline void FeslUnknown_004235B0::operator delete(void *memory)
+__forceinline void ConnectionStateNotifier::operator delete(void *memory)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -76,27 +76,27 @@ __forceinline void FeslUnknown_004235B0::operator delete(void *memory)
         free(memory);
 }
 
-__forceinline FeslUnknown_004235B0::FeslUnknown_004235B0()
+__forceinline ConnectionStateNotifier::ConnectionStateNotifier()
 {
     currentValue = 0;
 }
 
-// FUNCTION: 0x004235B0 Fesl::FeslUnknown_004235B0::`scalar deleting destructor'
+// FUNCTION: 0x004235B0 Fesl::ConnectionStateNotifier::`scalar deleting destructor'
 
-// FUNCTION: 0x00423600 Fesl::FeslUnknown_00423600::`scalar deleting destructor'
+// FUNCTION: 0x00423600 Fesl::ConnectionStateSource::`scalar deleting destructor'
 
 // FUNCTION: 0x00423620
-FeslUnknown_004235B0 *FUN_00423620()
+ConnectionStateNotifier *FUN_00423620()
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     void *memory;
     if (DAT_00C1D9E0)
-        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(FeslUnknown_004235B0), 0);
+        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(ConnectionStateNotifier), 0);
     else
-        memory = malloc(sizeof(FeslUnknown_004235B0));
+        memory = malloc(sizeof(ConnectionStateNotifier));
     if (memory)
-        return new (memory) FeslUnknown_004235B0;
+        return new (memory) ConnectionStateNotifier;
     return 0;
 }
 

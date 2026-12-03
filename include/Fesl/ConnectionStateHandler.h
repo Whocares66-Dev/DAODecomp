@@ -4,7 +4,7 @@
 
 namespace Fesl
 {
-class FeslUnknown_00431710;
+class NameRequest;
 
 // The abstract handler between StateHandler and the handlers registered in 0x00432E20. Its own
 // vftable is not in the executable (never instantiated); every handler table (0x00AE4C38..0x00AE5280) repeats
@@ -60,7 +60,7 @@ class ConnectionStateHandler : public StateHandler
     virtual void vf40(const char *)
     {
     }
-    virtual void vf44(const FeslUnknown_00431710 *)
+    virtual void vf44(const NameRequest *)
     {
     }
     virtual void vf48(int)

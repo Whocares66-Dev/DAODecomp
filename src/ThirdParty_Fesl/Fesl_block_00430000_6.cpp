@@ -5,7 +5,7 @@
 #include "Fesl/FeslUnknown_0041CC70.h"
 #include "Fesl/TelemetryManagerImpl.h"
 #include "Fesl/ServiceRegistrar.h"
-#include "Fesl/FeslUnknown_00431710.h"
+#include "Fesl/NameRequest.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/ConnectionState13.h"
@@ -14,7 +14,7 @@
 #include "Fesl/DefaultConnectionManager.h"
 #include "Fesl/ConnectionState11.h"
 #include "Fesl/ConnectionState15.h"
-#include "Fesl/FeslUnknown_00433760.h"
+#include "Fesl/NameActivation.h"
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "ServiceHubImpl.h"
@@ -50,21 +50,6 @@ using namespace Fesl;
 // Handler 14's destructor chain is inline here.
 __forceinline StateHandler::~StateHandler()
 {
-}
-
-// Starts DirtySDK networking unless the dispatcher keeps it up (flag bit 0) or NetConn is already open.
-// From src/ThirdParty_Fesl/0x00431F10_FUN_00431F10.cpp
-// FUNCTION: 0x00431F10
-int DefaultConnectionManager::vf36()
-{
-    if ((dispatcher->flags12C & 1) == 0)
-    {
-        if (DirtySDK::NetConnStatus(0x6f70656e, 0, 0, 0) == 0)
-        {
-            return reinterpret_cast<NetConnStartupCall>(DirtySDK::NetConnStartup)(0);
-        }
-    }
-    return 0;
 }
 
 // Folded with vf50 at 0x004322B0.
@@ -182,24 +167,8 @@ void ConnectionState13::vf4C()
 // Copies a record's text, flag and strings into a type-7 record.
 // From src/ThirdParty_Fesl/0x00433760_FUN_00433760.cpp
 // FUNCTION: 0x00433760
-FeslUnknown_00433760::FeslUnknown_00433760(const FeslUnknown_00431710 *source) : type(7), record(source)
+NameActivation::NameActivation(const NameRequest *source) : type(7), record(source)
 {
-}
-
-// Ends the session when one is active, then tells the state listeners (slot 7) and resets the title's subobject.
-// From src/ThirdParty_Fesl/0x00433EC0_FUN_00433EC0.cpp
-// FUNCTION: 0x00433EC0
-void ConnectionStateMachine::FUN_00433EC0()
-{
-    if (activeHandler && (unk74 || unk78))
-    {
-        FUN_00433B10(0, 0, 5, "");
-        ConnectionStateHandler *handler = activeHandler;
-        if (handler)
-            handler->vf0C();
-    }
-    DAT_00C1DA20->GetStateListeners()->FUN_00433210(&FeslUnknown_0041CC70::vf1C);
-    static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F5E0();
 }
 
 // Sends a state message through the dispatcher unless it is busy.

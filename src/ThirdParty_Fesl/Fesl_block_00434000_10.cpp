@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/DefaultConnectionManager.h"
-#include "Fesl/FeslUnknown_004311F0.h"
+#include "Fesl/LoginCredentials.h"
 #include "Fesl/TxnPacket.h"
 
 extern "C" void _ReadWriteBarrier();
@@ -11,7 +11,7 @@ typedef void(__thiscall *Callback)(void *);
 void __fastcall FUN_00433210(int *, void *, Callback);
 void __fastcall FUN_00432080(void *, void *);
 
-typedef Fesl::FeslUnknown_004311F0 Data;
+typedef Fesl::LoginCredentials Data;
 
 typedef unsigned int uint;
 typedef Fesl::TxnPacket FeslFields;

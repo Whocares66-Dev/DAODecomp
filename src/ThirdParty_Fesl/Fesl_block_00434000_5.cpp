@@ -10,11 +10,11 @@
 #include "Fesl/FeslUnknown_00437920.h"
 #include "Fesl/FeslUnknown_004371B0.h"
 #include "Fesl/FeslUnknown_0043C330.h"
-#include "Fesl/FeslUnknown_00433E60.h"
+#include "Fesl/TextList.h"
 #include <new>
 
 // The out-of-line reserve body (0x00434E40, shared by the FESL pointer vectors).
-template <> void Fesl::FeslUnknown_00433890::Strings::reserve(Fesl::FeslUnknown_00433890::Strings::size_type);
+template <> void Fesl::TextStore::Strings::reserve(Fesl::TextStore::Strings::size_type);
 
 #include "Fesl/ConnectionListener.h"
 #include "Fesl/TxnPacket.h"
@@ -80,40 +80,9 @@ void Fesl::ConnectionState12::FUN_00434950(TxnPacket *response, int unused)
     }
 }
 
-// From src/ThirdParty_Fesl/0x00435360_FUN_00435360.cpp
-// FUNCTION: 0x00435360
-void Fesl::ConnectionState7::FUN_00435360(const char *nuid, const char *password, const char *info, char encrypted,
-                                              const char *tos)
-{
-    if (!unk4B8)
-    {
-        int buffer[256];
-        TxnPacket request((unsigned char *)buffer, 0x400);
-        bool hasText = false;
-        if (info)
-        {
-            hasText = *info != 0;
-            _ReadWriteBarrier();
-        }
-        if (info && hasText)
-            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-                ->vf48(&request, 0, 0, encrypted, info, tos);
-        else
-            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-                ->vf48(&request, nuid, password, encrypted, 0, tos);
-        void (ConnectionState7::*method)(TxnPacket *, int) = &ConnectionState7::FUN_004341F0;
-        int zero = 0;
-        AccountService *account =
-            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-        reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&request, this, method, zero, 20000);
-        unk4B8 = request.GetUnk24();
-        data = FeslUnknown_004311F0(nuid, password, info, encrypted);
-    }
-}
-
 // From src/ThirdParty_Fesl/0x00436160_FUN_00436160.cpp
 // FUNCTION: 0x00436160
-void Fesl::FeslUnknown_00433890::FUN_00436160(int count)
+void Fesl::TextStore::FUN_00436160(int count)
 {
     FUN_00433890();
     if (!strings)

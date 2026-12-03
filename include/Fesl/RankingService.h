@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_00421660.h"
-#include "Fesl/FeslUnknown_00431180.h"
+#include "Fesl/HubService.h"
+#include "Fesl/TxnService.h"
 
 class ServiceHubImpl;
 
@@ -15,8 +15,8 @@ struct StatOwner;
 
 // The FESL stats ("rank") service: UpdateStats, GetStats, GetStatsForOwners, GetRankedStats and the leaderboard
 // requests (command table 0x004231C0, 0x00BF1358). The factory 0x00428870 allocates 0xC bytes: primary vftable
-// 0x00AE3D44 (14 slots) and the FeslUnknown_00421660 base at +4 (vftable 0x00AE3D34, hub at +8).
-class RankingService : public FeslUnknown_00431180, public FeslUnknown_00421660
+// 0x00AE3D44 (14 slots) and the HubService base at +4 (vftable 0x00AE3D34, hub at +8).
+class RankingService : public TxnService, public HubService
 {
   public:
     // A leaderboard key and its sort order (0x44 bytes), written by 0x004285A0.
@@ -26,7 +26,7 @@ class RankingService : public FeslUnknown_00431180, public FeslUnknown_00421660
         unsigned rankOrder;
     };
 
-    explicit __forceinline RankingService(::ServiceHubImpl *hub) : FeslUnknown_00421660(hub)
+    explicit __forceinline RankingService(::ServiceHubImpl *hub) : HubService(hub)
     {
         FUN_004231C0();
     }

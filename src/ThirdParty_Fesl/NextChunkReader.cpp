@@ -7,7 +7,7 @@
 #include "Fesl/NextChunkReader.h"
 #include "Fesl/MemCheckRequest.h"
 #include "Fesl/GameRecord.h"
-#include "Fesl/FeslUnknown_004235B0.h"
+#include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/FeslUnknown_00426370.h"
 #include "DirtySDK/TagField.h"
 
