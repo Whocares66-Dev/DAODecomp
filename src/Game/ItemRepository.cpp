@@ -50,3 +50,15 @@ ItemRepository::~ItemRepository()
 ItemRepository::ItemRepository(unsigned int owner) : ListItemLocation(owner)
 {
 }
+
+// the exe shares this body with the other items-changed hooks (0x0080D1A0): it marks the list dirty
+void ItemRepository::OnItemAdded(void *)
+{
+    dirty = true;
+}
+
+// the exe shares this body with the other items-changed hooks (0x0080D1A0): it marks the list dirty
+void ItemRepository::OnItemRemoved(void *)
+{
+    dirty = true;
+}

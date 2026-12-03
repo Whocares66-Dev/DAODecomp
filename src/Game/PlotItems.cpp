@@ -50,3 +50,15 @@ PlotItems::~PlotItems()
 PlotItems::PlotItems(unsigned int owner) : ListItemLocation(owner)
 {
 }
+
+// the exe shares this body with the other items-changed hooks (0x0080D1A0): it marks the list dirty
+void PlotItems::OnItemAdded(void *)
+{
+    dirty = true;
+}
+
+// the exe shares this body with the other items-changed hooks (0x0080D1A0): it marks the list dirty
+void PlotItems::OnItemRemoved(void *)
+{
+    dirty = true;
+}
