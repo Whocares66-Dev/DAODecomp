@@ -93,53 +93,7 @@ class GFxButtonCharacter
     virtual Rect *vfunction74(Rect *, void *, unsigned);
     char pad[0x94];
     Data *data;
-    Rect FUN_00971870(void *, int);
 };
-// Combines bounds of button records matching the requested state.
-// From src/ThirdParty_Scaleform/0x00971870_FUN_00971870.cpp
-// FUNCTION: 0x00971870
-Rect GFxButtonCharacter::FUN_00971870(void *arg, int state)
-{
-    Rect result = {0.0f, 0.0f, 0.0f, 0.0f};
-    for (unsigned i = 0; i < data->count; ++i)
-    {
-        Record *rec = &data->records[i];
-        if ((state == 3 && (rec->flags & 1)) || (state == 2 && (rec->flags & 2)) || (state == 1 && (rec->flags & 4)) ||
-            (state == 0 && (rec->flags & 8)))
-        {
-            Rect tmp;
-            Rect *ptr = vfunction74(&tmp, arg, i);
-            Rect r;
-            r.x1 = ptr->x1;
-            r.y1 = ptr->y1;
-            r.x2 = ptr->x2;
-            r.y2 = ptr->y2;
-            if (r.x2 != r.x1 || r.y2 != r.y1)
-            {
-                if (result.x2 == result.x1 && result.y2 == result.y1)
-                {
-                    result.x1 = r.x1;
-                    result.y1 = r.y1;
-                    result.x2 = r.x2;
-                    result.y2 = r.y2;
-                }
-                else
-                {
-                    Rect merged;
-                    merged.x1 = result.x1 > r.x1 ? r.x1 : result.x1;
-                    merged.x2 = r.x2 < result.x2 ? result.x2 : r.x2;
-                    merged.y1 = result.y1 > r.y1 ? r.y1 : result.y1;
-                    merged.y2 = r.y2 < result.y2 ? result.y2 : r.y2;
-                    result.x1 = merged.x1;
-                    result.y1 = merged.y1;
-                    result.x2 = merged.x2;
-                    result.y2 = merged.y2;
-                }
-            }
-        }
-    }
-    return result;
-}
 
 struct Out0097DB20
 {

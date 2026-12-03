@@ -138,36 +138,7 @@ class GFxButtonCharacter
     GMatrix2D matrix;
     char pad60[0x40];
     GFxButtonCharacter **unkA0;
-    Rect *FUN_00970DE0(Rect *, const GMatrix2D &, int);
 };
-// Calculates the bounds of a button character's indexed child.
-// From src/ThirdParty_Scaleform/0x00970DE0_FUN_00970DE0.cpp
-// FUNCTION: 0x00970DE0
-Rect *GFxButtonCharacter::FUN_00970DE0(Rect *out, const GMatrix2D &m, int index)
-{
-    out->x1 = 0.0f;
-    out->y1 = 0.0f;
-    out->x2 = 0.0f;
-    out->y2 = 0.0f;
-    GMatrix2D local;
-    if (unkA0[index])
-    {
-        local.M_[0][0] = m.M_[0][0];
-        local.M_[0][1] = m.M_[0][1];
-        local.M_[0][2] = m.M_[0][2];
-        local.M_[1][0] = m.M_[1][0];
-        local.M_[1][1] = m.M_[1][1];
-        local.M_[1][2] = m.M_[1][2];
-        local.Prepend(unkA0[index]->matrix);
-        Rect tmp;
-        Rect *r = unkA0[index]->GetBounds(&tmp, local);
-        out->x1 = r->x1;
-        out->y1 = r->y1;
-        out->x2 = r->x2;
-        out->y2 = r->y2;
-    }
-    return out;
-}
 
 struct EventKey
 {

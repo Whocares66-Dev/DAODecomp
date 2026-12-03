@@ -354,6 +354,50 @@ GRectF GFxButtonCharacter::GetRectBoundsOfRecord(const Matrix &transform, UInt r
     return bounds;
 }
 
+// The bounds of one record's character in the given space; empty when the
+// record has no character.
+// FUNCTION: 0x00970DE0
+GRectF GFxButtonCharacter::vf73(const Matrix &transform, UInt recordIndex) const
+{
+    GRectF bounds(0);
+    Matrix m;
+    if (RecordCharacter[recordIndex])
+    {
+        m = transform;
+        m.Prepend(RecordCharacter[recordIndex]->GetMatrix());
+        bounds = RecordCharacter[recordIndex]->GetBounds(m);
+    }
+    return bounds;
+}
+
+// The union of the bounds of the records shown in a mouse state (3 hit test,
+// 2 down, 1 over, 0 up).
+// FUNCTION: 0x00971870
+GRectF GFxButtonCharacter::vf74(const Matrix &transform, UInt state) const
+{
+    GRectF result(0);
+    for (UInt i = 0; i < pDef->ButtonRecords.size(); i++)
+    {
+        const GFxButtonRecord &rec = pDef->ButtonRecords[i];
+        if ((state == 3 && (rec.Flags & GFxButtonRecord::Flag_HitTest)) ||
+            (state == 2 && (rec.Flags & GFxButtonRecord::Flag_Down)) ||
+            (state == 1 && (rec.Flags & GFxButtonRecord::Flag_Over)) ||
+            (state == 0 && (rec.Flags & GFxButtonRecord::Flag_Up)))
+        {
+            GRectF r(0);
+            r = vf73(transform, i);
+            if (!r.IsNull())
+            {
+                if (result.IsNull())
+                    result = r;
+                else
+                    result.Union(r);
+            }
+        }
+    }
+    return result;
+}
+
 // The focus rectangle: the bounds of the first non-empty state, from the
 // hit-test shape down to up, else the whole button.
 // FUNCTION: 0x00970F40
