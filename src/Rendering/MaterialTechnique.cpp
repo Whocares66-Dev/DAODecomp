@@ -175,12 +175,6 @@ void Graphics::MaterialLogicBlock::SetTechnique(void *technique)
     }
 }
 
-// FUNCTION: 0x0050FC90
-ECBase::ECDynArray<Graphics::MaterialPass *> *Graphics::MaterialTechnique::GetPasses()
-{
-    return &passes;
-}
-
 // FUNCTION: 0x00506E30
 bool Graphics::MaterialTechnique::IsValid()
 {

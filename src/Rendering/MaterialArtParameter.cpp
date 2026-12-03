@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0050F670..0x0050F870 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // The material art parameters' source file, 0x0050F070..0x0050F670:
 // MaterialArtParameter and its Texture, Float, Vector4f and Matrix4x4f
 // subclasses, compiled as one unit (their functions are interleaved by kind in
@@ -16,6 +19,32 @@
 #include "WideStringStream.h"
 
 // 0x004C09D0 (the library's String::WideToFloat): the text's float value.
+
+#include "Graphics/MaterialParam.h"
+#include "Graphics/MaterialTextureParam.h"
+#include "Graphics/MaterialTextureParamRef.h"
+#include "Graphics/TemplateShaderParam.h"
+#include "Graphics/TemplateShaderParamRef.h"
+#include "Graphics/MaterialParameterBlock.h"
+#include "Graphics/Texture.h"
+#include "Math/Matrix4x4f.h"
+#include "Math/Vector4f.h"
+#include "Multithreading/SynchSafePointer.h"
+
+namespace Graphics
+{
+
+template <class T> unsigned int TemplateShaderParam<T>::GetValueSize()
+{
+    return sizeof(T);
+}
+
+template <class T> bool TemplateShaderParam<T>::Apply(void *vs, void *ps, void *unknown, void *driver)
+{
+    return true;
+}
+
+} // namespace Graphics
 
 // FUNCTION: 0x0050F070
 void Graphics::MaterialArtParameter::SetName(void *name)
@@ -230,36 +259,14 @@ void Graphics::MaterialArtVector4f::SetDefault(void *text)
     }
 }
 
-// FUNCTION: 0x0050F670
-void Graphics::MaterialArtMatrix4x4f::SetDefault(void *text)
-{
-    WideStringStream ss;
-    if (!static_cast<ECBase::ECString *>(text)->empty())
-    {
-        ss.ResetWideStringStream(*static_cast<ECBase::ECString *>(text));
-        ss.stream >> matrix[0];
-        ss.stream >> matrix[1];
-        ss.stream >> matrix[2];
-        ss.stream >> matrix[3];
-        ss.stream >> matrix[4];
-        ss.stream >> matrix[5];
-        ss.stream >> matrix[6];
-        ss.stream >> matrix[7];
-        ss.stream >> matrix[8];
-        ss.stream >> matrix[9];
-        ss.stream >> matrix[10];
-        ss.stream >> matrix[11];
-        ss.stream >> matrix[12];
-        ss.stream >> matrix[13];
-        ss.stream >> matrix[14];
-        ss.stream >> matrix[15];
-        this->flag4 = true;
-    }
-}
-
 int Graphics::MaterialArtTexture::s_invalidId = -1;
 
 int Graphics::MaterialArtMatrix4x4f::GetType()
 {
     return 5;
 }
+
+namespace Graphics
+{
+
+} // namespace Graphics

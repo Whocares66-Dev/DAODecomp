@@ -96,28 +96,37 @@ class MaterialDriver
 } // namespace Graphics
 
 #include "Graphics/MaterialParamVector4Array.h"
+#include "Graphics/MaterialParam.h"
+#include "Graphics/MaterialTextureParam.h"
+#include "Graphics/MaterialTextureParamRef.h"
+#include "Graphics/TemplateShaderParam.h"
+#include "Graphics/TemplateShaderParamRef.h"
+#include "Graphics/MaterialParameterBlock.h"
+#include "Graphics/MaterialParameterNames.h"
+#include "Graphics/Texture.h"
+#include "Math/Matrix4x4f.h"
+#include "Math/Vector4f.h"
+#include "Multithreading/SynchSafePointer.h"
 
-// From src/Rendering/0x0050FF90_Graphics_MaterialParamRef_MaterialParamRef.cpp
-// FUNCTION: 0x0050FF90
-Graphics::MaterialParamRef::MaterialParamRef(const void *name) : Graphics::MaterialParam(0)
+namespace Graphics
 {
-    this->size = 0;
-    this->data = 0;
-    SetName((void *)name);
+
+template <class T> unsigned int TemplateShaderParam<T>::GetValueSize()
+{
+    return sizeof(T);
 }
 
-// From src/Rendering/0x00510000_Graphics_MaterialParamRef_SetValue.cpp
-// FUNCTION: 0x00510000
-void Graphics::MaterialParamRef::SetValue(const void *data, unsigned size, void *block)
+template <class T> bool TemplateShaderParam<T>::Apply(void *vs, void *ps, void *unknown, void *driver)
 {
-    this->data = data;
-    this->size = size;
+    return true;
 }
 
-// From
-// src/Rendering/0x00510030_Graphics_MaterialParamVector4Array_MaterialParamVector4Array.cpp
-// FUNCTION: 0x00510030
-Graphics::MaterialParamVector4Array::MaterialParamVector4Array(const void *name) : MaterialParam(0)
+} // namespace Graphics
+
+namespace Graphics
 {
-    SetName((void *)name);
-}
+// From src/Rendering/0x00510020_Graphics_TemplateShaderParam_Apply.cpp
+// FUNCTION: 0x00510020 Graphics::TemplateShaderParam<float>::Apply
+template bool Graphics::TemplateShaderParam<float>::Apply(void *vs, void *ps, void *unknown, void *driver);
+
+} // namespace Graphics

@@ -1,11 +1,30 @@
+// The original translation unit of the object 0x0050F670..0x00510820 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+// The material art parameters' source file, 0x0050F070..0x0050F670:
+// MaterialArtParameter and its Texture, Float, Vector4f and Matrix4x4f
+// subclasses, compiled as one unit (their functions are interleaved by kind in
+// the exe, and the subclass constructors keep `this` in edx across the call to
+// MaterialArtParameter's constructor 0x0050F250, whose body is visible to
+// them). WideStringStream::ResetWideStringStream 0x0050F440 sits in this range
+// too: an out-of-line copy of the header's member, emitted beside its first
+// caller (set aside for the link).
+#include "Graphics/MaterialArtParameter.h"
+#include "Graphics/MaterialArtTexture.h"
+#include "Graphics/MaterialArtFloat.h"
+#include "Graphics/MaterialArtVector4f.h"
+#include "Graphics/MaterialArtMatrix4x4f.h"
+#include "Graphics/MaterialParameterNames.h"
+#include "ECBase/ECString.h"
+#include "WideStringStream.h"
+// 0x004C09D0 (the library's String::WideToFloat): the text's float value.
+
 #include "Graphics/MaterialParam.h"
 #include "Graphics/MaterialTextureParam.h"
 #include "Graphics/MaterialTextureParamRef.h"
 #include "Graphics/TemplateShaderParam.h"
 #include "Graphics/TemplateShaderParamRef.h"
-
 #include "Graphics/MaterialParameterBlock.h"
-#include "Graphics/MaterialParameterNames.h"
 #include "Graphics/Texture.h"
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector4f.h"
@@ -13,11 +32,6 @@
 
 namespace Graphics
 {
-
-MaterialParam::~MaterialParam()
-{
-}
-
 template <class T> unsigned int TemplateShaderParam<T>::GetValueSize()
 {
     return sizeof(T);
@@ -28,6 +42,247 @@ template <class T> bool TemplateShaderParam<T>::Apply(void *vs, void *ps, void *
     return true;
 }
 
+} // namespace Graphics
+
+#include "Graphics/MaterialParamRef.h"
+
+namespace Graphics
+{
+class MaterialDriver
+{
+  public:
+    virtual void vf00();
+    virtual void vf04();
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf18();
+    virtual void vf1C();
+    virtual void vf20();
+    virtual void vf24();
+    virtual void vf28();
+    virtual void vf2C();
+    virtual void vf30();
+    virtual void vf34();
+    virtual void vf38();
+    virtual void vf3C();
+    virtual void vf40();
+    virtual void vf44();
+    virtual void vf48();
+    virtual void vf4C();
+    virtual void vf50();
+    virtual void vf54();
+    virtual void vf58();
+    virtual void vf5C();
+    virtual void vf60();
+    virtual void vf64();
+    virtual void vf68();
+    virtual void vf6C();
+    virtual void vf70();
+    virtual void vf74();
+    virtual void vf78();
+    virtual void vf7C();
+    virtual void vf80();
+    virtual void vf84();
+    virtual void vf88();
+    virtual void vf8C();
+    virtual void vf90();
+    virtual void vf94();
+    virtual void vf98();
+    virtual void vf9C();
+    virtual void vfA0();
+    virtual void vfA4();
+    virtual void vfA8();
+    virtual void vfAC();
+    virtual void vfB0();
+    virtual void vfB4();
+    virtual void vfB8();
+    virtual void vfBC();
+    virtual void vfC0();
+    virtual void vfC4();
+    virtual void vfC8();
+    virtual void vfCC();
+    virtual void vfD0();
+    virtual void vfD4();
+    virtual void vfD8();
+    virtual void vfDC();
+    virtual void vfE0();
+    virtual void vfE4();
+    virtual void vfE8();
+    virtual void vfEC();
+    virtual void vfF0();
+    virtual void vfF4();
+    virtual void vfF8();
+    virtual void vfFC();
+    virtual void vf100();
+    virtual void vf104();
+    virtual void vf108();
+    virtual void vf10C();
+    virtual void vf110();
+    virtual void vf114();
+    virtual void vf118();
+    virtual void vf11C();
+    virtual void vf120();
+    virtual void vf124();
+    virtual void vf128();
+    virtual void vf12C();
+    virtual void vf130();
+    virtual void vf134();
+    virtual void vf138();
+    virtual void vf13C(void *vs, int slot, const void *data, unsigned size);
+    virtual void vf140(unsigned short slot, const void *data, unsigned count);
+    virtual void vf144();
+    virtual void vf148(unsigned short slot, const void *data, unsigned count);
+};
+
+} // namespace Graphics
+
+#include "Graphics/MaterialPass.h"
+#include "Graphics/GraphicsDriver.h"
+#include <string.h>
+
+namespace
+{
+__forceinline void CopyRange(const Graphics::MaterialParameterBlock *block, const unsigned short &offset,
+                             const unsigned short &count, const void *data, unsigned int bytes)
+{
+    memcpy(reinterpret_cast<void *>((offset << 4) + block->parameterOffset +
+                                    reinterpret_cast<unsigned int>(Graphics::MaterialPass::s_parameterPoolBlock)),
+           data, bytes < static_cast<unsigned int>(count << 4) ? bytes : static_cast<unsigned int>(count << 4));
+}
+
+} // namespace
+
+#include <string>
+#include <vector>
+
+namespace std
+{
+template __declspec(noinline) basic_string<wchar_t>::basic_string();
+
+template <> basic_string<wchar_t>::~basic_string();
+
+} // namespace std
+
+#include "Graphics/MaterialTechnique.h"
+#include "Graphics/MaterialEffectPass.h"
+
+template <>
+__declspec(noinline) void std::vector<Graphics::MaterialPass *>::push_back(Graphics::MaterialPass *const &value)
+{
+    if (_Mylast != _Myend)
+        *_Mylast++ = value;
+    else
+        _Insert_n(end(), 1, value);
+}
+
+#include "Graphics/MaterialLogicBlock.h"
+#include "Stub.h"
+
+extern int g_graphicsDetailLevel;
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+#include <stddef.h>
+
+namespace
+{
+typedef Graphics::MaterialLogicBlock StdLayoutClass0;
+
+typedef char StdOffset0_children[offsetof(StdLayoutClass0, children) == 0x4 ? 1 : -1];
+
+typedef char StdOffset0_technique14[offsetof(StdLayoutClass0, technique14) == 0x14 ? 1 : -1];
+
+typedef char StdOffset0_flag18[offsetof(StdLayoutClass0, flag18) == 0x18 ? 1 : -1];
+
+typedef char StdOffset0_unk1C[offsetof(StdLayoutClass0, unk1C) == 0x1C ? 1 : -1];
+
+} // namespace
+
+#include "Graphics/MaterialParamVector4Array.h"
+#include "Graphics/MaterialParamVector4ArrayRef.h"
+
+namespace Graphics
+{
+MaterialParam::~MaterialParam()
+{
+}
+
+} // namespace Graphics
+
+#include "BINK.h"
+#include "BinkVideo.h"
+#include "Multithreading/ScopedLock.h"
+#include "ECFileAccess/Aliases.h"
+#include "Renderer/MoviePlayerInternal.h"
+#include <windows.h>
+
+namespace BinkVideo
+{
+void ReleaseDrawResources(Graphics::GraphicsDriver *driver);
+
+}
+
+extern "C" __declspec(dllimport) BINK *__stdcall BinkOpen(const char *name, unsigned flags);
+
+extern "C" __declspec(dllimport) void __stdcall BinkClose(BINK *bink);
+
+extern "C" __declspec(dllimport) void *__stdcall BinkOpenDirectSound(unsigned int param);
+
+extern "C" __declspec(dllimport) int __stdcall BinkSetSoundSystem(void *open, void *param);
+
+extern "C" __declspec(dllimport) void __stdcall BinkSetVolume(BINK *bink, int track, int volume);
+
+extern "C" __declspec(dllimport) void __stdcall BinkGetFrameBuffersInfo(BINK *bink, BINKFRAMEBUFFERS *info);
+
+extern "C" __declspec(dllimport) void __stdcall BinkRegisterFrameBuffers(BINK *bink, BINKFRAMEBUFFERS *buffers);
+
+extern "C" __declspec(dllimport) void __stdcall BinkGetSummary(BINK *bink, void *summary);
+
+extern "C" __declspec(dllimport) unsigned __stdcall BinkGetKeyFrame(BINK *bink, unsigned frame, int flags);
+
+extern "C" __declspec(dllimport) int __stdcall BinkGoto(BINK *bink, unsigned frame, int flags);
+
+extern "C" __declspec(dllimport) void __stdcall BinkPause(BINK *bink, int pause);
+
+extern "C" __declspec(dllimport) int __stdcall BinkWait(BINK *bink);
+
+extern "C" __declspec(dllimport) void __stdcall BinkDoFrame(BINK *bink);
+
+extern "C" __declspec(dllimport) int __stdcall BinkShouldSkip(BINK *bink);
+
+extern "C" __declspec(dllimport) void __stdcall BinkNextFrame(BINK *bink);
+
+// FUNCTION: 0x0050F670
+void Graphics::MaterialArtMatrix4x4f::SetDefault(void *text)
+{
+    WideStringStream ss;
+    if (!static_cast<ECBase::ECString *>(text)->empty())
+    {
+        ss.ResetWideStringStream(*static_cast<ECBase::ECString *>(text));
+        ss.stream >> matrix[0];
+        ss.stream >> matrix[1];
+        ss.stream >> matrix[2];
+        ss.stream >> matrix[3];
+        ss.stream >> matrix[4];
+        ss.stream >> matrix[5];
+        ss.stream >> matrix[6];
+        ss.stream >> matrix[7];
+        ss.stream >> matrix[8];
+        ss.stream >> matrix[9];
+        ss.stream >> matrix[10];
+        ss.stream >> matrix[11];
+        ss.stream >> matrix[12];
+        ss.stream >> matrix[13];
+        ss.stream >> matrix[14];
+        ss.stream >> matrix[15];
+        this->flag4 = true;
+    }
+}
+
+namespace Graphics
+{
 // FUNCTION: 0x0050F7E0
 bool MaterialTextureParam::Apply(void *vs, void *ps, void *unknown, void *driver)
 {
@@ -97,6 +352,55 @@ void MaterialTextureParam::SetValue(const void *data, unsigned int bytes, void *
     texture = static_cast<TexturePointer *>(const_cast<void *>(data))->Get();
 }
 
+} // namespace Graphics
+
+// From src/Rendering/0x0050F910_Graphics_MaterialParamRef_Apply.cpp
+// FUNCTION: 0x0050F910
+bool Graphics::MaterialParamRef::Apply(void *vs, void *ps, void *unknown, void *driver)
+{
+    if (this->data != 0)
+    {
+        switch (this->usage)
+        {
+        default:
+            if (this->vertexShaderHandle != 0)
+            {
+                ((MaterialDriver *)driver)->vf13C(vs, this->vertexShaderHandle, this->data, this->size);
+            }
+            if (this->pixelShaderHandle != 0)
+            {
+                ((MaterialDriver *)driver)->vf13C(ps, this->pixelShaderHandle, this->data, this->size);
+            }
+            break;
+        case 0x12:
+        case 0x19:
+        case 0x2c:
+        case 0x2d:
+        case 0x2e:
+        case 0x2f:
+            if (this->vertexShaderHandle != 0)
+            {
+                unsigned n = this->size >> 4;
+                unsigned m = this->vertexRegisterCount;
+                n = n < m ? n : m;
+                ((MaterialDriver *)driver)->vf140(this->vertexRegister, this->data, n);
+            }
+            if (this->pixelShaderHandle != 0)
+            {
+                unsigned n = this->size >> 4;
+                unsigned m = this->pixelRegisterCount;
+                n = n < m ? n : m;
+                ((MaterialDriver *)driver)->vf148(this->pixelRegister, this->data, n);
+            }
+            break;
+        }
+        return true;
+    }
+    return false;
+}
+
+namespace Graphics
+{
 // From src/Rendering/0x0050FA20_Graphics_MaterialParam_MaterialParam.cpp
 // FUNCTION: 0x0050FA20
 Graphics::MaterialParam::MaterialParam(int kind)
@@ -116,14 +420,16 @@ Graphics::MaterialParam::MaterialParam(int kind)
     usage = kind;
 }
 
-// FUNCTION: 0x0050FA80
-template <> TemplateShaderParam<float>::TemplateShaderParam(const void *name, int usage) : MaterialParam(usage)
+} // namespace Graphics
+
+// FUNCTION: 0x0050FA70
+unsigned short Graphics::MaterialParam::GetSamplerIndex()
 {
-    unkAfterValue0 = 0;
-    unkAfterValue4 = 0;
-    SetName(const_cast<void *>(name));
+    return 0xFFFF;
 }
 
+namespace Graphics
+{
 // From
 // src/Rendering/0x0050FAF0_Graphics_TemplateShaderParam_GetMemoryFootprint.cpp
 // FUNCTION: 0x0050FAF0
@@ -138,20 +444,32 @@ template <> void Graphics::TemplateShaderParam<float>::GetMemoryFootprint(int *o
     *pChildren += (unsigned int)children;
 }
 
-// FUNCTION: 0x0050FBB0
-template <> TemplateShaderParam<float>::~TemplateShaderParam()
+} // namespace Graphics
+
+// FUNCTION: 0x0050FB30
+void Graphics::MaterialParameterBlock::WriteParameter(void *param, void *src, unsigned int bytes)
 {
+    const MaterialParam *parameter = static_cast<const MaterialParam *>(param);
+    if (parameter->vertexShaderHandle != 0)
+    {
+        CopyRange(this, parameter->s10, parameter->vertexRegisterCount, src, bytes);
+    }
+    if (parameter->pixelShaderHandle != 0)
+    {
+        CopyRange(this, parameter->s16, parameter->pixelRegisterCount, src, bytes);
+    }
 }
 
-// FUNCTION: 0x0050FBE0
-template <>
-TemplateShaderParam<Math::Matrix4x4f>::TemplateShaderParam(const void *name, int usage) : MaterialParam(usage)
+// From
+// src/Rendering/0x0050FBC0_Graphics_MaterialParameterBlock_WriteFloatParameter.cpp
+// FUNCTION: 0x0050FBC0
+void Graphics::MaterialParameterBlock::WriteFloatParameter(void *param, void *src)
 {
-    unkAfterValue0 = 0;
-    unkAfterValue4 = 0;
-    SetName(const_cast<void *>(name));
+    WriteParameter(param, src, 4);
 }
 
+namespace Graphics
+{
 // FUNCTION: 0x0050FC50
 template <> void TemplateShaderParam<Math::Matrix4x4f>::GetMemoryFootprint(int *own, int *children)
 {
@@ -164,39 +482,16 @@ template <> void TemplateShaderParam<Math::Matrix4x4f>::GetMemoryFootprint(int *
     *children += baseChildren;
 }
 
-// From src/Rendering/0x0050FCA0_Graphics_TemplateShaderParam_GetValueSize.cpp
-// FUNCTION: 0x0050FCA0 Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetValueSize
-template unsigned int Graphics::TemplateShaderParam<Math::Matrix4x4f>::GetValueSize();
+} // namespace Graphics
 
-// FUNCTION: 0x0050FCB0
-template <> void TemplateShaderParam<Math::Matrix4x4f>::SetValue(const void *data, unsigned int, void *block)
+// FUNCTION: 0x0050FC90
+ECBase::ECDynArray<Graphics::MaterialPass *> *Graphics::MaterialTechnique::GetPasses()
 {
-    MaterialParameterBlock *parameters = static_cast<MaterialParameterBlock *>(block);
-    if (flag1C != 0)
-    {
-        Math::Matrix4x4f transposed;
-        const_cast<Math::Matrix4x4f *>(static_cast<const Math::Matrix4x4f *>(data))->Transpose(&transposed);
-        parameters->WriteParameter(this, &transposed, sizeof(transposed));
-        return;
-    }
-    parameters->WriteParameter(this, const_cast<void *>(data), sizeof(Math::Matrix4x4f));
+    return &passes;
 }
 
-// FUNCTION: 0x0050FD00
-template <> TemplateShaderParam<Math::Matrix4x4f>::~TemplateShaderParam()
+namespace Graphics
 {
-}
-
-// FUNCTION: 0x0050FD10
-template <>
-TemplateShaderParam<Math::Vector4f>::TemplateShaderParam(const void *name, int usage)
-    : MaterialParam(usage), value(0.0f, 0.0f, 0.0f, 1.0f)
-{
-    unkAfterValue0 = 0;
-    unkAfterValue4 = 0;
-    SetName(const_cast<void *>(name));
-}
-
 // From
 // src/Rendering/0x0050FD90_Graphics_TemplateShaderParam_GetMemoryFootprint.cpp
 // FUNCTION: 0x0050FD90
@@ -211,19 +506,6 @@ template <> void Graphics::TemplateShaderParam<Math::Vector4f>::GetMemoryFootpri
     *pChildren += (unsigned int)children;
 }
 
-// FUNCTION: 0x0050FDD0
-template <> TemplateShaderParam<Math::Vector4f>::~TemplateShaderParam()
-{
-}
-
-// FUNCTION: 0x0050FDE0
-template <> TemplateShaderParam<Math::Color4f>::TemplateShaderParam(const void *name, int usage) : MaterialParam(usage)
-{
-    unkAfterValue0 = 0;
-    unkAfterValue4 = 0;
-    SetName(const_cast<void *>(name));
-}
-
 // FUNCTION: 0x0050FE60
 template <> void TemplateShaderParam<Math::Color4f>::GetMemoryFootprint(int *own, int *children)
 {
@@ -236,51 +518,83 @@ template <> void TemplateShaderParam<Math::Color4f>::GetMemoryFootprint(int *own
     *children += baseChildren;
 }
 
-// FUNCTION: 0x0050FEA0
-template <> TemplateShaderParam<Math::Color4f>::~TemplateShaderParam()
+} // namespace Graphics
+
+// From
+// src/Rendering/0x0050FEB0_Graphics_MaterialParameterBlock_WriteVector4Parameter.cpp
+// FUNCTION: 0x0050FEB0
+void Graphics::MaterialParameterBlock::WriteVector4Parameter(void *param, const void *data)
 {
+    WriteParameter(param, (void *)data, 0x10);
 }
 
-// FUNCTION: 0x0050FF50
-template <> void TemplateShaderParam<float>::SetValue(const void *data, unsigned int, void *block)
+// From src/Rendering/0x0050FF90_Graphics_MaterialParamRef_MaterialParamRef.cpp
+// FUNCTION: 0x0050FF90
+Graphics::MaterialParamRef::MaterialParamRef(const void *name) : Graphics::MaterialParam(0)
 {
-    static_cast<MaterialParameterBlock *>(block)->WriteFloatParameter(this, const_cast<void *>(data));
+    this->size = 0;
+    this->data = 0;
+    SetName((void *)name);
 }
 
-// FUNCTION: 0x0050FF70
-template <> void TemplateShaderParam<Math::Vector4f>::SetValue(const void *data, unsigned int, void *block)
+// From src/Rendering/0x00510000_Graphics_MaterialParamRef_SetValue.cpp
+// FUNCTION: 0x00510000
+void Graphics::MaterialParamRef::SetValue(const void *data, unsigned size, void *block)
 {
-    static_cast<MaterialParameterBlock *>(block)->WriteVector4Parameter(this, data);
+    this->data = data;
+    this->size = size;
 }
 
-// From src/Rendering/0x00510020_Graphics_TemplateShaderParam_Apply.cpp
-// FUNCTION: 0x00510020 Graphics::TemplateShaderParam<float>::Apply
-template bool Graphics::TemplateShaderParam<float>::Apply(void *vs, void *ps, void *unknown, void *driver);
-
-// FUNCTION: 0x005100B0
-template <> MaterialParam *TemplateShaderParam<float>::Create(const void *name)
+// From
+// src/Rendering/0x00510030_Graphics_MaterialParamVector4Array_MaterialParamVector4Array.cpp
+// FUNCTION: 0x00510030
+Graphics::MaterialParamVector4Array::MaterialParamVector4Array(const void *name) : MaterialParam(0)
 {
-    return new TemplateShaderParam<float>(name, 0);
+    SetName((void *)name);
 }
 
-// FUNCTION: 0x00510120
-template <> MaterialParam *TemplateShaderParam<Math::Vector4f>::Create(const void *name)
+// From
+// src/Rendering/0x00510090_Graphics_MaterialParamVector4ArrayRef_SetValue.cpp
+// FUNCTION: 0x00510090
+void Graphics::MaterialParamVector4ArrayRef::SetValue(const void *data, unsigned int size, void *block)
 {
-    return new TemplateShaderParam<Math::Vector4f>(name, 0);
+    ((Graphics::MaterialParameterBlock *)block)->WriteParameter(this, (void *)data, size);
 }
 
-// FUNCTION: 0x00510270
-template <> MaterialParam *TemplateShaderParam<Math::Color4f>::Create(const void *name)
+// From
+// src/Rendering/0x00510190_Graphics_MaterialParamVector4ArrayRef_Create.cpp
+// FUNCTION: 0x00510190
+void *Graphics::MaterialParamVector4ArrayRef::Create(const void *name)
 {
-    return new TemplateShaderParam<Math::Color4f>(name, 0);
+    return new MaterialParamVector4ArrayRef(name);
 }
 
-// FUNCTION: 0x005102E0
-template <> MaterialParam *TemplateShaderParam<Math::Matrix4x4f>::Create(const void *name)
+int Graphics::MaterialParamVector4ArrayRef::GetType()
 {
-    return new TemplateShaderParam<Math::Matrix4x4f>(name, 0);
+    return 3;
 }
 
+// From src/Rendering/0x00510200_Graphics_MaterialParamVector4Array_Create.cpp
+// FUNCTION: 0x00510200
+void *Graphics::MaterialParamVector4Array::Create(const void *name)
+{
+    return new MaterialParamVector4Array(name);
+}
+
+int Graphics::MaterialParamVector4Array::GetType()
+{
+    return 3;
+}
+
+// From src/Rendering/0x00510350_Graphics_MaterialParamRef_Create.cpp
+// FUNCTION: 0x00510350
+void *Graphics::MaterialParamRef::Create(const void *name)
+{
+    return new Graphics::MaterialParamRef(name);
+}
+
+namespace Graphics
+{
 // FUNCTION: 0x005103C0
 template <> void TemplateShaderParamRef<float>::GetMemoryFootprint(int *own, int *children)
 {
@@ -293,6 +607,16 @@ template <> void TemplateShaderParamRef<float>::GetMemoryFootprint(int *own, int
     *children += baseChildren;
 }
 
+} // namespace Graphics
+
+// FUNCTION: 0x00510400
+void Renderer::MoviePlayerInternal::SetVolume(int volume)
+{
+    this->volume = volume;
+}
+
+namespace Graphics
+{
 // FUNCTION: 0x00510410
 template <> void TemplateShaderParamRef<Math::Vector4f>::GetMemoryFootprint(int *own, int *children)
 {
@@ -305,6 +629,67 @@ template <> void TemplateShaderParamRef<Math::Vector4f>::GetMemoryFootprint(int 
     *children += baseChildren;
 }
 
+} // namespace Graphics
+
+typedef StringMap<unsigned int, ECBase::ECString>::Map PreloadedMap;
+
+// ClearPreloaded's hash_map::clear keeps the list's clear and the bucket
+// vector's assign inline (erase and _Insert_n stay out of line).
+template <> __forceinline void std::list<PreloadedMap::value_type>::clear()
+{
+    _Nodeptr _Pnext;
+    _Nodeptr _Pnode = _Nextnode(_Myhead);
+    _Nextnode(_Myhead) = _Myhead;
+    _Prevnode(_Myhead) = _Myhead;
+    _Mysize = 0;
+    for (; _Pnode != _Myhead; _Pnode = _Pnext)
+    {
+        _Pnext = _Nextnode(_Pnode);
+        this->_Alnod.destroy(_Pnode);
+        this->_Alnod.deallocate(_Pnode, 1);
+    }
+}
+
+template <>
+__forceinline void std::vector<PreloadedMap::_Myvec_value_type>::_Assign_n(size_type _Count,
+                                                                           const PreloadedMap::_Myvec_value_type &_Val)
+{
+    PreloadedMap::_Myvec_value_type _Tmp = _Val;
+    erase(begin(), end());
+    insert(begin(), _Count, _Tmp);
+}
+
+template <>
+__forceinline void std::vector<PreloadedMap::_Myvec_value_type>::assign(size_type _Count,
+                                                                        const PreloadedMap::_Myvec_value_type &_Val)
+{
+    _Assign_n(_Count, _Val);
+}
+
+template <> __forceinline void PreloadedMap::_Mybase::clear()
+{
+    _List.clear();
+    _Vec.assign(min_buckets + 1, end());
+    _Mask = 1;
+    _Maxidx = 1;
+}
+
+namespace ECBase
+{
+inline size_t hash_value(const ECString &value)
+{
+    return stdext::hash_value(value.textref());
+}
+
+} // namespace ECBase
+
+static __forceinline float PixelExtent(int pixels)
+{
+    return static_cast<float>(static_cast<unsigned>(pixels));
+}
+
+namespace Graphics
+{
 // FUNCTION: 0x005104B0
 template <> void *TemplateShaderParamRef<float>::Create(const void *name)
 {
@@ -344,6 +729,16 @@ MaterialTextureParam *MaterialTextureParam::Create(const ECBase::ECString *name,
     return new MaterialTextureParam(stage, *name, *samplerName, 0);
 }
 
+} // namespace Graphics
+
+// FUNCTION: 0x005106E0
+ECBase::PoolCharString Graphics::MaterialTextureParam::GetSamplerName() const
+{
+    return samplerName;
+}
+
+namespace Graphics
+{
 // From src/Rendering/0x00510760_Graphics_MaterialTextureParamRef_Create.cpp
 // FUNCTION: 0x00510760
 void *Graphics::MaterialTextureParamRef::Create(void *name, void *samplerName, unsigned short stage)
@@ -357,17 +752,4 @@ ECBase::PoolCharString Graphics::MaterialParam::GetSamplerName() const
 {
     return ECBase::PoolCharString("");
 }
-
 } // namespace Graphics
-
-// FUNCTION: 0x005106E0
-ECBase::PoolCharString Graphics::MaterialTextureParam::GetSamplerName() const
-{
-    return samplerName;
-}
-
-// FUNCTION: 0x0050FA70
-unsigned short Graphics::MaterialParam::GetSamplerIndex()
-{
-    return 0xFFFF;
-}
