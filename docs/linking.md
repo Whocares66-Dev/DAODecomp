@@ -126,3 +126,11 @@ defines (the exe has them ICF-folded), declarations in our sources that differ f
 SpeedTree, `D3DXMatrixLookAtLH`), and a few STL members. Fix by using the vendors' real headers and the real templates
 in those sources. What the resulting image still differs in (sections, imports, load config) is in `docs/image.md`;
 function and data placement is in `docs/layout.md`.
+
+### Readiness report and --strict
+
+Every final link writes `build/final/gaps.json`, `gaps_code.tsv` and `gaps_data.tsv`: each reference still bound to an
+exe address (an absolute symbol of the gap object), code (.text) or data (other sections), with the exe name and the
+linked objects whose relocations refer to it. Calls to such a symbol give LNK2016; data references (DIR32) link
+silently and are just as fatal at run time. `--strict` links without `/FORCE` and fails, listing them, while any
+remain; a success runs the post-link steps and writes `build/final/DAOrigins.exe`.
