@@ -35,10 +35,10 @@ class CCCombatData
     CombatTreeSetRecord GetCombatTreeSetRecord();               // 0x00616C20 (the copy of weaponSetRecord, by value)
     ~CCCombatData();                                            // 0x007C38D0
 
-    static int s_weaponSetNone;
+    static const StringPairEntry s_weaponSetNone;
     static const StringPairEntry s_weaponSetOW;
     static const StringPairEntry s_weaponSetWS;
-    static int s_weaponSetTW;
+    static const StringPairEntry s_weaponSetTW;
     static const StringPairEntry s_weaponSetDW;
 
     int combatState;                                 // +0x0 structs.csv

@@ -27,7 +27,38 @@ class JPGFileAccess : public FileAccess
     void WriteExifIfAny(ImageTextInfo *arg);                  // 0x004E2F30
     void PostScreenshotToOnlineFeatures(ImageTextInfo *info); // 0x004E3030
 
-    static unsigned char s_exifTemplate[];
+#pragma pack(push, 1)
+    // The Exif APP1 block of a screenshot: the template the writer patches (0x4C bytes at 0x00BF4A80).
+    struct ExifTemplate
+    {
+        unsigned char soi[2];
+        unsigned char app1[2];
+        unsigned char segmentLength[2]; // big-endian, patched
+        char exifId[6];
+        char byteOrder[2];
+        unsigned short tiffMagic;
+        unsigned int ifd0Offset;
+        unsigned short ifd0Count;
+        unsigned short softwareTag;
+        unsigned short softwareType;
+        unsigned int softwareCount; // patched
+        unsigned int softwareOffset;
+        unsigned short exifIfdTag;
+        unsigned short exifIfdType;
+        unsigned int exifIfdCount;
+        unsigned int exifIfdOffset; // patched
+        unsigned int nextIfd;
+        // from +0x32: copied to the block's +0x46
+        unsigned short exifEntryCount;
+        unsigned short makerNoteTag;
+        unsigned short makerNoteType;
+        unsigned int makerNoteCount;  // patched
+        unsigned int makerNoteOffset; // patched
+        unsigned int nextExifIfd;
+        char userCommentCharset[8];
+    };
+#pragma pack(pop)
+    static ExifTemplate s_exifTemplate;
 
     bool isDragonAgeImage; // +0x48
     char pad49[3];

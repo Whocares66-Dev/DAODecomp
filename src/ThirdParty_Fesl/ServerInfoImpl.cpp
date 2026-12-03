@@ -1,9 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "Fesl/ServerInfoImpl.h"
 #include "Fesl/DebugImpl.h"
 #include <string.h>
 
-extern Fesl::Debug *DAT_00C1D9E8;
 
 extern const char DAT_00AE1CE8[];
 
@@ -117,6 +117,18 @@ void ServerInfoImpl::Dump() const
     else
         log->Write("\tTheaterPortOverride: NONE\n");
     log->Printf(0, "\tSSL: %s\n", sslDisabled ? "Disabled" : "Enabled");
+}
+
+// The same body as TitleInfoImpl::SetSKU, folded with it at 0x00423D60.
+void ServerInfoImpl::SetClientString(const char *value)
+{
+    char *dst = clientString;
+    if (value == 0)
+    {
+        *dst = '\0';
+        return;
+    }
+    strncpy(dst, value, 0x20);
 }
 
 // FUNCTION: 0x00423E40

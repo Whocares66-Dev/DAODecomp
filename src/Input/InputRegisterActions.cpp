@@ -489,3 +489,5 @@ void __cdecl Input::RegisterActions()
                          L"InvokeCallbackMessage Quickbar Quickbar.ActivateQuickslot 10", false);
     s_actionsRegistered = true;
 }
+
+bool Input::s_actionsRegistered;

@@ -65,6 +65,9 @@ struct TemplateHeader
     int unk8;
     unsigned int unkC;
 };
+// 0x004D5150: the four header words compared
+bool operator==(const TemplateHeader &a, const TemplateHeader &b);
+
 class Template : public TemplateHeader
 {
   public:
@@ -85,5 +88,11 @@ class Template : public TemplateHeader
     // 0x004860F0 pushes {id, type, 0}, 0x004DC150 {id, type, offset}; the count
     // constructor 0x008676D0 resizes with a zeroed element)
     ECBase::ECDynArray<Field> fields;
+    // std::find's test (0x004DB380): the header words, then the field arrays (0x004DA850)
+    bool operator==(const Template &other)
+    {
+        return static_cast<const TemplateHeader &>(*this) == static_cast<const TemplateHeader &>(other) &&
+               fields == other.fields;
+    }
 };
 } // namespace Gff4

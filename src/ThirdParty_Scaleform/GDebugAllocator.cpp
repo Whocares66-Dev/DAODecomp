@@ -18,13 +18,14 @@ struct GSysAlloc
 GSysAlloc *FUN_004191C0();
 extern GDebugTracker *DAT_00C1D998;
 extern GSysAlloc *DAT_00C1D99C;
-extern GLock DAT_00C1D9A0;
+GLock DAT_00C1D9A0(0); // the debug allocator's lock
 int *FUN_0041B560(int *, int, int, int, int, int);
 int *FUN_0041B5C0(int, int *, int, int, int, int, int);
-extern GDebugAllocator DAT_00BF0DE8;
+extern GDebugAllocator DAT_00BF0DE8; // GMemory.cpp
 namespace GUI
 {
-extern GDebugAllocator g_scaleformDebugAllocator;
+class ScaleformDebugMemoryAllocator;
+extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 }
 
 // FUNCTION: 0x0041B2D0

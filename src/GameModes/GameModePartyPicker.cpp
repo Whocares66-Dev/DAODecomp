@@ -9,7 +9,7 @@
 #include "CCCreature.h"
 #include "VfxManager.h"
 
-extern Vector3 g_partyPickerMouseOverTint;
+Vector3 g_partyPickerMouseOverTint;
 
 #include "CCVisualEffect.h"
 #include "SmartData/Attribute.h"
@@ -235,10 +235,9 @@ void GameModePartyPicker::StageEntry::SetTint(Vector3 color, float amount)
 // FUNCTION: 0x007654B0
 void *SubmitPartyChangesMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((SubmitPartyChangesMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        SubmitPartyChangesMessage::GetType::s_guard = SubmitPartyChangesMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
@@ -253,10 +252,9 @@ void *SubmitPartyChangesMessage::GetType()
 // FUNCTION: 0x007654F0
 void *ExitPartyPickerMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((ExitPartyPickerMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        ExitPartyPickerMessage::GetType::s_guard = ExitPartyPickerMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
@@ -292,10 +290,9 @@ void ExitPartyPickerMessage::InitType()
 // FUNCTION: 0x00765590
 void *UnselectPartyMemberMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((UnselectPartyMemberMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        UnselectPartyMemberMessage::GetType::s_guard = UnselectPartyMemberMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
@@ -338,10 +335,9 @@ void UnselectPartyMemberMessage::Read(void *stream)
 // FUNCTION: 0x00765650
 void *ClearPartyPickerMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((ClearPartyPickerMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        ClearPartyPickerMessage::GetType::s_guard = ClearPartyPickerMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
@@ -1870,3 +1866,6 @@ void GameModePartyPicker::Enter()
 }
 
 float GameModePartyPicker::s_selectSoundCooldownSeconds = 0.1f;
+
+// The friendly glow colour (120, 100, 50) / 255.
+Vector3 GameModePartyPicker::s_mouseOverTint(120.0f / 255.0f, 100.0f / 255.0f, 50.0f / 255.0f);

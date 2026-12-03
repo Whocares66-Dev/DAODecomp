@@ -13,10 +13,9 @@ extern int s_classInfo[1];
 // FUNCTION: 0x00605D60
 void *UpdatePortraitMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((UpdatePortraitMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        UpdatePortraitMessage::GetType::s_guard = UpdatePortraitMessage::GetType::s_guard | 1;
         UpdatePortraitMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &UpdatePortraitMessage::s_classInfo;

@@ -1,9 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "ErrorQueue.h"
 
 #include "Fesl/DebugImpl.h"
 
-extern Fesl::Debug *DAT_00C1D9E8;
 
 // FUNCTION: 0x00420E70
 bool ErrorQueue::FUN_00420E70(ErrorCase *out)
@@ -80,4 +80,24 @@ bool ErrorQueue::FUN_00420FF0(unsigned code, unsigned a, unsigned b, unsigned c,
     cases[count].statusCallbackContext = state;
     ++count;
     return true;
+}
+
+// Clears the ten error cases and marks the queue empty.
+// FUNCTION: 0x0042A0F0
+ErrorQueue::ErrorQueue()
+{
+    ErrorCase *errorCase = cases;
+    int count = 9;
+    do
+    {
+        errorCase->statusCallback.Clear();
+        errorCase->callback.Clear();
+        errorCase->code = 0;
+        errorCase->payload[0] = 0;
+        errorCase->statusCallbackContext = 0;
+        errorCase->size = 0;
+        ++errorCase;
+        --count;
+    } while (count >= 0);
+    this->count = -1;
 }

@@ -107,7 +107,7 @@ void Renderer::CShadowCasterCuller::SetCamera(ICameraInternal *camera)
 bool Renderer::CShadowCasterCuller::SweepSphereAgainstPlane(float *outLo, float *outHi, int plane, float *point,
                                                             float radius)
 {
-    static float s_infiniteTime = 1e32f;
+    static const float s_infiniteTime = 1e32f;
     float dot = Dot((float *)&frustumPlanes[plane].normal, &sunDirection.x);
     float d0 = Dot((float *)&frustumPlanes[plane].normal, point);
     float dist = d0 + frustumPlanes[plane].normal.w;

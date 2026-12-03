@@ -11,10 +11,9 @@ SetFullScreenGUIMessage::SetFullScreenGUIMessage(const ECBase::ECString &n) : Me
 // FUNCTION: 0x00605E10
 void *SetFullScreenGUIMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((SetFullScreenGUIMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        SetFullScreenGUIMessage::GetType::s_guard = SetFullScreenGUIMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

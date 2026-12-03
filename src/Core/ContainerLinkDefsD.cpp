@@ -33,6 +33,9 @@ template WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >
 // FUNCTION: 0x00458A20 WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >::~WStringMap
 template WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >::~WStringMap();
 template WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> >::~WStringMap();
+// Renderer::s_sharedTargets (the exe folds these with the instantiations above).
+template WStringMap<Multithreading::SynchSafePointer<int> >::WStringMap(Multithreading::SynchSafePointer<int>);
+template WStringMap<Multithreading::SynchSafePointer<int> >::~WStringMap();
 
 // The string-keyed maps' out-of-line members, one body per value size, defined
 // here for the instantiations the engine's callers use.
@@ -42,7 +45,7 @@ class ConsoleFunc;
 }
 namespace EclipsePrivate
 {
-class CategoryData;
+struct CategoryData;
 class CContentBank;
 } // namespace EclipsePrivate
 struct CategoryDuckingEvent;
@@ -188,3 +191,20 @@ template DefaultSet<GuiMovie *>::Iterator DefaultSet<GuiMovie *>::Erase(Iterator
 
 // FUNCTION: 0x006B1120 DefaultSet<int>::Insert
 template void DefaultSet<int>::Insert(const int *);
+
+// The engine's global string maps of pointer and 4-byte values (Resource::s_processors, InputMapper::s_keyCodesByName,
+// AnimBase::s_treesByName, AnimTbi::s_cache, g_audioCategoryTable): the exe folds their constructors into
+// 0x005B8710 and their destructors into one body per value size.
+#include "AnimBase.h"
+#include "Resource.h"
+class AnimTbi;
+
+template WStringMap<ResourceProcessor *>::WStringMap(ResourceProcessor *);
+template WStringMap<ResourceProcessor *>::~WStringMap();
+template WStringMap<unsigned int>::WStringMap(unsigned int);
+template WStringMap<unsigned int>::~WStringMap();
+template WStringMap<AnimBase::TreeClipCache *>::WStringMap(AnimBase::TreeClipCache *);
+template WStringMap<AnimBase::TreeClipCache *>::~WStringMap();
+template WStringMap<AnimTbi *>::WStringMap(AnimTbi *);
+template WStringMap<AnimTbi *>::~WStringMap();
+template WStringMap<EclipsePrivate::CategoryData *>::~WStringMap();

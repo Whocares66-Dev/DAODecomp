@@ -69,6 +69,7 @@ static __forceinline unsigned int GetSessionEntryPingSend(CNetLayerSessionListEn
 }
 
 #include "VC8StringOperations.h"
+extern const unsigned int DAT_00B58E0C;
 
 // FUNCTION: 0x00A32E90
 int CNetLayer::Initialize(void *owner)
@@ -166,8 +167,7 @@ int CNetLayer::DecodeAndDeliverFrame(int sender, void *frame, unsigned int lengt
     if (len < DAT_00B58E10)
         return 0;
     if ((((unsigned char *)frame)[7] & 4) == 0)
-        return owner->DeliverFrame(sender, (unsigned char *)frame + DAT_00B58E10,
-                                                             length - DAT_00B58E10, 0);
+        return owner->DeliverFrame(sender, (unsigned char *)frame + DAT_00B58E10, length - DAT_00B58E10, 0);
     if (length < DAT_00B58E10 + 4)
         return 0;
     {
@@ -288,7 +288,6 @@ int CNetLayer::QueueFrame(int connection, int channel, void *frame, unsigned int
 // FUNCTION: 0x00A33420
 int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, unsigned int flags)
 {
-    static unsigned int s_splitSize = 512;
     unsigned int i = 0;
     unsigned int *puVar6 = (unsigned int *)&windows[0].connectionId;
     do
@@ -389,7 +388,7 @@ int CNetLayer::QueueOutgoingMessage(int target, void *data, unsigned int size, u
                 remaining -= chunk;
             }
 
-            if (flag2 != 0 || len >= s_splitSize)
+            if (flag2 != 0 || len >= DAT_00B58E0C)
             {
                 QueueFrame(i, channel, frame, len, 1);
                 len = 0;

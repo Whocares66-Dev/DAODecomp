@@ -44,7 +44,7 @@ class IRenderableNode
     virtual void Render(void *context) = 0;   // 0x14
     virtual void *GetMaterialInstance() = 0;  // 0x0055B440 (slot 0x18)
     virtual int GetKind() = 0;                // 0x1C
-    virtual bool slot08();                    // 0x20, base: ReturnFalse
+    virtual unsigned char slot08();           // 0x20, base: ReturnFalse
     virtual bool SetTintColor(void *color);   // 0x24
     virtual void SetClearColor(void *)
     {

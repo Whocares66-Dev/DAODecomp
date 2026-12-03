@@ -13,10 +13,9 @@ extern int s_classInfo[1];
 // FUNCTION: 0x00605CE0
 void *RotatePaperdollCameraMessage::GetType()
 {
-    static int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((RotatePaperdollCameraMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        RotatePaperdollCameraMessage::GetType::s_guard = RotatePaperdollCameraMessage::GetType::s_guard | 1;
         RotatePaperdollCameraMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &RotatePaperdollCameraMessage::s_classInfo;

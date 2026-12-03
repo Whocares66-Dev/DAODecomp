@@ -2,15 +2,15 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUICursorLeftButtonDblClickMessage::s_classInfo = {-1, 0};
+unsigned int GUICursorLeftButtonDblClickMessage::GetType::s_guard;
 
 // From src/Messaging/0x00771CC0_GUICursorLeftButtonDblClickMessage_GetType.cpp
 // FUNCTION: 0x00771CC0
 void *GUICursorLeftButtonDblClickMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUICursorLeftButtonDblClickMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUICursorLeftButtonDblClickMessage::GetType::s_guard = GUICursorLeftButtonDblClickMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

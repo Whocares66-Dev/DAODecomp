@@ -18,4 +18,8 @@ class Field
                            // int dataOffset (used, 1 files), volatile unsigned int offset
                            // (used, 1 files)
 };
+inline bool operator==(const Field &a, const Field &b)
+{
+    return a.unk0 == b.unk0 && a.typeWord == b.typeWord && a.unk08 == b.unk08;
+}
 } // namespace Gff4

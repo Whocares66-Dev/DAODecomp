@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
+#include "Fesl/TitleParametersImpl.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/DebugImpl.h"
@@ -9,11 +11,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
-extern Fesl::Debug *DAT_00C1D9E8;
 
 // Reports services and managers that were not cleaned up; the members' destructors free the registration tree and
 // the vector's overflow storage.

@@ -10,6 +10,7 @@ class NameEntryPool
   public:
     void ReleaseAllEntries();                          // 0x004E79D0
     void ReleaseEntry(ScriptVariableNames::Entry **p); // 0x004E78B0
+    explicit NameEntryPool(unsigned int count);        // 0x004E8350
     ~NameEntryPool();                                  // 0x004E7A20
     unsigned char Grow(unsigned int n);                // 0x004E8060
     void *Allocate();                                  // 0x004E8110

@@ -15,6 +15,11 @@ FxMemoryAllocationPolicy::FxMemoryAllocationPolicy(unsigned int kind, unsigned c
 {
 }
 
+// Empty: the exe folds it into 0x005BDCF0.
+FxMemoryAllocationPolicy::~FxMemoryAllocationPolicy()
+{
+}
+
 // FUNCTION: 0x00A084A0
 void *__cdecl FUN_00A084A0(size_t size)
 {

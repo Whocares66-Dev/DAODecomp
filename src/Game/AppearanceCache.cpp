@@ -7,7 +7,4 @@ AppearanceCache::AppearanceEntry *AppearanceCache::CreateEntry()
     return new AppearanceEntry();
 }
 
-void AppearanceCache_EmitVftable()
-{
-    AppearanceCache cache;
-}
+AppearanceCache g_appearanceCache;

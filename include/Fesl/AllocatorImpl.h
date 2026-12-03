@@ -51,3 +51,6 @@ class AllocatorImpl : public Allocator
 typedef char Fesl_Allocator_size_0xC[sizeof(AllocatorImpl) == 0xC ? 1 : -1];
 
 } // namespace Fesl
+
+// The library's allocator (Allocator::GetInstance).
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;

@@ -55,10 +55,9 @@ unsigned int GUI::RunScriptMessage::GetType::s_guard;
 // FUNCTION: 0x00525830
 void *GUI::PrintToConsoleMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::PrintToConsoleMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::PrintToConsoleMessage::GetType::s_guard = GUI::PrintToConsoleMessage::GetType::s_guard | 1;
         if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
         {
             GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
@@ -110,10 +109,9 @@ void GUI::PrintToConsoleMessage::Read(void *ar)
 // FUNCTION: 0x00525980
 void *GUI::PrintToLogMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::PrintToLogMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::PrintToLogMessage::GetType::s_guard = GUI::PrintToLogMessage::GetType::s_guard | 1;
         if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
         {
             GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
@@ -174,10 +172,9 @@ class __declspec(novtable) RunConsoleCommandMessage;
 // FUNCTION: 0x00525AC0
 void *GUI::RunConsoleCommandMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::RunConsoleCommandMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::RunConsoleCommandMessage::GetType::s_guard = GUI::RunConsoleCommandMessage::GetType::s_guard | 1;
         if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
         {
             GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
@@ -227,10 +224,9 @@ void GUI::RunConsoleCommandMessage::Read(void *ar)
 // FUNCTION: 0x00525C10
 void *GUI::RunClientScriptMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::RunClientScriptMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::RunClientScriptMessage::GetType::s_guard = GUI::RunClientScriptMessage::GetType::s_guard | 1;
         if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
         {
             GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;
@@ -276,10 +272,9 @@ void GUI::RunClientScriptMessage::InitType()
 // FUNCTION: 0x00525D20
 void *GUI::RunScriptMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::RunScriptMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::RunScriptMessage::GetType::s_guard = GUI::RunScriptMessage::GetType::s_guard | 1;
         if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
         {
             GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;

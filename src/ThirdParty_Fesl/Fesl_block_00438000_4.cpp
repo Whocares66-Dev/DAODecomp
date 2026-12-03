@@ -18,23 +18,10 @@
 // parameters, which share the by-value layout.
 typedef bool (ErrorQueue::*QueueCallback)(int code, Fesl::MemberCallback callback, unsigned context);
 
-// Queues the status with the receiver's response method.
-// FUNCTION: 0x00438420
-template <class Receiver>
-void TransactorImpl::FUN_00438420(int status, Receiver *receiver,
-                                  void (Receiver::*method)(Fesl::TxnPacket *, int), unsigned context)
-{
-    void (Receiver::*bound)(Fesl::TxnPacket *, int) = method;
-    QueueCallback queue = reinterpret_cast<QueueCallback>(&ErrorQueue::FUN_00420FF0);
-    (errors.*queue)(status, Fesl::MemberCallback(FUN_00437B40, receiver, &bound, sizeof(bound)), context);
-}
-
 template void TransactorImpl::FUN_00438420(int, Fesl::FeslUnknown_00436F30 *,
-                                           void (Fesl::FeslUnknown_00436F30::*)(Fesl::TxnPacket *, int),
-                                           unsigned);
+                                           void (Fesl::FeslUnknown_00436F30::*)(Fesl::TxnPacket *, int), unsigned);
 template void TransactorImpl::FUN_00438420(int, Fesl::FeslUnknown_004371B0 *,
-                                           void (Fesl::FeslUnknown_004371B0::*)(Fesl::TxnPacket *, int),
-                                           unsigned);
+                                           void (Fesl::FeslUnknown_004371B0::*)(Fesl::TxnPacket *, int), unsigned);
 
 typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> AwardResults;
 typedef AwardResults::Map::base_type::base_type ErrorTree;
@@ -101,7 +88,7 @@ FeslUnknown_004371B0 &FeslUnknown_004371B0::operator=(const FeslUnknown_004371B0
         text44[i] = other.text44[i];
     owner = other.owner;
     index = other.index;
-    history.history = other.history.history;
+    history.values = other.history.values;
     return *this;
 }
 

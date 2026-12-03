@@ -15,10 +15,9 @@ void *SetCameraPresetMessage::Create()
 // FUNCTION: 0x007B1F40
 void *SetCameraPresetMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((SetCameraPresetMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        SetCameraPresetMessage::GetType::s_guard = SetCameraPresetMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

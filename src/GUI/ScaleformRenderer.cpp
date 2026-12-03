@@ -18,7 +18,7 @@
 #include "D3DDriver/D3DViewport.h"
 #include <string>
 
-extern bool DAT_00C4BDE4;
+bool DAT_00C4BDE4;
 
 template __declspec(noinline) ECBase::PoolCharString &ECBase::PoolCharString::assign(const char *, ECBase::PoolCharString::size_type);
 

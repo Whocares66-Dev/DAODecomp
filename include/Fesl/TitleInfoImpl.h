@@ -15,25 +15,58 @@ class TitleInfoImpl : public TitleInfo
 {
   public:
     virtual void SetClientVersion(const char *value); // slot 0, 0x00423D40 (copies up to 0x10 into +0x68)
-    virtual const char *GetClientVersion() const;     // slot 1, 0x00439320 (returns +0x68)
-    virtual void SetSKU(const char *value);           // slot 2, 0x00423D60 (copies up to 0x20 into +0x10)
-    virtual const char *GetSKU() const;               // slot 3, 0x00818630 (returns +0x10)
-    virtual void SetPlatformOverride(int value);      // slot 4, 0x0041CD70 (sets +0x08)
-    virtual int GetPlatformOverride() const;          // slot 5, 0x007B51E0 (returns +0x08)
-    virtual void SetXb360TitleId(unsigned int value); // slot 6, 0x00837BF0 (sets +0x04)
-    virtual unsigned int GetXb360TitleId() const;     // slot 7, 0x00A222A0 (returns +0x04)
-    virtual void SetUnk38(const char *value);         // slot 8, 0x00423E00 (copies up to 0x20 into +0x38)
-    virtual const char *GetUnk38() const;             // slot 9, 0x00423DF0 (returns +0x38)
-    virtual void SetPS3SPID(const char *value);       // slot 10, 0x00423DD0 (copies up to 0x08 into +0x30)
-    virtual const char *GetPS3SPID() const;           // slot 11, 0x0050FC90 (returns +0x30)
-    virtual void SetPS3TitleId(const char *value);    // slot 12, 0x00423D80 (copies up to 0x10 into +0x58)
+    virtual const char *GetClientVersion() const      // slot 1, 0x00439320 (returns +0x68)
+    {
+        return clientVersion;
+    }
+    virtual void SetSKU(const char *value); // slot 2, 0x00423D60 (copies up to 0x20 into +0x10)
+    virtual const char *GetSKU() const      // slot 3, 0x00818630 (returns +0x10)
+    {
+        return sku;
+    }
+    virtual void SetPlatformOverride(int value) // slot 4, 0x0041CD70 (sets +0x08)
+    {
+        platformOverride = value;
+    }
+    virtual int GetPlatformOverride() const // slot 5, 0x007B51E0 (returns +0x08)
+    {
+        return platformOverride;
+    }
+    virtual void SetXb360TitleId(unsigned int value) // slot 6, 0x00837BF0 (sets +0x04)
+    {
+        xb360TitleId = value;
+    }
+    virtual unsigned int GetXb360TitleId() const // slot 7, 0x00A222A0 (returns +0x04)
+    {
+        return xb360TitleId;
+    }
+    virtual void SetUnk38(const char *value); // slot 8, 0x00423E00 (copies up to 0x20 into +0x38)
+    virtual const char *GetUnk38() const      // slot 9, 0x00423DF0 (returns +0x38)
+    {
+        return unk38;
+    }
+    virtual void SetPS3SPID(const char *value); // slot 10, 0x00423DD0 (copies up to 0x08 into +0x30)
+    virtual const char *GetPS3SPID() const      // slot 11, 0x0050FC90 (returns +0x30)
+    {
+        return ps3Spid;
+    }
+    virtual void SetPS3TitleId(const char *value); // slot 12, 0x00423D80 (copies up to 0x10 into +0x58)
     // slot 13, ICF-folded at 0x00523570 (returns +0x58)
-    virtual const char *GetPS3TitleId() const;
+    virtual const char *GetPS3TitleId() const
+    {
+        return ps3TitleId;
+    }
     virtual void SetPS3CommunicationId(const char *value); // slot 14, 0x00423DB0 (copies up to 0x0A into +0x78)
     virtual const char *GetPS3CommunicationId() const;     // slot 15, 0x00423DA0 (returns +0x78)
-    virtual void SetPS3ContentMinimumAge(int value);       // slot 16, 0x00423ED0 (sets +0x0C)
+    virtual void SetPS3ContentMinimumAge(int value)        // slot 16, 0x00423ED0 (sets +0x0C)
+    {
+        ps3ContentMinimumAge = value;
+    }
     // slot 17, ICF-folded at 0x0053CC40 (returns +0x0C)
-    virtual int GetPS3ContentMinimumAge() const;
+    virtual int GetPS3ContentMinimumAge() const
+    {
+        return ps3ContentMinimumAge;
+    }
     virtual void SetXb360MultiSessionsCheck(bool value); // slot 18, 0x00423E20 (sets +0x82)
     virtual bool GetXb360MultiSessionsCheck() const;     // slot 19, 0x00423E30 (returns +0x82)
 
@@ -58,7 +91,8 @@ typedef char Fesl__TitleInfo_off_unk38[offsetof(TitleInfoImpl, unk38) == 0x38 ? 
 typedef char Fesl__TitleInfo_off_ps3TitleId[offsetof(TitleInfoImpl, ps3TitleId) == 0x58 ? 1 : -1];
 typedef char Fesl__TitleInfo_off_clientVersion[offsetof(TitleInfoImpl, clientVersion) == 0x68 ? 1 : -1];
 typedef char Fesl__TitleInfo_off_ps3CommunicationId[offsetof(TitleInfoImpl, ps3CommunicationId) == 0x78 ? 1 : -1];
-typedef char Fesl__TitleInfo_off_xb360MultiSessionsCheck[offsetof(TitleInfoImpl, xb360MultiSessionsCheck) == 0x82 ? 1 : -1];
+typedef char
+    Fesl__TitleInfo_off_xb360MultiSessionsCheck[offsetof(TitleInfoImpl, xb360MultiSessionsCheck) == 0x82 ? 1 : -1];
 typedef char Fesl__TitleInfo_size[sizeof(TitleInfoImpl) == 0x84 ? 1 : -1];
 
 } // namespace Fesl

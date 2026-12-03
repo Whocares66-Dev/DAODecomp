@@ -5,7 +5,7 @@
 #include <vector>
 
 unsigned char DAT_00C2C108;
-extern NameEntryPool DAT_00C30178;
+NameEntryPool DAT_00C30178(0x400);
 
 // FUNCTION: 0x004E9480
 ScriptVariableNames::Group::Group(ECBase::ECDynArray<Slot> initial) : slots(0)

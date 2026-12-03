@@ -2,16 +2,17 @@
 #include "ItemLocation.h"
 #include "ListItemLocation.h"
 #include "dao_vc8_intrin.h"
-#include "DirtyFlaggable.h"     // verified class header (tools/adopt.py)
+#include "DirtyFlaggable.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
 #include "ItemIteratorHandle.h" // verified class header (tools/adopt.py)
 #include "ItemIteratorImpl.h"
 
-template <> void Core::VectorBase::VectorRemoveValue<void *>(void **value) throw();
+template <> void ECBase::ECDynArray<void *>::RemoveValue(void *const &value) throw();
 
 inline DirtyFlaggable::~DirtyFlaggable()
 {
     void *p = this;
-    s_registry.VectorRemoveValue(&p);
+    s_registry.RemoveValue(p);
 }
 
 // From src/Game/0x0069FA00_ItemRepository_CountItemsIf.cpp

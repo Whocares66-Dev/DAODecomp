@@ -81,9 +81,10 @@ def short_import_object(name, dll):
     return struct.pack('<HHHHIIHH', 0, 0xFFFF, 0, 0x14c, 0, len(body), 0, 1 << 2) + body
 
 
-def read_archive(path):
+def read_archive(path, long_names=False):
     """[(member name, bytes, [symbols])] of a static library's object members (the two linker members and the long
-    names member left out); symbols from the second linker member."""
+    names member left out); symbols from the second linker member. long_names: a /<offset> name is read from the long
+    names member (a C runtime member's full path)."""
     data = Path(path).read_bytes()
     pos, headers = 8, []
     while pos + 60 <= len(data):
@@ -98,6 +99,11 @@ def read_archive(path):
     indices = struct.unpack_from('<%dH' % nsyms, second, base)
     names = second[base + 2 * nsyms:].split(b'\0')[:nsyms]
     by_offset = {off: (name, body) for off, name, body in headers}
+    if long_names:
+        table = next((body for _, name, body in headers if name == '//'), b'')
+        for off, (name, body) in list(by_offset.items()):
+            if re.fullmatch(r'/\d+', name):
+                by_offset[off] = (table[int(name[1:]):].split(b'\0', 1)[0].decode('latin-1') + '/', body)
     syms = [[] for _ in offsets]
     for idx, n in zip(indices, names):
         syms[idx - 1].append(n.decode('latin-1'))
