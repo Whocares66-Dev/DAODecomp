@@ -172,3 +172,9 @@ float CreatureProperty::GetBase()
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void CreatureProperty::SetRegenerationParameter(int,int)
 {}
+
+// the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)
+float CreatureProperty::GetModifier()
+{
+    return 0.0f;
+}

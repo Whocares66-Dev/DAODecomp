@@ -58,3 +58,15 @@ bool Eclipse::IPlatform::SetPendingDisplayMode(int,int,bool)
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void Eclipse::IPlatform::SetCursorClientPosition(int,int)
 {}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool Eclipse::IPlatform::GetCursorEdge(int *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool Eclipse::IPlatform::PumpMessages(int *)
+{
+    return 0;
+}

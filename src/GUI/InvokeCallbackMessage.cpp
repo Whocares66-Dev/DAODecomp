@@ -117,3 +117,11 @@ class __declspec(novtable) InvokeCallbackMessage;
 GUI::InvokeCallbackMessage::~InvokeCallbackMessage()
 {
 }
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void GUI::InvokeCallbackMessage::vf1C()
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void GUI::InvokeCallbackMessage::vf24()
+{}

@@ -156,3 +156,73 @@ bool EclipsePrivate::CContent::Resume()
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void EclipsePrivate::CContent::GetSoundDefIndex(int *,ECBase::ECString &)
 {}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void EclipsePrivate::CContent::SetSoundDefIndex(int,ECBase::ECString const &)
+{}
+
+// the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)
+float EclipsePrivate::CContent::GetPitchOffset()
+{
+    return 0.0f;
+}
+
+// the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)
+float EclipsePrivate::CContent::GetVolume()
+{
+    return 0.0f;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CContent::GetGroupName(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CContent::GetPlaybackPositionMs(unsigned __int64 *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CContent::GetPositionMs(unsigned int *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CContent::IsAmbientVO(ECBase::ECString *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CContent::IsPlaying(bool)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CContent::Play(bool)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CContent::SetCustomRolloffMaxDistance(float)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CContent::SetEventProperties(PropArgs const *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CContent::Stop(bool)
+{
+    return 0;
+}

@@ -99,3 +99,9 @@ bool PhysicsControllerBox::SetExtents(float *extents)
 }
 
 } // namespace Physics
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+int Physics::PhysicsControllerBox::GetType()
+{
+    return 1;
+}

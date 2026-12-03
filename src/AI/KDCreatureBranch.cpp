@@ -103,3 +103,9 @@ int IKDNode::vf04()
 {
     return 2;
 }
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+int KDCreatureBranch::vf04()
+{
+    return 1;
+}

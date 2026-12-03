@@ -255,3 +255,17 @@ CCCreature::~CCCreature()
 
 // The compiler emits this covariant return adjuster for SmartData::SmartObject::Clone.
 // FUNCTION: 0x006BD4A0 CCCreature::Clone
+
+// the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
+CCCreature * CCCreature::GetCreature()
+{
+    return this;
+}
+
+// the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
+void CCCreature::vf1C4()
+{}
+
+// the exe folds this trivial body with Stub::ReturnZero_8 (0x00A21F90)
+void CCCreature::vf1C8()
+{}

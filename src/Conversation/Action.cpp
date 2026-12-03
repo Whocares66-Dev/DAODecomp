@@ -84,3 +84,7 @@ bool EC::Cutscene::Actor::Action::vf18()
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void EC::Cutscene::Actor::Action::Update(float,float)
+{}

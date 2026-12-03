@@ -26,3 +26,25 @@ bool EclipsePrivate::CMusicThemeContent::HasTrackEnded()
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void EclipsePrivate::CMusicThemeContent::Update(float,bool)
+{}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CMusicThemeContent::GetCurrentTrackName(ECBase::ECString *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CMusicThemeContent::IsPlaying(bool)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CMusicThemeContent::SetMusicState(float)
+{
+    return 0;
+}

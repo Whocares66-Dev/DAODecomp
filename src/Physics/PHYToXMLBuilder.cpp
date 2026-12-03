@@ -1422,3 +1422,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetD6TwistLimits(float *,float *)
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void GraphicsStructures::PHYToXMLBuilder::SetPulleyPoints(__m128 const *,__m128 const *)
 {}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void GraphicsStructures::PHYToXMLBuilder::SetSphericalProjectionMode(float,int)
+{}

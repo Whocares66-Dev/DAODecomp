@@ -186,3 +186,7 @@ bool GameModeDead::IsBaseMode()
 {
     return 1;
 }
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+void GameModeDead::vf7C()
+{}

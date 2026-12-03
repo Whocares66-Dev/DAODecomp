@@ -337,3 +337,9 @@ void GraphicsStructures::SpeedTreeInstance::UpdateYawVector()
     yawVector[2] = -s;
     yawVector[3] = 0.0f;
 }
+
+// the exe folds this trivial body with Stub::ReturnZero_4 (0x009BD510)
+unsigned int GraphicsStructures::SpeedTreeInstance::GetPhysicsDescriptionNames(void *)
+{
+    return 0;
+}

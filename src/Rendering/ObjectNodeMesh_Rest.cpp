@@ -979,3 +979,9 @@ bool GraphicsStructures::ObjectNodeMesh::slot0F()
 {
     return 1;
 }
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+int GraphicsStructures::ObjectNodeMesh::GetKind()
+{
+    return 1;
+}

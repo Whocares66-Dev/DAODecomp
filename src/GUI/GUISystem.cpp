@@ -503,3 +503,7 @@ bool GUI::GUISystem::vf18()
 {
     return 1;
 }
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void GUI::GUISystem::vf150()
+{}

@@ -166,3 +166,15 @@ Graphics::IRenderableNode *GraphicsStructures::ObjectNodeEmitterGroup::vf2C()
 {
     return this;
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool GraphicsStructures::ObjectNodeEmitterGroup::vf84(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool GraphicsStructures::ObjectNodeEmitterGroup::vf88(void *)
+{
+    return 0;
+}

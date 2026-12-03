@@ -35,3 +35,9 @@ bool EclipsePrivate::CContentBank::Load()
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool EclipsePrivate::CContentBank::Precache(bool)
+{
+    return 0;
+}

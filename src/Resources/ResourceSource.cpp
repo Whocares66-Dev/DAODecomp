@@ -206,3 +206,9 @@ ECResMan::ResourceSource::~ResourceSource()
 }
 
 // FUNCTION: 0x004C68E0 std::list<ECBase::ECString>::push_back
+
+// the exe folds this trivial body with Stub::ReturnTrue_8 (0x00821560)
+bool ECResMan::ResourceSource::Decrypt(void *,unsigned int)
+{
+    return 1;
+}

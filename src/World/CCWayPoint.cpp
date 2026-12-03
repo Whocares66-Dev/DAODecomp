@@ -208,3 +208,15 @@ void CCWayPoint::ForScript_SetMapPinState(int enabled)
     mapNoteEnabled = enabled;
     UpdateMapNoteList();
 }
+
+// the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
+CCWayPoint * CCWayPoint::AsWayPoint()
+{
+    return this;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+int CCWayPoint::GetHealth()
+{
+    return 1;
+}

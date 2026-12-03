@@ -478,3 +478,15 @@ bool GameModeCutscene::RunsWorld()
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+void GameModeCutscene::vf7C()
+{}
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+void GameModeCutscene::vf84()
+{}
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+void GameModeCutscene::vf8C()
+{}

@@ -63,3 +63,11 @@ void *FocusCameraOnObject::Create()
 {
     return new FocusCameraOnObject();
 }
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void FocusCameraOnObject::vf1C()
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void FocusCameraOnObject::vf24()
+{}

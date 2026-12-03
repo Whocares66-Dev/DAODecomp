@@ -271,3 +271,9 @@ bool SlotItemLocation::vf1C()
 {
     return 1;
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue_8 (0x00821560)
+bool SlotItemLocation::CanAdd(CCItem *,ItemLocationKey const &)
+{
+    return 1;
+}

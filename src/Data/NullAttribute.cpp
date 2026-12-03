@@ -34,3 +34,27 @@ bool SmartData::NullAttribute::vf20()
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void SmartData::NullAttribute::AddMember(unsigned int,void *)
 {}
+
+// the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)
+double SmartData::NullAttribute::GetNumber()
+{
+    return 0.0f;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool SmartData::NullAttribute::HasMember(unsigned int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool SmartData::NullAttribute::SetFromAttribute(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero_4 (0x009BD510)
+unsigned int SmartData::NullAttribute::GetMemberId(void *)
+{
+    return 0;
+}

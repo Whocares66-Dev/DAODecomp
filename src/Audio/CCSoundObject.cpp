@@ -520,3 +520,9 @@ unsigned int CCSoundObject::SaveTemplate(void *schema)
     AddFieldInline(local, 0x4217, 5);
     return ((Gff4::RootedFile *)schema)->AddTemplate(&local);
 }
+
+// the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
+CCSoundObjectPannable * CCSoundObjectPannable::AsSoundObjectPannable()
+{
+    return this;
+}

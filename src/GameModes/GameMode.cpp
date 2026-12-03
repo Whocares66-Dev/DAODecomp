@@ -589,3 +589,9 @@ bool GameMode::TakesData()
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void GameMode::GetCameraPose(void *,void *)
 {}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool GameMode::SetLoadKind(unsigned short)
+{
+    return 0;
+}

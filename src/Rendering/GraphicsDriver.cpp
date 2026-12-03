@@ -53,3 +53,15 @@ bool Graphics::GraphicsDriver::ToggleFullscreen()
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
+Graphics::GraphicsDriver * Graphics::GraphicsDriver::GetWrappedDriver()
+{
+    return this;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+int Graphics::GraphicsDriver::GetMaxAnisotropy()
+{
+    return 1;
+}

@@ -116,3 +116,7 @@ void EC::WDObject::SetId(unsigned int id)
 {
     objectId = id;
 }
+
+// the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
+void EC::GameObjectProxy::vf1C()
+{}

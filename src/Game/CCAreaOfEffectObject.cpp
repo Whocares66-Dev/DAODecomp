@@ -887,3 +887,9 @@ void CCAreaOfEffectObject::SetLocation(CCArea *area, void *rawPosition, int flag
         AppendAreaEffectId(area->triggerAndAreaOfEffectIds, CGameObject_data.Get());
     ScanCreatures(0, 0);
 }
+
+// the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
+CCAreaOfEffectObject * CCAreaOfEffectObject::AsAreaOfEffectObject()
+{
+    return this;
+}

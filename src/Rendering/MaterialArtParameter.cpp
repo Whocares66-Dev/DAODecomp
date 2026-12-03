@@ -263,3 +263,9 @@ int Graphics::MaterialArtMatrix4x4f::GetType()
 {
     return 5;
 }
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+int Graphics::MaterialArtFloat::GetType()
+{
+    return 1;
+}

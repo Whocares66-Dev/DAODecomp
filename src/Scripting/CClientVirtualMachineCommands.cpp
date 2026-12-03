@@ -475,3 +475,9 @@ void CClientVirtualMachineCommands::DestroyGameDefinedStructure(int,void *)
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void CClientVirtualMachineCommands::ReportError(void *,int)
 {}
+
+// the exe folds this trivial body with Stub::ReturnZero_4 (0x009BD510)
+void * CClientVirtualMachineCommands::CreateGameDefinedStructure(int)
+{
+    return 0;
+}
