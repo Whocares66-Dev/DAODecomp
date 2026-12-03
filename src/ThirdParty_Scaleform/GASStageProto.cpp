@@ -2,7 +2,7 @@
 #include "gfx/GFxStage.h"
 #include "gfx/GFxSoundObject.h"
 
-extern const GASNameFunction DAT_00B52914[];
+extern const GASNameFunction g_gasStageFunctionTable[];
 
 // Same code as GASSelectionProto::GlobalCtor; the exe keeps one copy (0x009BE430).
 void GASStageProto::GlobalCtor(const GASFnCall &fn)
@@ -14,7 +14,7 @@ void GASStageProto::GlobalCtor(const GASFnCall &fn)
 GASStageProto::GASStageProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASStageObject>(sc, prototype, constructor)
 {
-    InitFunctionMembers(sc, DAT_00B52914, prototype);
+    InitFunctionMembers(sc, g_gasStageFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009BDFE0 GASPrototype<GASStageObject,GASEnvironment>::~GASPrototype
@@ -33,7 +33,7 @@ GASFunctionRef GASStageCtorFunction::Register(GASGlobalContext *pgc)
 
 // FUNCTION: 0x009A8280 GASPrototype<GASStageObject,GASEnvironment>::AddInterface
 
-const GASNameFunction DAT_00B52914[] = {{"addListener", &GASSoundProto::GetTransform},
-                                        {"removeListener", &GASSoundProto::GetTransform},
-                                        {"broadcastMessage", &GASSoundProto::GetTransform},
-                                        {0, 0}};
+const GASNameFunction g_gasStageFunctionTable[] = {{"addListener", &GASSoundProto::GetTransform},
+                                                   {"removeListener", &GASSoundProto::GetTransform},
+                                                   {"broadcastMessage", &GASSoundProto::GetTransform},
+                                                   {0, 0}};

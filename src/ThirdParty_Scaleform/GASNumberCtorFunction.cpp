@@ -7,7 +7,7 @@ struct NumberConstant
     GASNumber (*GetValue)();
 };
 
-extern const NumberConstant DAT_00B50E9C[];
+extern const NumberConstant g_gasNumberConstants[];
 
 // FUNCTION: 0x009B2D20
 void GASNumberCtorFunction::GlobalCtor(const GASFnCall &fn)
@@ -27,12 +27,12 @@ void GASNumberCtorFunction::GlobalCtor(const GASFnCall &fn)
 GASNumberCtorFunction::GASNumberCtorFunction(GASStringContext *context) : GASCFunctionObject(GlobalCtor)
 {
     GASObjectInterface *object = this;
-    for (int i = 0; DAT_00B50E9C[i].Name; ++i)
+    for (int i = 0; g_gasNumberConstants[i].Name; ++i)
     {
         const GASPropFlags flags(GASPropFlags::PropFlag_DontEnum | GASPropFlags::PropFlag_DontDelete |
                                  GASPropFlags::PropFlag_ReadOnly);
-        GASValue value(DAT_00B50E9C[i].GetValue());
-        object->SetMemberRaw(context, context->CreateConstString(DAT_00B50E9C[i].Name), value, flags);
+        GASValue value(g_gasNumberConstants[i].GetValue());
+        object->SetMemberRaw(context, context->CreateConstString(g_gasNumberConstants[i].Name), value, flags);
     }
 }
 
@@ -53,9 +53,9 @@ GASFunctionRef GASNumberCtorFunction::Register(GASGlobalContext *gc)
     return ctor;
 }
 
-const NumberConstant DAT_00B50E9C[] = {{"MAX_VALUE", &GASNumberUtil::MAX_VALUE},
-                                       {"MIN_VALUE", &GASNumberUtil::MIN_VALUE},
-                                       {"NaN", &GASNumberUtil::NaN},
-                                       {"NEGATIVE_INFINITY", &GASNumberUtil::NEGATIVE_INFINITY},
-                                       {"POSITIVE_INFINITY", &GASNumberUtil::POSITIVE_INFINITY},
-                                       {0, 0}};
+const NumberConstant g_gasNumberConstants[] = {{"MAX_VALUE", &GASNumberUtil::MAX_VALUE},
+                                               {"MIN_VALUE", &GASNumberUtil::MIN_VALUE},
+                                               {"NaN", &GASNumberUtil::NaN},
+                                               {"NEGATIVE_INFINITY", &GASNumberUtil::NEGATIVE_INFINITY},
+                                               {"POSITIVE_INFINITY", &GASNumberUtil::POSITIVE_INFINITY},
+                                               {0, 0}};

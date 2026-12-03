@@ -11,13 +11,13 @@ inline GPtr<GASObject> GASEnvironment::OperatorNew(const GASString &className, i
     return *OperatorNew(GetGC()->pGlobal, className, nargs, argsTopOff);
 }
 
-extern const GASNameFunction DAT_00B508E0[];
-extern const char DAT_00B50920[];
+extern const GASNameFunction g_gasStyleSheetFunctionTable[];
+extern const char g_gasStyleSheetWhiteSpace[];
 
 // FUNCTION: 0x009AC310
 void GASStyleSheetProto::clear(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, StyleSheet, DAT_00B50920);
+    CHECK_THIS_PTR(fn, StyleSheet, g_gasStyleSheetWhiteSpace);
     GASStyleSheetObject *object = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
     if (object)
         object->GetTextStyleManager()->ClearStyles();
@@ -26,7 +26,7 @@ void GASStyleSheetProto::clear(const GASFnCall &fn)
 // FUNCTION: 0x009AC350
 void GASStyleSheetProto::parseCSS(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, StyleSheet, DAT_00B50920);
+    CHECK_THIS_PTR(fn, StyleSheet, g_gasStyleSheetWhiteSpace);
     GASStyleSheetObject *object = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
     if (object)
     {
@@ -151,7 +151,7 @@ void GASStyleSheetProto::getStyle(const GASFnCall &fn)
 // FUNCTION: 0x009AD2E0
 void GASStyleSheetProto::load(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, StyleSheet, DAT_00B50920);
+    CHECK_THIS_PTR(fn, StyleSheet, g_gasStyleSheetWhiteSpace);
     GASStyleSheetObject *pthis = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
     if (!pthis)
         return;
@@ -379,7 +379,7 @@ void GFxCSSFileLoaderAndParserImpl::Init(GASEnvironment *penv, GASObject *ptarge
 GASStyleSheetProto::GASStyleSheetProto(GASStringContext *psc, GASObject *pprototype, const GASFunctionRef &constructor)
     : GASPrototype<GASStyleSheetObject>(psc, pprototype, constructor)
 {
-    InitFunctionMembers(psc, DAT_00B508E0, pprototype);
+    InitFunctionMembers(psc, g_gasStyleSheetFunctionTable, pprototype);
 }
 
 // FUNCTION: 0x009AC2F0 GFxTextParagraphFormat::IsLeftAlignment
@@ -389,7 +389,7 @@ GASStyleSheetProto::GASStyleSheetProto(GASStringContext *psc, GASObject *pprotot
 // FUNCTION: 0x009AD560
 void GASStyleSheetProto::setStyle(const GASFnCall &fn)
 {
-    CHECK_THIS_PTR(fn, StyleSheet, DAT_00B50920);
+    CHECK_THIS_PTR(fn, StyleSheet, g_gasStyleSheetWhiteSpace);
     GASStyleSheetObject *pthis = static_cast<GASStyleSheetObject *>(fn.ThisPtr);
     if (!pthis || fn.NArgs < 1)
         return;
@@ -421,13 +421,13 @@ void GASStyleSheetProto::setStyle(const GASFnCall &fn)
     }
 }
 
-const char DAT_00B50920[] = "StyleSheet";
+const char g_gasStyleSheetWhiteSpace[] = "StyleSheet";
 
-const GASNameFunction DAT_00B508E0[] = {{"clear", &GASStyleSheetProto::clear},
-                                        {"getStyle", &GASStyleSheetProto::getStyle},
-                                        {"getStyleNames", &GASStyleSheetProto::getStyleNames},
-                                        {"load", &GASStyleSheetProto::load},
-                                        {"parseCSS", &GASStyleSheetProto::parseCSS},
-                                        {"setStyle", &GASStyleSheetProto::setStyle},
-                                        {"transform", &GASStyleSheetProto::transform},
-                                        {0, 0}};
+const GASNameFunction g_gasStyleSheetFunctionTable[] = {{"clear", &GASStyleSheetProto::clear},
+                                                        {"getStyle", &GASStyleSheetProto::getStyle},
+                                                        {"getStyleNames", &GASStyleSheetProto::getStyleNames},
+                                                        {"load", &GASStyleSheetProto::load},
+                                                        {"parseCSS", &GASStyleSheetProto::parseCSS},
+                                                        {"setStyle", &GASStyleSheetProto::setStyle},
+                                                        {"transform", &GASStyleSheetProto::transform},
+                                                        {0, 0}};

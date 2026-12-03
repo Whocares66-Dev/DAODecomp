@@ -14,8 +14,6 @@
 #include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
 #include <math.h>
 
-extern char DAT_00C19848;
-
 struct KeyVtable
 {
     void *unk0;
@@ -274,8 +272,6 @@ int ScaleformObject::FUN_0097B2A0(float x, float y)
         return 1;
     return 0;
 }
-
-extern char DAT_00C19848;
 
 // Remembers the last point hit-tested and its result.
 // FUNCTION: 0x0097B2E0

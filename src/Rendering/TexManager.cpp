@@ -54,7 +54,6 @@ ECBase::ECString g_imageExtensionDds(L".dds");
 ECBase::ECString g_imageExtensionTga(L".tga");
 ECBase::ECString g_imageExtensionPng(L".png");
 ECBase::ECString g_imageExtensionJpg(L".jpg");
-extern const unsigned int DAT_00B2B3E0[50];
 extern const int DAT_00B2B4C0;
 
 namespace TexManager
@@ -574,44 +573,47 @@ namespace TexManager
 {
 unsigned int *__cdecl DDS::GetFormatInfo(const void *pixelFormat)
 {
+    static const unsigned int s_formatInfo[50] = {
+        0, 0x16, 4, 8, 8, 1, 0x18, 4, 0x10, 0x10, 2, 0x1A, 4, 0x10, 0x10, 9, 0x28, 4, 0x10, 0x10, 3, 3,   1, 4, 4,
+        4, 4,    1, 3, 4, 5, 4,    1, 4,    4,    6, 0x25, 1, 2,    2,    7, 0x21, 1, 8,    8,    8, 0xC, 1, 1, 1};
     if (IsDXT1(pixelFormat))
     {
-        return const_cast<unsigned int *>(DAT_00B2B3E0);
+        return const_cast<unsigned int *>(s_formatInfo);
     }
     if (IsDXT3(pixelFormat))
     {
-        return const_cast<unsigned int *>(DAT_00B2B3E0 + 5);
+        return const_cast<unsigned int *>(s_formatInfo + 5);
     }
     if (IsDXT5(pixelFormat))
     {
-        return const_cast<unsigned int *>(DAT_00B2B3E0 + 10);
+        return const_cast<unsigned int *>(s_formatInfo + 10);
     }
     if (IsATI2(pixelFormat))
     {
-        return const_cast<unsigned int *>(DAT_00B2B3E0 + 15);
+        return const_cast<unsigned int *>(s_formatInfo + 15);
     }
     if (IsA8R8G8B8(pixelFormat))
     {
-        return const_cast<unsigned int *>(DAT_00B2B3E0 + 20);
+        return const_cast<unsigned int *>(s_formatInfo + 20);
     }
     if (IsR8G8B8(pixelFormat))
     {
-        return const_cast<unsigned int *>(DAT_00B2B3E0 + 25);
+        return const_cast<unsigned int *>(s_formatInfo + 25);
     }
     if (IsX8R8G8B8(pixelFormat))
     {
-        return const_cast<unsigned int *>(DAT_00B2B3E0 + 30);
+        return const_cast<unsigned int *>(s_formatInfo + 30);
     }
     if (IsA4R4G4B4(pixelFormat))
     {
-        return const_cast<unsigned int *>(DAT_00B2B3E0 + 35);
+        return const_cast<unsigned int *>(s_formatInfo + 35);
     }
     if (IsFloatFourCC(pixelFormat))
     {
-        return const_cast<unsigned int *>(DAT_00B2B3E0 + 40);
+        return const_cast<unsigned int *>(s_formatInfo + 40);
     }
     unsigned int mask = IsL8(pixelFormat) ? 0xffffffffu : 0u;
-    return (unsigned int *)(mask & (unsigned int)(DAT_00B2B3E0 + 45));
+    return (unsigned int *)(mask & (unsigned int)(s_formatInfo + 45));
 }
 } // namespace TexManager
 
@@ -1416,7 +1418,3 @@ Graphics::TextureCubeMap *CreateCompressedCubeTextureFromDDS(const DDSFileHeader
     return 0;
 }
 } // namespace TexManager
-
-extern const unsigned int DAT_00B2B3E0[50] = {
-    0, 0x16, 4, 8, 8, 1, 0x18, 4, 0x10, 0x10, 2, 0x1A, 4, 0x10, 0x10, 9, 0x28, 4, 0x10, 0x10, 3, 3,   1, 4, 4,
-    4, 4,    1, 3, 4, 5, 4,    1, 4,    4,    6, 0x25, 1, 2,    2,    7, 0x21, 1, 8,    8,    8, 0xC, 1, 1, 1};

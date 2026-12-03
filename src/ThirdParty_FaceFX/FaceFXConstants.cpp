@@ -33,6 +33,6 @@ extern const FxCompiledNodeType DAT_00B57BF0[9] = {
 };
 
 // The compiled graph's operation identities (read by the node evaluation 0x00A19B60).
-extern const float DAT_00B57C5C[2] = {0.0f, 1.0f};
+extern const float g_fxUnitRange[2] = {0.0f, 1.0f};
 } // namespace Face
 } // namespace OC3Ent

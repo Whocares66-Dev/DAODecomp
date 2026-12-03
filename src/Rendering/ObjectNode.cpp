@@ -23,7 +23,7 @@ float __cdecl ReciprocalNR(float x);
 #include "Math/Matrix4x4f.h"
 #include "Math/Vector3f.h"
 
-extern const float DAT_00AF0DF8[16];
+extern const float g_zeroMatrix4x4[16];
 
 // The original object 0x004D3360..0x004D4210 (tools/tu_map.py;
 // dev/2026-11-24-tu-restore-2.md): Math::Matrix4x4f members with Gff4's two
@@ -401,12 +401,15 @@ int GraphicsStructures::ObjectNodeLight::vf10()
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void GraphicsStructures::ObjectNode::ClearAttachDependency()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void GraphicsStructures::ObjectNode::DeleteAttachDependency()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void GraphicsStructures::ObjectNodeLight::RefreshBrightness()
-{}
+{
+}

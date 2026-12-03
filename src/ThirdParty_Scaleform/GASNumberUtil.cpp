@@ -80,15 +80,15 @@ GASNumber GASNumberUtil::MAX_VALUE()
 // FUNCTION: 0x009B2A10
 bool GASNumberUtil::IsPOSITIVE_ZERO(GASNumber value)
 {
-    extern const UInt64 DAT_00B50E7C;
-    return memcmp(&value, &DAT_00B50E7C, sizeof(value)) == 0;
+    extern const UInt64 g_gasNumberNegZeroBits;
+    return memcmp(&value, &g_gasNumberNegZeroBits, sizeof(value)) == 0;
 }
 
 // FUNCTION: 0x009B2AB0
 bool GASNumberUtil::IsNEGATIVE_ZERO(GASNumber value)
 {
-    extern const UInt64 DAT_00B50E74;
-    return memcmp(&value, &DAT_00B50E74, sizeof(value)) == 0;
+    extern const UInt64 g_gasNumberPosInfBits;
+    return memcmp(&value, &g_gasNumberPosInfBits, sizeof(value)) == 0;
 }
 
 // FUNCTION: 0x009B2B50

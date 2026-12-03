@@ -750,7 +750,7 @@ void GFxTextLineBuffer::GlyphIterator::UpdateDesc()
 // FUNCTION: 0x009B06C0 GArrayDataBase<int>::InsertAt
 template void GArrayDataBase<int>::InsertAt(UPInt, const int &);
 
-extern GFxRandom::Generator DAT_00C3FBE4;
+extern GFxRandom::Generator g_gfxRandomGenerator;
 
 // FUNCTION: 0x009B0710
 GFxTextLineBuffer::Line *GFxTextLineBuffer::InsertNewLine(UInt lineIdxArg, UInt glyphCountArg,

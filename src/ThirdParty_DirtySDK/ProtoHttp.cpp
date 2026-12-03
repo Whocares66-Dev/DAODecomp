@@ -18,7 +18,7 @@ static const char s_requestNames[4][6] = {"HEAD", "GET", "POST", "PUT"};
 
 unsigned char *TagFieldReserve(unsigned int, unsigned int, unsigned int, unsigned int);
 
-extern const unsigned char DAT_00AE5B40[16];
+extern const unsigned char g_hexDigitChars[16];
 
 extern int g_tagFieldSeparatorEnabled;
 
@@ -36,7 +36,7 @@ int ds_snzprintf(char *, int, const char *, ...);
 }
 
 // The first 256 entries classify input bytes. The hex digits follow them.
-char DAT_00BF1EA8[272] = {
+char g_protoHttpRequestNames[272] = {
     48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48,
     48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 64, 65, 66, 67, 68, 69, 70, 71,
     72, 73, 48, 48, 48, 48, 48, 48, 48, 74, 75, 76, 77, 78, 79, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49,
@@ -696,12 +696,12 @@ int ProtoHttpUrlEncodeStrParm(char *dst, int size, const char *prefix, const cha
     while (*value && size > 2)
     {
         char raw = *value++;
-        if (DAT_00BF1EA8[(unsigned char)raw] == '0')
+        if (g_protoHttpRequestNames[(unsigned char)raw] == '0')
         {
             unsigned int ch = raw & 0xff;
             *dst++ = '%';
-            *dst++ = DAT_00BF1EA8[256 + (ch >> 4)];
-            *dst++ = DAT_00BF1EA8[256 + (ch & 0x0f)];
+            *dst++ = g_protoHttpRequestNames[256 + (ch >> 4)];
+            *dst++ = g_protoHttpRequestNames[256 + (ch & 0x0f)];
             size -= 3;
         }
         else
@@ -711,7 +711,7 @@ int ProtoHttpUrlEncodeStrParm(char *dst, int size, const char *prefix, const cha
         }
     }
 
-    while (*value && size > 0 && DAT_00BF1EA8[(unsigned char)*value] != '0')
+    while (*value && size > 0 && g_protoHttpRequestNames[(unsigned char)*value] != '0')
     {
         *dst++ = *value++;
         --size;

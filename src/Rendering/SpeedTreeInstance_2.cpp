@@ -12,11 +12,11 @@
 
 extern float g_treeLodDistances;
 
-extern float DAT_00bf73e4;
+extern float g_treeLodDistance1;
 
-extern float DAT_00bf73e8;
+extern float g_treeLodDistance2;
 
-extern float DAT_00bf73ec;
+extern float g_treeLodDistance3;
 
 namespace Math
 {
@@ -104,7 +104,6 @@ extern "C"
     int __cdecl rand();
 }
 
-
 // From
 // src/Rendering/0x0052E260_GraphicsStructures_SpeedTreeInstance_SetLodDistances.cpp
 // FUNCTION: 0x0052E260
@@ -129,9 +128,9 @@ void GraphicsStructures::SpeedTreeInstance::SetLodDistances()
         fVar1 = s_maxLodSize;
     }
     float t = (float)(((double)fVar1 - 2.0) / s_sizeRange);
-    float nearLerp = (DAT_00bf73e4 - g_treeLodDistances) * t + g_treeLodDistances;
+    float nearLerp = (g_treeLodDistance1 - g_treeLodDistances) * t + g_treeLodDistances;
     float nearD = nearLerp * s_nearDistanceScaleByDrawDistance[drawDistanceStep];
-    float farLerp = (DAT_00bf73ec - DAT_00bf73e8) * t + DAT_00bf73e8;
+    float farLerp = (g_treeLodDistance3 - g_treeLodDistance2) * t + g_treeLodDistance2;
     float farD = farLerp * s_farDistanceScaleByDrawDistance[drawDistanceStep];
     nearDistanceSquared = nearD * nearD;
     farDistanceSquared = farD * farD;

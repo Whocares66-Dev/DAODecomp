@@ -106,17 +106,8 @@ template <> void *ECBase::ECDynArray<OnlineRec24>::At(unsigned int index)
 // From src/Core/0x00478140_ECBase_ECDynArray_At.cpp
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-namespace ECBase
-{
-struct AddInItem
-{
-    int pad[0x74];
-};
-
-} // namespace ECBase
-
-// FUNCTION: 0x00478140 ECBase::ECDynArray<ECBase::AddInItem>::At
-template void *ECBase::ECDynArray<ECBase::AddInItem>::At(unsigned int n);
+// FUNCTION: 0x00478140 ECBase::ECDynArray<AddInItem>::At
+template void *ECBase::ECDynArray<AddInItem>::At(unsigned int n);
 
 // From src/Core/0x00478240_ECBase_ECDynArray_At.cpp
 extern "C" void __cdecl _invalid_parameter_noinfo();

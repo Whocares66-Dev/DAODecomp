@@ -11,11 +11,11 @@
 
 extern float g_treeLodDistances;
 
-extern float DAT_00bf73e4;
+extern float g_treeLodDistance1;
 
-extern float DAT_00bf73e8;
+extern float g_treeLodDistance2;
 
-extern float DAT_00bf73ec;
+extern float g_treeLodDistance3;
 
 namespace Math
 {

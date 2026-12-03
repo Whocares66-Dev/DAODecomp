@@ -4,7 +4,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxPathDataStorage.h"
 
-extern const unsigned char DAT_00B4CC8C[16];
+extern const unsigned char g_gfxEdgeTypeBits[16];
 
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GMemory.h"
@@ -413,7 +413,7 @@ template <class ContainerType> UInt GFxPathDataDecoder<ContainerType>::ReadRawEd
 {
     UByte *begin = out;
     *begin++ = Data->valueAt(pos);
-    UInt count = DAT_00B4CC8C[begin[-1] & 15];
+    UInt count = g_gfxEdgeTypeBits[begin[-1] & 15];
     UInt remaining = count;
     ++pos;
     ++out;
@@ -432,7 +432,7 @@ template <> UInt GFxPathDataDecoder<GPodVector<UByte> >::ReadRawEdge(UInt pos, U
 {
     unsigned char *begin = out;
     *begin++ = (*Data)[pos];
-    unsigned count = DAT_00B4CC8C[begin[-1] & 15];
+    unsigned count = g_gfxEdgeTypeBits[begin[-1] & 15];
     ++pos;
     ++out;
     for (unsigned i = 0; i < count; ++i)

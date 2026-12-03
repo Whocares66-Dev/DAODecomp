@@ -616,13 +616,13 @@ __declspec(noinline) void GraphicsStructures::Object::SetForceUpdate(bool force)
     forceUpdate = force;
 }
 
-unsigned char DAT_00bf7b74 = 1;
+unsigned char g_objectDefaultVisibleFlag = 1;
 
 // The setter IGraphicsInternal::SetFlag_BF7B74 calls.
 // FUNCTION: 0x00542970
 void __cdecl FUN_00542970(bool value)
 {
-    DAT_00bf7b74 = value;
+    g_objectDefaultVisibleFlag = value;
 }
 
 // From src/Rendering/0x00542980_GraphicsStructures_Object_MarkDirtyIfShown.cpp

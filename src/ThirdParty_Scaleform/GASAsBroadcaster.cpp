@@ -18,15 +18,16 @@ GASPrototype<GASAsBroadcaster> *Emit_GASAsBroadcaster(GASStringContext *psc, GAS
     return new GASPrototype<GASAsBroadcaster>(psc, pprototype);
 }
 
-extern const GASNameFunction DAT_00B4FF54[];
+extern const GASNameFunction g_gasAsBroadcasterFunctionTable[];
 
 // FUNCTION: 0x009A4170
 bool GASAsBroadcaster::InitializeProto(GASStringContext *psc, GASObjectInterface *pobj)
 {
     if (!pobj)
         return false;
-    for (int i = 0; DAT_00B4FF54[i].Name; i++)
-        pobj->SetConstMemberRaw(psc, DAT_00B4FF54[i].Name, GASValue(DAT_00B4FF54[i].Function),
+    for (int i = 0; g_gasAsBroadcasterFunctionTable[i].Name; i++)
+        pobj->SetConstMemberRaw(psc, g_gasAsBroadcasterFunctionTable[i].Name,
+                                GASValue(g_gasAsBroadcasterFunctionTable[i].Function),
                                 GASPropFlags(GASPropFlags::PropFlag_DontEnum));
     return true;
 }

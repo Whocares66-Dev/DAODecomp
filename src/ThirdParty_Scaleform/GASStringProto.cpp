@@ -5,7 +5,7 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GFxArray.h"
 
-extern const GASNameFunction DAT_00C1A8C0[];
+extern const GASNameFunction g_gasStringFunctionTable[];
 
 // FUNCTION: 0x009B42F0
 void GASStringProto::StringCharCodeAt(const GASFnCall &fn)
@@ -374,7 +374,7 @@ void GASStringProto::StringSplit(const GASFnCall &fn)
 GASStringProto::GASStringProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASStringObject>(sc, prototype, constructor)
 {
-    InitFunctionMembers(sc, DAT_00C1A8C0, prototype);
+    InitFunctionMembers(sc, g_gasStringFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009B4790
@@ -401,17 +401,17 @@ GASString GASStringProto::CreateStringFromCStr(GASStringContext *psc, const char
     return psc->GetBuiltin(GASBuiltin_empty_);
 }
 
-const GASNameFunction DAT_00C1A8C0[] = {{"charAt", &GASStringProto::StringCharAt},
-                                        {"charCodeAt", &GASStringProto::StringCharCodeAt},
-                                        {"concat", &GASStringProto::StringConcat},
-                                        {"indexOf", &GASStringProto::StringIndexOf},
-                                        {"lastIndexOf", &GASStringProto::StringLastIndexOf},
-                                        {"slice", &GASStringProto::StringSlice},
-                                        {"split", &GASStringProto::StringSplit},
-                                        {"substr", &GASStringProto::StringSubstr},
-                                        {"substring", &GASStringProto::StringSubstring},
-                                        {"toLowerCase", &GASStringProto::StringToLowerCase},
-                                        {"toString", &GASStringProto::StringToString},
-                                        {"toUpperCase", &GASStringProto::StringToUpperCase},
-                                        {"valueOf", &GASStringProto::StringToString},
-                                        {0, 0}};
+const GASNameFunction g_gasStringFunctionTable[] = {{"charAt", &GASStringProto::StringCharAt},
+                                                    {"charCodeAt", &GASStringProto::StringCharCodeAt},
+                                                    {"concat", &GASStringProto::StringConcat},
+                                                    {"indexOf", &GASStringProto::StringIndexOf},
+                                                    {"lastIndexOf", &GASStringProto::StringLastIndexOf},
+                                                    {"slice", &GASStringProto::StringSlice},
+                                                    {"split", &GASStringProto::StringSplit},
+                                                    {"substr", &GASStringProto::StringSubstr},
+                                                    {"substring", &GASStringProto::StringSubstring},
+                                                    {"toLowerCase", &GASStringProto::StringToLowerCase},
+                                                    {"toString", &GASStringProto::StringToString},
+                                                    {"toUpperCase", &GASStringProto::StringToUpperCase},
+                                                    {"valueOf", &GASStringProto::StringToString},
+                                                    {0, 0}};

@@ -4,8 +4,8 @@
 extern const unsigned char DAT_00AF0460;
 extern const unsigned char DAT_00AF0461;
 extern const unsigned char DAT_00AF0462;
-extern const unsigned char DAT_00B58CE4[8];
-extern const unsigned char DAT_00B58CEC[0x36];
+extern const unsigned char s_pngSignature[8];
+extern const unsigned char s_pngScreenshotTagChunk[0x36];
 
 // FUNCTION: 0x00720750
 ECFileAccess::PNGFileAccess::~PNGFileAccess()
@@ -120,7 +120,7 @@ void ECFileAccess::PNGFileAccess::WriteDescriptionAndEndChunks()
         buf[11] = 0x82;
         unsigned int distance = Tell();
         Seek(DAT_00AF0462, -12, -1);
-        Write(const_cast<unsigned char *>(DAT_00B58CEC), 0x36, 1);
+        Write(const_cast<unsigned char *>(s_pngScreenshotTagChunk), 0x36, 1);
         Write(buf, 0xc, 1);
         descriptionWritten = 1;
         Seek(DAT_00AF0460, (long)distance, 0);
@@ -137,7 +137,7 @@ void ECFileAccess::PNGFileAccess::ReadDescriptionChunk()
     unsigned int pos = Tell();
     Seek(DAT_00AF0460, 0, 0);
     Read(buf, 8, 1);
-    if (!memcmp(DAT_00B58CE4, buf, 8))
+    if (!memcmp(s_pngSignature, buf, 8))
     {
         unsigned char *data = (unsigned char *)::operator new(46);
         unsigned int n = Read(buf, 4, 2);
@@ -174,7 +174,7 @@ bool ECFileAccess::PNGFileAccess::FindTextChunk(const ECBase::ECString &keyword,
     unsigned int startPos = Tell();
     Seek(DAT_00AF0460, 0, 0);
     Read(chunk, 8, 1);
-    if (memcmp(DAT_00B58CE4, chunk, 8) == 0 && Read(chunk, 4, 2) > 0)
+    if (memcmp(s_pngSignature, chunk, 8) == 0 && Read(chunk, 4, 2) > 0)
     {
         unsigned char tag[4] = {'t', 'E', 'X', 't'};
         do
@@ -312,6 +312,9 @@ void ECFileAccess::PNGFileAccess::WriteTextChunk(const ECBase::ECString &key, co
     Seek(DAT_00AF0460, savedPosition, 0);
 }
 
-extern const unsigned char DAT_00B58CE4[8] = {0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
+extern const unsigned char s_pngSignature[8] = {0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
 
-extern const unsigned char DAT_00B58CEC[0x36] = {0x00, 0x00, 0x00, 0x2A, 0x62, 0x77, 0x44, 0x41, 0x44, 0x65, 0x73, 0x63, 0x72, 0x69, 0x70, 0x74, 0x69, 0x6F, 0x6E, 0x00, 0x44, 0x72, 0x61, 0x67, 0x6F, 0x6E, 0x20, 0x41, 0x67, 0x65, 0x3A, 0x20, 0x4F, 0x72, 0x69, 0x67, 0x69, 0x6E, 0x73, 0x20, 0x53, 0x63, 0x72, 0x65, 0x65, 0x6E, 0x73, 0x68, 0x6F, 0x74, 0x24, 0x2F, 0x10, 0xFB};
+extern const unsigned char s_pngScreenshotTagChunk[0x36] = {
+    0x00, 0x00, 0x00, 0x2A, 0x62, 0x77, 0x44, 0x41, 0x44, 0x65, 0x73, 0x63, 0x72, 0x69, 0x70, 0x74, 0x69, 0x6F,
+    0x6E, 0x00, 0x44, 0x72, 0x61, 0x67, 0x6F, 0x6E, 0x20, 0x41, 0x67, 0x65, 0x3A, 0x20, 0x4F, 0x72, 0x69, 0x67,
+    0x69, 0x6E, 0x73, 0x20, 0x53, 0x63, 0x72, 0x65, 0x65, 0x6E, 0x73, 0x68, 0x6F, 0x74, 0x24, 0x2F, 0x10, 0xFB};

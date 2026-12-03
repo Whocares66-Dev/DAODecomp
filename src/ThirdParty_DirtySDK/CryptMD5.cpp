@@ -6,7 +6,7 @@
 namespace DirtySDK
 {
 
-const char *DAT_00bf2078 = "0123456789abcdef";
+const char *g_cryptMd5HexDigits = "0123456789abcdef";
 
 // FUNCTION: 0x00450760
 static void CryptMD5ProcessBlock(CryptMD5 *ctx, const unsigned char *data)
@@ -214,8 +214,8 @@ void CryptMD5Final(CryptMD5 *ctx, void *output, int length)
         }
         if (length >= 33)
         {
-            *out++ = DAT_00bf2078[(val >> 4) & 15];
-            *out++ = DAT_00bf2078[val & 15];
+            *out++ = g_cryptMd5HexDigits[(val >> 4) & 15];
+            *out++ = g_cryptMd5HexDigits[val & 15];
         }
         else if (j < length)
         {

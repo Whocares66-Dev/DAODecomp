@@ -5019,7 +5019,7 @@ void GFxDisasm::LogDisasm(const unsigned char *instructionDataArg)
                                              {0x8C, "goto_frame_lbl", ARG_STR},
                                              {0x8D, "wait_for_fr_exp", ARG_HEX},
                                              {0x8E, "function2", ARG_FUNCTION2},
-                                             {0x8F, "try", ARG_NONE},
+                                             {0x8F, "try", ARG_HEX},
                                              {0x94, "with", ARG_U16},
                                              {0x96, "push_data", ARG_PUSH_DATA},
                                              {0x99, "goto", ARG_S16},

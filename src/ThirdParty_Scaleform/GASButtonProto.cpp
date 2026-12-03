@@ -2,13 +2,13 @@
 #include "gfx/GFxButton.h"
 #include "gfx/GASButtonCtorFunction.h"
 
-extern const GASNameFunction DAT_00B4DB6C[];
+extern const GASNameFunction g_gasButtonFunctionTable[];
 
 // FUNCTION: 0x009722C0
 GASButtonProto::GASButtonProto(GASStringContext *context, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASButtonObject>(context, prototype, constructor)
 {
-    InitFunctionMembers(context, DAT_00B4DB6C, prototype);
+    InitFunctionMembers(context, g_gasButtonFunctionTable, prototype);
     SetMemberRaw(context, context->GetBuiltin(GASBuiltin_useHandCursor), GASValue(true),
                  GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
 }
@@ -26,4 +26,4 @@ GASFunctionRef GASButtonCtorFunction::Register(GASGlobalContext *pgc)
     return ctor;
 }
 
-const GASNameFunction DAT_00B4DB6C[] = {{"getDepth", &GFxASCharacter::CharacterGetDepth}, {0, 0}};
+const GASNameFunction g_gasButtonFunctionTable[] = {{"getDepth", &GFxASCharacter::CharacterGetDepth}, {0, 0}};

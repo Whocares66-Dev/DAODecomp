@@ -394,7 +394,7 @@ int GUI::GUIStore::RegisterClass()
 #include "SmartData/TokenStringReplacer.h"
 #include "ECBase/ECDynArray.h"
 
-extern unsigned char DAT_00bf9b51;
+extern unsigned char g_tokenStringObserverFlag;
 
 typedef std::vector<SmartData::IAttribute *> AttributePointers;
 

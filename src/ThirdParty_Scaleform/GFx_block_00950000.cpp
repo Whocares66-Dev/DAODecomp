@@ -392,7 +392,7 @@ struct Color
     void FUN_00951620(BackgroundState *state);
 };
 
-extern const char DAT_00B4C714[];
+extern const char g_gfxCharsetTable[];
 void FUN_009105e0(BackgroundState *, const char *, unsigned, unsigned, unsigned);
 
 // Forwards a color to the target and logs the background color.
@@ -552,7 +552,7 @@ void Color::FUN_00951620(BackgroundState *state)
     if (!target)
         target = &state->embedded;
     target->FUN_00916630(&red);
-    FUN_009105e0((BackgroundState *)((char *)state + 0x1c), DAT_00B4C714, blue, green, red);
+    FUN_009105e0((BackgroundState *)((char *)state + 0x1c), g_gfxCharsetTable, blue, green, red);
 }
 
 // From src/ThirdParty_Scaleform/0x009520E0_FUN_009520E0.cpp
@@ -577,4 +577,4 @@ int HHolder::FindIndex(HKey *const *k, int idx) const
     return -1;
 }
 
-const char DAT_00B4C714[] = "  SetBackgroundColor: (%d %d %d)\n";
+const char g_gfxCharsetTable[] = "  SetBackgroundColor: (%d %d %d)\n";

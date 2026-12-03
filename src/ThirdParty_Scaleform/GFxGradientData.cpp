@@ -8,7 +8,7 @@
 
 #include "GFxGradientImageResourceCreator.h"
 
-GFxGradientImageResourceCreator DAT_00C1B7AC; // the gradient images' creator
+GFxGradientImageResourceCreator g_gfxGradientImageResourceCreator; // the gradient images' creator
 
 // FUNCTION: 0x009CE240
 GFxGradientData::~GFxGradientData()
@@ -33,7 +33,8 @@ GFxGradientData::GFxGradientData(GFxFillType type, UInt16 recordCount, bool line
 // FUNCTION: 0x009CE290
 GFxResourceData GFxGradientData::CreateGradientResourceData()
 {
-    return GFxResourceData(reinterpret_cast<GFxResourceData::DataInterface *>(&DAT_00C1B7AC), this);
+    return GFxResourceData(reinterpret_cast<GFxResourceData::DataInterface *>(&g_gfxGradientImageResourceCreator),
+                           this);
 }
 
 // From src/ThirdParty_Scaleform/0x009D0190_FUN_009D0190.cpp

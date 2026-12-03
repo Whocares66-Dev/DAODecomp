@@ -6,8 +6,9 @@
 #include <string.h>
 #include "GRefCountBaseImpl.h" // verified class header (tools/adopt.py)
 #include <math.h>
+#include "GFxImageFileKeyInterface.h"
 
-extern char DAT_00C19848;
+static GFxImageFileKeyInterface s_imageFileKeyInterface;
 struct KeyVtable
 {
     void *unk0;
@@ -89,11 +90,9 @@ GFxResourceData *FUN_0097AEE0(GFxResourceData *out, int a, int b, int c)
     }
     else
         p = 0;
-    GFxResourceData::DataInterface *iface = (GFxResourceData::DataInterface *)&DAT_00C19848;
+    GFxResourceData::DataInterface *iface = (GFxResourceData::DataInterface *)&s_imageFileKeyInterface;
     out->GFxResourceData::GFxResourceData(iface, p);
     if (p)
         p->Release();
     return out;
 }
-
-char DAT_00C19848 = 4;

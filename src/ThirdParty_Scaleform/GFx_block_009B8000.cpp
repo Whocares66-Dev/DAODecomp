@@ -93,7 +93,7 @@ template <class T, class E> class GASPrototype
     int pad[3];
 };
 class GASEnvironment;
-extern int DAT_00B51E20;
+extern int g_gasSoundFunctionTable;
 class GASSoundProto : public GASPrototype<class GASSoundObject, GASEnvironment>
 {
   public:

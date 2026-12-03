@@ -11,7 +11,7 @@
 namespace DirtySDK
 {
 
-extern const int DAT_00ae6858[2][12];
+extern const int g_daysInMonthTable[2][12];
 } // namespace DirtySDK
 
 namespace DirtySDK

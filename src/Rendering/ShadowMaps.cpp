@@ -50,7 +50,7 @@ namespace ShadowMaps
 unsigned int s_flags;
 int s_nearPartitionIndex = -1;
 int s_farPartitionIndex = -1;
-int s_currentPartitionIndex = -1;
+__declspec(align(16)) int s_currentPartitionIndex = -1;
 unsigned int s_frameStamp;
 int s_partitionCount;
 int s_activePartitionCount;
@@ -61,7 +61,7 @@ int s_mapFormatCopy = 9;
 unsigned int s_partitionMask;
 float s_cameraNear = 0.01f;
 float s_cameraFar = 10000.0f;
-float s_unusedArgument = 1.0f;
+__declspec(align(16)) float s_unusedArgument = 1.0f;
 float s_farReachSquared = 900.0f;
 extern float s_overrideReach;
 float s_reachWhenOverridden = 15.0f;
@@ -397,8 +397,8 @@ void UpdateSplits(void *camera)
     s_partitions[1].BeginFrame(camera);
 }
 
-float DAT_00bf20f4;
-float DAT_00bf20f8 = -1.0f;
+float s_speedTreeLightDirY;
+float s_speedTreeLightDirZ = -1.0f;
 
 // FUNCTION: 0x00453900
 void __cdecl Update(Graphics::ISceneInstance *scene, ICameraInternal *camera)
@@ -447,8 +447,8 @@ void __cdecl Update(Graphics::ISceneInstance *scene, ICameraInternal *camera)
         if (s_speedTreeLightSwitch > zero)
         {
             direction.x = s_speedTreeLightDirection;
-            direction.y = DAT_00bf20f4;
-            direction.z = DAT_00bf20f8;
+            direction.y = s_speedTreeLightDirY;
+            direction.z = s_speedTreeLightDirZ;
             direction.w = 0.0f;
             __declspec(align(16)) Math::VectorUA4f speedTreeDirection(-direction.x, -direction.y, -direction.z, 1.0f);
             SpeedTree::SetLightDirection(&speedTreeDirection.x);

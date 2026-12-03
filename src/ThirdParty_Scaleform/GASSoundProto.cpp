@@ -6,7 +6,7 @@ void EmptyNativeConstructor(const GASFnCall &fn);
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
-extern const GASNameFunction DAT_00B51E20[];
+extern const GASNameFunction g_gasSoundFunctionTable[];
 
 // FUNCTION: 0x009B99D0
 void GASSoundProto::GetBytesLoaded(const GASFnCall &fn)
@@ -23,7 +23,7 @@ void GASSoundProto::GetBytesLoaded(const GASFnCall &fn)
 GASSoundProto::GASSoundProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASSoundObject>(sc, prototype, constructor)
 {
-    InitFunctionMembers(sc, DAT_00B51E20, prototype);
+    InitFunctionMembers(sc, g_gasSoundFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009BE240
@@ -34,16 +34,16 @@ void GASSoundProto::GetTransform(const GASFnCall &fn)
     result->T.Type = GASValue::UNDEFINED;
 }
 
-const GASNameFunction DAT_00B51E20[] = {{"attachSound", &EmptyNativeConstructor},
-                                        {"getBytesLoaded", &GASSoundProto::GetBytesLoaded},
-                                        {"getBytesTotal", &GASSoundProto::GetBytesLoaded},
-                                        {"getPan", &GASSoundProto::GetBytesLoaded},
-                                        {"getTransform", &GASSoundProto::GetTransform},
-                                        {"getVolume", &GASSoundProto::GetBytesLoaded},
-                                        {"loadSound", &EmptyNativeConstructor},
-                                        {"setPan", &EmptyNativeConstructor},
-                                        {"setTransform", &EmptyNativeConstructor},
-                                        {"setVolume", &EmptyNativeConstructor},
-                                        {"start", &EmptyNativeConstructor},
-                                        {"stop", &EmptyNativeConstructor},
-                                        {0, 0}};
+const GASNameFunction g_gasSoundFunctionTable[] = {{"attachSound", &EmptyNativeConstructor},
+                                                   {"getBytesLoaded", &GASSoundProto::GetBytesLoaded},
+                                                   {"getBytesTotal", &GASSoundProto::GetBytesLoaded},
+                                                   {"getPan", &GASSoundProto::GetBytesLoaded},
+                                                   {"getTransform", &GASSoundProto::GetTransform},
+                                                   {"getVolume", &GASSoundProto::GetBytesLoaded},
+                                                   {"loadSound", &EmptyNativeConstructor},
+                                                   {"setPan", &EmptyNativeConstructor},
+                                                   {"setTransform", &EmptyNativeConstructor},
+                                                   {"setVolume", &EmptyNativeConstructor},
+                                                   {"start", &EmptyNativeConstructor},
+                                                   {"stop", &EmptyNativeConstructor},
+                                                   {0, 0}};

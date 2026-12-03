@@ -30,15 +30,15 @@ NetConnIdleHook g_netConnIdleHooks[32];
 
 } // namespace DirtySDK
 
-unsigned char DAT_00c1dbb8[16];
+unsigned char g_netConnMacAddr[16];
 
-char DAT_00c1dbd0[14];
+char g_netConnVersionStr[14];
 
 namespace DirtySDK
 {
-unsigned DAT_00C1DBC8;
+unsigned g_netConnStatusFlags;
 
-unsigned char DAT_00C1DBCC;
+unsigned char g_netConnStateByte;
 
 // FUNCTION: 0x00444CC0
 int NetConnGetMacAddressNetbios(unsigned char *buffer)
@@ -159,18 +159,18 @@ int NetConnShutdown(unsigned int shutdownFlags)
 // FUNCTION: 0x00447F60
 char *NetConnGetMacAddressString()
 {
-    if (!DAT_00c1dbd0[0] && NetConnStatus('macx', 0, DAT_00c1dbb8, 16) > 0)
+    if (!g_netConnVersionStr[0] && NetConnStatus('macx', 0, g_netConnMacAddr, 16) > 0)
     {
-        DAT_00c1dbd0[0] = '$';
+        g_netConnVersionStr[0] = '$';
         for (int i = 0; i < 6; ++i)
         {
-            DAT_00c1dbd0[2 * i + 1] = "0123456789abcdefrecvthread"[DAT_00c1dbb8[i] >> 4];
-            DAT_00c1dbd0[2 * i + 2] = "0123456789abcdefrecvthread"[DAT_00c1dbb8[i] & 15];
+            g_netConnVersionStr[2 * i + 1] = "0123456789abcdefrecvthread"[g_netConnMacAddr[i] >> 4];
+            g_netConnVersionStr[2 * i + 2] = "0123456789abcdefrecvthread"[g_netConnMacAddr[i] & 15];
         }
 
-        DAT_00c1dbd0[13] = 0;
+        g_netConnVersionStr[13] = 0;
     }
-    return DAT_00c1dbd0;
+    return g_netConnVersionStr;
 }
 
 // FUNCTION: 0x00448090
@@ -213,14 +213,14 @@ void NetConnIdle()
     if (NetConnStatus('open', 0, 0, 0))
     {
         unsigned tick = NetTick();
-        if (!DAT_00C1DBCC)
+        if (!g_netConnStateByte)
         {
-            DAT_00C1DBC8 = NetTick() - 5;
-            DAT_00C1DBCC = 1;
+            g_netConnStatusFlags = NetTick() - 5;
+            g_netConnStateByte = 1;
         }
-        if ((int)(NetTick() - DAT_00C1DBC8) >= 5)
+        if ((int)(NetTick() - g_netConnStatusFlags) >= 5)
         {
-            DAT_00C1DBC8 = tick;
+            g_netConnStatusFlags = tick;
             for (NetConnIdleHook *hook = g_netConnIdleHooks; (int)hook < (int)(g_netConnIdleHooks + 32); ++hook)
             {
                 if (hook->proc)

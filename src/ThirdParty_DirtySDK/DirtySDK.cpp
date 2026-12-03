@@ -11,16 +11,17 @@
 namespace DirtySDK
 {
 
-extern const int DAT_00ae6858[2][12];
+extern const int g_daysInMonthTable[2][12];
 } // namespace DirtySDK
 
 namespace DirtySDK
 {
 int DirtyMemGroupQuery();
 
-const char *DAT_00BF1FE4[8] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", 0};
+const char *g_dirtySdkDayNames[8] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", 0};
 
-const char *DAT_00BF2004[13] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", 0};
+const char *g_dirtySdkMonthNames[13] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul",
+                                        "Aug", "Sep", "Oct", "Nov", "Dec", 0};
 
 // FUNCTION: 0x0044B820
 int ds_snzprintf(char *buffer, int count, const char *format, ...)
@@ -186,7 +187,7 @@ tm *ds_secstotime(tm *out, unsigned secs)
         year = next;
     }
     out->tm_year = year - 1900;
-    const int *month = DAT_00ae6858[yearDays & 1];
+    const int *month = g_daysInMonthTable[yearDays & 1];
     out->tm_yday = days;
     out->tm_mon = 0;
     int monthDays = *month;
@@ -234,9 +235,9 @@ unsigned int ds_strtotime(const char *p)
     while (*p && *p <= ' ')
         ++p;
     int i;
-    for (i = 0; DAT_00BF1FE4[i]; ++i)
+    for (i = 0; g_dirtySdkDayNames[i]; ++i)
     {
-        const char *s = DAT_00BF1FE4[i];
+        const char *s = g_dirtySdkDayNames[i];
         if (p[0] == s[0] && p[1] == s[1] && p[2] == s[2])
         {
             t.tm_wday = i;
@@ -250,8 +251,8 @@ unsigned int ds_strtotime(const char *p)
     if (*p < '0' || *p > '9')
     {
         i = 0;
-        const char *s = DAT_00BF2004[0];
-        if (DAT_00BF2004[0])
+        const char *s = g_dirtySdkMonthNames[0];
+        if (g_dirtySdkMonthNames[0])
             do
             {
                 if (p[0] == s[0] && p[1] == s[1] && p[2] == s[2])
@@ -269,7 +270,7 @@ unsigned int ds_strtotime(const char *p)
                         t.tm_mday = n;
                     break;
                 }
-            } while ((s = DAT_00BF2004[++i]) != 0);
+            } while ((s = g_dirtySdkMonthNames[++i]) != 0);
     }
     if (t.tm_mon < 0 && *p >= '0' && *p <= '9' && (p[1] > '@' || p[2] > '@' || p[3] > '@'))
     {
@@ -283,8 +284,8 @@ unsigned int ds_strtotime(const char *p)
         while (*p < '@')
             ++p;
         i = 0;
-        const char *s = DAT_00BF2004[0];
-        if (DAT_00BF2004[0])
+        const char *s = g_dirtySdkMonthNames[0];
+        if (g_dirtySdkMonthNames[0])
             do
             {
                 if (p[0] == s[0] && p[1] == s[1] && p[2] == s[2])
@@ -294,7 +295,7 @@ unsigned int ds_strtotime(const char *p)
                         ++p;
                     break;
                 }
-            } while ((s = DAT_00BF2004[++i]) != 0);
+            } while ((s = g_dirtySdkMonthNames[++i]) != 0);
     }
     if (*p >= '0' && *p <= '9' && t.tm_mon < 0)
     {

@@ -4,8 +4,8 @@
 #include "gfx/GFxLog.h"
 #include "gfx/GContainers.h"
 
-extern const GASNameFunction DAT_00B518D0[];
-extern const GASNameNumber DAT_00B518A0[];
+extern const GASNameFunction g_gasArrayFunctionTable[];
+extern const GASNameNumber g_gasArraySortFlags[];
 
 static __forceinline GPtr<GASArrayObject> NewArray(GASEnvironment *env, const GASString &name)
 {
@@ -509,7 +509,7 @@ void GASArrayProto::GlobalCtor(const GASFnCall &fn)
 GASArrayProto::GASArrayProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASArrayObject>(psc, prototype, constructor)
 {
-    InitFunctionMembers(psc, DAT_00B518D0, prototype);
+    InitFunctionMembers(psc, g_gasArrayFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009C3800 GASPrototype<GASArrayObject,GASEnvironment>::SetConstructor
@@ -518,8 +518,8 @@ template bool GASPrototype<GASArrayObject, GASEnvironment>::SetConstructor(GASSt
 // FUNCTION: 0x009B8E70
 GASArrayCtorFunction::GASArrayCtorFunction(GASStringContext *psc) : GASCFunctionObject(GlobalCtor)
 {
-    for (int i = 0; DAT_00B518A0[i].Name; i++)
-        SetConstMemberRaw(psc, DAT_00B518A0[i].Name, GASValue(DAT_00B518A0[i].Number),
+    for (int i = 0; g_gasArraySortFlags[i].Name; i++)
+        SetConstMemberRaw(psc, g_gasArraySortFlags[i].Name, GASValue(g_gasArraySortFlags[i].Number),
                           GASPropFlags::PropFlag_DontDelete | GASPropFlags::PropFlag_DontEnum);
 }
 
@@ -550,13 +550,14 @@ GASFunctionRef GASArrayCtorFunction::Register(GASGlobalContext *pgc)
 template void GTL::garray_base<GASArraySortFunctor, GTL::garray<GASArraySortFunctor> >::operator=(
     const GTL::garray_base<GASArraySortFunctor, GTL::garray<GASArraySortFunctor> > &);
 
-const GASNameFunction DAT_00B518D0[] = {{"concat", &GASArrayProto::concat},     {"join", &GASArrayProto::join},
-                                        {"pop", &GASArrayProto::pop},           {"push", &GASArrayProto::push},
-                                        {"reverse", &GASArrayProto::reverse},   {"shift", &GASArrayProto::shift},
-                                        {"slice", &GASArrayProto::slice},       {"sort", &GASArrayProto::sort},
-                                        {"sortOn", &GASArrayProto::sortOn},     {"splice", &GASArrayProto::splice},
-                                        {"toString", &GASArrayProto::toString}, {"unshift", &GASArrayProto::unshift},
-                                        {"valueOf", &GASArrayProto::valueOf},   {0, 0}};
+const GASNameFunction g_gasArrayFunctionTable[] = {
+    {"concat", &GASArrayProto::concat},     {"join", &GASArrayProto::join},
+    {"pop", &GASArrayProto::pop},           {"push", &GASArrayProto::push},
+    {"reverse", &GASArrayProto::reverse},   {"shift", &GASArrayProto::shift},
+    {"slice", &GASArrayProto::slice},       {"sort", &GASArrayProto::sort},
+    {"sortOn", &GASArrayProto::sortOn},     {"splice", &GASArrayProto::splice},
+    {"toString", &GASArrayProto::toString}, {"unshift", &GASArrayProto::unshift},
+    {"valueOf", &GASArrayProto::valueOf},   {0, 0}};
 
-const GASNameNumber DAT_00B518A0[] = {{"CASEINSENSITIVE", 1},    {"DESCENDING", 2}, {"NUMERIC", 16},
-                                      {"RETURNINDEXEDARRAY", 8}, {"UNIQUESORT", 4}, {0, 0}};
+const GASNameNumber g_gasArraySortFlags[] = {{"CASEINSENSITIVE", 1},    {"DESCENDING", 2}, {"NUMERIC", 16},
+                                             {"RETURNINDEXEDARRAY", 8}, {"UNIQUESORT", 4}, {0, 0}};

@@ -21,7 +21,7 @@ typedef ScriptVariableNames NameTable;
 
 typedef NameTable::Entry NameEntry;
 
-extern unsigned char DAT_00C2C108;
+extern unsigned char g_scriptVarNamePoolInit;
 
 __forceinline unsigned StringCRC(ECBase::ECString *str, int n)
 {
@@ -42,7 +42,7 @@ bool ScriptVariableKey::NameEquals_wstring(ECBase::ECString *other)
 __declspec(noinline) void __fastcall Init(ScriptVariableKey *key, void *, void *table, wchar_t *name, int mode)
 {
     int length = wcslen(name);
-    if (!DAT_00C2C108)
+    if (!g_scriptVarNamePoolInit)
         ScriptVariableNames::RegisterWellKnown();
 
     if (!*name)

@@ -5,7 +5,7 @@
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
 
-extern const GASNameFunction DAT_00B520AC[];
+extern const GASNameFunction g_gasColorFunctionTable[];
 
 // FUNCTION: 0x009B9E50 GASColorObject::SetTarget
 void GASColorObject::SetTarget(GFxASCharacter *target)
@@ -144,7 +144,7 @@ void GASColorProto::getRGB(const GASFnCall &fn)
 GASColorProto::GASColorProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASColorObject>(sc, prototype, constructor)
 {
-    InitFunctionMembers(sc, DAT_00B520AC, prototype);
+    InitFunctionMembers(sc, g_gasColorFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009BA730
@@ -192,8 +192,8 @@ GASFunctionRef GASColorCtorFunction::Register(GASGlobalContext *gc)
 // FUNCTION: 0x009BA8F0 GASPrototype<GASColorObject,GASEnvironment>::DoesImplement
 template bool GASPrototype<GASColorObject, GASEnvironment>::DoesImplement(GASEnvironment *, const GASObject *) const;
 
-const GASNameFunction DAT_00B520AC[] = {{"setTransform", &GASColorProto::setTransform},
-                                        {"getTransform", &GASColorProto::getTransform},
-                                        {"setRGB", &GASColorProto::setRGB},
-                                        {"getRGB", &GASColorProto::getRGB},
-                                        {0, 0}};
+const GASNameFunction g_gasColorFunctionTable[] = {{"setTransform", &GASColorProto::setTransform},
+                                                   {"getTransform", &GASColorProto::getTransform},
+                                                   {"setRGB", &GASColorProto::setRGB},
+                                                   {"getRGB", &GASColorProto::getRGB},
+                                                   {0, 0}};

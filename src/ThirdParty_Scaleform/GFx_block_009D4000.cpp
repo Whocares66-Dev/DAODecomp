@@ -1,4 +1,4 @@
-extern const unsigned char DAT_00B55070[16];
+extern const unsigned char g_gfxFontStyleMap[16];
 struct Matrix
 {
     float a, b, c, d, e, f;
@@ -29,7 +29,7 @@ static struct
         int c3 = *x < x0;
         int c4 = *y < y0;
         unsigned i = (((c4 * 2 | c3) * 2 | c2) * 2 | c1);
-        Matrix *m = (Matrix *)((char *)this + (DAT_00B55070[i] + 6) * 24);
+        Matrix *m = (Matrix *)((char *)this + (g_gfxFontStyleMap[i] + 6) * 24);
         apply(m, x, y);
         apply(&last, x, y);
     }

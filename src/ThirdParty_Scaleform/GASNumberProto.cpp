@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxNumber.h"
 
-extern const GASNameFunction DAT_00B50E84[];
+extern const GASNameFunction g_gasNumberFunctionTable[];
 
 // FUNCTION: 0x009B3010
 void GASNumberProto::NumberToString(const GASFnCall &fn)
@@ -30,10 +30,10 @@ void GAS_NumberValueOf(const GASFnCall &fn)
 GASNumberProto::GASNumberProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASNumberObject>(psc, prototype, constructor)
 {
-    InitFunctionMembers(psc, DAT_00B50E84, prototype);
+    InitFunctionMembers(psc, g_gasNumberFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009B35B0 GASPrototype<GASNumberObject,GASEnvironment>::DoesImplement
 
-const GASNameFunction DAT_00B50E84[] = {
+const GASNameFunction g_gasNumberFunctionTable[] = {
     {"toString", &GASNumberProto::NumberToString}, {"valueOf", &GAS_NumberValueOf}, {0, 0}};

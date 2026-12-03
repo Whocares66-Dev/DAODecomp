@@ -4,16 +4,16 @@
 
 namespace DirtySDK
 {
-extern const unsigned char DAT_00AE5C50[256];
+extern const unsigned char g_tagFieldCharClassTable[256];
 
 int g_tagFieldSeparatorEnabled = 1;
 
-extern const unsigned char DAT_00AE5B50[256];
+extern const unsigned char g_tagFieldDecodeTable[256];
 
-extern const unsigned char DAT_00AE5B40[16];
-extern const unsigned char DAT_00AE5A40[256];
+extern const unsigned char g_hexDigitChars[16];
+extern const unsigned char g_tagFieldEncodeTable[256];
 
-extern const unsigned char DAT_00AE5B40[16];
+extern const unsigned char g_hexDigitChars[16];
 
 char g_tagFieldSeparator = '\n';
 
@@ -49,7 +49,7 @@ __forceinline int DecodeBuffer(unsigned char *value, unsigned char *dest, int ma
             }
             else if (ch == '%' && value[1] >= 0x20 && value[2] >= 0x20)
             {
-                *dest = (DAT_00AE5B50[value[1]] << 4) | DAT_00AE5B50[value[2]];
+                *dest = (g_tagFieldDecodeTable[value[1]] << 4) | g_tagFieldDecodeTable[value[2]];
                 value += 3;
                 ++dest;
             }
@@ -127,7 +127,7 @@ unsigned char *TagFieldReserve(unsigned char *record, int size, const unsigned c
         if (start != record && start[-1] > ' ')
             continue;
         const unsigned char *q = name;
-        while (DAT_00AE5C50[*start] == DAT_00AE5C50[*q])
+        while (g_tagFieldCharClassTable[*start] == g_tagFieldCharClassTable[*q])
         {
             ++start;
             ++q;
@@ -197,7 +197,7 @@ unsigned char *TagFieldFind(unsigned char *record, unsigned char *nameArg)
     {
         if (!*record)
             return 0;
-        diff |= DAT_00AE5C50[*p++] ^ DAT_00AE5C50[*record++];
+        diff |= g_tagFieldCharClassTable[*p++] ^ g_tagFieldCharClassTable[*record++];
     } while (*p);
     int len = p - name;
     if (!diff && *record == '=')
@@ -215,12 +215,12 @@ unsigned char *TagFieldFind(unsigned char *record, unsigned char *nameArg)
                 unsigned char *q = start;
                 if (start[-1] <= ' ')
                 {
-                    if (DAT_00AE5C50[*q] == DAT_00AE5C50[name[q - start]])
+                    if (g_tagFieldCharClassTable[*q] == g_tagFieldCharClassTable[name[q - start]])
                     {
                         do
                         {
                             ++q;
-                        } while (DAT_00AE5C50[*q] == DAT_00AE5C50[name[q - start]]);
+                        } while (g_tagFieldCharClassTable[*q] == g_tagFieldCharClassTable[name[q - start]]);
                     }
                     if (q == record)
                         return record + 1;
@@ -338,11 +338,11 @@ int TagFieldGetNumber(const char *value, int fallback)
         value++;
     }
     int number = 0;
-    unsigned int digit = DAT_00AE5B50[*value];
+    unsigned int digit = g_tagFieldDecodeTable[*value];
     while (digit < base)
     {
         number = number * base + digit;
-        digit = DAT_00AE5B50[*++value];
+        digit = g_tagFieldDecodeTable[*++value];
     }
     return number * sign;
 }
@@ -422,8 +422,8 @@ int TagFieldSetBinary(char *tag, int ignored, const char *separator, const unsig
     *out++ = '$';
     while (count > 0)
     {
-        *out++ = DAT_00AE5B40[*(unsigned char *)savedBytes >> 4];
-        *out++ = DAT_00AE5B40[*(unsigned char *)savedBytes & 0xf];
+        *out++ = g_hexDigitChars[*(unsigned char *)savedBytes >> 4];
+        *out++ = g_hexDigitChars[*(unsigned char *)savedBytes & 0xf];
         ++savedBytes;
         --count;
     }
@@ -525,13 +525,13 @@ int TagFieldSetString(char *record, int size, const char *name, const char *text
     }
     while (*value && left > 0)
     {
-        if (DAT_00AE5A40[*value] & 1)
+        if (g_tagFieldEncodeTable[*value] & 1)
         {
             if (left >= 3)
             {
                 *out++ = '%';
-                *out++ = DAT_00AE5B40[*value >> 4];
-                *out++ = DAT_00AE5B40[*value & 15];
+                *out++ = g_hexDigitChars[*value >> 4];
+                *out++ = g_hexDigitChars[*value & 15];
             }
             left -= 3;
         }

@@ -3,77 +3,77 @@
 
 // The active allocator, debug allocator and block allocator, with the
 // defaults used when none is installed.
-GDebugAllocator DAT_00BF0DE8;
-GStandardAllocator DAT_00C1D430;
-GStandardBlockAllocator DAT_00C1D3E8;
-GAllocator *DAT_00BF0DDC = &DAT_00C1D430;
-GDebugAllocator *DAT_00BF0DE0 = &DAT_00BF0DE8;
-GAllocator *DAT_00BF0DE4 = &DAT_00C1D3E8;
+GDebugAllocator GDefaultDebugAllocatorInstance;
+extern GStandardAllocator GDefaultAllocatorInstance;
+GStandardBlockAllocator GDefaultBlockAllocatorInstance;
+GAllocator *g_pGMemoryAllocator = &GDefaultAllocatorInstance;
+GDebugAllocator *g_pGMemoryDebugAllocator = &GDefaultDebugAllocatorInstance;
+GAllocator *g_pGMemoryBlockAllocator = &GDefaultBlockAllocatorInstance;
 
 // Installs the allocator; a null allocator restores the default one.
 // FUNCTION: 0x004191A0
 void GSTDCALL GMemory::SetAllocator(GAllocator *pallocator)
 {
-    DAT_00BF0DDC = pallocator;
+    g_pGMemoryAllocator = pallocator;
     if (pallocator == 0)
-        DAT_00BF0DDC = &DAT_00C1D430;
+        g_pGMemoryAllocator = &GDefaultAllocatorInstance;
 }
 
 // FUNCTION: 0x004191C0
 GAllocator *GSTDCALL GMemory::GetAllocator()
 {
-    return DAT_00BF0DDC;
+    return g_pGMemoryAllocator;
 }
 
 // FUNCTION: 0x004191D0
 void GSTDCALL GMemory::SetDebugAllocator(GDebugAllocator *pallocator)
 {
-    DAT_00BF0DE0 = pallocator;
+    g_pGMemoryDebugAllocator = pallocator;
     if (pallocator == 0)
-        DAT_00BF0DE0 = &DAT_00BF0DE8;
+        g_pGMemoryDebugAllocator = &GDefaultDebugAllocatorInstance;
 }
 
 // Installs the block allocator; a null allocator restores the default one.
 // FUNCTION: 0x004191F0
 void GSTDCALL GMemory::SetSystemAllocator(GAllocator *pallocator)
 {
-    DAT_00BF0DE4 = pallocator;
+    g_pGMemoryBlockAllocator = pallocator;
     if (pallocator == 0)
-        DAT_00BF0DE4 = &DAT_00C1D3E8;
+        g_pGMemoryBlockAllocator = &GDefaultBlockAllocatorInstance;
 }
 
 // FUNCTION: 0x00419210
 GAllocator *GSTDCALL GMemory::GetBlockAllocator()
 {
-    return DAT_00BF0DE4;
+    return g_pGMemoryBlockAllocator;
 }
 
 // FUNCTION: 0x00419220
 void *GSTDCALL GMemory::Alloc(UPInt size)
 {
-    return DAT_00BF0DDC->Alloc(size);
+    return g_pGMemoryAllocator->Alloc(size);
 }
 
 // FUNCTION: 0x00419230
 void *GSTDCALL GMemory::Realloc(void *pmemBlock, UPInt newSize)
 {
-    return DAT_00BF0DDC->Realloc(pmemBlock, newSize);
+    return g_pGMemoryAllocator->Realloc(pmemBlock, newSize);
 }
 
 // FUNCTION: 0x00419240
 void GSTDCALL GMemory::Free(void *pmemBlock)
 {
-    DAT_00BF0DDC->Free(pmemBlock);
+    g_pGMemoryAllocator->Free(pmemBlock);
 }
 
 // FUNCTION: 0x00419250
 void *GSTDCALL GMemory::AllocAligned(UPInt size, UPInt align, UPInt extra)
 {
-    return DAT_00BF0DDC->AllocAligned(size, align, extra);
+    return g_pGMemoryAllocator->AllocAligned(size, align, extra);
 }
 
 // FUNCTION: 0x00419260
 void GSTDCALL GMemory::FreeAligned(void *pmemBlock)
 {
-    DAT_00BF0DDC->FreeAligned(pmemBlock);
+    g_pGMemoryAllocator->FreeAligned(pmemBlock);
 }

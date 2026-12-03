@@ -12,7 +12,7 @@
 
 extern ECPrivate::MemoryManager *g_memoryManager;
 
-int DAT_00BF4624 = -1;
+int g_ecMemoryInitialized = -1;
 
 namespace ECMemory
 {
@@ -164,7 +164,7 @@ void LogPrintf(const wchar_t *fmt, ...)
 ECPrivate::MemoryManager::MemoryManager() : mutex(true, 0)
 {
     currentPoolIndex = 0;
-    DAT_00BF4624 = -1;
+    g_ecMemoryInitialized = -1;
 }
 
 // FUNCTION: 0x004B8DA0
@@ -192,7 +192,7 @@ bool __cdecl ECMemory::EnsureInitialized()
     g_memoryManager->poolSlots[2] = &g_memoryManager->blockPoolA;
     g_memoryManager->poolSlots[3] = &g_memoryManager->blockPoolB;
     g_memoryManager->currentPoolIndex = 1;
-    DAT_00BF4624 = -1;
+    g_ecMemoryInitialized = -1;
 
     PoolInitEntry table[3];
     table[0].size = 0x3700000;

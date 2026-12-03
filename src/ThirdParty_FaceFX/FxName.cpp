@@ -14,8 +14,8 @@ namespace OC3Ent
 namespace Face
 {
 
-FxList<FxRefString *> *DAT_00C3FD28;
-FxUnknown_00A09060 DAT_00C3FD30;
+FxList<FxRefString *> *g_fxNameList;
+FxUnknown_00A09060 g_fxNameHashTable;
 
 static __forceinline FxListNode<FxRefString *> *InsertName(FxList<FxRefString *> *list,
                                                            FxListNode<FxRefString *> *position, FxRefString *value)
@@ -52,8 +52,8 @@ static __forceinline void ReleaseName(FxRefString **&entry)
             FxFree(old, capacity);
         }
         text.buf.data[text.buf.length] = 0;
-        DAT_00C3FD30.Remove(text.buf.data);
-        DAT_00C3FD28->RemoveAll(key);
+        g_fxNameHashTable.Remove(text.buf.data);
+        g_fxNameList->RemoveAll(key);
         entry = 0;
     }
     if (--value->unk4 == 0)
@@ -152,7 +152,7 @@ void OC3Ent::Face::FxName::FUN_00A09490(const char *text)
 
     buffer[end] = 0;
     FxRefString **found = 0;
-    const unsigned char success = DAT_00C3FD30.Find(buffer, found);
+    const unsigned char success = g_fxNameHashTable.Find(buffer, found);
     if (success != 0U && found)
     {
         entry = found;
@@ -160,9 +160,9 @@ void OC3Ent::Face::FxName::FUN_00A09490(const char *text)
     else
     {
         FxRefString *value = new FxRefString(buffer);
-        FxListNode<FxRefString *> *node = InsertName(DAT_00C3FD28, DAT_00C3FD28->End().node, value);
+        FxListNode<FxRefString *> *node = InsertName(g_fxNameList, g_fxNameList->End().node, value);
         entry = &node->element;
-        DAT_00C3FD30.Insert(buffer, entry);
+        g_fxNameHashTable.Insert(buffer, entry);
     }
     ++(*entry)->unk4;
 }
@@ -183,8 +183,8 @@ static __forceinline void ReleaseNameKeyed(FxName *name, FxRefString *value, FxR
     key = value;
     if (value && value->unk4 == 1)
     {
-        DAT_00C3FD30.Remove(TerminatedString(value->string));
-        DAT_00C3FD28->RemoveAll(key);
+        g_fxNameHashTable.Remove(TerminatedString(value->string));
+        g_fxNameList->RemoveAll(key);
         name->entry = 0;
     }
     if (--value->unk4 == 0)
@@ -276,18 +276,18 @@ FxName &FxName::operator=(const FxName &other)
 // FUNCTION: 0x00A09A90
 FxName::~FxName()
 {
-    if (DAT_00C3FD28 && entry)
+    if (g_fxNameList && entry)
         ReleaseName(entry);
 }
 
 // FUNCTION: 0x00A09B50
 void FUN_00A09B50()
 {
-    if (!DAT_00C3FD28)
+    if (!g_fxNameList)
     {
-        DAT_00C3FD28 = static_cast<FxList<FxRefString *> *>(FxAlloc(sizeof(*DAT_00C3FD28)));
-        if (DAT_00C3FD28)
-            new (DAT_00C3FD28) FxList<FxRefString *>;
+        g_fxNameList = static_cast<FxList<FxRefString *> *>(FxAlloc(sizeof(*g_fxNameList)));
+        if (g_fxNameList)
+            new (g_fxNameList) FxList<FxRefString *>;
         FxName::NullName.FUN_00A09900("");
         FxAnimGroup::Default.FUN_00A09900("Default");
         FxActor::defaultActorName.FUN_00A09900("NewActor");
@@ -301,9 +301,9 @@ template <> __declspec(noalias) FxList<FxRefString *>::Iterator FxList<FxRefStri
 // FUNCTION: 0x00A09BB0
 void FUN_00A09BB0()
 {
-    DAT_00C3FD30.Clear();
-    FxListNode<FxRefString *> *node = DAT_00C3FD28->Begin().node;
-    FxListNode<FxRefString *> *end = DAT_00C3FD28->End().node;
+    g_fxNameHashTable.Clear();
+    FxListNode<FxRefString *> *node = g_fxNameList->Begin().node;
+    FxListNode<FxRefString *> *end = g_fxNameList->End().node;
     for (; node != end; node = node->next)
     {
         if (node->element)
@@ -313,14 +313,14 @@ void FUN_00A09BB0()
             FxFree(node->element, sizeof(FxRefString));
             node->element = 0;
             FxListNode<FxRefString *> *found;
-            while ((found = DAT_00C3FD28->Find(key).node) != end)
+            while ((found = g_fxNameList->Find(key).node) != end)
                 found->element = 0;
         }
     }
 
-    FxList<FxRefString *> *list = DAT_00C3FD28;
+    FxList<FxRefString *> *list = g_fxNameList;
     FxListNode<FxRefString *> *head;
-    if (DAT_00C3FD28 && (head = DAT_00C3FD28->head))
+    if (g_fxNameList && (head = g_fxNameList->head))
     {
         node = head->next;
         if (node != head)
@@ -336,8 +336,8 @@ void FUN_00A09BB0()
         list->head = 0;
         list->count = 0;
     }
-    FxFree(DAT_00C3FD28, sizeof(FxList<FxRefString *>));
-    DAT_00C3FD28 = 0;
+    FxFree(g_fxNameList, sizeof(FxList<FxRefString *>));
+    g_fxNameList = 0;
     FxName::NullName.entry = 0;
     FxAnimGroup::Default.entry = 0;
     FxActor::defaultActorName.entry = 0;

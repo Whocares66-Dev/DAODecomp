@@ -3,13 +3,13 @@
 #include "gfx/GASImeCtorFunction.h"
 #include "gfx/GFxSoundObject.h"
 
-extern const GASNameFunction DAT_00B54960[];
+extern const GASNameFunction g_gasImeFunctionTable[];
 
 // FUNCTION: 0x009CB120
 GASImeProto::GASImeProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASIme, GASEnvironment>(sc, prototype, constructor)
 {
-    InitFunctionMembers(sc, DAT_00B54960, prototype);
+    InitFunctionMembers(sc, g_gasImeFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009CB070 GASPrototype<GASIme,GASEnvironment>::~GASPrototype
@@ -26,12 +26,12 @@ GASFunctionRef GASImeCtorFunction::Register(GASGlobalContext *pgc)
     return ctor;
 }
 
-const GASNameFunction DAT_00B54960[] = {{"addListener", &GASSoundProto::GetTransform},
-                                        {"doConversion", &GASSoundProto::GetTransform},
-                                        {"getConversionMode", &GASSoundProto::GetTransform},
-                                        {"getEnabled", &GASSoundProto::GetTransform},
-                                        {"setCompositionString", &GASSoundProto::GetTransform},
-                                        {"setConversionMode", &GASSoundProto::GetTransform},
-                                        {"setEnabled", &GASSoundProto::GetTransform},
-                                        {"removeListener", &GASSoundProto::GetTransform},
-                                        {0, 0}};
+const GASNameFunction g_gasImeFunctionTable[] = {{"addListener", &GASSoundProto::GetTransform},
+                                                 {"doConversion", &GASSoundProto::GetTransform},
+                                                 {"getConversionMode", &GASSoundProto::GetTransform},
+                                                 {"getEnabled", &GASSoundProto::GetTransform},
+                                                 {"setCompositionString", &GASSoundProto::GetTransform},
+                                                 {"setConversionMode", &GASSoundProto::GetTransform},
+                                                 {"setEnabled", &GASSoundProto::GetTransform},
+                                                 {"removeListener", &GASSoundProto::GetTransform},
+                                                 {0, 0}};

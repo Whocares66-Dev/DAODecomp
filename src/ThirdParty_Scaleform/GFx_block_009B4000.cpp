@@ -3,7 +3,7 @@
 #include <string.h>
 #include <ctype.h>
 
-extern const char *PTR_DAT_00C1A930[139];
+extern const char *g_asBuiltinNames[139];
 
 struct RefThing
 {
@@ -166,5 +166,5 @@ class GASValue
 // FUNCTION: 0x009B5C70
 const char *FUN_009B5C70(int index)
 {
-    return PTR_DAT_00C1A930[index];
+    return g_asBuiltinNames[index];
 }

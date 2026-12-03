@@ -167,11 +167,11 @@ __declspec(noinline) inline void GraphicsStructures::SpeedTreeInstance::GetKindL
 
 extern float g_treeLodDistances;
 
-extern float DAT_00bf73e4;
+extern float g_treeLodDistance1;
 
-extern float DAT_00bf73e8;
+extern float g_treeLodDistance2;
 
-extern float DAT_00bf73ec;
+extern float g_treeLodDistance3;
 
 namespace Math
 {
@@ -210,7 +210,6 @@ __forceinline Vector4f operator*(const Vector4f &a, float s)
 }
 
 } // namespace Math
-
 
 struct __declspec(align(16)) V3
 {
@@ -252,11 +251,11 @@ extern "C"
 
 float g_treeLodDistances = 15.0f;
 
-float DAT_00bf73e4 = 20.0f;
+float g_treeLodDistance1 = 20.0f;
 
-float DAT_00bf73e8 = 35.0f;
+float g_treeLodDistance2 = 35.0f;
 
-float DAT_00bf73ec = 120.0f;
+float g_treeLodDistance3 = 120.0f;
 
 unsigned int GraphicsStructures::SpeedTreeInstance::s_windCounter;
 
@@ -1342,7 +1341,6 @@ void GraphicsStructures::SpeedTreeInstance::SetTint(const float *tint)
     this->tintLeaf = v;
 }
 
-
 // From
 // src/Rendering/0x0052E350_GraphicsStructures_SpeedTreeInstance_DetachFromPhysicsScene.cpp
 // FUNCTION: 0x0052E350
@@ -1604,7 +1602,6 @@ void __cdecl SpeedTree::GetInstanceLeafAngles(GraphicsStructures::SpeedTreeInsta
     *outData = &library->leafAngles[instance->slotIndex][0];
     *outSize = 0x140;
 }
-
 
 namespace GraphicsStructures
 {
@@ -2350,15 +2347,6 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     reinterpret_cast<Math::VectorUA4f *>(leafAngleScalars)->Set(leafRockScalar, leafRustleScalar, 0.0f, 0.0f);
 }
 
-
-
-
-
-
-
-
-
-
 // From src/Rendering/0x00531B80_GraphicsStructures_SpeedTreeModel_LoadTree.cpp
 // FUNCTION: 0x00531B80
 bool GraphicsStructures::SpeedTreeModel::LoadTree(const ECBase::ECString &name, CSpeedWind *speedWind, float width,
@@ -2399,8 +2387,6 @@ bool GraphicsStructures::SpeedTreeModel::LoadTree(const ECBase::ECString &name, 
     flags |= 0x1000000;
     return true;
 }
-
-
 
 namespace GraphicsStructures
 {
@@ -2558,7 +2544,6 @@ void SpeedTreeWorld::UpdateWindProxies()
         windProxies[i]->UpdateWind();
     }
 }
-
 
 // FUNCTION: 0x005328A0
 bool SpeedTreeForest::HasNoInstances()
@@ -2770,7 +2755,6 @@ void SpeedTreeForest::FillStaticBillboards(void *vertices, void *indices)
 }
 
 } // namespace GraphicsStructures
-
 
 // FUNCTION: 0x00532EF0
 GraphicsStructures::SpeedTreeForest::~SpeedTreeForest()
@@ -3499,7 +3483,6 @@ GraphicsStructures::SpeedTreeForest::ModelGroup::ModelGroup() : model(0)
     anyVisible = 0;
 }
 
-
 template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(unsigned int count);
 
 namespace SpeedTree
@@ -3558,7 +3541,7 @@ Math::VectorUA4f SpeedTree::LightDirection(Math::VectorUA4f::Uninitialized);
 
 Math::VectorUA4f SpeedTree::LightDiffuse(Math::VectorUA4f::Uninitialized);
 
-Math::VectorUA4f SpeedTree::s_lightProbeIrradiance[12] = {
+__declspec(align(16)) Math::VectorUA4f SpeedTree::s_lightProbeIrradiance[12] = {
     Math::VectorUA4f(Math::VectorUA4f::Uninitialized), Math::VectorUA4f(Math::VectorUA4f::Uninitialized),
     Math::VectorUA4f(Math::VectorUA4f::Uninitialized), Math::VectorUA4f(Math::VectorUA4f::Uninitialized),
     Math::VectorUA4f(Math::VectorUA4f::Uninitialized), Math::VectorUA4f(Math::VectorUA4f::Uninitialized),
@@ -3634,7 +3617,8 @@ inline void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Materi
 }
 
 template <>
-inline void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::VectorEraseAt(unsigned int index)
+inline void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::VectorEraseAt(
+    unsigned int index)
 {
     if (index < size())
     {
@@ -3643,7 +3627,8 @@ inline void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructur
 }
 
 template <>
-inline void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::VectorEraseAt(unsigned int index)
+inline void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::VectorEraseAt(
+    unsigned int index)
 {
     if (index < size())
     {
@@ -3709,7 +3694,6 @@ template <> inline void ECBase::ECDynArray<unsigned int>::FUN_005198D0(bool rele
     }
 }
 
-
 // From
 // src/Rendering/0x00535440_GraphicsStructures_SpeedTreeModel_KindGeometry_KindGeometry.cpp
 // FUNCTION: 0x00535440
@@ -3719,7 +3703,6 @@ GraphicsStructures::SpeedTreeModel::KindGeometry::KindGeometry() : indices(0)
     vertexSize = 0;
     vertexCount = 0;
 }
-
 
 // FUNCTION: 0x005355B0
 GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, SpeedTreeLibrary *lib)
@@ -3875,7 +3858,6 @@ static __forceinline void SetMax(Math::AABB &box, float v)
     box.max.z = v;
     box.UpdateCenter();
 }
-
 
 namespace GraphicsStructures
 {
@@ -4098,8 +4080,6 @@ void *SpeedTreeWorld::CreateWindProxy(void *position)
 
 } // namespace GraphicsStructures
 
-
-
 __forceinline bool GraphicsStructures::SpeedTreeLibrary::AddModel(SpeedTreeModel *model, SpeedTreeModel *handle,
                                                                   ECBase::ECString &sptName, float size,
                                                                   float sizeVariance)
@@ -4112,7 +4092,6 @@ __forceinline bool GraphicsStructures::SpeedTreeLibrary::AddModel(SpeedTreeModel
     ::delete model;
     return false;
 }
-
 
 namespace GraphicsStructures
 {
@@ -4220,5 +4199,3 @@ static __forceinline void AssignMeshName(GraphicsStructures::Mesh *target, const
 {
     target->name = name;
 }
-
-

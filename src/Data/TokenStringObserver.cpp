@@ -5,7 +5,7 @@
 #include "SmartData/TokenStringReplacer.h"
 #include "ECBase/ECDynArray.h"
 
-unsigned char DAT_00bf9b51 = 1;
+unsigned char g_tokenStringObserverFlag = 1;
 
 // Removing a pointer element does not throw. VC8 keeps only the base's unwind
 // state in the destructor.
@@ -58,7 +58,7 @@ void SmartData::TokenStringObserver::OnNotifierDestroyed(void *attribute)
     StopObservingAll();
     resolved = false;
     dirty = true;
-    DAT_00bf9b51 = 1;
+    g_tokenStringObserverFlag = 1;
 }
 
 // FUNCTION: 0x005C7660
@@ -66,7 +66,7 @@ SmartData::TokenStringObserver::~TokenStringObserver()
 {
     void *observer = this;
     s_all.RemoveValue(observer);
-    DAT_00bf9b51 = 1;
+    g_tokenStringObserverFlag = 1;
 }
 
 // FUNCTION: 0x005C7A20
@@ -82,7 +82,7 @@ SmartData::TokenStringObserver::TokenStringObserver(void *path, float delayTime)
     singlePath = true;
     path = this;
     s_all.push_back(path);
-    DAT_00bf9b51 = 1;
+    g_tokenStringObserverFlag = 1;
 }
 
 // FUNCTION: 0x005C7AC0
@@ -160,4 +160,5 @@ ECBase::ECDynArray<void *> SmartData::TokenStringObserver::s_all(0);
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void SmartData::TokenStringObserver::UpdateValue()
-{}
+{
+}

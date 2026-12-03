@@ -263,14 +263,14 @@ void GASMatrixProto::Clone(const GASFnCall &fn)
     fn.Result->SetAsObject(result.GetPtr());
 }
 
-extern const GASNameFunction DAT_00B53CE8[];
+extern const GASNameFunction g_gasMatrixFunctionTable[];
 
 // FUNCTION: 0x009C6350 GASPrototype<GASMatrixObject,GASEnvironment>::GASPrototype
 // FUNCTION: 0x009C6530
 GASMatrixProto::GASMatrixProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASMatrixObject>(psc, prototype, constructor)
 {
-    InitFunctionMembers(psc, DAT_00B53CE8, prototype);
+    InitFunctionMembers(psc, g_gasMatrixFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009C61F0
@@ -327,17 +327,17 @@ GASFunctionRef GASMatrixCtorFunction::Register(GASGlobalContext *gc)
     return ctor;
 }
 
-const GASNameFunction DAT_00B53CE8[] = {{"toString", &GASMatrixProto::ToString},
-                                        {"valueOf", &GASMatrixProto::ToString},
-                                        {"clone", &GASMatrixProto::Clone},
-                                        {"concat", &GASMatrixProto::Concat},
-                                        {"createBox", &GASMatrixProto::CreateBox},
-                                        {"createGradientBox", &GASMatrixProto::CreateGradientBox},
-                                        {"deltaTransformPoint", &GASMatrixProto::DeltaTransformPoint},
-                                        {"identity", &GASMatrixProto::Identity},
-                                        {"invert", &GASMatrixProto::Invert},
-                                        {"rotate", &GASMatrixProto::Rotate},
-                                        {"scale", &GASMatrixProto::Scale},
-                                        {"transformPoint", &GASMatrixProto::TransformPoint},
-                                        {"translate", &GASMatrixProto::Translate},
-                                        {0, 0}};
+const GASNameFunction g_gasMatrixFunctionTable[] = {{"toString", &GASMatrixProto::ToString},
+                                                    {"valueOf", &GASMatrixProto::ToString},
+                                                    {"clone", &GASMatrixProto::Clone},
+                                                    {"concat", &GASMatrixProto::Concat},
+                                                    {"createBox", &GASMatrixProto::CreateBox},
+                                                    {"createGradientBox", &GASMatrixProto::CreateGradientBox},
+                                                    {"deltaTransformPoint", &GASMatrixProto::DeltaTransformPoint},
+                                                    {"identity", &GASMatrixProto::Identity},
+                                                    {"invert", &GASMatrixProto::Invert},
+                                                    {"rotate", &GASMatrixProto::Rotate},
+                                                    {"scale", &GASMatrixProto::Scale},
+                                                    {"transformPoint", &GASMatrixProto::TransformPoint},
+                                                    {"translate", &GASMatrixProto::Translate},
+                                                    {0, 0}};

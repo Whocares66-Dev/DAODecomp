@@ -409,7 +409,7 @@ FxActorInstance::FxActorInstance(void *target) : actor(0), unk0C(false), unk0D(f
     SetActor(target);
 }
 
-extern const float DAT_00B57C5C[2];
+extern const float g_fxUnitRange[2];
 
 static __forceinline FxChannelNodeState &stateAt(FxArray<FxChannelNodeState> *bank, unsigned int index)
 {
@@ -616,7 +616,7 @@ void FxCompiledFaceGraph::Update(float time, FxArray<FxChannelNodeState> *states
         default: {
             float value = 0.0f;
             if (node.links.count)
-                value = DAT_00B57C5C[node.operation];
+                value = g_fxUnitRange[node.operation];
             float attenuation = 0.0f;
             if (node.links.count > 0)
             {

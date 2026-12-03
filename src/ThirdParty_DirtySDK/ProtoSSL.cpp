@@ -119,7 +119,7 @@ struct Digest16
     int data[4];
 };
 
-unsigned int DAT_00c1e740[4];
+unsigned int g_protoSslPrngSeed[4];
 } // namespace DirtySDK
 
 namespace DirtySDK
@@ -234,19 +234,19 @@ char g_ssl3SenderServer[8] = "SRVR";
 static void ProtoSSLMixRandom(unsigned char *buf, int len, CryptArc4 *state)
 {
     int i;
-    if (DAT_00c1e740[0] == 0)
+    if (g_protoSslPrngSeed[0] == 0)
     {
-        DAT_00c1e740[0] = NetTick();
+        g_protoSslPrngSeed[0] = NetTick();
     }
-    DAT_00c1e740[1] += NetTick();
-    DAT_00c1e740[2] += 1;
+    g_protoSslPrngSeed[1] += NetTick();
+    g_protoSslPrngSeed[2] += 1;
     for (i = 0; i < 32; ++i)
     {
-        DAT_00c1e740[3] += ((unsigned int *)&i)[i];
+        g_protoSslPrngSeed[3] += ((unsigned int *)&i)[i];
     }
     if (buf != 0)
     {
-        CryptArc4Init(state, (const unsigned char *)DAT_00c1e740, 16, 3);
+        CryptArc4Init(state, (const unsigned char *)g_protoSslPrngSeed, 16, 3);
         CryptArc4Apply(state, buf, len);
     }
 }
@@ -285,16 +285,16 @@ static unsigned int ProtoSSLReset(ProtoSSLRef *ref, int secure)
     ProtoSSLSession *s = ref->session;
     if (s != 0)
     {
-        if (DAT_00c1e740[0] == 0)
+        if (g_protoSslPrngSeed[0] == 0)
         {
-            DAT_00c1e740[0] = NetTick();
+            g_protoSslPrngSeed[0] = NetTick();
         }
-        DAT_00c1e740[1] += NetTick();
-        DAT_00c1e740[2] += 1;
+        g_protoSslPrngSeed[1] += NetTick();
+        g_protoSslPrngSeed[2] += 1;
         int i;
         for (i = 0; i < 32; ++i)
         {
-            DAT_00c1e740[3] += (&i)[i];
+            g_protoSslPrngSeed[3] += (&i)[i];
         }
         s->sendOff = 0;
         s->sendLen = 0;

@@ -79,7 +79,7 @@ template <class T, class E> class GASPrototype
 };
 class GASStringObject;
 class GASEnvironment;
-extern int DAT_00C1A8C0;
+extern int g_gasStringFunctionTable;
 class GASStringProto : public GASPrototype<GASStringObject, GASEnvironment>
 {
   public:
@@ -100,7 +100,7 @@ struct Table
 {
     Entry *FUN_00980310(const char *, unsigned, unsigned);
 };
-const char *PTR_DAT_00C1A930[139] = {"",
+const char *g_asBuiltinNames[139] = {"",
                                      "Object",
                                      "Array",
                                      "String",
@@ -284,15 +284,15 @@ class FUN_009B6870_Class
 // FUNCTION: 0x009B5C80
 void __fastcall FUN_009B5C80(Entry **entries)
 {
-    ptrdiff_t offset = (char *)entries - (char *)PTR_DAT_00C1A930;
+    ptrdiff_t offset = (char *)entries - (char *)g_asBuiltinNames;
     Table *table = (Table *)(entries + 139);
     unsigned i = 0;
     do
     {
-        const char *s = *(const char **)((char *)PTR_DAT_00C1A930 + i);
+        const char *s = *(const char **)((char *)g_asBuiltinNames + i);
         Entry *e = table->FUN_00980310(s, strlen(s), 0x80000000);
         ++e->refs;
-        *(Entry **)((char *)PTR_DAT_00C1A930 + i + offset) = e;
+        *(Entry **)((char *)g_asBuiltinNames + i + offset) = e;
         ++e->refs;
         e->FUN_009808A0();
         if (--e->refs == 0)

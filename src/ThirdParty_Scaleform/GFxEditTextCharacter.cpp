@@ -38,7 +38,7 @@ void (GFxEditTextCharacter::*EmitTextFieldResetBlink)(bool, bool) = &GFxEditText
 void (GFxEditTextCharacter::*EmitTextFieldSetSelectable)(bool) = &GFxEditTextCharacter::SetSelectable;
 Float (GFxTextDocView::*EmitDocViewGetFontScaleFactor)() const = &GFxTextDocView::GetFontScaleFactor;
 
-extern const unsigned short DAT_00B4F58C[6];
+extern const unsigned short g_gfxTextAlignTable[6];
 
 static __forceinline void SetTextFieldDirty(GFxEditTextCharacter *ch)
 {
@@ -1430,7 +1430,7 @@ void GFxEditTextCharacter::Display(GFxDisplayContext &context)
                                tl.x, tl.y};
         renderer->FillStyleColor(BackgroundColor);
         renderer->SetVertexData(icoords, 4, GRenderer::Vertex_XY16i);
-        renderer->SetIndexData(DAT_00B4F58C, 6, GRenderer::Index_16);
+        renderer->SetIndexData(g_gfxTextAlignTable, 6, GRenderer::Index_16);
         renderer->DrawIndexedTriList(0, 0, 6, 0, 2);
         renderer->SetVertexData(0, 0, GRenderer::Vertex_None);
         renderer->SetVertexData(linecoords, 5, GRenderer::Vertex_XY16i);

@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxAsBroadcaster.h"
 
-extern const GASNameFunction DAT_00B4FF54[];
+extern const GASNameFunction g_gasAsBroadcasterFunctionTable[];
 
 // FUNCTION: 0x009A4720
 void GASAsBroadcasterProto::AddListener(const GASFnCall &fn)
@@ -36,10 +36,11 @@ GASAsBroadcasterProto::GASAsBroadcasterProto(GASStringContext *sc, GASObject *pr
                                              const GASFunctionRef &constructor)
     : GASPrototype<GASAsBroadcaster>(sc, prototype, constructor)
 {
-    InitFunctionMembers(sc, DAT_00B4FF54, prototype);
+    InitFunctionMembers(sc, g_gasAsBroadcasterFunctionTable, prototype);
 }
 
-const GASNameFunction DAT_00B4FF54[] = {{"addListener", &GASAsBroadcasterProto::AddListener},
-                                        {"broadcastMessage", &GASAsBroadcasterProto::BroadcastMessage},
-                                        {"removeListener", &GASAsBroadcasterProto::RemoveListener},
-                                        {0, 0}};
+const GASNameFunction g_gasAsBroadcasterFunctionTable[] = {
+    {"addListener", &GASAsBroadcasterProto::AddListener},
+    {"broadcastMessage", &GASAsBroadcasterProto::BroadcastMessage},
+    {"removeListener", &GASAsBroadcasterProto::RemoveListener},
+    {0, 0}};

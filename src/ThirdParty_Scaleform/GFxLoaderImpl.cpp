@@ -262,10 +262,10 @@ GImageInfoBase *GFxLoaderImpl::CreateStaticUserImage()
     GImage *image = new GImage(GImageBase::Image_ARGB_8888, 57, 36);
     if (image)
     {
-        const char *pattern = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarr#"
-                              "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr##rg##gg##g#ggg###g##ggg#gg#g#g#g#gg#"
-                              "ggggbb#bb#b#b#b#bb#b##bbb#bb#b#b#bb###b##by###y#y#y#yyyy#"
-                              "yyyyyyyyyyyyyyy###yyyyycccccccccccccccccccccccccccccccccccccc";
+        static char pattern[] = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarr#"
+                                "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr##rg##gg##g#ggg###g##ggg#gg#g#g#g#gg#"
+                                "ggggbb#bb#b#b#b#bb#b##bbb#bb#b#b#bb###b##by###y#y#y#yyyy#"
+                                "yyyyyyyyyyyyyyy###yyyyycccccccccccccccccccccccccccccccccccccc";
         for (int tileY = 0; tileY < 12; ++tileY)
         {
             int tileX = 0;
@@ -324,7 +324,8 @@ GFxLoaderImpl::~GFxLoaderImpl()
 
 // The variadic inline is emitted out of line here (GFxSWFProcessInfo::Initialize logs the SWF header through it).
 // FUNCTION: 0x009131F0 GFxLog::LogMessageByType
-extern void (GFxLog::*const EmitLogMessageByType)(GFxLog::LogMessageType, const char *, ...) = &GFxLog::LogMessageByType;
+extern void (GFxLog::*const EmitLogMessageByType)(GFxLog::LogMessageType, const char *,
+                                                  ...) = &GFxLog::LogMessageByType;
 
 // FUNCTION: 0x009145A0
 GFxMovieDefImpl *GFxLoaderImpl::CreateMovie_LoadState(GFxLoadStates *states,

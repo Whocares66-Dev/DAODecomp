@@ -8,7 +8,7 @@
 
 class GEdgeAA;
 
-const GCoordType G_IntersectionEpsilonAA = (GCoordType)0.1f;
+const GCoordType G_IntersectionEpsilonAA = (GCoordType)0.01f;
 
 class GEdgeAA
 {

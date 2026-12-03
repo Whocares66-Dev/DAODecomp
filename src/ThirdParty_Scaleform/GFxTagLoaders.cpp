@@ -17,7 +17,7 @@
 #include "gfx/GFxMorphCharacter.h"
 #include "gfx/GFxText.h"
 
-extern const char *const PTR_DAT_00B499E4[3];
+extern const char *const g_gfxTagLoaderNames[3];
 
 // Both executable tags share this inline virtual dispatcher.
 // FUNCTION: 0x009102C0 GFxRemoveObject2::ExecuteState
@@ -305,7 +305,7 @@ void GSTDCALL GFx_DefineExternalGradientImageLoader(GFxLoadProcess *p, const GFx
         GFREE(pimageFileName);
 }
 
-UInt16 DAT_00c16f20[256] = {
+UInt16 g_swfTagToLoaderIndex[256] = {
     0xFF00, 0xFF00, 0x7F80, 0x5500, 0x3FC0, 0x3300, 0x2A80, 0x246D, 0x1FE0, 0x1C55, 0x1980, 0x172E, 0x1540, 0x139D,
     0x1236, 0x1100, 0x0FF0, 0x0F00, 0x0E2A, 0x0D6B, 0x0CC0, 0x0C24, 0x0B97, 0x0B16, 0x0AA0, 0x0A33, 0x09CE, 0x0971,
     0x091B, 0x08CB, 0x0880, 0x0839, 0x07F8, 0x07BA, 0x0780, 0x0749, 0x0715, 0x06E4, 0x06B5, 0x0689, 0x0660, 0x0638,
@@ -328,7 +328,7 @@ UInt16 DAT_00c16f20[256] = {
 
 static inline void UndoAlphaChannel(UByte *pixel, UByte alpha)
 {
-    UInt inv = DAT_00c16f20[alpha];
+    UInt inv = g_swfTagToLoaderIndex[alpha];
     pixel[0] = UByte((inv * ((pixel[0] <= alpha) ? pixel[0] : alpha)) >> 8);
     pixel[1] = UByte((inv * ((pixel[1] <= alpha) ? pixel[1] : alpha)) >> 8);
     pixel[2] = UByte((inv * ((pixel[2] <= alpha) ? pixel[2] : alpha)) >> 8);
@@ -772,7 +772,7 @@ void GSTDCALL GFx_CSMTextSettings(GFxLoadProcess *load, const GFxTagInfo &)
     {
         load->LogParse("CSMTextSettings, id = %d\n", id);
         load->LogParse("  FlagType = %s, GridFit = %s\n", const_cast<const UInt &>(flags) == 0 ? "System" : "Internal",
-                       PTR_DAT_00B499E4[grid]);
+                       g_gfxTagLoaderNames[grid]);
         load->LogParse("  Thinkness = %f, Sharpnesss = %f\n", thickness, sharpness);
     }
 

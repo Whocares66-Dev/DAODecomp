@@ -48,8 +48,8 @@ static __forceinline const wchar_t &CharAtSafe(const ECBase::ECString &s, unsign
 }
 
 extern const int DAT_00B190A4;
-extern const wchar_t DAT_00AF02B8[]; // "["
-extern const wchar_t DAT_00AF02BC[]; // "]"
+extern const wchar_t g_consoleLineBreak[];   // "["
+extern const wchar_t g_consolePromptDelim[]; // "]"
 extern CVirtualMachine *g_pVirtualMachine;
 
 static __forceinline void CallPrintAt(Console::Console *self, const ECBase::ECString &text, int row, int fromBottom,
@@ -331,11 +331,11 @@ const ECBase::ECString &Console::Console::ExpandNestedCommands(const ECBase::ECS
         unsigned start = 0;
         for (; open < length; ++open)
         {
-            if (ScanCharacter(text, open) == DAT_00AF02B8[0])
+            if (ScanCharacter(text, open) == g_consoleLineBreak[0])
             {
                 for (; close < length; ++close)
                 {
-                    if (ScanCharacter(text, close) == DAT_00AF02BC[0])
+                    if (ScanCharacter(text, close) == g_consolePromptDelim[0])
                     {
                         ECBase::ECString prefix = text.CheckedSubstring(start, open - start);
                         output = output + prefix + ECBase::ECString(L" ");

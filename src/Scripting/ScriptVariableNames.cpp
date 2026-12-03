@@ -4,8 +4,8 @@
 #include <string.h>
 #include <vector>
 
-unsigned char DAT_00C2C108;
-NameEntryPool DAT_00C30178(0x400);
+unsigned char g_scriptVarNamePoolInit;
+NameEntryPool g_scriptVarNameEntryPool(0x400);
 
 // FUNCTION: 0x004E9480
 ScriptVariableNames::Group::Group(ECBase::ECDynArray<Slot> initial) : slots(0)
@@ -48,7 +48,7 @@ void ScriptVariableNames::RegisterEntry(Entry *entry)
 ScriptVariableNames::Entry *ScriptVariableNames::CreateEntry(ScriptVariableNames *table, wchar_t *name, unsigned id,
                                                              Entry *next)
 {
-    Entry *entry = DAT_00C30178.AllocateEntry();
+    Entry *entry = g_scriptVarNameEntryPool.AllocateEntry();
     entry->id = id;
     entry->next = next;
     ECBase::ECString *text = &entry->name;
@@ -61,7 +61,7 @@ ScriptVariableNames::Entry *ScriptVariableNames::CreateEntry(ScriptVariableNames
 // FUNCTION: 0x004E85C0
 void ScriptVariableNames::RegisterWellKnown()
 {
-    DAT_00C2C108 = 1;
+    g_scriptVarNamePoolInit = 1;
     memset(s_instance.buckets, 0, 0x4000);
     RegisterEntry(CreateEntry(0, L"", 0, 0));
     RegisterEntry(CreateEntry(0, L"AMBIENT_SYSTEM_STATE", 1, 0));

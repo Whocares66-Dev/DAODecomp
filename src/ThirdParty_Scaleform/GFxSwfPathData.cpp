@@ -11,8 +11,8 @@ static __forceinline int HasShapeEdge(UByte record, UByte endOfShape, UByte edge
     return 0;
 }
 
-static const UByte DAT_00B4C0C0[33] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
-                                       3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4};
+static const UByte s_bitCountToBytes[33] = {0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
+                                            3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4};
 
 // Reads an unsigned integer of the given bit width from a bitstream context.
 // FUNCTION: 0x00944A30
@@ -24,7 +24,7 @@ static UInt FUN_00944A30(GFxStreamContext *ctx, UInt bitcount)
     UInt v;
     UInt shift;
 
-    switch (DAT_00B4C0C0[bitcount])
+    switch (s_bitCountToBytes[bitcount])
     {
     case 0:
         return 0;

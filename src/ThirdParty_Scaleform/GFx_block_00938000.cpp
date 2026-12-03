@@ -19,7 +19,7 @@ struct StateCursor
 };
 void __fastcall FUN_00925520(State *s);
 void FUN_00933C10(void *arg, int value, ...);
-extern const char DAT_00B4AE78[];
+extern const char g_gfxKeyCodeTable[];
 struct GASActionBuffer_EnumerateOpVisitor
 {
     void *unk0;
@@ -143,7 +143,7 @@ void GASActionBuffer_EnumerateOpVisitor::vfunction2(int *param_1, int, int)
     if (logger)
     {
         int value = *param_1;
-        FUN_00933C10((void *)logger, (int)DAT_00B4AE78, *(int *)value);
+        FUN_00933C10((void *)logger, (int)g_gfxKeyCodeTable, *(int *)value);
     }
 }
 
@@ -151,4 +151,4 @@ void GASActionBuffer_EnumerateOpVisitor::vfunction2(int *param_1, int, int)
 // FUNCTION: 0x00938700 GASStringHash<GASMember>::find_CaseInsensitive
 template GASStringHash<GASMember>::iterator GASStringHash<GASMember>::find_CaseInsensitive(const GASString &);
 
-const char DAT_00B4AE78[] = "---enumerate - Push: %s\n";
+const char g_gfxKeyCodeTable[] = "---enumerate - Push: %s\n";

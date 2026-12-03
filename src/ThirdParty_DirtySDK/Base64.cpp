@@ -9,9 +9,9 @@
 
 namespace DirtySDK
 {
-extern const signed char DAT_00AE5F10[80];
+extern const signed char g_base64DecodeTable[80];
 
-extern const int DAT_00ae6858[2][12];
+extern const int g_daysInMonthTable[2][12];
 } // namespace DirtySDK
 
 namespace DirtySDK
@@ -81,10 +81,10 @@ int Base64Decode(int len, const char *input, char *output)
             if (a < '+' || b < '+' || c < '+' || d < '+' || a > 'z' || b > 'z' || c > 'z' || d > 'z')
                 return false;
             len -= 4;
-            a = DAT_00AE5F10[a - '+'];
-            b = DAT_00AE5F10[b - '+'];
-            c = DAT_00AE5F10[c - '+'];
-            d = DAT_00AE5F10[d - '+'];
+            a = g_base64DecodeTable[a - '+'];
+            b = g_base64DecodeTable[b - '+'];
+            c = g_base64DecodeTable[c - '+'];
+            d = g_base64DecodeTable[d - '+'];
             if (a < 0 || b < 0)
                 return false;
             if (c >= 0 && d >= 0)

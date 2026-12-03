@@ -2,13 +2,13 @@
 #include "gfx/GFxSelection.h"
 #include "gfx/GFxSoundObject.h"
 
-extern const GASNameFunction DAT_00B52C20[];
+extern const GASNameFunction g_gasSelectionFunctionTable[];
 
 // FUNCTION: 0x009BF310
 GASSelectionProto::GASSelectionProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASSelection>(sc, prototype, constructor)
 {
-    InitFunctionMembers(sc, DAT_00B52C20, prototype);
+    InitFunctionMembers(sc, g_gasSelectionFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009BF280 GASPrototype<GASSelection,GASEnvironment>::~GASPrototype
@@ -25,7 +25,7 @@ GASFunctionRef GASSelectionCtorFunction::Register(GASGlobalContext *pgc)
     return ctor;
 }
 
-const GASNameFunction DAT_00B52C20[] = {
+const GASNameFunction g_gasSelectionFunctionTable[] = {
     {"addListener", &GASSoundProto::GetTransform},    {"broadcastMessage", &GASSoundProto::GetTransform},
     {"getBeginIndex", &GASSoundProto::GetTransform},  {"getCaretIndex", &GASSoundProto::GetTransform},
     {"getEndIndex", &GASSoundProto::GetTransform},    {"getFocus", &GASSoundProto::GetTransform},

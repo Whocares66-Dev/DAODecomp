@@ -28,4 +28,4 @@ void GAllocator::FreeAligned(void *pmemBlock)
 // restored.
 // FUNCTION: 0x00419160 GAllocator::`scalar deleting destructor'
 // FUNCTION: 0x00AD52E0 `dynamic atexit destructor for 'GDefaultAllocatorInstance''
-static GStandardAllocator GDefaultAllocatorInstance;
+GStandardAllocator GDefaultAllocatorInstance;

@@ -4,8 +4,8 @@
 #include "gfx/GFxCharacter.h"
 #include "gfx/GFxArray.h"
 
-extern const GASNameFunction DAT_00B4F618[];
-extern const GASNameFunction DAT_00B4EB80[];
+extern const GASNameFunction g_gasObjectFunctionTable[];
+extern const GASNameFunction g_gasFunctionProtoFunctionTable[];
 
 // FUNCTION: 0x0099AEB0
 void GASObjectProto::AddProperty(const GASFnCall &fn)
@@ -252,20 +252,20 @@ GASPrototype<GASObject>::GASPrototype(GASStringContext *psc, GASObject *pprototy
 GASObjectProto::GASObjectProto(GASStringContext *sc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASObject>(sc, prototype, constructor)
 {
-    InitFunctionMembers(sc, DAT_00B4F618, prototype);
+    InitFunctionMembers(sc, g_gasObjectFunctionTable, prototype);
 }
 
 // FUNCTION: 0x0099DD80
 GASObjectProto::GASObjectProto(GASStringContext *sc, GASObject *prototype) : GASPrototype<GASObject>(sc, prototype)
 {
-    InitFunctionMembers(sc, DAT_00B4F618, prototype);
+    InitFunctionMembers(sc, g_gasObjectFunctionTable, prototype);
 }
 
 // FUNCTION: 0x0099DDC0
 GASObjectProto::GASObjectProto(GASStringContext *sc, const GASFunctionRef &constructor)
     : GASPrototype<GASObject>(sc, constructor)
 {
-    InitFunctionMembers(sc, DAT_00B4F618);
+    InitFunctionMembers(sc, g_gasObjectFunctionTable);
 }
 
 // FUNCTION: 0x009828C0
@@ -274,7 +274,7 @@ GASFunctionProto::GASFunctionProto(GASStringContext *psc, GASObject *prototype, 
     : GASPrototype<GASObject>(psc, prototype, constructor)
 {
     if (initFuncs)
-        InitFunctionMembers(psc, DAT_00B4EB80, prototype);
+        InitFunctionMembers(psc, g_gasFunctionProtoFunctionTable, prototype);
 }
 
 // FUNCTION: 0x00981220
@@ -376,17 +376,18 @@ void GASFunctionProto::Apply(const GASFnCall &fn)
 
 // FUNCTION: 0x0099D700 GASPrototype<GASObject,GASEnvironment>::InitFunctionMembers
 
-const GASNameFunction DAT_00B4EB80[] = {{"apply", &GASFunctionProto::Apply}, {"call", &GASFunctionProto::Call}, {0, 0}};
+const GASNameFunction g_gasFunctionProtoFunctionTable[] = {
+    {"apply", &GASFunctionProto::Apply}, {"call", &GASFunctionProto::Call}, {0, 0}};
 
-const GASNameFunction DAT_00B4F618[] = {{"addProperty", &GASObjectProto::AddProperty},
-                                        {"hasOwnProperty", &GASObjectProto::HasOwnProperty},
-                                        {"watch", &GASObjectProto::Watch},
-                                        {"unwatch", &GASObjectProto::Unwatch},
-                                        {"isPropertyEnumerable", &GASObjectProto::IsPropertyEnumerable},
-                                        {"isPrototypeOf", &GASObjectProto::IsPrototypeOf},
-                                        {"toString", &GASObjectProto::ToString},
-                                        {"valueOf", &GASObjectProto::ValueOf},
-                                        {0, 0}};
+const GASNameFunction g_gasObjectFunctionTable[] = {{"addProperty", &GASObjectProto::AddProperty},
+                                                    {"hasOwnProperty", &GASObjectProto::HasOwnProperty},
+                                                    {"watch", &GASObjectProto::Watch},
+                                                    {"unwatch", &GASObjectProto::Unwatch},
+                                                    {"isPropertyEnumerable", &GASObjectProto::IsPropertyEnumerable},
+                                                    {"isPrototypeOf", &GASObjectProto::IsPrototypeOf},
+                                                    {"toString", &GASObjectProto::ToString},
+                                                    {"valueOf", &GASObjectProto::ValueOf},
+                                                    {0, 0}};
 
 const GASNameFunction GASObjectCtorFunction::StaticFunctionTable[] = {
     {"registerClass", &GASObjectCtorFunction::RegisterClass}, {0, 0}};

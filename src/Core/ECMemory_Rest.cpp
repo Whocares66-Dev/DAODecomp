@@ -9,7 +9,7 @@
 
 ECPrivate::MemoryManager *g_memoryManager;
 
-extern int DAT_00BF4624;
+extern int g_ecMemoryInitialized;
 
 namespace ECMemory
 {

@@ -4,8 +4,7 @@
 struct Record
 {
     const char *text;
-    char value;
-    char pad[3];
+    int value;
     bool flag;
 };
-extern Record DAT_00C19850[];
+extern Record g_gfxStandardMemberTable[];

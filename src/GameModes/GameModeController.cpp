@@ -1287,7 +1287,7 @@ bool __cdecl CreateDirectory(const ECBase::ECString &, bool);
 }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
-extern const ECBase::ECString DAT_00C3478C(L".jpg");
+extern const ECBase::ECString g_screenshotJpgExtension(L".jpg");
 
 static __forceinline ECBase::ECString &AsECString(const ECBase::ECString &s)
 {
@@ -1351,10 +1351,11 @@ bool GameModeController::HandleMessage_TakeScreenshotMessage(const TakeScreensho
     GetLocalTime(&t);
     ECBase::ECString full, filename;
     if (event > 0)
-        ECBase::ECString::Format(&filename, L"%ls_%d%ls", prefix.c_str(), event, DAT_00C3478C.c_str());
+        ECBase::ECString::Format(&filename, L"%ls_%d%ls", prefix.c_str(), event, g_screenshotJpgExtension.c_str());
     else
         ECBase::ECString::Format(&filename, L"%ls%04d%02d%02d%02d%02d%02d%03d%ls", prefix.c_str(), t.wYear, t.wMonth,
-                                 t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds, DAT_00C3478C.c_str());
+                                 t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds,
+                                 g_screenshotJpgExtension.c_str());
     ECBase::ECString::Format(&full, L"%ls%ls", path.c_str(), filename.c_str());
     ECBase::ECString date;
     __time64_t time;

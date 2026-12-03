@@ -3,7 +3,7 @@
 #include "gfx/GFxAsBroadcaster.h"
 #include "gfx/GFxPlayerImpl.h"
 
-extern const GASNameFunction DAT_00B52328[];
+extern const GASNameFunction g_gasMovieClipLoaderFunctionTable[];
 
 // FUNCTION: 0x009BAD80 GASMovieClipLoader::commonInit
 void GASMovieClipLoader::commonInit(GASEnvironment *env)
@@ -101,7 +101,7 @@ GASMovieClipLoaderProto::GASMovieClipLoaderProto(GASStringContext *context, GASO
                                                  const GASFunctionRef &constructor)
     : GASPrototype<GASMovieClipLoader>(context, prototype, constructor)
 {
-    InitFunctionMembers(context, DAT_00B52328, prototype);
+    InitFunctionMembers(context, g_gasMovieClipLoaderFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009BBCD0
@@ -152,7 +152,7 @@ template GASPrototype<GASMovieClipLoader, GASEnvironment>::GASPrototype(GASStrin
 // FUNCTION: 0x009BBA90 std::ghash_set<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_hashf,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_althashf,std::ghashset_entry<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_hashf> >::add<std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>::node_ref>
 // FUNCTION: 0x009BBC70 std::ghash<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor,std::ghash_node<GFxString,GASMovieClipLoader::ProgressDesc,GFxString::NoCaseHashFunctor>,std::ghashset_cached_entry<GFxString,GFxString::NoCaseHashFunctor> >::add
 
-const GASNameFunction DAT_00B52328[] = {{"getProgress", &GASMovieClipLoaderProto::GetProgress},
-                                        {"loadClip", &GASMovieClipLoaderProto::LoadClip},
-                                        {"unloadClip", &GASMovieClipLoaderProto::UnloadClip},
-                                        {0, 0}};
+const GASNameFunction g_gasMovieClipLoaderFunctionTable[] = {{"getProgress", &GASMovieClipLoaderProto::GetProgress},
+                                                             {"loadClip", &GASMovieClipLoaderProto::LoadClip},
+                                                             {"unloadClip", &GASMovieClipLoaderProto::UnloadClip},
+                                                             {0, 0}};

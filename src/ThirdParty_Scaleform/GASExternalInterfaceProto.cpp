@@ -2,7 +2,7 @@
 #include "gfx/GFxExternalInterface.h"
 #include "gfx/GFxPlayerImpl.h"
 
-extern const GASNameFunction DAT_00B54C48[];
+extern const GASNameFunction g_gasExternalInterfaceFunctionTable[];
 
 // FUNCTION: 0x009CB7B0
 GASExternalInterface::GASExternalInterface(GASEnvironment *penv)
@@ -24,7 +24,7 @@ GASExternalInterfaceProto::GASExternalInterfaceProto(GASStringContext *sc, GASOb
                                                      const GASFunctionRef &constructor)
     : GASPrototype<GASExternalInterface>(sc, prototype, constructor)
 {
-    InitFunctionMembers(sc, DAT_00B54C48, prototype);
+    InitFunctionMembers(sc, g_gasExternalInterfaceFunctionTable, prototype);
 }
 
 // FUNCTION: 0x009CBAD0 GASPrototype<GASExternalInterface,GASEnvironment>::~GASPrototype
@@ -109,4 +109,4 @@ GASFunctionRef GASExternalInterfaceCtorFunction::Register(GASGlobalContext *pgc)
 
 // FUNCTION: 0x009CB460 GFxLogBase<GASFnCall>::LogScriptWarning
 
-const GASNameFunction DAT_00B54C48[] = {{0, 0}};
+const GASNameFunction g_gasExternalInterfaceFunctionTable[] = {{0, 0}};

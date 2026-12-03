@@ -71,7 +71,7 @@ struct GFxMovieRoot
 GFxMovieRoot *__fastcall FUN_00930D10(Owner *);
 void FUN_00930AF0(const char *, unsigned, RefPtr *);
 void __cdecl FUN_009333D0(Owner *, const char *, ...);
-extern const char *DAT_00C19D48[15];
+extern const char *g_gfxBlendModeNames[15];
 
 struct GASValue
 {
@@ -280,7 +280,7 @@ bool GFxASCharacter::GetStandardMember(int index, GASValue *out, bool warn)
         out->FUN_0091F9F0(v3());
         return true;
     case 23:
-        out->FUN_0091F9A0(v22()->FUN_0092A6A0(&strings.blendMode, DAT_00C19D48[v4()]));
+        out->FUN_0091F9A0(v22()->FUN_0092A6A0(&strings.blendMode, g_gfxBlendModeNames[v4()]));
         ReleaseIntern(strings.blendMode);
         return true;
     case 13:

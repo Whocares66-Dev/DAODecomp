@@ -17,9 +17,9 @@ inline Eclipse::InitializeTask::InitializeTask() : Multithreading::Task(1)
 
 // From src/App/0x004027A0_Eclipse_InitializeTask_GetName.cpp
 // FUNCTION: 0x004027A0
-const char *Eclipse::InitializeTask::GetName()
+const wchar_t *Eclipse::InitializeTask::GetName()
 {
-    return "I";
+    return L"InitializeTask";
 }
 
 // From src/App/0x00410BF0_Eclipse_InitializeTask_Execute.cpp

@@ -647,16 +647,16 @@ int GraphicsStructures::StreamDataXMLBuilder::ParseIndexFormat(const wchar_t *na
 // FUNCTION: 0x005870B0
 void GraphicsStructures::StreamDataXMLBuilder::SetFullPrecisionFromMeshName(void *resourceName)
 {
-    static const char s_nameTagUhm[sizeof(ECBase::ECString)] = {};
-    static const char s_nameTagUem[sizeof(ECBase::ECString)] = {};
-    static const char s_nameTagUlm[sizeof(ECBase::ECString)] = {};
-    static const char s_nameTagUhmBas[sizeof(ECBase::ECString)] = {};
-    static const char s_nameTagUemBas[sizeof(ECBase::ECString)] = {};
-    static const char s_nameTagUlmBas[sizeof(ECBase::ECString)] = {};
-    static const char s_nameTagHar[sizeof(ECBase::ECString)] = {};
-    static const char s_nameTagUh[sizeof(ECBase::ECString)] = {};
-    static const char s_nameTagUl[sizeof(ECBase::ECString)] = {};
-    static const char s_nameTagUe[sizeof(ECBase::ECString)] = {};
+    static char s_nameTagUhm[sizeof(ECBase::ECString)];
+    static char s_nameTagUem[sizeof(ECBase::ECString)];
+    static char s_nameTagUlm[sizeof(ECBase::ECString)];
+    static char s_nameTagUhmBas[sizeof(ECBase::ECString)];
+    static char s_nameTagUemBas[sizeof(ECBase::ECString)];
+    static char s_nameTagUlmBas[sizeof(ECBase::ECString)];
+    static char s_nameTagHar[sizeof(ECBase::ECString)];
+    static char s_nameTagUh[sizeof(ECBase::ECString)];
+    static char s_nameTagUl[sizeof(ECBase::ECString)];
+    static char s_nameTagUe[sizeof(ECBase::ECString)];
     ECBase::ECString name = static_cast<const ECBase::ECString *>(resourceName)->ToLowerAscii();
     if (name.find(*reinterpret_cast<const ECBase::ECString *>(s_nameTagUhm), 0) == -1)
     {
