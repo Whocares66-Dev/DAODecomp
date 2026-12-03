@@ -38,6 +38,10 @@ class GFxShapeNoStyles : public GFxShapeBase
     UInt32 ComputeGeometryHash() const;                 // 0x00947E20
     bool FUN_00947F50(const GFxShapeBase &other) const; // 0x00947F50
     void FUN_009482B0(GRectF *out) const;               // 0x009482B0
+    // Workers slots 4 and 6 forward to (the library leaves them unnamed).
+    void FUN_0094A640(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g,
+                      Float margin) const;                                 // 0x0094A640
+    void FUN_0094A7D0(GCompoundShape *cs, Float tolerance) const;          // 0x0094A7D0
 
   protected:
     GFxPathAllocator PathAllocator; // +0x30 (0xC): ctor 0x0094C380 calls
