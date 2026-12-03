@@ -494,10 +494,14 @@ def measure_objects(a):
                       size=hi - lo, external=st == 2,
                       copies=1 + copies.get(u['key'], 0), copies_differ=len(variants.get(u['key'], ())))
             r, bb = r0, b
+            # direct: the symbol's own address is proven (a COMDAT is placed by its own name); otherwise only its
+            # section's layout places it, next to a neighbour that is
+            it['direct'] = u['key'][0] == 'C'
             if u['key'][0] == 'S':
                 # a symbol of a non-COMDAT section with its own exe address: compared there; the section's layout
                 # (the order and padding of the unit's globals) differs from the exe's when that is not base + offset
                 own = sp.local.get((u['src'], n)) if st != 2 else sp.name.get(n)
+                it['direct'] = bool(own)
                 if own and (b is None or own[0] != b[0] + v):
                     bb = (own[0] - v, own[1])
                     r = compare_unit(sp, u, bb[0])

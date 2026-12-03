@@ -261,3 +261,52 @@ python tools/method_check.py --all include/<Header>.h
 # Verify DAOAddressLibrary ID stability after any naming update:
 python C:\project\DAOAddressLibrary\tools\addrlib.py kept
 ```
+
+---
+
+## 6. A Custom `DAOrigins.exe` (Built on Your Machine)
+
+`tools/custom_exe.py` turns the source into a working `DAOrigins.exe`: our compiled objects, plus whatever the source
+does not supply yet, taken from **your own** `DAOrigins.exe` (GOG `1.05.13263.0`, checked by its SHA-256) at build time.
+Everything it writes stays in the ignored `build/custom-exe/`; it contains parts of your exe and must never be committed
+or shared.
+
+```powershell
+python tools/custom_exe.py extract [--image <your DAOrigins.exe>] [--jobs 4]   # objects + measurements, ~10 min
+python tools/custom_exe.py build [--jobs 4]                                    # plan, link, audits, ~5 min
+```
+
+- `extract` checks the image, then refreshes the measurements the build decides by: `build_objs.py --set plain`,
+  `measure_link.py plain`, `code_coverage.py`, `data_compare.py`. Run it again after any source, header or tool change
+  (`build` refuses measurements older than the objects).
+- `build` (`tools/link/exefill.py`, `tools/link/exe_audit.py`) decides fresh, every time, who supplies each exe range:
+  - **source**: an annotated function the measuring link finds identical or a registered NONMATCHING; a
+    compiler-produced function `code_coverage` pairs as identical (an EH funclet only with its function); a data
+    symbol `data_compare` places with the exe's bytes. References into such a range bind to our symbol;
+  - **exe**: every other range of `.text`, `.rdata`, `.data` and `.tls`, as relocatable pieces: pointers made symbolic
+    from the exe's base relocations, rel32 branches leaving a piece found by recursive disassembly, a label at every
+    referenced address; only pieces something live refers to are linked. The C runtime and the third-party libraries
+    are the exe's (one copy, its initialisation order, heap and TLS): only import libraries are linked, and a library
+    name our objects call is bound to the exe address our matched code proves;
+  - **linker**: imports, IAT, exports, debug directory, relocations (link.exe, no `/FORCE`).
+  Our definitions whose bytes differ from the exe's (an annotated `differs`, a data symbol placed with other bytes, a
+  second definition of one variable) are redirected to the exe's; the TLS template and the C++ initializer table stay
+  the exe's (our thread variables and initializers are moved onto them). A library function the exe does not contain
+  at all (its callers there inlined the path to it) is linked alone from the toolchain library, its other definitions
+  made private. As the source grows the exe-filled part shrinks with no other change. A source piece overlapping an
+  exe piece, or a reference that cannot be bound, fails the build with a list.
+- Audits before anything is written: link (no unresolved, duplicate or absolute gaps: `final_link.gap_report`),
+  imports (same DLLs, order, functions), exports, exe-filled bytes and every pointer/rel32 in them, references (every
+  pointer and call target inside our identical code and data, which the per-function comparison masks, against the
+  exe's; reaching another import fails; two copies of one writable variable are listed), base relocations, TLS
+  template, resources, loader settings (headers, sections, entry point, load configuration).
+- Outputs: `DAOrigins.exe`, `DAOrigins.map`, `DAOrigins.pdb` (look a crash address up in the map), `coverage.json`
+  (bytes and functions from source vs from the exe per section, and the exe-filled ranges by owner: the to-do list),
+  `audit.json`, `build.json`.
+
+**Running it.** The build never writes into a game folder. Copy `DAOrigins.exe` over the one in the game's
+`bin_ship` folder (keep the original) and start it as usual. The game finds its data from its working directory: the
+game root is the working directory if it has a `modules` folder, else its parent (so `bin_ship` works); the user folder
+is `Documents\BioWare\Dragon Age\` (saves under `Characters\`, settings under `Settings\`); the registry key
+`HKLM\SOFTWARE\BioWare\Dragon Age` supplies the installed language code. The Steam and EA builds of 1.05 are different
+executables (a DRM wrapper, another link), but their data is the same version.
