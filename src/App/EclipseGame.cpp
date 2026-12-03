@@ -45,7 +45,6 @@
 #include "CTlkTable.h"
 #include "LocString.h"
 #include "MapWithDescriptor.h"
-#include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
 #include <math.h>
 #include "ECResMan.h"
@@ -64,11 +63,6 @@ MapWithDescriptor DAT_00c1d0e8((LocString()));
 MapWithDescriptor DAT_00c1d120((LocString()));
 MapWithDescriptor DAT_00c1d158((LocString()));
 ECBase::ECDynArray<unsigned int> DAT_00c1d1a4(0);
-SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification>
-    DAT_00c1d204(0);
-SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                     SmartData::ObserverNotification>
-    DAT_00c1d214((ECBase::ECString()));
 MapWithDescriptor DAT_00c1d2b8((LocString()));
 MapWithDescriptor DAT_00c1d2f0((LocString()));
 MapWithDescriptor DAT_00c1d328((LocString()));
