@@ -5373,3 +5373,7 @@ void OnlineFeatures::vf24(int)
 void OnlineFeatures::vf30(void *, int, void *)
 {
 }
+
+void OnlineFeatures::vf34(void *, int, void *)
+{
+}

@@ -173,7 +173,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
         Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> *errors); // 0x0048C610
     virtual void OnClientError(int code, int a, int b);                  // 0x00477E60
     virtual void vf30(void *awards, int status, void *results);
-    virtual void vf34();
+    virtual void vf34(void *awards, int status, void *results);
 
     // SmartData::SmartObject overrides (secondary vftable +0x8)
     virtual Messages::ClassInfo *GetClassInfo(); // 0x0048D090
