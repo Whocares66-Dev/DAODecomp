@@ -15,18 +15,6 @@ Graphics::TextureParameterMap::~TextureParameterMap()
 {
 }
 
-// FUNCTION: 0x005027B0
-Graphics::TextureParameterMap &Graphics::TextureParameterMap::operator=(const TextureParameterMap &other)
-{
-    if (this != &other)
-    {
-        std::map<unsigned int, Multithreading::SynchSafePointer<int> >::operator=(other);
-        defaultKey = other.defaultKey;
-        defaultValue.ptr = other.defaultValue.ptr;
-    }
-    return *this;
-}
-
 // From src/Rendering/0x004F4F70_Graphics_MaterialPassStateArray_Resize.cpp
 // FUNCTION: 0x004F4F70
 void Graphics::MaterialPassStateArray::Resize(unsigned int count)

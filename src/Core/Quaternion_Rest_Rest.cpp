@@ -48,47 +48,6 @@ static __forceinline void BlendRotations(Quaternion *out, const Quaternion *a, c
     out->w = bW + fromWeight * aW;
 }
 
-// From src/Core/0x0052E6D0_Quaternion_FromYawPitchRoll.cpp
-// FUNCTION: 0x0052E6D0
-Quaternion *Quaternion::FromYawPitchRoll(Quaternion *__restrict out, float x, float y, float z)
-{
-    static unsigned s_guard2;
-    static float s_axisX2[3];
-    static float s_axisY2[3];
-    static float s_axisZ2[3];
-    if ((s_guard2 & 1) == 0)
-    {
-        s_axisX2[0] = 1.0f;
-        s_guard2 |= 1;
-        s_axisX2[1] = 0.0f;
-        s_axisX2[2] = 0.0f;
-    }
-    if ((s_guard2 & 2) == 0)
-    {
-        s_axisY2[0] = 0.0f;
-        s_axisY2[2] = 0.0f;
-        s_guard2 |= 2;
-        s_axisY2[1] = 1.0f;
-    }
-    if ((s_guard2 & 4) == 0)
-    {
-        s_axisZ2[0] = 0.0f;
-        s_axisZ2[1] = 0.0f;
-        s_guard2 |= 4;
-        s_axisZ2[2] = 1.0f;
-    }
-    out->FromAxisAngle(s_axisX2, x);
-    Quaternion qY;
-    qY.FromAxisAngle(s_axisY2, y);
-    Quaternion qZ;
-    qZ.FromAxisAngle(s_axisZ2, z);
-    Quaternion *result = out;
-    Quaternion product;
-    *result = *Quaternion::Multiply(&product, *result, qY);
-    *result = *Quaternion::Multiply(&product, *result, qZ);
-    return result;
-}
-
 // From src/Core/0x0068CB00_Quaternion_Normalize.cpp
 // FUNCTION: 0x0068CB00
 void Quaternion::Normalize()

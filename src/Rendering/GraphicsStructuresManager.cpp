@@ -1,9 +1,10 @@
-// The original translation unit of the object 0x005725D0..0x00572A50 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00572500..0x00572630 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
 #define Core FrameBufferCore
+#include "IntLimits.h"
 #include "ECBase/ECDynArray.h"
 
 template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
@@ -76,6 +77,12 @@ class ScopedPoolId
 
 } // namespace
 
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+
+template <> GraphicsStructures::Array<Math::Point4f>::~Array() throw();
+
+template <> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
+
 namespace GraphicsStructures
 {
 void *CreatePolygonPrimitive(void *points, unsigned int count, void *corners, unsigned int cornerCount, int a, int b);
@@ -115,6 +122,10 @@ void DestroyXMLParser(IXMLParser *parser);
 } // namespace XMLParser2
 
 #include "GraphicsStructures/LoadMorph.h"
+
+extern ECBase::ECString g_mmhExtension;
+
+extern ECBase::ECString g_xmlExtension;
 
 #include <windows.h>
 #undef _interlockedbittestandset
@@ -157,6 +168,7 @@ namespace ShadowMaps
 void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
+
 extern ShaderBuffer s_shaderBuffer;
 
 } // namespace ShadowMaps
@@ -188,7 +200,6 @@ void *__cdecl GetPreallocatedResource(int index);
 void *__cdecl GetColorCurveTextureRef();
 
 } // namespace Renderer
-
 
 struct VectorStorage
 {
@@ -252,16 +263,71 @@ extern float g_fogOverrideCap;
 
 extern float g_fogOverrideZenith;
 
-// FUNCTION: 0x005725D0
-void GraphicsStructures::GraphicsStructuresManager::ReplaceFirstMeshNode(void *objectIface, void *mesh)
+// FUNCTION: 0x00572500
+GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStructuresManager::Get()
 {
-    Graphics::IBaseObject *object = static_cast<Graphics::IBaseObject *>(objectIface);
-    IObjectNodeMesh *node = static_cast<IObjectNodeMesh *>(object->GetSingleMeshInterface());
-    if (node != 0)
+    return s_instance;
+}
+
+// FUNCTION: 0x00572510
+void __cdecl GraphicsStructures::GraphicsStructuresManager::Destroy()
+{
+    if (s_instance != 0)
     {
-        node->ReplaceMesh(mesh);
-        object->SetFlagBits(0x200);
+        delete s_instance;
+        s_instance = 0;
     }
+}
+
+// From
+// src/Rendering/0x00572530_GraphicsStructures_GraphicsStructuresManager_DestroyObject.cpp
+// FUNCTION: 0x00572530
+bool GraphicsStructures::GraphicsStructuresManager::DestroyObject(void *objectIface, int batched)
+{
+    if (objectIface != 0)
+    {
+        Graphics::IBaseObject *iface = static_cast<Graphics::IBaseObject *>(objectIface);
+        Object &obj = static_cast<Object &>(*iface);
+        unsigned int flags = obj.GetFlags();
+        if ((flags & 2) == 0)
+        {
+            if (batched == 0)
+            {
+                batched = (int)g_graphics->GetCurrentScene();
+            }
+            ((Graphics::ISceneInstance *)batched)->SetObjectDetached((Graphics::IBaseObject *)objectIface, 1);
+            Object::ReleaseContents(&obj);
+        }
+        return true;
+    }
+    return false;
+}
+
+// From
+// src/Rendering/0x00572590_GraphicsStructures_GraphicsStructuresManager_GetObject.cpp
+// FUNCTION: 0x00572590
+void *GraphicsStructures::GraphicsStructuresManager::GetObject(int handle)
+{
+    void *p = FindByName((void *)handle);
+    if (p != 0)
+    {
+        return static_cast<Object *>(static_cast<Graphics::IBaseObject *>(p));
+    }
+    return 0;
+}
+
+// From
+// src/Rendering/0x005725B0_GraphicsStructures_GraphicsStructuresManager_GetRenderable.cpp
+// FUNCTION: 0x005725B0
+void *GraphicsStructures::GraphicsStructuresManager::GetRenderable(int handle)
+{
+    void *p = FindByName((void *)handle);
+    if (p != 0)
+    {
+        Object *object = static_cast<Object *>(static_cast<Graphics::IBaseObject *>(p));
+        return static_cast<Graphics::IRenderable *>(object);
+    }
+    return 0;
 }
 
 #include "Geometry.h"
@@ -281,6 +347,20 @@ static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &d
 {
     dependencies.Load(&file);
 }
+
+// FUNCTION: 0x005725D0
+void GraphicsStructures::GraphicsStructuresManager::ReplaceFirstMeshNode(void *objectIface, void *mesh)
+{
+    Graphics::IBaseObject *object = static_cast<Graphics::IBaseObject *>(objectIface);
+    IObjectNodeMesh *node = static_cast<IObjectNodeMesh *>(object->GetSingleMeshInterface());
+    if (node != 0)
+    {
+        node->ReplaceMesh(mesh);
+        object->SetFlagBits(0x200);
+    }
+}
+
+extern float g_triangulateInfinity;
 
 __forceinline wchar_t ResourceNameCharAt(const ECBase::ECString &name, unsigned i)
 {

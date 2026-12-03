@@ -95,15 +95,3 @@ static Console::ConsoleColorValue DAT_00c135ac(255.0f, 255.0f, 255.0f, 255.0f);
 static Console::ConsoleColorValue DAT_00c135bc(255.0f, 255.0f, 255.0f, 0.0f);
 Console::ConsoleColor Console::ConsoleString::s_visibleColor(DAT_00c135ac);
 Console::ConsoleColor Console::ConsoleString::s_fadedColor(DAT_00c135bc);
-
-// FUNCTION: 0x00870300
-int Console::ConsoleString::GetId()
-{
-    return id;
-}
-
-// folded in the exe with Stub::GetAddress_0x4 (0x006EF100)
-ECBase::ECString * Console::ConsoleString::GetText()
-{
-    return &str;
-}

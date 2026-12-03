@@ -619,12 +619,6 @@ int Renderer::SOSemanticOverride::Get()
     return 3;
 }
 
-// FUNCTION: 0x00533040
-int Renderer::SOSMResetInvisibles::Get()
-{
-    return 11;
-}
-
 Vector3 Renderer::SODistanceSort::s_eyePosition;
 
 // the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)

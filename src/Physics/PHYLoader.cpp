@@ -1,26 +1,59 @@
+// The original translation unit of the object 0x00589C90..0x0058C080 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+// Kept first. FUN_00588A60 (0x00588A60) passes VertexElement's constructor to the array-new helper, and
+// VC8 orders two of its loads by that constructor's declaration number: it has to be 24..63 modulo 64.
+// With nothing before this line it is always 32, whatever the other headers declare.
+#include "GraphicsStructures/VertexElement.h"
+#include "GraphicsStructures/MorphNodeXMLBuilder.h"
+#include "GraphicsStructures/Morph.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/StructReader.h"
+#include "Graphics/MaterialObject.h"
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
 #include "dao_vc8_intrin.h"
+#include "GraphicsStructures/StreamDataXMLBuilder.h"
+
+template <> inline ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *>::~ECDynArray()
+{
+}
+
+template __declspec(noinline) void std::vector<GraphicsStructures::StreamDataXMLBuilder *>::_Tidy() throw();
+
+extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
+
+extern GraphicsStructures::StreamDataXMLBuilder *DAT_00c32358;
+
+extern ECBase::ECString g_morphNameAttribute;
+
+static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
+    ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *> &arr, unsigned int i)
+{
+    if (i < arr.InlineSize())
+        return &arr.CheckedAt(i);
+    return &DAT_00c32358;
+}
+
 #include "GraphicsStructures/PHYLoader.h"
 #include "GraphicsStructures/PHYBuilder.h"
 #include "GraphicsStructures/PHYToBlueprintBuilder.h"
 #include "GraphicsStructures/PHYToXMLBuilder.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECString.h"
-#include "Gff4/StructReader.h"
 #include "Gff4/GenericRef.h"
 #include "Gff4/ListPtr.h"
-#include "Gff4/ImageView.h"
 #include "Resources.h" // verified class header (tools/adopt.py)
-#include "dao_vc8_intrin.h"
-#include "Gff4/ListReader.h"
-#include "Math/Vector4f.h"
 #include "Quaternion.h"
 #include "Physics/MemoryStream.h"
 #include "Math/Float4.h"
 #include "GraphicsStructures/ZeroVector4.h"
-
 #pragma intrinsic(_WriteBarrier, _ReadBarrier, _ReadWriteBarrier)
 
 extern ECBase::ECString g_mmhExtension;
+
 extern const unsigned int DAT_00AF046C;
 
 inline Resources::~Resources()
@@ -39,6 +72,7 @@ __forceinline GenericRef MakeRef(Block *block, unsigned imageSize, unsigned offs
     ref.unkC = type & 0xffff;
     return ref;
 }
+
 } // namespace Gff4
 
 namespace
@@ -65,122 +99,103 @@ class RootName
     RootName &operator=(const RootName &);
     __declspec(align(4)) unsigned char storage[sizeof(ECBase::ECString)];
 };
+
 } // namespace
 
 using GraphicsStructures::PHYLoader;
 
 // From src/Physics/0x0058B9A0_GraphicsStructures_PHYLoader_PHYLoader.cpp
+
+// Keep the standalone getter visible so VC8 can reuse the fallback slot between fields.
+inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field, void *fallback)
+{
+    if (field)
+    {
+        unsigned int imageWords[2];
+        Gff4::ImageHeader *header = reinterpret_cast<Gff4::ImageHeader *>(*GetQword_0x0(imageWords));
+        char *base = reinterpret_cast<char *>(header) + header->dataBase;
+        return Gff4::ReadStringPtrAt(base, (dataPtr + static_cast<Gff4::Field *>(field)->unk08) - base);
+    }
+    return *static_cast<void **>(fallback);
+}
+
+template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
+{
+}
+
 namespace GraphicsStructures
 {
-// FUNCTION: 0x0058B9A0
-PHYLoader::~PHYLoader()
-{
-    if (part)
-    {
-        delete part;
-        part = 0;
-    }
-}
-} // namespace GraphicsStructures
+unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
-// FUNCTION: 0x0058BB90
-bool GraphicsStructures::PHYLoader::ReadPHYRoot(Gff4::StructReader *reader)
-{
-    RootName rootName(*reader);
-    ECBase::ECString &name = rootName.Get();
-    const unsigned extensionLength = g_mmhExtension.size();
-    if (name.EndsWithNoCase(g_mmhExtension, extensionLength))
-    {
-        name.resize(name.size() - extensionLength);
-    }
-    part->BeginRoot(const_cast<wchar_t *>(name.c_str()));
-
-    union {
-        float volume;
-        unsigned remaining;
-    } state;
-    {
-        state.volume = 0.0f;
-        Gff4::TemplateView view;
-        void *field = reader->GetTemplateView(&view)->FindFieldById(0x185d);
-        state.volume = reader->ReadFloat(field, &state.volume);
-        part->SetObjectVolume(state.volume);
-    }
-
-    union {
-        Gff4::ListPtr listRef;
-        Gff4::GenericRef genericRef;
-    } ref;
-    reader->GetListPtrById(&ref.listRef, 6999);
-    const unsigned *list = ref.listRef.list;
-    const unsigned count = ref.listRef.Count();
-    _WriteBarrier();
-    if (count > 0)
-    {
-        const unsigned imageSize = ref.listRef.imageSize;
-        Block *block = ref.listRef.block;
-        const unsigned *offsetWord = list + 2;
-        state.remaining = count;
-        do
-        {
-            ref.genericRef = Gff4::MakeRef(block, imageSize, *offsetWord, offsetWord[-1]);
-            Gff4::StructReader child;
-            ref.genericRef.GetStructReader(reinterpret_cast<unsigned int *>(&child));
-            Gff4::TemplateView view;
-            const int label = child.GetTemplateView(&view)->GetLabel();
-            if (label == 0x65646f6e || label == 0x6868736d)
-            {
-                ReadPHYNode(&child);
-            }
-            offsetWord += 2;
-        } while (--state.remaining > 0);
-    }
-    return true;
 }
 
-// From src/Physics/0x0058BD60_GraphicsStructures_PHYLoader_PHYLoader.cpp
-// FUNCTION: 0x0058BD60
-GraphicsStructures::PHYLoader::PHYLoader(Multithreading::SynchSafePointer<int> safePointer) : part(0), sync(safePointer)
+static __forceinline const wchar_t *ReadNodeString(Gff4::StructReader *reader, unsigned int id, const wchar_t *fallback)
 {
+    Gff4::TemplateView view;
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    return static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback));
 }
 
-// FUNCTION: 0x0058BDD0
-bool GraphicsStructures::PHYLoader::LoadPHY(void *data, unsigned size, int type)
+static __forceinline unsigned int ReadNodeDword(Gff4::StructReader *reader, unsigned int id, unsigned int fallback)
 {
-    if (part)
-    {
-        delete part;
-    }
-    if (type == 1)
-    {
-        PHYToBlueprintBuilder *p = new PHYToBlueprintBuilder();
-        p->SetBlueprint(*reinterpret_cast<Multithreading::SynchSafePointer<ObjectBlueprint> *>(&sync));
-        part = p;
-    }
-    else if (type == 0)
-    {
-        part = new PHYToXMLBuilder();
-    }
-    Gff4::ImageView view(data, size);
-    if (!view.IsValid())
-    {
-        return false;
-    }
-    Gff4::StructReader reader;
-    view.GetRootStructReader(&reader);
-    return ReadPHYRoot(&reader);
+    Gff4::TemplateView view;
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    return reader->ReadDword(field, &fallback);
 }
 
-// From src/Physics/0x0058BF00_GraphicsStructures_PHYLoader_LoadFromResource.cpp
-// FUNCTION: 0x0058BF00
-bool PHYLoader::LoadFromResource(const void *name, int unused)
+static __forceinline float ReadNodeFloat(Gff4::StructReader *reader, unsigned int id, float fallback)
 {
-    Resources res = Resources::Find(*(const ECBase::ECString *)name, DAT_00AF046C);
-    if (res.resource != 0)
-    {
-        return LoadPHY(res.Data(), res.Size(), unused);
-    }
-    return false;
+    Gff4::TemplateView view;
+    Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(id);
+    return reader->ReadFloat(field, &fallback);
+}
+
+static __forceinline void ReadNodeList(Gff4::StructReader *reader, Gff4::ListReader *list, unsigned int id)
+{
+    Gff4::TemplateView view;
+    reader->ReadList(list, reader->GetTemplateView(&view)->FindFieldById(id));
+}
+
+static __forceinline void ReadNodeListPointer(Gff4::StructReader *reader, Gff4::StructReader::ListPointer *list,
+                                              unsigned int id)
+{
+    Gff4::TemplateView view;
+    reader->MakeListReader(list, reader->GetTemplateView(&view)->FindFieldById(id));
+}
+
+static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
+{
+    return list.first ? *list.first : 0;
+}
+
+static __forceinline unsigned int ListCountAt(const char *data, unsigned int offset)
+{
+    return data && offset != ~0u ? *reinterpret_cast<const unsigned int *>(data + offset) : 0;
+}
+
+static __forceinline Vector3 ReadNodeTranslation(Gff4::StructReader *reader, unsigned int id)
+{
+    Vector3 result;
+    Math::Vector4f zero(0.0f, 0.0f, 0.0f);
+    Gff4::TemplateView view;
+    reader->ReadFloatVector3(&result, reader->GetTemplateView(&view)->FindFieldById(id), &zero.x);
+    return result;
+}
+
+static __forceinline void AssignReadTranslation(Vector3 &out, const Vector3 &value)
+{
+    out.x = value.x;
+    out.y = value.y;
+    out.z = value.z;
+}
+
+// From
+// src/Rendering/0x00589C90_GraphicsStructures_MorphNodeXMLBuilder_ReadAttributes.cpp
+// FUNCTION: 0x00589C90
+void GraphicsStructures::MorphNodeXMLBuilder::ReadAttributes(void *attributeMap)
+{
+    morphName = (*static_cast<stdext::hash_map<std::wstring, ECBase::ECString> *>(
+        attributeMap))[*(const std::wstring *)&g_morphNameAttribute];
 }
 
 static __forceinline void ReadPhyListEntry(Gff4::GenericRef &ref, const Gff4::ListPtr &list, const unsigned *entry)
@@ -340,7 +355,6 @@ void GraphicsStructures::PHYLoader::ReadPHYShape(Gff4::StructReader *reader)
 
 namespace
 {
-
 __forceinline unsigned int ReadUIntInl(Gff4::StructReader *r, unsigned int id, unsigned int def)
 {
     Gff4::TemplateView view;
@@ -372,8 +386,11 @@ namespace ReadPHYJoint
 namespace ReadPHYJoint
 {
 float s_unlimited = std::numeric_limits<float>::infinity();
+
 }
+
 using ReadPHYJoint::s_unlimited;
+
 } // namespace ReadPHYJoint
 
 // FUNCTION: 0x0058A550
@@ -713,6 +730,20 @@ void GraphicsStructures::PHYLoader::ReadPHYCollisionObject(Gff4::StructReader *r
     part->EndCollisionObject();
 }
 
+namespace GraphicsStructures
+{
+// FUNCTION: 0x0058B9A0
+PHYLoader::~PHYLoader()
+{
+    if (part)
+    {
+        delete part;
+        part = 0;
+    }
+}
+
+} // namespace GraphicsStructures
+
 static __forceinline unsigned ReadPhyNodeCount(const unsigned *p)
 {
     _ReadWriteBarrier();
@@ -757,4 +788,104 @@ void GraphicsStructures::PHYLoader::ReadPHYNode(Gff4::StructReader *reader)
         }
     }
     part->EndNode();
+}
+
+// FUNCTION: 0x0058BB90
+bool GraphicsStructures::PHYLoader::ReadPHYRoot(Gff4::StructReader *reader)
+{
+    RootName rootName(*reader);
+    ECBase::ECString &name = rootName.Get();
+    const unsigned extensionLength = g_mmhExtension.size();
+    if (name.EndsWithNoCase(g_mmhExtension, extensionLength))
+    {
+        name.resize(name.size() - extensionLength);
+    }
+    part->BeginRoot(const_cast<wchar_t *>(name.c_str()));
+
+    union {
+        float volume;
+        unsigned remaining;
+    } state;
+    {
+        state.volume = 0.0f;
+        Gff4::TemplateView view;
+        void *field = reader->GetTemplateView(&view)->FindFieldById(0x185d);
+        state.volume = reader->ReadFloat(field, &state.volume);
+        part->SetObjectVolume(state.volume);
+    }
+
+    union {
+        Gff4::ListPtr listRef;
+        Gff4::GenericRef genericRef;
+    } ref;
+    reader->GetListPtrById(&ref.listRef, 6999);
+    const unsigned *list = ref.listRef.list;
+    const unsigned count = ref.listRef.Count();
+    _WriteBarrier();
+    if (count > 0)
+    {
+        const unsigned imageSize = ref.listRef.imageSize;
+        Block *block = ref.listRef.block;
+        const unsigned *offsetWord = list + 2;
+        state.remaining = count;
+        do
+        {
+            ref.genericRef = Gff4::MakeRef(block, imageSize, *offsetWord, offsetWord[-1]);
+            Gff4::StructReader child;
+            ref.genericRef.GetStructReader(reinterpret_cast<unsigned int *>(&child));
+            Gff4::TemplateView view;
+            const int label = child.GetTemplateView(&view)->GetLabel();
+            if (label == 0x65646f6e || label == 0x6868736d)
+            {
+                ReadPHYNode(&child);
+            }
+            offsetWord += 2;
+        } while (--state.remaining > 0);
+    }
+    return true;
+}
+
+// From src/Physics/0x0058BD60_GraphicsStructures_PHYLoader_PHYLoader.cpp
+// FUNCTION: 0x0058BD60
+GraphicsStructures::PHYLoader::PHYLoader(Multithreading::SynchSafePointer<int> safePointer) : part(0), sync(safePointer)
+{
+}
+
+// FUNCTION: 0x0058BDD0
+bool GraphicsStructures::PHYLoader::LoadPHY(void *data, unsigned size, int type)
+{
+    if (part)
+    {
+        delete part;
+    }
+    if (type == 1)
+    {
+        PHYToBlueprintBuilder *p = new PHYToBlueprintBuilder();
+        p->SetBlueprint(*reinterpret_cast<Multithreading::SynchSafePointer<ObjectBlueprint> *>(&sync));
+        part = p;
+    }
+    else if (type == 0)
+    {
+        part = new PHYToXMLBuilder();
+    }
+    Gff4::ImageView view(data, size);
+    if (!view.IsValid())
+    {
+        return false;
+    }
+    Gff4::StructReader reader;
+    view.GetRootStructReader(&reader);
+    return ReadPHYRoot(&reader);
+}
+
+// From src/Physics/0x0058BF00_GraphicsStructures_PHYLoader_LoadFromResource.cpp
+// FUNCTION: 0x0058BF00
+bool PHYLoader::LoadFromResource(const void *name, int unused)
+{
+    Resources res = Resources::Find(*(const ECBase::ECString *)name, DAT_00AF046C);
+    if (res.resource != 0)
+    {
+        return LoadPHY(res.Data(), res.Size(), unused);
+    }
+    return false;
 }

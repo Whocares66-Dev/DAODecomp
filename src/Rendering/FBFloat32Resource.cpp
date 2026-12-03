@@ -116,14 +116,3 @@ Renderer::FBFloat32Resource::FBFloat32Resource(const ECBase::ECString &name)
 {
     dirty = false;
 }
-
-// From src/Rendering/0x0045F4B0_Renderer_FBFloat32Resource_OnEvent.cpp
-// FUNCTION: 0x0045F4B0
-void Renderer::FBFloat32Resource::OnEvent(int event)
-{
-    if (event == 2 && ramp.active)
-    {
-        FloatRamp *r = &ramp;
-        r->Advance(g_effectDeltaTime);
-    }
-}

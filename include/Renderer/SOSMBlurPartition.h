@@ -3,7 +3,7 @@
 
 namespace Renderer
 {
-class SOSMBlurPartition : public Renderer::ISubmissionOperation
+class SOSMBlurPartition : public ISubmissionOperation
 {
   public:
     virtual void Execute(void *objects); // override slot 1, matched, 0x0046F5C0

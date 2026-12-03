@@ -3,7 +3,7 @@
 
 namespace Renderer
 {
-class ADMultiPassAffinity : public Renderer::IAffinityDirective
+class ADMultiPassAffinity : public IAffinityDirective
 {
   public:
     ADMultiPassAffinity();

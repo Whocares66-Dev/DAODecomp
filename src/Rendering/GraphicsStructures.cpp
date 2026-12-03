@@ -47,7 +47,7 @@ float DAT_00BF8468[24] = {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 
 unsigned short DAT_00BF84C8[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
                                    2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
 
-Math::VectorUA4f g_primitiveColor(Math::VectorUA4f::Uninitialized);
+extern Math::VectorUA4f g_primitiveColor;
 
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveBoxMesh(0);
 Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> g_primitiveConeMesh(0);
@@ -1345,20 +1345,6 @@ template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecor
 
 namespace GraphicsStructures
 {
-// FUNCTION: 0x00573380
-void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant)
-{
-    Graphics::IBaseObject *target = static_cast<Graphics::IBaseObject *>(object);
-    ECBase::ECDynArray<LightmapRecord> *records = static_cast<ECBase::ECDynArray<LightmapRecord> *>(lightmaps);
-    if (records && !records->empty())
-    {
-        target->ApplyLightmapRecords(records);
-        return;
-    }
-    ECBase::ECString *name = static_cast<ECBase::ECString *>(variant);
-    if (!name->empty())
-        target->SetTextureVariant(name);
-}
 } // namespace GraphicsStructures
 
 #include "GraphicsStructures/MorphBuilderXML.h"
@@ -1383,40 +1369,5 @@ static __forceinline bool MorphParseSucceeded(bool value)
 
 namespace GraphicsStructures
 {
-// FUNCTION: 0x0057A260
-Multithreading::SynchSafePointer<Morph> LoadMorph(ECBase::ECString *name, Graphics::GraphicsDriver *device)
-{
-    Multithreading::SynchSafePointer<Morph> result(0);
-    ECBase::ECString lower = name->ToLowerAscii();
-    unsigned int extension = lower.find(DAT_00C31D8C, 0);
-    const ECBase::ECString &suffix = extension != ECBase::ECString::npos ? g_emptyString : DAT_00C31D8C;
-    ECBase::ECString morphName = lower + suffix;
-    ECBase::ECString xmlName = morphName + g_xmlExtension;
-    if (ECResMan::IsValidResourceName(xmlName, false))
-    {
-        Resources res = Resources::Find(xmlName, DAT_00AF046C);
-        if (res.resource)
-        {
-            XMLParser3000::ExpatParser parser;
-            MorphBuilderXML builder(device);
-            if (MorphParseSucceeded(parser.Parse(static_cast<const char *>(res.Data()), res.Size(), &builder)))
-            {
-                result = static_cast<Morph *>(builder.TakeMorph());
-            }
-        }
-    }
-    if (!result.target)
-    {
-        Resources res = Resources::Find(morphName, DAT_00AF046C);
-        if (res.resource)
-        {
-            MorphBuilderXML builder(device);
-            if (MorphParseSucceeded(builder.Load(&res)))
-            {
-                result = static_cast<Morph *>(builder.TakeMorph());
-            }
-        }
-    }
-    return result;
-}
+Multithreading::SynchSafePointer<Morph> LoadMorph(ECBase::ECString *name, Graphics::GraphicsDriver *device);
 } // namespace GraphicsStructures

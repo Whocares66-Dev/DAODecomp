@@ -18,13 +18,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 float g_sceneFocalPlane = 1000.0f;
 
-// From src/Rendering/0x00457150_Renderer_FBEclipseResource_IsRegistered.cpp
-// FUNCTION: 0x00457150
-int __cdecl Renderer::FBEclipseResource::IsRegistered(void *key)
-{
-    return s_sharedTargets.map.find(*reinterpret_cast<const ECBase::ECString *>(key)) != s_sharedTargets.map.end();
-}
-
 // From
 // src/Rendering/0x0045D080_Renderer_FBEclipseResource_FBEclipseResource.cpp
 // FUNCTION: 0x0045D080

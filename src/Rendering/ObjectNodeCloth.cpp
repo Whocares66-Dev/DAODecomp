@@ -55,7 +55,6 @@ template <> inline ECBase::ECDynArray<RangePair>::~ECDynArray()
 {
 }
 
-
 static __forceinline bool HasParentData(const Physics::PhysicsCloth *cloth)
 {
     const Physics::MeshFootprint *mesh = static_cast<const Physics::MeshFootprint *>(cloth->meshData);

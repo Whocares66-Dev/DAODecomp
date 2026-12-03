@@ -15,14 +15,6 @@ void __cdecl String::TextToInt(const ECBase::ECString &text, int *value)
     stream >> *value;
 }
 
-// FUNCTION: 0x00458470
-void __cdecl String::ToFloat(const ECBase::ECString &text, float *value)
-{
-    std::wstringstream stream;
-    text.WriteTo(stream);
-    stream >> *value;
-}
-
 // FUNCTION: 0x00458520 String::FromFloat
 extern __declspec(selectany) void(__cdecl *const g_fromFloatEntry)(float *, ECBase::ECString *) = &String::FromFloat;
 

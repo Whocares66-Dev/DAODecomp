@@ -342,18 +342,6 @@ template <> void ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGr
     }
 }
 
-// FUNCTION: 0x00535280 ECBase::ECDynArray<Math::Float4>::`default constructor closure'
-void InstantiateFloat4ArrayConstructor()
-{
-    ECBase::ECDynArray<Math::Float4> arrays[5];
-}
-
-// FUNCTION: 0x00535290 ECBase::ECDynArray<float>::`default constructor closure'
-void InstantiateFloatArrayConstructor()
-{
-    ECBase::ECDynArray<float> arrays[5];
-}
-
 // FUNCTION: 0x00541A10
 template <> ECDynArray<AttachmentShape>::ECDynArray(unsigned int count)
 {

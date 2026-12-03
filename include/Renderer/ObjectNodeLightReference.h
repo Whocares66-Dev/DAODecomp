@@ -8,7 +8,7 @@ class ObjectNodeLight;
 }
 namespace Renderer
 {
-class ObjectNodeLightReference : public General::SafePointerList<Renderer::ObjectNodeLightReference>
+class ObjectNodeLightReference : public General::SafePointerList<ObjectNodeLightReference>
 {
   public:
     ObjectNodeLightReference(int p);

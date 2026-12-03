@@ -3,7 +3,7 @@
 
 namespace Renderer
 {
-class SOSMBindBackbuffer : public Renderer::ISubmissionOperation
+class SOSMBindBackbuffer : public ISubmissionOperation
 {
   public:
     virtual void Execute(void *objects); // override slot 1, matched, 0x0046F600

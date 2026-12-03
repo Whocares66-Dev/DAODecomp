@@ -1,14 +1,113 @@
+// The original translation unit of the object 0x00587F90..0x00588960 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "GraphicsStructures/TransformBuilder.h"
+
+__forceinline void StoreVector(float *out, const float &x, const float &y, const float &z)
+{
+    __declspec(align(16)) Math::Vector4f v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    *(__m128 *)out = *(__m128 *)&v;
+}
+
+#include <ctype.h>
+#include "WideStringStream.h"
+
+// out of line in the exe (0x004D29A0)
+template __declspec(noinline) std::wistream &std::wistream::get(wchar_t &ch);
+
+#include <stddef.h>
+
+namespace
+{
+typedef GraphicsStructures::TransformBuilder StdLayoutClass0;
+
+typedef char StdOffset0_TransformBuilder_data[offsetof(StdLayoutClass0, TransformBuilder_data) == 0x10 ? 1 : -1];
+
+typedef char StdOffset0_flagA[offsetof(StdLayoutClass0, flagA) == 0x20 ? 1 : -1];
+
+typedef char StdOffset0_flagB[offsetof(StdLayoutClass0, flagB) == 0x21 ? 1 : -1];
+
+typedef char StdOffset0_pad_0022[offsetof(StdLayoutClass0, pad_0022) == 0x22 ? 1 : -1];
+
+typedef char StdOffset0_rot[offsetof(StdLayoutClass0, rot) == 0x70 ? 1 : -1];
+
+typedef char StdOffset0_vec[offsetof(StdLayoutClass0, vec) == 0x80 ? 1 : -1];
+
+} // namespace
+
+#include "Gff4/StructReader.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/ValueRef.h"
+#include <string>
+#include <intrin.h>
+#include <xmmintrin.h>
+
+typedef std::wstring WideString;
+
+namespace Gff4
+{
+__declspec(noinline) void *ReadStringPtrAt(void *base, int offset);
+
+__declspec(noinline) float ReadFloat(void *base, int fieldOffset);
+
+} // namespace Gff4
+
+#include "GraphicsStructures/MaterialObjectInstancePropertiesBuilder.h"
+#include "Graphics/MaterialObject.h"
+
+extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
+
+namespace GraphicsStructures
+{
+struct AttrMap
+{
+    typedef stdext::hash_map<std::wstring, std::wstring> Entries;
+    Entries entries;
+    std::wstring unk28;
+    std::wstring unk44;
+};
+
+} // namespace GraphicsStructures
+
+using GraphicsStructures::AttrMap;
+
+struct AttrIterator
+{
+    AttrMap::Entries::const_iterator it;
+    bool more;
+};
+
+typedef std::list<AttrMap::Entries::value_type> AttrList;
+
+template <class Node> static __forceinline AttrList::const_iterator First(Node *head, const AttrList *list)
+{
+    // This is the embedded list of the attribute map already read by the caller.
+    __assume(list != 0);
+    Node *first = *(Node **)head;
+    return AttrList::const_iterator(first, list);
+}
+
+static __forceinline void *MakeMaterial(void *p)
+{
+    void *materialObject;
+    if (p == 0)
+        materialObject = 0;
+    else
+        materialObject = new Graphics::MaterialObject(p);
+    return materialObject;
+}
+
 // Kept first. FUN_00588A60 (0x00588A60) passes VertexElement's constructor to the array-new helper, and
 // VC8 orders two of its loads by that constructor's declaration number: it has to be 24..63 modulo 64.
 // With nothing before this line it is always 32, whatever the other headers declare.
 #include "GraphicsStructures/VertexElement.h"
 #include "GraphicsStructures/MorphNodeXMLBuilder.h"
 #include "GraphicsStructures/Morph.h"
-#include "Gff4/Field.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/ListReader.h"
-#include "Gff4/StructReader.h"
-#include "Graphics/MaterialObject.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include "dao_vc8_intrin.h"
@@ -17,9 +116,13 @@
 template <> inline ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *>::~ECDynArray()
 {
 }
+
 template __declspec(noinline) void std::vector<GraphicsStructures::StreamDataXMLBuilder *>::_Tidy() throw();
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
+
+extern GraphicsStructures::StreamDataXMLBuilder *DAT_00c32358;
+
 extern ECBase::ECString g_morphNameAttribute;
 
 static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
@@ -28,6 +131,101 @@ static __forceinline GraphicsStructures::StreamDataXMLBuilder **LookupStream(
     if (i < arr.InlineSize())
         return &arr.CheckedAt(i);
     return &arr.s_default;
+}
+
+// From
+// src/Rendering/0x00587F90_GraphicsStructures_TransformBuilder_ApplyToMatrix.cpp
+// FUNCTION: 0x00587F90
+void GraphicsStructures::TransformBuilder::ApplyToMatrix(float *matrix, float *quatOut, float *vec4Out, float *vec)
+{
+    if (flagA)
+    {
+        __declspec(align(16)) volatile Math::Vector4f values;
+        unsigned n = size();
+        for (unsigned i = 0; i < n; ++i)
+            (&values.x)[i] = TransformBuilder_data[i];
+        Math::VectorUA4f q((const void *)&values.x);
+        quatOut[0] = q.x;
+        quatOut[1] = q.y;
+        quatOut[2] = q.z;
+        quatOut[3] = q.w;
+        __declspec(align(16)) Math::Vector4f m[4];
+        Math::Matrix4x4f::FromQuaternion(&m[0].x, &q.x);
+        for (unsigned i = 0; i < 4; ++i)
+            for (unsigned j = 0; j < 3; ++j)
+            {
+                if (i == j)
+                    matrix[i * 4 + j] *= (&m[0].x)[i * 4 + j];
+                else
+                    matrix[i * 4 + j] = (&m[0].x)[i * 4 + j];
+            }
+    }
+    else if (flagB)
+    {
+        matrix[0] *= TransformBuilder_data[0];
+        (volatile float &)matrix[5] *= TransformBuilder_data[0];
+        (volatile float &)matrix[10] *= TransformBuilder_data[0];
+        StoreVector(vec, TransformBuilder_data[0], TransformBuilder_data[0], TransformBuilder_data[0]);
+    }
+    else
+    {
+        matrix[3] = TransformBuilder_data[0];
+        matrix[7] = TransformBuilder_data[1];
+        matrix[11] = TransformBuilder_data[2];
+        StoreVector(vec4Out, TransformBuilder_data[0], TransformBuilder_data[1], TransformBuilder_data[2]);
+    }
+}
+
+// The executable calls the VC8 string copy constructor out of line.
+#pragma inline_depth(0)
+#pragma inline_depth()
+
+// From src/Resources/0x00588290_Gff4_StructReader_ReadFloatVector3ById.cpp
+// FUNCTION: 0x00588290
+void *Gff4::StructReader::ReadFloatVector3ById(void *outVector3, int fieldId, const float *defaultValue)
+{
+    struct B
+    {
+        int a, b, c, d;
+    } buf;
+    ReadFloatVector3(outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
+    return outVector3;
+}
+
+// From
+// src/Rendering/0x005882D0_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_StartChildElement.cpp
+// FUNCTION: 0x005882D0
+void *GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildElement(const wchar_t *name,
+                                                                                     void *attributeMap)
+{
+    if (pad[0] != 0)
+    {
+        AttrMap *map = (AttrMap *)attributeMap;
+        const wchar_t **list = new const wchar_t *[map->entries.size() * 2 + 1];
+        list[map->entries.size() * 2] = 0;
+        AttrIterator state;
+        if (!map->entries.empty())
+        {
+            state.it = First(map->entries.end()._Mynode(), (const AttrList *)((const char *)map + 4));
+            state.more = true;
+            const wchar_t **output = list;
+            do
+            {
+                output[0] = (state.more ? state.it->first : map->unk28).c_str();
+                output[1] = (state.more ? state.it->second : map->unk44).c_str();
+                if (state.more)
+                {
+                    ++state.it;
+                    if (state.it == map->entries.end())
+                        state.more = false;
+                }
+                output += 2;
+            } while (state.more);
+        }
+        builder.StartElement((unsigned short *)name, (unsigned short **)list);
+        delete[] list;
+    }
+    return this;
 }
 
 // From
@@ -191,6 +389,7 @@ template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()
 namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
+
 }
 
 static __forceinline const wchar_t *ReadNodeString(Gff4::StructReader *reader, unsigned int id, const wchar_t *fallback)

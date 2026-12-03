@@ -33,67 +33,6 @@ float g_emitterLodDistance0[3] = {2000.0f, 80.0f, 30.0f};
 float g_treeLodFactor = 1.0f;
 float g_creatureShowDistance = 60.0f;
 
-// FUNCTION: 0x00458EB0
-void SetGraphicsDetailLevel(int level)
-{
-    g_graphics->WaitForRenderThread();
-    if (g_lowEndHardwareMode)
-        level = 0;
-    g_graphicsDetailLevel = level;
-    float uVar1;
-    switch (level)
-    {
-    case 0:
-        g_emitterLodDistance0[0] = 100.0f;
-        g_emitterLodDistance0[1] = 25.0f;
-        g_emitterLodDistance0[2] = 5.0f;
-        Renderer::ShadowMaps::SetEnabled(0);
-        g_treeLodFactor = 0.5f;
-        uVar1 = 30.0f;
-        break;
-    case 1:
-        g_emitterLodDistance0[0] = 1000.0f;
-        g_emitterLodDistance0[1] = 40.0f;
-        g_emitterLodDistance0[2] = 15.0f;
-        Renderer::ShadowMaps::SetEnabled(1);
-        g_treeLodFactor = 1.0f;
-        uVar1 = 35.0f;
-        break;
-    case 3:
-        g_emitterLodDistance0[0] = 1000.0f;
-        g_emitterLodDistance0[1] = 80.0f;
-        g_emitterLodDistance0[2] = 30.0f;
-        Renderer::ShadowMaps::SetEnabled(1);
-        g_treeLodFactor = 1.5f;
-        uVar1 = 60.0f;
-        break;
-    default:
-        g_emitterLodDistance0[0] = 1000.0f;
-        g_emitterLodDistance0[1] = 60.0f;
-        g_emitterLodDistance0[2] = 30.0f;
-        Renderer::ShadowMaps::SetEnabled(1);
-        g_treeLodFactor = 1.2f;
-        uVar1 = 50.0f;
-        break;
-    }
-    Graphics::MaterialManager::Get()->RebindMaterials();
-    Graphics::MaterialObjectManager::Get()->ReloadAll();
-    if (g_graphics)
-        g_graphics->ApplyLightQuality();
-    Renderer::ShadowMaps::SetDetailLevel(level);
-    float s = 0.0f;
-    if (g_graphicsDetailLevel == 0)
-        s = 0.2f;
-    float *vs = (float *)((char *)Renderer::GetViewState() + 0xc0);
-    vs[0] = s;
-    vs[1] = s;
-    vs[2] = s;
-    vs[3] = 1.0f;
-    g_creatureShowDistance = uVar1;
-    if (g_clientExoApp)
-        g_clientExoApp->RemakeTreeBounds();
-}
-
 // From src/Rendering/0x004D4FF0_TransformPositionInPlace.cpp
 // Candidate for 0x004D4FF0 TransformPositionInPlace.
 
@@ -114,12 +53,6 @@ class PositionedEntity
 // Candidate for 0x0053AD20 MaskedFlagsDiffer. Check: python tools/daocheck.py
 // <this file> Put the declarations it needs above (classes, callees, globals),
 // then the function.
-
-// FUNCTION: 0x0053AD20
-bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b)
-{
-    return (mask & a) != (mask & b);
-}
 
 // From src/Rendering/0x0053DF30_RandomSignedUnitFloat.cpp
 // Candidate for 0x0053DF30 RandomSignedUnitFloat.

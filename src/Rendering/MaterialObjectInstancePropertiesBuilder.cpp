@@ -82,44 +82,9 @@ GraphicsStructures::MaterialObjectInstancePropertiesBuilder::~MaterialObjectInst
 {
 }
 
-// From
-// src/Rendering/0x005882D0_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_StartChildElement.cpp
-// FUNCTION: 0x005882D0
-void *GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildElement(const wchar_t *name,
-                                                                                     void *attributeMap)
-{
-    if (pad[0] != 0)
-    {
-        AttrMap *map = (AttrMap *)attributeMap;
-        const wchar_t **list = new const wchar_t *[map->entries.size() * 2 + 1];
-        list[map->entries.size() * 2] = 0;
-        AttrIterator state;
-        if (!map->entries.empty())
-        {
-            state.it = First(map->entries.end()._Mynode(), (const AttrList *)((const char *)map + 4));
-            state.more = true;
-            const wchar_t **output = list;
-            do
-            {
-                output[0] = (state.more ? state.it->first : map->unk28).c_str();
-                output[1] = (state.more ? state.it->second : map->unk44).c_str();
-                if (state.more)
-                {
-                    ++state.it;
-                    if (state.it == map->entries.end())
-                        state.more = false;
-                }
-                output += 2;
-            } while (state.more);
-        }
-        builder.StartElement((unsigned short *)name, (unsigned short **)list);
-        delete[] list;
-    }
-    return this;
-}
-
 // FUNCTION: 0x005B4D80
-bool GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndChildElement(const wchar_t *, void *, bool *handled)
+bool GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndChildElement(const wchar_t *, void *,
+                                                                                  bool *handled)
 {
     *handled = false;
     return true;

@@ -2,6 +2,7 @@
 #include "Math/Vector3f.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterSpriteLinked.h"
+#include "GraphicsStructures/ObjectNodeEmitterMesh.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/SplatObject.h"
 #include "Graphics/MaterialObjectManager.h"
@@ -392,4 +393,13 @@ ECBase::ECString *GraphicsStructures::ObjectNodeEmitterBlueprint::GetSemanticNam
 Graphics::IBaseObject * GraphicsStructures::ObjectNodeEmitterBlueprint::GetMeshParticleModel()
 {
     return meshParticleModel;
+}
+
+// From
+// src/Rendering/0x00560080_GraphicsStructures_ObjectNodeEmitterBlueprint_ConstructMeshNode.cpp
+// FUNCTION: 0x00560080
+void *GraphicsStructures::ObjectNodeEmitterBlueprint::ConstructMeshNode(void *memory, void *owner, void *blueprint)
+{
+    return new (memory) ObjectNodeEmitterMesh<MeshParticle>(static_cast<Object *>(owner),
+                                                            static_cast<ObjectNodeBlueprint *>(blueprint));
 }

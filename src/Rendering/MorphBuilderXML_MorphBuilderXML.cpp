@@ -1,0 +1,123 @@
+// The original translation unit of the object 0x00587BD0..0x00587C30 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "GraphicsStructures/MorphBuilderXML.h"
+#include "GraphicsStructures/Morph.h"
+#include "GraphicsStructures/MorphPartXMLBuilder.h"
+#include "GraphicsStructures/MorphNodeXMLBuilder.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECStringHashParams.h"
+#include "Resources.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/StructReader.h"
+// The legacy reader's symbol names Morph, but it receives a MorphNodeXMLBuilder
+// in ECX. Keep the two spellings linked until that translation unit is moved.
+#pragma comment(linker,                                                                                                \
+                "/alternatename:?FUN_00588A60@MorphNodeXMLBuilder@GraphicsStructures@@QAE_NPAVStructReader@Gff4@@@Z="  \
+                "?ReadNode@Morph@GraphicsStructures@@QAE_NPAUStructReader@Gff4@@@Z")
+
+extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
+
+typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
+
+template <> GraphicsStructures::Morph::NodeInfo &MorphNodeMap::operator[](const ECBase::ECString &);
+
+extern ECBase::ECString g_morphNameAttribute;
+
+extern ECBase::ECString g_morphBuilderMorExtension;
+
+// From
+// src/Rendering/0x00587BD0_GraphicsStructures_MorphBuilderXML_MorphBuilderXML.cpp
+// FUNCTION: 0x00587BD0
+GraphicsStructures::MorphBuilderXML::MorphBuilderXML(void *owner) : morph(0), owner(owner), unk18(0)
+{
+}
+
+// From
+// src/Rendering/0x00587C00_GraphicsStructures_MorphBuilderXML_MorphBuilderXML.cpp
+// FUNCTION: 0x00587C00
+GraphicsStructures::MorphBuilderXML::~MorphBuilderXML()
+{
+    morph = 0;
+    unk18 = 0;
+}
+
+// From
+// src/Rendering/0x00587C20_GraphicsStructures_MorphBuilderXML_TakeMorph.cpp
+// FUNCTION: 0x00587C20
+void *GraphicsStructures::MorphBuilderXML::TakeMorph()
+{
+    void *p = morph;
+    morph = 0;
+    unk18 = 0;
+    return p;
+}
+
+namespace GraphicsStructures
+{
+static __forceinline unsigned StringListCount(const Gff4::StructReader::ListPointer &list, const char *base)
+{
+    if (!base || list.offset == ~0u)
+        return 0;
+    unsigned result;
+    memcpy(&result, base + list.offset, sizeof(result));
+    return result;
+}
+
+static __forceinline unsigned NodeListCount(const Gff4::ListReader &list)
+{
+    return list.first ? *list.first : 0u;
+}
+
+static __forceinline int MorphListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
+{
+    int offset;
+    memcpy(&offset, reader.dataPtr + field.unk08, sizeof(offset));
+    return offset;
+}
+
+static __forceinline void InitMorphNodeList(Gff4::ListReader &list, const Gff4::StructReader &reader,
+                                            const Gff4::Field *field)
+{
+    if (!field || MorphListOffset(reader, *field) == -1)
+    {
+        list.base = 0;
+        list.imageAddress = 0;
+        list.imageSize = 0;
+        list.elementType = ~0u;
+    }
+    else
+    {
+        const int offset = MorphListOffset(reader, *field);
+        const unsigned type = static_cast<unsigned short>(field->typeWord);
+        list.base = reinterpret_cast<char *>(reader.image) + offset + reader.image->dataBase;
+        list.imageAddress = reinterpret_cast<unsigned int>(reader.image);
+        list.imageSize = reader.imageSize;
+        list.elementType = type;
+    }
+}
+
+// These two inlined calls preserve VC8's string-temporary layout and push_back
+// argument order in both name-list loops.
+static __forceinline void AppendMorphEntry(ECBase::ECDynArray<ECBase::ECString> &names, const ECBase::ECString &name)
+{
+    names.push_back(name);
+}
+
+static __forceinline void AppendMorphName(Morph *const &morph, ECBase::ECString name, bool tint)
+{
+    const ECBase::ECString &entry = name;
+    if (tint)
+        AppendMorphEntry(morph->tintFileNames, entry);
+    else
+        AppendMorphEntry(morph->partNames, entry);
+}
+
+static __forceinline Morph::NodeInfo &GetMorphNode(MorphNodeMap &nodes, const ECBase::ECString &name)
+{
+    return nodes[name];
+}
+} // namespace GraphicsStructures

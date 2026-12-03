@@ -1,3 +1,7 @@
+// The original translation unit of the object 0x005C8210..0x005CA610 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "Math/CollisionOutputParameter.h"
 #include "EC/ChunkManager.h"
 #include "EC/CExteriorChunk.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
@@ -22,23 +26,29 @@
 #include "LodManager.h"
 #include "Graphics/ICamera.h"
 #include <math.h>
+
 extern const double DAT_00AFFF78;
 
 extern ECBase::ECString g_emptyString;
+
 int DAT_00C33C80;
 
 namespace SpeedTree
 {
 void __cdecl SetAllocator();
+
 }
 
 namespace EC
 {
 void GetRoomResourceSizes(int mode, void *name, bool layoutChunk, int *size, int *gpuSize);
+
 }
 
 EC::ChunkManager *EC::ChunkManager::s_instance;
+
 unsigned int EC::ChunkManager::s_globalFlags;
+
 const double EC::ChunkManager::s_viewerJumpDistanceSquared = 900.0;
 
 static __forceinline IRoomLayout *&RoomRef(FixedArray<IRoomLayout *> &rooms, unsigned int i)
@@ -62,6 +72,40 @@ static __forceinline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString
     return static_cast<Graphics::IBaseObject *>(manager->CreateObjectFromArgs(
         const_cast<ECBase::ECString *>(&modelName), const_cast<ECBase::ECString *>(&objectName), -1, -1, 0,
         &g_emptyString, &g_emptyString));
+}
+
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferFilter.h"
+#include "Renderer/FBIDumpRenderTarget.h"
+#include "Renderer/FBEffectBuilderXML2.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Renderer/FBIRunSemantic.h"
+#include "Renderer/FrameBufferStage.h"
+#include "Renderer/SubmissionQueueProgram.h"
+#include <wchar.h>
+
+extern int g_graphicsDetailLevel;
+
+extern void *g_pendingFBBind;
+
+typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
+
+typedef ResourceMap::_Mybase ResourceTree;
+
+template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferStage *>::~ECDynArray()
+{
+}
+
+template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferEffect *>::~ECDynArray()
+{
+}
+
+template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
+
+static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer::FrameBufferEffect *effect,
+                                                                       const ECBase::ECString &name)
+{
+    return effect->FindResource(&name);
 }
 
 // FUNCTION: 0x005C8210
@@ -413,6 +457,43 @@ bool EC::ChunkManager::HasPendingRooms()
     return result;
 }
 
+namespace Renderer
+{
+bool __cdecl FBParseDump(FrameBufferFilter *filter, FrameBufferEffect *effect);
+
+}
+
+// The executable labels this raw array accessor std::vector<?>::begin.
+
+namespace Renderer
+{
+bool __cdecl FBParseAssignment(wchar_t *name, FrameBufferFilter *filter, FrameBufferEffect *effect);
+
+bool __cdecl FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect *effect);
+
+bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect);
+
+bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *filter, wchar_t *line);
+
+} // namespace Renderer
+
+#include "Renderer/FrameBufferResource.h"
+
+typedef WStringMap<Renderer::FrameBufferResource *> RMap;
+
+// Begin with the empty case first (the branch order here: jne to the begin()
+// path).
+static __forceinline void BeginE(RMap &m, RMap::Iterator &it)
+{
+    if (m.map.empty())
+        it.valid = false;
+    else
+    {
+        it.it = m.map.begin();
+        it.valid = true;
+    }
+}
+
 // FUNCTION: 0x005C92B0
 void EC::ChunkManager::RemovePendingRoom(void *room)
 {
@@ -564,6 +645,169 @@ EC::ChunkManager::~ChunkManager()
     }
 }
 
+extern "C" unsigned long __stdcall GetTickCount();
+
+extern LodManager g_lodManager;
+
+namespace AreaLayout
+{
+namespace Update
+{
+bool s_treeUpdateEnabled = true;
+
+}
+
+} // namespace AreaLayout
+
+static __forceinline EC::ITimer *GetGameTimer(EclipseGame *game)
+{
+    return game->timerB4;
+}
+
+template <> inline __declspec(noinline) EC::ChunkViewer **ECBase::ECDynArray<EC::ChunkViewer *>::Begin()
+{
+    if (!this->empty())
+        return &this->front();
+    return 0;
+}
+
+// FUNCTION: 0x005CA1B0
+void EC::ChunkManager::Update()
+{
+    s_instance = this;
+    const unsigned int now = GetTickCount();
+    const unsigned int elapsedMs = now - f540;
+    const float dt = (elapsedMs * 0.001f) > 0.1f ? 0.1f : (elapsedMs * 0.001f);
+    f540 = now;
+    if (!flag510 || !AreaLayout::Update::s_treeUpdateEnabled)
+        return;
+
+    if (f534)
+    {
+        f534->UpdateModels();
+        if (!g_clientExoApp->pausedFlag.Get())
+        {
+            if (EclipseGame::Get())
+            {
+                f534->UpdateWinds(GetGameTimer(EclipseGame::Get())->GetDeltaSeconds());
+            }
+            else
+            {
+                f534->UpdateWinds(dt);
+            }
+        }
+    }
+
+    if (!f580)
+    {
+        const Math::Vector4f *point = &streamPoint;
+        Math::Vector4f previousPosition(point->x, point->y, point->z);
+        if (useViewers)
+        {
+            ChunkViewer **list = viewers.Begin();
+            unsigned int count = viewers.InlineSize();
+            for (unsigned int i = 0; i < count; ++i)
+            {
+                if (list[i]->active)
+                {
+                    streamPoint.v = list[i]->position.v;
+                    break;
+                }
+            }
+        }
+        else
+        {
+            Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+            if (camera)
+                camera->GetPosition(&streamPoint.x);
+        }
+        if (!f581 && !g_clientExoApp->GetGameMode() &&
+            Math::Vector4f::DistanceSquared(&previousPosition, &streamPoint) > s_viewerJumpDistanceSquared)
+        {
+            f583 = false;
+            f581 = true;
+            DAT_00C33C80 = 1;
+            f584 = false;
+            f582 = g_clientExoApp->pausedFlag.Get();
+            g_clientExoApp->SetPaused(true, false);
+        }
+    }
+
+    IRoomLayout **roomList = rooms.GetData();
+    unsigned int count = rooms.Size();
+    if (!count)
+        return;
+
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        IRoomLayout *room = roomList[i];
+        if (room)
+            room->Update(dt, this);
+    }
+
+    if (f508)
+    {
+        int state;
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            IRoomLayout *room = roomList[i];
+            if (room && room->loadState != 3)
+            {
+                f508->Decide(reinterpret_cast<Layout *>(this), 0, reinterpret_cast<Chunk *>(room), &state);
+                room->SetState(state, this, 0);
+            }
+        }
+    }
+    else if (f50C)
+    {
+        int state = 0;
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            IRoomLayout *room = roomList[i];
+            if (room && room->loadState != 3)
+            {
+                f50C->Update(this);
+                f50C->DecideRoomState(this, room, &state);
+                if (state)
+                    room->SetState(state, this, 0);
+            }
+        }
+    }
+    else
+    {
+        UpdateRoomStates();
+    }
+
+    if (f581)
+    {
+        if (!f584)
+        {
+            g_lodManager.Update(1000.0f);
+            f584 = true;
+        }
+        const unsigned char lodPending = static_cast<unsigned char>(g_lodManager.updatePending);
+        const int pending = lodPending > CountPendingRooms() ? static_cast<unsigned char>(g_lodManager.updatePending)
+                                                             : CountPendingRooms();
+        if (!f583 && pending > 0)
+        {
+            g_clientExoApp->guiSystem->ShowScene(0x21);
+            f583 = true;
+        }
+        if (!pending)
+        {
+            f581 = false;
+            DAT_00C33C80 = 0;
+            if (f583)
+            {
+                g_clientExoApp->guiSystem->CloseScene(0x21);
+                f583 = false;
+            }
+            if (!f582)
+                g_clientExoApp->SetPaused(false, false);
+        }
+    }
+}
+
 // FUNCTION: 0x005CA590
 void EC::ChunkManager::LoadStatic(const Math::Vector4f &viewPoint)
 {
@@ -711,6 +955,7 @@ struct __declspec(align(16)) AtmosphereReadWorkspace
     Math::Float4 b;
     int view[4];
 };
+
 // FUNCTION: 0x005D00B0
 void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
 {
@@ -983,170 +1228,15 @@ int EC::ChunkManager::GetRoomIdOfCell(int key)
     return roomIdOfCell.FindValue(key);
 }
 
-extern "C" unsigned long __stdcall GetTickCount();
-extern LodManager g_lodManager;
-namespace AreaLayout
-{
-namespace Update
-{
-bool s_treeUpdateEnabled = true;
-}
-} // namespace AreaLayout
-
-static __forceinline EC::ITimer *GetGameTimer(EclipseGame *game)
-{
-    return game->timerB4;
-}
-
-template <> inline __declspec(noinline) EC::ChunkViewer **ECBase::ECDynArray<EC::ChunkViewer *>::Begin()
-{
-    if (!this->empty())
-        return &this->front();
-    return 0;
-}
-
-// FUNCTION: 0x005CA1B0
-void EC::ChunkManager::Update()
-{
-    s_instance = this;
-    const unsigned int now = GetTickCount();
-    const unsigned int elapsedMs = now - f540;
-    const float dt = (elapsedMs * 0.001f) > 0.1f ? 0.1f : (elapsedMs * 0.001f);
-    f540 = now;
-    if (!flag510 || !AreaLayout::Update::s_treeUpdateEnabled)
-        return;
-
-    if (f534)
-    {
-        f534->UpdateModels();
-        if (!g_clientExoApp->pausedFlag.Get())
-        {
-            if (EclipseGame::Get())
-            {
-                f534->UpdateWinds(GetGameTimer(EclipseGame::Get())->GetDeltaSeconds());
-            }
-            else
-            {
-                f534->UpdateWinds(dt);
-            }
-        }
-    }
-
-    if (!f580)
-    {
-        const Math::Vector4f *point = &streamPoint;
-        Math::Vector4f previousPosition(point->x, point->y, point->z);
-        if (useViewers)
-        {
-            ChunkViewer **list = viewers.Begin();
-            unsigned int count = viewers.InlineSize();
-            for (unsigned int i = 0; i < count; ++i)
-            {
-                if (list[i]->active)
-                {
-                    streamPoint.v = list[i]->position.v;
-                    break;
-                }
-            }
-        }
-        else
-        {
-            Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
-            if (camera)
-                camera->GetPosition(&streamPoint.x);
-        }
-        if (!f581 && !g_clientExoApp->GetGameMode() &&
-            Math::Vector4f::DistanceSquared(&previousPosition, &streamPoint) > s_viewerJumpDistanceSquared)
-        {
-            f583 = false;
-            f581 = true;
-            DAT_00C33C80 = 1;
-            f584 = false;
-            f582 = g_clientExoApp->pausedFlag.Get();
-            g_clientExoApp->SetPaused(true, false);
-        }
-    }
-
-    IRoomLayout **roomList = rooms.GetData();
-    unsigned int count = rooms.Size();
-    if (!count)
-        return;
-
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        IRoomLayout *room = roomList[i];
-        if (room)
-            room->Update(dt, this);
-    }
-
-    if (f508)
-    {
-        int state;
-        for (unsigned int i = 0; i < count; ++i)
-        {
-            IRoomLayout *room = roomList[i];
-            if (room && room->loadState != 3)
-            {
-                f508->Decide(reinterpret_cast<Layout *>(this), 0, reinterpret_cast<Chunk *>(room), &state);
-                room->SetState(state, this, 0);
-            }
-        }
-    }
-    else if (f50C)
-    {
-        int state = 0;
-        for (unsigned int i = 0; i < count; ++i)
-        {
-            IRoomLayout *room = roomList[i];
-            if (room && room->loadState != 3)
-            {
-                f50C->Update(this);
-                f50C->DecideRoomState(this, room, &state);
-                if (state)
-                    room->SetState(state, this, 0);
-            }
-        }
-    }
-    else
-    {
-        UpdateRoomStates();
-    }
-
-    if (f581)
-    {
-        if (!f584)
-        {
-            g_lodManager.Update(1000.0f);
-            f584 = true;
-        }
-        const unsigned char lodPending = static_cast<unsigned char>(g_lodManager.updatePending);
-        const int pending = lodPending > CountPendingRooms() ? static_cast<unsigned char>(g_lodManager.updatePending)
-                                                             : CountPendingRooms();
-        if (!f583 && pending > 0)
-        {
-            g_clientExoApp->guiSystem->ShowScene(0x21);
-            f583 = true;
-        }
-        if (!pending)
-        {
-            f581 = false;
-            DAT_00C33C80 = 0;
-            if (f583)
-            {
-                g_clientExoApp->guiSystem->CloseScene(0x21);
-                f583 = false;
-            }
-            if (!f582)
-                g_clientExoApp->SetPaused(false, false);
-        }
-    }
-}
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-#include "ECBase/ECDynArrayOps.h"
+// FUNCTION: 0x005CFCF0 std::vector<Math::CollisionOutputParameter>::size
+template std::vector<Math::CollisionOutputParameter>::size_type std::vector<Math::CollisionOutputParameter>::size()
+    const;
 
 // folded in the exe with Stub::GetDword_0x84 (0x005CF910)
 unsigned int EC::ChunkManager::GetTreeControllerCount()
 {
     return i84;
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

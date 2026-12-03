@@ -70,7 +70,7 @@ bool __cdecl ProvideShaderParameter(MaterialParam *param, void *context, void *b
 
 extern unsigned int g_materialApplyGeneration;
 
-extern Graphics::MaterialPass * g_lastAppliedMaterialPass;
+extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
 
 int Graphics::MaterialPass::s_frameStat;
 

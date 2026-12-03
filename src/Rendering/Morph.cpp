@@ -1,3 +1,9 @@
+// The original translation unit of the object 0x00569090..0x00571520 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+// Keep this expression at x87 precision until the result is passed to SetLod.
+#define SPEEDTREE_LOD_MAX(value, low) ((value) > (low) ? (value) : (low))
+#define SPEEDTREE_LOD_MIN(value, high) ((value) < (high) ? (value) : (high))
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include "Math/Float4.h"
@@ -6,20 +12,28 @@ typedef ECBase::ECDynArray<Math::Float4> VectorParameterArray;
 
 // These container operations are called out of line in the morph writer.
 template __declspec(noinline) __declspec(nothrow) void std::vector<float *>::_Tidy();
+
 template __declspec(noinline) __declspec(nothrow) void std::vector<unsigned>::_Tidy();
+
 template __declspec(noinline) std::vector<ECBase::ECString>::~vector();
+
 template __declspec(noinline) __declspec(nothrow) void std::vector<VectorParameterArray *>::_Tidy();
+
 template __declspec(noinline) __declspec(nothrow) void std::vector<Math::Float4>::_Tidy();
+
 template __declspec(noinline) std::vector<Math::Float4>::size_type std::vector<Math::Float4>::size() const;
 
 template __forceinline ECBase::ECDynArray<float *>::~ECDynArray();
+
 template __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray();
+
 template __forceinline ECBase::ECDynArray<ECBase::ECString>::~ECDynArray();
+
 template __forceinline ECBase::ECDynArray<VectorParameterArray *>::~ECDynArray();
+
 template __forceinline ECBase::ECDynArray<Math::Float4>::~ECDynArray();
 
 #include "GraphicsStructures/Morph.h"
-
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "ECMemory/ECMemory.h"
 #include "Gff4/Field.h"
@@ -48,28 +62,20 @@ template __forceinline void MorphTargetTable::_Mybase::clear();
 
 // The GFF4 templates call the vector cleanup directly.
 template __declspec(noinline) __declspec(nothrow) void std::vector<Gff4::Field>::_Tidy();
+
 template <> __forceinline ECBase::ECDynArray<Gff4::Field>::~ECDynArray()
 {
 }
 
-#include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "Gff4/FlatFile.h"
 #include "Gff4/FlatRef.h"
-#include "Graphics/MaterialObject.h"
-#include "Graphics/MaterialParameterNames.h"
-#include "TexManager/TextureManager.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
-#include "Graphics/GraphicsDriver.h"
 #include "Gff4/FlatListRef.h"
 #include "Math/Point4f.h"
 #include "Math/VectorUA4f.h"
-
-#include "Gff4/FlatFile.h"
-
 namespace GraphicsStructures
 {
-
 // FUNCTION: 0x00569090
 ECBase::ECDynArray<Math::Float4> *Morph::NodeInfo::FindVector4ArrayParameter(void *name)
 {
@@ -108,6 +114,15 @@ void Morph::NodeInfo::VisitResources(void *visitor)
     }
 }
 
+} // namespace GraphicsStructures
+
+// A hash-map insertion copies the material name and the node into one map entry.
+// FUNCTION: 0x005694B0 std::pair<ECBase::ECString,GraphicsStructures::Morph::NodeInfo>::pair
+template std::pair<const ECBase::ECString, GraphicsStructures::Morph::NodeInfo>::pair(
+    const std::pair<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> &);
+
+namespace GraphicsStructures
+{
 // FUNCTION: 0x00569500
 void Morph::NodeInfo::Release(void *manager)
 {
@@ -145,123 +160,12 @@ void Morph::VisitResources(void *visitor)
     }
 }
 
-// FUNCTION: 0x0056C6F0
-bool Morph::WriteXML(WideStringStream &stream)
-{
-    if (name.empty())
-    {
-        return false;
-    }
-
-    stream << "<?xml version=\"1.0\" ?>\n";
-    *(stream << "<Morph Name=\"").ResetWideStringStream(name) << ".mor.xml\">\n";
-
-    for (unsigned int i = 0; i < partNames.InlineSize(); ++i)
-    {
-        *(stream << "<Part Name=\"").ResetWideStringStream(partNames[i]) << "\"/>\n";
-    }
-    for (unsigned int i = 0; i < tintFileNames.InlineSize(); ++i)
-    {
-        *(stream << "<TintFile Name=\"").ResetWideStringStream(tintFileNames[i]) << "\"/>\n";
-    }
-
-    NodeMap::Cursor pos;
-    for (nodes.Begin(pos); pos.second; nodes.Next(pos))
-    {
-        const ECBase::ECString &key = pos.second ? pos.first->first : nodes.name;
-        nodes.GetValue(pos).WriteXML(&stream, key);
-    }
-
-    stream << "</Morph>\n";
-    return true;
-}
-
-static __forceinline void AddNodeField(Gff4::Template &node, unsigned int id, unsigned int type)
-{
-    node.AddField(id, Gff4::FieldType(type));
-}
-
-// FUNCTION: 0x0056F1B0
-Morph::NodeTemplates Morph::AddNodeTemplates(Gff4::FlatFile *flatFile)
-{
-    Gff4::Template position(0x6d727074);
-    AddNodeField(position, 2, 0xe);
-    AddNodeField(position, 0x59db, 0xe);
-    unsigned int positionIndex = flatFile->AddAlignedTemplate(&position);
-
-    Gff4::Template vector(0x6d727076);
-    AddNodeField(vector, 2, 0xe);
-    AddNodeField(vector, 0x11, 0x8000000c);
-    unsigned int vectorIndex = flatFile->AddAlignedTemplate(&vector);
-
-    Gff4::Template factor(0x6d727066);
-    AddNodeField(factor, 2, 0xe);
-    AddNodeField(factor, 0x59df, 8);
-    unsigned int factorIndex = flatFile->AddAlignedTemplate(&factor);
-
-    Gff4::Template node(0x65646f6e);
-    AddNodeField(node, 2, 0xe);
-    AddNodeField(node, 4, 10);
-    AddNodeField(node, 0x1f58, 0x80000008);
-    AddNodeField(node, 0x1f4d, 4);
-    AddNodeField(node, 0x59dc, positionIndex | 0xc0000000);
-    AddNodeField(node, 0x59dd, vectorIndex | 0xc0000000);
-    AddNodeField(node, 0x59de, factorIndex | 0xc0000000);
-
-    NodeTemplates result;
-    result.node = flatFile->AddAlignedTemplate(&node);
-    result.position = positionIndex;
-    result.vector = vectorIndex;
-    result.factor = factorIndex;
-    return result;
-}
-
-} // namespace GraphicsStructures
-
-// FUNCTION: 0x00569CD0
-void GraphicsStructures::Morph::GetMemoryFootprint(int *main, int *other)
-{
-    *main = 0;
-    *other = 0;
-    *main += GetListByteSize() + sizeof(Morph);
-    *main += name.size() * 2;
-    int own = 0, shared = 0;
-    NodeMap::Cursor pos = nodes.First();
-    while (pos.second)
-    {
-        nodes.GetValue(pos).GetMemoryFootprint(&own, &shared);
-        *main += own + (pos.second ? pos.first->first : nodes.name).size() * 2;
-        *other += shared;
-        nodes.Next(pos);
-    }
-    unsigned count = partNames.InlineSize();
-    for (unsigned i = 0; i < count; ++i)
-        *main += partNames[i].size() * 2;
-    count = tintFileNames.InlineSize();
-    for (unsigned i = 0; i < count; ++i)
-        *main += tintFileNames[i].size() * 2;
-}
-
-// A hash-map insertion copies the material name and the node into one map entry.
-// FUNCTION: 0x005694B0 std::pair<ECBase::ECString,GraphicsStructures::Morph::NodeInfo>::pair
-template std::pair<const ECBase::ECString, GraphicsStructures::Morph::NodeInfo>::pair(
-    const std::pair<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> &);
-
-typedef StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Map MorphNodeTable;
-template __declspec(noinline) MorphNodeTable::hash_map(const key_compare &traits, const allocator_type &alloc);
-
-// FUNCTION: 0x0056B040
-template <>
-StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::StringMap(GraphicsStructures::Morph::NodeInfo value)
-    : map(MorphNodeTable::key_compare(), MorphNodeTable::allocator_type()), defaultValue(value)
-{
-}
-
-namespace GraphicsStructures
-{
 typedef Graphics::TextureParameterMap TextureParameterMap;
+
 typedef Multithreading::SynchSafePointer<int> StoredTextureHandle;
+
 typedef TexManager::TextureManager::TexturePtr TexturePtr;
+
 typedef std::map<unsigned int, StoredTextureHandle> TextureTree;
 
 struct TextureParameterIterator
@@ -375,31 +279,46 @@ void Morph::NodeInfo::ApplyMaterialParams(void *materialInstance, bool remove)
         }
     }
 }
+
 } // namespace GraphicsStructures
 
-namespace GraphicsStructures
+// FUNCTION: 0x00569CD0
+void GraphicsStructures::Morph::GetMemoryFootprint(int *main, int *other)
 {
-// FUNCTION: 0x0056EC40
-Morph::~Morph()
-{
-    if (manager)
+    *main = 0;
+    *other = 0;
+    *main += GetListByteSize() + sizeof(Morph);
+    *main += name.size() * 2;
+    int own = 0, shared = 0;
+    NodeMap::Cursor pos = nodes.First();
+    while (pos.second)
     {
-        NodeMap::Cursor pos = nodes.First();
-        while (pos.second)
-        {
-            nodes.GetValue(pos).Release(manager);
-            nodes.Next(pos);
-        }
+        nodes.GetValue(pos).GetMemoryFootprint(&own, &shared);
+        *main += own + (pos.second ? pos.first->first : nodes.name).size() * 2;
+        *other += shared;
+        nodes.Next(pos);
     }
-    partNames.Clear(false);
-    tintFileNames.Clear(false);
-    targets.map.clear();
+    unsigned count = partNames.InlineSize();
+    for (unsigned i = 0; i < count; ++i)
+        *main += partNames[i].size() * 2;
+    count = tintFileNames.InlineSize();
+    for (unsigned i = 0; i < count; ++i)
+        *main += tintFileNames[i].size() * 2;
 }
-} // namespace GraphicsStructures
+
+typedef StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Map MorphNodeTable;
+
+template __declspec(noinline) MorphNodeTable::hash_map(const key_compare &traits, const allocator_type &alloc);
+
+// FUNCTION: 0x0056B040
+template <>
+StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::StringMap(GraphicsStructures::Morph::NodeInfo value)
+    : map(MorphNodeTable::key_compare(), MorphNodeTable::allocator_type()), defaultValue(value)
+{
+}
 
 namespace Gff4
 {
-
 static __forceinline void *FindField(FlatRef &ref, unsigned id)
 {
     TemplateView view;
@@ -457,16 +376,19 @@ static __forceinline bool AddArrayParameter(ECBase::ECDynArray<ECBase::ECString>
 }
 
 unsigned int GetVertexStride(VertexElement *);
+
 template <class MapT> struct ConstMapIter
 {
     typename MapT::Tree::const_iterator current;
     bool valid;
 };
+
 template <class MapT> static __forceinline void BeginConstMap(const MapT &m, ConstMapIter<MapT> &i)
 {
     i.current = m.entries.begin();
     i.valid = true;
 }
+
 template <class MapT> static __forceinline void NextConstMap(const MapT &m, ConstMapIter<MapT> &i)
 {
     if (i.valid)
@@ -476,11 +398,13 @@ template <class MapT> static __forceinline void NextConstMap(const MapT &m, Cons
             i.valid = false;
     }
 }
+
 template <class MapT>
 static __forceinline const typename MapT::Tree::key_type &KeyConstMap(const MapT &m, const ConstMapIter<MapT> &i)
 {
     return i.valid ? i.current->first : m.key;
 }
+
 template <class MapT>
 static __forceinline const typename MapT::Tree::mapped_type &ValueConstMap(const MapT &m, const ConstMapIter<MapT> &i)
 {
@@ -555,6 +479,37 @@ static __forceinline WideStringStream *WriteMorphXmlFloatRef(WideStringStream *s
 {
     WriteMorphXmlFloat(s, v);
     return s;
+}
+
+// FUNCTION: 0x0056C6F0
+bool Morph::WriteXML(WideStringStream &stream)
+{
+    if (name.empty())
+    {
+        return false;
+    }
+
+    stream << "<?xml version=\"1.0\" ?>\n";
+    *(stream << "<Morph Name=\"").ResetWideStringStream(name) << ".mor.xml\">\n";
+
+    for (unsigned int i = 0; i < partNames.InlineSize(); ++i)
+    {
+        *(stream << "<Part Name=\"").ResetWideStringStream(partNames[i]) << "\"/>\n";
+    }
+    for (unsigned int i = 0; i < tintFileNames.InlineSize(); ++i)
+    {
+        *(stream << "<TintFile Name=\"").ResetWideStringStream(tintFileNames[i]) << "\"/>\n";
+    }
+
+    NodeMap::Cursor pos;
+    for (nodes.Begin(pos); pos.second; nodes.Next(pos))
+    {
+        const ECBase::ECString &key = pos.second ? pos.first->first : nodes.name;
+        nodes.GetValue(pos).WriteXML(&stream, key);
+    }
+
+    stream << "</Morph>\n";
+    return true;
 }
 
 // FUNCTION: 0x0056B500
@@ -724,6 +679,7 @@ void Morph::NodeInfo::WriteXML(WideStringStream *stream, const ECBase::ECString 
         WriteMorphXmlText(stream, "</MeshHierarchy>\n");
     }
 }
+
 
 // FUNCTION: 0x0056CEF0
 void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, const NodeTemplates &templates)
@@ -901,10 +857,69 @@ void Morph::NodeInfo::Write(Gff4::FlatRef *ref, const ECBase::ECString &name, co
         }
     }
 }
+
+// FUNCTION: 0x0056EC40
+Morph::~Morph()
+{
+    if (manager)
+    {
+        NodeMap::Cursor pos = nodes.First();
+        while (pos.second)
+        {
+            nodes.GetValue(pos).Release(manager);
+            nodes.Next(pos);
+        }
+    }
+    partNames.Clear(false);
+    tintFileNames.Clear(false);
+    targets.map.clear();
+}
+
+static __forceinline void AddNodeField(Gff4::Template &node, unsigned int id, unsigned int type)
+{
+    node.AddField(id, Gff4::FieldType(type));
+}
+
+// FUNCTION: 0x0056F1B0
+Morph::NodeTemplates Morph::AddNodeTemplates(Gff4::FlatFile *flatFile)
+{
+    Gff4::Template position(0x6d727074);
+    AddNodeField(position, 2, 0xe);
+    AddNodeField(position, 0x59db, 0xe);
+    unsigned int positionIndex = flatFile->AddAlignedTemplate(&position);
+
+    Gff4::Template vector(0x6d727076);
+    AddNodeField(vector, 2, 0xe);
+    AddNodeField(vector, 0x11, 0x8000000c);
+    unsigned int vectorIndex = flatFile->AddAlignedTemplate(&vector);
+
+    Gff4::Template factor(0x6d727066);
+    AddNodeField(factor, 2, 0xe);
+    AddNodeField(factor, 0x59df, 8);
+    unsigned int factorIndex = flatFile->AddAlignedTemplate(&factor);
+
+    Gff4::Template node(0x65646f6e);
+    AddNodeField(node, 2, 0xe);
+    AddNodeField(node, 4, 10);
+    AddNodeField(node, 0x1f58, 0x80000008);
+    AddNodeField(node, 0x1f4d, 4);
+    AddNodeField(node, 0x59dc, positionIndex | 0xc0000000);
+    AddNodeField(node, 0x59dd, vectorIndex | 0xc0000000);
+    AddNodeField(node, 0x59de, factorIndex | 0xc0000000);
+
+    NodeTemplates result;
+    result.node = flatFile->AddAlignedTemplate(&node);
+    result.position = positionIndex;
+    result.vector = vectorIndex;
+    result.factor = factorIndex;
+    return result;
+}
+
 } // namespace GraphicsStructures
 
 #include "Gff4/FieldIds.h"
 #include <string.h>
+
 namespace GraphicsStructures
 {
 static __forceinline unsigned int AllocStringList(Gff4::FlatFile *file, unsigned int count)
@@ -935,6 +950,7 @@ static __forceinline void StoreListString(StringListRef list, unsigned int i, co
     unsigned char *base = list.first->data.Begin();
     memcpy(base + (list.second + (i + 1) * sizeof(unsigned int)), &value, sizeof(value));
 }
+
 // FUNCTION: 0x0056FA20
 unsigned char Morph::Write(unsigned int platformTag, void **outData, unsigned int *outSize)
 {
@@ -1002,4 +1018,15 @@ unsigned char Morph::Write(unsigned int platformTag, void **outData, unsigned in
     return true;
 }
 
+#undef SPEEDTREE_LOD_MIN
+#undef SPEEDTREE_LOD_MAX
+
 } // namespace GraphicsStructures
+
+#include "GraphicsStructures/SpeedTreeForest.h"
+
+// FUNCTION: 0x00571510
+float *GraphicsStructures::SpeedTreeForest::GetModelWorldMatrix()
+{
+    return (float *)&matB;
+}

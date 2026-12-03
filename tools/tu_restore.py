@@ -73,6 +73,30 @@ class Unsupported(Exception):
 PENDING = {}
 
 
+# Files that stay out of a merge. VC8 /EHsc infers nothrow from callee bodies in the same unit, which changes
+# constructors' unwind state and register use; these functions only match compiled apart (docs/compiler_tips.md).
+SEPARATE_FILES = {
+    'src/Rendering/SpeedTreeInstance_2.cpp': 'compiled apart (EH nothrow inference)',
+    'src/Rendering/SpeedTreeModel_CreateInstance.cpp': 'compiled apart (EH nothrow inference)',
+    'src/Rendering/SpeedTreeFadedInstances.cpp': 'compiled apart (EH nothrow inference)',
+    'src/Rendering/KindGeometry.cpp': 'compiled apart (EH nothrow inference)',
+    'src/Rendering/SpeedTreeForest_Ctor.cpp': 'compiled apart (EH nothrow inference)',
+    'src/Rendering/SpawnVolumeMesh.cpp': 'compiled apart (same-unit aliasing knowledge)',
+    'src/Rendering/ObjectNodeMesh_WorldTransform.cpp': 'compiled apart (EH frame / nothrow inference)',
+    'src/Resources/Gff4_Funcs_Apart.cpp': 'compiled apart (neighbours in the unit change codegen)',
+    'src/Resources/ListReader_Apart.cpp': 'compiled apart (neighbours in the unit change codegen)',
+    'src/Resources/StructReader_Apart.cpp': 'compiled apart (neighbours in the unit change codegen)',
+    'src/Rendering/AgeMap_Apart.cpp': 'compiled apart (neighbours in the unit change codegen)',
+    'src/Rendering/GraphicsStructures_unit_01_Apart.cpp': 'compiled apart (neighbours in the unit change codegen)',
+    'src/Rendering/ClothDescription_Apart.cpp': 'compiled apart (neighbours in the unit change codegen)',
+    'src/Rendering/ModelNodeRecord.cpp': 'compiled apart (neighbours in the unit change codegen)',
+    'src/Rendering/ModelHierarchyReaderEmitter.cpp': 'compiled apart (neighbours in the unit change codegen)',
+    'src/Rendering/ModelHierarchyReaderReadEmitterAttachments.cpp': 'compiled apart (neighbours in the unit change codegen)',
+    'src/Rendering/ObjectNodeCrustBlueprint_GetHookID.cpp': 'compiled apart (neighbours in the unit change codegen)',
+    'src/Rendering/SpeedTreeLibrary.cpp': 'compiled apart (EH nothrow inference)',
+    'src/Rendering/XMLToGff4Converter_Dtor.cpp': 'compiled apart (EH nothrow inference)',
+}
+
 def read_src(f):
     if f in PENDING:
         if PENDING[f] is None:
@@ -539,7 +563,8 @@ def plan_object(start, end, idx, obj=None):
     pieces_of = {}
     for f, addrs in files.items():
         if not engine(f):
-            res['problems'].append('third-party file %s' % f)
+            # library code (its own flags, its own unit) that sits among the object's functions: it stays
+            res['stay'].append(dict(file=f, address='0x%08X' % min(addrs), why='third-party'))
             continue
         try:
             pieces = parse(REPO / f)
@@ -547,13 +572,22 @@ def plan_object(start, end, idx, obj=None):
             res['problems'].append('%s: %s' % (f, e))
             continue
         pieces_of[f] = pieces
+        if f in SEPARATE_FILES:
+            res['stay'].append(dict(file=f, address='0x%08X' % min(x for p in pieces if p[0] == 'func' for x in p[3]),
+                                    why=SEPARATE_FILES[f]))
+            continue
         total = sum(len(p[3]) for p in pieces if p[0] == 'func')
         mv = []
         for kind, scope, text, a in pieces:
             if kind != 'func' or not any(start <= x < end for x in a):
                 continue
             if not all(start <= x < end for x in a):
-                res['problems'].append('%s: one definition annotates addresses in and out of the object' % f)
+                # a definition that also claims a folded COMDAT copy's address belongs to the object of its
+                # highest annotation (the function itself); the lower claim is a copy another unit placed
+                if not start <= max(a) < end:
+                    continue
+                if len(a) < 2:
+                    res['problems'].append('%s: one definition annotates addresses in and out of the object' % f)
             if is_template(text):
                 res['stay'].append(dict(file=f, address='0x%08X' % min(a), why='template'))
                 continue
@@ -586,7 +620,16 @@ def merge(plan, target, late=False):
         problems.append('the target %s exists and is not one of the object\'s files' % target)
     for tag in ('FLAGS', 'TOOLCHAIN'):
         vals = {f: tuple(re.findall(r'^[ \t]*//[ \t]*%s:[ \t]*(.*?)[ \t]*$' % tag, texts[f], re.M)) for f in files}
-        if len(set(vals.values())) > 1:
+        # include paths and the default flag string are not a difference of unit
+        def norm_flags(v):
+            out = []
+            for x in v:
+                x = re.sub(r'/I\S+', '', x).split()
+                x = ' '.join(x)
+                if x != '/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR':
+                    out.append(x)
+            return tuple(out)
+        if len(set(norm_flags(v) for v in vals.values())) > 1:
             problems.append('%s lines differ: %s' % (tag, vals))
     # pragmas (other than warning/once/comment) must agree; differing #define switches go to the top of the file
     pragmas, defines = {}, {}

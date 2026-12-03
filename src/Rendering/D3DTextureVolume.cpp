@@ -1,13 +1,56 @@
-#include "D3DDriver/D3DTextureVolume.h"
+// The original translation unit of the object 0x00874A60..0x00875700 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DTextureCubeMap.h"
 #include "D3DDriver/D3DStateCache.h"
 #include "Graphics/MemoryFootprintTally.h"
+
+typedef int(__stdcall *CreateCubeTextureFn)(IDirect3DDevice9 *self, unsigned edgeLength, unsigned levels,
+                                            unsigned usage, unsigned format, unsigned pool,
+                                            IDirect3DCubeTexture9 **ppCubeTexture, void **pSharedHandle);
 
 namespace D3DDriver
 {
 inline D3DTextureMixIn::~D3DTextureMixIn()
 {
 }
+
 } // namespace D3DDriver
+
+typedef void *(__thiscall *ManagerVfn)(void *self);
+
+typedef void(__stdcall *LockFace5Fn)(void *self, unsigned, unsigned, unsigned, unsigned);
+
+typedef void(__stdcall *LockFace6Fn)(void *self, unsigned, unsigned, unsigned, unsigned, unsigned);
+
+namespace D3DDriver
+{
+void *GetScratchTexture(int w, int h, unsigned format, unsigned usage);
+
+}
+
+__forceinline unsigned CubeFaceFlags(unsigned a)
+{
+    return ((a & 1) ? 0x2000 : 0) | ((a & 2) ? 0x0010 : 0) | ((a & 4) ? 0x4000 : 0) | ((a & 8) ? 0x8000 : 0) |
+           ((a & 0x10) ? 0x1000 : 0) | ((a & 0x20) ? 0x0800 : 0);
+}
+
+namespace D3DDriver
+{
+void *GetScratchTexture(int w, int h, unsigned format, void *device);
+
+}
+
+#include "D3DDriver/D3DTextureVolume.h"
+
+void D3DDriver::D3DTextureVolume::BindToStageIfValid(int stage)
+{
+    if (stage >= 0)
+    {
+        stateCache->SetTexture(stage, GetBaseTexture(), false);
+    }
+}
 
 // The same code as D3DTextureCubeMap's (0x00874A00, 0x00874A60): the linker
 // kept one copy for both tables.
@@ -16,7 +59,35 @@ void D3DDriver::D3DTextureVolume::BindToStage(int stage)
     stateCache->SetTexture(stage, GetBaseTexture(), false);
 }
 
-void D3DDriver::D3DTextureVolume::BindToStageIfValid(int stage)
+#include "D3DDriver/D3DTexture2D.h"
+
+namespace D3DDriver
+{
+void *GetScratchTexture(int width, int height, unsigned format, unsigned pool);
+
+void *GetScratchTexture(int w, int h, unsigned format, IDirect3DDevice9 *device);
+
+} // namespace D3DDriver
+
+#include "M2DA.h"
+
+template __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair();
+
+#include "Gff4/StructReader.h"
+
+// VC8 passes the result string in the first, hidden stack argument.
+typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString &);
+
+// 0x004EC6B0: the header body emitted here differs only in the else branch
+// (resize(0), 244 vs 237 bytes), so it is not claimed.
+template void ECBase::ECDynArray<Gff4::StructReader>::Clear(bool);
+
+#include "D3DDriver/ScratchTextureKey.h"
+
+using namespace D3DDriver;
+
+// FUNCTION: 0x00874A60
+void D3DDriver::D3DTextureCubeMap::BindToStageIfValid(int stage)
 {
     if (stage >= 0)
     {
@@ -53,6 +124,200 @@ void D3DDriver::D3DTextureVolume::Unlock(int level)
     IDirect3DVolumeTexture9 *tex = this->d3dTexture;
     UnlockBoxFn fn = (UnlockBoxFn)(*(void ***)tex)[20];
     fn(tex, level);
+}
+
+// From src/Rendering/0x00874B10_D3DDriver_D3DTexture2D_OnDeviceLost.cpp
+// FUNCTION: 0x00874B10
+void D3DDriver::D3DTexture2D::OnDeviceLost(int unused)
+{
+    if (deviceTexture != 0)
+    {
+        deviceTexture->Release();
+    }
+    deviceTexture = 0;
+}
+
+// From src/Rendering/0x00874B30_D3DDriver_D3DTexture2D_ReleaseForReset.cpp
+// FUNCTION: 0x00874B30
+void D3DDriver::D3DTexture2D::ReleaseForReset(int unused)
+{
+    if (pool != 1)
+    {
+        OnDeviceLost(unused);
+    }
+}
+
+// From src/Rendering/0x00874B40_D3DDriver_D3DTexture2D_CreateDeviceTexture.cpp
+// FUNCTION: 0x00874B40
+void D3DDriver::D3DTexture2D::CreateDeviceTexture(IDirect3DDevice9 *device, int w, int h)
+{
+    if (deviceTexture == 0)
+    {
+        width = w;
+        height = h;
+        int(__stdcall * fn)(IDirect3DDevice9 *, int, int, unsigned, unsigned, unsigned, unsigned, IDirect3DTexture9 **,
+                            void **);
+        fn = (int(__stdcall *)(IDirect3DDevice9 *, int, int, unsigned, unsigned, unsigned, unsigned,
+                               IDirect3DTexture9 **, void **))(*(void ***)device)[23];
+        fn(device, w, h, levels, usage, format, 0, (IDirect3DTexture9 **)&w, 0);
+        deviceTexture = (IDirect3DTexture9 *)w;
+    }
+}
+
+// From
+// src/Rendering/0x00874B90_D3DDriver_D3DTextureCubeMap_CreateDeviceTexture.cpp
+// FUNCTION: 0x00874B90
+void D3DDriver::D3DTextureCubeMap::CreateDeviceTexture(IDirect3DDevice9 *device, int, int)
+{
+    unsigned lv = levels;
+    CreateCubeTextureFn fn = (CreateCubeTextureFn)(*(void ***)device)[25];
+    fn(device, edgeLength, lv, usage, format, 0, (IDirect3DCubeTexture9 **)&device, 0);
+    deviceTexture = (IDirect3DCubeTexture9 *)device;
+}
+
+// From
+// src/Rendering/0x00874BD0_D3DDriver_D3DTextureCubeMap_D3DTextureCubeMap.cpp
+// FUNCTION: 0x00874BD0
+D3DDriver::D3DTextureCubeMap::D3DTextureCubeMap(IDirect3DCubeTexture9 *tex, unsigned edge, unsigned levels,
+                                                unsigned usage, unsigned format, int bpp, int pool,
+                                                D3DGraphicsDriver *driver)
+    : Graphics::TextureCubeMap(), D3DTextureMixIn(driver), D3DResetable(driver)
+{
+    edgeLength = edge;
+    deviceTexture = tex;
+    this->usage = usage;
+    this->format = format;
+    bytesPerPixel = bpp;
+    this->pool = pool;
+    this->levels = levels;
+    RegisterTextureMemory();
+}
+
+// From
+// src/Rendering/0x00874CA0_D3DDriver_D3DTextureCubeMap_D3DTextureCubeMap.cpp
+// FUNCTION: 0x00874CA0
+D3DDriver::D3DTextureCubeMap::~D3DTextureCubeMap()
+{
+    if (deviceTexture)
+        deviceTexture->Release();
+}
+
+// From src/Rendering/0x00874D40_D3DDriver_D3DTextureCubeMap_OnDeviceLost.cpp
+// FUNCTION: 0x00874D40
+void D3DDriver::D3DTextureCubeMap::OnDeviceLost(int unused)
+{
+    if (deviceTexture)
+    {
+        deviceTexture->Release();
+    }
+    deviceTexture = 0;
+}
+
+// From src/Rendering/0x00874D60_D3DDriver_D3DTexture2D_D3DTexture2D.cpp
+// FUNCTION: 0x00874D60
+D3DDriver::D3DTexture2D::D3DTexture2D(IDirect3DTexture9 *texture, int width, int height, int levels, unsigned usage,
+                                      int format, unsigned bytesPerPixel, int pool, D3DGraphicsDriver *driver)
+    : D3DTextureMixIn(driver), D3DResetable(driver)
+{
+    this->width = width;
+    this->height = height;
+    deviceTexture = texture;
+    this->usage = usage;
+    this->format = format;
+    this->bytesPerPixel = bytesPerPixel;
+    this->pool = pool;
+    unk60 = 0;
+    unk64 = false;
+    this->levels = levels;
+    RegisterTextureMemory();
+}
+
+// FUNCTION: 0x00874E40
+int D3DDriver::D3DTexture2D::GetPool()
+{
+    return pool;
+}
+
+// From src/Rendering/0x00874E50_D3DDriver_D3DTexture2D_HasDeviceTexture.cpp
+// FUNCTION: 0x00874E50
+bool D3DDriver::D3DTexture2D::HasDeviceTexture()
+{
+    return deviceTexture ? true : false;
+}
+
+// From src/Rendering/0x00874E60_D3DDriver_D3DTexture2D_D3DTexture2D.cpp
+// FUNCTION: 0x00874E60
+D3DDriver::D3DTexture2D::~D3DTexture2D()
+{
+    if (deviceTexture != 0)
+    {
+        deviceTexture->Release();
+        deviceTexture = 0;
+    }
+}
+
+// From src/Rendering/0x00874F00_D3DDriver_D3DTexture2D_GetMemoryFootprint.cpp
+// FUNCTION: 0x00874F00
+void D3DDriver::D3DTexture2D::GetMemoryFootprint(int *size, int *footprint)
+{
+    *footprint = 0;
+    *size = 0x68;
+    int a = GetWidth();
+    int b = GetHeight();
+    unsigned fmt = format;
+    if (fmt == 0x31545844 || fmt == 0x32545844 || fmt == 0x33545844 || fmt == 0x34545844 || fmt == 0x35545844 ||
+        fmt == 0x32495441)
+    {
+        a = a / 4;
+        b = b / 4;
+    }
+    int total = bytesPerPixel * b * a;
+    *footprint = total;
+    if (levels == 0)
+    {
+        *footprint = (total * 4) / 3;
+        return;
+    }
+    int div = 1;
+    int n = levels - 1;
+    while (n != 0)
+    {
+        div = div * 4;
+        *footprint = *footprint + (bytesPerPixel * b * a) / div;
+        --n;
+    }
+}
+
+// From
+// src/Rendering/0x00874FE0_D3DDriver_D3DTextureCubeMap_GetMemoryFootprint.cpp
+// FUNCTION: 0x00874FE0
+void D3DDriver::D3DTextureCubeMap::GetMemoryFootprint(int *a, int *b)
+{
+    *b = 0;
+    *a = 0x54;
+    int e = (int)edgeLength;
+    if (format == 0x31545844 || format == 0x32545844 || format == 0x33545844 || format == 0x34545844 ||
+        format == 0x35545844 || format == 0x32495441)
+    {
+        e = e / 4;
+    }
+    int s = bytesPerPixel * e * e * 6;
+    *b = s;
+    if (levels == 0)
+    {
+        *b = (s * 4) / 3;
+        return;
+    }
+    int n = (int)levels - 1;
+    int div = 1;
+    if (n != 0)
+    {
+        do
+        {
+            div *= 4;
+            *b = *b + (bytesPerPixel * e * e * 6) / div;
+        } while (--n != 0);
+    }
 }
 
 // From
@@ -97,6 +362,66 @@ D3DDriver::D3DTextureVolume::D3DTextureVolume(IDirect3DVolumeTexture9 *tex, unsi
     RegisterTextureMemory();
 }
 
+static __forceinline Gff4::StructReader EmptyRow()
+{
+    Gff4::StructReader row;
+    row.image = 0;
+    row.imageSize = 0;
+    row.dataPtr = 0;
+    return row;
+}
+
+struct CursorPeek : std::list<ECBase::ECString>::iterator
+{
+    void *Node() const volatile
+    {
+        return _Ptr;
+    }
+};
+
+struct ListPeek : std::list<ECBase::ECString>
+{
+    static ECBase::ECString &ValueOf(void *node)
+    {
+        return ((_Nodeptr)node)->_Myval;
+    }
+    static void *Head(const std::list<ECBase::ECString> *list)
+    {
+        return ((const ListPeek *)list)->_Myhead;
+    }
+};
+
+// ECList's cursor read inline: the element at a valid position (checked against
+// the head), else the fallback at +0xC.
+static __forceinline ECBase::ECString &CursorElement(ECBase::ECList<ECBase::ECString> *list,
+                                                     const ECBase::ECList<ECBase::ECString>::Cursor &pos)
+{
+    if (pos.second)
+    {
+        const volatile CursorPeek &iter = *(const volatile CursorPeek *)&pos.first;
+        const std::list<ECBase::ECString> *container = (const std::list<ECBase::ECString> *)iter._Mycont;
+        if (!container)
+            _invalid_parameter_noinfo();
+        void *node = iter.Node();
+        if (node == ListPeek::Head(container))
+            _invalid_parameter_noinfo();
+        return ListPeek::ValueOf(node);
+    }
+    return list->unkC;
+}
+
+// FUNCTION: 0x00875210
+unsigned int M2DA::GetColumnCount()
+{
+    return columnCount;
+}
+
+// FUNCTION: 0x00875220
+int D3DDriver::D3DTextureVolume::GetBytesPerPixel()
+{
+    return bytesPerPixel;
+}
+
 // From src/Rendering/0x00875230_D3DDriver_D3DTextureVolume_HasDeviceTexture.cpp
 // FUNCTION: 0x00875230
 bool D3DDriver::D3DTextureVolume::HasDeviceTexture()
@@ -123,21 +448,12 @@ void D3DDriver::D3DTextureVolume::OnDeviceLost(int unused)
     d3dTexture = 0;
 }
 
-// From
-// src/Rendering/0x00876160_D3DDriver_D3DTextureVolume_CollectResourceFootprint.cpp
-// FUNCTION: 0x00876160
-void D3DDriver::D3DTextureVolume::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
+// From src/Rendering/0x00875300_D3DDriver_ScratchTextureKey_operator.cpp
+// FUNCTION: 0x00875300
+int ScratchTextureKey::operator<(const ScratchTextureKey &o) const
 {
-    int lo;
-    int hi;
-    GetMemoryFootprint(&hi, &lo);
-    tally->Add(reinterpret_cast<unsigned int>(d3dTexture), lo);
-}
-
-// FUNCTION: 0x00875220
-int D3DDriver::D3DTextureVolume::GetBytesPerPixel()
-{
-    return bytesPerPixel;
+    return width < o.width || (width == o.width && height < o.height) ||
+           (width == o.width && height == o.height && format < o.format);
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)

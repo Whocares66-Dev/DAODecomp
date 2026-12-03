@@ -1582,3 +1582,13 @@ HWND__ * D3DDriver::D3DGraphicsDriver::GetWindowHandle()
 {
     return hwnd;
 }
+
+// From
+// src/Rendering/0x0086B330_D3DDriver_D3DGraphicsDriver_UnregisterResetable.cpp
+// FUNCTION: 0x0086B330
+void D3DDriver::D3DGraphicsDriver::UnregisterResetable(D3DResetable *resetable)
+{
+    resetablesMutex.Lock(-1);
+    resetables.RemoveValue(resetable);
+    resetablesMutex.Unlock();
+}

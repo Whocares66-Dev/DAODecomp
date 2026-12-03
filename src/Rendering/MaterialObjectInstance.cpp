@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004F2810..0x004F4D90 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialParam.h"
@@ -24,7 +27,9 @@
 namespace
 {
 typedef Graphics::MaterialObjectInstance MaterialInstance;
+
 typedef ECBase::ECDynArray<Math::VectorUA4f> Vector4Array;
+
 } // namespace
 
 template <>
@@ -51,9 +56,11 @@ __forceinline bool AdvanceShaderInstance(MaterialObjectInstance *&p)
     p = n;
     return true;
 }
+
 } // namespace Graphics
 
 template __declspec(noinline) bool std::vector<Graphics::MaterialTextureDeclaration>::empty() const;
+
 // The declarations' out-of-range element (destroyed by 0x00491460, the folded ~MaterialTextureDeclaration, which no
 // unit defines under its name): instantiated where that destructor is defined.
 extern template Graphics::MaterialTextureDeclaration
@@ -73,30 +80,16 @@ template <> inline ECBase::ECDynArray<Graphics::MaterialParameterBlock *>::~ECDy
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-// FUNCTION: 0x0046F6D0
-void *Graphics::MaterialObjectInstance::ResolveShader()
-{
-    MaterialObjectInstance *p = this;
-    while (AdvanceShaderInstance(p))
-    {
-    }
-    if (p->semanticOverride.first)
-        return (void *)p->semanticOverride.first->GetTechnique();
-    return (void *)p->semantic->GetTechnique();
-}
+#include "Graphics/MaterialState.h"
+#include "Graphics/MaterialStateOverride.h"
 
-// From
-// src/Rendering/0x004F2510_Graphics_MaterialObjectInstance_GetCategories.cpp
-// FUNCTION: 0x004F2510
-unsigned long long Graphics::MaterialObjectInstance::GetCategories()
-{
-    if (this->semantic != 0)
-        return this->semantic->GetCategories();
-    return 0;
-}
+// From src/Rendering/0x004F25B0_Graphics_MaterialStateOverride_IsIdle.cpp
 
-// FUNCTION: 0x004F25C0 Graphics::MaterialObjectInstance::IParameterValueProvider<Math::VectorUA4f>::~IParameterValueProvider
-template Graphics::MaterialObjectInstance::IParameterValueProvider<Math::VectorUA4f>::~IParameterValueProvider();
+#include "Graphics/MaterialPassStateArray.h"
+#include "Multithreading/ScopedLock.h"           // verified class header (tools/adopt.py)
+#include "Multithreading/SynchSafeDeleteQueue.h" // verified class header (tools/adopt.py)
+#include "ECBase/ECDynArray.h"
+#include "Multithreading/SynchSafePointerListBase.h"
 
 // FUNCTION: 0x004F2810
 void Graphics::MaterialObjectInstance::SetSemanticOverride(void *mat, int clear)
@@ -280,6 +273,7 @@ void Graphics::MaterialObjectInstance::VisitResources(void *sink)
 
 // The memory scan calls the checked iterator increment out of line.
 #pragma inline_depth(2)
+
 template <class Tree> static __forceinline void CountProviderMemory(const Tree &tree, int *bytes, int entrySize)
 {
     struct
@@ -313,6 +307,7 @@ void Graphics::MaterialObjectInstance::GetMemoryFootprint(int *systemBytes, int 
     CountProviderMemory(vector4Providers.entries, systemBytes, 0x14);
     CountProviderMemory(floatProviders.entries, systemBytes, 8);
 }
+
 #pragma inline_depth()
 
 // From
@@ -325,6 +320,139 @@ float *Graphics::MaterialObjectInstance::GetFloatParameter(void *name)
     if (floatProviders.entries.find(id) != floatProviders.entries.end())
         return (float *)static_cast<IParameterValueProvider<float> *>(floatProviders.FindValue(id))->Get();
     return 0;
+}
+
+// Folded with folded get address 0x4 (0x006EF100).
+Multithreading::SynchSafePointer<Graphics::MaterialObject> *Graphics::MaterialObjectInstance::GetMaterialObjectHandle()
+{
+    return &materialObject;
+}
+
+// FUNCTION: 0x004F3050
+bool Graphics::MaterialObjectInstance::ProvideParameter(ParameterRequest *request, void *passBlock)
+{
+    // Pass bindings use MaterialParam slots 6 (kind) and 8 (SetValue).
+    MaterialParam *parameter = reinterpret_cast<MaterialParam *>(request);
+    unsigned int key = parameter->nameId;
+    void *value = 0;
+    unsigned int size = 0;
+    switch (parameter->GetType())
+    {
+    case 0: {
+        typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureValues;
+        TextureValues &textures = reinterpret_cast<TextureValues &>(textureParameters);
+        TextureValues::Iterator pos = textures.Find(key);
+        if (pos.valid)
+        {
+            value = &textures.ValueOrDefault(pos);
+            size = 8;
+        }
+        break;
+    }
+    case 2: {
+        Map<unsigned int, void *>::Iterator pos = vector4Providers.TryFind(key);
+        if (pos.valid)
+        {
+            value =
+                static_cast<IParameterValueProvider<Math::VectorUA4f> *>(vector4Providers.ValueOrDefault(pos))->Get();
+            size = 16;
+        }
+        break;
+    }
+    case 3: {
+        Map<unsigned int, void *>::Iterator pos = vector4ArrayProviders.TryFind(key);
+        if (pos.valid)
+        {
+            IParameterValueProvider<Vector4Array> *provider =
+                static_cast<IParameterValueProvider<Vector4Array> *>(vector4ArrayProviders.ValueOrDefault(pos));
+            Vector4Array *array = static_cast<Vector4Array *>(provider->Get());
+            value = array->DataOrNull();
+            size = array->InlineSize() * 16;
+        }
+        break;
+    }
+    case 1: {
+        Map<unsigned int, void *>::Iterator pos = floatProviders.TryFind(key);
+        if (pos.valid)
+        {
+            value = static_cast<IParameterValueProvider<float> *>(floatProviders.ValueOrDefault(pos))->Get();
+            size = 4;
+        }
+        break;
+    }
+    case 5: {
+        Map<unsigned int, void *>::Iterator pos = matrixProviders.TryFind(key);
+        if (pos.valid)
+        {
+            value =
+                static_cast<IParameterValueProvider<Math::Matrix4x4f> *>(matrixProviders.ValueOrDefault(pos))->Get();
+            size = 64;
+        }
+        break;
+    }
+    }
+    if (value)
+    {
+        parameter->SetValue(value, size, passBlock);
+        return true;
+    }
+    return false;
+}
+
+// From src/Rendering/0x004F3200_Graphics_MaterialStateOverride_End.cpp
+// FUNCTION: 0x004F3200
+void Graphics::MaterialStateOverride::End()
+{
+    mode = 6;
+    dirty = 0;
+    if (opacityValue == 0)
+    {
+        static ECBase::ECString s_opacityMultiplierName(L"mml_fOpacityMultiplier");
+        opacityValue = instance->GetFloatParameter(&s_opacityMultiplierName);
+    }
+    if (opacityValue != 0)
+    {
+        *opacityValue = 1.0f;
+    }
+}
+
+// From src/Rendering/0x004F32A0_Graphics_MaterialStateOverride_ApplyToPass.cpp
+// FUNCTION: 0x004F32A0
+void Graphics::MaterialStateOverride::ApplyToPass(MaterialPassStateArray::PassBinding *entry)
+{
+    unsigned count = states.size();
+    DeviceStatePair *p = states.Begin();
+    for (unsigned i = 0; i < count; ++i)
+    {
+        DeviceStatePair *d = entry->states.Get()->FindDeviceState(p[i].first);
+        if (d)
+        {
+            d->second = p[i].second;
+        }
+        else
+        {
+            entry->states.Get()->AddDeviceStatePair(&p[i]);
+        }
+    }
+}
+
+#include "Multithreading/SynchSafePointer.h"
+
+// From src/Rendering/0x004F3500_Graphics_MaterialPassStateArray_Clear.cpp
+// FUNCTION: 0x004F3500
+void Graphics::MaterialPassStateArray::Clear()
+{
+    if (this->data)
+    {
+        delete[] this->data;
+    }
+    this->data = 0;
+    this->count = 0;
+}
+
+// FUNCTION: 0x004F3330
+Graphics::MaterialPassStateArray::PassBinding::~PassBinding()
+{
 }
 
 // From
@@ -345,6 +473,23 @@ void Graphics::MaterialObjectInstance::ApplyPassParameters(MaterialPass *pass, u
                 materialObject.Get()->ProvideParameter(request, block);
         }
     }
+}
+
+// FUNCTION: 0x004F3540 std::vector<Graphics::DeviceStatePair>::operator=
+
+Graphics::MaterialPassStateArray::PassBinding Graphics::MaterialStateOverride::s_defaultEntry;
+
+// FUNCTION: 0x004F3780
+Graphics::MaterialPassStateArray::~MaterialPassStateArray()
+{
+    Clear();
+}
+
+// From
+// src/Rendering/0x004F3790_Graphics_MaterialStateOverride_MaterialStateOverride.cpp
+// FUNCTION: 0x004F3790
+Graphics::MaterialStateOverride::~MaterialStateOverride()
+{
 }
 
 // FUNCTION: 0x004F3C80 Graphics::MaterialObjectInstance::ParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f>, Graphics::MaterialObjectInstance::ParameterAccessByValue<ECBase::ECDynArray<Math::VectorUA4f> > >::ParameterValueProvider
@@ -512,6 +657,75 @@ void Graphics::MaterialObjectInstance::PreparePassBlock(MaterialPass *pass, unsi
         pb->Allocate(pass->registers);
 }
 
+// From src/Rendering/0x004F4380_Graphics_MaterialStateOverride_AddState.cpp
+// FUNCTION: 0x004F4380
+void Graphics::MaterialStateOverride::AddState(int state, int value)
+{
+    DeviceStatePair p;
+    p.first = state;
+    p.second = value;
+    states.push_back(p);
+    builtForTechnique = 0;
+}
+
+// From src/Rendering/0x004F43C0_Graphics_MaterialStateOverride_SetOpacity.cpp
+// FUNCTION: 0x004F43C0
+void Graphics::MaterialStateOverride::SetOpacity(float opacity)
+{
+    if (opacityValue == 0)
+    {
+        static ECBase::ECString s_opacityMultiplierName(L"mml_fOpacityMultiplier");
+        opacityValue = instance->GetFloatParameter(&s_opacityMultiplierName);
+        if (opacityValue == 0)
+        {
+            instance->SetFloatParameter(&s_opacityMultiplierName, &opacity, false);
+            opacityValue = instance->GetFloatParameter(&s_opacityMultiplierName);
+            return;
+        }
+    }
+    *opacityValue = opacity;
+}
+
+// From src/Rendering/0x004F44A0_Graphics_MaterialStateOverride_ClearStates.cpp
+// FUNCTION: 0x004F44A0
+void Graphics::MaterialStateOverride::ClearStates()
+{
+    states.Clear(false);
+    builtForTechnique = 0;
+}
+
+// From src/Rendering/0x004F44C0_Graphics_MaterialStateOverride_Reset.cpp
+// FUNCTION: 0x004F44C0
+void Graphics::MaterialStateOverride::Reset(int m)
+{
+    ClearStates();
+    mode = m;
+    dirty = 0;
+}
+
+// From
+// src/Core/0x004F45B0_Multithreading_SynchSafePointerListBase_AddHolder.cpp
+// FUNCTION: 0x004F45B0
+void Multithreading::SynchSafePointerListBase::AddHolder(const void *id, bool flag) const
+{
+    ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    holders.push_back((Multithreading::SynchSafePointer<void> *)id);
+    if (strongCount == 0)
+    {
+        if (flag)
+            goto done;
+        SynchSafeDeleteQueue::Get()->Remove(const_cast<SynchSafePointerListBase *>(this));
+    }
+    else if (flag)
+    {
+        goto done;
+    }
+    ++strongCount;
+done:
+    lock.Unlock();
+}
+
 // From
 // src/Rendering/0x004F4670_Graphics_MaterialObjectInstance_CreateVector4ArrayProvider.cpp
 // FUNCTION: 0x004F4670
@@ -567,6 +781,20 @@ void Graphics::MaterialObjectInstance::SetVector4ArrayParameter(void *name, void
     m[id] = provider;
 }
 
+// From src/Rendering/0x004F4900_Graphics_SetMaterialOpacity.cpp
+// FUNCTION: 0x004F4900
+bool Graphics::MaterialStateOverride::SetMaterialOpacity(int id, float opacity)
+{
+    if (id == mode)
+    {
+        if (opacity >= 0.0f)
+            SetOpacity(opacity);
+        dirty = true;
+        return true;
+    }
+    return false;
+}
+
 // From
 // src/Rendering/0x004F49B0_Graphics_MaterialObjectInstance_SetMaterialObject.cpp
 // FUNCTION: 0x004F49B0
@@ -618,6 +846,30 @@ bool Graphics::MaterialObjectInstance::RenderPasses(void *p1, void *p2, void *p3
     return result;
 }
 
+// FUNCTION: 0x004F4BC0
+Graphics::MaterialPassStateArray::PassBinding::PassBinding() : pass(0), states(0)
+{
+}
+
+// From
+// src/Rendering/0x004F4C20_Graphics_MaterialPassStateArray_MaterialPassStateArray.cpp
+// FUNCTION: 0x004F4C20
+Graphics::MaterialPassStateArray::MaterialPassStateArray(unsigned int count)
+{
+    this->data = 0;
+    this->count = count;
+    if (count > 0)
+    {
+        this->data = new Graphics::MaterialPassStateArray::PassBinding[count];
+    }
+}
+
+// folded in the exe with Stub::GetDword_0x0 (0x004621C0)
+void * Graphics::MaterialPassStateArray::GetDword_0x0()
+{
+    return data;
+}
+
 // From
 // src/Rendering/0x004F4CC0_Graphics_MaterialObjectInstance_RemoveTextureParameter.cpp
 // FUNCTION: 0x004F4CC0
@@ -629,418 +881,15 @@ void Graphics::MaterialObjectInstance::RemoveTextureParameter(void *name)
         textureParameters.erase(id);
 }
 
-// From
-// src/Rendering/0x004F5080_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp
-// FUNCTION: 0x004F5080
-Graphics::MaterialObjectInstance::MaterialObjectInstance(const void *material_object)
-    : materialObject(0), semantic(0), flag10(1), passBlocks(0), inst44(0), unk48(0),
-      textureParameters(Multithreading::SynchSafePointer<int>(0))
-{
-    SetMaterialObject((void *)material_object);
-    stateOverride.SetInstance(this);
-    s_constructDestructCount = s_constructDestructCount + 1;
-    memset(unk14, 0, sizeof(unk14));
-}
-
-// From
-// src/Rendering/0x004F5220_Graphics_MaterialObjectInstance_MaterialObjectInstance.cpp
-// FUNCTION: 0x004F5220
-Graphics::MaterialObjectInstance::~MaterialObjectInstance()
-{
-    ECBase::ECDynArray<MaterialParameterBlock *> *blocks = &passBlocks;
-    int count;
-    if (blocks->RawFirst() == 0)
-        count = 0;
-    else
-        count = blocks->RawLast() - blocks->RawFirst();
-    for (unsigned i = 0; i < static_cast<unsigned>(count); ++i)
-    {
-        unsigned bound = passBlocks.InlineSize();
-        MaterialParameterBlock **slot = blocks->RawFirst();
-        if (i < bound)
-            slot += i;
-        else
-            slot = &ECBase::ECDynArray<MaterialParameterBlock *>::s_default;
-        delete *slot;
-    }
-    ++s_constructDestructCount;
-    ClearParameters();
-}
-
-// From src/Rendering/0x004F5840_Graphics_MaterialObjectInstance_Render.cpp
-// FUNCTION: 0x004F5840
-bool Graphics::MaterialObjectInstance::Render(void *p1, void *p2, void *p3)
-{
-    unsigned int index = 0;
-    if (inst44 != 0)
-    {
-        bool r = inst44->Render(p1, p2, p3);
-        if (unk48 == 1)
-            SetInstanceOverride(0, 0);
-        return r;
-    }
-    MaterialSemantic *overrideSemantic = semanticOverride.first;
-    bool hasOverride = overrideSemantic != 0;
-    MaterialSemantic *sem;
-    int force = 0;
-    if (!hasOverride)
-    {
-        if (stateOverride.dirty != 0)
-            stateOverride.Apply();
-        sem = semantic;
-        if (stateOverride.pad1 != 0)
-        {
-            float *opacity = stateOverride.opacityValue;
-            if (opacity != 0 && *opacity == 0.0f)
-                return true;
-            force = 1;
-        }
-    }
-    else
-    {
-        sem = overrideSemantic;
-    }
-    if (sem != 0)
-    {
-        MaterialTechnique *technique = (MaterialTechnique *)sem->GetTechnique();
-        std::vector<MaterialPass *> *passes = technique->GetPasses();
-        typedef MaterialPass **(std::vector<MaterialPass *>::*FirstFn)();
-        MaterialPass **first =
-            (passes->*reinterpret_cast<FirstFn>(
-                          static_cast<std::vector<MaterialPass *>::iterator (std::vector<MaterialPass *>::*)()>(
-                              &std::vector<MaterialPass *>::begin)))();
-        ECBase::ECDynArray<MaterialPass *> *array = static_cast<ECBase::ECDynArray<MaterialPass *> *>(passes);
-        unsigned int count;
-        if (array->RawFirst() == 0)
-            count = 0;
-        else
-            count = (unsigned int)(array->RawLast() - array->RawFirst());
-        _ReadWriteBarrier();
-        if ((unsigned &)count > index)
-        {
-            do
-            {
-                MaterialPass *pass = first[index];
-                PreparePassBlock(pass, index);
-                ApplyPassParameters(pass, index);
-                MaterialParameterBlock *block = passBlocks[index];
-                if (!pass->Apply(p1, p2, p3, block, force))
-                {
-                    if (flag10 == 1)
-                    {
-                        MaterialObjectManager *m = MaterialObjectManager::Get();
-                        MaterialObjectManager::Handle fallback = m->GetObject(&s_fallbackMaterialObjectName);
-                        SetMaterialObject(&fallback);
-                        flag10 = 0;
-                    }
-                    break;
-                }
-                index++;
-            } while (index < (unsigned &)count);
-        }
-        if (hasOverride && semanticOverride.second == 1)
-            SetSemanticOverride(0, 0);
-    }
-    return false;
-}
-
-// From
-// src/Rendering/0x004F5CE0_Graphics_MaterialObjectInstance_SetTextureParameter.cpp
-// FUNCTION: 0x004F5CE0
-void Graphics::MaterialObjectInstance::SetTextureParameter(const ECBase::ECString &name,
-                                                           const ECBase::ECString &resourceName)
-{
-    Graphics::MaterialParameterNames *names = Graphics::MaterialParameterNames::Get();
-    unsigned int id = names->GetOrAddId(name);
-    TexManager::TextureManager *tm = TexManager::TextureManager::Get();
-    TexManager::TextureManager::TexturePtr texture = tm->Load(resourceName, 0, 1);
-    Multithreading::SynchSafePointer<int> &slot = textureParameters[id];
-    slot = reinterpret_cast<const Multithreading::SynchSafePointer<int> &>(texture);
-}
-
-// From
-// src/Rendering/0x004F5D80_Graphics_MaterialObjectInstance_SetTextureParameterFromHandle.cpp
-// FUNCTION: 0x004F5D80
-void Graphics::MaterialObjectInstance::SetTextureParameterFromHandle(void *name, void *textureHandle)
-{
-    Multithreading::SynchSafePointer<int> *texture = (Multithreading::SynchSafePointer<int> *)textureHandle;
-    if (texture->target != 0)
-    {
-        MaterialParameterNames *names = MaterialParameterNames::Get();
-        unsigned int id = names->GetOrAddId(name);
-        Multithreading::SynchSafePointer<int> &slot = textureParameters[id];
-        slot = *texture;
-    }
-}
-
-// FUNCTION: 0x004F5DC0
-void *Graphics::MaterialObjectInstance::GetTextureParameter(void *name)
-{
-    MaterialParameterNames *names = MaterialParameterNames::Get();
-    unsigned int id = names->FindId(name);
-    if (textureParameters.find(id) != textureParameters.end())
-        return &textureParameters[id];
-    return 0;
-}
-
-// FUNCTION: 0x004F6310
-void Graphics::MaterialObjectInstance::ApplyDeclaredTextures(const ECBase::ECString &infix)
-{
-    MaterialObject *obj = materialObject.Get();
-    ECBase::ECDynArray<MaterialTextureDeclaration> *decls = obj->GetDeclaredTextures();
-    int count = (int)decls->size();
-    bool useInfix = g_graphics->f_c6;
-    ECBase::ECString name;
-    for (int i = 0; i < count; ++i)
-    {
-        MaterialTextureDeclaration &d = (*decls)[i];
-        if (infix.size() == 0 || !useInfix)
-        {
-            MaterialParameterNames *names = MaterialParameterNames::Get();
-            name = *static_cast<ECBase::ECString *>(names->GetName(d.defaultNameId));
-        }
-        else
-        {
-            name = *reinterpret_cast<const ECBase::ECString *>(&d.prefix);
-            name.append(infix);
-            name.append(*reinterpret_cast<const ECBase::ECString *>(&d.suffix));
-        }
-        if (name.size() != 0)
-        {
-            MaterialParameterNames *names = MaterialParameterNames::Get();
-            ECBase::ECString *key = static_cast<ECBase::ECString *>(names->GetName((unsigned int)d.parameterNameId));
-            if (*key == L"lightmap")
-            {
-                SetTextureParameter(ECBase::ECString(L"mml_tLightmap"), name);
-            }
-            else
-            {
-                SetTextureParameter(*key, name);
-            }
-        }
-    }
-}
-
-// FUNCTION: 0x004F64C0
-void Graphics::MaterialObjectInstance::ApplyLightmapTexture(const wchar_t *name)
-{
-    ECBase::ECDynArray<MaterialTextureDeclaration> *decls = materialObject.Get()->GetDeclaredTextures();
-    bool flag = g_graphics->f_c6;
-    unsigned int count = decls->InlineSize();
-    ECBase::ECString texName;
-    MaterialParameterNames *names = MaterialParameterNames::Get();
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        MaterialTextureDeclaration &d = (*decls)[i];
-        if (*static_cast<ECBase::ECString *>(names->GetName((unsigned int)d.parameterNameId)) !=
-            &s_lightmapTextureParamName)
-            continue;
-        if (flag && wcscmp(name, L"") != 0)
-        {
-            texName.Assign(name);
-        }
-        else
-        {
-            texName = *static_cast<ECBase::ECString *>(names->GetName(d.defaultNameId));
-        }
-        if (texName.size() != 0)
-        {
-            MaterialParameterNames *names2 = MaterialParameterNames::Get();
-            SetTextureParameter(*static_cast<ECBase::ECString *>(names2->GetName((unsigned int)d.parameterNameId)),
-                                texName);
-        }
-        break;
-    }
-}
-
-// Folded with folded get address 0x4 (0x006EF100).
-Multithreading::SynchSafePointer<Graphics::MaterialObject> *Graphics::MaterialObjectInstance::GetMaterialObjectHandle()
-{
-    return &materialObject;
-}
-
-namespace Graphics
-{
-
-// FUNCTION: 0x004F5E30
-void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
-{
-    typedef Map<unsigned int, void *> ProviderMap;
-    typedef ProviderMap::Iterator ProviderIterator;
-
-    {
-        const TextureParameterMap &textures = source->textureParameters;
-        struct
-        {
-            TextureParameterMap::const_iterator it;
-            bool valid;
-        } texture;
-        if (textures.size())
-        {
-            texture.it = textures.begin();
-            texture.valid = true;
-            do
-            {
-                MaterialParameterNames *names = MaterialParameterNames::Get();
-                const unsigned &key = texture.valid ? texture.it->first : source->textureParameters.defaultKey;
-                void *name = names->GetName(key);
-                SetTextureParameterFromHandle(
-                    name, texture.valid ? const_cast<Multithreading::SynchSafePointer<int> *>(&texture.it->second)
-                                        : &source->textureParameters.defaultValue.ptr);
-                if (!texture.valid)
-                    break;
-                ++texture.it;
-            } while (texture.it != static_cast<const TextureParameterMap &>(source->textureParameters).end() &&
-                     texture.valid);
-        }
-    }
-
-    {
-        ProviderIterator cursor((ProviderIterator::UninitTag()));
-        ProviderMap &values = source->vector4Providers;
-        values.Begin(cursor);
-        while (cursor.valid)
-        {
-            IParameterValueProvider<Math::VectorUA4f> *provider =
-                static_cast<IParameterValueProvider<Math::VectorUA4f> *>(source->vector4Providers.Value(cursor));
-            if (!provider->unk0C())
-            {
-                MaterialParameterNames *names = MaterialParameterNames::Get();
-                void *name = names->GetName(source->vector4Providers.Key(cursor));
-                Math::VectorUA4f value(provider->Get());
-                SetParameter(*static_cast<const ECBase::ECString *>(name), value, false);
-            }
-            values.Next(cursor);
-        }
-    }
-
-    {
-        ProviderIterator cursor((ProviderIterator::UninitTag()));
-        ProviderMap &values = source->vector4ArrayProviders;
-        values.Begin(cursor);
-        while (cursor.valid)
-        {
-            IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f> > *provider =
-                static_cast<IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f> > *>(
-                    source->vector4ArrayProviders.Value(cursor));
-            if (!provider->unk0C())
-            {
-                MaterialParameterNames *names = MaterialParameterNames::Get();
-                void *name = names->GetName(source->vector4ArrayProviders.Key(cursor));
-                SetVector4ArrayParameter(name, provider->Get(), false);
-            }
-            values.Next(cursor);
-        }
-    }
-
-    {
-        ProviderIterator cursor((ProviderIterator::UninitTag()));
-        ProviderMap &values = source->floatProviders;
-        values.Begin(cursor);
-        while (cursor.valid)
-        {
-            IParameterValueProvider<float> *provider =
-                static_cast<IParameterValueProvider<float> *>(source->floatProviders.Value(cursor));
-            if (!provider->unk0C())
-            {
-                MaterialParameterNames *names = MaterialParameterNames::Get();
-                void *name = names->GetName(source->floatProviders.Key(cursor));
-                SetFloatParameter(name, static_cast<float *>(provider->Get()), false);
-            }
-            values.Next(cursor);
-        }
-    }
-
-    {
-        ProviderIterator cursor((ProviderIterator::UninitTag()));
-        ProviderMap &values = source->matrixProviders;
-        values.Begin(cursor);
-        while (cursor.valid)
-        {
-            IParameterValueProvider<Math::Matrix4x4f> *provider =
-                static_cast<IParameterValueProvider<Math::Matrix4x4f> *>(source->matrixProviders.Value(cursor));
-            if (!provider->unk0C())
-            {
-                MaterialParameterNames *names = MaterialParameterNames::Get();
-                void *name = names->GetName(source->matrixProviders.Key(cursor));
-                SetMatrixParameter(name, provider->Get(), false);
-            }
-            values.Next(cursor);
-        }
-    }
-}
-} // namespace Graphics
-
-// FUNCTION: 0x004F3050
-bool Graphics::MaterialObjectInstance::ProvideParameter(ParameterRequest *request, void *passBlock)
-{
-    // Pass bindings use MaterialParam slots 6 (kind) and 8 (SetValue).
-    MaterialParam *parameter = reinterpret_cast<MaterialParam *>(request);
-    unsigned int key = parameter->nameId;
-    void *value = 0;
-    unsigned int size = 0;
-    switch (parameter->GetType())
-    {
-    case 0: {
-        typedef Map<unsigned int, Multithreading::SynchSafePointer<int> > TextureValues;
-        TextureValues &textures = reinterpret_cast<TextureValues &>(textureParameters);
-        TextureValues::Iterator pos = textures.Find(key);
-        if (pos.valid)
-        {
-            value = &textures.ValueOrDefault(pos);
-            size = 8;
-        }
-        break;
-    }
-    case 2: {
-        Map<unsigned int, void *>::Iterator pos = vector4Providers.TryFind(key);
-        if (pos.valid)
-        {
-            value =
-                static_cast<IParameterValueProvider<Math::VectorUA4f> *>(vector4Providers.ValueOrDefault(pos))->Get();
-            size = 16;
-        }
-        break;
-    }
-    case 3: {
-        Map<unsigned int, void *>::Iterator pos = vector4ArrayProviders.TryFind(key);
-        if (pos.valid)
-        {
-            IParameterValueProvider<Vector4Array> *provider =
-                static_cast<IParameterValueProvider<Vector4Array> *>(vector4ArrayProviders.ValueOrDefault(pos));
-            Vector4Array *array = static_cast<Vector4Array *>(provider->Get());
-            value = array->DataOrNull();
-            size = array->InlineSize() * 16;
-        }
-        break;
-    }
-    case 1: {
-        Map<unsigned int, void *>::Iterator pos = floatProviders.TryFind(key);
-        if (pos.valid)
-        {
-            value = static_cast<IParameterValueProvider<float> *>(floatProviders.ValueOrDefault(pos))->Get();
-            size = 4;
-        }
-        break;
-    }
-    case 5: {
-        Map<unsigned int, void *>::Iterator pos = matrixProviders.TryFind(key);
-        if (pos.valid)
-        {
-            value =
-                static_cast<IParameterValueProvider<Math::Matrix4x4f> *>(matrixProviders.ValueOrDefault(pos))->Get();
-            size = 64;
-        }
-        break;
-    }
-    }
-    if (value)
-    {
-        parameter->SetValue(value, size, passBlock);
-        return true;
-    }
-    return false;
-}
-
 ECBase::ECString Graphics::MaterialObjectInstance::s_lightmapTextureParamName(L"mml_tLightmap");
+
 ECBase::ECString Graphics::MaterialObjectInstance::s_fallbackMaterialObjectName(L"Default_Miss02");
+
+// From
+// src/Rendering/0x004F4D20_Graphics_MaterialStateOverride_MaterialStateOverride.cpp
+// FUNCTION: 0x004F4D20
+Graphics::MaterialStateOverride::MaterialStateOverride()
+    : mode(6), states(0), builtForTechnique(0), instance(0), dirty(0), pad1(0), passBindings(0)
+{
+    opacityValue = 0;
+}

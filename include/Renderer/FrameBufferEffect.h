@@ -1,4 +1,7 @@
 #pragma once
+#ifdef FindResource
+#undef FindResource // windows.h macro: it would rename the member below
+#endif
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "WStringMap.h"

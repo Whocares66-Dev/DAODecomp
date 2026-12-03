@@ -5,7 +5,7 @@
 
 namespace Renderer
 {
-class FBIAssignVector4fFromResource : public Renderer::FrameBufferInstruction
+class FBIAssignVector4fFromResource : public FrameBufferInstruction
 {
   public:
     virtual void Execute(); // override slot 1, matched, 0x0045D6D0

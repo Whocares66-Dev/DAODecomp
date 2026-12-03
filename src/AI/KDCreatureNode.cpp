@@ -76,3 +76,5 @@ int KDCreatureNode::vf04()
 {
     return 0;
 }
+// FUNCTION: 0x0067D390 std::vector<unsigned int>::size
+template std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;

@@ -35,15 +35,6 @@ struct Driver
     virtual void DestroyBatch(void *b);
 };
 
-// From
-// src/Rendering/0x00535440_GraphicsStructures_SpeedTreeModel_KindGeometry_KindGeometry.cpp
-// FUNCTION: 0x00535440
-GraphicsStructures::SpeedTreeModel::KindGeometry::KindGeometry() : indices(0)
-{
-    vertexElements = 0;
-    vertexSize = 0;
-    vertexCount = 0;
-}
 
 // From
 // src/Rendering/0x005354D0_GraphicsStructures_SpeedTreeModel_KindGeometry_KindGeometry.cpp

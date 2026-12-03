@@ -48,11 +48,6 @@ static __forceinline ECBase::ECString &GetAttr(XML_Document_Node *n, const ECBas
     return n->GetAttribute(name, const_cast<ECBase::ECString &>(def));
 }
 
-// FUNCTION: 0x0057A550
-GraphicsStructures::XMLToGff4Converter::~XMLToGff4Converter()
-{
-}
-
 // Points a prototype at the parsed vertex (xyz floats) and triangle (3 indices) lists for cooking.
 static __forceinline void SetCookSource(Physics::ConvexShapePrototype &shape, std::vector<float> *vertices,
                                         std::vector<unsigned> *indices)

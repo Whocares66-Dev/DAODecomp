@@ -8,7 +8,7 @@ class FrameBufferFilter;
 
 namespace Renderer
 {
-class FBIAssignFloat32 : public Renderer::FrameBufferInstruction
+class FBIAssignFloat32 : public FrameBufferInstruction
 {
   public:
     virtual void Execute(); // override slot 1, matched, 0x0045D4D0

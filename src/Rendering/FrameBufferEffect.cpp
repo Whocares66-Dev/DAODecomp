@@ -1,3 +1,15 @@
+// The original translation unit of the object 0x0045F1C0..0x00461990 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#define FBICopyBackbufferToTarget(target) FBICopyBackbufferToTarget(target) throw()
+#define FBICopyTargetToTarget(...) FBICopyTargetToTarget(__VA_ARGS__) throw()
+#include "VC8StringOperations.h"
+#include "Renderer/FrameBufferResource.h"
+#include "Renderer/FBRenderTargetResource.h"
+
+// The first derived field is at +0x2C in the resource constructors.
+typedef char FrameBufferResourceSize[sizeof(Renderer::FrameBufferResource) == 0x2C ? 1 : -1];
+
 #include "Renderer/FrameBufferEffect.h"
 #include "Renderer/FrameBufferFilter.h"
 #include "Renderer/FBIDumpRenderTarget.h"
@@ -9,17 +21,21 @@
 #include <wchar.h>
 
 extern int g_graphicsDetailLevel;
+
 extern void *g_pendingFBBind;
 
 typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
+
 typedef ResourceMap::_Mybase ResourceTree;
 
 template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferStage *>::~ECDynArray()
 {
 }
+
 template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferEffect *>::~ECDynArray()
 {
 }
+
 template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
 
 static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer::FrameBufferEffect *effect,
@@ -28,10 +44,180 @@ static __forceinline Renderer::FrameBufferResource *FindResourceByName(Renderer:
     return effect->FindResource(&name);
 }
 
-// FUNCTION: 0x00455910
-Renderer::FrameBufferEffect *Renderer::FrameBufferEffect::Create(const wchar_t *name)
+#define FBIAssignFloat32ToResource(resource, value) FBIAssignFloat32ToResource(resource, value) throw()
+#include "Renderer/FBIAssignFloat32ToResource.h"
+#undef FBIAssignFloat32ToResource
+#include "Renderer/FBIAssignFloat32FromResource.h"
+
+float Renderer::FBFloat32Resource::GetValue()
 {
-    return new FrameBufferEffect(name);
+    if (ramp.active)
+        return ramp.current;
+    return value;
+}
+
+int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
+
+extern "C" double __cdecl _wtof(const wchar_t *s);
+
+int __cdecl swscanf(const wchar_t *buffer, const wchar_t *format, ...);
+
+namespace Renderer
+{
+extern float g_effectDeltaTime;
+
+}
+
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "MaterialObjectRef.h"
+
+extern ECBase::ECString g_emptyString;
+
+namespace Renderer
+{
+struct DumpQuad
+{
+    int a, b, c, d;
+};
+
+class DumpDevice
+{
+  public:
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Slot4();
+    virtual void Slot5(void *buf, int two, DumpQuad q, int zero);
+};
+
+} // namespace Renderer
+
+extern void _invalid_parameter_noinfo();
+
+#include "Renderer/FBEclipseResource.h"
+#include "Graphics/RenderTarget.h"
+#include <windows.h>
+#include <sstream>
+#include "Graphics/Texture.h" // verified class header (tools/adopt.py)
+#include "Graphics/TextureInternal.h"
+#include "Graphics/GraphicsDriver.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "D3DDriver/D3DViewport.h"
+#include "Math/PointUA4f.h"
+#include "WideStringStream.h"
+
+// The original passes the left operand in ECX and the return buffer on the stack.
+// A VC8 single-inheritance member pointer expresses that convention.
+template <class T> struct LinkedStringOperation
+{
+    typedef std::wstring(__cdecl *Function)(const std::wstring &, T);
+    typedef std::wstring (std::wstring::*Member)(T) const;
+
+    static __forceinline Member Bind(Function operation)
+    {
+        union {
+            Function function;
+            Member member;
+        } entry;
+        entry.function = operation;
+        return entry.member;
+    }
+};
+
+namespace Renderer
+{
+void *__cdecl GetSharedTarget(void *name);
+
+struct FBTextureParam
+{
+    int pad0[3];
+    float value;
+};
+
+} // namespace Renderer
+
+void RemoveAutoClearTarget(void *target);
+
+namespace Renderer
+{
+void *GetSharedTarget(void *name);
+
+}
+
+// 0x00454F20 is WideStringStream's member (WideStringStream.h), but the address
+// library names it Core::WideIostreamClearAndWrite, and the reference check
+// wants that name: called under it until the library takes the member's name.
+
+namespace Core
+{
+class WideIostream
+{
+  public:
+    WideStringStream *WideIostreamClearAndWrite(const wchar_t *text); // 0x00454F20
+};
+
+} // namespace Core
+
+__forceinline Graphics::IViewport *GetViewport(Graphics::RenderTarget *s)
+{
+    return s->viewport;
+}
+
+namespace Renderer
+{
+void RegisterSharedTarget(void *name, Multithreading::SynchSafePointer<int> *handle);
+
+void AddClearedResource(FBRenderTargetResource *effect);
+
+} // namespace Renderer
+
+#include <xutility>
+#undef FindResource
+
+extern "C" void _ReadWriteBarrier();
+
+#pragma intrinsic(_ReadWriteBarrier)
+#include <new>
+#include "Renderer/FrameBufferInstruction.h"
+#include "Renderer/FBICopyBackbufferToTarget.h"
+#undef FBICopyBackbufferToTarget
+#include "Renderer/FBICopyTargetToTarget.h"
+#undef FBICopyTargetToTarget
+#include "Renderer/FBBackbufferResource.h"
+
+namespace Renderer
+{
+void *__cdecl GetPreallocatedResource(int);
+
+static __forceinline FrameBufferResource *ResolveTarget(FrameBufferResource *r)
+{
+    switch (r->kind)
+    {
+    case 0:
+        return r;
+    case 1: {
+        register int index = ((FBBackbufferResource *)r)->sizeClass;
+        return (FrameBufferResource *)GetPreallocatedResource(index);
+    }
+    default:
+        return 0;
+    }
+}
+
+bool __cdecl FBParseCopy(FrameBufferFilter *, FrameBufferEffect *);
+
+} // namespace Renderer
+
+#include "Renderer/FBTextureResource.h"
+#include "TexManager/TextureManager.h"
+
+// From src/Rendering/0x0045F1C0_Renderer_FrameBufferResource_IsValid.cpp
+// FUNCTION: 0x0045F1C0
+bool Renderer::FrameBufferResource::IsValid()
+{
+    return dirty;
 }
 
 // FUNCTION: 0x0045F1D0
@@ -69,6 +255,61 @@ void Renderer::FrameBufferEffect::EnableDependencies()
     }
 }
 
+// From src/Rendering/0x0045F380_Renderer_FBIAssignFloat32ToResource_Execute.cpp
+// FUNCTION: 0x0045F380
+void Renderer::FBIAssignFloat32ToResource::Execute()
+{
+    if (this->enabled != 0)
+    {
+        float v = this->value;
+        this->target->SetValue(v);
+    }
+}
+
+// From
+// src/Rendering/0x0045F3A0_Renderer_FBIAssignFloat32FromResource_FBIAssignFloat32FromResource.cpp
+// FUNCTION: 0x0045F3A0
+Renderer::FBIAssignFloat32FromResource::FBIAssignFloat32FromResource(void *resource, void *filter, const wchar_t *param)
+    : FrameBufferInstruction(1)
+{
+    if (filter != 0 && resource != 0 && param != 0)
+    {
+        ECBase::ECString name(param);
+        field10 = (FBFloat32Resource *)resource;
+        field0C = ((FrameBufferFilter *)filter)->GetFloatParameter(&name);
+        if (field0C == 0)
+        {
+            field0C = ((FrameBufferFilter *)filter)->SetFloatParameter(&name, field10->GetValue());
+        }
+        if (field0C != 0)
+        {
+            field4 = 1;
+        }
+    }
+}
+
+// From
+// src/Rendering/0x0045F490_Renderer_FBIAssignFloat32FromResource_Execute.cpp
+// FUNCTION: 0x0045F490
+void Renderer::FBIAssignFloat32FromResource::Execute()
+{
+    if (field4 != 0)
+    {
+        *field0C = field10->GetValue();
+    }
+}
+
+// From src/Rendering/0x0045F4B0_Renderer_FBFloat32Resource_OnEvent.cpp
+// FUNCTION: 0x0045F4B0
+void Renderer::FBFloat32Resource::OnEvent(int event)
+{
+    if (event == 2 && ramp.active)
+    {
+        FloatRamp *r = &ramp;
+        r->Advance(g_effectDeltaTime);
+    }
+}
+
 // FUNCTION: 0x0045F4E0
 int Renderer::FrameBufferEffect::GetStageCount() const
 {
@@ -88,6 +329,35 @@ Renderer::FrameBufferStage *Renderer::FrameBufferEffect::GetStage(unsigned int i
         return (*stages.GetOrDefault(index));
     }
     return 0;
+}
+
+// From src/Rendering/0x0045F550_Renderer_FrameBufferFilter_Refresh.cpp
+// FUNCTION: 0x0045F550
+void Renderer::FrameBufferFilter::Refresh()
+{
+    unsigned i = 0;
+    while (i < instructions.size())
+    {
+        instructions[i]->Refresh();
+        ++i;
+    }
+}
+
+// From src/Rendering/0x0045F5B0_Renderer_FBIDumpRenderTarget_Execute.cpp
+// FUNCTION: 0x0045F5B0
+void Renderer::FBIDumpRenderTarget::Execute()
+{
+    if (this->unk4 != 0)
+    {
+        Renderer::DumpDevice *dev = *(Renderer::DumpDevice **)((char *)this->unkC + 0x54);
+        Renderer::DumpQuad q;
+        q.a = 0;
+        q.b = 0;
+        q.c = 0;
+        q.d = 0;
+        void *buf = (void *)this->name.c_str();
+        dev->Slot5(buf, 2, q, 0);
+    }
 }
 
 // FUNCTION: 0x0045F610
@@ -129,6 +399,17 @@ void Renderer::FrameBufferEffect::DetachFromRequirements()
     }
 }
 
+// FUNCTION: 0x0045F6E0
+void Renderer::FrameBufferStage::Refresh()
+{
+    for (unsigned int i = 0; i < filters.size(); ++i)
+    {
+        FrameBufferFilter *const *p =
+            (i < filters.size()) ? filters.RawFirst() + i : &ECBase::ECDynArray<FrameBufferFilter *>::s_default;
+        (*p)->Refresh();
+    }
+}
+
 // FUNCTION: 0x0045F770
 void Renderer::FrameBufferEffect::BroadcastEvent(int event)
 {
@@ -164,6 +445,41 @@ void Renderer::FrameBufferEffect::UpdateDependencies(unsigned int flags)
     if (flags & 4)
     {
         DetachFromRequirements();
+    }
+}
+
+typedef WStringMap<Renderer::FrameBufferResource *> RMap;
+
+// Begin with the empty case first (the branch order here: jne to the begin()
+// path).
+static __forceinline void BeginE(RMap &m, RMap::Iterator &it)
+{
+    if (m.map.empty())
+        it.valid = false;
+    else
+    {
+        it.it = m.map.begin();
+        it.valid = true;
+    }
+}
+
+// From src/Rendering/0x0045F8A0_Renderer_FrameBufferEffect_BlendFrom.cpp
+// FUNCTION: 0x0045F8A0
+void Renderer::FrameBufferEffect::BlendFrom(void *otherPtr, float duration)
+{
+    FrameBufferEffect *other = (FrameBufferEffect *)otherPtr;
+    if (other && other->name == name)
+    {
+        RMap::Iterator i, j;
+        RMap &b = other->resources;
+        BeginE(resources, i);
+        BeginE(b, j);
+        while (i.valid)
+        {
+            resources.Value(i)->BlendFrom(b.Value(j), duration);
+            resources.Next(i);
+            b.Next(j);
+        }
     }
 }
 
@@ -236,6 +552,69 @@ void Renderer::FrameBufferEffect::ReleaseRequirements()
     }
 }
 
+// From src/Rendering/0x0045FBD0_Renderer_FrameBufferFilter_Execute.cpp
+// FUNCTION: 0x0045FBD0
+void Renderer::FrameBufferFilter::Execute()
+{
+    FrameBufferInstruction *const *start = instructions.GetData();
+    unsigned count = instructions.size();
+    for (unsigned i = 0; i < count; ++i)
+        start[i]->Execute();
+}
+
+// From
+// src/Rendering/0x0045FC40_Renderer_FBRenderTargetResource_FBRenderTargetResource.cpp
+// FUNCTION: 0x0045FC40
+Renderer::FBRenderTargetResource::~FBRenderTargetResource()
+{
+    bool d = dirty;
+    if (d && (configurationFlags & 0x80) != 0)
+    {
+        RemoveAutoClearTarget(this);
+    }
+    ReleaseTexture();
+}
+
+// From src/Rendering/0x0045FCD0_Renderer_FrameBufferStage_Run.cpp
+// FUNCTION: 0x0045FCD0
+void Renderer::FrameBufferStage::Run(int ev)
+{
+    if (ev == event)
+    {
+        FrameBufferFilter **begin = filters.RawFirst();
+        FrameBufferFilter **base;
+        int n = begin == 0 ? 0 : filters.RawLast() - begin;
+        if (n != 0)
+        {
+            if (begin > filters.RawLast())
+            {
+                _invalid_parameter_noinfo();
+            }
+            if (begin >= filters.RawLast())
+            {
+                _invalid_parameter_noinfo();
+            }
+            base = begin;
+        }
+        else
+        {
+            base = 0;
+        }
+        int count = filters.RawFirst() == 0 ? 0 : filters.RawLast() - filters.RawFirst();
+        for (unsigned i = 0; i < (unsigned)count; ++i)
+        {
+            base[i]->Execute();
+        }
+    }
+}
+
+// From src/Rendering/0x0045FD40_Renderer_FrameBufferStage_RunOwnEvent.cpp
+// FUNCTION: 0x0045FD40
+void Renderer::FrameBufferStage::RunOwnEvent()
+{
+    Run(event);
+}
+
 // FUNCTION: 0x0045FD50
 template <> void WStringMap<Renderer::FrameBufferResource *>::ClearAndDeleteValues()
 {
@@ -244,6 +623,12 @@ template <> void WStringMap<Renderer::FrameBufferResource *>::ClearAndDeleteValu
         delete it->second;
     }
     map.clear();
+}
+
+// FUNCTION: 0x005C91F0
+template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull()
+{
+    return Begin();
 }
 
 // FUNCTION: 0x004600B0
@@ -302,6 +687,450 @@ void Renderer::FrameBufferEffect::AddStage(FrameBufferStage *stage)
     }
 }
 
+// From src/Rendering/0x00460390_Renderer_FrameBufferStage_FrameBufferStage.cpp
+// FUNCTION: 0x00460390
+Renderer::FrameBufferStage::~FrameBufferStage()
+{
+    filters.DeleteAll(true);
+}
+
+// From src/Rendering/0x00460400_Renderer_FrameBufferStage_AddFilter.cpp
+// FUNCTION: 0x00460400
+void Renderer::FrameBufferStage::AddFilter(FrameBufferFilter *filter)
+{
+    if (filter != 0 && filter->enabled)
+    {
+        filters.push_back(filter);
+        filtersDirty = true;
+    }
+}
+
+// From
+// src/Rendering/0x00460430_Renderer_FrameBufferFilter_FrameBufferFilter.cpp
+// FUNCTION: 0x00460430
+Renderer::FrameBufferFilter::FrameBufferFilter(ECBase::ECString *name, ECBase::ECString *materialName) : instructions(0)
+{
+    this->name = *name;
+    ownsMaterial = false;
+    enabled = false;
+    this->material = 0;
+    if (materialName->operator!=(&g_emptyString))
+    {
+        Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
+        Graphics::MaterialObjectInstance *inst =
+            static_cast<Graphics::MaterialObjectInstance *>(mgr->CreateInstance(materialName));
+        this->material = inst;
+        if (inst != 0)
+        {
+            ownsMaterial = true;
+            enabled = true;
+        }
+    }
+    else
+    {
+        enabled = true;
+    }
+}
+
+// From
+// src/Rendering/0x004604E0_Renderer_FrameBufferFilter_FrameBufferFilter.cpp
+// FUNCTION: 0x004604E0
+Renderer::FrameBufferFilter::~FrameBufferFilter()
+{
+    instructions.DeleteAll(true);
+    if (ownsMaterial)
+    {
+        delete material;
+        material = 0;
+    }
+}
+
+// From src/Rendering/0x00460570_Renderer_FrameBufferFilter_AddInstruction.cpp
+// FUNCTION: 0x00460570
+void Renderer::FrameBufferFilter::AddInstruction(FrameBufferInstruction *instruction)
+{
+    if (instruction->enabled)
+        instructions.push_back(instruction);
+}
+
+#include <stdlib.h>
+#include <ctype.h>
+#include "ECBase/ECString.h"
+#include "Renderer/FBIAssignEclipseParameter.h"
+#include "Renderer/FBIAssignVector4fFromResource.h"
+#include "Renderer/FBIAssignFloat32.h"
+// the exe sets no cleanup state around this new: its constructor (0x0045D3C0)
+// cannot throw (open: was its body visible here, in the original unit?)
+#include "Renderer/IFBGenericSurfaceResource.h"
+
+namespace Renderer
+{
+bool __cdecl BindTargetToFilter(void *, void *, wchar_t *);
+
+#pragma strict_gs_check(on)
+
+// From src/Rendering/0x00460590_Renderer_FBParseAssignment.cpp
+// FUNCTION: 0x00460590
+bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBufferEffect *effect)
+{
+    ECBase::ECString name(lhs);
+    FBFloat32Resource *resource = (Renderer::FBFloat32Resource *)(effect->FindResource(&name));
+    wchar_t *token = wcstok(0, L" \t");
+    while (!_wcsicmp(token, L"="))
+    {
+        token = wcstok(0, L" \t");
+        if (!token)
+            return false;
+    }
+    if (resource)
+    {
+        if (!isdigit(*token))
+            return false;
+        FrameBufferInstruction *ins = (FrameBufferInstruction *)new FBIAssignFloat32ToResource(
+            (FBFloat32Resource *)resource, (float)_wtof(token));
+        if (ins->enabled)
+        {
+            filter->AddInstruction(ins);
+            return true;
+        }
+        delete ins;
+        return false;
+    }
+    name.Assign(token);
+    resource = (Renderer::FBFloat32Resource *)(effect->FindResource(&name));
+    if (resource)
+    {
+        FrameBufferInstruction *ins = 0;
+        switch (resource->kind)
+        {
+        case 3:
+            ins = (FrameBufferInstruction *)new FBIAssignFloat32FromResource(resource, filter, lhs);
+            break;
+        case 4:
+            ins = (FrameBufferInstruction *)new FBIAssignVector4fFromResource(resource, filter, lhs);
+            break;
+        case 5:
+            ins = (FrameBufferInstruction *)new FBIAssignEclipseParameter((EclipseSource *)resource, filter, lhs);
+            break;
+        case 0:
+            return BindTargetToFilter(filter, resource, lhs);
+        case 1: {
+            int index = static_cast<FBBackbufferResource *>(static_cast<FrameBufferResource *>(resource))->sizeClass;
+            return BindTargetToFilter(filter, GetPreallocatedResource(index), lhs);
+        }
+        default:
+            return false;
+        }
+        if (ins)
+        {
+            if (ins->enabled)
+            {
+                filter->AddInstruction(ins);
+                return true;
+            }
+            delete ins;
+        }
+        return false;
+    }
+    if (isdigit(*token))
+    {
+        FrameBufferInstruction *ins = (FrameBufferInstruction *)new FBIAssignFloat32(filter, lhs, (float)_wtof(token));
+        if (ins->enabled)
+        {
+            filter->AddInstruction(ins);
+            return true;
+        }
+        delete ins;
+        return false;
+    }
+    unsigned pos = name.find(L'.', 0);
+    if (!pos)
+        return false;
+    ECBase::ECString base = name.CheckedSubstring(0u, pos);
+    ECBase::ECString field = name.CheckedSubstring(pos + 1, name.size() - pos - 1);
+    resource = (Renderer::FBFloat32Resource *)(effect->FindResource(&base));
+    if (!resource || (resource->kind != 0 && resource->kind != 1))
+        return false;
+    FBFloat32Resource *target = 0;
+    switch (resource->kind)
+    {
+    case 0:
+        target = resource;
+        break;
+    case 1: {
+        int index = static_cast<FBBackbufferResource *>(static_cast<FrameBufferResource *>(resource))->sizeClass;
+        target = (FBFloat32Resource *)GetPreallocatedResource(index);
+        break;
+    }
+    }
+    FrameBufferInstruction *ins;
+    if (!_wcsicmp(field.c_str(), L"width"))
+        ins = new FBIAssignFloat32(filter, lhs,
+                                   static_cast<float>(static_cast<unsigned int>(
+                                       reinterpret_cast<IFBGenericSurfaceResource *>(target)->width)));
+    else if (!_wcsicmp(field.c_str(), L"height"))
+        ins = new FBIAssignFloat32(filter, lhs,
+                                   static_cast<float>(static_cast<unsigned int>(
+                                       reinterpret_cast<IFBGenericSurfaceResource *>(target)->height)));
+    else
+        return false;
+    if (ins && ins->enabled)
+    {
+        filter->AddInstruction(ins);
+        return true;
+    }
+    return false;
+}
+
+} // namespace Renderer
+
+// From src/Rendering/0x00460A40_Renderer_FBParseCopy.cpp
+// FUNCTION: 0x00460A40
+bool __cdecl Renderer::FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect *effect)
+{
+    FrameBufferFilter *f = (FrameBufferFilter *)filter;
+    FrameBufferEffect *e = (FrameBufferEffect *)effect;
+    ECBase::ECString source(wcstok(0, L" \t"));
+    int mode = 5;
+    wchar_t *token = wcstok(0, L" \t");
+    while (_wcsicmp(token, L"to") == 0)
+    {
+        token = wcstok(0, L" \t");
+        if (!token)
+            return false;
+    }
+    ECBase::ECString dest(token);
+    int state = 0;
+    token = wcstok(0, L" \t");
+    while (token && state != 2)
+    {
+        switch (state)
+        {
+        case 0:
+            state = _wcsicmp(token, L"filter") ? 2 : 1;
+            break;
+        case 1:
+            if (!_wcsicmp(token, L"point"))
+                mode = 6;
+            else if (!_wcsicmp(token, L"linear"))
+                mode = 7;
+            state = 2;
+            break;
+        }
+        token = wcstok(0, L" \t");
+    }
+    register FrameBufferInstruction *instruction;
+    if (source.EqualsNoCase(L"backbuffer"))
+    {
+        FrameBufferResource *dst = e->FindResource(&dest);
+        if (!dst)
+            return false;
+        if (dst->kind != 0 && dst->kind != 1)
+            return false;
+        ResolveTarget(dst);
+        static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())->GetDisplaySettings();
+        FBICopyBackbufferToTarget *created = new FBICopyBackbufferToTarget(dst);
+        instruction = reinterpret_cast<FrameBufferInstruction *>(created);
+    }
+    else
+    {
+        FrameBufferResource *src = e->FindResource(&source);
+        if (!src)
+            return false;
+        FrameBufferResource *dst = e->FindResource(&dest);
+        if (!dst)
+            return false;
+        int srcKind = src->kind;
+        int dstKind = dst->kind;
+        if (srcKind != 0 || dstKind != 0)
+            return false;
+        FBICopyTargetToTarget *created =
+            new FBICopyTargetToTarget((RenderTargetObj *)src, (RenderTargetObj *)dst, mode);
+        instruction = reinterpret_cast<FrameBufferInstruction *>(created);
+    }
+    _ReadWriteBarrier();
+    if (instruction)
+    {
+        if (instruction->enabled)
+        {
+            f->AddInstruction(instruction);
+            return true;
+        }
+        delete instruction;
+    }
+    return false;
+}
+
+#pragma strict_gs_check(off)
+// Isolate legacy dependency declarations supplied by the consolidated headers.
+#include "Renderer/FrameBufferEffects.h"
+#include "Renderer/FBEffectRequest.h"
+
+template <> __declspec(noalias) int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &);
+
+template <class T> static __forceinline void AddUnique(ECBase::ECDynArray<T> *entries, const T &value)
+{
+    if (entries->IndexOf(value) == -1)
+        entries->push_back(value);
+}
+
+namespace Renderer
+{
+FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
+
+}
+
+#include "Renderer/FBIBindBackBuffer.h"
+#include "Renderer/FBIBindTarget.h"
+
+void *g_pendingFBBind;
+
+namespace Renderer
+{
+// FUNCTION: 0x00460CE0
+bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)
+{
+    enum ParseState
+    {
+        ReadTarget,
+        AfterTarget,
+        ReadSlot,
+        AfterSlot,
+        CheckViewport = 5,
+        AfterViewportKeyword,
+        ReadViewportMode,
+        Finished
+    };
+    enum SpecialTarget
+    {
+        NoSpecialTarget,
+        BackBuffer,
+        NullTarget
+    };
+    enum ViewportMode
+    {
+        Original,
+        Recalculate,
+        Stored
+    };
+
+    FrameBufferResource *resource = 0;
+    wchar_t *token = wcstok(0, L" \t");
+    int slot = 0;
+    ParseState state = ReadTarget;
+    SpecialTarget special = NoSpecialTarget;
+    ViewportMode viewport = Original;
+    while (token && state != Finished)
+    {
+        switch (state)
+        {
+        case ReadTarget: {
+            ECBase::ECString name(token);
+            resource = effect->FindResource(&name);
+            if (resource && resource->kind != 0 && resource->kind != 1)
+                return false;
+            if (resource && resource->kind == 1)
+            {
+                slot = static_cast<FBBackbufferResource *>(resource)->sizeClass;
+                state = AfterSlot;
+            }
+            else
+            {
+                if (!resource)
+                {
+                    if (_wcsicmp(token, L"at") == 0)
+                        state = ReadSlot;
+                    else if (_wcsicmp(token, L"viewport") == 0)
+                        state = AfterViewportKeyword;
+                    else if (_wcsicmp(token, L"backbuffer") == 0)
+                        special = BackBuffer;
+                    else if (_wcsicmp(token, L"null") == 0)
+                        special = NullTarget;
+                    break;
+                }
+                state = AfterTarget;
+            }
+            break;
+        }
+        case AfterTarget:
+            if (_wcsicmp(token, L"at") == 0)
+                state = ReadSlot;
+            else if (_wcsicmp(token, L"viewport") == 0)
+                state = AfterViewportKeyword;
+            break;
+        case ReadSlot:
+            isdigit(*token);
+            slot = _wtoi(token);
+            state = AfterSlot;
+            break;
+        case AfterSlot:
+            if (_wcsicmp(token, L"viewport") == 0)
+            {
+                state = ReadViewportMode;
+                break;
+            }
+            // A nonmatching token falls through to the second viewport check.
+        case CheckViewport:
+        case AfterViewportKeyword:
+            if (_wcsicmp(token, L"viewport") == 0)
+                state = ReadViewportMode;
+            break;
+        case ReadViewportMode:
+            if (_wcsicmp(token, L"original") == 0)
+                viewport = Original;
+            else if (_wcsicmp(token, L"recalculate") == 0)
+                viewport = Recalculate;
+            else if (_wcsicmp(token, L"stored") == 0)
+                viewport = Stored;
+            state = Finished;
+            break;
+        }
+        token = wcstok(0, L" \t");
+    }
+
+    FrameBufferInstruction *instruction = 0;
+    if (resource)
+    {
+        if (resource->kind == 1)
+        {
+            RenderTarget *target = static_cast<RenderTarget *>(GetPreallocatedResource(slot));
+            instruction = new FBIBindTarget(target, slot, viewport);
+            g_pendingFBBind = target;
+        }
+        else
+        {
+            instruction = new FBIBindTarget(reinterpret_cast<RenderTarget *>(resource), slot, viewport);
+            g_pendingFBBind = resource;
+        }
+    }
+    else
+    {
+        switch (special)
+        {
+        case BackBuffer:
+            instruction = new FBIBindBackBuffer(viewport);
+            g_pendingFBBind = 0;
+            break;
+        case NullTarget:
+            instruction = new FBIBindTarget(0, slot, Original);
+            g_pendingFBBind = 0;
+            break;
+        }
+    }
+    if (instruction)
+    {
+        if (instruction->enabled)
+        {
+            filter->AddInstruction(instruction);
+            return true;
+        }
+        delete instruction;
+    }
+    return false;
+}
+
+} // namespace Renderer
+
 // FUNCTION: 0x004610A0
 bool Renderer::FrameBufferEffect::ParseRunInstruction(FrameBufferFilter *filter, FrameBufferEffect *) throw()
 {
@@ -350,6 +1179,7 @@ bool Renderer::FrameBufferEffect::ParseRunInstruction(FrameBufferFilter *filter,
 namespace Renderer
 {
 bool __cdecl FBParseDump(FrameBufferFilter *filter, FrameBufferEffect *effect);
+
 }
 
 // FUNCTION: 0x00461190
@@ -406,13 +1236,16 @@ Renderer::FrameBufferEffect::~FrameBufferEffect()
     resources.ClearAndDeleteValues();
 }
 
-// The executable labels this raw array accessor std::vector<?>::begin.
 namespace Renderer
 {
 bool __cdecl FBParseAssignment(wchar_t *name, FrameBufferFilter *filter, FrameBufferEffect *effect);
+
 bool __cdecl FBParseCopy(FrameBufferFilter *filter, FrameBufferEffect *effect);
+
 bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect);
+
 bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *filter, wchar_t *line);
+
 } // namespace Renderer
 
 // FUNCTION: 0x00461570
@@ -443,56 +1276,95 @@ bool __cdecl Renderer::FBParseFilterLine(FrameBufferEffect *effect, FrameBufferF
     return false;
 }
 
-// FUNCTION: 0x005C91F0
-template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull()
+// From
+// src/Rendering/0x00461640_Renderer_FBRenderTargetResource_SetAttribute.cpp
+// FUNCTION: 0x00461640
+void Renderer::FBRenderTargetResource::SetAttribute(const wchar_t *name, const wchar_t *value)
 {
-    return Begin();
-}
-
-// FUNCTION: 0x0067A1D0
-void __thiscall Renderer::FrameBufferEffect::SetFloatParameter(CCArea *, FrameBufferEffect *effect, const wchar_t *name,
-                                                               float value)
-{
-    FrameBufferResource *resource = FindResourceByName(effect, name);
-    if (resource != 0 && resource->kind == 3)
+    ((::Renderer::IFBGenericSurfaceResource *)this)->::Renderer::IFBGenericSurfaceResource::SetAttribute(name, value);
+    if (_wcsicmp(name, L"format") == 0)
     {
-        static_cast<FBFloat32Resource *>(resource)->SetValue(value);
+        configurationFlags |= 1;
     }
-}
-
-#include "Renderer/FrameBufferResource.h"
-typedef WStringMap<Renderer::FrameBufferResource *> RMap;
-// Begin with the empty case first (the branch order here: jne to the begin()
-// path).
-static __forceinline void BeginE(RMap &m, RMap::Iterator &it)
-{
-    if (m.map.empty())
-        it.valid = false;
+    else if (_wcsicmp(name, L"depth") == 0)
+    {
+        int fmt = 0x1c;
+        if (_wcsicmp(value, L"d24x8") == 0)
+        {
+            fmt = 0x1d;
+        }
+        depthFormat = fmt;
+        if (_wcsicmp(value, L"backbuffer") == 0)
+        {
+            configurationFlags |= 4;
+        }
+        else
+        {
+            configurationFlags |= 2;
+        }
+    }
+    else if (_wcsicmp(name, L"width") == 0)
+    {
+        if (_wcsicmp(value, L"backbuffer_width") == 0)
+        {
+            configurationFlags |= 0x20;
+        }
+    }
+    else if (_wcsicmp(name, L"height") == 0)
+    {
+        if (_wcsicmp(value, L"backbuffer_height") == 0)
+        {
+            configurationFlags |= 0x40;
+        }
+    }
     else
     {
-        it.it = m.map.begin();
-        it.valid = true;
-    }
-}
-// From src/Rendering/0x0045F8A0_Renderer_FrameBufferEffect_BlendFrom.cpp
-// FUNCTION: 0x0045F8A0
-void Renderer::FrameBufferEffect::BlendFrom(void *otherPtr, float duration)
-{
-    FrameBufferEffect *other = (FrameBufferEffect *)otherPtr;
-    if (other && other->name == name)
-    {
-        RMap::Iterator i, j;
-        RMap &b = other->resources;
-        BeginE(resources, i);
-        BeginE(b, j);
-        while (i.valid)
+        if (_wcsicmp(name, L"shared") == 0)
         {
-            resources.Value(i)->BlendFrom(b.Value(j), duration);
-            resources.Next(i);
-            b.Next(j);
+            if (_wcsicmp(value, L"true") == 0)
+            {
+                configurationFlags |= 0x10;
+                return;
+            }
+        }
+        if (_wcsicmp(name, L"properties") == 0)
+        {
+            ApplyProperties(value);
+        }
+        else if (_wcsicmp(name, L"autoclear") == 0)
+        {
+            configurationFlags |= 0x80;
+            WideStringStream ss;
+            reinterpret_cast<Core::WideIostream *>(&ss)->WideIostreamClearAndWrite(value);
+            float *p = (float *)&autoClearColor;
+            if (!ss.AtEnd())
+            {
+                do
+                {
+                    if (p > &autoClearColor.color.a)
+                        break;
+                    ss.stream >> *p;
+                    p = p + 1;
+                } while (!ss.AtEnd());
+            }
         }
     }
 }
 
+// From
+// src/Rendering/0x00461860_Renderer_FBTextureResource_FBTextureResource.cpp
+// FUNCTION: 0x00461860
+Renderer::FBTextureResource::FBTextureResource(const ECBase::ECString &name) : FrameBufferResource(name, 2), sp(0)
+{
+    text = name;
+}
+
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"
+namespace Renderer
+{
+// FUNCTION: 0x004618F0
+FBTextureResource::~FBTextureResource()
+{
+}
+} // namespace Renderer

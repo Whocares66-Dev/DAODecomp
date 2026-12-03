@@ -120,12 +120,10 @@ typedef char Renderer_off_savedFrameEffects[offsetof(Renderer, savedFrameEffects
 typedef char Renderer_off_flag7C[offsetof(Renderer, flag7C) == 0x7C ? 1 : -1];
 typedef char Renderer_size[sizeof(Renderer) == 0x80 ? 1 : -1];
 
-// The renderer's checked vector accessor with a default element for
-// out-of-range indices.
+// The address library names the screenshot queue's default element (0x00C1EBB0) after this class.
 template <class T> class VectorAtOrEmpty : public std::vector<T>
 {
   public:
-    T *AtOrEmpty(unsigned int index);
     static T s_default;
 };
 template <class T> T VectorAtOrEmpty<T>::s_default;

@@ -564,3 +564,15 @@ TexManager::TextureManager *TexManager::TextureManager::s_instance;
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void TexManager::TextureManager::NoOp()
 {}
+// From
+// src/Rendering/0x00845BE0_TexManager_TextureManager_GetResourceTexture.cpp
+// FUNCTION: 0x00845BE0
+TexManager::TextureManager::TexturePtr TexManager::TextureManager::GetResourceTexture(Resources *resource)
+{
+    void *d = resource->Data();
+    if (d == 0)
+    {
+        return TexturePtr(0);
+    }
+    return *static_cast<TexturePtr *>(resource->Data());
+}

@@ -10,103 +10,12 @@ typedef std::wstring WideString;
 
 namespace Gff4
 {
-__declspec(noinline) void *ReadStringPtrAt(void *base, int offset)
-{
-    return base;
-}
+
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset)
 {
     return *(float *)(reinterpret_cast<char *>(base) + fieldOffset);
 }
 } // namespace Gff4
-
-// From src/Resources/0x00455CF0_Gff4_StructReader_GetValueRefById.cpp
-// FUNCTION: 0x00455CF0
-void *Gff4::StructReader::GetValueRefById(void *out, unsigned int fieldId)
-{
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
-    Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
-    unsigned int *tw = GetFieldTypeWord(&fieldId, f);
-    unsigned int t = *tw;
-    unsigned int raw = GetFieldRawDword(f);
-    unsigned int *o = (unsigned int *)out;
-    o[0] = (unsigned int)image;
-    o[1] = imageSize;
-    o[2] = raw;
-    o[3] = t;
-    return out;
-}
-
-// From src/Resources/0x00456370_Gff4_StructReader_ReadStringPtr.cpp
-// FUNCTION: 0x00456370
-void *Gff4::StructReader::ReadStringPtr(void *field, void *defaultValue)
-{
-    if (field != 0)
-    {
-        unsigned int buf[2];
-        int *p = *(int **)GetQword_0x0(buf);
-        int *base = (int *)(p[6] + (int)p);
-        int offset = (int)dataPtr + ((int *)field)[2] - (int)base;
-        return Gff4::ReadStringPtrAt(base, offset);
-    }
-    return *(void **)defaultValue;
-}
-
-// From src/Resources/0x00456740_Gff4_StructReader_ReadStringById.cpp
-// FUNCTION: 0x00456740
-void *Gff4::StructReader::ReadStringById(unsigned int id, void *defaultString)
-{
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
-    Field *f = GetTemplateView(&buf)->FindFieldById(id);
-    return ReadStringPtr(f, defaultString);
-}
-
-// From src/Resources/0x00456990_Gff4_StructReader_ReadList.cpp
-// FUNCTION: 0x00456990
-void *Gff4::StructReader::ReadList(void *field, void *valueRef)
-{
-    if (valueRef != 0)
-    {
-        int idx = *(int *)(dataPtr + ((ValueRef *)valueRef)->offset);
-        if (idx != -1)
-        {
-            unsigned int count = (unsigned short)((ValueRef *)valueRef)->unk4;
-            unsigned int *img = (unsigned int *)(unsigned int)image;
-            unsigned int size = imageSize;
-            ListReader *lr = (ListReader *)field;
-            lr->listAddress = (int)img + idx + ((ImageHeader *)img)->dataBase;
-            lr->elementType = count;
-            lr->imageAddress = (unsigned int)img;
-            lr->imageSize = size;
-            return field;
-        }
-    }
-    ListReader *lr = (ListReader *)field;
-    lr->listAddress = 0;
-    lr->imageAddress = 0;
-    lr->imageSize = 0;
-    lr->elementType = -1;
-    return field;
-}
-
-// From src/Resources/0x00456B40_Gff4_StructReader_ReadListById.cpp
-// FUNCTION: 0x00456B40
-void *Gff4::StructReader::ReadListById(void *out, unsigned int fieldId)
-{
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
-    Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
-    ReadList(out, f);
-    return out;
-}
 
 // FUNCTION: 0x004D50E0
 Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int type, void *data)
@@ -366,18 +275,6 @@ void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const void *valueRe
     return outVector3;
 }
 
-// From src/Resources/0x00588290_Gff4_StructReader_ReadFloatVector3ById.cpp
-// FUNCTION: 0x00588290
-void *Gff4::StructReader::ReadFloatVector3ById(void *outVector3, int fieldId, const float *defaultValue)
-{
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
-    ReadFloatVector3(outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
-    return outVector3;
-}
-
 // From src/Resources/0x00589D00_Gff4_StructReader_ReadFloatVector4.cpp
 // FUNCTION: 0x00589D00
 void *Gff4::StructReader::ReadFloatVector4(void *out, void *field, void *defaultValue)
@@ -440,60 +337,6 @@ void *Gff4::StructReader::GetListPtrById(void *__restrict out, unsigned int id)
     o[0] = 0;
     o[1] = 0;
     o[2] = 0;
-    return out;
-}
-
-// From src/Resources/0x0058C9D0_Gff4_StructReader_ReadMatrix4.cpp
-// FUNCTION: 0x0058C9D0
-void *Gff4::StructReader::ReadMatrix4(void *out, void *field, void *defaultValue)
-{
-    if (field != 0)
-    {
-        unsigned int local[2];
-        int *r = (int *)GetQword_0x0(local);
-        unsigned char *base = (unsigned char *)(*r + *(int *)(*r + 0x18));
-        int offset = ((Field *)field)->unk08 + (int)dataPtr - (int)base;
-        ReadMatrix4At(out, base, offset);
-        return out;
-    }
-    __m128 *d = (__m128 *)defaultValue;
-    __m128 *o = (__m128 *)out;
-    o[0] = d[0];
-    o[1] = d[1];
-    o[2] = d[2];
-    o[3] = d[3];
-    return out;
-}
-
-// From src/Resources/0x0058CE20_Gff4_StructReader_ReadVector4.cpp
-// FUNCTION: 0x0058CE20
-void *Gff4::StructReader::ReadVector4(void *out, void *field, void *defaultValue)
-{
-    unsigned int local[2];
-    if (field != 0)
-    {
-        unsigned int *r = GetQword_0x0(local);
-        unsigned char *obj = (unsigned char *)*r;
-        unsigned char *base = obj + *(int *)(obj + 0x18);
-        ReadVector4At(out, base, (int)((int)dataPtr + *(int *)((int)field + 8) - (int)base));
-        return out;
-    }
-    *(unsigned int *)out = *(unsigned int *)defaultValue;
-    *((unsigned int *)out + 1) = *((unsigned int *)defaultValue + 1);
-    *((unsigned int *)out + 2) = *((unsigned int *)defaultValue + 2);
-    *((unsigned int *)out + 3) = *((unsigned int *)defaultValue + 3);
-    return out;
-}
-
-// From src/Resources/0x0058D060_Gff4_StructReader_ReadVector4ById.cpp
-// FUNCTION: 0x0058D060
-void *Gff4::StructReader::ReadVector4ById(void *out, unsigned int fieldId, void *defaultValue)
-{
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
-    ReadVector4(out, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
     return out;
 }
 

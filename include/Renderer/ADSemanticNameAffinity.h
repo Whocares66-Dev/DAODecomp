@@ -5,7 +5,7 @@
 
 namespace Renderer
 {
-class ADSemanticNameAffinity : public Renderer::IAffinityDirective
+class ADSemanticNameAffinity : public IAffinityDirective
 {
   public:
     virtual bool Matches(void *node); // override slot 1, matched, 0x0046E350

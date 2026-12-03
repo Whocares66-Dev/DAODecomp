@@ -39,20 +39,6 @@ template <> void ECBase::ECDynArray<Online::WStringPair>::Clear(bool release)
     }
 }
 
-// From src/Core/0x005404E0_ECBase_ECDynArray_RemoveAt.cpp
-// FUNCTION: 0x005404E0
-void GraphicsStructures::ObjectNodeEmitter::RemoveAt(unsigned int index,
-                                                     GraphicsStructures::Array<GraphicsStructures::Splat> *array)
-{
-    // 0x50: a splat's size (Splat has no definition yet)
-    unsigned int n = array->size - 1;
-    if (index != n)
-    {
-        memmove(&(*array)[index], &(*array)[index + 1], (array->size - index) * 0x50 - 0x50);
-    }
-    array->SetSize(n);
-}
-
 // From src/Core/0x0054C810_ECBase_ECDynArray_ECDynArray.cpp
 // GraphicsStructures::Object's clip key cursors (+0x18C; Object::Object 0x0054F990)
 // FUNCTION: 0x0054C810 ECBase::ECDynArray<Animation::TrackCursor>::ECDynArray

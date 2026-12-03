@@ -14,20 +14,6 @@ SmartData::TokenManager *g_tokenManager;
 
 template __declspec(noinline) void ECBase::PoolString::reserve(ECBase::PoolString::size_type);
 
-// From src/Data/0x00455BF0_SmartData_TokenManager_Get.cpp
-// FUNCTION: 0x00455BF0
-SmartData::TokenManager *SmartData::TokenManager::Get()
-{
-    if (g_tokenManager == 0)
-    {
-        g_tokenManager = new TokenManager();
-    }
-    return g_tokenManager;
-}
-
-// From src/Data/0x00456540_SmartData_TokenManager_RegisterToken.cpp
-// FUNCTION: 0x00456540 SmartData::TokenManager::RegisterToken
-
 // The header's inline RegisterToken, emitted out of line as the exe has it.
 #pragma inline_depth(0)
 void dao_emit_RegisterToken(SmartData::TokenManager *manager, const ECBase::ECString &name,

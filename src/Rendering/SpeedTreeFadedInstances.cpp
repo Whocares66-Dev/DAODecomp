@@ -6,7 +6,7 @@
 #include <intrin.h>
 
 extern Math::Vector4f g_speedTreeCameraPosition;
-ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeInstances(0);
+extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeInstances;
 
 using GraphicsStructures::SpeedTreeInstance;
 using GraphicsStructures::SpeedTreeModel;

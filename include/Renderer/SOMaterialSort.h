@@ -7,7 +7,7 @@ namespace Renderer
 {
 class SQObject;
 
-class SOMaterialSort : public Renderer::ISubmissionOperation
+class SOMaterialSort : public ISubmissionOperation
 {
   public:
     struct Less

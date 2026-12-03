@@ -97,29 +97,6 @@ namespace GraphicsStructures
 {
 bool __stdcall ReadAgeMapElement(Gff4::StructReader *volatile reader, AgeMapKey *element);
 }
-// FUNCTION: 0x0058D0A0
-bool __stdcall GraphicsStructures::ReadAgeMapElement(Gff4::StructReader *volatile reader, AgeMapKey *element)
-{
-    Gff4::StructReader *self = reader;
-    float def0 = 0.0f;
-    Math::Float4 vec;
-    Math::Float4 buf;
-    void *f1 = ((Gff4::TemplateView *)self->GetTemplateView(&vec.x))->FindFieldById(0x1798);
-    element->percentLifeElapsed = self->ReadFloat(f1, &def0);
-    *(float *)&reader = 0.0f;
-    void *f2 = ((Gff4::TemplateView *)self->GetTemplateView(&vec.x))->FindFieldById(0x1799);
-    element->scaleX = self->ReadFloat(f2, (float *)&reader);
-    *(float *)&reader = 0.0f;
-    void *f3 = ((Gff4::TemplateView *)self->GetTemplateView(&vec.x))->FindFieldById(0x179a);
-    element->scaleY = self->ReadFloat(f3, (float *)&reader);
-    vec.x = 0.0f;
-    vec.y = 0.0f;
-    vec.z = 0.0f;
-    vec.w = 0.0f;
-    Math::Float4 *p = (Math::Float4 *)self->ReadVector4ById(&buf, 0x179b, &vec);
-    memcpy((void *)&element->color, p, sizeof(*p));
-    return true;
-}
 
 template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &value)
 {

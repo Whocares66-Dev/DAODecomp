@@ -16,70 +16,10 @@ typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, unk20) == 0x20 ? 1 : -1]
 typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x24 ? 1 : -1];
 } // namespace
 
-// From src/Rendering/0x00574DD0_Renderer_LightStatePool_Release.cpp
-// FUNCTION: 0x00574DD0
-void Renderer::LightStatePool::Release(void *item)
-{
-    Multithreading::ScopedLock lock(&mutex, false);
-    lock.Lock(-1);
-    unsigned int idx = freeList.IndexOf(*(LightState **)item);
-    if (idx == 0xffffffff)
-        return;
-    if (idx >= count)
-        return;
-    (*(LightState **)item)->~LightState();
-    --count;
-    LightState **src = &freeList[count];
-    LightState **dst = &freeList[idx];
-    *dst = *src;
-    src = &freeList[count];
-    *src = *(LightState **)item;
-    *(LightState **)item = 0;
-}
-
 // From src/Rendering/0x00574EF0_Renderer_LightStatePool_ReleaseAll.cpp
 namespace Renderer
 {
-// FUNCTION: 0x00574EF0
-void LightStatePool::ReleaseAll()
-{
-    unsigned int i = 0;
-    if (count > 0)
-    {
-        do
-        {
-            LightState **ref;
-            if (i < freeList.InlineSize())
-            {
-                ref = freeList.RawFirst() + i;
-            }
-            else
-            {
-                ref = &ECBase::ECDynArray<LightState *>::s_default;
-            }
-            Release(ref);
-            ++i;
-        } while (i < count);
-    }
-    count = 0;
-}
 } // namespace Renderer
-
-// From src/Rendering/0x00575560_Renderer_LightStatePool_LightStatePool.cpp
-// FUNCTION: 0x00575560
-Renderer::LightStatePool::~LightStatePool()
-{
-    ReleaseAll();
-    unsigned int i = 0;
-    if (items.size() > 0)
-    {
-        do
-        {
-            ::operator delete(items[i]);
-            ++i;
-        } while (i < items.size());
-    }
-}
 
 // The lightmap atlas array's vector destructor: out of line, called from
 // ObjectParams' destructor (which only declares this specialization).

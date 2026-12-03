@@ -41,9 +41,6 @@ extern unsigned short s_frameStamp; // 0x00BF8510 (a word: UpdateBonePalette 0x0
 
 }
 
-// This executable symbol takes its sphere receiver in ECX.
-void TransformPositionInPlace();
-
 __forceinline Math::Sphere::Sphere(const void *point, const void *r) : center()
 {
     const float *xyz = (const float *)point;
@@ -173,22 +170,4 @@ void *ObjectNodeVFXMesh::Construct(void *where, void *owner, void *blueprint)
 // FUNCTION: 0x0057CBE0
 GraphicsStructures::ByteBuffer::ByteBuffer(size_t size) : ByteArray(size)
 {
-}
-
-// FUNCTION: 0x0055B450
-unsigned char GraphicsStructures::ObjectNodeMesh::slot08()
-{
-    return byte1C8;
-}
-
-// FUNCTION: 0x0055B460
-unsigned char GraphicsStructures::ObjectNodeMesh::GetByte1C9()
-{
-    return byte1C9;
-}
-
-// FUNCTION: 0x0055B470
-unsigned char GraphicsStructures::ObjectNodeMesh::GetByte1CA()
-{
-    return byte1CA;
 }

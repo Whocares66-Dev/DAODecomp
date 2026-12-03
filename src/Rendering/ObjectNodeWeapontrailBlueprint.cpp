@@ -16,9 +16,3 @@ unsigned char GraphicsStructures::ObjectNodeWeapontrailBlueprint::GetUseVariatio
 {
     return flag170;
 }
-
-// FUNCTION: 0x005B0C60
-unsigned GraphicsStructures::ObjectNodeWeapontrailBlueprint::GetNodeSize()
-{
-    return 480;
-}

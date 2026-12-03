@@ -1,3 +1,4 @@
+#include "SmartData/TokenPath.h"
 #include "SmartData/Attribute.h"
 
 template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
@@ -378,16 +379,6 @@ void SmartData::Attribute<AttributeMembers, SmartData::NamedMemberLookup>::Remov
     unsigned int memberId = key;
     GetValueAddress()->erase(memberId);
     NotifyObservers();
-}
-
-// FUNCTION: 0x004564F0 SmartData::Attribute<ECBase::ECHashMap<unsigned int,SmartData::IAttribute*,ECBase::ECHashParams<unsigned int>>,SmartData::NamedMemberLookup>::AddNamedMember
-// The header's inline AddNamedMember, emitted out of line as the exe has it.
-void dao_emit_AddNamedMember(
-    SmartData::Attribute<ECBase::ECHashMap<unsigned int, SmartData::IAttribute *, ECBase::ECHashParams<unsigned int> >,
-                         SmartData::NamedMemberLookup> *table,
-    const ECBase::ECString &name, SmartData::IAttribute *member)
-{
-    table->AddNamedMember(name, member);
 }
 
 // FUNCTION: 0x00478190
@@ -6825,3 +6816,5 @@ unsigned int SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::Inte
 {
     return 0;
 }
+// FUNCTION: 0x005C5FA0 std::vector<SmartData::TokenPath>::size
+template std::vector<SmartData::TokenPath>::size_type std::vector<SmartData::TokenPath>::size() const;
