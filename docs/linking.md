@@ -32,8 +32,8 @@ and reports, in `build/link/plain/name_splits.json` and as `name_splits N` in th
 
 - **several names** for one address. Allowed only on evidence: code the linker folded (`/OPT:ICF`: each name is the
   address library's name there or one `folds.csv` lists for it, template arguments aside; or the library names it
-  `Stub::`; or the exe's vftables use it in several slots; or our definitions of all the names are identical as the
-  linker compares them: bytes and relocation targets), pooled read-only constants (`??_C@` string literals, `__real@`,
+  `Stub::`; or the exe's vftables use it in several slots; or the names are instances of one template, each defined by
+  us; or our definitions of all the names are identical as the linker compares them: bytes and relocation targets), pooled read-only constants (`??_C@` string literals, `__real@`,
   `__xmm@`, `$SG`, identical vbtables `??_8`) and a function's exception tables. Never two declarations of one function
   (the same qualified name with other parameter, return or access decoration), never a writable variable (`.data`,
   `.bss`, `.tls`);
