@@ -163,8 +163,3 @@ void Graphics::MaterialState::Clone(void *into)
 
 unsigned int Graphics::MaterialState::s_nextId;
 
-// FUNCTION: 0x00423DF0
-ECBase::ECDynArray<Graphics::MaterialSamplerState> &Graphics::MaterialState::GetAddress_0x38()
-{
-    return samplerStates;
-}

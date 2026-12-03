@@ -563,7 +563,8 @@ def plan_object(start, end, idx, obj=None):
     pieces_of = {}
     for f, addrs in files.items():
         if not engine(f):
-            res['problems'].append('third-party file %s' % f)
+            # library code (its own flags, its own unit) that sits among the object's functions: it stays
+            res['stay'].append(dict(file=f, address='0x%08X' % min(addrs), why='third-party'))
             continue
         try:
             pieces = parse(REPO / f)
