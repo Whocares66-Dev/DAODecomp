@@ -947,6 +947,7 @@ class Plan:
                 else:
                     self.source.remove(lo)
                     self.stats['source claims withdrawn: named through a redirected symbol'] += 1
+        self.withdraw_differing_callers()
         # a definition of ours named by its exe address (an annotated function, a global bound by name) that supplies
         # no source piece (its claim overlapped another, or no measurement placed it) is not used: the exe's bytes are
         claimed = {pay['anchor'][0] for _lo, _hi, pay in self.source.items if pay['anchor'][0] != 'alias'}
@@ -962,6 +963,43 @@ class Plan:
                     continue
                 self.redirect_ext(name, name, at, 'definition of ours that supplies no source piece')
         self.covered_keys = {x[2]['key'] for x in self.source.items}
+
+    def withdraw_differing_callers(self):
+        """A function of ours placed at its exe address whose call reaches a copy of ours that code_coverage finds
+        different from the exe function the exe copy's call reaches is not the exe function in behaviour (the comparison
+        masks call targets): the exe's copy stays, and the definition is a deliberate fallback (the callee's group is the
+        type-confusion batch: fix the callee's declaration)."""
+        differing = {(n, int(r['exe'], 16)) for r in self.pairs if r['status'] == 'differs' for n in r['names']}
+        if not differing:
+            return
+        by_obj = defaultdict(list)
+        for lo, hi, pay in self.source.items:
+            if pay['kind'] == 'code' and pay['anchor'][0] != 'alias' and self.ext_def.get(pay['anchor'][0]):
+                by_obj[self.ext_def[pay['anchor'][0]][0][0]].append((lo, hi, pay))
+        for src in sorted(by_obj):
+            c = Coff(self.ctx['objs2'] / (src + '.obj'))
+            for lo, hi, pay in by_obj[src]:
+                self.withdraw_one(c, lo, hi, pay, differing)
+
+    def withdraw_one(self, c, lo, hi, pay, differing):
+        _src, k, v = self.ext_def[pay['anchor'][0]][0]
+        relocs = sorted((o - v, t, c.symbols[i]['name']) for o, i, t in c.sections[k]['relocs'] if o >= v)
+        for off, typ, target in relocs:
+            if typ != 0x14 or off < 1 or lo + off + 4 > hi:
+                continue
+            if self.exe.read(lo + off - 1, 1)[0] not in (0xE8, 0xE9):
+                continue
+            t = (lo + off + 4 + struct.unpack('<i', self.exe.read(lo + off, 4))[0]) & 0xFFFFFFFF
+            if lo <= t < hi or (target, t) not in differing:
+                continue
+            there = self.source.find(t)
+            if there and there[0] == t and there[2]['anchor'][0] == target:
+                continue  # our copy supplies the exe function there: the same function
+            self.source.remove(lo)
+            self.redirected[lo] = '%s (calls a differing copy of ours: %s at exe 0x%08X)' % (
+                pay['what'][:60], target[:60], t)
+            self.stats['source withdrawn: calls a differing copy of ours where the exe calls its own'] += 1
+            return
 
     def body(self, name):
         """(bytes, [(offset, type, target name)]) of the section defining external name in our renamed objects (its
