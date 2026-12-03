@@ -8,14 +8,8 @@
 // FUNCTION: 0x004145A0 Input::DeviceStates::GetRawInputDevice
 ECInput::IRawInput *Input::DeviceStates::GetRawInputDevice()
 {
-    static int s_guard;
-    if (!(s_guard & 1))
-    {
-        s_guard |= 1;
-        static_cast<volatile unsigned &>(s_rawInputDeviceIndex) = s_nextDeviceIndex++;
-    }
     unsigned index;
-    memcpy(&index, &s_rawInputDeviceIndex, sizeof(index));
+    memcpy(&index, &GetRawInputDevice(0), sizeof(index));
     return rawInputs[index];
 }
 
