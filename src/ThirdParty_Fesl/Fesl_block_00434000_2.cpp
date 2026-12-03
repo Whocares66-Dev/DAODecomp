@@ -10,6 +10,7 @@
 #include "Physics/IPhysicsTriggerReport.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/Allocator.h"
+#include "Fesl/LoginReply.h"
 
 typedef Fesl::TxnPacket FUN_0041FDE0_context;
 struct Data
