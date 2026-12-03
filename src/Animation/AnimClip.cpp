@@ -271,9 +271,6 @@ bool AnimClip::GetRootTranslation(int timeMs, const Math::Vector4f *base, const 
 // FUNCTION: 0x00A39300
 bool AnimClip::GetRootRotation(int timeMs, const Math::Vector4f *base, float scale, Math::Vector4f *out)
 {
-    typedef void (Quaternion::*AxisWriter)(float *);
-    typedef AxisVector3 (Quaternion::*AxisGetter)();
-    const AxisGetter getYAxis = reinterpret_cast<AxisGetter>(static_cast<AxisWriter>(&Quaternion::GetYAxis));
     bool result = false;
     if ((unsigned char)((Gff4::StructReader *)this)->HasGff4Header())
     {
@@ -291,8 +288,8 @@ bool AnimClip::GetRootRotation(int timeMs, const Math::Vector4f *base, float sca
             q = Quaternion::FromYawPitchRoll(yaw, pitch, roll);
         }
         Quaternion product;
-        out->v =
-            *(__m128 *)&(Quaternion::Multiply(&product, q, reinterpret_cast<const Quaternion &>(*base))->*getYAxis)();
+        out->v = *(__m128 *)Quaternion::Multiply(&product, q, reinterpret_cast<const Quaternion &>(*base))
+                      ->GetYAxis(reinterpret_cast<Vector3 *>(&Math::Vector4f()));
     }
     return result;
 }

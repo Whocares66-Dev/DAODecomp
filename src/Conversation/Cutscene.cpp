@@ -6823,11 +6823,8 @@ void EC::Cutscene::Actor::ActionJumpToCamera::ApplyLookAtPitch(ECBase::ECString 
                 dz = diff + sourceGround;
             else
                 dz = diff + sourceGround;
-            typedef Vector3 *(Quaternion::*YAxisWithResult)(Vector3 *);
             Vector3::ProjectOnto(reinterpret_cast<Vector3 *>(&sourceWorld), reinterpret_cast<Vector3 *>(&toTarget),
-                                 (orientation.*reinterpret_cast<YAxisWithResult>(
-                                                   static_cast<void (Quaternion::*)(float *)>(&Quaternion::GetYAxis)))(
-                                     reinterpret_cast<Vector3 *>(&work.temp)));
+                                 orientation.GetYAxis(reinterpret_cast<Vector3 *>(&work.temp)));
         }
         double delta = static_cast<float>(targetHeight - 1.75 + targetGround) - static_cast<double>(dz);
         float zero = 0;

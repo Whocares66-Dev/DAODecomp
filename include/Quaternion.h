@@ -34,8 +34,6 @@ class Quaternion
     Quaternion *FromAxisAngle(const float *axis, float angle);
     Quaternion *Conjugate(Quaternion *__restrict out);
     void GetXAxis(float *out);
-    void GetYAxis(float *out);
-    void GetZAxis(float *out);
     Vector3 *GetXAxis(Vector3 *out);
     Vector3 *GetYAxis(Vector3 *out);
     Vector3 *GetZAxis(Vector3 *out);

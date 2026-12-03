@@ -264,10 +264,7 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
             }
             if (hasTargetYaw)
             {
-                typedef Vector3 *(Quaternion::*GetYAxisRetFn)(Vector3 *);
-                const GetYAxisRetFn getYAxis =
-                    reinterpret_cast<GetYAxisRetFn>(static_cast<void (Quaternion::*)(float *)>(&Quaternion::GetYAxis));
-                Vector3 *r = (((Quaternion *)&baseOrientation)->*getYAxis)((Vector3 *)&extra);
+                Vector3 *r = ((Quaternion *)&baseOrientation)->GetYAxis((Vector3 *)&extra);
                 *(__m128 *)oriOut = *(__m128 *)r;
                 result = true;
             }

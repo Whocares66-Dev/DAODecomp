@@ -281,17 +281,14 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                                 vectors.rotation.z = 0.0f;
                                 vectors.rotation.w = 1.0f;
                                 target->UpdateAndGetWorldRotation(&vectors.rotation.x);
-                                typedef Vector3 *(Quaternion::*GetYAxisRetFn)(Vector3 *);
-                                Vector3 *displacement = static_cast<Vector3 *>(Vector3::Scale3(
-                                    &vectors.scaled,
-                                    &Quaternion::RotateVector(
-                                         &vectors.rotated, vectors.rotation.Conjugate(&vectors.inverse),
-                                         (static_cast<Quaternion *>(GetOrientation(&vectors.orientation))
-                                              ->*reinterpret_cast<GetYAxisRetFn>(
-                                                     static_cast<void (Quaternion::*)(float *)>(
-                                                         &Quaternion::GetYAxis)))(&vectors.axis))
-                                         ->x,
-                                    offset));
+                                Vector3 *displacement = static_cast<Vector3 *>(
+                                    Vector3::Scale3(&vectors.scaled,
+                                                    &Quaternion::RotateVector(
+                                                         &vectors.rotated, vectors.rotation.Conjugate(&vectors.inverse),
+                                                         static_cast<Quaternion *>(GetOrientation(&vectors.orientation))
+                                                             ->GetYAxis(&vectors.axis))
+                                                         ->x,
+                                                    offset));
                                 memcpy(&translation.x, displacement, sizeof(Vector3));
                                 translation.w = 1.0f;
                             }
