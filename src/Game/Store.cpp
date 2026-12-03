@@ -1004,8 +1004,9 @@ void Store::Update()
 {
 }
 
-void Store::vf1C0()
+int Store::vf1C0(int, int)
 {
+    return 0;
 }
 
 void Store::vf1C4()
