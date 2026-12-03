@@ -69,29 +69,3 @@ void GraphicsStructures::TransformBuilder::ApplyToMatrix(float *matrix, float *q
         StoreVector(vec4Out, TransformBuilder_data[0], TransformBuilder_data[1], TransformBuilder_data[2]);
     }
 }
-
-// From
-// src/Rendering/0x00589440_GraphicsStructures_TransformBuilder_ParseFloatList.cpp
-// FUNCTION: 0x00589440
-void GraphicsStructures::TransformBuilder::ParseFloatList()
-{
-    WideStringStream ss;
-    wchar_t ch;
-    float v;
-    const wchar_t *savedText = (const wchar_t *)XMLNodeBuilder_data.unk8;
-    ss.stream.clear();
-    ss.stream << savedText;
-    for (;;)
-    {
-        int d = isdigit(ss.FUN_004D29C0());
-        while (!d && (wchar_t)ss.FUN_004D29C0() != L'.' && (wchar_t)ss.FUN_004D29C0() != L'-' && !ss.AtEnd())
-        {
-            ss.stream.get(ch);
-            d = isdigit(ss.FUN_004D29C0());
-        }
-        if (ss.AtEnd() == 1)
-            break;
-        ss.stream >> v;
-        TransformBuilder_data.push_back(v);
-    }
-}

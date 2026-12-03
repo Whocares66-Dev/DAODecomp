@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00587BD0..0x00587C30 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GraphicsStructures/MorphBuilderXML.h"
 #include "GraphicsStructures/Morph.h"
 #include "GraphicsStructures/MorphPartXMLBuilder.h"
@@ -10,7 +13,6 @@
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
 #include "Gff4/StructReader.h"
-
 // The legacy reader's symbol names Morph, but it receives a MorphNodeXMLBuilder
 // in ECX. Keep the two spellings linked until that translation unit is moved.
 #pragma comment(linker,                                                                                                \
@@ -20,10 +22,12 @@
 extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
 typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
+
 template <> GraphicsStructures::Morph::NodeInfo &MorphNodeMap::operator[](const ECBase::ECString &);
 
-ECBase::ECString g_morphNameAttribute(L"Name");
-ECBase::ECString g_morphBuilderMorExtension(L".mor");
+extern ECBase::ECString g_morphNameAttribute;
+
+extern ECBase::ECString g_morphBuilderMorExtension;
 
 // From
 // src/Rendering/0x00587BD0_GraphicsStructures_MorphBuilderXML_MorphBuilderXML.cpp
@@ -50,58 +54,6 @@ void *GraphicsStructures::MorphBuilderXML::TakeMorph()
     morph = 0;
     unk18 = 0;
     return p;
-}
-
-// From
-// src/Rendering/0x005890F0_GraphicsStructures_MorphBuilderXML_StartChildElement.cpp
-// FUNCTION: 0x005890F0
-void *GraphicsStructures::MorphBuilderXML::StartChildElement(const wchar_t *name, void *attributeMap)
-{
-    if (_wcsicmp(name, L"Morph") == 0)
-    {
-        if (unk18 == 0)
-        {
-            unk18 = 1;
-            ReadAttributes(attributeMap);
-            return this;
-        }
-    }
-    else if (_wcsicmp(name, L"Part") == 0)
-    {
-        if (unk18 == 1)
-        {
-            XMLParser3000::XMLNodeBuilder *p = new MorphPartXMLBuilder();
-            p->ReadAttributes(attributeMap);
-            p->ReadAttributes(attributeMap);
-            return p;
-        }
-    }
-    else if (_wcsicmp(name, L"TintFile") == 0)
-    {
-        if (unk18 == 1)
-        {
-            XMLParser3000::XMLNodeBuilder *p = new MorphPartXMLBuilder();
-            p->ReadAttributes(attributeMap);
-            p->ReadAttributes(attributeMap);
-            return p;
-        }
-    }
-    else if (_wcsicmp(name, L"MeshHierarchy") == 0 && unk18 == 1)
-    {
-        MorphNodeXMLBuilder *p = new MorphNodeXMLBuilder(owner);
-        if (p == 0)
-        {
-            unk18 = 3;
-            delete morph;
-            morph = 0;
-        }
-        else
-        {
-            p->ReadAttributes(attributeMap);
-            return p;
-        }
-    }
-    return 0;
 }
 
 namespace GraphicsStructures
@@ -168,5 +120,4 @@ static __forceinline Morph::NodeInfo &GetMorphNode(MorphNodeMap &nodes, const EC
 {
     return nodes[name];
 }
-
 } // namespace GraphicsStructures
