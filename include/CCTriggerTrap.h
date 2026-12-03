@@ -6,10 +6,7 @@
 class CCTriggerTrap : public CCTrigger
 {
   public:
-    CCTriggerTrap(); // 0x0079B230
-    virtual ~CCTriggerTrap()
-    {
-    }
+    CCTriggerTrap();                            // 0x0079B230
     virtual void SaveToStruct(void *saveBlock); // slot 21, 0x00799EE0
     virtual int ReadFields(CResGFF *gff, unsigned int *gffStruct,
                            unsigned int flags);   // slot 23, 0x007998C0

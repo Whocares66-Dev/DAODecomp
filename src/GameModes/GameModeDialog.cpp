@@ -1501,3 +1501,9 @@ bool GameModeDialog::IsFinished()
 {
     return finished;
 }
+
+// folded in the exe with Stub::ReturnTrue (0x004137C0)
+bool GameModeDialog::TakesData()
+{
+    return true;
+}

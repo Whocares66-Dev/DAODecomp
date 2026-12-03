@@ -5308,3 +5308,68 @@ template void std::vector<Online::DatedRecord>::clear();
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"
+
+// the exe folds these trivial Fesl listener callbacks with Stub::NoOp / NoOp_4 / NoOp_8 / NoOp_12 / 0x0041D430
+void OnlineFeatures::vf00(int, int)
+{
+}
+
+void OnlineFeatures::vf08()
+{
+}
+
+void OnlineFeatures::vf18(int)
+{
+}
+
+void OnlineFeatures::vf34(int)
+{
+}
+
+void OnlineFeatures::vf4C(int)
+{
+}
+
+void OnlineFeatures::vf50()
+{
+}
+
+void OnlineFeatures::vf54(int)
+{
+}
+
+void OnlineFeatures::vf60(int, int, int)
+{
+}
+
+void OnlineFeatures::vf64(int, int, int, int)
+{
+}
+
+void OnlineFeatures::vf04(Fesl::FeslUnknown_004371B0 *, int)
+{
+}
+
+void OnlineFeatures::vf08(Fesl::FeslUnknown_004371B0 *, int)
+{
+}
+
+void OnlineFeatures::vf0C(void *, int)
+{
+}
+
+void OnlineFeatures::vf10(void *, int)
+{
+}
+
+void OnlineFeatures::vf1C(void *, int)
+{
+}
+
+void OnlineFeatures::vf24(int)
+{
+}
+
+void OnlineFeatures::vf30(void *, int, void *)
+{
+}

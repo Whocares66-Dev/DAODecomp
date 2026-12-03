@@ -13,7 +13,7 @@ class Actor::ActionHeadtracking : public Actor::Action
     ActionHeadtracking(Gff4::StructReader *reader, void *actor);
     virtual void Update(float dt, float tLocal);
     virtual void Reset();
-    virtual int WantsSubsteps();
+    virtual bool WantsSubsteps();
     unsigned int field_0x28;
     float field_0x2C;
     bool field_0x30, field_0x31;

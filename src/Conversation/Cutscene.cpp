@@ -1003,7 +1003,6 @@ static __forceinline ParameterValue *ParamAtTarget(ECBase::ECDynArray<ParameterV
     return &FrameAction::s_emptyParameter;
 }
 
-
 #include "Elem16.h"
 
 namespace
@@ -1025,7 +1024,6 @@ typedef std::map<ECBase::ECString, ParameterValue> ParameterMap;
 template __declspec(noinline) ParameterMap::_Nodeptr ParameterMap::_Mybase::_Buynode();
 
 template __declspec(noinline) ParameterMap::iterator ParameterMap::_Mybase::erase(iterator, iterator);
-
 
 template __declspec(noinline) void std::vector<ClipRecord>::push_back(const ClipRecord &);
 
@@ -1325,17 +1323,10 @@ void EC::Cutscene::Actor::ActionSound::SetPaused(bool paused)
 // From
 // src/Conversation/0x007CD310_EC_Cutscene_Actor_ActionHeadtracking_WantsSubsteps.cpp
 // FUNCTION: 0x007CD310
-int EC::Cutscene::Actor::ActionHeadtracking::WantsSubsteps()
+bool EC::Cutscene::Actor::ActionHeadtracking::WantsSubsteps()
 {
     CutscenePlayer *pCVar1 = actor->player;
-    if (pCVar1->seekMode != 0)
-    {
-        if (pCVar1->periodicRealignment == 0)
-        {
-            return false;
-        }
-    }
-    return true;
+    return !pCVar1->seekMode || pCVar1->periodicRealignment;
 }
 
 // From
@@ -1431,7 +1422,6 @@ EC::Cutscene::Actor::ClipRecord::ClipRecord(const ClipRecord &src) : name(src.na
 
 // From src/Core/0x004CA9A0_Crc32Wide.cpp
 extern const unsigned int g_crc32Table[256];
-
 
 // From src/Core/0x0053DEF0_RandomUnitFloat.cpp
 // Candidate for 0x0053DEF0 RandomUnitFloat. Check: python tools/daocheck.py
@@ -4768,40 +4758,6 @@ EC::Cutscene::Actor::FollowerAniHackEntry::FollowerAniHackEntry(const FollowerAn
 {
 }
 
-typedef EC::Cutscene::Actor::FollowerAniHackEntry FollowerEntry;
-
-typedef WStringMap<FollowerEntry> FollowerMap;
-
-static FollowerMap s_followerAniHackEntries((FollowerEntry()));
-
-template __declspec(noinline) FollowerEntry &FollowerMap::Map::operator[](const ECBase::ECString &);
-
-static __forceinline const wchar_t &FollowerCharAt(const ECBase::ECString &s, unsigned i)
-{
-    return i <= s.size() ? s.c_str()[i] : s.c_str()[s.size()];
-}
-
-static __forceinline void AppendFollowerAnimation(FollowerMap &entries, const ECBase::ECString &key,
-                                                  const ECBase::ECString &name, bool wildcard)
-{
-    if (wildcard)
-    {
-        std::vector<ECBase::ECString> &list = entries.map[key].list1;
-        list.push_back(name);
-    }
-    else
-    {
-        std::vector<ECBase::ECString> &list = entries.map[key].list0;
-        list.push_back(name);
-    }
-}
-
-static __forceinline void CopyFollowerLookup(FollowerMap::FindResult &dst, const FollowerMap::FindResult &src)
-{
-    dst.it = src.it;
-    dst.found = src.found;
-}
-
 static __forceinline void ScaleConversationTurn(float factor, const Math::Vector4f &turn, Math::Vector4f &offset)
 {
     offset.x = factor * turn.x;
@@ -5162,7 +5118,7 @@ void EC::Cutscene::Actor::CollectStepTimes(float prev, float time, std::vector<f
                 outTimes.push_back(t);
         }
 
-        if (player->state == 5 && (unsigned char)actions[i]->WantsSubsteps())
+        if (player->state == 5 && actions[i]->WantsSubsteps())
         {
             float t = (int)(prev * 30.0 + 0.5) / 30.0f;
             while (t < prev)
@@ -6571,7 +6527,8 @@ bool EC::Cutscene::Actor::ActionAnimateFace::vf18()
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void EC::Cutscene::Actor::ActionAnimateFace::Reset()
-{}
+{
+}
 
 // FUNCTION: 0x007DD4C0
 void CutscenePlayer::Step(float dt, bool playAll)
@@ -7457,4 +7414,39 @@ EC::Cutscene::Actor::~Actor()
 bool EC::Cutscene::Actor::ActionSound::vf18()
 {
     return 1;
+}
+
+// the exe folds these trivial Action virtuals with Stub::NoOp / NoOp_4 / NoOp_8 / ReturnFalse
+void EC::Cutscene::Actor::Action::Update(float, float)
+{
+}
+
+void EC::Cutscene::Actor::Action::Reset()
+{
+}
+
+void EC::Cutscene::Actor::Action::Stop()
+{
+}
+
+void EC::Cutscene::Actor::Action::SetPaused(bool)
+{
+}
+
+void EC::Cutscene::Actor::Action::CollectDependencies(void *)
+{
+}
+
+bool EC::Cutscene::Actor::Action::vf18()
+{
+    return false;
+}
+
+bool EC::Cutscene::Actor::Action::WantsSubsteps()
+{
+    return false;
+}
+
+void EC::Cutscene::Actor::Action::OnBind()
+{
 }

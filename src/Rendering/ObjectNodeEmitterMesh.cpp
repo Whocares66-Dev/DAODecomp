@@ -579,4 +579,17 @@ float *GraphicsStructures::ObjectNodeEmitter::GetModelWorldMatrix()
     return reinterpret_cast<float *>(&objectWorldMatrix);
 }
 
+// the exe folds these trivial emitter virtuals with Stub::NoOp (0x005BDCF0) / Stub::NoOp_4 (0x00455850)
+template <> void ObjectNodeEmitterMesh<MeshParticle>::UpdateBonePalette()
+{
+}
+
+template <> void ObjectNodeEmitterMesh<MeshParticle>::RegisterPhysics(void *)
+{
+}
+
+template <> void ObjectNodeEmitterMesh<MeshParticle>::UnregisterPhysics(void *)
+{
+}
+
 } // namespace GraphicsStructures

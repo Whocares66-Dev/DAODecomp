@@ -469,15 +469,17 @@ int CClientVirtualMachineCommands::CompareGameDefinedStructure(int, void *, void
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CClientVirtualMachineCommands::DestroyGameDefinedStructure(int,void *)
-{}
+void CClientVirtualMachineCommands::DestroyGameDefinedStructure(int, void *)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CClientVirtualMachineCommands::ReportError(void *,int)
-{}
+void CClientVirtualMachineCommands::ReportError(void *, int)
+{
+}
 
 // the exe folds this trivial body with Stub::ReturnZero_4 (0x009BD510)
-void * CClientVirtualMachineCommands::CreateGameDefinedStructure(int)
+void *CClientVirtualMachineCommands::CreateGameDefinedStructure(int)
 {
     return 0;
 }
@@ -490,22 +492,26 @@ int CClientVirtualMachineCommands::ConnectDebugger()
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CClientVirtualMachineCommands::DisconnectDebugger()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CClientVirtualMachineCommands::vf64()
-{}
+{
+}
 
 #pragma warning(push)
 #pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-int CClientVirtualMachineCommands::SendToDebugger(void *,int)
-{}
+int CClientVirtualMachineCommands::SendToDebugger(void *, int)
+{
+}
 #pragma warning(pop)
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void CClientVirtualMachineCommands::DescribeObject(unsigned int,int *,void * *,void * *)
-{}
+void CClientVirtualMachineCommands::DescribeObject(unsigned int, int *, void **, void **)
+{
+}
 
 // folded in the exe with Stub::GetDword_0x10 (0x0041F050)
 int CClientVirtualMachineCommands::GetWaitUntilTimeout()
@@ -523,4 +529,56 @@ int CClientVirtualMachineCommands::vf40()
 void CClientVirtualMachineCommands::vf3C(int value)
 {
     waitUntilTimeout = value;
+}
+
+#include "CTlkTable.h"
+extern CTlkTable *g_tlkTable;
+extern const bool DAT_00AF1110;
+
+static __forceinline void GetText(CTlkTable *table, int id, ECBase::ECString *out)
+{
+    table->unk1C = DAT_00AF1110;
+    table->GetString(id, out, 0);
+}
+
+// folded in the exe with CVirtualMachineCommands::GetGameDefinedStructureDisplayName (0x006D3A50)
+ECBase::ECString CClientVirtualMachineCommands::GetGameDefinedStructureDisplayName(int type)
+{
+    int id = 0;
+    if (type == 0)
+    {
+        id = 0xbcb;
+    }
+    else if (type == 1)
+    {
+        id = 0xbca;
+    }
+    else if (type == 2)
+    {
+        id = 0x10600;
+    }
+    else if (type == 3)
+    {
+        id = 0xbe8;
+    }
+    else if (type == 4)
+    {
+        id = type + 0x28;
+    }
+    else if (type == 5)
+    {
+        id = 0xbc8;
+    }
+    else if (type == 6)
+    {
+        id = 0xbc9;
+    }
+    else if (type == 7)
+    {
+        id = 0x1899;
+    }
+    ECBase::ECString tmp;
+    GetText(g_tlkTable, id, &tmp);
+    ECBase::ECString ret(tmp);
+    return ret;
 }
