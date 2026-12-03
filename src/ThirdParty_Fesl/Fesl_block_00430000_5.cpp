@@ -3,7 +3,7 @@
 #include <string.h>
 #include "DirtySDK/NetConn.h"
 #include "ErrorQueue.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/DebugImpl.h"
 #include "Fesl/FeslUnknown_0041CB10.h"
 #include "Fesl/TxnPacket.h"

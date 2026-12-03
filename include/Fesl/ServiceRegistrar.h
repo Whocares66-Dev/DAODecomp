@@ -10,7 +10,13 @@ class RegisteredService;
 class ServiceRegistrar : public FeslUnknown_0041CC30
 {
   public:
-    virtual ~ServiceRegistrar();               // 0x00429AF0 (scalar deleting)
+    __forceinline ServiceRegistrar() : first(0), last(0), otherFirst(0), otherLast(0)
+    {
+    }
+    virtual ~ServiceRegistrar() // 0x00429AF0 (scalar deleting)
+    {
+        FUN_0041F450();
+    }
     void FUN_0041F450();                           // 0x0041F450
     void FUN_0041F4A0(RegisteredService *node); // 0x0041F4A0
     void FUN_0041F530(RegisteredService *node); // 0x0041F530

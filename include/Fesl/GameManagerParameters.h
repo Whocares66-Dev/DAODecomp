@@ -39,7 +39,9 @@ class GameManagerParameters
     virtual float GetUnk50() const = 0;
     virtual void SetUnk54(int value) = 0;
     virtual int GetUnk54() const = 0;
-    virtual ~GameManagerParameters(); // 0x004240A0 (scalar deleting)
+    virtual ~GameManagerParameters()
+    {
+    } // 0x004240A0 (scalar deleting)
 };
 
 } // namespace Fesl

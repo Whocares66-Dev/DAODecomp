@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ErrorQueue.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/DebugImpl.h"
 #include "Fesl/TagFieldReader.h"
 #include "Fesl/TxnPacket.h"
@@ -15,7 +15,7 @@
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 extern Fesl::Debug *DAT_00C1D9E8;
 
 __forceinline Fesl::TxnPacket::~TxnPacket()
@@ -31,16 +31,6 @@ __forceinline Fesl::TheaterService::TheaterService(::ServiceHubImpl *hub) : Fesl
 namespace Fesl
 {
 
-class FeslUnknown_00429AF0 : public FeslUnknown_0041CC30
-{
-  public:
-    FeslUnknown_00429AF0();
-    void FUN_0041F450();
-    virtual ~FeslUnknown_00429AF0()
-    {
-        FUN_0041F450();
-    }
-};
 } // namespace Fesl
 
 // Runs each deferred call that has a callback, then empties the list.
@@ -91,18 +81,6 @@ Fesl::TheaterService *FUN_004297C0(ServiceHubImpl *hub)
                                 : malloc(sizeof(Fesl::TheaterService));
     return memory ? new (memory) Fesl::TheaterService(hub) : 0;
 }
-
-// From src/ThirdParty_Fesl/0x00429AF0_FUN_00429AF0.cpp
-// Scalar deleting destructor of FeslUnknown_00429AF0 (vftable 0x00AE35FC, base
-// 0x00AE1944).
-// FUNCTION: 0x00429AF0 Fesl::FeslUnknown_00429AF0::`scalar deleting destructor'
-namespace Fesl
-{
-FeslUnknown_00429AF0::FeslUnknown_00429AF0()
-{
-}
-
-} // namespace Fesl
 
 // Handles a request timeout and dispatches its callback if present.
 // FUNCTION: 0x00429F00

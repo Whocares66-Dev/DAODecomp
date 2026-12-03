@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/DebugImpl.h"
 #include <stdlib.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 struct FeslObject;
 struct FeslResult;
 struct FeslResultVtable

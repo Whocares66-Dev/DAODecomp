@@ -3,7 +3,7 @@
 #include "Physics/ISimulatable.h"          // verified class header (tools/adopt.py)
 #include <windows.h>
 #include <string.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 
 void operator delete(void *) throw();
 typedef void(__thiscall *Callback)(void *, int, int *);
@@ -29,7 +29,7 @@ class FeslBufferOwner
     void FUN_00436AE0(unsigned short *);
     void FUN_00436DE0(char *, int);
 };
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 typedef int(__thiscall *Size)(void *);
 typedef void(__thiscall *Insert)(void *, char *, char *);
 // Reads pairs of strings and inserts them into the object.
@@ -121,7 +121,7 @@ int __fastcall FUN_0041D080(void *self, void *, FeslBufferOwner *in)
     in->FUN_00436AE0(&count);
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
-    Fesl::Allocator *allocator = DAT_00C1D9E0;
+    Fesl::AllocatorImpl *allocator = DAT_00C1D9E0;
     char *key = (char *)allocator->vf07_Allocate(((Size)(*(void ***)self)[6])(self), 2);
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");

@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslStatService.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/RankingService.h"

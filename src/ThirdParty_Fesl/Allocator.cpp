@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "Fesl/DebugImpl.h"
 #include "ServiceHubImpl.h"
@@ -9,15 +9,17 @@
 
 void *__cdecl FUN_0041CDD0(unsigned, const char *, int);
 void __cdecl FUN_0041CDE0(void *, int);
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 extern Fesl::Debug *DAT_00C1D9E8;
 extern bool DAT_00C1D9FC, DAT_00C1D9FD;
 void FUN_00434FD0();
 
+// FUNCTION: 0x0041CB70 Fesl::AllocatorImpl::`scalar deleting destructor'
+
 // FUNCTION: 0x0041CD80
-void *Fesl::Allocator::vf07_Allocate(unsigned size, int flags)
+void *Fesl::AllocatorImpl::vf07_Allocate(unsigned size, int flags)
 {
     if (!pAllocFn)
         return 0;
@@ -25,14 +27,14 @@ void *Fesl::Allocator::vf07_Allocate(unsigned size, int flags)
 }
 
 // FUNCTION: 0x0041CDB0
-void Fesl::Allocator::vf08_Free(void *p, int flags)
+void Fesl::AllocatorImpl::vf08_Free(void *p, int flags)
 {
     if (pFreeFn && p)
         pFreeFn(p, flags);
 }
 
 // FUNCTION: 0x00422470
-Fesl::Allocator *Fesl::Allocator::GetInstance()
+Fesl::AllocatorImpl *Fesl::Allocator::GetInstance()
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -59,27 +61,27 @@ void Fesl::Allocator::Init(AllocFn alloc, FreeFn freeFn)
 {
     if (!DAT_00C1D9E0)
     {
-        Allocator *p;
+        AllocatorImpl *p;
         if (alloc)
         {
-            p = static_cast<Allocator *>(alloc(sizeof(Allocator), "AllocatorImpl::Init", 0));
+            p = static_cast<AllocatorImpl *>(alloc(sizeof(AllocatorImpl), "AllocatorImpl::Init", 0));
             if (p)
             {
                 p->pAllocFn = alloc;
                 p->pFreeFn = freeFn;
-                ::new (p) Allocator;
+                ::new (p) AllocatorImpl;
                 DAT_00C1D9E0 = p;
                 return;
             }
         }
         else
         {
-            p = static_cast<Allocator *>(malloc(sizeof(Allocator)));
+            p = static_cast<AllocatorImpl *>(malloc(sizeof(AllocatorImpl)));
             if (p)
             {
                 p->pAllocFn = FUN_0041CDD0;
                 p->pFreeFn = FUN_0041CDE0;
-                ::new (p) Allocator;
+                ::new (p) AllocatorImpl;
                 DAT_00C1D9E0 = p;
                 return;
             }

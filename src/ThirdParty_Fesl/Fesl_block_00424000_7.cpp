@@ -74,7 +74,7 @@ int TagFieldGetNumber(int, int);
 #include <stdlib.h>
 #include <new>
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 struct FeslBaseA
 {
@@ -172,7 +172,7 @@ void Fesl::SystemService::FUN_00427090(void *)
 {
     unsigned char buffer[32];
     TxnPacket fields(buffer, 32);
-    vf20(&fields);
+    Ping(&fields);
     reinterpret_cast<TransactorImpl *>(vf00())->FUN_00430A30(&fields);
 }
 

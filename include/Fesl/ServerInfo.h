@@ -27,7 +27,9 @@ class ServerInfo
     virtual int GetTheaterPortOverride() const = 0;
     virtual void SetSSLDisabled(bool value) = 0;
     virtual bool IsSSLDisabled() const = 0;
-    virtual ~ServerInfo(); // 0x00423E80 (scalar deleting)
+    virtual ~ServerInfo()
+    {
+    } // 0x00423E80 (scalar deleting)
 };
 
 typedef char FeslUnknown_00423E80_size[sizeof(ServerInfo) == 4 ? 1 : -1];

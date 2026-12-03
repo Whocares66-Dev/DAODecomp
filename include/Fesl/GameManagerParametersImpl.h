@@ -52,7 +52,6 @@ class GameManagerParametersImpl : public GameManagerParameters
     // Slot 31 folds with GraphicsStructures::StreamDataXMLBuilder::GetFrequency
     // at 0x00587390.
     virtual int GetUnk54() const;
-    virtual ~GameManagerParametersImpl();
     virtual void SetDemanglerType(int type); // 0x00899FF0
     virtual int GetDemanglerType() const;    // 0x00424040
 

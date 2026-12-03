@@ -98,7 +98,7 @@ extern int DAT_00BF1698;
 
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <stdlib.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 
 struct Entry
 {
@@ -124,7 +124,7 @@ struct Context
     Object *unkD4;
 };
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 extern Context *DAT_00C1D9E4;
 

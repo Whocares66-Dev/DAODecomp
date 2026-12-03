@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslAlloc.h"
 #include "Fesl/FeslUnknown_0041CE70.h"
 #include <EASTL/allocator.h>
@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 // FUNCTION: 0x0041CDD0
 void *__cdecl FUN_0041CDD0(unsigned size, const char *, int)

@@ -37,7 +37,6 @@ class ServerInfoImpl : public ServerInfo
     virtual int GetTheaterPortOverride() const;
     virtual void SetSSLDisabled(bool value); // slot 17, 0x0041E960 (sets +0x110)
     virtual bool IsSSLDisabled() const;      // slot 18, 0x0041E970 (returns +0x110)
-    virtual ~ServerInfoImpl();                   // slot 19, 0x00423E80 (scalar deleting)
 
     void Dump() const; // 0x0041E980
 

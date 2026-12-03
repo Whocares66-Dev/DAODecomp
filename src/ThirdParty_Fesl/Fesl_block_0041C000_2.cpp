@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/PendingTransaction.h"
 
 void __cdecl operator delete(void *) throw();
@@ -29,7 +29,7 @@ struct FeslObject
 
 // Copies two fields into the supplied Fesl object and returns its result state.
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 // The connection state words tested by 0x0041D460.
 
 // Initializes the two 32-byte strings and counts the entries by enumeration.

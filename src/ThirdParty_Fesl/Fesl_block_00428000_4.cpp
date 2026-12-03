@@ -5,12 +5,12 @@
 #include <new>
 #include <intrin.h>
 #include <string.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/RankingService.h"
 
 extern const char *DAT_00BF1AFC;
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 struct FeslBaseA
 {
@@ -96,73 +96,6 @@ typedef void(__thiscall *VirtualCall)(void *, FeslPacket *, int, int, int, int, 
 
 // Initializes a Fesl buffer and adds named parameters.
 
-// Source class names are unrecovered. The outer type uses the constructor
-// address; each unk member type identifies an embedded polymorphic subobject by
-// its offset. No semantic class or method name is proposed. The constructor and
-// embedded constructors generate all vtable stores; ZeroInitialized models
-// scalar defaults.
-template <class T> struct ZeroInitialized
-{
-    T value;
-    __forceinline ZeroInitialized() : value(0)
-    {
-    }
-};
-class FUN_00429830
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    struct unk04_type
-    {
-        virtual void vf00();
-        int pad04[0x80 / 4];
-    } unk04;
-    struct unk88_type
-    {
-        virtual void vf00();
-        int pad04[0x118 / 4];
-    } unk88;
-    struct unk1A4_type
-    {
-        virtual void vf00();
-        int pad04[0x1c / 4];
-    } unk1A4;
-    struct unk1C4_type
-    {
-        virtual void vf00();
-        ZeroInitialized<unsigned> unk04;
-        ZeroInitialized<unsigned short> unk08;
-        unsigned short unk0A;
-        int pad0C[2];
-    } unk1C4;
-    struct unk1D8_type
-    {
-        virtual void vf00();
-        ZeroInitialized<unsigned> unk04, unk08, unk0C, unk10;
-    } unk1D8;
-    struct unk1EC_type
-    {
-        virtual void vf00();
-        int pad04[2];
-    } unk1EC;
-    struct unk1F8_type
-    {
-        virtual void vf00();
-        ZeroInitialized<unsigned> unk04, unk08;
-    } unk1F8;
-    struct unk204_type
-    {
-        virtual void vf00();
-        int pad04[5];
-    } unk204;
-    struct unk21C_type
-    {
-        virtual void vf00();
-        int pad04[0x54 / 4];
-    } unk21C;
-    FUN_00429830();
-};
 // Initializes the embedded FESL interfaces and their scalar state.
 
 extern int DAT_00AE1790, DAT_00AE17E8, DAT_00AE1838, DAT_00AE1880, DAT_00AE1890, DAT_00AE18C0, DAT_00AE1944,
@@ -178,27 +111,6 @@ struct FeslList
     void FUN_0041F450();
 };
 void __fastcall FUN_0041F450(FeslList *);
-struct Inner
-{
-    void FUN_0041EFD0();
-    char pad4[0x18];
-    void *unk1C;
-};
-struct Obj
-{
-    void *vftable;
-    void *unk4;
-    char pad8[0x80];
-    void *unk88;
-    char pad8C[0x118];
-    void *unk1A4;
-    char pad1A8[0x1c];
-    void *unk1C4;
-    char pad1C8[0x10];
-    FeslList list;
-    Inner inner;
-    void FUN_00429940();
-};
 // Resets embedded list state and object dispatch tables.
 
 struct Logger
@@ -306,35 +218,6 @@ FeslObject *FeslObject::FUN_00428A90(FeslRegistry *registry)
     }
     DAT_00C1DA20->FUN_004362B0((int)(p + 2));
     return self;
-}
-
-// From src/ThirdParty_Fesl/0x00429830_FUN_00429830.cpp
-// FUNCTION: 0x00429830
-FUN_00429830::FUN_00429830()
-{
-}
-
-// From src/ThirdParty_Fesl/0x00429940_FUN_00429940.cpp
-// FUNCTION: 0x00429940
-void Obj::FUN_00429940()
-{
-    Inner *p = &inner;
-    inner.unk1C = &DAT_00AE18C0;
-    p->FUN_0041EFD0();
-    FeslList *l = &list;
-    _ReadWriteBarrier();
-    list.unk20 = &DAT_00AE1890;
-    list.unk14 = &DAT_00AE1880;
-    _ReadWriteBarrier();
-    l->vftable = &DAT_00AE35FC;
-    FUN_0041F450(l);
-    l->vftable = &DAT_00AE1944;
-    unk1C4 = &DAT_00AE5558;
-    unk1A4 = &DAT_00AE1838;
-    _ReadWriteBarrier();
-    unk88 = &DAT_00AE17E8;
-    unk4 = &DAT_00AE1790;
-    vftable = &DAT_00AE1948;
 }
 
 const char *DAT_00BF1AFC;

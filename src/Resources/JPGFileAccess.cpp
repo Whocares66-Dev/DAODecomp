@@ -112,7 +112,7 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "SoundManager.h"
 #include "Fesl/FeslUnknown_0043AED0.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslDate.h"
 #include "Fesl/FeslUnknown_00431350.h"
 #include "Fesl/TelemetryManagerImpl.h"

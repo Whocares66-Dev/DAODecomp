@@ -27,7 +27,9 @@ class FrameworkParameters
     virtual int GetMaxDefaultSimultaneousTxnCount() const = 0;
     virtual void vf3C(int value) = 0;
     virtual int vf40() const = 0;
-    virtual ~FrameworkParameters(); // scalar deleting destructor at 0x0041CBB0
+    virtual ~FrameworkParameters()
+    {
+    } // scalar deleting destructor at 0x0041CBB0
 };
 
 } // namespace Fesl

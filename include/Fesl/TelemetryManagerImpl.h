@@ -4,12 +4,12 @@
 #include "Fesl/FeslUnknown_0041CC30.h"
 #include "Fesl/FeslUnknown_0041CC70.h"
 #include "Fesl/FeslUnknown_0041D440.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 namespace Fesl
 {
