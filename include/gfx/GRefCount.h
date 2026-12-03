@@ -356,7 +356,11 @@ template <class C> class GWeakPtr
         operator=(ptr.GetPtr());
     }
 
+#ifdef GFXWEAKPTR_NOALIAS
+    __declspec(noinline) __declspec(noalias) operator GPtr<C>();
+#else
     operator GPtr<C>();
+#endif
 
     GINLINE bool operator==(C *ptr)
     {
