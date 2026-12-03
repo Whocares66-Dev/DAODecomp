@@ -18,7 +18,7 @@ DeletingMap<unsigned int, Ability *> g_guiAbilityRecords;
 AbilityTreeNode AbilityChains::s_skillRoot;
 AbilityTreeNode AbilityChains::s_spellRoot;
 AbilityTreeNode AbilityChains::s_talentRoot;
-Elem8 AbilityChains::s_outOfRangeEntry = {0, 0xFFFFFFFF};
+Elem8 AbilityChains::s_outOfRangeEntry(0, 0xFFFFFFFF); // static data: VC8 folds the constructor
 
 template <> inline __declspec(noinline) void std::vector<AbilityChains *>::push_back(AbilityChains *const &value)
 {
@@ -361,3 +361,6 @@ ChainEntries AbilityChains::CollectEntriesNotIn(ChainEntries *list, ChainEntries
 }
 
 unsigned char AbilityChains::s_built;
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

@@ -236,3 +236,66 @@ bool GraphicsStructures::ObjectNodeTerrain::UnlockMaskTextures()
     }
     return false;
 }
+
+// Overrides with the same code as a sibling class's (the linker folded each pair).
+namespace GraphicsStructures
+{
+using namespace Graphics;
+Graphics::IBaseObject *GraphicsStructures::ObjectNodeTerrain::GetOwnerObject()
+{
+    return owner;
+}
+
+float *GraphicsStructures::ObjectNodeTerrain::GetWorldMatrix()
+{
+    return reinterpret_cast<float *>(&worldMatrix);
+}
+
+void *GraphicsStructures::ObjectNodeTerrain::GetMaterialInstance()
+{
+    return materialInstance;
+}
+
+int GraphicsStructures::ObjectNodeTerrain::GetRoomId()
+{
+    return GetAssignedRoomId();
+}
+
+bool GraphicsStructures::ObjectNodeTerrain::RemoveTextureParameter(unsigned int name)
+{
+    MaterialObjectInstance *instance = materialInstance;
+    if (instance != 0)
+    {
+        instance->RemoveTextureParameter(reinterpret_cast<void *>(name));
+    }
+    return true;
+}
+
+float *GraphicsStructures::ObjectNodeTerrain::GetModelWorldMatrix()
+{
+    return reinterpret_cast<float *>(&objectWorldMatrix);
+}
+
+void *GraphicsStructures::ObjectNodeTerrain::GetName()
+{
+    return ObjectNode::GetName();
+}
+
+bool GraphicsStructures::ObjectNodeTerrain::SetTextureParameter(void *name, void *texture)
+{
+    MaterialObjectInstance *instance = materialInstance;
+    if (instance == 0)
+    {
+        return false;
+    }
+    const ECBase::ECString &resourceName = *static_cast<const ECBase::ECString *>(texture);
+    if (resourceName.empty())
+    {
+        instance->RemoveTextureParameter(name);
+        return true;
+    }
+    instance->SetTextureParameter(*static_cast<const ECBase::ECString *>(name), resourceName);
+    return true;
+}
+
+} // namespace GraphicsStructures

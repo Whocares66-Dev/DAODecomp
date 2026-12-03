@@ -663,8 +663,8 @@ void CreatureAbilities::RefreshReadyFlags(QueuedAbilityList *list)
 {
     for (unsigned int i = 0; i < list->size(); ++i)
     {
-        int id = QueuedEntry(*list, i).abilityId;
-        AbilityInstance *ability = FindInstance(id, QueuedItemTag(QueuedEntry(*list, i).itemId));
+        int id = QueuedEntry(*list, i).first;
+        AbilityInstance *ability = FindInstance(id, QueuedItemTag(QueuedEntry(*list, i).second));
         if (ability)
         {
             float time = ability->cooldownEntry ? ability->cooldownEntry->timeLeft.Get() : 0.0f;
@@ -675,8 +675,8 @@ void CreatureAbilities::RefreshReadyFlags(QueuedAbilityList *list)
     QueuedAbilityList removed = AbilityChains::CollectEntriesNotIn(list, &lastQueuedAbilities);
     for (unsigned int j = 0; j < removed.InlineSize(); ++j)
     {
-        int id = QueuedEntry(removed, j).abilityId;
-        AbilityInstance *ability = FindInstance(id, QueuedItemTag(QueuedEntry(removed, j).itemId));
+        int id = QueuedEntry(removed, j).first;
+        AbilityInstance *ability = FindInstance(id, QueuedItemTag(QueuedEntry(removed, j).second));
         if (ability)
             ability->pendingActivation.Set(0);
     }

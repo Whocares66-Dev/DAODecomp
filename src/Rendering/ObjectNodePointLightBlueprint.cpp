@@ -108,3 +108,21 @@ unsigned GraphicsStructures::ObjectNodeAmbientLightBlueprint::GetNodeSize()
 GraphicsStructures::ObjectNodeAmbientLightBlueprint::~ObjectNodeAmbientLightBlueprint()
 {
 }
+
+// Overrides with the same code as a sibling class's (the linker folded each pair).
+namespace GraphicsStructures
+{
+using namespace Graphics;
+void GraphicsStructures::ObjectNodeAmbientLightBlueprint::GetMemoryFootprint(int *size, int *extra)
+{
+    int a;
+    int b;
+    *size = 0;
+    *extra = 0;
+    *size += 0x150;
+    ObjectNodeBlueprint::GetMemoryFootprint(&a, &b);
+    *size += a;
+    *extra += b;
+}
+
+} // namespace GraphicsStructures

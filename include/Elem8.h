@@ -1,10 +1,7 @@
 #pragma once
+#include <utility>
 
-// A queued ability and the object that supplied it. CCCreatureStats::RefreshQueuedAbilities
-// fills both words before appending the entry.
-class Elem8
-{
-  public:
-    int abilityId;
-    unsigned int itemId;
-};
+// A queued ability: (ability id, id of the object that supplied it). The exe's element type is
+// std::pair<unsigned int, unsigned int> (ECDynArray<std::pair<unsigned int,unsigned int>>::IndexOf 0x0062B140);
+// CCCreatureStats::RefreshQueuedAbilities fills both words before appending the entry.
+typedef std::pair<unsigned int, unsigned int> Elem8;

@@ -850,3 +850,66 @@ bool GraphicsStructures::ObjectNodeCloth::slot1E()
 {
     return IsWorldPlacementBaked();
 }
+
+// Overrides with the same code as a sibling class's (the linker folded each pair).
+namespace GraphicsStructures
+{
+using namespace Graphics;
+IRenderable *GraphicsStructures::ObjectNodeCloth::GetOwnerRenderable()
+{
+    return owner;
+}
+
+Graphics::IBaseObject *GraphicsStructures::ObjectNodeCloth::GetOwnerObject()
+{
+    return owner;
+}
+
+int GraphicsStructures::ObjectNodeCloth::GetPrimitiveCount()
+{
+    Batch *batch = static_cast<Batch *>(GetDrawBatch());
+    int count = 0;
+    if (batch != 0)
+    {
+        count = batch->GetPrimitiveCount();
+    }
+    return count;
+}
+
+void *GraphicsStructures::ObjectNodeCloth::GetMaterialInstance()
+{
+    return materialInstance;
+}
+
+int GraphicsStructures::ObjectNodeCloth::GetVertexCount()
+{
+    Batch *batch = static_cast<Batch *>(GetDrawBatch());
+    int count = 0;
+    if (batch != 0)
+    {
+        count = batch->GetVertexCount();
+    }
+    return count;
+}
+
+int GraphicsStructures::ObjectNodeCloth::GetRoomId()
+{
+    return GetAssignedRoomId();
+}
+
+bool GraphicsStructures::ObjectNodeCloth::RemoveTextureParameter(unsigned int name)
+{
+    MaterialObjectInstance *instance = materialInstance;
+    if (instance != 0)
+    {
+        instance->RemoveTextureParameter(reinterpret_cast<void *>(name));
+    }
+    return true;
+}
+
+void *GraphicsStructures::ObjectNodeCloth::GetName()
+{
+    return ObjectNode::GetName();
+}
+
+} // namespace GraphicsStructures

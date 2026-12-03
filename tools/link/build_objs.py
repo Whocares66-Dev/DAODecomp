@@ -161,12 +161,11 @@ def compile_plain(src, rel, out_obj, work):
         shutil.rmtree(wd, ignore_errors=True)
 
 
-def build(kind, jobs, only, force, use_cache=True):
-    base = LINK / kind
-    objs, work = base / 'objs', base / 'work'
-    work.mkdir(parents=True, exist_ok=True)
-    mpath = base / 'manifest.json'
-    manifest = json.loads(mpath.read_text(encoding='utf-8')) if mpath.exists() else {}
+def plan(kind, manifest, only=None, force=False):
+    """(files, {file: rel}, [(file, rel, hash)] to build): the units whose object is missing, failed, or older than
+    their content hash (the flags, the source, every project header it includes, the checker). The one rule
+    tools/link/measure_link.py checks its objects by (stale())."""
+    objs = LINK / kind / 'objs'
     deps = Deps(ROOT)
     checker = ''
     if kind == 'plain':
@@ -174,10 +173,6 @@ def build(kind, jobs, only, force, use_cache=True):
     # the src units, and the data the build reads from the exe (tools/extract_keys.py: build/generated/keys.cpp)
     files = sorted((ROOT / 'src').rglob('*.cpp')) + extract_keys.generate()
     rels = {f: f.relative_to(ROOT).as_posix() for f in files}
-    live = set(rels.values())
-    for rel in [r for r in manifest if r not in live]:  # a source that is gone: its object goes too
-        (objs / (rel + '.obj')).unlink(missing_ok=True)
-        del manifest[rel]
     if only:
         files = [f for f in files if re.search(only, rels[f])]
     todo = []
@@ -187,6 +182,30 @@ def build(kind, jobs, only, force, use_cache=True):
         row = manifest.get(rel)
         if force or not row or not row.get('ok') or row.get('hash') != h or not (objs / (rel + '.obj')).exists():
             todo.append((f, rel, h))
+    return files, rels, todo
+
+
+def stale(kind='plain', only=None):
+    """The units (src-relative paths) whose object does not match the current sources and headers, and the units
+    whose object is gone from the tree (a deleted source still in the manifest)."""
+    mpath = LINK / kind / 'manifest.json'
+    manifest = json.loads(mpath.read_text(encoding='utf-8')) if mpath.exists() else {}
+    files, rels, todo = plan(kind, manifest, only)
+    live = set(rels.values())
+    return sorted(rel for _f, rel, _h in todo) + sorted(r for r in manifest if r not in live)
+
+
+def build(kind, jobs, only, force, use_cache=True):
+    base = LINK / kind
+    objs, work = base / 'objs', base / 'work'
+    work.mkdir(parents=True, exist_ok=True)
+    mpath = base / 'manifest.json'
+    manifest = json.loads(mpath.read_text(encoding='utf-8')) if mpath.exists() else {}
+    files, rels, todo = plan(kind, manifest, only, force)
+    live = set(rels.values())
+    for rel in [r for r in manifest if r not in live]:  # a source that is gone: its object goes too
+        (objs / (rel + '.obj')).unlink(missing_ok=True)
+        del manifest[rel]
     print('[%s] %d units, %d to build (%d jobs)' % (kind, len(files), len(todo), jobs), flush=True)
     fn = compile_plain
     t0, done, failed, reused = time.time(), 0, 0, 0

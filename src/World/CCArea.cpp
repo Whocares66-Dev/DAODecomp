@@ -4735,13 +4735,7 @@ ECBase::ECDynArray<unsigned int> CCArea::GetNearestObjects(CCObject *source, int
     return result;
 }
 
-template <class T> int ECBase::ECDynArray<T>::IndexOf(const T &value)
-{
-    typename std::vector<T>::iterator it = std::find(this->begin(), this->end(), value);
-    if (it == this->end())
-        return -1;
-    return it - this->begin();
-}
+#include "ECBase/ECDynArrayOps.h"
 
 // FUNCTION: 0x0067F660
 int CCArea::ResortObjectByX(CGameObject *object)
