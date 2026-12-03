@@ -83,15 +83,16 @@ class GFxEditTextCharacter : public GASTextField
         struct UrlZone
         {
             GPtr<GFxTextFormat> SavedFmt; // +0x00 of the range's data
-            UInt32 unk04;
-            UInt32 unk08;
-            UrlZone() : unk04(0), unk08(0)
+            UInt32 SavedState0;
+            UInt32 SavedState1;
+            UrlZone() : SavedState0(0), SavedState1(0)
             {
             }
             // GRangeData<UrlZone>::IsDataEqual (0x00922D90) compares all three fields.
             bool operator==(const UrlZone &other) const
             {
-                return SavedFmt == other.SavedFmt && unk04 == other.unk04 && unk08 == other.unk08;
+                return SavedFmt == other.SavedFmt && SavedState0 == other.SavedState0 &&
+                       SavedState1 == other.SavedState1;
             }
         };
         GPtr<GASStyleSheetObject> pASStyleSheet; // +0x00

@@ -1,12 +1,6 @@
 #pragma once
 #include "GFxResourceKey/KeyInterface.h"
 
-struct WrappedResourceKey
-{
-    int pad;
-    bool FUN_0095EAF0(int value);
-};
-
 class GFxSystemFontResourceKeyInterface : public GFxResourceKey::KeyInterface
 {
   public:

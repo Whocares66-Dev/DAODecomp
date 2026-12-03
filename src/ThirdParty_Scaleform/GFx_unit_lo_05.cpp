@@ -102,7 +102,7 @@ bool GFxImportFontResolver::ResolveImportThroughFontLib(GFxImportFontEntries *en
             }
             else
                 font = 0;
-            font->unk1C |= 0x40;
+            font->Flags |= 0x40;
             void *mem = GMemory::Alloc(0x2c);
             GFxFontResource *p = mem ? ::new (mem, inPlace) GFxFontResource(font, (GFxResourceBinding *)&binding) : 0;
             if (pair.resource)

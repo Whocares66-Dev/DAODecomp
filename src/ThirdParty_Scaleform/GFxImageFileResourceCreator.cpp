@@ -32,8 +32,8 @@ bool GFxImageFileResourceCreator::CreateResource(DataHandle hdata, GFxResourceBi
         icreateInfo.pFileInfo = pimageFileInfo;
         icreateInfo.SetStates(pls->GetFileOpener(), pls->GetRenderConfig());
         icreateInfo.pLog = pls->GetLog();
-        icreateInfo.pJpegSupport = (GFxJpegSupport *)pls->unk2C.GetPtr();
-        icreateInfo.pPngSupport = (GFxPngSupport *)pls->unk34.GetPtr();
+        icreateInfo.pJpegSupport = (GFxJpegSupport *)pls->pJpegSupport.GetPtr();
+        icreateInfo.pPngSupport = (GFxPngSupport *)pls->pPngSupport.GetPtr();
         icreateInfo.ThreadedLoading = pls->IsThreadedLoading();
         icreateInfo.pExportName = prfi->ExportName.ToCStr();
 

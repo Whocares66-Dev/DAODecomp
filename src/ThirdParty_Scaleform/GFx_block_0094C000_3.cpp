@@ -5,7 +5,7 @@
 
 // From src/ThirdParty_Scaleform/0x0094C8F0_FUN_0094C8F0.cpp
 // FUNCTION: 0x0094C8F0
-void GFxShapeBase::FUN_0094C8F0(GFxDisplayContext &context, GFxCharacter *inst)
+void GFxShapeBase::Display(GFxDisplayContext &context, GFxCharacter *inst)
 {
     GFxDisplayParams params(context, inst->GetWorldMatrix(), inst->GetWorldCxform(), inst->GetActiveBlendMode());
     if (Flags2C & Flags_ValidBounds)

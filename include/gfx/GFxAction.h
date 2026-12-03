@@ -391,9 +391,9 @@ class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBas
 
     GTL::garray<RecursionGuardHash> RecursionGuards;
     GTL::garray<GASUnknown_00934B50> unkB4;
-    GASValue unkC0;
-    int unkD0;
-    char unkD4;
+    GASValue Exception;
+    int ExecDepth;
+    char InFinally;
 
   public:
     GTL::garray<GPtr<GASLocalFrame> > LocalFrames;
@@ -675,8 +675,9 @@ class GASGlobalContext : public GRefCountBase<GASGlobalContext>, public GASStrin
         Prototypes.get(typeArg, objPtrArg);
     }
 
-    GPtr<GASObject> GetPrototype(GASBuiltinType typeArg) const; // 0x00939640
-    GASObject *FUN_00939590(const GASString &className) const;  // 0x00939590
+    GPtr<GASObject> GetPrototype(GASBuiltinType typeArg) const;       // 0x00939640
+    GASLazyClassFactory *FindLazyClassFactory(GASString name) const;  // 0x00939010
+    GASObject *ResolveFunctionName(const GASString &className) const; // 0x00939590
     void SetPrototype(GASBuiltinType typeArg, GPtr<GASObject> objPtrArg)
     {
         Prototypes.add(typeArg, objPtrArg);

@@ -34,7 +34,7 @@ template <class T> struct GArrayDataBase
     unsigned size;
     unsigned capacity;
     void Clear() throw();
-    void FUN_00924580(int) throw();
+    void resize_impl(int) throw();
 };
 
 struct State;

@@ -197,7 +197,7 @@ class GFxSprite : public GFxASCharacter
     };
 
     GFxCharacterHandle *pHitArea;
-    GFxSprite *unk1C0;
+    GFxSprite *pHitAreaHolder;
     UserDataHolder *pUserDataHolder;
     UByte Flags;
 
@@ -250,7 +250,7 @@ class GFxSprite : public GFxASCharacter
 
     bool GetMember(GASEnvironment *penv, GASStringContext *psc, const GASString &name, GASValue *pval);
 
-    GFxSprite *FUN_00966BF0();     // 0x00966BF0
+    GFxSprite *GetHitArea();       // 0x00966BF0
     SPInt GetHitAreaIndex() const; // 0x00966C20
     void SetDirtyFlag();
 

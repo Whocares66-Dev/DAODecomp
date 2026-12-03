@@ -61,7 +61,7 @@ static __declspec(noinline) const char *GetFontFlagsStr(UInt flags)
 // The secondary vftable's slot 0 (0x0041F060, shared with the other functions that return the pointer at +0x14).
 GFxSharedState *GFxFontManagerStates::GetSharedImpl() const
 {
-    return unk24;
+    return pDelegate;
 }
 
 // FUNCTION: 0x0099E070 GFxFontManagerStates::GetStateAddRef
@@ -69,33 +69,33 @@ GFxState *GFxFontManagerStates::GetStateAddRef(GFxState::StateType type) const
 {
     if (type == 0x12)
     {
-        GFxState *p = unk14;
+        GFxState *p = pFontLib;
         if (p)
             p->pRefCountImpl->pAddRef(p);
-        return unk14;
+        return pFontLib;
     }
     if (type == 0x14)
     {
-        GFxState *p = unk18;
+        GFxState *p = pFontMap;
         if (p)
             p->pRefCountImpl->pAddRef(p);
-        return unk18;
+        return pFontMap;
     }
     if (type == 0x13)
     {
-        GFxState *p = unk1C;
+        GFxState *p = pFontProvider;
         if (p)
             p->pRefCountImpl->pAddRef(p);
-        return unk1C;
+        return pFontProvider;
     }
     if (type == 3)
     {
-        GFxState *p = unk20;
+        GFxState *p = pTranslator;
         if (p)
             p->pRefCountImpl->pAddRef(p);
-        return unk20;
+        return pTranslator;
     }
-    return unk24->GetStateAddRef(type);
+    return pDelegate->GetStateAddRef(type);
 }
 
 // FUNCTION: 0x0099E0F0
@@ -103,24 +103,24 @@ UByte __thiscall GFxFontManager::UpdateFontStates(GFxFontManagerStates *states, 
                                                   GFxFontProvider *provider, GFxTranslator *translator)
 {
     UByte changes = 0;
-    if (states->unk14 != lib)
+    if (states->pFontLib != lib)
     {
-        states->unk14 = lib;
+        states->pFontLib = lib;
     }
-    if (states->unk18 != map)
+    if (states->pFontMap != map)
     {
         changes = 1;
-        states->unk18 = map;
+        states->pFontMap = map;
     }
-    if (states->unk1C != provider)
+    if (states->pFontProvider != provider)
     {
         changes |= 2;
-        states->unk1C = provider;
+        states->pFontProvider = provider;
     }
-    if (states->unk20 != translator)
+    if (states->pTranslator != translator)
     {
         changes |= 3;
-        states->unk20 = translator;
+        states->pTranslator = translator;
     }
     return changes;
 }
@@ -314,9 +314,9 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
     FontKey key(pfontName, matchFontFlags);
     GFxFontHandle *pfontHandle = 0;
     GFxFontManagerStates *pstates = pFontStates;
-    GFxFontLib *pfontLib = static_cast<GFxFontLib *>(pstates->unk14.GetPtr());
-    GFxFontProvider *pfontProvider = static_cast<GFxFontProvider *>(pstates->unk1C.GetPtr());
-    GFxFontMap *pfontMap = static_cast<GFxFontMap *>(pstates->unk18.GetPtr());
+    GFxFontLib *pfontLib = static_cast<GFxFontLib *>(pstates->pFontLib.GetPtr());
+    GFxFontProvider *pfontProvider = static_cast<GFxFontProvider *>(pstates->pFontProvider.GetPtr());
+    GFxFontMap *pfontMap = static_cast<GFxFontMap *>(pstates->pFontMap.GetPtr());
 
     int indent = 0;
     GFxMovieDefImpl::SearchInfo resSearchInfo;
@@ -348,7 +348,7 @@ GFxFontHandle *GFxFontManager::FindOrCreateHandle(const char *pfontName, UInt ma
         }
 
         GFxFontResource *pfont = pDefImpl ? pDefImpl->GetFontResource(pfontName, matchFontFlags, presSearchInfo) : 0;
-        TraceMovieDefSearch(psearchInfo, pfontName, matchFontFlags, pFontStates->unk14.GetPtr() != 0, resSearchInfo);
+        TraceMovieDefSearch(psearchInfo, pfontName, matchFontFlags, pFontStates->pFontLib.GetPtr() != 0, resSearchInfo);
 
         if (pfont && ((((UByte) ~(pfont->GetFont()->GetFontFlags() >> 6)) & 1) != 0))
         {

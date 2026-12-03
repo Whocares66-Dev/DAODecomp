@@ -13,7 +13,8 @@ void GASEnvironment::UnwindTryBlocks(UInt pc, int *ptryBlocksCount)
         for (; unkB4.size() > 0 && n >= 0; --n)
         {
             const GASUnknown_00934B50 &tb = unkB4[unkB4.size() - 1];
-            if (pc >= (UInt)tb.unk4 && pc < tb.unk4 + (UInt)(UInt16)(tb.unk0[1] | (tb.unk0[2] << 8)))
+            if (pc >= (UInt)tb.StartPc &&
+                pc < tb.StartPc + (UInt)(UInt16)(tb.pActionData[1] | (tb.pActionData[2] << 8)))
                 return;
             --(*ptryBlocksCount);
             unkB4.resize(unkB4.size() - 1);

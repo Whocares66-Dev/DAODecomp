@@ -207,13 +207,11 @@ void GFxShapeBase::Display(GFxDisplayParams &params, bool edgeAADisabled, GFxCha
     meshSet->Display(params, cachedMeshesS9g != 0);
 }
 
-void __fastcall FUN_009471D0(GFxShapeBase *);
-
 // The body is 0x00948940 (called by the deleting destructor 0x00949710): the
 // cached meshes are deleted, then their array is freed.
 GFxShapeBase::~GFxShapeBase()
 {
-    FUN_009471D0(this);
+    ResetCache();
 }
 
 // FUNCTION: 0x00949710 GFxShapeBase::`scalar deleting destructor'

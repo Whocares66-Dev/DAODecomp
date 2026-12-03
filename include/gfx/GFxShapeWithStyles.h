@@ -39,8 +39,7 @@ class GFxShapeWithStyles : public GFxShapeNoStyles
     void SetToImage(GFxImageResource *image, bool bilinear);
 
     // Callees of GFxShapeCharacterDef's forwarding slots 10 and 12 (the library leaves them unnamed).
-    void FUN_0094A830(Float scale, const GFxRenderConfig &config, Float maxStroke); // 0x0094A830
-    void FUN_0094A7D0(int value, Float amount);                                     // 0x0094A7D0
+    void PreTessellate(Float scale, const GFxRenderConfig &config, Float maxStroke); // 0x0094A830
 
   protected:
     void *pCachedMeshesS9g;          // +0x4C, ctor zeroes; slot 9 returns it; the

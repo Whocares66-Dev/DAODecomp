@@ -67,7 +67,7 @@ UInt32 GFxShapeNoStyles::ComputeGeometryHash() const
 }
 
 // FUNCTION: 0x00947F50
-bool GFxShapeNoStyles::FUN_00947F50(const GFxShapeBase &other) const
+bool GFxShapeNoStyles::GetBoundsAndCounts(const GFxShapeBase &other) const
 {
     UInt shapes = 0, paths = 0;
     vf18(&shapes, &paths);
@@ -112,7 +112,7 @@ bool GFxShapeNoStyles::FUN_00947F50(const GFxShapeBase &other) const
 }
 
 // FUNCTION: 0x009482B0
-void GFxShapeNoStyles::FUN_009482B0(GRectF *r) const
+void GFxShapeNoStyles::ComputeBoundImpl(GRectF *r) const
 {
     r->Left = 1e10f;
     r->Top = 1e10f;
@@ -172,14 +172,14 @@ UInt32 GFxShapeNoStyles::vf07() const
 // FUNCTION: 0x00948C80
 bool GFxShapeNoStyles::vf08(const GFxShapeBase &other) const
 {
-    return FUN_00947F50(other);
+    return GetBoundsAndCounts(other);
 }
 
 // Virtual slot 5: forwards to the packed-shape bounds computation helper.
 // FUNCTION: 0x00948C90
 void GFxShapeNoStyles::ComputeBound(GRectF *out) const
 {
-    FUN_009482B0(out);
+    ComputeBoundImpl(out);
 }
 
 // FUNCTION: 0x00948CA0
@@ -214,5 +214,5 @@ void GFxShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext
 // FUNCTION: 0x0094C420
 void GFxShapeNoStyles::MakeCompoundShape(GCompoundShape *cs, Float tolerance) const
 {
-    FUN_0094A7D0(cs, tolerance);
+    MakeCompoundShapeImpl(cs, tolerance);
 }

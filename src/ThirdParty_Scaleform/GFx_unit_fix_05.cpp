@@ -13,9 +13,9 @@ extern "C" void _ReadWriteBarrier();
 // FUNCTION: 0x0096BB70
 void GFxSprite::SetHitArea(GFxASCharacter *phitArea)
 {
-    GFxSprite *old = FUN_00966BF0();
+    GFxSprite *old = GetHitArea();
     if (old)
-        old->unk1C0 = 0;
+        old->pHitAreaHolder = 0;
     SPInt idx = GetHitAreaIndex();
     if (phitArea)
     {
@@ -32,7 +32,7 @@ void GFxSprite::SetHitArea(GFxASCharacter *phitArea)
             GPtr<GFxSprite> self = *this;
             pRoot->SpritesWithHitArea.push_back(self);
         }
-        static_cast<GFxSprite *>(phitArea)->unk1C0 = this;
+        static_cast<GFxSprite *>(phitArea)->pHitAreaHolder = this;
     }
     else
     {

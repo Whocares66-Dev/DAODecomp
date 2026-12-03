@@ -42,8 +42,8 @@ struct SelectorPair
 struct SelectorTable
 {
     SelectorTableData *data;
-    int FUN_009AA900(const SelectorKey &, unsigned);
-    void FUN_009ABAC0(SelectorPair *, unsigned);
+    int FindIndexCore(const SelectorKey &, unsigned);
+    void AddEntry(SelectorPair *, unsigned);
 };
 
 // Finds or creates the style a selector names (a leading '.' makes it a class selector) and appends it to
@@ -66,7 +66,7 @@ template <> void TextStyleParserHandler<char>::OnSelector(Token *selector, Style
     if (table->data)
     {
         unsigned hash = table->data->mask & key.hash;
-        int index = table->FUN_009AA900(key, hash);
+        int index = table->FindIndexCore(key, hash);
         if (index >= 0)
         {
             SelectorEntry *entry = &table->data->entries[index];
@@ -79,7 +79,7 @@ template <> void TextStyleParserHandler<char>::OnSelector(Token *selector, Style
         style = new GFxTextStyle;
         selector = reinterpret_cast<Token *>(style);
         SelectorPair pair = {&key, reinterpret_cast<GFxTextStyle **>(&selector)};
-        reinterpret_cast<SelectorTable *>(pManager)->FUN_009ABAC0(&pair, key.hash);
+        reinterpret_cast<SelectorTable *>(pManager)->AddEntry(&pair, key.hash);
     }
     else
         style->Reset();
@@ -107,7 +107,7 @@ template <> void TextStyleParserHandler<wchar_t>::OnSelector(Token *selector, St
     if (table->data)
     {
         unsigned hash = table->data->mask & key.hash;
-        int index = table->FUN_009AA900(key, hash);
+        int index = table->FindIndexCore(key, hash);
         if (index >= 0)
         {
             SelectorEntry *entry = &table->data->entries[index];
@@ -120,7 +120,7 @@ template <> void TextStyleParserHandler<wchar_t>::OnSelector(Token *selector, St
         style = new GFxTextStyle;
         selector = reinterpret_cast<Token *>(style);
         SelectorPair pair = {&key, reinterpret_cast<GFxTextStyle **>(&selector)};
-        reinterpret_cast<SelectorTable *>(pManager)->FUN_009ABAC0(&pair, key.hash);
+        reinterpret_cast<SelectorTable *>(pManager)->AddEntry(&pair, key.hash);
     }
     else
         style->Reset();

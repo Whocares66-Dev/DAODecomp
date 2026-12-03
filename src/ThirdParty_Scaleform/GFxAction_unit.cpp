@@ -1721,7 +1721,7 @@ GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType type) const
     const GPtr<GASObject> *pproto = Prototypes.get(type);
     if (!pproto)
     {
-        FUN_00939590(GetBuiltin(type));
+        ResolveFunctionName(GetBuiltin(type));
         pproto = Prototypes.get(type);
     }
     return pproto ? *pproto : GPtr<GASObject>();
@@ -1780,7 +1780,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
     GASSERT(env);
 
     int tryBlocksCount = 0;
-    ++env->unkD0;
+    ++env->ExecDepth;
     GTL::garray<GASWithStackEntry> WithStack(InitialWithStack);
 
     UInt version = env->GetTarget()->GetVersion();
@@ -2212,7 +2212,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
 
             case 0x2A:
                 env->UnwindTryBlocks(pc, &tryBlocksCount);
-                env->unkC0 = env->Top();
+                env->Exception = env->Top();
                 env->Drop1();
                 NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
                 break;
@@ -2471,7 +2471,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 env->Drop(nargs + 1);
                 env->Top() = result;
 
-                if (env->unkC0.IsSet())
+                if (env->Exception.IsSet())
                 {
                     env->UnwindTryBlocks(pc, &tryBlocksCount);
                     NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
@@ -2541,7 +2541,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 if (verboseAction)
                     log.LogAction("New object %s at %p\n", classname.ToCStr(), pnewObj.GetPtr());
 
-                if (env->unkC0.IsSet())
+                if (env->Exception.IsSet())
                 {
                     env->UnwindTryBlocks(pc, &tryBlocksCount);
                     NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
@@ -2589,7 +2589,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 }
                 env->Push(pobj.GetPtr());
 
-                if (env->unkC0.IsSet())
+                if (env->Exception.IsSet())
                 {
                     env->UnwindTryBlocks(pc, &tryBlocksCount);
                     NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
@@ -2792,7 +2792,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
 
                 env->Drop1();
 
-                if (env->unkC0.IsSet())
+                if (env->Exception.IsSet())
                 {
                     env->UnwindTryBlocks(pc, &tryBlocksCount);
                     NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
@@ -2829,7 +2829,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 }
                 env->Drop3();
 
-                if (env->unkC0.IsSet())
+                if (env->Exception.IsSet())
                 {
                     env->UnwindTryBlocks(pc, &tryBlocksCount);
                     NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
@@ -2980,7 +2980,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 env->Drop(nargs + 2);
                 env->Top() = result;
 
-                if (env->unkC0.IsSet())
+                if (env->Exception.IsSet())
                 {
                     env->UnwindTryBlocks(pc, &tryBlocksCount);
                     NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
@@ -3031,7 +3031,7 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 if (verboseAction)
                     log.LogAction("New object created at %p\n", pnewObj.GetPtr());
 
-                if (env->unkC0.IsSet())
+                if (env->Exception.IsSet())
                 {
                     env->UnwindTryBlocks(pc, &tryBlocksCount);
                     NextPc = env->CheckExceptions(this, NextPc, &tryBlocksCount, retval, WithStack, execType);
@@ -3406,9 +3406,9 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
                 env->UnwindTryBlocks(pc, &tryBlocksCount);
                 ++tryBlocksCount;
                 GASUnknown_00934B50 tb;
-                tb.unk0 = &Buffer[pc + 3];
-                tb.unk4 = NextPc;
-                tb.unk8 = env->Stack.TopIndex();
+                tb.pActionData = &Buffer[pc + 3];
+                tb.StartPc = NextPc;
+                tb.StackTop = env->Stack.TopIndex();
                 env->PushTryBlock(tb);
                 break;
             }
@@ -3781,28 +3781,28 @@ void GASActionBuffer::Execute(GASEnvironment *env, int StartPc, int ExecBytes, G
         {
             GASUnknown_00934B50 tb = env->PopTryBlock();
             UInt topIdx = (UInt)env->GetTopIndex();
-            if (topIdx > (UInt)tb.unk8)
-                env->Drop(topIdx - (UInt)tb.unk8);
+            if (topIdx > (UInt)tb.StackTop)
+                env->Drop(topIdx - (UInt)tb.StackTop);
 
-            const UByte *pdata = tb.unk0;
+            const UByte *pdata = tb.pActionData;
             if (pdata[0] & 2)
             {
-                int finallyPc = tb.unk4;
+                int finallyPc = tb.StartPc;
                 finallyPc += pdata[1] | (pdata[2] << 8);
                 finallyPc += pdata[3] | (pdata[4] << 8);
-                env->unkD4 = 1;
+                env->InFinally = 1;
                 Execute(env, finallyPc, pdata[5] | (pdata[6] << 8), retval, WithStack, execType);
-                env->unkD4 = 0;
+                env->InFinally = 0;
             }
         } while (--i > 0);
     }
 
-    if (--env->unkD0 == 0)
+    if (--env->ExecDepth == 0)
     {
-        if (env->unkC0.IsSet())
+        if (env->Exception.IsSet())
         {
-            env->unkC0.SetUnset();
-            env->unkD4 = 0;
+            env->Exception.SetUnset();
+            env->InFinally = 0;
         }
     }
 
@@ -3849,7 +3849,7 @@ void GASEnvironment::LogScriptMessage(const char *fmtArg, ...) const
 
 // FUNCTION: 0x0096C750
 GASEnvironment::GASEnvironment()
-    : Target(0), IsInvalidTarget(false), pASLogger(NULL), unkC0(GASValue::UNSET), unkD0(0), unkD4(0)
+    : Target(0), IsInvalidTarget(false), pASLogger(NULL), Exception(GASValue::UNSET), ExecDepth(0), InFinally(0)
 {
 }
 

@@ -29,7 +29,7 @@ struct UnkVTable
 struct UnkOwner
 {
     int unk0[2];
-    UnkVTable *unk8;
+    UnkVTable *vtable;
     int unkC[12];
     struct
     {
@@ -48,7 +48,7 @@ template <class T> struct GPtr
     __forceinline GPtr(UnkOwner *x) throw()
     {
         if (x)
-            x->unk8->addref(x);
+            x->vtable->addref(x);
         p = reinterpret_cast<T *>(x);
     }
     __forceinline T *operator->() const

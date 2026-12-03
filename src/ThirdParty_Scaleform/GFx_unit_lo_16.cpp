@@ -29,7 +29,7 @@ void GFxConstShapeNoStyles::FUN_0094A480(GFxMeshSet *mesh, Float tolerance, GFxD
     {
         if (it.IsNewShape())
         {
-            const_cast<GFxConstShapeNoStyles *>(this)->FUN_009489C0(mesh, &cs, ctx, s9g);
+            const_cast<GFxConstShapeNoStyles *>(this)->TessellateImpl(mesh, &cs, ctx, s9g);
             cs.RemoveAll();
             it.Skip();
         }
@@ -38,7 +38,7 @@ void GFxConstShapeNoStyles::FUN_0094A480(GFxMeshSet *mesh, Float tolerance, GFxD
             it.AddForTessellation(&cs);
         }
     }
-    const_cast<GFxConstShapeNoStyles *>(this)->FUN_009489C0(mesh, &cs, ctx, s9g);
+    const_cast<GFxConstShapeNoStyles *>(this)->TessellateImpl(mesh, &cs, ctx, s9g);
 
     if (s9g && s9g->ImgAdjustments.size())
     {

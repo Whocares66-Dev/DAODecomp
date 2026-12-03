@@ -65,7 +65,7 @@ static GFxResourceHandle GFx_CreateImageFileResource(GFxLoadProcess *p, GFxResou
 // FUNCTION: 0x00910700
 void GSTDCALL GFx_JpegTablesLoader(GFxLoadProcess *load, const GFxTagInfo &tag)
 {
-    GFxJpegSupport *jpeg = static_cast<GFxJpegSupport *>(load->GetLoadStates()->unk2C.GetPtr());
+    GFxJpegSupport *jpeg = static_cast<GFxJpegSupport *>(load->GetLoadStates()->pJpegSupport.GetPtr());
     if (!jpeg)
     {
         load->LogError("Error: Jpeg System is not installed - can't load jpeg image data\n");
@@ -82,7 +82,7 @@ void GSTDCALL GFx_JpegTablesLoader(GFxLoadProcess *load, const GFxTagInfo &tag)
 void GSTDCALL GFx_DefineBitsJpegLoader(GFxLoadProcess *p, const GFxTagInfo &)
 {
     UInt16 id = p->ReadU16();
-    GFxJpegSupport *jpeg = static_cast<GFxJpegSupport *>(p->GetLoadStates()->unk2C.GetPtr());
+    GFxJpegSupport *jpeg = static_cast<GFxJpegSupport *>(p->GetLoadStates()->pJpegSupport.GetPtr());
     GImage *image = 0;
     if (!jpeg)
         p->GetStream()->LogError("Error: Jpeg System is not installed - can't load jpeg image data\n");
@@ -108,7 +108,7 @@ void GSTDCALL GFx_DefineBitsJpeg2Loader(GFxLoadProcess *p, const GFxTagInfo &)
 {
     UInt16 id = p->ReadU16();
     p->LogParse("  GFx_DefineBitsJpeg2Loader: charid = %d pos = 0x%x\n", id, p->GetStream()->Tell());
-    GFxJpegSupport *jpeg = static_cast<GFxJpegSupport *>(p->GetLoadStates()->unk2C.GetPtr());
+    GFxJpegSupport *jpeg = static_cast<GFxJpegSupport *>(p->GetLoadStates()->pJpegSupport.GetPtr());
     GImage *image = 0;
     if (!jpeg)
         p->LogError("Error: Jpeg system is not installed - can't load jpeg image data\n");
@@ -470,7 +470,7 @@ void GSTDCALL GFx_DefineBitsJpeg3Loader(GFxLoadProcess *p, const GFxTagInfo &)
         p->LogError("Error: GFxZlibState is not set - can't load zipped image data\n");
     else
     {
-        GFxJpegSupport *jpeg = static_cast<GFxJpegSupport *>(p->GetLoadStates()->unk2C.GetPtr());
+        GFxJpegSupport *jpeg = static_cast<GFxJpegSupport *>(p->GetLoadStates()->pJpegSupport.GetPtr());
         if (!jpeg)
             p->LogError("Error: Jpeg System is not installed - can't load jpeg image data\n");
         else

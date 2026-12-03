@@ -3,20 +3,18 @@
 #include "gfx/GFxLoadProcess.h"
 #include "gfx/GFxText.h"
 
-GASLazyClassFactory *__fastcall FUN_00939010(const GASGlobalContext *, GASString);
-
 // Looks up a cached object and creates it if needed.
 // From src/ThirdParty_Scaleform/0x00939590_FUN_00939590.cpp
 // FUNCTION: 0x00939590
-GASObject *GASGlobalContext::FUN_00939590(const GASString &className) const
+GASObject *GASGlobalContext::ResolveFunctionName(const GASString &className) const
 {
-    GASLazyClassFactory *pfactory = FUN_00939010(this, className);
+    GASLazyClassFactory *pfactory = FindLazyClassFactory(className);
     if (pfactory)
     {
         if (!pfactory->pOwner)
         {
             GASFunctionRef ctor = pfactory->pCreateFunc(const_cast<GASGlobalContext *>(this));
-            pfactory = FUN_00939010(this, className);
+            pfactory = FindLazyClassFactory(className);
             pfactory->pOwner = ctor.GetObjectPtr();
         }
         return pfactory->pOwner;

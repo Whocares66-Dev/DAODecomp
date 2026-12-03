@@ -10,7 +10,7 @@
 void GFxMovieRoot::ChangeMouseCursorType(UInt mouseIndex, UInt newCursorType)
 {
     GASEnvironment *penv = pLevel0Movie->GetASEnvironment();
-    if (unk9CC && penv->CheckExtensions())
+    if (MouseCursorTypeOverridden && penv->CheckExtensions())
     {
         GASValue mouseObjVal;
         if (penv->GetGC()->pGlobal->GetMemberRaw(penv->GetSC(), penv->GetBuiltin(GASBuiltin_Mouse), &mouseObjVal))
@@ -34,11 +34,11 @@ void GFxMovieRoot::ChangeMouseCursorType(UInt mouseIndex, UInt newCursorType)
             }
         }
     }
-    else if (newCursorType != MouseState[mouseIndex].unk28)
+    else if (newCursorType != MouseState[mouseIndex].CursorType)
     {
         GASMouseCtorFunction::SetCursorType(this, mouseIndex, newCursorType);
     }
-    MouseState[mouseIndex].unk28 = newCursorType;
+    MouseState[mouseIndex].CursorType = newCursorType;
 }
 
 // Removes one or all entries and stops their associated objects.

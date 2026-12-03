@@ -284,7 +284,10 @@ class GASObjectInterface
 
     const GFxASCharacter *ToASCharacter() const;
     const GASObject *ToASObject() const;
-    const GFxSprite *ToSprite() const;
+    const GFxSprite *ToSprite() const
+    {
+        return const_cast<GASObjectInterface *>(this)->ToSprite();
+    }
 
     virtual void Set__proto__(GASStringContext *psc, GASObject *protoObj) = 0;
 

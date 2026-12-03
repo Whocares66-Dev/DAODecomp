@@ -204,7 +204,7 @@ GASFunctionRef GASValue::ResolveFunctionName(const GASEnvironment *penv) const
     {
         GASString name(penv->GetBuiltin(GASBuiltin_empty_));
         name.AssignNode(V.pStringNode);
-        GASFunctionRef function(static_cast<GASFunctionObject *>(penv->GetGC()->FUN_00939590(name)));
+        GASFunctionRef function(static_cast<GASFunctionObject *>(penv->GetGC()->ResolveFunctionName(name)));
         return function;
     }
     return GASFunctionRef();

@@ -519,7 +519,7 @@ inline __declspec(noinline) GPtr<GASObject> GASGlobalContext::GetPrototype(GASBu
     const GPtr<GASObject> *pproto = Prototypes.get(type);
     if (!pproto)
     {
-        FUN_00939590(GetBuiltin(type));
+        ResolveFunctionName(GetBuiltin(type));
         pproto = Prototypes.get(type);
     }
     return pproto ? *pproto : GPtr<GASObject>();
@@ -1168,7 +1168,7 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
     do
     {
         caught = false;
-        if (!unkC0.IsSet())
+        if (!Exception.IsSet())
             return pc;
 
         int n = *ptryBlocksCount;
@@ -1178,10 +1178,10 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
             --(*ptryBlocksCount);
 
             UInt topIdx = (UInt)GetTopIndex();
-            if (topIdx > (UInt)tb.unk8)
-                Drop(topIdx - (UInt)tb.unk8);
+            if (topIdx > (UInt)tb.StackTop)
+                Drop(topIdx - (UInt)tb.StackTop);
 
-            TryData td((const UByte *)tb.unk0);
+            TryData td((const UByte *)tb.pActionData);
             int tryStart;
             if (td.HasCatch())
             {
@@ -1189,7 +1189,7 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
                 GASValue *pexc;
                 if (td.CatchInRegister())
                 {
-                    pexc = &unkC0;
+                    pexc = &Exception;
                     SetLocalReg(this, td.GetCatchRegister(), *pexc);
                 }
                 else
@@ -1199,12 +1199,12 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
                     GPtr<GASLocalFrame> newFrame = CreateNewLocalFrame();
                     newFrame->PrevFrame = prevFrame;
                     GASString varName(GetCatchName(td, this));
-                    pexc = &unkC0;
+                    pexc = &Exception;
                     SetLocal(varName, *pexc);
                 }
                 pexc->SetUnset();
-                tryStart = tb.unk4;
-                unkD4 = 0;
+                tryStart = tb.StartPc;
+                InFinally = 0;
                 pactionBuffer->Execute(this, tryStart + td.GetTrySize(), td.GetCatchSize(), retval, initialWithStack,
                                        execType);
                 caught = true;
@@ -1225,14 +1225,14 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
             }
             else
             {
-                tryStart = tb.unk4;
+                tryStart = tb.StartPc;
             }
             if (td.HasFinally())
             {
                 UInt start = tryStart + td.GetTrySize() + td.GetCatchSize();
-                unkD4 = 1;
+                InFinally = 1;
                 pactionBuffer->Execute(this, start, td.GetFinallySize(), retval, initialWithStack, execType);
-                unkD4 = 0;
+                InFinally = 0;
             }
             --n;
         }

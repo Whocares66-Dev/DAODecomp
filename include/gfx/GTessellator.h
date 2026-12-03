@@ -324,7 +324,10 @@ class GTessellator
     MonotoneType *startMonotone(unsigned style);
     void startMonotone(ScanChainType *chain, unsigned vertex);
     void replaceMonotone(ScanChainType *chain, unsigned style);
-    void replaceMonotone(PendingEndType *pe, unsigned style);
+    void replaceMonotone(PendingEndType *pe, unsigned style)
+    {
+        replaceMonotone(reinterpret_cast<ScanChainType *>(pe), style);
+    }
 
     static int pendingMonotoneStyle(const PendingEndType *peArg)
     {

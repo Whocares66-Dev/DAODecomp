@@ -59,10 +59,7 @@ class GFxSystemFontResourceKeyInterface : public GFxResourceKey::KeyInterface
         GUNUSED(hdataArg);
         return GFxResourceKey::Key_None;
     }
-    virtual size_t GetHashCode(KeyHandle hdataArg) const
-    {
-        return ((GFxSystemFontResourceKey *)hdataArg)->GetHashCode();
-    }
+    virtual size_t GetHashCode(KeyHandle hdataArg) const;
 
     virtual bool KeyEquals(KeyHandle hdata, const GFxResourceKey &other);
 };

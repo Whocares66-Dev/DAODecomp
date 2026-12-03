@@ -24,7 +24,7 @@ void __fastcall GFxASMouseListener::FUN_009C02A0(GASCFunctionObject *object)
     FUN_00980BF0((State *)(p + 0x50));
     ((GArrayDataBase<int> *)(p + 0x44))->Clear();
     GArrayDataBase<int> *data = (GArrayDataBase<int> *)(p + 0x38);
-    data->FUN_00924580(0);
+    data->resize_impl(0);
     if (data->value)
         GMemory::Free(data->value);
     GFxASMouseListener *listener = object ? (GFxASMouseListener *)(p + 0x34) : 0;

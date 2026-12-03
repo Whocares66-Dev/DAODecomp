@@ -23,14 +23,14 @@ GFxMovieImageLoadTask::GFxMovieImageLoadTask(GFxMovieDataDef *movieData, GFxMovi
 void GFxMovieImageLoadTask::Execute()
 {
     GImageInfoBase *image = 0;
-    GImage *decoded = OpenImage(file, fileType, pLoadStates->pLog, pLoadStates->unk2C, pLoadStates->unk34);
+    GImage *decoded = OpenImage(file, fileType, pLoadStates->pLog, pLoadStates->pJpegSupport, pLoadStates->pPngSupport);
     if (decoded)
     {
         GUI::ImageCreateInfo info;
         GFxRenderConfig *config = pLoadStates->GetRenderConfig();
         info.type = GFxImageCreateInfo::Input_Image;
         info.image = decoded;
-        info.unk8 = 0;
+        info.fileInfo = 0;
         info.mode = GFxResource::Use_None;
         info.opener = 0;
         info.log = 0;

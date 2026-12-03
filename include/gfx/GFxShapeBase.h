@@ -32,7 +32,7 @@ class GFxShapeBase : public GNewOverrideBase
     virtual void vf02_00455850(const GRectF *in);
     // slot 3: the library names every override PointTestLocal (0x0094C720,
     // 0x0094C540); ret 0xC.
-    virtual bool PointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const = 0;
+    virtual bool DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const = 0;
     // slot 4: ret 0x10 (4 arguments).
     virtual void vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g) const = 0;
     // slot 5: ret 4 (one out pointer: NoStyles 0x009482B0 writes a 4-float
@@ -150,10 +150,7 @@ class GFxShapeBase : public GNewOverrideBase
                  GFxCharacter *inst); // 0x0094B9A0
 
     // Tessellates the collected paths into the mesh set (0x009489C0).
-    void FUN_009489C0(GFxMeshSet *mesh, GCompoundShape *cs, GFxDisplayContext &context, GFxScale9GridInfo *s9g);
-
-    // The display call GFxShapeCharacterDef's slot 3 forwards to.
-    void FUN_0094C8F0(GFxDisplayContext &context, GFxCharacter *inst); // 0x0094C8F0
+    void TessellateImpl(GFxMeshSet *mesh, GCompoundShape *cs, GFxDisplayContext &context, GFxScale9GridInfo *s9g);
 
   public:
     GRectF Bound;               // +0x04..+0x10, ctor 0x0094B950 stores 0.0f; slot 1 copies them

@@ -49,25 +49,25 @@ void GFxConstShapeCharacterDef::vf09_00910930(const GRectF *bounds)
 // FUNCTION: 0x00948D20
 bool GFxConstShapeCharacterDef::vf14_00948D20(const GFxConstShapeCharacterDef *other) const
 {
-    return shape.FUN_00947B00(const_cast<GFxConstShapeCharacterDef *>(other)->vf15_00818630());
+    return shape.IsEqualGeometryImpl(const_cast<GFxConstShapeCharacterDef *>(other)->vf15_00818630());
 }
 
 // FUNCTION: 0x0094C4F0
 void GFxConstShapeCharacterDef::vf12_0094C4F0(GCompoundShape *cs, Float tolerance)
 {
-    shape.FUN_0094A5E0(cs, tolerance);
+    shape.MakeCompoundShapeImpl(cs, tolerance);
 }
 
 // FUNCTION: 0x0094C510
 void GFxConstShapeCharacterDef::vf10_0094C510(Float masterScale, const GFxRenderConfig &config)
 {
-    shape.FUN_0094AA90(masterScale, config, 100.0f);
+    shape.PreTessellate(masterScale, config, 100.0f);
 }
 
 // 0x0094D0C0 is folded with GFxShapeCharacterDef::Display (annotated there).
 void GFxConstShapeCharacterDef::Display(GFxDisplayContext &context, GFxCharacter *inst)
 {
-    shape.FUN_0094C8F0(context, inst);
+    shape.Display(context, inst);
 }
 
 // FUNCTION: 0x00918370
@@ -147,5 +147,5 @@ void GFxConstShapeCharacterDef::vf11_0094A470(GRectF *out) const
 // FUNCTION: 0x0094D0D0
 bool GFxConstShapeCharacterDef::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
-    return shape.FUN_0094C540(pt, testShape, pinst);
+    return shape.PointTestLocal(pt, testShape, pinst);
 }

@@ -762,7 +762,7 @@ void GFxMovieRoot::ProcessFocusKey(short key, GFxEvent::EventType event, const G
         return;
     if (key != GFxKey::Tab)
     {
-        if (!IsShowingRect && !info->unk1A)
+        if (!IsShowingRect && !info->ManualFocus)
             return;
         if (key != GFxKey::Left && key != GFxKey::Right && key != GFxKey::Up && key != GFxKey::Down)
             return;
@@ -2100,7 +2100,7 @@ Float GFxMovieRoot::Advance(Float deltaT, UInt frameCatchUpCount)
             {
                 UInt mouseIndex = pev->Mouse.Index;
                 updatedMask |= 1u << mouseIndex;
-                MouseState[mouseIndex].FUN_009516A0(pev);
+                MouseState[mouseIndex].UpdateState(pev);
 
                 GPointF mousePos(pev->Mouse.X, pev->Mouse.Y);
                 GPtr<GFxASCharacter> ptopMouseCharacter = GetTopMostEntity(mousePos, false, 0);
@@ -2915,7 +2915,7 @@ void GFxMovieRoot::InitFocusKeyInfo(ProcessFocusKeyInfo *pfocusInfo)
         return;
     pfocusInfo->PreviousKey = unkAD0;
     pfocusInfo->PreviousRect = unkAD4;
-    pfocusInfo->unk1A = 0;
+    pfocusInfo->ManualFocus = 0;
     FillTabableArray();
     pfocusInfo->CurFocusIdx = -1;
     pfocusInfo->CurFocused = LastFocused;
@@ -3238,21 +3238,15 @@ void Emit_009272E0(MyHash *h, const GASString &k, const Val8 &v)
     h->set_capacity(16);
 }
 
-struct GASLazyClassEntry
-{
-    void *pFactory;
-    GPtr<GASObject> pObject;
-};
-
 // Looks up a lazy class entry in GASGlobalContext (+0x278) by GASString (passed
 // by value).
 // From src/ThirdParty_Scaleform/0x00939010_FUN_00939010.cpp
 // FUNCTION: 0x00939010
-GASLazyClassEntry *__fastcall FUN_00939010(GASGlobalContext *self, void *, GASString name)
+GASLazyClassFactory *GASGlobalContext::FindLazyClassFactory(GASString name) const
 {
-    GASStringHash<GASLazyClassEntry> *table =
-        reinterpret_cast<GASStringHash<GASLazyClassEntry> *>((char *)self + 0x278);
-    GASLazyClassEntry *entry = table->get_CaseCheck(name, true);
+    GASStringHash<GASLazyClassFactory> *table =
+        reinterpret_cast<GASStringHash<GASLazyClassFactory> *>((char *)this + 0x278);
+    GASLazyClassFactory *entry = table->get_CaseCheck(name, true);
     if (entry)
         return entry;
     return 0;
@@ -3277,7 +3271,7 @@ GFxMouseState::GFxMouseState()
     MouseInsideEntityLast = 0;
     unk2C_3 = 0;
     unk2C_4 = 0;
-    unk28 = 0;
+    CursorType = 0;
     PrevButtonsState = 0;
     CurButtonsState = 0;
 }
@@ -3325,7 +3319,7 @@ GFxMovieRoot::GFxMovieRoot()
     pIMECandidateListStyle = 0;
     DirtyFlag = false;
     NoInvisibleAdvanceFlag = false;
-    unk9CC = false;
+    MouseCursorTypeOverridden = false;
     unkA98 = GTimer::GetTicks() / 1000;
     SafeRect.Clear();
     pInvokeAliases = 0;

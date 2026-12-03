@@ -226,5 +226,5 @@ void GFxDrawingContext::Display(GFxDisplayContext &context, const Matrix &matrix
 bool GFxDrawingContext::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
     const_cast<GFxDrawingContext *>(this)->AcquirePath(true);
-    return Shapes->PointTestLocal(pt, testShape, pinst);
+    return Shapes->DefPointTestLocal(pt, testShape, pinst);
 }

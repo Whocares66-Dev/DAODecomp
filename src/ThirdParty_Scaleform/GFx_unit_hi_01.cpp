@@ -78,6 +78,10 @@ struct Lexer
     unsigned prevLine, prevColumn;
 
     Token FUN_009A8DB0();
+    __forceinline void ReadNextToken(Token &out)
+    {
+        out = FUN_009A8DB0();
+    }
 };
 
 typedef GTL::garray<GFxTextStyle *> Formats;
@@ -121,7 +125,7 @@ nextSelector:
     state = ReadSelector;
     while (state != Failed)
     {
-        token = lexer.FUN_009A8DB0();
+        lexer.ReadNextToken(token);
         if (token.Type == EndOfInput)
             state = Finished;
 
@@ -134,7 +138,7 @@ nextSelector:
                 if (!partialSelector)
                 {
                     selector = token;
-                    token = lexer.FUN_009A8DB0();
+                    lexer.ReadNextToken(token);
                     if (token.Type == Colon)
                     {
                         selector.Length += token.Length;
@@ -149,11 +153,11 @@ nextSelector:
                 }
                 handler->OnSelector(&selector, formats);
                 if (!haveLookahead)
-                    token = lexer.FUN_009A8DB0();
+                    lexer.ReadNextToken(token);
                 else
                     haveLookahead = false;
                 if (token.Type == Whitespace)
-                    token = lexer.FUN_009A8DB0();
+                    lexer.ReadNextToken(token);
 
                 switch (token.Type)
                 {
@@ -184,9 +188,9 @@ nextSelector:
             {
             case Identifier:
                 property = token;
-                token = lexer.FUN_009A8DB0();
+                lexer.ReadNextToken(token);
                 if (token.Type == Whitespace)
-                    token = lexer.FUN_009A8DB0();
+                    lexer.ReadNextToken(token);
                 state = token.Type == Colon ? ReadValue : Failed;
                 break;
             case Whitespace:
@@ -221,7 +225,7 @@ nextSelector:
                     values.resize(0);
                     readingValue = true;
                     if (token.Type == Whitespace)
-                        token = lexer.FUN_009A8DB0();
+                        lexer.ReadNextToken(token);
                     line = lexer.line;
                     column = lexer.column;
                 }

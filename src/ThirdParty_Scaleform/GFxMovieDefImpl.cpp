@@ -281,7 +281,7 @@ GFxMovieView *GFxMovieDefImpl::CreateInstance(bool initFirstFrame)
     }
     prootMovie->SetLevel(0);
     proot->SetLevelMovie(0, prootMovie);
-    proot->FUN_0094E020();
+    proot->InitExtensions();
     if (initFirstFrame)
         proot->Advance(0.0f, 0);
     return proot;

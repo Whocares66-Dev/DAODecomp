@@ -225,8 +225,8 @@ void GFxLoadProcess::AddImageResource(GFxResourceId rid, GImage *pimage)
         GPtr<GImageInfoBase> pimageInfo;
         GFxImageCreateInfo icreateInfo;
         icreateInfo.SetStates(0, pLoadStates->GetRenderConfig(), pLoadStates->GetLog(),
-                              (GFxJpegSupport *)pLoadStates->unk2C.GetPtr(),
-                              (GFxPngSupport *)pLoadStates->unk34.GetPtr());
+                              (GFxJpegSupport *)pLoadStates->pJpegSupport.GetPtr(),
+                              (GFxPngSupport *)pLoadStates->pPngSupport.GetPtr());
         icreateInfo.ThreadedLoading = pLoadStates->IsThreadedLoading();
         if (pimage)
             icreateInfo.SetImage(pimage);

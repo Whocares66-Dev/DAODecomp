@@ -35,7 +35,7 @@ class GFxConstShapeWithStyles : public GFxConstShapeNoStyles
     void Read(GFxLoadProcess *p, GFxTagType tagType, UInt lenInBytes, bool withStyle); // 0x0094CC10
     // The pre-tessellation worker GFxConstShapeCharacterDef's slot 10 calls
     // (GFxShapeWithStyles' is 0x0094A830).
-    void FUN_0094AA90(Float scale, const GFxRenderConfig &config, Float maxStroke); // 0x0094AA90
+    void PreTessellate(Float scale, const GFxRenderConfig &config, Float maxStroke); // 0x0094AA90
 
   public:
     void *pCachedMeshesS9g;    // +0x34 (the destructor passes its address to

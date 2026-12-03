@@ -743,12 +743,12 @@ template <> void TextStyleParserHandler<char>::FUN_009A9330(Styles &styles, cons
             styles[j]->TextFormat.SetFontSize(value);
 }
 
-bool FUN_009A9B10(GFxTextStyleKey a, GFxTextStyleKey b);
+bool operator==(GFxTextStyleKey a, GFxTextStyleKey b);
 
 // FUNCTION: 0x009A9C50
 bool __fastcall FUN_009A9C50(const GFxTextStyleKey *self, void *, const GFxTextStyleKey &other)
 {
-    return FUN_009A9B10(*self, other);
+    return *self == other;
 }
 
 // FUNCTION: 0x009A9CB0 std::ghashset_entry<std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>,std::ghash_node<GFxTextStyleKey,GFxTextStyle *,GFxTextStyleKey::HashFunctor>::node_hashf>::clear

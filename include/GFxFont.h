@@ -9,7 +9,7 @@ class GFxFont : public GRefCountBase<GFxFont>
 {
   public:
     GFxFont();
-    __forceinline GFxFont(unsigned flags) : unk10(0), unk14(0), unk18(0), unk1C(flags)
+    __forceinline GFxFont(unsigned flags) : unk10(0), unk14(0), unk18(0), Flags(flags)
     {
         SetRefCountMode(1);
     }
@@ -39,5 +39,5 @@ class GFxFont : public GRefCountBase<GFxFont>
     virtual void *GetCharRanges(void *value);
     void FUN_0090F2A0(const char *text);
     float unk10, unk14, unk18;
-    unsigned unk1C;
+    unsigned Flags;
 };

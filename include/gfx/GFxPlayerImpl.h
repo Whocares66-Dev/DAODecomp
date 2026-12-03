@@ -436,7 +436,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
     // Set/Clear/IsNoInvisibleAdvanceFlag; +0x9CC zeroed, read by 0x00956C00.
     bool DirtyFlag;
     bool NoInvisibleAdvanceFlag;
-    bool unk9CC;
+    bool MouseCursorTypeOverridden;
 
     // +0x9D0: the constructor's GFxKeyboardState (0x688 bytes); +0x9D4: its
     // global context (0x29C bytes, made with this).
@@ -830,7 +830,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
 
     // 0x0094E020: CreateInstance calls it once the level-0 sprite is set: hands the global
     // context and a version-8 string context to state 0x1B when one is installed.
-    void FUN_0094E020();
+    void InitExtensions();
 
     // Called by Advance for each mouse after its entity is known: when the topmost
     // entity changed, sets that mouse's cursor to the entity's cursor type.
@@ -1042,7 +1042,7 @@ class GFxMovieRoot : public GFxMovieView, public GFxActionPriority
         int CurFocusIdx;
         GRectF PreviousRect;
         short PreviousKey;
-        UInt8 unk1A;
+        UInt8 ManualFocus;
         bool Initialized;
 
         ProcessFocusKeyInfo() : PreviousKey(0), Initialized(false)

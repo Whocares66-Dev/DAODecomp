@@ -42,7 +42,7 @@ class GFxMouseState
     UInt CurButtonsState;
     UInt PrevButtonsState;
     GPointF LastPosition;
-    UInt unk28;
+    UInt CursorType;
     UInt8 TopmostEntityIsNull : 1;
     UInt8 PrevTopmostEntityIsNull : 1;
     UInt8 MouseInsideEntityLast : 1;
@@ -50,7 +50,7 @@ class GFxMouseState
     UInt8 unk2C_4 : 1;
 
     GFxMouseState();
-    void FUN_009516A0(const GFxInputEventsQueue::Entry *event); // 0x009516A0
+    void UpdateState(const GFxInputEventsQueue::Entry *event); // 0x009516A0
 
     GPtr<GFxASCharacter> GetActiveEntity();
     GPtr<GFxASCharacter> GetTopmostEntity()
@@ -58,7 +58,7 @@ class GFxMouseState
         return TopmostEntity;
     }
     void SetActiveEntity(GFxASCharacter *pent); // 0x00952150
-    bool IsTopmostEntityChanged(); // 0x0094F280
+    bool IsTopmostEntityChanged();              // 0x0094F280
 
     void RememberButtons()
     {

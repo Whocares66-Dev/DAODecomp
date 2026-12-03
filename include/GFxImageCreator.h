@@ -10,7 +10,6 @@ class GFxJpegSupport;
 class GFxPNGSupport;
 class GImage;
 
-
 struct Image;
 
 struct ImageRequest;
@@ -43,7 +42,7 @@ namespace GUI
 {
 struct ImageCreateInfo
 {
-    int type, mode, unk8;
+    int type, mode, fileInfo;
     union {
         ImageData *data;
         GImage *image;
@@ -69,6 +68,7 @@ class GFxImageCreator : public GFxState
     }
     virtual void *CreateImage(GUI::ImageCreateInfo &ci); // new slot 1, matched, 0x0090C8B0
     // Decodes the image file of a given format (mode 3 loads a TGA as an alpha-only image).
-    static GImage *LoadBuiltinImage(GFile *file, int type, int mode, GFxLog *log, GFxJpegSupport *jpeg, GFxPNGSupport *png);
+    static GImage *LoadBuiltinImage(GFile *file, int type, int mode, GFxLog *log, GFxJpegSupport *jpeg,
+                                    GFxPNGSupport *png);
     bool KeepImageBindData;
 };

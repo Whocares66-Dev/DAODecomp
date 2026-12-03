@@ -252,7 +252,7 @@ void GASSelectionCtorFunction::MoveFocus(const GASFnCall &call)
     GFxMovieRoot::ProcessFocusKeyInfo info;
     root->InitFocusKeyInfo(&info);
     info.CurFocused = start;
-    info.unk1A = 1;
+    info.ManualFocus = 1;
     root->ProcessFocusKey(code, GFxEvent::KeyDown, keys, &info);
     root->FinalizeProcessFocusKey(&info);
     call.Result->SetAsCharacter(info.CurFocused);

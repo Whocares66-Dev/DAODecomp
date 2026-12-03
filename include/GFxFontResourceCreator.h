@@ -4,6 +4,7 @@
 #pragma intrinsic(_ReadWriteBarrier)
 #include "GRefCountBaseImpl.h"
 #include "GFxResource.h"
+#include "gfx/GFxResourceHandle.h"
 class Font;
 class GFxFontResource : public GFxResource
 {
@@ -45,16 +46,6 @@ struct ResEntry
     int value;
 };
 
-class FUN_0091D7F0_Object
-{
-  public:
-    volatile unsigned count;
-    ResEntry *entries;
-    char pad8[0x14];
-    volatile bool active;
-    void FUN_0091D7F0(ResEntry *, unsigned);
-};
-
 struct Node
 {
     int unk0;
@@ -80,7 +71,7 @@ struct Container
     char pad0[0x10];
     Link *link;
     char pad14[8];
-    FUN_0091D7F0_Object table;
+    GFxResourceBinding table;
 };
 
 struct Item

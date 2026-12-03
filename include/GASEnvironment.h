@@ -11,7 +11,7 @@ struct Value
 {
     unsigned char type;
     char pad[15];
-    void FUN_00983360();
+    void DropRefs();
 };
 struct Values
 {
@@ -25,7 +25,7 @@ struct Values
         {
             --p;
             if (p->type >= 5)
-                p->FUN_00983360();
+                p->DropRefs();
         } while (--i >= 0);
     }
 };
@@ -35,7 +35,7 @@ struct SingleValue
     __forceinline ~SingleValue() throw()
     {
         if (value.type >= 5)
-            value.FUN_00983360();
+            value.DropRefs();
     }
 };
 struct GFxArrayData
@@ -87,11 +87,11 @@ struct State
         FUN_0096BCD0();
     }
 };
-struct FUN_00936CD0_Class
+struct CallStackStorage
 {
     int pad[8];
     void FUN_0096BC60();
-    __forceinline ~FUN_00936CD0_Class() throw()
+    __forceinline ~CallStackStorage() throw()
     {
         FUN_0096BC60();
     }
@@ -112,7 +112,7 @@ struct Array
 class GASEnvironment : public GFxLogBase<GASEnvironment>, public GNewOverrideBase
 {
   public:
-    FUN_00936CD0_Class stack;
+    CallStackStorage stack;
     Values values;
     GFxArrayData array;
     void *unk74;

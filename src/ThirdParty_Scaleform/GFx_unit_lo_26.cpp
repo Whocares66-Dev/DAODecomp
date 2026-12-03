@@ -13,8 +13,8 @@ void FUN_009461D0();
 // Processes mesh entries and appends a transformed result when needed.
 // From src/ThirdParty_Scaleform/0x009489C0_FUN_009489C0.cpp
 // FUNCTION: 0x009489C0
-void GFxShapeBase::FUN_009489C0(GFxMeshSet *mesh, GCompoundShape *cs, GFxDisplayContext &context,
-                                GFxScale9GridInfo *s9g)
+void GFxShapeBase::TessellateImpl(GFxMeshSet *mesh, GCompoundShape *cs, GFxDisplayContext &context,
+                                  GFxScale9GridInfo *s9g)
 {
     GPointF pt;
     GRectF bounds;

@@ -17,22 +17,13 @@
 #include <string.h>
 #include <new>
 
-extern bool __fastcall FUN_0094ACA0(const GFxConstShapeNoStyles *self, void *, GFxSwfPathData::PathsIterator &it,
-                                    const GFxScale9GridInfo *s9g, Float x, Float y);
 extern bool __fastcall FUN_0094B2E0(const GFxShapeBase *self, void *, GFxPathData::PathsIterator &it,
                                     const GFxScale9GridInfo *s9g, Float x, Float y);
-extern void __fastcall FUN_00945E10(GFxPathData::PathsIterator *it, void *, const GFxShapeBase *shape);
-extern void __fastcall FUN_00945E70(GFxPathData::PathsIterator *it);
-extern void __fastcall FUN_00946CF0(GFxPathData::PathsIterator *it);
 extern bool __fastcall FUN_0097B2A0(const GFxCharacter *ch, void *, Float x, Float y);
 
 typedef bool(__thiscall *CheckPointTestCacheFn)(const GFxCharacter *, Float, Float);
-typedef bool(__thiscall *PointInShapeSwfFn)(const GFxConstShapeNoStyles *, GFxSwfPathData::PathsIterator &,
-                                            const GFxScale9GridInfo *, Float, Float);
 typedef bool(__thiscall *PointInShapePathDataFn)(const GFxShapeBase *, GFxPathData::PathsIterator &,
                                                  const GFxScale9GridInfo *, Float, Float);
-typedef void(__thiscall *InitPathIterFn)(GFxPathData::PathsIterator *, const GFxShapeBase *);
-typedef void(__thiscall *PathsIterVoidFn)(GFxPathData::PathsIterator *);
 
 // FUNCTION: 0x00931890
 UInt32 GAS_GetRandomNumber(GFxMovieRoot *proot)
@@ -76,7 +67,7 @@ UInt32 GAS_GetRandomNumber(GFxMovieRoot *proot)
 }
 
 // FUNCTION: 0x00947B00
-bool GFxConstShapeNoStyles::FUN_00947B00(const GFxShapeBase *other) const
+bool GFxConstShapeNoStyles::IsEqualGeometryImpl(const GFxShapeBase *other) const
 {
     struct EdgeIterView
     {
@@ -208,7 +199,7 @@ static __forceinline void BoundPath(GRectF *bounds, GFxSwfPathData::PathsIterato
 }
 
 // FUNCTION: 0x00948F80
-void GFxConstShapeNoStyles::FUN_00948F80(GRectF *out) const
+void GFxConstShapeNoStyles::ComputeBoundImpl(GRectF *out) const
 {
     out->Left = 10000000000.0f;
     out->Top = 10000000000.0f;
@@ -263,7 +254,7 @@ void GFxShapeNoStyles::FUN_0094A640(GFxMeshSet *mesh, Float tolerance, GFxDispla
     {
         if (reader.IsNewShape())
         {
-            const_cast<GFxShapeNoStyles *>(this)->FUN_009489C0(mesh, &cs, ctx, s9g);
+            const_cast<GFxShapeNoStyles *>(this)->TessellateImpl(mesh, &cs, ctx, s9g);
             cs.RemoveAll();
             if (reader.CurIndex >= end)
                 break;
@@ -280,7 +271,7 @@ void GFxShapeNoStyles::FUN_0094A640(GFxMeshSet *mesh, Float tolerance, GFxDispla
         }
         end = reader.Count;
     }
-    const_cast<GFxShapeNoStyles *>(this)->FUN_009489C0(mesh, &cs, ctx, s9g);
+    const_cast<GFxShapeNoStyles *>(this)->TessellateImpl(mesh, &cs, ctx, s9g);
     if (s9g && s9g->ImgAdjustments.size())
     {
         s9g->ComputeImgAdjustMatrices();
@@ -289,7 +280,7 @@ void GFxShapeNoStyles::FUN_0094A640(GFxMeshSet *mesh, Float tolerance, GFxDispla
 }
 
 // FUNCTION: 0x0094A7D0
-void GFxShapeNoStyles::FUN_0094A7D0(GCompoundShape *cs, Float tolerance) const
+void GFxShapeNoStyles::MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const
 {
     cs->RemoveAll();
     cs->SetCurveTolerance(tolerance);
@@ -300,7 +291,7 @@ void GFxShapeNoStyles::FUN_0094A7D0(GCompoundShape *cs, Float tolerance) const
 }
 
 // FUNCTION: 0x0094A830
-void GFxShapeWithStyles::FUN_0094A830(Float scale, const GFxRenderConfig &config, Float maxStroke)
+void GFxShapeWithStyles::PreTessellate(Float scale, const GFxRenderConfig &config, Float maxStroke)
 {
     bool useEdgeAA;
     UInt key;
@@ -333,25 +324,12 @@ void GFxShapeWithStyles::FUN_0094A830(Float scale, const GFxRenderConfig &config
     if (Flags2C & Flags_ValidBounds)
         mesh->SetShapeBounds(Bound, maxStroke);
 
-    struct IterBuf
-    {
-        const GFxShapeNoStyles *pShapeDef;
-        const UByte *CurPathsPtr;
-        const UByte *pPaths;
-        UInt PathsCount;
-        UInt ShapesCount;
-        UInt16 PageOffset;
-        UInt CurIndex;
-        UInt Count;
-        Float Sfactor;
-    } iterStorage;
-    GFxPathData::PathsIterator &reader = *reinterpret_cast<GFxPathData::PathsIterator *>(&iterStorage);
-    reinterpret_cast<InitPathIterFn>(FUN_00945E10)(&reader, this);
+    GFxPathData::PathsIterator reader(this);
 
     locals.fillStylesNum = 0;
     const GFxFillStyle *pfillStyles = vf10_00944580(&locals.fillStylesNum);
-    UInt end = iterStorage.Count;
-    while (iterStorage.CurIndex < end)
+    UInt end = reader.Count;
+    while (reader.CurIndex < end)
     {
         if (reader.IsNewShape())
         {
@@ -359,20 +337,20 @@ void GFxShapeWithStyles::FUN_0094A830(Float scale, const GFxRenderConfig &config
             cs.RemoveShortSegments(locals.temp);
             mesh->AddTessellatedShape(cs, pfillStyles, locals.fillStylesNum, NULL, config);
             cs.RemoveAll();
-            if (iterStorage.CurIndex >= end)
+            if (reader.CurIndex >= end)
                 break;
             if (reader.IsNewShape())
-                ++iterStorage.CurPathsPtr;
+                ++reader.CurPathsPtr;
             else
-                reinterpret_cast<PathsIterVoidFn>(FUN_00946CF0)(&reader);
-            ++iterStorage.CurIndex;
-            reinterpret_cast<PathsIterVoidFn>(FUN_00945E70)(&reader);
+                reader.SkipComplex();
+            ++reader.CurIndex;
+            reader.CheckPage();
         }
         else
         {
             reader.AddForTessellation(&cs);
         }
-        end = iterStorage.Count;
+        end = reader.Count;
     }
     locals.temp = (Float)(locals.tolerance * 0.25);
     cs.RemoveShortSegments(locals.temp);
@@ -381,7 +359,7 @@ void GFxShapeWithStyles::FUN_0094A830(Float scale, const GFxRenderConfig &config
 }
 
 // FUNCTION: 0x0094C540
-bool GFxConstShapeNoStyles::FUN_0094C540(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
+bool GFxConstShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
     struct CharAccess : public GFxCharacter
     {
@@ -426,7 +404,7 @@ bool GFxConstShapeNoStyles::FUN_0094C540(const GPointF &pt, bool testShape, cons
     if (pinst && !s9g && reinterpret_cast<CheckPointTestCacheFn>(FUN_0097B2A0)(pinst, pt.x, pt.y))
         return static_cast<const CharAccess *>(pinst)->GetCachedHit();
     GFxSwfPathData::PathsIterator it(this);
-    bool result = reinterpret_cast<PointInShapeSwfFn>(FUN_0094ACA0)(this, it, s9g, pt.x, pt.y);
+    bool result = PointTestLocalImpl(it, s9g, pt.x, pt.y);
     if (pinst)
         const_cast<CharAccess *>(static_cast<const CharAccess *>(pinst))->SaveCache(pt.x, pt.y, result);
     if (s9g)
@@ -435,7 +413,7 @@ bool GFxConstShapeNoStyles::FUN_0094C540(const GPointF &pt, bool testShape, cons
 }
 
 // FUNCTION: 0x0094C720
-bool GFxShapeNoStyles::FUN_0094C720(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
+bool GFxShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
     struct CharAccess : public GFxCharacter
     {

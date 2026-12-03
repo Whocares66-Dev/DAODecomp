@@ -1502,7 +1502,7 @@ void GFxSprite::SetStateChangeFlags(UInt8 flags)
 }
 
 // FUNCTION: 0x00966BF0
-GFxSprite *GFxSprite::FUN_00966BF0()
+GFxSprite *GFxSprite::GetHitArea()
 {
     if (pHitArea)
     {
@@ -3118,7 +3118,7 @@ template GASPagedStack<GPtr<GASFunctionObject> >::~GASPagedStack();
 // FUNCTION: 0x0096B610
 GFxASCharacter *GFxSprite::GetTopMostMouseEntity(const GPointF &point, bool testAll, const GFxASCharacter *ignore)
 {
-    if (IsHitTestDisableFlagSet() || (!GetVisible() && !unk1C0) || IsUsedAsMask())
+    if (IsHitTestDisableFlagSet() || (!GetVisible() && !pHitAreaHolder) || IsUsedAsMask())
         return NULL;
     if (ignore == this)
         return NULL;
@@ -3126,7 +3126,7 @@ GFxASCharacter *GFxSprite::GetTopMostMouseEntity(const GPointF &point, bool test
     GRenderer::Matrix local = GetMatrix();
     GPointF localPoint = local.TransformByInverse(point);
 
-    GFxSprite *holder = FUN_00966BF0();
+    GFxSprite *holder = GetHitArea();
     if (holder)
     {
         GFxASCharacter *parent = holder;
@@ -3165,7 +3165,7 @@ GFxASCharacter *GFxSprite::GetTopMostMouseEntity(const GPointF &point, bool test
         if (found && testAll)
             return found;
 
-        if (!ActsAsButton() && (!unk1C0 || !unk1C0->ActsAsButton()))
+        if (!ActsAsButton() && (!pHitAreaHolder || !pHitAreaHolder->ActsAsButton()))
         {
             if (found && found != this)
             {
@@ -3177,7 +3177,7 @@ GFxASCharacter *GFxSprite::GetTopMostMouseEntity(const GPointF &point, bool test
         }
         else if (found)
         {
-            return unk1C0 ? unk1C0 : this;
+            return pHitAreaHolder ? pHitAreaHolder : this;
         }
     }
 
@@ -3290,7 +3290,7 @@ void GFxSprite::OnEventLoad()
     const UPInt count = pRoot->SpritesWithHitArea.size();
     for (UPInt i = 0; i < count; ++i)
     {
-        if (this == pRoot->SpritesWithHitArea[i]->FUN_00966BF0())
+        if (this == pRoot->SpritesWithHitArea[i]->GetHitArea())
             pRoot->SpritesWithHitArea[i]->SetHitArea(this);
     }
 }
@@ -3299,7 +3299,7 @@ void GFxSprite::OnEventLoad()
 GFxSprite::GFxSprite(GFxTimelineDef *defArg, GFxMovieDefImpl *defImplArg, GFxMovieRoot *prArg,
                      GFxASCharacter *parentArg, GFxResourceId idArg, bool loadedSeparatelyArg)
     : GFxASCharacter(defImplArg, parentArg, idArg), pDef(defArg), pRoot(prArg), pScale9Grid(0),
-      PlayStatePriv(GFxMovie::Playing), CurrentFrame(0), Level(-1), pRootNode(0), pHitArea(0), unk1C0(0),
+      PlayStatePriv(GFxMovie::Playing), CurrentFrame(0), Level(-1), pRootNode(0), pHitArea(0), pHitAreaHolder(0),
       pUserDataHolder(0), Flags(0), MouseStatePriv(UP)
 {
     pMaskCharacter = NULL;

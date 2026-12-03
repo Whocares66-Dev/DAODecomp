@@ -5,7 +5,7 @@
 
 // From src/ThirdParty_Scaleform/0x0094A5E0_FUN_0094A5E0.cpp
 // FUNCTION: 0x0094A5E0
-void GFxConstShapeNoStyles::FUN_0094A5E0(GCompoundShape *cs, Float tolerance) const
+void GFxConstShapeNoStyles::MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const
 {
     cs->RemoveAll();
     cs->SetCurveTolerance(tolerance);

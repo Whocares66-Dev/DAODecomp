@@ -7,7 +7,7 @@
 // Builds and stores a pre-tessellated mesh set from a shape and render config.
 // From src/ThirdParty_Scaleform/0x0094AA90_FUN_0094AA90.cpp
 // FUNCTION: 0x0094AA90
-void GFxConstShapeWithStyles::FUN_0094AA90(Float scale, const GFxRenderConfig &config, Float maxStroke)
+void GFxConstShapeWithStyles::PreTessellate(Float scale, const GFxRenderConfig &config, Float maxStroke)
 {
     bool edgeAA;
     UInt key;

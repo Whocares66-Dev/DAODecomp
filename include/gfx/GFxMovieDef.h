@@ -593,9 +593,9 @@ class GFxLoadStates : public GRefCountBase<GFxLoadStates>
     GPtr<GFxFontCacheManager> pFontCacheManager;
 
     GPtr<GFxRenderConfig> pRenderConfig;
-    GPtr<GRefCountBaseImpl> unk2C;
+    GPtr<GRefCountBaseImpl> pJpegSupport;
     GPtr<GFxZlibSupport> pZlibSupport;
-    GPtr<GRefCountBaseImpl> unk34;
+    GPtr<GRefCountBaseImpl> pPngSupport;
 
     GPtr<GFxResourceWeakLib> pWeakResourceLib;
 

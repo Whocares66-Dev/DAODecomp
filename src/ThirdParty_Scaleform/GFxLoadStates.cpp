@@ -30,9 +30,9 @@ GFxLoadStates::GFxLoadStates(GFxLoaderImpl *ploader, GFxSharedState *pstates, GF
     pFontCacheManager = pstates->GetFontCacheManager();
     pTaskManager = pstates->GetTaskManager();
     pRenderConfig = pstates->GetRenderConfig();
-    unk2C = GPtr<GRefCountBaseImpl>(*pstates->GetStateAddRef(GFxState::State_JpegSupport));
+    pJpegSupport = GPtr<GRefCountBaseImpl>(*pstates->GetStateAddRef(GFxState::State_JpegSupport));
     pZlibSupport = GPtr<GFxZlibSupport>(*(GFxZlibSupport *)pstates->GetStateAddRef(GFxState::State_ZlibSupport));
-    unk34 = GPtr<GRefCountBaseImpl>(*pstates->GetStateAddRef((GFxState::StateType)0x1F));
+    pPngSupport = GPtr<GRefCountBaseImpl>(*pstates->GetStateAddRef((GFxState::StateType)0x1F));
 }
 
 // FUNCTION: 0x0091F500
@@ -55,9 +55,9 @@ GFxLoadStates *GFxLoadStates::CloneForImport() const
         pnewStates->pFontCacheManager = pFontCacheManager;
         pnewStates->pParseControl = pParseControl;
         pnewStates->pWeakResourceLib = pWeakResourceLib;
-        pnewStates->unk2C = unk2C;
+        pnewStates->pJpegSupport = pJpegSupport;
         pnewStates->pZlibSupport = pZlibSupport;
-        pnewStates->unk34 = unk34;
+        pnewStates->pPngSupport = pPngSupport;
         pnewStates->pRenderConfig = pRenderConfig;
     }
     return pnewStates;

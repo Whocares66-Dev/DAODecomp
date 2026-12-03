@@ -46,20 +46,7 @@ bool GFxFontResourceCreator::CreateResource(DataHandle fontData, GFxResourceBind
                 {
                     if (!FUN_0090F000(font->f38(), name))
                     {
-                        FUN_0091D7F0_Object *table = &item->container->table;
-                        unsigned index = node->index;
-                        if (table->active && index < table->count)
-                        {
-                            ResEntry *entry = &table->entries[index];
-                            if (entry->resource)
-                                ((GFxResource *)entry->resource)->AddRef();
-                            if (out->resource)
-                                out->resource->Release();
-                            out->resource = entry->resource;
-                            out->value = entry->value;
-                        }
-                        else
-                            table->FUN_0091D7F0(out, index);
+                        item->container->table.GetResourceData(resourceData, node->index);
                         return true;
                     }
                 }

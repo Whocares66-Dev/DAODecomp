@@ -10,7 +10,7 @@ struct Ops
 struct Ref
 {
     int unk0, unk4;
-    Ops *unk8;
+    Ops *ops;
 };
 template <class T> struct RefPtr
 {
@@ -18,7 +18,7 @@ template <class T> struct RefPtr
     ~RefPtr() throw()
     {
         if (p)
-            ((Ref *)p)->unk8->Release(p, 0);
+            ((Ref *)p)->ops->Release(p, 0);
     }
     operator T *() const
     {

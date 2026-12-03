@@ -7,12 +7,6 @@ struct GFxGradientImageResourceKeyPair
     GFxGradientImageResourceKey *key;
     int value;
 };
-class GFxGradientImageResourceValue
-{
-  public:
-    bool FUN_009CECB0(int value);
-    unsigned FUN_009CE260();
-};
 class GFxGradientImageResourceKey : public GFxResourceKey::KeyInterface
 {
   public:

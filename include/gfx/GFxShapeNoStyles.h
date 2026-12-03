@@ -15,8 +15,8 @@ class GFxShapeNoStyles : public GFxShapeBase
     explicit GFxShapeNoStyles(UInt pageSize); // 0x0094C380
     // slot 0 (the scalar deleting destructor 0x0094C3C0) is the implicit destructor.
 
-    virtual bool PointTestLocal(const GPointF &pt, bool testShape,
-                                const GFxCharacter *pinst) const; // slot 3, 0x0094CA90 (forwards to 0x0094C720)
+    virtual bool DefPointTestLocal(const GPointF &pt, bool testShape,
+                                   const GFxCharacter *pinst) const; // slot 3, 0x0094CA90 (forwards to 0x0094C720)
     virtual void vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx,
                       GFxScale9GridInfo *s9g) const; // 0x0094C3F0
     virtual void ComputeBound(GRectF *out) const;    // 0x00948C90 -> 0x009482B0
@@ -36,16 +36,16 @@ class GFxShapeNoStyles : public GFxShapeBase
             p->Pack(&PathAllocator, &Paths);
     }
     // Packs an empty path with the new-shape flag set (out of line in the exe).
-    void StartNewShape();                               // 0x009DBC30
-    UInt32 ComputeGeometryHash() const;                 // 0x00947E20
-    bool FUN_00947F50(const GFxShapeBase &other) const; // 0x00947F50
-    void FUN_009482B0(GRectF *out) const;               // 0x009482B0
+    void StartNewShape();                                     // 0x009DBC30
+    UInt32 ComputeGeometryHash() const;                       // 0x00947E20
+    bool GetBoundsAndCounts(const GFxShapeBase &other) const; // 0x00947F50
+    void ComputeBoundImpl(GRectF *out) const;                 // 0x009482B0
     // Workers slots 4 and 6 forward to (the library leaves them unnamed).
     void FUN_0094A640(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g,
-                      Float margin) const;                        // 0x0094A640
-    void FUN_0094A7D0(GCompoundShape *cs, Float tolerance) const; // 0x0094A7D0
-    bool FUN_0094C720(const GPointF &pt, bool testShape,
-                      const GFxCharacter *pinst) const; // 0x0094C720
+                      Float margin) const;                                 // 0x0094A640
+    void MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const; // 0x0094A7D0
+    bool PointTestLocal(const GPointF &pt, bool testShape,
+                        const GFxCharacter *pinst) const; // 0x0094C720
 
   protected:
     GFxPathAllocator PathAllocator; // +0x30 (0xC): ctor 0x0094C380 calls

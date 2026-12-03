@@ -243,6 +243,7 @@ class GFxPathData
         friend class GFxShapeCharacterDef;
         friend class GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData>;
         friend class GFxShapeNoStyles;
+        friend class GFxShapeWithStyles;
 
         const GFxShapeNoStyles *pShapeDef;
         const UByte *CurPathsPtr;

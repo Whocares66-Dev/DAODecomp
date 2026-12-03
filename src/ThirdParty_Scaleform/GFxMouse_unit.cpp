@@ -251,7 +251,7 @@ bool GASMouseCtorFunction::SetMember(GASEnvironment *penv, const GASString &name
     if (name == penv->GetBuiltin(GASBuiltin_setCursorType) && penv->CheckExtensions())
     {
         SetCursorTypeFunc = val.ToFunction(penv);
-        penv->GetMovieRoot()->unk9CC = HasOverriddenSetCursorType();
+        penv->GetMovieRoot()->MouseCursorTypeOverridden = HasOverriddenSetCursorType();
     }
     return GASObject::SetMember(penv, name, val, flags);
 }

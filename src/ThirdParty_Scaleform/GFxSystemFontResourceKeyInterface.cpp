@@ -1,4 +1,4 @@
-#include "GFxSystemFontResourceKeyInterface.h"
+#include "gfx/GFxSystemFontResourceKey.h"
 
 unsigned __stdcall FUN_0090F100(unsigned a, unsigned b, unsigned c);
 
@@ -19,9 +19,9 @@ size_t GFxSystemFontResourceKeyInterface::GetHashCode(GFxResourceKey::KeyHandle 
 // FUNCTION: 0x0095EBB0
 bool GFxSystemFontResourceKeyInterface::KeyEquals(GFxResourceKey::KeyHandle hdata, const GFxResourceKey &other)
 {
-    WrappedResourceKey *param1 = (WrappedResourceKey *)hdata;
+    GFxSystemFontResourceKey *param1 = (GFxSystemFontResourceKey *)hdata;
     if (this != other.GetKeyInterface())
         return false;
-    return param1->FUN_0095EAF0((int)other.GetKeyData());
+    return *param1 == *(GFxSystemFontResourceKey *)other.GetKeyData();
 }
 GFxSystemFontResourceKeyInterface g_GFxSystemFontResourceKeyInterface;

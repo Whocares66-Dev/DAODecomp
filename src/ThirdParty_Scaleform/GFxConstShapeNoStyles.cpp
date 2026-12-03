@@ -149,7 +149,7 @@ bool GFxConstShapeNoStyles::vf08(const GFxShapeBase &other) const
             return 0;
         return 1;
     }
-    return FUN_00947B00(&other);
+    return IsEqualGeometryImpl(&other);
 }
 
 // FUNCTION: 0x0094C300
@@ -162,7 +162,7 @@ void GFxConstShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayCo
 // FUNCTION: 0x0094C330
 void GFxConstShapeNoStyles::MakeCompoundShape(GCompoundShape *cs, Float tolerance) const
 {
-    FUN_0094A5E0(cs, tolerance);
+    MakeCompoundShapeImpl(cs, tolerance);
 }
 
 // The exe shares these two with other identical functions (0x004431A0, 0x004137B0).
@@ -266,7 +266,7 @@ static int GFx_ReadLineStyles(GTL::garray<GFxLineStyle> *stylesArg, GFxLoadProce
 // FUNCTION: 0x00949730
 void GFxConstShapeNoStyles::ComputeBound(GRectF *out) const
 {
-    FUN_00948F80(out);
+    ComputeBoundImpl(out);
 }
 
 static int GFx_ReadFillStyles(GTL::garray<GFxFillStyle> *stylesArg, GFxLoadProcess *pArg, GFxTagType tagTypeArg)
@@ -732,8 +732,8 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg, UI
 }
 
 // FUNCTION: 0x0094ACA0
-bool GFxConstShapeNoStyles::PointInShape(GFxSwfPathData::PathsIterator &it, const GFxScale9GridInfo *s9g, Float x,
-                                         Float y) const
+bool GFxConstShapeNoStyles::PointTestLocalImpl(GFxSwfPathData::PathsIterator &it, const GFxScale9GridInfo *s9g, Float x,
+                                               Float y) const
 {
     UInt lineStylesNum = 0;
     const GFxLineStyle *plineStyles = vf11_00944580(&lineStylesNum);
@@ -863,17 +863,17 @@ void GFxConstShapeNoStyles::Read(GFxLoadProcess *load, GFxTagType tag, UInt size
 }
 
 // FUNCTION: 0x0094CA80
-bool GFxConstShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
+bool GFxConstShapeNoStyles::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
-    return FUN_0094C540(pt, testShape, pinst);
+    return PointTestLocal(pt, testShape, pinst);
 }
 
 // Virtual slot 3 thunk of GFxShapeNoStyles forwarding to
-// GFxShapeNoStyles::FUN_0094C720 (0x0094C720).
+// GFxShapeNoStyles::DefPointTestLocal (0x0094C720).
 // FUNCTION: 0x0094CA90
-bool GFxShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
+bool GFxShapeNoStyles::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
 {
-    return FUN_0094C720(pt, testShape, pinst);
+    return PointTestLocal(pt, testShape, pinst);
 }
 
 GFxConstShapeNoStyles::~GFxConstShapeNoStyles()

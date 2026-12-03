@@ -1,5 +1,6 @@
 #include "GFxGradientImageResourceKey.h"
 #include "gfx/GRefCount.h"
+#include "gfx/GFxStyles.h"
 
 // From src/ThirdParty_Scaleform/0x009CED40_FUN_009CED40.cpp
 // FUNCTION: 0x009CED40
@@ -23,7 +24,7 @@ void GFxGradientImageResourceKey::Release(GFxResourceKey::KeyHandle hdata)
 // FUNCTION: 0x009CED50
 size_t GFxGradientImageResourceKey::GetHashCode(GFxResourceKey::KeyHandle hdata) const
 {
-    return ((GFxGradientImageResourceValue *)hdata)->FUN_009CE260();
+    return ((GFxGradientData *)hdata)->GetHashCode();
 }
 
 // From src/ThirdParty_Scaleform/0x009CED60_FUN_009CED60.cpp
@@ -32,7 +33,7 @@ bool GFxGradientImageResourceKey::KeyEquals(GFxResourceKey::KeyHandle hdata, con
 {
     if (this != other.GetKeyInterface())
         return false;
-    return ((GFxGradientImageResourceValue *)hdata)->FUN_009CECB0((int)other.GetKeyData());
+    return *((GFxGradientData *)hdata) == *((GFxGradientData *)other.GetKeyData());
 }
 
 // The gradient key interface object (0x00C1B7B0). Its class has the implicit

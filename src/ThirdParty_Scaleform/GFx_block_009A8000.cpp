@@ -4,31 +4,31 @@
 #include "gfx/Text/GFxStyleSheet.h"
 #include "CSSHandler.h" // verified class header (tools/adopt.py)
 
-__forceinline unsigned int ReadCharacter(const unsigned short *p)
+__forceinline unsigned int ReadCharacter(const wchar_t *p)
 {
     return *p;
 }
-struct Token
+typedef GFxCSSValue<wchar_t> Token;
+static __forceinline Token MakeToken(int t, const wchar_t *p = 0, unsigned n = 0)
 {
-    int type;
-    const unsigned short *start;
-    unsigned length;
-    Token(int t, const unsigned short *p = 0, unsigned n = 0) : start(p), length(n), type(t)
-    {
-    }
-};
+    Token tok;
+    tok.Type = t;
+    tok.pData = p;
+    tok.Length = n;
+    return tok;
+}
 struct Lexer
 {
-    unsigned short *begin, *end;
+    wchar_t *begin, *end;
     Token current;
     unsigned line, column, unk1C, unk20;
-    __forceinline const unsigned short *Advance()
+    __forceinline const wchar_t *Advance()
     {
-        begin += current.length;
+        begin += current.Length;
         line += unk1C;
         column += unk20;
-        current.start = begin;
-        current.length = 1;
+        current.pData = begin;
+        current.Length = 1;
         unk1C = 0;
         unk20 = 0;
         return begin;
@@ -66,21 +66,21 @@ struct StyleParser
     StyleParser() : unk0(11), unk4(0), unk8(0), unkC(11), unk10(0), unk14(0), f0(false), f1(false)
     {
     }
-    bool FUN_009AAFA0(int a, int b, CSSHandler<char> *h, GArrayDataBase<GFxTextFormat *> *arr) throw();
+    bool Parse(int a, int b, CSSHandler<char> *h, GArrayDataBase<GFxTextFormat *> *arr) throw();
 };
 
 // From src/ThirdParty_Scaleform/0x009A8DB0_FUN_009A8DB0.cpp
 // FUNCTION: 0x009A8DB0
 Token Lexer::FUN_009A8DB0()
 {
-    if (current.type == 10)
+    if (current.Type == 10)
     {
-        return Token(10);
+        return MakeToken(10);
     }
-    const unsigned short *p = Advance();
+    const wchar_t *p = Advance();
     if (p == end)
     {
-        current = Token(10);
+        current = MakeToken(10);
     }
     else if (iswspace(ReadCharacter(p)))
     {
@@ -95,9 +95,9 @@ Token Lexer::FUN_009A8DB0()
             ++p;
             if (p == end || !iswspace(ReadCharacter(p)))
                 break;
-            ++current.length;
+            ++current.Length;
         } while (true);
-        current.type = 2;
+        current.Type = 2;
     }
     else if (iswalpha(ReadCharacter(p)) || *p == '_' || *p == '.')
     {
@@ -105,11 +105,11 @@ Token Lexer::FUN_009A8DB0()
         ++p;
         while (p != end && (iswalnum(ReadCharacter(p)) || *p == '-' || *p == '_'))
         {
-            ++current.length;
+            ++current.Length;
             ++unk20;
             ++p;
         }
-        current.type = 0;
+        current.Type = 0;
     }
     else if (*p == '"')
     {
@@ -120,13 +120,13 @@ Token Lexer::FUN_009A8DB0()
             {
                 if (*p == '"')
                     break;
-                ++current.length;
+                ++current.Length;
                 ++(volatile unsigned &)unk20;
                 ++p;
             } while (p != end);
         ++unk20;
-        ++current.length;
-        current.type = 1;
+        ++current.Length;
+        current.Type = 1;
     }
     else if (iswdigit(ReadCharacter(p)))
     {
@@ -134,19 +134,19 @@ Token Lexer::FUN_009A8DB0()
         ++p;
         while (p != end && (iswdigit(ReadCharacter(p)) || *p == '.'))
         {
-            ++current.length;
+            ++current.Length;
             ++unk20;
             ++p;
         }
-        current.type = 3;
+        current.Type = 3;
         if (*p == '.')
         {
-            ++current.length;
+            ++current.Length;
             unk20 += 2;
             p += 2;
             while (p != end && iswdigit(ReadCharacter(p)))
             {
-                ++current.length;
+                ++current.Length;
                 ++unk20;
                 ++p;
             }
@@ -158,11 +158,11 @@ Token Lexer::FUN_009A8DB0()
         ++p;
         while (p != end && iswxdigit(ReadCharacter(p)))
         {
-            ++current.length;
+            ++current.Length;
             ++unk20;
             ++p;
         }
-        current.type = 4;
+        current.Type = 4;
     }
     else
     {
@@ -170,27 +170,27 @@ Token Lexer::FUN_009A8DB0()
         {
         case ',':
             ++unk20;
-            current.type = 5;
+            current.Type = 5;
             break;
         case ';':
             ++unk20;
-            current.type = 8;
+            current.Type = 8;
             break;
         case ':':
             ++unk20;
-            current.type = 9;
+            current.Type = 9;
             break;
         case '{':
             ++unk20;
-            current.type = 6;
+            current.Type = 6;
             break;
         case '}':
             ++unk20;
-            current.type = 7;
+            current.Type = 7;
             break;
         default:
             ++unk20;
-            current.type = 11;
+            current.Type = 11;
         }
     }
     return current;
@@ -206,6 +206,6 @@ template <> bool GFxTextStyleManager::ParseCSSImpl<char>(const char *buffer, UPI
     arr.Size = 0;
     arr.Capacity = 0;
     TextStyleParserHandler<char> handler(this);
-    bool r = p.FUN_009AAFA0((int)buffer, (int)len, &handler, &arr);
+    bool r = p.Parse((int)buffer, (int)len, &handler, &arr);
     return r;
 }

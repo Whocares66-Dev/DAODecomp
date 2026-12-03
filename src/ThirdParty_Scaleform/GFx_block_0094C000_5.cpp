@@ -15,7 +15,7 @@ struct GFxSharedStateBagView
 
 // From src/ThirdParty_Scaleform/0x0094E020_FUN_0094E020.cpp
 // FUNCTION: 0x0094E020
-void GFxMovieRoot::FUN_0094E020()
+void GFxMovieRoot::InitExtensions()
 {
     GASStringContext sc;
     sc.pContext = pGlobalContext;

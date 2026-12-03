@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GUnopenedFile.h"
+#include "gfx/GFILEFile.h"
 #include "../../include/GSysFile.h"
 
 #include <sys/types.h>
@@ -7,7 +8,7 @@
 
 // The file a GSysFile delegates to until Open succeeds.
 
-GFile *FUN_0041CA90(const char *, int, int);
+GFILEFile *FUN_0041CA90(const char *, int, int);
 
 // FUNCTION: 0x0041B920
 bool GSysFile::IsValid()

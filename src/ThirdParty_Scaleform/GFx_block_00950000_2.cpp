@@ -6,11 +6,11 @@ extern "C" void _ReadWriteBarrier(void);
 
 // From src/ThirdParty_Scaleform/0x009516A0_FUN_009516A0.cpp
 // FUNCTION: 0x009516A0
-void GFxMouseState::FUN_009516A0(const GFxInputEventsQueue::Entry *event)
+void GFxMouseState::UpdateState(const GFxInputEventsQueue::Entry *event)
 {
     unk2C_4 = 1;
     UInt old = CurButtonsState;
-    unsigned char &flagsByte = *reinterpret_cast<unsigned char *>(&unk28 + 1);
+    unsigned char &flagsByte = *reinterpret_cast<unsigned char *>(&CursorType + 1);
     unsigned char flags = *static_cast<volatile unsigned char *>(&flagsByte);
     PrevButtonsState = old;
     UInt16 mask = event->Mouse.Buttons;

@@ -8,11 +8,11 @@
 // 0x00934B50).
 struct GASUnknown_00934B50
 {
-    const unsigned char *unk0;
-    int unk4;
-    UInt unk8;
+    const unsigned char *pActionData;
+    int StartPc;
+    UInt StackTop;
 
-    GASUnknown_00934B50() : unk8(0)
+    GASUnknown_00934B50() : StackTop(0)
     {
     }
 };

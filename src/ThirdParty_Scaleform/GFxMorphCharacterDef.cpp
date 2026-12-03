@@ -254,13 +254,13 @@ void GFxMorphCharacterDef::vf21_0095CF80(GFxMeshSet *mesh, Float tolerance, GFxD
     {
         if (paths[i].NewShape)
         {
-            shape.FUN_009489C0(mesh, &cs, context, s9g);
+            shape.TessellateImpl(mesh, &cs, context, s9g);
             cs.RemoveAll();
         }
         else
             paths[i].AddForTessellation(&cs);
     }
-    shape.FUN_009489C0(mesh, &cs, context, s9g);
+    shape.TessellateImpl(mesh, &cs, context, s9g);
     if (s9g && s9g->ImgAdjustments.size())
     {
         s9g->ComputeImgAdjustMatrices();
