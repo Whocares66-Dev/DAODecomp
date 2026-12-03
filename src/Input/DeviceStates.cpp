@@ -8,8 +8,7 @@
 // FUNCTION: 0x004145A0 Input::DeviceStates::GetRawInputDevice
 ECInput::IRawInput *Input::DeviceStates::GetRawInputDevice()
 {
-    unsigned index;
-    memcpy(&index, &GetRawInputDevice(0), sizeof(index));
+    unsigned index = GetRawInputDevice(0);
     return rawInputs[index];
 }
 

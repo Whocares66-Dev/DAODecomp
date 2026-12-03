@@ -181,3 +181,7 @@ MyNxVec3 __cdecl ToNxVec3(const float *src);
 
 MyHitOut *__cdecl FromNxControllerShapeHit(MyHitOut *out, const NxControllerShapeHit *hit);
 } // namespace Physics
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void Physics::PhysicsControllerCapsule::vf08()
+{}

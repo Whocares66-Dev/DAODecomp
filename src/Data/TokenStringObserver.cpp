@@ -157,3 +157,7 @@ void SmartData::TokenStringObserver::Update(float dt)
 bool SmartData::TokenStringObserver::s_updateEnabled = true;
 
 ECBase::ECDynArray<void *> SmartData::TokenStringObserver::s_all(0);
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void SmartData::TokenStringObserver::UpdateValue()
+{}

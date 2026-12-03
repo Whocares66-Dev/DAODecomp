@@ -12,3 +12,7 @@ Renderer::ADSemanticNameAffinity::ADSemanticNameAffinity(const wchar_t *name)
     ECBase::ECString local(name);
     unk4 = Graphics::MaterialSemantic::NameToId(local);
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+void Renderer::ADSemanticNameAffinity::vf08()
+{}

@@ -136,7 +136,7 @@ class ObjectNode : public Graphics::IAnimatableNode,
     virtual void *GetSimulatableNode();
     virtual void SetOwner(Object *);
     virtual void GetWorldMatrix(void *);
-    virtual int GetPhysicsActor();
+    virtual Physics::PhysicsActor *GetPhysicsActor();
     virtual void *GetOwnerSimulatable();
     virtual void ClearPhysicsActor();
     virtual void MarkPhysicsMoved();

@@ -116,3 +116,9 @@ EC::Cutscene::Actor::ActionPlayMovie::ActionPlayMovie(void *reader, void *actorA
     }
     unk44 = 0;
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool EC::Cutscene::Actor::ActionPlayMovie::vf18()
+{
+    return 1;
+}

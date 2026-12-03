@@ -521,3 +521,9 @@ Equipment::Equipment(CCCreature *ownerObj)
         ++j;
     } while (j < 2);
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool Equipment::vf1C()
+{
+    return 1;
+}

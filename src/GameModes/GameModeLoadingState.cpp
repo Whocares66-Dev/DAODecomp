@@ -58,3 +58,9 @@ void GameModeLoadingState::SetSaveStep(int value)
 {
     saveStep = value;
 }
+
+// folded in the exe with Stub::SetDword_0x74 (0x006C5100)
+void GameModeLoadingState::SetAreaStep(int value)
+{
+    areaStep = value;
+}

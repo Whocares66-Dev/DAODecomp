@@ -1,4 +1,5 @@
 #include "AddInStatusMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo AddInStatusMessage::s_classInfo = {-1, 0};
@@ -47,4 +48,10 @@ void *AddInStatusMessage::GetName()
 {
     static ECBase::ECString s_name(L"AddInStatusMessage");
     return &s_name;
+}
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void AddInStatusMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
 }

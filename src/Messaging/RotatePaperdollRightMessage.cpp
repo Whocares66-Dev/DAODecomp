@@ -1,4 +1,5 @@
 #include "RotatePaperdollRightMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo RotatePaperdollRightMessage::s_classInfo = {-1, 0};
@@ -45,4 +46,10 @@ void *RotatePaperdollRightMessage::GetName()
 {
     static ECBase::ECString s_name(L"RotatePaperdollRightMessage");
     return &s_name;
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
+void RotatePaperdollRightMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadFloat(&unk4);
 }

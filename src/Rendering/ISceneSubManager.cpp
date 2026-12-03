@@ -54,3 +54,23 @@ void Graphics::ISceneSubManager::OnObjectEvent(void *object, int kind)
         break;
     }
 }
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void Graphics::ISceneSubManager::BeginUpdate(void *,void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Graphics::ISceneSubManager::vf18(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Graphics::ISceneSubManager::PrepareFrame()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Graphics::ISceneSubManager::WaitForUpdate()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Graphics::ISceneSubManager::vf08()
+{}

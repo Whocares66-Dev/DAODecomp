@@ -443,3 +443,9 @@ unsigned int M2DA::GetColumnCount()
 {
     return columnCount;
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool M2DA::Load()
+{
+    return 0;
+}

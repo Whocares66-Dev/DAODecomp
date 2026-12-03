@@ -7,7 +7,7 @@
 class CreaturePropertyDerived : public CreatureProperty, public DerivedFunctionality
 {
   public:
-    virtual void vf00(); /* override slot 0, not yet matched */
+    virtual int vf00(); /* override slot 0, not yet matched */
     virtual ~CreaturePropertyDerived()
     {
     } // slot 1, 0x00795B70

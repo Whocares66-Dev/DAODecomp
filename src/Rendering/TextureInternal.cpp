@@ -318,3 +318,45 @@ void Graphics::TextureInternal::SetFormat(int value)
 {
     format = value;
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
+bool Graphics::TextureInternal::WriteLevel(void *,int,int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnMinusOne (0x004E13D0)
+int Graphics::TextureInternal::GetWidth()
+{
+    return -1;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_16 (0x00554620)
+bool Graphics::TextureInternal::LockTopLevel(int *,int *,int *,void * *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_16 (0x00554620)
+bool Graphics::TextureInternal::ReadRect(int *,void *,int,int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_16 (0x00554620)
+bool Graphics::TextureInternal::WriteRect(int *,void *,int,int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool Graphics::TextureInternal::UnlockTopLevel()
+{
+    return 0;
+}
+
+// folded in the exe with Stub::GetDword_0x10 (0x0041F050)
+int Graphics::TextureInternal::vf2C()
+{
+    return format;
+}

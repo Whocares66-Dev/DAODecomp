@@ -2823,3 +2823,7 @@ AnimBase::~AnimBase()
 }
 
 WStringMap<AnimBase::TreeClipCache *> AnimBase::s_treesByName(0);
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void AnimBase::SetWeaponTrailsEnabled(bool)
+{}

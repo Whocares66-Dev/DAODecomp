@@ -242,3 +242,15 @@ D3DDriver::D3DPixelShader::D3DPixelShader(const void *bytecode, IDirect3DDevice9
     memcpy(copy, bytecode, size);
     bytecodeCopy = copy;
 }
+
+// folded in the exe with Stub::GetDword_0x18 (0x0096BDF0)
+IDirect3DPixelShader9 * D3DDriver::D3DPixelShader::GetD3DPixelShader()
+{
+    return d3dResource;
+}
+
+// folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
+int D3DDriver::D3DPixelShader::vf04()
+{
+    return unk4;
+}

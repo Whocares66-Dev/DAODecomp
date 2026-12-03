@@ -403,3 +403,51 @@ int Graphics::ICamera::vf68()
 {
     return 3;
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool Renderer::ICameraInternal::IsOrthogonal()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool Renderer::ICameraInternal::IsPerspective()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+Renderer::OrthogonalCamera * Renderer::ICameraInternal::AsOrthogonalCamera()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+Renderer::PerspectiveCamera * Renderer::ICameraInternal::AsPerspectiveCamera()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+Graphics::ISceneInstance * Graphics::ICamera::CreateGuiScene()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void Graphics::ICamera::vf58()
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Graphics::ICamera::SetScene(Graphics::ISceneInstance *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void Graphics::ICamera::SetNearFar(float,float)
+{}
+
+// the exe folds this trivial body with Stub::ReturnZero_4 (0x009BD510)
+Renderer::SubmissionQueue * Graphics::ICamera::GetSubmissionQueue(int)
+{
+    return 0;
+}

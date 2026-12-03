@@ -223,3 +223,17 @@ void Renderer::OrthogonalCamera::GetFrustumPlanes(void *planesOut)
     d = n.y * p.y + n.x * p.x + n.z * p.z;
     planes[5].SetFromNormalDistance(&n, -d, false);
 }
+
+// the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)
+float Renderer::OrthogonalCamera::GetFieldOfView()
+{
+    return 0.0f;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Renderer::OrthogonalCamera::GetFrustumCorners(Math::Vector4f *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Renderer::OrthogonalCamera::SetFieldOfView(float)
+{}

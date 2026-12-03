@@ -1,4 +1,5 @@
 #include "BuyDownloadMessage.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo BuyDownloadMessage::s_classInfo = {-1, 0};
 unsigned int BuyDownloadMessage::GetType::s_guard;
@@ -52,4 +53,10 @@ void *BuyDownloadMessage::GetName()
 {
     static ECBase::ECString s_name(L"BuyDownloadMessage");
     return &s_name;
+}
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void BuyDownloadMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
 }

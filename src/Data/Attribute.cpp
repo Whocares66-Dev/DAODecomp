@@ -405,7 +405,7 @@ template <> SmartData::Attribute<bool, SmartData::NoMemberLookup>::~Attribute()
 // FUNCTION: 0x00478230
 template <> double SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetNumber()
 {
-    char v = ((Stub *)this)->GetByte_0xC();
+    char v = Get();
     if (v != 0)
     {
         return 1.0;
@@ -424,7 +424,7 @@ template <> void SmartData::Attribute<bool, SmartData::NoMemberLookup>::SetFromT
 // FUNCTION: 0x00489C80
 template <> void *SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetTextInto(void *out)
 {
-    unsigned char b = ((Stub *)this)->GetByte_0xC();
+    unsigned char b = Get();
     FormatBoolToWString((bool *)&b, out);
     return out;
 }
@@ -3545,7 +3545,7 @@ SmartData::Attribute<bool, SmartData::NoMemberLookup> *SmartData::Attribute<bool
 // FUNCTION: 0x007358E0
 template <> double SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::GetNumber()
 {
-    return (double)reinterpret_cast<Stub *>(this)->GetByte_0xC();
+    return (double)Get();
 }
 
 // FUNCTION: 0x00735900
@@ -3759,7 +3759,7 @@ SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,
 template <> void SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::SetFromText(void *text)
 {
     int v;
-    *(unsigned char *)&v = ((Stub *)this)->GetByte_0xC();
+    *(unsigned char *)&v = Get();
     SmartData::ConvertBoolFromString(text, (unsigned char *)&v);
     this->Set(v);
 }
@@ -3767,7 +3767,7 @@ template <> void SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>:
 // FUNCTION: 0x0073B240
 template <> void *SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::GetTextInto(void *out)
 {
-    unsigned char b = ((Stub *)this)->GetByte_0xC();
+    unsigned char b = Get();
     SmartData::ConvertBoolToString(&b, out);
     return out;
 }
@@ -4302,4 +4302,2526 @@ int AttributeTable::GetMemberCount()
 Messages::Observable *AttributeTable::GetObservable()
 {
     return this;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<CCCreature *,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::CreateMemberIterator()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+int SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+int SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+int SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+int SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+int SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+int SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+int SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+int SmartData::Attribute<CCCreature *,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+int SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+int SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+int SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::GetMemberCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+int SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+int SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+int SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<CCCreature *,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<FilteredGroupedItemView *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<Response *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x004137B0
+template <>
+void * SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetOwner()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::CustomStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<Ability *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<CCCreature *,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<CCCreatureStats *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<FilteredGroupedItemView *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<JournalEntry *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<MapLocation *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<MapObject *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<Money *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<PartyTactics *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<PortraitProperties *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<SmartData::SmartObject *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<Response *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005BDCF0
+template <>
+void SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::RefreshData()
+{}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<unsigned int,ObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::CustomStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<Ability *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<CCCreature *,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<CCCreature *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<CCCreatureStats *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ChanterBoard *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<GUI::DragData *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<FilteredGroupedItemView *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<GUI::GUICommunityFeatures::GUIAchievementInfo *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<JournalEntry *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<MapLocation *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<MapObject *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<Money *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<PartyTactics *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<PortraitProperties *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<SmartData::SmartObject *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<Response *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x005C5E80
+template <>
+bool SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::vf20()
+{
+    return 0;
+}
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<unsigned int,ExplicitObjectIDMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::CustomStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<Backpack *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<CCCreature *,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<Equipment *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<FilteredGroupedItemView *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<Inventory *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ItemRepository *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<PlotItems *,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<unsigned int>,ObjectIDArrayMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSlider<float> *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<AbilityInstance *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<Alert *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::AppearanceSliderGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<CCCreature *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<CCObject *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<CCreatureAttribute *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::ChampionshipScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<ChanterEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<ClassRank *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<CodexEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<CodexGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<ConversationLine *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<ConversationRecord *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<EffectGUIInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<GUIISOEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::GUIScreenshotInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::GeneralScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<HeroInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::HighlightInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<MapLocation *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<PRCDownloadingContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<PRCOffer *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<PlotGroup *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<PlotTip *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<Response *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<SaveFileInfo *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::TournamentScoreboardEntry *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<Tutorial *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>,SmartData::IndexedPointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance *,SmartData::PointerMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification> >,SmartData::IndexedMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with 0x00738C90
+template <>
+unsigned char SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)
+
+// the exe folds this trivial body with 0x0091FC50
+template <>
+bool SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember(unsigned int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x0091FC50
+template <>
+bool SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember(unsigned int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x0091FC50
+template <>
+bool SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember(unsigned int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x0091FC50
+template <>
+bool SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember(unsigned int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x0091FC50
+template <>
+bool SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember(unsigned int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x0091FC50
+template <>
+bool SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember(unsigned int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x0091FC50
+template <>
+bool SmartData::Attribute<CCCreature *,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember(unsigned int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x0091FC50
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember(unsigned int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x0091FC50
+template <>
+bool SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember(unsigned int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x0091FC50
+template <>
+bool SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::HasMember(unsigned int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x0091FC50
+template <>
+bool SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember(unsigned int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x0091FC50
+template <>
+bool SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember(unsigned int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x0091FC50
+template <>
+bool SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::HasMember(unsigned int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x009BD510
+template <>
+unsigned int SmartData::Attribute<unsigned char,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x009BD510
+template <>
+unsigned int SmartData::Attribute<short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x009BD510
+template <>
+unsigned int SmartData::Attribute<unsigned short,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x009BD510
+template <>
+unsigned int SmartData::Attribute<int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x009BD510
+template <>
+unsigned int SmartData::Attribute<unsigned int,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x009BD510
+template <>
+unsigned int SmartData::Attribute<float,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x009BD510
+template <>
+unsigned int SmartData::Attribute<CCCreature *,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x009BD510
+template <>
+unsigned int SmartData::Attribute<ECBase::ECDynArray<int>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x009BD510
+template <>
+unsigned int SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x009BD510
+template <>
+unsigned int SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::ExternalStorage,SmartData::ObserverNotification>::GetMemberId(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x009BD510
+template <>
+unsigned int SmartData::Attribute<ECBase::ECString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x009BD510
+template <>
+unsigned int SmartData::Attribute<TlkString,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with 0x009BD510
+template <>
+unsigned int SmartData::Attribute<bool,SmartData::NoMemberLookup,SmartData::InternalStorage,SmartData::ObserverNotification>::GetMemberId(void *)
+{
+    return 0;
 }

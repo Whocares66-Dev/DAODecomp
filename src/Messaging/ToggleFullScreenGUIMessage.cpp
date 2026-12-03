@@ -1,4 +1,5 @@
 #include "ToggleFullScreenGUIMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo ToggleFullScreenGUIMessage::s_classInfo = {-1, 0};
@@ -77,4 +78,30 @@ void *ToggleFullScreenGUIMessage::GetName()
 {
     static ECBase::ECString s_name(L"ToggleFullScreenGUIMessage");
     return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void ToggleFullScreenGUIMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void ToggleFullScreenGUIMessage::vf0C()
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void ToggleFullScreenGUIMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void ToggleFullScreenGUIMessage::vf24(int,int)
+{}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void ToggleFullScreenGUIMessage::vf20(int,int,int,int)
+{}
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void ToggleFullScreenGUIMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
 }

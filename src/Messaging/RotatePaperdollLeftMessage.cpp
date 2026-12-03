@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "RotatePaperdollLeftMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 namespace Messages
@@ -79,4 +80,10 @@ void *DetachRuneFromItemMessage::Create()
 void *SetSoundSetMessage::Create()
 {
     return new SetSoundSetMessage();
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x00734520)
+void RotatePaperdollLeftMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadFloat(&unk4);
 }

@@ -30,7 +30,7 @@ class GameMode : public SmartData::SmartObject
     virtual unsigned short GetLoadKind(); // 0x0064D250
     virtual bool SetLoadKind(unsigned short kind);
     virtual void OnPausedChanged(bool paused); // 0x006946E0
-    virtual int ShouldShowSelectionRings();
+    virtual bool ShouldShowSelectionRings();
     virtual bool ShouldUpdateLod();
     virtual bool RunsWorld();            // slot 18, +0x48
     virtual bool RunsPerception();       // slot 19, +0x4C

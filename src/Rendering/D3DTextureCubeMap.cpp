@@ -205,3 +205,23 @@ int D3DDriver::D3DTextureCubeMap::GetBytesPerPixel()
 {
     return bytesPerPixel;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void D3DDriver::D3DTextureCubeMap::OnDeviceReset(IDirect3DDevice9 *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void D3DDriver::D3DTextureCubeMap::ReleaseForReset(int)
+{}
+
+// folded in the exe with Stub::GetDword_0x3C (0x004F6A90)
+int D3DDriver::D3DTextureCubeMap::GetEdgeLength()
+{
+    return edgeLength;
+}
+
+// folded in the exe with Stub::GetDword_0x50 (0x00875220)
+int D3DDriver::D3DTextureCubeMap::GetPool()
+{
+    return pool;
+}

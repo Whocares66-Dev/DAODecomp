@@ -101,3 +101,9 @@ int Console::ConsoleString::GetId()
 {
     return id;
 }
+
+// folded in the exe with Stub::GetAddress_0x4 (0x006EF100)
+ECBase::ECString * Console::ConsoleString::GetText()
+{
+    return &str;
+}

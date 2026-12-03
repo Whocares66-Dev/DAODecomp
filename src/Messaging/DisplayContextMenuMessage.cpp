@@ -65,3 +65,23 @@ void *DisplayContextMenuMessage::GetName()
     static ECBase::ECString s_name(L"DisplayContextMenuMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void DisplayContextMenuMessage::Read(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void DisplayContextMenuMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void DisplayContextMenuMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void DisplayContextMenuMessage::vf24(int,int)
+{}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void DisplayContextMenuMessage::vf20(int,int,int,int)
+{}

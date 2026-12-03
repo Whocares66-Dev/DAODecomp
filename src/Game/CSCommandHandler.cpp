@@ -1922,3 +1922,9 @@ int CSCommandHandler::DisappearStart(Command *, CCObject *)
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue_8 (0x007421D0)
+int CSCommandHandler::FUN_007421D0(Command *,CCObject *)
+{
+    return 1;
+}

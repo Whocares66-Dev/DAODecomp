@@ -635,3 +635,41 @@ int Renderer::SOSMResetInvisibles::Get()
 }
 
 Vector3 Renderer::SODistanceSort::s_eyePosition;
+
+// the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)
+int Renderer::SOMaterialSort::Get()
+{
+    return 2;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Renderer::ISubmissionOperation::Execute(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Renderer::ISubmissionOperation::ExecuteOnObject(void *)
+{}
+
+// the exe folds this trivial body with bytes b806000000c3 (0x00550030)
+int Renderer::SOFBEffectStage::Get()
+{
+    return 6;
+}
+
+// the exe folds this trivial body with bytes b80a000000c3 (0x00564940)
+int Renderer::SOSMBindBackbuffer::Get()
+{
+    return 10;
+}
+
+// the exe folds this trivial body with bytes b80d000000c3 (0x008CED90)
+int Renderer::ISubmissionOperation::Get()
+{
+    return 13;
+}
+
+// the exe folds this trivial body with bytes b80c000000c3 (0x0096FF80)
+int Renderer::SOSMRenderFadedSpeedTrees::Get()
+{
+    return 12;
+}

@@ -1,4 +1,5 @@
 #include "ClearAchievementStatusMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo ClearAchievementStatusMessage::s_classInfo = {-1, 0};
@@ -40,4 +41,10 @@ void *ClearAchievementStatusMessage::GetName()
 {
     static ECBase::ECString s_name(L"ClearAchievementStatusMessage");
     return &s_name;
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
+void ClearAchievementStatusMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadInt32(&achievementIndex);
 }

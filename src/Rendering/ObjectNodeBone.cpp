@@ -51,3 +51,9 @@ void GraphicsStructures::ObjectNodeBone::UpdateBindPose(void *parentBind)
         ++p;
     }
 }
+
+// the exe folds this trivial body with bytes b811000000c3 (0x009A79F0)
+int GraphicsStructures::ObjectNodeBone::GetKind()
+{
+    return 17;
+}

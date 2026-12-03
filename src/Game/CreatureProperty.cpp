@@ -159,12 +159,46 @@ void CreatureProperty::DefineSaveStruct(Gff4::Template *templ)
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-void CreaturePropertySimple::vf00()
+int CreaturePropertySimple::vf00()
 {
-
+    return 2;
 }
 
 float CreatureProperty::GetBase()
 {
     return 0.0f;
 }
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CreatureProperty::SetRegenerationParameter(int,int)
+{}
+
+// the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)
+float CreatureProperty::GetModifier()
+{
+    return 0.0f;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::AddCurrent(float)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::AddModifier(float)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::Regenerate(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::SetCurrent(float)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::SetMinimumCurrent(float)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::SetModifier(float)
+{}

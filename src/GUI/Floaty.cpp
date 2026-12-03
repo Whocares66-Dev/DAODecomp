@@ -206,8 +206,7 @@ DebugWorldSpaceTextFloaty::~DebugWorldSpaceTextFloaty()
 void OffscreenIndicatorFloaty::OnSignalDamage(void *creature)
 {
     static float s_damageHighlightSeconds = 2.0f;
-    Stub *s = reinterpret_cast<Stub *>((char *)creature + 0x4e8);
-    char cVar1 = s->GetByte_0xC();
+    char cVar1 = static_cast<CCCreature *>(creature)->isHostile.Get();
     if (cVar1 != 0)
     {
         this->secondsRemaining = s_damageHighlightSeconds;
@@ -573,7 +572,7 @@ void OffscreenIndicatorFloaty::Update(float dt)
     int a0 = 0;
     obj->GetOffscreenIndicatorPosition((int *)&dt, &a0);
     int gameMode = g_clientExoApp->GetGameMode();
-    char cVar1 = reinterpret_cast<Stub *>(reinterpret_cast<char *>(obj) + 0x4F8)->GetByte_0xC();
+    char cVar1 = static_cast<CCCreature *>(obj)->isInParty.Get();
     int a1;
     bool show;
     if (cVar1 != 0)

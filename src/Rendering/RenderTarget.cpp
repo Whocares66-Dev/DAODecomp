@@ -5,3 +5,9 @@
 Graphics::RenderTarget::~RenderTarget()
 {
 }
+
+// folded in the exe with Stub::GetDword_0x18 (0x0096BDF0)
+int Graphics::RenderTarget::GetWidth()
+{
+    return width;
+}

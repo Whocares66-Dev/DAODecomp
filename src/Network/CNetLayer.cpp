@@ -1800,3 +1800,13 @@ void *CNetLayer::CreateInstance()
 {
     return new CNetLayer();
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CNetLayer::vf65(void *)
+{}
+
+// folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
+CClientExoApp * CNetLayer::GetOwner()
+{
+    return owner;
+}

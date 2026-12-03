@@ -10,7 +10,7 @@ class CreaturePropertySimple : public CreatureProperty, public DerivedFunctional
   public:
     CreaturePropertySimple(void *, void *);
     CreaturePropertySimple(void *, int);
-    virtual void vf00();
+    virtual int vf00();
     virtual ~CreaturePropertySimple()
     {
     }

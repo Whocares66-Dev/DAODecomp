@@ -638,6 +638,7 @@ bool Physics::PhysicsParticleActor::ReturnsTrue()
     return true;
 }
 
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
 int Physics::PhysicsParticleActor::Slot18()
 {
     return 0;
@@ -647,6 +648,7 @@ void Physics::PhysicsParticleActor::Slot19(void *)
 {
 }
 
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
 int Physics::PhysicsParticleActor::Slot20()
 {
     return 0;

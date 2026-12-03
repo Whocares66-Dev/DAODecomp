@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "GUI/RunClientScriptMessage.h"
+#include "Messages/DataStream.h"
 
 #include "GUI/RunScriptMessage.h"
 
@@ -30,4 +31,10 @@ GUI::RunScriptMessage::RunScriptMessage()
 // FUNCTION: 0x005253D0
 GUI::RunScriptMessage::RunScriptMessage(const RunScriptMessage &other) : GUIMessage(other), scriptText(other.scriptText)
 {
+}
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void GUI::RunClientScriptMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
 }

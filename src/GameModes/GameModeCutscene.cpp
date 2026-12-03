@@ -466,3 +466,81 @@ void GameModeCutscene::Leave(int arg)
         EclipseGame::Get()->Shutdown();
     }
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GameModeCutscene::TakesData()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GameModeCutscene::RunsWorld()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+int GameModeCutscene::vf7C()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+int GameModeCutscene::vf84()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+int GameModeCutscene::vf8C()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vf78(int)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vf80(int)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vf88(int)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vf90(int)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vf94(int)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vf98(int)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vf9C(int)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vfA0(int)
+{
+    return 1;
+}

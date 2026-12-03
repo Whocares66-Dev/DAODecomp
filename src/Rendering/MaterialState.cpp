@@ -56,3 +56,9 @@ ECBase::ECString *Graphics::MaterialState::GetName()
 {
     return &name;
 }
+
+// folded in the exe with Stub::GetDword_0x4C (0x00424060)
+int Graphics::MaterialState::GetDword_0x4C()
+{
+    return serial;
+}

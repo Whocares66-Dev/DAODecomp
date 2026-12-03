@@ -166,8 +166,6 @@ class Stub
     // 4
     void SetDword_0x4(int);
     void SetDword_0x4(void *);
-    // 0x00838210: mov al, byte ptr [ecx + 0xc]; ret
-    unsigned char GetByte_0xC();
     // 0x00844F90: mov eax, dword ptr [ecx + 0xac]; ret
     int GetDword_0xAC();
     // 0x00844FA0: mov eax, dword ptr [ecx + 0xa0]; ret

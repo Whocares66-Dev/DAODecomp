@@ -11,7 +11,7 @@ class GameObjectProxy : public WDObject
   public:
     GameObjectProxy(int id);
     virtual ~GameObjectProxy();
-    virtual void vf1C();
+    virtual GameObjectProxy * vf1C();
     virtual void GetTypeName(void *outString);
     TypedObject *unkC;
 };

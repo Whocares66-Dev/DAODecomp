@@ -391,3 +391,9 @@ void *IAreaLayout::GetLayoutChunk()
 // The fixed array's destructor (a jump to Core::PointerArray::Free); the linker folds every instantiation's copy into
 // this one.
 // FUNCTION: 0x005C8CA0 FixedArray<IRoomLayout *>::~FixedArray
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void * IAreaLayout::GetLayoutChunk()
+{
+    return 0;
+}

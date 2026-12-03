@@ -885,7 +885,7 @@ void GameModeDialog::DeactivateHostiles()
         if (obj != 0 && obj->GetCreature() != 0 && obj->GetCreature()->IsDead() == 0)
         {
             CCCreature *creature = obj->GetCreature();
-            if (((Stub *)&creature->isHostile)->GetByte_0xC() && (unsigned char)obj->IsActive())
+            if (creature->isHostile.Get() && (unsigned char)obj->IsActive())
             {
                 obj->SetActive(false);
                 deactivatedHostiles.push_back(obj->CGameObject_data.Get());
@@ -1495,3 +1495,9 @@ int GameModeDialog::vf78(int)
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"
+
+// folded in the exe with Stub::GetByte_0x2BC (0x00561A60)
+bool GameModeDialog::IsFinished()
+{
+    return finished;
+}

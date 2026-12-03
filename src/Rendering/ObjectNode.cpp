@@ -332,9 +332,9 @@ void *GraphicsStructures::ObjectNode::GetSimulatableNode()
 }
 
 // FUNCTION: 0x0053CBF0
-int GraphicsStructures::ObjectNode::GetPhysicsActor()
+Physics::PhysicsActor *GraphicsStructures::ObjectNode::GetPhysicsActor()
 {
-    return (int)physicsActor;
+    return physicsActor;
 }
 
 // FUNCTION: 0x0053CC00
@@ -384,3 +384,31 @@ int GraphicsStructures::ObjectNode::GetAssignedRoomId()
 {
     return roomId;
 }
+
+// the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)
+int GraphicsStructures::ObjectNodeLight::GetKind()
+{
+    return 2;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int GraphicsStructures::ObjectNode::GetKind()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void GraphicsStructures::ObjectNodeLight::vf10()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GraphicsStructures::ObjectNode::ClearAttachDependency()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GraphicsStructures::ObjectNode::DeleteAttachDependency()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GraphicsStructures::ObjectNodeLight::RefreshBrightness()
+{}

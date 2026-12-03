@@ -415,7 +415,7 @@ int EffectsManager::ApplyInteractiveMarker(SEffectsHolder *holder, CGameEffect *
     if (effect != 0)
     {
         effect->SetInteger(0, 0x47b);
-        char on = ((Stub *)&g_ClientOptions->attr1D8)->GetByte_0xC();
+        char on = g_ClientOptions->attr1D8.Get();
         if (on != 0)
         {
             return ApplyVisualEffect(holder, effect);
@@ -772,7 +772,7 @@ skip:
     if (effect->effectType == EffectTypeInteractiveMarker)
     {
         int gameMode = g_clientExoApp->GetGameMode();
-        bool b = ((Stub *)&g_ClientOptions->attr1D8)->GetByte_0xC() != 0;
+        bool b = g_ClientOptions->attr1D8.Get() != 0;
         if (!b || gameMode == ScriptConst::GM_CUTSCENE || gameMode == ScriptConst::GM_DIALOG)
         {
             RemoveVisualEffect(holder, effect);

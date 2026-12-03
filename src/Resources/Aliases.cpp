@@ -570,3 +570,9 @@ int ECFileAccess::Aliases::HasExtensionOfThree(const ECBase::ECString *name)
     }
     return 0;
 }
+
+// folded in the exe with Stub::ClearDword_0x0 (0x00451780)
+ ECFileAccess::Aliases::Aliases()
+{
+    head = 0;
+}

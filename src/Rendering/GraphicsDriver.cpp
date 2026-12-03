@@ -35,3 +35,69 @@ bool Graphics::GraphicsDriver::LoadMeshFromXFile(int, int, int, int, int, int, i
 Graphics::SwapChain::~SwapChain()
 {
 }
+
+// the exe folds this trivial body with bytes 33c0c3cccccc (0x004137B0)
+void * Graphics::GraphicsDriver::GetDevice()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with bytes 33c0c3cccccc (0x004137B0)
+void * Graphics::GraphicsDriver::GetUmbraRenderer()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with bytes c20400cccccc (0x00455850)
+void Graphics::GraphicsDriver::DestroyUmbraRenderer(void *)
+{}
+
+// the exe folds this trivial body with bytes c20400cccccc (0x00455850)
+void Graphics::GraphicsDriver::SetMaxAnisotropy(int)
+{}
+
+// the exe folds this trivial body with bytes c20c00cccccc (0x0048D0A0)
+void Graphics::GraphicsDriver::SetGammaRamp(int const *,int const *,int const *)
+{}
+
+// the exe folds this trivial body with bytes c3cccccccccc (0x005BDCF0)
+void Graphics::GraphicsDriver::FlushUmbraLines()
+{}
+
+// the exe folds this trivial body with bytes c3cccccccccc (0x005BDCF0)
+void Graphics::GraphicsDriver::vfunction8()
+{}
+
+// the exe folds this trivial body with bytes c3cccccccccc (0x005BDCF0)
+void Graphics::GraphicsDriver::vfunction9()
+{}
+
+// the exe folds this trivial body with bytes b001c3cccccc (0x004137C0)
+bool Graphics::GraphicsDriver::ResetDevice()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with bytes 32c0c20c00cc (0x004137D0)
+bool Graphics::GraphicsDriver::SetDisplayMode(int *,int *,bool)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with bytes 32c0c3cccccc (0x005C5E80)
+bool Graphics::GraphicsDriver::ToggleFullscreen()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with bytes 8bc1c3cccccc (0x0079AF30)
+Graphics::GraphicsDriver * Graphics::GraphicsDriver::GetWrappedDriver()
+{
+    return this;
+}
+
+// the exe folds this trivial body with bytes b801000000c3 (0x0079B310)
+int Graphics::GraphicsDriver::GetMaxAnisotropy()
+{
+    return 1;
+}

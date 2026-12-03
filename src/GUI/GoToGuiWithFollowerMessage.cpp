@@ -38,3 +38,7 @@ void *GUI::GoToGuiWithFollowerMessage::GetName()
     static ECBase::ECString s_name(L"GoToGuiWithFollowerMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GUI::GoToGuiWithFollowerMessage::vf0C()
+{}

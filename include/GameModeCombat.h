@@ -20,7 +20,7 @@ class GameModeCombat : public GameModeExplore
     virtual void Enter();                        // override slot 6, 0x0076E5B0
     virtual void Leave(int arg);                 // override slot 7, 0x0076E630
     virtual void Update(float dt);               // override slot 8, 0x0076E6C0
-    virtual int ShouldShowSelectionRings();      // override slot 16, 0x004137C0
+    virtual bool ShouldShowSelectionRings();      // override slot 16, 0x004137C0
     virtual void UpdateLookAtOffset();           // override slot 30, 0x005BDCF0
     // virtual ~GameModeCombat();  // override slot 2 of the table at +8,
     // 0x0076E7E0 (not declared: secondary table) virtual ~GameModeCombat();  //

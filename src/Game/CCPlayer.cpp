@@ -435,3 +435,9 @@ void CCPlayer::ResetForCharGen()
     CreateParty(0xffffffff);
     LoadFromSavegame(0);
 }
+
+// the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
+CCPlayer * CCPlayer::vf14()
+{
+    return this;
+}

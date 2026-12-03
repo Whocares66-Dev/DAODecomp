@@ -449,3 +449,39 @@ IRoomLayout::IRoomLayout()
 
 // The array's destructor (a jump to Clear), emitted out of line where the layout's destructor does not inline it.
 // FUNCTION: 0x00A289B0 TreeInstanceArray::~TreeInstanceArray
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void IRoomLayout::Update(float,void *)
+{}
+
+// the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)
+float IRoomLayout::GetDarknessLevel()
+{
+    return 0.0f;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void IRoomLayout::CountModelUses(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void IRoomLayout::SetFadeEnabled(bool)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void IRoomLayout::Show(bool)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void IRoomLayout::UpdateDarkness(float)
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void IRoomLayout::NoOp()
+{}
+
+// folded in the exe with Stub::GetDword_0x0 (0x004621C0)
+TreeInstance * TreeInstanceArray::GetData()
+{
+    return data;
+}

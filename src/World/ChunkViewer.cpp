@@ -40,3 +40,7 @@ EC::IndoorStreamPolicy::IndoorStreamPolicy(float nearDistance, float farDistance
     nearDistance = farDistance + 4.0;
     farOuterSq = nearDistance * nearDistance;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void EC::ChunkViewer::Update(EC::ChunkManager *)
+{}

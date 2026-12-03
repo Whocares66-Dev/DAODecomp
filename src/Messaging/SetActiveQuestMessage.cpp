@@ -1,4 +1,5 @@
 #include "SetActiveQuestMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo SetActiveQuestMessage::s_classInfo = {-1, 0};
@@ -76,4 +77,30 @@ void *SetActiveQuestMessage::Create()
 void *SetActiveQuestMessage::Clone()
 {
     return new SetActiveQuestMessage(*this);
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SetActiveQuestMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void SetActiveQuestMessage::vf0C()
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SetActiveQuestMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SetActiveQuestMessage::vf24(int,int)
+{}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void SetActiveQuestMessage::vf20(int,int,int,int)
+{}
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void SetActiveQuestMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
 }

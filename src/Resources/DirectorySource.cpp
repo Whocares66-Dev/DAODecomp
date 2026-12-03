@@ -461,3 +461,9 @@ bool DirectorySource::Add(void *name, unsigned int size)
 }
 
 } // namespace ECResMan
+
+// the exe folds this trivial body with Stub::ReturnTrue_8 (0x00821560)
+bool ECResMan::DirectorySource::Decrypt(void *,unsigned int)
+{
+    return 1;
+}

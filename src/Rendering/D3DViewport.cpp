@@ -40,3 +40,15 @@ D3DDriver::D3DViewport::D3DViewport()
 Graphics::IViewport::~IViewport()
 {
 }
+
+// folded in the exe with Stub::GetDword_0x8 (0x007B51E0)
+int D3DDriver::D3DViewport::GetTop()
+{
+    return top;
+}
+
+// folded in the exe with Stub::GetDword_0x4 (0x00A222A0)
+int D3DDriver::D3DViewport::GetLeft()
+{
+    return left;
+}

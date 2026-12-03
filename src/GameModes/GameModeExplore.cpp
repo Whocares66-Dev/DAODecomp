@@ -484,19 +484,17 @@ void *GameModeExplore::IsInTargetingMode()
     return (void *)g_abilityTargeting.attr.Get();
 }
 
-// FUNCTION: 0x0070B540
-int GameModeExplore::ShouldShowSelectionRings()
+// The key that shows the selection rings while held (virtual key 0x3a); the key code is passed by address.
+static __forceinline bool SelectionRingKeyDown()
 {
-    if (modeNumber != 1)
-    {
-        if (!g_clientExoApp->gameModeController->cameraController->vf3C())
-        {
-            int key = 0x3a;
-            if (!Input::Get()->IsDown(&key))
-                return 0;
-        }
-    }
-    return 1;
+    int key = 0x3a;
+    return Input::Get()->IsDown(&key);
+}
+
+// FUNCTION: 0x0070B540
+bool GameModeExplore::ShouldShowSelectionRings()
+{
+    return modeNumber == 1 || g_clientExoApp->gameModeController->cameraController->vf3C() || SelectionRingKeyDown();
 }
 
 // FUNCTION: 0x0070B590
@@ -636,7 +634,7 @@ bool GameModeExplore::ForwardMessageToParty(void *message)
 // FUNCTION: 0x0070BA30
 void GameModeExplore::BeginTargeting(int ability, int caster, int item)
 {
-    if (((Stub *)((char *)g_ClientOptions + 0x614))->GetByte_0xC())
+    if (g_ClientOptions->debugOptions.enableController.Get())
     {
         DisplayGuiStatus(g_clientExoApp->guiSystem, L"Target Required", 0xff1493);
         return;
@@ -1046,7 +1044,7 @@ int GameModeExplore::GetPrimaryActionKind(void *param_1)
                 unsigned char l = piVar8->HasLootableBodyBag();
                 return (l != 0 ? -1 : 0) & 8;
             }
-            if (((Stub *)&piVar8->isHostile)->GetByte_0xC() != 0)
+            if (piVar8->isHostile.Get() != 0)
             {
                 return 4;
             }
@@ -1113,7 +1111,7 @@ int GameModeExplore::GetSecondaryActionKind(void *object)
                     {
                         return (c->bodyBagId != 0xffffffff) ? 8 : 0;
                     }
-                    if (((Stub *)&c->isHostile)->GetByte_0xC() != 0)
+                    if (c->isHostile.Get() != 0)
                     {
                         return 4;
                     }
@@ -1209,7 +1207,7 @@ void GameModeExplore::GetObjectCursorName(CCObject *volatile obj, ECBase::ECStri
         }
         else
         {
-            if (((Stub *)&creature->isInParty)->GetByte_0xC())
+            if (creature->isInParty.Get())
             {
                 out->Assign(L"standard");
                 _ReadWriteBarrier();
@@ -1470,7 +1468,7 @@ bool GameModeExplore::ValidTarget(void *t, unsigned char flags)
             else
             {
                 CCCreature *c = target->GetCreature();
-                if (((Stub *)&c->isHostile)->GetByte_0xC() == 0)
+                if (c->isHostile.Get() == 0)
                 {
                     if ((flags & 2) == 0)
                         return false;
@@ -1486,7 +1484,7 @@ bool GameModeExplore::ValidTarget(void *t, unsigned char flags)
                     else
                     {
                         c = target->GetCreature();
-                        if (((Stub *)&c->isHostile)->GetByte_0xC() != 0 && (flags & 4) == 0)
+                        if (c->isHostile.Get() != 0 && (flags & 4) == 0)
                             return false;
                     }
                 }
@@ -2804,7 +2802,7 @@ int GameModeExplore::GetHostileTargetOfCreature(void *creature)
                     CCCreature *c = g_clientExoApp->GetCreatureById(objId);
                     if (c != 0)
                     {
-                        if (((Stub *)&c->isHostile)->GetByte_0xC())
+                        if (c->isHostile.Get())
                         {
                             id = objId;
                             if (objId != 0xffffffff)
@@ -2826,7 +2824,7 @@ int GameModeExplore::GetHostileTargetOfCreature(void *creature)
         CDataArrays *arr2 = cmd2->data;
         unsigned int id2 = arr2->GetObject(0);
         CCCreature *c2 = g_clientExoApp->GetCreatureById(id2);
-        if (c2 != 0 && ((Stub *)&c2->isHostile)->GetByte_0xC())
+        if (c2 != 0 && c2->isHostile.Get())
         {
             id = id2;
         }
@@ -3205,12 +3203,12 @@ void GameModeExplore::UpdateInputContext()
             else
             {
                 CCCreature *creature = object->GetCreature();
-                if (!((Stub *)&creature->isHostile)->GetByte_0xC())
+                if (!creature->isHostile.Get())
                     ActivateInputModeTemp(2, L"CursorOverFriendlyNPC");
                 else
                 {
                     CCCreature *creature2 = object->GetCreature();
-                    if (((Stub *)&creature2->isHostile)->GetByte_0xC())
+                    if (creature2->isHostile.Get())
                         ActivateInputModeTemp(2, L"CursorOverHostileNPC");
                     else
                         ActivateInputModeTemp(2, L"CursorOverNull");

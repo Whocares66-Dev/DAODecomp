@@ -561,3 +561,7 @@ SSP TexManager::TextureManager::CreateRenderTarget(const ECBase::ECString *name,
 }
 
 TexManager::TextureManager *TexManager::TextureManager::s_instance;
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void TexManager::TextureManager::NoOp()
+{}

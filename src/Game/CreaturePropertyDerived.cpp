@@ -33,3 +33,15 @@ float CreaturePropertyDerived::GetTotal()
     r.hi = this->maximum;
     return Math::Clamp(DerivedFunctionality::Evaluate(), r.hi, r.lo);
 }
+
+// the exe folds this trivial body with Stub::ReturnMinusOne (0x004E13D0)
+int CreaturePropertyDerived::GetSaveStructType()
+{
+    return -1;
+}
+
+// the exe folds this trivial body with Stub::ReturnFour (0x00A11120)
+int CreaturePropertyDerived::vf00()
+{
+    return 4;
+}

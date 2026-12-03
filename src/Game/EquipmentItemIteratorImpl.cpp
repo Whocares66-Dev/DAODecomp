@@ -213,3 +213,7 @@ void EquipmentItemIteratorImpl::Next()
         return;
     }
 }
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void EquipmentItemIteratorImpl::Previous()
+{}

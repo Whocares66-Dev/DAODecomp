@@ -467,3 +467,60 @@ int CClientVirtualMachineCommands::CompareGameDefinedStructure(int, void *, void
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CClientVirtualMachineCommands::DestroyGameDefinedStructure(int,void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CClientVirtualMachineCommands::ReportError(void *,int)
+{}
+
+// the exe folds this trivial body with Stub::ReturnZero_4 (0x009BD510)
+void * CClientVirtualMachineCommands::CreateGameDefinedStructure(int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int CClientVirtualMachineCommands::ConnectDebugger()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CClientVirtualMachineCommands::DisconnectDebugger()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CClientVirtualMachineCommands::vf64()
+{}
+
+#pragma warning(push)
+#pragma warning(disable : 4716) // HACK(0x00738C90): non-void body without a return (the exe fold is a bare ret)
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+int CClientVirtualMachineCommands::SendToDebugger(void *,int)
+{}
+#pragma warning(pop)
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CClientVirtualMachineCommands::DescribeObject(unsigned int,int *,void * *,void * *)
+{}
+
+// folded in the exe with Stub::GetDword_0x10 (0x0041F050)
+int CClientVirtualMachineCommands::GetWaitUntilTimeout()
+{
+    return waitUntilTimeout;
+}
+
+// folded in the exe with Stub::GetDword_0x14 (0x0041F060)
+int CClientVirtualMachineCommands::vf40()
+{
+    return waitUntilDone;
+}
+
+// folded in the exe with Stub::SetDword_0x10 (0x00423EE0)
+void CClientVirtualMachineCommands::vf3C(int value)
+{
+    waitUntilTimeout = value;
+}

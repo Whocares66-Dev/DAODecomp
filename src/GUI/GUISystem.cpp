@@ -497,3 +497,21 @@ SmartData::SmartObject *GUI::GUISystem::Clone()
 }
 
 GUI::GUISystem *g_GUISystem;
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GUI::GUISystem::vf18()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GUI::GUISystem::vf148()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GUI::GUISystem::vf14C()
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void GUI::GUISystem::vf150(int,int)
+{}

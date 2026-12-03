@@ -71,3 +71,23 @@ void PerformAbilityOnTargetUnderCursorMessage::InitType()
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CameraZoomInMessage::Read(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CameraZoomInMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CameraZoomInMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CameraZoomInMessage::vf24(int,int)
+{}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CameraZoomInMessage::vf20(int,int,int,int)
+{}

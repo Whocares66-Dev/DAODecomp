@@ -157,3 +157,9 @@ Graphics::MaterialPixelShader::MaterialPixelShader(const ECBase::ECString *name)
 {
     deviceShader = 0;
 }
+
+// folded in the exe with Stub::GetDword_0x34 (0x00A53690)
+Graphics::ShaderParameterSet * Graphics::MaterialPixelShader::GetDeviceShader()
+{
+    return deviceShader;
+}

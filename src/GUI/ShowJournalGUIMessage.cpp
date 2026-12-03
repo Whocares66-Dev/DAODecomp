@@ -58,3 +58,7 @@ void *GUI::ShowJournalGUIMessage::GetName()
     static ECBase::ECString s_name(L"ShowJournalGUIMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GUI::ShowJournalGUIMessage::Read(void *)
+{}

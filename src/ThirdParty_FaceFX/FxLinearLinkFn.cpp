@@ -69,3 +69,9 @@ FxLinearLinkFn::FxLinearLinkFn() : description(" y = m * x + b ", -1)
 
 } // namespace Face
 } // namespace OC3Ent
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+int OC3Ent::Face::FxLinearLinkFn::vf20()
+{
+    return 1;
+}

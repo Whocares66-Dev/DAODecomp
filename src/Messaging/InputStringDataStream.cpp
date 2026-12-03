@@ -195,3 +195,9 @@ void InputStringDataStream::ReadLine(void *out)
 } // namespace Messages
 
 // FUNCTION: 0x004EA5A0 std::operator>><wchar_t,std::char_traits<wchar_t> >
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool Messages::InputStringDataStream::vf04()
+{
+    return true;
+}

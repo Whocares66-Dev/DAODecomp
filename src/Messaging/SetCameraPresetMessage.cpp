@@ -1,4 +1,5 @@
 #include "SetCameraPresetMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo SetCameraPresetMessage::s_classInfo = {-1, 0};
@@ -48,4 +49,10 @@ void *SetCameraPresetMessage::GetName()
 {
     static ECBase::ECString s_name(L"SetCameraPresetMessage");
     return &s_name;
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
+void SetCameraPresetMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadInt32(&unk4);
 }

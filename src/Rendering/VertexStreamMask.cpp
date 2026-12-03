@@ -59,3 +59,9 @@ void Graphics::VertexStreamMask::SetUsage(unsigned int value)
 {
     usage = value;
 }
+
+// folded in the exe with Stub::SetDword_0x4 (0x00837BF0)
+void Graphics::VertexStreamMask::SetTexCoords(unsigned int value)
+{
+    texcoordSets = value;
+}

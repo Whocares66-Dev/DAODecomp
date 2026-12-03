@@ -9,7 +9,7 @@ class GFxValueDataStream : public Messages::DataStream
 {
   public:
     virtual ~GFxValueDataStream();      // slot 0, 0x00527280
-    virtual void vf04();                /* override slot 1, not yet matched */
+    virtual bool vf04();                /* override slot 1, not yet matched */
     virtual void ReadFloat4(void *out); /* override slot 2, not yet matched, named after
                                            Messages::InputStringDataStream::ReadFloat4 */
     virtual void ReadInt4(void *out);   /* override slot 3, not yet matched, named after

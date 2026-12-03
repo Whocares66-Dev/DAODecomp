@@ -27,3 +27,9 @@ void *GUI::PrintToConsoleMessage::Create()
 {
     return new GUI::PrintToConsoleMessage(g_emptyString, 2, 5.0f);
 }
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void GUI::SetCursorMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&text);
+}

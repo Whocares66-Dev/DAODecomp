@@ -201,7 +201,7 @@ void ArmyInfo::WriteToSave(void *saveStruct)
         blk->SetInt32(0x41ce, &saveStruct);
         if (blk->HasField(0x41cf))
         {
-            *(unsigned char *)&saveStruct = reinterpret_cast<Stub *>(&updated)->GetByte_0xC();
+            *(unsigned char *)&saveStruct = updated.Get();
             blk->SetInt8(0x41cf, (char *)&saveStruct);
         }
     }
@@ -308,7 +308,7 @@ void ArmyControl::WriteToSave(void *saveStruct)
                 armyInfos[index]->WriteToSave(&elem);
             }
         }
-        unsigned short v = reinterpret_cast<Stub *>(&enabled)->GetByte_0xC();
+        unsigned short v = enabled.Get();
         blk->SetUInt16(0x41c9, &v);
         v = (unsigned short)actionSet.Get();
         blk->SetUInt16(0x41ca, &v);

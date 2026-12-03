@@ -2027,3 +2027,9 @@ int CVirtualMachine::RunScriptSituation(void **savedScript, int a, int b)
 
 // The stack's destructor (a jump to Clear), emitted out of line.
 // FUNCTION: 0x00A2F7E0 CVirtualMachineStack::~CVirtualMachineStack
+
+// folded in the exe with Stub::GetDword_0x0 (0x004621C0)
+ScriptVariableNames * CVirtualMachine::GetDword_0x0()
+{
+    return variableNames;
+}

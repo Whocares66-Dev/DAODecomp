@@ -64,3 +64,19 @@ void *PerformAbilityMessage::GetName()
     static ECBase::ECString s_name(L"PerformAbilityMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void PerformAbilityMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void PerformAbilityMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void PerformAbilityMessage::vf24(int,int)
+{}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void PerformAbilityMessage::vf20(int,int,int,int)
+{}

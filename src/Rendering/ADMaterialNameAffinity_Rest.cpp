@@ -28,3 +28,7 @@ Renderer::ADMaterialNameAffinity::ADMaterialNameAffinity(const wchar_t *n)
 Renderer::ADMaterialNameAffinity::~ADMaterialNameAffinity()
 {
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+void Renderer::ADMaterialNameAffinity::vf08()
+{}

@@ -197,7 +197,7 @@ void __cdecl SetTextureQuality(int level);
 
 static __forceinline bool GetGraphicsOption(SmartData::Attribute<bool> &option)
 {
-    unsigned char value = reinterpret_cast<Stub *>(&option)->GetByte_0xC();
+    unsigned char value = option.Get();
     return reinterpret_cast<const bool &>(value);
 }
 
@@ -575,21 +575,21 @@ bool EclipseGame::ShutdownResourceManager()
 // FUNCTION: 0x00404260
 bool EclipseGame::InitializeSound()
 {
-    if (!reinterpret_cast<Stub *>(&g_ClientOptions->soundDisabled)->GetByte_0xC())
+    if (!g_ClientOptions->soundDisabled.Get())
     {
         unsigned int h = reinterpret_cast<unsigned int>(platform->vf10());
         unsigned int b;
-        *(unsigned char *)&b = reinterpret_cast<Stub *>(&g_ClientOptions->useStereoSound)->GetByte_0xC();
+        *(unsigned char *)&b = g_ClientOptions->useStereoSound.Get();
         if (SoundManager::Get()->Initialize(0, b, h))
         {
             SoundManager::Get()->SyncProjects();
             unsigned int musicDisabled;
             reinterpret_cast<unsigned char &>(musicDisabled) =
-                reinterpret_cast<Stub *>(&g_ClientOptions->musicSystemDisabled)->GetByte_0xC();
+                g_ClientOptions->musicSystemDisabled.Get();
             SoundManager *sound = SoundManager::Get();
             sound->music->Initialize(reinterpret_cast<const bool &>(musicDisabled));
             bool noAudio =
-                !reinterpret_cast<Stub *>(&g_ClientOptions->debugOptions.disableSoundOcclusion)->GetByte_0xC();
+                !g_ClientOptions->debugOptions.disableSoundOcclusion.Get();
             SoundManager::Get()->occlusionEnabled = noAudio;
             g_ClientOptions->ApplyAudioOptions();
             Graphics::IMoviePlayer *moviePlayer = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
@@ -624,16 +624,16 @@ bool EclipseGame::InitializeGame()
         return false;
     }
     CClientOptions *opts = g_ClientOptions;
-    f208 = reinterpret_cast<Stub *>(&opts->debugOptions.disableCutscenes)->GetByte_0xC();
+    f208 = opts->debugOptions.disableCutscenes.Get();
     if (f20a == 0)
     {
-        f20a = reinterpret_cast<Stub *>(&opts->debugOptions.stfu)->GetByte_0xC();
+        f20a = opts->debugOptions.stfu.Get();
     }
     if (f209 == 0)
     {
-        f209 = reinterpret_cast<Stub *>(&opts->disableIntroMovies)->GetByte_0xC();
+        f209 = opts->disableIntroMovies.Get();
     }
-    if (reinterpret_cast<Stub *>(&opts->debugOptions.suppressWarningPopups)->GetByte_0xC() != 0)
+    if (opts->debugOptions.suppressWarningPopups.Get() != 0)
     {
         static_cast<ECLog *>(EngineServices::GetLog())->unk87A = 1;
     }
@@ -1566,4 +1566,22 @@ float EclipseGame::s_infinity = std::numeric_limits<float>::infinity();
 bool EclipseGame::IsConsoleEnabled()
 {
     return *reinterpret_cast<bool *>(&f270);
+}
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool EclipseGame::OnInitializeConsole()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool EclipseGame::ShutdownConsole()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool EclipseGame::ShutdownInput()
+{
+    return 1;
 }

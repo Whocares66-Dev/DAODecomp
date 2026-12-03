@@ -1128,3 +1128,17 @@ void *ECPrivate::Pool::Reallocate(void *ptr, unsigned int newSize)
     ((unsigned int *)((Block *)this)->GetFooter(block))[1] = newSize;
     return ptr;
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool ECPrivate::Pool::SetSubPoolGranule(unsigned int)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void ECPrivate::Pool::DestroySubPool(unsigned int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void ECPrivate::Pool::vf40(int)
+{}

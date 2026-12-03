@@ -12,6 +12,10 @@ struct Vector3f
 
 } // namespace Math
 class NxActor;
+namespace Physics
+{
+class PhysicsActor;
+}
 class CInstance;
 
 class CInstancePhysicsNode : public Physics::ISimulatableNode
@@ -19,12 +23,12 @@ class CInstancePhysicsNode : public Physics::ISimulatableNode
   public:
     CInstancePhysicsNode(CInstance *owner, const Math::Vector3f &p, const void *q);
     virtual void GetWorldMatrix(void *outMatrix);
-    virtual int GetPhysicsActor();
+    virtual Physics::PhysicsActor *GetPhysicsActor();
     virtual void *GetOwnerSimulatable();
     virtual void ClearPhysicsActor();
     virtual void MarkPhysicsMoved();
     virtual void Update();
-    NxActor *unk4;
+    Physics::PhysicsActor *unk4;
     int pad8[2];
     __m128 worldRows[4];
     CInstance *unk50;

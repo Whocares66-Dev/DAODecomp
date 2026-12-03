@@ -721,3 +721,7 @@ bool Renderer::ScaleformRenderer::OnDeviceReset()
 {
     return LoadShaders();
 }
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Renderer::ScaleformRenderer::ReleaseResources()
+{}

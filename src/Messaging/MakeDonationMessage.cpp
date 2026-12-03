@@ -1,4 +1,5 @@
 #include "MakeDonationMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo MakeDonationMessage::s_classInfo = {-1, 0};
@@ -62,4 +63,30 @@ void *MakeDonationMessage::GetName()
 {
     static ECBase::ECString s_name(L"MakeDonationMessage");
     return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void MakeDonationMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void MakeDonationMessage::vf0C()
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void MakeDonationMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void MakeDonationMessage::vf24(int,int)
+{}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void MakeDonationMessage::vf20(int,int,int,int)
+{}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void MakeDonationMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&unk4);
 }

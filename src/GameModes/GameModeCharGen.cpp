@@ -335,3 +335,9 @@ int GameModeCharGen::RegisterClass()
 #pragma warning(pop)
 
 ECBase::ECString GameModeCharGen::HandleMessage_CharGenGoBackMessage::s_charGenScreenName(L"CharGen");
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GameModeCharGen::RunsWorld()
+{
+    return 0;
+}

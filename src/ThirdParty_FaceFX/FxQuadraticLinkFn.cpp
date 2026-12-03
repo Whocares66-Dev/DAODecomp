@@ -64,3 +64,9 @@ FxQuadraticLinkFn::FxQuadraticLinkFn() : description(" y = a * x ^2 ", -1)
 
 } // namespace Face
 } // namespace OC3Ent
+
+// the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)
+int OC3Ent::Face::FxQuadraticLinkFn::vf20()
+{
+    return 2;
+}

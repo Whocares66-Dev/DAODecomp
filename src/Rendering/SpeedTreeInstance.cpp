@@ -337,3 +337,49 @@ void GraphicsStructures::SpeedTreeInstance::UpdateYawVector()
     yawVector[2] = -s;
     yawVector[3] = 0.0f;
 }
+
+// the exe folds this trivial body with Stub::ReturnZero_4 (0x009BD510)
+unsigned int GraphicsStructures::SpeedTreeInstance::GetPhysicsDescriptionNames(void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+Graphics::IAnimatable * GraphicsStructures::SpeedTreeInstance::GetAnimatable()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+unsigned int GraphicsStructures::SpeedTreeInstance::GetColumnCount()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void * GraphicsStructures::SpeedTreeInstance::GetSimulatableUserData()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+unsigned int GraphicsStructures::SpeedTreeInstance::vf20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GraphicsStructures::SpeedTreeInstance::AddGroupsMaskBits(unsigned int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GraphicsStructures::SpeedTreeInstance::SetGroupsMask(unsigned int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GraphicsStructures::SpeedTreeInstance::SetSimulatableUserData(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GraphicsStructures::SpeedTreeInstance::vf1C(unsigned int)
+{}

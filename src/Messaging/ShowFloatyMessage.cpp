@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "ShowFloatyMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 #include "HideFloatyMessage.h"
@@ -80,4 +81,26 @@ void HideFloatyMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void ShowFloatyMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void ShowFloatyMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void ShowFloatyMessage::vf24(int,int)
+{}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void ShowFloatyMessage::vf20(int,int,int,int)
+{}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void ShowFloatyMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&unk4);
 }

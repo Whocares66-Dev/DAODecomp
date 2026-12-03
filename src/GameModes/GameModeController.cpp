@@ -315,7 +315,7 @@ bool GameModeController::HasLoadingRequest()
 bool GameModeController::HandleMessage_UserTogglePauseMessage(void *msg)
 {
     CClientExoApp *app = g_clientExoApp;
-    app->SetPaused(!reinterpret_cast<Stub *>(&app->pausedFlag)->GetByte_0xC(), true);
+    app->SetPaused(!app->pausedFlag.Get(), true);
     return true;
 }
 

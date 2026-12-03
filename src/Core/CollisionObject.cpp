@@ -80,3 +80,13 @@ namespace Math
 {
 
 } // namespace Math
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int Math::CollisionObject::vf08()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Math::CollisionObject::vf04(void *)
+{}

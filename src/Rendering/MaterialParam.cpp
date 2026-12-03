@@ -371,3 +371,31 @@ unsigned short Graphics::MaterialParam::GetSamplerIndex()
 {
     return 0xFFFF;
 }
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int Graphics::MaterialTextureParam::GetType()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void * Graphics::MaterialParam::GetValueAddress()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void * Graphics::MaterialParam::GetValueReference()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+unsigned int Graphics::MaterialParam::GetValueSize()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Graphics::MaterialParam::SetSamplerIndex(unsigned short)
+{}

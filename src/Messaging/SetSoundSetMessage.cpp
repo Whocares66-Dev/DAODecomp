@@ -1,4 +1,5 @@
 #include "SetSoundSetMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo SetSoundSetMessage::s_classInfo = {-1, 0};
@@ -68,4 +69,26 @@ void *SetSoundSetMessage::GetName()
 {
     static ECBase::ECString s_name(L"SetSoundSetMessage");
     return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SetSoundSetMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SetSoundSetMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SetSoundSetMessage::vf24(int,int)
+{}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void SetSoundSetMessage::vf20(int,int,int,int)
+{}
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void SetSoundSetMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
 }

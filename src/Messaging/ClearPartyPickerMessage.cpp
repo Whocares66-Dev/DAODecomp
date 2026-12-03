@@ -25,3 +25,23 @@ void *ClearPartyPickerMessage::GetName()
     static ECBase::ECString s_name(L"ClearPartyPickerMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void ClearPartyPickerMessage::Read(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void ClearPartyPickerMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void ClearPartyPickerMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void ClearPartyPickerMessage::vf24(int,int)
+{}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void ClearPartyPickerMessage::vf20(int,int,int,int)
+{}

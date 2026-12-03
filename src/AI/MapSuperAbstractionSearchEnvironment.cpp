@@ -205,3 +205,9 @@ float Pathfinding::MapSuperAbstractionSearchEnvironment::Cost(unsigned a, unsign
     }
     return r;
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool Pathfinding::MapSuperAbstractionSearchEnvironment::IsDoorCell(unsigned int)
+{
+    return 0;
+}

@@ -2217,3 +2217,19 @@ void GameModeLoading::PlaceParty()
     module->arrival = arrivalPoint;
     g_clientExoApp->RefreshAreaCreatureLightSubsets(area);
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool GameModeLoading::TakesData()
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
+bool GameModeLoading::UpdatesModule()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GameModeLoading::RegisterMessageHandlers()
+{}

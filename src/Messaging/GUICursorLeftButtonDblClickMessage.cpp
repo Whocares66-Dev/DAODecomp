@@ -63,3 +63,19 @@ void *GUICursorLeftButtonDblClickMessage::GetName()
     static ECBase::ECString s_name(L"GUICursorLeftButtonDblClickMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GUICursorLeftButtonDblClickMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void GUICursorLeftButtonDblClickMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void GUICursorLeftButtonDblClickMessage::vf24(int,int)
+{}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void GUICursorLeftButtonDblClickMessage::vf20(int,int,int,int)
+{}

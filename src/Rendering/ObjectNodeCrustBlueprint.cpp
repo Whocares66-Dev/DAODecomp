@@ -134,3 +134,9 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
     owner->AddCrustNode(node);
     return node;
 }
+
+// the exe folds this trivial body with bytes b890010000c3 (0x005B0A90)
+unsigned int GraphicsStructures::ObjectNodeCrustBlueprint::GetNodeSize()
+{
+    return 400;
+}

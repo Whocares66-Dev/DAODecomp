@@ -299,3 +299,15 @@ void GraphicsStructures::ObjectNodeLightProbe::Score(const Math::Vector4f *cente
     r = (float)((2.0 - r * s) * r);
     score = r;
 }
+
+// the exe folds this trivial body with Stub::ReturnTwo (0x004CCAE0)
+void GraphicsStructures::ObjectNodeAmbientLight::vf10()
+{}
+
+// the exe folds this trivial body with Stub::ReturnThree (0x004CE240)
+void GraphicsStructures::ObjectNodeLightProbe::vf10()
+{}
+
+// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
+void GraphicsStructures::ObjectNodePointLight::vf10()
+{}

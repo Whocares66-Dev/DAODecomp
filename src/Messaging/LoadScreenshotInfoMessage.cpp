@@ -1,4 +1,5 @@
 #include "LoadScreenshotInfoMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo LoadScreenshotInfoMessage::s_classInfo = {-1, 0};
@@ -40,4 +41,10 @@ void *LoadScreenshotInfoMessage::GetName()
 {
     static ECBase::ECString s_name(L"LoadScreenshotInfoMessage");
     return &s_name;
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
+void LoadScreenshotInfoMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadInt32(&unk4);
 }

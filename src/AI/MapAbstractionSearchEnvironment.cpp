@@ -838,3 +838,9 @@ int Pathfinding::World::Step(void *start, void *goal, unsigned int params, void 
     }
     return iVar3;
 }
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool Pathfinding::MapAbstractionSearchEnvironment::IsDoorCell(unsigned int)
+{
+    return 0;
+}

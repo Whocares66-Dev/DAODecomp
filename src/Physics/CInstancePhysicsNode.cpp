@@ -28,3 +28,23 @@ void CInstancePhysicsNode::ClearPhysicsActor()
 {
     unk4 = 0;
 }
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CInstancePhysicsNode::MarkPhysicsMoved()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CInstancePhysicsNode::Update()
+{}
+
+// folded in the exe with the shared mov eax,[ecx+4] getter (0x00A222A0)
+Physics::PhysicsActor *CInstancePhysicsNode::GetPhysicsActor()
+{
+    return unk4;
+}
+
+// folded in the exe with Stub::GetDword_0x50 (0x00875220)
+void * CInstancePhysicsNode::GetOwnerSimulatable()
+{
+    return unk50;
+}

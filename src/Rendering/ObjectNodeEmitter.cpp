@@ -446,3 +446,7 @@ Vector3 *Vector3::RotateAboutAxis(Vector3 *__restrict out, const Vector3 *v, con
     *out = r;
     return out;
 }
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GraphicsStructures::ObjectNodeEmitter::vf94()
+{}

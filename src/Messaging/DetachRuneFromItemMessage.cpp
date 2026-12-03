@@ -1,4 +1,5 @@
 #include "DetachRuneFromItemMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo DetachRuneFromItemMessage::s_classInfo = {-1, 0};
@@ -58,4 +59,26 @@ void *DetachRuneFromItemMessage::GetName()
 {
     static ECBase::ECString s_name(L"DetachRuneFromItemMessage");
     return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void DetachRuneFromItemMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void DetachRuneFromItemMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void DetachRuneFromItemMessage::vf24(int,int)
+{}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void DetachRuneFromItemMessage::vf20(int,int,int,int)
+{}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void DetachRuneFromItemMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&slotIndex);
 }

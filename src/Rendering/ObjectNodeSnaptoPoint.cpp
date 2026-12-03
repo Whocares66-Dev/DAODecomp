@@ -88,3 +88,8 @@ void GraphicsStructures::ObjectNodeSnaptoPoint::GetMemoryFootprint(int *size, in
 }
 
 } // namespace GraphicsStructures
+// the exe folds this trivial body with bytes b880010000c3 (0x005B0580)
+unsigned int GraphicsStructures::ObjectNodeSnaptoPointBlueprint::GetNodeSize()
+{
+    return 384;
+}

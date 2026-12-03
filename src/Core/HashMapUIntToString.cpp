@@ -219,7 +219,7 @@ void __cdecl SetTextureQuality(int level);
 
 static __forceinline bool GetGraphicsOption(SmartData::Attribute<bool> &option)
 {
-    unsigned char value = reinterpret_cast<Stub *>(&option)->GetByte_0xC();
+    unsigned char value = option.Get();
     return reinterpret_cast<const bool &>(value);
 }
 

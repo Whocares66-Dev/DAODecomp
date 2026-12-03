@@ -1,4 +1,5 @@
 #include "ShowAllFloatiesMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo ShowAllFloatiesMessage::s_classInfo = {-1, 0};
@@ -62,4 +63,30 @@ void *ShowAllFloatiesMessage::GetName()
 {
     static ECBase::ECString s_name(L"ShowAllFloatiesMessage");
     return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void ShowAllFloatiesMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void ShowAllFloatiesMessage::vf0C()
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void ShowAllFloatiesMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void ShowAllFloatiesMessage::vf24(int,int)
+{}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void ShowAllFloatiesMessage::vf20(int,int,int,int)
+{}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void ShowAllFloatiesMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&unk4);
 }

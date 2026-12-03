@@ -97,3 +97,9 @@ EC::Cutscene::Actor::ActionSpeakLine::ActionSpeakLine(Gff4::StructReader *reader
     }
     stop = 1e10f;
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
+bool EC::Cutscene::Actor::ActionSpeakLine::vf18()
+{
+    return 1;
+}

@@ -18,7 +18,7 @@ class RIMSource : public ErfSource, public Multithreading::Task
                          unsigned int size); // slot 6, 0x00821560 (folded Stub::ReturnTrue_8)
     virtual void Close();                    // slot 7, 0x004CCB00
     virtual int GetSortRank();               // slot 8
-    virtual void vf24();                     // new slot 9
+    virtual bool vf24();                     // new slot 9
     virtual bool vf28(int);                     // new slot 10
     virtual int Execute(float dt);           // Task slot 2, 0x004CE970
 

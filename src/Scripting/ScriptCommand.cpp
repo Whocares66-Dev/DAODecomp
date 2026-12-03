@@ -8785,7 +8785,7 @@ int ScriptCommand::TOGGLEGAMEPAUSE(int, int)
     if (r == 0)
     {
         CClientExoApp *app = g_clientExoApp;
-        app->SetPaused(((Stub *)&app->pausedFlag)->GetByte_0xC() == 0, r);
+        app->SetPaused(app->pausedFlag.Get() == 0, r);
         return 0;
     }
     if (flag != 0)
@@ -8873,8 +8873,7 @@ int ScriptCommand::ISPARTYAIENABLED(int, int)
     int tactics = (int)PartyTactics::Of(obj);
     if (tactics != 0)
     {
-        Stub *s = (Stub *)(tactics + 0x5c);
-        esi = s->GetByte_0xC();
+        esi = reinterpret_cast<PartyTactics *>(tactics)->enabled.Get();
     }
     return g_pVirtualMachine->StackPushInteger(esi) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -9409,8 +9408,7 @@ int ScriptCommand::ISITEMIRREMOVABLE(int, int)
     void *item = g_clientExoApp->GetItemById(id);
     if (item != 0)
     {
-        Stub *s = (Stub *)((char *)item + 0x630);
-        result = s->GetByte_0xC();
+        result = static_cast<CCItem *>(item)->irremovable.Get();
     }
     return g_pVirtualMachine->StackPushInteger(result) ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -9426,7 +9424,7 @@ int ScriptCommand::ISITEMINDESTRUCTIBLE(int, int)
     void *item = g_clientExoApp->GetItemById(obj);
     if (item != 0)
     {
-        result = ((Stub *)((char *)item + 0x640))->GetByte_0xC();
+        result = static_cast<CCItem *>(item)->indestructible.Get();
     }
     if (g_pVirtualMachine->StackPushInteger(result) != 0)
         return 0;
@@ -9626,7 +9624,7 @@ int ScriptCommand::REMOVEITEMFROMINVENTORY(int, int argc)
     CCItem *item = g_clientExoApp->GetItemById(objId);
     if (item != 0)
     {
-        if (((Stub *)((char *)item + 0x5d0))->GetByte_0xC() == 0)
+        if (item->defaultAmmo.Get() == 0)
         {
             ItemMove move = ItemLocation::RemoveItemFromItsLocation(item, count);
             if (move.success && move.item != 0)

@@ -11,7 +11,7 @@ class CreaturePropertyDepletable : public CreaturePropertyAttribute
     virtual ~CreaturePropertyDepletable()
     {
     }
-    virtual void vf00();
+    virtual int vf00();
     virtual void *Clone(void *);
     virtual void SetBase(float);
     virtual void AddModifier(float);

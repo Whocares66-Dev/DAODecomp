@@ -24,11 +24,11 @@ class GameModeCutscene : public GameMode
   public:
     DAO_DECLARE_CLASS_INFO(GameMode::StaticClassInfo())
     virtual int vf78(int arg);                                  // new slot 30, 0x00917480
-    virtual void vf7C();                                        // new slot 31, 0x0079B310
+    virtual int vf7C();                                        // new slot 31, 0x0079B310
     virtual int vf80(int arg);                                  // new slot 32, 0x00917480
-    virtual void vf84();                                        // new slot 33, 0x0079B310
+    virtual int vf84();                                        // new slot 33, 0x0079B310
     virtual int vf88(int arg);                                  // new slot 34, 0x00917480
-    virtual void vf8C();                                        // new slot 35, 0x0079B310
+    virtual int vf8C();                                        // new slot 35, 0x0079B310
     virtual int vf90(int arg);                                  // new slot 36, 0x00917480
     virtual int vf94(int arg);                                  // new slot 37, 0x00917480
     virtual int vf98(int arg);                                  // new slot 38, 0x00917480

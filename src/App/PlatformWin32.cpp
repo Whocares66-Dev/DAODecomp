@@ -976,3 +976,9 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
 done:
     return result;
 }
+
+// folded in the exe with Stub::GetDword_0x48 (0x0081F0F0)
+void * Eclipse::PlatformWin32::vf10()
+{
+    return mainWindow;
+}

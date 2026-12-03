@@ -95,7 +95,7 @@ void PartyTacticEntry::WriteToSave(void *saveStruct)
     Gff4::BlockRef *blk = (Gff4::BlockRef *)saveStruct;
     if (*(int *)saveStruct == 0)
         return;
-    *(unsigned char *)&saveStruct = ((Stub *)&enabled)->GetByte_0xC();
+    *(unsigned char *)&saveStruct = enabled.Get();
     blk->SetUInt8(0x41b9, &saveStruct);
     *(unsigned char *)&saveStruct = (unsigned char)target.Get();
     blk->SetUInt8(0x41ba, &saveStruct);

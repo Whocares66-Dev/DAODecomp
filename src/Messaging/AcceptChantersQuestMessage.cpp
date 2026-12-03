@@ -1,4 +1,5 @@
 #include "AcceptChantersQuestMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo AcceptChantersQuestMessage::s_classInfo = {-1, 0};
@@ -62,4 +63,26 @@ void *AcceptChantersQuestMessage::GetName()
 {
     static ECBase::ECString s_name(L"AcceptChantersQuestMessage");
     return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void AcceptChantersQuestMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void AcceptChantersQuestMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void AcceptChantersQuestMessage::vf24(int,int)
+{}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void AcceptChantersQuestMessage::vf20(int,int,int,int)
+{}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void AcceptChantersQuestMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&questIndex);
 }
