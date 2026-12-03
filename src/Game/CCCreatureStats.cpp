@@ -66,7 +66,6 @@ template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::p
 template <> int &stdext::hash_map<ECBase::ECString, int>::operator[](const ECBase::ECString &key);
 template <>
 StringMap<int, ECBase::ECString>::Map::iterator StringMap<int, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &key);
-// FUNCTION: 0x005066E0 StringMap<int,ECBase::ECString>::Contains
 template bool StringMap<int, ECBase::ECString>::Contains(const ECBase::ECString &key);
 
 template <>

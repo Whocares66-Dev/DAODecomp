@@ -245,7 +245,6 @@ static __forceinline bool HasCollisionBit(const GroundHit &hit, int bit)
 template __declspec(noinline) Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](unsigned);
 template <>
 CCArea::CreaturePoolMap::Map::iterator CCArea::CreaturePoolMap::Map::_Mybase::lower_bound(const ECBase::ECString &key);
-// FUNCTION: 0x005066E0 StringMap<ECBase::ECDynArray<unsigned int> *,ECBase::ECString>::Contains
 template bool StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString>::Contains(const ECBase::ECString &key);
 template <> __forceinline ECBase::ECDynArray<EventListenerEntry *>::~ECDynArray()
 {

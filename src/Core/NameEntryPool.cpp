@@ -3,6 +3,8 @@
 #include "ECBase/ECString.h"
 #include "Multithreading/ScopedLock.h"
 
+template __declspec(noinline) void std::vector<ScriptVariableNames::Entry *>::resize(size_type);
+
 // FUNCTION: 0x004E79D0
 void NameEntryPool::ReleaseAllEntries()
 {
@@ -41,6 +43,27 @@ NameEntryPool::~NameEntryPool()
     ReleaseAllEntries();
     for (unsigned int i = 0; i < blocks.size(); ++i)
         ::operator delete(blocks[i]);
+}
+
+// NONMATCHING: 66 bytes differ; VC8 register colouring (this in edi, the new block in ebx; the exe has them the other way round) and the slot address kept as an index scaled each time instead of the exe's separate byte-offset counter
+// FUNCTION: 0x004E8060
+unsigned char NameEntryPool::Grow(unsigned int n)
+{
+    if (n <= 1)
+        n = 1;
+    char *block = (char *)::operator new(n * sizeof(ScriptVariableNames::Entry));
+    if (!block)
+        return 0;
+    blocks.push_back(block);
+    unsigned int index = slots.size();
+    slots.resize(index + n);
+    for (; n > 0; --n)
+    {
+        *slots.GetOrDefault(index) = (ScriptVariableNames::Entry *)block;
+        ++index;
+        block += sizeof(ScriptVariableNames::Entry);
+    }
+    return 1;
 }
 
 // FUNCTION: 0x004E8110

@@ -270,6 +270,7 @@ template __declspec(noinline) void std::_Sort(GraphicsStructures::ExportValue *,
 
 // The entry at 0x005794E0 receives the manager and tail-calls its embedded
 // pool.
+// FUNCTION: 0x005794E0
 __declspec(noinline) Renderer::LightState *GraphicsStructures::GraphicsStructuresManager::AcquireLightState()
 {
     return lightStatePool.AcquireConstructed();

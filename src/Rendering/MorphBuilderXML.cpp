@@ -26,7 +26,6 @@ typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> 
 
 template <> GraphicsStructures::Morph::NodeInfo &MorphNodeMap::operator[](const ECBase::ECString &);
 template <> MorphNodeMap::iterator MorphNodeMap::_Mybase::lower_bound(const ECBase::ECString &);
-// FUNCTION: 0x005066E0 StringMap<GraphicsStructures::Morph::NodeInfo,ECBase::ECString>::Contains
 template bool StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Contains(const ECBase::ECString &);
 
 extern ECBase::ECString g_morphNameAttribute;
