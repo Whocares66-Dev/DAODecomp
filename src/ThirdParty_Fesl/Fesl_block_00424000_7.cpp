@@ -74,7 +74,7 @@ int TagFieldGetNumber(int, int);
 #include <stdlib.h>
 #include <new>
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 struct FeslBaseA
 {

@@ -10,7 +10,7 @@
 #include <Fesl/ConnectionManagerImpl.h>
 #include <Fesl/NextChunkReader.h>
 #include <Fesl/FeslUnknown_00421FB0.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslUnknown_004385C0.h"
 #include "Fesl/FeslUnknown_0043AED0.h"
 #include "Fesl/MemberCallback.h"

@@ -5,7 +5,7 @@
 #pragma inline_depth()
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/HostResolver.h"
 #include "Fesl/FeslUnknown_004235B0.h"
 #include "Fesl/TheaterTransactionTransport.h"
@@ -33,7 +33,7 @@
 
 using namespace Fesl;
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 extern Fesl::TheaterTransactionTransport DAT_00BF1DE0;

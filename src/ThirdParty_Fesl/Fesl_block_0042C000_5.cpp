@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <new>
 #include <intrin.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/AriesConnection.h"
 
 extern char *DAT_00BF1988;
@@ -45,7 +45,7 @@ struct Logger
     virtual bool enabled();
 };
 extern Logger *DAT_00C1D9E8;
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 namespace DirtySDK
 {
 int TagFieldGetDelim(unsigned char *, unsigned char *, int, unsigned char *);

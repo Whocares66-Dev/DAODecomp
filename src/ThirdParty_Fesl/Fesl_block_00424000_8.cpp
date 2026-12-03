@@ -32,10 +32,10 @@ typedef struct
 } FeslIterator;
 
 #include <stdlib.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 
 class ServiceHubImpl;
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 // Local layout names for the RTTI-less interfaces. The primary table at
 // 0x00AE3A20 includes the builders for the "fsys" system transactions.

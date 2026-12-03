@@ -8,13 +8,13 @@
 #include "Fesl/GameManagerParametersImpl.h"
 #include "Fesl/ServerInfoImpl.h"
 #include "Fesl/TitleInfoImpl.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/TitleParametersImpl.h"
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 extern Fesl::Debug *DAT_00C1D9E8;
 extern const char DAT_00AE4158[];
 extern Fesl::TitleParametersImpl *DAT_00C1DA08;

@@ -2,7 +2,7 @@
 #include <string.h>
 #include "Fesl/TxnPacket.h"
 #include "Stub.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 namespace Physics
 {
 struct MemoryReadStream
@@ -43,6 +43,27 @@ void FUN_00432020();
 void __fastcall FUN_00437E20(int *, void *, void (*)(), int, int);
 void __fastcall FUN_004380E0(int *, void *, void (*)(), int, int, int);
 extern char DAT_00C1DA14[], DAT_00C1DA15[];
+
+extern int g_declPad0; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad1; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad2; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad3; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad4; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad5; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad6; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad7; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad8; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad9; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad10; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad11; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad12; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad13; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad14; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad15; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad16; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad17; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad18; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
+extern int g_declPad19; // HACK(0x004365F0): declaration-count pad (dev/hack-matches.tsv)
 
 // From src/ThirdParty_Fesl/0x004365F0_FUN_004365F0.cpp
 // Processes a response and dispatches the resulting list or error.

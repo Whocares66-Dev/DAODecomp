@@ -13,7 +13,7 @@
 #include "Physics/SphereShapePrototype.h"
 #include "Physics/ShapePrototype.h"
 #include "Graphics/IMemoryFootprint.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslUnknown_00431B50.h"
 
 void operator delete(void *) throw();

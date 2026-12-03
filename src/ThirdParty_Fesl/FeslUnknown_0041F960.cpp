@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/TxnPacket.h"
 #include "Fesl/RankingService.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/DebugImpl.h"
 #include "Fesl/AriesConnection.h"
 #include "Fesl/FrameworkParameters.h"
@@ -12,7 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 extern Fesl::Debug *DAT_00C1D9E8;
 extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 

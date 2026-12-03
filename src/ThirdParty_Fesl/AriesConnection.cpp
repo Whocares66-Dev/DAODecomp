@@ -1,12 +1,12 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/AriesConnection.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/CriticalSection.h"
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 
 static __forceinline int ConnectAries(unsigned short port, unsigned ip, DirtySDK::ProtoAriesRef *aries)

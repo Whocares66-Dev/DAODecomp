@@ -1,11 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/FeslUnknown_00425940.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 // FUNCTION: 0x00421550
 void *Fesl::FeslUnknown_00425940::FUN_00421550(size_t size)

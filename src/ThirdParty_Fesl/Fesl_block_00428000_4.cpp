@@ -5,12 +5,12 @@
 #include <new>
 #include <intrin.h>
 #include <string.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/RankingService.h"
 
 extern const char *DAT_00BF1AFC;
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 struct FeslBaseA
 {

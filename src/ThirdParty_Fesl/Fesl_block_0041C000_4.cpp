@@ -1,11 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/TagFieldReader.h"
 #include "Fesl/FeslUnknown_00436AA0.h"
 #include "ServiceHubImpl.h"
 #include <stdio.h>
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 // From src/ThirdParty_Fesl/0x0041CF20_FUN_0041CF20.cpp
 // Writes the entry count, then each key and value.
@@ -16,7 +16,7 @@ int Fesl::TagFieldReader::vf04(void *output)
     archive->FUN_00436AA0(GetCount());
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
-    Allocator *allocator = DAT_00C1D9E0;
+    AllocatorImpl *allocator = DAT_00C1D9E0;
     char *key = static_cast<char *>(allocator->vf07_Allocate(FUN_0041D1C0(), 2));
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");

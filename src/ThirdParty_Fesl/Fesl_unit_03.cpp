@@ -54,7 +54,7 @@ void FeslObject::FUN_0042D020(FeslObject *object, const void *data, unsigned cou
 }
 
 #include <string.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 struct FeslFields
 {
     int data[16];

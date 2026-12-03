@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ErrorQueue.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/DebugImpl.h"
 #include "Fesl/TagFieldReader.h"
 #include "Fesl/TxnPacket.h"
@@ -15,7 +15,7 @@
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 extern Fesl::Debug *DAT_00C1D9E8;
 
 __forceinline Fesl::TxnPacket::~TxnPacket()

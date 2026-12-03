@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <intrin.h>
 #include <stdlib.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 
 struct FeslPair
 {
@@ -93,7 +93,7 @@ __forceinline char *copyRange(const char *first, const char *last, char *out)
 // Appends a range of characters to the buffer.
 
 extern "C" int __cdecl printf(const char *, ...);
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 struct Quad
 {
     int a, b, c, d;

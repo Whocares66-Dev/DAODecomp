@@ -38,7 +38,7 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "SoundManager.h"
 #include "Fesl/FeslUnknown_0043AED0.h"
 #include "Fesl/TxnPacket.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslDate.h"
 #include "Fesl/FeslUnknown_00431350.h"
 #include "Fesl/TelemetryManagerImpl.h"
@@ -4752,7 +4752,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
 #include "Stub.h"
 #include "IniFile.h"
 #include "Fesl/DebugImpl.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/TitleParametersImpl.h"
 
 Messages::ClassInfo OnlineFeatures::s_classInfo = {-1, 0};

@@ -5,9 +5,9 @@
 #include <string.h>
 #include <stdio.h>
 #include "Physics/IPhysicsTriggerReport.h" // verified class header (tools/adopt.py)
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 // Allocates and clears an array with a trailing sentinel.
 
 namespace DirtySDK

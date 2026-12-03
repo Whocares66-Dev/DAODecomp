@@ -3,7 +3,7 @@
 #include "Stub.h"
 #include <string.h>
 #include "Physics/IPhysicsTriggerReport.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 
 typedef void(__thiscall *FeslVirtualMethod)(void *, int, int, int, int);
 

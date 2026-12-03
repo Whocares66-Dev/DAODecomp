@@ -1,11 +1,11 @@
 #pragma once
 
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslUnknown_00431180.h"
 #include <stdio.h>
 #include <stdlib.h>
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 class ServiceHubImpl;
 

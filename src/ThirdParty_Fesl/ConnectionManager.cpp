@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/ConnectionListener.h"
 #include "Fesl/FeslUnknown_0041CB10.h"
 #include "Fesl/FrameworkParameters.h"
@@ -34,7 +34,7 @@
 
 using namespace Fesl;
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 

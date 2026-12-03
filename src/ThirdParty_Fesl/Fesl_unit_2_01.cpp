@@ -49,7 +49,7 @@ void __fastcall FUN_004334E0(PacketSender *self, void *, FeslData *input)
     }
 }
 
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 class FeslObject
 {
   public:
@@ -91,7 +91,7 @@ void FeslOwner::FUN_00433D40(int unused)
     if (object)
     {
         object->FUN_00431710(0, 0);
-        Fesl::Allocator *allocator = Fesl::Allocator::GetInstance();
+        Fesl::AllocatorImpl *allocator = Fesl::Allocator::GetInstance();
         allocator->vf08_Free(object, 0);
         object = 0;
     }

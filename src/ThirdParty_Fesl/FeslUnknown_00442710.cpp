@@ -10,7 +10,7 @@
 #include "Fesl/TxnPacket.h"
 #include "Fesl/UserInfoRecord.h"
 #include "Fesl/FeslUnknown_00442940.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include <intrin.h>
 #include <new>
 #include <string.h>
