@@ -138,6 +138,25 @@ void Graphics::MaterialObjectInstance::SetInstanceOverride(void *instance, int c
     inst44 = p;
 }
 
+// The providers' virtuals: each instance folds with a shared body in the exe (Get: Stub::GetDword_0x4
+// 0x00A222A0 by reference, Stub::GetAddress_0x4 0x006EF100 or Stub::GetAddress_0x10 0x00818630 by value;
+// Set by reference: Stub::SetDword_0x4 0x00837BF0; unk0C: return true 0x004137C0 by reference, return false
+// 0x005C5E80 by value). The by-value Sets are their own functions below.
+template <class T, class A> void *MaterialInstance::ParameterValueProvider<T, A>::Get()
+{
+    return access.Get();
+}
+
+template <class T, class A> void MaterialInstance::ParameterValueProvider<T, A>::Set(const T *value)
+{
+    access.Set(value);
+}
+
+template <class T, class A> bool MaterialInstance::ParameterValueProvider<T, A>::unk0C()
+{
+    return A::IsReference();
+}
+
 // FUNCTION: 0x004F28E0 Graphics::MaterialObjectInstance::ParameterValueProvider<Math::VectorUA4f, Graphics::MaterialObjectInstance::ParameterAccessByValue<Math::VectorUA4f> >::ParameterValueProvider
 template <>
 __declspec(noinline) MaterialInstance::ParameterValueProvider<
@@ -208,7 +227,7 @@ bool Graphics::MaterialObjectInstance::HasSemanticAffinity(int affinity)
     ECBase::ECDynArray<MaterialSemantic *> *semantics = (reinterpret_cast<MaterialObjectRef *>(this)->*get)();
     for (unsigned i = 0; i < semantics->size(); ++i)
     {
-        if (reinterpret_cast<Stub *>((*semantics)[i])->GetDword_0x3C() == affinity)
+        if ((*semantics)[i]->GetId() == affinity)
             return true;
     }
     return false;

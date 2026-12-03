@@ -284,3 +284,54 @@ void D3DDriver::D3DBatchIndex::SetStartIndex(unsigned int index)
 {
     startIndex = index;
 }
+
+// Graphics::Batch's trivial virtuals: the exe folds each with a shared body (Stub::GetDword_0x8 0x007B51E0,
+// Stub::NoOp_4 0x00455850, Stub::ReturnZero 0x004137B0)
+unsigned int Graphics::Batch::GetFlags()
+{
+    return flags;
+}
+
+void Graphics::Batch::SetElementCount(unsigned)
+{
+}
+
+void Graphics::Batch::SetFirstVertex(unsigned)
+{
+}
+
+int Graphics::Batch::GetParam()
+{
+    return 0;
+}
+
+void Graphics::Batch::SetStartIndex(unsigned int)
+{
+}
+
+int Graphics::Batch::GetStartIndex()
+{
+    return 0;
+}
+
+void Graphics::Batch::SetVertexCount(unsigned int)
+{
+}
+
+int Graphics::Batch::GetVertexCount()
+{
+    return 0;
+}
+
+void Graphics::Batch::SetMinVertexIndex(unsigned int)
+{
+}
+
+int Graphics::Batch::GetResourceContext()
+{
+    return 0;
+}
+
+void Graphics::Batch::SetIndexStream(void *)
+{
+}

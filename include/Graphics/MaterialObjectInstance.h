@@ -57,6 +57,18 @@ class MaterialObjectInstance : public IMemoryFootprint
         __forceinline ParameterAccessByReference(const void *v) : value((T *)v)
         {
         }
+        __forceinline void *Get()
+        {
+            return value;
+        }
+        __forceinline void Set(const T *v)
+        {
+            value = (T *)v;
+        }
+        static __forceinline bool IsReference()
+        {
+            return true;
+        }
         T *value;
     };
     template <class T> class ParameterAccessByValue
@@ -67,6 +79,14 @@ class MaterialObjectInstance : public IMemoryFootprint
         __forceinline ParameterAccessByValue(const void *v)
         {
             value = *(const T *)v;
+        }
+        __forceinline void *Get()
+        {
+            return &value;
+        }
+        static __forceinline bool IsReference()
+        {
+            return false;
         }
         T value;
     };
