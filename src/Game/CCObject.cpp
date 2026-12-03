@@ -2643,6 +2643,13 @@ void CCObject::SetFadeScale(float value)
     fadeScale = value;
 }
 
+// FUNCTION: 0x00616BF0
+void CCObject::SetNameText(ECBase::ECString *text)
+{
+    nameAttribute.GetValueAddress()->SetText(*text);
+    nameAttribute.NotifyObservers();
+}
+
 // From src/Game/0x00699F80_CCObject_ForScript_SetLocName.cpp
 // FUNCTION: 0x00699F80
 void CCObject::ForScript_SetLocName(const LocString &locName)

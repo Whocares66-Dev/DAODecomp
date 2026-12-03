@@ -5,6 +5,14 @@
 #include "Graphics/MaterialSemantic.h"
 #include "Graphics/MaterialTechnique.h"
 
+// the folded zero-initialising constructor 0x005389F0
+Graphics::TechniquePassState::TechniquePassState()
+{
+    data[0] = 0;
+    data[1] = 0;
+    *reinterpret_cast<unsigned char *>(&data[2]) = 0;
+}
+
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 // The verified empty destructor is inline at this call site in the executable.

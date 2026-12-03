@@ -5,6 +5,7 @@
 class FeslText
 {
   public:
+    FeslText(); // 0x0041E120 (folded ICF body: clears the first byte)
     FeslText *FUN_0041E130(const char *text); // 0x0041E130
 
     char buf[64]; // +0x0

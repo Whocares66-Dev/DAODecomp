@@ -86,7 +86,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
         {
             if (p->node)
             {
-                v1.push_back((unsigned &)p->node);
+                v1.push_back(p->node);
                 return;
             }
             if (g_depthPassColorWrite)
@@ -100,7 +100,7 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
                 {
                     Graphics::IRenderableNode *node = *it;
                     if (node->GetKind() == 1 && !(node->flags & 0x400))
-                        v3.push_back((unsigned &)node);
+                        v3.push_back(node);
                 }
             }
         }

@@ -24,6 +24,10 @@ GUI::HeadPreset::~HeadPreset()
 {
 }
 
+// FUNCTION: 0x007BDB90 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray
+template ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::ECDynArray(
+    const ECBase::ECDynArray<GUI::HeadPreset::ModelWeight> &);
+
 // FUNCTION: 0x007BFD80
 GUI::HeadPreset::HeadPreset()
 {

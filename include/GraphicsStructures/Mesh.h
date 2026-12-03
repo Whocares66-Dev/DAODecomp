@@ -29,7 +29,7 @@ class Mesh : public Multithreading::SynchSafePointerList<Mesh>, public Graphics:
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // 0x00555280
     virtual ~Mesh();
     virtual void GetMemoryFootprint(int *, int *);
-    void SetDeviceBuffer0(Graphics::RenderStream *stream); // 0x005552B0 (folded: Stub::SetDword_0x2c)
+    void SetDeviceBuffer0(Graphics::RenderStream *stream); // 0x005552B0 (folded: folded set dword 0x2c)
     ECBase::ECString name;                                 // +0x08
     int version;                                           // +0x24
     union {

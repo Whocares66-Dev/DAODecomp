@@ -126,6 +126,12 @@ MaterialShader::~MaterialShader()
 {
 }
 
+// the exe folds this getter with MaterialSemantic::GetTechnique (0x004F6A80)
+int MaterialShader::GetTechnique()
+{
+    return technique;
+}
+
 } // namespace Graphics
 
 int Graphics::MaterialShader::s_nextSerial;

@@ -25,6 +25,12 @@
 #include "Gff4/Template.h"
 #include "Gff4/FieldIds.h"
 
+template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
+{
+    this->reserve(this->size() + other->size());
+    this->insert(this->end(), other->begin(), other->end());
+}
+
 typedef SmartData::Attribute<int> RecipeAttr;
 
 typedef ECBase::ECDynArray<RecipeAttr> RecipeArray;

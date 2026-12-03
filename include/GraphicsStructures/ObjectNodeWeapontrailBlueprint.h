@@ -12,11 +12,11 @@ namespace GraphicsStructures
 class ObjectNodeWeapontrailBlueprint : public ObjectNodeBlueprint
 {
   public:
-    virtual bool IsWeapontrail() // Stub::ReturnTrue 0x004137C0
+    virtual bool IsWeapontrail() // folded return true 0x004137C0
     {
         return true;
     }
-    virtual ObjectNodeBlueprint *GetWeapontrailBlueprint() // Stub::ReturnThis 0x0079AF30
+    virtual ObjectNodeBlueprint *GetWeapontrailBlueprint() // folded return this 0x0079AF30
     {
         return this;
     }

@@ -3,20 +3,7 @@
 
 #include "Renderer/RenderContext.h"
 #include "Math/Matrix4x4f.h"
-
-namespace Stub
-{
-void __cdecl NoOp();
-
-namespace Vector4One
-{
-extern Vector4f s_vector;
-
-extern int s_guard;
-
-} // namespace Vector4One
-
-} // namespace Stub
+#include "Math/PointUA4f.h"
 
 extern Renderer::RenderContext g_viewState;
 
@@ -148,17 +135,8 @@ Renderer::RenderContext::RenderContext()
     values[2] = 0.0f;
     values[3] = 0.0f;
 
-    if ((Stub::Vector4One::s_guard & 1) == 0)
     {
-        Stub::Vector4One::s_guard |= 1;
-        Stub::Vector4One::s_vector.x = 1.0f;
-        Stub::Vector4One::s_vector.y = 1.0f;
-        Stub::Vector4One::s_vector.z = 1.0f;
-        Stub::Vector4One::s_vector.w = 1.0f;
-        atexit(Stub::NoOp);
-    }
-    {
-        int *s = (int *)&Stub::Vector4One::s_vector;
+        int *s = (int *)&Math::PointUA4f::GetOne();
         int *d = (int *)&externalColor;
         d[0] = s[0];
         d[1] = s[1];

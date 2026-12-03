@@ -200,6 +200,17 @@ def thunk_addresses():
     return {addr for addr, row in L.daodb.table().items() if subs.get(row['id'], ('',))[0] == 'Linker:ImportThunk'}
 
 
+def exe_sections():
+    """An exe address -> the name of the exe section holding it ('?' outside every section; a section spans the
+    larger of its virtual and raw size). A gap's kind is read off it: code in .text, data elsewhere."""
+    import pefile
+    pe = pefile.PE(str(L.daodb.EXE), fast_load=True)
+    base = pe.OPTIONAL_HEADER.ImageBase
+    spans = [(x.Name.rstrip(b'\0').decode(), base + x.VirtualAddress,
+              base + x.VirtualAddress + max(x.Misc_VirtualSize, x.SizeOfRawData)) for x in pe.sections]
+    return lambda addr: next((name for name, lo, hi in spans if lo <= addr < hi), '?')
+
+
 def prepare(a, outdir, only_exports=None, exe_vftables=True):
     """The part of the plain link that both the measuring and the final link share: the objects with symbols renamed
     by address (outdir/objs2), the gap object, the libraries. only_exports: when given, an /EXPORT directive for a
@@ -285,15 +296,11 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True):
             defined_dao |= d
             referenced_dao |= r
             stats.update(st)
-    import pefile
-    pe = pefile.PE(str(L.daodb.EXE), fast_load=True)
-    base = pe.OPTIONAL_HEADER.ImageBase
+    section_of = exe_sections()
     gaps = {n: int(n[6:], 16) for n in referenced_dao - defined_dao}
     kinds = {}
     for n, addr in gaps.items():
-        sec = next((x.Name.rstrip(b'\0').decode() for x in pe.sections
-                    if x.VirtualAddress <= addr - base < x.VirtualAddress + max(x.Misc_VirtualSize, x.SizeOfRawData)), '?')
-        kinds[addr] = 'code' if sec == '.text' else 'data'
+        kinds[addr] = 'code' if section_of(addr) == '.text' else 'data'
     gap_path = outdir / 'gaps.obj'
     gap_names = dict(gaps, __dao_unreferenced=0)
     L.gap_object(gap_names, kinds, gap_path)

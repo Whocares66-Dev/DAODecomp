@@ -47,16 +47,7 @@ struct Block24
 class __declspec(align(16)) ModelPlacement
 {
   public:
-    struct LightmapAtlas
-    {
-        LightmapAtlas(const ECBase::PoolString &n, const void *v, const ECBase::PoolString &p)
-            : name(n), vec(v), path(p)
-        {
-        }
-        ECBase::PoolString name;
-        Math::VectorUA4f vec;
-        ECBase::PoolString path;
-    };
+    typedef MeshLightmapRecord LightmapAtlas;
 
     static void *CreateObject(void *);              // 0x005CC5D0
     ~ModelPlacement();                              // 0x005CD610

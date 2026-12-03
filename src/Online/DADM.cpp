@@ -1781,7 +1781,7 @@ static __forceinline void ReadOffer(DADM &service, DADM::OfferEntry *entry, TiXm
 bool DADM::ParseOfferXmlQueryResponse(ECBase::ECString *xmlText)
 {
     TiXmlDocument doc("DADMOfferXml");
-    doc.Parse(xmlText->ToNarrow().c_str(), 0, 0);
+    doc.Parse(xmlText->ToNarrow().c_str(), 0, TIXML_ENCODING_UNKNOWN);
     TiXmlElement *root = doc.FirstChildElement();
     if (root && root->firstChild)
     {

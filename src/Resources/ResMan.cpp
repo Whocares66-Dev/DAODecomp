@@ -243,6 +243,14 @@ Resource *ECResMan::ResMan::FindResource(ECBase::ECString *name, int type, void 
     return resource;
 }
 
+// The folded return-0 body (shared with the virtual stubs of CClientVirtualMachineCommands) that ErfSource::Add
+// and Resource::Load call on the manager.
+// FUNCTION: 0x006D27D0
+Resource *ECResMan::ResMan::ReturnZero_16(void *name, void *list, int flag, int zero)
+{
+    return 0;
+}
+
 // From src/Resources/0x004C5E40_ECResMan_ResMan_HasResource.cpp
 // FUNCTION: 0x004C5E40
 bool ECResMan::ResMan::HasResource(void *name)

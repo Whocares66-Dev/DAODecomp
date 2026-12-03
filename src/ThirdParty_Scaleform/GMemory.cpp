@@ -66,6 +66,12 @@ void GSTDCALL GMemory::Free(void *pmemBlock)
     DAT_00BF0DDC->Free(pmemBlock);
 }
 
+// FUNCTION: 0x00419250
+void *GSTDCALL GMemory::AllocAligned(UPInt size, UPInt align, UPInt extra)
+{
+    return DAT_00BF0DDC->AllocAligned(size, align, extra);
+}
+
 // FUNCTION: 0x00419260
 void GSTDCALL GMemory::FreeAligned(void *pmemBlock)
 {

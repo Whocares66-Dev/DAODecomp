@@ -7,8 +7,21 @@
 #include "Renderer/TransformDistanceLess.h"
 #include "Renderer/NodePositionDistanceLess.h"
 #include "Math/Vector4f.h"
+#include <algorithm>
 
-template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
+template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
+{
+    std::sort(this->begin(), this->end(), pred);
+}
+
+// FUNCTION: 0x0045C5E0 ECBase::ECDynArray::Sort
+template __declspec(noinline) void ECBase::ECDynArray<Graphics::IRenderableNode *>::Sort<Renderer::NodePositionDistanceLess>(
+    const Renderer::NodePositionDistanceLess &);
+// FUNCTION: 0x0045C650 ECBase::ECDynArray::Sort
+template __declspec(noinline) void ECBase::ECDynArray<Graphics::IRenderableNode *>::Sort<Renderer::TransformDistanceLess>(
+    const Renderer::TransformDistanceLess &);
+
+template __declspec(noinline) bool std::vector<Graphics::IRenderableNode *>::empty() const;
 
 namespace Renderer
 {

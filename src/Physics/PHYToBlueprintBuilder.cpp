@@ -40,6 +40,8 @@ class CookedStream
     virtual void Process(int);
 };
 template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
+template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
 template <>
 GraphicsStructures::ObjectBlueprint *Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>::Get();
 struct D6DriveData
@@ -962,7 +964,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetBlueprint(Multithreading::Syn
     data = bp;
     if (data.Get()->rootNodeBlueprint != 0)
     {
-        list.push_back((unsigned int)&data.Get()->rootNodeBlueprint);
+        list.push_back(reinterpret_cast<const unsigned int &>(data.Get()->rootNodeBlueprint));
     }
 }
 

@@ -14,31 +14,6 @@
 #include "Physics/PointOnLineJointPrototype.h"
 #include "Physics/PrismaticJointPrototype.h"
 
-namespace PHYBuilderStorage
-{
-template <class T> class vector;
-// The constructor, resize and push_back declarations are independently proven.
-template <> class vector<unsigned int>
-{
-  public:
-    vector(unsigned int);
-    void _Tidy() throw();
-    ~vector()
-    {
-        _Tidy();
-    }
-    void resize(unsigned int);
-    void push_back(unsigned int);
-    __forceinline unsigned size() const
-    {
-        return first == 0 ? 0 : unsigned(last - first);
-    }
-    int proxy;
-    unsigned int *first;
-    unsigned int *last;
-    unsigned int *end;
-};
-} // namespace PHYBuilderStorage
 namespace GraphicsStructures
 {
 class ObjectNodeMeshBlueprint : public ObjectNodeBlueprint
@@ -273,7 +248,7 @@ class PHYToBlueprintBuilder : public PHYBuilder
     PHYToBlueprintBuilder();
     void SetBlueprint(Multithreading::SynchSafePointer<ObjectBlueprint> bp);
     Multithreading::SynchSafePointer<ObjectBlueprint> data; // +4, 8 bytes
-    PHYBuilderStorage::vector<unsigned int> list;           // +C, 16 bytes
+    ECBase::ECDynArray<unsigned int> list;                  // +C, 16 bytes
     Physics::RigidBodyPrototype *rigidBody;
     Physics::ShapePrototype *shape;
     int shapeType;

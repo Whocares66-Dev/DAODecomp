@@ -4,9 +4,9 @@
 # VC8 internal symbol-numbering tie-breaks can swap two independent loads when the total number of
 # declarations preceding a function in a translation unit changes (unrelated to what is declared).
 # These functions settle only when their original translation unit's real #include set is restored.
-# See dev/2026-11-23-central-blockers.md, dev/2026-11-24-cluster-ES2.md, and docs/compiler_tips.md.
+# See docs/linking.md (section 2) and docs/compiler_tips.md.
 
 0x00557590  GraphicsStructures::BuildPrimitiveBlueprint  # 4-byte load swap in first loop (mov edx,[esp+0x68] / mov edi,[esp+0x18]) triggered by any member count change in ECString.h
-0x0093BF20  GASGlobalContext::GASGlobalContext  # tie between GFC_REFCOUNT_KEY1/KEY2 for edi in the new-expressions after +0x133 (46 bytes); outcome is a function of declaration number mod 64 (dev/2026-12-02-gasglobalcontext.md)
-0x009700C0  GFxButtonCharacter::GFxButtonCharacter  # one independent load (mov esi,[esp+0x30]) scheduled 4 bytes later; set by the declaration number of GFxButtonCharacter.h's symbols mod 64 (dev/2026-12-02-gasglobalcontext.md)
-0x00943490  GFxStaticTextCharacter::GFxStaticTextCharacter  # two independent stack loads (esi/ebp) swap after +0x4a2 (9 bytes) with the declaration count (2026-12-02 Scaleform rewrite round)
+0x0093BF20  GASGlobalContext::GASGlobalContext  # tie between GFC_REFCOUNT_KEY1/KEY2 for edi in the new-expressions after +0x133 (46 bytes); outcome is a function of declaration number mod 64 (docs/linking.md)
+0x009700C0  GFxButtonCharacter::GFxButtonCharacter  # one independent load (mov esi,[esp+0x30]) scheduled 4 bytes later; set by the declaration number of GFxButtonCharacter.h's symbols mod 64 (docs/linking.md)
+0x00943490  GFxStaticTextCharacter::GFxStaticTextCharacter  # two independent stack loads (esi/ebp) swap after +0x4a2 (9 bytes) with the declaration count

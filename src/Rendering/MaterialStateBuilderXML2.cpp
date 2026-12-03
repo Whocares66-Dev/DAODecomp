@@ -20,6 +20,8 @@ template __declspec(noinline)
 std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
     const wchar_t *);
 
+int __cdecl FUN_004E13D0(); // 0x004E13D0, returns -1
+
 namespace Graphics
 {
 // FUNCTION: 0x0050D8F0
@@ -131,7 +133,7 @@ void Graphics::MaterialStateBuilderXML2::EndElement(unsigned short *name)
         if (bSam)
         {
             synch.Get()->AddSamplerState(unkB0, s5c, s78, s94);
-            unkB0 = Stub::ReturnMinusOne();
+            unkB0 = FUN_004E13D0();
             s94.Assign(L"");
         }
         lists.pop_back();

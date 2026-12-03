@@ -9,7 +9,7 @@
 // 0x005521E0), so the type is trivially copyable (Math::Vector4f's operator= is
 // a user member). The destructor is out of line and empty:
 // PhysicsSpriteParticle's destructor 0x00553FF0 calls it (folded with
-// Stub::NoOp 0x005BDCF0).
+// folded no op 0x005BDCF0).
 #include <xmmintrin.h>
 
 namespace GraphicsStructures
@@ -19,7 +19,7 @@ class SpriteParticle
   public:
     static const float s_twoPi;                               // 0x00BF8BF0
     SpriteParticle();                                         // 0x0057BD40
-    ~SpriteParticle();                                        // folded with Stub::NoOp 0x005BDCF0
+    ~SpriteParticle();                                        // folded with the shared no-op 0x005BDCF0
     float GetPercentLifeElapsed();                            // 0x0053F380
     void Update(void *updateContext, void *params, float dt); // 0x0057BF30
     void ApplyMovementSpread(void *params, void *unused,

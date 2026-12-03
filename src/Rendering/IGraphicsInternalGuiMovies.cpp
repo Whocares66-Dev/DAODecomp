@@ -4,8 +4,16 @@
 #include "Resources.h"
 #include <intrin.h>
 
-template <>
-std::pair<Eclipse::GuiMovieSet::Set::iterator, bool> Eclipse::GuiMovieSet::Set::_Mybase::insert(const GuiMovieEntry &);
+// The set keeps the movies ordered by layer (the tree compares +0x04).
+inline bool operator<(const GuiMovieEntry &left, const GuiMovieEntry &right)
+{
+    return left.unk4 < right.unk4;
+}
+typedef Eclipse::GuiMovieSet::Set::_Mybase GuiMovieTree;
+// FUNCTION: 0x0052B300 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::insert
+template __declspec(noinline) std::pair<GuiMovieTree::iterator, bool> GuiMovieTree::insert(const GuiMovieEntry &);
+// FUNCTION: 0x005290E0 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::erase
+template __declspec(noinline) GuiMovieTree::iterator GuiMovieTree::erase(GuiMovieTree::iterator);
 template __declspec(noinline) std::pair<Eclipse::GuiMovieSet::Set::const_iterator, bool>::pair();
 template __declspec(noinline) void std::vector<GuiMovieEntry>::_Tidy();
 // FUNCTION: 0x0052BB30 ECBase::ECDynArray<GuiMovieEntry>::ECDynArray
@@ -87,4 +95,19 @@ void Eclipse::IGraphicsInternal::MarkMixGuiMoviesDirty()
 void DefaultSet<GuiMovieEntry>::Insert(const GuiMovieEntry &entry)
 {
     set.insert(entry);
+}
+
+// Erases the element the iterator points at; the result is the next element (valid unless it is the end).
+// FUNCTION: 0x005293D0
+DefaultSet<GuiMovieEntry>::Iterator DefaultSet<GuiMovieEntry>::Erase(Iterator &it)
+{
+    Iterator result;
+    if (it.second)
+    {
+        it.second = false;
+        result.first = set.Set::_Mybase::erase((Set::_Mybase::iterator &)it.first);
+        if (result.first != set.end())
+            result.second = true;
+    }
+    return result;
 }

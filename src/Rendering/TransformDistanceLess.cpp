@@ -1,4 +1,5 @@
 #include "Renderer/TransformDistanceLess.h"
+#include "Graphics/IRenderableNode.h"
 
 using namespace Renderer;
 
@@ -16,26 +17,26 @@ __declspec(align(16)) struct DistanceVec4
     }
 };
 
-__forceinline DistanceVec4 TranslationOf(Transform *t)
+__forceinline DistanceVec4 TranslationOf(float *t)
 {
     DistanceVec4 r;
-    r.x = t->m[0][3];
-    r.y = t->m[1][3];
-    r.z = t->m[2][3];
+    r.x = t[3];
+    r.y = t[7];
+    r.z = t[11];
     return r;
 }
 
 // From src/Rendering/0x0045B3B0_Renderer_TransformDistanceLess_operator.cpp
 // FUNCTION: 0x0045B3B0
-bool TransformDistanceLess::operator()(Transformable *a, Transformable *b)
+bool TransformDistanceLess::operator()(Graphics::IRenderableNode *a, Graphics::IRenderableNode *b)
 {
     DistanceVec4 self(x, y, z);
-    DistanceVec4 pa3 = TranslationOf(a->GetTransform());
+    DistanceVec4 pa3 = TranslationOf(a->GetWorldMatrix());
     DistanceVec4 pa;
     pa.x = pa3.x;
     pa.y = pa3.y;
     pa.z = pa3.z;
-    DistanceVec4 pb3 = TranslationOf(b->GetTransform());
+    DistanceVec4 pb3 = TranslationOf(b->GetWorldMatrix());
     DistanceVec4 pb;
     pb.x = pb3.x;
     pb.y = pb3.y;

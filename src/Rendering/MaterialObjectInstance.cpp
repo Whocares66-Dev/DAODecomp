@@ -833,7 +833,7 @@ void Graphics::MaterialObjectInstance::ApplyLightmapTexture(const wchar_t *name)
     }
 }
 
-// Folded with Stub::GetAddress_0x4 (0x006EF100).
+// Folded with folded get address 0x4 (0x006EF100).
 Multithreading::SynchSafePointer<Graphics::MaterialObject> *Graphics::MaterialObjectInstance::GetMaterialObjectHandle()
 {
     return &materialObject;

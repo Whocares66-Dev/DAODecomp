@@ -21,9 +21,9 @@ class TwoDimArrayCache
     }
     virtual Entry *CreateEntry() = 0;        // slot 0
     virtual ~TwoDimArrayCache();             // slot 1: 0x00749D10
-    Entry *GetEntry(unsigned int key);       // 0x004E1140
-    Entry *AddReference(unsigned int key);   // 0x004E11F0
-    void ReleaseReference(unsigned int key); // 0x004E1210
+    Entry *GetEntry(int key);       // 0x004E1140
+    Entry *AddReference(int key);   // 0x004E11F0
+    void ReleaseReference(int key); // 0x004E1210
     // 0x00749590: called with ecx = the entry list (this+8) by ~TwoDimArrayCache
     // 0x00749D4C, so its body belongs to the list's class; the address library
     // files it here (open).
@@ -31,7 +31,7 @@ class TwoDimArrayCache
 
     unsigned int entryLimit;                           // +0x04 0x004E116C
     Core::ListQueue<Entry *> entryList;                // +0x08 0x004E1162
-    ECBase::ECHashMap<unsigned int, Entry *> entryMap; // +0x18 0x004E114B
+    ECBase::ECHashMap<int, Entry *> entryMap; // +0x18 0x004E114B
 };
 #include "TwoDimArrayCache/Entry.h"
 typedef TwoDimArrayCache::Entry TwoDimArrayCache_Entry;

@@ -3,6 +3,9 @@
 
 void __cdecl _invalid_parameter_noinfo();
 
+// FUNCTION: 0x0086E8E0 std::vector<D3DDriver::D3DStateChange>::resize
+template __declspec(noinline) void std::vector<D3DDriver::D3DStateChange>::resize(size_type);
+
 #include <stddef.h>
 namespace
 {
@@ -109,6 +112,15 @@ void D3DDriver::D3DStateCache::SetPixelShaderConstantI(unsigned int start_regist
                                                        unsigned int count, int unused)
 {
     device->SetPixelShaderConstantI(start_register, static_cast<const int *>(data), count);
+}
+
+// This element type's copy of the folded body at 0x0087EA20.
+template <> __declspec(noinline) void ECBase::ECDynArray<D3DDriver::D3DStateChange>::ReserveIfAboveSize(unsigned int n)
+{
+    if (n > this->InlineSize())
+    {
+        this->reserve(n);
+    }
 }
 
 // From src/Rendering/0x0086E920_D3DDriver_D3DStateCache_D3DStateCache.cpp

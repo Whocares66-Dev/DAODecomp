@@ -43,6 +43,56 @@ NameEntryPool::~NameEntryPool()
         ::operator delete(blocks[i]);
 }
 
+template __declspec(noinline) void std::vector<ScriptVariableNames::Entry *>::resize(size_type); // 0x0063D330
+
+// Allocates a block of entries and appends its slots.
+// FUNCTION: 0x004E8060
+unsigned char NameEntryPool::Grow(unsigned int n)
+{
+    unsigned int count = n;
+    if (count <= 1)
+        count = 1;
+    ScriptVariableNames::Entry *block = (ScriptVariableNames::Entry *)::operator new(count * sizeof(ScriptVariableNames::Entry));
+    if (!block)
+        return 0;
+    blocks.push_back(block);
+    unsigned int index = slots.InlineSize();
+    slots.resize(index + count);
+    for (unsigned int i = 0; i < count; ++i)
+        slots[index + i] = block + i;
+    return 1;
+}
+
+// FUNCTION: 0x004E8110
+void *NameEntryPool::Allocate()
+{
+    ScriptVariableNames::Entry *result = 0;
+    Multithreading::ScopedLock lock(&mutex, false);
+    if (lock.Lock(-1))
+    {
+        unsigned int capacity = slots.InlineSize();
+        unsigned int used = inUse;
+        if (used < capacity)
+        {
+            inUse = used + 1;
+            result = slots[used];
+        }
+        else
+        {
+            if (capacity <= 1)
+                capacity = 1;
+            if (Grow(capacity))
+            {
+                used = inUse;
+                inUse = used + 1;
+                result = *(ScriptVariableNames::Entry **)slots.At(used);
+            }
+        }
+        lock.Unlock();
+    }
+    return result;
+}
+
 // FUNCTION: 0x004E83E0
 ScriptVariableNames::Entry *NameEntryPool::AllocateEntry()
 {

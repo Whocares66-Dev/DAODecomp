@@ -47,6 +47,13 @@ struct ObserverVector : std::vector<Messages::Observer *>
 };
 } // namespace Core
 
+// Zero the vector's three words, then its assignment (0x0072BB00).
+// FUNCTION: 0x00610000
+Core::ObserverVector::ObserverVector(const ObserverVector &source)
+{
+    std::vector<Messages::Observer *>::operator=(source);
+}
+
 // From src/Messaging/0x004C4E40_Messages_Observable_Observable.cpp
 // FUNCTION: 0x004C4E40
 Messages::Observable::~Observable()

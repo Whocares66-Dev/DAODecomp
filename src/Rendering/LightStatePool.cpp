@@ -1,4 +1,5 @@
 #include "Renderer/LightStatePool.h"
+#include "GraphicsStructures/ObjectParams.h"
 
 #include <stddef.h>
 
@@ -79,6 +80,11 @@ Renderer::LightStatePool::~LightStatePool()
         } while (i < items.size());
     }
 }
+
+// The lightmap atlas array's vector destructor: out of line, called from
+// ObjectParams' destructor (which only declares this specialization).
+// FUNCTION: 0x00575740 std::vector<MeshLightmapRecord>::~vector
+template __declspec(noinline) std::vector<MeshLightmapRecord>::~vector();
 
 // From src/Rendering/0x00577FC0_Renderer_LightStatePool_Grow.cpp
 // FUNCTION: 0x00577FC0

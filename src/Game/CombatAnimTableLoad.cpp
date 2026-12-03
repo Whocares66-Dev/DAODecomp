@@ -3,6 +3,12 @@
 #include "C2DASource.h"
 #include "GdaStore.h"
 
+template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
+{
+    this->reserve(this->size() + other->size());
+    this->insert(this->end(), other->begin(), other->end());
+}
+
 extern CRules *g_rules;
 
 template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()

@@ -365,21 +365,13 @@ unsigned char GraphicsStructures::ObjectNodeEmitterBlueprint::GetUseVariationTin
     return b2BC;
 }
 
-// Stub::Vector4One::s_vector 0x00C1E884: an unaligned (1, 1, 1, 1) guarded
-// static with an empty atexit destructor.
-static __forceinline Math::PointUA4f &Vector4One()
-{
-    static Math::PointUA4f s_vector(1.0f, 1.0f, 1.0f, 1.0f);
-    return s_vector;
-}
-
 // FUNCTION: 0x00561B10
 GraphicsStructures::ObjectNodeEmitterBlueprint::ObjectNodeEmitterBlueprint()
     : unk16C(0), unk170(0), i174(0xff), birthrate(0.0f), birthrateRange(0.0f), life(0.0f), lifeRange(0.0f),
       scaleRange(0.0f), initialSpeed(0.0f), initialSpeedRange(0.0f), acceleration(0.0f), gravityMultiplier(0.0f),
       unk19C(0.0f), unk1A0(0.0f), initialRotationSpeed(0.0f), initialRotationSpeedRange(0.0f),
       rotationalAcceleration(0.0f), spawnSpreadX(0.0f), spawnSpreadY(0.0f), movementSpreadX(0.0f),
-      movementSpreadY(0.0f), invMovementSpreadUpdateDelay(0.0f), unk1D4(0), ageMapColorMultiplier(Vector4One()),
+      movementSpreadY(0.0f), invMovementSpreadUpdateDelay(0.0f), unk1D4(0), ageMapColorMultiplier(Math::PointUA4f::GetOne()),
       ageMapScaleXMultiplier(1.0f), ageMapScaleYMultiplier(1.0f), spawnVolume(0), physicsBindRules(0),
       targetAttraction(0.0f), targetRadius(-1.0f), f2A4(0.0f), f2A8(0.0f), unk2B0(0), f2B4(0), i2B8(0), b2BC(0),
       meshParticleModel(0), unk2D0(Vector3f::UnitZ()), unk2E0(Vector3f::UnitX())

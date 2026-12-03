@@ -6,7 +6,7 @@ namespace Graphics
 
 // An artist-set material parameter. vftable 0x00AF4FD8, 9 slots: the destructor
 // (folded with IMemoryFootprint's), GetMemoryFootprint and GetType pure, five
-// setters that are no-ops in the base (Stub::NoOp_4, ret 4), Validate
+// setters that are no-ops in the base (folded no-op (ret 4), ret 4), Validate
 // 0x0050F2A0. 0x10 bytes: the constructor 0x0050F250 stores flag4 = false,
 // nameId = 0, valid = true. Subclasses (one source file with this class,
 // 0x0050F070..0x0050F670): MaterialArtTexture (GetType 0), MaterialArtFloat
@@ -32,7 +32,7 @@ class MaterialArtParameter : public IMemoryFootprint
     // MaterialArtParameter::IsDefault, folded with G2DA::IsLoaded): whether a
     // default was read (MaterialObject::ApplyParamDefaults 0x005028C0 calls it).
     bool IsDefault();
-    bool IsValid(); // 0x00838210 (Stub::GetByte_0xC)
+    bool IsValid(); // 0x00838210 (folded get byte 0xC)
 
     bool flag4;          // +0x04: set once a default is read
     unsigned int nameId; // +0x08

@@ -4,7 +4,8 @@
 
 namespace NXU
 {
-typedef int TiXmlEncoding;
+class NXU_FILE;
+class TiXmlOutStream;
 class TiXmlParsingData;
 
 class TiXmlBase
@@ -20,20 +21,22 @@ class TiXmlBase
 
     TiXmlBase();
     virtual ~TiXmlBase();
-    virtual void Print(void *file, int indent) const = 0;
-    virtual const char *Parse(const char *p, TiXmlParsingData *data, int encoding) = 0;
-    virtual void StreamOut(TiXmlString *out) = 0;
+    virtual void Print(NXU_FILE *file, int indent) const = 0;
+    virtual const char *Parse(const char *p, TiXmlParsingData *data, TiXmlEncoding encoding) = 0;
+    virtual void StreamOut(TiXmlOutStream *out) const = 0;
 
     static void PutString(const TiXmlString &str, TiXmlString *outString);
     static void PutString(const TiXmlString &str, TiXmlString &out);
     static const char *ReadName(const char *p, TiXmlString *name, int encoding);
-    static const char *SkipWhiteSpace(const char *p, int encoding);
-    static bool StringEqual(const char *p, const char *tag, bool ignoreCase, int encoding);
     static const char *ReadText(const char *p, TiXmlString *text, bool ignoreWhiteSpace, const char *endTag,
                                 bool ignoreCase, int encoding);
 
     int row;
     int col;
     void *userData;
+
+  protected:
+    static const char *SkipWhiteSpace(const char *p, TiXmlEncoding encoding);
+    static bool StringEqual(const char *p, const char *tag, bool ignoreCase, TiXmlEncoding encoding);
 };
 } // namespace NXU

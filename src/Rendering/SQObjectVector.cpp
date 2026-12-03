@@ -1,11 +1,5 @@
-#include "Renderer/SQObjectVector.h"
+#include "Renderer/SODistanceSort.h"
 #include <algorithm>
-
-template <>
-void std::_Sort<Graphics::IRenderableNode **, int, Renderer::CameraDistanceLess>(Graphics::IRenderableNode **first,
-                                                                                 Graphics::IRenderableNode **last,
-                                                                                 int ideal,
-                                                                                 Renderer::CameraDistanceLess pred);
 
 // From src/Rendering/0x00472010_Renderer_SQObjectVector_SortNearestFirst.cpp
 // FUNCTION: 0x00472010

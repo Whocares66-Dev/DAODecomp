@@ -271,6 +271,15 @@ void ECInput::RawInputWin32::GetInputState(unsigned int *word, void *out)
     }
 }
 
+// FUNCTION: 0x0087EA20
+template <> __declspec(noinline) void ECBase::ECDynArray<ECInput::Event>::ReserveIfAboveSize(unsigned int n)
+{
+    if (n > this->InlineSize())
+    {
+        this->reserve(n);
+    }
+}
+
 // FUNCTION: 0x0087EC60
 void ECInput::RawInputWin32::AddTypedCharacter(unsigned short character)
 {

@@ -1825,6 +1825,12 @@ template <> bool WStringMap<GPtr<GFxMovieDef> >::Insert(const ECBase::ECString &
     return map.insert(Map::value_type(key, value)).second;
 }
 
+// FUNCTION: 0x00514460
+template <> bool WStringMap<GPtr<GFxMovieView> >::Insert(const ECBase::ECString &key, const GPtr<GFxMovieView> &value)
+{
+    return map.insert(Map::value_type(key, value)).second;
+}
+
 // FUNCTION: 0x005146E0
 GPtr<GFxMovieDef> GUI::ScaleformManager::GetMovieDef(const ECBase::ECString &name)
 {

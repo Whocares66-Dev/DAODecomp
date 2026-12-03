@@ -878,7 +878,9 @@ bool GraphicsStructures::SpeedTreeModel::Compute(CSpeedTreeRT::ELightingMethod *
     return false;
 }
 
-template <> std::map<int, int>::size_type std::map<int, int>::count(const int &) const;
+
+typedef std::map<int, int>::_Mybase IntMapTree;
+template __declspec(noinline) IntMapTree::size_type IntMapTree::count(const int &) const;
 
 namespace GraphicsStructures
 {

@@ -1,6 +1,8 @@
 #pragma once
 #include "ScriptVariableNames/String.h"
 #include "ECBase/ECDynArray.h"
+#include "Math/VectorUA4f.h"
+#include <map>
 
 // The name table (ScriptVariableNames::s_instance, constructor 0x004E9520,
 // destructor 0x004E95B0).
@@ -19,12 +21,32 @@ class ScriptVariableNames
         char names[0x4000];
     };
     int unk4010;
-    // +0x4014 (INFERRED storage, not settled): the destructor erases a
-    // std::map<unsigned int, ?> here (0x004E9370; its head at +0x4018) and
-    // destroys an array at +0x4024 (0x004E8550); the constructor builds both
-    // (0x004E9300, 0x004E9480). Settled when the constructor and destructor are
-    // decompiled.
-    char group[0x20];
+    // A list of 8-byte members; the default member has its first word 0.
+    struct Member
+    {
+        int first;
+        int second;
+        Member() : first(0)
+        {
+        }
+    };
+    // 0x14 bytes: an id and its member list.
+    struct Slot
+    {
+        int id;
+        ECBase::ECDynArray<Member> members;
+    };
+    // +0x4014: a vectors-by-id map (the destructor erases it with 0x004E9370) and
+    // the slot array at +0x4024 (0x004E8550); the constructor 0x004E9480 takes
+    // the slot array by value.
+    struct Group
+    {
+        std::map<unsigned int, Math::VectorUA4f> vectors;
+        int unk0C; // the exe's map is 0x10 bytes; this compiler's is 0xc
+        ECBase::ECDynArray<Slot> slots;
+        Group(ECBase::ECDynArray<Slot> initial); // 0x004E9480
+    };
+    Group group;
     static ScriptVariableNames s_instance;
     static void RegisterEntry(Entry *entry);
     static void RegisterWellKnown();

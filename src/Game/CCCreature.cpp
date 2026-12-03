@@ -3552,7 +3552,7 @@ void CCCreature::UpdateWeaponTrees(unsigned char isEquip, int eventId)
     std::wstring *p1 = &AppearanceRow(appearance)->s28;
     std::wstring *p2 = &AppearanceRow(appearance)->s44;
     CCCombatData *data1 = combatData;
-    ECBase::ECString name1(data1->GetWeaponSetRecord().nameA);
+    ECBase::ECString name1(data1->GetCombatTreeSetRecord().name);
     if (name1.size() == 0)
     {
         Equipment *eq = equipment.Get();
@@ -3567,7 +3567,7 @@ void CCCreature::UpdateWeaponTrees(unsigned char isEquip, int eventId)
             }
         }
     }
-    ECBase::ECString name2(combatData->GetWeaponSetRecord().nameB);
+    ECBase::ECString name2(combatData->GetCombatTreeSetRecord().desc);
     if (name2.size() == 0)
     {
         Equipment *eq = equipment.Get();
@@ -7234,7 +7234,6 @@ typedef CCCreature::SoundSetMap SoundSetMap;
 typedef std::list<SoundSetMap::value_type> SoundSetList;
 typedef SoundSetMap::_Mybase::_Myvec SoundSetBucketVector;
 
-template <> SoundSetList::_Nodeptr SoundSetList::_Buynode();
 template <> SoundSetList::~list();
 template __declspec(noinline) void SoundSetBucketVector::_Construct_n(SoundSetBucketVector::size_type count,
                                                                       const SoundSetBucketVector::value_type &value);
@@ -9055,9 +9054,9 @@ void CCCreature::AddWeaponAnimationTrees(int kind)
             ApplyAnimationTree(kind, &overlay, false);
     }
     CCCombatData *data = combatData;
-    ApplyAnimationTree(kind, &data->GetWeaponSetRecord().nameA, false);
+    ApplyAnimationTree(kind, &data->GetCombatTreeSetRecord().name, false);
     data = combatData;
-    ApplyAnimationTree(kind, &data->GetWeaponSetRecord().nameB, false);
+    ApplyAnimationTree(kind, &data->GetCombatTreeSetRecord().desc, false);
 }
 
 // FUNCTION: 0x006B9050
@@ -10646,9 +10645,8 @@ bool CCCreature::OnAnimationEvent(void *animationEvent, bool skip)
 int CCCreature::GetDeathblowAttackAnimationId()
 {
     int iVar1 = 0;
-    char buf[0x3C];
-    combatData->GetVectorCopy_0x1C(buf);
-    int v = *(int *)buf;
+    CombatTreeSetRecord record = combatData->GetCombatTreeSetRecord();
+    int v = record.weaponSet;
     if (v == CCCombatData::s_weaponSetWS.kind || v == CCCombatData::s_weaponSetOW.kind)
     {
         iVar1 = 0x150;
@@ -10661,7 +10659,6 @@ int CCCreature::GetDeathblowAttackAnimationId()
     {
         iVar1 = 0x152;
     }
-    ((NameRegistry::Entry40 *)buf)->~Entry40();
     return iVar1;
 }
 
@@ -10952,9 +10949,8 @@ int CCCreature::GetKillerDeathAnimation()
             CCCreature *creature = app->GetCreatureById(id);
             if (creature != 0)
             {
-                char buf[0x3C];
-                creature->combatData->GetVectorCopy_0x1C(buf);
-                int w = *(int *)buf;
+                CombatTreeSetRecord record = creature->combatData->GetCombatTreeSetRecord();
+                int w = record.weaponSet;
                 if (w == CCCombatData::s_weaponSetWS.kind || w == CCCombatData::s_weaponSetOW.kind)
                 {
                     result = 0x16c;
@@ -10967,7 +10963,6 @@ int CCCreature::GetKillerDeathAnimation()
                 {
                     result = 0x16e;
                 }
-                ((NameRegistry::Entry40 *)buf)->~Entry40();
             }
         }
     }
