@@ -146,6 +146,25 @@ struct BadAllocConstructor
     void FUN_00401040(int);
 };
 int DAT_00B93078;
+// The exe's out-of-line std::bad_alloc::bad_alloc(const char *) (the stock header's is inline). Constructed in
+// place without the null test the stock placement new carries (its operator new may not return null).
+struct InPlace
+{
+};
+inline void *operator new(size_t, InPlace, void *where)
+{
+    return where;
+}
+inline void operator delete(void *, InPlace, void *)
+{
+}
+// NONMATCHING: 35 bytes differ; the stock bad_alloc constructor is inline in <exception>, so it cannot be emitted standalone: placement construction adds a null test of this and copies the message argument before passing its address
+// FUNCTION: 0x00401040
+void BadAllocConstructor::FUN_00401040(int message)
+{
+    new (InPlace(), this) std::bad_alloc((const char *)message);
+}
+
 __declspec(noreturn) void __stdcall _CxxThrowException(void *, void *);
 // Allocates storage for four-byte elements, checking for overflow.
 // From src/ThirdParty_LogitechLCD/0x00898B90_FUN_00898B90.cpp
