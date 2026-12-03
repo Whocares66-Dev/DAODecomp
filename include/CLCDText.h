@@ -18,7 +18,7 @@ class CLCDText : public CLCDBase
     // SetFontPointSize, SetFontWeight, SetText, SetWordWrap, SetAlignment; the
     // others are named from what their bodies do: field +0x50, +0x38, +0x7C,
     // +0x84, dtp +0x6C/+0x70)
-    virtual void SetFont(LOGFONT &);               // slot 27, 0x0089ADF0
+    virtual void SetFont(LOGFONTW &);              // slot 27, 0x0089ADF0 (the library is built UNICODE)
     virtual void SetFontFaceName(const wchar_t *); // slot 28, 0x0089AE30
     virtual void SetFontPointSize(int);            // slot 29, 0x0089AEA0
     virtual void SetFontWeight(int);               // slot 30, 0x0089AF10

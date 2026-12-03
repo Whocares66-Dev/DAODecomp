@@ -1,13 +1,9 @@
 #include "Core/ListQueue.h"
 #include "ECBase/ECDeque.h"
+#include "TwoDimArrayCache.h"
 
 class CAIEvent;
 class Command;
-class TwoDimArrayCache
-{
-  public:
-    class Entry;
-};
 namespace GraphicsStructures
 {
 class ObjectNode;
@@ -35,7 +31,8 @@ template CAIEvent *Core::ListQueue<CAIEvent *>::PopFront();
 template Command *Core::ListQueue<Command *>::PopFront();
 template TwoDimArrayCache::Entry *Core::ListQueue<TwoDimArrayCache::Entry *>::PopFront();
 template GraphicsStructures::ObjectNode *Core::ListQueue<GraphicsStructures::ObjectNode *>::PopFront();
-template GraphicsStructures::ObjectNodeBlueprint *Core::ListQueue<GraphicsStructures::ObjectNodeBlueprint *>::PopFront();
+template GraphicsStructures::ObjectNodeBlueprint *Core::ListQueue<
+    GraphicsStructures::ObjectNodeBlueprint *>::PopFront();
 template unsigned int Core::ListQueue<unsigned int>::PopFront();
 
 // ECDeque's PopFront (DADM.cpp calls it out of line): the static default when empty, else the front element read

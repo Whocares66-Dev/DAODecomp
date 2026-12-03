@@ -2,6 +2,7 @@
 #include "CLCDText.h"
 #include <windows.h>
 #include <string.h>
+#include <wchar.h>
 #pragma intrinsic(_ReadWriteBarrier)
 
 extern "C" void _ReadWriteBarrier();
@@ -35,4 +36,23 @@ CLCDText::CLCDText()
     m_nTextAlignment = DT_LEFT;
     ZeroMemory(&m_sizeVExtent, sizeof(m_sizeVExtent));
     ZeroMemory(&m_sizeHExtent, sizeof(m_sizeHExtent));
+}
+
+// FUNCTION: 0x0089AFF0
+const wchar_t *CLCDText::GetText()
+{
+    return m_sText.c_str();
+}
+
+// FUNCTION: 0x0089AE30
+void CLCDText::SetFontFaceName(const wchar_t *name)
+{
+    if (name)
+    {
+        LOGFONTW font;
+        memset(&font, 0, sizeof(font));
+        GetObjectW(m_hFont, sizeof(font), &font);
+        wcsncpy_s(font.lfFaceName, 32, name, 32);
+        SetFont(font);
+    }
 }
