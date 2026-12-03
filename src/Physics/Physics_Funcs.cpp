@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0081C130..0x0081CCE0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // Physics' free functions: the PhysX conversions and the actor / shape
 // user-record accessors, in ascending exe address order.
 #ifndef WIN32
@@ -46,55 +49,104 @@ inline void *__cdecl operator new(size_t, Physics::ShapeUserRecord *where) throw
 namespace Physics
 {
 class PhysicsObject;
+
 GeodesicSphere *GetGeodesicSphere();
 
 void __stdcall CopyJointLimitSoftDesc(float *dest, float *src);
+
 void __stdcall CopyJointSpringDesc(float *dest, float *src);
+
 void *__cdecl MakeBoxBodyPrototype(void *shapeArg, float *position, void *rotation);
+
 Eclipse::IGraphicsInternal *MakeCapsuleBody(float radius, float height, float *pos, int flag);
+
 void *__cdecl GetControllerUser(NxActor *actor);
+
 PhysicsObject *__cdecl GetActorOwner(NxActor *actor);
+
 int __cdecl GetActorSoundMaterial(NxActor *actor);
+
 int __cdecl GetActorRoomId(NxActor *actor);
+
 void __cdecl SetActorObjectId(NxActor *actor, int objectId);
+
 void __cdecl SetActorOwner(NxActor *actor, void *owner);
+
 void __cdecl SetActorSoundMaterial(NxActor *actor, int soundMaterial);
+
 void __cdecl SetActorRoomId(NxActor *actor, int roomId);
+
 float __cdecl GetShapeVolume(NxShape *shape);
+
 unsigned char __cdecl GetShapeAllowEmitterSpawn(NxShape *shape);
+
 void *__cdecl GetShapeOwner(NxShape *shape);
+
 void __cdecl SetShapeVolume(NxShape *shape, float volume);
+
 void __cdecl SetShapeAllowEmitterSpawn(NxShape *shape, unsigned char allow);
+
 void __cdecl SetShapeOwner(NxShape *shape, void *owner);
+
 void __cdecl DestroyActorUserRecord(NxActor *actor);
+
 void __cdecl DestroyShapeUserRecord(NxShape *shape);
+
 unsigned int __cdecl GetActorObjectId(NxActor *actor);
+
 // the table in ecx (a thiscall caller's this), edx unused, the key on the stack
 void __fastcall EraseAndDeleteMaterialRecord(ECBase::ECHashMap<unsigned int, MaterialPrototype *> *table,
                                              const unsigned int *unused, const unsigned int &key);
+
 // the shape slot in ecx (a thiscall caller's this), the margin on the stack
 NxShapeDesc *__fastcall MakeTriggerBoxShapeDesc(NxShape *const &shape, float margin);
+
 int __cdecl ToNxJointProjectionMode(int *mode);
+
 int __cdecl ToNxD6JointMotion(int *motion);
+
 int ToNxEnum(int *p);
+
 int __cdecl ToNxPlatform(int *platform);
+
 int __cdecl ToNxControllerUpAxis(int *axis);
+
 int __cdecl ToNxControllerAction(int *action);
+
 unsigned int __cdecl FromNxTriggerFlags(unsigned int *flags);
+
 unsigned long long __cdecl FromNxControllersHit(const NxControllersHit *hit);
+
 float *ToNxJointLimitDesc(float *out, const float *in);
+
 void *__cdecl ToNxJointDriveDesc(void *out, void *in);
+
 void *__cdecl ToNxJointLimitSoftDesc(void *out, void *in);
+
 void *__cdecl ToNxMotorDesc(void *out, void *in);
+
 void *__cdecl CopyNamedDesc(void *__restrict dst, const void *src);
+
 void *__cdecl ToNxQuat(void *out, void *in);
+
 Vector3f ToNxVec3(const NxVec3 &v);
+
 double *ToNxExtendedVec3(double *__restrict out, const float *__restrict in);
+
 NxVec3 ToNxVec3FromDoubles(const double *src);
+
 float *__cdecl ToNxVec3FromVector4(float *dst, const float *vector4);
+
 NxMat34 __cdecl ToNxMat34(const float *src);
+
 void *__cdecl FromNxMat34(void *outMatrix, void *nxMat34);
+
 } // namespace Physics
+
+#include "Physics/ShapePrototype.h"
+#include "Physics/JointPrototype.h"
+
+template __declspec(noinline) void std::vector<Physics::RigidBodyPrototype *>::resize(unsigned);
 
 // FUNCTION: 0x005AFE40
 void __stdcall Physics::CopyJointLimitSoftDesc(float *dest, float *src)
@@ -151,6 +203,32 @@ Eclipse::IGraphicsInternal *Physics::MakeCapsuleBody(float radius, float height,
     reinterpret_cast<Eclipse::IGraphicsInternal *>(body)->Eclipse::IGraphicsInternal::RegisterObject(
         (Graphics::IBaseObject *)shape);
     return reinterpret_cast<Eclipse::IGraphicsInternal *>(body);
+}
+
+// From src/Physics/0x0081C300_Physics_RigidBodyPrototype_SplitByShape.cpp
+// FUNCTION: 0x0081C300
+bool Physics::RigidBodyPrototype::SplitByShape(std::vector<RigidBodyPrototype *> &outVector)
+{
+    outVector.resize(0);
+    if (joints.size())
+        return false;
+    if (linked.size())
+        return false;
+    if (shapes.size() < 2)
+        return false;
+    for (unsigned i = 0; i < shapes.size(); ++i)
+    {
+        RigidBodyPrototype *obj = new RigidBodyPrototype;
+        obj->shapes.push_back(shapes[i]->Clone());
+        obj->bodyType = bodyType;
+        obj->collisionResponseEnabled = collisionResponseEnabled;
+        obj->density = density;
+        obj->volume = volume;
+        obj->collisionGroup = collisionGroup;
+        obj->SetName(name);
+        outVector.push_back(obj);
+    }
+    return true;
 }
 
 // FUNCTION: 0x0081C490
@@ -590,6 +668,42 @@ void __fastcall Physics::EraseAndDeleteMaterialRecord(ECBase::ECHashMap<unsigned
     }
 }
 
+// From src/Physics/0x00823DE0_Physics_PhysicsScene_ReleaseVariableSet.cpp
+// FUNCTION: 0x00823DE0
+void Physics::PhysicsScene::ReleaseVariableSet(IPhysicsVariableSet *variableSet)
+{
+    IPhysicsVariableSet *set = *(IPhysicsVariableSet *volatile *)&variableSet;
+    if (set->IsActorPoseSet())
+    {
+        variableSet = set;
+        s_nxMat34VariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet<NxMat34> **>(&variableSet));
+        return;
+    }
+    if (set->IsActorOrientationSet())
+    {
+        variableSet = set;
+        s_nxQuatVariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet<NxQuat> **>(&variableSet));
+        return;
+    }
+    if (set->IsActorPositionSet())
+    {
+        variableSet = set;
+        s_nxVec3VariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet<NxVec3> **>(&variableSet));
+        return;
+    }
+    if (set->vf24())
+    {
+        variableSet = set;
+        s_nxUnknown16VariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet_Unknown16 **>(&variableSet));
+        return;
+    }
+    if (set->IsClothFloatSet())
+    {
+        variableSet = set;
+        s_nxClothFloatVariableSetPool.Release(reinterpret_cast<PhysicsNxClothVariableSet<float> **>(&variableSet));
+    }
+}
+
 // FUNCTION: 0x00825E90
 // Grows the contact vector's storage to n when n is above its size.
 template <> void ECBase::ECDynArray<Physics::Contact>::ReserveContactVector(unsigned int n)
@@ -602,6 +716,13 @@ template <> void ECBase::ECDynArray<Physics::Contact>::ReserveContactVector(unsi
 
 // FUNCTION: 0x008277D0 ECBase::ECDynArray<NxSweepQueryHit>::Clear
 template void ECBase::ECDynArray<NxSweepQueryHit>::Clear(bool release);
+
+// The library's hash_map::operator[] for the material table, out of line:
+// PhysicsScene::CreateMaterial only declares this specialization.
+// FUNCTION: 0x0082BC80 stdext::hash_map<unsigned int,Physics::MaterialPrototype *>::operator[]
+template __declspec(noinline) Physics::MaterialPrototype *&stdext::hash_map<
+    unsigned int, Physics::MaterialPrototype *, ECBase::ECHashParams<unsigned int> >::operator[](const unsigned int
+                                                                                                     &key);
 
 // FUNCTION: 0x00837640
 int __cdecl Physics::ToNxJointProjectionMode(int *mode)
@@ -823,12 +944,6 @@ double *Physics::ToNxExtendedVec3(double *__restrict out, const float *__restric
     return out;
 }
 
-// The library's hash_map::operator[] for the material table, out of line:
-// PhysicsScene::CreateMaterial only declares this specialization.
-// FUNCTION: 0x0082BC80 stdext::hash_map<unsigned int,Physics::MaterialPrototype *>::operator[]
-template __declspec(noinline) Physics::MaterialPrototype *&stdext::hash_map<
-    unsigned int, Physics::MaterialPrototype *, ECBase::ECHashParams<unsigned int> >::operator[](const unsigned int &key);
-
 // FUNCTION: 0x00837A80
 NxVec3 Physics::ToNxVec3FromDoubles(const double *src)
 {
@@ -879,42 +994,6 @@ void *__cdecl Physics::FromNxMat34(void *outMatrix, void *nxMat34)
     dst[7] = src[10];
     dst[11] = src[11];
     return outMatrix;
-}
-
-// From src/Physics/0x00823DE0_Physics_PhysicsScene_ReleaseVariableSet.cpp
-// FUNCTION: 0x00823DE0
-void Physics::PhysicsScene::ReleaseVariableSet(IPhysicsVariableSet *variableSet)
-{
-    IPhysicsVariableSet *set = *(IPhysicsVariableSet *volatile *)&variableSet;
-    if (set->IsActorPoseSet())
-    {
-        variableSet = set;
-        s_nxMat34VariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet<NxMat34> **>(&variableSet));
-        return;
-    }
-    if (set->IsActorOrientationSet())
-    {
-        variableSet = set;
-        s_nxQuatVariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet<NxQuat> **>(&variableSet));
-        return;
-    }
-    if (set->IsActorPositionSet())
-    {
-        variableSet = set;
-        s_nxVec3VariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet<NxVec3> **>(&variableSet));
-        return;
-    }
-    if (set->vf24())
-    {
-        variableSet = set;
-        s_nxUnknown16VariableSetPool.Release(reinterpret_cast<PhysicsNxActorVariableSet_Unknown16 **>(&variableSet));
-        return;
-    }
-    if (set->IsClothFloatSet())
-    {
-        variableSet = set;
-        s_nxClothFloatVariableSetPool.Release(reinterpret_cast<PhysicsNxClothVariableSet<float> **>(&variableSet));
-    }
 }
 
 // From src/Physics/0x00844970_Console_Print.cpp
