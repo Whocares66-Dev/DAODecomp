@@ -10,11 +10,11 @@ namespace
 {
 // the record's address with the access inline, as Release and ReleaseAll have
 // it
-__forceinline CameraRigBehaviour **RecordAt(ECBase::ECDynArray<CameraRigBehaviour *> &records, unsigned int i)
+template <class T> __forceinline T *RecordAt(ECBase::ECDynArray<T> &records, unsigned int i)
 {
     if (i < records.InlineSize())
         return &records.CheckedAt(i);
-    return &ECBase::ECDynArray<CameraRigBehaviour *>::s_default;
+    return &ECBase::ECDynArray<T>::s_default;
 }
 } // namespace
 
@@ -212,3 +212,36 @@ template <int N> void *ChunkPool<N>::AcquireAndInit()
 }
 
 template void *ChunkPool<160>::AcquireAndInit();
+
+// The 8-byte pool's (CCCreature::LockedQueue's base; ~ChunkPool<8> 0x006AF790 calls ReleaseAll): the
+// same bodies, emitted with the creature code.
+// FUNCTION: 0x006AEC30
+template <> void ChunkPool<8>::Release(int *value)
+{
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
+    unsigned int idx = records.IndexOf(*value);
+    if (idx == (unsigned int)-1)
+        return;
+    if (idx >= usedCount)
+        return;
+    --usedCount;
+    *RecordAt(records, idx) = *RecordAt(records, usedCount);
+    *RecordAt(records, usedCount) = *value;
+    *value = 0;
+}
+
+// FUNCTION: 0x006AF390
+template <> void ChunkPool<8>::ReleaseAll()
+{
+    unsigned int i = 0;
+    if (usedCount > 0)
+    {
+        do
+        {
+            Release(RecordAt(records, i));
+            ++i;
+        } while (i < usedCount);
+    }
+    usedCount = 0;
+}
