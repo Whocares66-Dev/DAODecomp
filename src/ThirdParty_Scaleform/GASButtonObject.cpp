@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxButton.h"
 #include "gfx/GFxAction.h"
+#include "gfx/GASButtonCtorFunction.h"
 
 #pragma inline_depth(0)
 GASObjectInterface::ObjectType EmitGASButtonObject_GetObjectType(const GASButtonObject *object)
@@ -23,4 +24,10 @@ GASButtonObject::GASButtonObject(GASGlobalContext *gCtxtArg, GFxASCharacter *but
 GASButtonObject::GASButtonObject(GASEnvironment *penv) : GASObject()
 {
     Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Button));
+}
+
+// FUNCTION: 0x00970090
+GASObject *GASButtonCtorFunction::CreateNewObject(GASEnvironment *penv) const
+{
+    return new GASButtonObject(penv);
 }

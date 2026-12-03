@@ -160,59 +160,6 @@ class GFx_PagedPairArray
 
 // Looks up a key in its hash bucket and returns -1 if the table is unallocated.
 
-// From src/ThirdParty_Scaleform/0x009DC0B0_FUN_009DC0B0.cpp
-// FUNCTION: 0x009DC0B0
-void Context::FUN_009DC0B0()
-{
-    Entry result;
-    unsigned end;
-    do
-    {
-        end = -1;
-        for (unsigned i = 0, count = list->count; i < count; ++i)
-        {
-            const Entry *__restrict e = &list->entries[i];
-            unsigned mask = e->data.unkC & this->mask;
-            if (mask)
-            {
-                unsigned pos = this->pos;
-                if (e->len > 0 && pos >= e->start && pos < e->start + e->len)
-                {
-                    if (!result.unk4)
-                    {
-                        result = *e;
-                        result.len -= pos - result.start;
-                        result.start = this->pos;
-                        if (result.start + result.len > end)
-                        {
-                            result.len = end - result.start;
-                            end = result.len + result.start;
-                        }
-                    }
-                    else if ((e->data.unkC & this->mask) != this->mask)
-                    {
-                        result.data.FUN_009DC060(&e->data);
-                        unsigned limit = e->start + e->len;
-                        if (limit >= result.start + result.len)
-                            limit = result.start + result.len;
-                        result.len = limit - result.start;
-                        end = result.len + result.start;
-                    }
-                }
-                if (e->start > this->pos)
-                {
-                    if (end >= e->start)
-                        end = e->start;
-                    if (result.unk4 && result.start + result.len > end)
-                        result.len = end - result.start;
-                }
-            }
-        }
-        this->result = result;
-        this->pos = end;
-    } while (!result.unk4 && end != -1);
-}
-
 // From src/ThirdParty_Scaleform/0x009DC4C0_FUN_009DC4C0.cpp
 // FUNCTION: 0x009DC4C0
 Receiver *Receiver::FUN_009DC4C0(Receiver *p, void *a, void *b)

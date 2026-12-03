@@ -1,9 +1,259 @@
+// The original translation unit of the object 0x00000000..0xFFFFFFFF (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxShapeBase.h"
 #include "gfx/GFxShapeNoStyles.h"
 #include "gfx/GFxShapeCharacterDef.h"
 #include "gfx/GFxFontCacheManager.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GMatrix2D.h"
+#include "gfx/GAtomic.h"
+#include "TwoDimArrayCache/Entry.h" // verified class header (tools/adopt.py)
+
+struct EntryArray
+{
+    int unk0;
+    unsigned count;
+};
+
+struct EntryOwner
+{
+    EntryArray *entries;
+    int arg0;
+    unsigned count;
+    char padC[16];
+    int unk1C;
+};
+
+struct Cursor
+{
+    EntryOwner *owner;
+    unsigned index;
+    __forceinline Cursor(EntryOwner *o)
+    {
+        if (!o->entries)
+        {
+            owner = 0;
+            index = 0;
+            return;
+        }
+        unsigned n = o->entries->count;
+        unsigned i = 0;
+        int *p = (int *)((char *)o->entries + 8);
+        do
+        {
+            if (*p != -2)
+                break;
+            ++i;
+            p += 7;
+        } while (i <= n);
+        owner = o;
+        index = i;
+    }
+    __forceinline bool valid()
+    {
+        return owner && owner->entries && index <= owner->entries->count;
+    }
+    __forceinline int *get()
+    {
+        return (int *)((char *)owner->entries + index * 28);
+    }
+    void Advance();
+};
+
+struct Context
+{
+    virtual void f0();
+    virtual void f1();
+    virtual void f2();
+    virtual void f3();
+    virtual void f4();
+    virtual void f5();
+    virtual void f6();
+    virtual void f7();
+    virtual void f8();
+    virtual void setup(int);
+    virtual void f10();
+    virtual void f11();
+    virtual void f12();
+    virtual void f13();
+    virtual void f14();
+    virtual void f15();
+    virtual void f16();
+    virtual void f17();
+    virtual void f18();
+    virtual void f19();
+    virtual void f20();
+    virtual void f21();
+    virtual void f22();
+    virtual void f23();
+    virtual void f24();
+    virtual void draw(int, unsigned, int, int, int, int, void *);
+};
+
+struct ContextHolder
+{
+    char pad[20];
+    Context *context;
+};
+
+struct Item
+{
+    int pad[2];
+    EntryOwner *owner;
+    void *parent;
+};
+
+struct State
+{
+    int *p;
+    char flag;
+};
+
+// Draws entries in two passes using the associated rendering context.
+
+struct Key
+{
+    unsigned a, b;
+};
+
+__forceinline unsigned GetHash(const Key &key)
+{
+    return (key.a >> 6) ^ key.b ^ key.a;
+}
+
+struct Value
+{
+    unsigned a, b, c, d;
+};
+
+struct Input
+{
+    Key *key;
+    Value *value;
+};
+
+struct Entry
+{
+    unsigned next;
+    Key key;
+    Value value;
+};
+
+struct Table
+{
+    unsigned count, mask;
+    Entry entries[1];
+};
+
+struct HashTable
+{
+    Table *table;
+    void FUN_009733C0(unsigned);
+    void FUN_00974270(Input *, unsigned);
+};
+
+// Inserts a key and value into the hash table.
+
+typedef struct
+{
+    void FUN_00974AE0(int);
+} Resource;
+
+typedef struct
+{
+    void *next;
+    void *prev;
+    Resource *resource;
+    void *owner;
+} Node;
+
+typedef struct
+{
+    char pad0[0x2c];
+    Node *freeList;
+    char pad30[0x9fc - 0x30];
+    GLock lock;
+    void FUN_00974D90(Node *);
+} Owner;
+
+// Releases a node's resource and moves owned nodes to the free list.
+
+struct ScaleformOwner
+{
+    void FUN_00974E10(unsigned *param_1, unsigned param_2);
+    void FUN_00974450(void *local, unsigned hash);
+};
+
+struct LocalPair
+{
+    unsigned *first;
+    unsigned second;
+};
+
+struct Info
+{
+    unsigned flags;
+    int b, c, d;
+};
+
+struct Obj
+{
+    virtual void v0();
+    virtual void GetInfo(Info *out);
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31(int *p);
+};
+
+struct Holder
+{
+    Obj *obj;
+    int unk4, unk8, unkC, unk10;
+    bool flag;
+    void Release();
+    void Set(Obj *o);
+};
+
+// Replaces the held object; if it reports flags 0x60000, notifies it through
+// slot 0x7c.
+
+struct FUN_00977FE0_Context
+{
+    void FUN_00977F00(void *values, float *last);
+    void FUN_00977FE0(float param1, float param2, float param3, float param4, float *param5);
+};
+
+// Copies the scalar arguments into a local block and forwards it.
 
 // From src/ThirdParty_Scaleform/0x00972640_FUN_00972640.cpp
 // FUNCTION: 0x00972640
@@ -51,12 +301,22 @@ void GFxFontCacheManagerImpl::SetFauxItalicAngle(Float aArg)
     ItalicMtx = GMatrix2D::Shearing(0, -FauxItalicAngle);
 }
 
+// FUNCTION: 0x009733C0 std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey> >::set_raw_capacity
+
+// The vector glyph cache (VectorGlyphCacheType): GetGlyphShape_NoLock adds and
+// removes entries; adding instantiates the rest.
+// FUNCTION: 0x00973660 std::ghash_set<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey,GFxFontCacheManagerImpl::VectorGlyphShape *,GFxFontCacheManagerImpl::VectorGlyphKey> >::set_raw_capacity
+// FUNCTION: 0x00973C70 std::ghash_set<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey,GFxFontCacheManagerImpl::VectorGlyphShape *,GFxFontCacheManagerImpl::VectorGlyphKey> >::add<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey,GFxFontCacheManagerImpl::VectorGlyphShape *,GFxFontCacheManagerImpl::VectorGlyphKey> >
+// FUNCTION: 0x00974450 std::ghash_set<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey,GFxFontCacheManagerImpl::VectorGlyphShape *,GFxFontCacheManagerImpl::VectorGlyphKey> >::add<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey,GFxFontCacheManagerImpl::VectorGlyphShape *,GFxFontCacheManagerImpl::VectorGlyphKey>::node_ref>
+// FUNCTION: 0x00974E10 std::ghash<GFxFontCacheManagerImpl::VectorGlyphKey,GFxFontCacheManagerImpl::VectorGlyphShape *,GFxFontCacheManagerImpl::VectorGlyphKey>::add
+template void GFxFontCacheManagerImpl::VectorGlyphCacheType::add(const GFxFontCacheManagerImpl::VectorGlyphKey &,
+                                                                 GFxFontCacheManagerImpl::VectorGlyphShape *const &);
+
+// FUNCTION: 0x009737B0 std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>,std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_hashf,std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_althashf,std::ghashset_entry<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>,std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_hashf> >::find_index_core<GFxBatchPackageData::BatchInfoKey>
+
 // FUNCTION: 0x00973830 find_index_core
 template ptrdiff_t GFxFontCacheManagerImpl::VectorGlyphCacheType::container::find_index_core<
     GFxFontCacheManagerImpl::VectorGlyphKey>(const GFxFontCacheManagerImpl::VectorGlyphKey &, size_t) const;
-
-// Clips a glyph BitmapDesc's screen coordinates and interpolates its texture
-// coordinates against a visible rectangle.
 
 // FUNCTION: 0x00974170
 void GFxFontCacheManagerImpl::DisplayBatchPackage(GFxBatchPackage *bpArg, GFxDisplayContext &contextArg,
@@ -88,6 +348,66 @@ void GFxFontCacheManagerImpl::DisplayBatchPackage(GFxBatchPackage *bpArg, GFxDis
                 }
             }
         }
+    }
+}
+
+// From src/ThirdParty_Scaleform/0x00974270_FUN_00974270.cpp
+// FUNCTION: 0x00974270
+void HashTable::FUN_00974270(Input *input, unsigned hash)
+{
+    if (!table)
+        FUN_009733C0(8);
+    else if (table->count * 5 > table->mask * 4 + 4)
+        FUN_009733C0(table->mask * 2 + 2);
+    hash &= table->mask;
+    ++table->count;
+    Table *t = table;
+    Entry *entry = &t->entries[hash];
+    if (entry->next == 0xfffffffe)
+    {
+        Key key = *input->key;
+        Value value = *input->value;
+        *(volatile unsigned *)&entry->next = 0xffffffff;
+        *(volatile unsigned *)&entry->key.b = key.b;
+        entry->value = value;
+        entry->key.a = key.a;
+        return;
+    }
+    unsigned freeIndex = hash;
+    do
+    {
+        freeIndex = (freeIndex + 1) & t->mask;
+    } while (t->entries[freeIndex].next != 0xfffffffe);
+    Entry *freeEntry = &t->entries[freeIndex];
+    unsigned home = GetHash(entry->key) & t->mask;
+    if (home == hash)
+    {
+        if (freeEntry)
+        {
+            freeEntry->next = entry->next;
+            freeEntry->key = entry->key;
+            freeEntry->value = entry->value;
+        }
+        entry->key = *input->key;
+        entry->value = *input->value;
+        *(volatile unsigned *)&entry->next = freeIndex;
+    }
+    else
+    {
+        home = GetHash(entry->key) & t->mask;
+        Entry *prev = &t->entries[home];
+        while (prev->next != hash)
+            prev = &t->entries[prev->next];
+        if (freeEntry)
+        {
+            freeEntry->next = entry->next;
+            freeEntry->key = entry->key;
+            freeEntry->value = entry->value;
+        }
+        prev->next = freeIndex;
+        entry->key = *input->key;
+        entry->value = *input->value;
+        *(volatile unsigned *)&entry->next = 0xffffffff;
     }
 }
 
@@ -141,9 +461,6 @@ bool EmitCall(GFxBatchPackageData::BitmapDesc *bdArg, const GRectF &visibleRectA
 {
     return GFx_ClipBitmapDesc(bdArg, visibleRectArg);
 }
-
-// Copies a glyph shape to dst, optionally applying faux-bold contouring and
-// faux-italic shear transform.
 
 // FUNCTION: 0x00974D90
 void GFxFontCacheManagerImpl::ReleaseBatchPackage(GFxBatchPackage *bpArg)
@@ -877,16 +1194,3 @@ GFxBatchPackage *GFxFontCacheManagerImpl::CreateBatchPackage(GFxBatchPackage *bp
 #endif
     return bpArg;
 }
-
-// FUNCTION: 0x009737B0 std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>,std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_hashf,std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_althashf,std::ghashset_entry<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>,std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey>::node_hashf> >::find_index_core<GFxBatchPackageData::BatchInfoKey>
-
-// FUNCTION: 0x009733C0 std::ghash_set<std::ghash_node<GFxBatchPackageData::BatchInfoKey,GFxBatchPackageData::BatchInfo,GFxBatchPackageData::BatchInfoKey> >::set_raw_capacity
-
-// The vector glyph cache (VectorGlyphCacheType): GetGlyphShape_NoLock adds and
-// removes entries; adding instantiates the rest.
-// FUNCTION: 0x00973660 std::ghash_set<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey,GFxFontCacheManagerImpl::VectorGlyphShape *,GFxFontCacheManagerImpl::VectorGlyphKey> >::set_raw_capacity
-// FUNCTION: 0x00973C70 std::ghash_set<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey,GFxFontCacheManagerImpl::VectorGlyphShape *,GFxFontCacheManagerImpl::VectorGlyphKey> >::add<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey,GFxFontCacheManagerImpl::VectorGlyphShape *,GFxFontCacheManagerImpl::VectorGlyphKey> >
-// FUNCTION: 0x00974450 std::ghash_set<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey,GFxFontCacheManagerImpl::VectorGlyphShape *,GFxFontCacheManagerImpl::VectorGlyphKey> >::add<std::ghash_node<GFxFontCacheManagerImpl::VectorGlyphKey,GFxFontCacheManagerImpl::VectorGlyphShape *,GFxFontCacheManagerImpl::VectorGlyphKey>::node_ref>
-// FUNCTION: 0x00974E10 std::ghash<GFxFontCacheManagerImpl::VectorGlyphKey,GFxFontCacheManagerImpl::VectorGlyphShape *,GFxFontCacheManagerImpl::VectorGlyphKey>::add
-template void GFxFontCacheManagerImpl::VectorGlyphCacheType::add(const GFxFontCacheManagerImpl::VectorGlyphKey &,
-                                                                 GFxFontCacheManagerImpl::VectorGlyphShape *const &);

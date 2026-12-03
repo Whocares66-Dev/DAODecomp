@@ -23,7 +23,7 @@ GFxMovieDefBindStates::GFxMovieDefBindStates(GFxSharedState *sharedStateArg)
     pGradientParams = *(GFxGradientParams *)statesVar[4];
     pFontPackParams = *(GFxFontPackParams *)statesVar[5];
     pPreprocessParams = *(GFxPreprocessParams *)statesVar[6];
-    state1E = *statesVar[7];
+    pFontCompactorParams = *statesVar[7];
 }
 
 // FUNCTION: 0x0091DF20
@@ -38,7 +38,7 @@ GFxMovieDefBindStates::GFxMovieDefBindStates(GFxMovieDefBindStates *otherArg)
     pFontPackParams = otherArg->pFontPackParams;
     pGradientParams = otherArg->pGradientParams;
     pPreprocessParams = otherArg->pPreprocessParams;
-    state1E = otherArg->state1E;
+    pFontCompactorParams = otherArg->pFontCompactorParams;
 }
 
 // FUNCTION: 0x0091DC20 GFxMovieDefBindStates::~GFxMovieDefBindStates

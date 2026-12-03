@@ -86,6 +86,7 @@ bool GASFunctionRefBase::operator==(const GASFunctionRefBase &other) const
     return Function == other.Function;
 }
 
+// FUNCTION: 0x00980ED0
 bool GASFunctionRefBase::operator==(const GASCFunctionPtr f) const
 {
     if (f == NULL)

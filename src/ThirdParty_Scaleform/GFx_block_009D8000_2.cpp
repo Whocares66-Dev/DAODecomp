@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GMemory.h"
 #include <math.h>
 #include "GFxFontCompactor.h" // verified class header (tools/adopt.py)
@@ -251,25 +252,6 @@ struct Object
 // Flushes pending state, then forwards the bounds output to virtual slot 0x14
 // on the object at +0x10.
 
-// From src/ThirdParty_Scaleform/0x009D8860_FUN_009D8860.cpp
-// FUNCTION: 0x009D8860
-void ByteWriter::Write16(unsigned int value)
-{
-    ChunkedByteBuffer *buffer = unk0;
-    unsigned int page = buffer->unk0 >> 12;
-    if (page >= buffer->unk4)
-        buffer->FUN_009D79A0(page);
-    ((unsigned char *)buffer->unkC[page])[buffer->unk0 & 0xfff] = (unsigned char)value;
-    buffer->unk0++;
-    unsigned char second = (unsigned char)(value >> 8);
-    buffer = unk0;
-    page = buffer->unk0 >> 12;
-    if (page >= buffer->unk4)
-        buffer->FUN_009D79A0(page);
-    ((unsigned char *)buffer->unkC[page])[buffer->unk0 & 0xfff] = second;
-    buffer->unk0++;
-}
-
 // From src/ThirdParty_Scaleform/0x009DA110_FUN_009DA110.cpp
 // FUNCTION: 0x009DA110
 void __fastcall FUN_009DA110(GFxFontCompactor *self, void *, unsigned index, unsigned value)
@@ -286,49 +268,7 @@ void __fastcall FUN_009DA110(GFxFontCompactor *self, void *, unsigned index, uns
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009DB280_FUN_009DB280.cpp
-// FUNCTION: 0x009DB280
-bool Container::FUN_009DB280(int oldKey, int newKey)
-{
-    if (oldKey == newKey)
-        return true;
-    int oldIndex = FUN_009DAC30(oldKey);
-    if (oldIndex == -1)
-        return false;
-    int newIndex = FUN_009DABB0(newKey);
-    if (newIndex < count && entries[newIndex].unk4->key == newKey)
-    {
-        swapPairs(entries[oldIndex], entries[newIndex]);
-        if (entries[oldIndex].unk4)
-            entries[oldIndex].unk4->key = oldKey;
-    }
-    else
-    {
-        Pair temp(entries[oldIndex]);
-        FUN_009DB1A0(oldIndex);
-        if (oldIndex < newIndex)
-            --newIndex;
-        FUN_009DB200(newIndex, &temp);
-        if (temp.unk4)
-            temp.unk4->unk8->release(temp.unk4, 0);
-    }
-    if (entries[newIndex].unk4)
-        entries[newIndex].unk4->key = newKey;
-    return true;
-}
-
-// From src/ThirdParty_Scaleform/0x009DB950_FUN_009DB950.cpp
-// FUNCTION: 0x009DB950
-void OuterState::SetEnabled(bool enabled)
-{
-    if (enabled)
-        state->flags |= 8;
-    else
-        state->flags &= 0xf7;
-}
-
 // From src/ThirdParty_Scaleform/0x009DB970_FUN_009DB970.cpp
-// FUNCTION: 0x009DB970
 
 class Mid
 {
@@ -346,13 +286,3 @@ class Outer
     Mid m;
     void FUN_009DB970();
 };
-
-void Outer::FUN_009DB970()
-{
-    char *q = p;
-    Mid *mid = &m;
-    if (mid->flag != 0)
-    {
-        mid->FUN_00946330(q + 0x30, q + 0x3c);
-    }
-}

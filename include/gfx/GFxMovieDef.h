@@ -90,7 +90,7 @@ struct GFxFontDataUseNode
 {
     GFxResourceId Id;
 
-    GPtr<GFxFontData> pFontData;
+    GPtr<GFxFont> pFontData; // GFxFontData or a compacted font (GFx_DefineFontLoader 0x00910A50)
 
     UInt BindIndex;
 
@@ -567,7 +567,7 @@ class GFxMovieDefBindStates : public GRefCountBase<GFxMovieDefBindStates>
     GPtr<GFxGradientParams> pGradientParams;
     GPtr<GFxFontPackParams> pFontPackParams;
     GPtr<GFxPreprocessParams> pPreprocessParams;
-    GPtr<GFxState> state1E;
+    GPtr<GFxState> pFontCompactorParams;
 
     GFxMovieDefBindStates(GFxSharedState *sharedStateArg);  // 0x0091DAE0
     GFxMovieDefBindStates(GFxMovieDefBindStates *otherArg); // 0x0091DF20

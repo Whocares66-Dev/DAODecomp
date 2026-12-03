@@ -116,11 +116,7 @@ void __fastcall FUN_009AAE40(TableData **self, void *, const Handle *key)
 }
 
 #include <string.h>
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-void __stdcall Free(void *);
-} // namespace GMemory
+#include "gfx/GMemory.h"
 struct SerializedUInt
 {
     unsigned value;

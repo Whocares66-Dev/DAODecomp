@@ -1,10 +1,7 @@
 #include <windows.h>
 #include <string.h>
 
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
+#include "gfx/GMemory.h"
 
 struct RefData
 {

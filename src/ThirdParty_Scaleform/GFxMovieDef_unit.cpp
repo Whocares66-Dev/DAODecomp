@@ -856,9 +856,9 @@ size_t GFxMovieDefBindStates::GetHashCode() const
            (((size_t)pImportVisitor.GetPtr()) >> 7) ^
 
            ((size_t)pGradientParams.GetPtr()) ^ (((size_t)pGradientParams.GetPtr()) >> 7) ^
-           ((size_t)pFontPackParams.GetPtr()) ^ (((size_t)pFontPackParams.GetPtr()) >> 7) ^ ((size_t)state1E.GetPtr()) ^
-           (((size_t)state1E.GetPtr()) >> 7) ^ ((size_t)pPreprocessParams.GetPtr()) ^
-           (((size_t)pPreprocessParams.GetPtr()) >> 7);
+           ((size_t)pFontPackParams.GetPtr()) ^ (((size_t)pFontPackParams.GetPtr()) >> 7) ^
+           ((size_t)pFontCompactorParams.GetPtr()) ^ (((size_t)pFontCompactorParams.GetPtr()) >> 7) ^
+           ((size_t)pPreprocessParams.GetPtr()) ^ (((size_t)pPreprocessParams.GetPtr()) >> 7);
 }
 
 bool GFxMovieDefBindStates::operator==(GFxMovieDefBindStates &otherArg) const
@@ -868,7 +868,7 @@ bool GFxMovieDefBindStates::operator==(GFxMovieDefBindStates &otherArg) const
            pImageCreator == otherArg.pImageCreator && pImportVisitor == otherArg.pImportVisitor &&
 
            pGradientParams == otherArg.pGradientParams && pFontPackParams == otherArg.pFontPackParams &&
-           pPreprocessParams == otherArg.pPreprocessParams && state1E == otherArg.state1E;
+           pPreprocessParams == otherArg.pPreprocessParams && pFontCompactorParams == otherArg.pFontCompactorParams;
 }
 
 class GFxMovieDefImplKey : public GRefCountBase<GFxMovieDefImplKey>

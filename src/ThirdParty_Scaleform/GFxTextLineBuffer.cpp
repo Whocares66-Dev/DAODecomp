@@ -1,9 +1,11 @@
+// The original translation unit of the object 0x00000000..0xFFFFFFFF (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GUTF8Util.h"
 #include "gfx/GFxShapeBase.h"
 #include "gfx/GFxShapeWithStyles.h"
 #include "gfx/GMath2D.h"
-
 #include "gfx/GRenderer.h"
 #include "gfx/GFxDisplayContext.h"
 #include "gfx/GFxFontCacheManager.h"
@@ -11,9 +13,9 @@
 #include "gfx/GFxShapeCharacterDef.h"
 #include <new>
 
-template __declspec(noinline) 
-void GTL::garray_base<GFxTextLineBuffer::Line *, GTL::garray<GFxTextLineBuffer::Line *> >::insert(
-    UPInt, GFxTextLineBuffer::Line *const &);
+template __declspec(noinline) void GTL::garray_base<
+    GFxTextLineBuffer::Line *, GTL::garray<GFxTextLineBuffer::Line *> >::insert(UPInt,
+                                                                                GFxTextLineBuffer::Line *const &);
 
 #ifdef GFC_BUILD_DEBUG
 
@@ -75,7 +77,6 @@ static void DrawRect(GRenderer *prenderer, const GRenderer::Matrix &mat, const G
     prenderer->SetIndexData(0, 0, GRenderer::Index_None);
 }
 #endif
-
 // The function below uses the older SDK shape layout (GFxShapeCharacterDef /
 // GFxConstShapeNoStyles); the exe uses GFxShapeBase and its derived classes.
 // Kept for reference, not compiled.
@@ -131,33 +132,93 @@ void GFxTextLineBuffer::CheckIntegrity() const
     }
 }
 #endif
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GArray.h"
+#include "gfx/GRefCount.h"
+#include "gfx/GFxRandom.h"
+#include <windows.h>
+#include "GFxResource.h" // verified class header (tools/adopt.py)
+#include <string.h>
+#include <stddef.h>
 
-// Moves the matrix to the rectangle's origin and scales down a rectangle larger
-// than 32767 in either dimension; returns the (clamped) rectangle at the
-// origin.
-// FUNCTION: 0x009AF720
-void GFx_RecalculateRectToFit16Bit(GRenderer::Matrix &matrixArg, const GRectF &srcRectArg, GRectF *destRectArg)
+class ScaleformWrapper
 {
-    matrixArg.PrependTranslation(srcRectArg.Left, srcRectArg.Top);
+  public:
+    void FUN_0099ED30(int);
+};
 
-    Float xscaleVar = 1, widthVar = srcRectArg.Width();
-    if (widthVar > 32767)
-    {
-        xscaleVar = widthVar / 32767;
-        widthVar = 32767;
-    }
-    Float yscaleVar = 1, heightVar = srcRectArg.Height();
-    if (heightVar > 32767)
-    {
-        yscaleVar = heightVar / 32767;
-        heightVar = 32767;
-    }
-    matrixArg.PrependScaling(xscaleVar, yscaleVar);
-    GASSERT(destRectArg);
-    destRectArg->Top = destRectArg->Left = 0;
-    destRectArg->SetWidth(widthVar);
-    destRectArg->SetHeight(heightVar);
-}
+struct Ref
+{
+    int unk0;
+    ScaleformWrapper *unk4;
+    int unk8;
+    struct Shared *unkC;
+    int unk10;
+    GFxResource *unk14;
+    GFxResource *unk18;
+};
+
+struct Shared
+{
+    int unk0, unk4;
+    LONG unk8;
+};
+
+struct Entry
+{
+    short unk0, unk2, unk4;
+    unsigned short flags;
+};
+
+struct Object
+{
+    int unk0, unk4;
+    void **unk8;
+};
+
+// Releases resources described by the flag entries and advances the
+// accompanying pointers.
+
+struct DataInit
+{
+    char data[0x64];
+    DataInit();
+};
+
+void *__fastcall FUN_009CED80(void *);
+
+// Initializes a Scaleform data structure and its embedded blocks.
+
+int __cdecl FUN_0090B0D0(char *, size_t, const char *, ...);
+
+struct RCPtr
+{
+    char *data;
+    void FUN_0090F6E0(const char *);
+};
+
+// Formats an integer in the requested radix and assigns the result.
+
+class GASNumberObject
+{
+  public:
+    char pad0[0x30];
+    double value;
+    float FUN_00983A20(int value);
+    void vfunction2(int a, GASNumberObject *b);
+};
+
+struct ScaleformObject
+{
+    int pad0[12];
+    double unk30;
+    void FUN_009B2FF0(int param1, int param2);
+};
+
+int FUN_009B2E20(double value, int param1, int param2);
+
+// FUNCTION: 0x00922FC0 GFxTextHighlightInfo::GetTextColor
+// FUNCTION: 0x00923000 GFxTextHighlightInfo::GetUnderlineColor
 
 // FUNCTION: 0x00972550 GFxTextLineBuffer::GlyphEntry::GetFontSize
 
@@ -181,6 +242,12 @@ void (GFxTextLineBuffer::Line::*EmitSetLineBaseline)(Float) = &GFxTextLineBuffer
 
 // FUNCTION: 0x00990C20 GFxTextLineBuffer::Line::GetDescent
 Float (GFxTextLineBuffer::Line::*EmitGetLineDescent)() const = &GFxTextLineBuffer::Line::GetDescent;
+
+// FUNCTION: 0x009AF220 GFxTextLineBuffer::LineYOffsetComparator::Compare
+// FUNCTION: 0x009AF3F0 std::find_lower_bound<GFxTextLineBuffer::LineIndexComparator,std::garray<GFxTextLineBuffer::Line *>,unsigned int>
+// FUNCTION: 0x009AF480 std::find_lower_bound<GFxTextLineBuffer::LineYOffsetComparator,std::garray<GFxTextLineBuffer::Line *>,float>
+// FUNCTION: 0x009AF820 std::find_nearest_index_in_sorted_array<GFxTextLineBuffer::LineIndexComparator,std::garray<GFxTextLineBuffer::Line *>,unsigned int>
+// FUNCTION: 0x009AF850 std::find_nearest_index_in_sorted_array<GFxTextLineBuffer::LineYOffsetComparator,std::garray<GFxTextLineBuffer::Line *>,float>
 
 // FUNCTION: 0x009AF2A0
 GFxTextLineBuffer::Line *GFxTextLineBuffer::TextLineAllocator::AllocLine(UInt sizeArg,
@@ -326,12 +393,42 @@ SInt GFxTextLineBuffer::GetMinLineHeight() const
     return minHVar;
 }
 
+// Moves the matrix to the rectangle's origin and scales down a rectangle larger
+// than 32767 in either dimension; returns the (clamped) rectangle at the
+// origin.
+// FUNCTION: 0x009AF720
+void GFx_RecalculateRectToFit16Bit(GRenderer::Matrix &matrixArg, const GRectF &srcRectArg, GRectF *destRectArg)
+{
+    matrixArg.PrependTranslation(srcRectArg.Left, srcRectArg.Top);
+
+    Float xscaleVar = 1, widthVar = srcRectArg.Width();
+    if (widthVar > 32767)
+    {
+        xscaleVar = widthVar / 32767;
+        widthVar = 32767;
+    }
+    Float yscaleVar = 1, heightVar = srcRectArg.Height();
+    if (heightVar > 32767)
+    {
+        yscaleVar = heightVar / 32767;
+        heightVar = 32767;
+    }
+    matrixArg.PrependScaling(xscaleVar, yscaleVar);
+    GASSERT(destRectArg);
+    destRectArg->Top = destRectArg->Left = 0;
+    destRectArg->SetWidth(widthVar);
+    destRectArg->SetHeight(heightVar);
+}
+
 // FUNCTION: 0x009AF880 GFxLineBufferGeometry::GFxLineBufferGeometry
+
 #pragma inline_depth(0)
+
 void ConstructLineBufferGeometry(void *storage)
 {
     ::new (storage) GFxLineBufferGeometry;
 }
+
 #pragma inline_depth()
 
 // FUNCTION: 0x009AF8E0
@@ -648,6 +745,12 @@ void GFxTextLineBuffer::GlyphIterator::UpdateDesc()
         }
     }
 }
+
+// From src/ThirdParty_Scaleform/0x009B06C0_FUN_009B06C0.cpp
+// FUNCTION: 0x009B06C0 GArrayDataBase<int>::InsertAt
+template void GArrayDataBase<int>::InsertAt(UPInt, const int &);
+
+extern GFxRandom::Generator DAT_00C3FBE4;
 
 // FUNCTION: 0x009B0710
 GFxTextLineBuffer::Line *GFxTextLineBuffer::InsertNewLine(UInt lineIdxArg, UInt glyphCountArg,
@@ -1192,12 +1295,3 @@ GFxTextLineBuffer::~GFxTextLineBuffer()
         pCacheManager->ReleaseBatchPackage(pBatchPackage);
     ClearLines();
 }
-
-// FUNCTION: 0x00922FC0 GFxTextHighlightInfo::GetTextColor
-// FUNCTION: 0x00923000 GFxTextHighlightInfo::GetUnderlineColor
-
-// FUNCTION: 0x009AF220 GFxTextLineBuffer::LineYOffsetComparator::Compare
-// FUNCTION: 0x009AF3F0 std::find_lower_bound<GFxTextLineBuffer::LineIndexComparator,std::garray<GFxTextLineBuffer::Line *>,unsigned int>
-// FUNCTION: 0x009AF480 std::find_lower_bound<GFxTextLineBuffer::LineYOffsetComparator,std::garray<GFxTextLineBuffer::Line *>,float>
-// FUNCTION: 0x009AF820 std::find_nearest_index_in_sorted_array<GFxTextLineBuffer::LineIndexComparator,std::garray<GFxTextLineBuffer::Line *>,unsigned int>
-// FUNCTION: 0x009AF850 std::find_nearest_index_in_sorted_array<GFxTextLineBuffer::LineYOffsetComparator,std::garray<GFxTextLineBuffer::Line *>,float>

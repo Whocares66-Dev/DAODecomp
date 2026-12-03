@@ -273,8 +273,7 @@ GFxMovieView *GFxMovieDefImpl::CreateInstance(bool initFirstFrame)
     GFxMovieRoot *proot = new GFxMovieRoot;
     if (!proot)
         return 0;
-    GPtr<GFxSprite> prootMovie = *new GFxSprite(GetDataDef(), this, proot, 0,
-                                                GFxResourceId());
+    GPtr<GFxSprite> prootMovie = *new GFxSprite(GetDataDef(), this, proot, 0, GFxResourceId());
     if (!prootMovie)
     {
         proot->Release();
@@ -367,7 +366,7 @@ GFxFontData *GFxMovieDataDef::LoadTaskData::GetFontData(GFxResourceId ridArg)
     while (fontsVar)
     {
         if (fontsVar->Id == ridArg)
-            return fontsVar->pFontData.GetPtr();
+            return static_cast<GFxFontData *>(fontsVar->pFontData.GetPtr());
         fontsVar = fontsVar->pNext;
     }
     return 0;
@@ -815,7 +814,7 @@ void GFxMovieDefImpl::BindTaskData::ResolveImport(GFxImportData *importArg, GFxM
 
     for (; fontVar != 0; fontVar = fontVar->pNext)
     {
-        GFxFontData *fontDataVar = fontVar->pFontData;
+        GFxFont *fontDataVar = fontVar->pFontData;
 
         if ((fontDataVar->GetGlyphShapeCount() == 0) || forceFontSubstitutionVar)
         {
@@ -824,7 +823,7 @@ void GFxMovieDefImpl::BindTaskData::ResolveImport(GFxImportData *importArg, GFxM
 
             for (; sfontVar != 0; sfontVar = sfontVar->pNext)
             {
-                GFxFontData *sourceFontDataVar = sfontVar->pFontData;
+                GFxFont *sourceFontDataVar = sfontVar->pFontData;
 
                 if (sourceFontDataVar->GetGlyphShapeCount() > 0)
                 {

@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include <math.h>
 
 struct Obj
@@ -89,10 +90,7 @@ struct FUN_009EB350 : Part
     int padE[4];
     Part e;
 };
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
+#include "gfx/GMemory.h"
 // Destroys embedded Scaleform parts and releases the allocation.
 
 float FUN_009EB050(short *, short *, short *);
@@ -222,77 +220,4 @@ float FUN_009EB050(short *p, short *a, short *b)
         result = clamp(t, 0.0f, 1.0f);
     }
     return result;
-}
-
-// From src/ThirdParty_Scaleform/0x009EB390_FUN_009EB390.cpp
-// FUNCTION: 0x009EB390
-void FUN_009EB390(short *a, short *b, short *c, unsigned x, unsigned y, unsigned z)
-{
-    if (x & 0xc0000000)
-    {
-        if (y & 0xc0000000)
-        {
-            if (!(z & 0xc0000000))
-            {
-                *(unsigned *)(a + 2) |= *(unsigned *)(c + 2) & 0xffffff;
-                *(unsigned *)(b + 2) |= *(unsigned *)(c + 2) & 0xffffff;
-            }
-        }
-        else if (z & 0xc0000000)
-        {
-            *(unsigned *)(a + 2) |= *(unsigned *)(b + 2) & 0xffffff;
-            *(unsigned *)(c + 2) |= *(unsigned *)(b + 2) & 0xffffff;
-        }
-        else
-            blend(a, b, c);
-    }
-    else if (y & 0xc0000000)
-    {
-        if (z & 0xc0000000)
-        {
-            *(unsigned *)(b + 2) |= *(unsigned *)(a + 2) & 0xffffff;
-            *(unsigned *)(c + 2) |= *(unsigned *)(a + 2) & 0xffffff;
-        }
-        else
-            blend(b, a, c);
-    }
-    else if (z & 0xc0000000)
-        blend(c, a, b);
-}
-
-// From src/ThirdParty_Scaleform/0x009EB820_FUN_009EB820.cpp
-// FUNCTION: 0x009EB820
-void FUN_009EB820(Vertex *a, Vertex *b, Vertex *c, unsigned x, unsigned y, unsigned z)
-{
-    unsigned cachedColor;
-    if (x & 0xc0000000)
-    {
-        if (y & 0xc0000000)
-        {
-            if (!(z & 0xc0000000))
-            {
-                a->color = c->color;
-                b->color = c->color;
-            }
-        }
-        else if (z & 0xc0000000)
-        {
-            a->color = b->color;
-            c->color = b->color;
-        }
-        else
-            interpolateShared(a, b, c, cachedColor);
-    }
-    else if (y & 0xc0000000)
-    {
-        if (z & 0xc0000000)
-        {
-            b->color = a->color;
-            c->color = a->color;
-        }
-        else
-            interpolateShared(b, a, c, cachedColor);
-    }
-    else if (z & 0xc0000000)
-        interpolate(c, a, b);
 }

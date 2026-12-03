@@ -90,11 +90,7 @@ bool GASEnvironment::GetVariable(Args *args)
     return FUN_0093CD50(args);
 }
 
-namespace GMemory
-{
-void *__stdcall Alloc(unsigned);
-void __stdcall Free(void *);
-} // namespace GMemory
+#include "gfx/GMemory.h"
 struct Data
 {
     int unk0, unk4;

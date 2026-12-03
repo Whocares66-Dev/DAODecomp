@@ -34,10 +34,7 @@ typedef struct
 
 // Updates the text and notifies the object.
 
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
+#include "gfx/GMemory.h"
 struct RefBlock
 {
     int unk0;

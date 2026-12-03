@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "GFxPathAllocator.h"
 
 void __stdcall FUN_009448A0(int a, int b);
@@ -173,26 +174,6 @@ struct ScaleformSettings00947160
 };
 
 // Initializes the 0x4d-byte Scaleform settings record with defaults.
-
-// From src/ThirdParty_Scaleform/0x00945E10_FUN_00945E10.cpp
-// FUNCTION: 0x00945E10
-Target::Target(Source *s)
-{
-    source = s;
-    value4 = s->value3c;
-    value8 = s->value3c;
-    valuec = s->value40;
-    value10 = s->value44;
-    value14 = s->value48;
-    value18 = 0;
-    value1c = s->value40;
-    volatile float temp;
-    if (s->flags & 2)
-        temp = 0.05000000074505806f;
-    else
-        temp = 1.0f;
-    value20 = temp;
-}
 
 // From src/ThirdParty_Scaleform/0x009461D0_FUN_009461D0.cpp
 // FUNCTION: 0x009461D0

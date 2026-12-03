@@ -271,7 +271,7 @@ class GFxLoadProcess : public GFxLoaderTask, public GFxLogBase<GFxLoadProcess>
     }
 
     GFxResourceHandle AddDataResource(GFxResourceId rid, const GFxResourceData &resData);
-    GFxResourceHandle AddFontDataResource(GFxResourceId rid, GFxFontData *pfontData);
+    GFxResourceHandle AddFontDataResource(GFxResourceId rid, GFxFont *pfontData); // 0x0091EBA0
 
     void AddImageResource(GFxResourceId rid, GImage *pimage);
 

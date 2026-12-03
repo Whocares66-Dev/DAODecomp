@@ -175,6 +175,10 @@ class GFxFont : public GRefCountBase<GFxFont>
         return MatchFontFlags_Static(GetFontFlags(), matchFlagsArg);
     }
 
+    bool MatchSubstituteFont(GFxFont *fdArg) const
+    {
+        return MatchFont(fdArg->GetName(), fdArg->GetCreateFontFlags());
+    }
     bool MatchFont(const char *nameArg, UInt matchFlagsArg) const
     {
         return (MatchFontFlags(matchFlagsArg) && !GFxString::CompareNoCase(GetName(), nameArg));

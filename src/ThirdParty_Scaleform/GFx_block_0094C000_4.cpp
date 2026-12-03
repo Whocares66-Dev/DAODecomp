@@ -1,14 +1,8 @@
+
 #include <stddef.h>
 #include <string.h>
 #include "Command.h" // verified class header (tools/adopt.py)
 #include <intrin.h>
-
-class GFxShapeNoStyles
-{
-  public:
-    void vfunction7(int param_1, float param_2);
-    void FUN_0094A7D0(int param_1, float param_2);
-};
 
 class GFxShapeBase
 {
@@ -88,29 +82,6 @@ namespace GMemory
 {
 void *__stdcall Alloc(unsigned int size);
 }
-struct Blob44
-{
-    unsigned words[11];
-    void *operator new(unsigned n)
-    {
-        return GMemory::Alloc(n);
-    }
-};
-struct UnknownObject
-{
-    int pad0[0x2bb];
-    Blob44 *data;
-    void FUN_0094D8A0(const Blob44 &source);
-};
-// Copies a 44-byte value into the stored allocation, allocating it if needed.
-
-struct Obj
-{
-    char pad[0xaec];
-    unsigned *data;
-    void Copy(unsigned *out);
-};
-// Forwards eleven words from the object buffer or a zeroed fallback word.
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -284,40 +255,6 @@ struct Result
 };
 Result *FUN_0094DB90();
 // Initializes the returned Scaleform record fields.
-
-// From src/ThirdParty_Scaleform/0x0094C420_FUN_0094C420.cpp
-// FUNCTION: 0x0094C420
-void GFxShapeNoStyles::vfunction7(int param_1, float param_2)
-{
-    FUN_0094A7D0(param_1, param_2);
-}
-
-// From src/ThirdParty_Scaleform/0x0094D8A0_FUN_0094D8A0.cpp
-// FUNCTION: 0x0094D8A0
-void UnknownObject::FUN_0094D8A0(const Blob44 &source)
-{
-    if (!data)
-        data = new Blob44(source);
-    else
-        *data = source;
-}
-
-// From src/ThirdParty_Scaleform/0x0094D900_FUN_0094D900.cpp
-// FUNCTION: 0x0094D900
-void Obj::Copy(unsigned *out)
-{
-    unsigned *src = data;
-    unsigned local[11];
-    if (src)
-    {
-        memcpy(out, src, 44);
-    }
-    else
-    {
-        *(unsigned short *)&local[10] = 0;
-        memcpy(out, local, 44);
-    }
-}
 
 // From src/ThirdParty_Scaleform/0x0094D950_FUN_0094D950.cpp
 // FUNCTION: 0x0094D950

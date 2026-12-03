@@ -686,7 +686,7 @@ def merge(plan, target, late=False):
                 pending, first = [], False
             if take:
                 funcs.append((min(a), scope, [(sc, u, fold, f) for sc, tx in pending for u in units(tx)], text, f))
-            pending = [] if take else pending
+            pending = []  # glue before a function that stays is its own (kept in its file)
         # glue after the last function: with the last moved function of this file
         if pending and moving[f]:
             last = max((x for x in funcs if x[4] == f), key=lambda x: x[0])

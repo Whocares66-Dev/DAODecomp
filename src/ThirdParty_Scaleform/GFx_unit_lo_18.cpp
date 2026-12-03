@@ -210,10 +210,7 @@ bool FUN_0093DDF0(const char *methodName, GASValue *result, void *object, GFxHol
     return ok;
 }
 
-namespace GMemory
-{
-void __stdcall Free(void *) throw();
-}
+#include "gfx/GMemory.h"
 struct Data
 {
     unsigned flags;

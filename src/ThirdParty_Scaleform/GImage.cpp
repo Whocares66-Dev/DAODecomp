@@ -1,9 +1,11 @@
+// The original translation unit of the object 0x00000000..0xFFFFFFFF (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GImage.h"
 #include "gfx/GFile.h"
 #include "gfx/GStd.h"
 #include "gfx/GJPEGUtil.h"
-
 #include <string.h>
 
 struct GImageColorMap
@@ -19,6 +21,9 @@ struct GImageColorMap
         UInt32 A : 8;
     } Entries[256];
 };
+
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GArray.h"
 
 // FUNCTION: 0x00419270
 void GImageBase::SetPixelRGBA(SInt xArg, SInt yArg, UInt32 colorArg)
@@ -545,6 +550,12 @@ static bool PostProcessUDDSData(GImage *imageArg, const GImage_DDSFormatDescr &d
     return true;
 }
 
+// Copies the elements of another array of 4-byte values into this one (resizing first).
+// FUNCTION: 0x00419CC0 GArrayDataBase<unsigned int>::operator=
+template void GArrayDataBase<unsigned int>::operator=(const GArrayDataBase<unsigned int> &);
+
+// FUNCTION: 0x00419CF0 GImageBase::ClearImageBase
+
 // FUNCTION: 0x00419D50
 GImageBase::GImageBase(const GImageBase &src)
 {
@@ -927,5 +938,3 @@ template <> inline __declspec(noinline) void GTL::garray_base<GColor, GTL::garra
 }
 
 // FUNCTION: 0x00985E80 std::garray_base<GColor,std::garray<GColor> >::reserve
-
-// FUNCTION: 0x00419CF0 GImageBase::ClearImageBase
