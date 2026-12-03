@@ -16,6 +16,8 @@
 #include "gfx/GFxMovieDef.h"
 #include "gfx/Text/GFxTextEditorKit.h"
 #include "gfx/GASStyleSheetCtorFunction.h"
+extern "C" void _ReadWriteBarrier();
+#pragma intrinsic(_ReadWriteBarrier)
 #include <math.h>
 #include <string.h>
 #include "gfx/GASTextFieldCtorFunction.h"
@@ -724,6 +726,106 @@ void GFxEditTextCharacter::ProceedImageSubstitution(const GASFnCall &fnArg, int 
     }
 }
 
+// FUNCTION: 0x00928BB0
+void GFxEditTextCharacter::SetTextValue(const char *pnewText, bool html)
+{
+    if (pCSS && pCSS->pASStyleSheet)
+        html = true;
+    unkC8 = pnewText;
+    if (html)
+        Flags |= Flags_OriginalIsHtml;
+    else
+        Flags &= ~Flags_OriginalIsHtml;
+    const char *ptext = unkC8.ToCStr();
+    bool translated = false;
+    bool changed = false;
+    if (!IsNoTranslate())
+    {
+        GPtr<GFxTranslator> ptrans = GetMovieRoot()->GetTranslator();
+        if (ptrans)
+        {
+            GFxWStringBuffer::Reserve<512> reserveOut, reserveIn;
+            GFxWStringBuffer outBuf(reserveOut), inBuf(reserveIn);
+            if (html && !ptrans->CanReceiveHtml())
+            {
+                SetInitialFormatsAsDefault();
+                pDocument->ParseHtml(ptext, GFC_MAX_UPINT, IsCondenseWhite(), 0,
+                                     pCSS && pCSS->pASStyleSheet ? pCSS->pASStyleSheet->GetTextStyleManager() : 0);
+                GFxWStringBuffer tmpBuf;
+                pDocument->GetStyledText()->GetText(&tmpBuf);
+                if (ptrans->NeedStripNewLines())
+                    tmpBuf.StripTrailingNewLines();
+                translated = ptrans->Translate(&outBuf, tmpBuf.ToWStr());
+            }
+            else
+            {
+                inBuf.Resize(GUTF8Util::GetLength(ptext) + 1);
+                GUTF8Util::DecodeString(inBuf.GetBuffer(), ptext);
+                translated = ptrans->Translate(&outBuf, inBuf.ToWStr());
+            }
+            if (translated)
+            {
+                if (ptrans->CanReturnHtml())
+                {
+                    SetInitialFormatsAsDefault();
+                    GFxStyledText::HTMLImageTagInfoArray imageInfoArray;
+                    pDocument->ParseHtml(outBuf.ToWStr(), GFC_MAX_UPINT, IsCondenseWhite(), &imageInfoArray,
+                                         pCSS && pCSS->pASStyleSheet ? pCSS->pASStyleSheet->GetTextStyleManager() : 0);
+                    if (imageInfoArray.size() > 0)
+                        ProcessImageTags(imageInfoArray);
+                }
+                else
+                    pDocument->SetText(outBuf.ToWStr());
+                changed = true;
+            }
+        }
+    }
+    if (translated)
+        goto done;
+    if (html)
+    {
+        SetInitialFormatsAsDefault();
+        GFxStyledText::HTMLImageTagInfoArray imageInfoArray;
+        pDocument->ParseHtml(ptext, GFC_MAX_UPINT, IsCondenseWhite(), &imageInfoArray,
+                             pCSS && pCSS->pASStyleSheet ? pCSS->pASStyleSheet->GetTextStyleManager() : 0);
+        if (imageInfoArray.size() > 0)
+            ProcessImageTags(imageInfoArray);
+    }
+    else
+        pDocument->SetText(ptext);
+done:
+    GFxTextDocView *current = pDocument;
+    if (current->GetEditorKit())
+    {
+        bool readOnly = current->GetEditorKit()->IsReadOnly();
+        _ReadWriteBarrier();
+        if (!readOnly)
+        {
+            UPInt length = current->GetStyledText()->GetLength();
+            if (pDocument->GetEditorKit()->GetCursorPos() > length)
+                pDocument->GetEditorKit()->SetCursorPos(length, false);
+        }
+    }
+    if (pCSS && pCSS->pASStyleSheet && pDocument->MayHaveUrl())
+        FUN_009287F0();
+    if (changed)
+        NotifyChanged();
+    SetNeedUpdateGeomData();
+}
+
+// Re-reads the translator's wrapping capability into the listener's handler mask.
+// FUNCTION: 0x0092AC10
+void GFxEditTextCharacter::TextDocumentListener::UpdateLineFormatHandler()
+{
+    GFxEditTextCharacter *owner = reinterpret_cast<GFxEditTextCharacter *>(
+        reinterpret_cast<char *>(this) - offsetof(GFxEditTextCharacter, TextDocListener));
+    GPtr<GFxTranslator> translator = owner->GetMovieRoot()->GetTranslator();
+    if (translator && translator->HandlesCustomWordWrapping())
+        HandlersMask |= Mask_OnLineFormat;
+    else
+        HandlersMask &= ~Mask_OnLineFormat;
+}
+
 // FUNCTION: 0x00929B70
 bool GFxEditTextCharacter::UpdateTextFromVariable()
 {
@@ -1350,6 +1452,401 @@ bool GFxEditTextCharacter::OnCharEvent(UInt32 wcharCode)
         proot->InsertEmptyAction()->SetAction(this, KeyProcessing, &params);
     }
     return true;
+}
+
+// FUNCTION: 0x0092C7B0
+bool GFxEditTextCharacter::GetMember(GASEnvironment *penv, const GASString &name, GASValue *val)
+{
+    StandardMember member = GetStandardMemberConstant(name);
+    switch (member)
+    {
+    case M_x: {
+        GeomDataType geomData;
+        UpdateAndGetGeomData(geomData, false);
+        val->SetNumber(TwipsToPixels(double(geomData.X)));
+        return true;
+    }
+    case M_y: {
+        GeomDataType geomData;
+        UpdateAndGetGeomData(geomData, false);
+        val->SetNumber(TwipsToPixels(double(geomData.Y)));
+        return true;
+    }
+    case M_html:
+        val->SetBool(IsHtml());
+        return true;
+    case M_htmlText:
+        if (HasStyleSheet())
+            val->SetString(penv->CreateString(unkC8));
+        else if (IsHtml())
+            val->SetString(penv->CreateString(pDocument->GetHtml()));
+        else
+            val->SetString(penv->CreateString(pDocument->GetText()));
+        return true;
+    case M_text:
+        val->SetString(penv->CreateString(pDocument->GetText()));
+        return true;
+    case M_textColor: {
+        GColor color = pDocument->GetDefaultTextFormat()->GetColor();
+        UInt16 high = (UInt16)((color.GetRed() << 8) | color.GetGreen());
+        val->SetInt((high << 8) | color.GetBlue());
+        return true;
+    }
+    case M_textWidth:
+        val->SetNumber((int)TwipsToPixels(pDocument->GetTextWidth()));
+        return true;
+    case M_textHeight:
+        val->SetNumber((int)TwipsToPixels(pDocument->GetTextHeight()));
+        return true;
+    case M_length:
+        val->SetNumber((unsigned)pDocument->GetLength());
+        return true;
+    case M_autoSize:
+        if (!IsAutoSize())
+            val->SetString(penv->CreateConstString("none"));
+        else
+            switch (pDocument->GetAlignment())
+            {
+            case GFxTextDocView::Align_Left:
+                val->SetString(penv->CreateConstString("left"));
+                break;
+            case GFxTextDocView::Align_Right:
+                val->SetString(penv->CreateConstString("right"));
+                break;
+            case GFxTextDocView::Align_Center:
+                val->SetString(penv->CreateConstString("center"));
+                break;
+            default:
+                val->SetUndefined();
+                break;
+            }
+        return true;
+    case M_wordWrap:
+        val->SetBool(pDocument->IsWordWrap());
+        return true;
+    case M_multiline:
+        val->SetBool(pDocument->IsMultiline());
+        return true;
+    case M_border:
+        val->SetBool(BorderColor.GetAlpha() != 0);
+        return true;
+    case M_variable:
+        if (!VariableName.IsEmpty())
+            val->SetString(VariableName);
+        else
+            val->SetNull();
+        return true;
+    case M_selectable:
+        val->SetBool(IsSelectable());
+        return true;
+    case M_embedFonts:
+        val->SetBool(!pDocument->DoesUseDeviceFont());
+        return true;
+    case M_password:
+        val->SetBool(IsPassword());
+        return true;
+    case M_shadowStyle:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetString(pShadow ? pShadow->ShadowStyleStr : penv->GetBuiltin(GASBuiltin_empty_));
+        return true;
+    case M_shadowColor:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetInt(pDocument->GetShadowColor());
+        return true;
+    case M_hscroll:
+        val->SetNumber(TwipsToPixels(pDocument->GetHScrollOffset()));
+        return true;
+    case M_scroll:
+        val->SetNumber(pDocument->GetVScrollOffset() + 1);
+        return true;
+    case M_maxscroll:
+        val->SetNumber(pDocument->GetMaxVScroll() + 1);
+        return true;
+    case M_maxhscroll:
+        val->SetNumber(TwipsToPixels(pDocument->GetMaxHScroll()));
+        return true;
+    case M_background:
+        val->SetBool(BackgroundColor.GetAlpha() != 0);
+        return true;
+    case M_backgroundColor:
+        val->SetNumber(BackgroundColor.ToColor32() & 0xffffff);
+        return true;
+    case M_borderColor:
+        val->SetNumber(BorderColor.ToColor32() & 0xffffff);
+        return true;
+    case M_bottomScroll:
+        val->SetNumber(pDocument->GetBottomVScroll() + 1);
+        return true;
+    case M_type:
+        val->SetString(IsReadOnly() ? penv->CreateConstString("dynamic") : penv->CreateConstString("input"));
+        return true;
+    case M_maxChars: {
+        UPInt maxLength = pDocument->GetMaxLength();
+        if (!maxLength)
+        {
+            val->SetNull();
+            return true;
+        }
+        val->SetNumber(maxLength);
+        return true;
+    }
+    case M_condenseWhite:
+        val->SetBool(IsCondenseWhite());
+        return true;
+    case M_antiAliasType:
+        val->SetString(pDocument->IsAAForReadability() ? penv->CreateConstString("advanced")
+                                                       : penv->CreateConstString("normal"));
+        return true;
+    case M_mouseWheelEnabled:
+        val->SetBool(IsMouseWheelEnabled());
+        return true;
+    case M_styleSheet:
+        val->SetUndefined();
+        if (pCSS)
+        {
+            GASObject *pobj = pCSS->pASStyleSheet;
+            if (pobj)
+                val->SetAsObject(pobj);
+        }
+        return true;
+    case M_hitTestDisable:
+        if (!GetASEnvironment()->CheckExtensions())
+            break;
+        val->SetBool(IsHitTestDisableFlagSet());
+        return true;
+    case M_noTranslate:
+        if (!GetASEnvironment()->CheckExtensions())
+            break;
+        val->SetBool(IsNoTranslate());
+        return true;
+    case M_caretIndex: {
+        if (!penv->CheckExtensions())
+            break;
+        GFxTextEditorKit *peditor = pDocument->GetEditorKit();
+        val->SetNumber(peditor ? (double)peditor->GetCursorPos() : -1.0);
+        return true;
+    }
+    case M_selectionBeginIndex:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetNumber(IsSelectable() && pDocument->GetEditorKit() ? (double)GetBeginIndex() : -1.0);
+        return true;
+    case M_selectionEndIndex:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetNumber(IsSelectable() && pDocument->GetEditorKit() ? (double)GetEndIndex() : -1.0);
+        return true;
+    case M_autoFit:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetBool(pDocument->IsAutoFit());
+        return true;
+    case M_blurX:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetNumber(pDocument->GetBlurX());
+        return true;
+    case M_blurY:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetNumber(pDocument->GetBlurY());
+        return true;
+    case M_blurStrength:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetNumber(pDocument->GetBlurStrength());
+        return true;
+    case M_shadowAlpha:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetNumber(pDocument->GetShadowAlpha());
+        return true;
+    case M_shadowAngle:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetNumber(pDocument->GetShadowAngle());
+        return true;
+    case M_shadowBlurX:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetNumber(pDocument->GetShadowBlurX());
+        return true;
+    case M_shadowBlurY:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetNumber(pDocument->GetShadowBlurY());
+        return true;
+    case M_shadowDistance:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetNumber(pDocument->GetShadowDistance());
+        return true;
+    case M_shadowHideObject:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetBool(pDocument->IsHiddenObject());
+        return true;
+    case M_shadowKnockOut:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetBool(pDocument->IsKnockOut());
+        return true;
+    case M_shadowQuality:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetNumber(pDocument->GetShadowQuality());
+        return true;
+    case M_shadowStrength:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetNumber(pDocument->GetShadowStrength());
+        return true;
+    case M_numLines:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetNumber(pDocument->GetLinesCount());
+        return true;
+    case M_verticalAutoSize:
+        if (!penv->CheckExtensions())
+            break;
+        if (!pDocument->IsAutoSizeY())
+        {
+            val->SetString(penv->CreateConstString("none"));
+            return true;
+        }
+        switch (pDocument->GetVAlignment())
+        {
+        case GFxTextDocView::VAlign_None:
+            val->SetString(penv->CreateConstString("none"));
+            break;
+        case GFxTextDocView::VAlign_Top:
+            val->SetString(penv->CreateConstString("top"));
+            break;
+        case GFxTextDocView::VAlign_Bottom:
+            val->SetString(penv->CreateConstString("bottom"));
+            break;
+        case GFxTextDocView::VAlign_Center:
+            val->SetString(penv->CreateConstString("center"));
+            break;
+        default:
+            val->SetUndefined();
+            break;
+        }
+        return true;
+    case M_fontScaleFactor:
+        if (penv->CheckExtensions())
+            val->SetNumber(pDocument->GetFontScaleFactor());
+        break;
+    case M_verticalAlign:
+        if (!penv->CheckExtensions())
+            break;
+        switch (pDocument->GetVAlignment())
+        {
+        case GFxTextDocView::VAlign_None:
+            val->SetString(penv->CreateConstString("none"));
+            break;
+        case GFxTextDocView::VAlign_Top:
+            val->SetString(penv->CreateConstString("top"));
+            break;
+        case GFxTextDocView::VAlign_Bottom:
+            val->SetString(penv->CreateConstString("bottom"));
+            break;
+        case GFxTextDocView::VAlign_Center:
+            val->SetString(penv->CreateConstString("center"));
+            break;
+        default:
+            val->SetUndefined();
+            break;
+        }
+        return true;
+    case M_textAutoSize:
+        if (!penv->CheckExtensions())
+            break;
+        switch (pDocument->GetTextAutoSize())
+        {
+        case GFxTextDocView::TAS_Shrink:
+            val->SetString(penv->CreateConstString("shrink"));
+            break;
+        case GFxTextDocView::TAS_Fit:
+            val->SetString(penv->CreateConstString("fit"));
+            break;
+        default:
+            val->SetString(penv->CreateConstString("none"));
+            break;
+        }
+        break;
+    case M_useRichTextClipboard:
+        if (penv->CheckExtensions())
+            val->SetBool(DoesUseRichClipboard());
+        break;
+    case M_alwaysShowSelection:
+        if (penv->CheckExtensions())
+            val->SetBool(DoesAlwaysShowSelection());
+        break;
+    case M_selectionTextColor: {
+        if (!penv->CheckExtensions())
+            break;
+        GFxTextEditorKit *peditor = pDocument->GetEditorKit();
+        if (!peditor)
+            break;
+        val->SetNumber(peditor->GetActiveSelectionTextColor());
+        return true;
+    }
+    case M_selectionBkgColor: {
+        if (!penv->CheckExtensions())
+            break;
+        GFxTextEditorKit *peditor = pDocument->GetEditorKit();
+        if (!peditor)
+            break;
+        val->SetNumber(peditor->GetActiveSelectionBackgroundColor());
+        return true;
+    }
+    case M_inactiveSelectionTextColor: {
+        if (!penv->CheckExtensions())
+            break;
+        GFxTextEditorKit *peditor = pDocument->GetEditorKit();
+        if (!peditor)
+            break;
+        val->SetNumber(peditor->GetInactiveSelectionTextColor());
+        return true;
+    }
+    case M_inactiveSelectionBkgColor: {
+        if (!penv->CheckExtensions())
+            break;
+        GFxTextEditorKit *peditor = pDocument->GetEditorKit();
+        if (!peditor)
+            break;
+        val->SetNumber(peditor->GetInactiveSelectionBackgroundColor());
+        return true;
+    }
+    case M_noAutoSelection:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetBool(IsNoAutoSelection());
+        return true;
+    case M_disableIME:
+        if (!penv->CheckExtensions())
+            break;
+        val->SetBool(IsIMEDisabledFlag());
+        return true;
+    case M_outline:
+    case M_shadowOutline:
+        break;
+    default:
+        if (GetStandardMember(member, val, false))
+            return true;
+        break;
+    }
+    if (ASTextFieldObj)
+        return ASTextFieldObj->GetMember(penv, name, val);
+    if (name == "_global" && penv)
+    {
+        val->SetAsObject(penv->GetGC()->pGlobal);
+        return true;
+    }
+    return false;
 }
 
 // FUNCTION: 0x0092E340
@@ -2094,6 +2591,37 @@ GFxEditTextCharacter::~GFxEditTextCharacter()
     pImageDescAssoc = 0;
     pDocument->Close();
     delete pShadow;
+}
+
+// FUNCTION: 0x0092E0F0
+void GFxEditTextCharacter::AdvanceFrame(bool nextFrame, Float framePos)
+{
+    UInt8 stateFlags = GetStateChangeFlags();
+    if ((stateFlags & 3) && pDocument)
+    {
+        pDocument->SetCompleteReformatReq();
+        TextDocListener.UpdateLineFormatHandler();
+        SetTextValue(unkC8.ToCStr(), (Flags & Flags_OriginalIsHtml) != 0);
+    }
+    SetStateChangeFlags(stateFlags & ~3);
+    if (nextFrame)
+    {
+        UpdateTextFromVariable();
+        Flags |= Flags_NextFrame;
+    }
+    else
+        Flags &= ~Flags_NextFrame;
+    if (pDocument->GetEditorKit())
+    {
+        GFxMovieRoot *proot = GetMovieRoot();
+        GFxTextEditorKit *pkit = pDocument->GetEditorKit();
+        if (proot->IsFocused(this) || pkit->IsMouseCaptured())
+        {
+            pkit->Advance(proot->TimeElapsed);
+            if (pkit->HasCursor())
+                proot->SetDirtyFlag();
+        }
+    }
 }
 
 // FUNCTION: 0x00929F30

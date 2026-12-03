@@ -275,6 +275,7 @@ void GFxSprite::ExecuteRemoveTags(UInt frameArg)
     SetDirtyFlag();
 }
 
+// FUNCTION: 0x00967580
 void GFxSprite::Display(GFxDisplayContext &contextArg)
 {
 
@@ -307,13 +308,18 @@ void GFxSprite::Display(GFxDisplayContext &contextArg)
         GetWorldMatrix(&worldVar);
         Cxform colorVar;
         GetWorldCxform(&colorVar);
-        pDrawingAPI->Display(contextArg, worldVar, colorVar, GetActiveBlendMode(), GetClipDepth() > 0);
+        GRenderer::BlendType blendVar = GetActiveBlendMode();
+        pDrawingAPI->Display(contextArg, worldVar, colorVar, blendVar, GetClipDepth() > 0);
     }
 
-    // 0x00967580 also brackets this call with renderer slots 0x30/0x34 when
-    // the word at +0x1C4 is set; GRenderer declares those slots without
-    // their argument yet.
-    DisplayList.Display(contextArg);
+    if (!pUserDataHolder)
+        DisplayList.Display(contextArg);
+    else
+    {
+        contextArg.GetRenderer()->PushUserData(&pUserDataHolder->RenUserData);
+        DisplayList.Display(contextArg);
+        contextArg.GetRenderer()->PopUserData();
+    }
 
     contextArg.pResourceBinding = saveVar;
 

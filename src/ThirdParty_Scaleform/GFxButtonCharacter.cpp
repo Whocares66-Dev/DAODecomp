@@ -417,3 +417,17 @@ bool GFxButtonCharacter::GetStandardMember(StandardMember member, GASValue *val,
 // FUNCTION: 0x0096EB80 GFxCharacter::SetMatrix
 // FUNCTION: 0x0096EBB0 GFxCharacter::SetCxform
 // FUNCTION: 0x0096EBD0 GFxASCharacter::SetTrackAsMenuFlag
+
+// Stores the flag and passes it to every record character.
+// FUNCTION: 0x00970C10
+void GFxButtonCharacter::SetStateChangeFlags(UInt8 flags)
+{
+    UInt count = RecordCharacter.size();
+    StateChangeFlags = flags;
+    for (UInt i = 0; i < count; i++)
+    {
+        GFxCharacter *child = RecordCharacter[i];
+        if (child)
+            child->SetStateChangeFlags(flags);
+    }
+}

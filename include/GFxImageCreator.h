@@ -4,13 +4,12 @@
 #include "GFxState.h"
 #include "GFxLoaderForward.h"
 
-class File;
+class GFile;
+class GFxLog;
+class GFxJpegSupport;
+class GFxPNGSupport;
+class GImage;
 
-class Log;
-
-class JPEG;
-
-class PNG;
 
 struct Image;
 
@@ -29,7 +28,7 @@ class FileOpener
 {
   public:
     virtual void vf0();
-    virtual File *Open(char *);
+    virtual GFile *Open(char *);
 };
 
 struct RenderInfo
@@ -51,9 +50,9 @@ struct ImageCreateInfo
     };
     FileOpener *opener;
     RenderInfo *render;
-    Log *log;
-    JPEG *jpeg;
-    PNG *png;
+    GFxLog *log;
+    GFxJpegSupport *jpeg;
+    GFxPNGSupport *png;
     bool flag;
 };
 } // namespace GUI
@@ -69,5 +68,7 @@ class GFxImageCreator : public GFxState
         return KeepImageBindData;
     }
     virtual void *CreateImage(GUI::ImageCreateInfo &ci); // new slot 1, matched, 0x0090C8B0
+    // Decodes the image file of a given format (mode 3 loads a TGA as an alpha-only image).
+    static GImage *LoadBuiltinImage(GFile *file, int type, int mode, GFxLog *log, GFxJpegSupport *jpeg, GFxPNGSupport *png);
     bool KeepImageBindData;
 };

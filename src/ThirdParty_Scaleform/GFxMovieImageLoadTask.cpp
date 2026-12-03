@@ -5,13 +5,11 @@
 #include "gfx/GFxImageResource.h"
 #include "GFxMovieImageLoadTask.h"
 
-void *FUN_0090C680(File *, int, int, Log *, JPEG *, PNG *);
-
 static __forceinline GImage *OpenImage(GFile *file, const GFxLoader::FileFormatType &type, GFxLog *log,
                                        GRefCountBaseImpl *jpeg, GRefCountBaseImpl *png)
 {
-    return static_cast<GImage *>(FUN_0090C680(reinterpret_cast<File *>(file), type, 1, reinterpret_cast<Log *>(log),
-                                              reinterpret_cast<JPEG *>(jpeg), reinterpret_cast<PNG *>(png)));
+    return GFxImageCreator::LoadBuiltinImage(file, type, 1, log, reinterpret_cast<GFxJpegSupport *>(jpeg),
+                                          reinterpret_cast<GFxPNGSupport *>(png));
 }
 
 // FUNCTION: 0x009143D0
