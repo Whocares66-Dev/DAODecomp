@@ -46,7 +46,7 @@ namespace ECResMan
 __forceinline void ReleaseReadRequestTask(ReadRequestTask *task)
 {
     ReadRequestTask *self = task;
-    ReadRequestTask::s_taskPool.Release((unsigned int *)&self);
+    ReadRequestTask::s_taskPool.Release(&self);
 }
 
 } // namespace ECResMan
@@ -57,29 +57,31 @@ template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
 {
 }
 
-template <> inline ECBase::ECDynArray<unsigned int>::~ECDynArray()
+template <> inline ECBase::ECDynArray<ECResMan::ReadRequestTask *>::~ECDynArray()
 {
 }
 
-template __declspec(noinline) unsigned int &ECBase::ECDynArray<unsigned int>::operator[](unsigned int);
+template __declspec(noinline) ECResMan::ReadRequestTask *&ECBase::ECDynArray<ECResMan::ReadRequestTask *>::operator[](
+    unsigned int);
 
 template __declspec(noinline) void std::vector<void *>::_Tidy() throw();
 
-template __declspec(noinline) void std::vector<unsigned int>::_Tidy() throw();
+template __declspec(noinline) void std::vector<ECResMan::ReadRequestTask *>::_Tidy() throw();
 
 template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
 
 template <> void std::vector<void *>::push_back(void *const &);
 
-template __declspec(noinline) void std::vector<unsigned int>::resize(size_type);
+template __declspec(noinline) void std::vector<ECResMan::ReadRequestTask *>::resize(size_type);
 
-static __forceinline unsigned int *InlineAt(ECBase::ECDynArray<unsigned int> &arr, unsigned int n)
+static __forceinline ECResMan::ReadRequestTask **InlineAt(ECBase::ECDynArray<ECResMan::ReadRequestTask *> &arr,
+                                                          unsigned int n)
 {
     if (n < arr.InlineSize())
     {
         return &arr.CheckedAt(n);
     }
-    return &ECBase::ECDynArray<unsigned int>::s_default;
+    return &ECBase::ECDynArray<ECResMan::ReadRequestTask *>::s_default;
 }
 
 // From src/Resources/0x004E9B20_ECResMan_ReadRequestTask_ReadRequestTask.cpp
@@ -127,7 +129,7 @@ void ECResMan::ReadRequestTask::InitWithPath(const ECBase::ECString &path, int a
 
 // From src/Resources/0x004E9CB0_ECResMan_TaskPool_Release.cpp
 // FUNCTION: 0x004E9CB0
-void ECResMan::TaskPool::Release(unsigned int *taskRef)
+void ECResMan::TaskPool::Release(ReadRequestTask **taskRef)
 {
     Multithreading::ScopedLock lock(&mutex24, false);
     lock.Lock(-1);
@@ -140,7 +142,7 @@ void ECResMan::TaskPool::Release(unsigned int *taskRef)
     {
         return;
     }
-    ((ReadRequestTask *)*taskRef)->~ReadRequestTask();
+    (*taskRef)->~ReadRequestTask();
     activeTaskCount = activeTaskCount - 1;
     *InlineAt(taskSlots, idx) = *InlineAt(taskSlots, activeTaskCount);
     *InlineAt(taskSlots, activeTaskCount) = *taskRef;
@@ -159,14 +161,14 @@ void TaskPool::ReleaseAll()
     {
         do
         {
-            unsigned int *ref;
+            ReadRequestTask **ref;
             if (i < taskSlots.InlineSize())
             {
                 ref = taskSlots.RawFirst() + i;
             }
             else
             {
-                ref = &ECBase::ECDynArray<unsigned int>::s_default;
+                ref = &ECBase::ECDynArray<ECResMan::ReadRequestTask *>::s_default;
             }
             Release(ref);
             ++i;
@@ -270,7 +272,7 @@ bool ECResMan::TaskPool::Grow(unsigned int count)
     }
     reinterpret_cast<void *&>(count) = (void *)block;
     allocationBlocks.push_back(reinterpret_cast<void *&>(count));
-    ECBase::ECDynArray<unsigned int> &list = taskSlots;
+    ECBase::ECDynArray<ECResMan::ReadRequestTask *> &list = taskSlots;
     unsigned int idx = list.InlineSize();
     list.resize(idx + n);
     if (n > 0)
@@ -278,10 +280,10 @@ bool ECResMan::TaskPool::Grow(unsigned int count)
         count = idx * 4;
         do
         {
-            unsigned int *slot;
+            ReadRequestTask **slot;
             if (list.RawFirst() == 0 || idx >= list.InlineSize())
             {
-                slot = &ECBase::ECDynArray<unsigned int>::s_default;
+                slot = &ECBase::ECDynArray<ECResMan::ReadRequestTask *>::s_default;
             }
             else
             {
@@ -291,7 +293,7 @@ bool ECResMan::TaskPool::Grow(unsigned int count)
             }
             _ReadWriteBarrier();
             count += 4;
-            *slot = (unsigned int)block;
+            *slot = (ReadRequestTask *)block;
             ++idx;
             block += 0x48;
             --n;
@@ -376,9 +378,7 @@ void *__cdecl ECResMan::ReadRequestTask::CreateForPath(void *path, int a, int b,
     ReadRequestTask *task = s_taskPool.NewReadRequestTask();
     if (task != 0)
     {
-        task->InitWithPath(*(const ECBase::ECString *)path, a, b, c, ECMemory::GetCurrentPoolId(),
-                           GetMaxInt());
+        task->InitWithPath(*(const ECBase::ECString *)path, a, b, c, ECMemory::GetCurrentPoolId(), GetMaxInt());
     }
     return task;
 }
-

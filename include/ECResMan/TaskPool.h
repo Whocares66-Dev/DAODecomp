@@ -10,18 +10,18 @@ namespace ECResMan
 class TaskPool
 {
   public:
-    void Release(unsigned int *taskRef);   // 0x004E9CB0
-    void ReleaseAll();                     // 0x004E9DD0
-    ~TaskPool();                           // 0x004E9FD0
-    TaskPool(unsigned int initialCount);   // 0x004EA220
-    bool Grow(unsigned int count);         // 0x004EA080
-    void *Acquire();                       // 0x004EA130
-    ReadRequestTask *NewReadRequestTask(); // 0x004EA2B0
+    void Release(ReadRequestTask **taskRef); // 0x004E9CB0
+    void ReleaseAll();                       // 0x004E9DD0
+    ~TaskPool();                             // 0x004E9FD0
+    TaskPool(unsigned int initialCount);     // 0x004EA220
+    bool Grow(unsigned int count);           // 0x004EA080
+    void *Acquire();                         // 0x004EA130
+    ReadRequestTask *NewReadRequestTask();   // 0x004EA2B0
 
-    ECBase::ECDynArray<void *> allocationBlocks; // +0x00
-    ECBase::ECDynArray<unsigned int> taskSlots;  // +0x10
-    unsigned int activeTaskCount;                // +0x20
-    Multithreading::Mutex mutex24;               // +0x24
+    ECBase::ECDynArray<void *> allocationBlocks;     // +0x00
+    ECBase::ECDynArray<ReadRequestTask *> taskSlots; // +0x10
+    unsigned int activeTaskCount;                    // +0x20
+    Multithreading::Mutex mutex24;                   // +0x24
 };
 
 typedef char TaskPool_allocationBlocks_at_0x00[offsetof(TaskPool, allocationBlocks) == 0x00 ? 1 : -1];
