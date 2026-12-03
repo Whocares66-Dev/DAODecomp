@@ -117,6 +117,7 @@ class CCCreature : public CCObject, public ItemPossessor
         bool InsertName(const ECBase::ECString &name,
                         const void *handle); // 0x006B9BC0
         ~SoundSetData();
+        bool Contains(const ECBase::ECString &key); // 0x005066E0: `!empty() && find != end`
         SoundSetMap map;
         ECBase::ECString name;
         Resources res;
@@ -230,8 +231,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void OnCreated(int gffStruct); // new slot 118, matched, 0x006C2010
     virtual void MarkEffectsDirty();
     virtual unsigned int GetDefaultEffectFlags(); // SEffectsHolder override slot 3, 0x006A9000
-    virtual /*?*/ void SetControllerInteractionCount(
-        /* signature not read: see the disassembly */);
+    virtual void SEffectsHolder_SetControllerInteractionCount(unsigned char count); // 0x006BA790
     virtual void SetAnimationPaused(unsigned char paused);
     virtual void SetMovementSpeedMultiplier(float value);
     virtual void SEffectsHolder_OnSyncEffectApplied(CGameEffect *effect);
@@ -244,7 +244,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void *FindItemByTag(void *tag);                // slot 1, 0x006A2E60
     virtual ItemMove TakeItemsByTag(void *tag, int count); // slot 2, 0x006B3410
     virtual int CountItemsByTag(void *tag);                // slot 3, 0x006A2EA0
-    virtual int unk14();                                   // slot 5
+    virtual unsigned int GetOwnerId();                     // slot 5 (shared body 0x007EBCF0)
     virtual ItemLocation *GetItemLocation();               // slot 6, 0x006BA800
     virtual void OnItemAdded(void *item);                  // slot 7, 0x006A2EE0
     virtual void OnItemRemoved(void *item);                // slot 8, 0x006A2FA0

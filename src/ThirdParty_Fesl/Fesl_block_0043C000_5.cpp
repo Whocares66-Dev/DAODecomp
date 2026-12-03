@@ -34,6 +34,7 @@ struct Fesl43C5Obj : FeslBuffer
 #include <intrin.h>
 #include <string.h>
 #include <Fesl/FeslDate.h>
+#include "ServiceHubImpl.h"
 
 struct FeslAllocCopy
 {
@@ -87,13 +88,12 @@ class FeslDateTimeVal : public Fesl::FeslDate
 
 typedef FeslContext *(__thiscall *FeslContextGetter)(void *);
 typedef void *(__thiscall *FeslServiceGetter)(void *);
-extern void *volatile DAT_00C1D9E4;
 
 namespace
 {
 __forceinline FeslContext *GetContext()
 {
-    void *manager = DAT_00C1D9E4;
+    void *manager = *reinterpret_cast<void *volatile *>(&DAT_00C1D9E4);
     void *service = ((FeslServiceGetter *)*(void ***)manager)[24](manager);
     return service ? ((FeslContextGetter *)*(void ***)service)[0](service) : 0;
 }

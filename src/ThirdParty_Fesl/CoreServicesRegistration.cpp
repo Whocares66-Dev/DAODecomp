@@ -1,10 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include "Fesl/PendingTransaction.h"
 #include "Fesl/AriesConnection.h"
 #include "Fesl/HostResolverImpl.h"
-#include "Fesl/FeslUnknown_00431180.h"
+#include "Fesl/TxnService.h"
 #include "Fesl/UserManagerImpl.h"
 #include "Fesl/CoreServicesRegistration.h"
 #include "Fesl/AllocatorImpl.h"
@@ -13,20 +14,20 @@
 #include "Fesl/CriticalSection.h"
 #include "Fesl/ServiceRegistrar.h"
 #include "Fesl/TxnPacket.h"
-#include "Fesl/FeslUnknown_004235B0.h"
+#include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/ChunkService.h"
 #include "Fesl/SystemService.h"
 #include "Fesl/AccountService.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_00431B50.h"
-#include "Fesl/FeslUnknown_00431C80.h"
-#include "Fesl/FeslUnknown_00431CB0.h"
-#include "Fesl/FeslUnknown_00431D60.h"
-#include "Fesl/FeslUnknown_00431E30.h"
-#include "Fesl/FeslUnknown_00431E40.h"
-#include "Fesl/FeslUnknown_00431E50.h"
-#include "Fesl/FeslUnknown_00431EF0.h"
+#include "Fesl/CountryTable.h"
+#include "Fesl/ConnectionState1.h"
+#include "Fesl/ConnectionState2.h"
+#include "Fesl/ConnectionState7.h"
+#include "Fesl/ConnectionState8.h"
+#include "Fesl/ConnectionState13.h"
+#include "Fesl/ConnectionState14.h"
+#include "Fesl/ConnectionState18.h"
 #include "Fesl/TitleParametersImpl.h"
 #include <new>
 #include <stdio.h>
@@ -35,13 +36,9 @@
 
 using namespace Fesl;
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
-extern Fesl::Debug *DAT_00C1D9E8;
 
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 
 extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 
@@ -87,15 +84,15 @@ void Fesl::CoreServicesRegistration::Shutdown()
     if (manager)
         delete manager;
     manager = 0;
-    FeslUnknown_00431180 *&account = reinterpret_cast<FeslUnknown_00431180 *&>(DAT_00C1D9E4->services[0]);
+    TxnService *&account = reinterpret_cast<TxnService *&>(DAT_00C1D9E4->services[0]);
     if (account)
         delete account;
     account = 0;
-    FeslUnknown_00431180 *&chunk = reinterpret_cast<FeslUnknown_00431180 *&>(DAT_00C1D9E4->services[4]);
+    TxnService *&chunk = reinterpret_cast<TxnService *&>(DAT_00C1D9E4->services[4]);
     if (chunk)
         delete chunk;
     chunk = 0;
-    FeslUnknown_00431180 *&system = reinterpret_cast<FeslUnknown_00431180 *&>(DAT_00C1D9E4->services[6]);
+    TxnService *&system = reinterpret_cast<TxnService *&>(DAT_00C1D9E4->services[6]);
     if (system)
         delete system;
     system = 0;

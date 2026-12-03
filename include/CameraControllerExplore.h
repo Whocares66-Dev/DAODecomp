@@ -110,6 +110,9 @@ class CameraControllerExplore : public CameraControllerBase
         Point2i() : x(0), y(0)
         {
         }
+        Point2i(int px, int py) : x(px), y(py)
+        {
+        }
         int x;
         int y;
     };

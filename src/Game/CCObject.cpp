@@ -94,7 +94,6 @@ extern unsigned char g_objectGlowEnabled;
 
 extern CRules *g_rules;
 
-extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
 #include "World.h"
 #include "WideStringStream.h"
 #include "GameModeLoadingState.h"
@@ -103,7 +102,8 @@ extern ECBase::ECDynArray<unsigned int> DAT_00C33C6C;
 #include "Gff4/FieldIds.h"
 #include "AnimEvent.h"
 #include "CommandParameterBlock.h"
-template __declspec(noinline) WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
+template __declspec(noinline)
+WideStringStream &WideStringStream::operator<< <unsigned long>(unsigned long); // 0x00705A30
 
 #define FADE_MAX(x) ((x) > 0.0f ? (x) : 0.0f)
 
@@ -1411,7 +1411,7 @@ fade:
 // FUNCTION: 0x00696D20
 unsigned char CCObject::OnAnimEventGameSpeed(void *eventRecord)
 {
-    static const float s_rampSeconds = 0.1f;
+    static float s_rampSeconds = 0.1f;
     ECBase::ECString name(((AnimEvent *)eventRecord)->value);
     float scale = ((ECBase::ECString *)&name)->WideToFloat();
     if (scale > 0.0f)
@@ -2431,10 +2431,10 @@ lab:
         if (active != 0)
         {
             unsigned int id = CGameObject_data.Get();
-            int idx = DAT_00C33C6C.IndexOf(id);
+            int idx = g_lodManager.tail.IndexOf(id);
             if (idx == -1)
             {
-                reinterpret_cast<std::vector<void *> *>(&DAT_00C33C6C)->push_back(reinterpret_cast<void *&>(id));
+                reinterpret_cast<std::vector<void *> *>(&g_lodManager.tail)->push_back(reinterpret_cast<void *&>(id));
             }
             g_lodManager.bandPassTimer = -1.0f;
         }
@@ -2442,7 +2442,7 @@ lab:
         {
             this->SetModelLodLevel(3);
             unsigned int id = CGameObject_data.Get();
-            DAT_00C33C6C.RemoveValue(id);
+            g_lodManager.tail.RemoveValue(id);
         }
     }
     if (changed)
@@ -2470,16 +2470,16 @@ void CCObject::SetSceneControlled(unsigned int scene)
     if ((unsigned char)scene != 0 && (unsigned char)IsActive())
     {
         scene = CGameObject_data.Get();
-        int idx = DAT_00C33C6C.IndexOf(scene);
+        int idx = g_lodManager.tail.IndexOf(scene);
         if (idx != -1)
         {
             return;
         }
-        reinterpret_cast<std::vector<void *> *>(&DAT_00C33C6C)->push_back(reinterpret_cast<void *&>(scene));
+        reinterpret_cast<std::vector<void *> *>(&g_lodManager.tail)->push_back(reinterpret_cast<void *&>(scene));
         return;
     }
     scene = CGameObject_data.Get();
-    DAT_00C33C6C.RemoveValue(scene);
+    g_lodManager.tail.RemoveValue(scene);
 }
 
 // FUNCTION: 0x00698ED0

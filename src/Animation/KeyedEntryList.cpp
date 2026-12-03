@@ -101,3 +101,5 @@ void KeyedEntryList::Replace(unsigned key, void *object, unsigned extra)
         s_entries.entries.push_back(entry);
     }
 }
+
+KeyedEntryList KeyedEntryList::s_entries;

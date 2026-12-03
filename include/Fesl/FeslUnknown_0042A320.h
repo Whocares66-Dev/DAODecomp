@@ -1,6 +1,6 @@
 #pragma once
 #include <EASTL/internal/fixed_pool.h>
-#include "Fesl/FeslUnknown_0041CE70.h"
+#include "Fesl/ContainerAllocator.h"
 
 namespace Fesl
 {
@@ -53,7 +53,7 @@ class FeslUnknown_0042A320
     int *first;
     int *last;
     int *end;
-    eastl::fixed_vector_allocator<sizeof(int), 32, sizeof(int), 0, true, FeslUnknown_0041CE70> allocator;
+    eastl::fixed_vector_allocator<sizeof(int), 32, sizeof(int), 0, true, ContainerAllocator> allocator;
     int inlineKeys[32];
     FeslUnknown_0042A320(const FeslUnknown_0042A320 &);
     FeslUnknown_0042A320 &operator=(const FeslUnknown_0042A320 &);

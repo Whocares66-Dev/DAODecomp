@@ -2700,5 +2700,7 @@ Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxVec3> > Physics::P
     30);
 Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet<NxQuat> > Physics::PhysicsScene::s_nxQuatVariableSetPool(
     30);
+Physics::VariableSetPool<Physics::PhysicsNxActorVariableSet_Unknown16> Physics::PhysicsScene::
+    s_nxUnknown16VariableSetPool(30);
 
 // FUNCTION: 0x00539F50 std::vector<Math::CollisionOutputParameter>::push_back

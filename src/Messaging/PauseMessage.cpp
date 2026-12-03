@@ -8,10 +8,9 @@ unsigned int PauseMessage::GetType::s_guard;
 // FUNCTION: 0x00774760
 void *PauseMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((PauseMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        PauseMessage::GetType::s_guard = PauseMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

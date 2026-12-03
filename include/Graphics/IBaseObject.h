@@ -96,7 +96,7 @@ class IBaseObject : public IMemoryFootprint
         const ECBase::ECString &name);                // slot 30, 0x00547D60
     virtual void *FindCrustHookNode(int hookId);      // slot 31, 0x00547D20
     virtual bool slot32();                            // slot 32, 0x0054F810 (mov al,[ecx+0x270])
-    virtual void slot33();                            // slot 33, 0x0054F820 (signature not settled)
+    virtual unsigned char slot33();                   // slot 33, 0x0054F820 (flag279 of Object)
     virtual bool HasTriggerSubObject();               // slot 34, 0x00542950
     virtual void SetKinematic();                      // slot 35, 0x005428B0
     virtual void SetDynamic();                        // slot 36, 0x005428D0

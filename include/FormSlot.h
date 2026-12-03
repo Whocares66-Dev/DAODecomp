@@ -1,13 +1,22 @@
 #pragma once
-// sizeof 0x40 (structs.csv / matched files), 0 virtual slots own, 0 overrides.
+// sizeof 0x40: one shape-form rim slot of FormPackage::s_slots (nine of them, 0x00C063E8).
 #include <stddef.h>
+#include "ECBase/ECString.h"
 
 class FormSlot
 {
   public:
-    char pad_0000[0x38]; // +0x0 nothing proves a field here
-    char loaded;         // +0x38
-    char pad_0039[0x7];  // +0x39 to the end, nothing proves a field
+    int abilityId;                    // +0x0
+    ECBase::ECString rimName;         // +0x4 the slot's rim file
+    ECBase::ECString templateName;    // +0x20 the creature template that summons it (empty for the forms)
+    bool loaded;                      // +0x3C
 };
-typedef char FormSlot_off_loaded[offsetof(FormSlot, loaded) == 0x38 ? 1 : -1];
+typedef char FormSlot_off_rimName[offsetof(FormSlot, rimName) == 0x4 ? 1 : -1];
+typedef char FormSlot_off_templateName[offsetof(FormSlot, templateName) == 0x20 ? 1 : -1];
+typedef char FormSlot_off_loaded[offsetof(FormSlot, loaded) == 0x3C ? 1 : -1];
 typedef char FormSlot_size[sizeof(FormSlot) == 0x40 ? 1 : -1];
+
+namespace FormPackage
+{
+extern FormSlot s_slots[9]; // 0x00C063E8
+}

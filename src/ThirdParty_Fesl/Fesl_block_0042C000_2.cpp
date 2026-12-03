@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
+#include "Fesl/AllocatorImpl.h"
+#include "ServiceHubImpl.h"
 #include "Fesl/TheaterService.h"
 #include "Fesl/TxnPacket.h"
 #include <stdio.h>
@@ -10,32 +13,11 @@
 
 extern char *DAT_00BF194C;
 void __fastcall FUN_00427C70(void *, void *, Fesl::TxnPacket *, const char *, unsigned, unsigned, int, int);
-struct Team
-{
-    char id[0x40];
-    int unk40, unk44, unk48;
-};
 // Builds a team message and forwards its attributes.
 
-struct FeslOwnerId
-{
-    unsigned lo, hi, type, unkC;
-};
 // Writes the owner count and each owner's ID and type to the message.
 
-struct FeslObject
-{
-    void SetString(const char *, const char *);
-    void SetNumber(const char *, int);
-    void FUN_00428530(FeslObject *, const char **, unsigned);
-    void FUN_0042CF20(FeslObject *, const void *, const char **, unsigned, unsigned, int);
-};
 int FUN_0041E160(unsigned);
-struct FeslOwner
-{
-    __int64 unk0;
-    int unk8;
-};
 // Writes owner and period fields and forwards the list of values.
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
@@ -134,7 +116,6 @@ struct Manager
     virtual void f0();
     virtual Service *f1();
 };
-extern Manager *DAT_00C1D9E4;
 
 // Initializes a temporary message and submits a request with a telemetry
 // callback.
@@ -161,7 +142,6 @@ struct Logger
 {
     LoggerVTable *vtable;
 };
-extern Logger *DAT_00C1D9E8;
 typedef struct
 {
     char pad0[0x2c];
@@ -202,7 +182,6 @@ struct Allocator
     virtual void f7();
     virtual void deallocate(void *, int);
 };
-extern Allocator *DAT_00c1d9e0;
 class FeslNodePool
 {
   public:
@@ -215,114 +194,6 @@ class FeslNodePool
 };
 // Recursively releases the left branches and iterates through the right
 // branches.
-
-// From src/ThirdParty_Fesl/0x0042C580_FUN_0042C580.cpp
-// FUNCTION: 0x0042C580
-void __fastcall FUN_0042C580(void *self, void *, Fesl::TxnPacket *buf, char *session, Team *team, unsigned *attributes)
-{
-    char *txn = DAT_00BF194C;
-    buf->Clear();
-    buf->SetMessageType(0x6773756d);
-    buf->SetString("TXN", txn);
-    buf->SetString("sessionId", session);
-    buf->SetString("teamId", (char *)team);
-    buf->SetNumber("numPlayers", team->unk40);
-    buf->SetNumber("score", team->unk44);
-    buf->SetNumber("teamPosition", team->unk48);
-    FUN_00427C70(self, (void *)attributes[1], buf, "attributes", attributes[1], attributes[0], 0, 0);
-}
-
-// From src/ThirdParty_Fesl/0x0042CE70_FUN_0042CE70.cpp
-// FUNCTION: 0x0042CE70
-void __stdcall FUN_0042CE70(Fesl::TxnPacket *msg, FeslOwnerId *owners, unsigned count)
-{
-    struct
-    {
-        int data[8];
-    } key, value;
-    msg->SetNumber("owners.[]", count);
-    if (owners)
-    {
-        for (unsigned i = 0; i < count; ++i, ++owners)
-        {
-            sprintf((char *)&key, "owners.%d.ownerId", i);
-            sprintf((char *)&value, "%I64d", *(__int64 *)&owners->lo);
-            msg->SetString((char *)&key, (char *)&value);
-            sprintf((char *)&key, "owners.%d.ownerType", i);
-            msg->SetNumber((char *)&key, owners->type);
-        }
-    }
-}
-
-// From src/ThirdParty_Fesl/0x0042CF20_FUN_0042CF20.cpp
-// FUNCTION: 0x0042CF20
-void FeslObject::FUN_0042CF20(FeslObject *object, const void *ownerPtr, const char **values, unsigned count,
-                              unsigned period, int past)
-{
-    int buf[8];
-    const FeslOwner *owner = (const FeslOwner *)ownerPtr;
-    if (owner)
-    {
-        sprintf((char *)buf, "%I64d", owner->unk0);
-        object->SetString("owner", (char *)buf);
-        object->SetNumber("ownerType", owner->unk8);
-    }
-    object->SetNumber("periodId", FUN_0041E160(period));
-    object->SetNumber("periodPast", past);
-    FUN_00428530(object, values, count);
-}
-
-// From src/ThirdParty_Fesl/0x0042D3B0_FUN_0042D3B0.cpp
-// FUNCTION: 0x0042D3B0
-void __fastcall FUN_0042D3B0(void *self)
-{
-    int buffer[64];
-    FeslData message(buffer);
-    DAT_00C1D9E4->f1()->f13(&message);
-    Method method = &Interface::FUN_004236F0;
-    Request *request = DAT_00C1D9E4->f1()->f0();
-    request->f2(&message, FeslTagCallback((Interface *)((char *)self - 8), method), 0, 10000);
-    FUN_0041F960(&message);
-}
-
-// From src/ThirdParty_Fesl/0x0042DE80_FUN_0042DE80.cpp
-// FUNCTION: 0x0042DE80
-void Fesl::TheaterService::FUN_0042DE80(TxnPacket *fields, int, unsigned port, unsigned intPort,
-                                              int type, void *attrs, __int64 *groups, unsigned count, int playerType,
-                                              __int64 groupId)
-{
-    FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
-    fields->SetStatus(-112);
-    switch (type)
-    {
-    case 0:
-        fields->SetString("TYPE", "G");
-        break;
-    case 1:
-        fields->SetString("TYPE", "P");
-        break;
-    }
-}
-
-// From src/ThirdParty_Fesl/0x0042E390_FUN_0042E390.cpp
-// FUNCTION: 0x0042E390
-void FeslContext::FUN_0042E390(int object)
-{
-    int count = last - first;
-    if (count)
-    {
-        for (int i = 0; i != count; ++i)
-        {
-            Transaction *transaction = (Transaction *)((char *)first + i * 0x5c);
-            if (transaction->unk24 == object)
-            {
-                DAT_00C1D9E8->vtable->log(DAT_00C1D9E8, 0x100, "canceling transaction %i due to object deletion.\n",
-                                          transaction->id);
-                FUN_00429F00(transaction, -104);
-            }
-        }
-    }
-}
 
 // From src/ThirdParty_Fesl/0x0042E400_FUN_0042E400.cpp
 // FUNCTION: 0x0042E400
@@ -371,10 +242,10 @@ void FeslNodePool::FUN_0042E5A0(FeslPoolNode *node)
         }
         else
         {
-            if (!DAT_00c1d9e0)
+            if (!reinterpret_cast<Allocator *>(DAT_00C1D9E0))
                 printf("no FESL allocator defined\n");
-            if (DAT_00c1d9e0)
-                DAT_00c1d9e0->deallocate(node, 0);
+            if (reinterpret_cast<Allocator *>(DAT_00C1D9E0))
+                reinterpret_cast<Allocator *>(DAT_00C1D9E0)->deallocate(node, 0);
             else
                 free(node);
         }

@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/TitleParametersImpl.h"
 #include "Fesl/AllocatorImpl.h"
-#include "Fesl/FeslUnknown_00431350.h"
+#include "Fesl/AccountInfo.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include <time.h>
 #include <string.h>
@@ -87,12 +88,9 @@ struct Globals
     char pad[0x48];
     Registry reg;
 };
-extern Provider *DAT_00C1DA08;
-extern Globals *DAT_00C1DA20;
 
 void __fastcall FUN_0041F5C0(List *list);
 unsigned __fastcall FUN_00433250(Registry *self);
-void __fastcall FUN_00442700(void *);
 
 struct Sub
 {
@@ -104,22 +102,10 @@ struct FeslSessionData
     Sub *a;
     Sub *b;
     Sub *c;
-    Fesl::FeslUnknown_00431350 *d;
+    Fesl::AccountInfo *d;
     char pad[0x92c - 0x10];
     void *buf;
     void FUN_00433A90();
-};
-struct FeslSessionOwner
-{
-    char pad[0x7c];
-    FeslSessionData *holder;
-};
-struct FeslSessionClient
-{
-    void *unk0;
-    FeslSessionOwner *owner;
-    void FUN_00436800(int);
-    void FUN_004362D0();
 };
 struct Obj1
 {
@@ -139,7 +125,7 @@ static __forceinline void CopyText(char *destination, const char *source, size_t
 }
 
 // FUNCTION: 0x00431350
-Fesl::FeslUnknown_00431350::FeslUnknown_00431350()
+Fesl::AccountInfo::AccountInfo()
 {
     flag33C = 0;
     flag33D = 0;
@@ -159,10 +145,9 @@ Fesl::FeslUnknown_00431350::FeslUnknown_00431350()
 }
 
 // FUNCTION: 0x004313C0
-Fesl::FeslUnknown_00431350::FeslUnknown_00431350(const char *newName, const char *newPassword,
-                                                 const FeslDate *newBirthDate, const char *newText128,
-                                                 const char *newCountry, const char *newTextA0, char newFlag33C,
-                                                 char newFlag33D)
+Fesl::AccountInfo::AccountInfo(const char *newName, const char *newPassword, const FeslDate *newBirthDate,
+                               const char *newText128, const char *newCountry, const char *newTextA0, char newFlag33C,
+                               char newFlag33D)
 {
     flag33C = newFlag33C;
     flag33D = newFlag33D;
@@ -194,12 +179,12 @@ Fesl::FeslUnknown_00431350::FeslUnknown_00431350(const char *newName, const char
 }
 
 // FUNCTION: 0x004314E0
-Fesl::FeslUnknown_00431350::~FeslUnknown_00431350()
+Fesl::AccountInfo::~AccountInfo()
 {
 }
 
 // FUNCTION: 0x004314F0
-Fesl::FeslUnknown_00431350 &Fesl::FeslUnknown_00431350::operator=(const FeslUnknown_00431350 &other)
+Fesl::AccountInfo &Fesl::AccountInfo::operator=(const AccountInfo &other)
 {
     CopyText(name, other.name, sizeof(name));
     CopyText(password, other.password, sizeof(password));
@@ -221,83 +206,16 @@ Fesl::FeslUnknown_00431350 &Fesl::FeslUnknown_00431350::operator=(const FeslUnkn
 }
 
 // FUNCTION: 0x004316E0
-void Fesl::FeslUnknown_00431350::SetLanguage(const char *text)
+void Fesl::AccountInfo::SetLanguage(const char *text)
 {
     CopyText(language, text, sizeof(language));
-}
-
-// FUNCTION: 0x00431880
-Fesl::FeslDateTime *Fesl::ConnectionManagerImpl::GetServerTime()
-{
-    __int64 now = FUN_00420D40();
-    serverTime.FUN_0041DB20(serverTimeOffset + now);
-    return &serverTime;
-}
-
-// FUNCTION: 0x004318B0
-Fesl::FeslDateTime *Fesl::ConnectionManagerImpl::GetLocalServerTime()
-{
-    __time64_t now = _time64(0);
-    tm utc = *_gmtime64(&now);
-    __time64_t local = _mktime64(&utc);
-    int offset = (int)_difftime64(local, now);
-    __int64 result = serverTimeOffset - offset + now;
-    if (utc.tm_isdst)
-        result += 3600;
-    localServerTime.FUN_0041DB20(result);
-    return &localServerTime;
-}
-
-// FUNCTION: 0x00431950
-void Fesl::ConnectionManagerImpl::SetServerTime(FeslDateTime *time)
-{
-    FeslDateTime now;
-    now.FUN_0041DB20(FUN_00420D40());
-    serverTimeOffset = time->ToTime64() - now.ToTime64();
-}
-
-// FUNCTION: 0x004319A0
-void Fesl::ConnectionManagerImpl::SetServerTimeFields(int month, int day, int year, int hour, int minute, int second)
-{
-    FeslDateTime date;
-    date.FUN_0041D9F0(month, (signed char)day, (short)year, (unsigned char)hour, (unsigned char)minute,
-                      (unsigned char)second);
-    serverTimeOffset = date.ToTime64() - FUN_00420D40();
-}
-
-// From src/ThirdParty_Fesl/0x00432510_FUN_00432510.cpp
-// Forwards the argument to virtual slot 15 of the inner object's target, if
-// any.
-// FUNCTION: 0x00432510
-void FeslHolder::FUN_00432510(int arg)
-{
-    FeslInner *i = inner;
-    if (i != 0)
-        i->target->Forward(arg);
-}
-
-// From src/ThirdParty_Fesl/0x00433370_FUN_00433370.cpp
-// FUNCTION: 0x00433370
-int __fastcall FUN_00433370(FeslCompletionSink *self)
-{
-    FUN_0041F5C0(DAT_00C1DA08->GetList());
-    Registry *reg = &DAT_00C1DA20->reg;
-    reg->FUN_00433210((Callback)FUN_00442700);
-    for (unsigned i = 0; i < FUN_00433250(reg); ++i)
-    {
-        FeslRegisteredService *it = reg->items[i];
-        if (it->GetKind() == 5)
-            return it->Run();
-    }
-    self->Done(0, 0);
-    return 0;
 }
 
 // From src/ThirdParty_Fesl/0x00433A90_FUN_00433A90.cpp
 // FUNCTION: 0x00433A90
 void FeslSessionData::FUN_00433A90()
 {
-    *d = Fesl::FeslUnknown_00431350();
+    *d = Fesl::AccountInfo();
     ((Obj1 *)((char *)a + 4))->FUN_00433800();
     ((Obj2 *)((char *)b + 4))->FUN_00433890();
     ((Obj2 *)((char *)c + 4))->FUN_00433890();
@@ -308,12 +226,4 @@ void FeslSessionData::FUN_00433A90()
     }
     ((char *)this)[0x46c] = 0;
     ((char *)this)[0x86c] = 0;
-}
-
-// FUNCTION: 0x00436800
-void FeslSessionClient::FUN_00436800(int)
-{
-    FeslSessionData *target = owner->holder;
-    *target->d = Fesl::FeslUnknown_00431350();
-    FUN_004362D0();
 }

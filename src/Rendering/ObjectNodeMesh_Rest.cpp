@@ -962,3 +962,10 @@ void GraphicsStructures::ObjectNodeMesh::ReplaceMesh(void *resourceName)
         }
     }
 }
+
+// Folded with ObjectNodeTerrain::slot1E, 0x005B2450 (the annotation is on that one): the renderable table's slot
+// forwards to the node's virtual.
+bool GraphicsStructures::ObjectNodeMesh::slot1E()
+{
+    return IsWorldPlacementBaked();
+}

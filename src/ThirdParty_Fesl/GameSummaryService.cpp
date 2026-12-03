@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "Fesl/GameSummaryService.h"
+#include "Fesl/FeslStatService.h"
 
 extern unsigned char DAT_00C1D9FA;
 extern void *DAT_00BF12A8;
@@ -59,6 +60,7 @@ extern int DAT_00BF19E0;
 extern void *DAT_00BF19E4;
 extern const char *DAT_00BF19E8;
 extern int DAT_00BF19EC;
+extern const char *DAT_00BF12AC;
 
 extern const char DAT_00AE31D8[];
 extern const char DAT_00AE3C24[];
@@ -140,7 +142,7 @@ static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 }
 
 // FUNCTION: 0x004278D0
-Fesl::LegacyCommand * Fesl::GameSummaryService::vf04(Fesl::TxnPacket *fields)
+Fesl::LegacyCommand *Fesl::GameSummaryService::vf04(Fesl::TxnPacket *fields)
 {
     int buffer[8];
     if (!ReadTxn(fields, buffer))
@@ -156,28 +158,29 @@ Fesl::LegacyCommand * Fesl::GameSummaryService::vf04(Fesl::TxnPacket *fields)
 }
 
 // FUNCTION: 0x00427980
-void Fesl::GameSummaryService::FUN_00427980(Fesl::TxnPacket *self, const char *param2)
+void Fesl::GameSummaryService::GetSessionId(TxnPacket *self, int numberOfReporters)
 {
     const char *value = DAT_00BF1928;
     self->Clear();
     self->SetMessageType(0x6773756d);
     self->SetString(DAT_00AE31D8, value);
-    self->SetNumber(DAT_00AE3C24, reinterpret_cast<int>(param2));
+    self->SetNumber(DAT_00AE3C24, numberOfReporters);
 }
 
 // FUNCTION: 0x004279C0
-void Fesl::GameSummaryService::FUN_004279C0(Fesl::TxnPacket *self, char *sessionId, char *type)
+void Fesl::GameSummaryService::StartReport(TxnPacket *self, const char *sessionId, int type)
 {
     const char *txn = DAT_00BF1934;
     self->Clear();
     self->SetMessageType(0x6773756d);
     self->SetString(DAT_00AE31D8, txn);
     self->SetString(DAT_00AE3108, sessionId);
-    self->SetNumber(DAT_00AE2F38, reinterpret_cast<int>(type));
+    self->SetNumber(DAT_00AE2F38, type);
 }
 
 // FUNCTION: 0x00427A10
-void Fesl::GameSummaryService::FUN_00427A10(Fesl::TxnPacket *fields, const char *session, const Fesl::GameSummaryData *data, unsigned count)
+void Fesl::GameSummaryService::AddGameData(TxnPacket *fields, const char *session, const GameSummaryData *data,
+                                           unsigned count)
 {
     int storage[8];
     char *key = reinterpret_cast<char *>(storage);
@@ -202,17 +205,17 @@ void Fesl::GameSummaryService::FUN_00427A10(Fesl::TxnPacket *fields, const char 
 }
 
 // FUNCTION: 0x00427B00
-void Fesl::GameSummaryService::FUN_00427B00(Fesl::TxnPacket *self, char *param2)
+void Fesl::GameSummaryService::EndReport(TxnPacket *self, const char *sessionId)
 {
     const char *p = DAT_00BF1994;
     self->Clear();
     self->SetMessageType(0x6773756d);
     self->SetString(DAT_00AE31D8, p);
-    self->SetString(DAT_00AE3108, param2);
+    self->SetString(DAT_00AE3108, sessionId);
 }
 
 // FUNCTION: 0x00427B40
-void Fesl::GameSummaryService::FUN_00427B40(Fesl::TxnPacket *obj, const char *gameId)
+void Fesl::GameSummaryService::GetGameSummary(TxnPacket *obj, const char *gameId)
 {
     const char *value = DAT_00BF19AC;
     obj->Clear();
@@ -222,7 +225,7 @@ void Fesl::GameSummaryService::FUN_00427B40(Fesl::TxnPacket *obj, const char *ga
 }
 
 // FUNCTION: 0x00427B80
-void Fesl::GameSummaryService::FUN_00427B80(Fesl::TxnPacket *self, char *gameId, char *teamId)
+void Fesl::GameSummaryService::GetTeamInfo(TxnPacket *self, const char *gameId, const char *teamId)
 {
     const char *txn = DAT_00BF19C4;
     self->Clear();
@@ -233,7 +236,7 @@ void Fesl::GameSummaryService::FUN_00427B80(Fesl::TxnPacket *self, char *gameId,
 }
 
 // FUNCTION: 0x00427BD0
-void Fesl::GameSummaryService::FUN_00427BD0(Fesl::TxnPacket *self, char *gameId, int chunkSize)
+void Fesl::GameSummaryService::GetGameEvents(TxnPacket *self, const char *gameId, int chunkSize)
 {
     const char *txn = DAT_00BF19DC;
     self->Clear();
@@ -244,7 +247,7 @@ void Fesl::GameSummaryService::FUN_00427BD0(Fesl::TxnPacket *self, char *gameId,
 }
 
 // FUNCTION: 0x00427C20
-void Fesl::GameSummaryService::FUN_00427C20(Fesl::TxnPacket *self, char *gameId, char *key)
+void Fesl::GameSummaryService::GetGameData(TxnPacket *self, const char *gameId, const char *key)
 {
     const char *txn = DAT_00BF19D0;
     self->Clear();
@@ -255,14 +258,15 @@ void Fesl::GameSummaryService::FUN_00427C20(Fesl::TxnPacket *self, char *gameId,
 }
 
 // FUNCTION: 0x00427C70
-void __stdcall FUN_00427C70(Fesl::TxnPacket *fields, const char *name, const Fesl::GameSummaryField *first,
-                            unsigned firstCount, const Fesl::GameSummaryField *second, unsigned secondCount)
+void Fesl::GameSummaryService::WriteAttributes(TxnPacket *fields, const char *name, const GameSummaryField *first,
+                                               unsigned firstCount, const GameSummaryField *second,
+                                               unsigned secondCount)
 {
     int storage[32];
     char *key = reinterpret_cast<char *>(storage);
     const char *prefix = name;
     unsigned count = secondCount;
-    Fesl::TxnPacket *output = fields;
+    TxnPacket *output = fields;
 
     sprintf(key, "%s.[]", prefix);
     output->SetNumber(key, firstCount + count);
@@ -281,6 +285,207 @@ void __stdcall FUN_00427C70(Fesl::TxnPacket *fields, const char *name, const Fes
         sprintf(key, "%s.%d.value", prefix, count);
         output->SetString(key, first[i].value);
     }
+}
+
+// FUNCTION: 0x0042C4A0
+void Fesl::GameSummaryService::AddGameSummary(TxnPacket *fields, const char *sessionId, const GameInfo *game,
+                                              const Attributes *attributes)
+{
+    const char *txn = DAT_00BF1940;
+    fields->Clear();
+    fields->SetMessageType(0x6773756d);
+    fields->SetString("TXN", txn);
+    fields->SetString("sessionId", sessionId);
+    fields->SetNumber("ranked", game->ranked != 0);
+    fields->SetNumber("clan", game->clan != 0);
+    fields->SetNumber("rounds", 1);
+    fields->SetNumber("secondsPerRound", game->secondsPerRound);
+    fields->SetNumber("gameDuration", game->gameDuration);
+    fields->SetString("venueId", game->venueId);
+    fields->SetString("gameMode", game->gameMode);
+    WriteAttributes(fields, "attributes", attributes->fields, attributes->count, 0, 0);
+}
+
+// FUNCTION: 0x0042C580
+void Fesl::GameSummaryService::AddTeamInfo(TxnPacket *fields, const char *sessionId, const TeamInfo *team,
+                                           const Attributes *attributes)
+{
+    const char *txn = DAT_00BF194C;
+    fields->Clear();
+    fields->SetMessageType(0x6773756d);
+    fields->SetString("TXN", txn);
+    fields->SetString("sessionId", sessionId);
+    fields->SetString("teamId", team->teamId);
+    fields->SetNumber("numPlayers", team->numPlayers);
+    fields->SetNumber("score", team->score);
+    fields->SetNumber("teamPosition", team->teamPosition);
+    WriteAttributes(fields, "attributes", attributes->fields, attributes->count, 0, 0);
+}
+
+// FUNCTION: 0x0042C620
+void Fesl::GameSummaryService::AddPlayerInfo(TxnPacket *fields, const char *sessionId, const PlayerInfo *player,
+                                             const Attributes *attributes)
+{
+    int storage[8];
+    int timeStorage[8];
+    char *buffer = (char *)storage;
+    char *time = (char *)timeStorage;
+    GameSummaryField finish;
+    const char *txn = DAT_00BF1958;
+    fields->Clear();
+    fields->SetMessageType(0x6773756d);
+    fields->SetString("TXN", txn);
+    fields->SetString("sessionId", sessionId);
+    sprintf(buffer, "%I64d", player->userId);
+    fields->SetString("userId", buffer);
+    fields->SetString("teamId", player->teamId);
+    sprintf(buffer, "%I64d", player->clanId);
+    fields->SetString("clanId", buffer);
+    fields->SetNumber("host", player->host != 0);
+    fields->SetNumber("playNow", player->playNow != 0);
+    fields->SetNumber("invite", player->invite != 0);
+    fields->SetNumber("playerPosition", player->playerPosition);
+    fields->SetNumber("disconnectPoint", 0);
+    fields->SetNumber("score", player->score);
+    fields->SetNumber("timePlayed", player->finishTime - player->startTime);
+    fields->SetString("outcome", player->outcome);
+    const char *key = DAT_00BF12AC;
+    sprintf(time, "%u", player->finishTime);
+    finish.key = key;
+    finish.value = time;
+    WriteAttributes(fields, "attributes", attributes->fields, attributes->count, &finish, 1);
+}
+
+// FUNCTION: 0x0042C7B0
+void Fesl::GameSummaryService::AddGameEvents(TxnPacket *fields, const char *sessionId, const Event *events,
+                                             const Attributes *attributes, unsigned count)
+{
+    int storage[16], valueStorage[8], attrStorage[8];
+    char *buf = (char *)storage;
+    char *value = (char *)valueStorage;
+    char *attr = (char *)attrStorage;
+    const char *txn = DAT_00BF1964;
+    fields->Clear();
+    fields->SetMessageType(0x6773756d);
+    fields->SetString("TXN", txn);
+    fields->SetString("sessionId", sessionId);
+    fields->SetNumber("events.[]", count);
+    unsigned i = 0;
+    if (i < count)
+    {
+        const Event *event = events;
+        do
+        {
+            sprintf(buf, "events.%d.userId", i);
+            sprintf(value, "%I64d", event->userId);
+            fields->SetString(buf, value);
+            sprintf(buf, "events.%d.eventType", i);
+            fields->SetString(buf, event->type);
+            sprintf(buf, "events.%d.eventTime", i);
+            fields->SetNumber(buf, event->time);
+            sprintf(attr, "events.%d.attributes", i);
+            WriteAttributes(fields, attr, attributes[i].fields, attributes[i].count, 0, 0);
+            ++i;
+            ++event;
+        } while (i < count);
+    }
+}
+
+// FUNCTION: 0x0042C910
+void Fesl::GameSummaryService::AddStats(TxnPacket *fields, const char *sessionId, const StatOwner *owner,
+                                        StatValue *stats, unsigned count)
+{
+    int storage[8];
+    char *buffer = (char *)storage;
+    const char *txn = DAT_00BF197C;
+    fields->Clear();
+    fields->SetMessageType(0x6773756d);
+    fields->SetString("TXN", txn);
+    fields->SetString("sessionId", sessionId);
+    fields->SetNumber("ownerType", owner->type);
+    sprintf(buffer, "%I64d", owner->persona);
+    fields->SetString("ownerId", buffer);
+    FUN_0042C2E0(fields, "", stats, count);
+}
+
+// FUNCTION: 0x0042C9B0
+void Fesl::GameSummaryService::AddAchievements(TxnPacket *fields, const char *sessionId, const StatOwner *owner,
+                                               const char **achievements, unsigned count)
+{
+    int storage[16];
+    char *buffer = (char *)storage;
+    const char *txn = DAT_00BF1988;
+    fields->Clear();
+    fields->SetMessageType(0x6773756d);
+    fields->SetString("TXN", txn);
+    fields->SetString("sessionId", sessionId);
+    fields->SetNumber("ownerType", owner->type);
+    sprintf(buffer, "%I64d", owner->persona);
+    fields->SetString("ownerId", buffer);
+    fields->SetNumber("achievements.[]", count);
+    for (unsigned i = 0; i < count; ++i)
+    {
+        sprintf(buffer, "achievements.%d", i);
+        fields->SetString(buffer, achievements[i]);
+    }
+}
+
+// FUNCTION: 0x0042CA80
+void Fesl::GameSummaryService::GetGameHistory(TxnPacket *fields, unsigned maxGames, int ranked, int clan,
+                                              const char *venueId, const char *gameMode, const HistoryPlayer *players,
+                                              unsigned playerCount, const HistoryTeam *teams, unsigned teamCount,
+                                              const GameSummaryField *attributes, unsigned attributeCount)
+{
+    const char *txn = DAT_00BF19A0;
+    fields->Clear();
+    fields->SetMessageType(0x6773756d);
+    fields->SetString("TXN", txn);
+    fields->SetNumber("maxGames", maxGames);
+    const char *values[3] = {"no", "yes", "any"};
+    fields->SetString("ranked", values[ranked]);
+    fields->SetString("clan", values[clan]);
+    fields->SetString("venueId", venueId);
+    fields->SetString("gameMode", gameMode);
+    fields->SetNumber("players.[]", playerCount);
+    int valueStorage[8];
+    int keyStorage[16];
+    char *value = (char *)valueStorage;
+    char *key = (char *)keyStorage;
+    for (unsigned i = 0; i < playerCount; ++i, ++players)
+    {
+        sprintf(key, "players.%d.userId", i);
+        sprintf(value, "%I64d", players->userId);
+        fields->SetString(key, value);
+        sprintf(key, "players.%d.clubId", i);
+        sprintf(value, "%I64d", players->clubId);
+        fields->SetString(key, value);
+    }
+    fields->SetNumber("teams.[]", teamCount);
+    for (unsigned j = 0; j < teamCount; ++j, ++teams)
+    {
+        sprintf(key, "teams.%d.teamId", j);
+        fields->SetString(key, teams->teamId);
+        sprintf(key, "teams.%d.clubId", j);
+        sprintf(value, "%I64d", teams->clubId);
+        fields->SetString(key, value);
+    }
+    fields->SetNumber("chunkSize", 20);
+    WriteAttributes(fields, "attributes", attributes, attributeCount, 0, 0);
+}
+
+// FUNCTION: 0x0042CCB0
+void Fesl::GameSummaryService::GetPlayerInfo(TxnPacket *fields, const char *gameId, __int64 userId, bool includeStats)
+{
+    int storage[8];
+    char *buffer = (char *)storage;
+    const char *txn = DAT_00BF19B8;
+    fields->Clear();
+    fields->SetMessageType(0x6773756d);
+    fields->SetString("TXN", txn);
+    fields->SetString("gameId", gameId);
+    sprintf(buffer, "%I64d", userId);
+    fields->SetString("userId", buffer);
+    fields->SetNumber("includeStats", includeStats ? 1 : 0);
 }
 
 unsigned char DAT_00C1D9FA;

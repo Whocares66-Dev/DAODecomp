@@ -7,6 +7,11 @@
 // of Alloc (the address-library signature row has one parameter, hence the
 // variadic tail) and the pointer of Free; the extras are caller-cleaned.
 
+#include <stddef.h>
+
+// 0x0041E210: allocates through the FESL allocator (malloc when none is set); the handlers' operator new.
+void *FUN_0041E210(size_t size);
+
 namespace FESL
 {
 

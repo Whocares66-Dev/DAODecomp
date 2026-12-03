@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/SystemService.h"
@@ -64,7 +65,6 @@ __forceinline Fesl::TxnPacket::~TxnPacket()
     FUN_0041F960();
 }
 
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 namespace DirtySDK
 {
 int TagFieldGetNumber(int, int);
@@ -74,11 +74,10 @@ int TagFieldGetNumber(int, int);
 #include <stdlib.h>
 #include <new>
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 struct FeslBaseA
 {
-    virtual void a0() = 0;
+    virtual void b0() = 0;
 };
 struct FeslBaseB
 {
@@ -94,8 +93,7 @@ struct FeslObj : FeslBaseA, FeslBaseB
     {
         FUN_00422F20();
     }
-    virtual void a0();
-    virtual void b0();
+    virtual void b0(); // both bases' slot 0: the +4 table holds its adjustor thunk 0x00425ED0
     void FUN_00422F20() throw();
 };
 

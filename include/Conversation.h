@@ -21,11 +21,13 @@ class Conversation
     class Participant
     {
       public:
+        Participant() : objectId(-1), bound(0), marked(0), poseId(-1), poseTime(0.0f), ambientAnimPattern(-1)
+        {
+        }
         unsigned int objectId;
         unsigned char bound;
         unsigned char marked;
-        unsigned char unk6;
-        unsigned char unk7;
+        // +6 and +7: padding
         int poseId;
         float poseTime;
         int ambientAnimPattern;

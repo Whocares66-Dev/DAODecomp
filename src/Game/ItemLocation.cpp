@@ -785,3 +785,5 @@ void ItemLocation::LoadItemList(void *structReader, unsigned int listId)
         }
     }
 }
+
+ItemLocationKey ItemLocation::s_invalidLocation;

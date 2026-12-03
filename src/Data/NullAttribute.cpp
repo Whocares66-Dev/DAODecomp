@@ -22,3 +22,5 @@ void *SmartData::NullAttribute::GetTextInto(void *outText)
 SmartData::NullAttribute::~NullAttribute()
 {
 }
+
+SmartData::NullAttribute SmartData::g_nullAttribute;

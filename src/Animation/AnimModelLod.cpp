@@ -148,3 +148,5 @@ AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *models,
             p6, p7);
     }
 }
+
+void *AnimModelLod::s_defaultEntry;

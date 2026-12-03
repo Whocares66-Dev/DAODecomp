@@ -8,10 +8,9 @@ unsigned int GUI::GoToGuiWithFollowerMessage::GetType::s_guard;
 // FUNCTION: 0x00609720
 void *GUI::GoToGuiWithFollowerMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::GoToGuiWithFollowerMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::GoToGuiWithFollowerMessage::GetType::s_guard = GUI::GoToGuiWithFollowerMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

@@ -15,7 +15,7 @@ GASFunctionRef GASObjectInterface::ToFunction()
     return GASFunctionRef();
 }
 
-extern const GASValue UnsetValue;
+extern const GASValue UnsetValue(GASValue::UNSET);
 
 typedef GASObject::WatchpointHash::container WatchpointHashContainer;
 typedef GTL::ghash_node<GASString, GASObject::Watchpoint, GASStringHashFunctor> WatchpointHashNode;

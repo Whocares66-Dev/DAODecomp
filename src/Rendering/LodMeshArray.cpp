@@ -11,3 +11,5 @@ void *GraphicsStructures::SpeedTreeModel::LodMeshArray::GetAt(unsigned int index
     }
     return (void *)((char *)data + index * 4);
 }
+
+void *GraphicsStructures::SpeedTreeModel::LodMeshArray::s_default;

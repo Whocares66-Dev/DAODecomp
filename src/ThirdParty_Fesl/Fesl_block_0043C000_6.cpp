@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslDateTime.h"
 #include <string.h>
 struct FeslStorage
@@ -67,7 +68,6 @@ class Fesl43C6MemoryReadStream
     void vfunction8(const void *p);
 };
 } // namespace Physics
-extern Outer *DAT_00C1D9E4;
 
 struct ListNode
 {
@@ -103,7 +103,7 @@ struct Fesl43C6Obj : Base1
 
 static __forceinline FeslContext *Ctx()
 {
-    Fesl43C6Inner *q = DAT_00C1D9E4->Get();
+    Fesl43C6Inner *q = reinterpret_cast<Outer *>(DAT_00C1D9E4)->Get();
     return q ? q->GetContext() : 0;
 }
 

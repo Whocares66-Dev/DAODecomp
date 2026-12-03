@@ -1,49 +1,16 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "ServiceHubImpl.h"
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/AchievementManagerListener.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslDateTime.h"
 #include <EASTL/allocator.h>
 #include <stdio.h>
-struct FeslObject : Fesl::TxnPacket
-{
-    void SetString(const char *, const char *);
-    void SetNumber(const char *, unsigned);
-};
 struct FeslU04Entry;
-struct FeslU04Owner
-{
-    __int64 id;
-    unsigned type;
-};
 extern const char *DAT_00BF1AC0;
 int FUN_0041E160(unsigned);
-struct FeslContext
-{
-    void FUN_004285A0(FeslObject *, FeslU04Entry *, unsigned);
-    void FUN_0042D110(FeslObject *, FeslU04Owner *, FeslU04Entry *, unsigned, unsigned, unsigned);
-};
-// Builds a rank request with an optional owner and period fields.
-// From src/ThirdParty_Fesl/0x0042D110_FUN_0042D110.cpp
-// FUNCTION: 0x0042D110
-void FeslContext::FUN_0042D110(FeslObject *object, FeslU04Owner *owner, FeslU04Entry *entries, unsigned count,
-                               unsigned period, unsigned past)
-{
-    int storage[8];
-    const char *txn = DAT_00BF1AC0;
-    object->Clear();
-    object->SetMessageType(0x72616e6b);
-    object->SetString("TXN", txn);
-    if (owner)
-    {
-        sprintf((char *)storage, "%I64d", owner->id);
-        object->SetString("owner", (char *)storage);
-        object->SetNumber("ownerType", owner->type);
-    }
-    object->SetNumber("periodId", FUN_0041E160(period));
-    object->SetNumber("periodPast", past);
-    FUN_004285A0(object, entries, count);
-}
 
 #include <string.h>
 #include <new>
@@ -118,7 +85,6 @@ struct FeslU04Node
 void *__stdcall FUN_0041CE80(unsigned, int);
 int FUN_0041E7B0(int, int, int);
 typedef void (*Callback)();
-void FUN_00431FE0();
 struct CallbackSlot
 {
     void FUN_00438090(Callback, int);
@@ -142,7 +108,6 @@ struct Manager
     virtual void f38();
     virtual Fesl::AchievementManagerImpl *Get();
 };
-extern Manager *DAT_00C1D9E4;
 struct Check
 {
     virtual void f0();
@@ -199,16 +164,16 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
         }
         if (!check.f1())
             FUN_0041E7B0(0x41434849, 0x45564e5a, 0);
-        Fesl::AchievementManagerImpl *svc = DAT_00C1D9E4->Get();
+        Fesl::AchievementManagerImpl *svc = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get();
         int result = svc->FUN_00437650(0);
-        callback.FUN_00438090(FUN_00431FE0, result);
+        callback.FUN_00438090(Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved), result);
     }
     else
     {
         unsigned code = input->GetStatus();
-        Fesl::AchievementManagerImpl *svc = DAT_00C1D9E4->Get();
+        Fesl::AchievementManagerImpl *svc = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get();
         int result = svc->FUN_00437650(code);
-        callback.FUN_00438090(FUN_00431FE0, result);
+        callback.FUN_00438090(Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved), result);
     }
 }
 

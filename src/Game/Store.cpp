@@ -441,6 +441,14 @@ Messages::ClassInfo *Store::GetClassInfo()
     return StaticClassInfo();
 }
 
+// ItemPossessor's slot 5 (this is the ItemPossessor at +0x440); CCCreature's
+// and CCPlaceable's are the same body.
+// FUNCTION: 0x007EBCF0
+unsigned int Store::GetOwnerId()
+{
+    return CGameObject_data.Get();
+}
+
 // FUNCTION: 0x007EBD00
 int Store::WillBuy(CCItem *item, int unused, int count)
 {
@@ -1003,11 +1011,4 @@ int Store::vf1C0(int, int)
 
 void Store::vf1C4()
 {
-}
-
-int Store::unk14()
-{
-    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification> *)((char *)this + 4))
-        ->Get();
 }

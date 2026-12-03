@@ -829,7 +829,7 @@ void *CClientExoApp::GetLoadingData()
 // FUNCTION: 0x005D5EC0
 void CClientExoApp::AutosaveAndWaitForLoading()
 {
-    static float s_updateSeconds = 999.0f;
+    static const float s_updateSeconds = 999.0f;
     SaveGameMessage msg;
     msg.saveField4 = -1;
     msg.saveField8 = 1;
@@ -2495,3 +2495,5 @@ void LoadExternalSaveMessage::vf24(int, int)
 void LoadExternalSaveMessage::vf28(int)
 {
 }
+
+SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> CClientExoApp::s_objectsRoot;

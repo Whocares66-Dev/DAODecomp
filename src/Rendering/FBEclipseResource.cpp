@@ -6,10 +6,12 @@
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics.h" // verified class header (tools/adopt.py)
 #include "Eclipse/IGraphicsInternal.h"
+#include "WStringMap.h"
+#include "Multithreading/SynchSafePointer.h"
 
 namespace Renderer
 {
-extern std::map<ECBase::ECString, int> s_sharedTargets;
+extern WStringMap<Multithreading::SynchSafePointer<int> > s_sharedTargets;
 }
 
 extern Eclipse::IGraphicsInternal *g_graphics;
@@ -20,7 +22,7 @@ float g_sceneFocalPlane = 1000.0f;
 // FUNCTION: 0x00457150
 int __cdecl Renderer::FBEclipseResource::IsRegistered(void *key)
 {
-    return s_sharedTargets.find(*reinterpret_cast<const ECBase::ECString *>(key)) != s_sharedTargets.end();
+    return s_sharedTargets.map.find(*reinterpret_cast<const ECBase::ECString *>(key)) != s_sharedTargets.map.end();
 }
 
 // From

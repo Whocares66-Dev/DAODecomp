@@ -1133,3 +1133,5 @@ bool EclipsePrivate::CContent_FMOD::ApplyVolumeAndPitch()
     }
     return res == 0;
 }
+
+WStringMap<EclipsePrivate::CategoryData *> g_audioCategoryTable(0);

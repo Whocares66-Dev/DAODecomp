@@ -11,6 +11,7 @@
 #include "TexManager/TextureManager.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 ECBase::ECString g_defaultBlackCubemapName(L"default_blackcubemap");
@@ -66,7 +67,7 @@ namespace std
 {
 template __declspec(noinline) void vector<Math::Float4>::resize(unsigned int);
 }
-extern std::vector<Math::Float4> g_lightStateVec4Array13, g_lightStateVec4Array14;
+ECBase::ECDynArray<Math::Float4> g_lightStateVec4Array13(0), g_lightStateVec4Array14(0);
 class OwnerGuard
 {
   public:

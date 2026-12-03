@@ -6,7 +6,9 @@
 #include "GFxResourceLib.h"
 #include "GFxImageCreator.h"
 
-extern int DAT_00C1B7AC;
+#include "GFxGradientImageResourceCreator.h"
+
+GFxGradientImageResourceCreator DAT_00C1B7AC; // the gradient images' creator
 
 // FUNCTION: 0x009CE240
 GFxGradientData::~GFxGradientData()

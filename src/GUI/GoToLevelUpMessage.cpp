@@ -9,10 +9,9 @@ unsigned int GUI::GoToLevelUpMessage::GetType::s_guard;
 // FUNCTION: 0x006095C0
 void *GUI::GoToLevelUpMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::GoToLevelUpMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::GoToLevelUpMessage::GetType::s_guard = GUI::GoToLevelUpMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;
