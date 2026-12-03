@@ -876,7 +876,7 @@ bool GraphicsStructures::ObjectNodeBlueprint::IsLightProbe()
 
 bool GraphicsStructures::ObjectNodeBlueprint::IsMesh()
 {
-    return true;
+    return false;
 }
 
 bool GraphicsStructures::ObjectNodeBlueprint::IsPointLight()
