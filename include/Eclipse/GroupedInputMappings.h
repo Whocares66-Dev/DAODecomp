@@ -33,6 +33,9 @@ class GroupedInputMappings : public SmartData::SmartObject
 
     struct Mapping
     { // sizeof 8
+        Mapping()
+        {
+        }
         union {
             bool isMapper;
             unsigned int key;

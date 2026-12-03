@@ -529,6 +529,33 @@ void Input::ResetKeys()
     }
 }
 
+// FUNCTION: 0x00891090
+InputBinding::InputBinding()
+{
+    firstKey = 0;
+    secondKey = 0;
+    hasFirstKey = 0;
+    hasSecondKey = 0;
+}
+
+// FUNCTION: 0x008910A0
+InputBinding::InputBinding(int key)
+{
+    firstKey = key;
+    secondKey = 0;
+    hasFirstKey = 1;
+    hasSecondKey = 0;
+}
+
+// FUNCTION: 0x008910C0
+InputBinding::InputBinding(int key1, int key2)
+{
+    firstKey = key1;
+    secondKey = key2;
+    hasFirstKey = 1;
+    hasSecondKey = 1;
+}
+
 // FUNCTION: 0x00891100
 int Input::IsKeyValidForBinding(int *index, unsigned int *word)
 {

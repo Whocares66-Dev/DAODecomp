@@ -7,6 +7,9 @@ class AnimWeightRequests
   public:
     struct Request
     {
+        Request() : weight(0.0f), kind(0)
+        {
+        }
         float weight;
         int kind;
     };

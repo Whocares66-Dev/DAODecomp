@@ -170,7 +170,11 @@ template <class K, class V> V &Map<K, V>::FindValue(const K &key)
 {
     typename Tree::iterator f;
     f = entries.find(key);
-    return f != entries.end() ? f->second : defaultValue;
+    if (f != entries.end())
+    {
+        return f->second;
+    }
+    return defaultValue;
 }
 
 template <class K, class V> bool Map<K, V>::Insert(const K &key, const V &value)

@@ -13,7 +13,7 @@ class InputModeGroup
     // 0x0088F9A0, copy constructor 0x0088F930 and Insert 0x0088F5A0): it is
     // WStringMap<unsigned char>.
     typedef WStringMap<unsigned char> TextSet;
-    typedef Map<unsigned int, bool> InputSet;
+    typedef Map<int, bool> InputSet;
 
     unsigned char unk0; // +0x00
     unsigned char unk1; // +0x01

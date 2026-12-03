@@ -21,19 +21,7 @@ class Input
     // constructors InputBinding::InputBinding 0x00891090/0x008910A0/0x008910C0
     // and the array's default element ECDynArray<Input::Binding>::s_default is
     // built by 0x00891090).
-    class Binding : public ::InputBinding
-    {
-      public:
-        Binding()
-        {
-        }
-        Binding(int key) : ::InputBinding(key)
-        {
-        }
-        Binding(int key1, int key2) : ::InputBinding(key1, key2)
-        {
-        }
-    };
+    typedef ::InputBinding Binding;
     // The indices of the bindings of one input id: a Core::ListQueue<unsigned
     // int> (0x10 bytes: the default is passed by value to the map constructor
     // at 0x00891B40).

@@ -1,5 +1,6 @@
 #include "InputWordLegacyTypes.h"
 #include "InputWord.h"
+#include "InputCode.h"
 #include <stddef.h>
 #include "ECBase/ECString.h"
 #include "LocString.h"
@@ -13,23 +14,26 @@ bool IsKeyboardButton(unsigned int code)
 {
     return true;
 }
-} // namespace InputCode
 
-namespace InputCode
+// FUNCTION: 0x00880630
+int __cdecl IsMouseButton(unsigned int code)
 {
-bool IsMouseButton(unsigned int code)
-{
-    if (code != 12 && code != 13 && code != 14 && code != 15 && code != 16 && code != 17 && code != 18 && code != 19)
-        return false;
-    return true;
+    if (code != 0xc && code != 0xd && code != 0xe && code != 0xf && code != 0x10 && code != 0x11 && code != 0x12 &&
+        code != 0x13)
+        return 0;
+    return 1;
 }
-} // namespace InputCode
 
-namespace InputCode
+// FUNCTION: 0x00880670
+int __cdecl IsGamepadButton(unsigned int code)
 {
-bool IsGamepadButton(unsigned int code)
-{
-    return code <= 31;
+    if (code != 0 && code != 1 && code != 2 && code != 3 && code != 4 && code != 5 && code != 6 && code != 7 &&
+        code != 8 && code != 9 && code != 0xa && code != 0xb && code != 0xc && code != 0xd && code != 0xe &&
+        code != 0xf && code != 0x10 && code != 0x11 && code != 0x12 && code != 0x13 && code != 0x14 && code != 0x15 &&
+        code != 0x16 && code != 0x17 && code != 0x18 && code != 0x19 && code != 0x1a && code != 0x1b && code != 0x1c &&
+        code != 0x1d && code != 0x1e && code != 0x1f)
+        return 0;
+    return 1;
 }
 } // namespace InputCode
 
@@ -135,6 +139,136 @@ unsigned int InputWord::GetState() const
 }
 
 // From src/Input/0x00880C40_InputWord_Validated.cpp
+namespace
+{
+const unsigned DeviceMask = 0xF0000000;
+const unsigned Keyboard = 0x10000000;
+const unsigned Mouse = 0x20000000;
+const unsigned Axis = 0x30000000;
+const unsigned Gamepad = 0x40000000;
+
+const unsigned Release = 0x10000;
+const unsigned Press = 0x20000;
+const unsigned DoubleClick = 0x30000;
+const unsigned MouseMove = 0x40000;
+const unsigned Wheel = 0x50000;
+
+const int MouseX = 20;
+const int MouseY = 21;
+const int WheelUp = 22;
+const int WheelDown = 23;
+} // namespace
+
+// FUNCTION: 0x008807E0
+InputMapper::KeyWord __cdecl InputMapper::MergeEvent(const unsigned *keyWord, const unsigned *volatile event)
+{
+    InputWord converted;
+    unsigned convertedState;
+    const unsigned &first = *keyWord;
+    if (!first)
+        return KeyWord(&first, event);
+
+    const unsigned &second = *event;
+    InputWord *key = (InputWord *)&first;
+    const InputWord &source = *reinterpret_cast<const InputWord *>(&second);
+    unsigned keyDevice = first & DeviceMask;
+    unsigned eventDevice = second & DeviceMask;
+    if (keyDevice == eventDevice)
+    {
+        if (eventDevice == Keyboard)
+            return KeyWord(&first, &second);
+        if ((second & DeviceMask) == Mouse)
+        {
+            unsigned state = source.GetState();
+            if (state == Release || state == Press || state == DoubleClick)
+            {
+                if (static_cast<unsigned char>(InputCode::IsMouseButton(key->GetCode())))
+                    return KeyWord(&first, &second);
+                if (state == Press && (key->GetCode() == WheelUp || key->GetCode() == WheelDown))
+                {
+                    convertedState = Wheel;
+                    converted.SetMouse(&convertedState);
+                    return KeyWord(&first, &converted.value);
+                }
+            }
+            else if (state == MouseMove)
+            {
+                if (key->GetCode() == MouseX || key->GetCode() == MouseY)
+                    return KeyWord(&first, &second);
+            }
+            else if (state == Wheel)
+            {
+                if (key->GetCode() == WheelUp || key->GetCode() == WheelDown)
+                    return KeyWord(&first, &second);
+                if (static_cast<unsigned char>(InputCode::IsMouseButton(key->GetCode())))
+                {
+                    convertedState = Press;
+                    converted.SetMouse(&convertedState);
+                    return KeyWord(&first, &converted.value);
+                }
+            }
+        }
+        if ((second & DeviceMask) == Axis)
+            return KeyWord(&first, &second);
+        if ((second & DeviceMask) == Gamepad)
+        {
+            int code = key->GetCode();
+            if (code == 0 || code == 1 || code == 2 || code == 3 || code == 4 || code == 5 || code == 6 || code == 7 ||
+                code == 8 || code == 9 || code == 10 || code == 11 || code == 12 || code == 13 || code == 14 ||
+                code == 15 || code == 16 || code == 17 || code == 18 || code == 19 || code == 20 || code == 21 ||
+                code == 22 || code == 23 || code == 24 || code == 25 || code == 26 || code == 27 || code == 28 ||
+                code == 29 || code == 30 || code == 31)
+                return KeyWord(&first, &second);
+        }
+    }
+    else if (keyDevice == Keyboard && eventDevice == Mouse)
+    {
+        if (source.GetState() == Press)
+        {
+            convertedState = Press;
+            converted.SetKeyboard(&convertedState);
+            return KeyWord(&first, &converted.value);
+        }
+        if (source.GetState() == Release)
+        {
+            convertedState = Release;
+            converted.SetKeyboard(&convertedState);
+            return KeyWord(&first, &converted.value);
+        }
+        if (source.GetState() == Wheel)
+        {
+            convertedState = Press;
+            converted.SetKeyboard(&convertedState);
+            return KeyWord(&first, &converted.value);
+        }
+    }
+    else if (keyDevice == Mouse && eventDevice == Keyboard)
+    {
+        if (static_cast<unsigned char>(InputCode::IsMouseButton(key->GetCode())))
+        {
+            if (source.GetState() == Press)
+            {
+                convertedState = Press;
+                converted.SetMouse(&convertedState);
+                return KeyWord(&first, &converted.value);
+            }
+            if (source.GetState() == Release)
+            {
+                convertedState = Release;
+                converted.SetMouse(&convertedState);
+                return KeyWord(&first, &converted.value);
+            }
+        }
+        else if ((key->GetCode() == WheelUp || key->GetCode() == WheelDown) && source.GetState() == Press)
+        {
+            convertedState = Wheel;
+            converted.SetMouse(&convertedState);
+            return KeyWord(&first, &converted.value);
+        }
+    }
+    return KeyWord();
+}
+
 // FUNCTION: 0x00880C40
 InputWord *__cdecl InputWord::Validated(InputWord *out, unsigned int unused, InputWord *word)
 {
@@ -143,9 +277,11 @@ InputWord *__cdecl InputWord::Validated(InputWord *out, unsigned int unused, Inp
         unsigned int kind = word->value & 0xf0000000;
         if ((word->value & 0xf0000000) == 0x10000000 && InputCode::IsKeyboardButton(word->GetCode()))
             goto copy;
-        if ((word->value & 0xf0000000) == 0x20000000 && InputCode::IsMouseButton(word->GetCode()))
+        if ((word->value & 0xf0000000) == 0x20000000 &&
+            static_cast<unsigned char>(InputCode::IsMouseButton(word->GetCode())))
             goto copy;
-        if ((word->value & 0xf0000000) == 0x40000000 && InputCode::IsGamepadButton(word->GetCode()))
+        if ((word->value & 0xf0000000) == 0x40000000 &&
+            static_cast<unsigned char>(InputCode::IsGamepadButton(word->GetCode())))
             goto copy;
         out->value = 0;
         return out;

@@ -16,7 +16,7 @@ class Morph;
 #include "ECBase/ECDynArray.h"
 #include "GraphicsStructures/ConstructMergeObjectTask.h"
 #include "GraphicsStructures/ConstructMorphMergeObjectTask.h"
-class AnimModelLod : public std::vector<void *>
+class AnimModelLod : public ECBase::ECDynArray<void *>
 {
   public:
     // 0x54 bytes. The constructor 0x00A6D960 copies the name (ECString) to +0x0,

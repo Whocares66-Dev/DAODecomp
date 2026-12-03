@@ -1,42 +1,25 @@
 #include "FacialAnimation/FacialAnimationBlueprint.h"
+#include "ECBase/ECStringHashParams.h"
 #include "OC3Ent/Face/FxString.h"
 
 #include "OC3Ent/Face/FxActor.h"
 
-namespace FacialAnimation
-{
-struct BoneFindResult
-{
-    StringMap<unsigned int, ECBase::ECString>::Map::iterator it;
-    bool found;
-};
-// 0x004C5BF0: address library names this
-// stdext::hash_map<std::wstring,?>::find_pair, which does not exist on real VC8
-// stdext::hash_map (it is really StringMap::Find).
-struct BoneMapHelper : StringMap<unsigned int, ECBase::ECString>::Map
-{
-    BoneFindResult FUN_004C5BF0(const ECBase::ECString &key);
-};
-} // namespace FacialAnimation
-
 typedef StringMap<unsigned int, ECBase::ECString>::Map BoneHashMap;
 template <> std::pair<BoneHashMap::iterator, bool> BoneHashMap::_Mybase::insert(const BoneHashMap::value_type &);
-template <> BoneHashMap::iterator BoneHashMap::_Mybase::lower_bound(const ECBase::ECString &);
 
-// Visible body: lets VC8 see that r does not escape, keeping r.it's
+// Visible body: lets VC8 see that result does not escape, keeping its
 // container/node in esi/edi across _invalid_parameter_noinfo in GetBoneIndex
 // (0x0084D6D0).
-FacialAnimation::BoneFindResult FacialAnimation::BoneMapHelper::FUN_004C5BF0(const ECBase::ECString &key)
+template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::FUN_004C5BF0(const K &key)
 {
-    BoneFindResult r;
-    r.found = false;
-    iterator i = find(key);
-    if (i != end())
+    Cursor result;
+    typename Map::iterator it = map.find(key);
+    if (it != map.end())
     {
-        r.found = true;
-        r.it = i;
+        result.second = true;
+        result.first = it;
     }
-    return r;
+    return result;
 }
 
 // Visible body in this TU (0x0084D460 sits immediately before 0x0084D4F0 in the
@@ -85,13 +68,12 @@ void FacialAnimation::FacialAnimationBlueprint::GetMemoryFootprint(int *bytes, i
 // FUNCTION: 0x0084D6D0
 int FacialAnimation::FacialAnimationBlueprint::GetBoneIndex(void *name)
 {
-    FacialAnimation::BoneFindResult r =
-        ((FacialAnimation::BoneMapHelper *)&boneIndices.map)->FUN_004C5BF0(*(const ECBase::ECString *)name);
-    if (!r.found)
+    StringMap<unsigned int, ECBase::ECString>::Cursor r = boneIndices.FUN_004C5BF0(*(const ECBase::ECString *)name);
+    if (!r.second)
     {
         return -1;
     }
-    return (int)r.it->second;
+    return (int)r.first->second;
 }
 
 // From

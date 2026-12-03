@@ -12,7 +12,6 @@ void _invalid_parameter_noinfo();
 typedef AnimModelLod::Entry Entry;
 #define first _Myfirst
 #define last _Mylast
-template __declspec(noinline) std::vector<void *>::vector(size_type);
 
 // From src/Animation/0x00A6CB70_AnimModelLod_Poll.cpp
 // FUNCTION: 0x00A6CB70
@@ -52,7 +51,7 @@ void AnimModelLod::DestroyEntries(bool eraseAll)
     unsigned int count = (unsigned int)size();
     for (unsigned int i = 0; i < count; ++i)
     {
-        Entry *e = (Entry *)(*this)[i];
+        Entry *e = (Entry *)std::vector<void *>::operator[](i);
         if (e != 0)
         {
             e->~Entry();
@@ -95,7 +94,7 @@ AnimModelLod::~AnimModelLod()
 // From src/Animation/0x00A6DA00_AnimModelLod_AnimModelLod.cpp
 // FUNCTION: 0x00A6DA00
 AnimModelLod::AnimModelLod(const ECBase::ECString &name, int a, int b, int c, int d)
-    : std::vector<void *>(1), taskFinishedEvent(1, 1)
+    : ECBase::ECDynArray<void *>(1), taskFinishedEvent(1, 1)
 {
     flags = 0;
     taskQueued = false;
@@ -115,8 +114,8 @@ AnimModelLod::AnimModelLod(const ECBase::ECString &name, int a, int b, int c, in
     }
     *slot = entry;
     constructTask = new GraphicsStructures::ConstructObjectTask(
-        (void *)&taskFinishedEvent, (void *)&name, (void *)d, (int)GetMaxInt(),
-        (int)ECMemory::GetCurrentPoolId(), a, (void *)b, (void *)c, (int)&g_emptyString, (int)&g_emptyString);
+        (void *)&taskFinishedEvent, (void *)&name, (void *)d, (int)GetMaxInt(), (int)ECMemory::GetCurrentPoolId(), a,
+        (void *)b, (void *)c, (int)&g_emptyString, (int)&g_emptyString);
 }
 
 // From src/Animation/0x00A6DB20_AnimModelLod_AnimModelLod.cpp
@@ -124,7 +123,7 @@ AnimModelLod::AnimModelLod(const ECBase::ECString &name, int a, int b, int c, in
 AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *models,
                            Multithreading::SynchSafePointer<GraphicsStructures::Morph> morph, bool p4, int p5, int p6,
                            int p7, int p8)
-    : std::vector<void *>(0), taskFinishedEvent(1, 1)
+    : ECBase::ECDynArray<void *>(0), taskFinishedEvent(1, 1)
 {
     flags = 0;
     taskQueued = false;
@@ -136,16 +135,15 @@ AnimModelLod::AnimModelLod(ECBase::ECDynArray<ECBase::ECString> *models,
     }
     if (morph.target == 0)
     {
-        constructTask = new GraphicsStructures::ConstructMergeObjectTask(
-            &taskFinishedEvent, *models, *(const ECBase::ECString *)p8, GetMaxInt(),
-            ECMemory::GetCurrentPoolId(), p5, p6, p7);
+        constructTask =
+            new GraphicsStructures::ConstructMergeObjectTask(&taskFinishedEvent, *models, *(const ECBase::ECString *)p8,
+                                                             GetMaxInt(), ECMemory::GetCurrentPoolId(), p5, p6, p7);
     }
     else
     {
         constructTask = new GraphicsStructures::ConstructMorphMergeObjectTask(
-            &taskFinishedEvent, models, morph,
-            (unsigned char)p4, *(const ECBase::ECString *)p8, GetMaxInt(), ECMemory::GetCurrentPoolId(), p5,
-            p6, p7);
+            &taskFinishedEvent, models, morph, (unsigned char)p4, *(const ECBase::ECString *)p8, GetMaxInt(),
+            ECMemory::GetCurrentPoolId(), p5, p6, p7);
     }
 }
 

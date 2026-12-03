@@ -9,7 +9,9 @@ namespace Animation
 class ModelAnimationNode : public Graphics::IMemoryFootprint
 {
   public:
-    virtual inline ~ModelAnimationNode(); // slot 0, 0x00815880
+    virtual ~ModelAnimationNode()
+    {
+    } // slot 0, 0x00815880
     virtual void GetMemoryFootprint(int *bytes,
                                     int *other); // override slot 1, matched, 0x00818640
     void *SampleRotation(void *out, unsigned short time, unsigned short *cache, const void *entry); // 0x008118D0
