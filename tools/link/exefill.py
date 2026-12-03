@@ -192,6 +192,8 @@ def _index_job(args):
     ext, undef_dao, statics, sections, undef = [], [], [], {}, {}
     refsec = defaultdict(set)
     for sec in secs[1:]:
+        if sec['flags'] & SCN_REMOVE:
+            continue
         for _o, j, _t in sec['relocs']:
             refsec[j].add(sec['index'])
     selection, parent = {}, {}
@@ -205,12 +207,13 @@ def _index_job(args):
     for i, s in c.symbols.items():
         k = s['section']
         if s['storage'] == 2 and k > 0:
-            ext.append((s['name'], k, s['value']))
+            if not secs[k]['flags'] & SCN_REMOVE:
+                ext.append((s['name'], k, s['value']))
         elif s['storage'] == 2 and k == 0 and not s['value'] and s['name'].startswith('__dao_'):
             undef_dao.append((s['name'], sorted(refsec.get(i, ()))))
         elif s['storage'] == 2 and k == 0 and not s['value'] and not s['name'].startswith('__imp_'):
             undef.setdefault(s['name'], set()).update(refsec.get(i, ()))
-        elif s['storage'] == 3 and k > 0 and s['name'] in _WANTED:
+        elif s['storage'] == 3 and k > 0 and s['name'] in _WANTED and not secs[k]['flags'] & SCN_REMOVE:
             statics.append((s['name'], k, s['value']))
     keys = {}
     for name, k, v in ext:
@@ -482,6 +485,8 @@ def _external_definitions(c):
         k = s['section']
         if s['storage'] != 2 or k == 0:
             continue
+        if k > 0 and c.sections[k]['flags'] & SCN_REMOVE:
+            continue
         if k < 0 or not c.sections[k]['flags'] & SCN_COMDAT:
             plain.add(s['name'])
             continue
@@ -491,6 +496,87 @@ def _external_definitions(c):
         sel = c.data[aux + 14] if aux else 0
         comdats[s['name']] = (sel, sec['data'], tuple((o, c.symbols[j]['name'], t) for o, j, t in sec['relocs']))
     return plain, comdats
+
+
+def _strip_member_comdats(path, c, clash_names):
+    """Strip single-external COMDAT sections (and their associative sel==5 sections) for `clash_names` from library
+    member `path`, turning each clashing symbol into an undefined external reference so it binds to the already-taken
+    definition in our objects. Returns True if all clashing symbols were safely stripped, else False."""
+    symptr, = struct.unpack_from('<I', c.data, 8)
+    opt, = struct.unpack_from('<H', c.data, 16)
+    assoc_parent = {}
+    sec_sym = {}
+    for i, s in c.symbols.items():
+        k = s['section']
+        if k > 0 and s['storage'] == 3 and s['value'] == 0 and s['name'] == c.sections[k]['name']:
+            sec_sym.setdefault(k, i)
+            aux = symptr + (i + 1) * 18
+            if c.data[aux + 14] == 5:
+                assoc_parent[k] = struct.unpack_from('<H', c.data, aux + 12)[0]
+    strip_secs, strip_ext_syms = set(), set()
+    for n in clash_names:
+        defs = [s for s in c.symbols.values() if s['name'] == n and s['storage'] == 2 and s['section'] > 0]
+        if len(defs) != 1 or defs[0]['value'] != 0:
+            return False
+        k = defs[0]['section']
+        if not c.sections[k]['flags'] & SCN_COMDAT:
+            return False
+        if any(s['section'] == k and s['storage'] == 2 and s['name'] != n for s in c.symbols.values()):
+            return False
+        strip_secs.add(k)
+        strip_ext_syms.add(defs[0]['index'])
+    changed = True
+    while changed:
+        changed = False
+        for k, par in assoc_parent.items():
+            if par in strip_secs and k not in strip_secs:
+                strip_secs.add(k)
+                changed = True
+    if any(s['storage'] == 2 and s['section'] in strip_secs and s['index'] not in strip_ext_syms
+           for s in c.symbols.values()):
+        return False
+    for k in range(1, len(c.sections)):
+        if k in strip_secs or c.sections[k]['flags'] & SCN_REMOVE:
+            continue
+        for _o, idx, _t in c.sections[k]['relocs']:
+            rs = c.symbols[idx]
+            if rs['section'] in strip_secs and idx not in strip_ext_syms:
+                return False
+    data = bytearray(c.data)
+    # Filter .sxdata (SafeSEH handler symbol-index table) so handlers in removed sections are dropped
+    for k in range(1, len(c.sections)):
+        sec = c.sections[k]
+        if sec['name'] == '.sxdata' and sec['data']:
+            h = 20 + opt + (k - 1) * 40
+            sz, ptr = struct.unpack_from('<II', data, h + 16)
+            idxs = struct.unpack_from('<%dI' % (sz // 4), data, ptr)
+            kept = [idx for idx in idxs if c.symbols.get(idx, {}).get('section', 0) not in strip_secs]
+            if len(kept) != len(idxs):
+                new_sz = len(kept) * 4
+                if kept:
+                    data[ptr:ptr + new_sz] = struct.pack('<%dI' % len(kept), *kept)
+                    data[ptr + new_sz:ptr + sz] = bytes(sz - new_sz)
+                    struct.pack_into('<I', data, h + 16, new_sz)
+                else:
+                    data[h:h + 8] = b'.dao_rm\0'
+                    struct.pack_into('<III', data, h + 16, 0, 0, 0)
+                    struct.pack_into('<I', data, h + 36, SCN_REMOVE)
+                si = sec_sym.get(k)
+                if si is not None and data[symptr + si * 18 + 17]:
+                    struct.pack_into('<I', data, symptr + (si + 1) * 18, new_sz)
+    for k in strip_secs:
+        h = 20 + opt + (k - 1) * 40
+        data[h:h + 8] = b'.dao_rm\0'
+        struct.pack_into('<III', data, h + 16, 0, 0, 0)
+        struct.pack_into('<H', data, h + 32, 0)
+        struct.pack_into('<I', data, h + 36, SCN_REMOVE)
+        si = sec_sym.get(k)
+        if si is not None and data[symptr + si * 18 + 17]:
+            data[symptr + (si + 1) * 18:symptr + (si + 2) * 18] = bytes(18)
+    for idx in strip_ext_syms:
+        struct.pack_into('<Ih', data, symptr + idx * 18 + 8, 0, 0)
+    Path(path).write_bytes(bytes(data))
+    return True
 
 
 def _coff_full(body):
@@ -1490,7 +1576,10 @@ class Plan:
                 # member's) has the same bytes and relocations (the names they bind may differ: our headers declare
                 # some library members under other types; each binds to its exe place), a constant whose name is its
                 # content, or a standard library template or inline (one source, the VC8 headers; the library's copy
-                # built with other flags)
+                # built with other flags). Otherwise, if every clash is an isolated COMDAT (e.g. tinyxml.obj's
+                # ~TiXmlDocument without <new> vs our engine objects' copy, or ezlcd methods overridden in
+                # src/ThirdParty_LogitechLCD/), strip those COMDAT sections so the member's other identical functions
+                # still link cleanly.
                 for n in set(comdats) & set(self.ctx['all_def']) - set(shared):
                     shared[n] = our_copy(n)
                 shape = lambda sig: sig and (sig[0], sig[1], [(o, t) for o, _n, t in sig[2]])  # noqa: E731
@@ -1498,10 +1587,25 @@ class Plan:
                     n in comdats and (shape(shared.get(n)) == shape(comdats[n]) or n.startswith(CONSTANT_PREFIXES)
                                       or '@std@@' in n)))
                 if clash:
-                    path.unlink()
-                    self.stats['library members left out: a name another object defines'] += 1
-                    self.lib_left.append('%s (%s)' % (key, ', '.join(clash[:3])))
-                    continue
+                    if not (set(clash) & plain) and _strip_member_comdats(path, c, clash):
+                        self.stats['library member clashing COMDATs stripped'] += len(clash)
+                        c = Coff(path)
+                        plain, comdats = _external_definitions(c)
+                        same = {
+                            (r['ours'], r['exe']): size
+                            for r in other.get(key, ())
+                            for n in r['names'][:1]
+                            for d in ([x for x in c.symbols.values() if x['name'] == n and x['section'] > 0
+                                       and x['storage'] in (2, 3) and not c.sections[x['section']]['flags'] & SCN_REMOVE],)
+                            if len(d) == 1
+                            for size in (self.member_bytes_equal(c, d[0], int(r['exe'], 16)),)
+                            if size
+                        }
+                    else:
+                        path.unlink()
+                        self.stats['library members left out: a name another object defines'] += 1
+                        self.lib_left.append('%s (%s)' % (key, ', '.join(clash[:3])))
+                        continue
                 for n, sig in comdats.items():
                     shared.setdefault(n, sig)
                 taken |= plain | set(comdats)

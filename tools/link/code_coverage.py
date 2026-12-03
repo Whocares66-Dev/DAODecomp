@@ -46,6 +46,7 @@ from collections import Counter, defaultdict, deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import libmembers  # noqa: E402
 import linklib as L  # noqa: E402
 import measure_link  # noqa: E402
 
@@ -556,6 +557,54 @@ class Coverage:
                     new += 1
         return new
 
+    def third_party_range_pass(self, ann_at, results, status_of, queue):
+        """Pair uncovered third-party library functions (e.g. static function-table targets like zlib's _deflate_fast or
+        helpers called only by differing functions like NXU's TiXmlBase::GetEntity) when their bytes match a unique
+        uncovered exe function inside that library's known .text range (libmembers.RANGES)."""
+        ident_of = defaultdict(set)
+        for (u, v), r in results.items():
+            if r['status'] == 'identical':
+                ident_of[u].add(v)
+        done_exe = {v for vs in ident_of.values() for v in vs} | {
+            v for v, st in status_of.items() if st == 'identical'}
+        by_stem = defaultdict(lambda: defaultdict(list))
+        for stem, (lo, hi) in libmembers.RANGES.items():
+            if stem in ('libcmt', 'libcpmt'):
+                continue
+            for v in self.exe_ranges:
+                if lo <= v < hi and v not in done_exe:
+                    b0 = self.cmp._read(self.cmp.exe, v, 1)
+                    if b0:
+                        by_stem[stem][b0[0]].append(v)
+        new = 0
+        for u in self.starts:
+            origin = self.origin.get(u)
+            if origin not in THIRD or u in ann_at:
+                continue
+            stem = origin.split('-', 1)[0].lower()
+            lo, hi = libmembers.RANGES.get(stem, (0, 0))
+            if any(lo <= v < hi for v in ident_of.get(u, ())):
+                continue
+            size = self.our_size(u)
+            if size < 16:
+                continue
+            b0 = self.cmp._read(self.cmp.ours, u, 1)
+            if not b0:
+                continue
+            hits = []
+            for v in by_stem.get(stem, {}).get(b0[0], ()):
+                if (u, v) in results:
+                    continue
+                st, _det = self.cmp.compare_at(u, v, size)
+                if st == 'identical' and self.exe_ends(v, size):
+                    hits.append(v)
+                    if len(hits) > 1:
+                        break
+            if len(hits) == 1:
+                queue.append((u, hits[0], 'library range content match'))
+                new += 1
+        return new
+
     # ---- another exe copy of the same code ---------------------------------------------------------------------
     COPY_CAP = 256
 
@@ -789,10 +838,15 @@ class Coverage:
 
         drain()
         # an ambiguous address-library name: every candidate tried, the identical ones kept (and propagated)
+        tab = daodb.table()
         tried = 0
         for u, v in tries:
             if (u, v) in results or u in ann_at or not self.exe.in_text(v):
                 continue
+            if self.origin.get(u) in THIRD:
+                en = (tab.get(v) or {}).get('name') or ''
+                if en and '::Print' in en and ('NXU::' in en) != any('@NXU@@' in n for n in self.names[u]):
+                    continue
             size = self.our_size(u)
             if not size:
                 continue
@@ -824,6 +878,8 @@ class Coverage:
             new += self.copy_pass(ann_at, results, queue)
             drain()
             new += self.initializer_pass(ann_at, results, learned, status_of, queue)
+            drain()
+            new += self.third_party_range_pass(ann_at, results, status_of, queue)
             drain()
             found += new
             if not new:

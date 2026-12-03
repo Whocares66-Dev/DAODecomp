@@ -19,7 +19,7 @@ All builds succeeded. Source files are given relative to the extracted source di
 
 ## libjpeg-6b-jmemnobs-O2Ob1.lib (exact match)
 
-- Status: built (matches `DAOrigins.exe` including static `jchuff.c` helpers `_emit_bits`, `_encode_one_block`, `_encode_mcu_huff` with 0 non-relocation byte diffs; `/O2` without `/Ob1` over-inlined static helpers)
+- Status: built (`python tools/third_party/build.py --only libjpeg`; compiled as C++ via `extern "C" { #include "*.c" }` wrappers — matches 304/304 functions in `DAOrigins.exe` with 0 non-relocation byte diffs, including `_update_box` at `0x00A012F0` and static `jchuff.c` helpers; pure C mode differed on `_update_box` and `/O2` without `/Ob1` over-inlined static helpers)
 - Source URL: https://www.ijg.org/files/jpegsrc.v6b.tar.gz
 - Archive SHA-256 (jpegsrc.v6b.tar.gz): `75c3ec241e9996504fe02a9ed4d12f16b74ade713972f3db9e65ce95cd27e35d`
 - Source dir: `src\libjpeg-6b\jpeg-6b`
@@ -281,9 +281,9 @@ All builds succeeded. Source files are given relative to the extracted source di
 - Files (3): xmlparse.c, xmlrole.c, xmltok.c
 - Warnings/errors: `c:\project\daodecomp\third_party\src\expat-1.95.7\expat-1.95.7\lib\expat.h(90) : warning C4005: 'XML_UNICODE' : macro redefinition`
 
-## expat-1.95.7-wchar-dtd-ns-O2Ob1.lib
+## expat-1.95.7-wchar-dtd-ns-O2Ob1.lib (exact match)
 
-- Status: built
+- Status: built (`python tools/third_party/build.py --only expat`; compiled as C++ via `extern "C" { #include "*.c" }` wrappers — matches 259/259 functions in `DAOrigins.exe` with 0 non-relocation byte diffs, including `_doContent` at `0x00856940` and `_doProlog` at `0x00857650`; pure C mode differed on `_doContent`/`_doProlog` because C++ emits 1-byte `bool` ops)
 - Source URL: https://sourceforge.net/projects/expat/files/expat/1.95.7/expat-1.95.7.tar.gz/download
 - Archive SHA-256 (expat-1.95.7.tar.gz): `c94817c67c8ff0d244092c19f5713ea8c76a9a19075ff6031d4ef93ec7b66256`
 - Source dir: `src\expat-1.95.7\expat-1.95.7\lib`
