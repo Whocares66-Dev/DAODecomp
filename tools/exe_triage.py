@@ -227,6 +227,14 @@ def show_stop(hproc, tid, spec, syms, lo, hi, peeks=()):
         spec, ctx.Eax, ctx.Ecx, ctx.Edx, ctx.Ebx, ctx.Esi, ctx.Edi, ctx.Ebp, ctx.Esp))
     words = struct.unpack('<8I', read(hproc, ctx.Esp, 32).ljust(32, b'\0'))
     print('  [esp] %s (return %s)' % (' '.join('%08X' % w for w in words), syms.name(words[0])))
+    raw = b''
+    for off in range(0, 0x2000, 0x100):
+        chunk = read(hproc, ctx.Esp + off, 0x100)
+        if len(chunk) < 0x100:
+            break
+        raw += chunk
+    deep = struct.unpack('<%dI' % (len(raw) // 4), raw)
+    print('  callers: %s' % ' '.join('%08X' % w for w in deep if 0x401000 <= w < 0xb00000)[:900])
     for label, v in [('ecx', ctx.Ecx)] + [('arg%d' % k, words[k]) for k in range(1, 5)] + [
             (p, syms.address(p)) for p in peeks]:
         b = read(hproc, v, 0x40)
@@ -324,7 +332,9 @@ def main():
                     ctx = WOW64_CONTEXT()
                     ctx.ContextFlags = WOW64_CONTEXT_FULL
                     k32.Wow64GetThreadContext(h, ctypes.byref(ctx))
-                    arg, = struct.unpack('<I', read(pi.hProcess, ctx.Esp + 4, 4).ljust(4, b'\0'))
+                    arg, = struct.unpack('<I', read(pi.hProcess, ctx.Esp + 4 * int(os.environ.get('TRACE_ARG', '1')), 4).ljust(4, b'\0'))  # TRACE_ARG=n: the n-th stack argument
+                    stk = struct.unpack('<64I', read(pi.hProcess, ctx.Esp, 256).ljust(256, bytes(1)))
+                    rets = [hex(v) for v in stk if 0x401000 <= v < 0xb00000][:12]  # return addresses: who called it
                     if name.startswith('__imp_'):  # an API: its first argument is a wide string
                         text = read(pi.hProcess, arg, 520).decode('utf-16-le', 'replace').split('\0', 1)[0]
                     else:  # an engine function: its first argument is an ECString (inline under 8 characters)
@@ -334,7 +344,7 @@ def main():
                         text = raw.decode('utf-16-le', 'replace')
                     if traced < a.trace_limit:
                         traced += 1
-                        print('[%5.1f s] %s %s' % (time.time() - t0, name, ascii(text)), flush=True)
+                        print('[%5.1f s] %s %s %s' % (time.time() - t0, name, ascii(text), ' '.join(rets)), flush=True)
                     k32.WriteProcessMemory(pi.hProcess, ctypes.c_void_p(at), orig, 1, None)
                     ctx.Eip = at
                     ctx.EFlags |= 0x100  # one step, then the breakpoint goes back
