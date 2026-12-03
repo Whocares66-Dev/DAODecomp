@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00720790..0x00720820 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GUI/GUIScreenshots.h"
 #include "ECFileAccess/Aliases.h"
 #include "ECFileAccess/PNGFileAccess.h"
@@ -9,7 +12,6 @@
 #include "Messages/MessageFactoryRegistry.h"
 #include "DeleteScreenshotsMessage.h"
 #include "UploadScreenshotsMessage.h"
-
 #include "ECResMan/ResMan.h"
 #include "LockerUploadRequest.h"
 #include "EclipseGame.h"
@@ -29,6 +31,7 @@ __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0
 typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                              SmartData::ObserverNotification>
     StrAttr;
+
 typedef SmartData::Attribute<bool, SmartData::NoMemberLookup, SmartData::InternalStorage,
                              SmartData::ObserverNotification>
     BoolAttr;
@@ -44,6 +47,7 @@ inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::i
     : first(), second()
 {
 }
+
 template <>
 inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::front(
     Cursor *cursor)
@@ -52,6 +56,7 @@ inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileA
     cursor->second = (cursor->first != end());
     return cursor->second ? &*cursor->first : &unkC;
 }
+
 template <>
 inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
     Cursor *cursor)
@@ -68,6 +73,7 @@ namespace ECFileAccess
 {
 bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pattern,
                        ECBase::ECList<DirectoryEntry> &files, bool sort);
+
 }
 
 extern const unsigned int DAT_00AF0444;
@@ -92,6 +98,7 @@ static __forceinline const ECBase::ECString &FindAlias(const ECBase::ECString &n
 namespace ECFileAccess
 {
 bool __cdecl DeleteFile(const ECBase::ECString &path);
+
 }
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -115,6 +122,7 @@ typedef ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoM
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIScreenshots, DeleteScreenshotsMessage,
                                                         &GUI::GUIScreenshots::HandleMessage>
     DeleteHandler;
+
 template <> inline DeleteHandler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUIScreenshots::*Callback)(const ::DeleteScreenshotsMessage &);
@@ -124,6 +132,7 @@ template <> inline DeleteHandler::MemberFunctionMessageHandler()
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIScreenshots, UploadScreenshotsMessage,
                                                         &GUI::GUIScreenshots::HandleMessage>
     UploadHandler;
+
 template <> inline UploadHandler::MemberFunctionMessageHandler()
 {
     typedef bool (GUI::GUIScreenshots::*Callback)(const ::UploadScreenshotsMessage &);
@@ -138,6 +147,7 @@ static __forceinline void AddScreenshotSource(const ECBase::ECString &name)
 {
     ECResMan::Manager()->AddSource(&name, false, 0x186a5, 0, 0, 0, 0);
 }
+
 static __forceinline void ReleaseScreenshotSource(const ECBase::ECString &name)
 {
     ECResMan::Manager()->ReleaseSource(name);
