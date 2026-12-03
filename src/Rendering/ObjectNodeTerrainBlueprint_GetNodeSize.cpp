@@ -1,12 +1,17 @@
-#include <new>
+// The original translation unit of the object 0x005B1E80..0x005B2260 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include "GraphicsStructures/ObjectNodeTerrainBlueprint.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeTerrain.h"
+#include <new>
 #include "TexManager/TextureManager.h"
 
-int g_terrainMaskTextureCounter;
+extern int g_terrainMaskTextureCounter;
 
-#include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MemoryFootprintTally.h"
-#include "GraphicsStructures/ObjectNodeTerrain.h"
 #include "Graphics/Texture.h"
 #include "Multithreading/SynchSafePointer.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -16,6 +21,12 @@ int g_terrainMaskTextureCounter;
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Renderer/VertexStreamList.h"
 #include "ResourceHandle.h"
+
+// FUNCTION: 0x005B1E80
+unsigned GraphicsStructures::ObjectNodeTerrainBlueprint::GetNodeSize()
+{
+    return 1136;
+}
 
 // FUNCTION: 0x005B1E90
 unsigned char GraphicsStructures::ObjectNodeTerrain::SetFloatParameter(void *name, float value)
@@ -187,6 +198,7 @@ template <> __forceinline ECBase::ECDynArray<Renderer::VertexStreamEntry>::~ECDy
 namespace GraphicsStructures
 {
 unsigned int GetVertexStride(void *declaration);
+
 }
 
 static __forceinline Graphics::Batch *CreateTerrainBatch(
@@ -198,9 +210,4 @@ static __forceinline Graphics::Batch *CreateTerrainBatch(
         driver->DestroyBatch(previous);
     return driver->CreateIndexedBatch(mesh.Get()->deviceBuffer1, &streams, count, 0, 0, 0, 0, declaration, vertexCount,
                                       0, true);
-}
-
-// FUNCTION: 0x005B2300
-GraphicsStructures::ObjectNodeTerrain::~ObjectNodeTerrain()
-{
 }
