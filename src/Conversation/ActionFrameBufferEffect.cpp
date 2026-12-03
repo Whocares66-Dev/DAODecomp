@@ -279,3 +279,6 @@ EC::Cutscene::Actor::ActionFrameBufferEffect::ActionFrameBufferEffect(Gff4::Stru
 EC::Cutscene::Actor::ActionFrameBufferEffect::Key EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyKey;
 EC::Cutscene::Actor::ActionFrameBufferEffect::ParameterValue
     EC::Cutscene::Actor::ActionFrameBufferEffect::s_emptyParameter;
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

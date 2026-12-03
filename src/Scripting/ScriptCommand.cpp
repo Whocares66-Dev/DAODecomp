@@ -12688,3 +12688,6 @@ int ScriptCommand::GETCLUSTERCENTER(int, int)
         return Scripting::VMError::StackOverflow;
     return 0;
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"
