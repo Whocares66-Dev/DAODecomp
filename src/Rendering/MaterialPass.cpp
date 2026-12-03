@@ -32,6 +32,12 @@
 #include <string.h>
 #pragma hdrstop
 
+template <class T> void ECBase::ECDynArray<T>::append(const ECDynArray *other)
+{
+    this->reserve(this->size() + other->size());
+    this->insert(this->end(), other->begin(), other->end());
+}
+
 template <class T> void ECBase::ECDynArray<T>::RemoveValue(const T &value)
 {
     this->erase(std::remove(this->begin(), this->end(), value), this->end());
