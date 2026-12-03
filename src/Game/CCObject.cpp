@@ -4108,3 +4108,117 @@ int CCObject::IsImmortal()
 {
     return immortal;
 }
+
+// Slots of CCObject's tables whose bodies the exe shares with other classes' trivial functions.
+EffectList *CCObject::vf04()
+{
+    return effectList;
+}
+
+EffectList *CCObject::GetEffectList()
+{
+    return effectList;
+}
+
+unsigned int CCObject::Get()
+{
+    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                  SmartData::ObserverNotification> *)((char *)this + 4))
+        ->Get();
+}
+
+bool CCObject::IsRoomInView()
+{
+    return true;
+}
+
+bool CCObject::IsUsableNow()
+{
+    return interactive;
+}
+
+bool CCObject::ShouldShowInteractiveEffect()
+{
+    return false;
+}
+
+SubActionProgress *CCObject::GetOrCreateSubActionProgress()
+{
+    return 0;
+}
+
+float CCObject::PersonalSpace()
+{
+    return 0.0f;
+}
+
+int CCObject::ContainsPoint(const float *)
+{
+    return 0;
+}
+
+int CCObject::InMeleeReach(CCCreature *, Math::Vector4f *)
+{
+    return 1;
+}
+
+short CCObject::GetAction(unsigned int)
+{
+    return 0;
+}
+
+void CCObject::AIUpdate(float)
+{
+}
+
+void CCObject::ConsumeAmmunition()
+{
+}
+
+void CCObject::MoveTo(float, Math::Vector4f *, RootMotion *)
+{
+}
+
+void CCObject::OnAnimEventProjectileLoad()
+{
+}
+
+void CCObject::OnCommandStarted(int)
+{
+}
+
+void CCObject::PlayImpactSound(int, int)
+{
+}
+
+void CCObject::SetCurrentHealth(int, int)
+{
+}
+
+void CCObject::SetGlow(int)
+{
+}
+
+void CCObject::SetMaxHealth(int)
+{
+}
+
+void CCObject::UpdateAILevel()
+{
+}
+
+void CCObject::UpdateInteractionMarker(bool, bool)
+{
+}
+
+void CCObject::vf90()
+{
+}
+
+void CCObject::vfBC()
+{
+}
+
+void CCObject::vfC0()
+{
+}

@@ -299,3 +299,36 @@ void SEffectsHolder::ApplyDeathEffect()
     e->SetInteger(0, 1);
     AddEffect(e);
 }
+
+// The effects table's no-op slots share the exe's empty bodies (0x005BDCF0 no arguments, 0x00455850 one argument).
+void SEffectsHolder::MarkEffectsDirty()
+{
+}
+
+void SEffectsHolder::SetControllerInteractionCount()
+{
+}
+
+void SEffectsHolder::SetMovementSpeedMultiplier(float)
+{
+}
+
+void SEffectsHolder::SEffectsHolder_OnSyncEffectApplied(CGameEffect *)
+{
+}
+
+void SEffectsHolder::SEffectsHolder_OnSyncEffectRemoved(void *)
+{
+}
+
+void SEffectsHolder::SEffectsHolder_OnDeath()
+{
+}
+
+void SEffectsHolder::SEffectsHolder_OnRevive()
+{
+}
+
+void SEffectsHolder::SEffectsHolder_SetAbilityUpkeepCost(float)
+{
+}

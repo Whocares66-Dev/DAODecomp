@@ -178,3 +178,8 @@ ItemMove ItemPossessor::MoveAllItemsIn(unsigned int sourceId)
     }
     return result;
 }
+
+// Slot 4 of ItemPossessor's table is the exe's shared empty "ret 4" body (0x00455850).
+void ItemPossessor::SendInventoryFullTelemetry(bool *)
+{
+}

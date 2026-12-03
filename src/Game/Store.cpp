@@ -995,3 +995,32 @@ Store::Store()
     MessageFactoryRegistry::Get()->RegisterText<SellItemMessage>(L"SellItemMessage");
     MessageFactoryRegistry::Get()->RegisterText<CloseStoreMessage>(L"CloseStoreMessage");
 }
+
+// Slots of Store's tables that the exe fills with shared trivial bodies.
+Store *Store::AsStore()
+{
+    return this;
+}
+
+void Store::RestoreState()
+{
+}
+
+void Store::Update()
+{
+}
+
+void Store::vf1C0()
+{
+}
+
+void Store::vf1C4()
+{
+}
+
+int Store::unk14()
+{
+    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                  SmartData::ObserverNotification> *)((char *)this + 4))
+        ->Get();
+}

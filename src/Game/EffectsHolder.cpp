@@ -331,3 +331,9 @@ void EffectsHolder::GetAbilityEffects(void *pattern)
     matchers.PushBack(&r);
     CollectEffects(pattern, &matchers, false);
 }
+
+// Slot 3 of the effects table: the shared "return 0" body (0x004137B0).
+unsigned int EffectsHolder::GetDefaultEffectFlags()
+{
+    return 0;
+}

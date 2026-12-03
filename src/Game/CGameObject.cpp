@@ -120,3 +120,9 @@ void CGameObject::DefineObjectIdField(void *saveTemplate)
     Gff4::Template *schema = static_cast<Gff4::Template *>(saveTemplate);
     (schema->*reinterpret_cast<AddSaveField>(addField))(0x17, Gff4::FieldType(5));
 }
+
+// Slot 7: not a module (0x004137B0, the shared "return 0").
+int CGameObject::AsModule()
+{
+    return 0;
+}
