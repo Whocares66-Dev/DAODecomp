@@ -1,12 +1,13 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00427090.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/SystemService.h"
 #include "TransactorImpl.h"
 #include <stdio.h>
 class TagFieldOwner
 {
   public:
-    int FUN_0041FC40(const char *);
+    int Find(const char *);
 };
 namespace DirtySDK
 {
@@ -39,20 +40,11 @@ class FeslIterator
 };
 
 extern int DAT_00AE19D0;
-struct FeslObject
+__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
 {
-    int *vtable;
-    int unk04;
-    short unk08;
-    short pad0a;
-    char *unk0c;
-    int unk10, unk14, unk18, unk1c, unk20, unk24, unk2c;
-    char unk30;
-    int unk34, unk38, unk3c;
-    char unk40;
-    void FUN_0041F960();
-};
-__forceinline Fesl::FeslUnknown_0041F960::FeslUnknown_0041F960(unsigned char *buffer, int size)
+}
+
+__forceinline Fesl::TxnPacket::TxnPacket(unsigned char *buffer, int size)
 {
     data = reinterpret_cast<char *>(buffer);
     capacity = size;
@@ -71,17 +63,12 @@ __forceinline Fesl::FeslUnknown_0041F960::FeslUnknown_0041F960(unsigned char *bu
     ownsChunks = false;
 }
 
-__forceinline Fesl::FeslUnknown_0041F960::~FeslUnknown_0041F960()
+__forceinline Fesl::TxnPacket::~TxnPacket()
 {
     FUN_0041F960();
 }
 
-class FeslWrapper
-{
-  public:
-    void FUN_00433E30(int, int, int, const char *);
-};
-extern FeslWrapper *DAT_00C1DA20;
+extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 namespace DirtySDK
 {
 int TagFieldGetNumber(int, int);
@@ -143,7 +130,7 @@ bool FeslIterator::FUN_004261B0(FeslAchievement *out)
         };
     } u;
     u.id = -1;
-    int p = owner->FUN_0041FC40(key);
+    int p = owner->Find(key);
     if (p)
     {
         DirtySDK::TagFieldGetString(p, value, 64, "");
@@ -155,24 +142,24 @@ bool FeslIterator::FUN_004261B0(FeslAchievement *out)
     out->low = u.low;
     out->valid = 1;
     sprintf(key, "achievements.%d.count", index);
-    p = owner->FUN_0041FC40(key);
+    p = owner->Find(key);
     out->count = p ? DirtySDK::TagFieldGetNumber(p, 0) : 0;
     sprintf(key, "achievements.%d.name", index);
-    p = owner->FUN_0041FC40(key);
+    p = owner->Find(key);
     if (p)
         DirtySDK::TagFieldGetString(p, out->name, 32, "");
     else
         out->name[0] = 0;
     sprintf(key, "achievements.%d.groupName", index);
     char *group = out->group;
-    p = owner->FUN_0041FC40(key);
+    p = owner->Find(key);
     if (p)
         DirtySDK::TagFieldGetString(p, group, 32, "");
     else
         group[0] = 0;
     date[0] = 0;
     sprintf(key, "achievements.%d.date", index);
-    p = owner->FUN_0041FC40(key);
+    p = owner->Find(key);
     if (p)
         DirtySDK::TagFieldGetString(p, date, 32, "");
     else
@@ -185,10 +172,10 @@ bool FeslIterator::FUN_004261B0(FeslAchievement *out)
 // From src/ThirdParty_Fesl/0x00427090_FUN_00427090.cpp
 // Constructs and dispatches a temporary message.
 // FUNCTION: 0x00427090
-void Fesl::FeslUnknown_00427090::FUN_00427090(void *)
+void Fesl::SystemService::FUN_00427090(void *)
 {
     unsigned char buffer[32];
-    FeslUnknown_0041F960 fields(buffer, 32);
+    TxnPacket fields(buffer, 32);
     vf20(&fields);
     reinterpret_cast<TransactorImpl *>(vf00())->FUN_00430A30(&fields);
 }
@@ -199,7 +186,7 @@ void Fesl::FeslUnknown_00427090::FUN_00427090(void *)
 void __stdcall FUN_00427130(TagFieldOwner *owner)
 {
     int buffer[64];
-    int field = owner->FUN_0041FC40("reason");
+    int field = owner->Find("reason");
     int reason = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
     int error = 0;
     if (reason == 4)

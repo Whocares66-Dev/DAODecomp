@@ -25,3 +25,5 @@ GASFunctionRef GASButtonCtorFunction::Register(GASGlobalContext *pgc)
     pgc->pGlobal->SetMemberRaw(&sc, pgc->GetBuiltin(GASBuiltin_Button), GASValue(ctor));
     return ctor;
 }
+
+const GASNameFunction DAT_00B4DB6C[] = {{"getDepth", &GFxASCharacter::CharacterGetDepth}, {0, 0}};

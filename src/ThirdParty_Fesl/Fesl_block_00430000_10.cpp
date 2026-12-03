@@ -1,15 +1,15 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include "Fesl/FeslUnknown_00427090.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/SystemService.h"
 #include "Fesl/FeslUnknown_00431CE0.h"
-#include "Fesl/FeslUnknown_00431AA0.h"
-#include "Fesl/FeslUnknown_00435070.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/ConnectionStateMachine.h"
+#include "Fesl/ConnectionSession.h"
+#include "Fesl/TxnPacket.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
-#include "Fesl/FeslUnknown_00431810.h"
-#include "Fesl/FeslUnknown_00431AA0.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_0041D430.h"
-extern Fesl::FeslUnknown_00431810 *DAT_00C1DA20;
+extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 
 #include <string.h>
 #include <stdio.h>
@@ -49,9 +49,9 @@ void Fesl::FeslUnknown_00431CE0::vf20()
 
 // From src/ThirdParty_Fesl/0x00432550_FUN_00432550.cpp
 // FUNCTION: 0x00432550
-void Fesl::FeslUnknown_00431810::vf17(bool value)
+void Fesl::ConnectionManagerImpl::vf17(bool value)
 {
-    FeslUnknown_00431AA0 *owner = dispatcher;
+    ConnectionStateMachine *owner = dispatcher;
     if (owner != 0)
         owner->activeHandler->vf2C(value);
 }
@@ -63,19 +63,19 @@ namespace Fesl
 {
 }
 using namespace Fesl;
-void Fesl::FeslUnknown_00431AA0::FUN_00433B10(int error, int severity, int category, const char *message)
+void Fesl::ConnectionStateMachine::FUN_00433B10(int error, int severity, int category, const char *message)
 {
     if (!unk128)
     {
         unk128 = true;
-        FeslUnknown_00427090 *system = DAT_00C1D9E4->GetService6();
+        SystemService *system = DAT_00C1D9E4->GetService6();
         if (system)
         {
             int bufferStorage[64];
             unsigned char *buffer = (unsigned char *)bufferStorage;
             buffer[0] = 0;
             memset(buffer + 1, 0, 255);
-            FeslUnknown_0041F960 request(buffer, 256);
+            TxnPacket request(buffer, 256);
             int textStorage[32];
             char *text = (char *)textStorage;
             if (!*message)
@@ -105,7 +105,7 @@ void Fesl::FeslUnknown_00431AA0::FUN_00433B10(int error, int severity, int categ
 // From src/ThirdParty_Fesl/0x00433F90_FUN_00433F90.cpp
 // Reads fields, reports a result, and frees the copied field names.
 // FUNCTION: 0x00433F90
-int __fastcall FUN_00433F90(Fesl::FeslUnknown_004311C0 *self, void *, Fesl::FeslUnknown_0041F960 *volatile input)
+int __fastcall FUN_00433F90(Fesl::StateHandler *self, void *, Stub *volatile input)
 {
 
     int count;
@@ -145,11 +145,11 @@ int __fastcall FUN_00433F90(Fesl::FeslUnknown_004311C0 *self, void *, Fesl::Fesl
     unsigned code = input->GetStatus();
     if (code == 0xa0 || code == 0xa3)
         FUN_0041E7E0(0x41434354, 0x45525252, code);
-    Fesl::FeslUnknown_00431AA0 *dispatcher = static_cast<Fesl::FeslUnknown_00431AA0 *>(self->dispatcher);
-    Fesl::FeslUnknown_00433210 *target =
+    Fesl::ConnectionStateMachine *dispatcher = static_cast<Fesl::ConnectionStateMachine *>(self->dispatcher);
+    Fesl::ListenerList *target =
         dispatcher->overrideListeners ? dispatcher->overrideListeners : &dispatcher->listeners;
-    ((void(__thiscall *)(Fesl::FeslUnknown_00433210 *, Callback, int, int, void *))FUN_004380E0)(
-        target, FUN_00437BA0, input->GetStatus(), count, pairs);
+    ((void(__thiscall *)(Fesl::ListenerList *, Callback, int, int, void *))FUN_004380E0)(
+        target, FUN_00437BA0, input->GetDword_0x20(), count, pairs);
     for (int i = 0; i < count; ++i)
         Fesl::Allocator::GetInstance()->vf08_Free(names[i], 2);
     return 0x15;

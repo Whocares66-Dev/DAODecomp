@@ -27,7 +27,7 @@ extern FxClass *DAT_00C4BDA4;
 FxClass *CreateFxNamedObjectClass();
 FxObject *FUN_00A171C0();
 
-extern FxClass *DAT_00C4BDC8;
+FxClass *DAT_00C4BDC8;
 FxClass *CreateFxAnimCurveClass();
 
 // FUNCTION: 0x00A16800

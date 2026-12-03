@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/TxnPacket.h"
 #include <stdio.h>
 #include <ctype.h>
 #include <string.h>
@@ -6,21 +7,16 @@
 #include <new>
 #include <intrin.h>
 #include "Fesl/Allocator.h"
-#include "Fesl/FeslUnknown_00426A80.h"
+#include "Fesl/AriesConnection.h"
 
 extern char *DAT_00BF1988;
-class FeslBuf
-{
-  public:
-    void Reset();
-};
-class FeslObject : public FeslBuf
+class FeslObject : public Fesl::TxnPacket
 {
   public:
     char pad[0x18];
     unsigned unk18;
-    void FUN_00424580(const char *, unsigned);
-    void FUN_00424690(const char *, const char *);
+    void SetNumber(const char *, unsigned);
+    void SetString(const char *, const char *);
 };
 struct FeslOwnerId
 {
@@ -176,18 +172,18 @@ void __stdcall FUN_0042C9B0(FeslObject *obj, const char *session, FeslOwnerId *o
     int storage[16];
     char *buf = (char *)storage;
     char *txn = DAT_00BF1988;
-    obj->Reset();
-    obj->unk18 = 0x6773756d;
-    obj->FUN_00424690("TXN", txn);
-    obj->FUN_00424690("sessionId", session);
-    obj->FUN_00424580("ownerType", owner->type);
+    obj->Clear();
+    obj->SetMessageType(0x6773756d);
+    obj->SetString("TXN", txn);
+    obj->SetString("sessionId", session);
+    obj->SetNumber("ownerType", owner->type);
     sprintf(buf, "%I64d", *(__int64 *)&owner->lo);
-    obj->FUN_00424690("ownerId", buf);
-    obj->FUN_00424580("achievements.[]", count);
+    obj->SetString("ownerId", buf);
+    obj->SetNumber("achievements.[]", count);
     for (unsigned i = 0; i < count; ++i)
     {
         sprintf(buf, "achievements.%d", i);
-        obj->FUN_00424690(buf, achievements[i]);
+        obj->SetString(buf, achievements[i]);
     }
 }
 

@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
+#include "Stub.h"
 #include <stddef.h>
 #include <string.h>
 #include "Fesl/FeslDateTime.h"

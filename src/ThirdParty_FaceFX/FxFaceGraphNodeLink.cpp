@@ -26,7 +26,7 @@ extern FxClass *DAT_00C4BDA0;
 FxClass *CreateFxObjectClass();
 FxObject *FUN_00A131B0();
 
-extern FxClass *DAT_00C4BDA8;
+FxClass *DAT_00C4BDA8;
 FxClass *CreateFxFaceGraphNodeLinkClass();
 
 // FUNCTION: 0x00A118E0

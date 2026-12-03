@@ -1,14 +1,15 @@
-#include "Fesl/FeslUnknown_0041F960.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/TxnPacket.h"
 struct FeslItem
 {
     int data[36];
 };
 struct FeslCountryList
 {
-    Fesl::FeslUnknown_0041F960 *field;
+    Fesl::TxnPacket *field;
     int unk4;
     int number;
-    FeslCountryList *FUN_00421930(Fesl::FeslUnknown_0041F960 *);
+    FeslCountryList *FUN_00421930(Fesl::TxnPacket *);
 };
 struct FeslObject
 {
@@ -51,7 +52,7 @@ struct Fn
 {
     int unk0;
     Target *target;
-    void FUN_00435EC0(Fesl::FeslUnknown_0041F960 *, int);
+    void FUN_00435EC0(Fesl::TxnPacket *, int);
 };
 
 struct Object2
@@ -131,7 +132,7 @@ void EmitWrapper(int a, int b, int c, int d)
 // From src/ThirdParty_Fesl/0x00435EC0_FUN_00435EC0.cpp
 // Collects country records and dispatches the result or error.
 // FUNCTION: 0x00435EC0
-void Fn::FUN_00435EC0(Fesl::FeslUnknown_0041F960 *field, int unused)
+void Fn::FUN_00435EC0(Fesl::TxnPacket *field, int unused)
 {
 
     if (!field->GetStatus())

@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Physics/IPhysicsTriggerReport.h" // verified class header (tools/adopt.py)
 #include "Physics/ISimulatable.h"          // verified class header (tools/adopt.py)
 #include <windows.h>
@@ -66,15 +67,6 @@ namespace DirtySDK
 void __cdecl TelemApiControl(void *, int, int, int);
 }
 
-struct Wrapper
-{
-    int pad0[3];
-    void *unk0C;
-    int pad10[2];
-    int unk18;
-    void FUN_0041E530(char param);
-};
-
 namespace DirtySDK
 {
 int TelemApiStatus(int id, unsigned tag, int a, int b);
@@ -97,13 +89,6 @@ extern void *DAT_00C1DA20;
 extern char *__fastcall FUN_00431850(void *);
 // Sends connection and local hardware data through the interface.
 
-struct VersionInfo
-{
-    DWORD size, major, minor, build, platform;
-    DWORD servicePack[32];
-    WORD spMajor, spMinor, suite;
-    BYTE product, reserved;
-};
 // Identifies the Windows release using version and system metrics.
 
 extern struct

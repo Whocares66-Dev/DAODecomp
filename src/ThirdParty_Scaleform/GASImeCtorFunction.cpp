@@ -4,6 +4,8 @@
 #include "gfx/GFxPlayerImpl.h"
 #include "gfx/GFxAsBroadcaster.h"
 
+void EmptyNativeConstructor(const GASFnCall &fn);
+
 // FUNCTION: 0x009CAC90
 void GASImeCtorFunction::getConversionMode(const GASFnCall &fn)
 {
@@ -91,3 +93,22 @@ GASImeCtorFunction::GASImeCtorFunction(GASStringContext *psc) : GASCFunctionObje
                                GASPropFlags::PropFlag_DontEnum);
     }
 }
+
+const GASNameFunction GASImeCtorFunction::StaticFunctionTable[] = {
+    {"doConversion", &EmptyNativeConstructor},
+    {"getConversionMode", &GASImeCtorFunction::getConversionMode},
+    {"getEnabled", &GASImeCtorFunction::getEnabled},
+    {"setCompositionString", &GASImeCtorFunction::setCompositionString},
+    {"setConversionMode", &GASImeCtorFunction::setConversionMode},
+    {"setEnabled", &GASImeCtorFunction::setEnabled},
+    {0, 0}};
+
+const GASNameNumber GASImeCtorFunction::ConversionModes[] = {{"ALPHANUMERIC_FULL", 0},
+                                                             {"ALPHANUMERIC_HALF", 1},
+                                                             {"CHINESE", 2},
+                                                             {"JAPANESE_HIRAGANA", 4},
+                                                             {"JAPANESE_KATAKANA_FULL", 8},
+                                                             {"JAPANESE_KATAKANA_HALF", 22},
+                                                             {"KOREAN", 50},
+                                                             {"UNKNOWN", 100},
+                                                             {0, 0}};

@@ -1,11 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/FeslUnknown_00437050.h"
-#include "Fesl/FeslUnknown_00437630.h"
+#include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/FeslUnknown_00437920.h"
 #include "Fesl/FeslUnknown_0041E270.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00431810.h"
-#include "Fesl/FeslUnknown_00442710.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/UserManagerImpl.h"
 #include "Fesl/MemberCallback.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
@@ -43,7 +43,7 @@ void FUN_004320B0();
 
 namespace Fesl
 {
-typedef void (FeslUnknown_00437050::*GroupCompletion)(FeslUnknown_0041F960 *, int);
+typedef void (FeslUnknown_00437050::*GroupCompletion)(TxnPacket *, int);
 static __forceinline MemberCallback GroupCallback(FeslUnknown_00437050 *group, GroupCompletion method)
 {
     MemberCallback callback;
@@ -65,17 +65,17 @@ void FeslUnknown_00437050::vf18(AchievementService::DateRange *range)
     }
     if (!ready)
     {
-        FeslUnknown_00437630 *manager = static_cast<FeslUnknown_00437630 *>(DAT_00C1D9E4->GetManager0());
+        AchievementManagerImpl *manager = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
         int error = manager->FUN_00437650(-707);
-        FeslUnknown_00437630 *listeners = static_cast<FeslUnknown_00437630 *>(DAT_00C1D9E4->GetManager0());
-        listeners->callbacks.FUN_00437E20((FeslUnknown_00433210::Callback2)FUN_004320B0, (int)this, error);
+        AchievementManagerImpl *listeners = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+        listeners->callbacks.FUN_00437E20((ListenerList::Callback2)FUN_004320B0, (int)this, error);
         return;
     }
     int buffer[64];
-    FeslUnknown_0041F960 request((unsigned char *)buffer, 256);
+    TxnPacket request((unsigned char *)buffer, 256);
     const char *names = name;
     AchievementService::Owner owner;
-    FeslUnknown_00442710 *users = static_cast<FeslUnknown_00442710 *>(DAT_00C1D9E4->GetManager5());
+    UserManagerImpl *users = static_cast<UserManagerImpl *>(DAT_00C1D9E4->GetManager5());
     owner.id = static_cast<FeslUnknown_0041E270 *>(users->FUN_004431A0())->GetUnk88();
     owner.type = 1;
     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->FUN_0042BD30(&request, &owner, &names, 1, range, 0);
@@ -86,7 +86,7 @@ void FeslUnknown_00437050::vf18(AchievementService::DateRange *range)
 
 // Finds an achievement group by its key.
 // FUNCTION: 0x00439C00
-FeslUnknown_0043C330 *FeslUnknown_00437630::FUN_00439C00(const char *group)
+FeslUnknown_0043C330 *AchievementManagerImpl::FUN_00439C00(const char *group)
 {
     eastl::string key(group);
     GroupMap::iterator it = groups.find(key);

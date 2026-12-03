@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob2 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/FeslUnknown_00431180.h"
 
 // Emit the deleting destructor for the account-service interface vftable.

@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_0041F830.h"
+#include "Fesl/AchievementManagerRegistration.h"
 #include "Fesl/AchievementService.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/FeslUnknown_0041CC30.h"
@@ -13,7 +13,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x0041F830
-void FeslUnknown_0041F830::Shutdown()
+void AchievementManagerRegistration::Shutdown()
 {
     FeslUnknown_0041CC30 *&manager = reinterpret_cast<FeslUnknown_0041CC30 *&>(DAT_00C1D9E4->managers[0]);
     if (manager)
@@ -26,7 +26,7 @@ void FeslUnknown_0041F830::Shutdown()
 }
 
 // FUNCTION: 0x0041F880
-const char *FeslUnknown_0041F830::Name()
+const char *AchievementManagerRegistration::Name()
 {
     return "AchievementManager";
 }
@@ -58,7 +58,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00429B60
-void FeslUnknown_0041F830::Initialize()
+void AchievementManagerRegistration::Initialize()
 {
     ServiceHubImpl *hub = DAT_00C1D9E4;
     AchievementService *service = FUN_00426140(DAT_00C1D9E4);

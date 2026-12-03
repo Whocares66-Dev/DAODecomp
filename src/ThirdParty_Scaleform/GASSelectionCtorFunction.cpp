@@ -351,3 +351,12 @@ void GASSelection::QueueSetFocus(GASEnvironment *penv, GFxASCharacter *pNewFocus
     GFxMovieRoot::ActionEntry *pe = penv->GetMovieRoot()->InsertEmptyAction();
     pe->SetAction(penv->GetMovieRoot()->GetLevelMovie(0), DoTransferFocus, &params);
 }
+
+const GASNameFunction GASSelectionCtorFunction::StaticFunctionTable[] = {
+    {"getBeginIndex", &GASSelectionCtorFunction::GetBeginIndex},
+    {"getCaretIndex", &GASSelectionCtorFunction::GetCaretIndex},
+    {"getEndIndex", &GASSelectionCtorFunction::GetEndIndex},
+    {"getFocus", &GASSelectionCtorFunction::GetFocus},
+    {"setFocus", &GASSelectionCtorFunction::SetFocus},
+    {"setSelection", &GASSelectionCtorFunction::SetSelection},
+    {0, 0}};

@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/FeslUnknown_00431F10.h"
 #include "Fesl/FeslUnknown_004311F0.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 
 extern "C" void _ReadWriteBarrier();
 #pragma intrinsic(_ReadWriteBarrier)
@@ -51,7 +51,7 @@ struct Fn
 };
 
 typedef unsigned int uint;
-typedef Fesl::FeslUnknown_0041F960 FeslFields;
+typedef Fesl::TxnPacket FeslFields;
 struct FeslTagBuffer
 {
     int data[64];

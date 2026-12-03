@@ -1,11 +1,12 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <string.h>
 #include <stdlib.h>
-#include "Fesl/Debug.h"
-#include "Fesl/FeslUnknown_0041D1C0.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00427EC0.h"
-#include "Fesl/FeslUnknown_00428480.h"
-#include "Fesl/FeslUnknown_00428B40.h"
+#include "Fesl/DebugImpl.h"
+#include "Fesl/TagFieldReader.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/HostResolverImpl.h"
+#include "Fesl/RankingService.h"
+#include "Fesl/TheaterService.h"
 #include "DirtySDK/SocketLookup.h"
 #include "ServiceHubImpl.h"
 
@@ -14,7 +15,7 @@ extern const char *DAT_00BF1AF0;
 
 // Finishes completed hostname lookups: reports each result and frees the slot.
 // FUNCTION: 0x00428290
-void Fesl::FeslUnknown_00427EC0::Idle(int)
+void Fesl::HostResolverImpl::Idle(int)
 {
     for (int i = 0; i < 4; ++i)
     {
@@ -43,58 +44,58 @@ void Fesl::FeslUnknown_00427EC0::Idle(int)
 }
 
 // FUNCTION: 0x00428730
-void Fesl::FeslUnknown_00428480::FUN_00428730(FeslUnknown_0041F960 *request, const char *key, int minRank, int maxRank,
+void Fesl::RankingService::FUN_00428730(TxnPacket *request, const char *key, int minRank, int maxRank,
                                               unsigned periodId, int periodPast, int rankOrder)
 {
     const char *txn = DAT_00BF1AF0;
-    request->FUN_0041FE20();
+    request->Clear();
     request->SetMessageType(0x72616e6b);
-    request->FUN_00424690("TXN", txn);
+    request->SetString("TXN", txn);
     FUN_00428640(request, key, 1, minRank, maxRank, periodId, periodPast, rankOrder);
-    request->FUN_00424580("includeUser", 1);
+    request->SetNumber("includeUser", 1);
 }
 
 // Builds a MAGU request with LID, GID, NAME, optional B-U- attributes, JOIN status, and optional RT.
 // FUNCTION: 0x00428F80
-void Fesl::FeslUnknown_00428B40::FUN_00428F80(FeslUnknown_0041F960 *fields, unsigned lid, unsigned gid,
-                                              const char *name, FeslUnknown_0041D1C0 *attrs, int status, const char *rt)
+void Fesl::TheaterService::FUN_00428F80(TxnPacket *fields, unsigned lid, unsigned gid,
+                                              const char *name, TagFieldReader *attrs, int status, const char *rt)
 {
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x5547414d);
     fields->SetUnk28(3);
-    fields->FUN_00424580("LID", lid);
-    fields->FUN_00424580("GID", gid);
-    fields->FUN_00424690("NAME", name);
+    fields->SetNumber("LID", lid);
+    fields->SetNumber("GID", gid);
+    fields->SetString("NAME", name);
     if (attrs)
         attrs->vf58(fields, "B-U-", "");
     FUN_00428E90(fields, status);
     if (rt)
-        fields->FUN_00424690("RT", rt);
+        fields->SetString("RT", rt);
 }
 
 // FUNCTION: 0x00429020
-void Fesl::FeslUnknown_00428B40::FUN_00429020(FeslUnknown_0041F960 *fields, int lid, int gid,
-                                              FeslUnknown_0041D1C0 *attrs)
+void Fesl::TheaterService::FUN_00429020(TxnPacket *fields, int lid, int gid,
+                                              TagFieldReader *attrs)
 {
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x55474445);
     fields->SetUnk28(3);
-    fields->FUN_00424580("LID", lid);
-    fields->FUN_00424580("GID", gid);
+    fields->SetNumber("LID", lid);
+    fields->SetNumber("GID", gid);
     attrs->vf58(fields, "D-", "");
 }
 
 // FUNCTION: 0x00429080
-void Fesl::FeslUnknown_00428B40::FUN_00429080(FeslUnknown_0041F960 *fields, int lid, int gid, int pid,
-                                              FeslUnknown_0041D1C0 *attrs, int hostMode)
+void Fesl::TheaterService::FUN_00429080(TxnPacket *fields, int lid, int gid, int pid,
+                                              TagFieldReader *attrs, int hostMode)
 {
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x55504c41);
     fields->SetUnk28(3);
-    fields->FUN_00424580("LID", lid);
-    fields->FUN_00424580("GID", gid);
-    fields->FUN_00424580("PID", pid);
-    fields->FUN_00424580("HMO", hostMode);
+    fields->SetNumber("LID", lid);
+    fields->SetNumber("GID", gid);
+    fields->SetNumber("PID", pid);
+    fields->SetNumber("HMO", hostMode);
     attrs->vf58(fields, "P-", "");
 }
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_0041D1C0.h"
+#include "Fesl/TagFieldReader.h"
 #include <stddef.h>
 
 namespace Fesl
@@ -14,7 +14,7 @@ struct FeslUnknown_00426370
     char group[32];
     int id;
     char key[32];
-    FeslUnknown_0041D1C0 fields;
+    TagFieldReader fields;
 };
 
 typedef char DefinitionFieldsOffset[offsetof(FeslUnknown_00426370, fields) == 0x44 ? 1 : -1];

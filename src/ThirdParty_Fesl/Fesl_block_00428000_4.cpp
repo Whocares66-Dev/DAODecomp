@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <stdio.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -6,8 +6,8 @@
 #include <intrin.h>
 #include <string.h>
 #include "Fesl/Allocator.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00428480.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/RankingService.h"
 
 extern const char *DAT_00BF1AFC;
 extern Fesl::Allocator *DAT_00C1D9E0;
@@ -83,63 +83,17 @@ struct FeslRegistry
 
 extern const char DAT_00AE32B8[];
 extern const char DAT_00AE32BC[];
-struct FeslThing
-{
-    void FUN_0041FE20();
-    void FUN_00424580(const char *key, int value);
-    int pad0[6];
-    int unk18;
-    int unk1C[3];
-    int unk28;
-};
 
 struct FeslPacket
 {
-    void FUN_00424580(const char *, int);
+    void SetNumber(const char *, int);
 };
 typedef void(__thiscall *VirtualCall)(void *, FeslPacket *, int, int, int, int, int, int, int, int);
 // Forwards arguments to a virtual function and records the LID and GID.
 
-struct FeslMessage
-{
-    int pad0[6];
-    int unk18;
-    int pad1C[3];
-    int unk28;
-    void FUN_0041FE20();
-    void FUN_00424580(const char *, int);
-};
-
-struct FeslMsg
-{
-    char pad0[0x18];
-    int unk18;
-    char pad1[0x28 - 0x1c];
-    int unk28;
-    void FUN_0041FE20();
-    void FUN_00424580(const char *key, int value);
-    void FUN_00424690(const char *key, const char *value);
-};
-
 // Builds a request message with LID/GID/ALLOWED/PID and, if not allowed,
 // REASON.
 
-class FeslBuf
-{
-  public:
-    char pad0[0x18];
-    int unk18;
-    char pad1c[0xc];
-    int unk28;
-    void Reset();
-    void FUN_00424580(const char *, int);
-    void FUN_00424690(const char *, const char *);
-};
-struct FeslPair
-{
-    const char *name;
-    const char *value;
-};
 // Initializes a Fesl buffer and adds named parameters.
 
 // Source class names are unrecovered. The outer type uses the constructor
@@ -258,10 +212,6 @@ struct Logger
 };
 extern Logger *DAT_00C1D9E8;
 extern const char DAT_00AE4158[];
-struct ServerInfo
-{
-    void FUN_0041E980();
-};
 struct Flags
 {
     unsigned a : 3;
@@ -271,16 +221,12 @@ __forceinline bool hasFlag(Flags *f)
 {
     return f->b ? true : false;
 }
-struct TitleInfo;
-struct FrameworkParameters;
+struct TitleInfoImpl;
+struct FrameworkParametersImpl;
 struct Registrar;
 struct Params;
-struct ClubManagerParameters
-{
-    void Dump();
-};
-void __fastcall FUN_004240E0(TitleInfo *);
-void __fastcall FUN_0041EB20(FrameworkParameters *);
+void __fastcall FUN_004240E0(TitleInfoImpl *);
+void __fastcall FUN_0041EB20(FrameworkParametersImpl *);
 void __fastcall FUN_0041F640(Registrar *);
 void __fastcall FUN_0041ECD0(Params *);
 void __fastcall FUN_0041F250(void *);
@@ -288,31 +234,31 @@ void __fastcall FUN_0041F250(void *);
 
 // Writes indexed keys and rank orders and their counts.
 // FUNCTION: 0x004285A0
-void Fesl::FeslUnknown_00428480::FUN_004285A0(FeslUnknown_0041F960 *request, const RankedKey *keys, unsigned count)
+void Fesl::RankingService::FUN_004285A0(TxnPacket *request, const RankedKey *keys, unsigned count)
 {
     int storage[8];
     char *buffer = (char *)storage;
     for (unsigned i = 0; i < count; ++i, ++keys)
     {
         sprintf(buffer, "keys.%d", i);
-        request->FUN_00424690(buffer, keys->key);
+        request->SetString(buffer, keys->key);
         sprintf(buffer, "rankOrders.%d", i);
-        request->FUN_00424580(buffer, keys->rankOrder);
+        request->SetNumber(buffer, keys->rankOrder);
     }
-    request->FUN_00424580("keys.[]", count);
-    request->FUN_00424580("rankOrders.[]", count);
+    request->SetNumber("keys.[]", count);
+    request->SetNumber("rankOrders.[]", count);
 }
 
 // Writes the TXN header to the request, then the ranking keys and the indexed values.
 // FUNCTION: 0x004287A0
-void Fesl::FeslUnknown_00428480::FUN_004287A0(FeslUnknown_0041F960 *request, const char *key, int ownerType,
+void Fesl::RankingService::FUN_004287A0(TxnPacket *request, const char *key, int ownerType,
                                               int minRank, int maxRank, unsigned periodId, int periodPast,
                                               const char **values, unsigned count, int rankOrder)
 {
     const char *txn = DAT_00BF1AFC;
-    request->FUN_0041FE20();
+    request->Clear();
     request->SetMessageType(0x72616e6b);
-    request->FUN_00424690("TXN", txn);
+    request->SetString("TXN", txn);
     FUN_00428640(request, key, ownerType, minRank, maxRank, periodId, periodPast, rankOrder);
     FUN_00428530(request, values, count);
 }

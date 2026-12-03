@@ -28,3 +28,8 @@ bool GASExternalInterfaceCtorFunction::GetMember(GASEnvironment *env, const GASS
     }
     return GASFunctionObject::GetMember(env, name, value);
 }
+
+const GASNameFunction GASExternalInterfaceCtorFunction::StaticFunctionTable[] = {
+    {"addCallback", &GASExternalInterfaceCtorFunction::AddCallback},
+    {"call", &GASExternalInterfaceCtorFunction::Call},
+    {0, 0}};

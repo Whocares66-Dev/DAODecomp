@@ -4,7 +4,7 @@
 #include <ECFileAccess/FileAccess.h>
 #include <EngineServices.h>
 #include "ServiceHubImpl.h"
-#include <Fesl/FeslUnknown_00437600.h>
+#include <Fesl/AchievementManager.h>
 #include <Gff4/BlockRef.h>
 #include <Gff4/RootedFile.h>
 
@@ -18,9 +18,9 @@ template <> __forceinline ECBase::ECDynArray<unsigned char>::~ECDynArray()
 }
 template __declspec(noinline) void std::vector<unsigned char>::_Tidy() throw();
 
-static __forceinline Fesl::FeslUnknown_00437600 *GetProfileAchievementManager()
+static __forceinline Fesl::AchievementManager *GetProfileAchievementManager()
 {
-    return static_cast<Fesl::FeslUnknown_00437600 *>(FUN_0041E250()->GetManager0());
+    return static_cast<Fesl::AchievementManager *>(FUN_0041E250()->GetManager0());
 }
 
 // FUNCTION: 0x0048A030

@@ -1,9 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/FeslUnknown_00429F00.h"
-#include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/FeslUnknown_004371B0.h"
-#include "Fesl/FeslUnknown_00437630.h"
+#include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/FeslUnknown_004385C0.h"
 #include "Fesl/MemberCallback.h"
 #include "ServiceHubImpl.h"
@@ -21,18 +21,18 @@ typedef bool (ErrorQueue::*QueueCallback)(int code, Fesl::MemberCallback callbac
 // FUNCTION: 0x00438420
 template <class Receiver>
 void TransactorImpl::FUN_00438420(int status, Receiver *receiver,
-                                  void (Receiver::*method)(Fesl::FeslUnknown_0041F960 *, int), unsigned context)
+                                  void (Receiver::*method)(Fesl::TxnPacket *, int), unsigned context)
 {
-    void (Receiver::*bound)(Fesl::FeslUnknown_0041F960 *, int) = method;
+    void (Receiver::*bound)(Fesl::TxnPacket *, int) = method;
     QueueCallback queue = reinterpret_cast<QueueCallback>(&ErrorQueue::FUN_00420FF0);
     (errors.*queue)(status, Fesl::MemberCallback(FUN_00437B40, receiver, &bound, sizeof(bound)), context);
 }
 
 template void TransactorImpl::FUN_00438420(int, Fesl::FeslUnknown_00436F30 *,
-                                           void (Fesl::FeslUnknown_00436F30::*)(Fesl::FeslUnknown_0041F960 *, int),
+                                           void (Fesl::FeslUnknown_00436F30::*)(Fesl::TxnPacket *, int),
                                            unsigned);
 template void TransactorImpl::FUN_00438420(int, Fesl::FeslUnknown_004371B0 *,
-                                           void (Fesl::FeslUnknown_004371B0::*)(Fesl::FeslUnknown_0041F960 *, int),
+                                           void (Fesl::FeslUnknown_004371B0::*)(Fesl::TxnPacket *, int),
                                            unsigned);
 
 typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> AwardResults;
@@ -127,7 +127,7 @@ namespace Fesl
 {
 // Returns the available awards, rebuilding them when empty while the client is connected.
 // FUNCTION: 0x0043B8F0
-void *FeslUnknown_00437630::PrimarySlot30()
+void *AchievementManagerImpl::PrimarySlot30()
 {
     if (!FUN_0041E260())
         goto fail;

@@ -1,10 +1,10 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include <string.h>
 #include "DirtySDK/TagField.h"
-#include "Fesl/Debug.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/DebugImpl.h"
+#include "Fesl/TxnPacket.h"
 #include "Fesl/FeslUnknown_00420960.h"
-#include "Fesl/FeslUnknown_00422640.h"
+#include "Fesl/PendingTransaction.h"
 #include "Fesl/FeslUnknown_00431180.h"
 #include "TransactorImpl.h"
 
@@ -13,13 +13,13 @@ extern Fesl::FeslUnknown_00420780 DAT_00BF175C;
 
 // Dispatches a transaction to its registered handler.
 // FUNCTION: 0x00424B90
-bool TransactorImpl::FUN_00424B90(Fesl::FeslUnknown_0041F960 *fields)
+bool TransactorImpl::FUN_00424B90(Fesl::TxnPacket *fields)
 {
     Fesl::FeslUnknown_00431180 *service = transactionTransport->vf14(owner, fields);
     if (!service)
     {
         char txn[32] = {0};
-        unsigned char *field = fields->FUN_0041FC40("TXN");
+        unsigned char *field = fields->Find("TXN");
         if (field)
             DirtySDK::TagFieldGetString(field, (unsigned char *)txn, 32, (unsigned char *)"");
         else
@@ -34,7 +34,7 @@ bool TransactorImpl::FUN_00424B90(Fesl::FeslUnknown_0041F960 *fields)
         if (command->FUN_00420780(DAT_00BF175C))
         {
             char chunkTxn[32] = {0};
-            fields->FUN_0041FDE0("chunkTxn", (unsigned char *)chunkTxn, 32);
+            fields->GetString("chunkTxn", (unsigned char *)chunkTxn, 32);
             slot = FUN_00424A80(chunkTxn);
         }
         else
@@ -52,13 +52,13 @@ bool TransactorImpl::FUN_00424B90(Fesl::FeslUnknown_0041F960 *fields)
 
 // Returns the pending transaction with the given id, or null.
 // FUNCTION: 0x00425020
-Fesl::FeslUnknown_00422640 *TransactorImpl::FUN_00425020(int id)
+Fesl::PendingTransaction *TransactorImpl::FUN_00425020(int id)
 {
     unsigned count = transactions.size();
     unsigned i = 0;
     if (count != 0)
     {
-        Fesl::FeslUnknown_00422640 *p = transactions.begin();
+        Fesl::PendingTransaction *p = transactions.begin();
         do
         {
             if (p->id == id)
@@ -72,7 +72,7 @@ Fesl::FeslUnknown_00422640 *TransactorImpl::FUN_00425020(int id)
 
 // Clears a transaction record and releases its block.
 // FUNCTION: 0x00425060
-void TransactorImpl::FUN_00425060(Fesl::FeslUnknown_00422640 *transaction)
+void TransactorImpl::FUN_00425060(Fesl::PendingTransaction *transaction)
 {
     if (transaction->id == activeTransaction)
         activeTransaction = 0;

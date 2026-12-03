@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <windows.h>
 #include <string.h>
 #include "Fesl/Allocator.h"
@@ -193,43 +194,9 @@ struct Fesl4402Buffer
 // Finds the matching node in the tree or returns its sentinel.
 
 extern int DAT_00AE5858;
-struct Fesl4402ObjA
-{
-    int unk00;
-    int unk04;
-    int unk08;
-    int unk0C;
-    int unk10;
-    int unk14;
-    Fesl4402ObjA(int a, int b, int c, int d);
-};
 
-struct FeslValue
-{
-    int unk0, unk4;
-    __int64 unk8;
-    __int64 unk10;
-    bool FUN_004424F0(const FeslValue &other);
-};
 // Compares the two pairs of signed 64-bit values.
 
-struct Fesl4402Unnamedentry
-{
-    virtual void unk00();
-    virtual const char *unk04();
-};
-struct Fesl4402Unnamednode
-{
-    virtual void unk00();
-    virtual Fesl4402Unnamedentry *unk04();
-    Fesl4402Unnamednode *next;
-};
-struct Fesl4402Unnamed
-{
-    char pad0[0x18];
-    Fesl4402Unnamednode *head;
-    Fesl4402Unnamedentry *FUN_00442770(const char *name);
-};
 // Finds an entry whose name matches the supplied string.
 
 struct FeslNode

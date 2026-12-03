@@ -6,7 +6,7 @@
 
 namespace Fesl
 {
-class FeslUnknown_0041F960;
+class TxnPacket;
 
 // Handler 12 in 0x00432E20, allocated (0x60 bytes) at 0x0043308A, table 0x00AE4EA0.
 // The scalar deleting destructor releases the record at +0x10.
@@ -32,12 +32,12 @@ class FeslUnknown_004337B0 : public FeslUnknown_0041D430
     virtual void vf4C();                                   // 0x00432C50
     virtual void vf50();                                   // 0x00431E30
 
-    void FUN_00434880(FeslUnknown_0041F960 *response, int unused); // 0x00434880
-    void FUN_00434950(FeslUnknown_0041F960 *response, int unused); // 0x00434950
-    void FUN_00434A70(FeslUnknown_0041F960 *response, int unused); // 0x00434A70
+    void FUN_00434880(TxnPacket *response, int unused); // 0x00434880
+    void FUN_00434950(TxnPacket *response, int unused); // 0x00434950
+    void FUN_00434A70(TxnPacket *response, int unused); // 0x00434A70
     void FUN_00435730(const FeslUnknown_00431710 *source);         // 0x00435730
     void FUN_00435840(const char *name);                           // 0x00435840
-    void FUN_00436410(FeslUnknown_0041F960 *response, int unused); // 0x00436410
+    void FUN_00436410(TxnPacket *response, int unused); // 0x00436410
 
     FeslUnknown_00431710 *record; // +0x10
     int nameTransaction;          // +0x14, set by 0x00435840

@@ -1,0 +1,49 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/NameListReader.h"
+#include "Fesl/TxnPacket.h"
+#include "DirtySDK/TagField.h"
+#include <intrin.h>
+#include <stdio.h>
+
+namespace Fesl
+{
+// FUNCTION: 0x00421A30
+NameListReader *NameListReader::FUN_00421A30(TxnPacket *fields)
+{
+    owner = fields;
+    const char *value = reinterpret_cast<const char *>(fields->Find("names.[]"));
+    if (value)
+    {
+        count = DirtySDK::TagFieldGetNumber(value, 0);
+        index = 0;
+    }
+    else
+    {
+        const struct
+        {
+            int count, index;
+        } empty = {};
+        count = empty.count;
+        _ReadWriteBarrier();
+        index = empty.index;
+    }
+    return this;
+}
+
+// FUNCTION: 0x00421A70
+bool NameListReader::FUN_00421A70(char *out, int size)
+{
+    int storage[16];
+    char *key = reinterpret_cast<char *>(storage);
+    sprintf(key, "names.%d", index);
+    unsigned char *value = owner->Find(key);
+    if (value)
+    {
+        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(out), size, (unsigned char *)"");
+        ++index;
+        return true;
+    }
+    *out = 0;
+    return false;
+}
+} // namespace Fesl

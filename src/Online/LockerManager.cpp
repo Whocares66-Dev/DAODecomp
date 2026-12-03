@@ -815,11 +815,11 @@ void LockerManager::Disconnect()
     }
     if (download2924 != 0)
     {
-        download2924->FUN_0041FE20();
+        download2924->Clear();
     }
     if (download2928 != 0)
     {
-        download2928->FUN_0041FE20();
+        download2928->Clear();
     }
     ECFileAccess::FileAccess *fa = transferFile;
     currentOperation = 0;

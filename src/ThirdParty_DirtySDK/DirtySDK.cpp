@@ -12,16 +12,16 @@ namespace DirtySDK
 
 int __cdecl FUN_008E5E6E(char *buffer, size_t count, const char *format, va_list args);
 
-extern int DAT_00ae6858[2][12];
+extern const int DAT_00ae6858[2][12];
 } // namespace DirtySDK
 
 namespace DirtySDK
 {
 int DirtyMemGroupQuery();
 
-extern const char *DAT_00BF1FE4[];
+const char *DAT_00BF1FE4[8] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", 0};
 
-extern const char *DAT_00BF2004[];
+const char *DAT_00BF2004[13] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", 0};
 
 // FUNCTION: 0x0044B820
 int ds_snzprintf(char *buffer, int count, const char *format, ...)
@@ -187,7 +187,7 @@ tm *ds_secstotime(tm *out, unsigned secs)
         year = next;
     }
     out->tm_year = year - 1900;
-    int *month = DAT_00ae6858[yearDays & 1];
+    const int *month = DAT_00ae6858[yearDays & 1];
     out->tm_yday = days;
     out->tm_mon = 0;
     int monthDays = *month;

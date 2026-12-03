@@ -13,7 +13,7 @@
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
-extern int DAT_00C30988;
+int DAT_00C30988;
 
 extern "C" void _ReadWriteBarrier();
 

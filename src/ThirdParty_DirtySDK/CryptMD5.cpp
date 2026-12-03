@@ -6,7 +6,7 @@
 namespace DirtySDK
 {
 
-extern const char *const DAT_00bf2078;
+const char *DAT_00bf2078 = "0123456789abcdef";
 
 // FUNCTION: 0x00450760
 static void CryptMD5ProcessBlock(CryptMD5 *ctx, const unsigned char *data)

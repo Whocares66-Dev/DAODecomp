@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/AchievementManagerImpl.h"
+#include "Fesl/TxnPacket.h"
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/FeslUnknown_004384C0.h"
 #include <intrin.h>
@@ -182,10 +183,10 @@ struct FeslDateTimeData
 };
 struct FeslChunkFlag
 {
-    Fesl::FeslUnknown_0041F960 *owner;
+    Fesl::TxnPacket *owner;
     int index;
     bool nextChunk;
-    FeslChunkFlag(Fesl::FeslUnknown_0041F960 *) throw();
+    FeslChunkFlag(Fesl::TxnPacket *) throw();
     bool FUN_004263A0(FeslDateTimeData *);
 };
 struct List
@@ -248,10 +249,6 @@ struct Service
     virtual void f00();
     virtual int Ready();
 };
-struct Errors
-{
-    int FUN_00437650(int);
-};
 typedef void(__thiscall *Callback)(void *, int);
 struct Callbacks
 {
@@ -274,7 +271,7 @@ struct Manager
     virtual void f30();
     virtual void f34();
     virtual void f38();
-    virtual Errors *GetErrors();
+    virtual Fesl::AchievementManagerImpl *GetErrors();
 };
 extern Manager *DAT_00C1D9E4;
 int FUN_0041E7B0(int, int, int);
@@ -289,12 +286,12 @@ struct FeslU08OnlineFeatures
     int padA4[15];
     FeslU08Entry *begin;
     FeslU08Entry *end;
-    void FUN_0043BBD0(Fesl::FeslUnknown_0041F960 *, int);
+    void FUN_0043BBD0(Fesl::TxnPacket *, int);
 };
 // Copies response achievements into the pending list and queues completion.
 // From src/ThirdParty_Fesl/0x0043BBD0_FUN_0043BBD0.cpp
 // FUNCTION: 0x0043BBD0
-void FeslU08OnlineFeatures::FUN_0043BBD0(Fesl::FeslUnknown_0041F960 *owner, int unused)
+void FeslU08OnlineFeatures::FUN_0043BBD0(Fesl::TxnPacket *owner, int unused)
 {
     if (!owner->HasError())
     {
@@ -339,13 +336,13 @@ void FeslU08OnlineFeatures::FUN_0043BBD0(Fesl::FeslUnknown_0041F960 *owner, int 
         }
         if (!service.Ready())
             FUN_0041E7B0(0x41434849, 0x45564e5a, 0);
-        Errors *errors = DAT_00C1D9E4->GetErrors();
+        Fesl::AchievementManagerImpl *errors = DAT_00C1D9E4->GetErrors();
         callbacks.FUN_00438090((Callback)FUN_00431FE0, errors->FUN_00437650(0));
     }
     else
     {
         int code = owner->GetStatus();
-        Errors *errors = DAT_00C1D9E4->GetErrors();
+        Fesl::AchievementManagerImpl *errors = DAT_00C1D9E4->GetErrors();
         callbacks.FUN_00438090((Callback)FUN_00431FE0, errors->FUN_00437650(code));
     }
 }

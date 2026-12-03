@@ -1,5 +1,6 @@
-// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_0041F960.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/ListenerList.h"
+#include "Fesl/AchievementManagerImpl.h"
 #include <intrin.h>
 #include "Stub.h"
 #include "Fesl/Allocator.h"
@@ -64,10 +65,6 @@ struct FeslIterator
 };
 namespace Fesl
 {
-struct Fesl43C3FeslDateTime
-{
-    Fesl43C3FeslDateTime();
-};
 } // namespace Fesl
 struct Node;
 struct Tree
@@ -90,10 +87,6 @@ struct Handler
     virtual void unused();
     virtual Fesl43C3Result *Get(const char *);
 };
-struct Fesl43C3Context
-{
-    int FUN_00437650(int);
-};
 struct Service
 {
     virtual void a0();
@@ -111,22 +104,18 @@ struct Service
     virtual void a12();
     virtual void a13();
     virtual void a14();
-    virtual Fesl43C3Context *Get();
+    virtual Fesl::AchievementManagerImpl *Get();
 };
 extern Service *DAT_00C1D9E4;
 int FUN_0041E7B0(int, int, int);
 
 typedef void(__thiscall *Callback)(void *, int, int, int);
-struct Fesl43C3ContextA
-{
-    void FUN_004380E0(Callback, int, int, int);
-};
 void FUN_00437BA0();
 struct Fesl43C3ContextB
 {
     char pad[0xa0];
-    Fesl43C3ContextA callbacks;
-    void FUN_0043C940(Fesl::FeslUnknown_0041F960 *, Handler *);
+    Fesl::ListenerList callbacks;
+    void FUN_0043C940(Stub *, Handler *);
 };
 struct LocalTree
 {
@@ -338,8 +327,8 @@ void Fesl43C3ContextB::FUN_0043C940(Fesl::FeslUnknown_0041F960 *input, Handler *
         while (iter.FUN_004263A0(&achievement))
             handler->Get((char *)achievement.name)->count = achievement.count;
         FUN_0041E7B0(0x41434849, 0x45564e52, 0);
-        unsigned code = input->GetStatus();
-        Fesl43C3Context *service = DAT_00C1D9E4->Get();
+        unsigned code = input->GetDword_0x20();
+        Fesl::AchievementManagerImpl *service = DAT_00C1D9E4->Get();
         status = service->FUN_00437650(code);
         callbacks.FUN_004380E0((Callback)FUN_00437BA0, (int)handler, status, (int)tree);
     }
@@ -348,13 +337,13 @@ void Fesl43C3ContextB::FUN_0043C940(Fesl::FeslUnknown_0041F960 *input, Handler *
         unsigned code = input->GetStatus();
         if (code == 0x4a4d)
         {
-            Fesl43C3Context *service = DAT_00C1D9E4->Get();
+            Fesl::AchievementManagerImpl *service = DAT_00C1D9E4->Get();
             status = service->FUN_00437650(-711);
         }
         else
         {
-            code = input->GetStatus();
-            Fesl43C3Context *service = DAT_00C1D9E4->Get();
+            code = input->GetDword_0x20();
+            Fesl::AchievementManagerImpl *service = DAT_00C1D9E4->Get();
             status = service->FUN_00437650(code);
         }
         callbacks.FUN_004380E0((Callback)FUN_00437BA0, (int)handler, status, (int)tree);

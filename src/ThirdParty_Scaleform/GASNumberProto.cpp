@@ -17,6 +17,15 @@ void GASNumberProto::NumberToString(const GASFnCall &fn)
     fn.Result->SetString(fn.Env->CreateString(pthis->ToString(str, radix)));
 }
 
+// Number.prototype.valueOf
+// FUNCTION: 0x009B2C90
+void GAS_NumberValueOf(const GASFnCall &fn)
+{
+    CHECK_THIS_PTR(fn, Number, "Number");
+    GASNumberObject *pthis = (GASNumberObject *)fn.ThisPtr;
+    fn.Result->SetNumber(pthis->GetValue().ToNumber(fn.Env));
+}
+
 // FUNCTION: 0x009B3840
 GASNumberProto::GASNumberProto(GASStringContext *psc, GASObject *prototype, const GASFunctionRef &constructor)
     : GASPrototype<GASNumberObject>(psc, prototype, constructor)
@@ -25,3 +34,6 @@ GASNumberProto::GASNumberProto(GASStringContext *psc, GASObject *prototype, cons
 }
 
 // FUNCTION: 0x009B35B0 GASPrototype<GASNumberObject,GASEnvironment>::DoesImplement
+
+const GASNameFunction DAT_00B50E84[] = {
+    {"toString", &GASNumberProto::NumberToString}, {"valueOf", &GAS_NumberValueOf}, {0, 0}};

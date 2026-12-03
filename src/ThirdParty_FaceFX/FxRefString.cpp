@@ -12,7 +12,7 @@ FxObject *FUN_00A0FFC0();
 
 FxClass *FUN_00A10030();
 
-extern FxClass *DAT_00C4BD68;
+FxClass *DAT_00C4BD68;
 
 // FUNCTION: 0x00A0FEA0
 FxRefString::FxRefString()

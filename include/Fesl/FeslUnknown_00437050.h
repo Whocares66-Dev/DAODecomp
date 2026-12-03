@@ -5,7 +5,7 @@
 
 namespace Fesl
 {
-class FeslUnknown_0041F960;
+class TxnPacket;
 
 // The award group's eight-slot abstract table 0x00AE1BA4 (folded empty destructor 0x0041E270).
 class FeslUnknown_00437050Interface
@@ -36,7 +36,7 @@ class FeslUnknown_00437050 : public FeslUnknown_00437050Interface
     virtual void vf14();                                     // 0x00437050
     virtual void vf18(AchievementService::DateRange *range); // 0x004397C0
     virtual void vf1C();                                     // 0x00437150
-    void FUN_00439160(FeslUnknown_0041F960 *response, int);  // 0x00439160
+    void FUN_00439160(TxnPacket *response, int);  // 0x00439160
     char name[32];
     FeslUnknown_0043AED0 awards;
 };

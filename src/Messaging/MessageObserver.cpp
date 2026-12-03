@@ -2,7 +2,7 @@
 
 Messages::ClassInfo Messages::MessageObserver::s_classInfo = {-1, 0};
 
-extern unsigned int DAT_00C1D1B4;
+unsigned int DAT_00C1D1B4;
 
 namespace Messages
 {

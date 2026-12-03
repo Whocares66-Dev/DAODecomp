@@ -41,7 +41,7 @@ Fesl::FeslUnknown_0042C430::FeslUnknown_0042C430()
 }
 
 // FUNCTION: 0x0042EFB0
-void Fesl::FeslUnknown_0042C430::FUN_0042EFB0(unsigned key, FeslUnknown_004311C0 *handler)
+void Fesl::FeslUnknown_0042C430::FUN_0042EFB0(unsigned key, StateHandler *handler)
 {
     FeslUnknown_0042A150::InsertValue value;
     value.key = key;

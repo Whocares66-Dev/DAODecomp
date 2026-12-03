@@ -191,3 +191,9 @@ GASFunctionRef GASColorCtorFunction::Register(GASGlobalContext *gc)
 
 // FUNCTION: 0x009BA8F0 GASPrototype<GASColorObject,GASEnvironment>::DoesImplement
 template bool GASPrototype<GASColorObject, GASEnvironment>::DoesImplement(GASEnvironment *, const GASObject *) const;
+
+const GASNameFunction DAT_00B520AC[] = {{"setTransform", &GASColorProto::setTransform},
+                                        {"getTransform", &GASColorProto::getTransform},
+                                        {"setRGB", &GASColorProto::setRGB},
+                                        {"getRGB", &GASColorProto::getRGB},
+                                        {0, 0}};

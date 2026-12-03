@@ -38,7 +38,7 @@ static __forceinline void DestroyClassArray(FxArray<FxClass *> *array)
     }
 }
 
-extern FxArray<FxClass *> *DAT_00C4BD60;
+FxArray<FxClass *> *DAT_00C4BD60;
 
 static __forceinline bool SameClassName(FxName &a, const FxName &b)
 {

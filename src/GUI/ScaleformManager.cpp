@@ -71,18 +71,18 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern CClientExoApp *g_clientExoApp;
 extern ECBase::ECString g_emptyString;
 
-extern int DAT_00C3139C;
-extern int DAT_00BF64F0;
+int DAT_00C3139C;
+int DAT_00BF64F0;
 extern Messages::ClassInfo DAT_00BF64EC;
-extern int DAT_00BF0440;
-extern int DAT_00C1D264;
-extern int DAT_00C31368;
-extern int DAT_00c31370;
-extern int DAT_00C31374;
-extern int DAT_00C31378;
-extern int DAT_00c31388;
-extern int DAT_00C3138C;
-extern int DAT_00C31390;
+int DAT_00BF0440 = -1;
+int DAT_00C1D264;
+int DAT_00C31368;
+int DAT_00c31370;
+int DAT_00C31374;
+int DAT_00C31378;
+int DAT_00c31388;
+int DAT_00C3138C;
+int DAT_00C31390;
 
 using Messages::ClassInfo;
 

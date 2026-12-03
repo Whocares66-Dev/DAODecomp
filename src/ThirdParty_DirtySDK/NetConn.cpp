@@ -30,15 +30,15 @@ NetConnIdleHook g_netConnIdleHooks[32];
 
 } // namespace DirtySDK
 
-extern unsigned char DAT_00c1dbb8[16];
+unsigned char DAT_00c1dbb8[16];
 
-extern char DAT_00c1dbd0[14];
+char DAT_00c1dbd0[14];
 
 namespace DirtySDK
 {
-extern unsigned DAT_00C1DBC8;
+unsigned DAT_00C1DBC8;
 
-extern unsigned char DAT_00C1DBCC;
+unsigned char DAT_00C1DBCC;
 
 // FUNCTION: 0x00444CC0
 int NetConnGetMacAddressNetbios(unsigned char *buffer)

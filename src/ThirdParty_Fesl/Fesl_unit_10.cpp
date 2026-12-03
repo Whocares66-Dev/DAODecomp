@@ -16,7 +16,7 @@ typedef TransactorImpl::Transactions::base_type TransactionVector;
 template <> TransactionVector::~vector();
 
 // ~TransactorImpl inlines the interface destructor, so its vftable and scalar deleting destructor come from here.
-// FUNCTION: 0x00423180 Fesl::FeslUnknown_00423180::`scalar deleting destructor'
+// FUNCTION: 0x00423180 Fesl::Transactor::`scalar deleting destructor'
 
 // Deletes the notifier, clears the list, and destroys the transaction array.
 // From src/ThirdParty_Fesl/0x0042EFF0_FUN_0042EFF0.cpp

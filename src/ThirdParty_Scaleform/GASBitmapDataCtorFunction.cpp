@@ -1,6 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GFxBitmapData.h"
 
+void FUN_009A5D40(const GASFnCall &fn);
+
 // FUNCTION: 0x009A5C90
 GASBitmapDataCtorFunction::GASBitmapDataCtorFunction(GASStringContext *context) : GASCFunctionObject(GlobalCtor)
 {
@@ -24,3 +26,5 @@ GASFunctionRef GASBitmapDataCtorFunction::Register(GASGlobalContext *gc)
     gc->FlashDisplayPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_BitmapData), GASValue(ctor));
     return ctor;
 }
+
+const GASNameFunction GASBitmapDataCtorFunction::StaticFunctionTable[] = {{"loadBitmap", &FUN_009A5D40}, {0, 0}};

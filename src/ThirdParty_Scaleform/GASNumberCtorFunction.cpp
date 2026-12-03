@@ -52,3 +52,10 @@ GASFunctionRef GASNumberCtorFunction::Register(GASGlobalContext *gc)
     gc->pGlobal->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Number), GASValue(ctor));
     return ctor;
 }
+
+const NumberConstant DAT_00B50E9C[] = {{"MAX_VALUE", &GASNumberUtil::MAX_VALUE},
+                                       {"MIN_VALUE", &GASNumberUtil::MIN_VALUE},
+                                       {"NaN", &GASNumberUtil::NaN},
+                                       {"NEGATIVE_INFINITY", &GASNumberUtil::NEGATIVE_INFINITY},
+                                       {"POSITIVE_INFINITY", &GASNumberUtil::POSITIVE_INFINITY},
+                                       {0, 0}};

@@ -1,22 +1,22 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <intrin.h>
 #include <string.h>
 #include "DirtySDK/NetConn.h"
 #include "ErrorQueue.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslUnknown_0041CB10.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 #include "Fesl/FeslUnknown_004235B0.h"
 #include "Fesl/FeslUnknown_004311F0.h"
-#include "Fesl/FeslUnknown_00431810.h"
-#include "Fesl/FeslUnknown_00431AA0.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_00431B50.h"
 #include "Fesl/FeslUnknown_00431EC0.h"
 #include "Fesl/FeslUnknown_00431F00.h"
 #include "Fesl/FeslUnknown_00431F70.h"
 #include "Fesl/FeslUnknown_00432150.h"
 #include "Fesl/FeslUnknown_00432A00.h"
-#include "Fesl/FeslUnknown_00435070.h"
+#include "Fesl/ConnectionSession.h"
 #include "Fesl/MemberCallback.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
@@ -28,7 +28,7 @@ typedef bool (ErrorQueue::*QueueCallback)(int code, Fesl::MemberCallback callbac
 // Starts an outbound transaction or reports an error.
 // From src/ThirdParty_Fesl/0x004305B0_FUN_004305B0.cpp
 // FUNCTION: 0x004305B0
-void TransactorImpl::FUN_004305B0(Fesl::FeslUnknown_0041F960 *request, const Fesl::MemberCallback &callback,
+void TransactorImpl::FUN_004305B0(Fesl::TxnPacket *request, const Fesl::MemberCallback &callback,
                                   void *context, unsigned timeout)
 {
     if (!callback.dispatch && !callback.storage.words[0])
@@ -48,7 +48,7 @@ void TransactorImpl::FUN_004305B0(Fesl::FeslUnknown_0041F960 *request, const Fes
         (errors.*queue)(-105, callback, context);
         return;
     }
-    Fesl::FeslUnknown_00422640 *transaction = FUN_0042FC80();
+    Fesl::PendingTransaction *transaction = FUN_0042FC80();
     FUN_004209F0(transaction, timeout);
     transaction->callback = callback;
     transaction->context = context;
@@ -64,12 +64,12 @@ void TransactorImpl::FUN_004305B0(Fesl::FeslUnknown_0041F960 *request, const Fes
 
 // From src/ThirdParty_Fesl/0x00430A30_FUN_00430A30.cpp
 // FUNCTION: 0x00430A30
-int TransactorImpl::FUN_00430A30(Fesl::FeslUnknown_0041F960 *request)
+int TransactorImpl::FUN_00430A30(Fesl::TxnPacket *request)
 {
     if (request->GetStatusValue())
         return -103;
     Fesl::FeslUnknown_004235B0 *a = unk33C0;
-    Fesl::FeslUnknown_0041F960 *r = request;
+    Fesl::TxnPacket *r = request;
     int id = r->GetUnk28();
     int actual = a->GetValue();
     if (id != actual)
@@ -77,8 +77,8 @@ int TransactorImpl::FUN_00430A30(Fesl::FeslUnknown_0041F960 *request)
     transactionTransport->vf04(request, request->GetUnk24());
     request->SetFlags(transactionTransport->vf18(request, 0, 0));
     _ReadWriteBarrier();
-    Fesl::FeslUnknown_0041F960 *saved = request;
-    (Fesl::FeslUnknown_0041F960 *volatile &)request = 0;
+    Fesl::TxnPacket *saved = request;
+    (Fesl::TxnPacket *volatile &)request = 0;
     Fesl::FeslUnknown_0041CB10 *logger = Fesl::FeslUnknown_0041CB10::GetInstance();
     if (!logger->vf24(reinterpret_cast<int>(saved),
                       reinterpret_cast<int>(transactionTransport->vf14(DAT_00C1D9E4, saved))))
@@ -107,7 +107,7 @@ bool Fesl::FeslUnknown_00431B50::vf0C(const char *code, int day, int month, int 
 // FUNCTION: 0x00431DF0
 void Fesl::FeslUnknown_00432A00::OnDeactivate(unsigned nextKey)
 {
-    FeslUnknown_00435070 *session = static_cast<FeslUnknown_00431AA0 *>(dispatcher)->session;
+    ConnectionSession *session = static_cast<ConnectionStateMachine *>(dispatcher)->session;
     if (session->termsOfService != 0)
     {
         Allocator::GetInstance()->vf08_Free(session->termsOfService, 0);
@@ -143,7 +143,7 @@ typedef unsigned(__cdecl *NetConnConnectCall)(int, int, int);
 // FUNCTION: 0x00431F70
 void Fesl::FeslUnknown_00431F70::OnActivate(int arg)
 {
-    if (static_cast<FeslUnknown_00431AA0 *>(dispatcher)->unk74 != 5)
+    if (static_cast<ConnectionStateMachine *>(dispatcher)->unk74 != 5)
         reinterpret_cast<NetConnConnectCall>(DirtySDK::NetConnConnect)(0, 0, 0);
     dispatcher->FUN_0042C430(5, 0);
 }

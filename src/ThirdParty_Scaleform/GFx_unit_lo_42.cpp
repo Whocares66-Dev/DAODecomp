@@ -71,7 +71,7 @@ struct GFxMovieRoot
 GFxMovieRoot *__fastcall FUN_00930D10(Owner *);
 void FUN_00930AF0(const char *, unsigned, RefPtr *);
 void __cdecl FUN_009333D0(Owner *, const char *, ...);
-extern const char *DAT_00C19D48[];
+extern const char *DAT_00C19D48[15];
 
 struct GASValue
 {

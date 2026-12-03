@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <string.h>
 #include "Fesl/FeslDate.h"
 #include "Fesl/FeslUnknown_0041F960.h"

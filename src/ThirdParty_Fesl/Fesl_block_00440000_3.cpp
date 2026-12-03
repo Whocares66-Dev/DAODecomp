@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <intrin.h>
 #include "Stub.h"
 #include <string.h>
@@ -265,37 +265,7 @@ struct Tail
 
 // Inserts a value into an ordered tree if it is absent.
 
-struct Fesl4403ObjA
-{
-    char pad0[0x34];
-    char unk34[0x80];
-    char padB4[4];
-    unsigned unkB8;
-    unsigned unkBC;
-    void Set(char *, unsigned, unsigned);
-};
 // Copies a string into the object and stores two values.
-
-struct Key
-{
-    int a, b;
-};
-struct Fesl4403Item
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void GetKey(Key *);
-};
-struct Fesl4403Node
-{
-    virtual void f0();
-    virtual Fesl4403Item *Get();
-    Fesl4403Node *next;
-};
 
 // Searches the linked items for a matching nonzero key.
 
@@ -331,25 +301,8 @@ typedef struct
 extern void *__fastcall FUN_00420DC0(int *, void *, unsigned);
 extern int DAT_00AE59C0;
 extern int DAT_00AE59B0;
-struct Node12
-{
-    int *vtable;
-    Node12 *next;
-    int unk8;
-};
-struct Node264
-{
-    int *vtable;
-    Node264 *next;
-    int unk8[64];
-};
 // Allocates a block of nodes and links them into a free list.
 
-struct FeslVtable
-{
-    void *slots[13];
-    void(__thiscall *invoke)(void *, int, int, int, int);
-};
 // Forwards three arguments to virtual slot 0x34 with a zero third argument.
 
 struct FeslValue

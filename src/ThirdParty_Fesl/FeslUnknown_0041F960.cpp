@@ -1,21 +1,20 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00428480.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/TxnPacket.h"
+#include "Fesl/RankingService.h"
 #include "Fesl/Allocator.h"
-#include "Fesl/Debug.h"
-#include "Fesl/FeslUnknown_00426A80.h"
-#include "Fesl/FeslUnknown_0041CBB0.h"
-#include "Fesl/TitleParameters.h"
+#include "Fesl/DebugImpl.h"
+#include "Fesl/AriesConnection.h"
+#include "Fesl/FrameworkParameters.h"
+#include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/TagField.h"
 #include "DirtySDK/Util.h"
 #include <intrin.h>
 #include <stdio.h>
 #include <string.h>
 
-extern unsigned char DAT_00ADFF52[];
 extern Fesl::Allocator *DAT_00C1D9E0;
 extern Fesl::Debug *DAT_00C1D9E8;
-extern Fesl::TitleParameters *DAT_00C1DA08;
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 static const unsigned char s_hexHi[] = "0000000000000000111111111111111122222222222222223333333333333333"
                                        "4444444444444444555555555555555566666666666666667777777777777777"
@@ -44,24 +43,24 @@ namespace Fesl
 
 static __forceinline unsigned GetFragmentationSize()
 {
-    TitleParameters *parameters = DAT_00C1DA08;
-    return static_cast<const FeslUnknown_0041CBB0 *>(parameters->GetFrameworkParameters())
+    TitleParametersImpl *parameters = DAT_00C1DA08;
+    return static_cast<const FrameworkParameters *>(parameters->GetFrameworkParameters())
         ->GetPacketFragmentationSize();
 }
 
-__forceinline bool FeslUnknown_0041F960::HasChunks() const
+__forceinline bool TxnPacket::HasChunks() const
 {
     return first != 0 && first != last;
 }
 
-__forceinline unsigned FeslUnknown_0041F960::GetSize() const
+__forceinline unsigned TxnPacket::GetSize() const
 {
     if (length == 0)
         return capacity;
     return length;
 }
 
-__forceinline bool FeslUnknown_0041F960::Chunk::RemoveFromChain(FeslUnknown_0041F960 *owner, unsigned char *key)
+__forceinline bool TxnPacket::Chunk::RemoveFromChain(TxnPacket *owner, unsigned char *key)
 {
     Chunk *node = this;
     do
@@ -78,7 +77,7 @@ __forceinline bool FeslUnknown_0041F960::Chunk::RemoveFromChain(FeslUnknown_0041
 }
 
 // FUNCTION: 0x0041F8D0
-FeslUnknown_0041F960 &FeslUnknown_0041F960::operator=(const FeslUnknown_0041F960 &other)
+TxnPacket &TxnPacket::operator=(const TxnPacket &other)
 {
     if (this != &other)
     {
@@ -113,7 +112,7 @@ FeslUnknown_0041F960 &FeslUnknown_0041F960::operator=(const FeslUnknown_0041F960
 }
 
 // FUNCTION: 0x0041F960
-void FeslUnknown_0041F960::FUN_0041F960()
+void TxnPacket::FUN_0041F960()
 {
     Chunk *p = first;
     if (p)
@@ -138,7 +137,7 @@ void FeslUnknown_0041F960::FUN_0041F960()
 }
 
 // FUNCTION: 0x0041F9C0
-unsigned FeslUnknown_0041F960::FUN_0041F9C0(unsigned offset, unsigned size)
+unsigned TxnPacket::FUN_0041F9C0(unsigned offset, unsigned size)
 {
     unsigned n;
     if (!offset)
@@ -157,7 +156,7 @@ unsigned FeslUnknown_0041F960::FUN_0041F9C0(unsigned offset, unsigned size)
 }
 
 // FUNCTION: 0x0041FA20
-void FeslUnknown_0041F960::FUN_0041FA20(size_t size)
+void TxnPacket::FUN_0041FA20(size_t size)
 {
     if (first)
     {
@@ -177,7 +176,7 @@ void FeslUnknown_0041F960::FUN_0041FA20(size_t size)
 }
 
 // FUNCTION: 0x0041FA90
-void FeslUnknown_0041F960::FUN_0041FA90(unsigned size)
+void TxnPacket::FUN_0041FA90(unsigned size)
 {
     if (!size)
         size = GetFragmentationSize();
@@ -198,7 +197,7 @@ void FeslUnknown_0041F960::FUN_0041FA90(unsigned size)
 }
 
 // FUNCTION: 0x0041FB30
-void FeslUnknown_0041F960::FUN_0041FB30()
+void TxnPacket::FUN_0041FB30()
 {
     Chunk *node = first;
     if (node && node != last)
@@ -224,7 +223,7 @@ void FeslUnknown_0041F960::FUN_0041FB30()
 }
 
 // FUNCTION: 0x0041FB90
-char *FeslUnknown_0041F960::FUN_0041FB90(char *destination, int unused)
+char *TxnPacket::FUN_0041FB90(char *destination, int unused)
 {
     Chunk *chunk = first;
     unsigned offset = 0;
@@ -239,7 +238,7 @@ char *FeslUnknown_0041F960::FUN_0041FB90(char *destination, int unused)
 }
 
 // FUNCTION: 0x0041FBE0
-char *FeslUnknown_0041F960::FUN_0041FBE0(char *destination, unsigned size)
+char *TxnPacket::FUN_0041FBE0(char *destination, unsigned size)
 {
     unsigned n = GetSize();
     if (!destination || size < n)
@@ -250,7 +249,7 @@ char *FeslUnknown_0041F960::FUN_0041FBE0(char *destination, unsigned size)
 }
 
 // FUNCTION: 0x0041FC40
-unsigned char *FeslUnknown_0041F960::FUN_0041FC40(const char *key)
+unsigned char *TxnPacket::Find(const char *key)
 {
     unsigned char *name = reinterpret_cast<unsigned char *>(const_cast<char *>(key));
     unsigned char *result = 0;
@@ -276,7 +275,7 @@ unsigned char *FeslUnknown_0041F960::FUN_0041FC40(const char *key)
 }
 
 // FUNCTION: 0x0041FC90
-unsigned char FeslUnknown_0041F960::FUN_0041FC90(unsigned char *key)
+unsigned char TxnPacket::Delete(unsigned char *key)
 {
     _ReadWriteBarrier();
     Chunk *node = first;
@@ -296,7 +295,7 @@ int FeslUnknown_0041F960::GetStatus() const
 }
 
 // FUNCTION: 0x0041FCF0
-void FeslUnknown_0041F960::FUN_0041FCF0(const void *source, unsigned size)
+void TxnPacket::FUN_0041FCF0(const void *source, unsigned size)
 {
     if (!first && chunkCount)
     {
@@ -326,12 +325,12 @@ void FeslUnknown_0041F960::FUN_0041FCF0(const void *source, unsigned size)
 }
 
 // FUNCTION: 0x0041FDE0
-bool FeslUnknown_0041F960::FUN_0041FDE0(const char *key, unsigned char *out, int size)
+bool TxnPacket::GetString(const char *key, unsigned char *out, int size)
 {
-    unsigned char *value = FUN_0041FC40(key);
+    unsigned char *value = Find(key);
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, out, size, DAT_00ADFF52);
+        DirtySDK::TagFieldGetString(value, out, size, (unsigned char *)"");
         return true;
     }
     *out = 0;
@@ -339,7 +338,7 @@ bool FeslUnknown_0041F960::FUN_0041FDE0(const char *key, unsigned char *out, int
 }
 
 // FUNCTION: 0x0041FE20
-void FeslUnknown_0041F960::FUN_0041FE20()
+void TxnPacket::Clear()
 {
     if (first)
     {
@@ -554,7 +553,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x004202F0
-bool FeslUnknown_0041F960::FUN_004202F0(const char *key, void *out, int size)
+bool TxnPacket::FUN_004202F0(const char *key, void *out, int size)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -565,10 +564,10 @@ bool FeslUnknown_0041F960::FUN_004202F0(const char *key, void *out, int size)
         DAT_00C1D9E8->Printf(0, "--- out of memory\n");
         return false;
     }
-    unsigned char *field = FUN_0041FC40(key);
+    unsigned char *field = Find(key);
     if (field)
     {
-        DirtySDK::TagFieldGetString(field, buf, n, DAT_00ADFF52);
+        DirtySDK::TagFieldGetString(field, buf, n, (unsigned char *)"");
         if (n & 1)
         {
             DirtySDK::Base64Decode(((size + 2) / 3) * 4, buf, out);
@@ -590,7 +589,7 @@ bool FeslUnknown_0041F960::FUN_004202F0(const char *key, void *out, int size)
 }
 
 // FUNCTION: 0x004208C0
-unsigned char FUN_004208C0(FeslAriesPacket *out, FeslUnknown_0041F960 *source)
+unsigned char FUN_004208C0(FeslAriesPacket *out, TxnPacket *source)
 {
     unsigned char allocated = 0;
     out->type = source->messageType;
@@ -619,7 +618,7 @@ unsigned char FUN_004208C0(FeslAriesPacket *out, FeslUnknown_0041F960 *source)
 }
 
 // FUNCTION: 0x004244D0
-int FeslUnknown_0041F960::FUN_004244D0(unsigned size, const char *key)
+int TxnPacket::Reserve(unsigned size, const char *key)
 {
     if (!chunkCount)
     {
@@ -630,13 +629,13 @@ int FeslUnknown_0041F960::FUN_004244D0(unsigned size, const char *key)
     }
     else
     {
-        FUN_0041FC90(reinterpret_cast<unsigned char *>(const_cast<char *>(key)));
+        Delete(reinterpret_cast<unsigned char *>(const_cast<char *>(key)));
     }
     return 0;
 }
 
 // FUNCTION: 0x00424580
-void FeslUnknown_0041F960::FUN_00424580(const char *key, int value)
+void TxnPacket::SetNumber(const char *key, int value)
 {
     if (!first && chunkCount)
     {
@@ -650,7 +649,7 @@ void FeslUnknown_0041F960::FUN_00424580(const char *key, int value)
         return;
     }
 
-    FUN_004244D0(4, key);
+    Reserve(4, key);
     int result = DirtySDK::TagFieldSetNumber(data, last->size, key, value);
     if (result < 0)
     {
@@ -662,21 +661,21 @@ void FeslUnknown_0041F960::FUN_00424580(const char *key, int value)
 }
 
 // FUNCTION: 0x00424630
-__int64 FeslUnknown_0041F960::FUN_00424630(const char *key, __int64 fallback)
+__int64 TxnPacket::GetNumber64(const char *key, __int64 fallback)
 {
     __int64 result = fallback;
     int storage[16];
-    unsigned char *value = FUN_0041FC40(key);
+    unsigned char *value = Find(key);
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(storage), 64, DAT_00ADFF52);
+        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(storage), 64, (unsigned char *)"");
         sscanf(reinterpret_cast<const char *>(storage), "%I64d", &result);
     }
     return result;
 }
 
 // FUNCTION: 0x00424690
-void FeslUnknown_0041F960::FUN_00424690(const char *key, const char *value)
+void TxnPacket::SetString(const char *key, const char *value)
 {
     if (!first && chunkCount)
     {
@@ -694,7 +693,7 @@ void FeslUnknown_0041F960::FUN_00424690(const char *key, const char *value)
     }
 
     unsigned size = value ? strlen(value) : strlen(key) + 32;
-    int offset = FUN_004244D0(size, key);
+    int offset = Reserve(size, key);
     int result = DirtySDK::TagFieldSetString(data, last->size, key, value ? value : "");
     if (result < 0)
     {
@@ -714,7 +713,7 @@ void FeslUnknown_0041F960::FUN_00424690(const char *key, const char *value)
 }
 
 // FUNCTION: 0x004247C0
-void FeslUnknown_0041F960::FUN_004247C0(const char *key, const unsigned char *bytes, int count)
+void TxnPacket::SetBinary(const char *key, const unsigned char *bytes, int count)
 {
     if (!first && chunkCount)
     {
@@ -729,7 +728,7 @@ void FeslUnknown_0041F960::FUN_004247C0(const char *key, const unsigned char *by
     }
 
     unsigned size = strlen(key) + count + 32;
-    int offset = FUN_004244D0(size, key);
+    int offset = Reserve(size, key);
     int result = DirtySDK::TagFieldSetBinary(data, capacity, key, bytes, count);
     if (result < 0)
     {
@@ -750,7 +749,7 @@ void FeslUnknown_0041F960::FUN_004247C0(const char *key, const unsigned char *by
 }
 
 // FUNCTION: 0x004248C0
-void FeslUnknown_0041F960::FUN_004248C0(const char *key, const char *value, int size)
+void TxnPacket::FUN_004248C0(const char *key, const char *value, int size)
 {
     if (!first && chunkCount)
     {
@@ -765,7 +764,7 @@ void FeslUnknown_0041F960::FUN_004248C0(const char *key, const char *value, int 
     }
 
     unsigned needed = strlen(key) + size + 32;
-    int offset = FUN_004244D0(needed, key);
+    int offset = Reserve(needed, key);
     int written = FUN_00420170(data, capacity, key, value, size);
     if (written < 0)
     {
@@ -786,7 +785,7 @@ void FeslUnknown_0041F960::FUN_004248C0(const char *key, const char *value, int 
 }
 
 // FUNCTION: 0x004249C0
-void FeslUnknown_0041F960::FUN_004249C0(const char *key, const unsigned char *value, unsigned size)
+void TxnPacket::FUN_004249C0(const char *key, const unsigned char *value, unsigned size)
 {
     unsigned encodedSize = ((size + 2) / 3) * 4;
     if (!DAT_00C1D9E0)
@@ -819,7 +818,7 @@ struct MaskTextBuffer
 
 // Formats a mask as a comma-separated list of bit indices.
 // FUNCTION: 0x004277E0
-void FUN_004277E0(Fesl::FeslUnknown_0041F960 *object, const char *name, unsigned mask)
+void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask)
 {
     MaskTextBuffer buffer = {0};
     char *p = reinterpret_cast<char *>(&buffer);
@@ -869,12 +868,12 @@ void FUN_004277E0(Fesl::FeslUnknown_0041F960 *object, const char *name, unsigned
             p += written;
         }
     }
-    object->FUN_00424690(name, reinterpret_cast<char *>(&buffer));
+    object->SetString(name, reinterpret_cast<char *>(&buffer));
 }
 
 // FUNCTION: 0x00428530
 // Writes indexed keys and their count to the Fesl object.
-void Fesl::FeslUnknown_00428480::FUN_00428530(FeslUnknown_0041F960 *object, const char **values, unsigned count)
+void Fesl::RankingService::FUN_00428530(TxnPacket *object, const char **values, unsigned count)
 {
     int keyStorage[8];
     char *key = (char *)keyStorage;
@@ -884,25 +883,25 @@ void Fesl::FeslUnknown_00428480::FUN_00428530(FeslUnknown_0041F960 *object, cons
         do
         {
             sprintf(key, DAT_00AE3BB0, i);
-            object->FUN_00424690(key, values[i]);
+            object->SetString(key, values[i]);
             ++i;
         } while (i < count);
     }
-    object->FUN_00424580(DAT_00AE3BB8, count);
+    object->SetNumber(DAT_00AE3BB8, count);
 }
 
 // FUNCTION: 0x00428640
-void Fesl::FeslUnknown_00428480::FUN_00428640(FeslUnknown_0041F960 *request, const char *key, int ownerType,
+void Fesl::RankingService::FUN_00428640(TxnPacket *request, const char *key, int ownerType,
                                               int minRank, int maxRank, unsigned periodId, int periodPast,
                                               int rankOrder)
 {
-    request->FUN_00424690("key", key);
-    request->FUN_00424580("ownerType", ownerType);
-    request->FUN_00424580("minRank", minRank);
-    request->FUN_00424580("maxRank", maxRank);
-    request->FUN_00424580("periodId", FUN_0041E160(periodId));
-    request->FUN_00424580("periodPast", periodPast);
-    request->FUN_00424580("rankOrder", rankOrder);
+    request->SetString("key", key);
+    request->SetNumber("ownerType", ownerType);
+    request->SetNumber("minRank", minRank);
+    request->SetNumber("maxRank", maxRank);
+    request->SetNumber("periodId", FUN_0041E160(periodId));
+    request->SetNumber("periodPast", periodPast);
+    request->SetNumber("rankOrder", rankOrder);
 }
 
 char DAT_00bf1482 = 10;

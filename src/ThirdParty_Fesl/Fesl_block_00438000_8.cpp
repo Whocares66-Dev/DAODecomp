@@ -1,5 +1,10 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include "Fesl/FeslUnknown_0041F960.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+class FeslTagOwner
+{
+  public:
+    bool IsDwordSet_0x20();
+    unsigned GetDword_0x20();
+};
 class FeslChunkFlag
 {
     int data[3];

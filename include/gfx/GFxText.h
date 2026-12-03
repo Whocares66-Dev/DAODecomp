@@ -417,6 +417,7 @@ class GASTextFieldProto : public GASPrototype<GASTextFieldObject>
 
     static void setTextFormat(const GASFnCall &fn);           // 0x00920B20
     static void replaceText(const GASFnCall &fn);             // 0x00920E70
+    static void updateImageSubstitution(const GASFnCall &fn); // 0x00928520
     static void getNewTextFormat(const GASFnCall &fn);        // 0x00920DA0
     static void replaceSel(const GASFnCall &fn);              // 0x009210B0
     static void appendText(const GASFnCall &fn);              // 0x00921280

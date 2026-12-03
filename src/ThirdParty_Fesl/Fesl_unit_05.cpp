@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/FeslDateTime.h"
 struct Owner;
 struct FeslBuf
@@ -9,8 +9,8 @@ struct FeslObject
 {
     int pad[6];
     int unk18;
-    void FUN_00424690(const char *, const char *);
-    void FUN_00424580(const char *, int);
+    void SetString(const char *, const char *);
+    void SetNumber(const char *, int);
     void FUN_0042CE70(FeslObject *, Owner *, unsigned);
     void FUN_00428530(FeslObject *, const char **, unsigned);
     void FUN_0042D2A0(FeslObject *, Owner *, unsigned, const char **, unsigned, unsigned);
@@ -26,9 +26,9 @@ void FeslObject::FUN_0042D2A0(FeslObject *msg, Owner *owners, unsigned count, co
     const char *txn = DAT_00BF1AD8;
     ((FeslBuf *)msg)->Reset();
     msg->unk18 = 0x72616e6b;
-    msg->FUN_00424690("TXN", txn);
+    msg->SetString("TXN", txn);
     FUN_0042CE70(msg, owners, count);
-    msg->FUN_00424580("periodId", FUN_0041E160(period));
+    msg->SetNumber("periodId", FUN_0041E160(period));
     FUN_00428530(msg, values, n);
 }
 

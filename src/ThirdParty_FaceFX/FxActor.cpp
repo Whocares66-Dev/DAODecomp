@@ -43,7 +43,7 @@ static __forceinline bool HasName(const FxAnimGroup &group, const FxName &name)
     return result;
 }
 
-extern FxClass *DAT_00C4BD44;
+FxClass *DAT_00C4BD44;
 extern FxClass *DAT_00C4BDA4;
 FxClass *FUN_00A12DC0();
 

@@ -1,5 +1,6 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/MemberCallback.h"
-#include "Fesl/FeslUnknown_00422640.h"
+#include "Fesl/PendingTransaction.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -9,16 +10,6 @@
 extern Fesl::Allocator *DAT_00C1D9E0;
 // Allocates and clears an array with a trailing sentinel.
 
-struct TagSource
-{
-    int FUN_0041FC40(char *buffer);
-};
-struct FeslContext
-{
-    TagSource *source;
-    int index;
-    unsigned char Read(char *out, int size);
-};
 namespace DirtySDK
 {
 void TagFieldGetString(int field, char *out, int size, const char *name);
@@ -26,21 +17,10 @@ void TagFieldGetString(int field, char *out, int size, const char *name);
 
 extern int sprintf(char *, const char *, ...);
 
-struct TagInput
-{
-    int FUN_0041FC40(char *key);
-};
-struct TagStore
-{
-    TagInput *data;
-    int index;
-    bool FUN_00421B20(char *out, int size);
-};
 namespace DirtySDK
 {
 void TagFieldGetString(int field, char *out, int size, const char *name);
 }
-extern const char DAT_00ADFF52[];
 extern const char DAT_00AE2AAC[];
 
 void __cdecl operator delete(void *) throw();
@@ -53,19 +33,6 @@ namespace DirtySDK
 {
 void TagFieldGetString(int, char *, int, const char *);
 }
-struct TagFieldOwner
-{
-    int pad[0x12];
-    int FUN_0041FC40(const char *);
-};
-struct FeslTagReader
-{
-    char pad0[8];
-    char suffix[0x20];
-    char prefix[0x20];
-    TagFieldOwner *owner;
-    bool FUN_00422500(const char *key, char *out, int size, bool raw);
-};
 
 // Looks up a tag by key (optionally prefixed/suffixed) and copies its string
 // value to out, or clears out.
@@ -81,21 +48,10 @@ __forceinline void Dispatch(Fesl::MemberCallback *callback, int value, int conte
 
 // Splits a slash-prefixed path into three fixed-size components.
 
-struct FeslObject
-{
-    int FUN_0041FC40(const char *name);
-};
 namespace DirtySDK
 {
 int TagFieldGetNumber(int value, int defaultValue);
 }
-struct StatIter
-{
-    FeslObject *field;
-    int value;
-    int unk8;
-    StatIter *FUN_004233C0(FeslObject *field);
-};
 
 struct Object48
 {
@@ -157,13 +113,6 @@ typedef struct
     void FUN_00423460(short, int);
 } FeslConnector;
 // Stores connection details and reports the connection result.
-
-// From src/ThirdParty_Fesl/0x00422640_FUN_00422640.cpp
-// FUNCTION: 0x00422640
-void Fesl::FeslUnknown_00422640::Invoke(FeslUnknown_0041F960 *response)
-{
-    Dispatch(&callback, reinterpret_cast<int>(response), reinterpret_cast<int>(context));
-}
 
 // From src/ThirdParty_Fesl/0x00423460_FUN_00423460.cpp
 // FUNCTION: 0x00423460

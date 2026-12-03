@@ -2,9 +2,9 @@
 #include "Fesl/FeslUnknown_0041E270.h"
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/FeslUnknown_004371B0.h"
-#include "Fesl/FeslUnknown_00437630.h"
+#include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/FeslUnknown_0043C330.h"
-#include "Fesl/FeslUnknown_00442710.h"
+#include "Fesl/UserManagerImpl.h"
 #include "ServiceHubImpl.h"
 #include <EASTL/list.h>
 #include <EASTL/sort.h>
@@ -145,7 +145,7 @@ namespace Fesl
 // Finds a granted award by name, refreshing the list when it is empty or lacks the award, and stamps it with the
 // active user while connected.
 // FUNCTION: 0x0043B620
-void *FeslUnknown_00437630::PrimarySlot2C(const char *name)
+void *AchievementManagerImpl::PrimarySlot2C(const char *name)
 {
     if (!name || !*name)
         return 0;
@@ -162,7 +162,7 @@ void *FeslUnknown_00437630::PrimarySlot2C(const char *name)
     }
     if (FUN_00436E80())
     {
-        FeslUnknown_00442710 *users = static_cast<FeslUnknown_00442710 *>(DAT_00C1D9E4->GetManager5());
+        UserManagerImpl *users = static_cast<UserManagerImpl *>(DAT_00C1D9E4->GetManager5());
         AchievementService::Owner owner(static_cast<FeslUnknown_0041E270 *>(users->FUN_004431A0())->GetUnk88());
         award->FUN_00436EC0(&owner);
     }

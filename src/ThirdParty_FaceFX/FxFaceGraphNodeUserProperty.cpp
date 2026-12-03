@@ -24,7 +24,7 @@ extern FxClass *DAT_00C4BDA4;
 FxClass *CreateFxNamedObjectClass();
 FxObject *FUN_00A13C70();
 
-extern FxClass *DAT_00C4BDAC;
+FxClass *DAT_00C4BDAC;
 FxClass *CreateFxFaceGraphNodeUserPropertyClass();
 
 template <> __forceinline FxArrayBase<FxString>::FxArrayBase(unsigned n)

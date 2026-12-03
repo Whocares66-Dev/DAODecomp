@@ -4,7 +4,7 @@
 namespace Fesl
 {
 
-class FeslUnknown_0041F960;
+class TxnPacket;
 struct MemberCallback;
 void __cdecl FUN_00431FA0(MemberCallback *, int, int); // 0x00431FA0
 
@@ -16,7 +16,7 @@ struct MemberCallback
     typedef void(__thiscall *Method)(void *, int, int);
     typedef void(__cdecl *PlainCallback)(int, int);
 
-    void FUN_004213E0(FeslUnknown_0041F960 *fields, int status); // 0x004213E0
+    void FUN_004213E0(TxnPacket *fields, int status); // 0x004213E0
 
     MemberCallback()
     {
@@ -65,13 +65,13 @@ struct MemberCallback
     }
 
     template <class Receiver, class Context>
-    __forceinline MemberCallback(Receiver *owner, void (Receiver::*callback)(FeslUnknown_0041F960 *, Context *))
+    __forceinline MemberCallback(Receiver *owner, void (Receiver::*callback)(TxnPacket *, Context *))
     {
         Init(FUN_00431FA0, owner, &callback, sizeof(callback));
     }
 
     template <class Receiver>
-    __forceinline MemberCallback(Receiver *owner, void (Receiver::*callback)(FeslUnknown_0041F960 *, int))
+    __forceinline MemberCallback(Receiver *owner, void (Receiver::*callback)(TxnPacket *, int))
     {
         Init(FUN_00431FA0, owner, &callback, sizeof(callback));
     }

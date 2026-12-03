@@ -422,3 +422,12 @@ void GASStyleSheetProto::setStyle(const GASFnCall &fn)
 }
 
 const char DAT_00B50920[] = "StyleSheet";
+
+const GASNameFunction DAT_00B508E0[] = {{"clear", &GASStyleSheetProto::clear},
+                                        {"getStyle", &GASStyleSheetProto::getStyle},
+                                        {"getStyleNames", &GASStyleSheetProto::getStyleNames},
+                                        {"load", &GASStyleSheetProto::load},
+                                        {"parseCSS", &GASStyleSheetProto::parseCSS},
+                                        {"setStyle", &GASStyleSheetProto::setStyle},
+                                        {"transform", &GASStyleSheetProto::transform},
+                                        {0, 0}};

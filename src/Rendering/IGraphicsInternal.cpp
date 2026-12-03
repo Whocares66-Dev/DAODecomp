@@ -46,7 +46,7 @@ void __cdecl FUN_00542970(bool value); // 0x00542970, the setter for the graphic
 unsigned char g_gameRenderingEnabled;
 extern ECBase::ECString g_emptyString;
 unsigned int g_streamingThreadId = 0xffffffff;
-Graphics::MaterialPass * g_lastAppliedMaterialPass;
+Graphics::MaterialPass *g_lastAppliedMaterialPass;
 double g_aspectRatioSixteenByNine = 1.7777778f;
 GUI::ScaleformManager *g_scaleformManager;
 extern bool g_multiProcessorMode;
@@ -1360,7 +1360,7 @@ Eclipse::IGraphicsInternal::~IGraphicsInternal()
 
 #include "GUI/GUISystem.h"
 
-extern unsigned char DAT_00C1EAD4;
+unsigned char DAT_00C1EAD4;
 unsigned char g_finalScenePass;
 
 // FUNCTION: 0x00528BB0

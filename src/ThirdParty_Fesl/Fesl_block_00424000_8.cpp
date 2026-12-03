@@ -1,9 +1,9 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <stdio.h>
 class TagFieldOwner
 {
   public:
-    const char *FUN_0041FC40(const char *);
+    const char *Find(const char *);
 };
 namespace DirtySDK
 {
@@ -145,7 +145,7 @@ bool FeslIterator::FUN_004263A0(Achievement *out)
     char *date = (char *)&datebuf;
     sprintf(key, "achievements.%d.ownerId", index);
     unsigned __int64 id = -1;
-    const char *field = owner->FUN_0041FC40(key);
+    const char *field = owner->Find(key);
     if (field)
     {
         DirtySDK::TagFieldGetString(field, value, 64, "");
@@ -157,17 +157,17 @@ bool FeslIterator::FUN_004263A0(Achievement *out)
     out->low = (unsigned)id;
     out->valid = 1;
     sprintf(key, "achievements.%d.count", index);
-    field = owner->FUN_0041FC40(key);
+    field = owner->Find(key);
     out->count = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
     sprintf(key, "achievements.%d.name", index);
-    field = owner->FUN_0041FC40(key);
+    field = owner->Find(key);
     if (field)
         DirtySDK::TagFieldGetString(field, out->name, 32, "");
     else
         out->name[0] = 0;
     date[0] = 0;
     sprintf(key, "achievements.%d.date", index);
-    field = owner->FUN_0041FC40(key);
+    field = owner->Find(key);
     if (field)
         DirtySDK::TagFieldGetString(field, date, 32, "");
     else

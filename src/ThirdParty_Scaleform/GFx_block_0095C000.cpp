@@ -4,7 +4,7 @@
 #include "ResourceHandle.h"
 
 typedef unsigned char Byte;
-extern unsigned char DAT_00B4CC8C[];
+extern const unsigned char DAT_00B4CC8C[16];
 
 struct GFxCharacter
 {

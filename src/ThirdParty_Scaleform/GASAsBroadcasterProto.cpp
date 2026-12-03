@@ -38,3 +38,8 @@ GASAsBroadcasterProto::GASAsBroadcasterProto(GASStringContext *sc, GASObject *pr
 {
     InitFunctionMembers(sc, DAT_00B4FF54, prototype);
 }
+
+const GASNameFunction DAT_00B4FF54[] = {{"addListener", &GASAsBroadcasterProto::AddListener},
+                                        {"broadcastMessage", &GASAsBroadcasterProto::BroadcastMessage},
+                                        {"removeListener", &GASAsBroadcasterProto::RemoveListener},
+                                        {0, 0}};

@@ -1,22 +1,22 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/LegacyCommand.h"
-#include "Fesl/FeslUnknown_00428B40.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_0041CBB0.h"
-#include "Fesl/TitleParameters.h"
+#include "Fesl/TheaterService.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/FrameworkParameters.h"
+#include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/TagField.h"
 
 extern const char *DAT_00BF1490;
 
 extern unsigned char DAT_00c1da04;
 extern int DAT_00bf13a8;
-extern char DAT_00adff52;
 
 extern Fesl::LegacyCommand DAT_00bf1b70[51];
 
 extern const char *DAT_00BF1494;
 extern const char *DAT_00BF1484;
 extern const char *PTR_s_localizedMessage_00bf1488;
-extern Fesl::TitleParameters *DAT_00C1DA08;
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 // FUNCTION: 0x0041E160
 int FUN_0041E160(unsigned value)
@@ -43,16 +43,16 @@ int FUN_0041E160(unsigned value)
 }
 
 // FUNCTION: 0x00420A30
-int __stdcall FUN_00420A30(Fesl::FeslUnknown_0041F960 *fields)
+int __stdcall FUN_00420A30(Fesl::TxnPacket *fields)
 {
-    const char *value = reinterpret_cast<const char *>(fields->FUN_0041FC40(DAT_00BF1490));
+    const char *value = reinterpret_cast<const char *>(fields->Find(DAT_00BF1490));
     if (value)
         return DirtySDK::TagFieldGetNumber(value, 0);
     return 0;
 }
 
 // FUNCTION: 0x00420A60
-int __stdcall FUN_00420A60(const Fesl::FeslUnknown_0041F960 *fields)
+int __stdcall FUN_00420A60(const Fesl::TxnPacket *fields)
 {
     return fields->GetFlags();
 }
@@ -67,16 +67,16 @@ int __stdcall FUN_00420A80(int, unsigned char enabled, int)
 }
 
 // FUNCTION: 0x00420A90
-int __stdcall FUN_00420A90(Fesl::FeslUnknown_0041F960 *fields)
+int __stdcall FUN_00420A90(Fesl::TxnPacket *fields)
 {
-    const char *value = reinterpret_cast<const char *>(fields->FUN_0041FC40(DAT_00BF1494));
+    const char *value = reinterpret_cast<const char *>(fields->Find(DAT_00BF1494));
     if (value)
         return DirtySDK::TagFieldGetNumber(value, 0);
     return 0;
 }
 
 // FUNCTION: 0x00420AC0
-unsigned __stdcall FUN_00420AC0(const Fesl::FeslUnknown_0041F960 *fields)
+unsigned __stdcall FUN_00420AC0(const Fesl::TxnPacket *fields)
 {
     unsigned value = fields->GetFlags();
     unsigned mask = (value & 0x40000000u) ? 0xffffffffu : 0u;
@@ -84,7 +84,7 @@ unsigned __stdcall FUN_00420AC0(const Fesl::FeslUnknown_0041F960 *fields)
 }
 
 // FUNCTION: 0x00420AE0
-int __stdcall FUN_00420AE0(const Fesl::FeslUnknown_0041F960 *fields, char enabled, int)
+int __stdcall FUN_00420AE0(const Fesl::TxnPacket *fields, char enabled, int)
 {
     int value = fields->GetFlags();
     if (value == 0 && enabled != 0)
@@ -93,18 +93,18 @@ int __stdcall FUN_00420AE0(const Fesl::FeslUnknown_0041F960 *fields, char enable
 }
 
 // FUNCTION: 0x00420B00
-unsigned __stdcall FUN_00420B00(const Fesl::FeslUnknown_0041F960 *fields)
+unsigned __stdcall FUN_00420B00(const Fesl::TxnPacket *fields)
 {
     return fields->GetFlags() >> 30 & 1;
 }
 
 // FUNCTION: 0x004238B0
-void Fesl::FeslUnknown_00428B40::FUN_004238B0()
+void Fesl::TheaterService::FUN_004238B0()
 {
     if (!DAT_00c1da04)
     {
         int v = DAT_00bf13a8;
-        const char *p = &DAT_00adff52;
+        const char *p = "";
         DAT_00bf1b70[0].context = v;
         DAT_00bf1b70[0].code = 0x434f4e4e;
         DAT_00bf1b70[0].name = p;
@@ -263,33 +263,33 @@ void Fesl::FeslUnknown_00428B40::FUN_004238B0()
 }
 
 // FUNCTION: 0x00425230
-void __stdcall FUN_00425230(Fesl::FeslUnknown_0041F960 *fields, int value)
+void __stdcall FUN_00425230(Fesl::TxnPacket *fields, int value)
 {
     fields->SetUnk24(value);
 }
 
 // FUNCTION: 0x00425240
-unsigned __stdcall FUN_00425240(const Fesl::FeslUnknown_0041F960 *fields)
+unsigned __stdcall FUN_00425240(const Fesl::TxnPacket *fields)
 {
     return fields->GetFlags() & 0x00ffffff;
 }
 
 // FUNCTION: 0x00425250
-int __stdcall FUN_00425250(Fesl::FeslUnknown_0041F960 *fields)
+int __stdcall FUN_00425250(Fesl::TxnPacket *fields)
 {
-    const char *value = reinterpret_cast<const char *>(fields->FUN_0041FC40(DAT_00BF1484));
+    const char *value = reinterpret_cast<const char *>(fields->Find(DAT_00BF1484));
     if (value)
         return DirtySDK::TagFieldGetNumber(value, 0);
     return 0;
 }
 
 // FUNCTION: 0x00425280
-bool __stdcall FUN_00425280(Fesl::FeslUnknown_0041F960 *fields, unsigned char *out, int size)
+bool __stdcall FUN_00425280(Fesl::TxnPacket *fields, unsigned char *out, int size)
 {
-    unsigned char *value = fields->FUN_0041FC40(PTR_s_localizedMessage_00bf1488);
+    unsigned char *value = fields->Find(PTR_s_localizedMessage_00bf1488);
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, out, size, reinterpret_cast<unsigned char *>(&DAT_00adff52));
+        DirtySDK::TagFieldGetString(value, out, size, reinterpret_cast<unsigned char *>(""));
         return true;
     }
     *out = 0;
@@ -297,7 +297,7 @@ bool __stdcall FUN_00425280(Fesl::FeslUnknown_0041F960 *fields, unsigned char *o
 }
 
 // FUNCTION: 0x00425420
-unsigned int __stdcall FUN_00425420(const Fesl::FeslUnknown_0041F960 *fields, char flagA, char flagB)
+unsigned int __stdcall FUN_00425420(const Fesl::TxnPacket *fields, char flagA, char flagB)
 {
     unsigned int v = (fields->GetUnk24() & 0xffffff) | 0x80000000;
     if (flagB != 0)
@@ -312,10 +312,10 @@ unsigned int __stdcall FUN_00425420(const Fesl::FeslUnknown_0041F960 *fields, ch
 }
 
 // FUNCTION: 0x00425490
-int __stdcall FUN_00425490(const Fesl::FeslUnknown_0041F960 *fields)
+int __stdcall FUN_00425490(const Fesl::TxnPacket *fields)
 {
-    const Fesl::FeslUnknown_0041CBB0 *parameters =
-        static_cast<const Fesl::FeslUnknown_0041CBB0 *>(DAT_00C1DA08->GetFrameworkParameters());
+    const Fesl::FrameworkParameters *parameters =
+        static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters());
     unsigned length = fields->GetLength();
     return parameters->GetPacketFragmentationSize() < length;
 }

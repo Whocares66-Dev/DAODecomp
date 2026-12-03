@@ -100,7 +100,145 @@ struct Table
 {
     Entry *FUN_00980310(const char *, unsigned, unsigned);
 };
-extern const char *DAT_00C1A930[139];
+const char *PTR_DAT_00C1A930[139] = {"",
+                                     "Object",
+                                     "Array",
+                                     "String",
+                                     "Number",
+                                     "Boolean",
+                                     "MovieClip",
+                                     "Function",
+                                     "Sound",
+                                     "Button",
+                                     "TextField",
+                                     "Color",
+                                     "Transform",
+                                     "Matrix",
+                                     "Point",
+                                     "Rectangle",
+                                     "ColorTransform",
+                                     "capabilities",
+                                     "Stage",
+                                     "AsBroadcaster",
+                                     "Date",
+                                     "Selection",
+                                     "IME",
+                                     "XML",
+                                     "XMLNode",
+                                     "Math",
+                                     "Key",
+                                     "Mouse",
+                                     "ExternalInterface",
+                                     "MovieClipLoader",
+                                     "BitmapData",
+                                     "LoadVars",
+                                     "TextFormat",
+                                     "StyleSheet",
+                                     "NetConnection",
+                                     "NetStream",
+                                     "Video",
+                                     "<unknown>",
+                                     "<bad type>",
+                                     "<undefined>",
+                                     ".",
+                                     "..",
+                                     "undefined",
+                                     "null",
+                                     "true",
+                                     "false",
+                                     "string",
+                                     "number",
+                                     "boolean",
+                                     "movieclip",
+                                     "object",
+                                     "function",
+                                     "this",
+                                     "super",
+                                     "_global",
+                                     "_root",
+                                     "_parent",
+                                     "_level0",
+                                     "_level0.",
+                                     "arguments",
+                                     "callee",
+                                     "caller",
+                                     "gfxExtensions",
+                                     "noInvisibleAdvance",
+                                     "NaN",
+                                     "Infinity",
+                                     "-Infinity",
+                                     "prototype",
+                                     "__proto__",
+                                     "constructor",
+                                     "__constructor__",
+                                     "_listeners",
+                                     "__resolve",
+                                     "[type Function]",
+                                     "[type Object]",
+                                     "[object Object]",
+                                     "toString",
+                                     "valueOf",
+                                     "onSetFocus",
+                                     "onKillFocus",
+                                     "INVALID",
+                                     "onPress",
+                                     "onRelease",
+                                     "onReleaseOutside",
+                                     "onRollOver",
+                                     "onRollOut",
+                                     "onDragOver",
+                                     "onDragOut",
+                                     "@keyPress@",
+                                     "@initialize@",
+                                     "onLoad",
+                                     "onUnload",
+                                     "onEnterFrame",
+                                     "onMouseDown",
+                                     "onMouseUp",
+                                     "onMouseMove",
+                                     "onMouseWheel",
+                                     "onKeyDown",
+                                     "onKeyUp",
+                                     "onData",
+                                     "onConstruct",
+                                     "onLoadStart",
+                                     "onLoadError",
+                                     "onLoadProgress",
+                                     "onLoadInit",
+                                     "onSockClose",
+                                     "onSockConnect",
+                                     "onSockData",
+                                     "onSockXML",
+                                     "onXMLLoad",
+                                     "onXMLData",
+                                     "width",
+                                     "height",
+                                     "useHandCursor",
+                                     "x",
+                                     "y",
+                                     "xMin",
+                                     "xMax",
+                                     "yMin",
+                                     "yMax",
+                                     "hitArea",
+                                     "setCursorType",
+                                     "LEFT",
+                                     "RIGHT",
+                                     "MIDDLE",
+                                     "ARROW",
+                                     "HAND",
+                                     "IBEAM",
+                                     "0",
+                                     "1",
+                                     "2",
+                                     "3",
+                                     "4",
+                                     "5",
+                                     "6",
+                                     "7",
+                                     "rendererString",
+                                     "rendererFloat",
+                                     "length"};
 // Replaces each string in the table with a reference-counted entry.
 
 struct RefCounted
@@ -122,7 +260,6 @@ __declspec(noinline) void __fastcall FUN_009B5D80(FUN_009B5D70 *value)
 }
 bool __fastcall FUN_009B6520(int param_1);
 extern int DAT_00AE32F0;
-extern char DAT_00ADFF52;
 struct GASArrayObject
 {
     char *vfunction2(int *param);
@@ -143,48 +280,19 @@ class FUN_009B6870_Class
 };
 // Copies the source array into this array after resizing it.
 
-// From src/ThirdParty_Scaleform/0x009B5450_FUN_009B5450.cpp
-// FUNCTION: 0x009B5450
-void FUN_009B5450(State *state)
-{
-    Array a;
-    FUN_0090F280((int **)&a);
-    for (int i = 0; i < state->count; ++i)
-    {
-        unsigned n = (unsigned)((Number *)state->FUN_00983430(i))->FUN_00983A20(state->context);
-        a.FUN_0090F450(n);
-    }
-    Inner *inner = state->context->inner;
-    Buffer *buffer = a.p;
-    unsigned count = buffer->size;
-    RefObj *obj = Build(inner, buffer, count);
-    ++obj->refs;
-    Value *v = state->value;
-    if (v->type >= 5)
-        v->FUN_00983360();
-    v->type = 5;
-    v->object = obj;
-    ++obj->refs;
-    if (--obj->refs == 0)
-        obj->FUN_009802B0();
-    Buffer *p = a.p;
-    if (InterlockedExchangeAdd(&p->refs, -1) - 1 == 0)
-        GMemory::Free(p);
-}
-
 // From src/ThirdParty_Scaleform/0x009B5C80_FUN_009B5C80.cpp
 // FUNCTION: 0x009B5C80
 void __fastcall FUN_009B5C80(Entry **entries)
 {
-    ptrdiff_t offset = (char *)entries - (char *)DAT_00C1A930;
+    ptrdiff_t offset = (char *)entries - (char *)PTR_DAT_00C1A930;
     Table *table = (Table *)(entries + 139);
     unsigned i = 0;
     do
     {
-        const char *s = *(const char **)((char *)DAT_00C1A930 + i);
+        const char *s = *(const char **)((char *)PTR_DAT_00C1A930 + i);
         Entry *e = table->FUN_00980310(s, strlen(s), 0x80000000);
         ++e->refs;
-        *(Entry **)((char *)DAT_00C1A930 + i + offset) = e;
+        *(Entry **)((char *)PTR_DAT_00C1A930 + i + offset) = e;
         ++e->refs;
         e->FUN_009808A0();
         if (--e->refs == 0)

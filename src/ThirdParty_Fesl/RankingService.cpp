@@ -1,0 +1,67 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include <string.h>
+#include "DirtySDK/TagField.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/RankingService.h"
+#include "Fesl/LegacyCommand.h"
+#include "ServiceHubImpl.h"
+
+extern Fesl::LegacyCommand *DAT_00BF1358[];
+extern const char *DAT_00BF1AE4;
+extern const char *DAT_00BF1B08;
+int FUN_0041E160(unsigned value);
+
+static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
+{
+    unsigned char *txn = fields->Find("TXN");
+    if (txn)
+    {
+        DirtySDK::TagFieldGetString(txn, reinterpret_cast<unsigned char *>(buffer), 32, (unsigned char *)"");
+        return true;
+    }
+    return false;
+}
+
+// Finds the stats command whose name matches the TXN tag.
+// FUNCTION: 0x00428480
+Fesl::LegacyCommand *Fesl::RankingService::vf04(TxnPacket *fields)
+{
+    int buffer[8];
+    if (!ReadTxn(fields, buffer))
+        return 0;
+
+    LegacyCommand **entry = DAT_00BF1358;
+    while (*entry)
+    {
+        if (strcmp((*entry)->name, reinterpret_cast<char *>(buffer)) == 0)
+            return *entry;
+        ++entry;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x004286D0
+void Fesl::RankingService::FUN_004286D0(TxnPacket *request, const char *key, int ownerType,
+                                              int minRank, int maxRank, unsigned periodId, int periodPast,
+                                              int rankOrder)
+{
+    const char *txn = DAT_00BF1AE4;
+    request->Clear();
+    request->SetMessageType(0x72616e6b);
+    request->SetString("TXN", txn);
+    FUN_00428640(request, key, ownerType, minRank, maxRank, periodId, periodPast, rankOrder);
+}
+
+// FUNCTION: 0x00428810
+void Fesl::RankingService::FUN_00428810(TxnPacket *request, const char *key, unsigned periodId)
+{
+    const char *txn = DAT_00BF1B08;
+    request->Clear();
+    request->SetMessageType(0x72616e6b);
+    request->SetString("TXN", txn);
+    request->SetString("key", key);
+    request->SetNumber("periodId", FUN_0041E160(periodId));
+}
+
+const char *DAT_00BF1AE4;
+const char *DAT_00BF1B08;

@@ -67,7 +67,7 @@ extern FxClass *DAT_00C4BDA0;
 FxClass *CreateFxObjectClass();
 FxObject *FUN_00A162A0();
 
-extern FxClass *DAT_00C4BDC4;
+FxClass *DAT_00C4BDC4;
 FxClass *CreateFxFaceGraphClass();
 
 // FUNCTION: 0x00A15690

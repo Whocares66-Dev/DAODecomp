@@ -108,3 +108,5 @@ GASFunctionRef GASExternalInterfaceCtorFunction::Register(GASGlobalContext *pgc)
 }
 
 // FUNCTION: 0x009CB460 GFxLogBase<GASFnCall>::LogScriptWarning
+
+const GASNameFunction DAT_00B54C48[] = {{0, 0}};

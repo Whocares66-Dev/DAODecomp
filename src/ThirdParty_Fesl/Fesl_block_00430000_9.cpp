@@ -1,4 +1,7 @@
-#include "Fesl/Debug.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/ListenerList.h"
+#include "Fesl/ServiceRegistrar.h"
+#include "Fesl/DebugImpl.h"
 struct FeslContext;
 struct FeslListener
 {
@@ -60,11 +63,6 @@ struct FeslHolder
 };
 
 typedef void(__thiscall *Callback)(void *);
-struct List
-{
-    int values[16];
-    void FUN_00433210(Callback);
-};
 void __fastcall FUN_0041E430(char *);
 void __fastcall FUN_00432060(void *);
 void __fastcall FUN_00437B60(void *);
@@ -72,24 +70,15 @@ namespace DirtySDK
 {
 int NetConnDisconnect();
 }
-struct FeslLoginContext
-{
-    void FUN_0041F620();
-};
 struct V1
 {
     void *slots[14];
-    FeslLoginContext *(__thiscall *get)(void *);
+    Fesl::ServiceRegistrar *(__thiscall *get)(void *);
 };
 struct V2
 {
     void *slots[39];
     void(__thiscall *f)(void *);
-};
-struct V3
-{
-    void *slot0;
-    void(__thiscall *f)(void *, int, void *);
 };
 struct Global1
 {
@@ -99,7 +88,7 @@ struct Global2
 {
     V2 *v;
     char pad[0x44];
-    List list;
+    Fesl::ListenerList list;
 };
 extern Global1 *DAT_00C1DA08;
 extern Global2 *DAT_00C1DA20;
@@ -108,8 +97,8 @@ struct FeslSession
     virtual void slot0();
     virtual void f(int, void *);
     char pad4[0x2c];
-    List list;
-    List *unk70;
+    Fesl::ListenerList list;
+    Fesl::ListenerList *unk70;
     int unk74;
     int unk78;
     int unk7c;
@@ -188,7 +177,7 @@ void __fastcall FUN_004335D0(FeslLoginState *self)
         {
             if (!self->unk14)
             {
-                List *p = self->data->unk70;
+                Fesl::ListenerList *p = self->data->unk70;
                 if (!p)
                     p = &self->data->list;
                 p->FUN_00433210((Callback)FUN_00437B60);

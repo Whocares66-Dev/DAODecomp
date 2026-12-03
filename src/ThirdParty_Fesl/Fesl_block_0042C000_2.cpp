@@ -1,53 +1,15 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_00428B40.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/TheaterService.h"
+#include "Fesl/TxnPacket.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
 #include <stdlib.h>
 
-struct FeslHandler
-{
-    virtual void unk0();
-    virtual void unk4(int);
-    virtual void unk8(unsigned);
-    int unk4data;
-    int unk8data;
-};
-struct FeslNode
-{
-    int unk0;
-    FeslHandler *unk4;
-};
-struct FeslMap
-{
-    int unk0;
-    FeslNode **unk4;
-    unsigned unk8;
-    void FUN_0042A1B0(FeslNode **, unsigned *);
-};
-struct FeslState
-{
-    int unk0;
-    FeslMap unk4;
-    char pad10[0x14];
-    FeslHandler *unk24;
-    int unk28;
-    void FUN_0042C430(unsigned, int);
-};
 // Switches the active handler and invokes its virtual callbacks.
 
-class FeslBuf
-{
-  public:
-    char pad[0x18];
-    int unk18;
-    void Reset();
-    void FUN_00424690(const char *, const char *);
-    void FUN_00424580(const char *, int);
-};
 extern char *DAT_00BF194C;
-void __fastcall FUN_00427C70(void *, void *, FeslBuf *, const char *, unsigned, unsigned, int, int);
+void __fastcall FUN_00427C70(void *, void *, Fesl::TxnPacket *, const char *, unsigned, unsigned, int, int);
 struct Team
 {
     char id[0x40];
@@ -55,11 +17,6 @@ struct Team
 };
 // Builds a team message and forwards its attributes.
 
-struct Message
-{
-    void FUN_00424580(const char *, unsigned);
-    void FUN_00424690(const char *, const char *);
-};
 struct FeslOwnerId
 {
     unsigned lo, hi, type, unkC;
@@ -68,8 +25,8 @@ struct FeslOwnerId
 
 struct FeslObject
 {
-    void FUN_00424690(const char *, const char *);
-    void FUN_00424580(const char *, int);
+    void SetString(const char *, const char *);
+    void SetNumber(const char *, int);
     void FUN_00428530(FeslObject *, const char **, unsigned);
     void FUN_0042CF20(FeslObject *, const void *, const char **, unsigned, unsigned, int);
 };
@@ -184,17 +141,6 @@ extern Manager *DAT_00C1D9E4;
 
 // Fills a Fesl TAGD-style message: UID (64-bit decimal) and TYPE ("G" or "P").
 
-struct FeslRequest
-{
-    int pad[8];
-    int unk20;
-    void FUN_00424690(const char *, const char *);
-};
-struct FeslVTable
-{
-    int pad[39];
-    void(__thiscall *unk9C)(void *, FeslRequest *, int, int, int, int, int, int, int, int);
-};
 // Forwards the request and sets its status and type.
 
 // Sets a tag and three named values on a Fesl object.
@@ -272,38 +218,38 @@ class FeslNodePool
 
 // From src/ThirdParty_Fesl/0x0042C580_FUN_0042C580.cpp
 // FUNCTION: 0x0042C580
-void __fastcall FUN_0042C580(void *self, void *, FeslBuf *buf, char *session, Team *team, unsigned *attributes)
+void __fastcall FUN_0042C580(void *self, void *, Fesl::TxnPacket *buf, char *session, Team *team, unsigned *attributes)
 {
     char *txn = DAT_00BF194C;
-    buf->Reset();
-    buf->unk18 = 0x6773756d;
-    buf->FUN_00424690("TXN", txn);
-    buf->FUN_00424690("sessionId", session);
-    buf->FUN_00424690("teamId", (char *)team);
-    buf->FUN_00424580("numPlayers", team->unk40);
-    buf->FUN_00424580("score", team->unk44);
-    buf->FUN_00424580("teamPosition", team->unk48);
+    buf->Clear();
+    buf->SetMessageType(0x6773756d);
+    buf->SetString("TXN", txn);
+    buf->SetString("sessionId", session);
+    buf->SetString("teamId", (char *)team);
+    buf->SetNumber("numPlayers", team->unk40);
+    buf->SetNumber("score", team->unk44);
+    buf->SetNumber("teamPosition", team->unk48);
     FUN_00427C70(self, (void *)attributes[1], buf, "attributes", attributes[1], attributes[0], 0, 0);
 }
 
 // From src/ThirdParty_Fesl/0x0042CE70_FUN_0042CE70.cpp
 // FUNCTION: 0x0042CE70
-void __stdcall FUN_0042CE70(Message *msg, FeslOwnerId *owners, unsigned count)
+void __stdcall FUN_0042CE70(Fesl::TxnPacket *msg, FeslOwnerId *owners, unsigned count)
 {
     struct
     {
         int data[8];
     } key, value;
-    msg->FUN_00424580("owners.[]", count);
+    msg->SetNumber("owners.[]", count);
     if (owners)
     {
         for (unsigned i = 0; i < count; ++i, ++owners)
         {
             sprintf((char *)&key, "owners.%d.ownerId", i);
             sprintf((char *)&value, "%I64d", *(__int64 *)&owners->lo);
-            msg->FUN_00424690((char *)&key, (char *)&value);
+            msg->SetString((char *)&key, (char *)&value);
             sprintf((char *)&key, "owners.%d.ownerType", i);
-            msg->FUN_00424580((char *)&key, owners->type);
+            msg->SetNumber((char *)&key, owners->type);
         }
     }
 }
@@ -318,11 +264,11 @@ void FeslObject::FUN_0042CF20(FeslObject *object, const void *ownerPtr, const ch
     if (owner)
     {
         sprintf((char *)buf, "%I64d", owner->unk0);
-        object->FUN_00424690("owner", (char *)buf);
-        object->FUN_00424580("ownerType", owner->unk8);
+        object->SetString("owner", (char *)buf);
+        object->SetNumber("ownerType", owner->unk8);
     }
-    object->FUN_00424580("periodId", FUN_0041E160(period));
-    object->FUN_00424580("periodPast", past);
+    object->SetNumber("periodId", FUN_0041E160(period));
+    object->SetNumber("periodPast", past);
     FUN_00428530(object, values, count);
 }
 
@@ -341,7 +287,7 @@ void __fastcall FUN_0042D3B0(void *self)
 
 // From src/ThirdParty_Fesl/0x0042DE80_FUN_0042DE80.cpp
 // FUNCTION: 0x0042DE80
-void Fesl::FeslUnknown_00428B40::FUN_0042DE80(FeslUnknown_0041F960 *fields, int, unsigned port, unsigned intPort,
+void Fesl::TheaterService::FUN_0042DE80(TxnPacket *fields, int, unsigned port, unsigned intPort,
                                               int type, void *attrs, __int64 *groups, unsigned count, int playerType,
                                               __int64 groupId)
 {
@@ -350,10 +296,10 @@ void Fesl::FeslUnknown_00428B40::FUN_0042DE80(FeslUnknown_0041F960 *fields, int,
     switch (type)
     {
     case 0:
-        fields->FUN_00424690("TYPE", "G");
+        fields->SetString("TYPE", "G");
         break;
     case 1:
-        fields->FUN_00424690("TYPE", "P");
+        fields->SetString("TYPE", "P");
         break;
     }
 }

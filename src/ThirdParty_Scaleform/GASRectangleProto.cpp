@@ -468,3 +468,21 @@ GASFunctionRef GASRectangleCtorFunction::Register(GASGlobalContext *gc)
     gc->FlashGeomPackage->SetMemberRaw(&sc, gc->GetBuiltin(GASBuiltin_Rectangle), GASValue(ctor));
     return ctor;
 }
+
+const GASNameFunction GASRectangleProto::FunctionTable[] = {
+    {"clone", &GASRectangleProto::Clone},
+    {"contains", &GASRectangleProto::Contains},
+    {"containsPoint", &GASRectangleProto::ContainsPoint},
+    {"containsRectangle", &GASRectangleProto::ContainsRectangle},
+    {"equals", &GASRectangleProto::Equals},
+    {"inflate", &GASRectangleProto::Inflate},
+    {"inflatePoint", &GASRectangleProto::InflatePoint},
+    {"intersection", &GASRectangleProto::Intersection},
+    {"intersects", &GASRectangleProto::Intersects},
+    {"isEmpty", &GASRectangleProto::IsEmpty},
+    {"offset", &GASRectangleProto::Offset},
+    {"offsetPoint", &GASRectangleProto::OffsetPoint},
+    {"setEmpty", &GASRectangleProto::SetEmpty},
+    {"toString", &GASRectangleProto::ToString},
+    {"union", &GASRectangleProto::Union},
+    {0, 0}};

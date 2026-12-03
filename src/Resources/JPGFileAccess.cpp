@@ -57,21 +57,21 @@ static __forceinline void NextInfo(const ECFileAccess::ImageTextInfo *info, Imag
     }
 }
 
-extern unsigned char DAT_00bf4a84;
+unsigned char DAT_00bf4a84;
 
-extern unsigned char DAT_00bf4a85;
+unsigned char DAT_00bf4a85;
 
-extern int DAT_00bf4a9a;
+int DAT_00bf4a9a;
 
-extern int DAT_00bf4aaa;
+int DAT_00bf4aaa;
 
-extern int DAT_00bf4ab8;
+int DAT_00bf4ab8;
 
-extern int DAT_00bf4abc;
+int DAT_00bf4abc;
 
 extern const unsigned char DAT_00AF0460;
 
-extern unsigned char DAT_00bf4ab2;
+unsigned char DAT_00bf4ab2 = 1;
 
 namespace ECResMan
 {
@@ -115,7 +115,7 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslDate.h"
 #include "Fesl/FeslUnknown_00431350.h"
-#include "Fesl/FeslUnknown_0041E4B0.h"
+#include "Fesl/TelemetryManagerImpl.h"
 #include "ServiceHubImpl.h"
 #include "ECFileAccess/Aliases.h"
 #include "ECResMan/ErfSource.h"
@@ -156,7 +156,7 @@ extern const int DAT_00AF0454;
 
 ServiceHubImpl *FUN_0041E250();
 
-#include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/ConnectionManagerImpl.h"
 
 void FUN_00427E20();
 
@@ -346,7 +346,7 @@ class FeslTosResponse
   public:
     char pad0[0xC];
     char *body;
-    unsigned char FUN_0041FDE0(const char *name, char *out, int size);
+    unsigned char GetString(const char *name, char *out, int size);
 };
 
 class FeslAwardObject
@@ -1110,11 +1110,11 @@ class FeslStatIter
     int unk8;
 };
 
-#include "Fesl/FeslUnknown_0041F450.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/ServiceRegistrar.h"
+#include "Fesl/TxnPacket.h"
 #include "Fesl/FeslUnknown_00432220.h"
-#include "Fesl/FrameworkParameters.h"
-#include "Fesl/FeslUnknown_00437600.h"
+#include "Fesl/FrameworkParametersImpl.h"
+#include "Fesl/AchievementManager.h"
 #include "Fesl/FeslUnknown_00431180.h"
 #include "Fesl/LegacyCommand.h"
 #include "TransactorImpl.h"
@@ -1122,8 +1122,8 @@ class FeslStatIter
 #include "SmartData/TokenManager.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "IniFile.h"
-#include "Fesl/Debug.h"
-#include "Fesl/TitleParameters.h"
+#include "Fesl/DebugImpl.h"
+#include "Fesl/TitleParametersImpl.h"
 
 using ECBase::ECString;
 
@@ -1135,22 +1135,22 @@ void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
 
 void FUN_0042C2D0();
 
-Fesl::TitleParameters *FUN_0042ECA0(const char *, const char *, const char *, int, long);
+Fesl::TitleParametersImpl *FUN_0042ECA0(const char *, const char *, const char *, int, long);
 
 extern ECString g_emptyString;
 
 extern Fesl::LegacyCommand DAT_00BF19E4;
 
-int FUN_004310B0(Fesl::TitleParameters *);
+int FUN_004310B0(Fesl::TitleParametersImpl *);
 
-static __forceinline Fesl::FeslUnknown_0041F450 *Registrar(Fesl::TitleParameters *title)
+static __forceinline Fesl::ServiceRegistrar *Registrar(Fesl::TitleParametersImpl *title)
 {
-    return static_cast<Fesl::FeslUnknown_0041F450 *>(title->GetSubobject1D8());
+    return static_cast<Fesl::ServiceRegistrar *>(title->GetSubobject1D8());
 }
 
-static __forceinline Fesl::FrameworkParameters *Framework(Fesl::TitleParameters *title)
+static __forceinline Fesl::FrameworkParametersImpl *Framework(Fesl::TitleParametersImpl *title)
 {
-    return static_cast<Fesl::FrameworkParameters *>(title->GetFrameworkParameters());
+    return static_cast<Fesl::FrameworkParametersImpl *>(title->GetFrameworkParameters());
 }
 
 static __forceinline Fesl::FeslUnknown_00431180 *SummaryService()

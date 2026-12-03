@@ -1,21 +1,25 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "TransactorImpl.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 #include "Fesl/Allocator.h"
-#include "Fesl/Debug.h"
-#include "Fesl/TitleParameters.h"
-#include "Fesl/FeslUnknown_0041CBB0.h"
+#include "Fesl/DebugImpl.h"
+#include "Fesl/TitleParametersImpl.h"
+#include "Fesl/FrameworkParameters.h"
 #include "DirtySDK/Util.h"
 #include <string.h>
 #include <stdio.h>
 
-using Fesl::FeslUnknown_0041F960;
+using Fesl::TxnPacket;
 extern Fesl::Allocator *DAT_00C1D9E0;
 extern Fesl::Debug *DAT_00C1D9E8;
-extern Fesl::TitleParameters *DAT_00C1DA08;
-int FUN_0042F420(FeslUnknown_0041F960 *packet, const char *direction, Fesl::FeslUnknown_00426A80 *transport);
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;
+int FUN_0042F420(TxnPacket *packet, const char *direction, Fesl::AriesConnection *transport);
 
-__forceinline Fesl::FeslUnknown_0041F960::FeslUnknown_0041F960()
+__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
+{
+}
+
+__forceinline Fesl::TxnPacket::TxnPacket()
 {
     data = 0;
     length = 0;
@@ -32,12 +36,12 @@ __forceinline Fesl::FeslUnknown_0041F960::FeslUnknown_0041F960()
     ownsChunks = false;
 }
 
-__forceinline Fesl::FeslUnknown_0041F960::~FeslUnknown_0041F960()
+__forceinline Fesl::TxnPacket::~TxnPacket()
 {
     FUN_0041F960();
 }
 
-__forceinline bool Fesl::FeslUnknown_0041F960::HasChunks() const
+__forceinline bool Fesl::TxnPacket::HasChunks() const
 {
     return first != 0 && first != last;
 }
@@ -59,7 +63,7 @@ __forceinline void *Fesl::IntrusiveList::Append(unsigned bytes)
 
 // Splits a base64 payload into queued packets of the configured fragment size.
 // FUNCTION: 0x00429C00
-int TransactorImpl::FUN_00429C00(FeslUnknown_0041F960 *input)
+int TransactorImpl::FUN_00429C00(TxnPacket *input)
 {
     unsigned length = input->GetLength();
     unsigned encoded = ((length + 2) / 3) * 4;
@@ -73,9 +77,9 @@ int TransactorImpl::FUN_00429C00(FeslUnknown_0041F960 *input)
     }
     else
         DirtySDK::Base64Encode(length, reinterpret_cast<const unsigned char *>(input->GetData()), buf);
-    FeslUnknown_0041F960 fragment(*input);
+    TxnPacket fragment(*input);
     fragment.SetFlags(transactionTransport->vf18(&fragment, 1, 1));
-    unsigned size = static_cast<const Fesl::FeslUnknown_0041CBB0 *>(DAT_00C1DA08->GetFrameworkParameters())
+    unsigned size = static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters())
                         ->GetPacketFragmentationSize();
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -92,10 +96,10 @@ int TransactorImpl::FUN_00429C00(FeslUnknown_0041F960 *input)
         char saved = part[n];
         part[n] = 0;
         *text = 0;
-        fragment.FUN_00424580("size", encoded);
-        fragment.FUN_00424690("data", part);
+        fragment.SetNumber("size", encoded);
+        fragment.SetString("data", part);
         unsigned len = strlen(fragment.GetData()) + 1;
-        FeslUnknown_0041F960 *queued = static_cast<FeslUnknown_0041F960 *>(list.Append(len + sizeof(fragment)));
+        TxnPacket *queued = static_cast<TxnPacket *>(list.Append(len + sizeof(fragment)));
         *queued = fragment;
         char *data = reinterpret_cast<char *>(queued + 1);
         queued->AttachBuffer(data);
@@ -117,20 +121,20 @@ static __forceinline bool Valid(const FeslCallback &cb)
     return cb.prefix.dispatchThunk || cb.prefix.callbackFunction;
 }
 
-static __forceinline void Dispatch(FeslCallback cb, FeslUnknown_0041F960 *data, const void *bytes, unsigned size)
+static __forceinline void Dispatch(FeslCallback cb, TxnPacket *data, const void *bytes, unsigned size)
 {
-    typedef void(__cdecl * Member)(FeslCallback *, FeslUnknown_0041F960 *, const void *, unsigned);
-    typedef void(__cdecl * Plain)(FeslUnknown_0041F960 *, const void *, unsigned);
+    typedef void(__cdecl * Member)(FeslCallback *, TxnPacket *, const void *, unsigned);
+    typedef void(__cdecl * Plain)(TxnPacket *, const void *, unsigned);
     if (cb.prefix.dispatchThunk)
         reinterpret_cast<Member>(cb.prefix.dispatchThunk)(&cb, data, bytes, size);
     else if (cb.prefix.callbackFunction)
         reinterpret_cast<Plain>(cb.prefix.callbackFunction)(data, bytes, size);
 }
 
-static __forceinline void Dispatch(FeslCallback cb, FeslUnknown_0041F960 *data, int arg)
+static __forceinline void Dispatch(FeslCallback cb, TxnPacket *data, int arg)
 {
-    typedef void(__cdecl * Member)(FeslCallback *, FeslUnknown_0041F960 *, int);
-    typedef void(__cdecl * Plain)(FeslUnknown_0041F960 *, int);
+    typedef void(__cdecl * Member)(FeslCallback *, TxnPacket *, int);
+    typedef void(__cdecl * Plain)(TxnPacket *, int);
     if (cb.prefix.dispatchThunk)
         reinterpret_cast<Member>(cb.prefix.dispatchThunk)(&cb, data, arg);
     else if (cb.prefix.callbackFunction)
@@ -159,7 +163,7 @@ void TransactorImpl::Idle(int now)
     rec.size = 0;
     while (errors.FUN_00420E70(&rec))
     {
-        FeslUnknown_0041F960 data;
+        TxnPacket data;
         data.SetStatus(rec.code);
         if (Valid(rec.callback))
             Dispatch(rec.callback, &data, rec.payload, rec.size);
@@ -174,7 +178,7 @@ void TransactorImpl::Idle(int now)
     Fesl::IntrusiveList &queue = list;
     if (list.Size())
     {
-        FeslUnknown_0041F960 *packet = static_cast<FeslUnknown_0041F960 *>(queue.Front());
+        TxnPacket *packet = static_cast<TxnPacket *>(queue.Front());
         if (!FUN_0042F420(packet, "->Q", transport))
         {
             queue.PopFront();

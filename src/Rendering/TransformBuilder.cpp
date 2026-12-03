@@ -73,7 +73,7 @@ template <> inline ECBase::ECDynArray<GraphicsStructures::StreamDataXMLBuilder *
 
 extern "C" int __cdecl _wcsicmp(const wchar_t *, const wchar_t *);
 
-extern GraphicsStructures::StreamDataXMLBuilder *DAT_00c32358;
+GraphicsStructures::StreamDataXMLBuilder *DAT_00c32358;
 
 extern ECBase::ECString g_morphNameAttribute;
 

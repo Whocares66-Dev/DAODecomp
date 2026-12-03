@@ -3,12 +3,12 @@
 
 // The active allocator, debug allocator and block allocator, with the
 // defaults used when none is installed.
-extern GAllocator *DAT_00BF0DDC;
-extern GDebugAllocator *DAT_00BF0DE0;
-extern GAllocator *DAT_00BF0DE4;
 extern GDebugAllocator DAT_00BF0DE8;
 extern GStandardBlockAllocator DAT_00C1D3E8;
 extern GStandardAllocator DAT_00C1D430;
+GAllocator *DAT_00BF0DDC = &DAT_00C1D430;
+GDebugAllocator *DAT_00BF0DE0 = &DAT_00BF0DE8;
+GAllocator *DAT_00BF0DE4 = &DAT_00C1D3E8;
 
 // Installs the allocator; a null allocator restores the default one.
 // FUNCTION: 0x004191A0

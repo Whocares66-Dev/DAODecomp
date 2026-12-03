@@ -1,0 +1,38 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/ExceptionListReader.h"
+#include "Fesl/TxnPacket.h"
+#include "DirtySDK/TagField.h"
+#include <stdio.h>
+
+namespace Fesl
+{
+static __forceinline bool ReadExceptionName(TxnPacket *owner, const char *key, char *name, int size)
+{
+    unsigned char *value = owner->Find(key);
+    if (value)
+    {
+        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(name), size, (unsigned char *)"");
+        return true;
+    }
+    name[0] = 0;
+    return false;
+}
+
+// FUNCTION: 0x004223B0
+bool ExceptionListReader::FUN_004223B0(char *name, int size, int *error)
+{
+    int storage[16];
+    char *key = reinterpret_cast<char *>(storage);
+    sprintf(key, "exceptions.%d.name", index);
+    if (ReadExceptionName(owner, key, name, size))
+    {
+        sprintf(key, "exceptions.%d.errorCode", index);
+        const char *code = reinterpret_cast<const char *>(owner->Find(key));
+        *error = code ? DirtySDK::TagFieldGetNumber(code, -1) : -1;
+        ++index;
+        return true;
+    }
+    index = 0;
+    return false;
+}
+} // namespace Fesl

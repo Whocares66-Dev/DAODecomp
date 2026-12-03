@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 struct Fesl4389Node
 {
     Fesl4389Node *next;

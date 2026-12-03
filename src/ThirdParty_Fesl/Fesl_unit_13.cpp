@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 struct FeslNode
 {
     void FUN_00433210(void (*)());

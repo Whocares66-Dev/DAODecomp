@@ -11,7 +11,7 @@ namespace Face
 
 extern const double DAT_00B57368;
 
-extern FxClass *DAT_00C4BD54;
+FxClass *DAT_00C4BD54;
 extern FxClass *DAT_00C4BDA4;
 FxClass *FUN_00A12DC0();
 

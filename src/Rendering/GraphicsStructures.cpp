@@ -42,8 +42,10 @@ inline void *operator new(size_t, Math::VectorUA4f *destination) throw()
     return destination;
 }
 
-extern float DAT_00BF8468[24];
-extern unsigned short DAT_00BF84C8[36];
+float DAT_00BF8468[24] = {0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+                          1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f};
+unsigned short DAT_00BF84C8[36] = {0, 2, 5, 0, 5, 3, 1, 7, 4, 1, 6, 7, 0, 6, 1, 0, 3, 6,
+                                   2, 4, 7, 2, 7, 5, 0, 1, 4, 0, 4, 2, 3, 7, 6, 3, 5, 7};
 
 extern Math::VectorUA4f g_primitiveColor;
 
@@ -56,7 +58,7 @@ Graphics::RenderStream *g_primitiveSphereVertexBuffer;
 Graphics::RenderStream *g_primitiveBoxVertexBuffer;
 Graphics::RenderStream *g_primitiveSphereIndexBuffer;
 Graphics::RenderStream *g_primitiveBoxIndexBuffer;
-extern int DAT_00c31aa8;
+int DAT_00c31aa8;
 
 bool g_primitiveMaterialText;
 float g_primitiveAlpha;

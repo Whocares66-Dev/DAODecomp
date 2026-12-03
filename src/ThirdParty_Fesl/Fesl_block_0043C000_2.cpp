@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/ListenerList.h"
+#include "Fesl/AchievementManagerImpl.h"
 #include <string.h>
 #include <intrin.h>
 
@@ -105,7 +107,6 @@ struct Service
     virtual void unk8();
     virtual void build(Fesl43C2Type *, int, int, int, int, int);
 };
-struct Errors;
 struct Manager
 {
     virtual void v00();
@@ -123,7 +124,7 @@ struct Manager
     virtual void v30();
     virtual void v34();
     virtual void v38();
-    virtual Errors *errors();
+    virtual Fesl::AchievementManagerImpl *errors();
     virtual void v40();
     virtual void v44();
     virtual void v48();
@@ -143,21 +144,13 @@ struct Fesl43C2State
 extern Fesl43C2State *FUN_0041E260();
 extern Manager *DAT_00C1D9E4;
 typedef void(__thiscall *Callback)(void *, int);
-struct Errors
-{
-    int FUN_00437650(int);
-};
-struct Callbacks
-{
-    void FUN_00438090(Callback, int);
-};
 extern void FUN_00431FE0();
 struct Fesl43C2OnlineFeatures
 {
     char pad0[0x84];
     List list;
     char pad8c[0x14];
-    Callbacks callbacks;
+    Fesl::ListenerList callbacks;
     void FUN_0043BBD0(void *, int);
     void FUN_0043C840(int, int, int, int);
 };
@@ -370,7 +363,7 @@ void Fesl43C2OnlineFeatures::FUN_0043C840(int a, int b, int c, int d)
     }
     if (!ready)
     {
-        Errors *errors = DAT_00C1D9E4->errors();
+        Fesl::AchievementManagerImpl *errors = DAT_00C1D9E4->errors();
         int e = errors->FUN_00437650(-0x2c3);
         callbacks.FUN_00438090((Callback)FUN_00431FE0, e);
         return;

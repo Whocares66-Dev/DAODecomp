@@ -30,6 +30,7 @@ struct GASValue
     void FUN_00983360();
     void FUN_00984200(Object *);
 };
+class GASFnCall;
 struct State
 {
     char pad0[4];
@@ -53,8 +54,9 @@ Object *FUN_009A5920(void *, RefObj **);
 // Initializes a value and processes the first available entry.
 // From src/ThirdParty_Scaleform/0x009A5D40_FUN_009A5D40.cpp
 // FUNCTION: 0x009A5D40
-void FUN_009A5D40(State *state)
+void FUN_009A5D40(const GASFnCall &fn)
 {
+    State *state = (State *)&fn;
     GASValue *value = state->value;
     value->FUN_00983360();
     value->unk0 = 1;

@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/Allocator.h"
-#include "Fesl/TitleParameters.h"
-#include "Fesl/Debug.h"
+#include "Fesl/TitleParametersImpl.h"
+#include "Fesl/DebugImpl.h"
 #include "ServiceHubImpl.h"
 #include <new>
 #include <stdio.h>
@@ -10,8 +10,7 @@
 void *__cdecl FUN_0041CDD0(unsigned, const char *, int);
 void __cdecl FUN_0041CDE0(void *, int);
 extern Fesl::Allocator *DAT_00C1D9E0;
-extern Fesl::TitleParameters *DAT_00C1DA08;
-extern const char DAT_00ADFF52;
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 extern Fesl::Debug *DAT_00C1D9E8;
 extern bool DAT_00C1D9FC, DAT_00C1D9FD;
@@ -22,7 +21,7 @@ void *Fesl::Allocator::vf07_Allocate(unsigned size, int flags)
 {
     if (!pAllocFn)
         return 0;
-    return pAllocFn(size, &DAT_00ADFF52, flags);
+    return pAllocFn(size, "", flags);
 }
 
 // FUNCTION: 0x0041CDB0

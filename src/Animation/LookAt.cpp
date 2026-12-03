@@ -21,76 +21,75 @@ template __declspec(noinline) unsigned int &std::list<unsigned int>::front();
 #include "CRules.h"
 #include "PartLookAtController.h"
 
-extern float DAT_00c390a0;
+float DAT_00c390a0;
 
-extern float DAT_00c390a4;
+float DAT_00c390a4;
 
-extern float DAT_00c390a8;
+float DAT_00c390a8;
 
-extern float DAT_00c390ac;
+float DAT_00c390ac;
 
-extern float DAT_00c390b0;
+float DAT_00c390b0;
 
-extern float DAT_00c390b4;
+float DAT_00c390b4;
 
-extern float DAT_00c390b8;
+float DAT_00c390b8;
 
-extern float DAT_00c390bc;
+float DAT_00c390bc;
 
-extern float DAT_00c390c0;
+float DAT_00c390c0;
 
-extern float DAT_00c390c4;
+float DAT_00c390c4;
 
-extern float DAT_00c390c8;
+float DAT_00c390c8;
 
-extern float DAT_00c390cc;
+float DAT_00c390cc;
 
-extern float DAT_00c390d0;
+float DAT_00c390d0;
 
-extern float DAT_00c390d4;
+float DAT_00c390d4;
 
-extern float DAT_00c390d8;
+float DAT_00c390d8;
 
-extern float DAT_00c390dc;
+float DAT_00c390dc;
 
-extern float DAT_00c390e0;
+float DAT_00c390e0;
 
-extern float DAT_00c39104;
+float DAT_00c39104;
 
-extern float DAT_00c39108;
+float DAT_00c39108;
 
-extern float DAT_00c3910c;
+float DAT_00c3910c;
 
-extern float DAT_00c39110;
+float DAT_00c39110;
 
-extern float DAT_00c39114;
+float DAT_00c39114;
 
-extern float DAT_00c39118;
+float DAT_00c39118;
 
-extern float DAT_00c39138;
+float DAT_00c39138;
 
-extern float DAT_00c3913c;
+float DAT_00c3913c;
 
-extern float DAT_00c39140;
+float DAT_00c39140;
 
-extern float DAT_00c39144;
+float DAT_00c39144;
 
-extern float DAT_00c39148;
+float DAT_00c39148;
 
-extern float DAT_00c3914c;
+float DAT_00c3914c;
 
-extern float DAT_00c3916c;
+float DAT_00c3916c;
 
-extern float DAT_00c39170;
+float DAT_00c39170;
 
-extern float DAT_00c39174;
+float DAT_00c39174;
 
-extern float DAT_00c39178;
+float DAT_00c39178;
 
-extern float DAT_00c3917c;
+float DAT_00c3917c;
 
-extern float DAT_00c39180;
-
+float DAT_00c39180;
 
 extern CRules *g_rules;
 

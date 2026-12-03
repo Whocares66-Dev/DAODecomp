@@ -2,16 +2,16 @@
 #include "ServiceHubImpl.h"
 
 #include "Fesl/Allocator.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Fesl/FeslUnknown_0042A320.h"
 #include "Fesl/TreeNode.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
 
 extern Fesl::Allocator *DAT_00C1D9E0;
-extern Fesl::TitleParameters *DAT_00C1DA08;
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 extern Fesl::Debug *DAT_00C1D9E8;
 
 // FUNCTION: 0x0041E250
@@ -21,7 +21,7 @@ ServiceHubImpl *FUN_0041E250()
 }
 
 // FUNCTION: 0x004252C0
-void *__stdcall FUN_004252C0(const ServiceHubImpl *hub, const Fesl::FeslUnknown_0041F960 *fields)
+void *__stdcall FUN_004252C0(const ServiceHubImpl *hub, const Fesl::TxnPacket *fields)
 {
     switch (fields->GetMessageType())
     {
@@ -63,7 +63,7 @@ void *__stdcall FUN_004252C0(const ServiceHubImpl *hub, const Fesl::FeslUnknown_
 }
 
 // FUNCTION: 0x0042F920
-Fesl::TitleParameters *ServiceHubImpl::GetTitleParameters()
+Fesl::TitleParametersImpl *ServiceHubImpl::GetTitleParameters()
 {
     return DAT_00C1DA08;
 }
@@ -148,19 +148,8 @@ ServiceHubImpl *FUN_00430B10()
     return DAT_00C1D9E4;
 }
 
-// Reports services and managers that were not cleaned up; the members' destructors free the registration tree and
-// the vector's overflow storage.
-// FUNCTION: 0x0042FFB0 ServiceHubImpl::`scalar deleting destructor'
-// FUNCTION: 0x0041CB50 Fesl::FeslUnknown_0041CB50::`scalar deleting destructor'
-// FUNCTION: 0x0042F830
-ServiceHubImpl::~ServiceHubImpl() throw()
+__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
 {
-    for (int i = 0; i < 19; ++i)
-        if (services[i])
-            DAT_00C1D9E8->Printf(0x100, "Error: Service #%i not cleaned up properly!!\n", i);
-    for (int j = 0; j < 9; ++j)
-        if (managers[j])
-            DAT_00C1D9E8->Printf(0x100, "Error: Manager #%i not cleaned up properly!!\n", j);
 }
 
 typedef ServiceHubImpl::Registrations RegistrationMap;

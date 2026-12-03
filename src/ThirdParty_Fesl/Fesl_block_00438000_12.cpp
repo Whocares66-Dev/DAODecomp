@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/ListenerList.h"
+#include "Fesl/TxnPacket.h"
 #include <EASTL/allocator.h>
 #include "Fesl/FeslDateTime.h"
 
@@ -11,7 +12,7 @@ struct FeslRecord
 struct FeslChunkFlag
 {
     int data[3];
-    FeslChunkFlag(Fesl::FeslUnknown_0041F960 *owner);
+    FeslChunkFlag(Fesl::TxnPacket *owner);
     bool FUN_00426520(FeslRecord *record);
 };
 
@@ -47,7 +48,7 @@ struct FeslValue
 {
     int pad0[26];
     HistoryList history;
-    void FUN_00439050(Fesl::FeslUnknown_0041F960 *owner, int unused);
+    void FUN_00439050(Fesl::TxnPacket *owner, int unused);
 };
 
 struct FeslObject
@@ -57,15 +58,11 @@ struct FeslObject
 
 typedef void (FeslObject::*Callback)(FeslValue *, int);
 
-struct FeslContainer
-{
-    void FUN_00437E20(Callback callback, FeslValue *object, int status);
-};
 
 struct ManagerResult
 {
     int pad0[40];
-    FeslContainer container;
+    Fesl::ListenerList container;
 };
 
 struct Manager
@@ -127,10 +124,6 @@ struct FeslBaseObjRange
 {
     void FUN_00438ED0(int first, int last); // 0x00438ED0
 };
-struct FeslBaseObjAllocator
-{
-    void FUN_0041CEC0(void *memory, unsigned size); // 0x0041CEC0
-};
 FeslBaseObj::~FeslBaseObj()
 {
     ((FeslBaseObjRange *)&unk04)->FUN_00438ED0(unk04, unk08);
@@ -156,7 +149,7 @@ class FeslTimedMap : public FeslBaseObj
 // Appends the response's history entries and notifies listeners of the mapped
 // status.
 // FUNCTION: 0x00439050
-void FeslValue::FUN_00439050(Fesl::FeslUnknown_0041F960 *owner, int unused)
+void FeslValue::FUN_00439050(Fesl::TxnPacket *owner, int unused)
 {
     if (!owner->HasError())
     {

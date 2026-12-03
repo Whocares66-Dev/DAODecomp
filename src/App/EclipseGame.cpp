@@ -163,7 +163,7 @@ static __forceinline void SetGameLogFile(const ECBase::ECString &name)
 {
     static_cast<ECLog *>(EngineServices::GetLog())->SetLogFile(&name, 4, 65000);
 }
-extern unsigned char DAT_00C1D078;
+unsigned char DAT_00C1D078;
 unsigned char g_removeQueuedSceneObjectsEnabled = 1;
 template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
 namespace Console

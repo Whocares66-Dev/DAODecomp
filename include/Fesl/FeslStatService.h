@@ -42,7 +42,7 @@ struct StatUpdate
     }
 };
 
-class FeslUnknown_0041F960;
+class TxnPacket;
 
 class AsyncRequest
 {
@@ -86,4 +86,4 @@ class StatService
 } // namespace Fesl
 
 // 0x0042C2E0: writes the stats as indexed fields under the prefix (UpdateStats, 0x0042CD40).
-void FUN_0042C2E0(Fesl::FeslUnknown_0041F960 *request, const char *prefix, Fesl::StatValue *stats, unsigned count);
+void FUN_0042C2E0(Fesl::TxnPacket *request, const char *prefix, Fesl::StatValue *stats, unsigned count);

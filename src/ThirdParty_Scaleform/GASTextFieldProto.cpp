@@ -16,7 +16,7 @@
 
 class GASStyleSheetObject;
 
-extern const GASNameFunction DAT_00C18170[];
+extern GASNameFunction DAT_00C18170[];
 extern const GASNameFunction DAT_00B49470[];
 
 // Allocates storage and initializes the Scaleform reference-count markers.
@@ -792,3 +792,35 @@ GASObject *GASTextFieldCtorFunction::CreateNewObject(GASEnvironment *penv) const
 {
     return new GASTextFieldObject(penv);
 }
+
+const GASNameFunction DAT_00B49470[] = {
+    {"appendText", &GASTextFieldProto::appendText},
+    {"appendHtml", &GASTextFieldProto::appendHtml},
+    {"copyToClipboard", &GASTextFieldProto::copyToClipboard},
+    {"cutToClipboard", &GASTextFieldProto::cutToClipboard},
+    {"getCharBoundaries", &GASTextFieldProto::getCharBoundaries},
+    {"getCharIndexAtPoint", &GASTextFieldProto::getCharIndexAtPoint},
+    {"getExactCharBoundaries", &GASTextFieldProto::getExactCharBoundaries},
+    {"getFirstCharInParagraph", &GASTextFieldProto::getFirstCharInParagraph},
+    {"getIMECompositionStringStyle", &GASTextFieldProto::GetIMECompositionStringStyle},
+    {"getLineIndexAtPoint", &GASTextFieldProto::getLineIndexAtPoint},
+    {"getLineIndexOfChar", &GASTextFieldProto::getLineIndexOfChar},
+    {"getLineOffset", &GASTextFieldProto::getLineOffset},
+    {"getLineMetrics", &GASTextFieldProto::getLineMetrics},
+    {"getLineText", &GASTextFieldProto::getLineText},
+    {"getLineLength", &GASTextFieldProto::getLineLength},
+    {"pasteFromClipboard", &GASTextFieldProto::pasteFromClipboard},
+    {"setIMECompositionStringStyle", &GASTextFieldProto::SetIMECompositionStringStyle},
+    {"setImageSubstitutions", &GASTextFieldProto::setImageSubstitutions},
+    {"updateImageSubstitution", &GASTextFieldProto::updateImageSubstitution},
+    {0, 0}};
+
+GASNameFunction DAT_00C18170[] = {{"getDepth", &GFxASCharacter::CharacterGetDepth},
+                                  {"getTextFormat", &GASTextFieldProto::getTextFormat},
+                                  {"getNewTextFormat", &GASTextFieldProto::getNewTextFormat},
+                                  {"setTextFormat", &GASTextFieldProto::setTextFormat},
+                                  {"setNewTextFormat", &GASTextFieldProto::setNewTextFormat},
+                                  {"replaceSel", &GASTextFieldProto::replaceSel},
+                                  {"replaceText", &GASTextFieldProto::replaceText},
+                                  {"removeTextField", &GASTextFieldProto::removeTextField},
+                                  {0, 0}};

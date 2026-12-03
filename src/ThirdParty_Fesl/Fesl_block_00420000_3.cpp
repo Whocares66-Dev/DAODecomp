@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <stdio.h>
 namespace DirtySDK
 {
@@ -7,10 +8,10 @@ int TagFieldGetNumber(int, int);
 class TagFieldOwner
 {
   public:
-    int FUN_0041FC40(const char *);
+    int Find(const char *);
     __forceinline bool ReadString(const char *key, char *out, int size)
     {
-        int f = FUN_0041FC40(key);
+        int f = Find(key);
         if (f)
         {
             DirtySDK::TagFieldGetString(f, out, size, "");
@@ -21,7 +22,7 @@ class TagFieldOwner
     }
     __forceinline int ReadNumber(const char *key)
     {
-        int f = FUN_0041FC40(key);
+        int f = Find(key);
         if (f)
             return DirtySDK::TagFieldGetNumber(f, 0);
         return 0;

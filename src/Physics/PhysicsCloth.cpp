@@ -102,7 +102,7 @@ struct MeshDesc
     ElemVec elems;
 };
 
-extern int DAT_00C39AAC;
+int DAT_00C39AAC;
 
 namespace Physics
 {

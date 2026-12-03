@@ -119,7 +119,7 @@ struct Digest16
     int data[4];
 };
 
-extern unsigned int DAT_00c1e740[4];
+unsigned int DAT_00c1e740[4];
 } // namespace DirtySDK
 
 namespace DirtySDK

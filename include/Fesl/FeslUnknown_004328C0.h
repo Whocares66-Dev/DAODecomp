@@ -4,7 +4,7 @@
 
 namespace Fesl
 {
-class FeslUnknown_0041F960;
+class TxnPacket;
 
 // Handler 9 in 0x00432E20: 0x10 bytes allocated at 0x00432FFB, table 0x00AE4DF0. It adds no members.
 class FeslUnknown_004328C0 : public FeslUnknown_0041D430
@@ -17,7 +17,7 @@ class FeslUnknown_004328C0 : public FeslUnknown_0041D430
     virtual void vf4C();                         // 0x00436370: calls FUN_004362D0
     virtual void vf50();                         // 0x00431E30
 
-    void FUN_00435EC0(FeslUnknown_0041F960 *response, int unused); // 0x00435EC0
+    void FUN_00435EC0(TxnPacket *response, int unused); // 0x00435EC0
     void FUN_004362D0();                                           // 0x004362D0
 };
 

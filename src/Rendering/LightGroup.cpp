@@ -22,7 +22,7 @@ extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 
-extern Renderer::LightSlot *DAT_00C1EF24;
+Renderer::LightSlot *DAT_00C1EF24;
 
 // FUNCTION: 0x00462320
 Renderer::LightSlot *Renderer::LightGroup::SlotAt(unsigned int index)

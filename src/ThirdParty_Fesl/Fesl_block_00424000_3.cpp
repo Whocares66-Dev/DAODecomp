@@ -1,8 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "DirtySDK/TagField.h"
-#include "Fesl/Debug.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00422640.h"
+#include "Fesl/DebugImpl.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/PendingTransaction.h"
 #include "Fesl/LegacyCommand.h"
 #include "Fesl/MemberCallback.h"
 #include "TransactorImpl.h"
@@ -12,7 +12,11 @@ extern const char *DAT_00BF148C;
 extern const char *DAT_00BF1490;
 extern const char *DAT_00BF1494;
 
-__forceinline Fesl::FeslUnknown_0041F960::~FeslUnknown_0041F960()
+__forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
+{
+}
+
+__forceinline Fesl::TxnPacket::~TxnPacket()
 {
     FUN_0041F960();
 }
@@ -36,7 +40,7 @@ void TransactorImpl::FUN_004250D0()
     {
         if (submittedTransactionCount <= 0)
             break;
-        Fesl::FeslUnknown_00422640 *p = &transactions[i];
+        Fesl::PendingTransaction *p = &transactions[i];
         if (p->state && p->debugError && p->debugError != -102)
         {
             --submittedTransactionCount;
@@ -50,7 +54,7 @@ void TransactorImpl::FUN_004250D0()
             if (p->callback.dispatch ? 1 : (int)p->callback.storage.words[0])
             {
                 unsigned char buffer[256];
-                Fesl::FeslUnknown_0041F960 fields(buffer, 256);
+                Fesl::TxnPacket fields(buffer, 256);
                 DAT_00C1D9E8->Printf(0, "TID %i --- returning debug error override, err=%i\n", p->id, p->debugError);
                 transactionTransport->vf04(&fields, p->id);
                 fields.SetStatus(p->debugError);
@@ -66,30 +70,30 @@ void TransactorImpl::FUN_004250D0()
 }
 
 // FUNCTION: 0x00425450
-unsigned __stdcall FUN_00425450(const Fesl::FeslUnknown_0041F960 *packet)
+unsigned __stdcall FUN_00425450(const Fesl::TxnPacket *packet)
 {
     return packet->GetFlags() >> 29 & 1;
 }
 
 // FUNCTION: 0x00425460
-int __stdcall FUN_00425460(Fesl::FeslUnknown_0041F960 *packet)
+int __stdcall FUN_00425460(Fesl::TxnPacket *packet)
 {
-    unsigned char *value = packet->FUN_0041FC40(DAT_00BF148C);
+    unsigned char *value = packet->Find(DAT_00BF148C);
     if (value != 0)
         return DirtySDK::TagFieldGetNumber((const char *)value, 0);
     return 0;
 }
 
 // FUNCTION: 0x004254C0
-void __stdcall FUN_004254C0(Fesl::FeslUnknown_0041F960 *packet, int value)
+void __stdcall FUN_004254C0(Fesl::TxnPacket *packet, int value)
 {
-    packet->FUN_00424580(DAT_00BF1490, value);
+    packet->SetNumber(DAT_00BF1490, value);
 }
 
 // FUNCTION: 0x004254E0
-void __stdcall FUN_004254E0(Fesl::FeslUnknown_0041F960 *packet, int value)
+void __stdcall FUN_004254E0(Fesl::TxnPacket *packet, int value)
 {
-    packet->FUN_00424580(DAT_00BF1494, value);
+    packet->SetNumber(DAT_00BF1494, value);
 }
 
 const char *DAT_00BF148C = "decodedSize";

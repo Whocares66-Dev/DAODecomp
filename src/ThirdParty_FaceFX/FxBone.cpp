@@ -12,7 +12,7 @@ extern FxClass *DAT_00C4BDA4;
 FxClass *CreateFxNamedObjectClass();
 FxObject *FUN_00A149D0();
 
-extern FxClass *DAT_00C4BDB4;
+FxClass *DAT_00C4BDB4;
 FxClass *CreateFxBoneClass();
 
 // FUNCTION: 0x00A148D0

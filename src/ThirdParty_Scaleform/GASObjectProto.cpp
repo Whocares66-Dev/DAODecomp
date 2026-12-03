@@ -375,3 +375,18 @@ void GASFunctionProto::Apply(const GASFnCall &fn)
 }
 
 // FUNCTION: 0x0099D700 GASPrototype<GASObject,GASEnvironment>::InitFunctionMembers
+
+const GASNameFunction DAT_00B4EB80[] = {{"apply", &GASFunctionProto::Apply}, {"call", &GASFunctionProto::Call}, {0, 0}};
+
+const GASNameFunction DAT_00B4F618[] = {{"addProperty", &GASObjectProto::AddProperty},
+                                        {"hasOwnProperty", &GASObjectProto::HasOwnProperty},
+                                        {"watch", &GASObjectProto::Watch},
+                                        {"unwatch", &GASObjectProto::Unwatch},
+                                        {"isPropertyEnumerable", &GASObjectProto::IsPropertyEnumerable},
+                                        {"isPrototypeOf", &GASObjectProto::IsPrototypeOf},
+                                        {"toString", &GASObjectProto::ToString},
+                                        {"valueOf", &GASObjectProto::ValueOf},
+                                        {0, 0}};
+
+const GASNameFunction GASObjectCtorFunction::StaticFunctionTable[] = {
+    {"registerClass", &GASObjectCtorFunction::RegisterClass}, {0, 0}};

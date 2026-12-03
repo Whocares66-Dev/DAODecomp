@@ -1,10 +1,10 @@
 // FLAGS: /O2 /Ob2 /Oy /GS /EHsc /Gy /GF /MT /GR
 #include "Fesl/FeslDate.h"
 #include "Fesl/FeslDateTime.h"
-#include "Fesl/FeslUnknown_00421F70.h"
+#include "Fesl/AchievementRecord.h"
 #include "Fesl/FeslUnknown_00421FB0.h"
 #include "Fesl/FeslUnknown_004221B0.h"
-#include "Fesl/FeslUnknown_00422280.h"
+#include "Fesl/ChangeRecord.h"
 #include "Fesl/FeslUnknown_0041DD20.h"
 #include <stdio.h>
 #include <string.h>
@@ -372,7 +372,7 @@ __int64 FUN_00420D40()
 }
 
 // FUNCTION: 0x00421F70
-Fesl::FeslUnknown_00421F70::FeslUnknown_00421F70()
+Fesl::AchievementRecord::AchievementRecord()
 {
     name[0] = 0;
     count = 0;
@@ -393,7 +393,7 @@ Fesl::FeslUnknown_004221B0::FeslUnknown_004221B0() : unk00(0), unk04(0), unk08(0
 }
 
 // FUNCTION: 0x00422280
-Fesl::FeslUnknown_00422280::FeslUnknown_00422280()
+Fesl::ChangeRecord::ChangeRecord()
 {
     name[0] = 0;
     type = 0;

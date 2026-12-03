@@ -10,7 +10,7 @@ namespace Face
 extern FxClass *DAT_00C4BDB0;
 FxClass *CreateFxFaceGraphNodeClass();
 
-extern FxClass *DAT_00C4BDE0;
+FxClass *DAT_00C4BDE0;
 FxClass *CreateFxCurrentTimeNodeClass();
 
 // FUNCTION: 0x00A184D0

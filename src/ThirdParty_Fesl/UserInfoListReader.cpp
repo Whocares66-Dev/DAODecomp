@@ -1,0 +1,51 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/UserInfoListReader.h"
+#include "Fesl/UserInfoRecord.h"
+#include "Fesl/TxnPacket.h"
+#include "DirtySDK/TagField.h"
+#include <stdio.h>
+
+namespace Fesl
+{
+// FUNCTION: 0x00421D00
+UserInfoListReader *UserInfoListReader::FUN_00421D00(TxnPacket *fields)
+{
+    count = 0;
+    owner = fields;
+    const char *value = reinterpret_cast<const char *>(fields->Find("userInfo.[]"));
+    count = value ? DirtySDK::TagFieldGetNumber(value, 0) : 0;
+    return this;
+}
+
+// FUNCTION: 0x00425C60
+bool UserInfoListReader::FUN_00425C60(unsigned index, UserInfoRecord *out)
+{
+    int buffer[16];
+    char *key = reinterpret_cast<char *>(buffer);
+    if (!out || index >= count)
+        return false;
+    sprintf(key, "userInfo.%i.userName", index);
+    TxnPacket *fields = owner;
+    unsigned char *value = fields->Find(key);
+    if (value)
+        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(out->name), 64, (unsigned char *)"");
+    else
+        out->name[0] = 0;
+    sprintf(key, "userInfo.%i.userId", index);
+    out->userId = owner->GetNumber64(key, 0);
+    sprintf(key, "userInfo.%i.masterUserId", index);
+    fields = owner;
+    out->masterUserId = fields->GetNumber64(key, 0);
+    sprintf(key, "userInfo.%i.xuid", index);
+    out->xuid = owner->GetNumber64(key, 0);
+    sprintf(key, "userInfo.%i.namespace", index);
+    fields = owner;
+    char *nameSpace = out->nameSpace;
+    value = fields->Find(key);
+    if (value)
+        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(nameSpace), 16, (unsigned char *)"");
+    else
+        nameSpace[0] = 0;
+    return true;
+}
+} // namespace Fesl

@@ -24,7 +24,7 @@
 #include <math.h>
 
 extern ECBase::ECString g_emptyString;
-extern int DAT_00C33C80;
+int DAT_00C33C80;
 
 namespace SpeedTree
 {

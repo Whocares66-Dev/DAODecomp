@@ -1,9 +1,9 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/AchievementService.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00428460.h"
-#include "Fesl/FeslUnknown_00431810.h"
-#include "Fesl/FeslUnknown_00431AA0.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/AccountService.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_004328C0.h"
 #include "Fesl/FeslUnknown_004371B0.h"
 #include "Fesl/MemberCallback.h"
@@ -19,12 +19,12 @@ using namespace Fesl;
 // FUNCTION: 0x004362D0
 void FeslUnknown_004328C0::FUN_004362D0()
 {
-    FeslUnknown_0041F960 request;
-    static_cast<FeslUnknown_00428460 *>(static_cast<FeslUnknown_00431AA0 *>(dispatcher)->hub->services[0])
+    TxnPacket request;
+    static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
         ->vf5C(&request);
-    void (FeslUnknown_004328C0::*method)(FeslUnknown_0041F960 *, int) = &FeslUnknown_004328C0::FUN_00435EC0;
-    FeslUnknown_00428460 *account =
-        static_cast<FeslUnknown_00428460 *>(static_cast<FeslUnknown_00431AA0 *>(dispatcher)->hub->GetService0());
+    void (FeslUnknown_004328C0::*method)(TxnPacket *, int) = &FeslUnknown_004328C0::FUN_00435EC0;
+    AccountService *account =
+        static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
     TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(account->vf00());
     transactor->FUN_004305B0(&request, MemberCallback(this, method), 0, 10000);
 }
@@ -37,7 +37,7 @@ void FeslUnknown_004371B0::vf28()
     if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
     {
         int buffer[64];
-        FeslUnknown_0041F960 request((unsigned char *)buffer, 256);
+        TxnPacket request((unsigned char *)buffer, 256);
         const char *names = name;
         AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
         service->FUN_0042BFB0(&request, &owner, &names, 1);

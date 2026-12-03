@@ -110,7 +110,7 @@ extern unsigned int g_inventoryFlags;
 extern const unsigned int DAT_00AF046C;
 extern const float DAT_00B0F268;
 extern const unsigned char DAT_00B59400;
-extern int DAT_00C36E90;
+int DAT_00C36E90;
 
 namespace ECBase
 {

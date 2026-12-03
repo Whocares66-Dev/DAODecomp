@@ -6,7 +6,7 @@
 
 namespace Fesl
 {
-class FeslUnknown_0041F960;
+class TxnPacket;
 // Copy constructor 0x00437A50, assignment 0x00437AD0; list nodes are 0x68 bytes.
 struct FeslUnknown_00437A50
 {
@@ -84,8 +84,8 @@ class FeslUnknown_004371B0 : public FeslUnknown_00437190
     virtual FeslUnknown_00439280 *vf30();
     virtual void vf34();
     bool FUN_004371B0();                            // 0x004371B0
-    void FUN_0043E500(FeslUnknown_0041F960 *, int); // 0x0043E500
-    void FUN_0043E640(FeslUnknown_0041F960 *, int); // 0x0043E640
+    void FUN_0043E500(TxnPacket *, int); // 0x0043E500
+    void FUN_0043E640(TxnPacket *, int); // 0x0043E640
     char name[32], text24[32], text44[32];
     AchievementService::Owner owner;
     int index;

@@ -29,11 +29,11 @@ extern int g_graphicsDetailLevel;
 bool g_shadowPartitionActive;
 extern float g_shadowRangeOverrideSq;
 extern Math::Matrix4x4f DAT_00c1e790;
-extern float DAT_00c1e7cc;
-extern unsigned int DAT_00c1e7d0;
-extern unsigned int DAT_00c1e7d4;
-extern unsigned int DAT_00c1e7d8;
-extern unsigned int DAT_00c1e7dc;
+float DAT_00c1e7cc;
+unsigned int DAT_00c1e7d0;
+unsigned int DAT_00c1e7d4;
+unsigned int DAT_00c1e7d8;
+unsigned int DAT_00c1e7dc;
 extern ECBase::ECString g_emptyString;
 
 namespace SpeedTree
@@ -392,8 +392,8 @@ void UpdateSplits(void *camera)
     s_partitions[1].BeginFrame(camera);
 }
 
-extern float DAT_00bf20f4;
-extern float DAT_00bf20f8;
+float DAT_00bf20f4;
+float DAT_00bf20f8 = -1.0f;
 
 // FUNCTION: 0x00453900
 void __cdecl Update(Graphics::ISceneInstance *scene, ICameraInternal *camera)

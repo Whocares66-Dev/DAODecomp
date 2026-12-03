@@ -8,10 +8,9 @@ extern "C" void _ReadWriteBarrier();
 
 #ifndef GFC_NO_FXPLAYER_AS_DATE
 
-extern const int DAT_00B53614[2][12];
 extern const int DAT_00B53618[2][12];
-extern const char *DAT_00C1B190[];
-extern const char *DAT_00C1B1AC[];
+const char *DAT_00C1B190[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+const char *DAT_00C1B1AC[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 extern const GASNameFunction DAT_00B53678[];
 
 bool __fastcall FUN_009C0C00(int year);
@@ -80,7 +79,7 @@ void GASDateProto::getDate(const GASFnCall &fn)
         int l = rem == 0 && (year % 100 != 0 || year % 400 == 0);
         if (day < DAT_00B53618[(unsigned char)l][month])
         {
-            day -= DAT_00B53614[leap][month];
+            day -= DAT_00B53618[leap][month - 1];
             _ReadWriteBarrier();
             GASValue *result = fn.Result;
             double value = (double)(day + 1);
@@ -234,7 +233,7 @@ void GASDateProto::setMonth(const GASFnCall &fn)
         int old = self->LJDate;
         start = 0;
         if (month > 0)
-            start = DAT_00B53614[FUN_009C0C00(self->LYear)][month];
+            start = DAT_00B53618[FUN_009C0C00(self->LYear)][month - 1];
         int length = DAT_00B53618[FUN_009C0C00(self->LYear)][month] - start;
         if (day > length)
             day = length;
@@ -262,7 +261,7 @@ void GASDateProto::setDate(const GASFnCall &fn)
             int leap = rem == 0 && (year % 100 != 0 || year % 400 == 0);
             if (day < DAT_00B53618[(unsigned char)leap][month])
             {
-                int start = month != 0 ? DAT_00B53614[(unsigned char)IsLeapYear(year)][month] : 0;
+                int start = month != 0 ? DAT_00B53618[(unsigned char)IsLeapYear(year)][month - 1] : 0;
                 int delta = start - day + value - 1;
                 self->LJDate += delta;
                 self->LDate += (__int64)delta * 86400000;
@@ -387,7 +386,7 @@ void GASDateProto::getUTCDate(const GASFnCall &fn)
         int isLeap = rem == 0 && (year % 100 != 0 || year % 400 == 0);
         if (day < DAT_00B53618[(unsigned char)isLeap][month])
         {
-            day -= DAT_00B53614[leap][month];
+            day -= DAT_00B53618[leap][month - 1];
             _ReadWriteBarrier();
             GASValue *result = fn.Result;
             double value = (double)(day + 1);
@@ -566,7 +565,7 @@ void GASDateProto::setUTCDate(const GASFnCall &fn)
             int leap = rem == 0 && (year % 100 != 0 || year % 400 == 0);
             if (day < DAT_00B53618[(unsigned char)leap][i])
             {
-                int start = i ? DAT_00B53614[(unsigned char)IsLeapYear(year)][i] : 0;
+                int start = i ? DAT_00B53618[(unsigned char)IsLeapYear(year)][i - 1] : 0;
                 int delta = start - day + value - 1;
                 self->JDate += delta;
                 self->Date += (__int64)delta * 86400000;
@@ -685,3 +684,44 @@ template bool GASPrototype<GASDate, GASEnvironment>::SetConstructor(GASStringCon
 template GASPrototype<GASDate, GASEnvironment>::~GASPrototype();
 
 const char DAT_00B51770[] = "Date";
+
+const GASNameFunction DAT_00B53678[] = {{"getDate", &GASDateProto::getDate},
+                                        {"getDay", &GASDateProto::getDay},
+                                        {"getFullYear", &GASDateProto::getFullYear},
+                                        {"getHours", &GASDateProto::getHours},
+                                        {"getMilliseconds", &GASDateProto::getMilliseconds},
+                                        {"getMinutes", &GASDateProto::getMinutes},
+                                        {"getMonth", &GASDateProto::getMonth},
+                                        {"getSeconds", &GASDateProto::getSeconds},
+                                        {"getTime", &GASDateProto::DateGetTime},
+                                        {"getTimezoneOffset", &GASDateProto::getTimezoneOffset},
+                                        {"getYear", &GASDateProto::getYear},
+                                        {"getUTCDate", &GASDateProto::getUTCDate},
+                                        {"getUTCDay", &GASDateProto::getUTCDay},
+                                        {"getUTCFullYear", &GASDateProto::getUTCFullYear},
+                                        {"getUTCHours", &GASDateProto::getUTCHours},
+                                        {"getUTCMilliseconds", &GASDateProto::getUTCMilliseconds},
+                                        {"getUTCMinutes", &GASDateProto::getUTCMinutes},
+                                        {"getUTCMonth", &GASDateProto::getUTCMonth},
+                                        {"getUTCSeconds", &GASDateProto::getUTCSeconds},
+                                        {"getUTCYear", &GASDateProto::getUTCYear},
+                                        {"setDate", &GASDateProto::setDate},
+                                        {"setFullYear", &GASDateProto::setFullYear},
+                                        {"setHours", &GASDateProto::setHours},
+                                        {"setMilliseconds", &GASDateProto::setMilliseconds},
+                                        {"setMinutes", &GASDateProto::setMinutes},
+                                        {"setMonth", &GASDateProto::setMonth},
+                                        {"setSeconds", &GASDateProto::setSeconds},
+                                        {"setTime", &GASDateProto::DateSetTime},
+                                        {"setYear", &GASDateProto::DateSetYear},
+                                        {"setUTCDate", &GASDateProto::setUTCDate},
+                                        {"setUTCFullYear", &GASDateProto::setUTCFullYear},
+                                        {"setUTCHours", &GASDateProto::setUTCHours},
+                                        {"setUTCMilliseconds", &GASDateProto::setUTCMilliseconds},
+                                        {"setUTCMinutes", &GASDateProto::setUTCMinutes},
+                                        {"setUTCSeconds", &GASDateProto::setUTCSeconds},
+                                        {"setUTCMonth", &GASDateProto::setUTCMonth},
+                                        {"setUTCYear", &GASDateProto::setUTCYear},
+                                        {"toString", &GASDateProto::toString},
+                                        {"valueOf", &GASDateProto::DateGetTime},
+                                        {0, 0}};

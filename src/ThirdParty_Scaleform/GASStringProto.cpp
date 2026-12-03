@@ -400,3 +400,18 @@ GASString GASStringProto::CreateStringFromCStr(GASStringContext *psc, const char
         return psc->CreateString(start, len);
     return psc->GetBuiltin(GASBuiltin_empty_);
 }
+
+const GASNameFunction DAT_00C1A8C0[] = {{"charAt", &GASStringProto::StringCharAt},
+                                        {"charCodeAt", &GASStringProto::StringCharCodeAt},
+                                        {"concat", &GASStringProto::StringConcat},
+                                        {"indexOf", &GASStringProto::StringIndexOf},
+                                        {"lastIndexOf", &GASStringProto::StringLastIndexOf},
+                                        {"slice", &GASStringProto::StringSlice},
+                                        {"split", &GASStringProto::StringSplit},
+                                        {"substr", &GASStringProto::StringSubstr},
+                                        {"substring", &GASStringProto::StringSubstring},
+                                        {"toLowerCase", &GASStringProto::StringToLowerCase},
+                                        {"toString", &GASStringProto::StringToString},
+                                        {"toUpperCase", &GASStringProto::StringToUpperCase},
+                                        {"valueOf", &GASStringProto::StringToString},
+                                        {0, 0}};

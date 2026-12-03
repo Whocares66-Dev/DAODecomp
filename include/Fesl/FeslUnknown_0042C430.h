@@ -5,7 +5,7 @@
 namespace Fesl
 {
 
-class FeslUnknown_004311C0;
+class StateHandler;
 class FeslUnknown_0041D430;
 
 // The executable installs vftable 0x00AE4580. The constructor at
@@ -19,7 +19,7 @@ class FeslUnknown_0042C430
     } // 0x0042EB70 (scalar deleting)
     virtual void FUN_0042C430(unsigned key, int arg); // 0x0042C430
 
-    void FUN_0042EFB0(unsigned key, FeslUnknown_004311C0 *handler); // 0x0042EFB0
+    void FUN_0042EFB0(unsigned key, StateHandler *handler); // 0x0042EFB0
 
     static __forceinline void operator delete(void *p)
     {

@@ -1,9 +1,9 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/FeslUnknown_004371B0.h"
-#include "Fesl/FeslUnknown_00437630.h"
+#include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/FeslUnknown_004385C0.h"
 #include "Fesl/FeslUnknown_0043AED0.h"
 #include "Fesl/FeslUnknown_0043C330.h"
@@ -152,7 +152,7 @@ template void AttributeVector::DoDestroyValues(AttributeVector::pointer, Attribu
 
 namespace Fesl
 {
-typedef void (FeslUnknown_00436F30::*AwardCompletion)(FeslUnknown_0041F960 *, int);
+typedef void (FeslUnknown_00436F30::*AwardCompletion)(TxnPacket *, int);
 static __forceinline MemberCallback AwardCallback(FeslUnknown_00436F30 *award, AwardCompletion method)
 {
     MemberCallback callback;
@@ -177,7 +177,7 @@ void FeslUnknown_00436F30::vf24(int value)
 offline: {
     TransactorImpl *transactor =
         reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
-    FeslUnknown_00437630 *manager = static_cast<FeslUnknown_00437630 *>(DAT_00C1D9E4->GetManager0());
+    AchievementManagerImpl *manager = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
     int code = manager->FUN_00437650(-707);
     AwardCompletion method = &FeslUnknown_00436F30::FUN_00439050;
     QueueCallback queue = reinterpret_cast<QueueCallback>(&ErrorQueue::FUN_00420FF0);
@@ -186,7 +186,7 @@ offline: {
 }
 online: {
     int buffer[64];
-    FeslUnknown_0041F960 request((unsigned char *)buffer, 256);
+    TxnPacket request((unsigned char *)buffer, 256);
     const char *names = name;
     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
         ->FUN_0042BC70(&request, &owner, &names, 1, reinterpret_cast<AchievementService::DateRange *>(value), 0);
