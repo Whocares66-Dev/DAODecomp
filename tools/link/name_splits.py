@@ -297,9 +297,43 @@ HOW = {'alias: library name': 'address-library name only', 'alias: overload by p
        'alias: placeholder': 'placeholder name (FUN_/DAT_<address>)'}
 
 
-def unproven(bind_sources, binds, defined):
+def vftable_proof(candidates, learned, objdir):
+    """{name: exe address} for names the exe's own vftables prove: a slot of a vftable of ours whose table the
+    object's matched code binds to an exe vftable (daocheck learned it), where the exe's table holds that address in
+    the same slot. candidates: {src: {name: bound exe address}}."""
+    from coff import Coff, Pe, DIR32
+    exe, out = None, {}
+    for src, want in candidates.items():
+        tables = {n: int(a, 16) for n, a in learned.get(src, {}).items() if n.startswith('??_7')}
+        if not tables:
+            continue
+        try:
+            c = Coff(objdir / (src + '.obj'))
+        except (OSError, ValueError):
+            continue
+        for n, base in tables.items():
+            sym = c.defined(n)
+            if not sym:
+                continue
+            sec = c.sections[sym['section']]
+            for off, index, typ in sec['relocs']:
+                target = c.symbols[index]['name']
+                if typ != DIR32 or target not in want or off < sym['value']:
+                    continue
+                exe = exe or Pe(daodb.EXE)
+                try:
+                    held = int.from_bytes(exe.read(base + off - sym['value'], 4), 'little')
+                except ValueError:
+                    continue
+                if held == want[target]:
+                    out[target] = held
+    return out
+
+
+def unproven(bind_sources, binds, defined, learned=None, objdir=None):
     """The references to names no object or library defines (the custom exe resolves them to exe addresses), by how
-    they were bound. A name is proven when any object's matched code proves it. Rows only for the unproven ones."""
+    they were bound. A name is proven when any object's matched code proves it, or when it fills a slot of a vftable
+    of ours whose exe table (bound by matched code) holds that address in the slot. Rows only for the unproven ones."""
     how, where = defaultdict(set), defaultdict(lambda: defaultdict(set))
     for src, b in binds.items():
         for n, addr in b.items():
@@ -308,14 +342,28 @@ def unproven(bind_sources, binds, defined):
             h = bind_sources.get(src, {}).get(n, 'learned')
             how[n].add(h)
             where[n][int(addr, 16)].add(src)
+    if learned is not None and objdir is not None:
+        candidates = defaultdict(dict)
+        for n, hs in how.items():
+            if 'learned' not in hs and len(where[n]) == 1:
+                addr = next(iter(where[n]))
+                for src in where[n][addr]:
+                    candidates[src][n] = addr
+        for n in vftable_proof(candidates, learned, objdir):
+            how[n].add('vftable')
     counts, rows = Counter(), []
     unbound = {n for b in bind_sources.values() for n, h in b.items() if h == 'unbound' and n not in defined}
     if unbound:
         counts['unbound (no address; not counted)'] = len(unbound - set(how))
     for n in sorted(how):
-        h = 'proven' if 'learned' in how[n] else HOW.get(min(how[n]), min(how[n]))
+        if 'learned' in how[n]:
+            h = 'proven'
+        elif 'vftable' in how[n]:
+            h = 'proven by the exe vftable'
+        else:
+            h = HOW.get(min(how[n]), min(how[n]))
         counts[h] += 1
-        if h != 'proven':
+        if not h.startswith('proven'):
             rows.append(dict(name=n, how=h, address=' '.join('0x%08X' % a for a in sorted(where[n])),
                              exe_name=' | '.join((daodb.table().get(a) or {}).get('name') or '' for a in sorted(where[n])),
                              files=sorted(set().union(*where[n].values()))))
@@ -535,7 +583,8 @@ def run(ctx, section_of, outdir, partial=False):
     out = summarize(rows)
     out['partial'] = partial
     out['rows'] = rows
-    out['unproven_refs'] = unproven(ctx.get('bind_sources', {}), ctx['binds_by_src'], defined)
+    out['unproven_refs'] = unproven(ctx.get('bind_sources', {}), ctx['binds_by_src'], defined, ctx['learned'],
+                                    ctx['objdir'])
     out['type_mismatches'] = type_mismatches(uses, section_of)
     (outdir / 'name_splits.json').write_text(json.dumps(out, indent=0), encoding='utf-8')
     return out
