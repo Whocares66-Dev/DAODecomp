@@ -61,6 +61,7 @@ PLAIN = REPO / 'build' / 'link' / 'plain' / 'manifest.json'
 FUNC = re.compile(r'^[ \t]*//[ \t]*FUNCTION:[ \t]*(0x[0-9A-Fa-f]+)', re.M)
 SWITCH = re.compile(r'^[ \t]*#[ \t]*(define|undef|pragma)\b')
 INC = re.compile(r'^[ \t]*#[ \t]*include[ \t]*([<"])([^">]+)[">]')
+DEFAULT_FLAGS = '/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR'  # the same as tools/daocheck.py DEFAULT_FLAGS
 NOWIN = 0x08000000 | 0x00004000  # CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS
 
 
@@ -586,6 +587,8 @@ def merge(plan, target, late=False):
         problems.append('the target %s exists and is not one of the object\'s files' % target)
     for tag in ('FLAGS', 'TOOLCHAIN'):
         vals = {f: tuple(re.findall(r'^[ \t]*//[ \t]*%s:[ \t]*(.*?)[ \t]*$' % tag, texts[f], re.M)) for f in files}
+        if tag == 'FLAGS':  # a file without a FLAGS line is built with the default flags, so a line spelling them out agrees
+            vals = {f: () if v == (DEFAULT_FLAGS,) else v for f, v in vals.items()}
         if len(set(vals.values())) > 1:
             problems.append('%s lines differ: %s' % (tag, vals))
     # pragmas (other than warning/once/comment) must agree; differing #define switches go to the top of the file
