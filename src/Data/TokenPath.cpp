@@ -3,7 +3,7 @@
 
 // From src/Data/0x005C6030_SmartData_TokenPath_operator.cpp
 // FUNCTION: 0x005C6030
-void *SmartData::TokenPath::operator=(const TokenPath &other)
+SmartData::TokenPath &SmartData::TokenPath::operator=(const TokenPath &other)
 {
     text = other.text;
     unk1C[0] = other.unk1C[0];
@@ -34,7 +34,7 @@ void *SmartData::TokenPath::operator=(const TokenPath &other)
     unk1C[25] = other.unk1C[25];
     unk1C[26] = other.unk1C[26];
     unk1C[27] = other.unk1C[27];
-    return this;
+    return *this;
 }
 
 // From src/Data/0x005C63F0_SmartData_TokenPath_GetSegment.cpp

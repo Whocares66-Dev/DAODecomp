@@ -633,29 +633,42 @@ class Plan:
                    'pshufd', 'rsqrtps', 'rcpps', 'comiss_', 'packuswb', 'packsswb', 'packssdw'}
 
     def sse_aligned_sites(self):
-        """Sorted data addresses the exe's code reaches with an aligned SSE memory operand (the absolute displacement of
-        such an instruction; an array indexed from it is reached through the same base)."""
+        """Sorted data addresses the exe's code reaches with an aligned SSE memory operand, directly (the absolute
+        displacement of the instruction; an array indexed from it is reached through the same base) or through a pointer
+        derived from the symbol: a function that passes the address (push, mov or lea of it within a few instructions
+        before the call) to a function whose aligned SSE operands are based on a register, such as a constructor storing
+        matrices with movaps [this]."""
         if getattr(self, '_sse_sites', None) is not None:
             return self._sse_sites
         import capstone
         md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
         md.detail = True
         text = self.exe.sections['.text']
-        found = set()
-        for site in self.exe.sites:
-            if not text['lo'] <= site < text['hi']:
-                continue
-            target = self.exe.relocs[site]
-            if text['lo'] <= target < text['hi']:
-                continue
-            for back in range(2, 10):  # the instruction starts before its 32-bit displacement
-                start = site - back
-                ins = next(md.disasm(self.exe.read(start, 15), start, count=1), None)
-                if ins is None or ins.disp_size != 4 or start + ins.disp_offset != site:
-                    continue
-                if ins.mnemonic in self.ALIGNED_SSE and any(o.type == 3 and o.size == 16 for o in ins.operands):
-                    found.add(target)
-                break
+        relocs = self.exe.relocs
+        starts = sorted(a for a, r in self.table.items() if r['kind'] == 'function' and text['lo'] <= a < text['hi'])
+        found, based, calls = set(), set(), []  # based: functions with an aligned SSE operand on a register
+        for k, lo in enumerate(starts):
+            hi = starts[k + 1] if k + 1 < len(starts) else text['hi']
+            code = self.exe.read(lo, hi - lo)
+            recent = []
+            for ins in md.disasm(code, lo):
+                refs = [relocs[x] for x in (ins.address + ins.disp_offset, ins.address + ins.imm_offset)
+                        if (ins.disp_size == 4 and x == ins.address + ins.disp_offset
+                            or ins.imm_size == 4 and x == ins.address + ins.imm_offset) and x in relocs
+                        and not text['lo'] <= relocs[x] < text['hi']]
+                recent = (recent + [refs])[-6:]
+                if ins.mnemonic in self.ALIGNED_SSE:
+                    for o in ins.operands:
+                        if o.type == 3 and o.size == 16:
+                            if o.mem.base not in (0, capstone.x86.X86_REG_ESP, capstone.x86.X86_REG_EBP) or o.mem.index:
+                                based.add(lo)
+                            found.update(refs)
+                elif ins.mnemonic == 'call' and ins.operands and ins.operands[0].type == 2:
+                    calls.append((ins.operands[0].imm & 0xFFFFFFFF, [t for r in recent for t in r]))
+        starts_set = set(starts)
+        for target, refs in calls:
+            if target in based and target in starts_set:
+                found.update(refs)
         self._sse_sites = sorted(found)
         self.stats['data addresses reached by aligned SSE accesses'] = len(found)
         return self._sse_sites
@@ -851,10 +864,10 @@ class Plan:
                     refuse = 'writable in the exe, read-only in ours'
                 fits = False
             raise16 = []
-            # (an object of 16 bytes or more at a 16-aligned exe address counts too: its address reaches SSE code as a
-            # pointer, e.g. a global RenderContext whose constructor stores its matrices with movaps [this])
+            # (a pointer derived from the symbol counts too, e.g. a global RenderContext whose constructor stores its
+            # matrices with movaps [this]: sse_aligned_sites follows the address into the call)
             if a % 16 == 0 and it['section'].startswith(('.data', '.bss')) and (
-                    self.needs_alignment(a, a + it['size']) or it['size'] >= 16):
+                    self.needs_alignment(a, a + it['size'])):
                 places = ([(s, k, v + it['offset'] - it['value']) for s, k, v in self.ext_def.get(sym, ())]
                           if it['external'] else [(src, it['idx'], it['offset'])])
                 # a section our compiler aligned to 16 starts at a 16-aligned exe address, so a symbol at an unaligned

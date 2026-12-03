@@ -411,7 +411,7 @@ void ScriptVariableTable::ForScript_SetLocalEffect(const ScriptVariableKey *key,
         if (current == 0)
             var->value = new CGameEffect(*value);
         else
-            current->operator=(value);
+            current->operator=(*value);
         if (flag)
             var->flag = 1;
     }
@@ -428,7 +428,7 @@ void ScriptVariableTable::ForScript_SetLocalItemProperty(const ScriptVariableKey
         if (current == 0)
             var->value = new CGameEffect(*static_cast<CGameEffect *>(value));
         else
-            current->operator=(value);
+            current->operator=(*static_cast<CGameEffect *>(value));
         if (flag)
             var->flag = 1;
     }

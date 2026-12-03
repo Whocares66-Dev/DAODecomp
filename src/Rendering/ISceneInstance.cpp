@@ -532,7 +532,7 @@ void Graphics::ISceneInstance::UpdateSky()
         ((AtmosphereSky *)sky)
             ->Recompute((EC::ChunkManager *)owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex,
                         g_preethamMolecularDensity, 0.0035f);
-        *atmosphere = (void *)sky;
+        *atmosphere = *sky;
     }
     else
     {

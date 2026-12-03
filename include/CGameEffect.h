@@ -22,7 +22,7 @@ class CGameEffect : public CDataArrays
     CGameEffect(int type);                 // 0x00A652A0
     CGameEffect(const CGameEffect &other); // 0x00A65130
     virtual ~CGameEffect();                // 0x00A651F0 (deleting 0x00A65360)
-    void *operator=(const void *source);   // 0x007023D0
+    CGameEffect &operator=(const CGameEffect &source);   // 0x007023D0
     void ReadEffectRow();                  // 0x00A650C0
     void SetCreator(int id);               // 0x00A65250
     int GetEffectsTableInt(unsigned int columnHash,

@@ -175,6 +175,7 @@ class Space:
         self.contested = set()   # keys learned two ways
         self.seckind = {}        # seckey -> 'code' | 'data'
         self.layout_conflicts = Counter()
+        self.copies = None       # code_coverage.CopyMap, when the code pairs exist
         self._same = {}
         self._starts = None
 
@@ -398,7 +399,7 @@ def compare_unit(sp, u, base):
                                'in the wrong kind of section', ev, None, t))
             continue
         a, how = r
-        status = 'match' if a == implied or sp.same_code(a, implied) else 'mismatch'
+        status = 'match' if a == implied or sp.same_code(a, implied) or (sp.copies and sp.copies.equivalent(a, implied)) else 'mismatch'
         relocs.append((off, status, how, ev, a, t))
     diffs = [i for i in range(len(d)) if not mask[i] and d[i] != exe[i]]
     return dict(diffs=diffs, relocs=relocs, inferred=inferred, inferred_at=inferred_at, exe=exe, outside=False)
