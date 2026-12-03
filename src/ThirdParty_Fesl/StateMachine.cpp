@@ -12,7 +12,7 @@ Fesl::StateMachine::~StateMachine()
 }
 
 // FUNCTION: 0x0042C430
-void Fesl::StateMachine::FUN_0042C430(unsigned key, int arg)
+void Fesl::StateMachine::EnterState(unsigned key, int arg)
 {
     if (activeHandler)
     {

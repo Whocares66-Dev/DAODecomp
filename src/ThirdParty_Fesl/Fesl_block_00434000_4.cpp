@@ -157,7 +157,6 @@ void *__stdcall FUN_0041CE80(unsigned, int);
 void __stdcall FUN_0041CEC0(void *, int);
 typedef void(__thiscall *Callback)(void *, int);
 void __fastcall FUN_00438090(int *, int, Callback, int);
-extern const char DAT_00AE54D0[];
 // Reads persona strings and notifies registered callbacks.
 
 struct FeslBuffer
@@ -350,7 +349,7 @@ void __fastcall FUN_00436410(FeslResponse *self, int, Fesl::TxnPacket *input, in
     unsigned error = input->GetStatus();
     if (error)
     {
-        Fesl::Debug::GetInstance()->Printf(0x80, DAT_00AE54D0, error);
+        Fesl::Debug::GetInstance()->Printf(0x80, "ConnMgr: Error enumerating Personas (%d)\n", error);
         FUN_00433890(&state->list);
     }
     else
@@ -468,5 +467,3 @@ void FeslData::FUN_00437580(int type, char *value)
         unk74 = true;
     }
 }
-
-const char DAT_00AE54D0[] = "ConnMgr: Error enumerating Personas (%d)\n";

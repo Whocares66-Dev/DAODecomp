@@ -135,5 +135,3 @@ FeslItem *Manager::FUN_0042FC80()
     result->identifier = identifier;
     return result;
 }
-
-const char *DAT_00BF19A0;

@@ -9,8 +9,6 @@
 #include "Fesl/FeslUnknown_00436AA0.h"
 #include "ServiceHubImpl.h"
 
-extern const char DAT_00AE1A84[];
-
 namespace Fesl
 {
 
@@ -190,7 +188,7 @@ void TagFieldReader::FUN_00425DC0(const char *key, char fallback)
 int TagFieldReader::FUN_00425DE0(const char *key, int fallback)
 {
     int buffer[32];
-    _snprintf(reinterpret_cast<char *>(buffer), 128, DAT_00AE1A84, prefix, key, suffix);
+    _snprintf(reinterpret_cast<char *>(buffer), 128, "%s%s%s", prefix, key, suffix);
     TxnPacket *fields = owner;
     const char *value = reinterpret_cast<const char *>(fields->Find(reinterpret_cast<char *>(buffer)));
     if (value)
@@ -217,10 +215,8 @@ __int64 TagFieldReader::vf38(const char *key, __int64 fallback)
 {
     int storage[32];
     char *fullKey = reinterpret_cast<char *>(storage);
-    _snprintf(fullKey, 0x80, DAT_00AE1A84, prefix, key, suffix);
+    _snprintf(fullKey, 0x80, "%s%s%s", prefix, key, suffix);
     return owner->GetNumber64(fullKey, fallback);
 }
 
 } // namespace Fesl
-
-const char DAT_00AE1A84[] = "%s%s%s";

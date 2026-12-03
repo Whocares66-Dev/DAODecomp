@@ -15,7 +15,6 @@
 extern "C" void __cdecl __debugbreak();
 #pragma intrinsic(__debugbreak)
 
-extern const char DAT_00AE1B1C[];
 extern unsigned char DAT_00BF1DE8;
 void __cdecl FUN_0041DF70(int context, const char *text);
 void __cdecl NoOp();
@@ -38,7 +37,7 @@ void Fesl::DebugImpl::SetFlushCallback(void (*callback)())
 // FUNCTION: 0x0041DDB0
 void Fesl::DebugImpl::Write(const char *text)
 {
-    Printf(strlen(text), DAT_00AE1B1C, text);
+    Printf(strlen(text), "%s", text);
 }
 
 // FUNCTION: 0x0041DDF0
@@ -214,5 +213,4 @@ void FUN_0042C2D0()
     Fesl::Debug::Init();
 }
 
-const char DAT_00AE1B1C[] = "%s";
 unsigned char DAT_00BF1DE8 = 1;

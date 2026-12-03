@@ -71,9 +71,7 @@ class TheaterService : public TxnService, public HubService
 
     virtual int vf00();                             // 0x00428B40
     virtual LegacyCommand *vf04(TxnPacket *fields); // 0x00428B60
-    virtual __forceinline ~TheaterService()
-    {
-    } // 0x0042B840
+    // 0x0042B840 (folded implicit scalar deleting destructor)
     virtual void FUN_00428C30(TxnPacket *buf, const char *prod, const char *vers, const char *plat, const char *locale,
                               const char *sdk); // 0x00428C30
     virtual void FUN_00428CE0(TxnPacket *fields, const char *a, const char *b, const char *c, const char *d,

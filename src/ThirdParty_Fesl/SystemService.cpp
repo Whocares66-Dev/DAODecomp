@@ -7,29 +7,26 @@
 #include "DirtySDK/TagField.h"
 #include <string.h>
 
-extern void *DAT_00bf1178;
-extern void *DAT_00bf1840;
-extern const char *DAT_00bf1844;
-extern int DAT_00bf1848;
-extern void *DAT_00bf184c;
-extern const char *DAT_00bf1850;
-extern int DAT_00bf1854;
-extern void *DAT_00bf1858;
-extern const char *DAT_00bf185c;
-extern int DAT_00bf1860;
-extern void *DAT_00bf1864;
-extern const char *DAT_00bf1868;
-extern int DAT_00bf186c;
-extern void *DAT_00bf1870;
-extern const char *DAT_00bf1874;
-extern int DAT_00bf1878;
-extern void *DAT_00bf187c;
-extern const char *DAT_00bf1880;
-extern int DAT_00bf1884;
-extern bool DAT_00c1d9f2;
-
-extern const char DAT_00AE31D8[], DAT_00AE2EF0[], DAT_00AE3AEC[], DAT_00AE3AE4[];
-extern Fesl::LegacyCommand *PTR_PTR_00bf117c[];
+namespace Fesl
+{
+const char *g_fsysDomain = "fsys";
+LegacyCommand g_fsysCmdHello = {"", 0, 0};
+LegacyCommand g_fsysCmdPing = {"", 0, 0};
+LegacyCommand g_fsysCmdGoodbye = {"", 0, 0};
+LegacyCommand g_fsysCmdSuicide = {"", 0, 0};
+LegacyCommand g_fsysCmdMemCheck = {"", 0, 0};
+LegacyCommand g_fsysCmdGetPingSites = {"", 0, 0};
+bool g_fsysCommandsInitialized;
+LegacyCommand *g_fsysCommandTable[] = {
+    &g_fsysCmdHello,
+    &g_fsysCmdPing,
+    &g_fsysCmdGoodbye,
+    &g_fsysCmdSuicide,
+    &g_fsysCmdMemCheck,
+    &g_fsysCmdGetPingSites,
+    0,
+};
+} // namespace Fesl
 
 static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 {
@@ -43,12 +40,12 @@ static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 }
 
 // FUNCTION: 0x00426FE0
-Fesl::LegacyCommand * Fesl::SystemService::vf04(Fesl::TxnPacket *fields)
+Fesl::LegacyCommand *Fesl::SystemService::vf04(Fesl::TxnPacket *fields)
 {
     int buffer[8];
     if (!ReadTxn(fields, buffer))
         return 0;
-    Fesl::LegacyCommand **entry = PTR_PTR_00bf117c;
+    Fesl::LegacyCommand **entry = g_fsysCommandTable;
     while (*entry)
     {
         if (strcmp((*entry)->name, reinterpret_cast<char *>(buffer)) == 0)
@@ -59,12 +56,14 @@ Fesl::LegacyCommand * Fesl::SystemService::vf04(Fesl::TxnPacket *fields)
 }
 
 // FUNCTION: 0x004271B0
-void Fesl::SystemService::Hello(Fesl::TxnPacket *fields, const char *clientString, const char *sku, const char *locale, const char *clientVersion, const char *sdkVersion, const char *clientPlatform, const char *clientType)
+void Fesl::SystemService::Hello(Fesl::TxnPacket *fields, const char *clientString, const char *sku, const char *locale,
+                                const char *clientVersion, const char *sdkVersion, const char *clientPlatform,
+                                const char *clientType)
 {
     const Fesl::FrameworkParameters *parameters =
         static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters());
     unsigned fragmentSize = parameters->GetPacketFragmentationSize();
-    const char *txn = DAT_00bf1844;
+    const char *txn = g_fsysCmdHello.name;
     fields->Clear();
     fields->SetMessageType(0x66737973);
     fields->SetString("TXN", txn);
@@ -84,19 +83,19 @@ void Fesl::SystemService::Hello(Fesl::TxnPacket *fields, const char *clientStrin
 // FUNCTION: 0x004272A0
 void Fesl::SystemService::Goodbye(Fesl::TxnPacket *receiver, int reasonCode, const char *message)
 {
-    const char *txnValue = DAT_00bf185c;
+    const char *txnValue = g_fsysCmdGoodbye.name;
     receiver->Clear();
     receiver->SetMessageType(0x66737973);
-    receiver->SetString(DAT_00AE31D8, txnValue);
-    const char *reason = reasonCode != 5 ? "" : DAT_00AE3AEC;
-    receiver->SetString(DAT_00AE2EF0, reason);
-    receiver->SetString(DAT_00AE3AE4, message);
+    receiver->SetString("TXN", txnValue);
+    const char *reason = reasonCode != 5 ? "" : "GOODBYE_CLIENT_NORMAL";
+    receiver->SetString("reason", reason);
+    receiver->SetString("message", message);
 }
 
 // FUNCTION: 0x00427300
 void Fesl::SystemService::vf1C(Fesl::TxnPacket *p)
 {
-    const char *context = DAT_00bf1880;
+    const char *context = g_fsysCmdGetPingSites.name;
     p->Clear();
     p->SetMessageType(0x66737973);
     p->SetString("TXN", context);
@@ -105,7 +104,7 @@ void Fesl::SystemService::vf1C(Fesl::TxnPacket *p)
 // FUNCTION: 0x00427330
 void Fesl::SystemService::Ping(Fesl::TxnPacket *txn)
 {
-    const char *value = DAT_00bf1850;
+    const char *value = g_fsysCmdPing.name;
     txn->Clear();
     txn->SetMessageType(0x66737973);
     txn->SetString("TXN", value);
@@ -114,35 +113,11 @@ void Fesl::SystemService::Ping(Fesl::TxnPacket *txn)
 // FUNCTION: 0x00427360
 void Fesl::SystemService::vf18(Fesl::TxnPacket *fields)
 {
-    const char *value = DAT_00bf1868;
+    const char *value = g_fsysCmdSuicide.name;
     fields->Clear();
     fields->SetMessageType(0x66737973);
-    fields->SetString(DAT_00AE31D8, value);
+    fields->SetString("TXN", value);
 }
-
-void *DAT_00bf1178 = (void *)"fsys";
-void *DAT_00bf1840 = (void *)"";
-const char *DAT_00bf1844;
-int DAT_00bf1848;
-void *DAT_00bf184c = (void *)"";
-const char *DAT_00bf1850;
-int DAT_00bf1854;
-void *DAT_00bf1858 = (void *)"";
-const char *DAT_00bf185c;
-int DAT_00bf1860;
-void *DAT_00bf1864 = (void *)"";
-const char *DAT_00bf1868;
-int DAT_00bf186c;
-void *DAT_00bf1870 = (void *)"";
-const char *DAT_00bf1874;
-int DAT_00bf1878;
-void *DAT_00bf187c = (void *)"";
-const char *DAT_00bf1880;
-int DAT_00bf1884;
-bool DAT_00c1d9f2;
-const char DAT_00AE3AE4[] = "message";
-const char DAT_00AE2EF0[] = "reason";
-const char DAT_00AE3AEC[] = "GOODBYE_CLIENT_NORMAL";
 
 // Constructs the hub's handler for FESL system transactions and initializes its message names.
 // FUNCTION: 0x00427400

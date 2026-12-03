@@ -13,13 +13,7 @@
 
 void FUN_00420C20(const __int64 *, unsigned, char *, unsigned, char);
 extern Fesl::LegacyCommand *PTR_PTR_00bf13b0[];
-extern const char DAT_00AE32BC[];
-extern const char DAT_00AE32B8[];
-extern const char DAT_00AE3FC4[];
 extern const char *PTR_DAT_00bf13ac;
-extern const char DAT_00AE39A0[];
-extern const char DAT_00AE4044[];
-extern const char DAT_00AE4048[];
 
 // FUNCTION: 0x00428B40
 int Fesl::TheaterService::vf00()
@@ -129,8 +123,8 @@ void Fesl::TheaterService::FUN_00428E50(TxnPacket *self, int param2, int param3)
     self->Clear();
     self->SetMessageType(0x47444154);
     self->SetUnk28(3);
-    self->SetNumber(DAT_00AE32BC, param2);
-    self->SetNumber(DAT_00AE32B8, param3);
+    self->SetNumber("LID", param2);
+    self->SetNumber("GID", param3);
 }
 
 // FUNCTION: 0x00428E90
@@ -214,9 +208,9 @@ void Fesl::TheaterService::FUN_00429100(TxnPacket *message, int param2, int para
     message->Clear();
     message->SetMessageType(0x55425241);
     message->SetUnk28(3);
-    message->SetNumber(DAT_00AE32BC, param2);
-    message->SetNumber(DAT_00AE32B8, param3);
-    message->SetNumber(DAT_00AE3FC4, param4 != 0);
+    message->SetNumber("LID", param2);
+    message->SetNumber("GID", param3);
+    message->SetNumber("START", param4 != 0);
 }
 
 // FUNCTION: 0x00429160
@@ -292,8 +286,8 @@ void Fesl::TheaterService::FUN_004293B0(TxnPacket *object, int lid, int gid)
     object->Clear();
     object->SetMessageType(0x5247414d);
     object->SetUnk28(3);
-    object->SetNumber(DAT_00AE32BC, lid);
-    object->SetNumber(DAT_00AE32B8, gid);
+    object->SetNumber("LID", lid);
+    object->SetNumber("GID", gid);
 }
 
 // FUNCTION: 0x004293F0
@@ -372,7 +366,7 @@ void Fesl::TheaterService::FUN_004295B0(TxnPacket *packet, int value)
     packet->Clear();
     packet->SetMessageType(0x50434e54);
     packet->SetUnk28(3);
-    packet->SetNumber(DAT_00AE32BC, value);
+    packet->SetNumber("LID", value);
 }
 
 // FUNCTION: 0x004295E0
@@ -726,10 +720,10 @@ void Fesl::TheaterService::FUN_0042DF00(TxnPacket *object, int type)
     switch (type)
     {
     case 0:
-        object->SetString(DAT_00AE39A0, DAT_00AE4044);
+        object->SetString("TYPE", "G");
         break;
     case 1:
-        object->SetString(DAT_00AE39A0, DAT_00AE4048);
+        object->SetString("TYPE", "P");
         break;
     }
 }
@@ -787,10 +781,4 @@ void Fesl::TheaterService::FUN_0042E070(TxnPacket *object, int lid, int gid, int
     }
 }
 
-const char DAT_00AE32BC[] = "LID";
-const char DAT_00AE32B8[] = "GID";
-const char DAT_00AE3FC4[] = "START";
 const char *PTR_DAT_00bf13ac = "2";
-const char DAT_00AE39A0[] = "TYPE";
-const char DAT_00AE4044[] = "G";
-const char DAT_00AE4048[] = "P";

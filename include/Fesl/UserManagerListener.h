@@ -11,5 +11,6 @@ class UserManagerListener
     {
     }
     virtual void vf04(void *user, const char **names, int count) = 0;
+    virtual void vf08(void *key, void *entries, int count) = 0;
 };
 } // namespace Fesl

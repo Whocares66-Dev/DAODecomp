@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/DefaultConnectionManager.h"
+#include <new>
 struct FeslObject;
 struct FeslResult;
 struct FeslResultVtable
@@ -26,16 +27,9 @@ struct FeslObject
 {
     FeslObjectVtable *vtable;
 };
-struct FeslCallbacks
-{
-    void *table;
-    void (*a)();
-    void (*b)();
-};
-extern int DAT_00AE2DD4;
 extern bool DAT_00C1D9FC, DAT_00C1D9FD;
-void FUN_0041CDD0();
-void FUN_0041CDE0();
+void *__cdecl FUN_0041CDD0(unsigned, const char *, int);
+void __cdecl FUN_0041CDE0(void *, int);
 
 void FUN_00427E20();
 void *FUN_00430B10();
@@ -117,16 +111,8 @@ int FUN_004310B0(FeslObject *p)
     {
         if (!DAT_00C1D9E0)
         {
-            FeslCallbacks *c = (FeslCallbacks *)malloc(12);
-            if (c)
-            {
-                c->table = &DAT_00AE2DD4;
-                c->a = FUN_0041CDD0;
-                c->b = FUN_0041CDE0;
-                DAT_00C1D9E0 = reinterpret_cast<Fesl::AllocatorImpl *>(c);
-            }
-            else
-                DAT_00C1D9E0 = 0;
+            void *mem = malloc(sizeof(Fesl::AllocatorImpl));
+            DAT_00C1D9E0 = mem ? ::new (mem) Fesl::AllocatorImpl(FUN_0041CDD0, FUN_0041CDE0) : 0;
             DAT_00C1D9FC = 1;
         }
         if (!DAT_00C1D9E8)
@@ -188,5 +174,3 @@ void __fastcall FUN_00433890(List **self)
         *self = 0;
     }
 }
-
-int DAT_00AE2DD4 = 4311920;

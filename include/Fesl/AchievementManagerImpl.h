@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Fesl/AchievementManager.h"
+#include "Fesl/FeslAlloc.h"
 #include "Fesl/FeslUnknown_0041CC70.h"
 #include "Fesl/FeslUnknown_0041D440.h"
 #include "Fesl/FeslUnknown_0041CCB0.h"
@@ -25,6 +26,7 @@ class FeslUnknown_0043AED0;
 class AchievementManagerImpl : public AchievementManager, public FeslUnknown_0041D440, public FeslUnknown_0041CC70
 {
   public:
+    explicit AchievementManagerImpl(int value);                // 0x00440070
     virtual ~AchievementManagerImpl();                         // 0x00440450 (scalar deleting 0x00440880)
     virtual void AddListener(AchievementManagerListener *);    // 0x00440400
     virtual void RemoveListener(AchievementManagerListener *); // 0x00440240
@@ -77,10 +79,11 @@ class AchievementManagerImpl : public AchievementManager, public FeslUnknown_004
     int FUN_00437650(int status);                                                              // 0x00437650
     // 0x00437C20: unless state is 3, resets every group definition's unk60 (-1) and unk64 (0).
     void FUN_00437C20(int unused);
+    void FUN_00441B90(TxnPacket *response, int unused); // 0x00441B90
     void FUN_00441FE0();                                // 0x00441FE0
     void FUN_00442090(TxnPacket *response, int unused); // 0x00442090
 
-    FeslUnknown_0043C330 *FindGroup(const char *group);                  // 0x00439C00
+    FeslUnknown_0043C330 *FindGroup(const char *group);                     // 0x00439C00
     __declspec(noalias) void FUN_00440600(const char ***names, int *count); // 0x00440600
     void FUN_00441450(TxnPacket *response, int unused);                     // 0x00441450
     void FUN_00441330(const FeslUnknown_0043C3A0 &entry);                   // 0x00441330
@@ -94,10 +97,16 @@ class AchievementManagerImpl : public AchievementManager, public FeslUnknown_004
     void FUN_0043D390(TxnPacket *, FeslUnknown_0043AED0 *); // 0x0043D390
     void FUN_0043DA00(TxnPacket *response, int unused);     // 0x0043DA00
 
+    static void operator delete(void *p, unsigned int size)
+    {
+        FESL::Free(p, size);
+    }
+
     char pad0C[4];
     FeslUnknown_0041CCB0 client;
     int lastStatus;
-    char pad3C[8];
+    int unk3C;
+    int unk40;
     int unk44; // +0x44, PrimarySlot20 (0x00437630) returns unk44 * 0x60 + 0x80
     int state;
     int error;

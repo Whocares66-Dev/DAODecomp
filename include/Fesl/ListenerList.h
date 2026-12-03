@@ -23,12 +23,7 @@ class ListenerList
     virtual __forceinline ~ListenerList() throw()
     {
         _ReadWriteBarrier();
-        void **first = entries.first;
-        entries.last = first;
-        if (first)
-        {
-            entries.allocator.Release(first, entries.limit);
-        }
+        entries.last = entries.first;
     }
 
     void FUN_00433210(Callback callback); // 0x00433210

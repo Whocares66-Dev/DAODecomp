@@ -19,8 +19,6 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 
-extern const char *DAT_00BF1AF0;
-
 // 0x00428940 is ServiceHubImpl's connect step (ecx = the hub; +0x04 lookup manager, +0x48 MAC, +0xE0
 // transactor); it stays on its local view until the hub's member-pointer representation is settled.
 
@@ -117,7 +115,6 @@ struct Manager
     char *FUN_00431850();
 };
 
-
 #pragma pointers_to_members(full_generality, multiple_inheritance)
 struct FeslObject
 {
@@ -190,5 +187,3 @@ void FeslObject::FUN_00428940()
     service->vf08(connection->vf04(), locale, Environment(connection->mode), port,
                   Callback(this, &method, sizeof(method)));
 }
-
-const char *DAT_00BF1AF0;

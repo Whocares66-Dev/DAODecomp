@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <stddef.h>
 
+class ServiceHubImpl;
 
 namespace Fesl
 {
@@ -19,6 +20,7 @@ class TxnPacket;
 class TelemetryManagerImpl : public FeslUnknown_0041CC30, public FeslUnknown_0041D440, public FeslUnknown_0041CC70
 {
   public:
+    explicit TelemetryManagerImpl(::ServiceHubImpl *hub);            // 0x00428A90
     virtual ~TelemetryManagerImpl();                                 // 0x0041E4B0, scalar deleting 0x004236A0
     virtual int FUN_0041E560(int type, int value, const char *text); // 0x0041E560
     virtual void FUN_0041E530(char enabled);                         // 0x0041E530

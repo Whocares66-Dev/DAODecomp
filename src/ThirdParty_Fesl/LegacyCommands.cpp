@@ -8,13 +8,16 @@
 
 extern const char *DAT_00BF1490;
 
-extern unsigned char DAT_00c1da04;
-extern int DAT_00bf13a8;
+namespace Fesl
+{
+unsigned char g_theaterCommandsInitialized;
+const char *g_theaterDomain = "thtr";
+const char *g_errorCodeKey = "errorCode";
+} // namespace Fesl
 
 extern Fesl::LegacyCommand DAT_00bf1b70[51];
 
 extern const char *DAT_00BF1494;
-extern const char *DAT_00BF1484;
 extern const char *PTR_s_localizedMessage_00bf1488;
 
 // FUNCTION: 0x0041E160
@@ -100,9 +103,9 @@ unsigned __stdcall FUN_00420B00(const Fesl::TxnPacket *fields)
 // FUNCTION: 0x004238B0
 void Fesl::TheaterService::FUN_004238B0()
 {
-    if (!DAT_00c1da04)
+    if (!g_theaterCommandsInitialized)
     {
-        int v = DAT_00bf13a8;
+        const char *v = g_theaterDomain;
         const char *p = "";
         DAT_00bf1b70[0].context = v;
         DAT_00bf1b70[0].code = 0x434f4e4e;
@@ -257,7 +260,7 @@ void Fesl::TheaterService::FUN_004238B0()
         DAT_00bf1b70[50].context = v;
         DAT_00bf1b70[50].code = 0x55515545;
         DAT_00bf1b70[50].name = p;
-        DAT_00c1da04 = 1;
+        g_theaterCommandsInitialized = 1;
     }
 }
 
@@ -276,7 +279,7 @@ unsigned __stdcall FUN_00425240(const Fesl::TxnPacket *fields)
 // FUNCTION: 0x00425250
 int __stdcall FUN_00425250(Fesl::TxnPacket *fields)
 {
-    const char *value = reinterpret_cast<const char *>(fields->Find(DAT_00BF1484));
+    const char *value = reinterpret_cast<const char *>(fields->Find(Fesl::g_errorCodeKey));
     if (value)
         return DirtySDK::TagFieldGetNumber(value, 0);
     return 0;
@@ -319,7 +322,4 @@ int __stdcall FUN_00425490(const Fesl::TxnPacket *fields)
     return parameters->GetPacketFragmentationSize() < length;
 }
 
-unsigned char DAT_00c1da04;
-int DAT_00bf13a8 = 11406484;
-const char *DAT_00BF1484 = "errorCode";
 const char *PTR_s_localizedMessage_00bf1488 = "localizedMessage";

@@ -45,9 +45,7 @@ class AchievementService : public TxnService, public HubService
     explicit AchievementService(::ServiceHubImpl *hub);
     virtual int vf00();                             // 0x00428460 (folded)
     virtual LegacyCommand *vf04(TxnPacket *fields); // 0x00425EE0
-    virtual __forceinline ~AchievementService()
-    {
-    } // 0x0042B840 (folded)
+    // 0x0042B840 (folded implicit scalar deleting destructor)
     virtual void FUN_0042BB70(TxnPacket *, const Owner *, unsigned, const char **, unsigned,
                               unsigned); // 0x0042BB70
     virtual void FUN_0042BBF0(TxnPacket *, const Owner *, unsigned, const char **, unsigned,
@@ -65,9 +63,9 @@ class AchievementService : public TxnService, public HubService
     virtual void FUN_0042BDF0(TxnPacket *, const Owner *, const char **, unsigned,
                               const Source *); // 0x0042BDF0
     virtual void FUN_0042BE40(TxnPacket *, const Owner *, const char **, unsigned,
-                              const Source *);                                      // 0x0042BE40
-    virtual void FUN_0042BE90(TxnPacket *, const Owner *, const char **, unsigned); // 0x0042BE90
-    virtual void FUN_0042BF20(TxnPacket *, const Owner *, const char **, unsigned); // 0x0042BF20
+                              const Source *);                                                 // 0x0042BE40
+    virtual void FUN_0042BE90(TxnPacket *, const Owner *, const char **, unsigned);            // 0x0042BE90
+    virtual void FUN_0042BF20(TxnPacket *, const Owner *, const char **, unsigned);            // 0x0042BF20
     virtual void EvalAchievementsByGroup(TxnPacket *, const Owner *, const char **, unsigned); // 0x0042BFB0
 
   private:

@@ -1,61 +1,44 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/UserManagerImpl.h"
+#include "Fesl/UserManagerListener.h"
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/FeslUnknown_00422490.h"
+#include "Fesl/FeslUnknown_00443450.h"
 
-typedef void (*Callback)();
-void FUN_00437B80();
-void FUN_004380E0();
-typedef void(__thiscall *ForEachCallback)(int *, Callback, int, void *, int);
-class FeslTree
+namespace Fesl
 {
-  public:
-    int FUN_00442E80(int);
-};
-struct FeslU13Node
-{
-    virtual void unused();
-    virtual void *value();
-    FeslU13Node *next;
-};
-struct List
-{
-    char pad[0x14];
-    FeslU13Node *head;
-};
-__forceinline char *nextValue(FeslU13Node *&node)
-{
-    char *result = 0;
-    if (node)
-    {
-        result = (char *)node->value();
-        node = node->next;
-    }
-    return result;
-}
-void FUN_004425C0();
-typedef void(__thiscall *RemoveObject)(void *, void *, int);
+
 // Searches the list for an object and updates its tree and registration.
 // From src/ThirdParty_Fesl/0x004432C0_FUN_004432C0.cpp
 // FUNCTION: 0x004432C0
-void __fastcall FUN_004432C0(char *self, void *, int arg, char *object)
+void UserManagerImpl::FUN_004432C0(FeslUnknown_004424B0 *value, FeslUnknown_0041E270 *entry)
 {
-
-    if (object && arg)
+    if (entry && value)
     {
-        List *list = (List *)(self + 4);
-
+        FeslUnknown_004425C0 *list = &entries;
         if (list->head)
         {
-            FeslU13Node *node = list->head;
+            FeslUnknown_00422490 *node = list->head;
             do
             {
-                char *found = nextValue(node);
-                if (object == found)
+                FeslUnknown_00443450 *found = 0;
+                if (node)
                 {
-                    ((FeslTree *)(found + 0xe0))->FUN_00442E80(arg);
-                    ((ForEachCallback)FUN_004380E0)((int *)(self + 0xc0), FUN_00437B80, arg, &object, 1);
-                    if (*(int *)(found + 0xf4) == 0)
-                        ((RemoveObject)FUN_004425C0)(list, found, 1);
+                    found = static_cast<FeslUnknown_00443450 *>(node->GetValue());
+                    node = node->next;
+                }
+                if (reinterpret_cast<void *>(entry) == found)
+                {
+                    found->keys.FUN_00442E80(*value);
+                    listeners.FUN_004380E0(ListenerSlot(&UserManagerListener::vf08), reinterpret_cast<int>(value),
+                                           reinterpret_cast<int>(&entry), 1);
+                    if (found->keys.Count() == 0)
+                        list->FUN_004425C0(found, true);
                     return;
                 }
             } while (node);
         }
     }
 }
+
+} // namespace Fesl

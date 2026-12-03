@@ -3,8 +3,6 @@
 #include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
 
-extern const char DAT_00AE2BA0[];
-
 namespace Fesl
 {
 
@@ -13,7 +11,7 @@ FeslUnknown_00421E00 *FeslUnknown_00421E00::FUN_00421E00(TxnPacket *fields)
 {
     owner = fields;
     unsigned char *out = value;
-    unsigned char *field = fields->Find(DAT_00AE2BA0);
+    unsigned char *field = fields->Find("url");
     if (field)
         DirtySDK::TagFieldGetString(field, out, sizeof(value), (unsigned char *)"");
     else
@@ -22,5 +20,3 @@ FeslUnknown_00421E00 *FeslUnknown_00421E00::FUN_00421E00(TxnPacket *fields)
 }
 
 } // namespace Fesl
-
-const char DAT_00AE2BA0[] = "url";

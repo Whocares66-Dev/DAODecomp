@@ -6,33 +6,32 @@
 #include <string.h>
 #include "Fesl/FeslUnknown_00420960.h"
 
-extern const char *DAT_00BF111C;
-extern Fesl::FeslUnknown_00420780 DAT_00BF175C;
-extern const char *DAT_00BF1760;
-extern unsigned DAT_00BF1764;
-extern const char *DAT_00BF1768;
-extern const char *DAT_00BF176C;
-extern unsigned DAT_00BF1770;
-extern unsigned char DAT_00C1D9F0;
-extern Fesl::LegacyCommand *PTR_DAT_00bf1120[];
-
 namespace Fesl
 {
+const char *g_chunkDomain = "chunk";
+FeslUnknown_00420780 g_chunkCmdGetNextChunk = {0, "GetNextChunk", 0};
+LegacyCommand g_chunkCmdExpireAllChunks = {0, "ExpireAllChunks", 0};
+unsigned char g_chunkCommandsInitialized;
+LegacyCommand *g_chunkCommandTable[] = {
+    reinterpret_cast<LegacyCommand *>(&g_chunkCmdGetNextChunk),
+    &g_chunkCmdExpireAllChunks,
+    0,
+};
 
 // FUNCTION: 0x00421660 Fesl::HubService::`scalar deleting destructor'
 
 // FUNCTION: 0x00426DE0
 ChunkService::ChunkService(ServiceHubImpl *hub) throw() : HubService(hub)
 {
-    if (!DAT_00C1D9F0)
+    if (!g_chunkCommandsInitialized)
     {
-        DAT_00BF175C.name = DAT_00BF111C;
-        DAT_00BF1760 = "GetNextChunk";
-        DAT_00BF1764 = 0;
-        DAT_00BF1768 = DAT_00BF111C;
-        DAT_00BF176C = "ExpireAllChunks";
-        DAT_00BF1770 = 0;
-        DAT_00C1D9F0 = 1;
+        g_chunkCmdGetNextChunk.name = g_chunkDomain;
+        g_chunkCmdGetNextChunk.qualifier = "GetNextChunk";
+        g_chunkCmdGetNextChunk.id = 0;
+        g_chunkCmdExpireAllChunks.context = g_chunkDomain;
+        g_chunkCmdExpireAllChunks.name = "ExpireAllChunks";
+        g_chunkCmdExpireAllChunks.code = 0;
+        g_chunkCommandsInitialized = 1;
     }
 }
 
@@ -53,7 +52,7 @@ LegacyCommand *ChunkService::vf04(TxnPacket *fields)
     int buffer[8];
     if (!ReadTxn(fields, buffer))
         return 0;
-    LegacyCommand **entry = PTR_DAT_00bf1120;
+    LegacyCommand **entry = g_chunkCommandTable;
     while (*entry)
     {
         if (strcmp((*entry)->name, reinterpret_cast<char *>(buffer)) == 0)
@@ -66,7 +65,7 @@ LegacyCommand *ChunkService::vf04(TxnPacket *fields)
 // FUNCTION: 0x00426F00
 void ChunkService::FUN_00426F00(TxnPacket *fields)
 {
-    const char *txn = DAT_00BF1760;
+    const char *txn = g_chunkCmdGetNextChunk.qualifier;
     fields->Clear();
     fields->SetMessageType(0x63686e6b);
     fields->SetString("TXN", txn);
@@ -75,18 +74,10 @@ void ChunkService::FUN_00426F00(TxnPacket *fields)
 // FUNCTION: 0x00426F30
 void ChunkService::FUN_00426F30(TxnPacket *fields)
 {
-    const char *txn = DAT_00BF176C;
+    const char *txn = g_chunkCmdExpireAllChunks.name;
     fields->Clear();
     fields->SetMessageType(0x63686e6b);
     fields->SetString("TXN", txn);
 }
 
 } // namespace Fesl
-
-const char *DAT_00BF111C = "chunk";
-const char *DAT_00BF1760 = "GetNextChunk";
-unsigned DAT_00BF1764;
-const char *DAT_00BF1768;
-const char *DAT_00BF176C = "ExpireAllChunks";
-unsigned DAT_00BF1770;
-unsigned char DAT_00C1D9F0;

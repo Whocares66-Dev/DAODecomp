@@ -20,7 +20,6 @@
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 
-
 namespace Fesl
 {
 // The header declares these ConnectionListener slots without the int their dispatchers pass.
@@ -186,7 +185,7 @@ bool ConnectionStateHandler::FUN_00433F20(int status)
             } m;
             m.type = st;
             m.value = status;
-            owner->FUN_0042C430(0x10, reinterpret_cast<int>(&m));
+            owner->EnterState(0x10, reinterpret_cast<int>(&m));
             return true;
         }
         owner->FUN_00433B10(-220, 2, 5, "");

@@ -45,8 +45,6 @@
 #include "Fesl/FrameworkParametersImpl.h"
 #include "DirtySDK/Socket.h"
 
-
-
 namespace Fesl
 {
 
@@ -84,7 +82,7 @@ __forceinline NameRequest::~NameRequest()
 void ConnectionState1::OnActivate(int arg)
 {
     static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F600();
-    dispatcher->FUN_0042C430(3, arg);
+    dispatcher->EnterState(3, arg);
 }
 
 // From src/ThirdParty_Fesl/0x00431CB0_FUN_00431CB0.cpp
@@ -92,7 +90,7 @@ void ConnectionState1::OnActivate(int arg)
 void ConnectionState2::OnActivate(int)
 {
     static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F600();
-    dispatcher->FUN_0042C430(4, 0);
+    dispatcher->EnterState(4, 0);
 }
 
 // FUNCTION: 0x00431CE0
@@ -125,11 +123,11 @@ void ConnectionState11::vf50()
         r.unk04 = 0;
         r.unk08 = 0;
         r.unk10 = 1;
-        dispatcher->FUN_0042C430(0x12, (int)&r);
+        dispatcher->EnterState(0x12, (int)&r);
     }
     else
     {
-        dispatcher->FUN_0042C430(7, 0);
+        dispatcher->EnterState(7, 0);
     }
 }
 
@@ -185,7 +183,7 @@ void ConnectionState13::vf44(const NameRequest *source)
     {
         ConnectionState12::Activation activation(1);
         activation.record.CopyFrom(source);
-        dispatcher->FUN_0042C430(12, reinterpret_cast<int>(&activation));
+        dispatcher->EnterState(12, reinterpret_cast<int>(&activation));
     }
 }
 
@@ -224,22 +222,22 @@ void ConnectionState13::OnDeactivate(unsigned nextKey)
 // States 9, 12 and 18 share these bodies with states 8 and 0 (0x00431E30, 0x00431EF0, 0x00431F00).
 void ConnectionState9::vf50()
 {
-    dispatcher->FUN_0042C430(7, 0);
+    dispatcher->EnterState(7, 0);
 }
 
 void ConnectionState12::vf50()
 {
-    dispatcher->FUN_0042C430(7, 0);
+    dispatcher->EnterState(7, 0);
 }
 
 void ConnectionState18::vf14()
 {
-    dispatcher->FUN_0042C430(1, 0);
+    dispatcher->EnterState(1, 0);
 }
 
 void ConnectionState18::vf18()
 {
-    dispatcher->FUN_0042C430(2, 0);
+    dispatcher->EnterState(2, 0);
 }
 
 // FUNCTION: 0x00433400
@@ -288,7 +286,7 @@ void ConnectionState3::vf0C()
         int status = DirtySDK::NetConnStatus(0x636f6e6e, 0, 0, 0);
         if (status == 0x2b6f6e6c)
         {
-            dispatcher->FUN_0042C430(6, 0);
+            dispatcher->EnterState(6, 0);
             return;
         }
         if ((status & 0xff000000) == 0x2d000000)
@@ -392,14 +390,14 @@ void ConnectionState7::OnActivate(int value)
 void Fesl::ConnectionState6::vf20()
 {
     DAT_00C1DA20->vf38();
-    dispatcher->FUN_0042C430(7, 0);
+    dispatcher->EnterState(7, 0);
 }
 
 // From src/ThirdParty_Fesl/0x00431D60_FUN_00431D60.cpp
 // FUNCTION: 0x00431D60
 void ConnectionState7::vf10()
 {
-    dispatcher->FUN_0042C430(9, 0);
+    dispatcher->EnterState(9, 0);
 }
 
 // From src/ThirdParty_Fesl/0x00431DF0_FUN_00431DF0.cpp
@@ -418,14 +416,14 @@ void Fesl::ConnectionState10::OnDeactivate(unsigned nextKey)
 // FUNCTION: 0x00431E30
 void ConnectionState8::vf50()
 {
-    dispatcher->FUN_0042C430(7, 0);
+    dispatcher->EnterState(7, 0);
 }
 
 // From src/ThirdParty_Fesl/0x00431E40_FUN_00431E40.cpp
 // FUNCTION: 0x00431E40
 void ConnectionState13::vf50()
 {
-    dispatcher->FUN_0042C430(0xc, 0);
+    dispatcher->EnterState(0xc, 0);
 }
 
 // Handler 14: once the theater connection exists, listens for its state and starts the lookup; otherwise waits.
@@ -453,7 +451,7 @@ void ConnectionState14::vf0C()
 {
     if (pending)
     {
-        dispatcher->FUN_0042C430(15, 0);
+        dispatcher->EnterState(15, 0);
     }
 }
 
@@ -461,7 +459,7 @@ void ConnectionState14::vf0C()
 // FUNCTION: 0x00431EC0
 void Fesl::ConnectionState17::vf18()
 {
-    dispatcher->FUN_0042C430(4, 0);
+    dispatcher->EnterState(4, 0);
 }
 
 // From src/ThirdParty_Fesl/0x00431ED0_FUN_00431ED0.cpp
@@ -469,21 +467,21 @@ void Fesl::ConnectionState17::vf18()
 void Fesl::ConnectionState16::vf1C()
 {
     static_cast<ConnectionStateMachine *>(dispatcher)->unk12A = true;
-    dispatcher->FUN_0042C430(7, 0);
+    dispatcher->EnterState(7, 0);
 }
 
 // From src/ThirdParty_Fesl/0x00431EF0_FUN_00431EF0.cpp
 // FUNCTION: 0x00431EF0
 void Fesl::ConnectionState0::vf14()
 {
-    dispatcher->FUN_0042C430(1, 0);
+    dispatcher->EnterState(1, 0);
 }
 
 // From src/ThirdParty_Fesl/0x00431F00_FUN_00431F00.cpp
 // FUNCTION: 0x00431F00
 void Fesl::ConnectionState0::vf18()
 {
-    dispatcher->FUN_0042C430(2, 0);
+    dispatcher->EnterState(2, 0);
 }
 
 // Starts DirtySDK networking unless the dispatcher keeps it up (flag bit 0) or NetConn is already open.
@@ -507,7 +505,7 @@ void Fesl::ConnectionState4::OnActivate(int arg)
 {
     if (static_cast<ConnectionStateMachine *>(dispatcher)->unk74 != 5)
         DirtySDK::NetConnConnect(0, 0, 0);
-    dispatcher->FUN_0042C430(5, 0);
+    dispatcher->EnterState(5, 0);
 }
 
 // The handlers' default slots 20 and 21: the dispatcher re-enters its post-login state.
@@ -537,7 +535,7 @@ void ConnectionState9::vf28(const char *countryCode)
         }
     }
     CountryActivation record(1, countryCode);
-    dispatcher->FUN_0042C430(10, reinterpret_cast<int>(&record));
+    dispatcher->EnterState(10, reinterpret_cast<int>(&record));
 }
 
 // From src/ThirdParty_Fesl/0x00433580_FUN_00433580.cpp
@@ -595,13 +593,13 @@ void ConnectionState18::vf0C()
         Debug::GetInstance()->vf28();
         active = false;
         if (activation.unk0C == 2)
-            dispatcher->FUN_0042C430(2, 0);
+            dispatcher->EnterState(2, 0);
         else if (activation.unk0C == 1)
         {
             Reopen reopen;
             reopen.unk04 = activation.unk10;
             reopen.type = 8;
-            dispatcher->FUN_0042C430(1, reinterpret_cast<int>(&reopen));
+            dispatcher->EnterState(1, reinterpret_cast<int>(&reopen));
         }
     }
 }

@@ -1,206 +1,31 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#define FESL_OUT_OF_LINE_0041CC30
 #include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/AchievementManagerImpl.h"
+#include "Fesl/FeslUnknown_00437050.h"
 #include "ServiceHubImpl.h"
 #include <intrin.h>
+#include <new>
 #include "Stub.h"
 #include <string.h>
 #include "Physics/IPhysicsTriggerReport.h"
+#include "Fesl/AccountService.h"
 #include "Fesl/AllocatorImpl.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/UserManagerImpl.h"
 
 typedef void(__thiscall *FeslVirtualMethod)(void *, int, int, int, int);
 
-extern int DAT_00AE1A8C, DAT_00AE199C, DAT_00AE57B0, DAT_00AE57A8, DAT_00AE5774, DAT_00AE570C, DAT_00AE5760,
-    DAT_00AE5720, DAT_00AE52EC, DAT_00AE1C00, DAT_00AE55F0;
-class Fesl4403Obj
-{
-  public:
-    void Remove(int);
-};
-class FeslContainer
-{
-  public:
-    void Remove(int);
-};
-void __stdcall FUN_0041CEC0(void *, int);
-struct FeslRecord
-{
-    char data[100];
-};
-void __stdcall FUN_0043F250(FeslRecord *, FeslRecord *);
-class FeslList
-{
-  public:
-    void Clear() throw();
-    __forceinline ~FeslList() throw()
-    {
-        Clear();
-    }
-    int pad[3];
-};
-class List
-{
-  public:
-    void FUN_0043A8C0();
-    void FUN_0043F110();
-};
-// Two node lists (sentinel links, allocator); their destructors 0x00438530
-// and 0x0043A900 free the nodes.
-class FeslDateTimeList
-{
-  public:
-    int pad[3];
-    ~FeslDateTimeList() throw();
-};
-class FeslGroupList
-{
-  public:
-    int pad[3];
-    ~FeslGroupList() throw();
-};
-struct FeslAllocator
-{
-    int unk0;
-    int *unk4;
-    void FUN_0041CEC0(void *, int);
-    __forceinline void release(int *p, int *const &end)
-    {
-        if (p != unk4)
-            FUN_0041CEC0(p, (end - p) * 4);
-    }
-};
-// Data base of the buffer identified by vtable DAT_00AE52EC.
-// The table tag records identity without proposing an unknown source class
-// name.
-template <const int &Table> struct StorageForVtable;
-template <> struct StorageForVtable<DAT_00AE52EC>
-{
-    int *unk4;
-    int *unk8;
-    int *unkC;
-    FeslAllocator unk10;
-    int pad18[10];
-    __forceinline ~StorageForVtable() throw()
-    {
-        if (unk4)
-            unk10.release(unk4, unkC);
-    }
-};
-struct FeslBuffer : StorageForVtable<DAT_00AE52EC>
-{
-    virtual ~FeslBuffer() throw()
-    {
-        _ReadWriteBarrier();
-        unk8 = unk4;
-    }
-};
-// Each type is identified by its observed vtable; these are not proposed source
-// names.
-template <const int &Table> struct ReceiverForVtable;
-template <const int &Table> struct ListBase
-{
-    __forceinline virtual ~ListBase() throw()
-    {
-    }
-    virtual int vf04() = 0;
-    virtual void *vf08(const char *) = 0;
-    virtual void *vf0C(int) = 0;
-    virtual void vf10(void *) = 0;
-};
-template <> struct ReceiverForVtable<DAT_00AE570C> : ListBase<DAT_00AE570C>
-{
-    virtual ~ReceiverForVtable() throw()
-    {
-        list.FUN_0043A8C0();
-    }
-    virtual int vf04();
-    virtual void *vf08(const char *);
-    virtual void *vf0C(int);
-    virtual void vf10(void *);
-    List list;
-    int pad[2];
-};
-template <> struct ReceiverForVtable<DAT_00AE5720> : ListBase<DAT_00AE5720>
-{
-    virtual ~ReceiverForVtable() throw()
-    {
-    }
-    virtual int vf04();
-    virtual void *vf08(const char *);
-    virtual void *vf0C(int);
-    virtual void vf10(void *);
-    FeslGroupList list;
-};
-template <> struct ReceiverForVtable<DAT_00AE5760> : ListBase<DAT_00AE5760>
-{
-    virtual ~ReceiverForVtable() throw()
-    {
-        list.FUN_0043F110();
-    }
-    virtual int vf04();
-    virtual void *vf08(const char *);
-    virtual void *vf0C(int);
-    virtual void vf10(void *);
-    List list;
-    int pad[2];
-};
-struct FeslBase
-{
-    virtual ~FeslBase() throw();
-};
-template <> struct ReceiverForVtable<DAT_00AE55F0> : FeslBase
-{
-    __forceinline virtual ~ReceiverForVtable() throw()
-    {
-    }
-};
-template <> struct ReceiverForVtable<DAT_00AE1A8C>
-{
-    __forceinline virtual ~ReceiverForVtable() throw()
-    {
-    }
-};
-template <> struct ReceiverForVtable<DAT_00AE199C>
-{
-    __forceinline virtual ~ReceiverForVtable() throw()
-    {
-    }
-};
-struct FeslVector
-{
-    FeslRecord *begin, *end, *cap;
-    int allocator;
-    __forceinline ~FeslVector() throw()
-    {
-        typedef void(__thiscall * RangeFn)(void *, FeslRecord *, FeslRecord *);
-        ((RangeFn)FUN_0043F250)(this, begin, end);
-        FeslRecord **v = &begin;
-        if (*v)
-            ((void(__thiscall *)(void *, void *, int))FUN_0041CEC0)(v + 3, *v, (*(v + 2) - *v) * 100);
-    }
-};
+template <> void eastl::ListBase<Fesl::FeslUnknown_00436F30, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::FeslUnknown_00437050, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::FeslUnknown_004371B0, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<Fesl::FeslDateTime, eastl::allocator>::DoClear();
+template <> void eastl::ListBase<eastl::string, eastl::allocator>::DoClear();
 template <>
-class ReceiverForVtable<DAT_00AE57B0> : public ReceiverForVtable<DAT_00AE55F0>,
-                                        public ReceiverForVtable<DAT_00AE1A8C>,
-                                        public ReceiverForVtable<DAT_00AE199C>
-{
-  public:
-    char padC[0x2c];
-    int unk38, unk3C, unk40;
-    char pad44[12];
-    ReceiverForVtable<DAT_00AE570C> list50;
-    ReceiverForVtable<DAT_00AE5760> list60;
-    ReceiverForVtable<DAT_00AE5720> list70;
-    ReceiverForVtable<DAT_00AE570C> list80;
-    ReceiverForVtable<DAT_00AE5720> list90;
-    FeslBuffer bufferA0;
-    FeslVector vectorE0;
-    int unkF0;
-    FeslDateTimeList listF4;
-    FeslList list100;
-    virtual ~ReceiverForVtable() throw();
-};
-// Unregisters the object and destroys its owned lists, buffer, and vector.
-// Its three vtables identify the class; no source class name is known.
+void eastl::vector<eastl::pair<eastl::string, Fesl::FeslUnknown_0043C330>, eastl::allocator>::DoDestroyValues(
+    value_type *first, value_type *last);
+
+void __stdcall FUN_0041CEC0(void *, int);
 
 #pragma intrinsic(_ReadWriteBarrier)
 namespace Physics
@@ -346,41 +171,7 @@ struct FeslOwnerList
     void FUN_004435B0(FeslValue *value, OwnerSet *set);
 };
 
-struct Src
-{
-    int pad[16];
-};
-struct FeslFields
-{
-    int pad[16];
-    void *FUN_00424460(unsigned char *, int);
-    void FUN_004244C0();
-};
-struct Fesl_Holder
-{
-    void FUN_00443B80(Src *, const int *);
-    void FUN_00443E60(int *, unsigned, int *, const int *);
-};
-struct FeslService
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9(FeslFields *, int, int, void *, unsigned);
-    virtual void v10(FeslFields *, int, int, int *, unsigned, int, int);
-};
-struct FeslTop
-{
-    virtual void v0();
-    virtual FeslService *v1();
-};
-FeslTop *FUN_0041E250();
+ServiceHubImpl *FUN_0041E250();
 struct Fesl4403Pair
 {
     int a, b;
@@ -388,11 +179,11 @@ struct Fesl4403Pair
 
 // From src/ThirdParty_Fesl/0x00440450_FUN_00440450.cpp
 // FUNCTION: 0x00440450
-ReceiverForVtable<DAT_00AE57B0>::~ReceiverForVtable() throw()
+Fesl::AchievementManagerImpl::~AchievementManagerImpl()
 {
-    reinterpret_cast<Fesl4403Obj *>(DAT_00C1D9E4)->Remove((int)(ReceiverForVtable<DAT_00AE1A8C> *)this);
-    reinterpret_cast<FeslContainer *>(DAT_00C1DA20)->Remove((int)(ReceiverForVtable<DAT_00AE199C> *)this);
-    unk38 = 0;
+    DAT_00C1D9E4->RemoveListener(static_cast<FeslUnknown_0041D440 *>(this));
+    DAT_00C1DA20->FUN_00433310(static_cast<FeslUnknown_0041CC70 *>(this));
+    lastStatus = 0;
     unk3C = 0;
     unk40 = 0;
 }
@@ -496,33 +287,39 @@ void FeslOwnerList::FUN_004435B0(FeslValue *value, OwnerSet *set)
 // From src/ThirdParty_Fesl/0x00443E60_FUN_00443E60.cpp
 // Builds a request from one or two arrays and submits it.
 // FUNCTION: 0x00443E60
-void Fesl_Holder::FUN_00443E60(int *a, unsigned count, int *b, const int *values)
+void Fesl::UserManagerImpl::vf3C(int aArg, int countArg, int bArg, int valuesArg)
 {
-    FeslFields fields;
+    const char **a = reinterpret_cast<const char **>(aArg);
+    unsigned count = static_cast<unsigned>(countArg);
+    int *b = reinterpret_cast<int *>(bArg);
+    const int *values = reinterpret_cast<const int *>(valuesArg);
+    int fieldsStorage[sizeof(TxnPacket) / sizeof(int)];
+    TxnPacket *fields = reinterpret_cast<TxnPacket *>(fieldsStorage);
     unsigned char *mem;
     if (!b)
     {
         unsigned size = count * 0x50 + 0x100;
         mem = (unsigned char *)Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
-        fields.FUN_00424460(mem, size);
-        FUN_0041E250()->v1()->v10(&fields, 0, 0, a, count, 0, 0);
-        FUN_00443B80((Src *)&fields, values);
+        new (fields) TxnPacket(mem, size);
+        static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(fields, 0, 0, a, count, 0, 0);
+        FUN_00443B80(fields, values);
     }
     else
     {
         unsigned size = count * 0x70 + 0x100;
         mem = (unsigned char *)Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
-        fields.FUN_00424460(mem, size);
+        new (fields) TxnPacket(mem, size);
         Fesl4403Pair *pairs = (Fesl4403Pair *)Fesl::Allocator::GetInstance()->vf07_Allocate(count * 8, 2);
         for (unsigned i = 0; i < count; i++)
         {
             pairs[i].a = b[i];
-            pairs[i].b = a[i];
+            pairs[i].b = reinterpret_cast<int>(a[i]);
         }
-        FUN_0041E250()->v1()->v9(&fields, 0, 0, pairs, count);
-        FUN_00443B80((Src *)&fields, values);
+        static_cast<AccountService *>(FUN_0041E250()->GetService0())
+            ->vf24(fields, 0, 0, reinterpret_cast<const char **>(pairs), count);
+        FUN_00443B80(fields, values);
         Fesl::Allocator::GetInstance()->vf08_Free(pairs, 2);
     }
     Fesl::Allocator::GetInstance()->vf08_Free(mem, 2);
-    fields.FUN_004244C0();
+    fields->~TxnPacket();
 }

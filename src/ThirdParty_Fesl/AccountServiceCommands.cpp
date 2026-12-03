@@ -1,459 +1,134 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/AccountService.h"
-
-extern char DAT_00c1d9ec;
-
-extern void *DAT_00bf1004;
-
-extern void *DAT_00bf14a4;
-
-extern const char *DAT_00bf14a8;
-
-extern int DAT_00bf14ac;
-
-extern void *DAT_00bf14b0;
-
-extern const char *DAT_00bf14b4;
-
-extern int DAT_00bf14b8;
-
-extern void *DAT_00bf14bc;
-
-extern const char *DAT_00bf14c0;
-
-extern int DAT_00bf14c4;
-
-extern void *DAT_00bf14c8;
-
-extern const char *DAT_00bf14cc;
-
-extern int DAT_00bf14d0;
-
-extern void *DAT_00bf14d4;
-
-extern const char *DAT_00bf14d8;
-
-extern int DAT_00bf14dc;
-
-extern void *DAT_00bf14e0;
-
-extern const char *DAT_00bf14e4;
-
-extern int DAT_00bf14e8;
-
-extern void *DAT_00bf14ec;
-
-extern const char *DAT_00bf14f0;
-
-extern int DAT_00bf14f4;
-
-extern void *DAT_00bf14f8;
-
-extern const char *DAT_00bf14fc;
-
-extern int DAT_00bf1500;
-
-extern void *DAT_00bf1504;
-
-extern const char *DAT_00bf1508;
-
-extern int DAT_00bf150c;
-
-extern void *DAT_00bf1510;
-
-extern const char *DAT_00bf1514;
-
-extern int DAT_00bf1518;
-
-extern void *DAT_00bf151c;
-
-extern const char *DAT_00bf1520;
-
-extern int DAT_00bf1524;
-
-extern void *DAT_00bf1528;
-
-extern const char *DAT_00bf152c;
-
-extern int DAT_00bf1530;
-
-extern void *DAT_00bf1534;
-
-extern const char *DAT_00bf1538;
-
-extern int DAT_00bf153c;
-
-extern void *DAT_00bf1540;
-
-extern const char *DAT_00bf1544;
-
-extern int DAT_00bf1548;
-
-extern void *DAT_00bf154c;
-
-extern const char *DAT_00bf1550;
-
-extern int DAT_00bf1554;
-
-extern void *DAT_00bf1558;
-
-extern const char *DAT_00bf155c;
-
-extern int DAT_00bf1560;
-
-extern void *DAT_00bf1564;
-
-extern const char *DAT_00bf1568;
-
-extern int DAT_00bf156c;
-
-extern void *DAT_00bf1570;
-
-extern const char *DAT_00bf1574;
-
-extern int DAT_00bf1578;
-
-extern void *DAT_00bf157c;
-
-extern const char *DAT_00bf1580;
-
-extern int DAT_00bf1584;
-
-extern void *DAT_00bf1588;
-
-extern const char *DAT_00bf158c;
-
-extern int DAT_00bf1590;
-
-extern void *DAT_00bf1594;
-
-extern const char *DAT_00bf1598;
-
-extern int DAT_00bf159c;
-
-extern void *DAT_00bf15a0;
-
-extern const char *DAT_00bf15a4;
-
-extern int DAT_00bf15a8;
-
-extern void *DAT_00bf15ac;
-
-extern const char *DAT_00bf15b0;
-
-extern int DAT_00bf15b4;
-
-extern void *DAT_00bf15b8;
-
-extern const char *DAT_00bf15bc;
-
-extern int DAT_00bf15c0;
-
-extern void *DAT_00bf15c4;
-
-extern const char *DAT_00bf15c8;
-
-extern int DAT_00bf15cc;
-
-extern void *DAT_00bf15d0;
-
-extern const char *DAT_00bf15d4;
-
-extern int DAT_00bf15d8;
-
-extern void *DAT_00bf15dc;
-
-extern const char *DAT_00bf15e0;
-
-extern int DAT_00bf15e4;
-
-extern void *DAT_00bf15e8;
-
-extern const char *DAT_00bf15ec;
-
-extern int DAT_00bf15f0;
-
-extern void *DAT_00bf15f4;
-
-extern const char *DAT_00bf15f8;
-
-extern int DAT_00bf15fc;
-
-#include "Fesl/TxnPacket.h"
-#include "Fesl/FeslDate.h"
-#include "ServiceHubImpl.h"
 #include "Fesl/LegacyCommand.h"
-#include "DirtySDK/TagField.h"
-#include <string.h>
-#include <stdio.h>
-#include <new>
 
-extern Fesl::LegacyCommand *DAT_00BF1008[];
-
-extern const char DAT_00AE31D8[];
-
-extern const char DAT_00AE39B8[];
-
-extern const char DAT_00AE39F8[];
-
-extern const char DAT_00AE4328[];
-
-extern const char DAT_00AE433C[];
-
-extern const char DAT_00AE4350[];
-
-extern const char DAT_00AE438C[];
-
-static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
+namespace Fesl
 {
-    unsigned char *txn = fields->Find("TXN");
-    if (txn)
-    {
-        DirtySDK::TagFieldGetString(txn, reinterpret_cast<unsigned char *>(buffer), 32, (unsigned char *)"");
-        return true;
-    }
-    return false;
-}
+extern char g_acctCommandsInitialized;
+extern const char *g_acctDomain;
+extern LegacyCommand g_acctCmdNuLogin;
+extern LegacyCommand g_acctCmdNuAddAccount;
+extern LegacyCommand g_acctCmdNuAddPersona;
+extern LegacyCommand g_acctCmdNuDisablePersona;
+extern LegacyCommand g_acctCmdGetCountryList;
+extern LegacyCommand g_acctCmdNuGetTos;
+extern LegacyCommand g_acctCmdNuCreateEncryptedToken;
+extern LegacyCommand g_acctCmdNuSuggestPersonas;
+extern LegacyCommand g_acctCmdNuLoginPersona;
+extern LegacyCommand g_acctCmdNuUpdatePassword;
+extern LegacyCommand g_acctCmdNuGetAccount;
+extern LegacyCommand g_acctCmdNuGetAccountByNuid;
+extern LegacyCommand g_acctCmdNuGetAccountByPS3Ticket;
+extern LegacyCommand g_acctCmdNuGetPersonas;
+extern LegacyCommand g_acctCmdNuUpdateAccount;
+extern LegacyCommand g_acctCmdGameSpyPreAuth;
+extern LegacyCommand g_acctCmdNuXBL360Login;
+extern LegacyCommand g_acctCmdNuXBL360AddAccount;
+extern LegacyCommand g_acctCmdNuPS3Login;
+extern LegacyCommand g_acctCmdNuPS3AddAccount;
+extern LegacyCommand g_acctCmdTransactionException;
+extern LegacyCommand g_acctCmdNuLookupUserInfo;
+extern LegacyCommand g_acctCmdNuSearchOwners;
+extern LegacyCommand g_acctCmdGetTelemetryToken;
+extern LegacyCommand g_acctCmdNuGetEntitlements;
+extern LegacyCommand g_acctCmdNuGetEntitlementCount;
+extern LegacyCommand g_acctCmdNuEntitleGame;
+extern LegacyCommand g_acctCmdNuEntitleUser;
+extern LegacyCommand g_acctCmdGetLockerURL;
+} // namespace Fesl
 
 // FUNCTION: 0x004216B0
 void Fesl::AccountService::FUN_004216B0()
 {
-    if (!DAT_00c1d9ec)
+    if (!g_acctCommandsInitialized)
     {
-        DAT_00bf14a4 = DAT_00bf1004;
-        DAT_00bf14a8 = "NuLogin";
-        DAT_00bf14ac = 0;
-        DAT_00bf14b0 = DAT_00bf1004;
-        DAT_00bf14b4 = "NuAddAccount";
-        DAT_00bf14b8 = 0;
-        DAT_00bf14bc = DAT_00bf1004;
-        DAT_00bf14c0 = "NuAddPersona";
-        DAT_00bf14c4 = 0;
-        DAT_00bf14c8 = DAT_00bf1004;
-        DAT_00bf14cc = "NuDisablePersona";
-        DAT_00bf14d0 = 0;
-        DAT_00bf14d4 = DAT_00bf1004;
-        DAT_00bf14d8 = "GetCountryList";
-        DAT_00bf14dc = 0;
-        DAT_00bf14e0 = DAT_00bf1004;
-        DAT_00bf14e4 = "NuGetTos";
-        DAT_00bf14e8 = 0;
-        DAT_00bf14ec = DAT_00bf1004;
-        DAT_00bf14f0 = "NuCreateEncryptedToken";
-        DAT_00bf14f4 = 0;
-        DAT_00bf14f8 = DAT_00bf1004;
-        DAT_00bf14fc = "NuSuggestPersonas";
-        DAT_00bf1500 = 0;
-        DAT_00bf1504 = DAT_00bf1004;
-        DAT_00bf1508 = "NuLoginPersona";
-        DAT_00bf150c = 0;
-        DAT_00bf1510 = DAT_00bf1004;
-        DAT_00bf1514 = "NuUpdatePassword";
-        DAT_00bf1518 = 0;
-        DAT_00bf151c = DAT_00bf1004;
-        DAT_00bf1520 = "NuGetAccount";
-        DAT_00bf1524 = 0;
-        DAT_00bf1528 = DAT_00bf1004;
-        DAT_00bf152c = "NuGetAccountByNuid";
-        DAT_00bf1530 = 0;
-        DAT_00bf1534 = DAT_00bf1004;
-        DAT_00bf1538 = "NuGetAccountByPS3Ticket";
-        DAT_00bf153c = 0;
-        DAT_00bf1540 = DAT_00bf1004;
-        DAT_00bf1544 = "NuGetPersonas";
-        DAT_00bf1548 = 0;
-        DAT_00bf154c = DAT_00bf1004;
-        DAT_00bf1550 = "NuUpdateAccount";
-        DAT_00bf1554 = 0;
-        DAT_00bf1558 = DAT_00bf1004;
-        DAT_00bf155c = "GameSpyPreAuth";
-        DAT_00bf1560 = 0;
-        DAT_00bf1564 = DAT_00bf1004;
-        DAT_00bf1568 = "NuXBL360Login";
-        DAT_00bf156c = 0;
-        DAT_00bf1570 = DAT_00bf1004;
-        DAT_00bf1574 = "NuXBL360AddAccount";
-        DAT_00bf1578 = 0;
-        DAT_00bf157c = DAT_00bf1004;
-        DAT_00bf1580 = "NuPS3Login";
-        DAT_00bf1584 = 0;
-        DAT_00bf1588 = DAT_00bf1004;
-        DAT_00bf158c = "NuPS3AddAccount";
-        DAT_00bf1590 = 0;
-        DAT_00bf1594 = DAT_00bf1004;
-        DAT_00bf1598 = "TransactionException";
-        DAT_00bf159c = 0;
-        DAT_00bf15a0 = DAT_00bf1004;
-        DAT_00bf15a4 = "NuLookupUserInfo";
-        DAT_00bf15a8 = 0;
-        DAT_00bf15ac = DAT_00bf1004;
-        DAT_00bf15b0 = "NuSearchOwners";
-        DAT_00bf15b4 = 0;
-        DAT_00bf15b8 = DAT_00bf1004;
-        DAT_00bf15bc = "GetTelemetryToken";
-        DAT_00bf15c0 = 0;
-        DAT_00bf15c4 = DAT_00bf1004;
-        DAT_00bf15c8 = "NuGetEntitlements";
-        DAT_00bf15cc = 0;
-        DAT_00bf15d0 = DAT_00bf1004;
-        DAT_00bf15d4 = "NuGetEntitlementCount";
-        DAT_00bf15d8 = 0;
-        DAT_00bf15dc = DAT_00bf1004;
-        DAT_00bf15e0 = "NuEntitleGame";
-        DAT_00bf15e4 = 0;
-        DAT_00bf15e8 = DAT_00bf1004;
-        DAT_00bf15ec = "NuEntitleUser";
-        DAT_00bf15f0 = 0;
-        DAT_00bf15f4 = DAT_00bf1004;
-        DAT_00bf15f8 = "GetLockerURL";
-        DAT_00bf15fc = 0;
-        DAT_00c1d9ec = 1;
+        g_acctCmdNuLogin.context = g_acctDomain;
+        g_acctCmdNuLogin.name = "NuLogin";
+        g_acctCmdNuLogin.code = 0;
+        g_acctCmdNuAddAccount.context = g_acctDomain;
+        g_acctCmdNuAddAccount.name = "NuAddAccount";
+        g_acctCmdNuAddAccount.code = 0;
+        g_acctCmdNuAddPersona.context = g_acctDomain;
+        g_acctCmdNuAddPersona.name = "NuAddPersona";
+        g_acctCmdNuAddPersona.code = 0;
+        g_acctCmdNuDisablePersona.context = g_acctDomain;
+        g_acctCmdNuDisablePersona.name = "NuDisablePersona";
+        g_acctCmdNuDisablePersona.code = 0;
+        g_acctCmdGetCountryList.context = g_acctDomain;
+        g_acctCmdGetCountryList.name = "GetCountryList";
+        g_acctCmdGetCountryList.code = 0;
+        g_acctCmdNuGetTos.context = g_acctDomain;
+        g_acctCmdNuGetTos.name = "NuGetTos";
+        g_acctCmdNuGetTos.code = 0;
+        g_acctCmdNuCreateEncryptedToken.context = g_acctDomain;
+        g_acctCmdNuCreateEncryptedToken.name = "NuCreateEncryptedToken";
+        g_acctCmdNuCreateEncryptedToken.code = 0;
+        g_acctCmdNuSuggestPersonas.context = g_acctDomain;
+        g_acctCmdNuSuggestPersonas.name = "NuSuggestPersonas";
+        g_acctCmdNuSuggestPersonas.code = 0;
+        g_acctCmdNuLoginPersona.context = g_acctDomain;
+        g_acctCmdNuLoginPersona.name = "NuLoginPersona";
+        g_acctCmdNuLoginPersona.code = 0;
+        g_acctCmdNuUpdatePassword.context = g_acctDomain;
+        g_acctCmdNuUpdatePassword.name = "NuUpdatePassword";
+        g_acctCmdNuUpdatePassword.code = 0;
+        g_acctCmdNuGetAccount.context = g_acctDomain;
+        g_acctCmdNuGetAccount.name = "NuGetAccount";
+        g_acctCmdNuGetAccount.code = 0;
+        g_acctCmdNuGetAccountByNuid.context = g_acctDomain;
+        g_acctCmdNuGetAccountByNuid.name = "NuGetAccountByNuid";
+        g_acctCmdNuGetAccountByNuid.code = 0;
+        g_acctCmdNuGetAccountByPS3Ticket.context = g_acctDomain;
+        g_acctCmdNuGetAccountByPS3Ticket.name = "NuGetAccountByPS3Ticket";
+        g_acctCmdNuGetAccountByPS3Ticket.code = 0;
+        g_acctCmdNuGetPersonas.context = g_acctDomain;
+        g_acctCmdNuGetPersonas.name = "NuGetPersonas";
+        g_acctCmdNuGetPersonas.code = 0;
+        g_acctCmdNuUpdateAccount.context = g_acctDomain;
+        g_acctCmdNuUpdateAccount.name = "NuUpdateAccount";
+        g_acctCmdNuUpdateAccount.code = 0;
+        g_acctCmdGameSpyPreAuth.context = g_acctDomain;
+        g_acctCmdGameSpyPreAuth.name = "GameSpyPreAuth";
+        g_acctCmdGameSpyPreAuth.code = 0;
+        g_acctCmdNuXBL360Login.context = g_acctDomain;
+        g_acctCmdNuXBL360Login.name = "NuXBL360Login";
+        g_acctCmdNuXBL360Login.code = 0;
+        g_acctCmdNuXBL360AddAccount.context = g_acctDomain;
+        g_acctCmdNuXBL360AddAccount.name = "NuXBL360AddAccount";
+        g_acctCmdNuXBL360AddAccount.code = 0;
+        g_acctCmdNuPS3Login.context = g_acctDomain;
+        g_acctCmdNuPS3Login.name = "NuPS3Login";
+        g_acctCmdNuPS3Login.code = 0;
+        g_acctCmdNuPS3AddAccount.context = g_acctDomain;
+        g_acctCmdNuPS3AddAccount.name = "NuPS3AddAccount";
+        g_acctCmdNuPS3AddAccount.code = 0;
+        g_acctCmdTransactionException.context = g_acctDomain;
+        g_acctCmdTransactionException.name = "TransactionException";
+        g_acctCmdTransactionException.code = 0;
+        g_acctCmdNuLookupUserInfo.context = g_acctDomain;
+        g_acctCmdNuLookupUserInfo.name = "NuLookupUserInfo";
+        g_acctCmdNuLookupUserInfo.code = 0;
+        g_acctCmdNuSearchOwners.context = g_acctDomain;
+        g_acctCmdNuSearchOwners.name = "NuSearchOwners";
+        g_acctCmdNuSearchOwners.code = 0;
+        g_acctCmdGetTelemetryToken.context = g_acctDomain;
+        g_acctCmdGetTelemetryToken.name = "GetTelemetryToken";
+        g_acctCmdGetTelemetryToken.code = 0;
+        g_acctCmdNuGetEntitlements.context = g_acctDomain;
+        g_acctCmdNuGetEntitlements.name = "NuGetEntitlements";
+        g_acctCmdNuGetEntitlements.code = 0;
+        g_acctCmdNuGetEntitlementCount.context = g_acctDomain;
+        g_acctCmdNuGetEntitlementCount.name = "NuGetEntitlementCount";
+        g_acctCmdNuGetEntitlementCount.code = 0;
+        g_acctCmdNuEntitleGame.context = g_acctDomain;
+        g_acctCmdNuEntitleGame.name = "NuEntitleGame";
+        g_acctCmdNuEntitleGame.code = 0;
+        g_acctCmdNuEntitleUser.context = g_acctDomain;
+        g_acctCmdNuEntitleUser.name = "NuEntitleUser";
+        g_acctCmdNuEntitleUser.code = 0;
+        g_acctCmdGetLockerURL.context = g_acctDomain;
+        g_acctCmdGetLockerURL.name = "GetLockerURL";
+        g_acctCmdGetLockerURL.code = 0;
+        g_acctCommandsInitialized = 1;
     }
-}
-
-extern char DAT_00c1d9ec;
-
-extern void *DAT_00bf1004;
-
-extern void *DAT_00bf14a4;
-
-extern const char *DAT_00bf14a8;
-
-extern int DAT_00bf14ac;
-
-extern void *DAT_00bf14b0;
-
-extern const char *DAT_00bf14b4;
-
-extern int DAT_00bf14b8;
-
-extern void *DAT_00bf14bc;
-
-extern int DAT_00bf14c4;
-
-extern void *DAT_00bf14c8;
-
-extern int DAT_00bf14d0;
-
-extern void *DAT_00bf14d4;
-
-extern int DAT_00bf14dc;
-
-extern void *DAT_00bf14e0;
-
-extern int DAT_00bf14e8;
-
-extern void *DAT_00bf14ec;
-
-extern int DAT_00bf14f4;
-
-extern void *DAT_00bf14f8;
-
-extern int DAT_00bf1500;
-
-extern void *DAT_00bf1504;
-
-extern const char *DAT_00bf1508;
-
-extern int DAT_00bf150c;
-
-extern void *DAT_00bf1510;
-
-extern int DAT_00bf1518;
-
-extern void *DAT_00bf151c;
-
-extern int DAT_00bf1524;
-
-extern void *DAT_00bf1528;
-
-extern int DAT_00bf1530;
-
-extern void *DAT_00bf1534;
-
-extern int DAT_00bf153c;
-
-extern void *DAT_00bf1540;
-
-extern int DAT_00bf1548;
-
-extern void *DAT_00bf154c;
-
-extern const char *DAT_00bf1550;
-
-extern int DAT_00bf1554;
-
-extern void *DAT_00bf1558;
-
-extern int DAT_00bf1560;
-
-extern void *DAT_00bf1564;
-
-extern int DAT_00bf156c;
-
-extern void *DAT_00bf1570;
-
-extern const char *DAT_00bf1574;
-
-extern int DAT_00bf1578;
-
-extern void *DAT_00bf157c;
-
-extern int DAT_00bf1584;
-
-extern void *DAT_00bf1588;
-
-extern const char *DAT_00bf158c;
-
-extern int DAT_00bf1590;
-
-extern void *DAT_00bf1594;
-
-extern const char *DAT_00bf1598;
-
-extern int DAT_00bf159c;
-
-extern void *DAT_00bf15a0;
-
-extern const char *DAT_00bf15a4;
-
-extern int DAT_00bf15a8;
-
-extern void *DAT_00bf15ac;
-
-extern const char *DAT_00bf15b0;
-
-extern int DAT_00bf15b4;
-
-extern void *DAT_00bf15b8;
-
-extern int DAT_00bf15c0;
-
-extern void *DAT_00bf15c4;
-
-extern int DAT_00bf15cc;
-
-extern void *DAT_00bf15d0;
-
-extern const char *DAT_00bf15d4;
-
-extern int DAT_00bf15d8;
-
-extern void *DAT_00bf15dc;
-
-extern const char *DAT_00bf15e0;
-
-extern int DAT_00bf15e4;
-
-extern void *DAT_00bf15e8;
-
-extern int DAT_00bf15f0;
-
-extern void *DAT_00bf15f4;
-
-extern int DAT_00bf15fc;
-
-__forceinline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : HubService(hub)
-{
-    FUN_004216B0();
 }

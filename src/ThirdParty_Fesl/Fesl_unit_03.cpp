@@ -2,9 +2,9 @@
 #include "ServiceHubImpl.h"
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/AchievementManagerListener.h"
+#include "Fesl/NextChunkReader.h"
 #include "Fesl/TxnPacket.h"
 #include <stdio.h>
-extern const char *DAT_00BF1ACC;
 int FUN_0041E160(unsigned);
 
 #include <string.h>
@@ -143,12 +143,6 @@ struct FeslRecord
     Source source;
 };
 FeslRecord *__fastcall FUN_004221B0(FeslRecord *);
-struct FeslChunkFlag
-{
-    int data[3];
-    FeslChunkFlag(Fesl::TxnPacket *);
-    bool FUN_00426790(FeslRecord *);
-};
 struct Allocator
 {
     void *FUN_0041CE80(unsigned, int);
@@ -220,10 +214,10 @@ void FeslHandler::FUN_00439160(Fesl::TxnPacket *owner, int unused)
     if (!owner->HasError())
     {
         v3();
-        FeslChunkFlag flag(owner);
+        Fesl::NextChunkReader flag(owner);
         FeslRecord record;
         FUN_004221B0(&record);
-        if (flag.FUN_00426790(&record))
+        if (flag.FUN_00426790(reinterpret_cast<Fesl::FeslUnknown_004221B0 *>(&record)))
         {
             do
             {
@@ -238,7 +232,7 @@ void FeslHandler::FUN_00439160(Fesl::TxnPacket *owner, int unused)
                 node->prev = head->prev;
                 head->prev->next = node;
                 head->prev = node;
-            } while (flag.FUN_00426790(&record));
+            } while (flag.FUN_00426790(reinterpret_cast<Fesl::FeslUnknown_004221B0 *>(&record)));
         }
         Manager *manager = reinterpret_cast<Global *>(DAT_00C1D9E4)->v15();
         result = manager->FUN_00437650(0);
@@ -252,5 +246,3 @@ void FeslHandler::FUN_00439160(Fesl::TxnPacket *owner, int unused)
     Manager *manager = reinterpret_cast<Global *>(DAT_00C1D9E4)->v15();
     manager->container.FUN_00437E20(Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf1C), (int)this, result);
 }
-
-const char *DAT_00BF1ACC;

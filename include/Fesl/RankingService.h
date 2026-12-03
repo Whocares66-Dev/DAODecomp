@@ -34,9 +34,7 @@ class RankingService : public TxnService, public HubService
 
     virtual int vf00();                             // slot 0, 0x00428460 (folded)
     virtual LegacyCommand *vf04(TxnPacket *fields); // slot 1, 0x00428480
-    virtual __forceinline ~RankingService()
-    {
-    } // slot 2, 0x0042B840 (folded scalar deleting)
+    // slot 2, 0x0042B840 (folded implicit scalar deleting destructor)
     // The requests, one slot per command of the table (TXN names). VC8 lays an overload set out in reverse
     // declaration order: each pair below is declared slot 7 before slot 6, slot 9 before slot 8.
     virtual void UpdateStats(TxnPacket *fields, StatUpdate *updates, unsigned count); // slot 3, 0x0042CD40

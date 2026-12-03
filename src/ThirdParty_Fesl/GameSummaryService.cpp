@@ -7,126 +7,108 @@
 #include "Fesl/GameSummaryService.h"
 #include "Fesl/FeslStatService.h"
 
-extern unsigned char DAT_00C1D9FA;
-extern void *DAT_00BF12A8;
-extern void *DAT_00BF1924;
-extern const char *DAT_00BF1928;
-extern int DAT_00BF192C;
-extern void *DAT_00BF1930;
-extern const char *DAT_00BF1934;
-extern int DAT_00BF1938;
-extern void *DAT_00BF193C;
-extern const char *DAT_00BF1940;
-extern int DAT_00BF1944;
-extern void *DAT_00BF1948;
-extern const char *DAT_00BF194C;
-extern int DAT_00BF1950;
-extern void *DAT_00BF1954;
-extern const char *DAT_00BF1958;
-extern int DAT_00BF195C;
-extern void *DAT_00BF1960;
-extern const char *DAT_00BF1964;
-extern int DAT_00BF1968;
-extern void *DAT_00BF196C;
-extern const char *DAT_00BF1970;
-extern int DAT_00BF1974;
-extern void *DAT_00BF1978;
-extern const char *DAT_00BF197C;
-extern int DAT_00BF1980;
-extern void *DAT_00BF1984;
-extern const char *DAT_00BF1988;
-extern int DAT_00BF198C;
-extern void *DAT_00BF1990;
-extern const char *DAT_00BF1994;
-extern int DAT_00BF1998;
-extern void *DAT_00BF199C;
-extern const char *DAT_00BF19A0;
-extern int DAT_00BF19A4;
-extern void *DAT_00BF19A8;
-extern const char *DAT_00BF19AC;
-extern int DAT_00BF19B0;
-extern void *DAT_00BF19B4;
-extern const char *DAT_00BF19B8;
-extern int DAT_00BF19BC;
-extern void *DAT_00BF19C0;
-extern const char *DAT_00BF19C4;
-extern int DAT_00BF19C8;
-extern void *DAT_00BF19CC;
-extern const char *DAT_00BF19D0;
-extern int DAT_00BF19D4;
-extern void *DAT_00BF19D8;
-extern const char *DAT_00BF19DC;
-extern int DAT_00BF19E0;
-extern void *DAT_00BF19E4;
-extern const char *DAT_00BF19E8;
-extern int DAT_00BF19EC;
-extern const char *DAT_00BF12AC;
+extern Fesl::LegacyCommand DAT_00BF19E4;
 
-extern const char DAT_00AE31D8[];
-extern const char DAT_00AE3C24[];
-extern Fesl::LegacyCommand *DAT_00BF12B0[];
-extern const char DAT_00AE3108[];
-extern const char DAT_00AE2F38[];
-extern const char DAT_00AE319C[];
-extern const char DAT_00AE3C6C[];
+namespace Fesl
+{
+unsigned char g_gsumCommandsInitialized;
+const char *g_gsumDomain = "gsum";
+const char *g_gsumFinishTimeKey = "finishTime";
+LegacyCommand g_gsumCmdGetSessionId = {"", 0, 0};
+LegacyCommand g_gsumCmdStartReport = {"", 0, 0};
+LegacyCommand g_gsumCmdAddGameSummary = {"", 0, 0};
+LegacyCommand g_gsumCmdAddTeamInfo = {"", 0, 0};
+LegacyCommand g_gsumCmdAddPlayerInfo = {"", 0, 0};
+LegacyCommand g_gsumCmdAddGameEvents = {"", 0, 0};
+LegacyCommand g_gsumCmdAddGameData = {"", 0, 0};
+LegacyCommand g_gsumCmdAddStats = {"", 0, 0};
+LegacyCommand g_gsumCmdAddAchievements = {"", 0, 0};
+LegacyCommand g_gsumCmdEndReport = {"", 0, 0};
+LegacyCommand g_gsumCmdGetGameHistory = {"", 0, 0};
+LegacyCommand g_gsumCmdGetGameSummary = {"", 0, 0};
+LegacyCommand g_gsumCmdGetPlayerInfo = {"", 0, 0};
+LegacyCommand g_gsumCmdGetTeamInfo = {"", 0, 0};
+LegacyCommand g_gsumCmdGetGameData = {"", 0, 0};
+LegacyCommand g_gsumCmdGetGameEvents = {"", 0, 0};
+LegacyCommand *g_gsumCommandTable[] = {
+    &g_gsumCmdGetSessionId,
+    &g_gsumCmdStartReport,
+    &g_gsumCmdAddGameSummary,
+    &g_gsumCmdAddTeamInfo,
+    &g_gsumCmdAddPlayerInfo,
+    &g_gsumCmdAddGameEvents,
+    &g_gsumCmdAddGameData,
+    &g_gsumCmdAddStats,
+    &g_gsumCmdAddAchievements,
+    &g_gsumCmdEndReport,
+    &g_gsumCmdGetGameHistory,
+    &g_gsumCmdGetGameSummary,
+    &g_gsumCmdGetPlayerInfo,
+    &g_gsumCmdGetTeamInfo,
+    &g_gsumCmdGetGameData,
+    &g_gsumCmdGetGameEvents,
+    &DAT_00BF19E4,
+    0,
+};
+} // namespace Fesl
 
 // FUNCTION: 0x00422F20
 void FUN_00422F20()
 {
-    if (!DAT_00C1D9FA)
+    if (!Fesl::g_gsumCommandsInitialized)
     {
-        DAT_00BF1924 = DAT_00BF12A8;
-        DAT_00BF1928 = "GetSessionId";
-        DAT_00BF192C = 0;
-        DAT_00BF1930 = DAT_00BF12A8;
-        DAT_00BF1934 = "StartReport";
-        DAT_00BF1938 = 0;
-        DAT_00BF193C = DAT_00BF12A8;
-        DAT_00BF1940 = "AddGameSummary";
-        DAT_00BF1944 = 0;
-        DAT_00BF1948 = DAT_00BF12A8;
-        DAT_00BF194C = "AddTeamInfo";
-        DAT_00BF1950 = 0;
-        DAT_00BF1954 = DAT_00BF12A8;
-        DAT_00BF1958 = "AddPlayerInfo";
-        DAT_00BF195C = 0;
-        DAT_00BF1960 = DAT_00BF12A8;
-        DAT_00BF1964 = "AddGameEvents";
-        DAT_00BF1968 = 0;
-        DAT_00BF196C = DAT_00BF12A8;
-        DAT_00BF1970 = "AddGameData";
-        DAT_00BF1974 = 0;
-        DAT_00BF1978 = DAT_00BF12A8;
-        DAT_00BF197C = "AddStats";
-        DAT_00BF1980 = 0;
-        DAT_00BF1984 = DAT_00BF12A8;
-        DAT_00BF1988 = "AddAchievements";
-        DAT_00BF198C = 0;
-        DAT_00BF1990 = DAT_00BF12A8;
-        DAT_00BF1994 = "EndReport";
-        DAT_00BF1998 = 0;
-        DAT_00BF199C = DAT_00BF12A8;
-        DAT_00BF19A0 = "GetGameHistory";
-        DAT_00BF19A4 = 0;
-        DAT_00BF19A8 = DAT_00BF12A8;
-        DAT_00BF19AC = "GetGameSummary";
-        DAT_00BF19B0 = 0;
-        DAT_00BF19B4 = DAT_00BF12A8;
-        DAT_00BF19B8 = "GetPlayerInfo";
-        DAT_00BF19BC = 0;
-        DAT_00BF19C0 = DAT_00BF12A8;
-        DAT_00BF19C4 = "GetTeamInfo";
-        DAT_00BF19C8 = 0;
-        DAT_00BF19CC = DAT_00BF12A8;
-        DAT_00BF19D0 = "GetGameData";
-        DAT_00BF19D4 = 0;
-        DAT_00BF19D8 = DAT_00BF12A8;
-        DAT_00BF19DC = "GetGameEvents";
-        DAT_00BF19E0 = 0;
-        DAT_00BF19E4 = DAT_00BF12A8;
-        DAT_00BF19E8 = "GameSummaryUpdateState";
-        DAT_00BF19EC = 0;
-        DAT_00C1D9FA = 1;
+        Fesl::g_gsumCmdGetSessionId.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdGetSessionId.name = "GetSessionId";
+        Fesl::g_gsumCmdGetSessionId.code = 0;
+        Fesl::g_gsumCmdStartReport.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdStartReport.name = "StartReport";
+        Fesl::g_gsumCmdStartReport.code = 0;
+        Fesl::g_gsumCmdAddGameSummary.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdAddGameSummary.name = "AddGameSummary";
+        Fesl::g_gsumCmdAddGameSummary.code = 0;
+        Fesl::g_gsumCmdAddTeamInfo.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdAddTeamInfo.name = "AddTeamInfo";
+        Fesl::g_gsumCmdAddTeamInfo.code = 0;
+        Fesl::g_gsumCmdAddPlayerInfo.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdAddPlayerInfo.name = "AddPlayerInfo";
+        Fesl::g_gsumCmdAddPlayerInfo.code = 0;
+        Fesl::g_gsumCmdAddGameEvents.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdAddGameEvents.name = "AddGameEvents";
+        Fesl::g_gsumCmdAddGameEvents.code = 0;
+        Fesl::g_gsumCmdAddGameData.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdAddGameData.name = "AddGameData";
+        Fesl::g_gsumCmdAddGameData.code = 0;
+        Fesl::g_gsumCmdAddStats.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdAddStats.name = "AddStats";
+        Fesl::g_gsumCmdAddStats.code = 0;
+        Fesl::g_gsumCmdAddAchievements.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdAddAchievements.name = "AddAchievements";
+        Fesl::g_gsumCmdAddAchievements.code = 0;
+        Fesl::g_gsumCmdEndReport.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdEndReport.name = "EndReport";
+        Fesl::g_gsumCmdEndReport.code = 0;
+        Fesl::g_gsumCmdGetGameHistory.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdGetGameHistory.name = "GetGameHistory";
+        Fesl::g_gsumCmdGetGameHistory.code = 0;
+        Fesl::g_gsumCmdGetGameSummary.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdGetGameSummary.name = "GetGameSummary";
+        Fesl::g_gsumCmdGetGameSummary.code = 0;
+        Fesl::g_gsumCmdGetPlayerInfo.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdGetPlayerInfo.name = "GetPlayerInfo";
+        Fesl::g_gsumCmdGetPlayerInfo.code = 0;
+        Fesl::g_gsumCmdGetTeamInfo.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdGetTeamInfo.name = "GetTeamInfo";
+        Fesl::g_gsumCmdGetTeamInfo.code = 0;
+        Fesl::g_gsumCmdGetGameData.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdGetGameData.name = "GetGameData";
+        Fesl::g_gsumCmdGetGameData.code = 0;
+        Fesl::g_gsumCmdGetGameEvents.context = Fesl::g_gsumDomain;
+        Fesl::g_gsumCmdGetGameEvents.name = "GetGameEvents";
+        Fesl::g_gsumCmdGetGameEvents.code = 0;
+        DAT_00BF19E4.context = Fesl::g_gsumDomain;
+        DAT_00BF19E4.name = "GameSummaryUpdateState";
+        DAT_00BF19E4.code = 0;
+        Fesl::g_gsumCommandsInitialized = 1;
     }
 }
 
@@ -147,7 +129,7 @@ Fesl::LegacyCommand *Fesl::GameSummaryService::vf04(Fesl::TxnPacket *fields)
     int buffer[8];
     if (!ReadTxn(fields, buffer))
         return 0;
-    Fesl::LegacyCommand **entry = DAT_00BF12B0;
+    Fesl::LegacyCommand **entry = g_gsumCommandTable;
     while (*entry)
     {
         if (strcmp((*entry)->name, reinterpret_cast<char *>(buffer)) == 0)
@@ -160,22 +142,22 @@ Fesl::LegacyCommand *Fesl::GameSummaryService::vf04(Fesl::TxnPacket *fields)
 // FUNCTION: 0x00427980
 void Fesl::GameSummaryService::GetSessionId(TxnPacket *self, int numberOfReporters)
 {
-    const char *value = DAT_00BF1928;
+    const char *value = g_gsumCmdGetSessionId.name;
     self->Clear();
     self->SetMessageType(0x6773756d);
-    self->SetString(DAT_00AE31D8, value);
-    self->SetNumber(DAT_00AE3C24, numberOfReporters);
+    self->SetString("TXN", value);
+    self->SetNumber("numberOfReporters", numberOfReporters);
 }
 
 // FUNCTION: 0x004279C0
 void Fesl::GameSummaryService::StartReport(TxnPacket *self, const char *sessionId, int type)
 {
-    const char *txn = DAT_00BF1934;
+    const char *txn = g_gsumCmdStartReport.name;
     self->Clear();
     self->SetMessageType(0x6773756d);
-    self->SetString(DAT_00AE31D8, txn);
-    self->SetString(DAT_00AE3108, sessionId);
-    self->SetNumber(DAT_00AE2F38, type);
+    self->SetString("TXN", txn);
+    self->SetString("sessionId", sessionId);
+    self->SetNumber("type", type);
 }
 
 // FUNCTION: 0x00427A10
@@ -184,7 +166,7 @@ void Fesl::GameSummaryService::AddGameData(TxnPacket *fields, const char *sessio
 {
     int storage[8];
     char *key = reinterpret_cast<char *>(storage);
-    const char *txn = DAT_00BF1970;
+    const char *txn = g_gsumCmdAddGameData.name;
     fields->Clear();
     fields->SetMessageType(0x6773756d);
     fields->SetString("TXN", txn);
@@ -207,17 +189,17 @@ void Fesl::GameSummaryService::AddGameData(TxnPacket *fields, const char *sessio
 // FUNCTION: 0x00427B00
 void Fesl::GameSummaryService::EndReport(TxnPacket *self, const char *sessionId)
 {
-    const char *p = DAT_00BF1994;
+    const char *p = g_gsumCmdEndReport.name;
     self->Clear();
     self->SetMessageType(0x6773756d);
-    self->SetString(DAT_00AE31D8, p);
-    self->SetString(DAT_00AE3108, sessionId);
+    self->SetString("TXN", p);
+    self->SetString("sessionId", sessionId);
 }
 
 // FUNCTION: 0x00427B40
 void Fesl::GameSummaryService::GetGameSummary(TxnPacket *obj, const char *gameId)
 {
-    const char *value = DAT_00BF19AC;
+    const char *value = g_gsumCmdGetGameSummary.name;
     obj->Clear();
     obj->SetMessageType(0x6773756d);
     obj->SetString("TXN", value);
@@ -227,7 +209,7 @@ void Fesl::GameSummaryService::GetGameSummary(TxnPacket *obj, const char *gameId
 // FUNCTION: 0x00427B80
 void Fesl::GameSummaryService::GetTeamInfo(TxnPacket *self, const char *gameId, const char *teamId)
 {
-    const char *txn = DAT_00BF19C4;
+    const char *txn = g_gsumCmdGetTeamInfo.name;
     self->Clear();
     self->SetMessageType(0x6773756d);
     self->SetString("TXN", txn);
@@ -238,7 +220,7 @@ void Fesl::GameSummaryService::GetTeamInfo(TxnPacket *self, const char *gameId, 
 // FUNCTION: 0x00427BD0
 void Fesl::GameSummaryService::GetGameEvents(TxnPacket *self, const char *gameId, int chunkSize)
 {
-    const char *txn = DAT_00BF19DC;
+    const char *txn = g_gsumCmdGetGameEvents.name;
     self->Clear();
     self->SetMessageType(0x6773756d);
     self->SetString("TXN", txn);
@@ -249,12 +231,12 @@ void Fesl::GameSummaryService::GetGameEvents(TxnPacket *self, const char *gameId
 // FUNCTION: 0x00427C20
 void Fesl::GameSummaryService::GetGameData(TxnPacket *self, const char *gameId, const char *key)
 {
-    const char *txn = DAT_00BF19D0;
+    const char *txn = g_gsumCmdGetGameData.name;
     self->Clear();
     self->SetMessageType(0x6773756d);
-    self->SetString(DAT_00AE31D8, txn);
-    self->SetString(DAT_00AE319C, gameId);
-    self->SetString(DAT_00AE3C6C, key);
+    self->SetString("TXN", txn);
+    self->SetString("gameId", gameId);
+    self->SetString("key", key);
 }
 
 // FUNCTION: 0x00427C70
@@ -291,7 +273,7 @@ void Fesl::GameSummaryService::WriteAttributes(TxnPacket *fields, const char *na
 void Fesl::GameSummaryService::AddGameSummary(TxnPacket *fields, const char *sessionId, const GameInfo *game,
                                               const Attributes *attributes)
 {
-    const char *txn = DAT_00BF1940;
+    const char *txn = g_gsumCmdAddGameSummary.name;
     fields->Clear();
     fields->SetMessageType(0x6773756d);
     fields->SetString("TXN", txn);
@@ -310,7 +292,7 @@ void Fesl::GameSummaryService::AddGameSummary(TxnPacket *fields, const char *ses
 void Fesl::GameSummaryService::AddTeamInfo(TxnPacket *fields, const char *sessionId, const TeamInfo *team,
                                            const Attributes *attributes)
 {
-    const char *txn = DAT_00BF194C;
+    const char *txn = g_gsumCmdAddTeamInfo.name;
     fields->Clear();
     fields->SetMessageType(0x6773756d);
     fields->SetString("TXN", txn);
@@ -331,7 +313,7 @@ void Fesl::GameSummaryService::AddPlayerInfo(TxnPacket *fields, const char *sess
     char *buffer = (char *)storage;
     char *time = (char *)timeStorage;
     GameSummaryField finish;
-    const char *txn = DAT_00BF1958;
+    const char *txn = g_gsumCmdAddPlayerInfo.name;
     fields->Clear();
     fields->SetMessageType(0x6773756d);
     fields->SetString("TXN", txn);
@@ -349,7 +331,7 @@ void Fesl::GameSummaryService::AddPlayerInfo(TxnPacket *fields, const char *sess
     fields->SetNumber("score", player->score);
     fields->SetNumber("timePlayed", player->finishTime - player->startTime);
     fields->SetString("outcome", player->outcome);
-    const char *key = DAT_00BF12AC;
+    const char *key = g_gsumFinishTimeKey;
     sprintf(time, "%u", player->finishTime);
     finish.key = key;
     finish.value = time;
@@ -364,7 +346,7 @@ void Fesl::GameSummaryService::AddGameEvents(TxnPacket *fields, const char *sess
     char *buf = (char *)storage;
     char *value = (char *)valueStorage;
     char *attr = (char *)attrStorage;
-    const char *txn = DAT_00BF1964;
+    const char *txn = g_gsumCmdAddGameEvents.name;
     fields->Clear();
     fields->SetMessageType(0x6773756d);
     fields->SetString("TXN", txn);
@@ -397,7 +379,7 @@ void Fesl::GameSummaryService::AddStats(TxnPacket *fields, const char *sessionId
 {
     int storage[8];
     char *buffer = (char *)storage;
-    const char *txn = DAT_00BF197C;
+    const char *txn = g_gsumCmdAddStats.name;
     fields->Clear();
     fields->SetMessageType(0x6773756d);
     fields->SetString("TXN", txn);
@@ -414,7 +396,7 @@ void Fesl::GameSummaryService::AddAchievements(TxnPacket *fields, const char *se
 {
     int storage[16];
     char *buffer = (char *)storage;
-    const char *txn = DAT_00BF1988;
+    const char *txn = g_gsumCmdAddAchievements.name;
     fields->Clear();
     fields->SetMessageType(0x6773756d);
     fields->SetString("TXN", txn);
@@ -436,7 +418,7 @@ void Fesl::GameSummaryService::GetGameHistory(TxnPacket *fields, unsigned maxGam
                                               unsigned playerCount, const HistoryTeam *teams, unsigned teamCount,
                                               const GameSummaryField *attributes, unsigned attributeCount)
 {
-    const char *txn = DAT_00BF19A0;
+    const char *txn = g_gsumCmdGetGameHistory.name;
     fields->Clear();
     fields->SetMessageType(0x6773756d);
     fields->SetString("TXN", txn);
@@ -478,7 +460,7 @@ void Fesl::GameSummaryService::GetPlayerInfo(TxnPacket *fields, const char *game
 {
     int storage[8];
     char *buffer = (char *)storage;
-    const char *txn = DAT_00BF19B8;
+    const char *txn = g_gsumCmdGetPlayerInfo.name;
     fields->Clear();
     fields->SetMessageType(0x6773756d);
     fields->SetString("TXN", txn);
@@ -487,53 +469,3 @@ void Fesl::GameSummaryService::GetPlayerInfo(TxnPacket *fields, const char *game
     fields->SetString("userId", buffer);
     fields->SetNumber("includeStats", includeStats ? 1 : 0);
 }
-
-unsigned char DAT_00C1D9FA;
-void *DAT_00BF12A8 = (void *)"gsum";
-void *DAT_00BF1924 = (void *)"";
-const char *DAT_00BF1928;
-int DAT_00BF192C;
-void *DAT_00BF1930 = (void *)"";
-const char *DAT_00BF1934;
-int DAT_00BF1938;
-void *DAT_00BF193C = (void *)"";
-int DAT_00BF1944;
-void *DAT_00BF1948 = (void *)"";
-int DAT_00BF1950;
-void *DAT_00BF1954 = (void *)"";
-int DAT_00BF195C;
-void *DAT_00BF1960 = (void *)"";
-int DAT_00BF1968;
-void *DAT_00BF196C = (void *)"";
-const char *DAT_00BF1970;
-int DAT_00BF1974;
-void *DAT_00BF1978 = (void *)"";
-int DAT_00BF1980;
-void *DAT_00BF1984 = (void *)"";
-int DAT_00BF198C;
-void *DAT_00BF1990 = (void *)"";
-const char *DAT_00BF1994;
-int DAT_00BF1998;
-void *DAT_00BF199C = (void *)"";
-int DAT_00BF19A4;
-void *DAT_00BF19A8 = (void *)"";
-const char *DAT_00BF19AC;
-int DAT_00BF19B0;
-void *DAT_00BF19B4 = (void *)"";
-int DAT_00BF19BC;
-void *DAT_00BF19C0 = (void *)"";
-const char *DAT_00BF19C4;
-int DAT_00BF19C8;
-void *DAT_00BF19CC = (void *)"";
-const char *DAT_00BF19D0;
-int DAT_00BF19D4;
-void *DAT_00BF19D8 = (void *)"";
-const char *DAT_00BF19DC;
-int DAT_00BF19E0;
-const char *DAT_00BF19E8;
-int DAT_00BF19EC;
-const char DAT_00AE3C24[] = "numberOfReporters";
-const char DAT_00AE3108[] = "sessionId";
-const char DAT_00AE2F38[] = "type";
-const char DAT_00AE319C[] = "gameId";
-const char DAT_00AE3C6C[] = "key";

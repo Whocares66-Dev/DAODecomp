@@ -1,11 +1,21 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/AchievementManagerListener.h"
 #include "Fesl/ListenerList.h"
 #include "Fesl/AchievementManagerImpl.h"
+#include "Fesl/FeslUnknown_0043C330.h"
+#include "Fesl/TxnPacket.h"
 #include <string.h>
 #include <intrin.h>
+
+typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
+template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
+typedef eastl::vector_map<eastl::string, Fesl::FeslUnknown_0043C3A0>::base_type EntryVector;
+template <> void EntryVector::DoDestroyValues(EntryVector::pointer, EntryVector::pointer);
+__forceinline Fesl::FeslUnknown_00439950::~FeslUnknown_00439950()
+{
+}
 
 void __stdcall FUN_0041CEC0(void *, int);
 // The allocator call sites supply their context in ecx; the shared stdcall
@@ -58,26 +68,6 @@ __forceinline void cleanup(FeslBuffer &f)
 }
 // Builds a pair of strings and inserts it into the collection.
 
-extern int DAT_00AE5708;
-extern int DAT_00AE8840;
-extern int DAT_00AE8988;
-namespace Fesl
-{
-class Fesl43C2FeslDateTime
-{
-  public:
-    void FUN_0043C100(const Fesl43C2FeslDateTime &);
-    Fesl43C2FeslDateTime *FUN_0043C3A0(const Fesl43C2FeslDateTime &);
-    int *unk0;
-    int pad4[14];
-    char unk3C[32];
-    int unk5C, unk60, unk64;
-    int *unk68;
-    unsigned char unk6C, unk6D;
-    unsigned short unk6E;
-    unsigned char unk70, unk71, unk72, unk73, unk74;
-};
-} // namespace Fesl
 // Copies the object and its embedded date and time.
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
@@ -87,28 +77,18 @@ struct List
     List *prev;
     void FUN_0043A8C0();
 };
-struct Fesl43C2Type
-{
-    int data[16];
-    Fesl43C2Type();
-};
-struct Fesl43C2Class
-{
-    void Init();
-};
-struct FeslFields;
 struct Fesl43C2OnlineFeatures;
 typedef void (Fesl43C2OnlineFeatures::*MemberCallback)(void *, int);
 struct Fesl43C2ClassA
 {
-    void FUN_00433700(FeslFields *, Fesl43C2OnlineFeatures *, MemberCallback, int, int);
+    void FUN_00433700(Fesl::TxnPacket *, Fesl43C2OnlineFeatures *, MemberCallback, int, int);
 };
 struct Service
 {
     virtual Fesl43C2ClassA *request();
     virtual void unk4();
     virtual void unk8();
-    virtual void build(Fesl43C2Type *, int, int, int, int, int);
+    virtual void build(Fesl::TxnPacket *, int, int, int, int, int);
 };
 struct Manager
 {
@@ -158,46 +138,6 @@ struct Fesl43C2OnlineFeatures
 // Clears the pending list and dispatches an online request or an error
 // callback.
 
-#pragma intrinsic(_ReadWriteBarrier)
-extern int DAT_00AE5758, DAT_00AE56F8;
-void __stdcall FUN_0041CEC0(void *, int);
-struct Elem88
-{
-    char data[0x88];
-};
-struct Elem20
-{
-    char data[0x20];
-};
-template <class T> struct Vec
-{
-    T *first;
-    T *last;
-    T *end;
-    int alloc;
-    void FUN_00438ED0(T *, T *);
-    void FUN_0043B2C0(T *, T *);
-};
-struct FeslTail10
-{
-    int vtable;
-    Vec<Elem20> a;
-    char pad[0x2c];
-    Vec<Elem88> b;
-    void FUN_0043CE70();
-};
-__forceinline void clear88(Vec<Elem88> *v)
-{
-    v->FUN_0043B2C0(v->first, v->last);
-    if (v->first)
-        ((void(__thiscall *)(int *, void *, int))FUN_0041CEC0)(&v->alloc, v->first, (v->end - v->first) * 0x88);
-}
-__forceinline void clear20(Vec<Elem20> *v)
-{
-    v->FUN_00438ED0(v->first, v->last);
-    if (v->first)
-        ((void(__thiscall *)(int *, void *, int))FUN_0041CEC0)(&v->alloc, v->first, (v->end - v->first) * 0x20);
-}
 // Releases the two embedded collections and resets their vtables.
 
 struct FeslObject
@@ -276,24 +216,11 @@ void Fesl43C2ObjB::FUN_0043C1F0(const char *a, const char *b)
 
 // From src/ThirdParty_Fesl/0x0043C3A0_FUN_0043C3A0.cpp
 // FUNCTION: 0x0043C3A0
-Fesl::Fesl43C2FeslDateTime *Fesl::Fesl43C2FeslDateTime::FUN_0043C3A0(const Fesl43C2FeslDateTime &other)
+Fesl::FeslUnknown_0043C3A0::FeslUnknown_0043C3A0(const FeslUnknown_0043C3A0 &other)
+    : FeslUnknown_00439950(other), unk5C(other.unk5C), unk60(other.unk60), unk64(other.unk64), date(other.date),
+      unk74(other.unk74)
 {
-    FUN_0043C100(other);
-    unk0 = &DAT_00AE5708;
-    unk5C = other.unk5C;
-    unk60 = other.unk60;
-    unk64 = other.unk64;
-    unk68 = &DAT_00AE8840;
-    unk6C = other.unk6C;
-    unk6D = other.unk6D;
-    unk6E = other.unk6E;
-    unk68 = &DAT_00AE8988;
-    unk70 = other.unk70;
-    unk71 = other.unk71;
-    unk72 = other.unk72;
-    unk74 = other.unk74;
-    strcpy(unk3C, other.unk3C);
-    return this;
+    strcpy(key, other.key);
 }
 
 // From src/ThirdParty_Fesl/0x0043C840_FUN_0043C840.cpp
@@ -320,28 +247,19 @@ void Fesl43C2OnlineFeatures::FUN_0043C840(int a, int b, int c, int d)
         return;
     }
     {
-        Fesl43C2Type fields;
+        Fesl::TxnPacket fields;
         reinterpret_cast<Manager *>(DAT_00C1D9E4)->service()->build(&fields, a, b, c, d, 0);
-        reinterpret_cast<Manager *>(DAT_00C1D9E4)->service()->request()->FUN_00433700((FeslFields *)&fields, this,
-                                                         &Fesl43C2OnlineFeatures::FUN_0043BBD0, 0, 10000);
-        ((Fesl43C2Class *)&fields)->Init();
+        reinterpret_cast<Manager *>(DAT_00C1D9E4)
+            ->service()
+            ->request()
+            ->FUN_00433700(&fields, this, &Fesl43C2OnlineFeatures::FUN_0043BBD0, 0, 10000);
     }
 }
 
 // From src/ThirdParty_Fesl/0x0043CE70_FUN_0043CE70.cpp
 // FUNCTION: 0x0043CE70
-void FeslTail10::FUN_0043CE70()
+Fesl::FeslUnknown_0043C330::~FeslUnknown_0043C330()
 {
-    Vec<Elem88> *x = &b;
-    _ReadWriteBarrier();
-    vtable = (int)&DAT_00AE5758;
-    _ReadWriteBarrier();
-    clear88(x);
-    Vec<Elem20> *y = &a;
-    _ReadWriteBarrier();
-    vtable = (int)&DAT_00AE56F8;
-    _ReadWriteBarrier();
-    clear20(y);
 }
 
 // From src/ThirdParty_Fesl/0x0043FD30_FUN_0043FD30.cpp
@@ -392,6 +310,3 @@ template <> RecordVector &RecordVector::FUN_0043FD80(const RecordVector &other)
     }
     return *this;
 }
-
-int DAT_00AE5708 = 4433360;
-int DAT_00AE8988 = 4312832;

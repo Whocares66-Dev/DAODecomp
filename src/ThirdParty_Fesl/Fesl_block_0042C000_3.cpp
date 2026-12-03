@@ -252,7 +252,13 @@ typedef struct
     virtual context_type::Type *get();
     int unk04, unk08, unk0c;
 } Object;
-extern void *DAT_00bf184c, *DAT_00bf1858, *DAT_00bf1870;
+namespace Fesl
+{
+struct LegacyCommand;
+extern LegacyCommand g_fsysCmdPing;
+extern LegacyCommand g_fsysCmdGoodbye;
+extern LegacyCommand g_fsysCmdMemCheck;
+} // namespace Fesl
 void FUN_00427480();
 void FUN_00427490();
 void FUN_0042c2c0();
@@ -423,9 +429,8 @@ void Fesl::SystemService::OnStateChange(int state, TransactorImpl *, int *)
         const char *platform = ClientPlatform(hub);
         Hello(&request, clientString, title->GetSKU(), locale, title->GetClientVersion(), "4.3.7.1.1", platform,
               clientType);
-        reinterpret_cast<TransactorImpl *>(vf00())->FUN_00424EC0(reinterpret_cast<int>(&request),
-                                                                 reinterpret_cast<int>(FUN_0042C2B0),
-                                                                 reinterpret_cast<int>(this), 10000);
+        reinterpret_cast<TransactorImpl *>(vf00())->FUN_00424EC0(
+            reinterpret_cast<int>(&request), reinterpret_cast<int>(FUN_0042C2B0), reinterpret_cast<int>(this), 10000);
     }
 }
 
@@ -435,9 +440,9 @@ void __fastcall FUN_0042EB10(Object *self)
 {
     context_type::Type *p = self->get();
     p->registry->setup(&self->unk0c, 0);
-    p->reg(reinterpret_cast<int *>(&DAT_00bf184c), FUN_00427480, self);
-    p->reg(reinterpret_cast<int *>(&DAT_00bf1858), FUN_00427490, self);
-    p->reg(reinterpret_cast<int *>(&DAT_00bf1870), FUN_0042c2c0, self);
+    p->reg(reinterpret_cast<int *>(&Fesl::g_fsysCmdPing), FUN_00427480, self);
+    p->reg(reinterpret_cast<int *>(&Fesl::g_fsysCmdGoodbye), FUN_00427490, self);
+    p->reg(reinterpret_cast<int *>(&Fesl::g_fsysCmdMemCheck), FUN_0042c2c0, self);
 }
 
 // From src/ThirdParty_Fesl/0x0042ECE0_FUN_0042ECE0.cpp
@@ -466,6 +471,3 @@ void FeslArray::FUN_0042ED70(unsigned count)
         end = dest + capacity;
     }
 }
-
-const char *DAT_00BF1958;
-const char *DAT_00BF12AC = "finishTime";

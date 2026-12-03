@@ -5,6 +5,7 @@
 #include <string.h>
 #include <new>
 #include "Fesl/AllocatorImpl.h"
+#include "Fesl/TxnPacket.h"
 
 struct Elem
 {
@@ -92,12 +93,6 @@ struct Fesl4404Entry
 // Copies a range of Fesl records into uninitialized storage.
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
-struct FeslFields
-{
-    int data[16];
-    FeslFields();
-    void Init();
-};
 struct Fesl4404OnlineFeatures;
 typedef void (Fesl4404OnlineFeatures::*Method)(void *, int);
 void FUN_00431FA0();
@@ -134,7 +129,7 @@ struct Request
 };
 struct Fesl4404Class
 {
-    void FUN_00433700(FeslFields *, Fesl4404OnlineFeatures *, Method, int, int);
+    void FUN_00433700(Fesl::TxnPacket *, Fesl4404OnlineFeatures *, Method, int, int);
 };
 struct Service
 {
@@ -150,7 +145,7 @@ struct Service
     virtual void v9();
     virtual void v10();
     virtual void v11();
-    virtual void v12(FeslFields *, void *, void *, unsigned);
+    virtual void v12(Fesl::TxnPacket *, void *, void *, unsigned);
 };
 struct Manager
 {
@@ -180,7 +175,11 @@ struct Manager
     virtual void v23();
     virtual Service *v24();
 };
-extern void *DAT_00BF1690;
+namespace Fesl
+{
+struct LegacyCommand;
+extern LegacyCommand g_achiCmdAchievementStatusChange;
+} // namespace Fesl
 struct Fesl4404OnlineFeatures
 {
     void FUN_00441FE0();
@@ -414,14 +413,14 @@ void Fesl4404ClassA::FUN_004420E0()
         Method m = &Fesl4404OnlineFeatures::FUN_0043DA00;
         Request *request = (Request *)manager->v24()->v0();
         self = (Fesl4404OnlineFeatures *)((char *)this - 8);
-        request->v6(reinterpret_cast<int *>(&DAT_00BF1690), Fesl4404Callback(self, m), 0);
+        request->v6(reinterpret_cast<int *>(&Fesl::g_achiCmdAchievementStatusChange), Fesl4404Callback(self, m), 0);
         void *data;
         unsigned size = 0;
         self->FUN_0043C480(&data, &size);
         unsigned length = size;
         if (length > 0)
         {
-            FeslFields fields;
+            Fesl::TxnPacket fields;
             struct
             {
                 __int64 value;
@@ -436,7 +435,6 @@ void Fesl4404ClassA::FUN_004420E0()
                 ->v0()
                 ->FUN_00433700(&fields, self, &Fesl4404OnlineFeatures::FUN_00442090, 0, 10000);
             Fesl::Allocator::GetInstance()->vf08_Free(data, 2);
-            fields.Init();
             return;
         }
     }

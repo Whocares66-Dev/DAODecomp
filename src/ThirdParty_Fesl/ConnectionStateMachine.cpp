@@ -47,9 +47,9 @@ using namespace Fesl;
 
 // From src/ThirdParty_Fesl/0x00431AA0_FUN_00431AA0.cpp
 // FUNCTION: 0x00431AA0
-void ConnectionStateMachine::FUN_0042C430(unsigned key, int arg)
+void ConnectionStateMachine::EnterState(unsigned key, int arg)
 {
-    StateMachine::FUN_0042C430(key, arg);
+    StateMachine::EnterState(key, arg);
 }
 
 // From src/ThirdParty_Fesl/0x00431AB0_FUN_00431AB0.cpp
@@ -63,10 +63,10 @@ void ConnectionStateMachine::FUN_00431AB0()
         {
             if (session->settings.mode == 1)
             {
-                FUN_0042C430(0x10, 0);
+                EnterState(0x10, 0);
                 return;
             }
-            FUN_0042C430(0x12, 0);
+            EnterState(0x12, 0);
             return;
         }
     }
@@ -136,6 +136,6 @@ int Fesl::ConnectionStateMachine::FUN_00433370()
         if (listener->vf24() == 5)
             return listener->vf2C();
     }
-    FUN_0042C430(0, 0);
+    EnterState(0, 0);
     return 0;
 }

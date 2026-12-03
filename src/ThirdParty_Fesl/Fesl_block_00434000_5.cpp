@@ -69,7 +69,7 @@ void Fesl::ConnectionState12::FUN_00434950(TxnPacket *response, int unused)
         else
             strncpy(dst, src, 64);
         static_cast<ConnectionStateMachine *>(dispatcher)->FUN_00431A30((char *)local.buf, src, local.id);
-        dispatcher->FUN_0042C430(14, 0);
+        dispatcher->EnterState(14, 0);
     }
     else if (!FUN_00433F20(response->GetStatus()))
     {

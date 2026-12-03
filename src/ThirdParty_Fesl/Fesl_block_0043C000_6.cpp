@@ -1,7 +1,10 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_00437050.h"
 #include <string.h>
+
 struct FeslStorage
 {
     FeslStorage *FUN_0042A250(char *first, char *last);
@@ -22,89 +25,10 @@ __forceinline void copyFields(char *output, const char *input)
     *(output + 0x74) = *(input + 0x74);
 }
 
-// Constructor of a Fesl object holding an EASTL list; registers itself with the
-// Fesl context.
-struct FeslContext
+static __forceinline TransactorImpl *Transactions()
 {
-    void FUN_0042E390(int object);
-};
-struct Fesl43C6Inner
-{
-    virtual FeslContext *GetContext();
-};
-struct Outer
-{
-    virtual Fesl43C6Inner *GetInner();
-    virtual void s1();
-    virtual void s2();
-    virtual void s3();
-    virtual void s4();
-    virtual void s5();
-    virtual void s6();
-    virtual void s7();
-    virtual void s8();
-    virtual void s9();
-    virtual void s10();
-    virtual void s11();
-    virtual void s12();
-    virtual void s13();
-    virtual void s14();
-    virtual void s15();
-    virtual void s16();
-    virtual void s17();
-    virtual void s18();
-    virtual void s19();
-    virtual void s20();
-    virtual void s21();
-    virtual void s22();
-    virtual void s23();
-    virtual Fesl43C6Inner *Get();
-};
-namespace Physics
-{
-class Fesl43C6MemoryReadStream
-{
-  public:
-    void vfunction8(const void *p);
-};
-} // namespace Physics
-
-struct ListNode
-{
-    ListNode *next;
-    ListNode *prev;
-    Physics::Fesl43C6MemoryReadStream s;
-    __forceinline ListNode()
-    {
-        memset(this, 0, 8);
-        s.vfunction8("EASTL list");
-        next = this;
-        prev = this;
-    }
-};
-
-struct Base1
-{
-    virtual void a();
-};
-struct Base2
-{
-    virtual void b();
-};
-
-struct Fesl43C6Obj : Base1
-{
-    bool unk4;
-    char pad5[0x1f];
-    Base2 second;
-    ListNode list;
-    Fesl43C6Obj();
-};
-
-static __forceinline FeslContext *Ctx()
-{
-    Fesl43C6Inner *q = reinterpret_cast<Outer *>(DAT_00C1D9E4)->Get();
-    return q ? q->GetContext() : 0;
+    Fesl::AchievementService *service = static_cast<Fesl::AchievementService *>(DAT_00C1D9E4->GetService1());
+    return service ? reinterpret_cast<TransactorImpl *>(service->vf00()) : 0;
 }
 
 // From src/ThirdParty_Fesl/0x0043CBE0_FUN_0043CBE0.cpp
@@ -132,11 +56,11 @@ char *FUN_0043CBE0(char *first, char *last, char *dest)
 
 // From src/ThirdParty_Fesl/0x0043CDA0_FUN_0043CDA0.cpp
 // FUNCTION: 0x0043CDA0
-Fesl43C6Obj::Fesl43C6Obj()
+Fesl::FeslUnknown_00437050::FeslUnknown_00437050()
 {
-    if (Ctx())
+    if (Transactions())
     {
-        Ctx()->FUN_0042E390((int)this);
+        Transactions()->FUN_0042E390(this);
     }
-    unk4 = false;
+    name[0] = 0;
 }

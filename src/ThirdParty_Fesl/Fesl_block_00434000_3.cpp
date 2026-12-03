@@ -280,7 +280,7 @@ void Fesl::ConnectionState15::vf0C()
     if (!ok)
         return;
     static_cast<ConnectionStateMachine *>(dispatcher)->unk74 = 5;
-    dispatcher->FUN_0042C430(17, 0);
+    dispatcher->EnterState(17, 0);
     char *src = static_cast<ConnectionStateMachine *>(dispatcher)->session->text46C;
     if (*src)
     {

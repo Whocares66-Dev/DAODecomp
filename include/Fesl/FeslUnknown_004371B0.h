@@ -58,8 +58,8 @@ class FeslUnknown_004371B0 : public FeslUnknown_00437190
   public:
     virtual ~FeslUnknown_004371B0(); // 0x004392B0
     FeslUnknown_004371B0();
-    void SetIndex(int i);                                          // 0x0043A470
-    FeslUnknown_004371B0(const FeslUnknown_004371B0 &);            // 0x00439480
+    void SetIndex(int i); // 0x0043A470
+    // Compiler-generated copy constructor is at 0x00439480.
     FeslUnknown_004371B0 &operator=(const FeslUnknown_004371B0 &); // 0x00439EF0
     virtual const char *GetName() const;
     virtual int vf08();

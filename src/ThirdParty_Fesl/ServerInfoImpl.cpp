@@ -4,9 +4,6 @@
 #include "Fesl/DebugImpl.h"
 #include <string.h>
 
-
-extern const char DAT_00AE1CE8[];
-
 namespace Fesl
 {
 // FUNCTION: 0x0041E880
@@ -61,7 +58,10 @@ void ServerInfoImpl::SetEnvironment(int value)
     {
         serviceId360 = 0x45410004;
         if (value != 1)
-            DAT_00C1D9E8->Write(DAT_00AE1CE8);
+            DAT_00C1D9E8->Write(
+                "\n\n********  NOTE:  FESL environment override specified to a non-production environment.\n   For "
+                "retail builds please remove any references to SetFeslEnvironmentOverride in your code. ********* "
+                "\n\n");
         return;
     }
     environment = 1;
@@ -150,7 +150,3 @@ void ServerInfoImpl::SetUnk30(const char *s)
 }
 
 } // namespace Fesl
-
-const char DAT_00AE1CE8[] =
-    "\n\n********  NOTE:  FESL environment override specified to a non-production environment.\n   For retail builds "
-    "please remove any references to SetFeslEnvironmentOverride in your code. ********* \n\n";

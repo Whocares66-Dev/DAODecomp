@@ -22,13 +22,19 @@ class AllocatorImpl : public Allocator
     friend class Allocator; // Init sets the callbacks
 
   public:
+    __forceinline AllocatorImpl()
+    {
+    }
+    __forceinline AllocatorImpl(AllocFn alloc, FreeFn freeFn) : pAllocFn(alloc), pFreeFn(freeFn)
+    {
+    }
     virtual void SetAllocFunction(void *(__cdecl *allocFn)(unsigned size, const char *what,
-                                                        int flags));       // stores +4, ret 4
+                                                           int flags));      // stores +4, ret 4
     virtual void SetFreeFunction(void(__cdecl *freeFn)(void *p, int flags)); // stores +8, ret 4
-    virtual int vf03();                                           // Stub::ReturnZero
-    virtual int vf04();                                           // Stub::ReturnZero
-    virtual void vf05(int);                                       // Stub::NoOp_4
-    virtual void vf06(int);                                       // Stub::NoOp_4
+    virtual int vf03();                                                      // Stub::ReturnZero
+    virtual int vf04();                                                      // Stub::ReturnZero
+    virtual void vf05(int);                                                  // Stub::NoOp_4
+    virtual void vf06(int);                                                  // Stub::NoOp_4
     // slot 7, 0x0041CD80 (ret 8): returns 0 when +4 is null, else calls it as
     // (size, string at 0x00ADFF52, flags).
     virtual void *vf07_Allocate(unsigned size, int flags);

@@ -23,6 +23,10 @@ class FeslUnknown_00442250
     {
         return &sentinel;
     }
+    __forceinline unsigned Count() const
+    {
+        return count;
+    }
 
     struct Node : FeslTreeNode
     {
@@ -51,6 +55,7 @@ class FeslUnknown_00442250
     InsertResult FUN_00442400(const FeslUnknown_004424B0 &key,
                               int unused);                              // 0x00442400
     FeslUnknown_00442250 &operator=(const FeslUnknown_00442250 &other); // 0x004433C0
+    int FUN_00442E80(const FeslUnknown_004424B0 &key);                  // 0x00442E80
 
   private:
     void FUN_00442330(FeslTreeNode *root); // 0x00442330

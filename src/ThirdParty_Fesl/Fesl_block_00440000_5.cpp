@@ -1,10 +1,17 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#pragma pointers_to_members(full_generality, multiple_inheritance)
 #include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
 #include <string.h>
 #include <new>
 #include <intrin.h>
+#include "Fesl/AccountService.h"
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/FeslUnknown_004384C0.h"
+#include "Fesl/FeslUnknown_00442940.h"
+#include "Fesl/MemberCallback.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/UserManagerImpl.h"
 
 int __fastcall FUN_00443630(void *, __int64, __int64);
 
@@ -201,66 +208,7 @@ Elem *FUN_00440A60(Elem *, Elem *, Elem *);
 void __stdcall FUN_0041CEC0(void *, int);
 // Cleans the records and removes those without entries.
 
-#pragma pointers_to_members(full_generality, multiple_inheritance)
-struct Out
-{
-    int f[7];
-};
-struct Src
-{
-    int pad[9];
-    int unk24;
-};
-struct Fesl4405Sink
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2(Src *, void *, int, int);
-};
-struct Mid
-{
-    virtual Fesl4405Sink *v0();
-};
-struct Top
-{
-    virtual void v0();
-    virtual Mid *v1();
-};
-void FUN_00431FA0();
-Top *FUN_0041E250();
-struct Blob
-{
-    Out *FUN_00442CE0(int, int);
-};
-struct __multiple_inheritance Fesl_Holder;
-struct Cb
-{
-    void (*fn)();
-    Fesl_Holder *owner;
-    void (Fesl_Holder::*fn2)();
-    int *result;
-    int unk2;
-    Cb(Fesl_Holder *o, void (Fesl_Holder::*f)())
-    {
-        memset(&fn2, 0, 16);
-        owner = o;
-        fn = FUN_00431FA0;
-        fn2 = f;
-    }
-};
-struct Fesl_Holder
-{
-    int pad[64];
-    Blob blob;
-    void FUN_004438B0();
-    void FUN_00443B80(Src *, const int *);
-};
-__forceinline int *Dispatch(Fesl4405Sink *s, Src *src, Fesl_Holder *owner, void (Fesl_Holder::*fn)())
-{
-    Cb cb(owner, fn);
-    s->v2(src, &cb, 0, 10000);
-    return cb.result;
-}
+ServiceHubImpl *FUN_0041E250();
 // Submits a member callback and copies six caller-supplied words into a new
 // record.
 
@@ -308,18 +256,21 @@ void __fastcall FUN_00441010(Fesl4405State *s)
 
 // From src/ThirdParty_Fesl/0x00443B80_FUN_00443B80.cpp
 // FUNCTION: 0x00443B80
-void Fesl_Holder::FUN_00443B80(Src *src, const int *values)
+void Fesl::UserManagerImpl::FUN_00443B80(TxnPacket *request, const int *values)
 {
-    Out *out = blob.FUN_00442CE0(-1, 0);
-    Dispatch(FUN_0041E250()->v1()->v0(), src, this, &Fesl_Holder::FUN_004438B0);
-    out->f[6] = src->unk24;
+    int *out = static_cast<int *>(callbacks.FUN_00442CE0(-1, 0));
+    void (UserManagerImpl::*method)(TxnPacket *, int) = &UserManagerImpl::FUN_004438B0;
+    AccountService *service = static_cast<AccountService *>(FUN_0041E250()->GetService0());
+    TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(service->vf00());
+    transactor->FUN_004305B0(request, MemberCallback(this, method), 0, 10000);
+    out[6] = request->GetUnk24();
     const int *p = values;
-    out->f[0] = p[0];
-    out->f[1] = p[1];
-    out->f[2] = p[2];
-    out->f[3] = p[3];
-    out->f[4] = p[4];
-    out->f[5] = p[5];
+    out[0] = p[0];
+    out[1] = p[1];
+    out[2] = p[2];
+    out[3] = p[3];
+    out[4] = p[4];
+    out[5] = p[5];
 }
 
 // From src/ThirdParty_Fesl/0x00443C30_FUN_00443C30.cpp

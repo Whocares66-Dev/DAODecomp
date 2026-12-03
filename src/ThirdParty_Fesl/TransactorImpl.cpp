@@ -45,7 +45,10 @@
 #include "Fesl/LoginActivation.h"
 #include "Fesl/ConnectionState10.h"
 #include "Fesl/MemberCallback.h"
-extern Fesl::FeslUnknown_00420780 DAT_00BF175C;
+namespace Fesl
+{
+extern FeslUnknown_00420780 g_chunkCmdGetNextChunk;
+}
 extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
 extern Fesl::FeslUnknown_00420780 DAT_00BF17C8;
 extern Fesl::FeslUnknown_00420780 DAT_00BF172C;
@@ -209,7 +212,7 @@ bool TransactorImpl::FUN_00424B90(Fesl::TxnPacket *fields)
     if (command)
     {
         Slot *slot;
-        if (command->FUN_00420780(DAT_00BF175C))
+        if (command->FUN_00420780(Fesl::g_chunkCmdGetNextChunk))
         {
             char chunkTxn[32] = {0};
             fields->GetString("chunkTxn", (unsigned char *)chunkTxn, 32);

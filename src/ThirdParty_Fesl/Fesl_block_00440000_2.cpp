@@ -1,8 +1,13 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#pragma pointers_to_members(full_generality, multiple_inheritance)
 #include "ServiceHubImpl.h"
-#include <windows.h>
+#include "TransactorImpl.h"
 #include <string.h>
 #include "Fesl/AllocatorImpl.h"
+#include "Fesl/AchievementManagerImpl.h"
+#include "Fesl/AchievementService.h"
+#include "Fesl/MemberCallback.h"
+#include "Fesl/TxnPacket.h"
 
 // A list sentinel; 0x0043A900 frees its nodes.
 struct FeslRecordList
@@ -103,121 +108,7 @@ struct Elem
     Elem *FUN_0042A250(char *first, char *last);
 };
 
-#pragma pointers_to_members(full_generality, multiple_inheritance)
-struct FeslFields
-{
-    int data[16];
-    void *FUN_00424460(unsigned char *, int);
-    void FUN_004244C0();
-};
-struct Service;
-struct Manager
-{
-    virtual void *v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual Service *v24();
-};
-struct Request
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2(void *, const struct Fesl4402Callback &, int, int);
-};
-struct Service
-{
-    virtual Request *v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7(FeslFields *, int, int, int);
-};
-void FUN_00431FA0();
-void FUN_00441B90();
-struct Fesl4402Class
-{
-    void FUN_00441FE0();
-    void FUN_00441B90();
-};
-struct Fesl4402ClassA
-{
-    void Init();
-};
-typedef void (Fesl4402Class::*Method)();
-struct Fesl4402Callback
-{
-    void (*a)();
-    void *b;
-    union {
-        Method method;
-        int data[4];
-    };
-    Fesl4402Callback(Fesl4402Class *p, Method m)
-    {
-        memset(data, 0, sizeof(data));
-        a = FUN_00431FA0;
-        b = p;
-        method = m;
-    }
-};
-struct Fesl4402Buffer
-{
-    int data[32];
-};
 // Initializes a fields buffer and submits a request with callbacks.
-
-// Finds the matching node in the tree or returns its sentinel.
-
-extern int DAT_00AE5858;
-
-// Compares the two pairs of signed 64-bit values.
-
-// Finds an entry whose name matches the supplied string.
-
-struct FeslNode
-{
-    virtual void f0();
-    virtual unsigned char *f1();
-};
-struct FeslList;
-void __fastcall FUN_00420D60(FeslList *);
-struct FeslList
-{
-    int unk0, unk4, unk8, unkC, unk10;
-    FeslNode *unk14;
-    int unk18, unk1C;
-    FeslList *nested()
-    {
-        return (FeslList *)((char *)this + 0x20);
-    }
-    void FUN_004425C0(unsigned char *, char);
-    void FUN_004428E0();
-};
-// Clears the list and releases its contents.
 
 // From src/ThirdParty_Fesl/0x00440430_FUN_00440430.cpp
 // FUNCTION: 0x00440430
@@ -294,16 +185,13 @@ Elem *FUN_00440A60(Elem *src, Elem *srcEnd, Elem *dst)
 
 // From src/ThirdParty_Fesl/0x00441FE0_FUN_00441FE0.cpp
 // FUNCTION: 0x00441FE0
-void Fesl4402Class::FUN_00441FE0()
+void Fesl::AchievementManagerImpl::FUN_00441FE0()
 {
-    Fesl4402Buffer buffer;
-    FeslFields fields;
-    fields.FUN_00424460((unsigned char *)&buffer, 128);
-    reinterpret_cast<Manager *>(DAT_00C1D9E4)->v24()->v7(&fields, 0, 0, 0);
-    Method m = &Fesl4402Class::FUN_00441B90;
-    Service *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->v24();
-    Request *req = service->v0();
-    req->v2(&fields, Fesl4402Callback(this, m), 0, 10000);
-    ((Fesl4402ClassA *)&fields)->Init();
+    int buffer[32];
+    TxnPacket fields(reinterpret_cast<unsigned char *>(buffer), 128);
+    static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->FUN_004260E0(&fields, 0, 0, 0);
+    void (AchievementManagerImpl::*m)(TxnPacket *, int) = &AchievementManagerImpl::FUN_00441B90;
+    AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
+    TransactorImpl *req = reinterpret_cast<TransactorImpl *>(service->vf00());
+    req->FUN_004305B0(&fields, MemberCallback(this, m), 0, 10000);
 }
-

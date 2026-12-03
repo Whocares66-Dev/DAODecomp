@@ -21,11 +21,9 @@ class AccountService : public TxnService, public HubService
     void FUN_004216B0();                            // 0x004216B0
     virtual int vf00();                             // slot 0, 0x00428460
     virtual LegacyCommand *vf04(TxnPacket *fields); // slot 1, 0x0042A3F0
-    virtual __forceinline ~AccountService()
-    {
-    } // slot 2, 0x0042B840 (scalar deleting)
+    // slot 2, 0x0042B840 (implicit scalar deleting destructor)
     virtual void vf0C(TxnPacket *txn, const char *password, const char *newPassword,
-                      char encrypted); // slot 3, 0x0042A3A0 -> slot 31
+                      char encrypted);    // slot 3, 0x0042A3A0 -> slot 31
     virtual void vf10(TxnPacket *fields); // slot 4, 0x0042A3B0 -> slot 32
     virtual void vf14(TxnPacket *fields, const char *nuid, const char *password, char optin, char third,
                       const char *email, FeslDate *dob, const char *first, const char *last, int gender,

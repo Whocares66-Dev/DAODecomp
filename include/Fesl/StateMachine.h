@@ -13,9 +13,9 @@ class ConnectionStateHandler;
 class StateMachine
 {
   public:
-    StateMachine();                                   // 0x0042EF70
-    virtual ~StateMachine();                          // 0x0042C420 (scalar deleting 0x0042EB70)
-    virtual void FUN_0042C430(unsigned key, int arg); // 0x0042C430
+    StateMachine();                                 // 0x0042EF70
+    virtual ~StateMachine();                        // 0x0042C420 (scalar deleting 0x0042EB70)
+    virtual void EnterState(unsigned key, int arg); // 0x0042C430
 
     void FUN_0042EFB0(unsigned key, StateHandler *handler); // 0x0042EFB0
 

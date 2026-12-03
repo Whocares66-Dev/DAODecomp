@@ -77,7 +77,7 @@ void Fesl::ConnectionStateMachine::FUN_00433B10(int error, int severity, int cat
         event.b = severity;
         event.d = 0;
         event.e = 0;
-        FUN_0042C430(0x12, (int)&event);
+        EnterState(0x12, (int)&event);
         session->FUN_00433A90();
         unk12A = 0;
     }

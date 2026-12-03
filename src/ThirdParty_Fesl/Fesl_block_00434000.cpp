@@ -84,45 +84,6 @@ int FUN_0041E7E0(int, int, int);
 extern const char *g_localeCodes[];
 void *FUN_0041E210(size_t);
 
-extern int DAT_00AE1A8C, DAT_00AE54AC, DAT_00AE54A4, DAT_00AE52EC;
-struct Fesl_Buffer
-{
-    char data[0x34];
-    Fesl_Buffer *Reset();
-};
-struct FeslObject
-{
-    void *unk0;
-    char pad04[0x28];
-    void *volatile unk2C;
-    void *unk30;
-    Fesl_Buffer buf;
-    int unk68, unk6C, unk70, unk74, unk78;
-    void *unk7C;
-    int unk80;
-    char unk84;
-    char pad85[0x7f];
-    char unk104;
-    char pad105[0x1f];
-    int unk124;
-    char unk128, unk129, unk12A, pad12B;
-    int unk12C, unk130;
-    char unk134;
-    char pad135[0x7f];
-    char unk1B4;
-    FeslObject();
-    FeslObject *FUN_00435190(int, int);
-    FeslObject *FUN_00435070();
-    ~FeslObject();
-    FeslObject *vfunction3(unsigned char flags);
-};
-// Initializes the object and its buffer and allocates its associated state.
-
-namespace FESL
-{
-void Free(void *p, int size);
-}
-
 // From src/ThirdParty_Fesl/0x004340E0_FUN_004340E0.cpp
 // FUNCTION: 0x004340E0
 void Fesl::ConnectionState5::OnActivate(int unused)
@@ -150,7 +111,7 @@ void Fesl::ConnectionState5::OnActivate(int unused)
     {
         static_cast<ConnectionStateMachine *>(dispatcher)->unk78 = 2;
         NotifyConnectionReady(ListenersOf(static_cast<ConnectionStateMachine *>(dispatcher)));
-        dispatcher->FUN_0042C430(0x11, 0);
+        dispatcher->EnterState(0x11, 0);
     }
 }
 // From src/ThirdParty_Fesl/0x00434480_FUN_00434480.cpp
@@ -168,7 +129,7 @@ void Fesl::ConnectionState8::FUN_00434480(TxnPacket *response, int unused)
     else
     {
         LoginCredentials login(data.text04, data.text84, data.textA4, data.unk4A4);
-        dispatcher->FUN_0042C430(7, reinterpret_cast<int>(&login));
+        dispatcher->EnterState(7, reinterpret_cast<int>(&login));
     }
 }
 
@@ -206,37 +167,15 @@ Fesl::ConnectionSession::ConnectionSession() : settings(g_localeCodes[0])
 
 // From src/ThirdParty_Fesl/0x00435190_FUN_00435190.cpp
 // FUNCTION: 0x00435190
-FeslObject *FeslObject::FUN_00435190(int a, int b)
+Fesl::ConnectionStateMachine::ConnectionStateMachine(::ServiceHubImpl *hubArg, unsigned flags)
+    : overrideListeners(0), unk74(0), unk78(0), hub(hubArg), unk124(0), unk128(0), unk129(0), unk12A(0),
+      flags12C(flags), unk130(0), unk1B4(0)
 {
-    this->FeslObject::FeslObject();
-    unk2C = &DAT_00AE1A8C;
-    unk0 = &DAT_00AE54AC;
-    unk2C = &DAT_00AE54A4;
-    _ReadWriteBarrier();
-    unk30 = &DAT_00AE52EC;
-    buf.Reset();
-    int x = *(volatile int *)&a;
-    int y = *(volatile int *)&b;
-    unk68 = 0;
-    unk6C = 0;
-    _ReadWriteBarrier();
-    unk70 = 0;
-    unk74 = 0;
-    unk78 = 0;
-    unk80 = x;
-    unk124 = 0;
-    unk128 = 0;
-    unk129 = 0;
-    unk12A = 0;
-    unk12C = y;
-    unk130 = 0;
-    unk1B4 = 0;
     unk84 = 0;
-    void *p = FUN_0041E210(0x930);
-    unk7C = p ? ((FeslObject *)p)->FUN_00435070() : 0;
-    unk134 = 0;
-    unk104 = 0;
-    return this;
+    void *p = FUN_0041E210(sizeof(ConnectionSession));
+    session = p ? new (p) ConnectionSession : 0;
+    unk134[0] = 0;
+    unk104[0] = 0;
 }
 
 // From src/ThirdParty_Fesl/0x00435620_FUN_00435620.cpp
@@ -250,7 +189,7 @@ void Fesl::ConnectionState11::FUN_00435620(TxnPacket *response, int unused)
     if (result == 0)
     {
         LoginCredentials login(account->name, account->password, flag1A);
-        dispatcher->FUN_0042C430(7, reinterpret_cast<int>(&login));
+        dispatcher->EnterState(7, reinterpret_cast<int>(&login));
         return;
     }
     if (result == 0x15)
@@ -282,14 +221,7 @@ void Fesl::CountryStore::FUN_00435990(int count)
 }
 
 // From src/ThirdParty_Fesl/0x00435C30_FUN_00435C30.cpp
-// FUNCTION: 0x00435C30
-FeslObject *FeslObject::vfunction3(unsigned char flags)
-{
-    this->~FeslObject();
-    if ((flags & 1) != 0)
-        FESL::Free(this, 0x1b8);
-    return this;
-}
+// FUNCTION: 0x00435C30 Fesl::ConnectionStateMachine::`scalar deleting destructor'
 
 // From src/ThirdParty_Fesl/0x00436380_FUN_00436380.cpp
 // Initialises from an optional kind-5 node, either starting a request or
@@ -374,7 +306,3 @@ typedef bool(__cdecl *HistoryOrder)(Fesl::FeslUnknown_00437920, Fesl::FeslUnknow
 // The award history sort (FeslUnknown_004384C0::Sort, 0x004383A0) with the by-value adaptor 0x00437BB0.
 // FUNCTION: 0x00437E70 eastl::insertion_sort
 template void eastl::insertion_sort(HistoryIterator, HistoryIterator, HistoryOrder);
-
-int DAT_00AE54AC = 4414512;
-int DAT_00AE54A4 = 4411968;
-int DAT_00AE52EC = 4405536;

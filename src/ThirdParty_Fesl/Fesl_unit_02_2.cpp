@@ -1,123 +1,44 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/FeslDate.h"
-#include "Fesl/TxnPacket.h"
-#include <new>
 #pragma pointers_to_members(full_generality, multiple_inheritance)
-struct FeslU02ClassA;
-typedef void (FeslU02ClassA::*Callback)();
-struct FeslU02Input
+#include "Fesl/ConnectionState11.h"
+#include "Fesl/ConnectionStateMachine.h"
+#include "Fesl/ConnectionSession.h"
+#include "Fesl/AccountInfo.h"
+#include "Fesl/AccountService.h"
+#include "Fesl/TxnPacket.h"
+#include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
+
+namespace Fesl
 {
-    char pad0[0x80];
-    int unk80;
-    char pad84[0x1c];
-    int unka0;
-    char pada4[0x7c];
-    int unk120, unk124, unk128;
-    char pad12c[0x1c];
-    Fesl::FeslDate unk148;
-    char pad150[0x1ec];
-    unsigned char unk33c, unk33d;
-};
-struct Handler
-{
-    void FUN_004314F0(FeslU02Input *);
-};
-struct Service
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual void f9();
-    virtual void f10();
-    virtual void f11();
-    virtual void f12();
-    virtual void f13();
-    virtual void f14();
-    virtual void f15();
-    virtual void f16();
-    virtual void f17();
-    virtual void f18();
-    virtual void f19();
-    virtual void f20(Fesl::TxnPacket *, FeslU02Input *, int *, unsigned, unsigned, int *, Fesl::FeslDate *, int, int,
-                     int, int, int, int, int, int *, int *, int *, void *);
-};
-struct FeslU02Result;
-struct Scheduler
-{
-    virtual FeslU02Result *run();
-};
-struct FeslU02Context
-{
-    char pad[0x6c];
-    union {
-        Service *service;
-        Scheduler *scheduler;
-    };
-};
-struct FeslU02Owner
-{
-    char pad[0x7c];
-    struct
-    {
-        char pad[0xc];
-        Handler *handler;
-    } *unk7c;
-    FeslU02Context *unk80;
-    char pad84[0x80];
-    char unk104;
-};
-struct FeslU02ClassA
-{
-    char pad[4];
-    FeslU02Owner *owner;
-    char pad8[8];
-    void *unk10;
-    char pad14[6];
-    bool unk1a;
-    void FUN_00436020(FeslU02Input *, bool);
-    void FUN_00435620();
-};
-struct FeslU02Result
-{
-    void FUN_00433700(Fesl::TxnPacket *, void *, Callback, int, int);
-};
+
 // Starts a Fesl request for the supplied input.
 // From src/ThirdParty_Fesl/0x00436020_FUN_00436020.cpp
 // FUNCTION: 0x00436020
-void FeslU02ClassA::FUN_00436020(FeslU02Input *input, bool flag)
+void ConnectionState11::FUN_00436020(const AccountInfo *account, char flag)
 {
     if (!unk10)
     {
-        Fesl::TxnPacket local;
-        unk1a = flag;
-        if (input != (FeslU02Input *)owner->unk7c->handler)
-            owner->unk7c->handler->FUN_004314F0(input);
-        int dateStorage[2];
-        unsigned month = (unsigned char)input->unk148.month;
-        unsigned char day = (unsigned char)input->unk148.day;
-        struct
-        {
-            unsigned short value;
-        } year = {(unsigned short)input->unk148.year};
-        __assume(month >= 1 && month <= 12);
-        Fesl::FeslDate *date = new (dateStorage) Fesl::FeslDate(input->unk148);
-        date->month = (signed char)month;
-        date->day = (signed char)day;
-        date->year = (short)year.value;
-        Service *service = owner->unk80->service;
-        service->f20(&local, input, &input->unk80, input->unk33c, input->unk33d, &input->unka0, date, 0, 0, 1, 0, 0, 0,
-                     0, &input->unk128, &input->unk120, &input->unk124, owner->unk104 ? &owner->unk104 : 0);
-        Callback cb = &FeslU02ClassA::FUN_00435620;
+        TxnPacket request;
+        flag1A = flag;
+        if (account != static_cast<ConnectionStateMachine *>(dispatcher)->session->account)
+            *static_cast<ConnectionStateMachine *>(dispatcher)->session->account = *account;
+        FeslDate dob(account->birthDate);
+        AccountService *service =
+            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0]);
+        service->vf50(&request, account->name, account->password, *reinterpret_cast<const bool *>(&account->flag33C),
+                      *reinterpret_cast<const bool *>(&account->flag33D), account->textA0, &dob, 0, 0, 1, 0, 0, 0, 0,
+                      account->text128, account->country, account->language,
+                      static_cast<ConnectionStateMachine *>(dispatcher)->unk104[0]
+                          ? static_cast<ConnectionStateMachine *>(dispatcher)->unk104
+                          : 0);
+        void (ConnectionState11::*method)(TxnPacket *, int) = &ConnectionState11::FUN_00435620;
         int zero = 0;
-        Scheduler *sched = owner->unk80->scheduler;
-        sched->run()->FUN_00433700(&local, this, cb, zero, 20000);
-        unk10 = (void *)local.GetUnk24();
-        date->FeslDate::~FeslDate();
+        AccountService *accountService =
+            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0]);
+        reinterpret_cast<TransactorImpl *>(accountService->vf00())->FUN_00433700(&request, this, method, zero, 20000);
+        unk10 = request.GetUnk24();
     }
 }
+
+} // namespace Fesl

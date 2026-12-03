@@ -18,7 +18,7 @@ class ConnectionStateMachine : public StateMachine, public ConnectionStateListen
   public:
     ConnectionStateMachine(::ServiceHubImpl *hub, unsigned flags);                 // 0x00435190
     virtual ~ConnectionStateMachine();                                             // 0x00435250
-    virtual void FUN_0042C430(unsigned key, int arg);                              // 0x00431AA0
+    virtual void EnterState(unsigned key, int arg);                                // 0x00431AA0
     virtual void OnStateChange(int state, TransactorImpl *connection, int *error); // 0x00433C50 (slot 1 of 0x00AE54A4)
     void FUN_00433B10(int error, int severity, int category, const char *message); // 0x00433B10
     void FUN_00432700(int op, int error); // 0x00432700: reports the error and tells the listeners which step failed

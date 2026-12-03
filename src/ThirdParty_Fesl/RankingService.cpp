@@ -8,18 +8,19 @@
 #include "ServiceHubImpl.h"
 #include <stdio.h>
 
-extern Fesl::LegacyCommand *DAT_00BF1358[];
-extern const char *DAT_00BF1AE4;
-extern const char *DAT_00BF1B08;
-extern const char *DAT_00BF1AA8;
-extern const char *DAT_00BF1AB4;
-extern const char *DAT_00BF1AC0;
-extern const char *DAT_00BF1ACC;
-extern const char *DAT_00BF1AD8;
-extern const char *DAT_00BF1AF0;
-extern const char *DAT_00BF1AFC;
-extern const char DAT_00AE3BB0[];
-extern const char DAT_00AE3BB8[];
+namespace Fesl
+{
+extern LegacyCommand *g_rankCommandTable[];
+extern LegacyCommand g_rankCmdUpdateStats;
+extern LegacyCommand g_rankCmdGetStats;
+extern LegacyCommand g_rankCmdGetRankedStats;
+extern LegacyCommand g_rankCmdGetStatsForOwners;
+extern LegacyCommand g_rankCmdGetRankedStatsForOwners;
+extern LegacyCommand g_rankCmdGetTopN;
+extern LegacyCommand g_rankCmdGetTopNAndMe;
+extern LegacyCommand g_rankCmdGetTopNAndStats;
+extern LegacyCommand g_rankCmdGetDateRange;
+} // namespace Fesl
 int FUN_0041E160(unsigned value);
 void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask);
 
@@ -42,7 +43,7 @@ Fesl::LegacyCommand *Fesl::RankingService::vf04(TxnPacket *fields)
     if (!ReadTxn(fields, buffer))
         return 0;
 
-    LegacyCommand **entry = DAT_00BF1358;
+    LegacyCommand **entry = g_rankCommandTable;
     while (*entry)
     {
         if (strcmp((*entry)->name, reinterpret_cast<char *>(buffer)) == 0)
@@ -62,12 +63,12 @@ void Fesl::RankingService::WriteKeys(TxnPacket *fields, const char **keys, unsig
     {
         do
         {
-            sprintf(key, DAT_00AE3BB0, i);
+            sprintf(key, "keys.%d", i);
             fields->SetString(key, keys[i]);
             ++i;
         } while (i < count);
     }
-    fields->SetNumber(DAT_00AE3BB8, count);
+    fields->SetNumber("keys.[]", count);
 }
 
 // FUNCTION: 0x004285A0
@@ -103,7 +104,7 @@ void Fesl::RankingService::WriteLeaderboard(TxnPacket *fields, const char *key, 
 void Fesl::RankingService::GetTopN(TxnPacket *fields, const char *key, int ownerType, int minRank, int maxRank,
                                    unsigned periodId, int periodPast, int rankOrder)
 {
-    const char *txn = DAT_00BF1AE4;
+    const char *txn = g_rankCmdGetTopN.name;
     fields->Clear();
     fields->SetMessageType(0x72616e6b);
     fields->SetString("TXN", txn);
@@ -114,7 +115,7 @@ void Fesl::RankingService::GetTopN(TxnPacket *fields, const char *key, int owner
 void Fesl::RankingService::GetTopNAndMe(TxnPacket *fields, const char *key, int minRank, int maxRank, unsigned periodId,
                                         int periodPast, int rankOrder)
 {
-    const char *txn = DAT_00BF1AF0;
+    const char *txn = g_rankCmdGetTopNAndMe.name;
     fields->Clear();
     fields->SetMessageType(0x72616e6b);
     fields->SetString("TXN", txn);
@@ -127,7 +128,7 @@ void Fesl::RankingService::GetTopNAndStats(TxnPacket *fields, const char *key, i
                                            unsigned periodId, int periodPast, const char **keys, unsigned keyCount,
                                            int rankOrder)
 {
-    const char *txn = DAT_00BF1AFC;
+    const char *txn = g_rankCmdGetTopNAndStats.name;
     fields->Clear();
     fields->SetMessageType(0x72616e6b);
     fields->SetString("TXN", txn);
@@ -138,7 +139,7 @@ void Fesl::RankingService::GetTopNAndStats(TxnPacket *fields, const char *key, i
 // FUNCTION: 0x00428810
 void Fesl::RankingService::GetDateRange(TxnPacket *fields, const char *key, unsigned periodId)
 {
-    const char *txn = DAT_00BF1B08;
+    const char *txn = g_rankCmdGetDateRange.name;
     fields->Clear();
     fields->SetMessageType(0x72616e6b);
     fields->SetString("TXN", txn);
@@ -192,7 +193,7 @@ void FUN_0042C2E0(Fesl::TxnPacket *request, const char *prefix, Fesl::StatValue 
 void Fesl::RankingService::UpdateStats(TxnPacket *fields, StatUpdate *updates, unsigned count)
 {
     int id[8], key[16], prefix[16];
-    const char *value = DAT_00BF1AA8;
+    const char *value = g_rankCmdUpdateStats.name;
     fields->Clear();
     fields->SetMessageType(0x72616e6b);
     fields->SetString("TXN", value);
@@ -262,7 +263,7 @@ void Fesl::RankingService::WriteOwnerQuery(TxnPacket *fields, const StatOwner *o
 void Fesl::RankingService::GetStats(TxnPacket *fields, const StatOwner *owner, const char **keys, unsigned keyCount,
                                     unsigned periodId, int periodPast)
 {
-    const char *txn = DAT_00BF1AB4;
+    const char *txn = g_rankCmdGetStats.name;
     fields->Clear();
     fields->SetMessageType(0x72616e6b);
     fields->SetString("TXN", txn);
@@ -273,7 +274,7 @@ void Fesl::RankingService::GetStats(TxnPacket *fields, const StatOwner *owner, c
 void Fesl::RankingService::GetStatsForOwners(TxnPacket *fields, const StatOwner *owners, unsigned ownerCount,
                                              const char **keys, unsigned keyCount, unsigned periodId)
 {
-    const char *txn = DAT_00BF1ACC;
+    const char *txn = g_rankCmdGetStatsForOwners.name;
     fields->Clear();
     fields->SetMessageType(0x72616e6b);
     fields->SetString("TXN", txn);
@@ -302,7 +303,7 @@ void Fesl::RankingService::GetRankedStats(TxnPacket *fields, const StatOwner *ow
                                           unsigned keyCount, unsigned periodId, int periodPast)
 {
     int storage[8];
-    const char *txn = DAT_00BF1AC0;
+    const char *txn = g_rankCmdGetRankedStats.name;
     fields->Clear();
     fields->SetMessageType(0x72616e6b);
     fields->SetString("TXN", txn);
@@ -321,7 +322,7 @@ void Fesl::RankingService::GetRankedStats(TxnPacket *fields, const StatOwner *ow
 void Fesl::RankingService::GetRankedStats(TxnPacket *fields, const StatOwner *owner, const char **keys,
                                           unsigned keyCount, unsigned periodId, int periodPast)
 {
-    const char *txn = DAT_00BF1AC0;
+    const char *txn = g_rankCmdGetRankedStats.name;
     fields->Clear();
     fields->SetMessageType(0x72616e6b);
     fields->SetString("TXN", txn);
@@ -332,7 +333,7 @@ void Fesl::RankingService::GetRankedStats(TxnPacket *fields, const StatOwner *ow
 void Fesl::RankingService::GetRankedStatsForOwners(TxnPacket *fields, const StatOwner *owners, unsigned ownerCount,
                                                    const RankedKey *keys, unsigned keyCount, unsigned periodId)
 {
-    const char *txn = DAT_00BF1AD8;
+    const char *txn = g_rankCmdGetRankedStatsForOwners.name;
     fields->Clear();
     fields->SetMessageType(0x72616e6b);
     fields->SetString("TXN", txn);
@@ -345,7 +346,7 @@ void Fesl::RankingService::GetRankedStatsForOwners(TxnPacket *fields, const Stat
 void Fesl::RankingService::GetRankedStatsForOwners(TxnPacket *fields, const StatOwner *owners, unsigned ownerCount,
                                                    const char **keys, unsigned keyCount, unsigned periodId)
 {
-    const char *txn = DAT_00BF1AD8;
+    const char *txn = g_rankCmdGetRankedStatsForOwners.name;
     fields->Clear();
     fields->SetMessageType(0x72616e6b);
     fields->SetString("TXN", txn);
@@ -353,7 +354,3 @@ void Fesl::RankingService::GetRankedStatsForOwners(TxnPacket *fields, const Stat
     fields->SetNumber("periodId", FUN_0041E160(periodId));
     WriteKeys(fields, keys, keyCount);
 }
-
-const char *DAT_00BF1AD8;
-const char *DAT_00BF1AE4;
-const char *DAT_00BF1B08;

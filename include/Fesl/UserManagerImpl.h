@@ -23,7 +23,7 @@ class UserManagerImpl : public UserManager
   public:
     UserManagerImpl(::ServiceHubImpl *hub); // 0x004430B0
     virtual ~UserManagerImpl();             // slot 0, 0x00443580 (scalar deleting; body
-                                                 // 0x00443210)
+                                            // 0x00443210)
     virtual FeslUnknown_0041E270 *vf04(FeslUnknown_004424B0 *value, __int64 id, const char *name,
                                        float unused); // slot 1, 0x00443B40
     virtual FeslUnknown_0041E270 *vf08(FeslUnknown_004424B0 *value, __int64 id, const char *name,
@@ -59,13 +59,14 @@ class UserManagerImpl : public UserManager
     FeslUnknown_0041E270 *FUN_00443630(FeslUnknown_004424B0 *value, __int64 id,
                                        const char *name); // 0x00443630
 
-    void FUN_004438B0(TxnPacket *response, int unused); // 0x004438B0
+    void FUN_004438B0(TxnPacket *response, int unused);       // 0x004438B0
+    void FUN_00443B80(TxnPacket *request, const int *values); // 0x00443B80
 
     FeslUnknown_00442A80 entries;   // +0x04
     void *unk30;                    // +0x30
     char unk34[0x84];               // +0x34
     __int64 unkB8;                  // +0xB8
-    ListenerList listeners; // +0xC0
+    ListenerList listeners;         // +0xC0
     FeslUnknown_00442B40 callbacks; // +0x100
 };
 

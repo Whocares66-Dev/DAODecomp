@@ -1,7 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "ServiceHubImpl.h"
 #include <string.h>
+#include "Fesl/AccountService.h"
 #include "Fesl/AllocatorImpl.h"
+#include "Fesl/FeslUnknown_00442250.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/UserManagerImpl.h"
 
 namespace Physics
 {
@@ -117,87 +121,11 @@ struct FeslObject
 };
 // Clears lists and disconnects the object from its context.
 
-// Tree node stand-in: links at +0, +4, +8 (as FUN_004210E0 reads them), and an
-// interface member at +0x10 whose vftable is stored when the node is torn down.
-struct TreeNodeIface
-{
-    virtual ~TreeNodeIface()
-    {
-    }
-};
-struct Fesl4406TreeNode
-{
-    Fesl4406TreeNode *left;
-    Fesl4406TreeNode *parent;
-    Fesl4406TreeNode *right;
-    int color;
-    TreeNodeIface iface;
-};
-
-// Allocator object at tree+0x18: its method frees a node (stdcall, ecx = this,
-// unused).
-struct FeslAllocator
-{
-    void __thiscall FUN_0041CEC0(void *p, int unused);
-};
-
-// Callees (declarations from the packet; verified against their matched files).
-Fesl4406TreeNode *FUN_004210E0(Fesl4406TreeNode *node);
-void FUN_00425630(void *node, void *head);
-
-// Tree stand-in: head sentinel at +4, element count at +0x14, allocator at
-// +0x18.
-struct FeslTree
-{
-    int pad0;
-    Fesl4406TreeNode *head; // +4 (this+4 is the sentinel the nodes link to)
-    int pad8[3];
-    int count;           // +0x14
-    FeslAllocator alloc; // +0x18
-
-    void FUN_00442250(int *out, int value);
-    int FUN_00442E80(int param);
-};
-
-// Removes the node 'param' from the tree when it is not the head sentinel.
+// Removes the node 'key' from the tree when it is not the head sentinel.
 
 // Copies the tree and its element count from another owner.
 
-struct Src;
-struct FeslFields
-{
-    int pad[16];
-    void *FUN_00424460(unsigned char *, int);
-};
-struct Fesl4406Class
-{
-    void Init();
-};
-struct Fesl4406Sink
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10(FeslFields *, int, int, int, int, int, int);
-};
-struct Mid
-{
-    virtual void v0();
-    virtual Fesl4406Sink *v1();
-};
-Mid *FUN_0041E250();
-struct Fesl_Holder
-{
-    void FUN_00443B80(Src *, const int *);
-    void FUN_00443C70(int, int, const int *);
-};
+ServiceHubImpl *FUN_0041E250();
 // Allocates a buffer, fills it through the service and submits the resulting
 // fields.
 
@@ -270,17 +198,17 @@ void __fastcall FUN_004411A0(char *p)
 
 // From src/ThirdParty_Fesl/0x00442E80_FUN_00442E80.cpp
 // FUNCTION: 0x00442E80
-int FeslTree::FUN_00442E80(int param)
+int Fesl::FeslUnknown_00442250::FUN_00442E80(const FeslUnknown_004424B0 &key)
 {
-    FUN_00442250(&param, param);
-    Fesl4406TreeNode *node = (Fesl4406TreeNode *)param;
-    if (node != (Fesl4406TreeNode *)((char *)this + 4))
+    Iterator it = FUN_00442250(key);
+    Node *node = static_cast<Node *>(it.node);
+    if (node != &sentinel)
     {
         count = count - 1;
         FUN_004210E0(node);
-        FUN_00425630(node, (char *)this + 4);
-        node->iface.TreeNodeIface::~TreeNodeIface();
-        alloc.FUN_0041CEC0(node, 0x28);
+        FUN_00425630(node, &sentinel);
+        node->value.FeslUnknown_004424B0::~FeslUnknown_004424B0();
+        allocator.Free(node, sizeof(Node));
         return 1;
     }
     return 0;
@@ -288,14 +216,13 @@ int FeslTree::FUN_00442E80(int param)
 
 // From src/ThirdParty_Fesl/0x00443C70_FUN_00443C70.cpp
 // FUNCTION: 0x00443C70
-void Fesl_Holder::FUN_00443C70(int a, int count, const int *values)
+void Fesl::UserManagerImpl::vf44(int a, int count, int values)
 {
     int size = (count + 8) * 32;
     unsigned char *p = (unsigned char *)Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
-    FeslFields src;
-    src.FUN_00424460(p, size);
-    FUN_0041E250()->v1()->v10(&src, 0, 0, 0, 0, a, count);
-    FUN_00443B80((Src *)&src, values);
+    TxnPacket src(p, size);
+    static_cast<AccountService *>(FUN_0041E250()->GetService0())
+        ->vf28(&src, 0, 0, 0, 0, reinterpret_cast<__int64 *>(a), count);
+    FUN_00443B80(&src, reinterpret_cast<const int *>(values));
     Fesl::Allocator::GetInstance()->vf08_Free(p, 2);
-    ((Fesl4406Class *)&src)->Init();
 }

@@ -59,8 +59,7 @@ void FUN_0042EBD0()
             DAT_00C1D9FE = false;
             return;
         }
-        if (!(static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters())->GetOptions() &
-              2))
+        if (!(static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters())->GetOptions() & 2))
             DirtySDK::NetConnIdle();
     }
     if (hub)
@@ -119,5 +118,4 @@ ServiceHubImpl::ServiceHubImpl()
     unk760 = 0;
 }
 
-const char *DAT_00BF1964;
 bool DAT_00C1D9FE;

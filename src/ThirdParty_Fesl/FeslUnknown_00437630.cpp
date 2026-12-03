@@ -399,11 +399,12 @@ void FeslUnknown_00437050::vf14()
         TxnPacket request(buffer, sizeof(buffer));
         const char *group = name;
         AchievementService::Owner owner;
-        owner.id = static_cast<FeslUnknown_0041E270 *>(
-                       static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->FUN_004431A0())
-                       ->GetUnk88();
+        owner.id =
+            static_cast<FeslUnknown_0041E270 *>(static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->FUN_004431A0())
+                ->GetUnk88();
         owner.type = 1;
-        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->EvalAchievementsByGroup(&request, &owner, &group, 1);
+        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
+            ->EvalAchievementsByGroup(&request, &owner, &group, 1);
         AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
         reinterpret_cast<TransactorImpl *>(service->vf00())->Send(&request);
     }
@@ -772,6 +773,7 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
 // FUNCTION: 0x0043C0A0 Fesl::FeslUnknown_0043AED0::`scalar deleting destructor'
 // FUNCTION: 0x0043CEF0 Fesl::FeslUnknown_0043C330::`scalar deleting destructor'
 // FUNCTION: 0x0043C0D0 Fesl::FeslUnknown_00438300::`scalar deleting destructor'
+// FUNCTION: 0x00439480 Fesl::FeslUnknown_004371B0::FeslUnknown_004371B0
 
 // FUNCTION: 0x004384C0 eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear
 template void eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear();

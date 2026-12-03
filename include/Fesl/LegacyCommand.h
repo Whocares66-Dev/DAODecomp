@@ -7,7 +7,7 @@ namespace Fesl
 // 0x004238B0.
 struct LegacyCommand
 {
-    int context;
+    const char *context;
     const char *name;
     unsigned code;
 };

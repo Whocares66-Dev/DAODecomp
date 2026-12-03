@@ -1,184 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/AccountService.h"
-
-extern char DAT_00c1d9ec;
-
-extern void *DAT_00bf1004;
-
-extern void *DAT_00bf14a4;
-
-extern const char *DAT_00bf14a8;
-
-extern int DAT_00bf14ac;
-
-extern void *DAT_00bf14b0;
-
-extern const char *DAT_00bf14b4;
-
-extern int DAT_00bf14b8;
-
-extern void *DAT_00bf14bc;
-
-extern const char *DAT_00bf14c0;
-
-extern int DAT_00bf14c4;
-
-extern void *DAT_00bf14c8;
-
-extern const char *DAT_00bf14cc;
-
-extern int DAT_00bf14d0;
-
-extern void *DAT_00bf14d4;
-
-extern const char *DAT_00bf14d8;
-
-extern int DAT_00bf14dc;
-
-extern void *DAT_00bf14e0;
-
-extern const char *DAT_00bf14e4;
-
-extern int DAT_00bf14e8;
-
-extern void *DAT_00bf14ec;
-
-extern const char *DAT_00bf14f0;
-
-extern int DAT_00bf14f4;
-
-extern void *DAT_00bf14f8;
-
-extern const char *DAT_00bf14fc;
-
-extern int DAT_00bf1500;
-
-extern void *DAT_00bf1504;
-
-extern const char *DAT_00bf1508;
-
-extern int DAT_00bf150c;
-
-extern void *DAT_00bf1510;
-
-extern const char *DAT_00bf1514;
-
-extern int DAT_00bf1518;
-
-extern void *DAT_00bf151c;
-
-extern const char *DAT_00bf1520;
-
-extern int DAT_00bf1524;
-
-extern void *DAT_00bf1528;
-
-extern const char *DAT_00bf152c;
-
-extern int DAT_00bf1530;
-
-extern void *DAT_00bf1534;
-
-extern const char *DAT_00bf1538;
-
-extern int DAT_00bf153c;
-
-extern void *DAT_00bf1540;
-
-extern const char *DAT_00bf1544;
-
-extern int DAT_00bf1548;
-
-extern void *DAT_00bf154c;
-
-extern const char *DAT_00bf1550;
-
-extern int DAT_00bf1554;
-
-extern void *DAT_00bf1558;
-
-extern const char *DAT_00bf155c;
-
-extern int DAT_00bf1560;
-
-extern void *DAT_00bf1564;
-
-extern const char *DAT_00bf1568;
-
-extern int DAT_00bf156c;
-
-extern void *DAT_00bf1570;
-
-extern const char *DAT_00bf1574;
-
-extern int DAT_00bf1578;
-
-extern void *DAT_00bf157c;
-
-extern const char *DAT_00bf1580;
-
-extern int DAT_00bf1584;
-
-extern void *DAT_00bf1588;
-
-extern const char *DAT_00bf158c;
-
-extern int DAT_00bf1590;
-
-extern void *DAT_00bf1594;
-
-extern const char *DAT_00bf1598;
-
-extern int DAT_00bf159c;
-
-extern void *DAT_00bf15a0;
-
-extern const char *DAT_00bf15a4;
-
-extern int DAT_00bf15a8;
-
-extern void *DAT_00bf15ac;
-
-extern const char *DAT_00bf15b0;
-
-extern int DAT_00bf15b4;
-
-extern void *DAT_00bf15b8;
-
-extern const char *DAT_00bf15bc;
-
-extern int DAT_00bf15c0;
-
-extern void *DAT_00bf15c4;
-
-extern const char *DAT_00bf15c8;
-
-extern int DAT_00bf15cc;
-
-extern void *DAT_00bf15d0;
-
-extern const char *DAT_00bf15d4;
-
-extern int DAT_00bf15d8;
-
-extern void *DAT_00bf15dc;
-
-extern const char *DAT_00bf15e0;
-
-extern int DAT_00bf15e4;
-
-extern void *DAT_00bf15e8;
-
-extern const char *DAT_00bf15ec;
-
-extern int DAT_00bf15f0;
-
-extern void *DAT_00bf15f4;
-
-extern const char *DAT_00bf15f8;
-
-extern int DAT_00bf15fc;
-
 #include "Fesl/TxnPacket.h"
 #include "Fesl/FeslDate.h"
 #include "ServiceHubImpl.h"
@@ -187,22 +8,6 @@ extern int DAT_00bf15fc;
 #include <string.h>
 #include <stdio.h>
 #include <new>
-
-extern Fesl::LegacyCommand *DAT_00BF1008[];
-
-extern const char DAT_00AE31D8[];
-
-extern const char DAT_00AE39B8[];
-
-extern const char DAT_00AE39F8[];
-
-extern const char DAT_00AE4328[];
-
-extern const char DAT_00AE433C[];
-
-extern const char DAT_00AE4350[];
-
-extern const char DAT_00AE438C[];
 
 static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 {
@@ -215,147 +20,72 @@ static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
     return false;
 }
 
-char DAT_00c1d9ec;
-
-void *DAT_00bf1004 = (void *)"acct";
-
-void *DAT_00bf14a4 = (void *)"";
-
-const char *DAT_00bf14a8;
-
-int DAT_00bf14ac;
-
-void *DAT_00bf14b0 = (void *)"";
-
-const char *DAT_00bf14b4;
-
-int DAT_00bf14b8;
-
-void *DAT_00bf14bc = (void *)"";
-
-int DAT_00bf14c4;
-
-void *DAT_00bf14c8 = (void *)"";
-
-int DAT_00bf14d0;
-
-void *DAT_00bf14d4 = (void *)"";
-
-int DAT_00bf14dc;
-
-void *DAT_00bf14e0 = (void *)"";
-
-int DAT_00bf14e8;
-
-void *DAT_00bf14ec = (void *)"";
-
-int DAT_00bf14f4;
-
-void *DAT_00bf14f8 = (void *)"";
-
-int DAT_00bf1500;
-
-void *DAT_00bf1504 = (void *)"";
-
-const char *DAT_00bf1508;
-
-int DAT_00bf150c;
-
-void *DAT_00bf1510 = (void *)"";
-
-int DAT_00bf1518;
-
-void *DAT_00bf151c = (void *)"";
-
-int DAT_00bf1524;
-
-void *DAT_00bf1528 = (void *)"";
-
-int DAT_00bf1530;
-
-void *DAT_00bf1534 = (void *)"";
-
-int DAT_00bf153c;
-
-void *DAT_00bf1540 = (void *)"";
-
-int DAT_00bf1548;
-
-void *DAT_00bf154c = (void *)"";
-
-const char *DAT_00bf1550;
-
-int DAT_00bf1554;
-
-void *DAT_00bf1558 = (void *)"";
-
-int DAT_00bf1560;
-
-void *DAT_00bf1564 = (void *)"";
-
-int DAT_00bf156c;
-
-void *DAT_00bf1570 = (void *)"";
-
-const char *DAT_00bf1574;
-
-int DAT_00bf1578;
-
-void *DAT_00bf157c = (void *)"";
-
-int DAT_00bf1584;
-
-void *DAT_00bf1588 = (void *)"";
-
-const char *DAT_00bf158c;
-
-int DAT_00bf1590;
-
-void *DAT_00bf1594 = (void *)"";
-
-const char *DAT_00bf1598;
-
-int DAT_00bf159c;
-
-void *DAT_00bf15a0 = (void *)"";
-
-const char *DAT_00bf15a4;
-
-int DAT_00bf15a8;
-
-void *DAT_00bf15ac = (void *)"";
-
-const char *DAT_00bf15b0;
-
-int DAT_00bf15b4;
-
-void *DAT_00bf15b8 = (void *)"";
-
-int DAT_00bf15c0;
-
-void *DAT_00bf15c4 = (void *)"";
-
-int DAT_00bf15cc;
-
-void *DAT_00bf15d0 = (void *)"";
-
-const char *DAT_00bf15d4;
-
-int DAT_00bf15d8;
-
-void *DAT_00bf15dc = (void *)"";
-
-const char *DAT_00bf15e0;
-
-int DAT_00bf15e4;
-
-void *DAT_00bf15e8 = (void *)"";
-
-int DAT_00bf15f0;
-
-void *DAT_00bf15f4 = (void *)"";
-
-int DAT_00bf15fc;
+namespace Fesl
+{
+char g_acctCommandsInitialized;
+const char *g_acctDomain = "acct";
+LegacyCommand g_acctCmdNuLogin = {"", 0, 0};
+LegacyCommand g_acctCmdNuAddAccount = {"", 0, 0};
+LegacyCommand g_acctCmdNuAddPersona = {"", 0, 0};
+LegacyCommand g_acctCmdNuDisablePersona = {"", 0, 0};
+LegacyCommand g_acctCmdGetCountryList = {"", 0, 0};
+LegacyCommand g_acctCmdNuGetTos = {"", 0, 0};
+LegacyCommand g_acctCmdNuCreateEncryptedToken = {"", 0, 0};
+LegacyCommand g_acctCmdNuSuggestPersonas = {"", 0, 0};
+LegacyCommand g_acctCmdNuLoginPersona = {"", 0, 0};
+LegacyCommand g_acctCmdNuUpdatePassword = {"", 0, 0};
+LegacyCommand g_acctCmdNuGetAccount = {"", 0, 0};
+LegacyCommand g_acctCmdNuGetAccountByNuid = {"", 0, 0};
+LegacyCommand g_acctCmdNuGetAccountByPS3Ticket = {"", 0, 0};
+LegacyCommand g_acctCmdNuGetPersonas = {"", 0, 0};
+LegacyCommand g_acctCmdNuUpdateAccount = {"", 0, 0};
+LegacyCommand g_acctCmdGameSpyPreAuth = {"", 0, 0};
+LegacyCommand g_acctCmdNuXBL360Login = {"", 0, 0};
+LegacyCommand g_acctCmdNuXBL360AddAccount = {"", 0, 0};
+LegacyCommand g_acctCmdNuPS3Login = {"", 0, 0};
+LegacyCommand g_acctCmdNuPS3AddAccount = {"", 0, 0};
+LegacyCommand g_acctCmdTransactionException = {"", 0, 0};
+LegacyCommand g_acctCmdNuLookupUserInfo = {"", 0, 0};
+LegacyCommand g_acctCmdNuSearchOwners = {"", 0, 0};
+LegacyCommand g_acctCmdGetTelemetryToken = {"", 0, 0};
+LegacyCommand g_acctCmdNuGetEntitlements = {"", 0, 0};
+LegacyCommand g_acctCmdNuGetEntitlementCount = {"", 0, 0};
+LegacyCommand g_acctCmdNuEntitleGame = {"", 0, 0};
+LegacyCommand g_acctCmdNuEntitleUser = {"", 0, 0};
+LegacyCommand g_acctCmdGetLockerURL = {"", 0, 0};
+LegacyCommand *g_acctCommandTable[] = {
+    &g_acctCmdNuLogin,
+    &g_acctCmdNuAddAccount,
+    &g_acctCmdNuAddPersona,
+    &g_acctCmdNuDisablePersona,
+    &g_acctCmdGetCountryList,
+    &g_acctCmdNuGetTos,
+    &g_acctCmdNuCreateEncryptedToken,
+    &g_acctCmdNuSuggestPersonas,
+    &g_acctCmdNuLoginPersona,
+    &g_acctCmdNuUpdatePassword,
+    &g_acctCmdNuGetAccount,
+    &g_acctCmdNuGetAccountByNuid,
+    &g_acctCmdNuGetAccountByPS3Ticket,
+    &g_acctCmdNuGetPersonas,
+    &g_acctCmdNuUpdateAccount,
+    &g_acctCmdGameSpyPreAuth,
+    &g_acctCmdNuXBL360Login,
+    &g_acctCmdNuXBL360AddAccount,
+    &g_acctCmdNuPS3Login,
+    &g_acctCmdNuPS3AddAccount,
+    &g_acctCmdTransactionException,
+    &g_acctCmdNuLookupUserInfo,
+    &g_acctCmdNuSearchOwners,
+    &g_acctCmdGetTelemetryToken,
+    &g_acctCmdNuGetEntitlements,
+    &g_acctCmdNuGetEntitlementCount,
+    &g_acctCmdNuEntitleGame,
+    &g_acctCmdNuEntitleUser,
+    &g_acctCmdGetLockerURL,
+    0,
+};
+} // namespace Fesl
 
 __forceinline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : HubService(hub)
 {
@@ -413,7 +143,7 @@ Fesl::LegacyCommand *Fesl::AccountService::vf04(TxnPacket *fields)
     if (!ReadTxn(fields, buffer))
         return 0;
 
-    LegacyCommand **entry = DAT_00BF1008;
+    LegacyCommand **entry = g_acctCommandTable;
     while (*entry)
     {
         if (strcmp((*entry)->name, reinterpret_cast<const char *>(buffer)) == 0)
@@ -427,7 +157,7 @@ Fesl::LegacyCommand *Fesl::AccountService::vf04(TxnPacket *fields)
 void Fesl::AccountService::vf48(TxnPacket *fields, const char *nuid, const char *password, char encrypted,
                                 const char *info, const char *tos)
 {
-    const char *txn = DAT_00bf14a8;
+    const char *txn = g_acctCmdNuLogin.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -453,7 +183,7 @@ void Fesl::AccountService::vf50(TxnPacket *fields, const char *nuid, const char 
                                 const char *street2, const char *city, const char *state, const char *zipCode,
                                 const char *country, const char *language, const char *tosVersion)
 {
-    const char *txn = DAT_00bf14b4;
+    const char *txn = g_acctCmdNuAddAccount.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -521,27 +251,27 @@ void Fesl::AccountService::vf50(TxnPacket *fields, const char *nuid, const char 
 // FUNCTION: 0x0042A710
 void Fesl::AccountService::vf54(TxnPacket *fields, char *name)
 {
-    char *value = const_cast<char *>(DAT_00bf14c0);
+    char *value = const_cast<char *>(g_acctCmdNuAddPersona.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->SetString(DAT_00AE31D8, value);
-    fields->SetString(DAT_00AE39B8, name);
+    fields->SetString("TXN", value);
+    fields->SetString("name", name);
 }
 
 // FUNCTION: 0x0042A750
 void Fesl::AccountService::vf58(TxnPacket *fields, char *param2)
 {
-    char *p = const_cast<char *>(DAT_00bf14cc);
+    char *p = const_cast<char *>(g_acctCmdNuDisablePersona.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->SetString(DAT_00AE31D8, p);
-    fields->SetString(DAT_00AE39B8, param2);
+    fields->SetString("TXN", p);
+    fields->SetString("name", param2);
 }
 
 // FUNCTION: 0x0042A790
 void Fesl::AccountService::vf5C(TxnPacket *fields)
 {
-    char *pcVar1 = const_cast<char *>(DAT_00bf14d8);
+    char *pcVar1 = const_cast<char *>(g_acctCmdGetCountryList.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", pcVar1);
@@ -550,7 +280,7 @@ void Fesl::AccountService::vf5C(TxnPacket *fields)
 // FUNCTION: 0x0042A7C0
 void Fesl::AccountService::vf1C(TxnPacket *fields, char *countryCode)
 {
-    char *value = const_cast<char *>(DAT_00bf14e4);
+    char *value = const_cast<char *>(g_acctCmdNuGetTos.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -564,17 +294,17 @@ void Fesl::AccountService::vf1C(TxnPacket *fields, char *countryCode)
 void Fesl::AccountService::vf20(TxnPacket *fields, int expires, char **attributes, unsigned count)
 {
     int local_30[12];
-    char *txn = const_cast<char *>(DAT_00bf14f0);
+    char *txn = const_cast<char *>(g_acctCmdNuCreateEncryptedToken.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->SetString(DAT_00AE31D8, txn);
-    fields->SetNumber(DAT_00AE4350, expires);
-    fields->SetNumber(DAT_00AE39F8, count);
+    fields->SetString("TXN", txn);
+    fields->SetNumber("expires", expires);
+    fields->SetNumber("attributes.[]", count);
     for (unsigned i = 0; i < count; ++i)
     {
-        sprintf((char *)local_30, DAT_00AE433C, i);
+        sprintf((char *)local_30, "attributes.%u.name", i);
         fields->SetString((char *)local_30, attributes[i * 2]);
-        sprintf((char *)local_30, DAT_00AE4328, i);
+        sprintf((char *)local_30, "attributes.%u.value", i);
         fields->SetString((char *)local_30, attributes[i * 2 + 1]);
     }
 }
@@ -585,7 +315,7 @@ void Fesl::AccountService::vf60(TxnPacket *fields, const char *name, const char 
 {
     int keybuf[8];
     char *key = (char *)keybuf;
-    char *txn = const_cast<char *>(DAT_00bf14fc);
+    char *txn = const_cast<char *>(g_acctCmdNuSuggestPersonas.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -602,7 +332,7 @@ void Fesl::AccountService::vf60(TxnPacket *fields, const char *name, const char 
 // FUNCTION: 0x0042A980
 void Fesl::AccountService::vf7C(TxnPacket *fields, const char *password, const char *newPassword, char encrypted)
 {
-    char *txn = const_cast<char *>(DAT_00bf1514);
+    char *txn = const_cast<char *>(g_acctCmdNuUpdatePassword.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -614,7 +344,7 @@ void Fesl::AccountService::vf7C(TxnPacket *fields, const char *password, const c
 // FUNCTION: 0x0042A9F0
 void Fesl::AccountService::vf4C(TxnPacket *fields, const char *name)
 {
-    const char *value = DAT_00bf1508;
+    const char *value = g_acctCmdNuLoginPersona.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -624,7 +354,7 @@ void Fesl::AccountService::vf4C(TxnPacket *fields, const char *name)
 // FUNCTION: 0x0042AA30
 void Fesl::AccountService::vf80(TxnPacket *fields)
 {
-    char *pcVar1 = const_cast<char *>(DAT_00bf1520);
+    char *pcVar1 = const_cast<char *>(g_acctCmdNuGetAccount.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", pcVar1);
@@ -633,7 +363,7 @@ void Fesl::AccountService::vf80(TxnPacket *fields)
 // FUNCTION: 0x0042AA60
 void Fesl::AccountService::vf84(TxnPacket *fields, char *nuid, char *password)
 {
-    char *txn = const_cast<char *>(DAT_00bf152c);
+    char *txn = const_cast<char *>(g_acctCmdNuGetAccountByNuid.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -644,11 +374,11 @@ void Fesl::AccountService::vf84(TxnPacket *fields, char *nuid, char *password)
 // FUNCTION: 0x0042AAB0
 void Fesl::AccountService::vf18(TxnPacket *fields, char *param2)
 {
-    char *p = const_cast<char *>(DAT_00bf1544);
+    char *p = const_cast<char *>(g_acctCmdNuGetPersonas.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->SetString(DAT_00AE31D8, p);
-    fields->SetString(DAT_00AE438C, param2);
+    fields->SetString("TXN", p);
+    fields->SetString("namespace", param2);
 }
 
 // FUNCTION: 0x0042AAF0
@@ -657,7 +387,7 @@ void Fesl::AccountService::vf88(TxnPacket *fields, const char *nuid, const char 
                                 const char *street, const char *street2, const char *city, const char *state,
                                 const char *zip, const char *country, const char *language)
 {
-    const char *txn = DAT_00bf1550;
+    const char *txn = g_acctCmdNuUpdateAccount.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -700,7 +430,7 @@ void Fesl::AccountService::vf88(TxnPacket *fields, const char *nuid, const char 
 // FUNCTION: 0x0042ACA0
 void Fesl::AccountService::vf38(TxnPacket *fields)
 {
-    char *pcVar1 = const_cast<char *>(DAT_00bf155c);
+    char *pcVar1 = const_cast<char *>(g_acctCmdGameSpyPreAuth.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", pcVar1);
@@ -709,7 +439,7 @@ void Fesl::AccountService::vf38(TxnPacket *fields)
 // FUNCTION: 0x0042ACD0
 void Fesl::AccountService::vf68(TxnPacket *fields, const char *unused, const char *tosVersion, const char *macAddr)
 {
-    char *value = const_cast<char *>(DAT_00bf1568);
+    char *value = const_cast<char *>(g_acctCmdNuXBL360Login.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -726,7 +456,7 @@ void Fesl::AccountService::vf6C(TxnPacket *fields, int unused, const char *nuid,
                                 const char *street2, const char *city, const char *state, const char *zipCode,
                                 const char *country, const char *language, const char *tosVersion)
 {
-    const char *txn = DAT_00bf1574;
+    const char *txn = g_acctCmdNuXBL360AddAccount.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -794,7 +524,7 @@ void Fesl::AccountService::vf6C(TxnPacket *fields, int unused, const char *nuid,
 // FUNCTION: 0x0042AF00
 void Fesl::AccountService::vf70(TxnPacket *fields, const unsigned char *a, int b, const char *c, const char *d)
 {
-    char *value = const_cast<char *>(DAT_00bf1580);
+    char *value = const_cast<char *>(g_acctCmdNuPS3Login.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -812,7 +542,7 @@ void Fesl::AccountService::vf74(TxnPacket *fields, unsigned char *ticket, int co
                                 const char *street, const char *street2, const char *city, const char *state,
                                 const char *zipCode, const char *country, const char *language, const char *tosVersion)
 {
-    const char *txn = DAT_00bf158c;
+    const char *txn = g_acctCmdNuPS3AddAccount.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -855,7 +585,7 @@ void Fesl::AccountService::vf74(TxnPacket *fields, unsigned char *ticket, int co
 // FUNCTION: 0x0042B160
 void Fesl::AccountService::vf78(TxnPacket *fields, const unsigned char *a, int b)
 {
-    char *value = const_cast<char *>(DAT_00bf1538);
+    char *value = const_cast<char *>(g_acctCmdNuGetAccountByPS3Ticket.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -865,7 +595,7 @@ void Fesl::AccountService::vf78(TxnPacket *fields, const unsigned char *a, int b
 // FUNCTION: 0x0042B1B0
 void Fesl::AccountService::vf30(TxnPacket *fields, const char *name, int searchType, char retrieve, int chunkSize)
 {
-    const char *txn = DAT_00bf15b0;
+    const char *txn = g_acctCmdNuSearchOwners.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -880,7 +610,7 @@ void Fesl::AccountService::vf30(TxnPacket *fields, const char *name, int searchT
 void Fesl::AccountService::vf90(TxnPacket *fields, const char *nuid, const char *password, const char *encrypted,
                                 const char *key, const char *product)
 {
-    const char *txn = DAT_00bf15e0;
+    const char *txn = g_acctCmdNuEntitleGame.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -899,7 +629,7 @@ void Fesl::AccountService::vf90(TxnPacket *fields, const char *nuid, const char 
 // FUNCTION: 0x0042B2D0
 void Fesl::AccountService::vf44(TxnPacket *fields, const char *key, const char *productId)
 {
-    char *txn = const_cast<char *>(DAT_00bf15ec);
+    char *txn = const_cast<char *>(g_acctCmdNuEntitleUser.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -913,7 +643,7 @@ void Fesl::AccountService::vf44(TxnPacket *fields, const char *key, const char *
 // FUNCTION: 0x0042B330
 void Fesl::AccountService::vf34(TxnPacket *fields)
 {
-    char *value = const_cast<char *>(DAT_00bf15bc);
+    char *value = const_cast<char *>(g_acctCmdGetTelemetryToken.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", value);
@@ -922,7 +652,7 @@ void Fesl::AccountService::vf34(TxnPacket *fields)
 // FUNCTION: 0x0042B360
 void Fesl::AccountService::vf2C(TxnPacket *fields)
 {
-    char *pcVar1 = const_cast<char *>(DAT_00bf15f8);
+    char *pcVar1 = const_cast<char *>(g_acctCmdGetLockerURL.name);
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", pcVar1);
@@ -940,7 +670,7 @@ void Fesl::AccountService::vf8C(TxnPacket *fields, __int64 *ids, unsigned nids, 
     {
         int data[64];
     } key;
-    const char *txn = DAT_00bf15a4;
+    const char *txn = g_acctCmdNuLookupUserInfo.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -992,7 +722,7 @@ void Fesl::AccountService::vf24(TxnPacket *fields, unsigned *ids, unsigned count
     int keyBuffer[64];
     char *value = (char *)valueBuffer;
     char *key = (char *)keyBuffer;
-    const char *txn = DAT_00bf15a4;
+    const char *txn = g_acctCmdNuLookupUserInfo.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", txn);
@@ -1091,24 +821,12 @@ Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub)
     return memory ? new (memory) Fesl::AccountService(hub) : 0;
 }
 
-const char DAT_00AE39B8[] = "name";
-
-const char DAT_00AE39F8[] = "attributes.[]";
-
-const char DAT_00AE4328[] = "attributes.%u.value";
-
-const char DAT_00AE433C[] = "attributes.%u.name";
-
-const char DAT_00AE4350[] = "expires";
-
-const char DAT_00AE438C[] = "namespace";
-
 // FUNCTION: 0x0042E8D0
 void Fesl::AccountService::vf3C(TxnPacket *fields, __int64 userId, bool master, const char *id, const char *tag,
                                 bool global, const char *status, const char *group, const char *catalog,
                                 const char *product, FeslDate *start, FeslDate *end)
 {
-    const char *transaction = DAT_00bf15c8;
+    const char *transaction = g_acctCmdNuGetEntitlements.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", transaction);
@@ -1120,7 +838,7 @@ void Fesl::AccountService::vf40(TxnPacket *fields, __int64 userId, bool master, 
                                 bool global, const char *status, const char *group, const char *catalog,
                                 const char *product, FeslDate *start, FeslDate *end)
 {
-    const char *transaction = DAT_00bf15d4;
+    const char *transaction = g_acctCmdNuGetEntitlementCount.name;
     fields->Clear();
     fields->SetMessageType(0x61636374);
     fields->SetString("TXN", transaction);

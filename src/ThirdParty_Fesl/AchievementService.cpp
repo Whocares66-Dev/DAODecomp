@@ -7,95 +7,40 @@
 #include <stdio.h>
 #include <string.h>
 
-extern Fesl::LegacyCommand *PTR_PTR_00bf1094[];
-
-extern const char DAT_00AE31D8[];
-
-extern const char DAT_00AE3810[];
-
-extern const char DAT_00AE3600[];
-
-extern char DAT_00C1D9ED;
-
-extern void *DAT_00BF1080;
-
-extern void *DAT_00BF1600;
-
-extern const char *DAT_00BF1604;
-
-extern int DAT_00BF1608;
-
-extern void *DAT_00BF160C;
-
-extern const char *DAT_00BF1610;
-
-extern int DAT_00BF1614;
-
-extern void *DAT_00BF1618;
-
-extern const char *DAT_00BF161C;
-
-extern int DAT_00BF1620;
-
-extern void *DAT_00BF1624;
-
-extern const char *DAT_00BF1628;
-
-extern int DAT_00BF162C;
-
-extern void *DAT_00BF1630;
-
-extern const char *DAT_00BF1634;
-
-extern int DAT_00BF1638;
-
-extern void *DAT_00BF163C;
-
-extern const char *DAT_00BF1640;
-
-extern int DAT_00BF1644;
-
-extern void *DAT_00BF1648;
-
-extern const char *DAT_00BF164C;
-
-extern int DAT_00BF1650;
-
-extern void *DAT_00BF1654;
-
-extern const char *DAT_00BF1658;
-
-extern int DAT_00BF165C;
-
-extern void *DAT_00BF1660;
-
-extern const char *DAT_00BF1664;
-
-extern int DAT_00BF1668;
-
-extern void *DAT_00BF166C;
-
-extern const char *DAT_00BF1670;
-
-extern int DAT_00BF1674;
-
-extern void *DAT_00BF1678;
-
-extern const char *DAT_00BF167C;
-
-extern int DAT_00BF1680;
-
-extern void *DAT_00BF1684;
-
-extern const char *DAT_00BF1688;
-
-extern int DAT_00BF168C;
-
-extern void *DAT_00BF1690;
-
-extern const char *DAT_00BF1694;
-
-extern int DAT_00BF1698;
+namespace Fesl
+{
+char g_achiCommandsInitialized;
+const char *g_achiDomain = "achi";
+LegacyCommand g_achiCmdGetOwnerAchievements = {"", 0, 0};
+LegacyCommand g_achiCmdGetOwnerAchievementsByGroup = {"", 0, 0};
+LegacyCommand g_achiCmdGetAchievementDefinitions = {"", 0, 0};
+LegacyCommand g_achiCmdGetAchievementDefinitionsByGroup = {"", 0, 0};
+LegacyCommand g_achiCmdGetAchievementGroupDefinitions = {"", 0, 0};
+LegacyCommand g_achiCmdGetAchievementHistories = {"", 0, 0};
+LegacyCommand g_achiCmdGetAchievementHistoriesByGroup = {"", 0, 0};
+LegacyCommand g_achiCmdSetAchievements = {"", 0, 0};
+LegacyCommand g_achiCmdUnsetAchievements = {"", 0, 0};
+LegacyCommand g_achiCmdSynchAchievements = {"", 0, 0};
+LegacyCommand g_achiCmdEvalAchievements = {"", 0, 0};
+LegacyCommand g_achiCmdEvalAchievementsByGroup = {"", 0, 0};
+LegacyCommand g_achiCmdAchievementStatusChange = {"", 0, 0};
+LegacyCommand *g_achiCommandTable[] = {
+    &g_achiCmdGetOwnerAchievements,
+    &g_achiCmdGetOwnerAchievementsByGroup,
+    &g_achiCmdGetAchievementDefinitions,
+    &g_achiCmdGetAchievementDefinitionsByGroup,
+    &g_achiCmdGetAchievementGroupDefinitions,
+    &g_achiCmdGetAchievementHistories,
+    &g_achiCmdGetAchievementHistoriesByGroup,
+    &g_achiCmdSetAchievements,
+    &g_achiCmdUnsetAchievements,
+    &g_achiCmdSynchAchievements,
+    &g_achiCmdEvalAchievements,
+    &g_achiCmdEvalAchievementsByGroup,
+    &g_achiCmdAchievementStatusChange,
+    0,
+};
+} // namespace Fesl
 
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <stdlib.h>
@@ -165,8 +110,6 @@ extern const char *DAT_00bf15b0;
 
 // Initializes a request with screen-name search parameters.
 
-extern const char DAT_00AE1A84[];
-
 namespace Fesl
 {
 
@@ -175,48 +118,48 @@ namespace Fesl
 // FUNCTION: 0x00421E40
 void Fesl::AchievementService::FUN_00421E40()
 {
-    if (!DAT_00C1D9ED)
+    if (!g_achiCommandsInitialized)
     {
-        DAT_00BF1600 = DAT_00BF1080;
-        DAT_00BF1604 = "GetOwnerAchievements";
-        DAT_00BF1608 = 0;
-        DAT_00BF160C = DAT_00BF1080;
-        DAT_00BF1610 = "GetOwnerAchievementsByGroup";
-        DAT_00BF1614 = 0;
-        DAT_00BF1618 = DAT_00BF1080;
-        DAT_00BF161C = "GetAchievementDefinitions";
-        DAT_00BF1620 = 0;
-        DAT_00BF1624 = DAT_00BF1080;
-        DAT_00BF1628 = "GetAchievementDefinitionsByGroup";
-        DAT_00BF162C = 0;
-        DAT_00BF1630 = DAT_00BF1080;
-        DAT_00BF1634 = "GetAchievementGroupDefinitions";
-        DAT_00BF1638 = 0;
-        DAT_00BF163C = DAT_00BF1080;
-        DAT_00BF1640 = "GetAchievementHistories";
-        DAT_00BF1644 = 0;
-        DAT_00BF1648 = DAT_00BF1080;
-        DAT_00BF164C = "GetAchievementHistoriesByGroup";
-        DAT_00BF1650 = 0;
-        DAT_00BF1654 = DAT_00BF1080;
-        DAT_00BF1658 = "SetAchievements";
-        DAT_00BF165C = 0;
-        DAT_00BF1660 = DAT_00BF1080;
-        DAT_00BF1664 = "UnsetAchievements";
-        DAT_00BF1668 = 0;
-        DAT_00BF166C = DAT_00BF1080;
-        DAT_00BF1670 = "SynchAchievements";
-        DAT_00BF1674 = 0;
-        DAT_00BF1678 = DAT_00BF1080;
-        DAT_00BF167C = "EvalAchievements";
-        DAT_00BF1680 = 0;
-        DAT_00BF1684 = DAT_00BF1080;
-        DAT_00BF1688 = "EvalAchievementsByGroup";
-        DAT_00BF168C = 0;
-        DAT_00BF1690 = DAT_00BF1080;
-        DAT_00BF1694 = "AchievementStatusChange";
-        DAT_00BF1698 = 0;
-        DAT_00C1D9ED = 1;
+        g_achiCmdGetOwnerAchievements.context = g_achiDomain;
+        g_achiCmdGetOwnerAchievements.name = "GetOwnerAchievements";
+        g_achiCmdGetOwnerAchievements.code = 0;
+        g_achiCmdGetOwnerAchievementsByGroup.context = g_achiDomain;
+        g_achiCmdGetOwnerAchievementsByGroup.name = "GetOwnerAchievementsByGroup";
+        g_achiCmdGetOwnerAchievementsByGroup.code = 0;
+        g_achiCmdGetAchievementDefinitions.context = g_achiDomain;
+        g_achiCmdGetAchievementDefinitions.name = "GetAchievementDefinitions";
+        g_achiCmdGetAchievementDefinitions.code = 0;
+        g_achiCmdGetAchievementDefinitionsByGroup.context = g_achiDomain;
+        g_achiCmdGetAchievementDefinitionsByGroup.name = "GetAchievementDefinitionsByGroup";
+        g_achiCmdGetAchievementDefinitionsByGroup.code = 0;
+        g_achiCmdGetAchievementGroupDefinitions.context = g_achiDomain;
+        g_achiCmdGetAchievementGroupDefinitions.name = "GetAchievementGroupDefinitions";
+        g_achiCmdGetAchievementGroupDefinitions.code = 0;
+        g_achiCmdGetAchievementHistories.context = g_achiDomain;
+        g_achiCmdGetAchievementHistories.name = "GetAchievementHistories";
+        g_achiCmdGetAchievementHistories.code = 0;
+        g_achiCmdGetAchievementHistoriesByGroup.context = g_achiDomain;
+        g_achiCmdGetAchievementHistoriesByGroup.name = "GetAchievementHistoriesByGroup";
+        g_achiCmdGetAchievementHistoriesByGroup.code = 0;
+        g_achiCmdSetAchievements.context = g_achiDomain;
+        g_achiCmdSetAchievements.name = "SetAchievements";
+        g_achiCmdSetAchievements.code = 0;
+        g_achiCmdUnsetAchievements.context = g_achiDomain;
+        g_achiCmdUnsetAchievements.name = "UnsetAchievements";
+        g_achiCmdUnsetAchievements.code = 0;
+        g_achiCmdSynchAchievements.context = g_achiDomain;
+        g_achiCmdSynchAchievements.name = "SynchAchievements";
+        g_achiCmdSynchAchievements.code = 0;
+        g_achiCmdEvalAchievements.context = g_achiDomain;
+        g_achiCmdEvalAchievements.name = "EvalAchievements";
+        g_achiCmdEvalAchievements.code = 0;
+        g_achiCmdEvalAchievementsByGroup.context = g_achiDomain;
+        g_achiCmdEvalAchievementsByGroup.name = "EvalAchievementsByGroup";
+        g_achiCmdEvalAchievementsByGroup.code = 0;
+        g_achiCmdAchievementStatusChange.context = g_achiDomain;
+        g_achiCmdAchievementStatusChange.name = "AchievementStatusChange";
+        g_achiCmdAchievementStatusChange.code = 0;
+        g_achiCommandsInitialized = 1;
     }
 }
 
@@ -239,7 +182,7 @@ LegacyCommand *AchievementService::vf04(TxnPacket *fields)
     int buffer[8];
     if (!ReadTxn(fields, buffer))
         return 0;
-    LegacyCommand **entry = PTR_PTR_00bf1094;
+    LegacyCommand **entry = g_achiCommandTable;
     while (*entry)
     {
         if (strcmp((*entry)->name, reinterpret_cast<char *>(buffer)) == 0)
@@ -266,34 +209,34 @@ void AchievementService::FUN_00425F90(TxnPacket *fields, const char **values, un
 // FUNCTION: 0x00426020
 void AchievementService::FUN_00426020(TxnPacket *fields, const char **names, unsigned count, int chunkSize)
 {
-    const char *txn = DAT_00BF161C;
+    const char *txn = g_achiCmdGetAchievementDefinitions.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
-    fields->SetString(DAT_00AE31D8, txn);
-    FUN_00425F90(fields, names, count, DAT_00AE3810);
-    fields->SetNumber(DAT_00AE3600, chunkSize);
+    fields->SetString("TXN", txn);
+    FUN_00425F90(fields, names, count, "names");
+    fields->SetNumber("chunkSize", chunkSize);
 }
 
 // FUNCTION: 0x00426080
 void AchievementService::FUN_00426080(TxnPacket *fields, const char **names, unsigned count, int chunkSize)
 {
-    const char *txn = DAT_00BF1628;
+    const char *txn = g_achiCmdGetAchievementDefinitionsByGroup.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
-    fields->SetString(DAT_00AE31D8, txn);
-    FUN_00425F90(fields, names, count, DAT_00AE3810);
-    fields->SetNumber(DAT_00AE3600, chunkSize);
+    fields->SetString("TXN", txn);
+    FUN_00425F90(fields, names, count, "names");
+    fields->SetNumber("chunkSize", chunkSize);
 }
 
 // FUNCTION: 0x004260E0
 void AchievementService::FUN_004260E0(TxnPacket *fields, const char **names, unsigned count, int chunkSize)
 {
-    const char *txn = DAT_00BF1634;
+    const char *txn = g_achiCmdGetAchievementGroupDefinitions.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
-    fields->SetString(DAT_00AE31D8, txn);
-    FUN_00425F90(fields, names, count, DAT_00AE3810);
-    fields->SetNumber(DAT_00AE3600, chunkSize);
+    fields->SetString("TXN", txn);
+    FUN_00425F90(fields, names, count, "names");
+    fields->SetNumber("chunkSize", chunkSize);
 }
 
 // FUNCTION: 0x0042B980
@@ -358,7 +301,7 @@ void AchievementService::FUN_0042BAC0(TxnPacket *fields, const AchievementServic
 void AchievementService::FUN_0042BB70(TxnPacket *fields, const Owner *owners, unsigned ownerCount, const char **names,
                                       unsigned nameCount, unsigned chunkSize)
 {
-    const char *txn = DAT_00BF1604;
+    const char *txn = g_achiCmdGetOwnerAchievements.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
     fields->SetString("TXN", txn);
@@ -371,7 +314,7 @@ void AchievementService::FUN_0042BB70(TxnPacket *fields, const Owner *owners, un
 void AchievementService::FUN_0042BBF0(TxnPacket *fields, const Owner *owners, unsigned ownerCount, const char **names,
                                       unsigned nameCount, unsigned chunkSize)
 {
-    const char *txn = DAT_00BF1610;
+    const char *txn = g_achiCmdGetOwnerAchievementsByGroup.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
     fields->SetString("TXN", txn);
@@ -385,7 +328,7 @@ void AchievementService::FUN_0042BC70(TxnPacket *fields, const Owner *owner, con
                                       DateRange *range, unsigned chunkSize)
 {
     int buffer[8];
-    const char *txn = DAT_00BF1640;
+    const char *txn = g_achiCmdGetAchievementHistories.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
     fields->SetString("TXN", txn);
@@ -406,7 +349,7 @@ void AchievementService::FUN_0042BD30(TxnPacket *fields, const Owner *owner, con
                                       DateRange *range, unsigned chunkSize)
 {
     int buffer[8];
-    const char *txn = DAT_00BF164C;
+    const char *txn = g_achiCmdGetAchievementHistoriesByGroup.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
     fields->SetString("TXN", txn);
@@ -426,7 +369,7 @@ void AchievementService::FUN_0042BD30(TxnPacket *fields, const Owner *owner, con
 void AchievementService::FUN_0042BDF0(TxnPacket *fields, const Owner *owner, const char **names, unsigned count,
                                       const Source *source)
 {
-    const char *txn = DAT_00BF1658;
+    const char *txn = g_achiCmdSetAchievements.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
     fields->SetString("TXN", txn);
@@ -437,7 +380,7 @@ void AchievementService::FUN_0042BDF0(TxnPacket *fields, const Owner *owner, con
 void AchievementService::FUN_0042BE40(TxnPacket *fields, const Owner *owner, const char **names, unsigned count,
                                       const Source *source)
 {
-    const char *txn = DAT_00BF1664;
+    const char *txn = g_achiCmdUnsetAchievements.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
     fields->SetString("TXN", txn);
@@ -448,7 +391,7 @@ void AchievementService::FUN_0042BE40(TxnPacket *fields, const Owner *owner, con
 void AchievementService::FUN_0042BE90(TxnPacket *fields, const Owner *owner, const char **names, unsigned count)
 {
     int buffer[8];
-    const char *txn = DAT_00BF1670;
+    const char *txn = g_achiCmdSynchAchievements.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
     fields->SetString("TXN", txn);
@@ -465,7 +408,7 @@ void AchievementService::FUN_0042BE90(TxnPacket *fields, const Owner *owner, con
 void AchievementService::FUN_0042BF20(TxnPacket *fields, const Owner *owner, const char **names, unsigned count)
 {
     int buffer[8];
-    const char *txn = DAT_00BF167C;
+    const char *txn = g_achiCmdEvalAchievements.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
     fields->SetString("TXN", txn);
@@ -479,10 +422,11 @@ void AchievementService::FUN_0042BF20(TxnPacket *fields, const Owner *owner, con
 }
 
 // FUNCTION: 0x0042BFB0
-void AchievementService::EvalAchievementsByGroup(TxnPacket *fields, const Owner *owner, const char **names, unsigned count)
+void AchievementService::EvalAchievementsByGroup(TxnPacket *fields, const Owner *owner, const char **names,
+                                                 unsigned count)
 {
     int buffer[8];
-    const char *txn = DAT_00BF1688;
+    const char *txn = g_achiCmdEvalAchievementsByGroup.name;
     fields->Clear();
     fields->SetMessageType(0x61636869);
     fields->SetString("TXN", txn);
@@ -496,89 +440,3 @@ void AchievementService::EvalAchievementsByGroup(TxnPacket *fields, const Owner 
 }
 
 } // namespace Fesl
-
-const char DAT_00AE31D8[] = "TXN";
-
-const char DAT_00AE3810[] = "names";
-
-const char DAT_00AE3600[] = "chunkSize";
-
-char DAT_00C1D9ED;
-
-void *DAT_00BF1080 = (void *)"achi";
-
-void *DAT_00BF1600 = (void *)"";
-
-const char *DAT_00BF1604;
-
-int DAT_00BF1608;
-
-void *DAT_00BF160C = (void *)"";
-
-const char *DAT_00BF1610;
-
-int DAT_00BF1614;
-
-void *DAT_00BF1618 = (void *)"";
-
-const char *DAT_00BF161C;
-
-int DAT_00BF1620;
-
-void *DAT_00BF1624 = (void *)"";
-
-const char *DAT_00BF1628;
-
-int DAT_00BF162C;
-
-void *DAT_00BF1630 = (void *)"";
-
-const char *DAT_00BF1634;
-
-int DAT_00BF1638;
-
-void *DAT_00BF163C = (void *)"";
-
-const char *DAT_00BF1640;
-
-int DAT_00BF1644;
-
-void *DAT_00BF1648 = (void *)"";
-
-const char *DAT_00BF164C;
-
-int DAT_00BF1650;
-
-void *DAT_00BF1654 = (void *)"";
-
-const char *DAT_00BF1658;
-
-int DAT_00BF165C;
-
-void *DAT_00BF1660 = (void *)"";
-
-const char *DAT_00BF1664;
-
-int DAT_00BF1668;
-
-void *DAT_00BF166C = (void *)"";
-
-const char *DAT_00BF1670;
-
-int DAT_00BF1674;
-
-void *DAT_00BF1678 = (void *)"";
-
-const char *DAT_00BF167C;
-
-int DAT_00BF1680;
-
-void *DAT_00BF1684 = (void *)"";
-
-const char *DAT_00BF1688;
-
-int DAT_00BF168C;
-
-const char *DAT_00BF1694;
-
-int DAT_00BF1698;

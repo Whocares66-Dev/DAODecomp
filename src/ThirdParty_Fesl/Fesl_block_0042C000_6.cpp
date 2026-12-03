@@ -11,8 +11,6 @@
 #include "Fesl/TitleParametersImpl.h"
 #include "TransactorImpl.h"
 
-extern const char *DAT_00BF1AA8;
-
 typedef TransactorImpl::Transactions::base_type TransactionVector;
 
 // The transaction vector's reserve (0x0042ED70) and push_back (0x0042F740) are out of line.
@@ -58,5 +56,3 @@ TransactorImpl::TransactorImpl(ServiceHubImpl *hub)
     unk33C0 = Fesl::FUN_00423620();
     dispatchDepth = 0;
 }
-
-const char *DAT_00BF1AA8;

@@ -10,6 +10,13 @@ namespace Fesl
 class FeslUnknown_00442DD0
 {
   public:
+    __forceinline ~FeslUnknown_00442DD0()
+    {
+        if (first)
+        {
+            allocator.Release(first, limit);
+        }
+    }
     FeslUnknown_00442DD0 *Reset();                     // 0x00442DD0
     void FUN_00440280(void **pos, void *const &value); // 0x00440280
 

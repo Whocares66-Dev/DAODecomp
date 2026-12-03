@@ -13,7 +13,6 @@
 #include <stdio.h>
 #include <string.h>
 
-
 static const unsigned char s_hexHi[] = "0000000000000000111111111111111122222222222222223333333333333333"
                                        "4444444444444444555555555555555566666666666666667777777777777777"
                                        "88888888888888889999999999999999aaaaaaaaaaaaaaaabbbbbbbbbbbbbbbb"
@@ -38,8 +37,7 @@ namespace Fesl
 static __forceinline unsigned GetFragmentationSize()
 {
     TitleParametersImpl *parameters = DAT_00C1DA08;
-    return static_cast<const FrameworkParameters *>(parameters->GetFrameworkParameters())
-        ->GetPacketFragmentationSize();
+    return static_cast<const FrameworkParameters *>(parameters->GetFrameworkParameters())->GetPacketFragmentationSize();
 }
 
 __forceinline bool TxnPacket::HasChunks() const
@@ -727,7 +725,8 @@ __int64 TxnPacket::GetNumber64(const char *key, __int64 fallback)
     unsigned char *value = Find(key);
     if (value)
     {
-        DirtySDK::TagFieldGetString((unsigned char *)value, reinterpret_cast<unsigned char *>(storage), 64, (unsigned char *)"");
+        DirtySDK::TagFieldGetString((unsigned char *)value, reinterpret_cast<unsigned char *>(storage), 64,
+                                    (unsigned char *)"");
         sscanf(reinterpret_cast<const char *>(storage), "%I64d", &result);
     }
     return result;
@@ -931,5 +930,3 @@ void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask)
 }
 
 char DAT_00bf1482 = 10;
-const char DAT_00AE3BB0[] = "keys.%d";
-const char DAT_00AE3BB8[] = "keys.[]";

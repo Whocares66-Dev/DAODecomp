@@ -61,8 +61,6 @@ typedef struct
 extern const char *DAT_00bf15b0;
 // Initializes a request with screen-name search parameters.
 
-extern const char DAT_00AE1A84[];
-
 namespace Fesl
 {
 

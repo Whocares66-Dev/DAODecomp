@@ -1,9 +1,12 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/AchievementManagerListener.h"
 #include "Fesl/AchievementManagerImpl.h"
+#include "Fesl/AccountService.h"
+#include "Fesl/NextChunkReader.h"
 #include "Fesl/TxnPacket.h"
+#include "Fesl/UserManagerImpl.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslDateTime.h"
 #include <EASTL/allocator.h>
@@ -14,13 +17,6 @@ int FUN_0041E160(unsigned);
 
 #include <string.h>
 #include <new>
-class Fesl::TxnPacket;
-class FeslChunkFlag
-{
-  public:
-    int data[3];
-    FeslChunkFlag(Fesl::TxnPacket *);
-};
 struct FeslU04Achievement
 {
     char name[32];
@@ -131,11 +127,11 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
 {
     if (!input->HasError())
     {
-        FeslChunkFlag it((Fesl::TxnPacket *)input);
+        Fesl::NextChunkReader it(input);
         int storage[24];
         FUN_00421FB0((char *)storage);
         FeslU04Achievement *a = (FeslU04Achievement *)storage;
-        if (((FeslIterator *)&it)->FUN_004261B0(a))
+        if (it.FUN_004261B0(reinterpret_cast<Fesl::FeslUnknown_00421FB0 *>(a)))
         {
             List *head = &list;
             Allocator *alloc = (Allocator *)(head + 1);
@@ -160,7 +156,7 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
                 head->prev->next = (List *)n;
                 head->prev = (List *)n;
                 d.Derived::~Derived();
-            } while (((FeslIterator *)&it)->FUN_004261B0(a));
+            } while (it.FUN_004261B0(reinterpret_cast<Fesl::FeslUnknown_00421FB0 *>(a)));
         }
         if (!check.f1())
             FUN_0041E7B0(0x41434849, 0x45564e5a, 0);
@@ -177,73 +173,39 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
     }
 }
 
-struct Src
-{
-    int pad[9];
-    int unk24;
-};
-struct FeslFields
-{
-    int data[16];
-    void *FUN_00424460(unsigned char *, int);
-    void Init();
-};
-struct FeslU04Class
-{
-    void Init();
-};
 typedef __int64 Pair;
 struct FeslU04Entry
 {
     int key, unk;
     Pair pair;
 };
-struct FeslU04Sink
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9(void *, FeslU04Entry *, unsigned, int, int);
-    virtual void v10(void *, Pair *, unsigned, int, int, int, int);
-};
-struct Top
-{
-    virtual void v0();
-    virtual FeslU04Sink *v1();
-};
-Top *FUN_0041E250();
-struct Fesl_Holder
-{
-    void FUN_00443B80(Src *, const int *);
-    void FUN_00443D00(Pair *, unsigned, int *, const int *);
-};
+ServiceHubImpl *FUN_0041E250();
 // Submits a list of pairs, optionally with keys, using temporary allocated
 // storage.
 // From src/ThirdParty_Fesl/0x00443D00_FUN_00443D00.cpp
 // FUNCTION: 0x00443D00
-void Fesl_Holder::FUN_00443D00(Pair *pairs, unsigned count, int *keys, const int *values)
+void Fesl::UserManagerImpl::vf34(int pairsArg, int countArg, int keysArg, int valuesArg)
 {
-    FeslFields fields;
+    Pair *pairs = reinterpret_cast<Pair *>(pairsArg);
+    unsigned count = static_cast<unsigned>(countArg);
+    int *keys = reinterpret_cast<int *>(keysArg);
+    const int *values = reinterpret_cast<const int *>(valuesArg);
+    int fieldsStorage[sizeof(TxnPacket) / sizeof(int)];
+    TxnPacket *fields = reinterpret_cast<TxnPacket *>(fieldsStorage);
     if (!keys)
     {
         unsigned size = (count + 8) * 32;
         unsigned char *buffer = (unsigned char *)Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
-        fields.FUN_00424460(buffer, size);
-        FUN_0041E250()->v1()->v10(&fields, pairs, count, 0, 0, 0, 0);
-        FUN_00443B80((Src *)&fields, values);
+        new (fields) TxnPacket(buffer, size);
+        static_cast<AccountService *>(FUN_0041E250()->GetService0())->vf28(fields, pairs, count, 0, 0, 0, 0);
+        FUN_00443B80(fields, values);
         Fesl::Allocator::GetInstance()->vf08_Free(buffer, 2);
     }
     else
     {
         unsigned size = (count + 9) * 32;
         unsigned char *buffer = (unsigned char *)Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
-        fields.FUN_00424460(buffer, size);
+        new (fields) TxnPacket(buffer, size);
         FeslU04Entry *entries = (FeslU04Entry *)Fesl::Allocator::GetInstance()->vf07_Allocate(count * 16, 2);
         unsigned i = 0;
         if (i < count)
@@ -257,10 +219,11 @@ void Fesl_Holder::FUN_00443D00(Pair *pairs, unsigned count, int *keys, const int
                 ++entry;
             } while (i < count);
         }
-        FUN_0041E250()->v1()->v9(&fields, entries, count, 0, 0);
-        FUN_00443B80((Src *)&fields, values);
+        static_cast<AccountService *>(FUN_0041E250()->GetService0())
+            ->vf24(fields, reinterpret_cast<unsigned *>(entries), count, 0, 0);
+        FUN_00443B80(fields, values);
         Fesl::Allocator::GetInstance()->vf08_Free(entries, 2);
         Fesl::Allocator::GetInstance()->vf08_Free(buffer, 2);
     }
-    ((FeslU04Class *)&fields)->Init();
+    fields->~TxnPacket();
 }

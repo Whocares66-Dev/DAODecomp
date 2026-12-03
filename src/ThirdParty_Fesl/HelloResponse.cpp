@@ -11,8 +11,6 @@
 #include "DirtySDK/TagField.h"
 #include "DirtySDK/TelemApi.h"
 
-
-
 __forceinline Fesl::FeslDate::FeslDate() : month(1), day(1), year(0x7b2)
 {
 }
@@ -47,52 +45,45 @@ struct CurrentTimeText
 
 #pragma pack(pop)
 
-extern void *DAT_00bf1178;
-extern void *DAT_00bf1840;
-extern const char *DAT_00bf1844;
-extern int DAT_00bf1848;
-extern void *DAT_00bf184c;
-extern const char *DAT_00bf1850;
-extern int DAT_00bf1854;
-extern void *DAT_00bf1858;
-extern const char *DAT_00bf185c;
-extern int DAT_00bf1860;
-extern void *DAT_00bf1864;
-extern const char *DAT_00bf1868;
-extern int DAT_00bf186c;
-extern void *DAT_00bf1870;
-extern const char *DAT_00bf1874;
-extern int DAT_00bf1878;
-extern void *DAT_00bf187c;
-extern const char *DAT_00bf1880;
-extern int DAT_00bf1884;
-extern bool DAT_00c1d9f2;
+#include "Fesl/LegacyCommand.h"
+
+namespace Fesl
+{
+extern const char *g_fsysDomain;
+extern LegacyCommand g_fsysCmdHello;
+extern LegacyCommand g_fsysCmdPing;
+extern LegacyCommand g_fsysCmdGoodbye;
+extern LegacyCommand g_fsysCmdSuicide;
+extern LegacyCommand g_fsysCmdMemCheck;
+extern LegacyCommand g_fsysCmdGetPingSites;
+extern bool g_fsysCommandsInitialized;
+} // namespace Fesl
 
 // The "fsys" command table (Hello, Ping, Goodbye, Suicide, MemCheck, GetPingSites), filled once.
 // FUNCTION: 0x00422740
 void Fesl::SystemService::FUN_00422740()
 {
-    if (!DAT_00c1d9f2)
+    if (!g_fsysCommandsInitialized)
     {
-        DAT_00bf1840 = DAT_00bf1178;
-        DAT_00bf1844 = "Hello";
-        DAT_00bf1848 = 0;
-        DAT_00bf184c = DAT_00bf1178;
-        DAT_00bf1850 = "Ping";
-        DAT_00bf1854 = 0;
-        DAT_00bf1858 = DAT_00bf1178;
-        DAT_00bf185c = "Goodbye";
-        DAT_00bf1860 = 0;
-        DAT_00bf1864 = DAT_00bf1178;
-        DAT_00bf1868 = "Suicide";
-        DAT_00bf186c = 0;
-        DAT_00bf1870 = DAT_00bf1178;
-        DAT_00bf1874 = "MemCheck";
-        DAT_00bf1878 = 0;
-        DAT_00bf187c = DAT_00bf1178;
-        DAT_00bf1880 = "GetPingSites";
-        DAT_00bf1884 = 0;
-        DAT_00c1d9f2 = true;
+        g_fsysCmdHello.context = g_fsysDomain;
+        g_fsysCmdHello.name = "Hello";
+        g_fsysCmdHello.code = 0;
+        g_fsysCmdPing.context = g_fsysDomain;
+        g_fsysCmdPing.name = "Ping";
+        g_fsysCmdPing.code = 0;
+        g_fsysCmdGoodbye.context = g_fsysDomain;
+        g_fsysCmdGoodbye.name = "Goodbye";
+        g_fsysCmdGoodbye.code = 0;
+        g_fsysCmdSuicide.context = g_fsysDomain;
+        g_fsysCmdSuicide.name = "Suicide";
+        g_fsysCmdSuicide.code = 0;
+        g_fsysCmdMemCheck.context = g_fsysDomain;
+        g_fsysCmdMemCheck.name = "MemCheck";
+        g_fsysCmdMemCheck.code = 0;
+        g_fsysCmdGetPingSites.context = g_fsysDomain;
+        g_fsysCmdGetPingSites.name = "GetPingSites";
+        g_fsysCmdGetPingSites.code = 0;
+        g_fsysCommandsInitialized = true;
     }
 }
 

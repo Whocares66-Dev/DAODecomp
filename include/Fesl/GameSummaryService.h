@@ -86,9 +86,7 @@ class GameSummaryService : public TxnService, public HubService
 
     virtual int vf00();                             // slot 0, 0x00428460 (folded)
     virtual LegacyCommand *vf04(TxnPacket *fields); // slot 1, 0x004278D0
-    virtual __forceinline ~GameSummaryService()
-    {
-    } // slot 2, 0x0042B840 (folded scalar deleting)
+    // slot 2, 0x0042B840 (folded implicit scalar deleting destructor)
     // The requests, one slot per command of the table (TXN names).
     virtual void GetSessionId(TxnPacket *fields, int numberOfReporters);          // slot 3, 0x00427980
     virtual void StartReport(TxnPacket *fields, const char *sessionId, int type); // slot 4, 0x004279C0

@@ -1,5 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/AllocatorImpl.h"
+#include "Fesl/FeslUnknown_0041CD10.h"
+#include "Fesl/FeslUnknown_00426370.h"
 #include "DirtySDK/TagField.h"
 #include "DirtySDK/Util.h"
 #include <stdlib.h>
@@ -68,16 +70,16 @@ struct Source
     virtual void f8();
     virtual unsigned GetSize(TagFieldOwner *);
 };
-extern int DAT_00AE19D0;
 struct FeslResultRec
 {
     int a, b;
     char *data;
     unsigned size;
     char flag;
-    int *text;
-    int id;
-    short type;
+    Fesl::FeslUnknown_0041CD10 id;
+    __forceinline FeslResultRec() : data(0), size(0), flag(0)
+    {
+    }
 };
 struct FeslContext
 {
@@ -86,29 +88,6 @@ struct FeslContext
     char pad[0x20];
     Source *source;
     bool FUN_00424CE0(TagFieldOwner *, Request *);
-};
-
-// Candidate for 0x00426370 FUN_00426370. Check: python tools/daocheck.py <this
-// file> Initializes the Fesl object's embedded polymorphic subobject and state
-// fields.
-extern void *DAT_00AE1A28;
-
-class FeslObject
-{
-  public:
-    FeslObject();
-    unsigned char b0;
-    char pad1[0x1f];
-    int m20;
-    unsigned char m24;
-    char pad2[0x1f];
-    void *v44;
-    int m48;
-    unsigned char m4c;
-    char pad3[0x1f];
-    unsigned char m6c;
-    char pad4[0x1f];
-    int m8c;
 };
 
 // From src/ThirdParty_Fesl/0x00424CE0_FUN_00424CE0.cpp
@@ -121,7 +100,9 @@ bool FeslContext::FUN_00424CE0(TagFieldOwner *msg, Request *req)
     {
         if (!reinterpret_cast<Allocator *>(DAT_00C1D9E0))
             printf("no FESL allocator defined\n");
-        void *p = reinterpret_cast<Allocator *>(DAT_00C1D9E0) ? reinterpret_cast<Allocator *>(DAT_00C1D9E0)->Alloc(12, 0) : malloc(12);
+        void *p = reinterpret_cast<Allocator *>(DAT_00C1D9E0)
+                      ? reinterpret_cast<Allocator *>(DAT_00C1D9E0)->Alloc(12, 0)
+                      : malloc(12);
         b = p ? new (p) FeslBuffer : 0;
         req->buffer = b;
         b->size = source->GetSize(msg);
@@ -150,32 +131,19 @@ bool FeslContext::FUN_00424CE0(TagFieldOwner *msg, Request *req)
     FeslResultRec result;
     result.a = msg->unk18;
     result.b = msg->unk1C & 0xdfffffff;
-    result.data = 0;
-    result.size = 0;
-    result.id = 0;
-    result.type = 0;
-    result.flag = 0;
-    result.text = &DAT_00AE19D0;
     result.data = b->data;
     result.size = b->size;
-    result.id = msg->unk4;
-    result.type = msg->unk8;
+    result.id.unk04 = msg->unk4;
+    result.id.unk08 = msg->unk8;
     handler.Handle(&result);
     return true;
 }
 
 // From src/ThirdParty_Fesl/0x00426370_FUN_00426370.cpp
 // FUNCTION: 0x00426370
-FeslObject::FeslObject()
+Fesl::FeslUnknown_00426370::FeslUnknown_00426370()
 {
-    v44 = &DAT_00AE1A28;
-    m4c = 0;
-    m6c = 0;
-    m8c = 0;
-    m48 = 0;
-    b0 = 0;
-    m20 = -1;
-    m24 = 0;
+    group[0] = 0;
+    id = -1;
+    key[0] = 0;
 }
-
-int DAT_00AE19D0 = 4419312;
