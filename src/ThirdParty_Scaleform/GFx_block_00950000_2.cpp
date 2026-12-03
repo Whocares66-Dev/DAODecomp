@@ -1,228 +1,32 @@
-#include <intrin.h>
+#include "gfx/GFxButton.h"
+#include "gfx/GFxInputEventsQueue.h"
 
-float FUN_00920110(float);
-class FUN_0094DBF0_owner
-{
-  public:
-    void SetValue(unsigned, const float *);
-};
-class ScaleformObject
-{
-  public:
-    void FUN_0094DC30(unsigned, float *, unsigned short, unsigned char);
-};
-class GFxMovieRoot
-{
-  public:
-    char pad0[0x70];
-    float unk70, unk74, unk78, unk7C;
-    char pad80[0x78];
-    FUN_0094DBF0_owner unkF8;
-    char padF9[0x817];
-    unsigned unk910[42];
-    unsigned unk9B8;
-    void FUN_009506F0(float, float, unsigned, unsigned);
-};
-// Transforms coordinates and updates button state for an input index.
-
-namespace GMemory
-{
-void __stdcall Free(void *);
-}
-struct Ref
-{
-    int count;
-    char flag;
-};
-struct Obj;
-struct Ops
-{
-    void(__fastcall *first)(Obj *);
-    void(__fastcall *second)(Obj *, int);
-};
-struct Obj
-{
-    void **vtable;
-    int unk4;
-    Ops *ops;
-    char padC[0x18];
-    int unk24;
-};
-struct State
-{
-    char pad[0xab4];
-    char active;
-    char padAB5[0xf];
-    Ref *ref;
-    Obj *obj;
-};
-// Processes the active object and releases an expired reference.
-
-struct Vec
-{
-    float x, y;
-};
-struct Input
-{
-    int unk0;
-    float unk4, unk8;
-    unsigned short unkC;
-    unsigned char unkE;
-    signed char unkF;
-};
-struct Context
-{
-    char pad0[0x18];
-    unsigned unk18, unk1C;
-    float unk20, unk24;
-    int unk28;
-    unsigned char unk2C;
-    void FUN_009516A0(Input *p);
-};
-// Updates flags and coordinates from the supplied record.
-
-struct TransformNode;
-struct TransformNode
-{
-    virtual void v0();
-    int unk4;
-    struct
-    {
-        void(__fastcall *add)(TransformNode *);
-        void(__fastcall *release)(TransformNode *, int);
-    } *unk8;
-};
-struct Array
-{
-    TransformNode **data;
-    int size;
-};
-void FUN_0094F180(TransformNode **, TransformNode **);
-// The caller at 0x009527EF copies this one-byte predicate into the second
-// argument. Its address is passed in ecx to the comparator at 0x00950B90.
-// The predicate's class name is unknown, so retain an anonymous type.
-extern struct
-{
-    bool FUN_00950B90(TransformNode *, TransformNode *);
-} DAT_00C3FB00;
-template <class Predicate> __forceinline bool less(Predicate &compare, TransformNode *a, TransformNode *b)
-{
-    return compare.FUN_00950B90(a, b);
-}
-__forceinline void swapinline(TransformNode **a, TransformNode **b)
-{
-    if (*a)
-        (*a)->unk8->add(*a);
-    TransformNode *t = *a;
-    if (*b)
-        (*b)->unk8->add(*b);
-    if (*a)
-        (*a)->unk8->release(*a, 0);
-    *a = *b;
-    if (t)
-        t->unk8->add(t);
-    if (*b)
-        (*b)->unk8->release(*b, 0);
-    *b = t;
-    if (t)
-        t->unk8->release(t, 0);
-}
-// Sorts an array of node pointers by their transformed bounds.
-
-struct Object;
-struct Allocator
-{
-    void(__fastcall *unk0)();
-    void(__fastcall *unk4)(Object *, int);
-};
-struct Object
-{
-    int unk0, unk4;
-    Allocator *unk8;
-};
-struct Data
-{
-    Object *unk0;
-    int unk4[5];
-    short unk18;
-    char unk1a;
-    char unk1b;
-};
-struct ScaleformContext
-{
-    __declspec(noalias) void FUN_00952940(int, int, unsigned char *, Data *);
-    __declspec(noalias) void FUN_009533A0(Data *);
-    void FUN_00953480();
-};
-// Initializes data, passes it to a helper, then releases its object.
-
-struct RefThing
-{
-    int pad0[3];
-    int refCount;
-    void FUN_009802B0();
-};
-struct Header
-{
-    int pad0;
-    int count;
-};
-struct Entry
-{
-    int value;
-    RefThing *object;
-    int pad8;
-};
-struct Owner
-{
-    Header *entries;
-    void FUN_009536D0();
-};
-
-namespace GMemory
-{
-void __stdcall Free(void *ptr);
-}
-
-// Releases occupied entries and frees the table.
-
-struct FUN_00934A90_Target
-{
-    void FUN_00934A90(unsigned value);
-};
-struct FUN_009539F0_Object
-{
-    int unk0[2];
-    FUN_00934A90_Target target;
-    void FUN_009539F0(unsigned value);
-};
-// Forwards to the embedded object at +8, replacing zero with one.
+extern "C" void _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 // From src/ThirdParty_Scaleform/0x009516A0_FUN_009516A0.cpp
 // FUNCTION: 0x009516A0
-void Context::FUN_009516A0(Input *p)
+void GFxMouseState::FUN_009516A0(const GFxInputEventsQueue::Entry *event)
 {
-    unk2C |= 0x10;
-    unsigned old = unk18;
-    unsigned char flags = *(volatile unsigned char *)&unk2C;
-    unk1C = old;
-    unsigned short mask = p->unkC;
+    unk2C_4 = 1;
+    UInt old = CurButtonsState;
+    unsigned char &flagsByte = *reinterpret_cast<unsigned char *>(&unk28 + 1);
+    unsigned char flags = *static_cast<volatile unsigned char *>(&flagsByte);
+    PrevButtonsState = old;
+    UInt16 mask = event->Mouse.Buttons;
     if (mask)
     {
-        if (!(p->unkF & 0x40) && (p->unkF & 0x80) != 0 && (_ReadWriteBarrier(), p->unkC))
-            unk18 = old & ~unsigned(mask);
+        if (!(event->Mouse.Flags & GFxInputEventsQueue::Entry::MouseMove) &&
+            (event->Mouse.Flags & GFxInputEventsQueue::Entry::MouseButtonUp) &&
+            (_ReadWriteBarrier(), event->Mouse.Buttons))
+            CurButtonsState = old & ~UInt(mask);
         else
-            unk18 = old | mask;
+            CurButtonsState = old | mask;
     }
-    if ((int)p->unk4 == (int)unk20 && (int)p->unk8 == (int)unk24)
+    if ((int)event->Mouse.X == (int)LastPosition.x && (int)event->Mouse.Y == (int)LastPosition.y)
         flags &= ~8;
     else
         flags |= 8;
-    unk2C = flags;
-    volatile Vec v;
-    v.x = p->unk4;
-    v.y = p->unk8;
-    unk20 = v.x;
-    unk24 = v.y;
+    flagsByte = flags;
+    LastPosition = GPointF(event->Mouse.X, event->Mouse.Y);
 }
-

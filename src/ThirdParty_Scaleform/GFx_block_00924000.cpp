@@ -1,396 +1,181 @@
-#include <new>
-#include <intrin.h>
-#include <string.h>
-#include "Elem16.h" // verified class header (tools/adopt.py)
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GASStyleSheetProto.h"
+#include "gfx/GFxEditTextCharacter.h"
+#include "gfx/Text/GFxStyledText.h"
+#include "gfx/Text/GFxStyleSheet.h"
+#include "gfx/Text/GFxTextDocView.h"
 
-#include "gfx/GMemory.h"
-
-struct Value
-{
-    unsigned char type;
-    char pad[15];
-    void FUN_00983360();
-    __forceinline Value() : type(0)
-    {
-    }
-    __forceinline ~Value()
-    {
-        if (type >= 5)
-            FUN_00983360();
-    }
-};
-
-struct GFxArrayData
-{
-    Value *data;
-    unsigned size;
-    unsigned capacity;
-    void FUN_009229C0(unsigned);
-    void FUN_00924320(unsigned);
-    __forceinline void ReserveZero(unsigned requested)
-    {
-        unsigned flags = capacity >> 30;
-        if (flags)
-        {
-            if ((unsigned char)(flags >> 1) & 1)
-            {
-                if (requested < (capacity & 0x3fffffff))
-                    return;
-            }
-            if (flags & 1)
-                return;
-        }
-        (volatile unsigned &)capacity = capacity & 0xc0000000;
-        Value *ptr = (Value *volatile &)data;
-        if (ptr)
-            GMemory::Free(ptr);
-        data = 0;
-    }
-};
-
-// Resizes the array, releasing discarded values and default-constructing new
-// ones.
-
-struct Impl;
-typedef void(__fastcall *ReleaseFn)(struct Obj *self, int arg);
-struct Vt
-{
-    int unk0;
-    ReleaseFn release;
-};
-struct Obj
-{
-    int unk0;
-    int unk4;
-    Vt *vt;
-};
-struct Node
-{
-    int unk0;
-    int unk4;
-    int unk8;
-    int refCount;
-    void FUN_009802B0();
-    __forceinline void Release()
-    {
-        if (--refCount == 0)
-            FUN_009802B0();
-    }
-};
-struct Entry
-{
-    int key;
-    Node *node;
-    int unk8;
-    Obj *obj;
-};
-struct Table
-{
-    int unk0;
-    int count;
-    Entry entries[1];
-};
-
-void __stdcall Free(void *ptr);
-
-struct Holder
-{
-    Table *table;
-};
-
-// Destroys every live entry of the table (releases its object and node
-// refcount), then frees the table.
-
+extern "C" void _ReadWriteBarrier(void);
 #pragma intrinsic(_ReadWriteBarrier)
 
-struct Pair
+namespace
 {
-    int start, size;
+struct LinkMouseSlot
+{
+    UPInt Index;
+    bool Hover, Active;
+    UInt8 Reserved[2];
 };
 
-struct Range
+__forceinline LinkMouseSlot *MouseSlots(GFxEditTextCharacter::CSSHolder *css)
 {
-    unsigned start, size;
-    int style;
-    unsigned active, hover;
-    bool Check(Pair *) throw();
-};
+    return reinterpret_cast<LinkMouseSlot *>(&css->UrlZones + 1);
+}
 
-struct GFxTextFormat
+__forceinline UInt32 &ZoneActive(GFxEditTextCharacter::CSSHolder::UrlZone &zone)
 {
-    int data[11];
-    GFxTextFormat() throw();
-    ~GFxTextFormat() throw();
-    GFxTextFormat FUN_009A0EE0(const GFxTextFormat &) const throw();
-    GFxTextFormat &FUN_00925AC0(const GFxTextFormat &) throw();
-};
+    return reinterpret_cast<UInt32 *>(&zone.SavedFmt + 1)[0];
+}
 
-struct TextThing
+__forceinline UInt32 &ZoneHover(GFxEditTextCharacter::CSSHolder::UrlZone &zone)
 {
-    void FUN_0098D690(unsigned, unsigned);
-    void FUN_0098D040(int, unsigned, int);
-};
+    return reinterpret_cast<UInt32 *>(&zone.SavedFmt + 1)[1];
+}
 
-struct FUN_00990DC0_Object
-{
-    char pad0[16];
-    TextThing *text;
-    void FUN_00990DC0(GFxTextFormat *, void *, unsigned);
-};
-
-struct StyleMap
-{
-    GFxTextFormat *FUN_009ABCF0(int, const char *, unsigned);
-};
-
-struct StyleSheet
-{
-    int pad0[12];
-    StyleMap map;
-
-    __forceinline GFxTextFormat *Lookup(const char *name)
-    {
-        return map.FUN_009ABCF0(0, name, -1);
-    }
-};
-
-struct Slot
-{
-    unsigned index; // One-based range index, or zero when no range is selected.
-    bool hover, active;
-    char pad6[2];
-};
-
-__forceinline bool findRange(Range *search, unsigned count, Pair *pair, unsigned &i)
+#pragma inline_depth(0)
+__forceinline bool FindUrlRange(GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> *ranges, UPInt count,
+                                const GRange *pair, UPInt &i)
 {
     do
     {
-        if (search->Check(pair))
+        if (ranges->Intersects(*pair))
             return true;
         ++i;
-        ++search;
+        ++ranges;
     } while (i < count);
     return false;
 }
+#pragma inline_depth()
+} // namespace
 
-struct State
+struct LinkStyleEditText : GFxEditTextCharacter
 {
-    StyleSheet *styles;
-    Range *ranges;
-    unsigned count;
-    int unkC;
-    Slot slots[1];
+    void ApplyLinkStyle(unsigned action, unsigned index, const GRange *pair) throw();
 };
-
-struct FUN_00925E10_Object
-{
-    char pad0[0x9c];
-    FUN_00990DC0_Object *text;
-    char padA0[0x2c];
-    State *state;
-    void FUN_00925E10(unsigned, unsigned, Pair *) throw();
-};
-
-// Updates active and hover counts for a link range and reapplies its text
-// style.
-
-// Scaleform-style array of 16-byte elements: InsertAt.
-struct Array16
-{
-    Elem16 *data;
-    unsigned size;
-    void FUN_009243E0(unsigned capacity);
-    void FUN_009261F0(unsigned index, const Elem16 *value);
-};
-
-// Recycles the empty stack page or clears the first value when the last page is
-// empty.
-
-struct X
-{
-    void *value;
-    void FUN_00924320(int);
-    void FUN_00926EA0();
-};
-void __stdcall GMemory_Free(void *ptr);
-
-unsigned __stdcall FUN_0090F100(const unsigned char *text, unsigned length, unsigned initial);
-
-struct FUN_00926EC0_Object
-{
-    int *table;
-    int FUN_009247B0(int *entry, int hash);
-    int *FUN_00926EC0(int *entry);
-};
-
-// Returns the entry following a successful lookup.
-
-// Advances a cursor by 0x10 bytes; when it has run past the end, calls the
-// refill helper; then forwards p to the helper at the new cursor if it is set.
-
-struct State;
-void __fastcall FUN_00925520(State *s);
-struct Target
-{
-    void FUN_00982a50(void *b); // thiscall: this = the cursor's value, b on the stack, ret 4
-};
-
-struct Cursor
-{
-    int pad0[2];
-    char *cur; // +0x08
-    int pad1;  // +0x0c
-    char *end; // +0x10
-    void FUN_00926F20(void *p);
-};
-
-struct Inner
-{
-    void FUN_009265F0(int, void *);
-};
-struct Wrapper
-{
-    Inner *unk0;
-    int unk4;
-    void Forward(void *p);
-};
-
-struct ArrayOwner
-{
-    void *unk0;
-    int index;
-};
-struct Array
-{
-    int unk0;
-    int count;
-    void FUN_00926580(int);
-};
-// Forwards a valid stored index to the array object's element operation.
 
 // From src/ThirdParty_Scaleform/0x00925E10_FUN_00925E10.cpp
 // FUNCTION: 0x00925E10
-void FUN_00925E10_Object::FUN_00925E10(unsigned action, unsigned index, Pair *pair) throw()
+void LinkStyleEditText::ApplyLinkStyle(unsigned action, unsigned index, const GRange *pair) throw()
 {
-    State *s = state;
-    if (!s || !s->styles)
+    CSSHolder *s = pCSS.pObject;
+    if (!s || !s->pASStyleSheet)
         return;
 
     const char *style = 0;
-    Range *range;
+    GRangeData<CSSHolder::UrlZone> *range;
     switch (action)
     {
     case 0: {
         unsigned slot = index;
-        if (s->slots[slot].index > 0)
+        if (MouseSlots(s)[slot].Index > 0)
         {
-            if (s->slots[slot].active)
+            if (MouseSlots(s)[slot].Active)
                 return;
-            s->slots[slot].active = true;
-            range = &state->ranges[state->slots[slot].index - 1];
-            if (range->active > 0)
+            MouseSlots(s)[slot].Active = true;
+            range = &pCSS->UrlZones.Ranges[MouseSlots(pCSS.pObject)[slot].Index - 1];
+            if (ZoneActive(range->GetData()) > 0)
             {
                 _ReadWriteBarrier();
-                ++range->active;
+                ++ZoneActive(range->GetData());
                 return;
             }
         }
         else
         {
-            unsigned count = s->count;
-            unsigned i = 0;
+            UPInt count = s->UrlZones.Ranges.size();
+            UPInt i = 0;
             if (i >= count)
                 return;
-            if (!findRange(s->ranges, count, pair, i))
+            if (!FindUrlRange(&s->UrlZones.Ranges[0], count, pair, i))
                 return;
-            Range *base = state->ranges;
+            GRangeData<CSSHolder::UrlZone> *base = &pCSS->UrlZones.Ranges[0];
             range = base + i;
-            state->slots[slot].index = ++i;
-            state->slots[slot].active = true;
+            MouseSlots(pCSS.pObject)[slot].Index = ++i;
+            MouseSlots(pCSS.pObject)[slot].Active = true;
         }
 
         if (!range)
             return;
-        if (range->active++)
+        if (ZoneActive(range->GetData())++)
             return;
         style = "a:active";
         break;
     }
     case 1: {
-        if (s->slots[index].index <= 0 || !s->slots[index].active)
+        if (MouseSlots(s)[index].Index <= 0 || !MouseSlots(s)[index].Active)
             return;
-        state->slots[index].active = false;
+        MouseSlots(pCSS.pObject)[index].Active = false;
         {
-            unsigned i = state->slots[index].index - 1;
-            if (!state->slots[index].hover)
-                state->slots[index].index = 0;
-            range = &state->ranges[i];
+            UPInt i = MouseSlots(pCSS.pObject)[index].Index - 1;
+            if (!MouseSlots(pCSS.pObject)[index].Hover)
+                MouseSlots(pCSS.pObject)[index].Index = 0;
+            range = &pCSS->UrlZones.Ranges[i];
         }
 
-        if (range->active > 0)
+        if (ZoneActive(range->GetData()) > 0)
         {
             _ReadWriteBarrier();
-            --range->active;
+            --ZoneActive(range->GetData());
             _ReadWriteBarrier();
-            if (range->active != 0)
+            if (ZoneActive(range->GetData()) != 0)
                 return;
-            if (range->hover > 0)
+            if (ZoneHover(range->GetData()) > 0)
                 style = "a:hover";
         }
         break;
     }
     case 2: {
         unsigned slot = index;
-        if (s->slots[slot].index > 0)
+        if (MouseSlots(s)[slot].Index > 0)
         {
-            if (s->slots[slot].hover)
+            if (MouseSlots(s)[slot].Hover)
                 return;
-            s->slots[slot].hover = true;
-            range = &state->ranges[state->slots[slot].index - 1];
-            if (range->hover > 0)
+            MouseSlots(s)[slot].Hover = true;
+            range = &pCSS->UrlZones.Ranges[MouseSlots(pCSS.pObject)[slot].Index - 1];
+            if (ZoneHover(range->GetData()) > 0)
             {
                 _ReadWriteBarrier();
-                ++range->hover;
+                ++ZoneHover(range->GetData());
                 return;
             }
         }
         else
         {
-            unsigned count = s->count;
-            unsigned i = 0;
+            UPInt count = s->UrlZones.Ranges.size();
+            UPInt i = 0;
             if (i >= count)
                 return;
-            if (!findRange(s->ranges, count, pair, i))
+            if (!FindUrlRange(&s->UrlZones.Ranges[0], count, pair, i))
                 return;
-            Range *base = state->ranges;
+            GRangeData<CSSHolder::UrlZone> *base = &pCSS->UrlZones.Ranges[0];
             range = base + i;
-            state->slots[slot].index = ++i;
-            state->slots[slot].hover = true;
+            MouseSlots(pCSS.pObject)[slot].Index = ++i;
+            MouseSlots(pCSS.pObject)[slot].Hover = true;
         }
 
-        if (!range || range->active)
+        if (!range || ZoneActive(range->GetData()))
             return;
-        if (range->hover++)
+        if (ZoneHover(range->GetData())++)
             return;
         style = "a:hover";
         break;
     }
     case 3: {
-        if (s->slots[index].index <= 0 || !s->slots[index].hover)
+        if (MouseSlots(s)[index].Index <= 0 || !MouseSlots(s)[index].Hover)
             return;
-        state->slots[index].hover = false;
-        range = &state->ranges[state->slots[index].index - 1];
-        if (!state->slots[index].active)
-            state->slots[index].index = 0;
+        MouseSlots(pCSS.pObject)[index].Hover = false;
+        range = &pCSS->UrlZones.Ranges[MouseSlots(pCSS.pObject)[index].Index - 1];
+        if (!MouseSlots(pCSS.pObject)[index].Active)
+            MouseSlots(pCSS.pObject)[index].Index = 0;
 
-        if (range->hover > 0)
+        if (ZoneHover(range->GetData()) > 0)
         {
             _ReadWriteBarrier();
-            --range->hover;
+            --ZoneHover(range->GetData());
             _ReadWriteBarrier();
-            if (range->hover != 0)
+            if (ZoneHover(range->GetData()) != 0)
                 return;
-            if (range->active > 0)
+            if (ZoneActive(range->GetData()) > 0)
                 style = "a:active";
         }
         break;
@@ -399,37 +184,43 @@ void FUN_00925E10_Object::FUN_00925E10(unsigned action, unsigned index, Pair *pa
         return;
     }
 
-    if (range->style)
+    if (range->GetData().SavedFmt)
     {
-        unsigned start = range->start, end = start + range->size;
-        FUN_00990DC0_Object *document = text;
-        document->text->FUN_0098D690(start, end >= start ? end - start : 0);
-        int oldStyle = range->style;
-        document = text;
-        document->text->FUN_0098D040(oldStyle, start, -1);
+        UPInt start = range->Index, end = start + range->Length;
+        GFxTextDocView *document = pDocument;
+        document->GetStyledText()->Remove(start, end >= start ? end - start : 0);
+        const GFxStyledText *oldText = reinterpret_cast<const GFxStyledText *>(range->GetData().SavedFmt.GetPtr());
+        document = pDocument;
+        document->GetStyledText()->InsertStyledText(*oldText, start, GFC_MAX_UPINT);
     }
 
     if (style)
     {
-        GFxTextFormat *selected = state->styles->Lookup(style);
+        const GFxTextStyle *selected =
+            pCSS->pASStyleSheet->GetTextStyleManager()->GetStyle(GFxTextStyleKey::CSS_Tag, style);
         if (selected)
         {
-            GFxTextFormat *anchor = state->styles->Lookup("a");
-            GFxTextFormat *link = state->styles->Lookup("a:link");
+            const GFxTextStyle *anchor =
+                pCSS->pASStyleSheet->GetTextStyleManager()->GetStyle(GFxTextStyleKey::CSS_Tag, "a");
+            const GFxTextStyle *link =
+                pCSS->pASStyleSheet->GetTextStyleManager()->GetStyle(GFxTextStyleKey::CSS_Tag, "a:link");
             GFxTextFormat format;
             if (anchor)
-                format.FUN_00925AC0(format.FUN_009A0EE0(*anchor));
+                format = format.Merge(anchor->TextFormat);
             if (link)
-                format.FUN_00925AC0(format.FUN_009A0EE0(*link));
-            format.FUN_00925AC0(format.FUN_009A0EE0(*selected));
-            text->FUN_00990DC0(&format, (void *)range->start, range->start + range->size);
+                format = format.Merge(link->TextFormat);
+            format = format.Merge(selected->TextFormat);
+            pDocument->SetTextFormat(format, range->Index, range->Index + range->Length);
         }
     }
 }
 
+template __declspec(noinline) void GTL::garray_base<
+    GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone>,
+    GTL::garray<GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> > >::
+    insert(UPInt, const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);
+
 // From src/ThirdParty_Scaleform/0x00927110_FUN_00927110.cpp
-// FUNCTION: 0x00927110
-void Wrapper::Forward(void *p)
-{
-    unk0->FUN_009265F0(unk4 + 1, p);
-}
+// FUNCTION: 0x00927110 GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertAfter
+template void GRangeDataArray<GFxEditTextCharacter::CSSHolder::UrlZone>::Iterator::InsertAfter(
+    const GRangeData<GFxEditTextCharacter::CSSHolder::UrlZone> &);

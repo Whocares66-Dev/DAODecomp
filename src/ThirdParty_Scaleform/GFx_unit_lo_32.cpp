@@ -1,263 +1,51 @@
-#include <windows.h>
-#include <new>
-#include "GRefCountBaseImpl.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
+#include "gfx/GFxCharacter.h"
+#include "gfx/GFxSprite.h"
 
-struct Value
+static __forceinline GFxSprite *GetHitAreaHolder(GFxSprite *sprite)
 {
-    int x;
-    Value(const Value &v) : x(v.x)
-    {
-    }
-};
-struct GFxASCharacter
-{
-    char pad0[0x14];
-    Value value;
-    int unk18;
-    char pad1C[8];
-    void *unk24;
-    char pad28[0x7c];
-    void FUN_00965110(int a, Value b);
-    void RemoveDisplayObject();
-    __forceinline int GetDepth() const
-    {
-        return unk18;
-    }
-};
-struct GASObjectInterface
-{
-    virtual void v0();
-    virtual void v1();
-    virtual int GetType();
-    GFxASCharacter *ToSprite();
-};
+    return reinterpret_cast<GFxSprite *const *>(sprite)[0x1C0 / sizeof(GFxSprite *)];
+}
+
 // Forwards the stored value pair to its enclosing sprite when the embedded
 // object resolves.
 // From src/ThirdParty_Scaleform/0x0097B5A0_FUN_0097B5A0.cpp
 // FUNCTION: 0x0097B5A0
 void GFxASCharacter::RemoveDisplayObject()
 {
-    if (unk24)
+    if (pParent)
     {
-        GFxASCharacter *target = ((GASObjectInterface *)((char *)unk24 + 0x6c))->ToSprite();
+        GFxSprite *target = pParent->ToSprite();
         if (target)
-            target->FUN_00965110(GetDepth(), value);
+            target->RemoveDisplayObject(GetDepth(), GetId());
     }
 }
 
-template <class T> struct GPoint
-{
-    T x, y;
-};
-struct GMatrix2D
-{
-    float m[6];
-    void TransformByInverse(GPoint<float> *, const GPoint<float> &) const;
-};
-class ScaleformThing
-{
-  public:
-    bool FUN_00967F80();
-};
-class GFxGenericCharacter;
-class GFxShape
-{
-  public:
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual bool f4(GPoint<float> *, int, GFxGenericCharacter *);
-};
-class GFxType
-{
-  public:
-    virtual void f0();
-    virtual void f1();
-    virtual int f2();
-};
-class GFxGenericCharacter
-{
-  public:
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual bool f3();
-    char pad4[0x20];
-    GFxGenericCharacter *unk24;
-    char pad28[0x20];
-    GMatrix2D matrix;
-    char pad60[8];
-    short unk68;
-    char pad6a[2];
-    GFxShape *shape;
-    char pad70[0x150];
-    ScaleformThing *unk1c0;
-    GFxGenericCharacter *GetTopMostMouseEntity(const GPoint<float> &, bool, GFxGenericCharacter *);
-};
 // Transforms a point and searches the character's parent chain.
 // From src/ThirdParty_Scaleform/0x0097BEE0_FUN_0097BEE0.cpp
 // FUNCTION: 0x0097BEE0
-GFxGenericCharacter *GFxGenericCharacter::GetTopMostMouseEntity(const GPoint<float> &p, bool flag,
-                                                                GFxGenericCharacter *stop)
+GFxASCharacter *GFxGenericCharacter::GetTopMostMouseEntity(const GPointF &pt, bool testAll,
+                                                           const GFxASCharacter *ignoreMC)
 {
-    if (!f3())
+    if (!GetVisible())
         return 0;
-    GMatrix2D m;
-    GPoint<float> out;
-    m.m[0] = matrix.m[0];
-    m.m[1] = matrix.m[1];
-    m.m[2] = matrix.m[2];
-    m.m[3] = matrix.m[3];
-    m.m[4] = matrix.m[4];
-    m.m[5] = matrix.m[5];
-    m.TransformByInverse(&out, p);
-    if (unk68 == 0 && shape->f4(&out, 1, this))
+    Matrix m = GetMatrix();
+    GPointF p;
+    m.TransformByInverse(&p, pt);
+    if ((GetClipDepth() == 0) && pDef->DefPointTestLocal(p, true, this))
     {
-        GFxGenericCharacter *cur = unk24;
+        GFxASCharacter *cur = GetParent();
         while (cur)
         {
-            if (((GFxType *)&cur->shape)->f2() != 2)
+            if (static_cast<GASObjectInterface *>(cur)->GetObjectType() != GASObjectInterface::Object_Sprite)
                 return 0;
-            if ((flag || ((ScaleformThing *)cur)->FUN_00967F80() || (cur->unk1c0 && cur->unk1c0->FUN_00967F80())) &&
-                (!stop || stop != cur))
+            GFxSprite *sprite = static_cast<GFxSprite *>(cur);
+            if ((testAll || sprite->ActsAsButton() ||
+                 (GetHitAreaHolder(sprite) && GetHitAreaHolder(sprite)->ActsAsButton())) &&
+                (!ignoreMC || ignoreMC != cur))
                 return cur;
-            cur = cur->unk24;
+            cur = cur->GetParent();
         }
     }
     return 0;
 }
-
-struct GFxTextFormat;
-struct RefOps
-{
-    void(__thiscall *AddRef)(GFxTextFormat *);
-    void(__fastcall *Release)(GFxTextFormat *, int);
-};
-struct GFxTextFormat
-{
-    int unk0;
-    unsigned unk4;
-    RefOps *unk8;
-    int pad[8];
-    GFxTextFormat(const GFxTextFormat &) throw();
-    ~GFxTextFormat() throw();
-    RefOps *ops()
-    {
-        return *(RefOps **)((char *)this + 8);
-    }
-    GFxTextFormat *FUN_009A0EE0(GFxTextFormat *, int);
-};
-struct Owner_009898A0
-{
-    unsigned short *chars;
-    char pad[24];
-    unsigned FUN_00985120();
-    int FUN_0098A030(int);
-};
-struct Entry
-{
-    GFxTextFormat *format;
-    unsigned pos;
-    unsigned short ch;
-};
-struct Iterator
-{
-    Entry *FUN_00987910();
-};
-
-struct FormatAllocator
-{
-    GFxTextFormat *FUN_0098B7D0(GFxTextFormat *);
-};
-struct Source
-{
-    char pad[24];
-    FormatAllocator *allocator;
-    Owner_009898A0 data;
-    unsigned end;
-    __forceinline unsigned GetSize()
-    {
-        return data.FUN_00985120();
-    }
-    __forceinline unsigned GetEnd()
-    {
-        return end;
-    }
-    __forceinline unsigned short GetChar(unsigned i)
-    {
-        return data.chars[i];
-    }
-    __forceinline int GetN(unsigned i)
-    {
-        return data.FUN_0098A030(i);
-    }
-};
-struct State
-{
-    char pad[0x14d];
-    unsigned char flags;
-};
-struct Position
-{
-    char pad[0x1c];
-    unsigned pos;
-};
-
-struct ScaleformUnknown
-{
-    char pad[0x1c];
-    Source *source;
-    char pad20[8];
-    unsigned index;
-    State *state;
-    Position *position;
-    char pad34[0x18];
-    Iterator iter;
-    char pad50[0x1c];
-    GFxTextFormat *format;
-    unsigned offset;
-    unsigned short ch;
-    GFxTextFormat **FUN_00993D90();
-};
-
-struct Key
-{
-    int unk0, unk4, unk8, unkC;
-    unsigned hash;
-};
-struct Buckets
-{
-    int unk0;
-    unsigned mask;
-};
-struct Table;
-struct FindResult
-{
-    Table *table;
-    int index;
-};
-struct Table
-{
-    Buckets *buckets;
-    int FUN_0099B9D0(Key **key, unsigned hash);
-    FindResult Find(Key **key);
-    FindResult FUN_0099CFC0(Key **key, bool fast);
-    __forceinline FindResult Fast(Key **key)
-    {
-        FindResult r;
-        if (buckets)
-        {
-            int i = FUN_0099B9D0(key, (*key)->hash & buckets->mask);
-            if (i >= 0)
-            {
-                r.table = this;
-                r.index = i;
-                return r;
-            }
-        }
-        r.table = 0;
-        r.index = 0;
-        return r;
-    }
-};
