@@ -177,7 +177,7 @@ struct VertexElemEntry
 };
 } // namespace GraphicsStructures
 
-// FUNCTION: 0x0087EBD0 std::vector<?>::push_back
+// 0x0087EBD0 is folded with std::vector<ECInput::Event>::push_back (annotated in RawInputWin32.cpp)
 template <> void std::vector<GraphicsStructures::VertexElemEntry>::push_back(const GraphicsStructures::VertexElemEntry &_Val)
 {
     if (size() < capacity())
