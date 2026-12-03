@@ -66,7 +66,7 @@ class IBaseObject : public IMemoryFootprint
     virtual Quaternion GetOrientation(); // slot 14, 0x0054F8D0 (adjustor{4} to IRenderable slot 4,
                                          // Object 0x0054F720; by value)
     virtual int slot15();                // slot 15, 0x0055CBD0 (folded get dword 0x28: mov eax,[ecx+0x28])
-    virtual void slot16();               // slot 16, 0x0054F750 (signature not settled)
+    virtual void slot16(int);               // slot 16, 0x0054F750 (signature not settled)
     virtual bool IsInScene(void *scene); // slot 17, 0x0054F630
     // Slots 18-23: three const/non-const overload pairs, one folded body a pair
     // (the address library names both slots of a pair alike). The bodies return
@@ -156,7 +156,7 @@ class IBaseObject : public IMemoryFootprint
     virtual void SetTintColor(void *src);                                // slot 67, 0x00546920
     virtual void SetTintAlpha(const float *alpha);                       // slot 68, 0x00546970
     virtual void SetVariationTint(const void *tint);                     // slot 69, 0x00546700
-    virtual void slot70();                                               // slot 70, 0x00455850 (signature not settled)
+    virtual void slot70(int);                                               // slot 70, 0x00455850 (signature not settled)
     virtual unsigned GetSnapToPointCount();                              // slot 71, 0x0054BAC0
     virtual void GetSnapToPointPosition(float *out, unsigned int index); // slot 72, 0x00547E10
     virtual void GetSnapToPointRotation(float *out, unsigned int index); // slot 73, 0x00547EF0

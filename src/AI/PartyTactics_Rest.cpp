@@ -1480,3 +1480,6 @@ bool __cdecl PartyTactics::ListTargets(unsigned int creature, std::vector<unsign
     }
     return found;
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

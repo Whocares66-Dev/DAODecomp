@@ -123,9 +123,6 @@ unsigned int s_randomSeed;                   // 0x00C398A0
 // 0x0081CE60: the callers pass this in ecx, which the body does not read
 float *__stdcall GetRandomPointInShape(float *out, NxShape *shape);
 typedef float *(__thiscall *ShapeSampler)(PhysicsActor *, float *, NxShape *);
-// 0x0081CC30: the shape slot in ecx, the result string on the stack
-ECBase::ECString &GetShapeName(ECBase::ECString *out);
-typedef ECBase::ECString &(__thiscall *ShapeNameGetter)(NxShape **, ECBase::ECString *);
 } // namespace Physics
 
 // FUNCTION: 0x0081CD70
@@ -602,8 +599,8 @@ Physics::ShapeRef Physics::PhysicsActor::FindShapeByName(void *name)
     {
         for (NxShape **it = shapes.Begin(); it != shapes.End(); ++it)
         {
-            // 0x0081CC30 takes the shape slot in ecx
-            if (reinterpret_cast<ShapeNameGetter>(&GetShapeName)(it, &s) == wanted)
+            // the slot holds the shape pointer a ShapeRef wraps
+            if (reinterpret_cast<ShapeRef *>(it)->GetShapeName(&s) == wanted)
             {
                 ShapeRef found;
                 found.ptr = *it;
@@ -1224,3 +1221,6 @@ void *Physics::PhysicsActor::GetUnk1C()
 {
     return node;
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"

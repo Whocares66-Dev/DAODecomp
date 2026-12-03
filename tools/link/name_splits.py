@@ -13,8 +13,9 @@ bindings and the measuring link's bindings for its references, and the annotated
                     names:
                     - code the linker folded (/OPT:ICF): every name is the address library's name there or one of
                       the functions folds.csv lists for it (template arguments aside: instances of one template), or
-                      the library names the code Stub::, or the exe's vftables put it in several slots, or our
-                      definitions of every name are identical as the linker compares them (Bodies). Never two
+                      the library names the code Stub::, or the exe's vftables put it in several slots, or every
+                      name is an instance of one template with a body of ours, or our definitions of every name
+                      are identical as the linker compares them (Bodies). Never two
                       declarations of one function (the same qualified name, different parameter or return types);
                     - pooled read-only constants (/GF string literals ??_C@, __real@, __xmm@, $SG, identical
                       vbtables ??_8) and a function's exception tables (their function's address is checked);
@@ -180,12 +181,20 @@ class Bodies:
         return [n for n in names if n not in best]
 
 
-def code_fold(addr, names, bodies):
-    """None when the names are one exe function folded under several names by evidence, else why not."""
-    if len({qualified(n) for n in names}) < len(names):
-        dup = Counter(qualified(n) for n in names).most_common(1)[0][0]
-        return 'two declarations of %s' % dup
+def code_fold(addr, names, bodies, defined=frozenset()):
+    """None when the names are one exe function folded under several names by evidence, else why not. Two decorations
+    of one qualified name are two declarations of one function unless every one of them is defined (distinct
+    overloads, each with its body: then the fold evidence decides)."""
     row = daodb.table().get(addr) or {}
+    if row.get('name') == '_purecall':
+        own = sorted(n for n in names if n not in ('__purecall', '_purecall'))
+        if not own:
+            return None
+        return 'declared with a body where the exe\'s table has _purecall (declare it = 0): %s' % ' '.join(own)
+    same = Counter(qualified(n) for n in names)
+    dup = [q for q, k in same.items() if k > 1]
+    if dup and not all(n in defined for n in names if qualified(n) in dup):
+        return 'two declarations of %s' % dup[0]
     if (row.get('name') or '').startswith('Stub::'):
         return None
     if addr in daodb._multi_slot():
@@ -199,6 +208,8 @@ def code_fold(addr, names, bodies):
             return None
         if len(keys) > 1:
             return 'not a folded name (folds.csv): %s' % ', '.join(sorted(odd))
+    if all(n in defined for n in names) and len({daodb.strip_templates(qualified(n)) for n in names}) == 1:
+        return None  # instances of one template, each with its body: the linker folds them (or keeps each, both right)
     if bodies is None:
         return 'no evidence of a fold'
     odd = bodies.odd(sorted(names))
@@ -228,7 +239,7 @@ def check(uses, defined, section_of, bodies=None):
         if kind == 'writable data':
             problems.append('several names for one variable')
         elif len(plain) > 1 and not all(POOLED.match(n) for n in plain):
-            why = code_fold(addr, plain, bodies) if kind == 'code' else 'several names for one constant'
+            why = code_fold(addr, plain, bodies, defined) if kind == 'code' else 'several names for one constant'
             if why:
                 problems.append(why)
         undefined = sorted(n for n in names if n not in defined)
@@ -289,9 +300,44 @@ HOW = {'alias: library name': 'address-library name only', 'alias: overload by p
        'alias: placeholder': 'placeholder name (FUN_/DAT_<address>)'}
 
 
-def unproven(bind_sources, binds, defined):
+def vftable_proof(candidates, learned, objdir):
+    """{name: exe address} for names the exe's own data proves: a pointer in a vftable or other initialized data of
+    ours that the object's matched code binds to an exe address (daocheck learned it), where the exe holds that
+    address at the same offset. candidates: {src: {name: bound exe address}}."""
+    from coff import Coff, Pe, DIR32
+    exe, out = None, {}
+    for src, want in candidates.items():
+        tables = {n: int(a, 16) for n, a in learned.get(src, {}).items()}
+        if not tables:
+            continue
+        try:
+            c = Coff(objdir / (src + '.obj'))
+        except (OSError, ValueError):
+            continue
+        for n, base in tables.items():
+            sym = c.defined(n)
+            if not sym or c.sections[sym['section']]['flags'] & 0x20:
+                continue  # data only: a vftable, a table of pointers
+            sec = c.sections[sym['section']]
+            for off, index, typ in sec['relocs']:
+                target = c.symbols[index]['name']
+                if typ != DIR32 or target not in want or off < sym['value']:
+                    continue
+                exe = exe or Pe(daodb.EXE)
+                try:
+                    held = int.from_bytes(exe.read(base + off - sym['value'], 4), 'little')
+                except ValueError:
+                    continue
+                if held == want[target]:
+                    out[target] = held
+    return out
+
+
+def unproven(bind_sources, binds, defined, learned=None, objdir=None):
     """The references to names no object or library defines (the custom exe resolves them to exe addresses), by how
-    they were bound. A name is proven when any object's matched code proves it. Rows only for the unproven ones."""
+    they were bound. A name is proven when any object's matched code proves it, or when it fills a slot of a vftable
+    or other data of ours whose exe counterpart (bound by matched code) holds that address in the slot. Rows only for
+    the unproven ones."""
     how, where = defaultdict(set), defaultdict(lambda: defaultdict(set))
     for src, b in binds.items():
         for n, addr in b.items():
@@ -300,14 +346,28 @@ def unproven(bind_sources, binds, defined):
             h = bind_sources.get(src, {}).get(n, 'learned')
             how[n].add(h)
             where[n][int(addr, 16)].add(src)
+    if learned is not None and objdir is not None:
+        candidates = defaultdict(dict)
+        for n, hs in how.items():
+            if 'learned' not in hs and len(where[n]) == 1:
+                addr = next(iter(where[n]))
+                for src in where[n][addr]:
+                    candidates[src][n] = addr
+        for n in vftable_proof(candidates, learned, objdir):
+            how[n].add('vftable')
     counts, rows = Counter(), []
     unbound = {n for b in bind_sources.values() for n, h in b.items() if h == 'unbound' and n not in defined}
     if unbound:
         counts['unbound (no address; not counted)'] = len(unbound - set(how))
     for n in sorted(how):
-        h = 'proven' if 'learned' in how[n] else HOW.get(min(how[n]), min(how[n]))
+        if 'learned' in how[n]:
+            h = 'proven'
+        elif 'vftable' in how[n]:
+            h = 'proven by the exe data (a vftable or table slot)'
+        else:
+            h = HOW.get(min(how[n]), min(how[n]))
         counts[h] += 1
-        if h != 'proven':
+        if not h.startswith('proven'):
             rows.append(dict(name=n, how=h, address=' '.join('0x%08X' % a for a in sorted(where[n])),
                              exe_name=' | '.join((daodb.table().get(a) or {}).get('name') or '' for a in sorted(where[n])),
                              files=sorted(set().union(*where[n].values()))))
@@ -527,7 +587,8 @@ def run(ctx, section_of, outdir, partial=False):
     out = summarize(rows)
     out['partial'] = partial
     out['rows'] = rows
-    out['unproven_refs'] = unproven(ctx.get('bind_sources', {}), ctx['binds_by_src'], defined)
+    out['unproven_refs'] = unproven(ctx.get('bind_sources', {}), ctx['binds_by_src'], defined, ctx['learned'],
+                                    ctx['objdir'])
     out['type_mismatches'] = type_mismatches(uses, section_of)
     (outdir / 'name_splits.json').write_text(json.dumps(out, indent=0), encoding='utf-8')
     return out

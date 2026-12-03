@@ -27,7 +27,7 @@ class Store : public CCObject, public ItemPossessor
 {
   public:
     DAO_DECLARE_CLASS_INFO_OUT_OF_LINE() // StaticClassInfo 0x007EB340
-    virtual void vf1C0();                // new slot 112, 0x00A21F90
+    virtual int vf1C0(int, int);                // new slot 112, 0x00A21F90
     virtual void vf1C4();                // new slot 113, 0x005BDCF0
     virtual int LoadTemplate(void *resref, bool skipItems,
                              int unused);       // new slot 114, 0x007EB3A0
