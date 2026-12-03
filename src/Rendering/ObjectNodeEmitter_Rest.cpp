@@ -983,3 +983,9 @@ const std::wstring &GraphicsStructures::ObjectNodeEmitter::GetPhysicsMaterial() 
 {
     return *(const std::wstring *)&text;
 }
+
+// FUNCTION: 0x0055B420
+Graphics::IRenderableNode *GraphicsStructures::ObjectNodeEmitter::vf2C()
+{
+    return this;
+}
