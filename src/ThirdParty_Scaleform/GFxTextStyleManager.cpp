@@ -18,7 +18,7 @@ template void GFxTextStyleManager::StyleHash::container::const_iterator::operato
 // FUNCTION: 0x009A9190
 template <>
 void TextStyleParserHandler<char>::FUN_009A9190(GTL::garray<GFxTextStyle *> &styles,
-                                                             const GTL::garray<GFxCSSValue<char> > &tokens)
+                                                const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -41,7 +41,7 @@ void TextStyleParserHandler<char>::FUN_009A9190(GTL::garray<GFxTextStyle *> &sty
 // FUNCTION: 0x009A93B0
 template <>
 void TextStyleParserHandler<char>::FUN_009A93B0(GTL::garray<GFxTextStyle *> &styles,
-                                                             const GTL::garray<GFxCSSValue<char> > &tokens)
+                                                const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -65,7 +65,7 @@ void TextStyleParserHandler<char>::FUN_009A93B0(GTL::garray<GFxTextStyle *> &sty
 // FUNCTION: 0x009A9450
 template <>
 void TextStyleParserHandler<char>::FUN_009A9450(GTL::garray<GFxTextStyle *> &styles,
-                                                             const GTL::garray<GFxCSSValue<char> > &tokens)
+                                                const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -89,7 +89,7 @@ void TextStyleParserHandler<char>::FUN_009A9450(GTL::garray<GFxTextStyle *> &sty
 // FUNCTION: 0x009A9500
 template <>
 void TextStyleParserHandler<char>::FUN_009A9500(GTL::garray<GFxTextStyle *> &styles,
-                                                             const GTL::garray<GFxCSSValue<char> > &tokens)
+                                                const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -113,7 +113,7 @@ void TextStyleParserHandler<char>::FUN_009A9500(GTL::garray<GFxTextStyle *> &sty
 // FUNCTION: 0x009A95B0
 template <>
 void TextStyleParserHandler<char>::FUN_009A95B0(GTL::garray<GFxTextStyle *> &styles,
-                                                             const GTL::garray<GFxCSSValue<char> > &tokens)
+                                                const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -137,7 +137,7 @@ void TextStyleParserHandler<char>::FUN_009A95B0(GTL::garray<GFxTextStyle *> &sty
 // FUNCTION: 0x009A9650
 template <>
 void TextStyleParserHandler<wchar_t>::FUN_009A9650(GTL::garray<GFxTextStyle *> &styles,
-                                                                const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -160,7 +160,7 @@ void TextStyleParserHandler<wchar_t>::FUN_009A9650(GTL::garray<GFxTextStyle *> &
 // FUNCTION: 0x009A9870
 template <>
 void TextStyleParserHandler<wchar_t>::FUN_009A9870(GTL::garray<GFxTextStyle *> &styles,
-                                                                const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -184,7 +184,7 @@ void TextStyleParserHandler<wchar_t>::FUN_009A9870(GTL::garray<GFxTextStyle *> &
 // FUNCTION: 0x009A9910
 template <>
 void TextStyleParserHandler<wchar_t>::FUN_009A9910(GTL::garray<GFxTextStyle *> &styles,
-                                                                const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -208,7 +208,7 @@ void TextStyleParserHandler<wchar_t>::FUN_009A9910(GTL::garray<GFxTextStyle *> &
 // FUNCTION: 0x009A99C0
 template <>
 void TextStyleParserHandler<wchar_t>::FUN_009A99C0(GTL::garray<GFxTextStyle *> &styles,
-                                                                const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -232,7 +232,7 @@ void TextStyleParserHandler<wchar_t>::FUN_009A99C0(GTL::garray<GFxTextStyle *> &
 // FUNCTION: 0x009A9A70
 template <>
 void TextStyleParserHandler<wchar_t>::FUN_009A9A70(GTL::garray<GFxTextStyle *> &styles,
-                                                                const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -261,7 +261,7 @@ template GTL::ghashset_entry<GFxTextStyleNode, GFxTextStyleNode::node_hashf>::gh
 // FUNCTION: 0x009A9D20
 template <>
 void TextStyleParserHandler<char>::FUN_009A9D20(GTL::garray<GFxTextStyle *> &styles,
-                                                             const GTL::garray<GFxCSSValue<char> > &tokens)
+                                                const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -295,7 +295,7 @@ void TextStyleParserHandler<char>::FUN_009A9D20(GTL::garray<GFxTextStyle *> &sty
 // FUNCTION: 0x009A9E10
 template <>
 void TextStyleParserHandler<char>::FUN_009A9E10(GTL::garray<GFxTextStyle *> &styles,
-                                                             const GTL::garray<GFxCSSValue<char> > &tokens)
+                                                const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -330,7 +330,7 @@ void TextStyleParserHandler<char>::FUN_009A9E10(GTL::garray<GFxTextStyle *> &sty
 // FUNCTION: 0x009A9FD0
 template <>
 void TextStyleParserHandler<char>::FUN_009A9FD0(GTL::garray<GFxTextStyle *> &styles,
-                                                             const GTL::garray<GFxCSSValue<char> > &tokens)
+                                                const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -366,7 +366,7 @@ void TextStyleParserHandler<char>::FUN_009A9FD0(GTL::garray<GFxTextStyle *> &sty
 // FUNCTION: 0x009AA0B0
 template <>
 void TextStyleParserHandler<char>::ParseTextAlign(GTL::garray<GFxTextStyle *> *styles,
-                                                               GTL::garray<GFxCSSValue<char> > *values)
+                                                  GTL::garray<GFxCSSValue<char> > *values)
 {
     UPInt idx = 0;
     if ((*values)[0].Type == 2)
@@ -412,7 +412,7 @@ void TextStyleParserHandler<char>::ParseTextAlign(GTL::garray<GFxTextStyle *> *s
 // FUNCTION: 0x009AA230
 template <>
 void TextStyleParserHandler<char>::ParseTextDecoration(GTL::garray<GFxTextStyle *> &styles,
-                                                                    const GTL::garray<GFxCSSValue<char> > &tokens)
+                                                       const GTL::garray<GFxCSSValue<char> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -446,7 +446,7 @@ void TextStyleParserHandler<char>::ParseTextDecoration(GTL::garray<GFxTextStyle 
 // FUNCTION: 0x009AA310
 template <>
 void TextStyleParserHandler<wchar_t>::FUN_009AA310(GTL::garray<GFxTextStyle *> &styles,
-                                                                const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -480,7 +480,7 @@ void TextStyleParserHandler<wchar_t>::FUN_009AA310(GTL::garray<GFxTextStyle *> &
 // FUNCTION: 0x009AA400
 template <>
 void TextStyleParserHandler<wchar_t>::FUN_009AA400(GTL::garray<GFxTextStyle *> &styles,
-                                                                const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
+                                                   const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -514,7 +514,7 @@ void TextStyleParserHandler<wchar_t>::FUN_009AA400(GTL::garray<GFxTextStyle *> &
 // FUNCTION: 0x009AA6A0
 template <>
 void TextStyleParserHandler<wchar_t>::ParseTextAlign(GTL::garray<GFxTextStyle *> &styles,
-                                                                  const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
+                                                     const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -559,7 +559,7 @@ void TextStyleParserHandler<wchar_t>::ParseTextAlign(GTL::garray<GFxTextStyle *>
 // FUNCTION: 0x009AA820
 template <>
 void TextStyleParserHandler<wchar_t>::ParseTextDecoration(GTL::garray<GFxTextStyle *> &styles,
-                                                                       const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
+                                                          const GTL::garray<GFxCSSValue<wchar_t> > &tokens)
 {
     UPInt i = 0;
     if (tokens[0].Type == 2)
@@ -598,8 +598,7 @@ template void GTL::garray<GFxCSSValue<char> >::resize_impl(UPInt);
 
 // Dispatches a parsed property to its value parser.
 // FUNCTION: 0x009AA9E0
-template <>
-void TextStyleParserHandler<char>::OnDeclaration(Token *property, Tokens *values, Styles *styles)
+template <> void TextStyleParserHandler<char>::OnDeclaration(Token *property, Tokens *values, Styles *styles)
 {
     GFxString name;
     name.AppendString(property->pData, property->Length);
@@ -635,8 +634,7 @@ void TextStyleParserHandler<char>::OnDeclaration(Token *property, Tokens *values
 
 // Dispatches a parsed property to its value parser.
 // FUNCTION: 0x009AAC10
-template <>
-void TextStyleParserHandler<wchar_t>::OnDeclaration(Token *property, Tokens *values, Styles *styles)
+template <> void TextStyleParserHandler<wchar_t>::OnDeclaration(Token *property, Tokens *values, Styles *styles)
 {
     GFxString name;
     name.AppendString(property->pData, property->Length);
@@ -827,19 +825,6 @@ struct Table
 };
 // Inserts a value into a chained hash table.
 
-struct GStrBuf
-{
-    int unk0;
-    int unk4;
-    LONG refCount;
-};
-struct GStrHolder
-{
-    GStrBuf *data;
-    void Assign(const unsigned short *s, int len);
-};
-
-int **__fastcall FUN_0090F280(int **p);
 int __cdecl FUN_0091F8A0(const unsigned short *s);
 
 // Parses a style string with a TextStyleParserHandler; returns the parse
@@ -1027,7 +1012,7 @@ namespace
 {
 struct GFxTextStyleManager
 {
-    int FUN_009ABC60(int a, GStrHolder *h);
+    int FUN_009ABC60(int a, GFxString *h);
     int GetStyle(int a, const unsigned short *s, int len);
 };
 
@@ -1039,14 +1024,9 @@ int GFxTextStyleManager::GetStyle(int a, const unsigned short *s, int len)
 {
     if (len == -1)
         len = FUN_0091F8A0(s);
-    GStrHolder h;
-    FUN_0090F280((int **)&h);
-    h.Assign(s, len);
-    int r = FUN_009ABC60(a, &h);
-    GStrBuf *d = h.data;
-    if (InterlockedExchangeAdd(&d->refCount, -1) - 1 == 0)
-        GMemory::Free(d);
-    return r;
+    GFxString h;
+    h.AppendString(reinterpret_cast<const wchar_t *>(s), len);
+    return FUN_009ABC60(a, &h);
 }
 } // namespace
 

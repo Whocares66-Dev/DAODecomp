@@ -275,7 +275,7 @@ void ECInput::RawInputWin32::GetInputState(unsigned int *word, void *out)
 }
 
 // FUNCTION: 0x0087EA20
-template <> __declspec(noinline) void ECBase::ECDynArray<ECInput::Event>::ReserveIfAboveSize(unsigned int n)
+template <> __declspec(noinline) void ECBase::ECDynArray<ECInput::WindowKeyEvent>::ReserveIfAboveSize(unsigned int n)
 {
     if (n > this->InlineSize())
     {
@@ -285,6 +285,7 @@ template <> __declspec(noinline) void ECBase::ECDynArray<ECInput::Event>::Reserv
 
 // FUNCTION: 0x0087EBD0 std::vector<ECInput::Event>::push_back
 template __declspec(noinline) void std::vector<ECInput::Event>::push_back(const ECInput::Event &);
+template __declspec(noinline) void std::vector<ECInput::WindowKeyEvent>::push_back(const ECInput::WindowKeyEvent &);
 
 // FUNCTION: 0x0087EC60
 void ECInput::RawInputWin32::AddTypedCharacter(unsigned short character)
@@ -293,10 +294,9 @@ void ECInput::RawInputWin32::AddTypedCharacter(unsigned short character)
 }
 
 // FUNCTION: 0x0087EC80
-void ECInput::RawInputWin32::QueueEvent(unsigned int word, unsigned int state, unsigned int timestamp,
-                                        unsigned int sequence)
+void ECInput::RawInputWin32::QueueEvent(WindowKeyEvent event)
 {
-    windowKeyEvents.push_back(*(const Event *)&word);
+    windowKeyEvents.push_back(event);
 }
 
 // FUNCTION: 0x0087EE60

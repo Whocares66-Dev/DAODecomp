@@ -7,6 +7,7 @@
 #include <new>
 #include "Physics/JointPrototype.h"
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/TxnPacket.h"
 
 struct Rec
 {
@@ -126,22 +127,9 @@ struct List
     List *prev;
     void FUN_0043A8C0();
 };
-struct FeslFields
-{
-    int data[16];
-};
-struct Fesl43CType
-{
-    int data[16];
-    Fesl43CType();
-};
-struct Fesl43CClass
-{
-    void Init();
-};
 struct Fesl43CClassA
 {
-    void FUN_00433700(FeslFields *, Fesl43COnlineFeatures *, MemberCallback, int, int);
+    void FUN_00433700(Fesl::TxnPacket *, Fesl43COnlineFeatures *, MemberCallback, int, int);
 };
 struct Service
 {
@@ -149,7 +137,7 @@ struct Service
     virtual void f1();
     virtual void f2();
     virtual void f3();
-    virtual void fill(FeslFields *, int, int, int, int, int);
+    virtual void fill(Fesl::TxnPacket *, int, int, int, int, int);
 };
 struct Manager
 {
@@ -200,7 +188,6 @@ struct Fesl43COnlineFeatures
     void FUN_0043C740(int, int, int, int);
 };
 // Clears the list and starts a Fesl request when the service is available.
-
 
 // Stand-in for the 0x64-byte records this loop walks.
 struct FeslTail10
@@ -383,14 +370,12 @@ void Fesl43COnlineFeatures::FUN_0043C740(int a, int b, int c, int d)
             ((int(__thiscall *)(int *, int))FUN_00437650)(err, -707));
         return;
     }
-    Fesl43CType storage;
-    FeslFields &fields = *(FeslFields *)&storage;
+    Fesl::TxnPacket fields;
     reinterpret_cast<Manager *>(DAT_00C1D9E4)->service()->fill(&fields, a, b, c, d, 0);
     reinterpret_cast<Manager *>(DAT_00C1D9E4)
         ->service()
         ->request()
         ->FUN_00433700(&fields, this, &Fesl43COnlineFeatures::FUN_0043B9A0, 0, 10000);
-    ((Fesl43CClass *)&fields)->Init();
 }
 
 // From src/ThirdParty_Fesl/0x0043F250_FUN_0043F250.cpp

@@ -478,12 +478,6 @@ void __stdcall __ehvec_dtor(void *ptr, unsigned int size, int count, void(__this
 #include "GameModeCutscene.h"
 #include "GameModeDialog.h"
 
-namespace GUI
-{
-void __fastcall InvokeConversationOnNPCLineFinished(GameModeDialog *dialog);
-
-}
-
 static __forceinline void ClearCutsceneSubtitle(GameModeController *controller, LocString &line)
 {
     if (controller->GetGameMode() == 5)
@@ -2465,7 +2459,7 @@ void EC::Cutscene::Actor::ActionSpeakLine::Update(float dt, float tLocal)
                     }
                     else if (controller->GetGameMode() == 4)
                     {
-                        GUI::InvokeConversationOnNPCLineFinished(static_cast<GameModeDialog *>(controller->modes[4]));
+                        static_cast<GameModeDialog *>(controller->modes[4])->InvokeConversationOnNPCLineFinished();
                     }
                 }
             }

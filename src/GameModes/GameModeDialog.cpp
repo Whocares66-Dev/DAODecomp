@@ -70,7 +70,6 @@
 typedef LocString (Conversation::*GetLineLocStringVal)(unsigned int);
 
 void *__cdecl GetControlledCreature();
-void *__fastcall GetHeroCreature(void *self);
 
 namespace ECMemory
 {
@@ -210,7 +209,7 @@ void GameModeDialog::SetNPCLine(const ECBase::ECString &text, bool hasVO)
 }
 
 // FUNCTION: 0x0068CFA0
-void *__cdecl GetHeroCreature(void)
+void *GameModeDialog::GetHeroCreature()
 {
     CClientExoApp *app = g_clientExoApp;
     if (app == 0)
@@ -274,7 +273,7 @@ void *GameModeDialog::GetCameraPartner()
     }
     if (useHero)
     {
-        return GetHeroCreature(this);
+        return GetHeroCreature();
     }
     return creature;
 }
@@ -378,12 +377,6 @@ bool GameModeDialog::HandleMessage_SkipDialogMessage(const ::SkipDialogMessage &
     return false;
 }
 
-// 0x0068CC60, a file-local helper; the call passes the dialog in ECX.
-namespace GUI
-{
-void __fastcall InvokeConversationOnNPCLineFinished(GameModeDialog *dialog);
-}
-
 // Vector3::Magnitude (0x00451990, src/Core/Vector3.cpp): its body visible here
 // lets VC8 reuse the distance's and the focus name's stack slots in Update, as
 // the original does.
@@ -483,7 +476,7 @@ void GameModeDialog::Update(float dt)
             else
             {
                 if (IsSpeakerVoiceFinished(this))
-                    GUI::InvokeConversationOnNPCLineFinished(this);
+                    InvokeConversationOnNPCLineFinished();
             }
             if (partner)
                 partner->SetFade(0.0f, false);
@@ -1506,4 +1499,21 @@ bool GameModeDialog::IsFinished()
 bool GameModeDialog::TakesData()
 {
     return true;
+}
+
+#include "GUI/ScaleformManager.h"
+#include "GuiMovie.h"
+#include "gfx/GFxPlayer.h"
+
+extern GUI::ScaleformManager *g_scaleformManager;
+
+// FUNCTION: 0x0068CC60
+void GameModeDialog::InvokeConversationOnNPCLineFinished()
+{
+    GuiMovie *movie = g_scaleformManager->FindMovie("conversation");
+    if (movie != 0)
+    {
+        GFxValue result;
+        movie->Invoke("Conversation.OnNPCLineFinished", &result, 0, 0);
+    }
 }

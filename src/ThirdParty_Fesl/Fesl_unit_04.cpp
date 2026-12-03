@@ -9,6 +9,7 @@
 #include "Fesl/UserManagerImpl.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_00436F30.h"
 #include <EASTL/allocator.h>
 #include <stdio.h>
 struct FeslU04Entry;
@@ -20,7 +21,8 @@ int FUN_0041E160(unsigned);
 struct FeslU04Achievement
 {
     char name[32];
-    int low, high, valid, unk2c, count;
+    Fesl::AchievementService::Owner owner;
+    int count;
     Fesl::FeslDateTime date;
     char group[32];
 };
@@ -35,48 +37,21 @@ struct List
     List *next;
     List *prev;
 };
-struct ListHead : List
-{
-    __forceinline ListHead()
-    {
-        memset(this, 0, sizeof(List));
-    }
-};
 struct Allocator
 {
     void *FUN_0041CE80(unsigned, int);
 };
-struct EntryList
+__forceinline Fesl::FeslUnknown_00436F30::FeslUnknown_00436F30()
 {
-    virtual void f0();
-    ListHead list;
-    eastl::allocator allocator;
-    EntryList() : allocator("EASTL list")
-    {
-        list.next = &list;
-        list.prev = &list;
-    }
-};
-struct Derived
-{
-    virtual ~Derived() throw();
-    char name[32], group[32];
-    int count, low, high, valid, unk;
-    Fesl::FeslDateTime date;
-    EntryList entries;
-    Derived() throw() : low(0), high(0), valid(0)
-    {
-        name[0] = 0;
-        group[0] = 0;
-        count = 0;
-    }
-    Derived(const Derived &) throw();
-};
+    key[0] = 0;
+    name[0] = 0;
+    count = 0;
+}
 struct FeslU04Node
 {
     FeslU04Node *next;
     FeslU04Node *prev;
-    Derived value;
+    Fesl::FeslUnknown_00436F30 value;
 };
 void *__stdcall FUN_0041CE80(unsigned, int);
 int FUN_0041E7B0(int, int, int);
@@ -137,25 +112,22 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
             Allocator *alloc = (Allocator *)(head + 1);
             do
             {
-                int temp[30];
-                Derived &d = *(Derived *)temp;
-                new (&d) Derived();
-                strncpy(d.name, a->group, 32);
-                strncpy(d.group, a->name, 32);
+                int temp[sizeof(Fesl::FeslUnknown_00436F30) / sizeof(int)];
+                Fesl::FeslUnknown_00436F30 &d = *reinterpret_cast<Fesl::FeslUnknown_00436F30 *>(temp);
+                new (&d) Fesl::FeslUnknown_00436F30();
+                strncpy(d.key, a->group, 32);
+                strncpy(d.name, a->name, 32);
                 d.count = a->count;
-                d.low = a->low;
-                d.high = a->high;
-                d.valid = a->valid;
-                d.unk = a->unk2c;
+                d.owner = a->owner;
                 d.date = a->date;
                 FeslU04Node *n = (FeslU04Node *)alloc->FUN_0041CE80(0x80, 0);
                 if (&n->value)
-                    new (&n->value) Derived(d);
+                    new (&n->value) Fesl::FeslUnknown_00436F30(d);
                 n->next = (FeslU04Node *)head;
                 n->prev = (FeslU04Node *)head->prev;
                 head->prev->next = (List *)n;
                 head->prev = (List *)n;
-                d.Derived::~Derived();
+                d.Fesl::FeslUnknown_00436F30::~FeslUnknown_00436F30();
             } while (it.FUN_004261B0(reinterpret_cast<Fesl::FeslUnknown_00421FB0 *>(a)));
         }
         if (!check.f1())

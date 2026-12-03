@@ -4,10 +4,12 @@
 #include "Fesl/TheaterService.h"
 #include <stdio.h>
 #include <string.h>
+#include <new>
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/CriticalSection.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/TxnPacket.h"
+#include "Fesl/HelloResponse.h"
 
 class TagFieldOwner
 {
@@ -15,15 +17,6 @@ class TagFieldOwner
     char pad[0x20];
     int error;
 };
-struct FeslConnectContext
-{
-    TagFieldOwner *owner;
-    int theaterIp[16], messengerIp[16], addressRemapping[256];
-    int theaterPort, messengerPort, timeout;
-    Fesl::FeslDateTime date;
-    FeslConnectContext(TagFieldOwner *);
-};
-FeslConnectContext *__fastcall FUN_004227E0(FeslConnectContext *, void *, TagFieldOwner *);
 void __fastcall FUN_00422E30(char *, void *, const char *);
 void FUN_00422CF0(char *, TagFieldOwner *);
 struct FeslWrapper
@@ -208,11 +201,13 @@ void FeslHandler::FUN_0042C050(TagFieldOwner *fields)
     FeslState *state = (FeslState *)wrapper.f3();
     if (fields->error == 0)
     {
-        FeslConnectContext context(fields);
-        reinterpret_cast<FeslService *>(DAT_00C1DA20)->f35(&context.date);
+        int contextBuf[sizeof(Fesl::HelloResponse) / sizeof(int)];
+        Fesl::HelloResponse &context = *reinterpret_cast<Fesl::HelloResponse *>(contextBuf);
+        new (&context) Fesl::HelloResponse(reinterpret_cast<Fesl::TxnPacket *>(fields));
+        reinterpret_cast<FeslService *>(DAT_00C1DA20)->f35(&context.currentTime);
         FeslConnection *connection = state->connection;
-        connection->f5((char *)context.theaterIp, context.theaterPort);
-        connection->f6((char *)context.messengerIp, context.messengerPort);
+        connection->f5(context.theaterIp, context.theaterPort);
+        connection->f6(context.messengerIp, context.messengerPort);
         RemapBuffer remapBuf;
         char *remap = (char *)remapBuf.data;
         remap[0] = 0;
@@ -285,4 +280,3 @@ void ServiceHubImpl::Idle()
         }
     clock.Leave();
 }
-

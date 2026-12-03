@@ -19,7 +19,9 @@ class CreatureProperty
 {
   public:
     virtual int vf00() = 0;
-    virtual inline ~CreatureProperty();
+    virtual ~CreatureProperty()
+    {
+    }
     virtual void *Clone(void *) = 0;
     virtual float GetTotal() = 0;
     virtual void SetBase(float);

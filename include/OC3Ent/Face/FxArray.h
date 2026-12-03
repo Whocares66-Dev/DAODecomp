@@ -40,8 +40,6 @@ template <class T> struct FxArrayStorage : public FxArrayFields<T>
     }
 };
 
-void DestroyStrings(FxString *first, FxString *end);
-
 template <> struct FxArrayStorage<FxString> : public FxArrayFields<FxString>
 {
     __forceinline FxArrayStorage()
@@ -68,19 +66,14 @@ template <> struct FxArrayStorage<FxString> : public FxArrayFields<FxString>
         capacity = length;
         count = 0;
     }
-    __forceinline ~FxArrayStorage()
-    {
-        DestroyStrings(data, data + count);
-        FxFree(data, capacity * sizeof(*data));
-        data = 0;
-        count = 0;
-        capacity = 0;
-    }
+    inline ~FxArrayStorage();
 };
 
 template <class T> class FxArray : public FxArrayStorage<T>
 {
   public:
+    static void DestroyRange(T *first, T *last);
+    static void DestroyRange16(T *first, T *last);
     // Inlined: FxActor::FxActor 0x00A0AF20 zeroes +0x606C..+0x6074.
     FxArray()
     {
@@ -220,6 +213,15 @@ template <class T> __forceinline void FxPushBackPointer(FxArray<T *> &array, T *
             *destination = value;
         ++array.count;
     }
+}
+
+__forceinline FxArrayStorage<FxString>::~FxArrayStorage()
+{
+    FxArray<FxString>::DestroyRange(data, data + count);
+    FxFree(data, capacity * sizeof(*data));
+    data = 0;
+    count = 0;
+    capacity = 0;
 }
 } // namespace Face
 } // namespace OC3Ent

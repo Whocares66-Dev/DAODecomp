@@ -68,9 +68,11 @@ class GameModeDialog : public GameMode
     GameModeDialog(int arg1, void *camera);           // 0x00690E70
     GameModeDialog(const GameModeDialog &other);      // 0x006918F0
     void *GetCameraPartner();                         // 0x0068D270
+    void *GetHeroCreature();                          // 0x0068CFA0
     ECBase::ECString GetReplyIconLabel(int icon);     // 0x0068CD80
     bool HandleMessage_SelectResponseMessage(const ::SelectResponseMessage &message); // 0x0068D050
     void InitDepthOfField();                                                          // 0x0068FA70
+    void InvokeConversationOnNPCLineFinished();                                       // 0x0068CC60
     bool IsParticipant(unsigned int creatureId);                                      // 0x0068CC30
     bool IsPointInBounds(float *xy);                                                  // 0x0068CCF0
     void MarkFinished();                                                              // 0x0068D810

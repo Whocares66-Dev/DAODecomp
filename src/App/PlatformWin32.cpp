@@ -503,7 +503,6 @@ bool Eclipse::PlatformWin32::PumpMessages(int *exitCode)
 void Eclipse::PlatformWin32::QueueKeyEvent(unsigned int vk, int lParam, bool isPress)
 {
     BYTE keyState[256];
-    unsigned int eventWords[4];
     WORD chars[2];
 
     unsigned char ch = 0;
@@ -517,15 +516,13 @@ void Eclipse::PlatformWin32::QueueKeyEvent(unsigned int vk, int lParam, bool isP
     {
         ch = (unsigned char)chars[0];
     }
-    reinterpret_cast<unsigned char *>(&eventWords[3])[0] = ch;
-    eventWords[0] = vk;
-    eventWords[1] = isPress ? 0x20000 : 0x10000;
-    eventWords[2] = modifiers;
-    // The four words occupy the same VC8 argument block as a by-value Event.
-    typedef void (ECInput::RawInputWin32::*QueueEventBlock)(ECInput::Event);
-    (((ECInput::RawInputWin32 *)((Input::DeviceStates *)Input::DeviceStates::Get())->GetRawInputDevice())
-         ->*reinterpret_cast<QueueEventBlock>(&ECInput::RawInputWin32::QueueEvent))(
-        *reinterpret_cast<const ECInput::Event *>(eventWords));
+    ECInput::WindowKeyEvent event;
+    event.character = ch;
+    event.keyCode = vk;
+    event.state = isPress ? 0x20000 : 0x10000;
+    event.modifiers = modifiers;
+    ((ECInput::RawInputWin32 *)((Input::DeviceStates *)Input::DeviceStates::Get())->GetRawInputDevice())
+        ->QueueEvent(event);
 }
 
 // FUNCTION: 0x00415260
@@ -978,7 +975,7 @@ done:
 }
 
 // folded in the exe with Stub::GetDword_0x48 (0x0081F0F0)
-void * Eclipse::PlatformWin32::vf10()
+void *Eclipse::PlatformWin32::vf10()
 {
     return mainWindow;
 }

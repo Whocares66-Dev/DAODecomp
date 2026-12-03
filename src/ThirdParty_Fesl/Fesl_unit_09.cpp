@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/TitleParametersImpl.h"
+#include "Fesl/TxnPacket.h"
 #include "ServiceHubImpl.h"
 struct FeslObject
 {
@@ -32,15 +33,9 @@ struct FeslGroupList
     FeslGroupList *prev;
     ~FeslGroupList();
 };
-struct FeslU09Type
-{
-    int data[16];
-    FeslU09Type();
-    void Init();
-};
 struct FeslU09Class
 {
-    void FUN_00433700(FeslFields *, FeslU09OnlineFeatures *, MemberCallback, int, int);
+    void FUN_00433700(Fesl::TxnPacket *, FeslU09OnlineFeatures *, MemberCallback, int, int);
 };
 struct Service
 {
@@ -48,7 +43,7 @@ struct Service
     virtual void f4();
     virtual void f8();
     virtual void f12();
-    virtual void make(FeslU09Type *, int, int, int, int, int);
+    virtual void make(Fesl::TxnPacket *, int, int, int, int, int);
 };
 struct Error
 {
@@ -116,11 +111,12 @@ void FeslU09OnlineFeatures::FUN_0043BE50(int a, int b, int c, int d)
             break;
         if (FUN_0041E260()->state() == 5 || FUN_0041E260()->state() == 4)
         {
-            FeslU09Type request;
+            Fesl::TxnPacket request;
             reinterpret_cast<Manager *>(DAT_00C1D9E4)->service()->make(&request, a, b, c, d, 0);
-            reinterpret_cast<Manager *>(DAT_00C1D9E4)->service()->get()->FUN_00433700((FeslFields *)&request, this,
-                                                         &FeslU09OnlineFeatures::FUN_0043AF50, 0, 10000);
-            request.Init();
+            reinterpret_cast<Manager *>(DAT_00C1D9E4)
+                ->service()
+                ->get()
+                ->FUN_00433700(&request, this, &FeslU09OnlineFeatures::FUN_0043AF50, 0, 10000);
             return;
         }
     } while (false);

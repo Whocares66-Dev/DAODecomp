@@ -3,6 +3,8 @@
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/AchievementManagerListener.h"
 #include "Fesl/TxnPacket.h"
+#include "Fesl/AchievementRecord.h"
+#include "Fesl/AchievementRecordReader.h"
 #include "Fesl/ListenerList.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/FeslUnknown_00437050.h"
@@ -26,20 +28,6 @@ struct ExceptionIterator
     bool FUN_004223B0(char *, int, int *);
 };
 bool __fastcall FUN_004223B0(ExceptionIterator *, void *, char *, int, int *);
-struct Fesl43C3Achievement
-{
-    int name[8];
-    int low, high, valid, unk2c, count;
-    int date[3];
-    Fesl43C3Achievement();
-};
-struct FeslIterator
-{
-    Fesl::TxnPacket *owner;
-    int index;
-    FeslIterator(Fesl::TxnPacket *);
-    bool FUN_004263A0(Fesl43C3Achievement *);
-};
 namespace Fesl
 {
 } // namespace Fesl
@@ -238,11 +226,13 @@ void Fesl43C3ContextB::FUN_0043C940(Fesl::TxnPacket *input, Handler *handler)
             name[0] = 0;
             value = 0;
         }
-        FeslIterator iter(input);
-        Fesl43C3Achievement achievement;
+        Fesl::AchievementRecordReader iter(input);
+        int achBuf[sizeof(Fesl::AchievementRecord) / sizeof(int)];
+        Fesl::AchievementRecord &achievement = *reinterpret_cast<Fesl::AchievementRecord *>(achBuf);
+        new (&achievement) Fesl::AchievementRecord();
 
         while (iter.FUN_004263A0(&achievement))
-            handler->Get((char *)achievement.name)->count = achievement.count;
+            handler->Get(achievement.name)->count = achievement.count;
         FUN_0041E7B0(0x41434849, 0x45564e52, 0);
         unsigned code = input->GetStatus();
         Fesl::AchievementManagerImpl *service = reinterpret_cast<Service *>(DAT_00C1D9E4)->Get();

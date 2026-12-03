@@ -3,14 +3,7 @@
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/AchievementManagerListener.h"
 #include "Fesl/TxnPacket.h"
-class FeslChunkFlag
-{
-    int data[3];
-
-  public:
-    FeslChunkFlag(Fesl::TxnPacket *);
-    bool FUN_00426790(void *);
-};
+#include "Fesl/NextChunkReader.h"
 struct FeslRecord
 {
     int data[38];
@@ -191,10 +184,10 @@ void FeslObjectImpl::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
     unsigned code;
     if (!owner->HasError())
     {
-        FeslChunkFlag flag(owner);
+        Fesl::NextChunkReader flag(owner);
         FeslRecord record;
         FUN_004221B0(&record);
-        if (flag.FUN_00426790(&record))
+        if (flag.FUN_00426790(reinterpret_cast<Fesl::FeslUnknown_004221B0 *>(&record)))
         {
             do
             {
@@ -208,7 +201,7 @@ void FeslObjectImpl::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
                 node->prev = head->prev;
                 head->prev->next = node;
                 head->prev = node;
-            } while (flag.FUN_00426790(&record));
+            } while (flag.FUN_00426790(reinterpret_cast<Fesl::FeslUnknown_004221B0 *>(&record)));
         }
         Service *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->get();
         code = service->FUN_00437650(0);

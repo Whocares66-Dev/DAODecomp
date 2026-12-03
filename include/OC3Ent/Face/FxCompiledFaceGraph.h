@@ -3,6 +3,7 @@
 // +0x3C). Proven by 0x00A1BE80 (Compile), 0x00A19B60 (Update), and 0x00A1C310
 // (~FxCompiledFaceGraph).
 #include "OC3Ent/Face/FxArray.h"
+#include "OC3Ent/Face/FxHashTable.h"
 #include "OC3Ent/Face/FxFaceGraphNodeUserProperty.h"
 #include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxName.h"
@@ -167,7 +168,7 @@ struct FxCompiledHashBucket
     ~FxCompiledHashBucket(); // 0x00A09450
 };
 
-struct FxCompiledFaceGraphHash
+struct FxCompiledFaceGraphHash : public FxHashTable
 {
     unsigned int unk0;
     unsigned int unk4;
@@ -181,7 +182,6 @@ struct FxCompiledFaceGraphHash
     ~FxCompiledFaceGraphHash(); // 0x00A1B900
 
     FxArchive &Serialize(FxArchive &arc);                          // 0x00A1AF90
-    void FUN_00A1B690();                                           // 0x00A1B690
     bool FUN_00A16010(const char *key, const unsigned int &value); // 0x00A16010
     bool FUN_00A1A9C0(const char *text);                           // 0x00A1A9C0
     unsigned int CountNonEmpty() const;                            // 0x00A19B20

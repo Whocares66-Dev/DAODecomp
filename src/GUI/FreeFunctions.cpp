@@ -307,26 +307,6 @@ void ReplaceDesignerTags(ECBase::ECString *param_1)
 
 extern CClientExoApp *g_clientExoApp;
 
-namespace GUI
-{
-// FUNCTION: 0x0068CC60
-void InvokeConversationOnNPCLineFinished()
-{
-    GuiMovie *movie = g_scaleformManager->FindMovie("conversation");
-    if (movie != 0)
-    {
-        GFxValue result;
-        movie->Invoke("Conversation.OnNPCLineFinished", &result, 0, 0);
-    }
-}
-
-} // namespace GUI
-
-namespace GUI
-{
-
-} // namespace GUI
-
 // From src/GUI/0x00A27970_SoftwareResample.cpp
 // Candidate for 0x00A27970 SoftwareResample.
 

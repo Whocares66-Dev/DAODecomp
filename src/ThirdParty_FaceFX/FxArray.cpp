@@ -770,7 +770,7 @@ template <> FxArchive &FxArray<unsigned int>::Serialize(FxArchive &input)
 }
 
 // FUNCTION: 0x00A133A0
-void FUN_00A133A0(OC3Ent::Face::FxString *first, OC3Ent::Face::FxString *last)
+template <> void FxArray<FxString>::DestroyRange(FxString *first, FxString *last)
 {
     for (; first != last; first++)
     {
@@ -937,7 +937,6 @@ template <> void FxArray<FxFaceGraphNodeGroup>::Reserve(unsigned length)
 }
 
 void ConstructInternedNameEntry(FxUnknown_00A09060::Entry *storage, const FxUnknown_00A09060::Entry *source);
-void DestroyInternedNameEntries(FxUnknown_00A09060::Entry *first, FxUnknown_00A09060::Entry *end);
 
 template <> __forceinline FxArray<FxUnknown_00A09060::Entry>::FxArray(unsigned length)
 {
@@ -951,7 +950,7 @@ template <> __forceinline FxArray<FxUnknown_00A09060::Entry>::FxArray(unsigned l
 
 template <> __forceinline FxArray<FxUnknown_00A09060::Entry>::~FxArray()
 {
-    DestroyInternedNameEntries(data, data + count);
+    FxArray<FxUnknown_00A09060::Entry>::DestroyRange16(data, data + count);
     FxFree(data, capacity * sizeof(*data));
 }
 
@@ -983,7 +982,9 @@ template <> void FxArray<FxUnknown_00A09060::Entry>::PushBack(const FxUnknown_00
 }
 
 // Folded with the ClassVersion entry destruction loop at 0x00A1AB10.
-void DestroyInternedNameEntries(FxUnknown_00A09060::Entry *first, FxUnknown_00A09060::Entry *end)
+template <>
+void FxArray<FxUnknown_00A09060::Entry>::DestroyRange16(FxUnknown_00A09060::Entry *first,
+                                                        FxUnknown_00A09060::Entry *end)
 {
     for (; first != end; ++first)
         if (first)

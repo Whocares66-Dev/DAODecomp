@@ -3,6 +3,7 @@
 #include "OC3Ent/Face/FxObject.h"
 #include "OC3Ent/Face/FxString.h"
 #include "OC3Ent/Face/FxArray.h"
+#include "OC3Ent/Face/FxHashTable.h"
 
 namespace OC3Ent
 {
@@ -35,7 +36,7 @@ struct FxFaceGraphNodeHashEntry
     FxFaceGraphNode *node;
 };
 
-struct FxFaceGraphNodeHash
+struct FxFaceGraphNodeHash : public FxHashTable
 {
     unsigned count;
     unsigned removed;
@@ -45,8 +46,6 @@ struct FxFaceGraphNodeHash
     ~FxFaceGraphNodeHash();                              // 0x00A1B900
     FxFaceGraphNodeHash();                               // 0x00A16270
     bool FUN_00A16010(const char *, FxFaceGraphNode **); // 0x00A16010
-    bool Find(const char *text, FxFaceGraphNode *&node); // 0x00A1A920
-    void Clear();                                        // 0x00A1B690
 };
 
 // FaceFX RTTI class inheriting OC3Ent::Face::FxObject (size 0x20, 4 vftable

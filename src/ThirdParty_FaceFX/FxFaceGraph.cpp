@@ -399,20 +399,21 @@ FxFaceGraph::~FxFaceGraph()
 
 // FUNCTION: 0x00A167E0 OC3Ent::Face::FxFaceGraph::`scalar deleting destructor'
 
-inline __declspec(noinline) bool FxFaceGraphNodeHash::Find(const char *text, FxFaceGraphNode *&out)
+inline __declspec(noinline) bool FxHashTable::Find(const char *text, FxFaceGraphNode *&out)
 {
+    FxFaceGraphNodeHash *self = static_cast<FxFaceGraphNodeHash *>(this);
     unsigned int hash = 0x1505;
     unsigned int length = strlen(text);
     for (unsigned int i = 0; i < length; ++i)
         hash = text[i] + hash * 33;
-    FxArray<FxFaceGraphNodeHashEntry> *bucket = &buckets[hash & 0x7ff];
+    FxArray<FxFaceGraphNodeHashEntry> *bucket = &self->buckets[hash & 0x7ff];
     FxFaceGraphNodeHashEntry *entry = bucket->data;
     FxFaceGraphNodeHashEntry *end = entry + bucket->count;
     for (; entry != end; ++entry)
     {
         if (::FUN_00A08DE0(entry->name, text))
         {
-            ++hits;
+            ++self->hits;
             out = entry->node;
             return true;
         }

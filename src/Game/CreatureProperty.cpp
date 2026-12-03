@@ -7,7 +7,6 @@
 #include "CreaturePropertyDerived.h"
 #include "ECBase/ECString.h"
 
-
 extern "C" wchar_t *__cdecl wcsncpy(wchar_t *, const wchar_t *, size_t);
 
 __forceinline void PushProperty(std::vector<CreatureProperty *> *list, CreatureProperty *obj, std::wstring *a2)
@@ -58,10 +57,7 @@ typedef char StdOffset0_maximumAsCleared[offsetof(StdLayoutClass0, maximumAsClea
 } // namespace
 
 // From src/Game/0x00795930_CreatureProperty_CreatureProperty.cpp
-// FUNCTION: 0x00795930
-CreatureProperty::~CreatureProperty()
-{
-}
+// FUNCTION: 0x00795930 CreatureProperty::~CreatureProperty
 
 // From src/Game/0x00795940_CreatureProperty_GetCurrent.cpp
 // FUNCTION: 0x00795940
@@ -170,8 +166,9 @@ float CreatureProperty::GetBase()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CreatureProperty::SetRegenerationParameter(int,int)
-{}
+void CreatureProperty::SetRegenerationParameter(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)
 float CreatureProperty::GetModifier()
@@ -181,24 +178,30 @@ float CreatureProperty::GetModifier()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CreatureProperty::AddCurrent(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CreatureProperty::AddModifier(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CreatureProperty::Regenerate(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CreatureProperty::SetCurrent(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CreatureProperty::SetMinimumCurrent(float)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CreatureProperty::SetModifier(float)
-{}
+{
+}

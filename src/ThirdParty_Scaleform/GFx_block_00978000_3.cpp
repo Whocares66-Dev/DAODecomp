@@ -4,14 +4,13 @@ typedef void(__thiscall *Method)(void *);
 typedef void *(__thiscall *Getter)(void *);
 
 #include "gfx/GMemory.h"
+#include "gfx/GTLTypes.h"
+#include "gfx/GFxGlyphParam.h"
+struct GFxGlyphNode;
 struct FUN_009D0C90
 {
     void Dispose();
     char data[0x14];
-};
-struct FUN_009D78F0
-{
-    void Dispose();
 };
 struct Ref
 {
@@ -36,7 +35,7 @@ struct Object
     char paddc[0x38];
     FUN_009D0C90 d114, d128;
     char pad13c[0x20];
-    FUN_009D78F0 d15c;
+    GTL::ghash<GFxGlyphParam, GFxGlyphNode *, GFxGlyphParam> d15c;
 };
 // Releases the object's embedded containers, allocations, and references.
 
@@ -151,7 +150,7 @@ class ScaleformOwner
 // FUNCTION: 0x0097A200
 void __fastcall FUN_0097A200(Object *p)
 {
-    p->d15c.Dispose();
+    p->d15c.clear();
     p->d128.Dispose();
     p->d114.Dispose();
     if (p->d8)

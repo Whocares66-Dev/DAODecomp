@@ -339,9 +339,10 @@ void FxCompiledFaceGraph::FUN_00A1B540(FxFaceGraphNode *node, FxArray<FxFaceGrap
 }
 
 // FUNCTION: 0x00A1B690
-void FxCompiledFaceGraphHash::FUN_00A1B690()
+void FxHashTable::Clear()
 {
-    FxCompiledHashBucket *current = buckets;
+    FxCompiledFaceGraphHash *self = static_cast<FxCompiledFaceGraphHash *>(this);
+    FxCompiledHashBucket *current = self->buckets;
     unsigned int *bucketCount = &current->count;
     int remaining = 0x800;
     do
@@ -363,10 +364,10 @@ void FxCompiledFaceGraphHash::FUN_00A1B690()
         FxFree(entries, capacity * sizeof(FxCompiledHashEntry));
         bucketCount += 3;
     } while (--remaining);
-    unk0 = 0;
-    unk4 = 0;
-    unk8 = 0;
-    unkC = 0;
+    self->unk0 = 0;
+    self->unk4 = 0;
+    self->unk8 = 0;
+    self->unkC = 0;
 }
 
 // FUNCTION: 0x00A1B720
@@ -404,7 +405,7 @@ FxArchive &FUN_00A1B870(FxArchive &archive, FxCompiledFaceGraphNode &node)
 // FUNCTION: 0x00A1B900
 inline FxCompiledFaceGraphHash::~FxCompiledFaceGraphHash()
 {
-    FUN_00A1B690();
+    Clear();
 }
 
 // FUNCTION: 0x00A1B970
@@ -443,7 +444,7 @@ FxArchive &operator<<(FxArchive &arc, FxCompiledFaceGraph &graph)
 FxCompiledFaceGraph::~FxCompiledFaceGraph()
 {
     DAT_00C1C080(this);
-    hash.FUN_00A1B690();
+    hash.Clear();
     FxCompiledFaceGraphNode *storage = static_cast<FxCompiledFaceGraphNode *volatile &>(nodes.data);
     static_cast<FxCompiledFaceGraphNode *volatile &>(nodes.data) = 0;
     unsigned capacity = static_cast<volatile unsigned &>(nodes.capacity);
@@ -496,7 +497,7 @@ static __forceinline FxString &NodeGetNameAsString(FxNamedObject *obj)
 void FxCompiledFaceGraph::FUN_00A1BE80(FxFaceGraph *graph)
 {
     PTR_NoOp_00C1C084(this, graph);
-    hash.FUN_00A1B690();
+    hash.Clear();
     {
         FxArray<FxCompiledFaceGraphNode> old;
         FxSwap(old.data, nodes.data);

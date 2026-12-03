@@ -8,9 +8,6 @@ class CreaturePropertyDepletable : public CreaturePropertyAttribute
     CreaturePropertyDepletable(void *, void *);
     CreaturePropertyDepletable(const CreaturePropertyDepletable &, void *);
     CreaturePropertyDepletable(void *, int);
-    virtual ~CreaturePropertyDepletable()
-    {
-    }
     virtual int vf00();
     virtual void *Clone(void *);
     virtual void SetBase(float);

@@ -8,8 +8,6 @@ namespace OC3Ent
 namespace Face
 {
 
-void DestroyStrings(FxString *first, FxString *last);
-
 void CopyConstructString(FxString *destination, const FxString &source);
 
 template <> __forceinline FxArray<FxString>::FxArray(unsigned int length) : FxArrayStorage<FxString>(length)
@@ -38,7 +36,7 @@ template <> __forceinline FxArrayBase<FxString>::FxArrayBase(unsigned n)
 
 template <> __forceinline FxArrayBase<FxString>::~FxArrayBase()
 {
-    DestroyStrings(data, data + length);
+    FxArray<FxString>::DestroyRange(data, data + length);
     FxFree(data, size * sizeof(FxString));
 }
 
@@ -167,7 +165,7 @@ template <> FxArchive &FxArray<FxString>::Serialize(FxArchive &archive)
 // FUNCTION: 0x00A13940
 template <> void FxArray<FxString>::Clear()
 {
-    DestroyStrings(data, data + count);
+    FxArray<FxString>::DestroyRange(data, data + count);
     FxFree(data, capacity * sizeof(FxString));
     data = 0;
     count = 0;

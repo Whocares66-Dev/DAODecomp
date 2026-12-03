@@ -4,6 +4,7 @@
 #include "Fesl/AchievementManagerListener.h"
 #include "Fesl/ListenerList.h"
 #include "Fesl/TxnPacket.h"
+#include "Fesl/NextChunkReader.h"
 #include <EASTL/allocator.h>
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/FeslUnknown_0043C330.h"
@@ -11,13 +12,6 @@
 struct FeslRecord
 {
     int data[38];
-};
-
-struct FeslChunkFlag
-{
-    int data[3];
-    FeslChunkFlag(Fesl::TxnPacket *owner);
-    bool FUN_00426520(FeslRecord *record);
 };
 
 struct Dest
@@ -88,7 +82,6 @@ struct Manager
     virtual ManagerResult *f15();
 };
 
-
 void *__stdcall FUN_0041CE80(unsigned size, int flags);
 FeslRecord *__fastcall FUN_004221B0(FeslRecord *record);
 int __fastcall FUN_00437650(int *self, int, int status);
@@ -107,10 +100,10 @@ void FeslValue::FUN_00439050(Fesl::TxnPacket *owner, int unused)
 {
     if (!owner->HasError())
     {
-        FeslChunkFlag flag(owner);
+        Fesl::NextChunkReader flag(owner);
         FeslRecord record;
         FUN_004221B0(&record);
-        if (flag.FUN_00426520(&record))
+        if (flag.FUN_00426520(reinterpret_cast<Fesl::FeslUnknown_004221B0 *>(&record)))
         {
             HistoryList *list = &history;
             void *allocator = &list->allocator;
@@ -127,7 +120,7 @@ void FeslValue::FUN_00439050(Fesl::TxnPacket *owner, int unused)
                 node->links.prev = list->head.prev;
                 list->head.prev->next = &node->links;
                 list->head.prev = &node->links;
-            } while (flag.FUN_00426520(&record));
+            } while (flag.FUN_00426520(reinterpret_cast<Fesl::FeslUnknown_004221B0 *>(&record)));
         }
 
         ManagerResult *result = reinterpret_cast<Manager *>(DAT_00C1D9E4)->f15();

@@ -1894,17 +1894,16 @@ void GUI::ScaleformManager::SendKeysAndText()
         movie->GetMovieView()->HandleEvent(event);
     }
 
-    ECBase::ECDynArray<ECInput::Event> keys(GetKeyboard()->GetWindowKeyEvents());
+    ECBase::ECDynArray<ECInput::WindowKeyEvent> keys(GetKeyboard()->GetWindowKeyEvents());
     for (unsigned i = 0; i < keys.size(); ++i)
     {
-        GFxKey::Code code = static_cast<GFxKey::Code>(MapKeyCode(keys[i].key.word));
+        GFxKey::Code code = static_cast<GFxKey::Code>(MapKeyCode(keys[i].keyCode));
         if (code != GFxKey::VoidSymbol)
         {
-            GFxKeyEvent event(keys[i].key.state == 0x20000 ? GFxEvent::KeyDown : GFxEvent::KeyUp, code);
-            // PlatformWin32::QueueKeyEvent stores its modifier mask in the timestamp word.
-            event.SpecialKeysState.SetShiftPressed((keys[i].timestamp >> 20) & 1);
-            event.SpecialKeysState.SetCtrlPressed((keys[i].timestamp >> 21) & 1);
-            event.SpecialKeysState.SetAltPressed((keys[i].timestamp >> 22) & 1);
+            GFxKeyEvent event(keys[i].state == 0x20000 ? GFxEvent::KeyDown : GFxEvent::KeyUp, code);
+            event.SpecialKeysState.SetShiftPressed((keys[i].modifiers >> 20) & 1);
+            event.SpecialKeysState.SetCtrlPressed((keys[i].modifiers >> 21) & 1);
+            event.SpecialKeysState.SetAltPressed((keys[i].modifiers >> 22) & 1);
             event.SpecialKeysState.SetCapsToggled(false);
             event.SpecialKeysState.SetNumToggled(false);
             event.SpecialKeysState.SetScrollToggled(false);

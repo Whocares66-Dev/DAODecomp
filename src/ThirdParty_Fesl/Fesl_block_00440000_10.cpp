@@ -1,22 +1,12 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR
 #include "ServiceHubImpl.h"
 #include "Fesl/TxnPacket.h"
+#include "Fesl/NextChunkReader.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include <string.h>
 #include <stddef.h>
 #include <Fesl/Allocator.h>
 #include <EASTL/string.h>
-
-class Fesl::TxnPacket;
-class FeslChunkFlag
-{
-  public:
-    Fesl::TxnPacket *owner;
-    int index;
-    bool flag;
-    FeslChunkFlag(Fesl::TxnPacket *);
-    bool FUN_00422120(void *);
-};
 
 struct FeslAllocName
 {
@@ -262,7 +252,7 @@ void FeslContext::FUN_00441B90(Fesl::TxnPacket *input, int unused)
 {
     if (!input->HasError())
     {
-        FeslChunkFlag iter((Fesl::TxnPacket *)input);
+        Fesl::NextChunkReader iter(input);
         struct
         {
             char pad[2];
@@ -273,7 +263,7 @@ void FeslContext::FUN_00441B90(Fesl::TxnPacket *input, int unused)
         char attribute[32];
         char value[32];
         int count;
-        while (iter.FUN_00422120(&info))
+        while (iter.FUN_00422120(reinterpret_cast<Fesl::AchievementGroupDefinition *>(&info)))
         {
             Range key;
             initRange(key, info.name, tmps.a, true);

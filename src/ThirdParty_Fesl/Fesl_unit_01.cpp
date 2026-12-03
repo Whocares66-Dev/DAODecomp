@@ -51,6 +51,7 @@ void FeslObject::FUN_0041E3B0(int value, void *arg)
 
 #include <string.h>
 #include "Fesl/FeslUnknown_0043C3A0.h"
+#include "Fesl/TxnPacket.h"
 struct TagFieldOwner
 {
     char pad[0x20];
@@ -136,15 +137,6 @@ void FeslContext::FUN_0042A010(unsigned now)
     unk1C = earliest;
 }
 
-struct FeslU01Type
-{
-    int data[16];
-    FeslU01Type();
-};
-struct FeslU01Class
-{
-    void Init();
-};
 struct FeslU01State
 {
     virtual void f0();
@@ -209,13 +201,11 @@ FeslU01State *FUN_0041E260();
 // FUNCTION: 0x004377D0
 void __stdcall FUN_004377D0(int a, int b, int c)
 {
-    int buffer[16];
     if (FUN_0041E260() && (FUN_0041E260()->f2() == 5 || FUN_0041E260()->f2() == 4))
     {
-        ((FeslU01Type *)buffer)->FeslU01Type::FeslU01Type();
-        reinterpret_cast<Manager *>(DAT_00C1D9E4)->f24()->f13(buffer, a, b, c);
-        reinterpret_cast<Manager *>(DAT_00C1D9E4)->f24()->f0()->f3(buffer);
-        ((FeslU01Class *)buffer)->Init();
+        Fesl::TxnPacket buffer;
+        reinterpret_cast<Manager *>(DAT_00C1D9E4)->f24()->f13(&buffer, a, b, c);
+        reinterpret_cast<Manager *>(DAT_00C1D9E4)->f24()->f0()->f3(&buffer);
     }
 }
 
@@ -365,4 +355,3 @@ FeslU01Node *FeslTree::FUN_00442EE0(FeslU01Node *src, FeslU01Node *parent)
     }
     return root;
 }
-
