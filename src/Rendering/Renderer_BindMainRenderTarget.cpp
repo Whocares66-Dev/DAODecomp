@@ -104,13 +104,9 @@ void __cdecl ClearAuxRenderTargets(void);
 
 void QueueFBEffectRequest(int owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 
-} // namespace Renderer
-
-namespace Renderer
-{
 void AddClearedResource(void *effect);
 
-}
+} // namespace Renderer
 
 // From src/Rendering/0x00458190_Renderer_LoadFBEffectFileByName.cpp
 #pragma inline_depth(0)
