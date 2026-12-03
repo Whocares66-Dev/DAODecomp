@@ -7,6 +7,14 @@
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include "Fesl/DebugImpl.h"
+#include "Fesl/TagFieldReader.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/RankingService.h"
+#include "Fesl/TheaterService.h"
+#include "DirtySDK/SocketLookup.h"
+extern Fesl::Debug *DAT_00C1D9E8;
 
 extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
@@ -31,7 +39,7 @@ HostResolverImpl::HostResolverImpl(ServiceHubImpl *owner)
 
 // FUNCTION: 0x00427F60
 int HostResolverImpl::FUN_00427F60(const char *name, int unused, const char *suffix, int port,
-                                       const Callbacks &callbacks)
+                                   const Callbacks &callbacks)
 {
     int storage[33];
     char *host = reinterpret_cast<char *>(storage);
@@ -136,6 +144,36 @@ __forceinline HostResolverImpl::~HostResolverImpl()
 }
 
 } // namespace Fesl
+
+// Finishes completed hostname lookups: reports each result and frees the slot.
+// FUNCTION: 0x00428290
+void Fesl::HostResolverImpl::Idle(int)
+{
+    for (int i = 0; i < 4; ++i)
+    {
+        Entry &entry = entries[i];
+        if ((entry.callbacks.callback || entry.callbacks.payload.fallback) && entry.lookup &&
+            entry.lookup->done(entry.lookup))
+        {
+            --count;
+            if (count < 1)
+                hub->RemoveListener(this);
+            unsigned address = entry.lookup->address;
+            int port = entry.port;
+            if (entry.callbacks.callback)
+                entry.callbacks.callback(&entry.callbacks, port, address);
+            else if (entry.callbacks.payload.fallback)
+                entry.callbacks.payload.fallback(port, address);
+            Fesl::Debug *logger = DAT_00C1D9E8;
+            logger->Printf(0x100, "name: %s,port: %d,address: %d\n", entry.lookup->name, entry.port,
+                           entry.lookup->address);
+            entry.lookup->release(entry.lookup);
+            entry.callbacks.Clear();
+            entry.port = 0;
+            entry.lookup = 0;
+        }
+    }
+}
 
 // Creates the hostname lookup manager for the service hub.
 // FUNCTION: 0x00428400

@@ -3,9 +3,8 @@
 #include "Fesl/AchievementService.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/FeslUnknown_0041CC30.h"
-#include "Fesl/FeslUnknown_00431180.h"
+#include "Fesl/TxnService.h"
 #include <new>
-
 
 Fesl::FeslUnknown_0041CC30 *FUN_004405D0(ServiceHubImpl *hub);
 
@@ -19,7 +18,7 @@ void AchievementManagerRegistration::Shutdown()
     if (manager)
         delete manager;
     manager = 0;
-    FeslUnknown_00431180 *&service = reinterpret_cast<FeslUnknown_00431180 *&>(DAT_00C1D9E4->services[1]);
+    TxnService *&service = reinterpret_cast<TxnService *&>(DAT_00C1D9E4->services[1]);
     if (service)
         delete service;
     service = 0;
@@ -33,7 +32,7 @@ const char *AchievementManagerRegistration::Name()
 
 } // namespace Fesl
 
-__forceinline Fesl::AchievementService::AchievementService(ServiceHubImpl *hub) : FeslUnknown_00421660(hub)
+__forceinline Fesl::AchievementService::AchievementService(ServiceHubImpl *hub) : HubService(hub)
 {
     FUN_00421E40();
 }

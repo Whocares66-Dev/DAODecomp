@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include <EASTL/fixed_vector.h>
 #include "ErrorQueue.h"
-#include "Fesl/FeslUnknown_0041CE70.h"
+#include "Fesl/ContainerAllocator.h"
 #include "Fesl/FeslUnknown_0041D440.h"
 #include "Fesl/TransactionTransport.h"
 #include "Fesl/FeslUnknown_00420960.h"
@@ -18,7 +18,7 @@ namespace Fesl
 {
 // The callback uses the two-word VC8 multiple-inheritance representation.
 class __multiple_inheritance AchievementManagerImpl;
-class FeslUnknown_004235B0;
+class ConnectionStateNotifier;
 struct PendingTransaction;
 } // namespace Fesl
 
@@ -35,15 +35,15 @@ class TransactorImpl : public Fesl::Transactor,
                               unsigned timeout); // 0x00430430
     virtual void FUN_004305B0(Fesl::TxnPacket *request, const Fesl::MemberCallback &callback, void *context,
                               unsigned timeout);                                            // 0x004305B0
-    virtual int FUN_00430720(Fesl::TxnPacket *request);                          // 0x00430720
+    virtual int FUN_00430720(Fesl::TxnPacket *request);                                     // 0x00430720
     virtual void FUN_00424EC0(int a, int b, int c, int d);                                  // 0x00424EC0
-    virtual int FUN_00430A30(Fesl::TxnPacket *request);                          // 0x00430A30
+    virtual int FUN_00430A30(Fesl::TxnPacket *request);                                     // 0x00430A30
     virtual void FUN_00424FC0(Fesl::FeslUnknown_00420780 *key, const int *data, int value); // 0x00424FC0
     virtual void FUN_00424F80(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),
                               void *context); // 0x00424F80
     virtual void FUN_0042E340(int value);     // 0x0042E340
-    virtual void Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallback *callback,
-                          const void *payload, unsigned size, int timeout); // 0x00430840
+    virtual void Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallback *callback, const void *payload,
+                          unsigned size, int timeout); // 0x00430840
 
     virtual void OnConnected();                           // 0x00420820 (+4 base)
     virtual void OnClosed();                              // 0x00420850 (+4 base)
@@ -53,12 +53,12 @@ class TransactorImpl : public Fesl::Transactor,
     virtual void Idle(int now); // 0x0042F4C0 (+8 base)
 
     typedef void (Fesl::AchievementManagerImpl::*DefinitionCallback)(Fesl::TxnPacket *, int);
-    void FUN_00433700(Fesl::TxnPacket *request, Fesl::AchievementManagerImpl *receiver,
-                      DefinitionCallback method, int flags, int timeout); // 0x00433700
+    void FUN_00433700(Fesl::TxnPacket *request, Fesl::AchievementManagerImpl *receiver, DefinitionCallback method,
+                      int flags, int timeout); // 0x00433700
     // The same 0x00433700 body serves every receiver type (identical instantiations).
     template <class Receiver>
-    void FUN_00433700(Fesl::TxnPacket *request, Receiver *receiver,
-                      void (Receiver::*method)(Fesl::TxnPacket *, int), int flags,
+    void FUN_00433700(Fesl::TxnPacket *request, Receiver *receiver, void (Receiver::*method)(Fesl::TxnPacket *, int),
+                      int flags,
                       int timeout); // 0x00433700
     // Queues an error status for a receiver's response method; one body serves every receiver type.
     template <class Receiver>
@@ -84,21 +84,21 @@ class TransactorImpl : public Fesl::Transactor,
         int context;                    // +0x28
     };
 
-    Slot *FUN_00420960();                                                       // 0x00420960
-    Slot *FUN_004209A0(Fesl::FeslUnknown_00420780 *key);                        // 0x004209A0
-    Slot *FUN_00424A80(const char *name);                                       // 0x00424A80
-    bool FUN_00424B90(Fesl::TxnPacket *fields);                      // 0x00424B90
+    Slot *FUN_00420960();                                                     // 0x00420960
+    Slot *FUN_004209A0(Fesl::FeslUnknown_00420780 *key);                      // 0x004209A0
+    Slot *FUN_00424A80(const char *name);                                     // 0x00424A80
+    bool FUN_00424B90(Fesl::TxnPacket *fields);                               // 0x00424B90
     Fesl::PendingTransaction *FUN_00425020(int id);                           // 0x00425020
     void FUN_00425060(Fesl::PendingTransaction *transaction);                 // 0x00425060
     void FUN_00429F00(Fesl::PendingTransaction *transaction, int status);     // 0x00429F00
-    int FUN_00424F10(const Fesl::TxnPacket &other);                  // 0x00424F10
-    void FUN_004250D0();                                                        // 0x004250D0
-    int FUN_00429C00(Fesl::TxnPacket *input);                        // 0x00429C00
-    void FUN_0042A010(unsigned now);                                            // 0x0042A010
+    int FUN_00424F10(const Fesl::TxnPacket &other);                           // 0x00424F10
+    void FUN_004250D0();                                                      // 0x004250D0
+    int FUN_00429C00(Fesl::TxnPacket *input);                                 // 0x00429C00
+    void FUN_0042A010(unsigned now);                                          // 0x0042A010
     void FUN_004209F0(Fesl::PendingTransaction *transaction, unsigned delay); // 0x004209F0
     Fesl::PendingTransaction *FUN_0042FC80(); // 0x0042FC80: a free transaction with a new id
     bool FUN_00424CE0(Fesl::TxnPacket *packet, Fesl::PendingTransaction *transaction); // 0x00424CE0
-    int FUN_0042FB90(Fesl::TxnPacket *request, const char *direction); // 0x0042FB90: send failed
+    int FUN_0042FB90(Fesl::TxnPacket *request, const char *direction);                 // 0x0042FB90: send failed
     // 0x004303C0: an unsolicited reply for id (or the active transaction, or a new one).
     bool FUN_004303C0(Fesl::TxnPacket *packet, int id);
 
@@ -119,17 +119,17 @@ class TransactorImpl : public Fesl::Transactor,
     int dispatchDepth;                                // +0x18 (0x00424B90)
     unsigned deadline;                                // +0x1C
     unsigned submittedTransactionCount;               // +0x20
-    Fesl::AriesConnection *transport;            // +0x24
+    Fesl::AriesConnection *transport;                 // +0x24
     Fesl::TransactionTransport *transactionTransport; // +0x28
     // The pending transactions: 128 records inline, overflowing to the FESL allocator. Its destructor (0x0042ED10),
     // DoDestroyValues (0x0042E7F0) and DoInsertValue (0x0042EE30) are out of line.
-    typedef eastl::fixed_vector<Fesl::PendingTransaction, 128, true, Fesl::FeslUnknown_0041CE70> Transactions;
-    Transactions transactions;           // +0x2C
-    Slot slots[32];                      // +0x2E40
-    Fesl::FeslUnknown_004235B0 *unk33C0; // +0x33C0, created by 0x00423620
-    Fesl::IntrusiveList list;            // +0x33C4
-    ServiceHubImpl *owner;               // +0x33D0
-    ErrorQueue errors;                   // +0x33D4
+    typedef eastl::fixed_vector<Fesl::PendingTransaction, 128, true, Fesl::ContainerAllocator> Transactions;
+    Transactions transactions;              // +0x2C
+    Slot slots[32];                         // +0x2E40
+    Fesl::ConnectionStateNotifier *unk33C0; // +0x33C0, created by 0x00423620
+    Fesl::IntrusiveList list;               // +0x33C4
+    ServiceHubImpl *owner;                  // +0x33D0
+    ErrorQueue errors;                      // +0x33D4
 };
 
 typedef char TransactorImpl_off_deadline[offsetof(TransactorImpl, deadline) == 0x1C ? 1 : -1];

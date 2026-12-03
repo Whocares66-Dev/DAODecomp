@@ -6,11 +6,11 @@
 #include "Fesl/TxnPacket.h"
 #include "Fesl/AccountService.h"
 #include "Fesl/ConnectionStateMachine.h"
-#include "Fesl/FeslUnknown_00431E30.h"
-#include "Fesl/FeslUnknown_004337B0.h"
+#include "Fesl/ConnectionState8.h"
+#include "Fesl/ConnectionState12.h"
 #include "Fesl/FeslUnknown_00436AA0.h"
 #include "Fesl/FeslUnknown_004371B0.h"
-#include "Fesl/FeslUnknown_00437540.h"
+#include "Fesl/AchievementDefinition.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 
@@ -57,7 +57,7 @@ extern char DAT_00C1DA15[];
 // From src/ThirdParty_Fesl/0x00435480_FUN_00435480.cpp
 // Builds and schedules a request, or reports a missing argument.
 // FUNCTION: 0x00435480
-void FeslUnknown_00431E30::vf3C(int value)
+void ConnectionState8::vf3C(int value)
 {
     if (value)
     {
@@ -68,7 +68,7 @@ void FeslUnknown_00431E30::vf3C(int value)
         else
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
                 ->vf90(&request, data.text04, data.text84, 0, reinterpret_cast<const char *>(value), 0);
-        void (FeslUnknown_00431E30::*method)(TxnPacket *, int) = &FeslUnknown_00431E30::FUN_00434480;
+        void (ConnectionState8::*method)(TxnPacket *, int) = &ConnectionState8::FUN_00434480;
         int zero = 0;
         AccountService *account =
             static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
@@ -77,26 +77,6 @@ void FeslUnknown_00431E30::vf3C(int value)
     else
     {
         NotifyAuthFailed(static_cast<ConnectionStateMachine *>(dispatcher), 0x15);
-    }
-}
-
-// From src/ThirdParty_Fesl/0x004358F0_FUN_004358F0.cpp
-// Initializes request fields, dispatches the request, and saves its handle.
-// FUNCTION: 0x004358F0
-void FeslUnknown_004337B0::vf48(int value)
-{
-    if (valueTransaction == 0)
-    {
-        int buffer[64];
-        TxnPacket request((unsigned char *)buffer, 0x100);
-        static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
-            ->vf58(&request, reinterpret_cast<char *>(value));
-        void (FeslUnknown_004337B0::*method)(TxnPacket *, int) = &FeslUnknown_004337B0::FUN_00434A70;
-        int zero = 0;
-        AccountService *account =
-            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
-        reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&request, this, method, zero, 10000);
-        valueTransaction = request.GetUnk24();
     }
 }
 
@@ -158,7 +138,7 @@ void FeslUnknown_00436AA0::FUN_00436AA0(unsigned short value)
 
 // From src/ThirdParty_Fesl/0x00437540_FUN_00437540.cpp
 // FUNCTION: 0x00437540
-void FeslUnknown_00437540::FUN_00437540(const char *source)
+void AchievementDefinition::FUN_00437540(const char *source)
 {
     if (source == 0)
     {

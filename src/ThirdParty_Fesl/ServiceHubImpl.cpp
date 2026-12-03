@@ -10,6 +10,13 @@
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
+#include "TransactorImpl.h"
+#include "Fesl/PendingTransaction.h"
+#include "Fesl/AriesConnection.h"
+#include "Fesl/HostResolverImpl.h"
+#include "Fesl/TxnService.h"
+#include "Fesl/UserManagerImpl.h"
+#include "Fesl/CoreServicesRegistration.h"
 
 extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 extern Fesl::TitleParametersImpl *DAT_00C1DA08;
@@ -19,6 +26,44 @@ extern Fesl::Debug *DAT_00C1D9E8;
 ServiceHubImpl *FUN_0041E250()
 {
     return DAT_00C1D9E4;
+}
+
+// FUNCTION: 0x0041E2D0
+void ServiceHubImpl::FUN_0041E2D0(Fesl::FeslUnknown_0041D440 *listener)
+{
+    AddListener(listener);
+}
+
+// From src/ThirdParty_Fesl/0x0041E300_FUN_0041E300.cpp
+// Clears the slot holding listener, if any.
+// FUNCTION: 0x0041E300
+void ServiceHubImpl::RemoveListener(Fesl::FeslUnknown_0041D440 *listener)
+{
+    for (int i = 0; i < 16; ++i)
+    {
+        if (listeners[i] == listener)
+        {
+            listeners[i] = 0;
+            return;
+        }
+    }
+}
+
+// From src/ThirdParty_Fesl/0x0041E330_FUN_0041E330.cpp
+// Removes the transactor's idle listener and releases the transactor, the transport and the lookup manager.
+// FUNCTION: 0x0041E330
+void ServiceHubImpl::FUN_0041E330()
+{
+    if (unkDC)
+    {
+        RemoveListener(unkE0);
+        delete unkE0;
+        unkE0 = 0;
+        delete unkDC;
+        unkDC = 0;
+        delete unk04;
+        unk04 = 0;
+    }
 }
 
 // FUNCTION: 0x004252C0
@@ -61,6 +106,22 @@ void *__stdcall FUN_004252C0(const ServiceHubImpl *hub, const Fesl::TxnPacket *f
     default:
         return 0;
     }
+}
+
+// Runs each deferred call that has a callback, then empties the list.
+// FUNCTION: 0x00428900
+void ServiceHubImpl::FUN_00428900()
+{
+    DeferredCall *end = unk104.end();
+    for (DeferredCall *p = unk104.begin(); p != end; ++p)
+    {
+        if (p->callback)
+        {
+            p->data = p->payload;
+            p->callback(p);
+        }
+    }
+    unk104.clear();
 }
 
 // FUNCTION: 0x0042F920

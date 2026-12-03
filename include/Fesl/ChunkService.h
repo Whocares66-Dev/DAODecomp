@@ -1,5 +1,5 @@
 #pragma once
-#include "Fesl/FeslUnknown_00421660.h"
+#include "Fesl/HubService.h"
 
 class ServiceHubImpl;
 
@@ -10,12 +10,12 @@ class TxnPacket;
 
 // The chunk service has primary table 0x00AE39E4 and secondary table
 // 0x00AE39D4. Its constructor registers GetNextChunk and ExpireAllChunks.
-class ChunkService : public FeslUnknown_00431180, public FeslUnknown_00421660
+class ChunkService : public TxnService, public HubService
 {
   public:
     explicit ChunkService(::ServiceHubImpl *hub) throw(); // 0x00426DE0
-    virtual int vf00();                                               // Folded service selector.
-    virtual LegacyCommand *vf04(TxnPacket *fields);        // 0x00426E50
+    virtual int vf00();                                   // Folded service selector.
+    virtual LegacyCommand *vf04(TxnPacket *fields);       // 0x00426E50
     virtual __forceinline ~ChunkService()
     {
     }

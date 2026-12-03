@@ -7,7 +7,7 @@
 #include "Fesl/NextChunkReader.h"
 #include "Fesl/MemCheckRequest.h"
 #include "Fesl/GameRecord.h"
-#include "Fesl/FeslUnknown_004235B0.h"
+#include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/FeslUnknown_00426370.h"
 #include "DirtySDK/TagField.h"
 
@@ -24,12 +24,12 @@ static __forceinline void FieldString(unsigned char *field, char *out, int size)
 }
 
 #include <EASTL/fixed_vector.h>
-#include "Fesl/FeslUnknown_0041CE70.h"
+#include "Fesl/ContainerAllocator.h"
 #include "Fesl/TagFieldReader.h"
 #include "Fesl/AchievementGroupDefinition.h"
 
 typedef eastl::VectorBase<
-    int, eastl::fixed_vector_allocator<sizeof(int), 32, sizeof(int), 0, true, Fesl::FeslUnknown_0041CE70> >
+    int, eastl::fixed_vector_allocator<sizeof(int), 32, sizeof(int), 0, true, Fesl::ContainerAllocator> >
     FeslIntVectorBase;
 
 #include "Fesl/FeslUnknown_004221B0.h"

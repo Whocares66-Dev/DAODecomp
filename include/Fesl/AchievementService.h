@@ -1,6 +1,6 @@
 #pragma once
 #include "Fesl/FeslDateTime.h"
-#include "Fesl/FeslUnknown_00421660.h"
+#include "Fesl/HubService.h"
 
 class ServiceHubImpl;
 
@@ -12,7 +12,7 @@ class TxnPacket;
 
 // 0x00426140 allocates 0xC bytes and installs the primary vftable at
 // 0x00AE37CC and the secondary vftable at 0x00AE37BC.
-class AchievementService : public FeslUnknown_00431180, public FeslUnknown_00421660
+class AchievementService : public TxnService, public HubService
 {
   public:
     struct Owner
@@ -43,7 +43,7 @@ class AchievementService : public FeslUnknown_00431180, public FeslUnknown_00421
     };
 
     explicit AchievementService(::ServiceHubImpl *hub);
-    virtual int vf00();                                        // 0x00428460 (folded)
+    virtual int vf00();                             // 0x00428460 (folded)
     virtual LegacyCommand *vf04(TxnPacket *fields); // 0x00425EE0
     virtual __forceinline ~AchievementService()
     {
@@ -65,7 +65,7 @@ class AchievementService : public FeslUnknown_00431180, public FeslUnknown_00421
     virtual void FUN_0042BDF0(TxnPacket *, const Owner *, const char **, unsigned,
                               const Source *); // 0x0042BDF0
     virtual void FUN_0042BE40(TxnPacket *, const Owner *, const char **, unsigned,
-                              const Source *);                                                 // 0x0042BE40
+                              const Source *);                                      // 0x0042BE40
     virtual void FUN_0042BE90(TxnPacket *, const Owner *, const char **, unsigned); // 0x0042BE90
     virtual void FUN_0042BF20(TxnPacket *, const Owner *, const char **, unsigned); // 0x0042BF20
     virtual void FUN_0042BFB0(TxnPacket *, const Owner *, const char **, unsigned); // 0x0042BFB0
@@ -73,10 +73,10 @@ class AchievementService : public FeslUnknown_00431180, public FeslUnknown_00421
   private:
     void FUN_00421E40(); // 0x00421E40
     void FUN_00425F90(TxnPacket *, const char **, unsigned,
-                      const char *);                                                                // 0x00425F90
+                      const char *);                                                     // 0x00425F90
     void FUN_0042B980(TxnPacket *, const Owner *, unsigned, const char *, const char *); // 0x0042B980
     void FUN_0042BA50(TxnPacket *, DateRange *, const char *,
-                      const char *);                                                                   // 0x0042BA50
+                      const char *);                                                        // 0x0042BA50
     void FUN_0042BAC0(TxnPacket *, const Owner *, const char **, unsigned, const Source *); // 0x0042BAC0
 };
 

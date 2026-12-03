@@ -174,31 +174,14 @@ class CallbackTarget
     void Forward(void *value);
 };
 
-class FeslObject
-{
-  public:
-    void SetNumber(unsigned, unsigned);
-    void SetString(const char *, const char *);
-};
 class FeslContext;
 void FUN_004277E0(FeslContext *, const char *, unsigned);
-struct FeslTelemetryEntry
-{
-    unsigned ut, pt;
-    const char *k;
-    float v;
-    const char *t;
-};
 // Serializes a list of entries with indexed keys.
 
 extern char *DAT_00BF1940;
 void __fastcall FUN_00427C70(void *, void *, Fesl::TxnPacket *, const char *, unsigned, unsigned, int, int);
 // Builds a game message and forwards its attributes.
 
-struct FeslOwnerId
-{
-    unsigned lo, hi, type;
-};
 extern char *DAT_00BF197C;
 extern void __cdecl FUN_0042C2E0(Fesl::TxnPacket *, const char *, int, int);
 // Builds a message with session and owner information and sends it.
@@ -209,18 +192,8 @@ extern char *DAT_00BF19B8;
 // includeStats.
 
 extern char *DAT_00BF1AB4;
-struct TxnObject
-{
-    void FUN_0042CF20(void *, int, unsigned, int, int, int);
-    void FUN_0042CFC0(void *, int, unsigned, int, int, int);
-};
 // Initializes a transaction and forwards it with five parameters.
 
-struct Thing2
-{
-    void FUN_0042CF20(Fesl::TxnPacket *, void *, int, unsigned, int, int);
-    void FUN_0042D1D0(Fesl::TxnPacket *, void *, int, unsigned, int, int);
-};
 extern char *DAT_00BF1AC0;
 // Initializes a transaction and forwards it with the supplied arguments.
 
@@ -291,114 +264,6 @@ void __cdecl FUN_0042C2C0(void *value, void *userData)
     ((CallbackTarget *)userData)->Forward(value);
 }
 
-// From src/ThirdParty_Fesl/0x0042C2E0_FUN_0042C2E0.cpp
-// FUNCTION: 0x0042C2E0
-void FUN_0042C2E0(FeslObject *object, const char *prefix, FeslTelemetryEntry *entries, unsigned count)
-{
-    struct Buffer
-    {
-        int words[16];
-    } keybuf, valuebuf;
-    char *key = (char *)&keybuf;
-    char *value = (char *)&valuebuf;
-    sprintf(key, "%ss.[]", prefix);
-    object->SetNumber((unsigned)key, count);
-    for (unsigned i = 0; i < count; ++i)
-    {
-        sprintf(key, "%ss.%d.ut", prefix, i);
-        object->SetNumber((unsigned)key, entries[i].ut);
-        sprintf(key, "%ss.%d.k", prefix, i);
-        object->SetString(key, entries[i].k);
-        sprintf(key, "%ss.%d.v", prefix, i);
-        sprintf(value, "%.4f", (double)entries[i].v);
-        object->SetString(key, value);
-        sprintf(key, "%ss.%d.t", prefix, i);
-        object->SetString(key, entries[i].t);
-        sprintf(key, "%ss.%d.pt", prefix, i);
-        FUN_004277E0((FeslContext *)object, key, entries[i].pt);
-    }
-}
-
-// From src/ThirdParty_Fesl/0x0042C4A0_FUN_0042C4A0.cpp
-// FUNCTION: 0x0042C4A0
-void __fastcall FUN_0042C4A0(void *self, void *, Fesl::TxnPacket *buf, char *session, char *game,
-                             unsigned *attributes)
-{
-    char *txn = DAT_00BF1940;
-    buf->Clear();
-    buf->SetMessageType(0x6773756d);
-    buf->SetString("TXN", txn);
-    buf->SetString("sessionId", session);
-    buf->SetNumber("ranked", game[0] != 0);
-    buf->SetNumber("clan", game[1] != 0);
-    buf->SetNumber("rounds", 1);
-    buf->SetNumber("secondsPerRound", *(int *)(game + 4));
-    buf->SetNumber("gameDuration", *(int *)(game + 8));
-    buf->SetString("venueId", game + 12);
-    buf->SetString("gameMode", game + 0x4c);
-    unsigned first = *(volatile unsigned *)attributes;
-    unsigned second = *(volatile unsigned *)(attributes + 1);
-    FUN_00427C70(self, (void *)second, buf, "attributes", second, first, 0, 0);
-}
-
-// From src/ThirdParty_Fesl/0x0042C910_FUN_0042C910.cpp
-// FUNCTION: 0x0042C910
-void __stdcall FUN_0042C910(Fesl::TxnPacket *msg, char *session, FeslOwnerId *owner, int a, int b)
-{
-    struct
-    {
-        int data[8];
-    } buffer;
-    char *txn = DAT_00BF197C;
-    msg->Clear();
-    msg->SetMessageType(0x6773756d);
-    msg->SetString("TXN", txn);
-    msg->SetString("sessionId", session);
-    msg->SetNumber("ownerType", owner->type);
-    sprintf((char *)&buffer, "%I64d", *(__int64 *)&owner->lo);
-    msg->SetString("ownerId", (char *)&buffer);
-    FUN_0042C2E0(msg, "", a, b);
-}
-
-// From src/ThirdParty_Fesl/0x0042CCB0_FUN_0042CCB0.cpp
-// FUNCTION: 0x0042CCB0
-void __stdcall FUN_0042CCB0(Fesl::TxnPacket *msg, const char *gameId, __int64 userId, bool includeStats)
-{
-    int b[8];
-    char *buf = (char *)b;
-    char *txn = DAT_00BF19B8;
-    msg->Clear();
-    msg->SetMessageType(0x6773756d);
-    msg->SetString("TXN", txn);
-    msg->SetString("gameId", gameId);
-    sprintf(buf, "%I64d", userId);
-    msg->SetString("userId", buf);
-    msg->SetNumber("includeStats", includeStats ? 1 : 0);
-}
-
-// From src/ThirdParty_Fesl/0x0042CFC0_FUN_0042CFC0.cpp
-// FUNCTION: 0x0042CFC0
-void TxnObject::FUN_0042CFC0(void *a, int b, unsigned c, int d, int e, int f)
-{
-    char *value = DAT_00BF1AB4;
-    Fesl::TxnPacket *txn = (Fesl::TxnPacket *)a;
-    txn->Clear();
-    txn->SetMessageType(0x72616e6b);
-    txn->SetString("TXN", value);
-    FUN_0042CF20(a, b, c, d, e, f);
-}
-
-// From src/ThirdParty_Fesl/0x0042D1D0_FUN_0042D1D0.cpp
-// FUNCTION: 0x0042D1D0
-void Thing2::FUN_0042D1D0(Fesl::TxnPacket *txn, void *arg2, int arg3, unsigned arg4, int arg5, int arg6)
-{
-    char *value = DAT_00BF1AC0;
-    txn->Clear();
-    txn->SetMessageType(0x72616e6b);
-    txn->SetString("TXN", value);
-    FUN_0042CF20(txn, arg2, arg3, arg4, arg5, arg6);
-}
-
 // From src/ThirdParty_Fesl/0x0042D310_ServiceHubImpl_Idle.cpp
 // FUNCTION: 0x0042D310
 void ServiceHubImpl::Idle()
@@ -421,22 +286,3 @@ void ServiceHubImpl::Idle()
     clock.Leave();
 }
 
-// From src/ThirdParty_Fesl/0x0042DD20_FUN_0042DD20.cpp
-// FUNCTION: 0x0042DD20
-void Fesl::TheaterService::FUN_0042DD20(TxnPacket *fields, const char *user, unsigned port,
-                                              unsigned intPort, int type, void *attrs, __int64 *groups, unsigned count,
-                                              int playerType, __int64 groupId)
-{
-    FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
-    fields->SetString("USER", user);
-    fields->SetString("R-USER", user);
-    switch (type)
-    {
-    case 0:
-        fields->SetString("TYPE", "G");
-        break;
-    case 1:
-        fields->SetString("TYPE", "P");
-        break;
-    }
-}
