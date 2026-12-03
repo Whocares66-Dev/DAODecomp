@@ -230,6 +230,7 @@ class GFxMovieDataDef : public GFxTimelineDef
         friend class GFxLoadProcess;
         friend class GFxMovieDefImpl;
         friend class GFxMovieBindProcess;
+        friend class GFxMovieRoot;
 
         GFxString FileURL;
 
