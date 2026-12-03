@@ -128,11 +128,11 @@ Token Lexer::FUN_009A8DB0()
         ++current.length;
         current.type = 1;
     }
-    else if (isdigit(ReadCharacter(p)))
+    else if (iswdigit(ReadCharacter(p)))
     {
         ++unk20;
         ++p;
-        while (p != end && (isdigit(ReadCharacter(p)) || *p == '.'))
+        while (p != end && (iswdigit(ReadCharacter(p)) || *p == '.'))
         {
             ++current.length;
             ++unk20;
@@ -144,7 +144,7 @@ Token Lexer::FUN_009A8DB0()
             ++current.length;
             unk20 += 2;
             p += 2;
-            while (p != end && isdigit(ReadCharacter(p)))
+            while (p != end && iswdigit(ReadCharacter(p)))
             {
                 ++current.length;
                 ++unk20;

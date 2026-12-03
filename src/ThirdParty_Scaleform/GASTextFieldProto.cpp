@@ -532,7 +532,7 @@ GFxTextHighlightInfo GASTextFieldProto::ParseStyle(const GASFnCall &fn, UInt par
                 else
                 {
                     GASNumber c = val.ToNumber(fn.Env);
-                    if (!GASNumberUtil::IsNaN(c))
+                    if (!GASNumberUtil::IsNaNOrInfinity(c))
                         hinfo.SetTextColor(GColor((UInt32)c | 0xFF000000));
                 }
             }
@@ -543,7 +543,7 @@ GFxTextHighlightInfo GASTextFieldProto::ParseStyle(const GASFnCall &fn, UInt par
                 else
                 {
                     GASNumber c = val.ToNumber(fn.Env);
-                    if (!GASNumberUtil::IsNaN(c))
+                    if (!GASNumberUtil::IsNaNOrInfinity(c))
                         hinfo.SetBackgroundColor(GColor((UInt32)c | 0xFF000000));
                 }
             }
@@ -554,7 +554,7 @@ GFxTextHighlightInfo GASTextFieldProto::ParseStyle(const GASFnCall &fn, UInt par
                 else
                 {
                     GASNumber c = val.ToNumber(fn.Env);
-                    if (!GASNumberUtil::IsNaN(c))
+                    if (!GASNumberUtil::IsNaNOrInfinity(c))
                         hinfo.SetUnderlineColor(GColor((UInt32)c | 0xFF000000));
                 }
             }

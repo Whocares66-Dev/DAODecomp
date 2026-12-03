@@ -42,10 +42,8 @@ template <> __forceinline FxArray<FxFaceGraphNode *>::~FxArray()
 }
 
 extern FxClass *DAT_00C4BDA4;
-FxClass *CreateFxNamedObjectClass();
 
 FxClass *DAT_00C4BDB0;
-FxClass *CreateFxFaceGraphNodeClass();
 
 // Serializes a node pointer using its archive index and type name.
 // FUNCTION: 0x00A11620
@@ -134,9 +132,10 @@ FxArchive &FUN_00A11620(FxArchive &archive, FxFaceGraphNode *&node)
 }
 
 // FUNCTION: 0x00A13DB0
-FxClass *CreateFxFaceGraphNodeClass()
+FxClass *FxFaceGraphNode::ConstructClassDesc()
 {
-    return new FxClass("FxFaceGraphNode", 2, DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = CreateFxNamedObjectClass()),
+    return new FxClass("FxFaceGraphNode", 2,
+                       DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FxNamedObject::ConstructClassDesc()),
                        sizeof(FxFaceGraphNode), Stub::ReturnZero);
 }
 
@@ -433,7 +432,7 @@ FxClass *FxFaceGraphNode::vf00()
 {
     FxClass *type = DAT_00C4BDB0;
     if (!type)
-        DAT_00C4BDB0 = type = CreateFxFaceGraphNodeClass();
+        DAT_00C4BDB0 = type = FxFaceGraphNode::ConstructClassDesc();
     return type;
 }
 
@@ -442,7 +441,7 @@ void FxFaceGraphNode::vf04()
 {
     FxClass *type = DAT_00C4BDB0;
     if (!type)
-        DAT_00C4BDB0 = type = CreateFxFaceGraphNodeClass();
+        DAT_00C4BDB0 = type = FxFaceGraphNode::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

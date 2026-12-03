@@ -345,11 +345,11 @@ void GraphicsStructures::TransformBuilder::ParseFloatList()
     ss.stream << savedText;
     for (;;)
     {
-        int d = isdigit(ss.FUN_004D29C0());
+        int d = iswdigit(ss.FUN_004D29C0());
         while (!d && (wchar_t)ss.FUN_004D29C0() != L'.' && (wchar_t)ss.FUN_004D29C0() != L'-' && !ss.AtEnd())
         {
             ss.stream.get(ch);
-            d = isdigit(ss.FUN_004D29C0());
+            d = iswdigit(ss.FUN_004D29C0());
         }
         if (ss.AtEnd() == 1)
             break;

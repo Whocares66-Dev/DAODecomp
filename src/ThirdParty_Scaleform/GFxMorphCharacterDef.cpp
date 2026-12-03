@@ -234,7 +234,6 @@ bool GFxMorphCharacterDef::DefPointTestLocal(const GPointF &pt, bool testShape, 
 }
 
 // Builds the mesh set's geometry from the morph's current paths.
-// NONMATCHING: 2 bytes differ; the path flag test and the lea use [eax+ebx] where the exe has [ebx+eax] (same address)
 // FUNCTION: 0x0095CF80
 void GFxMorphCharacterDef::vf21_0095CF80(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &context,
                                          GFxScale9GridInfo *s9g)
@@ -250,15 +249,16 @@ void GFxMorphCharacterDef::vf21_0095CF80(GFxMeshSet *mesh, Float tolerance, GFxD
         if (shape.Flags2C & 0x10)
             mesh->SetShapeBounds(s9g->AdjustBounds(shape.Bound), shape.vf15_00948960());
     }
-    for (UPInt i = 0, n = Paths.size(); i < n; ++i)
+    GTL::garray<Path> &paths = Paths;
+    for (UPInt i = 0, n = paths.size(); i < n; ++i)
     {
-        if (Paths[i].NewShape)
+        if (paths[i].NewShape)
         {
             shape.FUN_009489C0(mesh, &cs, context, s9g);
             cs.RemoveAll();
         }
         else
-            Paths[i].AddForTessellation(&cs);
+            paths[i].AddForTessellation(&cs);
     }
     shape.FUN_009489C0(mesh, &cs, context, s9g);
     if (s9g && s9g->ImgAdjustments.size())
@@ -605,4 +605,3 @@ GFxMorphCharacterDef::GFxMorphCharacterDef() : LastRatio(-1.0f), pMesh(0)
     pShape1 = new GFxConstShapeNoStyles();
     pShape2 = new GFxConstShapeNoStyles();
 }
-

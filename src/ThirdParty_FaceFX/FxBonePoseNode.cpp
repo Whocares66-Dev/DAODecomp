@@ -10,7 +10,6 @@ namespace Face
 FxClass *FUN_00A150F0();
 
 extern FxClass *DAT_00C4BDB0;
-FxClass *CreateFxFaceGraphNodeClass();
 FxObject *FUN_00A15080();
 
 FxClass *DAT_00C4BDB8;
@@ -54,7 +53,8 @@ FxObject *FUN_00A15080()
 // FUNCTION: 0x00A150F0
 FxClass *FUN_00A150F0()
 {
-    return new FxClass("FxBonePoseNode", 0, DAT_00C4BDB0 ? DAT_00C4BDB0 : (DAT_00C4BDB0 = CreateFxFaceGraphNodeClass()),
+    return new FxClass("FxBonePoseNode", 0,
+                       DAT_00C4BDB0 ? DAT_00C4BDB0 : (DAT_00C4BDB0 = FxFaceGraphNode::ConstructClassDesc()),
                        sizeof(FxBonePoseNode), FUN_00A15080);
 }
 

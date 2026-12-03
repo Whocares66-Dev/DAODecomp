@@ -15,6 +15,7 @@ class FxRefObject : public FxObject
 {
   public:
     FxRefObject();                          // 0x00A17C00
+    static FxClass *ConstructClassDesc();   // 0x00A17CB0
     virtual FxClass *vf00();                // 0x00A17D70
     virtual void vf04();                    // 0x00A17D90
     virtual ~FxRefObject();                 // body 0x00A17C20, deleting 0x00A17D40

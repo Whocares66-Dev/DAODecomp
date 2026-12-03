@@ -5,11 +5,10 @@
 // FUNCTION: 0x00650F70
 // The token is the manager: GetObject 0x005C6230 is TokenManager's, called with
 // this; the key's id comes from the member table at +4 (slot 6, GetMemberId).
-unsigned int General::Token::GetValue(unsigned int key)
+unsigned int SmartData::TokenManager::GetObjectByName(unsigned int key)
 {
-    SmartData::TokenManager *manager = (SmartData::TokenManager *)this;
-    SmartData::IAttribute *tokens = &manager->tokens;
-    return (unsigned int)manager->GetObject(tokens->GetMemberId((void *)key));
+    SmartData::IAttribute *tokensAttr = &tokens;
+    return (unsigned int)GetObject(tokensAttr->GetMemberId((void *)key));
 }
 
 // From src/Core/0x0086FEA0_General_Token_Token.cpp

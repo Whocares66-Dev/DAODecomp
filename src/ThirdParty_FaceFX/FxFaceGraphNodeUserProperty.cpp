@@ -21,7 +21,6 @@ template <> __forceinline FxArray<FxString>::~FxArray()
 }
 
 extern FxClass *DAT_00C4BDA4;
-FxClass *CreateFxNamedObjectClass();
 FxObject *FUN_00A13C70();
 
 FxClass *DAT_00C4BDAC;
@@ -251,7 +250,7 @@ FxObject *FUN_00A13C70()
 FxClass *CreateFxFaceGraphNodeUserPropertyClass()
 {
     return new FxClass("FxFaceGraphNodeUserProperty", 0,
-                       DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = CreateFxNamedObjectClass()),
+                       DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FxNamedObject::ConstructClassDesc()),
                        sizeof(FxFaceGraphNodeUserProperty), FUN_00A13C70);
 }
 

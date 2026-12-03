@@ -8,10 +8,8 @@ namespace Face
 {
 
 extern FxClass *DAT_00C4BDB0;
-FxClass *CreateFxFaceGraphNodeClass();
 
 FxClass *DAT_00C4BDC0;
-FxClass *CreateFxGenericTargetNodeClass();
 
 // FUNCTION: 0x00A15440
 void FxGenericTargetNode::Serialize(FxArchive &arc)
@@ -38,10 +36,10 @@ FxObject *FxGenericTargetNode::Create()
 }
 
 // FUNCTION: 0x00A15510
-FxClass *CreateFxGenericTargetNodeClass()
+FxClass *FxGenericTargetNode::ConstructClassDesc()
 {
     return new FxClass("FxGenericTargetNode", 0,
-                       DAT_00C4BDB0 ? DAT_00C4BDB0 : (DAT_00C4BDB0 = CreateFxFaceGraphNodeClass()),
+                       DAT_00C4BDB0 ? DAT_00C4BDB0 : (DAT_00C4BDB0 = FxFaceGraphNode::ConstructClassDesc()),
                        sizeof(FxGenericTargetNode), FxGenericTargetNode::Create);
 }
 
@@ -58,7 +56,7 @@ FxClass *FxGenericTargetNode::vf00()
 {
     FxClass *type = DAT_00C4BDC0;
     if (!type)
-        DAT_00C4BDC0 = type = CreateFxGenericTargetNodeClass();
+        DAT_00C4BDC0 = type = FxGenericTargetNode::ConstructClassDesc();
     return type;
 }
 
@@ -67,7 +65,7 @@ void FxGenericTargetNode::vf04()
 {
     FxClass *type = DAT_00C4BDC0;
     if (!type)
-        DAT_00C4BDC0 = type = CreateFxGenericTargetNodeClass();
+        DAT_00C4BDC0 = type = FxGenericTargetNode::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

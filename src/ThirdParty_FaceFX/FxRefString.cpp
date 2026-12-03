@@ -7,7 +7,6 @@ namespace Face
 {
 
 extern FxClass *DAT_00C4BDD4;
-FxClass *CreateFxRefObjectClass();
 FxObject *FUN_00A0FFC0();
 
 FxClass *FUN_00A10030();
@@ -38,7 +37,8 @@ FxObject *FUN_00A0FFC0()
 // FUNCTION: 0x00A10030
 FxClass *FUN_00A10030()
 {
-    return new FxClass("FxRefString", 0, DAT_00C4BDD4 ? DAT_00C4BDD4 : (DAT_00C4BDD4 = CreateFxRefObjectClass()),
+    return new FxClass("FxRefString", 0,
+                       DAT_00C4BDD4 ? DAT_00C4BDD4 : (DAT_00C4BDD4 = FxRefObject::ConstructClassDesc()),
                        sizeof(FxRefString), FUN_00A0FFC0);
 }
 

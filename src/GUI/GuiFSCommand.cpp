@@ -145,7 +145,7 @@ void GuiFSCommand::SendMessage(int unused, const char *text)
 void GuiFSCommand::PostMessage(int unused, const char *text)
 {
     Messages::PostedMessage m = Messages::FromCallbackText(text);
-    reinterpret_cast<std::deque<Messages::PostedMessage> *>(MessageRegistry::Get())->push_back(m);
+    MessageRegistry::Get()->Post(m);
 }
 
 // FUNCTION: 0x0051B720

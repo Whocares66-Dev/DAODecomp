@@ -528,13 +528,12 @@ bool EclipseGame::InitializeOnlineFeatures()
 
 // the character at offset, the terminator past the end (CAppearance::VariationModelName
 // and CharGenMorphConfig::HandleElement call it)
-// NONMATCHING: 33 bytes differ; size kept in a register (exe: compared and reloaded from memory), pointer add folded into lea
 // FUNCTION: 0x00403E00
 wchar_t &ECBase::ECString::_Ptr_at_clamped(unsigned int offset)
 {
-    if (offset > size())
-        offset = size();
-    return _Myptr()[offset];
+    if (offset <= size())
+        return BaseString::operator[](offset);
+    return BaseString::operator[](size());
 }
 
 // FUNCTION: 0x00403E30
@@ -584,12 +583,10 @@ bool EclipseGame::InitializeSound()
         {
             SoundManager::Get()->SyncProjects();
             unsigned int musicDisabled;
-            reinterpret_cast<unsigned char &>(musicDisabled) =
-                g_ClientOptions->musicSystemDisabled.Get();
+            reinterpret_cast<unsigned char &>(musicDisabled) = g_ClientOptions->musicSystemDisabled.Get();
             SoundManager *sound = SoundManager::Get();
             sound->music->Initialize(reinterpret_cast<const bool &>(musicDisabled));
-            bool noAudio =
-                !g_ClientOptions->debugOptions.disableSoundOcclusion.Get();
+            bool noAudio = !g_ClientOptions->debugOptions.disableSoundOcclusion.Get();
             SoundManager::Get()->occlusionEnabled = noAudio;
             g_ClientOptions->ApplyAudioOptions();
             Graphics::IMoviePlayer *moviePlayer = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());

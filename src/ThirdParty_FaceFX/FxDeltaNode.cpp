@@ -8,7 +8,6 @@ namespace Face
 {
 
 extern FxClass *DAT_00C4BDB0;
-FxClass *CreateFxFaceGraphNodeClass();
 
 FxClass *DAT_00C4BDD0;
 FxClass *CreateFxDeltaNodeClass();
@@ -37,7 +36,8 @@ FxObject *FxDeltaNode::Create()
 // FUNCTION: 0x00A17AA0
 FxClass *CreateFxDeltaNodeClass()
 {
-    return new FxClass("FxDeltaNode", 0, DAT_00C4BDB0 ? DAT_00C4BDB0 : (DAT_00C4BDB0 = CreateFxFaceGraphNodeClass()),
+    return new FxClass("FxDeltaNode", 0,
+                       DAT_00C4BDB0 ? DAT_00C4BDB0 : (DAT_00C4BDB0 = FxFaceGraphNode::ConstructClassDesc()),
                        sizeof(FxDeltaNode), FxDeltaNode::Create);
 }
 

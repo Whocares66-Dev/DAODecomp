@@ -88,7 +88,6 @@ struct FUN_0095F310_Data
     void FUN_0095F370(int start);
 };
 
-
 // Reads the glyph's little-endian offset and initializes its contour decoder.
 
 struct RefPayload
@@ -391,20 +390,32 @@ template <> Float GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphHeight(UInt
     return Float(SInt(reader.y2) - SInt(reader.y1));
 }
 
-// NONMATCHING: 4 bytes differ; the width is subtracted in eax where the original uses edx (register choice only)
+static __forceinline GFxCompactedFont<GPodVector<UByte> >::WidthBounds ReadContiguousWidthBounds(
+    const GFxCompactedFont<GPodVector<UByte> > *self, UInt glyphIndex)
+{
+    GFxCompactedFont<GPodVector<UByte> >::WidthBounds bounds;
+    GFxCompactedFont<GPodVector<UByte> >::GlyphReader reader(self->Decoder.Data);
+    UInt pos = self->GlyphTableOffset + glyphIndex * 8;
+    reader.ReadBounds(self->Decoder.ReadUInt32fixlen(pos + 4));
+    if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
+    {
+        bounds.left = 0;
+        const UByte *advance = self->Decoder.Data->data() + pos + 2;
+        bounds.right = SInt16((advance[1] << 8) | advance[0]);
+    }
+    else
+    {
+        bounds.left = reader.x1;
+        bounds.right = reader.x2;
+    }
+    return bounds;
+}
+
 // FUNCTION: 0x009607E0
 template <> Float GFxCompactedFont<GPodVector<UByte> >::GetGlyphWidth(UInt glyphIndex) const
 {
-    GlyphReader reader(Decoder.Data);
-    UInt pos = GlyphTableOffset + glyphIndex * 8;
-    reader.ReadBounds(Decoder.ReadUInt32fixlen(pos + 4));
-    if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
-    {
-        reader.x1 = 0;
-        const UByte *advance = Decoder.Data->data() + pos + 2;
-        reader.x2 = SInt16((advance[1] << 8) | advance[0]);
-    }
-    return Float(SInt(reader.x2) - SInt(reader.x1));
+    WidthBounds bounds = ReadContiguousWidthBounds(this, glyphIndex);
+    return Float(bounds.right - bounds.left);
 }
 
 // FUNCTION: 0x00960880

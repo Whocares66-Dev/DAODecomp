@@ -33,7 +33,7 @@ FxObject *FUN_00A12A50()
 }
 
 // FUNCTION: 0x00A12A70
-FxClass *CreateFxObjectClass()
+FxClass *FxObject::ConstructClassDesc()
 {
     return new FxClass("FxObject", 0, 0, sizeof(FxObject), FUN_00A12A50);
 }
@@ -45,7 +45,7 @@ FxClass *FxObject::vf00()
 {
     FxClass *type = DAT_00C4BDA0;
     if (!type)
-        DAT_00C4BDA0 = type = CreateFxObjectClass();
+        DAT_00C4BDA0 = type = FxObject::ConstructClassDesc();
     return type;
 }
 
@@ -54,7 +54,7 @@ void FxObject::vf04()
 {
     FxClass *type = DAT_00C4BDA0;
     if (!type)
-        DAT_00C4BDA0 = type = CreateFxObjectClass();
+        DAT_00C4BDA0 = type = FxObject::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

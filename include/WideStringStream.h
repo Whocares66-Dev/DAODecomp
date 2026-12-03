@@ -47,9 +47,9 @@ class WideStringStream
     bool AtEnd();
     WideStringStream *GetLine(ECBase::ECString &line); // 0x004D2A30: std::getline on the stream, returns this
     // 0x004D29C0 (unnamed upstream): __thiscall on the wrapper, one `jmp
-    // 0x004D2870`; AtEnd calls it (0x004D29DD) and compares ax with WEOF; its int
-    // result is pushed unextended (ParseVertexByte4 0x00580A89 into isdigit).
-    int FUN_004D29C0();
+    // 0x004D2870` (std::wistream::peek); AtEnd calls it (0x004D29DD) and
+    // compares ax with WEOF; XML parsers pass its wint_t result to iswdigit.
+    wint_t FUN_004D29C0();
 
     std::wstringstream stream;
 };

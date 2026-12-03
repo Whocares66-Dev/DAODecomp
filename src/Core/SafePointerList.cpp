@@ -4,7 +4,6 @@
 
 typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
 
-template __declspec(noinline) LightPointer *&std::vector<LightPointer *>::back();
 template __declspec(noinline) bool std::vector<LightPointer *>::empty() const;
 template __declspec(noinline) __declspec(nothrow) void std::vector<LightPointer *>::_Tidy();
 
@@ -61,9 +60,10 @@ template <> General::SafePointerList<Renderer::ObjectNodeLightReference>::~SafeP
 {
     while (!list.empty())
     {
-        list.back();
-        *list.back() = 0;
-        list.back();
+        ECBase::ECDynArray<LightPointer *> *arr = (ECBase::ECDynArray<LightPointer *> *)&list;
+        arr->Back();
+        *arr->Back() = 0;
+        arr->Back();
     }
 }
 

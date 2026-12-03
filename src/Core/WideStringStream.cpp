@@ -16,9 +16,8 @@ ECBase::ECString WideStringStream::str() const
     return text;
 }
 
-// NONMATCHING: 9 bytes differ; the exe forwards with one jmp to peek (0x004D2870) and leaves ax unextended, ours calls peek and zero-extends
 // FUNCTION: 0x004D29C0
-int WideStringStream::FUN_004D29C0()
+wint_t WideStringStream::FUN_004D29C0()
 {
     return stream.peek();
 }

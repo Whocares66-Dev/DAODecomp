@@ -49,7 +49,6 @@ template <class T> static __forceinline void SwapStorage(T *&left, T *&right)
 }
 
 extern FxClass *DAT_00C4BDA0;
-FxClass *CreateFxObjectClass();
 
 FxClass *DAT_00C4BDCC;
 FxClass *CreateFxPhonemeMapClass();
@@ -205,7 +204,7 @@ FxObject *CreatePhonemeMap()
 // FUNCTION: 0x00A178D0
 FxClass *CreateFxPhonemeMapClass()
 {
-    return new FxClass("FxPhonemeMap", 0, DAT_00C4BDA0 ? DAT_00C4BDA0 : (DAT_00C4BDA0 = CreateFxObjectClass()),
+    return new FxClass("FxPhonemeMap", 0, DAT_00C4BDA0 ? DAT_00C4BDA0 : (DAT_00C4BDA0 = FxObject::ConstructClassDesc()),
                        sizeof(FxPhonemeMap), CreatePhonemeMap);
 }
 

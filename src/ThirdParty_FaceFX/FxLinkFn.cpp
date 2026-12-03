@@ -79,7 +79,6 @@ template <class T> __forceinline void FxDestroy(T *p)
 }
 
 extern FxClass *DAT_00C4BDA4;
-FxClass *CreateFxNamedObjectClass();
 
 FxClass *DAT_00C4BD6C;
 FxClass *CreateFxLinkFnClass();
@@ -123,7 +122,8 @@ static __forceinline void RegisterLinkFunction(FxLinkFn *p)
 // FUNCTION: 0x00A10120
 FxClass *CreateFxLinkFnClass()
 {
-    return new FxClass("FxLinkFn", 0, DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = CreateFxNamedObjectClass()),
+    return new FxClass("FxLinkFn", 0,
+                       DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FxNamedObject::ConstructClassDesc()),
                        sizeof(FxLinkFn), Stub::ReturnZero);
 }
 

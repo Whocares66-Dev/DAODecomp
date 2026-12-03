@@ -8,7 +8,6 @@ namespace Face
 {
 
 extern FxClass *DAT_00C4BDB0;
-FxClass *CreateFxFaceGraphNodeClass();
 
 FxClass *DAT_00C4BDE0;
 FxClass *CreateFxCurrentTimeNodeClass();
@@ -38,7 +37,7 @@ FxObject *FxCurrentTimeNode::Create()
 FxClass *CreateFxCurrentTimeNodeClass()
 {
     return new FxClass("FxCurrentTimeNode", 0,
-                       DAT_00C4BDB0 ? DAT_00C4BDB0 : (DAT_00C4BDB0 = CreateFxFaceGraphNodeClass()),
+                       DAT_00C4BDB0 ? DAT_00C4BDB0 : (DAT_00C4BDB0 = FxFaceGraphNode::ConstructClassDesc()),
                        sizeof(FxCurrentTimeNode), FxCurrentTimeNode::Create);
 }
 

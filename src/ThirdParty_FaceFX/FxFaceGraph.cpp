@@ -64,7 +64,6 @@ template <> __forceinline FxArray<FxFaceGraphNodeGroup>::~FxArray()
 }
 
 extern FxClass *DAT_00C4BDA0;
-FxClass *CreateFxObjectClass();
 FxObject *FUN_00A162A0();
 
 FxClass *DAT_00C4BDC4;
@@ -242,7 +241,7 @@ FxObject *FUN_00A162A0()
 // FUNCTION: 0x00A16310
 FxClass *CreateFxFaceGraphClass()
 {
-    return new FxClass("FxFaceGraph", 1, DAT_00C4BDA0 ? DAT_00C4BDA0 : (DAT_00C4BDA0 = CreateFxObjectClass()),
+    return new FxClass("FxFaceGraph", 1, DAT_00C4BDA0 ? DAT_00C4BDA0 : (DAT_00C4BDA0 = FxObject::ConstructClassDesc()),
                        sizeof(FxFaceGraph), FUN_00A162A0);
 }
 

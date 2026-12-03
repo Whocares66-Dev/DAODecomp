@@ -50,6 +50,7 @@ class MessageRegistry
     bool HasHandler(Messages::ClassInfo *a, Messages::ClassInfo *b);
     RegistryHandler *Find(Messages::ClassInfo *a, Messages::ClassInfo *b);
     bool Dispatch(Messages::MessageReceiver *receiver, Messages::Message *message);
+    void Post(const Messages::PostedMessage &message); // 0x004D8C60: appends to posted deque
     void DeliverPosted();
     void Register(unsigned int *classId, unsigned int *slot, unsigned int value);
 };

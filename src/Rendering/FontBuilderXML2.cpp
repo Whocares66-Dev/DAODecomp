@@ -14,7 +14,6 @@ template __declspec(noinline) wistream &wistream::get(wchar_t &);
 
 } // namespace std
 
-
 namespace ECMemory
 {
 void operator_delete(void *p) throw();
@@ -310,7 +309,7 @@ void GraphicsStructures::FontBuilderXML2::EndElement(const wchar_t *name)
         {
             while (!input.AtEnd())
             {
-                if (isdigit(input.FUN_004D29C0()) != 0 || (short)input.FUN_004D29C0() == 0x2e)
+                if (iswdigit(input.FUN_004D29C0()) != 0 || (short)input.FUN_004D29C0() == 0x2e)
                     break;
                 ss.get(ch);
             }

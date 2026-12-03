@@ -9062,11 +9062,9 @@ int ScriptCommand::STARTCHARGEN(int, int)
                     AutoLevelUpMessage msg(obj);
                     {
                         ECBase::ECString name("GUILevelUp");
-                        // 0x00650F70 (the library's General::Token::GetValue) is the
-                        // token manager's lookup by name: its this is the manager.
-                        Messages::Send(&msg, (Messages::MessageReceiver *)reinterpret_cast<General::Token *>(
-                                                 SmartData::TokenManager::Get())
-                                                 ->GetValue((unsigned int)&name));
+                        Messages::Send(&msg,
+                                       (Messages::MessageReceiver *)SmartData::TokenManager::Get()->GetObjectByName(
+                                           (unsigned int)&name));
                     }
                     if (obj == g_clientExoApp->GetParty()->GetHero())
                     {
@@ -11373,8 +11371,7 @@ int ScriptCommand::APPLYEFFECTONPARTY(int, int)
         if (player != 0 && player->party != 0)
         {
             CCParty *party = player->party;
-            reinterpret_cast<CGameEffect *>(this)->Prepare(effect, durationType, duration, (unsigned int)creatorId,
-                                                           abilityId);
+            Prepare(effect, durationType, duration, (unsigned int)creatorId, abilityId);
             ECBase::ECDynArray<unsigned int> ids(0);
             ids = party->activePartyIds;
             for (unsigned int i = 0; i < ids.InlineSize(); ++i)

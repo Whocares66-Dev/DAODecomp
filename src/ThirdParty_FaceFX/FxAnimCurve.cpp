@@ -24,7 +24,6 @@ extern const float DAT_00AF0D18, DAT_00B35794;
 extern const double DAT_00B0EC48, DAT_00B57368;
 
 extern FxClass *DAT_00C4BDA4;
-FxClass *CreateFxNamedObjectClass();
 FxObject *FUN_00A171C0();
 
 FxClass *DAT_00C4BDC8;
@@ -149,7 +148,8 @@ FxObject *FUN_00A171C0()
 // FUNCTION: 0x00A17230
 FxClass *CreateFxAnimCurveClass()
 {
-    return new FxClass("FxAnimCurve", 1, DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = CreateFxNamedObjectClass()),
+    return new FxClass("FxAnimCurve", 1,
+                       DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FxNamedObject::ConstructClassDesc()),
                        sizeof(FxAnimCurve), FUN_00A171C0);
 }
 

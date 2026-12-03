@@ -164,6 +164,12 @@ void MessageRegistry::FUN_004D8970(int receiver)
     }
 }
 
+// FUNCTION: 0x004D8C60
+void MessageRegistry::Post(const Messages::PostedMessage &message)
+{
+    posted.push_back(message);
+}
+
 // FUNCTION: 0x004D9170
 MessageRegistry::MessageRegistry() : rowVector(0), nextClassId(0)
 {

@@ -8,7 +8,6 @@ namespace Face
 {
 
 extern FxClass *DAT_00C4BDC0;
-FxClass *CreateFxGenericTargetNodeClass();
 FxObject *FUN_00A18390();
 
 FxClass *DAT_00C4BDDC;
@@ -66,7 +65,7 @@ FxObject *FUN_00A18390()
 FxClass *CreateFxEmotionsWeightNodeClass()
 {
     return new FxClass("FxEmotionsWeightNode", 0,
-                       DAT_00C4BDC0 ? DAT_00C4BDC0 : (DAT_00C4BDC0 = CreateFxGenericTargetNodeClass()),
+                       DAT_00C4BDC0 ? DAT_00C4BDC0 : (DAT_00C4BDC0 = FxGenericTargetNode::ConstructClassDesc()),
                        sizeof(FxEmotionsWeightNode), FUN_00A18390);
 }
 

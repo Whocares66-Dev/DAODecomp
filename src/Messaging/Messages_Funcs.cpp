@@ -162,9 +162,6 @@ Messages::Message *Messages::FromBindingText(const ECBase::ECString &text)
 }
 
 // From src/Messaging/0x004D20E0_Messages_Post.cpp
-// out of line in the exe
-template <> void std::deque<Messages::PostedMessage>::push_back(const Messages::PostedMessage &);
-
 namespace Messages
 {
 // A posted message built in place from its receiver and message: no clone on
@@ -193,12 +190,11 @@ struct ScopedPostedMessage
 void Post(void *message, void *receiver);
 } // namespace Messages
 
-// NONMATCHING: 46 bytes differ; the exe calls the compiler thunk 0x004D8C60 (add ecx,0x14; jmp push_back) where ours adds 0x14 inline and calls push_back (3 bytes longer)
 // FUNCTION: 0x004D20E0
 void Messages::Post(void *message, void *receiver)
 {
     ScopedPostedMessage m(receiver, message);
-    MessageRegistry::Get()->posted.push_back(m.value());
+    MessageRegistry::Get()->Post(m.value());
 }
 
 // From src/Messaging/0x00524BE0_Messages_FromCallbackText.cpp

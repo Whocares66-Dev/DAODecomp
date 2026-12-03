@@ -14,6 +14,7 @@ class FxNamedObject : public FxObject
 {
   public:
     FxNamedObject();                                      // 0x00A12B60
+    static FxClass *ConstructClassDesc();                 // 0x00A12DC0
     FxNamedObject(const FxNamedObject &other);            // 0x00A12BC0
     FxNamedObject &operator=(const FxNamedObject &other); // 0x00A12CF0
     FxNamedObject(const FxName &name);                    // 0x00A12C30

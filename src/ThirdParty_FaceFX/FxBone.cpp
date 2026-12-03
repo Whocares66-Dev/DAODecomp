@@ -9,7 +9,6 @@ namespace Face
 {
 
 extern FxClass *DAT_00C4BDA4;
-FxClass *CreateFxNamedObjectClass();
 FxObject *FUN_00A149D0();
 
 FxClass *DAT_00C4BDB4;
@@ -49,7 +48,7 @@ FxObject *FUN_00A149D0()
 // FUNCTION: 0x00A14A50
 FxClass *CreateFxBoneClass()
 {
-    return new FxClass("FxBone", 0, DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = CreateFxNamedObjectClass()),
+    return new FxClass("FxBone", 0, DAT_00C4BDA4 ? DAT_00C4BDA4 : (DAT_00C4BDA4 = FxNamedObject::ConstructClassDesc()),
                        sizeof(FxBone), FUN_00A149D0);
 }
 

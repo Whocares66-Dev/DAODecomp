@@ -8,7 +8,6 @@ namespace Face
 {
 
 extern FxClass *DAT_00C4BDC0;
-FxClass *CreateFxGenericTargetNodeClass();
 FxObject *FUN_00A17F60();
 
 FxClass *DAT_00C4BDD8;
@@ -52,7 +51,7 @@ FxObject *FUN_00A17F60()
 FxClass *CreateFxMorphTargetNodeClass()
 {
     return new FxClass("FxMorphTargetNode", 0,
-                       DAT_00C4BDC0 ? DAT_00C4BDC0 : (DAT_00C4BDC0 = CreateFxGenericTargetNodeClass()),
+                       DAT_00C4BDC0 ? DAT_00C4BDC0 : (DAT_00C4BDC0 = FxGenericTargetNode::ConstructClassDesc()),
                        sizeof(FxMorphTargetNode), FUN_00A17F60);
 }
 

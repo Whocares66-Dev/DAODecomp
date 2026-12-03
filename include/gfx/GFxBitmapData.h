@@ -44,6 +44,9 @@ class GASBitmapData : public GASObject
                    const GASPropFlags &flags = GASPropFlags());
     bool GetMember(GASEnvironment *penv, const GASString &name, GASValue *val);
 
+#ifdef LoadBitmap
+#undef LoadBitmap
+#endif
     static GASBitmapData *LoadBitmap(GASEnvironment *penv, const GFxString &linkageId);
     static GASBitmapData *LoadBitmap(GASEnvironment *penv, const GASString &linkageId); // 0x009A5920
 };

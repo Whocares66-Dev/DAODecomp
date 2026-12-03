@@ -68,11 +68,10 @@ template <> inline __declspec(noinline) void FxArray<FxFaceGraphNode *>::PushBac
 }
 
 extern FxClass *DAT_00C4BDB0;
-FxClass *CreateFxFaceGraphNodeClass();
 static __forceinline FxClass *GetNodeClass()
 {
     if (!DAT_00C4BDB0)
-        DAT_00C4BDB0 = CreateFxFaceGraphNodeClass();
+        DAT_00C4BDB0 = FxFaceGraphNode::ConstructClassDesc();
     return DAT_00C4BDB0;
 }
 
@@ -99,7 +98,6 @@ template <> __forceinline FxArray<float>::~FxArray()
     count = 0;
     capacity = 0;
 }
-
 
 bool FUN_00A08DE0(FxString &key, const char *text);
 

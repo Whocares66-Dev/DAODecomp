@@ -25,8 +25,8 @@ void ConstructMasterBonePose(FxMasterBonePose *destination, const FxMasterBonePo
 
 // FUNCTION: 0x00A18D60
 FxMasterBoneListEntry::FxMasterBoneListEntry(const FxBone &source)
-    : bone(source), inverseRotation(source.rotation.GetInverse()), index(0x7fffffff),
-      defaultWeight(1.0f), weight(1.0f), poses(0)
+    : bone(source), inverseRotation(source.rotation.GetInverse()), index(0x7fffffff), defaultWeight(1.0f), weight(1.0f),
+      poses(0)
 {
 }
 
@@ -51,7 +51,6 @@ FxMasterBoneListEntry::FxMasterBoneListEntry()
 extern FxClass *DAT_00C4BDB8;
 extern FxClass *DAT_00C4BDB0;
 FxClass *FUN_00A150F0();
-FxClass *CreateFxFaceGraphNodeClass();
 
 static __forceinline FxClass *BonePoseClass()
 {
@@ -63,7 +62,7 @@ static __forceinline FxClass *BonePoseClass()
 static __forceinline FxClass *GraphNodeClass()
 {
     if (!DAT_00C4BDB0)
-        DAT_00C4BDB0 = CreateFxFaceGraphNodeClass();
+        DAT_00C4BDB0 = FxFaceGraphNode::ConstructClassDesc();
     return DAT_00C4BDB0;
 }
 
@@ -203,9 +202,8 @@ void FUN_00A192E0(FxArchive &archive, FxMasterBoneListEntry &entry)
     }
     FxBone *bone = &entry.bone;
     bone->Serialize(archive);
-    entry.poses.Serialize((archive << entry.inverseRotation)
-                              .FUN_00A0E350(entry.index)
-                              .FUN_00A0E3C0(entry.defaultWeight));
+    entry.poses.Serialize(
+        (archive << entry.inverseRotation).FUN_00A0E350(entry.index).FUN_00A0E3C0(entry.defaultWeight));
 }
 
 // FUNCTION: 0x00A193A0

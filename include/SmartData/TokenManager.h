@@ -45,10 +45,11 @@ class TokenManager
     void SetRoot(unsigned int key, void *attribute);
     void RemoveRoot(unsigned int key);
     void *FindRoot(unsigned int key);
-    SmartObject *GetObject(unsigned int key);    // 0x005C6230: FindRoot(key), then its Get
-    unsigned int FindKeyOfObject(void *object);  // 0x005C6550: 0xFFFFFFFF when absent
-                                                 // (~SmartObject 0x005C5B30)
-    void SetPlaceholderObject(unsigned int key); // 0x005C6750: SetObject(key, &placeholder)
+    SmartObject *GetObject(unsigned int key);       // 0x005C6230: FindRoot(key), then its Get
+    unsigned int GetObjectByName(unsigned int key); // 0x00650F70: tokens.GetMemberId(key), then GetObject
+    unsigned int FindKeyOfObject(void *object);     // 0x005C6550: 0xFFFFFFFF when absent
+                                                    // (~SmartObject 0x005C5B30)
+    void SetPlaceholderObject(unsigned int key);    // 0x005C6750: SetObject(key, &placeholder)
     // 0x005C6F20: the member names of every lookup (push_back 0x0040AB40,
     // std::vector<ECBase::ECString>)
     void ListRootMemberNames(ECBase::ECDynArray<ECBase::ECString> &names);
@@ -59,7 +60,7 @@ class TokenManager
     IAttribute *Find(const ECBase::ECString &path, std::vector<IAttribute *> *trail);
     IAttribute *ResolvePath(const TokenPath &path, std::vector<IAttribute *> *trail);
     IAttribute *Resolve(const TokenPath &path, std::vector<IAttribute *> *trail); // 0x005C6F10
-    ECBase::ECString GetTokenText(const TokenPath &tokenPath); // 0x005C7000
+    ECBase::ECString GetTokenText(const TokenPath &tokenPath);                    // 0x005C7000
     // 0x005C7050: replaces each bracketed token path of text by its value; the
     // paths found go to outTokenPaths
     ECBase::ECString ReplaceTokens(const ECBase::ECString &text, std::vector<TokenPath> *outTokenPaths);

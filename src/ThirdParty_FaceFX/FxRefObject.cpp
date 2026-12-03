@@ -7,11 +7,9 @@ namespace Face
 {
 
 extern FxClass *DAT_00C4BDA0;
-FxClass *CreateFxObjectClass();
 FxObject *CreateFxRefObject();
 
 FxClass *DAT_00C4BDD4;
-FxClass *CreateFxRefObjectClass();
 
 // FUNCTION: 0x00A17C00
 inline FxRefObject::FxRefObject() : unk4(0)
@@ -30,9 +28,9 @@ FxObject *CreateFxRefObject()
 }
 
 // FUNCTION: 0x00A17CB0
-FxClass *CreateFxRefObjectClass()
+FxClass *FxRefObject::ConstructClassDesc()
 {
-    return new FxClass("FxRefObject", 0, DAT_00C4BDA0 ? DAT_00C4BDA0 : (DAT_00C4BDA0 = CreateFxObjectClass()),
+    return new FxClass("FxRefObject", 0, DAT_00C4BDA0 ? DAT_00C4BDA0 : (DAT_00C4BDA0 = FxObject::ConstructClassDesc()),
                        sizeof(FxRefObject), CreateFxRefObject);
 }
 
@@ -43,7 +41,7 @@ FxClass *FxRefObject::vf00()
 {
     FxClass *type = DAT_00C4BDD4;
     if (!type)
-        DAT_00C4BDD4 = type = CreateFxRefObjectClass();
+        DAT_00C4BDD4 = type = FxRefObject::ConstructClassDesc();
     return type;
 }
 
@@ -52,7 +50,7 @@ void FxRefObject::vf04()
 {
     FxClass *type = DAT_00C4BDD4;
     if (!type)
-        DAT_00C4BDD4 = type = CreateFxRefObjectClass();
+        DAT_00C4BDD4 = type = FxRefObject::ConstructClassDesc();
     type->GetCurrentVersion();
 }
 

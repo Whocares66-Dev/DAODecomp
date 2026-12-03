@@ -784,7 +784,7 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
     }
     if (resource)
     {
-        if (!isdigit(*token))
+        if (!iswdigit(*token))
             return false;
         FrameBufferInstruction *ins = (FrameBufferInstruction *)new FBIAssignFloat32ToResource(
             (FBFloat32Resource *)resource, (float)_wtof(token));
@@ -832,7 +832,7 @@ bool __cdecl FBParseAssignment(wchar_t *lhs, FrameBufferFilter *filter, FrameBuf
         }
         return false;
     }
-    if (isdigit(*token))
+    if (iswdigit(*token))
     {
         FrameBufferInstruction *ins = (FrameBufferInstruction *)new FBIAssignFloat32(filter, lhs, (float)_wtof(token));
         if (ins->enabled)
@@ -1059,7 +1059,7 @@ bool __cdecl FBParseBind(FrameBufferFilter *filter, FrameBufferEffect *effect)
                 state = AfterViewportKeyword;
             break;
         case ReadSlot:
-            isdigit(*token);
+            iswdigit(*token);
             slot = _wtoi(token);
             state = AfterSlot;
             break;

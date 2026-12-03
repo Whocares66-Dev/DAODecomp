@@ -82,7 +82,6 @@ unsigned char SoundProjectMap::LoadProject(void *name, unsigned char precache)
     return 1;
 }
 
-// NONMATCHING: 30 bytes differ; VC8 saves edi before esi and runs the iterator checks after the saves (exe: esi, edi saved between the first test and its branch)
 // FUNCTION: 0x005B82A0
 unsigned char SoundProjectMap::UnloadProject(void *name, unsigned char force)
 {
@@ -91,13 +90,15 @@ unsigned char SoundProjectMap::UnloadProject(void *name, unsigned char force)
     if (r.found)
     {
         SoundProject *p = r.it->second;
-        if (p->users != 1 && !force)
+        if (p->users == 1 || force)
+        {
+            map.map.erase(r.it);
+            delete p;
+        }
+        else
         {
             p->users -= 1;
-            return 1;
         }
-        map.map.erase(r.it);
-        delete p;
         return 1;
     }
     return 0;
