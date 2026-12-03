@@ -298,13 +298,13 @@ HOW = {'alias: library name': 'address-library name only', 'alias: overload by p
 
 
 def vftable_proof(candidates, learned, objdir):
-    """{name: exe address} for names the exe's own vftables prove: a slot of a vftable of ours whose table the
-    object's matched code binds to an exe vftable (daocheck learned it), where the exe's table holds that address in
-    the same slot. candidates: {src: {name: bound exe address}}."""
+    """{name: exe address} for names the exe's own data proves: a pointer in a vftable or other initialized data of
+    ours that the object's matched code binds to an exe address (daocheck learned it), where the exe holds that
+    address at the same offset. candidates: {src: {name: bound exe address}}."""
     from coff import Coff, Pe, DIR32
     exe, out = None, {}
     for src, want in candidates.items():
-        tables = {n: int(a, 16) for n, a in learned.get(src, {}).items() if n.startswith('??_7')}
+        tables = {n: int(a, 16) for n, a in learned.get(src, {}).items()}
         if not tables:
             continue
         try:
@@ -313,8 +313,8 @@ def vftable_proof(candidates, learned, objdir):
             continue
         for n, base in tables.items():
             sym = c.defined(n)
-            if not sym:
-                continue
+            if not sym or c.sections[sym['section']]['flags'] & 0x20:
+                continue  # data only: a vftable, a table of pointers
             sec = c.sections[sym['section']]
             for off, index, typ in sec['relocs']:
                 target = c.symbols[index]['name']
@@ -333,7 +333,8 @@ def vftable_proof(candidates, learned, objdir):
 def unproven(bind_sources, binds, defined, learned=None, objdir=None):
     """The references to names no object or library defines (the custom exe resolves them to exe addresses), by how
     they were bound. A name is proven when any object's matched code proves it, or when it fills a slot of a vftable
-    of ours whose exe table (bound by matched code) holds that address in the slot. Rows only for the unproven ones."""
+    or other data of ours whose exe counterpart (bound by matched code) holds that address in the slot. Rows only for
+    the unproven ones."""
     how, where = defaultdict(set), defaultdict(lambda: defaultdict(set))
     for src, b in binds.items():
         for n, addr in b.items():
@@ -359,7 +360,7 @@ def unproven(bind_sources, binds, defined, learned=None, objdir=None):
         if 'learned' in how[n]:
             h = 'proven'
         elif 'vftable' in how[n]:
-            h = 'proven by the exe vftable'
+            h = 'proven by the exe data (a vftable or table slot)'
         else:
             h = HOW.get(min(how[n]), min(how[n]))
         counts[h] += 1
