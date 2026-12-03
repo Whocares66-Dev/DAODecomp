@@ -173,6 +173,11 @@ def audit_exe_filled(im, exe, plan):
         len(plan.live), nbytes, nrel, len(bad)), bad[:80])
 
 
+# calls from exe-placed code into a copy of ours that code_coverage finds different from the exe function the call
+# targets: the count may not exceed this baseline (it only goes down)
+COPY_BASELINE = L.ROOT / 'dev' / 'custom-exe-differing-copies-baseline.json'
+
+
 def audit_references(im, exe, plan):
     """Our source pieces with the exe's bytes: does each pointer and each call or jump leaving them reach what the
     exe's reaches? The per-function comparisons mask these targets. A difference that involves an import (an IAT slot
@@ -195,7 +200,7 @@ def audit_references(im, exe, plan):
     at_addr = {}
     for n, a in im.sym.items():
         at_addr.setdefault(a, []).append(n)
-    copies = []
+    copies, copy_rows = [], []
     im.pe.parse_data_directories(directories=[1])
     our_iat = {}
     for e in getattr(im.pe, 'DIRECTORY_ENTRY_IMPORT', []):
@@ -229,6 +234,9 @@ def audit_references(im, exe, plan):
             counts['our own copy'] += 1
             hit = [n for n in at_addr.get(ours, ()) if (n, exe_target) in differing]
             if hit:  # our copy is not the exe's function: what the exe's code does there, ours does otherwise
+                copy_rows.append(dict(site='0x%08X' % site, kind=kind, ours=hit[0], exe='0x%08X' % exe_target,
+                                      exe_name=(tab.get(exe_target) or {}).get('name') or '',
+                                      detail=differing[(hit[0], exe_target)][:200]))
                 copies.append('%s -> our %s, which differs from the exe function 0x%08X (%s)' % (
                     what.split(':')[0], hit[0], exe_target, differing[(hit[0], exe_target)][:80]))
         else:
@@ -275,13 +283,17 @@ def audit_references(im, exe, plan):
                 elif 3 in ins.groups or ins.mnemonic in ('jmp', 'int3', 'hlt', 'ud2'):
                     break
                 a += ins.size
-    return _ok(not fatal, '%d targets agree (%d more: the same import through the import library\'s thunk), %d reach '
+    base = json.loads(COPY_BASELINE.read_text(encoding='utf-8'))['errors'] if COPY_BASELINE.exists() else None
+    out = _ok(not fatal and (base is None or len(copies) <= base), '%d targets agree (%d more: the same import through the import library\'s thunk), %d reach '
                           'our own copy of what the exe keeps elsewhere, %d reach another symbol (%d of them writable '
                           'data: two copies of one variable); %d reach another import or none (fatal); %d source pieces '
-                          'nothing refers to (not linked); %d calls reach a copy of ours that differs from the exe function' % (
+                          'nothing refers to (not linked); %d calls reach a copy of ours that differs from the exe function (baseline %s)' % (
                               counts['agree'], counts['same import'], counts['our own copy'], counts['differs'],
-                              counts.get('writable', 0), len(fatal), counts.get('source pieces not linked', 0), len(copies)),
-               fatal[:60] + ['DIFFERING COPY ' + c for c in copies[:400]] + other[:200])
+                              counts.get('writable', 0), len(fatal), counts.get('source pieces not linked', 0), len(copies),
+                              base),
+              fatal[:60] + ['DIFFERING COPY ' + c for c in copies[:400]] + other[:200])
+    out['differing_copies'] = copy_rows  # every call into a differing copy of ours (the type-confusion candidates)
+    return out
 
 
 def audit_relocations(im):
