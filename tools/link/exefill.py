@@ -565,6 +565,49 @@ class Plan:
         self.table = L.daodb.table()
 
     # ---------------------------------------------------------------- source pieces
+    # aligned 128-bit memory operands: a misaligned address faults at run time
+    ALIGNED_SSE = {'movaps', 'movapd', 'movdqa', 'movntps', 'movntpd', 'movntdq', 'movntdqa', 'addps', 'addpd', 'subps',
+                   'subpd', 'mulps', 'mulpd', 'divps', 'divpd', 'minps', 'minpd', 'maxps', 'maxpd', 'andps', 'andpd',
+                   'andnps', 'andnpd', 'orps', 'orpd', 'xorps', 'xorpd', 'sqrtps', 'sqrtpd', 'unpcklps', 'unpckhps',
+                   'unpcklpd', 'unpckhpd', 'cmpps', 'cmppd', 'haddps', 'hsubps', 'addsubps', 'cvtdq2ps', 'cvtps2dq',
+                   'cvttps2dq', 'pand', 'pandn', 'por', 'pxor', 'paddb', 'paddw', 'paddd', 'paddq', 'psubb', 'psubw',
+                   'psubd', 'psubq', 'pmullw', 'pmuludq', 'pcmpeqb', 'pcmpeqw', 'pcmpeqd', 'pcmpgtb', 'pcmpgtw',
+                   'pcmpgtd', 'punpcklbw', 'punpcklwd', 'punpckldq', 'punpckhbw', 'punpckhwd', 'punpckhdq', 'pshufb',
+                   'pshufd', 'rsqrtps', 'rcpps', 'comiss_', 'packuswb', 'packsswb', 'packssdw'}
+
+    def sse_aligned_sites(self):
+        """Sorted data addresses the exe's code reaches with an aligned SSE memory operand (the absolute displacement of
+        such an instruction; an array indexed from it is reached through the same base)."""
+        if getattr(self, '_sse_sites', None) is not None:
+            return self._sse_sites
+        import capstone
+        md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+        md.detail = True
+        text = self.exe.sections['.text']
+        found = set()
+        for site in self.exe.sites:
+            if not text['lo'] <= site < text['hi']:
+                continue
+            target = self.exe.relocs[site]
+            if text['lo'] <= target < text['hi']:
+                continue
+            for back in range(2, 10):  # the instruction starts before its 32-bit displacement
+                start = site - back
+                ins = next(md.disasm(self.exe.read(start, 15), start, count=1), None)
+                if ins is None or ins.disp_size != 4 or start + ins.disp_offset != site:
+                    continue
+                if ins.mnemonic in self.ALIGNED_SSE and any(o.type == 3 and o.size == 16 for o in ins.operands):
+                    found.add(target)
+                break
+        self._sse_sites = sorted(found)
+        self.stats['data addresses reached by aligned SSE accesses'] = len(found)
+        return self._sse_sites
+
+    def needs_alignment(self, lo, hi):
+        sites = self.sse_aligned_sites()
+        k = bisect.bisect_left(sites, lo)
+        return k < len(sites) and sites[k] < hi
+
     def cuts_pointer(self, lo, hi):
         """Whether [lo, hi) starts or ends inside one of the exe's relocated pointers (then it is not the exe's object)."""
         return any(s + 4 > lo for s in self.exe.sites_in(lo - 3, lo)) or any(s + 4 > hi for s in self.exe.sites_in(hi - 3, hi))
@@ -703,8 +746,10 @@ class Plan:
                     self.stats['data refused: a placeholder name (the exe object supplies it)'] += 1
                     refuse = 'a placeholder name: the exe object supplies it' if self.allowed(a) else 'outside --source-ranges'
                 fits = False
-            # alignment is part of the object: where the exe's address is 16-aligned (SSE loads and stores rely on it),
-            # ours must be at a 16-aligned offset of its section, and the section is then aligned to 16
+            # alignment matters only where code relies on it: a symbol the exe's code reaches with an aligned SSE load or
+            # store (movaps, movdqa, packed arithmetic with a memory operand) must be at a 16-aligned offset of its
+            # section, and the section is then aligned to 16; a __declspec(align) symbol is already at one in ours.
+            # The exe's address being 16-aligned by chance asks nothing of ours.
             # and so is writability: what the exe keeps writable (code writes it) must not be read-only in ours
             if self.exe.section_of(a) in ('.data', '.tls') and not it['section'].startswith(('.data', '.bss', '.tls')):
                 if fits:
@@ -712,7 +757,7 @@ class Plan:
                     refuse = 'writable in the exe, read-only in ours'
                 fits = False
             raise16 = []
-            if a % 16 == 0 and it['section'].startswith(('.data', '.bss')):
+            if a % 16 == 0 and it['section'].startswith(('.data', '.bss')) and self.needs_alignment(a, a + it['size']):
                 places = ([(s, k, v + it['offset'] - it['value']) for s, k, v in self.ext_def.get(sym, ())]
                           if it['external'] else [(src, it['idx'], it['offset'])])
                 if any(off % 16 for s, k, off in places):
