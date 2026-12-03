@@ -681,3 +681,13 @@ void EC::Cutscene::Actor::ActionJumpToCamera::Update(float dt, float tLocal)
     actor->SetOrientation(orientation, true);
     actor->fov = fov;
 }
+
+// Globals the exe builds at start-up, named by address; no code of ours reads them yet.
+// A line marked "unit not proven" is placed only by its tu_map object range.
+ECBase::ECString DAT_00c4c158(L"<chest>");
+ECBase::ECString DAT_00c4c174(L"GlovesM1");
+ECBase::ECString DAT_00c4c190(L"BootsM1");
+ECBase::ECString DAT_00c4c1ac(L"<main_weapon>");
+ECBase::ECString DAT_00c4c1c8(L"<offhand_weapon>");
+ECBase::ECString DAT_00c4c1e4(L"HelmetM1");
+ECBase::ECString DAT_00c4c200(L"CloakM1");

@@ -33,6 +33,7 @@
 #include "CCCreatureStats.h"
 #include "CCCombatData.h"
 #include "StringPairEntry.h"
+#include "WeaponSetRecord.h"
 #include "CCPlaceable.h"
 #include "CCArea.h"
 #include "CCItem.h"
@@ -1894,7 +1895,7 @@ void CSSubActionHandler::SetWeaponState(CCCreature *creature, int mode, unsigned
     if (creature->movementController.combatSpeed == bVar5)
         return;
     int *piVar4 = creature->combatData->GetVectorCopy_0x1C(local48);
-    bool bVar2 = *piVar4 == CCCombatData::s_weaponSetNone.kind;
+    bool bVar2 = *piVar4 == CCCombatData::s_weaponSetNone.styleId;
     ((NameRegistry::Entry40 *)local48)->~Entry40();
     if (!bVar2)
         return;

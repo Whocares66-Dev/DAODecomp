@@ -10665,15 +10665,15 @@ int CCCreature::GetDeathblowAttackAnimationId()
     int iVar1 = 0;
     CombatTreeSetRecord record = combatData->GetCombatTreeSetRecord();
     int v = record.weaponSet;
-    if (v == CCCombatData::s_weaponSetWS.kind || v == CCCombatData::s_weaponSetOW.kind)
+    if (v == CCCombatData::s_weaponSetWS.styleId || v == CCCombatData::s_weaponSetOW.styleId)
     {
         iVar1 = 0x150;
     }
-    else if (v == CCCombatData::s_weaponSetTW.kind)
+    else if (v == CCCombatData::s_weaponSetTW.styleId)
     {
         iVar1 = 0x151;
     }
-    else if (v == CCCombatData::s_weaponSetDW.kind)
+    else if (v == CCCombatData::s_weaponSetDW.styleId)
     {
         iVar1 = 0x152;
     }
@@ -10969,15 +10969,15 @@ int CCCreature::GetKillerDeathAnimation()
             {
                 CombatTreeSetRecord record = creature->combatData->GetCombatTreeSetRecord();
                 int w = record.weaponSet;
-                if (w == CCCombatData::s_weaponSetWS.kind || w == CCCombatData::s_weaponSetOW.kind)
+                if (w == CCCombatData::s_weaponSetWS.styleId || w == CCCombatData::s_weaponSetOW.styleId)
                 {
                     result = 0x16c;
                 }
-                else if (w == CCCombatData::s_weaponSetTW.kind)
+                else if (w == CCCombatData::s_weaponSetTW.styleId)
                 {
                     result = 0x16d;
                 }
-                else if (w == CCCombatData::s_weaponSetDW.kind)
+                else if (w == CCCombatData::s_weaponSetDW.styleId)
                 {
                     result = 0x16e;
                 }

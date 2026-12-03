@@ -10,7 +10,6 @@
 #include <stddef.h>
 class CGameEffect;
 class Equipment;
-class StringPairEntry;
 
 class CCCombatData
 {
@@ -35,11 +34,11 @@ class CCCombatData
     CombatTreeSetRecord GetCombatTreeSetRecord();               // 0x00616C20 (the copy of weaponSetRecord, by value)
     ~CCCombatData();                                            // 0x007C38D0
 
-    static const StringPairEntry s_weaponSetNone;
-    static const StringPairEntry s_weaponSetOW;
-    static const StringPairEntry s_weaponSetWS;
-    static const StringPairEntry s_weaponSetTW;
-    static const StringPairEntry s_weaponSetDW;
+    static const WeaponSetRecord s_weaponSetNone;
+    static const WeaponSetRecord s_weaponSetOW;
+    static const WeaponSetRecord s_weaponSetWS;
+    static const WeaponSetRecord s_weaponSetTW;
+    static const WeaponSetRecord s_weaponSetDW;
 
     int combatState;                                 // +0x0 structs.csv
     unsigned int attackTargetId;                     // +0x4

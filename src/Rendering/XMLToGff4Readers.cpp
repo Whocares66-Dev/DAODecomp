@@ -1,3 +1,4 @@
+#include <limits>
 #include "GraphicsStructures/XMLToGff4Converter.h"
 #include "XML_Document_Node.h"
 #include "GraphicsStructures/VertexElement.h"
@@ -11,7 +12,7 @@
 #include <windows.h>
 
 extern ECBase::ECString g_emptyString;
-float g_jointLimitInfinity;
+float g_jointLimitInfinity = std::numeric_limits<float>::infinity();
 
 namespace GraphicsStructures
 {

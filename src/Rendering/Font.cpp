@@ -1,3 +1,4 @@
+#include "ECBase/ECString.h"
 #include "GraphicsStructures/Font.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/Batch.h"
@@ -185,3 +186,7 @@ int GraphicsStructures::Font::s_defaultMaterialName[7];
 int GraphicsStructures::Font::s_defaultSemanticName[7];
 
 ECBase::ECString GraphicsStructures::Font::s_defaultDefinitionName(L"Arial12.fnt");
+
+// Globals the exe builds at start-up, named by address; no code of ours reads them yet.
+// A line marked "unit not proven" is placed only by its tu_map object range.
+ECBase::ECString DAT_00c31908(L"Arial");

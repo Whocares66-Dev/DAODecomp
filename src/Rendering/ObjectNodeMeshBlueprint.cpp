@@ -806,7 +806,7 @@ GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint
 
 GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetMeshBlueprint()
 {
-    return this;
+    return 0;
 }
 
 GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::ObjectNodeBlueprint::GetPointLightBlueprint()

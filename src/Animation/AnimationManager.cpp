@@ -1,3 +1,5 @@
+#include "MapWithDescriptor.h"
+#include "LocString.h"
 #include "Animation/AnimationManager.h"
 #include "AnimationEvent.h"
 #include "Animation/AnimationTree.h"
@@ -722,3 +724,10 @@ double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipNam
 }
 
 // FUNCTION: 0x00815870 Graphics::IMemoryFootprint::~IMemoryFootprint
+
+// Globals the exe builds at start-up: named by address, no code of ours reads them yet. Where a line says so, the unit
+// is not proven. reads them yet.
+MapWithDescriptor DAT_00c38f74((LocString())); // unit not proven: placed by tu_map object range
+MapWithDescriptor DAT_00c38fac((LocString())); // unit not proven: placed by tu_map object range
+MapWithDescriptor DAT_00c38fe4((LocString())); // unit not proven: placed by tu_map object range
+MapWithDescriptor DAT_00c3901c((LocString())); // unit not proven: placed by tu_map object range

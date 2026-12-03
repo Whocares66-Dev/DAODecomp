@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 
+#include <limits>
 #include "GraphicsStructures/EmitterUpdateTask.h"
 #include <windows.h>
 #include "dao_x87.h"
@@ -976,7 +977,7 @@ void GraphicsStructures::ObjectNodeEmitter::FillSplats()
     }
 }
 
-float GraphicsStructures::ObjectNodeEmitter::s_infinity;
+float GraphicsStructures::ObjectNodeEmitter::s_infinity = std::numeric_limits<float>::infinity();
 
 // FUNCTION: 0x0053DCA0
 const std::wstring &GraphicsStructures::ObjectNodeEmitter::GetPhysicsMaterial() const

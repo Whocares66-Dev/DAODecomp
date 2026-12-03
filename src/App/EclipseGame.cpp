@@ -1,3 +1,4 @@
+#include <limits>
 #include "EclipseGame.h"
 #include "Input/DeviceStates.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -43,6 +44,9 @@
 #include "Resources.h"
 #include "CTlkTable.h"
 #include "LocString.h"
+#include "MapWithDescriptor.h"
+#include "ECBase/ECDynArray.h"
+#include <math.h>
 #include "ECResMan.h"
 bool g_splashScreenActive = true;
 
@@ -53,6 +57,16 @@ bool g_splashScreenActive = true;
 #undef CreateDirectory
 
 EclipseGame *g_eclipseGame;
+double DAT_00c1d0a8 = HUGE_VAL;
+MapWithDescriptor DAT_00c1d0b0((LocString()));
+MapWithDescriptor DAT_00c1d0e8((LocString()));
+MapWithDescriptor DAT_00c1d120((LocString()));
+MapWithDescriptor DAT_00c1d158((LocString()));
+ECBase::ECDynArray<unsigned int> DAT_00c1d1a4(0);
+MapWithDescriptor DAT_00c1d2b8((LocString()));
+MapWithDescriptor DAT_00c1d2f0((LocString()));
+MapWithDescriptor DAT_00c1d328((LocString()));
+MapWithDescriptor DAT_00c1d360((LocString()));
 extern Eclipse::IGraphicsInternal *g_graphics;
 AddInsManager g_addInsManager;
 OnlineFeatures g_onlineFeatures;
@@ -1546,7 +1560,7 @@ ECBase::ECString EclipseGame::GetStartupScript()
 
 int EclipseGame::s_exitCode;
 
-float EclipseGame::s_infinity;
+float EclipseGame::s_infinity = std::numeric_limits<float>::infinity();
 
 // FUNCTION: 0x0054F810
 bool EclipseGame::IsConsoleEnabled()

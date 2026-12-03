@@ -691,3 +691,25 @@ void AnimBaseWield::SetWeaponTrailsEnabled(bool enabled)
 // FUNCTION: 0x00AD94C0 `AnimBaseWield::LoadWeapon'::`9'::`dynamic atexit destructor for 's_meshList''
 
 // FUNCTION: 0x00AD94D0 `AnimBaseWield::SetWeaponTrailsEnabled'::`10'::`dynamic atexit destructor for 's_nodeList''
+
+// Globals the exe builds at start-up: named by address, no code of ours reads them yet. Where a line says so, the unit
+// is not proven. reads them yet.
+ECBase::ECString DAT_00c4be0c(L"paperdoll");        // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4be28(L"player");           // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4be4c(L"");                 // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c2b8(L"FaceM1");           // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c2d4(L"EyesM1");           // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c2f0(L"HairM1");           // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c30c(L"BeardM1");          // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c328(L"NeckM1");           // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c344(L"LashesM1");         // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c368(L"<chest>");          // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c384(L"GlovesM1");         // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c3a0(L"BootsM1");          // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c3bc(L"<main_weapon>");    // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c3d8(L"<offhand_weapon>"); // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c3f4(L"HelmetM1");         // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c410(L"CloakM1");          // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c488(L"FaceM1");           // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c4a4(L"EyesM1");           // unit not proven: placed by tu_map object range
+ECBase::ECString DAT_00c4c4c0(L"HairM1");           // unit not proven: placed by tu_map object range

@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #define PATHFINDING_SEARCH_ENVIRONMENT_IMPLEMENTATION
+#include <limits>
 #include "Pathfinding/Grid.h"
 #include <intrin.h>
 #include <stdlib.h>
@@ -58,7 +59,7 @@ struct __declspec(align(16)) AlignedPoint
     }
 };
 
-float Pathfinding::Grid::s_infinityClear;
+float Pathfinding::Grid::s_infinityClear = std::numeric_limits<float>::infinity();
 
 // FUNCTION: 0x00A455C0
 bool Pathfinding::Grid::CanStep(unsigned fromRow, unsigned fromColumn, unsigned toRow, unsigned toColumn)

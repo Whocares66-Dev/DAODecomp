@@ -806,8 +806,6 @@ static __forceinline float PullInLength(__m128 v, Math::Vector4f &t)
     return sqrtf(t.x * t.x + t.y * t.y + t.z * t.z);
 }
 
-const float DAT_00B107FC = 9.999999974752427e-07f;
-
 static __forceinline void ScaleYZ(float *dst, const float *src, float s)
 {
     dst[0] = src[0] * s;
@@ -841,7 +839,7 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
         _mm_sub_ps(_mm_add_ps(*(__m128 *)&vectors.delta, *(__m128 *)&rawPosition), *(__m128 *)&finalPosition);
     float distanceSquared =
         vectors.delta.x * vectors.delta.x + vectors.delta.y * vectors.delta.y + vectors.delta.z * vectors.delta.z;
-    if (distanceSquared > DAT_00B107FC)
+    if (distanceSquared > 9.999999974752427e-07f)
     {
         Vector3::Normalized((Vector3 *)&vectors.offset, (Vector3 *)&vectors.delta);
         orientation.GetYAxis((float *)&vectors.delta);
@@ -852,7 +850,7 @@ void CameraRig::ApplyPullInHit(const Math::Vector4f *hitPosition, float dt)
             return;
         }
     }
-    if (fabs(wantedDistance - pullIn) > DAT_00B107FC && pullIn < wantedDistance)
+    if (fabs(wantedDistance - pullIn) > 9.999999974752427e-07f && pullIn < wantedDistance)
     {
         volatile float step = s_pullInRate * dt;
         double nextDistance = pullIn + step;

@@ -24,7 +24,7 @@ Console::ConsoleString::ConsoleString(const wchar_t *text, float timeToLive)
     SetTimeToLive(timeToLive);
     double fade = s_lineFadeSeconds;
     int *d = color;
-    const int *sc = s_visibleColor;
+    const int *sc = s_visibleColor.words;
     d[0] = sc[0];
     d[1] = sc[1];
     d[2] = sc[2];
@@ -57,19 +57,19 @@ void Console::ConsoleString::UpdateColor()
 {
     if (remainingSeconds >= 5.0f)
     {
-        color[0] = s_visibleColor[0];
-        color[1] = s_visibleColor[1];
-        color[2] = s_visibleColor[2];
-        color[3] = s_visibleColor[3];
+        color[0] = s_visibleColor.words[0];
+        color[1] = s_visibleColor.words[1];
+        color[2] = s_visibleColor.words[2];
+        color[3] = s_visibleColor.words[3];
         return;
     }
     float t = remainingSeconds / fadeSeconds;
     if (t < 0.0f)
     {
-        color[0] = s_fadedColor[0];
-        color[1] = s_fadedColor[1];
-        color[2] = s_fadedColor[2];
-        color[3] = s_fadedColor[3];
+        color[0] = s_fadedColor.words[0];
+        color[1] = s_fadedColor.words[1];
+        color[2] = s_fadedColor.words[2];
+        color[3] = s_fadedColor.words[3];
         return;
     }
     if (t >= 1.0f)
@@ -80,9 +80,9 @@ void Console::ConsoleString::UpdateColor()
     int sum[4];
     int scaledVisible[4];
     int *r = (int *)((Math::VectorUA4f *)Math::Vector4f::Scaled_cdecl((Math::Vector4f *)scaledVisible, t,
-                                                                      (const Math::Vector4f *)s_visibleColor))
+                                                                      (const Math::Vector4f *)&s_visibleColor))
                  ->Add(sum, Math::Vector4f::Scaled_cdecl((Math::Vector4f *)scaledFaded, 1.0f - t,
-                                                         (const Math::Vector4f *)s_fadedColor));
+                                                         (const Math::Vector4f *)&s_fadedColor));
     color[0] = r[0];
     color[1] = r[1];
     color[2] = r[2];
@@ -91,8 +91,10 @@ void Console::ConsoleString::UpdateColor()
 
 const float Console::s_lineFadeSeconds = 5.0f;
 int Console::ConsoleString::s_nextId = 1;
-int Console::ConsoleString::s_visibleColor[4];
-int Console::ConsoleString::s_fadedColor[4];
+static Console::ConsoleColorValue DAT_00c135ac(255.0f, 255.0f, 255.0f, 255.0f);
+static Console::ConsoleColorValue DAT_00c135bc(255.0f, 255.0f, 255.0f, 0.0f);
+Console::ConsoleColor Console::ConsoleString::s_visibleColor(DAT_00c135ac);
+Console::ConsoleColor Console::ConsoleString::s_fadedColor(DAT_00c135bc);
 
 // FUNCTION: 0x00870300
 int Console::ConsoleString::GetId()
