@@ -19,6 +19,18 @@ void M2DA::ClearCounts()
     isLoaded = 0;
 }
 
+// Folded with Physics::PhysicsActor::GetUnk40 (0x00875210).
+unsigned int M2DA::GetColumnCount()
+{
+    return static_cast<unsigned int>(columnCount);
+}
+
+// Folded with Fesl::GameManagerParametersImpl::GetDemanglerType (0x00424040).
+int M2DA::vf14()
+{
+    return rowCount;
+}
+
 // From src/Resources/0x004EBC50_M2DA_GetCellTypeByRowId.cpp
 // FUNCTION: 0x004EBC50
 bool M2DA::GetCellTypeByRowId(int rowId, unsigned int columnHash, int *out)
@@ -481,4 +493,40 @@ bool M2DA::GetBoolByRowIndex(int rowIndex, unsigned int columnHash, unsigned cha
         return GetBoolByIndices(rowIndex, columnIndex, out);
     }
     return false;
+}
+
+// Folded with ECBase::ECDynArray<Multithreading::Thread *>::DeleteAllVirtual (0x007B7440).
+template <> void ECBase::ECDynArray<G2DA *>::DeleteAllVirtual(unsigned char release)
+{
+    const size_t count = size();
+    for (size_t i = 0; i < count; ++i)
+    {
+        G2DA *part = ElementAt(i);
+        if (part != 0)
+        {
+            delete part;
+        }
+    }
+    if (release)
+    {
+        clear();
+        std::vector<G2DA *>().swap(*this);
+    }
+    else
+    {
+        resize(0, 0);
+    }
+}
+
+// Folded with ECBase::ECDynArray<GameModeRequest>::InsertAt (0x00641220).
+template <> void ECBase::ECDynArray<Gff4::StructReader>::InsertAt(const Gff4::StructReader &value, unsigned int index)
+{
+    if (index < this->size())
+    {
+        this->insert(this->begin() + index, value);
+    }
+    else
+    {
+        this->push_back(value);
+    }
 }

@@ -26,7 +26,6 @@ class WorldTimer : public EC::ITimer
     void Advance();
     __int64 TotalMicroseconds();
     void SetWorldTime(int day, int ms, bool update);
-    void SetWorldTime(int day, int ms, int update);
     void WorldTime(int *day, unsigned int *ms);
     int AddTime(int day1, int ms1, int day2, int ms2, int *outDay, int *outMs);
     int CompareTimes(int day1, int ms1, int day2, int ms2);
@@ -37,7 +36,7 @@ class WorldTimer : public EC::ITimer
     void Freeze();
     void Unfreeze();
     void SetMinutesPerHour(unsigned char minutes);
-    void SetDateTime(int year, int month, int day, int hour, int minute, int second, int ms, int flag);
+    void SetDateTime(int year, int month, int day, int hour, int minute, int second, int ms, bool flag);
     int SubtractTimes(int day1, int ms1, int day2, int ms2, int *outDay, int *outMs);
     static int DefineSaveStruct(Gff4::RootedFile *r);
     unsigned char fixedStep;                    // +0x20 own, 5 files; also: uint8_t fixedStep

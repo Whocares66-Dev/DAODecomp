@@ -83,9 +83,9 @@ ECBase::ECString __stdcall Resources::BuildPackagePath(const ECBase::ECString &n
 
 // From src/Resources/0x005D5DD0_Resources_BuildPackageFolder.cpp
 // FUNCTION: 0x005D5DD0
-ECBase::ECString __stdcall Resources::BuildPackageFolder(const ECBase::ECString &package, const ECBase::ECString &alias)
+ECBase::ECString CClientExoApp::BuildPackageFolder(const ECBase::ECString &package, const ECBase::ECString &alias)
 {
-    ECBase::ECString path = BuildPackagePath(package);
+    ECBase::ECString path = Resources::BuildPackagePath(package);
     if (alias.size() != 0)
         path.append(ECFileAccess::Aliases::Get()->Find(alias));
     else

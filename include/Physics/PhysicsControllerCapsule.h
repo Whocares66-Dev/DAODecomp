@@ -213,25 +213,29 @@ class PhysicsControllerCapsule : public Physics::IPhysicsControllerCapsule
     virtual void SetInteraction(int value);           // new slot 11, matched, 0x00838460
     virtual int GetInteraction();                     // new slot 12, matched, 0x008384B0
     virtual void ReportSceneChanged();                // new slot 13, matched, 0x00837E20
-    virtual void vf38();                              /* new slot 14, not yet matched */
-    virtual bool IsCollidingSides();                  // new slot 15, matched, 0x00838220
-    virtual bool IsCollidingUp();                     // new slot 16, matched, 0x00838230
-    virtual void SetUserObject(void *userObject);     // new slot 17, matched, 0x00837FB0
-    virtual void *GetUserObject();                    // new slot 18, matched, 0x00838010
-    virtual void SetTrigger(int trigger);             // new slot 19, matched, 0x008385F0
-    virtual void SetActorUserData(void *userData);    // new slot 20, matched, 0x00838070
-    virtual void SetActorGroup(int group);            // new slot 21, matched, 0x008380C0
-    virtual void SetShapesGroup(int arg);             // new slot 22, matched, 0x00838650
-    virtual void SetGroupsMask(unsigned int mask);    // new slot 23, matched, 0x00838120
-    virtual void vf60();                              /* new slot 24, not yet matched */
-    virtual float GetRadius();                        // new slot 25, matched, 0x00837E50
-    virtual bool SetRadius(float r);                  // new slot 26, matched, 0x00837EA0
-    virtual float GetHeight();                        // new slot 27, matched, 0x00837F00
-    virtual bool SetHeight(float h);                  // new slot 28, matched, 0x00837F50
+    virtual bool IsCollidingDown();  // new slot 14, folded with PhysicsControllerBox::IsCollidingDown (0x00838210)
+    virtual bool IsCollidingSides(); // new slot 15, matched, 0x00838220
+    virtual bool IsCollidingUp();    // new slot 16, matched, 0x00838230
+    virtual void SetUserObject(void *userObject);              // new slot 17, matched, 0x00837FB0
+    virtual void *GetUserObject();                             // new slot 18, matched, 0x00838010
+    virtual void SetTrigger(int trigger);                      // new slot 19, matched, 0x008385F0
+    virtual void SetActorUserData(void *userData);             // new slot 20, matched, 0x00838070
+    virtual void SetActorGroup(int group);                     // new slot 21, matched, 0x008380C0
+    virtual void SetShapesGroup(int arg);                      // new slot 22, matched, 0x00838650
+    virtual void SetGroupsMask(unsigned int mask);             // new slot 23, matched, 0x00838120
+    virtual IPhysicsControllerShape *GetNxCapsuleController(); // new slot 24, folded with
+                                                               // PhysicsControllerBox::GetNxBoxController
+    virtual float GetRadius();                                 // new slot 25, matched, 0x00837E50
+    virtual bool SetRadius(float r);                           // new slot 26, matched, 0x00837EA0
+    virtual float GetHeight();                                 // new slot 27, matched, 0x00837F00
+    virtual bool SetHeight(float h);                           // new slot 28, matched, 0x00837F50
     PhysicsControllerCapsule(PhysicsScene *s, IPhysicsControllerShape *sh);
     PhysicsScene *scene;
     IPhysicsControllerShape *shape;
-    unsigned char collidingDown;
+    union {
+        unsigned char collidingDown;
+        bool isCollidingDown;
+    };
     union {
         unsigned char collidingSides;
         bool isCollidingSides;

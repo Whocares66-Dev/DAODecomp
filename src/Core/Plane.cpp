@@ -4,6 +4,7 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #include "Math/Vector4f.h"
+#include "Math/Vector3Decl.h"
 #include "Math/Float4.h"
 #include <xmmintrin.h>
 #include <math.h>
@@ -19,7 +20,6 @@ struct __declspec(align(16)) Vector4
 struct __declspec(align(16)) Vector3
 {
     float x, y, z;
-    static Vector4 *Normalized(void *out, const Vector3 *v);
 };
 
 struct Vec4
@@ -31,16 +31,12 @@ struct Vec4
 
 using Math::Plane;
 
-using Math::Vector3;
-
 using Math::Vec4;
 
-static __forceinline float Dot(const Vector3 &a, const Vector3 &b)
+static __forceinline float Dot(const Math::Vector3 &a, const Math::Vector3 &b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
-
-using namespace Math;
 
 using Math::Vector4;
 
@@ -66,17 +62,17 @@ Math::Plane::Plane() : normal(0.0f, 0.0f, 1.0f)
 
 // From src/Core/0x004D4270_Math_Plane_PlaneFromPointNormal.cpp
 // FUNCTION: 0x004D4270
-Plane::Plane(const Vector3 *point, const Vector3 *normal) : normal(0.0f, 0.0f, 0.0f)
+Plane::Plane(const Math::Vector3 *point, const Math::Vector3 *normal) : normal(0.0f, 0.0f, 0.0f)
 {
     Vec4 buf;
-    float *r = (float *)Vector3::Normalized(&buf, normal);
+    float *r = (float *)::Vector3::Normalized((::Vector3 *)&buf, (const ::Vector3 *)normal);
     this->normal.v = *(__m128 *)r;
-    this->normal.w = Dot(*(const Vector3 *)&this->normal, *point);
+    this->normal.w = Dot(*(const Math::Vector3 *)&this->normal, *point);
 }
 
 // From src/Core/0x004D42D0_Math_Plane_SignedDistance.cpp
 // FUNCTION: 0x004D42D0
-float Plane::SignedDistance(const Vector3 *p) const
+float Plane::SignedDistance(const Math::Vector3 *p) const
 {
     float dot = normal.x * p->x + normal.y * p->y + normal.z * p->z;
     return dot - normal.w;
@@ -84,12 +80,12 @@ float Plane::SignedDistance(const Vector3 *p) const
 
 // From src/Core/0x004D4300_Math_Plane_IntersectSegment.cpp
 // FUNCTION: 0x004D4300
-bool Plane::IntersectSegment(const Vector3 *start, const Vector3 *end, Vector3 *out, bool clamp) const
+bool Plane::IntersectSegment(const Math::Vector3 *start, const Math::Vector3 *end, Math::Vector3 *out, bool clamp) const
 {
-    const Vector3 *startCopy = (const Vector3 *volatile &)start;
+    const Math::Vector3 *startCopy = (const Math::Vector3 *volatile &)start;
     static unsigned int s_guard;
-    static Vector3 s_segmentDir;
-    const Vector3 *endCopy;
+    static Math::Vector3 s_segmentDir;
+    const Math::Vector3 *endCopy;
     if (!(s_guard & 1))
     {
         endCopy = end;
@@ -100,7 +96,7 @@ bool Plane::IntersectSegment(const Vector3 *start, const Vector3 *end, Vector3 *
     }
     else
     {
-        endCopy = (const Vector3 *volatile &)end;
+        endCopy = (const Math::Vector3 *volatile &)end;
     }
     __m128 finish = *(const __m128 *)endCopy;
     _ReadWriteBarrier();
@@ -136,7 +132,7 @@ bool Plane::IntersectSegment(const Vector3 *start, const Vector3 *end, Vector3 *
             result = true;
         }
 
-        Vector3 offset;
+        Math::Vector3 offset;
         offset.x = s_segmentDir.x * t;
         offset.y = s_segmentDir.y * t;
         offset.z = s_segmentDir.z * t;
@@ -148,12 +144,12 @@ bool Plane::IntersectSegment(const Vector3 *start, const Vector3 *end, Vector3 *
 
 // From src/Core/0x004D4450_Math_Plane_SetFromPointNormal.cpp
 // FUNCTION: 0x004D4450
-void Plane::SetFromPointNormal(const Vector3 *point, const Vector3 *src)
+void Plane::SetFromPointNormal(const Math::Vector3 *point, const Math::Vector3 *src)
 {
     Vector4 buf;
-    Vector4 *r = Vector3::Normalized(&buf, src);
+    Vector4 *r = (Vector4 *)::Vector3::Normalized((::Vector3 *)&buf, (const ::Vector3 *)src);
     normal.v = *(__m128 *)r;
-    normal.w = Dot(*(const Vector3 *)&normal, *point);
+    normal.w = Dot(*(const Math::Vector3 *)&normal, *point);
 }
 
 // From src/Core/0x004D44A0_Math_Plane_SetFromNormalDistance.cpp

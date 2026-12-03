@@ -13,7 +13,6 @@ class MaterialObject;
 class Texture;
 } // namespace Graphics
 
-
 // The name-keyed caches of safe pointers (AnimationManager, MaterialObjectManager,
 // TextureManager): the constructor and destructor stay out of line, one body for
 // every instantiation of 8-byte values.
@@ -83,7 +82,8 @@ template WStringMap<EclipsePrivate::CContentBank *>::WStringMap(EclipsePrivate::
 // FUNCTION: 0x00A5E9F0 WStringMap<EclipsePrivate::CategoryData *>::Find
 template WStringMap<EclipsePrivate::CategoryData *>::FindResult WStringMap<EclipsePrivate::CategoryData *>::Find(
     const ECBase::ECString &);
-template WStringMap<CategoryDuckingEvent *>::FindResult WStringMap<CategoryDuckingEvent *>::Find(const ECBase::ECString &);
+template WStringMap<CategoryDuckingEvent *>::FindResult WStringMap<CategoryDuckingEvent *>::Find(
+    const ECBase::ECString &);
 template WStringMap<ECBase::ECDynArray<SoundEventInstance *> *>::FindResult WStringMap<
     ECBase::ECDynArray<SoundEventInstance *> *>::Find(const ECBase::ECString &);
 template WStringMap<EclipsePrivate::CContentBank *>::FindResult WStringMap<EclipsePrivate::CContentBank *>::Find(
@@ -208,3 +208,8 @@ template WStringMap<AnimBase::TreeClipCache *>::~WStringMap();
 template WStringMap<AnimTbi *>::WStringMap(AnimTbi *);
 template WStringMap<AnimTbi *>::~WStringMap();
 template WStringMap<EclipsePrivate::CategoryData *>::~WStringMap();
+template WStringMap<RIMTree *>::WStringMap(RIMTree *);
+template WStringMap<RIMTree *>::~WStringMap();
+template bool WStringMap<RIMTree *>::Insert(const ECBase::ECString &, RIMTree *const &);
+template bool WStringMap<ResourceProcessor *>::Insert(const ECBase::ECString &, ResourceProcessor *const &);
+template ResourceProcessor *&WStringMap<ResourceProcessor *>::GetOrDefault(const ECBase::ECString &);

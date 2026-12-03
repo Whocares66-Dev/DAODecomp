@@ -29,3 +29,13 @@ Physics::ConvexShapePrototype::ConvexShapePrototype()
     field_0xFC = 0;
     field_0x100 = 0;
 }
+
+// Folded with Physics::MeshShapePrototype::GetMemoryFootprint (0x0081B2E0).
+void Physics::ConvexShapePrototype::GetMemoryFootprint(int *sizeOut, int *extraOut)
+{
+    *sizeOut = 0;
+    *extraOut = 0;
+    *sizeOut += 0x110;
+    *sizeOut = field_0xE8 * field_0xE0 + *sizeOut;
+    *sizeOut = *sizeOut + field_0xEC * field_0xE4 * 3;
+}

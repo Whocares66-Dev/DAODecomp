@@ -224,6 +224,13 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetD6TwistMotionOrDistanceFlags(
         data28->d6TwistFlags = motion;
 }
 
+// Folded with SetD6TwistMotionOrDistanceFlags (0x005AEF30).
+void GraphicsStructures::PHYToBlueprintBuilder::SetDistanceFlags(unsigned int flags)
+{
+    if (data28)
+        data28->d6TwistFlags = flags;
+}
+
 // From
 // src/Physics/0x005AEF50_GraphicsStructures_PHYToBlueprintBuilder_SetD6Drive.cpp
 // FUNCTION: 0x005AEF50
@@ -1099,4 +1106,5 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalJointSpring(const Ma
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::PHYToBlueprintBuilder::SetShapeFadeable(bool)
-{}
+{
+}

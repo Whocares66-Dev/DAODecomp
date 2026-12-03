@@ -5,14 +5,8 @@
 namespace LocalisedString
 {
 LocString __cdecl ReadGFF4(const void *base, int offset);
-}
-
-void *__cdecl FUN_0075BD30(void *out, const void *base, int offset);
-
-namespace LocalisedString
-{
-void *__cdecl ReadGFF4(void *out, const void *base, int offset);
-}
+LocString __cdecl ReadGFF4(const char *base, int offset);
+} // namespace LocalisedString
 
 // From src/Resources/0x0075BD30_LocalisedString_ReadGFF4.cpp
 // FUNCTION: 0x0075BD30
@@ -45,9 +39,7 @@ LocString __cdecl LocalisedString::ReadGFF4(const void *base, volatile int offse
 
 // From src/Resources/0x0075BE70_LocalisedString_ReadGFF4.cpp
 // FUNCTION: 0x0075BE70
-void *__cdecl LocalisedString::ReadGFF4(void *out, const void *base, int offset)
+LocString __cdecl LocalisedString::ReadGFF4(const char *base, int offset)
 {
-    volatile int unused = 0;
-    FUN_0075BD30(out, base, offset);
-    return out;
+    return LocalisedString::ReadGFF4(static_cast<const void *>(base), offset);
 }

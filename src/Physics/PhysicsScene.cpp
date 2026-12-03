@@ -265,6 +265,12 @@ template <> unsigned int Physics::PhysicsScene::PhysicsEntityReport<NxShape *>::
     return Physics::GetActorObjectId(&shape->getActor());
 }
 
+// Folded with Stub::ReturnZero_4 (0x009BD510).
+template <> unsigned int Physics::PhysicsScene::PhysicsEntityReport<unsigned int>::GetObjectId(unsigned int)
+{
+    return 0;
+}
+
 // FUNCTION: 0x00821000
 bool Physics::PhysicsScene::vfunction28()
 {

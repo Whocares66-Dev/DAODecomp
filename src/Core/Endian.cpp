@@ -87,6 +87,12 @@ void Endian::SwapQWordArray(void *p, int count)
     SwapUInt64Array(p, count);
 }
 
+// Folded with Endian::SwapQWordArray (0x004E9A50).
+void Endian::SwapDoubleArray(void *p, int count)
+{
+    SwapUInt64Array(p, count);
+}
+
 // From src/Core/0x004E9A60_Endian_SwapUInt32Array.cpp
 // FUNCTION: 0x004E9A60
 void Endian::SwapUInt32Array(void *p, int count)
@@ -105,6 +111,12 @@ void Endian::SwapUInt32Array(void *p, int count)
 
 // FUNCTION: 0x004E9A90
 void Endian::SwapDWordArray(void *p, int count)
+{
+    SwapUInt32Array(p, count);
+}
+
+// Folded with Endian::SwapDWordArray (0x004E9A90).
+void Endian::SwapFloatArray(void *p, int count)
 {
     SwapUInt32Array(p, count);
 }

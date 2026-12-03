@@ -101,6 +101,17 @@ const wchar_t *Multithreading::TaskGroup::GetName()
     return L"TaskGroup";
 }
 
+// Folded with Renderer::FrameBufferEffect::GetStageCount (0x0045F4E0).
+int Multithreading::TaskGroup::GetStageCount()
+{
+    Task **first = tasks.RawFirst();
+    if (first == 0)
+    {
+        return 0;
+    }
+    return static_cast<int>(tasks.RawLast() - first);
+}
+
 // FUNCTION: 0x004D7E60
 Multithreading::Task *Multithreading::TaskGroup::RemoveFromQueue(void *owner)
 {

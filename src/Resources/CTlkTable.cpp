@@ -12,15 +12,6 @@ Messages::ClassInfo CTlkTable::s_classInfo = {-1, 0};
 extern CClientOptions *g_ClientOptions;
 extern const unsigned int DAT_00AF046C;
 extern CTlkTable *g_tlkTable;
-// The exe inlines both: a Stub store of zero, and a call to Release.
-inline Resources::Resources()
-{
-    ((Stub *)this)->ClearDword_0x0();
-}
-inline Resources::~Resources()
-{
-    Release();
-}
 
 inline Messages::Private::MessageHandler::MessageHandler()
 {

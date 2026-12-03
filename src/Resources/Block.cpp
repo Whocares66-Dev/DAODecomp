@@ -355,16 +355,13 @@ unsigned char Gff4::Block::ReadByte(void *file, unsigned int offset)
 }
 
 // FUNCTION: 0x0062F700
-void *Gff4::Block::ReadTlkStringAt(void *out, unsigned int offset, TypeWord typeWord)
+LocString Gff4::Block::ReadTlkStringAt(unsigned int offset, TypeWord typeWord)
 {
-    volatile unsigned int local = 0;
     if (offset + 8 <= this->size)
     {
-        Data::StructAccessor::ReadFieldNameSet(out, this, offset);
-        return out;
+        return Data::StructAccessor::ReadFieldNameSet(this, offset);
     }
-    static_cast<LocString *>(out)->LocString::LocString();
-    return out;
+    return LocString();
 }
 
 namespace Data

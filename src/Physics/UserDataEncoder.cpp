@@ -214,3 +214,7 @@ void Physics::UserDataEncoder::NXU_notifyTriangleMesh(NxTriangleMesh *mesh, cons
         scene->RecordLoadedTriangleMesh(mesh);
     }
 }
+
+#include "ECBase/ECDynArrayOps.h"
+// Folded with Core::VectorReserveIfLarger<unsigned int> (0x004572A0).
+template void ECBase::ECDynArray<const char *>::ReserveIfAboveSize(unsigned int);

@@ -31,3 +31,10 @@ Physics::CapsuleShapePrototype::CapsuleShapePrototype()
 }
 
 const float Physics::CapsuleShapePrototype::s_capsuleAxisRotation = -1.5707964f;
+
+// Folded with Physics::BoxShapePrototype::GetMemoryFootprint (0x0052D490).
+void Physics::CapsuleShapePrototype::GetMemoryFootprint(int *size, int *extra)
+{
+    *size = 0xf0;
+    *extra = 0;
+}

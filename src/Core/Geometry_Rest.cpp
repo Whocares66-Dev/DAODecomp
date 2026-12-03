@@ -6,7 +6,7 @@
 
 static __forceinline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
 {
-    return a.y * b.y + a.x * b.x + offsetZ * b.z;
+    return a.y * b.y + b.x * a.x + offsetZ * b.z;
 }
 
 // A free add: the member operator+ changes the order NearestPointOnSegment loads its two subtractions in.
@@ -84,13 +84,24 @@ static __forceinline double SideOfEdge(const Math::Vector4f &point, const Math::
 
 // From src/Core/0x004EED50_Geometry_NearestPointOnSegment.cpp
 // FUNCTION: 0x004EED50
-Vector3f Geometry::NearestPointOnSegment(const Vector3f *a, const Vector3f *b, const Vector3f *p)
+Math::Vector4f *Geometry::NearestPointOnSegment(Math::Vector4f *out, const Math::Vector4f *a_, const Math::Vector4f *b_,
+                                                const Math::Vector4f *p_)
 {
+    const Vector3f *a = reinterpret_cast<const Vector3f *>(a_);
+    const Vector3f *b = reinterpret_cast<const Vector3f *>(b_);
+    const Vector3f *p = reinterpret_cast<const Vector3f *>(p_);
     if (Vector3::Equals(a, b))
-        return *a;
+    {
+        out->x = a->x;
+        out->y = a->y;
+        out->z = a->z;
+        return out;
+    }
 
     static Vector3f s_segmentDir(0.0f, 0.0f, 0.0f);
-    s_segmentDir.simd = _mm_sub_ps(b->simd, a->simd);
+    __m128 bSimd = b->simd;
+    __m128 aSimd = a->simd;
+    s_segmentDir.simd = _mm_sub_ps(bSimd, aSimd);
 
     float d = LengthSquared(s_segmentDir);
     if (d != 0.0f)
@@ -99,7 +110,8 @@ Vector3f Geometry::NearestPointOnSegment(const Vector3f *a, const Vector3f *b, c
         d = Dot3(offset, s_segmentDir, offset.z) / d;
     }
     float t = Range(d, 1.0, 0.0);
-    return Sum(*a, Vector3f(t * s_segmentDir.x, t * s_segmentDir.y, t * s_segmentDir.z));
+    *reinterpret_cast<Vector3f *>(out) = Sum(*a, Vector3f(t * s_segmentDir.x, t * s_segmentDir.y, t * s_segmentDir.z));
+    return out;
 }
 
 // From src/Core/0x0074BBC0_Geometry_SegmentIntersection2D.cpp

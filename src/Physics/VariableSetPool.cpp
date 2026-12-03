@@ -20,11 +20,16 @@ template __declspec(noinline) void std::vector<Physics::PhysicsNxActorVariableSe
 template __declspec(noinline) void std::vector<Physics::PhysicsNxClothVariableSet<float> *>::resize(size_type);
 template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>::size() const;
 template __declspec(noinline) __declspec(nothrow) void std::vector<void *>::_Tidy();
-template __declspec(noinline) __declspec(nothrow) void std::vector<Physics::PhysicsNxActorVariableSet<NxMat34> *>::_Tidy();
-template __declspec(noinline) __declspec(nothrow) void std::vector<Physics::PhysicsNxActorVariableSet<NxQuat> *>::_Tidy();
-template __declspec(noinline) __declspec(nothrow) void std::vector<Physics::PhysicsNxActorVariableSet<NxVec3> *>::_Tidy();
-template __declspec(noinline) __declspec(nothrow) void std::vector<Physics::PhysicsNxActorVariableSet_Unknown16 *>::_Tidy();
-template __declspec(noinline) __declspec(nothrow) void std::vector<Physics::PhysicsNxClothVariableSet<float> *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<
+    Physics::PhysicsNxActorVariableSet<NxMat34> *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<
+    Physics::PhysicsNxActorVariableSet<NxQuat> *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<
+    Physics::PhysicsNxActorVariableSet<NxVec3> *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<
+    Physics::PhysicsNxActorVariableSet_Unknown16 *>::_Tidy();
+template __declspec(noinline) __declspec(nothrow) void std::vector<
+    Physics::PhysicsNxClothVariableSet<float> *>::_Tidy();
 
 // Inline the empty engine destructors so the pool calls the vector cleanup
 // directly.
@@ -337,6 +342,16 @@ template VariableSetPool<PhysicsNxClothVariableSet<float> >::VariableSetPool(uns
 
 // FUNCTION: 0x0082C1B0 Physics::VariableSetPool<PhysicsNxClothVariableSet<float>>::Acquire
 template PhysicsNxClothVariableSet<float> *VariableSetPool<PhysicsNxClothVariableSet<float> >::Acquire();
+
+// Folded with Stub::GetDword_0x4 (0x00A222A0).
+template <class T> NxActor *PhysicsNxActorVariableSet<T>::GetNxActor()
+{
+    return nxActor;
+}
+
+template NxActor *PhysicsNxActorVariableSet<NxMat34>::GetNxActor();
+template NxActor *PhysicsNxActorVariableSet<NxQuat>::GetNxActor();
+template NxActor *PhysicsNxActorVariableSet<NxVec3>::GetNxActor();
 } // namespace Physics
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

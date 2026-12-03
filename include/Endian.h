@@ -15,7 +15,9 @@ class Endian
     static void SwapUInt64(void *p);                  // 0x004E9930
     static void SwapUInt64Array(void *p, int count);  // 0x004E9A20
     static void SwapQWordArray(void *p, int count);   // 0x004E9A50
+    static void SwapDoubleArray(void *p, int count);  // 0x004E9A50 (folded)
     static void SwapDWordArray(void *p, int count);   // 0x004E9A90
+    static void SwapFloatArray(void *p, int count);   // 0x004E9A90 (folded)
     static void SwapWordArray(void *p, int count);    // 0x004E9AD0
     void SwapVector3();                               // 0x004D45E0
     static void SwapVector3Array(void *p, int count); // 0x004D45F0

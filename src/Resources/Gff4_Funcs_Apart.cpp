@@ -35,24 +35,20 @@ static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, uns
     t.AddField(id, Gff4::FieldType(value));
 }
 
-
 // From src/Resources/0x004753C0_Gff4_ReadChildString.cpp
 namespace Gff4
 {
 void *__cdecl ReadChildString(void *out, void *block, unsigned int offset);
 }
 
-
 // From src/Resources/0x004785E0_Gff4_ReadUint32.cpp
 // Candidate for 0x004785E0 Gff4::ReadUint32. Check: python tools/daocheck.py
 // <this file> Put the declarations it needs above (classes, callees, globals),
 // then the function.
 
-
 // From src/Resources/0x00487570_Gff4_DefineSaveprofileAddinStructFields.cpp
 // Preserve the original nontrivial argument construction with the verified
 // field layout.
-
 
 // From
 // src/Resources/0x004875F0_Gff4_DefineSaveprofileAddinTokenStructFields.cpp
@@ -89,12 +85,6 @@ namespace Gff4
 unsigned int GetPrimitiveSize(unsigned int type);
 }
 
-
-
-
-
-
-
 namespace Gff4
 {
 } // namespace Gff4
@@ -121,8 +111,6 @@ namespace Gff4
 unsigned int ReadDwordAt(void *base, unsigned int offset);
 }
 
-
-
 // From src/Resources/0x004EBD30_Gff4_ReadFloat.cpp
 // Candidate for 0x004EBD30 Gff4::ReadFloat. Check: python tools/daocheck.py
 // <this file> Put the declarations it needs above (classes, callees, globals),
@@ -132,7 +120,6 @@ namespace Gff4
 {
 float ReadFloat(void *base, int fieldOffset);
 }
-
 
 // From src/Resources/0x004EBD40_Gff4_ReadByte.cpp
 // Candidate for 0x004EBD40 Gff4::ReadByte. Check: python tools/daocheck.py
@@ -144,13 +131,11 @@ namespace Gff4
 unsigned char ReadByte(void *base, int fieldOffset);
 }
 
-
 // From src/Resources/0x00587F00_Gff4_CopyFloatVector3.cpp
 namespace Gff4
 {
 float *CopyFloatVector3(float *__restrict dst, const void *base, int offset);
 }
-
 
 // From src/Resources/0x00589CB0_Gff4_CopyFloatVector4At.cpp
 namespace Gff4
@@ -232,20 +217,9 @@ namespace Gff4
 {
 } // namespace Gff4
 
-
 // From src/Resources/0x00A2A430_Gff4_SwapPrimitiveArray.cpp
-void __cdecl FUN_004E9AD0(short *data, int count);
-void __cdecl FUN_004E9A90(int *data, int count);
-void __cdecl FUN_004E9A50(long long *data, int count);
-void __cdecl FUN_004E9A90(float *data, int count);
-void __cdecl FUN_004E9A50(double *data, int count);
-
 namespace Gff4
 {
 void __cdecl SwapMatrix4x4fArray(void *data, int count);
-
-
-
-
 
 } // namespace Gff4

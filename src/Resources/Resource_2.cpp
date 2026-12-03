@@ -1,5 +1,6 @@
 #include "Resource.h"
 #include "ECBase/ECString.h"
+#include "ECResMan/ResourceSource.h"
 
 // FUNCTION: 0x004CC430 Resource::Resource
 template void std::_Construct<Resource, Resource>(Resource *, const Resource &);
@@ -13,7 +14,7 @@ void Resource::SetName(ECBase::ECString *n)
 
 // From src/Resources/0x004E6550_Resource_ReplaceBufferIfValid.cpp
 // FUNCTION: 0x004E6550
-bool __stdcall Resource::ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b, unsigned int c)
+bool ECResMan::ResourceSource::ReplaceBufferIfValid(Resource *resource, unsigned int a, unsigned int b, unsigned int c)
 {
     if (resource != 0)
     {

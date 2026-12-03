@@ -348,7 +348,7 @@ void EC::WorldTimer::SetMinutesPerHour(unsigned char minutes)
 
 // From src/Core/0x00A35E80_EC_WorldTimer_SetDateTime.cpp
 // FUNCTION: 0x00A35E80
-void EC::WorldTimer::SetDateTime(int year, int month, int day, int hour, int minute, int second, int ms, int flag)
+void EC::WorldTimer::SetDateTime(int year, int month, int day, int hour, int minute, int second, int ms, bool flag)
 {
     SetWorldTime(DayNumber(year, month, day), MillisecondsOfDay(hour, minute, second, ms), flag);
 }

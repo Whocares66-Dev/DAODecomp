@@ -6,6 +6,7 @@
 #include <wchar.h>
 #undef RemoveDirectory
 #undef DeleteFile
+#undef CopyFile
 
 template <> __forceinline std::pair<ECBase::ECString, ECBase::ECString>::pair() : first(), second()
 {

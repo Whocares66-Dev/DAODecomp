@@ -110,8 +110,6 @@ class CResGFF
                                      const LocString &defaultValue); // 0x00A37300
     ECBase::ECString ReadFieldCExoString(void *structRef, const char *label, int *success,
                                          const ECBase::ECString &defaultValue); // 0x00A371F0
-    ResRef *ReadFieldCResRef(ResRef *result, unsigned int *structRef, char *label, int *success,
-                             const CResRef &defaultValue); // 0x00A37130
     ResRef ReadFieldCResRef(void *structRef, char *label, int *success,
                             const CResRef &defaultValue); // 0x00A37130
     unsigned int ReadFieldDWORD(void *structRef, char *label, int *success,

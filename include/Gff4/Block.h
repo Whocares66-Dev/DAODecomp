@@ -49,11 +49,9 @@ class Block
     bool ShiftData(unsigned int pos,
                    int delta); // 0x004DC930: shifts data and child offsets
     void WriteUint32(unsigned int offset,
-                     const unsigned int *value);                     // 0x00474E10
-    void WriteVector4AlignedAt(unsigned int offset, __m128 *source); // 0x005FE3E0
-    void WriteByte(unsigned int offset, unsigned char *value);       // 0x0062A040
-    void *ReadTlkStringAt(void *out, unsigned int offset,
-                          TypeWord typeWord);                          // 0x0062F700
+                     const unsigned int *value);                       // 0x00474E10
+    void WriteVector4AlignedAt(unsigned int offset, __m128 *source);   // 0x005FE3E0
+    void WriteByte(unsigned int offset, unsigned char *value);         // 0x0062A040
     LocString ReadTlkStringAt(unsigned int offset, TypeWord typeWord); // 0x0062F700
     void WriteUInt64(unsigned int offset,
                      unsigned long long *value);                  // 0x00642DF0
@@ -63,10 +61,9 @@ class Block
     // readers and writers. The second argument of the *Checked readers is the
     // field's type word (callers pass it from Field::typeWord); the string
     // readers take their result's address (the library's rows)
-    void SetString(unsigned int field, std::wstring *text); // 0x00478A40
-    void SetStringPtr(unsigned int offset, wchar_t **str);  // 0x00475930
-    void *ReadStringChecked(void *out, unsigned int offset,
-                            TypeWord typeWord);                                 // 0x004784F0
+    void SetString(unsigned int field, std::wstring *text);                     // 0x00478A40
+    void SetStringPtr(unsigned int offset, wchar_t **str);                      // 0x00475930
+    void *ReadStringChecked(void *out, unsigned int offset, TypeWord typeWord); // 0x004784F0
     ECBase::ECString ReadStringChecked(unsigned int offset, TypeWord typeWord); // 0x004784F0
     unsigned int ReadUint32Checked(unsigned int offset,
                                    TypeWord typeWord); // 0x00479A90

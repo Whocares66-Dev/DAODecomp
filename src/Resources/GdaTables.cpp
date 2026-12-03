@@ -310,3 +310,11 @@ template <class T> IdMap<T>::IdMap(T value) : unk28(0), defaultValue(value)
 }
 
 template IdMap<ECBase::ECString>::IdMap(ECBase::ECString);
+
+// The ECString instance of Insert (src/Core/IdMap.cpp defines the PoolString one, 0x005CB360).
+template <class T> unsigned char IdMap<T>::Insert(unsigned int *key, const T &name)
+{
+    return map.insert(std::pair<const unsigned int, T>(*key, name)).second;
+}
+
+template unsigned char IdMap<ECBase::ECString>::Insert(unsigned int *, const ECBase::ECString &);

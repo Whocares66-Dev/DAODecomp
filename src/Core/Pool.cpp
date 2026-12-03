@@ -183,16 +183,12 @@ int ECPrivate::Pool::CreateSubPool(unsigned int size, unsigned int tagB, unsigne
     return -1;
 }
 
-namespace ECPrivate
-{
 // FUNCTION: 0x004B9820
-unsigned int __stdcall AlignedBlockSize(unsigned int size, unsigned int shift)
+unsigned int ECPrivate::Pool::AlignedBlockSize(unsigned int size, unsigned int shift)
 {
     __int64 mask = (int)((1 << shift) - 1);
     return ((unsigned int)mask + size + 0x10) & ~(unsigned int)mask;
 }
-
-} // namespace ECPrivate
 
 // FUNCTION: 0x004B9850
 ECPrivate::Pool::Pool() : mutex(true, 0)
@@ -1137,8 +1133,10 @@ bool ECPrivate::Pool::SetSubPoolGranule(unsigned int)
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ECPrivate::Pool::DestroySubPool(unsigned int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void ECPrivate::Pool::vf40(int)
-{}
+{
+}

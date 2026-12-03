@@ -7,3 +7,10 @@ Physics::SphereShapePrototype::SphereShapePrototype() : ShapePrototype(1, Vec4f(
 {
     unkE0 = 1.0f;
 }
+
+// Folded with Physics::BoxShapePrototype::GetMemoryFootprint (0x0052D490).
+void Physics::SphereShapePrototype::GetMemoryFootprint(int *size, int *extra)
+{
+    *size = 0xf0;
+    *extra = 0;
+}

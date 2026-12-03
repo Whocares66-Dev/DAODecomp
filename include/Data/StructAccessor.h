@@ -7,12 +7,14 @@
 // reads a member through one (no `this`), so it declares no data and has no
 // size.
 
+class LocString;
+
 namespace Data
 {
 class StructAccessor
 {
   public:
-    static void *__cdecl ReadFieldNameSet(void *dst, void *accessor,
-                                          int offset); // 0x0062F0E0, plain ret
+    static LocString __cdecl ReadFieldNameSet(void *accessor,
+                                              int offset); // 0x0062F0E0
 };
 } // namespace Data

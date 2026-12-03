@@ -24,6 +24,31 @@ void *Physics::PhysicsAllocator::realloc(void *memory, unsigned int size)
     return ECMemory::ReallocateOrAllocate(memory, size);
 }
 
+// Folded with GUI::ScaleformMemoryAllocator::Alloc (0x00510F10).
+void *Physics::PhysicsAllocator::malloc(NxU32 size)
+{
+    return ::operator new(size);
+}
+
+// Folded with FMODMemoryAllocCallback (0x0052D6C0).
+void *Physics::PhysicsAllocator::malloc(NxU32 size, NxMemoryType type)
+{
+    return ::operator new(size);
+}
+
+// Folded with GUI::ScaleformDebugMemoryAllocator::Alloc (0x00510F50).
+void *Physics::PhysicsAllocator::mallocDEBUG(NxU32 size, const char *fileName, int line, const char *className,
+                                             NxMemoryType type)
+{
+    return ::operator new(size);
+}
+
+// Folded with GUI::ScaleformMemoryAllocator::Free (0x00510F00).
+void Physics::PhysicsAllocator::free(void *memory)
+{
+    ::operator delete(memory);
+}
+
 // The base's inline virtuals, emitted with its vftable (PhysicsAllocator's
 // constructor stores it first).
 // FUNCTION: 0x00818770 NxUserAllocator::mallocDEBUG

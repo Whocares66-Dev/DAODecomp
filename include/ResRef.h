@@ -6,6 +6,10 @@ class ResRef
 {
   public:
     ResRef();
+    __forceinline ResRef(const char *name, unsigned char length)
+    {
+        Set(name, length);
+    }
     void *Set(const char *name, unsigned char length);
     void ToString(void *outString);
     char *GetBuffer();

@@ -13,11 +13,6 @@
 #include "LocString.h"
 #include <windows.h>
 
-inline Resources::~Resources()
-{
-    Release();
-}
-
 void operator delete(void *p) throw();
 
 void *__cdecl memcpy(void *dst, const void *src, size_t count);
@@ -836,9 +831,9 @@ float CResGFF::ReadFieldFLOAT(unsigned int *structHandle, char *label, int *succ
 #include "dao_vc8_intrin.h"
 
 // FUNCTION: 0x00A37130
-ResRef *CResGFF::ReadFieldCResRef(ResRef *result, unsigned int *structRef, char *label, int *success,
-                                  const CResRef &defaultValue)
+ResRef CResGFF::ReadFieldCResRef(void *structRef_, char *label, int *success, const CResRef &defaultValue)
 {
+    unsigned int *structRef = static_cast<unsigned int *>(structRef_);
     if (structRef == 0 || label == 0)
     {
         *success = 0;
@@ -872,12 +867,10 @@ ResRef *CResGFF::ReadFieldCResRef(ResRef *result, unsigned int *structRef, char 
         }
         _ReadWriteBarrier();
         *success = 1;
-        result->Set((const char *)(p + 1), data.length);
-        return result;
+        return ResRef((const char *)(p + 1), data.length);
     }
 copy:
-    memcpy(result, &defaultValue, sizeof(defaultValue));
-    return result;
+    return *reinterpret_cast<const ResRef *>(&defaultValue);
 }
 
 // From src/Resources/0x00A371F0_CResGFF_ReadFieldCExoString.cpp

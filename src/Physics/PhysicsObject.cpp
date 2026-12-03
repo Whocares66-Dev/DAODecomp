@@ -577,3 +577,21 @@ unsigned int Physics::PhysicsObject::GetActorNames(ECBase::ECDynArray<ECBase::EC
         names->push_back(*(*it)->GetName());
     return names->size();
 }
+
+// Folded with Stub::SetDword_0x28 (0x0054F750).
+void Physics::PhysicsObject::SetOwner(void *o)
+{
+    owner = static_cast<ISimulatable *>(o);
+}
+
+// Folded with G2DA::GetColumnCount (0x004ECF70).
+int Physics::PhysicsObject::GetColumnCount()
+{
+    return unk2C;
+}
+
+// Folded with Stub::SetDword_0x2c (0x005552B0).
+void Physics::PhysicsObject::SetUnk2C(int value)
+{
+    unk2C = value;
+}

@@ -60,7 +60,7 @@ void __stdcall CopyJointSpringDesc(float *dest, float *src);
 RigidBodyPrototype *__cdecl MakeBoxBodyPrototype(const Vector3f *shapeArg, const Vector3f *position,
                                                  const Math::VectorUA4f *rotation);
 
-Eclipse::IGraphicsInternal *MakeCapsuleBody(float radius, float height, float *pos, int flag);
+RigidBodyPrototype *MakeCapsuleBody(float radius, float height, float *pos, const Math::VectorUA4f &orientation);
 
 void *__cdecl GetControllerUser(NxActor *actor);
 
@@ -192,20 +192,20 @@ Physics::RigidBodyPrototype *__cdecl Physics::MakeBoxBodyPrototype(const Vector3
 }
 
 // FUNCTION: 0x0081C210
-Eclipse::IGraphicsInternal *Physics::MakeCapsuleBody(float radius, float height, float *pos, int flag)
+Physics::RigidBodyPrototype *Physics::MakeCapsuleBody(float radius, float height, float *pos,
+                                                      const Math::VectorUA4f &orientation)
 {
-    Eclipse::IGraphicsInternal *result = 0;
     CapsuleShapePrototype *shape = new CapsuleShapePrototype(radius, height);
     __declspec(align(16)) Math::Vec4a pose;
     pose.x = pos[0];
     pose.y = pos[1];
     pose.z = pos[2];
     pose.w = 1.0f;
-    shape->SetPose(reinterpret_cast<const IntVec4 &>(pose), *reinterpret_cast<const Math::Vec4a *>(flag));
+    shape->SetPose(reinterpret_cast<const IntVec4 &>(pose), *reinterpret_cast<const Math::Vec4a *>(&orientation));
     RigidBodyPrototype *body = new RigidBodyPrototype();
     reinterpret_cast<Eclipse::IGraphicsInternal *>(body)->Eclipse::IGraphicsInternal::RegisterObject(
         (Graphics::IBaseObject *)shape);
-    return reinterpret_cast<Eclipse::IGraphicsInternal *>(body);
+    return body;
 }
 
 // From src/Physics/0x0081C300_Physics_RigidBodyPrototype_SplitByShape.cpp

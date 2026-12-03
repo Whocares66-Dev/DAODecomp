@@ -397,3 +397,15 @@ void Physics::PhysicsControllerCapsule::SetShapesGroup(int arg)
     mgr->Unlock();
     s->mutex.Unlock();
 }
+
+// Folded with Physics::PhysicsControllerBox::IsCollidingDown (0x00838210).
+bool Physics::PhysicsControllerCapsule::IsCollidingDown()
+{
+    return isCollidingDown;
+}
+
+// Folded with Physics::PhysicsControllerBox::GetNxBoxController.
+Physics::IPhysicsControllerShape *Physics::PhysicsControllerCapsule::GetNxCapsuleController()
+{
+    return shape;
+}

@@ -1,4 +1,5 @@
 #include "Gff4/StructReader.h"
+#include "LocString.h"
 #include "Gff4/Field.h"
 #include "Gff4/ImageView.h"
 #include "Gff4/ListReader.h"
@@ -340,48 +341,32 @@ void *Gff4::StructReader::GetListPtrById(void *__restrict out, unsigned int id)
     return out;
 }
 
-// The executable calls the VC8 string copy constructor out of line.
-#pragma inline_depth(0)
 // From src/Resources/0x0075C030_Gff4_StructReader_ReadLocalisedString.cpp
 // FUNCTION: 0x0075C030
-void *Gff4::StructReader::ReadLocalisedString(void *out, const void *descriptor, const void *defaultValue)
+LocString Gff4::StructReader::ReadLocalisedString(const void *descriptor, const LocString &defaultValue)
 {
     unsigned int local[2];
-    local[0] = 0;
     if (descriptor != 0)
     {
         unsigned int *pp = (unsigned int *)GetQword_0x0(local);
         unsigned int *obj = (unsigned int *)*pp;
         char *base = (char *)obj + ((ImageHeader *)obj)->dataBase;
         int offset = ((const Field *)descriptor)->unk08 + (int)dataPtr - (int)base;
-        LocalisedString::ReadGFF4(out, base, offset);
-        return out;
+        return LocalisedString::ReadGFF4(base, offset);
     }
-    unsigned char *o = (unsigned char *)out;
-    const unsigned char *d = (const unsigned char *)defaultValue;
-    o[0] = d[0];
-    *(int *)(o + 4) = *(const int *)(d + 4);
-    reinterpret_cast<WideString *>(o + 8)->WideString::basic_string(*reinterpret_cast<const std::wstring *>(d + 8));
-    o[0x24] = d[0x24];
-    o[0x25] = d[0x25];
-    o[0x26] = d[0x26];
-    return out;
+    return defaultValue;
 }
-
-#pragma inline_depth()
 
 // From src/Resources/0x0075C160_Gff4_StructReader_GetLocalisedString.cpp
 // FUNCTION: 0x0075C160
-void *Gff4::StructReader::GetLocalisedString(void *out, unsigned int fieldId, const void *defaultValue)
+LocString Gff4::StructReader::GetLocalisedString(unsigned int fieldId, const LocString &defaultValue)
 {
-    volatile int zero = 0;
     struct B
     {
         int a, b, c, d;
     } buf;
     Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
-    ReadLocalisedString(out, f, defaultValue);
-    return out;
+    return ReadLocalisedString(f, defaultValue);
 }
 
 // From src/Resources/0x00A38EA0_Gff4_StructReader_HasGff4Header.cpp

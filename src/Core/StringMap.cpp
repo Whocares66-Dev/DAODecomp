@@ -56,7 +56,8 @@ template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::FU
     return result;
 }
 
-template <class T, class K> __declspec(noalias) typename StringMap<T, K>::Cursor StringMap<T, K>::FUN_004C6410(Cursor *where)
+template <class T, class K>
+__declspec(noalias) typename StringMap<T, K>::Cursor StringMap<T, K>::FUN_004C6410(Cursor *where)
 {
     Cursor next;
     if (where->second)
@@ -70,9 +71,11 @@ template <class T, class K> __declspec(noalias) typename StringMap<T, K>::Cursor
 }
 
 // FUNCTION: 0x004C5BF0 StringMap<Math::VectorUA4f,ECBase::ECString>::FUN_004C5BF0
-template __declspec(noinline) StringMap<Math::VectorUA4f, ECBase::ECString>::Cursor StringMap<Math::VectorUA4f, ECBase::ECString>::FUN_004C5BF0(const ECBase::ECString &);
+template __declspec(noinline) StringMap<Math::VectorUA4f, ECBase::ECString>::Cursor StringMap<
+    Math::VectorUA4f, ECBase::ECString>::FUN_004C5BF0(const ECBase::ECString &);
 // FUNCTION: 0x004C6410 StringMap<ECResMan::RimEntry,ECBase::ECString>::FUN_004C6410
-template __declspec(noinline) __declspec(noalias) StringMap<ECResMan::RimEntry, ECBase::ECString>::Cursor StringMap<ECResMan::RimEntry, ECBase::ECString>::FUN_004C6410(Cursor *);
+template __declspec(noinline) __declspec(noalias) StringMap<ECResMan::RimEntry, ECBase::ECString>::Cursor StringMap<
+    ECResMan::RimEntry, ECBase::ECString>::FUN_004C6410(Cursor *);
 
 // The library's hash_map::erase(key) (0x00519FD0) and operator[] (0x0056AF20) for the engine's
 // string-keyed maps: out of line, one instance per map type, defined here where the string hash is.
@@ -123,8 +126,8 @@ template <> bool MorphParameterMap::Insert(const ECBase::ECString &key, const Mo
 }
 
 // FUNCTION: 0x00570AA0
-template <> bool StringMap<MorphParameterMap, ECBase::ECString>::Insert(const ECBase::ECString &key,
-                                                                        const MorphParameterMap &value)
+template <>
+bool StringMap<MorphParameterMap, ECBase::ECString>::Insert(const ECBase::ECString &key, const MorphParameterMap &value)
 {
     return map.insert(Map::value_type(key, value)).second;
 }
@@ -169,6 +172,7 @@ template <class T, class K> T *StringMap<T, K>::FindOrDefault(const K &key)
 
 // FUNCTION: 0x00680000 StringMap<?>::FindOrDefault
 template int *IntStringMap::FindOrDefault(const std::wstring &);
+template unsigned int *StringMap<unsigned int, ECBase::ECString>::FindOrDefault(const ECBase::ECString &);
 
 // The list nodes store the string first, followed by the unsigned value.
 // The hash traits copy no state, as in the other engine hash maps.

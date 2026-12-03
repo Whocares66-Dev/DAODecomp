@@ -122,7 +122,7 @@ Physics::PhysicsWorld::PhysicsWorld(void *arg) : scenes(0)
 // FUNCTION: 0x008373A0
 Physics::PhysicsWorld::~PhysicsWorld()
 {
-    ((ECBase::ECDynArray<void *> *)&scenes)->DeleteAll(false);
+    scenes.DeleteAll(false);
 }
 
 // From src/Physics/0x00837410_Physics_PhysicsWorld_CreateScene.cpp
@@ -162,3 +162,7 @@ void Physics::PhysicsWorld::AddRadialImpulse(unsigned int index, const float *po
 {
     scenes[index]->AddRadialImpulse(position, magnitude, radius);
 }
+
+#include "ECBase/ECDynArrayOps.h"
+// Folded with ECBase::ECDynArray<Physics::PhysicsActor *>::DeleteAll (0x0081EEB0).
+template void ECBase::ECDynArray<Physics::PhysicsScene *>::DeleteAll(bool);

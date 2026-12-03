@@ -6,6 +6,7 @@
 // 3-vectors); +0x4 is the vertex count.
 
 #include "GeodesicSphere.h"
+#include "ECMemory/ECMemory.h"
 #include "ECBase/ECDynArray.h"
 #include "Math/Vector3.h"
 #include <math.h>
@@ -193,4 +194,13 @@ GeodesicSphere::GeodesicSphere(int levels)
 Resources::Resources()
 {
     reinterpret_cast<Stub *>(this)->ClearDword_0x0();
+}
+
+// Folded with GraphicsStructures::Array<Vector3>::~Array (0x0053E370).
+GeodesicSphere::~GeodesicSphere()
+{
+    if (vertices != 0)
+    {
+        ECMemory::Free(vertices);
+    }
 }

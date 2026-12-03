@@ -16,7 +16,7 @@ class Quaternion;
 class LocString;
 namespace LocalisedString
 {
-void *__cdecl ReadGFF4(void *out, const void *base, int offset);
+LocString __cdecl ReadGFF4(const char *base, int offset);
 }
 double __cdecl GetDoubleAtOffset(char *base, int offset);
 
@@ -122,9 +122,8 @@ class StructReader
     void *ReadVector4(void *out, void *field, void *defaultValue);
     void *ReadVector4ById(void *out, unsigned int id, void *defaultValue);
     __declspec(noalias) Math::PointUA4f ReadVector4ById(unsigned int id, const Math::PointUA4f &fallback); // 0x0058D060
-    void *ReadLocalisedString(void *out, const void *field, const void *defaultValue);
+    LocString ReadLocalisedString(const void *field, const LocString &defaultValue);
     LocString GetLocalisedString(unsigned int id, const LocString &defaultValue);
-    void *GetLocalisedString(void *out, unsigned int id, const void *defaultValue);
     double ReadDouble(void *field, double *defaultValue);
     int HasGff4Header();
     int HasGff4Header() const;

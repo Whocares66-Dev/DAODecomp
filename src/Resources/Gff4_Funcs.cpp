@@ -346,30 +346,28 @@ unsigned int __cdecl GetPrimitiveAlignment(unsigned int type)
 }
 } // namespace Gff4
 
-namespace Gff4
-{
 // FUNCTION: 0x004D9E70
-bool __stdcall StructTypesMatch(void *fileA, unsigned int typeA, void *fileB, unsigned int typeB)
+bool Gff4::File::StructTypesMatch(File *fileA, TypeWord typeA, File *fileB, TypeWord typeB)
 {
     bool result = false;
     do
     {
-        unsigned char hiA = (unsigned char)(typeA >> 30);
+        unsigned char hiA = (unsigned char)(typeA.value >> 30);
         if ((hiA & 1) == 0)
         {
             break;
         }
-        unsigned char hiB = (unsigned char)(typeB >> 30);
+        unsigned char hiB = (unsigned char)(typeB.value >> 30);
         if ((hiB & 1) == 0)
         {
             break;
         }
-        if (((typeA & 0xffff) != 0) || ((typeB & 0xffff) != 0))
+        if (((typeA.value & 0xffff) != 0) || ((typeB.value & 0xffff) != 0))
         {
             Gff4::TemplateView a;
             Gff4::TemplateView b;
-            ((File *)fileA)->GetTemplateView(&a, typeA & 0xffff);
-            ((File *)fileB)->GetTemplateView(&b, typeB & 0xffff);
+            fileA->GetTemplateView(&a, typeA.value & 0xffff);
+            fileB->GetTemplateView(&b, typeB.value & 0xffff);
             int la = a.GetLabel();
             int lb = b.GetLabel();
             if (la == -1)
@@ -389,27 +387,24 @@ bool __stdcall StructTypesMatch(void *fileA, unsigned int typeA, void *fileB, un
     } while (0);
     return result;
 }
-} // namespace Gff4
 
-namespace Gff4
-{
 // FUNCTION: 0x004DA870
-bool __stdcall TranslateStructType(void *srcFile, unsigned int typeWord, void *dstFile, unsigned int *out)
+bool Gff4::File::TranslateStructType(File *srcFile, TypeWord typeWord, File *dstFile, unsigned int *out)
 {
     bool ok = true;
-    if ((typeWord & 0xffff) == 0)
+    if ((typeWord.value & 0xffff) == 0)
     {
-        *out = typeWord;
+        *out = typeWord.value;
     }
     else
     {
         TemplateView buf;
-        ((File *)srcFile)->GetTemplateView(&buf, typeWord & 0xffff);
+        srcFile->GetTemplateView(&buf, typeWord.value & 0xffff);
         unsigned int label = (unsigned int)buf.GetLabel();
-        unsigned int r = (unsigned int)((File *)dstFile)->FindTemplateByLabel(label);
+        unsigned int r = (unsigned int)dstFile->FindTemplateByLabel(label);
         if (r != 0xffffffff)
         {
-            *out = (r & 0xffff) | typeWord;
+            *out = (r & 0xffff) | typeWord.value;
         }
         else
         {
@@ -418,7 +413,6 @@ bool __stdcall TranslateStructType(void *srcFile, unsigned int typeWord, void *d
     }
     return ok;
 }
-} // namespace Gff4
 
 namespace Gff4
 {
@@ -617,12 +611,6 @@ unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile *file)
 }
 
 // From src/Resources/0x00A2A430_Gff4_SwapPrimitiveArray.cpp
-void __cdecl FUN_004E9AD0(short *data, int count);
-void __cdecl FUN_004E9A90(int *data, int count);
-void __cdecl FUN_004E9A50(long long *data, int count);
-void __cdecl FUN_004E9A90(float *data, int count);
-void __cdecl FUN_004E9A50(double *data, int count);
-
 namespace Gff4
 {
 void __cdecl SwapMatrix4x4fArray(void *data, int count);
@@ -683,25 +671,25 @@ void __cdecl SwapPrimitiveArray(unsigned int type, void *data, int count)
         Endian::SwapUInt16Array(data, count);
         return;
     case kFieldTypeSint16:
-        FUN_004E9AD0(static_cast<short *>(data), count);
+        Endian::SwapWordArray(data, count);
         return;
     case kFieldTypeUint32:
         Endian::SwapUInt32Array(data, count);
         return;
     case kFieldTypeSint32:
-        FUN_004E9A90(static_cast<int *>(data), count);
+        Endian::SwapDWordArray(data, count);
         return;
     case kFieldTypeUint64:
         Endian::SwapUInt64Array(data, count);
         return;
     case kFieldTypeSint64:
-        FUN_004E9A50(static_cast<long long *>(data), count);
+        Endian::SwapQWordArray(data, count);
         return;
     case kFieldTypeFloat32:
-        FUN_004E9A90(static_cast<float *>(data), count);
+        Endian::SwapFloatArray(data, count);
         return;
     case kFieldTypeFloat64:
-        FUN_004E9A50(static_cast<double *>(data), count);
+        Endian::SwapDoubleArray(data, count);
         return;
     case kFieldTypeVector3f:
         Endian::SwapVector3Array(data, count);
