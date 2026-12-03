@@ -268,37 +268,6 @@ void __fastcall FUN_009DA110(GFxFontCompactor *self, void *, unsigned index, uns
     }
 }
 
-// From src/ThirdParty_Scaleform/0x009DB280_FUN_009DB280.cpp
-// FUNCTION: 0x009DB280
-bool Container::FUN_009DB280(int oldKey, int newKey)
-{
-    if (oldKey == newKey)
-        return true;
-    int oldIndex = FUN_009DAC30(oldKey);
-    if (oldIndex == -1)
-        return false;
-    int newIndex = FUN_009DABB0(newKey);
-    if (newIndex < count && entries[newIndex].unk4->key == newKey)
-    {
-        swapPairs(entries[oldIndex], entries[newIndex]);
-        if (entries[oldIndex].unk4)
-            entries[oldIndex].unk4->key = oldKey;
-    }
-    else
-    {
-        Pair temp(entries[oldIndex]);
-        FUN_009DB1A0(oldIndex);
-        if (oldIndex < newIndex)
-            --newIndex;
-        FUN_009DB200(newIndex, &temp);
-        if (temp.unk4)
-            temp.unk4->unk8->release(temp.unk4, 0);
-    }
-    if (entries[newIndex].unk4)
-        entries[newIndex].unk4->key = newKey;
-    return true;
-}
-
 // From src/ThirdParty_Scaleform/0x009DB970_FUN_009DB970.cpp
 
 class Mid
