@@ -64,3 +64,15 @@ void *PerformDefaultActionOnTargetMessage::GetName()
     static ECBase::ECString s_name(L"PerformDefaultActionOnTargetMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void PerformDefaultActionOnTargetMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void PerformDefaultActionOnTargetMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void PerformDefaultActionOnTargetMessage::vf24(int,int)
+{}

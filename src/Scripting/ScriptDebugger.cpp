@@ -1508,3 +1508,9 @@ int ScriptDebugger::Poll()
     owner->implementer->vf64();
     return 1;
 }
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void * ScriptDebugger::ReturnZero()
+{
+    return 0;
+}

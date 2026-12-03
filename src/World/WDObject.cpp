@@ -120,3 +120,15 @@ void EC::WDObject::SetId(unsigned int id)
 // the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
 void EC::GameObjectProxy::vf1C()
 {}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void EC::WDObject::vf1C()
+{}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void EC::WDObject::vf20()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void EC::WDObject::vf00()
+{}

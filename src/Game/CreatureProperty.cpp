@@ -178,3 +178,27 @@ float CreatureProperty::GetModifier()
 {
     return 0.0f;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::AddCurrent(float)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::AddModifier(float)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::Regenerate(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::SetCurrent(float)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::SetMinimumCurrent(float)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CreatureProperty::SetModifier(float)
+{}

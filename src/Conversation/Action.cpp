@@ -88,3 +88,23 @@ bool EC::Cutscene::Actor::Action::vf18()
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void EC::Cutscene::Actor::Action::Update(float,float)
 {}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void EC::Cutscene::Actor::Action::CollectDependencies(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void EC::Cutscene::Actor::Action::SetPaused(bool)
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void EC::Cutscene::Actor::Action::OnBind()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void EC::Cutscene::Actor::Action::Reset()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void EC::Cutscene::Actor::Action::Stop()
+{}

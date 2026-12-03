@@ -46,3 +46,19 @@ void *UnequipItemMessage::GetName()
     static ECBase::ECString s_name(L"UnequipItemMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void UnequipItemMessage::vf2C(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void UnequipItemMessage::vf0C()
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void UnequipItemMessage::vf20(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void UnequipItemMessage::vf28(int,int)
+{}

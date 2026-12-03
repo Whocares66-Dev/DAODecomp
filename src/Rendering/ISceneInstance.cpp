@@ -1032,3 +1032,7 @@ ECBase::ECList<GraphicsStructures::Object *> *Graphics::ISceneInstance::GetObjec
 
 unsigned __int64 Graphics::ISceneInstance::s_backgroundCategories;
 unsigned __int64 Graphics::ISceneInstance::s_terrainCategory;
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Graphics::ISceneInstance::SetName(wchar_t const *)
+{}

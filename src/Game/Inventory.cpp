@@ -441,3 +441,7 @@ bool Inventory::vf1C()
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void Inventory::AddAt(CCItem *,ItemLocationKey const &)
 {}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Inventory::RemoveItem(CCItem *)
+{}

@@ -63,3 +63,19 @@ void *GUICursorMovedMessage::GetName()
     static ECBase::ECString s_name(L"GUICursorMovedMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GUICursorMovedMessage::Read(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GUICursorMovedMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void GUICursorMovedMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void GUICursorMovedMessage::vf24(int,int)
+{}

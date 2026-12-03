@@ -70,3 +70,19 @@ void SelectHeroMessage::InitType()
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void RefreshHeroesMessage::Read(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void RefreshHeroesMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void RefreshHeroesMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void RefreshHeroesMessage::vf24(int,int)
+{}

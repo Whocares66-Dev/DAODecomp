@@ -651,3 +651,15 @@ bool CameraControllerBase::vf44()
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CameraControllerBase::SendCameraTelemetry()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CameraControllerBase::SnapToTarget()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CameraControllerBase::vf18()
+{}

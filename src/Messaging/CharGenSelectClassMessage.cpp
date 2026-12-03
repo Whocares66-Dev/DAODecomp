@@ -63,3 +63,15 @@ void *CharGenSelectClassMessage::Create()
 {
     return new CharGenSelectClassMessage();
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenSelectClassMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectClassMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectClassMessage::vf24(int,int)
+{}

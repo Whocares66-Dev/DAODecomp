@@ -448,3 +448,7 @@ unsigned char GraphicsStructures::GraphicsStructuresManager::GetMaterialGlobalFl
 {
     return Graphics::GetMaterialGlobalFlag();
 }
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GraphicsStructures::GraphicsStructuresManager::vf23()
+{}

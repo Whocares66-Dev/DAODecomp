@@ -35,33 +35,3 @@ bool Graphics::GraphicsDriver::LoadMeshFromXFile(int, int, int, int, int, int, i
 Graphics::SwapChain::~SwapChain()
 {
 }
-
-// the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
-bool Graphics::GraphicsDriver::ResetDevice()
-{
-    return 1;
-}
-
-// the exe folds this trivial body with Stub::ReturnFalse_12 (0x004137D0)
-bool Graphics::GraphicsDriver::SetDisplayMode(int *,int *,bool)
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::ReturnFalse (0x005C5E80)
-bool Graphics::GraphicsDriver::ToggleFullscreen()
-{
-    return 0;
-}
-
-// the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
-Graphics::GraphicsDriver * Graphics::GraphicsDriver::GetWrappedDriver()
-{
-    return this;
-}
-
-// the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
-int Graphics::GraphicsDriver::GetMaxAnisotropy()
-{
-    return 1;
-}

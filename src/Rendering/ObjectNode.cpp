@@ -390,3 +390,25 @@ int GraphicsStructures::ObjectNodeLight::GetKind()
 {
     return 2;
 }
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int GraphicsStructures::ObjectNode::GetKind()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void GraphicsStructures::ObjectNodeLight::vf10()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GraphicsStructures::ObjectNode::ClearAttachDependency()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GraphicsStructures::ObjectNode::DeleteAttachDependency()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GraphicsStructures::ObjectNodeLight::RefreshBrightness()
+{}

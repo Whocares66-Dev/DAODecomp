@@ -63,3 +63,15 @@ void *WorldMapPreTransitionMessage::GetName()
     static ECBase::ECString s_name(L"WorldMapPreTransitionMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void WorldMapPreTransitionMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void WorldMapPreTransitionMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void WorldMapPreTransitionMessage::vf24(int,int)
+{}

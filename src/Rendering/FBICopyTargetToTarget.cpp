@@ -120,3 +120,7 @@ void Renderer::FBICopyBackbufferToTarget::Execute()
         drv->unk51(((FBITargetObj *)this->unkC)->unk54, 0);
     }
 }
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Renderer::FBICopyTargetToTarget::Refresh()
+{}

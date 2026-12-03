@@ -151,3 +151,9 @@ bool GUI::GUIContentManager::HandleMessage_AddInStatusMessage(const AddInStatusM
     EclipseGame::Get()->GetAddInManager()->IsEnabled((ECBase::ECString *)&message.name);
     return true;
 }
+
+// the exe folds this trivial body with Stub::ReturnTrue_4 (0x00722AE0)
+bool GUI::GUIContentManager::HandleMessage_AddInDetailsMessage(AddInDetailsMessage const &)
+{
+    return 1;
+}

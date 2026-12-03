@@ -56,3 +56,15 @@ void *SavePresetMessage::GetName()
     static ECBase::ECString s_name(L"SavePresetMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SavePresetMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SavePresetMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SavePresetMessage::vf24(int,int)
+{}

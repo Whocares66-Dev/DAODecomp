@@ -183,3 +183,15 @@ int GUI::GUILoading::RegisterClass()
 GUI::GUILoading::GUILoading(const GUILoading &other) : GUIScene(other), GUILoading_data(other.GUILoading_data)
 {
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void FadeCompleteMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void FadeCompleteMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void FadeCompleteMessage::vf24(int,int)
+{}

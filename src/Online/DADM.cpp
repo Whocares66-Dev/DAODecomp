@@ -1925,3 +1925,35 @@ bool DADM::ProcessPacket()
 }
 
 // FUNCTION: 0x0048E6D0 std::deque<unsigned int>::deque
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Stub::NoOp_4(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Stub::NoOp_4(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Stub::NoOp_4(char const *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Stub::NoOp_4(wchar_t const *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Stub::NoOp()
+{}
+
+// the exe folds this trivial body with Stub::ReturnThis (0x0079AF30)
+void * Stub::ReturnThis()
+{
+    return this;
+}
+
+// the exe folds this trivial body with Stub::ReturnFalse_4 (0x0091FC50)
+bool Stub::ReturnFalse_4(void *)
+{
+    return 0;
+}

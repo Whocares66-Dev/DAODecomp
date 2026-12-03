@@ -63,3 +63,7 @@ NxAssertResponse Physics::ErrorStream::reportAssertViolation(const char *message
     }
     return NX_AR_CONTINUE;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Physics::ErrorStream::print(char const *)
+{}

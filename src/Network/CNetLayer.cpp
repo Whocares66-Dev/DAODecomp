@@ -1800,3 +1800,7 @@ void *CNetLayer::CreateInstance()
 {
     return new CNetLayer();
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CNetLayer::vf65(void *)
+{}

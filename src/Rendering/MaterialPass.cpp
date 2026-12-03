@@ -1406,3 +1406,11 @@ bool Graphics::MaterialPass::vf1C()
 {
     return 1;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Graphics::MaterialEffectPass::SetName(ECBase::ECString const &)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Graphics::MaterialPass::SetName(void const *)
+{}

@@ -126,3 +126,51 @@ int CCTriggerAudioMusicVolume::LoadFromStruct(void *blockRef)
     }
     return 0;
 }
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+CCTriggerAreaTransition * CCTrigger::AsTriggerAreaTransition()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+CCTriggerAudioMusicVolume * CCTrigger::AsTriggerAudioMusicVolume()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+CCTriggerAudioReverb * CCTrigger::AsTriggerAudioReverb()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+CCTriggerAudioVolume * CCTrigger::AsTriggerAudioVolume()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+CCTriggerTrap * CCTrigger::AsTriggerTrap()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int CCTrigger::GetTriggerKind()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CCTrigger::OnEnter(bool)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CCTrigger::OnExit(bool)
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CCTrigger::RestoreState()
+{}

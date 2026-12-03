@@ -133,3 +133,19 @@ Messages::GFxValueDataStream::~GFxValueDataStream()
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
 void Messages::GFxValueDataStream::vf04()
 {}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Messages::GFxValueDataStream::ReadFloat4(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Messages::GFxValueDataStream::ReadInt2(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Messages::GFxValueDataStream::ReadInt4(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Messages::GFxValueDataStream::ReadWChar(void *)
+{}

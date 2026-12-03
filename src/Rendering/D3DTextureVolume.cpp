@@ -139,3 +139,11 @@ int D3DDriver::D3DTextureVolume::GetBytesPerPixel()
 {
     return bytesPerPixel;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void D3DDriver::D3DTextureVolume::OnDeviceReset(IDirect3DDevice9 *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void D3DDriver::D3DTextureVolume::ReleaseForReset(int)
+{}

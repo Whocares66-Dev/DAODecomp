@@ -154,3 +154,7 @@ bool EC::Cutscene::Actor::ActionAnimateFace::vf18()
 {
     return 1;
 }
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void EC::Cutscene::Actor::ActionAnimateFace::Reset()
+{}

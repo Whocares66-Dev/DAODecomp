@@ -32,3 +32,34 @@ TiXmlDocument::~TiXmlDocument() throw()
 {
 }
 
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void TiXmlDocument::vf1C()
+{}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void TiXmlDocument::vf20()
+{}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void TiXmlDocument::vf24()
+{}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void TiXmlDocument::vf28()
+{}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void TiXmlDocument::vf2C()
+{}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void TiXmlDocument::vf30()
+{}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void TiXmlDocument::vf34()
+{}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void TiXmlDocument::vf38()
+{}

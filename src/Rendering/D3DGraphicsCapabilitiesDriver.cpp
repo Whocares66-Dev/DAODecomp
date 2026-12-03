@@ -181,3 +181,7 @@ done:
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)
 void D3DDriver::D3DGraphicsCapabilitiesDriver::vf04()
 {}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void D3DDriver::D3DGraphicsCapabilitiesDriver::OnDeviceLost(int)
+{}

@@ -28,3 +28,11 @@ void CInstancePhysicsNode::ClearPhysicsActor()
 {
     unk4 = 0;
 }
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CInstancePhysicsNode::MarkPhysicsMoved()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CInstancePhysicsNode::Update()
+{}

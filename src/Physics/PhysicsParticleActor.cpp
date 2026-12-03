@@ -631,3 +631,31 @@ bool Physics::PhysicsParticleActor::ReturnsTrue()
 {
     return 1;
 }
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int Physics::PhysicsParticleActor::Slot18()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int Physics::PhysicsParticleActor::Slot20()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Physics::PhysicsParticleActor::Slot19(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Physics::PhysicsParticleActor::Slot32(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Physics::PhysicsParticleActor::Slot29()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Physics::PhysicsParticleActor::Slot30()
+{}

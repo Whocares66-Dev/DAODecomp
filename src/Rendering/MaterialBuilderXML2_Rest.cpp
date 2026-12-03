@@ -1778,3 +1778,23 @@ Graphics::MaterialPass *Graphics::MaterialPassTemp::GetPass()
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void Graphics::MaterialBuilderXML2::CharacterData(wchar_t const *,int)
 {}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Graphics::MaterialEffectStageTemp::Build()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Graphics::MaterialLogicTestTemp::Build()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Graphics::MaterialParamSetRef::Build()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Graphics::MaterialParamSetTemp::Build()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Graphics::MaterialRequiredStreamTemp::Build()
+{}

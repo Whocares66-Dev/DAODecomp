@@ -403,3 +403,7 @@ bool GameModeFlyCam::IsBaseMode()
 {
     return 1;
 }
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GameModeFlyCam::RegisterMessageHandlers()
+{}

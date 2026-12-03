@@ -641,3 +641,11 @@ int Renderer::SOMaterialSort::Get()
 {
     return 2;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Renderer::ISubmissionOperation::Execute(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Renderer::ISubmissionOperation::ExecuteOnObject(void *)
+{}

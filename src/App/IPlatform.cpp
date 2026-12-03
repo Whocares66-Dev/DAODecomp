@@ -70,3 +70,61 @@ bool Eclipse::IPlatform::PumpMessages(int *)
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::ReturnEmptyWString (0x00403260)
+ECBase::ECString Eclipse::IPlatform::GetExecutableVersion()
+{
+    return ECBase::ECString();
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void * Eclipse::IPlatform::vf10()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void Eclipse::IPlatform::SetCursorByName(ECBase::ECString *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Eclipse::IPlatform::ApplyPendingDisplayMode()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Eclipse::IPlatform::ClipCursorToWindow()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Eclipse::IPlatform::CreateSplashScreen()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Eclipse::IPlatform::DestroySplashScreen()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Eclipse::IPlatform::HoldCursor()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Eclipse::IPlatform::ReleaseCursor()
+{}
+
+#pragma warning(push)
+#pragma warning(disable : 4716)
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+int Eclipse::IPlatform::SetForegroundWindow()
+{}
+#pragma warning(pop)
+
+#pragma warning(push)
+#pragma warning(disable : 4716)
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+int Eclipse::IPlatform::ShowMainWindow()
+{}
+#pragma warning(pop)
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Eclipse::IPlatform::UnclipCursor()
+{}

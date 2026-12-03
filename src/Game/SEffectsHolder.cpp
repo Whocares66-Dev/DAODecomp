@@ -352,3 +352,29 @@ unsigned char SEffectsHolder::IsNotDeathblowing()
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void SEffectsHolder::RemoveVfx(int,int)
 {}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+AnimBase * SEffectsHolder::GetAnimation()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SEffectsHolder::ApplyCameraShake(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SEffectsHolder::PlayAnimation(unsigned int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SEffectsHolder::QueueEffectAnimation(CGameEffect *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SEffectsHolder::SetAnimationPaused(unsigned char)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SEffectsHolder::SetFadeScale(float)
+{}

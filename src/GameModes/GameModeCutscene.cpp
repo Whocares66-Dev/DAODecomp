@@ -490,3 +490,51 @@ void GameModeCutscene::vf84()
 // the exe folds this trivial body with Stub::ReturnOne (0x0079B310)
 void GameModeCutscene::vf8C()
 {}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vf78(int)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vf80(int)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vf88(int)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vf90(int)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vf94(int)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vf98(int)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vf9C(int)
+{
+    return 1;
+}
+
+// the exe folds this trivial body with Stub::ReturnOne_4 (0x00917480)
+int GameModeCutscene::vfA0(int)
+{
+    return 1;
+}

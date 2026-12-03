@@ -481,3 +481,24 @@ void * CClientVirtualMachineCommands::CreateGameDefinedStructure(int)
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int CClientVirtualMachineCommands::ConnectDebugger()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CClientVirtualMachineCommands::DisconnectDebugger()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CClientVirtualMachineCommands::vf64()
+{}
+
+#pragma warning(push)
+#pragma warning(disable : 4716)
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+int CClientVirtualMachineCommands::SendToDebugger(void *,int)
+{}
+#pragma warning(pop)

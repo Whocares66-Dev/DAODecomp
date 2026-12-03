@@ -84,3 +84,7 @@ int D3DDriver::D3DTexture2D::GetPool()
 {
     return pool;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void D3DDriver::D3DTexture2D::OnDeviceReset(IDirect3DDevice9 *)
+{}

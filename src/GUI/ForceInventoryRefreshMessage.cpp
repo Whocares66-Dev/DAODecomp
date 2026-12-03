@@ -51,3 +51,7 @@ void *GUI::ForceInventoryRefreshMessage::GetName()
     static ECBase::ECString s_name(L"ForceInventoryRefreshMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GUI::ForceInventoryRefreshMessage::Read(void *)
+{}

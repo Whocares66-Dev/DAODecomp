@@ -104,3 +104,15 @@ void *CharGenSelectAppearanceAndSoundSetMessage::Create()
 {
     return new CharGenSelectAppearanceAndSoundSetMessage();
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenSelectAppearanceAndSoundSetMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectAppearanceAndSoundSetMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenSelectAppearanceAndSoundSetMessage::vf24(int,int)
+{}

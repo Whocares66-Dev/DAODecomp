@@ -465,3 +465,23 @@ float IRoomLayout::GetDarknessLevel()
 {
     return 0.0f;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void IRoomLayout::CountModelUses(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void IRoomLayout::SetFadeEnabled(bool)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void IRoomLayout::Show(bool)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void IRoomLayout::UpdateDarkness(float)
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void IRoomLayout::NoOp()
+{}

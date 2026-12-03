@@ -58,3 +58,28 @@ unsigned int SmartData::NullAttribute::GetMemberId(void *)
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+int * SmartData::NullAttribute::GetTypeTag()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SmartData::NullAttribute::RemoveMember(unsigned int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SmartData::NullAttribute::SetFromText(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void SmartData::NullAttribute::NotifyObservers()
+{}
+
+#pragma warning(push)
+#pragma warning(disable : 4716)
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+unsigned char SmartData::NullAttribute::SetMemberName(void *,unsigned int)
+{}
+#pragma warning(pop)

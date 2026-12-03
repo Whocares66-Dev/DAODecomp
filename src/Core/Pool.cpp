@@ -1134,3 +1134,11 @@ bool ECPrivate::Pool::SetSubPoolGranule(unsigned int)
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void ECPrivate::Pool::DestroySubPool(unsigned int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void ECPrivate::Pool::vf40(int)
+{}

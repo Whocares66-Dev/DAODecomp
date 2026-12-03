@@ -120,3 +120,19 @@ void *CharGenSaveInfoMessage::Clone()
 {
     return new CharGenSaveInfoMessage(*this);
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenResetCreatureMessage::Read(void *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void CharGenResetCreatureMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenResetCreatureMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void CharGenResetCreatureMessage::vf24(int,int)
+{}

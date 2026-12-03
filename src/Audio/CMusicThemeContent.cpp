@@ -48,3 +48,23 @@ bool EclipsePrivate::CMusicThemeContent::SetMusicState(float)
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void EclipsePrivate::CMusicThemeContent::GetDebugText(ECBase::ECString *)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void EclipsePrivate::CMusicThemeContent::SetPaused(bool)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void EclipsePrivate::CMusicThemeContent::SetVolume(float)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void EclipsePrivate::CMusicThemeContent::Stop(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void EclipsePrivate::CMusicThemeContent::Restart()
+{}

@@ -526,3 +526,11 @@ CCSoundObjectPannable * CCSoundObjectPannable::AsSoundObjectPannable()
 {
     return this;
 }
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CCSoundObject::RestoreState()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CCSoundObject::Update()
+{}

@@ -63,3 +63,15 @@ void *ConsumeTutorialMessage::GetName()
     static ECBase::ECString s_name(L"ConsumeTutorialMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void ConsumeTutorialMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void ConsumeTutorialMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void ConsumeTutorialMessage::vf24(int,int)
+{}

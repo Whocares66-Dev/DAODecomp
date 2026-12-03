@@ -66,3 +66,15 @@ void *SkipDialogMessage::GetName()
     static ECBase::ECString s_name(L"SkipDialogMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SkipDialogMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SkipDialogMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SkipDialogMessage::vf24(int,int)
+{}

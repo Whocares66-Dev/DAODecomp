@@ -595,3 +595,17 @@ bool GameMode::SetLoadKind(unsigned short)
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+void * GameMode::IsInTargetingMode()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GameMode::RetargetCamera()
+{}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GameMode::vf6C()
+{}

@@ -2229,3 +2229,7 @@ bool GameModeLoading::UpdatesModule()
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void GameModeLoading::RegisterMessageHandlers()
+{}

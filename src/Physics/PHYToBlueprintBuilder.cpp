@@ -1096,3 +1096,7 @@ void GraphicsStructures::PHYToBlueprintBuilder::SetSphericalJointSpring(const Ma
         Physics::CopyJointSpringDesc(this, (void *)&desc, (float *)((char *)data28 + 0xf0), (float *)&desc);
     }
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GraphicsStructures::PHYToBlueprintBuilder::SetShapeFadeable(bool)
+{}

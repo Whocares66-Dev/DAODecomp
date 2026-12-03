@@ -10,3 +10,13 @@ GraphicsDriverManager::~GraphicsDriverManager()
 }
 
 } // namespace Graphics
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+unsigned int Graphics::GraphicsDriverManager::vf24()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Graphics::GraphicsDriverManager::Shutdown()
+{}

@@ -64,3 +64,15 @@ void *SelectPreviousCreatureTargetMessage::GetName()
     static ECBase::ECString s_name(L"SelectPreviousCreatureTargetMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void SelectPreviousCreatureTargetMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SelectPreviousCreatureTargetMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void SelectPreviousCreatureTargetMessage::vf24(int,int)
+{}

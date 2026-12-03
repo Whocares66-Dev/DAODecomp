@@ -333,3 +333,15 @@ unsigned int EffectsHolder::GetDefaultEffectFlags()
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+EffectList * EffectsHolder::GetEffectList()
+{
+    return 0;
+}
+
+// the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
+EffectList * EffectsHolder::vf04()
+{
+    return 0;
+}

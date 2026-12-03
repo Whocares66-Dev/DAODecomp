@@ -2154,3 +2154,7 @@ void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *struc
         *outValue = value;
     }
 }
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void CVirtualMachineCommands::vf64()
+{}

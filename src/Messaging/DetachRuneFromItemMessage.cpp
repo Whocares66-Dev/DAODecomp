@@ -59,3 +59,15 @@ void *DetachRuneFromItemMessage::GetName()
     static ECBase::ECString s_name(L"DetachRuneFromItemMessage");
     return &s_name;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void DetachRuneFromItemMessage::vf28(int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void DetachRuneFromItemMessage::vf1C(int,int)
+{}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void DetachRuneFromItemMessage::vf24(int,int)
+{}

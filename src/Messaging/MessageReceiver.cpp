@@ -39,3 +39,14 @@ int Messages::MessageReceiver::CallInitMessageReceiver()
 {
     return (int)RegisterClass();
 }
+
+#pragma warning(push)
+#pragma warning(disable : 4716)
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+int Messages::MessageReceiver::RegisterClass()
+{}
+#pragma warning(pop)
+
+// the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
+void Messages::MessageReceiver::RegisterMessageHandlers()
+{}

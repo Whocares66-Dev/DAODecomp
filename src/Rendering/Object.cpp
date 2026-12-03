@@ -4825,3 +4825,7 @@ template <> inline __declspec(noinline) void std::vector<unsigned __int64>::resi
     *reinterpret_cast<unsigned *>(&value) = 0;
     resize(newSize, value);
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GraphicsStructures::Object::slot70(int)
+{}

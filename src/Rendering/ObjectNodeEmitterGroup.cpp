@@ -178,3 +178,7 @@ bool GraphicsStructures::ObjectNodeEmitterGroup::vf88(void *)
 {
     return 0;
 }
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void GraphicsStructures::ObjectNodeEmitterGroup::CollectResourceFootprint(void *)
+{}

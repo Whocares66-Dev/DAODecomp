@@ -39,3 +39,7 @@ int CreaturePropertyDerived::GetSaveStructType()
 {
     return -1;
 }
+
+// the exe folds this trivial body with Stub::ReturnFour (0x00A11120)
+void CreaturePropertyDerived::vf00()
+{}
