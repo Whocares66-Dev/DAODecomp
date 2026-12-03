@@ -1,7 +1,11 @@
-#include "Renderer/ObjectNodeLightReference.h"
+// The original translation unit of the object 0x00461F40..0x00463280 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
 // Scene headers supply their own VC8 container layouts.
 #define DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#include "Renderer/ObjectNodeLightReference.h"
 #include "Renderer/LightManagerDefault.h"
 #undef DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #include "GraphicsStructures/ObjectNodePointLight.h"
@@ -20,6 +24,7 @@ class FocusObject
     int pad1[7];
     unsigned char flag;
 };
+
 } // namespace Renderer
 
 struct SunVec4
@@ -35,12 +40,11 @@ typedef void *(__thiscall *Fn_70)(void *self);
 
 typedef void(__thiscall *Fn_74)(void *self, void *out);
 
+#define MATH_POINTUA4F_ORIGIN_OUT_OF_LINE // HACK(0x004625D0)
+#include "Math/PointUA4f.h"
+
 namespace Math
 {
-namespace PointUA4f
-{
-void *GetOrigin();
-}
 namespace
 {
 namespace Vector4f
@@ -48,11 +52,17 @@ namespace Vector4f
 namespace UnitW
 {
 extern Math::Float4 s_vector;
+
 extern unsigned s_guard;
+
 } // namespace UnitW
+
 } // namespace Vector4f
+
 namespace SunVector = Vector4f;
+
 } // namespace
+
 } // namespace Math
 
 namespace Renderer
@@ -92,10 +102,7 @@ class Renderable
     virtual void vf74();
     virtual char vf78();
 };
-} // namespace Renderer
 
-namespace Renderer
-{
 class Owner
 {
   public:
@@ -195,12 +202,8 @@ class Owner
     virtual void vf174();
     virtual void vf178(bool *a, float *b);
 };
-} // namespace Renderer
 
-namespace Renderer
-{
-template <class T> T *__fastcall VectorAtOrEmpty(void *, float *, unsigned);
-}
+} // namespace Renderer
 
 // The aligned overload shares the executable body at 0x00451A30; its body here lets VC8 see it does not escape
 // its arguments (ChooseForMoving shares the result's stack slot).
@@ -233,14 +236,6 @@ __forceinline Math::Vector4f SunDirection(float x, float y, float z)
     return v;
 }
 
-namespace
-{
-namespace Quaternion
-{
-float *FromDirectionZUp(float *, float *);
-}
-namespace SunQuaternion = Quaternion;
-} // namespace
 
 __declspec(align(16)) struct Aligned4f
 {
@@ -270,6 +265,247 @@ __forceinline int LightDomain(GraphicsStructures::ILight *p)
 {
     return ((LightFn *)(*(void ***)p))[5](p);
 }
+
+#include "Math/Vector4f.h"
+#include "Math/Float4.h"
+#include <xmmintrin.h>
+#include <math.h>
+#include "Math/Point4f.h"
+#include "Math/VectorUA4f.h"
+
+namespace
+{
+class StaticVectorUA4f : public Math::VectorUA4f
+{
+  public:
+    StaticVectorUA4f(const void *src) throw() : VectorUA4f(src)
+    {
+    }
+    ~StaticVectorUA4f() throw()
+    {
+    }
+};
+
+} // namespace
+
+#include "Renderer/LightList.h"
+#include "Renderer/LightGroup.h"
+#include "Renderer/LightSlot.h"
+#include "Renderer/Renderer.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeLight.h"
+#include "ECBase/ECStaticArray.h"
+
+typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
+
+namespace Renderer
+{
+template <class T> static __forceinline T &AtOrEmpty(std::vector<T> &v, unsigned index)
+{
+    if (index < size())
+    {
+        return v[index];
+    }
+    return VectorAtOrEmpty<T>::s_default;
+}
+
+typedef General::SafePointer<ObjectNodeLightReference> LightRef;
+
+inline bool LightList::LightBefore::operator()(LightRef &left, LightRef &right) const
+{
+    return LightList::LightBefore(reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(left.Get()->unk18),
+                                  reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(right.Get()->unk18));
+}
+
+} // namespace Renderer
+
+static inline bool ContainsLightId(const ECBase::ECStaticArray<int> &subset, int id)
+{
+    unsigned total = subset.count;
+    const int *ids = subset.data;
+    for (unsigned i = 0; i < total; ++i)
+    {
+        int candidate = ids[i];
+        if (candidate == id)
+            return true;
+        if (candidate > id)
+            return false;
+    }
+    return false;
+}
+
+#include "Multithreading/Mutex.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Renderer/SubmissionQueueNULL.h"
+#include "Renderer/IUmbraRenderer.h"
+#include "Renderer/EclipseUmbraServices.h"
+#include "Renderer/EclipseToolsetUmbraServices.h"
+#include "Umbra/Library.h"
+#include "Graphics/RenderTarget.h"
+#include "Graphics/Texture.h"
+#include "General/SafePointer.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "FixedArray.h"
+#include "VC8StringOperations.h"
+#include "Renderer/FBVector4fResource.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Renderer/FBBackbufferResource.h"
+#include "Renderer/FBEclipseResource.h"
+#include "Renderer/FBTextureResource.h"
+#include "Renderer/FBRenderTargetResource.h"
+#include "Console/Console.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "GraphicsStructures/Font.h"
+#include "Renderer/MoviePlayerInternal.h"
+#include "TexManager/TextureManager.h"
+#include "EclipseGame.h"
+#include "Renderer/ICameraInternal.h"
+#include "Renderer/RenderContext.h"
+#include "SpeedTree.h"
+#include "Renderer/ShaderParameter.h"
+#include "Graphics/MaterialManager.h"
+#include "Physics/DebugLineBatch.h"
+#include "Physics/PhysicsManager.h"
+#include "CClientOptions.h"
+#include "Graphics/GraphicsCapabilitiesDriver.h"
+#include "Gff4/StructReader.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/ValueRef.h"
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferEffects.h"
+#undef FindResource
+
+namespace SpeedTree
+{
+void SetCameraAndLodFactor(Renderer::ICameraInternal *camera);
+
+}
+
+namespace Renderer
+{
+void ReleaseRenderTargets(unsigned char release);
+
+ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames(0);
+
+bool IsFBEffectFileLoaded(ECBase::ECString *name);
+
+void *__cdecl CreateFrameBufferResource(const wchar_t *name, int kind);
+
+class ObjectNodeLightReference;
+
+void *__cdecl GetViewState();
+
+} // namespace Renderer
+
+namespace Graphics
+{
+class MaterialPass;
+
+}
+
+extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
+
+unsigned char g_rendererSceneEnabled = 1;
+
+extern unsigned int g_multisampleRequest;
+
+extern unsigned int g_multisampleLimit;
+
+static __forceinline Graphics::RenderTarget **BoundSlot(unsigned i)
+{
+    if (!(i < Renderer::s_boundTargets.Size()))
+    {
+        return &FixedArray<Graphics::RenderTarget *>::s_default;
+    }
+    return reinterpret_cast<Graphics::RenderTarget **>(Renderer::s_boundTargets.Data()) + i;
+}
+
+static __forceinline void InitializeClearColor(Renderer::ClearColor &color)
+{
+    color.r = 0.0f;
+    color.g = 0.0f;
+    color.b = 0.0f;
+    color.a = 1.0f;
+}
+
+extern CClientOptions *g_ClientOptions;
+
+extern bool g_lowEndHardwareMode;
+
+void SetGraphicsDetailLevel(int level);
+
+namespace Renderer
+{
+void SetLowEndHardwareMode(bool lowEnd);
+
+}
+
+unsigned char g_textureManagerCreated;
+
+int g_textureQuality = 1;
+
+namespace Renderer
+{
+FrameBufferEffect *FindFrameBufferEffect(const ECBase::ECString &name);
+
+void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
+
+void ProcessFBEffectRequests();
+
+void SetDepthPassColorWrite(unsigned char enable);
+
+void SelectDepthPath();
+
+} // namespace Renderer
+
+extern Renderer::RenderContext g_viewState;
+
+bool g_umbraInitialized;
+
+bool g_umbraDrawDisabled;
+
+Renderer::IUmbraRenderer *g_pUmbraRenderer;
+
+Renderer::EclipseUmbraServices *g_umbraServices;
+
+namespace Renderer
+{
+SubmissionQueueNULL *g_umbraSubmissionQueue;
+
+bool g_umbraSkippedForMultiGpu;
+
+void InitUmbra(bool toolset);
+
+void ShutdownUmbra();
+
+typedef General::SafePointer<ObjectNodeLightReference> LightReference;
+
+} // namespace Renderer
+
+#include "Eclipse/IGraphicsInternal.h"
+#include <vector>
+
+namespace Renderer
+{
+struct LightSlotLess
+{
+    bool operator()(LightSlot *left, LightSlot *right) const
+    {
+        return LightList::LightBefore(reinterpret_cast<void *>(left->light.Get()->unk18),
+                                      reinterpret_cast<void *>(right->light.Get()->unk18));
+    }
+};
+
+} // namespace Renderer
+
+extern "C" void __cdecl _invalid_parameter_noinfo(void);
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern Renderer::LightSlot *DAT_00C1EF24;
 
 // From src/Rendering/0x00461F40_Renderer_LightManagerDefault_MarkChanged.cpp
 // FUNCTION: 0x00461F40
@@ -309,6 +545,109 @@ void Renderer::LightManagerDefault::NextFrame()
         s = 1;
     }
     frameStamp = s;
+}
+
+// Emit the header's inline assignment COMDAT without retaining the pointer at
+// link time.
+// FUNCTION: 0x00461FA0 Math::Vector4f::operator=
+extern __declspec(selectany) Math::Vector4f &(Math::Vector4f::*const g_vector4fAssignment)(const Math::Vector4f &) =
+    &Math::Vector4f::operator=;
+
+// From src/Core/0x00461FD0_Math_Vector4f_UnitW.cpp
+// FUNCTION: 0x00461FD0
+const Math::Vector4f *__cdecl Math::Vector4f::UnitW()
+{
+    static Math::Vector4f s_vector(0.0f, 0.0f, 0.0f, 1.0f);
+    return &s_vector;
+}
+
+// From src/Core/0x00462010_Math_Vector4f_ScaledXYZ.cpp
+// FUNCTION: 0x00462010
+float *__cdecl Math::Vector4f::ScaledXYZ(float *out, const float *v, float s)
+{
+    out[0] = v[0];
+    out[1] = v[1];
+    out[2] = v[2];
+    out[3] = v[3];
+    __declspec(align(16)) float t[4];
+    t[0] = s;
+    t[1] = s;
+    t[2] = s;
+    t[3] = 1.0f;
+    *(__m128 *)out = _mm_mul_ps(*(__m128 *)out, *(__m128 *)t);
+    return out;
+}
+
+// From src/Core/0x00462060_Math_Vector4f_NormalizedXYZ.cpp
+// FUNCTION: 0x00462060
+float *__cdecl Math::Vector4f::NormalizedXYZ(float *out, const float *v)
+{
+    Math::Vector4f local(v[0], v[1], v[2], v[3]);
+    local.NormalizeW();
+    float d = Dot4(local, local);
+    if (d <= 1e-06f)
+    {
+        static int s_guard;
+        static float s_unitX;
+        static float s_unitY;
+        static float s_unitZ;
+        static float s_unitW;
+        if ((s_guard & 1) == 0)
+        {
+            s_guard |= 1;
+            s_unitX = 1.0f;
+            s_unitY = 0.0f;
+            s_unitZ = 0.0f;
+            s_unitW = 0.0f;
+        }
+        out[0] = s_unitX;
+        out[1] = s_unitY;
+        out[2] = s_unitZ;
+        out[3] = s_unitW;
+        return out;
+    }
+    float inv = 1.0f / sqrtf(d);
+    out[0] = local.x;
+    out[1] = local.y;
+    out[2] = local.z;
+    out[3] = local.w;
+    __m128 a = *(__m128 *)out;
+    local.x = inv;
+    local.y = inv;
+    local.z = inv;
+    local.w = 1.0f;
+    __m128 b = *(__m128 *)&local.x;
+    *(__m128 *)out = _mm_mul_ps(a, b);
+    return out;
+}
+
+// Array construction emits the out-of-line default constructor used by the
+// executable.
+// FUNCTION: 0x00462180 Math::Point4f::Point4f
+Math::Point4f *NewPoint4fArray(unsigned int count)
+{
+    return new Math::Point4f[count];
+}
+
+// From src/Core/VectorUA4f.cpp
+// FUNCTION: 0x004621A0
+Math::VectorUA4f::VectorUA4f(const VectorUA4f &o)
+{
+    x = o.x;
+    y = o.y;
+    z = o.z;
+    w = o.w;
+}
+
+// FUNCTION: 0x004621D0
+bool __cdecl Renderer::LightList::ScoreGreater(const void *a, const void *b)
+{
+    const ObjectNodeLightReference *first = static_cast<LightPointer *>(const_cast<void *>(a))->Get();
+    double score = reinterpret_cast<const GraphicsStructures::ObjectNodeLight *>(first->unk18)->score;
+    const ObjectNodeLightReference *second = static_cast<LightPointer *>(const_cast<void *>(b))->Get();
+    if (reinterpret_cast<const GraphicsStructures::ObjectNodeLight *>(second->unk18)->score < score)
+        return true;
+    return false;
 }
 
 // From src/Rendering/0x00462210_Renderer_LightManagerDefault_ApplyQuality.cpp
@@ -360,6 +699,67 @@ void *Renderer::LightManagerDefault::LightSubsetOf(void *renderable)
         }
     }
     return 0;
+}
+
+namespace Renderer
+{
+// FUNCTION: 0x004622F0 Renderer::VectorAtOrEmpty::AtOrEmpty
+template <> LightReference *VectorAtOrEmpty<LightReference>::AtOrEmpty(unsigned int index)
+{
+    if (index < size())
+    {
+        return &(*this)[index];
+    }
+    return &VectorAtOrEmpty<LightReference>::s_default;
+}
+
+} // namespace Renderer
+
+#include <windows.h>
+// Keep the request header's original string layout isolated from the STL.
+#include <Renderer/FBEffectRequest.h>
+
+template <class T> static __forceinline void AddUnique(ECBase::ECDynArray<T> *entries, const T &value)
+{
+    if (entries->IndexOf(value) == -1)
+        entries->push_back(value);
+}
+
+namespace Renderer
+{
+void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
+
+void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects);
+
+static __forceinline const ShaderParameter &ScreenshotAt(const ShaderParameterList &queue, unsigned index)
+{
+    if (index < queue.size())
+        return queue[index];
+    return VectorAtOrEmpty<ShaderParameter>::s_default;
+}
+
+static __forceinline void SaveRenderTarget(Renderer *renderer, Graphics::GraphicsDriver *driver, unsigned i,
+                                           const ECBase::ECString &name)
+{
+    driver->SaveToFileOther(renderer->GetRenderTarget(), name, ScreenshotAt(renderer->vec2C, i).imageFormat,
+                            ScreenshotAt(renderer->vec2C, i).crop, ScreenshotAt(renderer->vec2C, i).imageInfo);
+}
+
+} // namespace Renderer
+
+ECBase::ECString Renderer::Renderer::s_physicsMaterialName(L"Physics.mao");
+
+ECBase::ECString Renderer::Renderer::s_physicsSemanticName(L"Default");
+
+// FUNCTION: 0x00462320
+Renderer::LightSlot *Renderer::LightGroup::SlotAt(unsigned int index)
+{
+    LightSlot **slot;
+    if (index < slots.InlineSize())
+        slot = &slots.ElementAt(index);
+    else
+        slot = &DAT_00C1EF24;
+    return *slot;
 }
 
 // From src/Rendering/0x00462360_Renderer_LightManagerDefault_PrepareFrame.cpp
@@ -420,7 +820,7 @@ void Renderer::LightManagerDefault::SetSunOf(void *state, void *subset, float *d
     {
         k = 0.1f;
     }
-    Renderer::LightState *s = (Renderer::LightState *)state;
+    ::Renderer::LightState *s = (::Renderer::LightState *)state;
     s->EaseSun(k, atOnce);
     k = s->sunShare;
     SunVec4 v;
@@ -506,8 +906,8 @@ bool Renderer::LightManagerDefault::GetSun(float *outDirection, float *outLevelC
             unsigned d2 = *(unsigned *)&shadowDirection.z;
             outDirection[3] = 1.0f;
             d[2] = d2;
-            *(Math::Float4 *)outLevelColour = *(Math::Float4 *)Math::PointUA4f::GetOrigin();
-            *(Math::Float4 *)outFigureColour = *(Math::Float4 *)Math::PointUA4f::GetOrigin();
+            *(Math::Float4 *)outLevelColour = *(Math::Float4 *)&Math::PointUA4f::GetOrigin();
+            *(Math::Float4 *)outFigureColour = *(Math::Float4 *)&Math::PointUA4f::GetOrigin();
             *outOccludable = 0;
             result = true;
         }
@@ -526,11 +926,28 @@ bool Renderer::LightManagerDefault::GetSun(float *outDirection, float *outLevelC
         {
             *(Math::Float4 *)outDirection = Math::SunVector::UnitW::s_vector;
         }
-        *(Math::Float4 *)outFigureColour = *(Math::Float4 *)Math::PointUA4f::GetOrigin();
+        *(Math::Float4 *)outFigureColour = *(Math::Float4 *)&Math::PointUA4f::GetOrigin();
         *(Math::Float4 *)outLevelColour = *(Math::Float4 *)outFigureColour;
         *outOccludable = 0;
     }
     return result;
+}
+
+// FUNCTION: 0x00462790
+void Renderer::LightList::RefreshBrightness()
+{
+    int count = references.InlineSize();
+    int i = 0;
+    if (count > 0)
+    {
+        do
+        {
+            LightPointer &entry = AtOrEmpty(references, i);
+            if (entry.Get()->unk18)
+                reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(entry.Get()->unk18)->RefreshBrightness();
+            ++i;
+        } while (i < count);
+    }
 }
 
 // From src/Rendering/0x00462800_Renderer_LightManagerDefault_BeginUpdate.cpp
@@ -542,399 +959,10 @@ void Renderer::LightManagerDefault::BeginUpdate(void *unused1, void *unused2)
     levelStatic.RefreshBrightness();
 }
 
-// From
-// src/Rendering/0x004632F0_Renderer_LightManagerDefault_LightManagerDefault.cpp
-// FUNCTION: 0x004632F0
-Renderer::LightManagerDefault::~LightManagerDefault()
-{
-}
-
-// From src/Rendering/0x00464200_Renderer_LightManagerDefault_ChooseForPoint.cpp
-// FUNCTION: 0x00464200
-void Renderer::LightManagerDefault::ChooseForPoint(float *place, float radius, void *state, unsigned char mask)
-{
-    if (mask & 1)
-    {
-        levelDynamic.ChooseFor(place, radius, state, 0, 1, -1, -1, 0xff, 0);
-    }
-    if (mask & 2)
-    {
-        ambient.ChooseFor(place, radius, (char *)state + 0x30, 0, 0, -1, -1, 0xff, 0);
-    }
-    if (mask & 4)
-    {
-        levelStatic.ChooseFor(place, radius, (char *)state + 0x10, 0, 0, -1, -1, 0xff, 0);
-    }
-    if (mask & 8)
-    {
-        probes.ChooseFor(place, radius, (char *)state + 0x20, 0, 0, -1, -1, 0xff, 0);
-    }
-    if (mask & 0x10)
-    {
-        figureStatic.ChooseFor(place, radius, (char *)state + 0x10, 0, 0, -1, -1, 0xff, 0);
-    }
-    if (mask & 0x20)
-    {
-        figureDynamic.ChooseFor(place, radius, state, 0, 0, -1, -1, 0xff, 0);
-    }
-}
-
-// From src/Rendering/0x00464310_Renderer_LightManagerDefault_ChooseForLevel.cpp
-// FUNCTION: 0x00464310
-void Renderer::LightManagerDefault::ChooseForLevel(void **pr, float *p2, float *p3, bool p4, bool p5)
-{
-    Renderable *renderable = (Renderable *)*pr;
-    char *state = (char *)renderable->vf68();
-    if (state == 0)
-    {
-        return;
-    }
-    if (*(int *)(state + 0x218) != frameStamp)
-    {
-        int tmp18;
-        int tmp1c;
-        float radius;
-        Math::Vector4f centre;
-        void *subset;
-        Owner *owner;
-        bool layoutChanged = *(int *)(state + 0x214) != layoutStamp;
-        tmp18 = -1;
-        owner = (Owner *)renderable->vf38();
-        if (owner == 0 || (owner->vfa4() & 0x100000) == 0)
-        {
-            tmp1c = renderable->vf6c();
-        }
-        else
-        {
-            owner->vf178((bool *)&tmp1c, (float *)&tmp18);
-        }
-        subset = 0;
-        if (p5)
-        {
-            subset = LightSubsetOf(renderable);
-        }
-        SetSunOf(state, subset, p2, p3, layoutChanged);
-        radius = 0.0f;
-        centre.x = 0.0f;
-        centre.y = 0.0f;
-        centre.z = 0.0f;
-        BoundsOf(owner, renderable, state, &centre.x, &radius);
-        bool bVar1;
-        if (layoutChanged)
-        {
-            bVar1 = true;
-        }
-        else
-        {
-            bVar1 = false;
-            if (*(int *)(state + 0x210) != lightsStamp)
-            {
-                bVar1 = true;
-            }
-        }
-        char cVar2 = renderable->vf78();
-        levelDynamic.ChooseFor(&centre, radius, state, layoutChanged, 1, tmp1c, tmp18, 0xff, 0);
-        if (cVar2 == 0 || bVar1)
-        {
-            levelStatic.ChooseFor(&centre, radius, state + 0x10, layoutChanged, 0, tmp1c, tmp18, 0xff, subset);
-            probes.ChooseFor(&centre, radius, state + 0x20, layoutChanged, 0, tmp1c, tmp18, 0xff, 0);
-        }
-        else
-        {
-            levelStatic.AdvanceGroupFades(state + 0x10, layoutChanged);
-            probes.AdvanceGroupFades(state + 0x20, layoutChanged);
-        }
-        if (p4)
-        {
-            if (bVar1)
-            {
-                ambient.ChooseFor(&centre, radius, state + 0x30, layoutChanged, 0, tmp1c, tmp18, 0xff, 0);
-            }
-            else
-            {
-                ambient.AdvanceGroupFades(state + 0x30, layoutChanged);
-            }
-        }
-        *(int *)(state + 0x210) = lightsStamp;
-        *(int *)(state + 0x214) = layoutStamp;
-    }
-}
-
-// From
-// src/Rendering/0x00464560_Renderer_LightManagerDefault_ChooseForMoving.cpp
-// FUNCTION: 0x00464560
-void Renderer::LightManagerDefault::ChooseForMoving(Graphics::IRenderableNode **pr, Math::Vector4f *p2,
-                                                    Math::Vector4f *p3, bool p4)
-{
-
-    GraphicsStructures::ObjectNode *node = *pr ? (GraphicsStructures::ObjectNode *)((char *)*pr - 0x180) : 0;
-    Graphics::IRenderableNode *renderable = (Graphics::IRenderableNode *)(node + 1);
-    LightStateOwner *state = (LightStateOwner *)renderable->GetLightState();
-    if (!state || state->frameStamp == frameStamp)
-        return;
-    state->frameStamp = frameStamp;
-    bool changed = state->layoutStamp != layoutStamp;
-    int flags = renderable->GetRoomId();
-    void *subset = LightSubsetOf(renderable);
-    SetSunOf(state, subset, &p2->x, &p3->x, changed);
-    void *owner = renderable->GetOwnerObject();
-    *(float *)&p2 = 0.0f;
-    Math::Vector4f centre;
-    centre.x = 0.0f;
-    centre.y = 0.0f;
-    centre.z = 0.0f;
-    BoundsOf(owner, renderable, state, &centre.x, (float *)&p2);
-    bool atOnce;
-    if (changed || state->lightsStamp != lightsStamp)
-        atOnce = true;
-    else
-        atOnce = false;
-    figureDynamic.ChooseFor(&centre, *(float *)&p2, state, changed, 1, flags, -1, 0xff, 0);
-    figureStatic.ChooseFor(&centre, *(float *)&p2, &state->staticGroup, changed, 0, flags, -1, 0xff, subset);
-    probes.ChooseFor(&centre, *(float *)&p2, &state->probeGroup, changed, 0, flags, -1, 0xff, 0);
-    if (p4)
-    {
-        if (atOnce)
-            ambient.ChooseFor(&centre, *(float *)&p2, &state->ambientGroup, changed, 0, flags, -1, 0xff, 0);
-        else
-            ambient.AdvanceGroupFades(&state->ambientGroup, changed);
-    }
-    if (g_graphicsDetailLevel == 0 && figureStatic.references.size() > 1 && p3->x == 0.0f && p3->y == 0.0f &&
-        p3->z == 0.0f)
-    {
-        General::SafePointer<ObjectNodeLightReference> *handle =
-            VectorAtOrEmpty<General::SafePointer<ObjectNodeLightReference> >(&figureStatic.references, &p3->x, 1);
-        GraphicsStructures::ObjectNodeLight *light = (GraphicsStructures::ObjectNodeLight *)handle->Get()->unk18;
-        Math::Vector4f position;
-        position.x = 0.0f;
-        position.y = 0.0f;
-        position.z = 0.0f;
-        ((GraphicsStructures::ILight *)((char *)light + 0x180))->GetPosition(&position.x);
-        Math::Vector4f color;
-        color.x = 0.0f;
-        color.y = 0.0f;
-        color.z = 0.0f;
-        color.w = 0.0f;
-        light->Color(&color.x);
-        Math::Vector4f sun;
-        sun.x = 0.0f;
-        sun.y = 0.0f;
-        sun.z = 0.0f;
-        sun.w = 1.0f;
-        Math::Vector4f direction;
-        if (fabs(centre.x - position.x) > 0.001f || fabs(centre.y - position.y) > 0.001f ||
-            fabs(centre.z - position.z) > 0.001f)
-        {
-            *(__m128 *)&direction = _mm_sub_ps(*(__m128 *)&centre, *(__m128 *)&position);
-            Math::Vector4f result;
-            Math::Vector4f *normalized = Vector3::Normalized(&result, &direction);
-            sun = SunDirection(normalized->x, normalized->y, normalized->z);
-        }
-        else
-        {
-            sun = SunDirection(0.0f, 1.0f, 0.0f);
-        }
-        state->SetSun(&sun.x, &color.x);
-    }
-    state->lightsStamp = lightsStamp;
-    state->layoutStamp = layoutStamp;
-}
-
-// From
-// src/Rendering/0x00464BE0_Renderer_LightManagerDefault_LightManagerDefault.cpp
-// FUNCTION: 0x00464BE0
-Renderer::LightManagerDefault::LightManagerDefault(void *scene) : Graphics::ISceneSubManager(1, scene)
-{
-    float fVar1;
-    float fVar2;
-    void *self = this;
-    Aligned4f d;
-    Aligned4f out;
-    unk9C = 0.0f;
-    unkA0 = 0.0f;
-    unkA4 = 0.0f;
-    unkA8 = 1.0f;
-    unkB8 = 1.0f;
-    unkAC = 0.0f;
-    unkB0 = 0.0f;
-    unkB4 = 0.0f;
-    unkBC = 0.0f;
-    const Vector3f &unitZ = Vector3f::UnitZ();
-    fVar1 = -unitZ.y;
-    fVar2 = -unitZ.z;
-    shadowDirection.x = -unitZ.x;
-    shadowDirection.y = fVar1;
-    shadowDirection.z = fVar2;
-    ((volatile int &)lightsStamp) = 1;
-    ((volatile int &)layoutStamp) = 1;
-    ((volatile int &)frameStamp) = 1;
-    unkE0 = 0.0f;
-    unkE4 = 0.0f;
-    unkE8 = 0.0f;
-    sunDirection.x = 0.0f;
-    sunDirection.y = 0.0f;
-    sunDirection.z = 0.0f;
-    ((volatile float &)sunDirection.w) = 1.0f;
-    sunColorLevel.x = 0.0f;
-    sunColorLevel.y = 0.0f;
-    sunColorLevel.z = 0.0f;
-    ((volatile float &)sunColorLevel.w) = 0.0f;
-    sunColorFigures.x = 0.0f;
-    sunColorFigures.y = 0.0f;
-    sunColorFigures.z = 0.0f;
-    ((volatile float &)sunColorFigures.w) = 0.0f;
-    ((volatile bool &)useLightSubsets) = true;
-    float one = 0.0f;
-    ApplyQuality();
-    d.v[0] = one;
-    d.v[1] = one;
-    d.v[2] = -1.0f;
-    d.v[3] = one;
-    float *p = SunQuaternion::FromDirectionZUp(out.v, d.v);
-    unkAC = p[0];
-    unkB0 = p[1];
-    unkB4 = p[2];
-    unkB8 = p[3];
-    unk9C = unkAC;
-    unkA0 = unkB0;
-    unkA4 = unkB4;
-    unkA8 = unkB8;
-}
-
-// From src/Rendering/0x00464E30_Renderer_LightManagerDefault_OnObjectAdded.cpp
-// FUNCTION: 0x00464E30
-void Renderer::LightManagerDefault::AddObject(void *object)
-{
-    char *base = object ? (char *)object - 8 : 0;
-    void *iface = base + 8;
-    LightVector *lights = ((GetLightsFn *)(*(void ***)iface))[0x2d](iface);
-    unsigned count = lights->size();
-    unsigned i = 0;
-    int added = 0;
-    while (i < count)
-    {
-        if (LightDomain((*lights)[i]) == 1)
-        {
-            if (LightType((*lights)[i]) == 1)
-            {
-                if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
-                    figureStatic.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
-                else
-                    figureDynamic.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
-            }
-        }
-        else if (LightType((*lights)[i]) == 1)
-        {
-            if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
-            {
-                levelStatic.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
-                ++pointLightsOther;
-                ++added;
-            }
-            else
-            {
-                levelDynamic.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
-                ++pointLights;
-            }
-        }
-        else if (LightType((*lights)[i]) == 2)
-        {
-            ambient.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
-            ++lightsOfType2;
-            ++added;
-        }
-        else if (LightType((*lights)[i]) == 3)
-        {
-            probes.Insert(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
-            ++lightsOfType3;
-            ++added;
-        }
-        ++i;
-    }
-    if (added != 0)
-        MarkChanged();
-}
-
-// From
-// src/Rendering/0x00465190_Renderer_LightManagerDefault_OnObjectRemoved.cpp
-// FUNCTION: 0x00465190
-void Renderer::LightManagerDefault::RemoveObject(void *object)
-{
-    char *base = object ? (char *)object - 8 : 0;
-    void *iface = base + 8;
-    LightVector *lights = ((GetLightsFn *)(*(void ***)iface))[0x2d](iface);
-    unsigned count = lights->size();
-    unsigned i = 0;
-    while (i < count)
-    {
-        if (LightDomain((*lights)[i]) == 1)
-        {
-            if (LightType((*lights)[i]) == 1)
-            {
-                if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
-                    figureStatic.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
-                else
-                    figureDynamic.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
-            }
-        }
-        else if (LightType((*lights)[i]) == 1)
-        {
-            if (static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i])->IsStatic())
-            {
-                levelStatic.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
-                --pointLightsOther;
-            }
-            else
-            {
-                levelDynamic.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
-                --pointLights;
-            }
-        }
-        else if (LightType((*lights)[i]) == 2)
-        {
-            ambient.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
-            --lightsOfType2;
-        }
-        else if (LightType((*lights)[i]) == 3)
-        {
-            probes.Erase(static_cast<GraphicsStructures::ObjectNodePointLight *>((*lights)[i]));
-            --lightsOfType3;
-        }
-        ++i;
-    }
-    if (count > 0)
-        MarkChanged();
-}
-
-// From src/Rendering/0x004654E0_Renderer_LightManagerDefault_ChooseLightsOf.cpp
-// FUNCTION: 0x004654E0
-void Renderer::LightManagerDefault::ChooseLightsOf(LightSourceObject *volatile obj)
-{
-    LightSourceObject *o = obj;
-    int kind = o->GetKind();
-    if (kind == 1 || kind == 10 || kind == 8)
-    {
-        if ((o->flags & 0x4000) == 0)
-        {
-            bool a = false;
-            bool b = false;
-            o = o->GetOwnerObject();
-            if (o != 0)
-            {
-                if (o->GetFlags() & 0x10000)
-                {
-                    a = true;
-                    b = true;
-                }
-            }
-            ChooseForLevel((void **)&obj, &sunDirection.x, &sunColorLevel.x, a, b);
-            return;
-        }
-        ChooseForMoving((Graphics::IRenderableNode **)&obj, &sunDirection, &sunColorFigures, false);
-    }
-}
-
 int Renderer::LightManagerDefault::pointLights;
+
 int Renderer::LightManagerDefault::pointLightsOther;
+
 int Renderer::LightManagerDefault::lightsOfType2;
+
 int Renderer::LightManagerDefault::lightsOfType3;

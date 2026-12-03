@@ -15,16 +15,6 @@ class StaticVectorUA4f : public Math::VectorUA4f
 };
 } // namespace
 
-// From src/Core/VectorUA4f.cpp
-// FUNCTION: 0x004621A0
-Math::VectorUA4f::VectorUA4f(const VectorUA4f &o)
-{
-    x = o.x;
-    y = o.y;
-    z = o.z;
-    w = o.w;
-}
-
 // From src/Core/0x004D4880_Math_VectorUA4f_EqualsHomogeneous.cpp
 // FUNCTION: 0x004D4880
 int __cdecl Math::VectorUA4f::EqualsHomogeneous(void *a, void *b)

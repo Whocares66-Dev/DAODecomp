@@ -24,17 +24,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 Renderer::LightSlot *DAT_00C1EF24;
 
-// FUNCTION: 0x00462320
-Renderer::LightSlot *Renderer::LightGroup::SlotAt(unsigned int index)
-{
-    LightSlot **slot;
-    if (index < slots.InlineSize())
-        slot = &slots.ElementAt(index);
-    else
-        slot = &DAT_00C1EF24;
-    return *slot;
-}
-
 // FUNCTION: 0x0046AD40
 void Renderer::LightGroup::RemoveSlot(unsigned int index)
 {
