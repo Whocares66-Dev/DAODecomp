@@ -62,7 +62,7 @@ void Pathfinding::AbstractSearch::PushOpenNode(void *cur, float *node, void *env
     float h2 = e->vt->eval(e, np2, (void *)goal, goal);
     node[0] = h2 * 1.2000000476837158 + gn;
     ((void **)node)[3] = ((void **)cur)[2];
-    HeapPush(node);
+    HeapPush(*reinterpret_cast<const Quad *>(node));
 }
 
 // From src/AI/0x00A533C0_Pathfinding_AbstractSearch_RelaxOpenNode.cpp

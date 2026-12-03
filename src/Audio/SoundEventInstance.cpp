@@ -251,12 +251,20 @@ void SoundEventInstance::Set3DVelocity(const Math::Vector4f *velocity)
 
 // From src/Audio/0x005B67A0_SoundEventInstance_GetPosition.cpp
 // FUNCTION: 0x005B67A0
-Math::Vector4f SoundEventInstance::GetPosition()
+Math::Vector4f *SoundEventInstance::GetPosition(Math::Vector4f *out)
 {
     EclipsePrivate::CContent *c = content;
     if (c)
-        return Math::Vector4f(c->position.x, c->position.y, c->position.z);
-    return Math::Vector4f(0.0f, 0.0f, 0.0f);
+    {
+        out->x = c->position.x;
+        out->y = c->position.y;
+        out->z = c->position.z;
+        return out;
+    }
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
+    return out;
 }
 
 // From src/Audio/0x005B67D0_SoundEventInstance_Set3DPosition.cpp
@@ -514,7 +522,8 @@ bool SoundEventInstance::Stop(bool immediate)
         GetCategoryName(category);
         if (category.size() != 0)
         {
-            const CategoryMap::FindResult *found = &(const CategoryMap::FindResult &)SoundManager::Get()->categoryDuckingEvents.Find(category);
+            const CategoryMap::FindResult *found =
+                &(const CategoryMap::FindResult &)SoundManager::Get()->categoryDuckingEvents.Find(category);
             const CategoryMap::Map::iterator position = found->it;
             CategoryMap::FindResult entry(position, found->found);
             if (entry.found)

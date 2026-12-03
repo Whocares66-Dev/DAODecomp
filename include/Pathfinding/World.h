@@ -41,7 +41,6 @@ class World
     bool CircleClear(int areaId, void *position, float radius, unsigned char flagA, unsigned char flagB);
     bool TriangleClear(int areaId, float *p0, void *p1, void *p2);
     float GetCellHeight(int areaId, void *position);
-    int StepPath(void *start, void *goal, unsigned int params, void **pathPtr, float timeLimit);
     int Step(void *start, void *goal, unsigned int params, void **pathPtr, float timeLimit);
     union {
         AreaGridMap *areaGrids;

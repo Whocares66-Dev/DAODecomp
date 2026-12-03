@@ -23,7 +23,6 @@ class AStarSearch
     Quad *HeapFront(Quad *result);
     void HeapPop();
     void HeapPush(const Quad &node);
-    void HeapPush(void *node);
     void HeapSiftUp(unsigned short index);
     void HeapSiftDown(unsigned short index); // 0x00A52DA0
     void HeapUpdate(void *node);

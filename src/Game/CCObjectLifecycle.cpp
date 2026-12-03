@@ -138,6 +138,12 @@ CCObject::CCObject(unsigned char objectType, int objectId)
     manualPlacement = 0;
 }
 
+// FUNCTION: 0x0069A130
+void CCObject::RunEventScript(int event_id)
+{
+    RunEventScript(reinterpret_cast<CScriptEvent *&>(event_id));
+}
+
 // FUNCTION: 0x0069A140
 CCObject::~CCObject()
 {

@@ -22,7 +22,7 @@ template class std::map<ECBase::ECString, Multithreading::SynchSafePointer<Anima
 
 // FUNCTION: 0x008155D0 Animation::RandomWaveController<float>::`scalar deleting destructor'
 
-// NONMATCHING: 88 bytes differ; instruction scheduling (seed load/store, x87 order of the last two values)
+// NONMATCHING: 38 bytes differ; exact 230 B size, only scheduling of g_randomWaveSeed load (+0x12) and store (+0x89 vs +0x9a) among independent instructions differs
 // FUNCTION: 0x008155F0
 template <class T>
 Animation::RandomWaveController<T>::RandomWaveController(T *target, T *base, T variation, T period, T periodDelta)
@@ -36,13 +36,15 @@ Animation::RandomWaveController<T>::RandomWaveController(T *target, T *base, T v
     this->target = target;
     int r = (a >> 16) & 0x7fff;
     a = a * 0x343fd + 0x269ec3;
-    this->length = (float)((double)r * 6.103701889514923e-05 - 1.0) * periodDelta + period;
+    double len = (float)(r * 6.103701889514923e-05 - 1.0) * periodDelta + period;
     r = (a >> 16) & 0x7fff;
     a = a * 0x343fd + 0x269ec3;
-    this->fromValue = variation * this->base * (float)(r * 6.103701889514923e-05 - 1.0) + this->base;
     Animation::g_randomWaveSeed = a;
-    r = (a >> 16) & 0x7fff;
-    this->toValue = variation * this->base * (float)(6.103701889514923e-05 * r - 1.0) + this->base;
+    int r3 = (a >> 16) & 0x7fff;
+    this->length = len;
+    double amp = (double)variation * this->base;
+    this->fromValue = (float)(r * 6.103701889514923e-05 - 1.0) * amp + this->base;
+    this->toValue = (float)(6.103701889514923e-05 * (float)r3 - 1.0) * amp + this->base;
 }
 
 // From src/Animation/0x008156E0_Animation_RandomWaveController_Update.cpp

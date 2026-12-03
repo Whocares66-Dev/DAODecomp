@@ -473,7 +473,8 @@ int MapAbstractionBuilder::EncodeSuperEntrance(MapAbstraction *map, std::vector<
             ++entranceCount;
 
             std::vector<unsigned> neighbours;
-            map->Neighbours(block, entrance, &neighbours);
+            map->Neighbours(block, entrance,
+                            reinterpret_cast<std::vector<std::pair<unsigned short, unsigned short> > *>(&neighbours));
             for (unsigned j = 0; j < neighbours.size(); ++j)
             {
                 if (ParentBlock((unsigned short)neighbours[j]) == superBlock)

@@ -30,7 +30,7 @@ static __forceinline __m128 SubtractVector(__m128 left, __m128 right)
 template __declspec(noinline) Command *&std::list<Command *>::front();
 template __declspec(noinline) SubAction *&std::list<SubAction *>::front();
 
-unsigned char __cdecl IsObjectOnScreen(void *object, void *offset, int marginX, int marginY);
+unsigned char __cdecl IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
 // FUNCTION: 0x00760460
 void PartyFollow::SetCatchUp(CCCreature *leader, CCCreature *follower)

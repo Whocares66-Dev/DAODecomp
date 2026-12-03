@@ -23,8 +23,7 @@ class Pathfinder
     int IsGentleTurn(int x1, int y1, int x2, int y2, int x3, int y3);  // 0x00A4C140
     int IsObtuseTurn(float *a, float *b, float *c);                    // 0x00A4BB00
     bool CanWalkStraight(const float *from, const float *to, char flagA,
-                         char ignoreCounter); // 0x00A4BB80
-    bool CanWalkStraight(void *, void *, char, char);
+                         char ignoreCounter);                        // 0x00A4BB80
     float Distance2D(float *a, float *b);                            // 0x00A4BF00
     int IsFartherThan2D(float *a, float *b, float r);                // 0x00A4C020
     float OctileDistance2D(float *a, float *b);                      // 0x00A4C090

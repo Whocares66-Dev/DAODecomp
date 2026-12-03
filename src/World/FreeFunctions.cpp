@@ -1,5 +1,6 @@
 #include "SmartData/Attribute.h"
 #include "CGameObject.h" // verified class header (tools/adopt.py)
+#include "CCObject.h"
 #include "CClientExoApp.h"
 #include "Stub.h"
 #include <windows.h>
@@ -78,15 +79,6 @@ bool __stdcall IsObjectInArea(unsigned int objectId, void *area)
 }
 
 // From src/World/0x007C4D20_IsObjectOnScreen.cpp
-class WorldObject
-{
-  public:
-    int pad0[0x48];
-    float posX; // +0x120
-    float posY; // +0x124
-    float posZ; // +0x128
-};
-
 class Projector
 {
   public:
@@ -123,14 +115,14 @@ class Projector
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // FUNCTION: 0x007C4D20
-unsigned char IsObjectOnScreen(WorldObject *object, const Math::Vector4f *offset, int marginX, int marginY)
+unsigned char IsObjectOnScreen(CCObject *object, const Math::Vector4f *offset, int marginX, int marginY)
 {
     if (object != 0)
     {
         Math::Vector4f p;
-        p.x = object->posX;
-        p.y = object->posY;
-        p.z = object->posZ;
+        p.x = object->position.x;
+        p.y = object->position.y;
+        p.z = object->position.z;
         if (offset != 0)
         {
             __m128 a = *(__m128 *)&p;

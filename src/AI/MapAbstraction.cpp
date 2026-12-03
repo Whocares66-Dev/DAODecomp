@@ -559,7 +559,7 @@ Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReade
                     unsigned int *field = (unsigned int *)sr->GetTemplateView(&bufB)->FindFieldById(0xc16);
                     count = sr->ReadDword(field, &dw);
                 }
-                return new MapAbstraction(param2, count, (void *const *)next, a.count, (const unsigned char *)after,
+                return new MapAbstraction(param2, count, (const Block *)next, a.count, (const unsigned char *)after,
                                           value);
             }
         }
@@ -569,7 +569,8 @@ Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReade
 
 // From src/AI/0x00A4AB80_Pathfinding_MapAbstraction_Neighbours.cpp
 // FUNCTION: 0x00A4AB80
-void Pathfinding::MapAbstraction::Neighbours(int block, int k, std::vector<unsigned int> *volatile out)
+void Pathfinding::MapAbstraction::Neighbours(int block, int k,
+                                             std::vector<std::pair<unsigned short, unsigned short> > *volatile out)
 {
     std::vector<unsigned int> *result = (std::vector<unsigned int> *)out;
     ((std::vector<Word> *)result)->resize(0, Word());

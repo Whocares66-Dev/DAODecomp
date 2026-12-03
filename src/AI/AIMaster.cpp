@@ -373,7 +373,8 @@ int AIMaster::Load(Gff4::BlockRef *save)
             elem[1] = p[1];
             if (elem[0] != 0)
             {
-                handle = ((Gff4::BlockRef *)elem)->ResolveStruct();
+                Gff4::Handle resolved;
+                handle = *((Gff4::BlockRef *)elem)->ResolveStruct(&resolved);
                 if (handle.block != 0)
                 {
                     CAIEvent *ev = new CAIEvent();

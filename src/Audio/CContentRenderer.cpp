@@ -51,7 +51,12 @@ FMOD_RESULT F_CALLBACK FMODFileSeekCallback(void *handle, unsigned int pos, void
 extern FMOD::EventSystem *g_fmodEventSystem;
 FMOD::System *g_fmodSystem;
 extern unsigned char g_fmodUp;
-void *__cdecl CreateReverbChannelGroup(const ECBase::ECString &, int, void *, bool);
+namespace EclipsePrivate
+{
+class ReverbChannelGroup;
+}
+EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(const ECBase::ECString &, int,
+                                                                     EclipsePrivate::ReverbChannelGroup *, bool);
 #define LOG(line, message)                                                                                             \
     if (!Stub::ReturnFalse() && EngineServices::Get())                                                                 \
     ECLog::Log((ECLog *)EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", line, 0x15, message)
@@ -143,10 +148,10 @@ bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, 
     }
     if (result == FMOD_OK)
     {
-        void *a = CreateReverbChannelGroup(L"0_master", 0, 0, false);
+        EclipsePrivate::ReverbChannelGroup *a = CreateReverbChannelGroup(L"0_master", 0, 0, false);
         if (a)
         {
-            void *b = CreateReverbChannelGroup(L"1_masterDSP", 1, a, true);
+            EclipsePrivate::ReverbChannelGroup *b = CreateReverbChannelGroup(L"1_masterDSP", 1, a, true);
             if (b)
                 for (int i = 0; i < 2; ++i)
                 {

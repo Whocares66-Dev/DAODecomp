@@ -1,3 +1,6 @@
+#ifndef WIN32
+#define WIN32
+#endif
 #include "ECFileAccess/FileAccess.h" // verified class header (tools/adopt.py)
 #include "Resources.h"               // verified class header (tools/adopt.py)
 #include <fmod.hpp>
@@ -12,10 +15,12 @@
 extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
 
 // FUNCTION: 0x005BE2D0
-int __stdcall FMODFileReadCallback(FMODFileHandle *s, void *buf, unsigned int count, unsigned int *read, int unused5)
+FMOD_RESULT F_CALLBACK FMODFileReadCallback(void *handle, void *buf, unsigned int count, unsigned int *read,
+                                            void *userdata)
 {
+    FMODFileHandle *s = static_cast<FMODFileHandle *>(handle);
     if (s == 0)
-        return 0x25;
+        return FMOD_ERR_INVALID_PARAM;
     if (read != 0)
     {
         s->sem10.Wait(0xffffffff);
@@ -40,7 +45,7 @@ int __stdcall FMODFileReadCallback(FMODFileHandle *s, void *buf, unsigned int co
             if (avail == 0)
             {
                 s->sem10.Release(1);
-                return 0x16;
+                return FMOD_ERR_FILE_EOF;
             }
             memcpy(buf, (char *)s->unk4.Data() + s->pos, n);
         }
@@ -48,11 +53,11 @@ int __stdcall FMODFileReadCallback(FMODFileHandle *s, void *buf, unsigned int co
         if (*read < count)
         {
             s->sem10.Release(1);
-            return 0x16;
+            return FMOD_ERR_FILE_EOF;
         }
         s->sem10.Release(1);
     }
-    return 0;
+    return FMOD_OK;
 }
 
 // From src/Audio/0x005BF2C0_GetChannelGroupPositionMs.cpp
@@ -176,11 +181,12 @@ bool SetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int positionM
 // Candidate for 0x005C02D0 FMODFileCloseCallback.
 
 // FUNCTION: 0x005C02D0
-int __stdcall FMODFileCloseCallback(FMODFileHandle *h, void *userData)
+FMOD_RESULT F_CALLBACK FMODFileCloseCallback(void *handle, void *userData)
 {
+    FMODFileHandle *h = static_cast<FMODFileHandle *>(handle);
     if (h == 0)
     {
-        return (int)((char *)h + 0x25);
+        return (FMOD_RESULT)(int)((char *)h + 0x25);
     }
     if (h->file != 0)
     {
@@ -192,7 +198,7 @@ int __stdcall FMODFileCloseCallback(FMODFileHandle *h, void *userData)
     }
     h->~FMODFileHandle();
     ::operator delete(h);
-    return 0;
+    return FMOD_OK;
 }
 
 // From src/Audio/0x005C09A0_ReverbChannelGroup_UpdateFade.cpp
@@ -394,14 +400,14 @@ extern ECBase::ECDynArray<ReverbChannelGroup *> g_reverbChannelGroups;
 }
 
 // FUNCTION: 0x005C4140
-EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(ECBase::ECString *name, int index,
+EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(const ECBase::ECString &name, int index,
                                                                      EclipsePrivate::ReverbChannelGroup *parent,
                                                                      bool withDsp)
 {
     EclipsePrivate::ReverbChannelGroup *group = new EclipsePrivate::ReverbChannelGroup();
     {
         EclipsePrivate::ReverbChannelGroup *entry = group;
-        ECBase::PoolCharString s = name->ToNarrow();
+        ECBase::PoolCharString s = const_cast<ECBase::ECString &>(name).ToNarrow();
         if (group->CreateGroupAndDSP(s.c_str(), index, parent, 0))
         {
             EclipsePrivate::g_reverbChannelGroups.push_back(entry);

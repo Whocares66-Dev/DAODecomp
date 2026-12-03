@@ -158,12 +158,11 @@ MapAbstractionBuilder::~MapAbstractionBuilder()
 void Pathfinding::AreaGridEntry::Load(Gff4::StructReader key, bool loadAbstraction, void *extra)
 {
     static const float s_minCellSize = 0.01f;
-    Gff4::StructReader reader;
     Gff4::TemplateView lightView;
     Gff4::Field *field = key.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridArea);
     if (field)
     {
-        key.GetStructField(&reader, field);
+        Gff4::StructReader reader = key.GetStructField(field);
 
         unsigned columns =
             ReadDwordDef(reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AreaGridNbColumns), 0);

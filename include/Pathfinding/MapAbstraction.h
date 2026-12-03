@@ -69,7 +69,6 @@ class MapAbstraction
         return (Storage(blocks).first == 0 ? 0 : Storage(blocks).last - Storage(blocks).first) ==
                blockRows * blockColumns;
     }
-    void Neighbours(int, int, std::vector<std::pair<unsigned short, unsigned short> > *);
     void Free();
     int BlockOfCell(int column, int row);
     int SuperBlockCells();
@@ -99,11 +98,9 @@ class MapAbstraction
         *v = (int)((*v * 16.0) / (float)(this->blockSize << 1));
     }
     void OverrideSuperEntrancePlace(int superBlock, int superEntrance, int column, int row);
-    MapAbstraction(Grid *grid, int sectorSize, void *const *blocks, unsigned int blockCount,
-                   const unsigned char *memory, unsigned int memorySize);
     static MapAbstraction *Load(Gff4::StructReader *sr, Grid *param2);
     unsigned int EdgesEnd(unsigned int index, unsigned int count);
-    void Neighbours(int block, int k, std::vector<unsigned int> *volatile out);
+    void Neighbours(int block, int k, std::vector<std::pair<unsigned short, unsigned short> > *out);
     void SuperNeighbours(int block, int entrance, std::vector<SuperPair> *out);
     int FloodFindRegion(int column, int row, int block);
     int RegionOfCell(int column, int row);

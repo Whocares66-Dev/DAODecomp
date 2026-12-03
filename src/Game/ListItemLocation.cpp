@@ -200,8 +200,8 @@ ItemLocationKey *ListItemLocation::FindItemLocation(ItemLocationKey *out, CCItem
 {
     if ((unsigned char)ContainsItemOrFalse(item))
     {
-        // the exe searches a copy of the item word (stored to the argument slot before the call)
-        int idx = items.IndexOf(reinterpret_cast<CCItem *>(reinterpret_cast<unsigned int>(item))); // HACK(0x007CAA00)
+        CCItem *target = item;
+        int idx = items.IndexOf(target);
         int group = item->stackingGroupId.Get();
         volatile ItemLocationKey *key = out;
         key->group = group;

@@ -105,7 +105,8 @@ static __forceinline void MeasureGroup(InstanceVec *v, const float *listener, in
         do
         {
             SoundEventInstance *p = At(v, i);
-            Math::Vector4f pos = p->GetPosition();
+            Math::Vector4f pos;
+            p->GetPosition(&pos);
             *(__m128 *)d = _mm_sub_ps(*(__m128 *)&pos, *(const __m128 *)listener);
             len = Length(d);
             p->listenerDistance = len;

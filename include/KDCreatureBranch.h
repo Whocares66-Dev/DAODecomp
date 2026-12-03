@@ -29,7 +29,6 @@ class KDCreatureBranch : public IKDNode
     void GetSplit(int *outAxis, float *outSplit) const;
     KDCreatureBranch() throw();
     NodeMask8 *GetNodeMasks(NodeMask8 *out, void *node);
-    void GetNodeMasks(unsigned int *out, void *node);
     void Set(void *param_1, void *param_2, int param_3, float param_4);
 
     void *left;

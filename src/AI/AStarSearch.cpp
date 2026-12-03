@@ -294,8 +294,9 @@ void MapAbstractionBuilder::BuildSuperLevel(MapAbstraction *abstraction, EntryVe
                 std::vector<EdgeRef> neighbours;
                 SetParentEntrance(*table, bytes, component.back().block, component.back().entrance, block,
                                   counts[block] - 1);
-                abstraction->Neighbours(component.back().block, component.back().entrance,
-                                        (std::vector<unsigned int> *)&neighbours);
+                abstraction->Neighbours(
+                    component.back().block, component.back().entrance,
+                    reinterpret_cast<std::vector<std::pair<unsigned short, unsigned short> > *>(&neighbours));
                 ArrayPop(component);
                 for (unsigned j = 0; j < neighbours.size(); ++j)
                 {

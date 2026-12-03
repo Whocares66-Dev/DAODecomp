@@ -87,6 +87,8 @@ struct StampVec4
     }
 };
 
+#include "Geometry.h"
+
 namespace Geometry
 {
 struct Vec4f
@@ -95,8 +97,6 @@ struct Vec4f
 };
 
 int PointWithinRadius2D(const Vec4f *a, const Vec4f *b, float r);
-
-bool __cdecl PointInTriangle(void *p, void *a, void *b, void *c);
 
 } // namespace Geometry
 
@@ -294,7 +294,8 @@ bool Pathfinding::World::CanWalkStraightInArea(int areaId, void *from, void *to,
     if (grid != 0)
     {
         pathfinder.areaGrid = grid;
-        return pathfinder.CanWalkStraight(from, to, (char)flagA, (char)flagB);
+        return pathfinder.CanWalkStraight(static_cast<const float *>(from), static_cast<const float *>(to), (char)flagA,
+                                          (char)flagB);
     }
     return false;
 }
@@ -787,7 +788,9 @@ bool Pathfinding::World::TriangleClear(int areaId, float *p0, void *p1, void *p2
                     AlignedVec4Rec buf;
                     float *r = grid->CellPosition(&buf.x, rowIndex, column, false, 0);
                     _mm_store_ps(&pt.x, *(__m128 *)r);
-                    if (Geometry::PointInTriangle(&pt, p0, p1, p2))
+                    if (Geometry::PointInTriangle(
+                            reinterpret_cast<Math::Vector4f *>(&pt), reinterpret_cast<Math::Vector4f *>(p0),
+                            reinterpret_cast<Math::Vector4f *>(p1), reinterpret_cast<Math::Vector4f *>(p2)))
                         return false;
                 }
             }
@@ -834,7 +837,7 @@ int Pathfinding::World::Step(void *start, void *goal, unsigned int params, void 
             ((Path *)*pathPtr)->waypointExtra->list24.FUN_005198D0(false);
             d->unk0 = 0;
         }
-        iVar3 = StepPath(start, goal, params, pathPtr, timeLimit);
+        iVar3 = StepPath(start, goal, params, reinterpret_cast<Path **>(pathPtr), timeLimit);
     }
     return iVar3;
 }

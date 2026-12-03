@@ -77,8 +77,8 @@ void KDCreatureBranch::Set(void *param_1, void *param_2, int param_3, float para
     left = param_1;
     axis = param_3;
     right = param_2;
-    GetNodeMasks(a, param_1);
-    GetNodeMasks(b, param_2);
+    GetNodeMasks(reinterpret_cast<NodeMask8 *>(a), param_1);
+    GetNodeMasks(reinterpret_cast<NodeMask8 *>(b), param_2);
     unsigned int *p;
     p = roomMask + 4;
     *p = *p | a[4];

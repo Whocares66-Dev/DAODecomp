@@ -3287,6 +3287,24 @@ void *SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerM
     return &SmartData::g_nullAttribute;
 }
 
+// FUNCTION: 0x00729AF0
+template <>
+void *SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup>::GetMemberName(
+    unsigned int id)
+{
+    return SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMemberName(Get(), id);
+}
+
+// FUNCTION: 0x007294F0
+template <>
+void *SmartData::IndexedPointerMemberLookup<FilteredGroupedItemView *>::GetMemberName(FilteredGroupedItemView *,
+                                                                                      unsigned int index)
+{
+    static ECBase::ECString s_buffer;
+    s_buffer.IntToWide(index);
+    return &s_buffer;
+}
+
 // FUNCTION: 0x0072A530
 template <> SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup>::~Attribute()
 {
