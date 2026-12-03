@@ -117,6 +117,7 @@ class CCCreature : public CCObject, public ItemPossessor
         bool InsertName(const ECBase::ECString &name,
                         const void *handle); // 0x006B9BC0
         ~SoundSetData();
+        bool Contains(const ECBase::ECString &key); // 0x005066E0: `!empty() && find != end`
         SoundSetMap map;
         ECBase::ECString name;
         Resources res;

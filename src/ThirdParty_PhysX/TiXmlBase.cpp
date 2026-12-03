@@ -12,8 +12,23 @@ static __forceinline void AppendCharacter(NXU::TiXmlString *str, char c)
 }
 
 // From src/ThirdParty_PhysX/0x008DE5A0_NXU_TiXmlBase_ReadName.cpp
-int FUN_004B7120(int c, int encoding);
-int FUN_004B7140(int c, int encoding);
+#include <ctype.h>
+
+// FUNCTION: 0x004B7120
+int NXU::TiXmlBase::IsAlpha(unsigned char anyByte, int encoding)
+{
+    if (anyByte < 127)
+        return isalpha(anyByte);
+    return 1;
+}
+
+// FUNCTION: 0x004B7140
+int NXU::TiXmlBase::IsAlphaNum(unsigned char anyByte, int encoding)
+{
+    if (anyByte < 127)
+        return isalnum(anyByte);
+    return 1;
+}
 
 // The ASCII/UTF-8 character tests the name reader uses: the C library's test for a
 // byte below 0x7f, true for every other byte.
@@ -43,7 +58,7 @@ const char *NXU::TiXmlBase::ReadName(const char *p, NXU::TiXmlString *name, int 
     if (p)
     {
         int c0 = (unsigned char)*p;
-        if ((char)c0 != 0 && (FUN_004B7120(c0, encoding) || *p == '_'))
+        if ((char)c0 != 0 && (IsAlpha(c0, encoding) || *p == '_'))
         {
             do
             {
@@ -52,7 +67,7 @@ const char *NXU::TiXmlBase::ReadName(const char *p, NXU::TiXmlString *name, int 
                 {
                     return p;
                 }
-                if (FUN_004B7140(c, encoding) == 0 && *p != '_' && *p != '-' && *p != '.' && *p != ':')
+                if (IsAlphaNum(c, encoding) == 0 && *p != '_' && *p != '-' && *p != '.' && *p != ':')
                 {
                     break;
                 }

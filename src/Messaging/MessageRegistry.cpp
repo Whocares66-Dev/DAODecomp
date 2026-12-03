@@ -2,6 +2,7 @@
 #include "Messages/MessageReceiver.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/PostedMessage.h"
+#include <deque>
 #include "PartyBackpackChangedMessage.h"
 #include "MessageRegistry.h"
 
@@ -169,6 +170,20 @@ void MessageRegistry::DeliverPosted()
         count = count - 1;
         if (count == 0)
             head = 0;
+    }
+}
+
+// FUNCTION: 0x004D8970
+void MessageRegistry::FUN_004D8970(int receiver)
+{
+    std::deque<Messages::PostedMessage> &queue = *reinterpret_cast<std::deque<Messages::PostedMessage> *>(&pad14[0]);
+    std::deque<Messages::PostedMessage>::iterator it = queue.begin();
+    while (it != queue.end())
+    {
+        if ((int)it->receiver == receiver)
+            it = queue.erase(it);
+        else
+            ++it;
     }
 }
 

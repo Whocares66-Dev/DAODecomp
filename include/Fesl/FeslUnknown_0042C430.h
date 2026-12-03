@@ -20,6 +20,7 @@ class FeslUnknown_0042C430
     virtual void FUN_0042C430(unsigned key, int arg); // 0x0042C430
 
     void FUN_0042EFB0(unsigned key, StateHandler *handler); // 0x0042EFB0
+    void FUN_0042C420();                                    // 0x0042C420: the destructor body, called out of line by ConnectionStateMachine's
 
     static __forceinline void operator delete(void *p)
     {

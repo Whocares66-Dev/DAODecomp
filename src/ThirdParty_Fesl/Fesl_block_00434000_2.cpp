@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/FeslUnknown_0042C430.h"
 #include <string.h>
 #include "Fesl/FeslDate.h"
 #include "Fesl/TxnPacket.h"
@@ -908,7 +909,6 @@ struct FeslObject
     } allocator;
     char pad48[0x34];
     FeslSessionData *holder;
-    void FUN_0042C420();
     void FUN_00435250();
 };
 // Deletes the stored objects and releases the owned resources.
@@ -1267,7 +1267,7 @@ void FeslObject::FUN_00435250()
     if (first != 0)
         allocator.release(first, end);
     vt2 = &DAT_00AE1A8C;
-    FUN_0042C420();
+    reinterpret_cast<Fesl::FeslUnknown_0042C430 *>(this)->FUN_0042C420();
 }
 
 // Resets to the base class's vftable, then empties the handler table at +4.
