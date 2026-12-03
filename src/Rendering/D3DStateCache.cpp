@@ -3,6 +3,9 @@
 
 void __cdecl _invalid_parameter_noinfo();
 
+// FUNCTION: 0x0086E8E0 std::vector<D3DDriver::D3DStateChange>::resize
+template __declspec(noinline) void std::vector<D3DDriver::D3DStateChange>::resize(size_type);
+
 #include <stddef.h>
 namespace
 {

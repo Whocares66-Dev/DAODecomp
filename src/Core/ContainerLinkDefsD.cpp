@@ -169,6 +169,9 @@ template DefaultSet<Physics::PhysicsActor *>::~DefaultSet();
 // FUNCTION: 0x006CF410 DefaultSet<int>::DefaultSet
 template DefaultSet<int>::DefaultSet(int);
 
+// FUNCTION: 0x006CF4A0 DefaultSet<int>::~DefaultSet
+template DefaultSet<int>::~DefaultSet();
+
 // FUNCTION: 0x006B10B0 DefaultSet<int>::operator=
 template DefaultSet<int> &DefaultSet<int>::operator=(const DefaultSet<int> &);
 

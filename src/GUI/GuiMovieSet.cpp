@@ -38,6 +38,11 @@ static __forceinline void CheckSame(void *c, void *self)
         _invalid_parameter_noinfo();
 }
 
+// the folded zero-initialising constructor 0x005389F0 (pair<iterator, bool> default constructor)
+PairIB::PairIB() : first(0), second(0), flag(false)
+{
+}
+
 // From src/GUI/0x00510900_GuiMovieSet_LayerLess.cpp
 // FUNCTION: 0x00510900
 bool LayerLess::operator()(GuiMovie *a, GuiMovie *b) const

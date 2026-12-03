@@ -1,5 +1,10 @@
 #include "Graphics/VertexStreamMask.h"
 
+// the folded zero-initialising constructor 0x005389F0 (the pair<iterator, bool> default constructor shares its body)
+Graphics::VertexStreamMask::VertexStreamMask() : bits(0), texcoordSets(0), colourSets(0)
+{
+}
+
 // From src/Rendering/0x00867ED0_Graphics_VertexStreamMask_Merge.cpp
 // FUNCTION: 0x00867ED0
 void Graphics::VertexStreamMask::Merge(const Graphics::VertexStreamMask &other)

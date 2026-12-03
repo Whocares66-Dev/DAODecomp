@@ -18,6 +18,7 @@
 // (constructor 0x00577430 with push 0; copy 0x00576D20; _Tidy 0x00577310).
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
+#include "Math/VectorUA4f.h"
 #include <stddef.h>
 
 #include "Math/VectorUA4f.h"

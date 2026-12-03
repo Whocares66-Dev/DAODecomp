@@ -277,6 +277,12 @@ template <class T> void ECDynArray<T>::RemoveAtSwap(unsigned int index)
     this->resize(InlineSize() - 1, 0);
 }
 
+template <class T> void ECDynArray<T>::append(const ECDynArray *other)
+{
+    this->reserve(this->size() + other->size());
+    this->insert(this->end(), other->begin(), other->end());
+}
+
 template <class T> void ECDynArray<T>::ResizeZeroFilled(unsigned int count)
 {
     this->resize(count, T());

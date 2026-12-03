@@ -7,6 +7,9 @@
 #include "Physics/PhysicsCloth.h"
 #include "Physics/PhysicsScene.h"
 extern "C" int __cdecl isdigit(int);
+template __declspec(noinline) bool std::vector<Physics::PhysicsActor *>::empty() const;
+template __declspec(noinline) void std::vector<Physics::PhysicsActor *>::push_back(Physics::PhysicsActor *const &);
+template __declspec(noinline) void std::vector<Physics::PhysicsCloth *>::push_back(Physics::PhysicsCloth *const &);
 #include "CClientExoApp.h"
 extern CClientExoApp *g_clientExoApp;
 __forceinline void Loop(register unsigned n, register Physics::PhysicsObject *self)

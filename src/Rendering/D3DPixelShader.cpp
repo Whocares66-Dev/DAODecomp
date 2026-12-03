@@ -4,6 +4,13 @@
 #include "D3DDriver/D3DPixelShader.h"
 #include "D3DDriver/D3DStateCache.h" // verified class header (tools/adopt.py)
 
+// FUNCTION: 0x00872510 std::vector<D3DDriver::ShaderConstant>::_Tidy
+template __declspec(noinline) void std::vector<D3DDriver::ShaderConstant>::_Tidy() throw();
+template __declspec(noinline) void std::_Destroy_range<std::allocator<D3DDriver::ShaderParameter>, D3DDriver::ShaderParameter>(
+    D3DDriver::ShaderParameter *, D3DDriver::ShaderParameter *, std::allocator<D3DDriver::ShaderParameter> &, std::_Nonscalar_ptr_iterator_tag);
+// FUNCTION: 0x00873010 std::vector<D3DDriver::ShaderParameter>::_Tidy
+template __declspec(noinline) void std::vector<D3DDriver::ShaderParameter>::_Tidy() throw();
+
 // From src/Rendering/0x008713D0_D3DDriver_D3DPixelShader_OnDeviceLost.cpp
 // FUNCTION: 0x008713D0
 void D3DDriver::D3DPixelShader::OnDeviceLost(int unused)

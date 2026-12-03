@@ -7234,7 +7234,6 @@ typedef CCCreature::SoundSetMap SoundSetMap;
 typedef std::list<SoundSetMap::value_type> SoundSetList;
 typedef SoundSetMap::_Mybase::_Myvec SoundSetBucketVector;
 
-template <> SoundSetList::_Nodeptr SoundSetList::_Buynode();
 template <> SoundSetList::~list();
 template __declspec(noinline) void SoundSetBucketVector::_Construct_n(SoundSetBucketVector::size_type count,
                                                                       const SoundSetBucketVector::value_type &value);

@@ -16,3 +16,7 @@ void Physics::ShapeUserRecord::ResetOwner()
 {
     owner = 0;
 }
+
+Physics::ShapeUserRecord::~ShapeUserRecord()
+{
+}

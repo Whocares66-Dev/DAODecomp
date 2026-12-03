@@ -110,6 +110,17 @@ class MessageStream
 #include <intrin.h>
 #include <xmmintrin.h>
 
+#include <algorithm>
+
+template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
+{
+    std::sort(this->begin(), this->end(), pred);
+}
+
+// FUNCTION: 0x0076ABD0 ECBase::ECDynArray::Sort
+template __declspec(noinline) void ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Sort<PartyPickerEntryLess>(
+    const PartyPickerEntryLess &);
+
 Messages::ClassInfo GameModePartyPicker::s_classInfo = {-1, 0};
 
 Messages::ClassInfo PanCameraLeftMessage::s_classInfo = {-1, 0};

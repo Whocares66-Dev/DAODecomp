@@ -21,11 +21,6 @@ InputMapper::KeyWord ECInput::Event::GetKeyWord() const
     return key;
 }
 
-// The default event: four zero words (the exe shares one body for all its zero-filling constructors, 0x008A30B0).
-ECInput::Event::Event() : timestamp(0), sequence(0)
-{
-}
-
 // Defined here, away from its callers in InputMapper.cpp, which only declare it.
 // NONMATCHING: 5 bytes differ; the unwind-state store of the filler element is scheduled before the word store, the exe stores it after
 // FUNCTION: 0x0087C840

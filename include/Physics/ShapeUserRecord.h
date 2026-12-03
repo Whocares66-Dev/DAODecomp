@@ -15,9 +15,7 @@ class ShapeUserRecord
     // user-declared and empty: PhysicsScene's new[]/delete[] of them (0x0082B990,
     // 0x0082D410) go through
     // __ehvec_ctor/__ehvec_dtor with the folded empty destructor 0x005BDCF0
-    ~ShapeUserRecord()
-    {
-    }
+    ~ShapeUserRecord(); // out of line: the vector cleanup calls the folded empty body 0x005BDCF0
 
     PhysicsActor *owner;             // +0x0
     float volume;                    // +0x4
