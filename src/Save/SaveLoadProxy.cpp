@@ -507,11 +507,11 @@ void SaveLoadProxy::ReadMetaStoryText(Gff4::StructReader reader, void *dest)
 // FUNCTION: 0x006CC300
 void SaveLoadProxy::ReadMetaClass(Gff4::StructReader reader, void *destLocString, unsigned int *volatile outClassId)
 {
-    int buf[4];
+    Gff4::TemplateView buf;
     LocString *d;
     d = LocString().CopyTo((LocString *)destLocString);
     destLocString = 0;
-    void *field = reader.GetTemplateView(buf)->FindFieldById(Gff4::FieldId::SavegameMetaClass);
+    void *field = reader.GetTemplateView(&buf)->FindFieldById(Gff4::FieldId::SavegameMetaClass);
     unsigned int value = reader.ReadDword(field, (unsigned int *)&destLocString);
     unsigned int *id = outClassId;
     *id = value;

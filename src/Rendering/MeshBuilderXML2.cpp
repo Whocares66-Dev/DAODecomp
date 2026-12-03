@@ -93,8 +93,8 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(unsigned short *name)
                            static_cast<ChunkOffsets::iterator (ChunkOffsets::*)()>(&ChunkOffsets::begin)))());
         Gff4::FlatRef rootBuffer;
         Gff4::FlatRef *root = mesh.GetRootRef(&rootBuffer);
-        int viewBuffer[4];
-        root->SetOffsetField(root->GetTemplateView(viewBuffer)->FindFieldById(0x1f55), offset);
+        Gff4::TemplateView viewBuffer;
+        root->SetOffsetField(root->GetTemplateView(&viewBuffer)->FindFieldById(0x1f55), offset);
         field14 = true;
         delete builder;
     }

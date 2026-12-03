@@ -1655,9 +1655,9 @@ unsigned char CCArea::LoadPathfindExport(Resources *resource)
     {
         Gff4::StructReader reader;
         image.GetRootStructReader(&reader);
-        int tvBuf[4];
+        Gff4::TemplateView tvBuf;
         void *field =
-            ((Gff4::TemplateView *)reader.GetTemplateView(tvBuf))->FindFieldById(Gff4::FieldId::EnvAreaPathfindExport);
+            ((Gff4::TemplateView *)reader.GetTemplateView(&tvBuf))->FindFieldById(Gff4::FieldId::EnvAreaPathfindExport);
         if (field != 0)
         {
             Pathfinding::World *world = g_clientExoApp->pathfindingWorld;

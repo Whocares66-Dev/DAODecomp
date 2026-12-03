@@ -425,18 +425,18 @@ void EC::Cutscene::Actor::ActionPlayAnimation::Update(float dt, float tLocal)
 EC::Cutscene::Actor::ActionLinkToActor::ActionLinkToActor(Gff4::StructReader *gffStruct, Actor *actor)
     : Action(gffStruct, actor)
 {
-    int buf[4];
+    Gff4::TemplateView buf;
     Gff4::StructReader *reader = gffStruct;
     actor = 0;
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x15fe);
+    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x15fe);
     actorId = reader->ReadDword((unsigned int *)field, (unsigned int *)&actor);
     actor = 0;
-    field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x15ff);
+    field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x15ff);
     field4C = reader->ReadDword((unsigned int *)field, (unsigned int *)&actor);
     *(unsigned char *)&actor = 0;
-    field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x1604);
+    field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x1604);
     flag49 = reader->ReadByte(field, (unsigned char *)&actor) != 0;
     *(unsigned char *)&actor = 0;
-    field = ((Gff4::TemplateView *)reader->GetTemplateView(buf))->FindFieldById(0x1605);
+    field = ((Gff4::TemplateView *)reader->GetTemplateView(&buf))->FindFieldById(0x1605);
     flag48 = reader->ReadByte(field, (unsigned char *)&actor) != 0;
 }

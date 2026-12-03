@@ -8,8 +8,8 @@ EC::Cutscene::Actor::ActionTogglePhysics::ActionTogglePhysics(void *gffStruct, v
 {
     unsigned char defaultValue = 0;
     Gff4::StructReader *reader = (Gff4::StructReader *)gffStruct;
-    int view[4];
-    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(view))->FindFieldById(0x1644);
+    Gff4::TemplateView view;
+    void *field = ((Gff4::TemplateView *)reader->GetTemplateView(&view))->FindFieldById(0x1644);
     unsigned char v = reader->ReadByte(field, (unsigned char *)&defaultValue);
     this->field_0x28 = (v != 0);
 }

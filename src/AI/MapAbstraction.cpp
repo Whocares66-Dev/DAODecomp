@@ -536,16 +536,16 @@ Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReade
 {
     unsigned int count;
     ListRef a;
-    int bufA[4];
-    int bufB[4];
-    sr->MakeListReader(&a, sr->GetTemplateView(bufA)->FindFieldById(0xc18));
+    Gff4::TemplateView bufA;
+    Gff4::TemplateView bufB;
+    sr->MakeListReader(&a, sr->GetTemplateView(&bufA)->FindFieldById(0xc18));
     if (a.ptr)
     {
         int off = a.index;
         if (off != -1)
         {
             unsigned int *__restrict base = a.ptr;
-            sr->ReadList(&a, sr->GetTemplateView(bufA)->FindFieldById(0xc17));
+            sr->ReadList(&a, sr->GetTemplateView(&bufA)->FindFieldById(0xc17));
             if (a.ptr != 0)
             {
                 unsigned int *res = a.ptr;
@@ -556,7 +556,7 @@ Pathfinding::MapAbstraction *Pathfinding::MapAbstraction::Load(Gff4::StructReade
                 unsigned int *next = res + 1;
                 {
                     unsigned int dw = 0x10;
-                    unsigned int *field = (unsigned int *)sr->GetTemplateView(bufB)->FindFieldById(0xc16);
+                    unsigned int *field = (unsigned int *)sr->GetTemplateView(&bufB)->FindFieldById(0xc16);
                     count = sr->ReadDword(field, &dw);
                 }
                 return new MapAbstraction(param2, count, (void *const *)next, a.count, (const unsigned char *)after,
