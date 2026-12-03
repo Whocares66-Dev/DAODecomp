@@ -57,6 +57,39 @@ THIRD = {'nxustream2-2.8.1-O2Ob1': 'NXU (PhysX NxuStream2 + its TinyXML)', 'expa
          'zlib-1.2.3-O2Ob1': 'zlib', 'tinyxml-2.5.3-nostl-O2Ob1': 'TinyXML'}
 
 
+def _plain(name):
+    return re.sub(r'(?:struct|class|const)\s+', '', re.sub(r'\s+', '', name or '')).replace('std::', '').replace('ECBase::', '')
+
+
+def _first_arg(name):
+    i = name.find('<')
+    if i < 0:
+        return ''
+    depth = 0
+    for j in range(i, len(name)):
+        ch = name[j]
+        if ch == '<':
+            depth += 1
+        elif ch == '>':
+            depth -= 1
+            if depth == 0:
+                return name[i + 1:j].split(',')[0] if '<' not in name[i + 1:j].split(',')[0] else name[i + 1:j]
+        elif ch == ',' and depth == 1:
+            return name[i + 1:j]
+    return name[i + 1:]
+
+
+def instance_agrees(ours_sym, exe_name):
+    """Whether the address library's name for an exe function is the same template instance as our symbol. A name with
+    no template arguments (ours or theirs) is not an instance name: nothing to refuse. The ambiguous last-two-components
+    match of the address library pairs vector<A>::empty with vector<B>::empty; only the instance name proves a pair."""
+    ours = _plain(L.undecorate(ours_sym) or '')
+    exe = _plain(exe_name)
+    if '<' not in ours or '<' not in exe or re.search(r'\?|Elem\d+|FUN_|DAT_', exe):
+        return True  # not an instance name (the library marks unknown types with ? and ElemN)
+    return _first_arg(ours) == _first_arg(exe) and ours.rsplit('::', 1)[-1] == exe.rsplit('::', 1)[-1]
+
+
 def read_map_rows(path):
     """[(section, name, address, is_function, origin)] for the map's public and static symbols in the image (absolute
     symbols and COMDATs the linker discarded, listed at section offset fffff000, left out). origin: 'src' for one of
@@ -578,9 +611,11 @@ class Coverage:
         return out
 
     def verify_copy_pairs(self, ann_at, results):
-        """A pair to another exe copy compared the bytes with the calls masked; it stands only where every call leaving the
-        function goes to the function the exe's copy calls (a paired function, or one of its copies): the exe's copy of
-        a small function may call an import thunk where ours calls its own helper. Pairs failing are marked differs."""
+        """A pair to another exe copy, or to an exe function the address library names as another template instance
+        (the same bytes serve many element types), compared the bytes with the calls masked; it stands only where every
+        call leaving the function goes to the function the exe's copy calls (a paired function, or one of its copies):
+        the exe's copy of a small function may call an import thunk where ours calls its own helper. Pairs failing are
+        marked differs."""
         for _ in range(6):
             sets = defaultdict(set)
             for (u, v), r in results.items():
@@ -590,8 +625,11 @@ class Coverage:
                 sets[u].add(v)
             bad = []
             for (u, v), r in results.items():
-                if r['status'] != 'identical' or r['how'] != {'another exe copy of the same code'}:
+                if r['status'] != 'identical':
                     continue
+                if r['how'] != {'another exe copy of the same code'} and instance_agrees(
+                        self.names[u][0], (daodb.table().get(v) or {}).get('name')):
+                    continue  # proven by the instance name, or by its own evidence
                 ours, theirs = self.branch_targets(self.cmp.ours, u, r['size']), self.branch_targets(self.cmp.exe, v, r['size'])
                 ok = len(ours) == len(theirs)
                 for (oo, tu), (eo, te) in zip(ours, theirs) if ok else ():
