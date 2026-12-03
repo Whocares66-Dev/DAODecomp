@@ -620,7 +620,16 @@ def merge(plan, target, late=False):
         problems.append('the target %s exists and is not one of the object\'s files' % target)
     for tag in ('FLAGS', 'TOOLCHAIN'):
         vals = {f: tuple(re.findall(r'^[ \t]*//[ \t]*%s:[ \t]*(.*?)[ \t]*$' % tag, texts[f], re.M)) for f in files}
-        if len(set(vals.values())) > 1:
+        # include paths and the default flag string are not a difference of unit
+        def norm_flags(v):
+            out = []
+            for x in v:
+                x = re.sub(r'/I\S+', '', x).split()
+                x = ' '.join(x)
+                if x != '/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR':
+                    out.append(x)
+            return tuple(out)
+        if len(set(norm_flags(v) for v in vals.values())) > 1:
             problems.append('%s lines differ: %s' % (tag, vals))
     # pragmas (other than warning/once/comment) must agree; differing #define switches go to the top of the file
     pragmas, defines = {}, {}
