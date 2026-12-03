@@ -146,11 +146,11 @@ void Physics::PhysicsActor::RemoveFromScene()
 }
 
 // FUNCTION: 0x0081CDB0
-int Physics::PhysicsActor::GetOwnerSimulatable()
+Physics::ISimulatable *Physics::PhysicsActor::GetOwnerSimulatable()
 {
     if (!unk20 && node != 0)
     {
-        return (int)node->GetOwnerSimulatable();
+        return node->GetOwnerSimulatable();
     }
     return 0;
 }

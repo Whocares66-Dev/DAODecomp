@@ -485,7 +485,7 @@ struct HitInfo
     Pos3 pos;       // +8
     Pos3 normal;    // +0x14
     int unk20;
-    int unk24;
+    Physics::ISimulatable *ownerSimulatable; // +0x24
     int pad28[6];
     int unk40;
     int unk44;
@@ -2879,9 +2879,9 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
             *(volatile unsigned *)&info->flags |= 2;
             info->unk20 = hits.ElementAt(0).collisionMask;
             info->flags |= 4;
-            int value = hits.ElementAt(0).ownerSimulatable;
+            Physics::ISimulatable *value = hits.ElementAt(0).ownerSimulatable;
             info->flags |= 8;
-            info->unk24 = value;
+            info->ownerSimulatable = value;
             info->unk40 = 1;
             info->unk44 = 1;
         }

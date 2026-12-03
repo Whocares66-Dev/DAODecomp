@@ -117,7 +117,7 @@ bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, void *owner, int g
         }
         if (!shapesOK)
         {
-            reinterpret_cast<ISimulatable *>(ownerNode->GetOwnerSimulatable())->GetAnimatable();
+            ownerNode->GetOwnerSimulatable()->GetAnimatable();
         }
         if (desc.shapes.size() == 0)
         {
@@ -172,7 +172,7 @@ bool Physics::PhysicsActor::Create(RigidBodyPrototype *proto, void *owner, int g
         unsigned int id = 0;
         if (node)
         {
-            ISimulatable *sim = reinterpret_cast<ISimulatable *>(node->GetOwnerSimulatable());
+            ISimulatable *sim = node->GetOwnerSimulatable();
             if (sim)
             {
                 id = sim->vf20();

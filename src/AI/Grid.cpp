@@ -748,8 +748,7 @@ bool Pathfinding::Grid::TraceGround(float *position, CCArea *area, int flags)
                 int material = 0;
                 if (flags && HitBit(HitAt(hits, i), 5) && !(HitAt(hits, i).collisionMask & (1u << 12)))
                 {
-                    Physics::ISimulatable *owner =
-                        reinterpret_cast<Physics::ISimulatable *>(HitAt(hits, i).ownerSimulatable);
+                    Physics::ISimulatable *owner = HitAt(hits, i).ownerSimulatable;
                     static_cast<GraphicsStructures::Object *>(owner)->GetSoundMaterial(&material);
                 }
                 const Math::CollisionOutputParameter::Point3 &point = HitAt(hits, i).point;

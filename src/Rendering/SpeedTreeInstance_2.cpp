@@ -209,7 +209,7 @@ void GraphicsStructures::SpeedTreeInstance::CreatePhysicsActor()
             p.z = position.z;
             p.w = 1.0f;
             __declspec(align(16)) Math::VectorUA4f vec(&p);
-            simulatableNode = new CInstancePhysicsNode((CInstance *)this, *(const Math::Vector3f *)&vec, &q2);
+            simulatableNode = new CInstancePhysicsNode(this, *(const Math::Vector3f *)&vec, &q2);
             Physics::PhysicsObject *object = physicsObject;
             CSpeedTreeRT *tree = model;
             const ECBase::ECString &name = *reinterpret_cast<const ECBase::ECString *>((char *)tree + 0x1c8);

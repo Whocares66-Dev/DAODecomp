@@ -43,7 +43,7 @@ bool Physics::RaycastReportClosest::onHit(const NxRaycastHit &hit)
         if (hitOwner)
         {
             result->physicsActor = (int)hitOwner;
-            int v = hitOwner->GetOwnerSimulatable();
+            ISimulatable *v = hitOwner->GetOwnerSimulatable();
             Math::CollisionOutputParameter *rec = result;
             rec->writtenFields |= 8;
             rec->ownerSimulatable = v;

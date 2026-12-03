@@ -1,8 +1,8 @@
 #include "CInstancePhysicsNode.h"
 // From src/Physics/0x0052D5E0_CInstancePhysicsNode_CInstancePhysicsNode.cpp
 // FUNCTION: 0x0052D5E0
-CInstancePhysicsNode::CInstancePhysicsNode(CInstance *owner, const Math::Vector3f &p, const void *q)
-    : unk4(0), unk50(owner)
+CInstancePhysicsNode::CInstancePhysicsNode(Physics::ISimulatable *owner, const Math::Vector3f &p, const void *q)
+    : unk4(0), owner(owner)
 {
     __declspec(align(16)) Math::Vector3f v;
     v.x = p.x;
@@ -41,4 +41,10 @@ void CInstancePhysicsNode::Update()
 Physics::PhysicsActor *CInstancePhysicsNode::GetPhysicsActor()
 {
     return unk4;
+}
+
+// the exe folds this trivial body with Stub::GetDword_0x50 (0x00875220)
+Physics::ISimulatable *CInstancePhysicsNode::GetOwnerSimulatable()
+{
+    return owner;
 }

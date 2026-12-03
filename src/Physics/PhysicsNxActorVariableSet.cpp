@@ -67,10 +67,9 @@ template <class T> bool PhysicsNxActorVariableSet<T>::ShouldSkipApply()
     {
         if (owner->GetOwnerSimulatable() != 0)
         {
-            if (reinterpret_cast<ISimulatable *>(owner->GetOwnerSimulatable())->GetAnimatable() != 0)
+            if (owner->GetOwnerSimulatable()->GetAnimatable() != 0)
             {
-                Graphics::IAnimatable *animatable =
-                    reinterpret_cast<ISimulatable *>(owner->GetOwnerSimulatable())->GetAnimatable();
+                Graphics::IAnimatable *animatable = owner->GetOwnerSimulatable()->GetAnimatable();
                 GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(animatable);
                 // IBaseObject slot 2 returns the model name at Object +0x14.
                 description = *static_cast<ECBase::ECString *>(object->slot02());

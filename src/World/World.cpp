@@ -158,7 +158,7 @@ bool World::RaycastClosest(HitResult *out, const float *from, const float *to, u
             *(__m128 *)out = point.v;
             ClassifyHit(out, &hit);
             out->unk18 = (char)(~((unsigned int)hit.collisionMask >> 0x18) & 1);
-            out->ownerSimulatable = reinterpret_cast<Physics::ISimulatable *>(hit.ownerSimulatable);
+            out->ownerSimulatable = hit.ownerSimulatable;
             out->flags = hit.collisionMask;
             out->soundMaterial = hit.soundMaterial;
             return true;
@@ -325,7 +325,7 @@ int World::Raycast(RaycastHit *results, int maxHits, Math::Vector4f *from, Math:
         reinterpret_cast<Vector3 *>(&position)->CopyXYZ(&xyz);
         result.position.v = position.v;
         ClassifyHit(reinterpret_cast<HitResult *>(&result), &hit);
-        result.ownerSimulatable = reinterpret_cast<Physics::ISimulatable *>(hit.ownerSimulatable);
+        result.ownerSimulatable = hit.ownerSimulatable;
         result.objectId = hit.objectId;
         result.unk1C = 0;
         result.isWalkable = static_cast<unsigned char>(~(hit.collisionMask >> 24) & 1);

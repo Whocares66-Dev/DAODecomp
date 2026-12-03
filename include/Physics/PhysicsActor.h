@@ -29,6 +29,7 @@ class Joint;
 struct ShapeRef;
 class PhysicsObject;
 class PhysicsScene;
+class ISimulatable;
 class ISimulatableNode;
 
 class PhysicsActor : public IPhysicsActor
@@ -56,7 +57,7 @@ class PhysicsActor : public IPhysicsActor
     virtual bool IsKinematic();                                 // 15 0x0081F0D0
     virtual bool IsStatic();                                    // 16 0x0081F0E0
     virtual bool ReturnsFalse();                                // 17 folded `return false` (0x005C5E80)
-    virtual int GetOwnerSimulatable();                          // 18 0x0081CDB0
+    virtual ISimulatable *GetOwnerSimulatable();                // 18 0x0081CDB0
     virtual void SetUnk1C(void *value);                         // 19 folded setter of +0x1C (0x0081CDD0)
     virtual void *GetUnk1C();                                   // 20 folded getter of +0x1C (0x0086A210)
     virtual void GetJointsWithActor(PhysicsActor *actor,
