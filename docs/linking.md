@@ -183,3 +183,42 @@ extract` (`--refresh` reruns the pairing). It writes `build/exe/codegate.json` a
 dropped, a redirected definition was added, or the needed exe-filled code or data bytes grew. `--update` raises the
 baseline to the current numbers (refused while `--check` fails; `--force` overrides). A run takes about 45 s on top of
 the measurements.
+
+## 5. The run-time gates: class layout, vftables, initialization order
+
+The per-function check sets address fields aside, so code that matches can still be wrong at run time, and the custom
+exe crashes on it. `python tools/link/layoutgate.py` measures three such errors from the plan the custom exe links
+(`custom_exe.make_plan`, as the compiler-produced-code gate) and keeps them from getting worse. It writes
+`build/exe/layoutgate.json` and one list per gate, `build/exe/gate_layout.tsv`, `gate_vftables.tsv` and
+`gate_initorder.tsv` (column `error`: `yes` for an error, `no` for a row listed for information; `--tsv-dir DIR` also
+writes them there).
+
+- **layout**: every class our objects instantiate (a constructor or vftable of ours, or an allocation in our code) or
+  exe-filled code touches (a method of the class among the live exe pieces). Its header is measured by VC8
+  (`header_measure.analyze` on the defining header, cached in `build/exe/layoutgate-probes.json` by the content of
+  every file the header includes) and compared with the exe's facts by `header_compare`'s own rules: a contradiction in
+  size, minimum size, field offset or width, base offset or element stride is an error, listed by class (the detail says
+  when exe-filled code is among the readers). Our objects' own sizes are checked as well: every allocation in our
+  objects (`alloc_index`'s scan, run on each object with its relocations applied: `push N; call operator new` and the
+  constructor or vftable the pointer reaches) and every deleting destructor of ours that frees a size. A size the exe's
+  evidence (allocations, array strides, container arithmetic: `header_gen` `Evidence.sizes`) does not have, or, where
+  the exe has no evidence, two sizes for one class among our objects, is an error. A header VC8 cannot compile alone is listed, not counted.
+- **vftables**: every vftable our objects emit is matched to the exe's table by the address our matched code binds it
+  to, or by its RTTI (type descriptor name and vptr offset of its complete object locator). Each slot's target is
+  resolved to an exe address through the bindings the custom exe links by (`__dao_` names, annotated functions, every
+  object's learned bindings, the alias table, `code_coverage`'s pairs) and must be the exe's function in that slot; a
+  target no binding resolves is compared by its qualified name with the address library's. Errors: a different slot
+  count (missing or extra slots), a wrong target, an unverified target, and copies of one vftable in different objects
+  whose targets differ (the linker keeps the first). A vftable with no exe counterpart is listed, not counted.
+- **initorder**: the custom exe runs the exe's initializer table (exefill keeps it, `.CRT$XCT`), then our initializer
+  slots that stay, in link order. For each initializer, the global it constructs (the first writable global its own code
+  refers to) and the writable globals its code reaches three calls deep (our code by its relocations, exe-filled code by
+  disassembly), as the custom exe binds them (a global of ours, or the exe-filled copy). A global read before the
+  initializer that constructs it runs is an error unless the exe runs the two in the same order. An exe table slot that
+  runs our initializer, which constructs another global than the exe's initializer does, is an error: the exe's copy is
+  never built (two copies of one global, usually a name or type our declaration gets wrong).
+
+`--check` compares with `dev/layoutgate-baseline.json` and exits 1 when a gate has more errors than the baseline or an
+error the baseline does not list. `--update` writes the baseline (refused while `--check` fails; `--force` overrides).
+`--gates layout,vftables,initorder` runs a subset. The plan takes about a minute; the first layout run compiles every
+header in scope (a few minutes), later runs only the headers whose include closure changed.
