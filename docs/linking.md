@@ -46,7 +46,9 @@ The same tool checks the bindings themselves (one wrong address needs no split):
 
 - **unproven_refs**: names our objects reference that no object or library defines (the custom exe resolves them to
   exe addresses), bound without proof: by the address library's name only, a parameter-shape guess, or a placeholder
-  name. A name is proven when some object's matched function relocates to it (daocheck's learned bindings);
+  name. A name is proven when some object's matched function relocates to it (daocheck's learned bindings), or when
+  it fills a slot of a vftable or other initialized data of ours that matched code binds to an exe address and the exe
+  holds the same address in that slot;
 - **type_mismatches**: bindings wrong by construction: a function name bound to data, a data name bound to code, or a
   declaration that pops another number of argument bytes than the exe function's `ret N` (`_f@N`, `__thiscall` and
   `__stdcall` parameter bytes, `__cdecl` 0; a `static` member declared `__thiscall` takes its first argument in ecx).
