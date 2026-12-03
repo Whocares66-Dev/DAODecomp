@@ -1,4 +1,3 @@
-extern unsigned char DAT_00c4bde4;
 
 __forceinline int Limit(int count, int limit)
 {
@@ -378,7 +377,7 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
     Graphics::Batch *batch = 0;
     int done;
     int n;
-    if (DAT_00c4bde4 == 0 || cachedVertexData == 0 || cachedIndexStream == 0)
+    if (DAT_00C4BDE4 == 0 || cachedVertexData == 0 || cachedIndexStream == 0)
     {
         int mode = drawMode;
         if (mode == 1)
@@ -455,7 +454,7 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
         ((int *)cachedVertexData)[3] = layoutStrides[layoutIndex];
     }
 
-    if (DAT_00c4bde4 == 0 || cachedVertexData == 0 || cachedIndexStream == 0)
+    if (DAT_00C4BDE4 == 0 || cachedVertexData == 0 || cachedIndexStream == 0)
     {
         Graphics::GraphicsDriver *drv = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
         drv->DrawBatch(batch, 1, vertexLockOffset, 0, 0);

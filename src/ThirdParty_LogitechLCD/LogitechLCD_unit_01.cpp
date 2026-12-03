@@ -138,6 +138,32 @@ void Graphics::MaterialParameterBlock::WriteFloatParameter(void *param, void *sr
     WriteParameter(param, src, 0);
 }
 
+#include <new>
+// The verified header omits the runtime constructor. This call interface
+// supplies its thiscall ABI without redefining std::bad_alloc.
+struct BadAllocConstructor
+{
+    void FUN_00401040(int);
+};
+// The exe's out-of-line std::bad_alloc::bad_alloc(const char *) (the stock header's is inline). Constructed in
+// place without the null test the stock placement new carries (its operator new may not return null).
+struct InPlace
+{
+};
+inline void *operator new(size_t, InPlace, void *where)
+{
+    return where;
+}
+inline void operator delete(void *, InPlace, void *)
+{
+}
+// NONMATCHING: 35 bytes differ; the stock bad_alloc constructor is inline in <exception>, so it cannot be emitted standalone: placement construction adds a null test of this and copies the message argument before passing its address
+// FUNCTION: 0x00401040
+void BadAllocConstructor::FUN_00401040(int message)
+{
+    new (InPlace(), this) std::bad_alloc((const char *)message);
+}
+
 // Candidate for 0x00899830 FUN_00899830.
 // From src/ThirdParty_LogitechLCD/0x00899830_FUN_00899830.cpp
 // FUNCTION: 0x00899830
@@ -241,8 +267,13 @@ void CLCDText::SetFontFaceName(const wchar_t *name)
 
 #include <windows.h>
 #pragma optimize("s", on)
-extern HMODULE DAT_00C3F9C8;
-extern int DAT_00C4DAE4;
+struct LcdFunctions; // the interface table the LCD server's GetInterface returns
+// The LCD server's library, its GetInterface entry and the path it was loaded from (read from the registry key).
+HMODULE DAT_00C3F9C8;
+FARPROC DAT_00C3F9CC;
+BYTE DAT_00C3F9D0[260];
+LcdFunctions *DAT_00C4DAE4;
+const char *DAT_00C16A84 = "SOFTWARE\\Classes\\CLSID\\{FE750200-B72E-11d9-829B-0050DA1A72D3}\\ServerBinary";
 // Releases the loaded library and clears its associated state.
 // From src/ThirdParty_LogitechLCD/0x00908EB5_FUN_00908EB5.cpp
 // FUNCTION: 0x00908EB5
@@ -258,11 +289,6 @@ int FUN_00908EB5()
 }
 
 #include <windows.h>
-extern const char *DAT_00C16A84;
-extern HMODULE DAT_00C3F9C8;
-extern FARPROC DAT_00C3F9CC;
-extern BYTE DAT_00C3F9D0[260];
-extern int DAT_00C4DAE4;
 int FUN_00908EB5();
 #pragma optimize("s", on)
 #pragma optimize("y", off)
@@ -283,7 +309,7 @@ int FUN_00908ED7()
             DAT_00C3F9CC = GetProcAddress(DAT_00C3F9C8, "GetInterface");
             if (DAT_00C3F9CC)
             {
-                DAT_00C4DAE4 = ((int(__stdcall *)(int))DAT_00C3F9CC)(3);
+                DAT_00C4DAE4 = ((LcdFunctions * (__stdcall *)(int)) DAT_00C3F9CC)(3);
                 result = DAT_00C4DAE4 != 0;
             }
             if (!result)

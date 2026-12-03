@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslUnknown_00436F30.h"
 #include <string.h>
 
@@ -118,7 +119,6 @@ struct Manager
     virtual void f5c();
     virtual Service *Get();
 };
-extern Manager *DAT_00C1D9E4;
 // Resets a list, registers fields, and schedules a callback.
 
 extern char DAT_00AE5504[];
@@ -189,7 +189,7 @@ void Fesl::Fesl4386FeslDateTime::FUN_00438740(Fesl4386Node *pos, Fesl4386Node *f
 // FUNCTION: 0x00439030
 void Fesl::FeslUnknown_00436F30::vf2C()
 {
-    history.history.clear();
+    history.values.clear();
 }
 
 // From src/ThirdParty_Fesl/0x00439350_FUN_00439350.cpp
@@ -204,8 +204,8 @@ void __fastcall FUN_00439350(char *self, void *, int arg)
     FeslFields fields;
     fields.FUN_00424460((unsigned char *)buffer, 256);
     void *p = self + 4;
-    DAT_00C1D9E4->Get()->f24(&fields, self + 0x68, &p, 1, arg, 0);
-    Service2 *service = DAT_00C1D9E4->Get()->Get();
+    reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get()->f24(&fields, self + 0x68, &p, 1, arg, 0);
+    Service2 *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get()->Get();
     service->f8(&fields, &Fesl4386Callback(self, &Fesl4386ClassA::FUN_00438C30), 0, 10000);
     ((Fesl4386Class *)&fields)->Init();
 }

@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include <windows.h>
 #include <string.h>
 #include "Fesl/AllocatorImpl.h"
@@ -156,7 +157,6 @@ struct Service
     virtual void v6();
     virtual void v7(FeslFields *, int, int, int);
 };
-extern Manager *DAT_00C1D9E4;
 void FUN_00431FA0();
 void FUN_00441B90();
 struct Fesl4402Class
@@ -300,9 +300,9 @@ void Fesl4402Class::FUN_00441FE0()
     Fesl4402Buffer buffer;
     FeslFields fields;
     fields.FUN_00424460((unsigned char *)&buffer, 128);
-    DAT_00C1D9E4->v24()->v7(&fields, 0, 0, 0);
+    reinterpret_cast<Manager *>(DAT_00C1D9E4)->v24()->v7(&fields, 0, 0, 0);
     Method m = &Fesl4402Class::FUN_00441B90;
-    Service *service = DAT_00C1D9E4->v24();
+    Service *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->v24();
     Request *req = service->v0();
     req->v2(&fields, Fesl4402Callback(this, m), 0, 10000);
     ((Fesl4402ClassA *)&fields)->Init();

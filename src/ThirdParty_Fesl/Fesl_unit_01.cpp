@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "ServiceHubImpl.h"
 struct FeslU01Callback
 {
     virtual void f0();
@@ -86,54 +87,6 @@ struct Buffer1024
 {
     int v[256];
 };
-// Authorizes and starts telemetry, then selects the local control mode.
-// From src/ThirdParty_Fesl/0x004236F0_FUN_004236F0.cpp
-// FUNCTION: 0x004236F0
-void Interface::FUN_004236F0(TagFieldOwner *owner, int unused)
-{
-    int local;
-
-    struct
-    {
-        Buffer256 grant;
-        Buffer1024 list1, list2;
-    } lists;
-    if (owner->unk20)
-    {
-        unk14 = owner->unk20;
-        unk10 = 4;
-        return;
-    }
-    OwnerArg arg = {owner};
-    FUN_00421D40((char *)&lists.grant, arg);
-    DirtySDK::TelemApiControl(unkC, 0x6364626c, 0, &lists.list2);
-    if (DirtySDK::TelemApiAuthorize((TelemApiRef *)unkC, (char *)&lists.grant) == 0 &&
-        DirtySDK::TelemApiStart(unkC) > 0)
-    {
-        unk10 = 3;
-        DirtySDK::TelemApiStatus(unkC, 0x6c6f636c, &local, 4);
-        if (strstr((char *)&lists.list2, (char *)&local))
-        {
-            unk18 = 0;
-            DirtySDK::TelemApiControl(unkC, 0x68616c74, 1, 0);
-        }
-        else if (strstr((char *)&lists.list1, (char *)&local))
-        {
-            unk18 = 1;
-            DirtySDK::TelemApiControl(unkC, 0x68616c74, 0, 0);
-        }
-        else
-        {
-            unk18 = 2;
-            DirtySDK::TelemApiControl(unkC, 0x68616c74, 0, 0);
-        }
-        vf4(0x48445752, 0x434e5452, (char *)&local);
-        FUN_0041E6A0(this);
-        return;
-    }
-    unk14 = 99;
-    unk10 = 4;
-}
 
 struct FeslU01Entry
 {
@@ -257,7 +210,6 @@ struct Manager
     virtual Service *f24();
 };
 FeslU01State *FUN_0041E260();
-extern Manager *DAT_00C1D9E4;
 // Sends a constructed request through the Fesl service when its state permits.
 // From src/ThirdParty_Fesl/0x004377D0_FUN_004377D0.cpp
 // FUNCTION: 0x004377D0
@@ -267,44 +219,10 @@ void __stdcall FUN_004377D0(int a, int b, int c)
     if (FUN_0041E260() && (FUN_0041E260()->f2() == 5 || FUN_0041E260()->f2() == 4))
     {
         ((FeslU01Type *)buffer)->FeslU01Type::FeslU01Type();
-        DAT_00C1D9E4->f24()->f13(buffer, a, b, c);
-        DAT_00C1D9E4->f24()->f0()->f3(buffer);
+        reinterpret_cast<Manager *>(DAT_00C1D9E4)->f24()->f13(buffer, a, b, c);
+        reinterpret_cast<Manager *>(DAT_00C1D9E4)->f24()->f0()->f3(buffer);
         ((FeslU01Class *)buffer)->Init();
     }
-}
-
-struct Iterator
-{
-    int *p;
-    Iterator(int *q) : p(q)
-    {
-    }
-    Iterator(const Iterator &q) : p(q.p)
-    {
-    }
-};
-void FUN_004395E0();
-void FUN_0043A770(Iterator, Iterator, void (*)());
-extern void (*DAT_00BF1E08)();
-void FUN_004373A0();
-static struct
-{
-    int pad;
-    int unk4;
-    // Sorts the entries using the supplied comparator and resets the callback.
-    // From src/ThirdParty_Fesl/0x0043AF10_FUN_0043AF10.cpp
-    // FUNCTION: 0x0043AF10
-    void FUN_0043AF10(void *p)
-    {
-        if (p)
-            DAT_00BF1E08 = (void (*)())p;
-        FUN_0043A770(Iterator((int *)unk4), Iterator(&unk4), FUN_004395E0);
-        DAT_00BF1E08 = FUN_004373A0;
-    }
-} object;
-void force_emit(void *p)
-{
-    object.FUN_0043AF10(p);
 }
 
 #include <string.h>

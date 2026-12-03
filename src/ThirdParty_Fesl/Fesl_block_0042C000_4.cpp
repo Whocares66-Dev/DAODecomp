@@ -16,11 +16,8 @@
 extern const char *DAT_00BF1964;
 
 extern bool DAT_00C1D9FE;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
-extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 // Runs the service hub and network idle processing.
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 typedef TransactorImpl::Transactions::base_type TransactionVector;
 typedef eastl::VectorBase<Fesl::PendingTransaction, TransactorImpl::Transactions::fixed_allocator_type>
     TransactionVectorBase;
@@ -38,7 +35,7 @@ TransactionIterator eastl::uninitialized_copy_impl<TransactionIterator, Transact
                                                                                              eastl::false_type);
 
 // The deferred-call vector's allocator copy is inline here.
-__forceinline Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const FeslUnknown_0041CE70 &other)
+__forceinline Fesl::ContainerAllocator::ContainerAllocator(const ContainerAllocator &other)
 {
 }
 
@@ -46,42 +43,6 @@ __forceinline Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const FeslUnknown
 typedef ServiceHubImpl::Registrations::fixed_allocator_type RegistrationPool;
 template <> RegistrationPool::fixed_node_pool(void *pNodeBuffer);
 template <> RegistrationPool::fixed_node_pool(const RegistrationPool &x);
-
-// From src/ThirdParty_Fesl/0x0042C7B0_FUN_0042C7B0.cpp
-// FUNCTION: 0x0042C7B0
-void Fesl::GameSummaryService::FUN_0042C7B0(TxnPacket *fields, const char *sessionId, const Event *events,
-                                              const Attributes *attributes, unsigned count)
-{
-    int storage[16], valueStorage[8], attrStorage[8];
-    char *buf = (char *)storage;
-    char *value = (char *)valueStorage;
-    char *attr = (char *)attrStorage;
-    const char *txn = DAT_00BF1964;
-    fields->Clear();
-    fields->SetMessageType(0x6773756d);
-    fields->SetString("TXN", txn);
-    fields->SetString("sessionId", sessionId);
-    fields->SetNumber("events.[]", count);
-    unsigned i = 0;
-    if (i < count)
-    {
-        const Event *event = events;
-        do
-        {
-            sprintf(buf, "events.%d.userId", i);
-            sprintf(value, "%I64d", event->userId);
-            fields->SetString(buf, value);
-            sprintf(buf, "events.%d.eventType", i);
-            fields->SetString(buf, event->type);
-            sprintf(buf, "events.%d.eventTime", i);
-            fields->SetNumber(buf, event->time);
-            sprintf(attr, "events.%d.attributes", i);
-            FUN_00427C70(fields, attr, attributes[i].fields, attributes[i].count, 0, 0);
-            ++i;
-            ++event;
-        } while (i < count);
-    }
-}
 
 // From src/ThirdParty_Fesl/0x0042EBD0_FUN_0042EBD0.cpp
 // FUNCTION: 0x0042EBD0
@@ -109,17 +70,17 @@ void FUN_0042EBD0()
 
 // Destroys the transactions and frees the storage unless it is the inline buffer.
 // From src/ThirdParty_Fesl/0x0042ED10_FUN_0042ED10.cpp
-// FUNCTION: 0x0042ED10 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::~vector
+// FUNCTION: 0x0042ED10 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::~vector
 template TransactionVector::~vector();
 
 // Inserts a transaction record, growing the array when it is full.
 // From src/ThirdParty_Fesl/0x0042EE30_FUN_0042EE30.cpp
-// FUNCTION: 0x0042EE30 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::DoInsertValue
+// FUNCTION: 0x0042EE30 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::DoInsertValue
 template void TransactionVector::DoInsertValue(iterator position, const value_type &value);
 
 // Appends a cleared transaction record.
 // From src/ThirdParty_Fesl/0x0042F740_FUN_0042F740.cpp
-// FUNCTION: 0x0042F740 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::push_back
+// FUNCTION: 0x0042F740 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::push_back
 template void TransactionVector::push_back();
 
 // From src/ThirdParty_Fesl/0x0042F420_FUN_0042F420.cpp

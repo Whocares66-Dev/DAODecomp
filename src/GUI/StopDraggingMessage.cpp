@@ -8,10 +8,9 @@ unsigned int GUI::StopDraggingMessage::GetType::s_guard;
 // FUNCTION: 0x0060A1D0
 void *GUI::StopDraggingMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::StopDraggingMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::StopDraggingMessage::GetType::s_guard = GUI::StopDraggingMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

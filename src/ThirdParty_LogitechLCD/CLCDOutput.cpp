@@ -17,7 +17,7 @@ DWORD WINAPI lgLcdOpen(lgLcdOpenContext *);
 DWORD WINAPI lgLcdClose(int);
 DWORD WINAPI lgLcdSetAsLCDForegroundApp(int, BOOL);
 
-extern LONG DAT_00C3BBD4;
+LONG DAT_00C3BBD4; // the LCD library's initialization count
 int FUN_00908F6F();
 DWORD WINAPI lgLcdDeInit();
 DWORD WINAPI lgLcdDisconnect(int);

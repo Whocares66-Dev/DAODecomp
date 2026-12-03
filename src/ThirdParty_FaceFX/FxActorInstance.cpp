@@ -409,7 +409,7 @@ FxActorInstance::FxActorInstance(void *target) : actor(0), unk0C(false), unk0D(f
     SetActor(target);
 }
 
-extern float DAT_00B57C5C[];
+extern const float DAT_00B57C5C[2];
 
 static __forceinline FxChannelNodeState &stateAt(FxArray<FxChannelNodeState> *bank, unsigned int index)
 {

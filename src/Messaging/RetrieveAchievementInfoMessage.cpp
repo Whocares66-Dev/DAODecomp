@@ -8,10 +8,9 @@ unsigned int RetrieveAchievementInfoMessage::GetType::s_guard;
 // FUNCTION: 0x00621060
 void *RetrieveAchievementInfoMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((RetrieveAchievementInfoMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        RetrieveAchievementInfoMessage::GetType::s_guard = RetrieveAchievementInfoMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

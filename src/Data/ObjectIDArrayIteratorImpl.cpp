@@ -8,7 +8,8 @@ void __cdecl _invalid_parameter_noinfo();
 
 namespace SmartData
 {
-extern int g_nullAttribute;
+class NullAttribute;
+extern NullAttribute g_nullAttribute;
 }
 
 // From src/Data/0x00631A60_ObjectIDArrayIteratorImpl_GetValue.cpp

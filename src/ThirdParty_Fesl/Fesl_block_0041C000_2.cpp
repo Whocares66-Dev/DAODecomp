@@ -29,7 +29,6 @@ struct FeslObject
 
 // Copies two fields into the supplied Fesl object and returns its result state.
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 // The connection state words tested by 0x0041D460.
 
 // Initializes the two 32-byte strings and counts the entries by enumeration.

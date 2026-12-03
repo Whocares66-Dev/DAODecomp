@@ -57,7 +57,7 @@ extern const int DAT_00B5940C;
 
 extern CClientExoApp *g_clientExoApp;
 
-extern int g_invalidTeamId;
+extern const int g_invalidTeamId;
 
 // From src/Scripting/0x00656590_ScriptCommand_GETLOCALSTRING.cpp
 // FUNCTION: 0x00656590

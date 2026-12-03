@@ -1,40 +1,10 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
+#include "Fesl/TitleParametersImpl.h"
 #include "Fesl/TxnPacket.h"
 #include <stdio.h>
 
-struct FeslBuf
-{
-    void Reset();
-};
-
-
-struct FeslKeyValue
-{
-    const char *key;
-    const char *value;
-};
-
-struct FeslPlayer
-{
-    __int64 userId;
-    __int64 clubId;
-};
-
-struct FeslTeam
-{
-    const char *teamId;
-    int unk4;
-    __int64 clubId;
-};
-
 extern const char *DAT_00BF19A0;
-
-struct FeslService
-{
-    void FUN_00427C70(Fesl::TxnPacket *, const char *, FeslKeyValue *, unsigned, FeslKeyValue *, unsigned);
-    void FUN_0042CA80(Fesl::TxnPacket *obj, unsigned maxGames, int ranked, int clan, const char *venue, const char *mode,
-                      FeslPlayer *players, unsigned np, FeslTeam *teams, unsigned nt, FeslKeyValue *attrs, unsigned na);
-};
 
 #include <string.h>
 #include <intrin.h>
@@ -125,53 +95,7 @@ struct Logger
     virtual void __cdecl Log(int, const char *, ...);
 };
 
-extern Provider *DAT_00C1DA08;
-extern Logger *DAT_00C1D9E8;
 void __fastcall FUN_0042F740(FeslItem **);
-
-// From src/ThirdParty_Fesl/0x0042CA80_FUN_0042CA80.cpp
-// Serializes player, team and attribute data into a Fesl object.
-// FUNCTION: 0x0042CA80
-void FeslService::FUN_0042CA80(Fesl::TxnPacket *obj, unsigned maxGames, int ranked, int clan, const char *venue,
-                               const char *mode, FeslPlayer *players, unsigned np, FeslTeam *teams, unsigned nt,
-                               FeslKeyValue *attrs, unsigned na)
-{
-    const char *txn = DAT_00BF19A0;
-    ((FeslBuf *)obj)->Reset();
-    obj->SetMessageType(0x6773756d);
-    obj->SetString("TXN", txn);
-    obj->SetNumber("maxGames", maxGames);
-    const char *values[3] = {"no", "yes", "any"};
-    obj->SetString("ranked", values[ranked]);
-    obj->SetString("clan", values[clan]);
-    obj->SetString("venueId", venue);
-    obj->SetString("gameMode", mode);
-    obj->SetNumber("players.[]", np);
-    int valueStorage[8];
-    int keyStorage[16];
-    char *value = (char *)valueStorage;
-    char *key = (char *)keyStorage;
-    for (unsigned i = 0; i < np; ++i, ++players)
-    {
-        sprintf(key, "players.%d.userId", i);
-        sprintf(value, "%I64d", players->userId);
-        obj->SetString(key, value);
-        sprintf(key, "players.%d.clubId", i);
-        sprintf(value, "%I64d", players->clubId);
-        obj->SetString(key, value);
-    }
-    obj->SetNumber("teams.[]", nt);
-    for (unsigned j = 0; j < nt; ++j, ++teams)
-    {
-        sprintf(key, "teams.%d.teamId", j);
-        obj->SetString(key, teams->teamId);
-        sprintf(key, "teams.%d.clubId", j);
-        sprintf(value, "%I64d", teams->clubId);
-        obj->SetString(key, value);
-    }
-    obj->SetNumber("chunkSize", 20);
-    FUN_00427C70(obj, "attributes", attrs, na, 0, 0);
-}
 
 // From src/ThirdParty_Fesl/0x0042FC80_FUN_0042FC80.cpp
 // Reuses or appends an outbound transaction slot and assigns it a new
@@ -196,8 +120,8 @@ FeslItem *Manager::FUN_0042FC80()
     {
         FUN_0042F740(&v->first);
         result = items.last - 1;
-        TitleParametersImpl *params = DAT_00C1DA08->vf14();
-        Logger *log = DAT_00C1D9E8;
+        TitleParametersImpl *params = reinterpret_cast<Provider *>(DAT_00C1DA08)->vf14();
+        Logger *log = reinterpret_cast<Logger *>(DAT_00C1D9E8);
         unsigned count = v->last - v->first;
         log->Log(0x100,
                  "Warning: You currently have %d simultaneous outbound transactions, "

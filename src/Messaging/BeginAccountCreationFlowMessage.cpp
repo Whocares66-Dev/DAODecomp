@@ -15,10 +15,9 @@ void *__cdecl BeginAccountCreationFlowMessage::Create()
 // FUNCTION: 0x00619EE0
 void *BeginAccountCreationFlowMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((BeginAccountCreationFlowMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        BeginAccountCreationFlowMessage::GetType::s_guard = BeginAccountCreationFlowMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

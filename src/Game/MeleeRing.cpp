@@ -284,7 +284,7 @@ void MeleeRing::MarkDisabledArc(float facing)
 // FUNCTION: 0x007CB400
 void MeleeRing::BuildPlaces()
 {
-    static unsigned int s_placesPerRing[1] = {40};
+    static const unsigned int s_placesPerRing[1] = {40};
     unsigned int i = 0;
     ClampRadius();
     ValidateCountIndex();

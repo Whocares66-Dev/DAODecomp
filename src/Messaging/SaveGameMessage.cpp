@@ -28,10 +28,9 @@ SaveGameMessage::SaveGameMessage() : Messages::GameMessage(), saveField4(0), sav
 // FUNCTION: 0x005D4170
 void *SaveGameMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((SaveGameMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        SaveGameMessage::GetType::s_guard = SaveGameMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

@@ -5,7 +5,7 @@
 void AbilityTreeNode::FreeChildren(char keepBuffer)
 {
     std::vector<ECBase::ECDynArray<void *> *> &nodes =
-        *reinterpret_cast<std::vector<ECBase::ECDynArray<void *> *> *>(children);
+        *reinterpret_cast<std::vector<ECBase::ECDynArray<void *> *> *>(&children);
     unsigned int count = (unsigned int)nodes.size();
     for (unsigned int i = 0; i < count; ++i)
     {
@@ -26,7 +26,7 @@ void AbilityTreeNode::FreeChildren(char keepBuffer)
 // FUNCTION: 0x0062D000
 void AbilityTreeNode::DestroyChildren()
 {
-    ECBase::ECDynArray<AbilityTreeNode *> &nodes = *reinterpret_cast<ECBase::ECDynArray<AbilityTreeNode *> *>(children);
+    ECBase::ECDynArray<AbilityTreeNode *> &nodes = children;
     const int count = nodes.InlineSize();
     for (int i = 0; i < count; ++i)
     {

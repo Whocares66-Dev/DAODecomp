@@ -4,9 +4,10 @@
 #include "Fesl/LegacyCommand.h"
 #include "DirtySDK/TagField.h"
 #include <string.h>
+#include "Fesl/FeslUnknown_00420960.h"
 
 extern const char *DAT_00BF111C;
-extern const char *DAT_00BF175C;
+extern Fesl::FeslUnknown_00420780 DAT_00BF175C;
 extern const char *DAT_00BF1760;
 extern unsigned DAT_00BF1764;
 extern const char *DAT_00BF1768;
@@ -18,14 +19,14 @@ extern Fesl::LegacyCommand *PTR_DAT_00bf1120[];
 namespace Fesl
 {
 
-// FUNCTION: 0x00421660 Fesl::FeslUnknown_00421660::`scalar deleting destructor'
+// FUNCTION: 0x00421660 Fesl::HubService::`scalar deleting destructor'
 
 // FUNCTION: 0x00426DE0
-ChunkService::ChunkService(ServiceHubImpl *hub) throw() : FeslUnknown_00421660(hub)
+ChunkService::ChunkService(ServiceHubImpl *hub) throw() : HubService(hub)
 {
     if (!DAT_00C1D9F0)
     {
-        DAT_00BF175C = DAT_00BF111C;
+        DAT_00BF175C.name = DAT_00BF111C;
         DAT_00BF1760 = "GetNextChunk";
         DAT_00BF1764 = 0;
         DAT_00BF1768 = DAT_00BF111C;

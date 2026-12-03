@@ -18,7 +18,7 @@ class TiXmlDeclaration : public TiXmlNode
     TiXmlDeclaration(const char *version, const char *encoding,
                      const char *standalone); // 0x004B67A0
     virtual ~TiXmlDeclaration();              // slot 0, 0x004B6D00
-    virtual void Print();                     // slot 1
+    virtual void Print(FILE *cfile, int depth) const; // slot 1
     virtual const char *Parse(const char *text, TiXmlParsingData *prevData,
                               TiXmlEncoding encoding); // slot 2
     virtual void vf1C();                     // slot 7
@@ -29,9 +29,9 @@ class TiXmlDeclaration : public TiXmlNode
     virtual void vf30();                     // slot 12
     virtual void vf34();                     // slot 13
     virtual void vf38();                     // slot 14
-    virtual TiXmlNode *Clone();              // slot 15, 0x004B7040
-    virtual void Accept();                   // slot 16, 0x004B5840
-    virtual void vf44();                     // slot 17, 0x004B6890, library name TiXmlDeclaration::Print (the
+    virtual TiXmlNode *Clone() const; // slot 15, 0x004B7040
+    virtual bool Accept(TiXmlVisitor *visitor) const; // slot 16, 0x004B5840
+    virtual void Print(FILE *cfile, int depth, TiXmlString *str) const; // slot 17, 0x004B6890, library name TiXmlDeclaration::Print (the
                                              // string-output overload; cl groups a declared overload with slot 1,
                                              // so it keeps a vfNN name)
     void CopyTo(TiXmlDeclaration *target);   // 0x004B69E0

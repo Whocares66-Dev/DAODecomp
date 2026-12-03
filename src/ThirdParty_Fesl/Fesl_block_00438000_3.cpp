@@ -30,7 +30,7 @@ void FeslUnknown_00439280::Sort(int(__cdecl *compare)(const FeslUnknown_00437A50
 {
     if (compare)
         DAT_00BF1E10 = compare;
-    eastl::insertion_sort(history.begin(), history.end(), FUN_00437BD0);
+    eastl::insertion_sort(values.begin(), values.end(), FUN_00437BD0);
     DAT_00BF1E10 = FUN_00437500;
 }
 } // namespace Fesl

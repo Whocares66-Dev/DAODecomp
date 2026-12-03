@@ -216,11 +216,13 @@ def exe_sections():
     return lambda addr: next((name for name, lo, hi in spans if lo <= addr < hi), '?')
 
 
-def prepare(a, outdir, only_exports=None, exe_vftables=True):
+def prepare(a, outdir, only_exports=None, exe_vftables=True, libraries=None):
     """The part of the plain link that both the measuring and the final link share: the objects with symbols renamed
     by address (outdir/objs2), the gap object, the libraries. only_exports: when given, an /EXPORT directive for a
     name outside it is dropped from every object (the final link: the exe's export table). exe_vftables False: our
-    vftables stay ours (the final link; the measuring link points them at the exe's tables). Returns a dict."""
+    vftables stay ours (the final link; the measuring link points them at the exe's tables). libraries: (libs,
+    syslibs) to link instead of linklib.libraries() (the custom exe: import libraries only, so a reference to a C
+    runtime or third-party library name is bound to its exe address like any other). Returns a dict."""
     t0 = time.time()
     outdir.mkdir(parents=True, exist_ok=True)
     plain = load_manifest('plain')
@@ -234,7 +236,7 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True):
     at_addr = {}
     for src, addr, sym, r in funcs:
         at_addr.setdefault(addr, sym)
-    libs, syslibs, missing = L.libraries()
+    libs, syslibs, missing = libraries + ([],) if libraries else L.libraries()
     libsyms = L.library_symbols(libs, syslibs)
     print('[plain] %d objects, %d annotated functions; %d libraries + %d system (missing: %s); %d library symbols' % (
         len(srcs), len(funcs), len(libs), len(syslibs), missing, len(libsyms)), flush=True)
@@ -264,10 +266,11 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True):
     skip_exports = duplicate_exports(syms, annotated_by_src)
     thunks = thunk_addresses()
     bind_how = Counter()
-    jobs = []
+    jobs, sources = [], {}
     for s, p in zip(srcs, paths):
         obj = syms[s]
         mine, binds = learned.get(s, {}), {}
+        source = sources[s] = {}  # how each reference was bound (name_splits: proven or not)
         for r in obj.refs:
             if not exe_vftables and r.startswith('??_7'):
                 continue
@@ -279,7 +282,9 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True):
                 addr, how_ = aliases[r]['address'], 'alias table'
             else:
                 bind_how['unbound'] += 1
+                source[r] = 'unbound'
                 continue
+            source[r] = 'learned' if r in mine else 'own' if r in own_addr else 'alias: ' + aliases[r]['how']
             if int(addr, 16) in thunks:
                 bind_how['left to the import library (an exe import thunk)'] += 1
                 continue
@@ -317,7 +322,8 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True):
                 all_def=all_def, aliases=aliases, own_addr=own_addr, annotated_by_src=annotated_by_src,
                 data_addrs=data_addrs, gaps=gaps, gap_names=gap_names, kinds=kinds, gap_path=gap_path, bound_names=bound_names,
                 objects=objects, alt=alt, stats=stats, defined_dao=defined_dao, bind_how=bind_how, vkinds=vkinds, outdir=outdir,
-                learned=learned, binds_by_src={s: job[2] for s, job in zip(srcs, jobs)}, objdir=objdir)
+                learned=learned, binds_by_src={s: job[2] for s, job in zip(srcs, jobs)}, objdir=objdir,
+                bind_sources=sources)
 
 
 def own_gap_definitions(ctx):
@@ -361,7 +367,8 @@ def plain_mode(a):
     outdir = L.LINK / 'plain'
     ctx = prepare(a, outdir)
     splits = name_splits.run(ctx, exe_sections(), outdir, partial=bool(a.only))
-    print('[plain] name_splits %d: %s' % (splits['count'], json.dumps(splits['by_kind'])), flush=True)
+    print('[plain] %s: %s; unproven %s; types %s' % (name_splits.line(splits), json.dumps(splits['by_kind']), json.dumps(
+        splits['unproven_refs']['by_how']), json.dumps(splits['type_mismatches']['by_kind'])), flush=True)
     flags = BASE_FLAGS + ['/OPT:NOREF', '/OPT:NOICF'] + ctx['alt']
     rc, log, dropped, absolute, alternates = link_with_gaps(ctx, flags, ctx['libs'], ctx['syslibs'])
     summary, unres, dups = L.link_summary(log)
@@ -381,14 +388,18 @@ def plain_mode(a):
                    bindings=dict(ctx['bind_how']), vftables=dict(ctx['vkinds']), gaps=len(ctx['gaps']),
                    data_definitions=len(ctx['data_addrs']), absolute_library_aliases=absolute,
                    linked_library_aliases=alternates, unresolved_by_cause=dict(causes.most_common()),
-                   name_splits=dict(count=splits['count'], by_kind=splits['by_kind']),
+                   name_splits=dict(count=splits['count'], by_kind=splits['by_kind'],
+                                    unproven_refs=splits['unproven_refs']['count'],
+                                    unproven_by_how=splits['unproven_refs']['by_how'],
+                                    type_mismatches=splits['type_mismatches']['count'],
+                                    type_mismatches_by_kind=splits['type_mismatches']['by_kind']),
                    seconds_link=round(time.time() - ctx['t0']))
     print('[plain] link exit %d: %s' % (rc, json.dumps({k: summary[k] for k in ('codes', 'unresolved_symbols', 'duplicate_symbols')})), flush=True)
     res = compare_all(outdir, ctx['funcs'], lambda sym, addr: ('__dao_%08X' % addr, sym))
     summary['compare'] = tally(res.values())
     summary['seconds'] = round(time.time() - ctx['t0'])
     (outdir / 'summary.json').write_text(json.dumps(summary, indent=1), encoding='utf-8')
-    print('[plain] compared: %s, name_splits %d (%d s)' % (summary['compare'], splits['count'], summary['seconds']))
+    print('[plain] compared: %s, %s (%d s)' % (summary['compare'], name_splits.line(splits), summary['seconds']))
 
 
 def main():

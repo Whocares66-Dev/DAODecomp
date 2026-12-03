@@ -17,10 +17,9 @@ void *GUI::ShowInventoryGUIMessage::Create()
 // FUNCTION: 0x00608320
 void *GUI::ShowInventoryGUIMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::ShowInventoryGUIMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::ShowInventoryGUIMessage::GetType::s_guard = GUI::ShowInventoryGUIMessage::GetType::s_guard | 1;
         GUI::ShowInventoryGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &GUI::ShowInventoryGUIMessage::s_classInfo;

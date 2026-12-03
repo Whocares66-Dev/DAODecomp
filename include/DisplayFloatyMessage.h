@@ -8,10 +8,10 @@ class DisplayFloatyMessage : public Messages::GameMessage
     DisplayFloatyMessage(const DisplayFloatyMessage &other);
     DisplayFloatyMessage(int object, const ECBase::ECString &t, int style, int colour, float duration);
     virtual void *GetName();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
+    virtual void vf1C(int, int);
+    virtual void vf20(int, int, int, int);
+    virtual void vf24(int, int);
+    virtual void vf28(int);
     virtual void *GetType();
     virtual void *Clone();
     virtual void InitType();

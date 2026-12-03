@@ -27,7 +27,7 @@ float *IRoomLayout::GetLayoutBoundsCenter(float *out)
 // FUNCTION: 0x00423E70
 void *IRoomLayout::GetName()
 {
-    return (void *)(&fogColorRed);
+    return (void *)(&fogColor);
 }
 
 // FUNCTION: 0x005CE2F0
@@ -76,6 +76,12 @@ GraphicsStructures::SpeedTreeForest *IRoomLayout::GetCollisionTreeForest()
 GraphicsStructures::SpeedTreeForest *IRoomLayout::GetPlainTreeForest()
 {
     return (GraphicsStructures::SpeedTreeForest *)(plainTreeForest);
+}
+
+// FUNCTION: 0x005CE3A0
+void IRoomLayout::SetFogColor(const Math::Vector4f &value)
+{
+    fogColor.v = value.v;
 }
 
 inline FreeLODMemoryTask::FreeLODMemoryTask(unsigned int a, unsigned int b) : Multithreading::Task(7)
@@ -431,8 +437,8 @@ IRoomLayout::IRoomLayout()
     : positionY((static_cast<EC::ChunkManager *volatile &>(chunkManager) = 0, *(volatile int *)&roomId = -1,
                  *(volatile float *)&positionX = 0.0f, 0.0f)),
       positionZ(0.0f), rotationX(0.0f), rotationY(0.0f), rotationZ(0.0f), rotationW(0.0f),
-      dynShadowDirection(NegatedXYZ(Math::Vector4f::UnitZW())), fogColorRed(1.0f), fogColorGreen(1.0f),
-      fogColorBlue(1.0f), fogMaxDistance((*(volatile unsigned char *)&dynShadowEnabled = 1, 500.0f)),
+      dynShadowDirection(NegatedXYZ(Math::Vector4f::UnitZW())), fogColor(1.0f, 1.0f, 1.0f),
+      fogMaxDistance((*(volatile unsigned char *)&dynShadowEnabled = 1, 500.0f)),
       fogMinDistance(0.0f), fogMaxIntensity(0.1f),
       visibilityList((reinterpret_cast<ResRef *>(&name)->ResRef::ResRef(), 0)), lightVisList(0), connectivityList(0),
       treeForestFlags(0), layoutBoundsCenter(Vector3::Zero()), collisionTreeForest(0), plainTreeForest(0),

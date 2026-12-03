@@ -244,7 +244,7 @@ bool D3DDriver::NvapiStatusIsError(int status)
 namespace D3DDriver
 {
 typedef std::map<ScratchTextureKey, IDirect3DTexture9 *> ScratchMap;
-extern ScratchMap g_scratchTextureCache;
+ScratchMap g_scratchTextureCache;
 void ClearScratchTextureCache();
 } // namespace D3DDriver
 

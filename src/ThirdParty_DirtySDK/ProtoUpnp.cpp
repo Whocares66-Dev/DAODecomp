@@ -103,11 +103,18 @@ int ds_snzprintf(char *, int, const char *, ...);
 
 namespace DirtySDK
 {
-extern ProtoUpnpCmd DAT_00ae60f8[];
+// The command scripts ProtoUpnpControl's 'macr' selects: 'dscg' (discover), 'addp' (add the port mapping) and 'test'
+// (everything, with the host and external-port checks).
+ProtoUpnpCmd DAT_00ae60f8[] = {{'disc', 0, 0, 0}, {'desc', 0, 0, 0}, {'gadr', 0, 0, 0}, {0, 0, 0, 0}};
 
-extern ProtoUpnpCmd DAT_00ae6138[];
+ProtoUpnpCmd DAT_00ae6138[] = {{'gprt', 0, 0, 0}, {'aprt', 0, 0, 0}, {0, 0, 0, 0}};
 
-extern ProtoUpnpCmd DAT_00ae6168[];
+ProtoUpnpCmd DAT_00ae6168[] = {{'disc', 0, 0, 0},    {'desc', 0, 0, 0}, {'sdsc', 0, 0, 0}, {'gadr', 0, 0, 0},
+                               {'gprt', 0, 0, 0},    {'aprt', 0, 0, 0}, {'dprt', 0, 0, 0}, {'host', 0, 0, 0},
+                               {'aprt', 0, 0, 0},    {'gprt', 0, 0, 0}, {'dprt', 0, 0, 0}, {'host', -1, 0, 0},
+                               {'extp', 0, 0, 0},    {'aprt', 0, 0, 0}, {'gprt', 0, 0, 0}, {'dprt', 0, 0, 0},
+                               {'extp', 3000, 0, 0}, {'aprt', 0, 0, 0}, {'gprt', 0, 0, 0}, {'dprt', 0, 0, 0},
+                               {0, 0, 0, 0}};
 } // namespace DirtySDK
 
 namespace DirtySDK
