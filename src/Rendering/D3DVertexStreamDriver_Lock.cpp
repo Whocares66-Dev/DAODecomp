@@ -1,14 +1,29 @@
+// The original translation unit of the object 0x00870020..0x00870850 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "D3DDriver/D3DStateCache.h"
 
 namespace ECMemory
 {
 void Free(void *p);
+
 }
 
 void *__cdecl memset(void *dst, int value, unsigned int count);
 
 void *__cdecl memcpy(void *dst, const void *src, unsigned int count);
+
+#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "Console/ConsoleString.h"
+#include "ECBase/ECString.h" // verified class header (tools/adopt.py)
+#include "Math/Vector4f.h"
+#include "Math/VectorUA4f.h"
+#include <string>
+
+// From src/App/0x008449A0_Console_ConsoleString_SetText.cpp
+
+#include "Graphics/MemoryFootprintTally.h"
 
 // From src/Rendering/0x00870020_D3DDriver_D3DVertexStreamDriver_Lock.cpp
 // FUNCTION: 0x00870020
@@ -41,6 +56,37 @@ void D3DDriver::D3DVertexStreamDriver::Unlock()
         locked = false;
         IDirect3DVertexBuffer9 *vb = vertexBuffer;
         vb->Unlock();
+    }
+}
+
+// From src/Rendering/0x008700C0_D3DDriver_D3DIndexStreamDriver_Lock.cpp
+// FUNCTION: 0x008700C0
+void *D3DDriver::D3DIndexStreamDriver::Lock(unsigned int offset, unsigned int size, unsigned int flags)
+{
+    locked = true;
+    t.flag = true;
+    IDirect3DIndexBuffer9 *buffer = indexBuffer;
+    unsigned int a = (flags & 1) * 2;
+    a = (a | (flags & 0xc)) * 16;
+    a = (a | (flags & 0x10)) * 4;
+    a = (a | (flags & 0x20)) * 8;
+    unsigned int mapped = (a | (flags & 2)) * 8;
+    void *const *vtbl = *(void *const *const *)buffer;
+    ((int(__stdcall *)(IDirect3DIndexBuffer9 *, unsigned int, unsigned int, unsigned int *, unsigned int))vtbl[11])(
+        buffer, offset, size, &flags, mapped);
+    return (void *)flags;
+}
+
+// From src/Rendering/0x00870130_D3DDriver_D3DIndexStreamDriver_Unlock.cpp
+// FUNCTION: 0x00870130
+void D3DDriver::D3DIndexStreamDriver::Unlock()
+{
+    if (locked)
+    {
+        locked = false;
+        IDirect3DIndexBuffer9 *buffer = indexBuffer;
+        void *const *vtbl = *(void *const *const *)buffer;
+        ((void(__stdcall *)(IDirect3DIndexBuffer9 *))vtbl[12])(buffer);
     }
 }
 
@@ -88,13 +134,32 @@ void D3DDriver::D3DVertexStreamDriver::GetMemoryFootprint(int *objectBytes, int 
 }
 
 // From
+// src/Rendering/0x00870210_D3DDriver_D3DIndexStreamDriver_GetMemoryFootprint.cpp
+// FUNCTION: 0x00870210
+void D3DDriver::D3DIndexStreamDriver::GetMemoryFootprint(int *size, int *extra)
+{
+    *size = 0;
+    *extra = 0;
+    *size += 0x4c;
+    *size = *size + length;
+    *extra += length;
+}
+
+// From
 // src/Rendering/0x00870260_D3DDriver_D3DVertexStreamDriver_D3DVertexStreamDriver.cpp
+// FUNCTION: 0x00870240 Graphics::RenderStream::~RenderStream
 // FUNCTION: 0x00870260
 D3DDriver::D3DVertexStreamDriver::~D3DVertexStreamDriver()
 {
     IDirect3DVertexBuffer9 *buffer = vertexBuffer;
     buffer->Release();
     operator delete(shadowCopy);
+}
+
+// FUNCTION: 0x00870300
+int Console::ConsoleString::GetId()
+{
+    return id;
 }
 
 // From
@@ -131,10 +196,42 @@ D3DDriver::D3DVertexStreamDriver::D3DVertexStreamDriver(IDirect3DVertexBuffer9 *
     unk4 = 9;
 }
 
+// From src/Rendering/0x008707A0_Graphics_MemoryFootprintTally_Add.cpp
+// FUNCTION: 0x008707A0
+void Graphics::MemoryFootprintTally::Add(unsigned int key, int bytes)
+{
+    int idx = 4;
+    if (!(flags & 0x10))
+    {
+        if (flags & 8)
+            idx = 3;
+        else if (flags & 4)
+            idx = 2;
+        else if (flags & 2)
+            idx = 1;
+        else if (flags & 1)
+            idx = 0;
+    }
+    unsigned int k = key;
+    if (!seen.Contains(&k))
+    {
+        counts[idx] += bytes;
+        seen.Insert(&k);
+    }
+}
+
 // From
 // src/Rendering/0x00870810_D3DDriver_D3DVertexStreamDriver_CollectResourceFootprint.cpp
 // FUNCTION: 0x00870810
 void D3DDriver::D3DVertexStreamDriver::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
 {
     tally->Add((unsigned int)vertexBuffer, bufferSize);
+}
+
+// From
+// src/Rendering/0x00870830_D3DDriver_D3DIndexStreamDriver_CollectResourceFootprint.cpp
+// FUNCTION: 0x00870830
+void D3DDriver::D3DIndexStreamDriver::CollectResourceFootprint(Graphics::MemoryFootprintTally *tally)
+{
+    tally->Add((unsigned int)indexBuffer, length);
 }
