@@ -21,12 +21,6 @@ bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b
 namespace Graphics
 {
 
-// FUNCTION: 0x00533060
-void IRenderableNode::GetUserParamName(void *out)
-{
-    static_cast<ECBase::ECString *>(out)->Assign(L"");
-}
-
 } // namespace Graphics
 
 namespace GraphicsStructures

@@ -605,10 +605,8 @@ void Renderer::SOMaterialSort::Execute(void *nodes)
     {
         _invalid_parameter_noinfo();
     }
-    std::_Sort(first, last, ((int)last - (int)first) >> 2,
-               reinterpret_cast< ::Renderer::SOMaterialSort::Less &>(flag));
+    std::_Sort(first, last, ((int)last - (int)first) >> 2, reinterpret_cast< ::Renderer::SOMaterialSort::Less &>(flag));
 }
-
 
 // FUNCTION: 0x0046E640
 int Renderer::SOFBEffectEventTrigger::Get()
@@ -626,12 +624,6 @@ int Renderer::SOSMBlurPartition::Get()
 int Renderer::SOSemanticOverride::Get()
 {
     return 3;
-}
-
-// FUNCTION: 0x00533040
-int Renderer::SOSMResetInvisibles::Get()
-{
-    return 11;
 }
 
 Vector3 Renderer::SODistanceSort::s_eyePosition;

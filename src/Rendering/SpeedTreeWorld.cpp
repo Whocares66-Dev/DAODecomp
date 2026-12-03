@@ -46,24 +46,6 @@ void *SpeedTreeWorld::GetWindByFraction(void *position, float fraction)
 // From src/Rendering/0x0052E5A0_GraphicsStructures_SpeedTreeWorld_Update.cpp
 namespace GraphicsStructures
 {
-// FUNCTION: 0x0052E5A0
-void SpeedTreeWorld::Update()
-{
-    float now = g_debugSpeedTreeWorldTime;
-    volatile float diff = now - unk8;
-    if (diff > 0.001f && windWorld != 0)
-    {
-        float pos[3];
-        float dir[3];
-        CSpeedTreeRT::GetCamera(pos, dir);
-        Math::Vector4f v;
-        v.x = pos[0];
-        v.y = pos[1];
-        v.z = pos[2];
-        windWorld->Advance(now, &v, true, true);
-        unk8 = now;
-    }
-}
 
 } // namespace GraphicsStructures
 
@@ -71,67 +53,12 @@ void SpeedTreeWorld::Update()
 // src/Rendering/0x005324E0_GraphicsStructures_SpeedTreeWorld_UpdateWindProxies.cpp
 namespace GraphicsStructures
 {
-// FUNCTION: 0x005324E0
-void SpeedTreeWorld::UpdateWindProxies()
-{
-    unsigned int count = windProxies.size();
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        windProxies[i]->UpdateWind();
-    }
-}
 
 } // namespace GraphicsStructures
-
-// From src/Rendering/0x005329C0_GraphicsStructures_SpeedTreeWorld_SetWind.cpp
-// FUNCTION: 0x005329C0
-void GraphicsStructures::SpeedTreeWorld::SetWind(void *wind)
-{
-    unk4 = wind;
-    UpdateWindProxies();
-}
-
-// From
-// src/Rendering/0x005331C0_GraphicsStructures_SpeedTreeWorld_DestroyWindProxy.cpp
-// FUNCTION: 0x005331C0
-void GraphicsStructures::SpeedTreeWorld::DestroyWindProxy(WindProxy *proxy)
-{
-    WindProxy *p = proxy;
-    reinterpret_cast<ECBase::ECDynArray<void *> &>(windProxies).RemoveValue(proxy);
-    if (p != 0)
-    {
-        delete p;
-    }
-}
-
-// From
-// src/Rendering/0x005364A0_GraphicsStructures_SpeedTreeWorld_SpeedTreeWorld.cpp
-// FUNCTION: 0x005364A0
-GraphicsStructures::SpeedTreeWorld::SpeedTreeWorld() : unk4(0), unk8(0.0f), windProxies(0)
-{
-}
-
-// From
-// src/Rendering/0x00536500_GraphicsStructures_SpeedTreeWorld_SpeedTreeWorld.cpp
-// FUNCTION: 0x00536500
-GraphicsStructures::SpeedTreeWorld::~SpeedTreeWorld()
-{
-    windProxies.DeleteAll(true);
-}
 
 // From
 // src/Rendering/0x00536570_GraphicsStructures_SpeedTreeWorld_CreateWindProxy.cpp
 namespace GraphicsStructures
 {
-// FUNCTION: 0x00536570
-void *SpeedTreeWorld::CreateWindProxy(void *position)
-{
-    void *mem = ::operator new(0x30);
-    WindProxy *proxy = mem ? ::new (mem, inPlace) WindProxy(this, position) : 0;
-    position = proxy;
-    proxy->UpdateWind();
-    windProxies.push_back((WindProxy *&)position);
-    return proxy;
-}
 
 } // namespace GraphicsStructures
