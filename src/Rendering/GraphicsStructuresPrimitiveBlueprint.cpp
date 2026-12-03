@@ -25,19 +25,13 @@ template <>
 void std::vector<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::push_back(
     const Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &);
 
-extern int g_declPad0; // HACK(0x00557590): declaration-count pad (dev/hack-matches.tsv)
-extern int g_declPad1; // HACK(0x00557590): declaration-count pad (dev/hack-matches.tsv)
-extern int g_declPad2; // HACK(0x00557590): declaration-count pad (dev/hack-matches.tsv)
-extern int g_declPad3; // HACK(0x00557590): declaration-count pad (dev/hack-matches.tsv)
-extern int g_declPad4; // HACK(0x00557590): declaration-count pad (dev/hack-matches.tsv)
-extern int g_declPad5; // HACK(0x00557590): declaration-count pad (dev/hack-matches.tsv)
-extern int g_declPad6; // HACK(0x00557590): declaration-count pad (dev/hack-matches.tsv)
 extern Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
 extern bool g_primitiveMaterialNoD, g_primitiveMaterialW;
 namespace GraphicsStructures
 {
 const wchar_t *__cdecl GetPrimitiveMaterial(bool, bool, bool);
 
+// NONMATCHING: 4 bytes differ; two independent loads swap at +0xff (mov edi,[esp+0x18] / mov edi,[esp+0x18] scheduling), the known VC8 declaration-count tie
 // FUNCTION: 0x00557590
 Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprint(int type, Vector3 *positions,
                                                                                   float *values, int count,

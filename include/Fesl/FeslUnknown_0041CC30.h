@@ -15,7 +15,7 @@ class FeslUnknown_0041CC30
   public:
     // Inline everywhere but the units that define FESL_OUT_OF_LINE_0041CC30 (0x0041E4A0 is called, not expanded,
     // by FeslUnknown_00442710's destructor).
-#ifdef FESL_OUT_OF_LINE_0041CC30
+#ifdef FESL_OUT_OF_LINE_0041CC30 // HACK(0x0041CC30): per-unit out-of-line shape (dev/hack-matches.tsv)
     virtual ~FeslUnknown_0041CC30();
 #else
     virtual ~FeslUnknown_0041CC30() {}
