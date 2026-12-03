@@ -232,3 +232,21 @@ int Graphics::Material::GetSerial()
 {
     return serial;
 }
+
+// folded in the exe with Stub::GetByte_0x38 (0x004F6A70)
+bool Graphics::Material::IsValid()
+{
+    return isValid;
+}
+
+// folded in the exe with Stub::GetAddress_0x1C (0x004FE8F0)
+ECBase::ECString * Graphics::Material::GetName()
+{
+    return &name;
+}
+
+// folded in the exe with Stub::GetDword_0x18 (0x0096BDF0)
+Graphics::MaterialSemantic * Graphics::Material::GetDefaultSemantic()
+{
+    return defaultSemantic;
+}

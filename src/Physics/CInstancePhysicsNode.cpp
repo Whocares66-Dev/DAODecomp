@@ -42,3 +42,9 @@ Physics::PhysicsActor *CInstancePhysicsNode::GetPhysicsActor()
 {
     return unk4;
 }
+
+// folded in the exe with Stub::GetDword_0x50 (0x00875220)
+void * CInstancePhysicsNode::GetOwnerSimulatable()
+{
+    return unk50;
+}

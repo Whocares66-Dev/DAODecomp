@@ -161,3 +161,9 @@ Graphics::MaterialVertexShader::MaterialVertexShader(const ECBase::ECString *n) 
 {
     deviceShader = 0;
 }
+
+// folded in the exe with Stub::GetDword_0x34 (0x00A53690)
+Graphics::VertexParams * Graphics::MaterialVertexShader::GetDeviceShader()
+{
+    return deviceShader;
+}
