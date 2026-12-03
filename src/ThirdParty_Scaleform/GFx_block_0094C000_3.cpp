@@ -1,12 +1,7 @@
+
 #include "GRenderer.h" // verified class header (tools/adopt.py)
 #include "gfx/GMatrix2D.h"
 
-class GFxShapeNoStyles
-{
-  public:
-    void vfunction5(int a, float b, int c, int d);
-    void FUN_0094A640(int, float, int, int, float);
-};
 extern float DAT_00AE752C;
 // Forwards the four arguments with a fixed scale value.
 
@@ -230,13 +225,6 @@ struct Owner94DB90
 };
 
 // Advances a 100-entry cursor and returns the selected 20-byte entry.
-
-// From src/ThirdParty_Scaleform/0x0094C3F0_FUN_0094C3F0.cpp
-// FUNCTION: 0x0094C3F0
-void GFxShapeNoStyles::vfunction5(int a, float b, int c, int d)
-{
-    FUN_0094A640(a, b, c, d, DAT_00AE752C);
-}
 
 // From src/ThirdParty_Scaleform/0x0094C8F0_FUN_0094C8F0.cpp
 // FUNCTION: 0x0094C8F0

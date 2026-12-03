@@ -1,8 +1,13 @@
+// The original translation unit of the object 0x00000000..0xFFFFFFFF (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxShapeNoStyles.h"
 #include "gfx/GFxVirtualPathIterator.h"
 #include "gfx/GMath2D.h"
 #include <string.h>
+
+extern float DAT_00AE752C;
 
 static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 seedArg = 5381)
 {
@@ -15,6 +20,9 @@ static UInt32 GFx_ComputeBernsteinHash(const void *bufArg, UInt sizeArg, UInt32 
     }
     return hashVar;
 }
+
+// FUNCTION: 0x009444F0 GMath2D::CalcPointOnQuadCurve
+// FUNCTION: 0x00947120 GFxPathData::PathsIterator::Skip
 
 // FUNCTION: 0x00945AD0
 void GFxShapeNoStyles::vf18(UInt *shapes, UInt *paths) const
@@ -174,6 +182,12 @@ void GFxShapeNoStyles::ComputeBound(GRectF *out) const
     FUN_009482B0(out);
 }
 
+// FUNCTION: 0x00948CA0
+GFxShapeBase::PathsIterator *GFxShapeNoStyles::GetPathsIterator() const
+{
+    return new GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData>(this);
+}
+
 // Returns the address of the shape's PathsInfo block (+0x3C).
 
 // FUNCTION: 0x0094C380
@@ -187,10 +201,18 @@ const UByte *GFxShapeNoStyles::vf16() const
     return reinterpret_cast<const UByte *>(&Paths);
 }
 
-// FUNCTION: 0x00948CA0
-GFxShapeBase::PathsIterator *GFxShapeNoStyles::GetPathsIterator() const
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+// From src/ThirdParty_Scaleform/0x0094C3F0_FUN_0094C3F0.cpp
+// FUNCTION: 0x0094C3F0
+void GFxShapeNoStyles::vf04(GFxMeshSet *mesh, Float tolerance, GFxDisplayContext &ctx, GFxScale9GridInfo *s9g) const
 {
-    return new GFxVirtualPathIterator<GFxShapeNoStyles, GFxPathData>(this);
+    FUN_0094A640(mesh, tolerance, ctx, s9g, DAT_00AE752C);
 }
-// FUNCTION: 0x009444F0 GMath2D::CalcPointOnQuadCurve
-// FUNCTION: 0x00947120 GFxPathData::PathsIterator::Skip
+
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+// From src/ThirdParty_Scaleform/0x0094C420_FUN_0094C420.cpp
+// FUNCTION: 0x0094C420
+void GFxShapeNoStyles::MakeCompoundShape(GCompoundShape *cs, Float tolerance) const
+{
+    FUN_0094A7D0(cs, tolerance);
+}

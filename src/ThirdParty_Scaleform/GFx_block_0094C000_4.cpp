@@ -1,14 +1,8 @@
+
 #include <stddef.h>
 #include <string.h>
 #include "Command.h" // verified class header (tools/adopt.py)
 #include <intrin.h>
-
-class GFxShapeNoStyles
-{
-  public:
-    void vfunction7(int param_1, float param_2);
-    void FUN_0094A7D0(int param_1, float param_2);
-};
 
 class GFxShapeBase
 {
@@ -284,13 +278,6 @@ struct Result
 };
 Result *FUN_0094DB90();
 // Initializes the returned Scaleform record fields.
-
-// From src/ThirdParty_Scaleform/0x0094C420_FUN_0094C420.cpp
-// FUNCTION: 0x0094C420
-void GFxShapeNoStyles::vfunction7(int param_1, float param_2)
-{
-    FUN_0094A7D0(param_1, param_2);
-}
 
 // From src/ThirdParty_Scaleform/0x0094D8A0_FUN_0094D8A0.cpp
 // FUNCTION: 0x0094D8A0
