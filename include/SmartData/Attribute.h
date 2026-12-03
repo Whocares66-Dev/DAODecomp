@@ -97,6 +97,13 @@ class Attribute : public IAttribute, public L<T>, public S<T>, public N
     // slot 21: scalars by value; returns this (Attribute<int> 0x004A97D0, <short>
     // 0x004985C0: mov eax, esi; ret 4)
 };
+// The element test of the array attributes' operator== (out of line, 0x0062BA50 for <AbilityInstance*>; the
+// std::_Mismatch it serves is 0x0062BB00): the two values' words compared.
+template <class T, template <class> class L, template <class> class S, class N>
+__declspec(noinline) bool operator==(const Attribute<T, L, S, N> &a, const Attribute<T, L, S, N> &b)
+{
+    return const_cast<Attribute<T, L, S, N> &>(a).Get() == const_cast<Attribute<T, L, S, N> &>(b).Get();
+}
 // Arrays: the constructors can throw (the array's copy allocates), so callers
 // keep the unwinding state around the call; scalar and pointer values (the
 // primary template) construct without it.

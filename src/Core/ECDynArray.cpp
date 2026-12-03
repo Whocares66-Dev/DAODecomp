@@ -145,7 +145,6 @@ unsigned int DAT_00c33ae4;
 template <> void std::vector<unsigned int>::push_back(const unsigned int &value);
 template <> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
 template <> bool std::operator==(const std::vector<Attribute<ECString> > &, const std::vector<Attribute<ECString> > &);
-template <> bool std::operator==(const std::vector<Attribute<int> > &, const std::vector<Attribute<int> > &);
 template <> bool std::operator==(const std::vector<Attribute<bool> > &, const std::vector<Attribute<bool> > &);
 template <> bool std::operator==(const std::vector<Attribute<short> > &, const std::vector<Attribute<short> > &);
 template <> bool std::operator==(const std::vector<Attribute<float> > &, const std::vector<Attribute<float> > &);
