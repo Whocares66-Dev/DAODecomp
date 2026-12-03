@@ -135,34 +135,3 @@ void FUN_0042E130()
             DAT_00C1DA08 = 0;
     }
 }
-
-// The const overloads have the same code; the linker folded each with its non-const twin (slots 3, 5, ... 13).
-const void *Fesl::TitleParametersImpl::GetServerInfo() const
-{
-    return &serverInfo;
-}
-
-const void *Fesl::TitleParametersImpl::GetFrameworkParameters() const
-{
-    return &frameworkParameters;
-}
-
-const void *Fesl::TitleParametersImpl::GetAchievementManagerParameters() const
-{
-    return &achievementManagerParameters;
-}
-
-const void *Fesl::TitleParametersImpl::GetAssociationManagerParameters() const
-{
-    return &associationManagerParameters;
-}
-
-const void *Fesl::TitleParametersImpl::GetClubManagerParameters() const
-{
-    return &clubManagerParameters;
-}
-
-const void *Fesl::TitleParametersImpl::GetGameManagerParameters() const
-{
-    return &gameManagerParameters;
-}
