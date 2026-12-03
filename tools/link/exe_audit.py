@@ -396,6 +396,78 @@ def audit_initializers(plan, ctx):
         ['%s %s %s: %s' % (r.get('init'), r.get('object'), r.get('kind'), r.get('detail', '')) for r in errors][:200])
 
 
+VFT_BASELINE = L.ROOT / 'dev' / 'custom-exe-vftables-baseline.json'
+
+
+def _shape(read, a):
+    """The instruction shape of the function at a: mnemonics (register-only operands kept) up to its first ret or jmp."""
+    import capstone
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    out = []
+    for i in md.disasm(read(a, 160), a):
+        keep = i.mnemonic == 'ret' or ('ptr' not in i.op_str and '0x' not in i.op_str and i.mnemonic in ('xor', 'mov'))
+        out.append((i.mnemonic + ' ' + i.op_str).strip() if keep else i.mnemonic)
+        if i.mnemonic in ('ret', 'jmp') or len(out) >= 24:
+            break
+    return tuple(out)
+
+
+def audit_vftables(im, exe, plan, amap):
+    """Every exe vftable our image holds, slot by slot: the slot must reach the exe slot's function (through the address
+    map) or code of the same shape. The code comparison masks call targets and a vftable's slots compare only as
+    'some function', so a slot bound to another body (an empty void where the exe returns a bool, ret where the exe
+    pops arguments, another class's destructor) passes everything else and fails at run time. Rows are errors; their
+    count may not exceed dev/custom-exe-vftables-baseline.json (which only goes down)."""
+    import bisect
+    import daodb
+    t = daodb.table()
+    fwd = sorted(amap)
+    flo = [r[0] for r in fwd]
+    inv = sorted((r[2], r[2] + r[1] - r[0], r[0]) for r in amap)
+    ilo = [r[0] for r in inv]
+
+    def ours(a):
+        k = bisect.bisect_right(flo, a) - 1
+        return fwd[k][2] + a - fwd[k][0] if k >= 0 and fwd[k][0] <= a < fwd[k][1] else None
+
+    def back(v):
+        k = bisect.bisect_right(ilo, v) - 1
+        return inv[k][2] + v - inv[k][0] if k >= 0 and inv[k][0] <= v < inv[k][1] else None
+
+    text = exe.sections['.text']
+    vts = sorted(a for a, r in t.items() if r.get('kind') == 'data' and (r.get('name') or '').endswith('vftable'))
+    starts, rows, checked, kinds = set(vts), [], 0, Counter()
+    for a in vts:
+        o = ours(a)
+        if o is None:
+            continue
+        for k in range(1000):
+            x = a + 4 * k
+            if (k and x in starts) or x not in exe.relocs:
+                break
+            g = struct.unpack('<I', exe.read(x, 4))[0]
+            if not text['lo'] <= g < text['hi']:
+                break
+            w = im.dword(o + 4 * k)
+            checked += 1
+            if back(w) == g:
+                continue
+            sg, so = _shape(exe.read, g), _shape(im.img.read, w)
+            if sg == so:
+                continue
+            kind = 'destructor' if 'destructor' in (t.get(g, {}).get('name') or '') else \
+                'stub' if len(sg) <= 3 or len(so) <= 3 else 'body'
+            kinds[kind] += 1
+            b = back(w)
+            rows.append('%s 0x%08X[%d]: exe 0x%08X %s %s; ours %s %s (%s)' % (
+                kind, a, k, g, t.get(g, {}).get('name') or '', '/'.join(sg[:3]),
+                '0x%08X' % b if b else 'image 0x%08X' % w, '/'.join(so[:3]), t[a]['name']))
+    base = json.loads(VFT_BASELINE.read_text(encoding='utf-8'))['errors'] if VFT_BASELINE.exists() else None
+    ok = base is None or len(rows) <= base
+    return _ok(ok, '%d vftable slots checked; %d bound to code of another shape %s (baseline %s)' % (
+        checked, len(rows), dict(kinds.most_common()), base), rows[:400])
+
+
 def address_map(img, mapfile, exe, plan):
     """[(exe lo, exe hi, image lo, what)] for every exe range the image holds: source pieces (our symbol there) and the
     live exe-filled pieces, sorted (tools/link/snapshot_diff.py translates the exe's addresses to ours with it)."""
@@ -416,6 +488,7 @@ def address_map(img, mapfile, exe, plan):
 def audit(img, mapfile, exe, plan, log, gap_path, objects, flags, F, ctx=None):
     im = Image(img, mapfile)
     extra = dict(initializers=audit_initializers(plan, ctx)) if ctx is not None else {}
+    extra['vftables'] = audit_vftables(im, exe, plan, address_map(img, mapfile, exe, plan))
     return dict(extra, link=audit_link(log, gap_path, objects, flags, F), imports=audit_imports(im, exe),
                 exports=audit_exports(im, exe, plan), exe_filled=audit_exe_filled(im, exe, plan),
                 references=audit_references(im, exe, plan),
