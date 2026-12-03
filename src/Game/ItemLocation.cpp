@@ -27,7 +27,7 @@ extern CClientExoApp *g_clientExoApp;
 template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
 template __declspec(noinline) void std::vector<void *>::push_back(void *const &value);
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
 }

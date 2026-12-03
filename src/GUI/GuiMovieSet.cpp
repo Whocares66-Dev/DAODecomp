@@ -1,21 +1,21 @@
 #include "GuiMovie.h"
 #include "GuiMovieSet.h"
 #include "DefaultSet.h"
+#include "Eclipse/GuiMovieSet.h"
+#include "GFxMovieView.h"
+#include "GUI/MovieViewEquals.h"
 #include <algorithm>
 #include <map>
 #include <string>
 
-namespace std
-{
-template <> GuiMovieIter __cdecl find_if(GuiMovieIter first, GuiMovieIter last, SameViewPred pred);
-}
-
-// 0x00528890: std::find_if<GuiMovieSet::iterator, MoviePred> taking predicate
-// by value (address library misnames it std::find<?,?>, whose standard
-// signature takes const _Ty&).
-void *__cdecl FUN_00528890(void *out, Iter first, Iter last, ViewRef val);
-
 void __cdecl _invalid_parameter_noinfo();
+
+// Out of line in the exe: the result pairs' constructor (0x005389F0). The
+// searches are std::find_if out of line by themselves (0x00511810 over the GUI's
+// movies, 0x00528890 over the renderer's movie entries; their loops std::_Find_if
+// 0x00511640 and 0x005283E0).
+template __declspec(noinline) std::pair<GuiMovieSet::iterator, bool>::pair();
+template __declspec(noinline) std::pair<Eclipse::GuiMovieSet::Set::const_iterator, bool>::pair();
 
 typedef std::multimap<std::wstring, void *>::_Mybase DAO_WStringMultimapTree;
 
@@ -32,17 +32,6 @@ struct GuiMovieTreeAccess : GuiMovieSet::Set::_Mybase
 
 template __declspec(noinline) void GuiMovieSet::Set::_Mybase::_Erase(GuiMovieTreeAccess::NodePointer);
 
-static __forceinline void CheckSame(void *c, void *self)
-{
-    if (c == 0 || c != self)
-        _invalid_parameter_noinfo();
-}
-
-// the folded zero-initialising constructor 0x005389F0 (pair<iterator, bool> default constructor)
-PairIB::PairIB() : first(0), second(0), flag(false)
-{
-}
-
 // From src/GUI/0x00510900_GuiMovieSet_LayerLess.cpp
 // FUNCTION: 0x00510900
 bool LayerLess::operator()(GuiMovie *a, GuiMovie *b) const
@@ -50,14 +39,8 @@ bool LayerLess::operator()(GuiMovie *a, GuiMovie *b) const
     return a->layer < b->layer;
 }
 
-// From src/GUI/0x00511810_GuiMovieSet_FindByView.cpp
-// FUNCTION: 0x00511810
-GuiMovieIter *__cdecl GuiMovieSet::FindByView(GuiMovieIter *__restrict out, GuiMovieIter first, GuiMovieIter last,
-                                              SameViewPred pred)
-{
-    *out = std::find_if(first, last, pred);
-    return out;
-}
+// FUNCTION: 0x00511810 std::find_if<std::_Tree::iterator,GUI::MovieViewEquals>
+// FUNCTION: 0x00511640 std::_Find_if<std::_Tree::iterator,GUI::MovieViewEquals>
 
 // From src/GUI/0x00512000_GuiMovieSet_DeleteAll.cpp
 // FUNCTION: 0x00512000
@@ -73,19 +56,13 @@ void GuiMovieSet::DeleteAll()
 
 // From src/GUI/0x00512100_GuiMovieSet_Find.cpp
 // FUNCTION: 0x00512100
-PairIB GuiMovieSet::Find(ViewRef view)
+std::pair<GuiMovieSet::iterator, bool> GuiMovieSet::Find(GPtr<GFxMovieView> view)
 {
-    void *buf[2];
-    PairIB r;
-    Iter *pr = (Iter *)FindByView(buf, Iter(this, *(void **)reinterpret_cast<void **>(this)[1]),
-                                  Iter(this, reinterpret_cast<void **>(this)[1]), view);
-    r.first = pr->cont;
-    r.second = pr->node;
-    Iter e(this, reinterpret_cast<void **>(this)[1]);
-    CheckSame(r.first, this);
-    if (r.second != e.node)
-        r.flag = true;
-    return r;
+    std::pair<iterator, bool> found;
+    found.first = std::find_if(movies.begin(), movies.end(), GUI::MovieViewEquals(view));
+    if (found.first != movies.end())
+        found.second = true;
+    return found;
 }
 
 // From src/GUI/0x005145C0_GuiMovieSet_Insert.cpp
@@ -123,21 +100,21 @@ void *GuiMovieSet::Advance(void *iterator)
     return unkC;
 }
 
-// From src/GUI/0x00528A30_GuiMovieSet_Find.cpp
-// FUNCTION: 0x00528A30
-PairIB GuiMovieSet::Find(MovieRef movie)
+inline Eclipse::GuiMovieSet::SameMovie::SameMovie(const GPtr<GFxMovieView> &movie) : movie(movie)
 {
-    void *buf[2];
-    PairIB r;
-    Iter *pr = (Iter *)FUN_00528890(buf, Iter(this, *(void **)reinterpret_cast<void **>(this)[1]),
-                                    Iter(this, reinterpret_cast<void **>(this)[1]), movie);
-    r.first = pr->cont;
-    r.second = pr->node;
-    Iter e(this, reinterpret_cast<void **>(this)[1]);
-    CheckSame(r.first, this);
-    if (r.second != e.node)
-        r.flag = true;
-    return r;
+}
+
+// From src/GUI/0x00528A30_GuiMovieSet_Find.cpp
+// FUNCTION: 0x00528890 std::find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
+// FUNCTION: 0x005283E0 std::_Find_if<std::_Tree::iterator,Eclipse::GuiMovieSet::SameMovie>
+// FUNCTION: 0x00528A30
+Eclipse::GuiMovieSet::Iterator Eclipse::GuiMovieSet::Find(GPtr<GFxMovieView> movie)
+{
+    Iterator found;
+    found.first = std::find_if(set.begin(), set.end(), SameMovie(movie));
+    if (found.first != set.end())
+        found.second = true;
+    return found;
 }
 
 // From src/GUI/0x0052A7B0_GuiMovieSet_GuiMovieSet.cpp

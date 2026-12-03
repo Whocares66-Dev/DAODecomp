@@ -190,6 +190,12 @@ GraphicsStructures::ByteBuffer::ByteBuffer(size_t size)
     }
 }
 
+// FUNCTION: 0x0055B450
+unsigned char GraphicsStructures::ObjectNodeMesh::slot08()
+{
+    return byte1C8;
+}
+
 // FUNCTION: 0x0055B460
 unsigned char GraphicsStructures::ObjectNodeMesh::GetByte1C9()
 {

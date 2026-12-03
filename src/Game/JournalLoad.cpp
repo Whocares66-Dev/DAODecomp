@@ -9,7 +9,7 @@
 unsigned short g_plotGroupLastId = 65535;
 extern CClientExoApp *g_clientExoApp;
 
-template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsigned short>::Get() throw()
+template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsigned short>::Get() const throw()
 {
     return this->value;
 }

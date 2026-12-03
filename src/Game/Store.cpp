@@ -66,15 +66,15 @@ __declspec(noinline) ItemRepository **SmartData::Attribute<ItemRepository *,
     return &this->value;
 }
 
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() throw()
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
 }
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
+template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
 {
     return this->value;
 }
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() throw()
+template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
 {
     return this->value;
 }
@@ -439,6 +439,14 @@ Store::~Store()
 Messages::ClassInfo *Store::GetClassInfo()
 {
     return StaticClassInfo();
+}
+
+// ItemPossessor's slot 5 (this is the ItemPossessor at +0x440); CCCreature's
+// and CCPlaceable's are the same body.
+// FUNCTION: 0x007EBCF0
+unsigned int Store::GetOwnerId()
+{
+    return CGameObject_data.Get();
 }
 
 // FUNCTION: 0x007EBD00
@@ -1002,11 +1010,4 @@ void Store::vf1C0()
 
 void Store::vf1C4()
 {
-}
-
-int Store::unk14()
-{
-    return ((SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                  SmartData::ObserverNotification> *)((char *)this + 4))
-        ->Get();
 }

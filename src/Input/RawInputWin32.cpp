@@ -283,6 +283,9 @@ template <> __declspec(noinline) void ECBase::ECDynArray<ECInput::Event>::Reserv
     }
 }
 
+// FUNCTION: 0x0087EBD0 std::vector<ECInput::Event>::push_back
+template __declspec(noinline) void std::vector<ECInput::Event>::push_back(const ECInput::Event &);
+
 // FUNCTION: 0x0087EC60
 void ECInput::RawInputWin32::AddTypedCharacter(unsigned short character)
 {

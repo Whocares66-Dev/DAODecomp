@@ -36,11 +36,3 @@ SetForwardingIdMessage::SetForwardingIdMessage(const SetForwardingIdMessage &oth
     : Messages::Message(other), name(other.name)
 {
 }
-
-// FUNCTION: 0x0061A920
-void ErrorResultMessage::Read(void *stream)
-{
-    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
-    input->ReadInt32(&field_0x4);
-    input->ReadString(&text);
-}

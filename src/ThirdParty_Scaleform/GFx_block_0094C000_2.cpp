@@ -28,17 +28,6 @@ class GFxShapeWithStyles
     void vfunction5(int param1, float param2, int param3, int param4);
 };
 
-struct GFxResourceData
-{
-    void FUN_0094A7D0(int value, float amount);
-};
-struct GFxShapeCharacterDef
-{
-    int pad0[4];
-    GFxResourceData resource;
-    void vfunction13(int value, float amount);
-};
-
 // Destroys the entries and frees their array and its storage.
 
 struct Unknown94D2A0
@@ -122,13 +111,6 @@ void GFxConstShapeWithStyles::vfunction5(int param1, float param2, int param3, i
 void GFxShapeWithStyles::vfunction5(int param1, float param2, int param3, int param4)
 {
     FUN_0094A640(param1, param2, param3, param4, field_0x74);
-}
-
-// From src/ThirdParty_Scaleform/0x0094C4A0_FUN_0094C4A0.cpp
-// FUNCTION: 0x0094C4A0
-void GFxShapeCharacterDef::vfunction13(int value, float amount)
-{
-    resource.FUN_0094A7D0(value, amount);
 }
 
 // From src/ThirdParty_Scaleform/0x0094D0E0_FUN_0094D0E0.cpp

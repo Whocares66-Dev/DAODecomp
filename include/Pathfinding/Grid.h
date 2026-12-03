@@ -50,7 +50,7 @@ class Grid
 
     bool TraceGround(float *position, CCArea *area, int flags); // 0x00A49890
 
-    static float s_defaultCellSize; // 0x00B59310
+    static const float s_defaultCellSize; // 0x00B59310
     static float s_infinityClear;   // 0x00C4C0C0, +infinity copied by the startup
                                     // initialiser 0x00AD48A0
 

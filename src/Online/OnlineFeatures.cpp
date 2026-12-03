@@ -40,7 +40,8 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "Fesl/TxnPacket.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslDate.h"
-#include "Fesl/FeslUnknown_00431350.h"
+#include "Fesl/AccountInfo.h"
+#include "Fesl/NameRequest.h"
 #include "Fesl/TelemetryManagerImpl.h"
 #include "ServiceHubImpl.h"
 #include "ECFileAccess/FileAccess.h"
@@ -80,6 +81,8 @@ extern const int DAT_00AF0454;
 
 ServiceHubImpl *FUN_0041E250();
 #include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/NameRequest.h"
+#include "Fesl/TextList.h"
 void FUN_00427E20();
 void FUN_0042EBD0();
 
@@ -258,27 +261,6 @@ struct FeslRecordLocal
     FeslRecordLocal();
     __int64 value;
     int flag;
-};
-
-class FeslTextInit
-{
-  public:
-    char buf[0x40];
-    FeslTextInit(char *s);
-};
-
-class FeslPersonaOut
-{
-  public:
-    int pad0[3];
-    ~FeslPersonaOut();
-};
-
-class FeslPersonaSource
-{
-  public:
-    virtual void vf00();
-    virtual char *vf04(int a, int b, int c, int d);
 };
 
 class FeslTosResponse
@@ -611,11 +593,8 @@ void OnlineFeatures::OnAccountCreated(int a)
 // FUNCTION: 0x004749F0
 void OnlineFeatures::OnPersonaNameSuggested(void *a, void *b)
 {
-    FeslPersonaSource *src = (FeslPersonaSource *)a;
-    FeslTextInit text(src->vf04(0, 1, 0, 0));
-    FeslPersonaOut out;
-    FeslConnectTarget *mgr = (FeslConnectTarget *)FUN_0041E260();
-    mgr->vf54(&out);
+    Fesl::NameRequest request(static_cast<Fesl::TextListInterface *>(a)->GetAt(0), true, 0, 0);
+    FUN_0041E260()->vf21(&request);
 }
 
 // FUNCTION: 0x00474A90
@@ -1334,9 +1313,8 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
         if (((Fesl::TxnPacket *)response)->GetStatus() == FeslSuccess)
         {
             FeslTosResponse *volatile local_28;
-            unsigned char cVar2 =
-                ((FeslTosResponse *)response)
-                    ->GetString("version", local_24, (local_28 = (FeslTosResponse *)response, 0x20));
+            unsigned char cVar2 = ((FeslTosResponse *)response)
+                                      ->GetString("version", local_24, (local_28 = (FeslTosResponse *)response, 0x20));
             if (cVar2 == 0)
             {
                 local_24[0] = 0;
@@ -3883,7 +3861,7 @@ static __forceinline void AddProfileTemplateField(Template &t, unsigned int id, 
 namespace
 {
 
-typedef void(__thiscall *CreateAccountCallback)(void *, Fesl::FeslUnknown_00431350 *, bool);
+typedef void(__thiscall *CreateAccountCallback)(void *, Fesl::AccountInfo *, bool);
 
 class FeslLogoutTarget
 {
@@ -3924,6 +3902,246 @@ ECBase::ECString OnlineFeatures::GetResultText(int key)
     if (s != (const wchar_t *)0)
         return textTable.entries[(unsigned int)key];
     return textTable.entries[0];
+}
+
+// The obfuscated built-in passwords of the DLC archives, one per content id (100..150). Their bytes are not in the
+// repository: tools/extract_keys.py defines every `// KEYDATA` array from the user's own exe at build time
+// (build/generated/keys.cpp).
+extern const char DAT_00AEB320[9]; // KEYDATA
+extern const char DAT_00AEB314[9]; // KEYDATA
+extern const char DAT_00AEB308[9]; // KEYDATA
+extern const char DAT_00AEB2FC[9]; // KEYDATA
+extern const char DAT_00AEB2F0[9]; // KEYDATA
+extern const char DAT_00AEB2E4[9]; // KEYDATA
+extern const char DAT_00AEB2D8[9]; // KEYDATA
+extern const char DAT_00AEB2CC[9]; // KEYDATA
+extern const char DAT_00AEB2C0[9]; // KEYDATA
+extern const char DAT_00AEB2B4[9]; // KEYDATA
+extern const char DAT_00AEB2A8[9]; // KEYDATA
+extern const char DAT_00AEB29C[9]; // KEYDATA
+extern const char DAT_00AEB290[9]; // KEYDATA
+extern const char DAT_00AEB284[9]; // KEYDATA
+extern const char DAT_00AEB278[9]; // KEYDATA
+extern const char DAT_00AEB26C[9]; // KEYDATA
+extern const char DAT_00AEB260[9]; // KEYDATA
+extern const char DAT_00AEB254[9]; // KEYDATA
+extern const char DAT_00AEB248[9]; // KEYDATA
+extern const char DAT_00AEB23C[9]; // KEYDATA
+extern const char DAT_00AEB230[9]; // KEYDATA
+extern const char DAT_00AEB224[9]; // KEYDATA
+extern const char DAT_00AEB218[9]; // KEYDATA
+extern const char DAT_00AEB20C[9]; // KEYDATA
+extern const char DAT_00AEB200[9]; // KEYDATA
+extern const char DAT_00AEB1F4[9]; // KEYDATA
+extern const char DAT_00AEB1E8[9]; // KEYDATA
+extern const char DAT_00AEB1DC[9]; // KEYDATA
+extern const char DAT_00AEB1D0[9]; // KEYDATA
+extern const char DAT_00AEB1C4[9]; // KEYDATA
+extern const char DAT_00AEB1B8[9]; // KEYDATA
+extern const char DAT_00AEB1AC[9]; // KEYDATA
+extern const char DAT_00AEB1A0[9]; // KEYDATA
+extern const char DAT_00AEB194[9]; // KEYDATA
+extern const char DAT_00AEB188[9]; // KEYDATA
+extern const char DAT_00AEB17C[9]; // KEYDATA
+extern const char DAT_00AEB170[9]; // KEYDATA
+extern const char DAT_00AEB164[9]; // KEYDATA
+extern const char DAT_00AEB158[9]; // KEYDATA
+extern const char DAT_00AEB14C[9]; // KEYDATA
+extern const char DAT_00AEB140[9]; // KEYDATA
+extern const char DAT_00AEB134[9]; // KEYDATA
+extern const char DAT_00AEB128[9]; // KEYDATA
+extern const char DAT_00AEB11C[9]; // KEYDATA
+extern const char DAT_00AEB110[9]; // KEYDATA
+extern const char DAT_00AEB104[9]; // KEYDATA
+extern const char DAT_00AEB0F8[9]; // KEYDATA
+extern const char DAT_00AEB0EC[9]; // KEYDATA
+extern const char DAT_00AEB0E0[9]; // KEYDATA
+
+// the character at i, clamped to the terminator past the end (the string's checked element access)
+static __forceinline wchar_t &PasswordCharAt(ECBase::ECString &s, unsigned int i)
+{
+    if (i <= s.size())
+        return s[i];
+    return s[s.size()];
+}
+
+// FUNCTION: 0x00487840
+bool OnlineFeatures::UnlockErfSource(ECResMan::ErfSource *erfSource)
+{
+    ECResMan::ErfSource *source = erfSource;
+    bool result = false;
+    ECBase::ECString password;
+    int id = erfSource->id;
+    switch (id)
+    {
+    case 100:
+        password = DAT_00AEB320;
+        break;
+    case 101:
+        password = DAT_00AEB314;
+        break;
+    case 102:
+        password = DAT_00AEB308;
+        break;
+    case 103:
+        password = DAT_00AEB2FC;
+        break;
+    case 104:
+        password = DAT_00AEB2F0;
+        break;
+    case 105:
+        password = DAT_00AEB2E4;
+        break;
+    case 106:
+        password = DAT_00AEB2D8;
+        break;
+    case 107:
+        password = DAT_00AEB2CC;
+        break;
+    case 108:
+        password = DAT_00AEB2C0;
+        break;
+    case 109:
+        password = DAT_00AEB2B4;
+        break;
+    case 110:
+        password = DAT_00AEB2A8;
+        break;
+    case 111:
+        password = DAT_00AEB29C;
+        break;
+    case 112:
+        password = DAT_00AEB290;
+        break;
+    case 113:
+        password = DAT_00AEB284;
+        break;
+    case 114:
+        password = DAT_00AEB278;
+        break;
+    case 115:
+        password = DAT_00AEB26C;
+        break;
+    case 116:
+        password = DAT_00AEB260;
+        break;
+    case 117:
+        password = DAT_00AEB254;
+        break;
+    case 118:
+        password = DAT_00AEB248;
+        break;
+    case 119:
+        password = DAT_00AEB23C;
+        break;
+    case 120:
+        password = DAT_00AEB230;
+        break;
+    case 121:
+        password = DAT_00AEB224;
+        break;
+    case 122:
+        password = DAT_00AEB218;
+        break;
+    case 123:
+        password = DAT_00AEB20C;
+        break;
+    case 124:
+        password = DAT_00AEB200;
+        break;
+    case 125:
+        password = DAT_00AEB1F4;
+        break;
+    case 126:
+        password = DAT_00AEB1E8;
+        break;
+    case 127:
+        password = DAT_00AEB1DC;
+        break;
+    case 128:
+        password = DAT_00AEB1D0;
+        break;
+    case 129:
+        password = DAT_00AEB1C4;
+        break;
+    case 130:
+        password = DAT_00AEB1B8;
+        break;
+    case 131:
+        password = DAT_00AEB1AC;
+        break;
+    case 132:
+        password = DAT_00AEB1A0;
+        break;
+    case 133:
+        password = DAT_00AEB194;
+        break;
+    case 134:
+        password = DAT_00AEB188;
+        break;
+    case 135:
+        password = DAT_00AEB17C;
+        break;
+    case 136:
+        password = DAT_00AEB170;
+        break;
+    case 138:
+        password = DAT_00AEB164;
+        break;
+    case 139:
+        password = DAT_00AEB158;
+        break;
+    case 140:
+        password = DAT_00AEB14C;
+        break;
+    case 142:
+        password = DAT_00AEB140;
+        break;
+    case 143:
+        password = DAT_00AEB134;
+        break;
+    case 144:
+        password = DAT_00AEB128;
+        break;
+    case 145:
+        password = DAT_00AEB11C;
+        break;
+    case 146:
+        password = DAT_00AEB110;
+        break;
+    case 147:
+        password = DAT_00AEB104;
+        break;
+    case 148:
+        password = DAT_00AEB0F8;
+        break;
+    case 149:
+        password = DAT_00AEB0EC;
+        break;
+    case 150:
+        password = DAT_00AEB0E0;
+        break;
+    }
+    if (password.length() == 0)
+    {
+        if (offerMgr != 0 && offerMgr->GetDecodedOfferTextById(id, &password))
+        {
+            result = erfSource->SetKeyFromPassword(&password);
+            offerMgr->SetOfferSeen(id, result);
+        }
+    }
+    else
+    {
+        // the built-in password decodes to digits: two letters per digit
+        for (unsigned int i = 0; i < password.length(); ++i)
+            PasswordCharAt(password, i) = (PasswordCharAt(password, i) - L'A') / 2 + L'0';
+        result = erfSource->SetKeyFromPassword(&password);
+        if (offerMgr != 0)
+            offerMgr->SetOfferSeen(id, result);
+    }
+    if (!result && vec6C90.IndexOf(source) == -1)
+        vec6C90.push_back(source);
+    return result;
 }
 
 // FUNCTION: 0x004885D0
@@ -4199,8 +4417,8 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
     strA = a;
     accountName.Set(strA);
 
-    Fesl::FeslUnknown_00431350 fields(a.ToNarrow().c_str(), b.ToNarrow().c_str(), &date, "", c.ToNarrow().c_str(), "",
-                                      (char)flag1, (char)flag2);
+    Fesl::AccountInfo fields(a.ToNarrow().c_str(), b.ToNarrow().c_str(), &date, "", c.ToNarrow().c_str(), "",
+                             (char)flag1, (char)flag2);
     fields.SetLanguage(d.ToNarrow().c_str());
 
     IGUISystem *gui;
@@ -4256,7 +4474,7 @@ void OnlineFeatures::OnAchievementListReceived(Fesl::FeslUnknown_0043AED0 *list,
                 const Fesl::FeslUnknown_00436F30 *entry = list->At(i);
                 if (entry != 0)
                 {
-                    ECBase::ECString nameW(entry->GetText());
+                    ECBase::ECString nameW(entry->GetName());
                     ECBase::ECString valueW(entry->vf08());
                     if (valueW == L"default" && g_clientExoApp != 0 && g_clientExoApp->guiSystem != 0)
                     {
@@ -4728,13 +4946,13 @@ void OnlineFeatures::OnLoginSuccess(void *name)
 
 #include "Fesl/ServiceRegistrar.h"
 #include "Fesl/TxnPacket.h"
-#include "Fesl/FeslUnknown_00432220.h"
+#include "Fesl/SessionSettings.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/TelemetryManagerImpl.h"
 #include "Fesl/FrameworkParametersImpl.h"
 #include "Fesl/AchievementManager.h"
 #include "Fesl/ConnectionManagerImpl.h"
-#include "Fesl/FeslUnknown_00431180.h"
+#include "Fesl/TxnService.h"
 #include "Fesl/LegacyCommand.h"
 #include "TransactorImpl.h"
 #include "OnlineFeatures.h"
@@ -4779,9 +4997,9 @@ static __forceinline Fesl::FrameworkParametersImpl *Framework(Fesl::TitleParamet
 {
     return static_cast<Fesl::FrameworkParametersImpl *>(title->GetFrameworkParameters());
 }
-static __forceinline Fesl::FeslUnknown_00431180 *SummaryService()
+static __forceinline Fesl::TxnService *SummaryService()
 {
-    return static_cast<Fesl::FeslUnknown_00431180 *>(FUN_0041E250()->GetService10());
+    return static_cast<Fesl::TxnService *>(FUN_0041E250()->GetService10());
 }
 static __forceinline TransactorImpl *SummaryTransactor()
 {
@@ -4900,7 +5118,7 @@ bool OnlineFeatures::Initialize(void *locale)
     Framework(title)->SetOptions(settings);
     if (!p6EE8)
     {
-        Fesl::FeslUnknown_00432220 *config = new Fesl::FeslUnknown_00432220(static_cast<const char *>(locale), 2, 0, 0);
+        Fesl::SessionSettings *config = new Fesl::SessionSettings(static_cast<const char *>(locale), 2, 0, 0);
         p6EE8 = config;
         if (config)
             config->enabled = true;

@@ -174,3 +174,9 @@ int GameModeDead::RegisterClass()
     }
 }
 #pragma warning(pop)
+
+// FUNCTION: 0x00917480
+int GameModeDead::vf78(int)
+{
+    return 1;
+}

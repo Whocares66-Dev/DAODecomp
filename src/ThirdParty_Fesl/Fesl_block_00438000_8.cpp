@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/AchievementManagerListener.h"
 #include "Fesl/TxnPacket.h"
 class FeslChunkFlag
 {
@@ -66,7 +69,6 @@ struct Manager
     virtual void a14();
     virtual Service *get();
 };
-extern Manager *DAT_00C1D9E4;
 class FeslObjectImpl
 {
     char pad[0x80];
@@ -208,18 +210,20 @@ void FeslObjectImpl::FUN_00438C30(Fesl::TxnPacket *owner, int unused)
                 head->prev = node;
             } while (flag.FUN_00426790(&record));
         }
-        Service *service = DAT_00C1D9E4->get();
+        Service *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->get();
         code = service->FUN_00437650(0);
-        Service *notify = DAT_00C1D9E4->get();
-        notify->container.FUN_00437E20(&FeslObject::FUN_00437B90, (int)this, code);
+        Service *notify = reinterpret_cast<Manager *>(DAT_00C1D9E4)->get();
+        notify->container.FUN_00437E20((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf0C), (int)this,
+                                       code);
     }
     else
     {
         unsigned v = owner->GetStatus();
-        Service *service = DAT_00C1D9E4->get();
+        Service *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->get();
         code = service->FUN_00437650(v);
-        Service *notify = DAT_00C1D9E4->get();
-        notify->container.FUN_00437E20(&FeslObject::FUN_00437B90, (int)this, code);
+        Service *notify = reinterpret_cast<Manager *>(DAT_00C1D9E4)->get();
+        notify->container.FUN_00437E20((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf0C), (int)this,
+                                       code);
     }
 }
 
@@ -253,15 +257,4 @@ bool FeslLookup::FUN_00439950(const char *key, char *output, size_t size)
         ((void(__thiscall *)(Physics::Fesl4388MemoryReadStream *, void *, int))FUN_0041CEC0)(&str.alloc, str.first,
                                                                                              str.end - str.first);
     return true;
-}
-
-// From src/ThirdParty_Fesl/0x00439BC0_FUN_00439BC0.cpp
-// Destroys the embedded FeslDate and releases the vector storage.
-// FUNCTION: 0x00439BC0
-void FeslDateTimeObj::FUN_00439BC0()
-{
-    date.Fesl::FeslDate::~FeslDate();
-    _ReadWriteBarrier();
-    vftable = &DAT_00AE56F8;
-    vec.~FeslPairVector();
 }

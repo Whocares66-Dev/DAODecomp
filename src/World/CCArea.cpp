@@ -242,9 +242,16 @@ static __forceinline bool HasCollisionBit(const GroundHit &hit, int bit)
     return (static_cast<unsigned char>(mask >> bit) & 1) != 0;
 }
 
-template __declspec(noinline) Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](unsigned);
+template __declspec(noinline) Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](
+    unsigned);
 template <>
-CCArea::CreaturePoolMap::Map::size_type CCArea::CreaturePoolMap::Map::_Mybase::count(const ECBase::ECString &key) const;
+CCArea::CreaturePoolMap::Map::iterator CCArea::CreaturePoolMap::Map::_Mybase::lower_bound(const ECBase::ECString &key);
+// The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
+template <>
+__declspec(noinline) CCArea::CreaturePoolMap::Map::size_type CCArea::CreaturePoolMap::Map::_Mybase::count(const ECBase::ECString &key) const
+{
+    return !empty() && const_cast<_Hash *>(this)->find(key) != end();
+}
 template <> __forceinline ECBase::ECDynArray<EventListenerEntry *>::~ECDynArray()
 {
 }
@@ -283,8 +290,8 @@ __forceinline ECBase::ECDynArray<PooledVfx>::ECDynArray(const ECBase::ECDynArray
 {
 }
 
-template __declspec(noinline)
-std::vector<CCArea::StageEntry> &std::vector<CCArea::StageEntry>::operator=(const std::vector<CCArea::StageEntry> &);
+template __declspec(noinline) std::vector<CCArea::StageEntry> &std::vector<CCArea::StageEntry>::operator=(
+    const std::vector<CCArea::StageEntry> &);
 
 // FUNCTION: 0x0068A480 ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray
 template <>
@@ -1751,7 +1758,7 @@ void CCArea::GetReverbPresetAtPoint(float *point, ECBase::ECString *outName)
     ECBase::ECString *localOut = outName;
     unsigned int i = 0;
     unsigned int n = reverbTriggerIds.InlineSize();
-    static float s_initialSmallestArea = 9999999.0f;
+    static const float s_initialSmallestArea = 9999999.0f;
     float smallest = s_initialSmallestArea;
     ECBase::ECString best(reverbPreset);
     for (; i < n; ++i)
@@ -3955,10 +3962,22 @@ unsigned char CCArea::GetObjectType()
     return result;
 }
 
+// FUNCTION: 0x006898E0
+void *CCArea::GetObjectTimer()
+{
+    return objectTimer;
+}
+
 // FUNCTION: 0x006898F0
 void *CCArea::AsEffectsHolder()
 {
     return static_cast<SEffectsHolder *>(this);
+}
+
+// FUNCTION: 0x00689A90
+EffectList *CCArea::GetEffectList()
+{
+    return effectList;
 }
 
 // The original calls StaticClassInfo (0x0067A5E0) from another file: it reloads

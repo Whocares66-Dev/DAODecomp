@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "Fesl/ServiceRegistrar.h"
 #include "Fesl/CoreServicesRegistration.h"
 #include "Fesl/GameSummaryServiceRegistration.h"
@@ -12,9 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
-extern Fesl::Debug *DAT_00C1D9E8;
 
 namespace Fesl
 {

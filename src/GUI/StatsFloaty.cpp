@@ -45,7 +45,7 @@ extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsCurrentHealths;
 extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsTotalHealths;
 extern ECBase::ECDynArray<int> g_floatyBatchUpdateStatsRanks;
 
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() throw()
+template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
 {
     return this->value;
 }

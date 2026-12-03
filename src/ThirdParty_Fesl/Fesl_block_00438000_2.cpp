@@ -47,7 +47,7 @@ void FeslUnknown_004384C0::Sort(int(__cdecl *compare)(const FeslUnknown_00437920
 {
     if (compare)
         PTR_FUN_00BF1E0C = compare;
-    eastl::insertion_sort(history.begin(), history.end(), FUN_00437BB0);
+    eastl::insertion_sort(values.begin(), values.end(), FUN_00437BB0);
     PTR_FUN_00BF1E0C = FUN_00437500;
 }
 } // namespace Fesl
@@ -95,6 +95,8 @@ GroupIterator eastl::lower_bound(GroupIterator first, GroupIterator last, const 
 
 template <> void eastl::ListBase<Fesl::FeslUnknown_00437A50, eastl::allocator>::DoClear();
 
+extern Fesl::FeslUnknown_00438300::Compare DAT_00BF1E08;
+
 namespace Fesl
 {
 static __forceinline FeslUnknown_00429F00 *Transactions()
@@ -130,8 +132,6 @@ bool __cdecl FUN_004395A0(FeslUnknown_00436F30 a, FeslUnknown_00436F30 b)
     return PTR_FUN_00BF1E00(&a, &b) < 0;
 }
 
-extern FeslUnknown_00438300::Compare DAT_00BF1E08;
-
 // Orders two indexed awards by the comparator the award-list sort installed.
 // FUNCTION: 0x004395E0
 bool __cdecl FUN_004395E0(FeslUnknown_004371B0 a, FeslUnknown_004371B0 b)
@@ -164,7 +164,7 @@ FeslUnknown_00436F30 &FeslUnknown_00436F30::operator=(const FeslUnknown_00436F30
     count = other.count;
     owner = other.owner;
     date = other.date;
-    history.history = other.history.history;
+    history.values = other.history.values;
     return *this;
 }
 } // namespace Fesl

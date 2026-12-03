@@ -2,7 +2,7 @@
 
 // From src/World/0x00A28620_TreeInstance_TreeInstance.cpp
 // FUNCTION: 0x00A28620
-TreeInstance::TreeInstance()
+inline TreeInstance::TreeInstance()
 {
     positionX = 0.0f;
     positionY = 0.0f;

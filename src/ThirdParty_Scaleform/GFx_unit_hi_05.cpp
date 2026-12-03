@@ -51,33 +51,6 @@ struct Result
     void FUN_00983980(RefObj **, void *, int);
 };
 Object *FUN_009A5920(void *, RefObj **);
-// Initializes a value and processes the first available entry.
-// From src/ThirdParty_Scaleform/0x009A5D40_FUN_009A5D40.cpp
-// FUNCTION: 0x009A5D40
-void FUN_009A5D40(const GASFnCall &fn)
-{
-    State *state = (State *)&fn;
-    GASValue *value = state->value;
-    value->FUN_00983360();
-    value->unk0 = 1;
-    if (state->unk1C >= 1)
-    {
-        RefObj *ref;
-        ((Result *)state->FUN_00983430(0))->FUN_00983980(&ref, state->unk18, -1);
-        Object *obj = FUN_009A5920(state->unk18, &ref);
-        if (obj)
-        {
-            state->value->FUN_00984200(obj);
-            obj->unk8[1](obj, 0);
-        }
-        RefObj *r = ref;
-        --r->refs;
-        _ReadWriteBarrier();
-        if (r->refs == 0)
-            r->FUN_009802B0();
-    }
-}
-
 struct Handle
 {
     int unk0;

@@ -1,4 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/AchievementManagerListener.h"
 #include <string.h>
 #include "Stub.h"
 #include <new>
@@ -182,12 +185,10 @@ struct Fesl43CState
     virtual void f1();
     virtual int status();
 };
-extern Manager *DAT_00C1D9E4;
 Fesl43CState *FUN_0041E260();
 int __fastcall FUN_00437650(int *, int, int);
 typedef void(__thiscall *Callback)(void *, int);
 void __fastcall FUN_00438090(int *, int, Callback, int);
-void FUN_00431FE0();
 
 struct Fesl43COnlineFeatures
 {
@@ -321,7 +322,7 @@ struct Fesl43CSortedList
     static void __cdecl FUN_0043EE20(Fesl43CRef, Fesl43CRef, void (*)());
     void FUN_0043FAD0(void *);
 };
-extern void (*DAT_00BF1E04)();
+extern int(__cdecl *DAT_00BF1E04)(void *, void *);
 void FUN_004373a0();
 void FUN_0043cd40();
 // Resets the callback after processing the object at offset 4.
@@ -331,47 +332,6 @@ struct Fesl43COwnerA
     int pad[24];
     void FUN_0043FB30();
     int *FUN_0043FD20();
-};
-
-// Scalar deleting destructor of Fesl43CFeslA (vftable 0x00AE570C, base
-// 0x00AE1C00).
-
-struct Fesl43CFeslListA
-{
-    void FUN_0043A8C0();
-    __forceinline ~Fesl43CFeslListA()
-    {
-        FUN_0043A8C0();
-    }
-    int unk0;
-    int unk4;
-    int unk8;
-};
-
-struct Fesl43CFeslListInterface
-{
-    virtual ~Fesl43CFeslListInterface()
-    {
-    }
-    virtual int vf04() = 0;
-    virtual void *vf08(const char *) = 0;
-    virtual void *vf0C(int) = 0;
-    virtual void vf10(void *) = 0;
-};
-
-struct Fesl43CFeslA : Fesl43CFeslListInterface
-{
-    Fesl43CFeslA()
-    {
-    }
-    virtual ~Fesl43CFeslA()
-    {
-    }
-    virtual int vf04();
-    virtual void *vf08(const char *);
-    virtual void *vf0C(int);
-    virtual void vf10(void *);
-    Fesl43CFeslListA list;
 };
 
 struct FeslElem88
@@ -438,15 +398,6 @@ FeslList &FeslList::FUN_0043C030(const FeslList *rhs)
     return *this;
 }
 
-// From src/ThirdParty_Fesl/0x0043C0A0_FUN_0043C0A0.cpp
-// Destroys the owned list via FUN_0043A8C0, restores base vftable 0x00AE1C00,
-// and frees if bit 0 is set.
-// FUNCTION: 0x0043C0A0 Fesl43CFeslA::`scalar deleting destructor'
-Fesl43CFeslA *Emit_0043C0A0()
-{
-    return new Fesl43CFeslA;
-}
-
 // From src/ThirdParty_Fesl/0x0043C100_FUN_0043C100.cpp
 // FUNCTION: 0x0043C100
 FeslObject::FeslObject(const FeslObject *other) : vtable(&DAT_00AE56F8)
@@ -500,15 +451,19 @@ void Fesl43COnlineFeatures::FUN_0043C740(int a, int b, int c, int d)
     }
     if (!ready)
     {
-        int *err = DAT_00C1D9E4->errors();
+        int *err = reinterpret_cast<Manager *>(DAT_00C1D9E4)->errors();
         ((void(__thiscall *)(int *, Callback, int))FUN_00438090)(
-            callbacks, (Callback)FUN_00431FE0, ((int(__thiscall *)(int *, int))FUN_00437650)(err, -707));
+            callbacks, (Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved),
+            ((int(__thiscall *)(int *, int))FUN_00437650)(err, -707));
         return;
     }
     Fesl43CType storage;
     FeslFields &fields = *(FeslFields *)&storage;
-    DAT_00C1D9E4->service()->fill(&fields, a, b, c, d, 0);
-    DAT_00C1D9E4->service()->request()->FUN_00433700(&fields, this, &Fesl43COnlineFeatures::FUN_0043B9A0, 0, 10000);
+    reinterpret_cast<Manager *>(DAT_00C1D9E4)->service()->fill(&fields, a, b, c, d, 0);
+    reinterpret_cast<Manager *>(DAT_00C1D9E4)
+        ->service()
+        ->request()
+        ->FUN_00433700(&fields, this, &Fesl43COnlineFeatures::FUN_0043B9A0, 0, 10000);
     ((Fesl43CClass *)&fields)->Init();
 }
 
@@ -562,23 +517,9 @@ FeslElem88 *FeslVec88::FUN_0043F290(unsigned count, FeslElem88 *srcFirst, FeslEl
 void Fesl43CSortedList::FUN_0043FAD0(void *p)
 {
     if (p)
-        DAT_00BF1E04 = (void (*)())p;
+        DAT_00BF1E04 = (int(__cdecl *)(void *, void *))p;
     FUN_0043EE20(Fesl43CRef(unk4), Fesl43CRef(&unk4), FUN_0043cd40);
-    DAT_00BF1E04 = FUN_004373a0;
-}
-
-// From src/ThirdParty_Fesl/0x0043FB10_FUN_0043FB10.cpp
-// FUNCTION: 0x0043FB10
-int __fastcall FUN_0043FB10(int param_1)
-{
-    int count = 0;
-    int *node = *(int **)(param_1 + 4);
-    while (node != (int *)(param_1 + 4))
-    {
-        ++count;
-        node = (int *)*node;
-    }
-    return count;
+    DAT_00BF1E04 = (int(__cdecl *)(void *, void *))FUN_004373a0;
 }
 
 // From src/ThirdParty_Fesl/0x0043FD20_FUN_0043FD20.cpp

@@ -137,12 +137,12 @@ void MD5::Update(unsigned char *input, unsigned int inputLen)
 // FUNCTION: 0x004E4060
 void MD5::Final()
 {
-    static const unsigned char s_padding[0x40] = {0x80};
+    static unsigned char s_padding[0x40] = {0x80};
     unsigned int x[16];
     x[14] = count[0];
     x[15] = count[1];
     int index = (int)((count[0] >> 3) & 0x3f);
-    Update((unsigned char *)s_padding, index < 0x38 ? 0x38 - index : 0x78 - index);
+    Update(s_padding, index < 0x38 ? 0x38 - index : 0x78 - index);
     unsigned int i = 0;
     unsigned char *q = (unsigned char *)buffer + 2;
     do

@@ -15,7 +15,7 @@ class TiXmlComment : public TiXmlNode
 {
   public:
     virtual ~TiXmlComment(); // slot 0, 0x004B6B50
-    virtual void Print();    // slot 1
+    virtual void Print(FILE *cfile, int depth) const; // slot 1
     virtual const char *Parse(const char *text, TiXmlParsingData *prevData,
                               TiXmlEncoding encoding); // slot 2
     virtual void vf1C();                     // slot 7
@@ -26,7 +26,7 @@ class TiXmlComment : public TiXmlNode
     virtual void vf30();                     // slot 12
     virtual void vf34();                     // slot 13
     virtual void vf38();                     // slot 14
-    virtual TiXmlNode *Clone();              // slot 15, 0x004B6F70
-    virtual void Accept();                   // slot 16, 0x004B57E0
+    virtual TiXmlNode *Clone() const; // slot 15, 0x004B6F70
+    virtual bool Accept(TiXmlVisitor *visitor) const; // slot 16, 0x004B57E0
 };
 typedef char TiXmlComment_size[sizeof(TiXmlComment) == 0x2C ? 1 : -1];

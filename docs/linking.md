@@ -17,7 +17,45 @@ program.
    for byte with `DAOrigins.exe`. Missing callees stay opaque (`/FORCE:MULTIPLE /FORCE:UNRESOLVED`): the image is a
    measurement, not a program.
 
-Reported classes: identical, equivalent (registered NONMATCHING), differs, unresolved symbols, duplicate symbols.
+Reported classes: identical, equivalent (registered NONMATCHING), differs, unresolved symbols, duplicate symbols, name
+splits, unproven references, type mismatches.
+
+### Name splits: one exe address, one name
+
+Renaming every bound reference to `__dao_<address>` makes two different declarations of one thing link as one: a global
+declared with different types in two files (`ECDynArray<int>::s_default` beside `ECDynArray<unsigned int>::s_default`
+for one exe variable), a call to a wrongly named or mistyped function, a placeholder or stand-in struct beside the real
+class. In a real link they are two symbols: a second copy of a variable, or a call that reaches the exe's code.
+`tools/link/name_splits.py`, run by `measure_link.py` before the link, collects for every exe address the decorated
+names our objects use for it (each object's learned bindings, the measuring link's bindings, the annotated definitions)
+and reports, in `build/link/plain/name_splits.json` and as `name_splits N` in the summary line:
+
+- **several names** for one address. Allowed only on evidence: code the linker folded (`/OPT:ICF`: each name is the
+  address library's name there or one `folds.csv` lists for it, template arguments aside; or the library names it
+  `Stub::`; or the exe's vftables use it in several slots; or our definitions of all the names are identical as the
+  linker compares them: bytes and relocation targets), pooled read-only constants (`??_C@` string literals, `__real@`,
+  `__xmm@`, `$SG`, identical vbtables `??_8`) and a function's exception tables. Never two declarations of one function
+  (the same qualified name with other parameter, return or access decoration), never a writable variable (`.data`,
+  `.bss`, `.tls`);
+- **undefined name**: a name bound to the address that no object or library defines while another name for it is
+  defined (the reference reaches the exe's copy, not ours);
+- **several addresses**: a writable variable's name bound to more than one exe address (one variable of ours standing
+  for several per-unit statics or template statics of the exe).
+
+The same tool checks the bindings themselves (one wrong address needs no split):
+
+- **unproven_refs**: names our objects reference that no object or library defines (the custom exe resolves them to
+  exe addresses), bound without proof: by the address library's name only, a parameter-shape guess, or a placeholder
+  name. A name is proven when some object's matched function relocates to it (daocheck's learned bindings);
+- **type_mismatches**: bindings wrong by construction: a function name bound to data, a data name bound to code, or a
+  declaration that pops another number of argument bytes than the exe function's `ret N` (`_f@N`, `__thiscall` and
+  `__stdcall` parameter bytes, `__cdecl` 0; a `static` member declared `__thiscall` takes its first argument in ecx).
+
+`lint.py --strict` fails when any of the three counts exceeds `dev/name-splits-baseline.json`; `python
+tools/link/name_splits.py --check` does the same alone, `--update` lowers the baseline after a fix (it refuses a higher
+count), `--tsv FILE` lists every split with its names and the files using each (`<stem>.unproven.tsv` and
+`<stem>.types.tsv` beside it). Fix the declaration (the real type, the real name, the one owning
+definition); a fold the address library does not know yet goes to `folds.csv` through its owner.
 
 ### Recurring link errors
 
@@ -134,3 +172,63 @@ exe address (an absolute symbol of the gap object), code (.text) or data (other 
 linked objects whose relocations refer to it. Calls to such a symbol give LNK2016; data references (DIR32) link
 silently and are just as fatal at run time. `--strict` links without `/FORCE` and fails, listing them, while any
 remain; a success runs the post-link steps and writes `build/final/DAOrigins.exe`.
+
+## 4. The compiler-produced-code gate
+
+daocheck and the measuring link verify only annotated functions. `python tools/link/codegate.py` measures the rest in one
+run, from `code_coverage.py`'s pairing (`build/exe/code_pairs.jsonl`, `code_coverage.json`) and the decisions exefill
+makes in `custom_exe.make_plan` (the plan `custom_exe.py build` links); it needs the measurements of `custom_exe.py
+extract` (`--refresh` reruns the pairing). It writes `build/exe/codegate.json` and `codegate-lists.json`:
+
+- per kind of code the compiler produced (template instance, deleting destructor, EH funclet and handler stub,
+  initializer/atexit, thunk, other C++ function, CRT/library code): functions of ours identical / differs / no exe
+  address;
+- likely mis-pairings, kept apart and not counted as code errors: one exe address paired with several of ours whose bytes
+  differ from each other, and one function of ours with several exe candidates none identical (list in
+  `codegate-lists.json`);
+- the redirected definitions (our definition differs from the exe's, so the custom exe uses the exe's copy), by category;
+- the exe-filled bytes the custom exe needs, code (.text) and data.
+
+`--check` compares with `dev/codegate-baseline.json` and exits 1, listing what got worse: any kind's identical count
+dropped, a redirected definition was added, or the needed exe-filled code or data bytes grew. `--update` raises the
+baseline to the current numbers (refused while `--check` fails; `--force` overrides). A run takes about 45 s on top of
+the measurements.
+
+## 5. The run-time gates: class layout, vftables, initialization order
+
+The per-function check sets address fields aside, so code that matches can still be wrong at run time, and the custom
+exe crashes on it. `python tools/link/layoutgate.py` measures three such errors from the plan the custom exe links
+(`custom_exe.make_plan`, as the compiler-produced-code gate) and keeps them from getting worse. It writes
+`build/exe/layoutgate.json` and one list per gate, `build/exe/gate_layout.tsv`, `gate_vftables.tsv` and
+`gate_initorder.tsv` (column `error`: `yes` for an error, `no` for a row listed for information; `--tsv-dir DIR` also
+writes them there).
+
+- **layout**: every class our objects instantiate (a constructor or vftable of ours, or an allocation in our code) or
+  exe-filled code touches (a method of the class among the live exe pieces). Its header is measured by VC8
+  (`header_measure.analyze` on the defining header, cached in `build/exe/layoutgate-probes.json` by the content of
+  every file the header includes) and compared with the exe's facts by `header_compare`'s own rules: a contradiction in
+  size, minimum size, field offset or width, base offset or element stride is an error, listed by class (the detail says
+  when exe-filled code is among the readers). Our objects' own sizes are checked as well: every allocation in our
+  objects (`alloc_index`'s scan, run on each object with its relocations applied: `push N; call operator new` and the
+  constructor or vftable the pointer reaches) and every deleting destructor of ours that frees a size. A size the exe's
+  evidence (allocations, array strides, container arithmetic: `header_gen` `Evidence.sizes`) does not have, or, where
+  the exe has no evidence, two sizes for one class among our objects, is an error. A header VC8 cannot compile alone is listed, not counted.
+- **vftables**: every vftable our objects emit is matched to the exe's table by the address our matched code binds it
+  to, or by its RTTI (type descriptor name and vptr offset of its complete object locator). Each slot's target is
+  resolved to an exe address through the bindings the custom exe links by (`__dao_` names, annotated functions, every
+  object's learned bindings, the alias table, `code_coverage`'s pairs) and must be the exe's function in that slot; a
+  target no binding resolves is compared by its qualified name with the address library's. Errors: a different slot
+  count (missing or extra slots), a wrong target, an unverified target, and copies of one vftable in different objects
+  whose targets differ (the linker keeps the first). A vftable with no exe counterpart is listed, not counted.
+- **initorder**: the custom exe runs the exe's initializer table (exefill keeps it, `.CRT$XCT`), then our initializer
+  slots that stay, in link order. For each initializer, the global it constructs (the first writable global its own code
+  refers to) and the writable globals its code reaches three calls deep (our code by its relocations, exe-filled code by
+  disassembly), as the custom exe binds them (a global of ours, or the exe-filled copy). A global read before the
+  initializer that constructs it runs is an error unless the exe runs the two in the same order. An exe table slot that
+  runs our initializer, which constructs another global than the exe's initializer does, is an error: the exe's copy is
+  never built (two copies of one global, usually a name or type our declaration gets wrong).
+
+`--check` compares with `dev/layoutgate-baseline.json` and exits 1 when a gate has more errors than the baseline or an
+error the baseline does not list. `--update` writes the baseline (refused while `--check` fails; `--force` overrides).
+`--gates layout,vftables,initorder` runs a subset. The plan takes about a minute; the first layout run compiles every
+header in scope (a few minutes), later runs only the headers whose include closure changed.

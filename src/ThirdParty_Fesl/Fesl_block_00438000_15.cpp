@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslDateTime.h"
 struct FeslTreeNode
 {
@@ -87,7 +88,6 @@ struct FeslManager
     virtual void f14();
     virtual FeslContainer *f15();
 };
-extern FeslManager *DAT_00C1D9E4;
 FeslState *FUN_0041E260();
 
 #include <intrin.h>
@@ -171,7 +171,7 @@ bool __fastcall FUN_0043A200(void *self, void *, char *a, char *b, unsigned c)
 {
     if (FUN_0041E260() && (FUN_0041E260()->f2() == 5 || FUN_0041E260()->f2() == 4))
     {
-        FeslContainer *container = DAT_00C1D9E4->f15();
+        FeslContainer *container = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->f15();
         FeslEntry *entry = container->FUN_00439C00((char *)self + 4);
         if (entry)
             return entry->FUN_00439950(a, b, c);

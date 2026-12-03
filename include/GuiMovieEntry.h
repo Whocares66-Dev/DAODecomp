@@ -20,3 +20,4 @@ class GuiMovieEntry
     bool dirty;                                    // +0x10
     char pad11[3];
 };
+

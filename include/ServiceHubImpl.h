@@ -8,7 +8,7 @@
 #include <EASTL/fixed_vector.h>
 #include "Fesl/ServiceHub.h"
 #include "Fesl/FeslUnknown_0041CD10.h"
-#include "Fesl/FeslUnknown_0041CE70.h"
+#include "Fesl/ContainerAllocator.h"
 #include "Fesl/FeslUnknown_0041D440.h"
 #include <Fesl/TitleParametersImpl.h>
 
@@ -38,6 +38,8 @@ class ServiceHubImpl : public Fesl::ServiceHub
     }
 
     void FUN_00428900();                                     // 0x00428900, runs and clears the deferred calls at +0x104
+    void FUN_0041E430(); // 0x0041E430: tells the FESL connection's listeners it closed (-205) and closes it
+    void FUN_00428940(); // 0x00428940: reads the MAC address and looks up the FESL server (or the given host)
     void Idle();                                             // 0x0042D310
     void FUN_0041E2D0(Fesl::FeslUnknown_0041D440 *listener); // 0x0041E2D0, out-of-line AddListener
     void FUN_00430000(); // 0x00430000: creates the lookup manager, the FESL connection and its transactor
@@ -111,7 +113,7 @@ class ServiceHubImpl : public Fesl::ServiceHub
         int unk00;
         const RegistrationTarget *target;
     };
-    typedef eastl::fixed_map<int, Registration, 32, true, eastl::less<int>, Fesl::FeslUnknown_0041CE70> Registrations;
+    typedef eastl::fixed_map<int, Registration, 32, true, eastl::less<int>, Fesl::ContainerAllocator> Registrations;
 
     // The constructor (0x0042FE80) installs vftable 0x00AE19D0 at +0xE4 and +0xF8; the destructor (0x0042F830)
     // frees the vector's overflow storage and resets both to 0x00AE5558.
@@ -128,7 +130,7 @@ class ServiceHubImpl : public Fesl::ServiceHub
         void(__cdecl *callback)(DeferredCall *); // +0x4C
     };
     // +0x104: begin/end/capacity, overflow allocator, pool begin, then eight inline records.
-    eastl::fixed_vector<DeferredCall, 8, true, Fesl::FeslUnknown_0041CE70> unk104;
+    eastl::fixed_vector<DeferredCall, 8, true, Fesl::ContainerAllocator> unk104;
     Registrations registrations; // +0x398, with its sentinel at +0x39C
     int unk760;
 };

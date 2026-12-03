@@ -595,7 +595,7 @@ void *CCCombatData::ForScript_GetAttackImpactDamageEffect(void *id)
 // the unit, so the ability id stays in edi across the calls.
 template <>
 inline __declspec(noinline) CCCreatureStats *SmartData::Attribute<CCCreatureStats *,
-                                                                  SmartData::PointerMemberLookup>::Get() throw()
+                                                                  SmartData::PointerMemberLookup>::Get() const throw()
 {
     return this->value;
 }

@@ -13,7 +13,7 @@ class CapsuleShapePrototype : public ShapePrototype
     }
     virtual void GetMemoryFootprint(int *, int *);
     virtual CapsuleShapePrototype *Clone();
-    static float s_capsuleAxisRotation;
+    static const float s_capsuleAxisRotation;
     float radius;
     float height;
     char pad1[8];

@@ -15,7 +15,8 @@
 namespace std
 {
 template __declspec(noinline) void vector<Math::Float4>::resize(size_type count);
-template __declspec(noinline) void list<GraphicsStructures::Object *>::push_back(GraphicsStructures::Object *const &value);
+template __declspec(noinline) void list<GraphicsStructures::Object *>::push_back(
+    GraphicsStructures::Object *const &value);
 template __declspec(noinline) void list<GraphicsStructures::Object *>::clear();
 } // namespace std
 
@@ -103,7 +104,7 @@ static __forceinline void SetState(unsigned char v)
     Graphics::MaterialStateManager::Get()->forceSeparateAlphaBlend = v;
 }
 
-float g_preethamAirRefractiveIndex = 1.0003f;
+extern const float g_preethamAirRefractiveIndex = 1.0003f;
 float g_preethamMolecularDensity = 2.545e+25f;
 struct Color4
 {

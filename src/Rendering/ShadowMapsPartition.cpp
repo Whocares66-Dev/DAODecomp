@@ -456,3 +456,10 @@ unsigned char Renderer::ShadowMaps::Partition::SetUpLightCamera(void *arg)
 }
 
 float Renderer::ShadowMaps::Partition::s_boundsSmoothing = 0.35f;
+namespace Renderer
+{
+namespace ShadowMaps
+{
+float s_overrideReach = 15.0f;
+}
+} // namespace Renderer

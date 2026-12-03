@@ -16,7 +16,7 @@ void __cdecl IntToText(int *value, ECBase::ECString *out)
 }
 } // namespace String
 
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() throw()
+template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
 {
     return this->value;
 }
