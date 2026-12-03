@@ -20,9 +20,9 @@
 #include <string.h>
 
 typedef Multithreading::SynchSafePointer<Graphics::MaterialShader> ShaderPointer;
-extern ShaderPointer g_binkAlphaPixelShader;
-extern ShaderPointer g_binkNoAlphaPixelShader;
-extern ShaderPointer g_binkVertexShader;
+ShaderPointer g_binkNoAlphaPixelShader;
+ShaderPointer g_binkAlphaPixelShader;
+ShaderPointer g_binkVertexShader;
 Graphics::VertexRenderStream *g_binkQuadVertexBuffer;
 Graphics::Batch *g_binkVertexDeclaration;
 float g_binkTargetWidth;

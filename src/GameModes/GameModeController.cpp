@@ -1288,6 +1288,7 @@ bool __cdecl CreateDirectory(const ECBase::ECString &, bool);
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern const ECBase::ECString DAT_00C3478C;
+const ECBase::ECString DAT_00C3478C(L".jpg");
 
 static __forceinline ECBase::ECString &AsECString(const ECBase::ECString &s)
 {

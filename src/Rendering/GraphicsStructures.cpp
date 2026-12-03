@@ -1366,7 +1366,7 @@ void ApplyLightmapsOrTextureVariant(void *object, void *lightmaps, void *variant
 #include "Resources.h"
 #include "ECResMan.h"
 
-extern ECBase::ECString DAT_00C31D8C;
+ECBase::ECString DAT_00C31D8C(L".mor");
 extern ECBase::ECString g_xmlExtension;
 extern ECBase::ECString g_emptyString;
 extern const unsigned int DAT_00AF046C;
