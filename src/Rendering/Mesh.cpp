@@ -66,7 +66,7 @@ GraphicsStructures::MeshChunk *GraphicsStructures::Mesh::FindChunk(ECBase::ECStr
     for (i = 0; i < n; ++i)
     {
         ECBase::ECString *candidate = &(*chunks.GetOrDefault(i))->name;
-        if (candidate->EqualsNoCase(key) == true)
+        if (candidate->EqualsNoCase(*key) == true)
         {
             return *chunks.GetOrDefault(i);
         }
@@ -75,7 +75,7 @@ GraphicsStructures::MeshChunk *GraphicsStructures::Mesh::FindChunk(ECBase::ECStr
     for (i = 0; i < n; ++i)
     {
         ECBase::ECString *candidate = &(*secondChunks.GetOrDefault(i))->name;
-        if (candidate->EqualsNoCase(key))
+        if (candidate->EqualsNoCase(*key))
         {
             return *secondChunks.GetOrDefault(i);
         }
