@@ -148,6 +148,9 @@ class GFxShapeBase : public GNewOverrideBase
     void Display(GFxDisplayParams &params, bool edgeAADisabled,
                  GFxCharacter *inst); // 0x0094B9A0
 
+    // Tessellates the collected paths into the mesh set (0x009489C0).
+    void FUN_009489C0(GFxMeshSet *mesh, GCompoundShape *cs, GFxDisplayContext &context, GFxScale9GridInfo *s9g);
+
     // The display call GFxShapeCharacterDef's slot 3 forwards to.
     void FUN_0094C8F0(GFxDisplayContext &context, GFxCharacter *inst); // 0x0094C8F0
 

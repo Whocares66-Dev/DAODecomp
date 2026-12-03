@@ -262,12 +262,11 @@ static int GFx_ReadLineStyles(GTL::garray<GFxLineStyle> *stylesArg, GFxLoadProce
     return offVar;
 }
 
-// Virtual slot 5 thunk of GFxConstShapeNoStyles forwarding to
-// GFxConstShapeNoStyles::ComputeBound (0x00948F80).
+// Slot 5 forwards to the bounds worker (0x00948F80).
 // FUNCTION: 0x00949730
-void __fastcall FUN_00949730(const GFxConstShapeNoStyles *pthis, void *, GRectF *out)
+void GFxConstShapeNoStyles::ComputeBound(GRectF *out) const
 {
-    pthis->GFxConstShapeNoStyles::ComputeBound(out);
+    FUN_00948F80(out);
 }
 
 static int GFx_ReadFillStyles(GTL::garray<GFxFillStyle> *stylesArg, GFxLoadProcess *pArg, GFxTagType tagTypeArg)
