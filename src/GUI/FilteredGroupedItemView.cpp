@@ -24,7 +24,7 @@ template __declspec(noinline) void std::vector<CCItem *>::_Tidy();
 extern CClientOptions *g_ClientOptions;
 
 template <class T, template <class> class L, template <class> class S, class N>
-inline __declspec(noinline) T SmartData::Attribute<T, L, S, N>::Get() throw()
+inline __declspec(noinline) T SmartData::Attribute<T, L, S, N>::Get() const throw()
 {
     return this->value;
 }
