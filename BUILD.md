@@ -144,6 +144,7 @@ Every unit is compiled one file at a time (docs/toolchain.md section 1: the EA e
 | **expat 1.95.7** (`third_party/built/expat-...lib`) | SP1 (C++ front-end) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DXML_UNICODE_WCHAR_T /DXML_UNICODE /DCOMPILED_FROM_DSP /DXML_STATIC` | Compiled via `extern "C" { #include "*.c" }` `.cpp` wrappers (`tools/third_party/build.py --only expat`); C++ 1-byte `bool` codegen matches 259/259 functions (0 diffs) |
 | **libjpeg 6b** (`third_party/built/libjpeg-...lib`) | SP1 (C++ front-end) | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` | Compiled via `extern "C" { #include "*.c" }` `.cpp` wrappers (`tools/third_party/build.py --only libjpeg`); matches 304/304 functions (0 diffs) |
 | **TinyXML 2.5.3 / PhysX NxuStream2 / zlib 1.2.3** | SP1 | `/O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR` (`+ /DNDEBUG` for TinyXML & NxuStream2) | Built by `tools/third_party/build.py` and `build_nxustream.py` (§4) |
+| **Logitech EZ LCD** (`third_party/built/ezlcd-g15ping-O2.lib`) | SP1 | `/O2 /Oy /GS /EHa /Gy /GF /MT /GR /DWIN32 /D_WINDOWS /DNDEBUG /DUNICODE /D_UNICODE` | Built by `tools/third_party/build_ezlcd.py g15ping` (§4); `/O2 /EHa` matches 148 functions (+23 / +2,925 B vs `/O2 /Ob1 /EHsc`, 0 lost) |
 
 Per-file overrides live on comment lines inside a `.cpp` file: `// FLAGS: ...` for switches, `// TOOLCHAIN: rtm` for
 the RTM compiler. Their SP1 matches still match under RTM; a function that only matches under RTM needs the line
@@ -192,7 +193,7 @@ All 6 libraries are built with VC++ 2005 SP1 using `/O2 /Ob1 /Oy /GS /EHsc /Gy /
 | `expat-1.95.7-wchar-dtd-ns-O2Ob1.lib` | expat `1.95.7` | `https://github.com/libexpat/libexpat/releases/download/R_1_95_7/expat-1.95.7.tar.gz` | `c94817c67c8ff0d244092c19f5713ea8c76a9a19075ff6031d4ef93ec7b66256` | `/DXML_UNICODE_WCHAR_T /DXML_UNICODE /DCOMPILED_FROM_DSP /DXML_STATIC`; 3 `.c` files in `lib/` compiled as C++ via `extern "C" { #include "*.c" }` (`tools/third_party/build.py --only expat`) — matches 259/259 including `_doContent` and `_doProlog` |
 | `tinyxml-2.5.3-nostl-O2Ob1.lib` | TinyXML `2.5.3` | `https://downloads.sourceforge.net/project/tinyxml/tinyxml/2.5.3/tinyxml_2_5_3.zip` | `143590aa5930c1326315fb9fe3c0aab316a43751a44582dedd69331004b2c6a1` | `/DNDEBUG` (no `TIXML_USE_STL`); 4 `.cpp` files (`tinyxml.cpp tinystr.cpp tinyxmlerror.cpp tinyxmlparser.cpp`) |
 | `nxustream2-2.8.1-O2Ob1.lib` | PhysX `2.8.1` NxuStream2 | From `C:\toolchains\physx281\...\Tools\NxuStream2` (copy to `third_party/src/nxustream2-2.8.1/`) | Signed PhysX 2.8.1 MSI above | `/DWIN32 /DNDEBUG`, run `python tools/third_party/build_nxustream.py` (embeds TinyXML 2.4.3 inside `namespace NXU`) |
-| `ezlcd-g15ping-O2Ob1.lib` | Logitech G-series monochrome EZ LCD SDK | `https://github.com/jakubsuchybio/Util-G15-ping/archive/e11eff0a057989bc3ee0ddfe314a39168582eb64.zip` | Commit `e11eff0a057989bc3ee0ddfe314a39168582eb64` | Place `include/SDK` → `third_party/dl/ezlcd-g15ping/include` and `src/SDK` → `third_party/dl/ezlcd-g15ping/src`, then run `python tools/third_party/build_ezlcd.py g15ping` (`/DWIN32 /D_WINDOWS /DNDEBUG /DUNICODE /D_UNICODE`; excludes `LCDOutput.cpp` which is decompiled in `src/ThirdParty_LogitechLCD/CLCDOutput.cpp`) |
+| `ezlcd-g15ping-O2.lib` | Logitech G-series monochrome EZ LCD SDK | `https://github.com/jakubsuchybio/Util-G15-ping/archive/e11eff0a057989bc3ee0ddfe314a39168582eb64.zip` | Commit `e11eff0a057989bc3ee0ddfe314a39168582eb64` | Place `include/SDK` → `third_party/dl/ezlcd-g15ping/include` and `src/SDK` → `third_party/dl/ezlcd-g15ping/src`, then run `python tools/third_party/build_ezlcd.py g15ping` (`/O2 /EHa /DWIN32 /D_WINDOWS /DNDEBUG /DUNICODE /D_UNICODE`; excludes `LCDOutput.cpp` which is decompiled in `src/ThirdParty_LogitechLCD/CLCDOutput.cpp`; matches 148 functions, +23 / +2,925 B vs `/O2 /Ob1 /EHsc`) |
 
 > **Note:** `third_party/src/tinyxml-2.4.3/` (SHA-256 `d8ed3964a9417bf7a64c99f8233048fb8a58f0c910f927814759078743e59729`) is also extracted for header reference where `NXU` units include TinyXML 2.4.3 headers.
 
@@ -209,7 +210,7 @@ All 6 libraries are built with VC++ 2005 SP1 using `/O2 /Ob1 /Oy /GS /EHsc /Gy /
 Helper build scripts in `tools/third_party/`:
 - `python tools/third_party/build.py` — builds `zlib`, `libjpeg`, `tinyxml`, and `expat` variants
 - `python tools/third_party/build_nxustream.py` — builds `nxustream2-2.8.1-O2Ob1.lib`
-- `python tools/third_party/build_ezlcd.py g15ping` — builds `ezlcd-g15ping-O2Ob1.lib`
+- `python tools/third_party/build_ezlcd.py g15ping` — builds `ezlcd-g15ping-O2.lib` (and `O2Ob1`) with `/EHa`
 
 ---
 

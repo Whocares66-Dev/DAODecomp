@@ -1901,9 +1901,93 @@ class Plan:
         for n, a in self.exe_addresses(rest, rest, Counter()).items():
             src, m, value = data_ext[n]
             vote(src, m, value, a)
+        # 1-hop propagation from proven read-only relocated .rdata tables (e.g. libjpeg's jpeg_std_message_table,
+        # CRT string tables) to unrelocated .rdata sections of the same member
+        for (src, m), cnt in list(sec_votes.items()):
+            if len(cnt) != 1:
+                continue
+            c = coffs[src]
+            sec = c.sections[m]
+            if sec['flags'] & (SCN_CODE | SCN_BSS | SCN_REMOVE | 0x02000000 | 0x80000000) or not sec['relocs']:
+                continue
+            baddr = next(iter(cnt))
+            sz = len(sec['data'])
+            if not sz or exe.section_of(baddr) != '.rdata' or exe.section_of(baddr + sz - 1) != '.rdata':
+                continue
+            try:
+                eb = bytearray(exe.read(baddr, sz))
+            except (ValueError, IndexError):
+                continue
+            ob = bytearray(sec['data'])
+            for o, _j, _t in sec['relocs']:
+                for k2 in range(o, min(o + 4, sz)):
+                    eb[k2] = ob[k2] = 0
+            if eb != ob:
+                continue
+            for o, j, t in sec['relocs']:
+                if t != DIR32 or (baddr + o) not in exe.relocs:
+                    continue
+                s = c.symbols.get(j)
+                if not s or s['section'] <= 0 or (src, s['section']) in sec_votes:
+                    continue
+                ts = c.sections[s['section']]
+                if ts['flags'] & (SCN_CODE | SCN_BSS | SCN_REMOVE | 0x02000000 | 0x80000000):
+                    continue
+                f_add, = struct.unpack_from('<I', sec['data'], o)
+                tm, item, _end, off = self._ref_item(src, c, s, f_add, starts)
+                if 0 <= off < len(ts['data']):
+                    vote(src, tm, off, exe.relocs[baddr + o], item=item)
         # names a source piece is anchored at, or one of our objects defines too (a shared constant): not redirected
         ours = {n for n, defs in self.ext_def.items() if any(d[0] not in self.lib_set for d in defs)}
         keep = ours | {pay['anchor'][0] for _lo, _hi, pay in self.source.items}
+        linker_spans = [(a, a + n) for a, n, _k, w in exe.structures if w in ('iat', 'import', 'export', 'debug')]
+
+        def try_claim_lib_rdata(src, c, m, sec, syms, off, size, base):
+            """Claim a proven, byte-identical, unrelocated read-only .rdata section or object from a linked library
+            member as a source piece so the custom exe uses the library's own constant tables and strings."""
+            if size <= 0 or off < 0 or off + size > len(sec['data']):
+                return False
+            if sec['flags'] & (SCN_CODE | SCN_BSS | 0x80000000):
+                return False
+            if exe.section_of(base) != '.rdata' or exe.section_of(base + size - 1) != '.rdata':
+                return False
+            if any(a < base + size and base < b for a, b in linker_spans):
+                return False
+            if any(off <= o < off + size for o, _j, _t in sec['relocs']) or exe.sites_in(base, base + size):
+                return False
+            if any(s['storage'] == 2 and off <= s['value'] < off + size and s['name'] in self.redirected_names
+                   for s in syms):
+                return False
+            try:
+                if exe.read(base, size) != sec['data'][off:off + size]:
+                    return False
+            except (ValueError, IndexError):
+                return False
+            raise16 = False
+            if base % 16 == 0 and self.needs_alignment(base, base + size):
+                if off % 16 != 0:
+                    return False
+                if (sec['flags'] >> 20 & 0xF) < 5:
+                    raise16 = True
+            anc = self.anchor(src, m, off)
+            if not anc or (sec['flags'] & SCN_COMDAT and anc[0] == 'alias'):
+                return False
+            name_hint = next((s['name'] for s in syms if s['value'] == off and s['name'] != sec['name']), sec['name'])
+            pay = dict(what='library rdata %s' % name_hint, kind='data', anchor=anc, exact=True,
+                       key=('lib_rdata', src, m, off))
+            if not self.claim(base, base + size, pay):
+                return False
+            self.anchor_name(pay)
+            if raise16:
+                self.ops[src].append(('align16', m))
+                self.stats['data sections aligned to 16 as the exe places them'] += 1
+            for s in syms:
+                if s['storage'] == 2 and off <= s['value'] < off + size:
+                    keep.add(s['name'])
+            self.stats['source: library rdata pieces'] += 1
+            self.stats['source: library rdata bytes'] += size
+            return True
+
         for src, c in coffs.items():
             claimed = {(k, v) for k, v, lo, hi, _n in self.member_claims.get(src, ())}
             ops = []
@@ -1963,6 +2047,9 @@ class Plan:
                                 src, m, sec['name'], item, sorted('0x%08X' % a for a in iv or ())[:4]))
                             continue
                         a = next(iter(iv))
+                        end_raw = st[i + 1] if i + 1 < len(st) else len(sec['data'])
+                        if try_claim_lib_rdata(src, c, m, sec, syms, item, end_raw - item, a):
+                            continue
                         for s in syms:
                             if s['value'] == item and s['storage'] == 2:
                                 self.redirect_ext(s['name'], label(a), a, 'library data %s' % s['name'])
@@ -1974,6 +2061,8 @@ class Plan:
                         self.stats['library data objects onto the exe copy'] += 1
                     continue
                 base = next(iter(votes))
+                if try_claim_lib_rdata(src, c, m, sec, syms, 0, len(sec['data']), base):
+                    continue
                 for s in syms:
                     if s['storage'] == 2:
                         self.redirect_ext(s['name'], label(base + s['value']), base + s['value'],

@@ -55,7 +55,8 @@ EH_MAGIC = (0x19930520, 0x19930521, 0x19930522)
 PAD = (0xCC, 0x90)
 LIB_GROUPS = {'libcmt': 'CRT', 'libcpmt': 'CRT'}
 THIRD = {'nxustream2-2.8.1-O2Ob1': 'NXU (PhysX NxuStream2 + its TinyXML)', 'expat-1.95.7-wchar-dtd-ns-O2Ob1': 'expat',
-         'libjpeg-6b-jmemnobs-O2Ob1': 'libjpeg', 'ezlcd-g15ping-O2Ob1': 'ezlcd (LogitechLCD)',
+         'libjpeg-6b-jmemnobs-O2Ob1': 'libjpeg', 'ezlcd-g15ping-O2': 'ezlcd (LogitechLCD)',
+         'ezlcd-g15ping-O2Ob1': 'ezlcd (LogitechLCD)',
          'zlib-1.2.3-O2Ob1': 'zlib', 'tinyxml-2.5.3-nostl-O2Ob1': 'TinyXML'}
 
 
@@ -422,6 +423,12 @@ class Coverage:
                 fp = tuple(self.operands(self.cmp.exe, a, n))
                 if fp:
                     index[fp].append(a)
+        for a, n in getattr(self, 'extra_exe_starts', {}).items():
+            if a in done_exe or not n:
+                continue
+            fp = tuple(self.operands(self.cmp.exe, a, n))
+            if fp:
+                index[fp].append(a)
         paired_ours = {u for (u, v), r in results.items() if r['status'] == 'identical'} | set(ann_at)
         new, unmatched = 0, {}
         for u in self.starts:
@@ -773,6 +780,30 @@ class Coverage:
         status_of = {int(k, 16): v['status'] for k, v in compare.items()}
         self.exe_ranges = exe_functions(self.out)
         self.exe_starts = set(self.exe_ranges)
+        # 5-byte `jmp rel32` thunks (e.g. _wtoi -> _wtol, __ftime64 -> __ftime64_s) can target a CRT function that
+        # Ghidra omitted from addresses.csv (merging it into the preceding function); record those targets as valid
+        # function starts so exe_ends() and fingerprint_pass() see both the preceding function's end and the target.
+        self.extra_exe_starts = {}
+        lo_t, hi_t = self.exe.text
+        for a in sorted(self.exe_starts):
+            if not (lo_t <= a < hi_t - 5):
+                continue
+            b = self.cmp._read(self.cmp.exe, a, 6)
+            if len(b) >= 5 and b[0] == 0xE9 and ((a + 5) in self.exe_starts or (len(b) == 6 and b[5] in PAD)):
+                tgt = (a + 5 + struct.unpack_from('<i', b, 1)[0]) & 0xFFFFFFFF
+                if lo_t <= tgt < hi_t and tgt not in self.exe_starts:
+                    self.extra_exe_starts[tgt] = 0
+        if self.extra_exe_starts:
+            self.exe_starts |= set(self.extra_exe_starts)
+            all_s = sorted(self.exe_starts)
+            for tgt in list(self.extra_exe_starts):
+                k = bisect.bisect_right(all_s, tgt)
+                nxt = all_s[k] if k < len(all_s) else hi_t
+                n = min(nxt - tgt, 1 << 16)
+                buf = self.cmp._read(self.cmp.exe, tgt, n)
+                while n and buf[n - 1] in PAD:
+                    n -= 1
+                self.extra_exe_starts[tgt] = n
         print('[coverage] %d code symbols at %d addresses in our image; %d learned names; %d exe functions (%d s)' % (
             sum(len(v) for v in self.names.values()), len(self.starts), len(learned), len(self.exe_ranges),
             time.time() - t0), flush=True)
@@ -812,6 +843,17 @@ class Coverage:
         results = {}  # (ours, exe) -> dict
         adjacent = {}  # (ours, exe) identical but the exe continues: identical if the next pieces pair too
 
+        def queue_contiguous_member(u, v, size):
+            # Contiguous symbols in the same library member with zero padding between them (e.g. assembler CRT
+            # entry points such as 87triga:__fFATN2 -> __rtpiby2, 87disp:__rtnospopde -> __rtzeropop, or
+            # ftime64:__ftime64_s -> __ftime64): queue the next symbol when its bytes also match at v + size.
+            u2, v2 = u + size, v + size
+            if u in self.member and self.member.get(u2) == self.member[u] and u2 in self.start_set \
+                    and (u2, v2) not in results and self.exe.in_text(v2):
+                sz2 = self.our_size(u2)
+                if sz2 and self.cmp.compare_at(u2, v2, sz2)[0] == 'identical':
+                    queue.append((u2, v2, 'adjacent in same library member'))
+
         def drain():
             while queue:
                 u, v, how = queue.popleft()
@@ -835,6 +877,16 @@ class Coverage:
                     for p, q, h in self.propagate(u, v, size):
                         if (p, q) not in results:
                             queue.append((p, q, h))
+                    queue_contiguous_member(u, v, size)
+                elif v in self.exe_starts and self.exe.in_text(v):
+                    # If a seed paired our function with a 5-byte `jmp rel32` wrapper thunk (e.g. __ftime64 ->
+                    # __ftime64_s), try the thunk's direct target when its bytes match our function identically.
+                    b = self.cmp._read(self.cmp.exe, v, 5)
+                    if len(b) == 5 and b[0] == 0xE9:
+                        tgt = (v + 5 + struct.unpack_from('<i', b, 1)[0]) & 0xFFFFFFFF
+                        if tgt in self.extra_exe_starts and (u, tgt) not in results \
+                                and self.cmp.compare_at(u, tgt, size)[0] == 'identical' and self.exe_ends(tgt, size):
+                            queue.append((u, tgt, 'target of jmp thunk at paired exe address'))
 
         drain()
         # an ambiguous address-library name: every candidate tried, the identical ones kept (and propagated)
@@ -867,6 +919,7 @@ class Coverage:
                     for p, q, h in self.propagate(u, v, results[(u, v)]['size']):
                         if (p, q) not in results:
                             queue.append((p, q, h))
+                    queue_contiguous_member(u, v, results[(u, v)]['size'])
             drain()
         # the rest by what they reference: an exe function with no counterpart yet whose absolute operands and call
         # targets are exactly ours, mapped to the exe (paired code, paired or learned data, the exe's own addresses

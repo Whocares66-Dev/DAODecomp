@@ -461,7 +461,7 @@ All builds succeeded. Source files are given relative to the extracted source di
 
 ## ezlcd-g15ping-O2Ob1.lib
 
-- Status: built (`python tools/third_party/build_ezlcd.py` builds both variants)
+- Status: built (`python tools/third_party/build_ezlcd.py` builds both variants with `/EHa`)
 - Source: Logitech's "EZ LCD" wrapper (CEzLcd, CEzLcdPage, CLCD*) from the G-series LCD SDK, as vendored unmodified (files carry Logitech's copyright and 2005/2006 history; `StdAfx.h` makes `LCDUITRACE`/`LCDUIASSERT` no-ops) by GitHub repo `jakubsuchybio/Util-G15-ping`, commit `e11eff0a057989bc3ee0ddfe314a39168582eb64` (2013-09-04; the repo's first commit is 2013-07-13). Fetched by hand from `https://raw.githubusercontent.com/jakubsuchybio/Util-G15-ping/e11eff0a057989bc3ee0ddfe314a39168582eb64/{src/SDK,include/SDK}/...` into an empty `third_party\dl\ezlcd-g15ping`; the commit is the pin, per-file SHA-256 below. Nothing was executed; only the .cpp files are compiled. The SDK's own date is not stated; it has pages (added 2006-03-01) and no colour classes (LCDConnection, LCDGfxBase: SDK 3.x, 2010+), so it is the 2006-2009 monochrome SDK.
 - Source dir: `third_party\dl\ezlcd-g15ping` (`src\*.cpp`, `src\LCDGUI\*.cpp`; headers in `include\` and `include\LCDGUI\`)
 - Defines: WIN32, _WINDOWS, NDEBUG, UNICODE, _UNICODE. UNICODE because the game's strings are UTF-16 ("Logitech LCD" at 0x73199a); the rest is the SDK sample's Release project. No other define or include fix was needed beyond `/I include /I include\LCDGUI`.
@@ -470,9 +470,9 @@ All builds succeeded. Source files are given relative to the extracted source di
 - Files (14): EZ_LCD.cpp, EZ_LCD_Page.cpp, LCDAnimatedBitmap.cpp, LCDBase.cpp, LCDBitmap.cpp, LCDCollection.cpp, LCDGfx.cpp, LCDIcon.cpp, LCDManager.cpp, LCDOutput.cpp, LCDProgressBar.cpp, LCDScrollingText.cpp, LCDStreamingText.cpp, LCDText.cpp. Nothing excluded.
 - Warnings/errors: none
 
-## ezlcd-g15ping-O2.lib
+## ezlcd-g15ping-O2.lib (exact match, linked)
 
-- Status: built (`python tools/third_party/build_ezlcd.py` builds both variants)
+- Status: built (`python tools/third_party/build_ezlcd.py` builds both variants with `/EHa`; `/O2 /EHa` matches 148 functions in `DAOrigins.exe` vs 125 for `/O2 /Ob1 /EHsc`, +23 functions / +2,925 B with 0 lost, matching `src/ThirdParty_LogitechLCD/*.cpp`'s `/EHa`)
 - Source: Logitech's "EZ LCD" wrapper (CEzLcd, CEzLcdPage, CLCD*) from the G-series LCD SDK, as vendored unmodified (files carry Logitech's copyright and 2005/2006 history; `StdAfx.h` makes `LCDUITRACE`/`LCDUIASSERT` no-ops) by GitHub repo `jakubsuchybio/Util-G15-ping`, commit `e11eff0a057989bc3ee0ddfe314a39168582eb64` (2013-09-04; the repo's first commit is 2013-07-13). Fetched by hand from `https://raw.githubusercontent.com/jakubsuchybio/Util-G15-ping/e11eff0a057989bc3ee0ddfe314a39168582eb64/{src/SDK,include/SDK}/...` into an empty `third_party\dl\ezlcd-g15ping`; the commit is the pin, per-file SHA-256 below. Nothing was executed; only the .cpp files are compiled. The SDK's own date is not stated; it has pages (added 2006-03-01) and no colour classes (LCDConnection, LCDGfxBase: SDK 3.x, 2010+), so it is the 2006-2009 monochrome SDK.
 - Source dir: `third_party\dl\ezlcd-g15ping` (`src\*.cpp`, `src\LCDGUI\*.cpp`; headers in `include\` and `include\LCDGUI\`)
 - Defines: WIN32, _WINDOWS, NDEBUG, UNICODE, _UNICODE. UNICODE because the game's strings are UTF-16 ("Logitech LCD" at 0x73199a); the rest is the SDK sample's Release project. No other define or include fix was needed beyond `/I include /I include\LCDGUI`.

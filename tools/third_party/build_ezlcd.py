@@ -2,14 +2,19 @@
 Sources are GitHub raw files pinned to a commit, fetched into their own empty dirs under
 third_party/dl/ezlcd-<name>/ (by hand, see docs/third_party_builds.md); nothing in them is executed.
 Output: third_party/build/ezlcd-<name>[-O2]/*.obj, third_party/built/ezlcd-<name>-{O2Ob1,O2}.lib
-Run: python tools/third_party/build_ezlcd.py [g15ping]
+Run: python tools/third_party/build_ezlcd.py [--out DIR] [g15ping]
 The game's LCD strings are UTF-16 ("Logitech LCD"), so UNICODE/_UNICODE are defined.
+BioWare compiled the Logitech LCD wrapper with /O2 /EHa (matching src/ThirdParty_LogitechLCD/*.cpp):
+ezlcd-g15ping-O2.lib matches 148 functions (vs 125 for /O2 /Ob1 /EHsc, +23 functions / +2,925 B, 0 lost).
 """
-import os, glob, hashlib, shutil, subprocess, sys
+import argparse, os, glob, shutil, stat, subprocess, sys
+from pathlib import Path
 
 T = os.environ.get('DAO_MSVC8_ROOT', r'C:\toolchains\msvc8')
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-TP = os.path.abspath(os.path.join(ROOT, 'third_party'))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+import daodb  # noqa: E402
+
 DEFS = ['WIN32', '_WINDOWS', 'NDEBUG', 'UNICODE', '_UNICODE']
 
 # name -> (source dir, include dirs, .cpp dirs); all relative to third_party/dl/ezlcd-<name>
@@ -28,35 +33,54 @@ env['INCLUDE'] = T + r'\VC\INCLUDE;' + T + r'\SDK\Include'
 env['LIB'] = T + r'\VC\LIB;' + T + r'\SDK\Lib'
 env['PATH'] = T + r'\VC\Bin;' + env['PATH']
 
+
 def run(cmd, cwd):
     p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
     return p.returncode, (p.stdout + p.stderr).strip()
 
-def build(name, variant, opt):
-    base = os.path.join(TP, 'dl', 'ezlcd-' + name)
+
+def build(src_root, out_root, name, variant, opt):
+    base = os.path.join(src_root, 'dl', 'ezlcd-' + name)
     incs, cdirs = SOURCES[name]
     files = []
     for d in cdirs:
         files += sorted(glob.glob(os.path.join(base, d, '*.cpp')))
     files = [f for f in files if os.path.basename(f) not in EXCLUDE.get(name, ())]
-    wd = os.path.join(TP, 'build', 'ezlcd-' + name + ('' if variant == 'O2Ob1' else '-' + variant))
-    if os.path.exists(wd): shutil.rmtree(wd)
+    wd = os.path.join(out_root, 'build', 'ezlcd-' + name + ('' if variant == 'O2Ob1' else '-' + variant))
+    if os.path.exists(wd):
+        shutil.rmtree(wd)
     os.makedirs(wd)
-    args = ['/nologo', '/c'] + opt + ['/Oy', '/GS', '/EHsc', '/Gy', '/GF', '/MT', '/GR']
+    args = ['/nologo', '/c'] + opt + ['/Oy', '/GS', '/EHa', '/Gy', '/GF', '/MT', '/GR']
     args += ['/D' + d for d in DEFS] + ['/I' + os.path.join(base, i) for i in incs]
     rc, log = run([T + r'\VC\Bin\cl.exe'] + args + files, wd)
     print(name, variant, 'cl rc', rc)
     warns = [l for l in log.splitlines() if 'error' in l or 'warning' in l]
     print('\n'.join(warns[:40]) if warns else 'no warnings')
-    if rc: print(log[-3000:]); sys.exit(1)
+    if rc:
+        print(log[-3000:])
+        sys.exit(1)
     objs = [os.path.splitext(os.path.basename(f))[0] + '.obj' for f in files]
-    out = os.path.join(TP, 'built', 'ezlcd-%s-%s.lib' % (name, variant))
+    out = os.path.join(out_root, 'built', 'ezlcd-%s-%s.lib' % (name, variant))
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    if os.path.exists(out): os.remove(out)
+    if os.path.exists(out):
+        os.chmod(out, stat.S_IWRITE)
+        os.remove(out)
     rc, l2 = run([T + r'\VC\Bin\lib.exe', '/nologo', '/OUT:' + out] + objs, wd)
     print(l2)
     print(out, len(files), 'files:', ' '.join(os.path.basename(f) for f in files))
 
-for n in (sys.argv[1:] or SOURCES):
-    build(n, 'O2Ob1', ['/O2', '/Ob1'])
-    build(n, 'O2', ['/O2'])
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--out', help='Write build/ and built/ under DIR instead of third_party/')
+    ap.add_argument('names', nargs='*', default=list(SOURCES))
+    args = ap.parse_args()
+    src_root = str(daodb.third_party())
+    out_root = os.path.abspath(args.out) if args.out else src_root
+    for n in args.names:
+        build(src_root, out_root, n, 'O2Ob1', ['/O2', '/Ob1'])
+        build(src_root, out_root, n, 'O2', ['/O2'])
+
+
+if __name__ == '__main__':
+    main()
