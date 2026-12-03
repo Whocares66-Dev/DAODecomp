@@ -103,7 +103,7 @@ static __forceinline void SetMeshStream(Renderer::VertexStreamEntry &entry, unsi
 {
     entry.stream = buffer;
     entry.offset = number;
-    entry.unk8 = offset;
+    entry.byteOffset = offset;
     entry.stride = stride;
 }
 

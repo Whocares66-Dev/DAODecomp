@@ -853,7 +853,7 @@ void Eclipse::IGraphicsInternal::BuildMixGuiQuad()
 
     Renderer::VertexStreamEntry entry;
     entry.offset = 0;
-    entry.unk8 = 0;
+    entry.byteOffset = 0;
     entry.stride = GraphicsStructures::GetVertexStride(elems);
     entry.stream = buffer;
 
@@ -940,7 +940,7 @@ void Eclipse::IGraphicsInternal::BuildVignetteMesh()
 
     Renderer::VertexStreamEntry stream;
     stream.offset = 0;
-    stream.unk8 = 0;
+    stream.byteOffset = 0;
     stream.stride = GraphicsStructures::GetVertexStride(elements);
     stream.stream = verticesStream;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);

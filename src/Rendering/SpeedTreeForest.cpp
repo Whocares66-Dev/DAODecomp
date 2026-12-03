@@ -3461,7 +3461,7 @@ void SpeedTreeForest::BuildBillboards(bool all)
         return;
     }
     Renderer::VertexStreamEntry stream;
-    stream.unk8 = 0;
+    stream.byteOffset = 0;
     stream.offset = 0;
     stream.stride = billboardVertexStride;
     stream.stream = billboardVertexStream;

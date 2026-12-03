@@ -55,14 +55,6 @@ static __forceinline const float *RadiusAddress(const float &radius)
     return &radius;
 }
 
-
-
-
-
-
-
-
-
 // From
 // src/Rendering/0x0055A450_GraphicsStructures_ObjectNodeMesh_UpdateWorldTransform.cpp
 // FUNCTION: 0x0055A450
@@ -122,12 +114,6 @@ void GraphicsStructures::ObjectNodeMesh::UpdateWorldTransform(void *a, void *b, 
         obj->setObjectToCellMatrix((float *)&values);
     }
 }
-
-
-
-
-
-
 
 // From
 // src/Rendering/0x0055AD80_GraphicsStructures_ObjectNodeMesh_BakeWorldPlacement.cpp
@@ -218,12 +204,6 @@ inline __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArray<
     return 0;
 }
 
-
-
-
-
-
-
 #include "Renderer/EclipseUmbraScene.h"
 #include "Renderer/VertexStreamList.h"
 
@@ -239,7 +219,7 @@ static __forceinline void SetMeshStream(Renderer::VertexStreamEntry &entry, unsi
 {
     entry.stream = buffer;
     entry.offset = number;
-    entry.unk8 = offset;
+    entry.byteOffset = offset;
     entry.stride = stride;
 }
 
@@ -255,7 +235,6 @@ static __forceinline Graphics::Batch *BuildMeshBatch(Graphics::GraphicsDriver *d
 unsigned int __cdecl GetVertexStride(VertexElement *elements);
 
 } // namespace GraphicsStructures
-
 
 #include "GraphicsStructures/MeshBuilderGFF.h"
 #include "GraphicsStructures/MeshBuilderXML2.h"
@@ -291,5 +270,3 @@ static __forceinline Graphics::Batch *BuildIndexedBatch(Graphics::GraphicsDriver
     return driver->CreateIndexedBatch(bp->indexBuffer, &streams, count, primitiveType, baseVertex, startIndex, 0,
                                       elements, vertices, 1, false);
 }
-
-

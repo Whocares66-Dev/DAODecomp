@@ -155,7 +155,11 @@ bool GraphicsStructures::ObjectNodeTerrain::CreateMesh(void *vertices, unsigned 
     ECBase::ECDynArray<MeshChunk *> &chunks = terrainMesh.Get()->chunks;
     chunks.push_back(reinterpret_cast<MeshChunk *const &>(vertices));
 
-    Renderer::VertexStreamEntry stream(terrainMesh.Get()->deviceBuffer0, stride);
+    Renderer::VertexStreamEntry stream;
+    stream.stream = terrainMesh.Get()->deviceBuffer0;
+    stream.offset = 0;
+    stream.byteOffset = 0;
+    stream.stride = stride;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
     streams.push_back(stream);
     this->drawBatch =

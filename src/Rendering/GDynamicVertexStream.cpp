@@ -588,7 +588,7 @@ bool Renderer::GDynamicVertexStream::Initialize()
     indexStream = driver->CreateIndexStream(0, indexBufferSize, 3, 0);
     ECBase::ECDynArray<VertexStreamEntry> streams(0);
     streams.resize(1);
-    streams.GetOrDefault(0)->unk8 = 0;
+    streams.GetOrDefault(0)->byteOffset = 0;
     streams.GetOrDefault(0)->offset = 0;
     streams.GetOrDefault(0)->stream = vertexStream;
 

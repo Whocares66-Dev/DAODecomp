@@ -343,10 +343,11 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::S
     AssignMeshName(mesh.Get(), L"SpeedTreeMesh");
     mesh.Get()->SetDeviceBuffer0(driver->CreateVertexStream(buffer, vertexCount * stride, 2, 1, 0, 0));
     Mesh *targetMesh = mesh.Get();
-    // the cast keeps the temporary's lifetime to its full expression: its slot
-    // is the early return's, as in the exe
-    const Renderer::VertexStreamEntry &binding = static_cast<const Renderer::VertexStreamEntry &>(
-        Renderer::VertexStreamEntry(targetMesh->deviceBuffer0, stride));
+    Renderer::VertexStreamEntry binding;
+    binding.stream = targetMesh->deviceBuffer0;
+    binding.offset = 0;
+    binding.byteOffset = 0;
+    binding.stride = stride;
     ECBase::ECDynArray<Renderer::VertexStreamEntry> bindings(0);
     bindings.push_back(binding);
     baseVertex = 0;

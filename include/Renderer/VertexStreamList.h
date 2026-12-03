@@ -3,32 +3,20 @@
 
 namespace Renderer
 {
-// One vertex stream of a batch, 16 bytes (the default constructor leaves it
-// unwritten; the two-argument one fills {stream, 0, 0, stride}): AddStream
-// 0x0053BBE0 builds {stream, 0, 0, stride} on its stack and appends it
-// (push_back 0x0087EBD0). The array's count constructor is the folded
-// ECDynArray<16-byte POD>(unsigned) 0x00457690 (resize with a zeroed element).
+// One vertex stream of a batch, 16 bytes POD (no user-declared constructors:
+// default-init does 0 stores while value-init VertexStreamEntry() in
+// vector::resize(unsigned) 0x004D7340 and ECDynArray(unsigned) 0x00457690
+// zero-initializes all 16 bytes). AddStream 0x0053BBE0 builds
+// {stream, 0, 0, stride} on its stack and appends it (push_back 0x0087EBD0).
 // Names of +0x4 and +0x8 INFERRED.
 struct VertexStreamEntry
 {
-    VertexStreamEntry()
-    {
-    }
-    // SpeedTreeLibrary::BuildSharedMesh 0x00537150 binds a reference to one made
-    // so: a temporary, sharing its frame slot with the early return's pointer
-    VertexStreamEntry(void *vertexStream, unsigned int vertexStride)
-        : stream(vertexStream), offset(0), unk8(0), stride(vertexStride)
-    {
-    }
     void *stream;
     union {
         unsigned int number;
         unsigned int offset;
     };
-    union {
-        unsigned int byteOffset;
-        unsigned int unk8;
-    };
+    unsigned int byteOffset;
     unsigned int stride;
 };
 

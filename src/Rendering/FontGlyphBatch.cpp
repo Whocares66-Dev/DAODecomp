@@ -151,7 +151,7 @@ GraphicsStructures::FontGlyphBatch::FontGlyphBatch(const ECBase::ECString &name,
     Renderer::VertexStreamEntry entry;
     entry.stream = vertexStream;
     entry.offset = 0;
-    entry.unk8 = 0;
+    entry.byteOffset = 0;
     entry.stride = 0x20;
     streams.push_back(entry);
     VertexElement elems[4];

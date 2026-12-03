@@ -652,7 +652,7 @@ bool GraphicsStructures::ObjectNodeCloth::CreateDrawBatch(Physics::MeshFootprint
         Renderer::VertexStreamEntry elem;
         elem.stream = vertexBuffer;
         elem.offset = 0;
-        elem.unk8 = 0;
+        elem.byteOffset = 0;
         elem.stride = meshData->verticesPosByteStride;
         ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
         streams.push_back(elem);

@@ -877,7 +877,7 @@ static __forceinline void SetMeshStream(Renderer::VertexStreamEntry &entry, unsi
 {
     entry.stream = buffer;
     entry.offset = number;
-    entry.unk8 = offset;
+    entry.byteOffset = offset;
     entry.stride = stride;
 }
 
@@ -1011,7 +1011,7 @@ bool ObjectNodeMesh::RebuildRenderMesh(unsigned count, void *vertexData, VertexE
         stream.stream = ptr1B8;
         stream.offset = 1;
         stream.stride = stride;
-        stream.unk8 = 0;
+        stream.byteOffset = 0;
         streams.push_back(stream);
         VertexElement *merged =
             static_cast<VertexElement *>(MergeVertexDeclarations(chunk->vertexElements, vertexDeclaration));

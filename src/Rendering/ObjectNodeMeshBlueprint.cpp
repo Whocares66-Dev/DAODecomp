@@ -231,7 +231,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
         stream.stream = buffer;
         stream.offset = 0;
         stream.stride = stride;
-        stream.unk8 = offset;
+        stream.byteOffset = offset;
         ECBase::ECDynArray<Renderer::VertexStreamEntry> streams(0);
         streams.push_back(stream);
 

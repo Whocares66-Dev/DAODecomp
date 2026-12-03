@@ -1499,7 +1499,7 @@ void Renderer::CreateFullScreenQuad()
         ECBase::ECDynArray<VertexStreamEntry> streams(0);
         VertexStreamEntry binding;
         binding.stream = FrameBufferEffects::s_fullScreenQuadVertexBuffer;
-        binding.unk8 = 0;
+        binding.byteOffset = 0;
         binding.offset = 0;
         binding.stride = 20;
         streams.push_back(binding);

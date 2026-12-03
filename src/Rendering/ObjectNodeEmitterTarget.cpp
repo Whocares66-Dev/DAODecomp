@@ -147,7 +147,11 @@ __forceinline void BuildTrailGeometry(const GraphicsStructures::ObjectNodeWeapon
         driver->CreateVertexStream(verts, node->segmentCount * 2 * sizeof(TrailVertex), 2, 1, false, false));
     ::operator delete(verts);
 
-    Renderer::VertexStreamEntry positions(node->positionStream, sizeof(Vector3f));
+    Renderer::VertexStreamEntry positions;
+    positions.stream = node->positionStream;
+    positions.number = 0;
+    positions.byteOffset = 0;
+    positions.stride = sizeof(Vector3f);
     Renderer::VertexStreamEntry attributes;
     attributes.stream = node->attributeStream;
     attributes.number = 1;

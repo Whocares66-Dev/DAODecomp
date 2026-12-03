@@ -242,5 +242,55 @@ GraphicsStructures::MeshBuilderXML2::MeshBuilderXML2(XMLParser2::IXMLParser *par
     DefineMeshTemplates();
 }
 
+// Built at startup (0x00ACFB40..0x00ACFD20; atexit destructors 0x00AD6040..0x00AD6130).
+#pragma bss_seg(push, ".bss$m0")
+static ECBase::ECString s_meshGffExtension(L".gff");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$m1")
+static ECBase::ECString s_vertexDataTag(L"VertexData");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$m2")
+static ECBase::ECString s_indexDataTag(L"IndexData");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$m3")
+static ECBase::ECString s_indexFormatTag(L"IndexFormat");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$m4")
+static ECBase::ECString s_nameTag(L"Name");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$m5")
+static ECBase::ECString s_versionTag(L"Version");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$m6")
+static ECBase::ECString s_mmdInternalsTag(L"MMDInternals");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$m7")
+static ECBase::ECString s_meshGroupsTag(L"MeshGroups");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$m8")
+static ECBase::ECString s_meshGroupTag(L"MeshGroup");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$m9")
+static ECBase::ECString s_addlStreamsTag(L"AddlStreams");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$ma")
+static ECBase::ECString s_addlVertexSizesTag(L"AddlVertexSizes");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$mb")
+static ECBase::ECString s_addlElemCountsTag(L"AddlElemCounts");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$mc")
+static ECBase::ECString s_addlFreqsTag(L"AddlFreqs");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$md")
+static ECBase::ECString s_addlLoopsTag(L"AddlLoops");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$me")
+static ECBase::ECString s_addlInstancedTag(L"AddlInstanced");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$mf")
+static ECBase::ECString s_vertexDeclsTag(L"VertexDecls");
+#pragma bss_seg(pop)
+
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"
