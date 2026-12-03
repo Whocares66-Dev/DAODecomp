@@ -179,7 +179,7 @@ def make_plan(jobs, source_ranges=None):
                   log=lambda s: print(s, flush=True))
     if source_ranges is not None:
         plan.source_ranges = [tuple(int(x, 16) for x in r.split('-')) for r in source_ranges.split(',') if r]
-        print('[custom-exe] source limited to %s (bisection; the rest is the exe's)' % source_ranges, flush=True)
+        print('[custom-exe] source limited to %s (bisection: the rest comes from the exe)' % source_ranges, flush=True)
     plan.library_sources()
     plan.build_source()
     plan.library_fixups()
