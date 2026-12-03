@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <string.h>
 #include <new>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 
 // best attempt, score 0 (0 = match), neon, from a run that did not finish
 // (no-result: rate limited: agy usage limit: AGY_ERROR:
@@ -213,7 +213,7 @@ void Fesl43C4State::FUN_0043C480(int **out, int *count)
     *count = nTotal;
     if (nTotal)
     {
-        Fesl::Allocator *alloc = Fesl::Allocator::GetInstance();
+        Fesl::AllocatorImpl *alloc = Fesl::Allocator::GetInstance();
         unsigned num = v.last - v.first;
         int *result = (int *)alloc->vf07_Allocate(num * sizeof(int), 2);
         Fesl43C4Entry *e = v.first;

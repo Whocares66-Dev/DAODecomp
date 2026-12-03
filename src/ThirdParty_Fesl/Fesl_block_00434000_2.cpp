@@ -6,7 +6,7 @@
 #include <intrin.h>
 #include <stddef.h>
 #include "Physics/IPhysicsTriggerReport.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 
 typedef Fesl::TxnPacket FUN_0041FDE0_context;
 struct FUN_00431280_context

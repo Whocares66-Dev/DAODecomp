@@ -5,14 +5,14 @@
 #include "Fesl/RankingServiceRegistration.h"
 #include "Fesl/AchievementManagerRegistration.h"
 #include "Fesl/TelemetryManagerRegistration.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/DebugImpl.h"
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 extern Fesl::Debug *DAT_00C1D9E8;
 

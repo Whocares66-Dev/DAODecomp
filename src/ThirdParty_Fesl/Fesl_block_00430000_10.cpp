@@ -27,7 +27,7 @@ struct Fields
 };
 bool __fastcall FUN_00421970(Fields *, void *, char *, int *, int);
 int FUN_0041E7E0(int, int, int);
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 typedef void (*Callback)();
 void FUN_00437BA0();
 void __fastcall FUN_004380E0(int *, void *, Callback, int, int, void *);
@@ -83,10 +83,10 @@ void Fesl::ConnectionStateMachine::FUN_00433B10(int error, int severity, int cat
                 text[0] = 0;
                 memset(text + 1, 0, 127);
                 sprintf(text, "ErrType=%d ErrCode=%d", severity, error);
-                system->FUN_004272A0(&request, category, text);
+                system->Goodbye(&request, category, text);
             }
             else
-                system->FUN_004272A0(&request, category, message);
+                system->Goodbye(&request, category, message);
             reinterpret_cast<TransactorImpl *>(system->vf00())->FUN_00430720(&request);
         }
         ErrorStateActivation event;

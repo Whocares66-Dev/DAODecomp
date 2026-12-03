@@ -7,7 +7,7 @@
 #include "Fesl/TitleParametersImpl.h"
 #include <stdio.h>
 #include <string.h>
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 namespace DirtySDK
 {

@@ -23,7 +23,9 @@ class TitleParameters
     virtual void *GetGameManagerParameters() = 0;
     virtual const void *GetGameManagerParameters() const = 0;
     virtual void *GetSubobject1D8() = 0;
-    virtual ~TitleParameters(); // 0x0041CC50
+    virtual ~TitleParameters()
+    {
+    } // 0x0041CC50
 };
 
 } // namespace Fesl

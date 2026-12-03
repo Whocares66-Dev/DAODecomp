@@ -202,11 +202,12 @@ void Eclipse::GroupedInputMappings::GroupedInputs::AddInputBindingEntries(int *i
     secondKeyMappings.push_back(m);
 }
 
-// The lookup by id goes to IAttribute's slot 0 directly, not through the
-// attribute's table.
+// The lookup by id goes through the slot-0 vcall thunk (a pointer to the
+// member), not the attribute's own call.
 static __forceinline void *FindMemberOf(SmartData::IAttribute *attr, unsigned int id)
 {
-    return attr->SmartData::IAttribute::FindMember(id);
+    void *(SmartData::IAttribute::*find)(unsigned int) = &SmartData::IAttribute::FindMember;
+    return (attr->*find)(id);
 }
 
 // FUNCTION: 0x00894630

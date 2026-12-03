@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <stdlib.h>
 #include <stdio.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/AchievementService.h"
 #include "Fesl/TxnPacket.h"
 
@@ -24,7 +24,7 @@ struct Context
     char pad[0xd4];
     Object *unkD4;
 };
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 extern Context *DAT_00C1D9E4;
 static __forceinline Object *Make(Context *context)
 {

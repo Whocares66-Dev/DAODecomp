@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 struct FeslInner
 {
     char pad[0x92c];

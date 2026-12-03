@@ -1,16 +1,11 @@
 #pragma once
 #include "GraphicsStructures/ConstructTask.h"
 
-#include "VC8StringOperations.h"
+#include "ECBase/ECString.h"
 
 namespace Multithreading
 {
 class Event;
-}
-
-namespace ECBase
-{
-class ECString;
 }
 
 namespace Graphics
@@ -24,8 +19,8 @@ class ConstructCrustObjectTask : public ConstructTask
 {
   public:
     Multithreading::Event *doneEvent;
-    std::wstring first;
-    std::wstring second;
+    ECBase::ECString first;
+    ECBase::ECString second;
     Graphics::IBaseObject *crustTarget;
     int unk5C;
     int unk60;

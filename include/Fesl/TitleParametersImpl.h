@@ -7,12 +7,26 @@
 // 14 for the subobject at +0x1D8, and slot 15 scalar deleting destructor
 // 0x0042E1A0). Method names are inferred from the subobject dump headers
 // printed by 0x004299C0 and its callees.
+#include "Fesl/TitleParameters.h"
+#include "Fesl/TitleInfoImpl.h"
+#include "Fesl/ServerInfoImpl.h"
+#include "Fesl/FrameworkParametersImpl.h"
+#include "Fesl/ServiceRegistrar.h"
+#include "Fesl/AchievementManagerParametersImpl.h"
+#include "Fesl/AssociationManagerParametersImpl.h"
+#include "Fesl/ClubManagerParametersImpl.h"
+#include "Fesl/GameManagerParametersImpl.h"
+#include "Fesl/AllocatorImpl.h"
 #include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 namespace Fesl
 {
 
-class TitleParametersImpl
+class TitleParametersImpl : public TitleParameters
 {
   public:
     TitleParametersImpl(); // 0x00429830
@@ -32,33 +46,35 @@ class TitleParametersImpl
     virtual void *GetGameManagerParameters();                    // slot 12, 0x00429920 (returns +0x21C)
     virtual const void *GetGameManagerParameters() const;        // slot 13, 0x00429920 (returns +0x21C)
     virtual void *GetSubobject1D8();                             // slot 14, 0x00429930 (returns +0x1D8)
-    virtual ~TitleParametersImpl();                                  // slot 15, 0x0042E1A0 (scalar deleting; body
-                                                                 // 0x00429940)
 
     void Dump(const char *name); // 0x004299C0
 
-    char titleInfo[0x84];                    // +0x004 (vftable 0x00AE3310, "TitleInfo")
-    char serverInfo[0x11C];                  // +0x088 (vftable 0x00AE3368, "ServerInfo")
-    char frameworkParameters[0x20];          // +0x1A4 (vftable 0x00AE33B8,
-                                             // "FrameworkParameters")
-    char unk1C4[0x14];                       // +0x1C4 (vftable 0x00AE19D0)
-    char unk1D8[0x14];                       // +0x1D8 (vftable 0x00AE35FC)
-    char achievementManagerParameters[0x0C]; // +0x1EC (vftable 0x00AE3400,
-                                             // "AchievementManagerParameters")
-    char associationManagerParameters[0x0C]; // +0x1F8 (vftable 0x00AE3410,
-                                             // "AssociationManagerParameters")
-    char clubManagerParameters[0x18];        // +0x204 (vftable 0x00AE226C,
-                                             // "ClubManagerParameters")
-    char gameManagerParameters[0x58];        // +0x21C (vftable 0x00AE3428,
-                                             // "GameManagerParameters")
+    // The deleting destructor (0x0042E1A0) frees through the FESL allocator.
+    static __forceinline void operator delete(void *memory)
+    {
+        if (!DAT_00C1D9E0)
+            printf("no FESL allocator defined\n");
+        if (DAT_00C1D9E0)
+            DAT_00C1D9E0->vf08_Free(memory, 0);
+        else
+            free(memory);
+    }
+
+    TitleInfoImpl titleInfo;                       // +0x004
+    ServerInfoImpl serverInfo;                     // +0x088
+    FrameworkParametersImpl frameworkParameters;   // +0x1A4
+    ServiceRegistrar registrar;                    // +0x1D8
+    AchievementManagerParametersImpl achievementManagerParameters; // +0x1EC
+    AssociationManagerParametersImpl associationManagerParameters; // +0x1F8
+    ClubManagerParametersImpl clubManagerParameters; // +0x204
+    GameManagerParametersImpl gameManagerParameters; // +0x21C
 };
 
 typedef char Fesl__TitleParameters_off_titleInfo[offsetof(TitleParametersImpl, titleInfo) == 0x4 ? 1 : -1];
 typedef char Fesl__TitleParameters_off_serverInfo[offsetof(TitleParametersImpl, serverInfo) == 0x88 ? 1 : -1];
 typedef char
     Fesl__TitleParameters_off_frameworkParameters[offsetof(TitleParametersImpl, frameworkParameters) == 0x1A4 ? 1 : -1];
-typedef char Fesl__TitleParameters_off_unk1C4[offsetof(TitleParametersImpl, unk1C4) == 0x1C4 ? 1 : -1];
-typedef char Fesl__TitleParameters_off_unk1D8[offsetof(TitleParametersImpl, unk1D8) == 0x1D8 ? 1 : -1];
+typedef char Fesl__TitleParameters_off_unk1D8[offsetof(TitleParametersImpl, registrar) == 0x1D8 ? 1 : -1];
 typedef char Fesl__TitleParameters_off_achievementManagerParameters
     [offsetof(TitleParametersImpl, achievementManagerParameters) == 0x1EC ? 1 : -1];
 typedef char Fesl__TitleParameters_off_associationManagerParameters

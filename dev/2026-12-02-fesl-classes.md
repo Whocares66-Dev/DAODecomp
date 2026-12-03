@@ -107,14 +107,22 @@ SetBinary, Find, Delete, GetString, GetNumber64, Reserve.
   (`FeslObject`, `TagFieldOwner`, `FeslContext` ...). Each needs its function rewritten as the class's member against
   the real types; most use local register tricks (a fastcall view of a member call, volatile loads) that a member
   call has to reproduce, so they are function-by-function work with daocheck.
-- `Debug` is split like the other pairs: `Fesl::Debug` is the interface (0x00AE16A4) with the statics Init and
-  GetInstance, `Fesl::DebugImpl` the logger (0x00AE2F5C). `Allocator` is not yet: its base's vftable (0x00AE1770,
-  destructor and six pure slots) lacks the Allocate/Free slots 7 and 8 the implementation (0x00AE2DD4) adds, so the
-  type of the global instance pointer (0x00C1D9E0) needs settling before the split.
+- `Debug` and `Allocator` are split like the other pairs. Allocator's interface vftable (0x00AE1770) is exactly the
+  destructor and six pure slots; AllocatorImpl (0x00AE2DD4) adds Allocate and Free (slots 7, 8), which is what every
+  FESL caller of the global 0x00C1D9E0 uses, so that global and Allocator::GetInstance are AllocatorImpl*.
+- TitleParametersImpl holds its parameter objects by value; its constructor 0x00429830 is empty and its destructor
+  0x00429940 is the implicit one (no own-vptr store, called by the deleting destructor 0x0042E1A0, which frees through
+  the FESL allocator). The interfaces' destructors are inline and their deleting destructors are emitted there.
+- SystemService's and GameSummaryService's request builders in their own units are members (Hello, Goodbye, Ping ...);
+  the ones still in fragments (0x0042C4A0, 0x0042C580, 0x0042C620, 0x0042C910, 0x0042C9B0, 0x0042CA80, 0x0042CCB0)
+  use the fastcall view of the attribute writer (0x00427C70) to reproduce ecx/edx and need rewriting as members.
+- Moving a service's TXN command table into its own unit only works with the table's globals defined beside it;
+  for the system and game summary services the table stays in the service unit.
 
 ## Counts (start of this work -> now)
 
-- src/ThirdParty_Fesl: 221 files, 189 of them address-named fragments -> 228 files, 152 fragments (76 class units).
-- File-private struct definitions: 1,174 -> 1,100. FeslUnknown_<addr> headers: 154 -> 91.
+- src/ThirdParty_Fesl: 221 files, 189 of them address-named fragments -> 220 files, 151 fragments (69 class units;
+  the seven one-function interface-destructor units are folded into TitleParametersImpl.cpp).
+- File-private struct definitions: 1,174 -> 1,092. FeslUnknown_<addr> headers: 154 -> 90.
 - Placeholder names still in use: the remaining FeslUnknown_<addr> classes (records, the state handlers 0..18, the
   EASTL containers' element types) and FUN_/vfNN method names.

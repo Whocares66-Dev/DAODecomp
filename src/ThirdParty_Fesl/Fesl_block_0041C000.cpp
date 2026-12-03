@@ -6,7 +6,7 @@
 #include <intrin.h>
 #include <stdlib.h>
 #include <stdio.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslDate.h"
 
 void operator delete(void *) throw();
@@ -48,7 +48,7 @@ struct FeslHolder
 };
 // Copies the holder's buffer and 16-bit value, then returns its stream state.
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 namespace ECMemory
 {

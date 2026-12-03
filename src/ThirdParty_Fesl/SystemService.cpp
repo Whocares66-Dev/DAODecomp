@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/TxnPacket.h"
 #include "Fesl/LegacyCommand.h"
+#include "Fesl/SystemService.h"
 #include "Fesl/FrameworkParameters.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/TagField.h"
@@ -70,7 +71,7 @@ static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 }
 
 // FUNCTION: 0x00426FE0
-Fesl::LegacyCommand *__stdcall FUN_00426FE0(Fesl::TxnPacket *fields)
+Fesl::LegacyCommand * Fesl::SystemService::vf04(Fesl::TxnPacket *fields)
 {
     int buffer[8];
     if (!ReadTxn(fields, buffer))
@@ -86,9 +87,7 @@ Fesl::LegacyCommand *__stdcall FUN_00426FE0(Fesl::TxnPacket *fields)
 }
 
 // FUNCTION: 0x004271B0
-void __stdcall FUN_004271B0(Fesl::TxnPacket *fields, const char *clientString, const char *sku,
-                            const char *locale, const char *clientVersion, const char *sdkVersion,
-                            const char *clientPlatform, const char *clientType)
+void Fesl::SystemService::Hello(Fesl::TxnPacket *fields, const char *clientString, const char *sku, const char *locale, const char *clientVersion, const char *sdkVersion, const char *clientPlatform, const char *clientType)
 {
     const Fesl::FrameworkParameters *parameters =
         static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters());
@@ -111,7 +110,7 @@ void __stdcall FUN_004271B0(Fesl::TxnPacket *fields, const char *clientString, c
 }
 
 // FUNCTION: 0x004272A0
-void __stdcall FUN_004272A0(Fesl::TxnPacket *receiver, int reasonCode, const char *message)
+void Fesl::SystemService::Goodbye(Fesl::TxnPacket *receiver, int reasonCode, const char *message)
 {
     const char *txnValue = DAT_00bf185c;
     receiver->Clear();
@@ -123,7 +122,7 @@ void __stdcall FUN_004272A0(Fesl::TxnPacket *receiver, int reasonCode, const cha
 }
 
 // FUNCTION: 0x00427300
-void __stdcall FUN_00427300(Fesl::TxnPacket *p)
+void Fesl::SystemService::vf1C(Fesl::TxnPacket *p)
 {
     const char *context = DAT_00bf1880;
     p->Clear();
@@ -132,7 +131,7 @@ void __stdcall FUN_00427300(Fesl::TxnPacket *p)
 }
 
 // FUNCTION: 0x00427330
-void __stdcall FUN_00427330(Fesl::TxnPacket *txn)
+void Fesl::SystemService::Ping(Fesl::TxnPacket *txn)
 {
     const char *value = DAT_00bf1850;
     txn->Clear();
@@ -141,7 +140,7 @@ void __stdcall FUN_00427330(Fesl::TxnPacket *txn)
 }
 
 // FUNCTION: 0x00427360
-void __stdcall FUN_00427360(Fesl::TxnPacket *fields)
+void Fesl::SystemService::vf18(Fesl::TxnPacket *fields)
 {
     const char *value = DAT_00bf1868;
     fields->Clear();

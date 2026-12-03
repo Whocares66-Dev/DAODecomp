@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "DirtySDK/NetConn.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/FrameworkParameters.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/AriesConnection.h"
@@ -20,7 +20,7 @@ extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 // Runs the service hub and network idle processing.
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 typedef TransactorImpl::Transactions::base_type TransactionVector;
 typedef eastl::VectorBase<Fesl::PendingTransaction, TransactorImpl::Transactions::fixed_allocator_type>
     TransactionVectorBase;

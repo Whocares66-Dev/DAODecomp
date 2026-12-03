@@ -2,6 +2,12 @@
 #include "FeslText.h"
 #include <string.h>
 
+// FUNCTION: 0x0041E120
+FeslText::FeslText()
+{
+    buf[0] = 0;
+}
+
 // FUNCTION: 0x0041E130
 FeslText *FeslText::FUN_0041E130(const char *src)
 {

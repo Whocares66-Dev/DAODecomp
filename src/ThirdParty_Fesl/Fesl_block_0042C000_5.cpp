@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <new>
 #include <intrin.h>
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include "Fesl/AriesConnection.h"
 
 extern char *DAT_00BF1988;
@@ -45,7 +45,7 @@ struct Logger
     virtual bool enabled();
 };
 extern Logger *DAT_00C1D9E8;
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 namespace DirtySDK
 {
 int TagFieldGetDelim(unsigned char *, unsigned char *, int, unsigned char *);
@@ -146,22 +146,6 @@ typedef void(__thiscall *Release)(FeslArray *, void *, int);
 namespace Fesl
 {
 
-class FeslUnknown_00429940
-{
-  public:
-    FeslUnknown_00429940();
-    virtual ~FeslUnknown_00429940();
-
-    static void operator delete(void *p)
-    {
-        if (DAT_00C1D9E0 == 0)
-            printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0 != 0)
-            DAT_00C1D9E0->vf08_Free(p, 0);
-        else
-            free(p);
-    }
-};
 } // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x0042C9B0_FUN_0042C9B0.cpp
@@ -186,18 +170,6 @@ void __stdcall FUN_0042C9B0(FeslObject *obj, const char *session, FeslOwnerId *o
         obj->SetString(buf, achievements[i]);
     }
 }
-
-// From src/ThirdParty_Fesl/0x0042E1A0_FUN_0042E1A0.cpp
-// Scalar deleting destructor of FeslUnknown_00429940 (vftable 0x00AE4124; calls
-// 0x00429940).
-// FUNCTION: 0x0042E1A0 Fesl::FeslUnknown_00429940::`scalar deleting destructor'
-namespace Fesl
-{
-FeslUnknown_00429940::FeslUnknown_00429940()
-{
-}
-
-} // namespace Fesl
 
 // From src/ThirdParty_Fesl/0x0042F070_FUN_0042F070.cpp
 // FUNCTION: 0x0042F070

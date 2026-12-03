@@ -1,11 +1,11 @@
 #pragma once
 
 #include "Fesl/FeslUnknown_0041D1B0.h"
-#include "Fesl/Allocator.h"
+#include "Fesl/AllocatorImpl.h"
 #include <stdio.h>
 #include <stdlib.h>
 
-extern Fesl::Allocator *DAT_00C1D9E0;
+extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 namespace Fesl
 {
