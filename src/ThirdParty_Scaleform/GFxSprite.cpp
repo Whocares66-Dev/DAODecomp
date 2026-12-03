@@ -392,8 +392,7 @@ bool GFxSprite::SetStandardMember(StandardMember member, const GASValue &val, bo
         SetHitTestDisableFlag(val.ToBool(GetASEnvironment()));
         return true;
 
-    case M_hitArea:
-    {
+    case M_hitArea: {
         GFxASCharacter *area = val.ToASCharacter(GetASEnvironment());
         if (area && area->IsSprite())
         {
@@ -404,8 +403,7 @@ bool GFxSprite::SetStandardMember(StandardMember member, const GASValue &val, bo
         return false;
     }
 
-    case M_scale9Grid:
-    {
+    case M_scale9Grid: {
         if (GetASEnvironment()->GetVersion() < 8)
             break;
         GASEnvironment *env = GetASEnvironment();
@@ -460,8 +458,7 @@ bool GFxSprite::GetMember(GASEnvironment *penv, GASStringContext *psc, const GAS
 
         switch (member)
         {
-        case M_transform:
-        {
+        case M_transform: {
             GPtr<GASTransformObject> transform = *new GASTransformObject(GetASEnvironment(), this);
             pval->SetAsObject(transform);
             return true;
@@ -557,14 +554,6 @@ bool GFxSprite::IsTabable() const
         return (ActsAsButton() || GetTabIndex() > 0);
     }
     return IsTabEnabledFlagTrue();
-}
-
-bool GFxSprite::IsFocusEnabled() const
-{
-    if (!FocusEnabled.IsDefined() || FocusEnabled.IsFalse())
-        return (ActsAsButton());
-    else
-        return FocusEnabled.IsTrue();
 }
 
 void GFxSprite::OnInsertionAsLevel(int level)
@@ -2104,6 +2093,26 @@ bool GFxSprite::Invoke(const char *methodNameArg, GASValue *resultArg, UInt numA
     return GAS_Invoke(methodNameArg, resultArg, this, &ASEnvironment, numArgsArg, ASEnvironment.GetTopIndex());
 }
 
+// FUNCTION: 0x009680C0
+bool GFxSprite::IsFocusEnabled() const
+{
+    if (!FocusEnabled.IsDefined())
+    {
+        GASObject *pproto = pProto;
+        if (pproto)
+        {
+            GASValue focusEnabledVal;
+            if (pproto->GetMemberRaw(ASEnvironment.GetSC(), ASEnvironment.CreateConstString("focusEnabled"),
+                                     &focusEnabledVal))
+                return focusEnabledVal.ToBool(&ASEnvironment);
+        }
+        return ActsAsButton();
+    }
+    if (FocusEnabled.IsFalse())
+        return ActsAsButton();
+    return FocusEnabled.IsTrue();
+}
+
 // FUNCTION: 0x009681B0
 void GFxSprite::OnGettingKeyboardFocus()
 {
@@ -3288,8 +3297,8 @@ void GFxSprite::OnEventLoad()
 GFxSprite::GFxSprite(GFxTimelineDef *defArg, GFxMovieDefImpl *defImplArg, GFxMovieRoot *prArg,
                      GFxASCharacter *parentArg, GFxResourceId idArg, bool loadedSeparatelyArg)
     : GFxASCharacter(defImplArg, parentArg, idArg), pDef(defArg), pRoot(prArg), pScale9Grid(0),
-      PlayStatePriv(GFxMovie::Playing), CurrentFrame(0), Level(-1), pRootNode(0), pHitArea(0), unk1C0(0), pUserDataHolder(0),
-      Flags(0), MouseStatePriv(UP)
+      PlayStatePriv(GFxMovie::Playing), CurrentFrame(0), Level(-1), pRootNode(0), pHitArea(0), unk1C0(0),
+      pUserDataHolder(0), Flags(0), MouseStatePriv(UP)
 {
     pMaskCharacter = NULL;
 

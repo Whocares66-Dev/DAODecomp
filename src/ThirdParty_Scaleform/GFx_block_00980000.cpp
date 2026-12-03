@@ -124,18 +124,6 @@ bool CompareThing::operator!=(const CompareThing &other) const
     return value != other.value;
 }
 
-struct Inner
-{
-    int pad[12];
-    int unk30;
-};
-struct X
-{
-    Inner *p;
-    bool FUN_00980D10();
-    int FUN_00980ED0(int);
-};
-
 struct Result
 {
     unsigned char value;
@@ -151,17 +139,6 @@ struct Container
     unsigned unk98;
 };
 // Retrieves an element from a segmented collection or marks the result empty.
-
-// From src/ThirdParty_Scaleform/0x00980ED0_FUN_00980ED0.cpp
-// FUNCTION: 0x00980ED0
-int X::FUN_00980ED0(int param)
-{
-    if (param == 0)
-        return p == 0;
-    if (FUN_00980D10() && p->unk30 == param)
-        return true;
-    return false;
-}
 
 // From src/ThirdParty_Scaleform/0x00980FA0_FUN_00980FA0.cpp
 // FUNCTION: 0x00980FA0

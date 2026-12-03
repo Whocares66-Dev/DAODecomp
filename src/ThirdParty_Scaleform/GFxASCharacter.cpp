@@ -3,6 +3,7 @@
 #include "gfx/GFxAction.h"
 #include "gfx/GFxNumber.h"
 #include "gfx/GFxStandardMemberTable.h"
+#include "gfx/GFxSprite.h"
 #include <math.h>
 const char *DAT_00C19D48[15] = {"normal",  "normal", "layer",      "multiply", "screen",
                                 "lighten", "darken", "difference", "add",      "subtract",
@@ -135,6 +136,25 @@ void GFxASCharacter::UpdateAlphaFlag()
         Flags |= Mask_Alpha0;
     else
         Flags &= ~Mask_Alpha0;
+}
+
+// FUNCTION: 0x0097B3D0
+void GFxASCharacter::GetAbsolutePath(GFxString *ppath) const
+{
+    if (pParent)
+    {
+        pParent->GetAbsolutePath(ppath);
+        *ppath += ".";
+        *ppath += GetName().ToCStr();
+    }
+    else if (IsSprite())
+    {
+        char nameBuff[64] = "";
+        gfc_sprintf(nameBuff, 64, "_level%d", static_cast<const GFxSprite *>(this)->GetLevel());
+        *ppath = nameBuff;
+    }
+    else
+        ppath->Clear();
 }
 
 // FUNCTION: 0x0097B4A0
@@ -667,6 +687,42 @@ GFxCharacterHandle *GFxASCharacter::GetCharacterHandle() const
         pNameHandle = *new GFxCharacterHandle(name, pParent, self);
     }
     return pNameHandle;
+}
+
+// FUNCTION: 0x0097DD20
+void GFxASCharacter::DoMouseDrag()
+{
+    GFxMovieRoot::DragState st;
+    GFxMovieRoot *proot = GetMovieRoot();
+    proot->GetDragState(&st);
+    if (this == st.pCharacter)
+    {
+        GPointF worldMouse(proot->MouseState[0].LastPosition);
+        GPointF parentMouse;
+        {
+            Matrix parentWorldMat;
+            if (pParent)
+                parentWorldMat = pParent->GetWorldMatrix();
+            parentWorldMat.TransformByInverse(&parentMouse, worldMouse);
+        }
+
+        parentMouse += st.CenterDelta;
+        if (st.Bound)
+        {
+            parentMouse.x = GTL::gclamp(parentMouse.x, st.BoundLT.x, st.BoundRB.x);
+            parentMouse.y = GTL::gclamp(parentMouse.y, st.BoundLT.y, st.BoundRB.y);
+        }
+
+        SetAcceptAnimMoves(false);
+        {
+            GASValue val(TwipsToPixels(Double(parentMouse.x)));
+            SetStandardMember(M_x, val, false);
+        }
+        {
+            GASValue val(TwipsToPixels(Double(parentMouse.y)));
+            SetStandardMember(M_y, val, false);
+        }
+    }
 }
 
 // FUNCTION: 0x0097DF50
