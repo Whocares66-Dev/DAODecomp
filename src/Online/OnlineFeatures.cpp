@@ -4762,7 +4762,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
 #include "ECLog.h"
 #include "Stub.h"
 #include "IniFile.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/TitleParametersImpl.h"
 

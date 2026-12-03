@@ -2,7 +2,7 @@
 #include "TransactorImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/Allocator.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "Fesl/FrameworkParameters.h"
 #include "DirtySDK/Util.h"

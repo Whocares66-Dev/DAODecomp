@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/Allocator.h"
 #include "Fesl/TitleParametersImpl.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "ServiceHubImpl.h"
 #include <new>
 #include <stdio.h>

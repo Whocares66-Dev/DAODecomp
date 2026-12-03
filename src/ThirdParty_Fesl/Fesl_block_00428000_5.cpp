@@ -6,7 +6,7 @@
 #include <string.h>
 #include "ErrorQueue.h"
 #include "Fesl/Allocator.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Fesl/TagFieldReader.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/PendingTransaction.h"

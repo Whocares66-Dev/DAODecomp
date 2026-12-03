@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "ServiceHubImpl.h"
 #include "Fesl/Allocator.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Fesl/FeslUnknown_0042A320.h"
 #include "Fesl/TreeNode.h"
 #include "Fesl/TxnPacket.h"

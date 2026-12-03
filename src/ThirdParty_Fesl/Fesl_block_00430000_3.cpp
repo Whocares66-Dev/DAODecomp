@@ -2,7 +2,7 @@
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include "Fesl/Allocator.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Fesl/FeslUnknown_0041CB10.h"
 #include "Fesl/CriticalSection.h"
 #include "Fesl/ServiceRegistrar.h"

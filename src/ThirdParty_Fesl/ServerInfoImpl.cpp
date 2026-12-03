@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/ServerInfoImpl.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include <string.h>
 
 extern Fesl::Debug *DAT_00C1D9E8;

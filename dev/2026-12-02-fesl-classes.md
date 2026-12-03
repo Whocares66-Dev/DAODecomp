@@ -107,7 +107,14 @@ SetBinary, Find, Delete, GetString, GetNumber64, Reserve.
   (`FeslObject`, `TagFieldOwner`, `FeslContext` ...). Each needs its function rewritten as the class's member against
   the real types; most use local register tricks (a fastcall view of a member call, volatile loads) that a member
   call has to reproduce, so they are function-by-function work with daocheck.
-- `Debug` / `Allocator`: the same interface/Impl split as the other pairs (vftables 0x00AE16A4 / 0x00AE2F5C and
-  0x00AE1770 / 0x00AE2DD4); their statics (Init, GetInstance, Shutdown: library names) move to the interface.
+- `Debug` is split like the other pairs: `Fesl::Debug` is the interface (0x00AE16A4) with the statics Init and
+  GetInstance, `Fesl::DebugImpl` the logger (0x00AE2F5C). `Allocator` is not yet: its base's vftable (0x00AE1770,
+  destructor and six pure slots) lacks the Allocate/Free slots 7 and 8 the implementation (0x00AE2DD4) adds, so the
+  type of the global instance pointer (0x00C1D9E0) needs settling before the split.
+
+## Counts (start of this work -> now)
+
+- src/ThirdParty_Fesl: 221 files, 189 of them address-named fragments -> 228 files, 152 fragments (76 class units).
+- File-private struct definitions: 1,174 -> 1,100. FeslUnknown_<addr> headers: 154 -> 91.
 - Placeholder names still in use: the remaining FeslUnknown_<addr> classes (records, the state handlers 0..18, the
   EASTL containers' element types) and FUN_/vfNN method names.

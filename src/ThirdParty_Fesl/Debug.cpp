@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/Allocator.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "DirtySDK/Net.h"
 #include "DirtySDK/NetCrit.h"
 #include <new>
@@ -21,23 +21,23 @@ extern unsigned char DAT_00BF1DE8;
 void __cdecl FUN_0041DF70(int context, const char *text);
 void __cdecl NoOp();
 
-// FUNCTION: 0x0041CAD0 Fesl::FeslUnknown_0041CAD0::`scalar deleting destructor'
+// FUNCTION: 0x0041CAD0 Fesl::Debug::`scalar deleting destructor'
 
 // FUNCTION: 0x0041DD90
-void Fesl::Debug::SetOutputCallback(int context, void(__cdecl *callback)(int, const char *))
+void Fesl::DebugImpl::SetOutputCallback(int context, void(__cdecl *callback)(int, const char *))
 {
     outputCallback = callback;
     unk0C = context;
 }
 
 // FUNCTION: 0x0041DDB0
-void Fesl::Debug::Write(const char *text)
+void Fesl::DebugImpl::Write(const char *text)
 {
     Printf(strlen(text), DAT_00AE1B1C, text);
 }
 
 // FUNCTION: 0x0041DDF0
-void Fesl::Debug::FUN_0041DDF0(unsigned size)
+void Fesl::DebugImpl::FUN_0041DDF0(unsigned size)
 {
     vf28();
     bufferSize = (size & ~7) + 128;
@@ -48,7 +48,7 @@ void Fesl::Debug::FUN_0041DDF0(unsigned size)
 }
 
 // FUNCTION: 0x0041DE50
-bool Fesl::Debug::vf28()
+bool Fesl::DebugImpl::vf28()
 {
     if (buffer)
     {
@@ -63,7 +63,7 @@ bool Fesl::Debug::vf28()
 }
 
 // FUNCTION: 0x0041DEA0
-void __cdecl Fesl::Debug::Printf(unsigned size, const char *format, ...)
+void __cdecl Fesl::DebugImpl::Printf(unsigned size, const char *format, ...)
 {
     if (outputCallback)
     {
@@ -79,7 +79,7 @@ void __cdecl Fesl::Debug::Printf(unsigned size, const char *format, ...)
 }
 
 // FUNCTION: 0x0041DF00
-int Fesl::Debug::vf20(int error, const char *source, const char *file, long line)
+int Fesl::DebugImpl::vf20(int error, const char *source, const char *file, long line)
 {
     int storage[96];
     if (error && outputCallback)
@@ -128,7 +128,7 @@ void FUN_00421060(const char *message)
 }
 
 // FUNCTION: 0x00422BF0
-Fesl::Debug::Debug()
+Fesl::DebugImpl::DebugImpl()
 {
     outputCallback = FUN_0041DF70;
     flushCallback = NoOp;
@@ -143,19 +143,19 @@ Fesl::Debug::Debug()
 }
 
 // FUNCTION: 0x00422C70
-void Fesl::Debug::Enable()
+void Fesl::DebugImpl::Enable()
 {
     enabled = true;
 }
 
 // FUNCTION: 0x00422C80
-void Fesl::Debug::Disable()
+void Fesl::DebugImpl::Disable()
 {
     enabled = false;
 }
 
 // FUNCTION: 0x00422C90
-Fesl::Debug::~Debug() throw()
+Fesl::DebugImpl::~DebugImpl() throw()
 {
     if (buffer)
     {
@@ -168,7 +168,7 @@ Fesl::Debug::~Debug() throw()
     DirtySDK::NetCritKill(reinterpret_cast<DirtySDK::NetCrit *>(crit));
 }
 
-__forceinline void Fesl::Debug::operator delete(void *p)
+__forceinline void Fesl::DebugImpl::operator delete(void *p)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -187,9 +187,9 @@ void Fesl::Debug::Init()
             printf("no FESL allocator defined\n");
         if (DAT_00C1D9E0)
         {
-            Debug *p = (Debug *)DAT_00C1D9E0->vf07_Allocate(0x40, 0);
+            DebugImpl *p = (DebugImpl *)DAT_00C1D9E0->vf07_Allocate(0x40, 0);
             if (p)
-                DAT_00C1D9E8 = new (p) Debug;
+                DAT_00C1D9E8 = new (p) DebugImpl;
             else
                 DAT_00C1D9E8 = 0;
         }
@@ -201,7 +201,7 @@ void Fesl::Debug::Init()
     }
 }
 
-// FUNCTION: 0x004275E0 Fesl::Debug::`scalar deleting destructor'
+// FUNCTION: 0x004275E0 Fesl::DebugImpl::`scalar deleting destructor'
 
 // FUNCTION: 0x0042C2D0
 void FUN_0042C2D0()

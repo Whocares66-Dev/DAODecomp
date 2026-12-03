@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "TransactorImpl.h"
 #include "ServiceHubImpl.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Fesl/CriticalSection.h"
 #include "Fesl/PendingTransaction.h"
 #include "Fesl/FeslUnknown_004235B0.h"

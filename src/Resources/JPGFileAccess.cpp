@@ -1177,7 +1177,7 @@ class FeslStatIter
 #include "SmartData/TokenManager.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "IniFile.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Fesl/TitleParametersImpl.h"
 
 using ECBase::ECString;

@@ -2,7 +2,7 @@
 #include "ServiceHubImpl.h"
 
 #include "Fesl/Allocator.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Fesl/FeslUnknown_0042A320.h"
 #include "Fesl/TreeNode.h"
 #include "Fesl/TxnPacket.h"

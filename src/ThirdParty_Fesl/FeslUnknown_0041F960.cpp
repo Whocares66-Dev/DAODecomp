@@ -2,7 +2,7 @@
 #include "Fesl/TxnPacket.h"
 #include "Fesl/RankingService.h"
 #include "Fesl/Allocator.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Fesl/AriesConnection.h"
 #include "Fesl/FrameworkParameters.h"
 #include "Fesl/TitleParametersImpl.h"

@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/FrameworkParametersImpl.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 
 extern Fesl::Debug *DAT_00C1D9E8;
 

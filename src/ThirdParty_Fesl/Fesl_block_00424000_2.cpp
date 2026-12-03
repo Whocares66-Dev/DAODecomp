@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include <string.h>
 #include "DirtySDK/TagField.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/FeslUnknown_00420960.h"
 #include "Fesl/PendingTransaction.h"

@@ -6,7 +6,7 @@
 #include "Fesl/AchievementManagerRegistration.h"
 #include "Fesl/TelemetryManagerRegistration.h"
 #include "Fesl/Allocator.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>

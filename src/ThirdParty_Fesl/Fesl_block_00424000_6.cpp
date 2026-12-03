@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <string.h>
 #include <stdio.h>
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Fesl/FeslUnknown_0041CB10.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/PendingTransaction.h"
@@ -29,7 +29,7 @@ void __cdecl FUN_00427480(void *value, Fesl::SystemService *context)
 
 // Formats and reports an assertion, then invokes the optional callback.
 // FUNCTION: 0x00427630
-int Fesl::Debug::vf18(const char *expr, const char *file, int line)
+int Fesl::DebugImpl::vf18(const char *expr, const char *file, int line)
 {
     int buffer[96];
     sprintf((char *)buffer, "assert '%.128s' at %.128s:%ld failed\n", expr, file, (long)line);

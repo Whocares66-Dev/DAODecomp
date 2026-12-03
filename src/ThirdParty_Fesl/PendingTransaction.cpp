@@ -132,7 +132,7 @@ typedef struct
     void FUN_00423460(short, int);
 } FeslConnector;
 
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Fesl/FeslUnknown_0041CB10.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/SystemService.h"

@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "TransactorImpl.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/NextChunkReader.h"
 #include "Fesl/MemCheckRequest.h"

@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Stub.h"
 #include <stddef.h>
 #include <string.h>

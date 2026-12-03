@@ -2,7 +2,7 @@
 #include "Fesl/AchievementManagerParametersImpl.h"
 #include "Fesl/AssociationManagerParametersImpl.h"
 #include "Fesl/ClubManagerParametersImpl.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 #include "Fesl/ServiceRegistrar.h"
 #include "Fesl/FrameworkParametersImpl.h"
 #include "Fesl/GameManagerParametersImpl.h"

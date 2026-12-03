@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/ListenerList.h"
 #include "Fesl/ServiceRegistrar.h"
-#include "Fesl/Debug.h"
+#include "Fesl/DebugImpl.h"
 struct FeslContext;
 struct FeslListener
 {
