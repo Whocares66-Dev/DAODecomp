@@ -1,230 +1,36 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "ServiceHubImpl.h"
-#include "Fesl/FeslDateTime.h"
-#include <string.h>
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/FeslUnknown_00437920.h"
+#include <EASTL/list.h>
+#include <EASTL/string.h>
+#include <EASTL/utility.h>
+#include <EASTL/vector.h>
 
-struct __single_inheritance CallbackTarget;
-typedef void (CallbackTarget::*Method)(int, int);
-void FUN_00437B40();
-struct MethodStorage
-{
-    int pad0[2];
-    int data[4];
-    __forceinline MethodStorage(Method member)
-    {
-        memset(data + 1, 0, sizeof(data) - sizeof(data[0]));
-        memcpy(data, &member, sizeof(member));
-    }
-};
-struct Fesl4385Callback
-{
-    void (*fn)();
-    CallbackTarget *object;
-    int data[4];
-    __forceinline Fesl4385Callback(CallbackTarget *target, Method member)
-    {
-        object = target;
-        *(volatile int *)data = 0;
-        MethodStorage storage(member);
-        memcpy(data, storage.data, sizeof(data));
-        fn = FUN_00437B40;
-    }
-};
-struct FeslInterface
-{
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8(int, const Fesl4385Callback &, int, int);
-};
-// Forwards arguments and a bound two-argument callback to virtual slot 2.
+typedef eastl::list<Fesl::FeslUnknown_00437920> HistoryList;
+typedef eastl::pair<eastl::string, eastl::string> AttributePair;
+typedef eastl::vector<AttributePair> AttributeVector;
+typedef eastl::generic_iterator<AttributePair *, void> AttributeIterator;
 
-struct Fesl4385Node
-{
-    Fesl4385Node *next;
-    Fesl4385Node *prev;
-    int pad8[4];
-    Fesl::FeslDateTime unk18, unk24;
-    int unk30[18];
-};
-void __stdcall FUN_0041CEC0(void *, int);
-// Removes a range of linked nodes and returns the end iterator.
-
-namespace Physics
-{
-class Fesl4385MemoryReadStream
-{
-  public:
-    void vfunction8(const void *p);
-};
-} // namespace Physics
-struct Fesl4385Sub
-{
-    int unk0, unk4, unk8;
-    Physics::Fesl4385MemoryReadStream s;
-    void FUN_00433270(void *p, unsigned n);
-};
-struct Fesl4385Obj
-{
-    Fesl4385Sub a;
-    Fesl4385Sub b;
-    Fesl4385Obj *FUN_00438D90(int *param, int *param2);
-};
-
-struct FeslNode
-{
-    FeslNode *FUN_00439C00(char *);
-    FeslNode *FUN_00439AD0(char *);
-    bool FUN_00439950(char *, char *, unsigned);
-};
-struct FeslService
-{
-    virtual void v00();
-    virtual void v04();
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2C();
-    virtual void v30();
-    virtual void v34();
-    virtual void v38();
-    virtual FeslNode *v3C();
-};
-struct FeslRequest
-{
-    int unk0;
-    char unk4[0x20];
-    char unk24[1];
-    bool FUN_0043A050(char *, char *, unsigned);
-};
-// Finds the two nested entries and forwards the request to the result.
-
-struct FeslAlloc
-{
-    void *FUN_0041CE80(unsigned bytes, int flags);
-    void FUN_0041CEC0(void *allocation, int bytes);
-};
-
-struct FeslStorage
-{
-    char *first;
-    char *last;
-    char *cap;
-    FeslAlloc allocator;
-};
-
-struct FeslEntry
-{
-    FeslStorage first;
-    FeslStorage second;
-};
-
-struct OutputIterator
-{
-    FeslEntry *position;
-};
-
-struct CopyResult
-{
-    FeslEntry *position;
-    CopyResult();
-};
-
-struct CopyTag
-{
-    CopyTag()
-    {
-    }
-};
-
-CopyResult FUN_00438A30(FeslEntry *first, FeslEntry *last, OutputIterator dest, CopyTag);
-FeslEntry *FUN_00438BD0(FeslEntry *first, FeslEntry *last, FeslEntry *dest);
-
-struct FeslVector
-{
-    FeslEntry *begin;
-    OutputIterator end;
-    FeslEntry *capacityEnd;
-    FeslAlloc allocator;
-
-    void FUN_00438ED0(FeslEntry *first, FeslEntry *last);
-    void FUN_0043ADA0(FeslEntry *first, FeslEntry *last, void *);
-};
-
-// Assigns a range of paired buffer entries, reusing vector storage when the
-// range fits.
+template <> void eastl::string::RangeInitialize(const char *, const char *);
+template <> eastl::string &eastl::string::assign(const char *, const char *);
+template <>
+AttributeIterator eastl::uninitialized_copy_impl(AttributeIterator, AttributeIterator, AttributeIterator,
+                                                 eastl::false_type);
+template <>
+template <>
+AttributePair *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do_copy(AttributePair *,
+                                                                                          AttributePair *,
+                                                                                          AttributePair *);
+template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
 
 // From src/ThirdParty_Fesl/0x004386F0_FUN_004386F0.cpp
-// FUNCTION: 0x004386F0
-Fesl4385Node **__fastcall FUN_004386F0(void *owner, void *, Fesl4385Node **out, Fesl4385Node *first, Fesl4385Node *last)
-{
-    while (first != last)
-    {
-        Fesl4385Node *next = first->next;
-        Fesl4385Node *node = next->prev;
-        node->prev->next = node->next;
-        node->next->prev = node->prev;
-        node->unk24.Fesl::FeslDateTime::~FeslDateTime();
-        node->unk18.Fesl::FeslDateTime::~FeslDateTime();
-        ((void(__thiscall *)(void *, void *, int))FUN_0041CEC0)((char *)owner + 8, node, 0x78);
-        first = next;
-    }
-    *out = last;
-    return out;
-}
+// FUNCTION: 0x004386F0 eastl::list<Fesl::FeslUnknown_00437920>::erase
+template HistoryList::iterator HistoryList::erase(HistoryList::iterator, HistoryList::iterator);
 
 // From src/ThirdParty_Fesl/0x00438D90_FUN_00438D90.cpp
-// FUNCTION: 0x00438D90
-Fesl4385Obj *Fesl4385Obj::FUN_00438D90(int *param, int *param2)
-{
-    a.unk0 = 0;
-    a.unk4 = 0;
-    a.unk8 = 0;
-    a.s.vfunction8((char *)param + 0xc);
-    a.FUN_00433270((void *)param[0], param[1]);
-    Fesl4385Sub *pb = &b;
-    pb->unk0 = 0;
-    pb->unk4 = 0;
-    pb->unk8 = 0;
-    pb->s.vfunction8((char *)param2 + 0xc);
-    pb->FUN_00433270((void *)param2[0], param2[1]);
-    return this;
-}
+// FUNCTION: 0x00438D90 eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>::pair
+template AttributePair::pair(const eastl::string &, const eastl::string &);
 
 // From src/ThirdParty_Fesl/0x0043ADA0_FUN_0043ADA0.cpp
-// FUNCTION: 0x0043ADA0
-void FeslVector::FUN_0043ADA0(FeslEntry *first, FeslEntry *last, void *)
-{
-    unsigned count = last - first;
-    if (count > static_cast<unsigned>(capacityEnd - begin))
-    {
-        FeslEntry *storage = count ? static_cast<FeslEntry *>(allocator.FUN_0041CE80(count * sizeof(FeslEntry), 0)) : 0;
-        OutputIterator destination = {storage};
-        FUN_00438A30(first, last, destination, CopyTag());
-        FUN_00438ED0(begin, end.position);
-        if (begin)
-            allocator.FUN_0041CEC0(begin, (capacityEnd - begin) * sizeof(FeslEntry));
-        begin = storage;
-        capacityEnd = storage + count;
-        end.position = storage + count;
-    }
-    else if (count <= static_cast<unsigned>(end.position - begin))
-    {
-        FeslEntry *newEnd = FUN_00438BD0(first, last, begin);
-        FUN_00438ED0(newEnd, end.position);
-        end.position = newEnd;
-    }
-    else
-    {
-        FeslEntry *middle = first + (end.position - begin);
-        FUN_00438BD0(first, middle, begin);
-        OutputIterator destination = end;
-        CopyResult result = FUN_00438A30(middle, last, destination, CopyTag());
-        end.position = result.position;
-    }
-}
+// FUNCTION: 0x0043ADA0 eastl::vector<eastl::pair<eastl::basic_string<char>, eastl::basic_string<char>>>::DoAssignFromIterator
+template void AttributeVector::DoAssignFromIterator<const AttributePair *>(const AttributePair *, const AttributePair *,
+                                                                           EASTL_ITC_NS::random_access_iterator_tag);

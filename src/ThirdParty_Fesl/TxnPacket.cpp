@@ -73,14 +73,13 @@ TxnPacket &TxnPacket::operator=(const TxnPacket &other)
 {
     if (this != &other)
     {
-        value.unk04 = other.value.unk04;
-        value.unk08 = other.value.unk08;
+        value = other.value;
         capacity = other.capacity;
         length = other.length;
         messageType = other.messageType;
-        unk1C = other.unk1C;
+        unk1C = other.GetFlags();
         status = other.status;
-        unk24 = other.unk24;
+        unk24 = other.GetUnk24();
         if (other.first)
         {
             data = other.data;
@@ -97,7 +96,7 @@ TxnPacket &TxnPacket::operator=(const TxnPacket &other)
         }
         chunkCount = other.chunkCount;
         ownsChunks = false;
-        unk28 = other.unk28;
+        unk28 = other.GetUnk28();
         unk2C = other.unk2C;
     }
     return *this;
@@ -585,7 +584,7 @@ unsigned char FUN_004208C0(FeslAriesPacket *out, TxnPacket *source)
 {
     unsigned char allocated = 0;
     out->type = source->messageType;
-    out->subtype = source->unk1C;
+    out->subtype = source->GetFlags();
     if (source->first && source->first != source->last)
     {
         unsigned length = source->length;
@@ -604,8 +603,7 @@ unsigned char FUN_004208C0(FeslAriesPacket *out, TxnPacket *source)
         out->size = source->length + 1;
     }
     out->unk10 = source->unk2C;
-    out->fields.unk04 = source->value.unk04;
-    out->fields.unk08 = source->value.unk08;
+    out->fields = source->value;
     return allocated;
 }
 

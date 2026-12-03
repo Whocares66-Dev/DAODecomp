@@ -1,189 +1,35 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "ServiceHubImpl.h"
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/AchievementManagerImpl.h"
+#include "Fesl/AchievementService.h"
 #include "Fesl/FeslUnknown_00436F30.h"
+#include "Fesl/FeslUnknown_004371B0.h"
+#include "Fesl/MemberCallback.h"
+#include "Fesl/Transactor.h"
+#include "Fesl/TxnPacket.h"
+#include "ServiceHubImpl.h"
+#include <EASTL/fixed_map.h>
+#include <EASTL/list.h>
 #include <string.h>
 
+typedef eastl::list<Fesl::FeslUnknown_00437920> HistoryList;
+typedef eastl::fixed_map<Fesl::FeslUnknown_00436F30 *, int, 50, true> ErrorMap;
+typedef ErrorMap::base_type::base_type ErrorTree;
+
 template <> void eastl::ListBase<Fesl::FeslUnknown_00437920, eastl::allocator>::DoClear();
-
-struct Fesl4386Node;
-struct FeslAllocator
-{
-    void *FUN_0041CE80(unsigned, int);
-};
-namespace Fesl
-{
-class Fesl4386FeslDateTime
-{
-  public:
-    void *FUN_00437920(const void *);
-    void FUN_00438740(Fesl4386Node *, Fesl4386Node *, Fesl4386Node *, int);
-};
-} // namespace Fesl
-struct Fesl4386Node
-{
-    Fesl4386Node *next;
-    Fesl4386Node *prev;
-    Fesl::Fesl4386FeslDateTime value;
-};
-// Copies a range of linked records before the given position.
-
-struct ListNode
-{
-    ListNode *next;
-    ListNode *prev;
-};
-void __fastcall FUN_00438500(ListNode *);
-struct FeslFields
-{
-    int data[16];
-    void *FUN_00424460(unsigned char *, int);
-};
-struct Fesl4386Class
-{
-    void Init();
-};
-void FUN_00437B40();
-struct Fesl4386ClassA;
-typedef void (Fesl4386ClassA::*Method)(int, int);
-struct Fesl4386ClassA
-{
-    void FUN_00438C30(int, int);
-};
-struct MethodStorage
-{
-    int pad0[2];
-    int data[4];
-    MethodStorage(Method m)
-    {
-        memset(data, 0, sizeof(data));
-        memcpy(data, &m, sizeof(m));
-    }
-};
-struct Fesl4386Callback
-{
-    void (*fn)();
-    void *obj;
-    int data[4];
-    Fesl4386Callback(void *p, Method m)
-    {
-        MethodStorage storage(m);
-        memcpy(data, storage.data, sizeof(data));
-        fn = FUN_00437B40;
-        obj = p;
-    }
-};
-struct Service2
-{
-    virtual void f0();
-    virtual void f4();
-    virtual void f8(void *, Fesl4386Callback *, int, int);
-};
-struct Service
-{
-    virtual Service2 *Get();
-    virtual void f4();
-    virtual void f8();
-    virtual void fc();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20();
-    virtual void f24(FeslFields *, void *, void **, int, int, int);
-};
-struct Manager
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0c();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2c();
-    virtual void f30();
-    virtual void f34();
-    virtual void f38();
-    virtual void f3c();
-    virtual void f40();
-    virtual void f44();
-    virtual void f48();
-    virtual void f4c();
-    virtual void f50();
-    virtual void f54();
-    virtual void f58();
-    virtual void f5c();
-    virtual Service *Get();
-};
-// Resets a list, registers fields, and schedules a callback.
-
-extern char DAT_00AE5504[];
-namespace Physics
-{
-struct Fesl4386MemoryReadStream
-{
-    int unk0;
-    void vfunction8(const char *);
-};
-} // namespace Physics
-struct FixedPool
-{
-    int mpHead;
-    Physics::Fesl4386MemoryReadStream stream;
-    char *mpBufferBegin;
-    char *mpBufferEnd;
-    int nodeSize;
-    void FUN_00421070(char *, int, int, int, int);
-};
-struct Params
-{
-    FixedPool pool;
-};
-struct Fesl4386Obj
-{
-    char pad0[0x2c];
-    char buffer[0x4b0];
-    Fesl4386Obj(Params *);
-    Fesl4386Obj *FUN_00439420();
-};
-// Initializes the object using a fixed pool backed by its internal buffer.
+template <> void eastl::ListBase<Fesl::FeslUnknown_00437A50, eastl::allocator>::DoClear();
+template <> ErrorTree::rbtree(const allocator_type &);
 
 bool FUN_00436E80();
-struct FeslInterface
+
+struct FeslObjectImpl
 {
-    virtual void unused();
-    virtual int count();
-    virtual int find(const char *);
+    void FUN_00438C30(Fesl::TxnPacket *, int);
 };
-struct FeslObject
-{
-    int pad[28];
-    FeslInterface interfaceObject;
-    void FUN_0043B6F0();
-    int FUN_0043B950(const char *);
-};
-// Checks the string and queries the embedded interface, initializing it if
-// necessary.
 
 // From src/ThirdParty_Fesl/0x00438740_FUN_00438740.cpp
-// FUNCTION: 0x00438740
-void Fesl::Fesl4386FeslDateTime::FUN_00438740(Fesl4386Node *pos, Fesl4386Node *first, Fesl4386Node *last, int unused)
-{
-    for (; first != last; first = first->next)
-    {
-        Fesl4386Node *node = (Fesl4386Node *)((FeslAllocator *)((char *)this + 8))->FUN_0041CE80(0x78, 0);
-        if (&node->value)
-            node->value.FUN_00437920(&first->value);
-        node->next = pos;
-        node->prev = pos->prev;
-        pos->prev->next = node;
-        pos->prev = node;
-    }
-}
+// FUNCTION: 0x00438740 eastl::list<Fesl::FeslUnknown_00437920>::DoInsert
+template void HistoryList::DoInsert<HistoryList::const_iterator>(eastl::ListNodeBase *, HistoryList::const_iterator,
+                                                                 HistoryList::const_iterator, eastl::false_type);
 
 // From src/ThirdParty_Fesl/0x00439030_FUN_00439030.cpp
 // FUNCTION: 0x00439030
@@ -194,47 +40,33 @@ void Fesl::FeslUnknown_00436F30::vf2C()
 
 // From src/ThirdParty_Fesl/0x00439350_FUN_00439350.cpp
 // FUNCTION: 0x00439350
-void __fastcall FUN_00439350(char *self, void *, int arg)
+void Fesl::FeslUnknown_004371B0::vf2C(int arg)
 {
-    ListNode *list = (ListNode *)(self + 0x80);
-    FUN_00438500(list);
-    list->next = list;
-    list->prev = list;
+    history.values.clear();
     int buffer[64];
-    FeslFields fields;
-    fields.FUN_00424460((unsigned char *)buffer, 256);
-    void *p = self + 4;
-    reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get()->f24(&fields, self + 0x68, &p, 1, arg, 0);
-    Service2 *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get()->Get();
-    service->f8(&fields, &Fesl4386Callback(self, &Fesl4386ClassA::FUN_00438C30), 0, 10000);
-    ((Fesl4386Class *)&fields)->Init();
+    TxnPacket fields((unsigned char *)buffer, 256);
+    const char *p = name;
+    static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
+        ->FUN_0042BD30(&fields, &owner, &p, 1, reinterpret_cast<AchievementService::DateRange *>(arg), 0);
+    Transactor *service =
+        reinterpret_cast<Transactor *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+    void (FeslObjectImpl::*method)(TxnPacket *, int) = &FeslObjectImpl::FUN_00438C30;
+    service->FUN_004305B0(&fields, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0, 10000);
 }
 
 // From src/ThirdParty_Fesl/0x00439420_FUN_00439420.cpp
-// FUNCTION: 0x00439420
-Fesl4386Obj *Fesl4386Obj::FUN_00439420()
-{
-    char *base = buffer;
-    Params p;
-    p.pool.mpHead = 0;
-    p.pool.stream.vfunction8(DAT_00AE5504);
-    p.pool.FUN_00421070(base, 0x4b0, 0x18, 4, 0);
-    p.pool.mpBufferBegin = base;
-    p.pool.mpBufferEnd = base + 0x4b0;
-    p.pool.nodeSize = 0x18;
-    this->Fesl4386Obj::Fesl4386Obj(&p);
-    return this;
-}
+// FUNCTION: 0x00439420 eastl::fixed_map<Fesl::FeslUnknown_00436F30 *,int,50,1,eastl::less<Fesl::FeslUnknown_00436F30 *>,eastl::allocator>::fixed_map
+template ErrorMap::fixed_map();
 
 // From src/ThirdParty_Fesl/0x0043B950_FUN_0043B950.cpp
 // FUNCTION: 0x0043B950
-int FeslObject::FUN_0043B950(const char *s)
+void *Fesl::AchievementManagerImpl::PrimarySlot34(const char *s)
 {
     if (s && *s && FUN_00436E80())
     {
-        if (interfaceObject.count() <= 0)
+        if (static_cast<int>(awards.Count()) <= 0)
             FUN_0043B6F0();
-        return interfaceObject.find(s);
+        return awards.Find(s);
     }
     return 0;
 }

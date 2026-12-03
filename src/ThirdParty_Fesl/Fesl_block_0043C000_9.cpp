@@ -1,10 +1,16 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/AchievementManagerImpl.h"
+#include "Fesl/AchievementService.h"
+#include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_004371B0.h"
+#include "Fesl/FeslUnknown_0043C330.h"
+#include "Fesl/MemberCallback.h"
+#include "Fesl/TxnPacket.h"
 #include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
+#include <new>
 #include <stdio.h>
 #include <string.h>
-#include <new>
-#include "Fesl/FeslDateTime.h"
-#include "Fesl/FeslUnknown_0043C3A0.h"
 
 typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
 template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
@@ -24,168 +30,15 @@ struct FeslData
     void FUN_00437580(int, char *);
 };
 __int64 FUN_00420BC0(short *, unsigned int);
-struct FeslObject
-{
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    char pad04[0x44];
-    int state;
-    void FUN_0043D000(void *);
-    int FUN_0043E780(char *, int);
-};
-
-struct __single_inheritance Fesl43C9ClassA;
-typedef void (Fesl43C9ClassA::*Method)(int, int);
-void FUN_00437B40();
-struct MethodBinding
-{
-    Fesl43C9ClassA *object;
-    Method method;
-    __forceinline MethodBinding(Fesl43C9ClassA *target, Method member)
-    {
-        method = member;
-        object = target;
-    }
-};
-struct Fesl43C9Callback
-{
-    void (*fn)();
-    struct
-    {
-        Fesl43C9ClassA *object;
-        unsigned words[4];
-    } storage;
-    __forceinline Fesl43C9Callback(Fesl43C9ClassA *target, Method method) : fn(FUN_00437B40)
-    {
-        MethodBinding binding(target, method);
-        memset(storage.words, 0, sizeof(storage.words));
-        memcpy(&storage, &binding, sizeof(binding));
-    }
-};
-struct Fesl43C9Obj
-{
-    bool Add(int, Fesl43C9Callback, unsigned);
-};
-struct Fesl43C9Class
-{
-    char pad[0x33d4];
-    Fesl43C9Obj callbacks;
-    void FUN_00438420(int, Fesl43C9ClassA *, Method, unsigned);
-    void FUN_00438470(int, Fesl43C9ClassA *, Method, int, int);
-};
-struct FeslFields
-{
-    int data[16];
-    void *FUN_00424460(unsigned char *, int);
-    void FUN_004244C0();
-};
-struct FeslInterface
-{
-    virtual Fesl43C9Class *vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1c();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28(FeslFields *, void *, void *, int, int);
-};
-struct Fesl43C9Container
-{
-    char pad[0x40];
-    char *begin;
-    char *end;
-    void *FUN_00437BF0(int);
-};
-struct FeslLookup
-{
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1c();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2c();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3c();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4c();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5c();
-    virtual void vf60();
-    virtual void vf64();
-    virtual int vf68();
-    Fesl43C9Container *FUN_00439C00(const char *);
-    int FUN_00437650(int);
-};
-struct FeslManager
-{
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual void vfC();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1c();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2c();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual FeslLookup *vf3c();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4c();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual void vf5c();
-    virtual FeslInterface *vf60();
-};
-int __fastcall FUN_00437650(FeslLookup *, void *, int);
-void __fastcall FUN_00438470(Fesl43C9Class *, void *, int, Fesl43C9ClassA *, Method, int, int);
-struct Fesl43C9ClassA
-{
-    virtual void vf0();
-    virtual void vf4();
-    virtual void vf8();
-    virtual int vfC();
-    char key[0x64];
-    int unk68[4];
-    int unk78;
-    void FUN_0043E500(int, int);
-    void FUN_0043F720();
-};
 
 // From src/ThirdParty_Fesl/0x0043E780_FUN_0043E780.cpp
 // Parses and verifies records separated by at signs.
 // FUNCTION: 0x0043E780
-int FeslObject::FUN_0043E780(char *data, int size)
+int Fesl::AchievementManagerImpl::PrimarySlot14(char *data, int size)
 {
     if (state == 3)
         return -105;
-    vf4();
+    PrimarySlot10();
     if (!data)
         return 0;
     int type;
@@ -205,7 +58,7 @@ int FeslObject::FUN_0043E780(char *data, int size)
             Fesl::FeslUnknown_0043C3A0 *d = (Fesl::FeslUnknown_0043C3A0 *)raw;
             new (d) Fesl::FeslUnknown_0043C3A0();
             reinterpret_cast<FeslData *>(d)->FUN_00437580(type, s);
-            FUN_0043D000(d);
+            FUN_0043D000(*d);
             s = p + 1;
             p = strstr(s, "@");
             d->Fesl::FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0();
@@ -218,44 +71,44 @@ int FeslObject::FUN_0043E780(char *data, int size)
 // From src/ThirdParty_Fesl/0x0043F720_FUN_0043F720.cpp
 // Advances to the next entry and schedules its completion callback.
 // FUNCTION: 0x0043F720
-void Fesl43C9ClassA::FUN_0043F720()
+void Fesl::FeslUnknown_004371B0::vf24()
 {
-    unk78 = vfC();
-    FeslLookup *first = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf3c();
-    Fesl43C9Container *c = first->FUN_00439C00(key);
+    index = vf0C();
+    AchievementManagerImpl *mgr = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+    FeslUnknown_0043C330 *c = mgr->FindGroup(name);
     if (c)
     {
-        if (unk78 >= (c->end - c->begin) / 0x88 - 1)
+        if (index >= static_cast<int>(c->entries.size()) - 1)
         {
-            Fesl43C9Class *p = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf60()->vf0();
-            FeslLookup *l = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf3c();
-            p->FUN_00438420(l->FUN_00437650(-0x2c8), this, &Fesl43C9ClassA::FUN_0043E500, 0);
+            TransactorImpl *p = reinterpret_cast<TransactorImpl *>(
+                static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+            AchievementManagerImpl *l = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+            p->FUN_00438420(l->FUN_00437650(-0x2c8), this, &FeslUnknown_004371B0::FUN_0043E500, 0);
             return;
         }
-        char *entry = (char *)c->FUN_00437BF0(unk78 + 1);
+        FeslUnknown_0043C3A0 *entry = c->FUN_00437BF0(index + 1);
         if (entry)
         {
-            FeslFields fields;
             int buffer[64];
-            fields.FUN_00424460((unsigned char *)buffer, 256);
-            void *value = entry + 0x3c;
-            FeslInterface *iface;
-            FeslLookup *lookup = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf3c();
-            iface = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf60();
-            typedef void(__thiscall * Submit)(FeslInterface *, FeslFields *, void *, void *, int, int);
-            Submit *submit = (Submit *)*(void **)iface + 10;
-            (*submit)(iface, &fields, unk68, &value, 1, lookup->vf68());
-            reinterpret_cast<FeslManager *>(DAT_00C1D9E4)
-                ->vf60()
-                ->vf0()
-                ->FUN_00438470((int)&fields, this, &Fesl43C9ClassA::FUN_0043E500, 0, 10000);
-            fields.FUN_004244C0();
+            TxnPacket fields(reinterpret_cast<unsigned char *>(buffer), 256);
+            const char *value = entry->key;
+            AchievementManagerImpl *lookup = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+            AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
+            typedef void(__thiscall * Submit)(AchievementService *, TxnPacket *, const AchievementService::Owner *,
+                                              const char **, unsigned, const AchievementService::Source *);
+            Submit *submit = reinterpret_cast<Submit *>(*reinterpret_cast<void **>(service)) + 10;
+            (*submit)(service, &fields, &owner, &value, 1,
+                      reinterpret_cast<const AchievementService::Source *>(lookup->GetClient()));
+            reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
+                ->FUN_00438470(&fields, this, &FeslUnknown_004371B0::FUN_0043E500, 0, 10000);
             return;
         }
     }
-    Fesl43C9Class *p = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf60()->vf0();
-    FeslLookup *l = reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf3c();
+    TransactorImpl *p =
+        reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00());
+    AchievementManagerImpl *l = static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
     int status = l->FUN_00437650(-0x2ca);
-    Fesl43C9Callback cb(this, &Fesl43C9ClassA::FUN_0043E500);
-    p->callbacks.Add(status, cb, 0);
+    void (FeslUnknown_004371B0::*method)(TxnPacket *, int) = &FeslUnknown_004371B0::FUN_0043E500;
+    TransactorImpl::QueueStatus queue = reinterpret_cast<TransactorImpl::QueueStatus>(&ErrorQueue::FUN_00420FF0);
+    (p->errors.*queue)(status, MemberCallback(FUN_00437B40, this, &method, sizeof(method)), 0);
 }

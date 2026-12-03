@@ -1,163 +1,34 @@
-// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
-#include "Fesl/ListenerSlot.h"
-#include "Fesl/ConnectionListener.h"
-#include "Fesl/TxnPacket.h"
-#include "Fesl/DebugImpl.h"
-#include "Stub.h"
-#include <stddef.h>
-#include <string.h>
-#include "Fesl/FeslDateTime.h"
-#include "Physics/ISimulatable.h" // verified class header (tools/adopt.py)
-#include <stdio.h>
-#include <string>
-#include <xmmintrin.h>
-#include <new>
-#include "Physics/ShapePrototype.h"
-#include "Graphics/IMemoryFootprint.h"
+// FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/AchievementDefinition.h"
 #include "Fesl/AllocatorImpl.h"
+#include "Fesl/ConnectionListener.h"
+#include "Fesl/ConnectionSession.h"
+#include "Fesl/ConnectionState12.h"
+#include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/CountryTable.h"
+#include "Fesl/DebugImpl.h"
+#include "Fesl/FeslDateTime.h"
+#include "Fesl/ListenerList.h"
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/NameActivation.h"
+#include "Fesl/PersonaListReader.h"
+#include "Fesl/TextList.h"
+#include "Fesl/TxnPacket.h"
+#include <EASTL/algorithm.h>
 #include <EASTL/string.h>
+#include <new>
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
 
-void operator delete(void *) throw();
+using namespace Fesl;
 
-struct RecordData
-{
-    int text[16];
-    int unk40, unk44;
-    char unk48;
-    char pad1, pad2, pad3;
-    void FUN_00431710(int, int);
-};
-struct CopyRecord
-{
-    int kind;
-    RecordData data;
-    CopyRecord *FUN_00433760(const RecordData *);
-};
-struct Context
-{
-    virtual void v00();
-    virtual void v04(int, CopyRecord *);
-    char pad[0x2c];
-    int unk30[16];
-    int *unk70;
-};
-__forceinline int *dispatch(Context *c)
-{
-    return c->unk70 ? c->unk70 : c->unk30;
-}
-typedef void(__thiscall *Callback)(void *, int);
-void __fastcall FUN_00438090(int *self, int, Callback callback, int arg);
+extern template void ListenerList::FUN_00438090<ConnectionListener>(void (ConnectionListener::*)(int), int);
+extern template void ListenerList::FUN_00438090<ConnectionListener, void>(void (ConnectionListener::*)(void *), void *);
 
-typedef void(__thiscall *DispatchFn)(int *, Callback, int);
 int FUN_0041E7E0(int, int, int);
-__forceinline void invoke(int *p, int code, Callback cb)
-{
-    ((DispatchFn)FUN_00438090)(p, cb, code);
-}
-struct FUN_00435730_Class
-{
-    int unk00;
-    Context *context;
-    int unk08, unk0c;
-    RecordData *record;
-    int unk14, unk18;
-    void FUN_00434880(Fesl::TxnPacket *, int);
-};
-// Handles a request result and dispatches it to the context.
-
-typedef void(__thiscall *Callback)(void *, int);
-
-struct Node
-{
-    virtual void v0();
-    virtual void v1(int a, int b);
-    char pad4[0x2c];
-    char list30[0x40];
-    void *ptr70;
-};
-
-int FUN_0041E7E0(int a, int b, int c);
-struct ListObj
-{
-    void FUN_00438090(Callback callback, int arg);
-};
-
-// Dispatches a message code: zero goes to the node's virtual slot 1, otherwise
-// forwards to the listener list.
-struct Dispatcher
-{
-    int unk0;
-    Node *node;
-    char pad8[0x14];
-    int unk1C;
-    void Run(Fesl::TxnPacket *s, int);
-};
-
 void __fastcall FUN_00434ED0(int **, void *, int *, int *); // 0x00434ED0, the pointer vectors' insert body
-// Finds a named record and moves it to a new allocation.
-
-namespace Physics
-{
-struct MemoryReadStream
-{
-    const char *vfunction8(const char *);
-    void *FUN_0041CE80(unsigned, int);
-    void FUN_0041CEC0(void *, int);
-};
-} // namespace Physics
-struct FeslTagHolder
-{
-    void *data;
-    int index;
-    int count;
-    FeslTagHolder *FUN_00421AE0(void *);
-    bool FUN_00421B20(char *, int);
-};
-struct List;
-struct FeslStorage;
-struct FeslState
-{
-    int unk0;
-    List *list;
-    void FUN_00436160(int);
-    void FUN_004361C0(FeslStorage *);
-};
-#pragma pack(push, 1)
-struct FeslStorage
-{
-    char *begin;
-    char *end;
-    char *capacity;
-    Physics::MemoryReadStream alloc;
-};
-#pragma pack(pop)
-struct FeslContext
-{
-    char pad[8];
-    FeslState *state;
-};
-struct FeslConnection
-{
-    void FUN_00438090(void(__thiscall *)(void *, int), int);
-    char pad[0x30];
-    int callbacks[16];
-    int *callbackPtr;
-    char pad74[8];
-    FeslContext *context;
-};
-struct FeslResponse
-{
-    int unk0;
-    FeslConnection *connection;
-};
-void __fastcall FUN_00433890(List **);
-void __fastcall FUN_004361C0(List **, int, FeslStorage *);
-void *__stdcall FUN_0041CE80(unsigned, int);
-void __stdcall FUN_0041CEC0(void *, int);
-typedef void(__thiscall *Callback)(void *, int);
-void __fastcall FUN_00438090(int *, int, Callback, int);
-// Reads persona strings and notifies registered callbacks.
+void __fastcall FUN_004361C0(TextStore *, int, const eastl::string *);
 
 struct FeslBuffer
 {
@@ -175,115 +46,89 @@ struct FeslReader
     FeslBuffer *buffer;
     void FUN_00436C50(int *out);
 };
-// Reads a big-endian four-byte value and adjusts its sign bias.
 
-struct Fields
+struct AwardOwnerFields
 {
     int a, b, c, d;
 };
-struct Source
+struct AwardRecordSource
 {
     int a, b, c, d;
     char first[32];
     char second[32];
     Fesl::FeslDateTime date;
-    int unk5c[3];
-    int unk68;
+    int reserved[3];
+    int awardCount;
 };
-__forceinline void copyString(char *dst, const char *src)
+__forceinline void copyAwardString(char *dst, const char *src)
 {
     if (!src)
         *dst = 0;
     else
         strncpy(dst, src, 32);
 }
-class FUN_00437470
+class AwardHistoryEntry
 {
     int a, b, c, d;
     Fesl::FeslDateTime date;
-    int unk1c;
+    int count;
     char second[32], first[32];
 
   public:
-    FUN_00437470(const Source &source);
+    AwardHistoryEntry(const AwardRecordSource &source);
 };
-// Copies fields and strings from the source record.
-
-// Copies up to 32 chars into the object at +0x20; null clears its first byte.
-
-class FeslTextOwner
-{
-  public:
-    int pad0[8];
-    void SetText(const char *s);
-};
-
-char *__cdecl strncpy(char *dst, const char *src, size_t count);
 
 struct FeslData
 {
     char pad0[0x18];
-    char unk18[0x24];
-    char unk3C[0x28];
-    int unk64;
+    char firstText[0x24];
+    char secondText[0x28];
+    int numericValue;
     char pad68[0xc];
-    bool unk74;
+    bool hasValue;
     void FUN_00437580(int, char *);
 };
 
-// Splits and parses two strings and an integer from a semicolon-delimited
-// value.
-
-// Both standalone headers redeclare types embedded in the sphere header.
-namespace shape_header
-{
-}
-namespace footprint_header
-{
-}
-
 // From src/ThirdParty_Fesl/0x00434880_FUN_00434880.cpp
 // FUNCTION: 0x00434880
-void FUN_00435730_Class::FUN_00434880(Fesl::TxnPacket *result, int unused)
+void Fesl::ConnectionState12::FUN_00434880(Fesl::TxnPacket *result, int unused)
 {
-    unk18 = 0;
+    recordTransaction = 0;
     unsigned code = result->GetStatus();
     if (!code)
     {
-        context->v04(12, 0);
+        dispatcher->EnterState(12, 0);
         return;
     }
-    if (code == 0xa0 && record->unk48)
+    if (code == 0xa0 && record->flag)
     {
-        CopyRecord copy;
-        copy.FUN_00433760(record);
-        context->v04(13, &copy);
-        copy.data.FUN_00431710(0, 0);
+        char storage[sizeof(NameActivation)];
+        new (storage) NameActivation(record);
+        dispatcher->EnterState(13, reinterpret_cast<int>(storage));
+        reinterpret_cast<NameActivation *>(storage)->record.FUN_00431710(0, 0);
         return;
     }
-    Context *c = context;
+    ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     if (code == 0xa0 || code == 0xa3)
         FUN_0041E7E0(0x41434354, 0x45525252, code);
-    int *p = dispatch(c);
-    ((DispatchFn)FUN_00438090)(p, (Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::OnPersonaListFailed), code);
+    owner->GetListeners()->FUN_00438090(&ConnectionListener::OnPersonaListFailed, code);
 }
 
 // From src/ThirdParty_Fesl/0x00434A70_FUN_00434A70.cpp
 // FUNCTION: 0x00434A70
-void Dispatcher::Run(Fesl::TxnPacket *s, int)
+void Fesl::ConnectionState12::FUN_00434A70(Fesl::TxnPacket *s, int)
 {
-    unk1C = 0;
+    valueTransaction = 0;
     unsigned int code = s->GetStatus();
     if (code == 0)
     {
-        node->v1(0xc, 0);
+        dispatcher->EnterState(0xc, 0);
         return;
     }
-    Node *n = node;
+    ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     if (code == 0xa0 || code == 0xa3)
         FUN_0041E7E0(0x41434354, 0x45525252, code);
-    ((ListObj *)(n->ptr70 ? n->ptr70 : (void *)n->list30))
-        ->FUN_00438090((Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::vf34), code);
+    owner->GetListeners()->FUN_00438090(&ConnectionListener::vf34, code);
 }
 
 // From src/ThirdParty_Fesl/0x00435C60_FUN_00435C60.cpp
@@ -341,16 +186,16 @@ void Fesl::CountryTable::vf10(const char *code, int destination)
 
 // From src/ThirdParty_Fesl/0x00436410_FUN_00436410.cpp
 // FUNCTION: 0x00436410
-void __fastcall FUN_00436410(FeslResponse *self, int, Fesl::TxnPacket *input, int unused)
+void Fesl::ConnectionState12::FUN_00436410(Fesl::TxnPacket *input, int unused)
 {
-    FeslTagHolder tags;
+    PersonaListReader tags;
     tags.FUN_00421AE0(input);
-    FeslState *state = self->connection->context->state;
+    TextList *list = static_cast<ConnectionStateMachine *>(dispatcher)->session->list08;
     unsigned error = input->GetStatus();
     if (error)
     {
         Fesl::Debug::GetInstance()->Printf(0x80, "ConnMgr: Error enumerating Personas (%d)\n", error);
-        FUN_00433890(&state->list);
+        reinterpret_cast<TextStore *>(&list->strings)->FUN_00433890();
     }
     else
     {
@@ -359,45 +204,18 @@ void __fastcall FUN_00436410(FeslResponse *self, int, Fesl::TxnPacket *input, in
         char *buffer = (char *)bufferWords;
         while (tags.FUN_00421B20(buffer, 256))
             ++count;
-        ((FeslState *)&state->list)->FUN_00436160(count);
-        tags.index = 0;
+        reinterpret_cast<TextStore *>(&list->strings)->FUN_00436160(count);
+        reinterpret_cast<int *>(&tags)[1] = 0;
         while (tags.FUN_00421B20(buffer, 256))
         {
-            Physics::MemoryReadStream temp;
-            FeslStorage storage;
-            const char *name = temp.vfunction8("EASTL basic_string");
-            storage.begin = 0;
-            storage.end = 0;
-            storage.capacity = 0;
-            storage.alloc.vfunction8(name);
-            char *finish = buffer + strlen(buffer);
-            unsigned length = finish - buffer;
-            unsigned n = length + 1;
-            if (n > 1)
-            {
-                storage.end = (char *)storage.alloc.FUN_0041CE80(n, 0);
-                storage.capacity = storage.end + n;
-            }
-            else
-            {
-                storage.end = reinterpret_cast<char *>(&eastl::gEmptyString);
-                storage.capacity = (reinterpret_cast<char *>(&eastl::gEmptyString) + 1);
-            }
-            storage.begin = storage.end;
-            char *dst = storage.begin;
-            memmove(dst, buffer, length);
-            storage.end = finish + (dst - buffer);
-            *storage.end = 0;
-            ((FeslState *)&state->list)->FUN_004361C0(&storage);
-            if (storage.capacity - storage.begin > 1 && storage.begin)
-                storage.alloc.FUN_0041CEC0(storage.begin, storage.capacity - storage.begin);
+            eastl::string value(buffer);
+            ((void(__thiscall *)(TextStore *, const eastl::string *))FUN_004361C0)(
+                reinterpret_cast<TextStore *>(&list->strings), &value);
         }
     }
-    int *callbacks = self->connection->callbackPtr;
-    if (!callbacks)
-        callbacks = self->connection->callbacks;
-    ((FeslConnection *)callbacks)
-        ->FUN_00438090((Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::OnPersonaListReceived), (int)state);
+    static_cast<ConnectionStateMachine *>(dispatcher)
+        ->GetListeners()
+        ->FUN_00438090(&ConnectionListener::OnPersonaListReceived, static_cast<void *>(list));
 }
 
 // From src/ThirdParty_Fesl/0x00436C50_FUN_00436C50.cpp
@@ -429,26 +247,20 @@ void FeslReader::FUN_00436C50(int *out)
 
 // From src/ThirdParty_Fesl/0x00437470_FUN_00437470.cpp
 // FUNCTION: 0x00437470
-FUN_00437470::FUN_00437470(const Source &source) : a(0), b(0), c(0)
+AwardHistoryEntry::AwardHistoryEntry(const AwardRecordSource &source) : a(0), b(0), c(0)
 {
-    *(Fields *)&a = *(const Fields *)&source.a;
+    *(AwardOwnerFields *)&a = *(const AwardOwnerFields *)&source.a;
     date = source.date;
-    unk1c = source.unk68;
-    copyString(second, source.second);
-    copyString(first, source.first);
+    count = source.awardCount;
+    copyAwardString(second, source.second);
+    copyAwardString(first, source.first);
 }
 
 // From src/ThirdParty_Fesl/0x00437560_FUN_00437560.cpp
 // FUNCTION: 0x00437560
-void FeslTextOwner::SetText(const char *s)
+void Fesl::AchievementDefinition::FUN_00437560(const char *s)
 {
-    char *dst = (char *)((int)this + 0x20);
-    if (s == 0)
-    {
-        *dst = '\0';
-        return;
-    }
-    strncpy(dst, s, 0x20);
+    copyAwardString(description, s);
 }
 
 // From src/ThirdParty_Fesl/0x00437580_FUN_00437580.cpp
@@ -459,11 +271,11 @@ void FeslData::FUN_00437580(int type, char *value)
     {
         char *p = strstr(value, ";");
         *p = 0;
-        sscanf(value, "%32s", unk3C);
+        sscanf(value, "%32s", secondText);
         char *q = strstr(p + 1, ";");
         *q = 0;
-        sscanf(p + 1, "%32s", unk18);
-        sscanf(q + 1, "%d", &unk64);
-        unk74 = true;
+        sscanf(p + 1, "%32s", firstText);
+        sscanf(q + 1, "%d", &numericValue);
+        hasValue = true;
     }
 }
