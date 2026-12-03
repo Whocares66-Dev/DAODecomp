@@ -633,3 +633,5 @@ int Renderer::SOSMResetInvisibles::Get()
 {
     return 11;
 }
+
+Vector3 Renderer::SODistanceSort::s_eyePosition;

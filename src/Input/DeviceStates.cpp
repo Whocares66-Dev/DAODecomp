@@ -93,3 +93,6 @@ Input::DeviceStates::DeviceStates() : ECBase::ECList<ECInput::Event>(ECInput::Ev
 {
     AddRawInputDevice();
 }
+
+int Input::DeviceStates::s_nextDeviceIndex;
+unsigned Input::DeviceStates::s_rawInputDeviceIndex;

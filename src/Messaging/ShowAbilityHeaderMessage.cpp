@@ -8,10 +8,9 @@ unsigned int ShowAbilityHeaderMessage::GetType::s_guard;
 // FUNCTION: 0x00775A50
 void *ShowAbilityHeaderMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((ShowAbilityHeaderMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        ShowAbilityHeaderMessage::GetType::s_guard = ShowAbilityHeaderMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

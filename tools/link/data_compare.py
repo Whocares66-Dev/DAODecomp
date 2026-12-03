@@ -49,6 +49,7 @@ from coff import Coff, Pe  # noqa: E402  (tools/, on the path through linklib)
 
 OUT = L.LINK / 'data'
 DIR32, DIR32NB, REL32 = 0x06, 0x07, 0x14
+PADBYTE, CALLOP, JMPOP = bytes([0xcc]), bytes([0xe8]), bytes([0xe9])
 SKIP_FLAGS = 0x200 | 0x800  # LNK_INFO (.drectve, .sxdata), LNK_REMOVE (.debug$*)
 
 
@@ -174,6 +175,8 @@ class Space:
         self.contested = set()   # keys learned two ways
         self.seckind = {}        # seckey -> 'code' | 'data'
         self.layout_conflicts = Counter()
+        self._same = {}
+        self._starts = None
 
     def in_image(self, a):
         return self.pe.section_of(a) is not None
@@ -223,6 +226,35 @@ class Space:
             return False
         return want is None or (sec == '.text') == (want == 'code')
 
+    def same_code(self, a, b):
+        """Whether two exe addresses hold the same function body (an identical-code fold the original linker made: a vftable
+        slot points at the one it kept, ours at another with the same bytes)."""
+        if a == b or self.pe.section_of(a) != '.text' or self.pe.section_of(b) != '.text':
+            return False
+        key = (min(a, b), max(a, b))
+        if key not in self._same:
+            self._same[key] = self._same_code(a, b)
+        return self._same[key]
+
+    def _same_code(self, a, b):
+        if self._starts is None:
+            tab = L.daodb.table()
+            self._starts = sorted(ad for ad, r in tab.items() if r['kind'] == 'function')
+        ends = []
+        for x in (a, b):
+            i = bisect.bisect_right(self._starts, x)
+            if i == 0 or self._starts[i - 1] != x or i >= len(self._starts):
+                return False
+            ends.append(self._starts[i] - x)
+        n = ends[0]
+        if n != ends[1] or n > 64:
+            return False
+        try:
+            ba, bb = self.pe.read(a, n).rstrip(PADBYTE), self.pe.read(b, n).rstrip(PADBYTE)
+        except ValueError:
+            return False
+        return ba == bb and len(ba) > 0 and CALLOP not in ba and JMPOP not in ba
+
     def derive_bases(self):
         """Section bases from the symbols they define. Returns the number of new bases."""
         new = 0
@@ -256,7 +288,7 @@ def compare_unit(sp, u, base):
     except ValueError:
         return dict(diffs=list(range(len(d))), relocs=[], inferred=[], exe=b'', outside=True)
     mask = bytearray(len(d))
-    relocs, inferred = [], []
+    relocs, inferred, inferred_at = [], [], []
     for off, typ, t, addend in u['relocs']:
         w = 4 if typ in (DIR32, DIR32NB, REL32) else 2 if typ == 0x0A else 4
         mask[off:off + w] = b'\1' * min(w, len(d) - off)
@@ -278,15 +310,40 @@ def compare_unit(sp, u, base):
             elif k is not None and sp.kind_ok(t, implied):
                 relocs.append((off, 'unresolved', None, ev, None, t))
                 inferred.append((k, v))
+                inferred_at.append((off, k, v))
             else:
                 relocs.append((off, 'mismatch', 'not in the image' if not sp.in_image(implied) else
                                'in the wrong kind of section', ev, None, t))
             continue
         a, how = r
-        status = 'match' if a == implied else 'mismatch'
+        status = 'match' if a == implied or sp.same_code(a, implied) else 'mismatch'
         relocs.append((off, status, how, ev, a, t))
     diffs = [i for i in range(len(d)) if not mask[i] and d[i] != exe[i]]
-    return dict(diffs=diffs, relocs=relocs, inferred=inferred, exe=exe, outside=False)
+    return dict(diffs=diffs, relocs=relocs, inferred=inferred, inferred_at=inferred_at, exe=exe, outside=False)
+
+
+def _symbol_inferences(sp, u):
+    """(key, value) learned from the symbols of a non-COMDAT section that have an exe address of their own and compare
+    clean over their own bytes (bytes equal, every relocation either matching or unresolved and unambiguous)."""
+    out = []
+    syms = sorted(u['syms'], key=lambda s: s[1])
+    for i, (n, v, st) in enumerate(syms):
+        own = sp.local.get((u['src'], n)) if st != 2 else sp.name.get(n)
+        if not own:
+            continue
+        lo = 0 if i == 0 else v
+        nxt = next((s[1] for s in syms[i + 1:] if s[1] > v), len(u['data']))
+        if i + 1 < len(syms) and syms[i + 1][1] == v:
+            nxt = v
+        hi = max(lo, nxt)
+        r = compare_unit(sp, u, own[0] - v)
+        if r['outside'] or any(lo <= o < hi for o in r['diffs']):
+            continue
+        rel = [x for x in r['relocs'] if lo <= x[0] < hi]
+        if any(x[1] in ('mismatch', 'contested', 'other type') for x in rel):
+            continue
+        out += [(k, val) for off, k, val in r['inferred_at'] if lo <= off < hi]
+    return out
 
 
 def tname(t):
@@ -393,11 +450,28 @@ def measure_objects(a):
     vft, _ = L.vftable_map({n for n in all_def if n.startswith('??_7')})
     for n, ad in vft.items():
         sp.name.setdefault(n, (int(ad, 16), 'address library vftable'))
+    # dynamic initializers code_coverage pairs as identical (the previous run's pairs): their exe address is proven by the
+    # pairing, so their references (string and vftable literals) are learned from the exe's bytes like a matched function's
+    init_names = set()
+    pairs_file = L.LINK.parent / 'exe' / 'code_pairs.jsonl'
+    if pairs_file.exists():
+        at = defaultdict(set)
+        for line in pairs_file.read_text(encoding='utf-8').splitlines():
+            if '"initializer / atexit"' not in line:
+                continue
+            r = json.loads(line)
+            if r.get('status') == 'identical':
+                for n in r['names']:
+                    at[n].add(int(r['exe'], 16))
+        for n, ads in at.items():
+            if len(ads) == 1:
+                init_names.add(n)
+                sp.name.setdefault(n, (next(iter(ads)), 'code pair'))
     proven_names = len(sp.name)
     # code sections whose function matched per file: their absolute references are proven by the exe's bytes
     matched = {(src, r['symbol']) for src, addr, sym, r in funcs if r.get('match') or r.get('byte_diffs') == 0}
     code_units = [(key, rel) for src, key, syms, rel in code_units
-                  if rel and any((src, n) in matched for n, v, st in syms)]
+                  if rel and any((src, n) in matched or n in init_names for n, v, st in syms)]
     print('[data] %d data sections (%d COMDAT copies folded, %d with differing copies); %d names bound before data '
           '(%d learned names voted two ways)' % (len(units), sum(copies.values()), len(variants), proven_names,
                                                  learned_conflicts), flush=True)
@@ -428,6 +502,11 @@ def measure_objects(a):
                 continue
             r = compare_unit(sp, u, b[0])
             if r['outside'] or r['diffs'] or any(x[1] in ('mismatch', 'contested') for x in r['relocs']):
+                # a section that is not clean as a whole (its layout differs from the exe's, a neighbour differs): the
+                # symbols with an exe address of their own that are clean in themselves still prove their pointers
+                if u['key'][0] == 'S':
+                    for k, v in _symbol_inferences(sp, u):
+                        cands[k].add(v)
                 continue
             for k, v in r['inferred']:
                 cands[k].add(v)
@@ -490,13 +569,18 @@ def measure_objects(a):
             bounds.append((n, st, lo, max(lo, nxt), v))
         for n, st, lo, hi, v in bounds:
             cat = category(n, u['sec'], u['bss'])
-            it = dict(name=n, obj=u['src'], section=u['sec'], category=cat, size=hi - lo, external=st == 2,
+            it = dict(name=n, obj=u['src'], section=u['sec'], idx=u['idx'], offset=lo, value=v, category=cat,
+                      size=hi - lo, external=st == 2,
                       copies=1 + copies.get(u['key'], 0), copies_differ=len(variants.get(u['key'], ())))
             r, bb = r0, b
+            # direct: the symbol's own address is proven (a COMDAT is placed by its own name); otherwise only its
+            # section's layout places it, next to a neighbour that is
+            it['direct'] = u['key'][0] == 'C'
             if u['key'][0] == 'S':
                 # a symbol of a non-COMDAT section with its own exe address: compared there; the section's layout
                 # (the order and padding of the unit's globals) differs from the exe's when that is not base + offset
                 own = sp.local.get((u['src'], n)) if st != 2 else sp.name.get(n)
+                it['direct'] = bool(own)
                 if own and (b is None or own[0] != b[0] + v):
                     bb = (own[0] - v, own[1])
                     r = compare_unit(sp, u, bb[0])
@@ -516,6 +600,17 @@ def measure_objects(a):
                 items.append(it)
                 continue
             dif = [o for o in r['diffs'] if lo <= o < hi]
+            if dif and not u['bss']:
+                # the extent runs to the next symbol or the section's end, so it can include the compiler's alignment
+                # padding (zeros) where the exe has its next object: when every difference lies in that trailing zero run
+                # (shorter than the section's alignment), the symbol ends before it
+                tz = len(u['data'][lo:hi]) - len(u['data'][lo:hi].rstrip(b'\x00'))
+                pad = min(tz, max(0, (1 << max(0, (u['flags'] >> 20 & 0xF) - 1)) - 1))
+                if pad and all(o >= hi - pad for o in dif):
+                    hi -= pad
+                    dif = []
+                    it['size'] = hi - lo
+                    it['trimmed_padding'] = pad
             rel = [x for x in r['relocs'] if lo <= x[0] < hi]
             bad = [x for x in rel if x[1] in ('mismatch', 'other type')]
             unres = [x for x in rel if x[1] in ('unresolved', 'contested')]
@@ -620,6 +715,48 @@ class Map:
         return seg.count(0)
 
 
+def pe_structures(pe, img):
+    """The exe's PE directory structures in .rdata/.data: [(address, size, inventory kind, what)]. what: 'iat', 'import'
+    (descriptors, lookup tables, hint/name entries, DLL names), 'export', 'debug' (directory and its data): what the
+    linker writes; 'tls', 'tls callbacks', 'tls index', 'load config', 'safeseh': the C runtime's own data the
+    directories point at. pe: pefile.PE (fast_load), img: coff.Pe of the same file."""
+    base = pe.OPTIONAL_HEADER.ImageBase
+    dd = pe.OPTIONAL_HEADER.DATA_DIRECTORY
+    imp, dbg, rt = 'PE: import directory/IAT', 'PE: debug/TLS/load config', 'PE: export directory'
+    out = [(base + dd[12].VirtualAddress, dd[12].Size, imp, 'iat'), (base + dd[1].VirtualAddress, dd[1].Size, imp, 'import'),
+           (base + dd[0].VirtualAddress, dd[0].Size, rt, 'export')]
+
+    def dw(addr):
+        return struct.unpack('<I', img.read(addr, 4))[0]
+    pe.parse_data_directories(directories=[1, 6, 9, 10])
+    for e in getattr(pe, 'DIRECTORY_ENTRY_IMPORT', []):
+        d = e.struct
+        out.append((base + d.Name, len(e.dll) + 1, imp, 'import'))
+        out.append((base + d.OriginalFirstThunk, 4 * (len(e.imports) + 1), imp, 'import'))
+        for k in range(len(e.imports)):  # the lookup table's hint/name entries
+            hn = dw(base + d.OriginalFirstThunk + 4 * k)
+            if hn and not hn & 0x80000000:
+                nl = img.read(base + hn + 2, 256).index(b'\0')
+                out.append((base + hn, 2 + nl + 1 + (nl + 1) % 2, imp, 'import'))
+    out.append((base + dd[6].VirtualAddress, dd[6].Size, dbg, 'debug'))
+    for d in getattr(pe, 'DIRECTORY_ENTRY_DEBUG', []):
+        out.append((base + d.struct.AddressOfRawData, d.struct.SizeOfData, dbg, 'debug'))
+    out.append((base + dd[9].VirtualAddress, dd[9].Size, dbg, 'tls'))
+    out.append((base + dd[10].VirtualAddress, dd[10].Size, dbg, 'load config'))
+    lc = getattr(pe, 'DIRECTORY_ENTRY_LOAD_CONFIG', None)
+    if lc is not None and getattr(lc.struct, 'SEHandlerTable', 0):
+        out.append((lc.struct.SEHandlerTable, 4 * lc.struct.SEHandlerCount, dbg, 'safeseh'))
+    tls = getattr(pe, 'DIRECTORY_ENTRY_TLS', None)
+    if tls is not None and tls.struct.AddressOfCallBacks:
+        p = tls.struct.AddressOfCallBacks
+        k = 0
+        while dw(p + 4 * k):
+            k += 1
+        out.append((p, 4 * (k + 1), dbg, 'tls callbacks'))
+        out.append((tls.struct.AddressOfIndex, 4, dbg, 'tls index'))
+    return [r for r in out if r[1] > 0]
+
+
 def inventory(placed, undefined):
     import pefile
     exe = L.daodb.EXE
@@ -656,36 +793,8 @@ def inventory(placed, undefined):
     is_text = lambda v: text_lo <= v < text_lo + text_n  # noqa: E731
 
     # PE directories
-    dd = pe.OPTIONAL_HEADER.DATA_DIRECTORY
-    mark(base + dd[12].VirtualAddress, dd[12].Size, 'PE: import directory/IAT')
-    mark(base + dd[1].VirtualAddress, dd[1].Size, 'PE: import directory/IAT')
-    mark(base + dd[0].VirtualAddress, dd[0].Size, 'PE: export directory')
-    pe.parse_data_directories(directories=[1, 6, 9, 10])
-    for e in getattr(pe, 'DIRECTORY_ENTRY_IMPORT', []):
-        d = e.struct
-        mark(base + d.Name, len(e.dll) + 1, 'PE: import directory/IAT')
-        mark(base + d.OriginalFirstThunk, 4 * (len(e.imports) + 1), 'PE: import directory/IAT')
-        for k in range(len(e.imports)):  # the lookup table's hint/name entries
-            hn = dw(base + d.OriginalFirstThunk + 4 * k)
-            if hn and not hn & 0x80000000:
-                nl = img.read(base + hn + 2, 256).index(b'\0')
-                mark(base + hn, 2 + nl + 1 + (nl + 1) % 2, 'PE: import directory/IAT')
-    mark(base + dd[6].VirtualAddress, dd[6].Size, 'PE: debug/TLS/load config')
-    for d in getattr(pe, 'DIRECTORY_ENTRY_DEBUG', []):
-        mark(base + d.struct.AddressOfRawData, d.struct.SizeOfData, 'PE: debug/TLS/load config')
-    mark(base + dd[9].VirtualAddress, dd[9].Size, 'PE: debug/TLS/load config')
-    mark(base + dd[10].VirtualAddress, dd[10].Size, 'PE: debug/TLS/load config')
-    lc = getattr(pe, 'DIRECTORY_ENTRY_LOAD_CONFIG', None)
-    if lc is not None and getattr(lc.struct, 'SEHandlerTable', 0):
-        mark(lc.struct.SEHandlerTable, 4 * lc.struct.SEHandlerCount, 'PE: debug/TLS/load config')
-    tls = getattr(pe, 'DIRECTORY_ENTRY_TLS', None)
-    if tls is not None and tls.struct.AddressOfCallBacks:
-        p = tls.struct.AddressOfCallBacks
-        k = 0
-        while dw(p + 4 * k):
-            k += 1
-        mark(p, 4 * (k + 1), 'PE: debug/TLS/load config')
-        mark(tls.struct.AddressOfIndex, 4, 'PE: debug/TLS/load config')
+    for addr, size, kind, _ in pe_structures(pe, img):
+        mark(addr, size, kind)
 
     # ours
     for addr, size, status, cat in placed:
@@ -998,6 +1107,7 @@ def inventory(placed, undefined):
         for x in re.finditer(rb'\x00+', raw[n][:min(rawn, m.size)]):
             if not any(m.kind[x.start():x.end()]):
                 m.set(m.kind, m.lo + x.start(), x.end() - x.start(), K['zero bytes'])
+    inventory.state = dict(maps=maps, raw=raw, KINDS=KINDS, OWNERS=OWNERS, tds=tds, cols=cols)  # for tools that look at ranges
     out = {}
     for n, m in maps.items():
         tabk = defaultdict(Counter)

@@ -60,7 +60,7 @@ void ItemPossessor::RaiseInventoryAddedEvent(void *item)
 {
     if (g_inventoryFlags & 2)
         return;
-    unsigned int id = (unsigned int)unk14();
+    unsigned int id = GetOwnerId();
     CCObject *obj = (CCObject *)g_clientExoApp->GetObjectById(id);
     if (obj == 0)
         return;
@@ -88,7 +88,7 @@ void ItemPossessor::RaiseInventoryRemovedEvent(void *item)
 {
     if (g_inventoryFlags & 2)
         return;
-    unsigned int id = (unsigned int)unk14();
+    unsigned int id = GetOwnerId();
     CCObject *obj = (CCObject *)g_clientExoApp->GetObjectById(id);
     if (obj == 0)
         return;
@@ -115,7 +115,7 @@ void ItemPossessor::RaiseInventoryRemovedEvent(void *item)
 // FUNCTION: 0x00763390
 void ItemPossessor::OnItemAdded(void *item)
 {
-    int value = unk14();
+    int value = GetOwnerId();
     CItem *s = (CItem *)((char *)item + 0x440);
     s->SetOwnerId(value);
     RaiseInventoryAddedEvent(item);

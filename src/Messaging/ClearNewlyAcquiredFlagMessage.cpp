@@ -8,11 +8,10 @@ unsigned int ClearNewlyAcquiredFlagMessage::GetType::s_guard;
 // FUNCTION: 0x00730FC0
 void *ClearNewlyAcquiredFlagMessage::GetType()
 {
-    static unsigned int s_guard;
 
-    if ((s_guard & 1) == 0)
+    if ((ClearNewlyAcquiredFlagMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        ClearNewlyAcquiredFlagMessage::GetType::s_guard = ClearNewlyAcquiredFlagMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

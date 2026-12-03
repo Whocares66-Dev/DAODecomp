@@ -16,7 +16,6 @@ template <>
 std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &std::basic_string<
     wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::assign(const wchar_t *,
                                                                                      ECBase::PoolString::size_type);
-template <> ECBase::PoolString &std::vector<ECBase::PoolString>::back();
 template <> void std::vector<ECBase::PoolString>::_Tidy() throw();
 template <> void std::vector<ECBase::PoolString>::pop_back();
 template <> bool std::vector<ECBase::PoolString>::empty() const;
@@ -40,7 +39,7 @@ class MaterialStateBuilderXML2 : public XMLParser2::IBuilder
     MaterialStateBuilderXML2(void *parser, void *device);                 // 0x0050ED30
 
     Multithreading::SynchSafePointer<MaterialState> synch; // +0x04
-    std::vector<ECBase::PoolString> lists;                 // +0x0C
+    ECBase::ECDynArray<ECBase::PoolString> lists;                // +0x0C
     unsigned char flag1C;                                  // +0x1C
     void *deviceHandle;                                    // +0x20
     ECBase::ECString s24;                                  // +0x24

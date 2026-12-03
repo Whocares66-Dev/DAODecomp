@@ -2,15 +2,15 @@
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUICursorMiddleButtonDownMessage::s_classInfo = {-1, 0};
+unsigned int GUICursorMiddleButtonDownMessage::GetType::s_guard;
 
 // From src/Messaging/0x00771D60_GUICursorMiddleButtonDownMessage_GetType.cpp
 // FUNCTION: 0x00771D60
 void *GUICursorMiddleButtonDownMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUICursorMiddleButtonDownMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUICursorMiddleButtonDownMessage::GetType::s_guard = GUICursorMiddleButtonDownMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

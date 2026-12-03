@@ -13,10 +13,9 @@ BuyDownloadMessage::BuyDownloadMessage()
 // FUNCTION: 0x004B25F0
 void *BuyDownloadMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((BuyDownloadMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        BuyDownloadMessage::GetType::s_guard = BuyDownloadMessage::GetType::s_guard | 1;
         BuyDownloadMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &BuyDownloadMessage::s_classInfo;

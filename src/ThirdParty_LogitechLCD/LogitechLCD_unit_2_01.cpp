@@ -1,7 +1,5 @@
 #pragma optimize("s", on)
 
-namespace
-{
 struct LcdFunctions
 {
     void *reserved00[8];
@@ -15,7 +13,6 @@ struct LcdFunctions
     unsigned long(__stdcall *setForeground)(int, int);
     unsigned long(__stdcall *request)(int, int, int);
 };
-} // namespace
 
 int DAT_00C3FAD4;
 extern LcdFunctions *DAT_00C4DAE4;

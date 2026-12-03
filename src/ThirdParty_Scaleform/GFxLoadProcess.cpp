@@ -4,7 +4,7 @@
 #include "gfx/GFxImageResource.h"
 #include "gfx/GJPEGUtil.h"
 
-extern GFxFontResourceCreator DAT_00C17D28;
+GFxFontResourceCreator DAT_00C17D28; // the font resources' creator
 
 // FUNCTION: 0x0091DCC0
 GFxImageCreator *GFxLoadStates::GetLoadTimeImageCreator(UInt loadConstants) const

@@ -15,7 +15,8 @@
 namespace std
 {
 template __declspec(noinline) void vector<Math::Float4>::resize(size_type count);
-template __declspec(noinline) void list<GraphicsStructures::Object *>::push_back(GraphicsStructures::Object *const &value);
+template __declspec(noinline) void list<GraphicsStructures::Object *>::push_back(
+    GraphicsStructures::Object *const &value);
 template __declspec(noinline) void list<GraphicsStructures::Object *>::clear();
 } // namespace std
 
@@ -103,7 +104,7 @@ static __forceinline void SetState(unsigned char v)
     Graphics::MaterialStateManager::Get()->forceSeparateAlphaBlend = v;
 }
 
-float g_preethamAirRefractiveIndex = 1.0003f;
+extern const float g_preethamAirRefractiveIndex = 1.0003f;
 float g_preethamMolecularDensity = 2.545e+25f;
 struct Color4
 {
@@ -142,7 +143,7 @@ namespace Graphics
 bool g_fogOverrideEnabled;
 bool CompareRenderablesByZDescending(IRenderable *, IRenderable *);
 } // namespace Graphics
-extern Math::Vector4f g_treeColorLevelTint;
+Math::Vector4f g_treeColorLevelTint(1.0f, 1.0f, 1.0f, 1.0f);
 
 // FUNCTION: 0x00537C60
 void Graphics::ISceneInstance::SetCamera(void *camera, bool ownsCamera, unsigned char setOwnership)
@@ -1028,3 +1029,6 @@ ECBase::ECList<GraphicsStructures::Object *> *Graphics::ISceneInstance::GetObjec
 {
     return &objects;
 }
+
+unsigned __int64 Graphics::ISceneInstance::s_backgroundCategories;
+unsigned __int64 Graphics::ISceneInstance::s_terrainCategory;

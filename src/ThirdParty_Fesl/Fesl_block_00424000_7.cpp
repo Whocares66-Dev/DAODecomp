@@ -77,7 +77,7 @@ int TagFieldGetNumber(int, int);
 
 struct FeslBaseA
 {
-    virtual void a0() = 0;
+    virtual void b0() = 0;
 };
 struct FeslBaseB
 {
@@ -93,8 +93,7 @@ struct FeslObj : FeslBaseA, FeslBaseB
     {
         FUN_00422F20();
     }
-    virtual void a0();
-    virtual void b0();
+    virtual void b0(); // both bases' slot 0: the +4 table holds its adjustor thunk 0x00425ED0
     void FUN_00422F20() throw();
 };
 

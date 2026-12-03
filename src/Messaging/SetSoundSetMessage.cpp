@@ -14,10 +14,9 @@ SetSoundSetMessage::SetSoundSetMessage()
 // FUNCTION: 0x00606400
 void *SetSoundSetMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((SetSoundSetMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        SetSoundSetMessage::GetType::s_guard = SetSoundSetMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

@@ -833,6 +833,12 @@ SmartData::Attribute<float, SmartData::NoMemberLookup> *SmartData::Attribute<flo
     return this;
 }
 
+// FUNCTION: 0x005DDC00
+template <> double SmartData::Attribute<float, SmartData::NoMemberLookup>::GetNumber()
+{
+    return Get();
+}
+
 // FUNCTION: 0x005DDC10
 template <> bool SmartData::Attribute<float, SmartData::NoMemberLookup>::SetFromAttribute(void *other)
 {
@@ -3590,6 +3596,14 @@ SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
         (this->*notify)(this);
     }
     return this;
+}
+
+// FUNCTION: 0x00735A50
+template <>
+double SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                            SmartData::ObserverNotification>::GetNumber()
+{
+    return Get();
 }
 
 // FUNCTION: 0x00735A60

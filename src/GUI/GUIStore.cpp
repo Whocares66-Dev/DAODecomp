@@ -26,9 +26,11 @@ void __stdcall SetSystemAllocator(void *allocator);
 
 namespace GUI
 {
-extern int g_scaleformAllocator;
+class ScaleformMemoryAllocator;
+extern ScaleformMemoryAllocator g_scaleformAllocator;
 
-extern int g_scaleformDebugAllocator;
+class ScaleformDebugMemoryAllocator;
+extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 
 class PrintToConsoleMessage;
 

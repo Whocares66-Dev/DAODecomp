@@ -76,8 +76,17 @@ static __forceinline FxClass *GetNodeClass()
     return DAT_00C4BDB0;
 }
 
-extern void(__cdecl *PTR_NoOp_00C1C084)(FxCompiledFaceGraph *, FxFaceGraph *);
-extern void(__cdecl *PTR_NoOp_00C1C088)(FxCompiledFaceGraph *, FxFaceGraph *);
+// The compiled graph's host hooks (destroy, before and after compiling): empty unless the host installs its own; the
+// exe folds the empty bodies into 0x005BDCF0.
+static void __cdecl IgnoreCompiledFaceGraph(FxCompiledFaceGraph *)
+{
+}
+static void __cdecl IgnoreFaceGraphCompile(FxCompiledFaceGraph *, FxFaceGraph *)
+{
+}
+void (*DAT_00C1C080)(FxCompiledFaceGraph *) = IgnoreCompiledFaceGraph;
+void(__cdecl *PTR_NoOp_00C1C084)(FxCompiledFaceGraph *, FxFaceGraph *) = IgnoreFaceGraphCompile;
+void(__cdecl *PTR_NoOp_00C1C088)(FxCompiledFaceGraph *, FxFaceGraph *) = IgnoreFaceGraphCompile;
 
 template <> inline FxArray<FxFaceGraphNodeUserProperty>::~FxArray()
 {
@@ -91,7 +100,6 @@ template <> __forceinline FxArray<float>::~FxArray()
     capacity = 0;
 }
 
-extern void (*DAT_00C1C080)(FxCompiledFaceGraph *);
 
 bool FUN_00A08DE0(FxString &key, const char *text);
 

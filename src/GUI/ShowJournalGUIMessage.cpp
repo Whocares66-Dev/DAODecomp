@@ -25,10 +25,9 @@ Messages::Message *GUI::ShowJournalGUIMessage::Create()
 // FUNCTION: 0x006085D0
 void *GUI::ShowJournalGUIMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::ShowJournalGUIMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::ShowJournalGUIMessage::GetType::s_guard = GUI::ShowJournalGUIMessage::GetType::s_guard | 1;
         GUI::ShowJournalGUIMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &GUI::ShowJournalGUIMessage::s_classInfo;

@@ -41,6 +41,7 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslDate.h"
 #include "Fesl/AccountInfo.h"
+#include "Fesl/NameRequest.h"
 #include "Fesl/TelemetryManagerImpl.h"
 #include "ServiceHubImpl.h"
 #include "ECFileAccess/FileAccess.h"

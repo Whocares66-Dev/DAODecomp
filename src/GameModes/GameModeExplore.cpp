@@ -4867,3 +4867,5 @@ bool GameModeExplore::HandleMessage_ToggleTacticalCameraMessage(void *)
 {
     return true;
 }
+
+int GameModeExplore::s_dragSelectStart[2];

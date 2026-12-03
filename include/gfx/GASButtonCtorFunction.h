@@ -19,7 +19,7 @@ class GASButtonCtorFunction : public GASCFunctionObject
     {
     }
 
-    virtual GASObject *CreateNewObject(GASStringContext *) const; // slot 12, 0x00970090
+    virtual GASObject *CreateNewObject(GASEnvironment *penv) const; // slot 12, 0x00970090
 
     static GASFunctionRef Register(GASGlobalContext *pgc); // 0x00972340
 };

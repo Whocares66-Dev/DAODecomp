@@ -2,7 +2,7 @@
 
 // From src/World/0x00A28620_TreeInstance_TreeInstance.cpp
 // FUNCTION: 0x00A28620
-TreeInstance::TreeInstance()
+inline TreeInstance::TreeInstance()
 {
     positionX = 0.0f;
     positionY = 0.0f;
@@ -16,3 +16,12 @@ TreeInstance::TreeInstance()
     tintBlue = 0.0f;
     tintAlpha = 0.0f;
 }
+
+// The exe's empty destructor is the shared bare ret 0x005BDCF0 (annotated in GFxAction_unit.cpp).
+TreeInstance::~TreeInstance()
+{
+}
+
+#include "TreeInstanceArray.h"
+
+TreeInstance TreeInstanceArray::s_default;

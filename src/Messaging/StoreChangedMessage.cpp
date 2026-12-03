@@ -8,10 +8,9 @@ unsigned int StoreChangedMessage::GetType::s_guard;
 // FUNCTION: 0x00729160
 void *StoreChangedMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((StoreChangedMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        StoreChangedMessage::GetType::s_guard = StoreChangedMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

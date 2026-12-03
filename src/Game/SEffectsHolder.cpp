@@ -303,7 +303,7 @@ void SEffectsHolder::MarkEffectsDirty()
 {
 }
 
-void SEffectsHolder::SetControllerInteractionCount()
+void SEffectsHolder::SEffectsHolder_SetControllerInteractionCount(unsigned char)
 {
 }
 

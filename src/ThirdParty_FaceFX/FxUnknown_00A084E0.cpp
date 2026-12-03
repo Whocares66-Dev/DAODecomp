@@ -6,8 +6,9 @@ namespace OC3Ent
 namespace Face
 {
 
-extern FxMemoryAllocationPolicy DAT_00C3FC50;
-extern FxUnknown_00A084E0 DAT_00C3FC68[16];
+// The policy FxSDKStartup installs (copied in by 0x00A08650) and the small-object pools.
+FxMemoryAllocationPolicy DAT_00C3FC50(0, 0, 0, 0, 0);
+FxUnknown_00A084E0 DAT_00C3FC68[16];
 
 void *FUN_00A084A0(size_t size);
 void *FUN_00A084B0(size_t size);

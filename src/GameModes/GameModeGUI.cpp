@@ -141,7 +141,7 @@ bool GameModeGUI::HandleMessage_AreaTransitionMessage(const ::AreaTransitionMess
 bool GameModeGUI::HandleMessage_PerformAbilityMessage(const PerformAbilityMessage &message)
 {
     // GameModeRequest exposes its mode word through the request storage.
-    int mode = *reinterpret_cast<const int *>(g_clientExoApp->gameModeController->baseRequest.unk0);
+    int mode = g_clientExoApp->gameModeController->baseRequest.mode;
     GameMode *currentMode = g_clientExoApp->gameModeController->currentModeObject;
     if (currentMode != 0)
     {

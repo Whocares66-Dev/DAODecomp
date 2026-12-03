@@ -4,7 +4,7 @@
 #include "GJPEGSystem_jpeglib.h"
 
 // The jpeglib-based system this state installs.
-extern GJPEGSystem_jpeglib DAT_00C3FAD8;
+GJPEGSystem_jpeglib DAT_00C3FAD8; // the JPEG system GFxJpegSupport installs
 
 // FUNCTION: 0x00510E80
 GFxJpegSupport::GFxJpegSupport()
