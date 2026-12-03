@@ -69,7 +69,7 @@ AbilityInstance *AbilityChains::CreateAbilityInstance(unsigned int abilityId, in
     return result;
 }
 
-__forceinline AbilityChains::AbilityChains(Ability *const &ability) : children(0), data(ability)
+__forceinline AbilityChains::AbilityChains(Ability *const &ability) : AbilityTreeNode(ability)
 {
 }
 
@@ -77,9 +77,10 @@ __forceinline AbilityChains::AbilityChains(Ability *const &ability) : children(0
 AbilityChains *AbilityChains::CreateNode(Ability *ability)
 {
     AbilityChains *result = new AbilityChains(ability);
+    AbilityTreeNode *node = result;
     if (result != 0)
     {
-        children.push_back(static_cast<AbilityChains *>(result));
+        children.push_back(node);
     }
     return result;
 }
@@ -134,7 +135,7 @@ void AbilityChains::AddNodeRecursive(ECBase::ECList<Ability *> *list, int depth)
         int count = children.InlineSize();
         for (int index = 0; index < count; ++index)
         {
-            children[index]->AddNodeRecursive(list, depth);
+            static_cast<AbilityChains *>(children[index])->AddNodeRecursive(list, depth);
         }
     }
 }
@@ -227,7 +228,7 @@ void AbilityChains::Walk(CCCreatureStats *stats, AbilityChainList *chain, int *o
             *out += 1;
             s_justClosed = false;
         }
-        children[i]->Walk(stats, chain, out, nextDepth, mask);
+        static_cast<AbilityChains *>(children[i])->Walk(stats, chain, out, nextDepth, mask);
         s_justClosed = true;
     }
 }
@@ -290,9 +291,9 @@ void AbilityChains::Build()
                 ++row;
             } while (row < rows);
         }
-        reinterpret_cast<AbilityChains *>(&s_talentRoot)->AddNodeRecursive(&talents, 1);
-        reinterpret_cast<AbilityChains *>(&s_skillRoot)->AddNodeRecursive(&skills, 1);
-        reinterpret_cast<AbilityChains *>(&s_spellRoot)->AddNodeRecursive(&spells, 1);
+        static_cast<AbilityChains *>(&s_talentRoot)->AddNodeRecursive(&talents, 1);
+        static_cast<AbilityChains *>(&s_skillRoot)->AddNodeRecursive(&skills, 1);
+        static_cast<AbilityChains *>(&s_spellRoot)->AddNodeRecursive(&spells, 1);
         s_built = 1;
     }
 }
@@ -327,7 +328,7 @@ void AbilityChains::Find(CCCreatureStats *stats, int kind, int mask)
     }
     chain->GetValueAddress()->DestroyAll(0);
     int index = 0;
-    reinterpret_cast<AbilityChains *>(root)->Walk(stats, chain, &index, 0, mask);
+    static_cast<AbilityChains *>(root)->Walk(stats, chain, &index, 0, mask);
     chain->NotifyObservers();
 }
 

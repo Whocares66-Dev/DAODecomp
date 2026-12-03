@@ -1472,3 +1472,8 @@ int GUI::GUICommunityFeatures::RegisterClass()
         GUICommunityFeatures::RegisterMessageHandlers();
     }
 }
+
+// The achievement list's out-of-line At (its default element 0x00C34068 is the one this file's achievement
+// lists use).
+// FUNCTION: 0x00621EF0 ECBase::ECDynArray<OnlineFeatures::Achievement*>::At
+template void *ECBase::ECDynArray<OnlineFeatures::Achievement *>::At(unsigned int);

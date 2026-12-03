@@ -3,19 +3,21 @@
 
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECList.h"
+#include "AbilityTreeNode.h"
 #include "SmartData/Attribute.h"
 #include <stddef.h>
 
 class Ability;
 class AbilityGUIInfo;
 class AbilityInstance;
-class AbilityTreeNode;
 class CCCreatureStats;
 class ResRef;
 
 typedef SmartData::Attribute<ECBase::ECDynArray<AbilityGUIInfo *> > AbilityChainList;
 
-class AbilityChains
+// A node of the ability chains: an AbilityTreeNode (its children are nodes of the same kind; their array's
+// default element is ECDynArray<AbilityTreeNode*>'s, 0x00C34130) with the chain operations.
+class AbilityChains : public AbilityTreeNode
 {
   public:
     static Elem8 s_outOfRangeEntry; // 0x00BFF9E4
@@ -30,9 +32,6 @@ class AbilityChains
     static void Clear();                                                                                // 0x0062DA80
     static void Build();                                                                                // 0x0062E050
     static void Find(CCCreatureStats *stats, int kind, int mask);                                       // 0x0062E9C0
-
-    ECBase::ECDynArray<AbilityChains *> children; // +0x0
-    Ability *data;                                // +0x10
 
   private:
     __forceinline explicit AbilityChains(Ability *const &ability);

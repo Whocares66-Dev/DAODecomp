@@ -8,7 +8,6 @@
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 extern void *DAT_00C355F8;
-extern unsigned int DAT_00c33ae4;
 
 // Keep these library operations out of line, as in the executable.
 template <> std::vector<void *>::~vector() throw();
@@ -18,12 +17,13 @@ template <> void std::vector<unsigned int>::resize(size_type);
 template <> void std::vector<int>::resize(size_type);
 template <> std::vector<void *>::size_type std::vector<void *>::size() const;
 
-// The 8-byte pool (LockedQueue's base) keeps its records in an array of another
-// element type than the 160-byte one: its default element is a different object
-// (0x00C355F8 against 0x00C33AE4). Both are 4 bytes; the type is not known.
+// The records: the 160-byte pool's are its CameraRigBehaviours (their array's
+// default element 0x00C33AE4 is the one CameraRig::behaviours uses); the 8-byte
+// pool (LockedQueue's base) keeps another element type (default 0x00C355F8),
+// 4 bytes, not known.
 template <int N> struct ChunkRecord
 {
-    typedef unsigned int Type;
+    typedef CameraRigBehaviour *Type;
 };
 template <> struct ChunkRecord<8>
 {
@@ -36,7 +36,7 @@ template <int N> class ChunkPool
     ChunkPool(unsigned int count);
     ~ChunkPool();
     bool Grow(unsigned int count);
-    void Release(unsigned int *value);
+    void Release(typename ChunkRecord<N>::Type *value);
     void ReleaseAll();
     void *Acquire();
     void *AcquireAndInit();

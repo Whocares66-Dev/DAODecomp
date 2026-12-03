@@ -9885,7 +9885,7 @@ int CCCreature::GetSummonEffectObject()
         m.arg = 0x3f1;
         m.flag = 0;
         matchers.PushBack(&m);
-        ECBase::ECDynArray<void *> found(0);
+        ECBase::ECDynArray<CGameEffect *> found(0);
         EffectList *list = vf04();
         if (list != 0)
         {
@@ -9894,7 +9894,7 @@ int CCCreature::GetSummonEffectObject()
         int count = found.InlineSize();
         if (count == 1)
         {
-            result = static_cast<CGameEffect *>(found[0])->GetObject(0);
+            result = found[0]->GetObject(0);
         }
     }
     return result;

@@ -42,9 +42,6 @@ template <> __forceinline ECBase::ECDynArray<D3DFORMAT>::~ECDynArray()
 template <> __forceinline ECBase::ECDynArray<D3DMULTISAMPLE_TYPE>::~ECDynArray()
 {
 }
-template <> __forceinline ECBase::ECDynArray<DWORD>::~ECDynArray()
-{
-}
 template <> __forceinline ECBase::ECDynArray<UINT>::~ECDynArray()
 {
 }
