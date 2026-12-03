@@ -337,14 +337,8 @@ typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::Intern
                              SmartData::ObserverNotification>
     ShortAttribute;
 
-namespace SmartData
-{
-// FUNCTION: 0x0069FC20
-bool operator==(ShortAttribute &a, ShortAttribute &b)
-{
-    return a.Get() == b.Get();
-}
-} // namespace SmartData
+// FUNCTION: 0x0069FC20 SmartData::operator==<short>
+template bool SmartData::operator==(const ShortAttribute &, const ShortAttribute &);
 
 // From
 // src/Data/0x006A46A0_SmartData_IndexedPointerMemberLookup_GetMemberName.cpp
@@ -650,7 +644,8 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<GUI::Championship
     return &s_name;
 }
 
-template <> __declspec(noinline) inline short SmartData::Attribute<short, SmartData::NoMemberLookup>::Get() throw()
+template <>
+__declspec(noinline) inline short SmartData::Attribute<short, SmartData::NoMemberLookup>::Get() const throw()
 {
     return value;
 }

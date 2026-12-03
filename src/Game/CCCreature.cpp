@@ -230,7 +230,8 @@ class CreatureProperties;
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 template __declspec(noinline) std::list<Command *>::reference std::list<Command *>::front();
-template __declspec(noinline) void std::_Tree<std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear();
+template __declspec(noinline) void std::_Tree<
+    std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear();
 
 class CCCreature;
 
@@ -358,7 +359,7 @@ extern CClientExoApp *g_clientExoApp;
 namespace SmartData
 {
 template <class T, template <class> class L, template <class> class S, class N>
-__declspec(noinline) T Attribute<T, L, S, N>::Get()
+__declspec(noinline) T Attribute<T, L, S, N>::Get() const
 {
     return this->value;
 }
@@ -410,8 +411,8 @@ __forceinline float TiltAbs(float v)
 template __declspec(noinline) bool std::vector<CCItem *>::empty() const;
 template __declspec(noinline) std::list<SubAction *>::reference std::list<SubAction *>::front();
 // FUNCTION: 0x006B36D0 stdext::_Hash<ECString,Resources>::insert
-template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool> CCCreature::SoundSetMap::_Mybase::insert(
-    const CCCreature::SoundSetMap::value_type &);
+template __declspec(noinline) std::pair<CCCreature::SoundSetMap::iterator, bool> CCCreature::SoundSetMap::_Mybase::
+    insert(const CCCreature::SoundSetMap::value_type &);
 
 template __declspec(noinline) void std::vector<Math::VectorUA4f>::_Tidy();
 template <> inline ECBase::ECDynArray<Math::VectorUA4f>::~ECDynArray()

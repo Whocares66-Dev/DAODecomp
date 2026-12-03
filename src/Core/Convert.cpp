@@ -30,7 +30,7 @@ void Convert::Uint16ToString(unsigned short *value, ECBase::ECString *outString)
     outString->Assign(ss.str().c_str());
 }
 
-template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsigned short>::Get() throw()
+template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsigned short>::Get() const throw()
 {
     return this->value;
 }
