@@ -932,13 +932,15 @@ class Plan:
                 plain, comdats = _external_definitions(c)
                 # a name defined twice: only a COMDAT whose copy the link takes (our first object's, an earlier
                 # member's) has the same bytes and relocations (the names they bind may differ: our headers declare
-                # some library members under other types; each binds to its exe place), or a constant whose name is
-                # its content
+                # some library members under other types; each binds to its exe place), a constant whose name is its
+                # content, or a standard library template or inline (one source, the VC8 headers; the library's copy
+                # built with other flags)
                 for n in set(comdats) & set(self.ctx['all_def']) - set(shared):
                     shared[n] = our_copy(n)
                 shape = lambda sig: sig and (sig[0], sig[1], [(o, t) for o, _n, t in sig[2]])  # noqa: E731
                 clash = sorted(n for n in plain | set(comdats) if n in taken and not (
-                    n in comdats and (shape(shared.get(n)) == shape(comdats[n]) or n.startswith(CONSTANT_PREFIXES))))
+                    n in comdats and (shape(shared.get(n)) == shape(comdats[n]) or n.startswith(CONSTANT_PREFIXES)
+                                      or '@std@@' in n)))
                 if clash:
                     path.unlink()
                     self.stats['library members left out: a name another object defines'] += 1
