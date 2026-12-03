@@ -134,7 +134,10 @@ struct ReadStringResult
     wchar_t storage[14];
     __forceinline ReadStringResult(Gff4::StructReader &reader, unsigned id, const ECBase::ECString &defaultText)
     {
-        reader.ReadWStringById(this, id, (void *)&defaultText);
+        typedef void *(Gff4::StructReader::*ReadWStrOutFn)(void *, unsigned int, void *);
+        (reader.*reinterpret_cast<ReadWStrOutFn>(
+                     static_cast<ECBase::ECString (Gff4::StructReader::*)(unsigned int, const ECBase::ECString &)>(
+                         &Gff4::StructReader::ReadWStringById)))(this, id, (void *)&defaultText);
     }
     __forceinline ~ReadStringResult()
     {
@@ -544,8 +547,8 @@ bool CCModule::ReadFromSave()
             if (armyStruct.block != 0 && armyControl != 0)
                 armyControl->ReadFromSave(&armyStruct);
             tmp = 0;
-            ECBase::ECString savedName =
-                saveStruct.GetStringById(Gff4::FieldId::SavegameCampaignResource, (void **)&tmp);
+            ECBase::ECString savedName = saveStruct.GetStringById(Gff4::FieldId::SavegameCampaignResource,
+                                                                  *reinterpret_cast<const ECBase::ECString *>(&tmp));
             if (savedName != &g_emptyString)
                 result = true;
             CAmbientDialogManager::Get()->ReadFromSave(&saveStruct);
@@ -950,7 +953,8 @@ CCModule::CCModule(ECBase::ECString n)
         g_clientExoApp->saveGame->GetCampaignStruct(&b);
         if (b.block)
         {
-            CGameObject_data.Set(b.GetRawDword(Gff4::FieldId::ObjectID, CGameObject_data.Get()));
+            unsigned int defId = CGameObject_data.Get();
+            CGameObject_data.Set(b.GetRawDword(Gff4::FieldId::ObjectID, &defId));
         }
     }
     CGameObjectArray *objects = g_clientExoApp->objectArray;
@@ -1199,15 +1203,19 @@ void CCModule::WriteToSave()
         variableTable.WriteToSave(&campaign);
         Gff4::BlockRef blocks[3];
         Gff4::BlockRef &journalBlock = blocks[2];
-        campaign.GetStructField(&journalBlock, Gff4::FieldId::SavegameJournal);
+        typedef Gff4::BlockRef *(Gff4::BlockRef::*GetStructOutFn)(Gff4::BlockRef *, unsigned int);
+        (campaign.*reinterpret_cast<GetStructOutFn>(static_cast<Gff4::BlockRef (Gff4::BlockRef::*)(unsigned int)>(
+                       &Gff4::BlockRef::GetStructField)))(&journalBlock, Gff4::FieldId::SavegameJournal);
         if (journalBlock.block != 0 && journal != 0)
             journal->WriteToSave(&journalBlock);
         Gff4::BlockRef &mapBlock = blocks[0];
-        campaign.GetStructField(&mapBlock, Gff4::FieldId::SavegameWorldmap);
+        (campaign.*reinterpret_cast<GetStructOutFn>(static_cast<Gff4::BlockRef (Gff4::BlockRef::*)(unsigned int)>(
+                       &Gff4::BlockRef::GetStructField)))(&mapBlock, Gff4::FieldId::SavegameWorldmap);
         if (mapBlock.block != 0 && worldMap != 0)
             worldMap->WriteToSave(&mapBlock);
         Gff4::BlockRef &armyBlock = blocks[1];
-        campaign.GetStructField(&armyBlock, Gff4::FieldId::SavegamePlotActions);
+        (campaign.*reinterpret_cast<GetStructOutFn>(static_cast<Gff4::BlockRef (Gff4::BlockRef::*)(unsigned int)>(
+                       &Gff4::BlockRef::GetStructField)))(&armyBlock, Gff4::FieldId::SavegamePlotActions);
         if (armyBlock.block != 0 && armyControl != 0)
             armyControl->WriteToSave(&armyBlock);
         g_clientExoApp->groupHostility->SaveHostility(&campaign);
@@ -1396,7 +1404,8 @@ void CCModule::ReadCifAreaLists()
         Gff4::ImageView image(cifs[i].Data(), cifs[i].Size());
         if (!image.IsValid())
             continue;
-        Gff4::StructReader root = image.GetRootStructReader();
+        Gff4::StructReader root;
+        image.GetRootStructReader(&root);
         CResRef eventScript(root.ReadWStringById(Gff4::FieldId::CampaignCIFEntryScript, ECBase::ECString()));
         if (eventScript.IsNotEmpty())
         {
@@ -1478,9 +1487,7 @@ static __forceinline Pathfinding::Vector4f ReadCampaignVector(Gff4::StructReader
 
 static __forceinline Gff4::StructReader ReadCampaignStruct(Gff4::StructReader &reader, unsigned int id)
 {
-    Gff4::StructReader out;
-    reader.GetStructField(&out, CampaignFieldById(reader, id));
-    return out;
+    return reader.GetStructField(CampaignFieldById(reader, id));
 }
 
 static __forceinline Gff4::ListReader ReadCampaignListField(Gff4::StructReader &reader, unsigned int id)

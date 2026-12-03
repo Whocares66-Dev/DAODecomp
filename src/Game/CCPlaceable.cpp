@@ -2052,7 +2052,7 @@ CCPlaceable::~CCPlaceable()
         {
             HideFullScreenGUIMessage msg;
             void *gui = g_clientExoApp->guiSystem;
-            Messages::Send(&msg, gui);
+            Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(gui));
         }
         ClearNamedTokenObject(L"Container");
     }
@@ -2632,7 +2632,7 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
     forward.x = orientation.x;
     forward.y = orientation.y;
     forward.z = orientation.z;
-    Quaternion q = Quaternion::FromTo(Vector3::UnitY(), &forward);
+    Quaternion q = Quaternion::FromTo(Vector3::UnitY(), reinterpret_cast<const Vector3 *>(&forward));
 
     // Extend the grid corner positions by half a unit to reach the patch boundary.
     grid->CellPosition(&lowerLeft.x, 0, 0, false, 0);
@@ -2652,15 +2652,20 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
     center.DivideInPlace(2.0f);
     center.v = _mm_add_ps(center.v, lowerLeft.v);
 
-    Vector4f *rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&center));
+    Vector4f *rotated = reinterpret_cast<Vector4f *>(
+        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&temp), &q, reinterpret_cast<const Vector3 *>(&center)));
     center.v = TranslatePatchCenter(pos, rotated);
-    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&lowerLeft));
+    rotated = reinterpret_cast<Vector4f *>(Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&temp), &q,
+                                                                    reinterpret_cast<const Vector3 *>(&lowerLeft)));
     lowerLeft.v = _mm_add_ps(rotated->v, pos.v);
-    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&otherCorners.upperLeft));
+    rotated = reinterpret_cast<Vector4f *>(Quaternion::RotateVector(
+        reinterpret_cast<Vector3 *>(&temp), &q, reinterpret_cast<const Vector3 *>(&otherCorners.upperLeft)));
     otherCorners.upperLeft.v = _mm_add_ps(rotated->v, pos.v);
-    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&upperRight));
+    rotated = reinterpret_cast<Vector4f *>(Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&temp), &q,
+                                                                    reinterpret_cast<const Vector3 *>(&upperRight)));
     upperRight.v = _mm_add_ps(rotated->v, pos.v);
-    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&otherCorners.lowerRight));
+    rotated = reinterpret_cast<Vector4f *>(Quaternion::RotateVector(
+        reinterpret_cast<Vector3 *>(&temp), &q, reinterpret_cast<const Vector3 *>(&otherCorners.lowerRight)));
     otherCorners.lowerRight.v = _mm_add_ps(rotated->v, pos.v);
 
     bool hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &lowerLeft.x, &otherCorners.upperLeft.x, &out->x);

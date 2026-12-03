@@ -449,31 +449,30 @@ static __forceinline unsigned int GetDword(Gff4::BlockRef *b, unsigned int id, u
     return b->GetRawDword(id, &def);
 }
 
+static __forceinline Gff4::RefOut GetGenericElem(Gff4::BlockRef &b, unsigned int i)
+{
+    unsigned int out[2];
+    return *static_cast<Gff4::RefOut *>(b.GetGenericListElement(out, i));
+}
+
+static __forceinline Gff4::StructReader &GetRootReader(Gff4::ImageView &img, unsigned int (&buf)[4])
+{
+    return *static_cast<Gff4::StructReader *>(img.GetRootStructReader(buf));
+}
+
 static __forceinline CCSoundObject *NewSound(int id)
 {
     return new CCSoundObject(id);
 }
 
-// SAMEUNIT: GetRawDword 0x0047C8E0's body must be visible here for
-// ReadAreaEffectList's stack packing.
-unsigned int Gff4::BlockRef::GetRawDword(unsigned int fieldId, unsigned int *defaultValue)
+static __forceinline CCWayPoint *NewWayPoint(unsigned int id)
 {
-    Gff4::TemplateView view;
-    block->file->GetTemplateViewRef(&view, offset);
-    Gff4::Field *field = static_cast<Gff4::Field *>(view.FindFieldById(fieldId));
-    if (field != 0)
-    {
-        return block->ReadUint32Checked(blockOffset + field->unk08,
-                                        reinterpret_cast<const TypeWord &>(field->typeWord));
-    }
-    return *defaultValue;
+    return new CCWayPoint(id);
 }
 
-// SAMEUNIT: the folded getter's body (0x00478290) is visible here for
-// SetCurrent's stack packing.
-inline __declspec(noinline) float Stub::GetFloat_0xC()
+static __forceinline CCAreaOfEffectObject *NewAreaEffect(unsigned int id)
 {
-    return reinterpret_cast<float *>(this)[3];
+    return new CCAreaOfEffectObject(id);
 }
 
 #include "Core/Vector.h"
@@ -508,11 +507,11 @@ struct HitInfo
     unsigned flags; // +4
     Pos3 pos;       // +8
     Pos3 normal;    // +0x14
-    int unk20;
+    int collisionMask;
     Physics::ISimulatable *ownerSimulatable; // +0x24
     int pad28[6];
-    int unk40;
-    int unk44;
+    int hitFlag;
+    int surfaceFlag;
 };
 
 __forceinline Math::CollisionOutputParameter *GetHit(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
@@ -1365,7 +1364,7 @@ bool CCArea::IsSegmentClear(void *from, void *to)
         Physics::IPhysicsScene *ps = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
         if (ps != 0)
         {
-            Math::CollisionOutputParameter out(0);
+            Math::CollisionOutputParameter out;
             if (!ps->RaycastClosestSegment((Physics::RaycastResult *)&out, (const float *)from, (const float *)to, 0x24,
                                            false))
             {
@@ -1643,7 +1642,7 @@ bool CCArea::IsSegmentClearExceptMover(void *from, void *to, void *controller, b
             {
                 mask = 0x2011134;
             }
-            Math::CollisionOutputParameter out(0);
+            Math::CollisionOutputParameter out;
             if (!ps->RaycastClosestSegment((Physics::RaycastResult *)&out, (const float *)&b, (const float *)&a, mask,
                                            false))
             {
@@ -1722,11 +1721,8 @@ unsigned char CCArea::LoadPathfindExport(Resources *resource)
     bool result = false;
     Resources *res = resource;
     unsigned int size = res->Size();
-    int imageStorage[2];
-    Gff4::ImageView &image = *(Gff4::ImageView *)imageStorage;
-    image.unk0 = (unsigned int)resource->Data();
-    image.unk4 = size;
-    if (image.unk0 != 0 && size > 0x1c && ((int *)image.unk0)[0] == 0x20464647 && ((int *)image.unk0)[1] == 0x302e3456)
+    Gff4::ImageView image(resource->Data(), size);
+    if (image.IsValid())
     {
         Gff4::StructReader reader;
         image.GetRootStructReader(&reader);
@@ -1759,7 +1755,8 @@ bool CCArea::LoadLevelPhysics(Resources *resource)
     Gff4::ImageView image(resource->Data(), resource->Size());
     if (image.IsValid())
     {
-        Gff4::StructReader root = image.GetRootStructReader();
+        Gff4::StructReader root;
+        image.GetRootStructReader(&root);
         Gff4::Field *field = root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvAreaPathfindExport);
         if (field)
         {
@@ -1926,12 +1923,8 @@ int CCArea::ReadWaypointList(void *areStruct, Gff4::BlockRef *saveStructPtr)
                     entry = *(Gff4::BlockRef *)list.GetStructListElement(&tmp, i);
                     if (entry.block != 0)
                     {
-                        unsigned int id;
-                        {
-                            unsigned int def = -1;
-                            id = entry.GetRawDword(Gff4::FieldId::ObjectID, &def);
-                        }
-                        CCWayPoint *p = new CCWayPoint(id);
+                        unsigned int id = GetDword(&entry, Gff4::FieldId::ObjectID, 0xffffffffU);
+                        CCWayPoint *p = NewWayPoint(id);
                         if (p != 0)
                         {
                             if (p->Load(0, 0, &entry) == 0)
@@ -2006,12 +1999,8 @@ int CCArea::ReadAreaEffectList(void *areStruct, Gff4::BlockRef *saveStructPtr)
                     entry = *(Gff4::BlockRef *)list.GetStructListElement(&tmp, i);
                     if (entry.block != 0)
                     {
-                        unsigned int id;
-                        {
-                            unsigned int def = -1;
-                            id = entry.GetRawDword(Gff4::FieldId::ObjectID, &def);
-                        }
-                        CCAreaOfEffectObject *p = new CCAreaOfEffectObject(id);
+                        unsigned int id = GetDword(&entry, Gff4::FieldId::ObjectID, 0xffffffffU);
+                        CCAreaOfEffectObject *p = NewAreaEffect(id);
                         if (p != 0)
                         {
                             if (p->ReadFields(0, 0, &entry) == 0)
@@ -2442,7 +2431,7 @@ ECBase::ECDynArray<unsigned char> CCArea::ReadSavedAreaMap(Gff4::BlockRef saved)
 // FUNCTION: 0x00682020
 void CCArea::UpdateTriggersAtListener(void *position)
 {
-    soundsRegionsAtListener.FUN_005198D0(false);
+    soundsRegionsAtListener.Clear(false);
     unsigned int n = volumeTriggerIds.InlineSize();
     for (unsigned int i = 0; i < n; i++)
     {
@@ -2450,7 +2439,7 @@ void CCArea::UpdateTriggersAtListener(void *position)
         if (t && t->ContainsPoint(static_cast<const float *>(position)))
             soundsRegionsAtListener.push_back(*InlineGetOrDefault(volumeTriggerIds, i));
     }
-    static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore)->FUN_005198D0(false);
+    static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore)->Clear(false);
     std::vector<unsigned int> *tmp = reverbTriggersBefore;
     reverbTriggersBefore = reverbTriggersNow;
     reverbTriggersNow = tmp;
@@ -2743,7 +2732,7 @@ int CCArea::ReadPlaceableList(unsigned int *areStruct, Gff4::BlockRef *saveStruc
                 item = *static_cast<Gff4::BlockRef *>(list.GetStructListElement(&temp, i));
                 if (!item.block)
                     continue;
-                int id = item.GetRawDword(0x17, ~0u);
+                int id = GetDword(&item, 0x17, ~0u);
                 CCPlaceable *placeable = new CCPlaceable(id);
                 if (!placeable)
                     continue;
@@ -2851,7 +2840,7 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
         if (saveStructPtr->HasField(Gff4::FieldId::SavegameAreaMinCreatureImportance) &&
             !saveStructPtr->IsFieldUnset(Gff4::FieldId::SavegameAreaMinCreatureImportance))
         {
-            savedFilter = saveStructPtr->GetRawDword(Gff4::FieldId::SavegameAreaMinCreatureImportance, 0xffffffffU);
+            savedFilter = GetDword(saveStructPtr, Gff4::FieldId::SavegameAreaMinCreatureImportance, 0xffffffffU);
         }
         if (savedFilter == 1)
         {
@@ -2891,11 +2880,11 @@ int CCArea::ReadCreatureList(unsigned int *areStruct, Gff4::BlockRef *saveStruct
                 elem = *(Gff4::BlockRef *)list.GetStructListElement(&tmp, i);
                 if (elem.block != 0)
                 {
-                    unsigned int id = elem.GetRawDword(Gff4::FieldId::ObjectID, 0xffffffffU);
+                    unsigned int id = GetDword(&elem, Gff4::FieldId::ObjectID, 0xffffffffU);
                     CCCreature *creature = g_clientExoApp->GetCreatureById(id);
                     if (creature == 0)
                     {
-                        int importance = elem.GetRawDword(Gff4::FieldId::SavegameObjectImportance, 0xffffffffU);
+                        int importance = GetDword(&elem, Gff4::FieldId::SavegameObjectImportance, 0xffffffffU);
                         if (importance == -1 || ImportanceFilterMatches(importance, saveMinImportance, saveMode))
                         {
                             creature = new CCCreature(id, 0, 1);
@@ -3069,7 +3058,7 @@ void CCArea::WriteToSave()
             triggersField.ResizeList(triggerObjects.size());
             for (unsigned i = 0; i < triggerObjects.size(); ++i)
             {
-                generic = triggersField.GetGenericListElement(i);
+                generic = GetGenericElem(triggersField, i);
                 if (generic.block)
                 {
                     Gff4::BlockRef &ref = reinterpret_cast<Gff4::BlockRef &>(generic);
@@ -3133,7 +3122,7 @@ void CCArea::DestroyContents()
             delete sound;
         }
     }
-    soundObjectIds.FUN_005198D0(false);
+    soundObjectIds.Clear(false);
 
     DestroyOwnedObjects();
     VfxManager::Get()->DestroyAllEffects();
@@ -3388,13 +3377,13 @@ bool CCArea::RaycastAllSegmentWalk(__m128 *a, __m128 *b, __m128 *outA, __m128 *o
             info->normal.y = v->y;
             info->normal.z = v->z;
             *(volatile unsigned *)&info->flags |= 2;
-            info->unk20 = hits.ElementAt(0).collisionMask;
+            info->collisionMask = hits.ElementAt(0).collisionMask;
             info->flags |= 4;
             Physics::ISimulatable *value = hits.ElementAt(0).ownerSimulatable;
             info->flags |= 8;
             info->ownerSimulatable = value;
-            info->unk40 = 1;
-            info->unk44 = 1;
+            info->hitFlag = 1;
+            info->surfaceFlag = 1;
         }
         return false;
     }
@@ -4112,8 +4101,8 @@ void CCArea::RebuildCreatureTree()
     CClientExoApp *app = g_clientExoApp;
     CCParty *party = app->GetParty();
     unk5E8 = count;
-    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&treeLeavesByY)->Clear(false);
-    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&treeLeavesByX)->Clear(false);
+    reinterpret_cast<ECBase::ECDynArray<void *> *>(&treeLeavesByY)->Clear(false);
+    reinterpret_cast<ECBase::ECDynArray<void *> *>(&treeLeavesByX)->Clear(false);
     for (unsigned i = 0; i < count; ++i)
     {
         CCCreature *c = app->GetCreatureById(ids[i]);
@@ -4354,7 +4343,7 @@ int CCArea::ReadTriggerList(void *areStruct, void *saveStructPtr)
             {
                 if (genericList.block)
                 {
-                    generic = genericList.GetGenericListElement(index);
+                    generic = GetGenericElem(genericList, index);
                     if (generic.block)
                     {
                         Gff4::Handle resolved;
@@ -4371,7 +4360,7 @@ int CCArea::ReadTriggerList(void *areStruct, void *saveStructPtr)
                 }
                 current = record;
                 CCTrigger *trigger = static_cast<CCTrigger *>(
-                    CCTrigger::Create(current.GetRawDword(Gff4::FieldId::SavegameAreaTriggerType, type)));
+                    CCTrigger::Create(current.GetRawDword(Gff4::FieldId::SavegameAreaTriggerType, &type)));
                 if (trigger)
                     LoadTrigger(this, trigger, 0, 0, &record, id);
                 ++index;
@@ -4414,7 +4403,7 @@ bool CCArea::RoomsConnectedForSight(IRoomLayout *visitor, unsigned int roomId)
             }
         }
     }
-    visitedRoomIds.FUN_005198D0(false);
+    visitedRoomIds.Clear(false);
     return WalkRoomsForSight(reinterpret_cast<Room *>(visitor), reinterpret_cast<Room *>(visitor), roomId);
 }
 
@@ -4466,8 +4455,8 @@ void CCArea::SetCurrent(bool current)
         }
         int width = TexManager::GetTextureWidth(*name);
         height = TexManager::GetTextureHeight(*name);
-        mapPixelsX = reinterpret_cast<Stub *>(&minimapWidth)->GetFloat_0xC() * (float)width;
-        mapPixelsY = reinterpret_cast<Stub *>(&minimapHeight)->GetFloat_0xC() * (float)height;
+        mapPixelsX = minimapWidth.Get() * (float)width;
+        mapPixelsY = minimapHeight.Get() * (float)height;
         return;
     }
     minimapTexture = (Graphics::Texture *)0;
@@ -4834,32 +4823,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-inline Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
-{
-    if (src)
-    {
-        *this = *static_cast<Math::CollisionOutputParameter *>(src);
-    }
-    else
-    {
-        pointX = 0.0f;
-        pointY = 0.0f;
-        physicsActor = 0;
-        pointZ = 0.0f;
-        collisionMask = 0;
-        normalX = 0.0f;
-        ownerSimulatable = 0;
-        normalY = 0.0f;
-        objectId = -1;
-        i2C = 0;
-        normalZ = 1.0f;
-        const_cast<int &>(volatileWrittenFields) = 0;
-        roomId = -1;
-        soundMaterial = -1;
-        f30 = 0.0f;
-    }
-}
-
 // FUNCTION: 0x0068A480 ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray
 template <>
 inline __declspec(noinline) ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray(
@@ -4974,7 +4937,7 @@ CCArea::~CCArea()
 #pragma warning(pop)
 
 // FUNCTION: 0x0068AF30
-int CCArea::Update(int unused)
+int CCArea::Update(float dt)
 {
     GameModeController *gm = g_clientExoApp->gameModeController;
     if (gm != 0)
@@ -5238,16 +5201,25 @@ int CCArea::Load()
         Gff4::ImageView img(data, sz);
 
         Math::Vector4f vMin;
-        ReadMinimapVector(img.GetRootStructReader(), &vMin, Gff4::FieldId::EnvMinimapLowerLeftPoint,
-                          Math::Vector4f(0.0f, 0.0f, 0.0f));
+        {
+            unsigned int srBuf[4];
+            ReadMinimapVector(GetRootReader(img, srBuf), &vMin, Gff4::FieldId::EnvMinimapLowerLeftPoint,
+                              Math::Vector4f(0.0f, 0.0f, 0.0f));
+        }
         {
             Math::Vector4f vMax;
-            ReadMinimapVector(img.GetRootStructReader(), &vMax, Gff4::FieldId::EnvMinimapUpperRightPoint,
-                              Math::Vector4f(0.0f, 0.0f, 0.0f));
+            {
+                unsigned int srBuf[4];
+                ReadMinimapVector(GetRootReader(img, srBuf), &vMax, Gff4::FieldId::EnvMinimapUpperRightPoint,
+                                  Math::Vector4f(0.0f, 0.0f, 0.0f));
+            }
             {
                 Math::Vector4f vSize;
-                ReadMinimapVector(img.GetRootStructReader(), &vSize, Gff4::FieldId::EnvMinimapTextureMapCoords,
-                                  Math::Vector4f(1.0f, 1.0f, 1.0f));
+                {
+                    unsigned int srBuf[4];
+                    ReadMinimapVector(GetRootReader(img, srBuf), &vSize, Gff4::FieldId::EnvMinimapTextureMapCoords,
+                                      Math::Vector4f(1.0f, 1.0f, 1.0f));
+                }
                 minimapBottom.Set(vMin.y);
                 minimapLeft.Set(vMin.x);
                 minimapTop.Set(vMax.y);

@@ -645,6 +645,11 @@ static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
     return app->GetCreatureById(app->GetParty()->GetHero());
 }
 
+static __forceinline unsigned int GetDword(Gff4::BlockRef &r, unsigned int id, unsigned int def)
+{
+    return r.GetRawDword(id, &def);
+}
+
 static __forceinline void WriteAbilityList(Gff4::BlockRef &record, unsigned int field, TiXmlElement *data,
                                            const char *listName, const char *entryName)
 {
@@ -709,10 +714,11 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             if (!record.block)
                 continue;
             ECBase::ECString utc;
-            int id = record.GetRawDword(0x424b, 0u);
-            int playTime = record.GetRawDword(0x424c, 0u);
+            int id = GetDword(record, 0x424b, 0u);
+            int playTime = GetDword(record, 0x424c, 0u);
             unsigned long long timestamp = record.GetUInt64(0x424d, (unsigned long long *)&(const unsigned int &)0u);
-            ECBase::ECString screenshot = record.GetStringById(0x424e, (void **)&(void *const &)0);
+            ECBase::ECString screenshot =
+                record.GetStringById(0x424e, reinterpret_cast<const ECBase::ECString &>((const int &)0));
             ECBase::ECString::Format(&utc, L"%ld", timestamp);
             TiXmlElement *event = new TiXmlElement("e");
             event->SetAttribute("ID", id);
@@ -735,8 +741,8 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             if (!record.block)
                 continue;
             ECBase::ECString utc;
-            int id = record.GetRawDword(0x424b, 0u);
-            int playTime = record.GetRawDword(0x424c, 0u);
+            int id = GetDword(record, 0x424b, 0u);
+            int playTime = GetDword(record, 0x424c, 0u);
             unsigned long long timestamp = record.GetUInt64(0x424d, (unsigned long long *)&(const unsigned int &)0u);
             ECBase::ECString::Format(&utc, L"%ld", timestamp);
             TiXmlElement *event = new TiXmlElement("e");
@@ -747,13 +753,13 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
             TiXmlElement *data = new TiXmlElement("LevelData");
             ECBase::ECString area =
                 record.GetStringById(0x4250, reinterpret_cast<const ECBase::ECString &>((const int &)0));
-            int level = record.GetRawDword(0x4251, 0u);
-            int money = record.GetRawDword(0x4252, 0u);
-            int currentHealth = record.GetRawDword(0x4253, 0u);
-            int maxHealth = record.GetRawDword(0x4254, 0u);
-            int currentStamina = record.GetRawDword(0x4255, 0u);
-            int maxStamina = record.GetRawDword(0x4256, 0u);
-            int xp = record.GetRawDword(0x4257, 0u);
+            int level = GetDword(record, 0x4251, 0u);
+            int money = GetDword(record, 0x4252, 0u);
+            int currentHealth = GetDword(record, 0x4253, 0u);
+            int maxHealth = GetDword(record, 0x4254, 0u);
+            int currentStamina = GetDword(record, 0x4255, 0u);
+            int maxStamina = GetDword(record, 0x4256, 0u);
+            int xp = GetDword(record, 0x4257, 0u);
             data->SetAttribute("Area", area.ToUtf8().c_str());
             data->SetAttribute("Money", money);
             data->SetAttribute("CurrentHealth", currentHealth);
@@ -782,8 +788,8 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
                         ECBase::ECString name;
                         g_rules->gdaStore->FindTable(0x62)->GetStringByRowId(statRows[j], 0x1f872a59, &name);
                         TiXmlElement *statElement = new TiXmlElement(name.ToUtf8().c_str());
-                        statElement->SetAttribute("Base", statEntry.GetRawDword(0x425c, 0u));
-                        statElement->SetAttribute("Modifier", statEntry.GetRawDword(0x425d, 0u));
+                        statElement->SetAttribute("Base", GetDword(statEntry, 0x425c, 0u));
+                        statElement->SetAttribute("Modifier", GetDword(statEntry, 0x425d, 0u));
                         list->LinkEndChild(statElement);
                     }
                 }
@@ -800,10 +806,13 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
                     if (itemEntry.block != 0)
                     {
                         TiXmlElement *slotEl = new TiXmlElement("Slot");
-                        slotEl->SetAttribute("Index", itemEntry.GetRawDword(0x425f, 0u));
+                        slotEl->SetAttribute("Index", GetDword(itemEntry, 0x425f, 0u));
                         slotEl->SetAttribute(
-                            "ResRef", itemEntry.GetStringById(0x4260, (void **)&(void *const &)0).ToUtf8().c_str());
-                        slotEl->SetAttribute("StackSize", itemEntry.GetRawDword(0x4261, 0u));
+                            "ResRef",
+                            itemEntry.GetStringById(0x4260, reinterpret_cast<const ECBase::ECString &>((const int &)0))
+                                .ToUtf8()
+                                .c_str());
+                        slotEl->SetAttribute("StackSize", GetDword(itemEntry, 0x4261, 0u));
                         equipped->LinkEndChild(slotEl);
                         Gff4::BlockRef props;
                         itemEntry.GetStructListField(&props, 0x4264);
@@ -822,9 +831,9 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
                                 TiXmlElement *propertyElement = new TiXmlElement("ItemProperty");
                                 TiXmlElement *powerElement = new TiXmlElement("ItemPropertyPower");
                                 propertyElement->SetAttribute("Index", k);
-                                propertyElement->SetAttribute("ID", prop.GetRawDword(0x4262, 0u));
+                                propertyElement->SetAttribute("ID", GetDword(prop, 0x4262, 0u));
                                 powerElement->SetAttribute("Index", k);
-                                powerElement->SetAttribute("ID", prop.GetRawDword(0x4263, 0u));
+                                powerElement->SetAttribute("ID", GetDword(prop, 0x4263, 0u));
                                 propList->LinkEndChild(propertyElement);
                                 powerList->LinkEndChild(powerElement);
                             }
@@ -878,11 +887,18 @@ void *SaveGame::GetCampaignResource(void *outString)
             int tmpl[4];
             Gff4::Field *desc =
                 static_cast<Gff4::Field *>(root.GetTemplateView(&tmpl)->FindFieldById(Gff4::FieldId::SavegameCampaign));
-            root.GetStructField(&field, desc);
+            typedef void (Gff4::StructReader::*GetStructOutFn)(void *, void *);
+            (root.*
+             reinterpret_cast<GetStructOutFn>(static_cast<Gff4::StructReader (Gff4::StructReader::*)(Gff4::Field *)>(
+                 &Gff4::StructReader::GetStructField)))(&field, desc);
         }
         if (field.dataPtr != 0)
         {
-            field.ReadWStringById(outString, Gff4::FieldId::SavegameCampaignResource, &ECBase::ECString());
+            typedef void *(Gff4::StructReader::*ReadWStrOutFn)(void *, unsigned int, void *);
+            (field.*reinterpret_cast<ReadWStrOutFn>(
+                        static_cast<ECBase::ECString (Gff4::StructReader::*)(unsigned int, const ECBase::ECString &)>(
+                            &Gff4::StructReader::ReadWStringById)))(outString, Gff4::FieldId::SavegameCampaignResource,
+                                                                    &ECBase::ECString());
             return outString;
         }
     }
@@ -1077,7 +1093,7 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
     // an output pointer by the GFF4 reader declarations.
     typedef ECBase::ECString (Gff4::StructReader::*ReadText)(unsigned int, const ECBase::ECString &);
     typedef ECBase::ECString (Gff4::ListReader::*ReadElement)(unsigned int);
-    const ReadText readText = reinterpret_cast<ReadText>(&Gff4::StructReader::ReadWStringById);
+    const ReadText readText = static_cast<ReadText>(&Gff4::StructReader::ReadWStringById);
     const ReadElement readElement = reinterpret_cast<ReadElement>(&Gff4::ListReader::GetElement);
     // The image header, template view and list readers reuse stack storage.
     union {
@@ -1536,7 +1552,10 @@ void SaveGame::CreateFile()
             Gff4::BlockRef rootRef = saveFile->GetRootRef();
             if (rootRef.block != 0)
             {
-                rootRef.GetStructField(&structField, Gff4::FieldId::SavegamePlayerchar);
+                typedef Gff4::BlockRef *(Gff4::BlockRef::*GetStructOutFn)(Gff4::BlockRef *, unsigned int);
+                (rootRef.*
+                 reinterpret_cast<GetStructOutFn>(static_cast<Gff4::BlockRef (Gff4::BlockRef::*)(unsigned int)>(
+                     &Gff4::BlockRef::GetStructField)))(&structField, Gff4::FieldId::SavegamePlayerchar);
                 if (structField.block != 0)
                 {
                     Gff4::Handle refField = structField.GetReferenceField(Gff4::FieldId::SavegamePlayerCharChar);
@@ -1837,7 +1856,7 @@ void SaveGame::RecordStorySoFarLevelUp()
         levels.GetStructListElement(&level, i);
         if (level.block)
         {
-            unsigned recorded = level.GetRawDword(Gff4::FieldId::SavegameStorySoFarLevel, 0U);
+            unsigned recorded = GetDword(level, Gff4::FieldId::SavegameStorySoFarLevel, 0U);
             if (recorded == unsigned(hero->GetLevel()))
                 return;
         }

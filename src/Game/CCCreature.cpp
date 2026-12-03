@@ -531,9 +531,13 @@ __forceinline void MeasureStep(CCCreature *creature, unsigned int animId, int &t
     }
 }
 
+namespace Eclipse
+{
+class IGraphicsInternal;
+}
 namespace Physics
 {
-RigidBodyPrototype *MakeCapsuleBody(float radius, float height, float *pos, const Math::VectorUA4f &ori);
+Eclipse::IGraphicsInternal *MakeCapsuleBody(float radius, float height, float *pos, int flag);
 class PhysicsActor;
 PhysicsActor *GetActorOwner(NxActor *obj);
 int GetActorRoomId(NxActor *actor);
@@ -1852,9 +1856,10 @@ void CCCreature::CreateCoarseSelectionActor()
                         if (!found)
                         {
                             float radius = appearance->radius;
-                            Physics::RigidBodyPrototype *rb = Physics::MakeCapsuleBody(
-                                radius, GetHeight(false), (float *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero()),
-                                Math::VectorUA4f(true));
+                            Physics::RigidBodyPrototype *rb = reinterpret_cast<Physics::RigidBodyPrototype *>(
+                                Physics::MakeCapsuleBody(radius, GetHeight(false),
+                                                         (float *)&reinterpret_cast<const Vector3 &>(Vector3f::Zero()),
+                                                         reinterpret_cast<int>(&Math::VectorUA4f(true))));
                             float h2 = GetHeight(false);
                             __declspec(align(16)) Math::Vector4f offset(0.0f, 0.0f, h2);
                             _mm_store_ps(&rb->position.x, _mm_add_ps(position.v, *(__m128 *)&offset));
@@ -2045,8 +2050,9 @@ unsigned char CCCreature::HandleMessage_AcquireAllItemsMessage(AcquireAllItemsMe
     ItemMove move = MoveAllItemsIn(msg->sourceId);
     if (!move.success)
     {
-        Messages::Send(GUI::InvokeCallbackMessage(L"inventory", L"Inventory.FlashFullOverlay", *move.message.GetText()),
-                       g_clientExoApp->guiSystem);
+        Messages::Send(
+            &GUI::InvokeCallbackMessage(L"inventory", L"Inventory.FlashFullOverlay", *move.message.GetText()),
+            reinterpret_cast<Messages::MessageReceiver *>(g_clientExoApp->guiSystem));
     }
     return move.success;
 }
@@ -4172,8 +4178,8 @@ bool CCCreature::HandleMessage_AcquireItemMessage(AcquireItemMessage *msg)
         {
             {
                 Messages::Send(
-                    GUI::InvokeCallbackMessage(L"inventory", L"Inventory.FlashFullOverlay", *result.message.GetText()),
-                    g_clientExoApp->GetGUISystem());
+                    &GUI::InvokeCallbackMessage(L"inventory", L"Inventory.FlashFullOverlay", *result.message.GetText()),
+                    reinterpret_cast<Messages::MessageReceiver *>(g_clientExoApp->GetGUISystem()));
             }
             if (!result.displaced.empty())
             {
@@ -5953,7 +5959,9 @@ int CCCreature::Load(CResGFF *templateReader, unsigned int *arg2, Gff4::BlockRef
             }
         } guard;
         void *defaultString = 0;
-        ((CResRef *)&templateRes)->CopyLowered(CResRef(saveStruct->GetStringById(3, &defaultString)));
+        ((CResRef *)&templateRes)
+            ->CopyLowered(
+                CResRef(saveStruct->GetStringById(3, *reinterpret_cast<const ECBase::ECString *>(&defaultString))));
         result = 1;
         if (LoadTemplate(&templateRes, true, 0) == 0 || LoadFromStruct(saveStruct) == 0)
             result = 0;
@@ -7578,8 +7586,8 @@ void CCCreature::SaveToStruct(void *saveBlock)
     if (block.HasField(Gff4::FieldId::SavegameObjectImportance))
         block.SetInt32(Gff4::FieldId::SavegameObjectImportance, &importance);
     {
-        Gff4::BlockRef reference;
-        block.GetReferenceField(&reference, Gff4::FieldId::SavegameCreatureStats);
+        Gff4::Handle refHandle = block.GetReferenceField(Gff4::FieldId::SavegameCreatureStats);
+        Gff4::BlockRef &reference = reinterpret_cast<Gff4::BlockRef &>(refHandle);
         if (combatantType == 0)
         {
             Gff4::BlockRef child(0, 0, 0);
@@ -7587,13 +7595,11 @@ void CCCreature::SaveToStruct(void *saveBlock)
             {
                 if (reference.IsReferenceNull())
                     reference.AllocateReferenced();
-                Gff4::BlockRef temp;
-                child = *reference.ResolveReference(&temp);
+                *reinterpret_cast<Gff4::Handle *>(&child) = reference.ResolveReference();
             }
             else
             {
-                Gff4::BlockRef temp;
-                child = *block.GetStructField(&temp, Gff4::FieldId::SavegameCreatureStats);
+                child = block.GetStructField(Gff4::FieldId::SavegameCreatureStats);
             }
             if (child.block && stats.Get())
                 (*stats.GetValueAddress())->SaveToStruct(&child);
@@ -9010,7 +9016,7 @@ void CCCreature::ForScript_SetGroupId(int group)
 void CCCreature::ForScript_ClearPerceptionList()
 {
     perceivedIds.set.clear();
-    pendingHostilityChanged.FUN_005198D0(false);
+    pendingHostilityChanged.Clear(false);
 }
 
 // FUNCTION: 0x006B8D40
@@ -9513,8 +9519,8 @@ void CCCreature::UpdateMovement(float dt)
                         facing.z = orientation.z;
                         float yaw = Vector3::ToAngle(facing);
                         float pitch = Vector3::Elevation(&facing);
-                        float targetYaw = Vector3::ToAngle(u.direction);
-                        float targetPitch = Vector3::Elevation(&u.direction);
+                        float targetYaw = Vector3::ToAngle(reinterpret_cast<const Vector3 &>(u.direction));
+                        float targetPitch = Vector3::Elevation(reinterpret_cast<const Vector3 *>(&u.direction));
                         Quaternion rotation;
                         Quaternion::FromYawPitchRoll(&rotation, targetYaw - yaw, targetPitch - pitch, 0.0f);
                         root->AddRotation(reinterpret_cast<const Math::Vector4f *>(&rotation));
@@ -9571,7 +9577,7 @@ void CCCreature::RefreshPoolMemberState()
             m.fn = (void *)&EffectMatcher::TypeIs;
             m.arg = 0x3f1;
             m.flag = 0;
-            matchers.PushBack(&m);
+            matchers.push_back(m);
             ECBase::ECDynArray<void *> outVec(0);
             if (GetEffectList() != 0)
             {
@@ -9611,11 +9617,11 @@ void CCCreature::RemoveItemGhostEffect(void *item)
     m.fn = (void *)&EffectMatcher::DurationTypeIs;
     m.arg = 4;
     m.flag = 0;
-    matchers.PushBack(&m);
+    matchers.push_back(m);
     m.fn = (void *)&EffectMatcher::AbilityIs;
     m.arg = 0x249f4;
     m.flag = 0;
-    matchers.PushBack(&m);
+    matchers.push_back(m);
     self->immediate = 1;
     self->RemoveMatchingEffects(&matchers, true);
     self->immediate = 0;
@@ -9693,8 +9699,8 @@ bool CCCreature::HandleMessage_UnequipItemMessage(const UnequipItemMessage &msg)
         if (move.success == 0)
         {
             Messages::Send(
-                GUI::InvokeCallbackMessage(L"inventory", L"Inventory.FlashFullOverlay", *move.message.GetText()),
-                g_clientExoApp->GetGUISystem());
+                &GUI::InvokeCallbackMessage(L"inventory", L"Inventory.FlashFullOverlay", *move.message.GetText()),
+                reinterpret_cast<Messages::MessageReceiver *>(g_clientExoApp->GetGUISystem()));
         }
         equipment.NotifyObservers();
         return true;
@@ -9710,11 +9716,11 @@ void CCCreature::RemoveItemStealthEffect(void *item)
     matcher.fn = (void *)&EffectMatcher::DurationTypeIs;
     matcher.arg = 4;
     matcher.flag = 0;
-    matchers.PushBack(&matcher);
+    matchers.push_back(matcher);
     matcher.fn = (void *)&EffectMatcher::AbilityIs;
     matcher.arg = 0x186eb;
     matcher.flag = 0;
-    matchers.PushBack(&matcher);
+    matchers.push_back(matcher);
     CCItem *c = static_cast<CCItem *>(item);
     c->immediate = 1;
     c->RemoveMatchingEffects(&matchers, true);
@@ -9890,7 +9896,7 @@ int CCCreature::GetSummonEffectObject()
         m.fn = (void *)EffectMatcher::TypeIs;
         m.arg = 0x3f1;
         m.flag = 0;
-        matchers.PushBack(&m);
+        matchers.push_back(m);
         ECBase::ECDynArray<CGameEffect *> found(0);
         EffectList *list = vf04();
         if (list != 0)
@@ -10376,6 +10382,7 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, un
     }
     ECBase::ECDynArray<ECBase::ECString> names(0);
     ECBase::ECString name;
+    typedef bool (*LoadAppBoolFn)(void *, void *, int, bool, void *);
     switch (appearance->GetModelKind(0))
     {
     case 1:
@@ -10384,7 +10391,8 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, un
         if (!name.size())
             return false;
         names.push_back(name);
-        if (!AnimBase::LoadAppearanceModels(anim, &names, id, mode, appearance))
+        if (!reinterpret_cast<LoadAppBoolFn>(static_cast<bool (*)(void *, void *, int, int, void *)>(
+                &AnimBase::LoadAppearanceModels))(anim, &names, id, mode, appearance))
             return false;
         break;
     case 4:
@@ -10397,7 +10405,8 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, un
         if (!name.size())
             return false;
         names.push_back(name);
-        if (!AnimBase::LoadAppearanceModels(anim, &names, id, mode, appearance))
+        if (!reinterpret_cast<LoadAppBoolFn>(static_cast<bool (*)(void *, void *, int, int, void *)>(
+                &AnimBase::LoadAppearanceModels))(anim, &names, id, mode, appearance))
             return false;
         break;
     case 8:
@@ -10409,7 +10418,8 @@ bool BuildAppearanceModel(CAppearance *appearance, AnimBase *anim, bool mode, un
         {
             ECBase::ECDynArray<TintBlock> tints(0);
             appearance->BodyModels(&names, &tints);
-            if (!AnimBase::LoadAppearanceModels(anim, &names, id, mode, appearance))
+            if (!reinterpret_cast<LoadAppBoolFn>(static_cast<bool (*)(void *, void *, int, int, void *)>(
+                    &AnimBase::LoadAppearanceModels))(anim, &names, id, mode, appearance))
                 return false;
         }
         break;
@@ -10903,7 +10913,7 @@ struct KillerDeathEffects
     }
 };
 
-struct KillerDeathMatcher : EffectMatchRule
+struct KillerDeathMatcher : EffectMatcher
 {
     int padding;
     ~KillerDeathMatcher()
@@ -10928,9 +10938,9 @@ struct KillerDeathMatchers
         this->KillerDeathMatchers::KillerDeathMatchers(0);
         KillerDeathMatcher m;
         m.fn = fn;
-        m.value = type;
+        m.arg = type;
         m.flag = flag;
-        get()->PushBack(&m);
+        get()->push_back(m);
     }
     ~KillerDeathMatchers()
     {
@@ -11588,7 +11598,7 @@ void CCCreature::UpdatePerception()
             SendPerceptionAppear(other, 1, 0);
         }
     }
-    pendingHostilityChanged.FUN_005198D0(false);
+    pendingHostilityChanged.Clear(false);
 
     DefaultSet<int>::MutableIterator it;
     unsigned int id = perceivedIds.Begin(it);
@@ -11916,14 +11926,16 @@ void CCCreature::UpdateTerrainTilt()
     offset.y = 0.0f;
     const Math::Vector4f &direction = orientation;
     offset.z = GetHeight(false);
-    float angle = DegreesToRadians(Vector3::ToAngle(direction));
+    float angle = DegreesToRadians(Vector3::ToAngle(reinterpret_cast<const Vector3 &>(direction)));
     Quaternion yaw;
     yaw.FromAxisAngle(&Vector3f::UnitZ().x, angle);
     if (tilt.mode == 0)
     {
         RefreshGroundCache();
         Quaternion q;
-        Quaternion::Multiply(&q, Quaternion::FromTo((Vector3 *)&Vector3f::UnitZ(), &groundVector), yaw);
+        Quaternion::Multiply(
+            &q, Quaternion::FromTo((Vector3 *)&Vector3f::UnitZ(), reinterpret_cast<const Vector3 *>(&groundVector)),
+            yaw);
         pitch = Quaternion::Pitch(&q);
         roll = Quaternion::Roll(q);
     }
@@ -11935,19 +11947,30 @@ void CCCreature::UpdateTerrainTilt()
             AddVectors(position, Vector3::Scale3(Vector3f(-direction.x, -direction.y, -direction.z), PersonalSpace())));
         bool found = false;
         Vector3f normal1(Vector3f::UnitZ());
-        area->GroundHeight(AddVectors(offset, front), &found, &normal1);
+        {
+            Math::Vector4f probe = AddVectors(offset, front);
+            area->GroundHeight(&probe, &found, &normal1);
+        }
         if (found)
         {
             Vector3f normal2(Vector3f::UnitZ());
-            area->GroundHeight(AddVectors(offset, back), &found, &normal2);
+            {
+                Math::Vector4f probe = AddVectors(offset, back);
+                area->GroundHeight(&probe, &found, &normal2);
+            }
             if (found)
             {
                 Quaternion q;
-                Quaternion::Multiply(&q, Quaternion::FromTo((Vector3 *)&Vector3f::UnitZ(), &normal1), yaw);
+                Quaternion::Multiply(
+                    &q, Quaternion::FromTo((Vector3 *)&Vector3f::UnitZ(), reinterpret_cast<const Vector3 *>(&normal1)),
+                    yaw);
                 pitch = Quaternion::Pitch(&q);
                 roll = Quaternion::Roll(q);
                 Quaternion product;
-                q = *Quaternion::Multiply(&product, Quaternion::FromTo((Vector3 *)&Vector3f::UnitZ(), &normal2), yaw);
+                q = *Quaternion::Multiply(
+                    &product,
+                    Quaternion::FromTo((Vector3 *)&Vector3f::UnitZ(), reinterpret_cast<const Vector3 *>(&normal2)),
+                    yaw);
                 pitch += Quaternion::Pitch(&q);
                 roll += Quaternion::Roll(q);
                 pitch *= 0.5;

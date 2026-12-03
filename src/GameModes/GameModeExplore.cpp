@@ -165,9 +165,11 @@ unsigned char g_objectGlowEnabled;
 
 unsigned int g_selectedTarget = 0xffffffff;
 
-CCCreature *__cdecl GetControlledCreature();
+class WorldObject;
 
-unsigned char __cdecl IsObjectOnScreen(void *object, void *offset, int marginX, int marginY);
+void *__cdecl GetControlledCreature();
+
+unsigned char __cdecl IsObjectOnScreen(WorldObject *object, const Math::Vector4f *offset, int marginX, int marginY);
 
 unsigned int __cdecl RandomBelow(unsigned int max);
 
@@ -196,6 +198,14 @@ static __forceinline bool InputIsDown(Input *input, int key)
 {
     return input->IsDown(&key);
 }
+
+typedef bool (Input::*InputIsDownConstFn)(const int &);
+typedef int *(Input::*InputAxisPairConstFn)(int *, const int &);
+#define INPUT_IS_DOWN(inputPtr, keyVal)                                                                                \
+    (((inputPtr)->*reinterpret_cast<InputIsDownConstFn>(static_cast<bool (Input::*)(int *)>(&Input::IsDown)))(keyVal))
+#define INPUT_AXIS_PAIR(inputPtr, outPtr, keyVal)                                                                      \
+    (((inputPtr)->*reinterpret_cast<InputAxisPairConstFn>(                                                             \
+                       static_cast<int *(Input::*)(int *, int *)>(&Input::AxisPair)))((outPtr), (keyVal)))
 
 static __forceinline bool IsCursorOverGUI(IGUISystem *gui)
 {
@@ -547,25 +557,6 @@ __forceinline void *operator new(size_t, Gff4::TemplateView *storage)
     return storage;
 }
 
-inline Math::CollisionOutputParameter::CollisionOutputParameter(void *)
-{
-    pointX = 0.0f;
-    pointY = 0.0f;
-    physicsActor = 0;
-    pointZ = 0.0f;
-    collisionMask = 0;
-    normalX = 0.0f;
-    ownerSimulatable = 0;
-    normalY = 0.0f;
-    objectId = -1;
-    i2C = 0;
-    normalZ = 1.0f;
-    const_cast<int &>(volatileWrittenFields) = 0;
-    roomId = -1;
-    soundMaterial = -1;
-    f30 = 0.0f;
-}
-
 static __forceinline bool HasBit(unsigned int flags, unsigned int bit)
 {
     return ((flags >> bit) & 1) ? true : false;
@@ -661,7 +652,7 @@ bool GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage(const ScriptDia
         if (guiSystem != 0)
         {
             DialogBoxClosedMessage closed;
-            Messages::Send(&closed, guiSystem);
+            Messages::Send(&closed, reinterpret_cast<Messages::MessageReceiver *>(guiSystem));
         }
         result = true;
     }
@@ -1299,7 +1290,7 @@ void GameModeExplore::CastCursorRay()
     hitCount = 0;
     World *world = g_clientExoApp->world;
     DragPoint pos;
-    Input::Get()->AxisPair(&pos.x, 0x2b);
+    INPUT_AXIS_PAIR(Input::Get(), &pos.x, 0x2b);
     if (pos.x <= -1 || pos.y <= -1)
     {
         hitCount = 0;
@@ -1361,7 +1352,7 @@ void GameModeExplore::UpdateCamera(float dt)
 // FUNCTION: 0x0070B7D0
 void GameModeExplore::UpdateLookAtOffset()
 {
-    CCCreature *creature = GetControlledCreature();
+    CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
     if (creature != 0)
     {
         float a, b;
@@ -1438,7 +1429,8 @@ bool GameModeExplore::ForwardMessageToParty(void *message)
     if (g_clientExoApp->GetParty())
     {
         CCParty *p = g_clientExoApp->GetParty();
-        Messages::Send(message, p ? (void *)((char *)p + 0x18) : (void *)0);
+        Messages::Send(static_cast<Messages::Message *>(message),
+                       p ? reinterpret_cast<Messages::MessageReceiver *>((char *)p + 0x18) : 0);
     }
     return true;
 }
@@ -1568,7 +1560,7 @@ bool GameModeExplore::HandleMessage_SetQuickslotMessage(const ::SetQuickslotMess
 // FUNCTION: 0x0070BE60
 void GameModeExplore::UpdatePlayerSteering(float dt)
 {
-    CCCreature *creature = GetControlledCreature();
+    CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
     if (creature)
     {
         creature->playerSteering->Update(dt);
@@ -1598,7 +1590,7 @@ void GameModeExplore::ClearCursorLookTarget()
         {
             SetGuiCursor(g_clientExoApp->guiSystem, L"standard");
         }
-        CCCreature *c = GetControlledCreature();
+        CCCreature *c = static_cast<CCCreature *>(GetControlledCreature());
         if (c != 0)
         {
             c->SetLookAtTarget(-1, 2);
@@ -1618,7 +1610,7 @@ int __cdecl GameModeExplore::IsCreatureTargetCandidate(void *creature)
             Stub *s = (Stub *)&s_targetRadius;
             if ((double)dist <= (double)s->GetFloat_0xC())
             {
-                if (IsObjectOnScreen(creature, 0, 0, 0) != 0)
+                if (IsObjectOnScreen(reinterpret_cast<WorldObject *>(creature), 0, 0, 0) != 0)
                 {
                     return 1;
                 }
@@ -1819,10 +1811,10 @@ int GameModeExplore::GetTargetingStartObjectId()
     }
     if (g_selectedTarget == 0xffffffff)
     {
-        CCCreature *c = GetControlledCreature();
+        CCCreature *c = static_cast<CCCreature *>(GetControlledCreature());
         if (c != 0)
         {
-            c = GetControlledCreature();
+            c = static_cast<CCCreature *>(GetControlledCreature());
             return c->CGameObject_data.Get();
         }
         return -1;
@@ -1904,7 +1896,7 @@ bool GameModeExplore::HandleMessage_MoveCharacterToLocationMessage(void *message
         return true;
     }
     s_movePressed = false;
-    CCCreature *creature = GetControlledCreature();
+    CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
     if (creature == 0)
         return false;
     int r = creature->IsDead();
@@ -1944,7 +1936,7 @@ int GameModeExplore::GetPrimaryActionKind(void *param_1)
         {
             goto zero;
         }
-        CCCreature *creature = GetControlledCreature();
+        CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
         CCParty *party = g_clientExoApp->GetParty();
         if (party != 0)
         {
@@ -2208,7 +2200,7 @@ void GameModeExplore::GetObjectCursorName(CCObject *volatile obj, ECBase::ECStri
 // FUNCTION: 0x0070D030
 void GameModeExplore::SelectTarget(int param_1)
 {
-    if (Input::Get()->IsDown(0x46) || Input::Get()->IsDown(0x3d))
+    if (INPUT_IS_DOWN(Input::Get(), 0x46) || INPUT_IS_DOWN(Input::Get(), 0x3d))
     {
         unk6EC = param_1;
     }
@@ -2219,9 +2211,9 @@ void GameModeExplore::SelectTarget(int param_1)
         if (obj != 0)
         {
             Messages::Send(&GUI::PrintToConsoleMessage(obj->tagText + L" targeted", 9, 5.0f),
-                           g_clientExoApp->GetGUISystem());
+                           reinterpret_cast<Messages::MessageReceiver *>(g_clientExoApp->GetGUISystem()));
         }
-        CCCreature *creature = GetControlledCreature();
+        CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
         if (creature != 0)
         {
             creature->SetLookAtTarget(g_selectedTarget, 2);
@@ -2290,15 +2282,15 @@ void GameModeExplore::RefreshObjectGlow()
 void GameModeExplore::UpdateInteractionMarkers()
 {
     unsigned int i;
-    CCObject *creature = GetControlledCreature();
+    CCObject *creature = static_cast<CCCreature *>(GetControlledCreature());
     if (creature != 0)
     {
         CCArea *area = creature->Area();
         if (area != 0)
         {
             ECBase::ECDynArray<unsigned int> *ids = &area->objectIds;
-            bool d1 = Input::Get()->IsDown(0x2d);
-            InteractionFlag d2 = Input::Get()->IsDown(0x2d);
+            bool d1 = INPUT_IS_DOWN(Input::Get(), 0x2d);
+            InteractionFlag d2 = INPUT_IS_DOWN(Input::Get(), 0x2d);
             i = 0;
             if (ids->size() > 0)
                 do
@@ -2326,7 +2318,7 @@ static __forceinline unsigned int *ClearGlowAt(ECBase::ECDynArray<unsigned int> 
 // FUNCTION: 0x0070D410
 void GameModeExplore::ClearAllGlow()
 {
-    CCObject *obj = GetControlledCreature();
+    CCObject *obj = static_cast<CCCreature *>(GetControlledCreature());
     if (obj != 0)
     {
         CCArea *area = obj->Area();
@@ -2519,7 +2511,7 @@ void GameModeExplore::AutoLevelUpParty()
         if (creature && creature->canLevelUp.Get() && creature->stats.Get() && creature->stats.Get()->GetAutoLevelUp())
         {
             AutoLevelUpMessage message(id);
-            Messages::Send(&message, FindTokenObject("GUILevelUp"));
+            Messages::Send(&message, static_cast<Messages::MessageReceiver *>(FindTokenObject("GUILevelUp")));
         }
     }
 }
@@ -2527,7 +2519,7 @@ void GameModeExplore::AutoLevelUpParty()
 // FUNCTION: 0x0070D8D0
 void CursorTarget::DeliverTargetEvent(int targetId, void *point)
 {
-    CCCreature *creature = GetControlledCreature();
+    CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
     CScriptEvent *evt = new CScriptEvent();
     unsigned int attr = creature->CGameObject_data.Get();
     evt->creator = attr;
@@ -3352,7 +3344,7 @@ void GameModeExplore::Enter()
     }
     colorFadeTimer = 0.0f;
     colorFadeActive = 0;
-    CCObject *obj = GetControlledCreature();
+    CCObject *obj = static_cast<CCCreature *>(GetControlledCreature());
     if (obj != 0)
     {
         obj->UpdateRoom();
@@ -3546,7 +3538,7 @@ int __cdecl GameModeExplore::IsHostileTargetCandidate(void *object)
             double radius = ((Stub *)&s_targetRadius)->GetFloat_0xC();
             if (d <= radius)
             {
-                if (IsObjectOnScreen(object, 0, 0, 0))
+                if (IsObjectOnScreen(reinterpret_cast<WorldObject *>(object), 0, 0, 0))
                 {
                     return 1;
                 }
@@ -3567,7 +3559,7 @@ int __cdecl GameModeExplore::IsUsableObjectCandidate(void *object)
         {
             if ((double)dist <= ((Stub *)&s_targetRadius)->GetFloat_0xC())
             {
-                if (IsObjectOnScreen(object, 0, 0, 0))
+                if (IsObjectOnScreen(reinterpret_cast<WorldObject *>(object), 0, 0, 0))
                 {
                     return 1;
                 }
@@ -3830,7 +3822,7 @@ bool GameModeExplore::HandleMessage_SelectPreviousUsableObjectMessage(void *mess
 // FUNCTION: 0x0070F600
 void GameModeExplore::UpdateCursorShape(float dt)
 {
-    if (Input::Get()->IsDown(0x10) && g_clientExoApp->GetGameModeController()->cameraController->vf44())
+    if (INPUT_IS_DOWN(Input::Get(), 0x10) && g_clientExoApp->GetGameModeController()->cameraController->vf44())
     {
         if (g_clientExoApp->GetGameModeController()->cameraController->IsPanDragging())
         {
@@ -3857,7 +3849,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
         return;
     }
     World::RaycastHit *record = cursorHit;
-    if (Input::Get()->IsDown(0x4b))
+    if (INPUT_IS_DOWN(Input::Get(), 0x4b))
     {
         SetGuiCursor(g_clientExoApp->guiSystem, L"standard_pressed");
         return;
@@ -3869,7 +3861,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
             switch (g_abilityTargeting.shape)
             {
             case 0:
-                if (Input::Get()->IsDown(0x4a))
+                if (INPUT_IS_DOWN(Input::Get(), 0x4a))
                 {
                     SetGuiCursor(g_clientExoApp->guiSystem, L"target_creature_pressed");
                 }
@@ -3879,7 +3871,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 }
                 break;
             case 1:
-                if (Input::Get()->IsDown(0x4a))
+                if (INPUT_IS_DOWN(Input::Get(), 0x4a))
                 {
                     SetGuiCursor(g_clientExoApp->guiSystem, L"target_circle_pressed");
                 }
@@ -3891,7 +3883,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
             case 2:
                 if (obj == 0xffffffff)
                 {
-                    if (Input::Get()->IsDown(0x4a))
+                    if (INPUT_IS_DOWN(Input::Get(), 0x4a))
                     {
                         SetGuiCursor(g_clientExoApp->guiSystem, L"target_cone_pressed");
                     }
@@ -3902,7 +3894,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 }
                 else
                 {
-                    if (Input::Get()->IsDown(0x4a))
+                    if (INPUT_IS_DOWN(Input::Get(), 0x4a))
                     {
                         SetGuiCursor(g_clientExoApp->guiSystem, L"target_creature_pressed");
                     }
@@ -3919,7 +3911,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
             switch (g_abilityTargeting.shape)
             {
             case 0:
-                if (Input::Get()->IsDown(0x4a))
+                if (INPUT_IS_DOWN(Input::Get(), 0x4a))
                 {
                     SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock_pressed");
                 }
@@ -3929,7 +3921,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 }
                 break;
             case 1:
-                if (Input::Get()->IsDown(0x4a))
+                if (INPUT_IS_DOWN(Input::Get(), 0x4a))
                 {
                     SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock_pressed");
                 }
@@ -3941,7 +3933,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
             case 2:
                 if (obj == 0xffffffff)
                 {
-                    if (Input::Get()->IsDown(0x4a))
+                    if (INPUT_IS_DOWN(Input::Get(), 0x4a))
                     {
                         SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock_pressed");
                     }
@@ -3952,7 +3944,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 }
                 else
                 {
-                    if (Input::Get()->IsDown(0x4a))
+                    if (INPUT_IS_DOWN(Input::Get(), 0x4a))
                     {
                         SetGuiCursor(g_clientExoApp->guiSystem, L"target_creatureLock_pressed");
                     }
@@ -3969,7 +3961,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
             switch (g_abilityTargeting.shape)
             {
             case 0:
-                if (Input::Get()->IsDown(0x4a))
+                if (INPUT_IS_DOWN(Input::Get(), 0x4a))
                 {
                     SetGuiCursor(g_clientExoApp->guiSystem, L"target_creature_invalid_pressed");
                 }
@@ -3979,7 +3971,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 }
                 break;
             case 1:
-                if (Input::Get()->IsDown(0x4a))
+                if (INPUT_IS_DOWN(Input::Get(), 0x4a))
                 {
                     SetGuiCursor(g_clientExoApp->guiSystem, L"target_circle_invalid_pressed");
                 }
@@ -3989,7 +3981,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
                 }
                 break;
             case 2:
-                if (Input::Get()->IsDown(0x4a))
+                if (INPUT_IS_DOWN(Input::Get(), 0x4a))
                 {
                     SetGuiCursor(g_clientExoApp->guiSystem, L"target_cone_invalid_pressed");
                 }
@@ -4015,7 +4007,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
             }
             else if (!cursorLookDelay)
             {
-                CCCreature *creature = GetControlledCreature();
+                CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
                 if (creature)
                     creature->SetLookAtTarget(cursorLookTarget, 2);
                 cursorLookDelay = -1;
@@ -4578,7 +4570,7 @@ void GameModeExplore::Leave(int arg)
     }
     GameModeController *gmc2 = g_clientExoApp->gameModeController;
     gmc2->cameraController->vf18();
-    CCCreature *creature = GetControlledCreature();
+    CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
     if (creature != 0)
     {
         creature->SetLookAtOffset(0.0f, 0.0f);
@@ -5111,10 +5103,10 @@ void GameModeExplore::RegisterHandler_CancelAbilityTargetingMessage()
 void GameModeExplore::RebuildDragSelection(ECBase::ECDynArray<unsigned int> *list)
 {
     int a, b;
-    bool down = Input::Get()->IsDown(0x31);
-    list->FUN_005198D0(false);
+    bool down = INPUT_IS_DOWN(Input::Get(), 0x31);
+    list->Clear(false);
     DragPoint axis;
-    Input::Get()->AxisPair(&axis.x, 0x2b);
+    INPUT_AXIS_PAIR(Input::Get(), &axis.x, 0x2b);
 
     DragPoint minimum(MinInt(axis.x, s_dragSelectStart[0]), MinInt(axis.y, s_dragSelectStart[1]));
     DragPoint maximum(MaxInt(axis.x, s_dragSelectStart[0]), MaxInt(axis.y, s_dragSelectStart[1]));
@@ -5441,7 +5433,7 @@ bool GameModeExplore::HandleMessage_SelectHostileUnderCursorMessage(void *messag
             if (GetHostileTargetOfCreatureId(controlledId) != -1)
             {
                 PerformPrimaryActionOnTargetUnderCursorMessage msg;
-                Messages::Send(&msg, this);
+                Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(this));
             }
             if (creature != 0 && creature->combatData != 0)
             {
@@ -5511,7 +5503,7 @@ void GameModeExplore::Update(float dt)
     {
         int x, y;
     } axis;
-    Input::Get()->AxisPair(&axis.x, 0x2b);
+    INPUT_AXIS_PAIR(Input::Get(), &axis.x, 0x2b);
     if (axis.x == -1 && axis.y == -1)
         pickTimer = -1.0f;
     UpdatePartyFollowers();
@@ -5519,7 +5511,7 @@ void GameModeExplore::Update(float dt)
     if (AttackTargetById(g_clientExoApp->GetControlledCreatureId()) != -1)
         controlledAttackTarget = AttackTargetById(g_clientExoApp->GetControlledCreatureId());
     UpdateInteractionMarkers();
-    if (Input::Get()->IsDown(0x3d) || Input::Get()->IsDown(0x46))
+    if (INPUT_IS_DOWN(Input::Get(), 0x3d) || INPUT_IS_DOWN(Input::Get(), 0x46))
         g_clientExoApp->SetPaused(true, false);
     UpdateDragSelect();
     UpdateHoverObject();
@@ -5548,7 +5540,7 @@ void GameModeExplore::Update(float dt)
             g_clientExoApp->screenFade->SetColorFade(v);
         }
     }
-    CCCreature *c = GetControlledCreature();
+    CCCreature *c = static_cast<CCCreature *>(GetControlledCreature());
     if (c)
         c->UpdateAbilityEffectStatus();
     CCParty *p = g_clientExoApp->GetParty();

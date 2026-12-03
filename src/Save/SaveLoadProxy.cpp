@@ -254,7 +254,7 @@ ECBase::ECString SaveLoadProxy::ScreenshotPath(const ECBase::ECString &character
 // FUNCTION: 0x006CB910
 bool SaveLoadProxy::CanOpenForRead(void *path)
 {
-    ECFileAccess::FileAccess local(path, DAT_00AF0444, DAT_00AF0458, 2);
+    ECFileAccess::FileAccess local(*static_cast<ECBase::ECString *>(path), DAT_00AF0444, DAT_00AF0458, 2);
     return local.handle != INVALID_HANDLE_VALUE;
 }
 
@@ -466,7 +466,11 @@ struct ReadECStringStorage
     __forceinline ReadECStringStorage(Gff4::StructReader *reader, unsigned int id, const ECBase::ECString &fallback,
                                       ECBase::ECString *&result)
     {
-        result = (ECBase::ECString *)reader->ReadWStringById(storage, id, (void *)&fallback);
+        typedef void *(Gff4::StructReader::*ReadWStrOutFn)(void *, unsigned int, void *);
+        result = static_cast<ECBase::ECString *>(
+            (reader->*reinterpret_cast<ReadWStrOutFn>(
+                          static_cast<ECBase::ECString (Gff4::StructReader::*)(unsigned int, const ECBase::ECString &)>(
+                              &Gff4::StructReader::ReadWStringById)))(storage, id, (void *)&fallback));
     }
     __forceinline ~ReadECStringStorage()
     {
@@ -942,7 +946,10 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
         Gff4::ImageView image(data, size);
         Gff4::StructReader reader(0, 0, 0);
         if (image.IsValid())
-            reader = image.GetRootStructReader();
+        {
+            unsigned int rootBuf[4];
+            reader = *static_cast<Gff4::StructReader *>(image.GetRootStructReader(rootBuf));
+        }
 
         bool skipHero = false;
         if (importing && reader.dataPtr && reader.HasField(0x41a9))
@@ -1199,7 +1206,8 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
                 Gff4::StructReader reader(0, 0, 0);
                 if (view.IsValid())
                 {
-                    reader = view.GetRootStructReader();
+                    unsigned int rootBuf[4];
+                    reader = *static_cast<Gff4::StructReader *>(view.GetRootStructReader(rootBuf));
                 }
                 ECBase::ECString screenshot = ScreenshotPath(*currentHeroDir.GetValueAddress(), slotNum, kind, true);
                 AddSaveFileInfo(slotNum, kind, fileEntry.name, fileEntry.unk20, reader, screenshot);

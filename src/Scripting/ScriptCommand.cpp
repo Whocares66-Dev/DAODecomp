@@ -373,7 +373,7 @@ extern ECBase::ECString g_emptyString;
 
 namespace ECResMan
 {
-bool IsValidResourceName(ECBase::ECString *name, bool strictSingleDot);
+bool IsValidResourceName(const ECBase::ECString &name, bool strictSingleDot);
 }
 
 namespace Items
@@ -1977,7 +1977,7 @@ int ScriptCommand::GETEVENTRESOURCE(int, int)
     s = *(ECBase::ECString *)ev->GetResource(idx);
     if (s.size() > 0)
     {
-        if (!ECResMan::IsValidResourceName(&s, false))
+        if (!ECResMan::IsValidResourceName(s, false))
             s = g_emptyString;
     }
     if (g_pVirtualMachine->StackPushResource(&s) == 0)
@@ -3923,7 +3923,6 @@ int ScriptCommand::EquipOrUnequipItem(int param_2, int param_1)
     int local_6c;
     int local_68;
     int local_64;
-    int local_60[0x18];
     unsigned int uVar5 = 0;
     local_6c = 0;
     local_70 = -1;
@@ -3948,8 +3947,7 @@ int ScriptCommand::EquipOrUnequipItem(int param_2, int param_1)
             }
             else
             {
-                uVar5 = self->Unequip((ItemMove *)local_60, item)->success;
-                ((ItemMove *)local_60)->~ItemMove();
+                uVar5 = self->Unequip(item).success;
             }
         }
     }
@@ -11701,7 +11699,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
     if (g_pVirtualMachine->StackPopArray(&arr) == 0)
         return Scripting::VMError::StackUnderflow;
     int b;
-    ECBase::ECDynArray<float *> *elems;
+    ECBase::ECDynArray<void *> *elems;
     int a;
     if (g_pVirtualMachine->StackPopInteger(&a) == 0)
         return Scripting::VMError::StackUnderflow;
@@ -11712,7 +11710,7 @@ int ScriptCommand::COMMANDMOVETOMULTILOCATIONS(int, int)
         return Scripting::VMError::StackUnderflow;
 
     int count = arr->Size();
-    elems = (ECBase::ECDynArray<float *> *)arr->GetStructureVector();
+    elems = (ECBase::ECDynArray<void *> *)arr->GetStructureVector();
     AIMaster *master = g_clientExoApp->aiMaster;
     CSCommandHandler *handler = master->commandHandler;
     Command *cmd = 0;
@@ -11868,27 +11866,27 @@ int ScriptCommand::REMOVEEFFECTSBYPARAMETERS(int, int)
     EffectMatcherVector matchers(0);
     if (typeValue != 0)
     {
-        EffectMatchRule e;
+        EffectMatcher e;
         e.fn = (void *)&EffectMatcher::TypeIs;
-        e.value = typeValue;
+        e.arg = typeValue;
         e.flag = false;
-        matchers.PushBack(&e);
+        matchers.push_back(e);
     }
     if (abilityValue > 0)
     {
-        EffectMatchRule e;
+        EffectMatcher e;
         e.fn = (void *)&EffectMatcher::AbilityIs;
-        e.value = abilityValue;
+        e.arg = abilityValue;
         e.flag = false;
-        matchers.PushBack(&e);
+        matchers.push_back(e);
     }
     if (creatorValue != -1)
     {
-        EffectMatchRule e;
+        EffectMatcher e;
         e.fn = (void *)&EffectMatcher::CreatorIs;
-        e.value = creatorValue;
+        e.arg = creatorValue;
         e.flag = false;
-        matchers.PushBack(&e);
+        matchers.push_back(e);
     }
     holder->RemoveMatchingEffects(&matchers, false);
     return 0;
@@ -11897,7 +11895,7 @@ int ScriptCommand::REMOVEEFFECTSBYPARAMETERS(int, int)
 // FUNCTION: 0x00673AB0 ScriptCommand::REMOVEALLEFFECTS
 int ScriptCommand::REMOVEALLEFFECTS(int, int)
 {
-    EffectMatchRule e;
+    EffectMatcher e;
     int ignoreDeath;
     int injury;
     int objId;
@@ -11920,11 +11918,11 @@ int ScriptCommand::REMOVEALLEFFECTS(int, int)
                 matchers.PushBackMatcher((void *)EffectMatcher::IgnoreDeathIs, 0, false);
             if (injury != 0)
             {
-                EffectMatchRule e;
+                EffectMatcher e;
                 e.fn = (void *)EffectMatcher::AbilityIsInjury;
-                e.value = 0;
+                e.arg = 0;
                 e.flag = true;
-                matchers.PushBack(&e);
+                matchers.push_back(e);
             }
             holder->RemoveMatchingEffects(&matchers, false);
         }
@@ -12161,7 +12159,7 @@ int ScriptCommand::REMOVEEFFECTSBYCREATOR(int, int)
                         arg.fn = (void *)EffectMatcher::AbilityIs;
                         arg.arg = ability;
                         arg.flag = false;
-                        matchers.PushBack(arg);
+                        matchers.push_back(arg);
                     }
                     o2->RemoveMatchingEffects(&matchers, false);
                 }
@@ -12185,12 +12183,12 @@ int ScriptCommand::REMOVEITEMVFX(int, int)
     CCItem *item = g_clientExoApp->GetItemById(obj);
     if (item != 0)
     {
-        EffectMatchRule entry;
+        EffectMatcher entry;
         EffectMatcherVector filter((EffectMatcher::Fn)EffectMatcher::TypeIs, 4, false);
         entry.fn = (void *)EffectMatcher::IdIs;
-        entry.value = id;
+        entry.arg = id;
         entry.flag = false;
-        filter.PushBack(&entry);
+        filter.push_back(entry);
         item->immediate = true;
         item->RemoveMatchingEffects(&filter, false);
         item->immediate = false;
@@ -12309,7 +12307,7 @@ int ScriptCommand::READINIENTRY(int, int)
     if (section != &ECBase::ECString("OnlineOptions"))
     {
         ECBase::ECString path = g_ClientOptions->str550 + L"DragonAge.ini";
-        if (!ini.ReadIniString(&value, &path, &section, &key))
+        if (!ini.ReadIniString(value, path, section, key))
         {
             value = "";
         }

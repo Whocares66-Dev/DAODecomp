@@ -1481,10 +1481,9 @@ void CSCommandHandler::Initialize()
     startHandlers[0x16] = &CSCommandHandler::MoveToPointsStart;
     endHandlers[0x16] = &CSCommandHandler::MoveToPointsEnd;
     startHandlers[0x15] = &CSCommandHandler::MoveToObjectStart;
-    endHandlers[0x15] =
-        (CSEndHandler)(int (CSCommandHandler::*)(Command *, CCObject *))&CSCommandHandler::MoveToObjectEnd;
+    endHandlers[0x15] = &CSCommandHandler::MoveToObjectEnd;
     startHandlers[0x21] = &CSCommandHandler::DriveStart;
-    endHandlers[0x21] = (CSEndHandler)(int (CSCommandHandler::*)(int *, CCObject *))&CSCommandHandler::MoveToObjectEnd;
+    endHandlers[0x21] = &CSCommandHandler::DriveEnd;
     startHandlers[0x29] = &CSCommandHandler::TurnStart;
     endHandlers[0x29] = &CSCommandHandler::TurnEnd;
     startHandlers[0x1b] = &CSCommandHandler::DropItemStart;
@@ -1492,14 +1491,14 @@ void CSCommandHandler::Initialize()
     startHandlers[0x1c] = &CSCommandHandler::PickupItemStart;
     endHandlers[0x1c] = &CSCommandHandler::EndShared;
     startHandlers[0x1d] = &CSCommandHandler::EquipItemStart;
-    endHandlers[0x1d] = (CSEndHandler)(int (CSCommandHandler::*)(Command *, CCObject *))&CSCommandHandler::EquipItemEnd;
+    endHandlers[0x1d] = &CSCommandHandler::EquipItemEnd;
     startHandlers[0x1e] = &CSCommandHandler::UnequipItemStart;
-    endHandlers[0x1e] = (CSEndHandler)(int (CSCommandHandler::*)(void *, CCObject *))&CSCommandHandler::EquipItemEnd;
+    endHandlers[0x1e] = &CSCommandHandler::UnequipItemEnd;
     startHandlers[0x1f] = &CSCommandHandler::UseObjectStart;
     endHandlers[0x1f] = &CSCommandHandler::EndShared;
-    startHandlers[0x17] = (CSEndHandler)(int (CSCommandHandler::*)(Command *, void *))&CSCommandHandler::DefaultStart;
+    startHandlers[0x17] = &CSCommandHandler::Command17Start;
     endHandlers[0x17] = &CSCommandHandler::EndShared;
-    startHandlers[0x18] = (CSEndHandler)(int (CSCommandHandler::*)(void *, CCObject *))&CSCommandHandler::DefaultStart;
+    startHandlers[0x18] = &CSCommandHandler::Command18Start;
     endHandlers[0x18] = &CSCommandHandler::EndShared;
     startHandlers[0x20] = &CSCommandHandler::ExecuteEffectStart;
     endHandlers[0x20] = &CSCommandHandler::ExecuteEffectEnd;
@@ -1509,7 +1508,7 @@ void CSCommandHandler::Initialize()
     endHandlers[3] = &CSCommandHandler::EndShared;
     startHandlers[4] = &CSCommandHandler::ForceFollowObjectStart;
     endHandlers[4] = &CSCommandHandler::EndShared;
-    startHandlers[5] = (CSEndHandler)(int (CSCommandHandler::*)(void *, void *))&CSCommandHandler::DefaultStart;
+    startHandlers[5] = &CSCommandHandler::Command05Start;
     endHandlers[5] = &CSCommandHandler::EndShared;
     startHandlers[6] = &CSCommandHandler::DoFunctionStart;
     endHandlers[6] = &CSCommandHandler::EndShared;
@@ -1925,4 +1924,37 @@ int CSCommandHandler::DisappearStart(Command *, CCObject *)
 int CSCommandHandler::FUN_007421D0(Command *, CCObject *)
 {
     return 1;
+}
+
+// ICF-folded into DefaultStart (0x007425A0)
+int CSCommandHandler::Command17Start(Command *, CCObject *object)
+{
+    return object != 0;
+}
+
+int CSCommandHandler::Command18Start(Command *, CCObject *object)
+{
+    return object != 0;
+}
+
+int CSCommandHandler::Command05Start(Command *, CCObject *object)
+{
+    return object != 0;
+}
+
+// ICF-folded into MoveToObjectEnd (0x00746DD0)
+int CSCommandHandler::DriveEnd(Command *command, CCObject *object)
+{
+    CCCreature *creature = object->GetCreature();
+    if (creature != 0 && endResult != 1)
+    {
+        creature->DropWalk();
+    }
+    return EndShared(command, object);
+}
+
+// ICF-folded into EquipItemEnd (0x00746E70)
+int CSCommandHandler::UnequipItemEnd(Command *command, CCObject *object)
+{
+    return EndShared(command, object);
 }

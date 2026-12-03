@@ -81,18 +81,18 @@ class CSCommandHandler : public CCommandController
     int FlyEnd(Command *command, CCObject *object);            // 0x00747330
     int DeathblowEnd(Command *command, CCObject *object);      // 0x00747360
 
-    // Folded start/end handler aliases installed by Initialize (separate
-    // functions in source, ICF-folded in exe)
-    int DefaultStart(Command *command,
-                     void *object); // folded into DefaultStart (0x007425A0)
-    int DefaultStart(void *command,
-                     CCObject *object); // folded into DefaultStart (0x007425A0)
-    int DefaultStart(void *command,
-                     void *object); // folded into DefaultStart (0x007425A0)
-    int MoveToObjectEnd(int *command,
-                        CCObject *object); // folded into MoveToObjectEnd (0x00746DD0)
-    int EquipItemEnd(void *command,
-                     CCObject *object); // folded into EquipItemEnd (0x00746E70)
+    // Folded start/end handlers installed by Initialize (separate functions in
+    // source, ICF-folded in exe)
+    int Command17Start(Command *command,
+                       CCObject *object); // folded into DefaultStart (0x007425A0)
+    int Command18Start(Command *command,
+                       CCObject *object); // folded into DefaultStart (0x007425A0)
+    int Command05Start(Command *command,
+                       CCObject *object); // folded into DefaultStart (0x007425A0)
+    int DriveEnd(Command *command,
+                 CCObject *object); // folded into MoveToObjectEnd (0x00746DD0)
+    int UnequipItemEnd(Command *command,
+                       CCObject *object); // folded into EquipItemEnd (0x00746E70)
     int FUN_007421D0(Command *command,
                      CCObject *object); // folded Stub::ReturnTrue_8 (0x007421D0)
     int EquipItemStart(Command *command,

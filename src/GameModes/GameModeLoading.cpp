@@ -831,8 +831,12 @@ class ArrivalResourceName
     __forceinline ArrivalResourceName(Gff4::StructReader &row, unsigned int id, const ECBase::ECString &fallback,
                                       ECBase::ECString *&result)
     {
+        typedef void *(Gff4::StructReader::*ReadWStrOutFn)(void *, unsigned int, void *);
         result = static_cast<ECBase::ECString *>(
-            row.ReadWStringById(storage, id, const_cast<ECBase::ECString *>(&fallback)));
+            (row.*reinterpret_cast<ReadWStrOutFn>(
+                      static_cast<ECBase::ECString (Gff4::StructReader::*)(unsigned int, const ECBase::ECString &)>(
+                          &Gff4::StructReader::ReadWStringById)))(storage, id,
+                                                                  const_cast<ECBase::ECString *>(&fallback)));
     }
 
     __forceinline ~ArrivalResourceName()
@@ -1061,7 +1065,8 @@ void GameModeLoading::UpdateGameLoad()
         {
             Gff4::BlockRef root = g_clientExoApp->saveGame->GetRootStruct();
             WorldDatabase::Get()->ReadFromSave(&root);
-            Gff4::BlockRef game = g_clientExoApp->saveGame->GetGameStateStruct();
+            Gff4::BlockRef game;
+            g_clientExoApp->saveGame->GetGameStateStruct(&game);
             if (game.block)
             {
                 __declspec(align(16)) Gff4::BlockRef timer = game.GetStructField(Gff4::FieldId::SavegameWorldTimer);
@@ -1189,7 +1194,8 @@ void GameModeLoading::UpdateGameLoad()
         unsigned int id = -1;
         if (s->loadedFromSave)
         {
-            __declspec(align(16)) Gff4::BlockRef party = g_clientExoApp->saveGame->GetPartyListStruct();
+            __declspec(align(16)) Gff4::BlockRef party;
+            g_clientExoApp->saveGame->GetPartyListStruct(&party);
             unsigned int def = 0;
             id = party.GetRawDword(Gff4::FieldId::ObjectID, &def);
         }
@@ -1308,7 +1314,8 @@ void GameModeLoading::UpdateGameLoad()
     case GameLoadRestoreAI:
         if (s->loadedFromSave)
         {
-            Gff4::BlockRef game = g_clientExoApp->saveGame->GetGameStateStruct();
+            Gff4::BlockRef game;
+            g_clientExoApp->saveGame->GetGameStateStruct(&game);
             if (game.block)
             {
                 Gff4::BlockRef ai = game.GetStructField(Gff4::FieldId::SavegameAIMaster);
@@ -2232,4 +2239,5 @@ bool GameModeLoading::UpdatesModule()
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void GameModeLoading::RegisterMessageHandlers()
-{}
+{
+}

@@ -87,8 +87,8 @@ class BlockRef
     void SetTlkString(unsigned int fieldId, void *value);                                          // 0x00630810
     __declspec(noalias) unsigned char GetUInt8(unsigned int fieldId, unsigned char *defaultValue); // 0x0062AB60
     unsigned short GetUInt16(int fieldId, short *defaultValue);                                    // 0x006AD530
-    unsigned int GetRawDword(unsigned int fieldId,
-                             unsigned int *defaultValue); // 0x0047C8E0
+    __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId,
+                                                 unsigned int *defaultValue); // 0x0047C8E0
     __declspec(noalias) unsigned int GetRawDword(unsigned int fieldId,
                                                  const unsigned int &defaultValue); // 0x0047C8E0
     unsigned long long GetUInt64(int fieldId,

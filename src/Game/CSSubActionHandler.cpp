@@ -669,11 +669,7 @@ int CSSubActionHandler::Unequip(SubAction *subAction, CCObject *owner)
     {
         return -1;
     }
-    int moveBuf[0x18];
-    ItemMove *move = (ItemMove *)moveBuf;
-    ItemMove *p = creature->Unequip(move, item);
-    unsigned char c = p->success;
-    move->~ItemMove();
+    unsigned char c = creature->Unequip(item).success;
     return (c != 0) * 2 - 1;
 }
 
@@ -2016,6 +2012,11 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
     return 0;
 }
 
+static __forceinline float VecToAngle(const Vector3f &v)
+{
+    return Vector3::ToAngle(reinterpret_cast<const Vector3 &>(v));
+}
+
 // A min macro: the step's clamp below calls PersonalSpace() once per use.
 #define AWAY_MIN(a, b) ((a) < (b) ? (a) : (b))
 
@@ -2069,9 +2070,12 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
     for (int angle = random - random / 20 * 20 - 10; angle <= 170; angle += step)
     {
         {
-            Vector3f rotated = Vector3::RotateAboutAxis(reinterpret_cast<const Vector3f &>(direction),
-                                                        reinterpret_cast<const Vector3 &>(Vector3f::UnitZ()),
-                                                        (float)((rightAngle + angle) * 0.017453279346227646));
+            __declspec(align(16)) float rotatedBuf[4];
+            Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(rotatedBuf),
+                                     reinterpret_cast<const Vector3 *>(&direction),
+                                     reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()),
+                                     (float)((rightAngle + angle) * 0.017453279346227646));
+            const Vector3f &rotated = *reinterpret_cast<const Vector3f *>(rotatedBuf);
             Math::Vector4f point;
             point.v = (Vector3f(place->v) + rotated * distance).simd;
             if (path->IsFree(&point, areaId, 0, relaxed))
@@ -2096,9 +2100,12 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
         }
         if (angle > 5)
         {
-            Vector3f rotated = Vector3::RotateAboutAxis(reinterpret_cast<const Vector3f &>(direction),
-                                                        reinterpret_cast<const Vector3 &>(Vector3f::UnitZ()),
-                                                        (float)((leftAngle - angle) * 0.017453279346227646));
+            __declspec(align(16)) float rotatedBuf[4];
+            Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(rotatedBuf),
+                                     reinterpret_cast<const Vector3 *>(&direction),
+                                     reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()),
+                                     (float)((leftAngle - angle) * 0.017453279346227646));
+            const Vector3f &rotated = *reinterpret_cast<const Vector3f *>(rotatedBuf);
             Math::Vector4f point;
             point.v = (Vector3f(place->v) + rotated * distance).simd;
             if (path->IsFree(&point, areaId, 0, relaxed))
@@ -2125,7 +2132,7 @@ bool CSSubActionHandler::ChooseAwayGoal(CCArea *area, CCCreature *creature, Math
     if (found)
     {
     success:
-        out->z = area->GroundHeight(*out, 0, 0);
+        out->z = area->GroundHeight(out, 0, 0);
         result = true;
     }
     creature->PlaceObstacle();
@@ -2179,7 +2186,7 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(void *actor, void *clipReq
         out->rootMotionDurationFraction = duration;
     }
     outPos = *(Vector3f *)&self->position;
-    out->targetYaw = Vector3::ToAngle(self->orientation);
+    out->targetYaw = Vector3::ToAngle(reinterpret_cast<const Vector3 &>(self->orientation));
 
     CCObject *partner = g_clientExoApp->GetObjectById(clip->partner);
     if (partner != 0)
@@ -2209,15 +2216,15 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(void *actor, void *clipReq
                     turn = angleAttack;
                 }
                 Math::Vector4f rotated;
-                Quaternion::RotateVector(&rotated, &q, (const Vector3 *)&facing);
+                Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated), &q, (const Vector3 *)&facing);
                 Vector3f scaled(rotated.x * distance, rotated.y * distance, rotated.z * distance);
                 outPos = Vector3f(_mm_add_ps(pos.simd, scaled.simd));
                 out->hasTargetPosition = true;
-                out->targetYaw = Vector3::ToAngle(-facing) + turn;
+                out->targetYaw = VecToAngle(-facing) + turn;
             }
             else
             {
-                out->targetYaw = Vector3::ToAngle(Vector3f(_mm_sub_ps(pos.simd, outPos.simd)));
+                out->targetYaw = VecToAngle(Vector3f(_mm_sub_ps(pos.simd, outPos.simd)));
             }
             out->hasTargetYaw = true;
             if (clip->f2 < -0.000001f)
@@ -2240,7 +2247,7 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(void *actor, void *clipReq
     {
         if (clip->f2 < -0.000001f)
         {
-            out->targetYaw = Vector3::ToAngle(outPos - Vector3f(clip->vec.v));
+            out->targetYaw = VecToAngle(outPos - Vector3f(clip->vec.v));
             Vector3f dir = Vector3f(clip->vec.v) - outPos;
             float d = clip->f2;
             outPos = Vector3f(clip->vec.v) + Vector3::Normalized(dir).ScaledDirection(d);
@@ -2248,7 +2255,7 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(void *actor, void *clipReq
         }
         else
         {
-            out->targetYaw = Vector3::ToAngle(Vector3f(clip->vec.v) - outPos);
+            out->targetYaw = VecToAngle(Vector3f(clip->vec.v) - outPos);
         }
         out->hasTargetYaw = true;
     }
@@ -2256,7 +2263,8 @@ void __cdecl CSSubActionHandler::ComputeClipPlacement(void *actor, void *clipReq
     {
         Quaternion tmp;
         Math::Vector4f r;
-        Quaternion::RotateVector(&r, Quaternion::FromYawPitchRoll(&tmp, out->targetYaw, 0.0f, 0.0f), Vector3::UnitY());
+        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&r),
+                                 Quaternion::FromYawPitchRoll(&tmp, out->targetYaw, 0.0f, 0.0f), Vector3::UnitY());
         float d = clip->f2;
         outPos = outPos - Vector3f(r.x * d, r.y * d, d * r.z);
         out->hasTargetPosition = true;
@@ -2439,11 +2447,8 @@ int CSSubActionHandler::DropItem(SubAction *subAction, CCObject *owner)
             }
             if (item != 0)
             {
-                RawItemMove raw;
-                ItemMove *move = (ItemMove *)&raw;
                 ItemPossessor *loc = (ItemPossessor *)((char *)obj + 0x440);
-                char c = *(char *)loc->RemoveItemFromItsLocation(move, item, -1);
-                move->~ItemMove();
+                char c = loc->RemoveItemFromItsLocation(item, -1).success;
                 if (c != 0)
                 {
                     item->SetLocation(obj->Area(), &vec, 0);
@@ -3785,7 +3790,7 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
                     int partner = data->GetObject(2);
                     int ability = data->GetInteger(5);
                     EffectMatcherVector matchers((EffectMatcher::Fn)EffectMatcher::AbilityIs, ability, false);
-                    matchers.PushBack(EffectMatcher(EffectMatcher::CreatorIs, creator, false));
+                    matchers.push_back(EffectMatcher(EffectMatcher::CreatorIs, creator, false));
                     CCCreature *other = g_clientExoApp->GetCreatureById(partner);
                     if (other)
                     {
@@ -3801,7 +3806,7 @@ int CSSubActionHandler::ExecuteEffect(SubAction *action, CCObject *owner)
                     if (creature)
                     {
                         EffectMatcherVector ownMatchers((EffectMatcher::Fn)EffectMatcher::AbilityIs, ability, false);
-                        ownMatchers.PushBack(EffectMatcher(EffectMatcher::CreatorIs, creator, false));
+                        ownMatchers.push_back(EffectMatcher(EffectMatcher::CreatorIs, creator, false));
                         creature->RemoveMatchingEffects(&ownMatchers, false);
                         SyncAlign *align = &creature->syncAlign;
                         int restoreAnim = partner == creator ? 0x107 : 1;
