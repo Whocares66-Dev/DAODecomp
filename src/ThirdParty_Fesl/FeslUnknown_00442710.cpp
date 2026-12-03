@@ -303,6 +303,7 @@ UserInfo *UserManagerImpl::vf08(UserKey *value, __int64 id, const char *name, __
     return 0;
 }
 
+// FUNCTION: 0x00443580 Fesl::UserManagerImpl::`scalar deleting destructor'
 // FUNCTION: 0x00443B40
 UserInfo *UserManagerImpl::vf04(UserKey *value, __int64 id, const char *name, float unused)
 {

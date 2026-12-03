@@ -368,4 +368,9 @@ void AchievementService::EvalAchievementsByGroup(TxnPacket *fields, const Owner 
     FUN_00425F90(fields, names, count, "names");
 }
 
+int AchievementService::vf00()
+{
+    return reinterpret_cast<int>(GetHub()->feslTransactor);
+}
+
 } // namespace Fesl

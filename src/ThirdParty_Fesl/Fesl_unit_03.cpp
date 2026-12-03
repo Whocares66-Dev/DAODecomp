@@ -1,127 +1,16 @@
-// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
-#include "Fesl/ListenerSlot.h"
+#include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/AchievementManagerListener.h"
-#include "Fesl/NextChunkReader.h"
-#include "Fesl/TxnPacket.h"
-#include <stdio.h>
-int FUN_0041E160(unsigned);
-
-#include <string.h>
-#include "Fesl/AllocatorImpl.h"
-struct FeslFields
-{
-    int data[16];
-    void *FUN_00424460(unsigned char *, int);
-};
-struct FeslU03Data
-{
-    char text[64];
-    int unk40;
-    int unk44;
-    char unk48;
-    void SetStrings(int, int);
-};
-struct FeslU03Input
-{
-    int kind;
-    FeslU03Data data;
-};
-struct FeslU03Callback;
-struct Scheduler
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void run(void *, const FeslU03Callback &, int, int);
-};
-struct Service
-{
-    virtual Scheduler *get();
-};
-struct Interface
-{
-    virtual void f0();
-    virtual Service *get();
-    char pad[0x68];
-    struct Writer *writer;
-};
-struct Writer
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0c();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2c();
-    virtual void f30();
-    virtual void f34();
-    virtual void f38();
-    virtual void f3c();
-    virtual void f40();
-    virtual void f44();
-    virtual void f48();
-    virtual void f4c();
-    virtual void f50();
-    virtual void f54();
-    virtual void f58();
-    virtual void f5c();
-    virtual void write(FeslFields *, FeslU03Data *, int, int, int);
-};
-struct FeslU03Context
-{
-    char pad[0x80];
-    Interface *iface;
-};
-void FUN_00431FA0();
-#pragma pointers_to_members(full_generality, multiple_inheritance)
-struct FeslU03ClassA;
-typedef void (FeslU03ClassA::*Method)();
-struct MethodStorage
-{
-    int pad0[2];
-    int data[4];
-    MethodStorage(Method m)
-    {
-        memset(data, 0, sizeof(data));
-        memcpy(data, &m, sizeof(m));
-    }
-};
-struct FeslU03Callback
-{
-    void (*fn)();
-    void *self;
-    union {
-        Method method;
-        int data[4];
-    };
-    FeslU03Callback(FeslU03ClassA *p, Method m)
-    {
-        MethodStorage storage(m);
-        fn = FUN_00431FA0;
-        self = p;
-        memcpy(data, storage.data, sizeof(data));
-    }
-};
-struct FeslU03ClassA
-{
-    int unk0;
-    FeslU03Context *context;
-    int unk8, unkC;
-    FeslU03Data *data;
-    int result;
-    void FUN_00436920(FeslU03Input *);
-    void FUN_004365F0();
-};
-
 #include "Fesl/ContainerAllocator.h"
 #include "Fesl/FeslUnknown_004221B0.h"
+#include "Fesl/FeslUnknown_00436F30.h"
+#include "Fesl/FeslUnknown_00437050.h"
 #include "Fesl/FeslUnknown_00437920.h"
+#include "Fesl/ListenerList.h"
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/NextChunkReader.h"
+#include "Fesl/TxnPacket.h"
 #include <new>
 
 struct FeslU03Node
@@ -130,67 +19,16 @@ struct FeslU03Node
     FeslU03Node *prev;
     Fesl::AchievementHistoryEntry value;
 };
-struct FeslU03Entry
-{
-    char pad[0x68];
-    FeslU03Node *next;
-    FeslU03Node *prev;
-};
-struct Table
-{
-    virtual void v0();
-    virtual void v1();
-    virtual FeslU03Entry *v2(char *);
-};
-struct FeslContainer
-{
-    void Notify2(void (*)(void), int, int);
-};
-struct Manager
-{
-    char pad[0xa0];
-    FeslContainer container;
-    int TranslateError(int);
-};
-struct Global
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual Manager *v15();
-};
 
-struct FeslHandler
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    char pad[0x20];
-    Table table;
-    void FUN_00439160(Fesl::TxnPacket *, int);
-};
 // Processes records and schedules the resulting callback.
 // From src/ThirdParty_Fesl/0x00439160_FUN_00439160.cpp
 // FUNCTION: 0x00439160
-void FeslHandler::FUN_00439160(Fesl::TxnPacket *owner, int unused)
+void Fesl::AchievementGroup::FUN_00439160(Fesl::TxnPacket *owner, int unused)
 {
     int result;
     if (!owner->HasError())
     {
-        v3();
+        vf0C();
         Fesl::NextChunkReader flag(owner);
         Fesl::AchievementHistoryPacket record;
         if (flag.ReadNextGroupHistory(&record))
@@ -198,8 +36,9 @@ void FeslHandler::FUN_00439160(Fesl::TxnPacket *owner, int unused)
             do
             {
                 Fesl::AchievementHistoryEntry dest(&record);
-                FeslU03Entry *entry = table.v2(record.text10);
-                FeslU03Node *head = (FeslU03Node *)&entry->next;
+                Fesl::FeslUnknown_00436F30 *entry =
+                    static_cast<Fesl::FeslUnknown_00436F30 *>(awards.Find(record.text10));
+                FeslU03Node *head = reinterpret_cast<FeslU03Node *>(&entry->history.values);
                 FeslU03Node *node = (FeslU03Node *)((Fesl::ContainerAllocator *)((char *)head + 8))->Allocate(0x78, 0);
                 if (&node->value)
                     new (&node->value) Fesl::AchievementHistoryEntry(dest);
@@ -209,15 +48,18 @@ void FeslHandler::FUN_00439160(Fesl::TxnPacket *owner, int unused)
                 head->prev = node;
             } while (flag.ReadNextGroupHistory(&record));
         }
-        Manager *manager = reinterpret_cast<Global *>(DAT_00C1D9E4)->v15();
+        Fesl::AchievementManagerImpl *manager =
+            static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
         result = manager->TranslateError(0);
     }
     else
     {
         int code = owner->GetStatus();
-        Manager *manager = reinterpret_cast<Global *>(DAT_00C1D9E4)->v15();
+        Fesl::AchievementManagerImpl *manager =
+            static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
         result = manager->TranslateError(code);
     }
-    Manager *manager = reinterpret_cast<Global *>(DAT_00C1D9E4)->v15();
-    manager->container.Notify2(Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf1C), (int)this, result);
+    Fesl::AchievementManagerImpl *manager = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
+    manager->callbacks.Notify2(
+        (Fesl::ListenerList::Callback2)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::vf1C), (int)this, result);
 }

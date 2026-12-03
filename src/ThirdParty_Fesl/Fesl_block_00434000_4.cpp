@@ -8,6 +8,8 @@
 #include "Fesl/CountryTable.h"
 #include "Fesl/DebugImpl.h"
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_00434E40.h"
+#include "Fesl/FeslUnknown_00436AA0.h"
 #include "Fesl/ListenerList.h"
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/NameActivation.h"
@@ -27,25 +29,7 @@ extern template void ListenerList::Notify1<ConnectionListener>(void (ConnectionL
 extern template void ListenerList::Notify1<ConnectionListener, void>(void (ConnectionListener::*)(void *), void *);
 
 int FUN_0041E7E0(int, int, int);
-void __fastcall Insert(int **, void *, int *, int *); // 0x00434ED0, the pointer vectors' insert body
 void __fastcall FUN_004361C0(TextStore *, int, const eastl::string *);
-
-struct FeslBuffer
-{
-    char pad0[4];
-    unsigned char *data;
-    char pad8[0x400];
-    unsigned size;
-    char pad40c[4];
-    unsigned pos;
-    int error;
-};
-struct FeslReader
-{
-    char pad0[4];
-    FeslBuffer *buffer;
-    void ReadTaggedInt32(int *out);
-};
 
 struct AwardOwnerFields
 {
@@ -170,10 +154,10 @@ void Fesl::CountryTable::vf10(const char *code, int destination)
             *p = record;
             // HACK(0x00435C60): the vector's insert written out on its three pointers (eastl's insert keeps p out
             // of ebx); the slow path is the shared out-of-line insert body 0x00434ED0.
-            int **v = reinterpret_cast<int **>(entries); // HACK(0x00435C60)
-            int *pos = v[0] + destination;               // HACK(0x00435C60)
-            if (v[1] == v[2] || pos != v[1])             // HACK(0x00435C60)
-                Insert(v, pos, pos, &value);             // HACK(0x00435C60)
+            int **v = reinterpret_cast<int **>(entries);              // HACK(0x00435C60)
+            int *pos = v[0] + destination;                            // HACK(0x00435C60)
+            if (v[1] == v[2] || pos != v[1])                          // HACK(0x00435C60)
+                reinterpret_cast<PtrVector *>(v)->Insert(pos, value); // HACK(0x00435C60)
             else
             {
                 int *last = v[1]++; // HACK(0x00435C60)
@@ -220,21 +204,21 @@ void Fesl::ConnectionState12::FUN_00436410(Fesl::TxnPacket *input, int unused)
 
 // From src/ThirdParty_Fesl/0x00436C50_FUN_00436C50.cpp
 // FUNCTION: 0x00436C50
-void FeslReader::ReadTaggedInt32(int *out)
+void Fesl::TagArchive::ReadTaggedInt32(int *out)
 {
     __int64 value = 0;
-    FeslBuffer *b = buffer;
-    if (*(volatile unsigned *)&b->pos + 4 > b->size)
+    ByteStream *b = stream;
+    if (*(volatile unsigned *)&b->position + 4 > b->capacity)
         b->error = -1004;
     else
     {
         unsigned char *data = b->data;
         if (!b->error)
         {
-            value = (__int64)data[b->pos++] << 24;
-            value |= (__int64)data[b->pos++] << 16;
-            value |= (__int64)data[b->pos++] << 8;
-            value |= (__int64)data[b->pos++];
+            value = (__int64)data[b->position++] << 24;
+            value |= (__int64)data[b->position++] << 16;
+            value |= (__int64)data[b->position++] << 8;
+            value |= (__int64)data[b->position++];
         }
     }
     if ((unsigned __int64)value >= 0x80000000ui64)

@@ -61,3 +61,9 @@ void Fesl::IntVector::FUN_0042FD90(int *position, const int &value)
         end = storage + capacity;
     }
 }
+
+void Fesl::IntVector::FUN_004215A0(int *storage, int capacity)
+{
+    if (storage)
+        allocator.deallocate(storage, capacity * sizeof(int));
+}

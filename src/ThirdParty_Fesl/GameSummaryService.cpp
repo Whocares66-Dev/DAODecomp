@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "Fesl/GameSummaryService.h"
+#include "ServiceHubImpl.h"
 #include "Fesl/FeslStatService.h"
 
 extern Fesl::LegacyCommand DAT_00BF19E4;
@@ -468,4 +469,9 @@ void Fesl::GameSummaryService::GetPlayerInfo(TxnPacket *fields, const char *game
     sprintf(buffer, "%I64d", userId);
     fields->SetString("userId", buffer);
     fields->SetNumber("includeStats", includeStats ? 1 : 0);
+}
+
+int Fesl::GameSummaryService::vf00()
+{
+    return reinterpret_cast<int>(GetHub()->feslTransactor);
 }

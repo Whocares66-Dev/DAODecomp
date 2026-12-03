@@ -28,13 +28,14 @@
 #include "Fesl/UserManagerImpl.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/FeslUnknown_00434E40.h"
+#include "Fesl/FeslUnknown_00436AA0.h"
+#include "Fesl/FeslUnknown_00436F30.h"
 #include <EASTL/internal/hashtable.h>
 
 #pragma intrinsic(_ReadWriteBarrier)
 
 ServiceHubImpl *FUN_0041E250();
 int FUN_0041E7E0(int, int, int);
-void Clear();
 __int64 FUN_00420BC0(short *, unsigned int);
 void __cdecl operator delete(void *) throw();
 
@@ -49,46 +50,13 @@ __forceinline NameRequest::~NameRequest()
 }
 } // namespace Fesl
 
-struct LoginStateHelper : Fesl::ConnectionState7
-{
-    void CompleteLogin(Fesl::TxnPacket *);
-};
-
 typedef struct
 {
     int data[36];
 } Item;
 typedef Fesl::PtrVector Vec;
 
-struct FeslStream
-{
-    virtual int vfn0();
-    virtual int Read(void *buf, int a, int b);
-};
-
-struct FeslHolder
-{
-    int pad0;
-    FeslStream *stream;
-    int WriteUInt32(void *buf);
-};
-
-struct FeslBuffer
-{
-    int pad0;
-    unsigned char *data;
-    int pad8[256];
-    unsigned capacity;
-    int maxCapacity;
-    unsigned position;
-    int error;
-};
-struct FeslReader
-{
-    int pad0;
-    FeslBuffer *buffer;
-};
-__forceinline void ReadValue(FeslBuffer *b, __int64 &value)
+__forceinline void ReadValue(Fesl::ByteStream *b, __int64 &value)
 {
     if (*(volatile unsigned *)&b->position + 2 > b->capacity)
     {
@@ -102,26 +70,6 @@ __forceinline void ReadValue(FeslBuffer *b, __int64 &value)
         value |= data[b->position++];
     }
 }
-
-struct TextWriter
-{
-    void FUN_00436D30(const char *, unsigned int);
-    void WriteString(const char *);
-};
-
-struct FeslBlock16
-{
-    int a;
-    int b;
-    int c;
-    int d;
-};
-
-struct FeslState
-{
-    char pad0[0x48];
-    FeslBlock16 data48;
-};
 
 template <class Entries>
 static __forceinline void AppendEntriesLoop(Fesl::GroupMap::iterator cursor, Entries *, char *out, int *storage)
@@ -218,7 +166,7 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
     {
         if (input->GetStatus() == 21)
         {
-            static_cast<LoginStateHelper *>(this)->CompleteLogin(input);
+            CompleteLogin(input);
             return;
         }
         ConnectionStateMachine *t = static_cast<ConnectionStateMachine *>(dispatcher);
@@ -265,7 +213,7 @@ void __fastcall FUN_004359F0(Vec **self, void *, Item *source)
 {
     if (!*self)
     {
-        Clear();
+        reinterpret_cast<Fesl::CountryStore *>(self)->Clear();
         if (!*self)
         {
             Vec *p = (Vec *)Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0);
@@ -302,25 +250,25 @@ void __fastcall FUN_004359F0(Vec **self, void *, Item *source)
 
 // From src/ThirdParty_Fesl/0x00436AC0_FUN_00436AC0.cpp
 // FUNCTION: 0x00436AC0
-int FeslHolder::WriteUInt32(void *buf)
+void Fesl::TagArchive::WriteUInt32(unsigned value)
 {
-    return stream->Read(buf, 0, 4);
+    stream->Write(value, 4);
 }
 
 // From src/ThirdParty_Fesl/0x00436AE0_FUN_00436AE0.cpp
 // Reads a big-endian two-byte value from the buffer.
 // FUNCTION: 0x00436AE0
-void __fastcall ReadUInt16(FeslReader *self, void *, unsigned short *out)
+void Fesl::TagArchive::ReadUInt16(unsigned short *out)
 {
     __int64 value = 0;
-    ReadValue(self->buffer, value);
+    ReadValue(stream, value);
     *out = (unsigned short)value;
 }
 
 // From src/ThirdParty_Fesl/0x00436E40_FUN_00436E40.cpp
 // Passes a string and its length to the underlying operation.
 // FUNCTION: 0x00436E40
-void TextWriter::WriteString(const char *s)
+void Fesl::TagArchive::WriteString(const char *s)
 {
     if (!s)
     {
@@ -346,11 +294,11 @@ bool FUN_00436E80()
 // From src/ThirdParty_Fesl/0x00436EC0_FUN_00436EC0.cpp
 // Copies 16 bytes from src into offset +0x48 of self when src is non-null.
 // FUNCTION: 0x00436EC0
-void __fastcall SetOwner(FeslState *self, int, const FeslBlock16 *src)
+void Fesl::FeslUnknown_00436F30::SetOwner(const AchievementService::Owner *src)
 {
     if (src != 0)
     {
-        self->data48 = *src;
+        owner = *src;
     }
 }
 

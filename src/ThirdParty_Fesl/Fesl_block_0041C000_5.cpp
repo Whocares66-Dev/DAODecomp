@@ -1,121 +1,34 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Physics/IPhysicsTriggerReport.h" // verified class header (tools/adopt.py)
-#include "DirtySDK/TelemApi.h"
-#include "Physics/ISimulatable.h" // verified class header (tools/adopt.py)
-#include <windows.h>
-#include <string.h>
 #include "Fesl/AllocatorImpl.h"
-// The SDK's winnt.h and VC8's intrin.h (through the listener lists) declare these two differently.
-#define _interlockedbittestandset _intrin_bittestandset
-#define _interlockedbittestandreset _intrin_bittestandreset
-#include "Fesl/ConnectionManagerImpl.h"
-#undef _interlockedbittestandset
-#undef _interlockedbittestandreset
-
-void operator delete(void *) throw();
-typedef void(__thiscall *Callback)(void *, int, int *);
-typedef void(__thiscall *Release)(void *);
-
-void __cdecl operator delete(void *) throw();
-
-namespace Physics
-{
-}
-
-extern "C" int __cdecl printf(const char *, ...);
-struct FeslBuffer
-{
-    char pad[0x414];
-    int error;
-};
-class FeslBufferOwner
-{
-  public:
-    int flags;
-    FeslBuffer *stream;
-    void ReadUInt16(unsigned short *);
-    void ReadString(char *, int);
-};
-typedef int(__thiscall *Size)(void *);
-typedef void(__thiscall *Insert)(void *, char *, char *);
-// Reads pairs of strings and inserts them into the object.
-
-struct FeslInterface
-{
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual unsigned int vf24();
-};
-
-struct FeslObject
-{
-    int flags;
-    FeslInterface *target;
-    unsigned int FUN_0041E2B0();
-};
-
-// Returns the wrapped object's virtual result, or zero when absent.
-
-// Performs a telemetry API control and sets the object's state to 2.
-
-struct Interface
-{
-    virtual void unused();
-    virtual void send(int, int, const void *);
-};
-extern char *__fastcall GetSessionSettings(void *);
-// Sends connection and local hardware data through the interface.
-
-// Identifies the Windows release using version and system metrics.
-
-extern struct
-{
-    char pad0[0xd4];
-    struct
-    {
-        struct
-        {
-            void *slot0;
-            int(__thiscall *send)(void *, int, int, int);
-        } *vtable;
-    } *unkD4;
-} *DAT_00C1D9E4;
-
-template <class T> __forceinline int Forward(T *p, int a, int b, int c)
-{
-    if (p)
-        return p->vtable->send(p, a, b, c);
-    return -1;
-}
-
-// Forwards three arguments to the interface at offset 0xd4 when present.
+#include "Fesl/AriesConnection.h"
+#include "Fesl/ConnectionStateNotifier.h"
+#include "Fesl/FeslUnknown_00436AA0.h"
+#include "Fesl/HostResolverImpl.h"
+#include "Fesl/TagFieldReader.h"
+#include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
+#include <stdio.h>
 
 // From src/ThirdParty_Fesl/0x0041D080_FUN_0041D080.cpp
 // FUNCTION: 0x0041D080
-int __fastcall FUN_0041D080(void *self, void *, FeslBufferOwner *in)
+int Fesl::TagFieldReader::vf08(void *input)
 {
+    TagArchive *in = static_cast<TagArchive *>(input);
     unsigned short count = 0;
     in->ReadUInt16(&count);
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
-    Fesl::AllocatorImpl *allocator = DAT_00C1D9E0;
-    char *key = (char *)allocator->vf07_Allocate(((Size)(*(void ***)self)[6])(self), 2);
+    AllocatorImpl *allocator = DAT_00C1D9E0;
+    char *key = static_cast<char *>(allocator->vf07_Allocate(FUN_0041D1C0(), 2));
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     allocator = DAT_00C1D9E0;
-    char *value = (char *)allocator->vf07_Allocate(((Size)(*(void ***)self)[7])(self), 2);
+    char *value = static_cast<char *>(allocator->vf07_Allocate(vf1C(), 2));
     for (unsigned short i = 0; i < count; ++i)
     {
-        in->ReadString(key, ((Size)(*(void ***)self)[6])(self));
-        in->ReadString(value, ((Size)(*(void ***)self)[7])(self));
-        ((Insert)(*(void ***)self)[9])(self, key, value);
+        in->ReadString(key, FUN_0041D1C0());
+        in->ReadString(value, vf1C());
+        FUN_0041D1D0(key, value);
     }
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -128,30 +41,26 @@ int __fastcall FUN_0041D080(void *self, void *, FeslBufferOwner *in)
 
 // From src/ThirdParty_Fesl/0x0041E2B0_FUN_0041E2B0.cpp
 // FUNCTION: 0x0041E2B0
-unsigned int FeslObject::FUN_0041E2B0()
+unsigned int ServiceHubImpl::vf54()
 {
-    if (target != 0)
-        return target->vf24();
+    if (hostResolver != 0)
+        return reinterpret_cast<unsigned int>(hostResolver->GetDomainPartition());
     return 0;
 }
 
 // From src/ThirdParty_Fesl/0x0041E430_FUN_0041E430.cpp
 // FUNCTION: 0x0041E430
-void __fastcall DisconnectFesl(char *self)
+void ServiceHubImpl::DisconnectFesl()
 {
     int result = -205;
-    if (*(char **)(self + 0xe0))
+    if (TransactorImpl *t = feslTransactor)
     {
-        void *p = *(void **)(*(char **)(self + 0xe0) + 0x33c0);
-        (*(Callback **)p)[2](p, 0, &result);
-        p = *(void **)(self + 0xdc);
-        (*(Release **)p)[5](p);
+        t->stateNotifier->NotifyStateChange(0, &result);
+        feslConnection->FUN_00426A80();
     }
-    if (*(char **)(self + 0xf4))
+    if (TransactorImpl *t = theaterTransactor)
     {
-        void *p = *(void **)(*(char **)(self + 0xf4) + 0x33c0);
-        (*(Callback **)p)[2](p, 0, &result);
-        p = *(void **)(self + 0xf0);
-        (*(Release **)p)[5](p);
+        t->stateNotifier->NotifyStateChange(0, &result);
+        theaterConnection->FUN_00426A80();
     }
 }

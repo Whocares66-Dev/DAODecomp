@@ -3,6 +3,8 @@
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/ConnectionStateNotifier.h"
+#include "Fesl/FeslUnknown_00425940.h"
+#include "Fesl/FeslUnknown_0042A320.h"
 #include "Fesl/SessionSettings.h"
 #include "Fesl/SystemService.h"
 #include "Fesl/TitleParametersImpl.h"
@@ -15,42 +17,38 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct PendingEntry
+typedef TransactorImpl::Transactions::base_type TransactionVector;
+typedef eastl::VectorBase<Fesl::PendingTransaction, TransactorImpl::Transactions::fixed_allocator_type>
+    TransactionVectorBase;
+typedef eastl::generic_iterator<Fesl::PendingTransaction *, void> TransactionIterator;
+
+template <> void TransactionVector::DoDestroyValues(value_type *first, value_type *last);
+template <> Fesl::PendingTransaction *TransactionVectorBase::DoAllocate(size_type n);
+template <> void TransactionVectorBase::DoFree(Fesl::PendingTransaction *p, size_type n);
+template <>
+TransactionIterator eastl::uninitialized_copy_impl<TransactionIterator, TransactionIterator>(TransactionIterator,
+                                                                                             TransactionIterator,
+                                                                                             TransactionIterator,
+                                                                                             eastl::false_type);
+
+static __forceinline Fesl::PendingTransaction *FindPendingTransaction(TransactorImpl *self, int value)
 {
-    int id;
-    char pad04[0x58];
-};
-struct FeslOwner
-{
-    char pad0[0x2c];
-    PendingEntry *first;
-    PendingEntry *last;
-    void FUN_00429F00(PendingEntry *, int);
-    void FUN_0042E340(int);
-    __forceinline PendingEntry *Find(int value)
+    unsigned count = self->transactions.end() - self->transactions.begin();
+    unsigned i = 0;
+    if (count)
     {
-        unsigned count = last - first;
-        unsigned i = 0;
-        if (count)
+        Fesl::PendingTransaction *start = *reinterpret_cast<Fesl::PendingTransaction *volatile *>(&self->transactions);
+        do
         {
-            PendingEntry *start = *(PendingEntry *volatile *)&first;
-
-            do
-            {
-                PendingEntry *p = start + i;
-                if (p->id == value)
-                    return p;
-                ++i;
-            } while (i < count);
-        }
-        return 0;
+            Fesl::PendingTransaction *p = start + i;
+            if (p->id == value)
+                return p;
+            ++i;
+        } while (i < count);
     }
-};
+    return 0;
+}
 
-void *__stdcall FUN_00421550(size_t);
-void __fastcall FUN_004215A0(void *, void *, void *, int);
-typedef void *(__thiscall *Allocate)(char **, size_t);
-typedef void(__thiscall *Deallocate)(char **, void *, int);
 template <class T> __forceinline const T &maxval(const T &a, const T &b)
 {
     return a < b ? b : a;
@@ -61,28 +59,9 @@ __forceinline char *copyRange(const char *first, const char *last, char *out)
     return out + (last - first);
 }
 
-extern "C" int __cdecl printf(const char *, ...);
-struct Quad
-{
-    int a, b, c, d;
-};
-struct FeslBlock
-{
-    int a;
-    int b;
-    void *c;
-};
-struct FeslItem
-{
-    int x[21];
-    FeslBlock *block;
-    int last;
-};
-
-struct FeslObject;
 struct FeslHandler;
 void __cdecl FUN_00427480(void *value, Fesl::SystemService *context);
-void __cdecl FUN_00427490(void *value, FeslObject *object);
+void __cdecl FUN_00427490(void *value, Fesl::SystemService *object);
 void __cdecl FUN_0042C2B0(void *arg, FeslHandler *object);
 void __cdecl FUN_0042C2C0(void *value, void *userData);
 
@@ -95,31 +74,14 @@ extern LegacyCommand g_fsysCmdMemCheck;
 
 struct Wrapper
 {
-    void FUN_0042E6E0(const char *, const char *);
     void Append(const char *);
 };
 
-struct FeslRecord
-{
-    int data[23];
-};
-struct FeslArray
-{
-    FeslRecord *first;
-    FeslRecord *last;
-    FeslRecord *end;
-    FeslRecord *FUN_0042A2D0(unsigned);
-    void FUN_0042E7F0(FeslRecord *, FeslRecord *);
-    void FUN_004215A0(FeslRecord *, int);
-    void FUN_0042ED70(unsigned);
-};
-FeslRecord **__cdecl FUN_00425BC0(FeslRecord **, FeslRecord *, FeslRecord *, FeslRecord *, unsigned);
-
 // From src/ThirdParty_Fesl/0x0042E340_FUN_0042E340.cpp
 // FUNCTION: 0x0042E340
-void FeslOwner::FUN_0042E340(int value)
+void TransactorImpl::FUN_0042E340(int value)
 {
-    FUN_00429F00(Find(value), -0x68);
+    FUN_00429F00(FindPendingTransaction(this, value), -0x68);
 }
 
 // From src/ThirdParty_Fesl/0x0042E6E0_FUN_0042E6E0.cpp
@@ -136,13 +98,13 @@ char **__fastcall FUN_0042E6E0(char **self, void *, const char *first, const cha
             size_t needed = length + count;
             size_t grown = capacity > 8 ? capacity * 2 : 8;
             size_t n = maxval(grown, needed) + 1;
-            char *dst = (char *)((Allocate)FUN_00421550)(self, n);
+            char *dst = static_cast<char *>(reinterpret_cast<Fesl::CharBuffer *>(self)->FUN_00421550(n));
             char *end = copyRange(self[0], self[1], dst);
             end = copyRange(first, last, end);
             *end = 0;
             int oldcapacity = self[2] - self[0];
             if (oldcapacity > 1)
-                ((Deallocate)FUN_004215A0)(self, self[0], oldcapacity);
+                reinterpret_cast<Fesl::IntVector *>(self)->FUN_004215A0(reinterpret_cast<int *>(self[0]), oldcapacity);
             self[0] = dst;
             self[1] = end;
             self[2] = dst + n;
@@ -156,55 +118,6 @@ char **__fastcall FUN_0042E6E0(char **self, void *, const char *first, const cha
         }
     }
     return self;
-}
-
-// From src/ThirdParty_Fesl/0x0042E7F0_FUN_0042E7F0.cpp
-// FUNCTION: 0x0042E7F0
-void __stdcall FUN_0042E7F0(FeslItem *first, FeslItem *end)
-{
-    if (first < end)
-    {
-        int *p = &first->x[10];
-        do
-        {
-            FeslBlock *b = *(FeslBlock **)(p + 11);
-            if (b)
-            {
-                if (!DAT_00C1D9E0)
-                    printf("no FESL allocator defined\n");
-                DAT_00C1D9E0->vf08_Free(b->c, 1);
-                b->b = 0;
-                b->a = 0;
-                b->c = 0;
-                if (!DAT_00C1D9E0)
-                    printf("no FESL allocator defined\n");
-                if (DAT_00C1D9E0)
-                    DAT_00C1D9E0->vf08_Free(b, 0);
-                else
-                    free(b);
-            }
-            p[-9] = 0;
-            first->x[0] = 0;
-            p[4] = 0;
-            p[5] = 0;
-            p[10] = 0;
-            *(FeslBlock **)(p + 11) = 0;
-            p[9] = 0;
-            p[-2] = 0;
-            p[-1] = 0;
-            _ReadWriteBarrier();
-            *(Quad *)p = Quad();
-            _ReadWriteBarrier();
-            p[-8] = 0;
-            p[-7] = 0;
-            _ReadWriteBarrier();
-            *(Quad *)(p - 6) = Quad();
-            _ReadWriteBarrier();
-            p[12] = 0;
-            ++first;
-            p += 23;
-        } while (first < end);
-    }
 }
 
 // From src/ThirdParty_Fesl/0x0042E9D0_FUN_0042E9D0.cpp
@@ -280,25 +193,10 @@ void Fesl::SystemService::RegisterHandlers()
 // FUNCTION: 0x0042ECE0
 void Wrapper::Append(const char *s)
 {
-    FUN_0042E6E0(s, s + strlen(s));
+    typedef char **(__thiscall * AppendFn)(Wrapper *, const char *, const char *);
+    reinterpret_cast<AppendFn>(FUN_0042E6E0)(this, s, s + strlen(s));
 }
 
 // From src/ThirdParty_Fesl/0x0042ED70_FUN_0042ED70.cpp
-// FUNCTION: 0x0042ED70
-void FeslArray::FUN_0042ED70(unsigned count)
-{
-    FeslRecord *oldFirst = first;
-    if (count > (unsigned)(end - oldFirst))
-    {
-        FeslRecord *oldLast = last;
-        unsigned capacity = count;
-        FeslRecord *dest = FUN_0042A2D0(count);
-        FUN_00425BC0((FeslRecord **)&count, oldFirst, oldLast, dest, count);
-        FUN_0042E7F0(first, last);
-        FUN_004215A0(first, end - first);
-        int size = last - first;
-        first = dest;
-        last = dest + size;
-        end = dest + capacity;
-    }
-}
+// FUNCTION: 0x0042ED70 eastl::vector<Fesl::PendingTransaction,eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::ContainerAllocator> >::reserve
+template void TransactionVector::reserve(TransactionVector::size_type count);

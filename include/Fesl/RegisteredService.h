@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
 namespace Fesl
 {
 
@@ -14,7 +13,9 @@ namespace Fesl
 class RegisteredService
 {
   public:
-    virtual ~RegisteredService(); // 0x00421610
+    virtual ~RegisteredService() // 0x00421610
+    {
+    }
     __forceinline RegisteredService() : next(0), previous(0)
     {
     }

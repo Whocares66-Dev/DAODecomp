@@ -156,6 +156,11 @@ bool FUN_0043CD40(Fesl::AchievementGroup a, Fesl::AchievementGroup b) throw()
 
 // FUNCTION: 0x0043CE30 Fesl::AchievementGroup::`scalar deleting destructor'
 
+const char *Fesl::AchievementGroup::GetName() const
+{
+    return name;
+}
+
 // From src/ThirdParty_Fesl/0x0043FEE0_FUN_0043FEE0.cpp
 // Inserts a record at the requested position, growing the buffer when full.
 // FUNCTION: 0x0043FEE0 eastl::vector<eastl::pair<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>>::DoInsertValue

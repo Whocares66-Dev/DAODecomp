@@ -8,10 +8,13 @@
 #include "Fesl/AchievementService.h"
 #include "Fesl/MemberCallback.h"
 #include "Fesl/TxnPacket.h"
+#include <EASTL/algorithm.h>
 
 typedef Fesl::GroupMap::value_type GroupPair;
 typedef Fesl::GroupMap::iterator GroupIterator;
 typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry> EntryMap;
+typedef EntryMap::value_type EntryPair;
+typedef EntryMap::iterator EntryIterator;
 
 template <> void eastl::ListBase<Fesl::FeslUnknown_004371B0, eastl::allocator>::DoClear();
 template <> eastl::string &eastl::string::assign(const char *, const char *);
@@ -19,6 +22,9 @@ template <> bool eastl::operator<(const eastl::string &, const eastl::string &);
 template <>
 GroupIterator eastl::lower_bound(GroupIterator, GroupIterator, const eastl::string &, Fesl::GroupMap::value_compare);
 template <> GroupIterator Fesl::GroupMap::base_type::insert(GroupIterator, const GroupPair &);
+template <>
+EntryIterator eastl::lower_bound(EntryIterator, EntryIterator, const eastl::string &, EntryMap::value_compare);
+template <> EntryIterator EntryMap::base_type::insert(EntryIterator, const EntryPair &);
 template <> EntryMap::base_type &EntryMap::base_type::operator=(const EntryMap::base_type &);
 
 // From src/ThirdParty_Fesl/0x00440430_FUN_00440430.cpp
@@ -57,9 +63,21 @@ template <> eastl::pair<GroupIterator, bool> Fesl::GroupMap::insert(const GroupP
     return eastl::pair<GroupIterator, bool>(base_type::insert(it, value), true);
 }
 
+template <> eastl::pair<EntryIterator, bool> EntryMap::insert(const EntryPair &value)
+{
+    const EntryIterator last = mpEnd;
+    const EntryIterator it = eastl::lower_bound(mpBegin, last, value.first, mValueCompare);
+    if (it != last && !mValueCompare(value.first, *it))
+        return eastl::pair<EntryIterator, bool>(it, false);
+    return eastl::pair<EntryIterator, bool>(base_type::insert(it, value), true);
+}
+
 // From src/ThirdParty_Fesl/0x00440A60_FUN_00440A60.cpp
-// FUNCTION: 0x00440A60
-GroupPair *FUN_00440A60(GroupPair *src, GroupPair *srcEnd, GroupPair *dst)
+// FUNCTION: 0x00440A60 eastl::copy_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementGroupEntry> *>
+template <>
+template <>
+GroupPair *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do_copy(GroupPair *src, GroupPair *srcEnd,
+                                                                                      GroupPair *dst)
 {
     if (src != srcEnd)
     {

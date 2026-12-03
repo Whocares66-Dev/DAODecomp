@@ -2,6 +2,7 @@
 #include "Fesl/TxnPacket.h"
 #include "Fesl/LegacyCommand.h"
 #include "Fesl/SystemService.h"
+#include "ServiceHubImpl.h"
 #include "Fesl/FrameworkParameters.h"
 #include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/TagField.h"
@@ -127,3 +128,8 @@ Fesl::SystemService *FUN_00427400(::ServiceHubImpl *owner)
 }
 
 // FUNCTION: 0x00427390 Fesl::SystemService::`scalar deleting destructor'
+
+int Fesl::SystemService::vf00()
+{
+    return reinterpret_cast<int>(GetHub()->feslTransactor);
+}

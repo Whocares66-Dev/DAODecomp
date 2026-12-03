@@ -120,24 +120,37 @@ void FUN_00427E20()
     }
 }
 
-// Allocates storage for an array of 0x5C-byte requests.
-// FUNCTION: 0x0042A2D0
-void *__stdcall FUN_0042A2D0(unsigned count)
-{
-    if (count)
-    {
-        unsigned size = count * 0x5C;
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
-            return DAT_00C1D9E0->vf07_Allocate(size, 0);
-        return malloc(size);
-    }
-    return 0;
-}
-
 // FUNCTION: 0x0042C040
 void FUN_0042C040(Fesl::Allocator::AllocFn allocFn, Fesl::Allocator::FreeFn freeFn)
 {
     Fesl::Allocator::Init(allocFn, freeFn);
+}
+
+// Folded virtual methods on Fesl::AllocatorImpl.
+void Fesl::AllocatorImpl::SetAllocFunction(void *(__cdecl *allocFn)(unsigned size, const char *what, int flags))
+{
+    pAllocFn = allocFn;
+}
+
+void Fesl::AllocatorImpl::SetFreeFunction(void(__cdecl *freeFn)(void *p, int flags))
+{
+    pFreeFn = freeFn;
+}
+
+int Fesl::AllocatorImpl::vf03()
+{
+    return 0;
+}
+
+int Fesl::AllocatorImpl::vf04()
+{
+    return 0;
+}
+
+void Fesl::AllocatorImpl::vf05(int)
+{
+}
+
+void Fesl::AllocatorImpl::vf06(int)
+{
 }

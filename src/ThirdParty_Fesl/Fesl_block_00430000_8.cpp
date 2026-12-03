@@ -1,115 +1,13 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/TitleParametersImpl.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/AccountInfo.h"
 #include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/ConnectionSession.h"
+#include "Fesl/CountryTable.h"
+#include "Fesl/TextList.h"
 #include <time.h>
 #include <string.h>
-__int64 FUN_00420D40();
-struct FeslTarget
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void Forward(int arg);
-};
-struct FeslInner
-{
-    char pad[0x24];
-    FeslTarget *target;
-};
-struct FeslHolder
-{
-    int unk0;
-    FeslInner *inner;
-    void FUN_00432510(int arg);
-};
-
-typedef void(__thiscall *Callback)(void *);
-struct List;
-struct FeslRegisteredService
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual int GetKind();
-    virtual void v10();
-    virtual int Run();
-};
-struct Registry
-{
-    int unk00;
-    FeslRegisteredService **items;
-    void Notify(Callback callback);
-};
-struct FeslCompletionSink
-{
-    virtual void v0();
-    virtual void Done(int a, int b);
-};
-struct Provider
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual List *GetList();
-};
-struct Globals
-{
-    char pad[0x48];
-    Registry reg;
-};
-
-void __fastcall InitializeInitTimeServices(List *list);
-unsigned __fastcall GetCount(Registry *self);
-
-struct Obj1
-{
-    void Clear();
-};
-struct Obj2
-{
-    void Clear();
-};
-struct FeslSessionData
-{
-    Obj1 *a;
-    Obj2 *b;
-    Obj2 *c;
-    Fesl::AccountInfo *d;
-    char pad[0x92c - 0x10];
-    void *buf;
-    void Reset();
-};
 
 static __forceinline void CopyText(char *destination, const char *source, size_t size)
 {
@@ -208,17 +106,17 @@ void Fesl::AccountInfo::SetLanguage(const char *text)
 
 // From src/ThirdParty_Fesl/0x00433A90_FUN_00433A90.cpp
 // FUNCTION: 0x00433A90
-void FeslSessionData::Reset()
+void Fesl::ConnectionSession::Reset()
 {
-    *d = Fesl::AccountInfo();
-    ((Obj1 *)((char *)a + 4))->Clear();
-    ((Obj2 *)((char *)b + 4))->Clear();
-    ((Obj2 *)((char *)c + 4))->Clear();
-    if (buf != 0)
+    *account = Fesl::AccountInfo();
+    countries->Clear();
+    list04->Clear();
+    list08->Clear();
+    if (termsOfService != 0)
     {
-        Fesl::Allocator::GetInstance()->vf08_Free(buf, 0);
-        buf = 0;
+        Fesl::Allocator::GetInstance()->vf08_Free(termsOfService, 0);
+        termsOfService = 0;
     }
-    ((char *)this)[0x46c] = 0;
-    ((char *)this)[0x86c] = 0;
+    text46C[0] = 0;
+    name86C[0] = 0;
 }

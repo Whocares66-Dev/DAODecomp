@@ -167,3 +167,8 @@ Fesl::AriesConnection *FUN_00426D60(int size)
         return new (memory) Fesl::AriesConnection(size);
     return 0;
 }
+
+void Fesl::AriesConnection::SetListener(FeslAriesConnectionListener *value)
+{
+    listener = value;
+}

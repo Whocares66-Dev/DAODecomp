@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include <string.h>
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/ConnectionListener.h"
@@ -8,9 +8,11 @@
 #include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/ConnectionState8.h"
 #include "Fesl/ConnectionState12.h"
+#include "Fesl/FeslUnknown_00434E40.h"
 #include "Fesl/FeslUnknown_00436AA0.h"
 #include "Fesl/FeslUnknown_004371B0.h"
 #include "Fesl/AchievementDefinition.h"
+#include "Fesl/TextList.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include <EASTL/string.h>
@@ -28,32 +30,7 @@ static __forceinline void NotifyAuthFailed(Fesl::ConnectionStateMachine *owner, 
 
 using namespace Fesl;
 
-struct FeslStorage
-{
-    char *begin;
-    char *end;
-    char *capacity;
-    ContainerAllocator alloc;
-    __forceinline FeslStorage() : begin(0), end(0), capacity(0), alloc("EASTL basic_string")
-    {
-        begin = reinterpret_cast<char *>(&eastl::gEmptyString);
-        end = reinterpret_cast<char *>(&eastl::gEmptyString);
-        capacity = reinterpret_cast<char *>(&eastl::gEmptyString) + 1;
-    }
-    FeslStorage *Assign(char *, char *);
-};
-struct List
-{
-    FeslStorage **first;
-    FeslStorage **last;
-    FeslStorage **end;
-    ContainerAllocator alloc;
-    __forceinline List() : first(0), last(0), end(0), alloc("EASTL vector")
-    {
-    }
-    void Insert(FeslStorage **, FeslStorage **);
-};
-void __fastcall Clear(List **);
+template <> eastl::string &eastl::string::assign(const char *, const char *);
 
 // From src/ThirdParty_Fesl/0x00435480_FUN_00435480.cpp
 // Builds and schedules a request, or reports a missing argument.
@@ -84,35 +61,42 @@ void ConnectionState8::vf3C(int value)
 // From src/ThirdParty_Fesl/0x004361C0_FUN_004361C0.cpp
 // Copies a string into a newly allocated entry and appends it to the list.
 // FUNCTION: 0x004361C0
-void __fastcall FUN_004361C0(List **self, int unused, FeslStorage *source)
+void __fastcall FUN_004361C0(TextStore *self, int unused, const eastl::string *source)
 {
-    if (!*self)
+    if (!self->strings)
     {
-        Clear(self);
-        if (!*self)
+        self->Clear();
+        if (!self->strings)
         {
-            List *newList = (List *)Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0);
-            *self = newList;
+            TextStore::Strings *newList =
+                static_cast<TextStore::Strings *>(Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0));
+            self->strings = newList;
             if (newList)
-                new (newList) List();
+            {
+                newList->mpBegin = 0;
+                newList->mpEnd = 0;
+                newList->mpCapacity = 0;
+                newList->mAllocator.eastl::allocator::allocator("EASTL vector");
+            }
         }
     }
-    FeslStorage *entry = (FeslStorage *)Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0);
-    FeslStorage *volatile copy = entry;
+    eastl::string *entry = static_cast<eastl::string *>(Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0));
+    eastl::string *volatile copy = entry;
     if (entry)
-        entry = new (entry) FeslStorage();
+        entry = new (entry) eastl::string();
     if (source != entry)
-        entry->Assign(source->begin, source->end);
-    List *list = *self;
-    if (list->last < list->end)
+        entry->assign(source->begin(), source->end());
+    TextStore::Strings *list = self->strings;
+    if (list->mpEnd < list->mpCapacity)
     {
-        FeslStorage **p = list->last++;
+        eastl::string **p = list->mpEnd++;
         if (p)
             *p = entry;
     }
     else
     {
-        list->Insert(list->last, (FeslStorage **)&copy);
+        reinterpret_cast<PtrVector *>(list)->Insert(
+            reinterpret_cast<int *>(list->mpEnd), *reinterpret_cast<const int *>(const_cast<eastl::string **>(&copy)));
     }
 }
 

@@ -10,6 +10,8 @@
 #include <string.h>
 #include "Fesl/AccountService.h"
 #include "Fesl/AllocatorImpl.h"
+#include "Fesl/FeslUnknown_00422490.h"
+#include "Fesl/FeslUnknown_00443450.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/UserManagerImpl.h"
 
@@ -35,54 +37,7 @@ struct Copy36
 {
     int values[9];
 };
-#pragma pack(push, 1)
-struct UserRecordCopy
-{
-    int vtable;
-    char name[128];
-    int reserved84;
-    int idLo, idHi, value90, value94, value98;
-    char extra9C[12];
-    unsigned char flagA8;
-    char padA9[7];
-    int masterIdLo, masterIdHi;
-    char flagB8;
-    Copy36 payload;
-    unsigned char active;
-    void *FUN_00442970(const void *source);
-};
-#pragma pack(pop)
 
-struct FeslValue
-{
-    int a, b;
-    __int64 c, d;
-};
-struct FeslOwnerLink;
-struct FeslInsertResult
-{
-    FeslOwnerLink *node;
-    bool inserted;
-};
-struct FeslTree
-{
-    int pad0;
-    FeslOwnerLink *head;
-    FeslOwnerLink **Find(FeslOwnerLink **, FeslValue *);
-};
-struct FeslBufferOwner
-{
-    virtual void f0();
-    virtual FeslBufferOwner *f1();
-    int pad[0x37];
-    FeslTree tree;
-};
-struct FeslOwnerLink
-{
-    virtual void f0();
-    virtual FeslBufferOwner *f1();
-    FeslOwnerLink *next;
-};
 struct KeyTreeNode;
 struct KeyInsertResult
 {
@@ -92,12 +47,6 @@ struct KeyInsertResult
 struct KeyTree
 {
     void Insert(KeyInsertResult *out, unsigned *key, int unused);
-};
-struct FeslOwnerList
-{
-    int pad[6];
-    FeslOwnerLink *head;
-    void FUN_004435B0(FeslValue *value, KeyTree *set);
 };
 
 ServiceHubImpl *FUN_0041E250();
@@ -134,58 +83,52 @@ template GroupEntry *eastl::copy_backward_impl<false, std::random_access_iterato
 // From src/ThirdParty_Fesl/0x00442970_FUN_00442970.cpp
 // Copies the populated fields of an object.
 // FUNCTION: 0x00442970
-void *UserRecordCopy::FUN_00442970(const void *source)
+Fesl::UserInfoImpl &Fesl::UserInfoImpl::operator=(const UserInfoImpl &source)
 {
-    UserRecordCopy *dst = this;
-    const UserRecordCopy *src = (const UserRecordCopy *)source;
     for (int i = 0; i < 128; ++i)
-        dst->name[i] = src->name[i];
-    dst->idLo = src->idLo;
-    dst->idHi = src->idHi;
-    dst->value90 = src->value90;
-    dst->value94 = src->value94;
-    dst->value98 = src->value98;
+        unk04[i] = source.unk04[i];
+    unk88 = source.unk88;
+    unk90 = source.unk90;
+    unk94 = source.unk94;
+    unk98 = source.unk98;
     for (int j = 0; j < 12; ++j)
-        dst->extra9C[j] = src->extra9C[j];
-    dst->flagA8 = src->flagA8;
-    dst->masterIdLo = src->masterIdLo;
-    dst->masterIdHi = src->masterIdHi;
-    dst->flagB8 = src->flagB8;
-
-    dst->payload = src->payload;
-    dst->active = src->active;
-    return dst;
+        unk9C[j] = source.unk9C[j];
+    unk9C[12] = source.unk9C[12];
+    unkB0 = source.unkB0;
+    unkB8 = source.unkB8;
+    *reinterpret_cast<Copy36 *>(data) = *reinterpret_cast<const Copy36 *>(source.data);
+    active = source.active;
+    return *this;
 }
 
 // From src/ThirdParty_Fesl/0x004435B0_FUN_004435B0.cpp
 // Adds every listed owner whose tree holds the value to the given set.
 // FUNCTION: 0x004435B0
-void FeslOwnerList::FUN_004435B0(FeslValue *value, KeyTree *set)
+void Fesl::UserManagerImpl::FUN_004435B0(UserKey *value, void *setArg)
 {
     if (!value)
         return;
-    FeslOwnerLink *first = head;
+    PoolNode *first = entries.head;
     if (first)
     {
-        FeslOwnerLink *node = first;
+        PoolNode *node = first;
         do
         {
-            FeslBufferOwner *entry = 0;
+            UserRecordEntry *entry = 0;
             if (node)
             {
-                entry = node->f1();
+                entry = static_cast<UserRecordEntry *>(node->GetValue());
                 node = node->next;
             }
-            FeslOwnerLink *it;
-            FeslTree *tree = &entry->tree;
-            tree->Find(&it, value);
-            if (it != (FeslOwnerLink *)&tree->head)
+            UserKeySet *tree = &entry->keys;
+            UserKeySet::Iterator it = tree->Find(*value);
+            if (it.node != tree->EndNode())
             {
                 unsigned flag;
                 *(bool *)&flag = false;
                 KeyInsertResult result;
                 unsigned e = reinterpret_cast<unsigned>(entry);
-                set->Insert(&result, &e, flag);
+                static_cast<KeyTree *>(setArg)->Insert(&result, &e, flag);
             }
         } while (node);
     }

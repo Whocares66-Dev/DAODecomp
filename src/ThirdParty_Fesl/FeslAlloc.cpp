@@ -2,6 +2,7 @@
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslAlloc.h"
 #include "Fesl/ContainerAllocator.h"
+#include "Fesl/FeslUnknown_00442DD0.h"
 #include <EASTL/allocator.h>
 #include <intrin.h>
 #include <stdio.h>
@@ -45,8 +46,7 @@ void FESL::Free(void *p, unsigned int, ...)
         free(p);
 }
 
-// FUNCTION: 0x0041CE80
-void *__stdcall FUN_0041CE80(unsigned size, int unused)
+static __forceinline void *FeslAllocImpl(unsigned size)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -55,9 +55,15 @@ void *__stdcall FUN_0041CE80(unsigned size, int unused)
     return malloc(size);
 }
 
+// FUNCTION: 0x0041CE80
+void *__stdcall FUN_0041CE80(unsigned size, int unused)
+{
+    return FeslAllocImpl(size);
+}
+
 void *Fesl::ContainerAllocator::Allocate(unsigned bytes, int flags)
 {
-    return FUN_0041CE80(bytes, flags);
+    return FeslAllocImpl(bytes);
 }
 
 // FUNCTION: 0x0041CEC0
@@ -77,6 +83,11 @@ Fesl::ContainerAllocator &Fesl::ContainerAllocator::operator=(const ContainerAll
 void Fesl::ContainerAllocator::Free(void *memory, unsigned bytes)
 {
     deallocate(memory, bytes);
+}
+
+void Fesl::InlinePtrVector::Allocator::Free(void *memory, unsigned size)
+{
+    Fesl::ContainerAllocator::deallocate(memory, size);
 }
 
 // EASTL's allocator under EASTL_USER_DEFINED_ALLOCATOR: the named constructor,
@@ -102,12 +113,12 @@ void eastl::allocator::set_name(const char *)
 
 void *eastl::allocator::allocate(size_t size, int flags)
 {
-    return FUN_0041CE80(size, flags);
+    return FeslAllocImpl(size);
 }
 
 void eastl::allocator::deallocate(void *p, size_t size)
 {
-    FUN_0041CEC0(p, size);
+    Fesl::ContainerAllocator::deallocate(p, size);
 }
 
 // FESL's allocation callback only takes a size. Honor an alignment request

@@ -1,115 +1,70 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/AchievementService.h"
+#include "Fesl/AriesConnection.h"
 #include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/ConnectionStateNotifier.h"
 #include "Fesl/FeslUnknown_0043C330.h"
 #include "Fesl/FeslUnknown_00442250.h"
 #include "Fesl/FeslUnknown_004424B0.h"
 #include "Fesl/Transactor.h"
 #include "Fesl/TxnPacket.h"
 #include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
 #include <new>
 #include <string.h>
 
-struct FeslU01Callback
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2(int, int *);
-};
-struct Operation
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4(void *, int);
-};
-struct FeslU01Context
-{
-    char pad[0x33c0];
-    FeslU01Callback *callback;
-};
-typedef struct
-{
-    char pad[0xf0];
-    Operation *operation;
-    FeslU01Context *context;
-    int pendingValue;
-    void *pendingArg;
-    short pendingCode;
-    void FUN_0041E3B0(int, void *);
-} FeslObject;
 // Starts an operation or reports an error when its argument is null.
 // From src/ThirdParty_Fesl/0x0041E3B0_FUN_0041E3B0.cpp
 // FUNCTION: 0x0041E3B0
-void FeslObject::FUN_0041E3B0(int value, void *arg)
+void ServiceHubImpl::FUN_0041E3B0(int value, void *arg)
 {
     if (arg)
     {
-        context->callback->f2(2, 0);
-        pendingCode = value;
-        pendingArg = arg;
-        operation->f4(&pendingValue, 0);
+        theaterTransactor->stateNotifier->NotifyStateChange(2, 0);
+        theaterFields.port = static_cast<short>(value);
+        theaterFields.address = reinterpret_cast<int>(arg);
+        theaterConnection->FUN_00426B10(reinterpret_cast<Fesl::FeslAriesAddress *>(&theaterFields), false);
     }
     else
     {
         int error = -0xcb;
-        context->callback->f2(0, &error);
+        theaterTransactor->stateNotifier->NotifyStateChange(0, &error);
     }
 }
 
-struct PendingSlot
-{
-    char pad0[4];
-    int active;
-    char pad08[0x48];
-    unsigned deadline;
-    char pad54[8];
-};
-class FeslContext
-{
-  public:
-    char pad0[0x1c];
-    unsigned nextDeadline;
-    char pad20[0xc];
-    PendingSlot *slotsBegin;
-    PendingSlot *slotsEnd;
-    void FUN_00429F00(PendingSlot *, int);
-    void FUN_0042A010(unsigned);
-};
 // Processes expired entries and records the earliest remaining deadline.
 // From src/ThirdParty_Fesl/0x0042A010_FUN_0042A010.cpp
 // FUNCTION: 0x0042A010
-void FeslContext::FUN_0042A010(unsigned now)
+void TransactorImpl::FUN_0042A010(unsigned now)
 {
     bool clean = true;
     unsigned earliest = 0;
-    unsigned count = slotsEnd - slotsBegin;
+    unsigned count = transactions.mpEnd - transactions.mpBegin;
     if (count)
     {
         for (unsigned i = 0; i != count; ++i)
         {
-            PendingSlot *entry = (PendingSlot *)((char *)slotsBegin + i * sizeof(PendingSlot));
-            if (entry->active)
+            Fesl::PendingTransaction *entry = &transactions.mpBegin[i];
+            if (entry->state)
             {
-                unsigned deadline = entry->deadline;
-                if (now >= deadline)
+                unsigned entryDeadline = entry->timeout;
+                if (now >= entryDeadline)
                 {
                     FUN_00429F00(entry, -102);
                     clean = false;
                 }
                 else
                 {
-                    if (!earliest || earliest > deadline)
-                        earliest = deadline;
+                    if (!earliest || earliest > entryDeadline)
+                        earliest = entryDeadline;
                 }
             }
         }
         if (!clean)
             return;
     }
-    nextDeadline = earliest;
+    deadline = earliest;
 }
 
 typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;

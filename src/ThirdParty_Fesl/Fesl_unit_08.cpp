@@ -47,16 +47,11 @@ struct ClubParamsFields
     int maxMyClubCount;
 };
 
-struct TitleParametersHelper : Fesl::TitleParametersImpl
-{
-    void Init(const char *sku, const char *version, const char *clientString, int port, int environment);
-};
-
 // Configures the FESL components, resets the receiver's lists and sets the default flags.
 // From src/ThirdParty_Fesl/0x0042E1F0_FUN_0042E1F0.cpp
 // FUNCTION: 0x0042E1F0
-void TitleParametersHelper::Init(const char *sku, const char *version, const char *clientString, int port,
-                                 int environment)
+void Fesl::TitleParametersImpl::Init(const char *sku, const char *version, const char *clientString, int port,
+                                     int environment)
 {
     Fesl::TitleInfoImpl &first = titleInfo;
     first.SetClientVersion(version);

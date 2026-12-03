@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/FeslUnknown_004371B0.h"
+#include "Fesl/FeslUnknown_004385C0.h"
 #include <EASTL/sort.h>
 #include "Fesl/FeslUnknown_00429F00.h"
 #include "ServiceHubImpl.h"
@@ -228,4 +229,15 @@ void FeslUnknown_004371B0::FUN_0043E640(TxnPacket *input, int)
     }
     Notify(&AchievementManagerListener::vf08, this, result);
 }
+
+const char *FeslUnknown_004371B0::GetName() const
+{
+    return name;
+}
 } // namespace Fesl
+
+// Folded fixed_map<FeslUnknown_004371B0*, int, 50> helpers (0x00439420, 0x00438600).
+typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_004371B0>::Map IndexedAwardErrorMap;
+typedef IndexedAwardErrorMap::base_type::base_type IndexedAwardErrorTree;
+template IndexedAwardErrorMap::fixed_map();
+template void IndexedAwardErrorTree::DoNukeSubtree(IndexedAwardErrorTree::node_type *);

@@ -97,4 +97,9 @@ ConnectionStateNotifier *FUN_00423620()
     return 0;
 }
 
+int ConnectionStateNotifier::GetValue() const
+{
+    return currentValue;
+}
+
 } // namespace Fesl

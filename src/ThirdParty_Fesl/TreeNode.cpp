@@ -41,8 +41,9 @@ FeslTreeNode *FUN_004210E0(FeslTreeNode *node)
 }
 
 // FUNCTION: 0x00421120
-FeslTreeNode *FUN_00421120(FeslTreeNode *node)
+eastl::rbtree_node_base *eastl::RBTreeDecrement(const eastl::rbtree_node_base *pNode)
 {
+    FeslTreeNode *node = const_cast<FeslTreeNode *>(pNode);
     FeslTreeNode *parent = node->mpNodeParent;
     if (parent->mpNodeParent == node && node->mColor == 0)
         return node->mpNodeRight;
@@ -115,7 +116,8 @@ FeslTreeNode *FUN_004211B0(FeslTreeNode *node, FeslTreeNode *other)
 }
 
 // FUNCTION: 0x00421200
-void FUN_00421200(FeslTreeNode *node, FeslTreeNode *parent, FeslTreeNode *head, int side)
+void eastl::RBTreeInsert(eastl::rbtree_node_base *node, eastl::rbtree_node_base *parent, eastl::rbtree_node_base *head,
+                         eastl::RBTreeSide side)
 {
     node->mpNodeParent = parent;
     node->mpNodeRight = 0;

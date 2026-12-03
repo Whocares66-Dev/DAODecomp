@@ -26,8 +26,6 @@ template <>
 GroupEntry *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do_copy(GroupEntry *, GroupEntry *,
                                                                                        GroupEntry *);
 
-void __fastcall FUN_004407C0(GroupValue *);
-void __fastcall FUN_00442970(Fesl::UserInfoImpl *, int, const Fesl::UserInfoImpl *);
 ServiceHubImpl *FUN_0041E250();
 
 // From src/ThirdParty_Fesl/0x00441010_FUN_00441010.cpp
@@ -37,7 +35,7 @@ void __fastcall FUN_00441010(Fesl::AchievementManagerImpl *s)
     GroupVector::iterator p = s->groups.begin();
     GroupVector::iterator end = s->groups.end();
     for (; p != end; ++p)
-        ((void(__thiscall *)(GroupValue *))FUN_004407C0)(&p->second);
+        p->second.FUN_004407C0();
     p = s->groups.begin();
     while (p != s->groups.end())
     {
@@ -76,7 +74,7 @@ void Fesl::RecordPoolNode::SetValue(const void *input)
     if (input)
     {
         const UserRecordEntry *src = static_cast<const UserRecordEntry *>(input);
-        ((void(__thiscall *)(UserInfoImpl *, const UserInfoImpl *))FUN_00442970)(&state->user, &src->user);
+        state->user = src->user;
         state->keys = src->keys;
     }
 }

@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
+#include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/FeslUnknown_00429F00.h"
 #include "Fesl/FeslUnknown_00437050.h"
 #include <string.h>
@@ -26,41 +27,24 @@ __forceinline FeslUnknown_00436F30::~FeslUnknown_00436F30()
 }
 } // namespace Fesl
 
-struct FeslU12Record
-{
-    char pad[0x28];
-    char name[32];
-    char pad48[4];
-    int state;
-    char rest[0x14];
-};
-struct FeslU12Obj
-{
-    char pad[0x64];
-    eastl::list<Fesl::AchievementGroup> list;
-    char pad70[0x70];
-    FeslU12Record *first;
-    FeslU12Record *last;
-    void RebuildGroupList() throw();
-};
 // Rebuilds the achievement groups from the current records.
 // From src/ThirdParty_Fesl/0x0043FB30_FUN_0043FB30.cpp
 // FUNCTION: 0x0043FB30
-void FeslU12Obj::RebuildGroupList() throw()
+void Fesl::AchievementManagerImpl::RebuildGroupList()
 {
-    list.clear();
-    for (FeslU12Record *it = first; it != last; ++it)
+    groupList.values.clear();
+    for (GroupMap::iterator it = groups.begin(); it != groups.end(); ++it)
     {
-        if (it->state != 1)
+        if (it->second.indexed != 1)
         {
             do
             {
                 Fesl::AchievementGroup value;
-                if (it->name == 0)
+                if (it->second.name == 0)
                     value.name[0] = 0;
                 else
-                    strncpy(value.name, it->name, 32);
-                list.push_back(value);
+                    strncpy(value.name, it->second.name, 32);
+                groupList.values.push_back(value);
             } while (false);
         }
     }

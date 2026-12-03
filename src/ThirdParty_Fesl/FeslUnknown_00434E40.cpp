@@ -1,5 +1,7 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/FeslUnknown_00434E40.h"
+#include "Fesl/CountryTable.h"
+#include "Fesl/TextList.h"
 #include <string.h>
 
 // FUNCTION: 0x00434E40
@@ -63,3 +65,7 @@ void Fesl::PtrVector::Insert(int *position, const int &value)
         end = storage + capacity;
     }
 }
+
+// Folded pointer-vector reserve instantiations (0x00434E40).
+template void Fesl::CountryStore::Entries::reserve(Fesl::CountryStore::Entries::size_type);
+template void Fesl::TextStore::Strings::reserve(Fesl::TextStore::Strings::size_type);

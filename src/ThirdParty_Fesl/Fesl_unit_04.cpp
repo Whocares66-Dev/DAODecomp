@@ -9,7 +9,9 @@
 #include "Fesl/UserManagerImpl.h"
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_00421FB0.h"
 #include "Fesl/FeslUnknown_00436F30.h"
+#include "Fesl/ListenerList.h"
 #include <EASTL/allocator.h>
 #include <stdio.h>
 struct FeslU04Entry;
@@ -18,20 +20,6 @@ int FUN_0041E160(unsigned);
 
 #include <string.h>
 #include <new>
-struct FeslU04Achievement
-{
-    char name[32];
-    Fesl::AchievementService::Owner owner;
-    int count;
-    Fesl::FeslDateTime date;
-    char group[32];
-};
-void *__fastcall FUN_00421FB0(char *);
-class FeslIterator
-{
-  public:
-    bool ReadNextDefinition(FeslU04Achievement *);
-};
 struct List
 {
     List *next;
@@ -53,32 +41,7 @@ struct FeslU04Node
     FeslU04Node *prev;
     Fesl::FeslUnknown_00436F30 value;
 };
-void *__stdcall FUN_0041CE80(unsigned, int);
 int FUN_0041E7B0(int, int, const char *);
-typedef void (*Callback)();
-struct CallbackSlot
-{
-    void Notify1(Callback, int);
-};
-struct Manager
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0c();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2c();
-    virtual void f30();
-    virtual void f34();
-    virtual void f38();
-    virtual Fesl::AchievementManagerImpl *Get();
-};
 struct Check
 {
     virtual void f0();
@@ -92,7 +55,7 @@ class FeslHandler
     List list;
     Allocator allocator;
     int pad90[4];
-    CallbackSlot callback;
+    Fesl::ListenerList callback;
     void FUN_0043B9A0(Fesl::TxnPacket *, int);
 };
 // Reads achievements and dispatches the completion callback.
@@ -103,10 +66,10 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
     if (!input->HasError())
     {
         Fesl::NextChunkReader it(input);
-        int storage[24];
-        FUN_00421FB0((char *)storage);
-        FeslU04Achievement *a = (FeslU04Achievement *)storage;
-        if (it.ReadNextDefinition(reinterpret_cast<Fesl::AchievementDefinitionRecord *>(a)))
+        int storage[sizeof(Fesl::AchievementDefinitionRecord) / sizeof(int)];
+        new (storage) Fesl::AchievementDefinitionRecord();
+        Fesl::AchievementDefinitionRecord *a = reinterpret_cast<Fesl::AchievementDefinitionRecord *>(storage);
+        if (it.ReadNextDefinition(a))
         {
             List *head = &list;
             Allocator *alloc = (Allocator *)(head + 1);
@@ -128,20 +91,24 @@ void FeslHandler::FUN_0043B9A0(Fesl::TxnPacket *input, int unused)
                 head->prev->next = (List *)n;
                 head->prev = (List *)n;
                 d.Fesl::FeslUnknown_00436F30::~FeslUnknown_00436F30();
-            } while (it.ReadNextDefinition(reinterpret_cast<Fesl::AchievementDefinitionRecord *>(a)));
+            } while (it.ReadNextDefinition(a));
         }
         if (!check.f1())
             FUN_0041E7B0(0x41434849, 0x45564e5a, 0);
-        Fesl::AchievementManagerImpl *svc = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get();
+        Fesl::AchievementManagerImpl *svc = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
         int result = svc->TranslateError(0);
-        callback.Notify1(Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved), result);
+        callback.Notify1(
+            (Fesl::ListenerList::Callback1)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved),
+            result);
     }
     else
     {
         unsigned code = input->GetStatus();
-        Fesl::AchievementManagerImpl *svc = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get();
+        Fesl::AchievementManagerImpl *svc = static_cast<Fesl::AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
         int result = svc->TranslateError(code);
-        callback.Notify1(Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved), result);
+        callback.Notify1(
+            (Fesl::ListenerList::Callback1)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnAwardsRetrieved),
+            result);
     }
 }
 

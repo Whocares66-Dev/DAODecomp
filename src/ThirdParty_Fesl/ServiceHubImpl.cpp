@@ -272,3 +272,59 @@ void *ServiceHubImpl::GetService10()
 {
     return services[10];
 }
+
+// Folded service/manager getters on ServiceHubImpl (vftable 0x00AE4968).
+void *ServiceHubImpl::GetService1()
+{
+    return services[1];
+}
+
+void *ServiceHubImpl::GetService3()
+{
+    return services[5];
+}
+
+void *ServiceHubImpl::GetService4()
+{
+    return services[4];
+}
+
+void *ServiceHubImpl::GetService5()
+{
+    return services[3];
+}
+
+void *ServiceHubImpl::GetService11()
+{
+    return services[11];
+}
+
+void *ServiceHubImpl::GetService12()
+{
+    return services[12];
+}
+
+void *ServiceHubImpl::GetService15()
+{
+    return services[18];
+}
+
+void *ServiceHubImpl::GetService18()
+{
+    return services[15];
+}
+
+void *ServiceHubImpl::GetManager0()
+{
+    return managers[0];
+}
+
+void *ServiceHubImpl::GetManager2()
+{
+    return managers[2];
+}
+
+void *ServiceHubImpl::GetManager7()
+{
+    return managers[7];
+}

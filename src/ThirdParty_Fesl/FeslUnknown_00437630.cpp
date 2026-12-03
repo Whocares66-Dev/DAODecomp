@@ -44,6 +44,11 @@ __forceinline eastl::basic_string<char, eastl::allocator>::basic_string(const ch
 
 typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
 template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
+typedef eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> DefinitionPair;
+template <>
+template <>
+DefinitionPair *eastl::copy_impl<false, std::random_access_iterator_tag>::do_copy(DefinitionPair *, DefinitionPair *,
+                                                                                  DefinitionPair *);
 __forceinline Fesl::AchievementDefinitionEntry::~AchievementDefinitionEntry()
 {
 }

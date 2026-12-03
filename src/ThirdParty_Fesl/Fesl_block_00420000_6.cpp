@@ -1,116 +1,30 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/AriesConnection.h"
+#include "Fesl/ConnectionStateNotifier.h"
+#include "Fesl/ServerInfoImpl.h"
 #include "Fesl/TitleParametersImpl.h"
-#include "DirtySDK/TagField.h"
-#include "Fesl/MemberCallback.h"
-#include "Fesl/PendingTransaction.h"
-#include <stdlib.h>
-#include <string.h>
-#include <stdio.h>
-#include "Physics/IPhysicsTriggerReport.h" // verified class header (tools/adopt.py)
-#include "Fesl/AllocatorImpl.h"
+#include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
 
-// Allocates and clears an array with a trailing sentinel.
-
-extern int sprintf(char *, const char *, ...);
-
-extern const char DAT_00AE2AAC[];
-
-void __cdecl operator delete(void *) throw();
-
-namespace Physics
-{
-}
-
-// Looks up a tag by key (optionally prefixed/suffixed) and copies its string
-// value to out, or clears out.
-
-__forceinline void Dispatch(Fesl::MemberCallback *callback, int value, int context)
-{
-    if (callback->dispatch)
-        callback->dispatch(callback, value, context);
-    else if (callback->storage.plain)
-        callback->storage.plain(value, context);
-}
-// The callback descriptor at +0x20 and its context word at +0x3C.
-
-// Splits a slash-prefixed path into three fixed-size components.
-
-struct Object48
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0c();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2c();
-    virtual void f30();
-    virtual void f34();
-    virtual void f38();
-    virtual void f3c();
-    virtual void f40();
-    virtual void f44();
-    virtual bool f48();
-};
-struct ObjectGlobal
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual Object48 *f0c();
-};
-struct ObjectCallback
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08(int, int *);
-};
-struct ObjectOwner
-{
-    char pad[0x33c0];
-    ObjectCallback *stateNotifier;
-};
-struct ObjectConnection
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0c();
-    virtual int f10(void *, int);
-};
-typedef struct
-{
-    char pad[0xdc];
-    ObjectConnection *unkDC;
-    ObjectOwner *unkE0;
-    int unkE4;
-    int unkE8;
-    short unkEC;
-    void FUN_00423460(short, int);
-} FeslConnector;
 // Stores connection details and reports the connection result.
-
 // From src/ThirdParty_Fesl/0x00423460_FUN_00423460.cpp
 // FUNCTION: 0x00423460
-void FeslConnector::FUN_00423460(short a, int b)
+void ServiceHubImpl::FUN_00423460(short a, int b)
 {
     if (b)
     {
-        unkE8 = b;
-        unkEC = a;
-        unkE0->stateNotifier->f08(2, 0);
-        *(bool *)&b = !reinterpret_cast<ObjectGlobal *>(DAT_00C1DA08)->f0c()->f48();
-        int result = unkDC->f10(&unkE4, b);
+        feslFields.address = b;
+        feslFields.port = a;
+        feslTransactor->stateNotifier->NotifyStateChange(2, 0);
+        *reinterpret_cast<bool *>(&b) =
+            !static_cast<const Fesl::ServerInfoImpl *>(DAT_00C1DA08->GetServerInfo())->IsSSLDisabled();
+        int result = feslConnection->FUN_00426B10(reinterpret_cast<Fesl::FeslAriesAddress *>(&feslFields),
+                                                  *reinterpret_cast<bool *>(&b));
         if (!result)
             return;
         b = result;
     }
     else
         b = -203;
-    unkE0->stateNotifier->f08(0, &b);
+    feslTransactor->stateNotifier->NotifyStateChange(0, &b);
 }

@@ -7,25 +7,19 @@
 #include <new>
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/CriticalSection.h"
+#include "Fesl/DomainPartition.h"
+#include "Fesl/SystemService.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/HelloResponse.h"
 
-class TagFieldOwner
-{
-  public:
-    char pad[0x20];
-    int error;
-};
-void __fastcall Parse(char *, void *, const char *);
-void FUN_00422CF0(char *, TagFieldOwner *);
+void FUN_00422CF0(Fesl::DomainPartition *, Fesl::TxnPacket *);
 struct FeslWrapper
 {
     virtual void f0();
     virtual void f1();
     virtual void f2();
     virtual void *f3();
-    void ReportError(int, int, int, const char *);
 };
 struct FeslTime
 {
@@ -72,7 +66,6 @@ struct FeslService
     virtual void f33();
     virtual void f34();
     virtual void f35(void *);
-    void ReportError(int, int, int, const char *);
 };
 struct Log
 {
@@ -136,7 +129,7 @@ struct FeslHandler
     FeslWrapper wrapper;
     char pad[8];
     bool initialized, enabled;
-    void HandleHelloResponse(TagFieldOwner *);
+    void HandleHelloResponse(Fesl::TxnPacket *);
 };
 #pragma pack(push, 1)
 struct TimeBuffer
@@ -151,71 +144,31 @@ struct DiffBuffer
     char first;
     int data[16];
 };
-struct RemapBuffer
-{
-    int data[25];
-    void Parse(const char *);
-};
 #pragma pack(pop)
 // Applies connection settings from a successful hello transaction.
 
-// Forwards one argument to the hello-response handler.
-
-class CallbackTarget
-{
-  public:
-    void Forward(void *value);
-};
-
-class FeslContext;
-void FUN_004277E0(FeslContext *, const char *, unsigned);
-// Serializes a list of entries with indexed keys.
-
-extern char *DAT_00BF1940;
-void __fastcall FUN_00427C70(void *, void *, Fesl::TxnPacket *, const char *, unsigned, unsigned, int, int);
-// Builds a game message and forwards its attributes.
-
-extern char *DAT_00BF197C;
-extern void __cdecl FUN_0042C2E0(Fesl::TxnPacket *, const char *, int, int);
-// Builds a message with session and owner information and sends it.
-
-extern char *DAT_00BF19B8;
-
-// Builds a Fesl request message: TXN, gameId, userId (64-bit as text),
-// includeStats.
-
-extern char *DAT_00BF1AB4;
-// Initializes a transaction and forwards it with five parameters.
-
-extern char *DAT_00BF1AC0;
-// Initializes a transaction and forwards it with the supplied arguments.
-
-// Sets a tag and adds the USER and TYPE values to the object.
-
-// Forwards the request and adds user and type fields.
-
 // From src/ThirdParty_Fesl/0x0042C050_FUN_0042C050.cpp
 // FUNCTION: 0x0042C050
-void FeslHandler::HandleHelloResponse(TagFieldOwner *fields)
+void FeslHandler::HandleHelloResponse(Fesl::TxnPacket *fields)
 {
     FeslState *state = (FeslState *)wrapper.f3();
-    if (fields->error == 0)
+    if (fields->GetStatusValue() == 0)
     {
         int contextBuf[sizeof(Fesl::HelloResponse) / sizeof(int)];
         Fesl::HelloResponse &context = *reinterpret_cast<Fesl::HelloResponse *>(contextBuf);
-        new (&context) Fesl::HelloResponse(reinterpret_cast<Fesl::TxnPacket *>(fields));
+        new (&context) Fesl::HelloResponse(fields);
         reinterpret_cast<FeslService *>(DAT_00C1DA20)->f35(&context.currentTime);
         FeslConnection *connection = state->connection;
         connection->f5(context.theaterIp, context.theaterPort);
         connection->f6(context.messengerIp, context.messengerPort);
-        RemapBuffer remapBuf;
-        char *remap = (char *)remapBuf.data;
-        remap[0] = 0;
-        remap[33] = 0;
-        remap[66] = 0;
-        remapBuf.Parse("");
-        FUN_00422CF0(remap, fields);
-        state->connection->f10(remap);
+        int remapBuf[25];
+        Fesl::DomainPartition &remap = *reinterpret_cast<Fesl::DomainPartition *>(remapBuf);
+        remap.components[0][0] = 0;
+        remap.components[1][0] = 0;
+        remap.components[2][0] = 0;
+        remap.Parse("");
+        FUN_00422CF0(&remap, fields);
+        state->connection->f10(remap.components[0]);
         state->timer->f6(context.timeout * 1000);
         if (enabled && !initialized)
         {
@@ -242,21 +195,21 @@ void FeslHandler::HandleHelloResponse(TagFieldOwner *fields)
         initialized = true;
     }
     else
-        reinterpret_cast<FeslService *>(DAT_00C1DA20)->ReportError(fields->error, 2, 5, "Hello txn is in error.");
+        DAT_00C1DA20->ReportError(fields->GetStatusValue(), 2, 5, "Hello txn is in error.");
 }
 
 // From src/ThirdParty_Fesl/0x0042C2B0_FUN_0042C2B0.cpp
 // FUNCTION: 0x0042C2B0
 void __cdecl FUN_0042C2B0(void *arg, FeslHandler *object)
 {
-    object->HandleHelloResponse((TagFieldOwner *)arg);
+    object->HandleHelloResponse(static_cast<Fesl::TxnPacket *>(arg));
 }
 
 // From src/ThirdParty_Fesl/0x0042C2C0_FUN_0042C2C0.cpp
 // FUNCTION: 0x0042C2C0
 void __cdecl FUN_0042C2C0(void *value, void *userData)
 {
-    ((CallbackTarget *)userData)->Forward(value);
+    static_cast<Fesl::SystemService *>(userData)->FUN_004274A0(static_cast<Fesl::TxnPacket *>(value));
 }
 
 // From src/ThirdParty_Fesl/0x0042D310_ServiceHubImpl_Idle.cpp

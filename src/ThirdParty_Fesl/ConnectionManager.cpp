@@ -61,16 +61,3 @@ __forceinline ConnectionState13::~ConnectionState13()
         Allocator::GetInstance()->vf08_Free(record, 0);
     }
 }
-
-template <class Receiver>
-void TransactorImpl::FUN_00433700(TxnPacket *request, Receiver *receiver, void (Receiver::*method)(TxnPacket *, int),
-                                  int flags, int timeout)
-{
-    SendWithCallback(request, MemberCallback(receiver, method), (void *)flags, timeout);
-}
-
-template void TransactorImpl::FUN_00433700<ConnectionState12>(TxnPacket *, ConnectionState12 *,
-                                                              void (ConnectionState12::*)(TxnPacket *, int), int, int);
-
-template void TransactorImpl::FUN_00433700<ConnectionState8>(TxnPacket *, ConnectionState8 *,
-                                                             void (ConnectionState8::*)(TxnPacket *, int), int, int);

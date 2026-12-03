@@ -5,6 +5,7 @@
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslUnknown_00420B10.h"
 #include "Fesl/FeslUnknown_004424B0.h"
+#include "Fesl/FeslUnknown_00443450.h"
 #include "Fesl/NextChunkReader.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/UserManagerImpl.h"
@@ -21,13 +22,6 @@ extern const char *DAT_00BF1E14;
 
 typedef Fesl::GroupMap::mapped_type GroupValue;
 template <> GroupValue &Fesl::GroupMap::operator[](const eastl::string &);
-
-struct UserKeysStorage
-{
-    UserKeysStorage();
-    Fesl::UserInfoImpl user;
-    eastl::set<Fesl::UserKey> keys;
-};
 
 // From src/ThirdParty_Fesl/0x00441B90_FUN_00441B90.cpp
 // Reads achievement definitions and submits the resulting request.
@@ -90,6 +84,6 @@ void Fesl::UserManagerImpl::FUN_00443350(const unsigned char **packets, unsigned
 
 // From src/ThirdParty_Fesl/0x00443450_FUN_00443450.cpp
 // FUNCTION: 0x00443450
-UserKeysStorage::UserKeysStorage()
+Fesl::UserRecordEntry::UserRecordEntry()
 {
 }

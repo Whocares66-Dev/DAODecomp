@@ -46,6 +46,7 @@ class ServiceHubImpl : public Fesl::ServiceHub
     void FUN_00430100();        // 0x00430100: creates the theater connection, its transactor and services[18]
     void StartTheaterLookup();  // 0x00430210: starts the theater lookup
     void FUN_0041E3B0(int status, void *context); // 0x0041E3B0: the lookup completion callback
+    void FUN_00423460(short port, int ip);        // 0x00423460: the FESL lookup completion callback
 
     // Registers listener in the first free slot (inlined by its callers, e.g. 0x004281D0).
     __forceinline void AddListener(Fesl::IdleListener *listener)

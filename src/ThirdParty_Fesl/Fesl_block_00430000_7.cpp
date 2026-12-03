@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/Debug.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/TitleParametersImpl.h"
@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/DefaultConnectionManager.h"
+#include "Fesl/ConnectionState10.h"
+#include "Fesl/StateMachine.h"
+#include "Fesl/TextList.h"
 #include <new>
 struct FeslObject;
 struct FeslResult;
@@ -34,69 +37,10 @@ void __cdecl FUN_0041CDE0(void *, int);
 void FUN_00427E20();
 ServiceHubImpl *FUN_00430B10();
 
-struct FeslTarget
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void Forward(int, int);
-};
-struct FeslInner
-{
-    char pad[0x24];
-    FeslTarget *target;
-};
-struct FeslHolder
-{
-    int unk0;
-    FeslInner *inner;
-    void FUN_004324D0(int, int);
-};
-
-struct FeslCallbackThunk
-{
-    virtual void unused();
-    virtual void invoke(int, void *);
-};
 struct FeslData
 {
     int a, b, c, d;
     bool e;
-};
-struct LocalObject
-{
-    int pad0;
-    FeslCallbackThunk *callback;
-    int pad8[303];
-    bool flag;
-    int value;
-};
-
-void __stdcall FUN_0041CEC0(void *, int);
-
-struct FeslEntry
-{
-    char *first;
-    char *last;
-    char *end;
-    int allocatorTag;
-};
-struct List
-{
-    FeslEntry **first;
-    FeslEntry **last;
-    FeslEntry **end;
-    int allocatorTag;
 };
 
 // From src/ThirdParty_Fesl/0x004310B0_FUN_004310B0.cpp
@@ -136,41 +80,34 @@ int FUN_004310B0(FeslObject *p)
 // From src/ThirdParty_Fesl/0x00432B00_FUN_00432B00.cpp
 // Dispatches a callback with the current value when enabled.
 // FUNCTION: 0x00432B00
-void __fastcall FUN_00432B00(LocalObject *self)
+void Fesl::ConnectionState10::vf50()
 {
-    if (self->flag)
+    if (record.optInFlag)
     {
-        FeslData data = {0, 0, 0, self->value, true};
-        self->callback->invoke(0x12, &data);
+        FeslData data = {0, 0, 0, record.countryFlags, true};
+        dispatcher->EnterState(0x12, reinterpret_cast<int>(&data));
     }
     else
     {
-        self->callback->invoke(7, 0);
+        dispatcher->EnterState(7, 0);
     }
 }
 
 // From src/ThirdParty_Fesl/0x00433890_FUN_00433890.cpp
 // Releases each entry, its backing storage, and the containing list.
 // FUNCTION: 0x00433890
-void __fastcall Clear(List **self)
+void Fesl::TextStore::Clear()
 {
-    if (*self)
+    if (strings)
     {
-        List *list = *self;
-        FeslEntry **end = list->last;
-        for (FeslEntry **p = list->first; p != end; ++p)
+        Strings::iterator end = strings->end();
+        for (Strings::iterator p = strings->begin(); p != end; ++p)
         {
-            FeslEntry *entry = *p;
-            char *first = entry->first;
-            if (entry->end - first > 1 && first)
-                ((void(__thiscall *)(int *, void *, int))FUN_0041CEC0)(&entry->allocatorTag, first, entry->end - first);
+            (*p)->~basic_string();
             Fesl::Allocator::GetInstance()->vf08_Free(*p, 0);
         }
-        list = *self;
-        if (list->first)
-            ((void(__thiscall *)(int *, void *, int))FUN_0041CEC0)(&list->allocatorTag, list->first,
-                                                                   (list->end - list->first) * 4);
-        Fesl::Allocator::GetInstance()->vf08_Free(*self, 0);
-        *self = 0;
+        strings->~Strings();
+        Fesl::Allocator::GetInstance()->vf08_Free(strings, 0);
+        strings = 0;
     }
 }

@@ -42,7 +42,6 @@ __forceinline Fesl::AttributedRecord::~AttributedRecord()
 struct AchievementManagerCallbacks : Fesl::AchievementManagerImpl
 {
     void FUN_0043BBD0(Fesl::TxnPacket *, int);
-    void RebuildGroupList();
 };
 
 // From src/ThirdParty_Fesl/0x0043C1F0_FUN_0043C1F0.cpp

@@ -23,6 +23,7 @@ class UserInfoImpl : public UserInfo
     void SetSessionId(int first, int second); // 0x00420B10
 
     void FUN_004255D0(const char *source, int first, int second); // 0x004255D0
+    UserInfoImpl &operator=(const UserInfoImpl &source);          // 0x00442970
 
   private:
     char unk04[0x84];

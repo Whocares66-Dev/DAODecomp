@@ -9,24 +9,21 @@
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 
-struct FeslObject
-{
-    int Init(int a, int b, int c, int d, int e);
-};
 void FUN_0042E130();
 
 // Forwards five arguments to the lazily initialized Fesl object.
 // From src/ThirdParty_Fesl/0x0042ECA0_FUN_0042ECA0.cpp
 // FUNCTION: 0x0042ECA0
-int FUN_0042ECA0(int a, int b, int c, int d, int e)
+Fesl::TitleParametersImpl *FUN_0042ECA0(const char *sku, const char *version, const char *clientString, int port,
+                                        int environment)
 {
-    if (reinterpret_cast<FeslObject *>(DAT_00C1DA08) == 0)
+    if (DAT_00C1DA08 == 0)
     {
         FUN_0042E130();
     }
-    FeslObject *object = reinterpret_cast<FeslObject *>(DAT_00C1DA08);
-    object->Init(a, b, c, d, e);
-    return (int)object;
+    Fesl::TitleParametersImpl *object = DAT_00C1DA08;
+    object->Init(sku, version, clientString, port, environment);
+    return object;
 }
 
 template <> void eastl::ListBase<Fesl::FeslUnknown_004371B0, eastl::allocator>::DoClear();

@@ -30,4 +30,8 @@ UserInfo *UserManagerImpl::FUN_00442890(int value)
     return result;
 }
 
+void UserManagerImpl::vf48(int, int, int)
+{
+}
+
 } // namespace Fesl

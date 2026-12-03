@@ -55,9 +55,12 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
                       int flags, int timeout); // 0x00433700
     // The same 0x00433700 body serves every receiver type (identical instantiations).
     template <class Receiver>
-    void FUN_00433700(Fesl::TxnPacket *request, Receiver *receiver, void (Receiver::*method)(Fesl::TxnPacket *, int),
-                      int flags,
-                      int timeout); // 0x00433700
+    __declspec(noinline) void FUN_00433700(Fesl::TxnPacket *request, Receiver *receiver,
+                                           void (Receiver::*method)(Fesl::TxnPacket *, int), int flags,
+                                           int timeout) // 0x00433700
+    {
+        SendWithCallback(request, Fesl::MemberCallback(receiver, method), reinterpret_cast<void *>(flags), timeout);
+    }
     // ErrorQueue::FUN_00420FF0 receives the six-word callback by value; ErrorQueue.h spells those words as six
     // parameters, which share the by-value layout.
     typedef bool (ErrorQueue::*QueueStatus)(int code, Fesl::MemberCallback callback, unsigned context);

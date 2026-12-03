@@ -84,14 +84,9 @@ struct InlineStringVector : StringVector
     }
 };
 
-struct AchievementGroupQuery : Fesl::AchievementManagerImpl
-{
-    void CollectOfflineGroupNames(int **out, int *count);
-};
-
 // From src/ThirdParty_Fesl/0x0043C480_FUN_0043C480.cpp
 // FUNCTION: 0x0043C480
-void AchievementGroupQuery::CollectOfflineGroupNames(int **out, int *count)
+void Fesl::AchievementManagerImpl::CollectOfflineGroupNames(const char ***out, unsigned *count)
 {
     InlineStringVector v;
     for (Fesl::GroupMap::iterator g = groups.begin(); g != groups.end(); ++g)
@@ -112,14 +107,14 @@ void AchievementGroupQuery::CollectOfflineGroupNames(int **out, int *count)
     {
         Fesl::AllocatorImpl *alloc = Fesl::Allocator::GetInstance();
         unsigned num = v.size();
-        int *result = (int *)alloc->vf07_Allocate(num * sizeof(int), 2);
+        const char **result = static_cast<const char **>(alloc->vf07_Allocate(num * sizeof(const char *), 2));
         StringVector::iterator e = v.begin();
         FUN_0043B390();
         int idx = 0;
         for (; e != v.end(); ++e, ++idx)
         {
             const char *name = e->c_str();
-            result[idx] = reinterpret_cast<int>(granted.Find(name)->GetName());
+            result[idx] = granted.Find(name)->GetName();
         }
         *out = result;
     }

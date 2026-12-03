@@ -35,6 +35,10 @@ struct FeslAriesPacket
     __forceinline FeslAriesPacket() : type(0), subtype(0), payload(0), size(0), encrypted(0)
     {
     }
+    __forceinline FeslAriesPacket(unsigned type, unsigned subtype)
+        : type(type), subtype(subtype), payload(0), size(0), encrypted(0)
+    {
+    }
 
     unsigned type;
     unsigned subtype;

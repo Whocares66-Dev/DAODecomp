@@ -144,3 +144,63 @@ void Fesl::AchievementManagerImpl::FUN_00441330(const AchievementDefinitionEntry
 {
     ApplyGroupEntry(this, entry, eastl::allocator("EASTL basic_string"));
 }
+
+// Folded virtual methods on Fesl::AchievementManagerImpl.
+int Fesl::AchievementManagerImpl::GetStatus() const
+{
+    return lastStatus;
+}
+
+void *Fesl::AchievementManagerImpl::PrimarySlot40()
+{
+    return &ownedGrants;
+}
+
+void *Fesl::AchievementManagerImpl::PrimarySlot4C()
+{
+    return &ownedAwards;
+}
+
+void Fesl::AchievementManagerImpl::Idle(int)
+{
+}
+
+void Fesl::AchievementManagerImpl::vf08(int)
+{
+}
+
+void Fesl::AchievementManagerImpl::vf0C()
+{
+}
+
+void Fesl::AchievementManagerImpl::vf14()
+{
+}
+
+void Fesl::AchievementManagerImpl::vf1C()
+{
+}
+
+void Fesl::AchievementManagerImpl::vf20(void *)
+{
+}
+
+int Fesl::AchievementManagerImpl::vf24()
+{
+    return state;
+}
+
+int Fesl::AchievementManagerImpl::vf28()
+{
+    return 0;
+}
+
+int Fesl::AchievementManagerImpl::vf2C()
+{
+    return error;
+}
+
+int Fesl::AchievementManagerImpl::vf30()
+{
+    return 0;
+}

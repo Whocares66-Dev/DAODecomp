@@ -21,7 +21,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
 namespace Fesl
 {
 
@@ -38,39 +37,40 @@ class TitleParametersImpl : public TitleParameters
     {
         return &titleInfo;
     }
-    virtual void *GetServerInfo();                               // slot 2, 0x004298D0 (returns +0x088)
+    virtual void *GetServerInfo();            // slot 2, 0x004298D0 (returns +0x088)
     virtual const void *GetServerInfo() const // slot 3, 0x004298D0 (returns +0x088)
     {
         return &serverInfo;
     }
-    virtual void *GetFrameworkParameters();                      // slot 4, 0x004298E0 (returns +0x1A4)
+    virtual void *GetFrameworkParameters();            // slot 4, 0x004298E0 (returns +0x1A4)
     virtual const void *GetFrameworkParameters() const // slot 5, 0x004298E0 (returns +0x1A4)
     {
         return &frameworkParameters;
     }
-    virtual void *GetAchievementManagerParameters();             // slot 6, 0x004298F0 (returns +0x1EC)
+    virtual void *GetAchievementManagerParameters();            // slot 6, 0x004298F0 (returns +0x1EC)
     virtual const void *GetAchievementManagerParameters() const // slot 7, 0x004298F0 (returns +0x1EC)
     {
         return &achievementManagerParameters;
     }
-    virtual void *GetAssociationManagerParameters();             // slot 8, 0x00429900 (returns +0x1F8)
+    virtual void *GetAssociationManagerParameters();            // slot 8, 0x00429900 (returns +0x1F8)
     virtual const void *GetAssociationManagerParameters() const // slot 9, 0x00429900 (returns +0x1F8)
     {
         return &associationManagerParameters;
     }
-    virtual void *GetClubManagerParameters();                    // slot 10, 0x00429910 (returns +0x204)
+    virtual void *GetClubManagerParameters();            // slot 10, 0x00429910 (returns +0x204)
     virtual const void *GetClubManagerParameters() const // slot 11, 0x00429910 (returns +0x204)
     {
         return &clubManagerParameters;
     }
-    virtual void *GetGameManagerParameters();                    // slot 12, 0x00429920 (returns +0x21C)
+    virtual void *GetGameManagerParameters();            // slot 12, 0x00429920 (returns +0x21C)
     virtual const void *GetGameManagerParameters() const // slot 13, 0x00429920 (returns +0x21C)
     {
         return &gameManagerParameters;
     }
-    virtual void *GetSubobject1D8();                             // slot 14, 0x00429930 (returns +0x1D8)
+    virtual void *GetSubobject1D8(); // slot 14, 0x00429930 (returns +0x1D8)
 
-    void Dump(const char *name); // 0x004299C0
+    void Init(const char *sku, const char *version, const char *clientString, int port, int environment); // 0x0042E1F0
+    void Dump(const char *name);                                                                          // 0x004299C0
 
     // The deleting destructor (0x0042E1A0) frees through the FESL allocator.
     static __forceinline void operator delete(void *memory)

@@ -5,6 +5,7 @@
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/FeslUnknown_00436F30.h"
+#include "Fesl/FeslUnknown_004371B0.h"
 #include "Fesl/FeslUnknown_00439950.h"
 #include "Fesl/FeslUnknown_0043C330.h"
 #include "Fesl/FeslUnknown_00440040.h"
@@ -44,30 +45,17 @@ template <> DefIterator eastl::uninitialized_copy_impl(DefIterator, DefIterator,
 extern template void Fesl::ListenerList::Notify1<Fesl::AchievementManagerListener>(
     void (Fesl::AchievementManagerListener::*)(int), int);
 
-struct FeslCopyObject
-{
-    int pad0[15];
-    char text[0x20];
-    int valueA, valueB, valueC;
-    Fesl::FeslDateTime dateTime;
-    unsigned char enabled;
-    void FUN_0043C190(const FeslCopyObject &);
-    FeslCopyObject &FUN_0043C430(const FeslCopyObject &);
-};
-
 struct FeslHandler : Fesl::AchievementManagerImpl
 {
     void FUN_0043B9A0(Fesl::TxnPacket *, int);
 };
-
-void __fastcall RebuildGroupList(Fesl::AchievementManagerImpl *);
 
 extern int(__cdecl *DAT_00BF1E04)(void *, void *);
 typedef bool(__cdecl *GroupOrder)(Fesl::AchievementGroup, Fesl::AchievementGroup);
 template <>
 void eastl::insertion_sort(eastl::list<Fesl::AchievementGroup>::iterator, eastl::list<Fesl::AchievementGroup>::iterator,
                            GroupOrder);
-int FUN_004373a0(void *, void *);
+int FUN_004373A0(Fesl::AchievementAwardBase *, Fesl::AchievementAwardBase *);
 bool FUN_0043CD40(Fesl::AchievementGroup, Fesl::AchievementGroup);
 
 // From src/ThirdParty_Fesl/0x0043C030_FUN_0043C030.cpp
@@ -96,15 +84,15 @@ Fesl::AttributedRecord &Fesl::AttributedRecord::operator=(const AttributedRecord
 
 // From src/ThirdParty_Fesl/0x0043C430_FUN_0043C430.cpp
 // FUNCTION: 0x0043C430
-FeslCopyObject &FeslCopyObject::FUN_0043C430(const FeslCopyObject &rhs)
+Fesl::AchievementDefinitionEntry &Fesl::AchievementDefinitionEntry::operator=(const AchievementDefinitionEntry &rhs)
 {
-    FUN_0043C190(rhs);
-    strcpy(text, rhs.text);
-    valueA = rhs.valueA;
-    valueB = rhs.valueB;
-    valueC = rhs.valueC;
-    dateTime = rhs.dateTime;
-    enabled = rhs.enabled;
+    AttributedRecord::operator=(rhs);
+    strcpy(key, rhs.key);
+    points = rhs.points;
+    awardIndex = rhs.awardIndex;
+    count = rhs.count;
+    date = rhs.date;
+    binary = rhs.binary;
     return *this;
 }
 
@@ -152,7 +140,7 @@ void Fesl::AchievementGroupList::Sort(Compare p)
     if (p)
         DAT_00BF1E04 = reinterpret_cast<int(__cdecl *)(void *, void *)>(p);
     eastl::insertion_sort(values.begin(), values.end(), FUN_0043CD40);
-    DAT_00BF1E04 = FUN_004373a0;
+    DAT_00BF1E04 = reinterpret_cast<int(__cdecl *)(void *, void *)>(FUN_004373A0);
 }
 
 // From src/ThirdParty_Fesl/0x0043FD20_FUN_0043FD20.cpp

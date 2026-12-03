@@ -4,6 +4,7 @@
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/FeslUnknown_00437050.h"
 #include "Fesl/FeslUnknown_0043C330.h"
+#include <EASTL/algorithm.h>
 #include <EASTL/string.h>
 #include <EASTL/utility.h>
 #include <string.h>
@@ -32,8 +33,12 @@ static __forceinline TransactorImpl *Transactions()
 
 // From src/ThirdParty_Fesl/0x0043CBE0_FUN_0043CBE0.cpp
 // Copies a range of Fesl records to the destination.
-// FUNCTION: 0x0043CBE0
-DefinitionPair *FUN_0043CBE0(DefinitionPair *first, DefinitionPair *last, DefinitionPair *dest)
+// FUNCTION: 0x0043CBE0 eastl::copy_impl<0,std::random_access_iterator_tag>::do_copy<eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementDefinitionEntry> *,eastl::pair<eastl::basic_string<char,eastl::allocator>,Fesl::AchievementDefinitionEntry> *>
+template <>
+template <>
+DefinitionPair *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator_tag>::do_copy(DefinitionPair *first,
+                                                                                           DefinitionPair *last,
+                                                                                           DefinitionPair *dest)
 {
     if (first != last)
     {

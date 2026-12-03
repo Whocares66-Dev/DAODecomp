@@ -4,6 +4,8 @@
 #include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/FeslUnknown_00437050.h"
 #include "Fesl/FeslUnknown_00442250.h"
+#include "Fesl/FeslUnknown_004422B0.h"
+#include "Fesl/FeslUnknown_00442DD0.h"
 #include <intrin.h>
 #include <string.h>
 #include <new>
@@ -23,35 +25,11 @@ struct GroupPairCopy : GroupPair
     GroupPairCopy &operator=(const GroupPairCopy &other);
 };
 
-struct FixedArrayAllocator
+__forceinline void backward(void **first, void **last, void **dest)
 {
-    Fesl::ContainerAllocator allocator;
-    int *inlineBuffer;
-    __forceinline void release(int *p, int *end)
-    {
-        if (p != inlineBuffer)
-            allocator.Free(p, (end - p) * 4);
-    }
-};
-struct FeslArray
-{
-    int *first, *last, *end;
-    FixedArrayAllocator allocator;
-};
-__forceinline void backward(int *first, int *last, int *dest)
-{
-    int bytes = (char *)last - (char *)first;
+    int bytes = reinterpret_cast<char *>(last) - reinterpret_cast<char *>(first);
     memmove(dest - (last - first), first, bytes);
 }
-
-struct TreeDestroyer
-{
-    unsigned pad0;
-    FeslTreeNode sentinel;
-    unsigned count;
-    Fesl::ContainerAllocator allocator;
-    void FUN_004422B0(FeslTreeNode *node);
-};
 
 // From src/ThirdParty_Fesl/0x00440070_FUN_00440070.cpp
 // Initializes the object, its lists, buffer, and registrations.
@@ -97,40 +75,42 @@ void Fesl::AchievementManagerImpl::PrimarySlot10()
 // From src/ThirdParty_Fesl/0x00440280_FUN_00440280.cpp
 // Inserts an element into a growable array.
 // FUNCTION: 0x00440280
-void __fastcall Insert(FeslArray *self, void *, int *pos, int *value)
+void Fesl::InlinePtrVector::Insert(void **pos, void *const &value)
 {
-    int *last = self->last;
-    if (last != self->end)
+    void **curLast = last;
+    if (curLast != limit)
     {
-        int *source = value;
-        if (value >= pos && value < last)
-            source = value + 1;
-        if (last)
-            *last = last[-1];
-        backward(pos, self->last - 1, self->last);
+        void *const *source = &value;
+        if (&value >= pos && &value < curLast)
+            source = &value + 1;
+        if (curLast)
+            *curLast = curLast[-1];
+        backward(pos, last - 1, last);
         *pos = *source;
-        ++self->last;
+        ++last;
     }
     else
     {
-        int count = last - self->first;
+        int count = curLast - first;
         int capacity;
         if (count != 0)
             capacity = count + count;
         else
             capacity = 1;
-        int *dst = capacity ? static_cast<int *>(self->allocator.allocator.Allocate(capacity * 4, 0)) : 0;
-        int n = (char *)pos - (char *)self->first;
-        int *p = (int *)memmove(dst, self->first, n) + (n >> 2);
+        void **dst = capacity ? static_cast<void **>(
+                                    reinterpret_cast<Fesl::ContainerAllocator *>(&allocator)->Allocate(capacity * 4, 0))
+                              : 0;
+        int n = reinterpret_cast<char *>(pos) - reinterpret_cast<char *>(first);
+        void **p = reinterpret_cast<void **>(memmove(dst, first, n)) + (n >> 2);
         if (p)
-            *p = *value;
-        n = (char *)self->last - (char *)pos;
-        int *finish = (int *)memmove(p + 1, pos, n) + (n >> 2);
-        if (self->first)
-            self->allocator.release(self->first, self->end);
-        self->first = dst;
-        self->last = finish;
-        self->end = dst + capacity;
+            *p = value;
+        n = reinterpret_cast<char *>(last) - reinterpret_cast<char *>(pos);
+        void **finish = reinterpret_cast<void **>(memmove(p + 1, pos, n)) + (n >> 2);
+        if (first)
+            allocator.Release(first, limit);
+        first = dst;
+        last = finish;
+        limit = dst + capacity;
     }
 }
 
@@ -174,7 +154,7 @@ GroupPairCopy &GroupPairCopy::operator=(const GroupPairCopy &other)
 // From src/ThirdParty_Fesl/0x004422B0_FUN_004422B0.cpp
 // Iteratively walks child links and releases each node.
 // FUNCTION: 0x004422B0
-void TreeDestroyer::FUN_004422B0(FeslTreeNode *node)
+void Fesl::TempIdSet::FUN_004422B0(FeslTreeNode *node)
 {
     while (node != 0)
     {

@@ -261,18 +261,6 @@ void TransactorImpl::FUN_00433700(TxnPacket *request, AchievementManagerImpl *re
     SendWithCallback(request, callback, (void *)flags, timeout);
 }
 
-template <class Receiver>
-void TransactorImpl::FUN_00433700(TxnPacket *request, Receiver *receiver, void (Receiver::*method)(TxnPacket *, int),
-                                  int flags, int timeout)
-{
-    SendWithCallback(request, MemberCallback(receiver, method), (void *)flags, timeout);
-}
-
-template void TransactorImpl::FUN_00433700<ConnectionState12>(TxnPacket *, ConnectionState12 *,
-                                                              void (ConnectionState12::*)(TxnPacket *, int), int, int);
-template void TransactorImpl::FUN_00433700<ConnectionState8>(TxnPacket *, ConnectionState8 *,
-                                                             void (ConnectionState8::*)(TxnPacket *, int), int, int);
-
 // From src/ThirdParty_Fesl/0x00433A80_FUN_00433A80.cpp
 // FUNCTION: 0x00433A80
 CountryTableInterface::Entry *CountryTable::GetAt(unsigned index)

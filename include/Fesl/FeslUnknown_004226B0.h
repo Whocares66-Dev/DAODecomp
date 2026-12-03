@@ -13,6 +13,13 @@ namespace Fesl
 class TransactionPayload
 {
   public:
+    __forceinline TransactionPayload()
+    {
+        size = 0;
+        unk00 = 0;
+        data = 0;
+    }
+
     __forceinline ~TransactionPayload()
     {
         if (!DAT_00C1D9E0)

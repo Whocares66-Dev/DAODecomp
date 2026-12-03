@@ -1,32 +1,16 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob2 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_00436F30.h"
+#include "Fesl/FeslUnknown_004385C0.h"
 #include "Fesl/FeslUnknown_0043C3A0.h"
-#include "Fesl/TreeNode.h"
 #include "ServiceHubImpl.h"
 
-struct FeslHashNode : FeslTreeNode
-{
-    unsigned value;
-};
-struct FeslInsertResult
-{
-    FeslHashNode *node;
-    bool inserted;
-    FeslInsertResult(FeslHashNode *n, bool b) : node(n), inserted(b)
-    {
-    }
-};
+typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30>::Map ErrorMap;
+typedef ErrorMap::base_type::base_type ErrorTree;
 
-struct Tree
-{
-    int unk0;
-    FeslHashNode *head;
-    FeslHashNode *first;
-    FeslHashNode *root;
-    FeslInsertResult FUN_00439F80(unsigned *, int);
-};
-
-void __fastcall FUN_00439520(Tree *, void *, FeslHashNode **, FeslHashNode *, unsigned *, char);
+template <>
+ErrorTree::iterator ErrorTree::DoInsertValueImpl(ErrorTree::node_type *pNodeParent, const ErrorTree::value_type &value,
+                                                 bool bForceToLeft);
 
 typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
 template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
@@ -49,48 +33,10 @@ struct FeslRecord
 };
 
 // From src/ThirdParty_Fesl/0x00439F80_FUN_00439F80.cpp
-// The insertion helper does not consume edx; use its ecx-and-stack ABI
-// through a function pointer without inventing a member function.
 // Searches the tree and inserts the value if it is absent.
-// FUNCTION: 0x00439F80
-FeslInsertResult Tree::FUN_00439F80(unsigned *value, int unused)
-{
-    unsigned *v = value;
-    FeslHashNode *x = root;
-    FeslHashNode *y = (FeslHashNode *)&head;
-    bool less = true;
-    while (x)
-    {
-        y = x;
-        less = *v < x->value;
-        if (less)
-            x = static_cast<FeslHashNode *>(x->mpNodeLeft);
-        else
-            x = static_cast<FeslHashNode *>(x->mpNodeRight);
-    }
-    FeslHashNode *parent = y;
-    if (less)
-    {
-        if (y != first)
-        {
-            y = static_cast<FeslHashNode *>(FUN_00421120(y));
-        }
-        else
-        {
-            goto insertFirst;
-        }
-    }
-    if (y->value < *v)
-        goto insertParent;
-    return FeslInsertResult(y, false);
-insertFirst:
-    typedef void(__thiscall * InsertFn)(Tree *, FeslHashNode **, FeslHashNode *, unsigned *, char);
-    ((InsertFn)&FUN_00439520)(this, (FeslHashNode **)&value, y, v, 0);
-    return FeslInsertResult((FeslHashNode *)value, true);
-insertParent:
-    ((InsertFn)&FUN_00439520)(this, (FeslHashNode **)&value, parent, v, 0);
-    return FeslInsertResult((FeslHashNode *)value, true);
-}
+// FUNCTION: 0x00439F80 eastl::rbtree<Fesl::FeslUnknown_00436F30 *,eastl::pair<Fesl::FeslUnknown_00436F30 * const,int>,eastl::less<Fesl::FeslUnknown_00436F30 *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<Fesl::FeslUnknown_00436F30 * const,int> >,1,1>::DoInsertValue
+template eastl::pair<ErrorTree::iterator, bool> ErrorTree::DoInsertValue(const ErrorTree::value_type &value,
+                                                                         eastl::true_type);
 
 // From src/ThirdParty_Fesl/0x0043A510_FUN_0043A510.cpp
 // Destroys an embedded date and releases the record's buffers.

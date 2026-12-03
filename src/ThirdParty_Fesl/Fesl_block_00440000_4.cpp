@@ -14,6 +14,8 @@
 #include "Fesl/FeslUnknown_0043C330.h"
 #include "Fesl/FeslUnknown_00442250.h"
 #include "Fesl/FeslUnknown_004424B0.h"
+#include "Fesl/FeslUnknown_00443450.h"
+#include "Fesl/FeslUnknown_00443A90.h"
 #include "Fesl/UserManager.h"
 #include "TransactorImpl.h"
 
@@ -43,11 +45,6 @@ __forceinline AchievementGroupEntry::AchievementGroupEntry(const AchievementGrou
 extern LegacyCommand g_achiCmdAchievementStatusChange;
 } // namespace Fesl
 
-struct EntryGroupHelper : Fesl::AchievementGroupEntry
-{
-    void FUN_004407C0();
-};
-
 struct GroupEntry
 {
     __forceinline GroupEntry(const GroupEntry &other) : first(other.first), second(other.second)
@@ -58,11 +55,6 @@ struct GroupEntry
 };
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
-
-struct AchievementManagerOffline : Fesl::AchievementManagerImpl
-{
-    __declspec(noalias) void CollectOfflineGroupNames(void **, unsigned *);
-};
 
 template <class Key>
 static __forceinline void RegisterStatusHandler(Fesl::Transactor *t,
@@ -111,21 +103,10 @@ struct KeyInsertResult
     bool inserted;
 };
 
-namespace FESL
-{
-void FUN_00443210();
-struct Object
-{
-    Object *Destroy(unsigned char flags);
-};
-} // namespace FESL
-
-void __fastcall FUN_00425580(unsigned char *self);
-
 // From src/ThirdParty_Fesl/0x004407C0_FUN_004407C0.cpp
 // Removes inactive 0x88-byte records from the range.
 // FUNCTION: 0x004407C0
-void EntryGroupHelper::FUN_004407C0()
+void Fesl::AchievementGroupEntry::FUN_004407C0()
 {
     RecordPair *p = entries.begin();
     while (p != entries.end())
@@ -167,9 +148,9 @@ void Fesl::AchievementManagerImpl::vf10()
             MemberCallback cb(this, m);
             RegisterStatusHandler(request, &Transactor::RegisterHandler, &g_achiCmdAchievementStatusChange, cb);
         }
-        void *data;
+        const char **data;
         unsigned size = 0;
-        static_cast<AchievementManagerOffline *>(this)->CollectOfflineGroupNames(&data, &size);
+        CollectOfflineGroupNames(&data, &size);
         unsigned length = size;
         if (length > 0)
         {
@@ -180,7 +161,7 @@ void Fesl::AchievementManagerImpl::vf10()
                          ->GetId();
             key.type = 1;
             AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-            service->SynchAchievements(&fields, &key, static_cast<const char **>(data), length);
+            service->SynchAchievements(&fields, &key, data, length);
             reinterpret_cast<TransactorImpl *>(static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->vf00())
                 ->FUN_00433700(&fields, this, &AchievementManagerImpl::FUN_00442090, 0, 10000);
             Allocator::GetInstance()->vf08_Free(data, 2);
@@ -270,24 +251,12 @@ void KeyTree::Insert(KeyInsertResult *out, unsigned *key, int unused)
     out->inserted = false;
 }
 
-// From src/ThirdParty_Fesl/0x00443580_FUN_00443580.cpp
-// Runs FUN_00443210, then frees this allocation when flags bit 0 is set.
-// FUNCTION: 0x00443580
-FESL::Object *FESL::Object::Destroy(unsigned char flags)
-{
-    FUN_00443210();
-    if ((flags & 1) != 0)
-        FESL::Free(this, 0x130u);
-    return this;
-}
-
 // From src/ThirdParty_Fesl/0x00443A90_FUN_00443A90.cpp
 // Calls the virtual accessor, processes its field, and resets the returned object.
 // FUNCTION: 0x00443A90
-void __fastcall FUN_00443A90(void *self)
+void Fesl::RecordPoolNode::ReleaseValue()
 {
-    typedef unsigned char *(__thiscall * Accessor)(void *);
-    unsigned char *object = (*(Accessor **)self)[1](self);
-    reinterpret_cast<Fesl::UserKeySet *>(object + 0xe0)->~UserKeySet();
-    FUN_00425580(object);
+    UserRecordEntry *object = static_cast<UserRecordEntry *>(static_cast<PoolNode *>(this)->GetValue());
+    object->keys.~UserKeySet();
+    object->user.UserInfoImpl::~UserInfoImpl();
 }

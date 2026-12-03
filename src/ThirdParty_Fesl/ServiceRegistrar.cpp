@@ -15,6 +15,8 @@
 
 namespace Fesl
 {
+// FUNCTION: 0x00421610 Fesl::RegisteredService::`scalar deleting destructor'
+
 // FUNCTION: 0x0041F450
 void ServiceRegistrar::Clear()
 {

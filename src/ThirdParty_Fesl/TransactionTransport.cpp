@@ -5,3 +5,23 @@
 Fesl::TransactionTransport::~TransactionTransport()
 {
 }
+
+bool Fesl::TransactionTransport::vf10(int, int, int)
+{
+    return false;
+}
+
+bool Fesl::TransactionTransport::vf20(const TxnPacket *)
+{
+    return false;
+}
+
+int Fesl::TransactionTransport::vf24(int)
+{
+    return 0;
+}
+
+bool Fesl::TransactionTransport::vf28(int)
+{
+    return false;
+}

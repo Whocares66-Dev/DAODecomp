@@ -15,10 +15,9 @@ class CharBuffer
                              const char *end); // 0x00425AB0
     CharBuffer *Assign(const char *begin,
                        const char *end); // 0x0042A250
+    void *FUN_00421550(size_t size);     // 0x00421550
 
   private:
-    void *FUN_00421550(size_t size); // 0x00421550
-
     __forceinline void Erase(char *dest, char *begin, char *end);
 
     char *first;

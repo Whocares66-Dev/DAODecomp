@@ -29,13 +29,18 @@ __forceinline eastl::rbtree_node_base *eastl::RBTreeIncrement(const rbtree_node_
 }
 
 FeslTreeNode *FUN_004210E0(FeslTreeNode *node); // 0x004210E0
-FeslTreeNode *FUN_00421120(FeslTreeNode *node); // 0x00421120
+inline FeslTreeNode *FUN_00421120(FeslTreeNode *node)
+{
+    return eastl::RBTreeDecrement(node);
+} // 0x00421120
 FeslTreeNode *FUN_00421160(FeslTreeNode *node,
                            FeslTreeNode *root); // 0x00421160
 FeslTreeNode *FUN_004211B0(FeslTreeNode *node,
                            FeslTreeNode *root); // 0x004211B0
-void FUN_00421200(FeslTreeNode *node, FeslTreeNode *parent, FeslTreeNode *head,
-                  int side); // 0x00421200
+inline void FUN_00421200(FeslTreeNode *node, FeslTreeNode *parent, FeslTreeNode *head, int side)
+{
+    eastl::RBTreeInsert(node, parent, head, static_cast<eastl::RBTreeSide>(side));
+} // 0x00421200
 inline void FUN_00425630(FeslTreeNode *node, FeslTreeNode *head)
 {
     eastl::RBTreeErase(node, head);

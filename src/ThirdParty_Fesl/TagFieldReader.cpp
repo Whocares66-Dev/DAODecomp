@@ -219,4 +219,48 @@ __int64 TagFieldReader::vf38(const char *key, __int64 fallback)
     return owner->GetNumber64(fullKey, fallback);
 }
 
+// Folded virtual methods on Fesl::TagFieldReader.
+bool TagFieldReader::vf0C() const
+{
+    return true;
+}
+
+unsigned TagFieldReader::GetCount() const
+{
+    return count;
+}
+
+unsigned TagFieldReader::vf14() const
+{
+    return count;
+}
+
+unsigned TagFieldReader::vf1C() const
+{
+    return 0x80;
+}
+
+int TagFieldReader::vf2C(const char *, char)
+{
+    return -901;
+}
+
+int TagFieldReader::vf34(const char *, int)
+{
+    return -901;
+}
+
+int TagFieldReader::vf44(int, int, int)
+{
+    return -901;
+}
+
+void TagFieldReader::vf54(int, int, int, int)
+{
+}
+
+void TagFieldReader::vf58(TxnPacket *, const char *, const char *)
+{
+}
+
 } // namespace Fesl

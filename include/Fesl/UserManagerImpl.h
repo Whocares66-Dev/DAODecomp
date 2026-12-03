@@ -4,6 +4,7 @@
 // vftable 0x00AE59E8 of 21 slots, inherits UserManager at +0). Lowest
 // known vftable method: 0x00442710.
 #include <stddef.h>
+#include "Fesl/FeslAlloc.h"
 #include "Fesl/FeslUnknown_00442A80.h"
 #include "Fesl/ListenerList.h"
 #include "Fesl/FeslUnknown_00442B40.h"
@@ -61,6 +62,11 @@ class UserManagerImpl : public UserManager
 
     void FUN_004438B0(TxnPacket *response, int unused);       // 0x004438B0
     void FUN_00443B80(TxnPacket *request, const int *values); // 0x00443B80
+
+    static void operator delete(void *p, unsigned int size)
+    {
+        FESL::Free(p, size);
+    }
 
     UserRecordList entries;     // +0x04
     void *unk30;                // +0x30

@@ -1,72 +1,18 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
-#include "Fesl/TreeNode.h"
-#include "ServiceHubImpl.h"
+// FLAGS: /O2 /Ob2 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "Fesl/FeslUnknown_00436F30.h"
+#include "Fesl/FeslUnknown_004385C0.h"
 
-struct FeslNode : FeslTreeNode
-{
-    unsigned key;
-};
-struct FeslHashNode : FeslTreeNode
-{
-    unsigned value;
-};
-struct FeslInsertResult
-{
-    FeslNode *node;
-    bool inserted;
-};
-struct Tree
-{
-    int unk0;
-    FeslNode *head;
-    FeslNode *first;
-    FeslNode *root;
-    int unk10;
-    int count;
-    FeslInsertResult FUN_00439F80(unsigned *, int);
-    FeslNode **FUN_0043ABA0(FeslNode **, FeslNode *, unsigned *, int);
-};
-void __fastcall FUN_00439520(Tree *, void *, FeslHashNode **, FeslHashNode *, unsigned *, char);
-typedef void(__thiscall *InsertFn)(Tree *, FeslNode **, FeslNode *, unsigned *, char);
+typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30>::Map ErrorMap;
+typedef ErrorMap::base_type::base_type ErrorTree;
+
+template <>
+eastl::pair<ErrorTree::iterator, bool> ErrorTree::DoInsertValue(const ErrorTree::value_type &value, eastl::true_type);
+template <>
+ErrorTree::iterator ErrorTree::DoInsertValueImpl(ErrorTree::node_type *pNodeParent, const ErrorTree::value_type &value,
+                                                 bool bForceToLeft);
 
 // From src/ThirdParty_Fesl/0x0043ABA0_FUN_0043ABA0.cpp
 // Inserts a value using a hint when it lies between neighboring tree nodes.
-// FUNCTION: 0x0043ABA0
-FeslNode **Tree::FUN_0043ABA0(FeslNode **out, FeslNode *hint, unsigned *valueArg, int unused)
-{
-    unsigned *value;
-    FeslNode *firstNode = head;
-    if (hint == firstNode || hint == (FeslNode *)&head)
-    {
-        if (count == 0)
-        {
-            value = (unsigned *volatile &)valueArg;
-            goto fallback;
-        }
-        value = (unsigned *volatile &)valueArg;
-        if (firstNode->key < *value)
-        {
-            ((InsertFn)&FUN_00439520)(this, out, firstNode, value, 0);
-            return out;
-        }
-    }
-    else
-    {
-        FeslNode *next = static_cast<FeslNode *>(FUN_004210E0(hint));
-        value = (unsigned *volatile &)valueArg;
-        if (hint->key < *value && *value < next->key)
-        {
-            if (hint->mpNodeRight)
-            {
-                ((InsertFn)&FUN_00439520)(this, out, next, value, 1);
-                return out;
-            }
-            ((InsertFn)&FUN_00439520)(this, out, hint, value, 0);
-            return out;
-        }
-    }
-fallback:
-    *(char *)&valueArg = 0;
-    *out = FUN_00439F80(value, (int)valueArg).node;
-    return out;
-}
+// FUNCTION: 0x0043ABA0 eastl::rbtree<Fesl::FeslUnknown_00436F30 *,eastl::pair<Fesl::FeslUnknown_00436F30 * const,int>,eastl::less<Fesl::FeslUnknown_00436F30 *>,eastl::fixed_node_pool<24,50,4,0,1,eastl::allocator>,eastl::use_first<eastl::pair<Fesl::FeslUnknown_00436F30 * const,int> >,1,1>::DoInsertValue
+template ErrorTree::iterator ErrorTree::DoInsertValue(ErrorTree::iterator position, const ErrorTree::value_type &value,
+                                                      eastl::true_type);

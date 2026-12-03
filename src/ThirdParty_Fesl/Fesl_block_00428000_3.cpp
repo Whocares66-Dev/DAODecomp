@@ -15,6 +15,7 @@
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include "Fesl/ConnectionStateNotifier.h"
+#include "Fesl/MemberCallback.h"
 // The SDK's winnt.h and VC8's intrin.h (through the listener lists) declare these two differently.
 #define _interlockedbittestandset _intrin_bittestandset
 #define _interlockedbittestandreset _intrin_bittestandreset
@@ -23,13 +24,11 @@
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
 
-void FUN_00431FA0(Fesl::HostResolver::Callbacks *, int, int);
-
 struct LookupCallback : Fesl::HostResolver::Callbacks
 {
     __forceinline LookupCallback(void *target, const void *method, unsigned size)
     {
-        callback = FUN_00431FA0;
+        callback = reinterpret_cast<void (*)(Fesl::HostResolver::Callbacks *, int, int)>(Fesl::FUN_00431FA0);
         payload.context = target;
         memcpy(payload.bytes, method, size);
     }
@@ -51,10 +50,6 @@ __forceinline const char *Environment(int mode)
 }
 
 #pragma pointers_to_members(full_generality, multiple_inheritance)
-struct ConnectHub : ServiceHubImpl
-{
-    void FUN_00423460(short, int);
-};
 
 // Records the MAC address and starts a connection using the configured host or
 // environment.
@@ -71,17 +66,17 @@ void ServiceHubImpl::ConnectFesl()
     const char *host = serverInfo->GetFeslHostOverride();
     int port = serverInfo->GetFeslPort();
 
-    typedef void (ConnectHub::*Method)(short, int);
+    typedef void (ServiceHubImpl::*Method)(short, int);
     Method method;
     if (*host)
     {
-        method = &ConnectHub::FUN_00423460;
+        method = &ServiceHubImpl::FUN_00423460;
         hostResolver->Lookup(host, port, LookupCallback(this, &method, sizeof(method)));
         return;
     }
 
     const char *locale = DAT_00C1DA20->GetSessionSettings()->locale;
-    method = &ConnectHub::FUN_00423460;
+    method = &ServiceHubImpl::FUN_00423460;
     hostResolver->LookupService(serverInfo->GetClientString(), reinterpret_cast<int>(locale),
                                 Environment(serverInfo->environment), port,
                                 LookupCallback(this, &method, sizeof(method)));

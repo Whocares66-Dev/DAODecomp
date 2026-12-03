@@ -11,16 +11,9 @@
 #include <intrin.h>
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/AriesConnection.h"
+#include "TransactorImpl.h"
 
 extern char *DAT_00BF1988;
-class FeslObject : public Fesl::TxnPacket
-{
-  public:
-    char pad[0x18];
-    unsigned unk18;
-    void SetNumber(const char *, unsigned);
-    void SetString(const char *, const char *);
-};
 // Builds an achievement request in a Fesl object.
 
 // Fills a Fesl SRTH request with LID/GID/PORT and, when the local address is
@@ -58,70 +51,7 @@ struct Buffers
 // Formats a FESL message for logging.
 
 extern "C" int __cdecl printf(const char *, ...);
-struct FeslObject;
-struct FeslCallback;
-struct FeslFilter
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8();
-    virtual void f9();
-    virtual char f10(FeslObject *);
-};
-struct FeslAllocator
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual void f5();
-    virtual void f6();
-    virtual void f7();
-    virtual void f8(int, int);
-};
-struct FeslOwner
-{
-    char pad0[0x24];
-    Fesl::AriesConnection *callback;
-    FeslFilter *filter;
-    char pad2C[0x3398];
-    int count;
-    int FUN_00424F10(const FeslObject &);
-    int FUN_00429C00(FeslObject *);
-    int FUN_0042FB90(FeslObject *, int);
-};
-// Processes an object through the filter or callback and queues it when needed.
-
-void *__stdcall FUN_0042A320(int count);
-void __fastcall FUN_004215A0(void *owner, void *, void *storage, int capacity);
-
-struct FeslArray
-{
-    int *first;
-    int *last;
-    int *end;
-
-    void FUN_0042FD90(int *position, const int *value);
-};
-
-// Both allocator calls receive the array in ECX and the remaining arguments on
-// the stack.
-typedef void *(__thiscall *Allocate)(FeslArray *, int);
-typedef void(__thiscall *Release)(FeslArray *, void *, int);
-
-// Inserts one element, adjusting an aliased source before shifting the tail.
-
-namespace Fesl
-{
-
-} // namespace Fesl
+int FUN_0042F420(Fesl::TxnPacket *request, const char *direction, Fesl::AriesConnection *transport);
 
 // From src/ThirdParty_Fesl/0x0042F070_FUN_0042F070.cpp
 // FUNCTION: 0x0042F070
@@ -220,24 +150,24 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
 
 // From src/ThirdParty_Fesl/0x0042FB90_FUN_0042FB90.cpp
 // FUNCTION: 0x0042FB90
-int FeslOwner::FUN_0042FB90(FeslObject *obj, int arg)
+int TransactorImpl::FUN_0042FB90(Fesl::TxnPacket *obj, const char *arg)
 {
-    if (filter->f10(obj))
+    if (transactionTransport->vf28(reinterpret_cast<int>(obj)))
     {
         Fesl::FeslAriesPacket data;
         unsigned char allocated = Fesl::FUN_004208C0(&data, obj);
-        FUN_0042F070(&data, (const char *)arg);
+        FUN_0042F070(&data, arg);
         if (allocated)
         {
-            if (!reinterpret_cast<FeslAllocator *>(DAT_00C1D9E0))
+            if (!DAT_00C1D9E0)
                 printf("no FESL allocator defined\n");
-            reinterpret_cast<FeslAllocator *>(DAT_00C1D9E0)->f8((int)data.payload, 2);
+            DAT_00C1D9E0->vf08_Free(const_cast<char *>(data.payload), 2);
         }
         return FUN_00429C00(obj);
     }
-    if (count)
+    if (list.Size())
         return FUN_00424F10(*obj);
-    if (FUN_0042F420(reinterpret_cast<Fesl::TxnPacket *>(obj), reinterpret_cast<const char *>(arg), callback) < 0)
+    if (FUN_0042F420(obj, arg, transport) < 0)
         return FUN_00424F10(*obj);
     return 0;
 }

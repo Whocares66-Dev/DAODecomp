@@ -17,7 +17,9 @@ extern "C" void __cdecl __debugbreak();
 
 extern unsigned char DAT_00BF1DE8;
 void __cdecl FUN_0041DF70(int context, const char *text);
-void __cdecl NoOp();
+static void __cdecl NoOp()
+{
+}
 
 // FUNCTION: 0x0041CAD0 Fesl::Debug::`scalar deleting destructor'
 
@@ -211,6 +213,11 @@ void Fesl::Debug::Init()
 void FUN_0042C2D0()
 {
     Fesl::Debug::Init();
+}
+
+bool Fesl::DebugImpl::HasOutputCallback() const
+{
+    return outputCallback != 0;
 }
 
 unsigned char DAT_00BF1DE8 = 1;

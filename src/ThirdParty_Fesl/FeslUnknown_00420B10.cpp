@@ -100,6 +100,16 @@ void UserInfoImpl::FUN_004255D0(const char *source, int first, int second)
     }
 }
 
+const char *UserInfoImpl::GetUnk04() const
+{
+    return unk04;
+}
+
+unsigned UserInfoImpl::GetUnkAC() const
+{
+    return static_cast<unsigned>(unk98);
+}
+
 } // namespace Fesl
 
 int DAT_00C1DA0C;

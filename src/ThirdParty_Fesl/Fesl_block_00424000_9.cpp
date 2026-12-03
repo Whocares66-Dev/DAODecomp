@@ -1,62 +1,28 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include <stdio.h>
 #include "DirtySDK/TagField.h"
-class TagFieldOwner
+#include "Fesl/FeslUnknown_004221B0.h"
+#include "Fesl/NextChunkReader.h"
+#include "Fesl/SystemService.h"
+#include "Fesl/TxnPacket.h"
+#include <stdio.h>
+
+static __forceinline bool ReadString(Fesl::TxnPacket *owner, const char *key, char *dest)
 {
-  public:
-    int Find(const char *);
-    __int64 GetNumber64(const char *, __int64);
-};
-struct Date
-{
-    virtual void unk();
-    virtual void Set(const char *);
-    char pad[8];
-};
-struct History
-{
-    __int64 ownerId;
-    int ownerType;
-    char pad0[4];
-    char name[32];
-    char groupName[32];
-    Date date;
-    Date expireDate;
-    int typeId;
-    char pad1[4];
-    char sourceType[32];
-    __int64 sourceId;
-};
-__forceinline bool ReadString(TagFieldOwner *owner, const char *key, char *dest)
-{
-    int field = owner->Find(key);
+    unsigned char *field = owner->Find(key);
     if (field)
     {
-        DirtySDK::TagFieldGetString((unsigned char *)field, (unsigned char *)dest, 32, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(dest), 32,
+                                    reinterpret_cast<unsigned char *>(const_cast<char *>("")));
         return true;
     }
     *dest = 0;
     return false;
 }
-class FeslHistoryReader
-{
-  public:
-    TagFieldOwner *owner;
-    int index;
-    bool ReadNextHistory(History *);
-};
-
-// FUN_00427130 is called with the second argument as this and the first on the
-// stack.
-struct FeslObject
-{
-    void HandleGoodbye(void *value);
-};
 
 // From src/ThirdParty_Fesl/0x00426520_FUN_00426520.cpp
 // Reads the next history record from tag fields.
 // FUNCTION: 0x00426520
-bool FeslHistoryReader::ReadNextHistory(History *h)
+bool Fesl::NextChunkReader::ReadNextHistory(AchievementHistoryPacket *h)
 {
     struct Buffer
     {
@@ -66,42 +32,43 @@ bool FeslHistoryReader::ReadNextHistory(History *h)
     {
         int data[16];
     } keyBuf;
-    char *value = (char *)&valueBuf;
-    char *key = (char *)&keyBuf;
-    int field;
-    char *dest;
+    char *value = reinterpret_cast<char *>(&valueBuf);
+    char *key = reinterpret_cast<char *>(&keyBuf);
+    unsigned char *field;
     sprintf(key, "histories.%d.name", index);
-    if (!ReadString(owner, key, h->name))
+    if (!ReadString(owner, key, h->text10))
         return false;
     sprintf(key, "histories.%d.groupName", index);
-    ReadString(owner, key, h->groupName);
+    ReadString(owner, key, h->text30);
     value[0] = 0;
     sprintf(key, "histories.%d.date", index);
     field = owner->Find(key);
     if (field)
-        DirtySDK::TagFieldGetString((unsigned char *)field, (unsigned char *)value, 32, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(value), 32,
+                                    reinterpret_cast<unsigned char *>(const_cast<char *>("")));
     else
         value[0] = 0;
-    h->date.Set(value);
+    h->date50.Parse(value);
     sprintf(key, "histories.%d.expireDate", index);
     field = owner->Find(key);
     if (field)
-        DirtySDK::TagFieldGetString((unsigned char *)field, (unsigned char *)value, 32, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(value), 32,
+                                    reinterpret_cast<unsigned char *>(const_cast<char *>("")));
     else
         value[0] = 0;
-    h->expireDate.Set(value);
+    h->date5C.Parse(value);
     sprintf(key, "histories.%d.sourceType", index);
-    ReadString(owner, key, h->sourceType);
+    ReadString(owner, key, h->source.type);
     sprintf(key, "histories.%d.sourceId", index);
-    h->sourceId = owner->GetNumber64(key, -1);
+    h->source.id = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.ownerType", index);
     field = owner->Find(key);
-    h->ownerType = field ? DirtySDK::TagFieldGetNumber((const char *)field, 0) : 0;
+    h->ownerType = field ? DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), 0) : 0;
     sprintf(key, "histories.%d.ownerId", index);
-    h->ownerId = owner->GetNumber64(key, -1);
+    *reinterpret_cast<__int64 *>(&h->ownerIdLow) = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.typeId", index);
     field = owner->Find(key);
-    h->typeId = field ? DirtySDK::TagFieldGetNumber((const char *)field, 0) : 0;
+    h->count = field ? DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), 0) : 0;
     ++index;
     return true;
 }
@@ -109,7 +76,7 @@ bool FeslHistoryReader::ReadNextHistory(History *h)
 // From src/ThirdParty_Fesl/0x00427490_FUN_00427490.cpp
 // Forwards the first argument to FUN_00427130 on the second argument.
 // FUNCTION: 0x00427490
-void __cdecl FUN_00427490(void *value, FeslObject *object)
+void __cdecl FUN_00427490(void *value, Fesl::SystemService *object)
 {
     object->HandleGoodbye(value);
 }

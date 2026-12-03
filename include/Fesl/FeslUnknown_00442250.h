@@ -14,6 +14,15 @@ namespace Fesl
 class UserKeySet
 {
   public:
+    __forceinline UserKeySet(const ContainerAllocator &alloc = ContainerAllocator("EASTL set"))
+        : sentinel(), count(0), allocator(alloc)
+    {
+        sentinel.mpNodeLeft = &sentinel;
+        sentinel.mpNodeRight = &sentinel;
+        sentinel.mpNodeParent = 0;
+        sentinel.mColor = 0;
+        count = 0;
+    }
     UserKeySet(const UserKeySet &other); // 0x004434C0
     __forceinline ~UserKeySet()
     {
