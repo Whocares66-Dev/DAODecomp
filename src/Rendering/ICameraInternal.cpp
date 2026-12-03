@@ -61,6 +61,8 @@ struct Zero
         return s_vector;
     }
 };
+float Zero::s_vector[3];
+int Zero::s_guard;
 } // namespace Vector3
 
 // From src/Rendering/0x004655A0_Renderer_ICameraInternal_GetName.cpp

@@ -6,8 +6,11 @@
 #include "gfx/GFxString.h"
 #include "gfx/GASRectangleCtorFunction.h"
 
-extern const GASValue DAT_00C3FBA0[GFxRectangle_NumProperties];
-extern const GASValue DAT_00C1A410[GFxRectangle_NumProperties];
+// The properties a new rectangle gets: x, y, width and height undefined (NaN) or zero.
+extern const GASValue DAT_00C3FBA0[GFxRectangle_NumProperties] = {
+    GASValue(GASNumberUtil::NaN()), GASValue(GASNumberUtil::NaN()), GASValue(GASNumberUtil::NaN()),
+    GASValue(GASNumberUtil::NaN())};
+extern const GASValue DAT_00C1A410[GFxRectangle_NumProperties] = {GASValue(0), GASValue(0), GASValue(0), GASValue(0)};
 
 static void GFxObject_GetRectangleProperties(GASEnvironment *penv, GASObject *pobj,
                                              GASValue params[GFxRectangle_NumProperties])

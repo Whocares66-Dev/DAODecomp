@@ -189,3 +189,11 @@ bool XMLParser3000::ExpatParser::Parse(const char *buffer, int length, XMLNodeBu
     }
     return false;
 }
+
+#include "ECMemory/Pools.h"
+
+// Expat's memory handling suite: malloc, realloc and free.
+void *XMLParser3000::ExpatParser::s_memorySuite2[3] = {
+    (void *)static_cast<void *(__cdecl *)(unsigned int)>(&::operator new), (void *)&ECMemory::ReallocateOrAllocate,
+    (void *)static_cast<void(__cdecl *)(void *)>(&::operator delete)};
+unsigned char XMLParser3000::ExpatParser::s_active;

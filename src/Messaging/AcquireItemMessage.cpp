@@ -13,10 +13,9 @@
 // FUNCTION: 0x0069E320
 void *AcquireItemMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((AcquireItemMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        AcquireItemMessage::GetType::s_guard = AcquireItemMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
@@ -48,10 +47,9 @@ void *DropItemMessage::GetType()
 // FUNCTION: 0x0069E3A0
 void *UnequipItemMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((UnequipItemMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        UnequipItemMessage::GetType::s_guard = UnequipItemMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

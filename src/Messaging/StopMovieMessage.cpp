@@ -17,10 +17,9 @@ StopMovieMessage::StopMovieMessage(const StopMovieMessage &source) : Messages::M
 // FUNCTION: 0x0051C9E0
 void *StopMovieMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((StopMovieMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        StopMovieMessage::GetType::s_guard = StopMovieMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

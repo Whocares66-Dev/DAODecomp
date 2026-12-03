@@ -43,3 +43,5 @@ void Resource::RegisterProcessor(const void *extension, void *processor)
         s_processors.Insert(key, reinterpret_cast<ResourceProcessor *const &>(processor));
     }
 }
+
+WStringMap<ResourceProcessor *> Resource::s_processors(0);

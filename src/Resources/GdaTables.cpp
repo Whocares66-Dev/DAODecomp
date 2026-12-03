@@ -19,13 +19,14 @@ extern ECBase::ECString g_emptyString;
 
 typedef stdext::hash_map<unsigned int, ECBase::ECString> AnimNameMap;
 
-template __declspec(noinline) AnimNameMap::size_type AnimNameMap::_Mybase::count(const unsigned int &) const;
+// FUNCTION: 0x005CAA60 IdMap<ECBase::ECString>::Contains
+template bool IdMap<ECBase::ECString>::Contains(const unsigned int &id);
 
 namespace GdaTables
 {
-extern IdMap<ECBase::ECString> s_animNameById;
+IdMap<ECBase::ECString> s_animNameById;
 
-extern StringMap<unsigned int, ECBase::ECString> s_animIdByName;
+StringMap<unsigned int, ECBase::ECString> s_animIdByName;
 
 } // namespace GdaTables
 
@@ -260,7 +261,7 @@ void GdaTables::ClearAnimNames()
 
 static __forceinline bool ContainsAnimationName(const unsigned int &key)
 {
-    return g_rules != 0 && static_cast<unsigned char>(GdaTables::s_animNameById.map.count(key)) != 0;
+    return g_rules != 0 && GdaTables::s_animNameById.Contains(key);
 }
 
 // FUNCTION: 0x005CB720
@@ -302,3 +303,11 @@ ECBase::ECString *GdaTables::GetAnimNameOrEmpty(unsigned int animId)
     unsigned char local;
     return GetAnimName(animId, &local);
 }
+
+// The ECString instance of the constructor (src/Core/IdMap.cpp defines the PoolString one, 0x005CB2D0).
+template <class T> IdMap<T>::IdMap(T value) : unk28(0), defaultValue(value)
+{
+}
+
+template IdMap<ECBase::ECString>::IdMap(ECBase::ECString);
+

@@ -19,10 +19,9 @@ inline CharGenSelectRaceMessage::CharGenSelectRaceMessage()
 // FUNCTION: 0x00734940
 void *CharGenSelectRaceMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((CharGenSelectRaceMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        CharGenSelectRaceMessage::GetType::s_guard = CharGenSelectRaceMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

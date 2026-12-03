@@ -32,6 +32,7 @@
 #include "CCCreature.h"
 #include "CCCreatureStats.h"
 #include "CCCombatData.h"
+#include "StringPairEntry.h"
 #include "CCPlaceable.h"
 #include "CCArea.h"
 #include "CCItem.h"
@@ -1128,6 +1129,7 @@ int CSSubActionHandler::Talk(SubAction *subAction, CCObject *owner)
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 #include <xmmintrin.h>
+extern const float DAT_00B596AC;
 
 extern AppearanceCache g_appearanceCache;
 
@@ -1891,7 +1893,7 @@ void CSSubActionHandler::SetWeaponState(CCCreature *creature, int mode, unsigned
     if (creature->movementController.combatSpeed == bVar5)
         return;
     int *piVar4 = creature->combatData->GetVectorCopy_0x1C(local48);
-    bool bVar2 = *piVar4 == CCCombatData::s_weaponSetNone;
+    bool bVar2 = *piVar4 == CCCombatData::s_weaponSetNone.kind;
     ((NameRegistry::Entry40 *)local48)->~Entry40();
     if (!bVar2)
         return;
@@ -1933,7 +1935,6 @@ bool CSSubActionHandler::ApproachGoalMoved(CCCreature *creature, CDataArrays *su
 // FUNCTION: 0x007A51F0
 int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *dir, int target, bool flag)
 {
-    static float s_doneAngleDegrees = 1.0f;
     float lenSq = dir[1] * dir[1] + dir[0] * dir[0] + dir[2] * dir[2];
     if (!(lenSq < 1e-06f))
     {
@@ -1951,13 +1952,13 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
         float deg = fabsf(w);
         if (arrays->GetFlag(0) == 0)
         {
-            if (deg <= s_doneAngleDegrees)
+            if (deg <= DAT_00B596AC)
             {
                 return 1;
             }
             arrays->SetFlag(0, 1);
         }
-        if (deg > s_doneAngleDegrees && (((EffectsHolder *)((char *)owner + 0x70))->GetEffectsFlags() & 2) != 0)
+        if (deg > DAT_00B596AC && (((EffectsHolder *)((char *)owner + 0x70))->GetEffectsFlags() & 2) != 0)
         {
             return -8;
         }
@@ -1992,7 +1993,7 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
                 mc->Update((MovementUpdate *)&snap);
                 obj->SetOrientation(&snap.orientation.v);
             }
-            if (deg <= s_doneAngleDegrees)
+            if (deg <= DAT_00B596AC)
             {
                 mc->ClearMoveTarget();
                 mc->RequestStop();
@@ -2002,7 +2003,7 @@ int CSSubActionHandler::TurnToward(CCObject *owner, CDataArrays *arrays, float *
         else
         {
             owner->SetFacingAngle(Vector3::ToAngle(*(const Vector3 *)&in));
-            if (deg <= s_doneAngleDegrees)
+            if (deg <= DAT_00B596AC)
                 return 1;
         }
     }
@@ -3600,7 +3601,7 @@ int CSSubActionHandler::ApproachRanged(SubAction *subAction, CCObject *owner)
 // FUNCTION: 0x007AA560
 int CSSubActionHandler::ApproachMelee(SubAction *action, CCObject *owner)
 {
-    static float s_pathShortcutBudgetSeconds = 0.003f;
+    static const float s_pathShortcutBudgetSeconds = 0.003f;
     CCCreature *creature = owner->GetCreature();
     if (!HasCreatureAndSubAction(creature, action))
         return -3;

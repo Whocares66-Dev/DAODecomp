@@ -16,7 +16,6 @@ extern Fesl::LegacyCommand DAT_00bf1b70[51];
 extern const char *DAT_00BF1494;
 extern const char *DAT_00BF1484;
 extern const char *PTR_s_localizedMessage_00bf1488;
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 // FUNCTION: 0x0041E160
 int FUN_0041E160(unsigned value)

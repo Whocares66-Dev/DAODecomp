@@ -83,6 +83,7 @@
 #include <xmmintrin.h>
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
+extern const float DAT_00B24D94;
 
 Messages::ClassInfo GUI::GUIPaperdoll::s_classInfo = {-1, 0};
 
@@ -97,7 +98,8 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 extern LodManager g_lodManager;
 extern int g_paperCreatureTag;
 ECBase::ECDynArray<CCCreature *> g_paperdollCreatures(0);
-extern Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature;
+Map<unsigned int, Multithreading::SynchSafePointer<GraphicsStructures::Morph> > g_paperdollHeadMorphByCreature(
+    Multithreading::SynchSafePointer<GraphicsStructures::Morph>(0));
 extern const unsigned int DAT_00AF046C;
 
 namespace CharGen
@@ -2188,8 +2190,7 @@ float GUI::GUIPaperdoll::GetLipIntensity()
 // FUNCTION: 0x007FDC90
 float GUI::GUIPaperdoll::GetPortraitExpressionMax()
 {
-    static float s_expressionMax;
-    return s_expressionMax;
+    return DAT_00B24D94;
 }
 
 // FUNCTION: 0x007FDCA0
@@ -5915,3 +5916,5 @@ unsigned int GUI::GUIPaperdoll::GetEyeShapeCount()
 {
     return 4;
 }
+
+float GUI::GUIPaperdoll::s_cameraBlendExtraSeconds;

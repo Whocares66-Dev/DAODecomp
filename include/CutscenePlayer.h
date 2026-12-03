@@ -63,7 +63,7 @@ class CutscenePlayer
                 z = o.z;
             }
         };
-        BindRecord()
+        BindRecord() : finalOri(0.0f, 0.0f, 0.0f, 1.0f)
         {
         }
         BindRecord(const BindRecord *src); // 0x007D7080

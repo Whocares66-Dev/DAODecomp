@@ -1,14 +1,13 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/FeslAlloc.h"
-#include "Fesl/FeslUnknown_0041CE70.h"
+#include "Fesl/ContainerAllocator.h"
 #include <EASTL/allocator.h>
 #include <intrin.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 // FUNCTION: 0x0041CDD0
 void *__cdecl FUN_0041CDD0(unsigned size, const char *, int)
@@ -57,7 +56,7 @@ void *__stdcall FUN_0041CE80(unsigned size, int unused)
     return malloc(size);
 }
 
-void *Fesl::FeslUnknown_0041CE70::Allocate(unsigned bytes, int flags)
+void *Fesl::ContainerAllocator::Allocate(unsigned bytes, int flags)
 {
     return FUN_0041CE80(bytes, flags);
 }
@@ -65,18 +64,18 @@ void *Fesl::FeslUnknown_0041CE70::Allocate(unsigned bytes, int flags)
 // FUNCTION: 0x0041CEC0
 void __stdcall FUN_0041CEC0(void *p, int size)
 {
-    Fesl::FeslUnknown_0041CE70::deallocate(p, size);
+    Fesl::ContainerAllocator::deallocate(p, size);
 }
 
 // The named constructor (folded into 0x0041CE70) is defined in FeslUnknown_00421500.cpp, whose pool constructors
 // inline it; the copy constructor is emitted by Fesl_block_0042C000_6.cpp, which inlines it.
 
-Fesl::FeslUnknown_0041CE70 &Fesl::FeslUnknown_0041CE70::operator=(const FeslUnknown_0041CE70 &)
+Fesl::ContainerAllocator &Fesl::ContainerAllocator::operator=(const ContainerAllocator &)
 {
     return *this;
 }
 
-void Fesl::FeslUnknown_0041CE70::Free(void *memory, unsigned bytes)
+void Fesl::ContainerAllocator::Free(void *memory, unsigned bytes)
 {
     deallocate(memory, bytes);
 }

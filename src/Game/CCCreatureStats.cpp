@@ -62,7 +62,16 @@ template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &va
 
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
+
 template <> int &stdext::hash_map<ECBase::ECString, int>::operator[](const ECBase::ECString &key);
+template <>
+StringMap<int, ECBase::ECString>::Map::iterator StringMap<int, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &key);
+// The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
+template <>
+__declspec(noinline) StringMap<int, ECBase::ECString>::Map::size_type StringMap<int, ECBase::ECString>::Map::_Mybase::count(const ECBase::ECString &key) const
+{
+    return !empty() && const_cast<_Hash *>(this)->find(key) != end();
+}
 
 template <>
 stdext::hash_map<ECBase::ECString, int>::size_type stdext::_Hash<stdext::_Hmap_traits<
@@ -1862,7 +1871,7 @@ void CCCreatureStats::LoadFromStruct(Gff4::BlockRef *structure)
 {
     properties.Load(structure, creature->charType == 1);
     int i = 1;
-    unsigned int *ids = s_abilityListFieldIds;
+    const unsigned int *ids = s_abilityListFieldIds;
     int k = 0;
     do
     {
@@ -2194,5 +2203,5 @@ void CCCreatureStats::ApplyPassive(unsigned int ability, int condition, bool app
     }
 }
 
-unsigned int CCCreatureStats::s_abilityListFieldIds[4] = {16306, 16305, 16307, 0xffffffff};
-unsigned char CCCreatureStats::s_abilityListEnabled[4] = {1, 1, 1};
+const unsigned int CCCreatureStats::s_abilityListFieldIds[4] = {16306, 16305, 16307, 0xffffffff};
+const unsigned char CCCreatureStats::s_abilityListEnabled[4] = {1, 1, 1};

@@ -88,8 +88,9 @@ void GraphicsStructures::ObjectAttachDependency::SetTarget(void *target)
 #include "Math/Vector4f.h"
 
 // These references share the guard and vector used by Math::Vector4f::UnitW().
-extern unsigned int DAT_00C1EF00;
-extern Math::Vector4f DAT_00C1EEF0;
+// Math::Vector4f::UnitW's guarded (0, 0, 0, 1) as this unit builds it inline (guard 0x00C1EF00).
+unsigned int DAT_00C1EF00;
+Math::Vector4f DAT_00C1EEF0;
 
 static __forceinline const Math::Vector4f &AttachmentUnitW()
 {

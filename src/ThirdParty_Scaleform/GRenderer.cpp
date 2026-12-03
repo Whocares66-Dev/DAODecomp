@@ -92,3 +92,5 @@ GColor GRenderer::Cxform::Transform(const GColor in) const
 GRenderer::~GRenderer()
 {
 }
+
+GRenderer::Cxform GRenderer::Cxform::Identity;

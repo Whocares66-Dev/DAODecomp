@@ -8,10 +8,9 @@
 // FUNCTION: 0x007AC020
 void *DirtyPresetMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((DirtyPresetMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        DirtyPresetMessage::GetType::s_guard = DirtyPresetMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

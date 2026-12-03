@@ -839,3 +839,5 @@ FacialAnimationPlayer *FacialAnimationPlayer::Create(FacialAnimationBlueprint *b
     return player;
 }
 } // namespace FacialAnimation
+
+FacialAnimation::FacialAnimationPlayer::PoseEntry FacialAnimation::FacialAnimationPlayer::BoneArray::s_default;

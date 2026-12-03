@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "DirtySDK/TagField.h"
 #include "Fesl/DebugImpl.h"
 #include "Fesl/TxnPacket.h"
@@ -7,7 +8,6 @@
 #include "Fesl/MemberCallback.h"
 #include "TransactorImpl.h"
 
-extern Fesl::Debug *DAT_00C1D9E8;
 extern const char *DAT_00BF148C;
 extern const char *DAT_00BF1490;
 extern const char *DAT_00BF1494;
@@ -15,54 +15,6 @@ extern const char *DAT_00BF1494;
 __forceinline Fesl::TxnPacket::~TxnPacket()
 {
     FUN_0041F960();
-}
-
-// Registers a plain callback for a legacy command through virtual slot 6.
-// FUNCTION: 0x00424F80
-void TransactorImpl::FUN_00424F80(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),
-                                  void *context)
-{
-    Fesl::MemberCallback descriptor(reinterpret_cast<Fesl::MemberCallback::PlainCallback>(callback));
-    FUN_00424FC0(reinterpret_cast<Fesl::FeslUnknown_00420780 *>(const_cast<Fesl::LegacyCommand *>(command)),
-                 reinterpret_cast<const int *>(&descriptor), reinterpret_cast<int>(context));
-}
-
-// Processes debug error overrides for pending transactions.
-// FUNCTION: 0x004250D0
-void TransactorImpl::FUN_004250D0()
-{
-    unsigned n = transactions.size();
-    for (unsigned i = 0; i < n; ++i)
-    {
-        if (submittedTransactionCount <= 0)
-            break;
-        Fesl::PendingTransaction *p = &transactions[i];
-        if (p->state && p->debugError && p->debugError != -102)
-        {
-            --submittedTransactionCount;
-            if (p->response)
-            {
-                DAT_00C1D9E8->Printf(0, "TID %i --- returning debug error override, err=%i\n", p->id, p->debugError);
-                p->response->SetStatus(p->debugError);
-                p->state = 2;
-                return;
-            }
-            if (p->callback.dispatch ? 1 : (int)p->callback.storage.words[0])
-            {
-                unsigned char buffer[256];
-                Fesl::TxnPacket fields(buffer, 256);
-                DAT_00C1D9E8->Printf(0, "TID %i --- returning debug error override, err=%i\n", p->id, p->debugError);
-                transactionTransport->vf04(&fields, p->id);
-                fields.SetStatus(p->debugError);
-                p->Invoke(&fields);
-            }
-            else
-            {
-                DAT_00C1D9E8->Printf(0, "TID %i --- ignoring debug error override, err=%i\n", p->id, p->debugError);
-            }
-            FUN_00425060(p);
-        }
-    }
 }
 
 // FUNCTION: 0x00425450
