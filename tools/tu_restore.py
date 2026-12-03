@@ -540,7 +540,23 @@ def plan_object(start, end, idx, obj=None):
     pieces_of = {}
     for f, addrs in files.items():
         if not engine(f):
-            res['problems'].append('third-party file %s' % f)
+            # a third-party file's template code (library COMDATs the original emitted from headers) stays where it is;
+            # anything else of a library file in the object cannot be moved by this tool
+            try:
+                tp = parse(REPO / f)
+            except Unsupported as e:
+                res['problems'].append('%s: %s' % (f, e))
+                continue
+            plain = False
+            for kind, scope, text, a in tp:
+                if kind != 'func' or not any(start <= x < end for x in a):
+                    continue
+                if is_template(text):
+                    res['stay'].append(dict(file=f, address='0x%08X' % min(a), why='template'))
+                else:
+                    plain = True
+            if plain:
+                res['problems'].append('third-party file %s' % f)
             continue
         try:
             pieces = parse(REPO / f)
