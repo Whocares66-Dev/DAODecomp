@@ -92,7 +92,7 @@ SEPARATE_FILES = {
     'src/Rendering/ModelNodeRecord.cpp': 'compiled apart (neighbours in the unit change codegen)',
     'src/Rendering/ModelHierarchyReaderEmitter.cpp': 'compiled apart (neighbours in the unit change codegen)',
     'src/Rendering/ModelHierarchyReaderReadEmitterAttachments.cpp': 'compiled apart (neighbours in the unit change codegen)',
-    'src/Rendering/ObjectNodeCrustBlueprint.cpp': 'compiled apart (neighbours in the unit change codegen)',
+    'src/Rendering/ObjectNodeCrustBlueprint_GetHookID.cpp': 'compiled apart (neighbours in the unit change codegen)',
     'src/Rendering/SpeedTreeLibrary.cpp': 'compiled apart (EH nothrow inference)',
     'src/Rendering/XMLToGff4Converter_Dtor.cpp': 'compiled apart (EH nothrow inference)',
 }
