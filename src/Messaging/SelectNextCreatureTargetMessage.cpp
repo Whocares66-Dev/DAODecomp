@@ -8,10 +8,9 @@ unsigned int SelectNextCreatureTargetMessage::GetType::s_guard;
 // FUNCTION: 0x00772A80
 void *SelectNextCreatureTargetMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((SelectNextCreatureTargetMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        SelectNextCreatureTargetMessage::GetType::s_guard = SelectNextCreatureTargetMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

@@ -8,10 +8,9 @@ unsigned int DisplayInformationDialogMessage::GetType::s_guard;
 // FUNCTION: 0x004B2700
 void *DisplayInformationDialogMessage::GetType()
 {
-    static int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((DisplayInformationDialogMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard |= 1;
+        DisplayInformationDialogMessage::GetType::s_guard |= 1;
         DisplayInformationDialogMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &DisplayInformationDialogMessage::s_classInfo;

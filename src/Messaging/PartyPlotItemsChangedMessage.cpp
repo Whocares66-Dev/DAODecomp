@@ -12,10 +12,9 @@ void __cdecl FUN_00ad7850();
 // FUNCTION: 0x007309D0
 void *PartyPlotItemsChangedMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((PartyPlotItemsChangedMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        PartyPlotItemsChangedMessage::GetType::s_guard = PartyPlotItemsChangedMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

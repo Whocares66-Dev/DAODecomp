@@ -14,10 +14,9 @@ void *GUI::RunClientScriptMessage::Create()
 // FUNCTION: 0x00525C10
 void *GUI::RunClientScriptMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUI::RunClientScriptMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUI::RunClientScriptMessage::GetType::s_guard = GUI::RunClientScriptMessage::GetType::s_guard | 1;
         if ((GUI::GUIMessage::GetType::s_guard & 1) == 0)
         {
             GUI::GUIMessage::GetType::s_guard = GUI::GUIMessage::GetType::s_guard | 1;

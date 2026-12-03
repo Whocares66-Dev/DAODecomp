@@ -9,10 +9,9 @@ unsigned int PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard;
 // FUNCTION: 0x0070ACB0
 void *PerformPrimaryActionOnTargetUnderCursorMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard = PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

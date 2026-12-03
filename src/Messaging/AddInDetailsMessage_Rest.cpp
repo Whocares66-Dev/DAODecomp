@@ -1,5 +1,6 @@
 #include "AddInDetailsMessage.h"
 #include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
 
 Messages::ClassInfo AddInDetailsMessage::s_classInfo = {-1, 0};
 unsigned int AddInDetailsMessage::GetType::s_guard;
@@ -15,10 +16,9 @@ void *AddInDetailsMessage::Create()
 // FUNCTION: 0x00723190
 void *AddInDetailsMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((AddInDetailsMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        AddInDetailsMessage::GetType::s_guard = AddInDetailsMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;
@@ -48,4 +48,11 @@ void *AddInDetailsMessage::GetName()
 {
     static ECBase::ECString s_name(L"AddInDetailsMessage");
     return &s_name;
+}
+
+// Read: the exe has one body for every message that reads a single string; the linker folds this with
+// GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
+void AddInDetailsMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
 }

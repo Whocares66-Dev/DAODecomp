@@ -691,11 +691,13 @@ class Plan:
             src = it['obj']
             sym = self.renamed(src, it['name']) if it['external'] else it['name']
             fits = not self.cuts_pointer(a, a + it['size'])
+            refuse = '' if fits else 'cuts a pointer'
             # a placeholder name (DAT_/PTR_<address>): the source does not know the object yet (its type, often a
             # stand-in int for a table or struct, says nothing of its extent): the exe's object supplies it
             if PLACEHOLDER.search(it['name']) or not self.allowed(a):
                 if fits:
                     self.stats['data refused: a placeholder name (the exe object supplies it)'] += 1
+                    refuse = 'a placeholder name: the exe object supplies it' if self.allowed(a) else 'outside --source-ranges'
                 fits = False
             # alignment is part of the object: where the exe's address is 16-aligned (SSE loads and stores rely on it),
             # ours must be at a 16-aligned offset of its section, and the section is then aligned to 16
@@ -703,6 +705,7 @@ class Plan:
             if self.exe.section_of(a) in ('.data', '.tls') and not it['section'].startswith(('.data', '.bss', '.tls')):
                 if fits:
                     self.stats['data refused: writable in the exe, read-only in ours'] += 1
+                    refuse = 'writable in the exe, read-only in ours'
                 fits = False
             raise16 = []
             if a % 16 == 0 and it['section'].startswith(('.data', '.bss')):
@@ -711,6 +714,7 @@ class Plan:
                 if any(off % 16 for s, k, off in places):
                     if fits:
                         self.stats['data refused: the exe aligns it to 16, our section offset does not'] += 1
+                        refuse = 'the exe aligns it to 16, our offset does not'
                     fits = False
                 raise16 = [(s, k) for s, k, off in places if (self.index[s]['sections'][k][1] >> 20 & 0xF) < 5]
             twin = self.source.find(a)
@@ -747,7 +751,7 @@ class Plan:
                 at = a + it['value'] - it['offset']
                 if it['external']:
                     self.redirect_ext(sym, label(at), at, '%s %s (differs: %s)' % (it['category'], it['name'],
-                                                                                    it.get('first', '')[:80]))
+                                                                                    it.get('first', '')[:80] or refuse))
                 else:
                     self.ops[src].append(('redirect_static', it['name'], it['idx'], it['value'], it['offset'],
                                           it['offset'] + it['size'], a))

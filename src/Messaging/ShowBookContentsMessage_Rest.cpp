@@ -8,10 +8,9 @@ unsigned int ShowBookContentsMessage::GetType::s_guard;
 // FUNCTION: 0x00716BD0
 void *ShowBookContentsMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((ShowBookContentsMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        ShowBookContentsMessage::GetType::s_guard = ShowBookContentsMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

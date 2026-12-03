@@ -15,10 +15,9 @@ void *__cdecl ViewTOSMessage::Create()
 // FUNCTION: 0x0061A270
 void *ViewTOSMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((ViewTOSMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        ViewTOSMessage::GetType::s_guard = ViewTOSMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

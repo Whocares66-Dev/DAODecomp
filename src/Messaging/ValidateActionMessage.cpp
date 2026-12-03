@@ -10,10 +10,9 @@ void FUN_00AD8660();
 // FUNCTION: 0x007AC340
 void *ValidateActionMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((ValidateActionMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        ValidateActionMessage::GetType::s_guard = ValidateActionMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

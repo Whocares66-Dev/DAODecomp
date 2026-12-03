@@ -8,10 +8,9 @@ unsigned int LoadPresetMessage::GetType::s_guard;
 // FUNCTION: 0x007AC0C0
 void *LoadPresetMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((LoadPresetMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        LoadPresetMessage::GetType::s_guard = LoadPresetMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
