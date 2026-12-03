@@ -199,3 +199,167 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
         ++unk564;
     }
 }
+
+#include "GraphicsStructures/ObjectBlueprint.h"
+#include "dao_x87.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Animation/AnimationManager.h"
+#include "Graphics/ISceneInstance.h"
+#include "Graphics/ICamera.h"
+#include "Physics/PhysicsActor.h"
+#include "Math/Vector3f.h"
+#include "GraphicsStructures/SplatObject.h"
+#include <stdlib.h>
+#include <string.h>
+#include <intrin.h>
+
+namespace Physics
+{
+float __cdecl GetShapeVolume(NxShape *shape);
+}
+extern Eclipse::IGraphicsInternal *g_graphics;
+extern const double g_particleSubstepDivisor;
+extern const float g_particleSubstepSeconds;
+
+// FUNCTION: 0x00583F80
+template <>
+void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>::Update(bool presimulate,
+                                                                                         float presimulateTime)
+{
+    if (b4dc)
+    {
+        particles.SetSize(0);
+        if (splatObject != 0)
+            splatObject->arr.SetSize(0);
+        b4dc = false;
+    }
+    UpdateMotionFrames(false);
+    unsigned int steps;
+    float dt;
+    float zero = 0.0f;
+    if (presimulate)
+    {
+        if (presimulateTime < zero)
+            presimulateTime = owner->slot43()->Get()->presimulateTime;
+        steps = (unsigned int)(presimulateTime / g_particleSubstepDivisor);
+        dt = g_particleSubstepSeconds;
+    }
+    else
+    {
+        Object *o = owner;
+        dt = (float)(Animation::AnimationManager::Get()->GetFrameDelta((o->flags & 0x2000) == 0) * o->animationSpeed);
+        steps = 1;
+    }
+    Vector3f forward(*Vector3::UnitY());
+    Vector3f cameraUp(Vector3f::UnitZ());
+    Vector3f cameraRight(*Vector3::UnitX());
+    Vector3f position;
+    Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
+    if (scene)
+    {
+        Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(scene->GetCamera());
+        if (camera)
+        {
+            camera->GetForward(&forward.x);
+            camera->GetUp(&cameraUp.x);
+            camera->GetRight(&cameraRight.x);
+            camera->GetPosition(&position.x);
+        }
+    }
+    unsigned int count = particles.size;
+    for (; steps > 0; --steps)
+    {
+        EmitterUpdateContext context;
+        BuildUpdateContext(&context, &position.x, &forward.x, &cameraUp.x, &cameraRight.x);
+        float flipRate = zero;
+        if (emitterBlueprint->flip.flag0)
+        {
+            flipRate = (emitterBlueprint->flip.unk4 * g_graphics->frameSeconds) /
+                       (float)(unsigned)(emitterBlueprint->flip.flag2 * emitterBlueprint->flip.flag1);
+        }
+        for (unsigned int i = 0; i < count; ++i)
+        {
+            Array<MeshParticle> *arr = &particles;
+            MeshParticle *p = &(*arr)[i];
+            if (p->age >= zero)
+                p->age = dt + p->age;
+            bool dead = true;
+            if (!(p->age < zero))
+                dead = 1.0 <= p->inverseLife * p->age;
+            if (dead)
+            {
+                unsigned int last = arr->size - 1;
+                if (i != last)
+                {
+                    MeshParticle *from = &(*arr)[last];
+                    MeshParticle *to = &(*arr)[i];
+                    memcpy(to, from, sizeof(MeshParticle));
+                }
+                reinterpret_cast<Stub *>(&particles[i])->NoOp();
+                particles.SetSize(last);
+                --i;
+                --count;
+            }
+            else
+            {
+                p->Update(&context, &params, dt);
+                p->UpdateSpinAndMovementSpread(&context, &params, dt);
+                p->flipbookPosition = flipRate + p->flipbookPosition;
+            }
+        }
+        Vector3f movement(_mm_sub_ps(worldPosition.v, previousWorldPosition.v));
+        unsigned int spawnCount = ComputeSpawnCount(&movement.x, dt);
+        if (particles.GetCapacity() < 0x100)
+            particles.SetCapacity(0x100);
+        Vector3f spawnPosition;
+        Vector3f spawnDirection;
+        if (b4c0)
+        {
+            if (spawnCount > 0)
+            {
+                EmitterAttachmentShape *it;
+                EmitterAttachmentShape *end;
+                shapes.GetRange(&it, &end);
+                for (; it != end; ++it)
+                {
+                    Physics::PhysicsActor *actor = static_cast<Physics::PhysicsActor *>(it->actor);
+                    if (actor == 0)
+                        continue;
+                    NxShape **shape = actor->shapes.GetOrDefault(0);
+                    if (shape == 0)
+                        continue;
+                    float volume = Physics::GetShapeVolume(*shape);
+                    float accumulated = (float)spawnCount * (volume / f4d4) + it->unk4;
+                    it->unk4 = accumulated;
+                    if (accumulated > 1.0f)
+                    {
+                        unsigned int n = DAO_FloatToInt(it->unk4);
+                        it->unk4 = it->unk4 - (float)n;
+                        for (unsigned int k = 0; k < n; ++k)
+                        {
+                            if (it->spawnOnSurface)
+                                actor->GetRandomPointAndNormalInShape(*shape, &spawnPosition, &spawnDirection);
+                            else
+                                spawnPosition = actor->GetRandomPointInShape(*shape);
+                            SpawnParticle(&spawnPosition, &spawnDirection, &context, it->useNormalForVelocity);
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            Vector3f emitPosition;
+            for (unsigned int i = 0; i < spawnCount; ++i)
+            {
+                ParticleRandomSeedMesh = ParticleRandomSeedMesh * 0x343fd + 0x269ec3;
+                emitPosition.simd = _mm_add_ps(
+                    movement.ScaledDirection((float)((int)((ParticleRandomSeedMesh >> 16) & 0x7fff) *
+                                                     3.0518509447574615e-05))
+                        .simd,
+                    previousWorldPosition.v);
+                SpawnParticle(&emitPosition, &spawnDirection, &context, false);
+            }
+        }
+    }
+}

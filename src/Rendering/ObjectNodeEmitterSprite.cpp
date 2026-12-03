@@ -1105,3 +1105,177 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
 
 const float g_particleSubstepSeconds = 0.0666f;
 const double g_particleSubstepDivisor = 0.0666f;
+
+#include "GraphicsStructures/ParticleVertexStandard.h"
+#include "GraphicsStructures/ParticleVertexTangent.h"
+#include "Math/PointUA4f.h"
+#include "Graphics/Batch.h"
+#include "Graphics/IRenderableNode.h"
+
+namespace
+{
+using namespace GraphicsStructures;
+
+static __forceinline float ParticlePercentLifeElapsed(const SpriteParticle &particle)
+{
+    double fraction;
+    if (particle.inverseLife == -1.0f)
+        return 0.0f;
+    if (particle.age < 0.0f)
+        goto expired;
+
+    fraction = static_cast<const volatile float &>(particle.age) * particle.inverseLife;
+    if (fraction >= 1.0f)
+        goto expired;
+    return static_cast<float>(fraction);
+
+expired:
+    return 1.0f;
+}
+
+static __forceinline unsigned PackParticleColor(const Math::PointUA4f &color)
+{
+    unsigned alpha = DAO_FloatToInt(color.w * 255.0);
+    unsigned red = DAO_FloatToInt(color.x * 255.0);
+    unsigned green = DAO_FloatToInt(color.y * 255.0);
+    unsigned blue = DAO_FloatToInt(color.z * 255.0);
+    return (((((alpha << 8) | (red & 255)) << 8) | (green & 255)) << 8) | (blue & 255);
+}
+
+static __forceinline void SetStandardVertex(ParticleVertexStandard *v, const Math::Vector4f &p,
+                                            const Math::Float4 &uv, unsigned int color)
+{
+    float z = p.z;
+    float y = p.y;
+    v->position.x = p.x;
+    v->position.y = y;
+    v->position.z = z;
+    float w = uv.w;
+    float t = uv.z;
+    float u = uv.y;
+    v->texcoord.x = uv.x;
+    v->colour = color;
+    v->texcoord.y = u;
+    v->texcoord.z = t;
+    v->texcoord.w = w;
+}
+
+template <class T> static __forceinline void FillStandardQuads(ObjectNodeEmitterSprite<T> *self)
+{
+    unsigned int count = self->GetParticleCount();
+    if (count > 0)
+    {
+        unsigned int quads = count;
+        Math::PointUA4f colour(0.0f, 0.0f, 0.0f, 0.0f);
+        unsigned int base = 0;
+        Math::Vector4f lowest;
+        Math::Vector4f highest;
+        highest.x = self->boundsMin.x;
+        highest.y = self->boundsMin.y;
+        highest.z = self->boundsMin.z;
+        lowest.x = self->boundsMax.x;
+        lowest.y = self->boundsMax.y;
+        lowest.z = self->boundsMax.z;
+        float margin = 0.05f;
+        ParticleVertexStandard *vertices =
+            static_cast<ParticleVertexStandard *>(g_particleStandardVertexPool->Allocate(&quads, &base));
+        if (vertices)
+        {
+            self->drawBatch->SetStartIndex(0);
+            self->drawBatch->SetFirstVertex(base);
+            self->drawBatch->SetMinVertexIndex(0);
+            self->drawBatch->SetElementCount(quads * 6);
+            self->drawBatch->SetVertexCount((quads * 2) * 2);
+            float viewScale = self->owner->GetScale();
+            Math::PointUA4f colourMul = *reinterpret_cast<const Math::PointUA4f *>(self->params.ageMapColorMultiplier);
+            float mulX = self->params.ageMapScaleXMultiplier;
+            float mulY = self->params.ageMapScaleYMultiplier;
+            ECBase::ECDynArray<AgeMapKey> *ageMap = &self->emitterBlueprint->unk1D4;
+            float alpha = self->distanceFade * self->opacity;
+            for (unsigned int i = 0; i < quads; ++i)
+            {
+                T &particle = self->particles[i];
+                float flip = particle.flipbookPosition;
+                float scaleX, scaleY;
+                float percent;
+                double fraction;
+                if (particle.inverseLife == -1.0f)
+                    percent = 0.0f;
+                else if (particle.age < 0.0f)
+                    goto expired;
+                else if ((fraction = static_cast<const volatile float &>(particle.age) * particle.inverseLife) >= 1.0f)
+                {
+                expired:
+                    percent = 1.0f;
+                }
+                else
+                    percent = static_cast<float>(fraction);
+                self->emitterBlueprint->EvaluateAgeMap(colour, &scaleX, &scaleY, ageMap, percent, colourMul, mulX,
+                                                       mulY, particle.scale);
+                colour.w = colour.w * alpha;
+                reinterpret_cast<Math::Vector4f &>(colour).Saturate();
+                unsigned int packed = PackParticleColor(colour);
+                scaleX = viewScale * scaleX;
+                scaleY = scaleY * viewScale;
+                float rightScale = scaleX * viewScale;
+                Math::Vector4f right;
+                right.x = rightScale * particle.axisA.m128_f32[0];
+                right.y = particle.axisA.m128_f32[1] * rightScale;
+                right.z = particle.axisA.m128_f32[2] * rightScale;
+                float upScale = viewScale * scaleY;
+                Math::Vector4f up;
+                up.x = particle.axisB.m128_f32[0] * upScale;
+                up.y = particle.axisB.m128_f32[1] * upScale;
+                up.z = particle.axisB.m128_f32[2] * upScale;
+                __m128 position = particle.position;
+                __m128 lower = _mm_sub_ps(position, up.v);
+                __m128 upper = _mm_add_ps(position, up.v);
+                Math::Vector4f corner;
+                Math::Float4 uv;
+                uv.x = 0.0f;
+                uv.y = 0.0f;
+                uv.z = flip;
+                uv.w = 0.0f;
+                corner.v = _mm_sub_ps(lower, right.v);
+                SetStandardVertex(&vertices[0], corner, uv, packed);
+                uv.y = 1.0f;
+                corner.v = _mm_add_ps(lower, right.v);
+                SetStandardVertex(&vertices[1], corner, uv, packed);
+                uv.x = 1.0f;
+                corner.v = _mm_add_ps(upper, right.v);
+                SetStandardVertex(&vertices[2], corner, uv, packed);
+                uv.y = 0.0f;
+                corner.v = _mm_sub_ps(upper, right.v);
+                SetStandardVertex(&vertices[3], corner, uv, packed);
+                float larger = scaleY;
+                if (scaleY < scaleX)
+                    larger = scaleX;
+                if (margin <= larger)
+                    margin = larger;
+                vertices += 4;
+                highest.v = _mm_max_ps(highest.v, position);
+                lowest.v = _mm_min_ps(lowest.v, position);
+            }
+            self->unk50C = true;
+        }
+        Math::Vector4f marginVector(margin, margin, margin);
+        self->collision.max.v = _mm_add_ps(marginVector.v, highest.v);
+        self->collision.min.v = _mm_sub_ps(lowest.v, marginVector.v);
+        self->b4ec = true;
+    }
+}
+} // namespace
+
+// FUNCTION: 0x00550860
+template <>
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsStandardVertex()
+{
+    FillStandardQuads(this);
+}
+
+// FUNCTION: 0x00551450
+template <>
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex()
+{
+    FillStandardQuads(this);
+}
