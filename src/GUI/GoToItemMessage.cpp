@@ -1,4 +1,5 @@
 #include "GUI/GoToItemMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUI::GoToItemMessage::s_classInfo = {-1, 0};
@@ -42,4 +43,10 @@ void *GUI::GoToItemMessage::GetName()
 {
     static ECBase::ECString s_name(L"GoToItemMessage");
     return &s_name;
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void GUI::GoToItemMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&field4);
 }

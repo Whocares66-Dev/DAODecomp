@@ -1,4 +1,5 @@
 #include "FilterScreenshotListMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo FilterScreenshotListMessage::s_classInfo = {-1, 0};
@@ -40,4 +41,10 @@ void *FilterScreenshotListMessage::GetName()
 {
     static ECBase::ECString s_name(L"FilterScreenshotListMessage");
     return &s_name;
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
+void FilterScreenshotListMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadInt32(&unk4);
 }

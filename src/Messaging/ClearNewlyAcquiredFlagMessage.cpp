@@ -1,4 +1,5 @@
 #include "ClearNewlyAcquiredFlagMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo ClearNewlyAcquiredFlagMessage::s_classInfo = {-1, 0};
@@ -41,4 +42,10 @@ void *ClearNewlyAcquiredFlagMessage::GetName()
 {
     static ECBase::ECString s_name(L"ClearNewlyAcquiredFlagMessage");
     return &s_name;
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void ClearNewlyAcquiredFlagMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&field4);
 }

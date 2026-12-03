@@ -1,4 +1,5 @@
 #include "SetGameModeMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo SetGameModeMessage::s_classInfo = {-1, 0};
@@ -83,3 +84,9 @@ void SetGameModeMessage::vf24(int,int)
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
 void SetGameModeMessage::vf20(int,int,int,int)
 {}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
+void SetGameModeMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadInt32(&gameMode);
+}

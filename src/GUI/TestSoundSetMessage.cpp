@@ -1,4 +1,5 @@
 #include "GUI/TestSoundSetMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUI::TestSoundSetMessage::s_classInfo = {-1, 0};
@@ -47,4 +48,10 @@ void *GUI::TestSoundSetMessage::GetName()
 {
     static ECBase::ECString s_name(L"TestSoundSetMessage");
     return &s_name;
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void GUI::TestSoundSetMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&unk4);
 }

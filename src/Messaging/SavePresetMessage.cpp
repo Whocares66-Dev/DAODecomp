@@ -1,4 +1,5 @@
 #include "SavePresetMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo SavePresetMessage::s_classInfo = {-1, 0};
@@ -72,3 +73,9 @@ void SavePresetMessage::vf24(int,int)
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
 void SavePresetMessage::vf20(int,int,int,int)
 {}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x00775B90)
+void SavePresetMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadInt32(&field4);
+}

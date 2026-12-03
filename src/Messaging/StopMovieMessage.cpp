@@ -1,4 +1,5 @@
 #include "StopMovieMessage.h"
+#include "Messages/DataStream.h"
 
 // From src/Messaging/0x0051B130_StopMovieMessage_StopMovieMessage.cpp
 // FUNCTION: 0x0051B130
@@ -49,4 +50,10 @@ void *StopMovieMessage::GetName()
 {
     static ECBase::ECString s_name(L"StopMovieMessage");
     return &s_name;
+}
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void StopMovieMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&text);
 }

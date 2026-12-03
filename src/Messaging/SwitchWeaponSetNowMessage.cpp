@@ -1,4 +1,5 @@
 #include "SwitchWeaponSetNowMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo SwitchWeaponSetNowMessage::s_classInfo = {-1, 0};
@@ -83,3 +84,9 @@ void SwitchWeaponSetNowMessage::vf24(int,int)
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
 void SwitchWeaponSetNowMessage::vf20(int,int,int,int)
 {}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void SwitchWeaponSetNowMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&field4);
+}

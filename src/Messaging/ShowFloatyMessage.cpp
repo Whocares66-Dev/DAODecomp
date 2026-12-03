@@ -2,6 +2,7 @@
 // (tools/tu_restore.py).
 
 #include "ShowFloatyMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 #include "HideFloatyMessage.h"
@@ -97,3 +98,9 @@ void ShowFloatyMessage::vf24(int,int)
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
 void ShowFloatyMessage::vf20(int,int,int,int)
 {}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void ShowFloatyMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&unk4);
+}

@@ -1,4 +1,5 @@
 #include "SetForwardingIdMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo SetForwardingIdMessage::s_classInfo = {-1, 0};
@@ -47,4 +48,10 @@ void *SetForwardingIdMessage::GetName()
 {
     static ECBase::ECString s_name(L"SetForwardingIdMessage");
     return &s_name;
+}
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void SetForwardingIdMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
 }

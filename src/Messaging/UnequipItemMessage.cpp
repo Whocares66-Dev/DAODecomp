@@ -1,4 +1,5 @@
 #include "UnequipItemMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo UnequipItemMessage::s_classInfo = {-1, 0};
@@ -66,3 +67,9 @@ void UnequipItemMessage::vf28(int,int)
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
 void UnequipItemMessage::vf24(int,int,int,int)
 {}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void UnequipItemMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&itemId);
+}

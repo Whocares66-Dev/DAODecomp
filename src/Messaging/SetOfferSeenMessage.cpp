@@ -1,4 +1,5 @@
 #include "SetOfferSeenMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo SetOfferSeenMessage::s_classInfo = {-1, 0};
@@ -40,4 +41,10 @@ void *SetOfferSeenMessage::GetName()
 {
     static ECBase::ECString s_name(L"SetOfferSeenMessage");
     return &s_name;
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void SetOfferSeenMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&field4);
 }

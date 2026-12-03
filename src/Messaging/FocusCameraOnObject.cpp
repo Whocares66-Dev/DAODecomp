@@ -1,4 +1,5 @@
 #include "FocusCameraOnObject.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo FocusCameraOnObject::s_classInfo = {-1, 0};
@@ -79,3 +80,9 @@ void FocusCameraOnObject::vf24(int,int)
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
 void FocusCameraOnObject::vf20(int,int,int,int)
 {}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void FocusCameraOnObject::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&targetObjectId);
+}

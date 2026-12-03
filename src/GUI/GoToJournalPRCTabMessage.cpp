@@ -1,4 +1,5 @@
 #include "GUI/GoToJournalPRCTabMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo GUI::GoToJournalPRCTabMessage::s_classInfo = {-1, 0};
@@ -40,4 +41,10 @@ void *GUI::GoToJournalPRCTabMessage::GetName()
 {
     static ECBase::ECString s_name(L"GoToJournalPRCTabMessage");
     return &s_name;
+}
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void GUI::GoToJournalPRCTabMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
 }

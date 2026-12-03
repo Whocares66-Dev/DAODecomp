@@ -1,4 +1,5 @@
 #include "SetSoundSetMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo SetSoundSetMessage::s_classInfo = {-1, 0};
@@ -85,3 +86,9 @@ void SetSoundSetMessage::vf24(int,int)
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
 void SetSoundSetMessage::vf20(int,int,int,int)
 {}
+
+// Read: the exe folds this body with GUI::GoToCodexMessage::Read (0x006092D0)
+void SetSoundSetMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadString(&name);
+}

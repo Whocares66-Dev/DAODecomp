@@ -1,4 +1,5 @@
 #include "SetAddInSeenMessage.h"
+#include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
 
 Messages::ClassInfo SetAddInSeenMessage::s_classInfo = {-1, 0};
@@ -40,4 +41,10 @@ void *SetAddInSeenMessage::GetName()
 {
     static ECBase::ECString s_name(L"SetAddInSeenMessage");
     return &s_name;
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void SetAddInSeenMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&unk4);
 }
