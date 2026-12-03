@@ -24,9 +24,9 @@ class MaterialState : public Multithreading::SynchSafePointerList<MaterialState>
     DeviceStatePair *FindDeviceState(int state);             // 0x004FA270
     void CreateDeviceStates(void *material);
     bool SetMaterialObject(void *safePointer); // 0x004FA8C0
-    ECBase::ECDynArray<MaterialSamplerState> &GetAddress_0x38();
-    ECBase::ECDynArray<MaterialSamplerState> *FUN_00423DF0();
-    int GetDword_0x4C();
+    ECBase::ECDynArray<DeviceStatePair> &GetDeviceStates();       // folded with ConsoleString::GetColor (0x00844A80)
+    ECBase::ECDynArray<MaterialSamplerState> &GetSamplerStates(); // 0x00423DF0
+    unsigned int GetSerial();                                     // folded Stub::GetDword_0x4C (0x00424060)
     bool IsValid();
     void AddDeviceStatePair(void *pair);                                              // 0x004FA480
     ECBase::ECString *GetName();                                                      // 0x004F9390

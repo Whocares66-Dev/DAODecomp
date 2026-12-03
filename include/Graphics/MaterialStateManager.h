@@ -1,6 +1,5 @@
 #pragma once
 #include "Graphics/IMemoryFootprint.h"
-#include "ResourceHandle.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Graphics/MaterialSamplerState.h"

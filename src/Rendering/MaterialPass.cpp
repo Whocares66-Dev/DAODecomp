@@ -115,9 +115,9 @@ static __forceinline Renderer::FrameBufferStage **StageData(StageArray &v, unsig
 }
 
 // FUNCTION: 0x00503950
-ResourceHandle *Graphics::MaterialPass::GetStateBlockRef()
+Multithreading::SynchSafePointer<Graphics::MaterialState> *Graphics::MaterialPass::GetStateBlockRef()
 {
-    return reinterpret_cast<ResourceHandle *>(&state);
+    return &state;
 }
 
 // FUNCTION: 0x00503960
