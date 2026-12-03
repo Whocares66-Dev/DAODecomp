@@ -20,9 +20,11 @@ struct Float4
     {
     } // trivial: resize(n) 0x0046C420 builds one with no stores
     Float4(float x_, float y_, float z_,
-           float w_);            // out of line, code folded with VectorUA4f's 0x004D4DD0
-    Float4(const Float4 &other); // out of line, code folded with VectorUA4f's
-                                 // 0x00933D70 (_Insert_n 0x0046C090)
+           float w_);                       // out of line, code folded with VectorUA4f's 0x004D4DD0
+    Float4(const Float4 &other);            // out of line, code folded with VectorUA4f's
+                                            // 0x00933D70 (_Insert_n 0x0046C090)
+    Float4 &operator=(const Float4 &other); // out of line, code folded with VectorUA4f's
+                                            // 0x00933D70 (erase 0x0046C010)
     // 0x004D4E50 (INFERRED here): a guarded unaligned static (0x00C2C014) built
     // through the (x, y, z, w) constructor code 0x004D4DD0 (folded with
     // VectorUA4f's), with no atexit, so of a 16-byte unaligned type with no

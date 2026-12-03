@@ -76,6 +76,7 @@ __forceinline void Multiply(volatile float &out, const volatile float &a, float 
 }
 
 #include "Math/Float4.h"
+#include "Math/PointUA4f.h"
 
 // From src/Core/0x004CB340_Math_VectorUA4f_Equals4.cpp
 // FUNCTION: 0x004CB340
@@ -297,12 +298,12 @@ Math::Float4 *Quaternion::RotateVector4(Math::Float4 *out, const Quaternion *q, 
     float zy = q->z * q->y;
     float wy = q->w * q->y;
     float zw = q->z * q->w;
-    Math::Float4 r;
+    Math::PointUA4f r(0.0f, 0.0f, 0.0f, 0.0f);
     r.x = v->x * (1.0 - (zz + yy) * 2.0) + (yx - zw) * 2.0 * v->y + (wy + zx) * 2.0 * v->z;
     r.y = (1.0 - (zz + xx) * 2.0) * v->y + (yx + zw) * 2.0 * v->x + (zy - wx) * 2.0 * v->z;
     r.z = v->x * ((zx - wy) * 2.0) + (wx + zy) * 2.0 * v->y + (1.0 - (xx + yy) * 2.0) * v->z;
     r.w = v->w;
-    *out = r;
+    *reinterpret_cast<Math::PointUA4f *>(out) = r;
     return out;
 }
 

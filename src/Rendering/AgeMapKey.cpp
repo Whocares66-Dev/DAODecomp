@@ -707,7 +707,8 @@ void GraphicsStructures::ObjectNodeEmitter::FillSplats()
                                          *reinterpret_cast<const Math::PointUA4f *>(object->colourMultiplier), 1.0f,
                                          1.0f, 1.0f);
         reinterpret_cast<Math::Vector4f &>(color).Saturate();
-        *reinterpret_cast<Math::Float4 *>(&color) = reinterpret_cast<Math::Vector4f &>(color).Scaled(255.0f);
+        color = reinterpret_cast<const Math::PointUA4f &>(
+            static_cast<const Math::Float4 &>(reinterpret_cast<Math::Vector4f &>(color).Scaled(255.0f)));
         unsigned argb = PackSplatColor(color);
         splatObject->vertexPool->SetSlotColor(particle.poolSlot, argb, particle.flipbookPosition);
     }

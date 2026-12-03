@@ -44,6 +44,8 @@ __forceinline MaterialInstance::ParameterAccessByValue<Vector4Array>::ParameterA
 {
 }
 
+template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(size_type);
+
 #pragma intrinsic(_ReadWriteBarrier)
 
 namespace Graphics

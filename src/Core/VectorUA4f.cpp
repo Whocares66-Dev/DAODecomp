@@ -125,13 +125,3 @@ Math::VectorUA4f &Math::VectorUA4f::operator=(const VectorUA4f &o)
     *(int *)&w = p[3];
     return *this;
 }
-
-// From src/Core/0x0095BA40_Math_VectorUA4f_VectorUA4f.cpp
-// FUNCTION: 0x0095BA40
-Math::VectorUA4f::VectorUA4f()
-{
-    x = 0.0f;
-    y = 0.0f;
-    z = 0.0f;
-    w = 0.0f;
-}

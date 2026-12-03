@@ -12,9 +12,6 @@
 // From src/World/0x005C89B0_EC_ChunkManager_LoadTrees.cpp
 // (not in ChunkManager.cpp: there the compiler sees GetTreeController's body,
 // which the original's unit did not)
-__forceinline Math::VectorUA4f::VectorUA4f()
-{
-}
 
 // FUNCTION: 0x005C89B0
 void EC::ChunkManager::LoadTrees()

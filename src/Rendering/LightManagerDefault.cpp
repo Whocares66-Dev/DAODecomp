@@ -891,8 +891,8 @@ bool Renderer::LightManagerDefault::GetSun(float *outDirection, float *outLevelC
             unsigned d2 = *(unsigned *)&shadowDirection.z;
             outDirection[3] = 1.0f;
             d[2] = d2;
-            *(Math::Float4 *)outLevelColour = *(Math::Float4 *)&Math::PointUA4f::GetOrigin();
-            *(Math::Float4 *)outFigureColour = *(Math::Float4 *)&Math::PointUA4f::GetOrigin();
+            *(Math::PointUA4f *)outLevelColour = Math::PointUA4f::GetOrigin();
+            *(Math::PointUA4f *)outFigureColour = Math::PointUA4f::GetOrigin();
             *outOccludable = 0;
             result = true;
         }
@@ -902,10 +902,10 @@ bool Renderer::LightManagerDefault::GetSun(float *outDirection, float *outLevelC
         const Math::Vector4f *sun = Math::Vector4f::UnitW();
         if (outDirection != &sun->x)
         {
-            *(Math::Float4 *)outDirection = *(const Math::Float4 *)sun;
+            *(Math::PointUA4f *)outDirection = *(const Math::PointUA4f *)sun;
         }
-        *(Math::Float4 *)outFigureColour = *(Math::Float4 *)&Math::PointUA4f::GetOrigin();
-        *(Math::Float4 *)outLevelColour = *(Math::Float4 *)outFigureColour;
+        *(Math::PointUA4f *)outFigureColour = Math::PointUA4f::GetOrigin();
+        *(Math::PointUA4f *)outLevelColour = *(Math::PointUA4f *)outFigureColour;
         *outOccludable = 0;
     }
     return result;

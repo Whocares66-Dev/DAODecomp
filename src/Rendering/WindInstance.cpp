@@ -308,7 +308,16 @@ inline GraphicsStructures::CSpeedTreeWind::WindInstance::Oscillation::~Oscillati
 // dword at +0x8C, 0x0086E100 the dword at +0x94).
 float GraphicsStructures::CSpeedTreeWind::WindInstance::GetStrength()
 {
-    return v44.y;
+    return v44.value;
+}
+
+// FUNCTION: 0x0095BA40
+GraphicsStructures::CSpeedTreeWind::WindInstance::Smoother::Smoother()
+{
+    target = 0.0f;
+    value = 0.0f;
+    previousDelta = 0.0f;
+    previousTimeStep = 0.0f;
 }
 
 unsigned int GraphicsStructures::CSpeedTreeWind::WindInstance::GetWindMatrixCount()

@@ -15,5 +15,19 @@ const Math::Float4 *__cdecl Math::Float4::Zero()
 
 Math::Float4::Float4(const Float4 &other)
 {
-    *this = other;
+    const int *p = (const int *)&other;
+    *(int *)&x = p[0];
+    *(int *)&y = p[1];
+    *(int *)&z = p[2];
+    *(int *)&w = p[3];
+}
+
+Math::Float4 &Math::Float4::operator=(const Float4 &other)
+{
+    const int *p = (const int *)&other;
+    *(int *)&x = p[0];
+    *(int *)&y = p[1];
+    *(int *)&z = p[2];
+    *(int *)&w = p[3];
+    return *this;
 }

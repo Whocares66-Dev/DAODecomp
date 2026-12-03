@@ -30,6 +30,8 @@ int Graphics::MaterialObject::s_instanceCount;
 
 template __declspec(noinline) void std::vector<Math::VectorUA4f>::resize(size_type newSize);
 template __declspec(noinline) std::vector<Graphics::MaterialTextureDeclaration>::~vector();
+template __declspec(noinline) Map<unsigned int, Math::Float4> &Map<unsigned int, Math::Float4>::operator=(
+    const Map<unsigned int, Math::Float4> &);
 
 extern const unsigned int DAT_00AF046C;
 

@@ -16,7 +16,9 @@ class VectorUA4f
     void Set(float x, float y, float z, float w);
     void *Add(void *out, void *other);
     VectorUA4f(const void *src);
-    VectorUA4f();
+    VectorUA4f()
+    {
+    }
     // Leaves the components unwritten (LoadHeadPresetFile 0x00809F50 fills a
     // MaterialVector's vector with the copy constructor afterwards).
     enum Initialization

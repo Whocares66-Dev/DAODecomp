@@ -185,6 +185,7 @@ template <class T> class ECDynArray : public std::vector<T>
     void Clear();
     void Clear(bool release);
     void Resize(unsigned int count);
+    void Resize(unsigned int count, T value);
     void RemoveAt(unsigned int index);      // 0x00A478E0 (<Vector3>)
     void FUN_00807AE0(unsigned int index);  // 0x00807AE0 (<GUI::HeadPreset::ModelWeight>):
                                             // addr-lib names this std::vector::erase
@@ -278,6 +279,11 @@ template <class T> void ECDynArray<T>::RemoveAtSwap(unsigned int index)
     this->resize(InlineSize() - 1, 0);
 }
 
+template <class T> void ECDynArray<T>::Resize(unsigned int count, T value)
+{
+    std::vector<T>::resize(count, value);
+}
+
 template <class T> void ECDynArray<T>::ResizeZeroFilled(unsigned int count)
 {
     this->resize(count, T());
@@ -320,6 +326,11 @@ template <class T> __forceinline void ECDynArrayResize(std::vector<T> &v, unsign
     v.resize(n);
 }
 
+template <class T> __forceinline void ECDynArrayResizeDefault(std::vector<T> &v, unsigned int n)
+{
+    v.resize(n, T());
+}
+
 // Out of line, one COMDAT per element type (e.g. ECDynArray<Math::Float4>
 // 0x0046C3B0, <ECBase::ECString> 0x0040D670): the base vector starts empty and
 // the count is filled through resize, which VC8's own vector(n) never calls.
@@ -327,7 +338,7 @@ template <class T> ECDynArray<T>::ECDynArray(unsigned int count)
 {
     if (count > 0)
     {
-        this->resize(count, T());
+        ECDynArrayResizeDefault(*this, count);
     }
 }
 

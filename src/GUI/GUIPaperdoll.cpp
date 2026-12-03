@@ -1013,9 +1013,7 @@ void GUI::GUIPaperdoll::Update(float dt)
             }
         }
         CCModule *module = g_clientExoApp->GetModule();
-        typedef int (CCArea::*AreaUpdateFloatFn)(float);
-        (module->overrideArea->*reinterpret_cast<AreaUpdateFloatFn>(
-                                    static_cast<int (CCArea::*)(int)>(&CCArea::Update)))(dt);
+        module->overrideArea->Update(dt);
     }
     VfxManager::Get()->Update(dt, true);
     g_lodManager.Update(dt);
@@ -4667,8 +4665,7 @@ void GUI::GUIPaperdoll::ApplySliderValues(void *values, bool keep)
 {
     if (keep)
     {
-        static_cast<std::vector<HeadPreset::ModelWeight> &>(morphRecipe->weights) =
-            static_cast<const std::vector<HeadPreset::ModelWeight> &>(vec1E8);
+        morphRecipe->weights = vec1E8;
     }
 
     const float *sliders = static_cast<const float *>(values);
@@ -4881,8 +4878,7 @@ done:
     HeadPreset *src = morphRecipe;
     recipe->names = src->names;
     recipe->names2 = src->names2;
-    static_cast<std::vector<HeadPreset::ModelWeight> &>(recipe->weights) =
-        static_cast<const std::vector<HeadPreset::ModelWeight> &>(src->weights);
+    recipe->weights = src->weights;
     reinterpret_cast<MorphMatParamList &>(recipe->values) = reinterpret_cast<const MorphMatParamList &>(src->values);
     reinterpret_cast<MorphMatVecParamList &>(recipe->materials) =
         reinterpret_cast<const MorphMatVecParamList &>(src->materials);
@@ -5117,8 +5113,7 @@ void GUI::GUIPaperdoll::KeepNonSliderTargets()
     vals.first = 0.0f;
     memset(vals.rest, 0, 0xc4);
     ApplySliderValues(&vals, false);
-    static_cast<std::vector<HeadPreset::ModelWeight> &>(vec1E8) =
-        static_cast<const std::vector<HeadPreset::ModelWeight> &>(morphRecipe->weights);
+    vec1E8 = morphRecipe->weights;
 }
 
 // FUNCTION: 0x0080AB80

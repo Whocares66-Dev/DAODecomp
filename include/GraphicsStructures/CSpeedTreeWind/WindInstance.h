@@ -17,7 +17,23 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
   public:
     struct Smoother
     {
-        float target, value, previousDelta, previousTimeStep;
+        union {
+            float target;
+            float x;
+        };
+        union {
+            float value;
+            float y;
+        };
+        union {
+            float previousDelta;
+            float z;
+        };
+        union {
+            float previousTimeStep;
+            float w;
+        };
+        Smoother();
         void Advance(float, float, float);
     };
     struct Oscillation
@@ -52,7 +68,7 @@ class CSpeedTreeWind::WindInstance : public Graphics::IWindInstance
     CSpeedTreeWind *owner;
     float lastUpdateTime, gustStrength, gustEndTime;
     Oscillation branchOscillationX, branchOscillationY, leafRock, leafRustle;
-    Math::VectorUA4f v44, v54, v64, v74;
+    Smoother v44, v54, v64, v74;
     float bendAngle;
     Math::Matrix4x4fArray windMatrices, leafAngleMatrices;
     float phase;

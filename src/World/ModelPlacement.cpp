@@ -12,9 +12,6 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::Stri
 #include "Gff4/TemplateView.h"
 #include <hash_map>
 #include <intrin.h>
-__forceinline Math::VectorUA4f::VectorUA4f()
-{
-}
 #define unkCC objectParams.name2
 #define unkE8 objectParams.unk38
 #define unkF4 objectParams.word
