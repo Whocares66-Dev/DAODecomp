@@ -55,7 +55,7 @@ class AnimModelLod : public ECBase::ECDynArray<void *>
         {
             if (!constructTask)
                 return false;
-            result = (AnimModel *)constructTask->unk18;
+            result = (AnimModel *)constructTask->constructedObject;
             delete constructTask;
             constructTask = 0;
         }

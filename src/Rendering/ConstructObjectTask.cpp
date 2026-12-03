@@ -460,7 +460,7 @@ template <> Renderer::LightState *ChunkPool<Renderer::LightState>::Acquire()
 }
 
 // FUNCTION: 0x00578170
-GraphicsStructures::ObjectParams::ObjectParams() : unk38(-1), detailParam(-1), groupsMask(0), meshes(0)
+GraphicsStructures::ObjectParams::ObjectParams() : objectId(-1), detailParam(-1), groupsMask(0), meshes(0)
 {
 }
 
@@ -482,7 +482,7 @@ GraphicsStructures::ConstructObjectTask::ConstructObjectTask(void *event, void *
     unkB0 = b;
     unk20.name = *(ECBase::ECString *)name;
     unk20.name2 = *(ECBase::ECString *)name2;
-    unk20.unk38 = c;
+    unk20.objectId = c;
     unk20.detailParam = (int)name3;
     unk20.groupsMask = (int)variant;
     unk20.word = *(ECBase::ECString *)word;

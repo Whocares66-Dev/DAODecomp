@@ -152,7 +152,7 @@ bool D3DDriver::ShaderConstantTable::ReadParameters(ID3DXConstantTable *table)
         if (FAILED(table->GetConstantDesc(handle, &cd, &count)) || count != 1)
             return false;
 
-        reinterpret_cast<ECBase::PoolCharString &>(param->name).assign(cd.Name, strlen(cd.Name));
+        param->name.assign(cd.Name, strlen(cd.Name));
         switch (cd.RegisterSet)
         {
         case D3DXRS_BOOL:

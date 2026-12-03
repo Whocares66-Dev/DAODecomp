@@ -233,7 +233,7 @@ int __cdecl World::ObjectScreenX(CCObject *object)
 void IRoomLayout::ReadScatterObject(Gff4::StructReader *reader, EC::ModelPlacement *placement)
 {
     Gff4::TemplateView view;
-    placement->objectParams.unk38 = -1;
+    placement->objectParams.objectId = -1;
     const wchar_t *fallback = 0;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0xD2D);
     placement->objectParams.name.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(field, &fallback)));

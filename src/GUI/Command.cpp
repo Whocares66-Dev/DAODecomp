@@ -288,7 +288,7 @@ static __forceinline const wchar_t *FolderCStr(const CClientExoApp *app)
 static __forceinline void SetPaperdollSceneFlag8C(GUI::GUIPaperdoll *p, bool b)
 {
     Graphics::ISceneInstance *s = p->p84;
-    s->unk8C = b;
+    s->forceSeparateAlphaBlend = b;
 }
 
 static __forceinline CAppearance *GetCreatureAppearance(CCCreature *c)

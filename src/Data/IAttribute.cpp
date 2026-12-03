@@ -40,7 +40,7 @@ namespace SmartData
 {
 class NullAttribute;
 extern NullAttribute g_nullAttribute;
-}
+} // namespace SmartData
 
 // From src/Data/0x00403500_SmartData_IAttribute_GetMemberName.cpp
 // FUNCTION: 0x00403500
@@ -61,6 +61,13 @@ void *SmartData::IAttribute::FindMember(unsigned int token)
 void SmartData::IAttribute::AddMember(unsigned int key, void *value)
 {
     this->NotifyObservers();
+}
+
+// folded in the exe with 0x005C6280 (SmartData::Attribute<...>::IAttribute::GetTypeTag)
+int *SmartData::IAttribute::GetTypeTag()
+{
+    extern const int DAT_00AFFD3C;
+    return const_cast<int *>(&DAT_00AFFD3C);
 }
 
 // The float attribute's type tag (the address library files this under another attribute type): the

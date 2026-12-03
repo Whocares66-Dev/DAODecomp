@@ -55,6 +55,14 @@ ECBase::ECString g_imageExtensionDds(L".dds");
 ECBase::ECString g_imageExtensionTga(L".tga");
 ECBase::ECString g_imageExtensionPng(L".png");
 ECBase::ECString g_imageExtensionJpg(L".jpg");
+
+// Built at startup (0x00AD3AA0; atexit destructor 0x00AD8BB0), right before TexManager::g_texturePoolEnabled.
+#pragma bss_seg(push, ".bss$tm0")
+static Multithreading::SynchSafePointer<Graphics::Texture> s_defaultTextureHandle(0);
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00AD3AA0 `dynamic initializer for 's_defaultTextureHandle''
+// FUNCTION: 0x00AD8BB0 `dynamic atexit destructor for 's_defaultTextureHandle''
 extern const int DAT_00B2B4C0;
 
 namespace TexManager

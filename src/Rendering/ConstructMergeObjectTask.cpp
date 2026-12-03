@@ -212,7 +212,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, 
                      ECMemory::GetCurrentPoolId(), c, d, e);
         Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
-        return (void *)s_task.unk18;
+        return (void *)s_task.constructedObject;
     }
     return this->CreateMergeObjectDirect(a, (void *)&name, GetMaxInt(), ECMemory::GetCurrentPoolId(), c, d, e);
 }

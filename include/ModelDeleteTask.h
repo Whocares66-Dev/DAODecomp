@@ -10,6 +10,5 @@ class ModelDeleteTask : public Multithreading::Task
     ModelDeleteTask(void *m) : Multithreading::Task(1), model(m)
     {
     }
-    static void __stdcall Queue(void *model);
     void *model;
 };

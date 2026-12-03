@@ -249,7 +249,7 @@ void PortraitRenderer::Setup()
         renderer->SetClearColor(ClearColorValue(0.0f, 0.0f, 0.0f, 0.0f));
         scene->offscreenTarget = renderer;
         scene->drawEnabled = false;
-        scene->unk8C = true;
+        scene->forceSeparateAlphaBlend = true;
         graphics->AddOffscreenScene(scene);
     }
 }

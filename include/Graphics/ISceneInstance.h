@@ -127,7 +127,7 @@ class ISceneInstance
     GraphicsStructures::SpeedTreeWorld *speedTreeWorld;
     void *offscreenTarget;
     AtmosphereConstants *atmosphere;
-    unsigned char unk8C;
+    unsigned char forceSeparateAlphaBlend;
     char pad8d[3];
     Core::ListQueue<GraphicsStructures::Object *> objects;
     ECBase::ECDynArray<unsigned> field_0xA0;

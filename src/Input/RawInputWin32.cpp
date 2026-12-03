@@ -274,6 +274,15 @@ void ECInput::RawInputWin32::GetInputState(unsigned int *word, void *out)
     }
 }
 
+// FUNCTION: 0x0087E9F0
+template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned short>::ReserveIfAboveSize(unsigned int n)
+{
+    if (n > this->InlineSize())
+    {
+        this->reserve(n);
+    }
+}
+
 // FUNCTION: 0x0087EA20
 template <> __declspec(noinline) void ECBase::ECDynArray<ECInput::WindowKeyEvent>::ReserveIfAboveSize(unsigned int n)
 {
@@ -586,7 +595,7 @@ ECInput::RawInputWin32::RawInputWin32()
       pendingEvent(), keyboardOk(false), typedCharacters(0), windowKeyEvents(0), lastPressTime(),
       previousMouseModifiers(0), cursorInside(true), mouseOk(false)
 {
-    typedCharacters.reserve(0x14);
+    typedCharacters.ReserveIfAboveSize(0x14);
     windowKeyEvents.ReserveIfAboveSize(0x14);
     pendingEventSet = false;
     directInputInitialized = true;

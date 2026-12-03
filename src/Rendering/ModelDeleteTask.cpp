@@ -1,5 +1,6 @@
 #include "ModelDeleteTask.h"
-
+#include "AnimModelLods.h"
+#include "Graphics/IBaseObject.h"
 #include "Multithreading/ThreadManager.h"
 
 namespace Multithreading
@@ -9,19 +10,13 @@ unsigned int GetCurrentThreadId();
 
 #include "Animation/KeyedEntryList.h"
 
-class ModelBase
-{
-  public:
-    virtual void unkVf0(int flags);
-};
-
 extern unsigned int __security_cookie;
 
 extern unsigned int g_graphicsThreadId;
 
 // From src/Rendering/0x00A67B00_ModelDeleteTask_Queue.cpp
 // FUNCTION: 0x00A67B00
-void __stdcall ModelDeleteTask::Queue(void *model)
+void AnimModelLods::Queue(Graphics::IBaseObject *model)
 {
     if (!KeyedEntryList::ReleaseIfListed(model))
     {
@@ -31,10 +26,7 @@ void __stdcall ModelDeleteTask::Queue(void *model)
             reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->QueueTask(task, 0);
             return;
         }
-        if (model)
-        {
-            ((ModelBase *)model)->unkVf0(1);
-        }
+        delete model;
     }
 }
 

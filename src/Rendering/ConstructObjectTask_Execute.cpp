@@ -414,8 +414,8 @@ int GraphicsStructures::ConstructObjectTask::Execute(float timeout)
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
-    unk18 = mgr->CreateObjectDirect(&unk20, &unk20.name2, unkAC, unkB0, unk20.unk38, unk20.detailParam,
-                                    unk20.groupsMask, &unk20.word, &unk20.pool, &unk20.meshes);
+    constructedObject = mgr->CreateObjectDirect(&unk20, &unk20.name2, unkAC, unkB0, unk20.objectId, unk20.detailParam,
+                                                unk20.groupsMask, &unk20.word, &unk20.pool, &unk20.meshes);
     Multithreading::SynchSafeDeleteQueue *q2 = Multithreading::SynchSafeDeleteQueue::Get();
     q2->drainMutex.Unlock();
     if (unk1C != 0)
@@ -434,7 +434,7 @@ int GraphicsStructures::ConstructLightmapForExistingModelTask::Execute(float tim
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-    mgr->ApplyLightmapToExistingModel(unk18, &unk20, unkAC, unkB0);
+    mgr->ApplyLightmapToExistingModel(constructedObject, &unk20, unkAC, unkB0);
     q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Unlock();
     if (unk1C != 0)
@@ -453,8 +453,8 @@ int GraphicsStructures::ConstructMorphMergeObjectTask::Execute(float timeout)
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
-    unk18 = mgr->CreateMergeObjectDirect(field20, &field30, field58, field5C, field4C, field50, field54);
-    static_cast<MorphObject *>(unk18)->Slot49(&field24, field2C);
+    constructedObject = mgr->CreateMergeObjectDirect(field20, &field30, field58, field5C, field4C, field50, field54);
+    static_cast<MorphObject *>(constructedObject)->Slot49(&field24, field2C);
     q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Unlock();
     if (field1C != 0)
@@ -473,7 +473,8 @@ int GraphicsStructures::ConstructMergeObjectTask::Execute(float timeout)
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-    unk18 = mgr->CreateMergeObjectDirect(mergePartNames, &name, unk4C, memoryPoolId, unk40, unk44, groupsMask);
+    constructedObject =
+        mgr->CreateMergeObjectDirect(mergePartNames, &name, unk4C, memoryPoolId, unk40, unk44, groupsMask);
     q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Unlock();
     if (completionEvent != 0)
@@ -492,8 +493,9 @@ int GraphicsStructures::ConstructCrustObjectTask::Execute(float timeout)
     Multithreading::SynchSafeDeleteQueue *q0 = Multithreading::SynchSafeDeleteQueue::Get();
     q0->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-    this->unk18 = mgr->CreateCrustObjectDirect(&this->first, &this->second, this->crustTarget, this->maxLimit,
-                                               this->poolId, this->paramA, this->paramB, this->groupsMask);
+    this->constructedObject =
+        mgr->CreateCrustObjectDirect(&this->first, &this->second, this->crustTarget, this->maxLimit, this->poolId,
+                                     this->paramA, this->paramB, this->groupsMask);
     Multithreading::SynchSafeDeleteQueue *q1 = Multithreading::SynchSafeDeleteQueue::Get();
     q1->drainMutex.Unlock();
     if (this->doneEvent != 0)
@@ -641,7 +643,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateCrustObject(void *nam
                              ECMemory::GetCurrentPoolId(), a4, a5, a6);
         static_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->QueueTask(&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
-        return s_task.unk18;
+        return s_task.constructedObject;
     }
     return CreateCrustObjectDirect(name, name2, target, GetMaxInt(), ECMemory::GetCurrentPoolId(), a4, a5, a6);
 }

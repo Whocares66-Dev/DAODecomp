@@ -232,7 +232,7 @@ void Graphics::ISceneInstance::DrawScene()
     void *node = this->GetCamera();
     void *camera = Renderer::ResolveCamera(node);
     unsigned char saved = MaterialStateManager::Get()->forceSeparateAlphaBlend;
-    SetState(this->unk8C);
+    SetState(this->forceSeparateAlphaBlend);
     this->umbraScene->ResolveVisibilityAndDraw(camera);
     MaterialStateManager::Get()->forceSeparateAlphaBlend = saved;
 }
@@ -843,9 +843,9 @@ void __cdecl Graphics::ISceneInstance::Destroy(Graphics::ISceneInstance *scene)
 // FUNCTION: 0x00539FE0
 Graphics::ISceneInstance::ISceneInstance(bool deferring)
     : drawEnabled(1), drawOnce(0), fogParameters(0), skyParameters(0), cloudParameters(0), field54(0), layout(0),
-      focusObject(0), playerPosition(), speedTreeWorld(0), offscreenTarget(0), unk8C(0), objects(0), field_0xA0(0),
-      updateObjects(0), camera(0), physicsManager(0), physicsScene(0), simple(0), umbraScene(0), animManager(0),
-      lightManager(0), emitterManager(0), pendingObjects(0)
+      focusObject(0), playerPosition(), speedTreeWorld(0), offscreenTarget(0), forceSeparateAlphaBlend(0), objects(0),
+      field_0xA0(0), updateObjects(0), camera(0), physicsManager(0), physicsScene(0), simple(0), umbraScene(0),
+      animManager(0), lightManager(0), emitterManager(0), pendingObjects(0)
 {
     fogParameters.resize(2);
     skyParameters.resize(9);

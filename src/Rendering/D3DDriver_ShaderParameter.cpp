@@ -121,6 +121,14 @@ D3DDriver::ShaderParameter::~ShaderParameter()
 {
 }
 
+// FUNCTION: 0x00872760 ECBase::ECDynArray<unsigned char>::operator=
+template ECBase::ECDynArray<unsigned char> &ECBase::ECDynArray<unsigned char>::operator=(
+    const ECBase::ECDynArray<unsigned char> &);
+
+// FUNCTION: 0x00872780 ECBase::ECDynArray<D3DDriver::ShaderMember>::operator=
+template ECBase::ECDynArray<D3DDriver::ShaderMember> &ECBase::ECDynArray<D3DDriver::ShaderMember>::operator=(
+    const ECBase::ECDynArray<D3DDriver::ShaderMember> &);
+
 // FUNCTION: 0x00872D50
 D3DDriver::ShaderParameter::ShaderParameter()
     : kind(0), registerIndex(0), registerCount(0), parameterShape(0), v2c(0), members(0)
@@ -135,6 +143,6 @@ D3DDriver::ShaderParameter::ShaderParameter(const ShaderParameter &source) : v2c
     registerIndex = source.registerIndex;
     registerCount = source.registerCount;
     parameterShape = source.parameterShape;
-    static_cast<std::vector<unsigned char> &>(v2c) = source.v2c;
-    static_cast<std::vector<ShaderMember> &>(members) = source.members;
+    v2c = source.v2c;
+    members = source.members;
 }

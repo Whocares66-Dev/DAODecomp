@@ -2503,7 +2503,7 @@ bool AnimBase::SetMeshes28(void *model, int value)
             Graphics::IRenderableNode *node = base[i];
             if (all || (node->flags & 0x4000))
             {
-                node->unk28 = value;
+                node->lightSubsetId = value;
                 found = true;
             }
         }

@@ -1,6 +1,6 @@
 #pragma once
-#include <string>
 #include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
 #include "D3DDriver/ShaderMember.h"
 namespace D3DDriver
 {
@@ -13,7 +13,7 @@ class ShaderParameter
     void *PackData(unsigned data, unsigned bytes, unsigned *registers);
     unsigned PackMember(unsigned *dst, unsigned **source, unsigned rows, unsigned columns, unsigned elements,
                         unsigned *bytes, int memberKind);
-    std::string name;
+    ECBase::PoolCharString name;
     int kind;
     unsigned registerIndex;
     unsigned registerCount;

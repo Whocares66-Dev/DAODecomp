@@ -13,7 +13,6 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::Stri
 #include <hash_map>
 #include <intrin.h>
 #define unkCC objectParams.name2
-#define unkE8 objectParams.unk38
 #define unkF4 objectParams.word
 #define unk110 objectParams.pool
 #define atlases objectParams.meshes
@@ -88,7 +87,7 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
     __declspec(align(16)) int tv[4];
     count = 0;
     void *f1 = reader->GetTemplateView(tv)->FindFieldById(0xbf5);
-    unkE8 = reader->ReadDword(f1, &count);
+    objectParams.objectId = reader->ReadDword(f1, &count);
     count = 0;
     void *f2 = reader->GetTemplateView(tv)->FindFieldById(0xbf7);
     ((ECBase::ECString *)&objectParams)->Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(f2, &count)));

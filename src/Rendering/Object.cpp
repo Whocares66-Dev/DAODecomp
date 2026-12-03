@@ -1381,7 +1381,7 @@ void GraphicsStructures::Object::vfunction12(int value)
     {
         Graphics::IRenderableNode *node = NodeAt(renderableNodes, i);
         if (node->GetKind() == 1)
-            node->unk28 = value;
+            node->lightSubsetId = value;
     }
 }
 
@@ -3900,10 +3900,10 @@ void GraphicsStructures::Object::TakeOverFrom(Object *source, bool takePhysics, 
         Graphics::IRenderableNode *first = sourceNodes[0];
         if (first && (first->flags & 0x4000))
         {
-            int value = first->unk28;
+            int value = first->lightSubsetId;
             for (unsigned int i = 0; i < destinationCount; ++i)
             {
-                destinationNodes[i]->unk28 = value;
+                destinationNodes[i]->lightSubsetId = value;
             }
         }
     }

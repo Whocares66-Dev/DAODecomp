@@ -78,7 +78,7 @@ class IRenderableNode
     virtual IRenderable *GetOwnerRenderable();                          // 0x0053D9A0 (slot 0x84)
     virtual ~IRenderableNode();                                         // 0x0053AE30 (slot 0x88)
 
-    __forceinline IRenderableNode() : stamp(-1), items(0), umbraBlock(0), flags(0x20000), unk28(-1)
+    __forceinline IRenderableNode() : stamp(-1), items(0), umbraBlock(0), flags(0x20000), lightSubsetId(-1)
     {
     }
     void SyncUmbraProperties(unsigned int oldFlags); // 0x0053AD40
@@ -99,6 +99,6 @@ class IRenderableNode
     ECBase::ECDynArray<unsigned int> items; // +0x10
     void *umbraBlock;                       // +0x20
     unsigned int flags;                     // +0x24
-    int unk28;
+    int lightSubsetId;                      // +0x28 (-1)
 };
 } // namespace Graphics

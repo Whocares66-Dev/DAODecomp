@@ -68,6 +68,31 @@ template __declspec(noinline) bool std::vector<Graphics::MaterialTextureDeclarat
 extern template Graphics::MaterialTextureDeclaration
     ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::s_default;
 
+// Built at startup (0x00ACEEA0..0x00ACEF00; atexit destructors 0x00AD58E0..0x00AD5910).
+#pragma bss_seg(push, ".bss$mo0")
+static ECBase::ECString s_transparentMaterialTag(L"Transparent");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$mo1")
+static ECBase::ECString s_staticMaterialTag(L"Static");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$mo2")
+static ECBase::ECString s_dynamicMaterialTag(L"Dynamic");
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$mo3")
+static ECBase::ECString s_emitterMaterialTag(L"Emitter");
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00ACEEA0 `dynamic initializer for 's_transparentMaterialTag''
+// FUNCTION: 0x00AD58E0 `dynamic atexit destructor for 's_transparentMaterialTag''
+// FUNCTION: 0x00ACEEC0 `dynamic initializer for 's_staticMaterialTag''
+// FUNCTION: 0x00AD58F0 `dynamic atexit destructor for 's_staticMaterialTag''
+// FUNCTION: 0x00ACEEE0 `dynamic initializer for 's_dynamicMaterialTag''
+// FUNCTION: 0x00AD5900 `dynamic atexit destructor for 's_dynamicMaterialTag''
+// FUNCTION: 0x00ACEF00 `dynamic initializer for 's_emitterMaterialTag''
+// FUNCTION: 0x00AD5910 `dynamic atexit destructor for 's_emitterMaterialTag''
+
+ECBase::ECString Graphics::MaterialObjectInstance::s_lightmapTextureParamName(L"mml_tLightmap");
+
 ECBase::ECString DAT_00c303a4(L"mml_vLightmapOffsetAndScale");
 
 template __declspec(noinline) void Map<unsigned int, void *>::Tree::_Mybase::clear();
@@ -889,9 +914,15 @@ void Graphics::MaterialObjectInstance::RemoveTextureParameter(void *name)
         textureParameters.erase(id);
 }
 
-ECBase::ECString Graphics::MaterialObjectInstance::s_lightmapTextureParamName(L"mml_tLightmap");
-
 ECBase::ECString Graphics::MaterialObjectInstance::s_fallbackMaterialObjectName(L"Default_Miss02");
+
+// Built at startup (0x00ACEF80; atexit destructor 0x00AD5990).
+#pragma bss_seg(push, ".bss$mo4")
+static Multithreading::SynchSafePointer<Graphics::MaterialObject> s_defaultMaterialObjectHandle(0);
+#pragma bss_seg(pop)
+
+// FUNCTION: 0x00ACEF80 `dynamic initializer for 's_defaultMaterialObjectHandle''
+// FUNCTION: 0x00AD5990 `dynamic atexit destructor for 's_defaultMaterialObjectHandle''
 
 // From
 // src/Rendering/0x004F4D20_Graphics_MaterialStateOverride_MaterialStateOverride.cpp

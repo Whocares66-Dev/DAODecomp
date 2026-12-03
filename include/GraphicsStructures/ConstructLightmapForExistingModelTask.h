@@ -7,11 +7,11 @@ class ConstructLightmapForExistingModelTask : public ConstructObjectTask
   public:
     void *GetParams() const
     {
-        return *(void *const *)&unk18;
+        return *(void *const *)&constructedObject;
     }
     void SetParams(void *value)
     {
-        *(void **)&unk18 = value;
+        *(void **)&constructedObject = value;
     }
     __declspec(property(get = GetParams, put = SetParams)) void *params;
     ConstructLightmapForExistingModelTask(void *existingObject, void *event, void *params, int word, int pool);

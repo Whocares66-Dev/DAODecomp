@@ -600,10 +600,10 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateObject(void *objectPa
         s_task.Reset(&s_doneEvent, objectParams, GetMaxInt(), ECMemory::GetCurrentPoolId());
         Multithreading::ThreadManager::Get()->QueueTask((Multithreading::Task *)&s_task, 0);
         s_doneEvent.Wait(0xffffffff);
-        return (void *)s_task.unk18;
+        return (void *)s_task.constructedObject;
     }
     ObjectParams *o = static_cast<ObjectParams *>(objectParams);
-    return this->CreateObjectDirect(objectParams, &o->name2, GetMaxInt(), ECMemory::GetCurrentPoolId(), o->unk38,
+    return this->CreateObjectDirect(objectParams, &o->name2, GetMaxInt(), ECMemory::GetCurrentPoolId(), o->objectId,
                                     o->detailParam, o->groupsMask, &o->word, &o->pool, &o->meshes);
 }
 
@@ -615,7 +615,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateObjectFromArgs(void *
     ObjectParams params;
     params.name = *static_cast<const ECBase::ECString *>(name);
     params.name2 = *static_cast<const ECBase::ECString *>(name2);
-    params.unk38 = a;
+    params.objectId = a;
     params.detailParam = b;
     params.groupsMask = c;
     params.word = *static_cast<const ECBase::ECString *>(name3);

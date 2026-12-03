@@ -358,7 +358,7 @@ void CRoom::DiscardPendingObjects(void *layout)
         {
             if (*task != 0)
                 delete static_cast<Graphics::IBaseObject *>(
-                    (*static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(task))->unk18);
+                    (*static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(task))->constructedObject);
         }
     }
     DeleteObjectTasks();
@@ -399,9 +399,10 @@ void CRoom::Update(float seconds, void *layout)
         for (; task < end; ++task)
         {
             if (*task != 0)
-                SetModelHandle(index,
-                               static_cast<Graphics::IBaseObject *>(
-                                   (*static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(task))->unk18));
+                SetModelHandle(
+                    index,
+                    static_cast<Graphics::IBaseObject *>(
+                        (*static_cast<GraphicsStructures::ConstructObjectTask *volatile *>(task))->constructedObject));
             else
                 SetModelHandle(index, 0);
             ++index;

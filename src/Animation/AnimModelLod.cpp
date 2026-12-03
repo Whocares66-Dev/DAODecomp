@@ -80,8 +80,8 @@ AnimModelLod::~AnimModelLod()
         {
             if (!taskFinishedEvent.Wait(0))
                 taskFinishedEvent.Wait(0xffffffff);
-            if (constructTask->unk18 != 0)
-                delete (Multithreading::Task *)constructTask->unk18;
+            if (constructTask->constructedObject != 0)
+                delete (Multithreading::Task *)constructTask->constructedObject;
         }
     }
     if (constructTask != 0)
