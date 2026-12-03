@@ -10,7 +10,7 @@ namespace Eclipse
 class GuiMovieSet
 {
   public:
-    typedef std::set<GuiMovieEntry> Set;
+    typedef std::multiset<GuiMovieEntry> Set; // the tree inserts without the uniqueness test (0x0052B300)
     typedef std::pair<Set::const_iterator, bool> Iterator;
 
     const GuiMovieEntry &Advance(Iterator &it); // 0x00528380

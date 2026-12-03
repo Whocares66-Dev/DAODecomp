@@ -4,8 +4,8 @@
 #include "Resources.h"
 #include <intrin.h>
 
-template <>
-std::pair<Eclipse::GuiMovieSet::Set::iterator, bool> Eclipse::GuiMovieSet::Set::_Mybase::insert(const GuiMovieEntry &);
+// FUNCTION: 0x0052B300 std::_Tree<std::_Tset_traits<GuiMovieEntry,std::less<GuiMovieEntry>,std::allocator<GuiMovieEntry>,1> >::insert
+template __declspec(noinline) std::pair<Eclipse::GuiMovieSet::Set::iterator, bool> Eclipse::GuiMovieSet::Set::_Mybase::insert(const GuiMovieEntry &);
 template __declspec(noinline) std::pair<Eclipse::GuiMovieSet::Set::const_iterator, bool>::pair();
 template __declspec(noinline) void std::vector<GuiMovieEntry>::_Tidy();
 // FUNCTION: 0x0052BB30 ECBase::ECDynArray<GuiMovieEntry>::ECDynArray

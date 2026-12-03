@@ -20,3 +20,10 @@ class GuiMovieEntry
     bool dirty;                                    // +0x10
     char pad11[3];
 };
+
+// The movie set orders its entries by unk4 (signed), as the tree walks in IGraphicsInternal::AddGuiMovie
+// (std::set<GuiMovieEntry>::insert 0x0052B300) compare it.
+inline bool operator<(const GuiMovieEntry &a, const GuiMovieEntry &b)
+{
+    return a.unk4 < b.unk4;
+}
