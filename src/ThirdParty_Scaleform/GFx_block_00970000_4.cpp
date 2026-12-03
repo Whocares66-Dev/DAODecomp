@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GAtomic.h"
 #include "gfx/GMemory.h"
 #include "Math/VectorUA4f.h" // verified class header (tools/adopt.py)
@@ -351,21 +352,6 @@ void __fastcall FUN_00972910(Holder *self)
     self->flag15 = true;
     self->flag16 = true;
     self->lock.Unlock();
-}
-
-// From src/ThirdParty_Scaleform/0x00972E80_FUN_00972E80.cpp
-// FUNCTION: 0x00972E80
-void Owner::FUN_00972E80(int p)
-{
-    block14 = *(Block28 *)p;
-    obj4C->FUN_00972640(p);
-    obj4C->unk9D8 = unk3C;
-    obj4C->Init(unk40);
-    obj4C->unk9E0 = unk44;
-    int v = unk48;
-    FUN_009728A0 *o = obj4C;
-    o->unk1C = v;
-    o->unk18 = v;
 }
 
 // From src/ThirdParty_Scaleform/0x00973950_FUN_00973950.cpp
