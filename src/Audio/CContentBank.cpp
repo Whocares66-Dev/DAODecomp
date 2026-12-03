@@ -41,3 +41,9 @@ bool EclipsePrivate::CContentBank::Precache(bool)
 {
     return 0;
 }
+
+// the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
+bool EclipsePrivate::CContentBank::PrecacheGroup(ECBase::ECString *,bool)
+{
+    return 0;
+}

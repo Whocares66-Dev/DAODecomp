@@ -62,3 +62,7 @@ void UnequipItemMessage::vf20(int,int)
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void UnequipItemMessage::vf28(int,int)
 {}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void UnequipItemMessage::vf24(int,int,int,int)
+{}

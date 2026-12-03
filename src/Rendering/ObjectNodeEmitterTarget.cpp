@@ -85,3 +85,9 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeEmitterTargetBluep
     }
     return node;
 }
+
+// the exe folds this trivial body with bytes b812000000c3 (0x009C89F0)
+int GraphicsStructures::ObjectNodeEmitterTarget::GetKind()
+{
+    return 18;
+}

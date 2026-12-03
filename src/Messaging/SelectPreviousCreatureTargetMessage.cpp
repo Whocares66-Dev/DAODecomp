@@ -76,3 +76,7 @@ void SelectPreviousCreatureTargetMessage::vf1C(int,int)
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void SelectPreviousCreatureTargetMessage::vf24(int,int)
 {}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void SelectPreviousCreatureTargetMessage::vf20(int,int,int,int)
+{}

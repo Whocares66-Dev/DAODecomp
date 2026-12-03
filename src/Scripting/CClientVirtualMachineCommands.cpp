@@ -502,3 +502,7 @@ void CClientVirtualMachineCommands::vf64()
 int CClientVirtualMachineCommands::SendToDebugger(void *,int)
 {}
 #pragma warning(pop)
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void CClientVirtualMachineCommands::DescribeObject(unsigned int,int *,void * *,void * *)
+{}

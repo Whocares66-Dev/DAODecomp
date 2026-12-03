@@ -1542,3 +1542,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetPulleyMotor(float,float,bool)
 // the exe folds this trivial body with Stub::NoOp_12 (0x0048D0A0)
 void GraphicsStructures::PHYToXMLBuilder::SetRevoluteProjection(int,float,float)
 {}
+
+// the exe folds this trivial body with bytes c21400cccccc (0x0041CB20)
+void GraphicsStructures::PHYToXMLBuilder::SetD6Drive(unsigned int,unsigned int,float,float,float)
+{}

@@ -314,3 +314,39 @@ bool Graphics::IRenderableNode::slot0B(void *)
 {
     return 0;
 }
+
+// the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
+bool Graphics::IRenderableNode::GetTextureDefaultName(void *,void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
+unsigned char Graphics::IRenderableNode::SetFloatParameter(void *,float)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
+bool Graphics::IRenderableNode::SetMatrixParameter(void *,void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
+bool Graphics::IRenderableNode::SetTextureParameter(void *,void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
+bool Graphics::IRenderableNode::SetVector4ArrayParameter(int,void *)
+{
+    return 0;
+}
+
+// the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
+unsigned char Graphics::IRenderableNode::SetVectorParameter(void *,void *)
+{
+    return 0;
+}

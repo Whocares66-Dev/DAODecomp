@@ -21,3 +21,9 @@ int Graphics::MaterialParamVector4ArrayRef::GetType()
 {
     return 3;
 }
+
+// the exe folds this trivial body with bytes b001c21000cc (0x00510020)
+bool Graphics::MaterialParamVector4ArrayRef::Apply(void *,void *,void *,void *)
+{
+    return 1;
+}

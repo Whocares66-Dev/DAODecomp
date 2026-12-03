@@ -68,3 +68,9 @@ void EclipsePrivate::CMusicThemeContent::Stop(int)
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void EclipsePrivate::CMusicThemeContent::Restart()
 {}
+
+// the exe folds this trivial body with bytes 32c0c20800cc (0x00A1C470)
+bool EclipsePrivate::CMusicThemeContent::SetTheme(ECBase::ECString const &,int)
+{
+    return 0;
+}
