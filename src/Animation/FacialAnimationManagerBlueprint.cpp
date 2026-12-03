@@ -81,7 +81,7 @@ FacialAnimation::FacialAnimationBlueprint *FacialAnimation::FacialAnimationManag
             return 0;
         {
             ECBase::ECString full = key + s_fxaExtension;
-            Resources res = Resources::Find(&full, DAT_00AF046C);
+            Resources res = Resources::Find(full, DAT_00AF046C);
             if (!res.resource)
             {
                 delete actor;

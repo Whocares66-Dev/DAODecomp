@@ -107,11 +107,11 @@ Handle Graphics::MaterialObjectManager::Load(const ECBase::ECString *name)
         b = a;
     }
     a = a + L".xml";
-    Resources res = Resources::Find(&a, DAT_00AF046C);
+    Resources res = Resources::Find(a, DAT_00AF046C);
     if (!res.resource)
     {
         a = b;
-        res = Resources::Find(&a, DAT_00AF046C);
+        res = Resources::Find(a, DAT_00AF046C);
     }
     ECBase::ECString name2(*name);
     Handle obj(0);

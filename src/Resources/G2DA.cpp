@@ -267,7 +267,7 @@ bool G2DA::Load()
     {
         if (res24.resource == 0)
         {
-            res24 = Resources::Find(&name, DAT_00AF046C);
+            res24 = Resources::Find(name, DAT_00AF046C);
             if (res24.resource == 0)
             {
                 return false;

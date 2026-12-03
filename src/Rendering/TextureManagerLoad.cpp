@@ -94,7 +94,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
             for (unsigned int i = 0; i < 4; ++i)
             {
                 resName = name + s_extensions[i];
-                res = Resources::FindNoWait(&resName, DAT_00AF0468);
+                res = Resources::FindNoWait(resName, DAT_00AF0468);
                 if (res.resource != 0)
                 {
                     break;
@@ -103,7 +103,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::TextureManager::
         }
         else
         {
-            res = Resources::FindNoWait(&resName, DAT_00AF0468);
+            res = Resources::FindNoWait(resName, DAT_00AF0468);
         }
 
         if (res.resource != 0)

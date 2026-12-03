@@ -171,13 +171,12 @@ bool AddInsManager::SetModuleTalkTable(const ECBase::ECString *name, int priorit
     }
     else
     {
-        bool ok = ECResMan::Manager()->ReleaseSource(&(ECBase::ECString(L"ADDINS:") + name->ToLowerAscii() + L"\\" +
-                                                       "module" + L"\\" + "data" + L"\\" + "talktables" + L"\\")) == 1;
+        bool ok = ECResMan::Manager()->ReleaseSource(ECBase::ECString(L"ADDINS:") + name->ToLowerAscii() + L"\\" +
+                                                     "module" + L"\\" + "data" + L"\\" + "talktables" + L"\\") == 1;
         if (!ok)
         {
-            ok =
-                ECResMan::Manager()->ReleaseSource(&(ECBase::ECString(L"BUILD_ADDINS:") + name->ToLowerAscii() + L"\\" +
-                                                     "module" + L"\\" + "data" + L"\\" + "talktables" + L"\\")) == 1;
+            ok = ECResMan::Manager()->ReleaseSource(ECBase::ECString(L"BUILD_ADDINS:") + name->ToLowerAscii() + L"\\" +
+                                                    "module" + L"\\" + "data" + L"\\" + "talktables" + L"\\") == 1;
         }
         if (ok)
         {

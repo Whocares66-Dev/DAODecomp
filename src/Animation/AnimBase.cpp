@@ -1951,7 +1951,7 @@ bool AnimBase::CacheClipGad(Map<int, AnimClip *> *cache, const ECBase::ECString 
         AnimClip *entry = cache->FindValue(static_cast<int>(id));
         if (entry == 0)
         {
-            Resources res = Resources::Find((void *)&(clip + L".gad"), DAT_00AF046C);
+            Resources res = Resources::Find(clip + L".gad", DAT_00AF046C);
             if (res.resource != 0)
             {
                 entry = new AnimClip(res, id);

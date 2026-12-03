@@ -20,6 +20,7 @@ inline size_t hash_value(const ECString &value)
 } // namespace ECBase
 
 #undef Yield
+#undef FindResource
 namespace Multithreading
 {
 unsigned int GetCurrentThreadId();
@@ -88,8 +89,9 @@ bool ECResMan::ResMan::ListNames(void *names, ECBase::ECString *name, void *type
                 {
                     if (!hasFilter || (int)source->name.find(*filter, 0) < 0)
                     {
-                        result = source->ListNames(static_cast<NameList *>(names), static_cast<ECBase::ECString *>(type),
-                                                   (unsigned char)(size_t)loaded, matchName.argument);
+                        result =
+                            source->ListNames(static_cast<NameList *>(names), static_cast<ECBase::ECString *>(type),
+                                              (unsigned char)(size_t)loaded, matchName.argument);
                     }
                     if (matchName.match == true)
                         break;
@@ -189,13 +191,13 @@ ECResMan::ResourceSource *ECResMan::ResMan::MakeSource(ECBase::ECString *path, u
 }
 
 // FUNCTION: 0x004C5C80
-Resource *ECResMan::ResMan::FindResource(ECBase::ECString *name, int type, void *arg3, bool wait)
+Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type, void *arg3, bool wait)
 {
     void *loadArg = arg3;
     ECBase::ECList<ResourceSource *>::Cursor cursor;
     Resource *resource = 0;
     ECBase::ECString lowered;
-    name->ToLowerAscii(lowered);
+    name.ToLowerAscii(lowered);
     if (Lock(0))
     {
         typedef Core::ListQueue<ResourceSource *> SourceList;
@@ -253,13 +255,13 @@ Resource *ECResMan::ResMan::ReturnZero_16(void *name, void *list, int flag, int 
 
 // From src/Resources/0x004C5E40_ECResMan_ResMan_HasResource.cpp
 // FUNCTION: 0x004C5E40
-bool ECResMan::ResMan::HasResource(void *name)
+bool ECResMan::ResMan::HasResource(const ECBase::ECString &name)
 {
     bool found = false;
     ECBase::ECList<ResourceSource *>::Cursor it;
     {
         ECBase::ECString lower;
-        ((ECBase::ECString *)name)->ToLowerAscii(lower);
+        name.ToLowerAscii(lower);
         if (Lock(0) == true)
         {
             StringMap<Core::ListQueue<ResourceSource *> *, ECBase::ECString>::Cursor f =
@@ -783,7 +785,7 @@ bool ECResMan::ResMan::AddSource(ECBase::ECString *name, unsigned key, void *p3,
 
 // From src/Resources/0x004C80F0_ECResMan_ResMan_ReleaseSource.cpp
 // FUNCTION: 0x004C80F0
-bool ECResMan::ResMan::ReleaseSource(void *param_1)
+bool ECResMan::ResMan::ReleaseSource(const ECBase::ECString &name)
 {
     bool released = false;
     ECBase::ECList<ResourceSource *>::Cursor it;
@@ -794,7 +796,7 @@ bool ECResMan::ResMan::ReleaseSource(void *param_1)
         {
             while (true)
             {
-                bool eq = source->name.operator==(*(const ECBase::ECString *)param_1);
+                bool eq = source->name.operator==(name);
                 if (eq && !source->closed)
                 {
                     ReleaseSourceRef(source);
@@ -857,11 +859,11 @@ bool ECResMan::ResMan::FinishRimLoad(void *source, int a, int b)
 
 // From src/Resources/0x004C8330_ECResMan_ResMan_ReleaseRim.cpp
 // FUNCTION: 0x004C8330
-bool ECResMan::ResMan::ReleaseRim(void *name)
+bool ECResMan::ResMan::ReleaseRim(const ECBase::ECString &name)
 {
     bool flag = false;
     ECBase::ECString lower;
-    ((ECBase::ECString *)name)->ToLowerAscii(lower);
+    name.ToLowerAscii(lower);
     ECBase::ECString result;
     if (rimMutex.Lock(-1) == 1)
     {
@@ -869,23 +871,23 @@ bool ECResMan::ResMan::ReleaseRim(void *name)
         if (p.second == 1)
         {
             ECBase::ECString *lhs = &p.first->second.source->name;
-            result = *lhs + *(ECBase::ECString *)name;
+            result = *lhs + name;
         }
-        else if (!IsGpuRimName((ECBase::ECString *)name))
+        else if (!IsGpuRimName(&name))
         {
-            ECBase::ECString gpu(*(ECBase::ECString *)name);
+            ECBase::ECString gpu(name);
             GpuRimName(&gpu);
             if (gpu.size() != 0)
             {
                 rimMutex.Unlock();
-                return ReleaseRim(&gpu);
+                return ReleaseRim(gpu);
             }
         }
         rimMutex.Unlock();
     }
     if (result.size() != 0)
     {
-        flag = ReleaseSource((void *)&result);
+        flag = ReleaseSource(result);
     }
     return flag;
 }

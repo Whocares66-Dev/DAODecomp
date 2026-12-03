@@ -116,7 +116,7 @@ void GUI::GUICredits::OnShow()
     {
         text = *g_ClientOptions->attr118.GetValueAddress();
     }
-    Resources res = Resources::Find(&credits, DAT_00AF046C);
+    Resources res = Resources::Find(credits, DAT_00AF046C);
     if (res.resource != 0)
     {
         unsigned short *data;

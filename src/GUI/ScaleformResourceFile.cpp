@@ -163,14 +163,14 @@ SInt ScaleformResourceFile::GetErrorCode()
 ScaleformResourceFile::ScaleformResourceFile(const char *path) : name(path), begin(0), cursor(0)
 {
     ECBase::ECString fileName(path);
-    res = Resources::Find(&fileName, DAT_00AF046C);
+    res = Resources::Find(fileName, DAT_00AF046C);
     (void)(res.resource && fileName.Right(4) == L".swf");
     if (!res.resource)
     {
         if (fileName.Right(4) == L".swf")
         {
             ECBase::ECString *result;
-            res = Resources::Find((ExtensionResult(result, this, fileName, L".gfx"), result), DAT_00AF046C);
+            res = Resources::Find(*(ExtensionResult(result, this, fileName, L".gfx"), result), DAT_00AF046C);
         }
     }
     if (res.resource)

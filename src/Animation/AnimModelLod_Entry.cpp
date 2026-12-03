@@ -13,8 +13,8 @@ extern const unsigned int DAT_00AF0468;
 
 template __declspec(noinline) bool std::vector<Resources>::empty() const;
 
-template __declspec(noinline)
-void std::vector<Multithreading::SynchSafePointer<int> >::push_back(const Multithreading::SynchSafePointer<int> &value);
+template __declspec(noinline) void std::vector<Multithreading::SynchSafePointer<int> >::push_back(
+    const Multithreading::SynchSafePointer<int> &value);
 
 // From src/Animation/0x00A6CB00_AnimModelLod_Entry_PollResources.cpp
 // FUNCTION: 0x00A6CB00
@@ -86,7 +86,7 @@ void AnimModelLod::Entry::RequestResources()
                     }
                 }
                 Resources res;
-                res = Resources::FindNoWait(&s_fileName, DAT_00AF0468);
+                res = Resources::FindNoWait(s_fileName, DAT_00AF0468);
                 if (res.resource != 0)
                 {
                     res.State();

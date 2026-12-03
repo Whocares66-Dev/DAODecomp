@@ -69,12 +69,12 @@ bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, int speakerId, int li
         entry->line = line;
         LocString loc = entry->conversation->GetLineLocString(line);
         ECBase::ECString faceName = ECBase::ECString(static_cast<unsigned long>(loc.stringId), 0) + L"_m.fxe";
-        entry->faceResource = Resources::FindNoWait(&faceName, DAT_00AF0468);
+        entry->faceResource = Resources::FindNoWait(faceName, DAT_00AF0468);
         if (!entry->projectLoaded)
         {
             ECBase::ECString bankName =
                 ECBase::ECString(static_cast<const wchar_t *>(entry->conversation->GetVOBank())) + L".fev";
-            entry->bankResource = Resources::FindNoWait(&bankName, DAT_00AF0468);
+            entry->bankResource = Resources::FindNoWait(bankName, DAT_00AF0468);
         }
         entry->armed = true;
     }

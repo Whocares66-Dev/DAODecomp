@@ -72,7 +72,7 @@ typedef char StdOffset0_unk48[offsetof(StdLayoutClass0, unk48) == 0x48 ? 1 : -1]
 char __cdecl EC::Cutscene::ReadAreaTagAndLodPosition(void *resourceName, ECBase::ECString *outAreaTag,
                                                      Math::Vector4f *outLodPosition)
 {
-    Resources res = Resources::Find(resourceName, DAT_00AF046C);
+    Resources res = Resources::Find(*(ECBase::ECString *)resourceName, DAT_00AF046C);
     if (res.resource != 0)
     {
         unsigned int size = res.Size();

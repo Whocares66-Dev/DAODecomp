@@ -314,32 +314,27 @@ void WorldDatabase::IdPool::Save(Gff4::BlockRef *writer, unsigned int group)
 
 // From src/Resources/0x004D5A50_Resources_FindNoWait.cpp
 // FUNCTION: 0x004D5A50
-void *Resources::FindNoWait(void *out, void *name, unsigned int mode)
+Resources Resources::FindNoWait(const ECBase::ECString &name, unsigned int mode)
 {
-    volatile int guard = 0;
-    void *value = 0;
-    if (((ResName *)name)->unk14 != 0)
+    Resource *value = 0;
+    if (name.size() != 0)
     {
-        value = ECResMan::Manager()->FindResource(name, (void *)mode, 0, false);
+        value = ECResMan::Manager()->FindResource(name, mode, 0, false);
     }
-    static_cast<Resources *>(out)->Resources::Resources(static_cast<Resource *>(value));
-    return out;
+    return Resources(value);
 }
 
 // From src/Resources/0x004D5A90_Resources_FindFast.cpp
 // FUNCTION: 0x004D5A90
-void *Resources::FindFast(void *out, void *name)
+Resources Resources::FindFast(const ECBase::ECString &name)
 {
-    volatile int slot = 0;
-    void *result = 0;
-    if (((ECBase::ECString *)name)->size() != 0)
+    Resource *result = 0;
+    if (name.size() != 0)
     {
         int type = DAT_00AF0464;
-        ECResMan::ResMan *mgr = ECResMan::Manager(name, type, 0, 1);
-        result = mgr->FindResource();
+        result = ECResMan::Manager()->FindResource(name, type, 0, true);
     }
-    static_cast<Resources *>(out)->Resources::Resources(static_cast<Resource *>(result));
-    return out;
+    return Resources(result);
 }
 
 // From src/World/0x004D5AD0_WorldDatabase_WriteToSave.cpp
@@ -373,7 +368,7 @@ void WorldDatabase::WriteToSave(Gff4::BlockRef *saveRef)
 
 // From src/Resources/0x004D5BA0_Resources_Find.cpp
 // FUNCTION: 0x004D5BA0
-Resources Resources::Find(void *name, unsigned int mode)
+Resources Resources::Find(const ECBase::ECString &name, unsigned int mode)
 {
     bool graphics = Multithreading::GetCurrentThreadId() == g_graphicsThreadId;
     if (graphics && g_clientExoApp)

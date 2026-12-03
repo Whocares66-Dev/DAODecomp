@@ -23,7 +23,7 @@ TlkFile::TlkFile(ECBase::ECString name) : data(0), size(0)
 TlkFile *TlkFile::Create(ECBase::ECString path)
 {
     TlkFile *result = 0;
-    Resource *res = ECResMan::Manager()->FindResource(&(path + ".tlk"), DAT_00AF0464, (void *)0, false);
+    Resource *res = ECResMan::Manager()->FindResource((path + ".tlk"), DAT_00AF0464, (void *)0, false);
     if (res != 0 && res->UpdateLoadState() == 2)
     {
         result = new TlkFile(path);

@@ -741,7 +741,7 @@ void MapObject::LoadFromResource(Resources *resource)
     table->GetStringByRowId(type.Get(), 0xa90d54b7, &base);
     ECBase::ECString language(*g_ClientOptions->attr118.GetValueAddress());
     resourceName.Set(base + "_" + language + ".dds");
-    if (!ECResMan::Manager()->HasResource(resourceName.GetValueAddress()))
+    if (!ECResMan::Manager()->HasResource(*(resourceName.GetValueAddress())))
         resourceName.Set(base + "_en-us.dds");
 
     Gff4::ListReader pins = ReadListField(root, FindField(root, 0x5dc2));

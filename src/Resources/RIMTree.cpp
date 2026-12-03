@@ -116,7 +116,7 @@ bool RIMTree::UpdateUnload()
                 if (state == 2 || state == 1)
                 {
                     manager->SendRimUnloaded((*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[i]);
-                    ECResMan::Manager()->ReleaseRim(&name);
+                    ECResMan::Manager()->ReleaseRim(name);
                     result = false;
                 }
                 else if (state == 3)
@@ -124,14 +124,14 @@ bool RIMTree::UpdateUnload()
                 else if (state == 0)
                 {
                     ECBase::ECString path = GetRimPath(*static_cast<ECBase::ECString *>(names->At(i)));
-                    ECResMan::Manager()->ReleaseSource(&path);
+                    ECResMan::Manager()->ReleaseSource(path);
                 }
             }
             else
             {
                 ECBase::ECString path =
                     GetRimPath((*static_cast<const ECBase::ECDynArray<ECBase::ECString> *>(names))[i]);
-                ECResMan::Manager()->ReleaseSource(&path);
+                ECResMan::Manager()->ReleaseSource(path);
             }
         } while (++i < count);
     }

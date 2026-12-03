@@ -151,7 +151,7 @@ Graphics::MaterialHandle Graphics::MaterialManager::LoadMaterial(ECBase::ECStrin
     }
 
     MaterialHandle result(0);
-    Resources res = Resources::Find(&path, DAT_00AF046C);
+    Resources res = Resources::Find(path, DAT_00AF046C);
     if (res.resource)
     {
         XMLParser2::IXMLParser *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());

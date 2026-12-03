@@ -11704,7 +11704,7 @@ void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
                         ECBase::ECString fxe = ECBase::ECString(static_cast<long>(entryId), 0) + L"_m.fxe";
                         if (static_cast<unsigned char>(soundSetData.map.count(fxe)) == 0)
                         {
-                            Resources res = Resources::FindNoWait(&fxe, DAT_00AF0468);
+                            Resources res = Resources::FindNoWait(fxe, DAT_00AF0468);
                             if (res.State() != 3)
                             {
                                 soundSetData.InsertName(fxe, &res);

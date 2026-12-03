@@ -148,9 +148,9 @@ void ModuleResourceManager::SwitchTextureQuality(int oldQuality, int newQuality)
     for (unsigned int i = 0; i < packageNames.size(); i++)
     {
         const ECBase::ECString *pkg = packageNames.GetOrDefault(i);
-        ECResMan::Manager()->ReleaseSource(&(g_clientExoApp->BuildPackageFolder(*pkg, g_emptyString) + texturesFolder));
-        ECResMan::Manager()->ReleaseSource(
-            &(g_clientExoApp->BuildPackageFolder(*pkg, g_emptyString) + patchTexturesFolder));
+        ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildPackageFolder(*pkg, g_emptyString) + texturesFolder);
+        ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildPackageFolder(*pkg, g_emptyString) +
+                                           patchTexturesFolder);
     }
 
     ECBase::ECString newTexturesFolder;
@@ -229,17 +229,16 @@ void ModuleResourceManager::UnloadModuleResources()
             ReplaceAllStr(tlkName, L" ", L"");
             g_tlkTable->UnloadFile(tlkName);
         }
-        ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildPackageFolder(*pkg, L"CAMP_PATCH"));
-        ECResMan::Manager()->ReleaseSource(
-            &(g_clientExoApp->BuildPackageFolder(*pkg, g_emptyString) + patchTexturesFolder));
-        ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildPackageFolder(*pkg, L"CAMP_OVERRIDE"));
-        ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildPackageFolder(*pkg, L"CAMP_AUDIO_SOUND"));
-        ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildPackageFolder(*pkg, L"CAMP_AUDIO_VO"));
-        ECResMan::Manager()->ReleaseSource(&(g_clientExoApp->BuildPackageFolder(*pkg, g_emptyString) + texturesFolder));
-        ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildPackageFolder(*pkg, L"CAMP_ENV"));
-        ECResMan::Manager()->ReleaseSource(
-            &(g_clientExoApp->BuildPackageFolder(*pkg, L"CAMP_LOCALE") + locale + L"\\"));
-        ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildPackageFolder(*pkg, L"CAMP_DATA"));
+        ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildPackageFolder(*pkg, L"CAMP_PATCH"));
+        ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildPackageFolder(*pkg, g_emptyString) +
+                                           patchTexturesFolder);
+        ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildPackageFolder(*pkg, L"CAMP_OVERRIDE"));
+        ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildPackageFolder(*pkg, L"CAMP_AUDIO_SOUND"));
+        ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildPackageFolder(*pkg, L"CAMP_AUDIO_VO"));
+        ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildPackageFolder(*pkg, g_emptyString) + texturesFolder);
+        ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildPackageFolder(*pkg, L"CAMP_ENV"));
+        ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildPackageFolder(*pkg, L"CAMP_LOCALE") + locale + L"\\");
+        ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildPackageFolder(*pkg, L"CAMP_DATA"));
     }
 
     packageNames.Clear(false);
@@ -253,21 +252,21 @@ void ModuleResourceManager::UnloadModuleResources()
     }
     SoundManager::Get()->SyncProjects();
 
-    ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildModuleFolder(g_emptyString, 1));
-    ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildModuleFolder(L"CAMP_OVERRIDE", 1));
-    ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildModuleFolder(L"CAMP_PATCH", 1));
-    ECResMan::Manager()->ReleaseSource(&(g_clientExoApp->BuildModuleFolder(L"CAMP_LOCALE", 1) + locale + L"\\"));
-    ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildModuleFolder(L"CAMP_DATA", 1));
-    ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildModuleFolder(L"CAMP_TOOLSET", 1));
+    ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildModuleFolder(g_emptyString, 1));
+    ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildModuleFolder(L"CAMP_OVERRIDE", 1));
+    ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildModuleFolder(L"CAMP_PATCH", 1));
+    ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildModuleFolder(L"CAMP_LOCALE", 1) + locale + L"\\");
+    ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildModuleFolder(L"CAMP_DATA", 1));
+    ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildModuleFolder(L"CAMP_TOOLSET", 1));
 
-    ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildModuleFolder(g_emptyString, 0));
-    ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildModuleFolder(L"CAMP_OVERRIDE", 0));
-    ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildModuleFolder(L"CAMP_PATCH", 0));
-    ECResMan::Manager()->ReleaseSource(&(g_clientExoApp->BuildModuleFolder(L"CAMP_LOCALE", 0) + locale + L"\\"));
-    ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildModuleFolder(L"CAMP_DATA", 0));
-    ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildModuleFolder(L"CAMP_TOOLSET", 0));
-    ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildModuleFolder(L"CAMP_AUDIO_VO", 0));
-    ECResMan::Manager()->ReleaseSource(&g_clientExoApp->BuildModuleFolder(L"CAMP_AUDIO_SOUND", 0));
+    ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildModuleFolder(g_emptyString, 0));
+    ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildModuleFolder(L"CAMP_OVERRIDE", 0));
+    ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildModuleFolder(L"CAMP_PATCH", 0));
+    ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildModuleFolder(L"CAMP_LOCALE", 0) + locale + L"\\");
+    ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildModuleFolder(L"CAMP_DATA", 0));
+    ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildModuleFolder(L"CAMP_TOOLSET", 0));
+    ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildModuleFolder(L"CAMP_AUDIO_VO", 0));
+    ECResMan::Manager()->ReleaseSource(g_clientExoApp->BuildModuleFolder(L"CAMP_AUDIO_SOUND", 0));
 
     if (g_rules != 0)
     {
@@ -337,7 +336,7 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
         ECBase::ECString path(moduleName);
         path.RemoveInvalidCharacters(true, false, false);
         path.append(L".cif");
-        Resources res = Resources::FindNoWait(&path, DAT_00AF046C);
+        Resources res = Resources::FindNoWait(path, DAT_00AF046C);
         if (g_rules != 0)
         {
             GdaStore *store = g_rules->gdaStore;

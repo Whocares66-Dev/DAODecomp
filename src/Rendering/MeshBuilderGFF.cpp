@@ -44,7 +44,7 @@ GraphicsStructures::MeshBuilderGFF::MeshBuilderGFF(void *owner)
 // FUNCTION: 0x0057F2A0
 bool GraphicsStructures::MeshBuilderGFF::Load(const void *resourceName)
 {
-    Resources res = Resources::Find(const_cast<void *>(resourceName), DAT_00AF046C);
+    Resources res = Resources::Find(*(const ECBase::ECString *)resourceName, DAT_00AF046C);
     bool result = false;
     if (res.resource)
     {

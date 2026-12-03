@@ -356,7 +356,7 @@ bool Renderer::SubmissionQueueProgram::LoadXml(const ECBase::ECString &name)
 {
     bool ok = false;
     ECBase::ECString path = name + L".sub.xml";
-    Resources res = Resources::Find(&path, DAT_00AF046C);
+    Resources res = Resources::Find(path, DAT_00AF046C);
     if (res.resource != 0)
     {
         XMLParserBase *parser = XMLParser2::CreateXMLParser(res.Data(), res.Size());

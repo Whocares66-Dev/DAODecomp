@@ -432,10 +432,10 @@ void OfferManager::ResolveAddInImage(unsigned int index)
     int count = (int)addIns0.InlineSize();
     if ((int)index >= count)
         return;
-    notFound = !ECResMan::Manager()->HasResource(&(static_cast<AddInItem *>(addIns0.At(index))->w118 + L".dds"));
+    notFound = !ECResMan::Manager()->HasResource(static_cast<AddInItem *>(addIns0.At(index))->w118 + L".dds");
     if (!notFound)
         return;
-    notFound = !ECResMan::Manager()->HasResource(&(static_cast<AddInItem *>(addIns0.At(index))->w118 + L".png"));
+    notFound = !ECResMan::Manager()->HasResource(static_cast<AddInItem *>(addIns0.At(index))->w118 + L".png");
     if (!notFound)
         return;
     static_cast<AddInItem *>(addIns0.At(index))->w118.Assign(L"DefaultAddIn");

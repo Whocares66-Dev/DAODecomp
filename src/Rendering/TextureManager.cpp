@@ -270,8 +270,7 @@ void TexManager::TextureManager::FUN_00845A50()
         }
         else if (value == missing)
         {
-            ECBase::ECString &name =
-                current.valid ? const_cast<ECBase::ECString &>(current.it->first) : textures.name;
+            ECBase::ECString &name = current.valid ? const_cast<ECBase::ECString &>(current.it->first) : textures.name;
             if (!name.EqualsNoCase(g_defaultMissingTextureName))
             {
                 if (current.valid)
@@ -471,7 +470,7 @@ void TexManager::TextureManager::ReloadTextures(bool all)
             {
                 resourceName.append(L".dds");
             }
-            Resources resource = Resources::Find(&resourceName, DAT_00AF046C);
+            Resources resource = Resources::Find(resourceName, DAT_00AF046C);
             if (resource.resource)
             {
                 LoadTextureResource(name, &resource, &texture, 1);

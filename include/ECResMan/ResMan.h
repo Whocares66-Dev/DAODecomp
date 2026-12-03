@@ -8,6 +8,7 @@
 #include "Map.h"
 #include "StringMap.h"
 #include "ECResMan/RimMap.h"
+#undef FindResource // windows.h: the member keeps its name
 
 class Resource;
 namespace ECBase
@@ -44,13 +45,10 @@ class ResMan
     void LoadRimTextures();                                                                            // 0x004C5AB0
     Source *MakeSource(ResMan *owner, int key, int c, int d, int e);                                   // 0x004C5BA0
     ResourceSource *MakeSource(ECBase::ECString *path, unsigned int kind, int priority, int d, int e); // 0x004C5BA0
-    Resource *FindResource(ECBase::ECString *name, int type, void *arg3,
-                           bool wait);                               // 0x004C5C80
-    void *FindResource(void *name, void *type, int arg3, bool wait); // 0x004C5C80
-    void *FindResource();
+    Resource *FindResource(const ECBase::ECString &name, int type, void *arg3,
+                           bool wait); // 0x004C5C80
     Resource *ReturnZero_16(void *name, void *list, int flag,
                             int zero);                                                                    // 0x006D27D0
-    bool HasResource(void *name);                                                                         // 0x004C5E40
     bool HasResource(const ECBase::ECString &name);                                                       // 0x004C5E40
     int GetRimLoadState(void *name);                                                                      // 0x004C5FA0
     bool LoadRim(ECBase::ECString *name, bool async, void *a, void *b, int offsetOverride, int c, int d); // 0x004C8550
@@ -66,12 +64,9 @@ class ResMan
     bool AddSource(ECBase::ECString *name, unsigned key, void *p3, void *p4, ResourceSource **volatile out, void *p6,
                    void *p7);                                                                // 0x004C7EA0
     char AddSource(const ECBase::ECString *name, bool a, int b, int c, int d, int e, int f); // 0x004C7EA0
-    bool ReleaseSource(void *source);                                                        // 0x004C80F0
     bool ReleaseSource(const ECBase::ECString &source);                                      // 0x004C80F0
-    char ReleaseSource(const ECBase::ECString *source);                                      // 0x004C80F0
     bool FinishRimLoad(void *source, int a, int b);                                          // 0x004C8190
-    bool ReleaseRim(void *name);                                                             // 0x004C8330
-    void ReleaseRim(const ECBase::ECString &name);                                           // 0x004C8330
+    bool ReleaseRim(const ECBase::ECString &name);                                           // 0x004C8330
     bool RegisterRim(ResourceSource *source, const ECBase::ECString *name, int priority,
                      unsigned int flag); // 0x004C7B00
     ECBase::ECDynArray<ECBase::ECString> *RescanDirectorySources(
@@ -102,7 +97,6 @@ class ResMan
 };
 
 ResMan *Manager(); // 0x004C7990: creates the singleton on first use
-ResMan *__stdcall Manager(void *, int, int, int);
 } // namespace ECResMan
 typedef char ResMan_size[sizeof(ECResMan::ResMan) == 0x13C ? 1 : -1];
 typedef char ResMan_off[(offsetof(ECResMan::ResMan, rimMutex) == 0xE8 && offsetof(ECResMan::ResMan, mutex) == 0x10C &&

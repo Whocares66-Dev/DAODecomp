@@ -178,7 +178,7 @@ bool __cdecl AnimBase::LoadAppearanceTree(AnimBase *animBase, int row, int arg3,
         if (idx != 0xffffffff)
         {
             ECBase::ECString femTree = oldTree.Left(idx) + L"_fem.anb";
-            if (ECResMan::Manager()->HasResource(&femTree))
+            if (ECResMan::Manager()->HasResource(femTree))
             {
                 oldTree = femTree;
             }
@@ -190,7 +190,7 @@ bool __cdecl AnimBase::LoadAppearanceTree(AnimBase *animBase, int row, int arg3,
         if (idx != 0xffffffff)
         {
             ECBase::ECString femTree = newTree.Left(idx) + L"_fem.anb";
-            if (ECResMan::Manager()->HasResource(&femTree))
+            if (ECResMan::Manager()->HasResource(femTree))
             {
                 newTree = femTree;
             }
@@ -226,7 +226,7 @@ bool __cdecl AnimBase::LoadAppearanceTree(AnimBase *animBase, int row, int arg3,
 AnimBase::ClipEventsEntry::ClipEventsEntry(const ECBase::ECString &clipName, unsigned id)
     : listData(0), listImage(0), listImageSize(0), listType(0), animId(id), valid(0)
 {
-    resource = Resources::Find((void *)&(clipName + L".evt"), DAT_00AF046C);
+    resource = Resources::Find(clipName + L".evt", DAT_00AF046C);
     if (resource.resource)
     {
         unsigned size = resource.Size();

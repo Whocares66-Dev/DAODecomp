@@ -245,7 +245,7 @@ bool IAreaLayout::Load(void *name, int arg2)
     const ECBase::ECString &layout = *static_cast<const ECBase::ECString *>(name);
     layoutName = layout;
     i70 = arg2;
-    res420 = Resources::Find(&(layout + L".arl"), DAT_00AF046C);
+    res420 = Resources::Find(layout + L".arl", DAT_00AF046C);
     if (!res420.resource)
         return false;
 
@@ -382,5 +382,6 @@ bool IAreaLayout::Load(void *name, int arg2)
     return true;
 }
 
-// The fixed array's destructor (a jump to Core::PointerArray::Free); the linker folds every instantiation's copy into this one.
+// The fixed array's destructor (a jump to Core::PointerArray::Free); the linker folds every instantiation's copy into
+// this one.
 // FUNCTION: 0x005C8CA0 FixedArray<IRoomLayout *>::~FixedArray

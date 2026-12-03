@@ -74,11 +74,9 @@ bool Resources::AreCoreRimFilesLoaded()
 
 // From src/Resources/0x005D4740_Resources_BuildPackagePath.cpp
 // FUNCTION: 0x005D4740
-void *__stdcall Resources::BuildPackagePath(void *out, void *name)
+ECBase::ECString __stdcall Resources::BuildPackagePath(const ECBase::ECString &name)
 {
-    volatile int state = 0;
-    FUN_004C35F0(out, L"PACKAGES:", name);
-    return out;
+    return L"PACKAGES:" + name;
 }
 
 // From src/Resources/0x005D5DD0_Resources_BuildPackageFolder.cpp

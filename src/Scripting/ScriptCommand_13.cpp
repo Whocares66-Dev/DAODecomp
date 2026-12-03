@@ -279,7 +279,7 @@ int ScriptCommand::LOADCUTSCENE(int, int)
     if (g_pVirtualMachine->StackPopInteger(&args[0]) == 0)
         return -639;
 
-    Resources res = Resources::Find(&copy, DAT_00AF046C);
+    Resources res = Resources::Find(copy, DAT_00AF046C);
     if (res.resource == 0)
         return 0;
     {

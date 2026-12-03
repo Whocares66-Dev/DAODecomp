@@ -97,7 +97,7 @@ void DirectorySource::ReleaseChildren()
             _ReadBarrier();
             child = children.RawFirst() + i;
         }
-        Manager()->ReleaseSource(static_cast<void *>(child));
+        Manager()->ReleaseSource(*(ECBase::ECString *)(static_cast<void *>(child)));
     }
     Manager()->UnregisterRimsOfSource(this);
 }

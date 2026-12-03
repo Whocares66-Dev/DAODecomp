@@ -264,7 +264,7 @@ int CVirtualMachine::LoadScript(ECBase::ECString *scriptName)
     }
     ECBase::ECString fullName;
     ECBase::ECString::Format(&fullName, L"%ls%ls", StringData(*scriptName), StringData(compiledExtension));
-    Resources res = Resources::Find(&fullName, DAT_00AF046C);
+    Resources res = Resources::Find(fullName, DAT_00AF046C);
     if (!res.resource)
     {
         --nestingLevel;
