@@ -36,7 +36,6 @@ class TitleInfoImpl : public TitleInfo
     virtual int GetPS3ContentMinimumAge() const;
     virtual void SetXb360MultiSessionsCheck(bool value); // slot 18, 0x00423E20 (sets +0x82)
     virtual bool GetXb360MultiSessionsCheck() const;     // slot 19, 0x00423E30 (returns +0x82)
-    virtual ~TitleInfoImpl();                                // slot 20, 0x0041CB90 (scalar deleting)
 
     void Dump() const; // 0x004240E0
 

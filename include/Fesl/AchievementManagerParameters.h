@@ -18,7 +18,9 @@ class AchievementManagerParameters
     virtual void SetOfflineAwardIds(OfflineAwardId *ids, unsigned count) = 0;
     virtual const OfflineAwardId *GetOfflineAwardIds() const = 0;
     virtual unsigned GetOfflineAwardIdCount() const = 0;
-    virtual ~AchievementManagerParameters(); // 0x0041CBD0 (scalar deleting)
+    virtual ~AchievementManagerParameters()
+    {
+    } // 0x0041CBD0 (scalar deleting)
 };
 
 typedef char FeslUnknown_0041CBD0_size[sizeof(AchievementManagerParameters) == 4 ? 1 : -1];

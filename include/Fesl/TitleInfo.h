@@ -28,7 +28,9 @@ class TitleInfo
     virtual int GetPS3ContentMinimumAge() const = 0;
     virtual void SetXb360MultiSessionsCheck(bool value) = 0;
     virtual bool GetXb360MultiSessionsCheck() const = 0;
-    virtual ~TitleInfo(); // 0x0041CB90 (scalar deleting)
+    virtual ~TitleInfo()
+    {
+    } // 0x0041CB90 (scalar deleting)
 };
 
 typedef char FeslUnknown_0041CB90_size[sizeof(TitleInfo) == 4 ? 1 : -1];

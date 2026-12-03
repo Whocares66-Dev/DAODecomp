@@ -28,7 +28,6 @@ class FrameworkParametersImpl : public FrameworkParameters
     virtual int GetMaxDefaultSimultaneousTxnCount() const;     // 0x0041F060 (folded)
     virtual void vf3C(int value);                              // 0x004F25A0 (folded)
     virtual int vf40() const;
-    virtual ~FrameworkParametersImpl(); // 0x00423F00 (scalar deleting)
 
     void Dump() const; // 0x0041EB20
 
