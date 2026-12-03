@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0080CFB0..0x0080CFD0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Inventory.h"
 #include "ItemLocation.h"
 #include "SmartData/Attribute.h"
@@ -23,6 +26,7 @@
 #include "Gff4/FieldIds.h"
 
 typedef SmartData::Attribute<int> RecipeAttr;
+
 typedef ECBase::ECDynArray<RecipeAttr> RecipeArray;
 
 extern CRules *g_rules;
