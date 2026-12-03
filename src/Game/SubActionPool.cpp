@@ -20,11 +20,11 @@ class StatsFloaty;
 
 // From src/Game/0x0073C810_SubActionPool_Release.cpp
 // FUNCTION: 0x0073C810
-void SubActionPool::Release(unsigned int *record)
+template <> void ChunkPool<SubAction>::Release(SubAction **record)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unsigned int idx = (unsigned int)records.IndexOf(*(SubAction **)record);
+    unsigned int idx = (unsigned int)records.IndexOf(*record);
     if (idx == 0xffffffff)
     {
         return;
@@ -33,16 +33,16 @@ void SubActionPool::Release(unsigned int *record)
     {
         return;
     }
-    ((SubAction *)*record)->FreeData();
+    (*record)->FreeData();
     usedCount = usedCount - 1;
     *records.GetOrDefault(idx) = *records.GetOrDefault(usedCount);
-    *records.GetOrDefault(usedCount) = (SubAction *)*record;
+    *records.GetOrDefault(usedCount) = *record;
     *record = 0;
 }
 
 // From src/Game/0x0073CF50_SubActionPool_Grow.cpp
 // FUNCTION: 0x0073CF50
-unsigned char SubActionPool::Grow(unsigned int count)
+template <> bool ChunkPool<SubAction>::Grow(unsigned int count)
 {
     if (count <= 1)
     {
@@ -51,21 +51,21 @@ unsigned char SubActionPool::Grow(unsigned int count)
     SubAction *p = (SubAction *)::operator new(count << 5);
     if (p == 0)
     {
-        return 0;
+        return false;
     }
-    blocks.push_back((void *)p);
+    chunks.push_back((void *)p);
     unsigned int used = records.size();
     records.resize(used + count);
     for (unsigned int i = 0; i < count; i++, p = (SubAction *)((char *)p + 0x20))
     {
         *records.GetOrDefault(used + i) = p;
     }
-    return 1;
+    return true;
 }
 
 // From src/Game/0x0073D230_SubActionPool_AllocateSubAction.cpp
 // FUNCTION: 0x0073D230
-void *SubActionPool::AllocateSubAction()
+template <> SubAction *ChunkPool<SubAction>::Acquire()
 {
     SubAction *result = 0;
     Multithreading::ScopedLock lock(&mutex, false);
@@ -98,9 +98,9 @@ void *SubActionPool::AllocateSubAction()
 
 // From src/Game/0x0073D470_SubActionPool_New.cpp
 // FUNCTION: 0x0073D470
-void *SubActionPool::New()
+SubAction *SubActionPool::New()
 {
-    SubAction *sub = (SubAction *)AllocateSubAction();
+    SubAction *sub = Acquire();
     if (sub != 0)
     {
         new (sub) SubAction();
@@ -109,21 +109,21 @@ void *SubActionPool::New()
 }
 
 // FUNCTION: 0x007A73F0
-void SubActionPool::ReleaseAll()
+template <> void ChunkPool<SubAction>::ReleaseAll()
 {
     unsigned int i = 0;
     if (usedCount > 0)
     {
         do
         {
-            unsigned int *ref;
+            SubAction **ref;
             if (i < records.Count())
             {
-                ref = (unsigned int *)(records.RawFirst() + i);
+                ref = records.RawFirst() + i;
             }
             else
             {
-                ref = (unsigned int *)&ECBase::ECDynArray<SubAction *>::s_default;
+                ref = &ECBase::ECDynArray<SubAction *>::s_default;
             }
             Release(ref);
             ++i;
@@ -133,7 +133,7 @@ void SubActionPool::ReleaseAll()
 }
 // From src/Game/0x007A7840_SubActionPool_SubActionPool.cpp
 // FUNCTION: 0x007A7840
-SubActionPool::~SubActionPool()
+template <> ChunkPool<SubAction>::~ChunkPool()
 {
     ReleaseAll();
     unsigned int i = 0;
@@ -141,7 +141,7 @@ SubActionPool::~SubActionPool()
     {
         do
         {
-            ::operator delete(blocks[i]);
+            ::operator delete(chunks[i]);
             ++i;
         } while (i < ((std::vector<unsigned int> *)this)->size());
     }
@@ -149,7 +149,7 @@ SubActionPool::~SubActionPool()
 
 // From src/Game/0x007A98C0_SubActionPool_SubActionPool.cpp
 // FUNCTION: 0x007A98C0
-SubActionPool::SubActionPool(unsigned int count) : blocks(0), records(0), usedCount(0), mutex(false, 0)
+template <> ChunkPool<SubAction>::ChunkPool(unsigned int count) : chunks(0), records(0), usedCount(0), mutex(false, 0)
 {
     if (count > 0)
     {

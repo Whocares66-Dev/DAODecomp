@@ -1,4 +1,15 @@
 #include "ChunkPool.h"
+#include "CameraRigBehaviour.h"
+#include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadWriteBarrier)
+
+template <> std::vector<void *>::~vector() throw();
+template <> std::vector<unsigned int>::~vector() throw();
+template <> void std::vector<void *>::push_back(void *const &);
+template <> void std::vector<unsigned int>::resize(size_type);
+template <> void std::vector<int>::resize(size_type);
+template __declspec(noinline) void std::vector<ChunkRecord8 *>::resize(size_type);
+template <> std::vector<void *>::size_type std::vector<void *>::size() const;
 
 // The exe calls the record array's element access out of line in Acquire (the
 // other functions inline it), and its resize(n) out of line in Grow.
@@ -20,10 +31,10 @@ template <class T> __forceinline T *RecordAt(ECBase::ECDynArray<T> &records, uns
 
 // From src/Core/0x006B3FC0_ChunkPool_Grow.cpp
 // FUNCTION: 0x006B3FC0
-template <int N> bool ChunkPool<N>::Grow(unsigned int count)
+template <class T> bool ChunkPool<T>::Grow(unsigned int count)
 {
     unsigned int n = count > 1 ? count : 1;
-    char *chunk = (char *)::operator new(n * N);
+    char *chunk = (char *)::operator new(n * sizeof(T));
     if (chunk == 0)
     {
         return false;
@@ -31,18 +42,18 @@ template <int N> bool ChunkPool<N>::Grow(unsigned int count)
     chunks.push_back((void *)chunk);
     unsigned int used = records.size();
     records.resize(used + n);
-    for (unsigned int i = 0; i < n; ++i, chunk = (char *)chunk + N)
+    for (unsigned int i = 0; i < n; ++i, chunk = (char *)chunk + sizeof(T))
     {
-        records[used + i] = (typename ChunkRecord<N>::Type)chunk;
+        records[used + i] = (T *)chunk;
     }
     return true;
 }
 
-template bool ChunkPool<8>::Grow(unsigned int count);
+template bool ChunkPool<ChunkRecord8>::Grow(unsigned int count);
 
 // From src/Core/0x006C37F0_ChunkPool_Release.cpp
 // FUNCTION: 0x006C37F0
-template <int N> void ChunkPool<N>::Release(typename ChunkRecord<N>::Type *value)
+template <class T> void ChunkPool<T>::Release(T **value)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -56,11 +67,11 @@ template <int N> void ChunkPool<N>::Release(typename ChunkRecord<N>::Type *value
     *RecordAt(records, usedCount) = *value;
     *value = 0;
 }
-template void ChunkPool<160>::Release(CameraRigBehaviour **);
+template void ChunkPool<CameraRigBehaviour>::Release(CameraRigBehaviour **);
 
 // From src/Core/0x006C3910_ChunkPool_ReleaseAll.cpp
 // FUNCTION: 0x006C3910
-template <int N> void ChunkPool<N>::ReleaseAll()
+template <class T> void ChunkPool<T>::ReleaseAll()
 {
     unsigned int i = 0;
     if (usedCount > 0)
@@ -74,11 +85,11 @@ template <int N> void ChunkPool<N>::ReleaseAll()
     usedCount = 0;
 }
 
-template void ChunkPool<160>::ReleaseAll();
+template void ChunkPool<CameraRigBehaviour>::ReleaseAll();
 
 // From src/Core/0x006C3A30_ChunkPool_ChunkPool.cpp
 // FUNCTION: 0x006C3A30
-template <int N> ChunkPool<N>::~ChunkPool()
+template <class T> ChunkPool<T>::~ChunkPool()
 {
     ReleaseAll();
     unsigned int i = 0;
@@ -92,7 +103,7 @@ template <int N> ChunkPool<N>::~ChunkPool()
     }
 }
 
-template ChunkPool<160>::~ChunkPool();
+template ChunkPool<CameraRigBehaviour>::~ChunkPool();
 
 // From src/Core/0x006C3AE0_ChunkPool_Grow.cpp
 namespace
@@ -117,7 +128,7 @@ __forceinline void RecordAtOffset(ECBase::ECDynArray<CameraRigBehaviour *> &reco
 } // namespace
 
 // FUNCTION: 0x006C3AE0
-template <> bool ChunkPool<160>::Grow(unsigned int n)
+template <> bool ChunkPool<CameraRigBehaviour>::Grow(unsigned int n)
 {
     unsigned int cnt = n;
     if (cnt <= 1)
@@ -154,9 +165,9 @@ template <> bool ChunkPool<160>::Grow(unsigned int n)
 
 // From src/Core/0x006C3B90_ChunkPool_Acquire.cpp
 // FUNCTION: 0x006C3B90
-template <int N> void *ChunkPool<N>::Acquire()
+template <class T> T *ChunkPool<T>::Acquire()
 {
-    void *result = 0;
+    T *result = 0;
     Multithreading::ScopedLock lock(&mutex, false);
     if (lock.Lock(-1))
     {
@@ -165,7 +176,7 @@ template <int N> void *ChunkPool<N>::Acquire()
         if (idx < count)
         {
             usedCount = idx + 1;
-            result = (void *)*RecordAt(records, idx);
+            result = *RecordAt(records, idx);
         }
         else
         {
@@ -177,7 +188,7 @@ template <int N> void *ChunkPool<N>::Acquire()
             {
                 idx = usedCount;
                 usedCount = idx + 1;
-                result = (void *)records[idx];
+                result = records[idx];
             }
         }
         lock.Unlock();
@@ -185,11 +196,11 @@ template <int N> void *ChunkPool<N>::Acquire()
     return result;
 }
 
-template void *ChunkPool<160>::Acquire();
+template CameraRigBehaviour *ChunkPool<CameraRigBehaviour>::Acquire();
 
 // From src/Core/0x006C3DD0_ChunkPool_ChunkPool.cpp
 // FUNCTION: 0x006C3DD0
-template <int N> ChunkPool<N>::ChunkPool(unsigned int count) : chunks(0), records(0), usedCount(0), mutex(false, 0)
+template <class T> ChunkPool<T>::ChunkPool(unsigned int count) : chunks(0), records(0), usedCount(0), mutex(false, 0)
 {
     if (count > 0)
     {
@@ -197,13 +208,13 @@ template <int N> ChunkPool<N>::ChunkPool(unsigned int count) : chunks(0), record
     }
 }
 
-template ChunkPool<160>::ChunkPool(unsigned int count);
+template ChunkPool<CameraRigBehaviour>::ChunkPool(unsigned int count);
 
 // From src/Core/0x006C3E60_ChunkPool_AcquireAndInit.cpp
 // FUNCTION: 0x006C3E60
-template <int N> void *ChunkPool<N>::AcquireAndInit()
+template <> CameraRigBehaviour *ChunkPool<CameraRigBehaviour>::AcquireAndInit()
 {
-    CameraRigBehaviour *obj = (CameraRigBehaviour *)Acquire();
+    CameraRigBehaviour *obj = Acquire();
     if (obj != 0)
     {
         obj->CameraRigBehaviour::CameraRigBehaviour();
@@ -211,12 +222,10 @@ template <int N> void *ChunkPool<N>::AcquireAndInit()
     return obj;
 }
 
-template void *ChunkPool<160>::AcquireAndInit();
-
-// The 8-byte pool's (CCCreature::LockedQueue's base; ~ChunkPool<8> 0x006AF790 calls ReleaseAll): the
+// The 8-byte pool's (CCCreature::LockedQueue's base; ~ChunkPool<ChunkRecord8> 0x006AF790 calls ReleaseAll): the
 // same bodies, emitted with the creature code.
 // FUNCTION: 0x006AEC30
-template <> void ChunkPool<8>::Release(ChunkRecord8 **value)
+template <> void ChunkPool<ChunkRecord8>::Release(ChunkRecord8 **value)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
@@ -232,7 +241,7 @@ template <> void ChunkPool<8>::Release(ChunkRecord8 **value)
 }
 
 // FUNCTION: 0x006AF390
-template <> void ChunkPool<8>::ReleaseAll()
+template <> void ChunkPool<ChunkRecord8>::ReleaseAll()
 {
     unsigned int i = 0;
     if (usedCount > 0)

@@ -2,6 +2,18 @@
 #include "Multithreading/ScopedLock.h"
 #include <new>
 
+namespace std
+{
+template <> void vector<void *>::_Tidy() throw();
+} // namespace std
+template __declspec(noinline) __declspec(nothrow) void std::vector<TexManager::TextureLoadTask *>::_Tidy();
+template <> inline ECBase::ECDynArray<void *>::~ECDynArray()
+{
+}
+template <> inline ECBase::ECDynArray<TexManager::TextureLoadTask *>::~ECDynArray()
+{
+}
+
 // Out of line in the exe (0x0067D390, one folded body for every 4-byte-element
 // vector): the destructor's loop calls it for the blocks. Declared for an
 // element type nothing else here uses, so the other vectors' size() stays
@@ -18,69 +30,69 @@ template __declspec(noinline) TexManager::TextureLoadTask *const &ECBase::ECDynA
 
 // From src/Rendering/0x00849C80_TexManager_TextureLoadTaskPool_Free.cpp
 // FUNCTION: 0x00849C80
-void TexManager::TextureLoadTaskPool::Free(void **ptr)
+template <> void ChunkPool<TexManager::TextureLoadTask>::Release(TexManager::TextureLoadTask **ptr)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unsigned int idx = freeList.IndexOf(*(TextureLoadTask **)ptr);
+    unsigned int idx = records.IndexOf(*ptr);
     if (idx == 0xffffffff)
     {
         return;
     }
-    if (idx >= (unsigned int)unk20)
+    if (idx >= usedCount)
     {
         return;
     }
-    ((TextureLoadTask *)*ptr)->~TextureLoadTask();
-    unk20 = unk20 - 1;
-    freeList[idx] = freeList[unk20];
-    freeList[unk20] = *(TextureLoadTask **)ptr;
+    (*ptr)->~TextureLoadTask();
+    usedCount = usedCount - 1;
+    records[idx] = records[usedCount];
+    records[usedCount] = *ptr;
     *ptr = 0;
 }
 
 // From src/Rendering/0x00849DA0_TexManager_TextureLoadTaskPool_FreeAll.cpp
 // FUNCTION: 0x00849DA0
-void TexManager::TextureLoadTaskPool::FreeAll()
+template <> void ChunkPool<TexManager::TextureLoadTask>::ReleaseAll()
 {
-    for (unsigned int i = 0; i < (unsigned int)unk20; ++i)
+    for (unsigned int i = 0; i < usedCount; ++i)
     {
-        void **ptr = (void **)freeList.GetOrDefault(i);
-        Free(ptr);
+        TexManager::TextureLoadTask **ptr = records.GetOrDefault(i);
+        Release(ptr);
     }
-    unk20 = 0;
+    usedCount = 0;
 }
 
 // From
 // src/Rendering/0x00849DF0_TexManager_TextureLoadTaskPool_TextureLoadTaskPool.cpp
 // FUNCTION: 0x00849DF0
-TexManager::TextureLoadTaskPool::~TextureLoadTaskPool()
+template <> ChunkPool<TexManager::TextureLoadTask>::~ChunkPool()
 {
-    FreeAll();
+    ReleaseAll();
     unsigned int i = 0;
-    if (OutOfLineSize(blocks) > 0)
+    if (OutOfLineSize(chunks) > 0)
     {
         do
         {
-            ::operator delete(*blocks.GetOrDefault(i));
+            ::operator delete(*chunks.GetOrDefault(i));
             ++i;
-        } while (i < OutOfLineSize(blocks));
+        } while (i < OutOfLineSize(chunks));
     }
 }
 
 // From src/Rendering/0x0084A580_TexManager_TextureLoadTaskPool_Alloc.cpp
 // FUNCTION: 0x0084A580
-void *TexManager::TextureLoadTaskPool::Alloc()
+template <> TexManager::TextureLoadTask *ChunkPool<TexManager::TextureLoadTask>::Acquire()
 {
-    void *result = 0;
+    TexManager::TextureLoadTask *result = 0;
     Multithreading::ScopedLock lock(&mutex, false);
     if (lock.Lock(-1))
     {
-        unsigned int count = freeList.size();
-        unsigned int idx = unk20;
+        unsigned int count = records.size();
+        unsigned int idx = usedCount;
         if (idx < count)
         {
-            unk20 = idx + 1;
-            result = freeList[idx];
+            usedCount = idx + 1;
+            result = records[idx];
         }
         else
         {
@@ -88,11 +100,11 @@ void *TexManager::TextureLoadTaskPool::Alloc()
             {
                 count = 1;
             }
-            if (AddBlock(count))
+            if (Grow(count))
             {
-                idx = unk20;
-                unk20 = idx + 1;
-                const ECBase::ECDynArray<TextureLoadTask *> &tasks = freeList;
+                idx = usedCount;
+                usedCount = idx + 1;
+                const ECBase::ECDynArray<TexManager::TextureLoadTask *> &tasks = records;
                 result = tasks[idx];
             }
         }
@@ -104,11 +116,11 @@ void *TexManager::TextureLoadTaskPool::Alloc()
 // From
 // src/Rendering/0x0084A740_TexManager_TextureLoadTaskPool_TextureLoadTaskPool.cpp
 // FUNCTION: 0x0084A740
-TexManager::TextureLoadTaskPool::TextureLoadTaskPool(unsigned int initialCount) : unk20(0), mutex(false, 0)
+template <> ChunkPool<TexManager::TextureLoadTask>::ChunkPool(unsigned int initialCount) : usedCount(0), mutex(false, 0)
 {
     if (initialCount > 0)
     {
-        AddBlock(initialCount);
+        Grow(initialCount);
     }
 }
 
@@ -116,7 +128,7 @@ TexManager::TextureLoadTaskPool::TextureLoadTaskPool(unsigned int initialCount) 
 // FUNCTION: 0x0084AC60
 TexManager::TextureLoadTask *TexManager::TextureLoadTaskPool::AllocateTask()
 {
-    TextureLoadTask *t = (TextureLoadTask *)Alloc();
+    TextureLoadTask *t = Acquire();
     if (t)
     {
         new (t) TextureLoadTask();

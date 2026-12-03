@@ -1147,7 +1147,7 @@ void CameraRig::ClearBehaviours()
 unsigned int CameraRig::AddBehaviour(int kind, int key)
 {
     static const unsigned int s_behaviourChannelMasks[6] = {1, 2, 3, 2, 7, 4};
-    ChunkPool<160> *pool = &behaviourPool;
+    ChunkPool<CameraRigBehaviour> *pool = &behaviourPool;
     CameraRigBehaviour *acquired = (CameraRigBehaviour *)pool->AcquireAndInit();
     acquired->kind = kind;
 

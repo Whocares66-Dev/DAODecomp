@@ -153,12 +153,12 @@ CCObject::~CCObject()
         {
             CSCommandHandler *handler = ai->commandHandler;
             _ReadWriteBarrier();
-            CommandPool *pool = &handler->pool;
+            ChunkPool<Command> *pool = &handler->pool;
             _ReadWriteBarrier();
-            pool->ReleaseQueue(&commandQueue);
+            static_cast<CommandPool *>(pool)->ReleaseQueue(&commandQueue);
             if (previousCommand != 0)
             {
-                pool->Release((void *)&previousCommand);
+                pool->Release(&previousCommand);
             }
         }
     }

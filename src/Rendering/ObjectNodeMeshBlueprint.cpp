@@ -18,7 +18,8 @@
 #include <intrin.h>
 #include <new>
 #include <string.h>
-#include "Renderer/LightStatePool.h"
+#include "ChunkPool.h"
+#include "Renderer/LightState.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "GraphicsStructures/ByteBuffer.h"
 #include "GraphicsStructures/Morph.h"
@@ -695,8 +696,8 @@ void GraphicsStructures::ObjectNodeMeshBlueprint::ApplyMorph(void *morphHandle, 
                     continue;
                 }
                 if (*duplicates.At(baseIndex) && !(*(static_cast<unsigned>(morphIndex) >= morphDuplicates.count
-                                                        ? &FixedArray<unsigned char>::s_default
-                                                        : morphData + morphIndex)))
+                                                         ? &FixedArray<unsigned char>::s_default
+                                                         : morphData + morphIndex)))
                 {
                     --morphIndex;
                 }
@@ -911,4 +912,3 @@ GraphicsStructures::ObjectNodeMeshBlueprint *GraphicsStructures::ObjectNodeBluep
 {
     return 0;
 }
-

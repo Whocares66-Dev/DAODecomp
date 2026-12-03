@@ -10146,7 +10146,7 @@ int ScriptCommand::COMMANDSTARTCONVERSATION(int, int argc)
         return Scripting::VMError::StackOverflow;
     AIMaster *master2 = g_clientExoApp->aiMaster;
     CSCommandHandler *p2 = master2->commandHandler;
-    p2->pool.Release(reinterpret_cast<unsigned int *>(&held));
+    p2->pool.Release(&held);
     return 0;
 }
 
@@ -10919,12 +10919,14 @@ int ScriptCommand::COMMANDJUMPTOLOCATION(int, int)
     return 0;
 }
 
-inline __declspec(noinline) void CommandPool::ReleaseCommand(Command **command)
+// From src/Game/0x0066E3A0_CommandPool_ReleaseCommand.cpp
+// FUNCTION: 0x0066E3A0
+void CommandPool::ReleaseCommand(void *command)
 {
-    if (*command != 0)
+    if (*(Command **)command != 0)
     {
         CSCommandHandler *handler = g_clientExoApp->aiMaster->commandHandler;
-        handler->pool.Release(reinterpret_cast<unsigned int *>(command));
+        handler->pool.Release(static_cast<Command **>(command));
     }
 }
 

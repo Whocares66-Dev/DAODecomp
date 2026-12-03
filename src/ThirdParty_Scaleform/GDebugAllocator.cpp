@@ -2,9 +2,9 @@
 #include "GDebugAllocator.h"
 #include "gfx/GAtomic.h"
 #include "gfx/GCheckedStaticLock.h"
-struct GDebugTracker
+struct GAllocList
 {
-    void FUN_0041B280(void *, int);
+    void RemoveBlock(UByte *, int);
 };
 struct GSysAlloc
 {
@@ -17,7 +17,7 @@ struct GSysAlloc
     virtual void FreeAligned(void *);
 };
 GSysAlloc *FUN_004191C0();
-extern GDebugTracker *g_pGDebugAllocTracker;
+extern GAllocList *GFC_pAllocList;
 extern GSysAlloc *g_pGDebugSysAlloc;
 int *FUN_0041B560(int *, int, int, int, int, int);
 int *FUN_0041B5C0(int, int *, int, int, int, int, int);
@@ -43,8 +43,8 @@ void GDebugAllocator::Free(void *a, int b, const char *c, int d, const char *e)
     {
         char *blk = (char *)a - 8;
         AllocListLock.GetLock()->Lock();
-        if (g_pGDebugAllocTracker)
-            g_pGDebugAllocTracker->FUN_0041B280(blk, b);
+        if (GFC_pAllocList)
+            GFC_pAllocList->RemoveBlock((UByte *)blk, b);
         AllocListLock.GetLock()->Unlock();
         if (!g_pGDebugSysAlloc)
             g_pGDebugSysAlloc = FUN_004191C0();
@@ -59,8 +59,8 @@ void GDebugAllocator::FreeAligned(void *a, int b, const char *c, int d, const ch
     {
         char *blk = (char *)a - 8;
         AllocListLock.GetLock()->Lock();
-        if (g_pGDebugAllocTracker)
-            g_pGDebugAllocTracker->FUN_0041B280(blk, b);
+        if (GFC_pAllocList)
+            GFC_pAllocList->RemoveBlock((UByte *)blk, b);
         AllocListLock.GetLock()->Unlock();
         if (!g_pGDebugSysAlloc)
             g_pGDebugSysAlloc = FUN_004191C0();
@@ -101,8 +101,8 @@ void *GDebugAllocator::Realloc(void *ptr, UPInt size, int a, const char *b, int 
     {
         int *base = p - 2;
         AllocListLock.GetLock()->Lock();
-        if (g_pGDebugAllocTracker)
-            g_pGDebugAllocTracker->FUN_0041B280(base, a);
+        if (GFC_pAllocList)
+            GFC_pAllocList->RemoveBlock((UByte *)base, a);
         AllocListLock.GetLock()->Unlock();
         g_pGDebugSysAlloc->Free(base);
         return 0;
@@ -139,5 +139,4 @@ void FUN_00AD5B90()
 
 // FUNCTION: 0x00419180 GDebugAllocator::`scalar deleting destructor'
 
-GDebugTracker *g_pGDebugAllocTracker;
 GSysAlloc *g_pGDebugSysAlloc;

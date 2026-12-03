@@ -3440,7 +3440,7 @@ void CCObject::ForScript_ClearAllCommands(bool a, bool b)
         if (cur != 0 && cur->isStatic == 0)
         {
             commandQueue.ListRemoveValue(&item);
-            h->pool.Release(reinterpret_cast<unsigned int *>(&item));
+            h->pool.Release(&item);
         }
         item = next;
     }
@@ -3464,7 +3464,7 @@ void CCObject::ForScript_RemoveCommand(short commandId)
         {
             int outIt[3];
             commandQueue.erase(outIt, &it);
-            g_clientExoApp->aiMaster->commandHandler->pool.Release(reinterpret_cast<unsigned int *>(&cmd));
+            g_clientExoApp->aiMaster->commandHandler->pool.Release(&cmd);
             return;
         }
     }
@@ -3485,7 +3485,7 @@ void CCObject::ForScript_RemoveCommandByIndex(unsigned short param_1)
             {
                 int outIt[3];
                 commandQueue.erase(outIt, &it);
-                g_clientExoApp->aiMaster->commandHandler->pool.Release(reinterpret_cast<unsigned int *>(&item));
+                g_clientExoApp->aiMaster->commandHandler->pool.Release(&item);
                 return;
             }
             item = *commandQueue.GetNext_0xC(&it);
@@ -3500,7 +3500,7 @@ void CCObject::SetPreviousCommand(void *command)
 {
     if (previousCommand != 0)
     {
-        g_clientExoApp->aiMaster->commandHandler->pool.Release((unsigned int *)&previousCommand);
+        g_clientExoApp->aiMaster->commandHandler->pool.Release(&previousCommand);
         previousCommand = (Command *)command;
         return;
     }
@@ -3563,7 +3563,7 @@ int CCObject::RunCurrentCommand(int a, int b, unsigned int dt)
                 }
                 currentActionQueue->RemoveSubAction(sa);
                 SubAction *tmp = sa;
-                handler->pool.Release((unsigned int *)&tmp);
+                handler->pool.Release(&tmp);
                 if (ret != 1)
                     return ret;
                 list = (Stub *)&currentActionQueue->subActions;
@@ -3671,7 +3671,7 @@ void CCObject::StepCommands(int p1, int p2)
 void CCObject::AddSubAction(int a, int b, int front, unsigned char c, int d)
 {
     CSSubActionHandler *h = g_clientExoApp->aiMaster->subActionHandler;
-    SubAction *subAction = (SubAction *)h->pool.New();
+    SubAction *subAction = static_cast<SubActionPool *>(&h->pool)->New();
     subAction->type = a;
     subAction->data = (CDataArrays *)b;
     subAction->uninterruptible = c;

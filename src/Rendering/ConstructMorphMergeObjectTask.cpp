@@ -38,7 +38,9 @@ template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Math/Point4f.h"
-#include "Renderer/LightStatePool.h"
+#include "ChunkPool.h"
+#include "Renderer/LightState.h"
+#include <new>
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/ThreadManager.h"
 #include "Multithreading/SynchSafeDeleteQueue.h"
@@ -172,13 +174,13 @@ template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>
 
 namespace
 {
-typedef Renderer::LightStatePool StdLayoutClass0;
+typedef ChunkPool<Renderer::LightState> StdLayoutClass0;
 
-typedef char StdOffset0_items[offsetof(StdLayoutClass0, items) == 0x0 ? 1 : -1];
+typedef char StdOffset0_items[offsetof(StdLayoutClass0, chunks) == 0x0 ? 1 : -1];
 
-typedef char StdOffset0_freeList[offsetof(StdLayoutClass0, freeList) == 0x10 ? 1 : -1];
+typedef char StdOffset0_freeList[offsetof(StdLayoutClass0, records) == 0x10 ? 1 : -1];
 
-typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, unk20) == 0x20 ? 1 : -1];
+typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, usedCount) == 0x20 ? 1 : -1];
 
 typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x24 ? 1 : -1];
 
@@ -834,7 +836,7 @@ void GraphicsStructures::GraphicsStructuresManager::CloseMeshXml(void *stream)
 
 // From src/Rendering/0x005793F0_Renderer_LightStatePool_LightStatePool.cpp
 // FUNCTION: 0x005793F0
-Renderer::LightStatePool::LightStatePool(unsigned int count) : unk20(0), mutex(false, 0)
+template <> ChunkPool<Renderer::LightState>::ChunkPool(unsigned int count) : usedCount(0), mutex(false, 0)
 {
     if (count > 0)
     {
@@ -844,11 +846,11 @@ Renderer::LightStatePool::LightStatePool(unsigned int count) : unk20(0), mutex(f
 
 // From src/Rendering/0x00579480_Renderer_LightStatePool_AcquireConstructed.cpp
 // FUNCTION: 0x00579480
-Renderer::LightState *Renderer::LightStatePool::AcquireConstructed()
+template <> Renderer::LightState *ChunkPool<Renderer::LightState>::AcquireAndInit()
 {
-    LightState *p = (LightState *)Acquire();
+    Renderer::LightState *p = Acquire();
     if (p)
-        new (p) LightState;
+        new (p) Renderer::LightState;
     return p;
 }
 
@@ -909,7 +911,7 @@ template __declspec(noinline) void std::_Sort(GraphicsStructures::ExportValue *,
 // FUNCTION: 0x005794E0
 __declspec(noinline) Renderer::LightState *GraphicsStructures::GraphicsStructuresManager::AcquireLightState()
 {
-    return lightStatePool.AcquireConstructed();
+    return lightStatePool.AcquireAndInit();
 }
 
 // From

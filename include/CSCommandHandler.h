@@ -104,7 +104,7 @@ class CSCommandHandler : public CCommandController
     int DisappearStart(Command *command,
                        CCObject *object); // folded Stub::ReturnZero_8 (0x00A21F90)
 
-    CommandPool pool;                                    // +0x4 own, 13 files [width from tsv]
+    ChunkPool<Command> pool;                             // +0x4 own, 13 files [width from tsv]
     unsigned short nextSequence;                         // +0x48 own, 5 files; also: uint16_t
                                                          // nextSequence (structs.csv, 1 files)
     char pad_004A[0x2];                                  // +0x4A unproven

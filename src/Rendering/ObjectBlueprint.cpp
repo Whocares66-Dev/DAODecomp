@@ -7,7 +7,8 @@
 #include "GraphicsStructures/GraphicsStructuresManager.h"
 #include "FacialAnimation/FacialAnimationManager.h"
 #include "FacialAnimation/FacialAnimationPlayer.h"
-#include "Renderer/LightStatePool.h"
+#include "ChunkPool.h"
+#include "Renderer/LightState.h"
 #include "Math/Matrix4x4f.h"
 #include <algorithm>
 #include <functional>

@@ -23,7 +23,7 @@ CCVisualEffect *VfxManager::CreateEffect(VisualEffectParams *descriptor, int hel
                                          const Math::Vector4f *orientation, int crustTarget)
 {
     VfxManager *volatile manager = this;
-    CCVisualEffect *allocated = pool.NewEffect();
+    CCVisualEffect *allocated = static_cast<CCVisualEffectPool *>(&pool)->NewEffect();
     CCVisualEffect *result = allocated;
     if (!allocated)
         return result;

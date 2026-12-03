@@ -1,21 +1,11 @@
 #include "CommandPool.h"
+#include "AIMaster.h"
 #include "CClientExoApp.h"
+#include "CSCommandHandler.h"
 template __declspec(noinline) void std::vector<Command *>::resize(size_type n); // 0x0063D330
-// ~CommandPool reads the blocks' count through the unsigned vector's size
+// ~ChunkPool<Command> reads the blocks' count through the unsigned vector's size
 // 0x0067D390 (one body for every element type).
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
-
-struct PoolOwner
-{
-    int unk0;
-    CommandPool pool;
-};
-
-struct ServiceHolder
-{
-    char pad0[0x6c];
-    PoolOwner *owner;
-};
 
 extern CClientExoApp *g_clientExoApp;
 
@@ -29,11 +19,11 @@ struct ListQueue
 
 // From src/Game/0x0066DE30_CommandPool_Release.cpp
 // FUNCTION: 0x0066DE30
-void CommandPool::Release(unsigned int *param_1)
+template <> void ChunkPool<Command>::Release(Command **param_1)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unsigned int idx = records.IndexOf(*(Command **)param_1);
+    unsigned int idx = records.IndexOf(*param_1);
     if (idx == 0xffffffff)
     {
         return;
@@ -42,28 +32,16 @@ void CommandPool::Release(unsigned int *param_1)
     {
         return;
     }
-    ((Command *)*param_1)->FreeData();
+    (*param_1)->FreeData();
     usedCount = usedCount - 1;
     *records.GetOrDefault(idx) = *records.GetOrDefault(usedCount);
-    *records.GetOrDefault(usedCount) = (Command *)*param_1;
+    *records.GetOrDefault(usedCount) = *param_1;
     *param_1 = 0;
-}
-
-// From src/Game/0x0066E3A0_CommandPool_ReleaseCommand.cpp
-// FUNCTION: 0x0066E3A0
-void CommandPool::ReleaseCommand(void *command)
-{
-    if (*(int *)command != 0)
-    {
-        ServiceHolder *h = (ServiceHolder *)g_clientExoApp->aiMaster;
-        h->owner->pool.Release(command);
-        return;
-    }
 }
 
 // From src/Game/0x006744E0_CommandPool_AddBlock.cpp
 // FUNCTION: 0x006744E0
-bool CommandPool::AddBlock(unsigned int count)
+template <> bool ChunkPool<Command>::Grow(unsigned int count)
 {
     unsigned int n = count;
     if (n <= 1)
@@ -75,7 +53,7 @@ bool CommandPool::AddBlock(unsigned int count)
     {
         return false;
     }
-    blocks.push_back(static_cast<void *>(block));
+    chunks.push_back(static_cast<void *>(block));
     ECBase::ECDynArray<Command *> *list = &records;
     int used = list->size();
     list->resize(used + n);
@@ -88,7 +66,7 @@ bool CommandPool::AddBlock(unsigned int count)
 
 // From src/Game/0x006749A0_CommandPool_TakeFreeCommand.cpp
 // FUNCTION: 0x006749A0
-void *CommandPool::TakeFreeCommand()
+template <> Command *ChunkPool<Command>::Acquire()
 {
     Command *result = 0;
     Multithreading::ScopedLock lock(&mutex, false);
@@ -107,7 +85,7 @@ void *CommandPool::TakeFreeCommand()
             {
                 count = 1;
             }
-            if (AddBlock(count))
+            if (Grow(count))
             {
                 idx = usedCount;
                 usedCount = idx + 1;
@@ -121,9 +99,9 @@ void *CommandPool::TakeFreeCommand()
 
 // From src/Game/0x00674A90_CommandPool_AllocateCommand.cpp
 // FUNCTION: 0x00674A90
-void *CommandPool::AllocateCommand()
+Command *CommandPool::AllocateCommand()
 {
-    Command *c = (Command *)TakeFreeCommand();
+    Command *c = Acquire();
     if (c != 0)
     {
         new (c) Command();
@@ -139,13 +117,13 @@ void CommandPool::ReleaseQueue(void *listQueue)
     while (q->count != 0)
     {
         unsigned int item = q->PopFront();
-        Release(&item);
+        Release(reinterpret_cast<Command **>(&item));
     }
 }
 
 // From src/Game/0x00745A90_CommandPool_ReleaseAll.cpp
 // FUNCTION: 0x00745A90
-void CommandPool::ReleaseAll()
+template <> void ChunkPool<Command>::ReleaseAll()
 {
     unsigned int i = 0;
     if (usedCount > 0)
@@ -170,7 +148,7 @@ void CommandPool::ReleaseAll()
 
 // From src/Game/0x00745BA0_CommandPool_CommandPool.cpp
 // FUNCTION: 0x00745BA0
-CommandPool::~CommandPool()
+template <> ChunkPool<Command>::~ChunkPool()
 {
     ReleaseAll();
     unsigned int i = 0;
@@ -178,7 +156,7 @@ CommandPool::~CommandPool()
     {
         do
         {
-            ::operator delete(blocks[i]);
+            ::operator delete(chunks[i]);
             ++i;
         } while (i < ((std::vector<unsigned int> *)this)->size());
     }
@@ -186,11 +164,12 @@ CommandPool::~CommandPool()
 
 // From src/Game/0x00746490_CommandPool_CommandPool.cpp
 // FUNCTION: 0x00746490
-CommandPool::CommandPool(unsigned int initialBlocks) : blocks(0), records(0), usedCount(0), mutex(false, 0)
+template <>
+ChunkPool<Command>::ChunkPool(unsigned int initialBlocks) : chunks(0), records(0), usedCount(0), mutex(false, 0)
 {
     if (initialBlocks > 0)
     {
-        AddBlock(initialBlocks);
+        Grow(initialBlocks);
     }
 }
 

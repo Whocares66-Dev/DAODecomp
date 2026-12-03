@@ -66,10 +66,10 @@ class VfxManager
                                   int ownerId,
                                   ECBase::ECDynArray<unsigned int> *idFilter); // 0x0079EF50
 
-    CCVisualEffectPool pool;                                             // +0x00
-    ECBase::ECDynArray<CCVisualEffect *> list44;                         // +0x44: the live effects
-    ECBase::ECDynArray<unsigned int> pendingLoads;                       // +0x54
-    ECBase::ECDynArray<KeptEffect> kept;                                 // +0x64: (tick, effect) kept for reuse
-    unsigned int keptCap;                                                // +0x74
-    bool flag78;                                                         // +0x78
+    ChunkPool<CCVisualEffect> pool;                // +0x00
+    ECBase::ECDynArray<CCVisualEffect *> list44;   // +0x44: the live effects
+    ECBase::ECDynArray<unsigned int> pendingLoads; // +0x54
+    ECBase::ECDynArray<KeptEffect> kept;           // +0x64: (tick, effect) kept for reuse
+    unsigned int keptCap;                          // +0x74
+    bool flag78;                                   // +0x78
 };

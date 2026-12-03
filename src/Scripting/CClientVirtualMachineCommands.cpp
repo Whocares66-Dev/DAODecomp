@@ -221,7 +221,7 @@ int __stdcall CClientVirtualMachineCommands::AddCommand(int a, int paramCount)
     {
         if (pCVar1 != 0 && local_14 != 0)
         {
-            pCVar1->pool.Release(reinterpret_cast<unsigned int *>(&local_14));
+            pCVar1->pool.Release(&local_14);
         }
     }
     else
@@ -251,7 +251,7 @@ void *CClientVirtualMachineCommands::CopyGameDefinedStructure(int structureType,
             CSCommandHandler *h = g_clientExoApp->aiMaster->commandHandler;
             if (h != 0)
             {
-                Command *c = (Command *)h->pool.AllocateCommand();
+                Command *c = static_cast<CommandPool *>(&h->pool)->AllocateCommand();
                 c->CopyFrom((const Command *)source);
                 return c;
             }

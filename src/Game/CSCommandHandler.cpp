@@ -1089,7 +1089,7 @@ CSCommandHandler::CSCommandHandler() : pool(0x20), movingCommandTypes(0), combat
 // FUNCTION: 0x007468C0
 Command *CSCommandHandler::NewCommand()
 {
-    Command *cmd = (Command *)pool.AllocateCommand();
+    Command *cmd = static_cast<CommandPool *>(&pool)->AllocateCommand();
     unsigned short seq = nextSequence;
     unsigned short use;
     if (seq > 0)

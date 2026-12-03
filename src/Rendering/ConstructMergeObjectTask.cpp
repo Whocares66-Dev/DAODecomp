@@ -53,7 +53,8 @@ template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Math/Point4f.h"
-#include "Renderer/LightStatePool.h"
+#include "ChunkPool.h"
+#include "Renderer/LightState.h"
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/ThreadManager.h"
 #include "Eclipse/IGraphicsInternal.h"
@@ -197,7 +198,6 @@ static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &d
 {
     dependencies.Load(&file);
 }
-
 
 // FUNCTION: 0x005771B0
 void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, const ECBase::ECString &name, int c,

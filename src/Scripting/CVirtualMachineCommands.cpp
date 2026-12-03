@@ -513,8 +513,8 @@ void CVirtualMachineCommands::DestroyGameDefinedStructure(int type, void *obj)
         CSCommandHandler *h = g_clientExoApp->aiMaster->commandHandler;
         if (h != 0)
         {
-            void *local = obj;
-            reinterpret_cast<CommandPool *>(&h->pool)->Release(&local);
+            Command *local = static_cast<Command *>(obj);
+            h->pool.Release(&local);
             return;
         }
         return;
@@ -569,7 +569,7 @@ void *CVirtualMachineCommands::CopyGameDefinedStructure(int structureType, void 
             CSCommandHandler *h = g_clientExoApp->aiMaster->commandHandler;
             if (h != 0)
             {
-                Command *c = (Command *)reinterpret_cast<CommandPool *>(&h->pool)->AllocateCommand();
+                Command *c = static_cast<CommandPool *>(&h->pool)->AllocateCommand();
                 c->CopyFrom((const Command *)source);
                 return c;
             }
@@ -2157,4 +2157,5 @@ void CVirtualMachineCommands::DescribeGameDefinedStructure(int type, void *struc
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CVirtualMachineCommands::vf64()
-{}
+{
+}

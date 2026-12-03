@@ -615,7 +615,7 @@ void GStandardAllocator::FreeAligned(void *memArg)
 class GDebugAllocator;
 struct GAllocList;
 
-static GAllocList *GFC_pAllocList = 0;
+GAllocList *GFC_pAllocList = 0;
 static GAllocator *GFC_pBaseAllocator = 0;
 
 CheckedStaticLock AllocListLock;
@@ -813,10 +813,11 @@ void GAllocList::AllocList()
     {
         GAllocator *infoAllocatorVar = GMemory::GetBlockAllocator();
 
-        GFC_pAllocList = (GAllocList *)infoAllocatorVar->Alloc(sizeof(GAllocList));
-        GFC_pAllocList->Allocations.EmptyList();
-        GFC_pAllocList->pFree = 0;
-        GFC_pAllocList->pBlocks = 0;
+        GAllocList *list = (GAllocList *)infoAllocatorVar->Alloc(sizeof(GAllocList));
+        GFC_pAllocList = list;
+        list->Allocations.EmptyList();
+        list->pFree = 0;
+        list->pBlocks = 0;
     }
 }
 
@@ -828,17 +829,22 @@ void GAllocList::FreeList()
 
     GAllocator *infoAllocatorVar = GMemory::GetBlockAllocator();
 
-    AllocInfoBlock *blockVar = GFC_pAllocList->pBlocks;
-    while (blockVar)
+    GAllocList *list = GFC_pAllocList;
+    AllocInfoBlock *blockVar = list->pBlocks;
+    if (blockVar)
     {
-        AllocInfoBlock *prevVar = blockVar->pPrev;
-        infoAllocatorVar->Free(blockVar);
-        blockVar = prevVar;
+        do
+        {
+            AllocInfoBlock *prevVar = blockVar->pPrev;
+            infoAllocatorVar->Free(blockVar);
+            blockVar = prevVar;
+        } while (blockVar);
+        list = GFC_pAllocList;
     }
-    GFC_pAllocList->pBlocks = 0;
-    GFC_pAllocList->pFree = 0;
+    list->pBlocks = 0;
+    list->pFree = 0;
 
-    infoAllocatorVar->Free(GFC_pAllocList);
+    infoAllocatorVar->Free(list);
     GFC_pAllocList = 0;
 }
 

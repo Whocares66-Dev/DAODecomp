@@ -5,6 +5,23 @@
 #include "SoundEmitter.h"
 #include "MeleeRings.h"
 #include "ChunkPool.h"
+#include "dao_vc8_intrin.h"
+#pragma intrinsic(_ReadWriteBarrier)
+template <> std::vector<void *>::~vector() throw();
+template <> std::vector<unsigned int>::~vector() throw();
+template <> void std::vector<void *>::push_back(void *const &);
+template <> void std::vector<unsigned int>::resize(size_type);
+template <> void std::vector<int>::resize(size_type);
+template <> std::vector<void *>::size_type std::vector<void *>::size() const;
+
+// The 8-byte pool constructor is inlined into LockedQueue's constructor.
+template <>
+__forceinline ChunkPool<ChunkRecord8>::ChunkPool(unsigned int count)
+    : chunks(0), records(0), usedCount(0), mutex(false, 0)
+{
+    if (count > 0)
+        Grow(count);
+}
 #include "Resources.h"
 #include "ECBase/ECHashParams.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
@@ -84,11 +101,11 @@ class CCCreature : public CCObject, public ItemPossessor
   public:
     // the creature's locked-queue (0x44 bytes, constructor 0x006B9ED0 builds it
     // with the capacity)
-    class LockedQueue : public ChunkPool<8>
+    class LockedQueue : public ChunkPool<ChunkRecord8>
     {
       public:
         LockedQueue(unsigned int capacity);
-        // no destructor of its own: ~CCCreature 0x006BAFE0 calls ChunkPool<8>'s
+        // no destructor of its own: ~CCCreature 0x006BAFE0 calls ChunkPool<ChunkRecord8>'s
         // 0x006AF790 for the member
     };
     // the creature's sound set: a hash map of the set's entries, its name and the

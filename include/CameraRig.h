@@ -5,6 +5,13 @@
 #include "Math/Vector4f.h"
 #include "ECBase/ECDynArray.h"
 #include "ChunkPool.h"
+#include "CameraRigBehaviour.h"
+template <> std::vector<void *>::~vector() throw();
+template <> std::vector<unsigned int>::~vector() throw();
+template <> void std::vector<void *>::push_back(void *const &);
+template <> void std::vector<unsigned int>::resize(size_type);
+template <> void std::vector<int>::resize(size_type);
+template <> std::vector<void *>::size_type std::vector<void *>::size() const;
 #include "Map.h"
 #include "Quaternion.h"
 #include <stddef.h>
@@ -129,7 +136,7 @@ class CameraRig
     }
     ObjectId orbitObjectId;                              // +0xA4 structs.csv
     Map<unsigned int, float> nearFadeTargets;            // +0xA8 structs.csv
-    ChunkPool<160> behaviourPool;                        // +0xBC
+    ChunkPool<CameraRigBehaviour> behaviourPool;         // +0xBC
     ECBase::ECDynArray<CameraRigBehaviour *> behaviours; // +0x100 structs.csv
     CutscenePlayer *cutscenePlayer;                      // +0x110
     CameraRigShake *shake;                               // +0x114

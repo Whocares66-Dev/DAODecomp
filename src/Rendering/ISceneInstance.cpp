@@ -105,7 +105,6 @@ static __forceinline void SetState(unsigned char v)
 }
 
 extern const float g_preethamAirRefractiveIndex = 1.0003f;
-float g_preethamMolecularDensity = 2.545e+25f;
 struct Color4
 {
     float x, y, z, w;
@@ -530,8 +529,8 @@ void Graphics::ISceneInstance::UpdateSky()
         AtmosphereConstants *sky = (AtmosphereConstants *)((char *)owner + 0x120);
         Renderer::ICameraInternal *camera = (Renderer::ICameraInternal *)Renderer::ResolveCamera(GetCamera());
         ((AtmosphereSky *)sky)
-            ->Recompute((EC::ChunkManager *)owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex,
-                        g_preethamMolecularDensity, 0.0035f);
+            ->Recompute((EC::ChunkManager *)owner, camera->GetFloat13C(), g_preethamAirRefractiveIndex, 2.545e+25f,
+                        0.0035f);
         *atmosphere = *sky;
     }
     else
@@ -547,8 +546,7 @@ void Graphics::ISceneInstance::UpdateSky()
         SetColor(&fogSky->m00, *(const Color4 *)&g_fogOverrideColor);
         (volatile int &)fogSky->unk84 = 1;
         ((AtmosphereSky *)atmosphere)
-            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, g_preethamMolecularDensity,
-                        0.0035f);
+            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     if (s_skyHold == 1)
     {
@@ -631,8 +629,7 @@ void Graphics::ISceneInstance::UpdateSky()
             atmosphere->unk84 = 1;
         }
         ((AtmosphereSky *)atmosphere)
-            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, g_preethamMolecularDensity,
-                        0.0035f);
+            ->Recompute((EC::ChunkManager *)owner, 0.0f, g_preethamAirRefractiveIndex, 2.545e+25f, 0.0035f);
     }
     Math::Vector4f *fog = (Math::Vector4f *)fogParameters.GetData();
     Math::Vector4f *sky = (Math::Vector4f *)skyParameters.GetData();
@@ -1035,4 +1032,5 @@ unsigned __int64 Graphics::ISceneInstance::s_terrainCategory;
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Graphics::ISceneInstance::SetName(wchar_t const *)
-{}
+{
+}

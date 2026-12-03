@@ -44,7 +44,7 @@ static __forceinline void RemoveNamedMember(SmartData::IAttribute *self, const E
 extern const unsigned char DAT_00B593FC;
 
 // FUNCTION: 0x006AF790
-template <> inline __declspec(noinline) ChunkPool<8>::~ChunkPool()
+template <> inline __declspec(noinline) ChunkPool<ChunkRecord8>::~ChunkPool()
 {
     ReleaseAll();
     unsigned int i = 0;

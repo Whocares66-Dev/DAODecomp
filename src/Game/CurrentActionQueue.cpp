@@ -102,7 +102,7 @@ CurrentActionQueue::CurrentActionQueue() : subActions(0)
 
 static __forceinline void ReleaseSubAction(CSSubActionHandler *handler, SubAction *action)
 {
-    handler->pool.Release(reinterpret_cast<unsigned int *>(&action));
+    handler->pool.Release(&action);
 }
 
 // FUNCTION: 0x00745B10
@@ -133,7 +133,7 @@ CurrentActionQueue::~CurrentActionQueue()
     ReleaseSubActions();
     if (command != 0)
     {
-        g_clientExoApp->aiMaster->commandHandler->pool.Release(reinterpret_cast<unsigned int *>(&command));
+        g_clientExoApp->aiMaster->commandHandler->pool.Release(&command);
         command = 0;
     }
 }
@@ -154,7 +154,7 @@ template <> inline __declspec(noinline) void std::list<SubAction *>::push_back(S
 
 static __forceinline void ReleaseQueueSubAction(CSSubActionHandler *handler, SubAction *action)
 {
-    handler->pool.Release(reinterpret_cast<unsigned int *>(&action));
+    handler->pool.Release(&action);
 }
 
 // FUNCTION: 0x00747100
@@ -176,7 +176,7 @@ int CurrentActionQueue::Read(void *structRef)
             }
             if (!command->Read(0, 0, reinterpret_cast<Gff4::BlockRef &>(resolved)))
             {
-                handler->pool.Release(reinterpret_cast<unsigned int *>(&command));
+                handler->pool.Release(&command);
                 command = 0;
             }
         }
@@ -193,7 +193,7 @@ int CurrentActionQueue::Read(void *structRef)
             list.GetStructListElement(&element, index);
             if (element.block != 0)
             {
-                SubAction *action = static_cast<SubAction *>(subHandler->pool.New());
+                SubAction *action = static_cast<SubActionPool *>(&subHandler->pool)->New();
                 if (action->Read(&element))
                 {
                     subActions.push_back(action);

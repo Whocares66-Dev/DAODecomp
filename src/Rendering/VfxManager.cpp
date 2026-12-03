@@ -785,5 +785,5 @@ void VfxManager::FinishPlacement(void **effectHolder, unsigned int ownerId, bool
     }
 remove:
     list44.RemoveValue(*reinterpret_cast<CCVisualEffect **>(effectHolder));
-    pool.Release(effectHolder);
+    pool.Release(reinterpret_cast<CCVisualEffect **>(effectHolder));
 }

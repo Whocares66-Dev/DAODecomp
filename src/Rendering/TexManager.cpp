@@ -10,7 +10,8 @@
 #include "TexManager/FillTGADataOp.h"
 #include "TexManager/PendingLoads.h"
 #include "TexManager/TexturePool.h"
-#include "TexManager/TextureLoadTaskPool.h"
+#include "ChunkPool.h"
+#include "TexManager/TextureLoadTask.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
 #include "Graphics/Texture.h"
@@ -399,40 +400,40 @@ void TexManager::EnableTexturePool()
 }
 
 // FUNCTION: 0x0084A4D0
-bool TexManager::TextureLoadTaskPool::AddBlock(unsigned int count)
+template <> bool ChunkPool<TexManager::TextureLoadTask>::Grow(unsigned int count)
 {
     unsigned n = count;
     if (count <= 1)
         n = 1;
-    char *block = static_cast<char *>(::operator new(n * sizeof(TextureLoadTask)));
+    char *block = static_cast<char *>(::operator new(n * sizeof(TexManager::TextureLoadTask)));
     if (!block)
         return false;
     reinterpret_cast<void *&>(count) = block;
-    blocks.push_back(reinterpret_cast<void *&>(count));
-    ECBase::ECDynArray<TextureLoadTask *> &list = freeList;
+    chunks.push_back(reinterpret_cast<void *&>(count));
+    ECBase::ECDynArray<TexManager::TextureLoadTask *> &list = records;
     unsigned idx = list.InlineSize();
     list.resize(idx + n);
     if (n > 0)
     {
-        count = idx * sizeof(TextureLoadTask *);
+        count = idx * sizeof(TexManager::TextureLoadTask *);
         do
         {
-            TextureLoadTask **slot;
+            TexManager::TextureLoadTask **slot;
             if (list.RawFirst() == 0 || idx >= list.InlineSize())
             {
-                slot = &ECBase::ECDynArray<TextureLoadTask *>::s_default;
+                slot = &ECBase::ECDynArray<TexManager::TextureLoadTask *>::s_default;
             }
             else
             {
                 slot = list.RawFirst();
                 _ReadWriteBarrier();
-                slot = reinterpret_cast<TextureLoadTask **>(reinterpret_cast<char *>(slot) + count);
+                slot = reinterpret_cast<TexManager::TextureLoadTask **>(reinterpret_cast<char *>(slot) + count);
             }
             _ReadWriteBarrier();
-            count += sizeof(TextureLoadTask *);
-            *slot = reinterpret_cast<TextureLoadTask *>(block);
+            count += sizeof(TexManager::TextureLoadTask *);
+            *slot = reinterpret_cast<TexManager::TextureLoadTask *>(block);
             ++idx;
-            block += sizeof(TextureLoadTask);
+            block += sizeof(TexManager::TextureLoadTask);
             --n;
         } while (n != 0);
     }

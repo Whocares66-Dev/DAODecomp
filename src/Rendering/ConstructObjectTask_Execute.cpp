@@ -147,7 +147,9 @@ template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Math/Point4f.h"
-#include "Renderer/LightStatePool.h"
+#include "ChunkPool.h"
+#include "Renderer/LightState.h"
+#include <new>
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/ThreadManager.h"
 #include "Eclipse/IGraphicsInternal.h"
@@ -395,13 +397,13 @@ template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>
 
 namespace
 {
-typedef Renderer::LightStatePool StdLayoutClass0;
+typedef ChunkPool<Renderer::LightState> StdLayoutClass0;
 
-typedef char StdOffset0_items[offsetof(StdLayoutClass0, items) == 0x0 ? 1 : -1];
+typedef char StdOffset0_items[offsetof(StdLayoutClass0, chunks) == 0x0 ? 1 : -1];
 
-typedef char StdOffset0_freeList[offsetof(StdLayoutClass0, freeList) == 0x10 ? 1 : -1];
+typedef char StdOffset0_freeList[offsetof(StdLayoutClass0, records) == 0x10 ? 1 : -1];
 
-typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, unk20) == 0x20 ? 1 : -1];
+typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, usedCount) == 0x20 ? 1 : -1];
 
 typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x24 ? 1 : -1];
 
@@ -791,52 +793,48 @@ void GraphicsStructures::GraphicsStructuresManager::GetMemoryFootprint(int *tota
 
 // From src/Rendering/0x00574DD0_Renderer_LightStatePool_Release.cpp
 // FUNCTION: 0x00574DD0
-void Renderer::LightStatePool::Release(void *item)
+template <> void ChunkPool<Renderer::LightState>::Release(Renderer::LightState **item)
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    unsigned int idx = freeList.IndexOf(*(LightState **)item);
+    unsigned int idx = records.IndexOf(*item);
     if (idx == 0xffffffff)
         return;
-    if (idx >= count)
+    if (idx >= usedCount)
         return;
-    (*(LightState **)item)->~LightState();
-    --count;
-    LightState **src = &freeList[count];
-    LightState **dst = &freeList[idx];
+    (*item)->~LightState();
+    --usedCount;
+    Renderer::LightState **src = &records[usedCount];
+    Renderer::LightState **dst = &records[idx];
     *dst = *src;
-    src = &freeList[count];
-    *src = *(LightState **)item;
-    *(LightState **)item = 0;
+    src = &records[usedCount];
+    *src = *item;
+    *item = 0;
 }
 
-namespace Renderer
-{
 // FUNCTION: 0x00574EF0
-void LightStatePool::ReleaseAll()
+template <> void ChunkPool<Renderer::LightState>::ReleaseAll()
 {
     unsigned int i = 0;
-    if (count > 0)
+    if (usedCount > 0)
     {
         do
         {
-            LightState **ref;
-            if (i < freeList.InlineSize())
+            Renderer::LightState **ref;
+            if (i < records.InlineSize())
             {
-                ref = freeList.RawFirst() + i;
+                ref = records.RawFirst() + i;
             }
             else
             {
-                ref = &ECBase::ECDynArray<LightState *>::s_default;
+                ref = &ECBase::ECDynArray<Renderer::LightState *>::s_default;
             }
             Release(ref);
             ++i;
-        } while (i < count);
+        } while (i < usedCount);
     }
-    count = 0;
+    usedCount = 0;
 }
-
-} // namespace Renderer
 
 // FUNCTION: 0x00575110
 void GraphicsStructures::GraphicsStructuresManager::ReleaseDeviceResources()
@@ -888,7 +886,7 @@ void GraphicsStructures::GraphicsStructuresManager::UnregisterObject(void *objec
 // FUNCTION: 0x005752D0
 void GraphicsStructures::GraphicsStructuresManager::ReleaseLightState(void *lightState)
 {
-    lightStatePool.Release(&lightState);
+    lightStatePool.Release(reinterpret_cast<Renderer::LightState **>(&lightState));
 }
 
 #include "Geometry.h"
@@ -911,16 +909,16 @@ static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &d
 
 // From src/Rendering/0x00575560_Renderer_LightStatePool_LightStatePool.cpp
 // FUNCTION: 0x00575560
-Renderer::LightStatePool::~LightStatePool()
+template <> ChunkPool<Renderer::LightState>::~ChunkPool()
 {
     ReleaseAll();
     unsigned int i = 0;
-    if (items.size() > 0)
+    if (chunks.size() > 0)
     {
         do
         {
-            ::operator delete(items[i]);
+            ::operator delete(chunks[i]);
             ++i;
-        } while (i < items.size());
+        } while (i < chunks.size());
     }
 }

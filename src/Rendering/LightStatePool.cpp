@@ -1,4 +1,5 @@
-#include "Renderer/LightStatePool.h"
+#include "ChunkPool.h"
+#include "Renderer/LightState.h"
 #include "GraphicsStructures/ObjectParams.h"
 
 #include <stddef.h>
@@ -9,10 +10,10 @@ template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>
 
 namespace
 {
-typedef Renderer::LightStatePool StdLayoutClass0;
-typedef char StdOffset0_items[offsetof(StdLayoutClass0, items) == 0x0 ? 1 : -1];
-typedef char StdOffset0_freeList[offsetof(StdLayoutClass0, freeList) == 0x10 ? 1 : -1];
-typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, unk20) == 0x20 ? 1 : -1];
+typedef ChunkPool<Renderer::LightState> StdLayoutClass0;
+typedef char StdOffset0_items[offsetof(StdLayoutClass0, chunks) == 0x0 ? 1 : -1];
+typedef char StdOffset0_freeList[offsetof(StdLayoutClass0, records) == 0x10 ? 1 : -1];
+typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, usedCount) == 0x20 ? 1 : -1];
 typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x24 ? 1 : -1];
 } // namespace
 

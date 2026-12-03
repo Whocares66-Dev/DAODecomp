@@ -149,13 +149,7 @@ GFxImageResource *GFxGradientData::CreateImageResource(GFxResourceWeakLib *libAr
     return resVar;
 }
 
-static GFxGradientImageResourceCreator static_inst_data;
 static GFxGradientImageResourceKey static_inst_key;
-
-GFxResourceData GFxGradientData::CreateGradientResourceData()
-{
-    return GFxResourceData(&static_inst_data, this);
-}
 
 GFxResourceKey GFxGradientData::CreateGradientKey()
 {

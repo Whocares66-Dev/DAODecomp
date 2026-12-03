@@ -78,7 +78,9 @@ template <> __forceinline ECBase::ECDynArray<unsigned>::~ECDynArray()
 #include "Graphics/ISceneInstance.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Math/Point4f.h"
-#include "Renderer/LightStatePool.h"
+#include "ChunkPool.h"
+#include "Renderer/LightState.h"
+#include <new>
 #include "Multithreading/ScopedLock.h"
 #include "Multithreading/ThreadManager.h"
 #include "Eclipse/IGraphicsInternal.h"
@@ -187,13 +189,13 @@ template __declspec(noinline) std::vector<void *>::size_type std::vector<void *>
 
 namespace
 {
-typedef Renderer::LightStatePool StdLayoutClass0;
+typedef ChunkPool<Renderer::LightState> StdLayoutClass0;
 
-typedef char StdOffset0_items[offsetof(StdLayoutClass0, items) == 0x0 ? 1 : -1];
+typedef char StdOffset0_items[offsetof(StdLayoutClass0, chunks) == 0x0 ? 1 : -1];
 
-typedef char StdOffset0_freeList[offsetof(StdLayoutClass0, freeList) == 0x10 ? 1 : -1];
+typedef char StdOffset0_freeList[offsetof(StdLayoutClass0, records) == 0x10 ? 1 : -1];
 
-typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, unk20) == 0x20 ? 1 : -1];
+typedef char StdOffset0_unk20[offsetof(StdLayoutClass0, usedCount) == 0x20 ? 1 : -1];
 
 typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x24 ? 1 : -1];
 
@@ -409,35 +411,35 @@ static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &d
 
 // From src/Rendering/0x00577FC0_Renderer_LightStatePool_Grow.cpp
 // FUNCTION: 0x00577FC0
-bool Renderer::LightStatePool::Grow(unsigned int n)
+template <> bool ChunkPool<Renderer::LightState>::Grow(unsigned int n)
 {
     if (n <= 1)
         n = 1;
-    LightStateOwner *p = (LightStateOwner *)::operator new(n * sizeof(LightStateOwner));
+    Renderer::LightStateOwner *p = (Renderer::LightStateOwner *)::operator new(n * sizeof(Renderer::LightStateOwner));
     if (!p)
         return false;
-    items.push_back(p);
-    unsigned int used = freeList.InlineSize();
-    freeList.resize(used + n);
+    chunks.push_back(p);
+    unsigned int used = records.InlineSize();
+    records.resize(used + n);
     for (unsigned int i = 0; i < n; ++i, ++p)
-        freeList[used + i] = p;
+        records[used + i] = p;
     return true;
 }
 
 // From src/Rendering/0x00578080_Renderer_LightStatePool_Acquire.cpp
 // FUNCTION: 0x00578080
-void *Renderer::LightStatePool::Acquire()
+template <> Renderer::LightState *ChunkPool<Renderer::LightState>::Acquire()
 {
-    LightState *result = 0;
+    Renderer::LightState *result = 0;
     Multithreading::ScopedLock lock(&mutex, false);
     if (lock.Lock(-1))
     {
-        unsigned int count = freeList.InlineSize();
-        unsigned int idx = unk20;
+        unsigned int count = records.InlineSize();
+        unsigned int idx = usedCount;
         if (idx < count)
         {
-            unk20 = idx + 1;
-            result = freeList[idx];
+            usedCount = idx + 1;
+            result = records[idx];
         }
         else
         {
@@ -447,9 +449,9 @@ void *Renderer::LightStatePool::Acquire()
             }
             if (Grow(count))
             {
-                idx = unk20;
-                unk20 = idx + 1;
-                result = *(LightState **)freeList.At(idx);
+                idx = usedCount;
+                usedCount = idx + 1;
+                result = *(Renderer::LightState **)records.At(idx);
             }
         }
         lock.Unlock();

@@ -2,9 +2,6 @@
 #include "TexManager/TextureManager.h"
 #include "ECBase/ECString.h"
 #include "Multithreading/ThreadManager.h"
-#include "Stub.h"
-
-typedef TexManager::PendingLoads::Map PendingLoadMap;
 
 namespace Multithreading
 {
@@ -29,7 +26,7 @@ TexManager::PendingLoads::~PendingLoads()
     while (cursor.second)
     {
         TextureLoadTask *task = GetValue(cursor);
-        pool.Free((void **)&task);
+        pool.Release(&task);
         Next(cursor);
     }
     map.clear();
@@ -43,7 +40,7 @@ void TexManager::PendingLoads::WaitAndClear()
     {
         TextureLoadTask *task = GetValue(cursor);
         TextureLoadTask *__restrict rt = task;
-        void *p = task;
+        TextureLoadTask *p = task;
         if (!rt->done)
         {
             do
@@ -51,7 +48,7 @@ void TexManager::PendingLoads::WaitAndClear()
                 Multithreading::Yield();
             } while (!task->done);
         }
-        pool.Free(&p);
+        pool.Release(&p);
         Next(cursor);
     }
     map.clear();
@@ -75,7 +72,7 @@ Multithreading::SynchSafePointer<Graphics::Texture> TexManager::PendingLoads::Qu
     Multithreading::SynchSafePointer<Graphics::Texture> texture(tex);
     if (map.size() >= 0x400)
         WaitAndClear();
-    TextureLoadTask *task = pool.AllocateTask();
+    TextureLoadTask *task = static_cast<TextureLoadTaskPool *>(&pool)->AllocateTask();
     if (task != 0)
     {
         task->name = *name;

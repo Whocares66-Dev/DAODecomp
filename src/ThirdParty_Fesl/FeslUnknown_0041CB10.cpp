@@ -20,10 +20,9 @@ void FeslUnknown_0041CB10::vf18(int, int, int, int, int)
 // FUNCTION: 0x00425C00
 FeslUnknown_0041CB10 *FUN_00425C00()
 {
-    static FeslUnknown_0041CB10 fallback;
-    return PTR_DAT_00BF1DEC;
+    return FeslUnknown_0041CB10::GetInstance();
 }
 
-// FUNCTION: 0x00AD5350 `Fesl::FUN_00425C00'::`2'::`dynamic atexit destructor for 'fallback''
+// FUNCTION: 0x00AD5350 `Fesl::FeslUnknown_0041CB10::GetInstance'::`2'::`dynamic atexit destructor for 'fallback''
 
 } // namespace Fesl

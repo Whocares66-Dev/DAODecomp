@@ -6,37 +6,37 @@ template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<u
 
 // From src/Rendering/0x0079D880_CCVisualEffectPool_Release.cpp
 // FUNCTION: 0x0079D880
-void CCVisualEffectPool::Release(void *effectSlot)
+template <> void ChunkPool<CCVisualEffect>::Release(CCVisualEffect **effectSlot)
 {
     unsigned int idx;
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    idx = slots.IndexOf(*static_cast<CCVisualEffect **>(effectSlot));
+    idx = records.IndexOf(*effectSlot);
     if (idx == 0xffffffff)
         return;
-    if (idx >= inUse)
+    if (idx >= usedCount)
         return;
-    CCVisualEffect **slot = (CCVisualEffect **)effectSlot;
+    CCVisualEffect **slot = effectSlot;
     (*slot)->~CCVisualEffect();
-    inUse = inUse - 1;
-    *slots.GetOrDefault(idx) = *slots.GetOrDefault(inUse);
-    *slots.GetOrDefault(inUse) = *slot;
+    usedCount = usedCount - 1;
+    *records.GetOrDefault(idx) = *records.GetOrDefault(usedCount);
+    *records.GetOrDefault(usedCount) = *slot;
     *slot = 0;
 }
 
 // From src/Rendering/0x0079D9A0_CCVisualEffectPool_ReleaseAll.cpp
 // FUNCTION: 0x0079D9A0
-void CCVisualEffectPool::ReleaseAll()
+template <> void ChunkPool<CCVisualEffect>::ReleaseAll()
 {
     unsigned int i = 0;
-    if (inUse > 0)
+    if (usedCount > 0)
     {
         do
         {
             CCVisualEffect **ref;
-            if (i < slots.Count())
+            if (i < records.Count())
             {
-                ref = slots.RawFirst() + i;
+                ref = records.RawFirst() + i;
             }
             else
             {
@@ -44,13 +44,13 @@ void CCVisualEffectPool::ReleaseAll()
             }
             Release(ref);
             ++i;
-        } while (i < inUse);
+        } while (i < usedCount);
     }
-    inUse = 0;
+    usedCount = 0;
 }
 // From src/Rendering/0x0079DAE0_CCVisualEffectPool_CCVisualEffectPool.cpp
 // FUNCTION: 0x0079DAE0
-CCVisualEffectPool::~CCVisualEffectPool()
+template <> ChunkPool<CCVisualEffect>::~ChunkPool()
 {
     ReleaseAll();
     unsigned int i = 0;
@@ -58,7 +58,7 @@ CCVisualEffectPool::~CCVisualEffectPool()
     {
         do
         {
-            ::operator delete(blocks[i]);
+            ::operator delete(chunks[i]);
             ++i;
         } while (i < ((std::vector<unsigned int> *)this)->size());
     }
@@ -66,35 +66,35 @@ CCVisualEffectPool::~CCVisualEffectPool()
 
 // From src/Rendering/0x0079E1F0_CCVisualEffectPool_Grow.cpp
 // FUNCTION: 0x0079E1F0
-bool CCVisualEffectPool::Grow(unsigned int n)
+template <> bool ChunkPool<CCVisualEffect>::Grow(unsigned int n)
 {
     if (n <= 1)
         n = 1;
     CCVisualEffect *p = (CCVisualEffect *)::operator new(n * sizeof(CCVisualEffect));
     if (!p)
         return false;
-    blocks.push_back(p);
-    unsigned int used = slots.size();
-    slots.resize(used + n);
+    chunks.push_back(p);
+    unsigned int used = records.size();
+    records.resize(used + n);
     for (unsigned int i = 0; i < n; ++i, ++p)
-        *slots.GetOrDefault(used + i) = p;
+        *records.GetOrDefault(used + i) = p;
     return true;
 }
 
 // From src/Rendering/0x0079E2B0_CCVisualEffectPool_Acquire.cpp
 // FUNCTION: 0x0079E2B0
-CCVisualEffect *CCVisualEffectPool::Acquire()
+template <> CCVisualEffect *ChunkPool<CCVisualEffect>::Acquire()
 {
     CCVisualEffect *result = 0;
     Multithreading::ScopedLock lock(&mutex, false);
     if (lock.Lock(-1))
     {
-        unsigned int count = slots.size();
-        unsigned int idx = inUse;
+        unsigned int count = records.size();
+        unsigned int idx = usedCount;
         if (idx < count)
         {
-            inUse = idx + 1;
-            result = *slots.GetOrDefault(idx);
+            usedCount = idx + 1;
+            result = *records.GetOrDefault(idx);
         }
         else
         {
@@ -104,9 +104,9 @@ CCVisualEffect *CCVisualEffectPool::Acquire()
             }
             if (Grow(count))
             {
-                idx = inUse;
-                inUse = idx + 1;
-                result = *(CCVisualEffect **)slots.At(idx);
+                idx = usedCount;
+                usedCount = idx + 1;
+                result = *(CCVisualEffect **)records.At(idx);
             }
         }
         lock.Unlock();
@@ -116,7 +116,7 @@ CCVisualEffect *CCVisualEffectPool::Acquire()
 
 // From src/Rendering/0x0079E6A0_CCVisualEffectPool_CCVisualEffectPool.cpp
 // FUNCTION: 0x0079E6A0
-CCVisualEffectPool::CCVisualEffectPool(unsigned int n) : blocks(0), slots(0), inUse(0), mutex(false, 0)
+template <> ChunkPool<CCVisualEffect>::ChunkPool(unsigned int n) : chunks(0), records(0), usedCount(0), mutex(false, 0)
 {
     if (n > 0)
         Grow(n);
