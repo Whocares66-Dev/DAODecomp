@@ -1,0 +1,155 @@
+# Translation units: restoring the original objects
+
+Goal: one `src/` file per original object (`tools/tu_map.py` finds the objects by address range), with its functions in exe
+address order, so the compiler emits the object's COMDATs and data in the original order and the link places them as the
+exe does. Engine code only. A unit is also where VC8 shares register conventions and inlining knowledge between functions,
+so merging files changes code generation in both directions; every step is checked function by function.
+
+## 1. tools/tu_restore.py
+
+- `plan [0xSTART ...|--all]`: per object, the files and annotated functions that make it up, and which move.
+- `trial [--late]`: merges each object into a temporary file next to its target, compiles it with daocheck and compares each
+  moved function with `build/link/plain/manifest.json`; writes nothing else.
+- `restore 0xSTART [--end 0xEND] [--name F] [--late] --check --revert-on-fail`: writes the unit, removes the moved
+  functions from their files (a file left without annotations is deleted), daochecks the unit and every file that lost
+  functions, and puts everything back if a function that matched no longer does. Rows of `dev/nonmatching.tsv` and
+  `dev/hack-matches.tsv` follow their functions.
+- `restore --file src/.../X_Rest.cpp` restores every object with functions in X in one step.
+
+The merge cuts each file into scope-tagged pieces: glue (includes, declarations, file-local helpers) and definitions (the
+comment run above `// FUNCTION:` to the end of the body, with namespace and `extern "C"` blocks reopened around them). The
+preamble is every file's glue before its first function, in the order of their first function, each declaration once;
+glue between two functions goes with the next one; functions are sorted by address. Rules:
+
+- `// FLAGS:` and `// TOOLCHAIN:` must agree or the merge is refused. Differing `#define`/`#undef`/`#pragma` switches are
+  noted, and the check decides; `#define`-only groups go first.
+- A unit takes the name and folder of the file holding most of its functions. Where the exe names the object (a
+  `.\X.cpp` log string), that name wins: `DAThreadManager`, `ECWinApp`, `OfferManager`, `DADM`, `FMODInterface`,
+  `cexoapp`, `AddInsManager`, `svmachinecommands`, `GameModeDialog`, `GameModeLoading`, `cvirtualmachinecommands`,
+  `cambientdialogmanager`, `ccutscene`, `CConversation`, `D3DGraphicsCapabilities`.
+- Template code stays in its template file (instantiations, specializations, members of class templates, name-only
+  annotations of templates). The original emitted it from headers in each user; placement is the `/ORDER` file's job.
+- A namespace-scope global defined in a file that keeps functions stays defined there; the unit declares it `extern`
+  (including `T x(0);` forms). A non-inline helper in such glue is refused. File-local helpers are hoisted before their
+  first caller; an unannotated copy of a function the unit defines annotated is dropped; `NOMINMAX` goes first where merged
+  includes would put `windows.h` before PhysX.
+- No holding files. Functions of other objects that sit in the target go to the file of their own object (the existing file
+  holding most of its functions, else a new file named for the object: its main class, then its other keys, then
+  `<MainClass>_<FirstFunction>.cpp`), never to an address-named or `_Rest` file. A file left without annotated functions is
+  deleted, so `*_Rest.cpp` and `0x*.cpp` files only shrink. A unit restored with `--end` records `0xS..0xE` on its first
+  line and counts as one object.
+- All steps are planned in memory and written together; `--check` covers every file written.
+
+## 2. Gates
+
+- Every function that matched still matches (daocheck on the unit and every file that lost functions); `lint.py --strict`.
+- Link gate: `build_objs.py`, `measure_link.py` and `final_link.py --order tu_map+comdat` after a batch. A restore that
+  loses template-instance emission (unresolved or duplicate COMDATs) is reverted. Examples that failed this: `Morph`,
+  `ModelHierarchyReader`, `GUICommunityFeatures`, `ObjectNodeClothBlueprint`.
+- Data-order gate: the per-object count of the data a unit defines that is in exe order must not drop. An object whose data
+  order gets worse was grouped wrongly by `tu_map` (it merges same-namespace neighbours at medium confidence) and is split
+  along its files again. Example: eight GUI screens merged as `GUIMap.cpp` were probably eight source files.
+
+## 3. What blocks a merge
+
+By cause, from a trial of all multi-file engine objects (about 58% of the objects, 27% of the functions merge by script;
+the large objects are the ones with private copies):
+
+- A function defined in two files (header-inline bodies copied into files, `inline` in a header and a file): C2084. Fix: the
+  function goes inline in its header once.
+- The same name declared differently (private prototypes, `DAT_` declarations, one global typed three ways): C2371, C2040,
+  C2556. Fix: one declaration from the real header and one type everywhere (`unsigned int`, `ECString`,
+  `Renderer::RenderContext`).
+- Private class copies and forward stand-ins that disagree with the real header (`namespace Stub { ... }` beside
+  `Stub.h`, `class String` against `namespace String`, `GraphicsDevice` copies for `Eclipse::IGraphicsInternal`):
+  header-completion work. Include the real header; `String *` parameters of `ResMan` are `ECString`.
+- Per-file `template <>` specialization tricks that the other files' functions see (C2908): find one form that matches in the
+  shared unit; often the original had no trick.
+- A header's `#error` guard (C1189); `// FLAGS:` that differ (check which is right for the object).
+- Merged but losing same-unit inlining: the inline body a file kept so a call inlines becomes the annotated function in
+  the merged unit (several `IGraphicsInternal`, `ObjectNode`, `Equipment`, `CNetLayerInternal`, `MeleeRing` functions).
+- Not fixable by a source edit: one object where the exe has two copies of a function because `tu_map` grouped two units as
+  one (`Vector3::Zero` 0x004D4F10); header-inline bodies that exist so a factory unit can supply a base destructor.
+
+## 4. Explicit-instantiation units
+
+A few units hold annotated explicit instantiations of STL members, so that the link defines what our code calls:
+`src/Core/PoolStringFind.cpp`, `src/Rendering/ClothVectors.cpp`, `src/Rendering/WStringVector.cpp`,
+`src/Scripting/EffectMatcherVectorStl.cpp`, `src/World/MapNoteList.cpp`. They are not original units: callers' headers
+declare the members with body-less `template<>` specializations (added while decompiling to keep the calls out of line),
+which stops the compiler instantiating them where the original object did. Fold each into its calling unit once those
+declarations are replaced by a source shape that gives the same calls (`docs/compiler_tips.md`, "Template members called
+out of line"). Where the callers' declarations were deleted or written as `template __declspec(noinline)` in the calling
+unit, the calling object defines the member with the exe's bytes. `src/Core/ContainerLinkDefsD.cpp` holds engine template
+bodies (`WStringMap`, `DefaultSet`) that belong in their headers out of class.
+
+## 5. The `Map<int, LocString>` statics
+
+176 dynamic initializers (0x00ACE100..0x00AD4450) build four `Map<int, LocString>` statics per unit in 44 objects (a
+LocString in the argument area, then a call to 0x00411280 with `ecx` = the static; atexit thunks call 0x00411340).
+
+- 0x00411280 is `Map<V>::Map(V value) { defaultValue = value; }` out of line (not `__forceinline`). With `LocString`'s six
+  real members its implicit assignment is the exe's code, and `static Map<int, LocString> m((LocString()));` compiles to
+  the exe's initializer.
+- Only in the `InputWord` object (0x00880570..0x0088E690: `InputWord.cpp`, `KeyRecordMap::Get` 0x00880FF0, `Add`
+  0x00881C70, `InputMapper::BuildKeyNames` 0x00882680) are the four used: they are the key-text tables (keyboard
+  0x00C3B654, mouse +0x38, axis +0x70, gamepad +0xA8). The key is signed (`jge`/`jl` in `find`): `Map<int, LocString>`.
+  Everywhere else they are unreferenced copies defined `static` by `InputModes.h` (and `InputModeGroup.h`), included by
+  22 of the units that have them. `KeyRecordMap::Get` has the shape of `Map::GetOrDefault` and `Add` of `Map::Insert`.
+- Not in the headers yet because (1) `BuildKeyNames`, `Get`, `Add` and the four globals still sit in `InputMapper.cpp`, whose
+  `.bss` then mixes two objects: they move to `src/Input/InputWord.cpp`; (2) VC8 orders a unit's `.bss` statics by name
+  hash, not definition order, and the exe's order (keyboard, mouse, axis, gamepad in `InputWord`) needs the original
+  names. After that `InputModes.h` gets the four statics, `Map(V)` loses `__forceinline` (re-verify all `Map.h`
+  includers), and `KeyRecordMap` becomes `Map<int, LocString>` once the address library names the two members.
+
+## 6. Fesl: the library's real classes
+
+The Fesl code (0x0041CAD0..0x00443FC0) was built into the game as a library. Namespace `Fesl`; the game's RTTI shows
+`Fesl::FeslDate`, `Fesl::FeslDateTime` (the only Fesl classes with RTTI, so the only `/GR` units), and
+`Fesl::ConnectionListener` and `Fesl::AchievementManagerListener` as bases of `OnlineFeatures`.
+
+Evidence used to identify classes:
+
+- Interface and implementation pairs: log strings name `ServiceHubImpl`, `TransactorImpl`, `AllocatorImpl`; each abstract
+  interface has a vftable of `_purecall` slots with the deleting destructor last, and its `<Name>Impl` has the same slots
+  filled. `Allocator`'s interface vftable (0x00AE1770) is the destructor and six pure slots; `AllocatorImpl` (0x00AE2DD4)
+  adds `Allocate` and `Free`, so the global 0x00C1D9E0 is an `AllocatorImpl *`.
+- The service registrar's dump (`ServiceRegistrar's Registered Services/Managers:`) and its entries' `Name()` strings (Core
+  Services (Chunk, Account, UserManager), GameSummaryService, RankingService, AchievementManager, TelemetryManager); each
+  entry's `Initialize` constructs the named objects.
+- The TXN command-name tables each service registers (`NuLogin...`, `GetOwnerAchievements...`, `Hello/Ping/Goodbye...`,
+  `GetSessionId/StartReport...`, `UpdateStats/GetStats...`) and the tag keys each reader parses.
+- Dump headers printed by parameter objects (`TitleInfo:`, `ServerInfo:`, `FrameworkParameters:`).
+
+Classes named: `ServiceHub`/`ServiceHubImpl`, `Transactor`/`TransactorImpl`, the parameter interfaces and implementations
+(`TitleInfo`, `ServerInfo`, `FrameworkParameters`, `AchievementManagerParameters`, `AssociationManagerParameters`,
+`ClubManagerParameters`, `GameManagerParameters`, `TitleParameters`), `ServiceRegistrar` with its `RegisteredService`
+entries, the services (`AccountService`, `ChunkService`, `SystemService`, `GameSummaryService`, `RankingService`,
+`TheaterService`), the managers (`AchievementManager`, `UserManager`, `TelemetryManagerImpl`, `ConnectionManager`),
+`ConnectionStateMachine` with its `StateHandler`s, `ConnectionSession`, `CriticalSection`, the transports
+(`TransactionTransport`, `FeslTransactionTransport`), `PendingTransaction`, `ListenerList`, `HostResolver`,
+`AriesConnection`, `TxnPacket` (methods named after the DirtySDK TagField calls: `Clear`, `SetNumber`, `SetString`,
+`SetBinary`, `Find`, `Delete`, `GetString`, `GetNumber64`, `Reserve`), `TagFieldReader`, and the readers and records of the
+reply formats. Names not shown by the exe are descriptive and carry their evidence in `dev/proposed-names.tsv`.
+
+What the exe says about the original objects:
+
+- Flags: `/O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-` for most files. Groups needing others: the EASTL users
+  (`/DEASTL_USER_DEFINED_ALLOCATOR`, mostly `/GS-`: the achievement and user managers' containers), `FeslDate` and
+  `FeslDateTime` (`/GR`), and the interface destructors that sit alone (`/Ob2`).
+- 0x004216B0..0x004238B0 holds each service's TXN command table followed by that service's reply readers; the services'
+  methods and factories sit later (0x00426..0x0042E..). A command table and its service's factory were in different objects:
+  merged into one unit, the table's body comes first and VC8 gives the factory different registers (0x0042B8B0), so
+  `AccountServiceCommands.cpp` keeps 0x004216B0.
+- An interface's deleting destructor (0x0041CB90, 0x0041CBB0, ...) is emitted with the first vftable that uses it; its
+  implementation's own destructor folds into it. Under `/Ob1` these destructors appear only in a unit that emits the
+  vftables, namely `TitleParametersImpl`'s constructor (0x00429830), which builds every parameter implementation inline
+  and holds them by value; its destructor 0x00429940 is the implicit one. Until the constructor is written against the real
+  member classes they stay in their own `/Ob2` units.
+
+Open: the TXN builders of the theater, ranking and game-summary services, the connection state handlers, and the achievement
+and user managers' EASTL internals are still free functions over private structs (`FeslObject`, `TagFieldOwner`,
+`FeslContext`) in fragment files. Each needs its function rewritten as the class's member against the real types, mostly
+reproducing local register tricks (a fastcall view of a member call, volatile loads); the request builders at 0x0042C4A0,
+0x0042C580, 0x0042C620, 0x0042C910, 0x0042C9B0, 0x0042CA80, 0x0042CCB0 use the fastcall view of the attribute writer
+(0x00427C70). A service's TXN command table moves into its own unit only with the table's globals defined beside it.

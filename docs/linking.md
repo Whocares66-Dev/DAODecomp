@@ -1,0 +1,128 @@
+# Linking: the measuring link, the final link, and declaration-count ties
+
+## 1. The measuring link
+
+`tools/link/build_objs.py` and `tools/link/measure_link.py` check that every translation unit builds and links as one
+program.
+
+1. `build_objs.py --set plain` compiles every `.cpp` in `src/` with VC8 SP1 and its own flags (or its `// FLAGS:`
+   override) into `build/link/plain/objs/`, and caches each object's `daocheck.py` symbol-to-address bindings.
+2. `linklib.py` renames each object's proven references and definitions to one canonical symbol per address
+   (`__dao_<address>`), so the objects agree with each other.
+3. Link inputs: all `src/` objects, the KB971090 CRT (`libcmt.lib`, `libcpmt.lib`), the six built open-source libraries
+   in `third_party/built/` (`nxustream2`, `expat`, `libjpeg`, `ezlcd`, `zlib`, `tinyxml`), the Windows, DirectX and
+   PhysX libraries, import libraries made from the exe's import table, and a gap object that supplies addresses no
+   source defines yet. Git worktrees share the main checkout's `third_party/built/`.
+4. The link runs with `/OPT:NOREF,NOICF` and every annotated `// FUNCTION: 0x...` in the linked image is compared byte
+   for byte with `DAOrigins.exe`. Missing callees stay opaque (`/FORCE:MULTIPLE /FORCE:UNRESOLVED`): the image is a
+   measurement, not a program.
+
+Reported classes: identical, equivalent (registered NONMATCHING), differs, unresolved symbols, duplicate symbols.
+
+### Recurring link errors
+
+| Diagnostic | Cause | Fix |
+|---|---|---|
+| `LNK4006` duplicate symbol | a strong function or explicit template specialization is defined in two units | `inline __declspec(noinline)` for COMDAT bodies shared by several units, or one definition in the owning unit |
+| `LNK2019` / `LNK2001` unresolved | a helper declared `static` in one unit but called from another, a method in the wrong class or unit, or a library not built | external linkage for cross-unit helpers; move the method after checking the disassembly; build all six libraries |
+| daocheck "fills two places" | two functions of one unit emit the same mangled symbol (for example a `reinterpret_cast` wrapper next to the real member) | call the properly typed member |
+| `LNK1179` corrupt COMDAT | two unnamed structs in one unit give colliding synthesized copy constructors | name the structs |
+
+Other rules for headers:
+
+- `Messages/Private/MemberFunctionMessageHandler.h` enables general (16-byte) member pointers. A 4-byte
+  single-inheritance member-function pointer typedef must be declared above that include.
+- `__declspec(noalias)` on a widely used reader is valid only after a full rebuild and link shows no new difference.
+
+## 2. Declaration-count ties
+
+VC8 breaks register-allocation ties with its internal symbol numbering, so a function can compile differently when the
+number of declarations seen earlier in its unit changes, whatever those declarations are. A symbol's hash is
+`index * 32 mod 2048`, so the outcome is a function of the declaration count modulo 64. Any header edit upstream of the
+function can flip it.
+
+Functions known to depend on this are listed in `dev/decl-count-flaky.txt` (`tools/reach_compare.py` reports their
+flips as `LOST_FLAKY` instead of `LOST_CLEAN`): `BuildPrimitiveBlueprint` 0x00557590, `GASGlobalContext` 0x0093BF20,
+`GFxButtonCharacter` 0x009700C0, `GFxStaticTextCharacter` 0x00943490, and `Store::Store` 0x007ED830 (registered
+NONMATCHING). Also affected: `TextureManager::Load` 0x00845D80.
+
+What flips in each case:
+
+- `GASGlobalContext`: the two refcount constants `GFC_REFCOUNT_KEY1` and `GFC_REFCOUNT_KEY2` have equal use counts, so
+  which one takes `edi` and which is an immediate is a tie (46 bytes, operands only).
+- `GFxButtonCharacter`: one independent load is scheduled one instruction later (4 bytes).
+- `GFxStaticTextCharacter`: two independent stack loads swap.
+- `Store::Store`: a constant tie for `ebp`.
+- `BuildPrimitiveBlueprint`: a 4-byte load swap in the first loop, flipped by any member-count change in `ECString.h`.
+
+### Measuring a window
+
+`python tools/declcount_probe.py <file> <0xADDR> --range 0 64` inserts k dummy declarations at a point (top of file,
+after the includes, before the function, inside a header) and checks the function with daocheck; `--remove <file>:<line>`
+removes a line instead. Findings:
+
+- The pattern repeats exactly every 64 declarations; between 10 and 40 of the 64 residues match, depending on the
+  function.
+- Only declarations before the sensitive symbols count. For `Store::Store` that is everything from the top of the unit
+  to the end of `Store`'s class body; its own `.cpp` text, its body-less `template <>` lines and later headers do not
+  matter. For the Scaleform constructors it is the symbols of the constructor's own header and everything before it;
+  declarations after that header have no effect.
+- Weights of removals: a namespace-scope function declaration 1, a data member 1, a member function declaration 2, a
+  body-less `template <>` of a user template member 2, a body-less `template <>` of a `basic_string` member 13.
+- Shared headers move several sensitive functions at once. A change in a header common to `Store::Store`,
+  `TextureManager::Load` and `BuildPrimitiveBlueprint` must keep all three inside their windows; measure each again.
+
+### Working rules
+
+- A needed declaration may be paid for by removing a real duplicate or non-original declaration in the include closure
+  (two names for one exe function, an out-pointer form beside a by-value form, an unused `HandleMessage_X` beside the
+  handler name the exe's RTTI shows). Example: dropping the second declarations of `Find` (0x004CA8D0) and
+  `HasExtensionOfThree` (0x004CA910) in `ECFileAccess/Aliases.h` restored two functions that `~Aliases()` had flipped.
+- Rare explicit specializations belong in a narrow opt-in header (`ECBase/ECListDirectoryEntry.h`) instead of high-reach
+  headers (`Map.h`, `ECBase/ECList.h`, `MessageFactoryRegistry.h`).
+- Never pad with dummy or unused declarations, not even as a HACK: the next header edit moves the window again.
+- When a real change flips one of these and no duplicate can be removed, register the function NONMATCHING in the same
+  change (`AGENTS.md`). `daocheck.py` accepts a registered function that matches again later and only notes it, so the
+  registration survives later header edits. Do not register while the function still matches.
+- Complete restoration of the original units and headers is what makes these outcomes stable; the count then equals the
+  original's by construction.
+
+## 3. The final link
+
+`python tools/link/final_link.py [--force] [--order {none,tu_map,tu_map+comdat}]` links the same plain objects with the
+same renaming and binding as the measuring link, using the game's flags and no `/FORCE` unless asked. Outputs in
+`build/final/`: `summary.json`, `summary-force.json`, `DragonAge.exe` (with `--force`), `.map`, `.pdb`, `link.log`.
+Compare with `python tools/link/pe_compare.py --link-dir build/final --image DragonAge`.
+
+Recipe, all read off the exe's headers:
+
+- Flags: `/OPT:REF /OPT:ICF /LARGEADDRESSAWARE /FIXED:NO /SAFESEH:NO /INCREMENTAL:NO /DEBUG /PDB:DragonAge.pdb
+  /OUT:DragonAge.exe`, Windows subsystem 4.00, stack and heap 1 MB / 4 KB, `/ENTRY:WinMainCRTStartup`,
+  `/INCLUDE:__load_config_used` (with `/SAFESEH:NO` the linker no longer pulls libcmt's `loadcfg.obj`, which the exe
+  has). Without `--force` a link with unresolved symbols writes no image; `--force` adds `/FORCE:MULTIPLE
+  /FORCE:UNRESOLVED`.
+- Libraries in the exe's import-descriptor order (winmm, netapi32, version, kernel32, user32, gdi32, advapi32, shell32,
+  psapi, fmod_event, fmodex, dinput8, d3dx9, d3d9, ws2_32, NxCharacter, NxCooking, PhysXLoader, SpeedTreeRT, binkw32,
+  umbra, ole32, oleaut32), then libcmt, libcpmt, the third-party libraries and the remaining system libraries. The
+  Windows Server 2003 SP1 Platform SDK `Lib` directory comes first in the library path because its import libraries carry
+  the exe's import hints.
+- A reference bound to an exe import thunk is left to the import library. Stdcall C imports whose exe name starts with
+  `_` (binkw32, two FMOD functions) are written as short import objects with name type NAME (`linklib.import_libs`;
+  `lib.exe` cannot take short import objects, so `linklib.write_archive` writes the archive).
+- Our own vftables stay ours (`exe_vftables=False`): substituting the exe's tables makes every virtual method
+  unreachable for `/OPT:REF`.
+- Exports are the exe's table: directives for names the exe does not export are dropped; names no object exports are
+  added as `/ALTERNATENAME:<name>=__dao_<address>` with `/EXPORT:<name>`.
+- After the link, resources are written with UpdateResource (`rsrc_extract.write_resources`) and ProcessAffinityMask 3
+  is set in the load configuration. `___safe_se_handler_table/count` are defined in the gap object as 0 and 4, the
+  exe's values.
+
+Source changes the exports need (not done in the final link itself): `GFxLoader` should carry `GEXPORT`; the five
+`GAcquireInterface` / `GWaitable` exports the exe serves with one folded function at 0x004137C0 need real definitions in
+a GFx file; the `dllexport` on `Graphics::GraphicsCapabilitiesDriver`'s constructor should go.
+
+Without `--force` the link still fails on unresolved symbols, mostly virtual methods that our vftables name and no object
+defines (the exe has them ICF-folded), declarations in our sources that differ from the vendors' real headers (Umbra,
+SpeedTree, `D3DXMatrixLookAtLH`), and a few STL members. Fix by using the vendors' real headers and the real templates
+in those sources. What the resulting image still differs in (sections, imports, load config) is in `docs/image.md`;
+function and data placement is in `docs/layout.md`.
