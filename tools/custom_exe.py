@@ -145,7 +145,7 @@ def crt_absolutes(L, names):
     return out
 
 
-def make_plan(jobs):
+def make_plan(jobs, source_ranges=None):
     """The plan build() links and tools/link/codegate.py measures: the measurements read, exefill's decisions made
     (what our source supplies, what is redirected to the exe's copy, what the exe fills) up to our_references.
     Returns (plan, ctx, exe, facts, libs, implibs, syslibs)."""
@@ -177,9 +177,9 @@ def make_plan(jobs):
     exe = X.Exe(image)
     plan = X.Plan(exe, ctx, compare, pairs, items, inferred, jobs=jobs,
                   log=lambda s: print(s, flush=True))
-    if a.source_ranges is not None:
-        plan.source_ranges = [tuple(int(x, 16) for x in r.split('-')) for r in a.source_ranges.split(',') if r]
-        print('[custom-exe] source limited to %s (bisection; the rest is the exe\'s)' % a.source_ranges, flush=True)
+    if source_ranges is not None:
+        plan.source_ranges = [tuple(int(x, 16) for x in r.split('-')) for r in source_ranges.split(',') if r]
+        print('[custom-exe] source limited to %s (bisection; the rest is the exe\'s)' % source_ranges, flush=True)
     plan.library_sources()
     plan.build_source()
     plan.library_fixups()
@@ -205,7 +205,7 @@ def build(a):
         stale.unlink(missing_ok=True)
     for stale in (LINKDIR / (NAME + '.exe'), LINKDIR / (NAME + '.map')):
         stale.unlink(missing_ok=True)
-    plan, ctx, exe, facts, libs, implibs, syslibs, F, L, M = make_plan(a.jobs)
+    plan, ctx, exe, facts, libs, implibs, syslibs, F, L, M = make_plan(a.jobs, a.source_ranges)
     # the exe's exports no object of ours exports: by an alternate name onto the symbol at that address
     export_flags, added = F.added_exports(ctx, facts['exports'])
     fixed = []
