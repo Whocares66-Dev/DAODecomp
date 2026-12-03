@@ -375,6 +375,23 @@ def audit_loader(im, exe, plan):
                         'directory is not reproduced)' % len(bad), bad)
 
 
+def address_map(img, mapfile, exe, plan):
+    """[(exe lo, exe hi, image lo, what)] for every exe range the image holds: source pieces (our symbol there) and the
+    live exe-filled pieces, sorted (tools/link/snapshot_diff.py translates the exe's addresses to ours with it)."""
+    im = Image(img, mapfile)
+    out = []
+    for lo, hi, pay in plan.source.items:
+        at = expected(plan, im, lo)
+        if at is not None:
+            out.append((lo, hi, at, 'source ' + pay['what'][:100]))
+    for p in plan.live:
+        labels = sorted(p.get('labels', ()))
+        where = [im.sym.get('__dao_%08X' % a) for a in labels]
+        if labels and None not in where:
+            out.append((p['lo'], p['hi'], where[0] - (labels[0] - p['lo']), 'exe ' + p['sec']))
+    return sorted(out)
+
+
 def audit(img, mapfile, exe, plan, log, gap_path, objects, flags, F):
     im = Image(img, mapfile)
     return dict(link=audit_link(log, gap_path, objects, flags, F), imports=audit_imports(im, exe),

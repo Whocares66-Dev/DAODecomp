@@ -827,8 +827,33 @@ class Plan:
         claimed = {pay['anchor'][0] for _lo, _hi, pay in self.source.items if pay['anchor'][0] != 'alias'}
         for name in sorted(self.ext_def):
             if re.fullmatch(r'__dao_[0-9A-F]{8}', name) and name not in claimed and name not in self.redirected_names:
-                self.redirect_ext(name, name, int(name[6:], 16), 'definition of ours that supplies no source piece')
+                at = int(name[6:], 16)
+                other = self.source.find(at)
+                if other and other[2]['kind'] == 'code' and other[2]['anchor'][0] != 'alias' and \
+                        not self.same_body(name, other[2]['anchor'][0]):
+                    # another function of ours supplies that address and this one's bytes or references differ:
+                    # both bodies stay (ours is reached by its own name), never one in place of the other
+                    self.stats['kept: a body of ours that differs from the one at its address'] += 1
+                    continue
+                self.redirect_ext(name, name, at, 'definition of ours that supplies no source piece')
         self.covered_keys = {x[2]['key'] for x in self.source.items}
+
+    def body(self, name):
+        """(bytes, [(offset, type, target name)]) of the section defining external name in our renamed objects (its
+        first definition), or None."""
+        defs = self.ext_def.get(name)
+        if not defs:
+            return None
+        src, k, v = defs[0]
+        c = Coff(self.ctx['objs2'] / (src + '.obj'))
+        sec = c.sections[k]
+        return sec['data'][v:], sorted((o - v, t, c.symbols[i]['name']) for o, i, t in sec['relocs'] if o >= v)
+
+    def same_body(self, a, b):
+        """Whether two of our functions are one body as the linker's /OPT:ICF compares them: equal bytes, relocations
+        of the same types at the same places naming the same symbols."""
+        x, y = self.body(a), self.body(b)
+        return x is not None and x == y
 
     def renamed(self, src, name):
         a = self.ctx['annotated_by_src'].get(src, {}).get(name)

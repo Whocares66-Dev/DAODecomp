@@ -260,6 +260,8 @@ def build(a):
     report['post'] = F.post_link(img)
     import exe_audit as A
     audit = A.audit(img, LINKDIR / (NAME + '.map'), exe, plan, log, absolutes_obj, objects, flags, F)
+    (OUT / 'addrmap.json').write_text(json.dumps(A.address_map(img, LINKDIR / (NAME + '.map'), exe, plan)),
+                                      encoding='utf-8')
     (OUT / 'audit.json').write_text(json.dumps(audit, indent=1), encoding='utf-8')
     report['audit'] = {k: v['ok'] for k, v in audit.items()}
     report['seconds'] = round(time.time() - t0)

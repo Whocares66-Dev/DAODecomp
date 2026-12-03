@@ -9,6 +9,7 @@
 #include "Renderer/FrameBufferResource.h"
 #include <algorithm>
 #include "Renderer/FrameBufferEffects.h"
+#include "Renderer/RenderContext.h"
 #include "TexManager/TextureManager.h"
 #include "SmartData/TokenManager.h"
 #include "Renderer/ICameraInternal.h"
@@ -45,13 +46,19 @@ void *__cdecl GetPreallocatedResource(int index);
 // From
 // src/Rendering/0x00455F50_Renderer_FrameBufferEffects_ForgetBoundTarget.cpp
 
+namespace Renderer
+{
+// The filter quads' render context (0x00C1E930), this file's global: constructed at startup by the initializer
+// table (0x00ACE530; its constructor stores the matrices with movaps: 16-aligned)
+RenderContext s_renderContext;
+} // namespace Renderer
+
 // From src/Rendering/0x00456040_Renderer_FrameBufferEffects_DrawFilterQuad.cpp
 // FUNCTION: 0x00456040
 void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, void *semanticP)
 {
     static void *s_overrideQuad;
     static unsigned char s_keepOverrideQuad;
-    static int s_renderContext;
 
     FrameBufferFilter *filter = static_cast<FrameBufferFilter *>(filterP);
     Graphics::MaterialSemantic *semantic = (Graphics::MaterialSemantic *)semanticP;
@@ -75,7 +82,7 @@ void ::Renderer::FrameBufferEffects::DrawFilterQuad(void *filterP, void *semanti
                         ::Renderer::SetEffectPassFlag();
                         set = true;
                     }
-                    filter->material->Render(quad, &s_renderContext, reinterpret_cast<void *>(1));
+                    filter->material->Render(quad, &::Renderer::s_renderContext, reinterpret_cast<void *>(1));
                     if (set)
                     {
                         ::Renderer::ClearEffectPassFlag();
