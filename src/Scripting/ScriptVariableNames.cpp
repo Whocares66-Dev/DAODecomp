@@ -7,6 +7,20 @@
 unsigned char DAT_00C2C108;
 extern NameEntryPool DAT_00C30178;
 
+typedef ECBase::ECDynArray<ScriptVariableGroupItem> ScriptVariableGroup;
+template __declspec(noinline) Map<unsigned int, ScriptVariableGroup>::Map(ScriptVariableGroup);
+
+// FUNCTION: 0x004E9520
+ScriptVariableNames::ScriptVariableNames() : entries(0), unk4010(0), group(ScriptVariableGroup(0))
+{
+    memset(buckets, 0, 0x4000);
+}
+
+// FUNCTION: 0x004E95B0
+ScriptVariableNames::~ScriptVariableNames()
+{
+}
+
 // NONMATCHING: 175 bytes differ; VC8 colours entry/count the other way round (ebx/edi) and the exe's two inline size computations of the final entries[id] are not shared (219 vs 236 bytes)
 // FUNCTION: 0x004E7EF0
 void ScriptVariableNames::RegisterEntry(Entry *entry)

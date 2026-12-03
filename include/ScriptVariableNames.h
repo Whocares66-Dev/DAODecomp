@@ -1,6 +1,18 @@
 #pragma once
 #include "ScriptVariableNames/String.h"
 #include "ECBase/ECDynArray.h"
+#include "Map.h"
+#include <utility>
+
+// One group of the name table: a word and the (id, id) pairs it holds (0x14 bytes).
+struct ScriptVariableGroupItem
+{
+    int unk0;
+    ECBase::ECDynArray<std::pair<unsigned int, unsigned int> > pairs;
+    ScriptVariableGroupItem() : pairs(0)
+    {
+    }
+};
 
 // The name table (ScriptVariableNames::s_instance, constructor 0x004E9520,
 // destructor 0x004E95B0).
@@ -24,7 +36,7 @@ class ScriptVariableNames
     // destroys an array at +0x4024 (0x004E8550); the constructor builds both
     // (0x004E9300, 0x004E9480). Settled when the constructor and destructor are
     // decompiled.
-    char group[0x20];
+    Map<unsigned int, ECBase::ECDynArray<ScriptVariableGroupItem> > group;
     static ScriptVariableNames s_instance;
     static void RegisterEntry(Entry *entry);
     static void RegisterWellKnown();
