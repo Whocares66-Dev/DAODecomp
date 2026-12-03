@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "gfx/GRefCount.h"
 #include "GFxImageFileInfoKeyData.h"
 #include "GFxResourceData/DataInterface.h"
@@ -126,15 +127,6 @@ GFxResourceData *FUN_0097AEE0(GFxResourceData *out, int a, int b, int c)
     if (p)
         p->Release();
     return out;
-}
-
-// From src/ThirdParty_Scaleform/0x0097B2A0_FUN_0097B2A0.cpp
-// FUNCTION: 0x0097B2A0
-int ScaleformObject::FUN_0097B2A0(float x, float y)
-{
-    if ((flags6A & 0x0c) != 0 && x == unk60 && y == unk64)
-        return 1;
-    return 0;
 }
 
 // From src/ThirdParty_Scaleform/0x0097B3D0_FUN_0097B3D0.cpp
