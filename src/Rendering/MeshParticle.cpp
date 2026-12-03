@@ -392,3 +392,7 @@ void GraphicsStructures::MeshParticle::UpdateSpinAndMovementSpread(void *emitter
 #pragma float_control(pop)
 
 const double g_randomScale15 = 0.00006103702f;
+
+GraphicsStructures::MeshParticle::~MeshParticle()
+{
+}
