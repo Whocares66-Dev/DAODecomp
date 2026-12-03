@@ -900,6 +900,12 @@ class Plan:
                     self.redirected[a] = 'duplicate %s' % it['name']
                     self.stats['redirected: duplicate static data'] += 1
                 continue
+            if not direct(it) and it['status'] != 'identical':
+                # only its section's layout puts it here (no code proves the address): unless its bytes are the exe's,
+                # the place is a guess, and a claim would lay our object over the exe's (a unit's own
+                # __bad_alloc_Message over a float constant, say)
+                self.stats['data refused: a layout-only place whose bytes are not the exe\'s'] += 1
+                continue
             if it['status'] in ('identical', 'unresolved') and fits:
                 anc = self.item_anchor(it, sym)
                 if not anc:
