@@ -4,6 +4,7 @@
 #include "OC3Ent/Face/FxClass.h"
 #include "OC3Ent/Face/FxDataContainer.h"
 #include "OC3Ent/Face/FxAnimCurve.h"
+#include "OC3Ent/Face/FxFaceGraphNodeLink.h"
 
 namespace OC3Ent
 {
@@ -72,6 +73,15 @@ FxDataContainer::FxDataContainer(const FxDataContainer &other) : userData(other.
 
 // Folded with Stub::NoOp at 0x005BDCF0.
 FxAnimCurve::Key::~Key()
+{
+}
+
+// Placed here so the only TU emitting FxObject::vftable and FxObject's scalar deleting
+// destructor COMDAT (0x00A12AF0) sees inline FxObject::~FxObject().
+// FUNCTION: 0x00A12F50
+FxFaceGraphNodeLink::FxFaceGraphNodeLink(const FxFaceGraphNodeLink &other)
+    : FxObject(other), FxDataContainer(other), nameA(other.nameA), node(other.node), nameB(other.nameB),
+      linkFnType(other.linkFnType), list(other.list)
 {
 }
 

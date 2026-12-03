@@ -127,8 +127,9 @@ bool FUN_00A08D30(OC3Ent::Face::FxString &a, OC3Ent::Face::FxString &b)
 }
 
 // FUNCTION: 0x00A08DE0
-bool FUN_00A08DE0(OC3Ent::Face::FxString &value, const char *text)
+bool OC3Ent::Face::operator==(const OC3Ent::Face::FxString &lhs, const char *text)
 {
+    OC3Ent::Face::FxString &value = const_cast<OC3Ent::Face::FxString &>(lhs);
     if (text && value.buf.length == strlen(text))
     {
         unsigned int count = value.buf.length;

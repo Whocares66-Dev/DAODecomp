@@ -966,18 +966,6 @@ template <> FxArchive &FxArray<FxBone>::Serialize(FxArchive &arc)
     return arc;
 }
 
-// FUNCTION: 0x00A14DC0
-template <> FxArray<FxBone>::FxArray(const FxArray &other) : FxArrayStorage<FxBone>(&other)
-{
-    while (count < other.count)
-    {
-        const FxBone *source = other.data + count;
-        FxBone *destination = data + count;
-        ::new (destination) FxBone(source);
-        ++count;
-    }
-}
-
 // FUNCTION: 0x00A14F20
 template <> FxArray<FxBone> &FxArray<FxBone>::operator=(const FxArray &other)
 {
@@ -1144,47 +1132,6 @@ void FxArray<FxUnknown_00A09060::Entry>::DestroyRange16(FxUnknown_00A09060::Entr
             first->~Entry();
 }
 
-// FUNCTION: 0x00A187A0
-FxArrayStorage<FxMasterBonePose>::~FxArrayStorage()
-{
-    FxMasterBonePose *end = data + count;
-    for (FxMasterBonePose *pose = data; pose != end; ++pose)
-        if (pose)
-            pose->~FxMasterBonePose();
-    FxFree(data, capacity * sizeof(FxMasterBonePose));
-    data = 0;
-    count = 0;
-    capacity = 0;
-}
-
-// Appends a bone pose, growing and copying the backing storage when full.
-// FUNCTION: 0x00A18930
-template <> void FxArray<FxMasterBonePose>::PushBack(const FxMasterBonePose &value)
-{
-    if (count >= capacity)
-    {
-        unsigned newCapacity = capacity == 0 ? 1 : capacity * 2;
-        FxArrayStorage<FxMasterBonePose> replacement(newCapacity);
-        while (replacement.count < count)
-        {
-            const FxMasterBonePose *source = data + replacement.count;
-            FxMasterBonePose *destination = replacement.data + replacement.count;
-            new (destination) FxMasterBonePose(source);
-            ++replacement.count;
-        }
-        ConstructMasterBonePose(replacement.data + replacement.count, &value);
-        ++replacement.count;
-        FxSwap(data, replacement.data);
-        FxSwap(capacity, replacement.capacity);
-        FxSwap(count, replacement.count);
-    }
-    else
-    {
-        ConstructMasterBonePose(data + count, &value);
-        ++count;
-    }
-}
-
 // Serializes each pose's index and bone, replacing the array when loading.
 // FUNCTION: 0x00A18AD0
 template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
@@ -1244,19 +1191,6 @@ template <> FxArchive &FxArray<FxMasterBonePose>::Serialize(FxArchive &archive)
         count = length;
     }
     return *ar;
-}
-
-// Copies an array of bone poses.
-// FUNCTION: 0x00A18C50
-template <> FxArray<FxMasterBonePose>::FxArray(const FxArray &other) : FxArrayStorage<FxMasterBonePose>(&other)
-{
-    while (count < other.count)
-    {
-        const FxMasterBonePose *source = other.data + count;
-        FxMasterBonePose *destination = data + count;
-        new (destination) FxMasterBonePose(source);
-        ++count;
-    }
 }
 
 // FUNCTION: 0x00A194B0

@@ -166,5 +166,7 @@ class FxString
     FxString Substring(unsigned int pos, unsigned int count);
     FxWString ToWide();
 };
+
+bool operator==(const FxString &value, const char *text); // 0x00A08DE0
 } // namespace Face
 } // namespace OC3Ent

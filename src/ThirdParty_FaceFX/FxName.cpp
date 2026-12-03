@@ -7,8 +7,6 @@
 #include "OC3Ent/Face/FxUnknown_00A09060.h"
 #include <new>
 
-bool FUN_00A08DE0(OC3Ent::Face::FxString &value, const char *text);
-
 namespace OC3Ent
 {
 namespace Face
@@ -89,7 +87,7 @@ FxString &FxName::GetAsString()
 }
 
 // FUNCTION: 0x00A08FE0
-bool OC3Ent::Face::FxName::FUN_00A08FE0(const char *text) const
+bool OC3Ent::Face::FxName::operator==(const char *text) const
 {
     FxRefString **value = entry;
     if (!value)
@@ -101,7 +99,7 @@ bool OC3Ent::Face::FxName::FUN_00A08FE0(const char *text) const
     }
     const char *argument = (const char *volatile &)text;
     FxRefString *entry = *(FxRefString *volatile *)value;
-    return FUN_00A08DE0(entry->string, argument);
+    return entry->string == argument;
 }
 
 // FUNCTION: 0x00A09010

@@ -11,8 +11,6 @@
 #include <math.h>
 #include <string.h>
 
-bool FUN_00A08DE0(OC3Ent::Face::FxString &value, const char *text);
-
 namespace OC3Ent
 {
 namespace Face
@@ -118,7 +116,7 @@ int FxCompiledFaceGraphNode::GetCompiledNodeType(FxFaceGraphNode *node)
     const ptrdiff_t end = cursor + sizeof(g_fxCompiledNodeTypes);
     do
     {
-        if (name.FUN_00A08FE0(*reinterpret_cast<const char *const *>(cursor)))
+        if (name == *reinterpret_cast<const char *const *>(cursor))
             return g_fxCompiledNodeTypes[index].type;
         cursor += sizeof(FxCompiledNodeType);
         ++index;
@@ -177,7 +175,7 @@ bool FxCompiledFaceGraphHash::Find(const char *text, unsigned int &out)
     FxCompiledHashEntry *end = entry + bucket->count;
     for (; entry != end; ++entry)
     {
-        if (::FUN_00A08DE0(entry->key, text))
+        if (entry->key == text)
         {
             ++hits;
             out = entry->value;
@@ -199,7 +197,7 @@ bool FxCompiledFaceGraphHash::Contains(const char *text)
     FxCompiledHashEntry *end = entry + bucket->count;
     for (; entry != end; ++entry)
     {
-        if (::FUN_00A08DE0(entry->key, text))
+        if (entry->key == text)
         {
             ++hits;
             return true;
@@ -221,7 +219,7 @@ void FUN_00A1AAB0(FxCompiledFaceGraphLink *storage)
 }
 
 // FUNCTION: 0x00A1AB50
-int FxCompiledFaceGraph::FUN_00A1AB50(FxName &name)
+int FxCompiledFaceGraph::FindNodeIndex(FxName &name)
 {
     unsigned int index = static_cast<unsigned int>(-1);
     hash.Find(name.GetCString(), index);

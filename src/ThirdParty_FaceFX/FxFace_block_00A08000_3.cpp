@@ -2,8 +2,6 @@
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 #include <string.h>
 
-bool FUN_00A08DE0(OC3Ent::Face::FxString &value, const char *text);
-
 namespace OC3Ent
 {
 namespace Face
@@ -27,7 +25,7 @@ bool FxUnknown_00A09060::Insert(const char *text, FxRefString **const &slot)
     {
         if (p == end)
             break;
-        if (::FUN_00A08DE0(p->text, text))
+        if (p->text == text)
         {
             ++hits;
             return false;

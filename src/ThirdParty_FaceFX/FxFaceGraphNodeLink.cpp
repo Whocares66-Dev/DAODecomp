@@ -77,13 +77,6 @@ template <> FxArray<float> *FxArray<float>::InitializeCopy(const FxArray &other)
     return this;
 }
 
-// FUNCTION: 0x00A12F50
-FxFaceGraphNodeLink::FxFaceGraphNodeLink(const FxFaceGraphNodeLink &other)
-    : FxObject(other), FxDataContainer(other), nameA(other.nameA), node(other.node), nameB(other.nameB),
-      linkFnType(other.linkFnType), list(other.list)
-{
-}
-
 // FUNCTION: 0x00A12FF0
 FxFaceGraphNodeLink::~FxFaceGraphNodeLink()
 {

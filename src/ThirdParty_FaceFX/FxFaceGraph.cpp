@@ -6,8 +6,6 @@
 #include <new>
 #include <string.h>
 
-bool FUN_00A08DE0(OC3Ent::Face::FxString &value, const char *text);
-
 namespace OC3Ent
 {
 namespace Face
@@ -413,7 +411,7 @@ inline __declspec(noinline) bool FxHashTable::Find(const char *text, FxFaceGraph
     FxFaceGraphNodeHashEntry *end = entry + bucket->count;
     for (; entry != end; ++entry)
     {
-        if (::FUN_00A08DE0(entry->name, text))
+        if (entry->name == text)
         {
             ++self->hits;
             out = entry->node;
@@ -503,7 +501,7 @@ bool FxFaceGraphNodeHash::Insert(const char *text, FxFaceGraphNode **slot)
             bucket.PushBack(e);
             return true;
         }
-        if (::FUN_00A08DE0(p->name, text))
+        if (p->name == text)
         {
             ++hits;
             return false;

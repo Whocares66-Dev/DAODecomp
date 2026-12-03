@@ -1,8 +1,6 @@
 #include <new>
 #include "OC3Ent/Face/FxUnknown_00A09060.h"
 
-bool FUN_00A08DE0(OC3Ent::Face::FxString &value, const char *text);
-
 namespace OC3Ent
 {
 namespace Face
@@ -20,7 +18,7 @@ bool FxUnknown_00A09060::Find(const char *text, FxRefString **&out)
     Entry *end = p + bucket->count;
     while (p != end)
     {
-        if (FUN_00A08DE0(p->text, text))
+        if (p->text == text)
         {
             ++hits;
             out = p->slot;
@@ -102,7 +100,7 @@ bool FxUnknown_00A09060::Remove(const char *text)
     Entry *end = item + bucket->count;
     while (item != end)
     {
-        if (FUN_00A08DE0(item->text, text))
+        if (item->text == text)
         {
             ++removed;
             bucket->Remove(item - bucket->data);

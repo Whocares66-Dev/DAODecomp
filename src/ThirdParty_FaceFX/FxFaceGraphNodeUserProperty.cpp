@@ -37,6 +37,9 @@ template <> __forceinline FxArrayBase<FxString>::~FxArrayBase()
 {
     FxArray<FxString>::DestroyRange(data, data + length);
     FxFree(data, size * sizeof(FxString));
+    data = 0;
+    length = 0;
+    size = 0;
 }
 
 // FUNCTION: 0x00A132F0

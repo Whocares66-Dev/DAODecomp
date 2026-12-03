@@ -209,7 +209,7 @@ class FxCompiledFaceGraph
     void Update(float time, FxArray<FxChannelNodeState> *states, bool *updated); // 0x00A19B60
     void VisitNode(FxFaceGraphNode *node, FxArray<FxFaceGraphNode *> *ordered,
                    FxCompiledFaceGraphHash *seen); // 0x00A1B540
-    int FUN_00A1AB50(FxName &name);                // 0x00A1AB50
+    int FindNodeIndex(FxName &name);               // 0x00A1AB50
     void Compile(FxFaceGraph *graph);              // 0x00A1BE80
 };
 

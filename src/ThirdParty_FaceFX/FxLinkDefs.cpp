@@ -86,35 +86,6 @@ template <> void FxArray<FxBone>::Reserve(unsigned int length)
     ReserveObjects(*this, length);
 }
 
-// FUNCTION: 0x00A187F0
-template <> void FxArray<FxMasterBonePose>::Reserve(unsigned n)
-{
-    if (n > capacity)
-    {
-        FxArrayStorage<FxMasterBonePose> temp(n, FxArrayStorage<FxMasterBonePose>::storeImmediately);
-        unsigned i = temp.count;
-        while (i < count)
-        {
-            const FxMasterBonePose *source = data + i;
-            FxMasterBonePose *dest = temp.data + i;
-            new (dest) FxMasterBonePose(source);
-            temp.count = i + 1;
-            i = temp.count;
-        }
-
-        FxMasterBonePose *oldData = data;
-        data = temp.data;
-        temp.data = oldData;
-        _ReadWriteBarrier();
-        unsigned oldCapacity = capacity;
-        static_cast<volatile unsigned &>(capacity) = n;
-        static_cast<volatile unsigned &>(temp.capacity) = oldCapacity;
-        unsigned oldSize = count;
-        count = i;
-        temp.count = oldSize;
-    }
-}
-
 // FUNCTION: 0x00A1ABD0
 template <> void FxArray<FxCompiledFaceGraphLink>::Reserve(unsigned int length)
 {

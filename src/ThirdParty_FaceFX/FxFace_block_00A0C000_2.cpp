@@ -52,7 +52,7 @@ void FxActorInstance::PlayAnimAt(const FxName &group, const FxName &animation, f
         for (i = 0; i < curves; i++)
         {
             FxAnimCurve *curve = &playback.anim->curves.data[i];
-            int index = graph->FUN_00A1AB50(curve->name);
+            int index = graph->FindNodeIndex(curve->name);
             if (index != -1)
             {
                 FxCompiledFaceGraphNode *node = &graph->nodes.data[index];

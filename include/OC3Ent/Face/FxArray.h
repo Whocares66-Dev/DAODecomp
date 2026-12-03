@@ -170,20 +170,21 @@ template <> __forceinline FxArray<float>::FxArray(const FxArray &other)
     InitializeCopy(other);
 }
 
-template <class T> __forceinline void FxPushBackPointer(FxArray<T *> &array, T *const &value)
+template <class T> __forceinline void FxPushBackPointer(FxArray<T *> &arrayRef, T *const &value)
 {
-    if (array.count >= array.capacity)
+    FxArray<T *> *__restrict array = &arrayRef;
+    if (array->count >= array->capacity)
     {
         struct Growth
         {
             T **data;
             unsigned int capacity, count;
         } temp;
-        if (array.capacity == 0)
+        if (array->capacity == 0)
             temp.capacity = 1;
         else
         {
-            temp.capacity = array.capacity * 2;
+            temp.capacity = array->capacity * 2;
             if (!temp.capacity)
             {
                 temp.data = 0;
@@ -193,28 +194,28 @@ template <class T> __forceinline void FxPushBackPointer(FxArray<T *> &array, T *
         temp.data = static_cast<T **>(FxAlloc(temp.capacity * sizeof(T *)));
     copyElements:
         temp.count = 0;
-        for (; temp.count < array.count; ++temp.count)
+        for (; temp.count < array->count; ++temp.count)
         {
             T **destination = temp.data + temp.count;
             if (destination)
-                *destination = array.data[temp.count];
+                *destination = array->data[temp.count];
         }
         T **destination = temp.data + temp.count;
         if (destination)
             *destination = value;
-        T **oldData = array.data;
-        array.data = temp.data;
-        unsigned oldCapacity = array.capacity;
-        static_cast<volatile unsigned &>(array.capacity) = temp.capacity;
-        static_cast<volatile unsigned &>(array.count) = temp.count + 1;
+        T **oldData = array->data;
+        array->data = temp.data;
+        unsigned oldCapacity = array->capacity;
+        static_cast<volatile unsigned &>(array->capacity) = temp.capacity;
+        static_cast<volatile unsigned &>(array->count) = temp.count + 1;
         FxFree(oldData, oldCapacity * sizeof(T *));
     }
     else
     {
-        T **destination = array.data + array.count;
+        T **destination = array->data + array->count;
         if (destination)
             *destination = value;
-        ++array.count;
+        ++array->count;
     }
 }
 

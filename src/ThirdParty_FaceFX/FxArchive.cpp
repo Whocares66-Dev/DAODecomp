@@ -6,8 +6,6 @@
 #include "OC3Ent/Face/FxArchive.h"
 #include "OC3Ent/Face/FxArrayBaseCopy.h"
 
-bool FUN_00A08DE0(OC3Ent::Face::FxString &value, const char *text);
-
 namespace
 {
 // A constructed placement argument preserves the registry initialization unwind
@@ -599,7 +597,7 @@ bool FxArchive::ClassVersions::Find(const char *text, unsigned short &out)
     ClassVersion *end = p + bucket->count;
     while (p != end)
     {
-        if (FUN_00A08DE0(p->name, text))
+        if (p->name == text)
         {
             ++hits;
             out = p->version;
@@ -783,7 +781,7 @@ bool FxArchive::ClassVersions::Insert(const char *text, const unsigned short &ve
             bucket->PushBack(item);
             return true;
         }
-        if (FUN_00A08DE0(entry->name, text))
+        if (entry->name == text)
         {
             ++hits;
             return false;

@@ -82,7 +82,7 @@ template <class T> class FxList
         return Iterator(head);
     }
 
-    __forceinline void Clear()
+    inline void RemoveAll() // FxList<FxActor*> 0x00A0A5A0
     {
         if (head)
         {
@@ -99,15 +99,19 @@ template <class T> class FxList
         }
     }
 
-    __forceinline ~FxList()
+    inline ~FxList() // FxList<FxActorInstance*> 0x00A0A870
     {
-        Clear();
+        RemoveAll();
+        if (head)
+        {
+            FxFree(head, sizeof(FxListNode<T>));
+            head = 0;
+        }
     }
 
     Iterator Find(const T &element); // FxList<FxActor*> 0x00A0A2A0
     void PushBack(const T &element); // FxList<FxActor*> 0x00A0A320
     void RemoveAll(const T &value);  // FxList<FxRefString*> 0x00A08C30
-    void RemoveAll();                // FxList<FxActor*> 0x00A0A5A0
     void Destroy();                  // FxList<FxActor*> 0x00A0A870
     void Remove(Iterator pos);       // FxList<FxActor*> 0x00A0A8A0
 };

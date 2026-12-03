@@ -183,7 +183,7 @@ void FxMasterBoneListEntry::LinkToFaceGraph(FxFaceGraph *graph, FxCompiledFaceGr
             FxBone &posedBone = node->bones.data[i];
             if (posedBone.name == bone.name)
             {
-                FxMasterBonePose pose(compiled->FUN_00A1AB50(node->name), posedBone.name,
+                FxMasterBonePose pose(compiled->FindNodeIndex(node->name), posedBone.name,
                                       posedBone.position - bone.position, posedBone.rotation,
                                       posedBone.scale - bone.scale);
                 poses.PushBack(pose);
