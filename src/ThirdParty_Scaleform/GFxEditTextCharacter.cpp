@@ -1184,6 +1184,75 @@ void GFxEditTextCharacter::SetWideCursor(bool wideCursor)
     }
 }
 
+// FUNCTION: 0x0092B910
+bool GFxEditTextCharacter::SetStandardMember(StandardMember member, const GASValue &val, bool opcodeFlag)
+{
+    switch (member)
+    {
+    case M_x: {
+        Matrix m = GetMatrix();
+        GASNumber xval = PixelsToTwips(val.ToNumber(GetASEnvironment()));
+        GPointF p;
+        p.y = (Float)xval;
+        p.x = (Float)xval;
+        p = m.TransformByInverse(p);
+        const GRectF &viewRect = pDocument->GetViewRect();
+        p.x -= viewRect.Left;
+        p = m.Transform(p);
+        GASValue newVal;
+        newVal.SetNumber(TwipsToPixels(p.x));
+        if (GFxASCharacter::SetStandardMember(M_x, newVal, false))
+        {
+            if (pGeomData)
+                pGeomData->X = int(xval > 0 ? xval + 0.5 : xval - 0.5);
+            return true;
+        }
+        return false;
+    }
+    case M_y: {
+        GASNumber yval = PixelsToTwips(val.ToNumber(GetASEnvironment()));
+        Matrix m = GetMatrix();
+        GPointF p(0.0f, (Float)yval);
+        p = m.TransformByInverse(p);
+        const GRectF &viewRect = pDocument->GetViewRect();
+        p.y -= viewRect.Top;
+        p = m.Transform(p);
+        GASValue newVal;
+        newVal.SetNumber(TwipsToPixels(p.y));
+        if (GFxASCharacter::SetStandardMember(M_y, newVal, false))
+        {
+            if (pGeomData)
+                pGeomData->Y = int(yval > 0 ? yval + 0.5 : yval - 0.5);
+            return true;
+        }
+        return false;
+    }
+    case M_width: {
+        Float width = (Float)PixelsToTwips(val.ToNumber(GetASEnvironment()));
+        GRectF viewRect = pDocument->GetViewRect();
+        viewRect.Right = viewRect.Left + width;
+        pDocument->SetViewRect(viewRect);
+        Flags |= Flags_NeedUpdateGeomData;
+        return true;
+    }
+    case M_height: {
+        Float height = (Float)PixelsToTwips(val.ToNumber(GetASEnvironment()));
+        GRectF viewRect = pDocument->GetViewRect();
+        viewRect.Bottom = viewRect.Top + height;
+        pDocument->SetViewRect(viewRect);
+        Flags |= Flags_NeedUpdateGeomData;
+        return true;
+    }
+    case M_xscale:
+    case M_yscale:
+    case M_rotation:
+        Flags |= Flags_NeedUpdateGeomData;
+    default:
+        break;
+    }
+    return GFxASCharacter::SetStandardMember(member, val, opcodeFlag) ? true : false;
+}
+
 // FUNCTION: 0x0092B4B0
 void GFxEditTextCharacter::OnEventUnload()
 {
