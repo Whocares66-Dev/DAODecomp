@@ -76,20 +76,20 @@ void Fesl::TheaterService::FUN_00428D60(TxnPacket *out, char fav, char full, cha
                                               unsigned size, TagFieldReader *attrs, const char *player,
                                               const char *game, const char *playerUid, const char *gameUid)
 {
-    out->FUN_0041FE20();
+    out->Clear();
     out->SetMessageType(0x4c4c5354);
     out->SetUnk28(3);
-    out->FUN_00424580("FILTER-FAV-ONLY", fav != 0);
-    out->FUN_00424580("FILTER-NOT-FULL", full != 0);
-    out->FUN_00424580("FILTER-NOT-PRIVATE", priv != 0);
-    out->FUN_00424580("FILTER-NOT-CLOSED", closed != 0);
-    out->FUN_00424580("FILTER-MIN-SIZE", size);
+    out->SetNumber("FILTER-FAV-ONLY", fav != 0);
+    out->SetNumber("FILTER-NOT-FULL", full != 0);
+    out->SetNumber("FILTER-NOT-PRIVATE", priv != 0);
+    out->SetNumber("FILTER-NOT-CLOSED", closed != 0);
+    out->SetNumber("FILTER-MIN-SIZE", size);
     if (attrs)
         attrs->vf58(out, "FILTER-ATTR-U-", "");
-    out->FUN_00424690("FAV-PLAYER", player);
-    out->FUN_00424690("FAV-GAME", game);
-    out->FUN_00424690("FAV-PLAYER-UID", playerUid);
-    out->FUN_00424690("FAV-GAME-UID", gameUid);
+    out->SetString("FAV-PLAYER", player);
+    out->SetString("FAV-GAME", game);
+    out->SetString("FAV-PLAYER-UID", playerUid);
+    out->SetString("FAV-GAME-UID", gameUid);
 }
 
 // Creates the lobby service for the shared hub.

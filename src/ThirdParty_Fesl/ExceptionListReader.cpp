@@ -8,7 +8,7 @@ namespace Fesl
 {
 static __forceinline bool ReadExceptionName(TxnPacket *owner, const char *key, char *name, int size)
 {
-    unsigned char *value = owner->FUN_0041FC40(key);
+    unsigned char *value = owner->Find(key);
     if (value)
     {
         DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(name), size, (unsigned char *)"");
@@ -27,7 +27,7 @@ bool ExceptionListReader::FUN_004223B0(char *name, int size, int *error)
     if (ReadExceptionName(owner, key, name, size))
     {
         sprintf(key, "exceptions.%d.errorCode", index);
-        const char *code = reinterpret_cast<const char *>(owner->FUN_0041FC40(key));
+        const char *code = reinterpret_cast<const char *>(owner->Find(key));
         *error = code ? DirtySDK::TagFieldGetNumber(code, -1) : -1;
         ++index;
         return true;

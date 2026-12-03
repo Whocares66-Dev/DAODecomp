@@ -21,8 +21,8 @@ class FeslBuf
 class FeslObject : public FeslBuf
 {
   public:
-    void FUN_00424580(const char *, unsigned);
-    void FUN_00424690(const char *, const char *);
+    void SetNumber(const char *, unsigned);
+    void SetString(const char *, const char *);
     void FUN_0042C620(FeslObject *, const char *, struct LocalData *, unsigned *);
     void FUN_00427C70(FeslObject *, const char *, unsigned, unsigned, FeslPair *, unsigned);
 };
@@ -75,48 +75,6 @@ struct FeslOwner
 };
 // Finds a request by its identifier and reports a timeout.
 
-struct Pair12
-{
-    unsigned a;
-    int b;
-    Pair12 *next;
-};
-struct FeslResultRec
-{
-    Pair12 *node;
-    Pair12 **bucket;
-    bool inserted;
-    FeslResultRec()
-    {
-    }
-    FeslResultRec(Pair12 *n, Pair12 **b, bool i)
-    {
-        node = n;
-        inserted = i;
-        bucket = b;
-    }
-};
-struct Growth
-{
-    bool changed;
-    unsigned count;
-};
-struct Policy
-{
-    void FUN_0042E400(Growth *, unsigned, unsigned, unsigned);
-};
-struct Table
-{
-    int unk0;
-    Pair12 **buckets;
-    unsigned count;
-    unsigned size;
-    Policy policy;
-    Pair12 *FUN_00425990(const Pair12 *);
-    void FUN_004259F0(unsigned);
-    FeslResultRec FUN_0042E620(const Pair12 *, int);
-};
-
 // Inserts a node if its key is absent and returns the node and bucket.
 
 void *__stdcall FUN_00421550(size_t);
@@ -160,22 +118,6 @@ struct FeslItem
 // known from the exe.
 
 extern char *DAT_00BF15C8;
-
-struct FeslTxn
-{
-    char pad0[0x18];
-    int unk18;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *key, char *value);
-};
-
-struct FeslNet
-{
-    void FUN_0042B6D0(FeslTxn *a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11,
-                      int a12, int a13);
-    void FUN_0042E8D0(FeslTxn *a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11,
-                      int a12, int a13);
-};
 
 struct FeslData
 {
@@ -412,21 +354,21 @@ void FeslObject::FUN_0042C620(FeslObject *obj, const char *session, LocalData *d
     const char *txn = DAT_00BF1958;
     obj->Reset();
     obj->type = 0x6773756d;
-    obj->FUN_00424690("TXN", txn);
-    obj->FUN_00424690("sessionId", session);
+    obj->SetString("TXN", txn);
+    obj->SetString("sessionId", session);
     sprintf(buf, "%I64d", data->user);
-    obj->FUN_00424690("userId", buf);
-    obj->FUN_00424690("teamId", data->team);
+    obj->SetString("userId", buf);
+    obj->SetString("teamId", data->team);
     sprintf(buf, "%I64d", data->clan);
-    obj->FUN_00424690("clanId", buf);
-    obj->FUN_00424580("host", data->host != 0);
-    obj->FUN_00424580("playNow", data->playNow != 0);
-    obj->FUN_00424580("invite", data->invite != 0);
-    obj->FUN_00424580("playerPosition", data->position);
-    obj->FUN_00424580("disconnectPoint", 0);
-    obj->FUN_00424580("score", data->score);
-    obj->FUN_00424580("timePlayed", data->finish - data->start);
-    obj->FUN_00424690("outcome", data->outcome);
+    obj->SetString("clanId", buf);
+    obj->SetNumber("host", data->host != 0);
+    obj->SetNumber("playNow", data->playNow != 0);
+    obj->SetNumber("invite", data->invite != 0);
+    obj->SetNumber("playerPosition", data->position);
+    obj->SetNumber("disconnectPoint", 0);
+    obj->SetNumber("score", data->score);
+    obj->SetNumber("timePlayed", data->finish - data->start);
+    obj->SetString("outcome", data->outcome);
     const char *key = DAT_00BF12AC;
     sprintf(time, "%u", data->finish);
     pair.key = key;

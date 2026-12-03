@@ -33,7 +33,7 @@ Fesl::AchievementGroupDefinition::AchievementGroupDefinition()
 
 static __forceinline bool ReadGroupString(Fesl::TxnPacket *owner, const char *key, char *out)
 {
-    unsigned char *field = owner->FUN_0041FC40(key);
+    unsigned char *field = owner->Find(key);
     if (field)
     {
         DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(out), 32, (unsigned char *)"");
@@ -41,22 +41,6 @@ static __forceinline bool ReadGroupString(Fesl::TxnPacket *owner, const char *ke
     }
     out[0] = 0;
     return false;
-}
-
-// From src/ThirdParty_Fesl/0x00422120_FUN_00422120.cpp
-// Reads the next achievement group name and attributes.
-// FUNCTION: 0x00422120
-bool Fesl::NextChunkReader::FUN_00422120(AchievementGroupDefinition *out)
-{
-    int storage[16];
-    char *key = (char *)storage;
-    sprintf(key, "achiGrpDefs.%d.name", index);
-    if (!ReadGroupString(owner, key, out->name))
-        return false;
-    sprintf(key, "achiGrpDefs.%d.attribs.{", index);
-    out->fields.FUN_0041D200(owner, key, "}");
-    ++index;
-    return true;
 }
 
 // FUNCTION: 0x004224B0 Fesl::TagFieldReader::`scalar deleting destructor'

@@ -45,7 +45,7 @@ void TransactorImpl::OnError(int error)
 
 static __forceinline bool ReadDefinitionString(Fesl::TxnPacket *owner, const char *key, char *out)
 {
-    unsigned char *field = owner->FUN_0041FC40(key);
+    unsigned char *field = owner->Find(key);
     if (field)
     {
         FieldString(field, out, 32);
@@ -55,40 +55,9 @@ static __forceinline bool ReadDefinitionString(Fesl::TxnPacket *owner, const cha
     return false;
 }
 
-// From src/ThirdParty_Fesl/0x00421FF0_FUN_00421FF0.cpp
-// Reads the next achievement definition and advances the index.
-// FUNCTION: 0x00421FF0
-bool Fesl::NextChunkReader::FUN_00421FF0(FeslUnknown_00426370 *out)
-{
-    int storage[16];
-    char *key = (char *)storage;
-    sprintf(key, "achiDefs.%d.name", index);
-    if (!ReadDefinitionString(owner, key, out->key))
-        return false;
-    sprintf(key, "achiDefs.%d.groupName", index);
-    ReadDefinitionString(owner, key, out->group);
-    unsigned char *value;
-    sprintf(key, "achiDefs.%d.pos", index);
-    value = owner->FUN_0041FC40(key);
-    out->id = value ? FieldNumber(value, -1) : -1;
-    sprintf(key, "achiDefs.%d.attribs.{", index);
-    out->fields.FUN_0041D200(owner, key, "}");
-    ++index;
-    return true;
-}
-
-struct MemcheckText16
-{
-    int v[4];
-};
 struct MemcheckText32
 {
     int v[8];
-};
-struct MemcheckEntry
-{
-    unsigned addr;
-    int len;
 };
 __forceinline bool ReadMemcheckString(unsigned char *p, MemcheckText32 &value)
 {
@@ -99,52 +68,5 @@ __forceinline bool ReadMemcheckString(unsigned char *p, MemcheckText32 &value)
     }
     ((char *)&value)[0] = 0;
     return false;
-}
-
-// From src/ThirdParty_Fesl/0x004229A0_FUN_004229A0.cpp
-// Reads memcheck entries and combines the stored text with the salt.
-// FUNCTION: 0x004229A0
-Fesl::MemCheckRequest::MemCheckRequest(TxnPacket *owner)
-{
-    this->owner = owner;
-    this->text[0] = 0;
-    unsigned char *p = owner->FUN_0041FC40("salt");
-
-    this->salt = p ? FieldNumber(p, 0) : 0;
-    p = this->owner->FUN_0041FC40("type");
-    int type = p ? FieldNumber(p, 0) : 0;
-    int i = 0;
-    p = this->owner->FUN_0041FC40("memcheck.[]");
-    if (!p)
-        return;
-    {
-        int count = FieldNumber(p, 0);
-        if (count > 0)
-        {
-            MemcheckEntry entries[32];
-            MemcheckText32 addrkey, lenkey, value;
-            for (; i < count; ++i)
-            {
-                sprintf((char *)&addrkey, "memcheck.%d.addr", i);
-                sprintf((char *)&lenkey, "memcheck.%d.len", i);
-                p = this->owner->FUN_0041FC40((char *)&addrkey);
-                if (ReadMemcheckString(p, value))
-                    sscanf((char *)&value, "0x%x", &entries[i].addr);
-                else
-                    entries[i].addr = 0;
-                p = this->owner->FUN_0041FC40((char *)&lenkey);
-                entries[i].len = p ? FieldNumber(p, 0) : 0;
-            }
-            if (!type)
-                this->text[0] = 0;
-            unsigned n = 0;
-            MemcheckText16 buf = {{0}};
-            strncpy((char *)&buf, this->text, 8);
-            sscanf((char *)&buf, "%x", &n);
-            n ^= this->salt;
-            sprintf((char *)&buf, "%08x", n);
-            strncpy(this->text, (char *)&buf, 8);
-        }
-    }
 }
 

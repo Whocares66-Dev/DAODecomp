@@ -47,7 +47,7 @@ Fesl::TelemetryManagerImpl::~TelemetryManagerImpl()
 
 static __forceinline void ReadSettingString(Fesl::TxnPacket *owner, const char *key, char *dst, int size)
 {
-    unsigned char *p = owner->FUN_0041FC40(key);
+    unsigned char *p = owner->Find(key);
     if (p)
         DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(dst), size, (unsigned char *)"");
     else
@@ -60,13 +60,6 @@ static __forceinline int ReadSettingNumber(unsigned char *field, int fallback)
 }
 
 #pragma pack(push, 1)
-struct CurrentTimeText
-{
-    char first;
-    int a, b, c, d, e, f, g;
-    short h;
-    char last;
-};
 #pragma pack(pop)
 
 // From src/ThirdParty_Fesl/0x004236A0_FUN_004236A0.cpp

@@ -3,21 +3,6 @@
 #include "Fesl/TxnPacket.h"
 #include "Fesl/TheaterService.h"
 #include "Fesl/FeslDate.h"
-class FeslBuf
-{
-  public:
-    void Reset();
-};
-class FeslObject : public FeslBuf
-{
-  public:
-    char pad[0x18];
-    unsigned unk18;
-    char pad1[0xc];
-    unsigned unk28;
-    void FUN_00424580(const char *, unsigned);
-    void FUN_00424690(const char *, const char *);
-};
 // Initializes a Fesl request with game and player filters.
 // From src/ThirdParty_Fesl/0x0042D4B0_FUN_0042D4B0.cpp
 // FUNCTION: 0x0042D4B0
@@ -26,33 +11,33 @@ void Fesl::TheaterService::FUN_0042D4B0(TxnPacket *p, unsigned lid, int type, bo
                                               const char *game, int gid, unsigned count, const char *playeruid,
                                               const char *gameuid)
 {
-    p->FUN_0041FE20();
+    p->Clear();
     p->SetMessageType(0x474c5354);
     p->SetUnk28(3);
-    p->FUN_00424580("LID", lid);
+    p->SetNumber("LID", lid);
     switch (type)
     {
     case 0:
-        p->FUN_00424690("TYPE", "G");
+        p->SetString("TYPE", "G");
         break;
     case 1:
-        p->FUN_00424690("TYPE", "P");
+        p->SetString("TYPE", "P");
         break;
     }
-    p->FUN_00424580("FILTER-FAV-ONLY", fav != 0);
-    p->FUN_00424580("FILTER-NOT-FULL", full != 0);
-    p->FUN_00424580("FILTER-NOT-PRIVATE", priv != 0);
-    p->FUN_00424580("FILTER-NOT-CLOSED", closed != 0);
-    p->FUN_00424580("FILTER-MIN-SIZE", minsize);
+    p->SetNumber("FILTER-FAV-ONLY", fav != 0);
+    p->SetNumber("FILTER-NOT-FULL", full != 0);
+    p->SetNumber("FILTER-NOT-PRIVATE", priv != 0);
+    p->SetNumber("FILTER-NOT-CLOSED", closed != 0);
+    p->SetNumber("FILTER-MIN-SIZE", minsize);
     if (attrs)
         static_cast<TagFieldReader *>(attrs)->vf58(p, "FILTER-ATTR-U-", "");
-    p->FUN_00424690("FAV-PLAYER", player);
-    p->FUN_00424690("FAV-GAME", game);
+    p->SetString("FAV-PLAYER", player);
+    p->SetString("FAV-GAME", game);
     if (gid > 0)
-        p->FUN_00424580("GID", gid);
-    p->FUN_00424580("COUNT", count);
-    p->FUN_00424690("FAV-PLAYER-UID", playeruid);
-    p->FUN_00424690("FAV-GAME-UID", gameuid);
+        p->SetNumber("GID", gid);
+    p->SetNumber("COUNT", count);
+    p->SetString("FAV-PLAYER-UID", playeruid);
+    p->SetString("FAV-GAME-UID", gameuid);
 }
 
 class FeslContext

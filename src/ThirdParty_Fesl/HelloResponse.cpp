@@ -27,7 +27,7 @@ __forceinline Fesl::FeslDateTime::FeslDateTime() : hour(0), minute(0), second(0)
 
 static __forceinline void ReadSettingString(Fesl::TxnPacket *owner, const char *key, char *dst, int size)
 {
-    unsigned char *p = owner->FUN_0041FC40(key);
+    unsigned char *p = owner->Find(key);
     if (p)
         DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(dst), size, (unsigned char *)"");
     else
@@ -57,18 +57,18 @@ struct CurrentTimeText
 Fesl::HelloResponse::HelloResponse(TxnPacket *fields)
 {
     owner = fields;
-    unsigned char *p = owner->FUN_0041FC40("theaterPort");
+    unsigned char *p = owner->Find("theaterPort");
     theaterPort = p ? ReadSettingNumber(p, 0) : 0;
-    p = owner->FUN_0041FC40("messengerPort");
+    p = owner->Find("messengerPort");
     messengerPort = p ? ReadSettingNumber(p, 0) : 0;
     ReadSettingString(owner, "theaterIp", theaterIp, 64);
     ReadSettingString(owner, "messengerIp", messengerIp, 64);
     ReadSettingString(owner, "addressRemapping", addressRemapping, 1024);
-    p = owner->FUN_0041FC40("activityTimeoutSecs");
+    p = owner->Find("activityTimeoutSecs");
     timeout = p ? ReadSettingNumber(p, 200) : 200;
     CurrentTimeText buffer = {0};
     char *time = (char *)&buffer;
-    p = owner->FUN_0041FC40("curTime");
+    p = owner->Find("curTime");
     if (p)
         DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(time), 32, (unsigned char *)"");
     else

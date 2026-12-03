@@ -242,7 +242,7 @@ extern const char DAT_00AE438C[];
 
 static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 {
-    unsigned char *txn = fields->FUN_0041FC40("TXN");
+    unsigned char *txn = fields->Find("TXN");
     if (txn)
     {
         DirtySDK::TagFieldGetString(txn, reinterpret_cast<unsigned char *>(buffer), 32, (unsigned char *)"");
@@ -458,22 +458,22 @@ void Fesl::AccountService::vf48(TxnPacket *fields, const char *nuid, const char 
                                 const char *info, const char *tos)
 {
     const char *txn = DAT_00bf14a8;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", txn);
-    fields->FUN_00424580("returnEncryptedInfo", encrypted != 0);
+    fields->SetString("TXN", txn);
+    fields->SetNumber("returnEncryptedInfo", encrypted != 0);
     if (info && *info)
     {
-        fields->FUN_00424690("encryptedInfo", info);
+        fields->SetString("encryptedInfo", info);
     }
     else
     {
-        fields->FUN_00424690("nuid", nuid);
-        fields->FUN_00424690("password", password);
+        fields->SetString("nuid", nuid);
+        fields->SetString("password", password);
     }
-    fields->FUN_00424690("macAddr", GetHub()->macAddress);
+    fields->SetString("macAddr", GetHub()->macAddress);
     if (tos)
-        fields->FUN_00424690("tosVersion", tos);
+        fields->SetString("tosVersion", tos);
 }
 
 // FUNCTION: 0x0042A550
@@ -484,67 +484,67 @@ void Fesl::AccountService::vf50(TxnPacket *fields, const char *nuid, const char 
                                 const char *country, const char *language, const char *tosVersion)
 {
     const char *txn = DAT_00bf14b4;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", txn);
-    fields->FUN_00424690("nuid", nuid);
-    fields->FUN_00424690("password", password);
-    fields->FUN_00424580("globalOptin", globalOptin ? 1 : 0);
-    fields->FUN_00424580("thirdPartyOptin", thirdPartyOptin ? 1 : 0);
+    fields->SetString("TXN", txn);
+    fields->SetString("nuid", nuid);
+    fields->SetString("password", password);
+    fields->SetNumber("globalOptin", globalOptin ? 1 : 0);
+    fields->SetNumber("thirdPartyOptin", thirdPartyOptin ? 1 : 0);
     if (parentalEmail)
     {
-        fields->FUN_00424690("parentalEmail", parentalEmail);
+        fields->SetString("parentalEmail", parentalEmail);
     }
-    fields->FUN_00424580("DOBDay", dob->day);
-    fields->FUN_00424580("DOBMonth", dob->month);
-    fields->FUN_00424580("DOBYear", dob->year);
+    fields->SetNumber("DOBDay", dob->day);
+    fields->SetNumber("DOBMonth", dob->month);
+    fields->SetNumber("DOBYear", dob->year);
     if (firstName)
     {
-        fields->FUN_00424690("first_Name", firstName);
+        fields->SetString("first_Name", firstName);
     }
     if (lastName)
     {
-        fields->FUN_00424690("last_Name", lastName);
+        fields->SetString("last_Name", lastName);
     }
     if (gender == 3)
     {
-        fields->FUN_00424690("gender", "M");
+        fields->SetString("gender", "M");
     }
     else if (gender == 2)
     {
-        fields->FUN_00424690("gender", "F");
+        fields->SetString("gender", "F");
     }
     if (street)
     {
-        fields->FUN_00424690("street", street);
+        fields->SetString("street", street);
     }
     if (street2)
     {
-        fields->FUN_00424690("street2", street2);
+        fields->SetString("street2", street2);
     }
     if (city)
     {
-        fields->FUN_00424690("city", city);
+        fields->SetString("city", city);
     }
     if (state)
     {
-        fields->FUN_00424690("state", state);
+        fields->SetString("state", state);
     }
     if (zipCode)
     {
-        fields->FUN_00424690("zipCode", zipCode);
+        fields->SetString("zipCode", zipCode);
     }
     if (country)
     {
-        fields->FUN_00424690("country", country);
+        fields->SetString("country", country);
     }
     if (language)
     {
-        fields->FUN_00424690("language", language);
+        fields->SetString("language", language);
     }
     if (tosVersion)
     {
-        fields->FUN_00424690("tosVersion", tosVersion);
+        fields->SetString("tosVersion", tosVersion);
     }
 }
 
@@ -552,41 +552,41 @@ void Fesl::AccountService::vf50(TxnPacket *fields, const char *nuid, const char 
 void Fesl::AccountService::vf54(TxnPacket *fields, char *name)
 {
     char *value = DAT_00BF14C0;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690(DAT_00AE31D8, value);
-    fields->FUN_00424690(DAT_00AE39B8, name);
+    fields->SetString(DAT_00AE31D8, value);
+    fields->SetString(DAT_00AE39B8, name);
 }
 
 // FUNCTION: 0x0042A750
 void Fesl::AccountService::vf58(TxnPacket *fields, char *param2)
 {
     char *p = DAT_00BF14CC;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690(DAT_00AE31D8, p);
-    fields->FUN_00424690(DAT_00AE39B8, param2);
+    fields->SetString(DAT_00AE31D8, p);
+    fields->SetString(DAT_00AE39B8, param2);
 }
 
 // FUNCTION: 0x0042A790
 void Fesl::AccountService::vf5C(TxnPacket *fields)
 {
     char *pcVar1 = DAT_00BF14D8;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", pcVar1);
+    fields->SetString("TXN", pcVar1);
 }
 
 // FUNCTION: 0x0042A7C0
 void Fesl::AccountService::vf1C(TxnPacket *fields, char *countryCode)
 {
     char *value = DAT_00BF14E4;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", value);
+    fields->SetString("TXN", value);
     if (countryCode != 0)
     {
-        fields->FUN_00424690("countryCode", countryCode);
+        fields->SetString("countryCode", countryCode);
     }
 }
 
@@ -595,17 +595,17 @@ void Fesl::AccountService::vf20(TxnPacket *fields, int expires, char **attribute
 {
     int local_30[12];
     char *txn = DAT_00BF14F0;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690(DAT_00AE31D8, txn);
-    fields->FUN_00424580(DAT_00AE4350, expires);
-    fields->FUN_00424580(DAT_00AE39F8, count);
+    fields->SetString(DAT_00AE31D8, txn);
+    fields->SetNumber(DAT_00AE4350, expires);
+    fields->SetNumber(DAT_00AE39F8, count);
     for (unsigned i = 0; i < count; ++i)
     {
         sprintf((char *)local_30, DAT_00AE433C, i);
-        fields->FUN_00424690((char *)local_30, attributes[i * 2]);
+        fields->SetString((char *)local_30, attributes[i * 2]);
         sprintf((char *)local_30, DAT_00AE4328, i);
-        fields->FUN_00424690((char *)local_30, attributes[i * 2 + 1]);
+        fields->SetString((char *)local_30, attributes[i * 2 + 1]);
     }
 }
 
@@ -616,69 +616,69 @@ void Fesl::AccountService::vf60(TxnPacket *fields, const char *name, const char 
     int keybuf[8];
     char *key = (char *)keybuf;
     char *txn = DAT_00BF14FC;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", txn);
-    fields->FUN_00424690("name", name);
-    fields->FUN_00424580("maxSuggestions", maxSuggestions);
+    fields->SetString("TXN", txn);
+    fields->SetString("name", name);
+    fields->SetNumber("maxSuggestions", maxSuggestions);
     for (int i = 0; i < count; i++)
     {
         sprintf(key, "keywords.%d", i);
-        fields->FUN_00424690(key, keywords[i]);
+        fields->SetString(key, keywords[i]);
     }
-    fields->FUN_00424580("keywords.[]", count);
+    fields->SetNumber("keywords.[]", count);
 }
 
 // FUNCTION: 0x0042A980
 void Fesl::AccountService::vf7C(TxnPacket *fields, const char *password, const char *newPassword, char encrypted)
 {
     char *txn = DAT_00BF1514;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", txn);
-    fields->FUN_00424690("password", password);
-    fields->FUN_00424690("newPassword", newPassword);
-    fields->FUN_00424580("returnEncryptedInfo", encrypted != 0);
+    fields->SetString("TXN", txn);
+    fields->SetString("password", password);
+    fields->SetString("newPassword", newPassword);
+    fields->SetNumber("returnEncryptedInfo", encrypted != 0);
 }
 
 // FUNCTION: 0x0042A9F0
 void Fesl::AccountService::vf4C(TxnPacket *fields, const char *name)
 {
     const char *value = DAT_00bf1508;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", value);
-    fields->FUN_00424690("name", name);
+    fields->SetString("TXN", value);
+    fields->SetString("name", name);
 }
 
 // FUNCTION: 0x0042AA30
 void Fesl::AccountService::vf80(TxnPacket *fields)
 {
     char *pcVar1 = DAT_00BF1520;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", pcVar1);
+    fields->SetString("TXN", pcVar1);
 }
 
 // FUNCTION: 0x0042AA60
 void Fesl::AccountService::vf84(TxnPacket *fields, char *nuid, char *password)
 {
     char *txn = DAT_00BF152C;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", txn);
-    fields->FUN_00424690("nuid", nuid);
-    fields->FUN_00424690("password", password);
+    fields->SetString("TXN", txn);
+    fields->SetString("nuid", nuid);
+    fields->SetString("password", password);
 }
 
 // FUNCTION: 0x0042AAB0
 void Fesl::AccountService::vf18(TxnPacket *fields, char *param2)
 {
     char *p = DAT_00BF1544;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690(DAT_00AE31D8, p);
-    fields->FUN_00424690(DAT_00AE438C, param2);
+    fields->SetString(DAT_00AE31D8, p);
+    fields->SetString(DAT_00AE438C, param2);
 }
 
 // FUNCTION: 0x0042AAF0
@@ -688,65 +688,65 @@ void Fesl::AccountService::vf88(TxnPacket *fields, const char *nuid, const char 
                                 const char *zip, const char *country, const char *language)
 {
     const char *txn = DAT_00bf1550;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", txn);
-    fields->FUN_00424690("nuid", nuid);
-    fields->FUN_00424690("password", password);
-    fields->FUN_00424580("globalOptin", optin != 0);
-    fields->FUN_00424580("thirdPartyOptin", third != 0);
+    fields->SetString("TXN", txn);
+    fields->SetString("nuid", nuid);
+    fields->SetString("password", password);
+    fields->SetNumber("globalOptin", optin != 0);
+    fields->SetNumber("thirdPartyOptin", third != 0);
     if (email)
-        fields->FUN_00424690("parentalEmail", email);
+        fields->SetString("parentalEmail", email);
     if (dob)
     {
-        fields->FUN_00424580("DOBDay", dob->day);
-        fields->FUN_00424580("DOBMonth", dob->month);
-        fields->FUN_00424580("DOBYear", dob->year);
+        fields->SetNumber("DOBDay", dob->day);
+        fields->SetNumber("DOBMonth", dob->month);
+        fields->SetNumber("DOBYear", dob->year);
     }
     if (first)
-        fields->FUN_00424690("first_Name", first);
+        fields->SetString("first_Name", first);
     if (last)
-        fields->FUN_00424690("last_Name", last);
+        fields->SetString("last_Name", last);
     if (gender == 3)
-        fields->FUN_00424690("gender", "M");
+        fields->SetString("gender", "M");
     else if (gender == 2)
-        fields->FUN_00424690("gender", "F");
+        fields->SetString("gender", "F");
     if (street)
-        fields->FUN_00424690("street", street);
+        fields->SetString("street", street);
     if (street2)
-        fields->FUN_00424690("street2", street2);
+        fields->SetString("street2", street2);
     if (city)
-        fields->FUN_00424690("city", city);
+        fields->SetString("city", city);
     if (state)
-        fields->FUN_00424690("state", state);
+        fields->SetString("state", state);
     if (zip)
-        fields->FUN_00424690("zipCode", zip);
+        fields->SetString("zipCode", zip);
     if (country)
-        fields->FUN_00424690("country", country);
+        fields->SetString("country", country);
     if (language)
-        fields->FUN_00424690("language", language);
+        fields->SetString("language", language);
 }
 
 // FUNCTION: 0x0042ACA0
 void Fesl::AccountService::vf38(TxnPacket *fields)
 {
     char *pcVar1 = DAT_00BF155C;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", pcVar1);
+    fields->SetString("TXN", pcVar1);
 }
 
 // FUNCTION: 0x0042ACD0
 void Fesl::AccountService::vf68(TxnPacket *fields, const char *unused, const char *tosVersion, const char *macAddr)
 {
     char *value = DAT_00BF1568;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", value);
-    fields->FUN_00424690("macAddr", macAddr);
-    fields->FUN_00424690("consoleId", "012345678");
+    fields->SetString("TXN", value);
+    fields->SetString("macAddr", macAddr);
+    fields->SetString("consoleId", "012345678");
     if (tosVersion != 0)
-        fields->FUN_00424690("tosVersion", tosVersion);
+        fields->SetString("tosVersion", tosVersion);
 }
 
 // FUNCTION: 0x0042AD40
@@ -757,67 +757,67 @@ void Fesl::AccountService::vf6C(TxnPacket *fields, int unused, const char *nuid,
                                 const char *country, const char *language, const char *tosVersion)
 {
     const char *txn = DAT_00bf1574;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", txn);
-    fields->FUN_00424690("nuid", nuid);
-    fields->FUN_00424690("password", password);
-    fields->FUN_00424580("globalOptin", globalOptin != 0);
-    fields->FUN_00424580("thirdPartyOptin", thirdPartyOptin != 0);
+    fields->SetString("TXN", txn);
+    fields->SetString("nuid", nuid);
+    fields->SetString("password", password);
+    fields->SetNumber("globalOptin", globalOptin != 0);
+    fields->SetNumber("thirdPartyOptin", thirdPartyOptin != 0);
     if (parentalEmail)
     {
-        fields->FUN_00424690("parentalEmail", parentalEmail);
+        fields->SetString("parentalEmail", parentalEmail);
     }
-    fields->FUN_00424580("DOBDay", dob->day);
-    fields->FUN_00424580("DOBMonth", dob->month);
-    fields->FUN_00424580("DOBYear", dob->year);
+    fields->SetNumber("DOBDay", dob->day);
+    fields->SetNumber("DOBMonth", dob->month);
+    fields->SetNumber("DOBYear", dob->year);
     if (firstName)
     {
-        fields->FUN_00424690("first_Name", firstName);
+        fields->SetString("first_Name", firstName);
     }
     if (lastName)
     {
-        fields->FUN_00424690("last_Name", lastName);
+        fields->SetString("last_Name", lastName);
     }
     if (gender == 3)
     {
-        fields->FUN_00424690("gender", "M");
+        fields->SetString("gender", "M");
     }
     else if (gender == 2)
     {
-        fields->FUN_00424690("gender", "F");
+        fields->SetString("gender", "F");
     }
     if (street)
     {
-        fields->FUN_00424690("street", street);
+        fields->SetString("street", street);
     }
     if (street2)
     {
-        fields->FUN_00424690("street2", street2);
+        fields->SetString("street2", street2);
     }
     if (city)
     {
-        fields->FUN_00424690("city", city);
+        fields->SetString("city", city);
     }
     if (state)
     {
-        fields->FUN_00424690("state", state);
+        fields->SetString("state", state);
     }
     if (zipCode)
     {
-        fields->FUN_00424690("zipCode", zipCode);
+        fields->SetString("zipCode", zipCode);
     }
     if (country)
     {
-        fields->FUN_00424690("country", country);
+        fields->SetString("country", country);
     }
     if (language)
     {
-        fields->FUN_00424690("language", language);
+        fields->SetString("language", language);
     }
     if (tosVersion)
     {
-        fields->FUN_00424690("tosVersion", tosVersion);
+        fields->SetString("tosVersion", tosVersion);
     }
 }
 
@@ -825,14 +825,14 @@ void Fesl::AccountService::vf6C(TxnPacket *fields, int unused, const char *nuid,
 void Fesl::AccountService::vf70(TxnPacket *fields, const unsigned char *a, int b, const char *c, const char *d)
 {
     char *value = DAT_00BF1580;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", value);
-    fields->FUN_004247C0("ticket", a, b);
-    fields->FUN_00424690("macAddr", d);
-    fields->FUN_00424690("consoleId", "012345678");
+    fields->SetString("TXN", value);
+    fields->SetBinary("ticket", a, b);
+    fields->SetString("macAddr", d);
+    fields->SetString("consoleId", "012345678");
     if (c)
-        fields->FUN_00424690("tosVersion", c);
+        fields->SetString("tosVersion", c);
 }
 
 // FUNCTION: 0x0042AF80
@@ -843,67 +843,67 @@ void Fesl::AccountService::vf74(TxnPacket *fields, unsigned char *ticket, int co
                                 const char *zipCode, const char *country, const char *language, const char *tosVersion)
 {
     const char *txn = DAT_00bf158c;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", txn);
-    fields->FUN_004247C0("ticket", ticket, count);
-    fields->FUN_00424690("nuid", nuid);
-    fields->FUN_00424690("password", password);
-    fields->FUN_00424580("globalOptin", globalOptin != 0);
-    fields->FUN_00424580("thirdPartyOptin", thirdPartyOptin != 0);
+    fields->SetString("TXN", txn);
+    fields->SetBinary("ticket", ticket, count);
+    fields->SetString("nuid", nuid);
+    fields->SetString("password", password);
+    fields->SetNumber("globalOptin", globalOptin != 0);
+    fields->SetNumber("thirdPartyOptin", thirdPartyOptin != 0);
     if (parentalEmail)
-        fields->FUN_00424690("parentalEmail", parentalEmail);
-    fields->FUN_00424580("DOBDay", dob->day);
-    fields->FUN_00424580("DOBMonth", dob->month);
-    fields->FUN_00424580("DOBYear", dob->year);
+        fields->SetString("parentalEmail", parentalEmail);
+    fields->SetNumber("DOBDay", dob->day);
+    fields->SetNumber("DOBMonth", dob->month);
+    fields->SetNumber("DOBYear", dob->year);
     if (firstName)
-        fields->FUN_00424690("first_Name", firstName);
+        fields->SetString("first_Name", firstName);
     if (lastName)
-        fields->FUN_00424690("last_Name", lastName);
+        fields->SetString("last_Name", lastName);
     if (gender == 3)
-        fields->FUN_00424690("gender", "M");
+        fields->SetString("gender", "M");
     else if (gender == 2)
-        fields->FUN_00424690("gender", "F");
+        fields->SetString("gender", "F");
     if (street)
-        fields->FUN_00424690("street", street);
+        fields->SetString("street", street);
     if (street2)
-        fields->FUN_00424690("street2", street2);
+        fields->SetString("street2", street2);
     if (city)
-        fields->FUN_00424690("city", city);
+        fields->SetString("city", city);
     if (state)
-        fields->FUN_00424690("state", state);
+        fields->SetString("state", state);
     if (zipCode)
-        fields->FUN_00424690("zipCode", zipCode);
+        fields->SetString("zipCode", zipCode);
     if (country)
-        fields->FUN_00424690("country", country);
+        fields->SetString("country", country);
     if (language)
-        fields->FUN_00424690("language", language);
+        fields->SetString("language", language);
     if (tosVersion)
-        fields->FUN_00424690("tosVersion", tosVersion);
+        fields->SetString("tosVersion", tosVersion);
 }
 
 // FUNCTION: 0x0042B160
 void Fesl::AccountService::vf78(TxnPacket *fields, const unsigned char *a, int b)
 {
     char *value = DAT_00BF1538;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", value);
-    fields->FUN_004247C0("ticket", a, b);
+    fields->SetString("TXN", value);
+    fields->SetBinary("ticket", a, b);
 }
 
 // FUNCTION: 0x0042B1B0
 void Fesl::AccountService::vf30(TxnPacket *fields, const char *name, int searchType, char retrieve, int chunkSize)
 {
     const char *txn = DAT_00bf15b0;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", txn);
-    fields->FUN_00424690("screenName", name);
-    fields->FUN_00424580("searchType", searchType);
-    fields->FUN_00424580("retrieveUserIds", retrieve != 0);
+    fields->SetString("TXN", txn);
+    fields->SetString("screenName", name);
+    fields->SetNumber("searchType", searchType);
+    fields->SetNumber("retrieveUserIds", retrieve != 0);
     if (chunkSize > 0)
-        fields->FUN_00424580("chunkSize", chunkSize);
+        fields->SetNumber("chunkSize", chunkSize);
 }
 
 // FUNCTION: 0x0042B230
@@ -911,32 +911,32 @@ void Fesl::AccountService::vf90(TxnPacket *fields, const char *nuid, const char 
                                 const char *key, const char *product)
 {
     const char *txn = DAT_00bf15e0;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", txn);
-    fields->FUN_00424690("key", key);
+    fields->SetString("TXN", txn);
+    fields->SetString("key", key);
     if (product && *product)
-        fields->FUN_00424690("productId", product);
+        fields->SetString("productId", product);
     if (encrypted && *encrypted)
     {
-        fields->FUN_00424690("encryptedInfo", encrypted);
+        fields->SetString("encryptedInfo", encrypted);
         return;
     }
-    fields->FUN_00424690("nuid", nuid);
-    fields->FUN_00424690("password", password);
+    fields->SetString("nuid", nuid);
+    fields->SetString("password", password);
 }
 
 // FUNCTION: 0x0042B2D0
 void Fesl::AccountService::vf44(TxnPacket *fields, const char *key, const char *productId)
 {
     char *txn = DAT_00BF15EC;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", txn);
-    fields->FUN_00424690("key", key);
+    fields->SetString("TXN", txn);
+    fields->SetString("key", key);
     if (productId && *productId)
     {
-        fields->FUN_00424690("productId", productId);
+        fields->SetString("productId", productId);
     }
 }
 
@@ -944,18 +944,18 @@ void Fesl::AccountService::vf44(TxnPacket *fields, const char *key, const char *
 void Fesl::AccountService::vf34(TxnPacket *fields)
 {
     char *value = DAT_00BF15BC;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", value);
+    fields->SetString("TXN", value);
 }
 
 // FUNCTION: 0x0042B360
 void Fesl::AccountService::vf2C(TxnPacket *fields)
 {
     char *pcVar1 = DAT_00BF15F8;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", pcVar1);
+    fields->SetString("TXN", pcVar1);
 }
 
 // FUNCTION: 0x0042B390
@@ -971,42 +971,42 @@ void Fesl::AccountService::vf8C(TxnPacket *fields, __int64 *ids, unsigned nids, 
         int data[64];
     } key;
     const char *txn = DAT_00bf15a4;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", txn);
+    fields->SetString("TXN", txn);
     if (nids > 0)
     {
         if (nnames > 0 || nxuids > 0)
             goto error;
-        fields->FUN_00424580("userInfo.[]", nids);
+        fields->SetNumber("userInfo.[]", nids);
         for (unsigned i = 0; i < nids; ++i)
         {
             sprintf((char *)&key, "userInfo.%i.userId", i);
             sprintf((char *)&value, "%I64d", ids[i]);
-            fields->FUN_00424690((char *)&key, (char *)&value);
+            fields->SetString((char *)&key, (char *)&value);
         }
     }
     if (nnames > 0)
     {
         if (nids > 0 || nxuids > 0)
             goto error;
-        fields->FUN_00424580("userInfo.[]", nnames);
+        fields->SetNumber("userInfo.[]", nnames);
         for (unsigned i = 0; i < nnames; ++i)
         {
             sprintf((char *)&key, "userInfo.%i.userName", i);
-            fields->FUN_00424690((char *)&key, names[i]);
+            fields->SetString((char *)&key, names[i]);
         }
     }
     if (nxuids > 0)
     {
         if (nnames > 0 || nids > 0)
             goto error;
-        fields->FUN_00424580("userInfo.[]", nxuids);
+        fields->SetNumber("userInfo.[]", nxuids);
         for (unsigned i = 0; i < nxuids; ++i)
         {
             sprintf((char *)&key, "userInfo.%i.xuid", i);
             sprintf((char *)&value, "%I64d", xuids[i]);
-            fields->FUN_00424690((char *)&key, (char *)&value);
+            fields->SetString((char *)&key, (char *)&value);
         }
     }
     return;
@@ -1023,9 +1023,9 @@ void Fesl::AccountService::vf24(TxnPacket *fields, unsigned *ids, unsigned count
     char *value = (char *)valueBuffer;
     char *key = (char *)keyBuffer;
     const char *txn = DAT_00bf15a4;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", txn);
+    fields->SetString("TXN", txn);
     if (count > 0)
     {
         if (nameCount > 0)
@@ -1033,15 +1033,15 @@ void Fesl::AccountService::vf24(TxnPacket *fields, unsigned *ids, unsigned count
             fields->SetStatus(0x15);
             return;
         }
-        fields->FUN_00424580("userInfo.[]", count);
+        fields->SetNumber("userInfo.[]", count);
 
         for (unsigned i = 0; i < count; ++i)
         {
             sprintf(key, "userInfo.%i.userId", i);
             sprintf(value, "%I64d", *(__int64 *)(ids + i * 4 + 2));
-            fields->FUN_00424690(key, value);
+            fields->SetString(key, value);
             sprintf(key, "userInfo.%i.namespace", i);
-            fields->FUN_00424690(key, (const char *)ids[i * 4]);
+            fields->SetString(key, (const char *)ids[i * 4]);
         }
     }
     if (nameCount > 0)
@@ -1051,13 +1051,13 @@ void Fesl::AccountService::vf24(TxnPacket *fields, unsigned *ids, unsigned count
             fields->SetStatus(0x15);
             return;
         }
-        fields->FUN_00424580("userInfo.[]", nameCount);
+        fields->SetNumber("userInfo.[]", nameCount);
         for (unsigned i = 0; i < nameCount; ++i)
         {
             sprintf(key, "userInfo.%i.userName", i);
-            fields->FUN_00424690(key, names[i * 2 + 1]);
+            fields->SetString(key, names[i * 2 + 1]);
             sprintf(key, "userInfo.%i.namespace", i);
-            fields->FUN_00424690(key, names[i * 2]);
+            fields->SetString(key, names[i * 2]);
         }
     }
 }
@@ -1071,42 +1071,42 @@ void Fesl::AccountService::FUN_0042B6D0(TxnPacket *fields, __int64 userId, bool 
     unsigned storage[8];
     char *text = reinterpret_cast<char *>(storage);
     if (id && *id)
-        fields->FUN_00424690("entitlementId", id);
+        fields->SetString("entitlementId", id);
     if (tag && *tag)
-        fields->FUN_00424690("entitlementTag", tag);
+        fields->SetString("entitlementTag", tag);
     if (userId)
     {
         if (master)
         {
             sprintf(text, "%I64d", userId);
-            fields->FUN_00424690("masterUserId", text);
+            fields->SetString("masterUserId", text);
         }
         else
         {
             sprintf(text, "%I64d", userId);
-            fields->FUN_00424690("userId", text);
+            fields->SetString("userId", text);
         }
     }
-    fields->FUN_00424580("global", global != 0);
+    fields->SetNumber("global", global != 0);
     if (status && *status)
-        fields->FUN_00424690("status", status);
+        fields->SetString("status", status);
     if (group && *group)
-        fields->FUN_00424690("groupName", group);
+        fields->SetString("groupName", group);
     if (catalog && *catalog)
-        fields->FUN_00424690("productCatalog", catalog);
+        fields->SetString("productCatalog", catalog);
     if (product && *product)
-        fields->FUN_00424690("productId", product);
+        fields->SetString("productId", product);
     if (start)
     {
         text[0] = 0;
         start->ToString(text, 25);
-        fields->FUN_00424690("grantStartDate", text);
+        fields->SetString("grantStartDate", text);
     }
     if (end)
     {
         text[0] = 0;
         end->ToString(text, 25);
-        fields->FUN_00424690("grantEndDate", text);
+        fields->SetString("grantEndDate", text);
     }
 }
 
@@ -1139,9 +1139,9 @@ void Fesl::AccountService::vf3C(TxnPacket *fields, __int64 userId, bool master, 
                                 const char *product, FeslDate *start, FeslDate *end)
 {
     const char *transaction = DAT_00BF15C8;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", transaction);
+    fields->SetString("TXN", transaction);
     FUN_0042B6D0(fields, userId, master, id, tag, global, status, group, catalog, product, start, end);
 }
 
@@ -1151,8 +1151,8 @@ void Fesl::AccountService::vf40(TxnPacket *fields, __int64 userId, bool master, 
                                 const char *product, FeslDate *start, FeslDate *end)
 {
     const char *transaction = DAT_00bf15d4;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636374);
-    fields->FUN_00424690("TXN", transaction);
+    fields->SetString("TXN", transaction);
     FUN_0042B6D0(fields, userId, master, id, tag, global, status, group, catalog, product, start, end);
 }

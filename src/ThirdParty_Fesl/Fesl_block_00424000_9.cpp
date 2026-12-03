@@ -3,8 +3,8 @@
 class TagFieldOwner
 {
   public:
-    int FUN_0041FC40(const char *);
-    __int64 FUN_00424630(const char *, __int64);
+    int Find(const char *);
+    __int64 GetNumber64(const char *, __int64);
 };
 namespace DirtySDK
 {
@@ -33,7 +33,7 @@ struct History
 };
 __forceinline bool ReadString(TagFieldOwner *owner, const char *key, char *dest)
 {
-    int field = owner->FUN_0041FC40(key);
+    int field = owner->Find(key);
     if (field)
     {
         DirtySDK::TagFieldGetString(field, dest, 32, "");
@@ -81,14 +81,14 @@ bool FeslHistoryReader::FUN_00426520(History *h)
     ReadString(owner, key, h->groupName);
     value[0] = 0;
     sprintf(key, "histories.%d.date", index);
-    field = owner->FUN_0041FC40(key);
+    field = owner->Find(key);
     if (field)
         DirtySDK::TagFieldGetString(field, value, 32, "");
     else
         value[0] = 0;
     h->date.Set(value);
     sprintf(key, "histories.%d.expireDate", index);
-    field = owner->FUN_0041FC40(key);
+    field = owner->Find(key);
     if (field)
         DirtySDK::TagFieldGetString(field, value, 32, "");
     else
@@ -97,14 +97,14 @@ bool FeslHistoryReader::FUN_00426520(History *h)
     sprintf(key, "histories.%d.sourceType", index);
     ReadString(owner, key, h->sourceType);
     sprintf(key, "histories.%d.sourceId", index);
-    h->sourceId = owner->FUN_00424630(key, -1);
+    h->sourceId = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.ownerType", index);
-    field = owner->FUN_0041FC40(key);
+    field = owner->Find(key);
     h->ownerType = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
     sprintf(key, "histories.%d.ownerId", index);
-    h->ownerId = owner->FUN_00424630(key, -1);
+    h->ownerId = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.typeId", index);
-    field = owner->FUN_0041FC40(key);
+    field = owner->Find(key);
     h->typeId = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
     ++index;
     return true;

@@ -10,16 +10,6 @@
 extern Fesl::Allocator *DAT_00C1D9E0;
 // Allocates and clears an array with a trailing sentinel.
 
-struct TagSource
-{
-    int FUN_0041FC40(char *buffer);
-};
-struct FeslContext
-{
-    TagSource *source;
-    int index;
-    unsigned char Read(char *out, int size);
-};
 namespace DirtySDK
 {
 void TagFieldGetString(int field, char *out, int size, const char *name);
@@ -27,16 +17,6 @@ void TagFieldGetString(int field, char *out, int size, const char *name);
 
 extern int sprintf(char *, const char *, ...);
 
-struct TagInput
-{
-    int FUN_0041FC40(char *key);
-};
-struct TagStore
-{
-    TagInput *data;
-    int index;
-    bool FUN_00421B20(char *out, int size);
-};
 namespace DirtySDK
 {
 void TagFieldGetString(int field, char *out, int size, const char *name);
@@ -53,19 +33,6 @@ namespace DirtySDK
 {
 void TagFieldGetString(int, char *, int, const char *);
 }
-struct TagFieldOwner
-{
-    int pad[0x12];
-    int FUN_0041FC40(const char *);
-};
-struct FeslTagReader
-{
-    char pad0[8];
-    char suffix[0x20];
-    char prefix[0x20];
-    TagFieldOwner *owner;
-    bool FUN_00422500(const char *key, char *out, int size, bool raw);
-};
 
 // Looks up a tag by key (optionally prefixed/suffixed) and copies its string
 // value to out, or clears out.
@@ -81,21 +48,10 @@ __forceinline void Dispatch(Fesl::MemberCallback *callback, int value, int conte
 
 // Splits a slash-prefixed path into three fixed-size components.
 
-struct FeslObject
-{
-    int FUN_0041FC40(const char *name);
-};
 namespace DirtySDK
 {
 int TagFieldGetNumber(int value, int defaultValue);
 }
-struct StatIter
-{
-    FeslObject *field;
-    int value;
-    int unk8;
-    StatIter *FUN_004233C0(FeslObject *field);
-};
 
 struct Object48
 {

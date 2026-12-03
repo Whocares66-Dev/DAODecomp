@@ -242,7 +242,7 @@ extern const char DAT_00AE438C[];
 
 static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 {
-    unsigned char *txn = fields->FUN_0041FC40("TXN");
+    unsigned char *txn = fields->Find("TXN");
     if (txn)
     {
         DirtySDK::TagFieldGetString(txn, reinterpret_cast<unsigned char *>(buffer), 32, (unsigned char *)"");

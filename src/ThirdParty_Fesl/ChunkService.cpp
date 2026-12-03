@@ -37,7 +37,7 @@ ChunkService::ChunkService(ServiceHubImpl *hub) throw() : FeslUnknown_00421660(h
 
 static __forceinline bool ReadTxn(TxnPacket *fields, int *buffer)
 {
-    unsigned char *field = fields->FUN_0041FC40("TXN");
+    unsigned char *field = fields->Find("TXN");
     if (field)
     {
         DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(buffer), 32, (unsigned char *)"");
@@ -66,18 +66,18 @@ LegacyCommand *ChunkService::vf04(TxnPacket *fields)
 void ChunkService::FUN_00426F00(TxnPacket *fields)
 {
     const char *txn = DAT_00BF1760;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x63686e6b);
-    fields->FUN_00424690("TXN", txn);
+    fields->SetString("TXN", txn);
 }
 
 // FUNCTION: 0x00426F30
 void ChunkService::FUN_00426F30(TxnPacket *fields)
 {
     const char *txn = DAT_00BF176C;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x63686e6b);
-    fields->FUN_00424690("TXN", txn);
+    fields->SetString("TXN", txn);
 }
 
 } // namespace Fesl

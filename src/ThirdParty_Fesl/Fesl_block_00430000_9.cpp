@@ -87,11 +87,6 @@ struct V2
     void *slots[39];
     void(__thiscall *f)(void *);
 };
-struct V3
-{
-    void *slot0;
-    void(__thiscall *f)(void *, int, void *);
-};
 struct Global1
 {
     V1 *v;

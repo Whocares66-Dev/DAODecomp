@@ -401,7 +401,7 @@ class FeslTosResponse
   public:
     char pad0[0xC];
     char *body;
-    unsigned char FUN_0041FDE0(const char *name, char *out, int size);
+    unsigned char GetString(const char *name, char *out, int size);
 };
 
 class FeslAwardObject

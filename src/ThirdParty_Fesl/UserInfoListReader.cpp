@@ -12,7 +12,7 @@ UserInfoListReader *UserInfoListReader::FUN_00421D00(TxnPacket *fields)
 {
     count = 0;
     owner = fields;
-    const char *value = reinterpret_cast<const char *>(fields->FUN_0041FC40("userInfo.[]"));
+    const char *value = reinterpret_cast<const char *>(fields->Find("userInfo.[]"));
     count = value ? DirtySDK::TagFieldGetNumber(value, 0) : 0;
     return this;
 }
@@ -26,22 +26,22 @@ bool UserInfoListReader::FUN_00425C60(unsigned index, UserInfoRecord *out)
         return false;
     sprintf(key, "userInfo.%i.userName", index);
     TxnPacket *fields = owner;
-    unsigned char *value = fields->FUN_0041FC40(key);
+    unsigned char *value = fields->Find(key);
     if (value)
         DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(out->name), 64, (unsigned char *)"");
     else
         out->name[0] = 0;
     sprintf(key, "userInfo.%i.userId", index);
-    out->userId = owner->FUN_00424630(key, 0);
+    out->userId = owner->GetNumber64(key, 0);
     sprintf(key, "userInfo.%i.masterUserId", index);
     fields = owner;
-    out->masterUserId = fields->FUN_00424630(key, 0);
+    out->masterUserId = fields->GetNumber64(key, 0);
     sprintf(key, "userInfo.%i.xuid", index);
-    out->xuid = owner->FUN_00424630(key, 0);
+    out->xuid = owner->GetNumber64(key, 0);
     sprintf(key, "userInfo.%i.namespace", index);
     fields = owner;
     char *nameSpace = out->nameSpace;
-    value = fields->FUN_0041FC40(key);
+    value = fields->Find(key);
     if (value)
         DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(nameSpace), 16, (unsigned char *)"");
     else

@@ -7,25 +7,6 @@
 #include "Fesl/TitleParametersImpl.h"
 #include <stdio.h>
 #include <string.h>
-class FeslBuf
-{
-  public:
-    char pad[0x18];
-    int unk18;
-    char pad1[0xc];
-    int unk28;
-    void Reset();
-};
-class FeslObject
-{
-  public:
-    char pad[0x18];
-    int unk18;
-    char pad1[0xc];
-    int unk28;
-    void FUN_00424580(unsigned, unsigned);
-    void FUN_00424690(const char *, const char *);
-};
 extern Fesl::Allocator *DAT_00C1D9E0;
 extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 namespace DirtySDK
@@ -37,37 +18,37 @@ int __cdecl NetConnStatus(int, int, void *, int);
 // FUNCTION: 0x0042D700
 void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, unsigned port)
 {
-    out->FUN_0041FE20();
+    out->Clear();
     out->SetMessageType(0x4347414d);
     out->SetUnk28(3);
-    out->FUN_00424580("LID", p->lid);
-    out->FUN_00424580("RESERVE-HOST", p->reserveHost != 0);
-    out->FUN_00424690("NAME", p->name);
-    out->FUN_00424580("PORT", port);
+    out->SetNumber("LID", p->lid);
+    out->SetNumber("RESERVE-HOST", p->reserveHost != 0);
+    out->SetString("NAME", p->name);
+    out->SetNumber("PORT", port);
     switch (static_cast<GameManagerParametersImpl *>(DAT_00C1DA08->GetGameManagerParameters())->GetDedicatedServerType())
     {
     case 2:
-        out->FUN_00424580("SG-PORT", p->sgPort);
-        out->FUN_00424690("SID", p->sid);
+        out->SetNumber("SG-PORT", p->sgPort);
+        out->SetString("SID", p->sid);
         break;
     case 3:
-        out->FUN_00424580("XLSP-PORT", p->xlspPort);
-        out->FUN_00424690("XLSP-NAME", p->xlspName);
+        out->SetNumber("XLSP-PORT", p->xlspPort);
+        out->SetString("XLSP-NAME", p->xlspName);
         break;
     }
-    out->FUN_00424690("HTTYPE", p->httype == 0 ? "A" : "D");
+    out->SetString("HTTYPE", p->httype == 0 ? "A" : "D");
     switch (p->type)
     {
     case 0:
-        out->FUN_00424690("TYPE", "G");
+        out->SetString("TYPE", "G");
         break;
     case 1:
-        out->FUN_00424690("TYPE", "P");
+        out->SetString("TYPE", "P");
         break;
     }
-    out->FUN_00424580("QLEN", p->qlen);
-    out->FUN_00424580("DISABLE-AUTO-DEQUEUE", p->disable != 0);
-    out->FUN_00424580("HXFR", p->hxfr != 0);
+    out->SetNumber("QLEN", p->qlen);
+    out->SetNumber("DISABLE-AUTO-DEQUEUE", p->disable != 0);
+    out->SetNumber("HXFR", p->hxfr != 0);
     unsigned ip = DirtySDK::NetConnStatus('addr', 0, 0, 0);
     int storage[16];
     char *buf = (char *)storage;
@@ -75,21 +56,21 @@ void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, un
     {
         sprintf(buf, "%hu.%hu.%hu.%hu", ip >> 24, (unsigned char)(ip >> 16), (unsigned char)(ip >> 8),
                 (unsigned char)ip);
-        out->FUN_00424580("INT-PORT", p->intPort);
-        out->FUN_00424690("INT-IP", buf);
+        out->SetNumber("INT-PORT", p->intPort);
+        out->SetString("INT-IP", buf);
     }
-    out->FUN_00424580("MAX-PLAYERS", p->maxPlayers);
-    out->FUN_00424580("B-maxObservers", p->maxObservers);
-    out->FUN_00424580("B-numObservers", 0);
+    out->SetNumber("MAX-PLAYERS", p->maxPlayers);
+    out->SetNumber("B-maxObservers", p->maxObservers);
+    out->SetNumber("B-numObservers", 0);
     if (p->password)
-        out->FUN_00424580("PASSWORD", 1);
+        out->SetNumber("PASSWORD", 1);
     if (p->ugid)
     {
-        out->FUN_00424690("UGID", p->ugid);
-        out->FUN_00424690("SECRET", p->secret);
+        out->SetString("UGID", p->ugid);
+        out->SetString("SECRET", p->secret);
     }
     p->attrs->vf58(out, "B-U-", "");
-    out->FUN_00424690("B-version", p->version);
+    out->SetString("B-version", p->version);
     unsigned count = p->count;
     __int64 *ids = p->ids;
     if (ids && count)
@@ -110,8 +91,8 @@ void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, un
             if (i < count - 1)
                 strcat(result, ";");
         }
-        out->FUN_00424690("RESERVE-IDS", result);
-        out->FUN_00424580("RESERVE-TIMEOUT", p->timeout);
+        out->SetString("RESERVE-IDS", result);
+        out->SetNumber("RESERVE-TIMEOUT", p->timeout);
         if (!DAT_00C1D9E0)
             printf("no FESL allocator defined\n");
         DAT_00C1D9E0->vf08_Free(result, 0);
@@ -119,17 +100,17 @@ void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, un
     switch (p->join)
     {
     case 0:
-        out->FUN_00424690("JOIN", "O");
+        out->SetString("JOIN", "O");
         break;
     case 1:
-        out->FUN_00424690("JOIN", "W");
+        out->SetString("JOIN", "W");
         break;
     case 2:
-        out->FUN_00424690("JOIN", "C");
+        out->SetString("JOIN", "C");
         break;
     }
     if (p->rt)
-        out->FUN_00424690("RT", p->rt);
+        out->SetString("RT", p->rt);
 }
 
 #include <string.h>

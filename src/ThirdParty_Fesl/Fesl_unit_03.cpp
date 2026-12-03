@@ -8,8 +8,8 @@ struct FeslObject
 {
     char pad0[0x18];
     unsigned unk18;
-    void FUN_00424690(const char *, const char *);
-    void FUN_00424580(const char *, unsigned);
+    void SetString(const char *, const char *);
+    void SetNumber(const char *, unsigned);
     void FUN_00428530(FeslObject *, const char **, unsigned);
     void FUN_0042D020(FeslObject *, const void *, unsigned, const char **, unsigned, unsigned);
 };
@@ -30,8 +30,8 @@ void FeslObject::FUN_0042D020(FeslObject *object, const void *data, unsigned cou
     const char *txn = DAT_00BF1ACC;
     ((FeslBuf *)object)->Reset();
     object->unk18 = 0x72616e6b;
-    object->FUN_00424690("TXN", txn);
-    object->FUN_00424580("owners.[]", count);
+    object->SetString("TXN", txn);
+    object->SetNumber("owners.[]", count);
     if (data)
     {
         const FeslU03Owner *owners = (const FeslU03Owner *)data;
@@ -43,12 +43,12 @@ void FeslObject::FUN_0042D020(FeslObject *object, const void *data, unsigned cou
             char *value = (char *)valueStorage;
             sprintf(key, "owners.%d.ownerId", i);
             sprintf(value, "%I64d", owners[i].id);
-            object->FUN_00424690(key, value);
+            object->SetString(key, value);
             sprintf(key, "owners.%d.ownerType", i);
-            object->FUN_00424580(key, owners[i].type);
+            object->SetNumber(key, owners[i].type);
         }
     }
-    object->FUN_00424580("periodId", FUN_0041E160(period));
+    object->SetNumber("periodId", FUN_0041E160(period));
     FUN_00428530(object, values, n);
 }
 

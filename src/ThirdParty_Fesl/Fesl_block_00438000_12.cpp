@@ -132,10 +132,6 @@ struct FeslBaseObjRange
 {
     void FUN_00438ED0(int first, int last); // 0x00438ED0
 };
-struct FeslBaseObjAllocator
-{
-    void FUN_0041CEC0(void *memory, unsigned size); // 0x0041CEC0
-};
 FeslBaseObj::~FeslBaseObj()
 {
     ((FeslBaseObjRange *)&unk04)->FUN_00438ED0(unk04, unk08);

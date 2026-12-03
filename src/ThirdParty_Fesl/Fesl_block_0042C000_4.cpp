@@ -57,11 +57,11 @@ void Fesl::GameSummaryService::FUN_0042C7B0(TxnPacket *fields, const char *sessi
     char *value = (char *)valueStorage;
     char *attr = (char *)attrStorage;
     const char *txn = DAT_00BF1964;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x6773756d);
-    fields->FUN_00424690("TXN", txn);
-    fields->FUN_00424690("sessionId", sessionId);
-    fields->FUN_00424580("events.[]", count);
+    fields->SetString("TXN", txn);
+    fields->SetString("sessionId", sessionId);
+    fields->SetNumber("events.[]", count);
     unsigned i = 0;
     if (i < count)
     {
@@ -70,11 +70,11 @@ void Fesl::GameSummaryService::FUN_0042C7B0(TxnPacket *fields, const char *sessi
         {
             sprintf(buf, "events.%d.userId", i);
             sprintf(value, "%I64d", event->userId);
-            fields->FUN_00424690(buf, value);
+            fields->SetString(buf, value);
             sprintf(buf, "events.%d.eventType", i);
-            fields->FUN_00424690(buf, event->type);
+            fields->SetString(buf, event->type);
             sprintf(buf, "events.%d.eventTime", i);
-            fields->FUN_00424580(buf, event->time);
+            fields->SetNumber(buf, event->time);
             sprintf(attr, "events.%d.attributes", i);
             FUN_00427C70(fields, attr, attributes[i].fields, attributes[i].count, 0, 0);
             ++i;

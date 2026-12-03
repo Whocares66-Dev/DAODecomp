@@ -45,7 +45,7 @@ Fesl::LegacyCommand *Fesl::TheaterService::vf04(TxnPacket *fields)
 // FUNCTION: 0x00428BC0
 void Fesl::TheaterService::FUN_00428BC0(TxnPacket *packet)
 {
-    packet->FUN_0041FE20();
+    packet->Clear();
     packet->SetMessageType(0x524c5354);
     packet->SetUnk28(3);
 }
@@ -53,7 +53,7 @@ void Fesl::TheaterService::FUN_00428BC0(TxnPacket *packet)
 // FUNCTION: 0x00428BE0
 void Fesl::TheaterService::FUN_00428BE0(TxnPacket *fields, int, int)
 {
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x47444154);
     fields->SetUnk28(3);
     fields->SetStatus(-0x70);
@@ -62,7 +62,7 @@ void Fesl::TheaterService::FUN_00428BE0(TxnPacket *fields, int, int)
 // FUNCTION: 0x00428C10
 void Fesl::TheaterService::FUN_00428C10(TxnPacket *fields)
 {
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x50494e47);
     fields->SetUnk28(3);
 }
@@ -71,40 +71,40 @@ void Fesl::TheaterService::FUN_00428C10(TxnPacket *fields)
 void Fesl::TheaterService::FUN_00428C30(TxnPacket *__restrict buf, const char *prod, const char *vers,
                                               const char *plat, const char *locale, const char *sdk)
 {
-    buf->FUN_0041FE20();
+    buf->Clear();
     buf->SetMessageType(0x434f4e4e);
     buf->SetUnk28(3);
-    buf->FUN_00424690("PROT", PTR_DAT_00bf13ac);
-    buf->FUN_00424690("PROD", prod);
-    buf->FUN_00424690("VERS", vers);
+    buf->SetString("PROT", PTR_DAT_00bf13ac);
+    buf->SetString("PROD", prod);
+    buf->SetString("VERS", vers);
     if (plat && strlen(plat) != 0)
-        buf->FUN_00424690("PLAT", plat);
-    buf->FUN_00424690("LOCALE", locale);
-    buf->FUN_00424690("SDKVERSION", sdk);
+        buf->SetString("PLAT", plat);
+    buf->SetString("LOCALE", locale);
+    buf->SetString("SDKVERSION", sdk);
 }
 
 // FUNCTION: 0x00428CE0
 void Fesl::TheaterService::FUN_00428CE0(TxnPacket *fields, const char *a, const char *b, const char *c,
                                               const char *d, const char *e)
 {
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x55534552);
     fields->SetUnk28(3);
-    fields->FUN_00424690("CID", a);
-    fields->FUN_00424690("MAC", b);
-    fields->FUN_00424690("SKU", c);
-    fields->FUN_00424690("LKEY", d);
-    fields->FUN_00424690("NAME", e);
+    fields->SetString("CID", a);
+    fields->SetString("MAC", b);
+    fields->SetString("SKU", c);
+    fields->SetString("LKEY", d);
+    fields->SetString("NAME", e);
 }
 
 // FUNCTION: 0x00428E50
 void Fesl::TheaterService::FUN_00428E50(TxnPacket *self, int param2, int param3)
 {
-    self->FUN_0041FE20();
+    self->Clear();
     self->SetMessageType(0x47444154);
     self->SetUnk28(3);
-    self->FUN_00424580(DAT_00AE32BC, param2);
-    self->FUN_00424580(DAT_00AE32B8, param3);
+    self->SetNumber(DAT_00AE32BC, param2);
+    self->SetNumber(DAT_00AE32B8, param3);
 }
 
 // FUNCTION: 0x00428E90
@@ -113,13 +113,13 @@ void Fesl::TheaterService::FUN_00428E90(TxnPacket *object, int status)
     switch (status)
     {
     case 0:
-        object->FUN_00424690("JOIN", "O");
+        object->SetString("JOIN", "O");
         break;
     case 1:
-        object->FUN_00424690("JOIN", "W");
+        object->SetString("JOIN", "W");
         break;
     case 2:
-        object->FUN_00424690("JOIN", "C");
+        object->SetString("JOIN", "C");
         break;
     }
 }
@@ -128,26 +128,26 @@ void Fesl::TheaterService::FUN_00428E90(TxnPacket *object, int status)
 void Fesl::TheaterService::FUN_00428EF0(TxnPacket *target, int lid, int gid, int status,
                                               const LobbyLimits *limits, const ObserverCounts *counts)
 {
-    target->FUN_0041FE20();
+    target->Clear();
     target->SetMessageType(0x5547414d);
     target->SetUnk28(3);
-    target->FUN_00424580("LID", lid);
-    target->FUN_00424580("GID", gid);
+    target->SetNumber("LID", lid);
+    target->SetNumber("GID", gid);
     FUN_00428E90(target, status);
-    target->FUN_00424580("MAX-PLAYERS", limits->maxPlayers);
-    target->FUN_00424580("B-maxObservers", limits->maxObservers);
-    target->FUN_00424580("B-numObservers", counts->numObservers);
+    target->SetNumber("MAX-PLAYERS", limits->maxPlayers);
+    target->SetNumber("B-maxObservers", limits->maxObservers);
+    target->SetNumber("B-numObservers", counts->numObservers);
 }
 
 // FUNCTION: 0x00429100
 void Fesl::TheaterService::FUN_00429100(TxnPacket *message, int param2, int param3, char param4)
 {
-    message->FUN_0041FE20();
+    message->Clear();
     message->SetMessageType(0x55425241);
     message->SetUnk28(3);
-    message->FUN_00424580(DAT_00AE32BC, param2);
-    message->FUN_00424580(DAT_00AE32B8, param3);
-    message->FUN_00424580(DAT_00AE3FC4, param4 != 0);
+    message->SetNumber(DAT_00AE32BC, param2);
+    message->SetNumber(DAT_00AE32B8, param3);
+    message->SetNumber(DAT_00AE3FC4, param4 != 0);
 }
 
 // FUNCTION: 0x00429160
@@ -156,18 +156,18 @@ void Fesl::TheaterService::FUN_00429160(TxnPacket *fields, int lid, int gid, uns
                                               int type, __int64 groupId)
 {
     FUN_0042DB70(fields, port, internalPort, callback, groups, count, type, groupId);
-    fields->FUN_00424580("LID", lid);
-    fields->FUN_00424580("GID", gid);
+    fields->SetNumber("LID", lid);
+    fields->SetNumber("GID", gid);
 }
 
 // FUNCTION: 0x004291C0
 void Fesl::TheaterService::FUN_004291C0(TxnPacket *message, int param2, int param3)
 {
-    message->FUN_0041FE20();
+    message->Clear();
     message->SetMessageType(0x45434E4C);
     message->SetUnk28(3);
-    message->FUN_00424580("LID", param2);
-    message->FUN_00424580("GID", param3);
+    message->SetNumber("LID", param2);
+    message->SetNumber("GID", param3);
 }
 
 // FUNCTION: 0x00429200
@@ -176,28 +176,28 @@ void Fesl::TheaterService::FUN_00429200(TxnPacket *msg, int lid, int gid, bool a
 {
     int storage[7];
     char *buf = (char *)storage;
-    msg->FUN_0041FE20();
+    msg->Clear();
     msg->SetMessageType(0x45475253);
     msg->SetUnk28(3);
-    msg->FUN_00424580("LID", lid);
-    msg->FUN_00424580("GID", gid);
-    msg->FUN_00424580("ALLOWED", allowed ? 1 : 0);
-    msg->FUN_00424580("PID", pid);
+    msg->SetNumber("LID", lid);
+    msg->SetNumber("GID", gid);
+    msg->SetNumber("ALLOWED", allowed ? 1 : 0);
+    msg->SetNumber("PID", pid);
     sprintf(buf, "%d", reason);
     if (!allowed)
-        msg->FUN_00424690("REASON", buf);
+        msg->SetString("REASON", buf);
 }
 
 // FUNCTION: 0x004292A0
 void Fesl::TheaterService::FUN_004292A0(TxnPacket *fields, int lid, int gid, int pid,
                                               const FieldPair *pairs, int count)
 {
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x50454e54);
     fields->SetUnk28(3);
-    fields->FUN_00424580("LID", lid);
-    fields->FUN_00424580("GID", gid);
-    fields->FUN_00424580("PID", pid);
+    fields->SetNumber("LID", lid);
+    fields->SetNumber("GID", gid);
+    fields->SetNumber("PID", pid);
     for (int i = 0; i < count; ++i)
     {
         int storage[16];
@@ -205,42 +205,42 @@ void Fesl::TheaterService::FUN_004292A0(TxnPacket *fields, int lid, int gid, int
         name[0] = 0;
         memset(name + 1, 0, 63);
         sprintf(name, "P-%s", pairs[i].name);
-        fields->FUN_00424690(name, pairs[i].value);
+        fields->SetString(name, pairs[i].value);
     }
 }
 
 // FUNCTION: 0x00429350
 void Fesl::TheaterService::FUN_00429350(TxnPacket *self, int a, int b, int c)
 {
-    self->FUN_0041FE20();
+    self->Clear();
     self->SetMessageType(0x504c5654);
     self->SetUnk28(3);
-    self->FUN_00424580("LID", a);
-    self->FUN_00424580("GID", b);
-    self->FUN_00424580("PID", c);
+    self->SetNumber("LID", a);
+    self->SetNumber("GID", b);
+    self->SetNumber("PID", c);
 }
 
 // FUNCTION: 0x004293B0
 void Fesl::TheaterService::FUN_004293B0(TxnPacket *object, int lid, int gid)
 {
-    object->FUN_0041FE20();
+    object->Clear();
     object->SetMessageType(0x5247414d);
     object->SetUnk28(3);
-    object->FUN_00424580(DAT_00AE32BC, lid);
-    object->FUN_00424580(DAT_00AE32B8, gid);
+    object->SetNumber(DAT_00AE32BC, lid);
+    object->SetNumber(DAT_00AE32B8, gid);
 }
 
 // FUNCTION: 0x004293F0
 void Fesl::TheaterService::FUN_004293F0(TxnPacket *fields, unsigned lid, unsigned gid, unsigned pid,
                                               int type, const char *reason)
 {
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x41425553);
     fields->SetUnk28(3);
-    fields->FUN_00424580("LID", lid);
-    fields->FUN_00424580("GID", gid);
+    fields->SetNumber("LID", lid);
+    fields->SetNumber("GID", gid);
     if (pid)
-        fields->FUN_00424580("PID", pid);
+        fields->SetNumber("PID", pid);
     const char *s;
     switch (type)
     {
@@ -267,9 +267,9 @@ void Fesl::TheaterService::FUN_004293F0(TxnPacket *fields, unsigned lid, unsigne
         break;
     }
     if (s)
-        fields->FUN_00424690("TYPE", s);
+        fields->SetString("TYPE", s);
     if (reason && strlen(reason))
-        fields->FUN_00424690("REASON", reason);
+        fields->SetString("REASON", reason);
 }
 
 // FUNCTION: 0x004294D0
@@ -277,25 +277,25 @@ void Fesl::TheaterService::FUN_004294D0(TxnPacket *obj, unsigned lid, unsigned g
                                               const __int64 *values, unsigned count, int action, unsigned timo)
 {
     int buffer[64];
-    obj->FUN_0041FE20();
+    obj->Clear();
     obj->SetMessageType(0x52455356);
     obj->SetUnk28(3);
     ((char *)buffer)[0] = 0;
     FUN_00420C20(values, count, (char *)buffer, 256, 59);
-    obj->FUN_00424580("LID", lid);
-    obj->FUN_00424580("GID", gid);
-    obj->FUN_00424690("UIDS", (char *)buffer);
-    obj->FUN_00424580("TIMO", timo);
+    obj->SetNumber("LID", lid);
+    obj->SetNumber("GID", gid);
+    obj->SetString("UIDS", (char *)buffer);
+    obj->SetNumber("TIMO", timo);
     switch (action)
     {
     case 0:
-        obj->FUN_00424690("ACTION", "HLD");
+        obj->SetString("ACTION", "HLD");
         break;
     case 1:
-        obj->FUN_00424690("ACTION", "REL");
+        obj->SetString("ACTION", "REL");
         break;
     case 2:
-        obj->FUN_00424690("ACTION", "RAL");
+        obj->SetString("ACTION", "RAL");
         break;
     }
 }
@@ -303,35 +303,35 @@ void Fesl::TheaterService::FUN_004294D0(TxnPacket *obj, unsigned lid, unsigned g
 // FUNCTION: 0x004295B0
 void Fesl::TheaterService::FUN_004295B0(TxnPacket *packet, int value)
 {
-    packet->FUN_0041FE20();
+    packet->Clear();
     packet->SetMessageType(0x50434e54);
     packet->SetUnk28(3);
-    packet->FUN_00424580(DAT_00AE32BC, value);
+    packet->SetNumber(DAT_00AE32BC, value);
 }
 
 // FUNCTION: 0x004295E0
 void Fesl::TheaterService::FUN_004295E0(TxnPacket *p, int lid, int gid, int pid, int reason)
 {
     int buffer[4];
-    p->FUN_0041FE20();
+    p->Clear();
     p->SetMessageType(0x514b434b);
     p->SetUnk28(3);
-    p->FUN_00424580("LID", lid);
-    p->FUN_00424580("GID", gid);
-    p->FUN_00424580("PID", pid);
+    p->SetNumber("LID", lid);
+    p->SetNumber("GID", gid);
+    p->SetNumber("PID", pid);
     sprintf((char *)buffer, "%d", reason);
-    p->FUN_00424690("REASON", (char *)buffer);
+    p->SetString("REASON", (char *)buffer);
 }
 
 // FUNCTION: 0x00429660
 void Fesl::TheaterService::FUN_00429660(TxnPacket *self, int a, int b, int c)
 {
-    self->FUN_0041FE20();
+    self->Clear();
     self->SetMessageType(0x44514547);
     self->SetUnk28(3);
-    self->FUN_00424580("LID", a);
-    self->FUN_00424580("GID", b);
-    self->FUN_00424580("PID", c);
+    self->SetNumber("LID", a);
+    self->SetNumber("GID", b);
+    self->SetNumber("PID", c);
 }
 
 // FUNCTION: 0x004296C0
@@ -342,11 +342,11 @@ void Fesl::TheaterService::FUN_004296C0(TxnPacket *obj, unsigned lid, unsigned g
     int queueStorage[128];
     char *temp = (char *)tempStorage;
     char *queue = (char *)queueStorage;
-    obj->FUN_0041FE20();
+    obj->Clear();
     obj->SetMessageType(0x55515545);
     obj->SetUnk28(3);
-    obj->FUN_00424580("LID", lid);
-    obj->FUN_00424580("GID", gid);
+    obj->SetNumber("LID", lid);
+    obj->SetNumber("GID", gid);
     queue[0] = 0;
     for (unsigned i = 0; i < count; ++i)
     {
@@ -357,23 +357,23 @@ void Fesl::TheaterService::FUN_004296C0(TxnPacket *obj, unsigned lid, unsigned g
         strcat(queue, temp);
     }
     if (count > 0)
-        obj->FUN_00424690("QUEUE", queue);
+        obj->SetString("QUEUE", queue);
 }
 
 // FUNCTION: 0x0042D600
 void Fesl::TheaterService::FUN_0042D600(TxnPacket *object, const char *user, int type)
 {
-    object->FUN_0041FE20();
+    object->Clear();
     object->SetMessageType(0x47444154);
     object->SetUnk28(3);
-    object->FUN_00424690("USER", user);
+    object->SetString("USER", user);
     switch (type)
     {
     case 0:
-        object->FUN_00424690("TYPE", "G");
+        object->SetString("TYPE", "G");
         break;
     case 1:
-        object->FUN_00424690("TYPE", "P");
+        object->SetString("TYPE", "P");
         break;
     }
 }
@@ -382,18 +382,18 @@ void Fesl::TheaterService::FUN_0042D600(TxnPacket *object, const char *user, int
 void Fesl::TheaterService::FUN_0042D670(TxnPacket *msg, __int64 uid, int type)
 {
     int buf[8];
-    msg->FUN_0041FE20();
+    msg->Clear();
     msg->SetMessageType(0x47444154);
     msg->SetUnk28(3);
     sprintf((char *)buf, "%I64d", uid);
-    msg->FUN_00424690("UID", (char *)buf);
+    msg->SetString("UID", (char *)buf);
     switch (type)
     {
     case 0:
-        msg->FUN_00424690("TYPE", "G");
+        msg->SetString("TYPE", "G");
         break;
     case 1:
-        msg->FUN_00424690("TYPE", "P");
+        msg->SetString("TYPE", "P");
         break;
     }
 }
@@ -401,16 +401,16 @@ void Fesl::TheaterService::FUN_0042D670(TxnPacket *msg, __int64 uid, int type)
 // FUNCTION: 0x0042DF00
 void Fesl::TheaterService::FUN_0042DF00(TxnPacket *object, int type)
 {
-    object->FUN_0041FE20();
+    object->Clear();
     object->SetMessageType(0x5247414d);
     object->SetUnk28(3);
     switch (type)
     {
     case 0:
-        object->FUN_00424690(DAT_00AE39A0, DAT_00AE4044);
+        object->SetString(DAT_00AE39A0, DAT_00AE4044);
         break;
     case 1:
-        object->FUN_00424690(DAT_00AE39A0, DAT_00AE4048);
+        object->SetString(DAT_00AE39A0, DAT_00AE4048);
         break;
     }
 }
@@ -418,34 +418,34 @@ void Fesl::TheaterService::FUN_0042DF00(TxnPacket *object, int type)
 // FUNCTION: 0x0042DF60
 void Fesl::TheaterService::FUN_0042DF60(TxnPacket *fields, int lobbyId, int gameId, int hostPlayerId)
 {
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x484c5354);
     fields->SetUnk28(3);
-    fields->FUN_00424580("LID", lobbyId);
-    fields->FUN_00424580("GID", gameId);
-    fields->FUN_00424580("HPID", hostPlayerId);
+    fields->SetNumber("LID", lobbyId);
+    fields->SetNumber("GID", gameId);
+    fields->SetNumber("HPID", hostPlayerId);
 }
 
 // FUNCTION: 0x0042DFC0
 void Fesl::TheaterService::FUN_0042DFC0(TxnPacket *fields, int lobbyId, int gameId)
 {
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x4841434b);
     fields->SetUnk28(3);
-    fields->FUN_00424580("LID", lobbyId);
-    fields->FUN_00424580("GID", gameId);
+    fields->SetNumber("LID", lobbyId);
+    fields->SetNumber("GID", gameId);
 }
 
 // FUNCTION: 0x0042E000
 void Fesl::TheaterService::FUN_0042E000(TxnPacket *object, int lid, int gid, int pid, char keep)
 {
-    object->FUN_0041FE20();
+    object->Clear();
     object->SetMessageType(0x48584652);
     object->SetUnk28(3);
-    object->FUN_00424580("LID", lid);
-    object->FUN_00424580("GID", gid);
-    object->FUN_00424580("PID", pid);
-    object->FUN_00424580("HKEEP", keep != 0);
+    object->SetNumber("LID", lid);
+    object->SetNumber("GID", gid);
+    object->SetNumber("PID", pid);
+    object->SetNumber("HKEEP", keep != 0);
 }
 
 // FUNCTION: 0x0042E070
@@ -453,19 +453,19 @@ void Fesl::TheaterService::FUN_0042E070(TxnPacket *object, int lid, int gid, int
                                               int)
 {
     int buf[16];
-    object->FUN_0041FE20();
+    object->Clear();
     object->SetMessageType(0x48545253);
     object->SetUnk28(3);
-    object->FUN_00424580("LID", lid);
-    object->FUN_00424580("GID", gid);
-    object->FUN_00424580("PORT", port);
+    object->SetNumber("LID", lid);
+    object->SetNumber("GID", gid);
+    object->SetNumber("PORT", port);
     unsigned addr = DirtySDK::NetConnStatus(0x61646472, 0, 0, 0);
     if (addr != 0)
     {
         sprintf(reinterpret_cast<char *>(buf), "%hu.%hu.%hu.%hu", addr >> 24, static_cast<unsigned char>(addr >> 16),
                 static_cast<unsigned char>(addr >> 8), static_cast<unsigned char>(addr));
-        object->FUN_00424580("INT-PORT", intPort);
-        object->FUN_00424690("INT-IP", reinterpret_cast<char *>(buf));
+        object->SetNumber("INT-PORT", intPort);
+        object->SetString("INT-IP", reinterpret_cast<char *>(buf));
     }
 }
 

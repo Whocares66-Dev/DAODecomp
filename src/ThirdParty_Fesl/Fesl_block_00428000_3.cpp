@@ -48,11 +48,11 @@ void Fesl::RankingService::FUN_00428730(TxnPacket *request, const char *key, int
                                               unsigned periodId, int periodPast, int rankOrder)
 {
     const char *txn = DAT_00BF1AF0;
-    request->FUN_0041FE20();
+    request->Clear();
     request->SetMessageType(0x72616e6b);
-    request->FUN_00424690("TXN", txn);
+    request->SetString("TXN", txn);
     FUN_00428640(request, key, 1, minRank, maxRank, periodId, periodPast, rankOrder);
-    request->FUN_00424580("includeUser", 1);
+    request->SetNumber("includeUser", 1);
 }
 
 // Builds a MAGU request with LID, GID, NAME, optional B-U- attributes, JOIN status, and optional RT.
@@ -60,28 +60,28 @@ void Fesl::RankingService::FUN_00428730(TxnPacket *request, const char *key, int
 void Fesl::TheaterService::FUN_00428F80(TxnPacket *fields, unsigned lid, unsigned gid,
                                               const char *name, TagFieldReader *attrs, int status, const char *rt)
 {
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x5547414d);
     fields->SetUnk28(3);
-    fields->FUN_00424580("LID", lid);
-    fields->FUN_00424580("GID", gid);
-    fields->FUN_00424690("NAME", name);
+    fields->SetNumber("LID", lid);
+    fields->SetNumber("GID", gid);
+    fields->SetString("NAME", name);
     if (attrs)
         attrs->vf58(fields, "B-U-", "");
     FUN_00428E90(fields, status);
     if (rt)
-        fields->FUN_00424690("RT", rt);
+        fields->SetString("RT", rt);
 }
 
 // FUNCTION: 0x00429020
 void Fesl::TheaterService::FUN_00429020(TxnPacket *fields, int lid, int gid,
                                               TagFieldReader *attrs)
 {
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x55474445);
     fields->SetUnk28(3);
-    fields->FUN_00424580("LID", lid);
-    fields->FUN_00424580("GID", gid);
+    fields->SetNumber("LID", lid);
+    fields->SetNumber("GID", gid);
     attrs->vf58(fields, "D-", "");
 }
 
@@ -89,13 +89,13 @@ void Fesl::TheaterService::FUN_00429020(TxnPacket *fields, int lid, int gid,
 void Fesl::TheaterService::FUN_00429080(TxnPacket *fields, int lid, int gid, int pid,
                                               TagFieldReader *attrs, int hostMode)
 {
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x55504c41);
     fields->SetUnk28(3);
-    fields->FUN_00424580("LID", lid);
-    fields->FUN_00424580("GID", gid);
-    fields->FUN_00424580("PID", pid);
-    fields->FUN_00424580("HMO", hostMode);
+    fields->SetNumber("LID", lid);
+    fields->SetNumber("GID", gid);
+    fields->SetNumber("PID", pid);
+    fields->SetNumber("HMO", hostMode);
     attrs->vf58(fields, "P-", "");
 }
 

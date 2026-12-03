@@ -10,8 +10,8 @@ struct FeslObject
 {
     char pad[0x18];
     unsigned unk18;
-    void FUN_00424580(const char *, unsigned);
-    void FUN_00424690(const char *, const char *);
+    void SetNumber(const char *, unsigned);
+    void SetString(const char *, const char *);
 };
 
 struct FeslKeyValue
@@ -145,14 +145,14 @@ void FeslService::FUN_0042CA80(FeslObject *obj, unsigned maxGames, int ranked, i
     const char *txn = DAT_00BF19A0;
     ((FeslBuf *)obj)->Reset();
     obj->unk18 = 0x6773756d;
-    obj->FUN_00424690("TXN", txn);
-    obj->FUN_00424580("maxGames", maxGames);
+    obj->SetString("TXN", txn);
+    obj->SetNumber("maxGames", maxGames);
     const char *values[3] = {"no", "yes", "any"};
-    obj->FUN_00424690("ranked", values[ranked]);
-    obj->FUN_00424690("clan", values[clan]);
-    obj->FUN_00424690("venueId", venue);
-    obj->FUN_00424690("gameMode", mode);
-    obj->FUN_00424580("players.[]", np);
+    obj->SetString("ranked", values[ranked]);
+    obj->SetString("clan", values[clan]);
+    obj->SetString("venueId", venue);
+    obj->SetString("gameMode", mode);
+    obj->SetNumber("players.[]", np);
     int valueStorage[8];
     int keyStorage[16];
     char *value = (char *)valueStorage;
@@ -161,21 +161,21 @@ void FeslService::FUN_0042CA80(FeslObject *obj, unsigned maxGames, int ranked, i
     {
         sprintf(key, "players.%d.userId", i);
         sprintf(value, "%I64d", players->userId);
-        obj->FUN_00424690(key, value);
+        obj->SetString(key, value);
         sprintf(key, "players.%d.clubId", i);
         sprintf(value, "%I64d", players->clubId);
-        obj->FUN_00424690(key, value);
+        obj->SetString(key, value);
     }
-    obj->FUN_00424580("teams.[]", nt);
+    obj->SetNumber("teams.[]", nt);
     for (unsigned j = 0; j < nt; ++j, ++teams)
     {
         sprintf(key, "teams.%d.teamId", j);
-        obj->FUN_00424690(key, teams->teamId);
+        obj->SetString(key, teams->teamId);
         sprintf(key, "teams.%d.clubId", j);
         sprintf(value, "%I64d", teams->clubId);
-        obj->FUN_00424690(key, value);
+        obj->SetString(key, value);
     }
-    obj->FUN_00424580("chunkSize", 20);
+    obj->SetNumber("chunkSize", 20);
     FUN_00427C70(obj, "attributes", attrs, na, 0, 0);
 }
 

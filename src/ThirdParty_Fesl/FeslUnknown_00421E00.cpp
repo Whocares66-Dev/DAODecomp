@@ -13,7 +13,7 @@ FeslUnknown_00421E00 *FeslUnknown_00421E00::FUN_00421E00(TxnPacket *fields)
 {
     owner = fields;
     unsigned char *out = value;
-    unsigned char *field = fields->FUN_0041FC40(DAT_00AE2BA0);
+    unsigned char *field = fields->Find(DAT_00AE2BA0);
     if (field)
         DirtySDK::TagFieldGetString(field, out, sizeof(value), (unsigned char *)"");
     else

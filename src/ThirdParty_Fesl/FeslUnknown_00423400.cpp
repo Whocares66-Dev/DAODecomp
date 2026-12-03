@@ -23,7 +23,7 @@ static bool FUN_004232B0(TxnPacket *owner, const char *prefix, volatile FeslStat
     char textBuf[0x100];
 
     sprintf(fieldName, "%skey", prefix);
-    unsigned char *v = owner->FUN_0041FC40(fieldName);
+    unsigned char *v = owner->Find(fieldName);
     bool ok = false;
     if (v)
     {
@@ -35,7 +35,7 @@ static bool FUN_004232B0(TxnPacket *owner, const char *prefix, volatile FeslStat
     strncpy(out->key, keyBuf, 0x40);
 
     sprintf(fieldName, "%svalue", prefix);
-    const char *valStr = (const char *)owner->FUN_0041FC40(fieldName);
+    const char *valStr = (const char *)owner->Find(fieldName);
     float val;
     if (valStr)
         val = (float)atof(valStr);
@@ -44,7 +44,7 @@ static bool FUN_004232B0(TxnPacket *owner, const char *prefix, volatile FeslStat
     out->value = val;
 
     sprintf(fieldName, "%stext", prefix);
-    v = owner->FUN_0041FC40(fieldName);
+    v = owner->Find(fieldName);
     if (v)
         DirtySDK::TagFieldGetString(v, (unsigned char *)textBuf, 0xFF, (unsigned char *)"");
     else
@@ -58,7 +58,7 @@ StatsReader *StatsReader::FUN_004233C0(TxnPacket *fields)
 {
     owner = fields;
     index = 0;
-    const char *value = reinterpret_cast<const char *>(fields->FUN_0041FC40("stats.[]"));
+    const char *value = reinterpret_cast<const char *>(fields->Find("stats.[]"));
     count = value ? DirtySDK::TagFieldGetNumber(value, 0) : 0;
     return this;
 }

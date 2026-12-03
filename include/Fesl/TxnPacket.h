@@ -45,20 +45,20 @@ class TxnPacket
     void FUN_0041FB30();                                                // 0x0041FB30
     char *FUN_0041FB90(char *destination, int unused);                  // 0x0041FB90
     char *FUN_0041FBE0(char *destination, unsigned size);               // 0x0041FBE0
-    unsigned char *FUN_0041FC40(const char *key);                       // 0x0041FC40
-    unsigned char FUN_0041FC90(unsigned char *key);                     // 0x0041FC90
+    unsigned char *Find(const char *key);                       // 0x0041FC40
+    unsigned char Delete(unsigned char *key);                     // 0x0041FC90
     void FUN_0041FCF0(const void *source, unsigned size);               // 0x0041FCF0
-    bool FUN_0041FDE0(const char *key, unsigned char *out,
+    bool GetString(const char *key, unsigned char *out,
                       int size);                             // 0x0041FDE0
-    void FUN_0041FE20();                                     // 0x0041FE20
+    void Clear();                                     // 0x0041FE20
     bool FUN_004202F0(const char *key, void *out, int size); // 0x004202F0
 
-    int FUN_004244D0(unsigned size, const char *key);        // 0x004244D0
+    int Reserve(unsigned size, const char *key);        // 0x004244D0
     char *FUN_00424530(char *output, unsigned size);         // 0x00424530
-    void FUN_00424580(const char *key, int value);           // 0x00424580
-    __int64 FUN_00424630(const char *key, __int64 fallback); // 0x00424630
-    void FUN_00424690(const char *key, const char *value);   // 0x00424690
-    void FUN_004247C0(const char *key, const unsigned char *bytes,
+    void SetNumber(const char *key, int value);           // 0x00424580
+    __int64 GetNumber64(const char *key, __int64 fallback); // 0x00424630
+    void SetString(const char *key, const char *value);   // 0x00424690
+    void SetBinary(const char *key, const unsigned char *bytes,
                       int count); // 0x004247C0
 
     void FUN_004248C0(const char *key, const char *value, int size); // 0x004248C0

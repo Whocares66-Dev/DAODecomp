@@ -130,7 +130,7 @@ void FUN_00422F20()
 
 static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 {
-    unsigned char *txn = fields->FUN_0041FC40("TXN");
+    unsigned char *txn = fields->Find("TXN");
     if (txn)
     {
         DirtySDK::TagFieldGetString(txn, reinterpret_cast<unsigned char *>(buffer), 32, (unsigned char *)"");
@@ -159,21 +159,21 @@ Fesl::LegacyCommand *__stdcall FUN_004278D0(Fesl::TxnPacket *fields)
 void __stdcall FUN_00427980(Fesl::TxnPacket *self, const char *param2)
 {
     const char *value = DAT_00BF1928;
-    self->FUN_0041FE20();
+    self->Clear();
     self->SetMessageType(0x6773756d);
-    self->FUN_00424690(DAT_00AE31D8, value);
-    self->FUN_00424580(DAT_00AE3C24, reinterpret_cast<int>(param2));
+    self->SetString(DAT_00AE31D8, value);
+    self->SetNumber(DAT_00AE3C24, reinterpret_cast<int>(param2));
 }
 
 // FUNCTION: 0x004279C0
 void __stdcall FUN_004279C0(Fesl::TxnPacket *self, char *sessionId, char *type)
 {
     const char *txn = DAT_00BF1934;
-    self->FUN_0041FE20();
+    self->Clear();
     self->SetMessageType(0x6773756d);
-    self->FUN_00424690(DAT_00AE31D8, txn);
-    self->FUN_00424690(DAT_00AE3108, sessionId);
-    self->FUN_00424580(DAT_00AE2F38, reinterpret_cast<int>(type));
+    self->SetString(DAT_00AE31D8, txn);
+    self->SetString(DAT_00AE3108, sessionId);
+    self->SetNumber(DAT_00AE2F38, reinterpret_cast<int>(type));
 }
 
 // FUNCTION: 0x00427A10
@@ -183,19 +183,19 @@ void __stdcall FUN_00427A10(Fesl::TxnPacket *fields, const char *session, const 
     int storage[8];
     char *key = reinterpret_cast<char *>(storage);
     const char *txn = DAT_00BF1970;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x6773756d);
-    fields->FUN_00424690("TXN", txn);
+    fields->SetString("TXN", txn);
     if (count > 0)
     {
-        fields->FUN_00424690("sessionId", session);
-        fields->FUN_00424580("data.[]", count);
+        fields->SetString("sessionId", session);
+        fields->SetNumber("data.[]", count);
         for (unsigned i = 0; i < count; ++i)
         {
             sprintf(key, "data.%d.key", i);
-            fields->FUN_00424690(key, data[i].key);
+            fields->SetString(key, data[i].key);
             sprintf(key, "data.%d.size", i);
-            fields->FUN_00424580(key, data[i].size);
+            fields->SetNumber(key, data[i].size);
             sprintf(key, "data.%d.content", i);
             fields->FUN_004249C0(key, data[i].content, data[i].size);
         }
@@ -206,53 +206,53 @@ void __stdcall FUN_00427A10(Fesl::TxnPacket *fields, const char *session, const 
 void __stdcall FUN_00427B00(Fesl::TxnPacket *self, char *param2)
 {
     const char *p = DAT_00BF1994;
-    self->FUN_0041FE20();
+    self->Clear();
     self->SetMessageType(0x6773756d);
-    self->FUN_00424690(DAT_00AE31D8, p);
-    self->FUN_00424690(DAT_00AE3108, param2);
+    self->SetString(DAT_00AE31D8, p);
+    self->SetString(DAT_00AE3108, param2);
 }
 
 // FUNCTION: 0x00427B40
 void __stdcall FUN_00427B40(Fesl::TxnPacket *obj, const char *gameId)
 {
     const char *value = DAT_00BF19AC;
-    obj->FUN_0041FE20();
+    obj->Clear();
     obj->SetMessageType(0x6773756d);
-    obj->FUN_00424690("TXN", value);
-    obj->FUN_00424690("gameId", gameId);
+    obj->SetString("TXN", value);
+    obj->SetString("gameId", gameId);
 }
 
 // FUNCTION: 0x00427B80
 void __stdcall FUN_00427B80(Fesl::TxnPacket *self, char *gameId, char *teamId)
 {
     const char *txn = DAT_00BF19C4;
-    self->FUN_0041FE20();
+    self->Clear();
     self->SetMessageType(0x6773756d);
-    self->FUN_00424690("TXN", txn);
-    self->FUN_00424690("gameId", gameId);
-    self->FUN_00424690("teamId", teamId);
+    self->SetString("TXN", txn);
+    self->SetString("gameId", gameId);
+    self->SetString("teamId", teamId);
 }
 
 // FUNCTION: 0x00427BD0
 void __stdcall FUN_00427BD0(Fesl::TxnPacket *self, char *gameId, int chunkSize)
 {
     const char *txn = DAT_00BF19DC;
-    self->FUN_0041FE20();
+    self->Clear();
     self->SetMessageType(0x6773756d);
-    self->FUN_00424690("TXN", txn);
-    self->FUN_00424690("gameId", gameId);
-    self->FUN_00424580("chunkSize", chunkSize);
+    self->SetString("TXN", txn);
+    self->SetString("gameId", gameId);
+    self->SetNumber("chunkSize", chunkSize);
 }
 
 // FUNCTION: 0x00427C20
 void __stdcall FUN_00427C20(Fesl::TxnPacket *self, char *gameId, char *key)
 {
     const char *txn = DAT_00BF19D0;
-    self->FUN_0041FE20();
+    self->Clear();
     self->SetMessageType(0x6773756d);
-    self->FUN_00424690(DAT_00AE31D8, txn);
-    self->FUN_00424690(DAT_00AE319C, gameId);
-    self->FUN_00424690(DAT_00AE3C6C, key);
+    self->SetString(DAT_00AE31D8, txn);
+    self->SetString(DAT_00AE319C, gameId);
+    self->SetString(DAT_00AE3C6C, key);
 }
 
 // FUNCTION: 0x00427C70
@@ -266,21 +266,21 @@ void __stdcall FUN_00427C70(Fesl::TxnPacket *fields, const char *name, const Fes
     Fesl::TxnPacket *output = fields;
 
     sprintf(key, "%s.[]", prefix);
-    output->FUN_00424580(key, firstCount + count);
+    output->SetNumber(key, firstCount + count);
     unsigned i;
     for (i = 0; i < count; ++i)
     {
         sprintf(key, "%s.%d.key", prefix, i);
-        output->FUN_00424690(key, second[i].key);
+        output->SetString(key, second[i].key);
         sprintf(key, "%s.%d.value", prefix, i);
-        output->FUN_00424690(key, second[i].value);
+        output->SetString(key, second[i].value);
     }
     for (i = 0; i < firstCount; ++i, ++count)
     {
         sprintf(key, "%s.%d.key", prefix, count);
-        output->FUN_00424690(key, first[i].key);
+        output->SetString(key, first[i].key);
         sprintf(key, "%s.%d.value", prefix, count);
-        output->FUN_00424690(key, first[i].value);
+        output->SetString(key, first[i].value);
     }
 }
 

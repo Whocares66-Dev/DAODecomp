@@ -78,7 +78,7 @@ unsigned __stdcall FUN_00425450(const Fesl::TxnPacket *packet)
 // FUNCTION: 0x00425460
 int __stdcall FUN_00425460(Fesl::TxnPacket *packet)
 {
-    unsigned char *value = packet->FUN_0041FC40(DAT_00BF148C);
+    unsigned char *value = packet->Find(DAT_00BF148C);
     if (value != 0)
         return DirtySDK::TagFieldGetNumber((const char *)value, 0);
     return 0;
@@ -87,13 +87,13 @@ int __stdcall FUN_00425460(Fesl::TxnPacket *packet)
 // FUNCTION: 0x004254C0
 void __stdcall FUN_004254C0(Fesl::TxnPacket *packet, int value)
 {
-    packet->FUN_00424580(DAT_00BF1490, value);
+    packet->SetNumber(DAT_00BF1490, value);
 }
 
 // FUNCTION: 0x004254E0
 void __stdcall FUN_004254E0(Fesl::TxnPacket *packet, int value)
 {
-    packet->FUN_00424580(DAT_00BF1494, value);
+    packet->SetNumber(DAT_00BF1494, value);
 }
 
 const char *DAT_00BF148C = "decodedSize";

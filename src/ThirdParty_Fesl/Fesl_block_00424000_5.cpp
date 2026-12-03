@@ -26,7 +26,7 @@ struct TagFieldOwner
     char pad14[4];
     int unk18;
     int unk1C;
-    int FUN_0041FC40(const char *);
+    int Find(const char *);
 };
 namespace DirtySDK
 {
@@ -137,7 +137,7 @@ bool FeslContext::FUN_00424CE0(TagFieldOwner *msg, Request *req)
     unsigned capacity = msg->unk10;
     char *text = (char *)DAT_00C1D9E0->Alloc(capacity, 0);
     capacity = *(volatile unsigned *)&msg->unk10;
-    int field = msg->FUN_0041FC40("data");
+    int field = msg->Find("data");
     if (field)
         DirtySDK::TagFieldGetString(field, text, capacity, "");
     else

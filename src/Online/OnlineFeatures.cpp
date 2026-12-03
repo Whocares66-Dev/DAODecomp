@@ -297,7 +297,7 @@ class FeslTosResponse
   public:
     char pad0[0xC];
     char *body;
-    unsigned char FUN_0041FDE0(const char *name, char *out, int size);
+    unsigned char GetString(const char *name, char *out, int size);
 };
 
 class FeslAwardObject
@@ -1347,7 +1347,7 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
             FeslTosResponse *volatile local_28;
             unsigned char cVar2 =
                 ((FeslTosResponse *)response)
-                    ->FUN_0041FDE0("version", local_24, (local_28 = (FeslTosResponse *)response, 0x20));
+                    ->GetString("version", local_24, (local_28 = (FeslTosResponse *)response, 0x20));
             if (cVar2 == 0)
             {
                 local_24[0] = 0;
@@ -1362,7 +1362,7 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
             } while (c != 0);
             int len = (int)pcVar4 - (int)pcVar1;
             char *text = (char *)::operator new(len + 1);
-            local_28->FUN_0041FDE0("tos", text, len);
+            local_28->GetString("tos", text, len);
             text[len] = 0;
             GUI::GUILogin *login =
                 static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));

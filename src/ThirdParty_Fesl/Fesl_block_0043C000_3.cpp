@@ -63,10 +63,6 @@ struct FeslIterator
 };
 namespace Fesl
 {
-struct Fesl43C3FeslDateTime
-{
-    Fesl43C3FeslDateTime();
-};
 } // namespace Fesl
 struct Node;
 struct Tree

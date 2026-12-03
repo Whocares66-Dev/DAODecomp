@@ -177,8 +177,8 @@ class CallbackTarget
 class FeslObject
 {
   public:
-    void FUN_00424580(unsigned, unsigned);
-    void FUN_00424690(const char *, const char *);
+    void SetNumber(unsigned, unsigned);
+    void SetString(const char *, const char *);
 };
 class FeslContext;
 void FUN_004277E0(FeslContext *, const char *, unsigned);
@@ -226,15 +226,6 @@ extern char *DAT_00BF1AC0;
 
 // Sets a tag and adds the USER and TYPE values to the object.
 
-struct FeslRequest
-{
-    void FUN_00424690(const char *, const char *);
-};
-struct FeslVTable
-{
-    int pad[39];
-    void(__thiscall *unk9C)(void *, FeslRequest *, int, int, int, const char *, int, int, int, int);
-};
 // Forwards the request and adds user and type fields.
 
 // From src/ThirdParty_Fesl/0x0042C050_FUN_0042C050.cpp
@@ -311,18 +302,18 @@ void FUN_0042C2E0(FeslObject *object, const char *prefix, FeslTelemetryEntry *en
     char *key = (char *)&keybuf;
     char *value = (char *)&valuebuf;
     sprintf(key, "%ss.[]", prefix);
-    object->FUN_00424580((unsigned)key, count);
+    object->SetNumber((unsigned)key, count);
     for (unsigned i = 0; i < count; ++i)
     {
         sprintf(key, "%ss.%d.ut", prefix, i);
-        object->FUN_00424580((unsigned)key, entries[i].ut);
+        object->SetNumber((unsigned)key, entries[i].ut);
         sprintf(key, "%ss.%d.k", prefix, i);
-        object->FUN_00424690(key, entries[i].k);
+        object->SetString(key, entries[i].k);
         sprintf(key, "%ss.%d.v", prefix, i);
         sprintf(value, "%.4f", (double)entries[i].v);
-        object->FUN_00424690(key, value);
+        object->SetString(key, value);
         sprintf(key, "%ss.%d.t", prefix, i);
-        object->FUN_00424690(key, entries[i].t);
+        object->SetString(key, entries[i].t);
         sprintf(key, "%ss.%d.pt", prefix, i);
         FUN_004277E0((FeslContext *)object, key, entries[i].pt);
     }
@@ -334,17 +325,17 @@ void __fastcall FUN_0042C4A0(void *self, void *, Fesl::TxnPacket *buf, char *ses
                              unsigned *attributes)
 {
     char *txn = DAT_00BF1940;
-    buf->FUN_0041FE20();
+    buf->Clear();
     buf->SetMessageType(0x6773756d);
-    buf->FUN_00424690("TXN", txn);
-    buf->FUN_00424690("sessionId", session);
-    buf->FUN_00424580("ranked", game[0] != 0);
-    buf->FUN_00424580("clan", game[1] != 0);
-    buf->FUN_00424580("rounds", 1);
-    buf->FUN_00424580("secondsPerRound", *(int *)(game + 4));
-    buf->FUN_00424580("gameDuration", *(int *)(game + 8));
-    buf->FUN_00424690("venueId", game + 12);
-    buf->FUN_00424690("gameMode", game + 0x4c);
+    buf->SetString("TXN", txn);
+    buf->SetString("sessionId", session);
+    buf->SetNumber("ranked", game[0] != 0);
+    buf->SetNumber("clan", game[1] != 0);
+    buf->SetNumber("rounds", 1);
+    buf->SetNumber("secondsPerRound", *(int *)(game + 4));
+    buf->SetNumber("gameDuration", *(int *)(game + 8));
+    buf->SetString("venueId", game + 12);
+    buf->SetString("gameMode", game + 0x4c);
     unsigned first = *(volatile unsigned *)attributes;
     unsigned second = *(volatile unsigned *)(attributes + 1);
     FUN_00427C70(self, (void *)second, buf, "attributes", second, first, 0, 0);
@@ -359,13 +350,13 @@ void __stdcall FUN_0042C910(Fesl::TxnPacket *msg, char *session, FeslOwnerId *ow
         int data[8];
     } buffer;
     char *txn = DAT_00BF197C;
-    msg->FUN_0041FE20();
+    msg->Clear();
     msg->SetMessageType(0x6773756d);
-    msg->FUN_00424690("TXN", txn);
-    msg->FUN_00424690("sessionId", session);
-    msg->FUN_00424580("ownerType", owner->type);
+    msg->SetString("TXN", txn);
+    msg->SetString("sessionId", session);
+    msg->SetNumber("ownerType", owner->type);
     sprintf((char *)&buffer, "%I64d", *(__int64 *)&owner->lo);
-    msg->FUN_00424690("ownerId", (char *)&buffer);
+    msg->SetString("ownerId", (char *)&buffer);
     FUN_0042C2E0(msg, "", a, b);
 }
 
@@ -376,13 +367,13 @@ void __stdcall FUN_0042CCB0(Fesl::TxnPacket *msg, const char *gameId, __int64 us
     int b[8];
     char *buf = (char *)b;
     char *txn = DAT_00BF19B8;
-    msg->FUN_0041FE20();
+    msg->Clear();
     msg->SetMessageType(0x6773756d);
-    msg->FUN_00424690("TXN", txn);
-    msg->FUN_00424690("gameId", gameId);
+    msg->SetString("TXN", txn);
+    msg->SetString("gameId", gameId);
     sprintf(buf, "%I64d", userId);
-    msg->FUN_00424690("userId", buf);
-    msg->FUN_00424580("includeStats", includeStats ? 1 : 0);
+    msg->SetString("userId", buf);
+    msg->SetNumber("includeStats", includeStats ? 1 : 0);
 }
 
 // From src/ThirdParty_Fesl/0x0042CFC0_FUN_0042CFC0.cpp
@@ -391,9 +382,9 @@ void TxnObject::FUN_0042CFC0(void *a, int b, unsigned c, int d, int e, int f)
 {
     char *value = DAT_00BF1AB4;
     Fesl::TxnPacket *txn = (Fesl::TxnPacket *)a;
-    txn->FUN_0041FE20();
+    txn->Clear();
     txn->SetMessageType(0x72616e6b);
-    txn->FUN_00424690("TXN", value);
+    txn->SetString("TXN", value);
     FUN_0042CF20(a, b, c, d, e, f);
 }
 
@@ -402,9 +393,9 @@ void TxnObject::FUN_0042CFC0(void *a, int b, unsigned c, int d, int e, int f)
 void Thing2::FUN_0042D1D0(Fesl::TxnPacket *txn, void *arg2, int arg3, unsigned arg4, int arg5, int arg6)
 {
     char *value = DAT_00BF1AC0;
-    txn->FUN_0041FE20();
+    txn->Clear();
     txn->SetMessageType(0x72616e6b);
-    txn->FUN_00424690("TXN", value);
+    txn->SetString("TXN", value);
     FUN_0042CF20(txn, arg2, arg3, arg4, arg5, arg6);
 }
 
@@ -437,15 +428,15 @@ void Fesl::TheaterService::FUN_0042DD20(TxnPacket *fields, const char *user, uns
                                               int playerType, __int64 groupId)
 {
     FUN_0042DB70(fields, port, intPort, attrs, groups, count, playerType, groupId);
-    fields->FUN_00424690("USER", user);
-    fields->FUN_00424690("R-USER", user);
+    fields->SetString("USER", user);
+    fields->SetString("R-USER", user);
     switch (type)
     {
     case 0:
-        fields->FUN_00424690("TYPE", "G");
+        fields->SetString("TYPE", "G");
         break;
     case 1:
-        fields->FUN_00424690("TYPE", "P");
+        fields->SetString("TYPE", "P");
         break;
     }
 }

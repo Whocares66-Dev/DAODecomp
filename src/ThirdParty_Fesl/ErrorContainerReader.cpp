@@ -8,7 +8,7 @@ namespace Fesl
 {
 static __forceinline bool ReadErrorField(TxnPacket *owner, const char *key, char *out, int size)
 {
-    unsigned char *value = owner->FUN_0041FC40(key);
+    unsigned char *value = owner->Find(key);
     if (value)
     {
         DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(out), size, (unsigned char *)"");
@@ -20,7 +20,7 @@ static __forceinline bool ReadErrorField(TxnPacket *owner, const char *key, char
 
 static __forceinline int ReadErrorCode(TxnPacket *owner, const char *key)
 {
-    const char *value = reinterpret_cast<const char *>(owner->FUN_0041FC40(key));
+    const char *value = reinterpret_cast<const char *>(owner->Find(key));
     return value ? DirtySDK::TagFieldGetNumber(value, -1) : -1;
 }
 

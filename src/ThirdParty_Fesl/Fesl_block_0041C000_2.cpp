@@ -32,50 +32,12 @@ struct FeslObject
 extern Fesl::Allocator *DAT_00C1D9E0;
 // The connection state words tested by 0x0041D460.
 
-struct FeslEnum
-{
-    virtual void v00();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v0a();
-    virtual void v0b();
-    virtual void v0c();
-    virtual void v0d();
-    virtual void v0e();
-    virtual void v0f();
-    virtual void v10();
-    virtual void v11();
-    virtual int First();
-    virtual bool Next(int *id, char *buf, int size);
-
-    int count;
-    char name[0x20];
-    char text[0x20];
-    int unk48;
-
-    void Init(int a, const char *s1, const char *s2);
-};
-
 // Initializes the two 32-byte strings and counts the entries by enumeration.
 
 namespace DirtySDK
 {
 char *TagFieldSplit(char *, char *, int);
 }
-struct FeslFilter
-{
-    char pad[8];
-    char unk8[32];
-    char unk28[1];
-    bool FUN_0041D2C0(char **input, char *output, unsigned size);
-};
 // Finds a matching field and copies its value into the output buffer.
 
 // From src/ThirdParty_Fesl/0x0041CD40_FUN_0041CD40.cpp

@@ -35,9 +35,9 @@ void Fesl::RankingService::FUN_0042CD40(TxnPacket *fields, StatUpdate *updates, 
 {
     int id[8], key[16], prefix[16];
     const char *value = DAT_00BF1AA8;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x72616e6b);
-    fields->FUN_00424690("TXN", value);
+    fields->SetString("TXN", value);
     unsigned i = 0;
     if (count > 0)
     {
@@ -49,9 +49,9 @@ void Fesl::RankingService::FUN_0042CD40(TxnPacket *fields, StatUpdate *updates, 
             {
                 sprintf((char *)key, "u.%d.o", i);
                 sprintf((char *)id, "%I64d", owner.persona);
-                fields->FUN_00424690((char *)key, (char *)id);
+                fields->SetString((char *)key, (char *)id);
                 sprintf((char *)key, "u.%d.ot", i);
-                fields->FUN_00424580((char *)key, owner.type);
+                fields->SetNumber((char *)key, owner.type);
             }
             sprintf((char *)prefix, "u.%d.", i);
             FUN_0042C2E0(fields, (char *)prefix, update->stats, update->count);
@@ -59,7 +59,7 @@ void Fesl::RankingService::FUN_0042CD40(TxnPacket *fields, StatUpdate *updates, 
             ++update;
         } while (i < count);
     }
-    fields->FUN_00424580("u.[]", count);
+    fields->SetNumber("u.[]", count);
 }
 
 // Initializes the transactor's 32 handler slots and fills its transaction array to the configured count.

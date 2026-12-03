@@ -116,7 +116,7 @@ bool TagFieldReader::FUN_00422500(const char *key, unsigned char *out, int size,
     int buffer[32];
     if (!raw)
         _snprintf(reinterpret_cast<char *>(buffer), 128, "%s%s%s", prefix, key, suffix);
-    unsigned char *value = owner->FUN_0041FC40(raw ? key : reinterpret_cast<const char *>(buffer));
+    unsigned char *value = owner->Find(raw ? key : reinterpret_cast<const char *>(buffer));
     if (value)
     {
         DirtySDK::TagFieldGetString(value, out, size, (unsigned char *)"");
@@ -135,7 +135,7 @@ bool TagFieldReader::FUN_004225A0(const char *key, char fallback, char raw)
     const char &first = raw ? *key : *reinterpret_cast<const char *>(buffer);
     TxnPacket *fields = owner;
     int defaultValue = fallback != 0;
-    const char *value = reinterpret_cast<const char *>(fields->FUN_0041FC40(&first));
+    const char *value = reinterpret_cast<const char *>(fields->Find(&first));
     int result = value ? DirtySDK::TagFieldGetNumber(value, defaultValue) : defaultValue;
     return result != 0;
 }
@@ -158,7 +158,7 @@ int TagFieldReader::FUN_00425DE0(const char *key, int fallback)
     int buffer[32];
     _snprintf(reinterpret_cast<char *>(buffer), 128, DAT_00AE1A84, prefix, key, suffix);
     TxnPacket *fields = owner;
-    const char *value = reinterpret_cast<const char *>(fields->FUN_0041FC40(reinterpret_cast<char *>(buffer)));
+    const char *value = reinterpret_cast<const char *>(fields->Find(reinterpret_cast<char *>(buffer)));
     if (value)
         return DirtySDK::TagFieldGetNumber(value, fallback);
     return fallback;
@@ -171,7 +171,7 @@ float TagFieldReader::FUN_00425E50(const char *key, float fallback)
     char *buffer = reinterpret_cast<char *>(storage);
     _snprintf(buffer, 128, "%s%s%s", prefix, key, suffix);
     TxnPacket *fields = owner;
-    const char *value = reinterpret_cast<const char *>(fields->FUN_0041FC40(buffer));
+    const char *value = reinterpret_cast<const char *>(fields->Find(buffer));
     if (value)
         return static_cast<float>(atof(value));
     volatile float result = fallback;
@@ -184,7 +184,7 @@ __int64 TagFieldReader::vf38(const char *key, __int64 fallback)
     int storage[32];
     char *fullKey = reinterpret_cast<char *>(storage);
     _snprintf(fullKey, 0x80, DAT_00AE1A84, prefix, key, suffix);
-    return owner->FUN_00424630(fullKey, fallback);
+    return owner->GetNumber64(fullKey, fallback);
 }
 
 } // namespace Fesl

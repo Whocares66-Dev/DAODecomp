@@ -11,8 +11,8 @@ struct FeslBuf
 };
 struct FeslObject : FeslBuf
 {
-    void FUN_00424690(const char *, const char *);
-    void FUN_00424580(const char *, unsigned);
+    void SetString(const char *, const char *);
+    void SetNumber(const char *, unsigned);
 };
 struct FeslU04Entry;
 struct FeslU04Owner
@@ -37,15 +37,15 @@ void FeslContext::FUN_0042D110(FeslObject *object, FeslU04Owner *owner, FeslU04E
     const char *txn = DAT_00BF1AC0;
     object->Reset();
     object->unk18 = 0x72616e6b;
-    object->FUN_00424690("TXN", txn);
+    object->SetString("TXN", txn);
     if (owner)
     {
         sprintf((char *)storage, "%I64d", owner->id);
-        object->FUN_00424690("owner", (char *)storage);
-        object->FUN_00424580("ownerType", owner->type);
+        object->SetString("owner", (char *)storage);
+        object->SetNumber("ownerType", owner->type);
     }
-    object->FUN_00424580("periodId", FUN_0041E160(period));
-    object->FUN_00424580("periodPast", past);
+    object->SetNumber("periodId", FUN_0041E160(period));
+    object->SetNumber("periodPast", past);
     FUN_004285A0(object, entries, count);
 }
 

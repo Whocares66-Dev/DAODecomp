@@ -13,7 +13,7 @@ int FUN_0041E160(unsigned value);
 
 static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 {
-    unsigned char *txn = fields->FUN_0041FC40("TXN");
+    unsigned char *txn = fields->Find("TXN");
     if (txn)
     {
         DirtySDK::TagFieldGetString(txn, reinterpret_cast<unsigned char *>(buffer), 32, (unsigned char *)"");
@@ -46,9 +46,9 @@ void Fesl::RankingService::FUN_004286D0(TxnPacket *request, const char *key, int
                                               int rankOrder)
 {
     const char *txn = DAT_00BF1AE4;
-    request->FUN_0041FE20();
+    request->Clear();
     request->SetMessageType(0x72616e6b);
-    request->FUN_00424690("TXN", txn);
+    request->SetString("TXN", txn);
     FUN_00428640(request, key, ownerType, minRank, maxRank, periodId, periodPast, rankOrder);
 }
 
@@ -56,11 +56,11 @@ void Fesl::RankingService::FUN_004286D0(TxnPacket *request, const char *key, int
 void Fesl::RankingService::FUN_00428810(TxnPacket *request, const char *key, unsigned periodId)
 {
     const char *txn = DAT_00BF1B08;
-    request->FUN_0041FE20();
+    request->Clear();
     request->SetMessageType(0x72616e6b);
-    request->FUN_00424690("TXN", txn);
-    request->FUN_00424690("key", key);
-    request->FUN_00424580("periodId", FUN_0041E160(periodId));
+    request->SetString("TXN", txn);
+    request->SetString("key", key);
+    request->SetNumber("periodId", FUN_0041E160(periodId));
 }
 
 const char *DAT_00BF1AE4;

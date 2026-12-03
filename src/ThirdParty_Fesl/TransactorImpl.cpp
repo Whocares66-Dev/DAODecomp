@@ -96,8 +96,8 @@ int TransactorImpl::FUN_00429C00(TxnPacket *input)
         char saved = part[n];
         part[n] = 0;
         *text = 0;
-        fragment.FUN_00424580("size", encoded);
-        fragment.FUN_00424690("data", part);
+        fragment.SetNumber("size", encoded);
+        fragment.SetString("data", part);
         unsigned len = strlen(fragment.GetData()) + 1;
         TxnPacket *queued = static_cast<TxnPacket *>(list.Append(len + sizeof(fragment)));
         *queued = fragment;

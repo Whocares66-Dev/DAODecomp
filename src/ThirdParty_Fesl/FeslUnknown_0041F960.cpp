@@ -249,7 +249,7 @@ char *TxnPacket::FUN_0041FBE0(char *destination, unsigned size)
 }
 
 // FUNCTION: 0x0041FC40
-unsigned char *TxnPacket::FUN_0041FC40(const char *key)
+unsigned char *TxnPacket::Find(const char *key)
 {
     unsigned char *name = reinterpret_cast<unsigned char *>(const_cast<char *>(key));
     unsigned char *result = 0;
@@ -275,7 +275,7 @@ unsigned char *TxnPacket::FUN_0041FC40(const char *key)
 }
 
 // FUNCTION: 0x0041FC90
-unsigned char TxnPacket::FUN_0041FC90(unsigned char *key)
+unsigned char TxnPacket::Delete(unsigned char *key)
 {
     _ReadWriteBarrier();
     Chunk *node = first;
@@ -313,9 +313,9 @@ void TxnPacket::FUN_0041FCF0(const void *source, unsigned size)
 }
 
 // FUNCTION: 0x0041FDE0
-bool TxnPacket::FUN_0041FDE0(const char *key, unsigned char *out, int size)
+bool TxnPacket::GetString(const char *key, unsigned char *out, int size)
 {
-    unsigned char *value = FUN_0041FC40(key);
+    unsigned char *value = Find(key);
     if (value)
     {
         DirtySDK::TagFieldGetString(value, out, size, (unsigned char *)"");
@@ -326,7 +326,7 @@ bool TxnPacket::FUN_0041FDE0(const char *key, unsigned char *out, int size)
 }
 
 // FUNCTION: 0x0041FE20
-void TxnPacket::FUN_0041FE20()
+void TxnPacket::Clear()
 {
     if (first)
     {
@@ -552,7 +552,7 @@ bool TxnPacket::FUN_004202F0(const char *key, void *out, int size)
         DAT_00C1D9E8->Printf(0, "--- out of memory\n");
         return false;
     }
-    unsigned char *field = FUN_0041FC40(key);
+    unsigned char *field = Find(key);
     if (field)
     {
         DirtySDK::TagFieldGetString(field, buf, n, (unsigned char *)"");
@@ -606,7 +606,7 @@ unsigned char FUN_004208C0(FeslAriesPacket *out, TxnPacket *source)
 }
 
 // FUNCTION: 0x004244D0
-int TxnPacket::FUN_004244D0(unsigned size, const char *key)
+int TxnPacket::Reserve(unsigned size, const char *key)
 {
     if (!chunkCount)
     {
@@ -617,13 +617,13 @@ int TxnPacket::FUN_004244D0(unsigned size, const char *key)
     }
     else
     {
-        FUN_0041FC90(reinterpret_cast<unsigned char *>(const_cast<char *>(key)));
+        Delete(reinterpret_cast<unsigned char *>(const_cast<char *>(key)));
     }
     return 0;
 }
 
 // FUNCTION: 0x00424580
-void TxnPacket::FUN_00424580(const char *key, int value)
+void TxnPacket::SetNumber(const char *key, int value)
 {
     if (!first && chunkCount)
     {
@@ -637,7 +637,7 @@ void TxnPacket::FUN_00424580(const char *key, int value)
         return;
     }
 
-    FUN_004244D0(4, key);
+    Reserve(4, key);
     int result = DirtySDK::TagFieldSetNumber(data, last->size, key, value);
     if (result < 0)
     {
@@ -649,11 +649,11 @@ void TxnPacket::FUN_00424580(const char *key, int value)
 }
 
 // FUNCTION: 0x00424630
-__int64 TxnPacket::FUN_00424630(const char *key, __int64 fallback)
+__int64 TxnPacket::GetNumber64(const char *key, __int64 fallback)
 {
     __int64 result = fallback;
     int storage[16];
-    unsigned char *value = FUN_0041FC40(key);
+    unsigned char *value = Find(key);
     if (value)
     {
         DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(storage), 64, (unsigned char *)"");
@@ -663,7 +663,7 @@ __int64 TxnPacket::FUN_00424630(const char *key, __int64 fallback)
 }
 
 // FUNCTION: 0x00424690
-void TxnPacket::FUN_00424690(const char *key, const char *value)
+void TxnPacket::SetString(const char *key, const char *value)
 {
     if (!first && chunkCount)
     {
@@ -681,7 +681,7 @@ void TxnPacket::FUN_00424690(const char *key, const char *value)
     }
 
     unsigned size = value ? strlen(value) : strlen(key) + 32;
-    int offset = FUN_004244D0(size, key);
+    int offset = Reserve(size, key);
     int result = DirtySDK::TagFieldSetString(data, last->size, key, value ? value : "");
     if (result < 0)
     {
@@ -701,7 +701,7 @@ void TxnPacket::FUN_00424690(const char *key, const char *value)
 }
 
 // FUNCTION: 0x004247C0
-void TxnPacket::FUN_004247C0(const char *key, const unsigned char *bytes, int count)
+void TxnPacket::SetBinary(const char *key, const unsigned char *bytes, int count)
 {
     if (!first && chunkCount)
     {
@@ -716,7 +716,7 @@ void TxnPacket::FUN_004247C0(const char *key, const unsigned char *bytes, int co
     }
 
     unsigned size = strlen(key) + count + 32;
-    int offset = FUN_004244D0(size, key);
+    int offset = Reserve(size, key);
     int result = DirtySDK::TagFieldSetBinary(data, capacity, key, bytes, count);
     if (result < 0)
     {
@@ -752,7 +752,7 @@ void TxnPacket::FUN_004248C0(const char *key, const char *value, int size)
     }
 
     unsigned needed = strlen(key) + size + 32;
-    int offset = FUN_004244D0(needed, key);
+    int offset = Reserve(needed, key);
     int written = FUN_00420170(data, capacity, key, value, size);
     if (written < 0)
     {
@@ -856,7 +856,7 @@ void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask)
             p += written;
         }
     }
-    object->FUN_00424690(name, reinterpret_cast<char *>(&buffer));
+    object->SetString(name, reinterpret_cast<char *>(&buffer));
 }
 
 // FUNCTION: 0x00428530
@@ -871,11 +871,11 @@ void Fesl::RankingService::FUN_00428530(TxnPacket *object, const char **values, 
         do
         {
             sprintf(key, DAT_00AE3BB0, i);
-            object->FUN_00424690(key, values[i]);
+            object->SetString(key, values[i]);
             ++i;
         } while (i < count);
     }
-    object->FUN_00424580(DAT_00AE3BB8, count);
+    object->SetNumber(DAT_00AE3BB8, count);
 }
 
 // FUNCTION: 0x00428640
@@ -883,13 +883,13 @@ void Fesl::RankingService::FUN_00428640(TxnPacket *request, const char *key, int
                                               int minRank, int maxRank, unsigned periodId, int periodPast,
                                               int rankOrder)
 {
-    request->FUN_00424690("key", key);
-    request->FUN_00424580("ownerType", ownerType);
-    request->FUN_00424580("minRank", minRank);
-    request->FUN_00424580("maxRank", maxRank);
-    request->FUN_00424580("periodId", FUN_0041E160(periodId));
-    request->FUN_00424580("periodPast", periodPast);
-    request->FUN_00424580("rankOrder", rankOrder);
+    request->SetString("key", key);
+    request->SetNumber("ownerType", ownerType);
+    request->SetNumber("minRank", minRank);
+    request->SetNumber("maxRank", maxRank);
+    request->SetNumber("periodId", FUN_0041E160(periodId));
+    request->SetNumber("periodPast", periodPast);
+    request->SetNumber("rankOrder", rankOrder);
 }
 
 char DAT_00bf1482 = 10;

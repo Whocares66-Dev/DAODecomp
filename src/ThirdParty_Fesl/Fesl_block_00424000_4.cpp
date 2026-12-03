@@ -38,10 +38,10 @@ void Fesl::SystemService::FUN_004274A0(TxnPacket *response)
         MemCheckRequest check(response);
         unsigned char buffer[256];
         TxnPacket fields(buffer, 256);
-        fields.FUN_0041FE20();
+        fields.Clear();
         fields.SetMessageType(0x66737973);
-        fields.FUN_00424690("TXN", "MemCheck");
-        fields.FUN_00424690("result", check.text);
+        fields.SetString("TXN", "MemCheck");
+        fields.SetString("result", check.text);
         fields.SetUnk28((unk11 != 0) + 3);
         reinterpret_cast<TransactorImpl *>(vf00())->FUN_00430A30(&fields);
         if (unk10 && !unk11)

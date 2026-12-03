@@ -107,23 +107,7 @@ struct Entry
     Entry *next;
 };
 
-struct Query
-{
-    int pad[6];
-    int key;
-};
-
 extern Entry *DAT_00BF13B0;
-
-struct FeslObject
-{
-    void FUN_0041FE20();
-    void FUN_00424580(const char *, int);
-    int pad0[6];
-    int unk18;
-    int pad1[3];
-    int unk28;
-};
 
 extern "C" int __cdecl printf(const char *, ...);
 
@@ -158,41 +142,14 @@ static __forceinline Object *Make(Context *context)
 
 // Allocates and initializes the object held at offset 0xd4.
 
-class FeslBuf
-{
-  public:
-    char pad[0x18];
-    int unk18;
-    void Reset();
-    void FUN_00424580(const char *, unsigned);
-    void FUN_00424690(const char *, const char *);
-};
-
 extern const char *DAT_00bf14a8;
 
 // Builds an account request with credentials and a MAC address.
 
 extern char *DAT_00BF14D8;
 
-// Stand-in for the object: a stored tag at +0x18 and two methods it calls.
-struct FeslTxnObj
-{
-    char pad0[0x18];
-    unsigned int tag;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *name, char *value);
-};
-
 // Starts a "TXN" transaction on the object: stamps the tag and calls the
 // initializer.
-
-struct FUN_0042AA60_Object
-{
-    int pad0[6];
-    int unk18;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *, const char *);
-};
 
 extern char *DAT_00BF152C;
 
@@ -202,82 +159,23 @@ typedef struct
 {
     int unk0[6];
     int unk18;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *, const char *);
-    void FUN_004247C0(const char *, int, int);
+    void Clear();
+    void SetString(const char *, const char *);
+    void SetBinary(const char *, int, int);
 } FeslRequest;
 
 // Initializes a request with ticket, machine and optional terms version fields.
-
-struct Unnamed
-{
-    char pad0[0x18];
-    int unk18;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *, const char *);
-    void FUN_00424580(const char *, int);
-};
 
 extern const char *DAT_00bf15b0;
 
 // Initializes a request with screen-name search parameters.
 
-struct FUN_0042B330_Object
-{
-    void FUN_0041FE20();
-    void FUN_00424690(const char *, int);
-};
-
 extern char *DAT_00BF15BC;
-
-struct Target
-{
-    void FUN_00424630(char *text, int a, int b);
-};
 
 extern const char DAT_00AE1A84[];
 
-struct FeslThing
-{
-    int pad0[2];
-    int pad08[16];
-    Target *target;
-    void FUN_0042B920(const char *a, int b, int c);
-};
-
 namespace Fesl
 {
-class FeslBase1_0042B840
-{
-  public:
-    virtual ~FeslBase1_0042B840()
-    {
-    }
-};
-
-class FeslBase2_0042B840
-{
-  public:
-    virtual ~FeslBase2_0042B840()
-    {
-    }
-};
-
-class FeslUnknown_0042B840 : public FeslBase1_0042B840, public FeslBase2_0042B840
-{
-  public:
-    FeslUnknown_0042B840();
-
-    static void operator delete(void *p)
-    {
-        if (!DAT_00C1D9E0)
-            printf("no FESL allocator defined\n");
-        if (DAT_00C1D9E0)
-            DAT_00C1D9E0->vf08_Free(p, 0);
-        else
-            free(p);
-    }
-};
 
 } // namespace Fesl
 
@@ -333,7 +231,7 @@ namespace Fesl
 {
 static __forceinline bool ReadTxn(TxnPacket *fields, int *buffer)
 {
-    unsigned char *txn = fields->FUN_0041FC40("TXN");
+    unsigned char *txn = fields->Find("TXN");
     if (txn)
     {
         DirtySDK::TagFieldGetString(txn, reinterpret_cast<unsigned char *>(buffer), 32, (unsigned char *)"");
@@ -364,11 +262,11 @@ void AchievementService::FUN_00425F90(TxnPacket *fields, const char **values, un
     int key[16];
     int item[16];
     sprintf(reinterpret_cast<char *>(key), "%s.[]", name);
-    fields->FUN_00424580(reinterpret_cast<char *>(key), count);
+    fields->SetNumber(reinterpret_cast<char *>(key), count);
     for (unsigned i = 0; i < count; ++i)
     {
         sprintf(reinterpret_cast<char *>(item), "%s.%d", name, i);
-        fields->FUN_00424690(reinterpret_cast<char *>(item), values[i]);
+        fields->SetString(reinterpret_cast<char *>(item), values[i]);
     }
 }
 
@@ -376,33 +274,33 @@ void AchievementService::FUN_00425F90(TxnPacket *fields, const char **values, un
 void AchievementService::FUN_00426020(TxnPacket *fields, const char **names, unsigned count, int chunkSize)
 {
     const char *txn = DAT_00BF161C;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636869);
-    fields->FUN_00424690(DAT_00AE31D8, txn);
+    fields->SetString(DAT_00AE31D8, txn);
     FUN_00425F90(fields, names, count, DAT_00AE3810);
-    fields->FUN_00424580(DAT_00AE3600, chunkSize);
+    fields->SetNumber(DAT_00AE3600, chunkSize);
 }
 
 // FUNCTION: 0x00426080
 void AchievementService::FUN_00426080(TxnPacket *fields, const char **names, unsigned count, int chunkSize)
 {
     const char *txn = DAT_00BF1628;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636869);
-    fields->FUN_00424690(DAT_00AE31D8, txn);
+    fields->SetString(DAT_00AE31D8, txn);
     FUN_00425F90(fields, names, count, DAT_00AE3810);
-    fields->FUN_00424580(DAT_00AE3600, chunkSize);
+    fields->SetNumber(DAT_00AE3600, chunkSize);
 }
 
 // FUNCTION: 0x004260E0
 void AchievementService::FUN_004260E0(TxnPacket *fields, const char **names, unsigned count, int chunkSize)
 {
     const char *txn = DAT_00BF1634;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636869);
-    fields->FUN_00424690(DAT_00AE31D8, txn);
+    fields->SetString(DAT_00AE31D8, txn);
     FUN_00425F90(fields, names, count, DAT_00AE3810);
-    fields->FUN_00424580(DAT_00AE3600, chunkSize);
+    fields->SetNumber(DAT_00AE3600, chunkSize);
 }
 
 // FUNCTION: 0x0042B980
@@ -413,15 +311,15 @@ void AchievementService::FUN_0042B980(TxnPacket *fields, const AchievementServic
     int countName[16];
     int itemName[16];
     sprintf(reinterpret_cast<char *>(countName), "%s.[]", name);
-    fields->FUN_00424580(reinterpret_cast<char *>(countName), count);
+    fields->SetNumber(reinterpret_cast<char *>(countName), count);
     for (unsigned i = 0; i < count; ++i)
     {
         sprintf(reinterpret_cast<char *>(itemName), "%s.%d", name, i);
         sprintf(reinterpret_cast<char *>(value), "%I64d", owners[i].id);
-        fields->FUN_00424690(reinterpret_cast<char *>(itemName), reinterpret_cast<char *>(value));
+        fields->SetString(reinterpret_cast<char *>(itemName), reinterpret_cast<char *>(value));
     }
     if (count > 0)
-        fields->FUN_00424580(metadata, owners->type);
+        fields->SetNumber(metadata, owners->type);
 }
 
 } // namespace Fesl
@@ -435,10 +333,10 @@ void Fesl::AchievementService::FUN_0042BA50(TxnPacket *fields, DateRange *range,
     char *buf = (char *)storage;
     buf[0] = 0;
     range->start.ToString(buf, 25);
-    fields->FUN_00424690(startKey, buf);
+    fields->SetString(startKey, buf);
     buf[0] = 0;
     range->end.ToString(buf, 25);
-    fields->FUN_00424690(endKey, buf);
+    fields->SetString(endKey, buf);
 }
 
 namespace Fesl
@@ -450,16 +348,16 @@ void AchievementService::FUN_0042BAC0(TxnPacket *fields, const AchievementServic
     int buffer[8];
     if (owner)
     {
-        fields->FUN_00424580("ownerType", owner->type);
+        fields->SetNumber("ownerType", owner->type);
         sprintf(reinterpret_cast<char *>(buffer), "%I64d", owner->id);
-        fields->FUN_00424690("ownerId", reinterpret_cast<char *>(buffer));
+        fields->SetString("ownerId", reinterpret_cast<char *>(buffer));
     }
     FUN_00425F90(fields, names, count, "names");
     if (source)
     {
-        fields->FUN_00424690("sourceType", source->type);
+        fields->SetString("sourceType", source->type);
         sprintf(reinterpret_cast<char *>(buffer), "%I64d", source->id);
-        fields->FUN_00424690("sourceId", reinterpret_cast<char *>(buffer));
+        fields->SetString("sourceId", reinterpret_cast<char *>(buffer));
     }
 }
 
@@ -468,12 +366,12 @@ void AchievementService::FUN_0042BB70(TxnPacket *fields, const Owner *owners, un
                                       unsigned nameCount, unsigned chunkSize)
 {
     const char *txn = DAT_00BF1604;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636869);
-    fields->FUN_00424690("TXN", txn);
+    fields->SetString("TXN", txn);
     FUN_0042B980(fields, owners, ownerCount, "ownerIds", "ownerType");
     FUN_00425F90(fields, names, nameCount, "names");
-    fields->FUN_00424580("chunkSize", chunkSize);
+    fields->SetNumber("chunkSize", chunkSize);
 }
 
 // FUNCTION: 0x0042BBF0
@@ -481,12 +379,12 @@ void AchievementService::FUN_0042BBF0(TxnPacket *fields, const Owner *owners, un
                                       unsigned nameCount, unsigned chunkSize)
 {
     const char *txn = DAT_00BF1610;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636869);
-    fields->FUN_00424690("TXN", txn);
+    fields->SetString("TXN", txn);
     FUN_0042B980(fields, owners, ownerCount, "ownerIds", "ownerType");
     FUN_00425F90(fields, names, nameCount, "names");
-    fields->FUN_00424580("chunkSize", chunkSize);
+    fields->SetNumber("chunkSize", chunkSize);
 }
 
 // FUNCTION: 0x0042BC70
@@ -495,19 +393,19 @@ void AchievementService::FUN_0042BC70(TxnPacket *fields, const Owner *owner, con
 {
     int buffer[8];
     const char *txn = DAT_00BF1640;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636869);
-    fields->FUN_00424690("TXN", txn);
+    fields->SetString("TXN", txn);
     if (owner)
     {
-        fields->FUN_00424580("ownerType", owner->type);
+        fields->SetNumber("ownerType", owner->type);
         sprintf(reinterpret_cast<char *>(buffer), "%I64d", owner->id);
-        fields->FUN_00424690("ownerId", reinterpret_cast<char *>(buffer));
+        fields->SetString("ownerId", reinterpret_cast<char *>(buffer));
     }
     FUN_00425F90(fields, names, count, "names");
     if (range)
         FUN_0042BA50(fields, range, "startdate", "enddate");
-    fields->FUN_00424580("chunkSize", chunkSize);
+    fields->SetNumber("chunkSize", chunkSize);
 }
 
 // FUNCTION: 0x0042BD30
@@ -516,19 +414,19 @@ void AchievementService::FUN_0042BD30(TxnPacket *fields, const Owner *owner, con
 {
     int buffer[8];
     const char *txn = DAT_00BF164C;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636869);
-    fields->FUN_00424690("TXN", txn);
+    fields->SetString("TXN", txn);
     if (owner)
     {
-        fields->FUN_00424580("ownerType", owner->type);
+        fields->SetNumber("ownerType", owner->type);
         sprintf(reinterpret_cast<char *>(buffer), "%I64d", owner->id);
-        fields->FUN_00424690("ownerId", reinterpret_cast<char *>(buffer));
+        fields->SetString("ownerId", reinterpret_cast<char *>(buffer));
     }
     FUN_00425F90(fields, names, count, "names");
     if (range)
         FUN_0042BA50(fields, range, "startdate", "enddate");
-    fields->FUN_00424580("chunkSize", chunkSize);
+    fields->SetNumber("chunkSize", chunkSize);
 }
 
 // FUNCTION: 0x0042BDF0
@@ -536,9 +434,9 @@ void AchievementService::FUN_0042BDF0(TxnPacket *fields, const Owner *owner, con
                                       const Source *source)
 {
     const char *txn = DAT_00BF1658;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636869);
-    fields->FUN_00424690("TXN", txn);
+    fields->SetString("TXN", txn);
     FUN_0042BAC0(fields, owner, names, count, source);
 }
 
@@ -547,9 +445,9 @@ void AchievementService::FUN_0042BE40(TxnPacket *fields, const Owner *owner, con
                                       const Source *source)
 {
     const char *txn = DAT_00BF1664;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636869);
-    fields->FUN_00424690("TXN", txn);
+    fields->SetString("TXN", txn);
     FUN_0042BAC0(fields, owner, names, count, source);
 }
 
@@ -558,14 +456,14 @@ void AchievementService::FUN_0042BE90(TxnPacket *fields, const Owner *owner, con
 {
     int buffer[8];
     const char *txn = DAT_00BF1670;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636869);
-    fields->FUN_00424690("TXN", txn);
+    fields->SetString("TXN", txn);
     if (owner)
     {
-        fields->FUN_00424580("ownerType", owner->type);
+        fields->SetNumber("ownerType", owner->type);
         sprintf(reinterpret_cast<char *>(buffer), "%I64d", owner->id);
-        fields->FUN_00424690("ownerId", reinterpret_cast<char *>(buffer));
+        fields->SetString("ownerId", reinterpret_cast<char *>(buffer));
     }
     FUN_00425F90(fields, names, count, "names");
 }
@@ -575,14 +473,14 @@ void AchievementService::FUN_0042BF20(TxnPacket *fields, const Owner *owner, con
 {
     int buffer[8];
     const char *txn = DAT_00BF167C;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636869);
-    fields->FUN_00424690("TXN", txn);
+    fields->SetString("TXN", txn);
     if (owner)
     {
-        fields->FUN_00424580("ownerType", owner->type);
+        fields->SetNumber("ownerType", owner->type);
         sprintf(reinterpret_cast<char *>(buffer), "%I64d", owner->id);
-        fields->FUN_00424690("ownerId", reinterpret_cast<char *>(buffer));
+        fields->SetString("ownerId", reinterpret_cast<char *>(buffer));
     }
     FUN_00425F90(fields, names, count, "names");
 }
@@ -592,14 +490,14 @@ void AchievementService::FUN_0042BFB0(TxnPacket *fields, const Owner *owner, con
 {
     int buffer[8];
     const char *txn = DAT_00BF1688;
-    fields->FUN_0041FE20();
+    fields->Clear();
     fields->SetMessageType(0x61636869);
-    fields->FUN_00424690("TXN", txn);
+    fields->SetString("TXN", txn);
     if (owner)
     {
-        fields->FUN_00424580("ownerType", owner->type);
+        fields->SetNumber("ownerType", owner->type);
         sprintf(reinterpret_cast<char *>(buffer), "%I64d", owner->id);
-        fields->FUN_00424690("ownerId", reinterpret_cast<char *>(buffer));
+        fields->SetString("ownerId", reinterpret_cast<char *>(buffer));
     }
     FUN_00425F90(fields, names, count, "names");
 }

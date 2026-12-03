@@ -25,7 +25,7 @@ static __forceinline void FieldString(unsigned char *field, char *out, int size)
 
 static __forceinline bool ReadDefinitionString(Fesl::TxnPacket *owner, const char *key, char *out)
 {
-    unsigned char *field = owner->FUN_0041FC40(key);
+    unsigned char *field = owner->Find(key);
     if (field)
     {
         FieldString(field, out, 32);
@@ -35,20 +35,9 @@ static __forceinline bool ReadDefinitionString(Fesl::TxnPacket *owner, const cha
     return false;
 }
 
-struct MemcheckText16
-{
-    int v[4];
-};
-
 struct MemcheckText32
 {
     int v[8];
-};
-
-struct MemcheckEntry
-{
-    unsigned addr;
-    int len;
 };
 
 __forceinline bool ReadMemcheckString(unsigned char *p, MemcheckText32 &value)
@@ -72,15 +61,15 @@ Fesl::GameRecord *Fesl::GameRecord::FUN_004230A0(TxnPacket *p)
     owner = p;
     *(volatile char *)gameId = 0;
     *(volatile char *)sessionId = 0;
-    unsigned char *v = static_cast<TxnPacket *volatile &>(owner)->FUN_0041FC40("gameId");
+    unsigned char *v = static_cast<TxnPacket *volatile &>(owner)->Find("gameId");
     if (v)
         FieldString(v, buf, 64);
     else
         strcpy(buf, "<InvalidGameId>");
     strncpy(gameId, buf, 64);
-    v = owner->FUN_0041FC40("state");
+    v = owner->Find("state");
     state = v ? FieldNumber(v, -2) : -2;
-    v = owner->FUN_0041FC40("sessionId");
+    v = owner->Find("sessionId");
     if (v)
     {
         FieldString(v, buf, 64);

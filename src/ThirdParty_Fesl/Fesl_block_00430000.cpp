@@ -163,11 +163,11 @@ FeslUnknown_004311F0 &FeslUnknown_004311F0::operator=(const FeslUnknown_004311F0
 FeslUnknown_00431280::FeslUnknown_00431280(TxnPacket *packet)
 {
     reply = packet;
-    reply->FUN_0041FDE0("lkey", (unsigned char *)lkey, 128);
-    userId = reply->FUN_00424630("userId", 0);
-    if (!reply->FUN_0041FDE0("encryptedLoginInfo", (unsigned char *)encryptedLoginInfo, 1024))
+    reply->GetString("lkey", (unsigned char *)lkey, 128);
+    userId = reply->GetNumber64("userId", 0);
+    if (!reply->GetString("encryptedLoginInfo", (unsigned char *)encryptedLoginInfo, 1024))
         encryptedLoginInfo[0] = 0;
-    reply->FUN_0041FDE0("nuid", (unsigned char *)nuid, 128);
+    reply->GetString("nuid", (unsigned char *)nuid, 128);
 }
 
 // From src/ThirdParty_Fesl/0x00431300_FUN_00431300.cpp

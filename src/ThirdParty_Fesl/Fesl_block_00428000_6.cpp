@@ -11,22 +11,7 @@ struct Entry
     int key;
     Entry *next;
 };
-struct Query
-{
-    int pad[6];
-    int key;
-};
 extern Entry *DAT_00BF13B0;
-
-struct FeslObject
-{
-    void FUN_0041FE20();
-    void FUN_00424580(const char *, int);
-    int pad0[6];
-    int unk18;
-    int pad1[3];
-    int unk28;
-};
 
 extern "C" int __cdecl printf(const char *, ...);
 struct Context;
@@ -54,39 +39,13 @@ static __forceinline Object *Make(Context *context)
 }
 // Allocates and initializes the object held at offset 0xd4.
 
-class FeslBuf
-{
-  public:
-    char pad[0x18];
-    int unk18;
-    void Reset();
-    void FUN_00424580(const char *, unsigned);
-    void FUN_00424690(const char *, const char *);
-};
 extern const char *DAT_00bf14a8;
 // Builds an account request with credentials and a MAC address.
 
 extern char *DAT_00BF14D8;
 
-// Stand-in for the object: a stored tag at +0x18 and two methods it calls.
-struct FeslTxnObj
-{
-    char pad0[0x18];
-    unsigned int tag;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *name, char *value);
-};
-
 // Starts a "TXN" transaction on the object: stamps the tag and calls the
 // initializer.
-
-struct FUN_0042AA60_Object
-{
-    int pad0[6];
-    int unk18;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *, const char *);
-};
 
 extern char *DAT_00BF152C;
 
@@ -95,42 +54,18 @@ typedef struct
 {
     int unk0[6];
     int unk18;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *, const char *);
-    void FUN_004247C0(const char *, int, int);
+    void Clear();
+    void SetString(const char *, const char *);
+    void SetBinary(const char *, int, int);
 } FeslRequest;
 // Initializes a request with ticket, machine and optional terms version fields.
 
-struct Unnamed
-{
-    char pad0[0x18];
-    int unk18;
-    void FUN_0041FE20();
-    void FUN_00424690(const char *, const char *);
-    void FUN_00424580(const char *, int);
-};
 extern const char *DAT_00bf15b0;
 // Initializes a request with screen-name search parameters.
 
-struct FUN_0042B330_Object
-{
-    void FUN_0041FE20();
-    void FUN_00424690(const char *, int);
-};
 extern char *DAT_00BF15BC;
 
-struct Target
-{
-    void FUN_00424630(char *text, int a, int b);
-};
 extern const char DAT_00AE1A84[];
-struct FeslThing
-{
-    int pad0[2];
-    int pad08[16];
-    Target *target;
-    void FUN_0042B920(const char *a, int b, int c);
-};
 
 namespace Fesl
 {

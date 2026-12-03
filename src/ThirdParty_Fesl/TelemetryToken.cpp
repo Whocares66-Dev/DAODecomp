@@ -13,14 +13,14 @@ TelemetryToken *TelemetryToken::FUN_00421D40(TxnPacket *fields)
     fields->FUN_004202F0("telemetryToken", token, sizeof(token));
     unsigned char *output = enabled;
     memset(output, 0, sizeof(enabled));
-    unsigned char *value = fields->FUN_0041FC40("enabled");
+    unsigned char *value = fields->Find("enabled");
     if (value)
         DirtySDK::TagFieldGetString(value, output, sizeof(enabled), (unsigned char *)"");
     else
         *output = 0;
     output = disabled;
     memset(output, 0, sizeof(disabled));
-    value = fields->FUN_0041FC40("disabled");
+    value = fields->Find("disabled");
     if (value)
         DirtySDK::TagFieldGetString(value, output, sizeof(disabled), (unsigned char *)"");
     else

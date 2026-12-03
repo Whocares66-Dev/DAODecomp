@@ -19,8 +19,8 @@ class FeslObject : public FeslBuf
   public:
     char pad[0x18];
     unsigned unk18;
-    void FUN_00424580(const char *, unsigned);
-    void FUN_00424690(const char *, const char *);
+    void SetNumber(const char *, unsigned);
+    void SetString(const char *, const char *);
 };
 struct FeslOwnerId
 {
@@ -178,16 +178,16 @@ void __stdcall FUN_0042C9B0(FeslObject *obj, const char *session, FeslOwnerId *o
     char *txn = DAT_00BF1988;
     obj->Reset();
     obj->unk18 = 0x6773756d;
-    obj->FUN_00424690("TXN", txn);
-    obj->FUN_00424690("sessionId", session);
-    obj->FUN_00424580("ownerType", owner->type);
+    obj->SetString("TXN", txn);
+    obj->SetString("sessionId", session);
+    obj->SetNumber("ownerType", owner->type);
     sprintf(buf, "%I64d", *(__int64 *)&owner->lo);
-    obj->FUN_00424690("ownerId", buf);
-    obj->FUN_00424580("achievements.[]", count);
+    obj->SetString("ownerId", buf);
+    obj->SetNumber("achievements.[]", count);
     for (unsigned i = 0; i < count; ++i)
     {
         sprintf(buf, "achievements.%d", i);
-        obj->FUN_00424690(buf, achievements[i]);
+        obj->SetString(buf, achievements[i]);
     }
 }
 

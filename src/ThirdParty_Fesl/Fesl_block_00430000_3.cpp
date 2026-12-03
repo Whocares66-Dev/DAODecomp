@@ -75,7 +75,7 @@ __forceinline Fesl::TxnPacket::~TxnPacket()
 // FUNCTION: 0x00430430
 void TransactorImpl::FUN_00430430(TxnPacket *request, TxnPacket *response, unsigned timeout)
 {
-    response->FUN_0041FE20();
+    response->Clear();
     if (request->GetStatusValue())
     {
         response->SetStatus(-103);
