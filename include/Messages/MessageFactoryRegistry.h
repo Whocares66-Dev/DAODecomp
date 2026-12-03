@@ -2,7 +2,7 @@
 // The message factories: a message's class name (its CRC) -> its Create
 // function, and the binding-text registry. RegisterText / RegisterBindingText
 // are templates instantiated once per message class (0x00474FD0 is the entry's
-// destructor, 0x00488AC0 the hash_map's operator[], 0x006114F0 the map's). The
+// destructor, 0x00488AC0 the hash_map's operator[], 0x006114F0 another copy of it). The
 // original assigned a whole entry built as a temporary (entries[key] =
 // MessageFactoryEntry(T::Create, name)): a named local would carry a /GS cookie
 // the exe has not, and member-by-member copies are not its code.
@@ -49,7 +49,6 @@ template <class T> inline MessageCreator CreatorOf()
 } // namespace Messages
 
 typedef stdext::hash_map<unsigned int, Messages::MessageFactoryEntry> MessageFactoryEntries;
-typedef std::map<unsigned int, Messages::MessageFactoryEntry> BindingTextEntries;
 
 class MessageFactoryRegistry
 {
@@ -68,7 +67,10 @@ class MessageFactoryRegistry
 
 namespace Messages
 {
-class BindingTextRegistry : public BindingTextEntries
+// The binding-text registry is a second factory registry: GetBindingTextRegistry 0x00613A30 builds it with the
+// hash_map's constructor, RegisterBindingText inserts through the hash_map's operator[] (0x006114F0, which calls
+// the hash_map's lower_bound), and FromBindingText 0x007957D0 looks names up with CreateByHash.
+class BindingTextRegistry : public MessageFactoryRegistry
 {
   public:
     template <class T> void RegisterBindingText(const ECBase::ECString &name);
@@ -83,5 +85,5 @@ template <class T> void MessageFactoryRegistry::RegisterText(const ECBase::ECStr
 
 template <class T> void Messages::BindingTextRegistry::RegisterBindingText(const ECBase::ECString &name)
 {
-    (*this)[Crc32Wide((void *)name.c_str(), (int)name.length())] = MessageFactoryEntry(CreatorOf<T>(), name);
+    entries[Crc32Wide((void *)name.c_str(), (int)name.length())] = MessageFactoryEntry(CreatorOf<T>(), name);
 }

@@ -25,7 +25,7 @@ namespace Messages
 {
 ECBase::ECString EnsureMessageSuffix(const ECBase::ECString &name);
 Message *FromText(const ECBase::ECString &text);
-MessageFactoryRegistry *GetBindingTextRegistry();
+BindingTextRegistry *GetBindingTextRegistry();
 Message *FromBindingText(const ECBase::ECString &text);
 void RegisterMessageName(int typeId, const ECBase::ECString &name);
 } // namespace Messages
@@ -135,9 +135,9 @@ Message *FromGFxValues(const ECBase::ECString &name, void *values, unsigned int 
 } // namespace Messages
 
 // FUNCTION: 0x00613A30
-MessageFactoryRegistry *Messages::GetBindingTextRegistry()
+Messages::BindingTextRegistry *Messages::GetBindingTextRegistry()
 {
-    static MessageFactoryRegistry s_registry;
+    static BindingTextRegistry s_registry;
     return &s_registry;
 }
 
