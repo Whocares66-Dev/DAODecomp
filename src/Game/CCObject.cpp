@@ -4210,11 +4210,11 @@ void CCObject::UpdateInteractionMarker(bool, bool)
 {
 }
 
-void CCObject::vf90()
+void CCObject::vf90(int)
 {
 }
 
-void CCObject::vfBC()
+void CCObject::vfBC(int)
 {
 }
 

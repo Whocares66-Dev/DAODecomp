@@ -223,7 +223,7 @@ class CCCreature : public CCObject, public ItemPossessor
     virtual void SetTag(void *tag);            // new slot 112, 0x006A2170 (ret 4: passes its
                                                // argument on to CCObject::SetTag 0x00696590)
     virtual void vf1C4();
-    virtual void vf1C8();
+    virtual int vf1C8(int, int);
     virtual void ReleaseAnimationState();
     virtual int IsDead();
     virtual int LoadTemplate(void *resref, bool flag,
