@@ -8,13 +8,6 @@
 #include "Fesl/UserManagerImpl.h"
 #include "Fesl/CoreServicesRegistration.h"
 
-// From src/ThirdParty_Fesl/0x0041D480_FUN_0041D480.cpp
-// FUNCTION: 0x0041D480
-bool Fesl::PendingTransaction::HasStatusCallback() const
-{
-    return statusCallback.dispatch != 0 || statusCallback.storage.words[0] != 0;
-}
-
 // From src/ThirdParty_Fesl/0x0041E330_FUN_0041E330.cpp
 // Removes the transactor's idle listener and releases the transactor, the transport and the lookup manager.
 // FUNCTION: 0x0041E330

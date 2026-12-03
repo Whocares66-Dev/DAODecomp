@@ -114,13 +114,6 @@ typedef struct
 } FeslConnector;
 // Stores connection details and reports the connection result.
 
-// From src/ThirdParty_Fesl/0x00422640_FUN_00422640.cpp
-// FUNCTION: 0x00422640
-void Fesl::PendingTransaction::Invoke(TxnPacket *response)
-{
-    Dispatch(&callback, reinterpret_cast<int>(response), reinterpret_cast<int>(context));
-}
-
 // From src/ThirdParty_Fesl/0x00423460_FUN_00423460.cpp
 // FUNCTION: 0x00423460
 void FeslConnector::FUN_00423460(short a, int b)

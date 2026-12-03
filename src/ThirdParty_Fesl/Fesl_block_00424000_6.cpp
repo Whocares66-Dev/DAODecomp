@@ -21,12 +21,6 @@ int TransactorImpl::FUN_00424F10(const Fesl::TxnPacket &other)
     return 0;
 }
 
-// FUNCTION: 0x00426F60
-Fesl::PendingTransaction::~PendingTransaction()
-{
-    Reset();
-}
-
 // FUNCTION: 0x00427480
 void __cdecl FUN_00427480(void *value, Fesl::SystemService *context)
 {

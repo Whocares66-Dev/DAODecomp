@@ -49,9 +49,3 @@ int FeslObject::FUN_0041CD40(FeslObject *arg)
     return arg->unk4->result;
 }
 
-// From src/ThirdParty_Fesl/0x0041D460_FUN_0041D460.cpp
-// FUNCTION: 0x0041D460
-bool Fesl::PendingTransaction::HasCallback() const
-{
-    return callback.dispatch != 0 || callback.storage.words[0] != 0 ? 1 : 0;
-}
