@@ -57,7 +57,7 @@ static __forceinline ListenerList::Callback2 AwardCallback(AwardMethod callback)
 // FUNCTION: 0x0043A050
 bool FeslUnknown_00436F30::vf0C(char *attribute, char *out, unsigned size)
 {
-    FeslUnknown_0043C330 *group = GetAchievementManager()->FUN_00439C00(key);
+    FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(key);
     if (group)
     {
         FeslUnknown_0043C3A0 *definition = group->FUN_00439AD0(name);
@@ -70,7 +70,7 @@ bool FeslUnknown_00436F30::vf0C(char *attribute, char *out, unsigned size)
 // FUNCTION: 0x0043A090
 bool FeslUnknown_00436F30::vf14()
 {
-    FeslUnknown_0043C330 *group = GetAchievementManager()->FUN_00439C00(key);
+    FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(key);
     if (group)
     {
         FeslUnknown_0043C3A0 *definition = group->FUN_00439AD0(name);
@@ -88,7 +88,7 @@ const FeslDateTime *FeslUnknown_00436F30::GetDate()
         return 0;
     if (FUN_00436F30())
     {
-        FeslUnknown_0043C330 *group = GetAchievementManager()->FUN_00439C00(key);
+        FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(key);
         if (!group)
             return 0;
         FeslUnknown_0043C3A0 *definition = group->FUN_00439AD0(name);
@@ -131,7 +131,7 @@ void FeslUnknown_00436F30::FUN_0043E110(TxnPacket *input, int)
     if (!status)
     {
         AchievementManagerImpl *manager = GetAchievementManager();
-        FeslUnknown_0043C330 *group = manager->FUN_00439C00(key);
+        FeslUnknown_0043C330 *group = manager->FindGroup(key);
         const FeslUnknown_00439950 *entry = group;
         if (group)
             entry = group->FUN_00439AD0(name);
@@ -196,7 +196,7 @@ void FeslUnknown_00436F30::FUN_0043E340(TxnPacket *input, int)
     if (!status)
     {
         AchievementManagerImpl *manager = GetAchievementManager();
-        FeslUnknown_0043C330 *group = manager->FUN_00439C00(key);
+        FeslUnknown_0043C330 *group = manager->FindGroup(key);
         const FeslUnknown_00439950 *entry = group;
         if (group)
             entry = group->FUN_00439AD0(name);
@@ -242,7 +242,7 @@ void FeslUnknown_00436F30::FUN_0043E340(TxnPacket *input, int)
 // FUNCTION: 0x0043F2E0
 void FeslUnknown_00436F30::vf30()
 {
-    FeslUnknown_0043C330 *group = GetAchievementManager()->FUN_00439C00(key);
+    FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(key);
     const FeslUnknown_00439950 *entry = group;
     if (group)
         entry = group->FUN_00439AD0(name);

@@ -17,7 +17,7 @@ using namespace Fesl;
 // From src/ThirdParty_Fesl/0x00437220_FUN_00437220.cpp
 // Builds and sends the award request when the service state is 4 or 5.
 // FUNCTION: 0x00437220
-void FeslUnknown_004371B0::vf28()
+void FeslUnknown_004371B0::vf20()
 {
     if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
     {
@@ -25,8 +25,8 @@ void FeslUnknown_004371B0::vf28()
         TxnPacket request((unsigned char *)buffer, 256);
         const char *names = name;
         AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        service->FUN_0042BFB0(&request, &owner, &names, 1);
+        service->EvalAchievementsByGroup(&request, &owner, &names, 1);
         service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        reinterpret_cast<TransactorImpl *>(service->vf00())->FUN_00430720(&request);
+        reinterpret_cast<TransactorImpl *>(service->vf00())->Send(&request);
     }
 }

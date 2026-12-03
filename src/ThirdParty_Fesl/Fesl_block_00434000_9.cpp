@@ -48,9 +48,9 @@ void AchievementManagerImpl::PrimarySlot60(int a, int b, int c)
     {
         TxnPacket request;
         AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        service->FUN_0042BFB0(&request, reinterpret_cast<const AchievementService::Owner *>(a),
+        service->EvalAchievementsByGroup(&request, reinterpret_cast<const AchievementService::Owner *>(a),
                               reinterpret_cast<const char **>(b), c);
         service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        reinterpret_cast<TransactorImpl *>(service->vf00())->FUN_00430720(&request);
+        reinterpret_cast<TransactorImpl *>(service->vf00())->Send(&request);
     }
 }

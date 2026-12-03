@@ -101,7 +101,7 @@ namespace Fesl
 {
 // Looks up an attribute of the entry with the given index.
 // FUNCTION: 0x00439A80
-bool FeslUnknown_0043C330::FUN_00439A80(int index, const char *key, char *out, unsigned size)
+bool FeslUnknown_0043C330::GetEntryAttribute(int index, const char *key, char *out, unsigned size)
 {
     for (eastl::vector_map<eastl::string, FeslUnknown_0043C3A0>::iterator it = entries.begin(); it != entries.end();
          ++it)

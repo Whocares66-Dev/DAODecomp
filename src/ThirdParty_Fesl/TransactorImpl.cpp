@@ -516,7 +516,7 @@ void TransactorImpl::Nonblock(Fesl::TxnPacket *request, const Fesl::MemberCallba
 {
     if (!callback->dispatch && !callback->storage.words[0])
     {
-        FUN_00430720(request);
+        Send(request);
         return;
     }
 

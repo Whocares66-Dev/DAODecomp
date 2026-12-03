@@ -68,7 +68,7 @@ class AchievementService : public TxnService, public HubService
                               const Source *);                                      // 0x0042BE40
     virtual void FUN_0042BE90(TxnPacket *, const Owner *, const char **, unsigned); // 0x0042BE90
     virtual void FUN_0042BF20(TxnPacket *, const Owner *, const char **, unsigned); // 0x0042BF20
-    virtual void FUN_0042BFB0(TxnPacket *, const Owner *, const char **, unsigned); // 0x0042BFB0
+    virtual void EvalAchievementsByGroup(TxnPacket *, const Owner *, const char **, unsigned); // 0x0042BFB0
 
   private:
     void FUN_00421E40(); // 0x00421E40

@@ -19,7 +19,7 @@ class Transactor
     virtual void FUN_00430430(TxnPacket *request, TxnPacket *response, unsigned timeout) = 0;
     virtual void FUN_004305B0(TxnPacket *request, const MemberCallback &callback, void *context,
                               unsigned timeout) = 0;
-    virtual int FUN_00430720(TxnPacket *request) = 0;
+    virtual int Send(TxnPacket *request) = 0;
     virtual void FUN_00424EC0(int a, int b, int c, int d) = 0;
     virtual int FUN_00430A30(TxnPacket *request) = 0;
     virtual void FUN_00424FC0(FeslUnknown_00420780 *key, const int *data, int value) = 0;

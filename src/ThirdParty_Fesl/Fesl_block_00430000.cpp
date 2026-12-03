@@ -91,7 +91,7 @@ bool TransactorImpl::FUN_004303C0(TxnPacket *packet, int id)
 
 // From src/ThirdParty_Fesl/0x00430720_FUN_00430720.cpp
 // FUNCTION: 0x00430720
-int TransactorImpl::FUN_00430720(TxnPacket *request)
+int TransactorImpl::Send(TxnPacket *request)
 {
     if (request->GetStatusValue())
         return -103;

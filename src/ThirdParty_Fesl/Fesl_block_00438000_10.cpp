@@ -88,7 +88,7 @@ void FeslUnknown_00437050::vf18(AchievementService::DateRange *range)
 
 // Finds an achievement group by its key.
 // FUNCTION: 0x00439C00
-FeslUnknown_0043C330 *AchievementManagerImpl::FUN_00439C00(const char *group)
+FeslUnknown_0043C330 *AchievementManagerImpl::FindGroup(const char *group)
 {
     eastl::string key(group);
     GroupMap::iterator it = groups.find(key);

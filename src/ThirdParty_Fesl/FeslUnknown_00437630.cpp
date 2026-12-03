@@ -107,7 +107,7 @@ __forceinline FeslUnknown_004371B0::FeslUnknown_004371B0()
 }
 static __forceinline void SetAwardIndex(FeslUnknown_004371B0 &award, int i)
 {
-    FeslUnknown_0043C330 *group = GetAchievementManager()->FUN_00439C00(award.name);
+    FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(award.name);
     if (i >= 0 && i < group->entries.end() - group->entries.begin())
         award.index = i;
 }
@@ -125,7 +125,7 @@ void AchievementManagerImpl::FUN_0043AF50(TxnPacket *response, int)
             FeslUnknown_004371B0 *award = ownedAwards.FindOwned(achievement.group, achievement.owner.id);
             if (award)
             {
-                FeslUnknown_0043C330 *group = FUN_00439C00(achievement.group);
+                FeslUnknown_0043C330 *group = FindGroup(achievement.group);
                 if (group)
                 {
                     FeslUnknown_0043C3A0 *entry = group->FUN_00439AD0(achievement.name);
@@ -140,7 +140,7 @@ void AchievementManagerImpl::FUN_0043AF50(TxnPacket *response, int)
             else
             {
                 FeslUnknown_004371B0 item;
-                FeslUnknown_0043C330 *group = FUN_00439C00(achievement.group);
+                FeslUnknown_0043C330 *group = FindGroup(achievement.group);
                 if (group)
                 {
                     FeslUnknown_0043C3A0 *entry = group->FUN_00439AD0(achievement.name);
@@ -241,7 +241,7 @@ void AchievementManagerImpl::FUN_0043D0E0(TxnPacket *response, int)
 static __forceinline FeslUnknown_0043C3A0 *FindAward(AchievementManagerImpl &manager, const char *name,
                                                      const char *group)
 {
-    FeslUnknown_0043C330 *entries = manager.FUN_00439C00(group);
+    FeslUnknown_0043C330 *entries = manager.FindGroup(group);
     if (!entries)
         return 0;
     return entries->FUN_00439AD0(name);
@@ -343,7 +343,7 @@ void *FeslUnknown_00437050::vf0C()
 {
     awards.values.clear();
     FeslUnknown_0043C330 definitions;
-    FeslUnknown_0043C330 *group = GetAchievementManager()->FUN_00439C00(name);
+    FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(name);
     if (group)
         definitions = *group;
     for (eastl::vector_map<eastl::string, FeslUnknown_0043C3A0>::iterator it = definitions.entries.begin();
@@ -370,7 +370,7 @@ void *FeslUnknown_00437050::vf0C()
 // FUNCTION: 0x0043A1C0
 int FeslUnknown_00437050::vf08()
 {
-    FeslUnknown_0043C330 *group = GetAchievementManager()->FUN_00439C00(name);
+    FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(name);
     if (group)
         return group->entries.size();
     return 0;
@@ -382,7 +382,7 @@ bool FeslUnknown_00437050::vf10(char *key, char *out, unsigned size)
 {
     if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
     {
-        FeslUnknown_0043C330 *group = GetAchievementManager()->FUN_00439C00(name);
+        FeslUnknown_0043C330 *group = GetAchievementManager()->FindGroup(name);
         if (group)
             return group->FUN_00439950(key, out, size);
     }
@@ -403,9 +403,9 @@ void FeslUnknown_00437050::vf14()
                        static_cast<UserManager *>(DAT_00C1D9E4->GetManager5())->FUN_004431A0())
                        ->GetUnk88();
         owner.type = 1;
-        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->FUN_0042BFB0(&request, &owner, &group, 1);
+        static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->EvalAchievementsByGroup(&request, &owner, &group, 1);
         AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
-        reinterpret_cast<TransactorImpl *>(service->vf00())->FUN_00430720(&request);
+        reinterpret_cast<TransactorImpl *>(service->vf00())->Send(&request);
     }
 }
 
@@ -597,13 +597,13 @@ void AchievementManagerImpl::FUN_0043DA00(TxnPacket *input, int)
         {
             if (found->unk60 >= 0)
             {
-                FeslUnknown_0043C330 *group = FUN_00439C00(found->name);
+                FeslUnknown_0043C330 *group = FindGroup(found->name);
                 FeslUnknown_004371B0 *award = static_cast<FeslUnknown_004371B0 *>(PrimarySlot34(group->name));
                 if (add)
                 {
                     int index = award->vf0C() + 1;
                     AchievementManagerImpl *manager = GetAchievementManager();
-                    FeslUnknown_0043C330 *group = manager->FUN_00439C00(award->name);
+                    FeslUnknown_0043C330 *group = manager->FindGroup(award->name);
                     if (index >= 0 && index < group->entries.end() - group->entries.begin())
                         award->index = index;
                     changed.values.push_back(*award);
@@ -700,7 +700,7 @@ void AchievementManagerImpl::FUN_00441450(TxnPacket *reply, int)
         {
             bool added = false;
             FeslUnknown_0043C3A0 record;
-            FeslUnknown_0043C330 *group = FUN_00439C00(result.group);
+            FeslUnknown_0043C330 *group = FindGroup(result.group);
             FeslUnknown_0043C3A0 *old = group ? group->FUN_00439AD0(result.key) : 0;
             if (!old)
             {
