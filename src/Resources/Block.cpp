@@ -7,6 +7,7 @@
 #include "ECMemory/Pools.h"
 #include <intrin.h>
 #include <string.h>
+#include <stdlib.h>
 #include <wchar.h>
 
 // GFF4 primitive field type codes (low 16 bits of a type word).
@@ -511,6 +512,19 @@ struct BlockChildMap : Map<unsigned int, Gff4::Block *>
         }
         return next;
     }
+    BlockChildMap(Gff4::Block *defaultChild) : Map<unsigned int, Gff4::Block *>(defaultChild)
+    {
+    }
+    // 0x004D9840: out of line for this instance
+    __declspec(noinline) void FUN_004D9840(Iterator &first)
+    {
+        Begin(first);
+    }
+    // 0x004DB9D0
+    __declspec(noinline) bool FUN_004DB9D0(const unsigned int &childKey, Gff4::Block *const &child)
+    {
+        return entries.insert(Tree::value_type(childKey, child)).second;
+    }
 };
 
 template <class I> static __forceinline void AssignBlockMapIterator(I &dst, const I &src)
@@ -577,6 +591,79 @@ bool Gff4::Block::ResizeData(unsigned int newSize, unsigned int prefix, unsigned
                 delete static_cast<BlockChildMap *>(children);
                 children = 0;
             }
+        }
+    }
+    return true;
+}
+
+// Moves the data from pos by delta (negative: down), fills the vacated bytes with 0xff and renumbers the child
+// blocks: those inside the moved range keep their data and shift, those the move overwrites are deleted.
+// NONMATCHING: 460 bytes differ; register allocation (the exe keeps this in ebx and pos on the stack, we keep pos in ebx), so the memmove/memset argument cleanup and the iterator registers of the rebuild loop differ
+// FUNCTION: 0x004DC930
+bool Gff4::Block::FUN_004DC930(unsigned int pos, int delta)
+{
+    if (!(pos < size))
+        return false;
+    unsigned int to = pos + delta;
+    if ((int)to < 0 || to >= size)
+        return false;
+    char *src = static_cast<char *>(data) + pos;
+    char *dst = src + delta;
+    unsigned int count = abs(delta);
+    unsigned int moved;
+    if (dst > src)
+    {
+        moved = size - count - pos;
+        memmove(dst, src, moved);
+    }
+    else
+    {
+        moved = size - pos;
+        memmove(dst, src, moved);
+        src = dst + moved;
+    }
+    memset(src, 0xff, count);
+    if (children)
+    {
+        BlockChildMap *shifted = new BlockChildMap(0);
+        BlockChildMap::Iterator i;
+        BlockChildMap *old = static_cast<BlockChildMap *>(children);
+        old->FUN_004D9840(i);
+        while (i.valid)
+        {
+            unsigned int offset = i.it->first;
+            bool keep;
+            if (offset >= pos)
+            {
+                keep = offset < pos + moved;
+                offset += delta;
+            }
+            else
+            {
+                keep = offset < to;
+            }
+            if (keep)
+            {
+                shifted->FUN_004DB9D0(offset, old->ValueOrDefault(i));
+            }
+            else
+            {
+                Block *child = old->ValueOrDefault(i);
+                if (child)
+                {
+                    child->Clear();
+                    delete child;
+                }
+            }
+            old = static_cast<BlockChildMap *>(children);
+            old->Next(i);
+        }
+        delete static_cast<BlockChildMap *>(children);
+        children = shifted;
+        if (shifted->entries.empty())
+        {
+            delete shifted;
+            children = 0;
         }
     }
     return true;
