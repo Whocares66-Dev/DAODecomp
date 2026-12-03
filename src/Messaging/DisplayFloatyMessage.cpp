@@ -102,13 +102,6 @@ DisplayFloatyMessage::DisplayFloatyMessage() : objectId(0)
     duration = 0.0f;
 }
 
-// From src/Messaging/0x00778BF0_DisplayFloatyMessage_Create.cpp
-// FUNCTION: 0x00778BF0
-void *DisplayFloatyMessage::Create()
-{
-    return new DisplayFloatyMessage();
-}
-
 class __declspec(novtable) DisplayFloatyMessage;
 
 // From src/Messaging/0x0064F970_DisplayFloatyMessage_DisplayFloatyMessage.cpp

@@ -56,10 +56,3 @@ void *LoadGameMessage::GetName()
     static ECBase::ECString s_name(L"LoadGameMessage");
     return &s_name;
 }
-
-// From src/Messaging/0x00777BD0_LoadGameMessage_Create.cpp
-// FUNCTION: 0x00777BD0
-void *LoadGameMessage::Create()
-{
-    return new LoadGameMessage();
-}

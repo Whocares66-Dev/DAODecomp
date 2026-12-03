@@ -1,3 +1,36 @@
+// The original translation unit of the object 0x00709280..0x00713F00 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "ECBase/ECStringHashParams.h"
+#include "GUI/GUIPopupLayer.h"
+#include "AIMaster.h"
+#include "CCModule.h"
+#include "CClientExoApp.h"
+#include "CScriptEvent.h"
+#include "GUI/DialogBoxClosedMessage.h"
+#include "IGUISystem.h"
+#include "MessageRegistry.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "Messages/Private/MemberFunctionMessageHandler.h"
+#include "PopupData.h"
+#include "ScriptDialogResultMessage.h"
+#include "SmartData/TokenManager.h"
+
+template <class T, template <class> class Lookup>
+static __forceinline void SetPopupAttribute(SmartData::Attribute<T, Lookup> &attribute,
+                                            typename SmartData::AttributeArg<T>::Type value)
+{
+    attribute.Set(value);
+}
+
+#include "ECMemory/ECMemory.h"
+#include "ECMemory/Pools.h"
+#include <new>
+#include "ScriptVariableNames.h"
+#include "SelectPartyMemberIndexMessage.h"
+#include "ECBase/ECString.h"
+#include "Messages/DataStream.h"
+
 #include "GraphicsStructures/SelectionBox.h"
 #include "NoWinClassMacros.h"
 #include "GameModeExplore.h"
@@ -6,7 +39,6 @@
 #include "CameraControllerBase.h"
 #include "CameraControllerExplore.h"
 #include "CameraRig.h"
-#include "CClientExoApp.h"
 #include "CClientOptions.h"
 #include "C2DASource.h"
 #include "EclipseGame.h"
@@ -16,24 +48,19 @@
 #include "CCCombatData.h"
 #include "CCCreature.h"
 #include "CCCreatureStats.h"
-#include "CCModule.h"
 #include "CCObject.h"
 #include "CCParty.h"
 #include "CCPlaceable.h"
 #include "CDataArrays.h"
 #include "CRules.h"
-#include "CScriptEvent.h"
 #include "Command.h"
 #include "CursorTarget.h"
 #include "EffectsHolder.h"
 #include "FloatyLayer.h"
-#include "IGUISystem.h"
 #include "GUI/DragonAgeGUISystem.h"
 #include "GUI/PrintToConsoleMessage.h"
 #include "Input.h"
 #include "InputModes.h"
-#include "MessageRegistry.h"
-#include "Messages/MessageFactoryRegistry.h"
 #include "MovementPath.h"
 #include "Orders.h"
 #include "PlayerSteering.h"
@@ -56,18 +83,15 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECList.h"
 #include "ECStack.h"
-#include "ECBase/ECString.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/IAttribute.h"
 #include "SmartData/SmartObject.h"
-#include "SmartData/TokenManager.h"
 #include "Messages/GameMessage.h"
 #include "Messages/Message.h"
 #include "Messages/MessageObserver.h"
 #include "Messages/MessageReceiver.h"
 #include "Messages/Observable.h"
 #include "Messages/Observer.h"
-#include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "FocusCameraOnObject.h"
 #include "SelectNextCharacterMessage.h"
 #include "SelectPreviousCharacterMessage.h"
@@ -80,7 +104,6 @@
 #include "MoveCharacterToLocationMessage.h"
 #include "ToggleRunWalkMessage.h"
 #include "ToggleTacticalCameraMessage.h"
-#include "SelectPartyMemberIndexMessage.h"
 #include "ToggleFullPartySelectMessage.h"
 #include "ToggleHoldPartyMessage.h"
 #include "SelectPartyMemberUnderCursorMessage.h"
@@ -123,22 +146,31 @@ Messages::ClassInfo GameModeExplore::s_classInfo = {-1, 0};
 
 // Out of line in the exe (0x0067D390)
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
+
 template __declspec(noinline) std::pair<std::list<int>::iterator, bool>::pair();
 
 namespace Messages
 {
 bool Send(void *param_1, void *param_2);
+
 }
 
 extern CClientOptions *g_ClientOptions;
+
 extern CRules *g_rules;
+
 extern Eclipse::IGraphicsInternal *g_graphics;
+
 unsigned char g_objectGlowEnabled;
+
 unsigned int g_selectedTarget = 0xffffffff;
 
 CCCreature *__cdecl GetControlledCreature();
+
 unsigned char __cdecl IsObjectOnScreen(void *object, void *offset, int marginX, int marginY);
+
 unsigned int __cdecl RandomBelow(unsigned int max);
+
 float __fastcall ClampReach60(CCCreature *creature, float range);
 
 // The visible x87 body lets VC8 preserve the original XMM load scheduling in
@@ -189,6 +221,7 @@ static __forceinline bool IsObjectPickable(CCObject *obj)
 }
 
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
+
 template __declspec(noinline) __declspec(nothrow) void std::vector<CCCreature *>::_Tidy();
 
 template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
@@ -297,6 +330,7 @@ static __forceinline int MinInt(int a, int b)
 {
     return a < b ? a : b;
 }
+
 static __forceinline int MaxInt(int a, int b)
 {
     return a > b ? a : b;
@@ -304,8 +338,11 @@ static __forceinline int MaxInt(int a, int b)
 
 // Concatenation helper for GetObjectCursorName (0x0070CDA0)
 void DestroyString(ECBase::PoolString *);
+
 typedef void(__thiscall *DestroyStringProc)(ECBase::PoolString *);
+
 typedef ECBase::ECString &(__thiscall *AssignStringProc)(ECBase::ECString *, const ECBase::PoolString &);
+
 struct ConcatTemporary
 {
     char storage[sizeof(ECBase::PoolString)];
@@ -320,6 +357,7 @@ struct ConcatTemporary
         ((DestroyStringProc)&DestroyString)((ECBase::PoolString *)storage);
     }
 };
+
 static __forceinline const ECBase::PoolString &ConcatValue(const ConcatTemporary &, ECBase::PoolString *const &result)
 {
     return *result;
@@ -371,14 +409,486 @@ struct DragPoint
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
+
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, FocusCameraOnObject,
                                                         &GameModeExplore::HandleMessage>
     Handler;
+
 template <> inline Handler::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const FocusCameraOnObject &);
     *reinterpret_cast<Callback *>(&handlerFn) =
         reinterpret_cast<Callback>(&GameModeExplore::HandleMessage_FocusCameraOnObject);
+}
+
+#include "GameModeData.h"
+#include "GameModeFlyCam.h"
+#include "NextPageMessage.h"
+#include "Messages/Private/MessageHandler.h"
+#include "PrevPageMessage.h"
+#include "LodManager.h"
+#include "GameModeDialog.h"
+#include <windows.h>
+#include "SmartData/ObserverNotification.h"
+#include "ECBase/ECHashParams.h"
+#include "ECBase/ECHashMap.h"
+#include "SaveLoadProxy.h"
+#include "CAmbientDialogManager.h"
+#include "Eclipse/IPlatform.h"
+
+#undef GameModeData
+
+extern LodManager g_lodManager;
+
+extern const float g_cameraFarClipDistance;
+
+int Stub_ReturnTrue_4();
+
+class GameModeController;
+
+class CameraRig;
+
+extern CClientExoApp *g_clientExoApp;
+
+static __forceinline void SetCursorText(IGUISystem *gui, const ECBase::ECString &text)
+{
+    gui->SetCursor(const_cast<ECBase::ECString *>(&text));
+}
+
+static __forceinline int GetLastAxisX(const GameMode *mode)
+{
+    return mode->lastAxis.x;
+}
+
+static __forceinline int GetLastAxisY(const GameMode *mode)
+{
+    return mode->lastAxis.y;
+}
+
+// the exe calls the import thunk 0x0041E870 directly (no dllimport)
+extern "C" DWORD __stdcall GetTickCount();
+
+static __forceinline Eclipse::IPlatform *GetPlatform(EclipseGame *game)
+{
+    return game->platform;
+}
+
+static __forceinline void SetPlatformCursor(const ECBase::ECString &name)
+{
+    GetPlatform(EclipseGame::Get())->SetCursorByName(const_cast<ECBase::ECString *>(&name));
+}
+
+// The token manager's object is cleared by name: the name is the caller's
+// temporary.
+static __forceinline void ClearTokenObject(const ECBase::ECString &name)
+{
+    SmartData::TokenManager *tm = SmartData::TokenManager::Get();
+    tm->ClearObject(tm->tokens.GetMemberId(const_cast<ECBase::ECString *>(&name)));
+}
+
+#include "Geometry.h"
+#include "IRoomLayout.h"
+#include "Math/Sphere.h"
+
+extern const unsigned char DAT_00B593FC;
+
+namespace Geometry
+{
+// 0x004EB3B0, also called by the scripting unit.
+char InCone2D(const Math::Vector4f *point, float radius, const Math::Vector4f *origin, const Math::Vector4f *direction,
+              float angle, float reach);
+
+} // namespace Geometry
+
+static __forceinline unsigned char IsInsideAimedArea(CCObject *object, CursorTarget &target)
+{
+    switch (target.shape)
+    {
+    case 1:
+        return static_cast<unsigned char>(
+            Geometry::WithinRadius2D(&object->position, object->PersonalSpace(), &target.center, target.size));
+    case 2: {
+        Math::Vector4f direction(-target.direction.x, -target.direction.y, -target.direction.z);
+        return Geometry::InCone2D(&object->position, object->PersonalSpace(), &target.center, &direction, target.size,
+                                  target.length);
+    }
+    default:
+        return 0;
+    }
+}
+
+Messages::ClassInfo SetQuickslotMessage::s_classInfo = {-1, 0};
+
+unsigned int SetQuickslotMessage::GetType::s_guard;
+
+class Archive
+{
+  public:
+    virtual void Slot0();
+    virtual void Slot1();
+    virtual void Slot2();
+    virtual void Slot3();
+    virtual void Slot4();
+    virtual void Slot5(void *p);
+    virtual void Slot6();
+    virtual void Slot7();
+    virtual void Slot8(void *p);
+};
+
+#include "World.h"
+#include "EC/ModelPlacement.h"
+#include "Gff4/StructReader.h"
+#include "Math/CollisionOutputParameter.h"
+#include "Physics/IPhysicsScene.h"
+#include "World/HitResult.h"
+
+// Use the template-view storage for the unaligned orientation between field
+// reads.
+__forceinline void *operator new(size_t, Gff4::TemplateView *storage)
+{
+    return storage;
+}
+
+inline Math::CollisionOutputParameter::CollisionOutputParameter(void *)
+{
+    pointX = 0.0f;
+    pointY = 0.0f;
+    physicsActor = 0;
+    pointZ = 0.0f;
+    collisionMask = 0;
+    normalX = 0.0f;
+    ownerSimulatable = 0;
+    normalY = 0.0f;
+    objectId = -1;
+    i2C = 0;
+    normalZ = 1.0f;
+    const_cast<int &>(volatileWrittenFields) = 0;
+    roomId = -1;
+    soundMaterial = -1;
+    f30 = 0.0f;
+}
+
+static __forceinline bool HasBit(unsigned int flags, unsigned int bit)
+{
+    return ((flags >> bit) & 1) ? true : false;
+}
+
+static __forceinline float DistanceSquared(const Math::Vector4f &point, const Math::Vector4f &camera)
+{
+    Math::Vector4f delta;
+    delta.v = _mm_sub_ps(point.v, camera.v);
+    return delta.y * delta.y + delta.x * delta.x + delta.z * delta.z;
+}
+
+static __forceinline float *ProjectablePosition(const Math::Vector4f &position)
+{
+    return const_cast<float *>(&position.x);
+}
+
+template __declspec(noinline) bool std::vector<Math::CollisionOutputParameter>::empty() const;
+
+template <> __forceinline ECBase::ECDynArray<Math::CollisionOutputParameter>::~ECDynArray()
+{
+}
+
+// FUNCTION: 0x00709280
+void GUI::GUIPopupLayer::SetPopupData(void *popupData)
+{
+    ResetPopup();
+    int count = 0;
+    PopupData *data = static_cast<PopupData *>(popupData);
+    LocString *label = data->locs28;
+    do
+    {
+        const ECBase::ECString *text = label->GetText();
+        if (text->size() == 0)
+            break;
+        ++count;
+        ++label;
+    } while (count < 4);
+
+    SetPopupAttribute(a0e8, count);
+    (&a0c0)->Set(*data->first.GetText());
+    (&a210)->Set(*data->locs28[0].GetText());
+    (&a260)->Set(*data->locs28[1].GetText());
+    (&a2b0)->Set(*data->locs28[2].GetText());
+    (&a300)->Set(*data->locs28[3].GetText());
+    SetPopupAttribute(a238, data->slots[0]);
+    SetPopupAttribute(a288, data->slots[1]);
+    SetPopupAttribute(a2d8, data->slots[2]);
+    SetPopupAttribute(a328, data->slots[3]);
+    SetPopupAttribute(a0f8, static_cast<unsigned char>(data->pad138));
+    (&a108)->Set(*data->tail13c.GetText());
+}
+
+// FUNCTION: 0x00709400
+GUI::GUIPopupLayer::~GUIPopupLayer()
+{
+}
+
+// FUNCTION: 0x00709610
+Messages::ClassInfo *GUI::GUIPopupLayer::GetClassInfo()
+{
+    return StaticClassInfo();
+}
+
+// FUNCTION: 0x00709670
+GUI::GUIPopupLayer::GUIPopupLayer(const GUIPopupLayer &other)
+    : GUIScene(other), a0c0(other.a0c0), a0e8(other.a0e8), a0f8(other.a0f8), a108(other.a108), a130(other.a130),
+      a140(other.a140), a150(other.a150), a178(other.a178), a1a0(other.a1a0), a1c8(other.a1c8), a1f0(other.a1f0),
+      a200(other.a200), a210(other.a210), a238(other.a238), a260(other.a260), a288(other.a288), a2b0(other.a2b0),
+      a2d8(other.a2d8), a300(other.a300), a328(other.a328), a350(other.a350), a360(other.a360), a370(other.a370)
+{
+}
+
+// FUNCTION: 0x007098C0
+bool GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage(const ScriptDialogResultMessage &message)
+{
+    bool result = false;
+    CCModule *module = g_clientExoApp->GetModule();
+    if (module != 0)
+    {
+        ObjectId moduleId = module->CGameObject_data.Get();
+        ObjectId creatureId = g_clientExoApp->GetControlledCreatureId();
+        CScriptEvent *event = new CScriptEvent();
+        event->creator = creatureId;
+        event->SetObject(0, message.ScriptDialogResultMessage_data.field8);
+        event->type = 0x4c;
+        event->SetInteger(0, message.ScriptDialogResultMessage_data.field0);
+        event->SetInteger(1, message.ScriptDialogResultMessage_data.field4);
+        event->SetString(0, a108.GetValueAddress());
+        g_clientExoApp->aiMaster->DeliverNow(moduleId, moduleId, 10, event);
+
+        IGUISystem *guiSystem = g_clientExoApp->guiSystem;
+        if (guiSystem != 0)
+        {
+            DialogBoxClosedMessage closed;
+            Messages::Send(&closed, guiSystem);
+        }
+        result = true;
+    }
+    return result;
+}
+
+typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIPopupLayer, ScriptDialogResultMessage,
+                                                        &GUI::GUIPopupLayer::HandleMessage>
+    PopupResultHandler;
+
+template <> inline PopupResultHandler::MemberFunctionMessageHandler()
+{
+    typedef bool (GUI::GUIPopupLayer::*Callback)(const ScriptDialogResultMessage &);
+    *reinterpret_cast<Callback *>(&handlerFn) = &GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage;
+}
+
+// FUNCTION: 0x00709A00
+void GUI::GUIPopupLayer::RegisterHandler_ScriptDialogResultMessage()
+{
+    PopupResultHandler *handler = new PopupResultHandler;
+    if ((ScriptDialogResultMessage::GetType::s_guard & 1) == 0)
+    {
+        ScriptDialogResultMessage::GetType::s_guard |= 1;
+        ScriptDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+    Messages::ClassInfo *info = StaticClassInfo();
+    reinterpret_cast<MessageRegistry *>(this)->Register(
+        reinterpret_cast<unsigned int *>(info),
+        reinterpret_cast<unsigned int *>(&ScriptDialogResultMessage::s_classInfo),
+        reinterpret_cast<unsigned int>(handler));
+}
+
+// FUNCTION: 0x00709A80
+SmartData::SmartObject *GUI::GUIPopupLayer::Clone()
+{
+    return new GUIPopupLayer(*this);
+}
+
+// FUNCTION: 0x00709B10
+void GUI::GUIPopupLayer::RegisterMessageHandlers()
+{
+    GUIPopupLayer *self = reinterpret_cast<GUIPopupLayer *>(MessageRegistry::Get());
+    self->RegisterHandler_ScriptDialogResultMessage();
+}
+
+#pragma warning(push)
+
+// FUNCTION: 0x00709B20
+int GUI::GUIPopupLayer::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        if (static_cast<Messages::ClassInfo *(*)(...)>(&GUIScene::GetClassInfo)()->id == -1)
+        {
+            SmartObject::RegisterClass();
+        }
+        GUIPopupLayer::RegisterMessageHandlers();
+    }
+}
+
+#pragma warning(pop)
+
+static __forceinline void RegisterPopupToken(const ECBase::ECString &name, GUI::GUIPopupLayer *layer)
+{
+    SmartData::TokenManager::Get()->RegisterToken(name, layer);
+}
+
+static __forceinline void RegisterPopupResultMessage(const ECBase::ECString &name)
+{
+    MessageFactoryRegistry::Get()->RegisterText<ScriptDialogResultMessage>(name);
+}
+
+// The compiler sees the int constructor's body while keeping its call out of
+// line.
+template <>
+inline __declspec(noinline) SmartData::Attribute<int>::Attribute(const int &initialValue) throw()
+    : InternalStorage<int>(initialValue)
+{
+}
+
+// Both scalar constructors let VC8 reuse the argument's temporary stack slot.
+template <>
+__declspec(noalias) SmartData::Attribute<unsigned int, ObjectIDMemberLookup>::Attribute(
+    const unsigned int &initialValue) throw();
+
+// FUNCTION: 0x00709C30
+GUI::GUIPopupLayer::GUIPopupLayer()
+    : GUIScene(L"PopupLayer", L"PopupLayer", 7, 0, 0x20), a0e8(0), a0f8(0), a130(0), a140(0), a1f0(0), a200(0), a350(0),
+      a360(0), a370(static_cast<unsigned int>(-1))
+{
+    RegisterPopupToken(L"GUIPopupLayer", this);
+    AddNamedMember(L"DialogBoxText", &a0c0);
+    AddNamedMember(L"NumButtons", &a0e8);
+    AddNamedMember(L"InputBox", &a0f8);
+    AddNamedMember(L"InputText", &a108);
+    AddNamedMember(L"Filter", &a130);
+    AddNamedMember(L"Checkbox", &a140);
+    AddNamedMember(L"CheckboxText", &a150);
+    AddNamedMember(L"CheckboxControlledAttribute", &a178);
+    AddNamedMember(L"PickerList", &a1a0);
+    AddNamedMember(L"PickerDescriptions", &a1c8);
+    AddNamedMember(L"PickerDefault", &a1f0);
+    AddNamedMember(L"PickerResult", &a200);
+    AddNamedMember(L"Label0", &a210);
+    AddNamedMember(L"Callback0", &a238);
+    AddNamedMember(L"Label1", &a260);
+    AddNamedMember(L"Callback1", &a288);
+    AddNamedMember(L"Label2", &a2b0);
+    AddNamedMember(L"Callback2", &a2d8);
+    AddNamedMember(L"Label3", &a300);
+    AddNamedMember(L"Callback3", &a328);
+    AddNamedMember(L"ItemSplitAmount", &a350);
+    AddNamedMember(L"ItemSplitMax", &a360);
+    AddNamedMember(L"ItemStack", &a370);
+    RegisterPopupResultMessage(L"ScriptDialogResultMessage");
+}
+
+// From src/Core/0x004C0350_WideEqualNoCase.cpp
+// Candidate for 0x004C0350 WideEqualNoCase.
+
+// From src/Core/0x004CA9A0_Crc32Wide.cpp
+extern const unsigned int g_crc32Table[256];
+
+const unsigned int g_crc32Table[256] = {
+    0,          0x77073096, 0xee0e612c, 0x990951ba, 0x76dc419,  0x706af48f, 0xe963a535, 0x9e6495a3, 0xedb8832,
+    0x79dcb8a4, 0xe0d5e91e, 0x97d2d988, 0x9b64c2b,  0x7eb17cbd, 0xe7b82d07, 0x90bf1d91, 0x1db71064, 0x6ab020f2,
+    0xf3b97148, 0x84be41de, 0x1adad47d, 0x6ddde4eb, 0xf4d4b551, 0x83d385c7, 0x136c9856, 0x646ba8c0, 0xfd62f97a,
+    0x8a65c9ec, 0x14015c4f, 0x63066cd9, 0xfa0f3d63, 0x8d080df5, 0x3b6e20c8, 0x4c69105e, 0xd56041e4, 0xa2677172,
+    0x3c03e4d1, 0x4b04d447, 0xd20d85fd, 0xa50ab56b, 0x35b5a8fa, 0x42b2986c, 0xdbbbc9d6, 0xacbcf940, 0x32d86ce3,
+    0x45df5c75, 0xdcd60dcf, 0xabd13d59, 0x26d930ac, 0x51de003a, 0xc8d75180, 0xbfd06116, 0x21b4f4b5, 0x56b3c423,
+    0xcfba9599, 0xb8bda50f, 0x2802b89e, 0x5f058808, 0xc60cd9b2, 0xb10be924, 0x2f6f7c87, 0x58684c11, 0xc1611dab,
+    0xb6662d3d, 0x76dc4190, 0x1db7106,  0x98d220bc, 0xefd5102a, 0x71b18589, 0x6b6b51f,  0x9fbfe4a5, 0xe8b8d433,
+    0x7807c9a2, 0xf00f934,  0x9609a88e, 0xe10e9818, 0x7f6a0dbb, 0x86d3d2d,  0x91646c97, 0xe6635c01, 0x6b6b51f4,
+    0x1c6c6162, 0x856530d8, 0xf262004e, 0x6c0695ed, 0x1b01a57b, 0x8208f4c1, 0xf50fc457, 0x65b0d9c6, 0x12b7e950,
+    0x8bbeb8ea, 0xfcb9887c, 0x62dd1ddf, 0x15da2d49, 0x8cd37cf3, 0xfbd44c65, 0x4db26158, 0x3ab551ce, 0xa3bc0074,
+    0xd4bb30e2, 0x4adfa541, 0x3dd895d7, 0xa4d1c46d, 0xd3d6f4fb, 0x4369e96a, 0x346ed9fc, 0xad678846, 0xda60b8d0,
+    0x44042d73, 0x33031de5, 0xaa0a4c5f, 0xdd0d7cc9, 0x5005713c, 0x270241aa, 0xbe0b1010, 0xc90c2086, 0x5768b525,
+    0x206f85b3, 0xb966d409, 0xce61e49f, 0x5edef90e, 0x29d9c998, 0xb0d09822, 0xc7d7a8b4, 0x59b33d17, 0x2eb40d81,
+    0xb7bd5c3b, 0xc0ba6cad, 0xedb88320, 0x9abfb3b6, 0x3b6e20c,  0x74b1d29a, 0xead54739, 0x9dd277af, 0x4db2615,
+    0x73dc1683, 0xe3630b12, 0x94643b84, 0xd6d6a3e,  0x7a6a5aa8, 0xe40ecf0b, 0x9309ff9d, 0xa00ae27,  0x7d079eb1,
+    0xf00f9344, 0x8708a3d2, 0x1e01f268, 0x6906c2fe, 0xf762575d, 0x806567cb, 0x196c3671, 0x6e6b06e7, 0xfed41b76,
+    0x89d32be0, 0x10da7a5a, 0x67dd4acc, 0xf9b9df6f, 0x8ebeeff9, 0x17b7be43, 0x60b08ed5, 0xd6d6a3e8, 0xa1d1937e,
+    0x38d8c2c4, 0x4fdff252, 0xd1bb67f1, 0xa6bc5767, 0x3fb506dd, 0x48b2364b, 0xd80d2bda, 0xaf0a1b4c, 0x36034af6,
+    0x41047a60, 0xdf60efc3, 0xa867df55, 0x316e8eef, 0x4669be79, 0xcb61b38c, 0xbc66831a, 0x256fd2a0, 0x5268e236,
+    0xcc0c7795, 0xbb0b4703, 0x220216b9, 0x5505262f, 0xc5ba3bbe, 0xb2bd0b28, 0x2bb45a92, 0x5cb36a04, 0xc2d7ffa7,
+    0xb5d0cf31, 0x2cd99e8b, 0x5bdeae1d, 0x9b64c2b0, 0xec63f226, 0x756aa39c, 0x26d930a,  0x9c0906a9, 0xeb0e363f,
+    0x72076785, 0x5005713,  0x95bf4a82, 0xe2b87a14, 0x7bb12bae, 0xcb61b38,  0x92d28e9b, 0xe5d5be0d, 0x7cdcefb7,
+    0xbdbdf21,  0x86d3d2d4, 0xf1d4e242, 0x68ddb3f8, 0x1fda836e, 0x81be16cd, 0xf6b9265b, 0x6fb077e1, 0x18b74777,
+    0x88085ae6, 0xff0f6a70, 0x66063bca, 0x11010b5c, 0x8f659eff, 0xf862ae69, 0x616bffd3, 0x166ccf45, 0xa00ae278,
+    0xd70dd2ee, 0x4e048354, 0x3903b3c2, 0xa7672661, 0xd06016f7, 0x4969474d, 0x3e6e77db, 0xaed16a4a, 0xd9d65adc,
+    0x40df0b66, 0x37d83bf0, 0xa9bcae53, 0xdebb9ec5, 0x47b2cf7f, 0x30b5ffe9, 0xbdbdf21c, 0xcabac28a, 0x53b39330,
+    0x24b4a3a6, 0xbad03605, 0xcdd70693, 0x54de5729, 0x23d967bf, 0xb3667a2e, 0xc4614ab8, 0x5d681b02, 0x2a6f2b94,
+    0xb40bbe37, 0xc30c8ea1, 0x5a05df1b, 0x2d02ef8d};
+
+// From src/Core/0x0053DEF0_RandomUnitFloat.cpp
+// Candidate for 0x0053DEF0 RandomUnitFloat. Check: python tools/daocheck.py
+// <this file>
+
+extern unsigned int g_randomState;
+
+// From src/Core/0x007CD860_GetDoubleAtOffset.cpp
+// Candidate for 0x007CD860 GetDoubleAtOffset. Check: python tools/daocheck.py
+// <this file> Put the declarations it needs above (classes, callees, globals),
+// then the function.
+
+#include "ClampedUnitFloat.h"
+
+// FUNCTION: 0x0070A9B0
+int Rect::ContainsPointWithMargin(int *point, int marginX, int marginY)
+{
+    if (point[0] >= x + marginX && point[0] < w - marginX + x)
+    {
+        if (point[1] >= y + marginY && point[1] < h - marginY + y)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// From src/Messaging/0x0070AA00_SelectPartyMemberIndexMessage_GetType.cpp
+// FUNCTION: 0x0070AA00
+void *SelectPartyMemberIndexMessage::GetType()
+{
+    if ((SelectPartyMemberIndexMessage::GetType::s_guard & 1) == 0)
+    {
+        SelectPartyMemberIndexMessage::GetType::s_guard = SelectPartyMemberIndexMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0070AA40_SelectPartyMemberIndexMessage_InitType.cpp
+// FUNCTION: 0x0070AA40
+void SelectPartyMemberIndexMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x0070AAA0_SelectPartyMemberIndexMessage_Read.cpp
+// FUNCTION: 0x0070AAA0
+void SelectPartyMemberIndexMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt16(&partyMemberIndex);
+    input->ReadBool(&toggleSelection);
 }
 
 // FUNCTION: 0x0070AAD0
@@ -411,6 +921,14 @@ bool GameModeExplore::HandleMessage_PreMoveCharacterToLocationMessage(
 void GameModeExplore::FlagSteeringReset()
 {
     s_steeringReset = true;
+}
+
+// From src/GameModes/0x0070AB10_GameModeExplore_SetLodBandEdges.cpp
+// FUNCTION: 0x0070AB10
+void GameModeExplore::SetLodBandEdges()
+{
+    GameMode::SetLodBandEdges();
+    g_lodManager.skipDistanceScale = true;
 }
 
 // FUNCTION: 0x0070AB20
@@ -458,6 +976,306 @@ void CursorTarget::ResetAbilityTargeting()
     unk68.Assign(L"");
 }
 
+// FUNCTION: 0x0070ABE0
+int CursorTarget::GetAimTargetType()
+{
+    if (ability)
+        return targetType;
+    return scriptRequest;
+}
+
+// From src/Messaging/0x0070ABF0_CameraZoomInMessage_GetType.cpp
+// FUNCTION: 0x0070ABF0
+void *CameraZoomInMessage::GetType()
+{
+    if ((CameraZoomInMessage::GetType::s_guard & 1) == 0)
+    {
+        CameraZoomInMessage::GetType::s_guard = CameraZoomInMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0070AC30_CameraZoomOutMessage_GetType.cpp
+// FUNCTION: 0x0070AC30
+void *CameraZoomOutMessage::GetType()
+{
+    if ((CameraZoomOutMessage::GetType::s_guard & 1) == 0)
+    {
+        CameraZoomOutMessage::GetType::s_guard = CameraZoomOutMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From
+// src/Messaging/0x0070AC70_PerformAbilityOnTargetUnderCursorMessage_GetType.cpp
+// FUNCTION: 0x0070AC70
+void *PerformAbilityOnTargetUnderCursorMessage::GetType()
+{
+    if ((PerformAbilityOnTargetUnderCursorMessage::GetType::s_guard & 1) == 0)
+    {
+        PerformAbilityOnTargetUnderCursorMessage::GetType::s_guard =
+            PerformAbilityOnTargetUnderCursorMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From
+// src/Messaging/0x0070ACB0_PerformPrimaryActionOnTargetUnderCursorMessage_GetType.cpp
+// FUNCTION: 0x0070ACB0
+void *PerformPrimaryActionOnTargetUnderCursorMessage::GetType()
+{
+    if ((PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard & 1) == 0)
+    {
+        PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard =
+            PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From
+// src/Messaging/0x0070ACF0_PerformPrimaryActionOnTargetUnderCursorMessage_InitType.cpp
+// FUNCTION: 0x0070ACF0
+void PerformPrimaryActionOnTargetUnderCursorMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x0070AD50_HideAllFloatiesMessage_GetType.cpp
+// FUNCTION: 0x0070AD50
+void *HideAllFloatiesMessage::GetType()
+{
+    if ((HideAllFloatiesMessage::GetType::s_guard & 1) == 0)
+    {
+        HideAllFloatiesMessage::GetType::s_guard = HideAllFloatiesMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0070AD90_SetQuickslotMessage_SetQuickslotMessage.cpp
+// FUNCTION: 0x0070AD90
+SetQuickslotMessage::SetQuickslotMessage() : creatureId(0), slotIndex(0), abilityId(0)
+{
+}
+
+// From src/Messaging/0x0070AE00_SetQuickslotMessage_GetType.cpp
+// FUNCTION: 0x0070AE00
+void *SetQuickslotMessage::GetType()
+{
+    if ((SetQuickslotMessage::GetType::s_guard & 1) == 0)
+    {
+        SetQuickslotMessage::GetType::s_guard = SetQuickslotMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0070AE40_SetQuickslotMessage_InitType.cpp
+// FUNCTION: 0x0070AE40
+void SetQuickslotMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x0070AEA0_SetQuickslotMessage_Read.cpp
+// FUNCTION: 0x0070AEA0
+void SetQuickslotMessage::Read(void *stream)
+{
+    Archive *s = (Archive *)stream;
+    s->Slot8(&this->creatureId);
+    s->Slot8(&this->slotIndex);
+    s->Slot8(&this->abilityId);
+    s->Slot5(&this->itemTag);
+    s->Slot5(&this->itemTemplateResRef);
+}
+
+// From
+// src/Messaging/0x0070AEF0_SetQuickslotMessage_SetQuickslotMessage_constSetQuickslotMessage.cpp
+// FUNCTION: 0x0070AEF0
+SetQuickslotMessage::SetQuickslotMessage(const SetQuickslotMessage &other)
+    : Messages::GameMessage(other), creatureId(other.creatureId), slotIndex(other.slotIndex),
+      abilityId(other.abilityId), itemTag(other.itemTag), itemTemplateResRef(other.itemTemplateResRef)
+{
+}
+
+// Retain constructor vftable initialization, but omit the unused destructor
+// store.
+class __declspec(novtable) SetQuickslotMessage;
+
+// From src/Messaging/0x0070AF80_SetQuickslotMessage_SetQuickslotMessage.cpp
+// FUNCTION: 0x0070AF80
+SetQuickslotMessage::~SetQuickslotMessage()
+{
+}
+
+// From src/Messaging/0x0070AFF0_EnableObjectGlowMessage_GetType.cpp
+// FUNCTION: 0x0070AFF0
+void *EnableObjectGlowMessage::GetType()
+{
+    if ((EnableObjectGlowMessage::GetType::s_guard & 1) == 0)
+    {
+        EnableObjectGlowMessage::GetType::s_guard = EnableObjectGlowMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0070B030_EnableObjectGlowMessage_InitType.cpp
+// FUNCTION: 0x0070B030
+void EnableObjectGlowMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x0070B090_DisableObjectGlowMessage_GetType.cpp
+// FUNCTION: 0x0070B090
+void *DisableObjectGlowMessage::GetType()
+{
+    if ((DisableObjectGlowMessage::GetType::s_guard & 1) == 0)
+    {
+        DisableObjectGlowMessage::GetType::s_guard = DisableObjectGlowMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x0070B0D0_DisableObjectGlowMessage_InitType.cpp
+// FUNCTION: 0x0070B0D0
+void DisableObjectGlowMessage::InitType()
+{
+    if ((DisableObjectGlowMessage::GetType::s_guard & 1) == 0)
+    {
+        DisableObjectGlowMessage::GetType::s_guard = DisableObjectGlowMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x0070B130_SetQuickslotMessage_Create.cpp
+// FUNCTION: 0x0070B130
+void *SetQuickslotMessage::Create()
+{
+    return new SetQuickslotMessage();
+}
+
+// FUNCTION: 0x0070B1A0
+int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
+{
+    Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
+    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(reinterpret_cast<Stub *>(scene)->GetDword_0xC0());
+    if (camera != 0)
+    {
+        Math::Vector4f position(0.0f, 0.0f, 0.0f);
+        camera->GetPosition(&position.x);
+        float d1 = DistanceSquared(*static_cast<const Math::Vector4f *>(a), position);
+        float d2 = DistanceSquared(*static_cast<const Math::Vector4f *>(b), position);
+        if (d1 < d2)
+        {
+            return -1;
+        }
+        if (d2 < d1)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // FUNCTION: 0x0070B280
 GameModeExplore::~GameModeExplore()
 {
@@ -481,6 +1299,23 @@ Messages::ClassInfo *GameModeExplore::GetClassInfo()
 void *GameModeExplore::IsInTargetingMode()
 {
     return (void *)g_abilityTargeting.attr.Get();
+}
+
+// From src/GameModes/0x0070B4F0_World_RaycastHit_operator.cpp
+// FUNCTION: 0x0070B4F0
+World::RaycastHit &World::RaycastHit::operator=(const RaycastHit &src)
+{
+    position.x = src.position.x;
+    position.y = src.position.y;
+    position.z = src.position.z;
+    type = src.type;
+    objectId = src.objectId;
+    isWalkable = src.isWalkable;
+    unk1C = src.unk1C;
+    ownerSimulatable = src.ownerSimulatable;
+    collisionFlags = src.collisionFlags;
+    soundMaterial = src.soundMaterial;
+    return *this;
 }
 
 // FUNCTION: 0x0070B540
@@ -600,6 +1435,22 @@ void GameModeExplore::UpdateLookAtOffset()
     }
 }
 
+// From src/GameModes/0x0070B950_GameModeExplore_OnPausedChanged.cpp
+// FUNCTION: 0x0070B950
+void GameModeExplore::OnPausedChanged(bool paused)
+{
+    GameMode::OnPausedChanged(paused);
+    if ((unsigned char)paused == 0)
+    {
+        CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
+        if (creature != 0)
+        {
+            PlayerSteering *steering = creature->playerSteering;
+            steering->StopIfNoInput();
+        }
+    }
+}
+
 // FUNCTION: 0x0070B980
 int GameModeExplore::AttackTarget(CCCreature *creature)
 {
@@ -686,6 +1537,21 @@ bool GameModeExplore::HandleMessage_PerformUseObjectMessage(const ::PerformUseOb
     ((UseObjectFn)&Orders::UseObject)((void *)g_clientExoApp->gameModeController->field_0xAC, messageRef.field4,
                                       messageRef.field8, (unsigned short)messageRef.fieldC);
     return true;
+}
+
+// From src/Messaging/0x0070BC90_SelectPartyMemberIndexMessage_Clone.cpp
+// FUNCTION: 0x0070BC90
+void *SelectPartyMemberIndexMessage::Clone()
+{
+    return new SelectPartyMemberIndexMessage(*this);
+}
+
+// From src/Messaging/0x0070BD00_SelectPartyMemberIndexMessage_GetName.cpp
+// FUNCTION: 0x0070BD00
+void *SelectPartyMemberIndexMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SelectPartyMemberIndexMessage");
+    return &s_name;
 }
 
 // FUNCTION: 0x0070BD70
@@ -871,10 +1737,85 @@ bool GameModeExplore::HandleMessage_CenterOnObjectMessage(const ::CenterOnObject
     return true;
 }
 
+// From
+// src/Messaging/0x0070C180_PerformPrimaryActionOnTargetUnderCursorMessage_Clone.cpp
+// FUNCTION: 0x0070C180
+void *PerformPrimaryActionOnTargetUnderCursorMessage::Clone()
+{
+    return new PerformPrimaryActionOnTargetUnderCursorMessage(*this);
+}
+
+// From
+// src/Messaging/0x0070C1F0_PerformPrimaryActionOnTargetUnderCursorMessage_GetName.cpp
+// FUNCTION: 0x0070C1F0
+void *PerformPrimaryActionOnTargetUnderCursorMessage::GetName()
+{
+    static ECBase::ECString s_name(L"PerformPrimaryActionOnTargetUnderCursorMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x0070C260_SetQuickslotMessage_Clone.cpp
+// FUNCTION: 0x0070C260
+void *SetQuickslotMessage::Clone()
+{
+    return new SetQuickslotMessage(*this);
+}
+
+// From src/Messaging/0x0070C2D0_SetQuickslotMessage_GetName.cpp
+// FUNCTION: 0x0070C2D0
+void *SetQuickslotMessage::GetName()
+{
+    static ECBase::ECString s_name(L"SetQuickslotMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x0070C360_EnableObjectGlowMessage_Clone.cpp
+// FUNCTION: 0x0070C360
+void *EnableObjectGlowMessage::Clone()
+{
+    return new EnableObjectGlowMessage(*this);
+}
+
+// From src/Messaging/0x0070C3D0_EnableObjectGlowMessage_GetName.cpp
+// FUNCTION: 0x0070C3D0
+void *EnableObjectGlowMessage::GetName()
+{
+    static ECBase::ECString s_name(L"EnableObjectGlowMessage");
+    return &s_name;
+}
+
+// From src/Messaging/0x0070C440_DisableObjectGlowMessage_Clone.cpp
+// FUNCTION: 0x0070C440
+void *DisableObjectGlowMessage::Clone()
+{
+    return new DisableObjectGlowMessage(*this);
+}
+
+// From src/Messaging/0x0070C4B0_DisableObjectGlowMessage_GetName.cpp
+// FUNCTION: 0x0070C4B0
+void *DisableObjectGlowMessage::GetName()
+{
+    static ECBase::ECString s_name(L"DisableObjectGlowMessage");
+    return &s_name;
+}
+
+// From src/GameModes/0x0070C520_CursorTarget_CursorTarget.cpp
+// FUNCTION: 0x0070C520
+CursorTarget::CursorTarget() : attr(0), center(0, 0, 0), direction(0, 0, 0)
+{
+    ResetAbilityTargeting();
+}
+
 // FUNCTION: 0x0070C5A0 GameModeExplore::GameModeExplore
 GameModeExplore *EmitCopy(const GameModeExplore &other)
 {
     return new GameModeExplore(other);
+}
+
+// From src/GameModes/0x0070C770_CursorTarget_CursorTarget.cpp
+// FUNCTION: 0x0070C770
+CursorTarget::~CursorTarget()
+{
 }
 
 // FUNCTION: 0x0070C7D0
@@ -1566,6 +2507,7 @@ void GameModeExplore::UpdateHighlightedObject()
 namespace Messages
 {
 bool Send(Message *message, MessageReceiver *receiver);
+
 }
 
 inline AutoLevelUpMessage::AutoLevelUpMessage(int id) : value(id)
@@ -1640,6 +2582,7 @@ void GameModeExplore::RegisterHandler_FocusCameraOnObject()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectNextCharacterMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070DA30;
+
 template <> inline Handler_0x0070DA30::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const SelectNextCharacterMessage &);
@@ -1670,6 +2613,7 @@ void GameModeExplore::RegisterHandler_SelectNextCharacterMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectPreviousCharacterMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070DAC0;
+
 template <> inline Handler_0x0070DAC0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const SelectPreviousCharacterMessage &);
@@ -1700,6 +2644,7 @@ void GameModeExplore::RegisterHandler_SelectPreviousCharacterMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformUseObjectMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070DB50;
+
 template <> inline Handler_0x0070DB50::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const PerformUseObjectMessage &);
@@ -1731,6 +2676,7 @@ void GameModeExplore::RegisterHandler_PerformUseObjectMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ShowAllFloatiesMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070DBE0;
+
 template <> inline Handler_0x0070DBE0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const ShowAllFloatiesMessage &);
@@ -1762,6 +2708,7 @@ void GameModeExplore::RegisterHandler_ShowAllFloatiesMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, HideAllFloatiesMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070DC70;
+
 template <> inline Handler_0x0070DC70::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const HideAllFloatiesMessage &);
@@ -1793,6 +2740,7 @@ void GameModeExplore::RegisterHandler_HideAllFloatiesMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CameraZoomInMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070DD00;
+
 template <> inline Handler_0x0070DD00::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const CameraZoomInMessage &);
@@ -1824,6 +2772,7 @@ void GameModeExplore::RegisterHandler_CameraZoomInMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CameraZoomOutMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070DD90;
+
 template <> inline Handler_0x0070DD90::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const CameraZoomOutMessage &);
@@ -1855,6 +2804,7 @@ void GameModeExplore::RegisterHandler_CameraZoomOutMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PreMoveCharacterToLocationMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070DE20;
+
 template <> inline Handler_0x0070DE20::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const PreMoveCharacterToLocationMessage &);
@@ -1886,6 +2836,7 @@ void GameModeExplore::RegisterHandler_PreMoveCharacterToLocationMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, MoveCharacterToLocationMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070DEB0;
+
 template <> inline Handler_0x0070DEB0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const MoveCharacterToLocationMessage &);
@@ -1917,6 +2868,7 @@ void GameModeExplore::RegisterHandler_MoveCharacterToLocationMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ToggleRunWalkMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070DF40;
+
 template <> inline Handler_0x0070DF40::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const ToggleRunWalkMessage &);
@@ -1947,6 +2899,7 @@ void GameModeExplore::RegisterHandler_ToggleRunWalkMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ToggleTacticalCameraMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070DFD0;
+
 template <> inline Handler_0x0070DFD0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const ToggleTacticalCameraMessage &);
@@ -1978,6 +2931,7 @@ void GameModeExplore::RegisterHandler_ToggleTacticalCameraMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectPartyMemberIndexMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070E060;
+
 template <> inline Handler_0x0070E060::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const SelectPartyMemberIndexMessage &);
@@ -2008,6 +2962,7 @@ void GameModeExplore::RegisterHandler_SelectPartyMemberIndexMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ToggleFullPartySelectMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070E0F0;
+
 template <> inline Handler_0x0070E0F0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const ToggleFullPartySelectMessage &);
@@ -2038,6 +2993,7 @@ void GameModeExplore::RegisterHandler_ToggleFullPartySelectMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ToggleHoldPartyMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070E180;
+
 template <> inline Handler_0x0070E180::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const ToggleHoldPartyMessage &);
@@ -2068,6 +3024,7 @@ void GameModeExplore::RegisterHandler_ToggleHoldPartyMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectPartyMemberUnderCursorMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070E210;
+
 template <> inline Handler_0x0070E210::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const SelectPartyMemberUnderCursorMessage &);
@@ -2100,6 +3057,7 @@ void GameModeExplore::RegisterHandler_SelectPartyMemberUnderCursorMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ShowPartyPickerMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070E2A0;
+
 template <> inline Handler_0x0070E2A0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const ShowPartyPickerMessage &);
@@ -2131,6 +3089,7 @@ void GameModeExplore::RegisterHandler_ShowPartyPickerMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CenterOnMainPartyMemberMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070E330;
+
 template <> inline Handler_0x0070E330::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const CenterOnMainPartyMemberMessage &);
@@ -2162,6 +3121,7 @@ void GameModeExplore::RegisterHandler_CenterOnMainPartyMemberMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CenterOnObjectUnderCursorMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070E3C0;
+
 template <> inline Handler_0x0070E3C0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const CenterOnObjectUnderCursorMessage &);
@@ -2193,6 +3153,7 @@ void GameModeExplore::RegisterHandler_CenterOnObjectUnderCursorMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CenterOnObjectMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070E450;
+
 template <> inline Handler_0x0070E450::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const CenterOnObjectMessage &);
@@ -2224,6 +3185,7 @@ void GameModeExplore::RegisterHandler_CenterOnObjectMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SetQuickslotMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070E4E0;
+
 template <> inline Handler_0x0070E4E0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const SetQuickslotMessage &);
@@ -2255,6 +3217,7 @@ void GameModeExplore::RegisterHandler_SetQuickslotMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ActivateLinearTargetModeMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070E570;
+
 template <> inline Handler_0x0070E570::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const ActivateLinearTargetModeMessage &);
@@ -2286,6 +3249,7 @@ void GameModeExplore::RegisterHandler_ActivateLinearTargetModeMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, ActivateAnalogTargetModeMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070E600;
+
 template <> inline Handler_0x0070E600::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const ActivateAnalogTargetModeMessage &);
@@ -2317,6 +3281,7 @@ void GameModeExplore::RegisterHandler_ActivateAnalogTargetModeMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, EnableObjectGlowMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070E690;
+
 template <> inline Handler_0x0070E690::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const EnableObjectGlowMessage &);
@@ -2348,6 +3313,7 @@ void GameModeExplore::RegisterHandler_EnableObjectGlowMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, DisableObjectGlowMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070E720;
+
 template <> inline Handler_0x0070E720::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const DisableObjectGlowMessage &);
@@ -2659,6 +3625,7 @@ bool GameModeExplore::AimObjectValid(unsigned int id, unsigned int arg)
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectNextCreatureTargetMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070F0C0;
+
 template <> inline Handler_0x0070F0C0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const SelectNextCreatureTargetMessage &);
@@ -2690,6 +3657,7 @@ void GameModeExplore::RegisterHandler_SelectNextCreatureTargetMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectPreviousCreatureTargetMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070F150;
+
 template <> inline Handler_0x0070F150::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const SelectPreviousCreatureTargetMessage &);
@@ -2722,6 +3690,7 @@ void GameModeExplore::RegisterHandler_SelectPreviousCreatureTargetMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, TeleportPlayerMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x0070F1E0;
+
 template <> inline Handler_0x0070F1E0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const TeleportPlayerMessage &);
@@ -3134,6 +4103,7 @@ void GameModeExplore::UpdateCursorShape(float dt)
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectNextHostileTargetMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x00710920;
+
 template <> inline Handler_0x00710920::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const SelectNextHostileTargetMessage &);
@@ -3265,6 +4235,7 @@ void GameModeExplore::RegisterHandler_SelectNextHostileTargetMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectPreviousHostileTargetMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x007109B0;
+
 template <> inline Handler_0x007109B0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const SelectPreviousHostileTargetMessage &);
@@ -3296,6 +4267,7 @@ void GameModeExplore::RegisterHandler_SelectPreviousHostileTargetMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectNextUsableObjectMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x00710A40;
+
 template <> inline Handler_0x00710A40::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const SelectNextUsableObjectMessage &);
@@ -3327,6 +4299,7 @@ void GameModeExplore::RegisterHandler_SelectNextUsableObjectMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectPreviousUsableObjectMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x00710AD0;
+
 template <> inline Handler_0x00710AD0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const SelectPreviousUsableObjectMessage &);
@@ -3362,6 +4335,72 @@ int GameModeExplore::GetHostileTargetOfCreatureId(int id)
         return GetHostileTargetOfCreature(creature);
     }
     return -1;
+}
+
+__forceinline Math::Sphere::Sphere(const void *position, const void *extent)
+{
+    const Math::Vector4f &c = *static_cast<const Math::Vector4f *>(position);
+    center.x = c.x;
+    center.y = c.y;
+    center.z = c.z;
+    radius = *static_cast<const float *>(extent);
+}
+
+// FUNCTION: 0x00710B90
+void GameModeExplore::MarkAimedArea()
+{
+    CCArea *area = g_clientExoApp->GetControlledCreatureArea();
+    if (!area)
+        return;
+
+    unsigned id = cursorObject;
+    World::RaycastHit *hit = cursorHit;
+    bool valid = g_abilityTargeting.shape && (AimObjectValid(id, g_abilityTargeting.GetAimTargetType()) ||
+                                              AimRecordValid(hit, g_abilityTargeting.GetAimTargetType()));
+
+    ECBase::ECDynArray<unsigned> &ids = area->objectIds;
+    for (unsigned i = 0; i < ids.size(); ++i)
+    {
+        CCObject *object = g_clientExoApp->GetObjectById(ids[i]);
+        if (valid && object->objectType != DAT_00B593FC && IsInsideAimedArea(object, g_abilityTargeting))
+        {
+            if (object->unk42E == 1)
+                continue;
+            object->unk42E = 1;
+        }
+        else
+        {
+            if (!object->unk42E)
+                continue;
+            object->unk42E = 0;
+        }
+        object->UpdateGlow();
+    }
+
+    if (!valid)
+        return;
+    float radius = g_abilityTargeting.size;
+    if (g_abilityTargeting.shape == 2)
+        radius = g_abilityTargeting.length;
+    float expanded = static_cast<float>(radius + 5.0);
+    Math::Sphere sphere(&g_abilityTargeting.center, &expanded);
+    IRoomLayout *room = reinterpret_cast<IRoomLayout *>(area->RoomAt(&g_abilityTargeting.center));
+    if (!room)
+        return;
+
+    std::vector<CreatureTreeEntry> *entries = area->SpatialQuerySphere(reinterpret_cast<int>(&room->masks), &sphere);
+    const unsigned count = entries->size();
+    const CreatureTreeEntry *first = entries->size() ? &*entries->begin() : 0;
+    for (unsigned i = 0; i < count; ++i)
+    {
+        CCCreature *object = first[i].creature;
+        if (object && IsInsideAimedArea(object, g_abilityTargeting) && object->interactive &&
+            object != g_clientExoApp->GetControlledCreature() && object->unk42E != 1)
+        {
+            object->unk42E = 1;
+            object->UpdateGlow();
+        }
+    }
 }
 
 // FUNCTION: 0x00710F80
@@ -3926,6 +4965,7 @@ check: {
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformAbilityMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x00711F10;
+
 template <> inline Handler_0x00711F10::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const PerformAbilityMessage &);
@@ -3957,6 +4997,7 @@ void GameModeExplore::RegisterHandler_PerformAbilityMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformAbilityOnPlayerMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x00711FA0;
+
 template <> inline Handler_0x00711FA0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const PerformAbilityOnPlayerMessage &);
@@ -3988,6 +5029,7 @@ void GameModeExplore::RegisterHandler_PerformAbilityOnPlayerMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformAbilityOnTargetUnderCursorMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x00712030;
+
 template <> inline Handler_0x00712030::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const PerformAbilityOnTargetUnderCursorMessage &);
@@ -4020,6 +5062,7 @@ void GameModeExplore::RegisterHandler_PerformAbilityOnTargetUnderCursorMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformAbilityOnSelectedTargetMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x007120C0;
+
 template <> inline Handler_0x007120C0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const PerformAbilityOnSelectedTargetMessage &);
@@ -4052,6 +5095,7 @@ void GameModeExplore::RegisterHandler_PerformAbilityOnSelectedTargetMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, CancelAbilityTargetingMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x00712150;
+
 template <> inline Handler_0x00712150::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const CancelAbilityTargetingMessage &);
@@ -4264,6 +5308,137 @@ void GameModeExplore::UpdateSelectedTargetMarker()
     }
 }
 
+extern ECBase::ECString g_partyPickerName;
+
+extern ECBase::ECString g_emptyString;
+
+// GameModeExplore and ClientScriptCommand both pass the controller's orders object in ECX.
+// Orders.h declares the callees without that unused receiver.
+typedef void(__thiscall *TalkOrder)(void *, unsigned int, unsigned int, const ECBase::ECString *);
+
+typedef void(__thiscall *AttackOrder)(void *, unsigned int, unsigned int);
+
+typedef void(__thiscall *UseObjectOrder)(void *, unsigned int, unsigned int, unsigned short);
+
+static __forceinline unsigned int ObjectIdOf(CCObject *object)
+{
+    return object->CGameObject_data.Get();
+}
+
+// FUNCTION: 0x00712830
+bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int extra)
+{
+    CCParty *party = g_clientExoApp->GetParty();
+    if (!party)
+        return false;
+    GameModeController *controller = g_clientExoApp->gameModeController;
+    void *orders = controller->field_0xAC;
+    ECBase::ECDynArray<CCCreature *> selected(0);
+    switch (action)
+    {
+    case 3: {
+        CCObject *target = static_cast<CCObject *>(objectPtr);
+        party->GetSelectionFiltered(0x80, &selected);
+        if (!selected.RawFirst() || selected.InlineSize() == 0)
+            return false;
+        int id = ObjectIdOf(target);
+        reinterpret_cast<TalkOrder>(&Orders::Talk)(orders, ObjectIdOf(selected[0]), id, &g_emptyString);
+        if (EclipseGame::Get())
+        {
+            ECBase::ECString picker(g_partyPickerName);
+            if (g_clientExoApp->GetModule())
+                picker = g_clientExoApp->GetModule()->GetPartyPicker();
+            GdaStore *store = g_rules->gdaStore;
+            C2DASource *table = store->FindTableByName(&picker);
+            CCParty *pool = g_clientExoApp->GetParty();
+            CCCreature *creature = g_clientExoApp->GetCreatureById(id);
+            if (table && pool && creature && pool->IsInPartyPool(id))
+            {
+                ECBase::ECString name(creature->tagText);
+                int count = table->vf14();
+                for (int i = 0; i < count; ++i)
+                {
+                    ECBase::ECString value;
+                    if (table->GetStringByRowIndex(i, 0x88578372, &value) && name == value)
+                    {
+                        ECBase::ECString companion = value.CheckedSubstring(8, -1);
+                        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'FCON', &companion, 0);
+                        break;
+                    }
+                }
+            }
+        }
+        CameraControllerExplore *camera = g_clientExoApp->gameModeController->cameraController;
+        if (camera)
+        {
+            CCCreature *actor = selected[0];
+            camera->vf28(ObjectIdOf(actor), reinterpret_cast<int>(&target->position));
+            return true;
+        }
+        break;
+    }
+    case 4: {
+        CCObject *target = static_cast<CCObject *>(objectPtr);
+        party->GetSelectionFiltered(0x80, &selected);
+        for (unsigned int i = 0; i < selected.InlineSize(); ++i)
+        {
+            int id = ObjectIdOf(target);
+            reinterpret_cast<AttackOrder>(&Orders::Attack)(orders, ObjectIdOf(*selected.GetOrDefault(i)), id);
+            CCCreature *creature = g_clientExoApp->GetCreatureById(ObjectIdOf(*selected.GetOrDefault(i)));
+            if (creature)
+            {
+                CCCombatData *combat = creature->combatData;
+                if (combat)
+                    combat->attackTargetId = ObjectIdOf(target);
+            }
+        }
+        return true;
+    }
+    case 8: {
+        CCCreature *corpse = static_cast<CCObject *>(objectPtr)->GetCreature();
+        if (corpse && corpse->IsDead() && corpse->bodyBagId != -1)
+        {
+            CCPlaceable *bodyBag = g_clientExoApp->GetPlaceableById(corpse->bodyBagId);
+            if (bodyBag)
+                objectPtr = bodyBag;
+        }
+        party->GetSelectionFiltered(0x80, &selected);
+        CCObject *useTarget = static_cast<CCObject *>(objectPtr);
+        if (selected.RawFirst() && selected.InlineSize() != 0 && useTarget->GetAction(extra))
+        {
+            int id = ObjectIdOf(useTarget);
+            int creature = ObjectIdOf(selected[0]);
+            reinterpret_cast<UseObjectOrder>(&Orders::UseObject)(orders, creature, id, useTarget->GetAction(extra));
+            CameraControllerExplore *camera = g_clientExoApp->gameModeController->cameraController;
+            if (camera)
+            {
+                CCCreature *actor = selected[0];
+                camera->vf28(ObjectIdOf(actor), reinterpret_cast<int>(&useTarget->position));
+                return true;
+            }
+        }
+        return true;
+    }
+    case 5:
+        if (g_clientExoApp->GetParty())
+        {
+            int id = ObjectIdOf(static_cast<CCObject *>(objectPtr));
+            g_clientExoApp->GetParty()->Select(id, false);
+        }
+        return true;
+    case 6:
+        if (g_clientExoApp->GetParty())
+        {
+            int id = ObjectIdOf(static_cast<CCObject *>(objectPtr));
+            g_clientExoApp->GetParty()->Deselect(id);
+        }
+        break;
+    default:
+        return false;
+    }
+    return true;
+}
+
 // FUNCTION: 0x00712DE0
 bool GameModeExplore::HandleMessage_SelectHostileUnderCursorMessage(void *message)
 {
@@ -4297,6 +5472,7 @@ bool GameModeExplore::HandleMessage_SelectHostileUnderCursorMessage(void *messag
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, SelectHostileUnderCursorMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x00712F00;
+
 template <> inline Handler_0x00712F00::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const SelectHostileUnderCursorMessage &);
@@ -4456,6 +5632,7 @@ bool GameModeExplore::HandleMessage_PerformSecondaryActionOnTargetMessage(void *
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformPrimaryActionOnTargetUnderCursorMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x00713490;
+
 template <> inline Handler_0x00713490::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const PerformPrimaryActionOnTargetUnderCursorMessage &);
@@ -4488,6 +5665,7 @@ void GameModeExplore::RegisterHandler_PerformPrimaryActionOnTargetUnderCursorMes
 typedef Messages::Private::MemberFunctionMessageHandler<
     GameModeExplore, PerformSecondaryActionOnTargetUnderCursorMessage, &GameModeExplore::HandleMessage>
     Handler_0x00713520;
+
 template <> inline Handler_0x00713520::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const PerformSecondaryActionOnTargetUnderCursorMessage &);
@@ -4520,6 +5698,7 @@ void GameModeExplore::RegisterHandler_PerformSecondaryActionOnTargetUnderCursorM
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformDefaultActionOnTargetMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x007135B0;
+
 template <> inline Handler_0x007135B0::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const PerformDefaultActionOnTargetMessage &);
@@ -4552,6 +5731,7 @@ void GameModeExplore::RegisterHandler_PerformDefaultActionOnTargetMessage()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeExplore, PerformSecondaryActionOnTargetMessage,
                                                         &GameModeExplore::HandleMessage>
     Handler_0x00713640;
+
 template <> inline Handler_0x00713640::MemberFunctionMessageHandler()
 {
     typedef bool (GameModeExplore::*Callback)(const PerformSecondaryActionOnTargetMessage &);
@@ -4709,153 +5889,42 @@ GameModeExplore::GameModeExplore(int a, void *b)
     RegisterMessageText<SetQuickslotMessage>(L"SetQuickslotMessage");
 }
 
-extern ECBase::ECString g_partyPickerName;
-extern ECBase::ECString g_emptyString;
-
-// GameModeExplore and ClientScriptCommand both pass the controller's orders object in ECX.
-// Orders.h declares the callees without that unused receiver.
-typedef void(__thiscall *TalkOrder)(void *, unsigned int, unsigned int, const ECBase::ECString *);
-typedef void(__thiscall *AttackOrder)(void *, unsigned int, unsigned int);
-typedef void(__thiscall *UseObjectOrder)(void *, unsigned int, unsigned int, unsigned short);
-
-static __forceinline unsigned int ObjectIdOf(CCObject *object)
-{
-    return object->CGameObject_data.Get();
-}
-
-// FUNCTION: 0x00712830
-bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int extra)
-{
-    CCParty *party = g_clientExoApp->GetParty();
-    if (!party)
-        return false;
-    GameModeController *controller = g_clientExoApp->gameModeController;
-    void *orders = controller->field_0xAC;
-    ECBase::ECDynArray<CCCreature *> selected(0);
-    switch (action)
-    {
-    case 3: {
-        CCObject *target = static_cast<CCObject *>(objectPtr);
-        party->GetSelectionFiltered(0x80, &selected);
-        if (!selected.RawFirst() || selected.InlineSize() == 0)
-            return false;
-        int id = ObjectIdOf(target);
-        reinterpret_cast<TalkOrder>(&Orders::Talk)(orders, ObjectIdOf(selected[0]), id, &g_emptyString);
-        if (EclipseGame::Get())
-        {
-            ECBase::ECString picker(g_partyPickerName);
-            if (g_clientExoApp->GetModule())
-                picker = g_clientExoApp->GetModule()->GetPartyPicker();
-            GdaStore *store = g_rules->gdaStore;
-            C2DASource *table = store->FindTableByName(&picker);
-            CCParty *pool = g_clientExoApp->GetParty();
-            CCCreature *creature = g_clientExoApp->GetCreatureById(id);
-            if (table && pool && creature && pool->IsInPartyPool(id))
-            {
-                ECBase::ECString name(creature->tagText);
-                int count = table->vf14();
-                for (int i = 0; i < count; ++i)
-                {
-                    ECBase::ECString value;
-                    if (table->GetStringByRowIndex(i, 0x88578372, &value) && name == value)
-                    {
-                        ECBase::ECString companion = value.CheckedSubstring(8, -1);
-                        EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry('GAME', 'FCON', &companion, 0);
-                        break;
-                    }
-                }
-            }
-        }
-        CameraControllerExplore *camera = g_clientExoApp->gameModeController->cameraController;
-        if (camera)
-        {
-            CCCreature *actor = selected[0];
-            camera->vf28(ObjectIdOf(actor), reinterpret_cast<int>(&target->position));
-            return true;
-        }
-        break;
-    }
-    case 4: {
-        CCObject *target = static_cast<CCObject *>(objectPtr);
-        party->GetSelectionFiltered(0x80, &selected);
-        for (unsigned int i = 0; i < selected.InlineSize(); ++i)
-        {
-            int id = ObjectIdOf(target);
-            reinterpret_cast<AttackOrder>(&Orders::Attack)(orders, ObjectIdOf(*selected.GetOrDefault(i)), id);
-            CCCreature *creature = g_clientExoApp->GetCreatureById(ObjectIdOf(*selected.GetOrDefault(i)));
-            if (creature)
-            {
-                CCCombatData *combat = creature->combatData;
-                if (combat)
-                    combat->attackTargetId = ObjectIdOf(target);
-            }
-        }
-        return true;
-    }
-    case 8: {
-        CCCreature *corpse = static_cast<CCObject *>(objectPtr)->GetCreature();
-        if (corpse && corpse->IsDead() && corpse->bodyBagId != -1)
-        {
-            CCPlaceable *bodyBag = g_clientExoApp->GetPlaceableById(corpse->bodyBagId);
-            if (bodyBag)
-                objectPtr = bodyBag;
-        }
-        party->GetSelectionFiltered(0x80, &selected);
-        CCObject *useTarget = static_cast<CCObject *>(objectPtr);
-        if (selected.RawFirst() && selected.InlineSize() != 0 && useTarget->GetAction(extra))
-        {
-            int id = ObjectIdOf(useTarget);
-            int creature = ObjectIdOf(selected[0]);
-            reinterpret_cast<UseObjectOrder>(&Orders::UseObject)(orders, creature, id, useTarget->GetAction(extra));
-            CameraControllerExplore *camera = g_clientExoApp->gameModeController->cameraController;
-            if (camera)
-            {
-                CCCreature *actor = selected[0];
-                camera->vf28(ObjectIdOf(actor), reinterpret_cast<int>(&useTarget->position));
-                return true;
-            }
-        }
-        return true;
-    }
-    case 5:
-        if (g_clientExoApp->GetParty())
-        {
-            int id = ObjectIdOf(static_cast<CCObject *>(objectPtr));
-            g_clientExoApp->GetParty()->Select(id, false);
-        }
-        return true;
-    case 6:
-        if (g_clientExoApp->GetParty())
-        {
-            int id = ObjectIdOf(static_cast<CCObject *>(objectPtr));
-            g_clientExoApp->GetParty()->Deselect(id);
-        }
-        break;
-    default:
-        return false;
-    }
-    return true;
-}
-
 CursorTarget GameModeExplore::g_abilityTargeting;
+
 SmartData::Attribute<int> GameModeExplore::s_guiTargetedPlayer(0);
+
 SmartData::Attribute<float> GameModeExplore::s_targetRadius(40.0f);
+
 ECBase::ECDynArray<unsigned int> GameModeExplore::s_dragSelection(0);
+
 SmartData::Attribute<int> GameModeExplore::s_crossHairPosX(-90);
+
 SmartData::Attribute<int> GameModeExplore::s_crossHairPosY(-90);
+
 SmartData::Attribute<int> GameModeExplore::s_pendingTargetId(-1);
+
 SmartData::Attribute<float> GameModeExplore::s_cameraPositionX(0.0f);
+
 SmartData::Attribute<float> GameModeExplore::s_cameraPositionY(0.0f);
+
 SmartData::Attribute<float> GameModeExplore::s_cameraOrientationY(0.0f);
+
 SmartData::Attribute<float> GameModeExplore::s_cameraPivotPositionX(0.0f);
+
 SmartData::Attribute<float> GameModeExplore::s_cameraPivotPositionY(0.0f);
 
 int GameModeExplore::g_aimRing = -1;
+
 float GameModeExplore::s_postCutsceneInputFilterTimer;
+
 bool GameModeExplore::g_aimRemake;
+
 bool GameModeExplore::s_dragSelecting;
+
 bool GameModeExplore::s_dragBoxMoved;
+
 bool GameModeExplore::s_movePressed;
+
 bool GameModeExplore::s_steeringReset;
 
 int GameModeExplore::vf7C(int)

@@ -58,10 +58,3 @@ void *HideFullScreenGUIMessage::GetName()
     static ECBase::ECString s_name(L"HideFullScreenGUIMessage");
     return &s_name;
 }
-
-// From src/Messaging/0x007777A0_HideFullScreenGUIMessage_Create.cpp
-// FUNCTION: 0x007777A0
-void *HideFullScreenGUIMessage::Create()
-{
-    return new HideFullScreenGUIMessage();
-}

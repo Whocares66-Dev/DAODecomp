@@ -25,13 +25,6 @@ void UnequipItemMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00778A70_UnequipItemMessage_Create.cpp
-// FUNCTION: 0x00778A70
-void *UnequipItemMessage::Create()
-{
-    return new UnequipItemMessage();
-}
-
 // From src/Messaging/0x0077CC70_UnequipItemMessage_Clone.cpp
 // FUNCTION: 0x0077CC70
 void *UnequipItemMessage::Clone()

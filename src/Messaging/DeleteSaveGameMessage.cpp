@@ -42,13 +42,6 @@ void DeleteSaveGameMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00777D20_DeleteSaveGameMessage_Create.cpp
-// FUNCTION: 0x00777D20
-void *DeleteSaveGameMessage::Create()
-{
-    return new DeleteSaveGameMessage();
-}
-
 // From src/Messaging/0x0077C100_DeleteSaveGameMessage_Clone.cpp
 // FUNCTION: 0x0077C100
 void *DeleteSaveGameMessage::Clone()

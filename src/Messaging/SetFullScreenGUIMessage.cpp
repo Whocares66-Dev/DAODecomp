@@ -77,10 +77,3 @@ void *SetFullScreenGUIMessage::GetName()
 SetFullScreenGUIMessage::SetFullScreenGUIMessage()
 {
 }
-
-// From src/Messaging/0x00777660_SetFullScreenGUIMessage_Create.cpp
-// FUNCTION: 0x00777660
-void *SetFullScreenGUIMessage::Create()
-{
-    return new SetFullScreenGUIMessage();
-}

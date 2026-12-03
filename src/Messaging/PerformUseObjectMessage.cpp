@@ -42,13 +42,6 @@ void PerformUseObjectMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00778590_PerformUseObjectMessage_Create.cpp
-// FUNCTION: 0x00778590
-void *PerformUseObjectMessage::Create()
-{
-    return new PerformUseObjectMessage();
-}
-
 // From src/Messaging/0x0077CFF0_PerformUseObjectMessage_Clone.cpp
 // FUNCTION: 0x0077CFF0
 void *PerformUseObjectMessage::Clone()

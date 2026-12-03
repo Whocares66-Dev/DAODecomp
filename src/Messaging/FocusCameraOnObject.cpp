@@ -56,10 +56,3 @@ void *FocusCameraOnObject::GetName()
     static ECBase::ECString s_name(L"FocusCameraOnObject");
     return &s_name;
 }
-
-// From src/Messaging/0x00776D80_FocusCameraOnObject_Create.cpp
-// FUNCTION: 0x00776D80
-void *FocusCameraOnObject::Create()
-{
-    return new FocusCameraOnObject();
-}

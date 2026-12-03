@@ -56,10 +56,3 @@ void *ResumeGameMessage::GetName()
     static ECBase::ECString s_name(L"ResumeGameMessage");
     return &s_name;
 }
-
-// From src/Messaging/0x00777C50_ResumeGameMessage_Create.cpp
-// FUNCTION: 0x00777C50
-void *ResumeGameMessage::Create()
-{
-    return new ResumeGameMessage();
-}

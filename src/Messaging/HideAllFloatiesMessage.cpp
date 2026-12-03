@@ -4,23 +4,6 @@
 Messages::ClassInfo HideAllFloatiesMessage::s_classInfo = {-1, 0};
 unsigned int HideAllFloatiesMessage::GetType::s_guard;
 
-// From src/Messaging/0x0070AD50_HideAllFloatiesMessage_GetType.cpp
-// FUNCTION: 0x0070AD50
-void *HideAllFloatiesMessage::GetType()
-{
-    if ((HideAllFloatiesMessage::GetType::s_guard & 1) == 0)
-    {
-        HideAllFloatiesMessage::GetType::s_guard = HideAllFloatiesMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
-}
-
 // From src/Messaging/0x00775230_HideAllFloatiesMessage_InitType.cpp
 // FUNCTION: 0x00775230
 void HideAllFloatiesMessage::InitType()
@@ -40,13 +23,6 @@ void HideAllFloatiesMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-}
-
-// From src/Messaging/0x00778DC0_HideAllFloatiesMessage_Create.cpp
-// FUNCTION: 0x00778DC0
-Messages::Message *HideAllFloatiesMessage::Create()
-{
-    return new HideAllFloatiesMessage();
 }
 
 // From src/Messaging/0x0077EEA0_HideAllFloatiesMessage_Clone.cpp

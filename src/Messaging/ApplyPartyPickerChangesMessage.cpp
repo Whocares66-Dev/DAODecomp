@@ -42,13 +42,6 @@ void ApplyPartyPickerChangesMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007768B0_ApplyPartyPickerChangesMessage_Create.cpp
-// FUNCTION: 0x007768B0
-void *ApplyPartyPickerChangesMessage::Create()
-{
-    return new ApplyPartyPickerChangesMessage();
-}
-
 // From src/Messaging/0x0077DC40_ApplyPartyPickerChangesMessage_Clone.cpp
 // FUNCTION: 0x0077DC40
 void *ApplyPartyPickerChangesMessage::Clone()

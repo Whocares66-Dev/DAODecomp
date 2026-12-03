@@ -42,13 +42,6 @@ void SelectPreviousHostileTargetMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00777400_SelectPreviousHostileTargetMessage_Create.cpp
-// FUNCTION: 0x00777400
-Messages::GameMessage *SelectPreviousHostileTargetMessage::Create()
-{
-    return new SelectPreviousHostileTargetMessage();
-}
-
 // From src/Messaging/0x0077B5A0_SelectPreviousHostileTargetMessage_Clone.cpp
 // FUNCTION: 0x0077B5A0
 void *SelectPreviousHostileTargetMessage::Clone()

@@ -44,13 +44,6 @@ void DisplayContextMenuMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007784D0_DisplayContextMenuMessage_Create.cpp
-// FUNCTION: 0x007784D0
-DisplayContextMenuMessage *DisplayContextMenuMessage::Create()
-{
-    return new DisplayContextMenuMessage();
-}
-
 // From src/Messaging/0x0077CE30_DisplayContextMenuMessage_Clone.cpp
 // FUNCTION: 0x0077CE30
 void *DisplayContextMenuMessage::Clone()

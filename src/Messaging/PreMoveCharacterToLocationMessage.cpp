@@ -42,13 +42,6 @@ void PreMoveCharacterToLocationMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776C00_PreMoveCharacterToLocationMessage_Create.cpp
-// FUNCTION: 0x00776C00
-Messages::Message *PreMoveCharacterToLocationMessage::Create()
-{
-    return new PreMoveCharacterToLocationMessage();
-}
-
 // From src/Messaging/0x00779D10_PreMoveCharacterToLocationMessage_Clone.cpp
 // FUNCTION: 0x00779D10
 void *PreMoveCharacterToLocationMessage::Clone()

@@ -4,30 +4,6 @@
 Messages::ClassInfo CameraZoomOutMessage::s_classInfo = {-1, 0};
 unsigned int CameraZoomOutMessage::GetType::s_guard;
 
-// From src/Messaging/0x0070AC30_CameraZoomOutMessage_GetType.cpp
-// FUNCTION: 0x0070AC30
-void *CameraZoomOutMessage::GetType()
-{
-    if ((CameraZoomOutMessage::GetType::s_guard & 1) == 0)
-    {
-        CameraZoomOutMessage::GetType::s_guard = CameraZoomOutMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
-}
-
-// From src/Messaging/0x00778210_CameraZoomOutMessage_Create.cpp
-// FUNCTION: 0x00778210
-void *CameraZoomOutMessage::Create()
-{
-    return new CameraZoomOutMessage();
-}
-
 // From src/Messaging/0x0077E6C0_CameraZoomOutMessage_Clone.cpp
 // FUNCTION: 0x0077E6C0
 void *CameraZoomOutMessage::Clone()

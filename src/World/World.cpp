@@ -202,29 +202,6 @@ void World::RaycastObjectIds(void *ids, const float *from, const float *to, unsi
     }
 }
 
-// FUNCTION: 0x0070B1A0
-int __cdecl World::CompareHitsByCameraDistance(const void *a, const void *b)
-{
-    Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    Graphics::ICamera *camera = static_cast<Graphics::ICamera *>(reinterpret_cast<Stub *>(scene)->GetDword_0xC0());
-    if (camera != 0)
-    {
-        Math::Vector4f position(0.0f, 0.0f, 0.0f);
-        camera->GetPosition(&position.x);
-        float d1 = DistanceSquared(*static_cast<const Math::Vector4f *>(a), position);
-        float d2 = DistanceSquared(*static_cast<const Math::Vector4f *>(b), position);
-        if (d1 < d2)
-        {
-            return -1;
-        }
-        if (d2 < d1)
-        {
-            return 1;
-        }
-    }
-    return 0;
-}
-
 // FUNCTION: 0x007C4E20
 float __cdecl World::DistanceToCamera(CCObject *object, ...)
 {

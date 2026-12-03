@@ -42,14 +42,6 @@ void SelectResponseMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007761D0_SelectResponseMessage_Create.cpp
-// FUNCTION: 0x007761D0
-void *SelectResponseMessage::Create()
-{
-    SelectResponseMessage *p = new SelectResponseMessage();
-    return p;
-}
-
 // From src/Messaging/0x0077B050_SelectResponseMessage_Clone.cpp
 // FUNCTION: 0x0077B050
 void *SelectResponseMessage::Clone()

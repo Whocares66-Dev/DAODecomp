@@ -49,13 +49,6 @@ void IsValidTargetMessage::Read(void *stream)
     static_cast<Messages::DataStream *>(stream)->ReadBool(&isValidTarget);
 }
 
-// From src/Messaging/0x007775E0_IsValidTargetMessage_Create.cpp
-// FUNCTION: 0x007775E0
-void *IsValidTargetMessage::Create()
-{
-    return new IsValidTargetMessage();
-}
-
 // From src/Messaging/0x0077B3E0_IsValidTargetMessage_Clone.cpp
 // FUNCTION: 0x0077B3E0
 void *IsValidTargetMessage::Clone()

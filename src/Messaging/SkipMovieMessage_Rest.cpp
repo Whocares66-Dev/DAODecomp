@@ -21,13 +21,6 @@ void *SkipMovieMessage::GetType()
     return &s_classInfo;
 }
 
-// From src/Messaging/0x00778E80_SkipMovieMessage_Create.cpp
-// FUNCTION: 0x00778E80
-Messages::Message *SkipMovieMessage::Create()
-{
-    return new SkipMovieMessage();
-}
-
 // From src/Messaging/0x0077F060_SkipMovieMessage_Clone.cpp
 // FUNCTION: 0x0077F060
 void *SkipMovieMessage::Clone()

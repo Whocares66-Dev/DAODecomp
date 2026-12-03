@@ -51,13 +51,6 @@ void GiftItemMessage::Read(void *stream)
     input->ReadUInt32(&field8);
 }
 
-// From src/Messaging/0x00776070_GiftItemMessage_Create.cpp
-// FUNCTION: 0x00776070
-void *GiftItemMessage::Create()
-{
-    return new GiftItemMessage();
-}
-
 // From src/Messaging/0x0077B300_GiftItemMessage_Clone.cpp
 // FUNCTION: 0x0077B300
 void *GiftItemMessage::Clone()

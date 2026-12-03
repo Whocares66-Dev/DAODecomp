@@ -42,13 +42,6 @@ void AcquireAllItemsMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007788F0_AcquireAllItemsMessage_Create.cpp
-// FUNCTION: 0x007788F0
-void *AcquireAllItemsMessage::Create()
-{
-    return new AcquireAllItemsMessage();
-}
-
 // From src/Messaging/0x0077C9D0_AcquireAllItemsMessage_Clone.cpp
 // FUNCTION: 0x0077C9D0
 void *AcquireAllItemsMessage::Clone()

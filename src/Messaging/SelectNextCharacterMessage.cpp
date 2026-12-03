@@ -42,13 +42,6 @@ void SelectNextCharacterMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007762D0_SelectNextCharacterMessage_Create.cpp
-// FUNCTION: 0x007762D0
-void *SelectNextCharacterMessage::Create()
-{
-    return new SelectNextCharacterMessage();
-}
-
 // From src/Messaging/0x0077D2A0_SelectNextCharacterMessage_Clone.cpp
 // FUNCTION: 0x0077D2A0
 void *SelectNextCharacterMessage::Clone()

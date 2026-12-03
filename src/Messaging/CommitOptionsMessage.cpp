@@ -56,10 +56,3 @@ void *CommitOptionsMessage::GetName()
     static ECBase::ECString s_name(L"CommitOptionsMessage");
     return &s_name;
 }
-
-// From src/Messaging/0x007792D0_CommitOptionsMessage_Create.cpp
-// FUNCTION: 0x007792D0
-void *CommitOptionsMessage::Create()
-{
-    return new CommitOptionsMessage();
-}

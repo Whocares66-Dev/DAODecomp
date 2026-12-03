@@ -42,13 +42,6 @@ void PopGUIScreenMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00777940_PopGUIScreenMessage_Create.cpp
-// FUNCTION: 0x00777940
-Messages::Message *PopGUIScreenMessage::Create()
-{
-    return new PopGUIScreenMessage();
-}
-
 // From src/Messaging/0x0077BCA0_PopGUIScreenMessage_Clone.cpp
 // FUNCTION: 0x0077BCA0
 void *PopGUIScreenMessage::Clone()

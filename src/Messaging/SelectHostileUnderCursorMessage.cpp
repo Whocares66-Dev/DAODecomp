@@ -42,13 +42,6 @@ void SelectHostileUnderCursorMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776550_SelectHostileUnderCursorMessage_Create.cpp
-// FUNCTION: 0x00776550
-void *SelectHostileUnderCursorMessage::Create()
-{
-    return new SelectHostileUnderCursorMessage();
-}
-
 // From src/Messaging/0x0077D700_SelectHostileUnderCursorMessage_Clone.cpp
 // FUNCTION: 0x0077D700
 void *SelectHostileUnderCursorMessage::Clone()

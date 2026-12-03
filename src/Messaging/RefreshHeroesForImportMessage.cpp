@@ -21,13 +21,6 @@ void *RefreshHeroesForImportMessage::GetType()
     return &s_classInfo;
 }
 
-// From src/Messaging/0x00777E60_RefreshHeroesForImportMessage_Create.cpp
-// FUNCTION: 0x00777E60
-void *RefreshHeroesForImportMessage::Create()
-{
-    return new RefreshHeroesForImportMessage();
-}
-
 // From src/Messaging/0x0077C3A0_RefreshHeroesForImportMessage_Clone.cpp
 // FUNCTION: 0x0077C3A0
 void *RefreshHeroesForImportMessage::Clone()

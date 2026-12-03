@@ -56,10 +56,3 @@ void *WorldMapClosedMessage::GetName()
     static ECBase::ECString s_name(L"WorldMapClosedMessage");
     return &s_name;
 }
-
-// From src/Messaging/0x00776910_WorldMapClosedMessage_Create.cpp
-// FUNCTION: 0x00776910
-void *WorldMapClosedMessage::Create()
-{
-    return new WorldMapClosedMessage();
-}

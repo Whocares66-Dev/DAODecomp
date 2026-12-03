@@ -11,7 +11,8 @@ void *GUICursorMiddleButtonDblClickMessage::GetType()
 {
     if ((GUICursorMiddleButtonDblClickMessage::GetType::s_guard & 1) == 0)
     {
-        GUICursorMiddleButtonDblClickMessage::GetType::s_guard = GUICursorMiddleButtonDblClickMessage::GetType::s_guard | 1;
+        GUICursorMiddleButtonDblClickMessage::GetType::s_guard =
+            GUICursorMiddleButtonDblClickMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
@@ -42,13 +43,6 @@ void GUICursorMiddleButtonDblClickMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-}
-
-// From src/Messaging/0x00777040_GUICursorMiddleButtonDblClickMessage_Create.cpp
-// FUNCTION: 0x00777040
-Messages::Message *GUICursorMiddleButtonDblClickMessage::Create()
-{
-    return new GUICursorMiddleButtonDblClickMessage();
 }
 
 // From src/Messaging/0x0077A790_GUICursorMiddleButtonDblClickMessage_Clone.cpp

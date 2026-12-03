@@ -42,13 +42,6 @@ void SetGameModeMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776750_SetGameModeMessage_Create.cpp
-// FUNCTION: 0x00776750
-void *SetGameModeMessage::Create()
-{
-    return new SetGameModeMessage();
-}
-
 // From src/Messaging/0x00779A70_SetGameModeMessage_Clone.cpp
 // FUNCTION: 0x00779A70
 void *SetGameModeMessage::Clone()

@@ -42,13 +42,6 @@ void MoveCharacterToLocationMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776C60_MoveCharacterToLocationMessage_Create.cpp
-// FUNCTION: 0x00776C60
-void *MoveCharacterToLocationMessage::Create()
-{
-    return new MoveCharacterToLocationMessage();
-}
-
 // From src/Messaging/0x00779DF0_MoveCharacterToLocationMessage_Clone.cpp
 // FUNCTION: 0x00779DF0
 void *MoveCharacterToLocationMessage::Clone()

@@ -114,10 +114,3 @@ void *TakeScreenshotMessage::GetName()
     static ECBase::ECString s_name(L"TakeScreenshotMessage");
     return &s_name;
 }
-
-// From src/Messaging/0x00779470_TakeScreenshotMessage_Create.cpp
-// FUNCTION: 0x00779470
-void *TakeScreenshotMessage::Create()
-{
-    return new TakeScreenshotMessage();
-}

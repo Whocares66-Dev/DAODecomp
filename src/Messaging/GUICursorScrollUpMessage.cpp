@@ -46,13 +46,6 @@ void GUICursorScrollUpMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00777220_GUICursorScrollUpMessage_Create.cpp
-// FUNCTION: 0x00777220
-Messages::Message *GUICursorScrollUpMessage::Create()
-{
-    return new GUICursorScrollUpMessage();
-}
-
 // From src/Messaging/0x0077ABF0_GUICursorScrollUpMessage_Clone.cpp
 // FUNCTION: 0x0077ABF0
 void *GUICursorScrollUpMessage::Clone()

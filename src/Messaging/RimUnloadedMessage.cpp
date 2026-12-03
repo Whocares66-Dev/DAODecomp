@@ -74,13 +74,6 @@ RimUnloadedMessage::RimUnloadedMessage(const RimUnloadedMessage &other) : Messag
 {
 }
 
-// From src/Messaging/0x00778F50_RimUnloadedMessage_Create.cpp
-// FUNCTION: 0x00778F50
-void *RimUnloadedMessage::Create()
-{
-    return new RimUnloadedMessage();
-}
-
 // From src/Messaging/0x0077E500_RimUnloadedMessage_Clone.cpp
 // FUNCTION: 0x0077E500
 void *RimUnloadedMessage::Clone()

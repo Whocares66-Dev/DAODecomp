@@ -56,10 +56,3 @@ void *SwitchWeaponSetMessage::GetName()
     static ECBase::ECString s_name(L"SwitchWeaponSetMessage");
     return &s_name;
 }
-
-// From src/Messaging/0x00778AF0_SwitchWeaponSetMessage_Create.cpp
-// FUNCTION: 0x00778AF0
-void *SwitchWeaponSetMessage::Create()
-{
-    return new SwitchWeaponSetMessage();
-}

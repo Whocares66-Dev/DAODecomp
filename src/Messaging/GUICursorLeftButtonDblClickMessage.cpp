@@ -42,13 +42,6 @@ void GUICursorLeftButtonDblClickMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776F20_GUICursorLeftButtonDblClickMessage_Create.cpp
-// FUNCTION: 0x00776F20
-Messages::Message *GUICursorLeftButtonDblClickMessage::Create()
-{
-    return new GUICursorLeftButtonDblClickMessage();
-}
-
 // From src/Messaging/0x0077A4F0_GUICursorLeftButtonDblClickMessage_Clone.cpp
 // FUNCTION: 0x0077A4F0
 void *GUICursorLeftButtonDblClickMessage::Clone()

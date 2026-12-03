@@ -42,13 +42,6 @@ void SelectPreviousUsableObjectMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007774C0_SelectPreviousUsableObjectMessage_Create.cpp
-// FUNCTION: 0x007774C0
-void *SelectPreviousUsableObjectMessage::Create()
-{
-    return new SelectPreviousUsableObjectMessage();
-}
-
 // From src/Messaging/0x0077B760_SelectPreviousUsableObjectMessage_Clone.cpp
 // FUNCTION: 0x0077B760
 void *SelectPreviousUsableObjectMessage::Clone()

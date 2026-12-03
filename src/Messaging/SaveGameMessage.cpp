@@ -94,10 +94,3 @@ void *SaveGameMessage::GetName()
     static ECBase::ECString s_name(L"SaveGameMessage");
     return &s_name;
 }
-
-// From src/Messaging/0x00777B60_SaveGameMessage_Create.cpp
-// FUNCTION: 0x00777B60
-void *SaveGameMessage::Create()
-{
-    return new SaveGameMessage();
-}

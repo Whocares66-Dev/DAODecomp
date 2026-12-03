@@ -42,13 +42,6 @@ void GUICursorMiddleButtonUpMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776FE0_GUICursorMiddleButtonUpMessage_Create.cpp
-// FUNCTION: 0x00776FE0
-void *GUICursorMiddleButtonUpMessage::Create()
-{
-    return new GUICursorMiddleButtonUpMessage();
-}
-
 // From src/Messaging/0x0077A6B0_GUICursorMiddleButtonUpMessage_Clone.cpp
 // FUNCTION: 0x0077A6B0
 void *GUICursorMiddleButtonUpMessage::Clone()

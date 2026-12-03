@@ -83,13 +83,6 @@ PushGUIScreenMessage::PushGUIScreenMessage()
 {
 }
 
-// From src/Messaging/0x007778D0_PushGUIScreenMessage_Create.cpp
-// FUNCTION: 0x007778D0
-void *PushGUIScreenMessage::Create()
-{
-    return new PushGUIScreenMessage();
-}
-
 // Read: the exe has one body for every message that reads a single string; the linker folds this with
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
 void PushGUIScreenMessage::Read(void *stream)

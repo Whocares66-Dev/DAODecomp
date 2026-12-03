@@ -56,10 +56,3 @@ void *WorldMapSwapMapsMessage::GetName()
     static ECBase::ECString s_name(L"WorldMapSwapMapsMessage");
     return &s_name;
 }
-
-// From src/Messaging/0x00776990_WorldMapSwapMapsMessage_Create.cpp
-// FUNCTION: 0x00776990
-Messages::Message *WorldMapSwapMapsMessage::Create()
-{
-    return new WorldMapSwapMapsMessage();
-}

@@ -10,7 +10,8 @@ void *SelectPreviousCreatureTargetMessage::GetType()
 {
     if ((SelectPreviousCreatureTargetMessage::GetType::s_guard & 1) == 0)
     {
-        SelectPreviousCreatureTargetMessage::GetType::s_guard = SelectPreviousCreatureTargetMessage::GetType::s_guard | 1;
+        SelectPreviousCreatureTargetMessage::GetType::s_guard =
+            SelectPreviousCreatureTargetMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
@@ -41,13 +42,6 @@ void SelectPreviousCreatureTargetMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-}
-
-// From src/Messaging/0x00777580_SelectPreviousCreatureTargetMessage_Create.cpp
-// FUNCTION: 0x00777580
-Messages::Message *SelectPreviousCreatureTargetMessage::Create()
-{
-    return new SelectPreviousCreatureTargetMessage();
 }
 
 // From src/Messaging/0x0077B920_SelectPreviousCreatureTargetMessage_Clone.cpp

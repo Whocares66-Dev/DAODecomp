@@ -4,13 +4,6 @@
 Messages::ClassInfo ShowCreditsMessage::s_classInfo = {-1, 0};
 unsigned int ShowCreditsMessage::GetType::s_guard;
 
-// From src/Messaging/0x007787F0_ShowCreditsMessage_Create.cpp
-// FUNCTION: 0x007787F0
-void *ShowCreditsMessage::Create(void)
-{
-    return new ShowCreditsMessage();
-}
-
 // From src/Messaging/0x0077E340_ShowCreditsMessage_Clone.cpp
 // FUNCTION: 0x0077E340
 void *ShowCreditsMessage::Clone()

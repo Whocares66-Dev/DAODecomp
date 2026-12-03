@@ -42,13 +42,6 @@ void AcceptChantersQuestMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007767D0_AcceptChantersQuestMessage_Create.cpp
-// FUNCTION: 0x007767D0
-void *AcceptChantersQuestMessage::Create()
-{
-    return new AcceptChantersQuestMessage();
-}
-
 // From src/Messaging/0x0077DA80_AcceptChantersQuestMessage_Clone.cpp
 // FUNCTION: 0x0077DA80
 void *AcceptChantersQuestMessage::Clone()

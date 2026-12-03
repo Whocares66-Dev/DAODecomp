@@ -42,13 +42,6 @@ void GUICursorLeftButtonDownMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776E60_GUICursorLeftButtonDownMessage_Create.cpp
-// FUNCTION: 0x00776E60
-void *GUICursorLeftButtonDownMessage::Create()
-{
-    return new GUICursorLeftButtonDownMessage();
-}
-
 // From src/Messaging/0x0077A330_GUICursorLeftButtonDownMessage_Clone.cpp
 // FUNCTION: 0x0077A330
 void *GUICursorLeftButtonDownMessage::Clone()

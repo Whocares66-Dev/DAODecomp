@@ -42,13 +42,6 @@ void CenterOnObjectMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007766D0_CenterOnObjectMessage_Create.cpp
-// FUNCTION: 0x007766D0
-void *CenterOnObjectMessage::Create()
-{
-    return new CenterOnObjectMessage();
-}
-
 // From src/Messaging/0x0077D9A0_CenterOnObjectMessage_Clone.cpp
 // FUNCTION: 0x0077D9A0
 void *CenterOnObjectMessage::Clone()

@@ -42,13 +42,6 @@ void CenterOnMainPartyMemberMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776610_CenterOnMainPartyMemberMessage_Create.cpp
-// FUNCTION: 0x00776610
-Messages::Message *CenterOnMainPartyMemberMessage::Create()
-{
-    return new CenterOnMainPartyMemberMessage();
-}
-
 // From src/Messaging/0x0077D8C0_CenterOnMainPartyMemberMessage_Clone.cpp
 // FUNCTION: 0x0077D8C0
 void *CenterOnMainPartyMemberMessage::Clone()

@@ -79,13 +79,6 @@ HideGUIScreenMessage::HideGUIScreenMessage()
 {
 }
 
-// From src/Messaging/0x00777860_HideGUIScreenMessage_Create.cpp
-// FUNCTION: 0x00777860
-void *HideGUIScreenMessage::Create()
-{
-    return new HideGUIScreenMessage();
-}
-
 // Read: the exe has one body for every message that reads a single string; the linker folds this with
 // GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
 void HideGUIScreenMessage::Read(void *stream)

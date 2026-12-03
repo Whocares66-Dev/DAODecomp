@@ -42,13 +42,6 @@ void ConsumeTutorialMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007779A0_ConsumeTutorialMessage_Create.cpp
-// FUNCTION: 0x007779A0
-void *ConsumeTutorialMessage::Create()
-{
-    return new ConsumeTutorialMessage();
-}
-
 // From src/Messaging/0x0077BD80_ConsumeTutorialMessage_Clone.cpp
 // FUNCTION: 0x0077BD80
 void *ConsumeTutorialMessage::Clone()

@@ -42,13 +42,6 @@ void ToggleHoldPartyMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776470_ToggleHoldPartyMessage_Create.cpp
-// FUNCTION: 0x00776470
-void *ToggleHoldPartyMessage::Create()
-{
-    return new ToggleHoldPartyMessage();
-}
-
 // From src/Messaging/0x0077D540_ToggleHoldPartyMessage_Clone.cpp
 // FUNCTION: 0x0077D540
 void *ToggleHoldPartyMessage::Clone()

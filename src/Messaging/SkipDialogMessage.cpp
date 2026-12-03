@@ -45,13 +45,6 @@ void SkipDialogMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776170_SkipDialogMessage_Create.cpp
-// FUNCTION: 0x00776170
-Messages::Message *SkipDialogMessage::Create()
-{
-    return new SkipDialogMessage();
-}
-
 // From src/Messaging/0x0077AF70_SkipDialogMessage_Clone.cpp
 // FUNCTION: 0x0077AF70
 void *SkipDialogMessage::Clone()

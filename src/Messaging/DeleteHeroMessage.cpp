@@ -49,13 +49,6 @@ void DeleteHeroMessage::Read(void *stream)
     static_cast<Messages::DataStream *>(stream)->ReadInt32(&field_0x4);
 }
 
-// From src/Messaging/0x00777F40_DeleteHeroMessage_Create.cpp
-// FUNCTION: 0x00777F40
-void *DeleteHeroMessage::Create(void)
-{
-    return new DeleteHeroMessage();
-}
-
 // From src/Messaging/0x0077C560_DeleteHeroMessage_Clone.cpp
 // FUNCTION: 0x0077C560
 void *DeleteHeroMessage::Clone()

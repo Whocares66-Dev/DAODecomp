@@ -25,14 +25,6 @@ void DropItemMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00778970_DropItemMessage_Create.cpp
-// FUNCTION: 0x00778970
-void *DropItemMessage::Create()
-{
-    DropItemMessage *p = new DropItemMessage();
-    return p;
-}
-
 // From src/Messaging/0x0077CAB0_DropItemMessage_Clone.cpp
 // FUNCTION: 0x0077CAB0
 void *DropItemMessage::Clone()

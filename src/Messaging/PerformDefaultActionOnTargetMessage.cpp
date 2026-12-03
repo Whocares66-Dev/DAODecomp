@@ -10,7 +10,8 @@ void *PerformDefaultActionOnTargetMessage::GetType()
 {
     if ((PerformDefaultActionOnTargetMessage::GetType::s_guard & 1) == 0)
     {
-        PerformDefaultActionOnTargetMessage::GetType::s_guard = PerformDefaultActionOnTargetMessage::GetType::s_guard | 1;
+        PerformDefaultActionOnTargetMessage::GetType::s_guard =
+            PerformDefaultActionOnTargetMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
@@ -41,13 +42,6 @@ void PerformDefaultActionOnTargetMessage::InitType()
         Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
         Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
-}
-
-// From src/Messaging/0x00776B40_PerformDefaultActionOnTargetMessage_Create.cpp
-// FUNCTION: 0x00776B40
-void *PerformDefaultActionOnTargetMessage::Create()
-{
-    return new PerformDefaultActionOnTargetMessage();
 }
 
 // From src/Messaging/0x00779B50_PerformDefaultActionOnTargetMessage_Clone.cpp

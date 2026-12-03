@@ -42,13 +42,6 @@ void DisableKeyRemappingMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00779710_DisableKeyRemappingMessage_Create.cpp
-// FUNCTION: 0x00779710
-Messages::Message *DisableKeyRemappingMessage::Create()
-{
-    return new DisableKeyRemappingMessage();
-}
-
 // From src/Messaging/0x0077FDA0_DisableKeyRemappingMessage_Clone.cpp
 // FUNCTION: 0x0077FDA0
 void *DisableKeyRemappingMessage::Clone()

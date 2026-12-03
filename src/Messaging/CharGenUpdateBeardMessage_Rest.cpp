@@ -52,10 +52,3 @@ void CharGenUpdateBeardMessage::InitType()
         }
     }
 }
-
-// From src/Messaging/0x007780C0_CharGenUpdateBeardMessage_Create.cpp
-// FUNCTION: 0x007780C0
-void *CharGenUpdateBeardMessage::Create()
-{
-    return new CharGenUpdateBeardMessage();
-}

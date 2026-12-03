@@ -42,13 +42,6 @@ void GUICursorRightButtonUpMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00777100_GUICursorRightButtonUpMessage_Create.cpp
-// FUNCTION: 0x00777100
-void *GUICursorRightButtonUpMessage::Create()
-{
-    return new GUICursorRightButtonUpMessage();
-}
-
 // From src/Messaging/0x0077A950_GUICursorRightButtonUpMessage_Clone.cpp
 // FUNCTION: 0x0077A950
 void *GUICursorRightButtonUpMessage::Clone()

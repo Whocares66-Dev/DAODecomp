@@ -42,13 +42,6 @@ void OpenConsoleMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00779A10_OpenConsoleMessage_Create.cpp
-// FUNCTION: 0x00779A10
-void *OpenConsoleMessage::Create()
-{
-    return new OpenConsoleMessage();
-}
-
 // From src/Messaging/0x00780040_OpenConsoleMessage_Clone.cpp
 // FUNCTION: 0x00780040
 void *OpenConsoleMessage::Clone()

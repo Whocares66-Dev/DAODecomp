@@ -42,13 +42,6 @@ void SwitchWeaponSetNowMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00778B70_SwitchWeaponSetNowMessage_Create.cpp
-// FUNCTION: 0x00778B70
-void *__cdecl SwitchWeaponSetNowMessage::Create()
-{
-    return new SwitchWeaponSetNowMessage();
-}
-
 // From src/Messaging/0x0077CD50_SwitchWeaponSetNowMessage_Clone.cpp
 // FUNCTION: 0x0077CD50
 void *SwitchWeaponSetNowMessage::Clone()

@@ -42,13 +42,6 @@ void DisplayLastFullScreenGUIMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00777740_DisplayLastFullScreenGUIMessage_Create.cpp
-// FUNCTION: 0x00777740
-void *DisplayLastFullScreenGUIMessage::Create()
-{
-    return new DisplayLastFullScreenGUIMessage();
-}
-
 // From src/Messaging/0x0077BAE0_DisplayLastFullScreenGUIMessage_Clone.cpp
 // FUNCTION: 0x0077BAE0
 void *DisplayLastFullScreenGUIMessage::Clone()

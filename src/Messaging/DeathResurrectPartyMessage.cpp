@@ -42,13 +42,6 @@ void DeathResurrectPartyMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00779140_DeathResurrectPartyMessage_Create.cpp
-// FUNCTION: 0x00779140
-void *DeathResurrectPartyMessage::Create()
-{
-    return new DeathResurrectPartyMessage();
-}
-
 // From src/Messaging/0x0077F4C0_DeathResurrectPartyMessage_Clone.cpp
 // FUNCTION: 0x0077F4C0
 void *DeathResurrectPartyMessage::Clone()

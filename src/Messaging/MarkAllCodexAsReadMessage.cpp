@@ -42,13 +42,6 @@ void MarkAllCodexAsReadMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776AE0_MarkAllCodexAsReadMessage_Create.cpp
-// FUNCTION: 0x00776AE0
-void *MarkAllCodexAsReadMessage::Create()
-{
-    return new MarkAllCodexAsReadMessage();
-}
-
 // From src/Messaging/0x0077DEE0_MarkAllCodexAsReadMessage_Clone.cpp
 // FUNCTION: 0x0077DEE0
 void *MarkAllCodexAsReadMessage::Clone()

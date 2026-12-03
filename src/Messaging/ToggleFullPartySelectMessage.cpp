@@ -42,13 +42,6 @@ void ToggleFullPartySelectMessage::InitType()
     }
 }
 
-// From src/Messaging/0x00776410_ToggleFullPartySelectMessage_Create.cpp
-// FUNCTION: 0x00776410
-Messages::Message *ToggleFullPartySelectMessage::Create()
-{
-    return new ToggleFullPartySelectMessage();
-}
-
 // From src/Messaging/0x0077D460_ToggleFullPartySelectMessage_Clone.cpp
 // FUNCTION: 0x0077D460
 void *ToggleFullPartySelectMessage::Clone()

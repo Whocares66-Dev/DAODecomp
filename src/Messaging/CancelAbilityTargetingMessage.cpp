@@ -42,13 +42,6 @@ void CancelAbilityTargetingMessage::InitType()
     }
 }
 
-// From src/Messaging/0x007782D0_CancelAbilityTargetingMessage_Create.cpp
-// FUNCTION: 0x007782D0
-Messages::Message *CancelAbilityTargetingMessage::Create()
-{
-    return new CancelAbilityTargetingMessage();
-}
-
 // From src/Messaging/0x0077E880_CancelAbilityTargetingMessage_Clone.cpp
 // FUNCTION: 0x0077E880
 void *CancelAbilityTargetingMessage::Clone()
