@@ -1,3 +1,4 @@
+#include "SmartData/TokenPath.h"
 #include "SmartData/Attribute.h"
 
 template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get() const throw()
@@ -4293,3 +4294,6 @@ Messages::Observable *AttributeTable::GetObservable()
 {
     return this;
 }
+
+// FUNCTION: 0x005C5FA0 std::vector<SmartData::TokenPath>::size
+template std::vector<SmartData::TokenPath>::size_type std::vector<SmartData::TokenPath>::size() const;

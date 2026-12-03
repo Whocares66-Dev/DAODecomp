@@ -1,3 +1,4 @@
+#include "TintBlock.h"
 #include "Gff4/BlockRef.h"
 #include "Gff4/Block.h"
 #include "Gff4/Field.h"
@@ -1047,3 +1048,6 @@ Gff4::Handle Gff4::BlockRef::GetReferenceField(unsigned int fieldId)
     }
     return Gff4::Handle(0);
 }
+
+// FUNCTION: 0x0069FB10 std::vector<TintBlock>::size
+template std::vector<TintBlock>::size_type std::vector<TintBlock>::size() const;

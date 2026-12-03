@@ -1,3 +1,4 @@
+#include "AddInXmlEntry.h"
 #include "Gff4/Field.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/TypeWord.h"
@@ -85,3 +86,6 @@ int AddInList::WriteToSave()
     }
     return 1;
 }
+
+// FUNCTION: 0x005EDB60 std::vector<AddInXmlEntry>::size
+template std::vector<AddInXmlEntry>::size_type std::vector<AddInXmlEntry>::size() const;

@@ -1,3 +1,4 @@
+#include "FacialAnimation/FacialAnimationPlayer.h"
 #include "FacialAnimation/IFaceAnimatable.h" // verified class header (tools/adopt.py)
 #include "FacialAnimation/FacialAnimationPlayer.h"
 #include "FacialAnimation/FacialAnimationBlueprint.h"
@@ -841,3 +842,7 @@ FacialAnimationPlayer *FacialAnimationPlayer::Create(FacialAnimationBlueprint *b
 } // namespace FacialAnimation
 
 FacialAnimation::FacialAnimationPlayer::PoseEntry FacialAnimation::FacialAnimationPlayer::BoneArray::s_default;
+
+// FUNCTION: 0x0084E810 std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::size
+template std::vector<FacialAnimation::FacialAnimationPlayer::PoseEntry>::size_type std::vector<
+    FacialAnimation::FacialAnimationPlayer::PoseEntry>::size() const;

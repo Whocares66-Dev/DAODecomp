@@ -1,3 +1,4 @@
+#include "LockerUploadRequest.h"
 #include "LockerDownloadRequest.h"
 #include "Fesl/TxnPacket.h"
 #include "LockerManager.h"
@@ -99,3 +100,6 @@ bool LockerManager::AcquireLockerUrl()
     }
     return false;
 }
+
+// FUNCTION: 0x00491A90 std::vector<LockerUploadRequest>::size
+template std::vector<LockerUploadRequest>::size_type std::vector<LockerUploadRequest>::size() const;

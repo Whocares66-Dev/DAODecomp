@@ -1,3 +1,4 @@
+#include <utility>
 #include "GraphicsStructures/StreamData.h"
 #include <vector>
 #include "ECBase/ECString.h"
@@ -286,3 +287,7 @@ void __stdcall GraphicsStructures::ReadFloatsFromStream(std::wistream *stream, i
         } while (--n != 0);
     }
 }
+
+// FUNCTION: 0x005B4DF0 std::vector<std::pair<std::basic_string<wchar_t>,std::basic_string<wchar_t>>>::size
+template std::vector<std::pair<std::wstring, std::wstring> >::size_type std::vector<
+    std::pair<std::wstring, std::wstring> >::size() const;

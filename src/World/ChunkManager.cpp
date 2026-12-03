@@ -1,6 +1,7 @@
 // The original translation unit of the object 0x005C8210..0x005CA610 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "Math/CollisionOutputParameter.h"
 #include "EC/ChunkManager.h"
 #include "EC/CExteriorChunk.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
@@ -1226,3 +1227,7 @@ int EC::ChunkManager::GetRoomIdOfCell(int key)
 {
     return roomIdOfCell.FindValue(key);
 }
+
+// FUNCTION: 0x005CFCF0 std::vector<Math::CollisionOutputParameter>::size
+template std::vector<Math::CollisionOutputParameter>::size_type std::vector<Math::CollisionOutputParameter>::size()
+    const;

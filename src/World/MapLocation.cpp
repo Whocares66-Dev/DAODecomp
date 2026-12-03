@@ -1,3 +1,4 @@
+#include "FilteredGroupedItemView.h"
 #include "MapLocation.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
@@ -213,3 +214,7 @@ void MapLocation::AddConnection(int a, int b, int c)
 {
     connections.push_back(MapLocationConnection(a, b, c));
 }
+
+// FUNCTION: 0x007F8370 std::vector<FilteredGroupedItemView::Entry>::size
+template std::vector<FilteredGroupedItemView::Entry>::size_type std::vector<FilteredGroupedItemView::Entry>::size()
+    const;

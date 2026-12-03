@@ -1,3 +1,4 @@
+#include "Offer.h"
 #include "OfferManager.h"
 #include "IGUISystem.h"
 #include "ECBase/ECString.h"
@@ -1441,3 +1442,6 @@ done:
 // FUNCTION: 0x0049D290 std::vector<OfferTag>::push_back
 
 // FUNCTION: 0x004A28B0 std::vector<AddInItem>::push_back
+
+// FUNCTION: 0x00497B70 std::vector<Offer>::size
+template std::vector<Offer>::size_type std::vector<Offer>::size() const;

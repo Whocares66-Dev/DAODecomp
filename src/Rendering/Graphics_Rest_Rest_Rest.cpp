@@ -1,5 +1,6 @@
 // The legacy effects header carries private dependency stand-ins that conflict
 // with the consolidated Graphics class and the standard library.
+#include "Graphics/MaterialStateEntry.h"
 #include <intrin.h>
 #define _interlockedbittestandset sdk_interlockedbittestandset
 #define _interlockedbittestandreset sdk_interlockedbittestandreset
@@ -1247,3 +1248,6 @@ template <> __declspec(noinline) void *ECBase::ECDynArray<GraphicsStructures::Ob
         return &std::vector<GraphicsStructures::ObjectNode *>::operator[](n);
     return &s_default;
 }
+
+// FUNCTION: 0x004FA060 std::vector<Graphics::MaterialStateEntry>::size
+template std::vector<Graphics::MaterialStateEntry>::size_type std::vector<Graphics::MaterialStateEntry>::size() const;
