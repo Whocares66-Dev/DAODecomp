@@ -14,7 +14,7 @@ class MaterialStateOverride
     void *builtForTechnique;
     MaterialObjectInstance *instance;
     unsigned char dirty;
-    unsigned char pad1, pad2, pad3;
+    unsigned char hasOpacityOverride, pad2, pad3;
     MaterialPassStateArray passBindings;
     float *opacityValue;
     static MaterialPassStateArray::PassBinding s_defaultEntry;

@@ -137,8 +137,8 @@ typedef char StdOffset0_enabled[offsetof(StdLayoutClass0, enabled) == 0x10 ? 1 :
 // FUNCTION: 0x0046F0E0
 Renderer::ISubmissionOperation::ISubmissionOperation(void *arg)
 {
-    unk4 = 0;
-    unk8 = arg;
+    ownerStage = 0;
+    stagePhase = arg;
 }
 
 // From
@@ -545,13 +545,13 @@ template void std::_Sort(Renderer::SQObject **, Renderer::SQObject **, int, Rend
 // FUNCTION: 0x00472060
 void Renderer::SODistanceSort::SortFarthestFirst(CameraDistanceGreater &pred)
 {
-    Graphics::IRenderableNode **last = (Graphics::IRenderableNode **)unk8;
-    if ((Graphics::IRenderableNode **)unk4 > last)
+    Graphics::IRenderableNode **last = (Graphics::IRenderableNode **)stagePhase;
+    if ((Graphics::IRenderableNode **)ownerStage > last)
     {
         _invalid_parameter_noinfo();
     }
-    Graphics::IRenderableNode **first = (Graphics::IRenderableNode **)unk4;
-    if (first > (Graphics::IRenderableNode **)unk8)
+    Graphics::IRenderableNode **first = (Graphics::IRenderableNode **)ownerStage;
+    if (first > (Graphics::IRenderableNode **)stagePhase)
     {
         _invalid_parameter_noinfo();
     }

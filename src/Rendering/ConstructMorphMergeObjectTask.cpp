@@ -604,7 +604,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateObject(void *objectPa
     }
     ObjectParams *o = static_cast<ObjectParams *>(objectParams);
     return this->CreateObjectDirect(objectParams, &o->name2, GetMaxInt(), ECMemory::GetCurrentPoolId(), o->unk38,
-                                    o->unk3C, o->groupsMask, &o->word, &o->pool, &o->meshes);
+                                    o->detailParam, o->groupsMask, &o->word, &o->pool, &o->meshes);
 }
 
 // FUNCTION: 0x005784A0
@@ -616,7 +616,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateObjectFromArgs(void *
     params.name = *static_cast<const ECBase::ECString *>(name);
     params.name2 = *static_cast<const ECBase::ECString *>(name2);
     params.unk38 = a;
-    params.unk3C = b;
+    params.detailParam = b;
     params.groupsMask = c;
     params.word = *static_cast<const ECBase::ECString *>(name3);
     params.pool = *static_cast<const ECBase::ECString *>(v);

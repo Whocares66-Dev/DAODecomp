@@ -44,7 +44,7 @@ void XMLToGff4Converter::WriteMeshChunk(XML_Document_Node *xmlNode, Gff4::FlatRe
     for (StreamData **it = v0a8.Begin(); it != v0a8.End(); ++it)
     {
         StreamDataXMLBuilder *stream = new StreamDataXMLBuilder;
-        stream->unk60 = 1;
+        stream->keepFormat = 1;
         if ((*it)->kind == 1)
         {
             stream->SetIsIndexData();

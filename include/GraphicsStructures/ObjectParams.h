@@ -55,7 +55,7 @@ class ObjectParams
     ECBase::ECString name;                         // +0x00
     ECBase::ECString name2;                        // +0x1C
     int unk38;                                     // +0x38: -1 in the constructor
-    int unk3C;                                     // +0x3C: -1 in the constructor
+    int detailParam;                               // +0x3C: -1 in the constructor
     int groupsMask;                                // +0x40: 0 in the constructor
     ECBase::ECString word;                         // +0x44
     ECBase::ECString pool;                         // +0x60
@@ -64,7 +64,7 @@ class ObjectParams
 typedef char ObjectParams_size[sizeof(ObjectParams) == 0x8C ? 1 : -1];
 typedef char ObjectParams_off_name2[offsetof(ObjectParams, name2) == 0x1C ? 1 : -1];
 typedef char ObjectParams_off_unk38[offsetof(ObjectParams, unk38) == 0x38 ? 1 : -1];
-typedef char ObjectParams_off_unk3C[offsetof(ObjectParams, unk3C) == 0x3C ? 1 : -1];
+typedef char ObjectParams_off_detailParam[offsetof(ObjectParams, detailParam) == 0x3C ? 1 : -1];
 typedef char ObjectParams_off_groupsMask[offsetof(ObjectParams, groupsMask) == 0x40 ? 1 : -1];
 typedef char ObjectParams_off_word[offsetof(ObjectParams, word) == 0x44 ? 1 : -1];
 typedef char ObjectParams_off_pool[offsetof(ObjectParams, pool) == 0x60 ? 1 : -1];

@@ -22,7 +22,7 @@ class ExclusionDirective
   public:
     virtual void f00(int);
     virtual bool f04(void *);
-    virtual bool unk8();
+    virtual bool IsMergeable();
     virtual void f0C(ExclusionDirective *);
     virtual int GetId();
 };

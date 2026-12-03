@@ -67,7 +67,7 @@ namespace GraphicsStructures
 {
 __forceinline const XMLBuilder &InitializeXMLBuilder(XMLBuilder *builder)
 {
-    builder->unk4 = 4;
+    builder->builderKind = 4;
     return *builder;
 }
 } // namespace GraphicsStructures
@@ -547,7 +547,7 @@ int GraphicsStructures::StreamDataXMLBuilder::ParseUsage(const wchar_t *name)
 // FUNCTION: 0x00586EA0
 void GraphicsStructures::StreamDataXMLBuilder::ChooseCompactFormat()
 {
-    if (unk60 == 0)
+    if (keepFormat == 0)
     {
         if (HasSemantic() == 1)
         {
@@ -801,7 +801,7 @@ GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder()
     isInstanced = 0;
     isEmpty = 0;
     vertexCount = 0;
-    unk60 = 0;
+    keepFormat = 0;
 }
 
 // From
@@ -962,7 +962,7 @@ GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(void *attributeMa
     isInstanced = 0;
     isEmpty = 0;
     vertexCount = 0;
-    unk60 = 0;
+    keepFormat = 0;
     ECBase::ECString frequency;
     if (StreamStringEqualWide(attrs[L"Semantic"], L"Indices"))
         isIndexData = 1;

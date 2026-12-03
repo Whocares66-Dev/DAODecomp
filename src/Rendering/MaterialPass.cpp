@@ -50,6 +50,7 @@ template <class T> template <class Pred> inline void ECBase::ECDynArray<T>::Sort
 
 namespace Renderer
 {
+class RenderContext;
 FrameBufferEffect *__cdecl FindFrameBufferEffect(ECBase::ECString *name);
 
 void *__cdecl GetPreallocatedResource(int index);
@@ -58,9 +59,11 @@ void *__cdecl GetPreallocatedResource(int index);
 
 namespace Graphics
 {
-bool __cdecl ProvideShaderParameter(MaterialParam *param, void *context, void *block);
+class MaterialParameterBlock;
+bool __cdecl ProvideShaderParameter(MaterialParam *param, Renderer::RenderContext *renderContext,
+                                    MaterialParameterBlock *block);
 
-}
+} // namespace Graphics
 
 extern unsigned int g_materialApplyGeneration;
 
@@ -566,7 +569,8 @@ void Graphics::MaterialPass::ApplyParameters(void *context, void *block)
         do
         {
             MaterialParam *param = *cur;
-            if (ProvideShaderParameter(param, context, block))
+            if (ProvideShaderParameter(param, static_cast<Renderer::RenderContext *>(context),
+                                       static_cast<MaterialParameterBlock *>(block)))
             {
                 param->Apply(vs, ps, block, driver);
             }
@@ -578,7 +582,8 @@ void Graphics::MaterialPass::ApplyParameters(void *context, void *block)
     MaterialParam **e = end;
     for (MaterialParam **p = begin; p < e; p = p + 1)
     {
-        ProvideShaderParameter(*p, context, block);
+        ProvideShaderParameter(*p, static_cast<Renderer::RenderContext *>(context),
+                               static_cast<MaterialParameterBlock *>(block));
     }
 }
 

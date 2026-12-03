@@ -347,9 +347,9 @@ void Renderer::FrameBufferFilter::Refresh()
 // FUNCTION: 0x0045F5B0
 void Renderer::FBIDumpRenderTarget::Execute()
 {
-    if (this->unk4 != 0)
+    if (this->enabled != 0)
     {
-        Renderer::DumpDevice *dev = *(Renderer::DumpDevice **)((char *)this->unkC + 0x54);
+        Renderer::DumpDevice *dev = *(Renderer::DumpDevice **)((char *)this->target + 0x54);
         Renderer::DumpQuad q;
         q.a = 0;
         q.b = 0;

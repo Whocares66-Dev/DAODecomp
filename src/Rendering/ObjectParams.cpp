@@ -528,8 +528,8 @@ GraphicsStructures::ConstructMergeObjectTask::~ConstructMergeObjectTask()
 
 // FUNCTION: 0x00576E90
 GraphicsStructures::ObjectParams::ObjectParams(const ObjectParams &source)
-    : name(source.name), name2(source.name2), unk38(source.unk38), unk3C(source.unk3C), groupsMask(source.groupsMask),
-      word(source.word), pool(source.pool), meshes(source.meshes)
+    : name(source.name), name2(source.name2), unk38(source.unk38), detailParam(source.detailParam),
+      groupsMask(source.groupsMask), word(source.word), pool(source.pool), meshes(source.meshes)
 {
 }
 
@@ -539,7 +539,7 @@ GraphicsStructures::ObjectParams &GraphicsStructures::ObjectParams::operator=(co
     name = source.name;
     name2 = source.name2;
     unk38 = source.unk38;
-    unk3C = source.unk3C;
+    detailParam = source.detailParam;
     groupsMask = source.groupsMask;
     word = source.word;
     pool = source.pool;

@@ -91,7 +91,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
             node = static_cast<ObjectNodeCrust *>(ObjectNodeCrust::Create(*cursor, owner, this));
             *cursor += sizeof(ObjectNodeCrust);
             InitNode(owner, auxiliary, node, readerWord);
-            node->unk180 = -1;
+            node->hookId = -1;
         }
 
         for (unsigned int i = 0; i < count; ++i)
@@ -117,7 +117,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeCrustBlueprint::In
 {
     ObjectNodeCrust *node = static_cast<ObjectNodeCrust *>(ObjectNodeCrust::Create(*cursor, owner, this));
     *cursor = static_cast<char *>(*cursor) + sizeof(ObjectNodeCrust);
-    node->unk180 = hookId;
+    node->hookId = hookId;
     InitNode(owner, a2, node, a6);
 
     const unsigned childCount = children.size();

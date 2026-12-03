@@ -15,6 +15,6 @@ class ADNodeShadowCasterAffinity : public IAffinityDirective
     {
         return 7;
     }
-    unsigned unk4;
+    unsigned partitionMask;
 };
 } // namespace Renderer

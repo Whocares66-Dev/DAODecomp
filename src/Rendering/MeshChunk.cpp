@@ -34,7 +34,7 @@ unsigned int GraphicsStructures::MeshChunk::GetIndexDataSize()
 // FUNCTION: 0x0057E410
 GraphicsStructures::MeshChunk::MeshChunk()
     : vertexElements(0), vertexSize(0), storedVertexCount(0), indexCount(0), indexData(0), vertexData(0), baseVertex(0),
-      vertexByteOffset(0), unk48(0), vertexCount(0), startIndex(0), instanceCount(1)
+      vertexByteOffset(0), minVertexIndex(0), vertexCount(0), startIndex(0), instanceCount(1)
 {
     ((Math::AABB *)bounds)->Math::AABB::AABB();
     hasBounds = false;
@@ -229,7 +229,7 @@ bool __stdcall GraphicsStructures::ReadMeshChunk(Gff4::StructReader reader, Mesh
     chunk->indexFormat = ReadUInt(reader, 8004);
     chunk->baseVertex = ReadUInt(reader, 8005);
     chunk->vertexByteOffset = ReadUInt(reader, 8006);
-    chunk->unk48 = ReadUInt(reader, 8007);
+    chunk->minVertexIndex = ReadUInt(reader, 8007);
     chunk->vertexCount = ReadUInt(reader, 8008);
     chunk->startIndex = ReadUInt(reader, 8009);
     Field *field = reader.GetTemplateView().FindFieldById(8025);

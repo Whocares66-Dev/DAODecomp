@@ -17,8 +17,7 @@
 #include "Math/VectorUA4f.h"
 #include "GraphicsStructures/VertexElement.h"
 
-template __declspec(noinline) 
-void std::vector<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::push_back(
+template __declspec(noinline) void std::vector<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::push_back(
     const Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &);
 
 extern Graphics::GraphicsDriver *g_primitiveGraphicsDriver;
@@ -118,7 +117,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildPrimitiveBlueprin
     meshes->push_back(mesh);
     result.Get()->rootNodeBlueprint = node;
     result.Get()->readerWord = reinterpret_cast<unsigned>(g_primitiveGraphicsDriver);
-    result.Get()->unk6C = 1;
+    result.Get()->isReady = 1;
     return result;
 }
 } // namespace GraphicsStructures

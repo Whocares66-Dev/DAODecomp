@@ -24,7 +24,7 @@ class __declspec(align(16)) ObjectNodeCrust : public ObjectNode
     int GetHookID();
     void SetAttachDependency(void *);
     int GetAttachDependency();
-    int unk180;
+    int hookId;
     union {
         void *unk184;
         AttachDependency *attachDependency;

@@ -58,19 +58,19 @@ GraphicsStructures::ConstructCrustObjectTask::ConstructCrustObjectTask() : Graph
 
 // FUNCTION: 0x005724A0
 void GraphicsStructures::ConstructCrustObjectTask::SetParameters(Multithreading::Event *event,
-                                                                const ECBase::ECString &name,
-                                                                const ECBase::ECString &effectName,
-                                                                Graphics::IBaseObject *target, int maxInt, int pool,
-                                                                int a4, int a5, int mask)
+                                                                 const ECBase::ECString &name,
+                                                                 const ECBase::ECString &effectName,
+                                                                 Graphics::IBaseObject *target, int maxInt, int pool,
+                                                                 int a4, int a5, int mask)
 {
     doneEvent = event;
     first = name;
     second = effectName;
     crustTarget = target;
-    unk68 = maxInt;
+    maxLimit = maxInt;
     poolId = pool;
-    unk5C = a4;
-    unk60 = a5;
+    paramA = a4;
+    paramB = a5;
     groupsMask = mask;
 }
 

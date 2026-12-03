@@ -16,10 +16,10 @@ class ModelNodeRecord
   public:
     ModelNodeRecord(const ModelNodeRecord &other); // 0x0058C230, ret 4
 
-    int unk0;              // +0x00
-    int unk4;              // +0x04
+    int nodeKind;          // +0x00
+    int nodeFlags;         // +0x04
     ECBase::ECString name; // +0x08
-    int unk24;             // +0x24
+    int nodeIndex;         // +0x24
     Math::VectorUA4f vec;  // +0x28
 };
 typedef char GraphicsStructures_ModelNodeRecord_off_vec[offsetof(ModelNodeRecord, vec) == 0x28 ? 1 : -1];

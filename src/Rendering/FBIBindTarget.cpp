@@ -41,7 +41,7 @@ Renderer::FBVector4fResource::FBVector4fResource(const ECBase::ECString &name) :
 // FUNCTION: 0x0045E190
 ::Renderer::FBIBindTarget::FBIBindTarget(RenderTarget *target, int slot, int viewportMode) : FrameBufferInstruction(10)
 {
-    if (target == 0 || target->unk28 != 0)
+    if (target == 0 || target->isReady != 0)
     {
         field0C = slot;
         target10 = target;
@@ -51,7 +51,7 @@ Renderer::FBVector4fResource::FBVector4fResource(const ECBase::ECString &name) :
             field18 =
                 (RenderObj *)static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver())->CreateViewport();
             RenderView *s = target->view54;
-            RenderObj *in = s->field10;
+            RenderObj *in = s->viewport;
             unsigned w = s->GetW();
             unsigned h = s->GetH();
             float sy = ::Renderer::FrameBufferEffects::s_viewportScaleY;
@@ -89,7 +89,7 @@ void ::Renderer::FBIBindTarget::Execute()
         SetRenderTarget(first, slotC);
         RenderView *view = target10->view54;
         Graphics::GraphicsDriver *g = D3DDriver::D3DGraphicsDriverManager::Get()->GetCurrentDriver();
-        RenderObj *o = view->field10;
+        RenderObj *o = view->viewport;
         if (flag14 != 0)
         {
             unsigned b = view->Slot1();

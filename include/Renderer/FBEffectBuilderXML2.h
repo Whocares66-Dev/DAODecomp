@@ -36,7 +36,7 @@ class FBEffectBuilderXML2
                                             wchar_t **attrs); // 0x0046A340
 
     void *expat;                              // +0x4
-    int field8;                               // +0x8
+    int parseState;                           // +0x8
     int stateValue;                           // +0xC
     Core::ListQueue<int> items;               // +0x10
     std::vector<FrameBufferEffect *> *outVec; // +0x20
@@ -48,7 +48,8 @@ class FBEffectBuilderXML2
 };
 } // namespace Renderer
 typedef char Renderer__FBEffectBuilderXML2_off_expat[offsetof(Renderer::FBEffectBuilderXML2, expat) == 0x4 ? 1 : -1];
-typedef char Renderer__FBEffectBuilderXML2_off_field8[offsetof(Renderer::FBEffectBuilderXML2, field8) == 0x8 ? 1 : -1];
+typedef char
+    Renderer__FBEffectBuilderXML2_off_parseState[offsetof(Renderer::FBEffectBuilderXML2, parseState) == 0x8 ? 1 : -1];
 typedef char
     Renderer__FBEffectBuilderXML2_off_stateValue[offsetof(Renderer::FBEffectBuilderXML2, stateValue) == 0xC ? 1 : -1];
 typedef char Renderer__FBEffectBuilderXML2_off_items[offsetof(Renderer::FBEffectBuilderXML2, items) == 0x10 ? 1 : -1];

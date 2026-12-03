@@ -92,7 +92,7 @@ void Renderer::FBEffectBuilderXML2::StartResourceElement(wchar_t *element, wchar
         stateValue = s;
         items.push_back(s);
         ++counter;
-        field8 = 3;
+        parseState = 3;
         return;
     }
     int kind;
@@ -127,7 +127,7 @@ void Renderer::FBEffectBuilderXML2::StartResourceElement(wchar_t *element, wchar
             else
             {
                 PushState(10);
-                field8 = 3;
+                parseState = 3;
             }
             return;
         }
@@ -137,7 +137,7 @@ void Renderer::FBEffectBuilderXML2::StartResourceElement(wchar_t *element, wchar
             break;
         }
         PushState(10);
-        field8 = 2;
+        parseState = 2;
         return;
     }
 create:
@@ -145,7 +145,7 @@ create:
     if (!resource)
     {
         PushState(10);
-        field8 = 2;
+        parseState = 2;
         return;
     }
     for (int i = 2; attrs[i]; i += 2)
@@ -167,7 +167,7 @@ void Renderer::FBEffectBuilderXML2::OnCharacterData(wchar_t *text, int length)
             stateValue = 10;
             items.push_back(length);
             counter = counter + 1;
-            field8 = 1;
+            parseState = 1;
             return;
         }
         i = 0;
@@ -189,7 +189,7 @@ void Renderer::FBEffectBuilderXML2::OnCharacterData(wchar_t *text, int length)
                 if (FBParseFilterLine(effect, filter, s_text))
                     return;
                 PushState(10);
-                field8 = 5;
+                parseState = 5;
                 return;
             }
             i = i + 1;
@@ -244,7 +244,7 @@ static __forceinline bool EndChild(FBEffectBuilderXML2 &builder, wchar_t *elemen
     }
 
     builder.PushState(10);
-    builder.field8 = 6;
+    builder.parseState = 6;
     return true;
 }
 } // namespace Renderer
@@ -264,7 +264,7 @@ void Renderer::FBEffectBuilderXML2::OnEndElement(wchar_t *element)
             stateValue = errorState;
             items.push_back(errorState);
             ++counter;
-            field8 = 6;
+            parseState = 6;
             return;
         }
         effect->SetEnabled(false);
@@ -288,7 +288,7 @@ void Renderer::FBEffectBuilderXML2::OnEndElement(wchar_t *element)
                 if (!resource->dirty)
                 {
                     PushState(10);
-                    field8 = 6;
+                    parseState = 6;
                     return;
                 }
                 effect->AddResource(resource);
@@ -320,7 +320,7 @@ void Renderer::FBEffectBuilderXML2::ReadElementAttributes(wchar_t **attrs)
             stateValue = 10;
             items.push_back(errorState);
             ++counter;
-            field8 = 4;
+            parseState = 4;
         }
         if (effect != 0 && attrs[2] != 0)
         {
@@ -360,7 +360,7 @@ void Renderer::FBEffectBuilderXML2::ReadElementAttributes(wchar_t **attrs)
             stateValue = 10;
             items.push_back(errorState);
             ++counter;
-            field8 = 4;
+            parseState = 4;
         }
         return;
     case 7:
@@ -373,7 +373,7 @@ void Renderer::FBEffectBuilderXML2::ReadElementAttributes(wchar_t **attrs)
             stateValue = 10;
             items.push_back(errorState);
             ++counter;
-            field8 = 4;
+            parseState = 4;
         }
         return;
     default:
@@ -428,7 +428,7 @@ void Renderer::FBEffectBuilderXML2::OnStartElement(wchar_t *element, wchar_t **a
             stateValue = errorState;
             items.push_back(errorState);
             ++counter;
-            field8 = 2;
+            parseState = 2;
         }
     }
     else if (_wcsicmp(element, L"Resources") == 0)
@@ -440,7 +440,7 @@ void Renderer::FBEffectBuilderXML2::OnStartElement(wchar_t *element, wchar_t **a
         else
         {
             PushState(10);
-            field8 = 2;
+            parseState = 2;
         }
     }
     else if (_wcsicmp(element, L"implementation") == 0)
@@ -452,7 +452,7 @@ void Renderer::FBEffectBuilderXML2::OnStartElement(wchar_t *element, wchar_t **a
         else
         {
             PushState(10);
-            field8 = 2;
+            parseState = 2;
         }
     }
     else if (_wcsicmp(element, L"stage") == 0)
@@ -465,7 +465,7 @@ void Renderer::FBEffectBuilderXML2::OnStartElement(wchar_t *element, wchar_t **a
         else
         {
             PushState(10);
-            field8 = 2;
+            parseState = 2;
         }
     }
     else if (_wcsicmp(element, L"filter") == 0)
@@ -478,7 +478,7 @@ void Renderer::FBEffectBuilderXML2::OnStartElement(wchar_t *element, wchar_t **a
         else
         {
             PushState(10);
-            field8 = 2;
+            parseState = 2;
         }
     }
     else if (stateValue == 3)
@@ -491,7 +491,7 @@ void Renderer::FBEffectBuilderXML2::OnStartElement(wchar_t *element, wchar_t **a
         else
         {
             PushState(10);
-            field8 = 2;
+            parseState = 2;
         }
     }
 }
@@ -510,7 +510,7 @@ Renderer::FBEffectBuilderXML2::FBEffectBuilderXML2(void *parser, std::vector<Fra
     counter = 0;
     expat = reinterpret_cast<void *>(static_cast<XMLParser2::IXMLParser *>(parser)->GetExpatParser());
     outVec = out;
-    field8 = 0;
+    parseState = 0;
     effect = 0;
     resource = 0;
     stage = 0;

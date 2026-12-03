@@ -625,7 +625,7 @@ float *GraphicsStructures::ObjectNodeCloth::GetWorldMatrix()
 
 // FUNCTION: 0x00564EB0
 GraphicsStructures::ObjectNodeCloth::ObjectNodeCloth(void *owner, void *blueprint)
-    : ObjectNode(static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint)), unk3D0(false),
+    : ObjectNode(static_cast<Object *>(owner), static_cast<ObjectNodeBlueprint *>(blueprint)), blueprintFlag(false),
       physicsCloth(0), restMesh(0), tearable(false), uvRanges(0), vertexDeclaration(0),
       simulationWorldMatrix(reinterpret_cast<const float *>(Math::Matrix4x4f::GetIdentity())), vertexStride(0),
       simulationResultsPending(false), hasUploadedSimulationResults(false), simulateGate(true), simulationEnabled(true),

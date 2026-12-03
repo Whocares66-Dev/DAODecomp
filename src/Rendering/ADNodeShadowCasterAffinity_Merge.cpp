@@ -41,7 +41,7 @@ void Renderer::ADNodeShadowCasterAffinity::Merge(void *other)
 {
     Renderer::IAffinityDirective *o = (Renderer::IAffinityDirective *)other;
     if (o->GetKind() == 7)
-        unk4 |= ((Renderer::ADNodeShadowCasterAffinity *)other)->unk4;
+        partitionMask |= ((Renderer::ADNodeShadowCasterAffinity *)other)->partitionMask;
 }
 
 // From

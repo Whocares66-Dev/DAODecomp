@@ -145,7 +145,7 @@ template <class T, class A> void MaterialInstance::ParameterValueProvider<T, A>:
     access.Set(value);
 }
 
-template <class T, class A> bool MaterialInstance::ParameterValueProvider<T, A>::unk0C()
+template <class T, class A> bool MaterialInstance::ParameterValueProvider<T, A>::IsReference()
 {
     return A::IsReference();
 }
@@ -865,7 +865,7 @@ Graphics::MaterialPassStateArray::MaterialPassStateArray(unsigned int count)
 }
 
 // folded in the exe with Stub::GetDword_0x0 (0x004621C0)
-void * Graphics::MaterialPassStateArray::GetDword_0x0()
+void *Graphics::MaterialPassStateArray::GetDword_0x0()
 {
     return data;
 }
@@ -889,7 +889,7 @@ ECBase::ECString Graphics::MaterialObjectInstance::s_fallbackMaterialObjectName(
 // src/Rendering/0x004F4D20_Graphics_MaterialStateOverride_MaterialStateOverride.cpp
 // FUNCTION: 0x004F4D20
 Graphics::MaterialStateOverride::MaterialStateOverride()
-    : mode(6), states(0), builtForTechnique(0), instance(0), dirty(0), pad1(0), passBindings(0)
+    : mode(6), states(0), builtForTechnique(0), instance(0), dirty(0), hasOpacityOverride(0), passBindings(0)
 {
     opacityValue = 0;
 }

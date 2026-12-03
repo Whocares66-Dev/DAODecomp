@@ -117,8 +117,8 @@ bool GraphicsStructures::DependencyList::Load(const void *name)
     {
         Gff4::ImageView img;
         int size = resource.Size();
-        img.unk0 = (unsigned int)resource.Data();
-        img.unk4 = size;
+        img.data = resource.Data();
+        img.size = size;
         Gff4::StructReader root;
         img.GetRootStructReader(&root);
         Gff4::Field *f = (Gff4::Field *)root.GetTemplateView().FindFieldById(0x61a8);

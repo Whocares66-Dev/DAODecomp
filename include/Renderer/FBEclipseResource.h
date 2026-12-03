@@ -15,7 +15,7 @@ class FBEclipseResource : public FrameBufferResource
     static int IsRegistered(void *key);
     int engineValue;
     float value;
-    int pad34[2];
+    int range[2];
     unsigned char held;
 };
 } // namespace Renderer

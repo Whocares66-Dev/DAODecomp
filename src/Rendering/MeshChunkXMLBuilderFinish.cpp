@@ -362,7 +362,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
     {
         FindIndexRange16(reinterpret_cast<const unsigned short *>(buf5c), indexCount, minIdx, maxIdx);
     }
-    reinterpret_cast<MeshChunk *>(meshChunk)->unk48 = minIdx;
+    reinterpret_cast<MeshChunk *>(meshChunk)->minVertexIndex = minIdx;
     reinterpret_cast<MeshChunk *>(meshChunk)->vertexCount = maxIdx - minIdx + 1;
 
     if (reinterpret_cast<MeshChunk *>(meshChunk)->indexData != 0)

@@ -715,8 +715,8 @@ static __forceinline Graphics::MaterialStateMap &AssignSamplerIndices(Graphics::
     if (&dest != &source)
     {
         dest.values = source.values;
-        dest.unkC = source.unkC;
-        dest.unk10 = source.unk10;
+        dest.defaultKey = source.defaultKey;
+        dest.defaultValue = source.defaultValue;
     }
     return dest;
 }

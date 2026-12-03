@@ -37,7 +37,7 @@ GraphicsStructures::MeshBuilderGFF::~MeshBuilderGFF()
 // FUNCTION: 0x0057F280
 GraphicsStructures::MeshBuilderGFF::MeshBuilderGFF(void *owner)
 {
-    this->unk0C = owner;
+    this->graphicsDriver = owner;
 }
 
 // From src/Rendering/0x0057F2A0_GraphicsStructures_MeshBuilderGFF_Load.cpp
@@ -55,7 +55,7 @@ bool GraphicsStructures::MeshBuilderGFF::Load(const void *resourceName)
         if (imageRange[0] && imageRange[1] > 0x1c && ((int *)imageRange[0])[0] == 0x20464647 &&
             ((int *)imageRange[0])[1] == 0x302e3456)
         {
-            mesh = Multithreading::SynchSafePointer<Mesh>(new Mesh(reinterpret_cast<int>(unk0C)));
+            mesh = Multithreading::SynchSafePointer<Mesh>(new Mesh(reinterpret_cast<int>(graphicsDriver)));
             Gff4::StructReader reader;
             reinterpret_cast<Gff4::ImageView *>(imageRange)->GetRootStructReader(&reader);
             result = ReadMesh(this, (int)reader.dataPtr, reader, &res);
@@ -148,7 +148,7 @@ bool __fastcall ReadMesh(MeshBuilderGFF *builder, int, Gff4::StructReader struct
     if (mesh->indexByteSize > 0)
     {
         builder->mesh.Get()->deviceBuffer1 =
-            static_cast<Graphics::GraphicsDriver *>(builder->unk0C)
+            static_cast<Graphics::GraphicsDriver *>(builder->graphicsDriver)
                 ->CreateIndexStream(indexList.data + indexList.offset + sizeof(unsigned int),
                                     (unsigned int)mesh->indexByteSize, 2, (unsigned int)mesh->indexFormat);
     }
@@ -157,7 +157,7 @@ bool __fastcall ReadMesh(MeshBuilderGFF *builder, int, Gff4::StructReader struct
     if (mesh->vertexByteSize > 0)
     {
         builder->mesh.Get()->deviceBuffer0 =
-            static_cast<Graphics::GraphicsDriver *>(builder->unk0C)
+            static_cast<Graphics::GraphicsDriver *>(builder->graphicsDriver)
                 ->CreateVertexStream(vertexList.data + vertexList.offset + sizeof(unsigned int),
                                      (unsigned int)mesh->vertexByteSize, 2, 1, vertexStreamFlag, false);
     }

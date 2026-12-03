@@ -63,7 +63,7 @@ class FBITarget
         this->filter = filter;
         this->semantic = semantic;
         this->target = target;
-        this->unk4 = 1;
+        this->enabled = 1;
     }
 }
 
@@ -71,7 +71,7 @@ class FBITarget
 // FUNCTION: 0x0045D890
 void ::Renderer::FBIRunSemantic::Execute()
 {
-    if (this->unk4 != 0)
+    if (this->enabled != 0)
     {
         ::Renderer::FrameBufferEffects::DrawFilterQuad(this->filter, this->semantic);
         ::Renderer::FBITarget *t = (::Renderer::FBITarget *)this->target;

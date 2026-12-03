@@ -526,7 +526,7 @@ void D3DDriver::D3DStateCache::Flush(int unused)
 
 // Unbinds all sixteen texture stages.
 // FUNCTION: 0x0086F420
-void D3DDriver::D3DStateCache::FUN_0086F420()
+void D3DDriver::D3DStateCache::UnbindTextures()
 {
     for (unsigned int stage = 0; stage < 16; ++stage)
         SetTexture(stage, 0, false);

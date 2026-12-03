@@ -48,7 +48,7 @@ class ObjectBlueprint : public Multithreading::SynchSafePointerList<ObjectBluepr
     unsigned int readerWord;                                            // +0x48
     ECBase::ECString faceFxActorName;                                   // +0x4C
     void *faceFxActor;                                                  // +0x68
-    int unk6C;                                                          // +0x6C (1 after the constructor)
+    int isReady;                                                        // +0x6C (1 after the constructor)
     int instanceCount;                                                  // +0x70
     unsigned int intArraySize;                                          // +0x74
     bool sortExportValues;                                              // +0x78

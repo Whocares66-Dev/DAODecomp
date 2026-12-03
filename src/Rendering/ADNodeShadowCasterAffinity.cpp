@@ -72,14 +72,14 @@ inline Renderer::ADMultiPassAffinity::ADMultiPassAffinity()
 // FUNCTION: 0x0046E690
 Renderer::ADNodeShadowCasterAffinity::ADNodeShadowCasterAffinity(int partition)
 {
-    unk4 = Renderer::ShadowMaps::GetPartitionMask(partition);
+    partitionMask = Renderer::ShadowMaps::GetPartitionMask(partition);
 }
 
 // From src/Rendering/0x0046E6F0_Renderer_ADNodeShadowCasterAffinity_Matches.cpp
 // FUNCTION: 0x0046E6F0
 bool Renderer::ADNodeShadowCasterAffinity::Matches(void *node)
 {
-    if (unk4 & ((ADNodeShadowCasterNode *)node)->partitionMask)
+    if (partitionMask & ((ADNodeShadowCasterNode *)node)->partitionMask)
         return true;
     return false;
 }
@@ -99,7 +99,7 @@ ADNodeInvisibleShadowCasterAffinity::ADNodeInvisibleShadowCasterAffinity(int par
 // FUNCTION: 0x0046E750
 bool Renderer::ADNodeInvisibleShadowCasterAffinity::Matches(void *node)
 {
-    if (unk4 & ((ADNodeInvisibleShadowCasterNode *)node)->partitionMask)
+    if (partitionMask & ((ADNodeInvisibleShadowCasterNode *)node)->partitionMask)
     {
         if (((ADNodeInvisibleShadowCasterNode *)node)->flags24 & 0x10000)
             return true;

@@ -12,8 +12,8 @@ struct LightSlotLess
 {
     bool operator()(LightSlot *left, LightSlot *right) const
     {
-        return LightList::LightBefore(reinterpret_cast<void *>(left->light.Get()->unk18),
-                                      reinterpret_cast<void *>(right->light.Get()->unk18));
+        return LightList::LightBefore(reinterpret_cast<void *>(left->light.Get()->node),
+                                      reinterpret_cast<void *>(right->light.Get()->node));
     }
 };
 } // namespace Renderer

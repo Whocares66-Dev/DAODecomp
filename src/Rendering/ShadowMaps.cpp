@@ -355,7 +355,7 @@ void ResolveCasterVisibility(void *value)
             {
                 GetFrameStamp(reinterpret_cast<int *>(&g_pIPartitionUmbraCommander->partitionMask));
                 g_pIPartitionUmbraCommander->partition = partition;
-                g_pIPartitionUmbraCommander->partitionMask = partition->unk670;
+                g_pIPartitionUmbraCommander->partitionMask = partition->partitionMask;
                 camera->resolveVisibility(g_pIPartitionUmbraCommander, 1, 0.0f);
             }
         }
@@ -580,8 +580,8 @@ void CreateTargets()
                 resource->clearFlags = 3;
                 stage->AddFilter(s_partitions[i].clearFilter);
             }
-            s_partitions[i].unk670 = GetPartitionMask(i);
-            s_partitions[i].unk674 = i;
+            s_partitions[i].partitionMask = GetPartitionMask(i);
+            s_partitions[i].partitionIndex = i;
         }
         CreateBlurFilters();
     }

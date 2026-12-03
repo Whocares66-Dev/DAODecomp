@@ -64,7 +64,7 @@ void Renderer::FBEclipseResource::SetAttribute(const wchar_t *name, const wchar_
     }
     if (_wcsicmp(name, L"range") == 0)
     {
-        swscanf(value, L"%f %f", &this->pad34[0], &this->pad34[1]);
+        swscanf(value, L"%f %f", &this->range[0], &this->range[1]);
     }
 }
 

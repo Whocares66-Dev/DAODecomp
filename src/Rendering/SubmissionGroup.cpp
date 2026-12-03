@@ -176,7 +176,7 @@ void Renderer::SubmissionGroup::AddExclusion(ExclusionDirective *directive)
     {
         _ReadWriteBarrier();
         ExclusionDirective *d = copy;
-        if (d->unk8())
+        if (d->IsMergeable())
         {
             MergeExclusion(d);
             return;

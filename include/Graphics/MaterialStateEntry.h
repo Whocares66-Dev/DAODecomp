@@ -11,11 +11,11 @@ namespace Graphics
 struct MaterialStateMap
 {
     // +0x10 is zeroed with the map (AddSamplerState 0x004FB8B0 at +0x74)
-    MaterialStateMap() : unk10(0)
+    MaterialStateMap() : defaultValue(0)
     {
     }
     std::map<int, int> values; // key and value types not settled
-    int unkC, unk10;
+    int defaultKey, defaultValue;
 };
 
 class MaterialStateEntry

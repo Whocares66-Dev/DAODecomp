@@ -414,8 +414,8 @@ int GraphicsStructures::ConstructObjectTask::Execute(float timeout)
     Multithreading::SynchSafeDeleteQueue *q = Multithreading::SynchSafeDeleteQueue::Get();
     q->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructuresManager::Get();
-    unk18 = mgr->CreateObjectDirect(&unk20, &unk20.name2, unkAC, unkB0, unk20.unk38, unk20.unk3C, unk20.groupsMask,
-                                    &unk20.word, &unk20.pool, &unk20.meshes);
+    unk18 = mgr->CreateObjectDirect(&unk20, &unk20.name2, unkAC, unkB0, unk20.unk38, unk20.detailParam,
+                                    unk20.groupsMask, &unk20.word, &unk20.pool, &unk20.meshes);
     Multithreading::SynchSafeDeleteQueue *q2 = Multithreading::SynchSafeDeleteQueue::Get();
     q2->drainMutex.Unlock();
     if (unk1C != 0)
@@ -492,8 +492,8 @@ int GraphicsStructures::ConstructCrustObjectTask::Execute(float timeout)
     Multithreading::SynchSafeDeleteQueue *q0 = Multithreading::SynchSafeDeleteQueue::Get();
     q0->drainMutex.Lock(-1);
     GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-    this->unk18 = mgr->CreateCrustObjectDirect(&this->first, &this->second, this->crustTarget, this->unk68,
-                                               this->poolId, this->unk5C, this->unk60, this->groupsMask);
+    this->unk18 = mgr->CreateCrustObjectDirect(&this->first, &this->second, this->crustTarget, this->maxLimit,
+                                               this->poolId, this->paramA, this->paramB, this->groupsMask);
     Multithreading::SynchSafeDeleteQueue *q1 = Multithreading::SynchSafeDeleteQueue::Get();
     q1->drainMutex.Unlock();
     if (this->doneEvent != 0)

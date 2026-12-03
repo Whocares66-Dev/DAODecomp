@@ -950,13 +950,13 @@ namespace Renderer
 // FUNCTION: 0x00463280
 ObjectNodeLightReference::ObjectNodeLightReference(int p)
 {
-    unk18 = p;
+    node = reinterpret_cast<GraphicsStructures::ObjectNodeLight *>(p);
 }
 
 // FUNCTION: 0x004632B0
 ObjectNodeLightReference::~ObjectNodeLightReference()
 {
-    unk18 = 0;
+    node = 0;
 }
 
 } // namespace Renderer

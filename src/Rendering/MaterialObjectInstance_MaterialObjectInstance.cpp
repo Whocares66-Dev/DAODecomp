@@ -216,7 +216,7 @@ void Graphics::MaterialStateOverride::Apply()
                 n = n - 1;
             } while (n != 0);
         }
-        pad1 = 1;
+        hasOpacityOverride = 1;
     }
 }
 
@@ -246,7 +246,7 @@ bool Graphics::MaterialObjectInstance::Render(void *p1, void *p2, void *p3)
         if (stateOverride.dirty != 0)
             stateOverride.Apply();
         sem = semantic;
-        if (stateOverride.pad1 != 0)
+        if (stateOverride.hasOpacityOverride != 0)
         {
             float *opacity = stateOverride.opacityValue;
             if (opacity != 0 && *opacity == 0.0f)
@@ -384,7 +384,7 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
         {
             IParameterValueProvider<Math::VectorUA4f> *provider =
                 static_cast<IParameterValueProvider<Math::VectorUA4f> *>(source->vector4Providers.Value(cursor));
-            if (!provider->unk0C())
+            if (!provider->IsReference())
             {
                 MaterialParameterNames *names = MaterialParameterNames::Get();
                 void *name = names->GetName(source->vector4Providers.Key(cursor));
@@ -404,7 +404,7 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
             IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f> > *provider =
                 static_cast<IParameterValueProvider<ECBase::ECDynArray<Math::VectorUA4f> > *>(
                     source->vector4ArrayProviders.Value(cursor));
-            if (!provider->unk0C())
+            if (!provider->IsReference())
             {
                 MaterialParameterNames *names = MaterialParameterNames::Get();
                 void *name = names->GetName(source->vector4ArrayProviders.Key(cursor));
@@ -422,7 +422,7 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
         {
             IParameterValueProvider<float> *provider =
                 static_cast<IParameterValueProvider<float> *>(source->floatProviders.Value(cursor));
-            if (!provider->unk0C())
+            if (!provider->IsReference())
             {
                 MaterialParameterNames *names = MaterialParameterNames::Get();
                 void *name = names->GetName(source->floatProviders.Key(cursor));
@@ -440,7 +440,7 @@ void MaterialObjectInstance::CopyParametersFrom(MaterialObjectInstance *source)
         {
             IParameterValueProvider<Math::Matrix4x4f> *provider =
                 static_cast<IParameterValueProvider<Math::Matrix4x4f> *>(source->matrixProviders.Value(cursor));
-            if (!provider->unk0C())
+            if (!provider->IsReference())
             {
                 MaterialParameterNames *names = MaterialParameterNames::Get();
                 void *name = names->GetName(source->matrixProviders.Key(cursor));

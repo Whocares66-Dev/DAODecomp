@@ -22,10 +22,10 @@ class ConstructCrustObjectTask : public ConstructTask
     ECBase::ECString first;
     ECBase::ECString second;
     Graphics::IBaseObject *crustTarget;
-    int unk5C;
-    int unk60;
+    int paramA;
+    int paramB;
     int groupsMask;
-    int unk68;
+    int maxLimit;
     int poolId;
     ConstructCrustObjectTask();
     void SetParameters(Multithreading::Event *doneEvent, const ECBase::ECString &name,

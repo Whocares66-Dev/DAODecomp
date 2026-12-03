@@ -76,7 +76,7 @@ void GraphicsStructures::MeshXMLBuilder::WriteVertexAndIndexData(int a1, int a2,
 // FUNCTION: 0x005810F0
 GraphicsStructures::MeshXMLBuilder::MeshXMLBuilder(
     const Multithreading::SynchSafePointer<GraphicsStructures::Mesh> &modelPointer, Gff4::FlatRef flatRef)
-    : XMLBuilder((unk4 = 1, *this)), model(modelPointer), flatRef40(flatRef)
+    : XMLBuilder((builderKind = 1, *this)), model(modelPointer), flatRef40(flatRef)
 {
 }
 

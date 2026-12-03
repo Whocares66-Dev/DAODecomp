@@ -112,7 +112,7 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
 
     char pad_01AC[4];
     Renderer::LightStateOwner lightState;     // +0x1B0
-    bool unk3D0;                              // +0x3D0 (byte store in constructor 0x00564EB0)
+    bool blueprintFlag;                       // +0x3D0 (byte store in constructor 0x00564EB0)
     Physics::PhysicsCloth *physicsCloth;      // +0x3D4 structs.csv
     GraphicsStructures::MeshChunk *restMesh;  // +0x3D8 structs.csv
     bool tearable;                            // +0x3DC
@@ -147,9 +147,8 @@ class ObjectNodeCloth : public GraphicsStructures::ObjectNode, public Graphics::
 } // namespace GraphicsStructures
 typedef char GraphicsStructures__ObjectNodeCloth_off_lightState
     [offsetof(GraphicsStructures::ObjectNodeCloth, lightState) == 0x1B0 ? 1 : -1];
-typedef char
-    GraphicsStructures__ObjectNodeCloth_off_unk3D0[offsetof(GraphicsStructures::ObjectNodeCloth, unk3D0) == 0x3D0 ? 1
-                                                                                                                  : -1];
+typedef char GraphicsStructures__ObjectNodeCloth_off_blueprintFlag
+    [offsetof(GraphicsStructures::ObjectNodeCloth, blueprintFlag) == 0x3D0 ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeCloth_off_physicsCloth
     [offsetof(GraphicsStructures::ObjectNodeCloth, physicsCloth) == 0x3D4 ? 1 : -1];
 typedef char GraphicsStructures__ObjectNodeCloth_off_restMesh

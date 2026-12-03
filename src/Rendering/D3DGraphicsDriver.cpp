@@ -313,7 +313,7 @@ void D3DDriver::D3DGraphicsDriver::BeginScene()
         dev->BeginScene();
         inScene = true;
     }
-    stateCache.FUN_0086F420();
+    stateCache.UnbindTextures();
 }
 
 // FUNCTION: 0x00868760

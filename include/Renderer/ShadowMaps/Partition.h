@@ -63,8 +63,8 @@ class Partition
     Math::AABB sliceWorldBounds;                       // +0x2B0
     Math::AABB casterBounds;                           // +0x3F0
     Math::AABB previousCasterBounds;                   // +0x530
-    int unk670;                                        // +0x670
-    int unk674;                                        // +0x674
+    int partitionMask;                                 // +0x670
+    int partitionIndex;                                // +0x674
     bool previousBoundsValid;                          // +0x678
     char pad679[3];                                    // +0x679
     unsigned int casterCount;                          // +0x67C

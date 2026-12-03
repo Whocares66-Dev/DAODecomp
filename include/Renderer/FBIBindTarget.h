@@ -27,12 +27,12 @@ struct RenderView
         return GetH();
     }
     char pad4[12];
-    RenderObj *field10;
+    RenderObj *viewport;
 };
 struct RenderTarget
 {
     char pad0[0x28];
-    char unk28;
+    char isReady;
     char pad1[0x54 - 0x29];
     RenderView *view54;
 };

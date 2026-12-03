@@ -12,16 +12,7 @@ class FBIDumpRenderTarget : public FrameBufferInstruction
     FBIDumpRenderTarget(void *target, void *path);
     virtual ~FBIDumpRenderTarget();
     virtual void Execute();
-    char getUnk4() const
-    {
-        return enabled;
-    }
-    void setUnk4(char value)
-    {
-        enabled = value;
-    }
-    __declspec(property(get = getUnk4, put = setUnk4)) char unk4;
-    int unkC;
+    int target;
     ECBase::ECString name;
 };
 } // namespace Renderer

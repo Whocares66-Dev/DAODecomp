@@ -19,7 +19,8 @@ class MaterialObjectInstancePropertiesBuilder : public XMLParser3000::XMLNodeBui
     virtual bool EndChildElement(const wchar_t *, void *, bool *);
     virtual void EndElement(const wchar_t *name); // 0x00587CF0
 
-    int pad[4];                                  // +0x10
+    int materialObject;                          // +0x10
+    int pad14[3];                                // +0x14
     Graphics::MaterialObjectBuilderXML2 builder; // +0x20 (size 0xF0)
 };
 

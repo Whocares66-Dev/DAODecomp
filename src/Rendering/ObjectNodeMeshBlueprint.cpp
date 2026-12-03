@@ -192,7 +192,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeMeshBlueprint::Ins
     {
         node = static_cast<ObjectNodeMesh *>(ObjectNodeVFXMesh::Construct(*cursor, owner, this));
         *cursor += sizeof(ObjectNodeVFXMesh);
-        memcpy((void *)(&static_cast<ObjectNodeVFXMesh *>(node)->field1D0), &vfxColor, sizeof(vfxColor));
+        memcpy((void *)(&static_cast<ObjectNodeVFXMesh *>(node)->vfxColor), &vfxColor, sizeof(vfxColor));
     }
     node->byte1C8 = castRuntimeShadow;
 

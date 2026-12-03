@@ -119,7 +119,7 @@ class D3DStateCache
     void SetStreamSourceFreq(int stream, int setting, bool force);
     void SetIndices(void *index_buffer, bool force);
     void Flush(int unused);
-    void FUN_0086F420();
+    void UnbindTextures();
     void DrawPrimitive(int primitiveType, unsigned int startVertex, unsigned int primitiveCount);
     void DrawIndexedPrimitive(D3DPRIMITIVETYPE type, INT baseVertexIndex, UINT minVertexIndex, UINT numVertices,
                               UINT startIndex, UINT primCount);

@@ -310,9 +310,10 @@ Renderer::ShadowMaps::Partition::~Partition()
 Renderer::ShadowMaps::Partition::Partition()
     : projection(static_cast<const float *>(Math::Matrix4x4f::GetIdentity())),
       projectionView(static_cast<const float *>(Math::Matrix4x4f::GetIdentity())),
-      textureMatrix(static_cast<const float *>(Math::Matrix4x4f::GetIdentity())), sliceStart(0), sliceEnd(1), unk670(0),
-      unk674(-1), previousBoundsValid(false), casterCount(0), umbraCamera(0), sliceCenter(0.0f, 0.0f, 0.0f),
-      shadowTarget(0), clearFilter(0), blurStage(0), depthReachFactor(3), invisibleCasters(0)
+      textureMatrix(static_cast<const float *>(Math::Matrix4x4f::GetIdentity())), sliceStart(0), sliceEnd(1),
+      partitionMask(0), partitionIndex(-1), previousBoundsValid(false), casterCount(0), umbraCamera(0),
+      sliceCenter(0.0f, 0.0f, 0.0f), shadowTarget(0), clearFilter(0), blurStage(0), depthReachFactor(3),
+      invisibleCasters(0)
 {
     Umbra::Camera *cam = Umbra::Camera::create();
     umbraCamera = cam;

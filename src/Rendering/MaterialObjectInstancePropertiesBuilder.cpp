@@ -47,7 +47,7 @@ static __forceinline void *MakeMaterial(void *p)
 // FUNCTION: 0x00587C30
 GraphicsStructures::MaterialObjectInstancePropertiesBuilder::MaterialObjectInstancePropertiesBuilder(
     void *makeMaterialObject)
-    : builder((void *)0, (void *)(pad[0] = (int)MakeMaterial(makeMaterialObject)))
+    : builder((void *)0, (void *)(materialObject = (int)MakeMaterial(makeMaterialObject)))
 {
 }
 
@@ -64,7 +64,7 @@ void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::ReadAttributes
 // FUNCTION: 0x00587CF0
 void GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndElement(const wchar_t *name)
 {
-    if (pad[0] != 0)
+    if (materialObject != 0)
     {
         if (_wcsicmp(name, L"MaterialObjectParameters") == 0)
         {

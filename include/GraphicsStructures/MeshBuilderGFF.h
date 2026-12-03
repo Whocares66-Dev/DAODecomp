@@ -15,6 +15,6 @@ class MeshBuilderGFF
     Multithreading::SynchSafePointer<Mesh> GetMesh();
     Multithreading::SynchSafePointer<Mesh> mesh; // +4 the mesh being read (Load's fresh Mesh, owned through the
                                                  // list)
-    void *unk0C;
+    void *graphicsDriver;
 };
 } // namespace GraphicsStructures

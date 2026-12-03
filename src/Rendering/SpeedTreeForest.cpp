@@ -2419,7 +2419,7 @@ void SpeedTreeForest::UpdateLightProbe()
         if (count != 0)
         {
             Renderer::ObjectNodeLightReference *ref = group->SlotAt(0)->light.Get();
-            ObjectNodeLightProbe *node = reinterpret_cast<ObjectNodeLightProbe *>(ref->unk18);
+            ObjectNodeLightProbe *node = reinterpret_cast<ObjectNodeLightProbe *>(ref->node);
             if (GetLightKind(reinterpret_cast<ILight *>(reinterpret_cast<char *>(node) + sizeof(ObjectNode))) == 3)
             {
                 SpeedTree::SetShaderMatrices(node->GetIrradianceRed(), node->GetIrradianceGreen(),

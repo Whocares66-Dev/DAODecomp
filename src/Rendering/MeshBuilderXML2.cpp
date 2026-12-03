@@ -35,7 +35,7 @@ void GraphicsStructures::MeshBuilderXML2::CharacterData(const wchar_t *text, int
 {
     if (!field2C)
     {
-        if ((field1C.Back())->unk4 == 4)
+        if ((field1C.Back())->builderKind == 4)
         {
             StreamDataXMLBuilder *b = static_cast<StreamDataXMLBuilder *>(field1C.Back());
             int need = b->textLength + length;
@@ -72,7 +72,7 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(unsigned short *name)
         return;
     }
     XMLBuilder *current = field1C.Back();
-    int type = current->unk4;
+    int type = current->builderKind;
     if (type == 1)
     {
         MeshXMLBuilder *builder = static_cast<MeshXMLBuilder *>(field1C.Back());
@@ -93,7 +93,7 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(unsigned short *name)
         field14 = true;
         delete builder;
     }
-    else if ((current = field1C.Back())->unk4 == 2)
+    else if ((current = field1C.Back())->builderKind == 2)
     {
         MeshChunkXMLBuilder *builder = static_cast<MeshChunkXMLBuilder *>(field1C.Back());
         builder->Finish();
@@ -105,10 +105,10 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(unsigned short *name)
         else
             delete builder;
     }
-    else if ((current = field1C.Back())->unk4 == 4)
+    else if ((current = field1C.Back())->builderKind == 4)
     {
         StreamDataXMLBuilder *builder = static_cast<StreamDataXMLBuilder *>(field1C.Back());
-        builder->unk4C = reinterpret_cast<int>(device);
+        builder->graphicsDevice = reinterpret_cast<int>(device);
         if (builder->HasSemantic() == true)
             field40 = field40 > builder->GetElementCount() ? field40 : builder->GetElementCount();
         if (builder->IsSignaled() == true)

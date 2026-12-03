@@ -62,7 +62,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNodeClothBlueprint::In
     wind->SetScaleStrengthByWorldWind(clothDesc->scaleStrengthByWorldWind);
     wind->SetUseWorldWindParameters(clothDesc->useWorldWindParameters);
     wind->Reset();
-    node->unk3D0 = b184;
+    node->blueprintFlag = b184;
     node->CreateMaterialInstance(&w14C);
     InitNode(owner, context, node, reinterpret_cast<void *>(i190));
     unsigned count = children.size();

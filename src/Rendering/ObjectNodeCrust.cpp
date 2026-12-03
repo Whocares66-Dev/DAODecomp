@@ -77,7 +77,7 @@ GraphicsStructures::ObjectNodeCrust::ObjectNodeCrust(Object *owner, ObjectNodeBl
     : ObjectNode(owner, blueprint)
 {
     unk184 = 0;
-    unk180 = static_cast<ObjectNodeCrustBlueprint *>(blueprint)->GetHookID();
+    hookId = static_cast<ObjectNodeCrustBlueprint *>(blueprint)->GetHookID();
 }
 
 // From
@@ -94,7 +94,7 @@ GraphicsStructures::ObjectNodeCrust::~ObjectNodeCrust()
 // FUNCTION: 0x0057B930
 int GraphicsStructures::ObjectNodeCrust::GetHookID()
 {
-    return unk180;
+    return hookId;
 }
 
 // From

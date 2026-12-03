@@ -68,8 +68,8 @@ struct AttrMap
 {
     typedef stdext::hash_map<std::wstring, std::wstring> Entries;
     Entries entries;
-    std::wstring unk28;
-    std::wstring unk44;
+    std::wstring defaultKey;
+    std::wstring defaultValue;
 };
 
 } // namespace GraphicsStructures
@@ -198,7 +198,7 @@ void *Gff4::StructReader::ReadFloatVector3ById(void *outVector3, int fieldId, co
 void *GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildElement(const wchar_t *name,
                                                                                      void *attributeMap)
 {
-    if (pad[0] != 0)
+    if (materialObject != 0)
     {
         AttrMap *map = (AttrMap *)attributeMap;
         const wchar_t **list = new const wchar_t *[map->entries.size() * 2 + 1];
@@ -211,8 +211,8 @@ void *GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildEle
             const wchar_t **output = list;
             do
             {
-                output[0] = (state.more ? state.it->first : map->unk28).c_str();
-                output[1] = (state.more ? state.it->second : map->unk44).c_str();
+                output[0] = (state.more ? state.it->first : map->defaultKey).c_str();
+                output[1] = (state.more ? state.it->second : map->defaultValue).c_str();
                 if (state.more)
                 {
                     ++state.it;
@@ -276,7 +276,8 @@ bool GraphicsStructures::MorphNodeXMLBuilder::EndChildElement(const wchar_t *nam
     }
     if (_wcsicmp(name, L"MaterialObjectParameters") == 0)
     {
-        nodeInfo.material = (Graphics::MaterialObject *)((MaterialObjectInstancePropertiesBuilder *)child)->pad[0];
+        nodeInfo.material =
+            (Graphics::MaterialObject *)((MaterialObjectInstancePropertiesBuilder *)child)->materialObject;
         *done = true;
         return true;
     }

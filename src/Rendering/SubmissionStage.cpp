@@ -515,19 +515,19 @@ void Renderer::SubmissionStage::AddOperation(unsigned int op)
 {
     ISubmissionOperation *p = reinterpret_cast<ISubmissionOperation *>(static_cast<const volatile unsigned int &>(op));
     ISubmissionOperation *const &operation = reinterpret_cast<ISubmissionOperation *const &>(op);
-    switch (reinterpret_cast<int>(p->unk8))
+    switch (reinterpret_cast<int>(p->stagePhase))
     {
     case 0:
         items20.push_back(operation);
-        p->unk4 = reinterpret_cast<int>(this);
+        p->ownerStage = reinterpret_cast<int>(this);
         return;
     case 1:
         items40.push_back(operation);
-        p->unk4 = reinterpret_cast<int>(this);
+        p->ownerStage = reinterpret_cast<int>(this);
         return;
     case 2:
         items30.push_back(operation);
-        p->unk4 = reinterpret_cast<int>(this);
+        p->ownerStage = reinterpret_cast<int>(this);
         return;
     }
 }

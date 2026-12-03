@@ -75,9 +75,9 @@ Renderer::FBIDumpRenderTarget::FBIDumpRenderTarget(void *target, void *path) : F
 {
     if (target != 0)
     {
-        this->unkC = (int)target;
+        this->target = (int)target;
         this->name = *(ECBase::ECString *)path;
-        this->unk4 = 1;
+        this->enabled = 1;
     }
 }
 

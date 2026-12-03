@@ -13,8 +13,8 @@ class ISubmissionOperation
     ISubmissionOperation(void *arg);
     static ISubmissionOperation *Create(int type, void *a, void *b, void *c);
 
-    int unk4;
-    void *unk8;
+    int ownerStage;
+    void *stagePhase;
 };
 } // namespace Renderer
 

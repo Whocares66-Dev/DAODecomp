@@ -308,7 +308,7 @@ void *ObjectNodeVFXMesh::GetExportValue(int type, unsigned char *found)
     }
     if (type == 0x24)
     {
-        return &field1D0;
+        return &vfxColor;
     }
     return ObjectNode::GetExportValue(type, found);
 }
@@ -584,10 +584,10 @@ namespace GraphicsStructures
 void ObjectNodeVFXMesh::Render(void *context)
 {
     Math::Vector4f &color = static_cast<Renderer::RenderContext *>(context)->externalColor;
-    color.x = field1D0.x;
-    color.y = field1D0.y;
-    color.z = field1D0.z;
-    color.w = field1D0.w;
+    color.x = vfxColor.x;
+    color.y = vfxColor.y;
+    color.z = vfxColor.z;
+    color.w = vfxColor.w;
     ObjectNodeMesh::Render(context);
 }
 
@@ -595,10 +595,10 @@ void ObjectNodeVFXMesh::Render(void *context)
 void ObjectNodeVFXMesh::RenderPasses(void *context, void *pass, void *index)
 {
     Math::Vector4f &color = static_cast<Renderer::RenderContext *>(context)->externalColor;
-    color.x = field1D0.x;
-    color.y = field1D0.y;
-    color.z = field1D0.z;
-    color.w = field1D0.w;
+    color.x = vfxColor.x;
+    color.y = vfxColor.y;
+    color.z = vfxColor.z;
+    color.w = vfxColor.w;
     ObjectNodeMesh::RenderPasses(context, pass, index);
 }
 
@@ -1060,7 +1060,7 @@ GraphicsStructures::ObjectNodeMesh::ObjectNodeMesh(void *owner, void *blueprint)
 
 // FUNCTION: 0x0055B9E0
 GraphicsStructures::ObjectNodeVFXMesh::ObjectNodeVFXMesh(void *owner, void *blueprint)
-    : ObjectNodeMesh(owner, blueprint), field1D0(1.0f, 1.0f, 1.0f, 1.0f)
+    : ObjectNodeMesh(owner, blueprint), vfxColor(1.0f, 1.0f, 1.0f, 1.0f)
 {
 }
 

@@ -683,7 +683,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     meshes->push_back(mesh);
     result.Get()->rootNodeBlueprint = lineNode;
     result.Get()->readerWord = reinterpret_cast<unsigned int>(g_primitiveGraphicsDriver);
-    result.Get()->unk6C = 1;
+    result.Get()->isReady = 1;
     return result;
 }
 
@@ -918,7 +918,7 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl CreateCapsuleMesh()
     meshes->push_back(mesh);
     result.Get()->rootNodeBlueprint = root;
     result.Get()->readerWord = reinterpret_cast<unsigned>(g_primitiveGraphicsDriver);
-    result.Get()->unk6C = 1;
+    result.Get()->isReady = 1;
     return result;
 }
 

@@ -11,18 +11,6 @@ template __declspec(noinline) bool vector<void *>::empty() const;
 #include "Graphics/IRenderableNode.h"
 #include "SmartData/Attribute.h"
 
-class ObjBase
-{
-  public:
-    virtual void *unk00();
-    virtual void *unk04();
-    virtual void *unk08();
-    virtual void *unk0C();
-    virtual void *unk10();
-    virtual void *unk14();
-    virtual void *unk18();
-};
-
 void _invalid_parameter_noinfo();
 
 // From src/Rendering/0x0046F080_Renderer_SubmissionClass_SetKeepCopy.cpp
@@ -99,8 +87,8 @@ bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
             }
             p = v->_Myfirst;
         }
-        ObjBase *o = (ObjBase *)*p;
-        void *m = o->unk18();
+        Graphics::IRenderableNode *o = (Graphics::IRenderableNode *)*p;
+        void *m = o->GetMaterialInstance();
         if (m != 0)
         {
             void *r = ((SmartData::Attribute<void *> *)m)->Get();
