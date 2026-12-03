@@ -1,6 +1,7 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_0043C3A0.h"
 struct FeslTreeNode
 {
     FeslTreeNode *right;
@@ -55,36 +56,25 @@ struct Tree
 
 void __fastcall FUN_00439520(Tree *, void *, FeslTreeNode **, FeslTreeNode *, unsigned *, char);
 
-#include <intrin.h>
-#pragma intrinsic(_ReadWriteBarrier)
-extern int DAT_00AE56F8;
-struct Elem
+typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
+template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
+
+namespace Fesl
 {
-    int data[8];
-};
-struct FeslStringVector
+__forceinline FeslUnknown_00439950::~FeslUnknown_00439950()
 {
-    Elem *first, *last, *end;
-    int alloc;
-    void FUN_00438ED0(Elem *, Elem *);
-};
-void __stdcall FUN_0041CEC0(void *, int);
+}
+__forceinline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
+{
+}
+} // namespace Fesl
+
 struct FeslRecord
 {
-    char *first, *last, *end;
-    int alloc;
-    int vtable;
-    FeslStringVector block;
-    int pad[(0x78 - 0x24) / 4];
-    Fesl::FeslDateTime date;
+    eastl::string key;
+    Fesl::FeslUnknown_0043C3A0 value;
     void FUN_0043A510();
 };
-__forceinline void clearblock(FeslStringVector *b)
-{
-    b->FUN_00438ED0(b->first, b->last);
-    if (b->first)
-        ((void(__thiscall *)(int *, void *, int))FUN_0041CEC0)(&b->alloc, b->first, (b->end - b->first) * 32);
-}
 
 // From src/ThirdParty_Fesl/0x00439F80_FUN_00439F80.cpp
 // The insertion helper does not consume edx; use its ecx-and-stack ABI
@@ -134,12 +124,6 @@ insertParent:
 // FUNCTION: 0x0043A510
 void FeslRecord::FUN_0043A510()
 {
-    date.Fesl::FeslDateTime::~FeslDateTime();
-    _ReadWriteBarrier();
-    FeslStringVector *b = &block;
-    vtable = (int)&DAT_00AE56F8;
-    _ReadWriteBarrier();
-    clearblock(b);
-    if (end - first > 1 && first)
-        ((void(__thiscall *)(int *, void *, int))FUN_0041CEC0)(&alloc, first, end - first);
+    value.Fesl::FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0();
+    key.~basic_string();
 }

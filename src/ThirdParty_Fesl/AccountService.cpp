@@ -811,6 +811,8 @@ void Fesl::AccountService::FUN_0042B6D0(TxnPacket *fields, __int64 userId, bool 
 }
 
 // Creates the account service for the shared hub.
+// FUNCTION: 0x0042B840 Fesl::AccountService::`scalar deleting destructor'
+
 // FUNCTION: 0x0042B8B0
 Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub)
 {

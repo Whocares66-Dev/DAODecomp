@@ -24,51 +24,14 @@ template <> void eastl::ListBase<eastl::string, eastl::allocator>::DoClear();
 template <>
 void eastl::vector<eastl::pair<eastl::string, Fesl::FeslUnknown_0043C330>, eastl::allocator>::DoDestroyValues(
     value_type *first, value_type *last);
+template <>
+eastl::vector<eastl::pair<eastl::string, Fesl::FeslUnknown_0043C3A0>, eastl::allocator> &eastl::
+    vector<eastl::pair<eastl::string, Fesl::FeslUnknown_0043C3A0>, eastl::allocator>::operator=(
+        const eastl::vector<eastl::pair<eastl::string, Fesl::FeslUnknown_0043C3A0>, eastl::allocator> &x);
 
 void __stdcall FUN_0041CEC0(void *, int);
 
 #pragma intrinsic(_ReadWriteBarrier)
-namespace Physics
-{
-struct Fesl4403MemoryReadStream
-{
-    int unk0;
-    void vfunction8(const char *);
-};
-} // namespace Physics
-extern int DAT_00AE5758;
-struct FeslObject
-{
-    int unk[16];
-    FeslObject(const FeslObject *);
-};
-struct Fesl4403Stream
-{
-    int *unk0;
-    int pad4[14];
-    int unk3C;
-    int unk40[3];
-    Physics::Fesl4403MemoryReadStream unk4C;
-    unsigned char unk50;
-    void FUN_0043FD80(const int *);
-    Fesl4403Stream *FUN_00440760(const Fesl4403Stream &);
-};
-__forceinline void init(int *v)
-{
-
-    v[0] = 0;
-    v[1] = 0;
-    v[2] = 0;
-    ((Physics::Fesl4403MemoryReadStream *)(v + 3))->vfunction8("EASTL vector");
-    ((Stub *)(v + 3))->NoOp_4("EASTL vector_map");
-}
-__forceinline void copy(int *dst, const int *src)
-{
-    ((Fesl4403Stream *)dst)->FUN_0043FD80(src);
-    unsigned char flag = *((const unsigned char *)src + 16);
-    _ReadWriteBarrier();
-    *((unsigned char *)dst + 16) = flag;
-}
 // Copies the base and the embedded vector map.
 
 struct FeslStorage
@@ -76,11 +39,6 @@ struct FeslStorage
     char *begin;
     char *end;
     FeslStorage *FUN_0042A250(char *, char *);
-};
-struct Fesl4403Owner
-{
-    char pad[0x3c];
-    Fesl4403Owner *FUN_0043C190(const int *);
 };
 struct Tail
 {
@@ -172,7 +130,7 @@ struct FeslOwnerList
 };
 
 ServiceHubImpl *FUN_0041E250();
-struct Fesl4403Pair
+struct UserNamePair
 {
     int a, b;
 };
@@ -190,14 +148,10 @@ Fesl::AchievementManagerImpl::~AchievementManagerImpl()
 
 // From src/ThirdParty_Fesl/0x00440760_FUN_00440760.cpp
 // FUNCTION: 0x00440760
-Fesl4403Stream *Fesl4403Stream::FUN_00440760(const Fesl4403Stream &other)
+Fesl::FeslUnknown_0043C330::FeslUnknown_0043C330(const FeslUnknown_0043C330 &other) : FeslUnknown_00439950(other)
 {
-    ((FeslObject *)this)->FeslObject::FeslObject((const FeslObject *)&other);
-    unk0 = &DAT_00AE5758;
-    init(unk40);
     unk3C = other.unk3C;
-    copy(unk40, other.unk40);
-    return this;
+    entries = other.entries;
 }
 
 // From src/ThirdParty_Fesl/0x00440AD0_FUN_00440AD0.cpp
@@ -216,7 +170,7 @@ int *FUN_00440AD0(int *a, int *b, int *c)
             q = q + -0x19;
             if (b != c)
                 ((FeslStorage *)c)->FUN_0042A250((char *)*b, (char *)p[-0x12]);
-            ((Fesl4403Owner *)(q - 0xf))->FUN_0043C190(p - 0xf);
+            ((Fesl::FeslUnknown_00439950 *)(q - 0xf))->operator=(*(const Fesl::FeslUnknown_00439950 *)(p - 0xf));
             q[0] = p[0];
             ((Tail *)(q + 1))->FUN_0043FD80(p + 1);
             *((char *)q + 0x14) = *((char *)p + 0x14);
@@ -309,7 +263,7 @@ void Fesl::UserManagerImpl::vf3C(int aArg, int countArg, int bArg, int valuesArg
         unsigned size = count * 0x70 + 0x100;
         mem = (unsigned char *)Fesl::Allocator::GetInstance()->vf07_Allocate(size, 2);
         new (fields) TxnPacket(mem, size);
-        Fesl4403Pair *pairs = (Fesl4403Pair *)Fesl::Allocator::GetInstance()->vf07_Allocate(count * 8, 2);
+        UserNamePair *pairs = (UserNamePair *)Fesl::Allocator::GetInstance()->vf07_Allocate(count * 8, 2);
         for (unsigned i = 0; i < count; i++)
         {
             pairs[i].a = b[i];

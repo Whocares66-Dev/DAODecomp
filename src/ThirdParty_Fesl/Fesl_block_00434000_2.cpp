@@ -12,6 +12,14 @@
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/LoginReply.h"
+#include <EASTL/internal/hashtable.h>
+#include "Fesl/ConnectionStateMachine.h"
+#include "Fesl/ConnectionSession.h"
+#include "Fesl/StateHandler.h"
+#include "Fesl/AccountInfo.h"
+#include "Fesl/CountryTable.h"
+#include "Fesl/TextList.h"
+#include "Fesl/FeslUnknown_00434E40.h"
 
 typedef Fesl::TxnPacket FUN_0041FDE0_context;
 struct Data
@@ -480,79 +488,9 @@ extern struct
 // Shuts down the active Fesl object and its state.
 
 #pragma intrinsic(_ReadWriteBarrier)
-extern int DAT_00AE54AC, DAT_00AE54A4, DAT_00AE52EC, DAT_00AE1A8C;
-namespace FESL
+__forceinline Fesl::AccountInfo::~AccountInfo()
 {
-void Free(void *, unsigned);
 }
-void __stdcall FUN_0041CEC0(void *, int);
-struct Obj0
-{
-    virtual ~Obj0();
-};
-struct Obj2
-{
-    virtual void f0();
-    virtual void f1();
-    virtual ~Obj2();
-};
-struct Obj5
-{
-    virtual void f0();
-    virtual void f1();
-    virtual void f2();
-    virtual void f3();
-    virtual void f4();
-    virtual ~Obj5();
-};
-struct DateHolder
-{
-    char pad[0x148];
-    Fesl::FeslDate date;
-};
-struct FeslSessionData
-{
-    Obj5 *a;
-    Obj2 *b;
-    Obj2 *c;
-    DateHolder *d;
-    void FUN_00433A90();
-};
-struct Node
-{
-    int unk0;
-    Obj0 *value;
-    Node *next;
-};
-struct FeslObject
-{
-    int *volatile vt;
-    int unk4;
-    Node **buckets;
-    int count;
-    char pad10[0x1c];
-    int *volatile vt2;
-    int *volatile vt3;
-    int **first;
-    int **last;
-    int **end;
-    struct Allocator
-    {
-        int unk0;
-        int **limit;
-        void FUN_0041CEC0(void *, int);
-        __forceinline void release(int **p, int **e)
-        {
-            if (p != limit)
-                FUN_0041CEC0(p, (e - p) * 4);
-        }
-    } allocator;
-    char pad48[0x34];
-    FeslSessionData *holder;
-    void FUN_0042C420();
-    void FUN_00435250();
-};
-// Deletes the stored objects and releases the owned resources.
 
 namespace Physics
 {
@@ -566,30 +504,8 @@ typedef struct
 {
     int data[36];
 } Item;
-namespace eastl
-{
-template <class T> struct vector
-{
-    T *first;
-    T *last;
-    T *end;
-    Physics::MemoryReadStream name;
-    void FUN_00434ED0(T *, T *);
-};
-} // namespace eastl
-typedef eastl::vector<Item *> Vec;
+typedef Fesl::FeslUnknown_00434E40 Vec;
 void FUN_00433800();
-__forceinline void append(Vec *v, Item *p)
-{
-    if (v->last < v->end)
-    {
-        Item **at = v->last++;
-        if (at)
-            *at = p;
-    }
-    else
-        v->FUN_00434ED0(v->last, &p);
-}
 // Copies an item into allocated storage and appends it to the collection.
 
 struct FeslStream
@@ -822,49 +738,29 @@ void Fn::FUN_004341F0(FUN_0041FDE0_context *input, int unused)
 
 // From src/ThirdParty_Fesl/0x00435250_FUN_00435250.cpp
 // FUNCTION: 0x00435250
-void FeslObject::FUN_00435250()
+Fesl::ConnectionStateMachine::~ConnectionStateMachine()
 {
-    vt = &DAT_00AE54AC;
-    vt2 = &DAT_00AE54A4;
-    Node **base = *(Node * *volatile *)&buckets;
-    Node *n = *base;
-    Node **slot = base;
-    if (!n)
+    typedef eastl::hashtable<unsigned, eastl::pair<const unsigned, Fesl::StateHandler *>, eastl::allocator,
+                             eastl::use_first<eastl::pair<const unsigned, Fesl::StateHandler *> >,
+                             eastl::equal_to<unsigned>, eastl::hash<unsigned>, eastl::mod_range_hashing,
+                             eastl::default_ranged_hash, eastl::prime_rehash_policy, false, false, true>
+        StateHandlerTable;
+    StateHandlerTable *m = reinterpret_cast<StateHandlerTable *>(&table);
+    for (StateHandlerTable::iterator it = m->begin(); it != m->end(); ++it)
     {
-        slot = base + 1;
-        while (!*slot)
-            ++slot;
-        n = *slot;
+        if (it->second)
+            delete it->second;
     }
-    if (n != base[count])
-        do
-        {
-            if (n->value)
-                delete n->value;
-            n = n->next;
-            while (!n)
-            {
-                ++slot;
-                n = *slot;
-            }
-        } while (n != buckets[count]);
-    FeslSessionData *h = holder;
+    Fesl::ConnectionSession *h = session;
     if (h)
     {
         h->FUN_00433A90();
-        delete h->d;
-        delete h->a;
-        delete h->b;
-        delete h->c;
+        delete h->account;
+        delete h->countries;
+        delete h->list04;
+        delete h->list08;
         FESL::Free(h, 0x930);
     }
-    vt3 = &DAT_00AE52EC;
-    _ReadWriteBarrier();
-    last = first;
-    if (first != 0)
-        allocator.release(first, end);
-    vt2 = &DAT_00AE1A8C;
-    FUN_0042C420();
 }
 
 // From src/ThirdParty_Fesl/0x004359F0_FUN_004359F0.cpp
@@ -883,7 +779,7 @@ void __fastcall FUN_004359F0(Vec **self, void *, Item *source)
                 p->first = 0;
                 p->last = 0;
                 p->end = 0;
-                p->name.vfunction8("EASTL vector");
+                reinterpret_cast<Physics::MemoryReadStream *>(&p->allocator)->vfunction8("EASTL vector");
             }
         }
     }
@@ -895,12 +791,12 @@ void __fastcall FUN_004359F0(Vec **self, void *, Item *source)
     Vec *v = *self;
     if (v->last < v->end)
     {
-        Item **at = v->last++;
+        int *at = v->last++;
         if (at)
-            *at = p;
+            *at = (int)p;
     }
     else
-        v->FUN_00434ED0(v->last, (Item **)&copy);
+        v->FUN_00434ED0(v->last, *(const int *)&copy);
 }
 
 // From src/ThirdParty_Fesl/0x00436AC0_FUN_00436AC0.cpp
@@ -998,4 +894,3 @@ int FeslOwner::FUN_00437DC0()
         return size + 0x80;
     return 0;
 }
-

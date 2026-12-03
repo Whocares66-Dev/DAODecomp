@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/AchievementManagerListener.h"
@@ -8,18 +8,25 @@
 #include "Fesl/ListenerList.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/FeslUnknown_00437050.h"
+#include "Fesl/FeslUnknown_004385C0.h"
+#include "Fesl/AchievementRecordReader.h"
+#include "Fesl/AchievementRecord.h"
 #include <intrin.h>
 #include "Stub.h"
 #include "Fesl/AllocatorImpl.h"
 
-namespace Physics
+typedef Fesl::FeslUnknown_004385C0<Fesl::FeslUnknown_00436F30> AwardResults;
+typedef AwardResults::Map ErrorMap;
+typedef ErrorMap::base_type ErrorMapBase;
+typedef ErrorMapBase::base_type ErrorTree;
+
+template <> ErrorTree::rbtree(const allocator_type &);
+template <> ErrorMap::fixed_map();
+template <> int &ErrorMapBase::operator[](Fesl::FeslUnknown_00436F30 *const &);
+template <> void ErrorTree::DoNukeSubtree(ErrorTree::node_type *);
+template <> inline ErrorMap::fixed_map() : base_type(fixed_allocator_type(mBuffer))
 {
-struct Fesl43C3MemoryReadStream
-{
-    int pad[2];
-    void vfunction8(const char *);
-};
-} // namespace Physics
+}
 
 struct ExceptionIterator
 {
@@ -31,16 +38,6 @@ bool __fastcall FUN_004223B0(ExceptionIterator *, void *, char *, int, int *);
 namespace Fesl
 {
 } // namespace Fesl
-struct Node;
-struct Tree
-{
-    char pad[12];
-    Node *head;
-    char pad10[0x4cc];
-    Tree *FUN_00439420() throw();
-    unsigned *FUN_0043BF50(unsigned *);
-    void FUN_00438600(Node *) throw();
-};
 struct Fesl43C3Result
 {
     char pad[0x44];
@@ -79,19 +76,6 @@ struct Fesl43C3ContextB
     char pad[0xa0];
     Fesl::ListenerList callbacks;
     void FUN_0043C940(Fesl::TxnPacket *, Handler *);
-};
-struct LocalTree
-{
-    virtual void unused();
-    Tree tree;
-    LocalTree() throw()
-    {
-        tree.FUN_00439420();
-    }
-    ~LocalTree() throw()
-    {
-        tree.FUN_00438600(tree.head);
-    }
 };
 // Reads achievement values and dispatches the resulting status.
 
@@ -199,12 +183,7 @@ FeslRecord *FUN_0043CC90(FeslRecord *first, FeslRecord *last, FeslRecord *dest)
 // FUNCTION: 0x0043C940
 void Fesl43C3ContextB::FUN_0043C940(Fesl::TxnPacket *input, Handler *handler)
 {
-    struct
-    {
-        int data[318];
-    } storage;
-    LocalTree *tree = (LocalTree *)&storage;
-    tree->LocalTree::LocalTree();
+    AwardResults results;
     int status;
     if (!input->HasError())
     {
@@ -220,9 +199,9 @@ void Fesl43C3ContextB::FUN_0043C940(Fesl::TxnPacket *input, Handler *handler)
         it.owner = input;
         while (it.FUN_004223B0(name, 32, &value))
         {
-            unsigned key = (unsigned)handler->Get(name);
+            Fesl::FeslUnknown_00436F30 *key = reinterpret_cast<Fesl::FeslUnknown_00436F30 *>(handler->Get(name));
             int saved = value;
-            tree->tree.FUN_0043BF50(&key)[0] = saved;
+            results.errors[key] = saved;
             name[0] = 0;
             value = 0;
         }
@@ -238,7 +217,7 @@ void Fesl43C3ContextB::FUN_0043C940(Fesl::TxnPacket *input, Handler *handler)
         Fesl::AchievementManagerImpl *service = reinterpret_cast<Service *>(DAT_00C1D9E4)->Get();
         status = service->FUN_00437650(code);
         callbacks.FUN_004380E0((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnClientError),
-                               (int)handler, status, (int)tree);
+                               (int)handler, status, (int)&results);
     }
     else
     {
@@ -255,11 +234,10 @@ void Fesl43C3ContextB::FUN_0043C940(Fesl::TxnPacket *input, Handler *handler)
             status = service->FUN_00437650(code);
         }
         callbacks.FUN_004380E0((Callback)Fesl::ListenerSlot(&Fesl::AchievementManagerListener::OnClientError),
-                               (int)handler, status, (int)tree);
+                               (int)handler, status, (int)&results);
     }
     handler->Destroy(0);
     Fesl::Allocator::GetInstance()->vf08_Free(handler, 2);
-    tree->LocalTree::~LocalTree();
 }
 
 // From src/ThirdParty_Fesl/0x0043CD40_FUN_0043CD40.cpp

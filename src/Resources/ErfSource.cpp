@@ -17,7 +17,7 @@ extern const unsigned int DAT_00AF0458;
 #include "ECResMan/TypeList.h"
 #include "Stub.h"
 
-extern const int g_one;
+extern const int DAT_00AF0464;
 extern const unsigned char DAT_00AF0460;
 template __declspec(noinline) bool std::vector<Resource>::empty() const;
 
@@ -359,7 +359,7 @@ bool ECResMan::ErfSource::Add(void *param_1, unsigned int size)
         if (!closed)
         {
             ECBase::ECString *inputName = static_cast<ECBase::ECString *>(param_1);
-            Resource *resource = Manager()->ReturnZero_16(inputName, &name, g_one, 0);
+            Resource *resource = Manager()->ReturnZero_16(inputName, &name, DAT_00AF0464, 0);
             if (resource != 0)
             {
                 result = true;

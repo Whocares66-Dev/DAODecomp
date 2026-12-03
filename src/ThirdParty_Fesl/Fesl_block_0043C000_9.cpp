@@ -1,51 +1,28 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
 #include <stdio.h>
 #include <string.h>
+#include <new>
 #include "Fesl/FeslDateTime.h"
-struct Elem
-{
-    char data[32];
-};
+#include "Fesl/FeslUnknown_0043C3A0.h"
 
-struct FeslAlloc
-{
-    void FUN_0041CEC0(void *, int) throw();
-};
-struct FeslVector
-{
-    Elem *first, *last, *end;
-    FeslAlloc alloc;
-    void FUN_00438ED0(Elem *, Elem *) throw();
-    ~FeslVector() throw()
-    {
-        FUN_00438ED0(first, last);
-        if (first)
-            alloc.FUN_0041CEC0(first, (end - first) * 32);
-    }
-};
-struct FeslData
-{
-    virtual ~FeslData() throw()
-    {
-    }
-    FeslVector values;
-    char pad14[0x28];
-    void FUN_00437580(int, char *);
-};
+typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
+template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
+
 namespace Fesl
 {
-struct Fesl43C9FeslDateTime : FeslData
+__forceinline FeslUnknown_00439950::~FeslUnknown_00439950()
 {
-    char pad3c[0x2c];
-    FeslDateTime dateTime;
-    bool unk74;
-    Fesl43C9FeslDateTime() throw();
-    virtual ~Fesl43C9FeslDateTime() throw()
-    {
-    }
-};
+}
+__forceinline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
+{
+}
 } // namespace Fesl
+
+struct FeslData
+{
+    void FUN_00437580(int, char *);
+};
 __int64 FUN_00420BC0(short *, unsigned int);
 struct FeslObject
 {
@@ -225,13 +202,13 @@ int FeslObject::FUN_0043E780(char *data, int size)
         {
             *p = 0;
             int raw[30];
-            Fesl::Fesl43C9FeslDateTime *d = (Fesl::Fesl43C9FeslDateTime *)raw;
-            d->Fesl43C9FeslDateTime::Fesl43C9FeslDateTime();
-            d->FUN_00437580(type, s);
+            Fesl::FeslUnknown_0043C3A0 *d = (Fesl::FeslUnknown_0043C3A0 *)raw;
+            new (d) Fesl::FeslUnknown_0043C3A0();
+            reinterpret_cast<FeslData *>(d)->FUN_00437580(type, s);
             FUN_0043D000(d);
             s = p + 1;
             p = strstr(s, "@");
-            d->Fesl43C9FeslDateTime::~Fesl43C9FeslDateTime();
+            d->Fesl::FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0();
         }
         return 0;
     }
@@ -268,7 +245,10 @@ void Fesl43C9ClassA::FUN_0043F720()
             typedef void(__thiscall * Submit)(FeslInterface *, FeslFields *, void *, void *, int, int);
             Submit *submit = (Submit *)*(void **)iface + 10;
             (*submit)(iface, &fields, unk68, &value, 1, lookup->vf68());
-            reinterpret_cast<FeslManager *>(DAT_00C1D9E4)->vf60()->vf0()->FUN_00438470((int)&fields, this, &Fesl43C9ClassA::FUN_0043E500, 0, 10000);
+            reinterpret_cast<FeslManager *>(DAT_00C1D9E4)
+                ->vf60()
+                ->vf0()
+                ->FUN_00438470((int)&fields, this, &Fesl43C9ClassA::FUN_0043E500, 0, 10000);
             fields.FUN_004244C0();
             return;
         }

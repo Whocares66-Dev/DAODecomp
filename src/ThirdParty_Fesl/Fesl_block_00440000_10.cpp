@@ -1,8 +1,12 @@
-// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
 #include "ServiceHubImpl.h"
+#include "TransactorImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/NextChunkReader.h"
 #include "Fesl/AchievementManagerImpl.h"
+#include "Fesl/FeslUnknown_004424B0.h"
+#include "Fesl/NextChunkReader.h"
+#include "Fesl/AchievementGroupDefinition.h"
 #include <string.h>
 #include <stddef.h>
 #include <Fesl/Allocator.h>
@@ -104,10 +108,9 @@ struct FeslFields
     void FUN_004244C0();
 };
 
-struct Fesl44010Class;
 struct Service
 {
-    virtual Fesl44010Class *request();
+    virtual TransactorImpl *request();
     virtual void v1();
     virtual void v2();
     virtual void v3();
@@ -146,11 +149,7 @@ struct Manager
 
 struct FeslContext;
 #pragma pointers_to_members(full_generality, multiple_inheritance)
-typedef void (FeslContext::*MemberCallback)(void *, int);
-struct Fesl44010Class
-{
-    void FUN_00433700(FeslFields *, FeslContext *, MemberCallback, int, int);
-};
+typedef void (FeslContext::*MemberCallback)(Fesl::TxnPacket *, int);
 
 struct FeslContext
 {
@@ -163,7 +162,7 @@ struct FeslContext
     FeslStringNode *list;
     int unk104;
     FeslAllocator allocator;
-    void FUN_00441450(void *, int);
+    void FUN_00441450(Fesl::TxnPacket *, int);
     __declspec(noalias) void FUN_00440600(int **, int *);
     void FUN_00441B90(Fesl::TxnPacket *, int);
 };
@@ -217,22 +216,7 @@ struct FeslObject
     void FUN_004432C0(void *packet, const unsigned char *data);
     void FUN_00443350(const unsigned char **packets, unsigned count);
 };
-extern int PTR_FUN_00AE5858;
-struct LocalPacket
-{
-    int vtable;
-    int unused;
-    int zero1, zero2, seven, zero3;
-};
 
-namespace Physics
-{
-class Fesl44010MemoryReadStream
-{
-  public:
-    int vfunction8(int);
-};
-} // namespace Physics
 class FeslState
 {
   public:
@@ -241,7 +225,7 @@ class FeslState
     int pad[0x39];
     int unkE4[4];
     int unkF4;
-    Physics::Fesl44010MemoryReadStream stream;
+    FeslAllocName stream;
 };
 void FUN_00425500();
 
@@ -303,7 +287,7 @@ void FeslContext::FUN_00441B90(Fesl::TxnPacket *input, int unused)
         firstService->submit(&fields, out, count, 0);
         MemberCallback callback = &FeslContext::FUN_00441450;
         Service *service = reinterpret_cast<Manager *>(DAT_00C1D9E4)->service();
-        service->request()->FUN_00433700(&fields, this, callback, 0, 10000);
+        service->request()->FUN_00433700(reinterpret_cast<Fesl::TxnPacket *>(&fields), this, callback, 0, 10000);
         Fesl::Allocator::GetInstance()->vf08_Free(out, 2);
         fields.FUN_004244C0();
         info.Enum().FUN_0041D1B0();
@@ -325,12 +309,7 @@ void FeslObject::FUN_00443350(const unsigned char **packets, unsigned count)
     {
         for (unsigned i = 0; i < count; ++i)
         {
-            LocalPacket local;
-            local.vtable = (int)&PTR_FUN_00AE5858;
-            local.zero1 = 0;
-            local.zero2 = 0;
-            local.seven = 7;
-            local.zero3 = 0;
+            Fesl::FeslUnknown_004424B0 local(7, 0);
             FUN_004432C0(&local, packets[i]);
         }
     }
@@ -341,11 +320,11 @@ void FeslObject::FUN_00443350(const unsigned char **packets, unsigned count)
 FeslState *FeslState::FUN_00443450()
 {
     FUN_00425500();
-    Physics::Fesl44010MemoryReadStream local;
-    int value = local.vfunction8(0x00ae585c);
+    FeslAllocName local;
+    FeslAllocName *value = local.FUN_0041CE70("EASTL set");
     memset(unkE4, 0, 16);
     unkF4 = 0;
-    stream.vfunction8(value);
+    stream.FUN_0041CE70(value);
     unkE4[1] = (int)&unkE4[0];
     unkE4[0] = (int)&unkE4[0];
     unkE4[2] = 0;

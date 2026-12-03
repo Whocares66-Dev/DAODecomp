@@ -53,7 +53,7 @@ LegacyCommand *g_gsumCommandTable[] = {
 } // namespace Fesl
 
 // FUNCTION: 0x00422F20
-void FUN_00422F20()
+void Fesl::GameSummaryService::FUN_00422F20()
 {
     if (!Fesl::g_gsumCommandsInitialized)
     {

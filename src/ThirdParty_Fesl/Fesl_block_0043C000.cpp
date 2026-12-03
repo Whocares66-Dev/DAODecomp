@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
 #include "Fesl/ListenerSlot.h"
 #include "Fesl/AchievementManagerListener.h"
@@ -7,7 +7,10 @@
 #include <new>
 #include "Physics/JointPrototype.h"
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_00439950.h"
+#include "Fesl/FeslUnknown_00440040.h"
 #include "Fesl/TxnPacket.h"
+#include <EASTL/sort.h>
 
 struct Rec
 {
@@ -38,72 +41,13 @@ struct FeslList
 };
 // Copies records from another list, erasing or appending the remainder.
 
-extern void *DAT_00AE56F8;
-namespace Physics
-{
-class Fesl43CMemoryReadStream
-{
-  public:
-    int pad[2];
-    void vfunction8(const char *);
-};
-} // namespace Physics
-struct Elem
-{
-    int data[8];
-};
-struct Vec
-{
-    Elem *first;
-    Elem *last;
-    Elem *end;
-    Physics::Fesl43CMemoryReadStream alloc;
-    __forceinline Vec()
-    {
-        first = 0;
-        last = 0;
-        end = 0;
-        alloc.vfunction8("EASTL vector");
-        ((Stub *)&alloc)->NoOp_4("EASTL vector_map");
-    }
-    void FUN_00439D00(int);
-    void FUN_0043ADA0(Elem *, Elem *, void *);
-};
-struct FeslObject
-{
-    void *vtable;
-    Vec vec;
-    char name[32];
-    int value;
-    FeslObject(const FeslObject *);
-};
+typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
+template <> void AttributeVector::reserve(AttributeVector::size_type);
+template <>
+template <>
+void AttributeVector::DoAssignFromIterator<const AttributeVector::value_type *>(
+    const AttributeVector::value_type *, const AttributeVector::value_type *, EASTL_ITC_NS::random_access_iterator_tag);
 // Copies the vector, name, and value from another object.
-
-struct Fesl43CInput
-{
-    int unk00;
-    int first;
-    int last;
-    int unk0C[3];
-    char text[0x20];
-    int unk38;
-};
-
-struct Helper
-{
-    void FUN_00439D00(int count);
-    void FUN_0043ADA0(int first, int last, const Fesl43CInput *owner);
-};
-
-struct Fesl43COwner
-{
-    int unk00;
-    Helper helper;
-    int pad08[4];
-    char text[0x20];
-    int unk38;
-    Fesl43COwner *FUN_0043C190(const Fesl43CInput *other);
-};
 
 // Copies the sequence, text, and trailing field from another object.
 
@@ -216,28 +160,13 @@ struct FeslRecord
 // frees the record's buffer through its FESL allocator when it holds more than
 // one byte.
 
-struct Fesl43CRef
-{
-    void *p;
-    __forceinline Fesl43CRef(void *v) : p(v)
-    {
-    }
-    __forceinline Fesl43CRef(const Fesl43CRef &v) : p(v.p)
-    {
-    }
-};
-// A record list whose sentinel starts at +4, sorted by 0x0043EE20 with the
-// comparison installed in DAT_00BF1E04.
-struct Fesl43CSortedList
-{
-    int unk0;
-    void *unk4;
-    static void __cdecl FUN_0043EE20(Fesl43CRef, Fesl43CRef, void (*)());
-    void FUN_0043FAD0(void *);
-};
 extern int(__cdecl *DAT_00BF1E04)(void *, void *);
-void FUN_004373a0();
-void FUN_0043cd40();
+typedef bool(__cdecl *GroupOrder)(Fesl::FeslUnknown_00437050, Fesl::FeslUnknown_00437050);
+template <>
+void eastl::insertion_sort(eastl::list<Fesl::FeslUnknown_00437050>::iterator,
+                           eastl::list<Fesl::FeslUnknown_00437050>::iterator, GroupOrder);
+int FUN_004373a0(void *, void *);
+bool FUN_0043CD40(Fesl::FeslUnknown_00437050, Fesl::FeslUnknown_00437050);
 // Resets the callback after processing the object at offset 4.
 
 struct Fesl43COwnerA
@@ -313,23 +242,22 @@ FeslList &FeslList::FUN_0043C030(const FeslList *rhs)
 
 // From src/ThirdParty_Fesl/0x0043C100_FUN_0043C100.cpp
 // FUNCTION: 0x0043C100
-FeslObject::FeslObject(const FeslObject *other) : vtable(&DAT_00AE56F8)
+Fesl::FeslUnknown_00439950::FeslUnknown_00439950(const FeslUnknown_00439950 &other) : displayName(other.displayName)
 {
-    value = other->value;
-    vec.FUN_00439D00(other->vec.last - other->vec.first);
-    vec.FUN_0043ADA0(other->vec.first, other->vec.last, (void *)(FeslObject *volatile &)other);
-    strcpy(name, other->name);
+    attributes.reserve(other.attributes.size());
+    attributes.assign(other.attributes.begin(), other.attributes.end());
+    strcpy(name, other.name);
 }
 
 // From src/ThirdParty_Fesl/0x0043C190_FUN_0043C190.cpp
 // FUNCTION: 0x0043C190
-Fesl43COwner *Fesl43COwner::FUN_0043C190(const Fesl43CInput *other)
+Fesl::FeslUnknown_00439950 &Fesl::FeslUnknown_00439950::operator=(const FeslUnknown_00439950 &other)
 {
-    helper.FUN_00439D00((other->last - other->first) >> 5);
-    helper.FUN_0043ADA0(other->first, other->last, (const Fesl43CInput *volatile &)other);
-    strcpy(text, other->text);
-    unk38 = other->unk38;
-    return this;
+    attributes.reserve(other.attributes.size());
+    attributes.assign(other.attributes.begin(), other.attributes.end());
+    strcpy(name, other.name);
+    displayName = other.displayName;
+    return *this;
 }
 
 // From src/ThirdParty_Fesl/0x0043C430_FUN_0043C430.cpp
@@ -412,12 +340,12 @@ FeslElem88 *FeslVec88::FUN_0043F290(unsigned count, FeslElem88 *srcFirst, FeslEl
 
 // From src/ThirdParty_Fesl/0x0043FAD0_FUN_0043FAD0.cpp
 // FUNCTION: 0x0043FAD0
-void Fesl43CSortedList::FUN_0043FAD0(void *p)
+void Fesl::FeslUnknown_00440040::Sort(Compare p)
 {
     if (p)
-        DAT_00BF1E04 = (int(__cdecl *)(void *, void *))p;
-    FUN_0043EE20(Fesl43CRef(unk4), Fesl43CRef(&unk4), FUN_0043cd40);
-    DAT_00BF1E04 = (int(__cdecl *)(void *, void *))FUN_004373a0;
+        DAT_00BF1E04 = reinterpret_cast<int(__cdecl *)(void *, void *)>(p);
+    eastl::insertion_sort(values.begin(), values.end(), FUN_0043CD40);
+    DAT_00BF1E04 = FUN_004373a0;
 }
 
 // From src/ThirdParty_Fesl/0x0043FD20_FUN_0043FD20.cpp

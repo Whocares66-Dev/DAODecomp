@@ -51,7 +51,9 @@ void FeslObject::FUN_0041E3B0(int value, void *arg)
 
 #include <string.h>
 #include "Fesl/FeslUnknown_0043C3A0.h"
+#include "Fesl/FeslUnknown_004424B0.h"
 #include "Fesl/TxnPacket.h"
+#include <new>
 struct TagFieldOwner
 {
     char pad[0x20];
@@ -203,9 +205,9 @@ void __stdcall FUN_004377D0(int a, int b, int c)
 {
     if (FUN_0041E260() && (FUN_0041E260()->f2() == 5 || FUN_0041E260()->f2() == 4))
     {
-        Fesl::TxnPacket buffer;
-        reinterpret_cast<Manager *>(DAT_00C1D9E4)->f24()->f13(&buffer, a, b, c);
-        reinterpret_cast<Manager *>(DAT_00C1D9E4)->f24()->f0()->f3(&buffer);
+        Fesl::TxnPacket packet;
+        reinterpret_cast<Manager *>(DAT_00C1D9E4)->f24()->f13(&packet, a, b, c);
+        reinterpret_cast<Manager *>(DAT_00C1D9E4)->f24()->f0()->f3(&packet);
     }
 }
 
@@ -301,7 +303,6 @@ int FeslU01Obj::FUN_004419B0(const FeslU01Input *input, unsigned count)
     return 0;
 }
 
-extern int DAT_00AE5858;
 void *__stdcall FUN_0041CE80(unsigned, int);
 // The shared allocator ignores ECX, but this call site supplies its context.
 typedef void *(__thiscall *AllocateCall)(void *, unsigned, int);
@@ -310,7 +311,7 @@ struct FeslU01Node
     FeslU01Node *left, *right, *parent;
     char color;
     char pad[3];
-    int vtable, unk14, unk18, unk1C, unk20, unk24;
+    Fesl::FeslUnknown_004424B0 payload;
 };
 struct FeslTree
 {
@@ -333,15 +334,9 @@ FeslU01Node *FeslTree::FUN_00442EE0(FeslU01Node *src, FeslU01Node *parent)
         do
         {
             FeslU01Node *n = (FeslU01Node *)reinterpret_cast<AllocateCall>(FUN_0041CE80)((char *)this + 0x18, 0x28, 0);
-            int *value = &n->vtable;
+            Fesl::FeslUnknown_004424B0 *value = &n->payload;
             if (value)
-            {
-                value[0] = (int)&DAT_00AE5858;
-                value[2] = p->unk18;
-                value[3] = p->unk1C;
-                value[4] = p->unk20;
-                value[5] = p->unk24;
-            }
+                new (value) Fesl::FeslUnknown_004424B0(p->payload);
             n->left = 0;
             n->right = 0;
             n->parent = prev;

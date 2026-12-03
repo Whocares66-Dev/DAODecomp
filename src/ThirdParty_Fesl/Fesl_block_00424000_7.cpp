@@ -4,6 +4,7 @@
 #include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/SystemService.h"
+#include "Fesl/GameSummaryService.h"
 #include "TransactorImpl.h"
 #include <stdio.h>
 class TagFieldOwner
@@ -64,29 +65,6 @@ __forceinline Fesl::TxnPacket::~TxnPacket()
 #include <stddef.h>
 #include <stdlib.h>
 #include <new>
-
-
-struct FeslBaseA
-{
-    virtual void b0() = 0;
-};
-struct FeslBaseB
-{
-    int unk8;
-    FeslBaseB(int p) : unk8(p)
-    {
-    }
-    virtual void b0() = 0;
-};
-struct FeslObj : FeslBaseA, FeslBaseB
-{
-    FeslObj(int p) : FeslBaseB(p)
-    {
-        FUN_00422F20();
-    }
-    virtual void b0(); // both bases' slot 0: the +4 table holds its adjustor thunk 0x00425ED0
-    void FUN_00422F20() throw();
-};
 
 // From src/ThirdParty_Fesl/0x004261B0_FUN_004261B0.cpp
 // Reads the next achievement record and advances the iterator.
@@ -185,16 +163,16 @@ void __stdcall FUN_00427130(TagFieldOwner *owner)
 // From src/ThirdParty_Fesl/0x00427DB0_FUN_00427DB0.cpp
 // Creates a 12-byte object through the FESL allocator.
 // FUNCTION: 0x00427DB0
-FeslObj *FUN_00427DB0(int param)
+Fesl::GameSummaryService *FUN_00427DB0(ServiceHubImpl *param)
 {
     void *mem;
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     if (DAT_00C1D9E0)
-        mem = DAT_00C1D9E0->vf07_Allocate(12, 0);
+        mem = DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::GameSummaryService), 0);
     else
-        mem = malloc(12);
+        mem = malloc(sizeof(Fesl::GameSummaryService));
     if (mem)
-        return new (mem) FeslObj(param);
+        return new (mem) Fesl::GameSummaryService(param);
     return 0;
 }

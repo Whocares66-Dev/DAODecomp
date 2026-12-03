@@ -1,7 +1,8 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/AllocatorImpl.h"
 #include "DirtySDK/NetConn.h"
 #include "ServiceHubImpl.h"
+#include "Fesl/FeslUnknown_00429F00.h"
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/TagFieldReader.h"
 #include "Fesl/TxnPacket.h"
@@ -10,22 +11,36 @@
 #include "Fesl/TitleParametersImpl.h"
 #include <stdio.h>
 #include <string.h>
-#include <string.h>
-#include <intrin.h>
-#pragma intrinsic(_WriteBarrier)
+#include <new>
+
+namespace Fesl
+{
+static __forceinline FeslUnknown_00429F00 *Transactions()
+{
+    AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
+    return service ? reinterpret_cast<FeslUnknown_00429F00 *>(service->vf00()) : 0;
+}
+
+__forceinline FeslUnknown_00436F30::FeslUnknown_00436F30()
+{
+    key[0] = 0;
+    name[0] = 0;
+    count = 0;
+}
+
+__forceinline FeslUnknown_00436F30::~FeslUnknown_00436F30()
+{
+    if (Transactions())
+        Transactions()->FUN_0042E390(this);
+}
+} // namespace Fesl
+
 struct List
 {
     List *next;
     List *prev;
     void FUN_0043A8C0();
     void *FUN_0041CE80(unsigned, int);
-};
-struct CleanupNode
-{
-    List links;
-    int pad8[4];
-    Fesl::FeslDateTime date1, date2;
-    int tail[18];
 };
 struct FeslU07Entry
 {
@@ -44,22 +59,6 @@ struct Group
     FeslU07Entry *last;
     int tail[3];
 };
-struct FeslContext
-{
-    void FUN_0042E390(int);
-};
-void *__stdcall FUN_0041CE80(unsigned, int);
-void __stdcall FUN_0041CEC0(void *, int);
-extern int DAT_00AE5684[], DAT_00AE5664[], DAT_00AE5518[], DAT_00AE8840[];
-namespace Physics
-{
-struct FeslU07MemoryReadStream
-{
-    int unk0;
-    void vfunction8(int *);
-    void FUN_0041CEC0(void *, int);
-};
-} // namespace Physics
 struct Interface
 {
     int **table;
@@ -73,30 +72,10 @@ __forceinline Interface *get(Interface *p, int slot)
 {
     return ((Interface * (__thiscall *)(Interface *)) p->table[slot])(p);
 }
-struct Stamp
+__forceinline Fesl::AchievementService::Owner stamp(Interface *p)
 {
-    __int64 time;
-    int flag, extra;
-};
-__forceinline Stamp stamp(Interface *p)
-{
-    Stamp s;
-    s.time = ((__int64(__thiscall *)(Interface *))p->table[2])(p);
-    s.flag = 1;
-    return s;
+    return Fesl::AchievementService::Owner(((__int64(__thiscall *)(Interface *))p->table[2])(p));
 }
-struct FeslU07Data
-{
-    int *tag;
-    int name[8];
-    int name2[8];
-    int value;
-    Stamp stamp;
-    int date[3];
-    int *listTag;
-    List list;
-    Physics::FeslU07MemoryReadStream allocator;
-};
 struct FeslU07State
 {
     int pad[21];
@@ -120,62 +99,31 @@ void __fastcall FUN_0043B390(FeslU07State *self)
         {
             for (FeslU07Entry *entry = group->first; entry != group->last;)
             {
-                FeslU07Data data;
-                data.tag = DAT_00AE5684;
-                data.stamp.time = 0;
-                data.stamp.flag = 0;
-                ((Fesl::FeslDateTime *)data.date)->Fesl::FeslDateTime::FeslDateTime();
-                data.listTag = DAT_00AE5664;
-                memset(&data.list, 0, 8);
-                data.allocator.vfunction8(DAT_00AE5518);
-                data.list.next = &data.list;
-                data.list.prev = &data.list;
-                ((char *)data.name)[0] = 0;
-                ((char *)data.name2)[0] = 0;
-                data.value = 0;
+                Fesl::FeslUnknown_00436F30 data;
                 if (!entry->name)
-                    ((char *)data.name)[0] = 0;
+                    data.key[0] = 0;
                 else
-                    strncpy((char *)data.name, (char *)entry->name, 32);
+                    strncpy(data.key, (char *)entry->name, 32);
                 if (!entry->name2)
-                    ((char *)data.name2)[0] = 0;
+                    data.name[0] = 0;
                 else
-                    strncpy((char *)data.name2, (char *)entry->name2, 32);
-                data.value = entry->value;
+                    strncpy(data.name, (char *)entry->name2, 32);
+                data.count = entry->value;
                 if (FUN_0041E260() && (kind(FUN_0041E260()) == 5 || kind(FUN_0041E260()) == 4))
                 {
                     Interface *p = get(get(reinterpret_cast<Interface *>(DAT_00C1D9E4), 18), 10);
-                    data.stamp = stamp(p);
+                    data.owner = stamp(p);
                 }
                 if (&entry->date)
-                    *(Fesl::FeslDateTime *)data.date = entry->date;
+                    data.date = entry->date;
                 List *node = (List *)(list + 1)->FUN_0041CE80(0x80, 0);
                 if (&node[1])
-                    ((Fesl::FeslUnknown_00436F30 *)&node[1])
-                        ->Fesl::FeslUnknown_00436F30::FeslUnknown_00436F30(*(Fesl::FeslUnknown_00436F30 *)&data);
+                    new (&node[1]) Fesl::FeslUnknown_00436F30(data);
                 node->next = list;
                 node->prev = list->prev;
                 list->prev->next = node;
                 list->prev = node;
-                data.tag = DAT_00AE5684;
                 ++entry;
-                Interface *p = get(reinterpret_cast<Interface *>(DAT_00C1D9E4), 24);
-                if ((p ? get(p, 0) : 0) != 0)
-                {
-                    p = get(reinterpret_cast<Interface *>(DAT_00C1D9E4), 24);
-                    ((FeslContext *)(p ? get(p, 0) : 0))->FUN_0042E390((int)&data);
-                }
-                data.listTag = DAT_00AE5664;
-                List *n = data.list.next;
-                while (n != &data.list)
-                {
-                    List *old = n;
-                    n = n->next;
-                    ((CleanupNode *)old)->date2.Fesl::FeslDateTime::~FeslDateTime();
-                    _WriteBarrier();
-                    ((CleanupNode *)old)->date1.Fesl::FeslDateTime::~FeslDateTime();
-                    data.allocator.FUN_0041CEC0(old, 0x78);
-                }
             }
         }
     }

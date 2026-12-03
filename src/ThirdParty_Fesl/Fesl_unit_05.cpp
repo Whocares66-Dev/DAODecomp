@@ -1,139 +1,38 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
 #include "Fesl/FeslDateTime.h"
-struct Owner;
-extern const char *DAT_00BF1AD8;
-int FUN_0041E160(unsigned);
+#include "Fesl/FeslUnknown_00429F00.h"
+#include "Fesl/FeslUnknown_00436F30.h"
+#include <EASTL/sort.h>
 
-#include <intrin.h>
-struct FeslContext
-{
-    void FUN_0042E390(int);
-};
-struct Service
-{
-    virtual FeslContext *Get();
-};
-struct Manager
-{
-    virtual void f00();
-    virtual void f04();
-    virtual void f08();
-    virtual void f0c();
-    virtual void f10();
-    virtual void f14();
-    virtual void f18();
-    virtual void f1c();
-    virtual void f20();
-    virtual void f24();
-    virtual void f28();
-    virtual void f2c();
-    virtual void f30();
-    virtual void f34();
-    virtual void f38();
-    virtual void f3c();
-    virtual void f40();
-    virtual void f44();
-    virtual void f48();
-    virtual void f4c();
-    virtual void f50();
-    virtual void f54();
-    virtual void f58();
-    virtual void f5c();
-    virtual Service *Get();
-};
-void __stdcall FUN_0041CEC0(void *, int);
-struct Leaf
-{
-    int data[4];
-    Fesl::FeslDateTime a, b;
-    char pad[0x58];
-};
-struct FeslU05Link
-{
-    FeslU05Link *next;
-    FeslU05Link *prev;
-};
-struct LeafNode : FeslU05Link
-{
-    Leaf value;
-};
-extern const int PTR_FUN_00AE5664, PTR_FUN_00AE5684;
-template <const int &V> struct ReceiverForVtable;
-template <> struct ReceiverForVtable<PTR_FUN_00AE5664>
-{
-    __forceinline virtual ~ReceiverForVtable() throw()
-    {
-        FeslU05Link *p = head.next;
-        while (p != &head)
-        {
-            LeafNode *n = (LeafNode *)p;
-            p = p->next;
-            n->value.b.Fesl::FeslDateTime::~FeslDateTime();
-            _ReadWriteBarrier();
-            n->value.a.Fesl::FeslDateTime::~FeslDateTime();
-            typedef void(__thiscall * D)(void *, void *, int);
-            ((D)FUN_0041CEC0)(&allocator, n, 0x78);
-        }
-    }
-    FeslU05Link head;
-    int allocator;
-};
 namespace Fesl
 {
-class FeslU05FeslDateTime
+static __forceinline FeslUnknown_00429F00 *Transactions()
 {
-  public:
-    FeslU05FeslDateTime(const FeslU05FeslDateTime &) throw();
-    int data[30];
-};
+    AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
+    return service ? reinterpret_cast<FeslUnknown_00429F00 *>(service->vf00()) : 0;
+}
+
+__forceinline FeslUnknown_00436F30::~FeslUnknown_00436F30()
+{
+    if (Transactions())
+        Transactions()->FUN_0042E390(this);
+}
 } // namespace Fesl
-template <> struct ReceiverForVtable<PTR_FUN_00AE5684>
-{
-    __forceinline virtual ~ReceiverForVtable() throw()
-    {
-        Service *s = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get();
-        if (s && s->Get())
-        {
-            Service *t = reinterpret_cast<Manager *>(DAT_00C1D9E4)->Get();
-            FeslContext *c = t ? t->Get() : 0;
-            c->FUN_0042E390((int)this);
-        }
-    }
-    char data[0x60];
-    ReceiverForVtable<PTR_FUN_00AE5664> list;
-};
-struct Rec
-{
-    Rec *operator=(const Rec &);
-};
-struct FeslU05Node
-{
-    FeslU05Node *next;
-    FeslU05Node *prev;
-    Fesl::FeslU05FeslDateTime value;
-};
+
+typedef eastl::list<Fesl::FeslUnknown_00437920> HistoryList;
+template <>
+template <>
+void HistoryList::DoInsert<HistoryList::const_iterator>(eastl::ListNodeBase *, HistoryList::const_iterator,
+                                                        HistoryList::const_iterator, eastl::false_type);
+
+typedef bool(__cdecl *GrantOrder)(Fesl::FeslUnknown_00436F30, Fesl::FeslUnknown_00436F30);
+
+// Copies the achievement record, including its timestamp and linked entries.
+// FUNCTION: 0x00439DA0 Fesl::FeslUnknown_00436F30::FeslUnknown_00436F30
+
 // Sorts a linked range of records with a supplied comparison.
 // From src/ThirdParty_Fesl/0x0043A630_FUN_0043A630.cpp
-// FUNCTION: 0x0043A630
-void FUN_0043A630(FeslU05Node *first, FeslU05Node *last,
-                  bool(__cdecl *compare)(Fesl::FeslU05FeslDateTime, Fesl::FeslU05FeslDateTime))
-{
-    if (first != last)
-        for (FeslU05Node *i = first->next; i != last; i = i->next)
-        {
-            Fesl::FeslU05FeslDateTime value(i->value);
-            FeslU05Node *previous = i->prev;
-            FeslU05Node *current = i;
-            while (current != first)
-            {
-                if (!compare(value, previous->value))
-                    break;
-                *(Rec *)&current->value = *(Rec *)&previous->value;
-                current = current->prev;
-                previous = previous->prev;
-            }
-            *(Rec *)&current->value = *(Rec *)&value;
-            ((ReceiverForVtable<PTR_FUN_00AE5684> *)&value)->ReceiverForVtable<PTR_FUN_00AE5684>::~ReceiverForVtable();
-        }
-}
+// FUNCTION: 0x0043A630 eastl::insertion_sort<eastl::ListIterator<Fesl::FeslUnknown_00436F30, ...>>
+template void eastl::insertion_sort(eastl::list<Fesl::FeslUnknown_00436F30>::iterator,
+                                    eastl::list<Fesl::FeslUnknown_00436F30>::iterator, GrantOrder);

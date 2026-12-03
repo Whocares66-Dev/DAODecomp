@@ -58,15 +58,6 @@ struct Buffers
 // Formats a FESL message for logging.
 
 extern "C" int __cdecl printf(const char *, ...);
-struct FeslData
-{
-    int unk0, unk4, unk8, unkC;
-    char unk10;
-    void *unk14;
-    int unk18;
-    short unk1C;
-};
-extern void *PTR_FUN_00ae19d0;
 struct FeslObject;
 struct FeslCallback;
 struct FeslFilter
@@ -95,8 +86,6 @@ struct FeslAllocator
     virtual void f7();
     virtual void f8(int, int);
 };
-extern unsigned char FUN_004208C0(FeslData *, FeslObject *);
-extern void FUN_0042F070(FeslData *, int);
 extern int FUN_0042F420(FeslObject *, int, FeslCallback *);
 struct FeslOwner
 {
@@ -236,22 +225,14 @@ int FeslOwner::FUN_0042FB90(FeslObject *obj, int arg)
 {
     if (filter->f10(obj))
     {
-        FeslData data;
-        data.unk0 = 0;
-        data.unk4 = 0;
-        data.unk8 = 0;
-        data.unkC = 0;
-        data.unk10 = 0;
-        data.unk14 = &PTR_FUN_00ae19d0;
-        data.unk18 = 0;
-        data.unk1C = 0;
-        unsigned char allocated = FUN_004208C0(&data, obj);
-        FUN_0042F070(&data, arg);
+        Fesl::FeslAriesPacket data;
+        unsigned char allocated = Fesl::FUN_004208C0(&data, obj);
+        FUN_0042F070(&data, (const char *)arg);
         if (allocated)
         {
             if (!reinterpret_cast<FeslAllocator *>(DAT_00C1D9E0))
                 printf("no FESL allocator defined\n");
-            reinterpret_cast<FeslAllocator *>(DAT_00C1D9E0)->f8(data.unk8, 2);
+            reinterpret_cast<FeslAllocator *>(DAT_00C1D9E0)->f8((int)data.payload, 2);
         }
         return FUN_00429C00(obj);
     }

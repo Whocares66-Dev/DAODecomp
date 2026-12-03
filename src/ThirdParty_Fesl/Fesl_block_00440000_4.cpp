@@ -1,4 +1,4 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
 #include <intrin.h>
 #include "Stub.h"
@@ -6,89 +6,53 @@
 #include <new>
 #include "Fesl/AllocatorImpl.h"
 #include "Fesl/TxnPacket.h"
+#include "Fesl/FeslUnknown_0043C330.h"
+#include "Fesl/FeslUnknown_00442250.h"
+#include "Fesl/FeslUnknown_004424B0.h"
 
-struct Elem
+typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
+template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
+template <>
+eastl::vector<eastl::pair<eastl::string, Fesl::FeslUnknown_0043C3A0>, eastl::allocator> &eastl::
+    vector<eastl::pair<eastl::string, Fesl::FeslUnknown_0043C3A0>, eastl::allocator>::operator=(
+        const eastl::vector<eastl::pair<eastl::string, Fesl::FeslUnknown_0043C3A0>, eastl::allocator> &x);
+template <> void eastl::string::RangeInitialize(const char *pBegin, const char *pEnd);
+
+namespace Fesl
 {
-    int data[8];
-};
-struct FeslAlloc
+__forceinline FeslUnknown_00439950::~FeslUnknown_00439950()
 {
-    void FUN_0041CEC0(void *, int);
-};
-struct FeslVector
+}
+__forceinline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
 {
-    Elem *first;
-    Elem *last;
-    Elem *cap;
-    FeslAlloc alloc;
-    void FUN_00438ED0(Elem *, Elem *);
-};
-extern int DAT_00AE8840, DAT_00AE56F8;
+}
+__forceinline FeslUnknown_0043C330::FeslUnknown_0043C330(const FeslUnknown_0043C330 &other)
+    : FeslUnknown_00439950(other)
+{
+    unk3C = other.unk3C;
+    entries = other.entries;
+}
+} // namespace Fesl
+
 char *FUN_0043CBE0(char *, char *, char *);
-// A 0x88-byte achievement record: its key string, then the mapped value whose
-// table pointer is at +0x10, string vector at +0x14 and date at +0x78.
-struct Fesl4404Record
-{
-    char *text;
-    char *textEnd;
-    char *textCapacity;
-    FeslAlloc textAlloc;
-    int *vtable;
-    FeslVector values;
-    char pad24[0x54];
-    int *dateVtable;
-    char pad7C[8];
-    char active;
-};
-struct Fesl4404RecordVector
+// A 0x88-byte achievement record: its key string, then the mapped value.
+typedef eastl::pair<eastl::string, Fesl::FeslUnknown_0043C3A0> RecordPair;
+struct RecordVector
 {
     char pad[0x40];
-    Fesl4404Record *first;
-    Fesl4404Record *last;
+    RecordPair *first;
+    RecordPair *last;
     void FUN_004407C0();
 };
 // Removes inactive 0x88-byte records from the range.
 
-namespace Physics
+struct GroupEntry
 {
-class Fesl4404MemoryReadStream
-{
-  public:
-    void vfunction8(const void *);
-};
-} // namespace Physics
-extern void *DAT_00AE5758;
-struct FeslBuffer
-{
-    char *begin;
-    char *current;
-    char *end;
-    Physics::Fesl4404MemoryReadStream alloc;
-    void FUN_00433270(const char *, const char *);
-};
-struct FeslObject
-{
-    void *vtable;
-    char data[56];
-    int unk3C;
-    FeslObject(const FeslObject *);
-};
-struct Vec
-{
-    int a, b, c;
-    Physics::Fesl4404MemoryReadStream alloc;
-    void FUN_0043FD80(const Vec *);
-};
-struct Fesl4404Values
-{
-    Vec vec;
-    char flag;
-};
-struct Fesl4404Entry
-{
-    FeslBuffer buffer;
-    FeslObject object;
-    Fesl4404Values values;
+    __forceinline GroupEntry(const GroupEntry &other) : first(other.first), second(other.second)
+    {
+    }
+    eastl::string first;
+    Fesl::FeslUnknown_0043C330 second;
 };
 // Copies a range of Fesl records into uninitialized storage.
 
@@ -216,18 +180,6 @@ struct Fesl4404ClassA
 // Registers a callback and submits the pending data or falls back to the next
 // request.
 
-extern int DAT_00AE5858;
-
-struct TreePayload
-{
-    int vtable;
-    __int64 unk08;
-    __int64 unk10;
-    TreePayload(const TreePayload &other) throw() : vtable((int)&DAT_00AE5858), unk08(other.unk08), unk10(other.unk10)
-    {
-    }
-};
-
 struct FeslRBNode
 {
     FeslRBNode *left;
@@ -235,7 +187,7 @@ struct FeslRBNode
     FeslRBNode *parent;
     unsigned char color;
     unsigned char pad[3];
-    TreePayload payload;
+    Fesl::FeslUnknown_004424B0 payload;
 };
 
 struct FeslTreeAllocator
@@ -247,10 +199,10 @@ struct FeslTree
 {
     char pad[0x18];
     FeslTreeAllocator allocator;
-    __forceinline FeslRBNode *DoCreateNode(const TreePayload &val)
+    __forceinline FeslRBNode *DoCreateNode(const Fesl::FeslUnknown_004424B0 &val)
     {
         FeslRBNode *node = (FeslRBNode *)allocator.FUN_0041CE80(sizeof(FeslRBNode), 0);
-        new (&node->payload) TreePayload(val);
+        new (&node->payload) Fesl::FeslUnknown_004424B0(val);
         return node;
     }
     FeslRBNode *FUN_00442E20(FeslRBNode *src, FeslRBNode *parent);
@@ -312,51 +264,20 @@ void __fastcall FUN_00425580(unsigned char *self);
 // Calls the virtual accessor, processes its field, and resets the returned
 // object.
 
-struct Fesl4404Node
-{
-    Fesl4404Node *first;
-    Fesl4404Node *next;
-    int pad08[2];
-    struct Inner
-    {
-        void FUN_004424E0();
-    } inner;
-};
-struct Fesl4404Owner
-{
-    int pad[6];
-    struct Inner
-    {
-        void FUN_0041CEC0(Fesl4404Node *, int);
-    } inner;
-    void FUN_00442330(Fesl4404Node *node);
-};
-
 // From src/ThirdParty_Fesl/0x004407C0_FUN_004407C0.cpp
 // FUNCTION: 0x004407C0
-void Fesl4404RecordVector::FUN_004407C0()
+void RecordVector::FUN_004407C0()
 {
-    Fesl4404Record *p = first;
+    RecordPair *p = first;
     while (p != last)
     {
-        if (!p->active)
+        if (!p->second.unk74)
         {
-            Fesl4404Record *next = p + 1;
+            RecordPair *next = p + 1;
             if (next < last)
                 FUN_0043CBE0((char *)next, (char *)last, (char *)p);
             --last;
-            Fesl4404Record *q = last;
-            q->dateVtable = &DAT_00AE8840;
-            _ReadWriteBarrier();
-            q->vtable = &DAT_00AE56F8;
-            FeslVector *v = &q->values;
-            v->FUN_00438ED0(v->first, v->last);
-            if (v->first)
-                v->alloc.FUN_0041CEC0(v->first, (v->cap - v->first) * 32);
-            char *s = q->text;
-            int n = q->textCapacity - s;
-            if (n > 1 && s)
-                q->textAlloc.FUN_0041CEC0(s, n);
+            last->~RecordPair();
         }
         else
             ++p;
@@ -365,41 +286,14 @@ void Fesl4404RecordVector::FUN_004407C0()
 
 // From src/ThirdParty_Fesl/0x004409A0_FUN_004409A0.cpp
 // FUNCTION: 0x004409A0
-void FUN_004409A0(Fesl4404Entry **out, Fesl4404Entry *first, Fesl4404Entry *last, Fesl4404Entry *dest)
+void FUN_004409A0(GroupEntry **out, GroupEntry *first, GroupEntry *last, GroupEntry *dest)
 {
     *out = dest;
-    if (first != last)
+    for (; first != last; ++first, ++*out)
     {
-        char *cursor = (char *)first + 0x4c;
-        do
-        {
-            Fesl4404Entry *p = *out;
-            if (p)
-            {
-                p->buffer.begin = 0;
-                p->buffer.current = 0;
-                p->buffer.end = 0;
-                p->buffer.alloc.vfunction8((cursor - 0x40));
-                p->buffer.FUN_00433270(first->buffer.begin, *(char **)(cursor - 0x48));
-                p->object.FeslObject::FeslObject((FeslObject *)(cursor - 0x3c));
-                FeslObject *obj = &p->object;
-                Fesl4404Values *v = (Fesl4404Values *)((char *)obj + 64);
-                obj->vtable = &DAT_00AE5758;
-                v->vec.a = 0;
-                v->vec.b = 0;
-                v->vec.c = 0;
-                v->vec.alloc.vfunction8("EASTL vector");
-                ((Stub *)&v->vec.alloc)->NoOp_4("EASTL vector_map");
-                obj->unk3C = ((FeslObject *)(cursor - 0x3c))->unk3C;
-                v->vec.FUN_0043FD80((Vec *)(cursor + 4));
-                char c = *(cursor + 0x14);
-                first = (Fesl4404Entry *volatile &)first;
-                v->flag = c;
-            }
-            ++*out;
-            ++first;
-            cursor += 100;
-        } while (first != last);
+        GroupEntry *p = *out;
+        if (p)
+            new (p) GroupEntry(*first);
     }
 }
 
@@ -441,20 +335,22 @@ void Fesl4404ClassA::FUN_004420E0()
     self->FUN_00441FE0();
 }
 
+#pragma inline_depth(0)
 // Recursively processes each linked node, invokes its embedded handlers, then
 // releases it. From src/ThirdParty_Fesl/0x00442330_FUN_00442330.cpp
 // FUNCTION: 0x00442330
-void Fesl4404Owner::FUN_00442330(Fesl4404Node *node)
+void Fesl::FeslUnknown_00442250::FUN_00442330(FeslTreeNode *node)
 {
     while (node)
     {
-        FUN_00442330(node->first);
-        Fesl4404Node *next = node->next;
-        node->inner.FUN_004424E0();
-        inner.FUN_0041CEC0(node, 0x28);
+        FUN_00442330(node->mpNodeRight);
+        FeslTreeNode *next = node->mpNodeLeft;
+        static_cast<Node *>(node)->value.FeslUnknown_004424B0::~FeslUnknown_004424B0();
+        allocator.Free(node, sizeof(Node));
         node = next;
     }
 }
+#pragma inline_depth()
 
 // From src/ThirdParty_Fesl/0x00442E20_FUN_00442E20.cpp
 // FUNCTION: 0x00442E20

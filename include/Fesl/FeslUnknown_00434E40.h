@@ -11,7 +11,6 @@ class FeslUnknown_00434E40
     void FUN_00434E40(unsigned count);                  // 0x00434E40
     void FUN_00434ED0(int *position, const int &value); // 0x00434ED0
 
-  private:
     struct Allocator
     {
         void *FUN_0041CE80(unsigned bytes, int flags); // 0x0041CE80

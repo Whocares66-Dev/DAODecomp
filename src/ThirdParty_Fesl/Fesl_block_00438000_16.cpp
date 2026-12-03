@@ -1,6 +1,7 @@
-// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
 #include "Fesl/FeslDateTime.h"
+#include "Fesl/FeslUnknown_0043C3A0.h"
 struct FeslRequestState
 {
     virtual void f0();
@@ -30,29 +31,23 @@ struct List : FeslGroupNode
     void FUN_0043A8C0();
 };
 
-#include <intrin.h>
-#pragma intrinsic(_ReadWriteBarrier)
-extern int DAT_00AE56F8;
-struct Elem
+typedef eastl::vector_map<eastl::string, eastl::string>::base_type AttributeVector;
+template <> void AttributeVector::DoDestroyValues(AttributeVector::pointer, AttributeVector::pointer);
+
+namespace Fesl
 {
-    int data[8];
-};
-struct FeslStringVector
+__forceinline FeslUnknown_00439950::~FeslUnknown_00439950()
 {
-    Elem *first, *last, *end;
-    int alloc;
-    void FUN_00438ED0(Elem *, Elem *);
-};
-void __stdcall FUN_0041CEC0(void *, int);
+}
+__forceinline FeslUnknown_0043C3A0::~FeslUnknown_0043C3A0()
+{
+}
+} // namespace Fesl
+
 struct FeslRecord
 {
-    char *first, *last, *end;
-    int alloc;
-    int vtable;
-    FeslStringVector block;
-    int pad[(0x78 - 0x24) / 4];
-    Fesl::FeslDateTime date;
-    char unk84;
+    eastl::string key;
+    Fesl::FeslUnknown_0043C3A0 value;
 };
 
 // From src/ThirdParty_Fesl/0x0043A8C0_FUN_0043A8C0.cpp
@@ -76,24 +71,6 @@ void List::FUN_0043A8C0()
 // FUNCTION: 0x0043B2C0
 void __stdcall FUN_0043B2C0(FeslRecord *first, FeslRecord *last)
 {
-    if (first < last)
-    {
-        FeslStringVector *b = &first->block;
-        do
-        {
-            ((Fesl::FeslDateTime *)((char *)b + 0x64))->Fesl::FeslDateTime::~FeslDateTime();
-            _ReadWriteBarrier();
-
-            *(int *)((char *)b - 4) = (int)&DAT_00AE56F8;
-            _ReadWriteBarrier();
-            b->FUN_00438ED0(b->first, b->last);
-            if (b->first)
-                ((void(__thiscall *)(int *, void *, int))FUN_0041CEC0)(&b->alloc, b->first, (b->end - b->first) * 32);
-            if (*(char **)((char *)b - 12) - first->first > 1 && first->first)
-                ((void(__thiscall *)(int *, void *, int))FUN_0041CEC0)((int *)((char *)b - 8), first->first,
-                                                                       *(char **)((char *)b - 12) - first->first);
-            ++first;
-            b = (FeslStringVector *)((char *)b + sizeof(FeslRecord));
-        } while (first < last);
-    }
+    for (; first < last; ++first)
+        first->~FeslRecord();
 }
