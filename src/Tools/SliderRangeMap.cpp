@@ -18,11 +18,8 @@ DebugOptions::SliderRangeMap::SliderRangeMap(Range defaultRange)
     range = defaultRange;
 }
 
-// VC8 emits the map copy constructor out of line here.
-#pragma inline_depth(0)
 // FUNCTION: 0x005E5B30
 DebugOptions::SliderRangeMap::SliderRangeMap(const SliderRangeMap &other)
     : ranges(other.ranges), name(other.name), range(other.range)
 {
 }
-#pragma inline_depth()
