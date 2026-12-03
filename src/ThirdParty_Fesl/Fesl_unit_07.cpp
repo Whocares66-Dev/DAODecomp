@@ -1,10 +1,10 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/FeslUnknown_00436F30.h"
-#include "Fesl/FeslUnknown_0041D1C0.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00428B40.h"
-#include "Fesl/GameManagerParameters.h"
-#include "Fesl/TitleParameters.h"
+#include "Fesl/TagFieldReader.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/TheaterService.h"
+#include "Fesl/GameManagerParametersImpl.h"
+#include "Fesl/TitleParametersImpl.h"
 #include <stdio.h>
 #include <string.h>
 class FeslBuf
@@ -27,7 +27,7 @@ class FeslObject
     void FUN_00424690(const char *, const char *);
 };
 extern Fesl::Allocator *DAT_00C1D9E0;
-extern Fesl::TitleParameters *DAT_00C1DA08;
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 namespace DirtySDK
 {
 int __cdecl NetConnStatus(int, int, void *, int);
@@ -35,7 +35,7 @@ int __cdecl NetConnStatus(int, int, void *, int);
 // Builds game session fields in a FESL object.
 // From src/ThirdParty_Fesl/0x0042D700_FUN_0042D700.cpp
 // FUNCTION: 0x0042D700
-void Fesl::FeslUnknown_00428B40::FUN_0042D700(FeslUnknown_0041F960 *out, const GameRequest *p, unsigned port)
+void Fesl::TheaterService::FUN_0042D700(TxnPacket *out, const GameRequest *p, unsigned port)
 {
     out->FUN_0041FE20();
     out->SetMessageType(0x4347414d);
@@ -44,7 +44,7 @@ void Fesl::FeslUnknown_00428B40::FUN_0042D700(FeslUnknown_0041F960 *out, const G
     out->FUN_00424580("RESERVE-HOST", p->reserveHost != 0);
     out->FUN_00424690("NAME", p->name);
     out->FUN_00424580("PORT", port);
-    switch (static_cast<GameManagerParameters *>(DAT_00C1DA08->GetGameManagerParameters())->GetDedicatedServerType())
+    switch (static_cast<GameManagerParametersImpl *>(DAT_00C1DA08->GetGameManagerParameters())->GetDedicatedServerType())
     {
     case 2:
         out->FUN_00424580("SG-PORT", p->sgPort);

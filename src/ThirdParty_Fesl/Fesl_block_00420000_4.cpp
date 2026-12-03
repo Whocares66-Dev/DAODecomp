@@ -2,10 +2,10 @@
 #include <stdio.h>
 #include <EASTL/fixed_vector.h>
 #include "Fesl/FeslUnknown_0041CE70.h"
-#include "Fesl/FeslUnknown_0041D1C0.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00422100.h"
-#include "Fesl/FeslUnknown_00422230.h"
+#include "Fesl/TagFieldReader.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/AchievementGroupDefinition.h"
+#include "Fesl/NextChunkReader.h"
 #include "DirtySDK/TagField.h"
 
 typedef eastl::VectorBase<
@@ -20,18 +20,18 @@ __forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
 {
 }
 
-__forceinline Fesl::FeslUnknown_0041D1C0::~FeslUnknown_0041D1C0()
+__forceinline Fesl::TagFieldReader::~TagFieldReader()
 {
 }
 
 // From src/ThirdParty_Fesl/0x00422100_FUN_00422100.cpp
 // FUNCTION: 0x00422100
-Fesl::FeslUnknown_00422100::FeslUnknown_00422100()
+Fesl::AchievementGroupDefinition::AchievementGroupDefinition()
 {
     name[0] = 0;
 }
 
-static __forceinline bool ReadGroupString(Fesl::FeslUnknown_0041F960 *owner, const char *key, char *out)
+static __forceinline bool ReadGroupString(Fesl::TxnPacket *owner, const char *key, char *out)
 {
     unsigned char *field = owner->FUN_0041FC40(key);
     if (field)
@@ -46,7 +46,7 @@ static __forceinline bool ReadGroupString(Fesl::FeslUnknown_0041F960 *owner, con
 // From src/ThirdParty_Fesl/0x00422120_FUN_00422120.cpp
 // Reads the next achievement group name and attributes.
 // FUNCTION: 0x00422120
-bool Fesl::FeslUnknown_00422230::FUN_00422120(FeslUnknown_00422100 *out)
+bool Fesl::NextChunkReader::FUN_00422120(AchievementGroupDefinition *out)
 {
     int storage[16];
     char *key = (char *)storage;
@@ -59,4 +59,4 @@ bool Fesl::FeslUnknown_00422230::FUN_00422120(FeslUnknown_00422100 *out)
     return true;
 }
 
-// FUNCTION: 0x004224B0 Fesl::FeslUnknown_0041D1C0::`scalar deleting destructor'
+// FUNCTION: 0x004224B0 Fesl::TagFieldReader::`scalar deleting destructor'

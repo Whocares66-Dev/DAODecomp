@@ -1,12 +1,12 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
 
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 
 namespace Fesl
 {
 
 // FUNCTION: 0x00424420
-FeslUnknown_0041F960::FeslUnknown_0041F960()
+TxnPacket::TxnPacket()
 {
     data = 0;
     length = 0;
@@ -24,7 +24,7 @@ FeslUnknown_0041F960::FeslUnknown_0041F960()
 }
 
 // FUNCTION: 0x00424460
-FeslUnknown_0041F960::FeslUnknown_0041F960(unsigned char *buffer, int size)
+TxnPacket::TxnPacket(unsigned char *buffer, int size)
 {
     data = reinterpret_cast<char *>(buffer);
     capacity = size;

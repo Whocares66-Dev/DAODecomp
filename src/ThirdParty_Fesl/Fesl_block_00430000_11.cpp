@@ -1,7 +1,7 @@
 #include "Fesl/Debug.h"
 #include "Fesl/FeslUnknown_0041D430.h"
-#include "Fesl/FeslUnknown_00431810.h"
-#include "Fesl/FeslUnknown_00431AA0.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_00431D70.h"
 #include "ServiceHubImpl.h"
 
@@ -25,9 +25,9 @@ Fesl::FeslUnknown_00431D70 &Fesl::FeslUnknown_00431D70::operator=(const FeslUnkn
 // Forwards the argument to virtual slot 16 of the inner object's target, if
 // present.
 // FUNCTION: 0x004325E0
-void Fesl::FeslUnknown_00431810::vf22(const char *value)
+void Fesl::ConnectionManagerImpl::vf22(const char *value)
 {
-    FeslUnknown_00431AA0 *owner = dispatcher;
+    ConnectionStateMachine *owner = dispatcher;
     if (owner != 0)
         owner->activeHandler->vf40(value);
 }
@@ -35,7 +35,7 @@ void Fesl::FeslUnknown_00431810::vf22(const char *value)
 // From src/ThirdParty_Fesl/0x00433C50_FUN_00433C50.cpp
 // Handles connection state notifications and reports connection errors.
 // FUNCTION: 0x00433C50
-void Fesl::FeslUnknown_00431AA0::OnStateChange(int state, TransactorImpl *connection, int *error)
+void Fesl::ConnectionStateMachine::OnStateChange(int state, TransactorImpl *connection, int *error)
 {
     if (state != 0)
     {

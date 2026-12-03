@@ -3,7 +3,7 @@
 namespace Fesl
 {
 
-class FeslUnknown_0041F960;
+class TxnPacket;
 struct LegacyCommand;
 
 // Account-service interface at 0x00AE4B7C. The complete service has
@@ -12,7 +12,7 @@ class FeslUnknown_00431180
 {
   public:
     virtual int vf00() = 0;
-    virtual LegacyCommand *vf04(FeslUnknown_0041F960 *fields) = 0;
+    virtual LegacyCommand *vf04(TxnPacket *fields) = 0;
     virtual __forceinline ~FeslUnknown_00431180()
     {
     } // 0x00431180, scalar deleting destructor

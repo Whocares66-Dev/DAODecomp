@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/AchievementService.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 #include "Fesl/LegacyCommand.h"
 #include "DirtySDK/TagField.h"
 #include <stdio.h>
@@ -104,7 +104,7 @@ void Fesl::AchievementService::FUN_00421E40()
 namespace Fesl
 {
 
-static __forceinline bool ReadTxn(FeslUnknown_0041F960 *fields, int *buffer)
+static __forceinline bool ReadTxn(TxnPacket *fields, int *buffer)
 {
     unsigned char *txn = fields->FUN_0041FC40("TXN");
     if (txn)
@@ -116,7 +116,7 @@ static __forceinline bool ReadTxn(FeslUnknown_0041F960 *fields, int *buffer)
 }
 
 // FUNCTION: 0x00425EE0
-LegacyCommand *AchievementService::vf04(FeslUnknown_0041F960 *fields)
+LegacyCommand *AchievementService::vf04(TxnPacket *fields)
 {
     int buffer[8];
     if (!ReadTxn(fields, buffer))
@@ -132,7 +132,7 @@ LegacyCommand *AchievementService::vf04(FeslUnknown_0041F960 *fields)
 }
 
 // FUNCTION: 0x00425F90
-void AchievementService::FUN_00425F90(FeslUnknown_0041F960 *fields, const char **values, unsigned count,
+void AchievementService::FUN_00425F90(TxnPacket *fields, const char **values, unsigned count,
                                       const char *name)
 {
     int key[16];
@@ -147,7 +147,7 @@ void AchievementService::FUN_00425F90(FeslUnknown_0041F960 *fields, const char *
 }
 
 // FUNCTION: 0x00426020
-void AchievementService::FUN_00426020(FeslUnknown_0041F960 *fields, const char **names, unsigned count, int chunkSize)
+void AchievementService::FUN_00426020(TxnPacket *fields, const char **names, unsigned count, int chunkSize)
 {
     const char *txn = DAT_00BF161C;
     fields->FUN_0041FE20();
@@ -158,7 +158,7 @@ void AchievementService::FUN_00426020(FeslUnknown_0041F960 *fields, const char *
 }
 
 // FUNCTION: 0x00426080
-void AchievementService::FUN_00426080(FeslUnknown_0041F960 *fields, const char **names, unsigned count, int chunkSize)
+void AchievementService::FUN_00426080(TxnPacket *fields, const char **names, unsigned count, int chunkSize)
 {
     const char *txn = DAT_00BF1628;
     fields->FUN_0041FE20();
@@ -169,7 +169,7 @@ void AchievementService::FUN_00426080(FeslUnknown_0041F960 *fields, const char *
 }
 
 // FUNCTION: 0x004260E0
-void AchievementService::FUN_004260E0(FeslUnknown_0041F960 *fields, const char **names, unsigned count, int chunkSize)
+void AchievementService::FUN_004260E0(TxnPacket *fields, const char **names, unsigned count, int chunkSize)
 {
     const char *txn = DAT_00BF1634;
     fields->FUN_0041FE20();
@@ -180,7 +180,7 @@ void AchievementService::FUN_004260E0(FeslUnknown_0041F960 *fields, const char *
 }
 
 // FUNCTION: 0x0042B980
-void AchievementService::FUN_0042B980(FeslUnknown_0041F960 *fields, const AchievementService::Owner *owners,
+void AchievementService::FUN_0042B980(TxnPacket *fields, const AchievementService::Owner *owners,
                                       unsigned count, const char *name, const char *metadata)
 {
     int value[8];
@@ -199,7 +199,7 @@ void AchievementService::FUN_0042B980(FeslUnknown_0041F960 *fields, const Achiev
 }
 
 // FUNCTION: 0x0042BAC0
-void AchievementService::FUN_0042BAC0(FeslUnknown_0041F960 *fields, const AchievementService::Owner *owner,
+void AchievementService::FUN_0042BAC0(TxnPacket *fields, const AchievementService::Owner *owner,
                                       const char **names, unsigned count, const AchievementService::Source *source)
 {
     int buffer[8];
@@ -219,7 +219,7 @@ void AchievementService::FUN_0042BAC0(FeslUnknown_0041F960 *fields, const Achiev
 }
 
 // FUNCTION: 0x0042BB70
-void AchievementService::FUN_0042BB70(FeslUnknown_0041F960 *fields, const Owner *owners, unsigned ownerCount,
+void AchievementService::FUN_0042BB70(TxnPacket *fields, const Owner *owners, unsigned ownerCount,
                                       const char **names, unsigned nameCount, unsigned chunkSize)
 {
     const char *txn = DAT_00BF1604;
@@ -232,7 +232,7 @@ void AchievementService::FUN_0042BB70(FeslUnknown_0041F960 *fields, const Owner 
 }
 
 // FUNCTION: 0x0042BBF0
-void AchievementService::FUN_0042BBF0(FeslUnknown_0041F960 *fields, const Owner *owners, unsigned ownerCount,
+void AchievementService::FUN_0042BBF0(TxnPacket *fields, const Owner *owners, unsigned ownerCount,
                                       const char **names, unsigned nameCount, unsigned chunkSize)
 {
     const char *txn = DAT_00BF1610;
@@ -245,7 +245,7 @@ void AchievementService::FUN_0042BBF0(FeslUnknown_0041F960 *fields, const Owner 
 }
 
 // FUNCTION: 0x0042BC70
-void AchievementService::FUN_0042BC70(FeslUnknown_0041F960 *fields, const Owner *owner, const char **names,
+void AchievementService::FUN_0042BC70(TxnPacket *fields, const Owner *owner, const char **names,
                                       unsigned count, DateRange *range, unsigned chunkSize)
 {
     int buffer[8];
@@ -266,7 +266,7 @@ void AchievementService::FUN_0042BC70(FeslUnknown_0041F960 *fields, const Owner 
 }
 
 // FUNCTION: 0x0042BD30
-void AchievementService::FUN_0042BD30(FeslUnknown_0041F960 *fields, const Owner *owner, const char **names,
+void AchievementService::FUN_0042BD30(TxnPacket *fields, const Owner *owner, const char **names,
                                       unsigned count, DateRange *range, unsigned chunkSize)
 {
     int buffer[8];
@@ -287,7 +287,7 @@ void AchievementService::FUN_0042BD30(FeslUnknown_0041F960 *fields, const Owner 
 }
 
 // FUNCTION: 0x0042BDF0
-void AchievementService::FUN_0042BDF0(FeslUnknown_0041F960 *fields, const Owner *owner, const char **names,
+void AchievementService::FUN_0042BDF0(TxnPacket *fields, const Owner *owner, const char **names,
                                       unsigned count, const Source *source)
 {
     const char *txn = DAT_00BF1658;
@@ -298,7 +298,7 @@ void AchievementService::FUN_0042BDF0(FeslUnknown_0041F960 *fields, const Owner 
 }
 
 // FUNCTION: 0x0042BE40
-void AchievementService::FUN_0042BE40(FeslUnknown_0041F960 *fields, const Owner *owner, const char **names,
+void AchievementService::FUN_0042BE40(TxnPacket *fields, const Owner *owner, const char **names,
                                       unsigned count, const Source *source)
 {
     const char *txn = DAT_00BF1664;
@@ -309,7 +309,7 @@ void AchievementService::FUN_0042BE40(FeslUnknown_0041F960 *fields, const Owner 
 }
 
 // FUNCTION: 0x0042BE90
-void AchievementService::FUN_0042BE90(FeslUnknown_0041F960 *fields, const Owner *owner, const char **names,
+void AchievementService::FUN_0042BE90(TxnPacket *fields, const Owner *owner, const char **names,
                                       unsigned count)
 {
     int buffer[8];
@@ -327,7 +327,7 @@ void AchievementService::FUN_0042BE90(FeslUnknown_0041F960 *fields, const Owner 
 }
 
 // FUNCTION: 0x0042BF20
-void AchievementService::FUN_0042BF20(FeslUnknown_0041F960 *fields, const Owner *owner, const char **names,
+void AchievementService::FUN_0042BF20(TxnPacket *fields, const Owner *owner, const char **names,
                                       unsigned count)
 {
     int buffer[8];
@@ -345,7 +345,7 @@ void AchievementService::FUN_0042BF20(FeslUnknown_0041F960 *fields, const Owner 
 }
 
 // FUNCTION: 0x0042BFB0
-void AchievementService::FUN_0042BFB0(FeslUnknown_0041F960 *fields, const Owner *owner, const char **names,
+void AchievementService::FUN_0042BFB0(TxnPacket *fields, const Owner *owner, const char **names,
                                       unsigned count)
 {
     int buffer[8];

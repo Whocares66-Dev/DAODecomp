@@ -1,5 +1,5 @@
 #include "Fesl/MemberCallback.h"
-#include "Fesl/FeslUnknown_00422640.h"
+#include "Fesl/PendingTransaction.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -159,7 +159,7 @@ typedef struct
 
 // From src/ThirdParty_Fesl/0x00422640_FUN_00422640.cpp
 // FUNCTION: 0x00422640
-void Fesl::FeslUnknown_00422640::Invoke(FeslUnknown_0041F960 *response)
+void Fesl::PendingTransaction::Invoke(TxnPacket *response)
 {
     Dispatch(&callback, reinterpret_cast<int>(response), reinterpret_cast<int>(context));
 }

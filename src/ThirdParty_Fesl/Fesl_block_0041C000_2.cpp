@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "Fesl/Allocator.h"
-#include "Fesl/FeslUnknown_00422640.h"
+#include "Fesl/PendingTransaction.h"
 
 void __cdecl operator delete(void *) throw();
 
@@ -88,7 +88,7 @@ int FeslObject::FUN_0041CD40(FeslObject *arg)
 
 // From src/ThirdParty_Fesl/0x0041D460_FUN_0041D460.cpp
 // FUNCTION: 0x0041D460
-bool Fesl::FeslUnknown_00422640::HasCallback() const
+bool Fesl::PendingTransaction::HasCallback() const
 {
     return callback.dispatch != 0 || callback.storage.words[0] != 0 ? 1 : 0;
 }

@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /arch:SSE2 /GF /MT /GR-
-#include "Fesl/FeslUnknown_00428B40.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TheaterService.h"
+#include "Fesl/TxnPacket.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/LegacyCommand.h"
 #include "DirtySDK/NetConn.h"
@@ -18,13 +18,13 @@ extern const char DAT_00AE4044[];
 extern const char DAT_00AE4048[];
 
 // FUNCTION: 0x00428B40
-int Fesl::FeslUnknown_00428B40::vf00()
+int Fesl::TheaterService::vf00()
 {
     return reinterpret_cast<int>(GetHub()->unkF4);
 }
 
 // FUNCTION: 0x00428B60
-Fesl::LegacyCommand *Fesl::FeslUnknown_00428B40::vf04(FeslUnknown_0041F960 *fields)
+Fesl::LegacyCommand *Fesl::TheaterService::vf04(TxnPacket *fields)
 {
     int code = fields->GetMessageType();
     if (code == -1)
@@ -43,7 +43,7 @@ Fesl::LegacyCommand *Fesl::FeslUnknown_00428B40::vf04(FeslUnknown_0041F960 *fiel
 }
 
 // FUNCTION: 0x00428BC0
-void Fesl::FeslUnknown_00428B40::FUN_00428BC0(FeslUnknown_0041F960 *packet)
+void Fesl::TheaterService::FUN_00428BC0(TxnPacket *packet)
 {
     packet->FUN_0041FE20();
     packet->SetMessageType(0x524c5354);
@@ -51,7 +51,7 @@ void Fesl::FeslUnknown_00428B40::FUN_00428BC0(FeslUnknown_0041F960 *packet)
 }
 
 // FUNCTION: 0x00428BE0
-void Fesl::FeslUnknown_00428B40::FUN_00428BE0(FeslUnknown_0041F960 *fields, int, int)
+void Fesl::TheaterService::FUN_00428BE0(TxnPacket *fields, int, int)
 {
     fields->FUN_0041FE20();
     fields->SetMessageType(0x47444154);
@@ -60,7 +60,7 @@ void Fesl::FeslUnknown_00428B40::FUN_00428BE0(FeslUnknown_0041F960 *fields, int,
 }
 
 // FUNCTION: 0x00428C10
-void Fesl::FeslUnknown_00428B40::FUN_00428C10(FeslUnknown_0041F960 *fields)
+void Fesl::TheaterService::FUN_00428C10(TxnPacket *fields)
 {
     fields->FUN_0041FE20();
     fields->SetMessageType(0x50494e47);
@@ -68,7 +68,7 @@ void Fesl::FeslUnknown_00428B40::FUN_00428C10(FeslUnknown_0041F960 *fields)
 }
 
 // FUNCTION: 0x00428C30
-void Fesl::FeslUnknown_00428B40::FUN_00428C30(FeslUnknown_0041F960 *__restrict buf, const char *prod, const char *vers,
+void Fesl::TheaterService::FUN_00428C30(TxnPacket *__restrict buf, const char *prod, const char *vers,
                                               const char *plat, const char *locale, const char *sdk)
 {
     buf->FUN_0041FE20();
@@ -84,7 +84,7 @@ void Fesl::FeslUnknown_00428B40::FUN_00428C30(FeslUnknown_0041F960 *__restrict b
 }
 
 // FUNCTION: 0x00428CE0
-void Fesl::FeslUnknown_00428B40::FUN_00428CE0(FeslUnknown_0041F960 *fields, const char *a, const char *b, const char *c,
+void Fesl::TheaterService::FUN_00428CE0(TxnPacket *fields, const char *a, const char *b, const char *c,
                                               const char *d, const char *e)
 {
     fields->FUN_0041FE20();
@@ -98,7 +98,7 @@ void Fesl::FeslUnknown_00428B40::FUN_00428CE0(FeslUnknown_0041F960 *fields, cons
 }
 
 // FUNCTION: 0x00428E50
-void Fesl::FeslUnknown_00428B40::FUN_00428E50(FeslUnknown_0041F960 *self, int param2, int param3)
+void Fesl::TheaterService::FUN_00428E50(TxnPacket *self, int param2, int param3)
 {
     self->FUN_0041FE20();
     self->SetMessageType(0x47444154);
@@ -108,7 +108,7 @@ void Fesl::FeslUnknown_00428B40::FUN_00428E50(FeslUnknown_0041F960 *self, int pa
 }
 
 // FUNCTION: 0x00428E90
-void Fesl::FeslUnknown_00428B40::FUN_00428E90(FeslUnknown_0041F960 *object, int status)
+void Fesl::TheaterService::FUN_00428E90(TxnPacket *object, int status)
 {
     switch (status)
     {
@@ -125,7 +125,7 @@ void Fesl::FeslUnknown_00428B40::FUN_00428E90(FeslUnknown_0041F960 *object, int 
 }
 
 // FUNCTION: 0x00428EF0
-void Fesl::FeslUnknown_00428B40::FUN_00428EF0(FeslUnknown_0041F960 *target, int lid, int gid, int status,
+void Fesl::TheaterService::FUN_00428EF0(TxnPacket *target, int lid, int gid, int status,
                                               const LobbyLimits *limits, const ObserverCounts *counts)
 {
     target->FUN_0041FE20();
@@ -140,7 +140,7 @@ void Fesl::FeslUnknown_00428B40::FUN_00428EF0(FeslUnknown_0041F960 *target, int 
 }
 
 // FUNCTION: 0x00429100
-void Fesl::FeslUnknown_00428B40::FUN_00429100(FeslUnknown_0041F960 *message, int param2, int param3, char param4)
+void Fesl::TheaterService::FUN_00429100(TxnPacket *message, int param2, int param3, char param4)
 {
     message->FUN_0041FE20();
     message->SetMessageType(0x55425241);
@@ -151,7 +151,7 @@ void Fesl::FeslUnknown_00428B40::FUN_00429100(FeslUnknown_0041F960 *message, int
 }
 
 // FUNCTION: 0x00429160
-void Fesl::FeslUnknown_00428B40::FUN_00429160(FeslUnknown_0041F960 *fields, int lid, int gid, unsigned port,
+void Fesl::TheaterService::FUN_00429160(TxnPacket *fields, int lid, int gid, unsigned port,
                                               unsigned internalPort, void *callback, __int64 *groups, unsigned count,
                                               int type, __int64 groupId)
 {
@@ -161,7 +161,7 @@ void Fesl::FeslUnknown_00428B40::FUN_00429160(FeslUnknown_0041F960 *fields, int 
 }
 
 // FUNCTION: 0x004291C0
-void Fesl::FeslUnknown_00428B40::FUN_004291C0(FeslUnknown_0041F960 *message, int param2, int param3)
+void Fesl::TheaterService::FUN_004291C0(TxnPacket *message, int param2, int param3)
 {
     message->FUN_0041FE20();
     message->SetMessageType(0x45434E4C);
@@ -171,7 +171,7 @@ void Fesl::FeslUnknown_00428B40::FUN_004291C0(FeslUnknown_0041F960 *message, int
 }
 
 // FUNCTION: 0x00429200
-void Fesl::FeslUnknown_00428B40::FUN_00429200(FeslUnknown_0041F960 *msg, int lid, int gid, bool allowed, int pid,
+void Fesl::TheaterService::FUN_00429200(TxnPacket *msg, int lid, int gid, bool allowed, int pid,
                                               int reason)
 {
     int storage[7];
@@ -189,7 +189,7 @@ void Fesl::FeslUnknown_00428B40::FUN_00429200(FeslUnknown_0041F960 *msg, int lid
 }
 
 // FUNCTION: 0x004292A0
-void Fesl::FeslUnknown_00428B40::FUN_004292A0(FeslUnknown_0041F960 *fields, int lid, int gid, int pid,
+void Fesl::TheaterService::FUN_004292A0(TxnPacket *fields, int lid, int gid, int pid,
                                               const FieldPair *pairs, int count)
 {
     fields->FUN_0041FE20();
@@ -210,7 +210,7 @@ void Fesl::FeslUnknown_00428B40::FUN_004292A0(FeslUnknown_0041F960 *fields, int 
 }
 
 // FUNCTION: 0x00429350
-void Fesl::FeslUnknown_00428B40::FUN_00429350(FeslUnknown_0041F960 *self, int a, int b, int c)
+void Fesl::TheaterService::FUN_00429350(TxnPacket *self, int a, int b, int c)
 {
     self->FUN_0041FE20();
     self->SetMessageType(0x504c5654);
@@ -221,7 +221,7 @@ void Fesl::FeslUnknown_00428B40::FUN_00429350(FeslUnknown_0041F960 *self, int a,
 }
 
 // FUNCTION: 0x004293B0
-void Fesl::FeslUnknown_00428B40::FUN_004293B0(FeslUnknown_0041F960 *object, int lid, int gid)
+void Fesl::TheaterService::FUN_004293B0(TxnPacket *object, int lid, int gid)
 {
     object->FUN_0041FE20();
     object->SetMessageType(0x5247414d);
@@ -231,7 +231,7 @@ void Fesl::FeslUnknown_00428B40::FUN_004293B0(FeslUnknown_0041F960 *object, int 
 }
 
 // FUNCTION: 0x004293F0
-void Fesl::FeslUnknown_00428B40::FUN_004293F0(FeslUnknown_0041F960 *fields, unsigned lid, unsigned gid, unsigned pid,
+void Fesl::TheaterService::FUN_004293F0(TxnPacket *fields, unsigned lid, unsigned gid, unsigned pid,
                                               int type, const char *reason)
 {
     fields->FUN_0041FE20();
@@ -273,7 +273,7 @@ void Fesl::FeslUnknown_00428B40::FUN_004293F0(FeslUnknown_0041F960 *fields, unsi
 }
 
 // FUNCTION: 0x004294D0
-void Fesl::FeslUnknown_00428B40::FUN_004294D0(FeslUnknown_0041F960 *obj, unsigned lid, unsigned gid,
+void Fesl::TheaterService::FUN_004294D0(TxnPacket *obj, unsigned lid, unsigned gid,
                                               const __int64 *values, unsigned count, int action, unsigned timo)
 {
     int buffer[64];
@@ -301,7 +301,7 @@ void Fesl::FeslUnknown_00428B40::FUN_004294D0(FeslUnknown_0041F960 *obj, unsigne
 }
 
 // FUNCTION: 0x004295B0
-void Fesl::FeslUnknown_00428B40::FUN_004295B0(FeslUnknown_0041F960 *packet, int value)
+void Fesl::TheaterService::FUN_004295B0(TxnPacket *packet, int value)
 {
     packet->FUN_0041FE20();
     packet->SetMessageType(0x50434e54);
@@ -310,7 +310,7 @@ void Fesl::FeslUnknown_00428B40::FUN_004295B0(FeslUnknown_0041F960 *packet, int 
 }
 
 // FUNCTION: 0x004295E0
-void Fesl::FeslUnknown_00428B40::FUN_004295E0(FeslUnknown_0041F960 *p, int lid, int gid, int pid, int reason)
+void Fesl::TheaterService::FUN_004295E0(TxnPacket *p, int lid, int gid, int pid, int reason)
 {
     int buffer[4];
     p->FUN_0041FE20();
@@ -324,7 +324,7 @@ void Fesl::FeslUnknown_00428B40::FUN_004295E0(FeslUnknown_0041F960 *p, int lid, 
 }
 
 // FUNCTION: 0x00429660
-void Fesl::FeslUnknown_00428B40::FUN_00429660(FeslUnknown_0041F960 *self, int a, int b, int c)
+void Fesl::TheaterService::FUN_00429660(TxnPacket *self, int a, int b, int c)
 {
     self->FUN_0041FE20();
     self->SetMessageType(0x44514547);
@@ -335,7 +335,7 @@ void Fesl::FeslUnknown_00428B40::FUN_00429660(FeslUnknown_0041F960 *self, int a,
 }
 
 // FUNCTION: 0x004296C0
-void Fesl::FeslUnknown_00428B40::FUN_004296C0(FeslUnknown_0041F960 *obj, unsigned lid, unsigned gid, unsigned *ids,
+void Fesl::TheaterService::FUN_004296C0(TxnPacket *obj, unsigned lid, unsigned gid, unsigned *ids,
                                               unsigned count)
 {
     int tempStorage[4];
@@ -361,7 +361,7 @@ void Fesl::FeslUnknown_00428B40::FUN_004296C0(FeslUnknown_0041F960 *obj, unsigne
 }
 
 // FUNCTION: 0x0042D600
-void Fesl::FeslUnknown_00428B40::FUN_0042D600(FeslUnknown_0041F960 *object, const char *user, int type)
+void Fesl::TheaterService::FUN_0042D600(TxnPacket *object, const char *user, int type)
 {
     object->FUN_0041FE20();
     object->SetMessageType(0x47444154);
@@ -379,7 +379,7 @@ void Fesl::FeslUnknown_00428B40::FUN_0042D600(FeslUnknown_0041F960 *object, cons
 }
 
 // FUNCTION: 0x0042D670
-void Fesl::FeslUnknown_00428B40::FUN_0042D670(FeslUnknown_0041F960 *msg, __int64 uid, int type)
+void Fesl::TheaterService::FUN_0042D670(TxnPacket *msg, __int64 uid, int type)
 {
     int buf[8];
     msg->FUN_0041FE20();
@@ -399,7 +399,7 @@ void Fesl::FeslUnknown_00428B40::FUN_0042D670(FeslUnknown_0041F960 *msg, __int64
 }
 
 // FUNCTION: 0x0042DF00
-void Fesl::FeslUnknown_00428B40::FUN_0042DF00(FeslUnknown_0041F960 *object, int type)
+void Fesl::TheaterService::FUN_0042DF00(TxnPacket *object, int type)
 {
     object->FUN_0041FE20();
     object->SetMessageType(0x5247414d);
@@ -416,7 +416,7 @@ void Fesl::FeslUnknown_00428B40::FUN_0042DF00(FeslUnknown_0041F960 *object, int 
 }
 
 // FUNCTION: 0x0042DF60
-void Fesl::FeslUnknown_00428B40::FUN_0042DF60(FeslUnknown_0041F960 *fields, int lobbyId, int gameId, int hostPlayerId)
+void Fesl::TheaterService::FUN_0042DF60(TxnPacket *fields, int lobbyId, int gameId, int hostPlayerId)
 {
     fields->FUN_0041FE20();
     fields->SetMessageType(0x484c5354);
@@ -427,7 +427,7 @@ void Fesl::FeslUnknown_00428B40::FUN_0042DF60(FeslUnknown_0041F960 *fields, int 
 }
 
 // FUNCTION: 0x0042DFC0
-void Fesl::FeslUnknown_00428B40::FUN_0042DFC0(FeslUnknown_0041F960 *fields, int lobbyId, int gameId)
+void Fesl::TheaterService::FUN_0042DFC0(TxnPacket *fields, int lobbyId, int gameId)
 {
     fields->FUN_0041FE20();
     fields->SetMessageType(0x4841434b);
@@ -437,7 +437,7 @@ void Fesl::FeslUnknown_00428B40::FUN_0042DFC0(FeslUnknown_0041F960 *fields, int 
 }
 
 // FUNCTION: 0x0042E000
-void Fesl::FeslUnknown_00428B40::FUN_0042E000(FeslUnknown_0041F960 *object, int lid, int gid, int pid, char keep)
+void Fesl::TheaterService::FUN_0042E000(TxnPacket *object, int lid, int gid, int pid, char keep)
 {
     object->FUN_0041FE20();
     object->SetMessageType(0x48584652);
@@ -449,7 +449,7 @@ void Fesl::FeslUnknown_00428B40::FUN_0042E000(FeslUnknown_0041F960 *object, int 
 }
 
 // FUNCTION: 0x0042E070
-void Fesl::FeslUnknown_00428B40::FUN_0042E070(FeslUnknown_0041F960 *object, int lid, int gid, int intPort, int port,
+void Fesl::TheaterService::FUN_0042E070(TxnPacket *object, int lid, int gid, int intPort, int port,
                                               int)
 {
     int buf[16];

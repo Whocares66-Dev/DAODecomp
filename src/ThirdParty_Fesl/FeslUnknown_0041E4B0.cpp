@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_0041E4B0.h"
+#include "Fesl/TelemetryManagerImpl.h"
 #include "ServiceHubImpl.h"
 #include <windows.h>
 #include <stdio.h>
@@ -26,20 +26,20 @@ namespace Fesl
 
 // Updates the telemetry client from the idle-listener subobject.
 // FUNCTION: 0x0041E520
-void FeslUnknown_0041E4B0::Idle(int)
+void TelemetryManagerImpl::Idle(int)
 {
     DirtySDK::TelemApiUpdate(telemetry);
 }
 
 // FUNCTION: 0x0041E530
-void FeslUnknown_0041E4B0::FUN_0041E530(char enabled)
+void TelemetryManagerImpl::FUN_0041E530(char enabled)
 {
     if (state == 2)
         DirtySDK::TelemApiControl(telemetry, 0x68616c74, enabled == 0, 0);
 }
 
 // FUNCTION: 0x0041E560
-int FeslUnknown_0041E4B0::FUN_0041E560(int type, int value, const char *text)
+int TelemetryManagerImpl::FUN_0041E560(int type, int value, const char *text)
 {
     if (DirtySDK::TelemApiStatus(telemetry, 0x68616c74, 0, 0) == 0)
     {
@@ -51,7 +51,7 @@ int FeslUnknown_0041E4B0::FUN_0041E560(int type, int value, const char *text)
 
 // Formats an integer for the telemetry event.
 // FUNCTION: 0x0041E5B0
-__declspec(noinline) int FeslUnknown_0041E4B0::FUN_0041E5B0(int type, int key, int value)
+__declspec(noinline) int TelemetryManagerImpl::FUN_0041E5B0(int type, int key, int value)
 {
     TelemetryValueText buffer = {0};
     char *text = reinterpret_cast<char *>(&buffer);
@@ -61,7 +61,7 @@ __declspec(noinline) int FeslUnknown_0041E4B0::FUN_0041E5B0(int type, int key, i
 
 // Formats a floating-point value for the telemetry event.
 // FUNCTION: 0x0041E610
-__declspec(noinline) void FeslUnknown_0041E4B0::FUN_0041E610(int type, int key, float value)
+__declspec(noinline) void TelemetryManagerImpl::FUN_0041E610(int type, int key, float value)
 {
     TelemetryValueText buffer = {0};
     char *text = reinterpret_cast<char *>(&buffer);
@@ -71,7 +71,7 @@ __declspec(noinline) void FeslUnknown_0041E4B0::FUN_0041E610(int type, int key, 
 
 // Enables event transmission and updates the telemetry interface state.
 // FUNCTION: 0x0041E670
-void FeslUnknown_0041E4B0::vf04()
+void TelemetryManagerImpl::vf04()
 {
     DirtySDK::TelemApiControl(telemetry, 0x68616c74, 0, 0);
     unk10 = 2;
@@ -82,7 +82,7 @@ void FeslUnknown_0041E4B0::vf04()
 // FUNCTION: 0x0041E7B0
 int FUN_0041E7B0(int type, int key, const char *text)
 {
-    Fesl::FeslUnknown_0041E4B0 *telemetry = static_cast<Fesl::FeslUnknown_0041E4B0 *>(DAT_00C1D9E4->managers[7]);
+    Fesl::TelemetryManagerImpl *telemetry = static_cast<Fesl::TelemetryManagerImpl *>(DAT_00C1D9E4->managers[7]);
     if (telemetry)
         return telemetry->FUN_0041E560(type, key, text);
     return -1;
@@ -91,7 +91,7 @@ int FUN_0041E7B0(int type, int key, const char *text)
 // FUNCTION: 0x0041E7E0
 int FUN_0041E7E0(int type, int key, int value)
 {
-    Fesl::FeslUnknown_0041E4B0 *telemetry = static_cast<Fesl::FeslUnknown_0041E4B0 *>(DAT_00C1D9E4->managers[7]);
+    Fesl::TelemetryManagerImpl *telemetry = static_cast<Fesl::TelemetryManagerImpl *>(DAT_00C1D9E4->managers[7]);
     if (telemetry)
         return telemetry->FUN_0041E5B0(type, key, value);
     return -1;
@@ -99,7 +99,7 @@ int FUN_0041E7E0(int type, int key, int value)
 
 // Reports the operating system and available disk space.
 // FUNCTION: 0x00423840
-void Fesl::FeslUnknown_0041E4B0::FUN_00423840()
+void Fesl::TelemetryManagerImpl::FUN_00423840()
 {
     FUN_0041E560(0x48445752, 0x4f505359, FUN_0041E700());
     float space = 0.0f;

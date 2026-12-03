@@ -4,15 +4,15 @@
 #include <stdlib.h>
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslStatService.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00428480.h"
-#include "Fesl/FeslUnknown_0041CBB0.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/RankingService.h"
+#include "Fesl/FrameworkParameters.h"
 #include "Fesl/FeslUnknown_004235B0.h"
-#include "Fesl/TitleParameters.h"
+#include "Fesl/TitleParametersImpl.h"
 #include "TransactorImpl.h"
 
 extern const char *DAT_00BF1AA8;
-extern Fesl::TitleParameters *DAT_00C1DA08;
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 typedef TransactorImpl::Transactions::base_type TransactionVector;
 
@@ -31,7 +31,7 @@ __forceinline Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const FeslUnknown
 
 // From src/ThirdParty_Fesl/0x0042CD40_FUN_0042CD40.cpp
 // FUNCTION: 0x0042CD40
-void Fesl::FeslUnknown_00428480::FUN_0042CD40(FeslUnknown_0041F960 *fields, StatUpdate *updates, unsigned count)
+void Fesl::RankingService::FUN_0042CD40(TxnPacket *fields, StatUpdate *updates, unsigned count)
 {
     int id[8], key[16], prefix[16];
     const char *value = DAT_00BF1AA8;
@@ -76,8 +76,8 @@ TransactorImpl::TransactorImpl(ServiceHubImpl *hub)
     transport = 0;
     transactionTransport = 0;
 
-    const Fesl::FeslUnknown_0041CBB0 *parameters =
-        static_cast<const Fesl::FeslUnknown_0041CBB0 *>(DAT_00C1DA08->GetFrameworkParameters());
+    const Fesl::FrameworkParameters *parameters =
+        static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters());
     unsigned count = parameters->GetMaxDefaultSimultaneousTxnCount();
     transactions.reserve(count);
     if (count > 0)

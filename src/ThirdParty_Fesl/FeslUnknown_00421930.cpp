@@ -1,13 +1,13 @@
-#include "Fesl/FeslUnknown_00421930.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/CountryListReader.h"
+#include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
-#include "Fesl/FeslUnknown_00421B90.h"
+#include "Fesl/CountryRecord.h"
 
 namespace Fesl
 {
 
 // FUNCTION: 0x00421930
-FeslUnknown_00421930 *FeslUnknown_00421930::FUN_00421930(FeslUnknown_0041F960 *fields)
+CountryListReader *CountryListReader::FUN_00421930(TxnPacket *fields)
 {
     owner = fields;
     const char *value = reinterpret_cast<const char *>(fields->FUN_0041FC40("countryList.[]"));
@@ -17,7 +17,7 @@ FeslUnknown_00421930 *FeslUnknown_00421930::FUN_00421930(FeslUnknown_0041F960 *f
 }
 
 // FUNCTION: 0x00425C30
-bool FeslUnknown_00421930::FUN_00425C30(FeslUnknown_00421B90 *record)
+bool CountryListReader::FUN_00425C30(CountryRecord *record)
 {
     bool result = record->FUN_00421B90(owner, index);
     if (!result)

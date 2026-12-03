@@ -1,4 +1,4 @@
-#include "Fesl/AchievementManagerParameters.h"
+#include "Fesl/AchievementManagerParametersImpl.h"
 #include "Fesl/Debug.h"
 
 extern Fesl::Debug *DAT_00C1D9E8;
@@ -7,14 +7,14 @@ namespace Fesl
 {
 
 // FUNCTION: 0x0041ECB0
-void AchievementManagerParameters::SetOfflineAwardIds(OfflineAwardId *ids, unsigned count)
+void AchievementManagerParametersImpl::SetOfflineAwardIds(OfflineAwardId *ids, unsigned count)
 {
     offlineAwardIds = ids;
     offlineAwardIdCount = count;
 }
 
 // FUNCTION: 0x0041ECD0
-void AchievementManagerParameters::Dump() const
+void AchievementManagerParametersImpl::Dump() const
 {
     Debug *log = DAT_00C1D9E8;
     log->Write("  AchievementManagerParameters:\n");

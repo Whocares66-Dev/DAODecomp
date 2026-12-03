@@ -3,17 +3,17 @@
 #include <stdio.h>
 #include "Fesl/Debug.h"
 #include "Fesl/FeslUnknown_0041CB10.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00422640.h"
-#include "Fesl/FeslUnknown_00427090.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/PendingTransaction.h"
+#include "Fesl/SystemService.h"
 #include "TransactorImpl.h"
 
 // FUNCTION: 0x00424F10
-int TransactorImpl::FUN_00424F10(const Fesl::FeslUnknown_0041F960 &other)
+int TransactorImpl::FUN_00424F10(const Fesl::TxnPacket &other)
 {
     unsigned length = strlen(other.GetData()) + 1;
-    Fesl::FeslUnknown_0041F960 *copy =
-        static_cast<Fesl::FeslUnknown_0041F960 *>(list.Append(length + sizeof(Fesl::FeslUnknown_0041F960)));
+    Fesl::TxnPacket *copy =
+        static_cast<Fesl::TxnPacket *>(list.Append(length + sizeof(Fesl::TxnPacket)));
     *copy = other;
     char *text = reinterpret_cast<char *>(copy + 1);
     copy->AttachBuffer(text);
@@ -22,13 +22,13 @@ int TransactorImpl::FUN_00424F10(const Fesl::FeslUnknown_0041F960 &other)
 }
 
 // FUNCTION: 0x00426F60
-Fesl::FeslUnknown_00422640::~FeslUnknown_00422640()
+Fesl::PendingTransaction::~PendingTransaction()
 {
     Reset();
 }
 
 // FUNCTION: 0x00427480
-void __cdecl FUN_00427480(void *value, Fesl::FeslUnknown_00427090 *context)
+void __cdecl FUN_00427480(void *value, Fesl::SystemService *context)
 {
     context->FUN_00427090(value);
 }

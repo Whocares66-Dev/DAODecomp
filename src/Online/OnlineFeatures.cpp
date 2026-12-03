@@ -40,7 +40,7 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslDate.h"
 #include "Fesl/FeslUnknown_00431350.h"
-#include "Fesl/FeslUnknown_0041E4B0.h"
+#include "Fesl/TelemetryManagerImpl.h"
 #include "ServiceHubImpl.h"
 #include "ECFileAccess/FileAccess.h"
 #include "ECFileAccess/Aliases.h"
@@ -78,7 +78,7 @@ extern const unsigned int DAT_00AF0440;
 extern const int DAT_00AF0454;
 
 ServiceHubImpl *FUN_0041E250();
-#include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/ConnectionManagerImpl.h"
 void FUN_00427E20();
 void FUN_0042EBD0();
 
@@ -4597,7 +4597,7 @@ void OnlineFeatures::SendOnlineTelemetry(int category, int event, ECBase::ECStri
     char payload[17];
     memset(payload, 0, sizeof(payload));
     strcpy(payload, value.ToNarrow().c_str());
-    Fesl::FeslUnknown_0041E4B0 *manager = static_cast<Fesl::FeslUnknown_0041E4B0 *>(FUN_0041E250()->GetManager7());
+    Fesl::TelemetryManagerImpl *manager = static_cast<Fesl::TelemetryManagerImpl *>(FUN_0041E250()->GetManager7());
     manager->FUN_0041E560(category, event, payload);
     if (remaining.size())
     {
@@ -4737,14 +4737,14 @@ void OnlineFeatures::OnLoginSuccess(void *name)
     }
 }
 
-#include "Fesl/FeslUnknown_0041F450.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/ServiceRegistrar.h"
+#include "Fesl/TxnPacket.h"
 #include "Fesl/FeslUnknown_00432220.h"
 #include "ServiceHubImpl.h"
-#include "Fesl/FeslUnknown_0041E4B0.h"
-#include "Fesl/FrameworkParameters.h"
-#include "Fesl/FeslUnknown_00437600.h"
-#include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/TelemetryManagerImpl.h"
+#include "Fesl/FrameworkParametersImpl.h"
+#include "Fesl/AchievementManager.h"
+#include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/FeslUnknown_00431180.h"
 #include "Fesl/LegacyCommand.h"
 #include "TransactorImpl.h"
@@ -4764,7 +4764,7 @@ void OnlineFeatures::OnLoginSuccess(void *name)
 #include "IniFile.h"
 #include "Fesl/Debug.h"
 #include "Fesl/Allocator.h"
-#include "Fesl/TitleParameters.h"
+#include "Fesl/TitleParametersImpl.h"
 
 Messages::ClassInfo OnlineFeatures::s_classInfo = {-1, 0};
 
@@ -4776,19 +4776,19 @@ void *__cdecl FUN_00A084C0(unsigned, const char *, int);
 void __cdecl FUN_00A084D0(void *, int);
 void __cdecl FUN_0042C040(Fesl::Allocator::AllocFn, Fesl::Allocator::FreeFn);
 void FUN_0042C2D0();
-Fesl::TitleParameters *FUN_0042ECA0(const char *, const char *, const char *, int, long);
+Fesl::TitleParametersImpl *FUN_0042ECA0(const char *, const char *, const char *, int, long);
 
 extern ECString g_emptyString;
 extern Fesl::LegacyCommand DAT_00BF19E4;
-int FUN_004310B0(Fesl::TitleParameters *);
+int FUN_004310B0(Fesl::TitleParametersImpl *);
 ServiceHubImpl *FUN_0041E250();
-static __forceinline Fesl::FeslUnknown_0041F450 *Registrar(Fesl::TitleParameters *title)
+static __forceinline Fesl::ServiceRegistrar *Registrar(Fesl::TitleParametersImpl *title)
 {
-    return static_cast<Fesl::FeslUnknown_0041F450 *>(title->GetSubobject1D8());
+    return static_cast<Fesl::ServiceRegistrar *>(title->GetSubobject1D8());
 }
-static __forceinline Fesl::FrameworkParameters *Framework(Fesl::TitleParameters *title)
+static __forceinline Fesl::FrameworkParametersImpl *Framework(Fesl::TitleParametersImpl *title)
 {
-    return static_cast<Fesl::FrameworkParameters *>(title->GetFrameworkParameters());
+    return static_cast<Fesl::FrameworkParametersImpl *>(title->GetFrameworkParameters());
 }
 static __forceinline Fesl::FeslUnknown_00431180 *SummaryService()
 {
@@ -4886,7 +4886,7 @@ bool OnlineFeatures::Initialize(void *locale)
             str6C74 = sku;
     }
 
-    Fesl::TitleParameters *title =
+    Fesl::TitleParametersImpl *title =
         FUN_0042ECA0("134835", "1.0", "dragonage-pc", 0x46a1, textTable.entries[1].WideToLongSigned());
     Registrar(title)->FUN_004243B0();
     if (achievementsEnabled)
@@ -4898,16 +4898,16 @@ bool OnlineFeatures::Initialize(void *locale)
     if (unkE1)
     {
         Registrar(title)->FUN_00424260();
-        p6CE0 = new Fesl::FeslUnknown_0041F960;
-        p6CE4 = new Fesl::FeslUnknown_0041F960;
+        p6CE0 = new Fesl::TxnPacket;
+        p6CE4 = new Fesl::TxnPacket;
     }
     if (unk6D08)
     {
         Registrar(title)->FUN_004242D0();
-        p6D0C = new Fesl::FeslUnknown_0041F960;
-        p6D10 = new Fesl::FeslUnknown_0041F960;
+        p6D0C = new Fesl::TxnPacket;
+        p6D10 = new Fesl::TxnPacket;
     }
-    p6D14 = new Fesl::FeslUnknown_0041F960;
+    p6D14 = new Fesl::TxnPacket;
     unsigned settings = Framework(title)->GetOptions();
     Framework(title)->SetOptions(settings);
     if (!p6EE8)
@@ -4923,10 +4923,10 @@ bool OnlineFeatures::Initialize(void *locale)
     bool result = false;
     if (!FUN_004310B0(title))
     {
-        static_cast<Fesl::FeslUnknown_0041E4B0 *>(FUN_0041E250()->GetManager7())->FUN_0041E530(1);
+        static_cast<Fesl::TelemetryManagerImpl *>(FUN_0041E250()->GetManager7())->FUN_0041E530(1);
         if (achievementsEnabled)
         {
-            static_cast<Fesl::FeslUnknown_00437600 *>(FUN_0041E250()->GetManager0())->AddListener(this);
+            static_cast<Fesl::AchievementManager *>(FUN_0041E250()->GetManager0())->AddListener(this);
             LoadProfile();
         }
         if (strB.EqualsNoCase(L"default") != true)
@@ -4934,7 +4934,7 @@ bool OnlineFeatures::Initialize(void *locale)
         else
             strA.Assign(L"");
         accountName.Set(strA);
-        Fesl::FeslUnknown_00431810 *connection = FUN_0041E260();
+        Fesl::ConnectionManagerImpl *connection = FUN_0041E260();
         if (connection)
         {
             connection->AddConnectionListener(this);

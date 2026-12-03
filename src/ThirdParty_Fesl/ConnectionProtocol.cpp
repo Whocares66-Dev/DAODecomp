@@ -1,7 +1,7 @@
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 #include "Fesl/LegacyCommand.h"
-#include "Fesl/FeslUnknown_0041CBB0.h"
-#include "Fesl/TitleParameters.h"
+#include "Fesl/FrameworkParameters.h"
+#include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/TagField.h"
 #include <string.h>
 
@@ -28,7 +28,7 @@ extern bool DAT_00c1d9f2;
 
 extern const char DAT_00AE31D8[], DAT_00AE2EF0[], DAT_00AE3AEC[], DAT_00AE3AE4[];
 extern Fesl::LegacyCommand *PTR_PTR_00bf117c[];
-extern Fesl::TitleParameters *DAT_00C1DA08;
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 // FUNCTION: 0x00422740
 void FUN_00422740()
@@ -57,7 +57,7 @@ void FUN_00422740()
     }
 }
 
-static __forceinline bool ReadTxn(Fesl::FeslUnknown_0041F960 *fields, int *buffer)
+static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 {
     unsigned char *txn = fields->FUN_0041FC40("TXN");
     if (txn)
@@ -69,7 +69,7 @@ static __forceinline bool ReadTxn(Fesl::FeslUnknown_0041F960 *fields, int *buffe
 }
 
 // FUNCTION: 0x00426FE0
-Fesl::LegacyCommand *__stdcall FUN_00426FE0(Fesl::FeslUnknown_0041F960 *fields)
+Fesl::LegacyCommand *__stdcall FUN_00426FE0(Fesl::TxnPacket *fields)
 {
     int buffer[8];
     if (!ReadTxn(fields, buffer))
@@ -85,12 +85,12 @@ Fesl::LegacyCommand *__stdcall FUN_00426FE0(Fesl::FeslUnknown_0041F960 *fields)
 }
 
 // FUNCTION: 0x004271B0
-void __stdcall FUN_004271B0(Fesl::FeslUnknown_0041F960 *fields, const char *clientString, const char *sku,
+void __stdcall FUN_004271B0(Fesl::TxnPacket *fields, const char *clientString, const char *sku,
                             const char *locale, const char *clientVersion, const char *sdkVersion,
                             const char *clientPlatform, const char *clientType)
 {
-    const Fesl::FeslUnknown_0041CBB0 *parameters =
-        static_cast<const Fesl::FeslUnknown_0041CBB0 *>(DAT_00C1DA08->GetFrameworkParameters());
+    const Fesl::FrameworkParameters *parameters =
+        static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters());
     unsigned fragmentSize = parameters->GetPacketFragmentationSize();
     const char *txn = DAT_00bf1844;
     fields->FUN_0041FE20();
@@ -110,7 +110,7 @@ void __stdcall FUN_004271B0(Fesl::FeslUnknown_0041F960 *fields, const char *clie
 }
 
 // FUNCTION: 0x004272A0
-void __stdcall FUN_004272A0(Fesl::FeslUnknown_0041F960 *receiver, int reasonCode, const char *message)
+void __stdcall FUN_004272A0(Fesl::TxnPacket *receiver, int reasonCode, const char *message)
 {
     const char *txnValue = DAT_00bf185c;
     receiver->FUN_0041FE20();
@@ -122,7 +122,7 @@ void __stdcall FUN_004272A0(Fesl::FeslUnknown_0041F960 *receiver, int reasonCode
 }
 
 // FUNCTION: 0x00427300
-void __stdcall FUN_00427300(Fesl::FeslUnknown_0041F960 *p)
+void __stdcall FUN_00427300(Fesl::TxnPacket *p)
 {
     const char *context = DAT_00bf1880;
     p->FUN_0041FE20();
@@ -131,7 +131,7 @@ void __stdcall FUN_00427300(Fesl::FeslUnknown_0041F960 *p)
 }
 
 // FUNCTION: 0x00427330
-void __stdcall FUN_00427330(Fesl::FeslUnknown_0041F960 *txn)
+void __stdcall FUN_00427330(Fesl::TxnPacket *txn)
 {
     const char *value = DAT_00bf1850;
     txn->FUN_0041FE20();
@@ -140,7 +140,7 @@ void __stdcall FUN_00427330(Fesl::FeslUnknown_0041F960 *txn)
 }
 
 // FUNCTION: 0x00427360
-void __stdcall FUN_00427360(Fesl::FeslUnknown_0041F960 *fields)
+void __stdcall FUN_00427360(Fesl::TxnPacket *fields)
 {
     const char *value = DAT_00bf1868;
     fields->FUN_0041FE20();

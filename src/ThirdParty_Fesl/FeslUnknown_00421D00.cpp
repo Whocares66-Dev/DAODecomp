@@ -1,6 +1,6 @@
-#include "Fesl/FeslUnknown_00421D00.h"
-#include "Fesl/FeslUnknown_0041CC90.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/UserInfoListReader.h"
+#include "Fesl/UserInfoRecord.h"
+#include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
 #include <stdio.h>
 
@@ -8,7 +8,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00421D00
-FeslUnknown_00421D00 *FeslUnknown_00421D00::FUN_00421D00(FeslUnknown_0041F960 *fields)
+UserInfoListReader *UserInfoListReader::FUN_00421D00(TxnPacket *fields)
 {
     count = 0;
     owner = fields;
@@ -18,14 +18,14 @@ FeslUnknown_00421D00 *FeslUnknown_00421D00::FUN_00421D00(FeslUnknown_0041F960 *f
 }
 
 // FUNCTION: 0x00425C60
-bool FeslUnknown_00421D00::FUN_00425C60(unsigned index, FeslUnknown_0041CC90 *out)
+bool UserInfoListReader::FUN_00425C60(unsigned index, UserInfoRecord *out)
 {
     int buffer[16];
     char *key = reinterpret_cast<char *>(buffer);
     if (!out || index >= count)
         return false;
     sprintf(key, "userInfo.%i.userName", index);
-    FeslUnknown_0041F960 *fields = owner;
+    TxnPacket *fields = owner;
     unsigned char *value = fields->FUN_0041FC40(key);
     if (value)
         DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(out->name), 64, (unsigned char *)"");

@@ -1,8 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <string.h>
 #include "DirtySDK/TagField.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00428480.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/RankingService.h"
 #include "Fesl/LegacyCommand.h"
 #include "ServiceHubImpl.h"
 
@@ -11,7 +11,7 @@ extern const char *DAT_00BF1AE4;
 extern const char *DAT_00BF1B08;
 int FUN_0041E160(unsigned value);
 
-static __forceinline bool ReadTxn(Fesl::FeslUnknown_0041F960 *fields, int *buffer)
+static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 {
     unsigned char *txn = fields->FUN_0041FC40("TXN");
     if (txn)
@@ -24,7 +24,7 @@ static __forceinline bool ReadTxn(Fesl::FeslUnknown_0041F960 *fields, int *buffe
 
 // Finds the stats command whose name matches the TXN tag.
 // FUNCTION: 0x00428480
-Fesl::LegacyCommand *Fesl::FeslUnknown_00428480::vf04(FeslUnknown_0041F960 *fields)
+Fesl::LegacyCommand *Fesl::RankingService::vf04(TxnPacket *fields)
 {
     int buffer[8];
     if (!ReadTxn(fields, buffer))
@@ -41,7 +41,7 @@ Fesl::LegacyCommand *Fesl::FeslUnknown_00428480::vf04(FeslUnknown_0041F960 *fiel
 }
 
 // FUNCTION: 0x004286D0
-void Fesl::FeslUnknown_00428480::FUN_004286D0(FeslUnknown_0041F960 *request, const char *key, int ownerType,
+void Fesl::RankingService::FUN_004286D0(TxnPacket *request, const char *key, int ownerType,
                                               int minRank, int maxRank, unsigned periodId, int periodPast,
                                               int rankOrder)
 {
@@ -53,7 +53,7 @@ void Fesl::FeslUnknown_00428480::FUN_004286D0(FeslUnknown_0041F960 *request, con
 }
 
 // FUNCTION: 0x00428810
-void Fesl::FeslUnknown_00428480::FUN_00428810(FeslUnknown_0041F960 *request, const char *key, unsigned periodId)
+void Fesl::RankingService::FUN_00428810(TxnPacket *request, const char *key, unsigned periodId)
 {
     const char *txn = DAT_00BF1B08;
     request->FUN_0041FE20();

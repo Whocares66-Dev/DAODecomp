@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 
-#include "Fesl/FeslUnknown_00427EC0.h"
+#include "Fesl/HostResolverImpl.h"
 #include "Fesl/Allocator.h"
 #include "ServiceHubImpl.h"
 #include "DirtySDK/Socket.h"
@@ -14,7 +14,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00427EC0
-FeslUnknown_00427EC0::FeslUnknown_00427EC0(ServiceHubImpl *owner)
+HostResolverImpl::HostResolverImpl(ServiceHubImpl *owner)
 {
     DomainPartition *target = &path;
     target->components[0][0] = 0;
@@ -30,7 +30,7 @@ FeslUnknown_00427EC0::FeslUnknown_00427EC0(ServiceHubImpl *owner)
 }
 
 // FUNCTION: 0x00427F60
-int FeslUnknown_00427EC0::FUN_00427F60(const char *name, int unused, const char *suffix, int port,
+int HostResolverImpl::FUN_00427F60(const char *name, int unused, const char *suffix, int port,
                                        const Callbacks &callbacks)
 {
     int storage[33];
@@ -52,7 +52,7 @@ int FeslUnknown_00427EC0::FUN_00427F60(const char *name, int unused, const char 
 }
 
 // FUNCTION: 0x004280D0
-void FeslUnknown_00427EC0::vf0C(int, int, int port, const Callbacks &callbacks)
+void HostResolverImpl::vf0C(int, int, int port, const Callbacks &callbacks)
 {
     if (port <= 0)
         port = overridePort;
@@ -60,7 +60,7 @@ void FeslUnknown_00427EC0::vf0C(int, int, int port, const Callbacks &callbacks)
 }
 
 // FUNCTION: 0x00428100
-void FeslUnknown_00427EC0::vf10(int, int, int port, const Callbacks &callbacks)
+void HostResolverImpl::vf10(int, int, int port, const Callbacks &callbacks)
 {
     if (port <= 0)
         port = defaultPort;
@@ -68,32 +68,32 @@ void FeslUnknown_00427EC0::vf10(int, int, int port, const Callbacks &callbacks)
 }
 
 // FUNCTION: 0x00428130
-void FeslUnknown_00427EC0::SetDefaultHost(const char *host, int port)
+void HostResolverImpl::SetDefaultHost(const char *host, int port)
 {
     strncpy(defaultHost, host, sizeof(defaultHost));
     defaultPort = port;
 }
 
 // FUNCTION: 0x00428160
-void FeslUnknown_00427EC0::SetOverrideHost(const char *host, int port)
+void HostResolverImpl::SetOverrideHost(const char *host, int port)
 {
     strncpy(overrideHost, host, sizeof(overrideHost));
     overridePort = port;
 }
 
 // FUNCTION: 0x00428190
-DomainPartition *FeslUnknown_00427EC0::GetDomainPartition()
+DomainPartition *HostResolverImpl::GetDomainPartition()
 {
     return &path;
 }
 
 // FUNCTION: 0x004281A0
-void FeslUnknown_00427EC0::SetDomainPartition(const DomainPartition &partition)
+void HostResolverImpl::SetDomainPartition(const DomainPartition &partition)
 {
     path = partition;
 }
 
-__forceinline int FeslUnknown_00427EC0::FindAvailableEntry()
+__forceinline int HostResolverImpl::FindAvailableEntry()
 {
     int index = 0;
     Entry *entry = entries;
@@ -108,7 +108,7 @@ __forceinline int FeslUnknown_00427EC0::FindAvailableEntry()
 }
 
 // FUNCTION: 0x004281D0
-int FeslUnknown_00427EC0::Lookup(const char *host, int port, const Callbacks &callbacks)
+int HostResolverImpl::Lookup(const char *host, int port, const Callbacks &callbacks)
 {
     if (count < 4)
     {
@@ -127,9 +127,9 @@ int FeslUnknown_00427EC0::Lookup(const char *host, int port, const Callbacks &ca
 }
 
 // Unregisters the listener base from the hub while lookups are outstanding.
-// FUNCTION: 0x00428380 Fesl::FeslUnknown_00427EC0::`scalar deleting destructor'
-// FUNCTION: 0x004231A0 Fesl::FeslUnknown_004231A0::`scalar deleting destructor'
-__forceinline FeslUnknown_00427EC0::~FeslUnknown_00427EC0()
+// FUNCTION: 0x00428380 Fesl::HostResolverImpl::`scalar deleting destructor'
+// FUNCTION: 0x004231A0 Fesl::HostResolver::`scalar deleting destructor'
+__forceinline HostResolverImpl::~HostResolverImpl()
 {
     if (count > 0)
         hub->RemoveListener(this);
@@ -139,11 +139,11 @@ __forceinline FeslUnknown_00427EC0::~FeslUnknown_00427EC0()
 
 // Creates the hostname lookup manager for the service hub.
 // FUNCTION: 0x00428400
-Fesl::FeslUnknown_00427EC0 *FUN_00428400(ServiceHubImpl *hub)
+Fesl::HostResolverImpl *FUN_00428400(ServiceHubImpl *hub)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
-    void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::FeslUnknown_00427EC0), 0)
-                                : malloc(sizeof(Fesl::FeslUnknown_00427EC0));
-    return memory ? new (memory) Fesl::FeslUnknown_00427EC0(hub) : 0;
+    void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::HostResolverImpl), 0)
+                                : malloc(sizeof(Fesl::HostResolverImpl));
+    return memory ? new (memory) Fesl::HostResolverImpl(hub) : 0;
 }

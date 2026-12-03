@@ -2,7 +2,7 @@
 namespace Fesl
 {
 // 0x0042E390 cancels transactions belonging to an object, via 0x00429F00.
-class FeslUnknown_0041F960;
+class TxnPacket;
 class FeslUnknown_00429F00
 {
   public:

@@ -5,13 +5,13 @@
 #include "Fesl/Debug.h"
 #include "Fesl/FeslUnknown_0042A320.h"
 #include "Fesl/TreeNode.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
 
 extern Fesl::Allocator *DAT_00C1D9E0;
-extern Fesl::TitleParameters *DAT_00C1DA08;
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 extern Fesl::Debug *DAT_00C1D9E8;
 
 // FUNCTION: 0x0041E250
@@ -21,7 +21,7 @@ ServiceHubImpl *FUN_0041E250()
 }
 
 // FUNCTION: 0x004252C0
-void *__stdcall FUN_004252C0(const ServiceHubImpl *hub, const Fesl::FeslUnknown_0041F960 *fields)
+void *__stdcall FUN_004252C0(const ServiceHubImpl *hub, const Fesl::TxnPacket *fields)
 {
     switch (fields->GetMessageType())
     {
@@ -63,7 +63,7 @@ void *__stdcall FUN_004252C0(const ServiceHubImpl *hub, const Fesl::FeslUnknown_
 }
 
 // FUNCTION: 0x0042F920
-Fesl::TitleParameters *ServiceHubImpl::GetTitleParameters()
+Fesl::TitleParametersImpl *ServiceHubImpl::GetTitleParameters()
 {
     return DAT_00C1DA08;
 }
@@ -155,7 +155,7 @@ __forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
 // Reports services and managers that were not cleaned up; the members' destructors free the registration tree and
 // the vector's overflow storage.
 // FUNCTION: 0x0042FFB0 ServiceHubImpl::`scalar deleting destructor'
-// FUNCTION: 0x0041CB50 Fesl::FeslUnknown_0041CB50::`scalar deleting destructor'
+// FUNCTION: 0x0041CB50 Fesl::ServiceHub::`scalar deleting destructor'
 // FUNCTION: 0x0042F830
 ServiceHubImpl::~ServiceHubImpl() throw()
 {

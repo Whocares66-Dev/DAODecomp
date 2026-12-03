@@ -3,11 +3,11 @@
 #include "DirtySDK/NetConn.h"
 #include "Fesl/ConnectionListener.h"
 #include "Fesl/FeslUnknown_0041CC70.h"
-#include "Fesl/FeslUnknown_0041E4B0.h"
-#include "Fesl/FeslUnknown_0041F450.h"
+#include "Fesl/TelemetryManagerImpl.h"
+#include "Fesl/ServiceRegistrar.h"
 #include "Fesl/FeslUnknown_00431710.h"
-#include "Fesl/FeslUnknown_00431810.h"
-#include "Fesl/FeslUnknown_00431AA0.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_00431E40.h"
 #include "Fesl/FeslUnknown_00431E50.h"
 #include "Fesl/FeslUnknown_00431ED0.h"
@@ -15,13 +15,13 @@
 #include "Fesl/FeslUnknown_00432B50.h"
 #include "Fesl/FeslUnknown_00433580.h"
 #include "Fesl/FeslUnknown_00433760.h"
-#include "Fesl/FeslUnknown_00435070.h"
-#include "Fesl/TitleParameters.h"
+#include "Fesl/ConnectionSession.h"
+#include "Fesl/TitleParametersImpl.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 
-extern Fesl::FeslUnknown_00431810 *DAT_00C1DA20;
-extern Fesl::TitleParameters *DAT_00C1DA08;
+extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 namespace Fesl
 {
@@ -39,7 +39,7 @@ static __forceinline unsigned LoadStatus(const int *status)
     return *(volatile unsigned *)status;
 }
 
-static __forceinline FeslUnknown_00433210 *ActiveListeners(FeslUnknown_00431AA0 *owner)
+static __forceinline ListenerList *ActiveListeners(ConnectionStateMachine *owner)
 {
     return owner->overrideListeners ? owner->overrideListeners : &owner->listeners;
 }
@@ -48,7 +48,7 @@ static __forceinline FeslUnknown_00433210 *ActiveListeners(FeslUnknown_00431AA0 
 using namespace Fesl;
 
 // Handler 14's destructor chain is inline here.
-__forceinline FeslUnknown_004311C0::~FeslUnknown_004311C0()
+__forceinline StateHandler::~StateHandler()
 {
 }
 
@@ -57,7 +57,7 @@ __forceinline FeslUnknown_004311C0::~FeslUnknown_004311C0()
 // FUNCTION: 0x00431E50
 void FeslUnknown_00431E50::OnActivate(int arg)
 {
-    FeslUnknown_00431AA0 *owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+    ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     ServiceHubImpl *hub = DAT_00C1D9E4;
     owner->unk74 = 4;
     if (hub->managers[3])
@@ -90,20 +90,20 @@ int FeslUnknown_00431F10::vf36()
 // FUNCTION: 0x004322B0
 void FeslUnknown_0041D430::vf50()
 {
-    static_cast<FeslUnknown_00431AA0 *>(dispatcher)->FUN_00431AB0();
+    static_cast<ConnectionStateMachine *>(dispatcher)->FUN_00431AB0();
 }
 
 // Folded with vf50 at 0x004322B0.
 void FeslUnknown_0041D430::vf54()
 {
-    static_cast<FeslUnknown_00431AA0 *>(dispatcher)->FUN_00431AB0();
+    static_cast<ConnectionStateMachine *>(dispatcher)->FUN_00431AB0();
 }
 
 // From src/ThirdParty_Fesl/0x00432590_FUN_00432590.cpp
 // FUNCTION: 0x00432590
-void FeslUnknown_00431810::vf20(int a, int b, int c)
+void ConnectionManagerImpl::vf20(int a, int b, int c)
 {
-    FeslUnknown_00431AA0 *owner = dispatcher;
+    ConnectionStateMachine *owner = dispatcher;
     if (owner)
         owner->activeHandler->vf38(a, b, 0, c);
 }
@@ -111,13 +111,13 @@ void FeslUnknown_00431810::vf20(int a, int b, int c)
 // Reports the error and tells the listeners which step failed.
 // From src/ThirdParty_Fesl/0x00432700_FUN_00432700.cpp
 // FUNCTION: 0x00432700
-void FeslUnknown_00431AA0::FUN_00432700(int op, int error)
+void ConnectionStateMachine::FUN_00432700(int op, int error)
 {
     if (error == 0xa0 || error == 0xa3)
         FUN_0041E7E0(0x41434354, 0x45525252, error);
     if (op == 2)
     {
-        FeslUnknown_00433210 *p = overrideListeners;
+        ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
         p->FUN_00438090(&ConnectionListener::OnDisconnected, error);
@@ -125,7 +125,7 @@ void FeslUnknown_00431AA0::FUN_00432700(int op, int error)
     }
     if (op == 3)
     {
-        FeslUnknown_00433210 *p = overrideListeners;
+        ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
         p->FUN_00438090(reinterpret_cast<ListenerStatus>(&ConnectionListener::vf18), error);
@@ -133,7 +133,7 @@ void FeslUnknown_00431AA0::FUN_00432700(int op, int error)
     }
     if (op == 4)
     {
-        FeslUnknown_00433210 *p = overrideListeners;
+        ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
         p->FUN_00438090(&ConnectionListener::OnConnectionLost, error);
@@ -141,7 +141,7 @@ void FeslUnknown_00431AA0::FUN_00432700(int op, int error)
     }
     if (op == 5)
     {
-        FeslUnknown_00433210 *p = overrideListeners;
+        ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
         p->FUN_00438090(&ConnectionListener::OnTermsOfServiceError, error);
@@ -161,7 +161,7 @@ void FeslUnknown_00431AA0::FUN_00432700(int op, int error)
     }
     if (op == 8)
     {
-        FeslUnknown_00433210 *p = overrideListeners;
+        ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
         p->FUN_00438090(&ConnectionListener::OnPersonaListFailed, error);
@@ -169,7 +169,7 @@ void FeslUnknown_00431AA0::FUN_00432700(int op, int error)
     }
     if (op == 9)
     {
-        FeslUnknown_00433210 *p = overrideListeners;
+        ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
         p->FUN_00438090(&ConnectionListener::OnLoginError, error);
@@ -177,7 +177,7 @@ void FeslUnknown_00431AA0::FUN_00432700(int op, int error)
     }
     if (op == 10)
     {
-        FeslUnknown_00433210 *p = overrideListeners;
+        ListenerList *p = overrideListeners;
         if (!p)
             p = &listeners;
         p->FUN_00438090(reinterpret_cast<ListenerStatus>(&ConnectionListener::vf34), error);
@@ -189,7 +189,7 @@ void FeslUnknown_00431AA0::FUN_00432700(int op, int error)
 // FUNCTION: 0x00432C10
 void FeslUnknown_00432B50::vf4C()
 {
-    FeslUnknown_00431AA0 *owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+    ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     int account = reinterpret_cast<int>(owner->session->account);
     if (clearText != 0)
     {
@@ -207,7 +207,7 @@ void FeslUnknown_00432B50::vf4C()
 // FUNCTION: 0x00432C70
 void FeslUnknown_00431E40::vf4C()
 {
-    FeslUnknown_00431AA0 *owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+    ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     void *list = owner->session->list04;
     (owner->overrideListeners ? owner->overrideListeners : &owner->listeners)
         ->FUN_00437E20(reinterpret_cast<ListenerPair>(&ConnectionListener::OnPersonaNameSuggested), list,
@@ -224,7 +224,7 @@ FeslUnknown_00431E50 *EmitHandler14()
 // Searches the listener list and clears the matching entry.
 // From src/ThirdParty_Fesl/0x004332E0_FUN_004332E0.cpp
 // FUNCTION: 0x004332E0
-void FeslUnknown_00431810::RemoveConnectionListener(ConnectionListener *listener)
+void ConnectionManagerImpl::RemoveConnectionListener(ConnectionListener *listener)
 {
     if (listener)
     {
@@ -257,8 +257,8 @@ void FeslUnknown_00431ED0::vf0C()
 {
     if (pending != 0)
     {
-        FeslUnknown_00431AA0 *owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
-        FeslUnknown_00433210 *target = owner->overrideListeners;
+        ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
+        ListenerList *target = owner->overrideListeners;
         if (target == 0)
         {
             target = &owner->listeners;
@@ -278,7 +278,7 @@ FeslUnknown_00433760::FeslUnknown_00433760(const FeslUnknown_00431710 *source) :
 // Ends the session when one is active, then tells the state listeners (slot 7) and resets the title's subobject.
 // From src/ThirdParty_Fesl/0x00433EC0_FUN_00433EC0.cpp
 // FUNCTION: 0x00433EC0
-void FeslUnknown_00431AA0::FUN_00433EC0()
+void ConnectionStateMachine::FUN_00433EC0()
 {
     if (activeHandler && (unk74 || unk78))
     {
@@ -288,7 +288,7 @@ void FeslUnknown_00431AA0::FUN_00433EC0()
             handler->vf0C();
     }
     DAT_00C1DA20->GetStateListeners()->FUN_00433210(&FeslUnknown_0041CC70::vf1C);
-    static_cast<FeslUnknown_0041F450 *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F5E0();
+    static_cast<ServiceRegistrar *>(DAT_00C1DA08->GetSubobject1D8())->FUN_0041F5E0();
 }
 
 // Sends a state message through the dispatcher unless it is busy.
@@ -296,7 +296,7 @@ void FeslUnknown_00431AA0::FUN_00433EC0()
 // FUNCTION: 0x00433F20
 bool FeslUnknown_0041D430::FUN_00433F20(int status)
 {
-    FeslUnknown_00431AA0 *owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+    ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     unsigned st = LoadStatus(&owner->session->settings.mode);
     if ((st == 0 || st == 1) && owner->unk12A == 0)
     {

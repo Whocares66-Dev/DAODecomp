@@ -7,10 +7,10 @@
 #include "ErrorQueue.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/Debug.h"
-#include "Fesl/FeslUnknown_0041D1C0.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00422640.h"
-#include "Fesl/FeslUnknown_00428B40.h"
+#include "Fesl/TagFieldReader.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/PendingTransaction.h"
+#include "Fesl/TheaterService.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 
@@ -21,12 +21,12 @@ __forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
 {
 }
 
-__forceinline Fesl::FeslUnknown_0041F960::~FeslUnknown_0041F960()
+__forceinline Fesl::TxnPacket::~TxnPacket()
 {
     FUN_0041F960();
 }
 
-__forceinline Fesl::FeslUnknown_00428B40::FeslUnknown_00428B40(::ServiceHubImpl *hub) : FeslUnknown_00421660(hub)
+__forceinline Fesl::TheaterService::TheaterService(::ServiceHubImpl *hub) : FeslUnknown_00421660(hub)
 {
     FUN_004238B0();
 }
@@ -72,8 +72,8 @@ void ServiceHubImpl::FUN_00428900()
 
 // Builds a lobby list request and writes its filters and favorites.
 // FUNCTION: 0x00428D60
-void Fesl::FeslUnknown_00428B40::FUN_00428D60(FeslUnknown_0041F960 *out, char fav, char full, char priv, char closed,
-                                              unsigned size, FeslUnknown_0041D1C0 *attrs, const char *player,
+void Fesl::TheaterService::FUN_00428D60(TxnPacket *out, char fav, char full, char priv, char closed,
+                                              unsigned size, TagFieldReader *attrs, const char *player,
                                               const char *game, const char *playerUid, const char *gameUid)
 {
     out->FUN_0041FE20();
@@ -94,13 +94,13 @@ void Fesl::FeslUnknown_00428B40::FUN_00428D60(FeslUnknown_0041F960 *out, char fa
 
 // Creates the lobby service for the shared hub.
 // FUNCTION: 0x004297C0
-Fesl::FeslUnknown_00428B40 *FUN_004297C0(ServiceHubImpl *hub)
+Fesl::TheaterService *FUN_004297C0(ServiceHubImpl *hub)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
-    void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::FeslUnknown_00428B40), 0)
-                                : malloc(sizeof(Fesl::FeslUnknown_00428B40));
-    return memory ? new (memory) Fesl::FeslUnknown_00428B40(hub) : 0;
+    void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::TheaterService), 0)
+                                : malloc(sizeof(Fesl::TheaterService));
+    return memory ? new (memory) Fesl::TheaterService(hub) : 0;
 }
 
 // From src/ThirdParty_Fesl/0x00429AF0_FUN_00429AF0.cpp
@@ -117,7 +117,7 @@ FeslUnknown_00429AF0::FeslUnknown_00429AF0()
 
 // Handles a request timeout and dispatches its callback if present.
 // FUNCTION: 0x00429F00
-void TransactorImpl::FUN_00429F00(Fesl::FeslUnknown_00422640 *transaction, int status)
+void TransactorImpl::FUN_00429F00(Fesl::PendingTransaction *transaction, int status)
 {
     if (transaction)
     {
@@ -132,7 +132,7 @@ void TransactorImpl::FUN_00429F00(Fesl::FeslUnknown_00422640 *transaction, int s
         {
             {
                 unsigned char buffer[0x100];
-                Fesl::FeslUnknown_0041F960 fields(buffer, 0x100);
+                Fesl::TxnPacket fields(buffer, 0x100);
                 DAT_00C1D9E8->Printf(0, "TID %i --- timeout of Nonblock request\n", transaction->id);
                 transactionTransport->vf04(&fields, transaction->id);
                 fields.SetStatus(status);

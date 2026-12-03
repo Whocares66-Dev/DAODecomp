@@ -1,5 +1,5 @@
-#include "Fesl/FeslUnknown_00421A30.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/NameListReader.h"
+#include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
 #include <intrin.h>
 #include <stdio.h>
@@ -8,7 +8,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00421A30
-FeslUnknown_00421A30 *FeslUnknown_00421A30::FUN_00421A30(FeslUnknown_0041F960 *fields)
+NameListReader *NameListReader::FUN_00421A30(TxnPacket *fields)
 {
     owner = fields;
     const char *value = reinterpret_cast<const char *>(fields->FUN_0041FC40("names.[]"));
@@ -31,7 +31,7 @@ FeslUnknown_00421A30 *FeslUnknown_00421A30::FUN_00421A30(FeslUnknown_0041F960 *f
 }
 
 // FUNCTION: 0x00421A70
-bool FeslUnknown_00421A30::FUN_00421A70(char *out, int size)
+bool NameListReader::FUN_00421A70(char *out, int size)
 {
     int storage[16];
     char *key = reinterpret_cast<char *>(storage);

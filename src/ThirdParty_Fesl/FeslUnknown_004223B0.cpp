@@ -1,12 +1,12 @@
-#include "Fesl/FeslUnknown_004223B0.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/ExceptionListReader.h"
+#include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
 #include <stdio.h>
 
 namespace Fesl
 {
 
-static __forceinline bool ReadExceptionName(FeslUnknown_0041F960 *owner, const char *key, char *name, int size)
+static __forceinline bool ReadExceptionName(TxnPacket *owner, const char *key, char *name, int size)
 {
     unsigned char *value = owner->FUN_0041FC40(key);
     if (value)
@@ -19,7 +19,7 @@ static __forceinline bool ReadExceptionName(FeslUnknown_0041F960 *owner, const c
 }
 
 // FUNCTION: 0x004223B0
-bool FeslUnknown_004223B0::FUN_004223B0(char *name, int size, int *error)
+bool ExceptionListReader::FUN_004223B0(char *name, int size, int *error)
 {
     int storage[16];
     char *key = reinterpret_cast<char *>(storage);

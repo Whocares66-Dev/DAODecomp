@@ -1,15 +1,15 @@
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
-#include "Fesl/FeslUnknown_00422640.h"
-#include "Fesl/FeslUnknown_00426A80.h"
-#include "Fesl/FeslUnknown_00427EC0.h"
+#include "Fesl/PendingTransaction.h"
+#include "Fesl/AriesConnection.h"
+#include "Fesl/HostResolverImpl.h"
 #include "Fesl/FeslUnknown_00431180.h"
-#include "Fesl/FeslUnknown_00442710.h"
-#include "Fesl/FeslUnknown_0041F700.h"
+#include "Fesl/UserManagerImpl.h"
+#include "Fesl/CoreServicesRegistration.h"
 
 // From src/ThirdParty_Fesl/0x0041D480_FUN_0041D480.cpp
 // FUNCTION: 0x0041D480
-bool Fesl::FeslUnknown_00422640::HasStatusCallback() const
+bool Fesl::PendingTransaction::HasStatusCallback() const
 {
     return statusCallback.dispatch != 0 || statusCallback.storage.words[0] != 0;
 }
@@ -34,10 +34,10 @@ void ServiceHubImpl::FUN_0041E330()
 // From src/ThirdParty_Fesl/0x0041F700_FUN_0041F700.cpp
 // Tears down the core services (chunk, account, user manager).
 // FUNCTION: 0x0041F700
-void Fesl::FeslUnknown_0041F700::Shutdown()
+void Fesl::CoreServicesRegistration::Shutdown()
 {
     DAT_00C1D9E4->FUN_0041E330();
-    FeslUnknown_00442710 *&manager = reinterpret_cast<FeslUnknown_00442710 *&>(DAT_00C1D9E4->managers[5]);
+    UserManagerImpl *&manager = reinterpret_cast<UserManagerImpl *&>(DAT_00C1D9E4->managers[5]);
     if (manager)
         delete manager;
     manager = 0;

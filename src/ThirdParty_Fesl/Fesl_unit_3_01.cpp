@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_00442710.h"
+#include "Fesl/UserManagerImpl.h"
 #include "Fesl/FeslUnknown_0041E270.h"
 #include "Fesl/FeslUnknown_00422490.h"
 
@@ -8,7 +8,7 @@ namespace Fesl
 
 // Searches the list at +0x18 for the entry whose slot-3 value (GetUnkAC) equals value.
 // FUNCTION: 0x00442890
-FeslUnknown_0041E270 *FeslUnknown_00442710::FUN_00442890(int value)
+FeslUnknown_0041E270 *UserManagerImpl::FUN_00442890(int value)
 {
     FeslUnknown_0041E270 *result = 0;
     FeslUnknown_00422490 *node = entries.head;

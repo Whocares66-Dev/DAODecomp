@@ -1,10 +1,10 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_0041F450.h"
-#include "Fesl/FeslUnknown_0041F700.h"
-#include "Fesl/FeslUnknown_0041F7B0.h"
-#include "Fesl/FeslUnknown_0041F7F0.h"
-#include "Fesl/FeslUnknown_0041F830.h"
-#include "Fesl/FeslUnknown_0041F890.h"
+#include "Fesl/ServiceRegistrar.h"
+#include "Fesl/CoreServicesRegistration.h"
+#include "Fesl/GameSummaryServiceRegistration.h"
+#include "Fesl/RankingServiceRegistration.h"
+#include "Fesl/AchievementManagerRegistration.h"
+#include "Fesl/TelemetryManagerRegistration.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/Debug.h"
 #include <new>
@@ -19,19 +19,19 @@ namespace Fesl
 {
 
 // FUNCTION: 0x0041F450
-void FeslUnknown_0041F450::FUN_0041F450()
+void ServiceRegistrar::FUN_0041F450()
 {
-    FeslUnknown_00421610 *node = first;
+    RegisteredService *node = first;
     while (node)
     {
-        FeslUnknown_00421610 *next = node->next;
+        RegisteredService *next = node->next;
         delete node;
         node = next;
     }
     node = otherFirst;
     while (node)
     {
-        FeslUnknown_00421610 *next = node->next;
+        RegisteredService *next = node->next;
         delete node;
         node = next;
     }
@@ -42,7 +42,7 @@ void FeslUnknown_0041F450::FUN_0041F450()
 }
 
 // FUNCTION: 0x0041F4A0
-void FeslUnknown_0041F450::FUN_0041F4A0(FeslUnknown_00421610 *node)
+void ServiceRegistrar::FUN_0041F4A0(RegisteredService *node)
 {
     if (!first)
     {
@@ -50,7 +50,7 @@ void FeslUnknown_0041F450::FUN_0041F4A0(FeslUnknown_00421610 *node)
         first = node;
         return;
     }
-    FeslUnknown_00421610 *existing = first;
+    RegisteredService *existing = first;
     do
     {
         if (strcmp(existing->Name(), node->Name()) == 0)
@@ -66,7 +66,7 @@ void FeslUnknown_0041F450::FUN_0041F4A0(FeslUnknown_00421610 *node)
 }
 
 // FUNCTION: 0x0041F530
-void FeslUnknown_0041F450::FUN_0041F530(FeslUnknown_00421610 *node)
+void ServiceRegistrar::FUN_0041F530(RegisteredService *node)
 {
     if (!otherFirst)
     {
@@ -74,7 +74,7 @@ void FeslUnknown_0041F450::FUN_0041F530(FeslUnknown_00421610 *node)
         otherFirst = node;
         return;
     }
-    FeslUnknown_00421610 *existing = otherFirst;
+    RegisteredService *existing = otherFirst;
     do
     {
         if (strcmp(existing->Name(), node->Name()) == 0)
@@ -90,40 +90,40 @@ void FeslUnknown_0041F450::FUN_0041F530(FeslUnknown_00421610 *node)
 }
 
 // FUNCTION: 0x0041F5C0
-void FeslUnknown_0041F450::FUN_0041F5C0()
+void ServiceRegistrar::FUN_0041F5C0()
 {
-    for (FeslUnknown_00421610 *node = first; node; node = node->next)
+    for (RegisteredService *node = first; node; node = node->next)
         node->Initialize();
 }
 
 // FUNCTION: 0x0041F5E0
-void FeslUnknown_0041F450::FUN_0041F5E0()
+void ServiceRegistrar::FUN_0041F5E0()
 {
-    for (FeslUnknown_00421610 *node = last; node; node = node->previous)
+    for (RegisteredService *node = last; node; node = node->previous)
         node->Shutdown();
 }
 
 // FUNCTION: 0x0041F600
-void FeslUnknown_0041F450::FUN_0041F600()
+void ServiceRegistrar::FUN_0041F600()
 {
-    for (FeslUnknown_00421610 *node = otherFirst; node; node = node->next)
+    for (RegisteredService *node = otherFirst; node; node = node->next)
         node->Initialize();
 }
 
 // FUNCTION: 0x0041F620
-void FeslUnknown_0041F450::FUN_0041F620()
+void ServiceRegistrar::FUN_0041F620()
 {
-    for (FeslUnknown_00421610 *node = otherLast; node; node = node->previous)
+    for (RegisteredService *node = otherLast; node; node = node->previous)
         node->Shutdown();
 }
 
 // FUNCTION: 0x0041F640
-void FeslUnknown_0041F450::Dump() const
+void ServiceRegistrar::Dump() const
 {
     Debug *log = DAT_00C1D9E8;
     log->Write("  ServiceRegistrar's Registered Services/Managers:\n");
     log->Write("\tServices Registered for Init-time:\n");
-    FeslUnknown_00421610 *node = first;
+    RegisteredService *node = first;
     if (!node)
         log->Write("\t\tNONE\n");
     else
@@ -149,68 +149,68 @@ void FeslUnknown_0041F450::Dump() const
 }
 
 // FUNCTION: 0x004241F0
-void FeslUnknown_0041F450::FUN_004241F0()
+void ServiceRegistrar::FUN_004241F0()
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     void *memory;
     if (DAT_00C1D9E0)
-        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(FeslUnknown_0041F700), 0);
+        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(CoreServicesRegistration), 0);
     else
-        memory = malloc(sizeof(FeslUnknown_0041F700));
-    FUN_0041F530(memory ? new (memory) FeslUnknown_0041F700 : 0);
+        memory = malloc(sizeof(CoreServicesRegistration));
+    FUN_0041F530(memory ? new (memory) CoreServicesRegistration : 0);
 }
 
 // FUNCTION: 0x00424260
-void FeslUnknown_0041F450::FUN_00424260()
+void ServiceRegistrar::FUN_00424260()
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     void *memory;
     if (DAT_00C1D9E0)
-        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(FeslUnknown_0041F7B0), 0);
+        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(GameSummaryServiceRegistration), 0);
     else
-        memory = malloc(sizeof(FeslUnknown_0041F7B0));
-    FUN_0041F530(memory ? new (memory) FeslUnknown_0041F7B0 : 0);
+        memory = malloc(sizeof(GameSummaryServiceRegistration));
+    FUN_0041F530(memory ? new (memory) GameSummaryServiceRegistration : 0);
 }
 
 // FUNCTION: 0x004242D0
-void FeslUnknown_0041F450::FUN_004242D0()
+void ServiceRegistrar::FUN_004242D0()
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     void *memory;
     if (DAT_00C1D9E0)
-        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(FeslUnknown_0041F7F0), 0);
+        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(RankingServiceRegistration), 0);
     else
-        memory = malloc(sizeof(FeslUnknown_0041F7F0));
-    FUN_0041F530(memory ? new (memory) FeslUnknown_0041F7F0 : 0);
+        memory = malloc(sizeof(RankingServiceRegistration));
+    FUN_0041F530(memory ? new (memory) RankingServiceRegistration : 0);
 }
 
 // FUNCTION: 0x00424340
-void FeslUnknown_0041F450::FUN_00424340()
+void ServiceRegistrar::FUN_00424340()
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     void *memory;
     if (DAT_00C1D9E0)
-        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(FeslUnknown_0041F830), 0);
+        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(AchievementManagerRegistration), 0);
     else
-        memory = malloc(sizeof(FeslUnknown_0041F830));
-    FUN_0041F4A0(memory ? new (memory) FeslUnknown_0041F830 : 0);
+        memory = malloc(sizeof(AchievementManagerRegistration));
+    FUN_0041F4A0(memory ? new (memory) AchievementManagerRegistration : 0);
 }
 
 // FUNCTION: 0x004243B0
-void FeslUnknown_0041F450::FUN_004243B0()
+void ServiceRegistrar::FUN_004243B0()
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     void *memory;
     if (DAT_00C1D9E0)
-        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(FeslUnknown_0041F890), 0);
+        memory = DAT_00C1D9E0->vf07_Allocate(sizeof(TelemetryManagerRegistration), 0);
     else
-        memory = malloc(sizeof(FeslUnknown_0041F890));
-    FUN_0041F4A0(memory ? new (memory) FeslUnknown_0041F890 : 0);
+        memory = malloc(sizeof(TelemetryManagerRegistration));
+    FUN_0041F4A0(memory ? new (memory) TelemetryManagerRegistration : 0);
 }
 
 } // namespace Fesl

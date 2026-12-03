@@ -1,12 +1,12 @@
 // FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/AchievementManagerListener.h"
-#include "Fesl/FeslUnknown_0041CCF0.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00421F70.h"
-#include "Fesl/FeslUnknown_004223B0.h"
+#include "Fesl/AchievementRecordReader.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/AchievementRecord.h"
+#include "Fesl/ExceptionListReader.h"
 #include "ServiceHubImpl.h"
-#include "Fesl/FeslUnknown_00437630.h"
+#include "Fesl/AchievementManagerImpl.h"
 #include <string.h>
 
 int FUN_0041E7B0(int type, int key, const char *text);
@@ -24,29 +24,29 @@ __forceinline FeslUnknown_00439950::~FeslUnknown_00439950()
 {
 }
 
-static __forceinline FeslUnknown_00437630 *GetAchievementManager()
+static __forceinline AchievementManagerImpl *GetAchievementManager()
 {
-    return static_cast<FeslUnknown_00437630 *>(DAT_00C1D9E4->GetManager0());
+    return static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
 }
 
 typedef void (AchievementManagerListener::*AwardMethod)(void *, int);
 
 // The dispatcher stores the x86 virtual member thunk as a single function pointer.
-static __forceinline FeslUnknown_00433210::Callback2 AwardCallback(AwardMethod callback)
+static __forceinline ListenerList::Callback2 AwardCallback(AwardMethod callback)
 {
-    typedef char SingleWordMethod[sizeof(AwardMethod) == sizeof(FeslUnknown_00433210::Callback2) ? 1 : -1];
-    FeslUnknown_00433210::Callback2 dispatch;
+    typedef char SingleWordMethod[sizeof(AwardMethod) == sizeof(ListenerList::Callback2) ? 1 : -1];
+    ListenerList::Callback2 dispatch;
     memcpy(&dispatch, &callback, sizeof(dispatch));
     return dispatch;
 }
 
 // Updates the granted achievement's count and date, then notifies listeners.
 // FUNCTION: 0x0043E110
-void FeslUnknown_00436F30::FUN_0043E110(FeslUnknown_0041F960 *input, int)
+void FeslUnknown_00436F30::FUN_0043E110(TxnPacket *input, int)
 {
     int result;
     int status = input->GetStatus();
-    FeslUnknown_004223B0 exceptions;
+    ExceptionListReader exceptions;
     exceptions.index = 0;
     exceptions.owner = input;
     char nameBuffer[32];
@@ -55,7 +55,7 @@ void FeslUnknown_00436F30::FUN_0043E110(FeslUnknown_0041F960 *input, int)
     }
     if (!status)
     {
-        FeslUnknown_00437630 *manager = GetAchievementManager();
+        AchievementManagerImpl *manager = GetAchievementManager();
         FeslUnknown_0043C330 *group = manager->FUN_00439C00(key);
         const FeslUnknown_00439950 *entry = group;
         if (group)
@@ -67,19 +67,19 @@ void FeslUnknown_00436F30::FUN_0043E110(FeslUnknown_0041F960 *input, int)
             ++record.unk64;
             GetAchievementManager()->FUN_0043D000(record);
         }
-        FeslUnknown_0041CCF0 iterator(input);
-        FeslUnknown_00421F70 achievement;
+        AchievementRecordReader iterator(input);
+        AchievementRecord achievement;
         if (iterator.FUN_004263A0(&achievement))
         {
             record.date = achievement.date;
             date = achievement.date;
             ServiceHubImpl *service = DAT_00C1D9E4;
-            static_cast<FeslUnknown_00437630 *>(service->GetManager0())->FUN_0043D000(record);
+            static_cast<AchievementManagerImpl *>(service->GetManager0())->FUN_0043D000(record);
         }
         FUN_0041E7B0('ACHI', 'EVNG', 0);
-        FeslUnknown_00437630 *object = GetAchievementManager();
+        AchievementManagerImpl *object = GetAchievementManager();
         result = object->FUN_00437650(0);
-        FeslUnknown_00437630 *notify = GetAchievementManager();
+        AchievementManagerImpl *notify = GetAchievementManager();
         notify->callbacks.FUN_00437E20(AwardCallback(&AchievementManagerListener::OnAwardGranted),
                                        reinterpret_cast<int>(this), result);
     }
@@ -87,18 +87,18 @@ void FeslUnknown_00436F30::FUN_0043E110(FeslUnknown_0041F960 *input, int)
     {
         if (input->GetStatus() == 0x4a4c)
         {
-            FeslUnknown_00437630 *object = GetAchievementManager();
+            AchievementManagerImpl *object = GetAchievementManager();
             result = object->FUN_00437650(-710);
-            FeslUnknown_00437630 *notify = GetAchievementManager();
+            AchievementManagerImpl *notify = GetAchievementManager();
             notify->callbacks.FUN_00437E20(AwardCallback(&AchievementManagerListener::OnAwardGranted),
                                            reinterpret_cast<int>(this), result);
         }
         else
         {
             int error = status;
-            FeslUnknown_00437630 *object = GetAchievementManager();
+            AchievementManagerImpl *object = GetAchievementManager();
             result = object->FUN_00437650(error);
-            FeslUnknown_00437630 *notify = GetAchievementManager();
+            AchievementManagerImpl *notify = GetAchievementManager();
             notify->callbacks.FUN_00437E20(AwardCallback(&AchievementManagerListener::OnAwardGranted),
                                            reinterpret_cast<int>(this), result);
         }
@@ -107,11 +107,11 @@ void FeslUnknown_00436F30::FUN_0043E110(FeslUnknown_0041F960 *input, int)
 
 // Updates the removed achievement's count, then notifies listeners.
 // FUNCTION: 0x0043E340
-void FeslUnknown_00436F30::FUN_0043E340(FeslUnknown_0041F960 *input, int)
+void FeslUnknown_00436F30::FUN_0043E340(TxnPacket *input, int)
 {
     int result;
     int status = input->GetStatus();
-    FeslUnknown_004223B0 exceptions;
+    ExceptionListReader exceptions;
     exceptions.index = 0;
     exceptions.owner = input;
     char nameBuffer[32];
@@ -120,7 +120,7 @@ void FeslUnknown_00436F30::FUN_0043E340(FeslUnknown_0041F960 *input, int)
     }
     if (!status)
     {
-        FeslUnknown_00437630 *manager = GetAchievementManager();
+        AchievementManagerImpl *manager = GetAchievementManager();
         FeslUnknown_0043C330 *group = manager->FUN_00439C00(key);
         const FeslUnknown_00439950 *entry = group;
         if (group)
@@ -134,9 +134,9 @@ void FeslUnknown_00436F30::FUN_0043E340(FeslUnknown_0041F960 *input, int)
             GetAchievementManager()->FUN_0043D000(record);
         }
         FUN_0041E7B0('ACHI', 'EVNR', 0);
-        FeslUnknown_00437630 *object = GetAchievementManager();
+        AchievementManagerImpl *object = GetAchievementManager();
         result = object->FUN_00437650(0);
-        FeslUnknown_00437630 *notify = GetAchievementManager();
+        AchievementManagerImpl *notify = GetAchievementManager();
         notify->callbacks.FUN_00437E20(AwardCallback(&AchievementManagerListener::OnAwardRemoved),
                                        reinterpret_cast<int>(this), result);
     }
@@ -144,18 +144,18 @@ void FeslUnknown_00436F30::FUN_0043E340(FeslUnknown_0041F960 *input, int)
     {
         if (input->GetStatus() == 0x4a4d)
         {
-            FeslUnknown_00437630 *object = GetAchievementManager();
+            AchievementManagerImpl *object = GetAchievementManager();
             result = object->FUN_00437650(-711);
-            FeslUnknown_00437630 *notify = GetAchievementManager();
+            AchievementManagerImpl *notify = GetAchievementManager();
             notify->callbacks.FUN_00437E20(AwardCallback(&AchievementManagerListener::OnAwardRemoved),
                                            reinterpret_cast<int>(this), result);
         }
         else
         {
             int error = status;
-            FeslUnknown_00437630 *object = GetAchievementManager();
+            AchievementManagerImpl *object = GetAchievementManager();
             result = object->FUN_00437650(error);
-            FeslUnknown_00437630 *notify = GetAchievementManager();
+            AchievementManagerImpl *notify = GetAchievementManager();
             notify->callbacks.FUN_00437E20(AwardCallback(&AchievementManagerListener::OnAwardRemoved),
                                            reinterpret_cast<int>(this), result);
         }

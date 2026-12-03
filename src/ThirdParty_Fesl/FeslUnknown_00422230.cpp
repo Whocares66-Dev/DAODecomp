@@ -1,9 +1,9 @@
-#include "Fesl/FeslUnknown_00422230.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/NextChunkReader.h"
+#include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
 
 // FUNCTION: 0x00422230
-Fesl::FeslUnknown_00422230::FeslUnknown_00422230(FeslUnknown_0041F960 *fields)
+Fesl::NextChunkReader::NextChunkReader(TxnPacket *fields)
 {
     owner = fields;
     index = 0;

@@ -1,14 +1,14 @@
 #include "Fesl/Debug.h"
 
-#include "Fesl/GameManagerParameters.h"
+#include "Fesl/GameManagerParametersImpl.h"
 
 extern Fesl::Debug *DAT_00C1D9E8;
 extern unsigned short DAT_00BF1480;
 
 // FUNCTION: 0x0041F070
-void Fesl::GameManagerParameters::FUN_0041F070()
+void Fesl::GameManagerParametersImpl::FUN_0041F070()
 {
-    GameManagerParameters *__restrict self = this;
+    GameManagerParametersImpl *__restrict self = this;
     self->flags = 0;
     self->lanBroadcastPort = DAT_00BF1480;
     self->dedicatedServerType = 0;
@@ -24,7 +24,7 @@ void Fesl::GameManagerParameters::FUN_0041F070()
 }
 
 // FUNCTION: 0x0041F0F0
-void Fesl::GameManagerParameters::SetTunnelingDisabled(bool enabled)
+void Fesl::GameManagerParametersImpl::SetTunnelingDisabled(bool enabled)
 {
     if (enabled)
     {
@@ -35,7 +35,7 @@ void Fesl::GameManagerParameters::SetTunnelingDisabled(bool enabled)
 }
 
 // FUNCTION: 0x0041F110
-void Fesl::GameManagerParameters::SetUnsafeGamePacketDeliveryEnabled(bool enabled)
+void Fesl::GameManagerParametersImpl::SetUnsafeGamePacketDeliveryEnabled(bool enabled)
 {
     if (enabled)
     {
@@ -46,7 +46,7 @@ void Fesl::GameManagerParameters::SetUnsafeGamePacketDeliveryEnabled(bool enable
 }
 
 // FUNCTION: 0x0041F130
-void Fesl::GameManagerParameters::SetUnsecureChannelEnabled(bool enabled)
+void Fesl::GameManagerParametersImpl::SetUnsecureChannelEnabled(bool enabled)
 {
     if (enabled)
     {
@@ -57,21 +57,21 @@ void Fesl::GameManagerParameters::SetUnsecureChannelEnabled(bool enabled)
 }
 
 // FUNCTION: 0x0041F150
-void Fesl::GameManagerParameters::SetNetworkQueueLengths(int incoming, int outgoing)
+void Fesl::GameManagerParametersImpl::SetNetworkQueueLengths(int incoming, int outgoing)
 {
     networkQueueIncomingLength = incoming;
     networkQueueOutgoingLength = outgoing;
 }
 
 // FUNCTION: 0x0041F170
-void Fesl::GameManagerParameters::GetNetworkQueueLengths(int *incoming, int *outgoing)
+void Fesl::GameManagerParametersImpl::GetNetworkQueueLengths(int *incoming, int *outgoing)
 {
     *incoming = networkQueueIncomingLength;
     *outgoing = networkQueueOutgoingLength;
 }
 
 // FUNCTION: 0x0041F190
-void Fesl::GameManagerParameters::SetGameBaseAttributes(int count, int keyLength, int valueLength)
+void Fesl::GameManagerParametersImpl::SetGameBaseAttributes(int count, int keyLength, int valueLength)
 {
     gameBaseKeyLength = keyLength;
     gameBaseValueLength = valueLength;
@@ -79,7 +79,7 @@ void Fesl::GameManagerParameters::SetGameBaseAttributes(int count, int keyLength
 }
 
 // FUNCTION: 0x0041F1B0
-void Fesl::GameManagerParameters::GetGameBaseAttributes(int *count, int *keyLength, int *valueLength)
+void Fesl::GameManagerParametersImpl::GetGameBaseAttributes(int *count, int *keyLength, int *valueLength)
 {
     *count = gameBaseAttributeCount;
     *keyLength = gameBaseKeyLength;
@@ -87,7 +87,7 @@ void Fesl::GameManagerParameters::GetGameBaseAttributes(int *count, int *keyLeng
 }
 
 // FUNCTION: 0x0041F1D0
-void Fesl::GameManagerParameters::SetGameDetailedAttributes(int count, int keyLength, int valueLength)
+void Fesl::GameManagerParametersImpl::SetGameDetailedAttributes(int count, int keyLength, int valueLength)
 {
     gameDetailedKeyLength = keyLength;
     gameDetailedValueLength = valueLength;
@@ -95,7 +95,7 @@ void Fesl::GameManagerParameters::SetGameDetailedAttributes(int count, int keyLe
 }
 
 // FUNCTION: 0x0041F1F0
-void Fesl::GameManagerParameters::GetGameDetailedAttributes(int *count, int *keyLength, int *valueLength)
+void Fesl::GameManagerParametersImpl::GetGameDetailedAttributes(int *count, int *keyLength, int *valueLength)
 {
     *count = gameDetailedAttributeCount;
     *keyLength = gameDetailedKeyLength;
@@ -103,7 +103,7 @@ void Fesl::GameManagerParameters::GetGameDetailedAttributes(int *count, int *key
 }
 
 // FUNCTION: 0x0041F210
-void Fesl::GameManagerParameters::SetPlayerAttributes(int count, int keyLength, int valueLength)
+void Fesl::GameManagerParametersImpl::SetPlayerAttributes(int count, int keyLength, int valueLength)
 {
     playerKeyLength = keyLength;
     playerValueLength = valueLength;
@@ -111,7 +111,7 @@ void Fesl::GameManagerParameters::SetPlayerAttributes(int count, int keyLength, 
 }
 
 // FUNCTION: 0x0041F230
-void Fesl::GameManagerParameters::GetPlayerAttributes(int *count, int *keyLength, int *valueLength)
+void Fesl::GameManagerParametersImpl::GetPlayerAttributes(int *count, int *keyLength, int *valueLength)
 {
     *count = playerAttributeCount;
     *keyLength = playerKeyLength;
@@ -119,7 +119,7 @@ void Fesl::GameManagerParameters::GetPlayerAttributes(int *count, int *keyLength
 }
 
 // FUNCTION: 0x0041F250
-void Fesl::GameManagerParameters::Dump()
+void Fesl::GameManagerParametersImpl::Dump()
 {
     Fesl::Debug *log = DAT_00C1D9E8;
     log->Write("  GameManagerParameters:\n");
@@ -179,55 +179,55 @@ void Fesl::GameManagerParameters::Dump()
 }
 
 // FUNCTION: 0x00423FD0
-bool Fesl::GameManagerParameters::IsUnsafeGamePacketDeliveryEnabled() const
+bool Fesl::GameManagerParametersImpl::IsUnsafeGamePacketDeliveryEnabled() const
 {
     return (flags & 1) != 0;
 }
 
 // FUNCTION: 0x00423FE0
-bool Fesl::GameManagerParameters::IsTunnelingDisabled() const
+bool Fesl::GameManagerParametersImpl::IsTunnelingDisabled() const
 {
     return ((flags >> 1) & 1) != 0;
 }
 
 // FUNCTION: 0x00423FF0
-bool Fesl::GameManagerParameters::IsUnsecureChannelEnabled() const
+bool Fesl::GameManagerParametersImpl::IsUnsecureChannelEnabled() const
 {
     return ((flags >> 2) & 1) != 0;
 }
 
 // FUNCTION: 0x00424000
-void Fesl::GameManagerParameters::SetGameListenPort(unsigned short value)
+void Fesl::GameManagerParametersImpl::SetGameListenPort(unsigned short value)
 {
     gameListenPort = value;
 }
 
 // FUNCTION: 0x00424020
-void Fesl::GameManagerParameters::SetLanBroadcastPort(unsigned short value)
+void Fesl::GameManagerParametersImpl::SetLanBroadcastPort(unsigned short value)
 {
     lanBroadcastPort = value;
 }
 
 // FUNCTION: 0x00424040
-int Fesl::GameManagerParameters::GetDemanglerType() const
+int Fesl::GameManagerParametersImpl::GetDemanglerType() const
 {
     return demanglerType;
 }
 
 // FUNCTION: 0x00424050
-void Fesl::GameManagerParameters::SetUnk4C(int value)
+void Fesl::GameManagerParametersImpl::SetUnk4C(int value)
 {
     unk4C = value;
 }
 
 // FUNCTION: 0x00424070
-void Fesl::GameManagerParameters::SetUnk50(float value)
+void Fesl::GameManagerParametersImpl::SetUnk50(float value)
 {
     unk50 = value;
 }
 
 // FUNCTION: 0x00424080
-float Fesl::GameManagerParameters::GetUnk50() const
+float Fesl::GameManagerParametersImpl::GetUnk50() const
 {
     return unk50;
 }

@@ -1,9 +1,9 @@
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 #include "Fesl/LegacyCommand.h"
 #include "DirtySDK/TagField.h"
 #include <string.h>
 #include <stdio.h>
-#include "Fesl/GameSummaryService.h"
+#include "Fesl/GameSummaryData.h"
 
 extern unsigned char DAT_00C1D9FA;
 extern void *DAT_00BF12A8;
@@ -127,7 +127,7 @@ void FUN_00422F20()
     }
 }
 
-static __forceinline bool ReadTxn(Fesl::FeslUnknown_0041F960 *fields, int *buffer)
+static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 {
     unsigned char *txn = fields->FUN_0041FC40("TXN");
     if (txn)
@@ -139,7 +139,7 @@ static __forceinline bool ReadTxn(Fesl::FeslUnknown_0041F960 *fields, int *buffe
 }
 
 // FUNCTION: 0x004278D0
-Fesl::LegacyCommand *__stdcall FUN_004278D0(Fesl::FeslUnknown_0041F960 *fields)
+Fesl::LegacyCommand *__stdcall FUN_004278D0(Fesl::TxnPacket *fields)
 {
     int buffer[8];
     if (!ReadTxn(fields, buffer))
@@ -155,7 +155,7 @@ Fesl::LegacyCommand *__stdcall FUN_004278D0(Fesl::FeslUnknown_0041F960 *fields)
 }
 
 // FUNCTION: 0x00427980
-void __stdcall FUN_00427980(Fesl::FeslUnknown_0041F960 *self, const char *param2)
+void __stdcall FUN_00427980(Fesl::TxnPacket *self, const char *param2)
 {
     const char *value = DAT_00BF1928;
     self->FUN_0041FE20();
@@ -165,7 +165,7 @@ void __stdcall FUN_00427980(Fesl::FeslUnknown_0041F960 *self, const char *param2
 }
 
 // FUNCTION: 0x004279C0
-void __stdcall FUN_004279C0(Fesl::FeslUnknown_0041F960 *self, char *sessionId, char *type)
+void __stdcall FUN_004279C0(Fesl::TxnPacket *self, char *sessionId, char *type)
 {
     const char *txn = DAT_00BF1934;
     self->FUN_0041FE20();
@@ -176,7 +176,7 @@ void __stdcall FUN_004279C0(Fesl::FeslUnknown_0041F960 *self, char *sessionId, c
 }
 
 // FUNCTION: 0x00427A10
-void __stdcall FUN_00427A10(Fesl::FeslUnknown_0041F960 *fields, const char *session, const Fesl::GameSummaryData *data,
+void __stdcall FUN_00427A10(Fesl::TxnPacket *fields, const char *session, const Fesl::GameSummaryData *data,
                             unsigned count)
 {
     int storage[8];
@@ -202,7 +202,7 @@ void __stdcall FUN_00427A10(Fesl::FeslUnknown_0041F960 *fields, const char *sess
 }
 
 // FUNCTION: 0x00427B00
-void __stdcall FUN_00427B00(Fesl::FeslUnknown_0041F960 *self, char *param2)
+void __stdcall FUN_00427B00(Fesl::TxnPacket *self, char *param2)
 {
     const char *p = DAT_00BF1994;
     self->FUN_0041FE20();
@@ -212,7 +212,7 @@ void __stdcall FUN_00427B00(Fesl::FeslUnknown_0041F960 *self, char *param2)
 }
 
 // FUNCTION: 0x00427B40
-void __stdcall FUN_00427B40(Fesl::FeslUnknown_0041F960 *obj, const char *gameId)
+void __stdcall FUN_00427B40(Fesl::TxnPacket *obj, const char *gameId)
 {
     const char *value = DAT_00BF19AC;
     obj->FUN_0041FE20();
@@ -222,7 +222,7 @@ void __stdcall FUN_00427B40(Fesl::FeslUnknown_0041F960 *obj, const char *gameId)
 }
 
 // FUNCTION: 0x00427B80
-void __stdcall FUN_00427B80(Fesl::FeslUnknown_0041F960 *self, char *gameId, char *teamId)
+void __stdcall FUN_00427B80(Fesl::TxnPacket *self, char *gameId, char *teamId)
 {
     const char *txn = DAT_00BF19C4;
     self->FUN_0041FE20();
@@ -233,7 +233,7 @@ void __stdcall FUN_00427B80(Fesl::FeslUnknown_0041F960 *self, char *gameId, char
 }
 
 // FUNCTION: 0x00427BD0
-void __stdcall FUN_00427BD0(Fesl::FeslUnknown_0041F960 *self, char *gameId, int chunkSize)
+void __stdcall FUN_00427BD0(Fesl::TxnPacket *self, char *gameId, int chunkSize)
 {
     const char *txn = DAT_00BF19DC;
     self->FUN_0041FE20();
@@ -244,7 +244,7 @@ void __stdcall FUN_00427BD0(Fesl::FeslUnknown_0041F960 *self, char *gameId, int 
 }
 
 // FUNCTION: 0x00427C20
-void __stdcall FUN_00427C20(Fesl::FeslUnknown_0041F960 *self, char *gameId, char *key)
+void __stdcall FUN_00427C20(Fesl::TxnPacket *self, char *gameId, char *key)
 {
     const char *txn = DAT_00BF19D0;
     self->FUN_0041FE20();
@@ -255,14 +255,14 @@ void __stdcall FUN_00427C20(Fesl::FeslUnknown_0041F960 *self, char *gameId, char
 }
 
 // FUNCTION: 0x00427C70
-void __stdcall FUN_00427C70(Fesl::FeslUnknown_0041F960 *fields, const char *name, const Fesl::GameSummaryField *first,
+void __stdcall FUN_00427C70(Fesl::TxnPacket *fields, const char *name, const Fesl::GameSummaryField *first,
                             unsigned firstCount, const Fesl::GameSummaryField *second, unsigned secondCount)
 {
     int storage[32];
     char *key = reinterpret_cast<char *>(storage);
     const char *prefix = name;
     unsigned count = secondCount;
-    Fesl::FeslUnknown_0041F960 *output = fields;
+    Fesl::TxnPacket *output = fields;
 
     sprintf(key, "%s.[]", prefix);
     output->FUN_00424580(key, firstCount + count);

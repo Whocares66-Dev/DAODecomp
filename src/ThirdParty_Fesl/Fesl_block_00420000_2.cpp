@@ -2,10 +2,10 @@
 #include <string.h>
 #include "TransactorImpl.h"
 #include "Fesl/Debug.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00422230.h"
-#include "Fesl/FeslUnknown_004229A0.h"
-#include "Fesl/FeslUnknown_004230A0.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/NextChunkReader.h"
+#include "Fesl/MemCheckRequest.h"
+#include "Fesl/GameRecord.h"
 #include "Fesl/FeslUnknown_004235B0.h"
 #include "Fesl/FeslUnknown_00426370.h"
 #include "DirtySDK/TagField.h"
@@ -42,7 +42,7 @@ void TransactorImpl::OnError(int error)
     unk33C0->FUN_00423500(0, reinterpret_cast<int>(&local));
 }
 
-static __forceinline bool ReadDefinitionString(Fesl::FeslUnknown_0041F960 *owner, const char *key, char *out)
+static __forceinline bool ReadDefinitionString(Fesl::TxnPacket *owner, const char *key, char *out)
 {
     unsigned char *field = owner->FUN_0041FC40(key);
     if (field)
@@ -57,7 +57,7 @@ static __forceinline bool ReadDefinitionString(Fesl::FeslUnknown_0041F960 *owner
 // From src/ThirdParty_Fesl/0x00421FF0_FUN_00421FF0.cpp
 // Reads the next achievement definition and advances the index.
 // FUNCTION: 0x00421FF0
-bool Fesl::FeslUnknown_00422230::FUN_00421FF0(FeslUnknown_00426370 *out)
+bool Fesl::NextChunkReader::FUN_00421FF0(FeslUnknown_00426370 *out)
 {
     int storage[16];
     char *key = (char *)storage;
@@ -103,7 +103,7 @@ __forceinline bool ReadMemcheckString(unsigned char *p, MemcheckText32 &value)
 // From src/ThirdParty_Fesl/0x004229A0_FUN_004229A0.cpp
 // Reads memcheck entries and combines the stored text with the salt.
 // FUNCTION: 0x004229A0
-Fesl::FeslUnknown_004229A0::FeslUnknown_004229A0(FeslUnknown_0041F960 *owner)
+Fesl::MemCheckRequest::MemCheckRequest(TxnPacket *owner)
 {
     this->owner = owner;
     this->text[0] = 0;
@@ -150,14 +150,14 @@ Fesl::FeslUnknown_004229A0::FeslUnknown_004229A0(FeslUnknown_0041F960 *owner)
 // From src/ThirdParty_Fesl/0x004230A0_FUN_004230A0.cpp
 // Initializes game and session identifiers and state from tag fields.
 // FUNCTION: 0x004230A0
-Fesl::FeslUnknown_004230A0 *Fesl::FeslUnknown_004230A0::FUN_004230A0(FeslUnknown_0041F960 *p)
+Fesl::GameRecord *Fesl::GameRecord::FUN_004230A0(TxnPacket *p)
 {
     int storage[16];
     char *buf = (char *)storage;
     owner = p;
     *(volatile char *)gameId = 0;
     *(volatile char *)sessionId = 0;
-    unsigned char *v = static_cast<FeslUnknown_0041F960 *volatile &>(owner)->FUN_0041FC40("gameId");
+    unsigned char *v = static_cast<TxnPacket *volatile &>(owner)->FUN_0041FC40("gameId");
     if (v)
         FieldString(v, buf, 64);
     else

@@ -1,6 +1,6 @@
-#include "Fesl/FeslUnknown_0041D1C0.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00428B40.h"
+#include "Fesl/TagFieldReader.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/TheaterService.h"
 #include "Fesl/FeslDate.h"
 class FeslBuf
 {
@@ -20,7 +20,7 @@ class FeslObject : public FeslBuf
 // Initializes a Fesl request with game and player filters.
 // From src/ThirdParty_Fesl/0x0042D4B0_FUN_0042D4B0.cpp
 // FUNCTION: 0x0042D4B0
-void Fesl::FeslUnknown_00428B40::FUN_0042D4B0(FeslUnknown_0041F960 *p, unsigned lid, int type, bool fav, bool full,
+void Fesl::TheaterService::FUN_0042D4B0(TxnPacket *p, unsigned lid, int type, bool fav, bool full,
                                               bool priv, bool closed, unsigned minsize, void *attrs, const char *player,
                                               const char *game, int gid, unsigned count, const char *playeruid,
                                               const char *gameuid)
@@ -44,7 +44,7 @@ void Fesl::FeslUnknown_00428B40::FUN_0042D4B0(FeslUnknown_0041F960 *p, unsigned 
     p->FUN_00424580("FILTER-NOT-CLOSED", closed != 0);
     p->FUN_00424580("FILTER-MIN-SIZE", minsize);
     if (attrs)
-        static_cast<FeslUnknown_0041D1C0 *>(attrs)->vf58(p, "FILTER-ATTR-U-", "");
+        static_cast<TagFieldReader *>(attrs)->vf58(p, "FILTER-ATTR-U-", "");
     p->FUN_00424690("FAV-PLAYER", player);
     p->FUN_00424690("FAV-GAME", game);
     if (gid > 0)

@@ -1,11 +1,11 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/ConnectionManagerImpl.h"
 
 namespace Fesl
 {
 // 0x00435AA0 allocates 0xA8 bytes and installs vftable 0x00AE53F0.
-class FeslUnknown_00431F10 : public FeslUnknown_00431810
+class FeslUnknown_00431F10 : public ConnectionManagerImpl
 {
   public:
     FeslUnknown_00431F10();

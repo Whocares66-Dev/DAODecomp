@@ -7,10 +7,10 @@
 #include "Fesl/Allocator.h"
 #include "Fesl/AchievementService.h"
 #include "Fesl/ConnectionListener.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 #include "Fesl/FeslUnknown_00431350.h"
-#include "Fesl/FeslUnknown_00431810.h"
-#include "Fesl/FeslUnknown_00431AA0.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_0041CC70.h"
 #include "Fesl/FeslUnknown_00432DF0.h"
 #include "Fesl/FeslUnknown_004340E0.h"
@@ -21,11 +21,11 @@
 #include "Fesl/FeslUnknown_00432B50.h"
 #include "Fesl/FeslUnknown_004328C0.h"
 #include "Fesl/FeslUnknown_004337B0.h"
-#include "Fesl/FeslUnknown_00435070.h"
+#include "Fesl/ConnectionSession.h"
 #include "Fesl/FeslUnknown_00436AA0.h"
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/FeslUnknown_004371B0.h"
-#include "Fesl/FeslUnknown_00437630.h"
+#include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/FeslUnknown_0043C330.h"
 #include "ServiceHubImpl.h"
 #include <EASTL/sort.h>
@@ -37,25 +37,25 @@ using namespace Fesl;
 template <> void FeslUnknown_00433800::Entries::reserve(FeslUnknown_00433800::Entries::size_type);
 
 // The listener dispatches resolve to the folded out-of-line bodies (0x00438090, 0x004380E0).
-extern template void FeslUnknown_00433210::FUN_00438090<ConnectionListener>(void (ConnectionListener::*)(int), int);
-extern template void FeslUnknown_00433210::FUN_00433210<FeslUnknown_0041CC70>(void (FeslUnknown_0041CC70::*)());
-extern template void FeslUnknown_00433210::FUN_004380E0<ConnectionListener, int, int, int>(
+extern template void ListenerList::FUN_00438090<ConnectionListener>(void (ConnectionListener::*)(int), int);
+extern template void ListenerList::FUN_00433210<FeslUnknown_0041CC70>(void (FeslUnknown_0041CC70::*)());
+extern template void ListenerList::FUN_004380E0<ConnectionListener, int, int, int>(
     void (ConnectionListener::*)(int, int, int), int, int, int);
 
-static __forceinline FeslUnknown_00433210 *ListenersOf(FeslUnknown_00431AA0 *owner)
+static __forceinline ListenerList *ListenersOf(ConnectionStateMachine *owner)
 {
     return owner->overrideListeners ? owner->overrideListeners : &owner->listeners;
 }
-static __forceinline void NotifyAuthFailed(FeslUnknown_00431AA0 *owner, int code)
+static __forceinline void NotifyAuthFailed(ConnectionStateMachine *owner, int code)
 {
     ListenersOf(owner)->FUN_004380E0(&ConnectionListener::OnAuthFailed, code, 0, 0);
 }
-static __forceinline void NotifyLoginFailed(FeslUnknown_00431AA0 *owner, int code)
+static __forceinline void NotifyLoginFailed(ConnectionStateMachine *owner, int code)
 {
     ListenersOf(owner)->FUN_004380E0(&ConnectionListener::OnLoginFailed, code, 0, 0);
 }
 // The slot-2 notice is expanded inline (the vcall thunk 0x00437B80 called per entry).
-static __forceinline void NotifyConnectionReady(FeslUnknown_00433210 *l)
+static __forceinline void NotifyConnectionReady(ListenerList *l)
 {
     void (ConnectionListener::*callback)() = &ConnectionListener::vf08;
     void **p = l->entries.first;
@@ -72,13 +72,13 @@ static __forceinline void NotifyConnectionReady(FeslUnknown_00433210 *l)
     --l->dispatchDepth;
 }
 // Slot 18 takes the session's account.
-static __forceinline void NotifyAccountCreated(FeslUnknown_00431AA0 *owner, int account)
+static __forceinline void NotifyAccountCreated(ConnectionStateMachine *owner, int account)
 {
     ListenersOf(owner)->FUN_00438090(&ConnectionListener::OnAccountCreated, account);
 }
 
 int FUN_0041E7E0(int, int, int);
-extern Fesl::FeslUnknown_00431810 *DAT_00C1DA20;
+extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 
 // The exe passes three arguments (include/DirtySDK/NetConn.h declares NetConnConnect without them).
 namespace DirtySDK
@@ -132,9 +132,9 @@ void Free(void *p, int size);
 // FUNCTION: 0x004340E0
 void Fesl::FeslUnknown_004340E0::OnActivate(int unused)
 {
-    static_cast<FeslUnknown_00431AA0 *>(dispatcher)->unk78 = 1;
+    static_cast<ConnectionStateMachine *>(dispatcher)->unk78 = 1;
     DAT_00C1DA20->GetStateListeners()->FUN_00433210(&FeslUnknown_0041CC70::vf14);
-    FeslUnknown_00433210 *list = DAT_00C1DA20->GetStateListeners();
+    ListenerList *list = DAT_00C1DA20->GetStateListeners();
     bool ok = true;
     unsigned i = 0;
     while (ok && i < list->FUN_00433250())
@@ -143,7 +143,7 @@ void Fesl::FeslUnknown_004340E0::OnActivate(int unused)
         int state = p->vf28();
         if (state == 5)
         {
-            FeslUnknown_00431AA0 *target = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+            ConnectionStateMachine *target = static_cast<ConnectionStateMachine *>(dispatcher);
             int value = p->vf30();
             target->FUN_00433B10(value, 3, 5, "");
             return;
@@ -153,18 +153,18 @@ void Fesl::FeslUnknown_004340E0::OnActivate(int unused)
     }
     if (ok)
     {
-        static_cast<FeslUnknown_00431AA0 *>(dispatcher)->unk78 = 2;
-        NotifyConnectionReady(ListenersOf(static_cast<FeslUnknown_00431AA0 *>(dispatcher)));
+        static_cast<ConnectionStateMachine *>(dispatcher)->unk78 = 2;
+        NotifyConnectionReady(ListenersOf(static_cast<ConnectionStateMachine *>(dispatcher)));
         dispatcher->FUN_0042C430(0x11, 0);
     }
 }
 // From src/ThirdParty_Fesl/0x00434480_FUN_00434480.cpp
 // FUNCTION: 0x00434480
-void Fesl::FeslUnknown_00431E30::FUN_00434480(FeslUnknown_0041F960 *response, int unused)
+void Fesl::FeslUnknown_00431E30::FUN_00434480(TxnPacket *response, int unused)
 {
     if (response->HasError())
     {
-        FeslUnknown_00431AA0 *owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+        ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
         unsigned code = response->GetStatus();
         if (code == 0xa0 || code == 0xa3)
             FUN_0041E7E0(0x41434354, 0x45525252, code);
@@ -181,18 +181,18 @@ void Fesl::FeslUnknown_00431E30::FUN_00434480(FeslUnknown_0041F960 *response, in
 // FUNCTION: 0x00434D90
 void Fesl::FeslUnknown_00432DF0::OnActivate(int unused)
 {
-    static_cast<FeslUnknown_00431AA0 *>(dispatcher)->unk74 = 1;
+    static_cast<ConnectionStateMachine *>(dispatcher)->unk74 = 1;
     bool success = DirtySDK::NetConnConnect(0, 0, 0) >= 0;
     connected = success;
     if (!success)
     {
         connected = success;
-        static_cast<FeslUnknown_00431AA0 *>(dispatcher)->FUN_00433B10(0xffffff37, 2, 5, "");
+        static_cast<ConnectionStateMachine *>(dispatcher)->FUN_00433B10(0xffffff37, 2, 5, "");
     }
 }
 // From src/ThirdParty_Fesl/0x00435070_FUN_00435070.cpp
 // FUNCTION: 0x00435070
-Fesl::FeslUnknown_00435070::FeslUnknown_00435070() : settings(g_localeCodes[0])
+Fesl::ConnectionSession::ConnectionSession() : settings(g_localeCodes[0])
 {
     void *memory = FUN_0041E210(sizeof(FeslUnknown_00431B50));
     countries = memory ? new (memory) FeslUnknown_00431B50 : 0;
@@ -252,9 +252,9 @@ void Fesl::FeslUnknown_00432A00::vf4C()
 
 // From src/ThirdParty_Fesl/0x00435620_FUN_00435620.cpp
 // FUNCTION: 0x00435620
-void Fesl::FeslUnknown_00432B50::FUN_00435620(FeslUnknown_0041F960 *response, int unused)
+void Fesl::FeslUnknown_00432B50::FUN_00435620(TxnPacket *response, int unused)
 {
-    FeslUnknown_00431AA0 *owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+    ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     unk10 = 0;
     FeslUnknown_00431350 *account = owner->session->account;
     unsigned int result = response->GetStatus();
@@ -270,7 +270,7 @@ void Fesl::FeslUnknown_00432B50::FUN_00435620(FeslUnknown_0041F960 *response, in
         if (result == 0x15)
             return;
     }
-    owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+    owner = static_cast<ConnectionStateMachine *>(dispatcher);
     if (result == 0xa0 || result == 0xa3)
         FUN_0041E7E0(0x41434354, 0x45525252, result);
     NotifyLoginFailed(owner, result);
@@ -335,7 +335,7 @@ void Fesl::FeslUnknown_00432B50::OnActivate(int value)
     clearText = 0;
     Activation *node = reinterpret_cast<Activation *>(value);
     Activation *p = node ? (node->type == 5 ? node : 0) : 0;
-    FeslUnknown_00431AA0 *owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+    ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     FeslUnknown_00431350 *account = owner->session->account;
     if (p)
     {
@@ -385,7 +385,7 @@ void Fesl::FeslUnknown_00436F30::vf38()
     if (FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4))
     {
         int buffer[64];
-        FeslUnknown_0041F960 request((unsigned char *)buffer, 256);
+        TxnPacket request((unsigned char *)buffer, 256);
         const char *p = name;
         static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())->FUN_0042BF20(&request, &owner, &p, 1);
         AchievementService *service = static_cast<AchievementService *>(DAT_00C1D9E4->GetService1());
@@ -395,7 +395,7 @@ void Fesl::FeslUnknown_00436F30::vf38()
 
 // From src/ThirdParty_Fesl/0x00437910_FUN_00437910.cpp
 // FUNCTION: 0x00437910
-void Fesl::FeslUnknown_00437630::PrimarySlot64(int a, int b, int c)
+void Fesl::AchievementManagerImpl::PrimarySlot64(int a, int b, int c)
 {
     PrimarySlot60(a, b, c);
 }
@@ -417,7 +417,7 @@ Fesl::FeslUnknown_00437A50 &Fesl::FeslUnknown_00437A50::operator=(const FeslUnkn
 // From src/ThirdParty_Fesl/0x00437C20_FUN_00437C20.cpp
 // Clears entry fields in each group unless the state is 3.
 // FUNCTION: 0x00437C20
-void Fesl::FeslUnknown_00437630::FUN_00437C20(int unused)
+void Fesl::AchievementManagerImpl::FUN_00437C20(int unused)
 {
     if (state != 3)
     {

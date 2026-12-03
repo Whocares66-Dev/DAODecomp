@@ -1,10 +1,10 @@
-#include "Fesl/AssociationManagerParameters.h"
+#include "Fesl/AssociationManagerParametersImpl.h"
 
 namespace Fesl
 {
 
 // FUNCTION: 0x00423F30
-void AssociationManagerParameters::FUN_00423F30(unsigned bit, bool enabled)
+void AssociationManagerParametersImpl::FUN_00423F30(unsigned bit, bool enabled)
 {
     if (bit < 0x20)
     {
@@ -16,13 +16,13 @@ void AssociationManagerParameters::FUN_00423F30(unsigned bit, bool enabled)
 }
 
 // FUNCTION: 0x00423F60
-bool AssociationManagerParameters::FUN_00423F60(unsigned bit)
+bool AssociationManagerParametersImpl::FUN_00423F60(unsigned bit)
 {
     return (1 << (bit & 0x1f) & unk04) != 0;
 }
 
 // FUNCTION: 0x00423F80
-AssociationManagerParameters *AssociationManagerParameters::FUN_00423F80(unsigned bit, bool enabled)
+AssociationManagerParametersImpl *AssociationManagerParametersImpl::FUN_00423F80(unsigned bit, bool enabled)
 {
     if (bit < 0x20)
     {
@@ -36,7 +36,7 @@ AssociationManagerParameters *AssociationManagerParameters::FUN_00423F80(unsigne
 }
 
 // FUNCTION: 0x00423FB0
-bool AssociationManagerParameters::FUN_00423FB0(int bit) const
+bool AssociationManagerParametersImpl::FUN_00423FB0(int bit) const
 {
     return (1 << (bit & 0x1f) & unk08) != 0;
 }

@@ -1,5 +1,5 @@
 #include "DirtySDK/TagField.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 #include "Fesl/DomainPartition.h"
 #include <stdio.h>
 #include <string.h>
@@ -40,7 +40,7 @@ struct ComponentBuffer
 #pragma pack(pop)
 
 // FUNCTION: 0x00422CF0
-void FUN_00422CF0(Fesl::DomainPartition *out, Fesl::FeslUnknown_0041F960 *fields)
+void FUN_00422CF0(Fesl::DomainPartition *out, Fesl::TxnPacket *fields)
 {
     ComponentBuffer a = {0}, b = {0}, c = {0};
     unsigned char *p = fields->FUN_0041FC40("domainPartition.domain");

@@ -9,7 +9,7 @@ extern Fesl::Allocator *DAT_00C1D9E0;
 namespace Fesl
 {
 
-class FeslUnknown_004311C0;
+class StateHandler;
 
 // 0x00421420 walks each bucket by following the link at +8.
 struct FeslHandlerNode
@@ -38,7 +38,7 @@ struct FeslUnknown_0042A150
     struct InsertValue
     {
         unsigned key;
-        FeslUnknown_004311C0 *handler;
+        StateHandler *handler;
     };
 
     struct InsertHint

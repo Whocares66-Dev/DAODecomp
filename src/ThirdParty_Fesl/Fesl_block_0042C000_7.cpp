@@ -91,7 +91,7 @@ struct Manager
     FeslItem *FUN_0042FC80();
 };
 
-struct TitleParameters
+struct TitleParametersImpl
 {
     virtual void vf00();
     virtual void vf04();
@@ -117,7 +117,7 @@ struct Provider
     virtual void vf08();
     virtual void vf0C();
     virtual void vf10();
-    virtual TitleParameters *vf14();
+    virtual TitleParametersImpl *vf14();
 };
 
 struct Logger
@@ -201,7 +201,7 @@ FeslItem *Manager::FUN_0042FC80()
     {
         FUN_0042F740(&v->first);
         result = items.last - 1;
-        TitleParameters *params = DAT_00C1DA08->vf14();
+        TitleParametersImpl *params = DAT_00C1DA08->vf14();
         Logger *log = DAT_00C1D9E8;
         unsigned count = v->last - v->first;
         log->Log(0x100,

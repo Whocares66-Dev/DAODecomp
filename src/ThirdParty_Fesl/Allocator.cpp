@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/Allocator.h"
-#include "Fesl/TitleParameters.h"
+#include "Fesl/TitleParametersImpl.h"
 #include "Fesl/Debug.h"
 #include "ServiceHubImpl.h"
 #include <new>
@@ -10,7 +10,7 @@
 void *__cdecl FUN_0041CDD0(unsigned, const char *, int);
 void __cdecl FUN_0041CDE0(void *, int);
 extern Fesl::Allocator *DAT_00C1D9E0;
-extern Fesl::TitleParameters *DAT_00C1DA08;
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 extern Fesl::Debug *DAT_00C1D9E8;
 extern bool DAT_00C1D9FC, DAT_00C1D9FD;

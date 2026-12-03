@@ -3,9 +3,9 @@
 #include <EASTL/sort.h>
 #include <Fesl/FeslUnknown_00429F00.h>
 #include "ServiceHubImpl.h"
-#include <Fesl/FeslUnknown_0041F960.h>
-#include <Fesl/FeslUnknown_004223B0.h>
-#include <Fesl/FeslUnknown_00437630.h>
+#include <Fesl/TxnPacket.h>
+#include <Fesl/ExceptionListReader.h>
+#include <Fesl/AchievementManagerImpl.h>
 #include <Fesl/AchievementManagerListener.h>
 int FUN_0041E7B0(int type, int key, const char *text);
 namespace Fesl
@@ -37,24 +37,24 @@ template void eastl::insertion_sort(AwardIterator, AwardIterator, AwardOrder);
 
 namespace Fesl
 {
-static __forceinline FeslUnknown_00437630 *GetAchievementManager()
+static __forceinline AchievementManagerImpl *GetAchievementManager()
 {
-    return static_cast<FeslUnknown_00437630 *>(DAT_00C1D9E4->GetManager0());
+    return static_cast<AchievementManagerImpl *>(DAT_00C1D9E4->GetManager0());
 }
 
 static __forceinline void Notify(void (AchievementManagerListener::*callback)(FeslUnknown_004371B0 *, int),
                                  FeslUnknown_004371B0 *award, int result)
 {
-    FeslUnknown_00437630 *manager = GetAchievementManager();
+    AchievementManagerImpl *manager = GetAchievementManager();
     manager->callbacks.FUN_00437E20(callback, award, result);
 }
 
 // Applies a pending achievement response and notifies listeners.
 // FUNCTION: 0x0043E500
-void FeslUnknown_004371B0::FUN_0043E500(FeslUnknown_0041F960 *input, int)
+void FeslUnknown_004371B0::FUN_0043E500(TxnPacket *input, int)
 {
     int status = input->GetStatus();
-    FeslUnknown_004223B0 stream;
+    ExceptionListReader stream;
     stream.index = 0;
     stream.owner = input;
     char buffer[32];
@@ -67,7 +67,7 @@ void FeslUnknown_004371B0::FUN_0043E500(FeslUnknown_0041F960 *input, int)
         ++index;
         if (FUN_004371B0())
         {
-            FeslUnknown_00437630 *manager = GetAchievementManager();
+            AchievementManagerImpl *manager = GetAchievementManager();
             FeslUnknown_0043C330 *group = manager->FUN_00439C00(name);
             if (group)
             {
@@ -81,14 +81,14 @@ void FeslUnknown_004371B0::FUN_0043E500(FeslUnknown_0041F960 *input, int)
             }
         }
         FUN_0041E7B0('ACHI', 'EVNP', 0);
-        FeslUnknown_00437630 *manager = GetAchievementManager();
+        AchievementManagerImpl *manager = GetAchievementManager();
         int result = manager->FUN_00437650(0);
         Notify(&AchievementManagerListener::vf04, this, result);
     }
     else
     {
         int code = input->GetStatus();
-        FeslUnknown_00437630 *manager = GetAchievementManager();
+        AchievementManagerImpl *manager = GetAchievementManager();
         int result = manager->FUN_00437650(code);
         Notify(&AchievementManagerListener::vf04, this, result);
     }
@@ -96,10 +96,10 @@ void FeslUnknown_004371B0::FUN_0043E500(FeslUnknown_0041F960 *input, int)
 
 // Applies the response that clears a pending achievement and notifies listeners.
 // FUNCTION: 0x0043E640
-void FeslUnknown_004371B0::FUN_0043E640(FeslUnknown_0041F960 *input, int)
+void FeslUnknown_004371B0::FUN_0043E640(TxnPacket *input, int)
 {
     int status = input->GetStatus();
-    FeslUnknown_004223B0 stream;
+    ExceptionListReader stream;
     stream.index = 0;
     stream.owner = input;
     char buffer[32];
@@ -112,7 +112,7 @@ void FeslUnknown_004371B0::FUN_0043E640(FeslUnknown_0041F960 *input, int)
     {
         if (FUN_004371B0())
         {
-            FeslUnknown_00437630 *manager = GetAchievementManager();
+            AchievementManagerImpl *manager = GetAchievementManager();
             FeslUnknown_0043C330 *group = manager->FUN_00439C00(name);
             if (group)
             {
@@ -127,13 +127,13 @@ void FeslUnknown_004371B0::FUN_0043E640(FeslUnknown_0041F960 *input, int)
         }
         FUN_0041E7B0('ACHI', 'EVND', 0);
         --index;
-        FeslUnknown_00437630 *manager = GetAchievementManager();
+        AchievementManagerImpl *manager = GetAchievementManager();
         result = manager->FUN_00437650(0);
     }
     else
     {
         int code = input->GetStatus();
-        FeslUnknown_00437630 *manager = GetAchievementManager();
+        AchievementManagerImpl *manager = GetAchievementManager();
         result = manager->FUN_00437650(code);
     }
     Notify(&AchievementManagerListener::vf08, this, result);

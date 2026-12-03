@@ -1,11 +1,11 @@
 #include <stdio.h>
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 #include "Fesl/FeslUnknown_004221B0.h"
-#include "Fesl/FeslUnknown_00422230.h"
+#include "Fesl/NextChunkReader.h"
 #include "Fesl/FeslUnknown_004422B0.h"
 #include "DirtySDK/TagField.h"
 
-static __forceinline bool ReadHistoryText(Fesl::FeslUnknown_0041F960 *owner, const char *key, char *dest)
+static __forceinline bool ReadHistoryText(Fesl::TxnPacket *owner, const char *key, char *dest)
 {
     unsigned char *field = owner->FUN_0041FC40(key);
     if (field)
@@ -20,7 +20,7 @@ static __forceinline bool ReadHistoryText(Fesl::FeslUnknown_0041F960 *owner, con
 // Reads the next history record from its tag fields.
 // From src/ThirdParty_Fesl/0x00426790_FUN_00426790.cpp
 // FUNCTION: 0x00426790
-bool Fesl::FeslUnknown_00422230::FUN_00426790(FeslUnknown_004221B0 *out)
+bool Fesl::NextChunkReader::FUN_00426790(FeslUnknown_004221B0 *out)
 {
     struct Buffer64
     {

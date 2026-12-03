@@ -1,5 +1,5 @@
 #include "Fesl/FeslUnknown_00421E00.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
 
 extern const char DAT_00AE2BA0[];
@@ -8,7 +8,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00421E00
-FeslUnknown_00421E00 *FeslUnknown_00421E00::FUN_00421E00(FeslUnknown_0041F960 *fields)
+FeslUnknown_00421E00 *FeslUnknown_00421E00::FUN_00421E00(TxnPacket *fields)
 {
     owner = fields;
     unsigned char *out = value;

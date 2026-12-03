@@ -1,5 +1,5 @@
-#include "Fesl/FeslUnknown_00421D40.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TelemetryToken.h"
+#include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
 #include <string.h>
 
@@ -7,7 +7,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00421D40
-FeslUnknown_00421D40 *FeslUnknown_00421D40::FUN_00421D40(FeslUnknown_0041F960 *fields)
+TelemetryToken *TelemetryToken::FUN_00421D40(TxnPacket *fields)
 {
     memset(token, 0, sizeof(token));
     fields->FUN_004202F0("telemetryToken", token, sizeof(token));

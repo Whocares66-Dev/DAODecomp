@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR
 #include "Fesl/Allocator.h"
 #include "Fesl/FeslUnknown_00431350.h"
-#include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/ConnectionManagerImpl.h"
 #include <time.h>
 #include <string.h>
 __int64 FUN_00420D40();
@@ -227,7 +227,7 @@ void Fesl::FeslUnknown_00431350::SetLanguage(const char *text)
 }
 
 // FUNCTION: 0x00431880
-Fesl::FeslDateTime *Fesl::FeslUnknown_00431810::GetServerTime()
+Fesl::FeslDateTime *Fesl::ConnectionManagerImpl::GetServerTime()
 {
     __int64 now = FUN_00420D40();
     serverTime.FUN_0041DB20(serverTimeOffset + now);
@@ -235,7 +235,7 @@ Fesl::FeslDateTime *Fesl::FeslUnknown_00431810::GetServerTime()
 }
 
 // FUNCTION: 0x004318B0
-Fesl::FeslDateTime *Fesl::FeslUnknown_00431810::GetLocalServerTime()
+Fesl::FeslDateTime *Fesl::ConnectionManagerImpl::GetLocalServerTime()
 {
     __time64_t now = _time64(0);
     tm utc = *_gmtime64(&now);
@@ -249,7 +249,7 @@ Fesl::FeslDateTime *Fesl::FeslUnknown_00431810::GetLocalServerTime()
 }
 
 // FUNCTION: 0x00431950
-void Fesl::FeslUnknown_00431810::SetServerTime(FeslDateTime *time)
+void Fesl::ConnectionManagerImpl::SetServerTime(FeslDateTime *time)
 {
     FeslDateTime now;
     now.FUN_0041DB20(FUN_00420D40());
@@ -257,7 +257,7 @@ void Fesl::FeslUnknown_00431810::SetServerTime(FeslDateTime *time)
 }
 
 // FUNCTION: 0x004319A0
-void Fesl::FeslUnknown_00431810::SetServerTimeFields(int month, int day, int year, int hour, int minute, int second)
+void Fesl::ConnectionManagerImpl::SetServerTimeFields(int month, int day, int year, int hour, int minute, int second)
 {
     FeslDateTime date;
     date.FUN_0041D9F0(month, (signed char)day, (short)year, (unsigned char)hour, (unsigned char)minute,

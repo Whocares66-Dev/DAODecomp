@@ -1,24 +1,24 @@
-#include "Fesl/FrameworkParameters.h"
+#include "Fesl/FrameworkParametersImpl.h"
 #include "Fesl/Debug.h"
 
 extern Fesl::Debug *DAT_00C1D9E8;
 
 // FUNCTION: 0x0041EAE0
-void Fesl::FrameworkParameters::SetPS3SysutilCallback(bool enabled, int slot)
+void Fesl::FrameworkParametersImpl::SetPS3SysutilCallback(bool enabled, int slot)
 {
     ps3AutoRegisterSysutilCallback = enabled;
     ps3SysutilCallbackSlot = slot;
 }
 
 // FUNCTION: 0x0041EB00
-void Fesl::FrameworkParameters::SetLookupOptions(const FeslUnknown_0041CD10 &other)
+void Fesl::FrameworkParametersImpl::SetLookupOptions(const FeslUnknown_0041CD10 &other)
 {
     lookup.unk04 = other.unk04;
     lookup.unk08 = other.unk08;
 }
 
 // FUNCTION: 0x0041EB20
-void Fesl::FrameworkParameters::Dump() const
+void Fesl::FrameworkParametersImpl::Dump() const
 {
     Debug *log = DAT_00C1D9E8;
     log->Write("  FrameworkParameters:\n");
@@ -41,13 +41,13 @@ void Fesl::FrameworkParameters::Dump() const
 }
 
 // FUNCTION: 0x00423EA0
-bool Fesl::FrameworkParameters::vf10() const
+bool Fesl::FrameworkParametersImpl::vf10() const
 {
     return ps3AutoRegisterSysutilCallback;
 }
 
 // FUNCTION: 0x00423EB0
-void Fesl::FrameworkParameters::SetNpIdLookupLimits(int maxLookups, int threadPriority)
+void Fesl::FrameworkParametersImpl::SetNpIdLookupLimits(int maxLookups, int threadPriority)
 {
     maxActiveNpIdLookups = maxLookups;
     npIdLookupThreadPriority = threadPriority;

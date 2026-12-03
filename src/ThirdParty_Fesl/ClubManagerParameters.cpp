@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/ClubManagerParameters.h"
+#include "Fesl/ClubManagerParametersImpl.h"
 #include "Fesl/Allocator.h"
 #include "Fesl/Debug.h"
 #include <stdio.h>
@@ -11,10 +11,10 @@ extern Fesl::Debug *DAT_00C1D9E8;
 namespace Fesl
 {
 
-// FUNCTION: 0x0041CC10 Fesl::FeslUnknown_0041CC10::`scalar deleting destructor'
+// FUNCTION: 0x0041CC10 Fesl::ClubManagerParameters::`scalar deleting destructor'
 
 // FUNCTION: 0x0041ED50
-void ClubManagerParameters::SetClubAttributes(const char **strings, unsigned count)
+void ClubManagerParametersImpl::SetClubAttributes(const char **strings, unsigned count)
 {
     unsigned i = 0;
     if (clubAttributes && count != clubAttributeCount)
@@ -50,7 +50,7 @@ void ClubManagerParameters::SetClubAttributes(const char **strings, unsigned cou
 }
 
 // FUNCTION: 0x0041EE30
-void ClubManagerParameters::SetClubMemberAttributes(const char **src, unsigned count)
+void ClubManagerParametersImpl::SetClubMemberAttributes(const char **src, unsigned count)
 {
     unsigned i = 0;
     if (clubMemberAttributes && count != clubMemberAttributeCount)
@@ -88,7 +88,7 @@ void ClubManagerParameters::SetClubMemberAttributes(const char **src, unsigned c
 }
 
 // FUNCTION: 0x0041EF10
-void ClubManagerParameters::Dump() const
+void ClubManagerParametersImpl::Dump() const
 {
     Debug *log = DAT_00C1D9E8;
     log->Write("  ClubManagerParameters:\n");
@@ -102,7 +102,7 @@ void ClubManagerParameters::Dump() const
 }
 
 // FUNCTION: 0x0041EFD0
-ClubManagerParameters::~ClubManagerParameters() throw()
+ClubManagerParametersImpl::~ClubManagerParametersImpl() throw()
 {
     if (clubAttributes)
     {
@@ -120,6 +120,6 @@ ClubManagerParameters::~ClubManagerParameters() throw()
     }
 }
 
-// FUNCTION: 0x004240C0 Fesl::ClubManagerParameters::`scalar deleting destructor'
+// FUNCTION: 0x004240C0 Fesl::ClubManagerParametersImpl::`scalar deleting destructor'
 
 } // namespace Fesl

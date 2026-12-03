@@ -1,16 +1,16 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/Debug.h"
 #include "Fesl/FeslDateTime.h"
-#include "Fesl/FeslUnknown_0041E4B0.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_004227E0.h"
-#include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/TelemetryManagerImpl.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/HelloResponse.h"
+#include "Fesl/ConnectionManagerImpl.h"
 #include "ServiceHubImpl.h"
 #include "DirtySDK/TagField.h"
 #include "DirtySDK/TelemApi.h"
 
 extern Fesl::Debug *DAT_00C1D9E8;
-extern Fesl::FeslUnknown_00431810 *DAT_00C1DA20;
+extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 
 __forceinline Fesl::FeslUnknown_0041CC30::~FeslUnknown_0041CC30()
 {
@@ -27,7 +27,7 @@ __forceinline Fesl::FeslDateTime::FeslDateTime() : hour(0), minute(0), second(0)
 // From src/ThirdParty_Fesl/0x0041E4B0_FUN_0041E4B0.cpp
 // Unregisters both interfaces and destroys the telemetry API instance.
 // FUNCTION: 0x0041E4B0
-Fesl::FeslUnknown_0041E4B0::~FeslUnknown_0041E4B0()
+Fesl::TelemetryManagerImpl::~TelemetryManagerImpl()
 {
     FeslUnknown_0041D440 *listener = this;
     ServiceHubImpl *hub = DAT_00C1D9E4;
@@ -45,7 +45,7 @@ Fesl::FeslUnknown_0041E4B0::~FeslUnknown_0041E4B0()
     DirtySDK::TelemApiDestroy(telemetry);
 }
 
-static __forceinline void ReadSettingString(Fesl::FeslUnknown_0041F960 *owner, const char *key, char *dst, int size)
+static __forceinline void ReadSettingString(Fesl::TxnPacket *owner, const char *key, char *dst, int size)
 {
     unsigned char *p = owner->FUN_0041FC40(key);
     if (p)
@@ -72,7 +72,7 @@ struct CurrentTimeText
 // From src/ThirdParty_Fesl/0x004227E0_FUN_004227E0.cpp
 // Reads connection settings and the current time from tag fields.
 // FUNCTION: 0x004227E0
-Fesl::FeslUnknown_004227E0::FeslUnknown_004227E0(FeslUnknown_0041F960 *fields)
+Fesl::HelloResponse::HelloResponse(TxnPacket *fields)
 {
     owner = fields;
     unsigned char *p = owner->FUN_0041FC40("theaterPort");
@@ -96,7 +96,7 @@ Fesl::FeslUnknown_004227E0::FeslUnknown_004227E0(FeslUnknown_0041F960 *fields)
 }
 
 // From src/ThirdParty_Fesl/0x004236A0_FUN_004236A0.cpp
-// FUNCTION: 0x004236A0 Fesl::FeslUnknown_0041E4B0::`scalar deleting destructor'
+// FUNCTION: 0x004236A0 Fesl::TelemetryManagerImpl::`scalar deleting destructor'
 
 // Emitted here with the base vftables the destructor above stores.
 // FUNCTION: 0x0041D440 Fesl::FeslUnknown_0041D440::`scalar deleting destructor'

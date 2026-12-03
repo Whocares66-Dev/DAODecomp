@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include "Fesl/Allocator.h"
 #include "Fesl/AchievementService.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 
 struct Entry
 {
@@ -192,7 +192,7 @@ FeslUnknown_0042B840::FeslUnknown_0042B840()
 
 // From src/ThirdParty_Fesl/0x0042BA50_FUN_0042BA50.cpp
 // FUNCTION: 0x0042BA50
-void Fesl::AchievementService::FUN_0042BA50(FeslUnknown_0041F960 *fields, DateRange *range, const char *startKey,
+void Fesl::AchievementService::FUN_0042BA50(TxnPacket *fields, DateRange *range, const char *startKey,
                                             const char *endKey)
 {
     int storage[7];

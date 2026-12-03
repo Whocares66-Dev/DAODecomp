@@ -1,17 +1,17 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/FeslUnknown_004235B0.h"
-#include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/ConnectionManagerImpl.h"
 #include "Fesl/Allocator.h"
-#include "Fesl/FeslUnknown_00431810.h"
+#include "Fesl/ConnectionManagerImpl.h"
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
 
 extern Fesl::Allocator *DAT_00C1D9E0;
-extern Fesl::FeslUnknown_00431810 *DAT_00C1DA20;
+extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 
 // FUNCTION: 0x0041E260
-Fesl::FeslUnknown_00431810 *FUN_0041E260()
+Fesl::ConnectionManagerImpl *FUN_0041E260()
 {
     return DAT_00C1DA20;
 }

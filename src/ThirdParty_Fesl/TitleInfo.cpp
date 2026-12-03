@@ -1,6 +1,6 @@
 #include "Fesl/Debug.h"
 
-#include "Fesl/TitleInfo.h"
+#include "Fesl/TitleInfoImpl.h"
 #include <string.h>
 
 extern Fesl::Debug *DAT_00C1D9E8;
@@ -9,7 +9,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x00423D40
-void TitleInfo::SetClientVersion(const char *text)
+void TitleInfoImpl::SetClientVersion(const char *text)
 {
     char *dst = clientVersion;
     if (!text)
@@ -21,7 +21,7 @@ void TitleInfo::SetClientVersion(const char *text)
 }
 
 // FUNCTION: 0x00423D60
-void TitleInfo::SetSKU(const char *s)
+void TitleInfoImpl::SetSKU(const char *s)
 {
     char *dst = sku;
     if (s == 0)
@@ -33,7 +33,7 @@ void TitleInfo::SetSKU(const char *s)
 }
 
 // FUNCTION: 0x00423D80
-void TitleInfo::SetPS3TitleId(const char *value)
+void TitleInfoImpl::SetPS3TitleId(const char *value)
 {
     char *destination = ps3TitleId;
     if (value == 0)
@@ -45,7 +45,7 @@ void TitleInfo::SetPS3TitleId(const char *value)
 }
 
 // FUNCTION: 0x00423DB0
-void TitleInfo::SetPS3CommunicationId(const char *s)
+void TitleInfoImpl::SetPS3CommunicationId(const char *s)
 {
     char *dst = ps3CommunicationId;
     if (s == 0)
@@ -57,7 +57,7 @@ void TitleInfo::SetPS3CommunicationId(const char *s)
 }
 
 // FUNCTION: 0x00423DD0
-void TitleInfo::SetPS3SPID(const char *s)
+void TitleInfoImpl::SetPS3SPID(const char *s)
 {
     char *dst = ps3Spid;
     if (s == 0)
@@ -69,7 +69,7 @@ void TitleInfo::SetPS3SPID(const char *s)
 }
 
 // FUNCTION: 0x00423E00
-void TitleInfo::SetUnk38(const char *s)
+void TitleInfoImpl::SetUnk38(const char *s)
 {
     char *dst = unk38;
     if (s == 0)
@@ -81,19 +81,19 @@ void TitleInfo::SetUnk38(const char *s)
 }
 
 // FUNCTION: 0x00423E20
-void TitleInfo::SetXb360MultiSessionsCheck(bool value)
+void TitleInfoImpl::SetXb360MultiSessionsCheck(bool value)
 {
     xb360MultiSessionsCheck = value;
 }
 
 // FUNCTION: 0x00423E30
-bool TitleInfo::GetXb360MultiSessionsCheck() const
+bool TitleInfoImpl::GetXb360MultiSessionsCheck() const
 {
     return xb360MultiSessionsCheck;
 }
 
 // FUNCTION: 0x004240E0
-void TitleInfo::Dump() const
+void TitleInfoImpl::Dump() const
 {
     Debug *log = DAT_00C1D9E8;
     log->Write("  TitleInfo:\n");
@@ -127,7 +127,7 @@ void TitleInfo::Dump() const
 } // namespace Fesl
 
 // FUNCTION: 0x00423DA0
-const char *Fesl::TitleInfo::GetPS3CommunicationId() const
+const char *Fesl::TitleInfoImpl::GetPS3CommunicationId() const
 {
     return ps3CommunicationId;
 }

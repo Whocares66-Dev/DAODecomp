@@ -6,24 +6,24 @@
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 #include "Fesl/Allocator.h"
-#include "Fesl/FeslUnknown_004231A0.h"
+#include "Fesl/HostResolver.h"
 #include "Fesl/FeslUnknown_004235B0.h"
-#include "Fesl/FeslUnknown_00420A30.h"
-#include "Fesl/FeslUnknown_00426A80.h"
-#include "Fesl/FeslUnknown_00427EC0.h"
-#include "Fesl/FeslUnknown_00428B40.h"
+#include "Fesl/TheaterTransactionTransport.h"
+#include "Fesl/AriesConnection.h"
+#include "Fesl/HostResolverImpl.h"
+#include "Fesl/TheaterService.h"
 #include "Fesl/FeslUnknown_00431350.h"
-#include "Fesl/FeslUnknown_00431810.h"
-#include "Fesl/FeslUnknown_00431AA0.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_00431B50.h"
 #include "Fesl/FeslUnknown_00431EF0.h"
 #include "Fesl/FeslUnknown_00432220.h"
 #include "Fesl/FeslUnknown_00432B50.h"
 #include "Fesl/FeslUnknown_004337B0.h"
-#include "Fesl/FeslUnknown_00435070.h"
-#include "Fesl/FeslUnknown_00442710.h"
-#include "Fesl/ServerInfo.h"
-#include "Fesl/TitleParameters.h"
+#include "Fesl/ConnectionSession.h"
+#include "Fesl/UserManagerImpl.h"
+#include "Fesl/ServerInfoImpl.h"
+#include "Fesl/TitleParametersImpl.h"
 #include <EASTL/string.h>
 #include <intrin.h>
 #include <new>
@@ -34,14 +34,14 @@
 using namespace Fesl;
 
 extern Fesl::Allocator *DAT_00C1D9E0;
-extern Fesl::TitleParameters *DAT_00C1DA08;
-extern Fesl::FeslUnknown_00431810 *DAT_00C1DA20;
-extern Fesl::FeslUnknown_00420A30 DAT_00BF1DE0;
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;
+extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
+extern Fesl::TheaterTransactionTransport DAT_00BF1DE0;
 
-Fesl::FeslUnknown_00426A80 *FUN_00426D60(int size);            // 0x00426D60
-Fesl::FeslUnknown_00428B40 *FUN_004297C0(ServiceHubImpl *hub); // 0x004297C0
+Fesl::AriesConnection *FUN_00426D60(int size);            // 0x00426D60
+Fesl::TheaterService *FUN_004297C0(ServiceHubImpl *hub); // 0x004297C0
 
-__forceinline Fesl::FeslUnknown_004311C0::~FeslUnknown_004311C0()
+__forceinline Fesl::StateHandler::~StateHandler()
 {
 }
 
@@ -86,11 +86,11 @@ void ServiceHubImpl::FUN_00430100()
 typedef void (ServiceHubImpl::*LookupCallback)(int, void *);
 
 // The lookup callback descriptor: FUN_00431FA0 calls the member function copied into the payload.
-static __forceinline void MakeLookupCallbacks(FeslUnknown_004231A0::Callbacks &callbacks, ServiceHubImpl *receiver,
+static __forceinline void MakeLookupCallbacks(HostResolver::Callbacks &callbacks, ServiceHubImpl *receiver,
                                               const void *member, unsigned size)
 {
     callbacks.payload.context = receiver;
-    callbacks.callback = reinterpret_cast<FeslUnknown_004231A0::Callback>(&FUN_00431FA0);
+    callbacks.callback = reinterpret_cast<HostResolver::Callback>(&FUN_00431FA0);
     memcpy(callbacks.payload.bytes, member, size);
 }
 
@@ -102,7 +102,7 @@ void ServiceHubImpl::FUN_00430210()
     FUN_00430100();
     unkF4->unk33C0->FUN_00423500(1, 0);
 
-    const ServerInfo *source = static_cast<const ServerInfo *>(DAT_00C1DA08->GetServerInfo());
+    const ServerInfoImpl *source = static_cast<const ServerInfoImpl *>(DAT_00C1DA08->GetServerInfo());
     const char *host = source->GetTheaterHostOverride();
     int port = source->GetTheaterPortOverride();
     if (*host)
@@ -110,7 +110,7 @@ void ServiceHubImpl::FUN_00430210()
         if (port <= 0)
             port = 14300;
         LookupCallback method = &ServiceHubImpl::FUN_0041E3B0;
-        FeslUnknown_004231A0::Callbacks callbacks;
+        HostResolver::Callbacks callbacks;
         MakeLookupCallbacks(callbacks, this, &method, sizeof(method));
         unk04->Lookup(host, port, callbacks);
     }
@@ -118,16 +118,16 @@ void ServiceHubImpl::FUN_00430210()
     {
         FeslUnknown_00432220 *settings = DAT_00C1DA20->FUN_00431850();
         LookupCallback method = &ServiceHubImpl::FUN_0041E3B0;
-        FeslUnknown_004231A0::Callbacks callbacks;
+        HostResolver::Callbacks callbacks;
         MakeLookupCallbacks(callbacks, this, &method, sizeof(method));
-        FeslUnknown_00427EC0 *lookup = unk04;
+        HostResolverImpl *lookup = unk04;
         lookup->vf10((int)source->GetClientString(), (int)settings->locale, port, callbacks);
     }
 }
 
 // From src/ThirdParty_Fesl/0x00431840_FUN_00431840.cpp
 // FUNCTION: 0x00431840
-char *FeslUnknown_00431810::vf26()
+char *ConnectionManagerImpl::vf26()
 {
     if (dispatcher != 0)
     {
@@ -138,9 +138,9 @@ char *FeslUnknown_00431810::vf26()
 
 // From src/ThirdParty_Fesl/0x00431A10_FUN_00431A10.cpp
 // FUNCTION: 0x00431A10
-char *FeslUnknown_00431810::vf31()
+char *ConnectionManagerImpl::vf31()
 {
-    FeslUnknown_00431AA0 *owner = dispatcher;
+    ConnectionStateMachine *owner = dispatcher;
     if (owner != 0)
     {
         FeslUnknown_00432220 *settings = &owner->session->settings;
@@ -157,7 +157,7 @@ char *FeslUnknown_00431810::vf31()
 // FUNCTION: 0x004424E0 Fesl::FeslUnknown_004424B0::~FeslUnknown_004424B0
 
 // FUNCTION: 0x00431A30
-void FeslUnknown_00431AA0::FUN_00431A30(const char *text, const char *name, __int64 id)
+void ConnectionStateMachine::FUN_00431A30(const char *text, const char *name, __int64 id)
 {
     char *dst = text84;
     if (!text)
@@ -173,7 +173,7 @@ void FeslUnknown_00431AA0::FUN_00431A30(const char *text, const char *name, __in
     // VC8 allows explicit construction in this aligned local storage.
     key->Key::FeslUnknown_004424B0(0, 0);
     ServiceHubImpl *hub = DAT_00C1D9E4;
-    static_cast<FeslUnknown_00442710 *>(hub->GetManager5())->FUN_004437C0(key, id, name);
+    static_cast<UserManagerImpl *>(hub->GetManager5())->FUN_004437C0(key, id, name);
     key->Key::~Key();
     _ReadWriteBarrier();
 }
@@ -181,7 +181,7 @@ void FeslUnknown_00431AA0::FUN_00431A30(const char *text, const char *name, __in
 
 // From src/ThirdParty_Fesl/0x00431AB0_FUN_00431AB0.cpp
 // FUNCTION: 0x00431AB0
-void FeslUnknown_00431AA0::FUN_00431AB0()
+void ConnectionStateMachine::FUN_00431AB0()
 {
     int list[10] = {7, 8, 9, 10, 11, 12, 13, 14, 15, -1};
     for (int i = 0; list[i] != -1; i++)
@@ -216,9 +216,9 @@ FeslUnknown_00431160::Entry *FeslUnknown_00431B50::FindByCode(const char *code)
 // From src/ThirdParty_Fesl/0x00432490_FUN_00432490.cpp
 // Forwards to slot 7 of the dispatcher's active handler.
 // FUNCTION: 0x00432490
-void FeslUnknown_00431810::vf08()
+void ConnectionManagerImpl::vf08()
 {
-    FeslUnknown_00431AA0 *p = dispatcher;
+    ConnectionStateMachine *p = dispatcher;
     if (p != 0)
         p->activeHandler->vf1C();
 }
@@ -230,7 +230,7 @@ void FeslUnknown_00432B50::vf50()
 {
     if (clearText)
     {
-        strncpy(static_cast<FeslUnknown_00431AA0 *>(dispatcher)->session->account->textA0, "", 128);
+        strncpy(static_cast<ConnectionStateMachine *>(dispatcher)->session->account->textA0, "", 128);
         clearText = 0;
         vf4C();
     }

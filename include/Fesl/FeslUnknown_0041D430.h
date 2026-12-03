@@ -1,17 +1,17 @@
 #pragma once
 
-#include "Fesl/FeslUnknown_004311C0.h"
+#include "Fesl/StateHandler.h"
 
 namespace Fesl
 {
 class FeslUnknown_00431710;
 
-// The abstract handler between FeslUnknown_004311C0 and the handlers registered in 0x00432E20. Its own
+// The abstract handler between StateHandler and the handlers registered in 0x00432E20. Its own
 // vftable is not in the executable (never instantiated); every handler table (0x00AE4C38..0x00AE5280) repeats
 // its 22 slots with the no-op defaults below folded to 0x005BDCF0 (ret), 0x00455850 (ret 4),
 // 0x00738C90 (ret 8) and 0x0041D430 (ret 0x10). The dispatcher calls slot 8 on its active handler
 // in 0x00433C50.
-class FeslUnknown_0041D430 : public FeslUnknown_004311C0
+class FeslUnknown_0041D430 : public StateHandler
 {
   public:
     virtual void vf0C()

@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00427090.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/SystemService.h"
 #include "TransactorImpl.h"
 #include <stdio.h>
 class TagFieldOwner
@@ -56,7 +56,7 @@ __forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
 {
 }
 
-__forceinline Fesl::FeslUnknown_0041F960::FeslUnknown_0041F960(unsigned char *buffer, int size)
+__forceinline Fesl::TxnPacket::TxnPacket(unsigned char *buffer, int size)
 {
     data = reinterpret_cast<char *>(buffer);
     capacity = size;
@@ -75,7 +75,7 @@ __forceinline Fesl::FeslUnknown_0041F960::FeslUnknown_0041F960(unsigned char *bu
     ownsChunks = false;
 }
 
-__forceinline Fesl::FeslUnknown_0041F960::~FeslUnknown_0041F960()
+__forceinline Fesl::TxnPacket::~TxnPacket()
 {
     FUN_0041F960();
 }
@@ -189,10 +189,10 @@ bool FeslIterator::FUN_004261B0(FeslAchievement *out)
 // From src/ThirdParty_Fesl/0x00427090_FUN_00427090.cpp
 // Constructs and dispatches a temporary message.
 // FUNCTION: 0x00427090
-void Fesl::FeslUnknown_00427090::FUN_00427090(void *)
+void Fesl::SystemService::FUN_00427090(void *)
 {
     unsigned char buffer[32];
-    FeslUnknown_0041F960 fields(buffer, 32);
+    TxnPacket fields(buffer, 32);
     vf20(&fields);
     reinterpret_cast<TransactorImpl *>(vf00())->FUN_00430A30(&fields);
 }

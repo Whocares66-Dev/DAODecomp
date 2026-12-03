@@ -1,10 +1,10 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
-#include <Fesl/FeslUnknown_00433210.h>
+#include <Fesl/ListenerList.h>
 #include <intrin.h>
 
 // Dispatches a callback to live entries and the extra entry.
 // FUNCTION: 0x00433210
-void Fesl::FeslUnknown_00433210::FUN_00433210(Callback callback)
+void Fesl::ListenerList::FUN_00433210(Callback callback)
 {
     void **end = entries.last;
     ++dispatchDepth;
@@ -23,7 +23,7 @@ void Fesl::FeslUnknown_00433210::FUN_00433210(Callback callback)
 }
 
 // FUNCTION: 0x00433250
-unsigned Fesl::FeslUnknown_00433210::FUN_00433250() const
+unsigned Fesl::ListenerList::FUN_00433250() const
 {
     unsigned count = 0;
     for (void **entry = entries.first; entry != entries.last; ++entry)
@@ -32,7 +32,7 @@ unsigned Fesl::FeslUnknown_00433210::FUN_00433250() const
 }
 
 // FUNCTION: 0x00437E20
-void Fesl::FeslUnknown_00433210::FUN_00437E20(Callback2 callback, int a, int b)
+void Fesl::ListenerList::FUN_00437E20(Callback2 callback, int a, int b)
 {
     void **end = entries.last;
     ++dispatchDepth;
@@ -47,7 +47,7 @@ void Fesl::FeslUnknown_00433210::FUN_00437E20(Callback2 callback, int a, int b)
 }
 
 // FUNCTION: 0x00438090
-void Fesl::FeslUnknown_00433210::FUN_00438090(Callback1 callback, int arg)
+void Fesl::ListenerList::FUN_00438090(Callback1 callback, int arg)
 {
     void **end = entries.last;
     ++dispatchDepth;
@@ -62,7 +62,7 @@ void Fesl::FeslUnknown_00433210::FUN_00438090(Callback1 callback, int arg)
 }
 
 // FUNCTION: 0x004380E0
-void Fesl::FeslUnknown_00433210::FUN_004380E0(Callback3 callback, int a, int b, int c)
+void Fesl::ListenerList::FUN_004380E0(Callback3 callback, int a, int b, int c)
 {
     void **end = entries.last;
     ++dispatchDepth;
@@ -78,7 +78,7 @@ void Fesl::FeslUnknown_00433210::FUN_004380E0(Callback3 callback, int a, int b, 
 
 // Registers an entry once, reusing a vacant slot when no dispatch is active.
 // FUNCTION: 0x00440390
-void Fesl::FeslUnknown_00433210::FUN_00440390(void *value)
+void Fesl::ListenerList::FUN_00440390(void *value)
 {
     void *const entry = value;
     void **slot = entries.first;

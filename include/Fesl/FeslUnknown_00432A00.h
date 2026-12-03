@@ -6,7 +6,7 @@
 
 namespace Fesl
 {
-class FeslUnknown_0041F960;
+class TxnPacket;
 
 // Handler 10 in 0x00432E20: 0x4CC bytes allocated at 0x00433026, constructor 0x00432A00, table 0x00AE5228.
 class FeslUnknown_00432A00 : public FeslUnknown_0041D430
@@ -20,7 +20,7 @@ class FeslUnknown_00432A00 : public FeslUnknown_0041D430
     virtual void vf4C();                                        // 0x00435610
     virtual void vf50();                                        // 0x00432B00
 
-    void FUN_00434530(FeslUnknown_0041F960 *response, int unused); // 0x00434530
+    void FUN_00434530(TxnPacket *response, int unused); // 0x00434530
     void FUN_00435560(const char *code);                           // 0x00435560
 
     FeslUnknown_00431D70 record; // +0x10, assigned by OnActivate (0x00435FE0) from a type-4 argument

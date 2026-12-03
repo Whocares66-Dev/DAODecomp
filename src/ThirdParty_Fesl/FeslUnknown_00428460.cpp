@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_00428460.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/AccountService.h"
+#include "Fesl/TxnPacket.h"
 #include "Fesl/FeslDate.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/LegacyCommand.h"
@@ -48,7 +48,7 @@ extern const char *DAT_00bf15b0;
 extern const char *DAT_00bf15e0;
 extern const char *DAT_00bf1574;
 
-static __forceinline bool ReadTxn(Fesl::FeslUnknown_0041F960 *fields, int *buffer)
+static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 {
     unsigned char *txn = fields->FUN_0041FC40("TXN");
     if (txn)
@@ -60,13 +60,13 @@ static __forceinline bool ReadTxn(Fesl::FeslUnknown_0041F960 *fields, int *buffe
 }
 
 // FUNCTION: 0x00428460
-int Fesl::FeslUnknown_00428460::vf00()
+int Fesl::AccountService::vf00()
 {
     return reinterpret_cast<int>(GetHub()->unkE0);
 }
 
 // FUNCTION: 0x0042A380
-void Fesl::FeslUnknown_00428460::vf64(FeslUnknown_0041F960 *fields)
+void Fesl::AccountService::vf64(TxnPacket *fields)
 {
     int storage[4];
     char *name = reinterpret_cast<char *>(storage);
@@ -75,14 +75,14 @@ void Fesl::FeslUnknown_00428460::vf64(FeslUnknown_0041F960 *fields)
 }
 
 // FUNCTION: 0x0042A3A0
-void Fesl::FeslUnknown_00428460::vf0C(FeslUnknown_0041F960 *txn, const char *password, const char *newPassword,
+void Fesl::AccountService::vf0C(TxnPacket *txn, const char *password, const char *newPassword,
                                       char encrypted)
 {
     vf7C(txn, password, newPassword, encrypted);
 }
 
 // FUNCTION: 0x0042A3C0
-void Fesl::FeslUnknown_00428460::vf14(FeslUnknown_0041F960 *fields, const char *nuid, const char *password, char optin,
+void Fesl::AccountService::vf14(TxnPacket *fields, const char *nuid, const char *password, char optin,
                                       char third, const char *email, FeslDate *dob, const char *first, const char *last,
                                       int gender, const char *street, const char *street2, const char *city,
                                       const char *state, const char *zip, const char *country, const char *language)
@@ -92,14 +92,14 @@ void Fesl::FeslUnknown_00428460::vf14(FeslUnknown_0041F960 *fields, const char *
 }
 
 // FUNCTION: 0x0042A3D0
-void Fesl::FeslUnknown_00428460::vf28(FeslUnknown_0041F960 *fields, __int64 *ids, unsigned nids, const char **names,
+void Fesl::AccountService::vf28(TxnPacket *fields, __int64 *ids, unsigned nids, const char **names,
                                       unsigned nnames, __int64 *xuids, unsigned nxuids)
 {
     vf8C(fields, ids, nids, names, nnames, xuids, nxuids);
 }
 
 // FUNCTION: 0x0042A3F0
-Fesl::LegacyCommand *Fesl::FeslUnknown_00428460::vf04(FeslUnknown_0041F960 *fields)
+Fesl::LegacyCommand *Fesl::AccountService::vf04(TxnPacket *fields)
 {
     int buffer[8];
     if (!ReadTxn(fields, buffer))
@@ -116,7 +116,7 @@ Fesl::LegacyCommand *Fesl::FeslUnknown_00428460::vf04(FeslUnknown_0041F960 *fiel
 }
 
 // FUNCTION: 0x0042A4A0
-void Fesl::FeslUnknown_00428460::vf48(FeslUnknown_0041F960 *fields, const char *nuid, const char *password,
+void Fesl::AccountService::vf48(TxnPacket *fields, const char *nuid, const char *password,
                                       char encrypted, const char *info, const char *tos)
 {
     const char *txn = DAT_00bf14a8;
@@ -139,7 +139,7 @@ void Fesl::FeslUnknown_00428460::vf48(FeslUnknown_0041F960 *fields, const char *
 }
 
 // FUNCTION: 0x0042A550
-void Fesl::FeslUnknown_00428460::vf50(FeslUnknown_0041F960 *fields, const char *nuid, const char *password,
+void Fesl::AccountService::vf50(TxnPacket *fields, const char *nuid, const char *password,
                                       bool globalOptin, bool thirdPartyOptin, const char *parentalEmail,
                                       const FeslDate *dob, const char *firstName, const char *lastName, int gender,
                                       const char *street, const char *street2, const char *city, const char *state,
@@ -212,7 +212,7 @@ void Fesl::FeslUnknown_00428460::vf50(FeslUnknown_0041F960 *fields, const char *
 }
 
 // FUNCTION: 0x0042A710
-void Fesl::FeslUnknown_00428460::vf54(FeslUnknown_0041F960 *fields, char *name)
+void Fesl::AccountService::vf54(TxnPacket *fields, char *name)
 {
     char *value = DAT_00BF14C0;
     fields->FUN_0041FE20();
@@ -222,7 +222,7 @@ void Fesl::FeslUnknown_00428460::vf54(FeslUnknown_0041F960 *fields, char *name)
 }
 
 // FUNCTION: 0x0042A750
-void Fesl::FeslUnknown_00428460::vf58(FeslUnknown_0041F960 *fields, char *param2)
+void Fesl::AccountService::vf58(TxnPacket *fields, char *param2)
 {
     char *p = DAT_00BF14CC;
     fields->FUN_0041FE20();
@@ -232,7 +232,7 @@ void Fesl::FeslUnknown_00428460::vf58(FeslUnknown_0041F960 *fields, char *param2
 }
 
 // FUNCTION: 0x0042A790
-void Fesl::FeslUnknown_00428460::vf5C(FeslUnknown_0041F960 *fields)
+void Fesl::AccountService::vf5C(TxnPacket *fields)
 {
     char *pcVar1 = DAT_00BF14D8;
     fields->FUN_0041FE20();
@@ -241,7 +241,7 @@ void Fesl::FeslUnknown_00428460::vf5C(FeslUnknown_0041F960 *fields)
 }
 
 // FUNCTION: 0x0042A7C0
-void Fesl::FeslUnknown_00428460::vf1C(FeslUnknown_0041F960 *fields, char *countryCode)
+void Fesl::AccountService::vf1C(TxnPacket *fields, char *countryCode)
 {
     char *value = DAT_00BF14E4;
     fields->FUN_0041FE20();
@@ -254,7 +254,7 @@ void Fesl::FeslUnknown_00428460::vf1C(FeslUnknown_0041F960 *fields, char *countr
 }
 
 // FUNCTION: 0x0042A810
-void Fesl::FeslUnknown_00428460::vf20(FeslUnknown_0041F960 *fields, int expires, char **attributes, unsigned count)
+void Fesl::AccountService::vf20(TxnPacket *fields, int expires, char **attributes, unsigned count)
 {
     int local_30[12];
     char *txn = DAT_00BF14F0;
@@ -273,7 +273,7 @@ void Fesl::FeslUnknown_00428460::vf20(FeslUnknown_0041F960 *fields, int expires,
 }
 
 // FUNCTION: 0x0042A8D0
-void Fesl::FeslUnknown_00428460::vf60(FeslUnknown_0041F960 *fields, const char *name, const char **keywords, int count,
+void Fesl::AccountService::vf60(TxnPacket *fields, const char *name, const char **keywords, int count,
                                       int maxSuggestions)
 {
     int keybuf[8];
@@ -293,7 +293,7 @@ void Fesl::FeslUnknown_00428460::vf60(FeslUnknown_0041F960 *fields, const char *
 }
 
 // FUNCTION: 0x0042A980
-void Fesl::FeslUnknown_00428460::vf7C(FeslUnknown_0041F960 *fields, const char *password, const char *newPassword,
+void Fesl::AccountService::vf7C(TxnPacket *fields, const char *password, const char *newPassword,
                                       char encrypted)
 {
     char *txn = DAT_00BF1514;
@@ -306,7 +306,7 @@ void Fesl::FeslUnknown_00428460::vf7C(FeslUnknown_0041F960 *fields, const char *
 }
 
 // FUNCTION: 0x0042A9F0
-void Fesl::FeslUnknown_00428460::vf4C(FeslUnknown_0041F960 *fields, const char *name)
+void Fesl::AccountService::vf4C(TxnPacket *fields, const char *name)
 {
     const char *value = DAT_00bf1508;
     fields->FUN_0041FE20();
@@ -316,7 +316,7 @@ void Fesl::FeslUnknown_00428460::vf4C(FeslUnknown_0041F960 *fields, const char *
 }
 
 // FUNCTION: 0x0042AA30
-void Fesl::FeslUnknown_00428460::vf80(FeslUnknown_0041F960 *fields)
+void Fesl::AccountService::vf80(TxnPacket *fields)
 {
     char *pcVar1 = DAT_00BF1520;
     fields->FUN_0041FE20();
@@ -325,7 +325,7 @@ void Fesl::FeslUnknown_00428460::vf80(FeslUnknown_0041F960 *fields)
 }
 
 // FUNCTION: 0x0042AA60
-void Fesl::FeslUnknown_00428460::vf84(FeslUnknown_0041F960 *fields, char *nuid, char *password)
+void Fesl::AccountService::vf84(TxnPacket *fields, char *nuid, char *password)
 {
     char *txn = DAT_00BF152C;
     fields->FUN_0041FE20();
@@ -336,7 +336,7 @@ void Fesl::FeslUnknown_00428460::vf84(FeslUnknown_0041F960 *fields, char *nuid, 
 }
 
 // FUNCTION: 0x0042AAB0
-void Fesl::FeslUnknown_00428460::vf18(FeslUnknown_0041F960 *fields, char *param2)
+void Fesl::AccountService::vf18(TxnPacket *fields, char *param2)
 {
     char *p = DAT_00BF1544;
     fields->FUN_0041FE20();
@@ -346,7 +346,7 @@ void Fesl::FeslUnknown_00428460::vf18(FeslUnknown_0041F960 *fields, char *param2
 }
 
 // FUNCTION: 0x0042AAF0
-void Fesl::FeslUnknown_00428460::vf88(FeslUnknown_0041F960 *fields, const char *nuid, const char *password, char optin,
+void Fesl::AccountService::vf88(TxnPacket *fields, const char *nuid, const char *password, char optin,
                                       char third, const char *email, FeslDate *dob, const char *first, const char *last,
                                       int gender, const char *street, const char *street2, const char *city,
                                       const char *state, const char *zip, const char *country, const char *language)
@@ -392,7 +392,7 @@ void Fesl::FeslUnknown_00428460::vf88(FeslUnknown_0041F960 *fields, const char *
 }
 
 // FUNCTION: 0x0042ACA0
-void Fesl::FeslUnknown_00428460::vf38(FeslUnknown_0041F960 *fields)
+void Fesl::AccountService::vf38(TxnPacket *fields)
 {
     char *pcVar1 = DAT_00BF155C;
     fields->FUN_0041FE20();
@@ -401,7 +401,7 @@ void Fesl::FeslUnknown_00428460::vf38(FeslUnknown_0041F960 *fields)
 }
 
 // FUNCTION: 0x0042ACD0
-void Fesl::FeslUnknown_00428460::vf68(FeslUnknown_0041F960 *fields, const char *unused, const char *tosVersion,
+void Fesl::AccountService::vf68(TxnPacket *fields, const char *unused, const char *tosVersion,
                                       const char *macAddr)
 {
     char *value = DAT_00BF1568;
@@ -415,7 +415,7 @@ void Fesl::FeslUnknown_00428460::vf68(FeslUnknown_0041F960 *fields, const char *
 }
 
 // FUNCTION: 0x0042AD40
-void Fesl::FeslUnknown_00428460::vf6C(FeslUnknown_0041F960 *fields, int unused, const char *nuid, const char *password,
+void Fesl::AccountService::vf6C(TxnPacket *fields, int unused, const char *nuid, const char *password,
                                       char globalOptin, char thirdPartyOptin, const char *parentalEmail,
                                       const FeslDate *dob, const char *firstName, const char *lastName, int gender,
                                       const char *street, const char *street2, const char *city, const char *state,
@@ -488,7 +488,7 @@ void Fesl::FeslUnknown_00428460::vf6C(FeslUnknown_0041F960 *fields, int unused, 
 }
 
 // FUNCTION: 0x0042AF00
-void Fesl::FeslUnknown_00428460::vf70(FeslUnknown_0041F960 *fields, const unsigned char *a, int b, const char *c,
+void Fesl::AccountService::vf70(TxnPacket *fields, const unsigned char *a, int b, const char *c,
                                       const char *d)
 {
     char *value = DAT_00BF1580;
@@ -503,7 +503,7 @@ void Fesl::FeslUnknown_00428460::vf70(FeslUnknown_0041F960 *fields, const unsign
 }
 
 // FUNCTION: 0x0042AF80
-void Fesl::FeslUnknown_00428460::vf74(FeslUnknown_0041F960 *fields, unsigned char *ticket, int count, const char *nuid,
+void Fesl::AccountService::vf74(TxnPacket *fields, unsigned char *ticket, int count, const char *nuid,
                                       const char *password, char globalOptin, char thirdPartyOptin,
                                       const char *parentalEmail, FeslDate *dob, const char *firstName,
                                       const char *lastName, int gender, const char *street, const char *street2,
@@ -551,7 +551,7 @@ void Fesl::FeslUnknown_00428460::vf74(FeslUnknown_0041F960 *fields, unsigned cha
 }
 
 // FUNCTION: 0x0042B160
-void Fesl::FeslUnknown_00428460::vf78(FeslUnknown_0041F960 *fields, const unsigned char *a, int b)
+void Fesl::AccountService::vf78(TxnPacket *fields, const unsigned char *a, int b)
 {
     char *value = DAT_00BF1538;
     fields->FUN_0041FE20();
@@ -561,7 +561,7 @@ void Fesl::FeslUnknown_00428460::vf78(FeslUnknown_0041F960 *fields, const unsign
 }
 
 // FUNCTION: 0x0042B1B0
-void Fesl::FeslUnknown_00428460::vf30(FeslUnknown_0041F960 *fields, const char *name, int searchType, char retrieve,
+void Fesl::AccountService::vf30(TxnPacket *fields, const char *name, int searchType, char retrieve,
                                       int chunkSize)
 {
     const char *txn = DAT_00bf15b0;
@@ -576,7 +576,7 @@ void Fesl::FeslUnknown_00428460::vf30(FeslUnknown_0041F960 *fields, const char *
 }
 
 // FUNCTION: 0x0042B230
-void Fesl::FeslUnknown_00428460::vf90(FeslUnknown_0041F960 *fields, const char *nuid, const char *password,
+void Fesl::AccountService::vf90(TxnPacket *fields, const char *nuid, const char *password,
                                       const char *encrypted, const char *key, const char *product)
 {
     const char *txn = DAT_00bf15e0;
@@ -596,7 +596,7 @@ void Fesl::FeslUnknown_00428460::vf90(FeslUnknown_0041F960 *fields, const char *
 }
 
 // FUNCTION: 0x0042B2D0
-void Fesl::FeslUnknown_00428460::vf44(FeslUnknown_0041F960 *fields, const char *key, const char *productId)
+void Fesl::AccountService::vf44(TxnPacket *fields, const char *key, const char *productId)
 {
     char *txn = DAT_00BF15EC;
     fields->FUN_0041FE20();
@@ -610,7 +610,7 @@ void Fesl::FeslUnknown_00428460::vf44(FeslUnknown_0041F960 *fields, const char *
 }
 
 // FUNCTION: 0x0042B330
-void Fesl::FeslUnknown_00428460::vf34(FeslUnknown_0041F960 *fields)
+void Fesl::AccountService::vf34(TxnPacket *fields)
 {
     char *value = DAT_00BF15BC;
     fields->FUN_0041FE20();
@@ -619,7 +619,7 @@ void Fesl::FeslUnknown_00428460::vf34(FeslUnknown_0041F960 *fields)
 }
 
 // FUNCTION: 0x0042B360
-void Fesl::FeslUnknown_00428460::vf2C(FeslUnknown_0041F960 *fields)
+void Fesl::AccountService::vf2C(TxnPacket *fields)
 {
     char *pcVar1 = DAT_00BF15F8;
     fields->FUN_0041FE20();
@@ -628,7 +628,7 @@ void Fesl::FeslUnknown_00428460::vf2C(FeslUnknown_0041F960 *fields)
 }
 
 // FUNCTION: 0x0042B390
-void Fesl::FeslUnknown_00428460::vf8C(FeslUnknown_0041F960 *fields, __int64 *ids, unsigned nids, const char **names,
+void Fesl::AccountService::vf8C(TxnPacket *fields, __int64 *ids, unsigned nids, const char **names,
                                       unsigned nnames, __int64 *xuids, unsigned nxuids)
 {
     struct Buffer32
@@ -684,7 +684,7 @@ error:
 }
 
 // FUNCTION: 0x0042B560
-void Fesl::FeslUnknown_00428460::vf24(FeslUnknown_0041F960 *fields, unsigned *ids, unsigned count, const char **names,
+void Fesl::AccountService::vf24(TxnPacket *fields, unsigned *ids, unsigned count, const char **names,
                                       unsigned nameCount)
 {
     int valueBuffer[8];
@@ -733,7 +733,7 @@ void Fesl::FeslUnknown_00428460::vf24(FeslUnknown_0041F960 *fields, unsigned *id
 
 // Adds entitlement and date fields to the request.
 // FUNCTION: 0x0042B6D0
-void Fesl::FeslUnknown_00428460::FUN_0042B6D0(FeslUnknown_0041F960 *fields, __int64 userId, bool master, const char *id,
+void Fesl::AccountService::FUN_0042B6D0(TxnPacket *fields, __int64 userId, bool master, const char *id,
                                               const char *tag, bool global, const char *status, const char *group,
                                               const char *catalog, const char *product, FeslDate *start, FeslDate *end)
 {
@@ -779,24 +779,24 @@ void Fesl::FeslUnknown_00428460::FUN_0042B6D0(FeslUnknown_0041F960 *fields, __in
     }
 }
 
-__forceinline Fesl::FeslUnknown_00428460::FeslUnknown_00428460(ServiceHubImpl *hub) : FeslUnknown_00421660(hub)
+__forceinline Fesl::AccountService::AccountService(ServiceHubImpl *hub) : FeslUnknown_00421660(hub)
 {
     FUN_004216B0();
 }
 
 // Creates the account service for the shared hub.
 // FUNCTION: 0x0042B8B0
-Fesl::FeslUnknown_00428460 *FUN_0042B8B0(ServiceHubImpl *hub)
+Fesl::AccountService *FUN_0042B8B0(ServiceHubImpl *hub)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
-    void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::FeslUnknown_00428460), 0)
-                                : malloc(sizeof(Fesl::FeslUnknown_00428460));
-    return memory ? new (memory) Fesl::FeslUnknown_00428460(hub) : 0;
+    void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::AccountService), 0)
+                                : malloc(sizeof(Fesl::AccountService));
+    return memory ? new (memory) Fesl::AccountService(hub) : 0;
 }
 
 // FUNCTION: 0x0042E8D0
-void Fesl::FeslUnknown_00428460::vf3C(FeslUnknown_0041F960 *fields, __int64 userId, bool master, const char *id,
+void Fesl::AccountService::vf3C(TxnPacket *fields, __int64 userId, bool master, const char *id,
                                       const char *tag, bool global, const char *status, const char *group,
                                       const char *catalog, const char *product, FeslDate *start, FeslDate *end)
 {
@@ -808,7 +808,7 @@ void Fesl::FeslUnknown_00428460::vf3C(FeslUnknown_0041F960 *fields, __int64 user
 }
 
 // FUNCTION: 0x0042E950
-void Fesl::FeslUnknown_00428460::vf40(FeslUnknown_0041F960 *fields, __int64 userId, bool master, const char *id,
+void Fesl::AccountService::vf40(TxnPacket *fields, __int64 userId, bool master, const char *id,
                                       const char *tag, bool global, const char *status, const char *group,
                                       const char *catalog, const char *product, FeslDate *start, FeslDate *end)
 {

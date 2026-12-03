@@ -6,8 +6,8 @@
 #include <intrin.h>
 #include <string.h>
 #include "Fesl/Allocator.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00428480.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/RankingService.h"
 
 extern const char *DAT_00BF1AFC;
 extern Fesl::Allocator *DAT_00C1D9E0;
@@ -258,7 +258,7 @@ struct Logger
 };
 extern Logger *DAT_00C1D9E8;
 extern const char DAT_00AE4158[];
-struct ServerInfo
+struct ServerInfoImpl
 {
     void FUN_0041E980();
 };
@@ -271,16 +271,16 @@ __forceinline bool hasFlag(Flags *f)
 {
     return f->b ? true : false;
 }
-struct TitleInfo;
-struct FrameworkParameters;
+struct TitleInfoImpl;
+struct FrameworkParametersImpl;
 struct Registrar;
 struct Params;
-struct ClubManagerParameters
+struct ClubManagerParametersImpl
 {
     void Dump();
 };
-void __fastcall FUN_004240E0(TitleInfo *);
-void __fastcall FUN_0041EB20(FrameworkParameters *);
+void __fastcall FUN_004240E0(TitleInfoImpl *);
+void __fastcall FUN_0041EB20(FrameworkParametersImpl *);
 void __fastcall FUN_0041F640(Registrar *);
 void __fastcall FUN_0041ECD0(Params *);
 void __fastcall FUN_0041F250(void *);
@@ -288,7 +288,7 @@ void __fastcall FUN_0041F250(void *);
 
 // Writes indexed keys and rank orders and their counts.
 // FUNCTION: 0x004285A0
-void Fesl::FeslUnknown_00428480::FUN_004285A0(FeslUnknown_0041F960 *request, const RankedKey *keys, unsigned count)
+void Fesl::RankingService::FUN_004285A0(TxnPacket *request, const RankedKey *keys, unsigned count)
 {
     int storage[8];
     char *buffer = (char *)storage;
@@ -305,7 +305,7 @@ void Fesl::FeslUnknown_00428480::FUN_004285A0(FeslUnknown_0041F960 *request, con
 
 // Writes the TXN header to the request, then the ranking keys and the indexed values.
 // FUNCTION: 0x004287A0
-void Fesl::FeslUnknown_00428480::FUN_004287A0(FeslUnknown_0041F960 *request, const char *key, int ownerType,
+void Fesl::RankingService::FUN_004287A0(TxnPacket *request, const char *key, int ownerType,
                                               int minRank, int maxRank, unsigned periodId, int periodPast,
                                               const char **values, unsigned count, int rankOrder)
 {

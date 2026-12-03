@@ -6,7 +6,7 @@
 #include <new>
 #include <intrin.h>
 #include "Fesl/Allocator.h"
-#include "Fesl/FeslUnknown_00426A80.h"
+#include "Fesl/AriesConnection.h"
 
 extern char *DAT_00BF1988;
 class FeslBuf

@@ -1,4 +1,4 @@
-#include "Fesl/ServerInfo.h"
+#include "Fesl/ServerInfoImpl.h"
 #include "Fesl/Debug.h"
 #include <string.h>
 
@@ -9,7 +9,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x0041E880
-void ServerInfo::SetFeslHostOverride(const char *text, int value)
+void ServerInfoImpl::SetFeslHostOverride(const char *text, int value)
 {
     feslPort = value;
     char *dst = feslHostOverride;
@@ -22,7 +22,7 @@ void ServerInfo::SetFeslHostOverride(const char *text, int value)
 }
 
 // FUNCTION: 0x0041E8B0
-void ServerInfo::SetMessengerHostOverride(const char *text, int value)
+void ServerInfoImpl::SetMessengerHostOverride(const char *text, int value)
 {
     messengerPortOverride = value;
     char *dst = messengerHostOverride;
@@ -35,7 +35,7 @@ void ServerInfo::SetMessengerHostOverride(const char *text, int value)
 }
 
 // FUNCTION: 0x0041E8E0
-void ServerInfo::SetTheaterHostOverride(const char *text, int value)
+void ServerInfoImpl::SetTheaterHostOverride(const char *text, int value)
 {
     theaterPortOverride = value;
     char *dst = theaterHostOverride;
@@ -48,7 +48,7 @@ void ServerInfo::SetTheaterHostOverride(const char *text, int value)
 }
 
 // FUNCTION: 0x0041E910
-void ServerInfo::SetEnvironment(int value)
+void ServerInfoImpl::SetEnvironment(int value)
 {
     environment = value;
     if (value < 0)
@@ -69,19 +69,19 @@ resetId:
 }
 
 // FUNCTION: 0x0041E960
-void ServerInfo::SetSSLDisabled(bool value)
+void ServerInfoImpl::SetSSLDisabled(bool value)
 {
     sslDisabled = value;
 }
 
 // FUNCTION: 0x0041E970
-bool ServerInfo::IsSSLDisabled() const
+bool ServerInfoImpl::IsSSLDisabled() const
 {
     return sslDisabled;
 }
 
 // FUNCTION: 0x0041E980
-void ServerInfo::Dump() const
+void ServerInfoImpl::Dump() const
 {
     Debug *log = DAT_00C1D9E8;
     log->Write("  ServerInfo:\n");
@@ -119,13 +119,13 @@ void ServerInfo::Dump() const
 }
 
 // FUNCTION: 0x00423E40
-int ServerInfo::GetEnvironment() const
+int ServerInfoImpl::GetEnvironment() const
 {
     return environment;
 }
 
 // FUNCTION: 0x00423E50
-void ServerInfo::SetUnk30(const char *s)
+void ServerInfoImpl::SetUnk30(const char *s)
 {
     char *dst = unk30;
     if (s == 0)

@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_00426DE0.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/ChunkService.h"
+#include "Fesl/TxnPacket.h"
 #include "Fesl/LegacyCommand.h"
 #include "DirtySDK/TagField.h"
 #include <string.h>
@@ -21,7 +21,7 @@ namespace Fesl
 // FUNCTION: 0x00421660 Fesl::FeslUnknown_00421660::`scalar deleting destructor'
 
 // FUNCTION: 0x00426DE0
-FeslUnknown_00426DE0::FeslUnknown_00426DE0(ServiceHubImpl *hub) throw() : FeslUnknown_00421660(hub)
+ChunkService::ChunkService(ServiceHubImpl *hub) throw() : FeslUnknown_00421660(hub)
 {
     if (!DAT_00C1D9F0)
     {
@@ -35,7 +35,7 @@ FeslUnknown_00426DE0::FeslUnknown_00426DE0(ServiceHubImpl *hub) throw() : FeslUn
     }
 }
 
-static __forceinline bool ReadTxn(FeslUnknown_0041F960 *fields, int *buffer)
+static __forceinline bool ReadTxn(TxnPacket *fields, int *buffer)
 {
     unsigned char *field = fields->FUN_0041FC40("TXN");
     if (field)
@@ -47,7 +47,7 @@ static __forceinline bool ReadTxn(FeslUnknown_0041F960 *fields, int *buffer)
 }
 
 // FUNCTION: 0x00426E50
-LegacyCommand *FeslUnknown_00426DE0::vf04(FeslUnknown_0041F960 *fields)
+LegacyCommand *ChunkService::vf04(TxnPacket *fields)
 {
     int buffer[8];
     if (!ReadTxn(fields, buffer))
@@ -63,7 +63,7 @@ LegacyCommand *FeslUnknown_00426DE0::vf04(FeslUnknown_0041F960 *fields)
 }
 
 // FUNCTION: 0x00426F00
-void FeslUnknown_00426DE0::FUN_00426F00(FeslUnknown_0041F960 *fields)
+void ChunkService::FUN_00426F00(TxnPacket *fields)
 {
     const char *txn = DAT_00BF1760;
     fields->FUN_0041FE20();
@@ -72,7 +72,7 @@ void FeslUnknown_00426DE0::FUN_00426F00(FeslUnknown_0041F960 *fields)
 }
 
 // FUNCTION: 0x00426F30
-void FeslUnknown_00426DE0::FUN_00426F30(FeslUnknown_0041F960 *fields)
+void ChunkService::FUN_00426F30(TxnPacket *fields)
 {
     const char *txn = DAT_00BF176C;
     fields->FUN_0041FE20();

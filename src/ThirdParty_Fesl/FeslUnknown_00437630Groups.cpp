@@ -1,5 +1,5 @@
 // FLAGS: /O2 /Ob2 /Oy /GS- /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
-#include "Fesl/FeslUnknown_00437630.h"
+#include "Fesl/AchievementManagerImpl.h"
 #include <string.h>
 
 typedef Fesl::GroupMap GroupMap;
@@ -20,10 +20,10 @@ FindGroupRange(GroupMap *groups, const eastl::string &key, GroupMap::iterator en
     return eastl::pair<GroupMap::iterator, GroupMap::iterator>(end, end);
 }
 
-static __forceinline void ApplyGroupEntry(Fesl::FeslUnknown_00437630 *manager, const Fesl::FeslUnknown_0043C3A0 &entry,
+static __forceinline void ApplyGroupEntry(Fesl::AchievementManagerImpl *manager, const Fesl::FeslUnknown_0043C3A0 &entry,
                                         const eastl::allocator &allocator)
 {
-    Fesl::FeslUnknown_00437630 *self = manager;
+    Fesl::AchievementManagerImpl *self = manager;
     const char *name = entry.name;
     eastl::string key(name, allocator);
     GroupMap *map = &manager->groups;
@@ -48,7 +48,7 @@ static __forceinline void ApplyGroupEntry(Fesl::FeslUnknown_00437630 *manager, c
 
 // Finds or inserts the achievement group and applies the entry to it.
 // FUNCTION: 0x00441330
-void Fesl::FeslUnknown_00437630::FUN_00441330(const FeslUnknown_0043C3A0 &entry)
+void Fesl::AchievementManagerImpl::FUN_00441330(const FeslUnknown_0043C3A0 &entry)
 {
     ApplyGroupEntry(this, entry, eastl::allocator("EASTL basic_string"));
 }

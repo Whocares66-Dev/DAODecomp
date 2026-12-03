@@ -1,10 +1,10 @@
-#include "Fesl/FeslUnknown_0041CC90.h"
+#include "Fesl/UserInfoRecord.h"
 
 namespace Fesl
 {
 
 // FUNCTION: 0x0041CC90
-FeslUnknown_0041CC90::FeslUnknown_0041CC90()
+UserInfoRecord::UserInfoRecord()
 {
     userId = 0;
     name[0] = 0;

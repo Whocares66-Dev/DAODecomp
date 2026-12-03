@@ -1,4 +1,4 @@
-#include "Fesl/FeslUnknown_0041F890.h"
+#include "Fesl/TelemetryManagerRegistration.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/FeslUnknown_0041CC30.h"
 
@@ -7,7 +7,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x0041F890
-void FeslUnknown_0041F890::Shutdown()
+void TelemetryManagerRegistration::Shutdown()
 {
     FeslUnknown_0041CC30 *&manager = reinterpret_cast<FeslUnknown_0041CC30 *&>(DAT_00C1D9E4->managers[7]);
     if (manager)
@@ -16,7 +16,7 @@ void FeslUnknown_0041F890::Shutdown()
 }
 
 // FUNCTION: 0x0041F8C0
-const char *FeslUnknown_0041F890::Name()
+const char *TelemetryManagerRegistration::Name()
 {
     return "TelemetryManager";
 }

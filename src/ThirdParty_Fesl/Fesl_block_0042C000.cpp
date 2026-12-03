@@ -1,11 +1,11 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
-#include "Fesl/FeslUnknown_00428B40.h"
+#include "Fesl/TheaterService.h"
 #include <stdio.h>
 #include <string.h>
 #include "Fesl/FeslDateTime.h"
-#include "Fesl/FeslUnknown_0041E810.h"
+#include "Fesl/CriticalSection.h"
 #include "ServiceHubImpl.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TxnPacket.h"
 
 class TagFieldOwner
 {
@@ -192,7 +192,7 @@ struct FeslTelemetryEntry
 // Serializes a list of entries with indexed keys.
 
 extern char *DAT_00BF1940;
-void __fastcall FUN_00427C70(void *, void *, Fesl::FeslUnknown_0041F960 *, const char *, unsigned, unsigned, int, int);
+void __fastcall FUN_00427C70(void *, void *, Fesl::TxnPacket *, const char *, unsigned, unsigned, int, int);
 // Builds a game message and forwards its attributes.
 
 struct FeslOwnerId
@@ -200,7 +200,7 @@ struct FeslOwnerId
     unsigned lo, hi, type;
 };
 extern char *DAT_00BF197C;
-extern void __cdecl FUN_0042C2E0(Fesl::FeslUnknown_0041F960 *, const char *, int, int);
+extern void __cdecl FUN_0042C2E0(Fesl::TxnPacket *, const char *, int, int);
 // Builds a message with session and owner information and sends it.
 
 extern char *DAT_00BF19B8;
@@ -218,8 +218,8 @@ struct TxnObject
 
 struct Thing2
 {
-    void FUN_0042CF20(Fesl::FeslUnknown_0041F960 *, void *, int, unsigned, int, int);
-    void FUN_0042D1D0(Fesl::FeslUnknown_0041F960 *, void *, int, unsigned, int, int);
+    void FUN_0042CF20(Fesl::TxnPacket *, void *, int, unsigned, int, int);
+    void FUN_0042D1D0(Fesl::TxnPacket *, void *, int, unsigned, int, int);
 };
 extern char *DAT_00BF1AC0;
 // Initializes a transaction and forwards it with the supplied arguments.
@@ -330,7 +330,7 @@ void FUN_0042C2E0(FeslObject *object, const char *prefix, FeslTelemetryEntry *en
 
 // From src/ThirdParty_Fesl/0x0042C4A0_FUN_0042C4A0.cpp
 // FUNCTION: 0x0042C4A0
-void __fastcall FUN_0042C4A0(void *self, void *, Fesl::FeslUnknown_0041F960 *buf, char *session, char *game,
+void __fastcall FUN_0042C4A0(void *self, void *, Fesl::TxnPacket *buf, char *session, char *game,
                              unsigned *attributes)
 {
     char *txn = DAT_00BF1940;
@@ -352,7 +352,7 @@ void __fastcall FUN_0042C4A0(void *self, void *, Fesl::FeslUnknown_0041F960 *buf
 
 // From src/ThirdParty_Fesl/0x0042C910_FUN_0042C910.cpp
 // FUNCTION: 0x0042C910
-void __stdcall FUN_0042C910(Fesl::FeslUnknown_0041F960 *msg, char *session, FeslOwnerId *owner, int a, int b)
+void __stdcall FUN_0042C910(Fesl::TxnPacket *msg, char *session, FeslOwnerId *owner, int a, int b)
 {
     struct
     {
@@ -371,7 +371,7 @@ void __stdcall FUN_0042C910(Fesl::FeslUnknown_0041F960 *msg, char *session, Fesl
 
 // From src/ThirdParty_Fesl/0x0042CCB0_FUN_0042CCB0.cpp
 // FUNCTION: 0x0042CCB0
-void __stdcall FUN_0042CCB0(Fesl::FeslUnknown_0041F960 *msg, const char *gameId, __int64 userId, bool includeStats)
+void __stdcall FUN_0042CCB0(Fesl::TxnPacket *msg, const char *gameId, __int64 userId, bool includeStats)
 {
     int b[8];
     char *buf = (char *)b;
@@ -390,7 +390,7 @@ void __stdcall FUN_0042CCB0(Fesl::FeslUnknown_0041F960 *msg, const char *gameId,
 void TxnObject::FUN_0042CFC0(void *a, int b, unsigned c, int d, int e, int f)
 {
     char *value = DAT_00BF1AB4;
-    Fesl::FeslUnknown_0041F960 *txn = (Fesl::FeslUnknown_0041F960 *)a;
+    Fesl::TxnPacket *txn = (Fesl::TxnPacket *)a;
     txn->FUN_0041FE20();
     txn->SetMessageType(0x72616e6b);
     txn->FUN_00424690("TXN", value);
@@ -399,7 +399,7 @@ void TxnObject::FUN_0042CFC0(void *a, int b, unsigned c, int d, int e, int f)
 
 // From src/ThirdParty_Fesl/0x0042D1D0_FUN_0042D1D0.cpp
 // FUNCTION: 0x0042D1D0
-void Thing2::FUN_0042D1D0(Fesl::FeslUnknown_0041F960 *txn, void *arg2, int arg3, unsigned arg4, int arg5, int arg6)
+void Thing2::FUN_0042D1D0(Fesl::TxnPacket *txn, void *arg2, int arg3, unsigned arg4, int arg5, int arg6)
 {
     char *value = DAT_00BF1AC0;
     txn->FUN_0041FE20();
@@ -412,7 +412,7 @@ void Thing2::FUN_0042D1D0(Fesl::FeslUnknown_0041F960 *txn, void *arg2, int arg3,
 // FUNCTION: 0x0042D310
 void ServiceHubImpl::Idle()
 {
-    Fesl::FeslUnknown_0041E810 &clock = DAT_00BF1DD4;
+    Fesl::CriticalSection &clock = DAT_00BF1DD4;
     clock.Enter();
     unsigned now = clock.GetTickCount();
     unsigned elapsed = now - unk68;
@@ -432,7 +432,7 @@ void ServiceHubImpl::Idle()
 
 // From src/ThirdParty_Fesl/0x0042DD20_FUN_0042DD20.cpp
 // FUNCTION: 0x0042DD20
-void Fesl::FeslUnknown_00428B40::FUN_0042DD20(FeslUnknown_0041F960 *fields, const char *user, unsigned port,
+void Fesl::TheaterService::FUN_0042DD20(TxnPacket *fields, const char *user, unsigned port,
                                               unsigned intPort, int type, void *attrs, __int64 *groups, unsigned count,
                                               int playerType, __int64 groupId)
 {

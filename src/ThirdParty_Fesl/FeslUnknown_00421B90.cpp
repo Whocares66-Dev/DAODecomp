@@ -1,12 +1,12 @@
-#include "Fesl/FeslUnknown_00421B90.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/CountryRecord.h"
+#include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
 #include <stdio.h>
 #include <string.h>
 
 namespace Fesl
 {
-__forceinline bool ReadString(FeslUnknown_0041F960 *owner, const char *key, char *out, int length)
+__forceinline bool ReadString(TxnPacket *owner, const char *key, char *out, int length)
 {
     unsigned char *value = owner->FUN_0041FC40(key);
     if (value)
@@ -17,14 +17,14 @@ __forceinline bool ReadString(FeslUnknown_0041F960 *owner, const char *key, char
     out[0] = 0;
     return false;
 }
-__forceinline int ReadNumber(FeslUnknown_0041F960 *owner, const char *key, int def)
+__forceinline int ReadNumber(TxnPacket *owner, const char *key, int def)
 {
     unsigned char *value = owner->FUN_0041FC40(key);
     return value ? DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(value), def) : def;
 }
 
 // FUNCTION: 0x00421B90
-bool FeslUnknown_00421B90::FUN_00421B90(FeslUnknown_0041F960 *owner, int index)
+bool CountryRecord::FUN_00421B90(TxnPacket *owner, int index)
 {
     struct
     {

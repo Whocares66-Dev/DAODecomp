@@ -2,14 +2,14 @@
 #include <string.h>
 #include "Fesl/FeslDateTime.h"
 #include "Fesl/FeslUnknown_0041E270.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00428460.h"
-#include "Fesl/FeslUnknown_00431810.h"
-#include "Fesl/FeslUnknown_00431AA0.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/AccountService.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_00432A00.h"
 #include "Fesl/FeslUnknown_004337B0.h"
 #include "Fesl/FeslUnknown_00436F30.h"
-#include "Fesl/FeslUnknown_00442710.h"
+#include "Fesl/UserManagerImpl.h"
 #include "Fesl/MemberCallback.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
@@ -55,14 +55,14 @@ typedef bool(__cdecl *Compare)(InlineRecord, FeslRecord);
 // FUNCTION: 0x00435560
 void FeslUnknown_00432A00::FUN_00435560(const char *code)
 {
-    FeslUnknown_0041F960 request;
+    TxnPacket request;
     if (code && !*code)
         code = 0;
-    static_cast<FeslUnknown_00428460 *>(static_cast<FeslUnknown_00431AA0 *>(dispatcher)->hub->services[0])
+    static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
         ->vf1C(&request, const_cast<char *>(code));
-    void (FeslUnknown_00432A00::*method)(FeslUnknown_0041F960 *, int) = &FeslUnknown_00432A00::FUN_00434530;
+    void (FeslUnknown_00432A00::*method)(TxnPacket *, int) = &FeslUnknown_00432A00::FUN_00434530;
     TransactorImpl *transactor = reinterpret_cast<TransactorImpl *>(
-        static_cast<FeslUnknown_00428460 *>(static_cast<FeslUnknown_00431AA0 *>(dispatcher)->hub->services[0])->vf00());
+        static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])->vf00());
     transactor->FUN_004305B0(&request, MemberCallback(this, method), 0, 30000);
 }
 
@@ -80,12 +80,12 @@ void FeslUnknown_004337B0::OnActivate(int value)
     {
     case 0: {
         int buffer[32];
-        FeslUnknown_0041F960 fields((unsigned char *)buffer, 128);
-        static_cast<FeslUnknown_00428460 *>(static_cast<FeslUnknown_00431AA0 *>(dispatcher)->hub->services[0])
+        TxnPacket fields((unsigned char *)buffer, 128);
+        static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
             ->vf64(&fields);
-        void (FeslUnknown_004337B0::*method)(FeslUnknown_0041F960 *, int) = &FeslUnknown_004337B0::FUN_00436410;
-        FeslUnknown_00428460 *account =
-            static_cast<FeslUnknown_00428460 *>(static_cast<FeslUnknown_00431AA0 *>(dispatcher)->hub->GetService0());
+        void (FeslUnknown_004337B0::*method)(TxnPacket *, int) = &FeslUnknown_004337B0::FUN_00436410;
+        AccountService *account =
+            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
         reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&fields, this, method, zero, 10000);
         break;
     }
@@ -110,7 +110,7 @@ bool FeslUnknown_00436F30::FUN_00436F30()
 {
     return FUN_0041E260() && (FUN_0041E260()->GetConnectionState() == 5 || FUN_0041E260()->GetConnectionState() == 4) &&
            IsUserId(owner.id, static_cast<FeslUnknown_0041E270 *>(
-                                  static_cast<FeslUnknown_00442710 *>(DAT_00C1D9E4->GetManager5())->FUN_004431A0()));
+                                  static_cast<UserManagerImpl *>(DAT_00C1D9E4->GetManager5())->FUN_004431A0()));
 }
 
 // From src/ThirdParty_Fesl/0x00437F20_FUN_00437F20.cpp

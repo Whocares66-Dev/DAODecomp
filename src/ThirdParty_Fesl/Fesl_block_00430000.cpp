@@ -4,28 +4,28 @@
 #include "Fesl/Allocator.h"
 #include "Fesl/ConnectionListener.h"
 #include "Fesl/FeslUnknown_0041CB10.h"
-#include "Fesl/FeslUnknown_0041CBB0.h"
-#include "Fesl/FeslUnknown_0041E810.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00425230.h"
+#include "Fesl/FrameworkParameters.h"
+#include "Fesl/CriticalSection.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/FeslTransactionTransport.h"
 #include "Fesl/FeslUnknown_004235B0.h"
-#include "Fesl/FeslUnknown_00426A80.h"
-#include "Fesl/FeslUnknown_00427EC0.h"
+#include "Fesl/AriesConnection.h"
+#include "Fesl/HostResolverImpl.h"
 #include "Fesl/FeslUnknown_00431160.h"
 #include "Fesl/FeslUnknown_004311F0.h"
 #include "Fesl/FeslUnknown_00431E30.h"
 #include "Fesl/FeslUnknown_00431280.h"
 #include "Fesl/FeslUnknown_00431300.h"
 #include "Fesl/FeslUnknown_00431710.h"
-#include "Fesl/FeslUnknown_00431AA0.h"
+#include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_00431B50.h"
 #include "Fesl/FeslUnknown_00431E40.h"
 #include "Fesl/FeslUnknown_00431F10.h"
 #include "Fesl/FeslUnknown_004328C0.h"
 #include "Fesl/FeslUnknown_004337B0.h"
 #include "Fesl/FeslUnknown_00433E60.h"
-#include "Fesl/FeslUnknown_00435070.h"
-#include "Fesl/TitleParameters.h"
+#include "Fesl/ConnectionSession.h"
+#include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/NetConn.h"
 #include <new>
 #include <stdio.h>
@@ -35,12 +35,12 @@
 using namespace Fesl;
 
 extern Fesl::Allocator *DAT_00C1D9E0;
-extern Fesl::TitleParameters *DAT_00C1DA08;
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 extern Fesl::FeslUnknown_0041E860 DAT_00BF1DD4;
-extern Fesl::FeslUnknown_00425230 DAT_00BF1DDC;
+extern Fesl::FeslTransactionTransport DAT_00BF1DDC;
 
-Fesl::FeslUnknown_00427EC0 *FUN_00428400(ServiceHubImpl *hub); // 0x00428400
-Fesl::FeslUnknown_00426A80 *FUN_00426D60(int size);            // 0x00426D60
+Fesl::HostResolverImpl *FUN_00428400(ServiceHubImpl *hub); // 0x00428400
+Fesl::AriesConnection *FUN_00426D60(int size);            // 0x00426D60
 
 namespace DirtySDK
 {
@@ -48,7 +48,7 @@ namespace DirtySDK
 int __cdecl NetConnShutdown(int flags);
 } // namespace DirtySDK
 
-__forceinline Fesl::FeslUnknown_004311C0::~FeslUnknown_004311C0()
+__forceinline Fesl::StateHandler::~StateHandler()
 {
 }
 
@@ -59,7 +59,7 @@ void ServiceHubImpl::FUN_00430000()
     if (unk04)
         return;
     unk04 = FUN_00428400(this);
-    unkDC = FUN_00426D60(static_cast<const Fesl::FeslUnknown_0041CBB0 *>(DAT_00C1DA08->GetFrameworkParameters())
+    unkDC = FUN_00426D60(static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters())
                              ->GetPacketFragmentationSize());
     unkDC->FUN_00426AB0(0);
     if (!DAT_00C1D9E0)
@@ -75,9 +75,9 @@ void ServiceHubImpl::FUN_00430000()
 
 // From src/ThirdParty_Fesl/0x004303C0_FUN_004303C0.cpp
 // FUNCTION: 0x004303C0
-bool TransactorImpl::FUN_004303C0(FeslUnknown_0041F960 *packet, int id)
+bool TransactorImpl::FUN_004303C0(TxnPacket *packet, int id)
 {
-    FeslUnknown_00422640 *transaction;
+    PendingTransaction *transaction;
     if (id)
         transaction = FUN_00425020(id);
     else if (activeTransaction)
@@ -99,15 +99,15 @@ bool TransactorImpl::FUN_004303C0(FeslUnknown_0041F960 *packet, int id)
 
 // From src/ThirdParty_Fesl/0x00430720_FUN_00430720.cpp
 // FUNCTION: 0x00430720
-int TransactorImpl::FUN_00430720(FeslUnknown_0041F960 *request)
+int TransactorImpl::FUN_00430720(TxnPacket *request)
 {
     if (request->GetStatusValue())
         return -103;
     int kind = request->GetUnk28();
     if (kind != unk33C0->GetValue())
         return -105;
-    FeslUnknown_00422640 *transaction = FUN_0042FC80();
-    FeslUnknown_0041E810 &clock = DAT_00BF1DD4;
+    PendingTransaction *transaction = FUN_0042FC80();
+    CriticalSection &clock = DAT_00BF1DD4;
     unsigned timeout = clock.GetTickCount() + 10000;
     transaction->unk50 = timeout;
     if (!deadline || timeout < deadline)
@@ -133,10 +133,10 @@ void EmitCountryListInterfaceDestructor(FeslUnknown_00431160 *list)
 }
 
 // From src/ThirdParty_Fesl/0x004311A0_FUN_004311A0.cpp
-// FUNCTION: 0x004311A0 Fesl::FeslUnknown_004311A0::`scalar deleting destructor'
-void EmitConnectionInterfaceDestructor(FeslUnknown_004311A0 *connection)
+// FUNCTION: 0x004311A0 Fesl::ConnectionManager::`scalar deleting destructor'
+void EmitConnectionInterfaceDestructor(ConnectionManager *connection)
 {
-    connection->FeslUnknown_004311A0::~FeslUnknown_004311A0();
+    connection->ConnectionManager::~ConnectionManager();
 }
 
 // From src/ThirdParty_Fesl/0x004311F0_FUN_004311F0.cpp
@@ -167,7 +167,7 @@ FeslUnknown_004311F0 &FeslUnknown_004311F0::operator=(const FeslUnknown_004311F0
 
 // From src/ThirdParty_Fesl/0x00431280_FUN_00431280.cpp
 // FUNCTION: 0x00431280
-FeslUnknown_00431280::FeslUnknown_00431280(FeslUnknown_0041F960 *packet)
+FeslUnknown_00431280::FeslUnknown_00431280(TxnPacket *packet)
 {
     reply = packet;
     reply->FUN_0041FDE0("lkey", (unsigned char *)lkey, 128);
@@ -244,9 +244,9 @@ void FeslUnknown_00431710::FUN_00431710(const char **source, int count)
 
 // From src/ThirdParty_Fesl/0x00431810_FUN_00431810.cpp
 // FUNCTION: 0x00431810
-unsigned FeslUnknown_00431810::vf05()
+unsigned ConnectionManagerImpl::vf05()
 {
-    FeslUnknown_00431AA0 *owner = dispatcher;
+    ConnectionStateMachine *owner = dispatcher;
     if (owner == 0)
         return 0;
     return owner->unk130;
@@ -254,7 +254,7 @@ unsigned FeslUnknown_00431810::vf05()
 
 // From src/ThirdParty_Fesl/0x00431820_FUN_00431820.cpp
 // FUNCTION: 0x00431820
-int FeslUnknown_00431810::GetConnectionState() const
+int ConnectionManagerImpl::GetConnectionState() const
 {
     if (dispatcher != 0)
     {
@@ -265,7 +265,7 @@ int FeslUnknown_00431810::GetConnectionState() const
 
 // From src/ThirdParty_Fesl/0x00431830_FUN_00431830.cpp
 // FUNCTION: 0x00431830
-int FeslUnknown_00431810::vf03()
+int ConnectionManagerImpl::vf03()
 {
     if (dispatcher != 0)
     {
@@ -276,7 +276,7 @@ int FeslUnknown_00431810::vf03()
 
 // From src/ThirdParty_Fesl/0x00431850_FUN_00431850.cpp
 // FUNCTION: 0x00431850
-FeslUnknown_00432220 *FeslUnknown_00431810::FUN_00431850()
+FeslUnknown_00432220 *ConnectionManagerImpl::FUN_00431850()
 {
     if (dispatcher != 0)
     {
@@ -287,7 +287,7 @@ FeslUnknown_00432220 *FeslUnknown_00431810::FUN_00431850()
 
 // From src/ThirdParty_Fesl/0x00431AA0_FUN_00431AA0.cpp
 // FUNCTION: 0x00431AA0
-void FeslUnknown_00431AA0::FUN_0042C430(unsigned key, int arg)
+void ConnectionStateMachine::FUN_0042C430(unsigned key, int arg)
 {
     FeslUnknown_0042C430::FUN_0042C430(key, arg);
 }
@@ -312,9 +312,9 @@ void FeslUnknown_00431F10::vf37()
 // FUNCTION: 0x00432C50
 void FeslUnknown_004337B0::vf4C()
 {
-    FeslUnknown_00431AA0 *owner = static_cast<FeslUnknown_00431AA0 *>(dispatcher);
+    ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
     void *personas = owner->session->list08;
-    FeslUnknown_00433210 *targets = owner->overrideListeners;
+    ListenerList *targets = owner->overrideListeners;
     if (targets == 0)
     {
         targets = &owner->listeners;
@@ -325,7 +325,7 @@ void FeslUnknown_004337B0::vf4C()
 // From src/ThirdParty_Fesl/0x00433310_FUN_00433310.cpp
 // Clears a matching listener from the state listeners.
 // FUNCTION: 0x00433310
-void FeslUnknown_00431810::FUN_00433310(FeslUnknown_0041CC70 *listener)
+void ConnectionManagerImpl::FUN_00433310(FeslUnknown_0041CC70 *listener)
 {
     void *value = listener;
     if (value != 0)
@@ -368,7 +368,7 @@ void EmitHandler13Destructor(FeslUnknown_00431E40 *handler)
 // Wraps the receiver and member callback and forwards the request to virtual
 // slot 2.
 // FUNCTION: 0x00433700
-void TransactorImpl::FUN_00433700(FeslUnknown_0041F960 *request, FeslUnknown_00437630 *receiver,
+void TransactorImpl::FUN_00433700(TxnPacket *request, AchievementManagerImpl *receiver,
                                   DefinitionCallback method, int flags, int timeout)
 {
     MemberCallback callback;
@@ -384,18 +384,18 @@ void TransactorImpl::FUN_00433700(FeslUnknown_0041F960 *request, FeslUnknown_004
 }
 
 template <class Receiver>
-void TransactorImpl::FUN_00433700(FeslUnknown_0041F960 *request, Receiver *receiver,
-                                  void (Receiver::*method)(FeslUnknown_0041F960 *, int), int flags, int timeout)
+void TransactorImpl::FUN_00433700(TxnPacket *request, Receiver *receiver,
+                                  void (Receiver::*method)(TxnPacket *, int), int flags, int timeout)
 {
     FUN_004305B0(request, MemberCallback(receiver, method), (void *)flags, timeout);
 }
 
-template void TransactorImpl::FUN_00433700<FeslUnknown_004337B0>(FeslUnknown_0041F960 *, FeslUnknown_004337B0 *,
-                                                                 void (FeslUnknown_004337B0::*)(FeslUnknown_0041F960 *,
+template void TransactorImpl::FUN_00433700<FeslUnknown_004337B0>(TxnPacket *, FeslUnknown_004337B0 *,
+                                                                 void (FeslUnknown_004337B0::*)(TxnPacket *,
                                                                                                 int),
                                                                  int, int);
-template void TransactorImpl::FUN_00433700<FeslUnknown_00431E30>(FeslUnknown_0041F960 *, FeslUnknown_00431E30 *,
-                                                                 void (FeslUnknown_00431E30::*)(FeslUnknown_0041F960 *,
+template void TransactorImpl::FUN_00433700<FeslUnknown_00431E30>(TxnPacket *, FeslUnknown_00431E30 *,
+                                                                 void (FeslUnknown_00431E30::*)(TxnPacket *,
                                                                                                 int),
                                                                  int, int);
 
@@ -404,12 +404,12 @@ template void TransactorImpl::FUN_00433700<FeslUnknown_00431E30>(FeslUnknown_004
 // FUNCTION: 0x00433870
 void FeslUnknown_004328C0::OnDeactivate(unsigned)
 {
-    static_cast<FeslUnknown_00431AA0 *>(dispatcher)->session->countries->FUN_00433800();
+    static_cast<ConnectionStateMachine *>(dispatcher)->session->countries->FUN_00433800();
 }
 
 // From src/ThirdParty_Fesl/0x00433970_FUN_00433970.cpp
 // FUNCTION: 0x00433970
-FeslUnknown_00431810::FeslUnknown_00431810(FeslUnknown_00431AA0 *owner) : dispatcher(owner)
+ConnectionManagerImpl::ConnectionManagerImpl(ConnectionStateMachine *owner) : dispatcher(owner)
 {
     if (dispatcher != 0)
     {
@@ -419,7 +419,7 @@ FeslUnknown_00431810::FeslUnknown_00431810(FeslUnknown_00431AA0 *owner) : dispat
 
 // From src/ThirdParty_Fesl/0x004339E0_FUN_004339E0.cpp
 // FUNCTION: 0x004339E0
-__int64 FeslUnknown_00431810::vf30()
+__int64 ConnectionManagerImpl::vf30()
 {
     return serverTimeOffset;
 }
@@ -433,7 +433,7 @@ FeslUnknown_00431160::Entry *FeslUnknown_00431B50::GetAt(unsigned index)
 
 // From src/ThirdParty_Fesl/0x00433E30_FUN_00433E30.cpp
 // FUNCTION: 0x00433E30
-void FeslUnknown_00431810::FUN_00433E30(int error, int severity, int category, const char *message)
+void ConnectionManagerImpl::FUN_00433E30(int error, int severity, int category, const char *message)
 {
     if (dispatcher)
         dispatcher->FUN_00433B10(error, severity, category, message);

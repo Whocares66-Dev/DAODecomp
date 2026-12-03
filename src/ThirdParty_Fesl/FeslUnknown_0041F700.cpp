@@ -1,10 +1,10 @@
-#include "Fesl/FeslUnknown_0041F700.h"
+#include "Fesl/CoreServicesRegistration.h"
 
 namespace Fesl
 {
 
 // FUNCTION: 0x0041F7A0
-const char *FeslUnknown_0041F700::Name()
+const char *CoreServicesRegistration::Name()
 {
     return "Core Services (Chunk, Account, UserManager)";
 }

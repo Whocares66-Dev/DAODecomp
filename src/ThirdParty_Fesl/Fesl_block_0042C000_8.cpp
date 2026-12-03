@@ -1,5 +1,5 @@
-#include "Fesl/FeslUnknown_00428B40.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TheaterService.h"
+#include "Fesl/TxnPacket.h"
 struct Owner;
 struct Entry;
 struct FeslBuf
@@ -88,7 +88,7 @@ void FeslContext::FUN_0042D230(FeslBuf *msg, Owner *owners, unsigned count, Entr
 // From src/ThirdParty_Fesl/0x0042DDC0_FUN_0042DDC0.cpp
 // Adds UID, R-UID and TYPE fields after forwarding the other arguments.
 // FUNCTION: 0x0042DDC0
-void Fesl::FeslUnknown_00428B40::FUN_0042DDC0(FeslUnknown_0041F960 *fields, __int64 userId, unsigned port,
+void Fesl::TheaterService::FUN_0042DDC0(TxnPacket *fields, __int64 userId, unsigned port,
                                               unsigned intPort, int type, void *attrs, __int64 *groups, unsigned count,
                                               int playerType, __int64 groupId)
 {

@@ -6,21 +6,21 @@
 #include <stddef.h>
 #include <EASTL/fixed_map.h>
 #include <EASTL/fixed_vector.h>
-#include "Fesl/FeslUnknown_0041CB50.h"
+#include "Fesl/ServiceHub.h"
 #include "Fesl/FeslUnknown_0041CD10.h"
 #include "Fesl/FeslUnknown_0041CE70.h"
 #include "Fesl/FeslUnknown_0041D440.h"
-#include <Fesl/TitleParameters.h>
+#include <Fesl/TitleParametersImpl.h>
 
 class TransactorImpl;
 namespace Fesl
 {
-class FeslUnknown_00426A80;
-class FeslUnknown_00427090;
-class FeslUnknown_00427EC0;
+class AriesConnection;
+class SystemService;
+class HostResolverImpl;
 } // namespace Fesl
 
-class ServiceHubImpl : public Fesl::FeslUnknown_0041CB50
+class ServiceHubImpl : public Fesl::ServiceHub
 {
   public:
     ServiceHubImpl(); // 0x0042FE80
@@ -82,24 +82,24 @@ class ServiceHubImpl : public Fesl::FeslUnknown_0041CB50
     virtual void *GetManager8();                         // slot 19, 0x0042FA10
     virtual void *GetManager2();                         // slot 20, 0x0086E0F0
     virtual unsigned int vf54();                         // slot 21, 0x0041E2B0
-    virtual Fesl::TitleParameters *GetTitleParameters(); // slot 22, 0x0042F920
+    virtual Fesl::TitleParametersImpl *GetTitleParameters(); // slot 22, 0x0042F920
     virtual void RemoveRegistrations(int value);         // slot 23, 0x00430B70
     virtual void *GetService1();                         // slot 24 (folded getter of +0x70)
     virtual void *GetService2();                         // slot 25, 0x0042F940
     virtual void *GetService3();                         // slot 26 (folded getter of +0x78)
-    virtual Fesl::FeslUnknown_00427090 *GetService6();   // slot 27, 0x005CF910
+    virtual Fesl::SystemService *GetService6();   // slot 27, 0x005CF910
     virtual void *GetService12();                        // slot 28, 0x0042F990
     virtual void *GetService13();                        // slot 29, 0x00844FA0
     virtual void *GetService14();                        // slot 30, 0x0042F9A0
     virtual void *GetService15();                        // slot 31 (folded getter of +0xA8)
 
-    Fesl::FeslUnknown_00427EC0 *unk04;         // +0x004
+    Fesl::HostResolverImpl *unk04;         // +0x004
     Fesl::FeslUnknown_0041D440 *listeners[16]; // +0x008, idled by Idle; cleared by RemoveListener
     char macAddress[0x20];                     // +0x048
     unsigned unk68;                            // +0x068, GetTickCount() of the last Idle
     void *services[19];                        // +0x06C..+0x0B7
     void *managers[9];                         // +0x0B8..+0x0DB
-    Fesl::FeslUnknown_00426A80 *unkDC;         // +0x0DC
+    Fesl::AriesConnection *unkDC;         // +0x0DC
     TransactorImpl *unkE0;                     // +0x0E0
     struct RegistrationTarget
     {
@@ -116,7 +116,7 @@ class ServiceHubImpl : public Fesl::FeslUnknown_0041CB50
     // The constructor (0x0042FE80) installs vftable 0x00AE19D0 at +0xE4 and +0xF8; the destructor (0x0042F830)
     // frees the vector's overflow storage and resets both to 0x00AE5558.
     Fesl::FeslUnknown_0041CD10 unkE4;  // +0x0E4
-    Fesl::FeslUnknown_00426A80 *unkF0; // +0x0F0, the theater connection (0x00430100)
+    Fesl::AriesConnection *unkF0; // +0x0F0, the theater connection (0x00430100)
     TransactorImpl *unkF4;             // +0x0F4 (its +0x33C0 member is used by 0x00431E50 and 0x00434AF0)
     Fesl::FeslUnknown_0041CD10 unkF8;  // +0x0F8
     // 0x50-byte deferred call record: 0x00428900 points data at payload and calls callback with the record.

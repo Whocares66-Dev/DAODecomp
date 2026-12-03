@@ -1,6 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /EHsc /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_00428B40.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TheaterService.h"
+#include "Fesl/TxnPacket.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -341,7 +341,7 @@ void __fastcall FUN_0042D3B0(void *self)
 
 // From src/ThirdParty_Fesl/0x0042DE80_FUN_0042DE80.cpp
 // FUNCTION: 0x0042DE80
-void Fesl::FeslUnknown_00428B40::FUN_0042DE80(FeslUnknown_0041F960 *fields, int, unsigned port, unsigned intPort,
+void Fesl::TheaterService::FUN_0042DE80(TxnPacket *fields, int, unsigned port, unsigned intPort,
                                               int type, void *attrs, __int64 *groups, unsigned count, int playerType,
                                               __int64 groupId)
 {

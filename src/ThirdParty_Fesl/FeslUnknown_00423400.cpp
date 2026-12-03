@@ -2,8 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00423400.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/StatsReader.h"
 #include "DirtySDK/TagField.h"
 
 namespace Fesl
@@ -11,13 +11,13 @@ namespace Fesl
 
 struct FeslStatEntryOut
 {
-    FeslUnknown_00423400::Stat *p;
+    StatsReader::Stat *p;
 };
 
 // FUNCTION: 0x004232B0
-static bool FUN_004232B0(FeslUnknown_0041F960 *owner, const char *prefix, volatile FeslStatEntryOut outParam)
+static bool FUN_004232B0(TxnPacket *owner, const char *prefix, volatile FeslStatEntryOut outParam)
 {
-    FeslUnknown_00423400::Stat *out = outParam.p;
+    StatsReader::Stat *out = outParam.p;
     char fieldName[0x40];
     char keyBuf[0x40];
     char textBuf[0x100];
@@ -54,7 +54,7 @@ static bool FUN_004232B0(FeslUnknown_0041F960 *owner, const char *prefix, volati
 }
 
 // FUNCTION: 0x004233C0
-FeslUnknown_00423400 *FeslUnknown_00423400::FUN_004233C0(FeslUnknown_0041F960 *fields)
+StatsReader *StatsReader::FUN_004233C0(TxnPacket *fields)
 {
     owner = fields;
     index = 0;
@@ -64,7 +64,7 @@ FeslUnknown_00423400 *FeslUnknown_00423400::FUN_004233C0(FeslUnknown_0041F960 *f
 }
 
 // FUNCTION: 0x00423400
-bool FeslUnknown_00423400::FUN_00423400(unsigned int index, Stat *out)
+bool StatsReader::FUN_00423400(unsigned int index, Stat *out)
 {
     char prefix[0x40];
     out->value = 0.0f;
@@ -78,7 +78,7 @@ bool FeslUnknown_00423400::FUN_00423400(unsigned int index, Stat *out)
 }
 
 // FUNCTION: 0x004288E0
-void FeslUnknown_00423400::FUN_004288E0(Stat *out)
+void StatsReader::FUN_004288E0(Stat *out)
 {
     const unsigned current = index;
     index = current + 1;

@@ -1,17 +1,17 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include <stdio.h>
-#include "Fesl/FeslUnknown_0041D1C0.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00428B40.h"
+#include "Fesl/TagFieldReader.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/TheaterService.h"
 
-using Fesl::FeslUnknown_0041F960;
+using Fesl::TxnPacket;
 
 #include "DirtySDK/NetConn.h"
 
 // From src/ThirdParty_Fesl/0x0042DB70_FUN_0042DB70.cpp
 // Builds a Fesl request with connection and group information.
 // FUNCTION: 0x0042DB70
-void Fesl::FeslUnknown_00428B40::FUN_0042DB70(FeslUnknown_0041F960 *obj, unsigned port, unsigned intPort,
+void Fesl::TheaterService::FUN_0042DB70(TxnPacket *obj, unsigned port, unsigned intPort,
                                               void *callback, __int64 *groups, unsigned count, int type,
                                               __int64 groupId)
 {
@@ -23,7 +23,7 @@ void Fesl::FeslUnknown_00428B40::FUN_0042DB70(FeslUnknown_0041F960 *obj, unsigne
     obj->SetMessageType(0x4547414d);
     obj->SetUnk28(3);
     if (callback)
-        static_cast<FeslUnknown_0041D1C0 *>(callback)->vf58(obj, "R-U-", "");
+        static_cast<TagFieldReader *>(callback)->vf58(obj, "R-U-", "");
     obj->FUN_00424580("PORT", port);
     unsigned addr = DirtySDK::NetConnStatus('addr', 0, 0, 0);
     if (addr)

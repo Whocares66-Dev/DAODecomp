@@ -5,7 +5,7 @@
 namespace Fesl
 {
 
-// The value interface embedded at TitleParameters +0x1C4 has three slots
+// The value interface embedded at TitleParametersImpl +0x1C4 has three slots
 // at 0x00AE19D0. The same subobject occupies +0x14..+0x1F
 // in the Aries receive packet at 0x00426B80.
 class FeslUnknown_0041CD10 : public FeslUnknown_0041D1B0

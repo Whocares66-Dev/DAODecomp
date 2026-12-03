@@ -4,33 +4,33 @@
 #include <string.h>
 #include "DirtySDK/NetConn.h"
 #include "Fesl/Allocator.h"
-#include "Fesl/FeslUnknown_0041CBB0.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00426A80.h"
-#include "Fesl/FeslUnknown_004278D0.h"
-#include "Fesl/FeslUnknown_00431810.h"
-#include "Fesl/TitleParameters.h"
+#include "Fesl/FrameworkParameters.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/AriesConnection.h"
+#include "Fesl/GameSummaryService.h"
+#include "Fesl/ConnectionManagerImpl.h"
+#include "Fesl/TitleParametersImpl.h"
 #include "ServiceHubImpl.h"
 #include "TransactorImpl.h"
 
 extern const char *DAT_00BF1964;
 
 extern bool DAT_00C1D9FE;
-extern Fesl::TitleParameters *DAT_00C1DA08;
-extern Fesl::FeslUnknown_00431810 *DAT_00C1DA20;
+extern Fesl::TitleParametersImpl *DAT_00C1DA08;
+extern Fesl::ConnectionManagerImpl *DAT_00C1DA20;
 // Runs the service hub and network idle processing.
 
 extern Fesl::Allocator *DAT_00C1D9E0;
 typedef TransactorImpl::Transactions::base_type TransactionVector;
-typedef eastl::VectorBase<Fesl::FeslUnknown_00422640, TransactorImpl::Transactions::fixed_allocator_type>
+typedef eastl::VectorBase<Fesl::PendingTransaction, TransactorImpl::Transactions::fixed_allocator_type>
     TransactionVectorBase;
-typedef eastl::generic_iterator<Fesl::FeslUnknown_00422640 *, void> TransactionIterator;
+typedef eastl::generic_iterator<Fesl::PendingTransaction *, void> TransactionIterator;
 
 // The vector's helpers stay out of line: DoDestroyValues 0x0042E7F0, DoAllocate 0x0042A2D0, DoFree 0x004215A0
 // (folded with the int vector's) and the uninitialized copy 0x00425BC0.
 template <> void TransactionVector::DoDestroyValues(value_type *first, value_type *last);
-template <> Fesl::FeslUnknown_00422640 *TransactionVectorBase::DoAllocate(size_type n);
-template <> void TransactionVectorBase::DoFree(Fesl::FeslUnknown_00422640 *p, size_type n);
+template <> Fesl::PendingTransaction *TransactionVectorBase::DoAllocate(size_type n);
+template <> void TransactionVectorBase::DoFree(Fesl::PendingTransaction *p, size_type n);
 template <>
 TransactionIterator eastl::uninitialized_copy_impl<TransactionIterator, TransactionIterator>(TransactionIterator,
                                                                                              TransactionIterator,
@@ -49,7 +49,7 @@ template <> RegistrationPool::fixed_node_pool(const RegistrationPool &x);
 
 // From src/ThirdParty_Fesl/0x0042C7B0_FUN_0042C7B0.cpp
 // FUNCTION: 0x0042C7B0
-void Fesl::FeslUnknown_004278D0::FUN_0042C7B0(FeslUnknown_0041F960 *fields, const char *sessionId, const Event *events,
+void Fesl::GameSummaryService::FUN_0042C7B0(TxnPacket *fields, const char *sessionId, const Event *events,
                                               const Attributes *attributes, unsigned count)
 {
     int storage[16], valueStorage[8], attrStorage[8];
@@ -98,7 +98,7 @@ void FUN_0042EBD0()
             DAT_00C1D9FE = false;
             return;
         }
-        if (!(static_cast<const Fesl::FeslUnknown_0041CBB0 *>(DAT_00C1DA08->GetFrameworkParameters())->GetOptions() &
+        if (!(static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters())->GetOptions() &
               2))
             DirtySDK::NetConnIdle();
     }
@@ -109,17 +109,17 @@ void FUN_0042EBD0()
 
 // Destroys the transactions and frees the storage unless it is the inline buffer.
 // From src/ThirdParty_Fesl/0x0042ED10_FUN_0042ED10.cpp
-// FUNCTION: 0x0042ED10 eastl::vector<Fesl::FeslUnknown_00422640, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::~vector
+// FUNCTION: 0x0042ED10 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::~vector
 template TransactionVector::~vector();
 
 // Inserts a transaction record, growing the array when it is full.
 // From src/ThirdParty_Fesl/0x0042EE30_FUN_0042EE30.cpp
-// FUNCTION: 0x0042EE30 eastl::vector<Fesl::FeslUnknown_00422640, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::DoInsertValue
+// FUNCTION: 0x0042EE30 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::DoInsertValue
 template void TransactionVector::DoInsertValue(iterator position, const value_type &value);
 
 // Appends a cleared transaction record.
 // From src/ThirdParty_Fesl/0x0042F740_FUN_0042F740.cpp
-// FUNCTION: 0x0042F740 eastl::vector<Fesl::FeslUnknown_00422640, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::push_back
+// FUNCTION: 0x0042F740 eastl::vector<Fesl::PendingTransaction, eastl::fixed_vector_allocator<92,128,4,0,1,Fesl::FeslUnknown_0041CE70> >::push_back
 template void TransactionVector::push_back();
 
 // From src/ThirdParty_Fesl/0x0042F420_FUN_0042F420.cpp
@@ -130,7 +130,7 @@ __forceinline Fesl::FeslUnknown_0041D1B0::~FeslUnknown_0041D1B0()
 
 // Logs and sends one request through the transport, then frees the packet's payload.
 // FUNCTION: 0x0042F420
-int FUN_0042F420(Fesl::FeslUnknown_0041F960 *request, const char *direction, Fesl::FeslUnknown_00426A80 *transport)
+int FUN_0042F420(Fesl::TxnPacket *request, const char *direction, Fesl::AriesConnection *transport)
 {
     Fesl::FeslAriesPacket packet;
     unsigned char allocated = Fesl::FUN_004208C0(&packet, request);

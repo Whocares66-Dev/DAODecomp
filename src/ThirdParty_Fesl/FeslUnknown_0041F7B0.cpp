@@ -1,4 +1,4 @@
-#include "Fesl/FeslUnknown_0041F7B0.h"
+#include "Fesl/GameSummaryServiceRegistration.h"
 #include "ServiceHubImpl.h"
 #include "Fesl/FeslUnknown_00431180.h"
 
@@ -8,7 +8,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x0041F7B0
-void FeslUnknown_0041F7B0::Shutdown()
+void GameSummaryServiceRegistration::Shutdown()
 {
     FeslUnknown_00431180 *&service = reinterpret_cast<FeslUnknown_00431180 *&>(DAT_00C1D9E4->services[10]);
     delete service;
@@ -16,13 +16,13 @@ void FeslUnknown_0041F7B0::Shutdown()
 }
 
 // FUNCTION: 0x0041F7E0
-const char *FeslUnknown_0041F7B0::Name()
+const char *GameSummaryServiceRegistration::Name()
 {
     return "GameSummaryService";
 }
 
 // FUNCTION: 0x00429B20
-void FeslUnknown_0041F7B0::Initialize()
+void GameSummaryServiceRegistration::Initialize()
 {
     ServiceHubImpl *hub = DAT_00C1D9E4;
     FeslUnknown_00431180 *service = FUN_00427DB0(DAT_00C1D9E4);

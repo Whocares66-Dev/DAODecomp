@@ -1,7 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
-#include "Fesl/FeslUnknown_00426A80.h"
+#include "Fesl/AriesConnection.h"
 #include "Fesl/Allocator.h"
-#include "Fesl/FeslUnknown_0041E810.h"
+#include "Fesl/CriticalSection.h"
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,7 +14,7 @@ static __forceinline int ConnectAries(unsigned short port, unsigned ip, DirtySDK
     return DirtySDK::ProtoAriesConnect(aries, "fesl.ea.com", ip, port);
 }
 
-__forceinline Fesl::FeslUnknown_00426A80::FeslUnknown_00426A80(int size)
+__forceinline Fesl::AriesConnection::AriesConnection(int size)
 {
     aries = DirtySDK::ProtoAriesCreate(size + 0x80);
     listener = 0;
@@ -28,7 +28,7 @@ __forceinline Fesl::FeslUnknown_00426A80::FeslUnknown_00426A80(int size)
 
 // Destroys the ProtoAries object and drops the listener; inlined into the
 // deleting destructor 0x00426CF0.
-Fesl::FeslUnknown_00426A80::~FeslUnknown_00426A80()
+Fesl::AriesConnection::~AriesConnection()
 {
     DirtySDK::ProtoAriesDestroy(aries);
     aries = 0;
@@ -36,7 +36,7 @@ Fesl::FeslUnknown_00426A80::~FeslUnknown_00426A80()
 }
 
 // FUNCTION: 0x00426A80
-void Fesl::FeslUnknown_00426A80::FUN_00426A80()
+void Fesl::AriesConnection::FUN_00426A80()
 {
     connectTime = 0;
     lastReceiveTime = 0;
@@ -49,7 +49,7 @@ void Fesl::FeslUnknown_00426A80::FUN_00426A80()
 }
 
 // FUNCTION: 0x00426AB0
-void Fesl::FeslUnknown_00426A80::FUN_00426AB0(unsigned value)
+void Fesl::AriesConnection::FUN_00426AB0(unsigned value)
 {
     timeoutEnabled = true;
     timeout = 240000;
@@ -58,13 +58,13 @@ void Fesl::FeslUnknown_00426A80::FUN_00426AB0(unsigned value)
 }
 
 // FUNCTION: 0x00426AD0
-void Fesl::FeslUnknown_00426A80::FUN_00426AD0()
+void Fesl::AriesConnection::FUN_00426AD0()
 {
     disconnectPending = true;
 }
 
 // FUNCTION: 0x00426AE0
-int Fesl::FeslUnknown_00426A80::Send(const FeslAriesPacket *packet)
+int Fesl::AriesConnection::Send(const FeslAriesPacket *packet)
 {
     if (!connected)
         return -205;
@@ -72,13 +72,13 @@ int Fesl::FeslUnknown_00426A80::Send(const FeslAriesPacket *packet)
 }
 
 // FUNCTION: 0x00426B10
-int Fesl::FeslUnknown_00426A80::FUN_00426B10(FeslAriesAddress *__restrict address, bool secure)
+int Fesl::AriesConnection::FUN_00426B10(FeslAriesAddress *__restrict address, bool secure)
 {
     if (!aries)
         return -202;
 
-    FeslUnknown_00426A80 *__restrict state = this;
-    FeslUnknown_0041E810 &clock = DAT_00BF1DD4;
+    AriesConnection *__restrict state = this;
+    CriticalSection &clock = DAT_00BF1DD4;
     unsigned now = clock.GetTickCount();
     DirtySDK::ProtoAriesRef *session = state->aries;
     state->connectTime = now;
@@ -91,7 +91,7 @@ int Fesl::FeslUnknown_00426A80::FUN_00426B10(FeslAriesAddress *__restrict addres
 
 // Updates the connection and dispatches received messages and timeout events.
 // FUNCTION: 0x00426B80
-int Fesl::FeslUnknown_00426A80::FUN_00426B80(unsigned now)
+int Fesl::AriesConnection::FUN_00426B80(unsigned now)
 {
     if (!aries)
         return -202;
@@ -155,14 +155,14 @@ int Fesl::FeslUnknown_00426A80::FUN_00426B80(unsigned now)
 }
 
 // FUNCTION: 0x00426D60
-Fesl::FeslUnknown_00426A80 *FUN_00426D60(int size)
+Fesl::AriesConnection *FUN_00426D60(int size)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
 
-    void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::FeslUnknown_00426A80), 0)
-                                : malloc(sizeof(Fesl::FeslUnknown_00426A80));
+    void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::AriesConnection), 0)
+                                : malloc(sizeof(Fesl::AriesConnection));
     if (memory)
-        return new (memory) Fesl::FeslUnknown_00426A80(size);
+        return new (memory) Fesl::AriesConnection(size);
     return 0;
 }

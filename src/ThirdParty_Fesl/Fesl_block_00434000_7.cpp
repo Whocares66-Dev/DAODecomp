@@ -3,9 +3,9 @@
 #include "Fesl/Allocator.h"
 #include "Fesl/ConnectionListener.h"
 #include "Fesl/FeslDateTime.h"
-#include "Fesl/FeslUnknown_0041F960.h"
-#include "Fesl/FeslUnknown_00428460.h"
-#include "Fesl/FeslUnknown_00431AA0.h"
+#include "Fesl/TxnPacket.h"
+#include "Fesl/AccountService.h"
+#include "Fesl/ConnectionStateMachine.h"
 #include "Fesl/FeslUnknown_00431E30.h"
 #include "Fesl/FeslUnknown_004337B0.h"
 #include "Fesl/FeslUnknown_00436AA0.h"
@@ -16,7 +16,7 @@
 
 // Defined before the pragma below: ConnectionListener callbacks keep the one-word form, while the
 // handler callbacks after it use two words.
-static __forceinline void NotifyAuthFailed(Fesl::FeslUnknown_00431AA0 *owner, int code)
+static __forceinline void NotifyAuthFailed(Fesl::ConnectionStateMachine *owner, int code)
 {
     (owner->overrideListeners ? owner->overrideListeners : &owner->listeners)
         ->FUN_004380E0(&Fesl::ConnectionListener::OnAuthFailed, code, 0, 0);
@@ -61,22 +61,22 @@ void FeslUnknown_00431E30::vf3C(int value)
 {
     if (value)
     {
-        FeslUnknown_0041F960 request;
+        TxnPacket request;
         if (data.textA4[0])
-            static_cast<FeslUnknown_00428460 *>(static_cast<FeslUnknown_00431AA0 *>(dispatcher)->hub->services[0])
+            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
                 ->vf90(&request, 0, 0, data.textA4, reinterpret_cast<const char *>(value), 0);
         else
-            static_cast<FeslUnknown_00428460 *>(static_cast<FeslUnknown_00431AA0 *>(dispatcher)->hub->services[0])
+            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
                 ->vf90(&request, data.text04, data.text84, 0, reinterpret_cast<const char *>(value), 0);
-        void (FeslUnknown_00431E30::*method)(FeslUnknown_0041F960 *, int) = &FeslUnknown_00431E30::FUN_00434480;
+        void (FeslUnknown_00431E30::*method)(TxnPacket *, int) = &FeslUnknown_00431E30::FUN_00434480;
         int zero = 0;
-        FeslUnknown_00428460 *account =
-            static_cast<FeslUnknown_00428460 *>(static_cast<FeslUnknown_00431AA0 *>(dispatcher)->hub->GetService0());
+        AccountService *account =
+            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
         reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&request, this, method, zero, 10000);
     }
     else
     {
-        NotifyAuthFailed(static_cast<FeslUnknown_00431AA0 *>(dispatcher), 0x15);
+        NotifyAuthFailed(static_cast<ConnectionStateMachine *>(dispatcher), 0x15);
     }
 }
 
@@ -88,13 +88,13 @@ void FeslUnknown_004337B0::vf48(int value)
     if (valueTransaction == 0)
     {
         int buffer[64];
-        FeslUnknown_0041F960 request((unsigned char *)buffer, 0x100);
-        static_cast<FeslUnknown_00428460 *>(static_cast<FeslUnknown_00431AA0 *>(dispatcher)->hub->services[0])
+        TxnPacket request((unsigned char *)buffer, 0x100);
+        static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->services[0])
             ->vf58(&request, reinterpret_cast<char *>(value));
-        void (FeslUnknown_004337B0::*method)(FeslUnknown_0041F960 *, int) = &FeslUnknown_004337B0::FUN_00434A70;
+        void (FeslUnknown_004337B0::*method)(TxnPacket *, int) = &FeslUnknown_004337B0::FUN_00434A70;
         int zero = 0;
-        FeslUnknown_00428460 *account =
-            static_cast<FeslUnknown_00428460 *>(static_cast<FeslUnknown_00431AA0 *>(dispatcher)->hub->GetService0());
+        AccountService *account =
+            static_cast<AccountService *>(static_cast<ConnectionStateMachine *>(dispatcher)->hub->GetService0());
         reinterpret_cast<TransactorImpl *>(account->vf00())->FUN_00433700(&request, this, method, zero, 10000);
         valueTransaction = request.GetUnk24();
     }

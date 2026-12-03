@@ -1,5 +1,5 @@
-#include "Fesl/FeslUnknown_0041D1C0.h"
-#include "Fesl/FeslUnknown_0041F960.h"
+#include "Fesl/TagFieldReader.h"
+#include "Fesl/TxnPacket.h"
 #include "DirtySDK/TagField.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,31 +11,31 @@ namespace Fesl
 {
 
 // FUNCTION: 0x0041D1C0
-unsigned FeslUnknown_0041D1C0::FUN_0041D1C0() const
+unsigned TagFieldReader::FUN_0041D1C0() const
 {
     return 128;
 }
 
 // FUNCTION: 0x0041D1D0
-int FeslUnknown_0041D1C0::FUN_0041D1D0(const char *, const char *)
+int TagFieldReader::FUN_0041D1D0(const char *, const char *)
 {
     return -901;
 }
 
 // FUNCTION: 0x0041D1E0
-int FeslUnknown_0041D1C0::FUN_0041D1E0(int, int, int)
+int TagFieldReader::FUN_0041D1E0(int, int, int)
 {
     return -901;
 }
 
 // FUNCTION: 0x0041D1F0
-int FeslUnknown_0041D1C0::FUN_0041D1F0(int)
+int TagFieldReader::FUN_0041D1F0(int)
 {
     return -901;
 }
 
 // FUNCTION: 0x0041D200
-void FeslUnknown_0041D1C0::FUN_0041D200(FeslUnknown_0041F960 *fields, const char *start, const char *finish)
+void TagFieldReader::FUN_0041D200(TxnPacket *fields, const char *start, const char *finish)
 {
     unsigned char *current;
     int buffer[32];
@@ -57,13 +57,13 @@ void FeslUnknown_0041D1C0::FUN_0041D200(FeslUnknown_0041F960 *fields, const char
 }
 
 // FUNCTION: 0x0041D2B0
-char *FeslUnknown_0041D1C0::FUN_0041D2B0() const
+char *TagFieldReader::FUN_0041D2B0() const
 {
     return owner->GetData();
 }
 
 // FUNCTION: 0x0041D2C0
-bool FeslUnknown_0041D1C0::FUN_0041D2C0(unsigned char **input, char *volatile output, unsigned size)
+bool TagFieldReader::FUN_0041D2C0(unsigned char **input, char *volatile output, unsigned size)
 {
     int storage[64];
     char *buffer = reinterpret_cast<char *>(storage);
@@ -110,7 +110,7 @@ bool FeslUnknown_0041D1C0::FUN_0041D2C0(unsigned char **input, char *volatile ou
 }
 
 // FUNCTION: 0x00422500
-bool FeslUnknown_0041D1C0::FUN_00422500(const char *key, unsigned char *out, int size, bool raw)
+bool TagFieldReader::FUN_00422500(const char *key, unsigned char *out, int size, bool raw)
 {
     int buffer[32];
     if (!raw)
@@ -126,13 +126,13 @@ bool FeslUnknown_0041D1C0::FUN_00422500(const char *key, unsigned char *out, int
 }
 
 // FUNCTION: 0x004225A0
-bool FeslUnknown_0041D1C0::FUN_004225A0(const char *key, char fallback, char raw)
+bool TagFieldReader::FUN_004225A0(const char *key, char fallback, char raw)
 {
     int buffer[32];
     if (!raw)
         _snprintf(reinterpret_cast<char *>(buffer), 128, "%s%s%s", prefix, key, suffix);
     const char &first = raw ? *key : *reinterpret_cast<const char *>(buffer);
-    FeslUnknown_0041F960 *fields = owner;
+    TxnPacket *fields = owner;
     int defaultValue = fallback != 0;
     const char *value = reinterpret_cast<const char *>(fields->FUN_0041FC40(&first));
     int result = value ? DirtySDK::TagFieldGetNumber(value, defaultValue) : defaultValue;
@@ -140,23 +140,23 @@ bool FeslUnknown_0041D1C0::FUN_004225A0(const char *key, char fallback, char raw
 }
 
 // FUNCTION: 0x00425DA0
-void FeslUnknown_0041D1C0::FUN_00425DA0(const char *key, unsigned char *out, int size)
+void TagFieldReader::FUN_00425DA0(const char *key, unsigned char *out, int size)
 {
     FUN_00422500(key, out, size, false);
 }
 
 // FUNCTION: 0x00425DC0
-void FeslUnknown_0041D1C0::FUN_00425DC0(const char *key, char fallback)
+void TagFieldReader::FUN_00425DC0(const char *key, char fallback)
 {
     FUN_004225A0(key, fallback, 0);
 }
 
 // FUNCTION: 0x00425DE0
-int FeslUnknown_0041D1C0::FUN_00425DE0(const char *key, int fallback)
+int TagFieldReader::FUN_00425DE0(const char *key, int fallback)
 {
     int buffer[32];
     _snprintf(reinterpret_cast<char *>(buffer), 128, DAT_00AE1A84, prefix, key, suffix);
-    FeslUnknown_0041F960 *fields = owner;
+    TxnPacket *fields = owner;
     const char *value = reinterpret_cast<const char *>(fields->FUN_0041FC40(reinterpret_cast<char *>(buffer)));
     if (value)
         return DirtySDK::TagFieldGetNumber(value, fallback);
@@ -164,12 +164,12 @@ int FeslUnknown_0041D1C0::FUN_00425DE0(const char *key, int fallback)
 }
 
 // FUNCTION: 0x00425E50
-float FeslUnknown_0041D1C0::FUN_00425E50(const char *key, float fallback)
+float TagFieldReader::FUN_00425E50(const char *key, float fallback)
 {
     int storage[32];
     char *buffer = reinterpret_cast<char *>(storage);
     _snprintf(buffer, 128, "%s%s%s", prefix, key, suffix);
-    FeslUnknown_0041F960 *fields = owner;
+    TxnPacket *fields = owner;
     const char *value = reinterpret_cast<const char *>(fields->FUN_0041FC40(buffer));
     if (value)
         return static_cast<float>(atof(value));
@@ -178,7 +178,7 @@ float FeslUnknown_0041D1C0::FUN_00425E50(const char *key, float fallback)
 }
 
 // FUNCTION: 0x0042B920
-__int64 FeslUnknown_0041D1C0::vf38(const char *key, __int64 fallback)
+__int64 TagFieldReader::vf38(const char *key, __int64 fallback)
 {
     int storage[32];
     char *fullKey = reinterpret_cast<char *>(storage);
