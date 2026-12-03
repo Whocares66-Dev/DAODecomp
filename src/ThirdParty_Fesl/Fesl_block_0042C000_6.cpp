@@ -29,39 +29,6 @@ __forceinline Fesl::FeslUnknown_0041CE70::FeslUnknown_0041CE70(const FeslUnknown
 {
 }
 
-// From src/ThirdParty_Fesl/0x0042CD40_FUN_0042CD40.cpp
-// FUNCTION: 0x0042CD40
-void Fesl::RankingService::FUN_0042CD40(TxnPacket *fields, StatUpdate *updates, unsigned count)
-{
-    int id[8], key[16], prefix[16];
-    const char *value = DAT_00BF1AA8;
-    fields->Clear();
-    fields->SetMessageType(0x72616e6b);
-    fields->SetString("TXN", value);
-    unsigned i = 0;
-    if (count > 0)
-    {
-        StatUpdate *update = updates;
-        do
-        {
-            StatOwner owner = update->owner;
-            if (owner.persona)
-            {
-                sprintf((char *)key, "u.%d.o", i);
-                sprintf((char *)id, "%I64d", owner.persona);
-                fields->SetString((char *)key, (char *)id);
-                sprintf((char *)key, "u.%d.ot", i);
-                fields->SetNumber((char *)key, owner.type);
-            }
-            sprintf((char *)prefix, "u.%d.", i);
-            FUN_0042C2E0(fields, (char *)prefix, update->stats, update->count);
-            ++i;
-            ++update;
-        } while (i < count);
-    }
-    fields->SetNumber("u.[]", count);
-}
-
 // Initializes the transactor's 32 handler slots and fills its transaction array to the configured count.
 // From src/ThirdParty_Fesl/0x0042FA30_FUN_0042FA30.cpp
 // FUNCTION: 0x0042FA30

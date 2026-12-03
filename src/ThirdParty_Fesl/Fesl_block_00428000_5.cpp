@@ -23,10 +23,6 @@ __forceinline Fesl::TxnPacket::~TxnPacket()
     FUN_0041F960();
 }
 
-__forceinline Fesl::TheaterService::TheaterService(::ServiceHubImpl *hub) : FeslUnknown_00421660(hub)
-{
-    FUN_004238B0();
-}
 
 namespace Fesl
 {
@@ -47,39 +43,6 @@ void ServiceHubImpl::FUN_00428900()
         }
     }
     unk104.clear();
-}
-
-// Builds a lobby list request and writes its filters and favorites.
-// FUNCTION: 0x00428D60
-void Fesl::TheaterService::FUN_00428D60(TxnPacket *out, char fav, char full, char priv, char closed,
-                                              unsigned size, TagFieldReader *attrs, const char *player,
-                                              const char *game, const char *playerUid, const char *gameUid)
-{
-    out->Clear();
-    out->SetMessageType(0x4c4c5354);
-    out->SetUnk28(3);
-    out->SetNumber("FILTER-FAV-ONLY", fav != 0);
-    out->SetNumber("FILTER-NOT-FULL", full != 0);
-    out->SetNumber("FILTER-NOT-PRIVATE", priv != 0);
-    out->SetNumber("FILTER-NOT-CLOSED", closed != 0);
-    out->SetNumber("FILTER-MIN-SIZE", size);
-    if (attrs)
-        attrs->vf58(out, "FILTER-ATTR-U-", "");
-    out->SetString("FAV-PLAYER", player);
-    out->SetString("FAV-GAME", game);
-    out->SetString("FAV-PLAYER-UID", playerUid);
-    out->SetString("FAV-GAME-UID", gameUid);
-}
-
-// Creates the lobby service for the shared hub.
-// FUNCTION: 0x004297C0
-Fesl::TheaterService *FUN_004297C0(ServiceHubImpl *hub)
-{
-    if (!DAT_00C1D9E0)
-        printf("no FESL allocator defined\n");
-    void *memory = DAT_00C1D9E0 ? DAT_00C1D9E0->vf07_Allocate(sizeof(Fesl::TheaterService), 0)
-                                : malloc(sizeof(Fesl::TheaterService));
-    return memory ? new (memory) Fesl::TheaterService(hub) : 0;
 }
 
 // Handles a request timeout and dispatches its callback if present.

@@ -47,42 +47,6 @@ typedef ServiceHubImpl::Registrations::fixed_allocator_type RegistrationPool;
 template <> RegistrationPool::fixed_node_pool(void *pNodeBuffer);
 template <> RegistrationPool::fixed_node_pool(const RegistrationPool &x);
 
-// From src/ThirdParty_Fesl/0x0042C7B0_FUN_0042C7B0.cpp
-// FUNCTION: 0x0042C7B0
-void Fesl::GameSummaryService::FUN_0042C7B0(TxnPacket *fields, const char *sessionId, const Event *events,
-                                              const Attributes *attributes, unsigned count)
-{
-    int storage[16], valueStorage[8], attrStorage[8];
-    char *buf = (char *)storage;
-    char *value = (char *)valueStorage;
-    char *attr = (char *)attrStorage;
-    const char *txn = DAT_00BF1964;
-    fields->Clear();
-    fields->SetMessageType(0x6773756d);
-    fields->SetString("TXN", txn);
-    fields->SetString("sessionId", sessionId);
-    fields->SetNumber("events.[]", count);
-    unsigned i = 0;
-    if (i < count)
-    {
-        const Event *event = events;
-        do
-        {
-            sprintf(buf, "events.%d.userId", i);
-            sprintf(value, "%I64d", event->userId);
-            fields->SetString(buf, value);
-            sprintf(buf, "events.%d.eventType", i);
-            fields->SetString(buf, event->type);
-            sprintf(buf, "events.%d.eventTime", i);
-            fields->SetNumber(buf, event->time);
-            sprintf(attr, "events.%d.attributes", i);
-            FUN_00427C70(fields, attr, attributes[i].fields, attributes[i].count, 0, 0);
-            ++i;
-            ++event;
-        } while (i < count);
-    }
-}
-
 // From src/ThirdParty_Fesl/0x0042EBD0_FUN_0042EBD0.cpp
 // FUNCTION: 0x0042EBD0
 void FUN_0042EBD0()

@@ -1,57 +1,8 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/TxnPacket.h"
 #include <stdio.h>
-struct FeslBuf
-{
-    void Reset();
-};
-struct FeslObject
-{
-    char pad0[0x18];
-    unsigned unk18;
-    void SetString(const char *, const char *);
-    void SetNumber(const char *, unsigned);
-    void FUN_00428530(FeslObject *, const char **, unsigned);
-    void FUN_0042D020(FeslObject *, const void *, unsigned, const char **, unsigned, unsigned);
-};
 extern const char *DAT_00BF1ACC;
 int FUN_0041E160(unsigned);
-struct FeslU03Owner
-{
-    __int64 id;
-    unsigned type;
-    unsigned unkC;
-};
-// Writes owner IDs, types and period into a FESL request.
-// From src/ThirdParty_Fesl/0x0042D020_FUN_0042D020.cpp
-// FUNCTION: 0x0042D020
-void FeslObject::FUN_0042D020(FeslObject *object, const void *data, unsigned count, const char **values, unsigned n,
-                              unsigned period)
-{
-    const char *txn = DAT_00BF1ACC;
-    ((FeslBuf *)object)->Reset();
-    object->unk18 = 0x72616e6b;
-    object->SetString("TXN", txn);
-    object->SetNumber("owners.[]", count);
-    if (data)
-    {
-        const FeslU03Owner *owners = (const FeslU03Owner *)data;
-        for (unsigned i = 0; i < count; ++i)
-        {
-            int keyStorage[8];
-            int valueStorage[8];
-            char *key = (char *)keyStorage;
-            char *value = (char *)valueStorage;
-            sprintf(key, "owners.%d.ownerId", i);
-            sprintf(value, "%I64d", owners[i].id);
-            object->SetString(key, value);
-            sprintf(key, "owners.%d.ownerType", i);
-            object->SetNumber(key, owners[i].type);
-        }
-    }
-    object->SetNumber("periodId", FUN_0041E160(period));
-    FUN_00428530(object, values, n);
-}
 
 #include <string.h>
 #include "Fesl/AllocatorImpl.h"

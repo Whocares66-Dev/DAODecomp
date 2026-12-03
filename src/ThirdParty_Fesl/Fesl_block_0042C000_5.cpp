@@ -18,10 +18,6 @@ class FeslObject : public Fesl::TxnPacket
     void SetNumber(const char *, unsigned);
     void SetString(const char *, const char *);
 };
-struct FeslOwnerId
-{
-    unsigned lo, hi, type;
-};
 // Builds an achievement request in a Fesl object.
 
 // Fills a Fesl SRTH request with LID/GID/PORT and, when the local address is
@@ -147,29 +143,6 @@ namespace Fesl
 {
 
 } // namespace Fesl
-
-// From src/ThirdParty_Fesl/0x0042C9B0_FUN_0042C9B0.cpp
-// FUNCTION: 0x0042C9B0
-void __stdcall FUN_0042C9B0(FeslObject *obj, const char *session, FeslOwnerId *owner, const char **achievements,
-                            unsigned count)
-{
-    int storage[16];
-    char *buf = (char *)storage;
-    char *txn = DAT_00BF1988;
-    obj->Clear();
-    obj->SetMessageType(0x6773756d);
-    obj->SetString("TXN", txn);
-    obj->SetString("sessionId", session);
-    obj->SetNumber("ownerType", owner->type);
-    sprintf(buf, "%I64d", *(__int64 *)&owner->lo);
-    obj->SetString("ownerId", buf);
-    obj->SetNumber("achievements.[]", count);
-    for (unsigned i = 0; i < count; ++i)
-    {
-        sprintf(buf, "achievements.%d", i);
-        obj->SetString(buf, achievements[i]);
-    }
-}
 
 // From src/ThirdParty_Fesl/0x0042F070_FUN_0042F070.cpp
 // FUNCTION: 0x0042F070

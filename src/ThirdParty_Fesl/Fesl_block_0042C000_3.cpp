@@ -342,40 +342,6 @@ struct FeslArray
 FeslRecord **__cdecl FUN_00425BC0(FeslRecord **, FeslRecord *, FeslRecord *, FeslRecord *, unsigned);
 // Reserves space for a range of 92-byte records.
 
-// From src/ThirdParty_Fesl/0x0042C620_FUN_0042C620.cpp
-// FUNCTION: 0x0042C620
-void FeslObject::FUN_0042C620(FeslObject *obj, const char *session, LocalData *data, unsigned *attributes)
-{
-    int storage[8];
-    int storage2[8];
-    char *buf = (char *)storage;
-    char *time = (char *)storage2;
-    FeslPair pair;
-    const char *txn = DAT_00BF1958;
-    obj->Reset();
-    obj->type = 0x6773756d;
-    obj->SetString("TXN", txn);
-    obj->SetString("sessionId", session);
-    sprintf(buf, "%I64d", data->user);
-    obj->SetString("userId", buf);
-    obj->SetString("teamId", data->team);
-    sprintf(buf, "%I64d", data->clan);
-    obj->SetString("clanId", buf);
-    obj->SetNumber("host", data->host != 0);
-    obj->SetNumber("playNow", data->playNow != 0);
-    obj->SetNumber("invite", data->invite != 0);
-    obj->SetNumber("playerPosition", data->position);
-    obj->SetNumber("disconnectPoint", 0);
-    obj->SetNumber("score", data->score);
-    obj->SetNumber("timePlayed", data->finish - data->start);
-    obj->SetString("outcome", data->outcome);
-    const char *key = DAT_00BF12AC;
-    sprintf(time, "%u", data->finish);
-    pair.key = key;
-    pair.value = time;
-    FUN_00427C70(obj, "attributes", attributes[1], attributes[0], &pair, 1);
-}
-
 // From src/ThirdParty_Fesl/0x0042E340_FUN_0042E340.cpp
 // FUNCTION: 0x0042E340
 void FeslOwner::FUN_0042E340(int value)

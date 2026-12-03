@@ -43,62 +43,6 @@ void Fesl::HostResolverImpl::Idle(int)
     }
 }
 
-// FUNCTION: 0x00428730
-void Fesl::RankingService::FUN_00428730(TxnPacket *request, const char *key, int minRank, int maxRank,
-                                              unsigned periodId, int periodPast, int rankOrder)
-{
-    const char *txn = DAT_00BF1AF0;
-    request->Clear();
-    request->SetMessageType(0x72616e6b);
-    request->SetString("TXN", txn);
-    FUN_00428640(request, key, 1, minRank, maxRank, periodId, periodPast, rankOrder);
-    request->SetNumber("includeUser", 1);
-}
-
-// Builds a MAGU request with LID, GID, NAME, optional B-U- attributes, JOIN status, and optional RT.
-// FUNCTION: 0x00428F80
-void Fesl::TheaterService::FUN_00428F80(TxnPacket *fields, unsigned lid, unsigned gid,
-                                              const char *name, TagFieldReader *attrs, int status, const char *rt)
-{
-    fields->Clear();
-    fields->SetMessageType(0x5547414d);
-    fields->SetUnk28(3);
-    fields->SetNumber("LID", lid);
-    fields->SetNumber("GID", gid);
-    fields->SetString("NAME", name);
-    if (attrs)
-        attrs->vf58(fields, "B-U-", "");
-    FUN_00428E90(fields, status);
-    if (rt)
-        fields->SetString("RT", rt);
-}
-
-// FUNCTION: 0x00429020
-void Fesl::TheaterService::FUN_00429020(TxnPacket *fields, int lid, int gid,
-                                              TagFieldReader *attrs)
-{
-    fields->Clear();
-    fields->SetMessageType(0x55474445);
-    fields->SetUnk28(3);
-    fields->SetNumber("LID", lid);
-    fields->SetNumber("GID", gid);
-    attrs->vf58(fields, "D-", "");
-}
-
-// FUNCTION: 0x00429080
-void Fesl::TheaterService::FUN_00429080(TxnPacket *fields, int lid, int gid, int pid,
-                                              TagFieldReader *attrs, int hostMode)
-{
-    fields->Clear();
-    fields->SetMessageType(0x55504c41);
-    fields->SetUnk28(3);
-    fields->SetNumber("LID", lid);
-    fields->SetNumber("GID", gid);
-    fields->SetNumber("PID", pid);
-    fields->SetNumber("HMO", hostMode);
-    attrs->vf58(fields, "P-", "");
-}
-
 // 0x00428940 is ServiceHubImpl's connect step (ecx = the hub; +0x04 lookup manager, +0x48 MAC, +0xE0
 // transactor); it stays on its local view until the hub's member-pointer representation is settled.
 

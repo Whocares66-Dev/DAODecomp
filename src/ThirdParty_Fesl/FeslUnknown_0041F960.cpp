@@ -871,39 +871,6 @@ void FUN_004277E0(Fesl::TxnPacket *object, const char *name, unsigned mask)
     object->SetString(name, reinterpret_cast<char *>(&buffer));
 }
 
-// FUNCTION: 0x00428530
-// Writes indexed keys and their count to the Fesl object.
-void Fesl::RankingService::FUN_00428530(TxnPacket *object, const char **values, unsigned count)
-{
-    int keyStorage[8];
-    char *key = (char *)keyStorage;
-    unsigned i = 0;
-    if (count > 0)
-    {
-        do
-        {
-            sprintf(key, DAT_00AE3BB0, i);
-            object->SetString(key, values[i]);
-            ++i;
-        } while (i < count);
-    }
-    object->SetNumber(DAT_00AE3BB8, count);
-}
-
-// FUNCTION: 0x00428640
-void Fesl::RankingService::FUN_00428640(TxnPacket *request, const char *key, int ownerType,
-                                              int minRank, int maxRank, unsigned periodId, int periodPast,
-                                              int rankOrder)
-{
-    request->SetString("key", key);
-    request->SetNumber("ownerType", ownerType);
-    request->SetNumber("minRank", minRank);
-    request->SetNumber("maxRank", maxRank);
-    request->SetNumber("periodId", FUN_0041E160(periodId));
-    request->SetNumber("periodPast", periodPast);
-    request->SetNumber("rankOrder", rankOrder);
-}
-
 char DAT_00bf1482 = 10;
 const char DAT_00AE3BB0[] = "keys.%d";
 const char DAT_00AE3BB8[] = "keys.[]";

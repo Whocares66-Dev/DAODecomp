@@ -138,3 +138,36 @@ id	address	subsystem	proposed_name	evidence	model	when
 1649	0x00436290	ThirdParty:Fesl	Fesl::ConnectionManagerImpl::AddConnectionListener	class ConnectionManagerImpl: implementation of ConnectionManager (vftable 0x00AE52F0: AddConnectionListener, GetConnectionState, GetServerTime ...); log "ConnMgr: Error enumerating Personas"	Claude Opus 5.5	2026-12-02T18:00:00
 1952	0x004430B0	ThirdParty:Fesl	Fesl::UserManagerImpl::UserManagerImpl	class UserManagerImpl: the 0x130-byte manager (vftable 0x00AE59E8) created by the core services registration (0x00430320 -> 0x00443550)	Claude Opus 5.5	2026-12-02T18:00:00
 1958	0x00443210	ThirdParty:Fesl	Fesl::UserManagerImpl::~UserManagerImpl	class UserManagerImpl: the 0x130-byte manager (vftable 0x00AE59E8) created by the core services registration (0x00430320 -> 0x00443550)	Claude Opus 5.5	2026-12-02T18:00:00
+1195	0x00427980	ThirdParty:Fesl	Fesl::GameSummaryService::GetSessionId	slot 3 of vftable 0x00AE3BD8; sends the command table's "GetSessionId" TXN with numberOfReporters	Claude Opus 5.5	2026-12-02T20:00:00
+1196	0x004279C0	ThirdParty:Fesl	Fesl::GameSummaryService::StartReport	slot 4; sends "StartReport" with sessionId and type	Claude Opus 5.5	2026-12-02T20:00:00
+1349	0x0042C4A0	ThirdParty:Fesl	Fesl::GameSummaryService::AddGameSummary	slot 5; sends "AddGameSummary" (ranked, clan, rounds, venueId, gameMode, attributes)	Claude Opus 5.5	2026-12-02T20:00:00
+1350	0x0042C580	ThirdParty:Fesl	Fesl::GameSummaryService::AddTeamInfo	slot 6; sends "AddTeamInfo" (teamId, numPlayers, score, teamPosition, attributes)	Claude Opus 5.5	2026-12-02T20:00:00
+1351	0x0042C620	ThirdParty:Fesl	Fesl::GameSummaryService::AddPlayerInfo	slot 7; sends "AddPlayerInfo" (userId, teamId, clanId, host, playNow, invite, outcome, attributes)	Claude Opus 5.5	2026-12-02T20:00:00
+1353	0x0042C910	ThirdParty:Fesl	Fesl::GameSummaryService::AddStats	slot 8; sends "AddStats" (ownerType, ownerId, the stats through 0x0042C2E0)	Claude Opus 5.5	2026-12-02T20:00:00
+1352	0x0042C7B0	ThirdParty:Fesl	Fesl::GameSummaryService::AddGameEvents	slot 9; sends "AddGameEvents" (events.%d.userId/eventType/eventTime/attributes)	Claude Opus 5.5	2026-12-02T20:00:00
+1197	0x00427A10	ThirdParty:Fesl	Fesl::GameSummaryService::AddGameData	slot 10; sends "AddGameData" (data.%d.key/size/content)	Claude Opus 5.5	2026-12-02T20:00:00
+1198	0x00427B00	ThirdParty:Fesl	Fesl::GameSummaryService::EndReport	slot 11; sends "EndReport" with sessionId	Claude Opus 5.5	2026-12-02T20:00:00
+1355	0x0042CA80	ThirdParty:Fesl	Fesl::GameSummaryService::GetGameHistory	slot 12; sends "GetGameHistory" (maxGames, ranked, clan, players, teams, attributes)	Claude Opus 5.5	2026-12-02T20:00:00
+1199	0x00427B40	ThirdParty:Fesl	Fesl::GameSummaryService::GetGameSummary	slot 13; sends "GetGameSummary" with gameId	Claude Opus 5.5	2026-12-02T20:00:00
+1356	0x0042CCB0	ThirdParty:Fesl	Fesl::GameSummaryService::GetPlayerInfo	slot 14; sends "GetPlayerInfo" (gameId, userId, includeStats)	Claude Opus 5.5	2026-12-02T20:00:00
+1200	0x00427B80	ThirdParty:Fesl	Fesl::GameSummaryService::GetTeamInfo	slot 15; sends "GetTeamInfo" (gameId, teamId)	Claude Opus 5.5	2026-12-02T20:00:00
+1201	0x00427BD0	ThirdParty:Fesl	Fesl::GameSummaryService::GetGameEvents	slot 16; sends "GetGameEvents" (gameId, chunkSize)	Claude Opus 5.5	2026-12-02T20:00:00
+1202	0x00427C20	ThirdParty:Fesl	Fesl::GameSummaryService::GetGameData	slot 17; sends "GetGameData" (gameId, key)	Claude Opus 5.5	2026-12-02T20:00:00
+1354	0x0042C9B0	ThirdParty:Fesl	Fesl::GameSummaryService::AddAchievements	slot 18; sends "AddAchievements" (ownerType, ownerId, achievements.%d)	Claude Opus 5.5	2026-12-02T20:00:00
+1203	0x00427C70	ThirdParty:Fesl	Fesl::GameSummaryService::WriteAttributes	thiscall helper of the game summary requests (ecx = the service, unused): writes "<name>.[]" and "<name>.%d.key/value"	Claude Opus 5.5	2026-12-02T20:00:00
+1357	0x0042CD40	ThirdParty:Fesl	Fesl::RankingService::UpdateStats	slot 3 of vftable 0x00AE3D44; sends the command table's "UpdateStats" (u.%d.o/ot and the stats)	Claude Opus 5.5	2026-12-02T20:00:00
+1360	0x0042CFC0	ThirdParty:Fesl	Fesl::RankingService::GetStats	slot 4; sends "GetStats" (owner, ownerType, periodId, periodPast, keys)	Claude Opus 5.5	2026-12-02T20:00:00
+1361	0x0042D020	ThirdParty:Fesl	Fesl::RankingService::GetStatsForOwners	slot 5; sends "GetStatsForOwners" (owners.%d, periodId, keys)	Claude Opus 5.5	2026-12-02T20:00:00
+1362	0x0042D110	ThirdParty:Fesl	Fesl::RankingService::GetRankedStats	slot 6; sends "GetRankedStats" with keys and rankOrders	Claude Opus 5.5	2026-12-02T20:00:00
+1363	0x0042D1D0	ThirdParty:Fesl	Fesl::RankingService::GetRankedStats	slot 7; sends "GetRankedStats" with keys only (overload of slot 6)	Claude Opus 5.5	2026-12-02T20:00:00
+1364	0x0042D230	ThirdParty:Fesl	Fesl::RankingService::GetRankedStatsForOwners	slot 8; sends "GetRankedStatsForOwners" with keys and rankOrders	Claude Opus 5.5	2026-12-02T20:00:00
+1365	0x0042D2A0	ThirdParty:Fesl	Fesl::RankingService::GetRankedStatsForOwners	slot 9; sends "GetRankedStatsForOwners" with keys only (overload of slot 8)	Claude Opus 5.5	2026-12-02T20:00:00
+1225	0x004286D0	ThirdParty:Fesl	Fesl::RankingService::GetTopN	slot 10; sends "GetTopN"	Claude Opus 5.5	2026-12-02T20:00:00
+1227	0x004287A0	ThirdParty:Fesl	Fesl::RankingService::GetTopNAndStats	slot 11; sends "GetTopNAndStats"	Claude Opus 5.5	2026-12-02T20:00:00
+1226	0x00428730	ThirdParty:Fesl	Fesl::RankingService::GetTopNAndMe	slot 12; sends "GetTopNAndMe" with includeUser	Claude Opus 5.5	2026-12-02T20:00:00
+1228	0x00428810	ThirdParty:Fesl	Fesl::RankingService::GetDateRange	slot 13; sends "GetDateRange" (key, periodId)	Claude Opus 5.5	2026-12-02T20:00:00
+1222	0x00428530	ThirdParty:Fesl	Fesl::RankingService::WriteKeys	thiscall helper: writes "keys.%d" and "keys.[]"	Claude Opus 5.5	2026-12-02T20:00:00
+1223	0x004285A0	ThirdParty:Fesl	Fesl::RankingService::WriteRankedKeys	thiscall helper: writes "keys.%d", "rankOrders.%d" and both counts	Claude Opus 5.5	2026-12-02T20:00:00
+1224	0x00428640	ThirdParty:Fesl	Fesl::RankingService::WriteLeaderboard	thiscall helper of GetTopN*: key, ownerType, minRank, maxRank, periodId, periodPast, rankOrder	Claude Opus 5.5	2026-12-02T20:00:00
+1358	0x0042CE70	ThirdParty:Fesl	Fesl::RankingService::WriteOwners	thiscall helper: writes "owners.[]" and owners.%d.ownerId/ownerType	Claude Opus 5.5	2026-12-02T20:00:00
+1359	0x0042CF20	ThirdParty:Fesl	Fesl::RankingService::WriteOwnerQuery	thiscall helper of GetStats/GetRankedStats: owner, ownerType, periodId, periodPast, keys	Claude Opus 5.5	2026-12-02T20:00:00
