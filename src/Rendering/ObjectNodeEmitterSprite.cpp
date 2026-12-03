@@ -217,6 +217,32 @@ void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParti
     }
 }
 
+// FUNCTION: 0x00550300
+template <> unsigned GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::GetParticleCount()
+{
+    return particles.size;
+}
+
+// folded with 0x00550300 in the exe
+template <>
+unsigned GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::GetParticleCount()
+{
+    return particles.size;
+}
+
+// FUNCTION: 0x00550490
+template <>
+void GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::UnregisterPhysics(
+    void *physicsWorld)
+{
+    if (emitterBlueprint->flags130 & 1)
+    {
+        static_cast<Physics::IPhysicsScene *>(physicsWorld)->ReleaseMaterialAndPrototype(&text);
+        for (unsigned int i = 0; i < GetParticleCount(); ++i)
+            particles[i].ReleasePhysicsActor();
+    }
+}
+
 // FUNCTION: 0x00550780
 template <> GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::~ObjectNodeEmitterSprite()
 {
