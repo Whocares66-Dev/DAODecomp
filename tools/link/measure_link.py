@@ -65,10 +65,47 @@ def _symbols_job(path):
 
 
 def _rewrite_job(args):
-    src, dst, binds, annotated, libsyms, vft, skip_exports = args
+    src, dst, binds, annotated, libsyms, vft, skip_exports, keep_alias, drop_comdats = args
     stats = Counter()
-    d, r = L.rewrite(Path(src), Path(dst), binds, annotated, libsyms, stats, vft, skip_exports)
+    d, r = L.rewrite(Path(src), Path(dst), binds, annotated, libsyms, stats, vft, skip_exports, keep_alias, drop_comdats)
     return d, r, stats
+
+
+def shadowed_library_symbols(libs, own_code, all_def, libsyms, syms):
+    """Returns (shadow, drop_comdats):
+    - shadow: uniquely-annotated functions whose original name is also in a static library member that defines no
+      other strong symbol outside own_code (e.g. libcmt:new.obj's operator new and libcmt:delete.obj's operator
+      delete). Keeping the original name as a second external symbol on the renamed COMDAT prevents link.exe from
+      pulling that library member for archive-internal callers (new2.obj, delete2.obj, STL/third-party libs) without
+      risking LNK4006 against partially-decompiled library members.
+    - drop_comdats: symbols defined by our objects that a static library member defines strongly (e.g. an inline
+      destructor such as CLCDBitmap::~CLCDBitmap or CLCDGfx::~CLCDGfx that the exe inlined but the stand-in
+      third-party library defines out-of-line); renaming unannotated SELECT_ANY COMDAT copies private avoids
+      LNK4006 when that library member is pulled (annotated definitions are still renamed to __dao_<addr> first)."""
+    want_shadow = own_code & libsyms
+    want_drop = all_def & libsyms
+    if not want_shadow and not want_drop:
+        return set(), set()
+    owners = Counter(n for obj in syms.values() for n in obj.defined) if want_shadow else Counter()
+    shadow, blocked, drop_comdats = set(), set(), set()
+    for lib in libs:
+        for _mn, body, msyms in L.read_archive(lib):
+            mset = set(msyms)
+            hits = want_shadow & mset
+            dhits = want_drop & mset
+            if not hits and not dhits:
+                continue
+            strong = L.member_strong_defs(body)
+            if dhits:
+                drop_comdats |= dhits & strong
+            hit_strong = hits & strong
+            if not hit_strong:
+                continue
+            if strong <= own_code and all(owners[s] == 1 for s in hit_strong):
+                shadow |= hit_strong
+            else:
+                blocked |= hit_strong
+    return shadow - blocked, drop_comdats
 
 
 def exact_addresses(symbols, data_only=False):
@@ -268,8 +305,15 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True, libraries=None, own
     for src, addr, sym, r in funcs:
         sym_addrs.setdefault(sym, set()).add(addr)
     own_addr = {sym: '0x%08X' % next(iter(v)) for sym, v in sym_addrs.items() if len(v) == 1}
+    own_code = set(own_addr)
     data_addrs = bind_data(syms, annotated_by_src, libsyms, at_addr)
     own_addr.update(data_addrs)
+    # Undefined references to our uniquely-annotated functions (e.g. operator new/delete, overriding libcmt) must
+    # resolve to __dao_<addr> rather than being left to a static library. Where an archive member defines no other
+    # strong symbols outside own_code, keep a strong alias on the renamed COMDAT so archive-internal callers bind
+    # to our definition before link.exe pulls that library member.
+    rewrite_libsyms = libsyms - own_code
+    shadow_libsyms, drop_comdats = shadowed_library_symbols(libs, own_code, all_def, libsyms, syms)
     skip_exports = duplicate_exports(syms, annotated_by_src)
     thunks = thunk_addresses()
     bind_how = Counter()
@@ -306,7 +350,8 @@ def prepare(a, outdir, only_exports=None, exe_vftables=True, libraries=None, own
             if exe_vftables and n.startswith('??_7') and mine.get(n):
                 binds[n] = mine[n]
         skip = set(skip_exports.get(s, ())) | {e for e in obj.exports if only_exports is not None and e not in only_exports}
-        jobs.append((str(p), str(objs2 / (s + '.obj')), binds, annotated_by_src.get(s, {}), libsyms, vft, skip))
+        jobs.append((str(p), str(objs2 / (s + '.obj')), binds, annotated_by_src.get(s, {}), rewrite_libsyms, vft, skip,
+                     shadow_libsyms, drop_comdats & obj.defined))
     # every original name each address was bound from (a gap's own definitions, see own_gap_definitions)
     bound_names = {}
     for job in jobs:

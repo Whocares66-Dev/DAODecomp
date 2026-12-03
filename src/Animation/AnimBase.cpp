@@ -1167,7 +1167,9 @@ static __forceinline TintBlock *OverrideAt(ECBase::ECDynArray<TintBlock> *vec, u
 }
 
 // Built at startup (0x00AD49C0).
+#pragma bss_seg(push, ".bss$chs")
 static ECBase::ECString s_chestNodeNames[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
+#pragma bss_seg(pop)
 
 // FUNCTION: 0x00A5DEC0
 bool AnimBase::ApplyMaterialOverrides(std::vector<TintBlock> *overrides)
@@ -2826,7 +2828,9 @@ AnimBase::~AnimBase()
     }
 }
 
+#pragma bss_seg(push, ".bss$trs")
 WStringMap<AnimBase::TreeClipCache *> AnimBase::s_treesByName(0);
+#pragma bss_seg(pop)
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void AnimBase::SetWeaponTrailsEnabled(bool)

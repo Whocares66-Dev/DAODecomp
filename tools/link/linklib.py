@@ -288,6 +288,34 @@ def code_definitions(path):
     return strong, {n for n, _ in externals} - strong
 
 
+def member_strong_defs(body):
+    """External symbols a COFF archive member defines strongly (absolute, non-COMDAT, or NODUPLICATES COMDAT)."""
+    if len(body) < 20 or body[:4] == b'\0\0\xff\xff':
+        return set()
+    machine, nsec, _, symptr, nsym, opt, _ = struct.unpack_from('<HHIIIHH', body, 0)
+    if machine != 0x14c or not symptr:
+        return set()
+    flags = [struct.unpack_from('<I', body, 20 + opt + k * 40 + 36)[0] for k in range(nsec)]
+    strptr = symptr + nsym * 18
+    selection, externals = {}, []
+    i = 0
+    while i < nsym:
+        off = symptr + i * 18
+        raw = body[off:off + 8]
+        value, sec, _typ, storage, aux = struct.unpack_from('<IhHBB', body, off + 8)
+        if storage == 3 and aux and value == 0 and 0 < sec <= nsec and flags[sec - 1] & 0x1000:
+            selection.setdefault(sec, body[off + 18 + 14])
+        elif storage == 2 and (sec < 0 or 0 < sec <= nsec):
+            if raw[:4] == b'\0\0\0\0':
+                o, = struct.unpack_from('<I', raw, 4)
+                name = body[strptr + o:].split(b'\0', 1)[0].decode('latin-1')
+            else:
+                name = raw.rstrip(b'\0').decode('latin-1')
+            externals.append((name, sec))
+        i += 1 + aux
+    return {n for n, s in externals if s < 0 or not (flags[s - 1] & 0x1000) or selection.get(s) == 1}
+
+
 def undecorate(sym, flags=0x1000):
     buf = ctypes.create_string_buffer(8192)
     f = ctypes.windll.dbghelp.UnDecorateSymbolName
@@ -379,11 +407,18 @@ def dao(addr):
     return '__dao_%08X' % int(addr, 16)
 
 
-def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft, skip_exports=()):
+def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft, skip_exports=(), keep_alias=(),
+            drop_comdats=()):
     """Copy a plain object, renaming symbols only:
     - an external reference the object's bindings bind to an address becomes __dao_<ADDRESS>, unless a linked library
       defines that name or it is a DLL import;
-    - an annotated function or uniquely identified global the object defines becomes __dao_<its address>;
+    - an annotated function or uniquely identified global the object defines becomes __dao_<its address>; if its
+      original name is in keep_alias (e.g. a CRT symbol like operator new/delete whose library member our definition
+      fully replaces), a second external symbol with the original name is kept on the same section so library callers
+      bind to our definition instead of pulling the library member;
+    - an unannotated SELECT_ANY COMDAT definition whose name is in drop_comdats (strongly defined by a linked static
+      library member, e.g. an inline destructor the exe inlined but the stand-in third-party library defines
+      out-of-line) is renamed private so it does not cause LNK4006 against the library member;
     - its own copy of a vftable the exe has becomes an unreferenced section (relocations dropped), and references to
       it point at the exe's table.
     Returns (__dao_ names defined, __dao_ names referenced)."""
@@ -396,7 +431,17 @@ def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft, skip_expo
     strptr = symptr + nsym * 18
     size, = struct.unpack_from('<I', data, strptr)
     strtab = bytearray(data[strptr:strptr + size])
-    defined_dao, referenced_dao, zeroed, renamed_defs = set(), set(), set(), {}
+    comdat_any = set()
+    if drop_comdats:
+        sec_flags = [struct.unpack_from('<I', data, 20 + opt + k * 40 + 36)[0] for k in range(nsec)]
+        j = 0
+        while j < nsym:
+            off = symptr + j * 18
+            val, sc, _t, st, ax = struct.unpack_from('<IhHBB', data, off + 8)
+            if st == 3 and ax and val == 0 and 0 < sc <= nsec and (sec_flags[sc - 1] & 0x1000) and data[off + 18 + 14] == 2:
+                comdat_any.add(sc)
+            j += 1 + ax
+    defined_dao, referenced_dao, zeroed, renamed_defs, extra_syms = set(), set(), set(), {}, []
     i = 0
     while i < nsym:
         off = symptr + i * 18
@@ -428,6 +473,12 @@ def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft, skip_expo
                 defined_dao.add(new)
                 renamed_defs[name] = new
                 stats['definitions renamed'] += 1
+                if name in keep_alias:
+                    extra_syms.append((name, value, sec, typ, storage))
+                    stats['definitions kept as library-shadowing aliases'] += 1
+            elif sec > 0 and sec in comdat_any and name in drop_comdats:
+                new = '__daocmd_%08x_%d' % (zlib.crc32(str(dst_path).encode()), i)
+                stats['unannotated COMDATs shadowed by strong library defs renamed private'] += 1
             elif sec == 0 and value == 0:
                 a = annotated.get(name) or binds.get(name)
                 if name.startswith('__imp_') or name in libsyms:
@@ -474,12 +525,24 @@ def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft, skip_expo
                 data[off:off + 8] = struct.pack('<II', 0, pos)
                 stats['externals left unreferenced by dropped copies'] += 1
             i += 1 + aux
+    extra_bytes = bytearray()
+    if extra_syms:
+        for aname, aval, asec, atyp, ast in extra_syms:
+            b = aname.encode('latin-1')
+            if len(b) <= 8:
+                raw_name = b.ljust(8, b'\0')
+            else:
+                pos = len(strtab)
+                strtab += b + b'\0'
+                raw_name = struct.pack('<II', 0, pos)
+            extra_bytes += raw_name + struct.pack('<IhHBB', aval, asec, atyp, ast, 0)
+        struct.pack_into('<I', data, 12, nsym + len(extra_syms))
     struct.pack_into('<I', strtab, 0, len(strtab))
     tail = bytearray()
     if renamed_defs or skip_exports:
         # Rewrite /EXPORT:<name> directives in .drectve to /EXPORT:<name>=<__dao_addr> so exported definitions
         # keep their original export name while resolving to the renamed symbol.
-        base_end = strptr + len(strtab)
+        base_end = strptr + len(extra_bytes) + len(strtab)
         for k in range(nsec):
             hdr = 20 + opt + k * 40
             if data[hdr:hdr + 8].rstrip(b'\0') == b'.drectve':
@@ -509,7 +572,7 @@ def rewrite(src_path, dst_path, binds, annotated, libsyms, stats, vft, skip_expo
                         encoded = new_text.encode('latin-1')
                         struct.pack_into('<II', data, hdr + 16, len(encoded), base_end + len(tail))
                         tail += encoded
-    dst_path.write_bytes(bytes(data[:strptr]) + bytes(strtab) + bytes(tail))
+    dst_path.write_bytes(bytes(data[:strptr]) + bytes(extra_bytes) + bytes(strtab) + bytes(tail))
     return defined_dao, referenced_dao
 
 

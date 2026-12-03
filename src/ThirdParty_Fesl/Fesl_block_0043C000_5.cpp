@@ -37,11 +37,14 @@ typedef bool(__cdecl *GroupOrder)(Fesl::FeslUnknown_00437050, Fesl::FeslUnknown_
 // From src/ThirdParty_Fesl/0x0043CB30_FUN_0043CB30.cpp
 // Initializes a string key and achievement entry from another pair.
 // FUNCTION: 0x0043CB30 eastl::pair<eastl::basic_string<char, eastl::allocator>, Fesl::FeslUnknown_0043C3A0>::pair
-template struct eastl::pair<eastl::string, Fesl::FeslUnknown_0043C3A0>;
-static void ForcePairCopyCtor(RecordPair *dst, const RecordPair &src)
+namespace
+{
+void EmitPairCopyCtor(RecordPair *dst, const RecordPair &src)
 {
     new (dst) RecordPair(src);
+    new (dst + 1) RecordPair(src);
 }
+} // namespace
 
 // From src/ThirdParty_Fesl/0x0043EE20_FUN_0043EE20.cpp
 // Insertion sorts linked records, copying each value and its nested list.

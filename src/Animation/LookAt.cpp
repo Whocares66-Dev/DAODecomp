@@ -828,6 +828,12 @@ void LookAt::Update(float dt)
 
 unsigned char LookAt::s_configsLoaded;
 unsigned char LookAt::s_degreeTuningEnabled;
+#pragma bss_seg(push, ".bss$lim")
 float LookAt::s_limitsRadians[18];
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$prt")
 LookAt::PartConfig LookAt::s_partConfigs[3];
+#pragma bss_seg(pop)
+#pragma bss_seg(push, ".bss$eye")
 Quaternion LookAt::s_modelEyeRotation = Quaternion::FromYawPitchRoll(-180.0f, 0.0f, -90.0f);
+#pragma bss_seg(pop)

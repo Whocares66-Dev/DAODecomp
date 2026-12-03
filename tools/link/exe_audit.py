@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import exefill as X  # noqa: E402
 import linklib as L  # noqa: E402
-from coff import Pe  # noqa: E402
+from coff import Coff, Pe  # noqa: E402
 
 
 def _ok(ok, summary, details=None):
@@ -217,11 +217,49 @@ def audit_references(im, exe, plan):
             return None
         return iat.get(struct.unpack_from('<I', b, 2)[0]) if b[:2] == b'\xff\x25' else None
 
-    def check(site, kind, ours, exe_target):
+    coff_cache = {}
+
+    def dir32_addend(pay, lo, site):
+        """Non-zero COFF DIR32 in-place addend at exe address site in source piece pay, or 0.
+        Indexed accesses such as table[i - K] emit a DIR32 relocation against table with addend -K*sizeof(elem),
+        so the relocated dword in the exe is (table - K*elem) even though the reference targets table."""
+        anc = pay.get('anchor')
+        if not anc:
+            return 0
+        if anc[0] == 'alias':
+            src, sec_idx, val = anc[1], anc[2], anc[3]
+        elif plan.ext_def.get(anc[0]):
+            src, sec_idx, v = plan.ext_def[anc[0]][0]
+            val = v + anc[1]
+        else:
+            return 0
+        c = coff_cache.get(src)
+        if c is None:
+            path = plan.ctx['objs2'] / (src + '.obj')
+            c = coff_cache[src] = Coff(path) if path.exists() else False
+        if not c or not (0 < sec_idx < len(c.sections)):
+            return 0
+        sec = c.sections[sec_idx]
+        off = val + (site - lo)
+        if off < 0 or off + 4 > len(sec['data']):
+            return 0
+        for o, _j, t in sec['relocs']:
+            if o == off and t == X.DIR32:
+                return struct.unpack_from('<I', sec['data'], o)[0]
+        return 0
+
+    def check(site, kind, ours, exe_target, pay=None, lo=0):
         want = expected(plan, im, exe_target)
         if want == ours:
             counts['agree'] += 1
             return
+        if kind == 'pointer' and pay is not None:
+            addend = dir32_addend(pay, lo, site)
+            if addend:
+                base_want = expected(plan, im, (exe_target - addend) & 0xFFFFFFFF)
+                if base_want is not None and ((base_want + addend) & 0xFFFFFFFF) == ours:
+                    counts['agree'] += 1
+                    return
         theirs = import_of(exe.read, exe.iat, exe_target)
         if theirs is not None and theirs == import_of(im.img.read, our_iat, ours):
             counts['same import'] += 1
@@ -257,7 +295,7 @@ def audit_references(im, exe, plan):
         delta = base - lo
         for s in exe.sites_in(lo, hi):
             if s + 4 <= hi:
-                check(s, 'pointer', im.dword(s + delta), exe.relocs[s])
+                check(s, 'pointer', im.dword(s + delta), exe.relocs[s], pay, lo)
         if pay['kind'] != 'code':
             continue
         code = exe.read(lo, hi - lo)
