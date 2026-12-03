@@ -686,10 +686,23 @@ class Coverage:
                 if r['how'] != {'another exe copy of the same code'} and instance_agrees(
                         self.names[u][0], (daodb.table().get(v) or {}).get('name')):
                     continue  # proven by the instance name, or by its own evidence
+                # an inline catch block (`__catch$...`) splits a function in the map into contiguous pieces that
+                # already paired identically at the same offset; a jump over the catch block to the function's own
+                # continuation is an intra-function jump, not a call to another function
+                span = r['size']
+                while (u + span, v + span) in results and results[(u + span, v + span)]['status'] == 'identical':
+                    if not any(n.startswith('__catch$') for n in self.names.get(u + span, ())):
+                        break
+                    span += results[(u + span, v + span)]['size']
                 ours, theirs = self.branch_targets(self.cmp.ours, u, r['size']), self.branch_targets(self.cmp.exe, v, r['size'])
                 ok = len(ours) == len(theirs)
                 for (oo, tu), (eo, te) in zip(ours, theirs) if ok else ():
-                    if oo != eo or (te not in sets.get(tu, ()) and self.abs_target(tu) != te):
+                    if oo != eo:
+                        ok = False
+                        break
+                    if u <= tu < u + span and (tu - u) == (te - v):
+                        continue
+                    if te not in sets.get(tu, ()) and self.abs_target(tu) != te:
                         ok = False
                         break
                 if not ok:
