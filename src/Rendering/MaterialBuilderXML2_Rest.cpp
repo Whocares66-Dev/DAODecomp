@@ -1177,18 +1177,7 @@ void Graphics::MaterialPassTemp::AddRequiredStream(const ECBase::ECString &strea
 // IndexOf's body is visible here (one out-of-line COMDAT, 0x0063C4B0 for
 // <unsigned int>): AddParam keeps the found parameter in a register across the
 // call and passes a copy by address.
-namespace ECBase
-{
-template <class T> __declspec(noinline) int ECDynArray<T>::IndexOf(const T &value)
-{
-    typename std::vector<T>::iterator it = std::find(this->begin(), this->end(), value);
-    if (it == this->end())
-    {
-        return -1;
-    }
-    return (int)(it - this->begin());
-}
-} // namespace ECBase
+#include "ECBase/ECDynArrayOps.h"
 
 // The pass looks its parameters up by name id through a by-value helper: the id
 // is stored in an argument slot and its address passed to TryFind in both

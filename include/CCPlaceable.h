@@ -245,7 +245,7 @@ class CCPlaceable : public CCObject, public ItemPossessor
     char pad_68E[0x690 - 0x68E];
     FixedArray<void *> walkPatches;                // +0x690 (constructed by FixedArray::FixedArray 0x00455B30
                                                    // at 0x00750E5B; ApplyWalkPatch 0x0074DBE4)
-    ECBase::ECDynArray<unsigned int> positionList; // +0x698 4-byte elements (GetNearestPointInList 0x0074F66B;
+    ECBase::ECDynArray<Math::Vector4f *> positionList; // +0x698 owned points (GetNearestPointInList 0x0074F66B;
                                                    // constructor 0x00750E6D)
     int roomId1;                                   // +0x6A8 (0x007509ED)
     int roomId2;                                   // +0x6AC (0x007509FF)

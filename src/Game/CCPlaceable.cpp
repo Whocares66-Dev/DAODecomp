@@ -2167,6 +2167,22 @@ unsigned int CCPlaceable::BuildSaveTemplate(void *registry)
     return r;
 }
 
+// A use point in world space: the homogeneous point divided by its w (w itself left unset).
+struct ProjectedPoint : Math::Vector4f
+{
+    __forceinline explicit ProjectedPoint(const Math::Vector4f &p)
+    {
+        float r;
+        if (p.w != 0.0f)
+            r = 1.0f / p.w;
+        else
+            r = 1.0f;
+        x = r * p.x;
+        y = r * p.y;
+        z = r * p.z;
+    }
+};
+
 // FUNCTION: 0x00751EA0
 void CCPlaceable::CollectNodePoints()
 {
@@ -2189,23 +2205,7 @@ void CCPlaceable::CollectNodePoints()
         {
             GraphicsStructures::ObjectNode *pt = anim->modelLods->currentModel->GetUsePointNode(i);
             pt->UpdateAndGetWorldTranslation(&v.x);
-            float r;
-            Math::Vector4f *item = (Math::Vector4f *)::operator new(0x10);
-            if (item != 0)
-            {
-                if (v.w != 0.0f)
-                    r = 1.0f / v.w;
-                else
-                    r = 1.0f;
-                item->x = r * v.x;
-                item->y = r * v.y;
-                item->z = r * v.z;
-            }
-            else
-            {
-                item = 0;
-            }
-            positionList.push_back((unsigned int)item);
+            positionList.push_back(new ProjectedPoint(v));
             i++;
         } while (i < n);
     }
@@ -2402,7 +2402,7 @@ void CCPlaceable::FinishLoad(unsigned int param_1)
     vf64();
 }
 
-static __forceinline Math::Vector4f *PlaceablePointAt(ECBase::ECDynArray<unsigned int> &points, unsigned index)
+static __forceinline Math::Vector4f *PlaceablePointAt(ECBase::ECDynArray<Math::Vector4f *> &points, unsigned index)
 {
     const void *slot;
     if (index < points.InlineSize())
@@ -2773,3 +2773,6 @@ void CCPlaceable::SetPlotGiver(bool flag)
         UpdatePlotMarker();
     }
 }
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+#include "ECBase/ECDynArrayOps.h"
