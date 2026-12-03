@@ -14,7 +14,8 @@ template <> __forceinline std::pair<ECBase::ECString, ECBase::ECString>::pair() 
 #include "EngineServices.h"
 
 template __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair();
-template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(const ECFileAccess::DirectoryEntry &);
+template __declspec(noinline) void std::list<ECFileAccess::DirectoryEntry>::push_back(
+    const ECFileAccess::DirectoryEntry &);
 
 __forceinline ECFileAccess::DirectoryEntry::DirectoryEntry() : unk20(0), unk28(0), unk2C(0)
 {
@@ -65,7 +66,7 @@ bool __stdcall ECFileAccess::FindLanguageEntry(const ECBase::ECString *path, voi
         current = *files.front(&it);
         while (it.second)
         {
-            if (current.name.EqualsNoCase(wanted))
+            if (current.name.EqualsNoCase(*wanted))
             {
                 *out = current.name;
                 return true;
@@ -78,7 +79,7 @@ bool __stdcall ECFileAccess::FindLanguageEntry(const ECBase::ECString *path, voi
             current = *files.front(&it);
             while (it.second)
             {
-                if (current.name.EqualsNoCase(&(*fallbacks)[i]))
+                if (current.name.EqualsNoCase((*fallbacks)[i]))
                 {
                     *out = current.name;
                     return false;

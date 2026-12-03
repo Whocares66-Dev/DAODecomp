@@ -379,8 +379,8 @@ ECBase::ECString Eclipse::PlatformWin32::GetExecutableVersion()
         }
 
         ECBase::ECString key;
-        ECBase::ECString::Format(&key, (unsigned short *)L"\\StringFileInfo\\%04X%04X\\FileVersion",
-                                 translation & 0xffff, translation >> 16);
+        ECBase::ECString::Format(&key, L"\\StringFileInfo\\%04X%04X\\FileVersion", translation & 0xffff,
+                                 translation >> 16);
 
         versionText = 0;
         success = VerQueryValueW(info, key.c_str(), (LPVOID *)&versionText, &valueLength);

@@ -614,7 +614,7 @@ void CAppearance::EquipmentPartName(ECBase::ECString *out, unsigned char part)
         (out->*assign)(reinterpret_cast<ECBase::ECString *>(s_equipmentPartNames)[part]);
         return;
     }
-    reinterpret_cast<ECBase::ECString *>(out)->Assign("");
+    reinterpret_cast<ECBase::ECString *>(out)->Assign(L"");
 }
 
 // From src/Game/0x00748160_CAppearance_HeadPartName.cpp
@@ -627,7 +627,7 @@ bool CAppearance::HeadPartName(ECBase::ECString *out, unsigned char part)
         *out = reinterpret_cast<ECBase::ECString *>(s_headPartNames)[part];
         return true;
     }
-    out->Assign("");
+    out->Assign(L"");
     return false;
 }
 

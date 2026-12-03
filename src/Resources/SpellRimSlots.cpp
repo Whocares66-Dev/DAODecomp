@@ -22,7 +22,6 @@ namespace RimRefCount
 void __cdecl Release(void *name);
 }
 
-
 // FUNCTION: 0x00706360
 void __cdecl SpellRimSlots::Refresh()
 {
@@ -64,7 +63,7 @@ void __cdecl SpellRimSlots::WaitForTemplateRim(void *name)
     char *p = "";
     for (; i < 9; ++i)
     {
-        if (p[0x1c] != 0 && ((ECBase::ECString *)p)->EqualsNoCase((ECBase::ECString *)name))
+        if (p[0x1c] != 0 && ((ECBase::ECString *)p)->EqualsNoCase(*(ECBase::ECString *)name))
         {
             WaitUntilLoaded(FormPackage::s_slots + i * 0x40);
             return;

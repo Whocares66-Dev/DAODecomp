@@ -296,7 +296,7 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
 
     if (resourcesLoaded == true)
     {
-        if (moduleName.EqualsNoCase(&loadedModuleName))
+        if (moduleName.EqualsNoCase(loadedModuleName))
         {
             goto after;
         }

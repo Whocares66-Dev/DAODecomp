@@ -1053,7 +1053,7 @@ int CVirtualMachine::RunScriptChunk(int *pc, void *code, int codeSize, int *extr
                 {
                     ECBase::ECString *left = (ECBase::ECString *)stack.values[idx];
                     ECBase::ECString *right = (ECBase::ECString *)stack.values[idx - byteSize];
-                    eq &= static_cast<unsigned char>(left->EqualsNoCase(right));
+                    eq &= static_cast<unsigned char>(left->EqualsNoCase(*right));
                 }
                 else
                 {

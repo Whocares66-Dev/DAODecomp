@@ -135,7 +135,7 @@ bool XML_Document_Node::HasDescendant(const void *name)
 {
     for (std::vector<XML_Document_Node *>::iterator it = children.begin(); it != children.end(); ++it)
     {
-        bool eq = (*it)->GetName().EqualsNoCase((ECBase::ECString *)name);
+        bool eq = (*it)->GetName().EqualsNoCase(*(ECBase::ECString *)name);
         if (eq)
             return true;
         if ((*it)->HasDescendant(name))

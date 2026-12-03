@@ -371,7 +371,7 @@ void CCModule::ReadRimTreesFromCifs(void *reader)
     if (root != 0)
     {
         ReadStringResult text(unk30C, Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
-        if (((ECBase::ECString *)&text)->EqualsNoCase(&mrm->loadedModuleName) == notSame)
+        if (((ECBase::ECString *)&text)->EqualsNoCase(mrm->loadedModuleName) == notSame)
             notSame = false;
     }
     if (notSame)

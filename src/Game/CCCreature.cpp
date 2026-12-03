@@ -3913,7 +3913,7 @@ void *CCCreature::FindAbilityItem(int abilityId, ECBase::ECString *tag, bool all
         {
             if (tag->size() == 0)
                 return item;
-            if (item->tagText.EqualsNoCase(tag))
+            if (item->tagText.EqualsNoCase(*tag))
                 return item;
             if (fallback == 0)
                 fallback = item;

@@ -371,7 +371,7 @@ int ScriptCommand::SENDGAMEEVENTTORUNDB(int, int argc)
     }
     else
     {
-        ECBase::ECString::Format(&wA, (unsigned short *)L"xE");
+        ECBase::ECString::Format(&wA, L"xE");
     }
     return 0;
 }

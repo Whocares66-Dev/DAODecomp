@@ -2,7 +2,7 @@
 #include <hash_map>
 #include <wchar.h>
 
-unsigned int __cdecl Crc32Wide(void *data, int length);
+unsigned int __cdecl Crc32Wide(const void *data, int length);
 
 namespace ECBase
 {
@@ -39,7 +39,7 @@ template <> class ECHashParams<const wchar_t *>
     };
     size_t operator()(const wchar_t *key) const
     {
-        return Crc32Wide(const_cast<wchar_t *>(key), wcslen(key));
+        return Crc32Wide(key, wcslen(key));
     }
     bool operator()(const wchar_t *left, const wchar_t *right) const
     {

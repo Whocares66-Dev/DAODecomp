@@ -13,11 +13,14 @@
 #include "Physics/PhysicsCloth.h"
 #include "Eclipse/IGraphicsInternal.h"
 
-template __declspec(noinline) 
-GraphicsStructures::ObjectNodeEmitter **ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::Begin();
-template __declspec(noinline) GraphicsStructures::ObjectNodeEmitter **ECBase::ECDynArray<GraphicsStructures::ObjectNodeEmitter *>::End();
-template __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArray<GraphicsStructures::ObjectNode *>::Begin();
-template __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArray<GraphicsStructures::ObjectNode *>::End();
+template __declspec(noinline) GraphicsStructures::ObjectNodeEmitter **ECBase::ECDynArray<
+    GraphicsStructures::ObjectNodeEmitter *>::Begin();
+template __declspec(noinline) GraphicsStructures::ObjectNodeEmitter **ECBase::ECDynArray<
+    GraphicsStructures::ObjectNodeEmitter *>::End();
+template __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArray<
+    GraphicsStructures::ObjectNode *>::Begin();
+template __declspec(noinline) GraphicsStructures::ObjectNode **ECBase::ECDynArray<
+    GraphicsStructures::ObjectNode *>::End();
 template __declspec(noinline) NxShape **ECBase::ECDynArray<NxShape *>::Begin();
 template __declspec(noinline) NxShape **ECBase::ECDynArray<NxShape *>::End();
 template __declspec(noinline) bool std::vector<GraphicsStructures::ObjectNodeEmitter *>::empty() const;
@@ -54,7 +57,7 @@ void GraphicsStructures::Object::RegisterBoneNode(int index, ObjectNode *node)
     {
         if (g_graphics->IsGameRenderingEnabled())
         {
-            if (name->EqualsNoCase(&s_rootBoneName))
+            if (name->EqualsNoCase(s_rootBoneName))
             {
                 trackedNode = node;
             }
@@ -69,12 +72,12 @@ done:
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "GraphicsStructures/ObjectNodeEmitterBlueprint.h"
 
-template __declspec(noinline) 
-GraphicsStructures::Dependency *&ECBase::ECDynArray<GraphicsStructures::Dependency *>::operator[](unsigned int);
-template __declspec(noinline) 
-GraphicsStructures::EmitterPhysicsBindRule *ECBase::ECDynArray<GraphicsStructures::EmitterPhysicsBindRule>::Begin();
-template __declspec(noinline) 
-GraphicsStructures::EmitterPhysicsBindRule *ECBase::ECDynArray<GraphicsStructures::EmitterPhysicsBindRule>::End();
+template __declspec(noinline) GraphicsStructures::Dependency
+    *&ECBase::ECDynArray<GraphicsStructures::Dependency *>::operator[](unsigned int);
+template __declspec(noinline) GraphicsStructures::EmitterPhysicsBindRule *ECBase::ECDynArray<
+    GraphicsStructures::EmitterPhysicsBindRule>::Begin();
+template __declspec(noinline) GraphicsStructures::EmitterPhysicsBindRule *ECBase::ECDynArray<
+    GraphicsStructures::EmitterPhysicsBindRule>::End();
 
 namespace Physics
 {

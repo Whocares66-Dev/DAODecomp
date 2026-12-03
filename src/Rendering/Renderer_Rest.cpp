@@ -63,7 +63,7 @@ namespace Graphics
 {
 class MaterialPass;
 } // namespace Graphics
-extern Graphics::MaterialPass * g_lastAppliedMaterialPass;
+extern Graphics::MaterialPass *g_lastAppliedMaterialPass;
 unsigned char g_rendererSceneEnabled = 1;
 
 extern unsigned int g_multisampleRequest;
@@ -121,7 +121,7 @@ bool Renderer::IsFBEffectFileLoaded(ECBase::ECString *name)
             other = &ECBase::ECDynArray<ECBase::ECString>::s_default;
         else
             other = begin + i;
-        if (name->EqualsNoCase(other))
+        if (name->EqualsNoCase(*other))
             found = true;
         ++i;
     }
@@ -182,7 +182,7 @@ Renderer::FrameBufferEffect *Renderer::LoadFBEffectFromGFF(void *gffStruct)
             {
                 for (; i < count; ++i)
                 {
-                    if (effectName.EqualsNoCase(&effects[i]->GetName()) == true)
+                    if (effectName.EqualsNoCase(effects[i]->GetName()) == true)
                     {
                         effect = effects[i];
                         effects.RemoveAt(i);
@@ -874,7 +874,7 @@ void __cdecl Renderer::ApplyFBEffectRequestToLoaded(FBEffectRequest *request)
             if (index >= count)
                 break;
             FrameBufferEffect *effect = g_loadedFrameBufferEffects.effects[index];
-            if (request->effect.EqualsNoCase(&effect->name))
+            if (request->effect.EqualsNoCase(effect->name))
             {
                 found = true;
                 AddUnique(reinterpret_cast<ECBase::ECDynArray<unsigned> *>(

@@ -109,7 +109,7 @@ GraphicsStructures::SpeedTreeModel *GraphicsStructures::SpeedTreeLibrary::FindMo
     for (unsigned i = 0; i < count; ++i)
     {
         ECBase::ECString *modelName = &base[i]->name;
-        if (modelName->EqualsNoCase(const_cast<ECBase::ECString *>(&name)))
+        if (modelName->EqualsNoCase(*const_cast<ECBase::ECString *>(&name)))
             return base[i];
     }
     return 0;

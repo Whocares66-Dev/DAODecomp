@@ -70,7 +70,7 @@ void __cdecl FormPackage::ReleaseForCreatureTemplate(void *creature)
         ECBase::ECString *p = reinterpret_cast<ECBase::ECString *>(&s_slots[0].pad_0000[0x1c]);
         do
         {
-            if (*((char *)p + 0x1c) != 0 && p->EqualsNoCase(&local))
+            if (*((char *)p + 0x1c) != 0 && p->EqualsNoCase(local))
             {
                 RimRefCount::Release(&s_slots[i]);
                 break;

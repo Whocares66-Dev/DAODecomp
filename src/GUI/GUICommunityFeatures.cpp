@@ -1040,7 +1040,8 @@ bool __cdecl FindFiles(const ECBase::ECString &path, const ECBase::ECString &pat
                        ECBase::ECList<DirectoryEntry> &files, bool sort);
 }
 
-template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<ECFileAccess::DirectoryEntry>::size() const;
+template __declspec(noinline) std::list<ECFileAccess::DirectoryEntry>::size_type std::list<
+    ECFileAccess::DirectoryEntry>::size() const;
 
 template <>
 inline __declspec(noinline) std::pair<std::list<ECFileAccess::DirectoryEntry>::iterator, bool>::pair()
@@ -1288,7 +1289,7 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
         element = ShotArrayGet(list, i);
         if (element != 0)
         {
-            if (element->a58.GetValueAddress()->EqualsNoCase(&field178))
+            if (element->a58.GetValueAddress()->EqualsNoCase(field178))
             {
                 found = element;
                 break;

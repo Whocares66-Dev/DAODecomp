@@ -425,7 +425,7 @@ GraphicsStructures::ObjectNode *GraphicsStructures::ObjectNode::FindNodeByName(c
     {
         return 0;
     }
-    if (static_cast<ECBase::ECString *>(GetName())->EqualsNoCase((ECBase::ECString *)name))
+    if (static_cast<ECBase::ECString *>(GetName())->EqualsNoCase(*(ECBase::ECString *)name))
     {
         return this;
     }

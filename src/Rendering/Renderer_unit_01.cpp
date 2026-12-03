@@ -307,7 +307,7 @@ void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<F
             g_loadedFrameBufferEffects.Add(effect, 0);
         }
 
-        if (!loop.handled && request->effect.EqualsNoCase(&effect->name))
+        if (!loop.handled && request->effect.EqualsNoCase(effect->name))
         {
             loop.handled = true;
             FrameBufferEffect *owner = reinterpret_cast<FrameBufferEffect *>(request->owner);

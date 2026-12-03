@@ -242,7 +242,8 @@ static __forceinline bool HasCollisionBit(const GroundHit &hit, int bit)
     return (static_cast<unsigned char>(mask >> bit) & 1) != 0;
 }
 
-template __declspec(noinline) Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](unsigned);
+template __declspec(noinline) Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](
+    unsigned);
 template <>
 CCArea::CreaturePoolMap::Map::size_type CCArea::CreaturePoolMap::Map::_Mybase::count(const ECBase::ECString &key) const;
 template <> __forceinline ECBase::ECDynArray<EventListenerEntry *>::~ECDynArray()
@@ -283,8 +284,8 @@ __forceinline ECBase::ECDynArray<PooledVfx>::ECDynArray(const ECBase::ECDynArray
 {
 }
 
-template __declspec(noinline)
-std::vector<CCArea::StageEntry> &std::vector<CCArea::StageEntry>::operator=(const std::vector<CCArea::StageEntry> &);
+template __declspec(noinline) std::vector<CCArea::StageEntry> &std::vector<CCArea::StageEntry>::operator=(
+    const std::vector<CCArea::StageEntry> &);
 
 // FUNCTION: 0x0068A480 ECBase::ECDynArray<CCArea::StageEntry>::ECDynArray
 template <>
@@ -2198,7 +2199,7 @@ unsigned int CCArea::ObjectPassesSearchFilter(CCObject *candidate, unsigned int 
         result = 1;
         if (tag->size())
         {
-            if (!candidate->tagText.EqualsNoCase(tag))
+            if (!candidate->tagText.EqualsNoCase(*tag))
                 result = 0;
         }
         if (result && group != -1 && candidate->groupId != group)
@@ -4332,12 +4333,12 @@ int CCArea::Load()
         for (unsigned int linkIdx = 0; linkIdx < links.InlineSize(); ++linkIdx)
         {
             ECBase::ECString other(L"");
-            bool matchesFirst = links[linkIdx].first.EqualsNoCase(&areaName);
+            bool matchesFirst = links[linkIdx].first.EqualsNoCase(areaName);
             if (matchesFirst)
             {
                 other = links[linkIdx].second;
             }
-            else if (links[linkIdx].second.EqualsNoCase(&areaName))
+            else if (links[linkIdx].second.EqualsNoCase(areaName))
             {
                 MinimapLink *linkPair = static_cast<MinimapLink *>(links.At(linkIdx));
                 other = linkPair->first;

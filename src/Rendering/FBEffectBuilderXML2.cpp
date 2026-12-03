@@ -387,7 +387,7 @@ buildStage: {
 
 buildFilter:
     ECBase::ECString name(attrs[1]);
-    ECBase::ECString material(static_cast<const ECBase::PoolString &>(g_emptyString));
+    ECBase::ECString material(g_emptyString);
     if (attrs[2] != 0)
     {
         for (int i = 2; i < 5; i += 2)

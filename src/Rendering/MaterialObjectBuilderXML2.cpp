@@ -60,7 +60,7 @@ void Graphics::MaterialObjectBuilderXML2::EndElement(unsigned short *rawName)
         return;
     }
     ECBase::ECString *p = &v08.Back();
-    if (p->EqualsNoCase(&ECBase::ECString(L"Texture")))
+    if (p->EqualsNoCase(ECBase::ECString(L"Texture")))
     {
         if (f20 && f21)
         {
@@ -70,52 +70,51 @@ void Graphics::MaterialObjectBuilderXML2::EndElement(unsigned short *rawName)
                 materialObject->SetTextureParameterByName(&s2c, &s48);
         }
     }
-    else if (p->EqualsNoCase(&ECBase::ECString(L"Vector4f")))
+    else if (p->EqualsNoCase(ECBase::ECString(L"Vector4f")))
     {
         if (f20 && f24)
             materialObject->SetVector4Parameter(&s2c, *(const Math::Float4 *)vec);
     }
-    else if (p->EqualsNoCase(&ECBase::ECString(L"Vector4fArray")))
+    else if (p->EqualsNoCase(ECBase::ECString(L"Vector4fArray")))
     {
         if (f20 && f25)
             materialObject->SetVector4ArrayParameter(&s2c, &v0c0);
     }
-    else if (p->EqualsNoCase(&ECBase::ECString(L"Matrix4x4f")))
+    else if (p->EqualsNoCase(ECBase::ECString(L"Matrix4x4f")))
     {
         if (f20 && f26)
             materialObject->SetMatrixParameter(&s2c, matrix);
     }
-    else if (p->EqualsNoCase(&ECBase::ECString(L"Material")))
+    else if (p->EqualsNoCase(ECBase::ECString(L"Material")))
     {
         if (f20)
             materialObject->SetMaterial(s2c);
     }
-    else if (p->EqualsNoCase(&ECBase::ECString(L"DefaultSemantic")))
+    else if (p->EqualsNoCase(ECBase::ECString(L"DefaultSemantic")))
     {
         if (f20)
             s64 = s2c;
     }
-    else if (p->EqualsNoCase(&ECBase::ECString(L"SoundType")))
+    else if (p->EqualsNoCase(ECBase::ECString(L"SoundType")))
     {
         if (f20 && f23)
             materialObject->SetSoundTypeParameter(&s2c, fE4);
     }
-    else if (p->EqualsNoCase(&ECBase::ECString(L"Override")))
+    else if (p->EqualsNoCase(ECBase::ECString(L"Override")))
     {
         if (f20)
             materialObject->SetOverride(s2c);
     }
-    else if (p->EqualsNoCase(&ECBase::ECString(L"Float")))
+    else if (p->EqualsNoCase(ECBase::ECString(L"Float")))
     {
         if (f20 && f22)
             materialObject->SetFloatParameter(&s2c, value);
     }
-    else if (p->EqualsNoCase(&ECBase::ECString(L"MaterialObject")))
+    else if (p->EqualsNoCase(ECBase::ECString(L"MaterialObject")))
     {
         if (s64.length() > 0)
         {
-            materialObject->SetSemantic(
-                materialObject->GetMaterialHandle()->Get()->FindSemanticByName(&s64));
+            materialObject->SetSemantic(materialObject->GetMaterialHandle()->Get()->FindSemanticByName(&s64));
             s64.Assign(L"");
         }
     }
@@ -246,16 +245,14 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
         ECBase::ECString *p = &v08.Back();
         if (_wcsicmp(attributes[i], L"Name") == 0 || _wcsicmp(attributes[i], L"ID") == 0)
         {
-            if (p->EqualsNoCase(&ECBase::ECString(L"MaterialObject")))
+            if (p->EqualsNoCase(ECBase::ECString(L"MaterialObject")))
                 materialObject->SetName(ECBase::ECString(attributes[i + 1]));
-            else if (p->EqualsNoCase(&ECBase::ECString(L"Texture")) ||
-                     p->EqualsNoCase(&ECBase::ECString(L"Vector4f")) ||
-                     p->EqualsNoCase(&ECBase::ECString(L"Vector4fArray")) ||
-                     p->EqualsNoCase(&ECBase::ECString(L"Matrix4x4f")) ||
-                     p->EqualsNoCase(&ECBase::ECString(L"Float")) || p->EqualsNoCase(&ECBase::ECString(L"Material")) ||
-                     p->EqualsNoCase(&ECBase::ECString(L"Override")) ||
-                     p->EqualsNoCase(&ECBase::ECString(L"SoundType")) ||
-                     p->EqualsNoCase(&ECBase::ECString(L"DefaultSemantic")))
+            else if (p->EqualsNoCase(ECBase::ECString(L"Texture")) || p->EqualsNoCase(ECBase::ECString(L"Vector4f")) ||
+                     p->EqualsNoCase(ECBase::ECString(L"Vector4fArray")) ||
+                     p->EqualsNoCase(ECBase::ECString(L"Matrix4x4f")) || p->EqualsNoCase(ECBase::ECString(L"Float")) ||
+                     p->EqualsNoCase(ECBase::ECString(L"Material")) || p->EqualsNoCase(ECBase::ECString(L"Override")) ||
+                     p->EqualsNoCase(ECBase::ECString(L"SoundType")) ||
+                     p->EqualsNoCase(ECBase::ECString(L"DefaultSemantic")))
             {
                 s2c = ECBase::ECString(attributes[i + 1]);
                 f20 = 1;
@@ -263,7 +260,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
         }
         else if (_wcsicmp(attributes[i], L"ResName") == 0)
         {
-            if (p->EqualsNoCase(&ECBase::ECString(L"Texture")))
+            if (p->EqualsNoCase(ECBase::ECString(L"Texture")))
             {
                 s48 = ECBase::ECString(attributes[i + 1]);
                 f21 = 1;
@@ -271,7 +268,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
         }
         else if (_wcsicmp(attributes[i], L"RequiresID") == 0)
         {
-            if (p->EqualsNoCase(&ECBase::ECString(L"Texture")))
+            if (p->EqualsNoCase(ECBase::ECString(L"Texture")))
             {
                 if (ECBase::ECString(attributes[i + 1]).EqualsNoCase(L"true") == true)
                     f28 = 1;
@@ -279,7 +276,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
         }
         else if (_wcsicmp(attributes[i], L"Value") == 0)
         {
-            if (p->EqualsNoCase(&ECBase::ECString(L"Vector4fArray")))
+            if (p->EqualsNoCase(ECBase::ECString(L"Vector4fArray")))
             {
                 WideStringStream stream;
                 ((Core::WideIostream *)&stream)->WideIostreamClearAndWrite((wchar_t *)attributes[i + 1]);
@@ -296,7 +293,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
                 }
                 f25 = 1;
             }
-            else if (p->EqualsNoCase(&ECBase::ECString(L"Vector4f")))
+            else if (p->EqualsNoCase(ECBase::ECString(L"Vector4f")))
             {
                 WideStringStream stream;
                 ((Core::WideIostream *)&stream)->WideIostreamClearAndWrite((wchar_t *)attributes[i + 1]);
@@ -307,7 +304,7 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
                 in >> vec[3];
                 f24 = 1;
             }
-            else if (p->EqualsNoCase(&ECBase::ECString(L"Matrix4x4f")))
+            else if (p->EqualsNoCase(ECBase::ECString(L"Matrix4x4f")))
             {
                 WideStringStream stream;
                 ((Core::WideIostream *)&stream)->WideIostreamClearAndWrite((wchar_t *)attributes[i + 1]);
@@ -330,12 +327,12 @@ void Graphics::MaterialObjectBuilderXML2::ReadAttributes(const wchar_t **attribu
                 in >> matrix[15];
                 f26 = 1;
             }
-            else if (p->EqualsNoCase(&ECBase::ECString(L"SoundType")))
+            else if (p->EqualsNoCase(ECBase::ECString(L"SoundType")))
             {
                 fE4 = _wtoi(attributes[i + 1]);
                 f23 = 1;
             }
-            else if (p->EqualsNoCase(&ECBase::ECString(L"Float")))
+            else if (p->EqualsNoCase(ECBase::ECString(L"Float")))
             {
                 value = (float)_wtof(attributes[i + 1]);
                 f22 = 1;

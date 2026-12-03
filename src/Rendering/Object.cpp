@@ -276,7 +276,8 @@ template <class T> __forceinline T *RangeEnd(ECBase::ECDynArray<T> &v)
 
 namespace std
 {
-template __declspec(noinline) void list<GraphicsStructures::ObjectNode *>::push_back(GraphicsStructures::ObjectNode *const &value);
+template __declspec(noinline) void list<GraphicsStructures::ObjectNode *>::push_back(
+    GraphicsStructures::ObjectNode *const &value);
 }
 
 namespace
@@ -323,7 +324,8 @@ __forceinline Graphics::IRenderableNode *&NodeAt(ECBase::ECDynArray<Graphics::IR
     return ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
 }
 
-template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty() const; // out of line (0x00543F80)
+template __declspec(noinline) bool std::vector<GraphicsStructures::LightmapRecord>::empty()
+    const; // out of line (0x00543F80)
 
 template <> inline __declspec(noinline) void std::vector<GraphicsStructures::ObjectNode *>::_Tidy()
 {
@@ -1424,7 +1426,7 @@ Graphics::IRenderableNode *GraphicsStructures::Object::FindRenderableNodeByName(
     for (int i = 0; i < count; ++i)
     {
         if (static_cast<ECBase::ECString *>(renderableNodes[i]->GetName())
-                ->EqualsNoCase(const_cast<ECBase::ECString *>(name)) == true)
+                ->EqualsNoCase(*const_cast<ECBase::ECString *>(name)) == true)
         {
             return renderableNodes[i];
         }
@@ -3484,7 +3486,7 @@ ECBase::ECDynArray<unsigned int> GraphicsStructures::Object::FindMaterialInstanc
             Graphics::Material *material =
                 reinterpret_cast<Graphics::Material *>(static_cast<Stub *>(sp)->GetDword_0x0());
             ECBase::ECString *s = material->GetName();
-            if (s->EqualsNoCase((ECBase::ECString *)name) == true)
+            if (s->EqualsNoCase(*(ECBase::ECString *)name) == true)
             {
                 result.push_back(inst);
             }

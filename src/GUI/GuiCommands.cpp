@@ -1,4 +1,6 @@
 #include "GuiCommands.h"
+#include "GuiExternal.h"
+#include "GuiFSCommand.h"
 #include <string.h>
 
 // the CRC of the narrowed name over the wide name's length: the narrow copy is
@@ -9,334 +11,10 @@ static __forceinline unsigned int HashName(const ECBase::PoolCharString &narrow,
     return Crc32((const unsigned char *)narrow.c_str(), length);
 }
 
-namespace GuiExternal
-{
-void AbilityExists();
-}
-
-namespace GuiExternal
-{
-void AddTokenObserver();
-}
-
-namespace GuiExternal
-{
-void AddTokenObserverWithID();
-}
-
-namespace GuiExternal
-{
-void FilterKeyboardInput();
-}
-
-namespace GuiExternal
-{
-void GetCurrentModuleName();
-}
-
-namespace GuiExternal
-{
-void GetMainModuleName();
-}
-
-namespace GuiExternal
-{
-void GetNumber();
-}
-
-namespace GuiExternal
-{
-void GetString();
-}
-
-namespace GuiExternal
-{
-void GetValue();
-}
-
-namespace GuiExternal
-{
-void ReplaceDesignerTags();
-}
-
-namespace GuiExternal
-{
-void SendMessage();
-}
-
-namespace GuiExternal
-{
-void SendTelemetryInfo();
-}
-
-namespace GuiFSCommand
-{
-void ActivateContext();
-}
-
-namespace GuiFSCommand
-{
-void AddTokenObserver();
-}
-
-namespace GuiFSCommand
-{
-void AdvanceFrame();
-}
-
-namespace GuiFSCommand
-{
-void BlockGameMessage();
-}
-
-namespace GuiFSCommand
-{
-void BlockGameMessagesByDefault();
-}
-
-namespace GuiFSCommand
-{
-void BlockGameState();
-}
-
-namespace GuiFSCommand
-{
-void BlockGameStatesByDefault();
-}
-
-namespace GuiFSCommand
-{
-void CreateContext();
-}
-
-namespace GuiFSCommand
-{
-void DeactivateContext();
-}
-
-namespace GuiFSCommand
-{
-void EnableGameMessage();
-}
-
-namespace GuiFSCommand
-{
-void EnableGameState();
-}
-
-namespace GuiFSCommand
-{
-void FormatFloat();
-}
-
-namespace GuiFSCommand
-{
-void Get2DAHash();
-}
-
-namespace GuiFSCommand
-{
-void Get2DAValue();
-}
-
-namespace GuiFSCommand
-{
-void Get2DAValueByColumnName();
-}
-
-namespace GuiFSCommand
-{
-void Get2DAValueByIndex();
-}
-
-namespace GuiFSCommand
-{
-void Get2DAValueByRowIndexColumnHash();
-}
-
-namespace GuiFSCommand
-{
-void Get2DAValueByRowIndexColumnName();
-}
-
-namespace GuiFSCommand
-{
-void GetGameStateValue_Float();
-}
-
-namespace GuiFSCommand
-{
-void GetM2DAValue();
-}
-
-namespace GuiFSCommand
-{
-void GetM2DAValueByIndex();
-}
-
-namespace GuiFSCommand
-{
-void GetNum2DARows();
-}
-
-namespace GuiFSCommand
-{
-void GetNumMembers();
-}
-
-namespace GuiFSCommand
-{
-void GetTlkString();
-}
-
-namespace GuiFSCommand
-{
-void GetValue();
-}
-
-namespace GuiFSCommand
-{
-void HideGuiScene();
-}
-
-namespace GuiFSCommand
-{
-void ListMemberNames();
-}
-
-namespace GuiFSCommand
-{
-void LoadModule();
-}
-
-namespace GuiFSCommand
-{
-void LoadMovie();
-}
-
-namespace GuiFSCommand
-{
-void PlayGUISound();
-}
-
-namespace GuiFSCommand
-{
-void PlayMovie();
-}
-
-namespace GuiFSCommand
-{
-void PlaySound();
-}
-
-namespace GuiFSCommand
-{
-void PopContext();
-}
-
-namespace GuiFSCommand
-{
-void PostMessage();
-}
-
-namespace GuiFSCommand
-{
-void PushContext();
-}
-
-namespace GuiFSCommand
-{
-void QuitGame();
-}
-
-namespace GuiFSCommand
-{
-void RemoveTokenObserver();
-}
-
-namespace GuiFSCommand
-{
-void RemoveTokenObserverByID();
-}
-
-namespace GuiFSCommand
-{
-void ReplaceDesignerTags();
-}
-
-namespace GuiFSCommand
-{
-void SendMessage();
-}
-
-namespace GuiFSCommand
-{
-void SetCursor();
-}
-
-namespace GuiFSCommand
-{
-void SetTimeScale();
-}
-
-namespace GuiFSCommand
-{
-void SetValue();
-}
-
-namespace GuiFSCommand
-{
-void SetValueUnicode();
-}
-
-namespace GuiFSCommand
-{
-void StopGUISound();
-}
-
-namespace GuiFSCommand
-{
-void StopMovie();
-}
-
-namespace GuiFSCommand
-{
-void Warning();
-}
-
 namespace Stub
 {
 void NoOp();
 }
-
-namespace GuiFSCommand
-{
-void ListTacticTargets();
-void ListTacticBaseConditions();
-void ListTacticConditions();
-void ListTacticActions();
-void ListTacticAbilities();
-void ListTacticModalAbilities();
-void ListTacticItems();
-void CreatureCanUseItem();
-void GetItemStat();
-void GetItemRequirements();
-void HasAbility();
-void FirstPrereqOf();
-void GetObjectNameByID();
-void IsModalAbilityActive();
-void HasAchievement();
-void HasAbilityPreRequisites();
-} // namespace GuiFSCommand
-
-namespace GuiExternal
-{
-void IgnoreItemRequirements();
-void CanLevelUpFromCharacterSheet();
-void GetItemAttributes();
-void GetAbilityAttributes();
-void GetGender();
-} // namespace GuiExternal
 
 // From src/GUI/0x0051F5F0_GuiCommands_DispatchFSCommand.cpp
 // FUNCTION: 0x0051F5F0
@@ -437,18 +115,18 @@ GuiCommands::GuiCommands()
     RegisterFSCommand(L"GetGameStateValue_Point", (void *)Stub::NoOp);
     RegisterFSCommand(L"FormatFloat", (void *)GuiFSCommand::FormatFloat);
     RegisterFSCommand(L"SetCursor", (void *)GuiFSCommand::SetCursor);
-    RegisterExternalInterface(L"AddTokenObserver", GuiExternal::AddTokenObserver);
-    RegisterExternalInterface(L"AddTokenObserverWithID", GuiExternal::AddTokenObserverWithID);
-    RegisterExternalInterface(L"GetValue", GuiExternal::GetValue);
-    RegisterExternalInterface(L"GetNumber", GuiExternal::GetNumber);
-    RegisterExternalInterface(L"GetString", GuiExternal::GetString);
-    RegisterExternalInterface(L"ReplaceDesignerTags", GuiExternal::ReplaceDesignerTags);
-    RegisterExternalInterface(L"SendTelemetryInfo", GuiExternal::SendTelemetryInfo);
-    RegisterExternalInterface(L"SendMessage", GuiExternal::SendMessage);
-    RegisterExternalInterface(L"FilterKeyboardInput", GuiExternal::FilterKeyboardInput);
-    RegisterExternalInterface(L"GetCurrentModuleName", GuiExternal::GetCurrentModuleName);
-    RegisterExternalInterface(L"GetMainModuleName", GuiExternal::GetMainModuleName);
-    RegisterExternalInterface(L"AbilityExists", GuiExternal::AbilityExists);
+    RegisterExternalInterface(L"AddTokenObserver", (FSCommandFn)GuiExternal::AddTokenObserver);
+    RegisterExternalInterface(L"AddTokenObserverWithID", (FSCommandFn)GuiExternal::AddTokenObserverWithID);
+    RegisterExternalInterface(L"GetValue", (FSCommandFn)GuiExternal::GetValue);
+    RegisterExternalInterface(L"GetNumber", (FSCommandFn)GuiExternal::GetNumber);
+    RegisterExternalInterface(L"GetString", (FSCommandFn)GuiExternal::GetString);
+    RegisterExternalInterface(L"ReplaceDesignerTags", (FSCommandFn)GuiExternal::ReplaceDesignerTags);
+    RegisterExternalInterface(L"SendTelemetryInfo", (FSCommandFn)GuiExternal::SendTelemetryInfo);
+    RegisterExternalInterface(L"SendMessage", (FSCommandFn)GuiExternal::SendMessage);
+    RegisterExternalInterface(L"FilterKeyboardInput", (FSCommandFn)GuiExternal::FilterKeyboardInput);
+    RegisterExternalInterface(L"GetCurrentModuleName", (FSCommandFn)GuiExternal::GetCurrentModuleName);
+    RegisterExternalInterface(L"GetMainModuleName", (FSCommandFn)GuiExternal::GetMainModuleName);
+    RegisterExternalInterface(L"AbilityExists", (FSCommandFn)GuiExternal::AbilityExists);
 }
 
 // From src/GUI/0x00716540_GuiCommands_RegisterDragonAgeCommands.cpp
@@ -471,9 +149,11 @@ void GuiCommands::RegisterDragonAgeCommands(GuiCommands *commandTable)
     commandTable->RegisterFSCommand(L"IsModalAbilityActive", (void *)GuiFSCommand::IsModalAbilityActive);
     commandTable->RegisterFSCommand(L"HasAchievement", (void *)GuiFSCommand::HasAchievement);
     commandTable->RegisterFSCommand(L"HasAbilityPreRequisites", (void *)GuiFSCommand::HasAbilityPreRequisites);
-    commandTable->RegisterExternalInterface(L"IgnoreItemRequirements", GuiExternal::IgnoreItemRequirements);
-    commandTable->RegisterExternalInterface(L"CanLevelUpFromCharacterSheet", GuiExternal::CanLevelUpFromCharacterSheet);
-    commandTable->RegisterExternalInterface(L"GetItemAttributes", GuiExternal::GetItemAttributes);
-    commandTable->RegisterExternalInterface(L"GetAbilityAttributes", GuiExternal::GetAbilityAttributes);
-    commandTable->RegisterExternalInterface(L"GetGender", GuiExternal::GetGender);
+    commandTable->RegisterExternalInterface(L"IgnoreItemRequirements",
+                                            (FSCommandFn)GuiExternal::IgnoreItemRequirements);
+    commandTable->RegisterExternalInterface(L"CanLevelUpFromCharacterSheet",
+                                            (FSCommandFn)GuiExternal::CanLevelUpFromCharacterSheet);
+    commandTable->RegisterExternalInterface(L"GetItemAttributes", (FSCommandFn)GuiExternal::GetItemAttributes);
+    commandTable->RegisterExternalInterface(L"GetAbilityAttributes", (FSCommandFn)GuiExternal::GetAbilityAttributes);
+    commandTable->RegisterExternalInterface(L"GetGender", (FSCommandFn)GuiExternal::GetGender);
 }

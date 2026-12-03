@@ -229,7 +229,7 @@ void *GraphicsStructures::GraphicsStructuresManager::FindByName(void *name)
     for (unsigned int i = 0; i < count; ++i)
     {
         if (((ECBase::ECString *)reinterpret_cast<Graphics::IBaseObject *>(*objects.GetOrDefault(i))->slot02())
-                ->EqualsNoCase((ECBase::ECString *)name))
+                ->EqualsNoCase(*(ECBase::ECString *)name))
         {
             return (void *)*objects.GetOrDefault(i);
         }
@@ -539,8 +539,8 @@ void *GraphicsStructures::GraphicsStructuresManager::CreateObject(void *objectPa
         return (void *)s_task.unk18;
     }
     ObjectParams *o = static_cast<ObjectParams *>(objectParams);
-    return this->CreateObjectDirect(objectParams, &o->name2, GetMaxInt(), ECMemory::GetCurrentPoolId(),
-                                    o->unk38, o->unk3C, o->groupsMask, &o->word, &o->pool, &o->meshes);
+    return this->CreateObjectDirect(objectParams, &o->name2, GetMaxInt(), ECMemory::GetCurrentPoolId(), o->unk38,
+                                    o->unk3C, o->groupsMask, &o->word, &o->pool, &o->meshes);
 }
 
 // FUNCTION: 0x005784A0
@@ -615,7 +615,7 @@ bool GraphicsStructures::GraphicsStructuresManager::FindObjectsByModelName(void 
     for (unsigned int i = 0; i < count; ++i)
     {
         if (((ECBase::ECString *)reinterpret_cast<Graphics::IBaseObject *>(objects[i])->GetModelName())
-                ->EqualsNoCase((ECBase::ECString *)name))
+                ->EqualsNoCase(*(ECBase::ECString *)name))
         {
             out->push_back(objects[i]);
         }
@@ -784,7 +784,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::G
             {
                 if (meshes.GetOrDefault(i)->target != 0)
                 {
-                    if (meshes.GetOrDefault(i)->Get()->GetName()->EqualsNoCase(static_cast<ECBase::ECString *>(name)))
+                    if (meshes.GetOrDefault(i)->Get()->GetName()->EqualsNoCase(*static_cast<ECBase::ECString *>(name)))
                     {
                         Multithreading::SynchSafePointer<Mesh> local(*meshes.GetOrDefault(i));
                         local.MakeStrong();
@@ -878,7 +878,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
                 if (objectBlueprints.GetOrDefault(i)->target != 0)
                 {
                     ECBase::ECString *s = &objectBlueprints.GetOrDefault(i)->Get()->name;
-                    if (s->EqualsNoCase((ECBase::ECString *)name))
+                    if (s->EqualsNoCase(*(ECBase::ECString *)name))
                     {
                         Multithreading::SynchSafePointer<ObjectBlueprint> local(*objectBlueprints.GetOrDefault(i));
                         local.MakeStrong();
@@ -1072,7 +1072,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Morph> GraphicsStructures::
             if (morphs.GetOrDefault(i)->target)
             {
                 ECBase::ECString *str = &morphs.GetOrDefault(i)->Get()->name;
-                if (str->EqualsNoCase((ECBase::ECString *)name))
+                if (str->EqualsNoCase(*(ECBase::ECString *)name))
                 {
                     result = *morphs.GetOrDefault(i);
                     result.MakeStrong();

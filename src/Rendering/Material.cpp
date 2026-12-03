@@ -58,7 +58,7 @@ void *Graphics::Material::FindSemanticByName(void *name)
             {
                 --i;
                 MaterialSemantic *sem = *semantics.GetOrDefault(i);
-                if (sem->GetName()->EqualsNoCase((ECBase::ECString *)name))
+                if (sem->GetName()->EqualsNoCase(*(ECBase::ECString *)name))
                 {
                     result = sem;
                     break;

@@ -128,12 +128,12 @@ unsigned long long ECBase::ECString::ToInt64()
 
 // From src/Core/0x004C0A50_ECBase_ECString_EqualsNoCase.cpp
 // FUNCTION: 0x004C0A50
-bool ECBase::ECString::EqualsNoCase(ECString *other)
+bool ECBase::ECString::EqualsNoCase(const ECString &other)
 {
     unsigned n = size();
-    if (n != (unsigned)other->size())
+    if (n != (unsigned)other.size())
         return false;
-    const wchar_t *b = other->c_str();
+    const wchar_t *b = other.c_str();
     const wchar_t *a = c_str();
     return WideEqualNoCase(a, b, n);
 }
@@ -525,7 +525,7 @@ void ECBase::ECString::ReplaceAll(ECString *from, ECString *to)
 
 // From src/Core/0x004C3030_ECBase_ECString_Format.cpp
 // FUNCTION: 0x004C3030
-void __cdecl ECBase::ECString::Format(void *dest, unsigned short *format, ...)
+void __cdecl ECBase::ECString::Format(void *dest, const wchar_t *format, ...)
 {
     wchar_t buf[1024];
     ECString *self = (ECString *)dest;
@@ -533,13 +533,13 @@ void __cdecl ECBase::ECString::Format(void *dest, unsigned short *format, ...)
     va_start(args, format);
     unsigned count = 0x400;
     wchar_t *out = buf;
-    int n = _vscwprintf((const wchar_t *)format, args);
+    int n = _vscwprintf(format, args);
     if (n > 0x3ff)
     {
         count = n + 1;
         out = new wchar_t[count];
     }
-    int r = _vswprintf_c_l(out, count, (const wchar_t *)format, 0, args);
+    int r = _vswprintf_c_l(out, count, format, 0, args);
     if (r >= 0)
     {
         self->Assign(out);

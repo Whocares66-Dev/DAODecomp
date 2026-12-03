@@ -189,7 +189,7 @@ Handle Graphics::MaterialObjectManager::GetObject(void *name)
         if (result.target == 0)
         {
             int *other = GetDefaultMaterialName();
-            if (!((ECBase::ECString *)name)->EqualsNoCase((ECBase::ECString *)other))
+            if (!((ECBase::ECString *)name)->EqualsNoCase(*(ECBase::ECString *)other))
             {
                 result = GetObject(other);
             }

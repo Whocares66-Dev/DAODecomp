@@ -161,7 +161,7 @@ template <> void WStringMap<RIMTree *>::ClearAndDeleteValues()
 RIMTree *RIMTree::FindNode(void *key)
 {
     RIMTree *self = this;
-    if (name.EqualsNoCase(static_cast<ECBase::ECString *>(key)) == true && HasNoChildren() == true)
+    if (name.EqualsNoCase(*static_cast<ECBase::ECString *>(key)) == true && HasNoChildren() == true)
         return this;
     WStringMap<RIMTree *> &childMap = children;
     RIMTree *c = childMap.GetOrDefault(*static_cast<const ECBase::ECString *>(key));

@@ -54,9 +54,7 @@ class ECString : public PoolString
     // npos) const on non-const strings.
     unsigned rfind(wchar_t ch); // 0x004C1070
 
-    unsigned long long ToInt64();       // 0x004C0A10
-    bool EqualsNoCase(ECString *other); // 0x004C0A50
-    // Transitional: pointer form above stays until callers pass references.
+    unsigned long long ToInt64();                         // 0x004C0A10
     bool EqualsNoCase(const ECString &other);             // 0x004C0A50
     bool EqualsNoCase(const wchar_t *str);                // 0x004C0AA0
     bool PrefixEqualsNoCase(ECString *other, unsigned n); // 0x004C0B00
@@ -93,26 +91,22 @@ class ECString : public PoolString
 
     bool EndsWith(void *suffix, unsigned n); // 0x004C0EC0
     bool EndsWithNoCase(const ECString &suffix,
-                        unsigned count) const;            // 0x004C0F10
-    int Find(const wchar_t *chars, unsigned start);       // 0x004C0FB0
-    unsigned int Crc32();                                 // 0x004C1150
-    unsigned int LowerCaseCrc32();                        // 0x005CC6F0
+                        unsigned count) const;             // 0x004C0F10
+    int Find(const wchar_t *chars, unsigned start);        // 0x004C0FB0
+    unsigned int Crc32();                                  // 0x004C1150
+    unsigned int LowerCaseCrc32();                         // 0x005CC6F0
     void Insert(const ECString &value, unsigned position); // 0x004C25D0
     void Insert(const wchar_t *value, unsigned position);  // 0x004C25F0
-    ECString *Assign(const wchar_t *value);               // 0x004C2AD0
-    void AssignUtf8(const char *);                        // 0x004C2BF0
-    std::string ToUtf8();                                 // 0x004C2CC0
+    ECString *Assign(const wchar_t *value);                // 0x004C2AD0
+    void AssignUtf8(const char *);                         // 0x004C2BF0
+    std::string ToUtf8();                                  // 0x004C2CC0
     // Each wide character's low byte, no code page, into a pool char string
     // returned by value.
-    PoolCharString ToNarrow() const;                           // 0x004C3AE0
-    bool StartsWith(wchar_t *s, unsigned n);                   // 0x004C2E50
-    int ReplaceFirst(ECString *from, ECString *to, int start); // 0x004C2FC0
-    void ReplaceAll(ECString *from, ECString *to);             // 0x004C3000
-    // Transitional: unsigned short* form stays until callers drop literal casts.
-    static void __cdecl Format(void *dest, const wchar_t *format,
-                               ...); // 0x004C3030
-    static void __cdecl Format(void *dest, unsigned short *format,
-                               ...); // 0x004C3030
+    PoolCharString ToNarrow() const;                                    // 0x004C3AE0
+    bool StartsWith(wchar_t *s, unsigned n);                            // 0x004C2E50
+    int ReplaceFirst(ECString *from, ECString *to, int start);          // 0x004C2FC0
+    void ReplaceAll(ECString *from, ECString *to);                      // 0x004C3000
+    static void __cdecl Format(void *dest, const wchar_t *format, ...); // 0x004C3030
 
     // Folded with PoolString's default ctor (0x004C0D90), copy ctor (0x004C2510),
     // and dtor (0x004C0DB0).

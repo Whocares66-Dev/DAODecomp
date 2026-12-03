@@ -127,14 +127,14 @@ void CameraControllerExplore::SendCameraTelemetry()
         {
             float zoom = usageZoomSum / (float)usageCloseSeconds;
             ECBase::ECString text;
-            ECBase::ECString::Format(&text, (unsigned short *)L"%0.4f", (double)zoom);
+            ECBase::ECString::Format(&text, L"%0.4f", (double)zoom);
             EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x47434D44, &text, 0);
         }
         if (usageSeconds > 0)
         {
             float pct = ((float)usageTacticalSeconds / (float)usageSeconds) * 100.0;
             ECBase::ECString text;
-            ECBase::ECString::Format(&text, (unsigned short *)L"%1.1f", (double)pct);
+            ECBase::ECString::Format(&text, L"%1.1f", (double)pct);
             EclipseGame::Get()->GetOnlineFeatures()->SendOnlineTelemetry(0x47414D45, 0x47435450, &text, 0);
         }
     }
@@ -1331,14 +1331,12 @@ void CameraControllerExplore::BeginFocusEase(CCObject *param1, CCObject *from)
 }
 
 // Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
-void CameraControllerBase::vf28(int,int)
+void CameraControllerBase::vf28(int, int)
 {
-
 }
 
 void CameraControllerBase::vf40()
 {
-
 }
 
 float CameraControllerExplore::s_closeViewZoom = 0.5f;

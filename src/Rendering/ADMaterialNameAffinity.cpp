@@ -27,7 +27,7 @@ class ADNodeBase
 // FUNCTION: 0x0046E320
 bool Renderer::ADMaterialNameAffinity::Matches(void *node)
 {
-    char r = ((ECBase::ECString *)((ADNodeBase *)node)->GetMaterial()->GetName())->EqualsNoCase(&name);
+    char r = ((ECBase::ECString *)((ADNodeBase *)node)->GetMaterial()->GetName())->EqualsNoCase(name);
     if (r == 1)
         return true;
     return false;

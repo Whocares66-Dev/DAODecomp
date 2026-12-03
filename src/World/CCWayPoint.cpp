@@ -187,7 +187,7 @@ int CCWayPoint::Load(CResGFF *gff3, unsigned int *structId, Gff4::BlockRef *save
     UpdateMapNoteList();
     ECBase::ECString str;
     const wchar_t *p = tag->c_str();
-    ECBase::ECString::Format(&str, (unsigned short *)L"(%u)%ls", at->Get(), p);
+    ECBase::ECString::Format(&str, L"(%u)%ls", at->Get(), p);
     vf70(str.c_str());
     vf64();
     return true;

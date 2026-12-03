@@ -26,9 +26,7 @@ class MaterialSemantic : public IMemoryFootprint
     void RemoveCategories(unsigned int, unsigned int);
     bool Validate();
     void SetCategories(const ECBase::ECString &);
-    static int NameToId(const void *);
     static int NameToId(const ECBase::ECString &);
-    static int NameToId(const std::wstring &);
     void SetName(const ECBase::ECString &);
     static int s_nextInstanceId;
     static int s_nextNameId;

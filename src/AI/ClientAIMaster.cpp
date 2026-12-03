@@ -23,10 +23,10 @@ extern CVirtualMachine *g_VirtualMachine;
 extern CClientExoApp *g_clientExoApp;
 
 // The exe calls these list members out of line.
-template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();                                // 0x005389F0
-template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();                                      // 0x005389F0
-template __declspec(noinline) CAIEvent *&std::list<CAIEvent *>::front();                                                 // 0x00697BF0
-template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value);                        // 0x00698C30
+template __declspec(noinline) std::pair<std::list<unsigned int>::iterator, bool>::pair();         // 0x005389F0
+template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();               // 0x005389F0
+template __declspec(noinline) CAIEvent *&std::list<CAIEvent *>::front();                          // 0x00697BF0
+template __declspec(noinline) void std::list<unsigned int>::push_back(const unsigned int &value); // 0x00698C30
 
 // FUNCTION: 0x00649990
 void ClientAIMaster::DiscardDelayedPayload(int kind, void *payload)
@@ -436,7 +436,7 @@ void ClientAIMaster::Update()
 }
 
 // FUNCTION: 0x006D3970
-void ClientAIMaster::AppendCommaText(void *text)
+void ClientAIMaster::AppendCommaText(const ECBase::ECString &text)
 {
-    scriptNames = (scriptNames + *(ECBase::ECString *)text) + L",";
+    scriptNames = (scriptNames + text) + L",";
 }

@@ -395,7 +395,7 @@ MapObject *WorldMap::FindLoadedMapByName(ECBase::ECString *name)
     for (unsigned int i = 0; i < maps.size(); ++i)
     {
         ECBase::ECString &key = maps[i]->ownResourceName;
-        if (key.EqualsNoCase(name))
+        if (key.EqualsNoCase(*name))
         {
             result = maps[i];
             break;

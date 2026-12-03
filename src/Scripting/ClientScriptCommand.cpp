@@ -896,7 +896,7 @@ int ClientScriptCommand::SETFLOATTOKEN(int commandId, int argumentCount)
     if (token != 0)
     {
         ECBase::ECString text;
-        ECBase::ECString::Format(&text, (unsigned short *)L"%f", (double)value);
+        ECBase::ECString::Format(&text, L"%f", (double)value);
         token->SetFromText(&text);
         flag = 1;
     }
@@ -920,7 +920,7 @@ int ClientScriptCommand::SETINTTOKEN(int commandId, int argumentCount)
     if (token != 0)
     {
         ECBase::ECString text;
-        ECBase::ECString::Format(&text, (unsigned short *)L"%d", value);
+        ECBase::ECString::Format(&text, L"%d", value);
         token->SetFromText(&text);
         ok = 1;
     }
@@ -2622,7 +2622,7 @@ int ClientScriptCommand::FLOATTOSTRING(int commandId, int argumentCount)
     else
         ECBase::ECString::Format(&fmt, L"%%%1d.%02df", width, precision);
     const wchar_t *format = fmt.c_str();
-    ECBase::ECString::Format(&out, (unsigned short *)format, value);
+    ECBase::ECString::Format(&out, format, value);
     if (g_VirtualMachine->StackPushString(&out) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -2951,6 +2951,19 @@ int ClientScriptCommand::GETITEMVALUE(int commandId, int argumentCount)
 
 // FUNCTION: 0x006D99F0
 int ClientScriptCommand::PRINTTOLOG(int commandId, int argumentCount)
+{
+    ECBase::ECString s;
+    int n = 0;
+    if (g_VirtualMachine->StackPopString(&s) == 0)
+        return VMError::StackUnderflow;
+    if (g_VirtualMachine->StackPopInteger(&n) == 0)
+        return VMError::StackUnderflow;
+    ((CClientVirtualMachineCommands *)this)->LogScriptOutput(&s, n);
+    return 0;
+}
+
+// The linker folded it into PRINTTOLOG (the same code).
+int ClientScriptCommand::PRINTTOLOGANDFLUSH(int commandId, int argumentCount)
 {
     ECBase::ECString s;
     int n = 0;

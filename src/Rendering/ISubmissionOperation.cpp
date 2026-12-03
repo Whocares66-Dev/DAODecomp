@@ -19,6 +19,7 @@
 #include "MaterialObjectRef.h"
 #include "SpeedTree/DrawFadedInstances.h"
 #include "Stub.h"
+#include "Renderer/ShadowMaps.h"
 
 class EffectName : public ECBase::ECString
 {
@@ -113,14 +114,6 @@ struct SOMaterialSortNodes
     SQObject **first;
     SQObject **last;
 };
-
-namespace ShadowMaps
-{
-void StartPartition(void *partition);
-void StopPartition();
-void BlurPartition(void *partition);
-void BindBackbuffer();
-} // namespace ShadowMaps
 
 void *GetViewState();
 } // namespace Renderer
@@ -290,7 +283,7 @@ Renderer::SOSMStartPartition::SOSMStartPartition(int partition) : ISubmissionOpe
 // FUNCTION: 0x0046F530
 void Renderer::SOSMStartPartition::Execute(void *objects)
 {
-    ::Renderer::ShadowMaps::StartPartition(this->unk0C);
+    ::Renderer::ShadowMaps::StartPartition(this->partition);
 }
 
 // From
@@ -324,7 +317,7 @@ void Renderer::SOSMRenderFadedSpeedTrees::Execute(void *objects)
 // From
 // src/Rendering/0x0046F5A0_Renderer_SOSMBlurPartition_SOSMBlurPartition.cpp
 // FUNCTION: 0x0046F5A0
-Renderer::SOSMBlurPartition::SOSMBlurPartition(void *partition) : ISubmissionOperation((void *)0)
+Renderer::SOSMBlurPartition::SOSMBlurPartition(int partition) : ISubmissionOperation((void *)0)
 {
     this->partition = partition;
 }
@@ -517,7 +510,7 @@ Renderer::ISubmissionOperation *Renderer::ISubmissionOperation::Create(int type,
         result = new SOSMStopPartition();
         break;
     case 9:
-        result = new SOSMBlurPartition(a);
+        result = new SOSMBlurPartition((int)a);
         break;
     case 0xa:
         result = new SOSMBindBackbuffer();
@@ -605,10 +598,8 @@ void Renderer::SOMaterialSort::Execute(void *nodes)
     {
         _invalid_parameter_noinfo();
     }
-    std::_Sort(first, last, ((int)last - (int)first) >> 2,
-               reinterpret_cast< ::Renderer::SOMaterialSort::Less &>(flag));
+    std::_Sort(first, last, ((int)last - (int)first) >> 2, reinterpret_cast< ::Renderer::SOMaterialSort::Less &>(flag));
 }
-
 
 // FUNCTION: 0x0046E640
 int Renderer::SOFBEffectEventTrigger::Get()

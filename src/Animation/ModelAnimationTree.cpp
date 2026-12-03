@@ -660,7 +660,7 @@ head:
                 hasNodes = true;
                 const wchar_t *name = (const wchar_t *)treeDefinition.Get()->GetNodeName(i);
                 nodes.append(name);
-                ECBase::ECString::Format(&fmt, (unsigned short *)L" %.4f | ", (double)state.w);
+                ECBase::ECString::Format(&fmt, L" %.4f | ", (double)state.w);
                 nodes.append(fmt);
                 i++;
                 state.off += 0x34;
@@ -683,8 +683,7 @@ head:
                     line.append(L"");
                     unsigned short ph = e->GetPlayhead();
                     float pos = (float)ph / 65535.0;
-                    ECBase::ECString::Format(&fmt, (unsigned short *)L"   \tPos: %.2f   \tWt: %.4f", (double)pos,
-                                             (double)state.w);
+                    ECBase::ECString::Format(&fmt, L"   \tPos: %.2f   \tWt: %.4f", (double)pos, (double)state.w);
                     line.append(fmt);
                 }
                 ((ECBase::ECDynArray<ECBase::ECString> *)dc)->push_back(line);
