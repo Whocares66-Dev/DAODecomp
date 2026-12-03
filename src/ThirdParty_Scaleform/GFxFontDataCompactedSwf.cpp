@@ -1,111 +1,116 @@
-#include "GFxFontData.h"
-#include "GFxFontDataCompactedSwf.h"
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
+#include "gfx/GFxFontCompactor.h"
+#include "gfx/GFxFontResource.h"
 
-extern double DAT_00AEBBF8;
-
-extern float DAT_00AE095C;
-
-extern float DAT_00B4CC84;
-
-extern float DAT_00B4CC88;
-
-// FUNCTION: 0x0042F950
-int GFxFontDataCompactedSwf::GetColumnCount()
-{
-    return unk38.flag7C;
-}
-
-// From src/ThirdParty_Scaleform/0x0095DD90_FUN_0095DD90.cpp
-// FUNCTION: 0x0095DD90
-bool GFxFontDataCompactedSwf::vf3C()
-{
-    return unk7C != 0;
-}
-
-// From src/ThirdParty_Scaleform/0x00960060_FUN_00960060.cpp
 // FUNCTION: 0x00960060
-GFxFontDataCompactedSwf::~GFxFontDataCompactedSwf() throw()
+GFxFontDataCompactedSwf::~GFxFontDataCompactedSwf()
 {
 }
 
-// From src/ThirdParty_Scaleform/0x009600C0_FUN_009600C0.cpp
-#define count unk38.glyphCount
-#define denominator unk38.field_0x6c
-// FUNCTION: 0x009600C0
-float GFxFontDataCompactedSwf::vfunction9(unsigned int index)
+// FUNCTION: 0x009600B0
+int GFxFontDataCompactedSwf::GetGlyphIndex(UInt16 code)
 {
-    if (index != 0xffffffff && index < count)
-        return (float)(decoder.FUN_0095ECE0(index) * 1024.0 / (float)denominator);
+    return CompactedFont.GetGlyphIndex(code);
+}
+
+// FUNCTION: 0x009600C0
+Float GFxFontDataCompactedSwf::GetAdvance(UInt glyphIndex) const
+{
+    if (glyphIndex != (UInt)-1 && glyphIndex < CompactedFont.NumGlyphs)
+        return (Float)(CompactedFont.GetAdvance(glyphIndex) * 1024.0 / (Float)CompactedFont.NominalSize);
     return 512.0f;
 }
 
-#undef count
-#undef denominator
-// From src/ThirdParty_Scaleform/0x00960110_FUN_00960110.cpp
 // FUNCTION: 0x00960110
-float GFxFontDataCompactedSwf::vfunction10(unsigned a, unsigned b)
+Float GFxFontDataCompactedSwf::GetKerningAdjustment(UInt lastCode, UInt thisCode) const
 {
-    double f = GFxFont_data.FUN_0095ED40(a, b) * 1024.0;
-    float n = (float)(unsigned)GFxFont_data.field_0x6c;
-    return (float)(f / n);
+    double adjustment = CompactedFont.GetKerningAdjustment(lastCode, thisCode) * 1024.0;
+    Float nominal = (Float)(UInt)CompactedFont.NominalSize;
+    return (Float)(adjustment / nominal);
 }
 
-// From src/ThirdParty_Scaleform/0x00960F70_FUN_00960F70.cpp
 // FUNCTION: 0x00960F70
-float GFxFontDataCompactedSwf::vfunction11(unsigned index)
+Float GFxFontDataCompactedSwf::GetGlyphWidth(UInt glyphIndex) const
 {
-    if (index != 0xffffffff && index < (unsigned)unk4C)
+    if (glyphIndex != (UInt)-1 && glyphIndex < CompactedFont.NumGlyphs)
     {
-        unsigned count = unk6C;
-        long double value = ((GFxFontDataCompactedSwf *)((char *)this + 0x38))->FUN_009606C0(index);
-        value *= DAT_00AEBBF8;
-        float denominator = (float)count;
-        return (float)(value / denominator);
+        UInt nominal = CompactedFont.NominalSize;
+        long double width = CompactedFont.GetGlyphWidth(glyphIndex);
+        width *= 1024.0;
+        Float denominator = (Float)nominal;
+        return (Float)(width / denominator);
     }
-    return DAT_00B4CC84;
+    return 512.0f;
 }
 
-// From src/ThirdParty_Scaleform/0x00960FC0_FUN_00960FC0.cpp
 // FUNCTION: 0x00960FC0
-float GFxFontDataCompactedSwf::vfunction12(unsigned index)
+Float GFxFontDataCompactedSwf::GetGlyphHeight(UInt glyphIndex) const
 {
-    if (index != 0xffffffff && index < (unsigned)unk4C)
+    if (glyphIndex != (UInt)-1 && glyphIndex < CompactedFont.NumGlyphs)
     {
-        unsigned count = unk6C;
-        long double value = ((GFxFontDataCompactedSwf *)((char *)this + 0x38))->FUN_00960770(index);
-        value *= DAT_00AEBBF8;
-        float denominator = (float)count;
-        return (float)(value / denominator);
+        UInt nominal = CompactedFont.NominalSize;
+        long double height = CompactedFont.GetGlyphHeight(glyphIndex);
+        height *= 1024.0;
+        Float denominator = (Float)nominal;
+        return (Float)(height / denominator);
     }
-    return DAT_00B4CC88;
+    return 1024.0f;
 }
 
 // FUNCTION: 0x00961570
-static Rect *FUN_00961570(GFxFontDataCompactedSwf *self, unsigned glyphIndex, Rect *prect)
+static GRectF *ScaleGlyphBounds(const GFxFontDataCompactedSwf *font, UInt glyphIndex, GRectF *prect)
 {
-    if (glyphIndex != (unsigned)-1 && glyphIndex < self->unk38.glyphCount)
+    if (glyphIndex != (UInt)-1 && glyphIndex < font->CompactedFont.NumGlyphs)
     {
-        self->unk38.FUN_00960960(glyphIndex, prect);
+        font->CompactedFont.GetGlyphBounds(glyphIndex, prect);
     }
     else
     {
-        prect->x1 = 0.0f;
-        prect->y1 = 0.0f;
-        prect->x2 = DAT_00B4CC84;
-        prect->y2 = DAT_00B4CC88;
+        prect->Left = 0.0f;
+        prect->Top = 0.0f;
+        prect->Right = 512.0f;
+        prect->Bottom = 1024.0f;
     }
-    float denom = (float)self->unk38.field_0x6c;
-    prect->x1 = (float)(prect->x1 * 1024.0 / denom);
-    prect->y1 = (float)(prect->y1 * 1024.0 / denom);
-    prect->x2 = (float)(prect->x2 * 1024.0 / denom);
-    prect->y2 = (float)(prect->y2 * 1024.0 / denom);
+    Float nominal = (Float)font->CompactedFont.NominalSize;
+    prect->Left = (Float)(prect->Left * 1024.0 / nominal);
+    prect->Top = (Float)(prect->Top * 1024.0 / nominal);
+    prect->Right = (Float)(prect->Right * 1024.0 / nominal);
+    prect->Bottom = (Float)(prect->Bottom * 1024.0 / nominal);
     return prect;
 }
 
 // FUNCTION: 0x009619F0
-Rect *GFxFontDataCompactedSwf::vf30(unsigned glyphIndex, Rect *prect)
+GRectF &GFxFontDataCompactedSwf::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const
 {
-    return FUN_00961570(this, glyphIndex, prect);
+    return *ScaleGlyphBounds(this, glyphIndex, prect);
 }
 
-double DAT_00AEBBF8 = 1024.0;
+// FUNCTION: 0x0042F950
+UInt GFxFontDataCompactedSwf::GetGlyphShapeCount() const
+{
+    return GlyphCount;
+}
+
+// FUNCTION: 0x0095DD90
+bool GFxFontDataCompactedSwf::HasVectorOrRasterGlyphs() const
+{
+    return GlyphCount != 0;
+}
+
+// FUNCTION: 0x009601A0
+GFxTextureGlyphData *GFxFontDataCompactedSwf::GetTextureGlyphData() const
+{
+    return pTGData;
+}
+
+// FUNCTION: 0x00985E50
+void GFxFontDataCompactedSwf::SetTextureGlyphData(GFxTextureGlyphData *ptextureGlyphData)
+{
+    pTGData = ptextureGlyphData;
+}
+
+// FUNCTION: 0x0090AA60
+const char *GFxFontDataCompactedSwf::GetName() const
+{
+    return CompactedFont.GetName();
+}

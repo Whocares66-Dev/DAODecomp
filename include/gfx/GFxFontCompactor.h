@@ -246,6 +246,34 @@ template <class ContainerType> class GFxCompactedFont : public GRefCountBase<GFx
 
     void AcquirePath(UInt glyphIndex, GlyphReader *reader) const;
     void GetGlyphBounds(UInt glyphIndex, GRectF *prect) const; // 0x00960960 (paged)
+    Float GetGlyphWidth(UInt glyphIndex) const;                 // 0x009606C0 (paged), 0x009607E0 (contiguous)
+    Float GetGlyphHeight(UInt glyphIndex) const;                // 0x00960770 (paged), 0x00960880 (contiguous)
+
+    // The horizontal extent of a glyph: its bounds, or [0, advance] for an empty glyph.
+    struct WidthBounds
+    {
+        SInt16 left, right;
+    };
+    __forceinline WidthBounds ReadWidthBounds(UInt glyphIndex) const
+    {
+        WidthBounds bounds;
+        GlyphReader reader(Decoder.Data);
+        UInt pos = GlyphTableOffset + glyphIndex * 8;
+        UInt start = Decoder.ReadUInt32fixlen(pos + 4);
+        reader.ReadBounds(start);
+        bounds.left = reader.x1;
+        bounds.right = reader.x2;
+        if (bounds.left >= bounds.right || reader.y1 >= reader.y2)
+        {
+            UInt low = pos + 2;
+            UInt high = low + 1;
+            bounds.left = 0;
+            UInt16 width = UInt16((*Decoder.Data)[high] << 8);
+            width |= (*Decoder.Data)[low];
+            bounds.right = SInt16(width);
+        }
+        return bounds;
+    }
 
     GFxPathDataDecoder<ContainerType> Decoder; // +0x10: the font's byte container
     UInt NumGlyphs;                            // +0x14 (at +0x4C / +0x44 of the Swf / Gfx font)

@@ -316,6 +316,108 @@ template <> void GFxCompactedFont<GPodVector<UByte> >::GlyphReader::ReadEdge(SIn
         pos = edgePos;
 }
 
+// FUNCTION: 0x009606C0
+template <> Float GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphWidth(UInt glyphIndex) const
+{
+    WidthBounds bounds = ReadWidthBounds(glyphIndex);
+    return Float(bounds.right - bounds.left);
+}
+
+// FUNCTION: 0x00960770
+template <> Float GFxCompactedFont<GPodBVector<UByte, 12> >::GetGlyphHeight(UInt glyphIndex) const
+{
+    GlyphReader reader(Decoder.Data);
+    reader.ReadBounds(Decoder.ReadUInt32fixlen(GlyphTableOffset + glyphIndex * 8 + 4));
+    if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
+        reader.y1 = reader.y2 = 0;
+    return Float(SInt(reader.y2) - SInt(reader.y1));
+}
+
+// NONMATCHING: 4 bytes differ; the width is subtracted in eax where the original uses edx (register choice only)
+// FUNCTION: 0x009607E0
+template <> Float GFxCompactedFont<GPodVector<UByte> >::GetGlyphWidth(UInt glyphIndex) const
+{
+    GlyphReader reader(Decoder.Data);
+    UInt pos = GlyphTableOffset + glyphIndex * 8;
+    reader.ReadBounds(Decoder.ReadUInt32fixlen(pos + 4));
+    if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
+    {
+        reader.x1 = 0;
+        const UByte *advance = Decoder.Data->data() + pos + 2;
+        reader.x2 = SInt16((advance[1] << 8) | advance[0]);
+    }
+    return Float(SInt(reader.x2) - SInt(reader.x1));
+}
+
+// FUNCTION: 0x00960880
+template <> Float GFxCompactedFont<GPodVector<UByte> >::GetGlyphHeight(UInt glyphIndex) const
+{
+    GlyphReader reader(Decoder.Data);
+    reader.ReadBounds(Decoder.ReadUInt32fixlen(GlyphTableOffset + glyphIndex * 8 + 4));
+    if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
+        reader.y1 = reader.y2 = 0;
+    return Float(SInt(reader.y2) - SInt(reader.y1));
+}
+
+// FUNCTION: 0x00960B20
+template <> void GFxCompactedFont<GPodVector<UByte> >::GetGlyphBounds(UInt glyphIndex, GRectF *prect) const
+{
+    GlyphReader reader(Decoder.Data);
+    UInt pos = GlyphTableOffset + glyphIndex * 8;
+    UInt start = Decoder.ReadUInt32fixlen(pos + 4);
+    reader.ReadBounds(start);
+    if (reader.x1 >= reader.x2 || reader.y1 >= reader.y2)
+    {
+        UInt low = pos + 2;
+        UInt high = low + 1;
+        reader.x1 = reader.y1 = reader.y2 = 0;
+        reader.x2 = ((*Decoder.Data)[high] << 8) | (*Decoder.Data)[low];
+    }
+    reader.GetBounds(prect);
+}
+
+// The paged container's edge decoder: the same accumulation as the contiguous one's.
+// FUNCTION: 0x00960A50
+template <> void GFxCompactedFont<GPodBVector<UByte, 12> >::GlyphReader::ReadEdge(SInt *edge)
+{
+    edgePos += PathDecoder.ReadEdge(edgePos, edge);
+    switch (edge[0])
+    {
+    case 0:
+        x += edge[1];
+        edge[0] = 2;
+        edge[1] = x;
+        edge[2] = y;
+        break;
+    case 1:
+        y += edge[1];
+        edge[0] = 2;
+        edge[1] = x;
+        edge[2] = y;
+        break;
+    case 2:
+        x += edge[1];
+        y += edge[2];
+        edge[1] = x;
+        edge[2] = y;
+        break;
+    case 3:
+        x += edge[1];
+        y += edge[2];
+        edge[1] = x;
+        edge[2] = y;
+        x += edge[3];
+        y += edge[4];
+        edge[3] = x;
+        edge[4] = y;
+        break;
+    }
+    if (edges)
+        --edges;
+    if (!edges && inlineEdges)
+        pos = edgePos;
+}
+
 // FUNCTION: 0x00960ED0
 GFxFontDataCompactedSwf::GFxFontDataCompactedSwf() : Container(256), CompactedFont(Container), GlyphCount(0)
 {
