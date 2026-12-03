@@ -48,3 +48,13 @@ void *GUIPRCDialogResultMessage::GetName()
     static ECBase::ECString s_name(L"GUIPRCDialogResultMessage");
     return &s_name;
 }
+
+#include "Messages/DataStream.h"
+
+// the exe folds this body with 0x00609010
+void GUIPRCDialogResultMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadInt32(&dialogChoice);
+    input->ReadInt32(&contentIndex);
+}

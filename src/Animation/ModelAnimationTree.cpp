@@ -12,7 +12,6 @@
 #include "GraphicsStructures/Object.h"
 #include "Math/Vector4f.h"
 #include "Multithreading/SynchSafePointer.h"
-#include "Stub.h"
 #include "VC8VectorAccess.h"
 #include <new>
 #include <string.h>
@@ -363,7 +362,7 @@ void ModelAnimationTree::GetNodeNames(void *outVector)
 // FUNCTION: 0x00813D50
 bool ModelAnimationTree::BindClip(void *clipHandle, void *nodes, void *out)
 {
-    reinterpret_cast<ModelAnimation *>(reinterpret_cast<Stub *>(clipHandle)->GetDword_0x0())
+    reinterpret_cast<ModelAnimation *>(static_cast<Entry *>(clipHandle)->Get())
         ->BindTracks(*static_cast<const ECBase::ECDynArray<GraphicsStructures::ExportValue> *>(nodes),
                      static_cast<TrackCursor *>(out));
     return true;
@@ -435,7 +434,7 @@ static __forceinline unsigned char ReadClipAdditive(ModelAnimationTree::Entry *e
 {
     if (entry->target)
     {
-        ModelAnimation *animation = static_cast<ModelAnimation *>(reinterpret_cast<Stub *>(entry)->GetDword_0x0());
+        ModelAnimation *animation = reinterpret_cast<ModelAnimation *>(entry->Get());
         animation->Load();
         return animation->isAdditive;
     }
@@ -462,7 +461,7 @@ static __forceinline unsigned char ReadClipOverride(ModelAnimationTree::Entry *e
 {
     if (entry->target)
     {
-        ModelAnimation *animation = static_cast<ModelAnimation *>(reinterpret_cast<Stub *>(entry)->GetDword_0x0());
+        ModelAnimation *animation = reinterpret_cast<ModelAnimation *>(entry->Get());
         animation->Load();
         return animation->isOverride;
     }

@@ -29,7 +29,7 @@ extern CRules *g_rules;
 
 namespace Math
 {
-bool IsWithinTolerance(float a, float b, float tolerance);
+int IsWithinTolerance(float a, float b, float tolerance);
 }
 
 // the node lists' resize(n) is out of line
@@ -265,7 +265,7 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                             translation.y = 0.0f;
                             translation.z = 0.0f;
                             translation.w = 1.0f;
-                            if (!Math::IsWithinTolerance(offset, 0.0f, 1e-06f))
+                            if (!(unsigned char)Math::IsWithinTolerance(offset, 0.0f, 1e-06f))
                             {
                                 struct
                                 {
@@ -281,14 +281,17 @@ bool AnimBaseWield::AttachWeaponToNode(unsigned int slot, unsigned int attachmen
                                 vectors.rotation.z = 0.0f;
                                 vectors.rotation.w = 1.0f;
                                 target->UpdateAndGetWorldRotation(&vectors.rotation.x);
-                                Vector3 *displacement = static_cast<Vector3 *>(
-                                    Vector3::Scale3(&vectors.scaled,
-                                                    &Quaternion::RotateVector(
-                                                         &vectors.rotated, vectors.rotation.Conjugate(&vectors.inverse),
-                                                         static_cast<Quaternion *>(GetOrientation(&vectors.orientation))
-                                                             ->GetYAxis(&vectors.axis))
-                                                         ->x,
-                                                    offset));
+                                typedef Vector3 *(Quaternion::*GetYAxisRetFn)(Vector3 *);
+                                Vector3 *displacement = static_cast<Vector3 *>(Vector3::Scale3(
+                                    &vectors.scaled,
+                                    &Quaternion::RotateVector(
+                                         &vectors.rotated, vectors.rotation.Conjugate(&vectors.inverse),
+                                         (static_cast<Quaternion *>(GetOrientation(&vectors.orientation))
+                                              ->*reinterpret_cast<GetYAxisRetFn>(
+                                                     static_cast<void (Quaternion::*)(float *)>(
+                                                         &Quaternion::GetYAxis)))(&vectors.axis))
+                                         ->x,
+                                    offset));
                                 memcpy(&translation.x, displacement, sizeof(Vector3));
                                 translation.w = 1.0f;
                             }

@@ -19,6 +19,11 @@ Animation::WeightTween::WeightTween()
     interpolationMode = 0;
 }
 
+// the exe folds this empty body with Stub::NoOp (0x005BDCF0)
+Animation::WeightTween::~WeightTween()
+{
+}
+
 // From src/Animation/0x00815100_Animation_WeightTween_SetImmediate.cpp
 // FUNCTION: 0x00815100
 void Animation::WeightTween::SetImmediate(float value)

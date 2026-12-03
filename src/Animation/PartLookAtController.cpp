@@ -110,10 +110,15 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
         __declspec(align(16)) Vector3 stepCross;
     } work;
     {
+        typedef Vector3 *(Quaternion::*GetYAxisRetFn)(Vector3 *);
         Vector3 &axis = work.axis;
-        Vector3 *inputDirection = Vector3::Normalized(&work.inputNormal, q.GetYAxis(&work.inputYAxis));
+        Vector3 *inputDirection = Vector3::Normalized(
+            &work.inputNormal, (q.*reinterpret_cast<GetYAxisRetFn>(static_cast<void (Quaternion::*)(float *)>(
+                                       &Quaternion::GetYAxis)))(&work.inputYAxis));
         Vector3 *identityDirection = Vector3::Normalized(
-            &work.identityNormal, ((Quaternion *)Math::VectorUA4f::UnitW())->GetYAxis(&work.identityYAxis));
+            &work.identityNormal, (((Quaternion *)Math::VectorUA4f::UnitW())
+                                       ->*reinterpret_cast<GetYAxisRetFn>(static_cast<void (Quaternion::*)(float *)>(
+                                              &Quaternion::GetYAxis)))(&work.identityYAxis));
         Vector3 &cross = work.cross;
         cross.x = identityDirection->y * inputDirection->z - identityDirection->z * inputDirection->y;
         cross.y = identityDirection->z * inputDirection->x - identityDirection->x * inputDirection->z;
@@ -159,13 +164,20 @@ void PartLookAtController::Update(float dt, Quaternion q, bool forceApply)
     }
     else
     {
+        typedef Vector3 *(Quaternion::*GetYAxisRetFn)(Vector3 *);
         Quaternion &tmp = *(Quaternion *)&work.cross;
         tmp.FromAxisAngle(
             &Vector3::Normalized(
                  &work.stepAxis,
-                 Vector3::Cross(&work.stepCross,
-                                Vector3::Normalized(&work.inputYAxis, rotation.GetYAxis(&work.inputNormal)),
-                                Vector3::Normalized(&work.identityYAxis, q.GetYAxis(&work.identityNormal))))
+                 Vector3::Cross(
+                     &work.stepCross,
+                     Vector3::Normalized(
+                         &work.inputYAxis,
+                         (rotation.*reinterpret_cast<GetYAxisRetFn>(static_cast<void (Quaternion::*)(float *)>(
+                                        &Quaternion::GetYAxis)))(&work.inputNormal)),
+                     Vector3::Normalized(&work.identityYAxis,
+                                         (q.*reinterpret_cast<GetYAxisRetFn>(static_cast<void (Quaternion::*)(float *)>(
+                                                 &Quaternion::GetYAxis)))(&work.identityNormal))))
                  ->x,
             angle);
         rotation = *Quaternion::Multiply((Quaternion *)&work.stepAxis, tmp, rotation);

@@ -66,16 +66,32 @@ void *CharGenSelectClassMessage::Create()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenSelectClassMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CharGenSelectClassMessage::vf1C(int,int)
-{}
+void CharGenSelectClassMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CharGenSelectClassMessage::vf24(int,int)
-{}
+void CharGenSelectClassMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void CharGenSelectClassMessage::vf20(int,int,int,int)
-{}
+void CharGenSelectClassMessage::vf20(int, int, int, int)
+{
+}
+
+#include "Messages/DataStream.h"
+
+// the exe folds this body with 0x00734D50
+void CharGenSelectClassMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&unk8);
+    input->ReadUInt32(&classId);
+    input->ReadUInt32(&rebuildPaperdoll);
+}

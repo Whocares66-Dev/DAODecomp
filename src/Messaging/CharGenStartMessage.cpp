@@ -77,16 +77,30 @@ void *AutoLevelUpMessage::Create()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenStartMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CharGenStartMessage::vf1C(int,int)
-{}
+void CharGenStartMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CharGenStartMessage::vf24(int,int)
-{}
+void CharGenStartMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void CharGenStartMessage::vf20(int,int,int,int)
-{}
+void CharGenStartMessage::vf20(int, int, int, int)
+{
+}
+
+#include "Messages/DataStream.h"
+
+// the exe folds this body with 0x007738C0
+void CharGenStartMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&field4);
+    input->ReadUInt32(&field8);
+}

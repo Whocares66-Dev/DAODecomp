@@ -245,16 +245,30 @@ void *CharGenSelectLevelupClassMessage::Clone()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenSelectLevelupClassMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CharGenSelectLevelupClassMessage::vf1C(int,int)
-{}
+void CharGenSelectLevelupClassMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CharGenSelectLevelupClassMessage::vf24(int,int)
-{}
+void CharGenSelectLevelupClassMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void CharGenSelectLevelupClassMessage::vf20(int,int,int,int)
-{}
+void CharGenSelectLevelupClassMessage::vf20(int, int, int, int)
+{
+}
+
+#include "Messages/DataStream.h"
+
+// the exe folds this body with 0x007738C0
+void CharGenSelectLevelupClassMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&classId);
+}

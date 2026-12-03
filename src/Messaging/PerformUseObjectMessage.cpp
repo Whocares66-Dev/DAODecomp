@@ -84,3 +84,14 @@ void PerformUseObjectMessage::vf24(int, int)
 void PerformUseObjectMessage::vf20(int, int, int, int)
 {
 }
+
+#include "Messages/DataStream.h"
+
+// the exe folds this body with 0x00773BD0
+void PerformUseObjectMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&actorId);
+    input->ReadUInt32(&targetId);
+    input->ReadInt32(&actionType);
+}

@@ -264,8 +264,10 @@ bool RootMotion::Update(Math::Vector4f *outPos, Math::Vector4f *outOrient, int d
             }
             if (hasTargetYaw)
             {
-
-                Vector3 *r = ((Quaternion *)&baseOrientation)->GetYAxis((Vector3 *)&extra);
+                typedef Vector3 *(Quaternion::*GetYAxisRetFn)(Vector3 *);
+                const GetYAxisRetFn getYAxis =
+                    reinterpret_cast<GetYAxisRetFn>(static_cast<void (Quaternion::*)(float *)>(&Quaternion::GetYAxis));
+                Vector3 *r = (((Quaternion *)&baseOrientation)->*getYAxis)((Vector3 *)&extra);
                 *(__m128 *)oriOut = *(__m128 *)r;
                 result = true;
             }
@@ -296,4 +298,9 @@ void RootMotion::Rebase(Math::Vector4f *a, Math::Vector4f *b)
         d.z = r->z * s;
         *(__m128 *)&position = _mm_sub_ps(*(__m128 *)a, *(__m128 *)&d);
     }
+}
+
+// the exe folds this empty body with Stub::NoOp (0x005BDCF0)
+RootMotion::~RootMotion()
+{
 }

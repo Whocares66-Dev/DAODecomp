@@ -41,3 +41,11 @@ void *InstallContentMessage::GetName()
     static ECBase::ECString s_name(L"InstallContentMessage");
     return (void *)&s_name;
 }
+
+#include "Messages/DataStream.h"
+
+// the exe folds this body with 0x00774030
+void InstallContentMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadBool(&flag4);
+}

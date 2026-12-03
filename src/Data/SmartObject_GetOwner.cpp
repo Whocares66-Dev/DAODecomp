@@ -43,7 +43,6 @@ template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get()
 #include "SmartData/NullAttribute.h"
 #include "SmartData/ObjectIDArrayMemberLookup.h"
 #include "SmartData/PointerArrayMemberIteratorImpl.h"
-#include "Stub.h"
 #include "TlkString.h"
 #include <intrin.h>
 #include <new>

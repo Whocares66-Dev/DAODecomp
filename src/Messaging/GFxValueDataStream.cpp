@@ -146,6 +146,17 @@ void Messages::GFxValueDataStream::ReadInt2(void *)
 {
 }
 
+// the exe folds this body with ReadString (0x005270A0)
+void Messages::GFxValueDataStream::ReadLine(void *out)
+{
+    unsigned int i = this->index;
+    if (i < this->count)
+    {
+        reinterpret_cast<ECBase::ECString *>(out)->Assign(this->entries[i].str);
+        this->index = this->index + 1;
+    }
+}
+
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void Messages::GFxValueDataStream::ReadInt4(void *)
 {

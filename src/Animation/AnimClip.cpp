@@ -271,7 +271,7 @@ bool AnimClip::GetRootTranslation(int timeMs, const Math::Vector4f *base, const 
 // FUNCTION: 0x00A39300
 bool AnimClip::GetRootRotation(int timeMs, const Math::Vector4f *base, float scale, Math::Vector4f *out)
 {
-    typedef Vector3 *(Quaternion::*AxisWriter)(Vector3 *);
+    typedef void (Quaternion::*AxisWriter)(float *);
     typedef AxisVector3 (Quaternion::*AxisGetter)();
     const AxisGetter getYAxis = reinterpret_cast<AxisGetter>(static_cast<AxisWriter>(&Quaternion::GetYAxis));
     bool result = false;

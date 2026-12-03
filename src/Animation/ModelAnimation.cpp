@@ -10,7 +10,7 @@
 #include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
 #include "GraphicsStructures/ExportValue.h"
-#include "MovementAnimController.h"
+#include "AnimEvent.h"
 #include <wchar.h>
 
 namespace Animation
@@ -81,7 +81,7 @@ Animation::ModelAnimation::ModelAnimation(Resources *res1, Resources *res2)
     : Multithreading::SynchSafePointerList<ModelAnimation>(), name(), animationResource(*res1), eventResource(*res2),
       eventList(0, 0, 0, 0)
 {
-    unk28 = 1;
+    overridePriority = 1;
     isOverride = 0;
     isAdditive = 0;
     tracks.data = 0;
@@ -406,7 +406,7 @@ void Animation::ModelAnimation::Load()
         isAdditive = ReadByteField(reader, Gff4::FieldId::AnimationIsAdditive, 0) != 0;
         isOverride = ReadByteField(reader, Gff4::FieldId::AnimationIsOverride, 0) != 0;
         unitScale = ReadByteField(reader, Gff4::FieldId::AnimationIgnoreScale, 0) != 0;
-        unk28 = ReadDwordField(reader, Gff4::FieldId::AnimationOverridePriority, 0);
+        overridePriority = ReadDwordField(reader, Gff4::FieldId::AnimationOverridePriority, 0);
         name.Assign(ReadStringField(reader, Gff4::FieldId::AnimationName, 0));
         Gff4::ListReader list;
         ResolveList(list, reader, reader.GetTemplateView().FindFieldById(Gff4::FieldId::AnimationNodeList));

@@ -40,7 +40,6 @@ namespace SmartData
 #include "SmartData/NullAttribute.h"
 #include "SmartData/ObjectIDArrayMemberLookup.h"
 #include "SmartData/PointerArrayMemberIteratorImpl.h"
-#include "Stub.h"
 #include "TlkString.h"
 #include "Convert.h"
 #include <intrin.h>
@@ -533,8 +532,8 @@ template <> double SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>
 // FUNCTION: 0x004A98A0
 bool SmartData::operator==(const ECStringAttribute &a, const ECStringAttribute &b)
 {
-    return ((ECBase::ECString *)((Stub *)&a)->GetAddress_0xC())
-        ->operator==(*(const ECBase::ECString *)((Stub *)&b)->GetAddress_0xC());
+    return const_cast<ECStringAttribute &>(a).GetValueAddress()->operator==(
+        *const_cast<ECStringAttribute &>(b).GetValueAddress());
 }
 
 // FUNCTION: 0x004AB810
@@ -762,7 +761,7 @@ template <>
 void *SmartData::Attribute<ECBase::ECDynArray<void *>, SmartData::IndexedPointerMemberLookup>::FindMember(
     unsigned int index)
 {
-    ECBase::ECDynArray<void *> *arr = (ECBase::ECDynArray<void *> *)((Stub *)this)->GetAddress_0xC();
+    ECBase::ECDynArray<void *> *arr = GetValueAddress();
     if (index < arr->size())
     {
         void *&element = (*arr)[index];
@@ -1073,7 +1072,7 @@ template <> void SmartData::Attribute<float, SmartData::NoMemberLookup>::SetFrom
 // FUNCTION: 0x005E60E0
 template <> void *SmartData::Attribute<float, SmartData::NoMemberLookup>::GetTextInto(void *out)
 {
-    float f = ((Stub *)this)->GetFloat_0xC();
+    float f = Get();
     String::FromFloat(&f, static_cast<ECBase::ECString *>(out));
     return out;
 }
@@ -1664,7 +1663,7 @@ template <> void *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLoo
 // FUNCTION: 0x0062F740
 template <> void *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::FindMember(unsigned int token)
 {
-    int *p = (int *)((Stub *)this)->GetAddress_0xC();
+    int *p = reinterpret_cast<int *>(GetValueAddress());
     if (*p != 0)
     {
         return reinterpret_cast<SmartData::IAttribute *>(*p + 0x34)->CallVirtualSlot0(token);
@@ -1761,7 +1760,7 @@ template <>
 void *SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup>::FindMember(
     unsigned int token)
 {
-    ECBase::ECDynArray<CCCreature *> *arr = (ECBase::ECDynArray<CCCreature *> *)((Stub *)this)->GetAddress_0xC();
+    ECBase::ECDynArray<CCCreature *> *arr = GetValueAddress();
     if (token < arr->size())
     {
         CCCreature *&element = (*arr)[token];
@@ -2082,7 +2081,7 @@ template <> int SmartData::Attribute<Equipment *, SmartData::IndexedPointerMembe
     ItemLocation *location = value;
     if (location != 0)
     {
-        return location->ItemLocation::GetItemCount();
+        return location->CountItems();
     }
     return 0;
 }
@@ -2110,7 +2109,7 @@ template <> SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberL
 template <>
 void *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::FindMember(unsigned int token)
 {
-    int *p = (int *)((Stub *)this)->GetAddress_0xC();
+    int *p = reinterpret_cast<int *>(GetValueAddress());
     if (*p != 0)
     {
         return reinterpret_cast<SmartData::IAttribute *>(*p + 0x1c)->CallVirtualSlot0(token);
@@ -2868,8 +2867,12 @@ SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartDat
 {
 }
 
-// FUNCTION: 0x006F0C40 SmartData::operator==<TlkString>
-template bool SmartData::operator==(const SmartData::Attribute<TlkString> &, const SmartData::Attribute<TlkString> &);
+// FUNCTION: 0x006F0C40
+template <>
+bool SmartData::operator==(const SmartData::Attribute<TlkString> &a, const SmartData::Attribute<TlkString> &b)
+{
+    return const_cast<TlkString &>(a.Get()) == const_cast<TlkString &>(b.Get());
+}
 
 // FUNCTION: 0x006F0D30
 template <>
@@ -3805,8 +3808,7 @@ template <> void SmartData::Attribute<AbilityInstance *, SmartData::PointerMembe
 template <> bool SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::HasMember(unsigned int index)
 {
     ItemLocation *location = Get();
-    const int found =
-        location != 0 ? static_cast<int>(index < static_cast<unsigned int>(location->ItemLocation::GetItemCount())) : 0;
+    const int found = location != 0 ? static_cast<int>(index < static_cast<unsigned int>(location->CountItems())) : 0;
     bool result;
     memcpy(&result, &found, sizeof(result));
     return result;
@@ -3833,7 +3835,7 @@ void *SmartData::Attribute<Equipment *, SmartData::IndexedPointerMemberLookup>::
     ItemLocation *loc = *GetValueAddress();
     if (loc != 0)
     {
-        unsigned int count = (unsigned int)loc->ItemLocation::GetItemCount();
+        unsigned int count = (unsigned int)loc->CountItems();
         if (index < count)
         {
             return loc->GetItemAttributeByIndex(index);

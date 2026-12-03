@@ -23,8 +23,6 @@ class Animation
         {
             return (unsigned short *)(data + i * stride);
         }
-        void FindKeyPair(unsigned int *timePtr, float *keyOut, float *blendOut, unsigned int timeValue,
-                         unsigned short *cacheValue);
         void FindKeyPair(void *key0, void *key1, float *blend, unsigned short time, unsigned short *cache);
     };
     // The controller routines use the neutral value at +0 and the output pointer

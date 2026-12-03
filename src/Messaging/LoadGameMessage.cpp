@@ -76,3 +76,13 @@ void LoadGameMessage::vf24(int, int)
 void LoadGameMessage::vf20(int, int, int, int)
 {
 }
+
+#include "Messages/DataStream.h"
+
+// the exe folds this body with 0x00609010
+void LoadGameMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadInt32(&slot);
+    input->ReadInt32(&saveKind);
+}

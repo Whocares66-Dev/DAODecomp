@@ -46,10 +46,10 @@ class CNetLayerWindow
     int connectionId;                                   // +0xC
     int endpointId;                                     // +0x10
     int endpointAddress;                                // +0x14
-    int unk18;                                          // +0x18
+    int averagePingMs;                                  // +0x18
     unsigned int unk1C;                                 // +0x1C
     unsigned int unk20;                                 // +0x20
-    int unk24;                                          // +0x24
+    int expectedRecvSeq;                                // +0x24
     int unk28;                                          // +0x28
     unsigned int unk2C;                                 // +0x2C
     int unk30;                                          // +0x30
@@ -79,12 +79,12 @@ class CNetLayerWindow
     unsigned int frame0Length;                          // +0x924
     unsigned int frame1Length;                          // +0x928
     unsigned int windowSize;                            // +0x92C
-    unsigned int unk930;                                // +0x930
+    unsigned int recvWindowSize;                        // +0x930
     unsigned int unk934;                                // +0x934
     unsigned int resendCount;                           // +0x938
     unsigned int shrinkPending;                         // +0x93C
-    unsigned int unk940;                                // +0x940
-    unsigned int unk944;                                // +0x944
+    unsigned int hasIncomingFrames;                     // +0x940
+    unsigned int ackPending;                            // +0x944
     ZStream *deflStream;                                // +0x948
     ZStream *inflStream;                                // +0x94C
 

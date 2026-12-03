@@ -1,16 +1,8 @@
 #include "Multithreading/ThreadManager.h"
+#include "Core/Vector.h"
 #define DAO_ANIM_SCENE_BASE_DTOR_NOTHROW
 #include "Animation/AnimSceneManagerDefault.h"
 #undef DAO_ANIM_SCENE_BASE_DTOR_NOTHROW
-
-namespace Core
-{
-class VectorU32
-{
-  public:
-    void VectorRemoveValueUnordered(const unsigned int &value);
-};
-} // namespace Core
 
 class SceneObjectStub
 {
@@ -112,7 +104,21 @@ void Animation::AnimSceneManagerDefault::RemoveObject(void *object)
     if (id != 0)
     {
         unsigned int value = id->vf08();
-        Core::VectorU32 *vec = (Core::VectorU32 *)&taskGroup.tasks;
+        Core::Vector *vec = reinterpret_cast<Core::Vector *>(&taskGroup.tasks);
         vec->VectorRemoveValueUnordered(value);
+    }
+}
+
+// the exe folds this body with Graphics::ISceneSubManager::OnObjectEvent (0x00810D30)
+void Animation::AnimSceneManagerDefault::OnObjectEvent(void *object, int kind)
+{
+    switch (kind)
+    {
+    case 1:
+        RemoveObject(object);
+        break;
+    case 2:
+        AddObject(object);
+        break;
     }
 }

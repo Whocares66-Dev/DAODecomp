@@ -72,8 +72,7 @@ template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString
 
 template __declspec(noinline) std::vector<TintBlock>::size_type std::vector<TintBlock>::size() const;
 
-static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name,
-                                          ECBase::ECDynArray<Math::Float4> *values)
+static __forceinline void SetVector4Array(Graphics::IRenderableNode *node, const ECBase::ECString &name, void *values)
 {
     static_cast<Graphics::MaterialObjectInstance *>(node->GetMaterialInstance())
         ->SetVector4ArrayParameter((ECBase::ECString *)&name, values, false);
@@ -2061,18 +2060,18 @@ bool AnimBase::SetTintMaskColors(void *node, void *tintBlock)
     TintBlock *block = static_cast<TintBlock *>(tintBlock);
     if (node != 0)
     {
-        ECBase::ECDynArray<Math::Float4> values(0);
-        values.Reserve(10);
-        values.push_back(reinterpret_cast<const Math::Float4 &>(block->Colour(0)));
-        values.push_back(reinterpret_cast<const Math::Float4 &>(block->Colour(1)));
-        values.push_back(reinterpret_cast<const Math::Float4 &>(block->Colour(3)));
-        values.push_back(reinterpret_cast<const Math::Float4 &>(block->Colour(7)));
-        values.push_back(reinterpret_cast<const Math::Float4 &>(block->Colour(4)));
-        values.push_back(reinterpret_cast<const Math::Float4 &>(block->Colour(8)));
-        values.push_back(reinterpret_cast<const Math::Float4 &>(block->Colour(5)));
-        values.push_back(reinterpret_cast<const Math::Float4 &>(block->Colour(9)));
-        values.push_back(reinterpret_cast<const Math::Float4 &>(block->Colour(2)));
-        values.push_back(reinterpret_cast<const Math::Float4 &>(block->Colour(6)));
+        ECBase::ECDynArray<Math::VectorUA4f> values(0);
+        reinterpret_cast<Vec4Vector *>(&values)->Reserve(10);
+        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(0)));
+        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(1)));
+        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(3)));
+        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(7)));
+        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(4)));
+        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(8)));
+        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(5)));
+        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(9)));
+        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(2)));
+        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(6)));
         SetVector4Array((Graphics::IRenderableNode *)node, L"mml_vTintMaskColours", &values);
     }
     return true;

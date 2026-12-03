@@ -43,3 +43,11 @@ void *GUICanDeleteSSMessage::GetName()
     static ECBase::ECString s_name(L"GUICanDeleteSSMessage");
     return &s_name;
 }
+
+#include "Messages/DataStream.h"
+
+// the exe folds this body with 0x00774030
+void GUICanDeleteSSMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadBool(&flag4);
+}

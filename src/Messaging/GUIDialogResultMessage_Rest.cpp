@@ -57,3 +57,13 @@ void *GUIDialogResultMessage::GetName()
     static ECBase::ECString s_name(L"GUIDialogResultMessage");
     return &s_name;
 }
+
+#include "Messages/DataStream.h"
+
+// the exe folds this body with 0x0061A920
+void GUIDialogResultMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadInt32(&unk4);
+    input->ReadString(&text);
+}

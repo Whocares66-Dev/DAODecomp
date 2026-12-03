@@ -17,12 +17,6 @@
 #include "Graphics/GraphicsDriver.h"
 #include <windows.h>
 
-namespace BinkVideo
-{
-void ReleaseDrawResources(Graphics::GraphicsDriver *driver);
-
-}
-
 extern "C" __declspec(dllimport) BINK *__stdcall BinkOpen(const char *name, unsigned flags);
 
 extern "C" __declspec(dllimport) void __stdcall BinkClose(BINK *bink);

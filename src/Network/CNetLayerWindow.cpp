@@ -255,7 +255,7 @@ void CNetLayerWindow::Reset(void *netLayer)
 {
     layer = (CNetLayer *)netLayer;
     inUse = 0;
-    unk18 = 100;
+    averagePingMs = 100;
     connectionId = DAT_00B588B4;
     endpointId = DAT_00B58DF4;
     endpointAddress = DAT_00B58DF4;
@@ -263,14 +263,14 @@ void CNetLayerWindow::Reset(void *netLayer)
     unk28 = 0x10;
     unk1C = 0;
     unk2C = 0;
-    unk24 = 0;
+    expectedRecvSeq = 0;
     unk30 = 1;
     resendTimeout = 0xdac;
     ackInterval = 0x7d0;
     sendInterval = 0x1f4;
     idleTimeout = 0xea60;
-    unk940 = 0;
-    unk944 = 0;
+    hasIncomingFrames = 0;
+    ackPending = 0;
     for (int i = 0; i < 16; ++i)
     {
         slotFrameIds[i] = 0;
@@ -289,7 +289,7 @@ void CNetLayerWindow::Reset(void *netLayer)
     resendCount = 0;
     shrinkPending = 0;
     windowSize = 0x10;
-    unk930 = 0x10;
+    recvWindowSize = 0x10;
     unk0 = 1;
 }
 
@@ -340,7 +340,7 @@ void CNetLayerWindow::SendFrame(unsigned char type, unsigned short sequence, uns
         unsigned char *bytes = (unsigned char *)payload;
         bytes[3] = (unsigned char)(sequence >> 8);
         bytes[4] = (unsigned char)sequence;
-        unsigned short dec = (unsigned short)(unk24 - 1);
+        unsigned short dec = (unsigned short)(expectedRecvSeq - 1);
         bytes = (unsigned char *)payload;
         bytes[5] = (unsigned char)(dec >> 8);
         bytes[6] = (unsigned char)dec;
@@ -708,7 +708,7 @@ static __forceinline CNetLayerBufferPool *GetBufferPool(CNetLayer *layer)
 
 static __forceinline bool IsNextFrameReady(const CNetLayerWindow &window)
 {
-    return window.e124[window.unk24 % window.unk930] == 1;
+    return window.e124[window.expectedRecvSeq % window.recvWindowSize] == 1;
 }
 
 static __forceinline unsigned short ReadSequence(const unsigned char (&bytes)[2])
@@ -729,14 +729,14 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
     unsigned int dataType = DAT_00B58E18;
     if (frameType == dataType)
     {
-        unsigned int expected = unk24;
+        unsigned int expected = expectedRecvSeq;
         if (IsInWrappedRange(expected, sequence, unk28) == 1 && sequence != expected && unk30 == 1)
         {
             SendFrame(static_cast<unsigned char>(DAT_00B58E20), 0, 0);
         }
-        if (IsInWrappedRange(unk24, sequence, unk28) == 1)
+        if (IsInWrappedRange(expectedRecvSeq, sequence, unk28) == 1)
         {
-            unsigned int *received = &e124[sequence % unk930];
+            unsigned int *received = &e124[sequence % recvWindowSize];
             if (*received == 0)
             {
                 *received = 1;
@@ -749,14 +749,14 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
                 {
                     GetBufferPool(layer)->ChangeRefCount(id, 1, 1);
                 }
-                d104[sequence % unk930] = id;
-                if (moreQueued != 1 || e124[unk24 % unk930] != 0)
+                d104[sequence % recvWindowSize] = id;
+                if (moreQueued != 1 || e124[expectedRecvSeq % recvWindowSize] != 0)
                 {
-                    unk944 = 1;
+                    ackPending = 1;
                 }
                 while (IsNextFrameReady(*this))
                 {
-                    unsigned short queued = d104[unk24 % unk930];
+                    unsigned short queued = d104[expectedRecvSeq % recvWindowSize];
                     CNetLayerBufferPool *pool = GetBufferPool(layer);
                     const FrameHeader *ready = static_cast<const FrameHeader *>(pool->GetBuffer(queued, 1));
                     if (ready != 0 && (ready->messageFlags & 8) != 0)
@@ -767,14 +767,14 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
                     {
                         unk194.ids.push_back(queued);
                     }
-                    unk940 = 1;
+                    hasIncomingFrames = 1;
                     unk30 = 1;
-                    e124[unk24 % unk930] = 0;
-                    d104[unk24 % unk930] = 0;
-                    ++unk24;
-                    if (static_cast<unsigned int>(unk24) > 0xffffU)
+                    e124[expectedRecvSeq % recvWindowSize] = 0;
+                    d104[expectedRecvSeq % recvWindowSize] = 0;
+                    ++expectedRecvSeq;
+                    if (static_cast<unsigned int>(expectedRecvSeq) > 0xffffU)
                     {
-                        unk24 = 0;
+                        expectedRecvSeq = 0;
                     }
                     ++unk28;
                     if (static_cast<unsigned int>(unk28) > 0xffffU)
@@ -827,7 +827,7 @@ int CNetLayerWindow::ReceiveFrame(void *frame, unsigned int size)
     }
     if (totalElapsed > 0)
     {
-        unk18 = (totalElapsed / count + unk18 * 9) / 10;
+        averagePingMs = (totalElapsed / count + averagePingMs * 9) / 10;
     }
     return 1;
 }

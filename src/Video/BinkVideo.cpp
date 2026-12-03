@@ -14,7 +14,6 @@
 #include "Graphics/Texture2D.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
 #include "Multithreading/SynchSafePointer.h"
-#include "Stub.h"
 
 #include <windows.h>
 #include <string.h>
@@ -223,13 +222,13 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, void *frame, int b, int
     if (hasAlpha)
     {
         ((VFn1)shaderCalls[0x94 / 4])(
-            dev, reinterpret_cast<Stub *>(reinterpret_cast<Stub *>(&g_binkAlphaPixelShader)->GetDword_0x0())
-                     ->GetDword_0x34());
+            dev, reinterpret_cast<int>(
+                     static_cast<Graphics::MaterialPixelShader *>(g_binkAlphaPixelShader.Get())->GetDeviceShader()));
         shaderCalls = *reinterpret_cast<void ***>(dev);
         ((VFn3)shaderCalls[0x138 / 4])(
             dev,
-            reinterpret_cast<Stub *>(reinterpret_cast<Stub *>(&g_binkAlphaPixelShader)->GetDword_0x0())
-                ->GetDword_0x34(),
+            reinterpret_cast<int>(
+                static_cast<Graphics::MaterialPixelShader *>(g_binkAlphaPixelShader.Get())->GetDeviceShader()),
             BinkVideo::s_alphaPsAlpha, (int)&f5);
         dev->vfunction72(planes[0], BinkVideo::s_alphaPsYplane);
         dev->vfunction72(planes[1], BinkVideo::s_alphaPsCrplane);
@@ -262,13 +261,13 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, void *frame, int b, int
     else
     {
         ((VFn1)shaderCalls[0x94 / 4])(
-            dev, reinterpret_cast<Stub *>(reinterpret_cast<Stub *>(&g_binkNoAlphaPixelShader)->GetDword_0x0())
-                     ->GetDword_0x34());
+            dev, reinterpret_cast<int>(
+                     static_cast<Graphics::MaterialPixelShader *>(g_binkNoAlphaPixelShader.Get())->GetDeviceShader()));
         shaderCalls = *reinterpret_cast<void ***>(dev);
         ((VFn3)shaderCalls[0x138 / 4])(
             dev,
-            reinterpret_cast<Stub *>(reinterpret_cast<Stub *>(&g_binkNoAlphaPixelShader)->GetDword_0x0())
-                ->GetDword_0x34(),
+            reinterpret_cast<int>(
+                static_cast<Graphics::MaterialPixelShader *>(g_binkNoAlphaPixelShader.Get())->GetDeviceShader()),
             BinkVideo::s_noAlphaPsAlpha, (int)&f5);
         dev->vfunction72(planes[0], BinkVideo::s_noAlphaPsYplane);
         dev->vfunction72(planes[1], BinkVideo::s_noAlphaPsCrplane);
@@ -324,7 +323,7 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, void *frame, int b, int
 }
 
 // FUNCTION: 0x004D74F0
-void BinkVideo::ReleaseDrawResources()
+void BinkVideo::ReleaseDrawResources(Graphics::GraphicsDriver *driver)
 {
     g_binkNoAlphaPixelShader = static_cast<Graphics::MaterialShader *>(0);
     g_binkAlphaPixelShader = static_cast<Graphics::MaterialShader *>(0);

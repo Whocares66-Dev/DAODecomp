@@ -53,6 +53,16 @@ static __forceinline float InputFloat(int key)
     return Input::Get()->FloatValue(&key);
 }
 
+static __forceinline bool InputIsDown(int key)
+{
+    return Input::Get()->IsDown(&key);
+}
+
+static __forceinline int *InputAxisPair(int *out, int key)
+{
+    return Input::Get()->AxisPair(out, &key);
+}
+
 static __forceinline void HoldCursor(EclipseGame *game)
 {
     game->platform->HoldCursor();
@@ -132,10 +142,10 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
 
     if (horizontal && vertical)
     {
-        bool up = Input::Get()->IsDown(0x13);
-        bool down = Input::Get()->IsDown(0x14);
-        bool left = Input::Get()->IsDown(0x15);
-        bool right = Input::Get()->IsDown(0x16);
+        bool up = InputIsDown(0x13);
+        bool down = InputIsDown(0x14);
+        bool left = InputIsDown(0x15);
+        bool right = InputIsDown(0x16);
         if (directional)
             *directional = (up || down || left || right) ? 1 : 0;
         *horizontal = left ? -1 : right ? 1 : 0;
@@ -151,8 +161,8 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
         lastInputAnalog = 1;
 
     int dx = 0, dy = 0;
-    bool look = Input::Get()->IsDown(14);
-    bool pan = Input::Get()->IsDown(16);
+    bool look = InputIsDown(14);
+    bool pan = InputIsDown(16);
     if ((look || pan) && !lookLatched)
     {
         bool activate = true;
@@ -160,7 +170,7 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
         int useTime = threshold > 0.0f;
         int distance = (int)g_ClientOptions->debugOptions.delayCameraLookOffset.Get();
         int useDistance = distance > 0;
-        bool instant = pan || Input::Get()->IsDown(6);
+        bool instant = pan || InputIsDown(6);
         if ((useTime || useDistance) && !instant)
         {
             lookLatchTime += dt;
@@ -169,7 +179,7 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
                 lookLatchSum += InputInt(11);
                 if (!IsTacticalView())
                     lookLatchSum += InputInt(12);
-                if (!Input::Get()->IsDown(15))
+                if (!InputIsDown(15))
                     lookLatchSum += InputInt(13);
             }
             activate = (useTime && lookLatchTime > threshold) || (useDistance && lookLatchSum > distance) ||
@@ -200,7 +210,7 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
             dx = InputInt(11);
             if (!IsTacticalView())
                 dy = InputInt(12);
-            if (!Input::Get()->IsDown(15))
+            if (!InputIsDown(15))
                 dy = InputInt(13);
             HoldCursor(EclipseGame::Get());
         }
@@ -240,9 +250,9 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
         }
         else
         {
-            if (Input::Get()->IsDown(23))
+            if (InputIsDown(23))
                 *zoom = (float)(g_ClientOptions->mouseZoomSensitivity.Get() * dt * 5.0);
-            else if (Input::Get()->IsDown(24))
+            else if (InputIsDown(24))
                 *zoom = (float)(-dt * g_ClientOptions->mouseZoomSensitivity.Get() * 5.0);
             else
                 *zoom = (float)wheelNotches;
@@ -251,12 +261,12 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
             lastInputAnalog = 0;
         if (*yaw == 0.0f)
         {
-            if (lookLatched != 1 && Input::Get()->IsDown(26))
+            if (lookLatched != 1 && InputIsDown(26))
             {
                 keyTurnRate = (float)(keyTurnRate - dt * 3.0);
                 *yaw = keyTurnRate = (float)CLAMP(keyTurnRate, -1.0f, -0.1f);
             }
-            else if (lookLatched != 1 && Input::Get()->IsDown(27))
+            else if (lookLatched != 1 && InputIsDown(27))
             {
                 keyTurnRate = (float)(dt * 3.0 + keyTurnRate);
                 *yaw = keyTurnRate = (float)CLAMP(keyTurnRate, 0.1f, 1.0f);
@@ -276,12 +286,12 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
         *yaw = (float)(*yaw * -1.0);
     if (g_ClientOptions->invertYAxis.Get())
         *pitch = (float)(*pitch * -1.0);
-    if (Input::Get()->IsDown(9))
+    if (InputIsDown(9))
     {
         *pitch = (float)(*pitch + 0.4000000059604645);
         lastInputAnalog = 0;
     }
-    else if (Input::Get()->IsDown(10))
+    else if (InputIsDown(10))
     {
         *pitch = (float)(*pitch - 0.4000000059604645);
         lastInputAnalog = 0;
@@ -294,7 +304,7 @@ void CameraControllerBase::ReadInput(float *yaw, float *pitch, float *zoom, floa
         {
             __declspec(align(16)) Rect rect;
             int cursor[2];
-            Input::Get()->AxisPair(cursor, 43);
+            InputAxisPair(cursor, 43);
             ReadClientRect(EclipseGame::Get(), rect);
             if (cursor[0] != -1 && cursor[1] != -1)
             {

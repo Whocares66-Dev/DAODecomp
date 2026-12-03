@@ -59,16 +59,30 @@ void *AttachRuneToItemMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void AttachRuneToItemMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void AttachRuneToItemMessage::vf1C(int,int)
-{}
+void AttachRuneToItemMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void AttachRuneToItemMessage::vf24(int,int)
-{}
+void AttachRuneToItemMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void AttachRuneToItemMessage::vf20(int,int,int,int)
-{}
+void AttachRuneToItemMessage::vf20(int, int, int, int)
+{
+}
+
+#include "Messages/DataStream.h"
+
+// the exe folds this body with 0x007738C0
+void AttachRuneToItemMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&runeItemId);
+    input->ReadUInt32(&slotIndex);
+}

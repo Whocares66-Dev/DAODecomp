@@ -547,7 +547,7 @@ int CNetLayer::vfunction35(unsigned int index)
 {
     if (index < 4)
     {
-        return windows[index].unk18;
+        return windows[index].averagePingMs;
     }
     return 0;
 }
@@ -1235,7 +1235,7 @@ void CNetLayer::ProcessDatagrams(unsigned int flush)
         {
             if (windows[i].inUse == 1)
             {
-                if (flush == 1 && windows[i].unk940 == 1)
+                if (flush == 1 && windows[i].hasIncomingFrames == 1)
                 {
                     while (windows[i].DeliverNextMessage(1) == 1)
                     {
@@ -1243,12 +1243,12 @@ void CNetLayer::ProcessDatagrams(unsigned int flush)
                     while (windows[i].DeliverNextMessage(0) == 1)
                     {
                     }
-                    windows[i].unk940 = 0;
+                    windows[i].hasIncomingFrames = 0;
                 }
-                if (windows[i].unk944 == 1)
+                if (windows[i].ackPending == 1)
                 {
                     windows[i].SendFrame(DAT_00B58E1C, 0, 0);
-                    windows[i].unk944 = 0;
+                    windows[i].ackPending = 0;
                 }
             }
             ++i;

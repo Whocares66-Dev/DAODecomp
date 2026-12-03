@@ -70,16 +70,32 @@ void *CharGenSelectGenderMessage::Create()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenSelectGenderMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CharGenSelectGenderMessage::vf1C(int,int)
-{}
+void CharGenSelectGenderMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CharGenSelectGenderMessage::vf24(int,int)
-{}
+void CharGenSelectGenderMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void CharGenSelectGenderMessage::vf20(int,int,int,int)
-{}
+void CharGenSelectGenderMessage::vf20(int, int, int, int)
+{
+}
+
+#include "Messages/DataStream.h"
+
+// the exe folds this body with 0x00734D50
+void CharGenSelectGenderMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&unk8);
+    input->ReadUInt32(&genderId);
+    input->ReadUInt32(&rebuildPaperdoll);
+}

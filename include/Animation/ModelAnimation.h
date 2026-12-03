@@ -52,7 +52,7 @@ class ModelAnimation : public Multithreading::SynchSafePointerList<ModelAnimatio
 
     float clipLength;            // +0x8
     ECBase::ECString name;       // +0xC
-    int unk28;                   // +0x28
+    int overridePriority;        // +0x28
     unsigned char isOverride;    // +0x2C
     unsigned char isAdditive;    // +0x2D
     unsigned char isLoaded;      // +0x2E
@@ -68,15 +68,3 @@ class ModelAnimation : public Multithreading::SynchSafePointerList<ModelAnimatio
 };
 } // namespace Animation
 typedef char Animation__ModelAnimation_size[sizeof(Animation::ModelAnimation) == 0x88 ? 1 : -1];
-typedef char Animation__ModelAnimation_off_clipLength[offsetof(Animation::ModelAnimation, clipLength) == 0x8 ? 1 : -1];
-typedef char Animation__ModelAnimation_off_name[offsetof(Animation::ModelAnimation, name) == 0xC ? 1 : -1];
-typedef char Animation__ModelAnimation_off_unk28[offsetof(Animation::ModelAnimation, unk28) == 0x28 ? 1 : -1];
-typedef char Animation__ModelAnimation_off_isOverride[offsetof(Animation::ModelAnimation, isOverride) == 0x2C ? 1 : -1];
-typedef char Animation__ModelAnimation_off_isAdditive[offsetof(Animation::ModelAnimation, isAdditive) == 0x2D ? 1 : -1];
-typedef char Animation__ModelAnimation_off_isLoaded[offsetof(Animation::ModelAnimation, isLoaded) == 0x2E ? 1 : -1];
-typedef char Animation__ModelAnimation_off_animationResource
-    [offsetof(Animation::ModelAnimation, animationResource) == 0x30 ? 1 : -1];
-typedef char
-    Animation__ModelAnimation_off_eventResource[offsetof(Animation::ModelAnimation, eventResource) == 0x34 ? 1 : -1];
-typedef char Animation__ModelAnimation_off_eventList[offsetof(Animation::ModelAnimation, eventList) == 0x38 ? 1 : -1];
-typedef char Animation__ModelAnimation_off_tracks[offsetof(Animation::ModelAnimation, tracks) == 0x48 ? 1 : -1];

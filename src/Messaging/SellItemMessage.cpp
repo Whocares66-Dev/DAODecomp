@@ -41,3 +41,14 @@ void *SellItemMessage::GetName()
     static ECBase::ECString s_name(L"SellItemMessage");
     return &s_name;
 }
+
+#include "Messages/DataStream.h"
+
+// the exe folds this body with 0x00773BD0
+void SellItemMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&itemId);
+    input->ReadInt32(&count);
+}

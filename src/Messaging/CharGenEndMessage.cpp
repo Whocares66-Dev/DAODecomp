@@ -64,20 +64,34 @@ void *CharGenEndMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void CharGenEndMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CharGenEndMessage::vf0C()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CharGenEndMessage::vf1C(int,int)
-{}
+void CharGenEndMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void CharGenEndMessage::vf24(int,int)
-{}
+void CharGenEndMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void CharGenEndMessage::vf20(int,int,int,int)
-{}
+void CharGenEndMessage::vf20(int, int, int, int)
+{
+}
+
+// the exe folds this body with 0x007FC120
+void CharGenEndMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&creatureId);
+    input->ReadUInt32(&isLevelUp);
+    input->ReadUInt32(&unkC);
+}

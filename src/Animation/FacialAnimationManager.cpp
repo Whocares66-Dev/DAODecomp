@@ -550,6 +550,11 @@ bool FacialAnimation::FacialAnimationManager::UnloadAnimSet(void *name)
     return UnloadAnimSetInternal(static_cast<ECBase::ECString *>(name));
 }
 
+// the exe folds this empty body with Stub::NoOp (0x005BDCF0)
+void FacialAnimation::FacialAnimationManager::vf38()
+{
+}
+
 // FUNCTION: 0x00AD8BE0 `FacialAnimation::FacialAnimationManager::Get'::`2'::`dynamic atexit destructor for 's_instance''
 
 ECBase::ECString FacialAnimation::FacialAnimationManager::s_fxaExtension(L".fxa");

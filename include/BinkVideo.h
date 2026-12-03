@@ -31,8 +31,8 @@ int CreatePlaneTextures(Graphics::GraphicsDriver *device,
 void LockPlaneTextures(void *bink);                       // 0x004D6A50
 void UnlockPlaneTextures(void *frameBuffers, void *bink); // 0x004D6BD0
 void DrawFrame(Graphics::GraphicsDriver *dev, void *frame, int b, int c, float f1, float f2, float f3, float f4,
-               float f5);    // 0x004D6C50
-void ReleaseDrawResources(); // 0x004D74F0
+               float f5);                                    // 0x004D6C50
+void ReleaseDrawResources(Graphics::GraphicsDriver *driver); // 0x004D74F0
 void CreateDrawResources(Graphics::GraphicsDriver *device, unsigned int width,
                          unsigned int height); // 0x004D7540
 } // namespace BinkVideo

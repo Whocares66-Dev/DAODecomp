@@ -164,6 +164,16 @@ bool CameraControllerExplore::IsTacticalCamera()
     return tacticalViewFlag == 1;
 }
 
+bool CameraControllerExplore::vf3C()
+{
+    return tacticalViewFlag == 1;
+}
+
+bool CameraControllerExplore::vf44()
+{
+    return tacticalViewFlag == 1;
+}
+
 // FUNCTION: 0x0076EF60
 bool CameraControllerExplore::IsPanDragging()
 {
@@ -715,17 +725,14 @@ void CameraControllerExplore::EaseTacticalHeight(float dt, PartyMembers *party)
     }
 }
 
-static __forceinline int *InputAxisPair(int *out, const int &key)
+static __forceinline int *InputAxisPair(int *out, int key)
 {
-    typedef int *(Input::*AxisPairConstFn)(int *, const int &);
-    return (Input::Get()->*reinterpret_cast<AxisPairConstFn>(
-                               static_cast<int *(Input::*)(int *, int *)>(&Input::AxisPair)))(out, key);
+    return Input::Get()->AxisPair(out, &key);
 }
 
-static __forceinline bool InputIsDown(const int &key)
+static __forceinline bool InputIsDown(int key)
 {
-    typedef bool (Input::*IsDownConstFn)(const int &);
-    return (Input::Get()->*reinterpret_cast<IsDownConstFn>(static_cast<bool (Input::*)(int *)>(&Input::IsDown)))(key);
+    return Input::Get()->IsDown(&key);
 }
 
 // The visible x87 body lets VC8 preserve the original XMM load scheduling in

@@ -602,7 +602,7 @@ void CNetLayerInternal::StartWinSock()
 // FUNCTION: 0x00A43900
 int CNetLayerInternal::ReceiveDatagram(int kind, int socket, int unused, int consume)
 {
-    unsigned short port;
+    unsigned int port;
     int size;
     unsigned int endpointId;
     int local_3d8;
@@ -619,10 +619,7 @@ int CNetLayerInternal::ReceiveDatagram(int kind, int socket, int unused, int con
     if (size == -1 || kind != DAT_00B58E00)
         return 0;
     port = ntohs(*(unsigned short *)(local_3d4.sa_data));
-    typedef int (CNetLayerInternal::*FindOrAddEndpointU16Fn)(int, void *, int, unsigned short);
-    endpointId = (this->*reinterpret_cast<FindOrAddEndpointU16Fn>(
-                             static_cast<int (CNetLayerInternal::*)(int, void *, int, unsigned int)>(
-                                 &CNetLayerInternal::FindOrAddEndpoint)))(kind, local_3d4.sa_data + 2, 0, port);
+    endpointId = FindOrAddEndpoint(kind, local_3d4.sa_data + 2, 0, port);
     if (endpointId != DAT_00B58DF4)
     {
         QueueReceivedDatagram(local_3c4, size, endpointId);

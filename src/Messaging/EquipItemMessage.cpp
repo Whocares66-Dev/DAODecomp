@@ -59,20 +59,35 @@ void *EquipItemMessage::GetName()
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void EquipItemMessage::vf28(int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void EquipItemMessage::vf0C()
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void EquipItemMessage::vf1C(int,int)
-{}
+void EquipItemMessage::vf1C(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void EquipItemMessage::vf24(int,int)
-{}
+void EquipItemMessage::vf24(int, int)
+{
+}
 
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
-void EquipItemMessage::vf20(int,int,int,int)
-{}
+void EquipItemMessage::vf20(int, int, int, int)
+{
+}
+
+#include "Messages/DataStream.h"
+
+// the exe folds this body with 0x007738C0
+void EquipItemMessage::Read(void *stream)
+{
+    Messages::DataStream *input = static_cast<Messages::DataStream *>(stream);
+    input->ReadUInt32(&itemId);
+    input->ReadUInt32(&equipSlot);
+}
