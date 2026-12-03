@@ -20,10 +20,9 @@ inline CharGenSelectBackgroundMessage::CharGenSelectBackgroundMessage()
 // FUNCTION: 0x00734CB0
 void *CharGenSelectBackgroundMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((CharGenSelectBackgroundMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        CharGenSelectBackgroundMessage::GetType::s_guard = CharGenSelectBackgroundMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

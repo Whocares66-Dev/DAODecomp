@@ -53,4 +53,4 @@ Physics::CapsuleShapePrototype *Physics::CapsuleShapePrototype::Clone()
     return dest;
 }
 
-float Physics::CapsuleShapePrototype::s_capsuleAxisRotation = -1.5707964f;
+const float Physics::CapsuleShapePrototype::s_capsuleAxisRotation = -1.5707964f;

@@ -11,6 +11,7 @@
 #include "TexManager/TextureManager.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
 
 extern Eclipse::IGraphicsInternal *g_graphics;
 ECBase::ECString g_defaultBlackCubemapName(L"default_blackcubemap");

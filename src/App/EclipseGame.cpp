@@ -67,7 +67,7 @@ extern EngineServices *g_services;
 CClientOptions *g_ClientOptions;
 extern std::vector<ECBase::ECString> g_resourceSourceSkipNames;
 extern const double DAT_00ADE210;
-float g_cameraFarClipDistance = 4000.0f;
+extern const float g_cameraFarClipDistance = 4000.0f;
 float g_framesPerSecond = 100.0f;
 float g_soundCpuUsage = 100.0f;
 extern unsigned char g_areaChunkQueueEmpty;

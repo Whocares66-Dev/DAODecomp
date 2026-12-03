@@ -10,10 +10,9 @@ int __cdecl atexit(void(__cdecl *func)(void));
 // FUNCTION: 0x007353C0
 void *CharGenSaveInfoMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((CharGenSaveInfoMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        CharGenSaveInfoMessage::GetType::s_guard = CharGenSaveInfoMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

@@ -27,3 +27,6 @@ class Debug
 };
 
 } // namespace Fesl
+
+// The library's debug log (Debug::Init creates it).
+extern Fesl::Debug *DAT_00C1D9E8;

@@ -89,7 +89,7 @@ void Console::ConsoleString::UpdateColor()
     color[3] = r[3];
 }
 
-float Console::s_lineFadeSeconds = 5.0f;
+const float Console::s_lineFadeSeconds = 5.0f;
 int Console::ConsoleString::s_nextId = 1;
 static Console::ConsoleColorValue DAT_00c135ac(255.0f, 255.0f, 255.0f, 255.0f);
 static Console::ConsoleColorValue DAT_00c135bc(255.0f, 255.0f, 255.0f, 0.0f);

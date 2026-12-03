@@ -33,3 +33,18 @@ void GASStringObject::commonInit(GASEnvironment *penv)
 {
     Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_String));
 }
+
+// The length of the string unless the object carries a length member of its own.
+// FUNCTION: 0x009B41E0
+bool GASStringObject::GetMemberRaw(GASStringContext *psc, const GASString &name, GASValue *val)
+{
+    if (psc->GetBuiltin(GASBuiltin_length).CompareBuiltIn_CaseCheck(name, psc->IsCaseSensitive()))
+    {
+        if (!GASObject::GetMemberRaw(psc, name, val) || !val->IsSet())
+            val->SetInt(Value.GetLength());
+        return true;
+    }
+    if (GASObject::GetMemberRaw(psc, name, val))
+        return true;
+    return false;
+}

@@ -829,7 +829,7 @@ void *CClientExoApp::GetLoadingData()
 // FUNCTION: 0x005D5EC0
 void CClientExoApp::AutosaveAndWaitForLoading()
 {
-    static float s_updateSeconds = 999.0f;
+    static const float s_updateSeconds = 999.0f;
     SaveGameMessage msg;
     msg.saveField4 = -1;
     msg.saveField8 = 1;
@@ -2480,19 +2480,19 @@ int GameModeData::vf18()
     return 0;
 }
 
-void LoadExternalSaveMessage::vf1C()
+void LoadExternalSaveMessage::vf1C(int, int)
 {
 }
 
-void LoadExternalSaveMessage::vf20()
+void LoadExternalSaveMessage::vf20(int, int, int, int)
 {
 }
 
-void LoadExternalSaveMessage::vf24()
+void LoadExternalSaveMessage::vf24(int, int)
 {
 }
 
-void LoadExternalSaveMessage::vf28()
+void LoadExternalSaveMessage::vf28(int)
 {
 }
 

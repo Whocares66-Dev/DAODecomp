@@ -17,7 +17,7 @@ extern const unsigned int DAT_00AF0458;
 #include "ECResMan/TypeList.h"
 #include "Stub.h"
 
-int g_one = 1;
+extern const int g_one;
 extern const unsigned char DAT_00AF0460;
 template __declspec(noinline) bool std::vector<Resource>::empty() const;
 
@@ -583,3 +583,8 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
 // FUNCTION: 0x004CDA60 std::vector<Resource>::resize
 
 // FUNCTION: 0x004CD710 std::vector<Resource>::erase
+
+int ECResMan::ErfSource::GetSortRank()
+{
+    return 3;
+}

@@ -83,6 +83,7 @@
 #include <xmmintrin.h>
 #include "ECBase/ECList.h"
 #include "ECFileAccess/DirectoryEntry.h"
+extern const float DAT_00B24D94;
 
 Messages::ClassInfo GUI::GUIPaperdoll::s_classInfo = {-1, 0};
 
@@ -2189,8 +2190,7 @@ float GUI::GUIPaperdoll::GetLipIntensity()
 // FUNCTION: 0x007FDC90
 float GUI::GUIPaperdoll::GetPortraitExpressionMax()
 {
-    static const float s_expressionMax = 0.13333334f;
-    return s_expressionMax;
+    return DAT_00B24D94;
 }
 
 // FUNCTION: 0x007FDCA0

@@ -21,8 +21,8 @@ void __cdecl ECBase::ECString::AssignInt(int value, ECString *out)
 // The value getter is the shared out-of-line 0x0053CC40; its body in this unit
 // shapes GetText's register use.
 template <>
-inline __declspec(noinline) GUI::DragData *SmartData::Attribute<GUI::DragData *,
-                                                                SmartData::PointerMemberLookup>::Get() throw()
+inline __declspec(noinline) GUI::DragData *SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup>::Get()
+    const throw()
 {
     return this->value;
 }

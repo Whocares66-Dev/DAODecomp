@@ -8,10 +8,9 @@ unsigned int DisplayLastFullScreenGUIMessage::GetType::s_guard;
 // FUNCTION: 0x00772D50
 void *DisplayLastFullScreenGUIMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((DisplayLastFullScreenGUIMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        DisplayLastFullScreenGUIMessage::GetType::s_guard = DisplayLastFullScreenGUIMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

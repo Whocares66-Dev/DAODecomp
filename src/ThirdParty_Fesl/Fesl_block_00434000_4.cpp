@@ -1,4 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS- /Gy /GF /MT /GR-
+#include "Fesl/ListenerSlot.h"
+#include "Fesl/ConnectionListener.h"
 #include "Fesl/TxnPacket.h"
 #include "Fesl/DebugImpl.h"
 #include "Stub.h"
@@ -14,7 +16,8 @@
 #include "Physics/ShapePrototype.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Fesl/AllocatorImpl.h"
-#include "Fesl/FeslUnknown_00431B50.h"
+#include "Fesl/CountryTable.h"
+#include <EASTL/string.h>
 
 void operator delete(void *) throw();
 
@@ -45,7 +48,6 @@ __forceinline int *dispatch(Context *c)
     return c->unk70 ? c->unk70 : c->unk30;
 }
 typedef void(__thiscall *Callback)(void *, int);
-void __fastcall FUN_00432070(void *, int, int);
 void __fastcall FUN_00438090(int *self, int, Callback callback, int arg);
 
 typedef void(__thiscall *DispatchFn)(int *, Callback, int);
@@ -81,7 +83,6 @@ struct ListObj
 {
     void FUN_00438090(Callback callback, int arg);
 };
-void FUN_00432030(void *, int);
 
 // Dispatches a message code: zero goes to the node's virtual slot 1, otherwise
 // forwards to the listener list.
@@ -93,140 +94,6 @@ struct Dispatcher
     int unk1C;
     void Run(Fesl::TxnPacket *s, int);
 };
-
-void *FUN_0041E210(size_t);
-void FUN_00434FD0();
-struct FeslObject
-{
-    FeslObject(int, int) throw();
-    static __forceinline void *operator new(size_t n) throw()
-    {
-        return FUN_0041E210(n);
-    }
-    char data[0x1b8];
-};
-struct Owner
-{
-};
-int __fastcall FUN_00433370(Owner *);
-struct FeslHolder
-{
-    FeslHolder(FeslObject *) throw();
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27();
-    virtual void v28();
-    virtual void v29();
-    virtual void v30();
-    virtual void v31();
-    virtual void v32();
-    virtual void v33();
-    virtual void v34();
-    virtual void v35();
-    virtual int v36();
-    Owner *owner;
-    char pad[0x38];
-    int unk40;
-};
-struct FeslDerived : FeslHolder
-{
-    static __forceinline void *operator new(size_t n) throw()
-    {
-        return FUN_0041E210(n);
-    }
-    FeslDerived(FeslObject *p) throw() : FeslHolder(p)
-    {
-    }
-    char extra[0xa8 - sizeof(FeslHolder)];
-};
-struct Info
-{
-    char pad[0x24];
-    int unk24;
-};
-struct Provider
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual Info *v5();
-    void FUN_004299C0(const char *);
-};
-struct Logger
-{
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7(int);
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual int v12();
-};
-struct State
-{
-    char pad[0xd4];
-    void *unkD4;
-};
-extern FeslHolder *DAT_00C1DA20;
-extern Provider *DAT_00C1DA08;
-extern State *DAT_00C1D9E4;
-extern Logger *PTR_DAT_00BF1DEC;
-void __fastcall FUN_004299C0(Provider *, void *, const char *);
-void __fastcall FUN_00423840(void *);
-namespace DirtySDK
-{
-void SocketControl(int, int, int, int, int);
-}
-// Vftable 0x00AE16D4; its destructor is inline (atexit thunk 0x00AD5350).
-struct Local
-{
-    virtual ~Local()
-    {
-    }
-};
-__forceinline Logger *GetLogger()
-{
-    static Local x;
-    return PTR_DAT_00BF1DEC;
-}
-__forceinline FeslDerived *CreateService(int a, int b)
-{
-    return new FeslDerived(new FeslObject(a, b));
-}
-// Initializes the Fesl service and reports its status.
 
 void __fastcall FUN_00434ED0(int **, void *, int *, int *); // 0x00434ED0, the pointer vectors' insert body
 // Finds a named record and moves it to a new allocation.
@@ -291,8 +158,6 @@ void *__stdcall FUN_0041CE80(unsigned, int);
 void __stdcall FUN_0041CEC0(void *, int);
 typedef void(__thiscall *Callback)(void *, int);
 void __fastcall FUN_00438090(int *, int, Callback, int);
-void __fastcall FUN_004320A0(void *, int, int);
-extern char DAT_00C1DA14[], DAT_00C1DA15[];
 extern const char DAT_00AE54D0[];
 // Reads persona strings and notifies registered callbacks.
 
@@ -402,7 +267,7 @@ void FUN_00435730_Class::FUN_00434880(Fesl::TxnPacket *result, int unused)
     if (code == 0xa0 || code == 0xa3)
         FUN_0041E7E0(0x41434354, 0x45525252, code);
     int *p = dispatch(c);
-    ((DispatchFn)FUN_00438090)(p, (Callback)FUN_00432070, code);
+    ((DispatchFn)FUN_00438090)(p, (Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::OnPersonaListFailed), code);
 }
 
 // From src/ThirdParty_Fesl/0x00434A70_FUN_00434A70.cpp
@@ -419,51 +284,13 @@ void Dispatcher::Run(Fesl::TxnPacket *s, int)
     Node *n = node;
     if (code == 0xa0 || code == 0xa3)
         FUN_0041E7E0(0x41434354, 0x45525252, code);
-    ((ListObj *)(n->ptr70 ? n->ptr70 : (void *)n->list30))->FUN_00438090((Callback)FUN_00432030, code);
-}
-
-// From src/ThirdParty_Fesl/0x00435AA0_FUN_00435AA0.cpp
-// FUNCTION: 0x00435AA0
-int FUN_00435AA0(int a, int b)
-{
-    int result = 0;
-    if (!DAT_00C1DA20)
-    {
-        DAT_00C1DA20 = CreateService(a, b);
-        if (DAT_00C1DA20)
-        {
-            DAT_00C1DA20->v33();
-            DAT_00C1DA20->unk40 = GetLogger()->v12();
-            result = FUN_00433370(DAT_00C1DA20->owner);
-            if (!result)
-            {
-                if (DAT_00C1DA20->v36() < 0)
-                    result = -0x73;
-                else
-                {
-                    Provider *provider = DAT_00C1DA08;
-                    if (provider->v5()->unk24)
-                    {
-                        Info *info = provider->v5();
-                        DirtySDK::SocketControl(0, 0x6c616472, info->unk24, 0, 0);
-                    }
-                    DAT_00C1DA08->FUN_004299C0("Logging TitleParameters.");
-                    void *obj = DAT_00C1D9E4->unkD4;
-                    if (obj)
-                        FUN_00423840(obj);
-                }
-            }
-            if (result != 0)
-                FUN_00434FD0();
-        }
-    }
-    GetLogger()->v7(result);
-    return result;
+    ((ListObj *)(n->ptr70 ? n->ptr70 : (void *)n->list30))
+        ->FUN_00438090((Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::vf34), code);
 }
 
 // From src/ThirdParty_Fesl/0x00435C60_FUN_00435C60.cpp
 // FUNCTION: 0x00435C60
-void Fesl::FeslUnknown_00431B50::vf10(const char *code, int destination)
+void Fesl::CountryTable::vf10(const char *code, int destination)
 {
     Entry record;
     unsigned index = 0;
@@ -555,8 +382,8 @@ void __fastcall FUN_00436410(FeslResponse *self, int, Fesl::TxnPacket *input, in
             }
             else
             {
-                storage.end = DAT_00C1DA14;
-                storage.capacity = DAT_00C1DA15;
+                storage.end = reinterpret_cast<char *>(&eastl::gEmptyString);
+                storage.capacity = (reinterpret_cast<char *>(&eastl::gEmptyString) + 1);
             }
             storage.begin = storage.end;
             char *dst = storage.begin;
@@ -571,7 +398,8 @@ void __fastcall FUN_00436410(FeslResponse *self, int, Fesl::TxnPacket *input, in
     int *callbacks = self->connection->callbackPtr;
     if (!callbacks)
         callbacks = self->connection->callbacks;
-    ((FeslConnection *)callbacks)->FUN_00438090((Callback)FUN_004320A0, (int)state);
+    ((FeslConnection *)callbacks)
+        ->FUN_00438090((Callback)Fesl::ListenerSlot(&Fesl::ConnectionListener::OnPersonaListReceived), (int)state);
 }
 
 // From src/ThirdParty_Fesl/0x00436C50_FUN_00436C50.cpp

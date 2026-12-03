@@ -67,7 +67,7 @@ extern CClientOptions *g_ClientOptions;
 typedef WStringMap<ECBase::ECString> ImageTextMap;
 typedef ImageTextMap::Map::_Mybase ImageTextTree;
 
-template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() throw()
+template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
 {
     return this->value;
 }

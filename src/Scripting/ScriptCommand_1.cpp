@@ -171,7 +171,7 @@ struct __declspec(align(16)) Vec3
     float z;
 };
 
-extern float g_lineOfSightEyeHeight;
+extern const float g_lineOfSightEyeHeight;
 
 // From src/Scripting/0x0064DF50_ScriptCommand_PRINTINTEGER.cpp
 // FUNCTION: 0x0064DF50

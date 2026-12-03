@@ -906,3 +906,8 @@ float *GraphicsStructures::SpeedTreeForest::GetModelWorldMatrix()
 {
     return (float *)&matB;
 }
+
+int GraphicsStructures::SpeedTreeForest::GetKind()
+{
+    return 11;
+}

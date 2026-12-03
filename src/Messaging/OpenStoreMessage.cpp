@@ -8,10 +8,9 @@ unsigned int OpenStoreMessage::GetType::s_guard;
 // FUNCTION: 0x0064DCF0
 void *OpenStoreMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((OpenStoreMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        OpenStoreMessage::GetType::s_guard = OpenStoreMessage::GetType::s_guard | 1;
         s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     return &s_classInfo;

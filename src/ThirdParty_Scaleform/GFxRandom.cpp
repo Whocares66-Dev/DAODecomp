@@ -4,7 +4,7 @@
 #include "gfx/GTimer.h"
 
 // The process-wide generator (constructed by the CRT initializer 0x00AD4600).
-extern GFxRandom::Generator DAT_00C3FBE4;
+GFxRandom::Generator DAT_00C3FBE4;
 
 // FUNCTION: 0x009B39E0
 void GFxRandom::Generator::SeedRandom(UInt32 seed)
@@ -51,4 +51,3 @@ GFxRandom::Generator::Generator()
     SeedRandom((UInt32)GTimer::GetTicks());
 }
 
-GFxRandom::Generator DAT_00C3FBE4; // the shared generator GFxRandom::NextRandom draws from

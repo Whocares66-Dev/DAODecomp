@@ -1,4 +1,5 @@
 #include "FacialAnimation/FacialAnimationManager.h"
+#include "ECBase/ECStringHashParams.h"
 #include <intrin.h>
 #include <vector>
 #include "FacialAnimation/FacialAnimationPlayer.h"
@@ -32,7 +33,8 @@ OC3Ent::Face::FxAnimSet *__cdecl CreateFxAnimSet();
 typedef StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString> FacialAnimSetMap;
 typedef StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString> FacialBlueprintMap;
 template <> unsigned int FacialAnimSetMap::Map::_Mybase::erase(const ECBase::ECString &);
-template __declspec(noinline) __declspec(noinline) void std::vector<FacialAnimation::FacialAnimationPlayer *>::_Tidy() throw();
+template __declspec(noinline) __declspec(noinline) void std::vector<
+    FacialAnimation::FacialAnimationPlayer *>::_Tidy() throw();
 template <> __forceinline ECBase::ECDynArray<FacialAnimation::FacialAnimationPlayer *>::~ECDynArray()
 {
 }
@@ -59,12 +61,8 @@ template <>
 FacialAnimationAnimSetMap::iterator FacialAnimationAnimSetMap::_Mybase::lower_bound(const ECBase::ECString &);
 template <>
 FacialAnimationBlueprintMap::iterator FacialAnimationBlueprintMap::_Mybase::lower_bound(const ECBase::ECString &);
-template <>
-FacialAnimationBlueprintMap::iterator FacialAnimationBlueprintMap::_Mybase::erase(
-    FacialAnimationBlueprintMap::iterator);
 template __declspec(noinline) void std::list<FacialAnimationBlueprintMap::value_type>::clear();
-template __declspec(noinline) 
-void std::vector<FacialAnimationBlueprintMap::_Myvec_value_type>::_Assign_n(
+template __declspec(noinline) void std::vector<FacialAnimationBlueprintMap::_Myvec_value_type>::_Assign_n(
     size_type, const FacialAnimationBlueprintMap::_Myvec_value_type &);
 
 template <class T, class K>
@@ -221,6 +219,7 @@ bool FacialAnimation::FacialAnimationManager::DestroyPlayer(void *player)
 
 // From
 // src/Animation/0x0084D120_FacialAnimation_FacialAnimationManager_EraseBlueprint.cpp
+// FUNCTION: 0x0084CF30 stdext::_Hash<FacialAnimation::FacialAnimationBlueprint>::erase
 // FUNCTION: 0x0084D120
 // The exe calls this with the blueprint map (+0x60) in ecx (UnloadBlueprint
 // 0x0084D1A0), so the body works on the map.

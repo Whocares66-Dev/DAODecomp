@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
+#include "ServiceHubImpl.h"
 #include <string.h>
 #include <new>
 #include <intrin.h>
@@ -117,7 +118,6 @@ struct Manager
     virtual void f44();
     virtual Service *f48();
 };
-extern Manager *DAT_00C1D9E4;
 Service *FUN_0041E260();
 void *__stdcall FUN_0041CE80(unsigned, int);
 struct TimeValue
@@ -277,62 +277,6 @@ struct FeslState
 };
 
 // Copies the state at +0xE0 from the supplied object.
-
-// From src/ThirdParty_Fesl/0x00440B50_FUN_00440B50.cpp
-// FUNCTION: 0x00440B50
-void *FeslObject::FUN_00440B50()
-{
-    List *head = &list;
-    head->FUN_0043A8C0();
-    head->next = head;
-    head->prev = head;
-    struct
-    {
-        int local[30];
-        int storage[21];
-    } frame;
-    FeslDerived &result = *(FeslDerived *)frame.storage;
-    result.FeslDerived::FeslDerived();
-    FeslLookup *lookup = DAT_00C1D9E4->f3c();
-    Fesl4405Input *input = lookup->FUN_00439C00(key);
-    if (input)
-    {
-        result.owner.FUN_0043C190(input);
-        result.value = input->value;
-        result.map = input->map;
-    }
-    for (Fesl4405Record *p = result.map.records.first; p != result.map.records.last;)
-    {
-        Derived &d = *(Derived *)frame.local;
-        d.Derived::Derived();
-        if (!p->text1)
-            ((char *)d.text1)[0] = 0;
-        else
-            strncpy((char *)d.text1, p->text1, 32);
-        if (!p->text2)
-            ((char *)d.text2)[0] = 0;
-        else
-            strncpy((char *)d.text2, p->text2, 32);
-        d.value = p->value;
-        if (FUN_0041E260() && (FUN_0041E260()->f08() == 5 || FUN_0041E260()->f08() == 4))
-        {
-            d.time = TimeValue(DAT_00C1D9E4->f48()->f28()->f08());
-        }
-        if (&p->date)
-            d.date = p->date;
-        Fesl4405Node *n = (Fesl4405Node *)head->allocator.FUN_0041CE80(0x80, 0);
-        if (&n->data)
-            n->data.Derived::Derived(d);
-        n->next = (Fesl4405Node *)head;
-        n->prev = (Fesl4405Node *)head->prev;
-        head->prev->next = (List *)n;
-        head->prev = (List *)n;
-        ++p;
-        d.Derived::~Derived();
-    }
-    result.FUN_0043CE70();
-    return pad24;
-}
 
 // From src/ThirdParty_Fesl/0x00441010_FUN_00441010.cpp
 // FUNCTION: 0x00441010

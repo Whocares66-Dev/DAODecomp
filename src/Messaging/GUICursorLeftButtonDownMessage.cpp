@@ -8,10 +8,9 @@ unsigned int GUICursorLeftButtonDownMessage::GetType::s_guard;
 // FUNCTION: 0x00771B80
 void *GUICursorLeftButtonDownMessage::GetType()
 {
-    static unsigned int s_guard;
-    if ((s_guard & 1) == 0)
+    if ((GUICursorLeftButtonDownMessage::GetType::s_guard & 1) == 0)
     {
-        s_guard = s_guard | 1;
+        GUICursorLeftButtonDownMessage::GetType::s_guard = GUICursorLeftButtonDownMessage::GetType::s_guard | 1;
         if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
         {
             Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;

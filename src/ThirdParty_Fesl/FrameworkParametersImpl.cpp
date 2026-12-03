@@ -1,8 +1,28 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "Fesl/Debug.h"
 #include "Fesl/FrameworkParametersImpl.h"
 #include "Fesl/DebugImpl.h"
+#include "Fesl/FeslUnknown_00436AA0.h"
 
-extern Fesl::Debug *DAT_00C1D9E8;
+// The lookup options' two tag-selector slots: write and read the address (32 bits) and the port (16 bits) through
+// the archive, then report its stream's error.
+// FUNCTION: 0x0041CD10
+int Fesl::FeslUnknown_0041CD10::vf04(void *output)
+{
+    FeslUnknown_00436AA0 *archive = static_cast<FeslUnknown_00436AA0 *>(output);
+    archive->FUN_00436AC0(unk04);
+    archive->FUN_00436AA0(unk08);
+    return archive->stream->error;
+}
+
+// FUNCTION: 0x0041CD40
+int Fesl::FeslUnknown_0041CD10::vf08(void *input)
+{
+    FeslUnknown_00436AA0 *archive = static_cast<FeslUnknown_00436AA0 *>(input);
+    archive->FUN_00436B80(reinterpret_cast<unsigned *>(&unk04));
+    archive->FUN_00436AE0(reinterpret_cast<unsigned short *>(&unk08));
+    return archive->stream->error;
+}
 
 // FUNCTION: 0x0041EAE0
 void Fesl::FrameworkParametersImpl::SetPS3SysutilCallback(bool enabled, int slot)
@@ -53,3 +73,5 @@ void Fesl::FrameworkParametersImpl::SetNpIdLookupLimits(int maxLookups, int thre
     maxActiveNpIdLookups = maxLookups;
     npIdLookupThreadPriority = threadPriority;
 }
+
+const char *DAT_00BF1084 = "NULL";

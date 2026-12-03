@@ -250,6 +250,37 @@ SSP TexManager::TextureManager::LoadWithD3DX(const void *data, unsigned int size
     return local;
 }
 
+// FUNCTION: 0x00845A50
+void TexManager::TextureManager::FUN_00845A50()
+{
+    TexturePtr missing = FindCachedTexture(g_defaultMissingTextureName);
+    TextureMap::Iterator entry;
+    textures.Begin(entry);
+    while (entry.valid)
+    {
+        TexturePtr &value = const_cast<TexturePtr &>(textures.Value(entry));
+        TextureMap::Iterator current;
+        current.it = entry.it;
+        current.valid = entry.valid;
+        textures.Next(entry);
+        if (value.target == 0)
+        {
+            if (current.valid)
+                textures.map.erase(reinterpret_cast<TextureMap::Map::iterator &>(current.it));
+        }
+        else if (value == missing)
+        {
+            ECBase::ECString &name =
+                current.valid ? const_cast<ECBase::ECString &>(current.it->first) : textures.name;
+            if (!name.EqualsNoCase(g_defaultMissingTextureName))
+            {
+                if (current.valid)
+                    textures.map.erase(reinterpret_cast<TextureMap::Map::iterator &>(current.it));
+            }
+        }
+    }
+}
+
 // FUNCTION: 0x00845C30
 TexManager::TextureManager::~TextureManager()
 {

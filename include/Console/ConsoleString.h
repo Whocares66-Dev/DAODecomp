@@ -5,7 +5,7 @@
 
 namespace Console
 {
-extern float s_lineFadeSeconds;
+extern const float s_lineFadeSeconds;
 
 // An RGBA line color, 0 to 255 per component, kept as the raw words the line copies (the exe builds two constant
 // ones as static data and copy-initializes the two line colors from them).

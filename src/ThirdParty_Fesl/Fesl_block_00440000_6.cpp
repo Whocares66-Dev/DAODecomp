@@ -1,4 +1,5 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR-
+#include "ServiceHubImpl.h"
 #include <string.h>
 #include "Fesl/AllocatorImpl.h"
 
@@ -110,7 +111,6 @@ struct Manager
     virtual void f5c() = 0;
     virtual Service *get() = 0;
 };
-extern Manager *DAT_00C1D9E4;
 struct FeslObject
 {
     void FUN_00441010();
@@ -261,7 +261,7 @@ void __fastcall FUN_004411A0(char *p)
     e->~FeslDateTimeList();
     e->next = e;
     e->prev = e;
-    FeslContext *ctx = DAT_00C1D9E4->get()->get();
+    FeslContext *ctx = reinterpret_cast<Manager *>(DAT_00C1D9E4)->get()->get();
     if (ctx)
         ctx->FUN_0042E390((int)(p - 8));
     ((FeslObject *)(p - 8))->FUN_00441010();

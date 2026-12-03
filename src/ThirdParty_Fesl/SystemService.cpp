@@ -30,7 +30,6 @@ extern bool DAT_00c1d9f2;
 
 extern const char DAT_00AE31D8[], DAT_00AE2EF0[], DAT_00AE3AEC[], DAT_00AE3AE4[];
 extern Fesl::LegacyCommand *PTR_PTR_00bf117c[];
-extern Fesl::TitleParametersImpl *DAT_00C1DA08;
 
 // FUNCTION: 0x00422740
 void FUN_00422740()

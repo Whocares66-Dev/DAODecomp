@@ -5,7 +5,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern Fesl::AllocatorImpl *DAT_00C1D9E0;
 
 // FUNCTION: 0x0042A320
 int *Fesl::FeslUnknown_0042A320::FUN_0042A320(int count)
