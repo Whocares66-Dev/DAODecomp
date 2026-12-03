@@ -583,3 +583,8 @@ bool ECResMan::ErfSource::ReadDirectory(unsigned int count, ECBase::ECString *en
 // FUNCTION: 0x004CDA60 std::vector<Resource>::resize
 
 // FUNCTION: 0x004CD710 std::vector<Resource>::erase
+
+int ECResMan::ErfSource::GetSortRank()
+{
+    return 3;
+}

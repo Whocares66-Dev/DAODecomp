@@ -258,3 +258,8 @@ void Graphics::MaterialArtMatrix4x4f::SetDefault(void *text)
 }
 
 int Graphics::MaterialArtTexture::s_invalidId = -1;
+
+int Graphics::MaterialArtMatrix4x4f::GetType()
+{
+    return 5;
+}

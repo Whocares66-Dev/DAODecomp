@@ -1306,3 +1306,8 @@ bool D3DGraphicsDriverManager::FitCreationParametersToMode(CreationParameters *o
 
 unsigned int g_multisampleLimit;
 unsigned int g_multisampleRequest;
+
+unsigned int D3DDriver::D3DGraphicsDriverManager::vf24()
+{
+    return videoMemoryMiB;
+}

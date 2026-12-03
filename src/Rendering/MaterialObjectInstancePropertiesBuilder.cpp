@@ -117,3 +117,10 @@ void *GraphicsStructures::MaterialObjectInstancePropertiesBuilder::StartChildEle
     }
     return this;
 }
+
+// FUNCTION: 0x005B4D80
+bool GraphicsStructures::MaterialObjectInstancePropertiesBuilder::EndChildElement(const wchar_t *, void *, bool *handled)
+{
+    *handled = false;
+    return true;
+}

@@ -964,3 +964,21 @@ GraphicsStructures::StreamDataXMLBuilder::StreamDataXMLBuilder(void *attributeMa
     if (StreamAttrContains(attrs, L"Frequency") && !(frequency = attrs[L"Frequency"]).empty())
         this->frequency = frequency.WideToLongSigned();
 }
+
+// FUNCTION: 0x00747B70
+void GraphicsStructures::StreamDataXMLBuilder::SetDataType(int value)
+{
+    dataType = value;
+}
+
+// FUNCTION: 0x00747B90
+void GraphicsStructures::StreamDataXMLBuilder::SetIndexCount(int value)
+{
+    indexCount = value;
+}
+
+// FUNCTION: 0x0086A210
+int GraphicsStructures::StreamDataXMLBuilder::GetUsage()
+{
+    return usage;
+}

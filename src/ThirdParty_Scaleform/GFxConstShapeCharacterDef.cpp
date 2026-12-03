@@ -108,3 +108,21 @@ void GFxConstShapeCharacterDef::f18()
     methods[16](&shape);
 }
 
+
+// FUNCTION: 0x00948D10
+UInt32 GFxConstShapeCharacterDef::f13() const
+{
+    return shape.ComputeGeometryHash();
+}
+
+// FUNCTION: 0x0094A470
+void GFxConstShapeCharacterDef::f11(GRectF *out) const
+{
+    shape.GFxConstShapeNoStyles::ComputeBound(out);
+}
+
+// FUNCTION: 0x0094D0D0
+bool GFxConstShapeCharacterDef::DefPointTestLocal(const GPointF &pt, bool testShape, const GFxCharacter *pinst) const
+{
+    return shape.GFxConstShapeNoStyles::PointTestLocal(pt, testShape, pinst);
+}

@@ -58,3 +58,8 @@ FxNegateLinkFn::FxNegateLinkFn() : description(" y = - x ", -1)
 
 } // namespace Face
 } // namespace OC3Ent
+
+int OC3Ent::Face::FxNegateLinkFn::vf20()
+{
+    return 5;
+}

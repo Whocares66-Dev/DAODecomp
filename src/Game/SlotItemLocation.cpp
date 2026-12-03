@@ -260,3 +260,8 @@ SlotItemLocation::~SlotItemLocation()
 {
     slots.entries.clear();
 }
+
+bool SlotItemLocation::CanRemove(CCItem *)
+{
+    return true;
+}

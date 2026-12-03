@@ -64,3 +64,8 @@ bool Renderer::ADIncludesSemanticAffinity::Matches(void *node)
     }
     return result;
 }
+
+int Renderer::ADMaterialNameAffinity::GetKind()
+{
+    return 3;
+}

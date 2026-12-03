@@ -1487,3 +1487,8 @@ void GameModeDialog::PlaceDialogueCamera()
     look.y += planar.y * s_nudgeScale - planar.x * 0.03489949554204941;
     cameraRig->StartLookAt(obj->CGameObject_data.Get(), &look.v, focus);
 }
+
+int GameModeDialog::vf78(int)
+{
+    return 1;
+}

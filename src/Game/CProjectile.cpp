@@ -1280,3 +1280,8 @@ CastRecord *CProjectile::GetCastRecord()
 {
     return records.GetCastRecord();
 }
+
+int CProjectile::vf1C0(int, int)
+{
+    return 0;
+}

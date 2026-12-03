@@ -261,3 +261,9 @@ void __cdecl ListItemLocation::AddSaveFieldsToSchema(void *tmpl, unsigned int li
     ItemLocation::AddItemListToSchema((Gff4::Template *)tmpl, (Gff4::RootedFile *)listLabel, unused);
     ((Gff4::Template *)tmpl)->AddField(0x3f62, Gff4::FieldType(5));
 }
+
+// FUNCTION: 0x00722AE0
+bool ListItemLocation::CanRemove(CCItem *)
+{
+    return true;
+}
