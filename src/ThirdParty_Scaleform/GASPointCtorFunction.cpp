@@ -3,7 +3,7 @@
 #include "gfx/GFxNumber.h"
 #include <math.h>
 
-extern const GASValue DAT_00C3FC0C[GFxPoint_NumProperties];
+extern const GASValue GFxPoint_NanParams[GFxPoint_NumProperties];
 
 const GASNameFunction GASPointCtorFunction::StaticFunctionTable[] = {
     {"interpolate", &GASPointCtorFunction::interpolate},
@@ -67,7 +67,7 @@ void GASPointCtorFunction::interpolate(const GASFnCall &fn)
         }
     }
     if (!success)
-        result->SetProperties(fn.Env->GetSC(), DAT_00C3FC0C);
+        result->SetProperties(fn.Env->GetSC(), GFxPoint_NanParams);
     fn.Result->SetAsObject(result);
     if (result)
         result->Release();
@@ -90,7 +90,7 @@ void GASPointCtorFunction::polar(const GASFnCall &fn)
     }
     else
     {
-        result->SetProperties(fn.Env->GetSC(), DAT_00C3FC0C);
+        result->SetProperties(fn.Env->GetSC(), GFxPoint_NanParams);
     }
     fn.Result->SetAsObject(result);
     if (result)

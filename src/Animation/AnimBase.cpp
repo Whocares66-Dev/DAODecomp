@@ -542,18 +542,19 @@ bool AnimBase::LoadModels(void *a, unsigned int b, int name, int c, void *d, voi
 }
 
 // From src/Animation/0x00A5D070_AnimBase_AddModelByName.cpp
+// Built at startup (0x00AD4B20, 0x00AD4B40).
+static ECBase::ECString s_m1Suffix(L"M1");
+#pragma bss_seg(push, ".bss$m1l")
+static int s_m1SuffixLength = static_cast<int>(s_m1Suffix.size());
+#pragma bss_seg(pop)
+
 // FUNCTION: 0x00A5D070
 bool AnimBase::AddModelByName(ECBase::ECString *name, int flag)
 {
-    // The startup initializer 0x00AD4B20 constructs L"M1" in this storage;
-    // 0x00AD4B40 copies its size to the length.
-    __declspec(align(4)) static unsigned char s_m1Suffix[sizeof(ECBase::ECString)];
-    static int s_m1SuffixLength;
-
     Graphics::IBaseObject *model = modelLods->currentModel;
     if (model)
     {
-        if (((ECBase::ECString &)name->Right(s_m1SuffixLength)) == *reinterpret_cast<ECBase::ECString *>(s_m1Suffix))
+        if (((ECBase::ECString &)name->Right(s_m1SuffixLength)) == s_m1Suffix)
         {
             bool result = true;
             for (int i = 1;; ++i)
@@ -1165,12 +1166,12 @@ static __forceinline TintBlock *OverrideAt(ECBase::ECDynArray<TintBlock> *vec, u
     return &ECBase::ECDynArray<TintBlock>::s_default;
 }
 
+// Built at startup (0x00AD49C0).
+static ECBase::ECString s_chestNodeNames[3] = {L"ArmorM1", L"RobeM1", "ClothesM1"};
+
 // FUNCTION: 0x00A5DEC0
 bool AnimBase::ApplyMaterialOverrides(std::vector<TintBlock> *overrides)
 {
-    // The startup initializer constructs ArmorM1, RobeM1 and ClothesM1 in this
-    // storage.
-    __declspec(align(4)) static unsigned char s_chestNodeNames[3][sizeof(ECBase::ECString)];
     if (modelLods->currentModel != 0)
     {
         ECBase::ECDynArray<TintBlock> *vec = reinterpret_cast<ECBase::ECDynArray<TintBlock> *>(overrides);
@@ -1184,7 +1185,7 @@ bool AnimBase::ApplyMaterialOverrides(std::vector<TintBlock> *overrides)
                 bool chest = block->name == L"<chest>";
                 if (chest)
                 {
-                    const ECBase::ECString *name = reinterpret_cast<const ECBase::ECString *>(s_chestNodeNames);
+                    const ECBase::ECString *name = s_chestNodeNames;
                     const unsigned namesSize = sizeof(s_chestNodeNames);
                     for (unsigned nameOffset = 0; nameOffset < namesSize; nameOffset += sizeof(*name), ++name)
                     {
@@ -2270,8 +2271,9 @@ AnimBase::AnimBase()
     modelLods = new AnimModelLods(this);
 }
 
-static __forceinline void SetHeraldryTexture(const ECBase::ECString &name, ECBase::ECDynArray<Graphics::IRenderableNode *> &list,
-                                             unsigned int index, void *texture)
+static __forceinline void SetHeraldryTexture(const ECBase::ECString &name,
+                                             ECBase::ECDynArray<Graphics::IRenderableNode *> &list, unsigned int index,
+                                             void *texture)
 {
     Graphics::IRenderableNode **p = reinterpret_cast<Graphics::IRenderableNode **>(list.At(index));
     static_cast<Graphics::MaterialObjectInstance *>((*p)->GetMaterialInstance())
@@ -2826,4 +2828,5 @@ WStringMap<AnimBase::TreeClipCache *> AnimBase::s_treesByName(0);
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void AnimBase::SetWeaponTrailsEnabled(bool)
-{}
+{
+}

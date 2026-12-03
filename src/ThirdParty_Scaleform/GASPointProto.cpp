@@ -6,8 +6,8 @@
 #include "gfx/GFxNumber.h"
 
 // The properties a new point gets: x and y undefined (NaN).
-extern const GASValue DAT_00C3FC0C[GFxPoint_NumProperties] = {GASValue(GASNumberUtil::NaN()),
-                                                              GASValue(GASNumberUtil::NaN())};
+extern const GASValue GFxPoint_NanParams[GFxPoint_NumProperties] = {GASValue(GASNumberUtil::NaN()),
+                                                                    GASValue(GASNumberUtil::NaN())};
 
 // FUNCTION: 0x009C6BC0
 void GASPointProto::equals(const GASFnCall &fn)
@@ -87,7 +87,7 @@ void GASPointProto::normalize(const GASFnCall &fn)
     }
     else
     {
-        point->SetProperties(fn.Env->GetSC(), DAT_00C3FC0C);
+        point->SetProperties(fn.Env->GetSC(), GFxPoint_NanParams);
     }
 }
 
@@ -120,7 +120,7 @@ void GASPointProto::add(const GASFnCall &fn)
             return;
         }
     }
-    result->SetProperties(fn.Env->GetSC(), DAT_00C3FC0C);
+    result->SetProperties(fn.Env->GetSC(), GFxPoint_NanParams);
 setResult:
     fn.Result->SetAsObject(result);
     if (result)
@@ -169,7 +169,7 @@ void GASPointProto::subtract(const GASFnCall &fn)
             return;
         }
     }
-    result->SetProperties(fn.Env->GetSC(), DAT_00C3FC0C);
+    result->SetProperties(fn.Env->GetSC(), GFxPoint_NanParams);
 setResult:
     fn.Result->SetAsObject(result);
     if (result)

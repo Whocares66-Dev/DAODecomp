@@ -7,10 +7,11 @@
 #include "gfx/GASRectangleCtorFunction.h"
 
 // The properties a new rectangle gets: x, y, width and height undefined (NaN) or zero.
-extern const GASValue DAT_00C3FBA0[GFxRectangle_NumProperties] = {
+extern const GASValue GFxRectangle_NanParams[GFxRectangle_NumProperties] = {
     GASValue(GASNumberUtil::NaN()), GASValue(GASNumberUtil::NaN()), GASValue(GASNumberUtil::NaN()),
     GASValue(GASNumberUtil::NaN())};
-extern const GASValue DAT_00C1A410[GFxRectangle_NumProperties] = {GASValue(0), GASValue(0), GASValue(0), GASValue(0)};
+extern const GASValue GFxRectangle_DefaultParams[GFxRectangle_NumProperties] = {GASValue(0), GASValue(0), GASValue(0),
+                                                                                GASValue(0)};
 
 static void GFxObject_GetRectangleProperties(GASEnvironment *penv, GASObject *pobj,
                                              GASValue params[GFxRectangle_NumProperties])
@@ -239,7 +240,7 @@ void GASRectangleProto::InflatePoint(const GASFnCall &fn)
         GASObject *object = fn.Arg(0).ToObject(fn.Env);
         if (!object)
         {
-            self->SetProperties(fn.Env->GetSC(), DAT_00C3FBA0);
+            self->SetProperties(fn.Env->GetSC(), GFxRectangle_NanParams);
             return;
         }
         GASRect rect;
@@ -394,7 +395,7 @@ void GASRectangleProto::Union(const GASFnCall &fn)
     }
     else
     {
-        r->SetProperties(fn.Env->GetSC(), DAT_00C3FBA0);
+        r->SetProperties(fn.Env->GetSC(), GFxRectangle_NanParams);
     }
 }
 
@@ -452,7 +453,7 @@ template GASPrototype<GASRectangleObject, GASEnvironment>::~GASPrototype();
 GASRectangleObject::GASRectangleObject(GASEnvironment *penv)
 {
     Set__proto__(penv->GetSC(), penv->GetPrototype(GASBuiltin_Rectangle));
-    SetProperties(penv->GetSC(), DAT_00C1A410);
+    SetProperties(penv->GetSC(), GFxRectangle_DefaultParams);
 }
 
 // FUNCTION: 0x009A8440

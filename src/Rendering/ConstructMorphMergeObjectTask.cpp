@@ -86,9 +86,14 @@ template <> GraphicsStructures::Array<Math::Point4f>::~Array() throw();
 
 template <> GraphicsStructures::Array<Math::Vector4f>::~Array() throw();
 
+struct Vector3f;
+
 namespace GraphicsStructures
 {
-void *CreatePolygonPrimitive(void *points, unsigned int count, void *corners, unsigned int cornerCount, int a, int b);
+Graphics::IBaseObject *__cdecl CreatePolygonPrimitive(const Vector3f *lines, unsigned int lineCount,
+                                                      const Vector3f *triangles, int triangleCount,
+                                                      const Math::Vector4f *triangleColor,
+                                                      const Math::Vector4f *lineColor);
 
 void TriangulatePolygon(ECBase::ECDynArray<unsigned int> *indices, Array<Math::Vector4f> *points,
                         Array<Math::Vector4f> *out);
@@ -110,7 +115,17 @@ extern ECBase::ECString g_emptyString;
 
 ECBase::ECString g_mmhExtension(L".mmh");
 
+// Built at startup (0x00ACFA20).
+#pragma bss_seg(push, ".bss$msh")
+static ECBase::ECString s_mshExtension(L".msh");
+#pragma bss_seg(pop)
+
 ECBase::ECString g_xmlExtension(L".xml");
+
+// Built at startup (0x00ACFA60).
+#pragma bss_seg(push, ".bss$phy")
+static ECBase::ECString s_phyExtension(L".phy");
+#pragma bss_seg(pop)
 
 extern const unsigned int DAT_00AF046C;
 
@@ -633,11 +648,14 @@ void *GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(void *p
         } while (index < count);
     }
     TriangulatePolygon(&indices, &pointsArr, &triangles);
-    void *prim = CreatePolygonPrimitive(points, count, &triangles[0], triangles.size, a, b);
+    Graphics::IBaseObject *prim = CreatePolygonPrimitive(
+        reinterpret_cast<const Vector3f *>(points), count, reinterpret_cast<const Vector3f *>(&triangles[0]),
+        static_cast<int>(triangles.size), reinterpret_cast<const Math::Vector4f *>(a),
+        reinterpret_cast<const Math::Vector4f *>(b));
     Object *this_00;
     if (prim != 0)
     {
-        this_00 = static_cast<Object *>(static_cast<Graphics::IBaseObject *>(prim));
+        this_00 = static_cast<Object *>(prim);
     }
     else
     {
@@ -995,9 +1013,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::Mesh> GraphicsStructures::G
 {
     GraphicsStructures::StreamDataXMLBuilder::SetFullPrecisionFromMeshName(name);
     ECBase::ECString lower = ((ECBase::ECString *)name)->ToLowerAscii();
-    static char s_mshExtension[28];
-    const ECBase::ECString &right =
-        lower.find(*(ECBase::ECString *)s_mshExtension, 0) != -1 ? g_emptyString : *(ECBase::ECString *)s_mshExtension;
+    const ECBase::ECString &right = lower.find(s_mshExtension, 0) != -1 ? g_emptyString : s_mshExtension;
     ECBase::ECString t1 = lower + right;
     Multithreading::SynchSafePointer<GraphicsStructures::Mesh> result(0);
     Resources res = Resources::Find(t1 + g_xmlExtension, DAT_00AF046C);
@@ -1922,8 +1938,7 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
                 if (Multithreading::GetCurrentThreadId() != g_graphicsThreadId || g_vfxModelLoadInProgress == 0)
                 {
                     PHYLoader loader(*(Multithreading::SynchSafePointer<int> *)&result);
-                    static char s_phyExtension[28];
-                    ECBase::ECString phyPath = path.Left(path.length() - 4) + *(ECBase::ECString *)s_phyExtension;
+                    ECBase::ECString phyPath = path.Left(path.length() - 4) + s_phyExtension;
                     loader.LoadFromResource(&phyPath, 1);
                 }
             }
