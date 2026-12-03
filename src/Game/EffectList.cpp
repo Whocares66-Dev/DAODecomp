@@ -266,3 +266,9 @@ void EffectList::WriteToSave(void *saveStruct)
         }
     }
 }
+
+// folded in the exe with Stub::GetDword_0x0 (0x004621C0)
+CGameEffect * EffectList::GetDword_0x0()
+{
+    return topAnimationEffect;
+}

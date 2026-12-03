@@ -506,3 +506,21 @@ int CClientVirtualMachineCommands::SendToDebugger(void *,int)
 // the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
 void CClientVirtualMachineCommands::DescribeObject(unsigned int,int *,void * *,void * *)
 {}
+
+// folded in the exe with Stub::GetDword_0x10 (0x0041F050)
+int CClientVirtualMachineCommands::GetWaitUntilTimeout()
+{
+    return waitUntilTimeout;
+}
+
+// folded in the exe with Stub::GetDword_0x14 (0x0041F060)
+int CClientVirtualMachineCommands::vf40()
+{
+    return waitUntilDone;
+}
+
+// folded in the exe with Stub::SetDword_0x10 (0x00423EE0)
+void CClientVirtualMachineCommands::vf3C(int value)
+{
+    waitUntilTimeout = value;
+}

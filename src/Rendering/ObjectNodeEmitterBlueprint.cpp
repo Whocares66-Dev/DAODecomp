@@ -386,3 +386,9 @@ ECBase::ECString *GraphicsStructures::ObjectNodeEmitterBlueprint::GetSemanticNam
 {
     return &wsB;
 }
+
+// folded in the exe with Stub::GetDword_0x2C0 (0x00560070)
+Graphics::IBaseObject * GraphicsStructures::ObjectNodeEmitterBlueprint::GetMeshParticleModel()
+{
+    return meshParticleModel;
+}

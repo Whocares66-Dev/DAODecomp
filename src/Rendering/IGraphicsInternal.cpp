@@ -1600,3 +1600,9 @@ int Eclipse::IGraphicsInternal::vf40()
 {
     return field50;
 }
+
+// folded in the exe with Stub::GetDword_0x5C (0x00874E40)
+Renderer::Renderer * Eclipse::IGraphicsInternal::GetRenderer()
+{
+    return renderer;
+}
