@@ -245,7 +245,12 @@ static __forceinline bool HasCollisionBit(const GroundHit &hit, int bit)
 template __declspec(noinline) Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](unsigned);
 template <>
 CCArea::CreaturePoolMap::Map::iterator CCArea::CreaturePoolMap::Map::_Mybase::lower_bound(const ECBase::ECString &key);
-template bool StringMap<ECBase::ECDynArray<unsigned int> *, ECBase::ECString>::Contains(const ECBase::ECString &key);
+// The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
+template <>
+__declspec(noinline) CCArea::CreaturePoolMap::Map::size_type CCArea::CreaturePoolMap::Map::_Mybase::count(const ECBase::ECString &key) const
+{
+    return !empty() && const_cast<_Hash *>(this)->find(key) != end();
+}
 template <> __forceinline ECBase::ECDynArray<EventListenerEntry *>::~ECDynArray()
 {
 }
@@ -3369,7 +3374,7 @@ void CCArea::AddPooledObject(const ECBase::ECString &templateName, unsigned int 
 {
     if (!templateName.empty())
     {
-        if (!creaturePools.Contains(templateName))
+        if (!(unsigned char)creaturePools.map.count(templateName))
         {
             InsertPool(creaturePools, templateName, NewPool());
         }
@@ -3387,7 +3392,7 @@ bool CCArea::CreatePool(ResRef *name, unsigned int size)
         ECBase::ECString key;
         name->ToString(&key);
         CreaturePoolMap &pools = creaturePools;
-        if (!pools.Contains(key))
+        if (static_cast<unsigned char>(pools.map.count(key)) == 0)
         {
             ECBase::ECDynArray<unsigned int> *pool = new ECBase::ECDynArray<unsigned int>(size);
             PutPool(pools, key, pool);

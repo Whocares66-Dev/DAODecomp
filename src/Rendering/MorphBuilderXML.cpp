@@ -26,7 +26,12 @@ typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> 
 
 template <> GraphicsStructures::Morph::NodeInfo &MorphNodeMap::operator[](const ECBase::ECString &);
 template <> MorphNodeMap::iterator MorphNodeMap::_Mybase::lower_bound(const ECBase::ECString &);
-template bool StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Contains(const ECBase::ECString &);
+// The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
+template <>
+__declspec(noinline) MorphNodeMap::size_type MorphNodeMap::_Mybase::count(const ECBase::ECString &key) const
+{
+    return !empty() && const_cast<_Hash *>(this)->find(key) != end();
+}
 
 extern ECBase::ECString g_morphNameAttribute;
 
@@ -249,7 +254,7 @@ bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t *name, v
             MorphNodeXMLBuilder *c = static_cast<MorphNodeXMLBuilder *>(child);
             if (c->flag64)
             {
-                if (!morph->nodes.Contains(c->morphName))
+                if (!(unsigned char)morph->nodes.map.count(c->morphName))
                 {
                     MorphNodeMap *m = &morph->nodes.map;
                     Morph::NodeInfo &n = m->operator[](c->morphName);

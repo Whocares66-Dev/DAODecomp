@@ -30,26 +30,6 @@ int NXU::TiXmlBase::IsAlphaNum(unsigned char anyByte, int encoding)
     return 1;
 }
 
-// The ASCII/UTF-8 character tests the name reader uses: the C library's test for a
-// byte below 0x7f, true for every other byte.
-// FUNCTION: 0x004B7120
-int FUN_004B7120(int c, int)
-{
-    unsigned char byte = (unsigned char)c;
-    if (byte < 0x7f)
-        return isalpha(byte);
-    return 1;
-}
-
-// FUNCTION: 0x004B7140
-int FUN_004B7140(int c, int)
-{
-    unsigned char byte = (unsigned char)c;
-    if (byte < 0x7f)
-        return isalnum(byte);
-    return 1;
-}
-
 // FUNCTION: 0x008DE5A0
 const char *NXU::TiXmlBase::ReadName(const char *p, NXU::TiXmlString *name, int encoding)
 {

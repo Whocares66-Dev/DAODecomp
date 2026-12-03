@@ -55,8 +55,6 @@ template <class T, class K = std::wstring> class StringMap
     // hash map; returns the insertion's bool (MoviePlayerInternal::Preload
     // 0x00468E20)
     bool Insert(const K &key, const T &value);
-    // out of line (0x005066E0: the key test of the engine's string maps, `!empty() && find != end`)
-    bool Contains(const K &key);
     __forceinline bool HasKey(const K &key)
     {
         return !map.empty() && map.find(key) != map.end();
@@ -135,9 +133,4 @@ template <class T, class K> const T &StringMap<T, K>::GetValueOrDefault(const Co
         return cursor.first->second;
     }
     return defaultValue;
-}
-
-template <class T, class K> bool StringMap<T, K>::Contains(const K &key)
-{
-    return !map.empty() && map.find(key) != map.end();
 }

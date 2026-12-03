@@ -24,12 +24,6 @@ void Fesl::FeslUnknown_0042C430::FUN_0042C430(unsigned key, int arg)
         handler->OnActivate(arg);
 }
 
-// FUNCTION: 0x0042C420
-void Fesl::FeslUnknown_0042C430::FUN_0042C420()
-{
-    this->FeslUnknown_0042C430::~FeslUnknown_0042C430();
-}
-
 // Scalar deleting destructor emitted for the callback dispatcher.
 // FUNCTION: 0x0042EB70 Fesl::FeslUnknown_0042C430::`scalar deleting destructor'
 
