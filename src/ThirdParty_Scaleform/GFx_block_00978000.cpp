@@ -1,3 +1,4 @@
+// FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GMemory.h"
 #include "gfx/GMatrix2D.h"
 #include <math.h>
@@ -173,68 +174,4 @@ float __stdcall FUN_00979510(int param_1)
     if (p != 0)
         value = *(FourValues *)((char *)p + 0x10);
     return (float)value.a * 0.6666666666666666;
-}
-
-// From src/ThirdParty_Scaleform/0x00979670_FUN_00979670.cpp
-// FUNCTION: 0x00979670
-void Unnamed::FUN_00979670(unsigned int index)
-{
-    if (index >= unk8)
-    {
-        unsigned int n = unk10 + unk8;
-        void **p = (void **)GMemory::Alloc(n * 4);
-        if (unkC)
-        {
-            memcpy(p, unkC, unk4 * 4);
-            if (unkC)
-                GMemory::Free(unkC);
-        }
-        unk8 += unk10;
-        unkC = p;
-    }
-    unkC[index] = GMemory::Alloc(0xc00);
-    ++unk4;
-}
-
-// From src/ThirdParty_Scaleform/0x00979750_FUN_00979750.cpp
-// FUNCTION: 0x00979750
-void Holder::FUN_00979750(unsigned n)
-{
-    if (n <= 0)
-    {
-        FUN_009D78F0(this);
-        return;
-    }
-    unsigned size;
-    if (n < 8)
-        size = 8;
-    else
-    {
-        float a = (float)log((float)(n - 1));
-        float b = (float)(a / 0.6931471824645996);
-        float c = (float)(b + 1.0);
-        size = 1 << (unsigned)c;
-    }
-    Holder h;
-    h.data = 0;
-    h.data = (Data *)GMemory::Alloc(size * 20 + 8);
-    h.data->unk0 = 0;
-    h.data->count = size - 1;
-    for (unsigned i = 0; i < size; ++i)
-        h.data->elems[i].flag = -2;
-    if (data)
-    {
-        unsigned count = data->count;
-        for (unsigned i = 0; i <= count; ++i)
-        {
-            Elem *e = &data->elems[i];
-            if (e->flag != -2)
-            {
-                h.FUN_00979F50(&e->a, Hash(&e->a));
-                e->flag = -2;
-            }
-        }
-        GMemory::Free(data);
-    }
-    data = h.data;
 }
