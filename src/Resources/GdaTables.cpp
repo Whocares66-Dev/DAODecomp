@@ -19,7 +19,8 @@ extern ECBase::ECString g_emptyString;
 
 typedef stdext::hash_map<unsigned int, ECBase::ECString> AnimNameMap;
 
-template <> AnimNameMap::size_type AnimNameMap::count(const unsigned int &) const;
+// FUNCTION: 0x005CAA60 IdMap<ECBase::ECString>::Contains
+template bool IdMap<ECBase::ECString>::Contains(const unsigned int &id);
 
 namespace GdaTables
 {
@@ -260,7 +261,7 @@ void GdaTables::ClearAnimNames()
 
 static __forceinline bool ContainsAnimationName(const unsigned int &key)
 {
-    return g_rules != 0 && static_cast<unsigned char>(GdaTables::s_animNameById.map.count(key)) != 0;
+    return g_rules != 0 && GdaTables::s_animNameById.Contains(key);
 }
 
 // FUNCTION: 0x005CB720

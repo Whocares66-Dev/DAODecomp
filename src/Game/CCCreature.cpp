@@ -11655,7 +11655,13 @@ void CCCreature::UpdatePerception()
 extern const unsigned int DAT_00AF0468;
 
 template <>
-CCCreature::SoundSetMap::size_type CCCreature::SoundSetMap::_Mybase::count(const ECBase::ECString &key) const;
+CCCreature::SoundSetMap::iterator CCCreature::SoundSetMap::_Mybase::lower_bound(const ECBase::ECString &key);
+
+// FUNCTION: 0x005066E0 CCCreature::SoundSetData::Contains
+bool CCCreature::SoundSetData::Contains(const ECBase::ECString &key)
+{
+    return !map.empty() && map.find(key) != map.end();
+}
 
 // FUNCTION: 0x006BD0E0
 void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
@@ -11701,7 +11707,7 @@ void CCCreature::ForScript_SetSoundSet(void *nameArg, int flag)
                     if (hasEntry)
                     {
                         ECBase::ECString fxe = ECBase::ECString(static_cast<long>(entryId), 0) + L"_m.fxe";
-                        if (static_cast<unsigned char>(soundSetData.map.count(fxe)) == 0)
+                        if (!soundSetData.Contains(fxe))
                         {
                             Resources res = Resources::FindNoWait(&fxe, DAT_00AF0468);
                             if (res.State() != 3)

@@ -23,9 +23,11 @@ extern "C" int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
 
 typedef stdext::hash_map<ECBase::ECString, GraphicsStructures::Morph::NodeInfo> MorphNodeMap;
 
-template <> MorphNodeMap::size_type MorphNodeMap::_Mybase::count(const ECBase::ECString &) const;
 
 template <> GraphicsStructures::Morph::NodeInfo &MorphNodeMap::operator[](const ECBase::ECString &);
+template <> MorphNodeMap::iterator MorphNodeMap::_Mybase::lower_bound(const ECBase::ECString &);
+// FUNCTION: 0x005066E0 StringMap<GraphicsStructures::Morph::NodeInfo,ECBase::ECString>::Contains
+template bool StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::Contains(const ECBase::ECString &);
 
 extern ECBase::ECString g_morphNameAttribute;
 
@@ -248,7 +250,7 @@ bool GraphicsStructures::MorphBuilderXML::EndChildElement(const wchar_t *name, v
             MorphNodeXMLBuilder *c = static_cast<MorphNodeXMLBuilder *>(child);
             if (c->flag64)
             {
-                if (!(unsigned char)morph->nodes.map.count(c->morphName))
+                if (!morph->nodes.Contains(c->morphName))
                 {
                     MorphNodeMap *m = &morph->nodes.map;
                     Morph::NodeInfo &n = m->operator[](c->morphName);

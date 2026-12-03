@@ -62,12 +62,12 @@ template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &va
 
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-template <>
-stdext::hash_map<ECBase::ECString, int>::size_type stdext::_Hash<stdext::_Hmap_traits<
-    ECBase::ECString, int, stdext::hash_compare<ECBase::ECString, std::less<ECBase::ECString> >,
-    std::allocator<std::pair<const ECBase::ECString, int> >, false> >::count(const ECBase::ECString &key) const;
 
 template <> int &stdext::hash_map<ECBase::ECString, int>::operator[](const ECBase::ECString &key);
+template <>
+StringMap<int, ECBase::ECString>::Map::iterator StringMap<int, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &key);
+// FUNCTION: 0x005066E0 StringMap<int,ECBase::ECString>::Contains
+template bool StringMap<int, ECBase::ECString>::Contains(const ECBase::ECString &key);
 
 template <>
 stdext::hash_map<ECBase::ECString, int>::size_type stdext::_Hash<stdext::_Hmap_traits<
@@ -1786,7 +1786,7 @@ void CCCreatureStats::AddAbility(unsigned int ability, int unused, unsigned int 
             g_rules->GetInt(1, ab, 0xde32796d, (int *)&local4c);
             ECBase::ECString local48;
             g_rules->GetString(0x6f, local4c, 0x70f463fa, &local48);
-            if (!(unsigned char)animationTrees.map.count(local48))
+            if (!animationTrees.Contains(local48))
             {
                 creature->ApplyAnimationTree(0, &local48, false);
             }
@@ -1948,7 +1948,7 @@ void CCCreatureStats::RemoveAbility(unsigned int ability, int type, ECBase::ECSt
                 g_rules->GetInt(1, ab, 0xde32796d, (int *)&local4c);
                 ECBase::ECString t;
                 g_rules->GetString(0x6f, local4c, 0x70f463fa, &t);
-                if ((unsigned char)animationTrees.map.count(t))
+                if (animationTrees.Contains(t))
                 {
                     animationTrees.map[t] -= 1;
                     if (animationTrees.map[t] == 0)
