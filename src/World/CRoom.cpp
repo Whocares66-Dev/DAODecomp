@@ -299,6 +299,8 @@ void CRoom::DeleteObjectTasks()
     objectTasks.Clear(false);
 }
 
+void ProfileLoadTag(int);
+
 // FUNCTION: 0x005D2B80
 void CRoom::QueueObjectTasks()
 {
@@ -309,7 +311,7 @@ void CRoom::QueueObjectTasks()
     unsigned int n = placements->count;
     ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask *> *vec = &objectTasks;
     vec->ReserveIfAboveSize(n);
-    Stub::NoOp(10);
+    ProfileLoadTag(10);
     unsigned int i = 0;
     EC::ModelPlacement *entry;
     if (n > 0)
@@ -329,7 +331,7 @@ void CRoom::QueueObjectTasks()
             ++entry;
         } while (i < n);
     }
-    Stub::NoOp(10);
+    ProfileLoadTag(10);
     if (!vec->empty())
         objectsPending = 1;
     else
@@ -549,8 +551,8 @@ void CRoom::SetState(int state, EC::ChunkManager *chunks, int unused)
 // FUNCTION: 0x005D32F0
 CRoom::~CRoom()
 {
-    visibilityList.FUN_005198D0(false);
-    modelPlacements.unk4 = 0;
+    visibilityList.Clear(false);
+    modelPlacements.count = 0;
     QueueFreeLevelMemory(0);
 }
 
@@ -593,8 +595,8 @@ void CRoom::CountModelUses(void *counts)
             ECBase::ECString &name = params->name;
             if (!name.empty())
             {
-                Graphics::IBaseObject *object = static_cast<Graphics::IBaseObject *>(
-                    Stub::GraphicsStructuresManager_Get_0x555810()->CreateObject(params));
+                Graphics::IBaseObject *object =
+                    static_cast<Graphics::IBaseObject *>(GraphicsStructures::GetManager()->CreateObject(params));
                 if (object != 0)
                 {
                     {
@@ -679,28 +681,6 @@ inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const
 }
 } // namespace Gff4
 
-inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *out, void *valueRef)
-{
-    unsigned int local[2];
-    Field *field = static_cast<Field *>(valueRef);
-    ListPointer *list = static_cast<ListPointer *>(out);
-    if (field != 0)
-    {
-        unsigned int offset = *reinterpret_cast<unsigned int *>(dataPtr + field->unk08);
-        if (offset != ~0u)
-        {
-            ImageHeader *header = reinterpret_cast<ImageHeader *>(*GetQword_0x0(local));
-            char *data = reinterpret_cast<char *>(header) + header->dataBase;
-            list->offset = offset;
-            list->data = data;
-            return out;
-        }
-    }
-    list->data = 0;
-    list->offset = ~0u;
-    return out;
-}
-
 inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const void *valueRef,
                                                                        const float *defaultValue)
 {
@@ -721,41 +701,11 @@ inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *out
     return outVector3;
 }
 
-inline __declspec(noinline) Math::Vector4f *Gff4::StructReader::ReadFloatVector3(Math::Vector4f *outVector3,
-                                                                                 const void *valueRef,
-                                                                                 const Math::Vector4f &defaultValue)
-{
-    if (valueRef != 0)
-    {
-        unsigned int local[2];
-        unsigned int *p = GetQword_0x0(local);
-        ImageHeader *header = reinterpret_cast<ImageHeader *>(*p);
-        const char *base = reinterpret_cast<const char *>(header) + header->dataBase;
-        const Field *field = static_cast<const Field *>(valueRef);
-        int offset = dataPtr + field->unk08 - base;
-        CopyFloatVector3(&outVector3->x, base, offset);
-        return outVector3;
-    }
-    outVector3->x = defaultValue.x;
-    outVector3->y = defaultValue.y;
-    outVector3->z = defaultValue.z;
-    return outVector3;
-}
-
 inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3ById(void *outVector3, int fieldId,
                                                                            const float *defaultValue)
 {
     TemplateView buf;
     ReadFloatVector3(outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
-    return outVector3;
-}
-
-inline __declspec(noinline) Math::Vector4f Gff4::StructReader::ReadFloatVector3ById(int fieldId,
-                                                                                    const float *defaultValue)
-{
-    Math::Vector4f outVector3;
-    TemplateView buf;
-    ReadFloatVector3(&outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
     return outVector3;
 }
 
@@ -774,10 +724,14 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
         return false;
     unsigned int size = res.Size();
     Gff4::ImageView image(res.Data(), size);
-    Gff4::StructReader root = image.GetRootStructReader();
+    Gff4::StructReader root;
+    image.GetRootStructReader(&root);
     {
         Math::Vector4f zero(0.0f, 0.0f, 0.0f);
-        _mm_store_ps(&positionX, root.ReadFloatVector3ById(Gff4::FieldId::Position, &zero.x).v);
+        Math::Vector4f pos;
+        _mm_store_ps(
+            &positionX,
+            static_cast<Math::Vector4f *>(root.ReadFloatVector3ById(&pos, Gff4::FieldId::Position, &zero.x))->v);
     }
     {
         Math::Vector4f identity(0.0f, 0.0f, 0.0f, 1.0f);

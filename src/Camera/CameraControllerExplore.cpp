@@ -715,7 +715,22 @@ void CameraControllerExplore::EaseTacticalHeight(float dt, PartyMembers *party)
     }
 }
 
-inline Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
+static __forceinline int *InputAxisPair(int *out, const int &key)
+{
+    typedef int *(Input::*AxisPairConstFn)(int *, const int &);
+    return (Input::Get()->*reinterpret_cast<AxisPairConstFn>(
+                               static_cast<int *(Input::*)(int *, int *)>(&Input::AxisPair)))(out, key);
+}
+
+static __forceinline bool InputIsDown(const int &key)
+{
+    typedef bool (Input::*IsDownConstFn)(const int &);
+    return (Input::Get()->*reinterpret_cast<IsDownConstFn>(static_cast<bool (Input::*)(int *)>(&Input::IsDown)))(key);
+}
+
+// The visible x87 body lets VC8 preserve the original XMM load scheduling in
+// PartyInView / UpdateFocus. Kept out of line, as in the executable (0x00451A30).
+inline __declspec(noinline) Vector3 *Vector3::Normalized(Vector3 *__restrict out, const Vector3 *v)
 {
     float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
     if (lenSq <= 0.000001f)
@@ -856,7 +871,7 @@ void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *tar
         else
         {
             int mouse[2];
-            Input::Get()->AxisPair(mouse, 0x2b);
+            InputAxisPair(mouse, 0x2b);
             Math::Vector4f mouseNear;
             Math::Vector4f mouseFar;
             Math::Vector4f anchorNear;
@@ -899,7 +914,7 @@ void CameraControllerExplore::PlayerPan(float dt, PanInput *input, CCObject *tar
     else
     {
         int mouse[2];
-        Input::Get()->AxisPair(mouse, 0x2b);
+        InputAxisPair(mouse, 0x2b);
         panDragAnchor.x = mouse[0];
         panDragAnchor.y = mouse[1];
         AddToVector4f(&panOffset, dragPanOffset.v);
@@ -1112,7 +1127,7 @@ void CameraControllerExplore::TacticalStep(float dt, CCObject *target, PartyMemb
             PullToParty(dt, inView, party);
             if (inView)
             {
-                rig->orientation.GetYAxis(&local.x);
+                rig->orientation.GetYAxis(reinterpret_cast<Vector3 *>(&local));
                 *(__m128 *)&flatForward = *(__m128 *)&local;
                 flatForward.z = 0.0f;
                 Vector3 *n = Vector3::Normalized((Vector3 *)&local, (Vector3 *)&flatForward);
@@ -1129,8 +1144,8 @@ void CameraControllerExplore::TacticalStep(float dt, CCObject *target, PartyMemb
                                                                       int *, char *);
                 const ReadCameraInput readCameraInput = &CameraControllerBase::ReadInput;
                 (this->*readCameraInput)(&local30, &local30, &local30, dt, &x, &y, &directional);
-                bool d1 = Input::Get()->IsDown(0xe);
-                bool d2 = Input::Get()->IsDown(0x10);
+                bool d1 = InputIsDown(0xe);
+                bool d2 = InputIsDown(0x10);
                 if (!d1 && (d2 || directional))
                 {
                     PanInput *v = (PanInput *)&local;
@@ -1158,28 +1173,9 @@ static __forceinline unsigned char IsActive(const Camera::VectorEase &ease)
 
 static __forceinline void GetCameraYAxis(CameraRig &camera, AxisVector3 &axis)
 {
-    camera.orientation.GetYAxis(&axis.x);
+    camera.orientation.GetYAxis(reinterpret_cast<Vector3 *>(&axis));
 }
 
-// The aligned overload shares the executable body at 0x00451A30.
-inline __declspec(noinline) Math::Vector4f *Vector3::Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v)
-{
-    float lenSq = v->x * v->x + v->y * v->y + v->z * v->z;
-    if (lenSq <= 0.000001f)
-    {
-        Vector3 *u = ((Vector3 *)&Vector3f::UnitX());
-        out->x = u->x;
-        out->y = u->y;
-        out->z = u->z;
-        return out;
-    }
-    float len = (float)sqrt((double)lenSq);
-    float r = 1.0f / len;
-    out->x = v->x * r;
-    out->y = v->y * r;
-    out->z = v->z * r;
-    return out;
-}
 // FUNCTION: 0x00771250
 void CameraControllerExplore::UpdateFocus(float dt)
 {
@@ -1220,7 +1216,7 @@ void CameraControllerExplore::UpdateFocus(float dt)
         crossInput.x = cross.x;
         crossInput.y = cross.y;
         crossInput.z = cross.z;
-        Vector3::Normalized(&offset, &crossInput);
+        Vector3::Normalized(reinterpret_cast<Vector3 *>(&offset), reinterpret_cast<const Vector3 *>(&crossInput));
     }
     Vector3f flat;
     flat.x = offset.x;

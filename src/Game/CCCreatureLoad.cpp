@@ -51,7 +51,7 @@ int CCCreature::LoadFromStruct(void *saveStruct)
         CCObject::LoadFromStruct(block);
         importance = -1;
         if (block->HasField(0x3f87) && !block->IsFieldUnset(0x3f87))
-            importance = block->GetRawDword(0x3f87, reinterpret_cast<const unsigned int &>(importance));
+            importance = block->GetRawDword(0x3f87, reinterpret_cast<unsigned int *>(&importance));
         unsigned savedValue;
         if (block->HasField(0x3f4b))
         {
@@ -84,7 +84,7 @@ int CCCreature::LoadFromStruct(void *saveStruct)
                     data = *reinterpret_cast<const Gff4::BlockRef *>(
                         &reinterpret_cast<Gff4::BlockRef &>(ref).ResolveReference());
                 else
-                    data = *block->GetStructField(&Gff4::BlockRef(), 0x3f51);
+                    data = block->GetStructField(0x3f51);
                 if (data.block && stats.Get())
                     (*stats.GetValueAddress())->LoadFromStruct(&data);
                 UpdateCanLevelUp();
@@ -194,11 +194,10 @@ int CCCreature::LoadFromStruct(void *saveStruct)
                 rank.Set(value);
             }
             if (block->HasField(0x3f7e))
-                treasureCategory = block->GetRawDword(0x3f7e, reinterpret_cast<const unsigned int &>(treasureCategory));
+                treasureCategory = block->GetRawDword(0x3f7e, reinterpret_cast<unsigned int *>(&treasureCategory));
             if (block->HasField(0x3fc0))
             {
-                Gff4::BlockRef list;
-                block->GetStructField(&list, 0x3fc0);
+                Gff4::BlockRef list = block->GetStructField(0x3fc0);
                 appearance->LoadFromStruct(&list);
             }
         }
@@ -334,7 +333,7 @@ int CCCreature::LoadFromStruct(void *saveStruct)
         if (block->HasField(0x405e) && !block->IsFieldUnset(0x405e))
         {
             void *const def = 0;
-            ECBase::ECString name = block->GetStringById(0x405e, &def);
+            ECBase::ECString name = block->GetStringById(0x405e, *reinterpret_cast<const ECBase::ECString *>(&def));
             if (!name.empty())
             {
                 creaturePoolRef.Ensure(name);
@@ -352,7 +351,8 @@ int CCCreature::LoadFromStruct(void *saveStruct)
         }
         if (block->HasField(0x4061) && !block->IsFieldUnset(0x4061))
         {
-            decayTime = block->GetRawDword(0x4061, 0u);
+            unsigned int def = 0;
+            decayTime = block->GetRawDword(0x4061, &def);
         }
         return 1;
     }

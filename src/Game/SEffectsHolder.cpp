@@ -16,7 +16,7 @@ struct VisualEffectMatchers
         matcher.fn = (void *)EffectMatcher::InvalidWordIs;
         matcher.arg = 0;
         matcher.flag = false;
-        matchers.PushBack(matcher);
+        matchers.push_back(matcher);
     }
     ~VisualEffectMatchers()
     {
@@ -28,11 +28,11 @@ struct DeathEffectMatchers
     EffectMatcherVector matchers;
     __forceinline DeathEffectMatchers() : matchers(0)
     {
-        EffectMatcherDesc desc;
+        EffectMatcher desc;
         desc.fn = (void *)EffectMatcher::DurationTypeIs;
-        desc.durationType = 6;
+        desc.arg = 6;
         desc.flag = 0;
-        matchers.PushBack(&desc);
+        matchers.push_back(desc);
     }
     ~DeathEffectMatchers() throw()
     {
@@ -43,7 +43,7 @@ struct IdMatchers : public EffectMatcherVector
 {
     __forceinline IdMatchers(int effectId) : EffectMatcherVector(0)
     {
-        PushBack(EffectMatcher(effectId));
+        push_back(EffectMatcher(effectId));
     }
 };
 
@@ -130,7 +130,7 @@ bool SEffectsHolder::HasTopDeathEffect(bool requireFlag3)
 bool SEffectsHolder::HasEffectOfType(int type)
 {
     EffectMatcherVector matchers(0);
-    matchers.PushBack(EffectMatcher(EffectMatcher::TypeIs, type, 0));
+    matchers.push_back(EffectMatcher(EffectMatcher::TypeIs, type, 0));
     std::vector<void *> pattern(0);
     if (this->GetEffectList() != 0)
     {
@@ -154,8 +154,14 @@ void SEffectsHolder::StartHeldVisualEffect(int effectId)
     }
     if (manager)
     {
-        manager->ForEachMatchingEffect(this, EffectMatcherVector(EffectMatcher::IdIs, effectId, false),
-                                       &EffectsManager::StartHeldVisualCallback);
+        typedef void (EffectsManager::*ForEachRefFn)(SEffectsHolder *, const EffectMatcherVector &,
+                                                     int (EffectsManager::*)(SEffectsHolder *, CGameEffect *));
+        (manager->*reinterpret_cast<ForEachRefFn>(
+                       static_cast<void (EffectsManager::*)(SEffectsHolder *, EffectMatcherVector *,
+                                                            int (EffectsManager::*)(SEffectsHolder *, CGameEffect *))>(
+                           &EffectsManager::ForEachMatchingEffect)))(
+            this, EffectMatcherVector((EffectMatcher::Fn)EffectMatcher::IdIs, effectId, false),
+            &EffectsManager::StartHeldVisualCallback);
     }
 }
 
@@ -201,7 +207,7 @@ void SEffectsHolder::StopEffectVisualsMatching(EffectMatcherVector *filter)
         matcher.fn = (void *)EffectMatcher::InvalidWordIs;
         matcher.arg = 0;
         matcher.flag = false;
-        matchers->PushBack(matcher);
+        matchers->push_back(matcher);
         mgr->ForEachMatchingEffect(this, matchers, &EffectsManager::RemoveVisualEffectKeep);
     }
 }
@@ -350,31 +356,37 @@ unsigned char SEffectsHolder::IsNotDeathblowing()
 }
 
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void SEffectsHolder::RemoveVfx(int,int)
-{}
+void SEffectsHolder::RemoveVfx(int, int)
+{
+}
 
 // the exe folds this trivial body with Stub::ReturnZero (0x004137B0)
-AnimBase * SEffectsHolder::GetAnimation()
+AnimBase *SEffectsHolder::GetAnimation()
 {
     return 0;
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SEffectsHolder::ApplyCameraShake(void *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SEffectsHolder::PlayAnimation(unsigned int)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SEffectsHolder::QueueEffectAnimation(CGameEffect *)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SEffectsHolder::SetAnimationPaused(unsigned char)
-{}
+{
+}
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void SEffectsHolder::SetFadeScale(float)
-{}
+{
+}

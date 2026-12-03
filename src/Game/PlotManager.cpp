@@ -72,7 +72,8 @@ static __forceinline const wchar_t *ReadPlotString(Gff4::StructReader &reader, u
 
 static __forceinline bool PlotsHasFlag(Plots &plots, unsigned int plotIndex, int flagId)
 {
-    return plots.FindFlagStruct(plotIndex, flagId).dataPtr != 0;
+    Gff4::StructReader reader;
+    return plots.FindFlagStruct(&reader, plotIndex, flagId)->dataPtr != 0;
 }
 
 static __forceinline bool PlotsHasFlagViaReader(Plots &plots, unsigned int plotIndex, int flagId)
@@ -317,11 +318,15 @@ static __forceinline unsigned int PlotCount(Plots &plots)
     return count;
 }
 
+typedef Gff4::StructReader *(Plots::*GetPlotStructOutFn)(Gff4::StructReader *, unsigned int);
+
 static __forceinline unsigned int PlotWord(Plots &plots, unsigned index, unsigned id, unsigned &fallback)
 {
     __declspec(align(8)) Gff4::StructReader reader;
     __declspec(align(8)) Gff4::TemplateView view;
-    Gff4::StructReader *plot = plots.GetPlotStruct(&reader, index);
+    Gff4::StructReader *plot =
+        (plots.*reinterpret_cast<GetPlotStructOutFn>(
+                    static_cast<Gff4::StructReader (Plots::*)(unsigned int)>(&Plots::GetPlotStruct)))(&reader, index);
     Gff4::Field *field = plot->GetTemplateView(&view)->FindFieldById(id);
     return plot->ReadDword(field, &fallback);
 }
@@ -330,7 +335,9 @@ static __forceinline const wchar_t *PlotString(Plots &plots, unsigned index, uns
 {
     __declspec(align(8)) Gff4::StructReader reader;
     __declspec(align(8)) Gff4::TemplateView view;
-    Gff4::StructReader *plot = plots.GetPlotStruct(&reader, index);
+    Gff4::StructReader *plot =
+        (plots.*reinterpret_cast<GetPlotStructOutFn>(
+                    static_cast<Gff4::StructReader (Plots::*)(unsigned int)>(&Plots::GetPlotStruct)))(&reader, index);
     Gff4::Field *field = plot->GetTemplateView(&view)->FindFieldById(id);
     return static_cast<const wchar_t *>(plot->ReadStringPtr(field, &fallback));
 }
@@ -403,10 +410,13 @@ typedef ECBase::ECHashMap<ECBase::ECString, PlotEntry> PlotHashMap;
 
 static __forceinline void ReadPlotFlags(PlotEntry &entry, Gff4::BlockRef &item)
 {
-    entry.a2 = item.GetRawDword(0x4013, 0u);
-    entry.a3 = item.GetRawDword(0x4014, 0u);
-    entry.a4 = item.GetRawDword(0x4015, 0u);
-    entry.a5 = item.GetRawDword(0x4016, 0u);
+    typedef unsigned int (Gff4::BlockRef::*GetRawDwordRefFn)(unsigned int, const unsigned int &);
+    const GetRawDwordRefFn getRawDword = reinterpret_cast<GetRawDwordRefFn>(
+        static_cast<unsigned int (Gff4::BlockRef::*)(unsigned int, unsigned int *)>(&Gff4::BlockRef::GetRawDword));
+    entry.a2 = (item.*getRawDword)(0x4013, 0u);
+    entry.a3 = (item.*getRawDword)(0x4014, 0u);
+    entry.a4 = (item.*getRawDword)(0x4015, 0u);
+    entry.a5 = (item.*getRawDword)(0x4016, 0u);
 }
 
 // FUNCTION: 0x0075E300
@@ -429,7 +439,7 @@ void PlotManager::Load(void *saveStruct)
             if (item.block)
             {
                 void *const empty = 0;
-                ECBase::ECString key = item.GetStringById(0x4012, &empty);
+                ECBase::ECString key = item.GetStringById(0x4012, *reinterpret_cast<const ECBase::ECString *>(&empty));
                 if (!plots.map.empty() && reinterpret_cast<PlotHashMap &>(plots).find(key) != plots.map.end())
                 {
                     ReadPlotFlags(*plots.FindOrDefault(key), item);
@@ -868,7 +878,9 @@ inline unsigned int Plots::GetPlotEntryType(unsigned int plotIndex)
 {
     unsigned int defaultValue = 0;
     Gff4::StructReader plot;
-    Gff4::StructReader *reader = GetPlotStruct(&plot, plotIndex);
+    Gff4::StructReader *reader =
+        (this->*reinterpret_cast<GetPlotStructOutFn>(
+                    static_cast<Gff4::StructReader (Plots::*)(unsigned int)>(&Plots::GetPlotStruct)))(&plot, plotIndex);
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(13022);
     return reader->ReadDword(field, &defaultValue);
@@ -878,7 +890,9 @@ inline const wchar_t *Plots::GetPlotGuid(unsigned int plotIndex)
 {
     const wchar_t *defaultValue = 0;
     Gff4::StructReader plot;
-    Gff4::StructReader *reader = GetPlotStruct(&plot, plotIndex);
+    Gff4::StructReader *reader =
+        (this->*reinterpret_cast<GetPlotStructOutFn>(
+                    static_cast<Gff4::StructReader (Plots::*)(unsigned int)>(&Plots::GetPlotStruct)))(&plot, plotIndex);
     Gff4::TemplateView view;
     Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(13007);
     return static_cast<const wchar_t *>(reader->ReadStringPtr(field, &defaultValue));

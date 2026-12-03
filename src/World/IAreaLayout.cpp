@@ -263,7 +263,10 @@ bool IAreaLayout::Load(void *name, int arg2)
     chunks->ReadLightSubsets(&reader);
 
     s10 = reader.ReadWStringById(0xbd1, ECBase::ECString());
-    sunlightColor = reader.ReadVector4ById(0xc50, Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f));
+    {
+        Math::PointUA4f def(0.0f, 0.0f, 0.0f, 0.0f);
+        reader.ReadVector4ById(&sunlightColor, 0xc50, &def);
+    }
     {
         Math::Vector4f direction;
         reader.ReadFloatVector3(&direction, reader.GetTemplateView().FindFieldById(0xc4e),
@@ -271,7 +274,10 @@ bool IAreaLayout::Load(void *name, int arg2)
         sunlightDirection.v = direction.v;
     }
     if (reader.GetTemplateView().FindFieldById(0xc4d))
-        sunlightCharacterColor = reader.ReadVector4ById(0xc4d, Math::PointUA4f(0.0f, 0.0f, 0.0f, 0.0f));
+    {
+        Math::PointUA4f def(0.0f, 0.0f, 0.0f, 0.0f);
+        reader.ReadVector4ById(&sunlightCharacterColor, 0xc4d, &def);
+    }
     else
         sunlightCharacterColor = sunlightColor;
 
@@ -307,8 +313,16 @@ bool IAreaLayout::Load(void *name, int arg2)
                 Gff4::StructReader room = list.GetStructElement(i);
                 int id = room.ReadDwordById(0xbd7, &idDefault);
                 const wchar_t *label = static_cast<const wchar_t *>(room.ReadStringById(0xbd9, &labelDefault));
-                Math::Vector4f min = room.ReadFloatVector3ById(0xc44, Math::Vector4f(0.0f, 0.0f, 0.0f));
-                Math::Vector4f max = room.ReadFloatVector3ById(0xc45, Math::Vector4f(0.0f, 0.0f, 0.0f));
+                Math::Vector4f min;
+                {
+                    Math::Vector4f def(0.0f, 0.0f, 0.0f);
+                    room.ReadFloatVector3ById(&min, 0xc44, &def.x);
+                }
+                Math::Vector4f max;
+                {
+                    Math::Vector4f def(0.0f, 0.0f, 0.0f);
+                    room.ReadFloatVector3ById(&max, 0xc45, &def.x);
+                }
                 roomIdOfCell.Insert(i, id);
                 roomBounds.insert(id, EC::RoomBounds(&min.x, &max.x, label));
             }
@@ -323,7 +337,9 @@ bool IAreaLayout::Load(void *name, int arg2)
         }
         if (ReadByteField(reader, 0xc60))
         {
-            v100.v = reader.ReadFloatVector3ById(0xc5d, Math::Vector4f(0.0f, 0.0f, 0.0f)).v;
+            Math::Vector4f def(0.0f, 0.0f, 0.0f);
+            Math::Vector4f tmp;
+            v100.v = static_cast<Math::Vector4f *>(reader.ReadFloatVector3ById(&tmp, 0xc5d, &def.x))->v;
             v110.z = ReadFloatId(reader, 0xc61);
             v110.x = ReadFloatId(reader, 0xc5e);
             v110.y = ReadFloatId(reader, 0xc5f);
@@ -392,4 +408,3 @@ void *IAreaLayout::GetLayoutChunk()
 // The fixed array's destructor (a jump to Core::PointerArray::Free); the linker folds every instantiation's copy into
 // this one.
 // FUNCTION: 0x005C8CA0 FixedArray<IRoomLayout *>::~FixedArray
-

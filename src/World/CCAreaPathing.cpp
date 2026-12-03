@@ -10,6 +10,7 @@ template __declspec(noinline) std::vector<CCCreature *>::size_type std::vector<C
 #include <xmmintrin.h>
 #include <fvec.h>
 #include "CCArea.h"
+#include "Geometry.h"
 #include "CCCreature.h"
 #include "CCObject.h"
 #include "CCPlayer.h"
@@ -398,8 +399,14 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Vector3 *direction, fl
         do
         {
             float offset = (float)jitter;
-            Vector3f rotated =
-                Vector3::RotateAboutAxis(forward, reinterpret_cast<const Vector3 &>(Vector3f::UnitZ()), (double)angle * degreesToRadians + offset);
+            struct __declspec(align(16)) RawVec3f
+            {
+                float x, y, z, w;
+            };
+            RawVec3f rotated;
+            Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&rotated), reinterpret_cast<const Vector3 *>(&forward),
+                                     reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()),
+                                     (double)angle * degreesToRadians + offset);
             Math::Vector4f delta;
             delta.x = radius * rotated.x;
             delta.y = rotated.y * radius;
@@ -418,8 +425,10 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Vector3 *direction, fl
             }
             if (angle > 5)
             {
-                Vector3f opposite =
-                    Vector3::RotateAboutAxis(forward, reinterpret_cast<const Vector3 &>(Vector3f::UnitZ()), offset - (double)angle * degreesToRadians);
+                RawVec3f opposite;
+                Vector3::RotateAboutAxis(
+                    reinterpret_cast<Vector3 *>(&opposite), reinterpret_cast<const Vector3 *>(&forward),
+                    reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()), offset - (double)angle * degreesToRadians);
                 Math::Vector4f otherDelta;
                 otherDelta.x = radius * opposite.x;
                 otherDelta.y = radius * opposite.y;
@@ -721,10 +730,14 @@ void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filte
     }
 }
 
-namespace Geometry
+static __forceinline int SegmentSphereIntersections7(const Math::Vector4f *center, float radius,
+                                                     const Math::Vector4f *start, const Math::Vector4f *end,
+                                                     Math::Vector4f *out1, Math::Vector4f *out2, int flag)
 {
-int SegmentSphereIntersections(const Math::Vector4f *center, float radius, const Math::Vector4f *start,
-                               const Math::Vector4f *end, Math::Vector4f *out1, Math::Vector4f *out2, int flag);
+    typedef int(__cdecl * SegSphere7Fn)(const Math::Vector4f *, float, const Math::Vector4f *, const Math::Vector4f *,
+                                        Math::Vector4f *, Math::Vector4f *, int);
+    return reinterpret_cast<SegSphere7Fn>(&Geometry::SegmentSphereIntersections)(center, radius, start, end, out1, out2,
+                                                                                 flag);
 }
 
 static __forceinline Math::Vector4f FromSimd(__m128 v)
@@ -793,8 +806,7 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
             if (Dot(delta, dir) >= 0.0f)
             {
                 Math::Vector4f a(0.0f, 0.0f, 0.0f), b(0.0f, 0.0f, 0.0f);
-                int count =
-                    Geometry::SegmentSphereIntersections(center, otherRadius, &creature->position, &end, &a, &b, 0);
+                int count = SegmentSphereIntersections7(center, otherRadius, &creature->position, &end, &a, &b, 0);
                 if (radius > static_cast<double>(0.2f))
                 {
                     if (count > 0)
@@ -803,13 +815,13 @@ void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, 
                     {
                         Math::Vector4f leftEnd, rightEnd, leftStart, rightStart;
                     } edges;
-                    if (Geometry::SegmentSphereIntersections(
-                            center, otherRadius, SetEndpoint(edges.leftStart, Add(creature->position, side)),
-                            SetEndpoint(edges.leftEnd, Add(side, end)), &a, &b, 0) > 0)
+                    if (SegmentSphereIntersections7(center, otherRadius,
+                                                    SetEndpoint(edges.leftStart, Add(creature->position, side)),
+                                                    SetEndpoint(edges.leftEnd, Add(side, end)), &a, &b, 0) > 0)
                         continue;
-                    count = Geometry::SegmentSphereIntersections(
-                        center, otherRadius, SetEndpoint(edges.rightStart, Sub(creature->position, side)),
-                        SetEndpoint(edges.rightEnd, Sub(end, side)), &a, &b, 0);
+                    count = SegmentSphereIntersections7(center, otherRadius,
+                                                        SetEndpoint(edges.rightStart, Sub(creature->position, side)),
+                                                        SetEndpoint(edges.rightEnd, Sub(end, side)), &a, &b, 0);
                 }
                 if (count > 0)
                     continue;

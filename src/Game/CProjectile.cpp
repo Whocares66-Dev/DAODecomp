@@ -125,7 +125,7 @@ static __forceinline float Length(const Vector4f &vector, Vector4f &components)
 
 namespace Math
 {
-float __cdecl HomogeneousLength(const Vector4f &v);
+float __cdecl HomogeneousLength(float *v);
 }
 
 extern const double DAT_00AE7118;
@@ -560,8 +560,9 @@ bool CProjectile::LoadModel()
         Math::Vector4f c6(0.0f, 0.0f, 0.0f, 1.0f);
         Math::Vector4f c7(0.0f, 0.0f, 0.0f, 1.0f);
         model->GetWorldBoundingBoxCorners(&c0, &c1, &c2, &c3, &c4, &c5, &c6, &c7);
-        modelLength = Math::HomogeneousLength(Math::Vector4f::SubHomogeneous(c1, c0));
-        modelWidth = Math::HomogeneousLength(Math::Vector4f::SubHomogeneous(c1, c2));
+        Math::Vector4f d;
+        modelLength = Math::HomogeneousLength(&Math::Vector4f::SubHomogeneous(&d, &c1, &c0)->x);
+        modelWidth = Math::HomogeneousLength(&Math::Vector4f::SubHomogeneous(&d, &c1, &c2)->x);
     }
     return true;
 }
@@ -883,7 +884,7 @@ void CProjectile::Launch()
         }
         flyingSound->Stop(false);
         flyingSound->Set3DPosition(&position);
-        flyingSound->Resolve(sound, false, false, 0);
+        flyingSound->Resolve(*reinterpret_cast<const ECBase::ECString *>(&sound), false, false, 0);
         flyingSound->Start(0, false);
     }
     launched = true;
@@ -1289,4 +1290,5 @@ int CProjectile::vf1C0(int, int)
 
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void CProjectile::RestoreState()
-{}
+{
+}

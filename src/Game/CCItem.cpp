@@ -260,7 +260,7 @@ typedef ECBase::ECDynArray<SmartData::Attribute<int> > PropertyArray;
 
 struct PropertyArrayReserve : PropertyArray
 {
-    void FUN_00756510(unsigned int count);
+    void ReserveIfLarger(unsigned int count);
 };
 
 __forceinline unsigned ReadDword(Gff4::BlockRef *source, unsigned id, unsigned initial, unsigned &storage)
@@ -633,14 +633,20 @@ int CCItem::LoadFromListEntry(CResGFF *gff, unsigned int *entry)
         char res1[0x43];
     } buffers;
     char *tmp = buffers.tmp, *out = buffers.out, *res2 = buffers.res2, *res1 = buffers.res1;
+    typedef ResRef *(CResGFF::*ReadFieldCResRefOutFn)(ResRef *, unsigned int *, char *, int *, const CResRef &);
+    const ReadFieldCResRefOutFn readCResRef = reinterpret_cast<ReadFieldCResRefOutFn>(
+        static_cast<ResRef (CResGFF::*)(void *, char *, int *, const CResRef &)>(&CResGFF::ReadFieldCResRef));
+    typedef void (CResRef::*CopyLoweredOutFn)(CResRef *, const CResRef *);
+    const CopyLoweredOutFn copyLowered =
+        reinterpret_cast<CopyLoweredOutFn>(static_cast<CResRef (CResRef::*)(const CResRef &)>(&CResRef::CopyLowered));
     ((CResRef *)tmp)->FromCString("");
-    gff->ReadFieldCResRef((ResRef *)res1, (unsigned int *)entry, "TemplateResRef", &success, *(CResRef *)tmp);
+    (gff->*readCResRef)((ResRef *)res1, (unsigned int *)entry, "TemplateResRef", &success, *(CResRef *)tmp);
     if (success == 0)
     {
         ((CResRef *)tmp)->FromCString("");
         void *src =
-            gff->ReadFieldCResRef((ResRef *)res2, (unsigned int *)entry, "InventoryRes", &success, *(CResRef *)tmp);
-        ((CResRef *)res1)->CopyLowered((CResRef *)out, (const CResRef *)src);
+            (gff->*readCResRef)((ResRef *)res2, (unsigned int *)entry, "InventoryRes", &success, *(CResRef *)tmp);
+        (((CResRef *)res1)->*copyLowered)((CResRef *)out, (const CResRef *)src);
         if (success == 0)
             goto fields;
     }
@@ -715,10 +721,7 @@ void CCItem::EventHandler(int type, int a, void *data, int b, int c)
             ItemPossessor *loc = g_clientExoApp->GetItemPossessorById(ownerId);
             if (loc != 0)
             {
-                int buf[sizeof(ItemMove) / 4];
-                ItemMove *move = (ItemMove *)buf;
-                loc->RemoveItemFromItsLocation(move, this, -1);
-                move->~ItemMove();
+                loc->RemoveItemFromItsLocation(this, -1);
             }
         }
     }
@@ -1485,7 +1488,7 @@ void CCItem::RemoveProperty(int propertyId)
 }
 
 // FUNCTION: 0x00756510
-void PropertyArrayReserve::FUN_00756510(unsigned int count)
+void PropertyArrayReserve::ReserveIfLarger(unsigned int count)
 {
     if (count > InlineSize())
     {
@@ -1725,8 +1728,8 @@ int CCItem::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags
             propertyEffectIds.Clear(false);
             propertyVfxIds.Clear(false);
             unsigned int count = gff->GetListCount(list) + hasOnHit;
-            static_cast<PropertyArrayReserve *>(ids)->FUN_00756510(count);
-            static_cast<PropertyArrayReserve *>(powers)->FUN_00756510(count);
+            static_cast<PropertyArrayReserve *>(ids)->ReserveIfLarger(count);
+            static_cast<PropertyArrayReserve *>(powers)->ReserveIfLarger(count);
             propertyEffectIds.ReserveIfAboveSize(count);
             propertyVfxIds.ReserveIfAboveSize(count);
             for (unsigned int i = 0; i < count; ++i)
@@ -2045,8 +2048,8 @@ int CCItem::LoadFromStruct(void *sourceArg)
                 propertyVfxIds.Clear(false);
 
                 unsigned count = lists.properties.GetListCount();
-                static_cast<PropertyArrayReserve *>(ids)->FUN_00756510(count);
-                static_cast<PropertyArrayReserve *>(powers)->FUN_00756510(count);
+                static_cast<PropertyArrayReserve *>(ids)->ReserveIfLarger(count);
+                static_cast<PropertyArrayReserve *>(powers)->ReserveIfLarger(count);
                 propertyEffectIds.ReserveIfAboveSize(count);
                 propertyVfxIds.ReserveIfAboveSize(count);
                 for (unsigned i = 0; i < lists.properties.GetListCount(); ++i)
@@ -2181,7 +2184,7 @@ int CCItem::CopyFrom(CCItem *src, int flag)
     }
     this->wsB = src->wsB;
     this->wearerId = 0xffffffff;
-    this->unk4AC = src->unk4AC;
+    unk4AC = src->unk4AC;
     this->infiniteStock = src->infiniteStock;
     this->droppable = src->droppable;
     this->stealable = src->stealable;

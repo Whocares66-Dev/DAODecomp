@@ -3,6 +3,7 @@
 
 #include "Math/CollisionOutputParameter.h"
 #include "EC/ChunkManager.h"
+#include "GameModeLoadingState.h"
 #include "EC/CExteriorChunk.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
 #include "Graphics/ISceneInstance.h"
@@ -513,7 +514,7 @@ void EC::ChunkManager::Initialize(Graphics::ISceneInstance *scene)
     Math::Vector4f zero(0.0f, 0.0f, 0.0f);
     _mm_store_ps(&field520.x, _mm_load_ps(&zero.x));
     listener4E4 = 0;
-    reinterpret_cast<Stub *>(this->scene)->SetDword_0x64(this);
+    reinterpret_cast<GameModeLoadingState *>(this->scene)->SetGameLoadStep(reinterpret_cast<int>(this));
     int type = layoutType;
     if (type == 1)
     {
@@ -966,7 +967,10 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     float zero;
     if (field)
     {
-        gff->GetStructField(work.readerStorage, field);
+        typedef void (Gff4::StructReader::*GetStructFieldVoidFn)(void *, void *);
+        (gff->*reinterpret_cast<GetStructFieldVoidFn>(
+                   static_cast<Gff4::StructReader (Gff4::StructReader::*)(Gff4::Field *)>(
+                       &Gff4::StructReader::GetStructField)))(work.readerStorage, field);
         Gff4::StructReader &reader = *reinterpret_cast<Gff4::StructReader *>(work.readerStorage);
         zero = 0.0f;
         liveAtmosphere.m34 =
@@ -1112,7 +1116,10 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     {
         Math::Float4 &a = work.b;
         Math::Float4 &b = work.a;
-        gff->GetStructField(work.readerStorage, field);
+        typedef void (Gff4::StructReader::*GetStructFieldVoidFn)(void *, void *);
+        (gff->*reinterpret_cast<GetStructFieldVoidFn>(
+                   static_cast<Gff4::StructReader (Gff4::StructReader::*)(Gff4::Field *)>(
+                       &Gff4::StructReader::GetStructField)))(work.readerStorage, field);
         Gff4::StructReader &reader = *reinterpret_cast<Gff4::StructReader *>(work.readerStorage);
         zero = 0.0f;
         liveAtmosphere.m54 =

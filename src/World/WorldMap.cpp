@@ -1,3 +1,4 @@
+#include "MapObject.h"
 #include "WorldMap.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageObserver.h"
@@ -533,7 +534,8 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
                     else
                     {
                         vals[2] = 0;
-                        ECBase::ECString name = elem.GetStringById(0x4190, (void **)&vals[2]);
+                        ECBase::ECString name =
+                            elem.GetStringById(0x4190, *reinterpret_cast<const ECBase::ECString *>(&vals[2]));
                         MapObject *m = FindMapByName(name);
                         if (m == 0)
                             goto next;
@@ -544,10 +546,12 @@ void WorldMap::ReadFromSave(Gff4::BlockRef *saveStruct)
                 } while (index < vals[0]);
         }
         vals[0] = 0;
-        ECBase::ECString primaryName = saveStruct->GetStringById(0x418d, (void **)&vals[0]);
+        ECBase::ECString primaryName =
+            saveStruct->GetStringById(0x418d, *reinterpret_cast<const ECBase::ECString *>(&vals[0]));
         primaryMap.Set(FindMapByName(primaryName));
         vals[2] = 0;
-        ECBase::ECString secondaryName = saveStruct->GetStringById(0x418e, (void **)&vals[2]);
+        ECBase::ECString secondaryName =
+            saveStruct->GetStringById(0x418e, *reinterpret_cast<const ECBase::ECString *>(&vals[2]));
         secondaryMap.Set(FindMapByName(secondaryName));
         vals[1] = 0;
         guiStatus.Set(saveStruct->GetRawDword(0x4196, &vals[1]));
@@ -665,7 +669,12 @@ void WorldMap::LoadMapResources()
     if (maps.empty())
     {
         ECResMan::NameList names((ECBase::ECString()));
-        ECResMan::Manager()->ListNames(&names, L"", L"MAP", 0, g_emptyString);
+        typedef bool (ECResMan::ResMan::*ListNamesConstFn)(void *, const ECBase::ECString &, const ECBase::ECString &,
+                                                           void *, const ECBase::ECString &);
+        (ECResMan::Manager()->*reinterpret_cast<ListNamesConstFn>(
+                                   static_cast<bool (ECResMan::ResMan::*)(void *, ECBase::ECString *, void *, void *,
+                                                                          ECBase::ECString *)>(
+                                       &ECResMan::ResMan::ListNames)))(&names, L"", L"MAP", 0, g_emptyString);
         ECResMan::NameList::Cursor it;
         names.GetFirst(&it);
         if (it.second)

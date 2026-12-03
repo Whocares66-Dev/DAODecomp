@@ -53,7 +53,8 @@ static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, uns
 
 namespace Gff4
 {
-unsigned int __cdecl DefineMapLocationStruct(void *);
+class RootedFile;
+unsigned int __cdecl DefineMapLocationStruct(RootedFile *);
 unsigned int __cdecl DefineMapTravelPointStruct(void *);
 } // namespace Gff4
 
@@ -281,13 +282,24 @@ int MapObject::SaveTemplate(Gff4::RootedFile *rf)
 }
 
 #pragma inline_depth()
+struct ZeroDefaultStr
+{
+    void *p;
+    __forceinline ZeroDefaultStr() : p(0)
+    {
+    }
+};
+
 // FUNCTION: 0x007C7DD0
 void MapObject::LoadFromSave(Gff4::BlockRef *save)
 {
     if (!save->block)
         return;
     if (save->HasField(0x17))
-        CGameObject_data.Set(save->GetRawDword(0x17, static_cast<unsigned int>(0)));
+    {
+        unsigned int def = 0;
+        CGameObject_data.Set(save->GetRawDword(0x17, &def));
+    }
     struct
     {
         Gff4::BlockRef sharedElement;
@@ -306,8 +318,8 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
             element = *static_cast<Gff4::BlockRef *>(blocks.locations.GetStructListElement(&blocks.sharedElement, i));
             if (element.block)
             {
-                void *defaultValue = 0;
-                ECBase::ECString tag = element.GetStringById(0x4193, &defaultValue);
+                ECBase::ECString tag =
+                    element.GetStringById(0x4193, reinterpret_cast<const ECBase::ECString &>(ZeroDefaultStr()));
                 MapLocation *pin = FindPinByTag(tag);
                 if (pin)
                     pin->LoadFromSave(&element);
@@ -357,8 +369,7 @@ void MapObject::LoadFromSave(Gff4::BlockRef *save)
     }
     travelPathAfterRandomEncounter.NotifyObservers();
 
-    void *defaultValue = 0;
-    ECBase::ECString area = save->GetStringById(0x4191, &defaultValue);
+    ECBase::ECString area = save->GetStringById(0x4191, reinterpret_cast<const ECBase::ECString &>(ZeroDefaultStr()));
     SetPlayerLocationByArea(area);
 }
 
@@ -727,7 +738,8 @@ void MapObject::LoadFromResource(Resources *resource)
 {
     const unsigned size = resource->Size();
     Gff4::ImageView image(resource->Data(), size);
-    Gff4::StructReader root = image.GetRootStructReader();
+    Gff4::StructReader root;
+    image.GetRootStructReader(&root);
     tag.Set(root.ReadWStringById(0x5dc0, ECBase::ECString()));
     parentMapName = root.ReadWStringById(0x5dcc, ECBase::ECString());
     if (!parentMapName.empty())

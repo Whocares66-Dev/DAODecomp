@@ -258,7 +258,7 @@ int CSAreaList::LoadAreas()
     Gff4::BlockRef block = save->GetAreaStruct(name, false);
     if (block.block != 0)
     {
-        id = block.GetRawDword(0x17, defaultId);
+        id = block.GetRawDword(0x17, &defaultId);
     }
     CCArea *area = (CCArea *)g_clientExoApp->GetAreaById(id);
     if (area != 0)
@@ -362,7 +362,9 @@ void CSAreaList::PrepareSaveStructs()
                 record.blockOffset = 0;
                 do
                 {
-                    Gff4::RefOut element = genericList.GetGenericListElement(j);
+                    unsigned int elemBuf[2];
+                    genericList.GetGenericListElement(elemBuf, j);
+                    Gff4::RefOut &element = reinterpret_cast<Gff4::RefOut &>(elemBuf);
                     ResolveListElement(element, record);
                     if (record.block && name == record.GetWideStringPointer(1, static_cast<const wchar_t *>(0)))
                     {
@@ -409,8 +411,9 @@ void CSAreaList::PrepareSaveStructs()
             BlockRef record(0, 0, 0);
             if (genericList.block)
             {
-                Gff4::RefOut generic = genericList.GetGenericListElement(start + i);
-                BlockRef &element = reinterpret_cast<BlockRef &>(generic);
+                unsigned int genericBuf[2];
+                genericList.GetGenericListElement(genericBuf, start + i);
+                BlockRef &element = reinterpret_cast<BlockRef &>(genericBuf);
                 element.NewStructBlock(reinterpret_cast<unsigned int>(SaveGame::s_areaTemplate));
                 Gff4::Handle handle;
                 CopyRef(record, element.ResolveStruct(&handle));

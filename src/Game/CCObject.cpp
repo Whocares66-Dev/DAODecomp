@@ -145,9 +145,11 @@ template __declspec(noinline) void list<unsigned int>::pop_front();
 class Commands
 {
   public:
-    int Start(void *a, void *b);                           // 0x0064A500
-    void End(CCObject *obj, Command *cmd, int p1, int p2); // 0x0064A510
+    int Start(void *a, void *b); // 0x0064A500
+    void End(int a);             // 0x0064A510
 };
+
+bool IsLogSuppressed();
 
 namespace std
 {
@@ -700,7 +702,7 @@ void CCObject::DebugTraceByTag(int a, const ECBase::ECString &tag, const ECBase:
     bool bVar1 = tagText.operator==(tag);
     if (bVar1)
     {
-        Stub::ReturnFalse();
+        IsLogSuppressed();
     }
 }
 
@@ -2024,7 +2026,9 @@ void CCObject::SaveToStruct(void *p)
         if (out->HasField(Gff4::FieldId::SavegameCurrentActionQueue))
         {
             Gff4::BlockRef &list = *reinterpret_cast<Gff4::BlockRef *>(&orientationScratch);
-            out->GetStructField(&list, Gff4::FieldId::SavegameCurrentActionQueue);
+            typedef Gff4::BlockRef *(Gff4::BlockRef::*GetStructOutFn)(Gff4::BlockRef *, unsigned int);
+            (out->*reinterpret_cast<GetStructOutFn>(static_cast<Gff4::BlockRef (Gff4::BlockRef::*)(unsigned int)>(
+                       &Gff4::BlockRef::GetStructField)))(&list, Gff4::FieldId::SavegameCurrentActionQueue);
             if (list.block)
             {
                 CurrentActionQueue *queue = currentActionQueue;
@@ -2052,7 +2056,9 @@ void CCObject::SaveToStruct(void *p)
         if (out->HasField(Gff4::FieldId::SavegameCurrentActionQueue))
         {
             Gff4::BlockRef &block = *reinterpret_cast<Gff4::BlockRef *>(&valueScratch);
-            out->GetStructField(&block, Gff4::FieldId::SavegameCurrentActionQueue);
+            typedef Gff4::BlockRef *(Gff4::BlockRef::*GetStructOutFn)(Gff4::BlockRef *, unsigned int);
+            (out->*reinterpret_cast<GetStructOutFn>(static_cast<Gff4::BlockRef (Gff4::BlockRef::*)(unsigned int)>(
+                       &Gff4::BlockRef::GetStructField)))(&block, Gff4::FieldId::SavegameCurrentActionQueue);
             if (block.block)
             {
                 CurrentActionQueue::WriteBlank(&block);
@@ -2529,7 +2535,8 @@ int CCObject::LoadFromStruct(void *saveStruct)
         if (s->HasField(Gff4::FieldId::SavegameObjectEventScript))
         {
             void *const d = 0;
-            ECBase::ECString v = s->GetStringById(Gff4::FieldId::SavegameObjectEventScript, &d);
+            ECBase::ECString v = s->GetStringById(Gff4::FieldId::SavegameObjectEventScript,
+                                                  *reinterpret_cast<const ECBase::ECString *>(&d));
             if (!v.empty() && v != &eventScriptName)
             {
                 eventScriptName = v;
@@ -2559,11 +2566,12 @@ int CCObject::LoadFromStruct(void *saveStruct)
         if (s->HasField(Gff4::FieldId::TemplateResRef))
         {
             void *const d = 0;
-            res = s->GetStringById(Gff4::FieldId::TemplateResRef, &d);
+            res = s->GetStringById(Gff4::FieldId::TemplateResRef, *reinterpret_cast<const ECBase::ECString *>(&d));
         }
         wsA = res;
         void *const d = 0;
-        ECBase::ECString tag = s->GetStringById(Gff4::FieldId::SavegameObjectTag, &d);
+        ECBase::ECString tag =
+            s->GetStringById(Gff4::FieldId::SavegameObjectTag, *reinterpret_cast<const ECBase::ECString *>(&d));
         if (!!tag.empty())
             tag = res;
         if (tag != &tagText)
@@ -2939,8 +2947,10 @@ void CCObject::SetVisible(bool show)
     }
     UpdateFade();
     UpdatePlotMarker();
-    bool first = Input::Get()->IsDown(0x2d);
-    bool second = Input::Get()->IsDown(0x2d);
+    typedef bool (Input::*IsDownConstFn)(const int &);
+    const IsDownConstFn isDown = reinterpret_cast<IsDownConstFn>(static_cast<bool (Input::*)(int *)>(&Input::IsDown));
+    bool first = (Input::Get()->*isDown)(0x2d);
+    bool second = (Input::Get()->*isDown)(0x2d);
     UpdateInteractionMarker(first, second);
     ApplyShownInRoomFlag();
 }
@@ -3404,7 +3414,9 @@ void CCObject::ClearCurrentCommand(int p1, int p2, unsigned char p3, unsigned ch
         if (head == 0 || p3 == 1 || (p3 == 0 && head->uninterruptible == 0))
         {
             currentActionQueue->ReleaseSubActions();
-            ((Commands *)g_clientExoApp->aiMaster)->End(this, cmd, p1, p2);
+            typedef void (Commands::*CommandsEnd4Fn)(CCObject *, Command *, int, int);
+            (((Commands *)g_clientExoApp->aiMaster)->*reinterpret_cast<CommandsEnd4Fn>(&Commands::End))(this, cmd, p1,
+                                                                                                        p2);
         }
     }
 }
