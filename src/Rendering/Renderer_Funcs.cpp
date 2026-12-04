@@ -1,9 +1,6 @@
 // The original translation unit of the object 0x004560D0..0x00456140 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// The original translation unit of the object 0x004560D0..0x00456140 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include <wchar.h>
 #include "Multithreading/Mutex.h"
 #include "FixedArray.h"
@@ -93,13 +90,9 @@ void __cdecl ClearAuxRenderTargets(void);
 
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 
-} // namespace Renderer
-
-namespace Renderer
-{
 void AddClearedResource(void *effect);
 
-}
+} // namespace Renderer
 
 // From src/Rendering/0x00458190_Renderer_LoadFBEffectFileByName.cpp
 #pragma inline_depth(0)
@@ -112,11 +105,9 @@ extern ECBase::ECString g_emptyString;
 
 namespace Renderer
 {
-void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
-
 void __cdecl LoadFBEffectFileByName(void *fileName);
 
-} // namespace Renderer
+}
 
 // From src/Rendering/0x00458E90_Renderer_SetMultisampleRequest.cpp
 // Candidate for 0x00458E90 Renderer::SetMultisampleRequest.

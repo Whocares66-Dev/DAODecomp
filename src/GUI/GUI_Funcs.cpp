@@ -37,14 +37,6 @@ void __cdecl InstallScaleformAllocators()
 // From src/GUI/0x00523170_GUI_ReplaceExtension.cpp
 namespace GUI
 {
-// FUNCTION: 0x00523170
-ECBase::ECString __stdcall ReplaceExtension(const ECBase::ECString &path, const ECBase::ECString &ext)
-{
-    ECBase::ECString result(path);
-    result = result.Left(result.length() - 4);
-    result.append(ext);
-    return result;
-}
 } // namespace GUI
 
 // From src/GUI/0x00526430_GUI_RegisterMessageFactories.cpp

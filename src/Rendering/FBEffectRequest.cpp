@@ -162,6 +162,7 @@ extern ECBase::ECDynArray<ECBase::ECString> s_loadedFBEffectFileNames;
 bool IsFBEffectFileLoaded(ECBase::ECString *name);
 
 class FrameBufferResource;
+
 FrameBufferResource *CreateFrameBufferResource(const wchar_t *name, int kind);
 
 class ObjectNodeLightReference;
@@ -215,9 +216,6 @@ bool __cdecl FBParseFilterLine(FrameBufferEffect *effect, FrameBufferFilter *fil
 
 typedef WStringMap<Renderer::FrameBufferResource *> RMap;
 
-// Begin with the empty case first (the branch order here: jne to the begin()
-// path).
-
 namespace Renderer
 {
 // FUNCTION: 0x00455980
@@ -252,6 +250,7 @@ int __cdecl ParseFBEffectEvent(const wchar_t *eventName)
     }
     return 0xb;
 }
+
 } // namespace Renderer
 
 // FUNCTION: 0x00455AC0
@@ -440,6 +439,7 @@ void __cdecl SetRenderTarget(void *view, unsigned int slot);
 void __cdecl ClearAuxRenderTargets(void);
 
 class FrameBufferEffect;
+
 void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
 
 void AddClearedResource(void *effect);
@@ -457,7 +457,7 @@ namespace Renderer
 {
 void __cdecl LoadFBEffectFileByName(void *fileName);
 
-} // namespace Renderer
+}
 
 // From src/Rendering/0x004590B0_Renderer_AutoDetectVideoSettings.cpp
 // Candidate for 0x004590B0 Renderer::AutoDetectVideoSettings.
@@ -626,8 +626,6 @@ namespace Renderer
 {
 FrameBufferEffect *FindFrameBufferEffect(const ECBase::ECString &name);
 
-void QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECString &file, const ECBase::ECString &effect);
-
 void ProcessFBEffectRequests();
 
 void SetDepthPassColorWrite(unsigned char enable);
@@ -658,18 +656,10 @@ void ShutdownUmbra();
 
 typedef General::SafePointer<ObjectNodeLightReference> LightReference;
 
-} // namespace Renderer
-
-namespace Renderer
-{
 void __cdecl ApplyFBEffectRequestToLoaded(FBEffectRequest *request);
 
 void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<FrameBufferEffect *> *effects);
 
-} // namespace Renderer
-
-namespace Renderer
-{
 // FUNCTION: 0x00455F50
 void FrameBufferEffects::ForgetBoundTarget(void *target)
 {

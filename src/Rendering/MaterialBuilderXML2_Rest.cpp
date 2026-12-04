@@ -1123,52 +1123,6 @@ void Graphics::MaterialTemp::Build()
     }
 }
 
-// FUNCTION: 0x0050B8C0
-Graphics::MaterialTechniqueTemp::~MaterialTechniqueTemp()
-{
-    unsigned int n = passes.size();
-    for (unsigned int i = 0; i < n; ++i)
-    {
-        delete passes[i];
-    }
-}
-
-// FUNCTION: 0x0050BB20
-Graphics::MaterialLogicTemp::~MaterialLogicTemp()
-{
-    unsigned int i = data.size();
-    while (i != 0)
-    {
-        --i;
-        delete data[i];
-        data[i] = 0;
-    }
-    data.Clear(false);
-    if (technique != 0)
-    {
-        delete technique;
-    }
-}
-
-// FUNCTION: 0x0050BC10
-void Graphics::MaterialTechniqueTemp::Build()
-{
-    technique = new MaterialTechnique();
-    // the technique's name setter is folded with
-    // MaterialPass::SetVertexShaderName (0x00503980); MaterialTechnique.h still
-    // declares the strings as std::wstring (the exe's are ECStrings, same layout)
-    reinterpret_cast<MaterialPass *>(technique)->SetVertexShaderName(reinterpret_cast<const std::wstring &>(name));
-    unsigned int count = passes.size();
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        MaterialPassTemp *e = passes[i];
-        technique->AddPass(e->GetPass());
-        delete e;
-    }
-    passes.Clear(false);
-    technique->Validate();
-}
-
 // FUNCTION: 0x0050BD10
 void Graphics::MaterialPassTemp::AddRequiredStream(const ECBase::ECString &streamName)
 {

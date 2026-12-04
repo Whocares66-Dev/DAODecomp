@@ -67,13 +67,6 @@ static __forceinline bool FmodSucceeded(int result)
     return result == FMOD_OK;
 }
 
-// The linker folded this callback into an identical body (0x0052D6C0).
-// FUNCTION: 0x0052D6C0
-void *F_CALLBACK FMODMemoryAllocCallback(unsigned int size, FMOD_MEMORY_TYPE type)
-{
-    return ::operator new(size);
-}
-
 // FUNCTION: 0x005BDD40
 EclipsePrivate::CContentRenderer *EclipsePrivate::CreateContentRenderer_FMOD()
 {

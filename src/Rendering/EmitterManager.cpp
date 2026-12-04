@@ -25,13 +25,9 @@ void UnlockParticleVertexPools();
 
 struct ObjectNodeEmitter;
 
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
 void LockParticleVertexPools();
 
-}
+} // namespace GraphicsStructures
 
 // FUNCTION: 0x0046D450
 void Renderer::EmitterManager::WaitForUpdate()

@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004E6580..0x004E6EE0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ECResMan/ResourceSource.h"
 #include "ECResMan/NameList.h"
 
@@ -6,33 +9,33 @@ template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
 #include "ECResMan/ResMan.h"
-
 #include <stddef.h>
+
 namespace
 {
 typedef ECResMan::ResourceSource StdLayoutClass0;
+
 typedef char StdOffset0_name[offsetof(StdLayoutClass0, name) == 0x4 ? 1 : -1];
+
 typedef char StdOffset0_map[offsetof(StdLayoutClass0, map) == 0x20 ? 1 : -1];
+
 typedef char StdOffset0_list[offsetof(StdLayoutClass0, list) == 0x50 ? 1 : -1];
+
 typedef char StdOffset0_priority[offsetof(StdLayoutClass0, priority) == 0x60 ? 1 : -1];
+
 typedef char StdOffset0_refCount[offsetof(StdLayoutClass0, refCount) == 0x64 ? 1 : -1];
+
 typedef char StdOffset0_closed[offsetof(StdLayoutClass0, closed) == 0x68 ? 1 : -1];
+
 typedef char StdOffset0_open[offsetof(StdLayoutClass0, open) == 0x69 ? 1 : -1];
+
 typedef char StdOffset0_flag6a[offsetof(StdLayoutClass0, flag6a) == 0x6A ? 1 : -1];
+
 typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x6C ? 1 : -1];
+
 } // namespace
 
-// From src/Resources/0x004CC1E0_ECResMan_ResourceSource_GetFileName.cpp
-// FUNCTION: 0x004CC1E0
-ECBase::ECString ECResMan::ResourceSource::GetFileName()
-{
-    int pos = (int)name.find_last_of(L"\\:", 0xffffffff);
-    if (pos > 0)
-    {
-        return name.CheckedSubstring(pos + 1, 0xffffffff);
-    }
-    return name;
-}
+#include <algorithm>
 
 // From src/Resources/0x004E6580_ECResMan_ResourceSource_Lock.cpp
 // FUNCTION: 0x004E6580
@@ -96,6 +99,14 @@ int ECResMan::ResourceSource::ComesBefore(void *other)
            (priority == o->priority && GetSortRank() == o->GetSortRank() && name < o->name);
 }
 
+// FUNCTION: 0x004E66D0
+bool ECResMan::NameList::Contains(const ECBase::ECString &value)
+{
+    if (empty())
+        return false;
+    return std::find(begin(), end(), value) != end();
+}
+
 // From src/Resources/0x004E6740_ECResMan_ResourceSource_Close.cpp
 // FUNCTION: 0x004E6740
 void ECResMan::ResourceSource::Close()
@@ -140,6 +151,25 @@ void *ECResMan::ResourceSource::Find(void *name)
         }
     }
     return result;
+}
+
+// FUNCTION: 0x004E6A60
+void ECResMan::NameList::Splice(NameList *other)
+{
+    splice(end(), *other);
+}
+
+template <> __forceinline ECBase::ECList<ECBase::ECString>::~ECList()
+{
+}
+
+__forceinline Core::ListQueue<ECBase::ECString>::~ListQueue()
+{
+}
+
+__forceinline Core::ListQueue<ECBase::ECString>::ListQueue(CopyFallback tag, const ECBase::ECString &value)
+    : ECBase::ECList<ECBase::ECString>(tag, value)
+{
 }
 
 // From src/Resources/0x004E6A90_ECResMan_ResourceSource_ListNames.cpp
@@ -202,12 +232,4 @@ ECResMan::ResourceSource::~ResourceSource()
         map.Next(pos);
     }
     map.clear();
-}
-
-// FUNCTION: 0x004C68E0 std::list<ECBase::ECString>::push_back
-
-// the exe folds this trivial body with Stub::ReturnTrue_8 (0x00821560)
-bool ECResMan::ResourceSource::Decrypt(void *, unsigned int)
-{
-    return 1;
 }

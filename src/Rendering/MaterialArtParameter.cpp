@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x0050F670..0x0050F870 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x0050F420..0x0050F670 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 // The material art parameters' source file, 0x0050F070..0x0050F670:
@@ -17,7 +17,6 @@
 #include "Graphics/MaterialParameterNames.h"
 #include "ECBase/ECString.h"
 #include "WideStringStream.h"
-
 // 0x004C09D0 (the library's String::WideToFloat): the text's float value.
 
 #include "Graphics/MaterialParam.h"
@@ -33,7 +32,6 @@
 
 namespace Graphics
 {
-
 template <class T> unsigned int TemplateShaderParam<T>::GetValueSize()
 {
     return sizeof(T);
@@ -232,6 +230,15 @@ Graphics::MaterialArtVector4f::~MaterialArtVector4f()
 {
 }
 
+// FUNCTION: 0x0050F440
+WideStringStream *WideStringStream::ResetWideStringStream(ECBase::ECString text)
+{
+    stream.clear();
+    std::wostream &os = stream;
+    text.WriteTo(os);
+    return this;
+}
+
 // FUNCTION: 0x0050F4E0
 Graphics::MaterialArtVector4f::MaterialArtVector4f() : values(0)
 {
@@ -356,7 +363,3 @@ bool Graphics::MaterialArtVector4f::Validate()
     valid = result;
     return result;
 }
-namespace Graphics
-{
-
-} // namespace Graphics

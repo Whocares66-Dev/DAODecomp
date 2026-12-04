@@ -1,4 +1,14 @@
+// The original translation unit of the object 0x00469510..0x004698E0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "Renderer/EclipseToolsetUmbraServices.h"
+
+extern "C" void *__cdecl malloc(unsigned int size);
+
+extern "C" void __cdecl free(void *memblock);
+
 extern "C" void __cdecl _invalid_parameter_noinfo();
+
 #include "Renderer/SubmissionQueueNULL.h"
 #include "Renderer/EclipseUmbraScene.h"
 #include "Renderer/RenderContext.h"
@@ -10,31 +20,30 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 #include "ECBase/ECDynArray.h"
 #include <xmmintrin.h>
 
-// the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
-// elements)
-// src/Rendering/0x004696B0_Renderer_SubmissionQueueNULL_SubmissionQueueNULL.cpp
-// FUNCTION: 0x004696B0
-Renderer::SubmissionQueueNULL::~SubmissionQueueNULL()
+extern "C" void _ReadWriteBarrier();
+
+#include "Renderer/SubmissionQueue.h"
+#include "Renderer/SubmissionQueueProgram.h"
+
+// From
+// src/Tools/0x00469510_Renderer_EclipseToolsetUmbraServices_allocateMemory.cpp
+// FUNCTION: 0x00469510
+void *Renderer::EclipseToolsetUmbraServices::allocateMemory(unsigned int size)
 {
+    return malloc(size);
 }
 
-// From src/Rendering/0x00469760_Renderer_SubmissionQueueNULL_Remove.cpp
-// FUNCTION: 0x00469760
-void Renderer::SubmissionQueueNULL::Remove(void *objects)
+// From
+// src/Tools/0x00469520_Renderer_EclipseToolsetUmbraServices_deallocateMemory.cpp
+// FUNCTION: 0x00469520
+void Renderer::EclipseToolsetUmbraServices::deallocateMemory(void *block)
 {
-    ECBase::ECDynArray<Graphics::IRenderableNode *> *v =
-        static_cast<ECBase::ECDynArray<Graphics::IRenderableNode *> *>(objects);
-    unsigned int n = v->InlineSize();
-    Graphics::IRenderableNode **value = v->Begin();
-    if (n > 0)
-    {
-        do
-        {
-            items.RemoveValue(*value);
-            value = value + 1;
-            n = n - 1;
-        } while (n != 0);
-    }
+    free(block);
+}
+
+Renderer::EclipseToolsetUmbraServices *MakeEclipseToolsetUmbraServices()
+{
+    return new Renderer::EclipseToolsetUmbraServices;
 }
 
 // From src/Rendering/0x00469530_Renderer_SubmissionQueueNULL_Render.cpp
@@ -99,6 +108,40 @@ void Renderer::SubmissionQueueNULL::Render(void *drawContext)
         }
     next:
         ++i;
+    }
+}
+
+// the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
+// elements)
+// src/Rendering/0x004696B0_Renderer_SubmissionQueueNULL_SubmissionQueueNULL.cpp
+// FUNCTION: 0x004696B0
+Renderer::SubmissionQueueNULL::~SubmissionQueueNULL()
+{
+}
+
+// From src/Rendering/0x004696D0_Renderer_SubmissionQueue_AddAll.cpp
+// FUNCTION: 0x004696D0
+void Renderer::SubmissionQueue::AddAll(void *items)
+{
+    AddAllItems(items);
+}
+
+// From src/Rendering/0x00469760_Renderer_SubmissionQueueNULL_Remove.cpp
+// FUNCTION: 0x00469760
+void Renderer::SubmissionQueueNULL::Remove(void *objects)
+{
+    ECBase::ECDynArray<Graphics::IRenderableNode *> *v =
+        static_cast<ECBase::ECDynArray<Graphics::IRenderableNode *> *>(objects);
+    unsigned int n = v->InlineSize();
+    Graphics::IRenderableNode **value = v->Begin();
+    if (n > 0)
+    {
+        do
+        {
+            items.RemoveValue(*value);
+            value = value + 1;
+            n = n - 1;
+        } while (n != 0);
     }
 }
 

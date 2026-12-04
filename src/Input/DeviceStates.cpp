@@ -4,14 +4,6 @@
 #include "Input/DeviceStates.h"
 #include "ECInput/RawInputWin32.h"
 
-// From src/Input/0x004145A0_Input_DeviceStates_GetRawInputDevice.cpp
-// FUNCTION: 0x004145A0 Input::DeviceStates::GetRawInputDevice
-ECInput::IRawInput *Input::DeviceStates::GetRawInputDevice()
-{
-    unsigned index = GetRawInputDevice(0);
-    return rawInputs[index];
-}
-
 // From src/Input/0x0087D9E0_Input_DeviceStates_Poll.cpp
 // FUNCTION: 0x0087D9E0
 void Input::DeviceStates::Poll(void *sink)

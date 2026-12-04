@@ -12,24 +12,7 @@ typedef std::wstring WideString;
 namespace Gff4
 {
 
-// FUNCTION: 0x004EBD30
-__declspec(noinline) float ReadFloat(void *base, int fieldOffset)
-{
-    return *(float *)(reinterpret_cast<char *>(base) + fieldOffset);
-}
 } // namespace Gff4
-
-// FUNCTION: 0x004D50E0
-Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int type, void *data)
-    : image(static_cast<ImageHeader *>(base)), imageSize(size), typeIndex(type), dataPtr(static_cast<char *>(data))
-{
-    if (dataPtr > reinterpret_cast<char *>(image) + size || dataPtr <= reinterpret_cast<char *>(image))
-    {
-        image = 0;
-        imageSize = 0;
-        dataPtr = 0;
-    }
-}
 
 // From src/Resources/0x004D52B0_Gff4_StructReader_GetFieldTypeWord.cpp
 // FUNCTION: 0x004D52B0
@@ -126,88 +109,6 @@ unsigned int Gff4::StructReader::ReadDwordById(unsigned int fieldId, unsigned in
     Gff4::TemplateView buf;
     Field *field = GetTemplateView(&buf)->FindFieldById(fieldId);
     return ReadDword(field, value);
-}
-
-// From src/Resources/0x004EBF00_Gff4_StructReader_ReadWString.cpp
-// FUNCTION: 0x004EBF00
-ECBase::ECString Gff4::StructReader::ReadWString(void *field, const ECBase::ECString &defaultText)
-{
-    if (field != 0)
-    {
-        unsigned int local[2];
-        int *p = (int *)GetQword_0x0(&local[0]);
-        int *q = (int *)*p;
-        char *base = (char *)q + ((ImageHeader *)q)->dataBase;
-        int off = ((Field *)field)->offset + (int)dataPtr - (int)base;
-        return Gff4::ReadWString(base, off);
-    }
-    return defaultText;
-}
-
-// From src/Resources/0x004EBF70_Gff4_StructReader_ReadFloat.cpp
-// FUNCTION: 0x004EBF70
-float Gff4::StructReader::ReadFloat(void *field, float *defaultValue)
-{
-    if (field != 0)
-    {
-        unsigned int local[2];
-        int obj = *(int *)GetQword_0x0(local);
-        int base = ((ImageHeader *)obj)->dataBase + obj;
-        int off = (int)dataPtr + ((Field *)field)->offset - base;
-        return Gff4::ReadFloat((void *)base, off);
-    }
-    return *defaultValue;
-}
-
-// From src/Resources/0x004EBFC0_Gff4_StructReader_ReadByte.cpp
-// FUNCTION: 0x004EBFC0
-unsigned char Gff4::StructReader::ReadByte(void *field, unsigned char *defaultValue)
-{
-    if (field != 0)
-    {
-        unsigned int buf[2];
-        StructReader *s = this;
-        unsigned int *q = s->GetQword_0x0(buf);
-        int b = *(int *)(*(int *)q + 0x18) + *(int *)q;
-        return Gff4::ReadByte((void *)b, ((int *)field)[2] + (int)dataPtr - b);
-    }
-    return *defaultValue;
-}
-
-// From src/Resources/0x004EC010_Gff4_StructReader_ReadWStringById.cpp
-// FUNCTION: 0x004EC010
-ECBase::ECString Gff4::StructReader::ReadWStringById(unsigned int fieldId, const ECBase::ECString &fallback)
-{
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
-    Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
-    return ReadWString(f, fallback);
-}
-
-// From src/Resources/0x004EC060_Gff4_StructReader_ReadFloatById.cpp
-// FUNCTION: 0x004EC060
-float Gff4::StructReader::ReadFloatById(unsigned int fieldId, float *defaultValue)
-{
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
-    Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
-    return ReadFloat(f, defaultValue);
-}
-
-// From src/Resources/0x004EC0A0_Gff4_StructReader_ReadByteById.cpp
-// FUNCTION: 0x004EC0A0
-unsigned char Gff4::StructReader::ReadByteById(unsigned int fieldId, unsigned char *defaultValue)
-{
-    struct B
-    {
-        int a, b, c, d;
-    } buf;
-    Field *f = GetTemplateView(&buf)->FindFieldById(fieldId);
-    return ReadByte(f, defaultValue);
 }
 
 // From src/Resources/0x0057E6A0_Gff4_StructReader_ReadStructById.cpp

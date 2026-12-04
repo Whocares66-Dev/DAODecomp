@@ -4,57 +4,6 @@
 #include "ECBase/ECString.h"
 #include <windows.h>
 
-// From src/Online/0x00497360_Offer_Offer.cpp
-// FUNCTION: 0x00497360
-Offer::Offer()
-{
-}
-
-// From src/Online/0x00497460_Offer_Offer.cpp
-// FUNCTION: 0x00497460
-Offer::~Offer()
-{
-}
-
-// From src/Online/0x00497B90_Offer_Offer_constOffer.cpp
-// FUNCTION: 0x00497B90
-Offer::Offer(const Offer &other)
-    : contentId(other.contentId), version(other.version), downloadUrl(other.downloadUrl), moduleId(other.moduleId),
-      key(other.key), image(other.image), title(other.title), rating(other.rating), publisher(other.publisher),
-      releaseDate(other.releaseDate), description(other.description), grantDate(other.grantDate), size(other.size),
-      gameVersion(other.gameVersion)
-{
-    isBioWare = other.isBioWare;
-    emailUsedForRequest = other.emailUsedForRequest;
-    flag172 = other.flag172;
-    isOlderThanADay = other.isOlderThanADay;
-}
-
-// From src/Online/0x00497DD0_Offer_operator.cpp
-// FUNCTION: 0x00497DD0
-Offer &Offer::operator=(const Offer &other)
-{
-    contentId = other.contentId;
-    version = other.version;
-    downloadUrl = other.downloadUrl;
-    moduleId = other.moduleId;
-    key = other.key;
-    image = other.image;
-    title = other.title;
-    rating = other.rating;
-    publisher = other.publisher;
-    releaseDate = other.releaseDate;
-    description = other.description;
-    grantDate = other.grantDate;
-    size = other.size;
-    gameVersion = other.gameVersion;
-    isBioWare = other.isBioWare;
-    emailUsedForRequest = other.emailUsedForRequest;
-    flag172 = other.flag172;
-    isOlderThanADay = other.isOlderThanADay;
-    return *this;
-}
-
 // FUNCTION: 0x00498C10
 Offer::Offer(const ECBase::ECString &p1, const ECBase::ECString &p2, const ECBase::ECString &p3, ECBase::ECString *p4,
              const ECBase::ECString &p5, const ECBase::ECString &p6, const ECBase::ECString &p7,

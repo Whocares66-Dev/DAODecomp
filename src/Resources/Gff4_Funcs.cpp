@@ -415,20 +415,6 @@ bool Gff4::File::TranslateStructType(File *srcFile, TypeWord typeWord, File *dst
 
 namespace Gff4
 {
-// FUNCTION: 0x004EBCA0
-ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset)
-{
-    const wchar_t *s;
-    if (offset != 0xffffffff)
-    {
-        s = reinterpret_cast<const wchar_t *>(static_cast<const char *>(base) + offset + 4);
-    }
-    else
-    {
-        s = L"";
-    }
-    return ECBase::ECString(s);
-}
 } // namespace Gff4
 
 // From src/Resources/0x004EBCF0_Gff4_ReadDwordAt.cpp
@@ -441,24 +427,6 @@ namespace Gff4
 unsigned int ReadDwordAt(void *base, unsigned int offset);
 }
 
-// FUNCTION: 0x004EBCF0
-unsigned int Gff4::ReadDwordAt(void *base, unsigned int offset)
-{
-    unsigned int v;
-    memcpy(&v, static_cast<const char *>(base) + offset, sizeof(v));
-    return v;
-}
-
-// From src/Resources/0x004EBD00_Gff4_ReadWString.cpp
-// FUNCTION: 0x004EBD00
-namespace Gff4
-{
-ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset)
-{
-    return ReadStringAt(base, *reinterpret_cast<unsigned int *>(static_cast<char *>(base) + fieldOffset));
-}
-} // namespace Gff4
-
 // From src/Resources/0x004EBD40_Gff4_ReadByte.cpp
 // Candidate for 0x004EBD40 Gff4::ReadByte. Check: python tools/daocheck.py
 // <this file> Put the declarations it needs above (classes, callees, globals),
@@ -467,12 +435,6 @@ ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset)
 namespace Gff4
 {
 unsigned char ReadByte(void *base, int fieldOffset);
-}
-
-// FUNCTION: 0x004EBD40
-unsigned char Gff4::ReadByte(void *base, int fieldOffset)
-{
-    return static_cast<const unsigned char *>(base)[fieldOffset];
 }
 
 // From src/Resources/0x00587F00_Gff4_CopyFloatVector3.cpp

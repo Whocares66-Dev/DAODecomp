@@ -92,11 +92,3 @@ void GUI::PrintToLogWindowMessage::Read(void *archive)
     ((Messages::DataStream *)archive)->ReadString(&text20);
     ((Messages::DataStream *)archive)->ReadBool(&flag);
 }
-
-// From src/GUI/0x00525600_GUI_PrintToLogWindowMessage_CreateDefault.cpp
-// FUNCTION: 0x00525600
-void *GUI::PrintToLogWindowMessage::Create()
-{
-    return new PrintToLogWindowMessage(reinterpret_cast<const std::wstring &>(g_emptyString),
-                                       reinterpret_cast<const std::wstring &>(g_emptyString), true);
-}

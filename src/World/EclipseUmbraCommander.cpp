@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0045C6C0..0x0045D080 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include <stdlib.h>
 #include <xmmintrin.h>
 #include "Renderer/EclipseUmbraCommander.h"
@@ -9,7 +12,6 @@
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/Object.h"
 #include "Math/Vector4f.h"
-
 #include "Renderer/IPartitionUmbraCommander.h"
 #include "Renderer/EclipseUmbraScene.h"
 #include "Renderer/ICameraInternal.h"
@@ -21,14 +23,51 @@
 #include "ECBase/ECDynArrayOps.h"
 
 extern unsigned int g_multisampleRequest;
+
 extern unsigned int g_multisampleLimit;
+
 extern unsigned char g_finalScenePass;
+
 extern Renderer::RenderContext g_viewState;
 
 namespace Graphics
 {
 void SelectRenderThreadDriver(bool threaded);
+
 }
+
+#include "Eclipse/IGraphicsInternal.h"
+#include "Renderer/SubmissionQueue.h"
+#include "Renderer/TransformDistanceLess.h"
+#include "Renderer/NodePositionDistanceLess.h"
+#include <algorithm>
+#include "CCArea.h"
+#include "CCObject.h"
+#include "CClientExoApp.h"
+#include "CGameObjectArray.h"
+#include "World.h"
+#include <math.h>
+#include "ECBase/ECDynArray.h"
+#include "Math/CollisionOutputParameter.h"
+#include "Math/Vector3.h"
+#include "Physics/IPhysicsScene.h"
+#include "Math/Sphere.h"
+
+namespace ECBase
+{
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::CollisionOutputParameter> &v, unsigned int n)
+{
+    v.resize(n);
+}
+
+} // namespace ECBase
+
+template <class T> template <class Pred> void ECBase::ECDynArray<T>::Sort(const Pred &pred)
+{
+    std::sort(this->begin(), this->end(), pred);
+}
+
+#include "Renderer/FrameBufferInstruction.h"
 
 // FUNCTION: 0x0045C6C0
 Renderer::EclipseUmbraCommander::EclipseUmbraCommander(void *owner)
@@ -38,6 +77,47 @@ Renderer::EclipseUmbraCommander::EclipseUmbraCommander(void *owner)
     v3.ReserveIfAboveSize(0x100);
     v2.ReserveIfAboveSize(0x400);
     flag = 0;
+}
+
+template __declspec(noinline) bool std::vector<Graphics::IRenderableNode *>::empty() const;
+
+namespace Renderer
+{
+extern SubmissionQueue *g_umbraSubmissionQueue;
+
+}
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+// From src/World/0x0045C7C0_Renderer_EclipseUmbraCommander_FlushQueries.cpp
+// FUNCTION: 0x0045C7C0
+void Renderer::EclipseUmbraCommander::FlushQueries()
+{
+    if (flag != 0)
+    {
+        g_pUmbraRenderer->EndBatch();
+        flag = 0;
+    }
+    if (v1.empty() && v3.empty())
+    {
+        return;
+    }
+    Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
+    void *node = scene->GetCamera();
+    Graphics::ICamera *cam = (Graphics::ICamera *)::Renderer::ResolveCamera(node);
+    Math::Vector4f pos;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    cam->GetPosition(&pos.x);
+    v1.Sort(::Renderer::TransformDistanceLess(pos));
+    v3.Sort(::Renderer::NodePositionDistanceLess(pos));
+    ::Renderer::g_umbraSubmissionQueue->Clear();
+    ::Renderer::g_umbraSubmissionQueue->AddAll(&v1);
+    ::Renderer::g_umbraSubmissionQueue->AddAll(&v3);
+    ::Renderer::g_umbraSubmissionQueue->Render(&g_viewState);
+    v1.Clear(false);
+    v3.Clear(false);
 }
 
 // FUNCTION: 0x0045C8E0
@@ -234,3 +314,13 @@ void Renderer::EclipseUmbraCommander::command(unsigned cmd)
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+// From
+// src/Rendering/0x0045D070_Renderer_FrameBufferInstruction_FrameBufferInstruction.cpp
+// FUNCTION: 0x0045D070 Renderer::FrameBufferInstruction::~FrameBufferInstruction
+
+// The default type is the float-assignment instruction (0). Keeping this
+// constructor out of line also emits the base vftable and inline destructor.
+Renderer::FrameBufferInstruction::FrameBufferInstruction() : enabled(0), unk8(0)
+{
+}

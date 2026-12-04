@@ -1,9 +1,6 @@
 // The original translation unit of the object 0x0046C720..0x0046D170 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// The original translation unit of the object 0x0046C720..0x0046D170 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "Renderer/SubmissionQueueProgram.h"
 #include "ECBase/ECDynArray.h"
 #include "Renderer/ADAlways.h"
@@ -47,10 +44,9 @@ struct SQObjectClassesAccess : std::vector<void *>
 
 namespace std
 {
-
 template <> basic_string<wchar_t>::basic_string();
 
-} // namespace std
+}
 
 __forceinline int Renderer::SubmissionGroup::SizeOf() const
 {
@@ -436,6 +432,7 @@ __forceinline void InitializeAffinity(ADMultiPassAffinity *p, unsigned char b)
     new (p) ADMultiPassAffinity;
     p->multiPass = b;
 }
+
 } // namespace Renderer
 
 template <>

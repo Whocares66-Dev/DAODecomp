@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004C5390..0x004C89D0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ECBase/ECString.h"
 #include "ECResMan/ResMan.h"
 #include "ECResMan/ResourceSource.h"
@@ -16,22 +19,60 @@ inline size_t hash_value(const ECString &value)
 {
     return stdext::hash_value(value.textref());
 }
+
 } // namespace ECBase
 
 #undef Yield
 #undef FindResource
+
 namespace Multithreading
 {
 unsigned int GetCurrentThreadId();
+
 void Yield();
+
 } // namespace Multithreading
 
 extern unsigned int g_streamingThreadId;
 
 template __declspec(noinline) std::pair<std::list<ECResMan::ResourceSource *>::iterator, bool>::pair();
+
 typedef Map<unsigned int, void *>::Tree MakerMap;
+
 typedef std::_Tree<std::_Tmap_traits<unsigned int, void *, MakerMap::key_compare, MakerMap::allocator_type, false> >
     MakerTree;
+
+#include "ECResMan/NameList.h"
+
+template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+#include <stddef.h>
+
+namespace
+{
+typedef ECResMan::ResourceSource StdLayoutClass0;
+
+typedef char StdOffset0_name[offsetof(StdLayoutClass0, name) == 0x4 ? 1 : -1];
+
+typedef char StdOffset0_map[offsetof(StdLayoutClass0, map) == 0x20 ? 1 : -1];
+
+typedef char StdOffset0_list[offsetof(StdLayoutClass0, list) == 0x50 ? 1 : -1];
+
+typedef char StdOffset0_priority[offsetof(StdLayoutClass0, priority) == 0x60 ? 1 : -1];
+
+typedef char StdOffset0_refCount[offsetof(StdLayoutClass0, refCount) == 0x64 ? 1 : -1];
+
+typedef char StdOffset0_closed[offsetof(StdLayoutClass0, closed) == 0x68 ? 1 : -1];
+
+typedef char StdOffset0_open[offsetof(StdLayoutClass0, open) == 0x69 ? 1 : -1];
+
+typedef char StdOffset0_flag6a[offsetof(StdLayoutClass0, flag6a) == 0x6A ? 1 : -1];
+
+typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x6C ? 1 : -1];
+
+} // namespace
 
 // From src/Resources/0x004C5390_ECResMan_ResMan_Lock.cpp
 // FUNCTION: 0x004C5390
@@ -241,14 +282,6 @@ Resource *ECResMan::ResMan::FindResource(const ECBase::ECString &name, int type,
         }
     }
     return resource;
-}
-
-// The folded return-0 body (shared with the virtual stubs of CClientVirtualMachineCommands) that ErfSource::Add
-// and Resource::Load call on the manager.
-// FUNCTION: 0x006D27D0
-Resource *ECResMan::ResMan::ReturnZero_16(void *name, void *list, int flag, int zero)
-{
-    return 0;
 }
 
 // From src/Resources/0x004C5E40_ECResMan_ResMan_HasResource.cpp
@@ -487,6 +520,8 @@ bool ECResMan::ResMan::RegisterSourceMaker(unsigned int kind, void *maker)
     return result;
 }
 
+// FUNCTION: 0x004C68E0 std::list<ECBase::ECString>::push_back
+
 // From src/Resources/0x004C6920_ECResMan_ResMan_RescanDirectorySources.cpp
 // FUNCTION: 0x004C6920
 ECBase::ECDynArray<ECBase::ECString> *ECResMan::ResMan::RescanDirectorySources(
@@ -608,7 +643,9 @@ bool ECResMan::ResMan::RegisterRim(ResourceSource *source, const ECBase::ECStrin
 }
 
 typedef ECResMan::ResourceSource IndexedSource;
+
 typedef Core::ListQueue<IndexedSource *> IndexedSourceList;
+
 typedef StringMap<IndexedSourceList *, ECBase::ECString> SourceTypeMap;
 
 template __declspec(noinline) void std::list<IndexedSource *>::push_back(IndexedSource *const &);
@@ -685,6 +722,7 @@ struct ResManCursorSlot
 {
     ECBase::ECList<ECResMan::ResourceSource *>::Cursor *slot;
 };
+
 static __forceinline void *operator new(size_t, ResManCursorSlot dst)
 {
     return dst.slot;
@@ -823,7 +861,9 @@ bool ECResMan::ResMan::ReleaseSource(const ECBase::ECString &name)
 }
 
 typedef ECResMan::RimMap::Map RimTable;
+
 template __forceinline RimTable::value_type &RimTable::iterator::operator*() const;
+
 template __forceinline const RimTable::value_type &RimTable::const_iterator::operator*() const;
 
 // FUNCTION: 0x004C8190
@@ -1007,6 +1047,14 @@ bool ECResMan::ResMan::LoadRim(ECBase::ECString *name, bool async, void *a, void
         }
     }
     return result;
+}
+
+// The folded return-0 body (shared with the virtual stubs of CClientVirtualMachineCommands) that ErfSource::Add
+// and Resource::Load call on the manager.
+// FUNCTION: 0x006D27D0
+Resource *ECResMan::ResMan::ReturnZero_16(void *name, void *list, int flag, int zero)
+{
+    return 0;
 }
 
 // folded in the exe with Stub::NoOp_4 (0x00455850)

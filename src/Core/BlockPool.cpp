@@ -1,14 +1,24 @@
+// The original translation unit of the object 0x004BB5E0..0x004BBD40 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ECPrivate/MemoryManager.h"
 #include "Multithreading/ScopedLock.h"
 #include "ECMemory/Pools.h"
-
 #include <new>
 #include <wchar.h>
 
 namespace ECPrivate
 {
 void __cdecl LogPrintf(const wchar_t *fmt, ...);
+
 }
+
+#include <windows.h>
+#include <stdio.h>
+#include <stdarg.h>
+#include <string.h>
+#include "ECMemory/PoolScope.h"
+#include "ECPrivate/Block.h"
 
 // FUNCTION: 0x004BB5E0
 ECPrivate::BlockPool::BlockPool()
@@ -16,6 +26,43 @@ ECPrivate::BlockPool::BlockPool()
     subPools = 0;
     subPoolCount = 0;
 }
+
+// FUNCTION: 0x004BB600
+bool ECPrivate::BlockPool::SetSubPoolGranule(unsigned int size)
+{
+    granule = size;
+    return true;
+}
+
+// From src/Core/0x004BA9D0_ECPrivate_Pool_Reallocate.cpp
+
+namespace ECMemory
+{
+__forceinline PoolScope::~PoolScope()
+{
+    PopPoolId(poolId);
+}
+
+__forceinline int BeginPool(PoolScope &scope, const int &id)
+{
+    scope.poolId = id;
+    PushPoolId(scope.poolId);
+    return scope.poolId;
+}
+
+} // namespace ECMemory
+
+namespace
+{
+// Bytes ahead of the payload (size word, tags, free-list links) and the footer
+// after it.
+enum
+{
+    kBlockHeaderSize = 0x10,
+    kBlockFooterSize = 8
+};
+
+} // namespace
 
 // FUNCTION: 0x004BB630
 int ECPrivate::BlockPool::CreateSubPool(unsigned int size, unsigned int tagB, unsigned int tagA, void *name)

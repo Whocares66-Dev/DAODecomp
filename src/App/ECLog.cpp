@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004BF0B0..0x004BFF10 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ECLog.h"
 #include "Multithreading/Mutex.h"
 #include "ECFileAccess/FileAccess.h"
@@ -17,17 +20,27 @@
 bool IsLogSuppressed();
 
 extern ECBase::ECString g_emptyString;
+
 extern const unsigned int DAT_00AF0440;
+
 extern const unsigned int DAT_00AF045C;
+
 extern const unsigned char DAT_00AF0462;
 
 extern "C" unsigned long __stdcall GetTickCount(); // called through the import thunk, not dllimport
+
 int swprintf(wchar_t *buffer, const wchar_t *format, ...);
 
 inline IniFile::~IniFile()
 {
     Clear();
 }
+
+#include <xlocale>
+#include "ECBase/ECString.h"
+#include <sstream>
+#include <vector>
+#pragma intrinsic(wcslen)
 
 // FUNCTION: 0x004BF0B0
 ECBase::ECString ECLog::GetChannelName(unsigned int id)
@@ -106,6 +119,15 @@ void ECLog::SetIniPath(const ECBase::ECString &path)
         count = 0x104;
     }
     wcsncpy(s_iniPath, path.c_str(), count);
+}
+
+// From src/Core/0x004BF350_ECBase_ECString_operator_wchar_t_const.cpp
+// FUNCTION: 0x004BF350
+ECBase::ECString ECBase::ECString::operator+(wchar_t ch) const
+{
+    ECString result(*this);
+    result.append(1, ch);
+    return result;
 }
 
 // FUNCTION: 0x004BF3D0
@@ -397,17 +419,22 @@ const wchar_t *ECLog::s_channelNames[0x30] = {L"Error",
                                               L"INISystem",
                                               L"OnlineFeatures",
                                               L"Plasma"};
+
 wchar_t ECLog::s_iniPath[260];
+
 wchar_t ECLog::s_logFilePath[260];
 
 // Startup-constructed log arrays and pending queue immediately following s_logFilePath
 // (0x00C2BDC8, 0x00C2BDD8, 0x00C2BDE8; inits 0x00ACEBD0, 0x00ACEBF0, 0x00ACEC10).
 #pragma bss_seg(push, ".bss$lg0")
+
 static ECBase::ECDynArray<void *> s_logChannels(0);
+
 #pragma bss_seg(pop)
 #pragma bss_seg(push, ".bss$lg1")
+
 static ECBase::ECDynArray<void *> s_logFilters(0);
-#pragma bss_seg(pop)
+
 #pragma bss_seg(push, ".bss$lg2")
+
 static Core::ListQueue<unsigned int> s_logPendingQueue(0);
-#pragma bss_seg(pop)

@@ -64,39 +64,5 @@ void Renderer::SubmissionClass::SetCondition(SubmissionCondition *cond)
     cond->owner = this;
 }
 
-// From
-// src/Rendering/0x0046F700_Renderer_SubmissionClass_GetFirstObjectMaterial.cpp
-// FUNCTION: 0x0046F700
-inline __declspec(noinline) bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
-{
-    std::vector<void *> *v = &objects;
-    if (!v->empty())
-    {
-        void **p;
-        int n = 0;
-        if (v->_Myfirst == 0 || (n = ((int)v->_Mylast - (int)v->_Myfirst) >> 2) == 0)
-        {
-            p = (void **)&ECBase::ECDynArray<Graphics::IRenderableNode *>::s_default;
-        }
-        else
-        {
-            if (!((unsigned int)n > 0u))
-            {
-                _invalid_parameter_noinfo();
-            }
-            p = v->_Myfirst;
-        }
-        Graphics::IRenderableNode *o = (Graphics::IRenderableNode *)*p;
-        void *m = o->GetMaterialInstance();
-        if (m != 0)
-        {
-            void *r = ((SmartData::Attribute<void *> *)m)->Get();
-            *out = r;
-            return r != 0;
-        }
-    }
-    return false;
-}
-
 extern __declspec(selectany) bool (Renderer::SubmissionClass::*const g_emit_SubmissionClass_GetFirstObjectMaterial)(
     void **) = &Renderer::SubmissionClass::GetFirstObjectMaterial;

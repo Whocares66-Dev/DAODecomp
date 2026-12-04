@@ -53,10 +53,3 @@ class __declspec(novtable) RunConsoleCommandMessage;
 GUI::RunConsoleCommandMessage::~RunConsoleCommandMessage()
 {
 }
-
-// From src/GUI/0x00525670_GUI_RunConsoleCommandMessage_CreateDefault.cpp
-// FUNCTION: 0x00525670
-void *GUI::RunConsoleCommandMessage::Create()
-{
-    return new RunConsoleCommandMessage();
-}

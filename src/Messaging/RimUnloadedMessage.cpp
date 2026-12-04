@@ -23,23 +23,6 @@ __forceinline RimUnloadedMessage::NameStorage::~NameStorage()
     reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
 }
 
-// From src/Messaging/0x004E4270_RimUnloadedMessage_GetType.cpp
-// FUNCTION: 0x004E4270
-void *RimUnloadedMessage::GetType()
-{
-    if ((RimUnloadedMessage::GetType::s_guard & 1) == 0)
-    {
-        RimUnloadedMessage::GetType::s_guard = RimUnloadedMessage::GetType::s_guard | 1;
-        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
-        {
-            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
-            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
-        }
-        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
-    }
-    return &s_classInfo;
-}
-
 // From src/Messaging/0x00774B10_RimUnloadedMessage_RimUnloadedMessage.cpp
 // FUNCTION: 0x00774B10
 RimUnloadedMessage::RimUnloadedMessage()
@@ -94,11 +77,4 @@ void *RimUnloadedMessage::GetName()
 // FUNCTION: 0x00A58390
 RimUnloadedMessage::RimUnloadedMessage(const ECBase::ECString &n) : name(n)
 {
-}
-
-// Read: the exe has one body for every message that reads a single string; the linker folds this with
-// GUI::GoToCodexMessage::Read (0x006092D0), the only copy the address library names.
-void RimUnloadedMessage::Read(void *stream)
-{
-    static_cast<Messages::DataStream *>(stream)->ReadString(reinterpret_cast<ECBase::ECString *>(name.storage));
 }

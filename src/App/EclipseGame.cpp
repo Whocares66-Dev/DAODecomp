@@ -433,15 +433,6 @@ OnlineFeatures *EclipseGame::GetOnlineFeatures()
     return &g_onlineFeatures;
 }
 
-// The game accessor of this unit: a source function of its own (/O2 makes the call a jmp; no linker thunk under
-// /INCREMENTAL:NO). The address library still names it after its target (EclipseGame::Get), so its 85 callers call
-// EclipseGame::Get until it has a name of its own.
-// FUNCTION: 0x00402CA0
-EclipseGame *GetEclipseGame()
-{
-    return EclipseGame::Get();
-}
-
 // FUNCTION: 0x00402CB0
 bool EclipseGame::ShutdownUtilities()
 {

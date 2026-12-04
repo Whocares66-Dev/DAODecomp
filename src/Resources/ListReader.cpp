@@ -20,13 +20,6 @@ namespace Gff4
 ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 }
 
-// From src/Resources/0x004D5120_Gff4_ListReader_GetStructReader.cpp
-// FUNCTION: 0x004D5120
-Gff4::StructReader Gff4::ListReader::GetStructReader(unsigned int index)
-{
-    return StructReader((int)imageAddress, (int)imageSize, elements[index + 1], (int)elementType);
-}
-
 // From src/Resources/0x004D5440_Gff4_ListReader_GetElementTemplateView.cpp
 // FUNCTION: 0x004D5440
 Gff4::ImageView *Gff4::ListReader::GetElementTemplateView(void *out)

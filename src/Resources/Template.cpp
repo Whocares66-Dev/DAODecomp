@@ -24,13 +24,6 @@ template ECBase::ECDynArray<Gff4::Template> &ECBase::ECDynArray<Gff4::Template>:
 // FUNCTION: 0x004DECD0 ECBase::ECDynArray<Gff4::Template>::ECDynArray
 template ECBase::ECDynArray<Gff4::Template>::ECDynArray(unsigned int);
 
-// FUNCTION: 0x004D5150
-bool Gff4::operator==(const TemplateHeader &a, const TemplateHeader &b)
-{
-    return (a.structSize == b.structSize) & (a.fieldOffset == b.fieldOffset) & (a.fieldCount == b.fieldCount) &
-           (a.templateId == b.templateId);
-}
-
 // FUNCTION: 0x004DA850 ECBase::ECDynArray<Gff4::Field>::operator==
 template bool ECBase::ECDynArray<Gff4::Field>::operator==(const ECBase::ECDynArray<Gff4::Field> &);
 

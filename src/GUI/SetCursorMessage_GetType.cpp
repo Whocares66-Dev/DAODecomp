@@ -34,9 +34,11 @@ void __stdcall SetSystemAllocator(void *allocator);
 namespace GUI
 {
 class ScaleformMemoryAllocator;
+
 extern ScaleformMemoryAllocator g_scaleformAllocator;
 
 class ScaleformDebugMemoryAllocator;
+
 extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 
 } // namespace GUI
@@ -136,5 +138,4 @@ extern CRules *g_rules;
 namespace GUI
 {
 void CopyEquipmentToPaperCreature(GraphicsStructures::Object *, GraphicsStructures::Object *, CCCreature *);
-
 }

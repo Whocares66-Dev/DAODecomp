@@ -4,13 +4,6 @@ extern "C" void _ReadWriteBarrier();
 #include "Renderer/SubmissionQueueProgram.h"
 #include "Renderer/SubmissionQueueNULL.h"
 
-// From src/Rendering/0x004696D0_Renderer_SubmissionQueue_AddAll.cpp
-// FUNCTION: 0x004696D0
-void Renderer::SubmissionQueue::AddAll(void *items)
-{
-    AddAllItems(items);
-}
-
 // From src/Rendering/0x0046D170_Renderer_SubmissionQueue_SubmissionQueue.cpp
 // FUNCTION: 0x0046D170
 Renderer::SubmissionQueue::SubmissionQueue(int type)

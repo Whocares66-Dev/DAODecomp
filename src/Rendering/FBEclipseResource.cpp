@@ -18,17 +18,6 @@ extern Eclipse::IGraphicsInternal *g_graphics;
 
 float g_sceneFocalPlane = 1000.0f;
 
-// From
-// src/Rendering/0x0045D080_Renderer_FBEclipseResource_FBEclipseResource.cpp
-// FUNCTION: 0x0045D080
-Renderer::FBEclipseResource::FBEclipseResource(const ECBase::ECString &name) : ::Renderer::FrameBufferResource(name, 5)
-{
-    this->value = 0.0f;
-    this->held = false;
-    this->dirty = false;
-    this->engineValue = 4;
-}
-
 // From src/Rendering/0x0045DF70_Renderer_FBEclipseResource_SetAttribute.cpp
 // FUNCTION: 0x0045DF70
 void Renderer::FBEclipseResource::SetAttribute(const wchar_t *name, const wchar_t *value)
@@ -65,78 +54,5 @@ void Renderer::FBEclipseResource::SetAttribute(const wchar_t *name, const wchar_
     if (_wcsicmp(name, L"range") == 0)
     {
         swscanf(value, L"%f %f", &this->range[0], &this->range[1]);
-    }
-}
-
-// From src/Rendering/0x0045EEE0_Renderer_FBEclipseResource_OnEvent.cpp
-// FUNCTION: 0x0045EEE0
-void Renderer::FBEclipseResource::OnEvent(int event)
-{
-    if (held)
-    {
-        return;
-    }
-    if (event == 2)
-    {
-        int e = engineValue;
-        if (e == 0)
-        {
-            DisplaySettings r;
-            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-            r = d->GetDisplaySettings();
-            value = (float)(unsigned)r.width;
-            return;
-        }
-        if (e == 1)
-        {
-            DisplaySettings r;
-            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-            r = d->GetDisplaySettings();
-            value = (float)(unsigned)r.height;
-            return;
-        }
-        if (e == 2)
-        {
-            value = g_graphics->frameSeconds + value;
-            return;
-        }
-        if (e == 3)
-        {
-            value = g_sceneFocalPlane;
-            return;
-        }
-        return;
-    }
-    if (event == 0)
-    {
-        if (engineValue == 2)
-        {
-            value = 0.0f;
-        }
-        int e = engineValue;
-        if (e == 0)
-        {
-            DisplaySettings r;
-            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-            r = d->GetDisplaySettings();
-            value = (float)(unsigned)r.width;
-            return;
-        }
-        if (e == 1)
-        {
-            DisplaySettings r;
-            Graphics::GraphicsDriver *d = (Graphics::GraphicsDriver *)Graphics::GetCurrentDriver();
-            r = d->GetDisplaySettings();
-            value = (float)(unsigned)r.height;
-            return;
-        }
-        return;
-    }
-    if (event == 4)
-    {
-        if (engineValue == 2)
-        {
-            value = 0.0f;
-        }
     }
 }

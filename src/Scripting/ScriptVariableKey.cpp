@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004E8750..0x004E96B0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "ScriptVariableKey.h"
 #include "ScriptVariableNames.h"
 #include <stddef.h>
@@ -12,8 +15,11 @@ void *FUN_004C08D0(void *table, int key);
 namespace
 {
 typedef ScriptVariableKey StdLayoutClass0;
+
 typedef char StdOffset0_table[offsetof(StdLayoutClass0, table) == 0x0 ? 1 : -1];
+
 typedef char StdOffset0_mode[offsetof(StdLayoutClass0, mode) == 0x4 ? 1 : -1];
+
 } // namespace
 
 typedef ScriptVariableNames NameTable;
@@ -27,14 +33,19 @@ __forceinline unsigned StringCRC(ECBase::ECString *str, int n)
     return Crc32Wide(const_cast<wchar_t *>(str->c_str()), n);
 }
 
-// From src/Scripting/0x004E77E0_ScriptVariableKey_NameEquals_wstring.cpp
-// FUNCTION: 0x004E77E0
-bool ScriptVariableKey::NameEquals_wstring(ECBase::ECString *other)
-{
-    if (mode == 0 && table == 0)
-        return other->operator==(g_emptyString);
-    return (table ? table : &ScriptVariableNames::s_instance)->GetEntry(mode)->NameEquals_wstring(other);
-}
+#include "NameEntryPool.h"
+#include <string.h>
+
+extern unsigned char g_scriptVarNamePoolInit;
+
+extern NameEntryPool g_scriptVarNameEntryPool;
+
+// Startup-constructed default slot element (0x00C2C110, members at 0x00C2C114; init 0x00ACEDF0, atexit 0x00AD5890).
+template ScriptVariableNames::Slot ECBase::ECDynArray<ScriptVariableNames::Slot>::s_default;
+
+#include <new>
+#include "Multithreading/ScopedLock.h"
+#include "ECBase/ECDynArrayOps.h"
 
 // The executable uses a void initializer with the key in ECX.
 // FUNCTION: 0x004E8750
@@ -98,6 +109,23 @@ void *ScriptVariableKey::ScriptVariableKey_wstring(void *table, ECBase::ECString
     wchar_t *name = const_cast<wchar_t *>(name_wstring->c_str());
     Init(table, name, mode);
     return this;
+}
+
+// FUNCTION: 0x004E9480
+ScriptVariableNames::Group::Group(ECBase::ECDynArray<Slot> initial) : slots(0)
+{
+    slots.std::vector<Slot>::operator=(initial);
+}
+
+// FUNCTION: 0x004E9520
+ScriptVariableNames::ScriptVariableNames() : entries(0), unk4010(0), group(ECBase::ECDynArray<Slot>(0))
+{
+    memset(buckets, 0, 0x4000);
+}
+
+// FUNCTION: 0x004E95B0
+ScriptVariableNames::~ScriptVariableNames()
+{
 }
 
 // From src/Scripting/0x00702760_ScriptVariableKey_GetName.cpp
@@ -174,5 +202,7 @@ ScriptVariableNames ScriptVariableNames::s_instance;
 
 // Startup-constructed entry list immediately following s_instance (0x00C3015C; init 0x00ACEDB0, atexit 0x00AD5880).
 #pragma bss_seg(push, ".bss$sv0")
+
 static ECBase::ECDynArray<void *> s_scriptVarEntriesUnused(0);
+
 #pragma bss_seg(pop)

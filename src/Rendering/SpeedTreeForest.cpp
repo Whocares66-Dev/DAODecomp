@@ -13,8 +13,10 @@
 #include "VC8StringOperations.h"
 #include <vector>
 #include "Graphics/MaterialTextureDeclaration.h"
+
 // The executable calls this VC8 vector member out of line.
 template <> std::vector<Graphics::MaterialTextureDeclaration>::~vector();
+
 #include "SpeedTree.h"
 #include "CClientExoApp.h"
 #include "CSpeedTreeRT.h"
@@ -365,25 +367,6 @@ template <class T> __forceinline T *GetData(ECBase::ECDynArray<T> &a)
 
 } // namespace
 
-// Out-of-line bodies of SpeedTreeInstance's accessors: Cull's register use
-// relies on them being in this unit.
-// FUNCTION: 0x0052CF20
-__declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsActive()
-{
-    return unk8;
-}
-
-// FUNCTION: 0x0052CF40
-__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::SetVisible(bool visible)
-{
-    if (visible)
-    {
-        flags |= 2;
-        return;
-    }
-    flags &= ~2u;
-}
-
 Math::Vector4f g_speedTreeCameraPosition;
 
 extern Renderer::ICameraInternal *g_speedTreeCamera;
@@ -404,6 +387,14 @@ __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardL
     v[0x6C / 4] = billboardFade;
     v[0xBC / 4] = billboardFade;
     v[0x10C / 4] = billboardFade;
+}
+
+// Out-of-line bodies of SpeedTreeInstance's accessors: Cull's register use
+// relies on them being in this unit.
+// FUNCTION: 0x0052CF20
+__declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsActive()
+{
+    return unk8;
 }
 
 // Storage stays with the caller if construction throws. VC8 otherwise emits
@@ -588,6 +579,17 @@ bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b
 __declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsVisible()
 {
     return visible;
+}
+
+// FUNCTION: 0x0052CF40
+__declspec(noinline) void GraphicsStructures::SpeedTreeInstance::SetVisible(bool visible)
+{
+    if (visible)
+    {
+        flags |= 2;
+        return;
+    }
+    flags &= ~2u;
 }
 
 using namespace GraphicsStructures;
@@ -2771,6 +2773,14 @@ void SpeedTreeForest::DrawModels(void *context)
 
 } // namespace GraphicsStructures
 
+// FUNCTION: 0x00533880
+template <> inline __declspec(noinline) bool Map<int, int>::Insert(const int &key, const int &value)
+{
+    return entries.insert(std::pair<const int, int>(key, value)).second;
+}
+
+bool EmitMapIntIntInsert(Map<int, int> *m, const int &key, const int &value);
+
 namespace SpeedTree
 {
 // FUNCTION: 0x005338B0
@@ -3596,10 +3606,6 @@ void SpeedTreeModel::CreateLeafMeshLodMeshes(void *buffer, unsigned int baseOffs
     }
 }
 
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
 // FUNCTION: 0x00535E60
 void SpeedTreeForest::DeleteAllInstances()
 {
@@ -3890,10 +3896,6 @@ void SpeedTreeModel::BuildIndexBuffers(void *vertexBuffers, unsigned int baseVer
     }
 }
 
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
 // FUNCTION: 0x005370A0
 void SpeedTreeForest::AddInstance(GraphicsStructures::SpeedTreeInstance *__restrict instance)
 {
@@ -3931,5 +3933,3 @@ int GraphicsStructures::SpeedTreeForest::GetKind()
 {
     return 11;
 }
-
-// The literal converts to a temporary before the mesh is read, as the exe does.

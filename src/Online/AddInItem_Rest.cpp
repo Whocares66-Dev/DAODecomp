@@ -43,29 +43,6 @@ AddInItem::AddInItem()
 {
 }
 
-// FUNCTION: 0x00497560
-bool AddInItem::HasFlag(unsigned int mask) const
-{
-    if (presentationFlags & mask)
-        return true;
-    return false;
-}
-
-// FUNCTION: 0x00497570
-bool AddInItem::CheckGameVersion()
-{
-    isGameVersionCompatible = true;
-    EclipseGame *eg = EclipseGame::Get();
-    ECBase::ECString s = eg->platform->GetExecutableVersion();
-    int i = s.find(L'.', 0) + 1;
-    unsigned j = s.find(L'.', i);
-    s = s.Left(j);
-    double a = w8c.WideToFloat();
-    int ok = a <= (double)s.WideToFloat();
-    isGameVersionCompatible = isGameVersionCompatible & ok;
-    return isGameVersionCompatible;
-}
-
 // FUNCTION: 0x00498D90
 bool AddInItem::IsComplete()
 {

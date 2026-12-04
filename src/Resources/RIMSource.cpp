@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x004CC0A0..0x004CEC00 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 // ECResMan::RIMSource: a RIM archive read in one block by a background task
 // (0x004CC1B0..0x004CE970).
 #include "ECResMan.h"
@@ -13,20 +16,19 @@
 
 void ProfileLoadTag(int);
 
-namespace stdext
-{
-} // namespace stdext
-
 extern const unsigned char DAT_00AF0460;
+
 extern ECBase::ECString g_ddsExtension;
 
 namespace ECMemory
 {
 void __cdecl PopPoolId(unsigned int id) throw();
+
 inline PoolScope::~PoolScope()
 {
     PopPoolId(poolId);
 }
+
 } // namespace ECMemory
 
 static __forceinline int BeginPool(ECMemory::PoolScope &scope, const unsigned int &id)
@@ -34,6 +36,64 @@ static __forceinline int BeginPool(ECMemory::PoolScope &scope, const unsigned in
     scope.poolId = id;
     ECMemory::PushPoolId(scope.poolId);
     return scope.poolId;
+}
+
+#include "ECResMan/ResourceSource.h"
+#include "ECResMan/NameList.h"
+
+template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+#include <stddef.h>
+
+namespace
+{
+typedef ECResMan::ResourceSource StdLayoutClass0;
+
+typedef char StdOffset0_name[offsetof(StdLayoutClass0, name) == 0x4 ? 1 : -1];
+
+typedef char StdOffset0_map[offsetof(StdLayoutClass0, map) == 0x20 ? 1 : -1];
+
+typedef char StdOffset0_list[offsetof(StdLayoutClass0, list) == 0x50 ? 1 : -1];
+
+typedef char StdOffset0_priority[offsetof(StdLayoutClass0, priority) == 0x60 ? 1 : -1];
+
+typedef char StdOffset0_refCount[offsetof(StdLayoutClass0, refCount) == 0x64 ? 1 : -1];
+
+typedef char StdOffset0_closed[offsetof(StdLayoutClass0, closed) == 0x68 ? 1 : -1];
+
+typedef char StdOffset0_open[offsetof(StdLayoutClass0, open) == 0x69 ? 1 : -1];
+
+typedef char StdOffset0_flag6a[offsetof(StdLayoutClass0, flag6a) == 0x6A ? 1 : -1];
+
+typedef char StdOffset0_mutex[offsetof(StdLayoutClass0, mutex) == 0x6C ? 1 : -1];
+
+} // namespace
+
+// FUNCTION: 0x004CC0A0
+unsigned int ECResMan::RIMSource::LoadDirectory()
+{
+    unsigned int count = 0;
+    ECBase::ECString *ptr = 0;
+    bool ok = ReadHeader(&count, &unpackedSize, &word10C);
+    if (ok == 1)
+    {
+        ptr = new ECBase::ECString[count];
+        wstrArr = ptr;
+        if (ptr != 0)
+        {
+            bool r = ReadDirectory(count, ptr);
+            if (r == 1)
+                open = r;
+        }
+    }
+    if (open == false && file != 0)
+    {
+        delete file;
+        file = 0;
+    }
+    return count;
 }
 
 // FUNCTION: 0x004CC1B0
@@ -49,6 +109,24 @@ bool ECResMan::RIMSource::RequestRead(Resource *resource, unsigned int a, unsign
         Unlock();
     }
     return result;
+}
+
+// From src/Resources/0x004CC1E0_ECResMan_ResourceSource_GetFileName.cpp
+// FUNCTION: 0x004CC1E0
+ECBase::ECString ECResMan::ResourceSource::GetFileName()
+{
+    int pos = (int)name.find_last_of(L"\\:", 0xffffffff);
+    if (pos > 0)
+    {
+        return name.CheckedSubstring(pos + 1, 0xffffffff);
+    }
+    return name;
+}
+
+// the exe folds this trivial body with Stub::ReturnTrue_8 (0x00821560)
+bool ECResMan::ResourceSource::Decrypt(void *, unsigned int)
+{
+    return 1;
 }
 
 // FUNCTION: 0x004CC370
@@ -339,8 +417,29 @@ bool ECResMan::RIMSource::FinishLoad()
     return done;
 }
 
+// Keep these cursor operations out of line for the archive's texture scan.
+// FUNCTION: 0x004CD5E0
+__declspec(noinline) void ECResMan::ResourceMap::GetFirst(Cursor &cursor)
+{
+    if (empty())
+    {
+        cursor.second = false;
+        return;
+    }
+    cursor.first = begin();
+    cursor.second = true;
+}
+
+// FUNCTION: 0x004CD610 ECBase::ECHashMap::GetValue
+template <>
+inline __declspec(noinline) Resource *&ECBase::ECHashMap<ECBase::ECString *, Resource *>::GetValue(Cursor &cursor)
+{
+    return cursor.second ? cursor.first->second : defaultValue;
+}
+
 // Keep the VC8 pointer assignment out of line, as in the original constructor.
 #pragma inline_depth(0)
+
 // FUNCTION: 0x004CE270
 ECResMan::RIMSource::RIMSource(void *path, int prio, unsigned char flg) : ErfSource(), Multithreading::Task(3)
 {
@@ -366,6 +465,7 @@ ECResMan::RIMSource::RIMSource(void *path, int prio, unsigned char flg) : ErfSou
     file = 0;
     open = true;
 }
+
 #pragma inline_depth()
 
 // FUNCTION: 0x004CE370
@@ -455,33 +555,6 @@ bool ECResMan::RIMSource::ReadBlock()
     }
     file = 0;
     return ok;
-}
-
-// Keep these cursor operations out of line for the archive's texture scan.
-// FUNCTION: 0x004CD5E0
-__declspec(noinline) void ECResMan::ResourceMap::GetFirst(Cursor &cursor)
-{
-    if (empty())
-    {
-        cursor.second = false;
-        return;
-    }
-    cursor.first = begin();
-    cursor.second = true;
-}
-
-// Folded with the StringMap cursor advance in FacialAnimationManager.cpp.
-// FUNCTION: 0x0084CBF0
-inline __declspec(noinline) void ECResMan::ResourceMap::Advance(Cursor &cursor)
-{
-    Next(cursor);
-}
-
-// FUNCTION: 0x004CD610 ECBase::ECHashMap::GetValue
-template <>
-inline __declspec(noinline) Resource *&ECBase::ECHashMap<ECBase::ECString *, Resource *>::GetValue(Cursor &cursor)
-{
-    return cursor.second ? cursor.first->second : defaultValue;
 }
 
 // FUNCTION: 0x004CE760
@@ -656,29 +729,11 @@ early:
     return status;
 }
 
-// FUNCTION: 0x004CC0A0
-unsigned int ECResMan::RIMSource::LoadDirectory()
+// Folded with the StringMap cursor advance in FacialAnimationManager.cpp.
+// FUNCTION: 0x0084CBF0
+inline __declspec(noinline) void ECResMan::ResourceMap::Advance(Cursor &cursor)
 {
-    unsigned int count = 0;
-    ECBase::ECString *ptr = 0;
-    bool ok = ReadHeader(&count, &unpackedSize, &word10C);
-    if (ok == 1)
-    {
-        ptr = new ECBase::ECString[count];
-        wstrArr = ptr;
-        if (ptr != 0)
-        {
-            bool r = ReadDirectory(count, ptr);
-            if (r == 1)
-                open = r;
-        }
-    }
-    if (open == false && file != 0)
-    {
-        delete file;
-        file = 0;
-    }
-    return count;
+    Next(cursor);
 }
 
 float ECResMan::RIMSource::s_infinity = std::numeric_limits<float>::infinity();

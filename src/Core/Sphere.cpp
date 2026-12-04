@@ -47,6 +47,9 @@ extern float g_treeLodFactor;
 
 extern float g_creatureShowDistance;
 
+#include "Gff4/ImageView.h"
+#include "Gff4/TemplateView.h"
+
 // From src/Core/0x004D4F40_Math_Sphere_Sphere.cpp
 // FUNCTION: 0x004D4F40
 inline __declspec(noinline) Math::Sphere::Sphere() : center(0.0f, 0.0f, 0.0f)
@@ -139,9 +142,27 @@ namespace GraphicsStructures
 {
 extern unsigned int ClothWindRandomSeed;
 
-}
-
-namespace GraphicsStructures
-{
 void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags);
+
+} // namespace GraphicsStructures
+
+// FUNCTION: 0x004D5070
+Gff4::TemplateView *Gff4::TemplateView::Init(unsigned int base, unsigned int size, unsigned int recordAddress,
+                                             unsigned int fieldsAddress)
+{
+    imageBase = base;
+    imageSize = size;
+    record = reinterpret_cast<TemplateRecord *>(recordAddress);
+    fields = reinterpret_cast<void *>(fieldsAddress);
+    if (base && size && recordAddress && fieldsAddress)
+    {
+        unsigned int end = size + base;
+        if (recordAddress <= end && recordAddress > base && fieldsAddress <= end && fieldsAddress > base)
+            return this;
+    }
+    imageBase = 0;
+    imageSize = 0;
+    record = 0;
+    fields = 0;
+    return this;
 }

@@ -1,6 +1,10 @@
+// The original translation unit of the object 0x0046E290..0x0046E320 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "Renderer/ADClassAffinity.h"
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/MaterialObjectInstance.h"
+#include "Renderer/ADAttributeAffinity.h"
 
 // From src/Rendering/0x0046E290_Renderer_ADClassAffinity_Matches.cpp
 // FUNCTION: 0x0046E290
@@ -40,6 +44,28 @@ int Renderer::ADClassAffinity::GetKind()
 }
 
 bool Renderer::ADClassAffinity::vf08()
+{
+    return true;
+}
+
+// From src/Rendering/0x0046E2F0_Renderer_ADAttributeAffinity_Merge.cpp
+// FUNCTION: 0x0046E2F0
+void Renderer::ADAttributeAffinity::Merge(void *other)
+{
+    Renderer::IAffinityDirective *p = (Renderer::IAffinityDirective *)other;
+    if (p->GetKind() == 2)
+    {
+        attributeMask |= ((Renderer::ADAttributeAffinity *)other)->attributeMask;
+    }
+}
+
+Renderer::ADAttributeAffinity *CreateADAttributeAffinityForVerification();
+
+void Renderer::IAffinityDirective::Merge(void *)
+{
+}
+
+bool Renderer::ADAttributeAffinity::vf08()
 {
     return true;
 }

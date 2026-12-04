@@ -1,9 +1,58 @@
+// The original translation unit of the object 0x0045D080..0x0045D2F0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "VC8StringOperations.h"
+#include "Renderer/FBEclipseResource.h"
+#include <math.h>
+#include <map>
+#include "Graphics/GraphicsDriver.h"
+#include "Graphics.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "WStringMap.h"
+#include "Multithreading/SynchSafePointer.h"
+
+namespace Renderer
+{
+extern WStringMap<Multithreading::SynchSafePointer<int> > s_sharedTargets;
+
+}
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern float g_sceneFocalPlane;
+
+#include "Renderer/FBBackbufferResource.h"
+
+int __cdecl _wcsicmp(const wchar_t *string1, const wchar_t *string2);
+
+int __cdecl _wtoi(const wchar_t *str);
+
 #include "Renderer/FrameBufferFilter.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/MaterialObjectManager.h"
 #include "MaterialObjectRef.h"
 
 extern ECBase::ECString g_emptyString;
+
+// From
+// src/Rendering/0x0045D080_Renderer_FBEclipseResource_FBEclipseResource.cpp
+// FUNCTION: 0x0045D080
+Renderer::FBEclipseResource::FBEclipseResource(const ECBase::ECString &name) : ::Renderer::FrameBufferResource(name, 5)
+{
+    this->value = 0.0f;
+    this->held = false;
+    this->dirty = false;
+    this->engineValue = 4;
+}
+
+// From
+// src/Rendering/0x0045D0E0_Renderer_FBBackbufferResource_FBBackbufferResource.cpp
+// FUNCTION: 0x0045D0E0
+Renderer::FBBackbufferResource::FBBackbufferResource(const ECBase::ECString &name, int sizeClass)
+    : FrameBufferResource(name, 1)
+{
+    this->sizeClass = sizeClass;
+}
 
 // From
 // src/Rendering/0x0045D110_Renderer_FrameBufferFilter_GetFloatParameter.cpp

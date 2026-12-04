@@ -56,6 +56,29 @@ inline __declspec(noinline) ECBase::ECString *ECBase::ECList<ECBase::ECString>::
     return &defaultValue;
 }
 
+#include "ECBase/ECHashParams.h"
+#include "TwoDimArrayCache.h"
+#include "dao_vc8_intrin.h"
+
+typedef TwoDimArrayCache::Entry *EntryPtr;
+
+typedef stdext::_Hash<stdext::_Hmap_traits<int, EntryPtr, ECBase::ECHashParams<int>,
+                                           std::allocator<std::pair<const int, EntryPtr> >, false> >
+    EntryHash;
+
+// The exe calls these list and hash members out of line.
+
+namespace std
+{
+template __declspec(noinline) list<EntryPtr>::size_type list<EntryPtr>::size()
+    const; // 0x007B51E0 (folded: Stub::GetDword_0x8)
+
+template __declspec(noinline) EntryPtr &list<EntryPtr>::front(); // 0x00697BF0
+
+template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &value); // 0x00698C30
+
+} // namespace std
+
 // FUNCTION: 0x004DF4F0
 bool GdaStore::GetRowId(int row, int *value)
 {
@@ -160,6 +183,14 @@ ECResMan::NameList::~NameList()
 {
 }
 
+namespace stdext
+{
+// FUNCTION: 0x004E0050 stdext::_Hash<ECHashParams,int>::insert
+template __declspec(noinline) std::pair<EntryHash::iterator, bool> EntryHash::insert(
+    const EntryHash::value_type &value);
+
+} // namespace stdext
+
 // FUNCTION: 0x004E0590
 C2DASource *GdaStore::FindTableByName(ECBase::ECString *name)
 {
@@ -193,6 +224,15 @@ void GdaStore::BuildTable(int slot, ECBase::ECString &worksheetName, ECResMan::N
         nameMap.entries[key] = table;
     }
 }
+
+namespace stdext
+{
+// FUNCTION: 0x004E07B0 stdext::_Hash<ECHashParams,int>::erase
+template __declspec(noinline) EntryHash::size_type EntryHash::erase(const int &key);
+
+} // namespace stdext
+
+// FUNCTION: 0x004E0820 std::list<ECBase::ECString>::sort
 
 // FUNCTION: 0x004E0A90
 GdaStore::GdaStore()
@@ -287,5 +327,3 @@ int GdaStore::LoadEnvironmentTables()
     }
     return 1;
 }
-
-// FUNCTION: 0x004E0820 std::list<ECBase::ECString>::sort

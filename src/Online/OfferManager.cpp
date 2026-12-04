@@ -69,61 +69,6 @@ static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECStr
     s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
-// FUNCTION: 0x00497670
-bool OfferManager::AddOfferSource(const ECBase::ECString *a, const ECBase::ECString *b, int priority,
-                                  bool withSubfolders)
-{
-    bool result = false;
-    if (withSubfolders)
-    {
-        if (ECResMan::Manager()->AddSource(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), 1, priority, 0, 0, 0,
-                                           0) != 0)
-        {
-            result = true;
-        }
-        else if (ECResMan::Manager()->AddSource(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), 1, priority, 0,
-                                                0, 0, 0) != 0)
-        {
-            result = true;
-        }
-    }
-    else
-    {
-        if (ECResMan::Manager()->AddSource(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), 0, priority, 0, 0, 0,
-                                           0) != 0)
-        {
-            result = true;
-        }
-        else if (ECResMan::Manager()->AddSource(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), 0, priority, 0,
-                                                0, 0, 0) != 0)
-        {
-            result = true;
-        }
-    }
-    return result;
-}
-
-// FUNCTION: 0x00497A30
-bool OfferManager::ReleaseOfferSource(const ECBase::ECString &name)
-{
-    if (!ECResMan::Manager()->ReleaseSource(ECBase::ECString(L"OFFERS:") + name))
-    {
-        return false;
-    }
-    if (!ECResMan::Manager()->ReleaseSource(ECBase::ECString(L"BUILD_OFFERS:") + name))
-    {
-        return false;
-    }
-    _ReadWriteBarrier();
-    return true;
-}
-
-// FUNCTION: 0x00497B60
-ECBase::ECDynArray<Offer> *OfferManager::GetOfferList()
-{
-    return &offers;
-}
-
 // out of line in the exe (0x004C3F90)
 template __declspec(noinline) void ECBase::PoolString::resize(ECBase::PoolString::size_type);
 

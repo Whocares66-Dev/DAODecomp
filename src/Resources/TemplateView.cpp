@@ -1,4 +1,69 @@
+// The original translation unit of the object 0x004D50E0..0x004D52B0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "Gff4/StructReader.h"
+#include "LocString.h"
+#include "Gff4/Field.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/ListReader.h"
+#include "Gff4/ValueRef.h"
+#include <string>
+#include <intrin.h>
+#include <xmmintrin.h>
+
+typedef std::wstring WideString;
+
 #include "Gff4/TemplateView.h"
+
+namespace Gff4
+{
+struct StructBuf
+{
+    int a, b, c, d;
+};
+
+ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
+
+} // namespace Gff4
+
+#include "Gff4/Template.h"
+
+template <class T> struct VectorLayout
+{
+    void *unk0;
+    T *first;
+    T *last;
+    T *end;
+};
+
+// FUNCTION: 0x004D50E0
+Gff4::StructReader::StructReader(void *base, unsigned int size, unsigned int type, void *data)
+    : image(static_cast<ImageHeader *>(base)), imageSize(size), typeIndex(type), dataPtr(static_cast<char *>(data))
+{
+    if (dataPtr > reinterpret_cast<char *>(image) + size || dataPtr <= reinterpret_cast<char *>(image))
+    {
+        image = 0;
+        imageSize = 0;
+        dataPtr = 0;
+    }
+}
+
+void dao_emit_StructReader_comdats(Gff4::StructReader *r, void *out, unsigned int id, const void *vref,
+                                   const float *def);
+
+// From src/Resources/0x004D5120_Gff4_ListReader_GetStructReader.cpp
+// FUNCTION: 0x004D5120
+Gff4::StructReader Gff4::ListReader::GetStructReader(unsigned int index)
+{
+    return StructReader((int)imageAddress, (int)imageSize, elements[index + 1], (int)elementType);
+}
+
+// FUNCTION: 0x004D5150
+bool Gff4::operator==(const TemplateHeader &a, const TemplateHeader &b)
+{
+    return (a.structSize == b.structSize) & (a.fieldOffset == b.fieldOffset) & (a.fieldCount == b.fieldCount) &
+           (a.templateId == b.templateId);
+}
 
 // From src/Resources/0x004D51D0_Gff4_TemplateView_GetLabel.cpp
 // FUNCTION: 0x004D51D0

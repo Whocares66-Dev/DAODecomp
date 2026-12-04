@@ -84,15 +84,6 @@ __declspec(noinline) ECBase::ECString::ECString(const ECString &other) : BaseStr
 {
 }
 
-// From src/Core/0x004BF350_ECBase_ECString_operator_wchar_t_const.cpp
-// FUNCTION: 0x004BF350
-ECBase::ECString ECBase::ECString::operator+(wchar_t ch) const
-{
-    ECString result(*this);
-    result.append(1, ch);
-    return result;
-}
-
 // From src/Core/0x004C0950_ECBase_ECString_WideToLongSigned.cpp
 // FUNCTION: 0x004C0950
 long ECBase::ECString::WideToLongSigned() const
@@ -881,11 +872,3 @@ wchar_t ECBase::ECString::s_emptyChars[2];
 
 // The CRT's inline wide-character comparison (wchar.h), emitted out of line by the string comparisons above.
 // FUNCTION: 0x00413800 wmemcmp
-
-// FUNCTION: 0x00414600
-bool ECBase::ECString::operator<(const ECString &other)
-{
-    unsigned n = other._Mysize;
-    const wchar_t *s = other.c_str();
-    return compare(0, _Mysize, s, n) < 0;
-}

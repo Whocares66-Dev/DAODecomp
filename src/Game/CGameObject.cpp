@@ -1,11 +1,40 @@
+// The original translation unit of the object 0x00A58230..0x00A583F0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "SmartData/Attribute.h"
 #include "Gff4/BlockRef.h"
 #include "CGameObject.h"
 #include "ECBase/ECString.h"
 #include "Gff4/Template.h"
+#include "RimLoadedMessage.h"
+#include "Messages/DataStream.h"
+#include <new>
 
-namespace Gff4
+__forceinline RimLoadedMessage::NameStorage::NameStorage()
 {
+    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString();
+}
+
+__forceinline RimLoadedMessage::NameStorage::NameStorage(const NameStorage &other)
+{
+    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(
+        *reinterpret_cast<const ECBase::ECString *>(other.storage));
+}
+
+__forceinline RimLoadedMessage::NameStorage::NameStorage(const ECBase::ECString &name)
+{
+    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(name);
+}
+
+__forceinline RimLoadedMessage::NameStorage::~NameStorage()
+{
+    reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
+}
+
+__forceinline RimLoadedMessage::NameStorage &RimLoadedMessage::NameStorage::operator=(const NameStorage &other)
+{
+    *reinterpret_cast<ECBase::ECString *>(storage) = *reinterpret_cast<const ECBase::ECString *>(other.storage);
+    return *this;
 }
 
 // From src/Game/0x006042C0_CGameObject_ReadFields.cpp
@@ -106,10 +135,6 @@ void CGameObject::SaveToStruct(void *saveBlock)
     ((Gff4::BlockRef *)saveBlock)->SetInt32(0x17, &value);
 }
 
-namespace
-{
-}
-
 // From src/Game/0x00A582E0_CGameObject_DefineObjectIdField.cpp
 // FUNCTION: 0x00A582E0
 void CGameObject::DefineObjectIdField(void *saveTemplate, void *registry)
@@ -123,4 +148,10 @@ void CGameObject::DefineObjectIdField(void *saveTemplate, void *registry)
 int CGameObject::AsModule()
 {
     return 0;
+}
+
+// From src/Messaging/0x00A58330_RimLoadedMessage_RimLoadedMessage_FromName.cpp
+// FUNCTION: 0x00A58330
+RimLoadedMessage::RimLoadedMessage(const ECBase::ECString &name) : Messages::GameMessage(), rimName(name)
+{
 }

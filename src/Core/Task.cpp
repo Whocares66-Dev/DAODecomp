@@ -1,4 +1,4 @@
-// The original translation unit of the object 0x00401C70..0x00401CA0 (tools/tu_map.py), functions in exe order
+// The original translation unit of the object 0x00401C70..0x00401CD0 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
 #define LOCSTRING_COPY_CTOR
@@ -14,6 +14,9 @@
 extern CTlkTable *g_tlkTable;
 
 extern CClientOptions *g_ClientOptions;
+
+#pragma inline_depth(0)
+#include "Messages/IObservable.h"
 
 // From src/Core/0x00401C70_Multithreading_Task_RunInline.cpp
 // FUNCTION: 0x00401C70
@@ -31,3 +34,15 @@ void dao_emit_LocString_dtor(LocString *p)
 {
     p->~LocString();
 }
+
+// Emit the same inline destructor as an out-of-line function in its owning
+// unit.
+// FUNCTION: 0x00401CA0 Messages::IObservable::~IObservable
+namespace
+{
+template <class T> void DestroyInPlace(T *object)
+{
+    object->T::~T();
+}
+template void DestroyInPlace(Messages::IObservable *);
+} // namespace

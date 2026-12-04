@@ -52,37 +52,6 @@ extern SubmissionQueue *g_umbraSubmissionQueue;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern Renderer::RenderContext g_viewState;
 
-// From src/World/0x0045C7C0_Renderer_EclipseUmbraCommander_FlushQueries.cpp
-// FUNCTION: 0x0045C7C0
-void Renderer::EclipseUmbraCommander::FlushQueries()
-{
-    if (flag != 0)
-    {
-        g_pUmbraRenderer->EndBatch();
-        flag = 0;
-    }
-    if (v1.empty() && v3.empty())
-    {
-        return;
-    }
-    Graphics::ISceneInstance *scene = g_graphics->GetCurrentScene();
-    void *node = scene->GetCamera();
-    Graphics::ICamera *cam = (Graphics::ICamera *)::Renderer::ResolveCamera(node);
-    Math::Vector4f pos;
-    pos.x = 0.0f;
-    pos.y = 0.0f;
-    pos.z = 0.0f;
-    cam->GetPosition(&pos.x);
-    v1.Sort(::Renderer::TransformDistanceLess(pos));
-    v3.Sort(::Renderer::NodePositionDistanceLess(pos));
-    ::Renderer::g_umbraSubmissionQueue->Clear();
-    ::Renderer::g_umbraSubmissionQueue->AddAll(&v1);
-    ::Renderer::g_umbraSubmissionQueue->AddAll(&v3);
-    ::Renderer::g_umbraSubmissionQueue->Render(&g_viewState);
-    v1.Clear(false);
-    v3.Clear(false);
-}
-
 extern const bool DAT_00B59409;
 
 // From src/World/0x00684DD0_CCArea_GetNearestObjectsToLocation.cpp

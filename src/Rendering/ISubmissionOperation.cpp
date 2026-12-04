@@ -552,12 +552,6 @@ void Renderer::SOMaterialSort::Execute(void *nodes)
     std::_Sort(first, last, ((int)last - (int)first) >> 2, flag.less);
 }
 
-// FUNCTION: 0x0046E640
-int Renderer::SOFBEffectEventTrigger::Get()
-{
-    return 5;
-}
-
 // FUNCTION: 0x0046F5D0
 int Renderer::SOSMBlurPartition::Get()
 {

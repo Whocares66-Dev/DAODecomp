@@ -25,10 +25,6 @@ class VertexParams
     virtual void ApplyParameters(void *visitor);
 };
 
-} // namespace Graphics
-
-namespace Graphics
-{
 // the driver's pixel shader object (D3DDriver::D3DPixelShader): slot 9 tests
 // it, slot 11 applies its parameters
 class ShaderParameterSet

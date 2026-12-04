@@ -1,3 +1,9 @@
+// The original translation unit of the object 0x005CBCF0..0x005CF910 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+// Keep this expression at x87 precision until the result is passed to SetLod.
+#define SPEEDTREE_LOD_MAX(value, low) ((value) > (low) ? (value) : (low))
+#define SPEEDTREE_LOD_MIN(value, high) ((value) < (high) ? (value) : (high))
 #include "EC/CExteriorChunk.h"
 #include "Math/Vector3f.h"
 #include "EC/ChunkManager.h"
@@ -29,8 +35,11 @@ template __declspec(noinline) void std::vector<int>::resize(unsigned int);
 namespace Multithreading
 {
 void Yield();
+
 }
+
 extern float g_cutoffFade;
+
 extern unsigned char g_captureMovie;
 
 // CountModelUses shares the model-count map used by CRoom::CountModelUses.
@@ -59,6 +68,64 @@ typedef stdext::hash_map<ExteriorModelUse, int, ExteriorModelUseCompare> Exterio
 __declspec(noinline) bool EC::CExteriorChunk::EnsurePoolId(int)
 {
     return true;
+}
+
+#include "Angle.h"
+#include <xmmintrin.h>
+#include <math.h>
+#include "dao_vc8_intrin.h"
+#include "SpeedTree.h"
+#include "Graphics/Batch.h"
+#include "Graphics/MaterialObjectInstance.h"
+#include "Renderer/ObjectNodeLightReference.h"
+#include "D3DDriver/D3DGraphicsDriverManager.h"
+#include "GraphicsStructures/VertexElement.h"
+#include "D3DDriver/D3DVertexStreamDriver.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
+#include "GraphicsStructures/ObjectNodeLightProbe.h"
+#include "Graphics/GraphicsDriver.h"
+#include "Eclipse/IGraphicsInternal.h"
+#include "Renderer/LightManagerDefault.h"
+#include "Renderer/LightSlot.h"
+#include "Math/Matrix4x4f.h"
+#include "Graphics/MaterialObjectManager.h"
+#include "Renderer/VertexStreamList.h"
+#include "String/String.h"
+#include "GraphicsStructures/BillboardVertex.h"
+#include "Math/VectorUA4f.h"
+#include "dao_x87.h"
+#include "Math/SineFade.h"
+
+// From src/Core/0x004CB490_Math_ReciprocalNR.cpp
+
+namespace Math
+{
+float __cdecl ReciprocalNR(float x);
+
+}
+
+// The exe calls these out of line (empty 0x0086BEE0, folded across pointer
+// element types).
+template __declspec(noinline) bool std::vector<GraphicsStructures::SpeedTreeInstance *>::empty() const;
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeInstances;
+
+extern Math::Vector4f g_speedTreeCameraPosition;
+
+extern Renderer::ICameraInternal *g_speedTreeCamera;
+
+extern bool g_inUmbraDepthPass;
+
+extern unsigned char g_depthPassColorWrite;
+
+extern bool g_shadowPartitionActive;
+
+namespace Math
+{
+int __cdecl IsWithinTolerance(float a, float b, float tol);
+
 }
 
 // FUNCTION: 0x005CBC20
@@ -260,6 +327,36 @@ bool EC::CExteriorChunk::LoadDetailRim(int detail, bool blocking)
     }
 }
 
+namespace Math
+{
+float __cdecl FastSqrtNoRefine(float x);
+
+float __stdcall Lerp(float a, float b, float t);
+
+} // namespace Math
+
+// FUNCTION: 0x005CC4D0
+void Math::SineFade::Advance(float dt)
+{
+    float zero = 0.0f;
+    float one = 1.0f;
+    if (duration > zero && elapsed < duration)
+    {
+        elapsed += dt;
+        if (duration < elapsed)
+        {
+            elapsed = duration;
+        }
+        fraction = elapsed / duration;
+        if (fraction >= one)
+        {
+            fraction = one;
+            active = false;
+        }
+        current = ease(from, to, fraction);
+    }
+}
+
 // FUNCTION: 0x005CC640
 void EC::CExteriorChunk::ReleaseDetailRef(int level)
 {
@@ -429,121 +526,6 @@ void EC::CExteriorChunk::Update(float dt, void *layout)
             ++tile;
         } while (tile < end);
     }
-}
-
-// Convert the name before VC8 evaluates the LoadTileLevel arguments.
-static __forceinline bool LoadLevelWithRef(EC::CExteriorChunk *chunk, int level, const ECBase::ECString &name,
-                                           EC::ChunkManager *&layout)
-{
-    return chunk->LoadTileLevel(level, name, layout);
-}
-
-// FUNCTION: 0x005CF4D0
-bool EC::CExteriorChunk::LoadTiles(ChunkManager *layout)
-{
-    if (chunks.empty())
-    {
-        int level = 0;
-        ECBase::ECString *name = &detailNames[0];
-        do
-        {
-            if (!LoadLevelWithRef(this, level, *name + L".rml", layout))
-                return false;
-            ++level;
-            ++name;
-        } while (level < 2);
-    }
-    rmlLoaded = true;
-    return true;
-}
-
-// FUNCTION: 0x005CF5A0
-void EC::CExteriorChunk::CountModelUses(void *counts)
-{
-    for (unsigned int i = 0; i < chunks.size(); ++i)
-    {
-        ChunkTile *tile = *chunks.GetOrDefault(i);
-        if (tile != 0)
-        {
-            ModelPlacement placement(tile->records[0]);
-            if (placement.objectParams.name.empty())
-            {
-                placement.operator=(tile->records[1]);
-                if (placement.objectParams.name.empty())
-                {
-                    Graphics::IBaseObject *object = static_cast<Graphics::IBaseObject *>(
-                        GraphicsStructures::GraphicsStructuresManager::Get()->CreateObject(&placement.objectParams));
-                    if (object != 0)
-                    {
-                        {
-                            ExteriorModelUse key;
-                            key.name = placement.objectParams.name;
-                            static_cast<volatile unsigned int &>(key.renderableNodes) =
-                                object->GetRenderableNodeCount();
-                            static_cast<volatile int &>(key.primitives) = object->SumNodeBatchPrimitiveCounts();
-                            ExteriorModelCounts &modelCounts = *static_cast<ExteriorModelCounts *>(counts);
-                            int &previousCount = modelCounts[key];
-                            int &count = modelCounts[key];
-                            count = previousCount + 1;
-                        }
-                        delete object;
-                    }
-                }
-            }
-        }
-    }
-}
-
-// FUNCTION: 0x005CF790
-EC::CExteriorChunk::CExteriorChunk(int id, int cellIndex, const ECBase::ECString &name)
-    : name(name), placements(0), chunks(0)
-{
-    cutoffFade = 1.0f;
-    unk35C = 0;
-    roomId = id;
-    this->cellIndex = cellIndex;
-    requestedState = 6;
-    seenState = 1;
-    loadState = 2;
-    for (int i = 0; i < 2; ++i)
-    {
-        if (roomId == -3)
-        {
-            detailNames[i] = name;
-        }
-        else
-        {
-            if (i == 0)
-            {
-                detailNames[0] = name + L"_0";
-            }
-            else
-            {
-                detailNames[i] = name + L"_1";
-            }
-        }
-        detailRefs[i] = 0;
-    }
-}
-
-void EC::CExteriorChunk::Load(int, void *, bool)
-{
-}
-void EC::CExteriorChunk::SetState(int, ChunkManager *, int)
-{
-}
-bool EC::CExteriorChunk::CanSeeRoom(int)
-{
-    return true;
-}
-void EC::CExteriorChunk::SetSeen(int, int)
-{
-}
-
-// FUNCTION: 0x00821560
-bool EC::CExteriorChunk::LoadRml(const CResRef &, void *)
-{
-    return true;
 }
 
 // FUNCTION: 0x005CE4C0
@@ -720,4 +702,122 @@ void EC::CExteriorChunk::LoadRml(ChunkManager *parent)
             ++scatterIndex;
         }
     } while (i < total);
+}
+
+// Convert the name before VC8 evaluates the LoadTileLevel arguments.
+static __forceinline bool LoadLevelWithRef(EC::CExteriorChunk *chunk, int level, const ECBase::ECString &name,
+                                           EC::ChunkManager *&layout)
+{
+    return chunk->LoadTileLevel(level, name, layout);
+}
+
+// FUNCTION: 0x005CF4D0
+bool EC::CExteriorChunk::LoadTiles(ChunkManager *layout)
+{
+    if (chunks.empty())
+    {
+        int level = 0;
+        ECBase::ECString *name = &detailNames[0];
+        do
+        {
+            if (!LoadLevelWithRef(this, level, *name + L".rml", layout))
+                return false;
+            ++level;
+            ++name;
+        } while (level < 2);
+    }
+    rmlLoaded = true;
+    return true;
+}
+
+// FUNCTION: 0x005CF5A0
+void EC::CExteriorChunk::CountModelUses(void *counts)
+{
+    for (unsigned int i = 0; i < chunks.size(); ++i)
+    {
+        ChunkTile *tile = *chunks.GetOrDefault(i);
+        if (tile != 0)
+        {
+            ModelPlacement placement(tile->records[0]);
+            if (placement.objectParams.name.empty())
+            {
+                placement.operator=(tile->records[1]);
+                if (placement.objectParams.name.empty())
+                {
+                    Graphics::IBaseObject *object = static_cast<Graphics::IBaseObject *>(
+                        GraphicsStructures::GraphicsStructuresManager::Get()->CreateObject(&placement.objectParams));
+                    if (object != 0)
+                    {
+                        {
+                            ExteriorModelUse key;
+                            key.name = placement.objectParams.name;
+                            static_cast<volatile unsigned int &>(key.renderableNodes) =
+                                object->GetRenderableNodeCount();
+                            static_cast<volatile int &>(key.primitives) = object->SumNodeBatchPrimitiveCounts();
+                            ExteriorModelCounts &modelCounts = *static_cast<ExteriorModelCounts *>(counts);
+                            int &previousCount = modelCounts[key];
+                            int &count = modelCounts[key];
+                            count = previousCount + 1;
+                        }
+                        delete object;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// FUNCTION: 0x005CF790
+EC::CExteriorChunk::CExteriorChunk(int id, int cellIndex, const ECBase::ECString &name)
+    : name(name), placements(0), chunks(0)
+{
+    cutoffFade = 1.0f;
+    unk35C = 0;
+    roomId = id;
+    this->cellIndex = cellIndex;
+    requestedState = 6;
+    seenState = 1;
+    loadState = 2;
+    for (int i = 0; i < 2; ++i)
+    {
+        if (roomId == -3)
+        {
+            detailNames[i] = name;
+        }
+        else
+        {
+            if (i == 0)
+            {
+                detailNames[0] = name + L"_0";
+            }
+            else
+            {
+                detailNames[i] = name + L"_1";
+            }
+        }
+        detailRefs[i] = 0;
+    }
+}
+
+void EC::CExteriorChunk::Load(int, void *, bool)
+{
+}
+
+void EC::CExteriorChunk::SetState(int, ChunkManager *, int)
+{
+}
+
+bool EC::CExteriorChunk::CanSeeRoom(int)
+{
+    return true;
+}
+
+void EC::CExteriorChunk::SetSeen(int, int)
+{
+}
+
+// FUNCTION: 0x00821560
+bool EC::CExteriorChunk::LoadRml(const CResRef &, void *)
+{
+    return true;
 }

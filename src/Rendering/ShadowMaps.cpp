@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00451CB0..0x004557D0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "MapWithDescriptor.h"
 #include "LocString.h"
 #include "Renderer/ShadowMaps.h"
@@ -7,7 +10,6 @@
 #include "Graphics/ISceneInstance.h"
 #include "Math/Float4.h"
 #include "Math/VectorUA4f.h"
-
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
 #include "Math/Matrix4x4f.h"
@@ -22,52 +24,77 @@
 #include "Renderer/IPartitionUmbraCommander.h"
 #include "Renderer/ShadowMaps/Partition.h"
 #include "Umbra/Camera.h"
-
 #include <math.h>
 #include <string.h>
 
 Renderer::IPartitionUmbraCommander *g_pIPartitionUmbraCommander;
+
 extern int g_graphicsDetailLevel;
+
 bool g_shadowPartitionActive;
+
 extern float g_shadowRangeOverrideSq;
+
 extern ECBase::ECString g_emptyString;
 
 namespace SpeedTree
 {
 void __cdecl SetLightDirection(const float *direction);
+
 }
 
 namespace Renderer
 {
-
 void BindMainRenderTarget(unsigned char flag);
+
 void AddClearedResource(void *resource);
+
 FrameBufferResource *CreateFrameBufferResource(const wchar_t *name, int kind);
 
 namespace ShadowMaps
 {
-
 unsigned int s_flags;
+
 int s_nearPartitionIndex = -1;
+
 int s_farPartitionIndex = -1;
+
 __declspec(align(16)) int s_currentPartitionIndex = -1;
+
 unsigned int s_frameStamp;
+
 int s_partitionCount;
+
 int s_activePartitionCount;
+
 int s_detailLevel = 2;
+
 int s_mapSize = 512;
+
 extern int s_mapFormat;
+
 int s_mapFormatCopy = 9;
+
 unsigned int s_partitionMask;
+
 float s_cameraNear = 0.01f;
+
 float s_cameraFar = 10000.0f;
+
 __declspec(align(16)) float s_unusedArgument = 1.0f;
+
 float s_farReachSquared = 900.0f;
+
 extern float s_overrideReach;
+
 float s_reachWhenOverridden = 15.0f;
+
 float s_splitBlendReach = 20.0f;
+
 Math::Vector4f s_lightDirection(0.0f, 0.0f, -1.0f, 0.0f);
+
 Math::Matrix4x4f s_lightViewMatrix = *static_cast<const Math::Matrix4x4f *>(Math::Matrix4x4f::GetIdentity());
+
 // The 0x90 bytes the shadow shaders read (Graphics::ProvideBufferParameter usage 0x19): the near and far partitions'
 // texture matrices (the far one's last element holds the near slice's depth span) and the near partition's end plane.
 struct ShaderBuffer
@@ -76,13 +103,29 @@ struct ShaderBuffer
     Math::Matrix4x4f farTextureMatrix;  // +0x40
     unsigned int nearEndPlane[4];       // +0x80: the plane's x, y, z words and its distance
 };
+
 ShaderBuffer s_shaderBuffer;
+
 ICameraInternal *s_camera;
+
 Partition *s_partitions;
+
 PartitionDescription *s_partitionDescriptions;
+
 FrameBufferEffect *s_effect;
+
 extern FBRenderTargetResource *s_temporaryTarget;
 
+} // namespace ShadowMaps
+
+} // namespace Renderer
+
+#include "WideStringStream.h"
+
+namespace Renderer
+{
+namespace ShadowMaps
+{
 // StopPartition passes the active partition in ECX. The target binding itself
 // uses global state.
 // FUNCTION: 0x004517C0
@@ -398,6 +441,7 @@ void UpdateSplits(void *camera)
 }
 
 float s_speedTreeLightDirY;
+
 float s_speedTreeLightDirZ = -1.0f;
 
 // FUNCTION: 0x00453900
@@ -533,6 +577,22 @@ void UpdatePartitionCells(void *cell)
     }
 }
 
+} // namespace ShadowMaps
+
+} // namespace Renderer
+
+// FUNCTION: 0x00454F20
+WideStringStream *WideStringStream::WideIostreamClearAndWrite(const wchar_t *text)
+{
+    stream.clear();
+    std::operator<<(stream, text);
+    return this;
+}
+
+namespace Renderer
+{
+namespace ShadowMaps
+{
 static __forceinline void SetShadowWidth(FBRenderTargetResource *resource, int width)
 {
     resource->width = width;
@@ -715,6 +775,7 @@ void SetDetailLevel(int level)
 }
 
 } // namespace ShadowMaps
+
 } // namespace Renderer
 
 // Globals the exe builds at start-up, named by address; no code of ours reads them yet.

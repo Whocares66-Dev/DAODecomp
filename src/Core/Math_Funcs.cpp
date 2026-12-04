@@ -67,49 +67,13 @@ extern bool g_shadowPartitionActive;
 
 namespace Math
 {
-// FUNCTION: 0x004EAD30
-float __cdecl HomogeneousLength(float *v)
-{
-    __declspec(align(16)) float t[3];
-    float zero = 0.0f;
-    float scale = (v[3] != zero) ? 1.0f / v[3] : 1.0f;
-    t[0] = v[0] * scale;
-    t[1] = v[1] * scale;
-    t[2] = v[2] * scale;
-    float y = t[1];
-    float x = t[0];
-    float s = (x * x + y * y) + t[2] * t[2];
-    return sqrtf(s);
-}
-
 int __cdecl IsWithinTolerance(float a, float b, float tol);
 
-} // namespace Math
-
-// FUNCTION: 0x004EDD70
-float Angle::Wrap(float angle, float lo, float hi)
-{
-    float a = angle;
-    while (a < lo)
-    {
-        a = (float)(a + 360.0);
-    }
-    while (hi < a)
-    {
-        a = (float)(a - 360.0);
-    }
-    return a;
 }
 
-// FUNCTION: 0x004EDDE0
-int __cdecl Math::IsWithinTolerance(float a, float b, float tol)
-{
-    if (!(tol + a < b) && a - tol <= b)
-    {
-        return 1;
-    }
-    return 0;
-}
+#include "GraphicsStructures/SpeedTreeWorld/WindProxy.h"
+#include "Math/Vector3.h"
+#include "GraphicsStructures/SpeedTreeModel/LodMeshArray.h"
 
 namespace GraphicsStructures
 {
@@ -135,7 +99,7 @@ namespace GraphicsStructures
 {
 unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
 
-} // namespace GraphicsStructures
+}
 
 namespace Math
 {
@@ -165,69 +129,13 @@ namespace Math
 {
 float __cdecl FastSqrtNoRefine(float x);
 
-}
-
-// From src/Core/0x005CBC90_Math_SineEase.cpp
-// FUNCTION: 0x005CBC90
-float Math::SineEase::operator()(const float &from, const float &to, float t)
-{
-    float x = (float)(t * 3.1415927410125732 - 1.5707963705062866);
-    float s = (float)sin(x);
-    float h = (float)((s + 1.0) * 0.5);
-    return (to - from) * h + from;
-}
-
-namespace Math
-{
 float __stdcall Lerp(float a, float b, float t);
 
-}
-
-// FUNCTION: 0x005CC4D0
-void Math::SineFade::Advance(float dt)
-{
-    float zero = 0.0f;
-    float one = 1.0f;
-    if (duration > zero && elapsed < duration)
-    {
-        elapsed += dt;
-        if (duration < elapsed)
-        {
-            elapsed = duration;
-        }
-        fraction = elapsed / duration;
-        if (fraction >= one)
-        {
-            fraction = one;
-            active = false;
-        }
-        current = ease(from, to, fraction);
-    }
-}
-
-// FUNCTION: 0x0063BF60
-float __stdcall Math::Lerp(float a, float b, float t)
-{
-    return b + a * (t - b);
-}
-
-namespace Math
-{
 float __stdcall InverseLerp(float a, float b, float c);
 
-}
-
-// FUNCTION: 0x0063BF80
-float __stdcall Math::InverseLerp(float a, float b, float c)
-{
-    return (a - b) / (c - b);
-}
-
-namespace Math
-{
 float __cdecl Clamp(float value, float maximum, float minimum);
 
-}
+} // namespace Math
 
 #define MAXM(a, b) (((a) > (b)) ? (a) : (b))
 #define MINM(a, b) (((a) < (b)) ? (a) : (b))
@@ -236,87 +144,36 @@ namespace Math
 {
 unsigned short *__cdecl FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
 
-}
-
-// FUNCTION: 0x00A28440
-unsigned short *__cdecl Math::FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count)
-{
-    unsigned int i = 0;
-    if (i < count)
-    {
-        do
-        {
-            unsigned short &half = dest[i];
-            half = 0;
-            half |= (*reinterpret_cast<const unsigned int *>(&source[i]) >> 16) & 0x8000;
-
-            int exponent = static_cast<int>((*reinterpret_cast<const unsigned int *>(&source[i]) >> 23) & 0xff) - 112;
-            if (exponent < 0)
-            {
-                exponent = 0;
-            }
-            int exponentBits = (exponent & 0x1f) << 10;
-
-            int mantissa = *reinterpret_cast<const unsigned int *>(&source[i]) & 0x7fffff;
-            int roundBit = (mantissa >> 12) & 1;
-            mantissa = (mantissa >> 13) & 0x3ff;
-            if (roundBit != 0)
-            {
-                if (mantissa < 0x3ff)
-                {
-                    ++mantissa;
-                }
-                else if (exponentBits < 0x1f)
-                {
-                    mantissa = 0;
-                    ++exponentBits;
-                }
-            }
-            half |= static_cast<unsigned short>(exponentBits);
-            half |= static_cast<unsigned short>(mantissa);
-            ++i;
-        } while (i < count);
-    }
-    return dest;
-}
-
-namespace Math
-{
 float SphereVolume(float radius);
 
-}
-
-// FUNCTION: 0x00A2C4F0
-float Math::SphereVolume(float radius)
-{
-    return (float)(radius * 4.188790446185777 * radius * radius);
-}
-
-namespace Math
-{
 float __cdecl BoxVolume(float *extents);
 
-}
-
-// FUNCTION: 0x00A2C510
-float __cdecl Math::BoxVolume(float *extents)
-{
-    return extents[1] * extents[0] * extents[2];
-}
-
-namespace Math
-{
 float __cdecl SphereVolume(float radius);
 
 float __cdecl CapsuleVolume(float length, float radius);
 
 } // namespace Math
 
-// FUNCTION: 0x00A2C530
-float __cdecl Math::CapsuleVolume(float length, float radius)
+namespace GraphicsStructures
 {
-    float fVar1;
-
-    fVar1 = SphereVolume(radius);
-    return radius * 3.1415927410125732 * radius * length + fVar1;
+// FUNCTION: 0x0052D0E0
+void SpeedTreeWorld::WindProxy::UpdateWind()
+{
+    wind = world->GetWindByFraction(&position[0], fraction);
 }
+
+} // namespace GraphicsStructures
+
+// From
+// src/Rendering/0x0052D100_GraphicsStructures_SpeedTreeModel_LodMeshArray_GetAt.cpp
+// FUNCTION: 0x0052D100
+void *GraphicsStructures::SpeedTreeModel::LodMeshArray::GetAt(unsigned int index)
+{
+    if (index >= count)
+    {
+        return &s_default;
+    }
+    return (void *)((char *)data + index * 4);
+}
+
+void *GraphicsStructures::SpeedTreeModel::LodMeshArray::s_default;

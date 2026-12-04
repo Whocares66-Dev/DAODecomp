@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x00522F50..0x005234E0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #define GFILE_OUT_OF_LINE
 #include "GUI/ScaleformResourceFile.h"
 #include <string.h>
@@ -5,6 +8,7 @@
 namespace GUI
 {
 ECBase::ECString __stdcall ReplaceExtension(const ECBase::ECString &path, const ECBase::ECString &ext);
+
 typedef ECBase::ECString *(__thiscall *ReplaceExtensionProc)(const ScaleformResourceFile *, void *,
                                                              const ECBase::ECString &, const ECBase::ECString &);
 
@@ -31,6 +35,7 @@ class ExtensionResult
         unsigned char storage[sizeof(ECBase::ECString)];
     };
 };
+
 } // namespace GUI
 
 extern const unsigned int DAT_00AF046C;
@@ -40,8 +45,35 @@ inline Resources::~Resources()
     Release();
 }
 
+#include "GUI/DragonAgeGUISystem.h"
+#include "CClientExoApp.h"
+#include "ECBase/ECString.h"
+#include "PopupData.h"
+#include "Graphics/IRenderableNode.h"
+#include "CCArea.h"
+#include "Messages/MessageFactoryRegistry.h"
+#include "GMemory.h"
+#include "GraphicsStructures/Object.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
+#include "VfxManager.h"
+#include "CCVisualEffect.h"
+#include "CCCreature.h"
+#include "CAppearance.h"
+#include "CRules.h"
+
+// From src/GUI/0x005108E0_GUI_InstallScaleformAllocators.cpp
+// Candidate for 0x005108E0 GUI::InstallScaleformAllocators. Check: python
+// tools/daocheck.py <this file>
+
 namespace GUI
 {
+class ScaleformMemoryAllocator;
+
+extern ScaleformMemoryAllocator g_scaleformAllocator;
+
+class ScaleformDebugMemoryAllocator;
+
+extern ScaleformDebugMemoryAllocator g_scaleformDebugAllocator;
 
 // FUNCTION: 0x00522F50
 ScaleformResourceFile::~ScaleformResourceFile()
@@ -152,6 +184,15 @@ SInt ScaleformResourceFile::GetErrorCode()
         return 0;
     }
     return Error_FileNotFound;
+}
+
+// FUNCTION: 0x00523170
+ECBase::ECString __stdcall ReplaceExtension(const ECBase::ECString &path, const ECBase::ECString &ext)
+{
+    ECBase::ECString result(path);
+    result = result.Left(result.length() - 4);
+    result.append(ext);
+    return result;
 }
 
 // FUNCTION: 0x00523220

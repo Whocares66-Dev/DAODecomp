@@ -227,12 +227,6 @@ Graphics::Material::~Material()
 
 ECBase::ECString Graphics::Material::s_defaultSemanticName(L"Default");
 
-// FUNCTION: 0x004F6A90
-int Graphics::Material::GetSerial()
-{
-    return serial;
-}
-
 // folded in the exe with Stub::GetAddress_0x1C (0x004FE8F0)
 ECBase::ECString *Graphics::Material::GetName()
 {
@@ -255,10 +249,4 @@ Graphics::MaterialSemantic *Graphics::Material::GetDefaultSemantic()
 bool Graphics::Material::IsValid()
 {
     return isValid;
-}
-
-// folded in the exe with Stub::AssignWString_0x1C (0x0057F630)
-void Graphics::Material::SetName(const ECBase::ECString &newName)
-{
-    name = newName;
 }

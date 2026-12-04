@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0052C070..0x0052CD60 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "GraphicsStructures/SpeedTreeModel.h"
 #include "GraphicsStructures/LeafLod.h"
 #include "GraphicsStructures/VertexElement.h"
@@ -23,11 +26,13 @@
 namespace Math
 {
 unsigned short *FloatsToHalfFloats(unsigned short *dest, const float *source, unsigned int count);
+
 }
 
 namespace Graphics
 {
 unsigned __int64 ParseMaterialCategory(const wchar_t *name);
+
 }
 
 extern float g_cutoffFade;
@@ -35,12 +40,8 @@ extern float g_cutoffFade;
 namespace String
 {
 void __cdecl StripPathAndExtension(ECBase::ECString *s);
+
 }
-
-namespace
-{
-
-} // namespace
 
 __forceinline void CopyVector(Math::VectorUA4f *dst, const Math::VectorUA4f &src)
 {
@@ -51,7 +52,6 @@ template __declspec(noinline) void std::vector<Math::Float4>::resize(size_type);
 
 namespace GraphicsStructures
 {
-
 // FUNCTION: 0x0052C070
 void SpeedTreeModel::SetEnabled(bool enabled)
 {
@@ -247,6 +247,55 @@ void SpeedTreeModel::BuildLeafVertexElements(unsigned int kind)
 
 } // namespace GraphicsStructures
 
+typedef std::map<int, int>::_Mybase IntMapTree;
+
+template __declspec(noinline) IntMapTree::size_type IntMapTree::count(const int &) const;
+
+// FUNCTION: 0x0052C4C0
+void GraphicsStructures::SpeedTreeModel::ReleaseGeometry(unsigned int kind)
+{
+    unsigned int *p;
+    switch (kind)
+    {
+    case 1:
+        DeleteBranchGeometry();
+        break;
+    case 2:
+        DeleteFrondGeometry();
+        break;
+    case 4:
+        flags = flags | 0x10000;
+        break;
+    case 8:
+        flags = flags | 0x20000;
+        break;
+    }
+    if ((flags & 0x30000) == 0x30000)
+    {
+        DeleteLeafGeometry();
+        if (field_0xABC != 0)
+        {
+            delete[] field_0xABC;
+            field_0xABC = 0;
+        }
+        if (field_0xAC0 != 0)
+        {
+            delete[] field_0xAC0;
+            field_0xAC0 = 0;
+        }
+        if (lodCounts != 0)
+        {
+            delete[] lodCounts;
+            lodCounts = 0;
+        }
+        p = &flags;
+        *p = *p & 0xfdfcffff;
+        return;
+    }
+    p = &flags;
+    *p = *p & 0xfdffffff;
+}
+
 namespace GraphicsStructures
 {
 // FUNCTION: 0x0052C5B0
@@ -327,168 +376,9 @@ void SpeedTreeModel::FillLeafCardVertices(void *dest, const LeafLod *leaves)
     }
 }
 
-// FUNCTION: 0x0052CC50
-bool SpeedTreeModel::IsEnabled() const
-{
-    unsigned char r = (unsigned char)(flags >> 0x1a);
-    r = ~r;
-    r = r & 1;
-    return r;
-}
-
 } // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-// FUNCTION: 0x0052CC60
-void SpeedTreeModel::UpdateAlphaMultiplier()
-{
-    if ((flags & 0x40000000) != 0)
-    {
-        static const double s_minAlphaMultiplierCompare = 0.12f;
-        static const float s_minAlphaMultiplier = 0.12f;
-        float fVar1;
-        if (g_cutoffFade < s_minAlphaMultiplierCompare)
-        {
-            fVar1 = s_minAlphaMultiplier;
-        }
-        else
-        {
-            fVar1 = g_cutoffFade;
-        }
-        alphaMultiplier = fVar1;
-        static unsigned __int64 s_transparentCategory = Graphics::ParseMaterialCategory(L"transparent");
-        if (alphaMultiplier < 1.0f)
-        {
-            ((SmartData::Attribute<Graphics::MaterialSemantic *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                   SmartData::ObserverNotification> *)branchMaterial)
-                ->Get()
-                ->AddCategories((unsigned int)s_transparentCategory, (unsigned int)(s_transparentCategory >> 32));
-            return;
-        }
-        ((SmartData::Attribute<Graphics::MaterialSemantic *, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                               SmartData::ObserverNotification> *)branchMaterial)
-            ->Get()
-            ->RemoveCategories((unsigned int)s_transparentCategory, (unsigned int)(s_transparentCategory >> 32));
-    }
-}
-
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-
-} // namespace GraphicsStructures
-
-typedef std::map<int, int>::_Mybase IntMapTree;
-template __declspec(noinline) IntMapTree::size_type IntMapTree::count(const int &) const;
-
-namespace GraphicsStructures
-{
-
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-} // namespace GraphicsStructures
-
-// FUNCTION: 0x0052C4C0
-void GraphicsStructures::SpeedTreeModel::ReleaseGeometry(unsigned int kind)
-{
-    unsigned int *p;
-    switch (kind)
-    {
-    case 1:
-        DeleteBranchGeometry();
-        break;
-    case 2:
-        DeleteFrondGeometry();
-        break;
-    case 4:
-        flags = flags | 0x10000;
-        break;
-    case 8:
-        flags = flags | 0x20000;
-        break;
-    }
-    if ((flags & 0x30000) == 0x30000)
-    {
-        DeleteLeafGeometry();
-        if (field_0xABC != 0)
-        {
-            delete[] field_0xABC;
-            field_0xABC = 0;
-        }
-        if (field_0xAC0 != 0)
-        {
-            delete[] field_0xAC0;
-            field_0xAC0 = 0;
-        }
-        if (lodCounts != 0)
-        {
-            delete[] lodCounts;
-            lodCounts = 0;
-        }
-        p = &flags;
-        *p = *p & 0xfdfcffff;
-        return;
-    }
-    p = &flags;
-    *p = *p & 0xfdffffff;
-}
 
 extern Math::Vector4f g_treeColorLevelTint;
-
-namespace GraphicsStructures
-{
-namespace
-{
-} // namespace
-
-} // namespace GraphicsStructures
-
-// FUNCTION: 0x00533880
-template <> inline __declspec(noinline) bool Map<int, int>::Insert(const int &key, const int &value)
-{
-    return entries.insert(std::pair<const int, int>(key, value)).second;
-}
 
 namespace GraphicsStructures
 {
@@ -514,6 +404,7 @@ __forceinline int SetVertexElement(VertexElement &element, int off, int format, 
         return 0;
     }
 }
+
 __forceinline int SetTextureVertexElement(VertexElement &element, int off, int format, int semantic, const int &index)
 {
     element.method = 0;
@@ -524,10 +415,7 @@ __forceinline int SetTextureVertexElement(VertexElement &element, int off, int f
     element.offset = off;
     return 8;
 }
-} // namespace GraphicsStructures
 
-namespace GraphicsStructures
-{
 // FUNCTION: 0x0052C8E0
 void SpeedTreeModel::FillLeafMeshVertices(void *dest, const LeafLod *geometry)
 {
@@ -639,16 +527,59 @@ void SpeedTreeModel::FillLeafMeshVertices(void *dest, const LeafLod *geometry)
         } while (lod < numLod);
     }
 }
+
+// FUNCTION: 0x0052CC50
+bool SpeedTreeModel::IsEnabled() const
+{
+    unsigned char r = (unsigned char)(flags >> 0x1a);
+    r = ~r;
+    r = r & 1;
+    return r;
+}
+
+// FUNCTION: 0x0052CC60
+void SpeedTreeModel::UpdateAlphaMultiplier()
+{
+    if ((flags & 0x40000000) != 0)
+    {
+        static const double s_minAlphaMultiplierCompare = 0.12f;
+        static const float s_minAlphaMultiplier = 0.12f;
+        float fVar1;
+        if (g_cutoffFade < s_minAlphaMultiplierCompare)
+        {
+            fVar1 = s_minAlphaMultiplier;
+        }
+        else
+        {
+            fVar1 = g_cutoffFade;
+        }
+        alphaMultiplier = fVar1;
+        static unsigned __int64 s_transparentCategory = Graphics::ParseMaterialCategory(L"transparent");
+        if (alphaMultiplier < 1.0f)
+        {
+            ((SmartData::Attribute<Graphics::MaterialSemantic *, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                                   SmartData::ObserverNotification> *)branchMaterial)
+                ->Get()
+                ->AddCategories((unsigned int)s_transparentCategory, (unsigned int)(s_transparentCategory >> 32));
+            return;
+        }
+        ((SmartData::Attribute<Graphics::MaterialSemantic *, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                               SmartData::ObserverNotification> *)branchMaterial)
+            ->Get()
+            ->RemoveCategories((unsigned int)s_transparentCategory, (unsigned int)(s_transparentCategory >> 32));
+    }
+}
+
 } // namespace GraphicsStructures
 
 namespace SpeedTree
 {
 extern Math::VectorUA4f CameraAngles;
+
 }
 
 namespace
 {
-
 // VC8 places these strings in two different regions of the EH frame.
 // The storage element types retain the original /GS classification.
 template <class Unit> class StackMaterialString
@@ -680,11 +611,8 @@ template <class Unit> class StackMaterialString
     StackMaterialString &operator=(const StackMaterialString &);
     Unit storage[sizeof(ECBase::ECString) / sizeof(Unit)];
 };
-} // namespace
 
-namespace GraphicsStructures
-{
-} // namespace GraphicsStructures
+} // namespace
 
 int GraphicsStructures::SpeedTreeModel::s_instanceCount;
 

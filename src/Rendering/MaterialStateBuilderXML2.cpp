@@ -1,9 +1,6 @@
 // The original translation unit of the object 0x0050D8F0..0x0050F070 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
-// The original translation unit of the object 0x0050D8F0..0x0050F070 (tools/tu_map.py), functions in exe order
-// (tools/tu_restore.py).
-
 #include "Graphics/MaterialShader.h"
 #include "Graphics/GraphicsDriver.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"

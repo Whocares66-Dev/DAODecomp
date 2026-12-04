@@ -45,10 +45,3 @@ GUI::PrintToLogMessage::PrintToLogMessage(const PrintToLogMessage &other)
     : GUI::GUIMessage(other), PrintToLogMessage_data(other.PrintToLogMessage_data), level(other.level)
 {
 }
-
-// From src/GUI/0x00525590_GUI_PrintToLogMessage_CreateDefault.cpp
-// FUNCTION: 0x00525590
-void *GUI::PrintToLogMessage::Create()
-{
-    return new PrintToLogMessage(reinterpret_cast<const std::wstring &>(g_emptyString), 13);
-}

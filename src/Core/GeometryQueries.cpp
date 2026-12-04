@@ -1,9 +1,11 @@
+// The original translation unit of the object 0x004EE610..0x004EEED0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "FixedArray.h"
 #include "Math/Vector3f.h"
 #include <fvec.h>
 #include <math.h>
 #include <string.h>
-
 #include "Geometry.h"
 #include "Math/Vector3.h"
 
@@ -30,6 +32,55 @@ static __forceinline float LineDot(const Math::Vector4f &a, const Math::Vector4f
 static __forceinline float LineLengthSquared(const Math::Vector4f &v)
 {
     return SquareLineComponent(v.y) + SquareLineComponent(v.x) + SquareLineComponent(v.z);
+}
+
+#include <xmmintrin.h>
+#include <intrin.h>
+
+static __forceinline float Dot3(const Vector3f &a, const Vector3f &b, float offsetZ)
+{
+    return a.y * b.y + b.x * a.x + offsetZ * b.z;
+}
+
+static __forceinline float Dot3(const Math::Vector4f &offset, const __m128 &direction, float offsetZ)
+{
+    return offset.y * direction.m128_f32[1] + offset.x * direction.m128_f32[0] + offsetZ * direction.m128_f32[2];
+}
+
+// A free add: the member operator+ changes the order NearestPointOnSegment loads its two subtractions in.
+static __forceinline Vector3f Sum(const Vector3f &a, const Vector3f &b)
+{
+    return Vector3f(_mm_add_ps(a.simd, b.simd));
+}
+
+static __forceinline float Square(float v)
+{
+    return v * v;
+}
+
+static __forceinline float LengthSquared(const Vector3f &v)
+{
+    return Square(v.y) + Square(v.x) + Square(v.z);
+}
+
+static __forceinline float Range(float &t, const double &hi, const double &lo)
+{
+    if (hi < t)
+        t = static_cast<float>(hi);
+    if (lo > t)
+        t = static_cast<float>(lo);
+    return t;
+}
+
+struct Vec2f
+{
+    float x, y;
+};
+
+namespace Geometry
+{
+bool SegmentIntersection2D(const float *p0, const float *p1, const float *q0, const float *q1, float *out);
+
 }
 
 // FUNCTION: 0x004EE610
@@ -237,4 +288,37 @@ int Geometry::SegmentIntersectsPolygon(const Math::Vector4f *verts, int count, c
         }
     }
     return false;
+}
+
+// From src/Core/0x004EED50_Geometry_NearestPointOnSegment.cpp
+// NONMATCHING: 1 bytes differ; canonical bool Vector3::Equals emits test al, al instead of test eax, eax (callee returns 0/1 in full eax)
+// FUNCTION: 0x004EED50
+Math::Vector4f *Geometry::NearestPointOnSegment(Math::Vector4f *out, const Math::Vector4f *a_, const Math::Vector4f *b_,
+                                                const Math::Vector4f *p_)
+{
+    const Vector3f *a = reinterpret_cast<const Vector3f *>(a_);
+    const Vector3f *b = reinterpret_cast<const Vector3f *>(b_);
+    const Vector3f *p = reinterpret_cast<const Vector3f *>(p_);
+    if (Vector3::Equals(reinterpret_cast<const Vector3 *>(a), reinterpret_cast<const Vector3 *>(b)))
+    {
+        out->x = a->x;
+        out->y = a->y;
+        out->z = a->z;
+        return out;
+    }
+
+    static Vector3f s_segmentDir(0.0f, 0.0f, 0.0f);
+    __m128 bSimd = b->simd;
+    __m128 aSimd = a->simd;
+    s_segmentDir.simd = _mm_sub_ps(bSimd, aSimd);
+
+    float d = LengthSquared(s_segmentDir);
+    if (d != 0.0f)
+    {
+        const Vector3f offset = *p - *a;
+        d = Dot3(offset, s_segmentDir, offset.z) / d;
+    }
+    float t = Range(d, 1.0, 0.0);
+    *reinterpret_cast<Vector3f *>(out) = Sum(*a, Vector3f(t * s_segmentDir.x, t * s_segmentDir.y, t * s_segmentDir.z));
+    return out;
 }

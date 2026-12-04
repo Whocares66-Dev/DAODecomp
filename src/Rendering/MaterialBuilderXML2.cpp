@@ -78,11 +78,6 @@ template <> inline __declspec(noinline) void std::vector<unsigned int>::push_bac
         insert(end(), _Val);
 }
 
-namespace ECBase
-{
-
-} // namespace ECBase
-
 // <windows.h> (through MaterialTechnique.h) maps FindResource to
 // FindResourceW/A; the engine member is FindResource
 #undef FindResource

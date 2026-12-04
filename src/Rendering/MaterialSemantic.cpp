@@ -118,6 +118,41 @@ extern float g_fogOverrideCap;
 
 extern float g_fogOverrideZenith;
 
+#include "Graphics/Material.h"
+#include "Graphics/MaterialTechnique.h"
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+// The verified empty destructor is inline at this call site in the executable.
+
+// the exe calls push_back out of line (0x0049D170, one folded body for 4-byte
+// elements)
+
+__forceinline bool validateMaterial(Graphics::Material *m)
+{
+    int count = m->semantics.size();
+    if (count == 0)
+        m->isValid = false;
+    if (m->defaultSemantic == 0)
+        m->isValid = false;
+    if (m->isValid)
+    {
+        unsigned int n = m->semantics.size();
+        bool r = false;
+        while (n != 0)
+        {
+            --n;
+            if (!(*m->semantics.GetOrDefault(n))->IsValid())
+                m->isValid = false;
+            else
+                r = true;
+        }
+        m->isValid = r;
+        return r;
+    }
+    return *(volatile bool *)&m->isValid;
+}
+
 // From src/Rendering/0x004F6A60_Graphics_MaterialSemantic_GetCategories.cpp
 // FUNCTION: 0x004F6A60
 __int64 Graphics::MaterialSemantic::GetCategories()
@@ -125,11 +160,33 @@ __int64 Graphics::MaterialSemantic::GetCategories()
     return categories;
 }
 
+int Graphics::MaterialSemantic::s_nextInstanceId;
+
+int Graphics::MaterialSemantic::s_nextNameId;
+
+// FUNCTION: 0x004F6A70
+bool Graphics::MaterialSemantic::IsValid()
+{
+    return isValid;
+}
+
 // From src/Rendering/0x004F6A80_Graphics_MaterialSemantic_GetTechnique.cpp
 // FUNCTION: 0x004F6A80
 Graphics::MaterialTechnique *Graphics::MaterialSemantic::GetTechnique()
 {
     return selectedTechnique;
+}
+
+// FUNCTION: 0x004F6A90
+int Graphics::Material::GetSerial()
+{
+    return serial;
+}
+
+// folded in the exe with Stub::AssignWString_0x1C (0x0057F630)
+void Graphics::Material::SetName(const ECBase::ECString &newName)
+{
+    name = newName;
 }
 
 // From src/Rendering/0x004F6AA0_Graphics_MaterialSemantic_SetTechniqueTree.cpp
@@ -444,16 +501,6 @@ void Graphics::MaterialSemantic::SetName(const ECBase::ECString &n)
 {
     name = n;
     id = NameToId(name);
-}
-
-int Graphics::MaterialSemantic::s_nextInstanceId;
-
-int Graphics::MaterialSemantic::s_nextNameId;
-
-// FUNCTION: 0x004F6A70
-bool Graphics::MaterialSemantic::IsValid()
-{
-    return isValid;
 }
 
 // folded in the exe with Stub::GetDword_0x3C (0x004F6A90)

@@ -1,36 +1,32 @@
-#include "ECBase/ECHashParams.h"
+// The original translation unit of the object 0x004E1140..0x004E2900 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
+#include "ECBase/ECHashParams.h"
 #include "TwoDimArrayCache.h"
 #include "dao_vc8_intrin.h"
 
 typedef TwoDimArrayCache::Entry *EntryPtr;
+
 typedef stdext::_Hash<stdext::_Hmap_traits<int, EntryPtr, ECBase::ECHashParams<int>,
                                            std::allocator<std::pair<const int, EntryPtr> >, false> >
     EntryHash;
 
 // The exe calls these list and hash members out of line.
+
 namespace std
 {
 template __declspec(noinline) list<EntryPtr>::size_type list<EntryPtr>::size()
-    const;                                                       // 0x007B51E0 (folded: Stub::GetDword_0x8)
-template __declspec(noinline) EntryPtr &list<EntryPtr>::front(); // 0x00697BF0
-template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &value); // 0x00698C30
-} // namespace std
-namespace stdext
-{
-// FUNCTION: 0x004E0050 stdext::_Hash<ECHashParams,int>::insert
-template __declspec(noinline) std::pair<EntryHash::iterator, bool> EntryHash::insert(
-    const EntryHash::value_type &value);
-// FUNCTION: 0x004E07B0 stdext::_Hash<ECHashParams,int>::erase
-template __declspec(noinline) EntryHash::size_type EntryHash::erase(const int &key);
-} // namespace stdext
+    const; // 0x007B51E0 (folded: Stub::GetDword_0x8)
 
-// The folded body behind several -1 returns; MaterialStateBuilderXML2::EndElement calls it for the cleared sampler id.
-// FUNCTION: 0x004E13D0
-int __cdecl FUN_004E13D0()
-{
-    return -1;
-}
+template __declspec(noinline) EntryPtr &list<EntryPtr>::front(); // 0x00697BF0
+
+template __declspec(noinline) void list<EntryPtr>::push_back(const EntryPtr &value); // 0x00698C30
+
+} // namespace std
+
+#include "IniFile.h"
+#include <new>
+#include <windows.h>
 
 void TwoDimArrayCache::Entry::Reset()
 {
@@ -94,23 +90,41 @@ void TwoDimArrayCache::ReleaseReference(int key)
     }
 }
 
-// From src/Resources/0x00749590_TwoDimArrayCache_DeleteEntries.cpp
-// FUNCTION: 0x00749590
-void TwoDimArrayCache::DeleteEntries()
+// The folded body behind several -1 returns; MaterialStateBuilderXML2::EndElement calls it for the cleared sampler id.
+// FUNCTION: 0x004E13D0
+int __cdecl FUN_004E13D0()
 {
-    std::list<EntryPtr> *list = reinterpret_cast<std::list<EntryPtr> *>(this);
-    for (std::list<EntryPtr>::iterator i = list->begin(); i != list->end(); ++i)
-    {
-        EntryPtr e = *i;
-        if (e)
-            e->Destroy(1);
-    }
-    list->clear();
+    return -1;
 }
 
-// From src/Resources/0x00749D10_TwoDimArrayCache_TwoDimArrayCache.cpp
-// FUNCTION: 0x00749D10
-TwoDimArrayCache::~TwoDimArrayCache()
+extern const wchar_t *g_iniUnassigned; // 0x00BF4890
+
+// FUNCTION: 0x004E1BF0
+bool IniFile::ReadIniString(ECBase::ECString &out, const ECBase::ECString &file, const ECBase::ECString &section,
+                            const ECBase::ECString &key)
 {
-    reinterpret_cast<TwoDimArrayCache *>(&entryList)->DeleteEntries();
+    wchar_t buffer[256];
+    DWORD length = GetPrivateProfileStringW(section.c_str(), key.c_str(), L"", buffer, 0x200, file.c_str());
+    if (length == 0xFF || length == 0xFE)
+    {
+        return false;
+    }
+    out.Assign(buffer);
+    if (out == g_iniUnassigned)
+    {
+        out.Assign(L"");
+    }
+    return length > 0;
+}
+
+// FUNCTION: 0x004E1CD0
+bool IniFile::WriteIniString(const ECBase::ECString &value, const ECBase::ECString &file,
+                             const ECBase::ECString &section, const ECBase::ECString &key)
+{
+    const wchar_t *text = g_iniUnassigned;
+    if (!value.empty())
+    {
+        text = value.c_str();
+    }
+    return WritePrivateProfileStringW(section.c_str(), key.c_str(), text, file.c_str()) != 0;
 }

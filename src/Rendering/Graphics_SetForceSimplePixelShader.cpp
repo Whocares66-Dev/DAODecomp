@@ -53,6 +53,7 @@ namespace ShadowMaps
 void *__cdecl GetCurrentPartition();
 
 struct ShaderBuffer;
+
 extern ShaderBuffer s_shaderBuffer;
 
 } // namespace ShadowMaps
