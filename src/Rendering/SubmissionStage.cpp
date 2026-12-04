@@ -19,7 +19,7 @@ template __declspec(noinline) bool std::vector<void *>::empty() const;
 
 inline __declspec(noinline) bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
 {
-    ECBase::ECDynArray<void *> *v = reinterpret_cast<ECBase::ECDynArray<void *> *>(&objects);
+    ECBase::ECDynArray<void *> *v = static_cast<ECBase::ECDynArray<void *> *>(&objects);
     if (!v->empty())
     {
         void **p;
@@ -72,14 +72,23 @@ static __forceinline Graphics::MaterialTechnique *GetTechnique(Graphics::Materia
     if (material->inst44)
         return static_cast<Graphics::MaterialTechnique *>(material->inst44->ResolveShader());
     if (material->semanticOverride.first)
-        return reinterpret_cast<Graphics::MaterialTechnique *>(material->semanticOverride.first->GetTechnique());
-    return reinterpret_cast<Graphics::MaterialTechnique *>(material->semantic->GetTechnique());
+        return material->semanticOverride.first->GetTechnique();
+    return material->semantic->GetTechnique();
 }
 
 static __forceinline void GetPassesData(ECBase::ECDynArray<Graphics::MaterialPass *> *passes,
                                         Graphics::MaterialPass **&data)
 {
     data = VecBegin(*passes);
+}
+
+static __forceinline void CopyMatrix(__m128 (&dst)[4], const float *src)
+{
+    const __m128 *rows = reinterpret_cast<const __m128 *>(src);
+    dst[0] = rows[0];
+    dst[1] = rows[1];
+    dst[2] = rows[2];
+    dst[3] = rows[3];
 }
 
 // FUNCTION: 0x00470920
@@ -122,17 +131,9 @@ void Renderer::SubmissionStage::SubmitDefault(RenderContext *ctx)
         {
             p40[j]->ExecuteOnObject(node);
         }
-        ctx->probe = reinterpret_cast<ProbeSource *>(node);
-        const __m128 *m40 = reinterpret_cast<const __m128 *>(node->GetModelWorldMatrix());
-        ctx->objectMatrix[0] = m40[0];
-        ctx->objectMatrix[1] = m40[1];
-        ctx->objectMatrix[2] = m40[2];
-        ctx->objectMatrix[3] = m40[3];
-        const __m128 *m80 = reinterpret_cast<const __m128 *>(node->GetWorldMatrix());
-        ctx->partMatrix[0] = m80[0];
-        ctx->partMatrix[1] = m80[1];
-        ctx->partMatrix[2] = m80[2];
-        ctx->partMatrix[3] = m80[3];
+        ctx->currentNode = node;
+        CopyMatrix(ctx->objectMatrix, node->GetModelWorldMatrix());
+        CopyMatrix(ctx->partMatrix, node->GetWorldMatrix());
         node->Render(ctx);
     }
 
@@ -167,8 +168,7 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
             Graphics::MaterialPass **passes = 0;
             if (material != 0)
             {
-                Graphics::MaterialTechnique *tech = reinterpret_cast<Graphics::MaterialTechnique *>(
-                    reinterpret_cast<Graphics::MaterialSemantic *>(material)->GetTechnique());
+                Graphics::MaterialTechnique *tech = static_cast<Graphics::MaterialSemantic *>(material)->GetTechnique();
                 ECBase::ECDynArray<Graphics::MaterialPass *> *passList = tech->GetPasses();
                 Graphics::MaterialPass **p = passList->Begin();
                 passes = p;
@@ -180,17 +180,9 @@ void Renderer::SubmissionStage::SubmitMultipass(RenderContext *ctx)
                 Graphics::MaterialPass *pass = passes[passIdx];
                 for (unsigned int i = 0; i < objCount; ++i)
                 {
-                    ctx->probe = reinterpret_cast<ProbeSource *>(objects[i]);
-                    __m128 *m1 = reinterpret_cast<__m128 *>(objects[i]->GetModelWorldMatrix());
-                    ctx->objectMatrix[0] = m1[0];
-                    ctx->objectMatrix[1] = m1[1];
-                    ctx->objectMatrix[2] = m1[2];
-                    ctx->objectMatrix[3] = m1[3];
-                    __m128 *m2 = reinterpret_cast<__m128 *>(objects[i]->GetWorldMatrix());
-                    ctx->partMatrix[0] = m2[0];
-                    ctx->partMatrix[1] = m2[1];
-                    ctx->partMatrix[2] = m2[2];
-                    ctx->partMatrix[3] = m2[3];
+                    ctx->currentNode = objects[i];
+                    CopyMatrix(ctx->objectMatrix, objects[i]->GetModelWorldMatrix());
+                    CopyMatrix(ctx->partMatrix, objects[i]->GetWorldMatrix());
                     objects[i]->RenderPasses(ctx, pass, reinterpret_cast<void *>(passIdx));
                 }
             }
@@ -241,17 +233,9 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
         {
             if (!passIndex)
                 node->UpdateBonePalette();
-            ctx->probe = reinterpret_cast<ProbeSource *>(node);
-            const __m128 *firstMatrix = reinterpret_cast<const __m128 *>(node->GetModelWorldMatrix());
-            ctx->objectMatrix[0] = firstMatrix[0];
-            ctx->objectMatrix[1] = firstMatrix[1];
-            ctx->objectMatrix[2] = firstMatrix[2];
-            ctx->objectMatrix[3] = firstMatrix[3];
-            const __m128 *secondMatrix = reinterpret_cast<const __m128 *>(node->GetWorldMatrix());
-            ctx->partMatrix[0] = secondMatrix[0];
-            ctx->partMatrix[1] = secondMatrix[1];
-            ctx->partMatrix[2] = secondMatrix[2];
-            ctx->partMatrix[3] = secondMatrix[3];
+            ctx->currentNode = node;
+            CopyMatrix(ctx->objectMatrix, node->GetModelWorldMatrix());
+            CopyMatrix(ctx->partMatrix, node->GetWorldMatrix());
             node->RenderPasses(ctx, pass, reinterpret_cast<void *>(passIndex));
 
             unsigned nextIndex = nodeIndex + 1;
@@ -283,13 +267,12 @@ void Renderer::SubmissionStage::SubmitBatched(RenderContext *ctx)
             {
                 if (material->semanticOverride.first)
                 {
-                    nextTechnique =
-                        reinterpret_cast<MaterialTechnique *>(material->semanticOverride.first->GetTechnique());
+                    nextTechnique = material->semanticOverride.first->GetTechnique();
                     _ReadWriteBarrier();
                 }
                 else
                 {
-                    nextTechnique = reinterpret_cast<MaterialTechnique *>(material->semantic->GetTechnique());
+                    nextTechnique = material->semantic->GetTechnique();
                 }
                 if (canBatch && nextTechnique == technique)
                 {
@@ -392,19 +375,11 @@ void Renderer::SubmissionStage::SubmitPass(RenderContext *ctx)
             if (attr != 0)
             {
                 Graphics::MaterialSemantic *ms = attr->Get();
-                Graphics::MaterialTechnique *tech = reinterpret_cast<Graphics::MaterialTechnique *>(ms->GetTechnique());
+                Graphics::MaterialTechnique *tech = ms->GetTechnique();
                 void *pass = tech->GetPass(self->passIndex);
-                ctx->probe = reinterpret_cast<ProbeSource *>(f10[i]);
-                const __m128 *src = reinterpret_cast<const __m128 *>(f10[i]->GetModelWorldMatrix());
-                ctx->objectMatrix[0] = src[0];
-                ctx->objectMatrix[1] = src[1];
-                ctx->objectMatrix[2] = src[2];
-                ctx->objectMatrix[3] = src[3];
-                src = reinterpret_cast<const __m128 *>(f10[i]->GetWorldMatrix());
-                ctx->partMatrix[0] = src[0];
-                ctx->partMatrix[1] = src[1];
-                ctx->partMatrix[2] = src[2];
-                ctx->partMatrix[3] = src[3];
+                ctx->currentNode = f10[i];
+                CopyMatrix(ctx->objectMatrix, f10[i]->GetModelWorldMatrix());
+                CopyMatrix(ctx->partMatrix, f10[i]->GetWorldMatrix());
                 f10[i]->RenderPasses(ctx, pass, reinterpret_cast<void *>(self->passIndex));
             }
             i++;
@@ -516,19 +491,20 @@ void Renderer::SubmissionStage::AddOperation(unsigned int op)
 {
     ISubmissionOperation *p = reinterpret_cast<ISubmissionOperation *>(static_cast<const volatile unsigned int &>(op));
     ISubmissionOperation *const &operation = reinterpret_cast<ISubmissionOperation *const &>(op);
+    int owner = reinterpret_cast<int>(this);
     switch (reinterpret_cast<int>(p->stagePhase))
     {
     case 0:
         items20.push_back(operation);
-        p->ownerStage = reinterpret_cast<int>(this);
+        p->ownerStage = owner;
         return;
     case 1:
         items40.push_back(operation);
-        p->ownerStage = reinterpret_cast<int>(this);
+        p->ownerStage = owner;
         return;
     case 2:
         items30.push_back(operation);
-        p->ownerStage = reinterpret_cast<int>(this);
+        p->ownerStage = owner;
         return;
     }
 }
@@ -541,9 +517,7 @@ void Renderer::SubmissionStage::AddAffinityDirective(AffinityDirective *directiv
     if (entry != 0)
     {
         stageFlags |= 0x10;
-        // This call uses the result of affinity directive slot 2.
-        typedef bool(__thiscall * CanMerge)(IAffinityDirective *);
-        if ((*reinterpret_cast<CanMerge **>(entry))[2](entry))
+        if (entry->vf08())
             MergeAffinityDirective(entry);
         else
             items0.push_back(reinterpret_cast<IAffinityDirective *&>(directive));

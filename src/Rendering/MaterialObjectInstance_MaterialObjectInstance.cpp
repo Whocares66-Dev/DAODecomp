@@ -129,13 +129,9 @@ void Graphics::MaterialStateOverride::Rebuild()
         if (sem)
         {
             MaterialTechnique *tech = (MaterialTechnique *)sem->GetTechnique();
-            std::vector<MaterialPass *> *list = tech->GetPasses();
+            ECBase::ECDynArray<MaterialPass *> *list = tech->GetPasses();
             unsigned int count = list->size();
-            typedef MaterialPass **(std::vector<MaterialPass *>::*FirstFn)();
-            MaterialPass **pv =
-                (list->*reinterpret_cast<FirstFn>(
-                            static_cast<std::vector<MaterialPass *>::iterator (std::vector<MaterialPass *>::*)()>(
-                                &std::vector<MaterialPass *>::begin)))();
+            MaterialPass **pv = list->DataOrNull();
             if (count > 1)
             {
                 count = 1;
@@ -233,13 +229,9 @@ bool Graphics::MaterialObjectInstance::Render(void *p1, void *p2, int instanceCo
     if (sem != 0)
     {
         MaterialTechnique *technique = (MaterialTechnique *)sem->GetTechnique();
-        std::vector<MaterialPass *> *passes = technique->GetPasses();
-        typedef MaterialPass **(std::vector<MaterialPass *>::*FirstFn)();
-        MaterialPass **first =
-            (passes->*reinterpret_cast<FirstFn>(
-                          static_cast<std::vector<MaterialPass *>::iterator (std::vector<MaterialPass *>::*)()>(
-                              &std::vector<MaterialPass *>::begin)))();
-        ECBase::ECDynArray<MaterialPass *> *array = static_cast<ECBase::ECDynArray<MaterialPass *> *>(passes);
+        ECBase::ECDynArray<MaterialPass *> *passes = technique->GetPasses();
+        MaterialPass **first = passes->DataOrNull();
+        ECBase::ECDynArray<MaterialPass *> *array = passes;
         unsigned int count;
         if (array->RawFirst() == 0)
             count = 0;

@@ -61,6 +61,11 @@ NxVec3 __cdecl ToNxVec3(const float *src);
 void *__cdecl FromNxControllerShapeHit(void *out, const NxControllerShapeHit *hit);
 } // namespace Physics
 
+static __forceinline const MyNxVec3 &AsMyVec(const NxVec3 &v)
+{
+    return *(const MyNxVec3 *)&v;
+}
+
 // FUNCTION: 0x00837970
 void *__cdecl Physics::FromNxControllerShapeHit(void *outRaw, const NxControllerShapeHit *hit)
 {
@@ -70,13 +75,12 @@ void *__cdecl Physics::FromNxControllerShapeHit(void *outRaw, const NxController
     out->worldNormal.Zero();
     out->dir.Zero();
     out->id = *puVar5;
-    MyNxVec3 tmp;
-    out->worldPos = *reinterpret_cast<MyNxVec3 *(__cdecl *)(MyNxVec3 *, const double *)>(&ToNxVec3FromDoubles)(
-        &tmp, (const double *)&hit->worldPos);
-    out->worldNormal = *reinterpret_cast<MyNxVec3 *(__cdecl *)(MyNxVec3 *, const float *)>(&ToNxVec3)(
-        &tmp, (const float *)&hit->worldNormal);
-    out->dir =
-        *reinterpret_cast<MyNxVec3 *(__cdecl *)(MyNxVec3 *, const float *)>(&ToNxVec3)(&tmp, (const float *)&hit->dir);
+    {
+        MyNxVec3 tmp;
+        out->worldPos = *(const MyNxVec3 *)ToNxVec3FromDoubles(&tmp.x, &hit->worldPos.x);
+    }
+    out->worldNormal = AsMyVec(ToNxVec3(&hit->worldNormal.x));
+    out->dir = AsMyVec(ToNxVec3(&hit->dir.x));
     out->length = hit->length;
     return out;
 }

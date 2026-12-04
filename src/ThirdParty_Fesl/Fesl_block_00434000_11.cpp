@@ -16,8 +16,7 @@
 #include "Fesl/UserManagerImpl.h"
 #include "ServiceHubImpl.h"
 
-struct Item;
-void __fastcall FUN_004359F0(Fesl::PtrVector **, void *, Item *);
+void __fastcall FUN_004359F0(Fesl::CountryStore *, const Fesl::CountryRecord *, const Fesl::CountryRecord *);
 int FUN_0041E7E0(int, int, int);
 
 extern template void Fesl::ListenerList::Notify1<Fesl::ConnectionListener>(void (Fesl::ConnectionListener::*)(int),
@@ -39,11 +38,11 @@ void Fesl::ConnectionState9::FUN_00435EC0(TxnPacket *field, int unused)
         while (list.ReadNext(&item))
             ++count;
         CountryTable *record = static_cast<ConnectionStateMachine *>(dispatcher)->session->countries;
+        __assume(record != 0);
         record->Reserve(count);
-        reinterpret_cast<int *>(&list)[1] = 0;
+        list.Reset();
         while (list.ReadNext(&item))
-            ((void(__thiscall *)(PtrVector **, Item *))FUN_004359F0)(reinterpret_cast<PtrVector **>(&record->entries),
-                                                                     reinterpret_cast<Item *>(&item));
+            FUN_004359F0(record, &item, &item);
         static_cast<ConnectionStateMachine *>(dispatcher)
             ->GetListeners()
             ->Notify1(&ConnectionListener::OnCountryListReceived, static_cast<void *>(record));

@@ -62,6 +62,8 @@ struct SocketRec
     char recvBuf[0x4f0];
 };
 
+typedef int(__cdecl *SocketSendCallbackT)(SocketRec *, int, const char *, int, const sockaddr *, void *);
+
 struct SocketState
 {
     SocketRec *sockets;
@@ -77,7 +79,7 @@ struct SocketState
     volatile int thread;
     WSAEVENT event;
     NetCrit crit;
-    int(__cdecl *sendHook)(SocketRec *, int, const char *, int, const sockaddr *, void *);
+    SocketSendCallbackT sendHook;
     void *sendHookRef;
 };
 
@@ -1008,7 +1010,7 @@ int __cdecl SocketControl(SocketRec *pSocket, int iOption, int iData1, void *pDa
     else if (iOption == 'sdcb')
     {
         SocketState *__restrict current = g_socketState;
-        current->sendHook = (int(__cdecl *)(SocketRec *, int, const char *, int, const sockaddr *, void *))pData2;
+        current->sendHook = (SocketSendCallbackT)pData2;
         current->sendHookRef = pData3;
         return 0;
     }

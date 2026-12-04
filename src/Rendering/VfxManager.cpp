@@ -23,7 +23,7 @@
 // The temporary effect lists use the same destructor shape and call At out of
 // line.
 
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
 {
     return this->value;
 }
@@ -32,12 +32,6 @@ extern VisualEffectCache g_visualEffectCache;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern "C" unsigned long __stdcall GetTickCount();
 
-// The pool header's CCVisualEffect declaration keeps these observed fields in
-// padding.
-static __forceinline SmartData::Attribute<int> *EffectIdAttr(CCVisualEffect *effect)
-{
-    return reinterpret_cast<SmartData::Attribute<int> *>(&effect->CGameObject_data);
-}
 static __forceinline unsigned int EffectOwner(CCVisualEffect *effect)
 {
     return effect->owner;
@@ -182,22 +176,15 @@ bool VfxManager::AttachToOwnerModel(void *effect, unsigned int ownerId, void *ow
                 VisualEffectCache::VisualEffectEntry *entry =
                     static_cast<VisualEffectCache::VisualEffectEntry *>(g_visualEffectCache.GetEntry(row));
                 unsigned char crustEffect = entry->crustEffect;
-                // The current IBaseObject header leaves the return type of slot 32
-                // unresolved.
-                typedef bool(__thiscall * IsReady)(Graphics::IBaseObject *);
-                bool ready = (*reinterpret_cast<IsReady **>(effectModel))[32](effectModel);
+                bool ready = effectModel->slot32();
                 if (crustEffect != 0 && ready)
                 {
                     bool result = model->AttachEffectObject(effectModel);
-                    *(reinterpret_cast<unsigned char *>(fx) + 0x440) = 1;
+                    fx->crustBound = 1;
                     return result;
                 }
-                typedef void(__thiscall * BindEmitters)(Graphics::IBaseObject *, Graphics::IBaseObject *);
-                (*reinterpret_cast<BindEmitters **>(model))[53](model, effectModel);
-                Math::Vector4f place;
-                typedef Math::Vector4f *(__thiscall * GetPlace)(Graphics::IBaseObject *, Math::Vector4f *);
-                GetPlace *slots = *reinterpret_cast<GetPlace **>(model);
-                effectModel->SetPlaceTeleport(slots[13](model, &place));
+                model->BindEmittersToPhysics(effectModel);
+                effectModel->SetPlaceTeleport(&model->GetPlace());
                 return true;
             }
         }
@@ -214,7 +201,7 @@ CCVisualEffect *VfxManager::Find(unsigned int id)
     {
         if (i >= list44.InlineSize())
             break;
-        if ((unsigned int)EffectIdAttr(*list44.GetOrDefault(i))->Get() == id)
+        if ((*list44.GetOrDefault(i))->CGameObject_data.Get() == id)
         {
             result = *list44.GetOrDefault(i);
             break;
@@ -252,7 +239,7 @@ bool VfxManager::DetonateEmitter(void *event)
     CCVisualEffect *effect = Find(static_cast<unsigned int *>(event)[5]);
     if (effect != 0)
     {
-        unsigned char handled = reinterpret_cast<CCObject *>(effect)->OnAnimEventDetonateEmitter(event);
+        unsigned char handled = effect->OnAnimEventDetonateEmitter(event);
         // The virtual handler returns its Boolean result in an unsigned byte.
         memcpy(&result, &handled, sizeof(result));
     }
@@ -278,7 +265,7 @@ void VfxManager::LoadAndPlace(void **effectHolder, VisualEffectParams *descripto
             name = name.Trim(L" \t");
             if (name.size() != 0)
             {
-                reinterpret_cast<CCObject *>(*effectHolder)->GetAnimation()->AddTree(name + L".anb", 0xf);
+                static_cast<CCVisualEffect *>(*effectHolder)->GetAnimation()->AddTree(name + L".anb", 0xf);
             }
         }
     }
@@ -304,8 +291,7 @@ void VfxManager::DestroyEffect(CCVisualEffect *effect)
         Graphics::IBaseObject *model = static_cast<Graphics::IBaseObject *>(owner->GetModelObject());
         if (model != 0)
         {
-            AnimBase *animation =
-                static_cast<SEffectsHolder &>(*reinterpret_cast<CCObject *>(destroyed)).GetAnimation();
+            AnimBase *animation = static_cast<SEffectsHolder &>(*destroyed).GetAnimation();
             if (animation != 0)
             {
                 Graphics::IBaseObject *effectModel = animation->modelLods->currentModel;
@@ -327,12 +313,12 @@ void VfxManager::DestroyEffect(CCVisualEffect *effect)
     list44.RemoveValue(effect);
     bool pending;
     {
-        unsigned int key = EffectIdAttr(destroyed)->Get();
+        unsigned int key = destroyed->CGameObject_data.Get();
         pending = pendingLoads.VectorContains(key);
     }
     if (!pending)
     {
-        reinterpret_cast<CCObject *>(destroyed)->ResetVisualState();
+        destroyed->ResetVisualState();
         unsigned int row = destroyed->row;
         unsigned int tick = GetTickCount();
         ECBase::ECDynArray<KeptEffect> *cache = &kept;
@@ -468,7 +454,7 @@ void VfxManager::MoveAttachedEffects(GraphicsStructures::Object *fromObject, Gra
     {
         if (EffectCrustBound(list[i]) == 1)
         {
-            AnimBase *anim = reinterpret_cast<CCObject *>(list[i])->GetAnimation();
+            AnimBase *anim = list[i]->GetAnimation();
             if (anim != 0)
             {
                 Graphics::IBaseObject *model = anim->modelLods->currentModel;
@@ -549,10 +535,10 @@ void VfxManager::DispatchAnimationEvents()
         {
             --n;
             CCVisualEffect *effect = *list44.GetOrDefault(n);
-            if (reinterpret_cast<CCObject *>(effect)->active == 1)
+            if (effect->active == 1)
             {
                 Animation::AnimationManager *manager = Animation::AnimationManager::Get();
-                manager->TakeEventsFor(EffectIdAttr(effect)->Get(), events, reinterpret_cast<void *>(1));
+                manager->TakeEventsFor(effect->CGameObject_data.Get(), events, reinterpret_cast<void *>(1));
                 unsigned int count = events.InlineSize();
                 unsigned int j = 0;
                 if (count > 0)
@@ -587,7 +573,7 @@ void VfxManager::RemoveEffectsOfObject(unsigned int objectId, bool stopGracefull
                 {
                     if (stopGracefully)
                     {
-                        Remove(EffectIdAttr(effect)->Get(), false);
+                        Remove(effect->CGameObject_data.Get(), false);
                     }
                     else
                     {
@@ -607,8 +593,7 @@ void __stdcall VfxManager::ApplyRemoteMaterial(unsigned int effectHandle)
         CCObject *owner = g_clientExoApp->GetObjectById(EffectOwner(effect));
         if (owner != 0)
         {
-            Graphics::IBaseObject *model =
-                static_cast<Graphics::IBaseObject *>(reinterpret_cast<CCObject *>(effect)->GetModelObject());
+            Graphics::IBaseObject *model = static_cast<Graphics::IBaseObject *>(effect->GetModelObject());
             Graphics::IBaseObject *ownerModel = static_cast<Graphics::IBaseObject *>(owner->GetModelObject());
             if (ownerModel != 0 && model != 0)
             {
@@ -629,7 +614,7 @@ int VfxManager::Place(VisualEffectParams *params, int id, int mode, const Math::
     CCVisualEffect *effect = CreateEffect(params, mode, pos, dir, arg);
     if (effect != 0)
     {
-        return EffectIdAttr(effect)->Get();
+        return effect->CGameObject_data.Get();
     }
     return -1;
 }
@@ -653,7 +638,7 @@ void VfxManager::Update(float dt, bool forceWhilePaused)
             }
             if (animate || forceWhilePaused)
             {
-                reinterpret_cast<CCObject *>(effect)->AIUpdate(dt);
+                effect->AIUpdate(dt);
                 CGameObject *owner = g_clientExoApp->GetGameObjectById(EffectOwner(effect));
                 if (owner != 0)
                 {
@@ -689,7 +674,7 @@ void VfxManager::DuplicateAttachedEffects(GraphicsStructures::Object *fromObject
         {
             if (EffectCrustBound(*effects.GetOrDefault(index)) == 1)
             {
-                CCObject *object = reinterpret_cast<CCObject *>(*effects.GetOrDefault(index));
+                CCObject *object = *effects.GetOrDefault(index);
                 __assume(object != 0);
                 AnimBase *animation = static_cast<SEffectsHolder *>(object)->GetAnimation();
                 if (animation != 0)

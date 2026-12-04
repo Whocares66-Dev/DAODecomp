@@ -1536,11 +1536,9 @@ void CSCommandHandler::Initialize()
     endHandlers[0xe] = &CSCommandHandler::PlayAnimationEnd;
     startHandlers[0xf] = &CSCommandHandler::PlaySoundStart;
     endHandlers[0xf] = &CSCommandHandler::EndShared;
-    startHandlers[0x10] =
-        (CSEndHandler)(int(CSCommandHandler::*)(Command *, CCObject *)) & CSCommandHandler::DefaultStart;
+    startHandlers[0x10] = &CSCommandHandler::DefaultStart;
     endHandlers[0x10] = &CSCommandHandler::EndShared;
-    startHandlers[0x11] =
-        (CSEndHandler)(int(CSCommandHandler::*)(Command *, CCObject *)) & CSCommandHandler::DefaultStart;
+    startHandlers[0x11] = &CSCommandHandler::DefaultStart;
     endHandlers[0x11] = &CSCommandHandler::EndShared;
     startHandlers[0x24] = &CSCommandHandler::DoEventStart;
     endHandlers[0x24] = &CSCommandHandler::EndShared;
@@ -1575,7 +1573,7 @@ void CSCommandHandler::Initialize()
     if (movingCommandTypes.IndexOf(type) == -1)
         movingCommandTypes.push_back(type);
 
-    C2DASource *table = reinterpret_cast<C2DASource *>(g_rules->gdaStore->FindTable(0x5e));
+    C2DASource *table = g_rules->gdaStore->FindTable(0x5e);
     int column = table->FindColumn(0x2e34881);
     unsigned char flag;
     for (int row = 0; row < 0x2b; ++row)

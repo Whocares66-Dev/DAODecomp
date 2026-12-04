@@ -6,7 +6,7 @@ int __cdecl GetAbilityType(unsigned int ability, int hint);
 
 // From src/Game/0x006A0DA0_Abilities_SetItemObjectForAbility.cpp
 // FUNCTION: 0x006A0DA0
-bool __stdcall Abilities::SetItemObjectForAbility(void *data, int ability, int objectId, int index)
+bool Abilities::SetItemObjectForAbility(void *data, int ability, int objectId, int index)
 {
     if (GetAbilityType(ability, 0) == 4)
     {

@@ -82,8 +82,7 @@ void *CutscenePlayer::AddActor(void *gff4Struct)
     actor = new EC::Cutscene::Actor(static_cast<Gff4::StructReader *>(gff4Struct), this);
     if (actor->actorId != -1)
     {
-        gff4Struct = actor;
-        reinterpret_cast<std::vector<void *> *>(&actors)->push_back(gff4Struct);
+        actors.push_back(actor);
         return actor;
     }
     gff4Struct = actor;
@@ -179,18 +178,14 @@ CutscenePlayer::~CutscenePlayer()
                                 vectors.finalPos.CopyXYZ(&record.finalPos);
                                 vectors.position.v = _mm_add_ps(
                                     stagePosition.v,
-                                    reinterpret_cast<Math::Vector4f *>(
-                                        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&results.rotated),
-                                                                 &stageOrientation, &vectors.finalPos))
+                                    Quaternion::RotateVector(&results.rotated, &stageOrientation, &vectors.finalPos)
                                         ->v);
                                 Quaternion::Multiply(&vectors.orientation, stageOrientation, record.finalOri);
                                 vectors.forward.x = 0.0f;
                                 vectors.forward.y = 1.0f;
                                 vectors.forward.z = 0.0f;
                                 vectors.facing.v =
-                                    reinterpret_cast<Math::Vector4f *>(
-                                        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&results.facing),
-                                                                 &vectors.orientation, &vectors.forward))
+                                    Quaternion::RotateVector(&results.facing, &vectors.orientation, &vectors.forward)
                                         ->v;
                                 vectors.facing.z = 0.0f;
                                 vectors.facing.v = Vector3::Normalized(&results.normalized, &vectors.facing)->v;
@@ -396,18 +391,18 @@ bool CutscenePlayer::BindObjectToActor(volatile int actorId, CCObject *object, b
         {
             obj->notHeldByCutscene = 0;
             CCCreature *iVar4 = obj->GetCreature();
-            (int &)actorId = reinterpret_cast<int>(obj->AsPlaceable());
-            if (iVar4 == 0 && (int &)actorId == 0)
+            CCPlaceable *placeable = obj->AsPlaceable();
+            if (iVar4 == 0 && placeable == 0)
                 goto null_object;
             actor->bindRecord = reinterpret_cast<BindRecord *>(new BindRecordStorage);
             if (actor->bindRecord != 0)
             {
                 if (iVar4 != 0)
                 {
-                    actor->SetMappedObject(reinterpret_cast<CCObject *>(iVar4)->CGameObject_data.Get());
+                    actor->SetMappedObject(iVar4->CGameObject_data.Get());
                     if (henchmanTag.size() != 0 && henchmanActor == 0)
                     {
-                        if (reinterpret_cast<CCObject *>(iVar4)->tagText == henchmanTag)
+                        if (iVar4->tagText == henchmanTag)
                         {
                             henchmanActor = actor;
                             ApplyHenchmanActions();
@@ -416,7 +411,7 @@ bool CutscenePlayer::BindObjectToActor(volatile int actorId, CCObject *object, b
                 }
                 else
                 {
-                    actor->boundPlaceableId = reinterpret_cast<CCObject *>((int &)actorId)->CGameObject_data.Get();
+                    actor->boundPlaceableId = placeable->CGameObject_data.Get();
                     if (obj->CCObject::GetCurrentModel() != 0)
                     {
                         Graphics::IRenderable *renderable =

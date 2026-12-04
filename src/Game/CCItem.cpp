@@ -169,11 +169,9 @@ __forceinline void PushBackMatcher(EffectMatcherVector &matchers, EffectMatcher:
     matchers.push_back(m);
 }
 
-typedef void (Gff4::Template::*SchemaAddField)(unsigned int, Gff4::TypeWord);
 __forceinline void AddSchemaField(Gff4::Template *schema, unsigned int id, int word)
 {
-    (schema->*reinterpret_cast<SchemaAddField>(static_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(
-                  &Gff4::Template::AddField)))(id, Gff4::TypeWord(word));
+    schema->AddField(id, Gff4::FieldType(word));
 }
 
 typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int> >, SmartData::NoMemberLookup> PropAttrOpaque;
@@ -606,40 +604,21 @@ int CCItem::ReadEntryFields(CResGFF *gff, unsigned int *structHandle)
 int CCItem::LoadFromListEntry(CResGFF *gff, unsigned int *entry)
 {
     int success = 0;
-    struct Buffers
-    {
-        char pad;
-        char tmp[0x41];
-        char out[0x41];
-        char res2[0x41];
-        char res1[0x43];
-    } buffers;
-    char *tmp = buffers.tmp, *out = buffers.out, *res2 = buffers.res2, *res1 = buffers.res1;
-    typedef ResRef *(CResGFF::*ReadFieldCResRefOutFn)(ResRef *, unsigned int *, char *, int *, const CResRef &);
-    const ReadFieldCResRefOutFn readCResRef = reinterpret_cast<ReadFieldCResRefOutFn>(
-        static_cast<ResRef (CResGFF::*)(void *, char *, int *, const CResRef &)>(&CResGFF::ReadFieldCResRef));
-    typedef void (CResRef::*CopyLoweredOutFn)(CResRef *, const CResRef *);
-    const CopyLoweredOutFn copyLowered =
-        reinterpret_cast<CopyLoweredOutFn>(static_cast<CResRef (CResRef::*)(const CResRef &)>(&CResRef::CopyLowered));
-    ((CResRef *)tmp)->FromCString("");
-    (gff->*readCResRef)((ResRef *)res1, (unsigned int *)entry, "TemplateResRef", &success, *(CResRef *)tmp);
+    ResRef res1 = gff->ReadFieldCResRef(entry, "TemplateResRef", &success, CResRef(""));
     if (success == 0)
     {
-        ((CResRef *)tmp)->FromCString("");
-        void *src =
-            (gff->*readCResRef)((ResRef *)res2, (unsigned int *)entry, "InventoryRes", &success, *(CResRef *)tmp);
-        (((CResRef *)res1)->*copyLowered)((CResRef *)out, (const CResRef *)src);
+        ((CResRef *)&res1)
+            ->CopyLowered(*(const CResRef *)&gff->ReadFieldCResRef(entry, "InventoryRes", &success, CResRef("")));
         if (success == 0)
             goto fields;
     }
-    if (((CResRef *)res1)->GetLength() > 0)
+    if (((CResRef *)&res1)->GetLength() > 0)
     {
-        int ok = LoadTemplate(res1, false, 0);
+        int ok = LoadTemplate(&res1, false, 0);
         success = ok;
         if (!ok)
             return false;
-        ECBase::ECString text(((ResRef *)res1)->ToCString());
-        wsA = text;
+        wsA = res1.ToCString();
     }
 fields:
     ReadEntryFields(gff, entry);
@@ -1008,9 +987,7 @@ unsigned char CCItem::LoadPlacementFromStruct(void *gff4Struct, int b)
         if (table->FindRow(row) != -1)
         {
             b = stackSize.Get();
-            typedef int (__thiscall Gff4::StructReader::*ReadDwordResult)(unsigned int, unsigned int *);
-            SetStackSize((reader->*reinterpret_cast<ReadDwordResult>(&Gff4::StructReader::ReadDwordById))(
-                Gff4::FieldId::ItemStackSize, (unsigned int *)&b));
+            SetStackSize(static_cast<int>(reader->ReadDwordById(Gff4::FieldId::ItemStackSize, (unsigned int *)&b)));
             *(unsigned char *)&b = variation;
             ((CItem *)this)->SetVariation(reader->ReadByteById(Gff4::FieldId::ItemModelVariation, (unsigned char *)&b));
             return 1;
@@ -1443,7 +1420,7 @@ void CCItem::RemoveProperty(int propertyId)
     // the key lives in raw storage and is destroyed by hand: the original
     // registers no unwind state for it (no EH frame; see IgnoresRequirements)
     int raw[sizeof(SmartData::Attribute<int>) / 4];
-    SmartData::Attribute<int> *key = static_cast<SmartData::Attribute<int> *>(static_cast<void *>(raw));
+    SmartData::Attribute<int> *key = reinterpret_cast<SmartData::Attribute<int> *>(raw);
     new (raw) SmartData::Attribute<int>(propertyId);
     ECBase::ECDynArray<SmartData::Attribute<int> > *props = properties.GetValueAddress();
     bool found = props->Contains(*key);
@@ -1554,10 +1531,8 @@ bool CCItem::AddProperty(int propertyId, int power, int effectId, int vfxId)
             v->push_back(c);
         }
         propertyPowers.NotifyObservers();
-        reinterpret_cast<std::vector<unsigned int> *>(&propertyEffectIds)
-            ->push_back(*reinterpret_cast<const unsigned int *>(&effectId));
-        reinterpret_cast<std::vector<unsigned int> *>(&propertyVfxIds)
-            ->push_back(*reinterpret_cast<const unsigned int *>(&vfxId));
+        propertyEffectIds.push_back(effectId);
+        propertyVfxIds.push_back(vfxId);
         if (location)
         {
             _ReadWriteBarrier();
@@ -1944,7 +1919,7 @@ void CCItem::QueueOnHitEvents(unsigned int param_1, unsigned int param_2)
     {
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, CGameObject_data.Get(), CGameObject_data.Get(), 10, local[i]);
     }
-    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&local)->Clear(false);
+    local.Clear(false);
     ECBase::ECDynArray<unsigned int> *arr = runeSlots.GetValueAddress();
     unsigned int count = arr->InlineSize();
     for (unsigned int k = 0; k < count; ++k)
@@ -2172,7 +2147,7 @@ int CCItem::CopyFrom(CCItem *src, int flag)
     this->bodyTintOverride = src->bodyTintOverride;
     this->recipeId = src->recipeId;
     location = 0;
-    reinterpret_cast<CItem *>(reinterpret_cast<char *>(this) + 0x440)->SetBaseItem(src->baseItemRow);
+    SetBaseItem(src->baseItemRow);
     SetStackSize(src->stackSize.Get());
     SetMaterialType(src->materialType.Get());
     this->materialProgression = src->materialProgression;
@@ -2512,12 +2487,12 @@ bool CCItem::HandleMessage_AttachRuneToItemMessage(AttachRuneToItemMessage *msg)
             CCCreature *c = creature;
             if (c != 0)
             {
-                RemoveCreatedEffects(reinterpret_cast<CCObject *>(c), 0xffffffff);
+                RemoveCreatedEffects(c, 0xffffffff);
             }
             *static_cast<unsigned int *>(slots->At(msg->slotIndex)) = msg->runeItemId;
             if (c != 0)
             {
-                ApplyProperties(reinterpret_cast<CCObject *>(c), this);
+                ApplyProperties(c, this);
             }
             RecalculateCost();
             success = true;

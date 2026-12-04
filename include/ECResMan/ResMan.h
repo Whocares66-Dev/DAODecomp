@@ -32,14 +32,14 @@ bool IsGpuRimName(const ECBase::ECString *name); // 0x004CC2F0
 class ResMan
 {
   public:
+    typedef ResourceSource *(__stdcall *SourceMakerFn)(const ECBase::ECString *, int, void *, int, int);
+
     ResMan();                             // 0x004C7880
     bool Lock(char tryOnly);              // 0x004C5390
     bool Unlock();                        // 0x004C53B0
     void ReleaseResource(void *resource); // 0x004C5450
     bool ListNames(void *a0, ECBase::ECString *name, void *a2, void *a3,
-                   ECBase::ECString *filter); // 0x004C56B0
-    bool ListNames(void *a0, const ECBase::ECString &name, const ECBase::ECString &a2, void *a3,
-                   const ECBase::ECString &filter);                                                    // 0x004C56B0
+                   ECBase::ECString *filter);                                                          // 0x004C56B0
     bool ResolveFilePath(ECBase::ECString *inOutName);                                                 // 0x004C5950
     void NotifySourceListeners(int event, void *source);                                               // 0x004C57A0
     void LoadRimTextures();                                                                            // 0x004C5AB0
@@ -81,7 +81,7 @@ class ResMan
                                                       // (0x004C78BA); HasResource 0x004C5ECC finds in it
     Multithreading::Mutex lockMutex;                  // +0x5C: constructor 0x004CB280
                                                       // (0x004C78C9); Lock 0x004C5390 locks it
-    Map<unsigned int, void *> makerMap;               // +0x7C: std::map head (_Buynode 0x0051F0D0, head +4, size +8 =
+    Map<unsigned int, SourceMakerFn> makerMap;        // +0x7C: std::map head (_Buynode 0x0051F0D0, head +4, size +8 =
                                                       // 0, +0x10 = 0), 0x004C78D6..0x004C7900
     RimMap rimMap;                                    // +0x90: ECResMan::RimMap, constructor 0x004C77F0 with ecx =
                                                       // this+0x90 (0x004C792E); 0x58 is the distance to rimMutex at

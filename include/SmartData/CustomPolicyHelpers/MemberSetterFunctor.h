@@ -14,14 +14,17 @@ namespace CustomPolicyHelpers
 template <class T, class C> class MemberSetterFunctor : public SetterFunctor<T>
 {
   public:
-    MemberSetterFunctor(void *o, void *f, int a) : obj(o), fn((void(__thiscall *)(void *, T))f), adj(a)
+    MemberSetterFunctor(void *o, void *f, int a) : obj(o), fnPtr(f), adj(a)
     {
     }
     virtual void Call(T value);
     static void *Create(void *object, void *function, int adjust);
-    void *obj;                       // +0x4
-    void(__thiscall *fn)(void *, T); // +0x8
-    int adj;                         // +0xC
+    void *obj; // +0x4
+    union {
+        void *fnPtr;
+        void(__thiscall *fn)(void *, T);
+    }; // +0x8
+    int adj; // +0xC
 };
 } // namespace CustomPolicyHelpers
 } // namespace SmartData

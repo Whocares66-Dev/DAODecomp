@@ -168,9 +168,7 @@ static __forceinline void AppendConversationLine(ECBase::ECDynArray<Conversation
 {
     ConversationRecord **p;
     unsigned int m;
-    if (arr->RawFirst() == 0 ||
-        (m = (unsigned int)((reinterpret_cast<int>(arr->RawLast()) - reinterpret_cast<int>(arr->RawFirst())) >> 2)) ==
-            0)
+    if (arr->RawFirst() == 0 || (m = static_cast<unsigned int>(arr->RawLast() - arr->RawFirst())) == 0)
     {
         p = &ECBase::ECDynArray<ConversationRecord *>::s_default;
     }
@@ -221,6 +219,21 @@ template <class T> struct ArrayBounds
             last = other.last;
     }
 };
+
+static __forceinline MessageRegistry *AsRegistry(Journal *self)
+{
+    return reinterpret_cast<MessageRegistry *>(self);
+}
+
+static __forceinline Journal *AsJournalRegistry()
+{
+    return reinterpret_cast<Journal *>(MessageRegistry::Get());
+}
+
+static __forceinline Journal *AsDestinationMap(PlotDestinationMap &map)
+{
+    return reinterpret_cast<Journal *>(&map);
+}
 
 template <class T> static __forceinline unsigned int UncheckedBoundsSize(const ECBase::ECDynArray<T> *arr)
 {
@@ -482,7 +495,7 @@ void Journal::RegisterHandler_AcceptChantersQuestMessage()
         }
         AcceptChantersQuestMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &AcceptChantersQuestMessage::s_classInfo, h);
+    AsRegistry(this)->Register(StaticClassInfo(), &AcceptChantersQuestMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x006ED620
@@ -818,8 +831,7 @@ void Journal::RegisterHandler_MarkAllCodexAsReadMessage()
         }
         MarkAllCodexAsReadMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &MarkAllCodexAsReadMessage::s_classInfo,
-                                                        handler);
+    AsRegistry(this)->Register(StaticClassInfo(), &MarkAllCodexAsReadMessage::s_classInfo, handler);
 }
 
 // FUNCTION: 0x006EEA50
@@ -857,7 +869,7 @@ void Journal::RegisterHandler_MarkCodexAsReadMessage()
         }
         MarkCodexAsReadMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &MarkCodexAsReadMessage::s_classInfo, h);
+    AsRegistry(this)->Register(StaticClassInfo(), &MarkCodexAsReadMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x006EF5E0
@@ -1063,31 +1075,27 @@ void Journal::ClearChanterBoard()
 // FUNCTION: 0x006F25E0
 void Journal::AddConversationLine(unsigned int speaker_name_strref, unsigned int line_strref)
 {
-    int *arr = reinterpret_cast<int *>(conversations.GetValueAddress());
-    if (arr[1] != 0)
+    ECBase::ECDynArray<ConversationRecord *> *arr = conversations.GetValueAddress();
+    if (arr->InlineSize() != 0)
     {
-        int n = (arr[2] - arr[1]) >> 2;
-        if (n != 0)
+        ConversationLine *cl = new ConversationLine(speaker_name_strref, line_strref);
+        ConversationRecord **first = arr->RawFirst();
+        int n;
+        ConversationRecord **p;
+        if (first == 0 || (n = static_cast<int>(arr->RawLast() - first)) == 0)
         {
-            unsigned int cl = reinterpret_cast<unsigned int>(new ConversationLine(speaker_name_strref, line_strref));
-            int first = arr[1];
-            line_strref = cl;
-            ConversationRecord **p;
-            if (first == 0 || (n = (arr[2] - first) >> 2) == 0)
-            {
-                p = &ECBase::ECDynArray<ConversationRecord *>::s_default;
-            }
-            else
-            {
-                unsigned int idx = 0;
-                if (!(idx < (unsigned int)n))
-                {
-                    _invalid_parameter_noinfo();
-                }
-                p = reinterpret_cast<ConversationRecord **>(arr[1]);
-            }
-            (*p)->attr.GetValueAddress()->push_back(*reinterpret_cast<ConversationLine **>(&line_strref));
+            p = &ECBase::ECDynArray<ConversationRecord *>::s_default;
         }
+        else
+        {
+            unsigned int idx = 0;
+            if (!(idx < static_cast<unsigned int>(n)))
+            {
+                _invalid_parameter_noinfo();
+            }
+            p = arr->RawFirst();
+        }
+        (*p)->attr.GetValueAddress()->push_back(cl);
     }
 }
 
@@ -1095,26 +1103,15 @@ void Journal::AddConversationLine(unsigned int speaker_name_strref, unsigned int
 void Journal::AddPlayerConversationLine(unsigned int line_strref)
 {
     ECBase::ECDynArray<ConversationRecord *> *arr = conversations.GetValueAddress();
-    int *raw = reinterpret_cast<int *>(arr);
-    if (raw[1] != 0)
+    if (arr->InlineSize() != 0)
     {
-        int n = (raw[2] - raw[1]) >> 2;
-        if (n != 0)
+        LocString local;
+        CCCreature *creature = g_clientExoApp->GetControlledCreature();
+        if (creature != 0)
         {
-            LocString local;
-            CCCreature *creature = g_clientExoApp->GetControlledCreature();
-            if (creature != 0)
-            {
-                unsigned char *src = reinterpret_cast<unsigned char *>(creature->nameAttribute.GetValueAddress());
-                local.resolved = src[0];
-                local.stringId = *reinterpret_cast<unsigned int *>(src + 4);
-                local.text.operator=(*reinterpret_cast<ECBase::ECString *>(src + 8));
-                local.tlkFlag = src[0x24];
-                local.hasText = src[0x25];
-                local.isLiteral = src[0x26];
-            }
-            AppendConversationLine(arr, new ConversationLine(line_strref));
+            local = *creature->nameAttribute.GetValueAddress();
         }
+        AppendConversationLine(arr, new ConversationLine(line_strref));
     }
 }
 
@@ -1356,8 +1353,8 @@ void Journal::BuildChanterBoard(int requestedBoardId)
             int value = descriptionId;
             if (value != 0)
             {
-                int *p = reinterpret_cast<int *>(chanterBoard.Get()->header.GetValueAddress());
-                p[1] = value;
+                LocString *p = chanterBoard.Get()->header.GetValueAddress();
+                p->stringId = value;
             }
             else
             {
@@ -1452,7 +1449,7 @@ void Journal::RegisterHandler_ClearChanterBoardMessage()
         }
         ClearChanterBoardMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &ClearChanterBoardMessage::s_classInfo, h);
+    AsRegistry(this)->Register(StaticClassInfo(), &ClearChanterBoardMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x006F4FB0
@@ -1604,19 +1601,15 @@ void Journal::SortCodexEntries()
     }
 }
 
-void __fastcall Vector_RemoveValue(std::vector<ECBase::ECString> *self, int, const ECBase::ECString *value);
-
 // FUNCTION: 0x006F58E0
 void Journal::RemovePlotDestination(ECBase::ECString *tag, ECBase::ECString *plotGuid)
 {
     MapFindResult<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > r =
-        reinterpret_cast<Journal *>(&plotDestinationMap)
-            ->MapTryFind<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> >(*tag);
+        AsDestinationMap(plotDestinationMap)->MapTryFind<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> >(*tag);
     if (r.found)
     {
         ECBase::ECDynArray<ECBase::ECString> *list = &r.it->second;
-        typedef void(__thiscall * RemoveValFn)(std::vector<ECBase::ECString> *, const ECBase::ECString *);
-        reinterpret_cast<RemoveValFn>(&Vector_RemoveValue)(list, plotGuid);
+        list->Vector_RemoveValue(*plotGuid);
         if (list->InlineSize() == 0)
         {
             plotDestinationMap.map.erase(r.it);
@@ -1651,7 +1644,7 @@ void Journal::RegisterHandler_SetActiveQuestMessage()
         }
         SetActiveQuestMessage::s_classInfo.parent = &Messages::GameMessage::s_classInfo;
     }
-    reinterpret_cast<MessageRegistry *>(this)->Register(StaticClassInfo(), &SetActiveQuestMessage::s_classInfo, h);
+    AsRegistry(this)->Register(StaticClassInfo(), &SetActiveQuestMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x006F5DA0
@@ -1688,15 +1681,15 @@ void Journal::CompletePlotGroup(const ECBase::ECString &groupName, bool postEven
 // FUNCTION: 0x006F6050
 void Journal::RegisterMessageHandlers()
 {
-    Journal *self = reinterpret_cast<Journal *>(MessageRegistry::Get());
+    Journal *self = AsJournalRegistry();
     self->RegisterHandler_SetActiveQuestMessage();
-    self = reinterpret_cast<Journal *>(MessageRegistry::Get());
+    self = AsJournalRegistry();
     self->RegisterHandler_AcceptChantersQuestMessage();
-    self = reinterpret_cast<Journal *>(MessageRegistry::Get());
+    self = AsJournalRegistry();
     self->RegisterHandler_ClearChanterBoardMessage();
-    self = reinterpret_cast<Journal *>(MessageRegistry::Get());
+    self = AsJournalRegistry();
     self->RegisterHandler_MarkCodexAsReadMessage();
-    self = reinterpret_cast<Journal *>(MessageRegistry::Get());
+    self = AsJournalRegistry();
     self->RegisterHandler_MarkAllCodexAsReadMessage();
 }
 
@@ -1713,7 +1706,7 @@ void Journal::AddPlotDestination(ECBase::ECString *tag, ECBase::ECString *plotGu
     if (tag->size() > 0)
     {
         MapFindResult<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> > found =
-            reinterpret_cast<Journal *>(&plotDestinationMap)
+            AsDestinationMap(plotDestinationMap)
                 ->MapTryFind<ECBase::ECString, ECBase::ECDynArray<ECBase::ECString> >(*tag);
         if (found.found)
         {

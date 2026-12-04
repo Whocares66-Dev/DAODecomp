@@ -1,12 +1,5 @@
 #include "ArrivalPoint.h"
 #include "CResRef.h"
-// Resource-reference helper called by the executable assignment operator.
-#pragma pack(push, 1)
-struct PS
-{
-    int a[17];
-};
-#pragma pack(pop)
 // FUNCTION: 0x005FE060
 ArrivalPoint::~ArrivalPoint()
 {
@@ -24,11 +17,7 @@ ArrivalPoint::ArrivalPoint()
 // FUNCTION: 0x006C52B0
 ArrivalPoint &ArrivalPoint::operator=(const ArrivalPoint &src)
 {
-    PS tmp;
-    typedef void (CResRef::*CopyLoweredOutFn)(CResRef *, const CResRef *);
-    const CopyLoweredOutFn copyLowered =
-        reinterpret_cast<CopyLoweredOutFn>(static_cast<CResRef (CResRef::*)(const CResRef &)>(&CResRef::CopyLowered));
-    (reinterpret_cast<CResRef *>(this)->*copyLowered)((CResRef *)((char *)&tmp + 7), (const CResRef *)&src);
+    reinterpret_cast<CResRef *>(&areaResRef)->CopyLowered(*(const CResRef *)&src.areaResRef);
     areaTag = src.areaTag;
     waypointTag = src.waypointTag;
     flags7C = src.flags7C;

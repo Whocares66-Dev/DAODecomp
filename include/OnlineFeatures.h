@@ -3,6 +3,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Fesl/ConnectionListener.h"
+#include "Fesl/AchievementDefinition.h"
 #include "Fesl/AchievementManagerListener.h"
 #include "FeslText.h"
 #include "SmartData/SmartObject.h"
@@ -43,18 +44,13 @@ struct OnlineRec84
 };
 
 // One entry in OnlineFeatures::definitions (0x44 bytes; 400 * 0x44 = 0x6A40).
-struct OnlineAchievementDefEntry
+struct OnlineAchievementDefEntry : public Fesl::AchievementDefinition
 {
-    unsigned char unk0;        // +0x00
-    unsigned char pad1[0x1F];  // +0x01
-    unsigned char unk20;       // +0x20
-    unsigned char pad21[0x1F]; // +0x21
-    int unk40;                 // +0x40
     OnlineAchievementDefEntry()
     {
-        unk0 = 0;
-        unk40 = -1;
-        unk20 = 0;
+        name[0] = 0;
+        id = -1;
+        description[0] = 0;
     }
 };
 
@@ -220,13 +216,13 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     void SyncAchievementsFromAwards();                                   // 0x0047E150
     void LogAwardList(void *awardList);                                  // 0x0047E960
     bool ForScript_IncrementAchievementCountByID(unsigned int index,
-                                                 int inc);  // 0x0047EB30
-    void LoadAchievementDefinitions(void *sink);            // 0x0047EC00
-    void *ImportLocalAchievementData(char *buf, int len);   // 0x0047EE30
-    void LoadProfileAddinList();                            // 0x0047F160
-    void LoadProfileOfferList();                            // 0x0047F3B0
-    void OnStatisticReceived(void *result, void *userData); // 0x0047FA60
-    void SendHardwareTelemetry();                           // 0x0047FF00
+                                                 int inc);       // 0x0047EB30
+    void LoadAchievementDefinitions(void *sink);                 // 0x0047EC00
+    unsigned int ImportLocalAchievementData(char *buf, int len); // 0x0047EE30
+    void LoadProfileAddinList();                                 // 0x0047F160
+    void LoadProfileOfferList();                                 // 0x0047F3B0
+    void OnStatisticReceived(void *result, void *userData);      // 0x0047FA60
+    void SendHardwareTelemetry();                                // 0x0047FF00
     unsigned char LoadProfile(Gff4::BlockRef *root, ECBase::ECString *name,
                               unsigned char useDefault); // 0x00480440
     bool ForScript_UpdateOnlineStatistic(ECBase::ECString name, int type, int flags, float value,
@@ -255,12 +251,12 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     void Login();                                          // 0x0048B940
     void Logout();                                         // 0x0048BB70
     bool CreateAccount(ECBase::ECString a, ECBase::ECString b, int day, char month, int year, ECBase::ECString c,
-                       ECBase::ECString d, bool flag1, int flag2); // 0x0048BD00
-    void LogoutByPlayer();                                         // 0x0048C590
-    void CancelLogin();                                            // 0x0048C9B0
-    static void RequestWalletBalance();                            // 0x004A9510
-    ECBase::ECString GetSku();                                     // 0x004B1C80
-    int QueueLockerUpload(LockerUploadRequest req);                // 0x004E2AC0
+                       ECBase::ECString d, bool flag1, int flag2);     // 0x0048BD00
+    void LogoutByPlayer();                                             // 0x0048C590
+    void CancelLogin();                                                // 0x0048C9B0
+    static void __fastcall RequestWalletBalance(ContentManager *self); // 0x004A9510
+    ECBase::ECString GetSku();                                         // 0x004B1C80
+    int QueueLockerUpload(LockerUploadRequest req);                    // 0x004E2AC0
 
     // Fields (all offsets proven by ctors/dtor/member_witness/subobject_witness)
     unsigned char subscribeToNewsletter; // +0x0060

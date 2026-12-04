@@ -3,6 +3,8 @@
 #include "Physics/IPhysicsController.h"
 #include <Multithreading/Mutex.h>
 class NxBoxController;
+class NxController;
+class NxVec3;
 
 namespace Physics
 {
@@ -18,8 +20,6 @@ class IPhysicsControllerBox : public IPhysicsController
 
 namespace Physics
 {
-class ShapeBase;
-class NxController;
 class PhysicsControllerBox : public Physics::IPhysicsControllerBox
 {
   public:
@@ -50,14 +50,14 @@ class PhysicsControllerBox : public Physics::IPhysicsControllerBox
     virtual void SetShapesGroup(int arg);             // new slot 22, matched, 0x00838650
     virtual void SetGroupsMask(unsigned int mask);    // new slot 23, matched, 0x00838120
     virtual ::NxBoxController *GetNxBoxController();  // slot 24, 0x007B51E0 (getter of +0x8)
-    virtual float *GetExtents(float *dst);            // new slot 25, matched, 0x00838500
+    virtual NxVec3 GetExtents();                      // new slot 25, matched, 0x00838500
     virtual bool SetExtents(float *extents);          // new slot 26, matched, 0x00838580
     PhysicsControllerBox(PhysicsScene *scene,
-                         NxController *controller); // 0x008381A0
-    PhysicsScene *scene;                            // +0x4
+                         ::NxController *controller); // 0x008381A0
+    PhysicsScene *scene;                              // +0x4
     union {
-        ShapeBase *shape;
-        NxController *controller;
+        ::NxBoxController *shape;
+        ::NxController *controller;
     }; // +0x8, the PhysX box controller
     bool collidingDown;  // +0xC
     bool collidingSides; // +0xD

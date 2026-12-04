@@ -3,10 +3,12 @@
 // sizeof 0xC (structs.csv / matched files), 0 virtual slots own, 0 overrides.
 #include <stddef.h>
 
+class CCObject;
+
 class AttackRecord
 {
   public:
-    static void *__stdcall GetTarget(void *record); // 0x006A0480
+    CCObject *GetTarget(void *record); // 0x006A0480
 
     int result;            // +0x0 structs.csv
     unsigned int targetId; // +0x4

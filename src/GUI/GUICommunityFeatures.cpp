@@ -134,7 +134,7 @@ class ScopedECString
   public:
     __forceinline ScopedECString(const wchar_t *text)
     {
-        reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(text);
+        ptr()->ECBase::ECString::ECString(text);
     }
     __forceinline ScopedECString(ECBase::ECString &source, unsigned int count)
     {
@@ -142,17 +142,27 @@ class ScopedECString
     }
     __forceinline ~ScopedECString()
     {
-        reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::~ECString();
+        ptr()->ECBase::ECString::~ECString();
     }
     __forceinline ECBase::ECString &get()
     {
-        return *reinterpret_cast<ECBase::ECString *>(storage);
+        return *ptr();
     }
     __forceinline ECBase::ECString *ptr()
     {
         return reinterpret_cast<ECBase::ECString *>(storage);
     }
 };
+
+static __forceinline MessageRegistry *AsRegistry(GUI::GUICommunityFeatures *self)
+{
+    return reinterpret_cast<MessageRegistry *>(self);
+}
+
+static __forceinline const bool &AsBoolRef(const unsigned char &flag)
+{
+    return reinterpret_cast<const bool &>(flag);
+}
 
 static __forceinline void ShowUploadPopup(unsigned int id)
 {
@@ -161,7 +171,7 @@ static __forceinline void ShowUploadPopup(unsigned int id)
     *(unsigned char *)&popup.showInputBox = 0;
     popup.locs28[0].SetStringId(0x4f76b);
     popup.slots[0].Assign(L"GUI.DialogBoxClosed");
-    GUI::DragonAgeGUISystem *sys = reinterpret_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    GUI::DragonAgeGUISystem *sys = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (sys)
     {
         sys->ShowPopup(&popup);
@@ -292,7 +302,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_DeleteSelectedScreenshotsMessage(
         popup.locs28[1].SetStringId(0x4f771);
         popup.slots[1].Assign(L"GUICommunityFeatures.GUICanDeleteSS 0");
     }
-    GUI::DragonAgeGUISystem *sys = reinterpret_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+    GUI::DragonAgeGUISystem *sys = static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
     if (sys != 0)
     {
         sys->ShowPopup(&popup);
@@ -312,8 +322,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_ClearAchievementStatusMessage(
         index = message.achievementIndex;
         if (index >= 0)
         {
-            ECBase::ECDynArray<unsigned int> *arr =
-                reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&achievementIds);
+            ECBase::ECDynArray<unsigned int> *arr = &achievementIds;
             if (index < static_cast<int>(arr->InlineSize()))
             {
                 EclipseGame::Get()->GetOnlineFeatures()->ClearAchievementStatus(
@@ -367,7 +376,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_ClearAchievementStatusMessage()
         ClearAchievementStatusMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ClearAchievementStatusMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &ClearAchievementStatusMessage::s_classInfo, h);
 }
 
 // From
@@ -391,7 +400,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_RetrieveScreenshotListMessage()
         RetrieveScreenshotListMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &RetrieveScreenshotListMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &RetrieveScreenshotListMessage::s_classInfo, h);
 }
 
 // From
@@ -415,8 +424,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_DeleteSelectedScreenshotsMessage
         DeleteSelectedScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &DeleteSelectedScreenshotsMessage::s_classInfo,
-                                                        h);
+    AsRegistry(this)->Register(&s_classInfo, &DeleteSelectedScreenshotsMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x00622A00_GUI_GUICommunityFeatures_GUIAchievementInfo_Init.cpp
@@ -443,10 +451,10 @@ void GUI::GUICommunityFeatures::GUIAchievementInfo::Init(OnlineFeatures::Achieve
     mF0.Set(a->str9C);
     m118.Set(a->strF0);
     m140.Set(a->strD4);
-    m168.Set(reinterpret_cast<const bool &>(a->isUnlocked));
-    m178.Set(reinterpret_cast<const bool &>(a->isOnline));
-    m188.Set(reinterpret_cast<const bool &>(a->isNew));
-    m198.Set(reinterpret_cast<const bool &>(a->isSecret));
+    m168.Set(AsBoolRef(a->isUnlocked));
+    m178.Set(AsBoolRef(a->isOnline));
+    m188.Set(AsBoolRef(a->isNew));
+    m198.Set(AsBoolRef(a->isSecret));
 }
 
 // From
@@ -514,7 +522,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_UnselectAllScreenshotsMessage(
 bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
     const ::UploadSelectedScreenshotsMessage &message)
 {
-    bool allowed = reinterpret_cast<const bool &>(EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn);
+    unsigned char allowed = EclipseGame::Get()->GetOnlineFeatures()->isLoggedIn;
     _ReadWriteBarrier();
     if (!allowed)
     {
@@ -524,7 +532,8 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
     else
     {
         LockerUploadRequest req;
-        std::vector<unsigned int> *v = reinterpret_cast<std::vector<unsigned int> *>(attr128.GetValueAddress());
+        ECBase::ECDynArray<GUIScreenshotInfo *> *v = attr128.GetValueAddress();
+        std::vector<unsigned int> *raw = reinterpret_cast<std::vector<unsigned int> *>(v);
         if (EclipseGame::Get())
         {
             LockerManager *lm = EclipseGame::Get()->GetOnlineFeatures()->lockerManager;
@@ -534,18 +543,17 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
                 {
                     int count = 0;
                     unsigned int i = 0;
-                    if (v->size() > 0)
+                    if (raw->size() > 0)
                     {
                         do
                         {
-                            GUIScreenshotInfo *info =
-                                (*reinterpret_cast<ECBase::ECDynArray<GUIScreenshotInfo *> *>(v))[i];
+                            GUIScreenshotInfo *info = (*v)[i];
                             if (info && info->attr1b8.Get() == true)
                             {
                                 count = count + 1;
                             }
                             i = i + 1;
-                        } while (i < v->size());
+                        } while (i < raw->size());
                     }
                     if (lm->lockerFileCount + count > lm->maxLockerFiles)
                     {
@@ -556,11 +564,11 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
             }
         }
         unsigned int j = 0;
-        if (v->size() > 0)
+        if (raw->size() > 0)
         {
             do
             {
-                GUIScreenshotInfo *info = (*reinterpret_cast<ECBase::ECDynArray<GUIScreenshotInfo *> *>(v))[j];
+                GUIScreenshotInfo *info = (*v)[j];
                 if (info && info->attr1b8.Get() == true)
                 {
                     req.fileName = *info->a58.GetValueAddress();
@@ -576,7 +584,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_UploadSelectedScreenshotsMessage(
                     }
                 }
                 j = j + 1;
-            } while (j < v->size());
+            } while (j < raw->size());
         }
         return true;
     }
@@ -660,7 +668,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_SelectScreenshotMessage()
         SelectScreenshotMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SelectScreenshotMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &SelectScreenshotMessage::s_classInfo, h);
 }
 
 // From
@@ -684,8 +692,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_UploadSelectedScreenshotsMessage
         UploadSelectedScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &UploadSelectedScreenshotsMessage::s_classInfo,
-                                                        h);
+    AsRegistry(this)->Register(&s_classInfo, &UploadSelectedScreenshotsMessage::s_classInfo, h);
 }
 
 // From
@@ -709,7 +716,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_UnselectAllScreenshotsMessage()
         UnselectAllScreenshotsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &UnselectAllScreenshotsMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &UnselectAllScreenshotsMessage::s_classInfo, h);
 }
 
 // From
@@ -733,7 +740,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_GUICanDeleteSSMessage()
         GUICanDeleteSSMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &GUICanDeleteSSMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &GUICanDeleteSSMessage::s_classInfo, h);
 }
 
 // From
@@ -827,7 +834,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_RetrieveAchievementInfoMessage()
         RetrieveAchievementInfoMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &RetrieveAchievementInfoMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &RetrieveAchievementInfoMessage::s_classInfo, h);
 }
 
 // From
@@ -851,7 +858,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_FilterScreenshotListMessage()
         FilterScreenshotListMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &FilterScreenshotListMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &FilterScreenshotListMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x00624E00_GUI_GUICommunityFeatures_GUICommunityFeatures.cpp
@@ -900,14 +907,15 @@ bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementListMessage(
     {
         EclipseGame *game = EclipseGame::Get();
         OnlineFeatures *online = game->GetOnlineFeatures();
+        ECBase::ECDynArray<unsigned int> *rawList = online->GetAchievementList();
         ECBase::ECDynArray<OnlineFeatures::Achievement *> *list =
-            reinterpret_cast<ECBase::ECDynArray<OnlineFeatures::Achievement *> *>(online->GetAchievementList());
+            reinterpret_cast<ECBase::ECDynArray<OnlineFeatures::Achievement *> *>(rawList);
         if (list != 0)
         {
             attr0f8.Set(0);
             achievementIds.Clear(false);
             unsigned int index = 0;
-            if (index < reinterpret_cast<std::vector<unsigned int> *>(list)->size())
+            if (index < rawList->size())
             {
                 do
                 {
@@ -928,7 +936,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_RetrieveAchievementListMessage(
                         }
                     }
                     index = index + 1;
-                } while (index < reinterpret_cast<std::vector<unsigned int> *>(list)->size());
+                } while (index < rawList->size());
             }
             return true;
         }
@@ -983,7 +991,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_RetrieveAchievementListMessage()
         RetrieveAchievementListMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &RetrieveAchievementListMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &RetrieveAchievementListMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x006257A0_GUI_GUICommunityFeatures_Clone.cpp
@@ -1322,7 +1330,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_ScreenshotInfoChangedMessage()
         ScreenshotInfoChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ScreenshotInfoChangedMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &ScreenshotInfoChangedMessage::s_classInfo, h);
 }
 
 // From
@@ -1346,7 +1354,7 @@ void GUI::GUICommunityFeatures::RegisterHandler_LoadScreenshotInfoMessage()
         LoadScreenshotInfoMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &LoadScreenshotInfoMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &LoadScreenshotInfoMessage::s_classInfo, h);
 }
 
 // From src/GUI/0x00627370_GUI_GUICommunityFeatures_Close.cpp

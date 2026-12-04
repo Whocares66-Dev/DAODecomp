@@ -15,9 +15,6 @@ template <class T> __forceinline void ECDynArrayResize(std::vector<T> &v, unsign
 }
 } // namespace ECBase
 
-// VC8 passes the result string in the first, hidden stack argument.
-typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString &);
-
 template void ECBase::ECDynArray<Gff4::StructReader>::Clear(bool);
 
 // From src/Resources/0x004EBB60_M2DA_ClearCounts.cpp
@@ -156,9 +153,8 @@ bool M2DA::GetStringByIndices(int rowIndex, int columnIndex, void *outWString)
     {
         if (columnIndex < rowReaders[rowIndex].GetTemplateView().GetFieldCount())
         {
-            *(ECBase::ECString *)outWString = ((*(Gff4::StructReader *)rowReaders.At(rowIndex)).*
-                                               reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(
-                columnIndex + 0x2715, ECBase::ECString());
+            *(ECBase::ECString *)outWString = (*(Gff4::StructReader *)rowReaders.At(rowIndex))
+                                                  .ReadWStringById(columnIndex + 0x2715, ECBase::ECString());
             return true;
         }
     }

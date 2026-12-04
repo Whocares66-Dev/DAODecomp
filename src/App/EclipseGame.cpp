@@ -212,8 +212,7 @@ void __cdecl SetTextureQuality(int level);
 
 static __forceinline bool GetGraphicsOption(SmartData::Attribute<bool> &option)
 {
-    unsigned char value = option.Get();
-    return reinterpret_cast<const bool &>(value);
+    return option.Get();
 }
 
 // FUNCTION: 0x00401BD0
@@ -597,10 +596,9 @@ bool EclipseGame::InitializeSound()
         if (SoundManager::Get()->Initialize(0, b, h))
         {
             SoundManager::Get()->SyncProjects();
-            unsigned int musicDisabled;
-            reinterpret_cast<unsigned char &>(musicDisabled) = g_ClientOptions->musicSystemDisabled.Get();
+            bool musicDisabled = g_ClientOptions->musicSystemDisabled.Get();
             SoundManager *sound = SoundManager::Get();
-            sound->music->Initialize(reinterpret_cast<const bool &>(musicDisabled));
+            sound->music->Initialize(musicDisabled);
             bool noAudio = !g_ClientOptions->debugOptions.disableSoundOcclusion.Get();
             SoundManager::Get()->occlusionEnabled = noAudio;
             g_ClientOptions->ApplyAudioOptions();
@@ -960,7 +958,7 @@ void EclipseGame::DestroyScene(Graphics::ISceneInstance *scene)
                 scenes.erase(&it);
                 if (bl)
                 {
-                    void **top = reinterpret_cast<ECStack<void *> &>(scenes).Top(&it);
+                    void **top = static_cast<ECStack<void *> &>(static_cast<ECBase::ECList<void *> &>(scenes)).Top(&it);
                     Graphics::ISceneInstance *v = *(Graphics::ISceneInstance *volatile *)top;
                     g_graphics->SetCurrentScene(v);
                 }
@@ -1070,14 +1068,13 @@ static __forceinline int ResetTimers(EclipseGame &game, double gameTime, double 
 EclipseGame::EclipseGame(Eclipse::PlatformWin32 *platform)
     : level(-1), str4(), str20(), scenes(0), vec54(true), unk70(0.0f), unk74(4.0f), unk78(1.0f), unk7C(1.0f),
       unk80(0.0f), unk84(0.0f), unk88(0.0f), unk8C(1.0f), mutex90(true, 0), unkB0(60.0f),
-      exitCodeField(ResetTimers(*this, s_infinity, s_infinity)),
-      platform(reinterpret_cast<Eclipse::IPlatform *>(platform)), exitRequested(0), applyGammaPending(1), strD4(),
-      strF0(), str10C(), startupScript(), str144(), str160(), str17C(), unk198(0), f199(0), pendingStartupAction(0),
-      str1A0(), restartRequested(0), str1C4(), autosavingForRestart(0), unk1E4(0), f1E8(1), unk1EC(0),
-      rendererReloadPending(0), consoleActive(0), isInitialized(0), unk1F1(0), singleCore(0), vec1F8(0), f208(0),
-      f20a(0), pausedForPendingChunks(0), unk20C(0), unk20E(0), unk20F(0), screenWidth(0), screenHeight(0),
-      voLanguage(L""), locale(L""), f250(0), f251(0), captureFrameRate(0.0f), f258(0), f259(0), unk25A(0),
-      shutdownStarted(0), frameCount(0), f270(0)
+      exitCodeField(ResetTimers(*this, s_infinity, s_infinity)), platform(platform), exitRequested(0),
+      applyGammaPending(1), strD4(), strF0(), str10C(), startupScript(), str144(), str160(), str17C(), unk198(0),
+      f199(0), pendingStartupAction(0), str1A0(), restartRequested(0), str1C4(), autosavingForRestart(0), unk1E4(0),
+      f1E8(1), unk1EC(0), rendererReloadPending(0), consoleActive(0), isInitialized(0), unk1F1(0), singleCore(0),
+      vec1F8(0), f208(0), f20a(0), pausedForPendingChunks(0), unk20C(0), unk20E(0), unk20F(0), screenWidth(0),
+      screenHeight(0), voLanguage(L""), locale(L""), f250(0), f251(0), captureFrameRate(0.0f), f258(0), f259(0),
+      unk25A(0), shutdownStarted(0), frameCount(0), f270(0)
 {
     reinterpret_cast<bool(__fastcall *)(EclipseGame *)>(
         static_cast<bool(__cdecl *)()>(&EngineServices::CreateServices))(this);
@@ -1585,7 +1582,7 @@ float EclipseGame::s_infinity = std::numeric_limits<float>::infinity();
 // FUNCTION: 0x0054F810
 bool EclipseGame::IsConsoleEnabled()
 {
-    return *reinterpret_cast<bool *>(&f270);
+    return f270;
 }
 
 // the exe folds this trivial body with Stub::ReturnTrue (0x004137C0)

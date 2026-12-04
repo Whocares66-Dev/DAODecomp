@@ -20,9 +20,9 @@ static void __cdecl GetGameStateValue_NoOp(GuiMovie *, const char *)
 void GuiCommands::DispatchFSCommand(void *id, char *name, int arg)
 {
     unsigned int key = Crc32((const unsigned char *)name, strlen(name));
-    void **slot = &fsCommands.FindValue(key);
+    FSCommandFn *slot = &fsCommands.FindValue(key);
     if (*slot != 0)
-        ((void (*)(void *, int))*slot)(id, arg);
+        (*slot)(id, arg);
 }
 
 // From src/GUI/0x0051F640_GuiCommands_DispatchExternalInterface.cpp
@@ -30,16 +30,16 @@ void GuiCommands::DispatchFSCommand(void *id, char *name, int arg)
 void GuiCommands::DispatchExternalInterface(int value, char *name, int a3, int a4)
 {
     unsigned int key = Crc32((const unsigned char *)name, strlen(name));
-    void **slot = &externalInterfaceCommands.FindValue(key);
+    ExternalInterfaceFn *slot = &externalInterfaceCommands.FindValue(key);
     if (*slot != 0)
     {
-        ((void(__cdecl *)(int, int, int)) * slot)(value, a3, a4);
+        (*slot)(value, a3, a4);
     }
 }
 
 // From src/GUI/0x005201C0_GuiCommands_RegisterFSCommand.cpp
 // FUNCTION: 0x005201C0
-void GuiCommands::RegisterFSCommand(const ECBase::ECString &name, void *handler)
+void GuiCommands::RegisterFSCommand(const ECBase::ECString &name, FSCommandFn handler)
 {
     unsigned int key = HashName(name.ToNarrow(), name);
     fsCommands.entries[key] = handler;
@@ -47,10 +47,10 @@ void GuiCommands::RegisterFSCommand(const ECBase::ECString &name, void *handler)
 
 // From src/GUI/0x00520280_GuiCommands_RegisterExternalInterface.cpp
 // FUNCTION: 0x00520280
-void GuiCommands::RegisterExternalInterface(const ECBase::ECString &name, FSCommandFn handler)
+void GuiCommands::RegisterExternalInterface(const ECBase::ECString &name, ExternalInterfaceFn handler)
 {
     unsigned int key = HashName(name.ToNarrow(), name);
-    externalInterfaceCommands.entries[key] = (void *)handler;
+    externalInterfaceCommands.entries[key] = handler;
 }
 
 // From src/GUI/0x00520700_GuiCommands_GuiCommands.cpp
@@ -63,96 +63,97 @@ GuiCommands::~GuiCommands()
 // FUNCTION: 0x00521AF0
 GuiCommands::GuiCommands()
 {
-    RegisterFSCommand(L"Warning", (void *)GuiFSCommand::Warning);
-    RegisterFSCommand(L"AddTokenObserver", (void *)GuiFSCommand::AddTokenObserver);
-    RegisterFSCommand(L"RemoveTokenObserver", (void *)GuiFSCommand::RemoveTokenObserver);
-    RegisterFSCommand(L"RemoveTokenObserverByID", (void *)GuiFSCommand::RemoveTokenObserverByID);
-    RegisterFSCommand(L"SendMessage", (void *)GuiFSCommand::SendMessage);
-    RegisterFSCommand(L"PostMessage", (void *)GuiFSCommand::PostMessage);
-    RegisterFSCommand(L"LoadMovie", (void *)GuiFSCommand::LoadMovie);
-    RegisterFSCommand(L"PlayMovie", (void *)GuiFSCommand::PlayMovie);
-    RegisterFSCommand(L"StopMovie", (void *)GuiFSCommand::StopMovie);
-    RegisterFSCommand(L"HideGuiScene", (void *)GuiFSCommand::HideGuiScene);
-    RegisterFSCommand(L"LoadModule", (void *)GuiFSCommand::LoadModule);
-    RegisterFSCommand(L"QuitGame", (void *)GuiFSCommand::QuitGame);
-    RegisterFSCommand(L"PlaySound", (void *)GuiFSCommand::PlaySound);
-    RegisterFSCommand(L"GetValue", (void *)GuiFSCommand::GetValue);
-    RegisterFSCommand(L"SetValue", (void *)GuiFSCommand::SetValue);
-    RegisterFSCommand(L"SetValueUnicode", (void *)GuiFSCommand::SetValueUnicode);
-    RegisterFSCommand(L"GetNumMembers", (void *)GuiFSCommand::GetNumMembers);
-    RegisterFSCommand(L"ListMemberNames", (void *)GuiFSCommand::ListMemberNames);
-    RegisterFSCommand(L"SetTimeScale", (void *)GuiFSCommand::SetTimeScale);
-    RegisterFSCommand(L"ReplaceDesignerTags", (void *)GuiFSCommand::ReplaceDesignerTags);
-    RegisterFSCommand(L"Get2DAHash", (void *)GuiFSCommand::Get2DAHash);
-    RegisterFSCommand(L"GetNum2DARows", (void *)GuiFSCommand::GetNum2DARows);
-    RegisterFSCommand(L"Get2DAValue", (void *)GuiFSCommand::Get2DAValue);
-    RegisterFSCommand(L"Get2DAValueByColumnName", (void *)GuiFSCommand::Get2DAValueByColumnName);
-    RegisterFSCommand(L"Get2DAValueByIndex", (void *)GuiFSCommand::Get2DAValueByIndex);
-    RegisterFSCommand(L"Get2DAValueByRowIndexColumnHash", (void *)GuiFSCommand::Get2DAValueByRowIndexColumnHash);
-    RegisterFSCommand(L"Get2DAValueByRowIndexColumnName", (void *)GuiFSCommand::Get2DAValueByRowIndexColumnName);
-    RegisterFSCommand(L"GetNumM2DARows", (void *)GuiFSCommand::GetNum2DARows);
-    RegisterFSCommand(L"GetM2DAValue", (void *)GuiFSCommand::GetM2DAValue);
-    RegisterFSCommand(L"GetM2DAValueByIndex", (void *)GuiFSCommand::GetM2DAValueByIndex);
-    RegisterFSCommand(L"GetTlkString", (void *)GuiFSCommand::GetTlkString);
-    RegisterFSCommand(L"PlayGUISound", (void *)GuiFSCommand::PlayGUISound);
-    RegisterFSCommand(L"StopGUISound", (void *)GuiFSCommand::StopGUISound);
-    RegisterFSCommand(L"AdvanceFrame", (void *)GuiFSCommand::AdvanceFrame);
-    RegisterFSCommand(L"CreateContext", (void *)GuiFSCommand::CreateContext);
-    RegisterFSCommand(L"PushContext", (void *)GuiFSCommand::PushContext);
-    RegisterFSCommand(L"PopContext", (void *)GuiFSCommand::PopContext);
-    RegisterFSCommand(L"ActivateContext", (void *)GuiFSCommand::ActivateContext);
-    RegisterFSCommand(L"DeactivateContext", (void *)GuiFSCommand::DeactivateContext);
-    RegisterFSCommand(L"EnableGameState", (void *)GuiFSCommand::EnableGameState);
-    RegisterFSCommand(L"BlockGameState", (void *)GuiFSCommand::BlockGameState);
-    RegisterFSCommand(L"BlockGameStatesByDefault", (void *)GuiFSCommand::BlockGameStatesByDefault);
-    RegisterFSCommand(L"EnableGameMessage", (void *)GuiFSCommand::EnableGameMessage);
-    RegisterFSCommand(L"BlockGameMessage", (void *)GuiFSCommand::BlockGameMessage);
-    RegisterFSCommand(L"BlockGameMessagesByDefault", (void *)GuiFSCommand::BlockGameMessagesByDefault);
-    RegisterFSCommand(L"GetGameStateValue_Bool", (void *)GetGameStateValue_NoOp);
-    RegisterFSCommand(L"GetGameStateValue_Int", (void *)GetGameStateValue_NoOp);
-    RegisterFSCommand(L"GetGameStateValue_Float", (void *)GuiFSCommand::GetGameStateValue_Float);
-    RegisterFSCommand(L"GetGameStateValue_Point", (void *)GetGameStateValue_NoOp);
-    RegisterFSCommand(L"FormatFloat", (void *)GuiFSCommand::FormatFloat);
-    RegisterFSCommand(L"SetCursor", (void *)GuiFSCommand::SetCursor);
-    RegisterExternalInterface(L"AddTokenObserver", (FSCommandFn)GuiExternal::AddTokenObserver);
-    RegisterExternalInterface(L"AddTokenObserverWithID", (FSCommandFn)GuiExternal::AddTokenObserverWithID);
-    RegisterExternalInterface(L"GetValue", (FSCommandFn)GuiExternal::GetValue);
-    RegisterExternalInterface(L"GetNumber", (FSCommandFn)GuiExternal::GetNumber);
-    RegisterExternalInterface(L"GetString", (FSCommandFn)GuiExternal::GetString);
-    RegisterExternalInterface(L"ReplaceDesignerTags", (FSCommandFn)GuiExternal::ReplaceDesignerTags);
-    RegisterExternalInterface(L"SendTelemetryInfo", (FSCommandFn)GuiExternal::SendTelemetryInfo);
-    RegisterExternalInterface(L"SendMessage", (FSCommandFn)GuiExternal::SendMessage);
-    RegisterExternalInterface(L"FilterKeyboardInput", (FSCommandFn)GuiExternal::FilterKeyboardInput);
-    RegisterExternalInterface(L"GetCurrentModuleName", (FSCommandFn)GuiExternal::GetCurrentModuleName);
-    RegisterExternalInterface(L"GetMainModuleName", (FSCommandFn)GuiExternal::GetMainModuleName);
-    RegisterExternalInterface(L"AbilityExists", (FSCommandFn)GuiExternal::AbilityExists);
+    RegisterFSCommand(L"Warning", (FSCommandFn)GuiFSCommand::Warning);
+    RegisterFSCommand(L"AddTokenObserver", (FSCommandFn)GuiFSCommand::AddTokenObserver);
+    RegisterFSCommand(L"RemoveTokenObserver", (FSCommandFn)GuiFSCommand::RemoveTokenObserver);
+    RegisterFSCommand(L"RemoveTokenObserverByID", (FSCommandFn)GuiFSCommand::RemoveTokenObserverByID);
+    RegisterFSCommand(L"SendMessage", (FSCommandFn)GuiFSCommand::SendMessage);
+    RegisterFSCommand(L"PostMessage", (FSCommandFn)GuiFSCommand::PostMessage);
+    RegisterFSCommand(L"LoadMovie", (FSCommandFn)GuiFSCommand::LoadMovie);
+    RegisterFSCommand(L"PlayMovie", (FSCommandFn)GuiFSCommand::PlayMovie);
+    RegisterFSCommand(L"StopMovie", (FSCommandFn)GuiFSCommand::StopMovie);
+    RegisterFSCommand(L"HideGuiScene", (FSCommandFn)GuiFSCommand::HideGuiScene);
+    RegisterFSCommand(L"LoadModule", (FSCommandFn)GuiFSCommand::LoadModule);
+    RegisterFSCommand(L"QuitGame", (FSCommandFn)GuiFSCommand::QuitGame);
+    RegisterFSCommand(L"PlaySound", (FSCommandFn)GuiFSCommand::PlaySound);
+    RegisterFSCommand(L"GetValue", (FSCommandFn)GuiFSCommand::GetValue);
+    RegisterFSCommand(L"SetValue", (FSCommandFn)GuiFSCommand::SetValue);
+    RegisterFSCommand(L"SetValueUnicode", (FSCommandFn)GuiFSCommand::SetValueUnicode);
+    RegisterFSCommand(L"GetNumMembers", (FSCommandFn)GuiFSCommand::GetNumMembers);
+    RegisterFSCommand(L"ListMemberNames", (FSCommandFn)GuiFSCommand::ListMemberNames);
+    RegisterFSCommand(L"SetTimeScale", (FSCommandFn)GuiFSCommand::SetTimeScale);
+    RegisterFSCommand(L"ReplaceDesignerTags", (FSCommandFn)GuiFSCommand::ReplaceDesignerTags);
+    RegisterFSCommand(L"Get2DAHash", (FSCommandFn)GuiFSCommand::Get2DAHash);
+    RegisterFSCommand(L"GetNum2DARows", (FSCommandFn)GuiFSCommand::GetNum2DARows);
+    RegisterFSCommand(L"Get2DAValue", (FSCommandFn)GuiFSCommand::Get2DAValue);
+    RegisterFSCommand(L"Get2DAValueByColumnName", (FSCommandFn)GuiFSCommand::Get2DAValueByColumnName);
+    RegisterFSCommand(L"Get2DAValueByIndex", (FSCommandFn)GuiFSCommand::Get2DAValueByIndex);
+    RegisterFSCommand(L"Get2DAValueByRowIndexColumnHash", (FSCommandFn)GuiFSCommand::Get2DAValueByRowIndexColumnHash);
+    RegisterFSCommand(L"Get2DAValueByRowIndexColumnName", (FSCommandFn)GuiFSCommand::Get2DAValueByRowIndexColumnName);
+    RegisterFSCommand(L"GetNumM2DARows", (FSCommandFn)GuiFSCommand::GetNum2DARows);
+    RegisterFSCommand(L"GetM2DAValue", (FSCommandFn)GuiFSCommand::GetM2DAValue);
+    RegisterFSCommand(L"GetM2DAValueByIndex", (FSCommandFn)GuiFSCommand::GetM2DAValueByIndex);
+    RegisterFSCommand(L"GetTlkString", (FSCommandFn)GuiFSCommand::GetTlkString);
+    RegisterFSCommand(L"PlayGUISound", (FSCommandFn)GuiFSCommand::PlayGUISound);
+    RegisterFSCommand(L"StopGUISound", (FSCommandFn)GuiFSCommand::StopGUISound);
+    RegisterFSCommand(L"AdvanceFrame", (FSCommandFn)GuiFSCommand::AdvanceFrame);
+    RegisterFSCommand(L"CreateContext", (FSCommandFn)GuiFSCommand::CreateContext);
+    RegisterFSCommand(L"PushContext", (FSCommandFn)GuiFSCommand::PushContext);
+    RegisterFSCommand(L"PopContext", (FSCommandFn)GuiFSCommand::PopContext);
+    RegisterFSCommand(L"ActivateContext", (FSCommandFn)GuiFSCommand::ActivateContext);
+    RegisterFSCommand(L"DeactivateContext", (FSCommandFn)GuiFSCommand::DeactivateContext);
+    RegisterFSCommand(L"EnableGameState", (FSCommandFn)GuiFSCommand::EnableGameState);
+    RegisterFSCommand(L"BlockGameState", (FSCommandFn)GuiFSCommand::BlockGameState);
+    RegisterFSCommand(L"BlockGameStatesByDefault", (FSCommandFn)GuiFSCommand::BlockGameStatesByDefault);
+    RegisterFSCommand(L"EnableGameMessage", (FSCommandFn)GuiFSCommand::EnableGameMessage);
+    RegisterFSCommand(L"BlockGameMessage", (FSCommandFn)GuiFSCommand::BlockGameMessage);
+    RegisterFSCommand(L"BlockGameMessagesByDefault", (FSCommandFn)GuiFSCommand::BlockGameMessagesByDefault);
+    RegisterFSCommand(L"GetGameStateValue_Bool", (FSCommandFn)GetGameStateValue_NoOp);
+    RegisterFSCommand(L"GetGameStateValue_Int", (FSCommandFn)GetGameStateValue_NoOp);
+    RegisterFSCommand(L"GetGameStateValue_Float", (FSCommandFn)GuiFSCommand::GetGameStateValue_Float);
+    RegisterFSCommand(L"GetGameStateValue_Point", (FSCommandFn)GetGameStateValue_NoOp);
+    RegisterFSCommand(L"FormatFloat", (FSCommandFn)GuiFSCommand::FormatFloat);
+    RegisterFSCommand(L"SetCursor", (FSCommandFn)GuiFSCommand::SetCursor);
+    RegisterExternalInterface(L"AddTokenObserver", (ExternalInterfaceFn)GuiExternal::AddTokenObserver);
+    RegisterExternalInterface(L"AddTokenObserverWithID", (ExternalInterfaceFn)GuiExternal::AddTokenObserverWithID);
+    RegisterExternalInterface(L"GetValue", (ExternalInterfaceFn)GuiExternal::GetValue);
+    RegisterExternalInterface(L"GetNumber", (ExternalInterfaceFn)GuiExternal::GetNumber);
+    RegisterExternalInterface(L"GetString", (ExternalInterfaceFn)GuiExternal::GetString);
+    RegisterExternalInterface(L"ReplaceDesignerTags", (ExternalInterfaceFn)GuiExternal::ReplaceDesignerTags);
+    RegisterExternalInterface(L"SendTelemetryInfo", (ExternalInterfaceFn)GuiExternal::SendTelemetryInfo);
+    RegisterExternalInterface(L"SendMessage", (ExternalInterfaceFn)GuiExternal::SendMessage);
+    RegisterExternalInterface(L"FilterKeyboardInput", (ExternalInterfaceFn)GuiExternal::FilterKeyboardInput);
+    RegisterExternalInterface(L"GetCurrentModuleName", (ExternalInterfaceFn)GuiExternal::GetCurrentModuleName);
+    RegisterExternalInterface(L"GetMainModuleName", (ExternalInterfaceFn)GuiExternal::GetMainModuleName);
+    RegisterExternalInterface(L"AbilityExists", (ExternalInterfaceFn)GuiExternal::AbilityExists);
 }
 
 // From src/GUI/0x00716540_GuiCommands_RegisterDragonAgeCommands.cpp
 // FUNCTION: 0x00716540
 void GuiCommands::RegisterDragonAgeCommands(GuiCommands *commandTable)
 {
-    commandTable->RegisterFSCommand(L"ListTacticTargets", (void *)GuiFSCommand::ListTacticTargets);
-    commandTable->RegisterFSCommand(L"ListTacticBaseConditions", (void *)GuiFSCommand::ListTacticBaseConditions);
-    commandTable->RegisterFSCommand(L"ListTacticConditions", (void *)GuiFSCommand::ListTacticConditions);
-    commandTable->RegisterFSCommand(L"ListTacticActions", (void *)GuiFSCommand::ListTacticActions);
-    commandTable->RegisterFSCommand(L"ListTacticAbilities", (void *)GuiFSCommand::ListTacticAbilities);
-    commandTable->RegisterFSCommand(L"ListTacticModalAbilities", (void *)GuiFSCommand::ListTacticModalAbilities);
-    commandTable->RegisterFSCommand(L"ListTacticItems", (void *)GuiFSCommand::ListTacticItems);
-    commandTable->RegisterFSCommand(L"CreatureCanUseItem", (void *)GuiFSCommand::CreatureCanUseItem);
-    commandTable->RegisterFSCommand(L"GetItemStat", (void *)GuiFSCommand::GetItemStat);
-    commandTable->RegisterFSCommand(L"GetItemRequirements", (void *)GuiFSCommand::GetItemRequirements);
-    commandTable->RegisterFSCommand(L"HasAbility", (void *)GuiFSCommand::HasAbility);
-    commandTable->RegisterFSCommand(L"FirstPrereqOf", (void *)GuiFSCommand::FirstPrereqOf);
-    commandTable->RegisterFSCommand(L"GetObjectNameByID", (void *)GuiFSCommand::GetObjectNameByID);
-    commandTable->RegisterFSCommand(L"IsModalAbilityActive", (void *)GuiFSCommand::IsModalAbilityActive);
-    commandTable->RegisterFSCommand(L"HasAchievement", (void *)GuiFSCommand::HasAchievement);
-    commandTable->RegisterFSCommand(L"HasAbilityPreRequisites", (void *)GuiFSCommand::HasAbilityPreRequisites);
+    commandTable->RegisterFSCommand(L"ListTacticTargets", (FSCommandFn)GuiFSCommand::ListTacticTargets);
+    commandTable->RegisterFSCommand(L"ListTacticBaseConditions", (FSCommandFn)GuiFSCommand::ListTacticBaseConditions);
+    commandTable->RegisterFSCommand(L"ListTacticConditions", (FSCommandFn)GuiFSCommand::ListTacticConditions);
+    commandTable->RegisterFSCommand(L"ListTacticActions", (FSCommandFn)GuiFSCommand::ListTacticActions);
+    commandTable->RegisterFSCommand(L"ListTacticAbilities", (FSCommandFn)GuiFSCommand::ListTacticAbilities);
+    commandTable->RegisterFSCommand(L"ListTacticModalAbilities", (FSCommandFn)GuiFSCommand::ListTacticModalAbilities);
+    commandTable->RegisterFSCommand(L"ListTacticItems", (FSCommandFn)GuiFSCommand::ListTacticItems);
+    commandTable->RegisterFSCommand(L"CreatureCanUseItem", (FSCommandFn)GuiFSCommand::CreatureCanUseItem);
+    commandTable->RegisterFSCommand(L"GetItemStat", (FSCommandFn)GuiFSCommand::GetItemStat);
+    commandTable->RegisterFSCommand(L"GetItemRequirements", (FSCommandFn)GuiFSCommand::GetItemRequirements);
+    commandTable->RegisterFSCommand(L"HasAbility", (FSCommandFn)GuiFSCommand::HasAbility);
+    commandTable->RegisterFSCommand(L"FirstPrereqOf", (FSCommandFn)GuiFSCommand::FirstPrereqOf);
+    commandTable->RegisterFSCommand(L"GetObjectNameByID", (FSCommandFn)GuiFSCommand::GetObjectNameByID);
+    commandTable->RegisterFSCommand(L"IsModalAbilityActive", (FSCommandFn)GuiFSCommand::IsModalAbilityActive);
+    commandTable->RegisterFSCommand(L"HasAchievement", (FSCommandFn)GuiFSCommand::HasAchievement);
+    commandTable->RegisterFSCommand(L"HasAbilityPreRequisites", (FSCommandFn)GuiFSCommand::HasAbilityPreRequisites);
     commandTable->RegisterExternalInterface(L"IgnoreItemRequirements",
-                                            (FSCommandFn)GuiExternal::IgnoreItemRequirements);
+                                            (ExternalInterfaceFn)GuiExternal::IgnoreItemRequirements);
     commandTable->RegisterExternalInterface(L"CanLevelUpFromCharacterSheet",
-                                            (FSCommandFn)GuiExternal::CanLevelUpFromCharacterSheet);
-    commandTable->RegisterExternalInterface(L"GetItemAttributes", (FSCommandFn)GuiExternal::GetItemAttributes);
-    commandTable->RegisterExternalInterface(L"GetAbilityAttributes", (FSCommandFn)GuiExternal::GetAbilityAttributes);
-    commandTable->RegisterExternalInterface(L"GetGender", (FSCommandFn)GuiExternal::GetGender);
+                                            (ExternalInterfaceFn)GuiExternal::CanLevelUpFromCharacterSheet);
+    commandTable->RegisterExternalInterface(L"GetItemAttributes", (ExternalInterfaceFn)GuiExternal::GetItemAttributes);
+    commandTable->RegisterExternalInterface(L"GetAbilityAttributes",
+                                            (ExternalInterfaceFn)GuiExternal::GetAbilityAttributes);
+    commandTable->RegisterExternalInterface(L"GetGender", (ExternalInterfaceFn)GuiExternal::GetGender);
 }

@@ -93,6 +93,22 @@ static __forceinline GraphicsStructures::Object *&RoomObjectAt(
     return ECBase::ECDynArray<GraphicsStructures::Object *>::s_default;
 }
 
+static __forceinline Graphics::IBaseObject *RoomBaseObjectAt(ECBase::ECDynArray<GraphicsStructures::Object *> &objects,
+                                                             unsigned int index)
+{
+    return reinterpret_cast<Graphics::IBaseObject *>(RoomObjectAt(objects, index));
+}
+
+static __forceinline EC::ModelPlacementArray *ModelPlacementsOf(CRoom *room)
+{
+    return reinterpret_cast<EC::ModelPlacementArray *>(room->GetModelPlacements());
+}
+
+static __forceinline unsigned int ListPointerCount(const Gff4::StructReader::ListPointer &list)
+{
+    return list.data && list.offset != ~0u ? *reinterpret_cast<const unsigned int *>(list.data + list.offset) : 0;
+}
+
 static __forceinline void ResetDarkness(Math::SineFade &fade)
 {
     fade.from = 1.0f;
@@ -216,11 +232,11 @@ void CRoom::Show(bool shown)
     {
         if (RoomObjectAt(objects, i) != 0)
         {
-            reinterpret_cast<Graphics::IBaseObject *>(RoomObjectAt(objects, i))->SetTintAlpha(&darknessLevel);
+            RoomBaseObjectAt(objects, i)->SetTintAlpha(&darknessLevel);
             if (shown)
-                reinterpret_cast<Graphics::IBaseObject *>(RoomObjectAt(objects, i))->SetFlagBits(1);
+                RoomBaseObjectAt(objects, i)->SetFlagBits(1);
             else
-                reinterpret_cast<Graphics::IBaseObject *>(RoomObjectAt(objects, i))->ClearFlagBits(1);
+                RoomBaseObjectAt(objects, i)->ClearFlagBits(1);
         }
     }
     NoOp();
@@ -239,7 +255,7 @@ void CRoom::ApplyDarknessLevel(float level)
 // FUNCTION: 0x005D2880
 unsigned int CRoom::ResetPendingObjects()
 {
-    EC::ModelPlacementArray *mpa = reinterpret_cast<EC::ModelPlacementArray *>(GetModelPlacements());
+    EC::ModelPlacementArray *mpa = ModelPlacementsOf(this);
     unsigned int n = mpa->count;
     pendingObjects.Clear(false);
     pendingObjects.ReserveIfAboveSize(n);
@@ -254,7 +270,7 @@ unsigned int CRoom::ResetPendingObjects()
 // FUNCTION: 0x005D2970
 void CRoom::TakeInObjects(EC::ChunkManager *layout)
 {
-    EC::ModelPlacementArray *mpa = reinterpret_cast<EC::ModelPlacementArray *>(GetModelPlacements());
+    EC::ModelPlacementArray *mpa = ModelPlacementsOf(this);
     unsigned int count = mpa->count;
     char *placement = static_cast<char *>(mpa->Data());
     Graphics::IBaseObject **scene = static_cast<Graphics::IBaseObject **>(GetSceneObjectsBegin());
@@ -318,7 +334,7 @@ void CRoom::QueueObjectTasks()
 {
     loadState = 0;
     ResetPendingObjects();
-    EC::ModelPlacementArray *placements = reinterpret_cast<EC::ModelPlacementArray *>(GetModelPlacements());
+    EC::ModelPlacementArray *placements = ModelPlacementsOf(this);
     EC::ModelPlacement *data = static_cast<EC::ModelPlacement *>(placements->Data());
     unsigned int n = placements->count;
     ECBase::ECDynArray<GraphicsStructures::ConstructObjectTask *> *vec = &objectTasks;
@@ -596,15 +612,15 @@ int CRoom::GetModelPlacementCount()
 // FUNCTION: 0x005D3430
 void CRoom::CountModelUses(void *counts)
 {
-    EC::ModelPlacementArray *placements = reinterpret_cast<EC::ModelPlacementArray *>(GetModelPlacements());
-    char *data = static_cast<char *>(placements->Data());
+    EC::ModelPlacementArray *placements = ModelPlacementsOf(this);
+    EC::ModelPlacement *data = static_cast<EC::ModelPlacement *>(placements->Data());
     if (placements->count > 0)
     {
-        char *placement = data + offsetof(EC::ModelPlacement, objectParams);
+        EC::ModelPlacement *placement = data;
+        GraphicsStructures::ObjectParams *params = &placement->objectParams;
         unsigned int remaining = placements->count;
         do
         {
-            GraphicsStructures::ObjectParams *params = reinterpret_cast<GraphicsStructures::ObjectParams *>(placement);
             ECBase::ECString &name = params->name;
             if (!name.empty())
             {
@@ -625,7 +641,8 @@ void CRoom::CountModelUses(void *counts)
                     delete object;
                 }
             }
-            placement += sizeof(EC::ModelPlacement);
+            ++placement;
+            params = &placement->objectParams;
             --remaining;
         } while (remaining != 0);
     }
@@ -670,10 +687,10 @@ namespace Gff4
 {
 inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
 {
-    const char *b = static_cast<const char *>(base);
-    dst[0] = *reinterpret_cast<const float *>(b + offset);
-    dst[1] = *reinterpret_cast<const float *>(b + offset + 4);
-    dst[2] = *reinterpret_cast<const float *>(b + offset + 8);
+    const float *src = reinterpret_cast<const float *>(static_cast<const char *>(base) + offset);
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
     return dst;
 }
 } // namespace Gff4
@@ -759,11 +776,9 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
     {
         const Math::Vector4f *unit = Math::Vector4f::UnitZW();
         Math::Vector4f fallback(-unit->x, -unit->y, -unit->z, unit->w);
-        typedef Math::Vector4f (Gff4::StructReader::*ReadVec4ValFn)(unsigned int, float *);
-        dynShadowDirection =
-            (root.*
-             reinterpret_cast<ReadVec4ValFn>(static_cast<void *(Gff4::StructReader::*)(void *, unsigned int, float *)>(
-                 &Gff4::StructReader::ReadFloatVector4ById)))(Gff4::FieldId::DynamicShadowVectorGame, &fallback.x);
+        Math::Vector4f dir;
+        dynShadowDirection = *static_cast<Math::Vector4f *>(
+            root.ReadFloatVector4ById(&dir, Gff4::FieldId::DynamicShadowVectorGame, &fallback.x));
     }
     else
     {
@@ -795,8 +810,7 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
             root.MakeListReader(&tmp, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomVisibilityList));
             list = tmp;
         }
-        unsigned int count =
-            list.data && list.offset != ~0u ? *reinterpret_cast<const unsigned int *>(list.data + list.offset) : 0;
+        unsigned int count = ListPointerCount(list);
         visibilityList.resize(count);
         if (count > 0)
         {
@@ -811,8 +825,7 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
             root.MakeListReader(&tmp, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomConnectivityList));
             list = tmp;
         }
-        unsigned int count =
-            list.data && list.offset != ~0u ? *reinterpret_cast<const unsigned int *>(list.data + list.offset) : 0;
+        unsigned int count = ListPointerCount(list);
         connectivityList.resize(count);
         if (count > 0)
         {
@@ -827,8 +840,7 @@ bool CRoom::LoadRml(const CResRef &filename, void *owner)
             root.MakeListReader(&tmp, root.GetTemplateView().FindFieldById(Gff4::FieldId::EnvRoomLightVisList));
             list = tmp;
         }
-        unsigned int count =
-            list.data && list.offset != ~0u ? *reinterpret_cast<const unsigned int *>(list.data + list.offset) : 0;
+        unsigned int count = ListPointerCount(list);
         lightVisList.resize(count);
         if (count > 0)
         {

@@ -293,9 +293,6 @@ template <class T> static __forceinline T *InlineGetOrDefault(ECBase::ECDynArray
     return &ECBase::ECDynArray<T>::s_default;
 }
 
-// Slot 1 returns the node kind in the binary; the headers still declare void.
-typedef int(__thiscall *NodeKindQuery)(void *);
-
 #pragma pack(push, 1)
 
 struct LocalRes
@@ -376,15 +373,18 @@ static __forceinline PooledVfx *PooledVfxAt(ECBase::ECDynArray<PooledVfx> &vfx, 
     return &CCArea::s_emptyPooledVfx;
 }
 
-class __declspec(align(16)) SegPoint
+class __declspec(align(16)) SegPoint : public Vector3
 {
   public:
-    float x, y, z, w;
+    float w;
     __forceinline SegPoint()
     {
     }
-    __forceinline SegPoint(float a, float b, float c) : x(a), y(b), z(c)
+    __forceinline SegPoint(float a, float b, float c)
     {
+        x = a;
+        y = b;
+        z = c;
     }
 };
 
@@ -510,11 +510,8 @@ __declspec(align(16)) struct LosVec4
     }
 };
 
-class EventListenerEntry
+class EventListenerEntry : public EventListener
 {
-  public:
-    unsigned int eventId;
-    std::vector<int> objects;
 };
 
 static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *world, Gff4::StructReader &reader,
@@ -523,12 +520,8 @@ static __forceinline bool LoadPathfindGrid(CCArea *self, Pathfinding::World *wor
     unsigned int nameId = (unsigned int)name.c_str();
     unsigned int a = self->CGameObject_data.Get();
     unsigned int b = self->CGameObject_data.Get();
-    int sBuf[4];
-    typedef unsigned int *(__thiscall Gff4::StructReader::*ReadStruct)(int *, Gff4::Field *);
-    unsigned int *s =
-        (reader.*reinterpret_cast<ReadStruct>(static_cast<Gff4::StructReader (Gff4::StructReader::*)(Gff4::Field *)>(
-                     &Gff4::StructReader::GetStructField)))(sBuf, (Gff4::Field *)field);
-    return world->AddAreaGrid(b, a, *(Pathfinding::AreaGridBounds *)s, nameId);
+    const Gff4::StructReader *s = &reader.GetStructField(static_cast<Gff4::Field *>(field));
+    return world->AddAreaGrid(b, a, *reinterpret_cast<const Pathfinding::AreaGridBounds *>(s), nameId);
 }
 
 template <class T> static __forceinline T *InlineData(ECBase::ECDynArray<T> &arr)
@@ -552,9 +545,7 @@ static __forceinline void PushBackInline(std::vector<unsigned int> *vec, unsigne
 {
     ECBase::ECDynArray<unsigned int> *arr = static_cast<ECBase::ECDynArray<unsigned int> *>(vec);
     unsigned int s = arr->InlineSize();
-    if (s < (arr->RawFirst() ? (unsigned int)(*reinterpret_cast<unsigned int **>(reinterpret_cast<char *>(vec) + 0xC) -
-                                              arr->RawFirst())
-                             : 0))
+    if (s < arr->capacity())
     {
         unsigned int *l = arr->RawLast();
         *l = *v;
@@ -1079,7 +1070,7 @@ bool CCArea::IsChunkedLayout()
 void CCArea::RemoveCreature(KDCreatureNode *node, void *creature)
 {
     unsigned int entry[2];
-    int branch = (*(NodeKindQuery **)node)[1](node);
+    int branch = node->vf04();
     CCCreature *c = (CCCreature *)creature;
     if (branch)
     {
@@ -1091,7 +1082,7 @@ void CCArea::RemoveCreature(KDCreatureNode *node, void *creature)
                 node = (KDCreatureNode *)((KDCreatureBranch *)node)->left;
             else
                 node = (KDCreatureNode *)((KDCreatureBranch *)node)->right;
-        } while ((*(NodeKindQuery **)node)[1](node));
+        } while (node->vf04());
     }
     node->GetEntry(entry);
     if (entry[0] == (unsigned int)c)
@@ -1128,7 +1119,7 @@ EventListenerEntry *CCArea::FindEventListenerEntry(unsigned int eventId)
         if (!(i < eventListeners.InlineSize()))
             return 0;
         EventListenerEntry *e = *InlineGetOrDefault(eventListeners, i);
-        if (e && e->eventId == eventId)
+        if (e && e->eventType == static_cast<int>(eventId))
             return e;
     }
 }
@@ -1605,7 +1596,7 @@ void CCArea::StopVfxByKey(int key)
             CCVisualEffect *effect = VfxManager::Get()->Find(PooledVfxAt(pooledVfx, i)->handle);
             if (effect != 0)
             {
-                reinterpret_cast<CCObject *>(effect)->SetShownInRoom(0);
+                effect->SetShownInRoom(0);
             }
             PooledVfxAt(pooledVfx, i)->free = 1;
             PooledVfxAt(pooledVfx, i)->key = -1;
@@ -1952,7 +1943,7 @@ int CCArea::ReadAreaEffectList(void *areStruct, Gff4::BlockRef *saveStructPtr)
     {
         for (idx = 0; idx < CResGFF::GetListCount(listBuf); idx = idx + 1)
         {
-            if (CResGFF::GetListElement(&elem, reinterpret_cast<unsigned int *>(listBuf), idx) != 0 &&
+            if (CResGFF::GetListElement(&elem, listBuf, idx) != 0 &&
                 CResGFF::GetStructType((unsigned int *)&elem) == 0xd)
             {
                 CCAreaOfEffectObject *p = new CCAreaOfEffectObject(0xffffffff);
@@ -2068,8 +2059,7 @@ bool CCArea::AddWaitingObjects()
     CCPlaceable *pl;
     CCCreature *cr;
 
-    ECBase::ECDynArray<CCPlaceable *> *arr =
-        reinterpret_cast<ECBase::ECDynArray<CCPlaceable *> *>(&self->waitingPlaceables);
+    ECBase::ECDynArray<CCPlaceable *> *arr = &self->waitingPlaceables;
     CCPlaceable **pv = arr->RawFirst();
     if (pv == 0)
         (volatile unsigned int &)count = 0;
@@ -2395,7 +2385,7 @@ void CCArea::UpdateTriggersAtListener(void *position)
             CGameObject *o = g_clientExoApp->GetGameObjectById(
                 *InlineGetOrDefault(*static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersNow), i));
             if (o)
-                reinterpret_cast<CCTrigger *>(o->AsTrigger())->OnEnter(true);
+                o->AsTrigger()->OnEnter(true);
         }
     }
     n = static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore)->InlineSize();
@@ -2409,7 +2399,7 @@ void CCArea::UpdateTriggersAtListener(void *position)
             CGameObject *o = g_clientExoApp->GetGameObjectById(
                 *InlineGetOrDefault(*static_cast<ECBase::ECDynArray<unsigned int> *>(reverbTriggersBefore), i));
             if (o)
-                reinterpret_cast<CCTrigger *>(o->AsTrigger())->OnExit(true);
+                o->AsTrigger()->OnExit(true);
         }
     }
 }
@@ -2517,12 +2507,12 @@ void CCArea::RegisterEventListener(unsigned int listener, int eventType)
     EventListenerEntry *entry = FindEventListenerEntry(eventType);
     if (entry == 0)
     {
-        entry = reinterpret_cast<EventListenerEntry *>(new EventListener());
-        entry->eventId = eventType;
+        entry = static_cast<EventListenerEntry *>(new EventListener());
+        entry->eventType = eventType;
         for (unsigned int i = 0; i < eventListeners.size(); ++i)
         {
             EventListenerEntry *cur = eventListeners[i];
-            if (cur != 0 && eventType < static_cast<int>(cur->eventId))
+            if (cur != 0 && eventType < cur->eventType)
             {
                 eventListeners.InsertAt(entry, i);
                 goto done;
@@ -2562,7 +2552,7 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
             if (!expansion)
                 return 0;
             expansion->id = gff->ReadFieldINT(&element, "Expansion_ID", &success, 0);
-            reinterpret_cast<AIEventList *>(&expansions)->PushBack(expansion);
+            static_cast<AIEventList *>(&expansions)->PushBack(expansion);
         }
     }
 
@@ -2602,8 +2592,8 @@ int CCArea::ReadAreaFields(unsigned *are_gff)
             q.z = gff->ReadFieldFLOAT(&element, "ZOrientation", &success, 0);
             q.w = gff->ReadFieldFLOAT(&element, "WOrientation", &success, 1);
 
-            AxisVector3 out;
-            const Vector3 &direction = *q.GetYAxis(reinterpret_cast<Vector3 *>(&out));
+            SegPoint out;
+            const Vector3 &direction = *q.GetYAxis(&out);
             entry.direction.x = direction.x;
             entry.direction.y = direction.y;
             entry.direction.z = direction.z;
@@ -3056,7 +3046,7 @@ void CCArea::DestroyContents()
     DestroyAllMobileObjects();
     UnregisterFromWorld();
 
-    AIEventList *events = reinterpret_cast<AIEventList *>(&expansions);
+    AIEventList *events = static_cast<AIEventList *>(&expansions);
     int empty;
     if (!events->IsEmpty())
     {
@@ -3456,7 +3446,7 @@ int CCArea::WalkSegment(const Vector3 &start, const Vector3 &end, float height,
         double raise = *(volatile float *)&height;
         pos.z = startZ + raise;
         target.z = raise + raise + target.z;
-        target.z = GroundHeight(&target, &found, reinterpret_cast<void *>(done));
+        target.z = GroundHeight(&target, &found, 0);
         if (!found)
         {
             target.z = end.z;
@@ -3495,22 +3485,14 @@ int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &widt
         Math::CollisionOutputParameter *collision;
         __declspec(align(16)) SegPoint perpendicular, direction, temporary;
 
-        static __forceinline SegPoint &Add(SegPoint &out, const Vector3 &a, const SegPoint &b)
+        static __forceinline SegPoint &Add(SegPoint &out, const Vector3 &a, __m128 b)
         {
-            *reinterpret_cast<__m128 *>(&out) =
-                _mm_add_ps(*reinterpret_cast<const __m128 *>(&a), *reinterpret_cast<const __m128 *>(&b));
+            _mm_store_ps(&out.x, _mm_add_ps(_mm_load_ps(&a.x), b));
             return out;
         }
-        static __forceinline SegPoint &Subtract(SegPoint &out, const Vector3 &a, const SegPoint &b)
+        static __forceinline SegPoint &Subtract(SegPoint &out, const Vector3 &a, __m128 b)
         {
-            *reinterpret_cast<__m128 *>(&out) =
-                _mm_sub_ps(*reinterpret_cast<const __m128 *>(&a), *reinterpret_cast<const __m128 *>(&b));
-            return out;
-        }
-        static __forceinline SegPoint &Subtract(SegPoint &out, const Vector3 &a, const Vector3 &b)
-        {
-            *reinterpret_cast<__m128 *>(&out) =
-                _mm_sub_ps(*reinterpret_cast<const __m128 *>(&a), *reinterpret_cast<const __m128 *>(&b));
+            _mm_store_ps(&out.x, _mm_sub_ps(_mm_load_ps(&a.x), b));
             return out;
         }
         __forceinline void ScalePerpendicular(float tangentX)
@@ -3523,15 +3505,16 @@ int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &widt
         __forceinline void PrepareOffset()
         {
             direction.z = 0.0f;
-            *reinterpret_cast<__m128 *>(&direction) = *reinterpret_cast<const __m128 *>(Vector3::Normalized(
-                reinterpret_cast<Vector3 *>(&temporary), reinterpret_cast<const Vector3 *>(&direction)));
+            _mm_store_ps(&direction.x, _mm_load_ps(&Vector3::Normalized(&temporary, &direction)->x));
         }
         __forceinline Work(const float *w, Math::CollisionOutputParameter *c) : width(w), collision(c)
         {
         }
-    } work(&width, collision);
+    };
 
-    Work::Subtract(work.direction, end, start);
+    Work work(&width, collision);
+    _mm_store_ps(&work.direction.x,
+                 _mm_sub_ps(*reinterpret_cast<const __m128 *>(&end), *reinterpret_cast<const __m128 *>(&start)));
     work.PrepareOffset();
     work.perpendicular.x = -work.direction.y;
     work.ScalePerpendicular(work.direction.x);
@@ -3540,15 +3523,14 @@ int CCArea::WalkLine(const Vector3 &start, const Vector3 &end, const float &widt
     int result = WalkSegment(start, end, height, work.collision);
     if (result == 1)
     {
-        result = WalkSegment(*reinterpret_cast<const Vector3 *>(&Work::Add(work.temporary, start, work.direction)),
-                             *reinterpret_cast<const Vector3 *>(&Work::Add(work.perpendicular, end, work.direction)),
-                             height, work.collision);
+        __m128 dir = _mm_load_ps(&work.direction.x);
+        result = WalkSegment(Work::Add(work.temporary, start, dir), Work::Add(work.perpendicular, end, dir), height,
+                             work.collision);
         if (result == 1)
         {
-            result = WalkSegment(
-                *reinterpret_cast<const Vector3 *>(&Work::Subtract(work.perpendicular, start, work.direction)),
-                *reinterpret_cast<const Vector3 *>(&Work::Subtract(work.temporary, end, work.direction)), height,
-                work.collision);
+            __m128 dir2 = _mm_load_ps(&work.direction.x);
+            result = WalkSegment(Work::Subtract(work.perpendicular, start, dir2),
+                                 Work::Subtract(work.temporary, end, dir2), height, work.collision);
         }
     }
     return result;
@@ -3975,8 +3957,7 @@ bool CCArea::WalkRoomsForSight(Room *roomp, Room *originRoom, unsigned int targe
             return false;
         }
     }
-    ECBase::ECDynArray<unsigned int> *rooms =
-        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&room->connectivityList);
+    ECBase::ECDynArray<unsigned int> *rooms = &room->connectivityList;
     for (unsigned k = 0; k < rooms->size(); ++k)
     {
         unsigned int doorRoom = (*rooms)[k];
@@ -4025,8 +4006,8 @@ void CCArea::RebuildCreatureTree()
     CClientExoApp *app = g_clientExoApp;
     CCParty *party = app->GetParty();
     unk5E8 = count;
-    reinterpret_cast<ECBase::ECDynArray<void *> *>(&treeLeavesByY)->Clear(false);
-    reinterpret_cast<ECBase::ECDynArray<void *> *>(&treeLeavesByX)->Clear(false);
+    treeLeavesByY.Clear(false);
+    treeLeavesByX.Clear(false);
     for (unsigned i = 0; i < count; ++i)
     {
         CCCreature *c = app->GetCreatureById(ids[i]);
@@ -4034,8 +4015,8 @@ void CCArea::RebuildCreatureTree()
         {
             KDCreatureNode *n = static_cast<KDCreatureNode *>(AllocCreatureTreeNode(CreatureTreeLeaf));
             n->SetCreature(c, (int)party);
-            reinterpret_cast<std::vector<unsigned int> *>(&treeLeavesByY)->push_back((unsigned int)n);
-            reinterpret_cast<std::vector<unsigned int> *>(&treeLeavesByX)->push_back((unsigned int)n);
+            treeLeavesByY.push_back(n);
+            treeLeavesByX.push_back(n);
         }
     }
     SortCreatureNodes(treeLeavesByX, CompareByX());
@@ -4151,9 +4132,9 @@ void *CCArea::CreateObject(int type, ResRef *templateRef, const Math::Vector4f *
                 else
                     p = &ECBase::ECDynArray<unsigned int>::s_default;
                 CCCreature *c = g_clientExoApp->GetCreatureById(*p);
-                if (c != 0 && reinterpret_cast<CreaturePoolRef *>(&c->creaturePoolRef)->GetAvailable() != 0)
+                if (c != 0 && c->creaturePoolRef.GetAvailable() != 0)
                 {
-                    reinterpret_cast<CreaturePoolRef *>(&c->creaturePoolRef)->SetAvailable(0);
+                    c->creaturePoolRef.SetAvailable(0);
                     c->ResetPooledCreature();
                     c->SetPosition(pos, false);
                     result = c;
@@ -5348,5 +5329,5 @@ void CCArea::RunEventScript(int eventId)
 
 void CCArea::RemoveVfx(int handle, int immediate)
 {
-    VfxManager::Get()->Remove(handle, *reinterpret_cast<const bool *>(&immediate));
+    VfxManager::Get()->Remove(handle, immediate != 0);
 }

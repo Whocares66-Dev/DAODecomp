@@ -63,20 +63,36 @@ static __forceinline bool NotEqualString(ECBase::ECString &lhs, const ECBase::EC
     return lhs != (ECBase::ECString *)&rhs;
 }
 
+struct LockerDirectoryEntry
+{
+    DirectoryEntry entry;
+    char rest[8];
+};
+
+struct LockerDirectory
+{
+    char name[0x60];
+    int numFiles;
+    int maxFiles;
+    int numBytes;
+    int maxBytes;
+    LockerDirectoryEntry files[1];
+};
+
 // FUNCTION: 0x004916B0
 void LockerManager::DeleteFileById(int id)
 {
     if (lockerApi != 0)
     {
-        char *obj = (char *)DirtySDK::LockerApiGetDirectory((DirtySDK::LockerApiRef *)lockerApi);
-        if (obj != 0 && *(int *)(obj + 0x60) > 0)
+        LockerDirectory *obj = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(lockerApi));
+        if (obj != 0 && obj->numFiles > 0)
         {
-            for (int i = 0; i < *(int *)(obj + 0x60); ++i)
+            for (int i = 0; i < obj->numFiles; ++i)
             {
-                ECBase::ECString s(reinterpret_cast<const DirectoryEntry *>(obj + 0x70 + i * 0x194)->identifier);
+                ECBase::ECString s(obj->files[i].entry.identifier);
                 if (s.WideToLongSigned() == id)
                 {
-                    DirtySDK::FUN_00A1DD60(reinterpret_cast<DirtySDK::LockerApiRef *>(lockerApi), i);
+                    DirtySDK::FUN_00A1DD60(lockerApi, i);
                     break;
                 }
             }
@@ -87,27 +103,28 @@ void LockerManager::DeleteFileById(int id)
 // FUNCTION: 0x004917A0
 void LockerManager::UpdateDirectoryStats(void *event)
 {
-    char *obj = (char *)DirtySDK::LockerApiGetDirectory(*(DirtySDK::LockerApiRef **)event);
+    LockerDirectory *obj =
+        static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(*static_cast<DirtySDK::LockerApiRef **>(event)));
     int i = 0;
     if (obj != 0)
     {
-        lockerFileCount = *(int *)(obj + 0x60);
-        maxLockerFiles = *(int *)(obj + 0x64);
-        unk2934 = *(int *)(obj + 0x6c);
-        unk2938 = *(int *)(obj + 0x68);
-        if (*(int *)(obj + 0x60) > 0)
+        lockerFileCount = obj->numFiles;
+        maxLockerFiles = obj->maxFiles;
+        unk2934 = obj->maxBytes;
+        unk2938 = obj->numBytes;
+        if (obj->numFiles > 0)
         {
             unk2944 = 0;
             unk294c = 0;
             unk2954 = 0;
             unk295c = 0;
-            if (*(int *)(obj + 0x60) > 0)
+            if (obj->numFiles > 0)
             {
-                char *entryPtr = obj + 0x70;
+                LockerDirectoryEntry *entryPtr = obj->files;
                 do
                 {
                     {
-                        ECBase::ECString s(reinterpret_cast<const DirectoryEntry *>(entryPtr)->fileType);
+                        ECBase::ECString s(entryPtr->entry.fileType);
                         switch (s.WideToLongSigned())
                         {
                         case 1:
@@ -126,8 +143,8 @@ void LockerManager::UpdateDirectoryStats(void *event)
                         }
                     }
                     i = i + 1;
-                    entryPtr += 0x194;
-                } while (i < *(int *)(obj + 0x60));
+                    ++entryPtr;
+                } while (i < obj->numFiles);
             }
         }
         CClientExoApp *app = g_clientExoApp;
@@ -221,22 +238,23 @@ void LockerManager::ShowTransferProgress(void *transfer, int unused, unsigned ch
 // FUNCTION: 0x004923A0
 DirectoryEntry LockerManager::GetDirectoryEntry(ECBase::ECString *name)
 {
-    char *obj = (char *)DirtySDK::LockerApiGetDirectory((DirtySDK::LockerApiRef *)lockerApi);
-    if (obj != 0 && *(int *)(obj + 0x60) > 0)
+    LockerDirectory *obj = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(lockerApi));
+    if (obj != 0 && obj->numFiles > 0)
     {
-        char *entryPtr = obj + 0x70;
-        for (int i = 0; i < *(int *)(obj + 0x60); ++i)
+        LockerDirectoryEntry *entryPtr = obj->files;
+        for (int i = 0; i < obj->numFiles; ++i)
         {
             {
-                ECBase::ECString s(reinterpret_cast<const DirectoryEntry *>(entryPtr)->identifier);
+                const DirectoryEntry *entry = &entryPtr->entry;
+                ECBase::ECString s(entry->identifier);
                 ECBase::ECString cmp;
-                cmp.AssignUtf8(reinterpret_cast<const DirectoryEntry *>(entryPtr)->fileName);
+                cmp.AssignUtf8(entry->fileName);
                 if (cmp.EqualsNoCase(*name))
                 {
-                    return *(DirectoryEntry *)(obj + 0x70 + i * 0x194);
+                    return obj->files[i].entry;
                 }
             }
-            entryPtr += 0x194;
+            ++entryPtr;
         }
     }
 
@@ -312,14 +330,13 @@ bool LockerManager::StartDownload()
     }
 
     LockerDownloadRequest request(*static_cast<LockerDownloadRequest *>(downloadQueue.At(0)));
-    char *directory =
-        static_cast<char *>(DirtySDK::LockerApiGetDirectory(reinterpret_cast<DirtySDK::LockerApiRef *>(lockerApi)));
+    LockerDirectory *directory = static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(lockerApi));
     if (directory == 0)
     {
         OnlineDebugOutput(0, "StartDownload() failed! No Directory");
         return false;
     }
-    if (request.state >= *reinterpret_cast<int *>(directory + 0x60))
+    if (request.state >= directory->numFiles)
     {
         downloadQueue.RemoveAt(0);
         currentOperation = 0;
@@ -353,11 +370,11 @@ bool LockerManager::StartDownload()
     }
 
     currentOperation = 3;
-    transferSize = reinterpret_cast<const DirectoryEntry *>(directory + request.state * 0x194 + 0x70)->fileSize;
+    transferSize = directory->files[request.state].entry.fileSize;
     transferStartTime = GetTickCount();
-    DirtySDK::LockerApiStartDownload(reinterpret_cast<DirtySDK::LockerApiRef *>(lockerApi), request.state);
+    DirtySDK::LockerApiStartDownload(lockerApi, request.state);
     ECBase::ECString message, name;
-    name.AssignUtf8(reinterpret_cast<const DirectoryEntry *>(directory + request.state * 0x194 + 0x70)->fileName);
+    name.AssignUtf8(directory->files[request.state].entry.fileName);
     ECBase::ECString::Format(&message, L"Downloading file: %s : %d/%d", name.c_str(), bytesTransferred, transferSize);
     OnlineDebugOutput(0, message.ToNarrow().c_str());
     return true;
@@ -707,29 +724,20 @@ bool LockerManager::StartUpload()
         }
     }
     transferStartTime = GetTickCount();
-    DirtySDK::LockerApiStartUpload((DirtySDK::LockerApiRef *)lockerApi, &entry, (int)pad_0024, overwrite, 0);
+    DirtySDK::LockerApiStartUpload(lockerApi, &entry, (int)pad_0024, overwrite, 0);
     return true;
 }
 
-static __forceinline int DirectoryCount(const char *directory)
-{
-    return *reinterpret_cast<const int *>(directory + 0x60);
-}
-
-static __forceinline LockerEntry *DirectoryEntries(char *directory)
-{
-    return reinterpret_cast<LockerEntry *>(directory + 0x70);
-}
-
 // FUNCTION: 0x004954D0
-int LockerManager::QueueCleanup(LockerRef *locker)
+int LockerManager::QueueCleanup(DirtySDK::LockerApiRef **locker)
 {
-    DirtySDK::LockerApiRef **api = reinterpret_cast<DirtySDK::LockerApiRef **>(locker);
-    char *directory = api != 0 && *api != 0 ? static_cast<char *>(DirtySDK::LockerApiGetDirectory(*api)) : 0;
+    DirtySDK::LockerApiRef **api = locker;
+    LockerDirectory *directory =
+        api != 0 && *api != 0 ? static_cast<LockerDirectory *>(DirtySDK::LockerApiGetDirectory(*api)) : 0;
     struct
     {
         int index;
-        LockerEntry *entry;
+        LockerDirectoryEntry *entry;
         ECBase::ECDynArray<unsigned int> *list;
         Multithreading::Mutex *mutex;
     } state;
@@ -747,32 +755,32 @@ int LockerManager::QueueCleanup(LockerRef *locker)
         ECBase::ECString other;
         DirtySDK::LockerApiSortDirectory(*api, 4, -1);
         ECBase::ECString directoryName;
-        directoryName.AssignUtf8(directory);
+        directoryName.AssignUtf8(directory->name);
         ECBase::ECString::Format(&message, L"QueueLockerCleanup running on the locker for \"%s\"...",
                                  directoryName.c_str());
         OnlineDebugOutput(0, message.ToNarrow().c_str());
         state.index = 0;
-        if (state.index < DirectoryCount(directory))
+        if (state.index < directory->numFiles)
         {
-            state.entry = DirectoryEntries(directory);
+            state.entry = directory->files;
             do
             {
-                if (state.entry->status == 0)
+                if (state.entry->entry.version == 0)
                 {
-                    name.AssignUtf8(reinterpret_cast<const char *>(state.entry));
-                    for (int j = 0; j < DirectoryCount(directory); ++j)
+                    name.AssignUtf8(state.entry->entry.fileName);
+                    for (int j = 0; j < directory->numFiles; ++j)
                     {
                         if (j != state.index)
                         {
-                            other.AssignUtf8(reinterpret_cast<const char *>(&DirectoryEntries(directory)[j]));
+                            other.AssignUtf8(directory->files[j].entry.fileName);
                             if (name == other)
                             {
-                                ECBase::ECString id(DirectoryEntries(directory)[j].id);
+                                ECBase::ECString id(directory->files[j].entry.identifier);
                                 unsigned int value = id.WideToLongSigned();
                                 if (!state.list->VectorContains(value))
                                 {
                                     Multithreading::ScopedLock lock(state.mutex, true);
-                                    ECBase::ECString currentId(state.entry->id);
+                                    ECBase::ECString currentId(state.entry->entry.identifier);
                                     unsigned int n = currentId.WideToLongSigned();
                                     value = n;
                                     state.list->push_back(value);
@@ -788,7 +796,7 @@ int LockerManager::QueueCleanup(LockerRef *locker)
                 }
                 ++state.index;
                 ++state.entry;
-            } while (state.index < DirectoryCount(directory));
+            } while (state.index < directory->numFiles);
         }
         {
             Multithreading::ScopedLock lock(state.mutex, true);
@@ -811,7 +819,7 @@ void LockerManager::Disconnect()
     ClearQueues();
     if (lockerApi != 0)
     {
-        DirtySDK::FUN_00A1D850(reinterpret_cast<DirtySDK::LockerApiRef *>(lockerApi));
+        DirtySDK::FUN_00A1D850(lockerApi);
         lockerApi = 0;
     }
     if (download2924 != 0)
@@ -841,7 +849,7 @@ void LockerManager::Update()
 {
     if (currentOperation == 0 && lockerApi != 0)
     {
-        if (DirtySDK::FUN_00A1DF70(reinterpret_cast<DirtySDK::LockerApiRef *>(lockerApi)) != 0)
+        if (DirtySDK::FUN_00A1DF70(lockerApi) != 0)
         {
             unsigned int n;
             {
@@ -926,7 +934,8 @@ void LockerManager::FinishUpload(void *locker, int result)
 }
 
 // FUNCTION: 0x00495F10
-void LockerManager::LockerCallback(void *handle, int event, void *fileName, void *locker)
+void LockerManager::LockerCallback(DirtySDK::LockerApiRef *handle, int event, DirtySDK::LockerFile *fileName,
+                                   void *locker)
 {
     char *t = (char *)locker;
     ECBase::ECString text;
@@ -937,7 +946,7 @@ void LockerManager::LockerCallback(void *handle, int event, void *fileName, void
     switch (event)
     {
     case -1: {
-        int error = DirtySDK::LockerApiGetError((DirtySDK::LockerApiRef *)handle);
+        int error = DirtySDK::LockerApiGetError(handle);
         bool clearQueues = false;
         switch (error)
         {
@@ -1056,7 +1065,7 @@ void LockerManager::LockerCallback(void *handle, int event, void *fileName, void
         if (!cleanupQueued)
         {
             cleanupQueued = true;
-            QueueCleanup((LockerRef *)locker);
+            QueueCleanup(static_cast<DirtySDK::LockerApiRef **>(locker));
         }
         if (currentOperation == 4)
         {
@@ -1170,7 +1179,8 @@ void LockerManager::LockerCallback(void *handle, int event, void *fileName, void
 }
 
 // FUNCTION: 0x00496F90
-void __cdecl LockerManager::StaticLockerCallback(void *handle, int event, void *fileName, void *locker)
+void __cdecl LockerManager::StaticLockerCallback(DirtySDK::LockerApiRef *handle, int event,
+                                                 DirtySDK::LockerFile *fileName, void *locker)
 {
     g_lockerManager->LockerCallback(handle, event, fileName, locker);
 }

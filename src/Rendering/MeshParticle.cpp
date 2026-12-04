@@ -40,9 +40,8 @@ static __forceinline Gff4::ListReader ReadList(Gff4::StructReader &reader, Gff4:
         if (off != -1)
         {
             unsigned int elem = static_cast<unsigned short>(field->typeWord);
-            char *data = reinterpret_cast<char *>(reader.image) + reader.image->dataBase + off;
-            return Gff4::ListReader(reinterpret_cast<unsigned int>(data), reinterpret_cast<unsigned int>(reader.image),
-                                    reader.imageSize, elem);
+            unsigned int image = reinterpret_cast<unsigned int>(reader.image);
+            return Gff4::ListReader(image + reader.image->dataBase + off, image, reader.imageSize, elem);
         }
     }
     return Gff4::ListReader(0, 0, 0, -1);
@@ -260,8 +259,8 @@ void GraphicsStructures::MeshParticle::InitRoll(void *unused, const EmitterParam
 {
     const EmitterParameters *emitterParams = reinterpret_cast<const EmitterParameters *>(params);
     Math::Vector4f r;
-    const Math::Vector4f axis(*reinterpret_cast<const __m128 *>(Quaternion::RotateVector(
-        reinterpret_cast<Vector3 *>(&r), emitterRotation, reinterpret_cast<const Vector3 *>(&emitterParams->vC0))));
+    const Math::Vector4f axis(
+        RotateParticleVector(r, *emitterRotation, const_cast<Math::Vector4f &>(emitterParams->vC0)));
     MeshParticleRandomSeed = MeshParticleRandomSeed * 0x343fd + 0x269ec3;
     unsigned int uVar5 = MeshParticleRandomSeed >> 0x10;
     _mm_store_ps(&spinAxis.x, axis.v);
@@ -348,9 +347,7 @@ void GraphicsStructures::MeshParticle::ApplyMovementSpread(const EmitterParamete
             MeshParticleRandomSeed = next;
             int bits = (next >> 16) & 0x7fff;
             float angle = (float)((double)bits * g_randomScale15 - 1.0) * parameters->movementSpreadX;
-            Vector3 *result =
-                Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&rotated), reinterpret_cast<const Vector3 *>(v),
-                                         reinterpret_cast<const Vector3 *>(&firstAxis), angle);
+            Vector3 *result = Vector3::RotateAboutAxis(AsVector3(rotated), AsVector3(*v), AsVector3(firstAxis), angle);
             v->v = *reinterpret_cast<const __m128 *>(result);
         }
         if (parameters->movementSpreadY != 0.0f)
@@ -359,9 +356,7 @@ void GraphicsStructures::MeshParticle::ApplyMovementSpread(const EmitterParamete
             MeshParticleRandomSeed = next;
             int bits = (next >> 16) & 0x7fff;
             float angle = (float)((double)bits * g_randomScale15 - 1.0) * parameters->movementSpreadY;
-            Vector3 *result =
-                Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&rotated), reinterpret_cast<const Vector3 *>(v),
-                                         reinterpret_cast<const Vector3 *>(&secondAxis), angle);
+            Vector3 *result = Vector3::RotateAboutAxis(AsVector3(rotated), AsVector3(*v), AsVector3(secondAxis), angle);
             v->v = *reinterpret_cast<const __m128 *>(result);
         }
     }

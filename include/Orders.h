@@ -1,16 +1,25 @@
 #pragma once
-// Orders: free functions (no this, no vftable, no RTTI) that issue creature
-// orders. Signatures and conventions from the matched definitions
-// (src/*/0x007F6370..0x007F6690): OrderReceived is cdecl, the others stdcall.
+// Orders (sizeof 1, empty class, no vftable, no RTTI): owned at
+// GameModeController::field_0xAC (allocated via operator new(1) in 0x00641370).
+// OrderReceived is a static __cdecl helper; Attack, Talk, UseObject, and
+// UseAbility are __thiscall member functions (all callers load field_0xAC into
+// ECX, though the bodies do not read `this`).
 #include "Math/Vector4f.h"
-class CCObject;
 
-namespace Orders
+class CCObject;
+namespace ECBase
 {
-void OrderReceived(CCObject *object, unsigned int order);     // 0x007F6370
-void __stdcall Attack(int targetId, void *target);            // 0x007F6410
-void __stdcall Talk(int creatureId, int targetId, int extra); // 0x007F64C0
-void __stdcall UseObject(int a, int b, unsigned short c);     // 0x007F6550
-void __stdcall UseAbility(unsigned int row, unsigned int creatureId, unsigned int itemId, void *target,
-                          Math::Vector4f *vec); // 0x007F6690
-} // namespace Orders
+class ECString;
+}
+
+class Orders
+{
+  public:
+    static void OrderReceived(CCObject *object, unsigned int order);         // 0x007F6370
+    void Attack(int attackerId, int targetId);                               // 0x007F6410
+    void Talk(int creatureId, int targetId, ECBase::ECString *conversation); // 0x007F64C0
+    void UseObject(int creatureId, int targetId, unsigned short action);     // 0x007F6550
+    void UseAbility(unsigned int abilityId, unsigned int creatureId, unsigned int itemId, unsigned int targetId,
+                    Math::Vector4f *vec); // 0x007F6690
+};
+typedef char Orders_size[sizeof(Orders) == 1 ? 1 : -1];

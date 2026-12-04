@@ -128,23 +128,6 @@ struct SmallImage
     }
 };
 
-// ReadWStringById constructs a string in caller-provided storage.
-struct ReadStringResult
-{
-    wchar_t storage[14];
-    __forceinline ReadStringResult(Gff4::StructReader &reader, unsigned id, const ECBase::ECString &defaultText)
-    {
-        typedef void *(Gff4::StructReader::*ReadWStrOutFn)(void *, unsigned int, void *);
-        (reader.*reinterpret_cast<ReadWStrOutFn>(
-                     static_cast<ECBase::ECString (Gff4::StructReader::*)(unsigned int, const ECBase::ECString &)>(
-                         &Gff4::StructReader::ReadWStringById)))(this, id, (void *)&defaultText);
-    }
-    __forceinline ~ReadStringResult()
-    {
-        ((ECBase::ECString *)this)->~ECString();
-    }
-};
-
 struct TagStringStorage
 {
     unsigned char bytes[sizeof(ECBase::ECString)];
@@ -289,6 +272,16 @@ void CCModule::RunEventScript(CScriptEvent *ev, void *script, bool fire)
     currentEvent = prev;
 }
 
+static __forceinline EventListener *AsEventListener(EventListenerEntry *entry)
+{
+    return reinterpret_cast<EventListener *>(entry);
+}
+
+static __forceinline CResRef *AsCResRef(ResRef &resRef)
+{
+    return reinterpret_cast<CResRef *>(&resRef);
+}
+
 // From src/World/0x005FE8A0_CCModule_FindEventListener.cpp
 // FUNCTION: 0x005FE8A0
 EventListenerEntry *CCModule::FindEventListener(unsigned int eventId)
@@ -298,7 +291,7 @@ EventListenerEntry *CCModule::FindEventListener(unsigned int eventId)
         if (!(i < eventListeners.size()))
             return 0;
         EventListenerEntry *e = (*eventListeners.GetOrDefault(i));
-        if (e && reinterpret_cast<EventListener *>(e)->eventType == (int)eventId)
+        if (e && AsEventListener(e)->eventType == (int)eventId)
             return e;
     }
 }
@@ -373,8 +366,8 @@ void CCModule::ReadRimTreesFromCifs(void *reader)
     void *root = mrm->rootTree;
     if (root != 0)
     {
-        ReadStringResult text(unk30C, Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
-        if (((ECBase::ECString *)&text)->EqualsNoCase(mrm->loadedModuleName) == notSame)
+        ECBase::ECString text = unk30C.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString());
+        if (text.EqualsNoCase(mrm->loadedModuleName) == notSame)
             notSame = false;
     }
     if (notSame)
@@ -509,7 +502,7 @@ bool CCModule::ReadFromSave()
         if (saveStruct.block != 0)
         {
             ECBase::ECString defaultArea(arrival.areaResRef.ToCString());
-            reinterpret_cast<CResRef *>(&arrival.areaResRef)
+            AsCResRef(arrival.areaResRef)
                 ->SetFromWString(saveStruct.GetStringById(Gff4::FieldId::CampaignCIFEntryAreaList, defaultArea));
             ECBase::ECString defaultTag(arrival.areaTag);
             arrival.areaTag = saveStruct.GetStringById(Gff4::FieldId::CampaignCIFEntryArea, defaultTag);
@@ -718,11 +711,11 @@ void CCModule::RegisterEventListener(unsigned int listener, int eventType)
     if (entry == 0)
     {
         entry = reinterpret_cast<EventListenerEntry *>(new EventListener());
-        reinterpret_cast<EventListener *>(entry)->eventType = eventType;
+        AsEventListener(entry)->eventType = eventType;
         for (unsigned int i = 0; i < eventListeners.size(); ++i)
         {
             EventListenerEntry *cur = eventListeners[i];
-            if (cur != 0 && eventType < reinterpret_cast<EventListener *>(cur)->eventType)
+            if (cur != 0 && eventType < AsEventListener(cur)->eventType)
             {
                 eventListeners.InsertAt(entry, i);
                 goto done;
@@ -731,7 +724,7 @@ void CCModule::RegisterEventListener(unsigned int listener, int eventType)
         eventListeners.push_back(entry);
     }
 done:
-    reinterpret_cast<EventListener *>(entry)->objects.push_back(listener);
+    AsEventListener(entry)->objects.push_back(listener);
 }
 
 static __forceinline void ReadListener(CCModule *self, EventListener *listener, unsigned &element)
@@ -770,11 +763,11 @@ int CCModule::LoadModuleIFO()
         return 34;
     }
 
-    reinterpret_cast<CResRef *>(&startMovie)
+    AsCResRef(startMovie)
         ->CopyLowered((const CResRef &)ReadFieldCResRef(&root, "Mod_StartMovie", &success, CResRef("")));
     ECBase::ECString modTag = ReadFieldCExoString(&root, "Mod_Tag", &success, L"");
     tag = modTag.ToIdentifier();
-    reinterpret_cast<CResRef *>(&arrival.areaResRef)
+    AsCResRef(arrival.areaResRef)
         ->CopyLowered((const CResRef &)ReadFieldCResRef(&root, "Mod_Entry_ArLst", &success, CResRef("")));
     ResRef entryArea = ReadFieldCResRef(&root, "Mod_Entry_Area", &success, CResRef(""));
     entryArea.ToString(&arrival.areaTag);
@@ -923,24 +916,24 @@ void CCModule::OpenCampaignCif(const ECBase::ECString &name)
 // From src/World/0x00604410_CCModule_CCModule.cpp
 // FUNCTION: 0x00604410
 CCModule::CCModule(ECBase::ECString n)
-    : CGameObject(DAT_00B593FA, -1), CResIFO(reinterpret_cast<ResRef *>(&CResRef("CAMPAIGN"))), hasCampaignCif(false),
+    : CGameObject(DAT_00B593FA, -1), CResIFO(static_cast<ResRef *>(CResRef("CAMPAIGN"))), hasCampaignCif(false),
       eventListeners(0), tagIndex(0), extraEventScriptNames(0), unk278(0), areaMap(-1), addInAreaMaps(0),
       unk30C(0, 0, 0), areaListReader(0, 0, 0, 0), unk32C(0), unk33C(-1), linkedMiniMaps(0), cifs(0), worldMap(0),
       journal(0), armyControl(0), field_0x498(0)
 {
     idInfo = ::operator new(0x28);
     arrival.areaTag.Assign(L"");
-    reinterpret_cast<CResRef *>(&arrival.areaResRef)->SetFromWideCString(L"");
+    AsCResRef(arrival.areaResRef)->SetFromWideCString(L"");
     arrival.waypointTag.Assign(L"");
     Align16 v;
     v.x = 0.0;
     v.y = 0.0;
     v.z = 0.0;
-    _mm_store_ps(reinterpret_cast<float *>(&arrival.facing), _mm_load_ps(reinterpret_cast<float *>(&v)));
+    _mm_store_ps(&arrival.facing.x, _mm_load_ps(&v.x));
     v.x = 0.0;
     v.y = 0.0;
     v.z = 0.0;
-    _mm_store_ps(reinterpret_cast<float *>(&arrival.position), _mm_load_ps(reinterpret_cast<float *>(&v)));
+    _mm_store_ps(&arrival.position.x, _mm_load_ps(&v.x));
     name = n;
     flag194 = 1;
     unk170 = 1;
@@ -1533,7 +1526,7 @@ void CCModule::LoadCampaignCif()
 
     Gff4::StructReader root;
     image.GetRootStructReader(&root);
-    reinterpret_cast<CResRef *>(&arrival.areaResRef)->SetFromWString(root.ReadWStringById(0x42cc, L""));
+    AsCResRef(arrival.areaResRef)->SetFromWString(root.ReadWStringById(0x42cc, L""));
     arrival.areaTag = root.ReadWStringById(0x42cd, L"");
     arrival.position = ReadCampaignVector(root, 0x42ce, Pathfinding::Vector4f(0, 0, 0));
     arrival.facing = ReadCampaignVector(root, 0x42cf, Pathfinding::Vector4f(1, 0, 0));

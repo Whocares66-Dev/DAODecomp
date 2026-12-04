@@ -78,7 +78,7 @@ class CGameObject
     }
     void GetVisualParams(CGameEffect *effect, VisualEffectParams *params,
                          int *out); // 0x0079F540 (this unused)
-    static void DefineObjectIdField(void *saveTemplate);
+    static void DefineObjectIdField(void *saveTemplate, void *registry);
     SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                          SmartData::ObserverNotification>
         CGameObject_data;

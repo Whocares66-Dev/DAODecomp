@@ -39,7 +39,7 @@ class D3DBatch : public Graphics::Batch
     {
         return primitiveCount;
     }
-    virtual void AddVertexStream(void *stream, unsigned number, unsigned offset, unsigned stride,
+    virtual void AddVertexStream(void *stream, int number, int offset, int stride,
                                  bool clear);                                     // 0x00871110
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // slot 14, 0x00870AE0
     virtual void GetMemoryFootprint(int *bytes,

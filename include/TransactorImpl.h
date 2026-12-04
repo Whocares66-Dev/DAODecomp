@@ -32,9 +32,10 @@ class TransactorImpl : public Fesl::Transactor, public Fesl::FeslAriesConnection
     virtual void FUN_00430430(Fesl::TxnPacket *request, Fesl::TxnPacket *response,
                               unsigned timeout); // 0x00430430
     virtual void SendWithCallback(Fesl::TxnPacket *request, const Fesl::MemberCallback &callback, void *context,
-                                  unsigned timeout);                                 // 0x004305B0
-    virtual int Send(Fesl::TxnPacket *request);                                      // 0x00430720
-    virtual void SendRaw(int a, int b, int c, int d);                                // 0x00424EC0
+                                  unsigned timeout); // 0x004305B0
+    virtual int Send(Fesl::TxnPacket *request);      // 0x00430720
+    virtual void SendRaw(Fesl::TxnPacket *request, void(__cdecl *callback)(void *, FeslHandler *), void *context,
+                         unsigned timeout);                                          // 0x00424EC0
     virtual int SendResponse(Fesl::TxnPacket *request);                              // 0x00430A30
     virtual void RegisterHandler(Fesl::HandlerKey *key, const int *data, int value); // 0x00424FC0
     virtual void RegisterCommandHandler(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),

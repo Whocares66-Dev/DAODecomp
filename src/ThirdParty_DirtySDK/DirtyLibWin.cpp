@@ -30,7 +30,9 @@ HANDLE g_netIdleThreadRun;
 
 int g_netTickUseQpc;
 
-unsigned int(__cdecl *g_netTickClock)();
+typedef unsigned int(__cdecl *NetTickClockFn)();
+
+NetTickClockFn g_netTickClock;
 
 void NetIdleReset();
 
@@ -159,7 +161,7 @@ void NetLibCreate(int priority)
         g_netTickQpcPerMs = g_netTickQpcPerMs / 1000;
         return;
     }
-    g_netTickClock = (unsigned int(__cdecl *)())DirtySDK::GetTickCount;
+    g_netTickClock = (NetTickClockFn)DirtySDK::GetTickCount;
 }
 
 // FUNCTION: 0x00444C60

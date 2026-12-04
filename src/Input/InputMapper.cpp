@@ -45,6 +45,11 @@ namespace Messages
 Message *__cdecl FromBindingText(const ECBase::ECString &text);
 }
 
+static __forceinline const unsigned int *KeyWordPtr(const InputMapper::KeyWord &kw)
+{
+    return &kw.word;
+}
+
 // FUNCTION: 0x0087B970
 int InputMapper::IsKeyValidForEntry(unsigned index, unsigned *key)
 {
@@ -53,7 +58,7 @@ int InputMapper::IsKeyValidForEntry(unsigned index, unsigned *key)
     {
         unsigned state = entry.state;
         KeyWord empty;
-        if (!(empty != reinterpret_cast<const unsigned *>(&MergeEvent(key, &state))))
+        if (!(empty != KeyWordPtr(MergeEvent(key, &state))))
             return 0;
     }
     return 1;
@@ -197,12 +202,7 @@ void InputMapper::Dispatch()
         static RawInputMessage s_rawInputMessage;
         for (unsigned int i = 0; i < events.size(); ++i)
         {
-            unsigned int key[2];
-            const unsigned int *word =
-                (events.GetOrDefault(i)
-                     ->*reinterpret_cast<const unsigned int *(ECInput::Event::*)(unsigned int *) const>(
-                            static_cast<KeyWord (ECInput::Event::*)() const>(&ECInput::Event::GetKeyWord)))(key);
-            s_rawInputMessage.inputWord = *word;
+            s_rawInputMessage.inputWord = events.GetOrDefault(i)->GetKeyWord().word;
             Messages::Send(&s_rawInputMessage, receiver);
         }
     }

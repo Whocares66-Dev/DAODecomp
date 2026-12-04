@@ -11,6 +11,10 @@ class PersonaListReader
   public:
     PersonaListReader *Init(TxnPacket *fields); // 0x00421AE0
     bool ReadNext(char *out, int size);         // 0x00421B20
+    void Reset()
+    {
+        index = 0;
+    }
 
   private:
     TxnPacket *owner;

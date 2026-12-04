@@ -34,6 +34,21 @@ TlkFile *TlkFile::Create(ECBase::ECString path)
     return result;
 }
 
+static __forceinline unsigned int ReadDwordInline(Gff4::StructReader &entry, unsigned int fieldId,
+                                                  unsigned int *fallback)
+{
+    Gff4::TemplateView entryTemplate;
+    Gff4::Field *keyField = entry.GetTemplateView(&entryTemplate)->FindFieldById(fieldId);
+    return entry.ReadDword(keyField, fallback);
+}
+
+static __forceinline void *ReadStringPtrInline(Gff4::StructReader &entry, unsigned int fieldId, void *fallback)
+{
+    Gff4::TemplateView stringTemplate;
+    Gff4::Field *stringField = entry.GetTemplateView(&stringTemplate)->FindFieldById(fieldId);
+    return entry.ReadStringPtr(stringField, fallback);
+}
+
 // FUNCTION: 0x004E47F0
 void *TlkFile::FindString(unsigned int key)
 {
@@ -44,8 +59,7 @@ void *TlkFile::FindString(unsigned int key)
     Gff4::Field *listField;
     {
         Gff4::TemplateView rootTemplate;
-        listField = static_cast<Gff4::Field *>(
-            reinterpret_cast<Gff4::TemplateView *>(root.GetTemplateView(&rootTemplate))->FindFieldById(0x4a39));
+        listField = root.GetTemplateView(&rootTemplate)->FindFieldById(0x4a39);
     }
     if (listField != 0)
     {
@@ -61,7 +75,7 @@ void *TlkFile::FindString(unsigned int key)
             list.elementType = elementType;
             if (list.base != 0)
             {
-                unsigned int count = *reinterpret_cast<const unsigned int *>(list.base);
+                unsigned int count = *list.first;
                 _ReadWriteBarrier();
                 unsigned int hash = key * 0x8000 + ~key;
                 hash = ((hash >> 12) ^ hash) * 5;
@@ -77,32 +91,11 @@ void *TlkFile::FindString(unsigned int key)
                     unsigned int entryKey;
                     do
                     {
-                        {
-                            Gff4::StructReader element;
-                            Gff4::StructReader *entry =
-                                (list.*reinterpret_cast<Gff4::StructReader *(Gff4::ListReader::*)(Gff4::StructReader *,
-                                                                                                  unsigned int)>(
-                                           &Gff4::ListReader::GetStructElement))(&element, slot);
-                            Gff4::TemplateView entryTemplate;
-                            Gff4::Field *keyField = static_cast<Gff4::Field *>(
-                                reinterpret_cast<Gff4::TemplateView *>(entry->GetTemplateView(&entryTemplate))
-                                    ->FindFieldById(0x4a3a));
-                            entryKey =
-                                entry->ReadDword(reinterpret_cast<unsigned int *>(keyField), &fallback.stringRef);
-                        }
+                        entryKey = ReadDwordInline(list.GetStructElement(slot), 0x4a3a, &fallback.stringRef);
                         if (entryKey == key)
                         {
                             fallback.stringPtr = 0;
-                            Gff4::TemplateView stringTemplate;
-                            Gff4::StructReader element;
-                            Gff4::StructReader *entry =
-                                (list.*reinterpret_cast<Gff4::StructReader *(Gff4::ListReader::*)(Gff4::StructReader *,
-                                                                                                  unsigned int)>(
-                                           &Gff4::ListReader::GetStructElement))(&element, slot);
-                            Gff4::Field *stringField = static_cast<Gff4::Field *>(
-                                reinterpret_cast<Gff4::TemplateView *>(entry->GetTemplateView(&stringTemplate))
-                                    ->FindFieldById(0x4a3b));
-                            return entry->ReadStringPtr(stringField, &fallback.stringPtr);
+                            return ReadStringPtrInline(list.GetStructElement(slot), 0x4a3b, &fallback.stringPtr);
                         }
                         if (entryKey == 0xffffffff)
                             break;

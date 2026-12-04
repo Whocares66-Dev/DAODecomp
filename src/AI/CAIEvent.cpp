@@ -4,10 +4,6 @@
 #include "CScriptEvent.h"
 #include "CAIEvent.h"
 #include "Gff4/Template.h"
-#define AddSaveField(t, id, type)                                                                                      \
-    ((t)->*reinterpret_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(                                  \
-               static_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(&Gff4::Template::AddField)))(id,   \
-                                                                                                                 type)
 #include "Angle.h"
 #include <xmmintrin.h>
 #include <math.h>
@@ -82,11 +78,11 @@ void CAIEvent::WriteBaseToSave(Gff4::BlockRef *saveStruct)
 // FUNCTION: 0x0079BED0
 void CAIEvent::WriteToSaveWithData(void *saveStruct)
 {
-    WriteBaseToSave((Gff4::BlockRef *)saveStruct);
+    WriteBaseToSave(static_cast<Gff4::BlockRef *>(saveStruct));
     if (data != 0)
     {
-        Gff4::BlockRef local = reinterpret_cast<Gff4::BlockRef *>(saveStruct)->GetStructField(0x410a);
-        reinterpret_cast<CScriptEvent *>(data)->WriteToSave(&local);
+        Gff4::BlockRef local = static_cast<Gff4::BlockRef *>(saveStruct)->GetStructField(0x410a);
+        static_cast<CScriptEvent *>(data)->WriteToSave(&local);
     }
 }
 
@@ -184,12 +180,12 @@ int CAIEvent::ReadFromSave(Gff4::BlockRef *saveStruct)
 // FUNCTION: 0x0079C140
 void CAIEvent::DefineSaveStruct(void *templ, void *registry)
 {
-    Gff4::Template *t = (Gff4::Template *)templ;
-    AddSaveField(t, 0x40f7, Gff4::FieldType(4));
-    AddSaveField(t, 0x40f8, Gff4::FieldType(4));
-    AddSaveField(t, 0x40f9, Gff4::FieldType(4));
-    AddSaveField(t, 0x40fa, Gff4::FieldType(4));
-    AddSaveField(t, 0x40fb, Gff4::FieldType(4));
+    Gff4::Template *t = static_cast<Gff4::Template *>(templ);
+    t->AddField(0x40f7, Gff4::FieldType(4));
+    t->AddField(0x40f8, Gff4::FieldType(4));
+    t->AddField(0x40f9, Gff4::FieldType(4));
+    t->AddField(0x40fa, Gff4::FieldType(4));
+    t->AddField(0x40fb, Gff4::FieldType(4));
 }
 
 // From src/AI/0x0079C1B0_CAIEvent_DefineScriptEventSaveStruct.cpp
@@ -197,8 +193,8 @@ void CAIEvent::DefineSaveStruct(void *templ, void *registry)
 void __cdecl CAIEvent::DefineScriptEventSaveStruct(void *templ, void *registry)
 {
     DefineSaveStruct(templ, registry);
-    AddSaveField((Gff4::Template *)templ, 0x410a,
-                 Gff4::FieldType(CScriptEvent::DefineSaveStruct(registry) | 0x40000000));
+    static_cast<Gff4::Template *>(templ)->AddField(
+        0x410a, Gff4::FieldType(CScriptEvent::DefineSaveStruct(registry) | 0x40000000));
 }
 
 // From src/AI/0x0079C1F0_CAIEvent_RegisterSaveStructs.cpp

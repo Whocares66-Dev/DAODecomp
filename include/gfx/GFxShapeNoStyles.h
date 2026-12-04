@@ -46,6 +46,8 @@ class GFxShapeNoStyles : public GFxShapeBase
     void MakeCompoundShapeImpl(GCompoundShape *cs, Float tolerance) const; // 0x0094A7D0
     bool PointTestLocal(const GPointF &pt, bool testShape,
                         const GFxCharacter *pinst) const; // 0x0094C720
+    bool PointTestLocalImpl(GFxPathData::PathsIterator &it, const GFxScale9GridInfo *s9g, Float x,
+                            Float y) const; // 0x0094B2E0
 
   protected:
     GFxPathAllocator PathAllocator; // +0x30 (0xC): ctor 0x0094C380 calls

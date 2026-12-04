@@ -10,10 +10,10 @@ template <>
 ErrorTree::iterator ErrorTree::DoInsertValue(ErrorTree::iterator position, const ErrorTree::value_type &value,
                                              eastl::true_type);
 
-static __forceinline ErrorTree::node_type **InitValue(ErrorTree::node_type **p, int *v)
+static __forceinline ErrorMapBase *InitMapped(ErrorMapBase *self, int *v)
 {
     *v = 0;
-    return p;
+    return self;
 }
 
 // From src/ThirdParty_Fesl/0x0043BF50_FUN_0043BF50.cpp
@@ -26,15 +26,10 @@ template <> int &ErrorMapBase::operator[](Fesl::AchievementGrant *const &key)
     {
         eastl::pair<Fesl::AchievementGrant *, int> value;
         value.first = key;
-        typedef ErrorTree::node_type **(ErrorMapBase::*RawInsert)(ErrorTree::node_type **, ErrorTree::iterator,
-                                                                  const ErrorTree::value_type *, eastl::true_type);
-        ErrorTree::iterator (ErrorMapBase::*fn)(ErrorTree::iterator, const ErrorTree::value_type &, eastl::true_type) =
-            &ErrorMapBase::DoInsertValue;
-        ErrorTree::node_type *out;
-        (this->*reinterpret_cast<RawInsert>(fn))(InitValue(&out, &value.second), itLower,
-                                                 reinterpret_cast<const ErrorTree::value_type *>(&value),
-                                                 eastl::true_type());
-        itLower.mpNode = out;
+        ErrorTree::iterator out =
+            InitMapped(this, &value.second)
+                ->DoInsertValue(itLower, *reinterpret_cast<const ErrorTree::value_type *>(&value), eastl::true_type());
+        itLower.mpNode = out.mpNode;
     }
     return (*itLower).second;
 }

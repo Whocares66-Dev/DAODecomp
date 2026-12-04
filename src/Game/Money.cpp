@@ -11,8 +11,6 @@
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"
 
-typedef void(__thiscall *AttrSetFn)(void *self, int value);
-
 template <> void ECBase::ECDynArray<void *>::RemoveValue(void *const &value) throw();
 
 inline DirtyFlaggable::~DirtyFlaggable()
@@ -24,13 +22,9 @@ inline DirtyFlaggable::~DirtyFlaggable()
 // FUNCTION: 0x007C9F50
 void Money::UpdateDenominations()
 {
-    void **vg = *(void ***)&gold;
-    int t = total.Get();
-    ((AttrSetFn)vg[21])(&gold, t / 10000);
-    void **vs = *(void ***)&silver;
-    ((AttrSetFn)vs[21])(&silver, (total.Get() % 10000) / 100);
-    void **vc = *(void ***)&copper;
-    ((AttrSetFn)vc[21])(&copper, total.Get() % 100);
+    gold.Set(total.Get() / 10000);
+    silver.Set((total.Get() % 10000) / 100);
+    copper.Set(total.Get() % 100);
 }
 
 // From src/Game/0x007C9FE0_Money_Add.cpp
@@ -46,9 +40,7 @@ void Money::Add(int amount)
 // FUNCTION: 0x007CA020
 void Money::Subtract(int amount)
 {
-    void **vt = *(void ***)&total;
-    int g = total.Get();
-    ((AttrSetFn)vt[21])(&total, g - amount);
+    total.Set(total.Get() - amount);
     UpdateDenominations();
     dirty = 1;
 }
@@ -85,9 +77,7 @@ void Money::Load(void *blockRef)
     if (*(int *)blockRef != 0)
     {
         int v = total.Get();
-        void **vt = *(void ***)&total;
-        unsigned int r = ((Gff4::BlockRef *)blockRef)->GetRawDword(0x3f54, (unsigned int *)&v);
-        ((AttrSetFn)vt[21])(&total, (int)r);
+        total.Set((int)((Gff4::BlockRef *)blockRef)->GetRawDword(0x3f54, (unsigned int *)&v));
         UpdateDenominations();
     }
 }
@@ -100,12 +90,11 @@ Money::~Money()
 
 // From src/Game/0x007CA4B0_Money_SaveSchema.cpp
 // FUNCTION: 0x007CA4B0
-void Money::SaveSchema(void *saveTemplate)
+void Money::SaveSchema(void *saveTemplate, void *registry)
 {
+    (void)registry;
     Gff4::Template *t = static_cast<Gff4::Template *>(saveTemplate);
-    typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*AddTypeWord)(unsigned int, Gff4::TypeWord);
-    (t->*reinterpret_cast<AddTypeWord>(static_cast<AddField>(&Gff4::Template::AddField)))(0x3f54, 5);
+    t->AddField(0x3f54, 5);
 }
 
 // From src/Game/0x007CA240_Money_Money.cpp

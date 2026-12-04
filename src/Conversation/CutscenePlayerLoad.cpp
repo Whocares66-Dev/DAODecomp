@@ -83,8 +83,8 @@ static __forceinline Gff4::ListReader ReadCurveList(StructReader *reader, unsign
             Gff4::ImageHeader *image = reader->image;
             unsigned size = reader->imageSize;
             unsigned base = reinterpret_cast<unsigned>(image);
-            const char *data = reinterpret_cast<const char *>(image) + image->dataBase;
-            unsigned address = reinterpret_cast<unsigned>(data + offset);
+            unsigned data = base + image->dataBase;
+            unsigned address = data + offset;
             return Gff4::ListReader(address, base, size, type);
         }
     }
@@ -198,11 +198,9 @@ void CutscenePlayer::Load(StructReader *reader, bool loadResources)
         Math::Vector4f position;
         reader->ReadFloatVector3(&position, FieldById(reader, 0x1396), &origin.x);
         lodOriginPos.v = position.v;
-        typedef Quaternion (Gff4::StructReader::*ReadQuatUAFn)(unsigned int, const Math::VectorUA4f &);
-        lodOriginOri =
-            (reader->*reinterpret_cast<ReadQuatUAFn>(
-                          static_cast<void *(Gff4::StructReader::*)(void *, unsigned int, void *)>(
-                              &Gff4::StructReader::ReadFloatVector4ById)))(0x1397, *Math::VectorUA4f::UnitW());
+        Quaternion ori;
+        lodOriginOri = *static_cast<Quaternion *>(
+            reader->ReadFloatVector4ById(&ori, 0x1397, const_cast<Math::VectorUA4f *>(Math::VectorUA4f::UnitW())));
     }
     henchmanActions = ReadActionList(reader, 0x13bb);
     henchmanTag = reader->ReadWStringById(0x13ba, ECString());

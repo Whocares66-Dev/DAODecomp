@@ -1030,8 +1030,7 @@ template <class T> bool GraphicsStructures::ObjectNodeEmitterSprite<T>::Initiali
         Graphics::MaterialSemantic *semantic = materialInstance->GetSemantic();
         if (semantic)
         {
-            Graphics::MaterialTechnique *technique =
-                reinterpret_cast<Graphics::MaterialTechnique *>(semantic->GetTechnique());
+            Graphics::MaterialTechnique *technique = semantic->GetTechnique();
             if (technique)
             {
                 std::vector<Graphics::MaterialPass *> passes(*technique->GetPasses());
@@ -1382,10 +1381,10 @@ template <class T> void GraphicsStructures::ObjectNodeEmitterSprite<T>::FillQuad
 
 // FUNCTION: 0x00551450 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsStandardVertex
 
-// NONMATCHING: 1249 bytes differ; stack frame 0x30 smaller with other slot numbers, the x87 operand order of the first up-axis product and the placement of two stores; the instruction stream is otherwise the exe one
+// NONMATCHING: 1257 bytes differ; stack frame 0x30 smaller with other slot numbers, the x87 operand order of the first up-axis product and the placement of two stores; the instruction stream is otherwise the exe one
 // FUNCTION: 0x00550D80 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::SpriteParticle>::FillQuadsTangentVertex
 
-// NONMATCHING: 939 bytes differ; same as the SpriteParticle copy 0x00550D80 (stack frame layout, one x87 operand order, two store placements)
+// NONMATCHING: 1050 bytes differ; same as the SpriteParticle copy 0x00550D80 (stack frame layout, one x87 operand order, two store placements)
 // FUNCTION: 0x00551990 GraphicsStructures::ObjectNodeEmitterSprite<GraphicsStructures::PhysicsSpriteParticle>::FillQuadsTangentVertex
 
 // The members both particle types share: one body each, and one copy in the exe.

@@ -1,5 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR
 #include "GFxImageResourceCreator.h"
+#include "gfx/GImageInfo.h"
 
 struct GFxImageResourceCreatorData
 {
@@ -24,16 +25,10 @@ struct Args
     bool i;
 };
 
-struct Image
-{
-    char pad[8];
-    void (**vtable)();
-};
-
 struct GFxImageResourceCreatorLoader
 {
     virtual void f0();
-    virtual Image *Load(Args *);
+    virtual GImageInfoBase *Load(Args *);
 };
 
 __forceinline GFxImageResourceCreator &GetImageCreator()
@@ -48,7 +43,6 @@ bool GFxImageResourceCreator::CreateResource(DataHandle imageData, GFxResourceBi
                                              GFxLoadStates *data0) const
 {
     GFxResource **out = static_cast<GFxResource **>(imageData);
-    GFxResource **unused = reinterpret_cast<GFxResource **>(resourceData);
     GFxImageResourceCreatorData *data = (GFxImageResourceCreatorData *)data0;
     Args args;
     args.out = out;
@@ -64,23 +58,19 @@ bool GFxImageResourceCreator::CreateResource(DataHandle imageData, GFxResourceBi
     GFxImageResourceCreatorLoader *loader = *(GFxImageResourceCreatorLoader **)((char *)data->p10 + 0x18);
     if (!loader)
         return false;
-    Image *image = loader->Load(&args);
+    GImageInfoBase *image = loader->Load(&args);
     if (!image)
         return false;
-    GFxResource *resource = new GFxImageResource((GImageInfoBase *)image, GFxResource::Use_Bitmap);
+    GFxResource *resource = new GFxImageResource(image, GFxResource::Use_Bitmap);
     if (!resource)
     {
-        ((void(__fastcall *)(Image *, int))image->vtable[1])(image, 0);
+        image->Release();
         return false;
     }
     {
-        resource->AddRef();
-        GFxResource **result = unused;
-        if (*result)
-            (*result)->Release();
-        *result = resource;
+        resourceData->pResource = resource;
         resource->Release();
-        ((void(__fastcall *)(Image *, int))image->vtable[1])(image, 0);
+        image->Release();
         return true;
     }
 }

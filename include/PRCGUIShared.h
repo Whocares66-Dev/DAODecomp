@@ -6,12 +6,20 @@
 class BuyDownloadMessage;
 class DisplayInformationDialogMessage;
 class InstallContentMessage;
+class MessageRegistry;
 class OpenTechnicalHelpMessage;
 class RefreshBalanceAndEntitlementsMessage;
 class RetryDownloadOrInstallMessage;
 class SetAddInSeenMessage;
 class SetOfferSeenMessage;
 class UpdateGameMessage;
+
+namespace GUI
+{
+// 0x004B2C00 is genuinely a PRCGUIShared member (ECX = PRCGUIShared*, stack = unsigned int),
+// but DAOAddressLibrary names it GUI::ShowDialogBoxOk and VC8 rejects __thiscall on non-members (C3865).
+void __stdcall ShowDialogBoxOk(unsigned int stringId); // 0x004B2C00
+} // namespace GUI
 
 class PRCGUIShared : public SmartData::SmartObject
 {
@@ -41,15 +49,16 @@ class PRCGUIShared : public SmartData::SmartObject
     bool HandleMessage_SetAddInSeenMessage(const SetAddInSeenMessage &message);                         // 0x004B4190
     bool HandleMessage_BuyDownloadMessage(const BuyDownloadMessage &message);                           // 0x004B4480
 
-    void RegisterHandler_RefreshBalanceAndEntitlementsMessage(); // 0x004B3CB0
-    void RegisterHandler_InstallContentMessage();                // 0x004B3D10
-    void RegisterHandler_DisplayInformationDialogMessage();      // 0x004B3D70
-    void RegisterHandler_OpenTechnicalHelpMessage();             // 0x004B3DD0
-    void RegisterHandler_UpdateGameMessage();                    // 0x004B3E30
-    void RegisterHandler_RetryDownloadOrInstallMessage();        // 0x004B3F90
-    void RegisterHandler_SetOfferSeenMessage();                  // 0x004B43C0
-    void RegisterHandler_SetAddInSeenMessage();                  // 0x004B4420
-    void RegisterHandler_BuyDownloadMessage();                   // 0x004B46A0
+    static void __fastcall RegisterHandler_RefreshBalanceAndEntitlementsMessage(
+        MessageRegistry *registry);                                                                    // 0x004B3CB0
+    static void __fastcall RegisterHandler_InstallContentMessage(MessageRegistry *registry);           // 0x004B3D10
+    static void __fastcall RegisterHandler_DisplayInformationDialogMessage(MessageRegistry *registry); // 0x004B3D70
+    static void __fastcall RegisterHandler_OpenTechnicalHelpMessage(MessageRegistry *registry);        // 0x004B3DD0
+    static void __fastcall RegisterHandler_UpdateGameMessage(MessageRegistry *registry);               // 0x004B3E30
+    static void __fastcall RegisterHandler_RetryDownloadOrInstallMessage(MessageRegistry *registry);   // 0x004B3F90
+    static void __fastcall RegisterHandler_SetOfferSeenMessage(MessageRegistry *registry);             // 0x004B43C0
+    static void __fastcall RegisterHandler_SetAddInSeenMessage(MessageRegistry *registry);             // 0x004B4420
+    static void __fastcall RegisterHandler_BuyDownloadMessage(MessageRegistry *registry);              // 0x004B46A0
 
     bool HandleMessage(const ::BuyDownloadMessage &message);
     bool HandleMessage(const ::DisplayInformationDialogMessage &message);
@@ -61,7 +70,13 @@ class PRCGUIShared : public SmartData::SmartObject
     bool HandleMessage(const ::SetOfferSeenMessage &message);
     bool HandleMessage(const ::UpdateGameMessage &message);
 
+    __forceinline void ShowDialogBoxOk(unsigned int stringId)
+    {
+        typedef void(__thiscall * ShowDialogFn)(PRCGUIShared *, unsigned int);
+        reinterpret_cast<ShowDialogFn>(&GUI::ShowDialogBoxOk)(this, stringId);
+    }
     bool ShowInstallContentPopup(); // 0x004B2CE0
+    void ShowDownloadFailedPopup(); // 0x004B2DF0
 
     unsigned char flag58;
 };

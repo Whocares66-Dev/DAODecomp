@@ -14,6 +14,11 @@ template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsi
     return this->value;
 }
 
+template <class T> static __forceinline const T &NullDefault(void *const &slot)
+{
+    return *reinterpret_cast<const T *>(&slot);
+}
+
 // FUNCTION: 0x006F7290
 void Journal::ReadFromSave(Gff4::BlockRef *save)
 {
@@ -40,8 +45,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 if (elem.block != 0)
                 {
                     void *const groupNameDefault = 0;
-                    ECBase::ECString name =
-                        elem.GetStringById(0x408e, *reinterpret_cast<const ECBase::ECString *>(&groupNameDefault));
+                    ECBase::ECString name = elem.GetStringById(0x408e, NullDefault<ECBase::ECString>(groupNameDefault));
                     PlotGroup *group = AddPlotGroup(name, LocString());
                     if (group != 0)
                     {
@@ -78,24 +82,21 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
             if (elem.block != 0)
             {
                 void *const resRefDefault = 0;
-                ECBase::ECString resRef =
-                    elem.GetStringById(0x407e, *reinterpret_cast<const ECBase::ECString *>(&resRefDefault));
+                ECBase::ECString resRef = elem.GetStringById(0x407e, NullDefault<ECBase::ECString>(resRefDefault));
                 void *nameDefault = 0;
-                LocString name = elem.GetTlkString(0x407b, *reinterpret_cast<const LocString *>(&nameDefault));
+                LocString name = elem.GetTlkString(0x407b, NullDefault<LocString>(nameDefault));
                 void *descriptionDefault = 0;
-                LocString description =
-                    elem.GetTlkString(0x407c, *reinterpret_cast<const LocString *>(&descriptionDefault));
+                LocString description = elem.GetTlkString(0x407c, NullDefault<LocString>(descriptionDefault));
                 void *const parentPlotDefault = 0;
                 ECBase::ECString parentPlot =
-                    elem.GetStringById(0x407d, *reinterpret_cast<const ECBase::ECString *>(&parentPlotDefault));
+                    elem.GetStringById(0x407d, NullDefault<ECBase::ECString>(parentPlotDefault));
                 void *const areaTagDefault = 0;
-                ECBase::ECString areaTag =
-                    elem.GetStringById(0x4080, *reinterpret_cast<const ECBase::ECString *>(&areaTagDefault));
+                ECBase::ECString areaTag = elem.GetStringById(0x4080, NullDefault<ECBase::ECString>(areaTagDefault));
                 ECBase::ECString offerId("");
                 if (!elem.IsFieldUnset(0x409d))
                 {
                     void *const offerIdDefault = 0;
-                    offerId = elem.GetStringById(0x409d, *reinterpret_cast<const ECBase::ECString *>(&offerIdDefault));
+                    offerId = elem.GetStringById(0x409d, NullDefault<ECBase::ECString>(offerIdDefault));
                 }
                 bool completed = false;
                 if (elem.HasField(0x408b))
@@ -135,24 +136,21 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
             if (elem.block != 0)
             {
                 void *const resRefDefault = 0;
-                ECBase::ECString resRef =
-                    elem.GetStringById(0x407e, *reinterpret_cast<const ECBase::ECString *>(&resRefDefault));
+                ECBase::ECString resRef = elem.GetStringById(0x407e, NullDefault<ECBase::ECString>(resRefDefault));
                 void *nameDefault = 0;
-                LocString name = elem.GetTlkString(0x407b, *reinterpret_cast<const LocString *>(&nameDefault));
+                LocString name = elem.GetTlkString(0x407b, NullDefault<LocString>(nameDefault));
                 void *descriptionDefault = 0;
-                LocString description =
-                    elem.GetTlkString(0x407c, *reinterpret_cast<const LocString *>(&descriptionDefault));
+                LocString description = elem.GetTlkString(0x407c, NullDefault<LocString>(descriptionDefault));
                 void *const parentPlotDefault = 0;
                 ECBase::ECString parentPlot =
-                    elem.GetStringById(0x407d, *reinterpret_cast<const ECBase::ECString *>(&parentPlotDefault));
+                    elem.GetStringById(0x407d, NullDefault<ECBase::ECString>(parentPlotDefault));
                 void *const areaTagDefault = 0;
-                ECBase::ECString areaTag =
-                    elem.GetStringById(0x4080, *reinterpret_cast<const ECBase::ECString *>(&areaTagDefault));
+                ECBase::ECString areaTag = elem.GetStringById(0x4080, NullDefault<ECBase::ECString>(areaTagDefault));
                 ECBase::ECString offerId("");
                 if (!elem.IsFieldUnset(0x409d))
                 {
                     void *const offerIdDefault = 0;
-                    offerId = elem.GetStringById(0x409d, *reinterpret_cast<const ECBase::ECString *>(&offerIdDefault));
+                    offerId = elem.GetStringById(0x409d, NullDefault<ECBase::ECString>(offerIdDefault));
                 }
                 bool completed = false;
                 if (elem.HasField(0x408b))
@@ -190,25 +188,22 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
                 if (elem.block != 0)
                 {
                     void *const resRefDefault = 0;
-                    ECBase::ECString resRef =
-                        elem.GetStringById(0x407e, *reinterpret_cast<const ECBase::ECString *>(&resRefDefault));
+                    ECBase::ECString resRef = elem.GetStringById(0x407e, NullDefault<ECBase::ECString>(resRefDefault));
                     void *nameDefault = 0;
-                    LocString name = elem.GetTlkString(0x407b, *reinterpret_cast<const LocString *>(&nameDefault));
+                    LocString name = elem.GetTlkString(0x407b, NullDefault<LocString>(nameDefault));
                     void *descriptionDefault = 0;
-                    LocString description =
-                        elem.GetTlkString(0x407c, *reinterpret_cast<const LocString *>(&descriptionDefault));
+                    LocString description = elem.GetTlkString(0x407c, NullDefault<LocString>(descriptionDefault));
                     void *const parentPlotDefault = 0;
                     ECBase::ECString parentPlot =
-                        elem.GetStringById(0x407d, *reinterpret_cast<const ECBase::ECString *>(&parentPlotDefault));
+                        elem.GetStringById(0x407d, NullDefault<ECBase::ECString>(parentPlotDefault));
                     void *const areaTagDefault = 0;
                     ECBase::ECString areaTag =
-                        elem.GetStringById(0x4080, *reinterpret_cast<const ECBase::ECString *>(&areaTagDefault));
+                        elem.GetStringById(0x4080, NullDefault<ECBase::ECString>(areaTagDefault));
                     ECBase::ECString offerId("");
                     if (!elem.IsFieldUnset(0x409d))
                     {
                         void *const offerIdDefault = 0;
-                        offerId =
-                            elem.GetStringById(0x409d, *reinterpret_cast<const ECBase::ECString *>(&offerIdDefault));
+                        offerId = elem.GetStringById(0x409d, NullDefault<ECBase::ECString>(offerIdDefault));
                     }
                     AddEntry(resRef, name, description, parentPlot, areaTag, offerId);
                 }
@@ -231,8 +226,7 @@ void Journal::ReadFromSave(Gff4::BlockRef *save)
             if (elem.block != 0)
             {
                 void *const tagDefault = 0;
-                ECBase::ECString tag =
-                    elem.GetStringById(0x4082, *reinterpret_cast<const ECBase::ECString *>(&tagDefault));
+                ECBase::ECString tag = elem.GetStringById(0x4082, NullDefault<ECBase::ECString>(tagDefault));
                 Gff4::BlockRef guids;
                 elem.GetStructFieldRef(&guids, 0x4083);
                 unsigned int guidCount = guids.GetListCount();

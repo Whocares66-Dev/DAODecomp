@@ -68,7 +68,7 @@ class SaveGame
     static void __fastcall ForScript_SetCheatUsedFlag(SaveGame *save); // 0x00643570
     Gff4::BlockRef GetAreaStruct(const ECBase::ECString &areaName,
                                  bool create);         // 0x006439A0
-    void *GetCampaignResource(void *outString);        // 0x006453E0
+    ECBase::ECString GetCampaignResource();            // 0x006453E0
     void GetCampaignStruct(void *outHandle);           // 0x00642EF0
     void GetGameStateStruct(void *outHandle);          // 0x00643040
     void GetMetaRootStruct(void *outHandle);           // 0x00643120

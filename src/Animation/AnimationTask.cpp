@@ -52,9 +52,9 @@ Animation::AnimationTask::AnimationTask(void *object) : Multithreading::Task(0)
 
 // From src/Animation/0x008154C0_Animation_AnimationTask_GetName.cpp
 // FUNCTION: 0x008154C0
-const char *Animation::AnimationTask::GetName()
+const wchar_t *Animation::AnimationTask::GetName()
 {
-    return "A";
+    return L"AnimationTask";
 }
 
 // From src/Animation/0x008154D0_Animation_AnimationTask_Execute.cpp

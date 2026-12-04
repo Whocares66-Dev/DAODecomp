@@ -45,7 +45,7 @@ class WorldMap : public SmartData::SmartObject
     void ForScript_SetWorldMapSecondary(int id);                                            // 0x00700DB0
     void ForScript_WorldMapCompleteRandomEncounter();                                       // 0x00700A60
     int GetGuiStatus();                                                                     // 0x00700150
-    void GetTravelState();                                                                  // 0x00700160
+    int GetTravelState();                                                                   // 0x00700160
     bool HandleMessage_WorldMapClosedMessage(WorldMapClosedMessage *message);               // 0x00700610
     bool HandleMessage_WorldMapPreTransitionMessage(WorldMapPreTransitionMessage *message); // 0x00700B90
     bool HandleMessage_WorldMapSwapMapsMessage(WorldMapSwapMapsMessage *message);           // 0x00701240

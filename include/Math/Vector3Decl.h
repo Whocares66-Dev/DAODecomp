@@ -45,7 +45,7 @@ struct Vector3
     static const Vector3 &Zero(); // 0x004D4F10
     static inline Vector3 *UnitY()
     {
-        static Vector3 s_vector(0.0f, 1.0f, 0.0f);
+        __declspec(align(16)) static Vector3 s_vector(0.0f, 1.0f, 0.0f);
         return &s_vector;
     } // 0x004EDE20
 
@@ -60,11 +60,9 @@ struct Vector3
                                       const Vector3 *in); // 0x004EDE50
     static float ToAngle(const Vector3 &v);               // 0x004EE570
     static float Elevation(const Vector3 *v);             // 0x004EE5A0
-    // The same three on the x, y, z of a 16-aligned Math::Vector4f in place
+    // The same on the x, y, z of a 16-aligned Math::Vector4f in place
     // (CCCreature::UpdateMovement 0x006BB98A/0x006BBACF/0x006BBADD pass &frame.direction).
     static Math::Vector4f *Normalized(Math::Vector4f *__restrict out, const Math::Vector4f *v); // 0x00451A30
-    static float ToAngle(const Math::Vector4f &v);                                              // 0x004EE570
-    static float ToAngle(const Vector3f &v);                                                    // 0x004EE570
     static Vector3 *__cdecl ProjectOnto(Vector3 *__restrict out, const Vector3 *a,
                                         const Vector3 *b); // 0x0076EA20
     void *CopyXYZ(void *src);                              // 0x004D4580
@@ -103,9 +101,7 @@ struct Vector3
     static float *FromAngle(float *out,
                             float angle); // 0x004EAE30 (eax holds out at its ret)
     static Vector3 *RotateAboutAxis(Vector3 *__restrict out, const Vector3 *v, const Vector3 *axis,
-                                    float angle); // 0x0053DFA0
-    static Vector3f RotateAboutAxis(const Vector3f &v, const Vector3 &axis,
-                                    float angle);                // 0x0053DFA0 (return-by-value ABI, CCArea::FanSearch)
+                                    float angle);                // 0x0053DFA0
     static float *Lerp(float *out, float *a, float *b, float t); // 0x005B0DB0
     static float Length2D(float *v);                             // 0x00679FB0
     bool IsZeroXYZ() const;                                      // 0x0062EA50

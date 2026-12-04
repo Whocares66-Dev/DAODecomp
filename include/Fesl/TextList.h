@@ -33,8 +33,9 @@ class TextStore
     {
         Clear();
     }
-    void Clear();            // 0x00433890
-    void Reserve(int count); // 0x00436160: clears, creates the vector when missing and reserves count
+    void Clear();                             // 0x00433890
+    void Reserve(int count);                  // 0x00436160: clears, creates the vector when missing and reserves count
+    void Append(const eastl::string *source); // 0x004361C0
 
     Strings *strings; // +0x04 of the list
 };

@@ -29,9 +29,7 @@ void GUI::GUIBookback::Close()
 bool GUI::GUIBookback::HandleMessage_ShowBookFrontMessage(const ShowBookFrontMessage &)
 {
     WorldMap *worldMap = g_clientExoApp->GetWorldMap();
-    // The shared declaration omits the travel state returned in EAX.
-    typedef int (WorldMap::*GetTravelState)();
-    if (worldMap && (worldMap->*reinterpret_cast<GetTravelState>(&WorldMap::GetTravelState))() == 2)
+    if (worldMap && worldMap->GetTravelState() == 2)
     {
         return true;
     }

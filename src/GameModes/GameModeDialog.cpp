@@ -73,8 +73,6 @@ bool IsLogSuppressed();
 #include "gfx/GFxPlayer.h"
 #pragma intrinsic(_ReadBarrier)
 
-typedef LocString (Conversation::*GetLineLocStringVal)(unsigned int);
-
 void *__cdecl GetControlledCreature();
 
 namespace ECMemory
@@ -266,11 +264,7 @@ void *GameModeDialog::GetCameraPartner()
     bool useHero = true;
     if (creature != 0)
     {
-        SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                             SmartData::ObserverNotification> *attr =
-            reinterpret_cast<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                  SmartData::ObserverNotification> *>((char *)creature + 4);
-        if (attr->Get() != ownerId)
+        if (static_cast<CGameObject *>(creature)->CGameObject_data.Get() != ownerId)
         {
             useHero = false;
         }
@@ -370,11 +364,9 @@ bool GameModeDialog::HandleMessage_SkipDialogMessage(const ::SkipDialogMessage &
         conv->OfferReplies(line);
     }
     ECBase::ECDynArray<unsigned int> *replies = &offeredReplies;
-    bool take = replies->size() &&
-                (*(int *)replies->At(0) == -1 ||
-                 ((int *)(conversation->*reinterpret_cast<GetLineLocStringVal>(&Conversation::GetLineLocString))(
-                      *(int *)replies->At(0))
-                      .GetText())[5] == 0);
+    bool take =
+        replies->size() && (*static_cast<int *>(replies->At(0)) == -1 ||
+                            conversation->GetLineLocString(*static_cast<int *>(replies->At(0))).GetText()->size() == 0);
     if (take)
         return TakeReply(0);
     skipped = false;
@@ -1103,7 +1095,7 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, bool cont
             const unsigned int *entries;
             Gff4::ImageHeader *gImage;
             unsigned int gSize;
-            if (field == 0 || (ofs = *reinterpret_cast<const int *>(root.dataPtr + field->offset)) == -1)
+            if (field == 0 || (memcpy(&ofs, root.dataPtr + field->offset, sizeof(ofs)), ofs == -1))
             {
                 entries = 0;
                 gImage = 0;
@@ -1112,7 +1104,8 @@ void GameModeDialog::ShowResponses(std::vector<unsigned int> *replies, bool cont
             else
             {
                 const int dataBase = root.image->dataBase;
-                entries = reinterpret_cast<const unsigned int *>(reinterpret_cast<char *>(root.image) + ofs + dataBase);
+                entries =
+                    reinterpret_cast<const unsigned int *>(reinterpret_cast<const char *>(root.image) + ofs + dataBase);
                 gImage = root.image;
                 gSize = root.imageSize;
             }
@@ -1417,12 +1410,9 @@ void GameModeDialog::PlaceDialogueCamera()
         q.Normalize();
         if (creature)
         {
-            typedef Math::Vector4f *(CCCreature::*EyesLocalOut)(float *);
-            Math::Vector4f *localEye = (creature->*reinterpret_cast<EyesLocalOut>(&CCCreature::EyesLocal))(&delta.x);
-            eye.v = reinterpret_cast<const Math::Vector4f *>(
-                        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&scratch), &q,
-                                                 reinterpret_cast<const Vector3 *>(localEye)))
-                        ->v;
+            typedef const Vector3 *(CCCreature::*EyesLocalOut)(float *);
+            const Vector3 *localEye = (creature->*reinterpret_cast<EyesLocalOut>(&CCCreature::EyesLocal))(&delta.x);
+            eye.v = Quaternion::RotateVector(&scratch, &q, localEye)->v;
         }
         else
         {

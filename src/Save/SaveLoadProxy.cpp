@@ -304,15 +304,8 @@ void SaveLoadProxy::RegisterHandler_LoadExternalSaveMessage()
     if (h != 0)
     {
         h->Handler::MemberFunctionMessageHandler();
-        struct MemberPointer
-        {
-            void *fn;
-            int adj;
-        } v;
-        bool (SaveLoadProxy::*pm)(const LoadExternalSaveMessage &) = &SaveLoadProxy::HandleMessage;
-        v.fn = *(void **)&pm;
-        v.adj = 0;
-        *reinterpret_cast<MemberPointer *>(&h->handlerFn) = v;
+        h->SetHandlerFn(
+            static_cast<bool (SaveLoadProxy::*)(const LoadExternalSaveMessage &)>(&SaveLoadProxy::HandleMessage));
     }
     else
     {
@@ -343,8 +336,8 @@ void SaveLoadProxy::RegisterHandler_SaveKeyFrameMessage()
     if (h != 0)
     {
         h->Handler_0x006CBDF0::MemberFunctionMessageHandler();
-        bool (SaveLoadProxy::*pm)(const SaveKeyFrameMessage &) = &SaveLoadProxy::HandleMessage;
-        memcpy(&h->handlerFn, &pm, sizeof(pm));
+        h->SetHandlerFn(
+            static_cast<bool (SaveLoadProxy::*)(const SaveKeyFrameMessage &)>(&SaveLoadProxy::HandleMessage));
     }
     else
     {
@@ -467,41 +460,12 @@ struct ECStringStorage
     }
 };
 
-struct ReadECStringStorage
-{
-    wchar_t storage[sizeof(ECBase::ECString) / sizeof(wchar_t)];
-    __forceinline ReadECStringStorage(Gff4::StructReader *reader, unsigned int id, const ECBase::ECString &fallback,
-                                      ECBase::ECString *&result)
-    {
-        typedef void *(Gff4::StructReader::*ReadWStrOutFn)(void *, unsigned int, void *);
-        result = static_cast<ECBase::ECString *>(
-            (reader->*reinterpret_cast<ReadWStrOutFn>(&Gff4::StructReader::ReadWStringById))(storage, id,
-                                                                                             (void *)&fallback));
-    }
-    __forceinline ReadECStringStorage(Gff4::StructReader *reader, unsigned int id, const ECBase::ECString &fallback)
-    {
-        typedef void *(Gff4::StructReader::*ReadWStrOutFn)(void *, unsigned int, void *);
-        (reader->*reinterpret_cast<ReadWStrOutFn>(&Gff4::StructReader::ReadWStringById))(
-            storage, id, const_cast<ECBase::ECString *>(&fallback));
-    }
-    __forceinline ~ReadECStringStorage()
-    {
-        reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
-    }
-    __forceinline ECBase::ECString &value()
-    {
-        return *reinterpret_cast<ECBase::ECString *>(storage);
-    }
-};
-
 // From src/Save/0x006CC130_SaveLoadProxy_ReadMetaAreaName.cpp
 // FUNCTION: 0x006CC130
 void SaveLoadProxy::ReadMetaAreaName(Gff4::StructReader reader, void *dest)
 {
     ECStringStorage def(L"");
-    ECBase::ECString *result;
-    *static_cast<ECBase::ECString *>(dest) =
-        (ReadECStringStorage(&reader, Gff4::FieldId::SavegameMetaAreaName, def.value(), result), *result);
+    *static_cast<ECBase::ECString *>(dest) = reader.ReadWStringById(Gff4::FieldId::SavegameMetaAreaName, def.value());
 }
 
 // From src/Save/0x006CC1D0_SaveLoadProxy_ReadMetaSaveName.cpp
@@ -509,18 +473,16 @@ void SaveLoadProxy::ReadMetaAreaName(Gff4::StructReader reader, void *dest)
 void SaveLoadProxy::ReadMetaSaveName(Gff4::StructReader reader, void *dest)
 {
     ECStringStorage defaultText(L"");
-    ECBase::ECString *result;
     *static_cast<ECBase::ECString *>(dest) =
-        (ReadECStringStorage(&reader, Gff4::FieldId::SavegameMetaSaveName, defaultText.value(), result), *result);
+        reader.ReadWStringById(Gff4::FieldId::SavegameMetaSaveName, defaultText.value());
 }
 
 // From src/Save/0x006CC270_SaveLoadProxy_ReadMetaStoryText.cpp
 // FUNCTION: 0x006CC270
 void SaveLoadProxy::ReadMetaStoryText(Gff4::StructReader reader, void *dest)
 {
-    ECBase::ECString *result;
     *static_cast<ECBase::ECString *>(dest) =
-        (ReadECStringStorage(&reader, Gff4::FieldId::SavegameJournalStoryText, ECBase::ECString(), result), *result);
+        reader.ReadWStringById(Gff4::FieldId::SavegameJournalStoryText, ECBase::ECString());
 }
 
 // From src/Save/0x006CC300_SaveLoadProxy_ReadMetaClass.cpp
@@ -970,8 +932,7 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
         bool skipHero = false;
         if (importing && reader.dataPtr && reader.HasField(0x41a9))
         {
-            ReadECStringStorage overridesBuf(&reader, 0x41aa, L"");
-            ECBase::ECString &overrides = overridesBuf.value();
+            ECBase::ECString overrides = reader.ReadWStringById(0x41aa, L"");
             ECBase::ECDynArray<ECBase::ECString> required(0);
             overrides.Split(L";", &required);
             bool foundModule = false;
@@ -1012,8 +973,7 @@ void SaveLoadProxy::RefreshHeroes(bool importing)
 
             if (!foundModule && g_clientExoApp && g_clientExoApp->GetModule())
             {
-                ReadECStringStorage nameBuf(&reader, 0x41a9, L"");
-                ECBase::ECString &name = nameBuf.value();
+                ECBase::ECString name = reader.ReadWStringById(0x41a9, L"");
                 if (name.find(module, 0) != ECBase::ECString::npos)
                     skipHero = true;
             }
@@ -1272,9 +1232,8 @@ void SaveLoadProxy::RegisterHandler_RefreshHeroesMessage()
     if (h != 0)
     {
         h->Handler_0x006D1430::MemberFunctionMessageHandler();
-        typedef bool (SaveLoadProxy::*Method)(const RefreshHeroesMessage &);
-        Method pm = &SaveLoadProxy::HandleMessage;
-        *reinterpret_cast<Method *>(&h->handlerFn) = pm;
+        h->SetHandlerFn(
+            static_cast<bool (SaveLoadProxy::*)(const RefreshHeroesMessage &)>(&SaveLoadProxy::HandleMessage));
     }
     else
     {
@@ -1306,9 +1265,8 @@ void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage()
     if (h != 0)
     {
         h->Handler_0x006D14B0::MemberFunctionMessageHandler();
-        typedef bool (SaveLoadProxy::*Method)(const RefreshHeroesForImportMessage &);
-        Method pm = &SaveLoadProxy::HandleMessage;
-        *reinterpret_cast<Method *>(&h->handlerFn) = pm;
+        h->SetHandlerFn(
+            static_cast<bool (SaveLoadProxy::*)(const RefreshHeroesForImportMessage &)>(&SaveLoadProxy::HandleMessage));
     }
     else
     {
@@ -1331,11 +1289,9 @@ void SaveLoadProxy::RegisterHandler_RefreshHeroesForImportMessage()
 // From src/Save/0x006D1530_SaveLoadProxy_RegisterHandler_DeleteHeroMessage.cpp
 typedef Messages::Private::MemberFunctionMessageHandler<SaveLoadProxy, DeleteHeroMessage, &SaveLoadProxy::HandleMessage>
     DeleteHeroHandler;
-typedef bool (SaveLoadProxy::*DeleteHeroMethod)(const DeleteHeroMessage &);
 template <> inline DeleteHeroHandler::MemberFunctionMessageHandler()
 {
-    DeleteHeroMethod fn = &SaveLoadProxy::HandleMessage;
-    *reinterpret_cast<DeleteHeroMethod *>(&handlerFn) = fn;
+    SetHandlerFn(static_cast<bool (SaveLoadProxy::*)(const DeleteHeroMessage &)>(&SaveLoadProxy::HandleMessage));
 }
 
 // FUNCTION: 0x006D1530
@@ -1525,15 +1481,7 @@ void SaveLoadProxy::RegisterHandler_ResumeGameMessage()
     if (h != 0)
     {
         h->Handler_0x006D1AC0::MemberFunctionMessageHandler();
-        struct Target
-        {
-            void *fn;
-            int adj;
-        } v;
-        bool (SaveLoadProxy::*pm)(const ResumeGameMessage &) = &SaveLoadProxy::HandleMessage;
-        v.fn = *(void **)&pm;
-        v.adj = 0;
-        *reinterpret_cast<Target *>(&h->handlerFn) = v;
+        h->SetHandlerFn(static_cast<bool (SaveLoadProxy::*)(const ResumeGameMessage &)>(&SaveLoadProxy::HandleMessage));
     }
     else
     {
@@ -1564,9 +1512,8 @@ void SaveLoadProxy::RegisterHandler_DeleteSaveGameMessage()
     if (h != 0)
     {
         h->Handler_0x006D1B40::MemberFunctionMessageHandler();
-        typedef bool (SaveLoadProxy::*Method)(const DeleteSaveGameMessage &);
-        Method pm = &SaveLoadProxy::HandleMessage;
-        *reinterpret_cast<Method *>(&h->handlerFn) = pm;
+        h->SetHandlerFn(
+            static_cast<bool (SaveLoadProxy::*)(const DeleteSaveGameMessage &)>(&SaveLoadProxy::HandleMessage));
     }
     else
     {
@@ -1596,15 +1543,7 @@ void SaveLoadProxy::RegisterHandler_SelectHeroMessage()
     if (h != 0)
     {
         h->Handler_0x006D1BC0::MemberFunctionMessageHandler();
-        struct MemberPointer
-        {
-            void *fn;
-            int adj;
-        } v;
-        bool (SaveLoadProxy::*pm)(const SelectHeroMessage &) = &SaveLoadProxy::HandleMessage;
-        v.fn = *(void **)&pm;
-        v.adj = 0;
-        *reinterpret_cast<MemberPointer *>(&h->handlerFn) = v;
+        h->SetHandlerFn(static_cast<bool (SaveLoadProxy::*)(const SelectHeroMessage &)>(&SaveLoadProxy::HandleMessage));
     }
     else
     {
@@ -1774,16 +1713,8 @@ void SaveLoadProxy::RegisterHandler_SetSaveLoadModeMessage()
     if (h != 0)
     {
         h->Handler_0x006D2000::MemberFunctionMessageHandler();
-
-        struct TargetValue
-        {
-            void *fn;
-            int adj;
-        } v;
-        bool (SaveLoadProxy::*pm)(const SetSaveLoadModeMessage &) = &SaveLoadProxy::HandleMessage;
-        v.fn = *(void **)&pm;
-        v.adj = 0;
-        *(TargetValue *)&h->handlerFn = v;
+        h->SetHandlerFn(
+            static_cast<bool (SaveLoadProxy::*)(const SetSaveLoadModeMessage &)>(&SaveLoadProxy::HandleMessage));
     }
     else
     {
@@ -1813,8 +1744,7 @@ void SaveLoadProxy::RegisterHandler_SaveGameMessage()
     if (h)
     {
         h->Handler::MemberFunctionMessageHandler();
-        bool (SaveLoadProxy::*callback)(const SaveGameMessage &) = &SaveLoadProxy::HandleMessage;
-        memcpy(&h->handlerFn, &callback, sizeof(callback));
+        h->SetHandlerFn(static_cast<bool (SaveLoadProxy::*)(const SaveGameMessage &)>(&SaveLoadProxy::HandleMessage));
     }
     else
     {
@@ -1844,8 +1774,7 @@ void SaveLoadProxy::RegisterHandler_LoadGameMessage()
     if (h)
     {
         h->Handler::MemberFunctionMessageHandler();
-        bool (SaveLoadProxy::*callback)(const LoadGameMessage &) = &SaveLoadProxy::HandleMessage;
-        memcpy(&h->handlerFn, &callback, sizeof(callback));
+        h->SetHandlerFn(static_cast<bool (SaveLoadProxy::*)(const LoadGameMessage &)>(&SaveLoadProxy::HandleMessage));
     }
     else
     {

@@ -646,8 +646,7 @@ void CCCreatureStats::QueueAbilityAcquiredEvent(int ability, int a2, int a3)
         ev->type = 0x49;
         ev->creator = obj;
         ev->SetObject(0, obj);
-        typedef bool(__thiscall * SetItemObjectForAbilityCall)(Abilities *, void *, int, int, int);
-        ((SetItemObjectForAbilityCall)&Abilities::SetItemObjectForAbility)((Abilities *)creature, ev, ability, a3, 1);
+        reinterpret_cast<Abilities *>(creature)->SetItemObjectForAbility(ev, ability, a3, 1);
         ev->SetInteger(0, a2);
         ev->SetInteger(1, ability);
         g_clientExoApp->aiMaster->AddEventDeltaTime(0, 0, (int)obj, (int)obj, 10, ev);
@@ -1473,13 +1472,10 @@ void __cdecl CCCreatureStats::SaveSchema_Fields(void *builder, void *file)
 {
     CreatureProperties::RegisterSaveStructs(builder, file);
     Gff4::Template *t = (Gff4::Template *)builder;
-    typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
-    AddField add = reinterpret_cast<AddField>(
-        static_cast<void (Gff4::Template::*)(unsigned int, Gff4::FieldType)>(&Gff4::Template::AddField));
-    (t->*add)(0x3fb1, Gff4::FieldType(0x80000004));
-    (t->*add)(0x3fb2, Gff4::FieldType(0x80000004));
-    (t->*add)(0x3fb3, Gff4::FieldType(0x80000004));
-    (t->*add)(0x4054, Gff4::FieldType(0x80000005));
+    t->AddField(0x3fb1, Gff4::FieldType(0x80000004));
+    t->AddField(0x3fb2, Gff4::FieldType(0x80000004));
+    t->AddField(0x3fb3, Gff4::FieldType(0x80000004));
+    t->AddField(0x4054, Gff4::FieldType(0x80000005));
 }
 
 // FUNCTION: 0x0071DE50

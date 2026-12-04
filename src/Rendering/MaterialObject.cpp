@@ -217,17 +217,17 @@ const Multithreading::SynchSafePointer<Graphics::Texture> &Graphics::MaterialObj
     const ECBase::ECString *name)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    name = reinterpret_cast<const ECBase::ECString *>(names->FindId(const_cast<ECBase::ECString *>(name)));
+    unsigned int id = names->FindId(const_cast<ECBase::ECString *>(name));
     return reinterpret_cast<const Multithreading::SynchSafePointer<Texture> &>(
-        AsTextureMap(textureDefaults).GetOrDefault(reinterpret_cast<const unsigned int &>(name)));
+        AsTextureMap(textureDefaults).GetOrDefault(id));
 }
 
 // FUNCTION: 0x004FF250
 float *Graphics::MaterialObject::FindFloatParameter(void *name)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    name = reinterpret_cast<void *>(names->FindId(name));
-    Map<unsigned int, float>::Iterator found = floatDefaults.TryFind(reinterpret_cast<unsigned int &>(name));
+    unsigned int id = names->FindId(name);
+    Map<unsigned int, float>::Iterator found = floatDefaults.TryFind(id);
     return found.valid ? floatDefaults.ValuePtr(found) : 0;
 }
 
@@ -235,8 +235,8 @@ float *Graphics::MaterialObject::FindFloatParameter(void *name)
 void *Graphics::MaterialObject::FindVector4Parameter(void *name)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    name = reinterpret_cast<void *>(names->FindId(name));
-    Map<unsigned int, Math::Float4>::Iterator found = vector4Defaults.Find(reinterpret_cast<unsigned int &>(name));
+    unsigned int id = names->FindId(name);
+    Map<unsigned int, Math::Float4>::Iterator found = vector4Defaults.Find(id);
     return found.valid ? vector4Defaults.ValuePtr(found) : 0;
 }
 
@@ -357,9 +357,8 @@ template <class K, class V> typename Map<K, V>::Iterator Map<K, V>::Find(const K
 ECBase::ECDynArray<Math::VectorUA4f> *Graphics::MaterialObject::FindVector4ArrayParameter(void *param_1)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    param_1 = (void *)names->FindId(param_1);
-    Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Iterator found =
-        vector4ArrayDefaults.Find(reinterpret_cast<unsigned int &>(param_1));
+    unsigned int id = names->FindId(param_1);
+    Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Iterator found = vector4ArrayDefaults.Find(id);
     return found.valid ? vector4ArrayDefaults.ValuePtr(found) : 0;
 }
 
@@ -368,8 +367,7 @@ typedef Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > VectorArrayDefa
 // FUNCTION: 0x004FF7A0
 void Graphics::MaterialObject::ProvideParameter(ParameterRequest *request, void *passBlock)
 {
-    // Pass bindings use MaterialParam slots 6 (kind) and 8 (SetValue).
-    MaterialParam *parameter = reinterpret_cast<MaterialParam *>(request);
+    MaterialParam *parameter = request;
     unsigned int size = 0;
     void *value = 0;
     unsigned int key = parameter->nameId;
@@ -512,18 +510,15 @@ void Graphics::MaterialObject::SetMaterial(const ECBase::ECString &name)
     reinterpret_cast<MaterialHandle &>(handle) =
         manager->GetMaterial(const_cast<ECBase::ECString *>(&name), reinterpret_cast<void *>(materialId));
     Material *material = reinterpret_cast<MaterialHandle &>(handle).Get();
-    // Slot 5 returns the semantic ID. The header still declares a void result.
-    typedef unsigned int(__thiscall * GetSemantic)(Material *);
-    semantic = (*reinterpret_cast<GetSemantic **>(material))[5](material);
+    semantic = reinterpret_cast<unsigned int>(material->GetDefaultSemantic());
 }
 
 // FUNCTION: 0x005015D0
 void Graphics::MaterialObject::SetVector4Parameter(void *name, const Math::Float4 &value)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    name = reinterpret_cast<void *>(names->GetOrAddId(name));
-    reinterpret_cast<Math::VectorUA4f &>(vector4Defaults.entries[reinterpret_cast<unsigned int &>(name)])
-        .Math::VectorUA4f::VectorUA4f(&value);
+    unsigned int id = names->GetOrAddId(name);
+    reinterpret_cast<Math::VectorUA4f &>(vector4Defaults.entries[id]).Math::VectorUA4f::VectorUA4f(&value);
 }
 
 // From src/Rendering/0x00501A50_Graphics_MaterialObject_ClearParameters.cpp
@@ -623,8 +618,8 @@ void Graphics::MaterialObject::SetTextureParameter(const ECBase::ECString *name,
                                                    const Multithreading::SynchSafePointer<Texture> &texture)
 {
     MaterialParameterNames *names = MaterialParameterNames::Get();
-    name = reinterpret_cast<const ECBase::ECString *>(names->GetOrAddId(*name));
-    Multithreading::SynchSafePointer<int> &handle = textureDefaults[reinterpret_cast<const unsigned int &>(name)];
+    unsigned int id = names->GetOrAddId(*name);
+    Multithreading::SynchSafePointer<int> &handle = textureDefaults[id];
     handle = reinterpret_cast<const Multithreading::SynchSafePointer<int> &>(texture);
 }
 

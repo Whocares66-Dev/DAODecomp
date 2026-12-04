@@ -805,7 +805,7 @@ class Coverage:
             for n in self.names[a]
             if not n.startswith("__dao_")
         }
-        objs = sorted((self.link_dir / "objs2").rglob("*.obj"))
+        objs = _active_objs(self.link_dir)
         copies = defaultdict(dict)
         with ProcessPoolExecutor(
             self.jobs, initializer=_init_copies, initargs=(names,)
@@ -1477,6 +1477,29 @@ def _copies_job(path):
     return out
 
 
+def _active_objs(link_dir):
+    """Active rewritten objects in link_dir/objs2, restricted to the current link's link.rsp when present so stale
+    objects left behind from deleted/consolidated TUs are never scanned."""
+    objs2 = (link_dir / "objs2").resolve()
+    rsp = link_dir / "link.rsp"
+    if rsp.exists():
+        found = []
+        for raw in rsp.read_text(encoding="utf-8", errors="replace").splitlines():
+            s = raw.strip().strip('"')
+            if not s.lower().endswith(".obj"):
+                continue
+            p = Path(s)
+            try:
+                p.resolve().relative_to(objs2)
+            except ValueError:
+                continue
+            if p.exists():
+                found.append(p)
+        if found:
+            return sorted(set(found))
+    return sorted((link_dir / "objs2").rglob("*.obj"))
+
+
 def comdat_copies(cov, results, jobs):
     """For each differing pair, whether another of our objects compiles the same function to the exe's bytes
     (relocated fields masked): the link took one object's copy of a shared (COMDAT) function, and the exe another's.
@@ -1491,7 +1514,7 @@ def comdat_copies(cov, results, jobs):
     names = {
         n for u, _ in differing for n in cov.names[u] if not n.startswith("__dao_")
     }
-    objs = sorted((cov.link_dir / "objs2").rglob("*.obj"))
+    objs = _active_objs(cov.link_dir)
     copies = defaultdict(list)
     with ProcessPoolExecutor(jobs, initializer=_init_copies, initargs=(names,)) as ex:
         for path, got in zip(

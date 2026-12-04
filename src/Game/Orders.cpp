@@ -21,20 +21,20 @@ void Orders::OrderReceived(CCObject *param_1, unsigned param_2)
 }
 
 // FUNCTION: 0x007F6410
-void __stdcall Orders::Attack(int targetId, void *target)
+void Orders::Attack(int attackerId, int targetId)
 {
-    CCObject *obj = g_clientExoApp->GetCreatureById(targetId);
+    CCObject *obj = g_clientExoApp->GetCreatureById(attackerId);
     if (obj != 0)
     {
         CDataArrays *arr = new CDataArrays();
-        arr->SetObject(0, reinterpret_cast<int>(target));
+        arr->SetObject(0, targetId);
         obj->QueuePlayerCommand(1, (int)arr, 1);
-        Orders::OrderReceived(obj, reinterpret_cast<unsigned int>(target));
+        Orders::OrderReceived(obj, targetId);
     }
 }
 
 // FUNCTION: 0x007F64C0
-void __stdcall Orders::Talk(int creatureId, int targetId, int extra)
+void Orders::Talk(int creatureId, int targetId, ECBase::ECString *conversation)
 {
     CCCreature *creature = g_clientExoApp->GetCreatureById(creatureId);
     CCCreature *target = g_clientExoApp->GetCreatureById(targetId);
@@ -46,59 +46,59 @@ void __stdcall Orders::Talk(int creatureId, int targetId, int extra)
             {
                 g_clientExoApp->aiMaster->ForScript_SetAILevel(target, 1);
             }
-            creature->QueueStartConversation(targetId, 0, 0, reinterpret_cast<ECBase::ECString *>(extra));
+            creature->QueueStartConversation(targetId, 0, 0, conversation);
             Orders::OrderReceived(creature, targetId);
         }
     }
 }
 
 // FUNCTION: 0x007F6550
-void __stdcall Orders::UseObject(int a, int b, unsigned short c)
+void Orders::UseObject(int creatureId, int targetId, unsigned short action)
 {
-    if (b == -1)
+    if (targetId == -1)
     {
         return;
     }
-    if (c == 4)
+    if (action == 4)
     {
-        Orders::Attack(a, reinterpret_cast<void *>(b));
+        Attack(creatureId, targetId);
         return;
     }
-    CCObject *obj = g_clientExoApp->GetCreatureById(a);
+    CCObject *obj = g_clientExoApp->GetCreatureById(creatureId);
     if (obj == 0)
     {
         return;
     }
     CDataArrays *arr = new CDataArrays();
-    arr->SetObject(0, b);
-    arr->SetInteger(0, c);
+    arr->SetObject(0, targetId);
+    arr->SetInteger(0, action);
     obj->QueuePlayerCommand(0x1f, (int)arr, 0);
     CScriptEvent *ev = new CScriptEvent();
     ev->type = 0x4e;
-    ev->creator = a;
-    ev->target = b;
-    ev->SetInteger(0, c);
+    ev->creator = creatureId;
+    ev->target = targetId;
+    ev->SetInteger(0, action);
     obj->RunEventScript(ev);
-    Orders::OrderReceived(obj, (unsigned)b);
+    Orders::OrderReceived(obj, (unsigned)targetId);
 }
 
 // FUNCTION: 0x007F6690
-void __stdcall Orders::UseAbility(unsigned int row, unsigned int creatureId, unsigned int itemId, void *target,
-                                  Math::Vector4f *vec)
+void Orders::UseAbility(unsigned int abilityId, unsigned int creatureId, unsigned int itemId, unsigned int targetId,
+                        Math::Vector4f *vec)
 {
-    if (row == 0)
+    if (abilityId == 0)
         return;
     CCCreature *cr = g_clientExoApp->GetCreatureById(creatureId);
     if (cr == 0)
         return;
     if (cr->IsDead() == 1)
         return;
-    Orders::OrderReceived(cr, reinterpret_cast<unsigned int>(target));
+    Orders::OrderReceived(cr, targetId);
     CCCreatureStats *stats = cr->stats.Get();
-    int tmp = row;
+    int tmp = abilityId;
     if (stats->activeModalAbilities.VectorContains(tmp))
     {
-        cr->SwitchModalAbilityOff(row);
+        cr->SwitchModalAbilityOff(abilityId);
         return;
     }
     CCItem *item = g_clientExoApp->GetItemById(itemId);
@@ -108,10 +108,10 @@ void __stdcall Orders::UseAbility(unsigned int row, unsigned int creatureId, uns
             return;
     }
     int out = 0;
-    if (g_rules->GetInt(1, row, 0x57119dc9, &out) && out != 0)
+    if (g_rules->GetInt(1, abilityId, 0x57119dc9, &out) && out != 0)
     {
         CScriptEvent *ev = new CScriptEvent();
-        ev->SetInteger(0, row);
+        ev->SetInteger(0, abilityId);
         ev->SetObject(0, itemId);
         ev->type = out;
         g_clientExoApp->aiMaster->DeliverNow(creatureId, creatureId, 10, ev);
@@ -119,8 +119,8 @@ void __stdcall Orders::UseAbility(unsigned int row, unsigned int creatureId, uns
     else
     {
         CDataArrays *arr = new CDataArrays();
-        arr->SetInteger(0, row);
-        arr->SetObject(0, reinterpret_cast<int>(target));
+        arr->SetInteger(0, abilityId);
+        arr->SetObject(0, targetId);
         arr->SetObject(1, itemId);
         arr->SetVector(0, vec);
         cr->QueuePlayerCommand(0x19, (int)arr, 0);

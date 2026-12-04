@@ -858,9 +858,7 @@ void EC::ChunkManager::ResetAtmosphere()
 // FUNCTION: 0x005CFD60
 void EC::ChunkManager::ReadGlobalWindName(Gff4::StructReader *gff)
 {
-    typedef ECBase::ECString (Gff4::StructReader::*ReadString)(unsigned int, const ECBase::ECString &);
-    ReadString read = reinterpret_cast<ReadString>(&Gff4::StructReader::ReadWStringById);
-    s2c = (gff->*read)(0xbd3, ECBase::ECString());
+    s2c = gff->ReadWStringById(0xbd3, ECBase::ECString());
 }
 
 // FUNCTION: 0x005CFED0
@@ -922,16 +920,9 @@ void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
     }
 }
 
-// Reuse aligned storage across the reader, vector, and fallback-color phases.
+// Reuse aligned storage across the vector and view phases.
 struct __declspec(align(16)) AtmosphereReadWorkspace
 {
-    union {
-        unsigned int readerStorage[sizeof(Gff4::StructReader) / sizeof(unsigned int)];
-        struct
-        {
-            float x, y, z, w;
-        } defaultColor;
-    };
     Math::Float4 a;
     Math::Float4 b;
     int view[4];
@@ -949,11 +940,7 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     float zero;
     if (field)
     {
-        typedef void (Gff4::StructReader::*GetStructFieldVoidFn)(void *, void *);
-        (gff->*reinterpret_cast<GetStructFieldVoidFn>(
-                   static_cast<Gff4::StructReader (Gff4::StructReader::*)(Gff4::Field *)>(
-                       &Gff4::StructReader::GetStructField)))(work.readerStorage, field);
-        Gff4::StructReader &reader = *reinterpret_cast<Gff4::StructReader *>(work.readerStorage);
+        Gff4::StructReader reader = gff->GetStructField(field);
         zero = 0.0f;
         liveAtmosphere.m34 =
             (field = reader.GetTemplateView(&work.b)->FindFieldById(0x57f8), reader.ReadFloat(field, &zero));
@@ -1073,11 +1060,15 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     if (needsFallbackColor)
     {
         Math::Float4 &color = work.b;
-        work.defaultColor.x = 0;
-        work.defaultColor.y = 0;
-        work.defaultColor.z = 0;
-        work.defaultColor.w = 0;
-        gff->ReadVector4ById(&color, 0xc50, &work.defaultColor);
+        struct
+        {
+            float x, y, z, w;
+        } defaultColor;
+        defaultColor.x = 0;
+        defaultColor.y = 0;
+        defaultColor.z = 0;
+        defaultColor.w = 0;
+        gff->ReadVector4ById(&color, 0xc50, &defaultColor);
         zero = (float)fabs(color.x) * 0.29899999499320984 + (float)fabs(color.y) * 0.5870000123977661 +
                (float)fabs(color.z) * 0.11400000005960464;
         if (zero > 0.10000000149011612)
@@ -1098,11 +1089,7 @@ void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
     {
         Math::Float4 &a = work.b;
         Math::Float4 &b = work.a;
-        typedef void (Gff4::StructReader::*GetStructFieldVoidFn)(void *, void *);
-        (gff->*reinterpret_cast<GetStructFieldVoidFn>(
-                   static_cast<Gff4::StructReader (Gff4::StructReader::*)(Gff4::Field *)>(
-                       &Gff4::StructReader::GetStructField)))(work.readerStorage, field);
-        Gff4::StructReader &reader = *reinterpret_cast<Gff4::StructReader *>(work.readerStorage);
+        Gff4::StructReader reader = gff->GetStructField(field);
         zero = 0.0f;
         liveAtmosphere.m54 =
             (field = reader.GetTemplateView(work.view)->FindFieldById(0x585c), reader.ReadFloat(field, &zero));

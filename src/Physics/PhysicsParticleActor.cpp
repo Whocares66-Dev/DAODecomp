@@ -130,10 +130,7 @@ Physics::PhysicsParticleActor::~PhysicsParticleActor()
             {
                 DestroyActorUserRecord(actor);
             }
-            void *inner = scene->sceneObject;
-            typedef void(__thiscall * Fn)(void *, void *);
-            int *vt = *(int **)inner;
-            ((Fn)vt[8])(inner, nxActor);
+            scene->nxScene->releaseActor(*nxActor);
         }
     }
     scene = 0;
@@ -331,20 +328,21 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
 {
     if (!shape)
     {
-        const Vector3 &z = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
+        const Vector3f &z = Vector3f::Zero();
         out->x = z.x;
         out->y = z.y;
         out->z = z.z;
         return out;
     }
+    struct __declspec(align(16)) AlignedNxVec3
+    {
+        NxVec3 v;
+    };
     if (shape->isBox())
     {
         NxBoxShape *box = shape->isBox();
-        Math::Vector4f a, b;
-        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const float *)>(&ToNxVec3)(
-            &a, box->getGlobalPosition().get());
-        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const float *)>(&ToNxVec3)(
-            &b, box->getDimensions().get());
+        AlignedNxVec3 a = {ToNxVec3(box->getGlobalPosition().get())};
+        AlignedNxVec3 b = {ToNxVec3(box->getDimensions().get())};
         static unsigned int s_randomSeed;
         unsigned int c1 = s_randomSeed * 0x343fd + 0x269ec3;
         unsigned int c2 = c1 * 0x343fd + 0x269ec3;
@@ -353,9 +351,9 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
         int r3 = (c3 >> 16) & 0x7fff;
         int r2 = (c2 >> 16) & 0x7fff;
         int r1 = (c1 >> 16) & 0x7fff;
-        out->x = (float)(r3 * 6.103701889514923e-05 - 1.0) * b.x + a.x;
-        out->y = (float)(r2 * 6.103701889514923e-05 - 1.0) * b.y + a.y;
-        out->z = (float)((float)r1 * 6.103701889514923e-05 - 1.0) * b.z + a.z;
+        out->x = (float)(r3 * 6.103701889514923e-05 - 1.0) * b.v.x + a.v.x;
+        out->y = (float)(r2 * 6.103701889514923e-05 - 1.0) * b.v.y + a.v.y;
+        out->z = (float)((float)r1 * 6.103701889514923e-05 - 1.0) * b.v.z + a.v.z;
         return out;
     }
     if (shape->isSphere())
@@ -363,9 +361,7 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
         Vector3f tmp(0.0f, 0.0f, 0.0f);
         NxSphere sphere;
         shape->isSphere()->getWorldSphere(sphere);
-        Math::Vector4f center;
-        reinterpret_cast<Math::Vector4f *(__cdecl *)(Math::Vector4f *, const float *)>(&ToNxVec3)(&center,
-                                                                                                  &sphere.center.x);
+        AlignedNxVec3 center = {ToNxVec3(&sphere.center.x)};
         float radius = sphere.radius;
         float rnd = RandomUnitFloat();
         Vector3f *v = (Vector3f *)(GetGeodesicSphere()->GetRandomVertex());
@@ -373,10 +369,10 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
         tmp.x = v->x * k;
         tmp.y = v->y * k;
         tmp.z = v->z * k;
-        *(__m128 *)out = _mm_add_ps(center.v, tmp.simd);
+        out->simd = _mm_add_ps(_mm_load_ps(&center.v.x), tmp.simd);
         return out;
     }
-    const Vector3 &z = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
+    const Vector3f &z = Vector3f::Zero();
     out->x = z.x;
     out->y = z.y;
     out->z = z.z;
@@ -386,18 +382,13 @@ Vector3f *Physics::PhysicsParticleActor::GetRandomPointInShape(Vector3f *out, Nx
 // FUNCTION: 0x0081A270
 void Physics::PhysicsParticleActor::SetSphereRadius(float value)
 {
-    typedef void *(__thiscall * GetFn)(void *);
-    typedef void *(__thiscall * Fn27)(void *, int);
-    typedef void(__thiscall * Fn39)(void *, float);
     scene->mutex.Lock(-1);
     PhysicsManager *mgr = PhysicsManager::Get();
     mgr->Lock(1);
-    void **pp = (void **)((GetFn)(*(void ***)nxActor)[20])(nxActor);
-    void *o = *pp;
-    void *r = ((Fn27)(*(void ***)o)[27])(o, 1);
-    if (r)
+    NxSphereShape *sphere = (*nxActor->getShapes())->isSphere();
+    if (sphere)
     {
-        ((Fn39)(*(void ***)r)[39])(r, value);
+        sphere->setRadius(value);
     }
     PhysicsScene *s = scene;
     mgr = PhysicsManager::Get();
@@ -436,9 +427,7 @@ bool Physics::PhysicsParticleActor::MakeBoxShapeDesc(NxShapeDesc **out, ShapePro
         }
         p->dimensions = ToNxVec3(&dims.x);
         Math::Matrix4x4f pose;
-        p->localPose =
-            ToNxMat34((float *)((proto->*reinterpret_cast<Math::Matrix4x4f *(ShapePrototype::*)(Math::Matrix4x4f *)>(
-                                             &ShapePrototype::GetLocalPose))(&pose)));
+        p->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
         *out = p;
         return true;
     }
@@ -464,9 +453,7 @@ bool Physics::PhysicsParticleActor::MakeSphereShapeDesc(NxShapeDesc **out, Shape
     }
     p->radius = sphereProto->radius;
     Math::Matrix4x4f pose;
-    p->localPose =
-        ToNxMat34((float *)((proto->*reinterpret_cast<Math::Matrix4x4f *(ShapePrototype::*)(Math::Matrix4x4f *)>(
-                                         &ShapePrototype::GetLocalPose))(&pose)));
+    p->localPose = ToNxMat34(proto->GetLocalPose(&pose)->m);
     *out = p;
     return true;
 }

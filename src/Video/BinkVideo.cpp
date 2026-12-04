@@ -35,9 +35,6 @@ struct BinkVertex
     float x, y, z, w, u, v;
 };
 
-typedef void(__thiscall *VFn1)(Graphics::GraphicsDriver *, int);
-typedef void(__thiscall *VFn3)(Graphics::GraphicsDriver *, int, int, int);
-
 namespace BinkVideo
 {
 int s_alphaPsAlpha;
@@ -88,7 +85,7 @@ int BinkVideo::CreatePlaneTextures(Graphics::GraphicsDriver *device, void *frame
     frameBuffers = (void *)0;
     if (*(int *)(base + 0x20) > 0)
     {
-        Graphics::Texture2D **e = reinterpret_cast<Graphics::Texture2D **>(base + 8);
+        Graphics::Texture2D **e = reinterpret_cast<Graphics::Texture2D **>(base) + 2;
         int *f = (int *)(base + 0x44);
         do
         {
@@ -135,7 +132,7 @@ void BinkVideo::LockPlaneTextures(void *bink)
     int i = 0;
     if (0 < *(int *)(base + 0x20))
     {
-        Graphics::Texture2D **e = reinterpret_cast<Graphics::Texture2D **>(base + 8);
+        Graphics::Texture2D **e = static_cast<Graphics::Texture2D **>(bink) + 2;
         int *o = (int *)(base + 0x40);
         do
         {
@@ -181,7 +178,7 @@ void BinkVideo::UnlockPlaneTextures(void *frameBuffers, void *bink)
     int i = 0;
     if (*(int *)(base + 0x20) > 0)
     {
-        Graphics::Texture2D **p = reinterpret_cast<Graphics::Texture2D **>(base + 8);
+        Graphics::Texture2D **p = static_cast<Graphics::Texture2D **>(frameBuffers) + 2;
         int *d = (int *)(base + 0x48);
         do
         {
@@ -208,28 +205,20 @@ void BinkVideo::UnlockPlaneTextures(void *frameBuffers, void *bink)
 void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, void *frame, int b, int c, float f1, float f2, float f3,
                           float f4, float f5)
 {
-    Graphics::Texture2D **planes =
-        reinterpret_cast<Graphics::Texture2D **>(static_cast<char *>(frame) + (static_cast<int *>(frame)[0xd] << 4));
+    Graphics::Texture2D **planes = static_cast<Graphics::Texture2D **>(frame) + (static_cast<int *>(frame)[0xd] << 2);
 
     dev->SetRenderState(0, 0);
     dev->SetRenderState(3, 0);
     dev->SetRenderState(7, 0x17);
 
     const bool hasAlpha = planes[3] != 0;
-    // Cache the driver table before resolving the shader handle, as the
-    // executable does.
-    void **shaderCalls = *reinterpret_cast<void ***>(dev);
     if (hasAlpha)
     {
-        ((VFn1)shaderCalls[0x94 / 4])(
-            dev, reinterpret_cast<int>(
-                     static_cast<Graphics::MaterialPixelShader *>(g_binkAlphaPixelShader.Get())->GetDeviceShader()));
-        shaderCalls = *reinterpret_cast<void ***>(dev);
-        ((VFn3)shaderCalls[0x138 / 4])(
-            dev,
-            reinterpret_cast<int>(
-                static_cast<Graphics::MaterialPixelShader *>(g_binkAlphaPixelShader.Get())->GetDeviceShader()),
-            BinkVideo::s_alphaPsAlpha, (int)&f5);
+        dev->SetPixelShader(
+            static_cast<Graphics::MaterialPixelShader *>(g_binkAlphaPixelShader.Get())->GetDeviceShader());
+        dev->SetShaderParameterScalar(
+            static_cast<Graphics::MaterialPixelShader *>(g_binkAlphaPixelShader.Get())->GetDeviceShader(),
+            BinkVideo::s_alphaPsAlpha, &f5);
         dev->vfunction72(planes[0], BinkVideo::s_alphaPsYplane);
         dev->vfunction72(planes[1], BinkVideo::s_alphaPsCrplane);
         dev->vfunction72(planes[2], BinkVideo::s_alphaPsCbplane);
@@ -260,15 +249,11 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, void *frame, int b, int
     }
     else
     {
-        ((VFn1)shaderCalls[0x94 / 4])(
-            dev, reinterpret_cast<int>(
-                     static_cast<Graphics::MaterialPixelShader *>(g_binkNoAlphaPixelShader.Get())->GetDeviceShader()));
-        shaderCalls = *reinterpret_cast<void ***>(dev);
-        ((VFn3)shaderCalls[0x138 / 4])(
-            dev,
-            reinterpret_cast<int>(
-                static_cast<Graphics::MaterialPixelShader *>(g_binkNoAlphaPixelShader.Get())->GetDeviceShader()),
-            BinkVideo::s_noAlphaPsAlpha, (int)&f5);
+        dev->SetPixelShader(
+            static_cast<Graphics::MaterialPixelShader *>(g_binkNoAlphaPixelShader.Get())->GetDeviceShader());
+        dev->SetShaderParameterScalar(
+            static_cast<Graphics::MaterialPixelShader *>(g_binkNoAlphaPixelShader.Get())->GetDeviceShader(),
+            BinkVideo::s_noAlphaPsAlpha, &f5);
         dev->vfunction72(planes[0], BinkVideo::s_noAlphaPsYplane);
         dev->vfunction72(planes[1], BinkVideo::s_noAlphaPsCrplane);
         dev->vfunction72(planes[2], BinkVideo::s_noAlphaPsCbplane);
@@ -312,10 +297,7 @@ void BinkVideo::DrawFrame(Graphics::GraphicsDriver *dev, void *frame, int b, int
     p[2] = p[0];
     p[2].y = (float)c * f4 + f2;
     p[2].v = 1.0f;
-    *reinterpret_cast<unsigned *>(&p[3].x) = *reinterpret_cast<unsigned *>(&p[1].x);
-    *reinterpret_cast<unsigned *>(&p[3].y) = *reinterpret_cast<unsigned *>(&p[1].y);
-    memcpy(&p[3].z, &p[1].z, 12);
-    *reinterpret_cast<unsigned *>(&p[3].v) = *reinterpret_cast<unsigned *>(&p[1].v);
+    p[3] = p[1];
     p[3].y = p[2].y;
     p[3].v = 1.0f;
     dev->UnlockBuffer(g_binkQuadVertexBuffer);

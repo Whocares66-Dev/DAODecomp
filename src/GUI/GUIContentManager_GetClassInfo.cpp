@@ -46,6 +46,11 @@ class PRCInstalledContent;
 
 typedef ECBase::ECDynArray<PRCInstalledContent *> ContentArray;
 
+static __forceinline MessageRegistry *AsRegistry(GUI::GUIContentManager *self)
+{
+    return reinterpret_cast<MessageRegistry *>(self);
+}
+
 // FUNCTION: 0x00723540
 Messages::ClassInfo *GUI::GUIContentManager::GetClassInfo()
 {
@@ -79,10 +84,10 @@ bool GUI::GUIContentManager::HandleMessage_AddInEnableMessage(const ::AddInEnabl
             unsigned int id = ((GUIContentManager *)cm)->ContentIdAt(message.contentIndex);
             if (id != 0)
             {
+                PRCInstalledContent *content = reinterpret_cast<PRCInstalledContent *>(id);
                 if (EclipseGame::Get() != 0)
                 {
-                    if (EclipseGame::Get()->GetAddInManager()->HasPrerequisites(
-                            *reinterpret_cast<PRCInstalledContent *>(id)->aD0.GetValueAddress()))
+                    if (EclipseGame::Get()->GetAddInManager()->HasPrerequisites(*content->aD0.GetValueAddress()))
                     {
                         PopupData popup;
                         ECBase::ECString command(L"PRCContentManager.GUIPRCDialogResult 1 ");
@@ -94,7 +99,7 @@ bool GUI::GUIContentManager::HandleMessage_AddInEnableMessage(const ::AddInEnabl
                         popup.locs28[1].SetStringId(0x590bd);
                         popup.slots[1] = command;
                         GUI::DragonAgeGUISystem *gui =
-                            reinterpret_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+                            static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
                         if (gui != 0)
                         {
                             gui->ShowPopup(&popup);
@@ -102,8 +107,8 @@ bool GUI::GUIContentManager::HandleMessage_AddInEnableMessage(const ::AddInEnabl
                         return true;
                     }
                 }
-                EclipseGame::Get()->GetAddInManager()->EnableAddIn(
-                    *reinterpret_cast<PRCInstalledContent *>(id)->microContentId.GetValueAddress(), true, false);
+                EclipseGame::Get()->GetAddInManager()->EnableAddIn(*content->microContentId.GetValueAddress(), true,
+                                                                   false);
                 EclipseGame::Get()->GetAddInManager()->MarkAddInsXmlDirty();
                 RefreshData();
                 cm->MarkStatusDirty();
@@ -125,10 +130,10 @@ bool GUI::GUIContentManager::HandleMessage_AddInDisableMessage(const ::AddInDisa
             unsigned int id = ((GUIContentManager *)cm)->ContentIdAt(message.contentIndex);
             if (id != 0)
             {
+                PRCInstalledContent *content = reinterpret_cast<PRCInstalledContent *>(id);
                 if (EclipseGame::Get() != 0)
                 {
-                    if (EclipseGame::Get()->GetAddInManager()->HasPrerequisites(
-                            *reinterpret_cast<PRCInstalledContent *>(id)->aD0.GetValueAddress()))
+                    if (EclipseGame::Get()->GetAddInManager()->HasPrerequisites(*content->aD0.GetValueAddress()))
                     {
                         PopupData popup;
                         ECBase::ECString command(L"PRCContentManager.GUIPRCDialogResult 2 ");
@@ -140,7 +145,7 @@ bool GUI::GUIContentManager::HandleMessage_AddInDisableMessage(const ::AddInDisa
                         popup.locs28[1].SetStringId(0x590bd);
                         popup.slots[1] = command;
                         GUI::DragonAgeGUISystem *gui =
-                            reinterpret_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
+                            static_cast<GUI::DragonAgeGUISystem *>(g_clientExoApp->guiSystem);
                         if (gui != 0)
                         {
                             gui->ShowPopup(&popup);
@@ -148,8 +153,7 @@ bool GUI::GUIContentManager::HandleMessage_AddInDisableMessage(const ::AddInDisa
                         return true;
                     }
                 }
-                EclipseGame::Get()->GetAddInManager()->Disable(
-                    *reinterpret_cast<PRCInstalledContent *>(id)->microContentId.GetValueAddress(), true, false);
+                EclipseGame::Get()->GetAddInManager()->Disable(*content->microContentId.GetValueAddress(), true, false);
                 EclipseGame::Get()->GetAddInManager()->MarkAddInsXmlDirty();
                 RefreshData();
                 cm->MarkStatusDirty();
@@ -166,7 +170,7 @@ bool GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage(const ::GUI
     if (sys != 0)
     {
         GUI::DialogBoxClosedMessage closed;
-        Messages::Send(&closed, reinterpret_cast<Messages::MessageReceiver *>(sys));
+        Messages::Send(&closed, static_cast<Messages::MessageReceiver *>(sys));
     }
     unsigned int id = 0;
     if (EclipseGame::Get() != 0)
@@ -180,20 +184,20 @@ bool GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage(const ::GUI
     int choice = message.dialogChoice;
     if (choice > 0 && id != 0)
     {
+        PRCInstalledContent *content = reinterpret_cast<PRCInstalledContent *>(id);
         choice = choice - 1;
         if (choice != 0)
         {
             choice = choice - 1;
             if (choice == 0)
             {
-                EclipseGame::Get()->GetAddInManager()->Disable(
-                    *reinterpret_cast<PRCInstalledContent *>(id)->aD0.GetValueAddress(), 1, (unsigned char)choice);
+                EclipseGame::Get()->GetAddInManager()->Disable(*content->aD0.GetValueAddress(), 1,
+                                                               (unsigned char)choice);
             }
         }
         else
         {
-            EclipseGame::Get()->GetAddInManager()->EnableAddIn(
-                *reinterpret_cast<PRCInstalledContent *>(id)->aD0.GetValueAddress(), 1, 0);
+            EclipseGame::Get()->GetAddInManager()->EnableAddIn(*content->aD0.GetValueAddress(), 1, 0);
         }
         EclipseGame::Get()->GetAddInManager()->MarkAddInsXmlDirty();
         RefreshData();
@@ -235,7 +239,7 @@ void GUI::GUIContentManager::RegisterHandler_AddInDetailsMessage()
         AddInDetailsMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &AddInDetailsMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &AddInDetailsMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInEnableMessage,
@@ -257,7 +261,7 @@ void GUI::GUIContentManager::RegisterHandler_AddInEnableMessage()
         AddInEnableMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &AddInEnableMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &AddInEnableMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInDisableMessage,
@@ -279,7 +283,7 @@ void GUI::GUIContentManager::RegisterHandler_AddInDisableMessage()
         AddInDisableMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &AddInDisableMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &AddInDisableMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, AddInStatusMessage,
@@ -301,7 +305,7 @@ void GUI::GUIContentManager::RegisterHandler_AddInStatusMessage()
         AddInStatusMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &AddInStatusMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &AddInStatusMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, GoToRedeemCodeMessage,
@@ -323,7 +327,7 @@ void GUI::GUIContentManager::RegisterHandler_GoToRedeemCodeMessage()
         GoToRedeemCodeMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &GoToRedeemCodeMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &GoToRedeemCodeMessage::s_classInfo, h);
 }
 
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUIContentManager, GUIPRCDialogResultMessage,
@@ -345,7 +349,7 @@ void GUI::GUIContentManager::RegisterHandler_GUIPRCDialogResultMessage()
         GUIPRCDialogResultMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &GUIPRCDialogResultMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &GUIPRCDialogResultMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00723E20

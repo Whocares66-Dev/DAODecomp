@@ -4,7 +4,7 @@
 
 // From src/Game/0x006A0480_AttackRecord_GetTarget.cpp
 // FUNCTION: 0x006A0480
-void *__stdcall AttackRecord::GetTarget(void *record)
+CCObject *AttackRecord::GetTarget(void *record)
 {
     if (record == 0)
         return 0;

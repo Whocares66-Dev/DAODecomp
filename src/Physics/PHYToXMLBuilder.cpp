@@ -10,6 +10,7 @@
 #include <NxTriangleMeshDesc.h>
 #include <cloth/NxClothMeshDesc.h>
 #include <stddef.h>
+#include <msxml.h>
 #include "Multithreading/SynchSafePointer.h"
 
 namespace GraphicsStructures
@@ -17,44 +18,6 @@ namespace GraphicsStructures
 struct NodeVec
 {
     unsigned f0, f4, f8;
-};
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-struct PHYVariant
-{
-    unsigned short vt;
-    unsigned short r1;
-    unsigned short r2;
-    unsigned short r3;
-    BSTR bstrVal;
-    unsigned int pad;
-};
-} // namespace GraphicsStructures
-
-typedef int(__stdcall *PHYSetAttrFn)(void *self, BSTR name, GraphicsStructures::PHYVariant value);
-
-namespace GraphicsStructures
-{
-struct PHYObj;
-}
-
-namespace GraphicsStructures
-{
-struct PHYObjVtbl
-{
-    void *slot0;
-    void *slot1;
-    void(__stdcall *slot2)(PHYObj *self);
-};
-} // namespace GraphicsStructures
-
-namespace GraphicsStructures
-{
-struct PHYObj
-{
-    PHYObjVtbl *vt;
 };
 } // namespace GraphicsStructures
 
@@ -1122,8 +1085,7 @@ void GraphicsStructures::PHYToXMLBuilder::SetSphericalFlags(unsigned flags)
 // FUNCTION: 0x005AE970
 void GraphicsStructures::PHYToXMLBuilder::PushNode(void *element)
 {
-    void *vt = *(void **)element;
-    ((void(__stdcall *)(void *))((void **)vt)[1])(element);
+    static_cast<IUnknown *>(element)->AddRef();
     nodes8.push_back(element);
 }
 
@@ -1152,10 +1114,7 @@ int GraphicsStructures::PHYToXMLBuilder::PopNode()
     {
         _invalid_parameter_noinfo();
     }
-    void *e = *(void **)p;
-    typedef void(__stdcall * DelFn)(void *);
-    DelFn f = (DelFn)((*(void ***)e)[2]);
-    f(e);
+    static_cast<IUnknown *>(*(void **)p)->Release();
     unsigned sec = v->f4;
     int cnt;
     if (sec == 0)
@@ -1182,9 +1141,7 @@ GraphicsStructures::PHYToXMLBuilder::PHYToXMLBuilder() : nodes8(0), shapeType(-1
     CreateElement(obj4, 0, s_PHY, &out);
     void *element = out;
     PushNode(element);
-    typedef void(__stdcall * Fn)(void *);
-    Fn fn = (Fn)(*(void ***)element)[2];
-    fn(element);
+    static_cast<IUnknown *>(element)->Release();
 }
 
 // From src/Physics/0x005AEAD0_GraphicsStructures_PHYToXMLBuilder_BeginNode.cpp
@@ -1237,10 +1194,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginCollisionObject()
     CreateElement(obj4, *(void **)p, (void *)s_CollisionObject, (void **)&local8);
     void *element = local8;
     PushNode(element);
-    typedef void(__stdcall * Fn)(void *);
-    void **vt = *(void ***)element;
-    Fn fn = (Fn)vt[2];
-    fn(element);
+    static_cast<IUnknown *>(element)->Release();
 }
 
 // From src/Physics/0x005AEBE0_GraphicsStructures_PHYToXMLBuilder_BeginShape.cpp
@@ -1270,10 +1224,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginShape()
     CreateElement(obj4, *(void **)p, s_Shape, &local8);
     void *element = local8;
     PushNode(element);
-    typedef void(__stdcall * Fn)(void *);
-    void **vt = *(void ***)element;
-    Fn fn = (Fn)vt[2];
-    fn(element);
+    static_cast<IUnknown *>(element)->Release();
 }
 
 // From src/Physics/0x005AEC60_GraphicsStructures_PHYToXMLBuilder_EndShape.cpp
@@ -1311,10 +1262,7 @@ void GraphicsStructures::PHYToXMLBuilder::BeginJoint()
     CreateElement(obj4, *(void **)p, s_Joint, &local8);
     void *element = local8;
     PushNode(element);
-    typedef void(__stdcall * Fn)(void *);
-    void **vt = *(void ***)element;
-    Fn fn = (Fn)vt[2];
-    fn(element);
+    static_cast<IUnknown *>(element)->Release();
 }
 
 // From src/Physics/0x005AECF0_GraphicsStructures_PHYToXMLBuilder_EndJoint.cpp
@@ -1340,9 +1288,9 @@ Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> GraphicsSt
 bool GraphicsStructures::PHYToXMLBuilder::CreateElement(void *document, void *parent, void *name, void **outElement)
 {
     BSTR bstr = SysAllocString((const OLECHAR *)name);
-    int(__stdcall * create)(void *, BSTR, void **) = (int(__stdcall *)(void *, BSTR, void **))(*(void ***)document)[47];
-    name = 0;
-    int hr = create(document, bstr, (void **)&name);
+    IXMLDOMDocument *doc = static_cast<IXMLDOMDocument *>(document);
+    IXMLDOMElement *elem = 0;
+    HRESULT hr = doc->createElement(bstr, &elem);
     SysFreeString(bstr);
     if (hr < 0)
     {
@@ -1350,18 +1298,18 @@ bool GraphicsStructures::PHYToXMLBuilder::CreateElement(void *document, void *pa
     }
     if (parent != 0)
     {
-        hr = ((int(__stdcall *)(void *, void *, void *))(*(void ***)parent)[21])(parent, name, 0);
+        hr = static_cast<IXMLDOMNode *>(parent)->appendChild(elem, 0);
     }
     else
     {
-        hr = ((int(__stdcall *)(void *, void *))(*(void ***)document)[46])(document, name);
+        hr = doc->putref_documentElement(elem);
     }
     if (hr >= 0)
     {
-        *outElement = name;
+        *outElement = elem;
         return true;
     }
-    ((int(__stdcall *)(void *))(*(void ***)name)[2])(name);
+    elem->Release();
     return false;
 }
 
@@ -1372,10 +1320,10 @@ bool GraphicsStructures::PHYToXMLBuilder::SetAttribute(void *element, void *name
 {
     BSTR bstrValue = SysAllocString((const OLECHAR *)value);
     BSTR bstrName = SysAllocString((const OLECHAR *)name);
-    PHYVariant v;
-    v.vt = 8;
+    VARIANT v;
+    v.vt = VT_BSTR;
     v.bstrVal = bstrValue;
-    int hr = ((PHYSetAttrFn)(*(void ***)element)[45])(element, bstrName, v);
+    HRESULT hr = static_cast<IXMLDOMElement *>(element)->setAttribute(bstrName, v);
     SysFreeString(bstrName);
     SysFreeString(bstrValue);
     return hr >= 0;

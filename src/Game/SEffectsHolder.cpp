@@ -152,13 +152,8 @@ void SEffectsHolder::StartHeldVisualEffect(int effectId)
     }
     if (manager)
     {
-        typedef void (EffectsManager::*ForEachRefFn)(SEffectsHolder *, const EffectMatcherVector &,
-                                                     int (EffectsManager::*)(SEffectsHolder *, CGameEffect *));
-        (manager->*reinterpret_cast<ForEachRefFn>(
-                       static_cast<void (EffectsManager::*)(SEffectsHolder *, EffectMatcherVector *,
-                                                            int (EffectsManager::*)(SEffectsHolder *, CGameEffect *))>(
-                           &EffectsManager::ForEachMatchingEffect)))(
-            this, EffectMatcherVector(EffectMatcher::IdIs, effectId, false), &EffectsManager::StartHeldVisualCallback);
+        manager->ForEachMatchingEffect(this, &EffectMatcherVector(EffectMatcher::IdIs, effectId, false),
+                                       &EffectsManager::StartHeldVisualCallback);
     }
 }
 

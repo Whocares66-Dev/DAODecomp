@@ -39,11 +39,6 @@ namespace ECResMan
 void __cdecl ReloadChangedResources(bool flag);
 }
 
-namespace GUI
-{
-void __stdcall ShowDialogBoxOk(unsigned int stringId);
-}
-
 #define LOG(line, ...)                                                                                                 \
     if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
     ECLog::Log((ECLog *)EngineServices::GetLog(), L".\\DADM.cpp", line, 14, __VA_ARGS__)
@@ -190,7 +185,7 @@ bool DADM::QueueStartServiceTask()
         if (edi != 0)
         {
             StartDADMServiceTask *t = new StartDADMServiceTask(edi);
-            reinterpret_cast<Multithreading::ThreadManager *>(Multithreading::ThreadManager::Get())->QueueTask(t, task);
+            Multithreading::ThreadManager::Get()->QueueTask(t, task);
             ok = true;
         }
     }
@@ -798,7 +793,7 @@ void DADM::ClearContentEntries()
             contentEntries[i] = 0;
         }
     }
-    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&contentEntries)->Clear(false);
+    contentEntries.Clear(false);
 }
 
 // From src/Online/0x004A7020_DADM_ClearMessageEntries.cpp
@@ -836,7 +831,7 @@ void DADM::ClearOfferEntries()
             offers[i] = 0;
         }
     }
-    reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&offers)->Clear(false);
+    offers.Clear(false);
 }
 
 static __forceinline DADM::MessageEntry *NewMessageEntry()
@@ -894,8 +889,7 @@ void DADM::ApplyInstalledContent(bool apply, bool success)
                             _ReadWriteBarrier();
                             if (t != 0)
                             {
-                                typedef void(__thiscall * DialogCallback)(PRCGUIShared *, unsigned int);
-                                reinterpret_cast<DialogCallback>(&GUI::ShowDialogBoxOk)(t, 0x63591);
+                                t->ShowDialogBoxOk(0x63591);
                                 addInWarningShown = true;
                             }
                             break;
@@ -935,13 +929,12 @@ DADM::MessageEntry *DADM::AddMessageEntry(int requestId, void *s1, void *s2, voi
         entry = NewMessageEntry();
     }
     {
-        unsigned id = (unsigned)entry;
         entry->requestId = requestId;
         entry->name4 = *(const ECBase::ECString *)s1;
         entry->name20 = *(const ECBase::ECString *)s2;
         entry->name3c = *(const ECBase::ECString *)s3;
         entry->state = kind;
-        reinterpret_cast<std::vector<unsigned int> *>(&messages)->push_back(id);
+        messages.push_back(entry);
     }
     return entry;
 }
@@ -1067,12 +1060,11 @@ void DADM::ProcessStatusMessage(int requestId, ECBase::ECString *s1, ECBase::ECS
     bool dirty = true, checkPrompt = false;
     int contentIndex = -1, messageIndex = -1, downloadIndex = -1;
     ContentManager *cm = 0;
-    // OnlineFeatures +0x6D24 is the object the exe passes in ecx to ShowDownloadFailedPopup.
-    DADM *popup = 0;
+    PRCGUIShared *popup = 0;
     if (EclipseGame::Get())
     {
         cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
-        popup = reinterpret_cast<DADM *>(EclipseGame::Get()->GetOnlineFeatures()->contentManager2);
+        popup = EclipseGame::Get()->GetOnlineFeatures()->contentManager2;
     }
     unsigned i;
     for (i = 0; i < contentEntries.size(); ++i)
@@ -1355,8 +1347,7 @@ void DADM::RetryInstall(int contentId)
         PRCGUIShared *context = features->contentManager2;
         if (context)
         {
-            typedef void(__thiscall * DialogCallback)(PRCGUIShared *, unsigned int);
-            reinterpret_cast<DialogCallback>(&GUI::ShowDialogBoxOk)(context, 0x61daf);
+            context->ShowDialogBoxOk(0x61daf);
         }
     }
 }
@@ -1379,8 +1370,7 @@ void DADM::RetryDownload(int contentId)
         OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
         if (features->contentManager2)
         {
-            typedef void(__thiscall * DialogCallback)(PRCGUIShared *, unsigned int);
-            reinterpret_cast<DialogCallback>(&GUI::ShowDialogBoxOk)(features->contentManager2, 0x61daf);
+            features->contentManager2->ShowDialogBoxOk(0x61daf);
         }
     }
 }
@@ -1578,7 +1568,7 @@ void DADM::Update()
             LOG(0x288, L"Connected to DADM Control Server!");
             state = 4;
             isConfigured = 0;
-            if (SendConfiguration(*reinterpret_cast<const ECBase::PoolString *>(this)))
+            if (SendConfiguration(documentsPath))
             {
                 LOG(0x28f, L"Successfully configured DADM!");
             }
@@ -1708,7 +1698,7 @@ void DADM::Update()
 }
 
 // FUNCTION: 0x004B2DF0
-void DADM::ShowDownloadFailedPopup()
+void PRCGUIShared::ShowDownloadFailedPopup()
 {
     PopupData popup;
 

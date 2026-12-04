@@ -26,10 +26,9 @@ struct Wrapper
     char *limit;
     char *unkC;
     char *initial;
+    Wrapper *AppendRange(const char *first, const char *last);
     void Append(const char *);
 };
-char **__fastcall FUN_0042E6E0(char **, void *, const char *, const char *);
-typedef char **(__thiscall *Append)(Wrapper *, const char *, const char *);
 struct Buffers
 {
     int lineData[64];
@@ -59,8 +58,8 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
     if (prefix)
     {
         sprintf(((char *)local.b.tempData), "%s ", prefix);
-        ((Append)FUN_0042E6E0)(&local.w, ((char *)local.b.tempData),
-                               ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
+        local.w.AppendRange(((char *)local.b.tempData),
+                            ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
     }
     if (packet->subtype & 0x80000000)
     {
@@ -79,16 +78,16 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
     else
     {
         sprintf(((char *)local.b.tempData), "0x%02x%02x%02x%02x ", a, c, d, e);
-        ((Append)FUN_0042E6E0)(&local.w, ((char *)local.b.tempData),
-                               ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
+        local.w.AppendRange(((char *)local.b.tempData),
+                            ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
     }
     if (packet->subtype)
     {
         sprintf(((char *)local.b.tempData), "0x%08x ", packet->subtype);
-        ((Append)FUN_0042E6E0)(&local.w, ((char *)local.b.tempData),
-                               ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
+        local.w.AppendRange(((char *)local.b.tempData),
+                            ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
     }
-    ((Append)FUN_0042E6E0)(&local.w, "{", "{" + 1);
+    local.w.AppendRange("{", "{" + 1);
     unsigned char *p = (unsigned char *)packet->payload;
     unsigned char *value = (unsigned char *)(((char *)local.b.tempData) + 256);
     bool first = true;
@@ -106,8 +105,8 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
                 local.w.end = local.w.begin;
             }
         }
-        ((Append)FUN_0042E6E0)(&local.w, ((char *)local.b.tempData),
-                               ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
+        local.w.AppendRange(((char *)local.b.tempData),
+                            ((char *)local.b.tempData) + strlen(((char *)local.b.tempData)));
         p += n;
         if (*p == '\n')
         {
@@ -118,7 +117,7 @@ void FUN_0042F070(Fesl::FeslAriesPacket *packet, const char *prefix)
             first = true;
         n = DirtySDK::TagFieldGetDelim(p, value, 128, (unsigned char *)"");
     }
-    ((Append)FUN_0042E6E0)(&local.w, "}\n", "}\n" + 2);
+    local.w.AppendRange("}\n", "}\n" + 2);
     DAT_00C1D9E8->Write(local.w.begin);
     if (local.w.limit - local.w.begin > 1)
     {

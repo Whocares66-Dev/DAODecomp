@@ -72,14 +72,14 @@ Multithreading::Thread::~Thread()
 // FUNCTION: 0x004E63A0
 int Multithreading::Thread::Run()
 {
-    ThreadManager *mgr = (ThreadManager *)ThreadManager::Get();
+    ThreadManager *mgr = ThreadManager::Get();
     {
         reinterpret_cast<void(__thiscall *)(ThreadManager *, unsigned int, const char *)>(
             &ThreadManager::SetThreadName)(mgr, 0xffffffff, name.ToNarrow().c_str());
     }
     for (;;)
     {
-        Task *waiter = (Task *)mgr->GetNextTask(threadIndex);
+        Task *waiter = mgr->GetNextTask(threadIndex);
         if (mgr->IsShuttingDown())
         {
             if (waiter == 0)
@@ -90,9 +90,9 @@ int Multithreading::Thread::Run()
                     Task *p;
                     do
                     {
-                        p = (Task *)mgr->GetNextTask(threadIndex);
+                        p = mgr->GetNextTask(threadIndex);
                     } while (p == 0);
-                    reinterpret_cast<int(__thiscall *)(Task *, float)>((*reinterpret_cast<void ***>(p))[2])(p, 100.0f);
+                    p->Execute(100.0f);
                 }
                 finishSignaled = true;
                 return 0;
@@ -100,11 +100,10 @@ int Multithreading::Thread::Run()
         }
         if (waiter != 0)
         {
-            if (reinterpret_cast<int(__thiscall *)(Task *, float)>((*reinterpret_cast<void ***>(waiter))[2])(
-                    waiter, 1.0f / 60.0f) == 2)
+            if (waiter->Execute(1.0f / 60.0f) == 2)
             {
                 Task *task = waiter->statusTask;
-                ((ThreadManager *)ThreadManager::Get())->QueueTask(waiter, task);
+                ThreadManager::Get()->QueueTask(waiter, task);
             }
         }
     }

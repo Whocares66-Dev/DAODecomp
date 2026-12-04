@@ -4,10 +4,10 @@
 #include "Gff4/ListReader.h"
 #include "Gff4/Field.h"
 
-static __forceinline void SetList(Gff4::ListReader &list, void *data, const Gff4::ImageHeader *image, unsigned int size,
-                                  unsigned int type)
+static __forceinline void SetList(Gff4::ListReader &list, unsigned int firstOffset, unsigned int secondOffset,
+                                  const Gff4::ImageHeader *image, unsigned int size, unsigned int type)
 {
-    list.base = data;
+    list.base = const_cast<char *>(reinterpret_cast<const char *>(image) + firstOffset + secondOffset);
     list.imageAddress = reinterpret_cast<unsigned int>(image);
     list.imageSize = size;
     list.elementType = type;
@@ -18,16 +18,6 @@ static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
     return list.first ? *list.first : 0;
 }
 
-// VC8 uses a hidden pointer when returning an aggregate by value.
-typedef Gff4::StructReader *(Gff4::ListReader::*ReadStructInto)(Gff4::StructReader *, unsigned int);
-
-static __forceinline void ReadStructElement(Gff4::ListReader &list, Gff4::StructReader &out, unsigned int index)
-{
-    (list.*reinterpret_cast<ReadStructInto>(&Gff4::ListReader::GetStructElement))(&out, index);
-}
-
-// VC8 passes the result string in the first, hidden stack argument.
-typedef ECBase::ECString (Gff4::StructReader::*ReadStringValue)(unsigned int, const ECBase::ECString &);
 extern const unsigned int DAT_00AF046C;
 
 // From src/Resources/0x004ECDD0_G2DA_FreeImage.cpp
@@ -185,8 +175,7 @@ int G2DA::FindColumn(unsigned int columnHash)
     int off;
     if (f != 0 && (off = *(int *)((char *)sr.dataPtr + f->offset)) != -1)
     {
-        SetList(lr, reinterpret_cast<char *>(sr.image) + off + sr.image->dataBase, sr.image, sr.imageSize,
-                static_cast<unsigned short>(f->typeWord));
+        SetList(lr, off, sr.image->dataBase, sr.image, sr.imageSize, static_cast<unsigned short>(f->typeWord));
     }
     else
     {
@@ -227,8 +216,7 @@ int G2DA::FindRow(int rowId)
     int off;
     if (f != 0 && (off = *(int *)((char *)sr.dataPtr + f->offset)) != -1)
     {
-        SetList(lr, reinterpret_cast<char *>(sr.image) + off + sr.image->dataBase, sr.image, sr.imageSize,
-                static_cast<unsigned short>(f->typeWord));
+        SetList(lr, off, sr.image->dataBase, sr.image, sr.imageSize, static_cast<unsigned short>(f->typeWord));
     }
     else
     {
@@ -313,19 +301,11 @@ bool G2DA::GetStringByIndices(int rowIndex, int columnIndex, void *out)
     }
     else
     {
-        unsigned int elemSize = static_cast<unsigned short>(field->typeWord);
-
-        char *base = (char *)root.image;
-        unsigned int dataOffset = root.image->dataBase;
-        list.base = base + dataOffset + listOffset;
-        list.imageAddress = reinterpret_cast<unsigned int>(root.image);
-        list.imageSize = root.imageSize;
-        list.elementType = elemSize;
+        SetList(list, root.image->dataBase, listOffset, root.image, root.imageSize,
+                static_cast<unsigned short>(field->typeWord));
     }
     Gff4::StructReader row = list.GetStructElement(rowIndex);
-    *static_cast<ECBase::ECString *>(out) =
-        (row.*reinterpret_cast<ReadStringValue>(&Gff4::StructReader::ReadWStringById))(columnIndex + 0x2715,
-                                                                                       ECBase::ECString());
+    *static_cast<ECBase::ECString *>(out) = row.ReadWStringById(columnIndex + 0x2715, ECBase::ECString());
     return true;
 }
 
@@ -354,11 +334,8 @@ bool G2DA::GetFloatByIndices(int rowIndex, int columnIndex, float *out)
     }
     else
     {
-        unsigned int flag = static_cast<unsigned short>(field->typeWord);
-        list.base = (char *)root.image + root.image->dataBase + v;
-        list.imageAddress = reinterpret_cast<unsigned int>(root.image);
-        list.imageSize = root.imageSize;
-        list.elementType = flag;
+        SetList(list, v, root.image->dataBase, root.image, root.imageSize,
+                static_cast<unsigned short>(field->typeWord));
     }
     Gff4::StructReader row = list.GetStructElement(rowIndex);
     *(float *)&rowIndex = 0.0f;
@@ -386,12 +363,8 @@ bool G2DA::GetIntByIndices(int rowIndex, int columnIndex, int *out)
     }
     else
     {
-        unsigned int stride = static_cast<unsigned short>(f->typeWord);
-        unsigned char *img = (unsigned char *)root.image;
-        list.base = (char *)img + value + root.image->dataBase;
-        list.imageAddress = reinterpret_cast<unsigned int>(img);
-        list.imageSize = root.imageSize;
-        list.elementType = stride;
+        SetList(list, value, root.image->dataBase, root.image, root.imageSize,
+                static_cast<unsigned short>(f->typeWord));
     }
     Gff4::StructReader item = list.GetStructElement(rowIndex);
     unsigned int col = columnIndex + 0x2715;
@@ -455,8 +428,7 @@ bool G2DA::GetRowStruct(int rowIndex, void *out)
     int count;
     if (f != 0 && (off = *(int *)((char *)sr.dataPtr + f->offset)) != -1)
     {
-        SetList(lr, reinterpret_cast<char *>(sr.image) + off + sr.image->dataBase, sr.image, sr.imageSize,
-                static_cast<unsigned short>(f->typeWord));
+        SetList(lr, off, sr.image->dataBase, sr.image, sr.imageSize, static_cast<unsigned short>(f->typeWord));
     }
     else
     {
@@ -480,13 +452,11 @@ bool G2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
 {
     Gff4::ListReader list;
     Gff4::StructReader root;
-    Gff4::StructReader row;
-    Gff4::TemplateView viewBuf;
     ((Gff4::ImageView *)imageData)->GetRootStructReader(&root);
     const Gff4::ImageHeader *hdr = static_cast<const Gff4::ImageHeader *>(imageData->data);
     if (hdr->words[4] == 0x322e3056)
     {
-        Gff4::Field *field = ((Gff4::TemplateView *)root.GetTemplateView(&viewBuf))->FindFieldById(0x2712);
+        Gff4::Field *field = root.GetTemplateView().FindFieldById(0x2712);
         int idx;
         if (field == 0 || (idx = *(int *)((char *)root.dataPtr + field->offset)) == -1)
         {
@@ -497,67 +467,64 @@ bool G2DA::GetCellTypeByIndices(int rowIndex, int columnIndex, int *out)
         }
         else
         {
-            unsigned int sz = static_cast<unsigned short>(field->typeWord);
-            list.base = (char *)(root.image->dataBase + (int)root.image + idx);
-            list.imageAddress = reinterpret_cast<unsigned int>(root.image);
-            list.imageSize = root.imageSize;
-            list.elementType = sz;
+            SetList(list, idx, root.image->dataBase, root.image, root.imageSize,
+                    static_cast<unsigned short>(field->typeWord));
         }
-        ReadStructElement(list, row, columnIndex);
+        Gff4::StructReader row = list.GetStructElement(columnIndex);
         *(unsigned char *)&columnIndex = 0;
-        Gff4::Field *f2 = ((Gff4::TemplateView *)row.GetTemplateView(&viewBuf))->FindFieldById(0x2af7);
+        Gff4::Field *f2 = row.GetTemplateView().FindFieldById(0x2af7);
         unsigned char b = row.ReadByte(f2, (unsigned char *)&columnIndex);
         *out = b;
         return true;
     }
-    Gff4::Field *field3 = ((Gff4::TemplateView *)root.GetTemplateView(&viewBuf))->FindFieldById(0x2713);
-    int idx3;
-    if (field3 == 0 || (idx3 = *(int *)((char *)root.dataPtr + field3->offset)) == -1)
-    {
-        list.base = 0;
-        list.imageAddress = 0;
-        list.imageSize = 0;
-        list.elementType = 0xffffffff;
-    }
     else
     {
-        unsigned int sz3 = static_cast<unsigned short>(field3->typeWord);
-        list.base = (char *)(root.image->dataBase + idx3 + (int)root.image);
-        list.imageAddress = reinterpret_cast<unsigned int>(root.image);
-        list.imageSize = root.imageSize;
-        list.elementType = sz3;
-    }
-    ReadStructElement(list, row, rowIndex);
-    Gff4::Field *f4;
-    if (row.dataPtr == 0)
-        goto fail;
-    f4 = ((Gff4::TemplateView *)row.GetTemplateView(&viewBuf))->FindFieldById(columnIndex + 0x2715);
-    if (f4 == 0)
-    {
-    fail:
-        return false;
-    }
-    {
-        bool result = true;
-        switch (f4->typeWord)
+        Gff4::Field *field3 = root.GetTemplateView().FindFieldById(0x2713);
+        int idx3;
+        if (field3 == 0 || (idx3 = *(int *)((char *)root.dataPtr + field3->offset)) == -1)
         {
-        case 0xe:
-            *out = 0;
-            break;
-        case 5:
-            *out = 1;
-            break;
-        case 8:
-            *out = 2;
-            break;
-        case 0:
-            *out = 3;
-            break;
-        default:
-            result = false;
-            break;
+            list.base = 0;
+            list.imageAddress = 0;
+            list.imageSize = 0;
+            list.elementType = 0xffffffff;
         }
-        return result;
+        else
+        {
+            SetList(list, idx3, root.image->dataBase, root.image, root.imageSize,
+                    static_cast<unsigned short>(field3->typeWord));
+        }
+        Gff4::StructReader row = list.GetStructElement(rowIndex);
+        Gff4::Field *f4;
+        if (row.dataPtr == 0)
+            goto fail;
+        f4 = row.GetTemplateView().FindFieldById(columnIndex + 0x2715);
+        if (f4 == 0)
+        {
+        fail:
+            return false;
+        }
+        {
+            bool result = true;
+            switch (f4->typeWord)
+            {
+            case 0xe:
+                *out = 0;
+                break;
+            case 5:
+                *out = 1;
+                break;
+            case 8:
+                *out = 2;
+                break;
+            case 0:
+                *out = 3;
+                break;
+            default:
+                result = false;
+                break;
+            }
+            return result;
+        }
     }
 }
 
@@ -577,8 +544,7 @@ bool G2DA::NumberRows(unsigned int first)
     int off;
     if (f != 0 && (off = *(int *)((char *)sr.dataPtr + f->offset)) != -1)
     {
-        SetList(lr, reinterpret_cast<char *>(sr.image) + off + sr.image->dataBase, sr.image, sr.imageSize,
-                static_cast<unsigned short>(f->typeWord));
+        SetList(lr, off, sr.image->dataBase, sr.image, sr.imageSize, static_cast<unsigned short>(f->typeWord));
     }
     else
     {

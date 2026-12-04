@@ -62,7 +62,8 @@ int Renderer::FBEffectBuilderXML2::PopState()
         int previous = items.PopBack();
         ECStack<int>::Cursor cursor;
         // The exe passes the same list storage to the stack cursor accessor.
-        stateValue = *reinterpret_cast<ECStack<int> &>(items).Top(&cursor);
+        ECBase::ECList<int> &stackList = items;
+        stateValue = *static_cast<ECStack<int> &>(stackList).Top(&cursor);
         return previous;
     }
     return 10;
@@ -515,11 +516,9 @@ Renderer::FBEffectBuilderXML2::FBEffectBuilderXML2(void *parser, std::vector<Fra
     resource = 0;
     stage = 0;
     filter = 0;
-    // The initial state occupies the parser argument slot after the handle is
-    // saved.
-    parser = 0;
+    int initialState = 0;
     stateValue = 0;
-    items.push_back(reinterpret_cast<const int &>(parser));
+    items.push_back(initialState);
     ++counter;
     XML_ParserReset(expat, 0);
     XML_SetUserData(expat, this);

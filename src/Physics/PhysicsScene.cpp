@@ -109,11 +109,6 @@ void *__cdecl ToNxQuat(void *out, void *in);
 } // namespace Physics
 
 #define FromNxVec3(v) (reinterpret_cast<Vector3f(__cdecl *)(const NxVec3 &)>(&Physics::ToNxVec3)(v))
-#define CallToNxVec3(dst, src)                                                                                         \
-    (reinterpret_cast<float *(__cdecl *)(float *, const float *)>(&Physics::ToNxVec3)(dst, src))
-#define CallToNxExtendedVec3(v)                                                                                        \
-    (reinterpret_cast<NxExtendedVec3(__cdecl *)(const ::Vector3 &)>(&Physics::ToNxExtendedVec3)(v))
-#define CallToNxQuat(q) (reinterpret_cast<NxQuat(__cdecl *)(const Quaternion &)>(&Physics::ToNxQuat)(q))
 
 static __forceinline void SetHitPoint(Math::CollisionOutputParameter *out, const Vector3f &v)
 {
@@ -151,29 +146,6 @@ static __forceinline Physics::ShapeUserRecord *ShapeRecordsData(ECBase::ECDynArr
     return 0U < n ? arr.RawFirst() : &ECBase::ECDynArray<Physics::ShapeUserRecord>::s_default;
 }
 
-// Preserve the caller's AL test despite PhysicsObject.h declaring slot 17
-// (SetKinematic) void.
-static __forceinline bool ReadKinematicResult(Physics::PhysicsObject *object)
-{
-    typedef bool(__thiscall * Call)(Physics::PhysicsObject *);
-    return reinterpret_cast<Call>((*reinterpret_cast<void ***>(object))[0x44 / 4])(object);
-}
-
-// PhysicsObject slot 18 (GetOwnerSimulatable / f48 in overlap reports).
-static __forceinline Physics::ISimulatable *ReadOwnerSimulatable(Physics::PhysicsObject *object)
-{
-    typedef Physics::ISimulatable *(__thiscall * Call)(Physics::PhysicsObject *);
-    return reinterpret_cast<Call>((*reinterpret_cast<void ***>(object))[0x48 / 4])(object);
-}
-
-// IPhysicsController slot 24 (+0x60: returns the underlying PhysX
-// NxController*).
-static __forceinline NxController *GetControllerNx(Physics::IPhysicsController *controller)
-{
-    typedef NxController *(__thiscall * Call)(Physics::IPhysicsController *);
-    return reinterpret_cast<Call>((*reinterpret_cast<void ***>(controller))[0x60 / 4])(controller);
-}
-
 static __forceinline void SubtractVec(__m128 &d, const __m128 &o, const __m128 &e)
 {
     d = _mm_sub_ps(e, o);
@@ -197,7 +169,7 @@ struct __declspec(align(16)) CapsuleVec
 
 static __forceinline const ::Vector3 &DivideCapsuleVec(const CapsuleVec &v, float s, CapsuleVec &out)
 {
-    return *reinterpret_cast<const ::Vector3 *>(::Vector3::DivideScalar(&out, const_cast<CapsuleVec *>(&v), s));
+    return *static_cast<const ::Vector3 *>(::Vector3::DivideScalar(&out, const_cast<CapsuleVec *>(&v), s));
 }
 
 struct ControllerHitReportBlock
@@ -205,15 +177,6 @@ struct ControllerHitReportBlock
     int unk0;
     Physics::PhysicsControllerHitReport report;
     __forceinline ControllerHitReportBlock() : unk0(0), report()
-    {
-    }
-};
-
-struct RaycastAllSegmentLocals
-{
-    Multithreading::ScopedLock lock;
-    NxGroupsMask filter;
-    __forceinline RaycastAllSegmentLocals(void *p) : lock(p, false)
     {
     }
 };
@@ -351,19 +314,9 @@ bool Physics::PhysicsScene::RaycastAnySegment(const float *origin, const float *
 // FUNCTION: 0x008212F0
 bool Physics::PhysicsScene::RaycastAnyRay(const float *origin, const float *dir, unsigned int hitMask, bool flag)
 {
-    float dirN[3];
-    float originN[3];
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    float *d = CallToNxVec3(dirN, dir);
-    float *o = CallToNxVec3(originN, origin);
-    NxRay ray;
-    ray.orig.x = o[0];
-    ray.orig.y = o[1];
-    ray.orig.z = o[2];
-    ray.dir.x = d[0];
-    ray.dir.y = d[1];
-    ray.dir.z = d[2];
+    NxRay ray(ToNxVec3(origin), ToNxVec3(dir));
     NxGroupsMask mask;
     mask.bits0 = hitMask;
     mask.bits1 = 0;
@@ -415,7 +368,8 @@ Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *
         SCtrlCapsuleDesc *cap = static_cast<SCtrlCapsuleDesc *>(desc);
         ControllerHitReportBlock *hit = new ControllerHitReportBlock;
         NxCapsuleControllerDesc cd;
-        cd.position = CallToNxExtendedVec3(reinterpret_cast<const Vector3 &>(cap->position));
+        NxExtendedVec3 pos;
+        memcpy(&cd.position, ToNxExtendedVec3(&pos.x, &cap->position.x), sizeof(NxExtendedVec3));
         cd.upDirection = ToNxControllerUpAxis(&cap->upAxis);
         cd.slopeLimit = cap->slope;
         cd.stepOffset = cap->step;
@@ -425,8 +379,7 @@ Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *
         cd.height = cap->height;
         cd.userData = hit;
         ::NxController *sh = controllerManager->createController(nxScene, cd);
-        return reinterpret_cast<IPhysicsController *>(
-            new PhysicsControllerCapsule(this, reinterpret_cast<IPhysicsControllerShape *>(sh)));
+        return new PhysicsControllerCapsule(this, reinterpret_cast<IPhysicsControllerShape *>(sh));
     }
     case 1: {
         struct BoxDescView : public SCtrlDesc
@@ -436,7 +389,8 @@ Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *
         BoxDescView *box = static_cast<BoxDescView *>(desc);
         ControllerHitReportBlock *hit = new ControllerHitReportBlock;
         NxBoxControllerDesc bd;
-        bd.position = CallToNxExtendedVec3(reinterpret_cast<const Vector3 &>(box->position));
+        NxExtendedVec3 pos;
+        memcpy(&bd.position, ToNxExtendedVec3(&pos.x, &box->position.x), sizeof(NxExtendedVec3));
         bd.upDirection = ToNxControllerUpAxis(&box->upAxis);
         bd.slopeLimit = box->slope;
         bd.stepOffset = box->step;
@@ -445,8 +399,7 @@ Physics::IPhysicsController *Physics::PhysicsScene::CreateController(SCtrlDesc *
         bd.callback = &hit->report;
         bd.userData = hit;
         ::NxController *sh = controllerManager->createController(nxScene, bd);
-        return reinterpret_cast<IPhysicsController *>(
-            new PhysicsControllerBox(this, reinterpret_cast<Physics::NxController *>(sh)));
+        return new PhysicsControllerBox(this, sh);
     }
     }
     return result;
@@ -868,8 +821,8 @@ void Physics::PhysicsScene::GetFilteredContacts(void *out)
     static_cast<ECBase::ECDynArray<Contact> *>(out)->ReserveContactVector(v.InlineSize());
     for (int i = v.InlineSize() - 1; i >= 0; --i)
     {
-        if ((v[i].ownerA && ReadKinematicResult(static_cast<PhysicsObject *>(v[i].ownerA))) ||
-            (v[i].ownerB && ReadKinematicResult(static_cast<PhysicsObject *>(v[i].ownerB))))
+        if ((v[i].ownerA && static_cast<PhysicsActor *>(v[i].ownerA)->ReturnsFalse()) ||
+            (v[i].ownerB && static_cast<PhysicsActor *>(v[i].ownerB)->ReturnsFalse()))
         {
             static_cast<ECBase::ECDynArray<Contact> *>(out)->push_back(v[i]);
         }
@@ -996,7 +949,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
         Math::CollisionOutputParameter storage;
         Math::CollisionOutputParameter *record = &storage;
         NxActor *actor = &hit.shape->getActor();
-        PhysicsActor *owner = reinterpret_cast<PhysicsActor *>(GetActorOwner(actor));
+        PhysicsActor *owner = GetActorOwner(actor);
         hitOwner = owner;
         if (owner)
         {
@@ -1063,9 +1016,19 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                     NxVec3 rel = corners[i] - projCenter;
                     float sign = (rel.dot(perp) < 0.0f) ? -1.0f : 1.0f;
                     rel = corners[i] - rayStart;
-                    Math::Vector4f v1;
-                    reinterpret_cast<Vector3f *(__cdecl *)(void *, const NxVec3 &)>(&Physics::ToNxVec3)(&v1, rel);
-                    dots[i] = FromNxVec3(rayEnd - rayStart).Dot(reinterpret_cast<const Vector3f &>(v1)) * sign;
+                    struct __declspec(align(16)) AlignedNxVec3
+                    {
+                        NxVec3 v;
+                    };
+                    AlignedNxVec3 v1 = {Physics::ToNxVec3(&rel.x)};
+                    struct Dot34
+                    {
+                        static __forceinline float call(const Vector3f &a, const NxVec3 &b)
+                        {
+                            return a.x * b.x + a.y * b.y + a.z * b.z;
+                        }
+                    };
+                    dots[i] = Dot34::call(FromNxVec3(rayEnd - rayStart), v1.v) * sign;
                 }
 
                 float maxVal = 0.0f;
@@ -1124,31 +1087,58 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                 NxCapsuleShape *capsule = static_cast<NxCapsuleShape *>(hit.shape);
                 Math::Vector4f rayStart;
                 reinterpret_cast<void(__cdecl *)(void *, const NxVec3 &)>(&Physics::ToNxVec3)(&rayStart, ray.orig);
+                struct Vec4Ops
+                {
+                    static __forceinline Vector3f Sub(const Math::Vector4f &a, const Math::Vector4f &b)
+                    {
+                        return Vector3f(_mm_sub_ps(a.v, b.v));
+                    }
+                    static __forceinline Vector3f Add(const Vector3f &a, const Math::Vector4f &b)
+                    {
+                        return Vector3f(_mm_add_ps(a.simd, b.v));
+                    }
+                    static __forceinline Vector3f Seg(const Math::Vector4f &c, const NxVec3 &a)
+                    {
+                        Vector3f av(a.x, a.y, a.z);
+                        return Vector3f(_mm_sub_ps(_mm_add_ps(c.v, av.simd), c.v));
+                    }
+                    static __forceinline Vector3f Scaled(const NxVec3 &a, const float &dist)
+                    {
+                        float dx = a.x;
+                        float sc = dist;
+                        return Vector3f(dx * sc, a.y * sc, a.z * sc);
+                    }
+                    static __forceinline void Assign(Math::Vector4f &dst, const Vector3f &src)
+                    {
+                        dst.v = src.simd;
+                    }
+                };
                 Math::Vector4f rayEnd;
                 reinterpret_cast<void(__cdecl *)(void *, const NxVec3 &)>(&Physics::ToNxVec3)(
-                    &rayEnd, maxDistance * ray.dir + ray.orig);
-                Vector3f rayDir = reinterpret_cast<Vector3f &>(rayEnd) - reinterpret_cast<Vector3f &>(rayStart);
+                    &rayEnd, ray.orig + ray.dir * maxDistance);
+                Vector3f rayDir = Vec4Ops::Sub(rayEnd, rayStart);
                 Math::Vector4f center;
                 reinterpret_cast<void(__cdecl *)(void *, const NxVec3 &)>(&Physics::ToNxVec3)(
                     &center, capsule->getGlobalPosition());
 
                 NxVec3 worldAxis = capsule->getGlobalOrientation() * NxVec3(0.0f, 1.0f, 0.0f);
-                Math::Vector4f axis;
-                reinterpret_cast<void(__cdecl *)(void *, const NxVec3 &)>(&Physics::ToNxVec3)(&axis, worldAxis);
+                struct __declspec(align(16)) AlignedNxVec3
+                {
+                    NxVec3 v;
+                };
+                AlignedNxVec3 axis = {Physics::ToNxVec3(&worldAxis.x)};
                 float height = capsule->getHeight();
                 float radius = capsule->getRadius();
 
-                Vector3f origin = reinterpret_cast<Vector3f &>(rayStart);
+                Math::Vector4f origin(rayStart);
                 float t = ((center.x - origin.x) * rayDir.x + (center.y - origin.y) * rayDir.y +
                            (center.z - origin.z) * rayDir.z) /
                           (rayDir.x * rayDir.x + rayDir.y * rayDir.y + rayDir.z * rayDir.z);
-                Vector3f closestOnRay = Vector3f(rayDir) * t + reinterpret_cast<Vector3f &>(rayStart);
+                Vector3f closestOnRay = Vec4Ops::Add(Vector3f(rayDir) * t, rayStart);
 
-                Vector3f axisSeg =
-                    (reinterpret_cast<Vector3f &>(center) + Vector3f(reinterpret_cast<Vector3f &>(axis))) -
-                    reinterpret_cast<Vector3f &>(center);
-                const Vector3f &endPt = reinterpret_cast<Vector3f &>(rayEnd);
-                Vector3f base = reinterpret_cast<Vector3f &>(center);
+                Vector3f axisSeg = Vec4Ops::Seg(center, axis.v);
+                const Math::Vector4f &endPt = rayEnd;
+                Vector3f base(center.x, center.y, center.z);
                 t = ((closestOnRay.y - base.y) * axisSeg.y + (closestOnRay.x - base.x) * axisSeg.x +
                      (closestOnRay.z - base.z) * axisSeg.z) /
                     ((endPt.x - base.x) * axisSeg.x + (endPt.y - base.y) * axisSeg.y + (endPt.z - base.z) * axisSeg.z);
@@ -1158,8 +1148,7 @@ bool Physics::RaycastReportAll::onHit(const NxRaycastHit &hit)
                 if (!(lo < t))
                     t = lo;
 
-                reinterpret_cast<Vector3f &>(center) =
-                    reinterpret_cast<Vector3f &>(axis).ScaledDirection(t) + reinterpret_cast<Vector3f &>(center);
+                Vec4Ops::Assign(center, Vec4Ops::Add(Vec4Ops::Scaled(axis.v, t), center));
                 record->f30 = AngleToSphereEdgeDegrees(&rayStart, &rayEnd, &center, radius);
                 record->writtenFields |= 0x40;
                 break;
@@ -1299,15 +1288,13 @@ void Physics::PhysicsScene::ProcessQueuedControllerReleases()
         IPhysicsController **end = controllerReleaseQueue.End();
         if (cur == end)
             break;
-        ::NxController *c = GetControllerNx(*cur);
+        ::NxController *c = static_cast<PhysicsControllerBox *>(*cur)->GetNxBoxController();
         if (c != 0)
         {
             void *p = c->getUserData();
             if (p != 0)
             {
-                reinterpret_cast<PhysicsControllerHitReport *>(static_cast<char *>(p) + 4)
-                    ->PhysicsControllerHitReport::~PhysicsControllerHitReport();
-                ::operator delete(p);
+                delete static_cast<ControllerHitReportBlock *>(p);
             }
             controllerManager->releaseController(*c);
         }
@@ -1455,7 +1442,7 @@ bool Physics::PhysicsScene::SaveStaticPhysics(Pathfinding::Grid *grid, void **ou
         }
         else if (remove && removed)
         {
-            PhysicsActor *owner = reinterpret_cast<PhysicsActor *>(GetActorOwner(actor));
+            PhysicsActor *owner = GetActorOwner(actor);
             if (owner)
                 owner->ReleaseNxActor(actor);
         }
@@ -1742,11 +1729,10 @@ void Physics::PhysicsScene::PopFilter()
     mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
     nxScene->lockQueries();
-    nxScene->setFilterBool(
-        reinterpret_cast<const std::vector<bool>::const_iterator &>(filterValues.back()).operator*());
+    nxScene->setFilterBool(filterValues.back());
     nxScene->setFilterConstant0(filterMasks0.back());
     nxScene->setFilterConstant1(filterMasks1.back());
-    const bool &want = reinterpret_cast<const std::vector<bool>::const_iterator &>(filterValues.back()).operator*();
+    bool want = filterValues.back();
     bool cur = nxScene->getFilterBool();
     if (cur != want)
     {
@@ -1948,7 +1934,7 @@ Physics::PhysicsScene::~PhysicsScene()
         NxShape *const *shapes = actor->getShapes();
         for (unsigned int i = 0; i < count; ++i)
             DestroyShapeUserRecord(shapes[i]);
-        PhysicsObject *owner = reinterpret_cast<PhysicsObject *>(GetActorOwner(actor));
+        PhysicsActor *owner = GetActorOwner(actor);
         if (owner)
         {
             delete owner;
@@ -2197,17 +2183,7 @@ bool Physics::PhysicsScene::RaycastClosestSegmentMasked(void *out, const float *
         }
         {
             __declspec(align(16)) float nd[4];
-            float dn[3];
-            float og[3];
-            float *pn = CallToNxVec3(dn, (const float *)::Vector3::DivideScalar(nd, d, len));
-            float *po = CallToNxVec3(og, start);
-            NxRay ray;
-            ray.orig.x = po[0];
-            ray.orig.y = po[1];
-            ray.orig.z = po[2];
-            ray.dir.x = pn[0];
-            ray.dir.y = pn[1];
-            ray.dir.z = pn[2];
+            NxRay ray(ToNxVec3(start), ToNxVec3((const float *)::Vector3::DivideScalar(nd, d, len)));
             NxGroupsMask f;
             f.bits0 = mask;
             f.bits1 = 0;
@@ -2239,8 +2215,8 @@ void Physics::PhysicsScene::RaycastAllSegment(void *hits, const float *origin, c
 {
     const float *b = end;
     const float *a = origin;
-    RaycastAllSegmentLocals locals(&mutex);
-    locals.lock.Lock(-1);
+    Multithreading::ScopedLock lock(&mutex, false);
+    lock.Lock(-1);
     __declspec(align(16)) float d[4];
     SubtractVec(*(__m128 *)d, *(const __m128 *)a, *(const __m128 *)b);
     float len2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
@@ -2251,22 +2227,9 @@ void Physics::PhysicsScene::RaycastAllSegment(void *hits, const float *origin, c
         if (len <= 0.000001f)
             return;
         {
-            struct Buffers
-            {
-                float dir[3];
-                float org[3];
-                int scaled[7];
-            } buffers;
-            float *dirp = CallToNxVec3(buffers.dir, (float *)::Vector3::DivideScalar(buffers.scaled, d, len));
-            float *orgp = CallToNxVec3(buffers.org, a);
-            NxRay ray;
-            ray.orig.x = orgp[0];
-            ray.orig.y = orgp[1];
-            ray.orig.z = orgp[2];
-            ray.dir.x = dirp[0];
-            ray.dir.y = dirp[1];
-            ray.dir.z = dirp[2];
-            NxGroupsMask &filter = locals.filter;
+            __declspec(align(16)) float scaled[4];
+            NxRay ray(ToNxVec3(a), ToNxVec3((float *)::Vector3::DivideScalar(scaled, d, len)));
+            NxGroupsMask filter;
             filter.bits0 = mask;
             filter.bits1 = 0;
             filter.bits2 = 0;
@@ -2344,18 +2307,8 @@ void Physics::PhysicsScene::RaycastAllRay(void *hits, const float *origin, const
 {
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
-    float a[3];
-    float b[3];
-    float *pb = CallToNxVec3(a, dir);
-    float *po = CallToNxVec3(b, origin);
-    NxRay ray;
-    ray.orig.x = po[0];
-    ray.orig.y = po[1];
-    ray.orig.z = po[2];
-    ray.dir.x = pb[0];
-    ray.dir.y = pb[1];
-    ray.dir.z = pb[2];
-    RaycastReportRay report((int)hits);
+    NxRay ray(ToNxVec3(origin), ToNxVec3(dir));
+    RaycastReportRay report(hits);
     NxGroupsMask groups;
     groups.bits0 = mask;
     groups.bits1 = 0;
@@ -2377,13 +2330,7 @@ bool Physics::PhysicsScene::OverlapSphere(void *hitsPtr, const float *center, fl
     Multithreading::ScopedLock lock(&mutex, false);
     lock.Lock(-1);
     PhysicsEntityReport<NxShape *> report(static_cast<const std::vector<unsigned int> *>(filterArg));
-    float tmp[3];
-    float *v = CallToNxVec3(tmp, center);
-    NxSphere sphere;
-    sphere.center.x = v[0];
-    sphere.center.y = v[1];
-    sphere.center.z = v[2];
-    sphere.radius = radius;
+    NxSphere sphere(ToNxVec3(center), radius);
     NxGroupsMask filter;
     filter.bits0 = mask;
     filter.bits1 = 0;
@@ -2404,10 +2351,10 @@ bool Physics::PhysicsScene::OverlapSphere(void *hitsPtr, const float *center, fl
     {
         Math::CollisionOutputParameter e;
         NxActor *actor = &(*it)->getActor();
-        PhysicsObject *owner = reinterpret_cast<PhysicsObject *>(GetActorOwner(actor));
+        PhysicsActor *owner = GetActorOwner(actor);
         if (owner)
         {
-            e.ownerSimulatable = ReadOwnerSimulatable(owner);
+            e.ownerSimulatable = owner->GetOwnerSimulatable();
             e.writtenFields |= 8;
         }
         e.collisionMask = mask;
@@ -2471,10 +2418,10 @@ bool Physics::PhysicsScene::OverlapCapsule(const float *p0Ptr, const float *p1Pt
         if (hits)
         {
             Math::CollisionOutputParameter e;
-            PhysicsObject *owner = reinterpret_cast<PhysicsObject *>(GetActorOwner(actor));
+            PhysicsActor *owner = GetActorOwner(actor);
             if (owner)
             {
-                e.ownerSimulatable = ReadOwnerSimulatable(owner);
+                e.ownerSimulatable = owner->GetOwnerSimulatable();
                 e.writtenFields |= 8;
             }
             e.collisionMask = shape->getGroupsMask().bits0;
@@ -2500,7 +2447,15 @@ bool Physics::PhysicsScene::OverlapBox(void *hitsPtr, const float *p0Ptr, const 
     PhysicsEntityReport<NxShape *> report(static_cast<const std::vector<unsigned int> *>(filterArg));
     const Math::Vector4f &p0 = *reinterpret_cast<const Math::Vector4f *>(p0Ptr);
     const Math::Vector4f &p1 = *reinterpret_cast<const Math::Vector4f *>(p1Ptr);
-    Math::Vector4f dir(_mm_sub_ps(p1.v, p0.v));
+    struct __declspec(align(16)) DirVec : ::Vector3
+    {
+        float w;
+        __forceinline DirVec(__m128 m)
+        {
+            _mm_store_ps(&x, m);
+        }
+    };
+    DirVec dir(_mm_sub_ps(p1.v, p0.v));
     Math::Vector4f extents;
     extents.x = width;
     float length = sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
@@ -2510,10 +2465,12 @@ bool Physics::PhysicsScene::OverlapBox(void *hitsPtr, const float *p0Ptr, const 
     Math::Vector4f sum(_mm_add_ps(p0.v, p1.v));
     Math::Vector4f center(sum.x * 0.5f, sum.y * 0.5f, sum.z * 0.5f);
     center.z += lift;
-    Quaternion orientation =
-        Quaternion::FromYawPitchRoll(::Vector3::ToAngle(reinterpret_cast<const ::Vector3 &>(dir)),
-                                     ::Vector3::Elevation(reinterpret_cast<const ::Vector3 *>(&dir)), 0.0f);
-    NxMat33 rotation(CallToNxQuat(orientation));
+    Quaternion orientation = Quaternion::FromYawPitchRoll(::Vector3::ToAngle(dir), ::Vector3::Elevation(&dir), 0.0f);
+    NxMat33 rotation;
+    {
+        NxQuat q;
+        rotation.fromQuat(*static_cast<NxQuat *>(ToNxQuat(&q, &orientation)));
+    }
     NxBox box(ToNxVec3(&center.x), ToNxVec3(&extents.x), rotation);
     NxGroupsMask filter;
     filter.bits0 = mask;
@@ -2534,10 +2491,10 @@ bool Physics::PhysicsScene::OverlapBox(void *hitsPtr, const float *p0Ptr, const 
     {
         Math::CollisionOutputParameter e;
         NxActor *actor = &(*it)->getActor();
-        PhysicsObject *owner = reinterpret_cast<PhysicsObject *>(GetActorOwner(actor));
+        PhysicsActor *owner = GetActorOwner(actor);
         if (owner)
         {
-            e.ownerSimulatable = ReadOwnerSimulatable(owner);
+            e.ownerSimulatable = owner->GetOwnerSimulatable();
             e.writtenFields |= 8;
         }
         e.collisionMask = mask;
@@ -2603,7 +2560,7 @@ bool Physics::PhysicsScene::SweepCapsule(void *hitsPtr, const float *startPtr, c
         {
             Math::CollisionOutputParameter e;
             NxActor *actor = &begin->hitShape->getActor();
-            PhysicsActor *owner = reinterpret_cast<PhysicsActor *>(GetActorOwner(actor));
+            PhysicsActor *owner = GetActorOwner(actor);
             if (owner)
             {
                 e.ownerSimulatable = owner->GetOwnerSimulatable();
@@ -2645,7 +2602,11 @@ bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const
     Quaternion orientation =
         Quaternion::FromYawPitchRoll(::Vector3::ToAngle(reinterpret_cast<const ::Vector3 &>(dir)),
                                      ::Vector3::Elevation(reinterpret_cast<const ::Vector3 *>(&dir)), 0.0f);
-    NxMat33 rotation(CallToNxQuat(orientation));
+    NxMat33 rotation;
+    {
+        NxQuat q;
+        rotation.fromQuat(*static_cast<NxQuat *>(ToNxQuat(&q, &orientation)));
+    }
     NxBox box(ToNxVec3(&center.x), ToNxVec3(&extents.x), rotation);
     NxGroupsMask filter;
     filter.bits0 = mask;
@@ -2669,7 +2630,7 @@ bool Physics::PhysicsScene::SweepBox(void *hitsPtr, const float *startPtr, const
         {
             Math::CollisionOutputParameter e;
             NxActor *actor = &begin->hitShape->getActor();
-            PhysicsActor *owner = reinterpret_cast<PhysicsActor *>(GetActorOwner(actor));
+            PhysicsActor *owner = GetActorOwner(actor);
             if (owner)
             {
                 e.ownerSimulatable = owner->GetOwnerSimulatable();

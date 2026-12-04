@@ -31,7 +31,7 @@ void GraphicsStructures::Font::CreateMaterialInstance(void *materialName)
 {
     if (material != 0)
     {
-        reinterpret_cast<Graphics::MaterialObjectRef *>(material)->Slot0(1);
+        material->Slot0(1);
     }
     Graphics::MaterialObjectManager *mgr = Graphics::MaterialObjectManager::Get();
     Graphics::MaterialObjectRef *inst = (Graphics::MaterialObjectRef *)mgr->CreateInstance(materialName);
@@ -80,13 +80,13 @@ void GraphicsStructures::Font::SetLeftOffset(int offset)
 GraphicsStructures::Font::~Font()
 {
     int zero = 0;
-    void *drv = Graphics::GetSubmitDriver();
-    ((void(__thiscall *)(void *, void *))(*(int **)drv)[0xe8 / 4])(drv, glyphBatch);
-    void *mat = material;
+    Graphics::GraphicsDriver *drv = Graphics::GetSubmitDriver();
+    drv->DestroyFontGlyphBatch(glyphBatch);
+    Graphics::MaterialObjectRef *mat = material;
     glyphBatch = (FontGlyphBatch *)zero;
-    if (mat != (void *)zero)
+    if (mat != (Graphics::MaterialObjectRef *)zero)
     {
-        reinterpret_cast<Graphics::MaterialObjectRef *>(mat)->Slot0(1);
+        mat->Slot0(1);
     }
     material = (Graphics::MaterialObjectRef *)zero;
 }

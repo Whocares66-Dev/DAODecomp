@@ -53,7 +53,7 @@ class GameModeCutscene : public GameMode
     GameModeCutscene(const GameModeCutscene &other);            // 0x00692340
     GameModeCutscene(int arg1, void *camera);                   // 0x00692840
     bool HandleMessage_SkipCutsceneMessage(void *m);            // body uses the raw parameter  // 0x00691D60
-    int HasActor(unsigned int objectId);                        // 0x00691EE0
+    bool HasActor(unsigned int objectId);                       // 0x00691EE0
     void MarkFinished();                                        // 0x00691F40
     void RegisterHandler_SkipCutsceneMessage();                 // 0x00692720
     void SetSubtitle(const ECBase::ECString &text, bool hasVO); // 0x00691FF0

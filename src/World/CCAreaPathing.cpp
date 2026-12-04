@@ -351,6 +351,12 @@ int CCArea::IsLocationSafe(Math::Vector4f *param_1, MovementPath *param_2, bool 
     return 0;
 }
 
+static __forceinline void RotateAboutUnitZ(Math::Vector4f &out, const Vector3f &v, float angle)
+{
+    Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&out), reinterpret_cast<const Vector3 *>(&v),
+                             reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()), angle);
+}
+
 // FUNCTION: 0x0073DF70
 bool CCArea::FanSearch(const Math::Vector4f *start, const Vector3 *direction, float maxDistance, MovementPath *path,
                        Math::Vector4f *result)
@@ -399,14 +405,8 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Vector3 *direction, fl
         do
         {
             float offset = (float)jitter;
-            struct __declspec(align(16)) RawVec3f
-            {
-                float x, y, z, w;
-            };
-            RawVec3f rotated;
-            Vector3::RotateAboutAxis(reinterpret_cast<Vector3 *>(&rotated), reinterpret_cast<const Vector3 *>(&forward),
-                                     reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()),
-                                     (double)angle * degreesToRadians + offset);
+            Math::Vector4f rotated;
+            RotateAboutUnitZ(rotated, forward, (double)angle * degreesToRadians + offset);
             Math::Vector4f delta;
             delta.x = radius * rotated.x;
             delta.y = rotated.y * radius;
@@ -425,10 +425,8 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Vector3 *direction, fl
             }
             if (angle > 5)
             {
-                RawVec3f opposite;
-                Vector3::RotateAboutAxis(
-                    reinterpret_cast<Vector3 *>(&opposite), reinterpret_cast<const Vector3 *>(&forward),
-                    reinterpret_cast<const Vector3 *>(&Vector3f::UnitZ()), offset - (double)angle * degreesToRadians);
+                Math::Vector4f opposite;
+                RotateAboutUnitZ(opposite, forward, offset - (double)angle * degreesToRadians);
                 Math::Vector4f otherDelta;
                 otherDelta.x = radius * opposite.x;
                 otherDelta.y = radius * opposite.y;
@@ -461,6 +459,12 @@ bool CCArea::FanSearch(const Math::Vector4f *start, const Vector3 *direction, fl
 int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, MovementPath *path, int reachable,
                             Math::Vector4f *out, bool snap, int creatureCheck, float minRadius)
 {
+    union {
+        int raw;
+        bool flag;
+    } checkArg;
+    checkArg.raw = creatureCheck;
+    bool &check = checkArg.flag;
     Math::Vector4f p;
     float cell, ring;
     if (!path || !out)
@@ -470,7 +474,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
     p.z = position->z;
     if (snap)
         p.z = GetGroundHeight(&p.x);
-    if (minRadius == 0.0f && IsLocationSafe(&p, path, *reinterpret_cast<bool *>(&creatureCheck)))
+    if (minRadius == 0.0f && IsLocationSafe(&p, path, check))
     {
         out->v = p.v;
         return 1;
@@ -518,7 +522,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
                 p.x = x;
                 p.y = y0;
                 p.z = GetGridHeightAt(&p);
-                if (IsLocationSafe(&p, path, *reinterpret_cast<bool *>(&creatureCheck)) &&
+                if (IsLocationSafe(&p, path, check) &&
                     (!reachable || IsSegmentClearExceptMover((void *)position, &p, path, true)))
                 {
                     p.z = GroundHeight(&p, 0, 0);
@@ -528,7 +532,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
                 p.x = x;
                 p.y = y1;
                 p.z = GetGridHeightAt(&p);
-                if (IsLocationSafe(&p, path, *reinterpret_cast<bool *>(&creatureCheck)) &&
+                if (IsLocationSafe(&p, path, check) &&
                     (!reachable || IsSegmentClearExceptMover((void *)position, &p, path, true)))
                 {
                     p.z = GroundHeight(&p, 0, 0);
@@ -547,7 +551,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
                 p.x = x0;
                 p.y = y;
                 p.z = GetGridHeightAt(&p);
-                if (IsLocationSafe(&p, path, *reinterpret_cast<bool *>(&creatureCheck)) &&
+                if (IsLocationSafe(&p, path, check) &&
                     (!reachable || IsSegmentClearExceptMover((void *)position, &p, path, true)))
                 {
                     p.z = GroundHeight(&p, 0, 0);
@@ -557,7 +561,7 @@ int CCArea::GetSafeLocation(const Math::Vector4f *position, float maxRadius, Mov
                 p.x = x1;
                 p.y = y;
                 p.z = GetGridHeightAt(&p);
-                if (IsLocationSafe(&p, path, *reinterpret_cast<bool *>(&creatureCheck)) &&
+                if (IsLocationSafe(&p, path, check) &&
                     (!reachable || IsSegmentClearExceptMover((void *)position, &p, path, true)))
                 {
                     p.z = GroundHeight(&p, 0, 0);
@@ -590,8 +594,8 @@ int CCArea::NearestFree(const Math::Vector4f *pos, const Math::Vector4f *dir, fl
     candidate.x = dir->x;
     candidate.y = dir->y;
     candidate.z = 0.0f;
-    __declspec(align(16)) Vector3 heading;
-    Vector3::Normalized(&heading, reinterpret_cast<const Vector3 *>(&candidate));
+    Math::Vector4f heading;
+    Vector3::Normalized(&heading, &candidate);
     float halfCell = GetGridCellSize() * 0.5;
     Math::Vector4f delta;
     delta.x = halfCell * heading.x;
@@ -750,7 +754,7 @@ static __forceinline Math::Vector4f Add(const Math::Vector4f &a, const Math::Vec
 {
     return FromSimd(_mm_add_ps(_mm_load_ps(&a.x), b.v));
 }
-static __forceinline float Dot(const volatile Math::Vector4f &a, const Vector3 &b)
+static __forceinline float Dot(const volatile Math::Vector4f &a, const Math::Vector4f &b)
 {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
@@ -768,22 +772,18 @@ static __forceinline Math::Vector4f *SetEndpoint(Math::Vector4f &dst, const Math
 // Construct the normalized return value directly in its aligned direction slot.
 struct DirectionWorkspace
 {
-    __declspec(align(16)) Vector3 dir;
+    Math::Vector4f dir;
     Math::Vector4f difference;
 };
-__forceinline void *operator new(size_t, DirectionWorkspace &storage)
-{
-    return &storage.dir;
-}
 // FUNCTION: 0x0073F230
 void CCArea::CreaturesInTheWay(CCCreature *creature, const Math::Vector4f *pos, bool filter,
                                ECBase::ECDynArray<CCCreature *> *out)
 {
     DirectionWorkspace heading;
-    Vector3 &dir = heading.dir;
+    Math::Vector4f &dir = heading.dir;
     Math::Vector4f &difference = heading.difference;
     difference.v = _mm_sub_ps(pos->v, creature->position.v);
-    new (heading) Vector3(Vector3::Normalized(*reinterpret_cast<const Vector3 *>(&difference)));
+    Vector3::Normalized(&dir, &difference);
     float radius = creature->Movement()->parameters->radius;
     difference.y = -dir.x;
     float lateralX = dir.y * radius;

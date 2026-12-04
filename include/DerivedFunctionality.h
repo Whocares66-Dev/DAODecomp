@@ -19,8 +19,8 @@ class DerivedFunctionality
     static float __cdecl Formula_SpellPower(CreatureProperties *volatile properties);
     static float Formula_Health(CreatureProperties *volatile properties);
     static float Formula_ManaStamina(CreatureProperties *volatile properties);
-    static float __cdecl Formula_ResistanceMind(void *properties);
-    static float __cdecl Formula_ResistancePhysical(void *properties);
+    static float __cdecl Formula_ResistanceMind(CreatureProperties *properties);
+    static float __cdecl Formula_ResistancePhysical(CreatureProperties *properties);
     int engineLink;            // +0x4
     CreatureProperties *owner; // +0x8
     bool evaluating;           // +0xC

@@ -48,16 +48,13 @@ bool GraphicsStructures::MeshBuilderGFF::Load(const void *resourceName)
     bool result = false;
     if (res.resource)
     {
-        unsigned int imageRange[2];
         unsigned int size = res.Size();
-        imageRange[0] = (unsigned int)res.Data();
-        imageRange[1] = size;
-        if (imageRange[0] && imageRange[1] > 0x1c && ((int *)imageRange[0])[0] == 0x20464647 &&
-            ((int *)imageRange[0])[1] == 0x302e3456)
+        Gff4::ImageView imageRange(res.Data(), size);
+        if (imageRange.IsValid())
         {
             mesh = Multithreading::SynchSafePointer<Mesh>(new Mesh(reinterpret_cast<int>(graphicsDriver)));
             Gff4::StructReader reader;
-            reinterpret_cast<Gff4::ImageView *>(imageRange)->GetRootStructReader(&reader);
+            imageRange.GetRootStructReader(&reader);
             result = ReadMesh(this, (int)reader.dataPtr, reader, &res);
         }
     }

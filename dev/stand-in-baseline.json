@@ -3,5 +3,7 @@
  "placeholder": 0,
  "class copy": 0,
  "Fesl stand-in": 0,
- "unmarked warning hack": 0
+ "unmarked warning hack": 0,
+ "fnptr cast": 82,
+ "reinterpret_cast": 2889
 }

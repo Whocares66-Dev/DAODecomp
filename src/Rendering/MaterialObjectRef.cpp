@@ -15,9 +15,9 @@ void *MaterialObjectRef::GetName()
 
 // From src/Rendering/0x004F2720_MaterialObjectRef_GetShaderPointer.cpp
 // FUNCTION: 0x004F2720
-void MaterialObjectRef::GetShaderPointer()
+void *MaterialObjectRef::GetShaderPointer()
 {
-    reinterpret_cast<Multithreading::SynchSafePointer<MaterialObject> *>(&unk4)->Get()->GetMaterialHandle();
+    return reinterpret_cast<Multithreading::SynchSafePointer<MaterialObject> *>(&unk4)->Get()->GetMaterialHandle();
 }
 
 // From src/Rendering/0x004F2730_MaterialObjectRef_CallShaderSlot3.cpp

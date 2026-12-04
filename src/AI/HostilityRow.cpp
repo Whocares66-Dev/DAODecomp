@@ -107,31 +107,31 @@ void HostilityRow::Clear()
 
 // From src/AI/0x0064BC00_HostilityRow_AddHostileGroup.cpp
 // FUNCTION: 0x0064BC00
-int HostilityRow::AddHostileGroup(unsigned int group)
+int HostilityRow::AddHostileGroup(unsigned long group)
 {
     unsigned int index = 0;
     if (!groups)
         groups = new ECBase::ECDynArray<unsigned long>(0);
     if (!groups->size())
     {
-        groups->push_back(reinterpret_cast<const unsigned long &>(group));
+        groups->push_back(group);
         return 1;
     }
     {
-        unsigned int value = group;
+        unsigned long value = group;
         while (index < (unsigned int)groups->size())
         {
             if (value == (*groups)[index])
                 return 0;
             if (value < (*groups)[index])
             {
-                groups->InsertAt(reinterpret_cast<const unsigned long &>(group), index);
+                groups->InsertAt(group, index);
                 return 1;
             }
             ++index;
         }
     }
-    groups->push_back(reinterpret_cast<const unsigned long &>(group));
+    groups->push_back(group);
     return 1;
 }
 
@@ -166,8 +166,8 @@ void HostilityRow::Load(void *saveStruct)
 
 // From src/AI/0x0064BDA0_HostilityRow_DefineSaveStruct.cpp
 // FUNCTION: 0x0064BDA0
-void HostilityRow::DefineSaveStruct(void *schema)
+void HostilityRow::DefineSaveStruct(Gff4::Template *schema, Gff4::RootedFile * /*file*/)
 {
-    ((Gff4::Template *)schema)->AddField(0x4043, Gff4::FieldType(4));
-    ((Gff4::Template *)schema)->AddField(0x4044, Gff4::FieldType(0x80000004));
+    schema->AddField(0x4043, Gff4::FieldType(4));
+    schema->AddField(0x4044, Gff4::FieldType(0x80000004));
 }

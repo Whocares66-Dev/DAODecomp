@@ -1255,7 +1255,7 @@ float Quaternion::Roll(Quaternion q)
     }
     typedef AxisVector3 (Quaternion::*GetXAxisByVal)();
     GetXAxisByVal getXAxis =
-        reinterpret_cast<GetXAxisByVal>(static_cast<void (Quaternion::*)(float *)>(&Quaternion::GetXAxis));
+        reinterpret_cast<GetXAxisByVal>(static_cast<Vector3 *(Quaternion::*)(Vector3 *)>(&Quaternion::GetXAxis));
     float r = (float)atan2((double)-(q.*getXAxis)().z, (double)(q.*getXAxis)().x);
     return (float)(r * 57.29582595825195);
 }

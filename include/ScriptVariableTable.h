@@ -29,8 +29,13 @@ class ScriptVariable
 
     ScriptVariableKey id; // +0x0 (table, mode)
     unsigned char type;   // +0x8
-    void *value;          // +0xC
-    bool flag;            // +0x10
+    union {
+        void *value;
+        int intValue;
+        unsigned int uintValue;
+        float floatValue;
+    }; // +0xC
+    bool flag; // +0x10
 };
 typedef char ScriptVariable_size[sizeof(ScriptVariable) == 0x14 ? 1 : -1];
 
@@ -80,8 +85,6 @@ class ScriptVariableTable
     unsigned char GetTypeForSaveLabel(unsigned int label);        // 0x00702510
     void WriteValueField(ScriptVariable *record,
                          Gff4::BlockRef *saveStruct); // 0x00702BC0
-    static void __stdcall AddValueField(const void *record,
-                                        void *saveStruct); // 0x00702C70
     void AddValueField(ScriptVariable *record,
                        Gff4::BlockRef *saveStruct);              // 0x00702C70
     static void DefineSaveStruct(void *builder, void *registry); // 0x007048D0

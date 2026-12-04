@@ -69,7 +69,7 @@ bool Combat::LineOfSight(CCObject *source, CCObject *target, unsigned int ignore
 
 // From src/Game/0x0069F530_Combat_MergeAttackResults.cpp
 // FUNCTION: 0x0069F530
-int __stdcall Combat::MergeAttackResults(int a, int b)
+int Combat::MergeAttackResults(int a, int b)
 {
     int r = 0;
     if (a == 2)

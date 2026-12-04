@@ -115,20 +115,20 @@ class CSSubActionHandler : public CSubActionController
                                float minimum); // 0x007A31C0
     int PlayClipOnce(void *subAction, void *creature, int value, int p4, unsigned char p5, unsigned char p6,
                      unsigned char p7); // 0x007A5E80
-    static void __cdecl PlayClipTimed(CCCreature *creature, int p2, unsigned int value,
+    static void __cdecl PlayClipTimed(CCCreature *creature, SubAction *subAction, unsigned int value,
                                       void *out); // 0x007A4D50
     static void __cdecl PlayClipWithPlacement(CCObject *self, int value, bool flag,
                                               void *clipRequest); // 0x007A6C10
-    static void __cdecl PlayEffectOneShotPlaced(CCObject *self, int p2,
+    static void __cdecl PlayEffectOneShotPlaced(CCObject *self, SubAction *subAction,
                                                 CGameEffect *effect); // 0x007A7290
     void QueueAimFireIfSeen(CCCreature *param_1, CCObject *param_2,
                             float *param_3); // 0x007A4DD0
     static void __cdecl ReactToCreatureInTheWay(CCCreature *creature,
                                                 ECBase::ECDynArray<CCCreature *> *list); // 0x007A3A20
-    static int __cdecl HandleCreaturesInTheWay(CDataArrays *data, CCCreature *creature, Vector3 *direction,
+    static int __cdecl HandleCreaturesInTheWay(CDataArrays *data, CCCreature *creature, Math::Vector4f *direction,
                                                ECBase::ECDynArray<CCCreature *> *list); // 0x007A3810
     static void __cdecl CreaturesInTheWayInCombat(CCCreature *creature,
-                                                  const Vector3 *dir); // 0x007A8FF0
+                                                  const Math::Vector4f *dir); // 0x007A8FF0
     void SetWeaponState(CCCreature *creature, int mode,
                         unsigned char overlay); // 0x007A4F90
     void StoreProgress(SubActionProgress *progress, SubAction *subAction,

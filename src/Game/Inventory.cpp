@@ -134,13 +134,22 @@ CCItem *Inventory::GetItemAtLocation(const ItemLocationKey &location)
     return backpack.Get()->GetItemAt(location);
 }
 
+struct ItemLocationKeySlot
+{
+    ItemLocationKey *slot;
+};
+static __forceinline void *operator new(size_t, ItemLocationKeySlot dst)
+{
+    return dst.slot;
+}
+
 // FUNCTION: 0x0073F6F0
 ItemLocationKey *Inventory::FindItemLocation(ItemLocationKey *out, CCItem *item)
 {
     // Pass the existing result buffer as the callee's hidden return slot.
-    typedef ItemLocationKey *(ItemLocation::*Find)(ItemLocationKey *, CCItem *);
-    Find find = reinterpret_cast<Find>(&ItemLocation::FindItemLocationOrInvalid);
-    (backpack.Get()->*find)(out, item);
+    __assume(out != 0);
+    ItemLocationKeySlot slot = {out};
+    new (slot) ItemLocationKey(backpack.Get()->FindItemLocationOrInvalid(item));
     return out;
 }
 
@@ -348,8 +357,7 @@ void __cdecl Inventory::SaveSchema(Gff4::Template *schema, void *arg2)
 {
     Backpack::SaveSchema(schema, arg2);
     DeclarePlotItemsField(schema, arg2);
-    // The original call passes the registry as a second cdecl argument.
-    reinterpret_cast<void(__cdecl *)(void *, void *)>(&Money::SaveSchema)(schema, arg2);
+    Money::SaveSchema(schema, arg2);
     schema->AddField(Gff4::FieldId::SavegameCraftingRecipeList, Gff4::FieldType(0x80000005));
 }
 

@@ -253,7 +253,7 @@ static __forceinline bool IteratorValidBool(const ItemIteratorHandle &it)
 {
     if (it.handle)
     {
-        if (reinterpret_cast<ItemIteratorImpl *>(it.handle)->IsValidBool())
+        if (static_cast<ItemIteratorImpl *>(it.handle)->IsValidBool())
             return true;
     }
     return false;
@@ -261,18 +261,18 @@ static __forceinline bool IteratorValidBool(const ItemIteratorHandle &it)
 
 static __forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
 {
-    return it.handle ? reinterpret_cast<ItemIteratorImpl *>(it.handle)->Current() : 0;
+    return it.handle ? static_cast<ItemIteratorImpl *>(it.handle)->Current() : 0;
 }
 
 static __forceinline void IteratorNext(const ItemIteratorHandle &it)
 {
     if (it.handle)
-        reinterpret_cast<ItemIteratorImpl *>(it.handle)->Next();
+        static_cast<ItemIteratorImpl *>(it.handle)->Next();
 }
 
 static __forceinline unsigned int IteratorCurrentId(const ItemIteratorHandle &it)
 {
-    return it.handle ? (unsigned int)reinterpret_cast<ItemIteratorImpl *>(it.handle)->CurrentId() : (unsigned int)-1;
+    return it.handle ? (unsigned int)static_cast<ItemIteratorImpl *>(it.handle)->CurrentId() : (unsigned int)-1;
 }
 
 struct InventoryFlagsGuard
@@ -392,7 +392,7 @@ static __forceinline bool IteratorValidByte(const ItemIteratorHandle &it)
 {
     if (it.handle)
     {
-        if ((unsigned char)reinterpret_cast<ItemIteratorImpl *>(it.handle)->IsValid())
+        if ((unsigned char)static_cast<ItemIteratorImpl *>(it.handle)->IsValid())
             return true;
     }
     return false;
@@ -597,7 +597,7 @@ void CCParty::SetControlled(unsigned int id)
             FocusMessageScope scope(id);
             FocusCameraOnObject &msg = scope.msg;
             void *controller = g_clientExoApp->gameModeController;
-            Messages::Send(&msg, reinterpret_cast<Messages::MessageReceiver *>(controller));
+            Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(controller));
         }
     }
     this->vf64();
@@ -1146,14 +1146,12 @@ void CCParty::Update(float dt)
 // FUNCTION: 0x006310C0
 void CCParty::RegisterWithTokenManager()
 {
-    SmartData::SmartObject *obj = reinterpret_cast<SmartData::SmartObject *>(reinterpret_cast<char *>(this) + 0x18);
-    obj->RegisterClass();
+    RegisterClass();
     SmartData::TokenManager *tm;
-    RegisterTokenObject(tm, L"Party", obj);
+    RegisterTokenObject(tm, L"Party", this);
     typedef void *(__thiscall * GetObservableFn)(void *);
     void *observable = (*(GetObservableFn **)&selectedCreatures)[18](&selectedCreatures);
-    reinterpret_cast<Messages::Observer *>(reinterpret_cast<char *>(this) + 0x20)
-        ->Observe(static_cast<Messages::Observable *>(observable));
+    Observe(static_cast<Messages::Observable *>(observable));
     vf64();
 }
 
@@ -2288,8 +2286,7 @@ int CCParty::Remove(unsigned int id, int force)
         }
     }
     ids->RemoveValue(id);
-    unsigned int id00 = *(volatile unsigned int *)&id;
-    notifications.SetLevelUp(id00, 0);
+    notifications.SetLevelUp(id, 0);
 
     unsigned int controlled;
     if (g_clientExoApp == 0)
@@ -2300,7 +2297,7 @@ int CCParty::Remove(unsigned int id, int force)
     {
         controlled = (unsigned int)g_clientExoApp->GetControlledCreatureId();
     }
-    if (id00 == controlled)
+    if (id == controlled)
     {
         if (ids->InlineSize() != 0)
         {
@@ -2312,8 +2309,7 @@ int CCParty::Remove(unsigned int id, int force)
         }
     }
 
-    CCCreature *creature = g_clientExoApp->GetCreatureById(id00);
-    id = (unsigned int)creature;
+    CCCreature *creature = g_clientExoApp->GetCreatureById(id);
     if (creature != 0)
     {
         creature->playerId = (int)0xffffffff;
@@ -2340,9 +2336,9 @@ int CCParty::Remove(unsigned int id, int force)
     }
     RebuildSelectedCreatures();
 
-    if (selectedCreatures.GetValueAddress()->VectorContains(reinterpret_cast<CCCreature *const &>(id)))
+    if (selectedCreatures.GetValueAddress()->VectorContains(creature))
     {
-        GetArrayValue(selectedCreatures)->RemoveValue(reinterpret_cast<CCCreature *const &>(id));
+        GetArrayValue(selectedCreatures)->RemoveValue(creature);
         selectedCreatures.NotifyObservers();
     }
     UpdateSurvival();
@@ -2354,7 +2350,7 @@ int CCParty::Remove(unsigned int id, int force)
 int CCParty::DefineSaveStruct(Gff4::RootedFile *param_1)
 {
     Gff4::Template t8(0x59545250);
-    reinterpret_cast<void(__cdecl *)(void *, void *)>(&CGameObject::DefineObjectIdField)(&t8, param_1);
+    CGameObject::DefineObjectIdField(&t8, param_1);
     AddFieldInline(t8, 0x3f4c, SaveSchema::MakeCRL1Template(param_1) | 0xc0000000);
     unsigned int v;
     v = PlotManager::BuildSaveTemplate(param_1);
@@ -2495,7 +2491,7 @@ void CCParty::ForScript_StorePartyInventory(CCPlaceable *target)
         ItemLocation *container = *self->inventory->backpack.GetValueAddress();
         ItemLocation *local88 = *target->inventory.GetValueAddress();
         {
-            ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(container));
+            ItemIteratorHandle it(container);
             while (IteratorValidByte(it))
             {
                 CCItem *r = IteratorCurrent(it);
@@ -2525,7 +2521,7 @@ void CCParty::ForScript_StoreFollowerInventory(CCCreature *follower, CCPlaceable
         ItemLocation *container = *follower->equipment.GetValueAddress();
         ItemLocation *local88 = *target->inventory.GetValueAddress();
         {
-            ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(container));
+            ItemIteratorHandle it(container);
             while (IteratorValidBool(it))
             {
                 CCItem *r = IteratorCurrent(it);
@@ -2559,7 +2555,7 @@ void CCParty::ForScript_RestorePartyInventory(CCPlaceable *storage)
         Backpack *dst = *inventory->backpack.GetValueAddress();
         ECBase::ECDynArray<CCItem *> items(0);
         {
-            ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(src));
+            ItemIteratorHandle it(src);
             while (IteratorValidBool(it))
             {
                 unsigned int key = IteratorCurrentId(it);
@@ -2602,7 +2598,7 @@ void CCParty::ForScript_RestoreFollowerInventory(CCCreature *follower, CCPlaceab
         locations.destination = *locations.target->GetValueAddress();
         RestoreEntry currentEntry;
         ECBase::ECDynArray<CCItem *> list(0);
-        RestoreFlagsGuard guard(this, follower, reinterpret_cast<ItemLocation *>(container), list, currentEntry);
+        RestoreFlagsGuard guard(this, follower, container, list, currentEntry);
         for (unsigned int u = 0; u < list.size(); ++u)
         {
             CCItem *current = list[u];

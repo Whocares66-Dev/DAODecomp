@@ -28,12 +28,10 @@ static __forceinline int ReadTagNumber(Fesl::TxnPacket *owner, const char *key)
 
 static __forceinline void DispatchStatus(Fesl::MemberCallback *cb, Fesl::TxnPacket *value, void *data, int extra)
 {
-    typedef void(__cdecl * DispatchFn)(Fesl::MemberCallback *, Fesl::TxnPacket *, void *, int);
-    typedef void(__cdecl * PlainFn)(Fesl::TxnPacket *, void *, int);
-    if (cb->dispatch)
-        reinterpret_cast<DispatchFn>(cb->dispatch)(cb, value, data, extra);
-    else if (cb->storage.plain)
-        reinterpret_cast<PlainFn>(cb->storage.plain)(value, data, extra);
+    if (cb->statusDispatch)
+        cb->statusDispatch(cb, value, data, extra);
+    else if (cb->storage.statusPlain)
+        cb->storage.statusPlain(value, data, extra);
 }
 
 // From src/ThirdParty_Fesl/0x004222B0_FUN_004222B0.cpp

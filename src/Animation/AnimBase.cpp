@@ -884,10 +884,7 @@ void AnimBase::SetColor(void *vec4)
         Graphics::IBaseObject *model = modelLods->currentModel;
         if (model != 0)
         {
-            // Slot 70 takes a tint pointer. The shared IBaseObject header still
-            // declares it without arguments.
-            typedef void(__thiscall * SetTint)(Graphics::IBaseObject *, const void *);
-            reinterpret_cast<SetTint>((*reinterpret_cast<void ***>(model))[70])(model, vec4);
+            model->slot70(reinterpret_cast<int>(vec4));
         }
     }
 }
@@ -898,8 +895,7 @@ void AnimBase::ForwardModel134(int arg)
     Graphics::IBaseObject *m = modelLods->currentModel;
     if (m != 0)
     {
-        reinterpret_cast<void(__thiscall *)(Graphics::IBaseObject *, int)>((*reinterpret_cast<void ***>(m))[77])(m,
-                                                                                                                 arg);
+        m->SetClothSimulationEnabled(reinterpret_cast<const bool &>(arg));
     }
 }
 
@@ -1162,7 +1158,7 @@ bool AnimBase::ApplyMaterialOverrides(std::vector<TintBlock> *overrides)
 {
     if (modelLods->currentModel != 0)
     {
-        ECBase::ECDynArray<TintBlock> *vec = reinterpret_cast<ECBase::ECDynArray<TintBlock> *>(overrides);
+        ECBase::ECDynArray<TintBlock> *vec = static_cast<ECBase::ECDynArray<TintBlock> *>(overrides);
         unsigned int i = 0;
         if (i < vec->size())
         {
@@ -1444,8 +1440,8 @@ bool AnimBase::SetBlendCurve(void *name, void *curve, bool fadeIn, void *treeNam
                 if (!treeName)
                     goto done;
             }
-            result = reinterpret_cast<bool(__thiscall *)(Graphics::IAnimatable *, void *, void *, void *, bool)>(
-                (*reinterpret_cast<void ***>(node))[20])(node, treeName, name, curve, fadeIn);
+            result = node->SetAnimationNodeWeightCurve(treeName, name, reinterpret_cast<unsigned int>(curve),
+                                                       reinterpret_cast<const unsigned int &>(fadeIn));
         }
     }
 done:
@@ -2049,16 +2045,16 @@ bool AnimBase::SetTintMaskColors(void *node, void *tintBlock)
     {
         ECBase::ECDynArray<Math::VectorUA4f> values(0);
         reinterpret_cast<Vec4Vector *>(&values)->Reserve(10);
-        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(0)));
-        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(1)));
-        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(3)));
-        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(7)));
-        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(4)));
-        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(8)));
-        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(5)));
-        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(9)));
-        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(2)));
-        values.push_back(reinterpret_cast<const Math::VectorUA4f &>(block->Colour(6)));
+        values.push_back(block->Colour(0));
+        values.push_back(block->Colour(1));
+        values.push_back(block->Colour(3));
+        values.push_back(block->Colour(7));
+        values.push_back(block->Colour(4));
+        values.push_back(block->Colour(8));
+        values.push_back(block->Colour(5));
+        values.push_back(block->Colour(9));
+        values.push_back(block->Colour(2));
+        values.push_back(block->Colour(6));
         SetVector4Array((Graphics::IRenderableNode *)node, L"mml_vTintMaskColours", &values);
     }
     return true;
@@ -2265,7 +2261,7 @@ static __forceinline void SetHeraldryTexture(const ECBase::ECString &name,
                                              ECBase::ECDynArray<Graphics::IRenderableNode *> &list, unsigned int index,
                                              void *texture)
 {
-    Graphics::IRenderableNode **p = reinterpret_cast<Graphics::IRenderableNode **>(list.At(index));
+    Graphics::IRenderableNode **p = static_cast<Graphics::IRenderableNode **>(list.At(index));
     static_cast<Graphics::MaterialObjectInstance *>((*p)->GetMaterialInstance())
         ->SetTextureParameter(name, *static_cast<const ECBase::ECString *>(texture));
 }

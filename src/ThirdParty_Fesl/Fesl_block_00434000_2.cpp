@@ -23,6 +23,7 @@
 #include "Fesl/ConnectionSession.h"
 #include "Fesl/StateHandler.h"
 #include "Fesl/AccountInfo.h"
+#include "Fesl/CountryRecord.h"
 #include "Fesl/CountryTable.h"
 #include "Fesl/TextList.h"
 #include "Fesl/UserManagerImpl.h"
@@ -49,12 +50,6 @@ __forceinline NameRequest::~NameRequest()
     SetStrings(0, 0);
 }
 } // namespace Fesl
-
-typedef struct
-{
-    int data[36];
-} Item;
-typedef Fesl::PtrVector Vec;
 
 __forceinline void ReadValue(Fesl::ByteStream *b, __int64 &value)
 {
@@ -105,19 +100,12 @@ static __forceinline void CountEntriesLoop(Fesl::GroupMap::const_iterator cursor
 // FUNCTION: 0x004341F0
 void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
 {
-    struct Work
-    {
-        int words[0x510 / sizeof(int)];
-    } work;
     pendingRequestId = 0;
-    int *state = &static_cast<ConnectionStateMachine *>(dispatcher)->session->settings.mode;
+    SessionSettings *settings = &static_cast<ConnectionStateMachine *>(dispatcher)->session->settings;
     if (input->GetStatus() == 0)
     {
-        LoginReply &msg = *reinterpret_cast<LoginReply *>(&work);
-        new (&msg) LoginReply(input);
-        ConnectionSession *inner =
-            (ConnectionSession *volatile &)static_cast<ConnectionStateMachine *>(dispatcher)->session;
-        char *dst = inner->text46C;
+        LoginReply msg(input);
+        char *dst = static_cast<ConnectionStateMachine *>(dispatcher)->session->text46C;
         __assume(dst != 0);
         strncpy(dst, msg.encryptedLoginInfo, 1024);
         UserManagerImpl *users = static_cast<UserManagerImpl *>(FUN_0041E250()->GetManager5());
@@ -127,11 +115,10 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
         strncpy(dst2, msg.lkey, 128);
         if (!static_cast<ConnectionStateMachine *>(dispatcher)->authBypassed)
         {
-            ConnectionSession *session = reinterpret_cast<ConnectionSession *>(reinterpret_cast<char *>(state) - 0x10);
-            if (session->settings.names.shortText[0])
+            if (settings->names.shortText[0])
             {
                 ConnectionState12::Activation activation(2);
-                const char *p = session->settings.names.shortText;
+                const char *p = settings->names.shortText;
                 if (!p)
                     activation.name[0] = 0;
                 else
@@ -139,7 +126,7 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
                 dispatcher->EnterState(12, &activation);
                 return;
             }
-            if (*state == 0 || *state == 1)
+            if (settings->mode == 0 || settings->mode == 1)
             {
                 FUN_00433F20(-220);
                 return;
@@ -150,15 +137,13 @@ void Fesl::ConnectionState7::FUN_004341F0(TxnPacket *input, int unused)
     }
     if (input->GetStatus() == 120)
     {
-        LoginActivation &out = *reinterpret_cast<LoginActivation *>(&work);
-        new (&out) LoginActivation(data.text04, data.text84, data.textA4, data.encrypted);
+        LoginActivation out(data.text04, data.text84, data.textA4, data.encrypted);
         dispatcher->EnterState(8, &out);
         return;
     }
     if (input->GetStatus() == 260)
     {
-        CountryActivation &out = *reinterpret_cast<CountryActivation *>(&work);
-        new (&out) CountryActivation(0, data, false, 0);
+        CountryActivation out(0, data, false, 0);
         dispatcher->EnterState(10, &out);
         return;
     }
@@ -209,43 +194,31 @@ Fesl::ConnectionStateMachine::~ConnectionStateMachine()
 // From src/ThirdParty_Fesl/0x004359F0_FUN_004359F0.cpp
 // Copies an item into allocated storage and appends it to the collection.
 // FUNCTION: 0x004359F0
-void __fastcall FUN_004359F0(Vec **self, void *, Item *source)
+void __fastcall FUN_004359F0(Fesl::CountryStore *self, const Fesl::CountryRecord *, const Fesl::CountryRecord *source)
 {
-    if (!*self)
+    if (!self->entries)
     {
-        reinterpret_cast<Fesl::CountryStore *>(self)->Clear();
-        if (!*self)
+        self->Clear();
+        if (!self->entries)
         {
-            Vec *p = (Vec *)Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0);
-            *self = p;
+            Fesl::CountryStore::Entries *p =
+                static_cast<Fesl::CountryStore::Entries *>(Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0));
+            self->entries = p;
             if (p)
             {
-                struct VecInit
-                {
-                    int *first, *last, *end;
-                    eastl::allocator allocator;
-                    __forceinline VecInit() : first(0), last(0), end(0), allocator("EASTL vector")
-                    {
-                    }
-                };
-                new (p) VecInit;
+                p->mpBegin = 0;
+                p->mpEnd = 0;
+                p->mpCapacity = 0;
+                p->mAllocator.eastl::allocator::allocator("EASTL vector");
             }
         }
     }
-    Item *p = (Item *)Fesl::Allocator::GetInstance()->vf07_Allocate(0x90, 0);
-    Item *volatile copy = p;
+    Fesl::CountryTableInterface::Entry *p =
+        static_cast<Fesl::CountryTableInterface::Entry *>(Fesl::Allocator::GetInstance()->vf07_Allocate(0x90, 0));
     if (p)
         memset(p, 0, 0x90);
-    *p = *source;
-    Vec *v = *self;
-    if (v->last < v->end)
-    {
-        int *at = v->last++;
-        if (at)
-            *at = (int)p;
-    }
-    else
-        v->Insert(v->last, *(const int *)&copy);
+    memcpy(p, source, sizeof(*p));
+    self->entries->push_back(p);
 }
 
 // From src/ThirdParty_Fesl/0x00436AC0_FUN_00436AC0.cpp

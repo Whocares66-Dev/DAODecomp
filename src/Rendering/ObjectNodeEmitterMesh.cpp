@@ -134,7 +134,7 @@ template <> void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::M
                     colour.z *= tint[2];
                     colour.w *= tint[3];
                 }
-                reinterpret_cast<Math::PointUA4f &>(renderContext->externalColor) = colour;
+                memcpy(&renderContext->externalColor, &colour, sizeof(colour));
                 if (emitterBlueprint->flip.flag0)
                     renderContext->flipbookCoord = particle.flipbookPosition;
                 model->SetPlaceXYZ(&particle.position.x);
@@ -194,8 +194,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                     colour.z *= tint[2];
                     colour.w *= tint[3];
                 }
-                reinterpret_cast<Math::PointUA4f &>(static_cast<Renderer::RenderContext *>(context)->externalColor) =
-                    colour;
+                memcpy(&static_cast<Renderer::RenderContext *>(context)->externalColor, &colour, sizeof(colour));
                 if (emitterBlueprint->flip.flag0)
                     static_cast<Renderer::RenderContext *>(context)->flipbookCoord = particle.flipbookPosition;
                 model->SetPlaceXYZ(&particle.position.x);
@@ -510,7 +509,7 @@ bool GraphicsStructures::ObjectNodeEmitter::GetTextureDefaultName(void *name, vo
         for (int i = 0; i < semCount; ++i)
         {
             MaterialSemantic *semantic = (*semantics)[i];
-            MaterialTechnique *tech = reinterpret_cast<MaterialTechnique *>(semantic->GetTechnique());
+            MaterialTechnique *tech = semantic->GetTechnique();
             ECBase::ECDynArray<MaterialPass *> *passes = tech->GetPasses();
             int passCount = static_cast<int>(passes->size());
             for (int j = 0; j < passCount; ++j)
@@ -541,7 +540,7 @@ bool GraphicsStructures::ObjectNodeEmitter::GetTextureDefaultName(void *name, vo
 
 float *GraphicsStructures::ObjectNodeEmitter::GetWorldMatrix()
 {
-    return reinterpret_cast<float *>(&worldMatrix);
+    return worldMatrix.Floats();
 }
 
 void *GraphicsStructures::ObjectNodeEmitter::GetMaterialInstance()
@@ -572,7 +571,7 @@ bool GraphicsStructures::ObjectNodeEmitter::RemoveTextureParameter(void *name)
 
 float *GraphicsStructures::ObjectNodeEmitter::GetModelWorldMatrix()
 {
-    return reinterpret_cast<float *>(&objectWorldMatrix);
+    return objectWorldMatrix.Floats();
 }
 
 // the exe folds these trivial emitter virtuals with Stub::NoOp (0x005BDCF0) / Stub::NoOp_4 (0x00455850)

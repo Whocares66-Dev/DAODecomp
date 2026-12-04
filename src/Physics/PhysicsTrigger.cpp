@@ -30,46 +30,22 @@ Physics::PhysicsTrigger *Physics::PhysicsTrigger::ScalarDelete(unsigned char fla
 
 // From src/Physics/0x00838EB0_Physics_PhysicsTriggerReport_onTrigger.cpp
 #include "Physics/TriggerEventObjImp.h"
-// TriggerEventObjImp.h also declares the base. Isolate the repeated
-// declaration.
-namespace StandaloneHeader
-{
-#include "Physics/TriggerEventObj.h"
-}
 #ifndef WIN32
 #define WIN32
 #endif
-#include <NxUserContactReport.h>
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+#include <NxPhysics.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 #include "Physics/PhysicsTriggerReport.h"
-#include <new>
 namespace Physics
 {
 inline TriggerEventObj::~TriggerEventObj()
 {
 }
-
-__declspec(align(16)) struct LocalTriggerEvent
-{
-    unsigned storage[sizeof(TriggerEventObjImp) / sizeof(unsigned)];
-    TriggerEventObjImp &get()
-    {
-        return *reinterpret_cast<TriggerEventObjImp *>(storage);
-    }
-    LocalTriggerEvent()
-    {
-        TriggerEventObjImp &event = *new (storage) TriggerEventObjImp;
-        event.linearVelocity.x = 0.0f;
-        event.linearVelocity.y = 0.0f;
-        event.linearVelocity.z = 0.0f;
-        event.globalPosition.x = 0.0f;
-        event.globalPosition.y = 0.0f;
-        event.globalPosition.z = 0.0f;
-    }
-    ~LocalTriggerEvent()
-    {
-        get().TriggerEventObjImp::~TriggerEventObjImp();
-    }
-};
 
 unsigned int __cdecl FromNxTriggerFlags(unsigned int *);
 class TriggerShape
@@ -84,11 +60,9 @@ void Physics::PhysicsTriggerReport::onTrigger(NxShape &a, NxShape &b, NxTriggerF
 {
     if (handler)
     {
-        LocalTriggerEvent aStorage, bStorage;
-        TriggerEventObjImp &evA = aStorage.get();
-        TriggerEventObjImp &evB = bStorage.get();
-        evA.shape = reinterpret_cast<PhysicsObjectStandIn *>(&a);
-        evB.shape = reinterpret_cast<PhysicsObjectStandIn *>(&b);
+        TriggerEventObjImp evA, evB;
+        evA.shape = &a;
+        evB.shape = &b;
         unsigned int f = FromNxTriggerFlags((unsigned int *)&flags);
         ((TriggerShape *)handler)->vf04(&evA, a.getGroupsMask().bits0, &evB, b.getGroupsMask().bits0, f);
     }

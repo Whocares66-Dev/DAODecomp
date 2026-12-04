@@ -12,8 +12,8 @@ class UpdateTask : public Multithreading::Task
     {
         flag18 = 0;
     }
-    virtual int Execute(float step); // override slot 2, matched, 0x00413310
-    virtual const char *GetName();   // new slot 5, matched, 0x00402790
-    unsigned char flag18;            // +0x18
+    virtual int Execute(float step);  // override slot 2, matched, 0x00413310
+    virtual const wchar_t *GetName(); // new slot 5, matched, 0x00402790
+    unsigned char flag18;             // +0x18
 };
 } // namespace Eclipse

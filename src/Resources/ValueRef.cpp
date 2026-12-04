@@ -1,12 +1,19 @@
 #include "Gff4/ValueRef.h"
 #include "ECBase/ECString.h"
+#include <string.h>
 
 namespace Gff4
 {
 struct ValueBlock
 {
-    int pad0[6];
-    int base; // +0x18
+    union {
+        char bytes[1];
+        struct
+        {
+            int header[6];
+            int base; // +0x18
+        };
+    };
 };
 } // namespace Gff4
 
@@ -21,7 +28,9 @@ namespace Gff4
 {
 unsigned int ValueRef::ReadDword()
 {
-    return *(unsigned int *)(reinterpret_cast<char *>(block) + block->base + offset);
+    unsigned int value;
+    memcpy(&value, block->bytes + block->base + offset, sizeof(value));
+    return value;
 }
 } // namespace Gff4
 
@@ -29,11 +38,8 @@ unsigned int ValueRef::ReadDword()
 // FUNCTION: 0x00702E30
 namespace Gff4
 {
-void *ValueRef::ReadString(void *outWString)
+ECBase::ECString ValueRef::ReadString()
 {
-    volatile int tmp = 0;
-    reinterpret_cast<void *(__cdecl *)(void *, void *, unsigned int)>(&ReadStringAt)(
-        outWString, (char *)block + block->base, offset);
-    return outWString;
+    return ReadStringAt(block->bytes + block->base, offset);
 }
 } // namespace Gff4

@@ -37,7 +37,8 @@ static __forceinline Fesl::PendingTransaction *FindPendingTransaction(Transactor
     unsigned i = 0;
     if (count)
     {
-        Fesl::PendingTransaction *start = *reinterpret_cast<Fesl::PendingTransaction *volatile *>(&self->transactions);
+        _ReadBarrier();
+        Fesl::PendingTransaction *start = self->transactions.begin();
         do
         {
             Fesl::PendingTransaction *p = start + i;
@@ -74,6 +75,12 @@ extern LegacyCommand g_fsysCmdMemCheck;
 
 struct Wrapper
 {
+    char *begin;
+    char *end;
+    char *limit;
+    char *unkC;
+    char *initial;
+    Wrapper *AppendRange(const char *first, const char *last);
     void Append(const char *);
 };
 
@@ -86,38 +93,38 @@ void TransactorImpl::FUN_0042E340(int value)
 
 // From src/ThirdParty_Fesl/0x0042E6E0_FUN_0042E6E0.cpp
 // FUNCTION: 0x0042E6E0
-char **__fastcall FUN_0042E6E0(char **self, void *, const char *first, const char *last)
+Wrapper *Wrapper::AppendRange(const char *first, const char *last)
 {
     if (first != last)
     {
         size_t count = last - first;
-        size_t length = self[1] - self[0];
-        size_t capacity = self[2] - self[0] - 1;
+        size_t length = end - begin;
+        size_t capacity = limit - begin - 1;
         if (length + count > capacity)
         {
             size_t needed = length + count;
             size_t grown = capacity > 8 ? capacity * 2 : 8;
             size_t n = maxval(grown, needed) + 1;
-            char *dst = static_cast<char *>(reinterpret_cast<Fesl::CharBuffer *>(self)->Allocate(n));
-            char *end = copyRange(self[0], self[1], dst);
-            end = copyRange(first, last, end);
-            *end = 0;
-            int oldcapacity = self[2] - self[0];
+            char *dst = static_cast<char *>(reinterpret_cast<Fesl::CharBuffer *>(this)->Allocate(n));
+            char *newEnd = copyRange(begin, end, dst);
+            newEnd = copyRange(first, last, newEnd);
+            *newEnd = 0;
+            int oldcapacity = limit - begin;
             if (oldcapacity > 1)
-                reinterpret_cast<Fesl::IntVector *>(self)->Deallocate(reinterpret_cast<int *>(self[0]), oldcapacity);
-            self[0] = dst;
-            self[1] = end;
-            self[2] = dst + n;
+                reinterpret_cast<Fesl::IntVector *>(this)->Deallocate(reinterpret_cast<int *>(begin), oldcapacity);
+            begin = dst;
+            end = newEnd;
+            limit = dst + n;
         }
         else
         {
-            copyRange(first + 1, last, self[1] + 1);
-            self[1][count] = 0;
-            *self[1] = *first;
-            self[1] += count;
+            copyRange(first + 1, last, end + 1);
+            end[count] = 0;
+            *end = *first;
+            end += count;
         }
     }
-    return self;
+    return this;
 }
 
 // From src/ThirdParty_Fesl/0x0042E9D0_FUN_0042E9D0.cpp
@@ -167,8 +174,7 @@ void Fesl::SystemService::OnStateChange(int state, TransactorImpl *, int *)
         const char *platform = ClientPlatform(hub);
         Hello(&request, clientString, title->GetSKU(), locale, title->GetClientVersion(), "4.3.7.1.1", platform,
               clientType);
-        vf00()->SendRaw(reinterpret_cast<int>(&request), reinterpret_cast<int>(FUN_0042C2B0),
-                        reinterpret_cast<int>(this), 10000);
+        vf00()->SendRaw(&request, FUN_0042C2B0, this, 10000);
     }
 }
 
@@ -193,8 +199,7 @@ void Fesl::SystemService::RegisterHandlers()
 // FUNCTION: 0x0042ECE0
 void Wrapper::Append(const char *s)
 {
-    typedef char **(__thiscall * AppendFn)(Wrapper *, const char *, const char *);
-    reinterpret_cast<AppendFn>(FUN_0042E6E0)(this, s, s + strlen(s));
+    AppendRange(s, s + strlen(s));
 }
 
 // From src/ThirdParty_Fesl/0x0042ED70_FUN_0042ED70.cpp

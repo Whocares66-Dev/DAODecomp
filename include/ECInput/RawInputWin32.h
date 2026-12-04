@@ -56,7 +56,7 @@ class RawInputWin32 : public IRawInput
     virtual void Poll(void *sink);
     virtual void GetInputState(unsigned int *word, void *out);
     virtual bool Acquire();
-    void SetPendingEvent(unsigned int a, unsigned int b, unsigned int c, unsigned int d); // 0x00413840
+    void SetPendingEvent(Event event); // 0x00413840
     void RefreshDeviceStates();
     __declspec(noinline) bool IsScancodeDown(int *scancode);
     void QueryAxisState(unsigned int *word, Input::StateAnswer *answer);

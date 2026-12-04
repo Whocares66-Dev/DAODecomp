@@ -237,8 +237,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
     }
     virtual void IAttribute::NotifyObservers()
     {
-        Messages::Observable *observable = reinterpret_cast<Messages::Observable *>(reinterpret_cast<char *>(this) + 4);
-        observable->TailCallNotifyObservers(this);
+        ObserverNotification::TailCallNotifyObservers(this);
     }
     virtual int *IAttribute::GetTypeTag()
     {
@@ -252,9 +251,7 @@ class Attribute<ECBase::ECHashMap<unsigned int, IAttribute *, ECBase::ECHashPara
         void *b = this->GetTypeTag();
         if (b == a)
         {
-            void **vt = *(void ***)this;
-            void *p = static_cast<Attribute *>(other)->GetValueAddress();
-            ((void(__thiscall *)(void *, void *))vt[21])(this, p);
+            this->Set(static_cast<Attribute *>(other)->GetValueAddress());
             return true;
         }
         return false;

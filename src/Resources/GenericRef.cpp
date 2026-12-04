@@ -1,13 +1,11 @@
-#include <intrin.h>
 #include <string>
+#include "ECBase/ECString.h"
 #include "Gff4/Block.h"
 #include "Gff4/File.h"
 #include "Gff4/GenericRef.h"
 #include "StringTable.h"
 #include <wchar.h>
 #include "VC8StringOperations.h"
-
-template <> std::basic_string<wchar_t>::basic_string();
 
 // FUNCTION: 0x004D53E0
 unsigned int *Gff4::GenericRef::GetStructReader(unsigned int *out)
@@ -44,20 +42,14 @@ unsigned int *Gff4::GenericRef::GetStructReader(unsigned int *out)
 }
 
 // FUNCTION: 0x00702560
-void *Gff4::GenericRef::GetWideString(void *outWString)
+ECBase::ECString Gff4::GenericRef::GetWideString()
 {
-    int result = 0;
-    Block *volatile local = 0;
-    _ReadWriteBarrier();
-
-    if (block->FindChild(imageSize + 4, (Block **)&(local = 0)))
+    Block *local = 0;
+    if (block->FindChild(imageSize + 4, &local))
     {
-        reinterpret_cast<void *(__cdecl *)(void *, void *, int)>(&StringTable::GetStringAtOffset)(outWString, local,
-                                                                                                  result);
-        return outWString;
+        return StringTable::GetStringAtOffset(local, 0);
     }
-    ((std::wstring *)outWString)->std::basic_string<wchar_t>::basic_string();
-    return outWString;
+    return ECBase::ECString();
 }
 
 // FUNCTION: 0x007027C0

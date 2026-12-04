@@ -343,8 +343,8 @@ bool EC::Cutscene::Actor::Bind()
                     else
                         putBack = false;
                     player->BindObjectToActor(actorId, object, putBack);
-                    std::vector<int> *used = reinterpret_cast<std::vector<int> *>(&player->usedObjectIds);
-                    used->push_back(reinterpret_cast<const int &>(id));
+                    ECBase::ECDynArray<unsigned int> *used = &player->usedObjectIds;
+                    used->push_back(id);
                 }
             }
         }
@@ -379,15 +379,18 @@ bool EC::Cutscene::Actor::Bind()
                     assembledEntity->LodLevelFromBand(0, 0);
                     unsigned objectId = mappedCreatureId;
                     BuildAppearanceModel(app, assembledEntity, false, objectId);
-                    typedef bool(__cdecl * EquipWeaponModelByteFn)(unsigned char, CAppearance *, AnimBaseWield *,
-                                                                   volatile unsigned);
-                    unsigned char slot = 3;
+                    union {
+                        unsigned int word;
+                        unsigned char byte;
+                    } slot;
+                    unsigned char s = 3;
+                    slot.byte = s;
                     do
                     {
-                        reinterpret_cast<EquipWeaponModelByteFn>(&EquipWeaponModel)(
-                            slot, app, (AnimBaseWield *)assembledEntity, ~0u);
-                        ++slot;
-                    } while (slot < 5);
+                        EquipWeaponModel(slot.word, app, (AnimBaseWield *)assembledEntity, ~0u);
+                        ++s;
+                        slot.byte = s;
+                    } while (s < 5);
                     unsigned type = appearance.appearanceType;
                     appearanceType = (unsigned short)type;
                     AddOverlayTree();

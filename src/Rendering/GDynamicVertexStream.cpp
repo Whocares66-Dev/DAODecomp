@@ -200,12 +200,13 @@ void Renderer::GDynamicVertexStream::CopyIndexedTriangles(void *dest, int baseVe
     case 4:
         if (0 < triangleCount)
         {
-            int *d = (int *)(out + 8);
+            const int *src = reinterpret_cast<const int *>(base);
+            int *d = static_cast<int *>(dest) + 2;
             do
             {
-                d[-2] = *reinterpret_cast<const int *>(base + (unsigned)*idx * 4);
-                d[-1] = *reinterpret_cast<const int *>(base + (unsigned)idx[1] * 4);
-                d[0] = *reinterpret_cast<const int *>(base + (unsigned)idx[2] * 4);
+                d[-2] = src[*idx];
+                d[-1] = src[idx[1]];
+                d[0] = src[idx[2]];
                 idx = idx + 3;
                 d = d + 3;
                 triangleCount = triangleCount - 1;
@@ -215,17 +216,18 @@ void Renderer::GDynamicVertexStream::CopyIndexedTriangles(void *dest, int baseVe
     case 8:
         if (0 < triangleCount)
         {
-            int *d = (int *)(out + 8);
+            const int *src = reinterpret_cast<const int *>(base);
+            int *d = static_cast<int *>(dest) + 2;
             do
             {
-                d[-2] = *reinterpret_cast<const int *>(base + (unsigned)*idx * 8);
-                d[-1] = *reinterpret_cast<const int *>(base + 4 + (unsigned)*idx * 8);
+                d[-2] = src[static_cast<unsigned>(*idx) * 2];
+                d[-1] = src[static_cast<unsigned>(*idx) * 2 + 1];
                 idx = idx + 1;
-                d[0] = *reinterpret_cast<const int *>(base + (unsigned)*idx * 8);
-                d[1] = *reinterpret_cast<const int *>(base + 4 + (unsigned)*idx * 8);
+                d[0] = src[static_cast<unsigned>(*idx) * 2];
+                d[1] = src[static_cast<unsigned>(*idx) * 2 + 1];
                 idx = idx + 1;
-                d[2] = *reinterpret_cast<const int *>(base + (unsigned)*idx * 8);
-                d[3] = *reinterpret_cast<const int *>(base + 4 + (unsigned)*idx * 8);
+                d[2] = src[static_cast<unsigned>(*idx) * 2];
+                d[3] = src[static_cast<unsigned>(*idx) * 2 + 1];
                 idx = idx + 1;
                 d = d + 6;
                 triangleCount = triangleCount - 1;
@@ -235,20 +237,21 @@ void Renderer::GDynamicVertexStream::CopyIndexedTriangles(void *dest, int baseVe
     case 0xc:
         if (0 < triangleCount)
         {
-            int *d = (int *)(out + 8);
+            const int *src = reinterpret_cast<const int *>(base);
+            int *d = static_cast<int *>(dest) + 2;
             do
             {
-                d[-2] = *reinterpret_cast<const int *>(base + (unsigned)*idx * 0xc);
-                d[-1] = *reinterpret_cast<const int *>(base + 4 + (unsigned)*idx * 0xc);
-                d[0] = *reinterpret_cast<const int *>(base + 8 + (unsigned)*idx * 0xc);
+                d[-2] = src[static_cast<unsigned>(*idx) * 3];
+                d[-1] = src[static_cast<unsigned>(*idx) * 3 + 1];
+                d[0] = src[static_cast<unsigned>(*idx) * 3 + 2];
                 idx = idx + 1;
-                d[1] = *reinterpret_cast<const int *>(base + (unsigned)*idx * 0xc);
-                d[2] = *reinterpret_cast<const int *>(base + 4 + (unsigned)*idx * 0xc);
-                d[3] = *reinterpret_cast<const int *>(base + 8 + (unsigned)*idx * 0xc);
+                d[1] = src[static_cast<unsigned>(*idx) * 3];
+                d[2] = src[static_cast<unsigned>(*idx) * 3 + 1];
+                d[3] = src[static_cast<unsigned>(*idx) * 3 + 2];
                 idx = idx + 1;
-                d[4] = *reinterpret_cast<const int *>(base + (unsigned)*idx * 0xc);
-                d[5] = *reinterpret_cast<const int *>(base + 4 + (unsigned)*idx * 0xc);
-                d[6] = *reinterpret_cast<const int *>(base + 8 + (unsigned)*idx * 0xc);
+                d[4] = src[static_cast<unsigned>(*idx) * 3];
+                d[5] = src[static_cast<unsigned>(*idx) * 3 + 1];
+                d[6] = src[static_cast<unsigned>(*idx) * 3 + 2];
                 idx = idx + 1;
                 d = d + 9;
                 triangleCount = triangleCount - 1;
@@ -365,8 +368,6 @@ static __forceinline int LimitBitmapVertices(int limit, int count)
 // FUNCTION: 0x00A26BE0
 void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
 {
-    // The generic batch header leaves the signatures of these slots unresolved.
-    typedef void(__thiscall * SetBatchValue)(Graphics::Batch *, int);
     Graphics::Batch *batch = 0;
     int done;
     int n;
@@ -377,10 +378,9 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
         {
             batch = indexedBatches[layoutIndex];
             batch->SetFirstVertex(drawBaseVertex);
-            (*reinterpret_cast<SetBatchValue **>(batch))[10](batch, drawMinIndex);
-            (*reinterpret_cast<SetBatchValue **>(batch))[8](batch, drawNumVertices);
-            (*reinterpret_cast<SetBatchValue **>(batch))[6](batch,
-                                                            (int)((unsigned)indexLockOffset >> 1) + drawStartIndex);
+            batch->SetMinVertexIndex(drawMinIndex);
+            batch->SetVertexCount(drawNumVertices);
+            batch->SetStartIndex(((unsigned)indexLockOffset >> 1) + drawStartIndex);
             batch->SetElementCount(drawTriangleCount * 3);
         }
         else if (mode == 3)
@@ -426,9 +426,9 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
                     memcpy(p, (char *)sourceIndices + (drawStartIndex + done * 3) * 2, n * 6);
                     UnlockIndices();
                     batch->SetFirstVertex(drawBaseVertex);
-                    (*reinterpret_cast<SetBatchValue **>(batch))[10](batch, drawMinIndex);
-                    (*reinterpret_cast<SetBatchValue **>(batch))[8](batch, drawNumVertices);
-                    (*reinterpret_cast<SetBatchValue **>(batch))[6](batch, (int)((unsigned)indexLockOffset >> 1));
+                    batch->SetMinVertexIndex(drawMinIndex);
+                    batch->SetVertexCount(drawNumVertices);
+                    batch->SetStartIndex((unsigned)indexLockOffset >> 1);
                     batch->SetElementCount(n * 3);
                     total = drawTriangleCount;
                     done += n;
@@ -440,9 +440,9 @@ void Renderer::GDynamicVertexStream::DrawIndexedPrimitive()
     {
         batch = cachedIndexedBatches[layoutIndex];
         batch->SetFirstVertex(drawBaseVertex);
-        (*reinterpret_cast<SetBatchValue **>(batch))[10](batch, drawMinIndex);
-        (*reinterpret_cast<SetBatchValue **>(batch))[8](batch, drawNumVertices);
-        (*reinterpret_cast<SetBatchValue **>(batch))[6](batch, drawStartIndex);
+        batch->SetMinVertexIndex(drawMinIndex);
+        batch->SetVertexCount(drawNumVertices);
+        batch->SetStartIndex(drawStartIndex);
         batch->SetElementCount(drawTriangleCount * 3);
         ((int *)cachedVertexData)[3] = layoutStrides[layoutIndex];
     }

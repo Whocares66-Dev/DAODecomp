@@ -30,9 +30,8 @@ template <class T> static __forceinline T *ElemAt(ECBase::ECDynArray<T> *a, unsi
     return dflt;
 }
 
-template <class T> static __forceinline T **DynAtOrDefault(std::vector<unsigned int> &v, unsigned int i)
+template <class T> static __forceinline T **DynAtOrDefault(ECBase::ECDynArray<T *> &arr, unsigned int i)
 {
-    ECBase::ECDynArray<T *> &arr = reinterpret_cast<ECBase::ECDynArray<T *> &>(v);
     return (i < arr.InlineSize()) ? (arr.RawFirst() + i) : &ECBase::ECDynArray<T *>::s_default;
 }
 
@@ -55,13 +54,13 @@ static __forceinline AddInItem *getOffer(ECBase::ECDynArray<AddInItem> *arr, uns
     return &ECBase::ECDynArray<AddInItem>::s_default;
 }
 
-static __forceinline AddInRecord *getRecord(ECBase::ECDynArray<AddInRecord> *mgr, unsigned i, const unsigned &offset)
+static __forceinline AddInRecord *getRecord(ECBase::ECDynArray<AddInRecord> *mgr, unsigned i)
 {
     if (i < mgr->InlineSize())
     {
         if (!(i < mgr->InlineSize()))
             _invalid_parameter_noinfo();
-        return reinterpret_cast<AddInRecord *>(reinterpret_cast<char *>(mgr->RawFirst()) + offset);
+        return &mgr->RawFirst()[i];
     }
     return &ECBase::ECDynArray<AddInRecord>::s_default;
 }
@@ -185,8 +184,7 @@ bool ContentManager::CopyAddInItemToDownloadingContent(const ECBase::ECString &c
                                 dc->a88.Set(item->isBioWare);
                                 dc->a218.Set(item->w184);
                                 dc->aA8.Set(item->w8c);
-                                unsigned *p = reinterpret_cast<unsigned *>(dc->a68.GetValueAddress());
-                                *p = *p | 1;
+                                *dc->a68.GetValueAddress() |= 1;
                                 dc->a68.NotifyObservers();
                                 found = true;
                                 break;
@@ -205,14 +203,13 @@ bool ContentManager::CopyAddInItemToDownloadingContent(const ECBase::ECString &c
 // FUNCTION: 0x004AAFD0
 bool ContentManager::FillDownloadingContentFromOffer(void *contentIdArg, void *contentArg)
 {
-    const ECBase::ECString &contentId = *reinterpret_cast<const ECBase::ECString *>(contentIdArg);
-    PRCDownloadingContent *content = reinterpret_cast<PRCDownloadingContent *>(contentArg);
+    const ECBase::ECString &contentId = *static_cast<const ECBase::ECString *>(contentIdArg);
+    PRCDownloadingContent *content = static_cast<PRCDownloadingContent *>(contentArg);
     bool result = false;
     OnlineFeatures *features = EclipseGame::Get()->GetOnlineFeatures();
     if (features->offerMgr != 0)
     {
-        ECBase::ECDynArray<Offer> *list =
-            reinterpret_cast<ECBase::ECDynArray<Offer> *>(features->offerMgr->GetOfferList());
+        ECBase::ECDynArray<Offer> *list = features->offerMgr->GetOfferList();
         if (list != 0)
         {
             unsigned int count = list->InlineSize();
@@ -259,7 +256,7 @@ int ContentManager::IncrementDownloadFailCount(void *contentId)
 {
     int result = 0;
     ECBase::ECDynArray<PRCDownloadingContent *> *arr = field_0xA4.GetValueAddress();
-    int idx = FindDownloadingContent(reinterpret_cast<ECBase::ECString *>(contentId));
+    int idx = FindDownloadingContent(static_cast<ECBase::ECString *>(contentId));
     if (idx != -1)
     {
         int *counter = (*arr->GetOrDefault(idx))->a240.GetValueAddress();
@@ -277,7 +274,7 @@ int ContentManager::IncrementInstallFailCount(void *contentId)
 {
     int result = 0;
     ECBase::ECDynArray<PRCDownloadingContent *> *arr = field_0xA4.GetValueAddress();
-    int idx = FindDownloadingContent(reinterpret_cast<ECBase::ECString *>(contentId));
+    int idx = FindDownloadingContent(static_cast<ECBase::ECString *>(contentId));
     if (idx != -1)
     {
         int *counter = (*arr->GetOrDefault(idx))->a250.GetValueAddress();
@@ -294,7 +291,7 @@ int ContentManager::IncrementInstallFailCount(void *contentId)
 void ContentManager::SelectPurchaseOffer(void *offerId)
 {
     field_0x17C.Set(false);
-    field_0xDC.Set(*reinterpret_cast<const ECBase::ECString *>(offerId));
+    field_0xDC.Set(*static_cast<const ECBase::ECString *>(offerId));
     RefreshPurchaseOffer();
 }
 
@@ -378,7 +375,7 @@ refresh_downloads:
 // FUNCTION: 0x004AB7C0
 void ContentManager::RemoveDownloadingContent(void *contentId)
 {
-    int index = FindDownloadingContent(reinterpret_cast<ECBase::ECString *>(contentId));
+    int index = FindDownloadingContent(static_cast<ECBase::ECString *>(contentId));
     if (index != -1)
     {
         field_0xA4.GetValueAddress()->RemoveAt(index);
@@ -391,7 +388,7 @@ void ContentManager::RemoveDownloadingContent(void *contentId)
 // FUNCTION: 0x004AC4F0
 void ContentManager::ClearDirtyFlags()
 {
-    std::vector<unsigned int> v1(*reinterpret_cast<std::vector<unsigned int> *>(field_0xC0.GetValueAddress()));
+    ECBase::ECDynArray<PRCOffer *> v1(*field_0xC0.GetValueAddress());
     int count = (int)v1.size();
     for (int i = 0; i < count; ++i)
     {
@@ -400,7 +397,7 @@ void ContentManager::ClearDirtyFlags()
     }
     field_0xC0.NotifyObservers();
 
-    std::vector<unsigned int> v2(*reinterpret_cast<std::vector<unsigned int> *>(field_0xA4.GetValueAddress()));
+    ECBase::ECDynArray<PRCDownloadingContent *> v2(*field_0xA4.GetValueAddress());
     count = (int)v2.size();
     for (int i = 0; i < count; ++i)
     {
@@ -409,7 +406,7 @@ void ContentManager::ClearDirtyFlags()
     }
     field_0xA4.NotifyObservers();
 
-    std::vector<unsigned int> v3(*reinterpret_cast<std::vector<unsigned int> *>(field_0x88.GetValueAddress()));
+    ECBase::ECDynArray<PRCInstalledContent *> v3(*field_0x88.GetValueAddress());
     count = (int)v3.size();
     for (int i = 0; i < count; ++i)
     {
@@ -635,7 +632,7 @@ void ContentManager::UpdateInstalledContentList()
         }
         {
             PRCInstalledContent *content = new PRCInstalledContent((*records)[i]);
-            reinterpret_cast<std::vector<unsigned int> *>(list)->push_back(reinterpret_cast<unsigned int &>(content));
+            list->push_back(content);
             added = true;
         }
     nextRecord:;
@@ -675,8 +672,7 @@ void ContentManager::Refresh(char refresh_wallet, char refresh_content)
     }
     if (refresh_wallet != 0)
     {
-        typedef void(__thiscall * ReqWalletFn)(ContentManager *);
-        reinterpret_cast<ReqWalletFn>(&OnlineFeatures::RequestWalletBalance)(this);
+        OnlineFeatures::RequestWalletBalance(this);
     }
 }
 
@@ -693,7 +689,7 @@ bool ContentManager::ConfirmPurchase()
         OfferManager *manager = EclipseGame::Get()->GetOnlineFeatures()->offerMgr;
         if (manager != 0 && EclipseGame::Get()->GetOnlineFeatures()->storeAvailable != 0)
         {
-            ECBase::ECDynArray<int> &ids = reinterpret_cast<ECBase::ECDynArray<int> &>(field_0x1F0);
+            ECBase::ECDynArray<int> &ids = field_0x1F0;
             if (ids.InlineSize() != 0)
             {
                 PurchaseOfferManager(EclipseGame::Get()->GetOnlineFeatures())->RequestPurchase(ids);
@@ -722,7 +718,7 @@ bool ContentManager::ConfirmPurchase()
 // FUNCTION: 0x004B07B0
 bool ContentManager::ClearPurchaseList()
 {
-    reinterpret_cast<ECBase::ECDynArray<unsigned int> &>(field_0x1F0).Clear(false);
+    field_0x1F0.Clear(false);
     return true;
 }
 
@@ -737,7 +733,7 @@ int ContentManager::UpdateDownloadProgress(ECBase::ECString *contentId, int stat
     if (idx == -1)
     {
         PRCDownloadingContent *item = new PRCDownloadingContent(id, status, percent, requestId);
-        reinterpret_cast<std::vector<unsigned int> *>(v)->push_back(reinterpret_cast<unsigned int>(item));
+        v->push_back(item);
         idx = v->InlineSize() - 1;
         FillDownloadingContentFromOffer(id, (*v)[idx]);
         if (static_cast<char>((*v)[idx]->offerInfoLoaded) == 0)
@@ -804,17 +800,14 @@ void ContentManager::AddDownloadingContentForOffer(const ECBase::ECString &offer
                                 unsigned k = 0;
                                 if (k < mgr->GetCount())
                                 {
-                                    volatile unsigned recordOffset = 0;
                                     do
                                     {
                                         selected = getOffer(arr, i);
-                                        if (getRecord(mgr, k, (const unsigned &)recordOffset)->w1c ==
-                                            *getSub(selected, j))
+                                        if (getRecord(mgr, k)->w1c == *getSub(selected, j))
                                         {
                                             has = true;
                                             break;
                                         }
-                                        recordOffset += sizeof(AddInRecord);
                                         ++k;
                                     } while (k < mgr->GetCount());
                                 }

@@ -29,7 +29,7 @@ class Batch : public General::Token, public Graphics::IMemoryFootprint
     virtual void SetMinVertexIndex(unsigned int index); // slot 10
     virtual int GetResourceContext();                   /* new slot 11, not yet matched, named after
                                                            Graphics::MaterialObject::GetResourceContext */
-    virtual void AddVertexStream(void *stream, unsigned number, unsigned offset, unsigned stride,
+    virtual void AddVertexStream(void *stream, int number, int offset, int stride,
                                  bool clear);  /* new slot 12, not yet matched, named after
                                                   D3DDriver::D3DBatch::AddVertexStream */
     virtual void SetIndexStream(void *stream); /* new slot 13: D3DBatchIndex keeps it at +0x6C

@@ -17,12 +17,13 @@
 #include "World.h"
 #include "GraphicsDriver.h"
 #include "EclipseGame.h"
+#include "OnlineFeatures.h"
 #include "CClientExoApp.h"
 #include "GameModeController.h"
 #include "SoundProjectMap.h"
 
 // FUNCTION: 0x004796B0
-bool __stdcall OpenWebPage(ECBase::ECString url)
+bool __fastcall OpenWebPage(OnlineFeatures *, ECBase::ECString url)
 {
     if (url.Find(L"http", 0) >= 0)
     {

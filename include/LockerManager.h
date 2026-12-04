@@ -6,7 +6,11 @@
 #include "Multithreading/Mutex.h"
 #include <stddef.h>
 class DirectoryEntry;
-class LockerRef;
+namespace DirtySDK
+{
+struct LockerApiRef;
+struct LockerFile;
+} // namespace DirtySDK
 namespace Fesl
 {
 class TxnPacket;
@@ -27,14 +31,14 @@ class LockerManager
     void FinishDownload(void *locker, int result);            // 0x00493850
     DirectoryEntry GetDirectoryEntry(ECBase::ECString *name); // 0x004923A0
     LockerManager();                                          // 0x004940A0
-    int QueueCleanup(LockerRef *locker);                      // 0x004954D0
+    int QueueCleanup(DirtySDK::LockerApiRef **locker);        // 0x004954D0
     bool QueueUpload(LockerUploadRequest req);                // 0x00494400
     int ReadChunk(void *transfer, int count);                 // 0x00491960
     void ShowTransferProgress(void *transfer, int unused,
                               unsigned char show); // 0x00491A40
     bool StartDownload();                          // 0x00493280
     bool StartNextDelete();                        // 0x00492700
-    static void __cdecl StaticLockerCallback(void *handle, int event, void *fileName,
+    static void __cdecl StaticLockerCallback(DirtySDK::LockerApiRef *handle, int event, DirtySDK::LockerFile *fileName,
                                              void *locker); // 0x00496F90
     void Update();                                          // 0x00495AD0
     void UpdateDirectoryStats(void *event);                 // 0x004917A0
@@ -42,12 +46,12 @@ class LockerManager
     ~LockerManager();                                       // 0x00496FB0
     bool StartUpload();                                     // 0x004945C0
     void FinishUpload(void *locker, int result);            // 0x00495BD0
-    void LockerCallback(void *handle, int event, void *fileName,
+    void LockerCallback(DirtySDK::LockerApiRef *handle, int event, DirtySDK::LockerFile *fileName,
                         void *locker); // 0x00495F10
 
-    int currentOperation;    // +0x0
-    ECBase::ECString wname4; // +0x4
-    int lockerApi;           // +0x20
+    int currentOperation;              // +0x0
+    ECBase::ECString wname4;           // +0x4
+    DirtySDK::LockerApiRef *lockerApi; // +0x20
     union {
         char pad_0024[0x8C0]; // +0x24 nothing else proves a field here
         struct

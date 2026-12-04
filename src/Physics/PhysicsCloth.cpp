@@ -14,7 +14,7 @@ class __declspec(novtable) IPhysicsCloth;
 
 namespace std
 {
-template __declspec(noinline) vector<unsigned>::size_type vector<unsigned>::size() const;
+template __declspec(noinline) vector<Physics::PhysicsActor *>::size_type vector<Physics::PhysicsActor *>::size() const;
 }
 
 // the PhysX groups mask built from the description's bits (a plain 16-byte
@@ -33,35 +33,6 @@ struct GroupMaskVector : NxGroupsMask
 namespace ECMemory
 {
 }
-
-class ClothMeshFactory
-{
-  public:
-    virtual void v00();
-    virtual void v04();
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2C();
-    virtual void v30();
-    virtual void v34();
-    virtual void v38();
-    virtual void v3C();
-    virtual void v40();
-    virtual void v44();
-    virtual void v48();
-    virtual void v4C();
-    virtual void v50();
-    virtual void *CreateFromStream(void *buf);
-};
-
-typedef void *(__thiscall *Fn0)(void *);
 
 extern "C" void __cdecl _invalid_parameter_noinfo();
 
@@ -108,28 +79,6 @@ __forceinline Elem &GetElement(ElemVec *ev, unsigned i)
     if (i < n)
         return (*ev)[i];
     return *(Elem *)&s_defaultClothElement;
-}
-
-struct ActorRange
-{
-    int proxy;
-    unsigned *first;
-    unsigned *last;
-    unsigned &operator[](unsigned i)
-    {
-        unsigned n = first == 0 ? 0 : (unsigned)(last - first);
-        if (!(i < n))
-            _invalid_parameter_noinfo();
-        return first[i];
-    }
-};
-__forceinline Physics::PhysicsActor *&GetActor(std::vector<unsigned> *vec, unsigned i)
-{
-    ActorRange *range = reinterpret_cast<ActorRange *>(vec);
-    unsigned n = range->first == 0 ? 0 : (unsigned)(range->last - range->first);
-    if (i < n)
-        return reinterpret_cast<Physics::PhysicsActor *&>((*range)[i]);
-    return ECBase::ECDynArray<Physics::PhysicsActor *>::s_default;
 }
 
 struct Vec3
@@ -263,13 +212,8 @@ bool Physics::PhysicsCloth::CreateClothMesh()
         return false;
     }
     Physics::MemoryReadStream buf = ms->MakeReadStream();
-    PhysicsScene *sc = scene;
-    void *obj = sc->sceneObject;
-    void **vt = *(void ***)obj;
-    Fn0 f = (Fn0)vt[0x55];
-    ClothMeshFactory *r = (ClothMeshFactory *)f(obj);
-    void *res = r->CreateFromStream(&buf);
-    nxClothMesh = (NxClothMesh *)res;
+    NxClothMesh *res = scene->nxScene->getPhysicsSDK().createClothMesh(buf);
+    nxClothMesh = res;
     return res != 0;
 }
 
@@ -296,15 +240,15 @@ void Physics::PhysicsCloth::AttachToShapes()
             Elem *e = &GetElement(ev, i);
             if (e->type == 1)
             {
-                std::vector<unsigned int> *vec =
-                    reinterpret_cast<std::vector<unsigned int> *>(&self->physicsObject->actors);
+                PhysicsObjectStorage::vector<PhysicsActor *> *actors = &self->physicsObject->actors;
+                std::vector<PhysicsActor *> *vec = actors;
                 unsigned j = 0;
                 unsigned n = vec->size();
                 if (n > 0)
                 {
                     do
                     {
-                        Physics::PhysicsActor **pa = &GetActor(vec, j);
+                        Physics::PhysicsActor **pa = &(*actors)[j];
                         NxActor *actor = (*pa)->GetNxActor(0);
                         int iter = 1;
                         while (actor != 0)
@@ -325,7 +269,7 @@ void Physics::PhysicsCloth::AttachToShapes()
                                     cnt = actor->getNbShapes();
                                 } while (k < cnt);
                             }
-                            PhysicsActor **el = &GetActor(vec, j);
+                            PhysicsActor **el = &(*actors)[j];
                             actor = (*el)->GetNxActor(iter);
                             iter = iter + 1;
                         }
@@ -392,13 +336,17 @@ bool Physics::PhysicsCloth::CreateNxCloth()
     desc.attachmentResponseCoefficient = description->attachmentResponseCoefficient;
     desc.attachmentTearFactor = description->attachmentTearFactor;
     desc.solverIterations = (unsigned)const_cast<const int &>(description->solverIterations);
-    desc.externalAcceleration =
-        reinterpret_cast<NxVec3(__cdecl *)(const Vec3 &)>(&ToNxVec3)(Vec3(&description->externalAccelerationX));
+    {
+        Vec3 extAccel(&description->externalAccelerationX);
+        desc.externalAcceleration = ToNxVec3(&extAccel.x);
+    }
     desc.wakeUpCounter = description->wakeUpCounter;
     desc.sleepLinearVelocity = description->sleepLinearVelocity;
-    desc.groupsMask = *reinterpret_cast<NxGroupsMask *>(Math::Vector4f::Copy(
-        &Math::Vector4f(),
-        (const Math::Vector4f *)&GroupMaskVector((unsigned)const_cast<const int &>(description->groupsMaskBits))));
+    {
+        Math::Vector4f gm;
+        GroupMaskVector src((unsigned)const_cast<const int &>(description->groupsMaskBits));
+        memcpy(&desc.groupsMask, Math::Vector4f::Copy(&gm, (const Math::Vector4f *)&src), sizeof(desc.groupsMask));
+    }
     desc.flags = ((unsigned)const_cast<const int &>(description->flags) & ~0x208) | 4;
     desc.meshData = CopyNamedDesc(meshData);
     desc.collisionGroup = (NxCollisionGroup)collisionGroup;

@@ -1,4 +1,8 @@
 #pragma once
+namespace ECBase
+{
+class ECString;
+}
 namespace Gff4
 {
 class StructReader;
@@ -18,7 +22,7 @@ class ListReader
     ImageView *GetElementTemplateView(void *out);
     StructReader GetStructElement(unsigned int index);
     int IsValid();
-    void *GetElement(void *out, unsigned int index);
+    ECBase::ECString GetElement(unsigned int index);
     union {
         unsigned int listAddress;
         unsigned int *first;

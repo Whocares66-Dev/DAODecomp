@@ -61,16 +61,16 @@ void ConnectionState8::vf3C(const char *value)
 // From src/ThirdParty_Fesl/0x004361C0_FUN_004361C0.cpp
 // Copies a string into a newly allocated entry and appends it to the list.
 // FUNCTION: 0x004361C0
-void __fastcall FUN_004361C0(TextStore *self, int unused, const eastl::string *source)
+void TextStore::Append(const eastl::string *source)
 {
-    if (!self->strings)
+    if (!strings)
     {
-        self->Clear();
-        if (!self->strings)
+        Clear();
+        if (!strings)
         {
             TextStore::Strings *newList =
                 static_cast<TextStore::Strings *>(Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0));
-            self->strings = newList;
+            strings = newList;
             if (newList)
             {
                 newList->mpBegin = 0;
@@ -81,23 +81,11 @@ void __fastcall FUN_004361C0(TextStore *self, int unused, const eastl::string *s
         }
     }
     eastl::string *entry = static_cast<eastl::string *>(Fesl::Allocator::GetInstance()->vf07_Allocate(16, 0));
-    eastl::string *volatile copy = entry;
     if (entry)
         entry = new (entry) eastl::string();
     if (source != entry)
         entry->assign(source->begin(), source->end());
-    TextStore::Strings *list = self->strings;
-    if (list->mpEnd < list->mpCapacity)
-    {
-        eastl::string **p = list->mpEnd++;
-        if (p)
-            *p = entry;
-    }
-    else
-    {
-        reinterpret_cast<PtrVector *>(list)->Insert(
-            reinterpret_cast<int *>(list->mpEnd), *reinterpret_cast<const int *>(const_cast<eastl::string **>(&copy)));
-    }
+    strings->push_back(entry);
 }
 
 // From src/ThirdParty_Fesl/0x00436AA0_FUN_00436AA0.cpp

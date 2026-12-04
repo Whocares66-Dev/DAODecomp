@@ -452,8 +452,7 @@ void AnimBaseWield::SetColor(void *colour)
                 Graphics::IBaseObject *m = lods->currentModel;
                 if (m != 0)
                 {
-                    reinterpret_cast<void(__thiscall *)(Graphics::IBaseObject *, const void *)>(
-                        (*reinterpret_cast<void ***>(m))[70])(m, colour);
+                    m->slot70(reinterpret_cast<int>(colour));
                 }
             }
             ++p;
@@ -652,14 +651,12 @@ void AnimBaseWield::SetWeaponTrailsEnabled(bool enabled)
         Graphics::IBaseObject *w = GetWeapon(slot);
         if (w != 0)
         {
-            GraphicsStructures::Object *weapon =
-                reinterpret_cast<GraphicsStructures::Object *>(reinterpret_cast<char *>(w) - 8);
+            GraphicsStructures::Object *weapon = static_cast<GraphicsStructures::Object *>(w);
             if (weapon != 0)
             {
                 static ECBase::ECDynArray<Graphics::IRenderableNode *> s_nodeList(0);
                 s_nodeList.resize(0);
-                Graphics::IBaseObject *host =
-                    reinterpret_cast<Graphics::IBaseObject *>(reinterpret_cast<char *>(weapon) + 8);
+                Graphics::IBaseObject *host = weapon;
                 host->GetNodesOfKind(0x15, &s_nodeList);
                 for (unsigned j = 0; j < s_nodeList.size(); ++j)
                 {

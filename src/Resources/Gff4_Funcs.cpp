@@ -1,3 +1,4 @@
+#include <string.h>
 #include "Math/PointUA4f.h"
 #include "SmartData/Attribute.h"
 #include "GroupHostility.h"
@@ -51,16 +52,24 @@ enum FieldTypeCode
 
 namespace Gff4
 {
+struct SaveprofileTemplateArg
+{
+    Template *builder;
+};
+struct SaveprofileFileArg
+{
+    RootedFile *file;
+};
 int __fastcall DefineSaveprofileProfileStruct(void *context, void *, RootedFile *file);
 void *ReadStringPtrAt(void *base, int offset);
-int __fastcall DefineSaveprofileAchievementStruct(void *context, void *, RootedFile *file);
+int __fastcall DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg);
 unsigned int __cdecl DefineMapTravelPointStruct(void *builder);
 unsigned int __cdecl DefinePlayerStruct(void *builder);
 unsigned int __cdecl DefineWorldMapStruct(RootedFile *file);
 unsigned int __cdecl DefineMapLocationStruct(RootedFile *file);
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 int __fastcall DefineSaveprofileAddinStruct(void *context, void *, RootedFile *file);
-int __fastcall DefineSaveprofileAddinTokenStruct(void *context, void *, RootedFile *file);
+int __fastcall DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg);
 int __fastcall DefineSaveprofileOfferStruct(void *context, void *, RootedFile *file);
 } // namespace Gff4
 
@@ -72,10 +81,11 @@ static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, uns
 // FUNCTION: 0x00456140
 void *Gff4::ReadStringPtrAt(void *base, int offset)
 {
-    int v = *(int *)(reinterpret_cast<char *>(base) + offset);
+    int v;
+    memcpy(&v, static_cast<const char *>(base) + offset, sizeof(v));
     if (v != -1)
     {
-        return (char *)base + v + 4;
+        return static_cast<char *>(base) + v + 4;
     }
     return L"";
 }
@@ -116,20 +126,19 @@ unsigned int ReadUint32(void *block, unsigned int offset)
 // Preserve the original nontrivial argument construction with the verified
 // field layout.
 
-// FUNCTION: 0x00487570
-void __stdcall DefineSaveprofileAddinStructFields(void *builder, void *file)
+namespace Gff4
 {
-    Gff4::Template *t = (Gff4::Template *)builder;
-    typedef void (Gff4::Template::*AddFieldMethod)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*ConstructedAddFieldMethod)(unsigned int, Gff4::FieldType);
-    ConstructedAddFieldMethod addField =
-        reinterpret_cast<ConstructedAddFieldMethod>(static_cast<AddFieldMethod>(&Gff4::Template::AddField));
-    (t->*addField)(Gff4::FieldId::SaveprofileContentName, Gff4::FieldType(kFieldTypeString));
-    (t->*addField)(Gff4::FieldId::SaveprofileContentToken, Gff4::FieldType(kFieldTypeString));
-    (t->*addField)(Gff4::FieldId::SaveprofileContentUser, Gff4::FieldType(kFieldTypeString));
-    (t->*addField)(Gff4::FieldId::SaveprofileContentEnabled, Gff4::FieldType(kFieldTypeUint8));
-    (t->*addField)(Gff4::FieldId::SaveprofileContentShown, Gff4::FieldType(kFieldTypeUint8));
+// FUNCTION: 0x00487570
+void __fastcall DefineSaveprofileAddinStructFields(void *context, SaveprofileTemplateArg builder,
+                                                   SaveprofileFileArg file)
+{
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, Gff4::FieldType(kFieldTypeString));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentToken, Gff4::FieldType(kFieldTypeString));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentUser, Gff4::FieldType(kFieldTypeString));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentEnabled, Gff4::FieldType(kFieldTypeUint8));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentShown, Gff4::FieldType(kFieldTypeUint8));
 }
+} // namespace Gff4
 
 // From
 // src/Resources/0x004875F0_Gff4_DefineSaveprofileAddinTokenStructFields.cpp
@@ -138,16 +147,13 @@ namespace Gff4
 // Retain the original nontrivial value-copy calling convention.
 
 // FUNCTION: 0x004875F0
-void __stdcall DefineSaveprofileAddinTokenStructFields(Template *builder, void *file)
+void __fastcall DefineSaveprofileAddinTokenStructFields(void *context, SaveprofileTemplateArg builder,
+                                                        SaveprofileFileArg file)
 {
-    typedef void (Template::*AddFieldMethod)(unsigned int, FieldType);
-    typedef void (Template::*AddFieldArgumentMethod)(unsigned int, Gff4::FieldType);
-    AddFieldArgumentMethod addField =
-        reinterpret_cast<AddFieldArgumentMethod>(static_cast<AddFieldMethod>(&Template::AddField));
     Gff4::FieldType a(kFieldTypeString);
-    (builder->*addField)(Gff4::FieldId::SaveprofileContentName, a);
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, a);
     Gff4::FieldType b(kFieldTypeString);
-    (builder->*addField)(Gff4::FieldId::SaveprofileContentToken, b);
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentToken, b);
 }
 } // namespace Gff4
 
@@ -156,25 +162,23 @@ namespace Gff4
 {
 
 // FUNCTION: 0x00487630
-void __stdcall DefineSaveprofileOfferStructFields(Template *builder, void *file)
+void __fastcall DefineSaveprofileOfferStructFields(void *context, SaveprofileTemplateArg builder,
+                                                   SaveprofileFileArg file)
 {
-    typedef void (Template::*AddFieldMethod)(unsigned int, FieldType);
-    typedef void (Template::*AddTypeWordMethod)(unsigned int, TypeWord);
-    AddTypeWordMethod addField = reinterpret_cast<AddTypeWordMethod>(static_cast<AddFieldMethod>(&Template::AddField));
-    (builder->*addField)(Gff4::FieldId::SaveprofileContentName, TypeWord(kFieldTypeString));
-    (builder->*addField)(Gff4::FieldId::SaveprofileContentShown, TypeWord(kFieldTypeUint8));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentName, FieldType(kFieldTypeString));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileContentShown, FieldType(kFieldTypeUint8));
 }
 } // namespace Gff4
 
 namespace Gff4
 {
 // FUNCTION: 0x00487670
-int __stdcall DefineSaveprofileProfileStructFields(void *builder, void *file)
+int __fastcall DefineSaveprofileProfileStructFields(void *context, SaveprofileTemplateArg builder,
+                                                    SaveprofileFileArg file)
 {
-    Gff4::Template *t = (Gff4::Template *)builder;
-    t->AddField(Gff4::FieldId::SaveprofileAccountName, Gff4::FieldType(kFieldTypeString));
-    t->AddField(Gff4::FieldId::SaveprofileLocalAchievementData, Gff4::FieldType(0x80000000));
-    return ((Gff4::RootedFile *)file)->AddTemplate(builder);
+    builder.builder->AddField(Gff4::FieldId::SaveprofileAccountName, Gff4::FieldType(kFieldTypeString));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileLocalAchievementData, Gff4::FieldType(0x80000000));
+    return file.file->AddTemplate(builder.builder);
 }
 } // namespace Gff4
 
@@ -188,18 +192,14 @@ namespace
 // value.
 }
 // FUNCTION: 0x004876B0
-void __stdcall DefineSaveprofileAchievementStructFields(void *builder, void *file)
+void __fastcall DefineSaveprofileAchievementStructFields(void *context, SaveprofileTemplateArg builder,
+                                                         SaveprofileFileArg file)
 {
-    Gff4::Template *t = (Gff4::Template *)builder;
-    typedef void (Template::*VerifiedAddField)(unsigned int, FieldType);
-    typedef void (Template::*ConstructedAddField)(unsigned int, Gff4::FieldType);
-    ConstructedAddField addField =
-        reinterpret_cast<ConstructedAddField>(static_cast<VerifiedAddField>(&Template::AddField));
-    (t->*addField)(Gff4::FieldId::SaveprofileAchievementID, Gff4::FieldType(kFieldTypeUint32));
-    (t->*addField)(Gff4::FieldId::SaveprofileAchievementNew, Gff4::FieldType(kFieldTypeUint32));
-    (t->*addField)(Gff4::FieldId::SaveprofileAchievementOnline, Gff4::FieldType(kFieldTypeUint32));
-    (t->*addField)(Gff4::FieldId::SaveprofileAchievementCount, Gff4::FieldType(kFieldTypeUint32));
-    (t->*addField)(Gff4::FieldId::SaveprofileAchievementDate, Gff4::FieldType(kFieldTypeString));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementID, Gff4::FieldType(kFieldTypeUint32));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementNew, Gff4::FieldType(kFieldTypeUint32));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementOnline, Gff4::FieldType(kFieldTypeUint32));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementCount, Gff4::FieldType(kFieldTypeUint32));
+    builder.builder->AddField(Gff4::FieldId::SaveprofileAchievementDate, Gff4::FieldType(kFieldTypeString));
 }
 } // namespace Gff4
 
@@ -213,47 +213,49 @@ unsigned int GetPrimitiveSize(unsigned int type);
 int __fastcall Gff4::DefineSaveprofileAddinStruct(void *context, void *, RootedFile *file)
 {
     Template t(0x4e494441);
-    typedef void(__thiscall * DefineFields)(void *, Template *, RootedFile *);
-    reinterpret_cast<DefineFields>(&DefineSaveprofileAddinStructFields)(context, &t, file);
+    SaveprofileTemplateArg builderArg = {&t};
+    SaveprofileFileArg fileArg = {file};
+    DefineSaveprofileAddinStructFields(context, builderArg, fileArg);
     return file->AddTemplate(&t);
 }
 
 // FUNCTION: 0x00489020
-int __fastcall Gff4::DefineSaveprofileAddinTokenStruct(void *context, void *, RootedFile *file)
+int __fastcall Gff4::DefineSaveprofileAddinTokenStruct(void *context, SaveprofileFileArg arg)
 {
     Template t(0x54444441);
-    typedef void(__thiscall * DefineFields)(void *, Template *, RootedFile *);
-    reinterpret_cast<DefineFields>(&DefineSaveprofileAddinTokenStructFields)(context, &t, file);
-    return file->AddTemplate(&t);
+    SaveprofileTemplateArg builderArg = {&t};
+    DefineSaveprofileAddinTokenStructFields(context, builderArg, arg);
+    return arg.file->AddTemplate(&t);
 }
 
 // FUNCTION: 0x004890C0
 int __fastcall Gff4::DefineSaveprofileOfferStruct(void *context, void *, RootedFile *file)
 {
     Template t(0x5246464f);
-    typedef void(__thiscall * DefineFields)(void *, Template *, RootedFile *);
-    reinterpret_cast<DefineFields>(&DefineSaveprofileOfferStructFields)(context, &t, file);
+    SaveprofileTemplateArg builderArg = {&t};
+    SaveprofileFileArg fileArg = {file};
+    DefineSaveprofileOfferStructFields(context, builderArg, fileArg);
     return file->AddTemplate(&t);
 }
 
 // FUNCTION: 0x00489160
-int __fastcall Gff4::DefineSaveprofileAchievementStruct(void *context, void *, RootedFile *file)
+int __fastcall Gff4::DefineSaveprofileAchievementStruct(void *context, SaveprofileFileArg arg)
 {
     Template t(0x56484341);
-    typedef void(__thiscall * DefineFields)(void *, void *, void *);
-    ((DefineFields)DefineSaveprofileAchievementStructFields)(context, &t, file);
-    return file->AddTemplate(&t);
+    SaveprofileTemplateArg builderArg = {&t};
+    DefineSaveprofileAchievementStructFields(context, builderArg, arg);
+    return arg.file->AddTemplate(&t);
 }
 
 // FUNCTION: 0x00489AE0
 int __fastcall Gff4::DefineSaveprofileProfileStruct(void *context, void *, RootedFile *file)
 {
-    typedef int(__thiscall * DefineSchema)(void *, RootedFile *);
-    unsigned int token = reinterpret_cast<DefineSchema>(&DefineSaveprofileAddinTokenStruct)(context, file);
-    unsigned int achievement = reinterpret_cast<DefineSchema>(&DefineSaveprofileAchievementStruct)(context, file);
+    SaveprofileFileArg fileArg = {file};
+    unsigned int token = DefineSaveprofileAddinTokenStruct(context, fileArg);
+    unsigned int achievement = DefineSaveprofileAchievementStruct(context, fileArg);
     Template t(0x464f5250);
-    typedef int(__thiscall * DefineFields)(void *, Template *, RootedFile *);
-    reinterpret_cast<DefineFields>(&DefineSaveprofileProfileStructFields)(context, &t, file);
+    SaveprofileTemplateArg builderArg = {&t};
+    DefineSaveprofileProfileStructFields(context, builderArg, fileArg);
     AddFieldInline(t, Gff4::FieldId::SaveprofileAchievementList, achievement | 0xc0000000);
     AddFieldInline(t, Gff4::FieldId::SaveprofileAddinTokenList, token | 0xc0000000);
     return file->AddTemplate(&t);
@@ -419,7 +421,7 @@ ECBase::ECString __cdecl ReadStringAt(void *base, unsigned int offset)
     const wchar_t *s;
     if (offset != 0xffffffff)
     {
-        s = (wchar_t *)(reinterpret_cast<char *>(base) + offset + 4);
+        s = reinterpret_cast<const wchar_t *>(static_cast<const char *>(base) + offset + 4);
     }
     else
     {
@@ -442,7 +444,9 @@ unsigned int ReadDwordAt(void *base, unsigned int offset);
 // FUNCTION: 0x004EBCF0
 unsigned int Gff4::ReadDwordAt(void *base, unsigned int offset)
 {
-    return *(unsigned int *)(reinterpret_cast<char *>(base) + offset);
+    unsigned int v;
+    memcpy(&v, static_cast<const char *>(base) + offset, sizeof(v));
+    return v;
 }
 
 // From src/Resources/0x004EBD00_Gff4_ReadWString.cpp
@@ -451,7 +455,7 @@ namespace Gff4
 {
 ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset)
 {
-    return ReadStringAt(base, *(unsigned int *)(reinterpret_cast<char *>(base) + fieldOffset));
+    return ReadStringAt(base, *reinterpret_cast<unsigned int *>(static_cast<char *>(base) + fieldOffset));
 }
 } // namespace Gff4
 
@@ -470,7 +474,7 @@ namespace Gff4
 {
 float ReadFloat(void *base, int fieldOffset)
 {
-    return *(float *)(reinterpret_cast<char *>(base) + fieldOffset);
+    return *reinterpret_cast<float *>(static_cast<char *>(base) + fieldOffset);
 }
 } // namespace Gff4
 
@@ -487,7 +491,7 @@ unsigned char ReadByte(void *base, int fieldOffset);
 // FUNCTION: 0x004EBD40
 unsigned char Gff4::ReadByte(void *base, int fieldOffset)
 {
-    return *(unsigned char *)(reinterpret_cast<char *>(base) + fieldOffset);
+    return static_cast<const unsigned char *>(base)[fieldOffset];
 }
 
 // From src/Resources/0x00587F00_Gff4_CopyFloatVector3.cpp
@@ -515,13 +519,13 @@ namespace Gff4
 // FUNCTION: 0x00589CB0
 void *__cdecl CopyFloatVector4At(void *out, void *data, int offset)
 {
-    const char *base = static_cast<const char *>(data);
+    const float *src = reinterpret_cast<const float *>(static_cast<const char *>(data) + offset);
     float *__restrict dst = static_cast<float *>(out);
-    float x = *reinterpret_cast<const float *>(base + offset);
+    float x = src[0];
     dst[0] = x;
-    dst[1] = *reinterpret_cast<const float *>(base + offset + 4);
-    dst[2] = *reinterpret_cast<const float *>(base + offset + 8);
-    dst[3] = *reinterpret_cast<const float *>(base + offset + 12);
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
     return dst;
 }
 } // namespace Gff4
@@ -585,8 +589,7 @@ void *CopyVector3(void *out, void *file, unsigned int offset)
 unsigned int __cdecl Gff4::DefineModuleStruct(RootedFile *file)
 {
     Template t(0x55444f4d);
-    reinterpret_cast<void(__cdecl *)(Gff4::Template *, Gff4::RootedFile *)>(&CGameObject::DefineObjectIdField)(&t,
-                                                                                                               file);
+    CGameObject::DefineObjectIdField(&t, file);
     AddFieldInline(t, Gff4::FieldId::SavegameCampaignResource, kFieldTypeString);
     AddFieldInline(t, Gff4::FieldId::CampaignCIFEntryAreaList, kFieldTypeString);
     AddFieldInline(t, Gff4::FieldId::CampaignCIFEntryArea, kFieldTypeString);
@@ -644,7 +647,7 @@ unsigned int __cdecl DefineMapTravelPointStruct(void *builder)
 unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder)
 {
     Template t(0x4c50414d);
-    reinterpret_cast<void(__cdecl *)(void *, void *)>(&CGameObject::DefineObjectIdField)(&t, schemaBuilder);
+    CGameObject::DefineObjectIdField(&t, schemaBuilder);
     AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinName, kFieldTypeTlkString);
     AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinTag, kFieldTypeString);
     AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinState, kFieldTypeSint8);

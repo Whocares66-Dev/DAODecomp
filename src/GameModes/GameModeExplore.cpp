@@ -231,23 +231,23 @@ typedef int *(Input::*InputAxisPairConstFn)(int *, const int &);
 
 static __forceinline bool IsCursorOverGUI(IGUISystem *gui)
 {
-    return ((bool(__thiscall *)(IGUISystem *))(*(void ***)gui)[71])(gui);
+    return gui->MouseOverInterface();
 }
 
 static __forceinline bool IsCameraAboveRoofCutoffBool(CameraControllerExplore *cam)
 {
-    return ((bool(__thiscall *)(CameraControllerExplore *))(*(void ***)cam)[14])(cam);
+    return cam->IsCameraAboveRoofCutoff();
 }
 
 static __forceinline bool IsObjectActive(CCObject *obj)
 {
     SEffectsHolder *eh = static_cast<SEffectsHolder *>(obj);
-    return ((bool(__thiscall *)(SEffectsHolder *))(*(void ***)eh)[27])(eh);
+    return eh->IsActive() != 0;
 }
 
 static __forceinline bool IsObjectPickable(CCObject *obj)
 {
-    return ((bool(__thiscall *)(CCObject *))(*(void ***)obj)[0x190 / 4])(obj);
+    return obj->IsPickable();
 }
 
 template __declspec(noinline) CCCreature *&ECBase::ECDynArray<CCCreature *>::operator[](unsigned int);
@@ -266,7 +266,7 @@ static __forceinline CCCreature *&SelAt(ECBase::ECDynArray<CCCreature *> &v, uns
 
 static __forceinline bool IsObjectUsableNow(CCObject *obj)
 {
-    return ((bool(__thiscall *)(CCObject *))(*(void ***)obj)[0x194 / 4])(obj);
+    return obj->IsUsableNow();
 }
 
 static __forceinline void SetGuiCursor(IGUISystem *gui, const ECBase::ECString &name)
@@ -358,33 +358,6 @@ static __forceinline int MinInt(int a, int b)
 static __forceinline int MaxInt(int a, int b)
 {
     return a > b ? a : b;
-}
-
-// Concatenation helper for GetObjectCursorName (0x0070CDA0)
-void DestroyString(ECBase::PoolString *);
-
-typedef void(__thiscall *DestroyStringProc)(ECBase::PoolString *);
-
-typedef ECBase::ECString &(__thiscall *AssignStringProc)(ECBase::ECString *, const ECBase::PoolString &);
-
-struct ConcatTemporary
-{
-    char storage[sizeof(ECBase::PoolString)];
-    __forceinline ConcatTemporary(const ECBase::PoolString &lhs, const wchar_t *rhs, ECBase::PoolString *&result)
-    {
-        typedef ECBase::PoolString(__cdecl * StandardConcat)(const ECBase::PoolString &, const wchar_t *);
-        typedef ECBase::PoolString *(__thiscall * ConcatProc)(const ECBase::PoolString &, void *, const wchar_t *);
-        result = ((ConcatProc)(StandardConcat)&std::operator+)(lhs, storage, rhs);
-    }
-    __forceinline ~ConcatTemporary()
-    {
-        ((DestroyStringProc)&DestroyString)((ECBase::PoolString *)storage);
-    }
-};
-
-static __forceinline const ECBase::PoolString &ConcatValue(const ConcatTemporary &, ECBase::PoolString *const &result)
-{
-    return *result;
 }
 
 // Local parameter wrapper for UpdateAim (0x00710F80)
@@ -578,7 +551,7 @@ bool GUI::GUIPopupLayer::HandleMessage_ScriptDialogResultMessage(const ScriptDia
         if (guiSystem != 0)
         {
             DialogBoxClosedMessage closed;
-            Messages::Send(&closed, reinterpret_cast<Messages::MessageReceiver *>(guiSystem));
+            Messages::Send(&closed, guiSystem);
         }
         result = true;
     }
@@ -1266,14 +1239,12 @@ void GameModeExplore::UpdateCamera(float dt)
         CameraRig *rig = cameraRig;
         p = &s_cameraOrientationY;
         p->Set(Quaternion::Yaw(&rig->orientation));
-        Math::Vector4f focus;
         cam = g_clientExoApp->gameModeController->cameraController;
-        typedef Math::Vector4f *(__thiscall * GetFocusFn)(CameraControllerExplore *, Math::Vector4f *);
-        Math::Vector4f *f1 = ((GetFocusFn)(*(void ***)cam)[12])(cam, &focus);
+        const Vector3f *f1 = &cam->GetFocus();
         p = &s_cameraPivotPositionX;
         p->Set(f1->x);
         cam = g_clientExoApp->gameModeController->cameraController;
-        Math::Vector4f *f2 = ((GetFocusFn)(*(void ***)cam)[12])(cam, &focus);
+        const Vector3f *f2 = &cam->GetFocus();
         p = &s_cameraPivotPositionY;
         p->Set(f2->y);
     }
@@ -1359,8 +1330,7 @@ bool GameModeExplore::ForwardMessageToParty(void *message)
     if (g_clientExoApp->GetParty())
     {
         CCParty *p = g_clientExoApp->GetParty();
-        Messages::Send(static_cast<Messages::Message *>(message),
-                       p ? reinterpret_cast<Messages::MessageReceiver *>((char *)p + 0x18) : 0);
+        Messages::Send(static_cast<Messages::Message *>(message), static_cast<Messages::MessageReceiver *>(p));
     }
     return true;
 }
@@ -1415,9 +1385,8 @@ void GameModeExplore::BeginScriptTargeting(int a0, float a1, float a2, int a3, i
 // FUNCTION: 0x0070BC60
 bool GameModeExplore::HandleMessage_PerformUseObjectMessage(const ::PerformUseObjectMessage &messageRef)
 {
-    typedef void(__thiscall * UseObjectFn)(void *, int, int, unsigned short);
-    ((UseObjectFn)&Orders::UseObject)((void *)g_clientExoApp->gameModeController->field_0xAC, messageRef.actorId,
-                                      messageRef.targetId, (unsigned short)messageRef.actionType);
+    static_cast<Orders *>(g_clientExoApp->gameModeController->field_0xAC)
+        ->UseObject(messageRef.actorId, messageRef.targetId, (unsigned short)messageRef.actionType);
     return true;
 }
 
@@ -1539,7 +1508,7 @@ int __cdecl GameModeExplore::IsCreatureTargetCandidate(void *creature)
         {
             if ((double)dist <= (double)s_targetRadius.Get())
             {
-                if (IsObjectOnScreen(reinterpret_cast<CCObject *>(creature), 0, 0, 0) != 0)
+                if (IsObjectOnScreen(static_cast<CCObject *>(creature), 0, 0, 0) != 0)
                 {
                     return 1;
                 }
@@ -2115,13 +2084,7 @@ void GameModeExplore::GetObjectCursorName(CCObject *volatile obj, ECBase::ECStri
         obj = (CCObject *)0x49;
         if (Input::Get()->IsDown((int *)&obj))
         {
-            ECBase::PoolString *result;
-            union {
-                ECBase::ECString &(ECBase::ECString::*member)(const ECBase::ECString &);
-                AssignStringProc proc;
-            } assignment;
-            assignment.member = &ECBase::ECString::operator=;
-            assignment.proc(str, ConcatValue(ConcatTemporary(*str, L"_pressed", result), result));
+            *str = *str + L"_pressed";
         }
     }
 }
@@ -2140,7 +2103,7 @@ void GameModeExplore::SelectTarget(int param_1)
         if (obj != 0)
         {
             Messages::Send(&GUI::PrintToConsoleMessage(obj->tagText + L" targeted", 9, 5.0f),
-                           reinterpret_cast<Messages::MessageReceiver *>(g_clientExoApp->GetGUISystem()));
+                           g_clientExoApp->GetGUISystem());
         }
         CCCreature *creature = static_cast<CCCreature *>(GetControlledCreature());
         if (creature != 0)
@@ -2161,13 +2124,10 @@ void GameModeExplore::UpdateHoverObject()
     int id = cursorObject;
     CClientExoApp *app = g_clientExoApp;
     pl = app->GetPlaceableById(id);
-    if (!creature ||
-        ((bool(__thiscall *)(IGUISystem *))(*(void ***)(app = g_clientExoApp)->guiSystem)[71])(app->guiSystem))
+    if (!creature || (app = g_clientExoApp)->guiSystem->MouseOverInterface())
     {
-        if (pl &&
-            !((bool(__thiscall *)(IGUISystem *))(*(void ***)g_clientExoApp->guiSystem)[71])(
-                g_clientExoApp->guiSystem) &&
-            pl->shownInRoom && IsObjectActive(pl) && pl->interactive)
+        if (pl && !g_clientExoApp->guiSystem->MouseOverInterface() && pl->shownInRoom && IsObjectActive(pl) &&
+            pl->interactive)
         {
             SetHoverObject(cursorObject);
             return;
@@ -3375,7 +3335,7 @@ int __cdecl GameModeExplore::IsHostileTargetCandidate(void *object)
             double radius = s_targetRadius.Get();
             if (d <= radius)
             {
-                if (IsObjectOnScreen(reinterpret_cast<CCObject *>(object), 0, 0, 0))
+                if (IsObjectOnScreen(static_cast<CCObject *>(object), 0, 0, 0))
                 {
                     return 1;
                 }
@@ -3396,7 +3356,7 @@ int __cdecl GameModeExplore::IsUsableObjectCandidate(void *object)
         {
             if ((double)dist <= s_targetRadius.Get())
             {
-                if (IsObjectOnScreen(reinterpret_cast<CCObject *>(object), 0, 0, 0))
+                if (IsObjectOnScreen(static_cast<CCObject *>(object), 0, 0, 0))
                 {
                     return 1;
                 }
@@ -4230,7 +4190,7 @@ void GameModeExplore::UpdateAim()
             if (g_abilityTargeting.shape == 1)
             {
                 *(__m128 *)&g_abilityTargeting.center = *(__m128 *)&pos;
-                reinterpret_cast<const Vector3 &>(Vector3f::Zero());
+                Vector3f::Zero();
             }
             else
             {
@@ -4319,8 +4279,7 @@ void GameModeExplore::UpdateAim()
             ((CCObject *)visual)->SetPosition(&g_abilityTargeting.center, false);
             if (g_abilityTargeting.shape == 2)
             {
-                typedef void(__thiscall * SetOrientFn)(void *, const Math::Vector4f *);
-                ((SetOrientFn)(*(void ***)visual)[0x1c0 / 4])(visual, &g_abilityTargeting.direction);
+                static_cast<CCVisualEffect *>(visual)->SetOrientation(&g_abilityTargeting.direction.v);
             }
         }
         savedThis->MarkAimedArea();
@@ -4407,8 +4366,7 @@ void GameModeExplore::Leave(int arg)
 // FUNCTION: 0x00711680
 void GameModeExplore::UseAbility(int a, int b, int c, int d, int e)
 {
-    typedef void(__thiscall * UseAbilityFn)(void *, int, int, int, int, int);
-    ((UseAbilityFn)&Orders::UseAbility)((void *)g_clientExoApp->gameModeController->field_0xAC, a, b, c, d, e);
+    static_cast<Orders *>(g_clientExoApp->gameModeController->field_0xAC)->UseAbility(a, b, c, d, (Math::Vector4f *)e);
     EndTargeting();
 }
 
@@ -4957,7 +4915,7 @@ void GameModeExplore::UpdateDragSelect()
     if (!box)
         return;
     CameraControllerBase *cc = g_clientExoApp->gameModeController->cameraController;
-    bool allow = ((bool(__thiscall *)(CameraControllerBase *))(*(void ***)cc)[16])(cc);
+    bool allow = cc->vf40();
     if (!allow && modeNumber != 1)
     {
         box->visible = false;
@@ -5078,14 +5036,6 @@ extern ECBase::ECString g_partyPickerName;
 
 extern ECBase::ECString g_emptyString;
 
-// GameModeExplore and ClientScriptCommand both pass the controller's orders object in ECX.
-// Orders.h declares the callees without that unused receiver.
-typedef void(__thiscall *TalkOrder)(void *, unsigned int, unsigned int, const ECBase::ECString *);
-
-typedef void(__thiscall *AttackOrder)(void *, unsigned int, unsigned int);
-
-typedef void(__thiscall *UseObjectOrder)(void *, unsigned int, unsigned int, unsigned short);
-
 static __forceinline unsigned int ObjectIdOf(CCObject *object)
 {
     return object->CGameObject_data.Get();
@@ -5098,7 +5048,7 @@ bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int ext
     if (!party)
         return false;
     GameModeController *controller = g_clientExoApp->gameModeController;
-    void *orders = controller->field_0xAC;
+    Orders *orders = static_cast<Orders *>(controller->field_0xAC);
     ECBase::ECDynArray<CCCreature *> selected(0);
     switch (action)
     {
@@ -5108,7 +5058,7 @@ bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int ext
         if (!selected.RawFirst() || selected.InlineSize() == 0)
             return false;
         int id = ObjectIdOf(target);
-        reinterpret_cast<TalkOrder>(&Orders::Talk)(orders, ObjectIdOf(selected[0]), id, &g_emptyString);
+        orders->Talk(ObjectIdOf(selected[0]), id, &g_emptyString);
         if (EclipseGame::Get())
         {
             ECBase::ECString picker(g_partyPickerName);
@@ -5149,7 +5099,7 @@ bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int ext
         for (unsigned int i = 0; i < selected.InlineSize(); ++i)
         {
             int id = ObjectIdOf(target);
-            reinterpret_cast<AttackOrder>(&Orders::Attack)(orders, ObjectIdOf(*selected.GetOrDefault(i)), id);
+            orders->Attack(ObjectIdOf(*selected.GetOrDefault(i)), id);
             CCCreature *creature = g_clientExoApp->GetCreatureById(ObjectIdOf(*selected.GetOrDefault(i)));
             if (creature)
             {
@@ -5174,7 +5124,7 @@ bool GameModeExplore::PerformActionOnTarget(void *objectPtr, int action, int ext
         {
             int id = ObjectIdOf(useTarget);
             int creature = ObjectIdOf(selected[0]);
-            reinterpret_cast<UseObjectOrder>(&Orders::UseObject)(orders, creature, id, useTarget->GetAction(extra));
+            orders->UseObject(creature, id, useTarget->GetAction(extra));
             CameraControllerExplore *camera = g_clientExoApp->gameModeController->cameraController;
             if (camera)
             {

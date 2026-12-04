@@ -389,7 +389,7 @@ void GameModeLoading::FailLoad(int code)
     {
         popup = new PopupData();
         popup->first.SetStringId(stringId);
-        reinterpret_cast<unsigned char &>(popup->showInputBox) = 0;
+        popup->showInputBox = false;
         popup->locs28[0].SetStringId(0x4f76b);
         popup->slots[0].Assign(L"GUI.DialogBoxClosed");
     }
@@ -577,9 +577,7 @@ bool GameModeLoading::UseWorldMapAsScreen()
     if (worldMapScene->shown)
     {
         WorldMap *worldMap = g_clientExoApp->GetWorldMap();
-        // GetTravelState returns the attribute value in EAX at 0x00700160.
-        typedef int (WorldMap::*TravelState)();
-        if ((worldMap->*reinterpret_cast<TravelState>(&WorldMap::GetTravelState))() != 0)
+        if (worldMap->GetTravelState() != 0)
         {
             static_cast<GameModeGUI *>(g_clientExoApp->gameModeController->modes[ScriptConst::GM_GUI])
                 ->popFullScreensOnLeave = 0;
@@ -757,7 +755,7 @@ bool GameModeLoading::AcceptData(void *data)
         vst->loadedFromSave = r->flag8;
         {
             ECBase::ECString *dst = &vst->moduleName;
-            dst->operator=(reinterpret_cast<const ECBase::ECString &>(r->moduleName));
+            dst->operator=(r->moduleName);
         }
         return true;
     case LoadAreaListSwap:
@@ -770,10 +768,10 @@ bool GameModeLoading::AcceptData(void *data)
         this->SetLoadKind(kind);
         vst->saveSlot = r->saveSlot;
         this->state->saveKind = r->saveKind;
-        vst->copyToPath = reinterpret_cast<const ECBase::ECString &>(r->copyToPath);
+        vst->copyToPath = r->copyToPath;
         {
             ECBase::ECString *dst = &vst->saveName;
-            dst->operator=(reinterpret_cast<const ECBase::ECString &>(r->saveName));
+            dst->operator=(r->saveName);
         }
         return true;
     }
@@ -830,33 +828,6 @@ void GameModeLoading::RegisterAreaToken()
     }
 }
 
-namespace
-{
-// ReadWStringById constructs its ECString in caller-provided storage.
-class ArrivalResourceName
-{
-  public:
-    __forceinline ArrivalResourceName(Gff4::StructReader &row, unsigned int id, const ECBase::ECString &fallback,
-                                      ECBase::ECString *&result)
-    {
-        typedef void *(Gff4::StructReader::*ReadWStrOutFn)(void *, unsigned int, void *);
-        result = static_cast<ECBase::ECString *>(
-            (row.*reinterpret_cast<ReadWStrOutFn>(
-                      static_cast<ECBase::ECString (Gff4::StructReader::*)(unsigned int, const ECBase::ECString &)>(
-                          &Gff4::StructReader::ReadWStringById)))(storage, id,
-                                                                  const_cast<ECBase::ECString *>(&fallback)));
-    }
-
-    __forceinline ~ArrivalResourceName()
-    {
-        reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
-    }
-
-  private:
-    unsigned int storage[sizeof(ECBase::ECString) / sizeof(unsigned int)];
-};
-} // namespace
-
 // From src/GameModes/0x006C7080_GameModeLoading_ReadArrivalPoint.cpp
 // FUNCTION: 0x006C7080
 bool GameModeLoading::ReadArrivalPoint(ArrivalPoint *ap)
@@ -868,8 +839,7 @@ bool GameModeLoading::ReadArrivalPoint(ArrivalPoint *ap)
         return false;
     }
     CResRef *areaRef = reinterpret_cast<CResRef *>(&ap->areaResRef);
-    ECBase::ECString *name;
-    areaRef->SetFromWString((ArrivalResourceName(row, Gff4::FieldId::RimTreeNodeTag, ECBase::ECString(), name), *name));
+    areaRef->SetFromWString(row.ReadWStringById(Gff4::FieldId::RimTreeNodeTag, ECBase::ECString()));
     ModuleResourceManager *mgr = g_clientExoApp->moduleResourceManager;
     if (mgr)
     {

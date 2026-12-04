@@ -76,9 +76,7 @@ void __cdecl AddNodeTreeRenderFlags(ObjectNode *node, unsigned int flags)
 {
     if (node != 0)
     {
-        Graphics::IRenderableNode *r =
-            (*reinterpret_cast<Graphics::IRenderableNode *(__thiscall ***)(Graphics::IAnimatableNode *)>(node))[11](
-                node);
+        Graphics::IRenderableNode *r = node->vf2C();
         if (r != 0)
         {
             unsigned int old = r->flags;

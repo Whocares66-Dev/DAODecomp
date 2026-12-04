@@ -1,4 +1,5 @@
 #include "D3DDriver/D3DRenderFX.h"
+#include <d3d9.h>
 
 extern "C" long __stdcall D3DXCreateEffect(IDirect3DDevice9 *device, const void *data, unsigned int size,
                                            const void *defines, void *include, unsigned long flags, void *pool,
@@ -15,6 +16,5 @@ D3DDriver::D3DRenderFX::D3DRenderFX(const void *data, IDirect3DDevice9 *device, 
 // FUNCTION: 0x00874020
 D3DDriver::D3DRenderFX::~D3DRenderFX()
 {
-    void *effect = this->D3DRenderFX_data;
-    ((void(__stdcall *)(void *))(*(void ***)effect)[2])(effect);
+    static_cast<IUnknown *>(this->D3DRenderFX_data)->Release();
 }

@@ -67,13 +67,6 @@ inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
 
-template <class H, class C, class M> __forceinline H *ConstructHandler(void *mem, bool (C::*callback)(const M &))
-{
-    H *h = new (mem) H;
-    reinterpret_cast<bool (C::*&)(const M &)>(h->handlerFn) = callback;
-    return h;
-}
-
 typedef Messages::Private::MemberFunctionMessageHandler<GUI::GUICharGen, CharGenStartMessage,
                                                         &GUI::GUICharGen::HandleMessage>
     CharGenStartHandler;
@@ -1170,6 +1163,16 @@ struct PaperdollMemberFunction
     int adjustment;
 };
 
+struct SliderIterSlot
+{
+    void *ptr;
+};
+
+__forceinline void *__cdecl operator new(size_t, SliderIterSlot slot) throw()
+{
+    return slot.ptr;
+}
+
 static __forceinline AppearanceSliders *ConfigureAndAppendSlider(
     SmartData::Attribute<AppearanceSliders, SmartData::IndexedPointerMemberLookup> &sliders,
     GUI::AppearanceSlider<float> *slider, GUI::GUIPaperdoll *paper, void *setFn, int setAdjust,
@@ -1204,11 +1207,8 @@ static __forceinline AppearanceSliders *ConfigureAndAppendSlider(
         // storage after both callbacks have been bound.
         typedef std::vector<GUI::AppearanceSlider<float> *> SliderVector;
         typedef char IteratorFitsInSetterStorage[sizeof(SliderVector::iterator) == sizeof(temporary) ? 1 : -1];
-        typedef SliderVector::iterator (SliderVector::*Insert)(SliderVector::iterator,
-                                                               GUI::AppearanceSlider<float> *const &);
-        typedef SliderVector::iterator *(SliderVector::*InsertInto)(void *, SliderVector::iterator,
-                                                                    GUI::AppearanceSlider<float> *const &);
-        (arr->*reinterpret_cast<InsertInto>(static_cast<Insert>(&SliderVector::insert)))(&temporary, end, value);
+        SliderIterSlot slot = {&temporary};
+        ::new (slot) SliderVector::iterator(arr->insert(end, value));
     }
     return arr;
 }

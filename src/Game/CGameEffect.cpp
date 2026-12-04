@@ -22,9 +22,7 @@ bool IsLogSuppressed();
 
 static __forceinline void AddSaveField(Gff4::Template &schema, unsigned int id, unsigned int value)
 {
-    typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*AddTypeWord)(unsigned int, Gff4::TypeWord);
-    (schema.*reinterpret_cast<AddTypeWord>(static_cast<AddField>(&Gff4::Template::AddField)))(id, value);
+    schema.AddField(id, value);
 }
 
 // FUNCTION: 0x00424030
@@ -102,7 +100,7 @@ void __cdecl CGameEffect::SetCreatorFromObjectId(CGameEffect *effect, int creato
     {
         if (obj->AsAreaOfEffectObject() != 0)
         {
-            creatorId = reinterpret_cast<CCAreaOfEffectObject *>(obj->AsAreaOfEffectObject())->creatorId;
+            creatorId = obj->AsAreaOfEffectObject()->creatorId;
         }
     }
     effect->SetCreator(creatorId);

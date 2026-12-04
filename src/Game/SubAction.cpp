@@ -1,25 +1,11 @@
 #include "SubAction.h"
-// Isolate legacy declarations that conflict with the Template header's STL.
-#define TypeWord RootedFileTypeWord
 #include "Gff4/RootedFile.h"
-#undef TypeWord
 #include <vector>
-// The verified vector specialization omits its nonthrowing cleanup declaration.
 #include "Gff4/Template.h"
-
-// Both field words occupy one stack word; retain construction of the save
-// format's TypeWord while selecting the verified AddField declaration.
-typedef void (Gff4::Template::*SaveAdder)(unsigned int, Gff4::RootedFileTypeWord);
-__forceinline SaveAdder SaveFieldAdder()
-{
-    typedef void (Gff4::Template::*HeaderAdder)(unsigned int, Gff4::FieldType);
-    HeaderAdder add = &Gff4::Template::AddField;
-    return reinterpret_cast<SaveAdder>(add);
-}
 
 __forceinline void AddSaveField(Gff4::Template &t, unsigned int id, unsigned int word)
 {
-    (t.*SaveFieldAdder())(id, Gff4::RootedFileTypeWord(word));
+    t.AddField(id, Gff4::FieldType(word));
 }
 
 // From src/Game/0x00742120_SubAction_SubAction.cpp
@@ -139,7 +125,7 @@ int __cdecl SubAction::BuildSaveTemplate(void *builder)
 
 // From src/Game/0x007A1AE0_SubAction_RemainingMs.cpp
 // FUNCTION: 0x007A1AE0
-int __stdcall SubAction::RemainingMs(SubAction *self)
+int SubAction::RemainingMs(SubAction *self)
 {
     if (self != 0 && self->durationMs > 0)
     {

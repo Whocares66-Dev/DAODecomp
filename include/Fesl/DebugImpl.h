@@ -39,13 +39,16 @@ class DebugImpl : public Debug
     static void operator delete(void *p);
 
     void(__cdecl *outputCallback)(int, const char *); // +0x04
-    void (*flushCallback)();                          // +0x08
-    int unk0C;                                        // +0x0C
-    char *buffer;                                     // +0x10
-    unsigned int bufferSize;                          // +0x14
-    char crit[0x24];                                  // +0x18 (DirtySDK::NetCrit "PlasmaLoggingCrit")
-    bool enabled;                                     // +0x3C
-    char pad3D[3];                                    // +0x3D
+    union {
+        void (*flushCallback)();                                        // +0x08
+        void(__cdecl *assertCallback)(const char *, const char *, int); // +0x08
+    };
+    int unk0C;               // +0x0C
+    char *buffer;            // +0x10
+    unsigned int bufferSize; // +0x14
+    char crit[0x24];         // +0x18 (DirtySDK::NetCrit "PlasmaLoggingCrit")
+    bool enabled;            // +0x3C
+    char pad3D[3];           // +0x3D
 };
 
 typedef char Fesl__Debug_off_buffer[offsetof(DebugImpl, buffer) == 0x10 ? 1 : -1];

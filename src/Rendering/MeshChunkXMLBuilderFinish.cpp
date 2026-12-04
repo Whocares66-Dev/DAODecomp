@@ -72,7 +72,7 @@ static __forceinline GraphicsStructures::StreamDataXMLBuilder *StreamAt(const St
 // FUNCTION: 0x00581BE0
 void GraphicsStructures::MeshChunkXMLBuilder::Finish()
 {
-    reinterpret_cast<MeshChunk *>(meshChunk)->name = name;
+    static_cast<MeshChunk *>(meshChunk)->name = name;
 
     if (streams.ids.size() == 0)
     {
@@ -84,8 +84,8 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
     VertexElement *elements = new VertexElement[streams.ids.size()];
     std::vector<unsigned int> seenUsages;
 
-    StreamDataXMLBuilder *countSource = reinterpret_cast<StreamDataXMLBuilder *>(streams.ids[0]);
-    StreamDataXMLBuilder *freqSource = reinterpret_cast<StreamDataXMLBuilder *>(streams.ids[0]);
+    StreamDataXMLBuilder *countSource = streams.ids[0];
+    StreamDataXMLBuilder *freqSource = streams.ids[0];
     vertexCount = freqSource->GetFrequency() * countSource->GetElementCount();
     if (vertexCount == 0)
     {
@@ -117,7 +117,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
     unsigned int elemIdx = 0;
     for (it = streams.ids.begin(); it != streams.ids.end(); ++it)
     {
-        if (reinterpret_cast<StreamDataXMLBuilder *>(*it)->isEmpty == 1)
+        if ((*it)->isEmpty == 1)
         {
             buildFailed = true;
             break;
@@ -128,7 +128,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
             if (allInstanced == true)
             {
                 allVertexStreamsInstanced = true;
-                reinterpret_cast<MeshChunk *>(meshChunk)->instanceCount = StreamAt(it)->GetElementCount();
+                static_cast<MeshChunk *>(meshChunk)->instanceCount = StreamAt(it)->GetElementCount();
                 isMain = true;
             }
             else if (StreamAt(it)->GetFrequency() == 1 && StreamAt(it)->IsInstanced() != true &&
@@ -216,11 +216,11 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
     }
     elements[numElements].stream = -1;
 
-    reinterpret_cast<MeshChunk *>(meshChunk)->vertexSize = vertexStride;
-    reinterpret_cast<MeshChunk *>(meshChunk)->storedVertexCount = vertexCount;
-    reinterpret_cast<MeshChunk *>(meshChunk)->indexCount = indexCount;
-    reinterpret_cast<MeshChunk *>(meshChunk)->primitiveType = primitiveType;
-    reinterpret_cast<MeshChunk *>(meshChunk)->indexFormat = streams.indexFormat;
+    static_cast<MeshChunk *>(meshChunk)->vertexSize = vertexStride;
+    static_cast<MeshChunk *>(meshChunk)->storedVertexCount = vertexCount;
+    static_cast<MeshChunk *>(meshChunk)->indexCount = indexCount;
+    static_cast<MeshChunk *>(meshChunk)->primitiveType = primitiveType;
+    static_cast<MeshChunk *>(meshChunk)->indexFormat = streams.indexFormat;
 
     if (!LogOptimization())
     {
@@ -329,10 +329,10 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
     Math::AABB aabb;
     aabb.min.v = minPos.v;
     aabb.max.v = maxPos.v;
-    reinterpret_cast<MeshChunk *>(meshChunk)->SetBounds(&sphere, &aabb);
+    static_cast<MeshChunk *>(meshChunk)->SetBounds(&sphere, &aabb);
 
     VertexElement *grouped = GroupVertexElementsByStream(elements, numElements);
-    reinterpret_cast<MeshChunk *>(meshChunk)->vertexElements = grouped;
+    static_cast<MeshChunk *>(meshChunk)->vertexElements = grouped;
 
     if (hasIndices == true)
     {
@@ -349,36 +349,32 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
     {
         FindIndexRange16(reinterpret_cast<const unsigned short *>(buf5c), indexCount, minIdx, maxIdx);
     }
-    reinterpret_cast<MeshChunk *>(meshChunk)->minVertexIndex = minIdx;
-    reinterpret_cast<MeshChunk *>(meshChunk)->vertexCount = maxIdx - minIdx + 1;
+    static_cast<MeshChunk *>(meshChunk)->minVertexIndex = minIdx;
+    static_cast<MeshChunk *>(meshChunk)->vertexCount = maxIdx - minIdx + 1;
 
-    if (reinterpret_cast<MeshChunk *>(meshChunk)->indexData != 0)
+    if (static_cast<MeshChunk *>(meshChunk)->indexData != 0)
     {
-        delete[] (char *)reinterpret_cast<MeshChunk *>(meshChunk)->indexData;
+        delete[] static_cast<char *>(static_cast<MeshChunk *>(meshChunk)->indexData);
     }
-    reinterpret_cast<MeshChunk *>(meshChunk)->indexData = new char[vertexCount * vertexStride];
-    memset(reinterpret_cast<MeshChunk *>(meshChunk)->indexData, 0, vertexCount * vertexStride);
-    memcpy(reinterpret_cast<MeshChunk *>(meshChunk)->indexData, buf58,
-           reinterpret_cast<MeshChunk *>(meshChunk)->storedVertexCount *
-               reinterpret_cast<MeshChunk *>(meshChunk)->vertexSize);
+    static_cast<MeshChunk *>(meshChunk)->indexData = new char[vertexCount * vertexStride];
+    memset(static_cast<MeshChunk *>(meshChunk)->indexData, 0, vertexCount * vertexStride);
+    memcpy(static_cast<MeshChunk *>(meshChunk)->indexData, buf58,
+           static_cast<MeshChunk *>(meshChunk)->storedVertexCount * static_cast<MeshChunk *>(meshChunk)->vertexSize);
 
-    if (reinterpret_cast<MeshChunk *>(meshChunk)->vertexData != 0)
+    if (static_cast<MeshChunk *>(meshChunk)->vertexData != 0)
     {
-        delete[] (char *)reinterpret_cast<MeshChunk *>(meshChunk)->vertexData;
-        reinterpret_cast<MeshChunk *>(meshChunk)->vertexData = 0;
+        delete[] static_cast<char *>(static_cast<MeshChunk *>(meshChunk)->vertexData);
+        static_cast<MeshChunk *>(meshChunk)->vertexData = 0;
     }
     if (hasIndices)
     {
-        reinterpret_cast<MeshChunk *>(meshChunk)->vertexData =
-            new char[(streams.indexFormat != 0 ? 4 : 2) * indexCount];
-        memset(reinterpret_cast<MeshChunk *>(meshChunk)->vertexData, 0,
-               (streams.indexFormat != 0 ? 4 : 2) * indexCount);
-        memcpy(reinterpret_cast<MeshChunk *>(meshChunk)->vertexData, buf5c,
-               (streams.indexFormat != 0 ? 4 : 2) * indexCount);
+        static_cast<MeshChunk *>(meshChunk)->vertexData = new char[(streams.indexFormat != 0 ? 4 : 2) * indexCount];
+        memset(static_cast<MeshChunk *>(meshChunk)->vertexData, 0, (streams.indexFormat != 0 ? 4 : 2) * indexCount);
+        memcpy(static_cast<MeshChunk *>(meshChunk)->vertexData, buf5c, (streams.indexFormat != 0 ? 4 : 2) * indexCount);
     }
 
-    reinterpret_cast<MeshChunk *>(meshChunk)->vertexByteOffset = s3.b;
-    reinterpret_cast<MeshChunk *>(meshChunk)->startIndex = s3.c;
+    static_cast<MeshChunk *>(meshChunk)->vertexByteOffset = s3.b;
+    static_cast<MeshChunk *>(meshChunk)->startIndex = s3.c;
 
     if (flatRef.file != 0)
     {
@@ -393,7 +389,7 @@ void GraphicsStructures::MeshChunkXMLBuilder::Finish()
     // Chunk records advance to the next 16-byte boundary, even for aligned lengths.
     unsigned __int64 chunkBytes = (streams.indexFormat != 0 ? 4u : 2u) * indexCount;
     s3.a = 16 + static_cast<unsigned>(chunkBytes) - (static_cast<unsigned>(chunkBytes) & 15);
-    chunkBytes = reinterpret_cast<MeshChunk *>(meshChunk)->vertexSize * vertexCount;
+    chunkBytes = static_cast<MeshChunk *>(meshChunk)->vertexSize * vertexCount;
     s3.b += 16 + static_cast<unsigned>(chunkBytes) - (static_cast<unsigned>(chunkBytes) & 15);
     s3.c += indexCount;
 }

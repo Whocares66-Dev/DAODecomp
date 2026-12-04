@@ -304,6 +304,25 @@ def _index_job(args):
                         gs = g["section"]
                         if gs == 0 or (gs > 0 and not secs[gs]["flags"] & SCN_CODE):
                             refs.append((g["name"], g["storage"], gs, g["value"]))
+                        elif gs > 0 and (
+                            secs[gs]["name"] == ".text$yd"
+                            or g["name"].startswith("??__F")
+                        ):
+                            for _o3, j3, t3 in secs[gs]["relocs"]:
+                                g3 = c.symbols.get(j3)
+                                if t3 == DIR32 and g3:
+                                    gs3 = g3["section"]
+                                    if gs3 == 0 or (
+                                        gs3 > 0 and not secs[gs3]["flags"] & SCN_CODE
+                                    ):
+                                        refs.append(
+                                            (
+                                                g3["name"],
+                                                g3["storage"],
+                                                gs3,
+                                                g3["value"],
+                                            )
+                                        )
                 init_refs[f["name"]] = (f["storage"], f["section"], refs)
     # SECREL references from code to thread variables (.tls sections), with the annotated functions in that code
     secrel = []
@@ -1011,6 +1030,8 @@ class Plan:
         "punpckhdq",
         "pshufb",
         "pshufd",
+        "shufps",
+        "shufpd",
         "rsqrtps",
         "rcpps",
         "comiss_",
@@ -1021,10 +1042,11 @@ class Plan:
 
     def sse_aligned_sites(self):
         """Sorted data addresses the exe's code reaches with an aligned SSE memory operand, directly (the absolute
-        displacement of the instruction; an array indexed from it is reached through the same base) or through a pointer
-        derived from the symbol: a function that passes the address (push, mov or lea of it within a few instructions
-        before the call) to a function whose aligned SSE operands are based on a register, such as a constructor storing
-        matrices with movaps [this]."""
+        displacement of the instruction; an array indexed from it is reached through the same base), through a pointer
+        derived from the symbol (a function that passes the address within a few instructions before a call to a
+        function whose aligned SSE operands are based on a register, such as a constructor storing matrices with movaps
+        [this]), or returned directly in EAX by a callee whose caller reads [eax] with an aligned 128-bit SSE
+        instruction."""
         if getattr(self, "_sse_sites", None) is not None:
             return self._sse_sites
         import capstone
@@ -1038,15 +1060,23 @@ class Plan:
             for a, r in self.table.items()
             if r["kind"] == "function" and text["lo"] <= a < text["hi"]
         )
-        found, based, calls = (
+        fend = {
+            starts[i]: (starts[i + 1] if i + 1 < len(starts) else text["hi"])
+            for i in range(len(starts))
+        }
+        found, based, calls, ret_callees = (
             set(),
             set(),
             [],
+            set(),
         )  # based: functions with an aligned SSE operand on a register
-        for k, lo in enumerate(starts):
-            hi = starts[k + 1] if k + 1 < len(starts) else text["hi"]
+        for lo in starts:
+            hi = fend[lo]
             code = self.exe.read(lo, hi - lo)
             recent = []
+            last_call = None
+            eax_regs = set()
+            age = 99
             for ins in md.disasm(code, lo):
                 refs = [
                     relocs[x]
@@ -1064,6 +1094,18 @@ class Plan:
                     and not text["lo"] <= relocs[x] < text["hi"]
                 ]
                 recent = (recent + [refs])[-6:]
+                if (
+                    ins.mnemonic == "call"
+                    and ins.operands
+                    and ins.operands[0].type == 2
+                ):
+                    target = ins.operands[0].imm & 0xFFFFFFFF
+                    calls.append((target, [t for r in recent for t in r]))
+                    last_call = target
+                    eax_regs = {capstone.x86.X86_REG_EAX}
+                    age = 0
+                    continue
+                age += 1
                 if ins.mnemonic in self.ALIGNED_SSE:
                     for o in ins.operands:
                         if o.type == 3 and o.size == 16:
@@ -1077,22 +1119,60 @@ class Plan:
                                 or o.mem.index
                             ):
                                 based.add(lo)
+                            if (
+                                age <= 10
+                                and last_call is not None
+                                and o.mem.base in eax_regs
+                                and (o.mem.disp & 0xF) == 0
+                            ):
+                                ret_callees.add(last_call)
                             found.update(refs)
                 elif (
-                    ins.mnemonic == "call"
-                    and ins.operands
-                    and ins.operands[0].type == 2
+                    age <= 10
+                    and ins.mnemonic == "mov"
+                    and len(ins.operands) == 2
+                    and ins.operands[0].type == 1
                 ):
-                    calls.append(
-                        (
-                            ins.operands[0].imm & 0xFFFFFFFF,
-                            [t for r in recent for t in r],
-                        )
-                    )
+                    dst = ins.operands[0].reg
+                    if ins.operands[1].type == 1 and ins.operands[1].reg in eax_regs:
+                        eax_regs.add(dst)
+                    else:
+                        eax_regs.discard(dst)
         starts_set = set(starts)
         for target, refs in calls:
             if target in based and target in starts_set:
                 found.update(refs)
+        for fn in sorted(ret_callees):
+            if not (text["lo"] <= fn < text["hi"]):
+                continue
+            hi = min(fend.get(fn, fn + 0x200), fn + 0x400, text["hi"])
+            try:
+                code = self.exe.read(fn, hi - fn)
+            except ValueError:
+                continue
+            insns = list(md.disasm(code, fn))
+            for idx, ins in enumerate(insns):
+                if ins.mnemonic == "int3":
+                    break
+                if (
+                    ins.mnemonic == "mov"
+                    and len(ins.operands) == 2
+                    and ins.operands[0].type == 1
+                    and ins.operands[0].reg == capstone.x86.X86_REG_EAX
+                    and ins.operands[1].type == 2
+                ):
+                    ra = ins.address + ins.imm_offset
+                    val = relocs.get(ra)
+                    if val is None or text["lo"] <= val < text["hi"]:
+                        continue
+                    # Skip pointer-array s_default fallbacks where [eax] is dereferenced before returning.
+                    deref = any(
+                        o.type == 3 and o.mem.base == capstone.x86.X86_REG_EAX
+                        for nxt in insns[idx + 1 : idx + 4]
+                        for o in nxt.operands
+                    )
+                    if not deref:
+                        found.add(val)
         self._sse_sites = sorted(found)
         self.stats["data addresses reached by aligned SSE accesses"] = len(found)
         return self._sse_sites
@@ -1469,7 +1549,7 @@ class Plan:
             # matrices with movaps [this]: sse_aligned_sites follows the address into the call)
             if (
                 a % 16 == 0
-                and it["section"].startswith((".data", ".bss"))
+                and it["section"].startswith((".data", ".bss", ".rdata"))
                 and (self.needs_alignment(a, a + it["size"]))
             ):
                 places = (
@@ -3714,11 +3794,36 @@ class Plan:
 
     def initializers(self):
         """Our C++ initializer slots: emptied when the exe's table already runs that initializer or initializes its
-        globals (a source piece supplies them); the rest stay and run after the exe's own entries."""
+        globals (a source piece supplies them or the exe's initializer table already builds/destroys them); the rest
+        stay and run after the exe's own entries."""
         keep = drop = 0
         pair_names = {
             x[2]["key"][1] for x in self.source.items if x[2]["key"][0] == "pair"
         }
+        # Collect exe writable-data addresses constructed or atexit-destroyed by the exe's own .CRT$XCU table.
+        exe_init_globals = set()
+        if self.crt_cut:
+            dsec = self.exe.sections[".data"]
+            tsec = self.exe.sections[".text"]
+            dlo, dhi = dsec["lo"], dsec["hi"]
+            tlo, thi = tsec["lo"], tsec["hi"]
+            for slot in range(self.crt_cut[0], self.crt_cut[1], 4):
+                fn = self.exe.relocs.get(slot)
+                if not fn or not (tlo <= fn < thi):
+                    continue
+                hi = min(thi, fn + 0x100)
+                stubs = []
+                for site in self.exe.sites_in(fn, hi):
+                    tgt = self.exe.relocs[site]
+                    if dlo <= tgt < dhi:
+                        exe_init_globals.add(tgt)
+                    elif tlo <= tgt < thi and tgt != fn:
+                        stubs.append(tgt)
+                for st_va in stubs:
+                    for site in self.exe.sites_in(st_va, min(thi, st_va + 0x80)):
+                        tgt = self.exe.relocs[site]
+                        if dlo <= tgt < dhi:
+                            exe_init_globals.add(tgt)
         for src, r in self.index.items():
             if (
                 src in self.lib_set
@@ -3731,12 +3836,18 @@ class Plan:
                     if f in pair_names or ("ext", f) in self.covered_keys:
                         covered = True
                     for n, _storage, _sec, _value in refs:
-                        if ("ext", n) in self.covered_keys or (
-                            "static",
-                            src,
-                            n,
-                        ) in self.covered_keys:
+                        if (
+                            ("ext", n) in self.covered_keys
+                            or ("static", src, n) in self.covered_keys
+                            or n in self.redirected_names
+                        ):
                             covered = True
+                        elif n.startswith("__dao_") and len(n) == 14:
+                            try:
+                                if int(n[6:], 16) in exe_init_globals:
+                                    covered = True
+                            except ValueError:
+                                pass
                 if covered:
                     self.ops[src].append(("empty_slots", k))
                     drop += 1

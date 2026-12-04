@@ -78,19 +78,19 @@ static __forceinline CCPlaceable *FindTokenPlaceable(const ECBase::ECString &nam
 static __forceinline bool IteratorValid(const ItemIteratorHandle &it)
 {
     if (it.handle)
-        return reinterpret_cast<ItemIteratorImpl *>(it.handle)->IsValidBool();
+        return static_cast<ItemIteratorImpl *>(it.handle)->IsValidBool();
     return false;
 }
 
 static __forceinline CCItem *IteratorCurrent(const ItemIteratorHandle &it)
 {
-    return it.handle ? reinterpret_cast<ItemIteratorImpl *>(it.handle)->Current() : 0;
+    return it.handle ? static_cast<ItemIteratorImpl *>(it.handle)->Current() : 0;
 }
 
 static __forceinline void IteratorNext(const ItemIteratorHandle &it)
 {
     if (it.handle)
-        reinterpret_cast<ItemIteratorImpl *>(it.handle)->Next();
+        static_cast<ItemIteratorImpl *>(it.handle)->Next();
 }
 
 static __forceinline Backpack *GetBackpack(Inventory *inventory)
@@ -106,6 +106,11 @@ static __forceinline PlotItems *GetPlotItems(Inventory *inventory)
 static __forceinline CCCreature *GetHeroCreature(CClientExoApp *app)
 {
     return app->GetCreatureById(app->GetParty()->GetHero());
+}
+
+static __forceinline MessageRegistry *AsRegistry(GUI::GUIInventory *self)
+{
+    return reinterpret_cast<MessageRegistry *>(self);
 }
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -161,6 +166,7 @@ template <> inline SetItemListFilterHandler::MemberFunctionMessageHandler()
 }
 template <> inline ForceInventoryRefreshHandler::MemberFunctionMessageHandler()
 {
+    SetHandlerFn(&GUI::GUIInventory::HandleMessage_ForceInventoryRefreshMessage);
 }
 template <> inline ClearNewlyAcquiredFlagHandler::MemberFunctionMessageHandler()
 {
@@ -439,7 +445,7 @@ bool GUI::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage(const ClearN
         ItemLocation *location = item->location;
         if (location == inventory->backpack.Get())
         {
-            ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(inventory->backpack.Get()));
+            ItemIteratorHandle it(inventory->backpack.Get());
             while (IteratorValid(it))
             {
                 if (IteratorCurrent(it)->stackingGroupId.Get() == group)
@@ -451,7 +457,7 @@ bool GUI::GUIInventory::HandleMessage_ClearNewlyAcquiredFlagMessage(const ClearN
         {
             if (location != inventory->plotItems.Get())
                 return true;
-            ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(inventory->plotItems.Get()));
+            ItemIteratorHandle it(inventory->plotItems.Get());
             while (IteratorValid(it))
             {
                 if (IteratorCurrent(it)->stackingGroupId.Get() == group)
@@ -489,7 +495,7 @@ void GUI::GUIInventory::RegisterHandler_PartyBackpackChangedMessage()
         PartyBackpackChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &PartyBackpackChangedMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &PartyBackpackChangedMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00731E30
@@ -502,7 +508,7 @@ void GUI::GUIInventory::RegisterHandler_PartyPlotItemsChangedMessage()
         PartyPlotItemsChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &PartyPlotItemsChangedMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &PartyPlotItemsChangedMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00731EB0
@@ -515,7 +521,7 @@ void GUI::GUIInventory::RegisterHandler_ContainerChangedMessage()
         ContainerChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ContainerChangedMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &ContainerChangedMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00731F30
@@ -528,8 +534,7 @@ void GUI::GUIInventory::RegisterHandler_SelectedGUICharacterChangedMessage()
         SelectedGUICharacterChangedMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SelectedGUICharacterChangedMessage::s_classInfo,
-                                                        h);
+    AsRegistry(this)->Register(&s_classInfo, &SelectedGUICharacterChangedMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00731FB0
@@ -542,26 +547,13 @@ void GUI::GUIInventory::RegisterHandler_SetItemListFilterMessage()
         SetItemListFilterMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SetItemListFilterMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &SetItemListFilterMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00732030
 void GUI::GUIInventory::RegisterHandler_ForceInventoryRefreshMessage()
 {
-    typedef bool (GUIInventory::*HandlerFn)(const ForceInventoryRefreshMessage &);
-    ForceInventoryRefreshHandler *p = (ForceInventoryRefreshHandler *)::operator new(0x10);
-    ForceInventoryRefreshHandler *h;
-    if (p != 0)
-    {
-        HandlerFn fn = &GUIInventory::HandleMessage_ForceInventoryRefreshMessage;
-        p->ForceInventoryRefreshHandler::MemberFunctionMessageHandler();
-        *reinterpret_cast<HandlerFn *>(&p->handlerFn) = fn;
-        h = p;
-    }
-    else
-    {
-        h = 0;
-    }
+    ForceInventoryRefreshHandler *h = new ForceInventoryRefreshHandler;
     ((ForceInventoryRefreshMessage *)0)->ForceInventoryRefreshMessage::GetType();
     MessageRegistry *reg = (MessageRegistry *)this;
     reg->Register(GUIInventory::StaticClassInfo(), &ForceInventoryRefreshMessage::s_classInfo, h);
@@ -577,7 +569,7 @@ void GUI::GUIInventory::RegisterHandler_ClearNewlyAcquiredFlagMessage()
         ClearNewlyAcquiredFlagMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &ClearNewlyAcquiredFlagMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &ClearNewlyAcquiredFlagMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x00732130
@@ -590,7 +582,7 @@ void GUI::GUIInventory::RegisterHandler_SetBackpackSortMessage()
         SetBackpackSortMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
     }
     StaticClassInfo();
-    reinterpret_cast<MessageRegistry *>(this)->Register(&s_classInfo, &SetBackpackSortMessage::s_classInfo, h);
+    AsRegistry(this)->Register(&s_classInfo, &SetBackpackSortMessage::s_classInfo, h);
 }
 
 // FUNCTION: 0x007321D0

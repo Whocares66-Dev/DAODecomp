@@ -70,8 +70,8 @@ static __forceinline float PropertyValue(CreatureProperties &properties, unsigne
 {
     float value;
     if (id < properties.size() && properties[id] != 0)
-        value = current ? (*reinterpret_cast<CreatureProperty **>(properties.At(id)))->GetCurrent()
-                        : (*reinterpret_cast<CreatureProperty **>(properties.At(id)))->GetTotal();
+        value = current ? (*static_cast<CreatureProperty **>(properties.At(id)))->GetCurrent()
+                        : (*static_cast<CreatureProperty **>(properties.At(id)))->GetTotal();
     else
         value = 0.0f;
     return value;
@@ -220,16 +220,6 @@ namespace Gff4
 unsigned int __cdecl DefineModuleStruct(RootedFile *file);
 unsigned int __cdecl DefinePlayerStruct(void *builder);
 } // namespace Gff4
-
-static __forceinline Gff4::BlockRef &AsBlockRef(Gff4::Handle &handle)
-{
-    return reinterpret_cast<Gff4::BlockRef &>(handle);
-}
-
-static __forceinline const Gff4::BlockRef &AsBlockRef(const Gff4::Handle &handle)
-{
-    return reinterpret_cast<const Gff4::BlockRef &>(handle);
-}
 
 static __forceinline void SetInt32(Gff4::BlockRef &ref, unsigned int id, const int &value)
 {
@@ -490,11 +480,12 @@ Gff4::BlockRef SaveGame::GetPlayerCharCharStruct()
                 Gff4::BlockRef h;
                 if (ref.block != 0)
                 {
-                    if (reinterpret_cast<Gff4::BlockRef &>(ref).IsReferenceNull())
+                    if (reinterpret_cast<Gff4::BlockRef *>(&ref)->IsReferenceNull())
                     {
                         goto fail;
                     }
-                    h = AsBlockRef(reinterpret_cast<Gff4::BlockRef &>(ref).ResolveReference());
+                    h = *reinterpret_cast<const Gff4::BlockRef *>(
+                        &reinterpret_cast<Gff4::BlockRef *>(&ref)->ResolveReference());
                 }
                 else
                 {
@@ -847,37 +838,25 @@ void SaveGame::ExportStorySoFar(int slot, int kind)
 }
 
 // FUNCTION: 0x006453E0
-void *SaveGame::GetCampaignResource(void *outString)
+ECBase::ECString SaveGame::GetCampaignResource()
 {
     Gff4::ImageView image;
-    image.data = 0;
-    _ReadWriteBarrier();
     image.size = fileSize;
     image.data = fileBuffer;
     Gff4::StructReader root;
     image.GetRootStructReader(&root);
     if (root.dataPtr != 0)
     {
-        Gff4::StructReader field;
-        {
-            int tmpl[4];
-            Gff4::Field *desc =
-                static_cast<Gff4::Field *>(root.GetTemplateView(&tmpl)->FindFieldById(Gff4::FieldId::SavegameCampaign));
-            typedef void (Gff4::StructReader::*GetStructOutFn)(void *, void *);
-            (root.*
-             reinterpret_cast<GetStructOutFn>(static_cast<Gff4::StructReader (Gff4::StructReader::*)(Gff4::Field *)>(
-                 &Gff4::StructReader::GetStructField)))(&field, desc);
-        }
+        Gff4::TemplateView tmpl;
+        Gff4::Field *desc =
+            static_cast<Gff4::Field *>(root.GetTemplateView(&tmpl)->FindFieldById(Gff4::FieldId::SavegameCampaign));
+        Gff4::StructReader field = root.GetStructField(desc);
         if (field.dataPtr != 0)
         {
-            typedef void *(Gff4::StructReader::*ReadWStrOutFn)(void *, unsigned int, void *);
-            (field.*reinterpret_cast<ReadWStrOutFn>(&Gff4::StructReader::ReadWStringById))(
-                outString, Gff4::FieldId::SavegameCampaignResource, &ECBase::ECString());
-            return outString;
+            return field.ReadWStringById(Gff4::FieldId::SavegameCampaignResource, ECBase::ECString());
         }
     }
-    ((ECBase::ECString *)outString)->ECBase::ECString::ECString(g_emptyString);
-    return outString;
+    return g_emptyString;
 }
 
 // From src/Save/0x00645510_SaveGame_IsSupportedVersion.cpp
@@ -885,11 +864,7 @@ void *SaveGame::GetCampaignResource(void *outString)
 bool __stdcall SaveGame::IsSupportedVersion(void *data, unsigned int size)
 {
     static unsigned char s_acceptOldBuilds;
-    struct
-    {
-        unsigned int base, size;
-    } imageStorage;
-    Gff4::ImageView &image = reinterpret_cast<Gff4::ImageView &>(imageStorage);
+    Gff4::ImageView image;
     image.data = data;
     image.size = size;
     Gff4::StructReader root;
@@ -902,23 +877,19 @@ bool __stdcall SaveGame::IsSupportedVersion(void *data, unsigned int size)
     if (root.dataPtr == 0)
         goto fail;
     {
-        void *fld = reinterpret_cast<Gff4::TemplateView *>(root.GetTemplateView(&tv))
-                        ->FindFieldById(Gff4::FieldId::SavegameVersion);
+        void *fld = root.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameVersion);
         Gff4::StructReader section = root.GetStructField(static_cast<Gff4::Field *>(fld));
         if (section.dataPtr == 0)
             goto fail;
         {
             data = (void *)minVer;
-            void *f1 = reinterpret_cast<Gff4::TemplateView *>(section.GetTemplateView(&tv))
-                           ->FindFieldById(Gff4::FieldId::SavegameBuildNumber);
+            void *f1 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameBuildNumber);
             minVer = section.ReadDword((unsigned int *)f1, (unsigned int *)&data);
             data = (void *)0xffffffff;
-            void *f2 = reinterpret_cast<Gff4::TemplateView *>(section.GetTemplateView(&tv))
-                           ->FindFieldById(Gff4::FieldId::SavegameSaveVersionInternal);
+            void *f2 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameSaveVersionInternal);
             int r2 = section.ReadDword((unsigned int *)f2, (unsigned int *)&data);
             *(unsigned char *)&data = 0;
-            void *f3 = reinterpret_cast<Gff4::TemplateView *>(section.GetTemplateView(&tv))
-                           ->FindFieldById(Gff4::FieldId::SavegameCheatUsed);
+            void *f3 = section.GetTemplateView(&tv)->FindFieldById(Gff4::FieldId::SavegameCheatUsed);
             section.ReadByte(f3, (unsigned char *)&data);
             if (r2 == -1)
                 goto fail;
@@ -946,7 +917,7 @@ ECBase::ECString __stdcall SaveGame::MakeNewHeroFolderName()
         return ECBase::ECString(L"");
     CClientExoApp *app = g_clientExoApp;
     CCObject *object = app->GetObjectById(g_clientExoApp->GetParty()->GetHero());
-    ECBase::ECString hero(*reinterpret_cast<LocString *>(object->nameAttribute.GetValueAddress())->GetText());
+    ECBase::ECString hero(*object->nameAttribute.GetValueAddress()->GetText());
     hero.RemoveInvalidCharacters(false, false, false);
     if (!hero.size())
         hero.Assign(L"Hero");
@@ -1061,13 +1032,9 @@ static __forceinline void InitImage(Gff4::ImageView &image, unsigned char *buffe
 // FUNCTION: 0x00647280
 bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
 {
-    typedef Gff4::StructReader (Gff4::ListReader::*ReadStruct)(unsigned int);
-    const ReadStruct getStruct = &Gff4::ListReader::GetStructElement;
     // VC8 passes the ECString result in the first stack slot, exposed as
-    // an output pointer by the GFF4 reader declarations.
-    typedef ECBase::ECString (Gff4::StructReader::*ReadText)(unsigned int, const ECBase::ECString &);
+    // an output pointer by the GFF4 list reader declaration.
     typedef ECBase::ECString (Gff4::ListReader::*ReadElement)(unsigned int);
-    const ReadText readText = reinterpret_cast<ReadText>(&Gff4::StructReader::ReadWStringById);
     const ReadElement readElement = reinterpret_cast<ReadElement>(&Gff4::ListReader::GetElement);
     // The image header, template view and list readers reuse stack storage.
     union {
@@ -1128,10 +1095,10 @@ bool SaveGame::LoadAddInNames(ECBase::ECDynArray<AddInNames> *addIns)
                     addIns->resize(count);
                     for (unsigned int i = 0; i < count; i++)
                     {
-                        static_cast<AddInNames *>(addIns->At(i))->first =
-                            ((list.*getStruct)(i).*readText)(Gff4::FieldId::StructSavegameAddinUID, ECBase::ECString());
+                        static_cast<AddInNames *>(addIns->At(i))->first = list.GetStructElement(i).ReadWStringById(
+                            Gff4::FieldId::StructSavegameAddinUID, ECBase::ECString());
                         static_cast<AddInNames *>(addIns->At(i))->second =
-                            ((list.*getStruct)(i).*readText)(id, ECBase::ECString());
+                            list.GetStructElement(i).ReadWStringById(id, ECBase::ECString());
                         if (static_cast<AddInNames *>(addIns->At(i))->second.size() == 0)
                         {
                             static_cast<AddInNames *>(addIns->At(i))->second =
@@ -1309,7 +1276,7 @@ void SaveGame::WriteMetadata(ECBase::ECString *saveName)
         CCCreature *creature = app->GetCreatureById(g_clientExoApp->GetParty()->GetHero());
         if (root.HasField(Gff4::FieldId::SavegameMetaName) && creature != 0)
         {
-            LocString *name = reinterpret_cast<LocString *>(creature->nameAttribute.GetValueAddress());
+            LocString *name = creature->nameAttribute.GetValueAddress();
             root.SetStringById(Gff4::FieldId::SavegameMetaName, name->GetText());
         }
         if (root.HasField(Gff4::FieldId::SavegameMetaSaveName))
@@ -1520,20 +1487,16 @@ void SaveGame::CreateFile()
         saveFile->SetPlatform(0x20204350);
         if (BuildRootTemplate(saveFile) != 0)
         {
-            Gff4::BlockRef structField;
             Gff4::BlockRef rootRef = saveFile->GetRootRef();
             if (rootRef.block != 0)
             {
-                typedef Gff4::BlockRef *(Gff4::BlockRef::*GetStructOutFn)(Gff4::BlockRef *, unsigned int);
-                (rootRef.*
-                 reinterpret_cast<GetStructOutFn>(static_cast<Gff4::BlockRef (Gff4::BlockRef::*)(unsigned int)>(
-                     &Gff4::BlockRef::GetStructField)))(&structField, Gff4::FieldId::SavegamePlayerchar);
+                Gff4::BlockRef structField = rootRef.GetStructField(Gff4::FieldId::SavegamePlayerchar);
                 if (structField.block != 0)
                 {
                     Gff4::Handle refField = structField.GetReferenceField(Gff4::FieldId::SavegamePlayerCharChar);
                     if (refField.block != 0)
                     {
-                        Gff4::BlockRef &reference = AsBlockRef(refField);
+                        Gff4::BlockRef &reference = *reinterpret_cast<Gff4::BlockRef *>(&refField);
                         if (reference.IsReferenceNull())
                         {
                             reference.AllocateReferenced();

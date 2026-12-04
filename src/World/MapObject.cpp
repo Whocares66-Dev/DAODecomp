@@ -279,7 +279,7 @@ int MapObject::SaveTemplate(Gff4::RootedFile *rf)
     unsigned int locId = Gff4::DefineMapLocationStruct(rf);
     unsigned int travelId = Gff4::DefineMapTravelPointStruct(rf);
     Gff4::Template local(0x4f50414d);
-    reinterpret_cast<void(__cdecl *)(void *, void *)>(&CGameObject::DefineObjectIdField)(&local, rf);
+    CGameObject::DefineObjectIdField(&local, rf);
     AddFieldInline(local, 0x4192, locId | 0xc0000000);
     AddFieldInline(local, 0x419c, travelId | 0xc0000000);
     AddFieldInline(local, 0x419d, travelId | 0xc0000000);
@@ -409,11 +409,12 @@ void MapObject::CopyPinsFrom(MapObject *other)
     }
 }
 
-static __forceinline void RegisterLocationMember(MapObject *map, const ECBase::ECString &name, void *member, void *&key)
+static __forceinline void RegisterLocationMember(MapObject *map, const ECBase::ECString &name, void *member,
+                                                 unsigned int &key)
 {
-    key = reinterpret_cast<void *>(Crc32Wide(name.c_str(), name.size()));
-    map->AddMember(reinterpret_cast<unsigned int>(key), member);
-    map->SetMemberName(const_cast<ECBase::ECString *>(&name), reinterpret_cast<unsigned int>(key));
+    key = Crc32Wide(name.c_str(), name.size());
+    map->AddMember(key, member);
+    map->SetMemberName(const_cast<ECBase::ECString *>(&name), key);
 }
 
 // From src/World/0x007C89F0_MapObject_MapObject.cpp
@@ -425,7 +426,7 @@ MapObject::MapObject(void *arg)
       travelPathAfterRandomEncounter(ECBase::ECDynArray<MapTravelPoint *>(0)),
       ownResourceName(*(const ECBase::ECString *)arg), playerLocation(*(MapLocation **)&(arg = 0))
 {
-    RegisterLocationMember(this, L"Locations", &locations, arg);
+    RegisterLocationMember(this, L"Locations", &locations, *reinterpret_cast<unsigned int *>(&arg));
     AddNamedMember(L"TravelPathBeforeRandomEncounter", &travelPathBeforeRandomEncounter);
     AddNamedMember(L"TravelPathAfterRandomEncounter", &travelPathAfterRandomEncounter);
     AddNamedMember(L"Tag", &tag);
@@ -683,13 +684,9 @@ template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<u
 void MapObject::RegisterObjects()
 {
     CGameObjectArray *arr = g_clientExoApp->objectArray;
-    typedef SmartData::Attribute<unsigned int> IdAttribute;
-    // Set (slot 21) is read from the table before AddObject is called
-    typedef void(__thiscall * SetId)(IdAttribute *, unsigned int);
-    SetId *slot = *reinterpret_cast<SetId **>(&this->CGameObject_data) + 21;
-    unsigned int id = arr->AddObject(this->CGameObject_data.Get(), (GameObject *)this);
-    (*slot)(&this->CGameObject_data, id);
-    g_clientExoApp->GetModule()->SetNamedSlot(tag.GetValueAddress(), (int)this->CGameObject_data.Get());
+    this->CGameObject_data.Set(arr->AddObject(this->CGameObject_data.Get(), (GameObject *)this));
+    int objId = (int)this->CGameObject_data.Get();
+    g_clientExoApp->GetModule()->SetNamedSlot(tag.GetValueAddress(), objId);
     // the library's one out-of-line size, folded for every vector of words
     std::vector<unsigned int> *vec = (std::vector<unsigned int> *)locations.GetValueAddress();
     unsigned int i = 0;

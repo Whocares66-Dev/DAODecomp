@@ -13,9 +13,9 @@ using ECBase::ECString;
 
 static __forceinline bool HasRegionalOffer(DADM *dadm, const ECString &region, const ECString &content)
 {
-    // Both callers pass the embedded DADM in ECX and two string addresses on the stack.
-    typedef bool(__thiscall * HasOfferFn)(DADM *, const ECString &, const ECString &);
-    return reinterpret_cast<HasOfferFn>(&OfferManager::HasOffer)(dadm, region, content);
+    OfferManager::OfferStringArg regionArg = {&region};
+    OfferManager::OfferStringArg contentArg = {&content};
+    return OfferManager::HasOffer(dadm, regionArg, contentArg);
 }
 
 template <> inline __declspec(noinline) unsigned ECBase::ECDynArray<AddInRecord>::GetCount()
@@ -43,7 +43,7 @@ int ContentManager::ValidatePurchase()
     if (!items || items->GetCount() <= 0u)
         return 7;
     AddInsManager *addIns = EclipseGame::Get()->GetAddInManager();
-    ECDynArray<unsigned> productIds(0);
+    ECDynArray<int> productIds(0);
     __declspec(align(8)) AddInItem item;
     bool foundItem = false;
     for (unsigned i = 0; i < items->GetCount(); ++i)
@@ -119,7 +119,7 @@ int ContentManager::ValidatePurchase()
     }
     if (!selected)
         return 10;
-    productIds.push_back(reinterpret_cast<const unsigned &>(contents[0].id));
+    productIds.push_back(contents[0].id);
     int price = item.price;
     ECDynArray<PrereqItem> &prerequisites = item.v1b0;
     for (itemIndex = 0; itemIndex < prerequisites.InlineSize(); ++itemIndex)
@@ -141,14 +141,14 @@ int ContentManager::ValidatePurchase()
                 installed = true;
         }
         if (!installed)
-            productIds.push_back(reinterpret_cast<const unsigned &>(prerequisites[itemIndex].productId));
+            productIds.push_back(prerequisites[itemIndex].productId);
     }
     if (!productIds.empty())
     {
         ClearPurchaseList();
         for (unsigned i = 0; i < productIds.size(); ++i)
         {
-            unsigned &id = productIds[i];
+            int &id = productIds[i];
             if (field_0x1F0.IndexOf(id) == -1)
                 field_0x1F0.push_back(id);
         }

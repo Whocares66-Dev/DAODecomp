@@ -30,8 +30,7 @@ extern unsigned int g_streamingThreadId;
 
 namespace TexManager
 {
-unsigned int *g_threadLoadingSlots[2] = {reinterpret_cast<unsigned int *>(&g_graphicsThreadId),
-                                         reinterpret_cast<unsigned int *>(&g_streamingThreadId)};
+unsigned int *g_threadLoadingSlots[2] = {reinterpret_cast<unsigned int *>(&g_graphicsThreadId), &g_streamingThreadId};
 ECBase::ECString g_threadLoadingNames[2];
 bool g_asyncLoadingEnabled;
 bool g_texturePoolEnabled;
@@ -231,6 +230,11 @@ int TexManager::TextureManager::GetImageFormat(const ECBase::ECString *wpath)
     return result;
 }
 
+static __forceinline Math::Vector4f *AsVec4(Math::Float4 *p)
+{
+    return reinterpret_cast<Math::Vector4f *>(p);
+}
+
 // FUNCTION: 0x00845190
 void __fastcall TexManager::ColorizeMipLevels(TextureManager *, TextureReference reference)
 {
@@ -280,11 +284,8 @@ void __fastcall TexManager::ColorizeMipLevels(TextureManager *, TextureReference
         Math::Float4 a;
         Math::Float4 b;
         Math::Float4 sum;
-        reinterpret_cast<Math::VectorUA4f *>(
-            Math::Vector4f::Scaled_cdecl(reinterpret_cast<Math::Vector4f *>(&b), t,
-                                         reinterpret_cast<const Math::Vector4f *>(&c[1])))
-            ->Add(&sum, Math::Vector4f::Scaled_cdecl(reinterpret_cast<Math::Vector4f *>(&a), 1.0f - t,
-                                                     reinterpret_cast<const Math::Vector4f *>(&c[0])));
+        reinterpret_cast<Math::VectorUA4f *>(Math::Vector4f::Scaled_cdecl(AsVec4(&b), t, AsVec4(&c[1])))
+            ->Add(&sum, Math::Vector4f::Scaled_cdecl(AsVec4(&a), 1.0f - t, AsVec4(&c[0])));
         unsigned int color = dev->PackColor(&sum.x);
         for (int k = 0; k < count; ++k)
         {
@@ -415,11 +416,13 @@ template <> bool ChunkPool<TexManager::TextureLoadTask>::Grow(unsigned int count
     unsigned n = count;
     if (count <= 1)
         n = 1;
-    char *block = static_cast<char *>(::operator new(n * sizeof(TexManager::TextureLoadTask)));
+    TexManager::TextureLoadTask *block =
+        static_cast<TexManager::TextureLoadTask *>(::operator new(n * sizeof(TexManager::TextureLoadTask)));
     if (!block)
         return false;
-    reinterpret_cast<void *&>(count) = block;
-    chunks.push_back(reinterpret_cast<void *&>(count));
+    void *&chunk = reinterpret_cast<void *&>(count);
+    chunk = block;
+    chunks.push_back(chunk);
     ECBase::ECDynArray<TexManager::TextureLoadTask *> &list = records;
     unsigned idx = list.InlineSize();
     list.resize(idx + n);
@@ -441,9 +444,9 @@ template <> bool ChunkPool<TexManager::TextureLoadTask>::Grow(unsigned int count
             }
             _ReadWriteBarrier();
             count += sizeof(TexManager::TextureLoadTask *);
-            *slot = reinterpret_cast<TexManager::TextureLoadTask *>(block);
+            *slot = block;
             ++idx;
-            block += sizeof(TexManager::TextureLoadTask);
+            ++block;
             --n;
         } while (n != 0);
     }
@@ -867,7 +870,8 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHea
     }
 
     const unsigned char *src = reinterpret_cast<const unsigned char *>(header) + 0x80;
-    device = 0;
+    unsigned &level = reinterpret_cast<unsigned &>(const_cast<Graphics::GraphicsDriver *&>(device));
+    static_cast<volatile unsigned &>(level) = 0;
     unsigned nextLevel = 0;
     if (nextLevel < levels)
     {
@@ -881,10 +885,9 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHea
             box.Bottom = height;
             box.Back = depth;
             Graphics::LockedBox locked;
-            texture->Lock(reinterpret_cast<unsigned>(const_cast<Graphics::GraphicsDriver *&>(device)), &box, &locked,
-                          0);
+            texture->Lock(level, &box, &locked, 0);
             memcpy(locked.pBits, src, byteCount);
-            texture->Unlock(reinterpret_cast<unsigned>(const_cast<Graphics::GraphicsDriver *&>(device)));
+            texture->Unlock(level);
 
             unsigned halfWidth = width >> 1;
             if (halfWidth)
@@ -903,8 +906,8 @@ Graphics::TextureVolume *TexManager::CreateVolumeTextureFromDDS(const DDSFileHea
                 depth = 1;
             src += byteCount;
             byteCount = depth * height * width * format->dstBpp;
-            nextLevel = reinterpret_cast<unsigned>(device) + 1;
-            device = reinterpret_cast<Graphics::GraphicsDriver *>(nextLevel);
+            nextLevel = static_cast<volatile unsigned &>(level) + 1;
+            static_cast<volatile unsigned &>(level) = nextLevel;
         } while (nextLevel < levels);
         return texture;
     }

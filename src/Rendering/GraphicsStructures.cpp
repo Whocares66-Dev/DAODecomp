@@ -596,10 +596,8 @@ Multithreading::SynchSafePointer<ObjectBlueprint> __cdecl BuildTriangleMeshBluep
     }
     indices[triCount * 3 + lineVertCount] = triVertCount;
 
-    mesh.Get()->deviceBuffer0 = reinterpret_cast<Graphics::RenderStream *>(
-        g_primitiveGraphicsDriver->CreateVertexStream(verts, vbSize, 2, 1, false, false));
-    mesh.Get()->deviceBuffer1 =
-        reinterpret_cast<Graphics::RenderStream *>(g_primitiveGraphicsDriver->CreateIndexStream(indices, ibSize, 2, 1));
+    mesh.Get()->deviceBuffer0 = g_primitiveGraphicsDriver->CreateVertexStream(verts, vbSize, 2, 1, false, false);
+    mesh.Get()->deviceBuffer1 = g_primitiveGraphicsDriver->CreateIndexStream(indices, ibSize, 2, 1);
     mesh.Get()->name = "Primitive";
     mesh.Get()->version = 1;
     mesh.Get()->ownsDeviceBuffers = (int)g_primitiveGraphicsDriver;
@@ -1143,6 +1141,12 @@ void *__cdecl CreateBoxPrimitive(const Math::Vector4f *corner, const Math::Vecto
     return iface;
 }
 
+static __forceinline Physics::RigidBodyPrototype *RigidBodyOf(
+    Multithreading::SynchSafePointer<ObjectBlueprint> &blueprint)
+{
+    return reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription);
+}
+
 // FUNCTION: 0x00559620
 Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, std::vector<float> *pointVector,
                                                            ECBase::ECDynArray<unsigned> *colours, bool physics)
@@ -1204,18 +1208,15 @@ Graphics::IBaseObject *__cdecl CreateTriangleMeshPrimitive(int primitiveType, st
         reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription)
             ->AddShape(mesh);
         {
-            Physics::RigidBodyPrototype *body =
-                reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription);
+            Physics::RigidBodyPrototype *body = RigidBodyOf(blueprint);
             body->bodyType = 2;
         }
         {
-            Physics::RigidBodyPrototype *body =
-                reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription);
+            Physics::RigidBodyPrototype *body = RigidBodyOf(blueprint);
             body->collisionResponseEnabled = false;
         }
         {
-            Physics::RigidBodyPrototype *body =
-                reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription);
+            Physics::RigidBodyPrototype *body = RigidBodyOf(blueprint);
             body->collisionResponseEnabled = false;
         }
         reinterpret_cast<Physics::RigidBodyPrototype *>(blueprint.Get()->rootNodeBlueprint->physicsDescription)

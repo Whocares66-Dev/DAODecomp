@@ -952,7 +952,7 @@ void ::Renderer::FrameBufferEffects::ClearTargets()
         FBRenderTargetResource *res = static_cast<FBRenderTargetResource *>(*it);
         Graphics::RenderTarget *target = res->renderTarget;
         drv->SetRenderTargetTexture(target, 0, 1, 1);
-        ::Renderer::ClearColor cc = reinterpret_cast<const FrameBufferResource *>(res)->GetClearColor();
+        ::Renderer::ClearColor cc = res->GetClearColor();
         drv->SetClearColor(cc.r, cc.g, cc.b, cc.a);
         drv->Clear((unsigned int)res->clearFlags);
         target->flags &= ~0x100u;
@@ -1067,7 +1067,7 @@ template void std::_Sort(::Renderer::FrameBufferEffect **, ::Renderer::FrameBuff
 // FUNCTION: 0x00457150
 int __cdecl Renderer::FBEclipseResource::IsRegistered(void *key)
 {
-    return s_sharedTargets.map.find(*reinterpret_cast<const ECBase::ECString *>(key)) != s_sharedTargets.map.end();
+    return s_sharedTargets.map.find(*static_cast<const ECBase::ECString *>(key)) != s_sharedTargets.map.end();
 }
 
 // From src/Rendering/0x00457250_Renderer_FrameBufferEffects_Sort.cpp
@@ -1113,11 +1113,11 @@ unsigned int ::Renderer::FrameBufferEffects::LoadAndAdd(void *name, bool enabled
         bool en = enabled;
         for (unsigned int i = 0; i < count; ++i)
         {
-            name = *local.GetOrDefault(i);
-            if (name != 0)
+            FrameBufferEffect *effect = *local.GetOrDefault(i);
+            if (effect != 0)
             {
-                ((::Renderer::FrameBufferEffect *)name)->SetEnabled(en);
-                reinterpret_cast<std::vector<void *> *>(&effects)->push_back(name);
+                effect->SetEnabled(en);
+                effects.push_back(effect);
             }
         }
         Sort();
@@ -1159,7 +1159,9 @@ bool __cdecl BindTargetToFilter(void *, void *, wchar_t *);
 
 #pragma strict_gs_check(off)
 
-template <> __declspec(noalias) int ECBase::ECDynArray<unsigned int>::IndexOf(const unsigned int &);
+template <>
+__declspec(noalias) int ECBase::ECDynArray<Renderer::FrameBufferEffect *>::IndexOf(
+    Renderer::FrameBufferEffect *const &);
 
 template <class T> static __forceinline void AddUnique(ECBase::ECDynArray<T> *entries, const T &value)
 {
@@ -1181,7 +1183,7 @@ void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<F
         unsigned char pad0, pad1, pad2;
         bool handled;
         unsigned count;
-        unsigned dependency;
+        FrameBufferEffect *dependency;
     } loop;
 
     loop.handled = request->owner == 0;
@@ -1209,10 +1211,10 @@ void __cdecl MergeLoadedFBEffects(FBEffectRequest *request, ECBase::ECDynArray<F
         {
             loop.handled = true;
             FrameBufferEffect *owner = request->owner;
-            loop.dependency = reinterpret_cast<unsigned>(effect);
-            AddUnique(reinterpret_cast<ECBase::ECDynArray<unsigned> *>(&owner->requirements), loop.dependency);
-            loop.dependency = reinterpret_cast<unsigned>(request->owner);
-            AddUnique(reinterpret_cast<ECBase::ECDynArray<unsigned> *>(&effect->dependents), loop.dependency);
+            loop.dependency = effect;
+            AddUnique(&owner->requirements, loop.dependency);
+            loop.dependency = request->owner;
+            AddUnique(&effect->dependents, loop.dependency);
         }
         ++i;
     }
@@ -1253,10 +1255,10 @@ void __cdecl Renderer::ApplyFBEffectRequestToLoaded(FBEffectRequest *request)
             if (request->effect.EqualsNoCase(effect->name))
             {
                 found = true;
-                AddUnique(reinterpret_cast<ECBase::ECDynArray<unsigned> *>(&request->owner->requirements),
-                          reinterpret_cast<unsigned>(effect));
-                AddUnique(reinterpret_cast<ECBase::ECDynArray<unsigned> *>(&effect->dependents),
-                          reinterpret_cast<unsigned>(request->owner));
+                FrameBufferEffect *dep = effect;
+                AddUnique(&request->owner->requirements, dep);
+                FrameBufferEffect *owner = request->owner;
+                AddUnique(&effect->dependents, owner);
             }
             ++index;
         } while (!found);
@@ -1290,19 +1292,18 @@ void Renderer::ProcessFBEffectRequests()
 {
     if (s_pendingFBEffectRequests->RawFirst() != 0)
     {
-        int cnt = reinterpret_cast<ECBase::ECDynArray<FBEffectRequest *> *>(s_pendingFBEffectRequests)->size();
+        int cnt = s_pendingFBEffectRequests->size();
         if (cnt != 0)
         {
             ECBase::ECString name;
             ECBase::ECDynArray<FrameBufferEffect *> effects(0);
-            ECBase::ECDynArray<FBEffectRequest *> *pending =
-                reinterpret_cast<ECBase::ECDynArray<FBEffectRequest *> *>(s_pendingFBEffectRequests);
-            s_pendingFBEffectRequests = new ECBase::ECDynArray<unsigned int>(0);
+            ECBase::ECDynArray<FBEffectRequest *> *pending = s_pendingFBEffectRequests;
+            s_pendingFBEffectRequests = new ECBase::ECDynArray<FBEffectRequest *>(0);
             int index = pending->InlineSize() - 1;
             while (index >= 0)
             {
                 FBEffectRequest *request = (*pending)[index];
-                reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(pending)->RemoveAt(index);
+                pending->RemoveAt(index);
                 name = request->file;
                 if (!IsFBEffectFileLoaded(&name))
                 {
@@ -1314,7 +1315,7 @@ void Renderer::ProcessFBEffectRequests()
                 {
                     ApplyFBEffectRequestToLoaded(request);
                 }
-                index = reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(pending)->size() - 1;
+                index = pending->size() - 1;
                 delete request;
             }
             delete pending;
@@ -1334,7 +1335,7 @@ void Renderer::QueueFBEffectRequest(FrameBufferEffect *owner, const ECBase::ECSt
                                     const ECBase::ECString &effect)
 {
     FBEffectRequest *p = new FBEffectRequest(owner, file, effect);
-    s_pendingFBEffectRequests->push_back((unsigned int)p);
+    s_pendingFBEffectRequests->push_back(p);
 }
 
 namespace Renderer
@@ -1568,8 +1569,7 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
     {
         Gff4::StructReader reader;
         view.GetRootStructReader(&reader);
-        Gff4::StructReader elem;
-        Gff4::Field *f = reader.GetTemplateView(&elem)->FindFieldById(0xbcf);
+        Gff4::Field *f = reader.GetTemplateView().FindFieldById(0xbcf);
         if (f != 0)
         {
             Gff4::StructReader sub = reader.GetStructField(f);
@@ -1583,7 +1583,7 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
         else
         {
             Gff4::ListReader list;
-            Gff4::Field *g = reader.GetTemplateView(&elem)->FindFieldById(0xbd2);
+            Gff4::Field *g = reader.GetTemplateView().FindFieldById(0xbd2);
             if (g != 0)
             {
                 int idx = *(int *)(reader.dataPtr + g->offset);
@@ -1599,9 +1599,7 @@ void ::Renderer::FrameBufferEffects::LoadFile(Resources *resource, FrameBufferEf
                         {
                             do
                             {
-                                (list.*reinterpret_cast<Gff4::StructReader *(Gff4::ListReader::*)(Gff4::StructReader *,
-                                                                                                  unsigned int)>(
-                                           &Gff4::ListReader::GetStructElement))(&elem, i);
+                                Gff4::StructReader elem = list.GetStructElement(i);
                                 FrameBufferEffect *p = ::Renderer::LoadFBEffectFromGFF(&elem);
                                 if (p != 0)
                                 {
@@ -1678,7 +1676,7 @@ void ::Renderer::FrameBufferEffects::Shutdown()
         s_fullScreenQuadVertexBuffer = 0;
     }
     g_loadedFrameBufferEffects.DeleteAll();
-    ECBase::ECDynArray<unsigned int> *p = ::Renderer::s_pendingFBEffectRequests;
+    ECBase::ECDynArray<FBEffectRequest *> *p = ::Renderer::s_pendingFBEffectRequests;
     delete p;
     ::Renderer::s_sharedTargets.map.clear();
     g_loadedFrameBufferEffects.DeleteAll();
@@ -1777,7 +1775,7 @@ void ::Renderer::FrameBufferEffects::Startup(void *device, void *initialEffects)
         g_mainRenderTarget->heightScale = 1.0f;
 
         CreatePreallocatedResource();
-        s_pendingFBEffectRequests = new ECBase::ECDynArray<unsigned int>(0);
+        s_pendingFBEffectRequests = new ECBase::ECDynArray<FBEffectRequest *>(0);
 
         CreateFullScreenQuad();
 
@@ -1823,7 +1821,7 @@ void *Renderer::FrameBufferEffects::s_fullScreenQuadVertexBuffer;
 
 Renderer::FBRenderTargetResource **Renderer::FrameBufferEffects::s_preallocatedResources;
 
-ECBase::ECDynArray<unsigned int> *Renderer::s_pendingFBEffectRequests;
+ECBase::ECDynArray<Renderer::FBEffectRequest *> *Renderer::s_pendingFBEffectRequests;
 
 WStringMap<Multithreading::SynchSafePointer<int> > Renderer::s_sharedTargets(Multithreading::SynchSafePointer<int>(0));
 
@@ -2123,7 +2121,7 @@ void Renderer::SelectDepthPath()
     if (fx == 0)
     {
         {
-            QueueFBEffectRequest(reinterpret_cast<FrameBufferEffect *>(fx), L"da_depth", L"da_depth");
+            QueueFBEffectRequest(static_cast<FrameBufferEffect *>(fx), L"da_depth", L"da_depth");
         }
         ProcessFBEffectRequests();
         {
@@ -2347,17 +2345,13 @@ void Renderer::Renderer::ApplyCamera(void *camera, void *viewState)
     SpeedTree::SetCameraAndLodFactor(cam);
 
     RenderContext *context = static_cast<RenderContext *>(viewState);
-    Math::Matrix4x4f buffer;
-    // VC8 returns the projection in caller storage and returns the storage
-    // address in EAX.
-    typedef Math::Matrix4x4f *(__thiscall * ProjectionGetter)(ICameraInternal *, Math::Matrix4x4f *);
-    ProjectionGetter *slots = *reinterpret_cast<ProjectionGetter **>(cam);
-    Math::Matrix4x4f *projection = slots[34](cam, &buffer);
-    context->projection[0] = projection->row[0];
-    context->projection[1] = projection->row[1];
-    context->projection[2] = projection->row[2];
-    context->projection[3] = projection->row[3];
-    context->SetViewMatrix(cam->GetViewMatrix(buffer.m));
+    {
+        *reinterpret_cast<Math::Matrix4x4f *>(context->projection) = cam->GetProjectionMatrix();
+    }
+    {
+        Math::Matrix4x4f buffer;
+        context->SetViewMatrix(cam->GetViewMatrix(buffer.m));
+    }
     static_cast<ICameraInternal *>(viewState)->ICameraInternal::SetFloat13C(cam->GetFloat138());
 }
 

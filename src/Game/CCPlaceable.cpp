@@ -869,7 +869,7 @@ void CCPlaceable::UpdateTurn(float dt)
     if (turning != 0)
     {
         float target = targetFacing;
-        float currentFacing = Vector3::ToAngle(reinterpret_cast<const Vector3 &>(orientation));
+        float currentFacing = Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(&orientation));
         float difference = target - currentFacing;
         float signedDelta = Angle::Wrap(difference, -180.0f, 180.0f);
         float newFacing = target;
@@ -2081,10 +2081,7 @@ struct SaveTemplate : Gff4::Template
     }
     void AddField(unsigned int id, unsigned int word)
     {
-        typedef void (Gff4::Template::*LegacyAddField)(unsigned int, Gff4::TypeWord);
-        typedef void (Gff4::Template::*HeaderAddField)(unsigned int, Gff4::FieldType);
-        LegacyAddField add = reinterpret_cast<LegacyAddField>(static_cast<HeaderAddField>(&Gff4::Template::AddField));
-        (this->*add)(id, Gff4::TypeWord(word));
+        Gff4::Template::AddField(id, Gff4::FieldType(word));
     }
 };
 } // namespace
@@ -2175,8 +2172,7 @@ void CCPlaceable::OnModelReady(int failed)
 {
     if (failed == 0)
     {
-        SEffectsHolder *effects = reinterpret_cast<SEffectsHolder *>(reinterpret_cast<char *>(this) + 0x70);
-        AnimBase *anim = effects->GetAnimation();
+        AnimBase *anim = GetAnimation();
         anim->SetPosition(&position);
         anim->SetOrientation(&placementRotation);
         ECBase::ECString name;
@@ -2186,8 +2182,7 @@ void CCPlaceable::OnModelReady(int failed)
         anim->AddTree(name, 5);
         ForScript_SetPlaceableState(state, 1);
         CollectNodePoints();
-        typedef bool(__thiscall * IsActiveFn)(SEffectsHolder *);
-        SetActive((*reinterpret_cast<IsActiveFn **>(effects))[27](effects));
+        SetActive(IsActive());
         height = GetModelTopHeight();
         loadFinished = 1;
     }
@@ -2345,9 +2340,8 @@ void CCPlaceable::FinishLoad(unsigned int param_1)
     if (!cStack49)
     {
         ForScript_SetPlaceableState(state, 1);
-        typedef unsigned char(__thiscall * IsActiveFn)(SEffectsHolder *);
         SEffectsHolder *fx = this;
-        SetActive(((IsActiveFn)(*(void ***)fx)[27])(fx));
+        SetActive(fx->IsActive());
         height = GetModelTopHeight();
         loadFinished = 1;
     }
@@ -2595,20 +2589,15 @@ int CCPlaceable::GetPatchUseSpot(const Vector4f *input, Vector4f *out, float rad
     center.DivideInPlace(2.0f);
     center.v = _mm_add_ps(center.v, lowerLeft.v);
 
-    Vector4f *rotated = reinterpret_cast<Vector4f *>(
-        Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&temp), &q, reinterpret_cast<const Vector3 *>(&center)));
+    Vector4f *rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&center));
     center.v = TranslatePatchCenter(pos, rotated);
-    rotated = reinterpret_cast<Vector4f *>(Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&temp), &q,
-                                                                    reinterpret_cast<const Vector3 *>(&lowerLeft)));
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&lowerLeft));
     lowerLeft.v = _mm_add_ps(rotated->v, pos.v);
-    rotated = reinterpret_cast<Vector4f *>(Quaternion::RotateVector(
-        reinterpret_cast<Vector3 *>(&temp), &q, reinterpret_cast<const Vector3 *>(&otherCorners.upperLeft)));
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&otherCorners.upperLeft));
     otherCorners.upperLeft.v = _mm_add_ps(rotated->v, pos.v);
-    rotated = reinterpret_cast<Vector4f *>(Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&temp), &q,
-                                                                    reinterpret_cast<const Vector3 *>(&upperRight)));
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&upperRight));
     upperRight.v = _mm_add_ps(rotated->v, pos.v);
-    rotated = reinterpret_cast<Vector4f *>(Quaternion::RotateVector(
-        reinterpret_cast<Vector3 *>(&temp), &q, reinterpret_cast<const Vector3 *>(&otherCorners.lowerRight)));
+    rotated = Quaternion::RotateVector(&temp, &q, reinterpret_cast<const Vector3 *>(&otherCorners.lowerRight));
     otherCorners.lowerRight.v = _mm_add_ps(rotated->v, pos.v);
 
     bool hit = Geometry::SegmentIntersection2D(&center.x, &input->x, &lowerLeft.x, &otherCorners.upperLeft.x, &out->x);

@@ -63,12 +63,9 @@ __forceinline Eclipse::IPlatform *GameWindow(const EclipseGame *game)
 
 // FUNCTION: 0x0087DD90 ECInput::IRawInput::~IRawInput
 // FUNCTION: 0x00413840
-void ECInput::RawInputWin32::SetPendingEvent(unsigned int a, unsigned int b, unsigned int c, unsigned int d)
+void ECInput::RawInputWin32::SetPendingEvent(Event event)
 {
-    pendingEvent.key.word = a;
-    pendingEvent.key.state = b;
-    pendingEvent.timestamp = c;
-    pendingEvent.sequence = d;
+    pendingEvent = event;
     pendingEventSet = true;
 }
 
@@ -807,10 +804,8 @@ void ECInput::RawInputWin32::PollKeyboard(ECBase::ECDynArray<Event> *param_1)
     }
 }
 
-typedef unsigned int *(InputWord::*InputWordSetRefFn)(const unsigned int &);
 #define INPUTWORD_SET_MOUSE(obj, val)                                                                                  \
-    (((obj).*reinterpret_cast<InputWordSetRefFn>(                                                                      \
-                 static_cast<unsigned int *(InputWord::*)(const unsigned int *)>(&InputWord::SetMouse)))(val))
+    ((obj).SetMouse(&static_cast<const unsigned int &>(static_cast<unsigned int>(val))))
 
 // FUNCTION: 0x0087FF40
 void RawInputWin32::ReadMouse(ECBase::ECDynArray<Event> *events)

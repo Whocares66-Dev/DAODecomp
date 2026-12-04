@@ -23,7 +23,6 @@ extern template void ListenerList::Notify3<ConnectionListener, int, int, int>(vo
                                                                               int, int, int);
 
 int FUN_0041E7E0(int, int, int);
-void __fastcall FUN_004361C0(TextStore *, int, const eastl::string *);
 
 // From src/ThirdParty_Fesl/0x004365F0_FUN_004365F0.cpp
 // Processes a response and dispatches the resulting list or error.
@@ -51,7 +50,7 @@ void ConnectionState13::FUN_004365F0(TxnPacket *input, int unused)
         while (context.ReadNext(buffer, 256))
         {
             eastl::string value(buffer);
-            ((void(__thiscall *)(TextStore *, const eastl::string *))FUN_004361C0)(owner, &value);
+            owner->Append(&value);
         }
         static_cast<ConnectionStateMachine *>(dispatcher)
             ->GetListeners()

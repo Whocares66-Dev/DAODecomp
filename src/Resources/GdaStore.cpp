@@ -208,18 +208,21 @@ GdaStore::~GdaStore()
     DeleteIndexedTables();
 }
 
+static __forceinline bool CallListNames(void *names, const ECBase::ECString &name, const ECBase::ECString &type,
+                                        void *loaded, const ECBase::ECString &filter)
+{
+    return ECResMan::Manager()->ListNames(names, const_cast<ECBase::ECString *>(&name),
+                                          const_cast<ECBase::ECString *>(&type), loaded,
+                                          const_cast<ECBase::ECString *>(&filter));
+}
+
 // FUNCTION: 0x004E0BF0
 void GdaStore::Load()
 {
     Sleep(100);
     DeleteIndexedTables();
     ECResMan::NameList names((ECBase::ECString()));
-    typedef bool (ECResMan::ResMan::*ListNamesRef)(void *, const ECBase::ECString &, const ECBase::ECString &, void *,
-                                                   const ECBase::ECString &);
-    ListNamesRef listNames = reinterpret_cast<ListNamesRef>(
-        static_cast<bool (ECResMan::ResMan::*)(void *, ECBase::ECString *, void *, void *, ECBase::ECString *)>(
-            &ECResMan::ResMan::ListNames));
-    (ECResMan::Manager()->*listNames)(&names, L"", L"GDA", 0, g_emptyString);
+    CallListNames(&names, L"", L"GDA", 0, g_emptyString);
     if (names.size() != 0)
     {
         M2DA *table = new M2DA(L"M2DA_");
@@ -258,12 +261,7 @@ int GdaStore::LoadEnvironmentTables()
 {
     Sleep(100);
     ECResMan::NameList names((ECBase::ECString()));
-    typedef bool (ECResMan::ResMan::*ListNamesRef)(void *, const ECBase::ECString &, const ECBase::ECString &, void *,
-                                                   const ECBase::ECString &);
-    ListNamesRef listNames = reinterpret_cast<ListNamesRef>(
-        static_cast<bool (ECResMan::ResMan::*)(void *, ECBase::ECString *, void *, void *, ECBase::ECString *)>(
-            &ECResMan::ResMan::ListNames));
-    (ECResMan::Manager()->*listNames)(&names, L"", L"GDA", 0, L"ENV:");
+    CallListNames(&names, L"", L"GDA", 0, L"ENV:");
     names.sort();
     ECResMan::NameList::Cursor position;
     names.GetFirst(&position);

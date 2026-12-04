@@ -27,7 +27,8 @@ template __declspec(noinline) void std::vector<Animation::BlendTreeNode>::push_b
 
 static __forceinline ECBase::ECDynArray<ModelAnimationTree::Entry> &TreeEntries(ModelAnimationTree *t)
 {
-    return reinterpret_cast<ECBase::ECDynArray<ModelAnimationTree::Entry> &>(t->entries);
+    return static_cast<ECBase::ECDynArray<ModelAnimationTree::Entry> &>(
+        static_cast<std::vector<ModelAnimationTree::Entry> &>(t->entries));
 }
 
 static __forceinline unsigned int DumpEntriesSize(ModelAnimationTree *t)
@@ -38,13 +39,23 @@ static __forceinline unsigned int DumpEntriesSize(ModelAnimationTree *t)
     return (*(int volatile *)&TreeEntries(t).RawLastRef() - b) / 0x34;
 }
 
+static __forceinline ModelAnimation *AsModelAnimation(int *p)
+{
+    return reinterpret_cast<ModelAnimation *>(p);
+}
+
+static __forceinline GraphicsStructures::Object *ModelObject(int model)
+{
+    return reinterpret_cast<GraphicsStructures::Object *>(model);
+}
+
 // FUNCTION: 0x00811CE0
 float ModelAnimationTree::Entry::GetClipLength()
 {
     float result = -1.0f;
     if (target != 0)
     {
-        ModelAnimation *animation = reinterpret_cast<ModelAnimation *>(Get());
+        ModelAnimation *animation = AsModelAnimation(Get());
         animation->Load();
         result = animation->clipLength;
     }
@@ -236,7 +247,7 @@ bool ModelAnimationTree::StopNode(void *name)
             e->alive = false;
             if (e->clipId != 0xffff)
             {
-                reinterpret_cast<GraphicsStructures::Object *>(model)->ReleaseTrackRow(e->clipId);
+                ModelObject(model)->ReleaseTrackRow(e->clipId);
                 e->clipId = 0xffff;
             }
             return true;
@@ -288,14 +299,13 @@ bool ModelAnimationTree::Seek(void *name, float seconds, bool fireEvents)
         }
         if (e != 0)
         {
-            reinterpret_cast<GraphicsStructures::Object *>(model)->ResetClipKeyCursors(e);
+            ModelObject(model)->ResetClipKeyCursors(e);
             e->previousTime = e->playhead;
             e->SetTime(&seconds);
             if (fireEvents && e->alive && e->tween.currentWeight > 0.0f)
             {
-                e->FireEvents((void *)reinterpret_cast<Graphics::IBaseObject *>((char *)model + 8)->slot15(),
-                              treeDefinition.Get()->GetNodeName(idx), (unsigned int)records[idx].eventFlags,
-                              0.10000000149011612);
+                e->FireEvents((void *)ModelObject(model)->slot15(), treeDefinition.Get()->GetNodeName(idx),
+                              (unsigned int)records[idx].eventFlags, 0.10000000149011612);
                 e->SetPreviousTime(&seconds);
             }
             return true;
@@ -334,8 +344,7 @@ bool ModelAnimationTree::IsLooping(void *name, bool *looping)
     {
         found = true;
         AnimationTree *tree = treeDefinition.Get();
-        unsigned char *recs = reinterpret_cast<unsigned char *>(tree->nodes);
-        unsigned char v = ~recs[node * 28 + 8];
+        unsigned char v = ~static_cast<unsigned char>(tree->nodes[node].eventFlags);
         *(unsigned char *)looping = (unsigned char)(v & (unsigned char)found);
     }
     return found;
@@ -362,7 +371,7 @@ void ModelAnimationTree::GetNodeNames(void *outVector)
 // FUNCTION: 0x00813D50
 bool ModelAnimationTree::BindClip(void *clipHandle, void *nodes, void *out)
 {
-    reinterpret_cast<ModelAnimation *>(static_cast<Entry *>(clipHandle)->Get())
+    AsModelAnimation(static_cast<Entry *>(clipHandle)->Get())
         ->BindTracks(*static_cast<const ECBase::ECDynArray<GraphicsStructures::ExportValue> *>(nodes),
                      static_cast<TrackCursor *>(out));
     return true;
@@ -399,7 +408,7 @@ bool ModelAnimationTree::PlayNode(void *node, float speed, float startTime)
                 e->eventIndex = -1;
             }
             e->notifyTime = -1.0f;
-            reinterpret_cast<GraphicsStructures::Object *>(model)->ResetClipKeyCursors(e);
+            ModelObject(model)->ResetClipKeyCursors(e);
             return true;
         }
     }
@@ -434,7 +443,7 @@ static __forceinline unsigned char ReadClipAdditive(ModelAnimationTree::Entry *e
 {
     if (entry->target)
     {
-        ModelAnimation *animation = reinterpret_cast<ModelAnimation *>(entry->Get());
+        ModelAnimation *animation = AsModelAnimation(entry->Get());
         animation->Load();
         return animation->isAdditive;
     }
@@ -461,7 +470,7 @@ static __forceinline unsigned char ReadClipOverride(ModelAnimationTree::Entry *e
 {
     if (entry->target)
     {
-        ModelAnimation *animation = reinterpret_cast<ModelAnimation *>(entry->Get());
+        ModelAnimation *animation = AsModelAnimation(entry->Get());
         animation->Load();
         return animation->isOverride;
     }
@@ -552,8 +561,8 @@ void ModelAnimationTree::Advance(double dt, bool fireEvents)
 {
     int base = (int)treeDefinition.Get()->nodes;
     AnimationTree *tree = treeDefinition.Get();
-    GraphicsStructures::Object *obj = reinterpret_cast<GraphicsStructures::Object *>(model);
-    void *sink = (void *)reinterpret_cast<Graphics::IBaseObject *>((char *)obj + 8)->slot15();
+    GraphicsStructures::Object *obj = ModelObject(model);
+    void *sink = (void *)obj->slot15();
     Entry *p;
     Entry *end;
     reinterpret_cast<ModelAnimationTree *>(&entries)->EntryRange((void **)&p, (void **)&end);
@@ -586,7 +595,7 @@ void ModelAnimationTree::Advance(double dt, bool fireEvents)
 // FUNCTION: 0x00814340
 void ModelAnimationTree::UpdateWeights()
 {
-    GraphicsStructures::Object *obj = reinterpret_cast<GraphicsStructures::Object *>(model);
+    GraphicsStructures::Object *obj = ModelObject(model);
     float dt = (float)(AnimationManager::Get()->GetFrameDelta((bool)((~(unsigned char)(obj->flags >> 13)) & 1)) *
                        obj->animationSpeed);
 
@@ -607,7 +616,7 @@ void ModelAnimationTree::UpdateWeights()
             float w = it->tween.Update(dt);
             if (it->target != 0 && w > 0.0f && it->clipId == 0xffff)
             {
-                reinterpret_cast<GraphicsStructures::Object *>(model)->AcquireTrackRow(this, it);
+                ModelObject(model)->AcquireTrackRow(this, it);
             }
         }
     }
@@ -729,9 +738,14 @@ static __forceinline void AppendContribution(ECBase::ECDynArray<ClipContribution
     }
 }
 
+static __forceinline BlendTreeNode &CachedRoot(int (&prefix)[9])
+{
+    return *reinterpret_cast<BlendTreeNode *>(prefix);
+}
+
 static __forceinline ModelAnimation &LoadedClip(ModelAnimationTree::Entry &entry)
 {
-    ModelAnimation *clip = reinterpret_cast<ModelAnimation *>(entry.Get());
+    ModelAnimation *clip = AsModelAnimation(entry.Get());
     clip->Load();
     return *clip;
 }
@@ -830,7 +844,7 @@ void ModelAnimationTree::CollectActiveClips(ECBase::ECDynArray<BlendTreeNode> *n
         }
         if (activeNodeIndices.size())
         {
-            *reinterpret_cast<BlendTreeNode *>(&cachedRootPrefix) = normal->Back();
+            CachedRoot(cachedRootPrefix) = normal->Back();
             weight = maximumWeight;
             normal->resize(normal->size() - 1);
             activeNodeIndices.resize(0);
@@ -850,7 +864,7 @@ bool ModelAnimationTree::AppendCachedRoot(std::vector<BlendTreeNode> *normalNode
 {
     if (weight > 0)
     {
-        normalNodes->push_back(*reinterpret_cast<BlendTreeNode *>(&cachedRootPrefix));
+        normalNodes->push_back(CachedRoot(cachedRootPrefix));
         return true;
     }
     return false;

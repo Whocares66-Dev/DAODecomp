@@ -186,7 +186,7 @@ Graphics::IBaseObject *GraphicsStructures::ObjectNodeEmitterGroup::GetOwnerObjec
 
 float *GraphicsStructures::ObjectNodeEmitterGroup::GetWorldMatrix()
 {
-    return reinterpret_cast<float *>(&worldMatrix);
+    return worldMatrix.Floats();
 }
 
 void *GraphicsStructures::ObjectNodeEmitterGroup::GetMaterialInstance()
@@ -196,7 +196,7 @@ void *GraphicsStructures::ObjectNodeEmitterGroup::GetMaterialInstance()
 
 float *GraphicsStructures::ObjectNodeEmitterGroup::GetModelWorldMatrix()
 {
-    return reinterpret_cast<float *>(&objectWorldMatrix);
+    return objectWorldMatrix.Floats();
 }
 
 void *GraphicsStructures::ObjectNodeEmitterGroup::GetName()

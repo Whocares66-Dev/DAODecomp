@@ -18,7 +18,7 @@ written as build/custom-exe/DAOrigins.exe. Each audit returns {ok, summary, deta
 import json
 import struct
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -46,6 +46,48 @@ class Image:
 
     def dword(self, a):
         return struct.unpack("<I", self.img.read(a, 4))[0]
+
+    def relocs(self):
+        if not hasattr(self, "_relocs"):
+            self.pe.parse_data_directories(directories=[5])
+            rel = {}
+            for blk in getattr(self.pe, "DIRECTORY_ENTRY_BASERELOC", []):
+                for e in blk.entries:
+                    if e.type == 3:
+                        va = self.base + e.rva
+                        rel[va] = self.dword(va)
+            self._relocs = rel
+        return self._relocs
+
+
+def _dir32_addend(plan, coff_cache, pay, lo, site):
+    """Non-zero COFF DIR32 in-place addend at exe address site in source piece pay, or 0.
+    Indexed accesses such as table[i - K] emit a DIR32 relocation against table with addend -K*sizeof(elem),
+    so the relocated dword in the exe is (table - K*elem) even though the reference targets table."""
+    anc = pay.get("anchor")
+    if not anc:
+        return 0
+    if anc[0] == "alias":
+        src, sec_idx, val = anc[1], anc[2], anc[3]
+    elif plan.ext_def.get(anc[0]):
+        src, sec_idx, v = plan.ext_def[anc[0]][0]
+        val = v + anc[1]
+    else:
+        return 0
+    c = coff_cache.get(src)
+    if c is None:
+        path = plan.ctx["objs2"] / (src + ".obj")
+        c = coff_cache[src] = Coff(path) if path.exists() else False
+    if not c or not (0 < sec_idx < len(c.sections)):
+        return 0
+    sec = c.sections[sec_idx]
+    off = val + (site - lo)
+    if off < 0 or off + 4 > len(sec["data"]):
+        return 0
+    for o, _j, t in sec["relocs"]:
+        if o == off and t == X.DIR32:
+            return struct.unpack_from("<I", sec["data"], o)[0]
+    return 0
 
 
 def expected(plan, im, target):
@@ -279,6 +321,77 @@ def audit_references(im, exe, plan):
         for i in e.imports:
             our_iat[i.address] = X.import_key(e.dll.decode(), i)
 
+    exe_text = exe.sections[".text"]
+    our_text = next(
+        {
+            "lo": im.base + s.VirtualAddress,
+            "hi": im.base + s.VirtualAddress + s.Misc_VirtualSize,
+        }
+        for s in im.pe.sections
+        if s.Name.rstrip(b"\x00") == b".text"
+    )
+    exe_starts = sorted(
+        {
+            a
+            for a, r in tab.items()
+            if r.get("kind") == "function" and exe_text["lo"] <= a < exe_text["hi"]
+        }
+        | {
+            lo
+            for lo, _hi, pay in plan.source.items
+            if pay["kind"] == "code" and exe_text["lo"] <= lo < exe_text["hi"]
+        }
+    )
+    exe_fend = {
+        exe_starts[i]: (
+            exe_starts[i + 1] if i + 1 < len(exe_starts) else exe_text["hi"]
+        )
+        for i in range(len(exe_starts))
+    }
+    our_starts = sorted(
+        {a for a in im.sym.values() if our_text["lo"] <= a < our_text["hi"]}
+    )
+    our_fend = {
+        our_starts[i]: (
+            our_starts[i + 1] if i + 1 < len(our_starts) else our_text["hi"]
+        )
+        for i in range(len(our_starts))
+    }
+    ret_cache_o, ret_cache_c = {}, {}
+
+    def ret_bytes(read, sec, fend, cache, va, depth=0):
+        """Set of `ret N` stack-cleanup byte counts for the function at va (following a single tail jmp)."""
+        if va in cache:
+            return cache[va]
+        if depth > 4 or not (sec["lo"] <= va < sec["hi"]):
+            return None
+        end = min(fend.get(va, va + 0x400), va + 0x1000, sec["hi"])
+        if end <= va:
+            cache[va] = None
+            return None
+        try:
+            code = read(va, end - va)
+        except ValueError:
+            cache[va] = None
+            return None
+        rets, tail = set(), []
+        for ins in md.disasm(code, va):
+            if ins.mnemonic == "ret":
+                rets.add(int(ins.op_str, 0) if ins.op_str else 0)
+            elif ins.mnemonic == "jmp" and ins.operands and ins.operands[0].type == 2:
+                tgt = ins.operands[0].imm & 0xFFFFFFFF
+                if tgt < va or tgt >= end:
+                    tail.append(tgt)
+            elif ins.mnemonic == "int3":
+                break
+        if not rets and len(tail) == 1:
+            r = ret_bytes(read, sec, fend, cache, tail[0], depth + 1)
+            if r:
+                rets.update(r)
+        res = frozenset(rets) if rets else None
+        cache[va] = res
+        return res
+
     def import_of(read, iat, a):
         """The import an address means: an IAT slot, or a thunk `jmp [slot]`."""
         if a in iat:
@@ -293,42 +406,13 @@ def audit_references(im, exe, plan):
 
     coff_cache = {}
 
-    def dir32_addend(pay, lo, site):
-        """Non-zero COFF DIR32 in-place addend at exe address site in source piece pay, or 0.
-        Indexed accesses such as table[i - K] emit a DIR32 relocation against table with addend -K*sizeof(elem),
-        so the relocated dword in the exe is (table - K*elem) even though the reference targets table."""
-        anc = pay.get("anchor")
-        if not anc:
-            return 0
-        if anc[0] == "alias":
-            src, sec_idx, val = anc[1], anc[2], anc[3]
-        elif plan.ext_def.get(anc[0]):
-            src, sec_idx, v = plan.ext_def[anc[0]][0]
-            val = v + anc[1]
-        else:
-            return 0
-        c = coff_cache.get(src)
-        if c is None:
-            path = plan.ctx["objs2"] / (src + ".obj")
-            c = coff_cache[src] = Coff(path) if path.exists() else False
-        if not c or not (0 < sec_idx < len(c.sections)):
-            return 0
-        sec = c.sections[sec_idx]
-        off = val + (site - lo)
-        if off < 0 or off + 4 > len(sec["data"]):
-            return 0
-        for o, _j, t in sec["relocs"]:
-            if o == off and t == X.DIR32:
-                return struct.unpack_from("<I", sec["data"], o)[0]
-        return 0
-
     def check(site, kind, ours, exe_target, pay=None, lo=0):
         want = expected(plan, im, exe_target)
         if want == ours:
             counts["agree"] += 1
             return
         if kind == "pointer" and pay is not None:
-            addend = dir32_addend(pay, lo, site)
+            addend = _dir32_addend(plan, coff_cache, pay, lo, site)
             if addend:
                 base_want = expected(plan, im, (exe_target - addend) & 0xFFFFFFFF)
                 if (
@@ -350,7 +434,23 @@ def audit_references(im, exe, plan):
         )
         if thunk(exe_target):
             fatal.append(what)
-        elif want is None:
+            return
+        if (
+            kind in ("call", "jmp")
+            or (kind == "pointer" and exe_text["lo"] <= exe_target < exe_text["hi"])
+        ) and (
+            exe_text["lo"] <= exe_target < exe_text["hi"]
+            and our_text["lo"] <= ours < our_text["hi"]
+        ):
+            or_ = ret_bytes(exe.read, exe_text, exe_fend, ret_cache_o, exe_target)
+            cr_ = ret_bytes(im.img.read, our_text, our_fend, ret_cache_c, ours)
+            if or_ and cr_ and or_.isdisjoint(cr_):
+                fatal.append(
+                    "ABI MISMATCH (exe ret %s vs ours ret %s) %s"
+                    % (sorted(or_), sorted(cr_), what)
+                )
+                return
+        if want is None:
             counts["our own copy"] += 1
             hit = [n for n in at_addr.get(ours, ()) if (n, exe_target) in differing]
             if hit:  # our copy is not the exe's function: what the exe's code does there, ours does otherwise
@@ -816,6 +916,655 @@ def address_map(img, mapfile, exe, plan):
     return sorted(out)
 
 
+def _read_rdata_string(read, sec_lo, sec_hi, va, reloc_set):
+    """Read a printable UTF-16LE (len >= 2) or ASCII (len >= 1) string literal at va in .rdata, or None."""
+    if not (sec_lo <= va < sec_hi) or va in reloc_set:
+        return None
+    try:
+        raw = read(va, min(256, sec_hi - va))
+    except ValueError:
+        return None
+    if len(raw) < 2:
+        return None
+    # UTF-16LE: at least 2 printable ASCII/whitespace code units, NUL-terminated (or filled cap)
+    if len(raw) >= 4 and 0x20 <= raw[0] <= 0x7E and raw[1] == 0:
+        wchars = []
+        i = 0
+        nul = False
+        while i + 1 < len(raw):
+            ch = raw[i] | (raw[i + 1] << 8)
+            if ch == 0:
+                nul = True
+                break
+            if 0x20 <= ch <= 0x7E or ch in (9, 10, 13):
+                wchars.append(chr(ch))
+            else:
+                wchars = None
+                break
+            i += 2
+        if wchars is not None and (nul or len(wchars) >= 120) and len(wchars) >= 2:
+            return ("utf16", "".join(wchars))
+    # ASCII: at least 1 printable char, NUL-terminated (or filled cap)
+    chars = []
+    nul = False
+    for b in raw:
+        if b == 0:
+            nul = True
+            break
+        if 0x20 <= b <= 0x7E or b in (9, 10, 13):
+            chars.append(chr(b))
+        else:
+            chars = None
+            break
+    if chars is not None and (nul or len(chars) >= 240) and len(chars) >= 1:
+        return ("ascii", "".join(chars))
+    return None
+
+
+def _fmt_str_lit(val):
+    if val is None:
+        return "<non-string>"
+    enc, text = val
+    shown = text if len(text) <= 48 else text[:45] + "..."
+    return ("L%r" if enc == "utf16" else "%r") % shown
+
+
+def audit_string_literals(im, exe, plan=None, amap=None):
+    """Compare .rdata string literals (ASCII and UTF-16LE) referenced at matching immediate reloc sites in
+    __dao_-mapped exact source functions between the original exe and custom exe (skipping __imp__*, __real@*,
+    __xmm@*, vtables/RTTI, and relocated pointer tables). Catches wrong-width or wrong-text literals whose reloc
+    operand bytes are masked by per-function comparison (e.g. "R" vs L"RenderTask")."""
+    import capstone
+
+    tab = L.daodb.table()
+    exe_text = (exe.sections[".text"]["lo"], exe.sections[".text"]["hi"])
+    exe_rdata = (exe.sections[".rdata"]["lo"], exe.sections[".rdata"]["hi"])
+    im_rdata = next(
+        (
+            im.base + s.VirtualAddress,
+            im.base + s.VirtualAddress + s.Misc_VirtualSize,
+        )
+        for s in im.pe.sections
+        if s.Name.rstrip(b"\x00") == b".rdata"
+    )
+    im_relocs = im.relocs()
+    exe_reloc_set = set(exe.relocs)
+    im_reloc_set = set(im_relocs)
+    im_at = defaultdict(list)
+    for n, a in im.sym.items():
+        im_at[a].append(n)
+
+    pieces = []
+    if plan is not None:
+        for lo, hi, pay in plan.source.items:
+            if not pay["exact"] or pay["kind"] != "code":
+                continue
+            if not (exe_text[0] <= lo < exe_text[1]):
+                continue
+            base = expected(plan, im, lo)
+            if base is not None:
+                pieces.append((lo, hi, base, pay["what"]))
+    elif amap is not None:
+        for lo, hi, at, what in amap:
+            if (
+                what.startswith("source ")
+                and "equivalent" not in what
+                and exe_text[0] <= lo < exe_text[1]
+            ):
+                pieces.append((lo, hi, at, what))
+    else:
+        starts = sorted(
+            a
+            for a, r in tab.items()
+            if r.get("kind") == "function" and exe_text[0] <= a < exe_text[1]
+        )
+        fend = {
+            starts[i]: (starts[i + 1] if i + 1 < len(starts) else exe_text[1])
+            for i in range(len(starts))
+        }
+        for lo in starts:
+            at = im.sym.get("__dao_%08X" % lo)
+            if at is not None:
+                pieces.append(
+                    (lo, fend[lo], at, (tab.get(lo) or {}).get("name") or "?")
+                )
+
+    md = None
+    ins_cache = {}
+    mismatches = []
+    checked = 0
+    for lo, hi, base, what in pieces:
+        delta = base - lo
+        for site in exe.sites_in(lo, hi):
+            if site + 4 > hi:
+                continue
+            et = exe.relocs[site]
+            if not (exe_rdata[0] <= et < exe_rdata[1]):
+                continue
+            csite = site + delta
+            ct = im_relocs.get(csite)
+            if ct is None or not (im_rdata[0] <= ct < im_rdata[1]):
+                continue
+            if any(
+                n.startswith(("__imp_", "__real@", "__xmm@", "??_7", "??_R"))
+                for n in im_at.get(ct, ())
+            ):
+                continue
+            if et in exe_reloc_set or ct in im_reloc_set:
+                continue
+            es = _read_rdata_string(
+                exe.read, exe_rdata[0], exe_rdata[1], et, exe_reloc_set
+            )
+            cs = _read_rdata_string(
+                im.img.read, im_rdata[0], im_rdata[1], ct, im_reloc_set
+            )
+            if es is None and cs is None:
+                continue
+            if es == cs:
+                checked += 1
+                continue
+            # Lazy disassemble only on mismatch candidates to skip memory dereferences, lookup tables,
+            # float loads, and cmp array-end pointer comparisons.
+            if lo not in ins_cache:
+                if md is None:
+                    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+                    md.detail = True
+                imm_sites = {}
+                for ins in md.disasm(exe.read(lo, hi - lo), lo):
+                    if ins.imm_size == 4 and ins.mnemonic in ("push", "mov"):
+                        imm_sites[ins.address + ins.imm_offset] = ins.mnemonic
+                ins_cache[lo] = imm_sites
+            mnem = ins_cache[lo].get(site)
+            if mnem is None:
+                continue
+            if plan is None:
+                # Without plan, guard against offset drift in NONMATCHING functions.
+                try:
+                    cins = next(
+                        md.disasm(im.img.read(csite - 1, 10), csite - 1, count=1), None
+                    )
+                except ValueError:
+                    cins = None
+                if cins is not None and cins.mnemonic not in (mnem, "mov", "push"):
+                    continue
+            checked += 1
+            fn_name = (tab.get(lo) or {}).get("name") or what
+            mismatches.append(
+                "0x%08X (%s) at 0x%08X: exe 0x%08X %s vs ours 0x%08X %s"
+                % (lo, fn_name, site, et, _fmt_str_lit(es), ct, _fmt_str_lit(cs))
+            )
+    return _ok(
+        not mismatches,
+        "%d .rdata string literal references checked; %d mismatches"
+        % (checked, len(mismatches)),
+        mismatches[:40],
+    )
+
+
+def audit_writable_globals(im, exe, plan=None, amap=None):
+    """Whole-exe check for writable (.data/.tls) global split-brain (one exe global referenced at 2+ distinct custom
+    addresses) and aliasing (2+ distinct exe globals colliding on one custom address). Excludes one-past-end
+    cmp/lea pointer comparisons (e.g. LookAt::Update, ScaleformRenderer::LoadShaders) and negative-indexed array
+    relocations (e.g. g_netIdleProcs[-1])."""
+    import capstone
+
+    tab = L.daodb.table()
+    exe_text = (exe.sections[".text"]["lo"], exe.sections[".text"]["hi"])
+    w_secs_exe = [
+        (exe.sections[s]["lo"], exe.sections[s]["hi"])
+        for s in (".data", ".tls")
+        if s in exe.sections
+    ]
+    w_secs_im = [
+        (
+            im.base + s.VirtualAddress,
+            im.base + s.VirtualAddress + s.Misc_VirtualSize,
+        )
+        for s in im.pe.sections
+        if s.Name.rstrip(b"\x00") in (b".data", b".tls")
+    ]
+
+    def is_w_exe(a):
+        return any(lo <= a < hi for lo, hi in w_secs_exe)
+
+    def is_w_im(a):
+        return any(lo <= a < hi for lo, hi in w_secs_im)
+
+    im_relocs = im.relocs()
+    im_at = defaultdict(list)
+    for n, a in im.sym.items():
+        im_at[a].append(n)
+
+    pieces = []
+    if plan is not None:
+        for lo, hi, pay in plan.source.items:
+            if not pay["exact"]:
+                continue
+            base = expected(plan, im, lo)
+            if base is not None:
+                pieces.append((lo, hi, base, pay))
+        for p in plan.live:
+            labels = sorted(p.get("labels", ()))
+            if not labels:
+                continue
+            w0 = im.sym.get("__dao_%08X" % labels[0])
+            if w0 is not None:
+                pieces.append((p["lo"], p["hi"], w0 - (labels[0] - p["lo"]), None))
+    elif amap is not None:
+        for lo, hi, at, what in amap:
+            if "equivalent" not in what:
+                pieces.append((lo, hi, at, None))
+
+    exe_to_im = defaultdict(lambda: defaultdict(list))
+    im_to_exe = defaultdict(lambda: defaultdict(list))
+    for lo, hi, base, pay in pieces:
+        delta = base - lo
+        is_code = exe_text[0] <= lo < exe_text[1]
+        for site in exe.sites_in(lo, hi):
+            if site + 4 > hi:
+                continue
+            et = exe.relocs[site]
+            if not is_w_exe(et):
+                continue
+            ct = im_relocs.get(site + delta)
+            if ct is None or not is_w_im(ct):
+                continue
+            rec = (lo, hi, site, is_code, pay)
+            exe_to_im[et][ct].append(rec)
+            im_to_exe[ct][et].append(rec)
+
+    md = None
+    ins_cache = {}
+    coff_cache = {}
+
+    def classify_site(lo, hi, site, is_code):
+        if not is_code:
+            return ("data", "", False)
+        if lo not in ins_cache:
+            nonlocal md
+            if md is None:
+                md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+                md.detail = True
+            m = {}
+            for ins in md.disasm(exe.read(lo, hi - lo), lo):
+                if ins.imm_size == 4:
+                    m[ins.address + ins.imm_offset] = ("imm", ins.mnemonic, False)
+                if ins.disp_size == 4:
+                    indexed = any(
+                        o.type == 3 and (o.mem.base != 0 or o.mem.index != 0)
+                        for o in ins.operands
+                    )
+                    m[ins.address + ins.disp_offset] = ("disp", ins.mnemonic, indexed)
+            ins_cache[lo] = m
+        return ins_cache[lo].get(site, ("unknown", "", False))
+
+    def is_excluded(et, ct, rec, is_alias):
+        lo, hi, site, is_code, pay = rec
+        kind, mnem, indexed = classify_site(lo, hi, site, is_code)
+        # One-past-end loop bound comparisons (`cmp reg, imm`) and `lea` end-pointer arithmetic
+        if (kind == "imm" and mnem == "cmp") or (kind == "disp" and mnem == "lea"):
+            return True
+        if plan is not None and pay is not None:
+            addend = _dir32_addend(plan, coff_cache, pay, lo, site)
+            if addend:
+                # Negative-indexed arrays (`arr[-1]`) or adjacent-array end pointers whose base agrees
+                if addend >= 0x80000000:
+                    return True
+                et_base = (et - addend) & 0xFFFFFFFF
+                ct_base = (ct - addend) & 0xFFFFFFFF
+                if ct_base in exe_to_im.get(et_base, ()):
+                    return True
+        elif (
+            is_alias
+            and kind == "disp"
+            and indexed
+            and ("__dao_%08X" % et) not in im_at.get(ct, ())
+        ):
+            # Standalone fallback without COFF objects: negative-indexed array offset landing on an adjacent global
+            return True
+        return False
+
+    def sym_label(va):
+        names = [n for n in im_at.get(va, ()) if not n.startswith("__dao_")]
+        if names:
+            return names[0]
+        if im_at.get(va):
+            return im_at[va][0]
+        return "?"
+
+    problems = []
+    n_splits = 0
+    for et, d in sorted(exe_to_im.items()):
+        if len(d) <= 1:
+            continue
+        kept = {}
+        for ct, sites in d.items():
+            real = [r for r in sites if not is_excluded(et, ct, r, False)]
+            if real:
+                kept[ct] = real
+        if len(kept) > 1:
+            n_splits += 1
+            enm = (tab.get(et) or {}).get("name") or "?"
+            targets = ", ".join(
+                "0x%08X (%s, %d sites, e.g. 0x%08X)"
+                % (ct, sym_label(ct), len(rs), rs[0][2])
+                for ct, rs in sorted(kept.items())
+            )
+            problems.append("SPLIT exe 0x%08X (%s) -> %s" % (et, enm, targets))
+
+    n_aliases = 0
+    for ct, d in sorted(im_to_exe.items()):
+        if len(d) <= 1:
+            continue
+        kept = {}
+        for et, sites in d.items():
+            real = [r for r in sites if not is_excluded(et, ct, r, True)]
+            if real:
+                kept[et] = real
+        if len(kept) > 1:
+            n_aliases += 1
+            sources = ", ".join(
+                "0x%08X (%s, %d sites, e.g. 0x%08X)"
+                % (et, (tab.get(et) or {}).get("name") or "?", len(rs), rs[0][2])
+                for et, rs in sorted(kept.items())
+            )
+            problems.append(
+                "ALIAS custom 0x%08X (%s) <- %s" % (ct, sym_label(ct), sources)
+            )
+
+    return _ok(
+        not problems,
+        "%d writable globals checked; %d split-brain, %d aliased"
+        % (len(exe_to_im), n_splits, n_aliases),
+        problems[:40],
+    )
+
+
+def audit_sse_alignment(im):
+    """Check 16-byte alignment of data reached by aligned 128-bit SSE instructions in our linked image:
+    1) direct [disp32] aligned SSE memory operands;
+    2) static/global data addresses returned directly in EAX by functions whose callers read [eax] with aligned SSE."""
+    import bisect
+    import capstone
+
+    aligned_sse = {
+        "movaps",
+        "movapd",
+        "movdqa",
+        "movntps",
+        "movntpd",
+        "movntdq",
+        "addps",
+        "subps",
+        "mulps",
+        "divps",
+        "minps",
+        "maxps",
+        "sqrtps",
+        "rsqrtps",
+        "rcpps",
+        "addpd",
+        "subpd",
+        "mulpd",
+        "divpd",
+        "minpd",
+        "maxpd",
+        "sqrtpd",
+        "andps",
+        "andnps",
+        "orps",
+        "xorps",
+        "andpd",
+        "andnpd",
+        "orpd",
+        "xorpd",
+        "cmpps",
+        "cmppd",
+        "shufps",
+        "shufpd",
+        "unpcklps",
+        "unpckhps",
+        "unpcklpd",
+        "unpckhpd",
+    }
+    text = next(
+        (
+            im.base + s.VirtualAddress,
+            im.base + s.VirtualAddress + s.Misc_VirtualSize,
+        )
+        for s in im.pe.sections
+        if s.Name.rstrip(b"\x00") == b".text"
+    )
+    tlo, thi = text
+    relocs = {va: val for va, val in im.relocs().items() if tlo <= va < thi}
+    syms = sorted((a, n) for n, a in im.sym.items())
+    saddrs = [a for a, _ in syms]
+
+    def sym_at(va):
+        i = bisect.bisect_right(saddrs, va) - 1
+        if i >= 0 and va - syms[i][0] < 0x10000:
+            return "%s+0x%x" % (syms[i][1], va - syms[i][0])
+        return "0x%08X" % va
+
+    funcs = sorted({a for a, _ in syms if tlo <= a < thi})
+    fend = {
+        funcs[i]: (funcs[i + 1] if i + 1 < len(funcs) else thi)
+        for i in range(len(funcs))
+    }
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    errors = []
+    ret_callees = set()
+    for lo in funcs:
+        hi = min(fend[lo], lo + 0x10000)
+        try:
+            code = im.img.read(lo, hi - lo)
+        except ValueError:
+            continue
+        last_call = None
+        eax_regs = set()
+        age = 99
+        for ins in md.disasm(code, lo):
+            if ins.mnemonic == "int3":
+                break
+            if ins.mnemonic == "call" and ins.operands and ins.operands[0].type == 2:
+                last_call = ins.operands[0].imm & 0xFFFFFFFF
+                eax_regs = {capstone.x86.X86_REG_EAX}
+                age = 0
+                continue
+            age += 1
+            if ins.mnemonic in aligned_sse:
+                for o in ins.operands:
+                    if o.type != 3 or o.size != 16:
+                        continue
+                    if o.mem.base == 0 and o.mem.index == 0:
+                        disp = o.mem.disp & 0xFFFFFFFF
+                        if disp >= thi and (disp & 0xF) != 0:
+                            errors.append(
+                                "direct %s at 0x%08X (%s) reads unaligned 0x%08X (mod16=%d, %s)"
+                                % (
+                                    ins.mnemonic,
+                                    ins.address,
+                                    sym_at(lo),
+                                    disp,
+                                    disp & 0xF,
+                                    sym_at(disp),
+                                )
+                            )
+                    elif (
+                        age <= 10
+                        and last_call is not None
+                        and o.mem.base in eax_regs
+                        and (o.mem.disp & 0xF) == 0
+                    ):
+                        ret_callees.add(last_call)
+            elif (
+                age <= 10
+                and ins.mnemonic == "mov"
+                and len(ins.operands) == 2
+                and ins.operands[0].type == 1
+            ):
+                dst = ins.operands[0].reg
+                if ins.operands[1].type == 1 and ins.operands[1].reg in eax_regs:
+                    eax_regs.add(dst)
+                else:
+                    eax_regs.discard(dst)
+    for fn in sorted(ret_callees):
+        if not (tlo <= fn < thi):
+            continue
+        hi = min(fend.get(fn, fn + 0x200), fn + 0x400)
+        try:
+            code = im.img.read(fn, hi - fn)
+        except ValueError:
+            continue
+        insns = list(md.disasm(code, fn))
+        for idx, ins in enumerate(insns):
+            if ins.mnemonic == "int3":
+                break
+            if (
+                ins.mnemonic == "mov"
+                and len(ins.operands) == 2
+                and ins.operands[0].type == 1
+                and ins.operands[0].reg == capstone.x86.X86_REG_EAX
+                and ins.operands[1].type == 2
+            ):
+                ra = ins.address + ins.imm_offset
+                val = relocs.get(ra)
+                if val is None or val < thi or (val & 0xF) == 0:
+                    continue
+                # Skip pointer-array s_default fallbacks where [eax] is dereferenced before returning.
+                deref = any(
+                    o.type == 3 and o.mem.base == capstone.x86.X86_REG_EAX
+                    for nxt in insns[idx + 1 : idx + 4]
+                    for o in nxt.operands
+                )
+                if not deref:
+                    errors.append(
+                        "callee 0x%08X (%s) returns unaligned 0x%08X (mod16=%d, %s) to aligned-SSE caller"
+                        % (fn, sym_at(fn), val, val & 0xF, sym_at(val))
+                    )
+    return _ok(
+        not errors,
+        "%d aligned-SSE return callees checked; %d unaligned data targets"
+        % (len(ret_callees), len(errors)),
+        errors[:100],
+    )
+
+
+def audit_double_initializers(im):
+    """Every entry in the linked image's .CRT$XCU table (___xc_a..___xc_z): check that no writable global in .data
+    is constructed or atexit-destroyed by both an exe-table (__dao_) initializer and a kept custom initializer.
+    Double-constructing leaks/corrupts state at startup; double-registering atexit double-frees on shutdown."""
+    import capstone
+
+    a0, a1 = im.sym.get("___xc_a"), im.sym.get("___xc_z")
+    if a0 is None or a1 is None or a1 <= a0:
+        return _ok(True, "no .CRT$XCU bounds in map", [])
+    dsec = next(
+        (
+            (
+                im.base + s.VirtualAddress,
+                im.base + s.VirtualAddress + s.Misc_VirtualSize,
+            )
+            for s in im.pe.sections
+            if s.Name.rstrip(b"\x00") == b".data"
+        ),
+        None,
+    )
+    if not dsec:
+        return _ok(True, "no .data section", [])
+    dlo, dhi = dsec
+    rev = defaultdict(list)
+    for n, a in im.sym.items():
+        rev[a].append(n)
+    atexit_va = im.sym.get("_atexit")
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+
+    def scan_data_refs(fn_va, max_bytes=128):
+        direct, dtor = set(), set()
+        last_push = None
+        try:
+            code = im.img.read(fn_va, max_bytes)
+        except ValueError:
+            return direct, dtor
+        for ins in md.disasm(code, fn_va):
+            for op in ins.operands:
+                if op.type == 2 and dlo <= op.imm < dhi:
+                    direct.add(op.imm)
+                elif op.type == 3 and op.mem.base == 0 and dlo <= op.mem.disp < dhi:
+                    direct.add(op.mem.disp)
+            if ins.mnemonic == "push" and ins.operands and ins.operands[0].type == 2:
+                last_push = ins.operands[0].imm
+            elif (
+                atexit_va is not None
+                and ins.mnemonic == "call"
+                and ins.operands
+                and ins.operands[0].type == 2
+                and ins.operands[0].imm == atexit_va
+                and last_push is not None
+            ):
+                try:
+                    dcode = im.img.read(last_push, 64)
+                except ValueError:
+                    dcode = b""
+                for ins2 in md.disasm(dcode, last_push):
+                    for op2 in ins2.operands:
+                        if op2.type == 2 and dlo <= op2.imm < dhi:
+                            dtor.add(op2.imm)
+                        elif (
+                            op2.type == 3
+                            and op2.mem.base == 0
+                            and dlo <= op2.mem.disp < dhi
+                        ):
+                            dtor.add(op2.mem.disp)
+                    if ins2.mnemonic in ("ret", "int3", "jmp"):
+                        break
+            if ins.mnemonic in ("ret", "int3"):
+                break
+        return direct, dtor
+
+    dao_direct, dao_dtor = {}, {}
+    ours_entries = []
+    total = 0
+    for slot in range(a0, a1, 4):
+        fn = im.dword(slot)
+        if not fn:
+            continue
+        total += 1
+        ns = rev.get(fn, [])
+        direct, dtor = scan_data_refs(fn)
+        if any(n.startswith("__dao_") for n in ns):
+            label = next(n for n in ns if n.startswith("__dao_"))
+            for g in direct:
+                dao_direct.setdefault(g, label)
+            for g in dtor:
+                dao_dtor.setdefault(g, label)
+        else:
+            ours_entries.append((fn, ns[0] if ns else "0x%08X" % fn, direct, dtor))
+
+    errors = []
+    for fn, label, direct, dtor in ours_entries:
+        errors.extend(
+            "double-init 0x%08X (%s): %s (0x%08X) and %s"
+            % (g, ",".join(rev.get(g, [])[:2]), label, fn, dao_direct[g])
+            for g in sorted(direct)
+            if g in dao_direct
+        )
+        errors.extend(
+            "double-atexit 0x%08X (%s): %s (0x%08X) and %s"
+            % (g, ",".join(rev.get(g, [])[:2]), label, fn, dao_dtor[g])
+            for g in sorted(dtor)
+            if g in dao_dtor and g not in dao_direct
+        )
+    return _ok(
+        not errors,
+        "%d .CRT$XCU entries (%d kept custom) checked; %d double-init/atexit collisions"
+        % (total, len(ours_entries), len(errors)),
+        errors[:100],
+    )
+
+
 def audit(img, mapfile, exe, plan, log, gap_path, objects, flags, F, ctx=None):
     im = Image(img, mapfile)
     extra = dict(initializers=audit_initializers(plan, ctx)) if ctx is not None else {}
@@ -829,6 +1578,10 @@ def audit(img, mapfile, exe, plan, log, gap_path, objects, flags, F, ctx=None):
         exports=audit_exports(im, exe, plan),
         exe_filled=audit_exe_filled(im, exe, plan),
         references=audit_references(im, exe, plan),
+        string_literals=audit_string_literals(im, exe, plan),
+        writable_globals=audit_writable_globals(im, exe, plan),
+        sse_alignment=audit_sse_alignment(im),
+        double_initializers=audit_double_initializers(im),
         relocations=audit_relocations(im),
         tls=audit_tls(im, exe, plan),
         resources=audit_resources(im, exe),

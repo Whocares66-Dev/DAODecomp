@@ -122,7 +122,7 @@ void Fesl::AchievementManagerImpl::PrimarySlot38(const void *owners, unsigned co
                                       nameCount, 0);
     static_cast<AchievementService *>(DAT_00C1D9E4->GetService1())
         ->vf00()
-        ->SendRequest(&fields, reinterpret_cast<FeslHandler *>(this), &FeslHandler::FUN_0043B9A0, 0, 10000);
+        ->SendRequest(&fields, static_cast<FeslHandler *>(this), &FeslHandler::FUN_0043B9A0, 0, 10000);
 }
 
 // From src/ThirdParty_Fesl/0x0043F250_FUN_0043F250.cpp

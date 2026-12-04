@@ -56,7 +56,7 @@ static __forceinline unsigned int AlertCount(ECBase::ECDynArray<Alert *> &array)
 
 #pragma intrinsic(_ReadBarrier)
 
-template __declspec(noinline) bool std::vector<void *>::empty() const;
+template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 
 struct ArrayBounds
 {
@@ -95,6 +95,21 @@ static __forceinline Alert *&SecondAt(ECBase::ECDynArray<Alert *> *v, unsigned i
         return *(first + i);
     }
     return ECBase::ECDynArray<Alert *>::s_default;
+}
+
+static __forceinline void ReleaseAlertSlot(AlertPool &pool, Alert **slot)
+{
+    pool.Release(reinterpret_cast<void **>(slot));
+}
+
+static __forceinline const ECBase::ECString &AsStringRef(unsigned int address)
+{
+    return *reinterpret_cast<const ECBase::ECString *>(address);
+}
+
+static __forceinline void SetWasUberRaw(Alert *alert, unsigned int value)
+{
+    reinterpret_cast<SmartData::Attribute<unsigned int> &>(alert->wasUber).Set(value);
 }
 
 // From src/GUI/0x00628650_AlertPool_Release.cpp
@@ -146,8 +161,8 @@ void Notifications::RemoveByType(int type)
     unsigned int index = FindByType(type);
     if (index != 0xffffffff)
     {
-        pool.Release(reinterpret_cast<void **>(alerts.GetValueAddress()->GetOrDefault(index)));
-        reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(alerts.GetValueAddress())->RemoveAt(index);
+        ReleaseAlertSlot(pool, alerts.GetValueAddress()->GetOrDefault(index));
+        alerts.GetValueAddress()->RemoveAt(index);
         alerts.NotifyObservers();
     }
 }
@@ -245,7 +260,7 @@ Notifications::~Notifications()
     ECBase::ECDynArray<Alert *> *arr = alerts.GetValueAddress();
     for (; i < AlertCount(*arr); ++i)
     {
-        pool.Release(reinterpret_cast<void **>(arr->GetOrDefault(i)));
+        ReleaseAlertSlot(pool, arr->GetOrDefault(i));
     }
     alerts.GetValueAddress()->Clear(false);
     uberAlerts.GetValueAddress()->DestroyAll(0);
@@ -285,8 +300,8 @@ static __forceinline void SetupUberQuest(Notifications *self, Alert *__restrict 
                                          void *questName, int priority)
 {
     alert->type.Set(1);
-    alert->questResRef.Set(*reinterpret_cast<const ECBase::ECString *>(questResRef));
-    alert->questName.Set(*reinterpret_cast<const ECBase::ECString *>(questName));
+    alert->questResRef.Set(*static_cast<const ECBase::ECString *>(questResRef));
+    alert->questName.Set(*static_cast<const ECBase::ECString *>(questName));
     alert->questCompleted.Set(false);
     alert->integerArg.Set(priority);
     self->uberAlerts.GetValueAddress()->push_back(a);
@@ -304,8 +319,8 @@ static __forceinline void SetupUberCodex(Notifications *self, Alert *__restrict 
                                          void *name)
 {
     alert->type.Set(2);
-    alert->questResRef.Set(*reinterpret_cast<const ECBase::ECString *>(resref));
-    alert->questName.Set(*reinterpret_cast<const ECBase::ECString *>(name));
+    alert->questResRef.Set(*static_cast<const ECBase::ECString *>(resref));
+    alert->questName.Set(*static_cast<const ECBase::ECString *>(name));
     alert->questCompleted.Set(false);
     self->uberAlerts.GetValueAddress()->push_back(a);
     self->uberAlerts.NotifyObservers();
@@ -371,8 +386,8 @@ static __forceinline void SetupAreaUnlocked(Notifications *self, Alert *__restri
 void Notifications::ForScript_ShowAreaUnlockedNotification(int title, int icon)
 {
     Alert *__restrict alert = new Alert();
-    SetupAreaUnlocked(this, alert, alert, *reinterpret_cast<const ECBase::ECString *>(title),
-                      *reinterpret_cast<const ECBase::ECString *>(icon));
+    SetupAreaUnlocked(this, alert, alert, AsStringRef(static_cast<unsigned int>(title)),
+                      AsStringRef(static_cast<unsigned int>(icon)));
 }
 
 // From src/GUI/0x00629430_AlertPool_AlertPool.cpp
@@ -471,13 +486,13 @@ void Notifications::SetLevelUp(unsigned int id, Alert *p)
     else
     {
         vec58.RemoveValue(id);
-        if (!reinterpret_cast<std::vector<void *> &>(vec58).empty())
+        if (!vec58.empty())
         {
             int index = FindByType(4);
             if (index != -1)
             {
                 unsigned int v = vec58.Back();
-                Alert *a = *reinterpret_cast<Alert **>(alerts.GetValueAddress()->At(index));
+                Alert *a = *static_cast<Alert **>(alerts.GetValueAddress()->At(index));
                 a->objectId.Set(v);
             }
         }
@@ -602,7 +617,7 @@ void *Notifications::GetOrCreateByType(int type)
     if (idx < 0)
     {
         void *r = pool.NewAlert();
-        Alert *a = reinterpret_cast<Alert *>(r);
+        Alert *a = static_cast<Alert *>(r);
         result = r;
         if (r != 0)
         {
@@ -622,12 +637,12 @@ void Notifications::AddScreenshotAlert(unsigned int a, unsigned int b, unsigned 
 {
     if (g_clientExoApp->GetGameMode() != 9)
     {
-        Alert *s = reinterpret_cast<Alert *>(GetOrCreateByType(0));
+        Alert *s = static_cast<Alert *>(GetOrCreateByType(0));
         if (s != 0)
         {
-            s->customText.Set(*reinterpret_cast<const ECBase::ECString *>(a));
-            s->customIcon.Set(*reinterpret_cast<const ECBase::ECString *>(b));
-            reinterpret_cast<SmartData::Attribute<unsigned int> &>(s->wasUber).Set(c);
+            s->customText.Set(AsStringRef(a));
+            s->customIcon.Set(AsStringRef(b));
+            SetWasUberRaw(s, c);
             alerts.NotifyObservers();
         }
     }
@@ -638,12 +653,11 @@ void Notifications::AddJournalAlert(unsigned int plot, unsigned int text, bool f
 {
     if (g_clientExoApp->GetGameMode() != 9)
     {
-        Alert *a = reinterpret_cast<Alert *>(GetOrCreateByType(1));
+        Alert *a = static_cast<Alert *>(GetOrCreateByType(1));
         if (a != 0)
         {
-            a->SetQuest(*reinterpret_cast<const ECBase::ECString *>(plot),
-                        *reinterpret_cast<const ECBase::ECString *>(text), flag);
-            reinterpret_cast<SmartData::Attribute<unsigned int> &>(a->wasUber).Set(count);
+            a->SetQuest(AsStringRef(plot), AsStringRef(text), flag);
+            SetWasUberRaw(a, count);
             alerts.NotifyObservers();
         }
     }
@@ -654,11 +668,11 @@ void Notifications::AddCodexAlert(unsigned int entry, unsigned int flag)
 {
     if (g_clientExoApp->GetGameMode() != 9)
     {
-        Alert *a = reinterpret_cast<Alert *>(GetOrCreateByType(2));
+        Alert *a = static_cast<Alert *>(GetOrCreateByType(2));
         if (a != 0)
         {
-            a->SetQuest(*reinterpret_cast<const ECBase::ECString *>(entry), "", false);
-            reinterpret_cast<SmartData::Attribute<unsigned int> &>(a->wasUber).Set(flag);
+            a->SetQuest(AsStringRef(entry), "", false);
+            SetWasUberRaw(a, flag);
             alerts.NotifyObservers();
         }
     }
@@ -670,7 +684,7 @@ void Notifications::AddAbilityAlert(unsigned int objectID, unsigned int abilityI
     Ability *record = GuiAbilityRecords::Find(abilityId);
     if (!record || record->type.Get() == 12)
         return;
-    Alert *__restrict alert = reinterpret_cast<Alert *>(GetOrCreateByType(7));
+    Alert *__restrict alert = static_cast<Alert *>(GetOrCreateByType(7));
     if (!alert)
         return;
     alert->integerArg.Set(record->m068.Get());

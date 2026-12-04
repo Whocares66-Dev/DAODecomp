@@ -1,22 +1,13 @@
 #include "Physics/PhysicsControllerCapsule.h"
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsManager.h"
-
-namespace Physics
-{
-struct Vec3
-{
-    float x, y, z;
-};
-} // namespace Physics
-
-namespace Physics
-{
-struct FilterData
-{
-    unsigned int a, b, c, d;
-};
-} // namespace Physics
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+#include <NxController.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 
 namespace Physics
 {
@@ -249,24 +240,21 @@ void Physics::PhysicsControllerCapsule::Move(float *p, unsigned int a2, float a3
 {
     if (collisionEnabled != 0)
     {
-        Vec3 tmp;
-        FilterData f;
+        NxGroupsMask f;
         if (a6 != 0)
         {
-            f.a = *a6;
+            f.bits0 = *a6;
         }
         else
         {
-            f.a = 0;
+            f.bits0 = 0;
         }
-        f.b = 0;
-        f.c = 0;
-        f.d = 0;
-        scene->PushFilter(true, *reinterpret_cast<const NxGroupsMask *>(&f),
-                          *reinterpret_cast<const NxGroupsMask *>(&f));
+        f.bits1 = 0;
+        f.bits2 = 0;
+        f.bits3 = 0;
+        scene->PushFilter(true, f, f);
         scene->PushFilterOps(0, 0, 0);
-        shape->Move(reinterpret_cast<float *(__cdecl *)(float *, const float *)>(&ToNxVec3)((float *)&tmp, p), a2, a3,
-                    a4, a5, &f.a);
+        ((::NxController *)shape)->move(ToNxVec3(p), a2, a3, *(NxU32 *)a4, a5, &f);
         collidingDown = (*a4 >> 2) & 1;
         collidingSides = *a4 & 1;
         collidingUp = (*a4 >> 1) & 1;

@@ -154,16 +154,15 @@ bool Geometry::PointInPolygon2D(float *point, void *polygon)
         Vector3f b;
         if (i < n)
         {
-            int off = 0;
             do
             {
                 unsigned cnt = poly->count;
                 a.x = ((i >= cnt) ? &FixedArray<Math::Vector4f>::s_default
-                                  : reinterpret_cast<Math::Vector4f *>(static_cast<char *>(poly->data) + off))
+                                  : &static_cast<Math::Vector4f *>(poly->data)[i])
                           ->x -
                       point[0];
                 a.y = ((i >= cnt) ? &FixedArray<Math::Vector4f>::s_default
-                                  : reinterpret_cast<Math::Vector4f *>(static_cast<char *>(poly->data) + off))
+                                  : &static_cast<Math::Vector4f *>(poly->data)[i])
                           ->y -
                       point[1];
                 unsigned j = (i + 1) % n;
@@ -176,7 +175,6 @@ bool Geometry::PointInPolygon2D(float *point, void *polygon)
                           ->y -
                       point[1];
                 sum = Vector3::AngleBetweenRadians(&a, &b) + sum;
-                off += 0x10;
                 ++i;
             } while (i < n);
         }
@@ -262,11 +260,11 @@ bool Geometry::InCone2D(const Math::Vector4f *point, float radius, const Math::V
         Math::Vector4f leftEnd;
         float *leftDirection = Vector3::FromAngle(&leftEnd.x, halfAngle + heading);
         Math::Vector4f rightEnd;
-        const __m128 base1 = *reinterpret_cast<const __m128 *>(origin);
+        const __m128 base1 = _mm_load_ps(&origin->x);
         rightEnd.x = leftDirection[0] * reach;
         rightEnd.y = leftDirection[1] * reach;
         rightEnd.z = leftDirection[2] * reach;
-        _mm_store_ps(&leftEnd.x, _mm_add_ps(*reinterpret_cast<const __m128 *>(&rightEnd), base1));
+        _mm_store_ps(&leftEnd.x, _mm_add_ps(_mm_load_ps(&rightEnd.x), base1));
         Math::Vector4f rightVector;
         float *rightDirection = Vector3::FromAngle(&rightVector.x, heading - halfAngle);
 
@@ -274,7 +272,7 @@ bool Geometry::InCone2D(const Math::Vector4f *point, float radius, const Math::V
         rightEnd.x = rightDirection[0] * reach;
         rightEnd.y = rightDirection[1] * reach;
         rightEnd.z = rightDirection[2] * reach;
-        _mm_store_ps(&rightEnd.x, _mm_add_ps(base2, *reinterpret_cast<const __m128 *>(&rightEnd)));
+        _mm_store_ps(&rightEnd.x, _mm_add_ps(base2, _mm_load_ps(&rightEnd.x)));
 
         if (0.0 < SideOfEdge(*point, rightEnd, *origin))
         {

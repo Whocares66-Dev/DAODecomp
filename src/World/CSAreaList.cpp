@@ -164,7 +164,7 @@ CCArea *CSAreaList::GetAreaById(unsigned areaId)
         (void)&entries[i];
         if (entries[i].id == keyId)
         {
-            CCArea *area = reinterpret_cast<CCArea *>(app->GetAreaById(entries[i].id));
+            CCArea *area = app->GetAreaById(entries[i].id);
             if (area)
             {
                 return area;
@@ -276,7 +276,7 @@ int CSAreaList::LoadAreas()
         return 0x12;
     }
     int v = area->CGameObject_data.Get();
-    *(int *)reinterpret_cast<ECBase::ECDynArray<Entry> &>(entries).At(buildCursor) = v;
+    static_cast<Entry *>(entries.At(buildCursor))->id = v;
     ++buildCursor;
     return 0;
 }
@@ -364,7 +364,7 @@ void CSAreaList::PrepareSaveStructs()
                 {
                     unsigned int elemBuf[2];
                     genericList.GetGenericListElement(elemBuf, j);
-                    Gff4::RefOut &element = reinterpret_cast<Gff4::RefOut &>(elemBuf);
+                    Gff4::RefOut &element = *reinterpret_cast<Gff4::RefOut *>(elemBuf);
                     ResolveListElement(element, record);
                     if (record.block && name == record.GetWideStringPointer(1, static_cast<const wchar_t *>(0)))
                     {
@@ -515,9 +515,7 @@ int CSAreaList::ReadAreas(void *)
     std::vector<Entry> &e = entries;
     if (VectorAccess<Entry>::HasEntries(e))
     {
-        typedef void (std::vector<Entry>::*HeaderResize)(unsigned);
-        typedef void (std::vector<Entry>::*CallerResize)(unsigned);
-        (e.*reinterpret_cast<CallerResize>(static_cast<HeaderResize>(&std::vector<Entry>::resize)))(0);
+        e.resize(0);
     }
 
     void *loaded = unk5C;

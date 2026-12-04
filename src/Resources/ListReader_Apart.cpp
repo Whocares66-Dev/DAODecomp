@@ -6,22 +6,12 @@
 
 namespace Gff4
 {
-}
-
-namespace Gff4
-{
-} // namespace Gff4
-
-namespace Gff4
-{
 ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset);
 }
 
 // From src/Resources/0x0058C970_Gff4_ListReader_GetElement.cpp
 // FUNCTION: 0x0058C970
-void *Gff4::ListReader::GetElement(void *out, unsigned int index)
+ECBase::ECString Gff4::ListReader::GetElement(unsigned int index)
 {
-    volatile int local = 0;
-    reinterpret_cast<void *(__cdecl *)(void *, void *, int)>(&Gff4::ReadWString)(out, base, fieldBase + index * 4 + 4);
-    return out;
+    return Gff4::ReadWString(base, fieldBase + index * 4 + 4);
 }

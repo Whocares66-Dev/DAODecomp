@@ -122,16 +122,21 @@ bool Graphics::MaterialEffectPass::Validate()
     return valid;
 }
 
+static __forceinline const ECBase::ECString &AsECString(const std::wstring &name)
+{
+    return reinterpret_cast<const ECBase::ECString &>(name);
+}
+
 // FUNCTION: 0x00503980
 void *Graphics::MaterialPass::SetVertexShaderName(const std::wstring &name)
 {
-    return &(vertexShaderName = reinterpret_cast<const ECBase::ECString &>(name));
+    return &(vertexShaderName = AsECString(name));
 }
 
 // FUNCTION: 0x00503990
 void *Graphics::MaterialPass::SetPixelShaderName(const std::wstring &name)
 {
-    return &(pixelShaderName = reinterpret_cast<const ECBase::ECString &>(name));
+    return &(pixelShaderName = AsECString(name));
 }
 
 // FUNCTION: 0x005039A0
@@ -248,13 +253,13 @@ void Graphics::MaterialPass::VisitShaders(void *visitor)
 // FUNCTION: 0x00503BB0
 void *Graphics::MaterialPass::GetVertexShaderHandle()
 {
-    return reinterpret_cast<void *>(vertexShader.Get()->GetDeviceShader());
+    return vertexShader.Get()->GetDeviceShader();
 }
 
 // FUNCTION: 0x00503BC0
 void *Graphics::MaterialPass::GetPixelShaderHandle()
 {
-    return reinterpret_cast<void *>(pixelShader.Get()->GetDeviceShader());
+    return pixelShader.Get()->GetDeviceShader();
 }
 
 // FUNCTION: 0x00503D40
@@ -367,6 +372,8 @@ void Graphics::MaterialPass::GetMemoryFootprint(int *size, int *shared)
     *total = 0;
     *common = 0;
     *total += 0x114;
+    int subSize;
+    int subShared;
     {
         int count = artParameters.size();
         int i = 0;
@@ -374,10 +381,9 @@ void Graphics::MaterialPass::GetMemoryFootprint(int *size, int *shared)
         {
             do
             {
-                (*artParameters.GetOrDefault(i))
-                    ->GetMemoryFootprint(reinterpret_cast<int *>(&size), reinterpret_cast<int *>(&shared));
-                *total += reinterpret_cast<unsigned>(size);
-                *common += reinterpret_cast<unsigned>(shared);
+                (*artParameters.GetOrDefault(i))->GetMemoryFootprint(&subSize, &subShared);
+                *total += subSize;
+                *common += subShared;
                 ++i;
             } while (i < count);
         }
@@ -389,10 +395,9 @@ void Graphics::MaterialPass::GetMemoryFootprint(int *size, int *shared)
         {
             do
             {
-                (*field78.GetOrDefault(i))
-                    ->GetMemoryFootprint(reinterpret_cast<int *>(&size), reinterpret_cast<int *>(&shared));
-                *total += reinterpret_cast<unsigned>(size);
-                *common += reinterpret_cast<unsigned>(shared);
+                (*field78.GetOrDefault(i))->GetMemoryFootprint(&subSize, &subShared);
+                *total += subSize;
+                *common += subShared;
                 ++i;
             } while (i < count);
         }
@@ -404,10 +409,9 @@ void Graphics::MaterialPass::GetMemoryFootprint(int *size, int *shared)
         {
             do
             {
-                (*field88.GetOrDefault(i))
-                    ->GetMemoryFootprint(reinterpret_cast<int *>(&size), reinterpret_cast<int *>(&shared));
-                *total += reinterpret_cast<unsigned>(size);
-                *common += reinterpret_cast<unsigned>(shared);
+                (*field88.GetOrDefault(i))->GetMemoryFootprint(&subSize, &subShared);
+                *total += subSize;
+                *common += subShared;
                 ++i;
             } while (i < count);
         }
@@ -514,11 +518,10 @@ void Graphics::MaterialParameterBlock::UploadConstantRanges(GraphicsDriver *devi
         do
         {
             Range *range = ranges.GetOrDefault(i);
-            device->SetShaderConstants(
-                range->startRegister,
-                reinterpret_cast<void *>(range->slotOffset * 16 + parameterOffset +
-                                         reinterpret_cast<unsigned int>(MaterialPass::s_parameterPoolBlock)),
-                range->count, range->vertexStage, range->floatFlag);
+            device->SetShaderConstants(range->startRegister,
+                                       static_cast<char *>(MaterialPass::s_parameterPoolBlock) +
+                                           range->slotOffset * 16 + parameterOffset,
+                                       range->count, range->vertexStage, range->floatFlag);
             i++;
         } while (i < count);
     }
@@ -1173,11 +1176,28 @@ bool Graphics::MaterialEffectPass::Load()
     return valid = AddAllStages();
 }
 
+static __forceinline int DeviceShaderHandle(void *shader)
+{
+    return reinterpret_cast<int>(shader);
+}
+
+static __forceinline bool IsShaderValid(Graphics::MaterialShader *shader)
+{
+    return reinterpret_cast<Renderer::FrameBufferResource *>(shader)->IsValid();
+}
+
+template <class T>
+static __forceinline void AssignShader(Multithreading::SynchSafePointer<T> &dst,
+                                       const Multithreading::SynchSafePointer<Graphics::MaterialShader> &src)
+{
+    reinterpret_cast<Multithreading::SynchSafePointer<Graphics::MaterialShader> &>(dst) = src;
+}
+
 // FUNCTION: 0x00505ED0
 void Graphics::MaterialPass::Rebind()
 {
-    unk4C = reinterpret_cast<int>(vertexShader.Get()->GetDeviceShader());
-    unk50 = reinterpret_cast<int>(pixelShader.Get()->GetDeviceShader());
+    unk4C = DeviceShaderHandle(vertexShader.Get()->GetDeviceShader());
+    unk50 = DeviceShaderHandle(pixelShader.Get()->GetDeviceShader());
     ResolveParameters();
 }
 
@@ -1229,14 +1249,14 @@ bool Graphics::MaterialPass::LoadVertexShader()
         if (shader.target != 0)
         {
             shader.Get()->IsValid();
-            bool isValid = reinterpret_cast<Renderer::FrameBufferResource *>(shader.Get())->IsValid();
+            bool isValid = IsShaderValid(shader.Get());
             if (!isValid)
             {
                 valid = isValid;
                 return false;
             }
-            reinterpret_cast<Multithreading::SynchSafePointer<MaterialShader> &>(vertexShader) = shader;
-            unk4C = reinterpret_cast<int>(vertexShader.Get()->GetDeviceShader());
+            AssignShader(vertexShader, shader);
+            unk4C = DeviceShaderHandle(vertexShader.Get()->GetDeviceShader());
             return true;
         }
     }
@@ -1254,14 +1274,14 @@ bool Graphics::MaterialPass::LoadPixelShader()
         if (shader.target != 0)
         {
             shader.Get()->IsValid();
-            bool isValid = reinterpret_cast<Renderer::FrameBufferResource *>(shader.Get())->IsValid();
+            bool isValid = IsShaderValid(shader.Get());
             if (!isValid)
             {
                 valid = isValid;
                 return false;
             }
-            reinterpret_cast<Multithreading::SynchSafePointer<MaterialShader> &>(pixelShader) = shader;
-            unk50 = reinterpret_cast<int>(pixelShader.Get()->GetDeviceShader());
+            AssignShader(pixelShader, shader);
+            unk50 = DeviceShaderHandle(pixelShader.Get()->GetDeviceShader());
             return true;
         }
     }
@@ -1274,8 +1294,8 @@ void Graphics::MaterialPass::LoadStateBlock(const std::wstring &name)
     if (state.target == 0)
     {
         static Graphics::MaterialStateManager *s_stateManager = Graphics::MaterialStateManager::Get();
-        Multithreading::SynchSafePointer<Graphics::MaterialState> local = s_stateManager->FindOrLoad(
-            const_cast<ECBase::ECString *>(&reinterpret_cast<const ECBase::ECString &>(name)));
+        Multithreading::SynchSafePointer<Graphics::MaterialState> local =
+            s_stateManager->FindOrLoad(const_cast<ECBase::ECString *>(&AsECString(name)));
         if (local.target != 0)
         {
             Graphics::MaterialState *st = local.Get();

@@ -16,6 +16,7 @@
 #include "Gff4/StructReader.h"
 #include "Math/Vector4f.h"
 #include "Graphics/ISceneInstance.h"
+#include "Graphics/IRenderable.h"
 #include "Graphics/IRenderableNode.h"
 #include "Graphics/MaterialObjectInstance.h"
 #include "EC/ChunkManager.h"
@@ -109,11 +110,8 @@ void __cdecl ChunkTile::ReplaceModelResource(void *model, void *detailRecord)
     ModelPlacement *rec = static_cast<ModelPlacement *>(detailRecord);
     if (rec->objectParams.name.size() != 0)
     {
-        GraphicsStructures::GraphicsStructuresManager *mgr = GraphicsStructures::GraphicsStructuresManager::Get();
-        // slot 14 (ApplyLightmapToExistingModel): the original loads the slot's address first
-        void **slot = &(*(void ***)mgr)[14];
-        ((void(__thiscall *)(void *, void *, void *, int, unsigned int))(*slot))(
-            mgr, model, &rec->objectParams, GetMaxInt(), ECMemory::GetCurrentPoolId());
+        GraphicsStructures::GraphicsStructuresManager::Get()->ApplyLightmapToExistingModel(
+            model, &rec->objectParams, GetMaxInt(), ECMemory::GetCurrentPoolId());
     }
 }
 
@@ -168,8 +166,7 @@ void ChunkTile::SetModelOpacity(void *model, float opacity, bool depthBias)
         return;
     }
     ECBase::ECDynArray<Graphics::IRenderableNode *> *nodes =
-        ((ECBase::ECDynArray<Graphics::IRenderableNode *> * (__thiscall *)(void *))(*(void ***)((char *)model - 4))[1])(
-            (char *)model - 4);
+        reinterpret_cast<Graphics::IRenderable *>(static_cast<char *>(model) - 4)->GetRenderableNodes();
     float bias;
     if (depthBias)
         bias = -9.999999747378752e-06f;

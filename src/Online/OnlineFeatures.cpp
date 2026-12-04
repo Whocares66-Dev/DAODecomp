@@ -274,9 +274,8 @@ class FeslOptionTarget
     virtual void vf08(unsigned char v);
 };
 
-static __forceinline void ReportLoginError(int *codeBits, OnlineFeatures *self)
+static __forceinline void ReportLoginError(int error, OnlineFeatures *self)
 {
-    int error = reinterpret_cast<int>(codeBits);
     if (g_clientExoApp != 0)
     {
         IGUISystem *gs = g_clientExoApp->guiSystem;
@@ -1384,7 +1383,7 @@ void OnlineFeatures::OnTermsOfServiceError(int code)
 // FUNCTION: 0x00478DF0
 void OnlineFeatures::OnLoginError(int code)
 {
-    ReportLoginError(reinterpret_cast<int *>(code), this);
+    ReportLoginError(code, this);
 }
 
 // FUNCTION: 0x00478E60
@@ -2418,27 +2417,14 @@ static __forceinline void CopyNarrowText(char *dst, const char *src)
     } while (c);
 }
 
-struct InlineNarrowReturn
+enum NoThrowPlace
 {
-    char storage[sizeof(ECBase::PoolCharString)];
-    __forceinline ~InlineNarrowReturn()
-    {
-        ECBase::PoolCharString &text = *reinterpret_cast<ECBase::PoolCharString *>(storage);
-        if (text.capacity() >= 16)
-        {
-            ::operator delete(const_cast<char *>(text.c_str()));
-        }
-    }
-};
-
-struct NoThrowPlace
-{
-    char c;
+    noThrowPlace
 };
 
 } // namespace
 
-__forceinline void *operator new(size_t, NoThrowPlace *storage) throw()
+__forceinline void *operator new(size_t, void *storage, NoThrowPlace) throw()
 {
     return storage;
 }
@@ -2457,28 +2443,27 @@ struct TelemetryString
     }
     __forceinline TelemetryString()
     {
-        new (reinterpret_cast<NoThrowPlace *>(storage)) ECBase::ECString();
+        new (storage, noThrowPlace) ECBase::ECString();
     }
     __forceinline TelemetryString(const wchar_t *s)
     {
-        new (reinterpret_cast<NoThrowPlace *>(storage)) ECBase::ECString(s);
+        new (storage, noThrowPlace) ECBase::ECString(s);
     }
     __forceinline TelemetryString(int (*f)())
     {
-        new (reinterpret_cast<NoThrowPlace *>(storage))
-            ECBase::ECString((long)reinterpret_cast<BuildVersion *>(f())->GetBuildNumber(), 0);
+        new (storage, noThrowPlace) ECBase::ECString((long)reinterpret_cast<BuildVersion *>(f())->GetBuildNumber(), 0);
     }
     __forceinline TelemetryString(long n, const wchar_t *fmt)
     {
-        new (reinterpret_cast<NoThrowPlace *>(storage)) ECBase::ECString(n, fmt);
+        new (storage, noThrowPlace) ECBase::ECString(n, fmt);
     }
     __forceinline TelemetryString(unsigned long n, const wchar_t *fmt)
     {
-        new (reinterpret_cast<NoThrowPlace *>(storage)) ECBase::ECString(n, fmt);
+        new (storage, noThrowPlace) ECBase::ECString(n, fmt);
     }
     __forceinline TelemetryString(double n, const wchar_t *fmt)
     {
-        new (reinterpret_cast<NoThrowPlace *>(storage)) ECBase::ECString(n, fmt);
+        new (storage, noThrowPlace) ECBase::ECString(n, fmt);
     }
     __forceinline ~TelemetryString()
     {
@@ -2762,7 +2747,7 @@ void OnlineFeatures::LoadAchievementDefinitions(void *sink)
 {
     if (sink)
     {
-        C2DASource *table = reinterpret_cast<C2DASource *>(g_rules->gdaStore->FindTable(0x10c));
+        C2DASource *table = g_rules->gdaStore->FindTable(0x10c);
         if (table)
         {
             int count = table->vf14();
@@ -2775,7 +2760,7 @@ void OnlineFeatures::LoadAchievementDefinitions(void *sink)
             ECBase::ECString description;
             if (count > 0)
             {
-                Fesl::AchievementDefinition *row = reinterpret_cast<Fesl::AchievementDefinition *>(definitions.entries);
+                Fesl::AchievementDefinition *row = definitions.entries;
                 do
                 {
                     if (table->GetIntByIndices(i, 0, (int *)&rowId) &&
@@ -2796,7 +2781,7 @@ void OnlineFeatures::LoadAchievementDefinitions(void *sink)
 }
 
 // FUNCTION: 0x0047EE30
-void *OnlineFeatures::ImportLocalAchievementData(char *buffer, int length)
+unsigned int OnlineFeatures::ImportLocalAchievementData(char *buffer, int length)
 {
     int version;
     if (buffer == 0 || length == 0 || (sscanf(buffer, "%d", &version), version < 2))
@@ -2865,7 +2850,7 @@ void *OnlineFeatures::ImportLocalAchievementData(char *buffer, int length)
                 ->v4(static_cast<Fesl::AchievementManagerListener *>(this));
         }
     }
-    return reinterpret_cast<void *>(imported);
+    return imported;
 }
 
 // FUNCTION: 0x0047F160
@@ -3395,7 +3380,7 @@ void OnlineFeatures::Shutdown()
             {
                 if (lockerManager->lockerApi != 0)
                 {
-                    DirtySDK::LockerApiAbort(reinterpret_cast<DirtySDK::LockerApiRef *>(lockerManager->lockerApi));
+                    DirtySDK::LockerApiAbort(lockerManager->lockerApi);
                 }
                 lockerManager->Disconnect();
             }
@@ -3503,7 +3488,7 @@ void OnlineFeatures::OnConnectionLost(int code)
     {
         if (lockerManager->lockerApi != 0)
         {
-            DirtySDK::LockerApiAbort(reinterpret_cast<DirtySDK::LockerApiRef *>(lockerManager->lockerApi));
+            DirtySDK::LockerApiAbort(lockerManager->lockerApi);
         }
         lockerManager->Disconnect();
     }
@@ -3555,10 +3540,10 @@ void OnlineFeatures::OnConnectionClosed()
     }
     if (lockerManager != 0)
     {
-        int v = lockerManager->lockerApi;
+        DirtySDK::LockerApiRef *v = lockerManager->lockerApi;
         if (v != 0)
         {
-            DirtySDK::LockerApiAbort(reinterpret_cast<DirtySDK::LockerApiRef *>(v));
+            DirtySDK::LockerApiAbort(v);
         }
         lockerManager->Disconnect();
     }
@@ -3631,13 +3616,18 @@ void OnlineFeatures::OnAuthFailed(int a, int b, int c)
     }
 }
 
+static __forceinline void DiscardNarrow(const ECBase::ECString &msg)
+{
+    msg.ToNarrow();
+}
+
 // FUNCTION: 0x00486B80
 void OnlineFeatures::InitializeOfflineAchievements()
 {
     C2DASource *table = (C2DASource *)g_rules->gdaStore->FindTable(0x10c);
     if (table)
     {
-        int count = ((int(__thiscall *)(C2DASource *))(*(void ***)table)[5])(table);
+        int count = table->vf14();
         if (count > 400)
         {
             ECBase::ECString msg;
@@ -3645,7 +3635,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
                                      L"InitializeOfflineAchievements(): Error. Too many achievements! (%d "
                                      L"> %d). Skipping additional achievements.",
                                      count, 400);
-            (msg.*reinterpret_cast<InlineNarrowReturn (ECBase::ECString::*)() const>(&ECBase::ECString::ToNarrow))();
+            msg.ToNarrow();
             if (!IsLogSuppressed() && EngineServices::Get())
                 ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x13de, 0,
                            msg.c_str());
@@ -3668,8 +3658,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
                                          L"InitializeOfflineAchievements(): Error. Achievement ID is too "
                                          L"large! (%d > %d). Skipping additional achievements.",
                                          id, 400);
-                (msg.*
-                 reinterpret_cast<InlineNarrowReturn (ECBase::ECString::*)() const>(&ECBase::ECString::ToNarrow))();
+                msg.ToNarrow();
                 if (!IsLogSuppressed() && EngineServices::Get())
                     ECLog::Log(static_cast<ECLog *>(EngineServices::GetLog()), L".\\OnlineFeatures.cpp", 0x13f4, 0x2e,
                                msg.c_str());
@@ -3712,8 +3701,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
                                              L"error. The 2da contains an Invalid ID (%d)! Skipping "
                                              L"achievement",
                                              id);
-                    (msg.*
-                     reinterpret_cast<InlineNarrowReturn (ECBase::ECString::*)() const>(&ECBase::ECString::ToNarrow))();
+                    msg.ToNarrow();
                 }
                 else if (name.size() >= 32)
                 {
@@ -3723,8 +3711,7 @@ void OnlineFeatures::InitializeOfflineAchievements()
                                              L"error. AchievementID=%d (%s) in the Achievement.2da is too "
                                              L"long (>= 32 characters)! Skipping achievement",
                                              id, name.c_str());
-                    (msg.*
-                     reinterpret_cast<InlineNarrowReturn (ECBase::ECString::*)() const>(&ECBase::ECString::ToNarrow))();
+                    DiscardNarrow(msg);
                 }
                 else
                 {
@@ -3780,8 +3767,10 @@ void __cdecl OnlineFeatures::OnGameRecordCallback(void *response, void *owner)
         {
             Fesl::GameRecord obj;
             obj.Read(static_cast<Fesl::TxnPacket *>(response));
-            GameRecordHalf first = *reinterpret_cast<GameRecordHalf *>(obj.sessionId);
-            GameRecordHalf second = *reinterpret_cast<GameRecordHalf *>(obj.gameId);
+            GameRecordHalf first;
+            GameRecordHalf second;
+            memcpy(&first, obj.sessionId, sizeof(first));
+            memcpy(&second, obj.gameId, sizeof(second));
             int value = obj.state;
             self->QueueGameRecord(&first, &second, &value);
         }
@@ -3800,17 +3789,12 @@ int __fastcall DefineSaveprofileOfferStruct(void *context, void *unused, RootedF
 
 static __forceinline void AddProfileTemplateField(Template &t, unsigned int id, unsigned int type)
 {
-    typedef void (Template::*DeclaredMethod)(unsigned int, FieldType);
-    typedef void (Template::*TypeWordMethod)(unsigned int, TypeWord);
-    DeclaredMethod method = &Template::AddField;
-    (t.*reinterpret_cast<TypeWordMethod>(method))(id, TypeWord(type));
+    t.AddField(id, FieldType(type));
 }
 } // namespace Gff4
 
 namespace
 {
-
-typedef void(__thiscall *CreateAccountCallback)(void *, Fesl::AccountInfo *, bool);
 
 class FeslLogoutTarget
 {
@@ -4307,10 +4291,10 @@ void OnlineFeatures::Logout()
         }
         if (lockerManager != 0)
         {
-            int v = lockerManager->lockerApi;
+            DirtySDK::LockerApiRef *v = lockerManager->lockerApi;
             if (v != 0)
             {
-                DirtySDK::LockerApiAbort(reinterpret_cast<DirtySDK::LockerApiRef *>(v));
+                DirtySDK::LockerApiAbort(v);
             }
             lockerManager->Disconnect();
         }
@@ -4380,8 +4364,7 @@ bool OnlineFeatures::CreateAccount(ECBase::ECString a, ECBase::ECString b, int d
     SelectProfileForAccount();
     if (FUN_0041E260())
     {
-        void *connection = FUN_0041E260();
-        (*(CreateAccountCallback *)(*(char **)connection + 0x34))(connection, &fields, true);
+        FUN_0041E260()->vf13(reinterpret_cast<int>(&fields), true);
     }
     return false;
 }
@@ -4574,7 +4557,7 @@ OnlineFeatures::OnlineFeatures()
 // FUNCTION: 0x0048F710 OnlineFeatures::Clone
 
 // FUNCTION: 0x004A9510
-void OnlineFeatures::RequestWalletBalance()
+void __fastcall OnlineFeatures::RequestWalletBalance(ContentManager *)
 {
     if (EclipseGame::Get() != 0)
     {
@@ -4641,7 +4624,8 @@ bool OnlineFeatures::ForScript_UpdateOnlineStatistic(ECBase::ECString name, int 
         static_cast<Fesl::StatService *>(FUN_0041E250()->GetService16())->vf0C(p6D0C, &update, 1);
         if (((Fesl::TxnPacket *)p6D0C)->HasError() != 1 && ((Fesl::TxnPacket *)p6D0C)->GetStatus() == FeslSuccess)
         {
-            reinterpret_cast<TransactorImpl *>(static_cast<Fesl::StatService *>(FUN_0041E250()->GetService16())->vf00())
+            static_cast<FeslServiceRoot *>(FUN_0041E250()->GetService16())
+                ->vf00()
                 ->SendRequest(
                     static_cast<Fesl::TxnPacket *>(p6D0C), reinterpret_cast<Fesl::AchievementManagerImpl *>(this),
                     reinterpret_cast<TransactorImpl::DefinitionCallback>(&OnlineFeatures::FormatFeslResultError), 0,

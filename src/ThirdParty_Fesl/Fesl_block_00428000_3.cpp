@@ -28,7 +28,8 @@ struct LookupCallback : Fesl::HostResolver::Callbacks
 {
     __forceinline LookupCallback(void *target, const void *method, unsigned size)
     {
-        callback = reinterpret_cast<void (*)(Fesl::HostResolver::Callbacks *, int, int)>(Fesl::FUN_00431FA0);
+        Fesl::MemberCallback::Dispatch fn = Fesl::FUN_00431FA0;
+        memcpy(&callback, &fn, sizeof(callback));
         payload.context = target;
         memcpy(payload.bytes, method, size);
     }

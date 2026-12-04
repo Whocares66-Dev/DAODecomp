@@ -19,6 +19,7 @@ class AchievementGroupEntry : public AttributedRecord
     bool GetEntryAttribute(int index, const char *key, char *out, unsigned size); // 0x00439A80
     void PruneInactiveEntries();                                                  // 0x004407C0
     void InsertEntry(const AchievementDefinitionEntry &);                         // 0x00440D80
+    void UpdateEntry(const AchievementDefinitionEntry *input);                    // 0x0043CF10
     int indexed;
     eastl::vector_map<eastl::string, AchievementDefinitionEntry> entries;
 };

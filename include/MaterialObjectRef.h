@@ -5,7 +5,7 @@ class MaterialObjectRef
 {
   public:
     void *GetName();
-    void GetShaderPointer();
+    void *GetShaderPointer();
     void CallShaderSlot3();
     bool SelectSemantic(void *name);
     void CallShaderSlot4();

@@ -2,63 +2,20 @@
 #include "Physics/PhysicsControllerCapsule.h"
 #include "Physics/PhysicsScene.h"
 #include "Physics/PhysicsManager.h"
+#pragma push_macro("min")
+#pragma push_macro("max")
+#undef min
+#undef max
+#include <NxController.h>
+#include <NxBoxController.h>
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 
 namespace Physics
 {
-struct Vec3
-{
-    float x, y, z;
-};
-
-struct FilterData
-{
-    unsigned int a, b, c, d;
-};
-
 NxVec3 __cdecl ToNxVec3(const float *src);
 double *ToNxExtendedVec3(double *out, const float *in);
 float *ToNxVec3FromDoubles(float *dst, const double *src);
-
-class ShapeBase
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual float *vf38();
-};
-
-class NxController
-{
-  public:
-    virtual void vf00();
-    virtual void vf04();
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void *GetUserData(); // slot 12, NxController::getUserData
-    virtual void vf34();
-    virtual void vf38();
-    virtual bool vf3C(float *extents);
-};
 } // namespace Physics
 
 struct DebugPosBuf
@@ -69,29 +26,28 @@ struct DebugPosBuf
 // From
 // src/Physics/0x008381A0_Physics_PhysicsControllerBox_PhysicsControllerBox.cpp
 // FUNCTION: 0x008381A0
-Physics::PhysicsControllerBox::PhysicsControllerBox(PhysicsScene *scene, NxController *controller)
+Physics::PhysicsControllerBox::PhysicsControllerBox(PhysicsScene *scene, ::NxController *controller)
     : scene(scene), controller(controller), collidingDown(true), collidingSides(false), collidingUp(false),
       collisionEnabled(true)
 {
-    *(int *)controller->GetUserData() = (int)this;
+    *(int *)controller->getUserData() = (int)this;
 }
 
 // From src/Physics/0x00838500_Physics_PhysicsControllerBox_GetExtents.cpp
 // FUNCTION: 0x00838500
-float *Physics::PhysicsControllerBox::GetExtents(float *dst)
+NxVec3 Physics::PhysicsControllerBox::GetExtents()
 {
-    float src[3];
     this->scene->mutex.Lock(-1);
     Physics::PhysicsManager::Get()->Lock(1);
-    float *e = this->shape->vf38();
-    src[0] = e[0];
+    const NxVec3 &e = this->shape->getExtents();
+    float src[3];
+    src[0] = e.x;
     PhysicsScene *d = this->scene;
-    src[1] = e[1];
-    src[2] = e[2];
+    src[1] = e.y;
+    src[2] = e.z;
     Physics::PhysicsManager::Get()->Unlock();
     d->mutex.Unlock();
-    reinterpret_cast<float *(__cdecl *)(float *, const float *)>(&Physics::ToNxVec3)(dst, src);
-    return dst;
+    return Physics::ToNxVec3(src);
 }
 
 // From src/Physics/0x00838580_Physics_PhysicsControllerBox_SetExtents.cpp
@@ -100,10 +56,9 @@ namespace Physics
 // FUNCTION: 0x00838580
 bool PhysicsControllerBox::SetExtents(float *extents)
 {
-    float v[3];
     scene->mutex.Lock(-1);
     PhysicsManager::Get()->Lock(true);
-    bool r = controller->vf3C(reinterpret_cast<float *(__cdecl *)(float *, const float *)>(&ToNxVec3)(v, extents));
+    bool r = shape->setExtents(ToNxVec3(extents));
     PhysicsScene *h = scene;
     PhysicsManager::Get()->Unlock();
     h->mutex.Unlock();
@@ -259,25 +214,21 @@ void Physics::PhysicsControllerBox::Move(float *p, unsigned int a2, float a3, un
 {
     if (collisionEnabled != 0)
     {
-        Vec3 tmp;
-        FilterData f;
+        NxGroupsMask f;
         if (a6 != 0)
         {
-            f.a = *a6;
+            f.bits0 = *a6;
         }
         else
         {
-            f.a = 0;
+            f.bits0 = 0;
         }
-        f.b = 0;
-        f.c = 0;
-        f.d = 0;
-        scene->PushFilter(true, *reinterpret_cast<const NxGroupsMask *>(&f),
-                          *reinterpret_cast<const NxGroupsMask *>(&f));
+        f.bits1 = 0;
+        f.bits2 = 0;
+        f.bits3 = 0;
+        scene->PushFilter(true, f, f);
         scene->PushFilterOps(0, 0, 0);
-        ((IPhysicsControllerShape *)shape)
-            ->Move(reinterpret_cast<float *(__cdecl *)(float *, const float *)>(&ToNxVec3)((float *)&tmp, p), a2, a3,
-                   a4, a5, &f.a);
+        shape->move(ToNxVec3(p), a2, a3, *(NxU32 *)a4, a5, &f);
         collidingDown = ((*a4 >> 2) & 1) != 0;
         collidingSides = (*a4 & 1) != 0;
         collidingUp = ((*a4 >> 1) & 1) != 0;

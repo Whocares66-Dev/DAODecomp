@@ -336,7 +336,7 @@ void *CreaturePropertySimple::Clone(void *stats)
 // FUNCTION: 0x0079C9E0
 void CreaturePropertySimple::WriteToSave(void *structReaderOrWriter)
 {
-    reinterpret_cast<Gff4::BlockRef *>(structReaderOrWriter)->SetFloat(0x3fac, &base);
+    static_cast<Gff4::BlockRef *>(structReaderOrWriter)->SetFloat(0x3fac, &base);
 }
 
 // From src/Game/0x0079CA00_CreaturePropertyAttribute_WriteToSave.cpp
@@ -344,7 +344,7 @@ void CreaturePropertySimple::WriteToSave(void *structReaderOrWriter)
 void CreaturePropertyAttribute::WriteToSave(void *structReaderOrWriter)
 {
     CreaturePropertySimple::WriteToSave(structReaderOrWriter);
-    reinterpret_cast<Gff4::BlockRef *>(structReaderOrWriter)->SetFloat(0x3fad, &modifier);
+    static_cast<Gff4::BlockRef *>(structReaderOrWriter)->SetFloat(0x3fad, &modifier);
 }
 
 // From
@@ -370,9 +370,9 @@ CreaturePropertyDepletable::CreaturePropertyDepletable(void *stats, int linkInde
 void CreaturePropertyDepletable::WriteToSave(void *structReaderOrWriter)
 {
     CreaturePropertyAttribute::WriteToSave(structReaderOrWriter);
-    reinterpret_cast<Gff4::BlockRef *>(structReaderOrWriter)->SetFloat(0x3fae, &current);
-    reinterpret_cast<Gff4::BlockRef *>(structReaderOrWriter)->SetInt32(0x3fb0, &regenerationPropertyNonCombat);
-    reinterpret_cast<Gff4::BlockRef *>(structReaderOrWriter)->SetInt32(0x3faf, &regenerationPropertyCombat);
+    static_cast<Gff4::BlockRef *>(structReaderOrWriter)->SetFloat(0x3fae, &current);
+    static_cast<Gff4::BlockRef *>(structReaderOrWriter)->SetInt32(0x3fb0, &regenerationPropertyNonCombat);
+    static_cast<Gff4::BlockRef *>(structReaderOrWriter)->SetInt32(0x3faf, &regenerationPropertyCombat);
 }
 
 // From src/Game/0x0079CAD0_CreaturePropertyDepletable_Regenerate.cpp
@@ -405,7 +405,7 @@ void CreaturePropertyDepletable::Regenerate(int param_1)
 // FUNCTION: 0x0079D1E0
 void CreaturePropertySimple::ReadFromSave(void *structReaderOrWriter)
 {
-    base = reinterpret_cast<Gff4::BlockRef *>(structReaderOrWriter)->GetFloat(0x3fac, base);
+    base = static_cast<Gff4::BlockRef *>(structReaderOrWriter)->GetFloat(0x3fac, base);
 }
 
 // From src/Game/0x0079D200_CreaturePropertyAttribute_ReadFromSave.cpp
@@ -413,7 +413,7 @@ void CreaturePropertySimple::ReadFromSave(void *structReaderOrWriter)
 void CreaturePropertyAttribute::ReadFromSave(void *structReaderOrWriter)
 {
     CreaturePropertySimple::ReadFromSave(structReaderOrWriter);
-    modifier = reinterpret_cast<Gff4::BlockRef *>(structReaderOrWriter)->GetFloat(0x3fad, modifier);
+    modifier = static_cast<Gff4::BlockRef *>(structReaderOrWriter)->GetFloat(0x3fad, modifier);
 }
 
 // From src/Game/0x0079D230_CreaturePropertyDepletable_ReadFromSave.cpp
@@ -421,7 +421,7 @@ void CreaturePropertyAttribute::ReadFromSave(void *structReaderOrWriter)
 void CreaturePropertyDepletable::ReadFromSave(void *structReaderOrWriter)
 {
     CreaturePropertyAttribute::ReadFromSave(structReaderOrWriter);
-    Gff4::BlockRef *r = reinterpret_cast<Gff4::BlockRef *>(structReaderOrWriter);
+    Gff4::BlockRef *r = static_cast<Gff4::BlockRef *>(structReaderOrWriter);
     current = r->GetFloat(0x3fae, current);
     regenerationPropertyNonCombat = r->GetRawDword(0x3fb0, (unsigned int *)&regenerationPropertyNonCombat);
     regenerationPropertyCombat = r->GetRawDword(0x3faf, (unsigned int *)&regenerationPropertyCombat);
@@ -432,10 +432,7 @@ namespace
 
 __forceinline void AddSaveField(Gff4::Template *schema, unsigned int id, unsigned int word)
 {
-    typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*AddTypedField)(unsigned int, Gff4::FieldType);
-    AddField addField = &Gff4::Template::AddField;
-    (schema->*reinterpret_cast<AddTypedField>(addField))(id, Gff4::FieldType(word));
+    schema->AddField(id, Gff4::FieldType(word));
 }
 } // namespace
 
@@ -445,7 +442,7 @@ void CreaturePropertySimple::DefineSaveStruct(Gff4::Template *templ, void *regis
     // This call site passes the registry as an additional cdecl argument.
     reinterpret_cast<void(__cdecl *)(Gff4::Template *, void *)>(&CreatureProperty::DefineSaveStruct)(
         (Gff4::Template *)templ, registry);
-    reinterpret_cast<Gff4::Template *>(templ)->AddField(0x3fac, Gff4::FieldType(8));
+    templ->AddField(0x3fac, Gff4::FieldType(8));
 }
 
 // From src/Game/0x0079D2D0_CreaturePropertyAttribute_DefineSaveStruct.cpp

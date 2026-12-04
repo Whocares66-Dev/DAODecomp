@@ -149,7 +149,7 @@ AllocPaperdollHandler()
     if (h)
     {
         h->HandlerType::MemberFunctionMessageHandler();
-        *reinterpret_cast<MemberFn *>(&h->handlerFn) = Callback;
+        h->SetHandlerFn(Callback);
         return h;
     }
     return 0;
@@ -210,9 +210,7 @@ static __forceinline void CopyQuat(Quaternion *d, const Quaternion *s)
 
 static __forceinline Vector3 *QuaternionGetXAxis(Quaternion &q, Vector3 *out)
 {
-    typedef Vector3 *(Quaternion::*XAxisWithResult)(Vector3 *);
-    return (q.*
-            reinterpret_cast<XAxisWithResult>(static_cast<void (Quaternion::*)(float *)>(&Quaternion::GetXAxis)))(out);
+    return q.GetXAxis(out);
 }
 
 static __forceinline int RandMod(int n)
@@ -441,9 +439,6 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollRightMessage(void *msg)
 // FUNCTION: 0x007B2430
 bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage(void *msg)
 {
-    typedef Vector3 *(Quaternion::*XAxisWithResult)(Vector3 *);
-    typedef Quaternion *(Quaternion::*ConjugateWithResult)(Quaternion *);
-
     float *m = (float *)msg;
     if (cameraBlendActive != 0)
     {
@@ -474,12 +469,7 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage(void *msg)
         {
             __declspec(align(16)) Quaternion local40;
             local40.FromAxisAngle(
-                &Vector3::Normalized(
-                     (Vector3 *)&local30,
-                     (cameraOrientation.*reinterpret_cast<XAxisWithResult>(static_cast<void (Quaternion::*)(float *)>(
-                                             &Quaternion::GetXAxis)))((Vector3 *)&local50))
-                     ->x,
-                local54);
+                &Vector3::Normalized((Vector3 *)&local30, cameraOrientation.GetXAxis((Vector3 *)&local50))->x, local54);
             _mm_store_ps(&cameraPosition.x, _mm_sub_ps(_mm_load_ps(&cameraPosition.x), _mm_load_ps(&cameraPivot.x)));
             Vector3 *rv = Quaternion::RotateVector((Vector3 *)&local30, &local40, (const Vector3 *)&cameraPosition);
             _mm_store_ps(&cameraPosition.x, _mm_load_ps(&rv->x));
@@ -499,7 +489,7 @@ bool GUI::GUIPaperdoll::HandleMessage_RotatePaperdollCameraMessage(void *msg)
             __declspec(align(16)) Quaternion tail2;
             Quaternion *p = Quaternion::Multiply(&tail2, local50, Quaternion::FromYawPitchRoll(0.0f, 90.0f, 0.0f));
             CopyQuat(&local50, p);
-            Quaternion *c = (local50.*reinterpret_cast<ConjugateWithResult>(&Quaternion::Conjugate))(&tail2);
+            Quaternion *c = local50.Conjugate(&tail2);
             CopyQuat(&local50, c);
             sceneCamera->SetPositionOrientation(&cameraPosition.x, &local50.x);
         }
@@ -708,11 +698,9 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         work.headDir.x = 0;
         work.headDir.y = s_headDistance;
         work.headDir.z = 0;
-        cameraTargetPosition.v = _mm_sub_ps(
-            cameraTargetPosition.v,
-            reinterpret_cast<Math::Vector4f *>(Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&work.headRotated),
-                                                                        &cameraTargetOrientation, &work.headDir))
-                ->v);
+        cameraTargetPosition.v =
+            _mm_sub_ps(cameraTargetPosition.v,
+                       Quaternion::RotateVector(&work.headRotated, &cameraTargetOrientation, &work.headDir)->v);
         Vector3 *axis = QuaternionGetXAxis(cameraTargetOrientation, &work.headAxis);
         {
             Math::Vector4f side;
@@ -808,11 +796,9 @@ void GUI::GUIPaperdoll::UpdateCamera(int preset)
         work.bodyDir.x = 0;
         work.bodyDir.y = height;
         work.bodyDir.z = 0;
-        cameraTargetPosition.v = _mm_sub_ps(
-            cameraTargetPosition.v,
-            reinterpret_cast<Math::Vector4f *>(Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&work.bodyRotated),
-                                                                        &cameraTargetOrientation, &work.bodyDir))
-                ->v);
+        cameraTargetPosition.v =
+            _mm_sub_ps(cameraTargetPosition.v,
+                       Quaternion::RotateVector(&work.bodyRotated, &cameraTargetOrientation, &work.bodyDir)->v);
         Vector3 *axis = QuaternionGetXAxis(cameraTargetOrientation, &work.bodyAxis);
         {
             Math::Vector4f side;
@@ -1378,8 +1364,7 @@ bool GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage(
                 ECResMan::Manager()->AddSource(&name, false, 40000, 0, 0, 1, 0);
             }
             GUIPaperdoll::ReadCharFile(
-                (*reinterpret_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))->a130.GetValueAddress(),
-                &charData);
+                (*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))->a130.GetValueAddress(), &charData);
             CharGenSelectGenderMessage gender;
             gender.genderId = charData.a58.Get();
             GUIPaperdoll *p = cg->paperdoll110;
@@ -1418,49 +1403,46 @@ bool GUI::GUIPaperdoll::HandleMessage_UpdatePaperDollFromSeededCharacterMessage(
 
             GUIPaperdoll *pd = cg->paperdoll110;
             pd->LoadHeadFromCharFile(
-                (*reinterpret_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))->a130.GetValueAddress());
+                (*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))->a130.GetValueAddress());
 
             ECBase::ECDynArray<SmartData::Attribute<float> > *attrs = charData.a114.GetValueAddress();
             if (attrs->RawFirst() != 0 && attrs->size() >= 7)
             {
-                this->SetPortraitLookUpDown(((SmartData::Attribute<float> *)(*reinterpret_cast<CharData **>(
-                                                                                 seeded->At(((unsigned int *)msg)[1])))
-                                                 ->a114.GetValueAddress()
-                                                 ->At(0))
-                                                ->Get());
+                this->SetPortraitLookUpDown(
+                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))
+                         ->a114.GetValueAddress()
+                         ->At(0))
+                        ->Get());
                 this->SetPortraitTurnLeftRight(
-                    ((SmartData::Attribute<float> *)(*reinterpret_cast<CharData **>(
-                                                         seeded->At(((unsigned int *)msg)[1])))
+                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))
                          ->a114.GetValueAddress()
                          ->At(1))
                         ->Get());
                 this->SetPortraitCameraDistance(
-                    ((SmartData::Attribute<float> *)(*reinterpret_cast<CharData **>(
-                                                         seeded->At(((unsigned int *)msg)[1])))
+                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))
                          ->a114.GetValueAddress()
                          ->At(2))
                         ->Get());
                 this->SetPortraitMoveLeftRight(
-                    ((SmartData::Attribute<float> *)(*reinterpret_cast<CharData **>(
-                                                         seeded->At(((unsigned int *)msg)[1])))
+                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))
                          ->a114.GetValueAddress()
                          ->At(3))
                         ->Get());
-                this->SetPortraitMoveUpDown(((SmartData::Attribute<float> *)(*reinterpret_cast<CharData **>(
-                                                                                 seeded->At(((unsigned int *)msg)[1])))
-                                                 ->a114.GetValueAddress()
-                                                 ->At(4))
-                                                ->Get());
-                this->SetPortraitBackground(((SmartData::Attribute<float> *)(*reinterpret_cast<CharData **>(
-                                                                                 seeded->At(((unsigned int *)msg)[1])))
-                                                 ->a114.GetValueAddress()
-                                                 ->At(5))
-                                                ->Get());
-                this->SetPortraitExpression(((SmartData::Attribute<float> *)(*reinterpret_cast<CharData **>(
-                                                                                 seeded->At(((unsigned int *)msg)[1])))
-                                                 ->a114.GetValueAddress()
-                                                 ->At(6))
-                                                ->Get());
+                this->SetPortraitMoveUpDown(
+                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))
+                         ->a114.GetValueAddress()
+                         ->At(4))
+                        ->Get());
+                this->SetPortraitBackground(
+                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))
+                         ->a114.GetValueAddress()
+                         ->At(5))
+                        ->Get());
+                this->SetPortraitExpression(
+                    ((SmartData::Attribute<float> *)(*static_cast<CharData **>(seeded->At(((unsigned int *)msg)[1])))
+                         ->a114.GetValueAddress()
+                         ->At(6))
+                        ->Get());
                 this->SavePortraitSettingsToPlayerChar();
             }
             {
@@ -1937,7 +1919,7 @@ static __declspec(noinline) void SetPaperCreature(PaperCreatureAttribute &attrib
     attribute.Set(creature);
 }
 
-// NONMATCHING: 988 bytes differ; stack slot packing (head/new/creature temps share one slot in the exe), paperCreature.Set is a direct call here (virtual in the exe), gender widened with movzx
+// NONMATCHING: 778 bytes differ; stack slot packing (head/new/creature temps share one slot in the exe), paperCreature.Set is a direct call here (virtual in the exe), gender widened with movzx
 // FUNCTION: 0x007C0480
 void ForScript_PreloadCharGen()
 {
@@ -1997,7 +1979,7 @@ void ForScript_PreloadCharGen()
             int varKey[2] = {0, 11};
             creature->scriptVariables.ForScript_SetLocalInt((const ScriptVariableKey *)varKey, 1, 1, true);
             creature->SetAppearance(&appearance, 0, 0, 1);
-            reinterpret_cast<std::vector<int> &>(g_paperdollCreatures).push_back((int)creature);
+            g_paperdollCreatures.push_back(creature);
             bool shared;
             if (skin == 1)
                 shared = race == 2;
@@ -3343,7 +3325,7 @@ int GUI::GUIPaperdoll::FindMorphTarget(const ECBase::ECString &name)
             break;
         }
         HeadPreset::ModelWeight *s = VolatileWeightAt(a, i);
-        ECBase::ECString *str = reinterpret_cast<ECBase::ECString *>(reinterpret_cast<char *>(s->handle.Get()) + 8);
+        ECBase::ECString *str = &static_cast<GraphicsStructures::ObjectBlueprint *>(s->handle.Get())->name;
         if (str->EqualsNoCase(name))
         {
             found = true;
@@ -4171,12 +4153,12 @@ void GUI::GUIPaperdoll::SetBeard(float value)
     {
         hr = GetHeroRaceGenderIndex();
         cfg = CharGenMorphConfig::Get();
-        *reinterpret_cast<ECBase::ECString *>(morphRecipe->names.At(3)) =
-            *reinterpret_cast<ECBase::ECString *>(cfg->beards[hr].At(idx));
+        *static_cast<ECBase::ECString *>(morphRecipe->names.At(3)) =
+            *static_cast<ECBase::ECString *>(cfg->beards[hr].At(idx));
         QueueMorphUpdate();
         return;
     }
-    reinterpret_cast<ECBase::ECString *>(morphRecipe->names.At(3))->Assign(L"");
+    static_cast<ECBase::ECString *>(morphRecipe->names.At(3))->Assign(L"");
     QueueMorphUpdate();
 }
 
@@ -4524,8 +4506,7 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
             index = (int)data->weights.InlineSize();
             data->weights.push_back(*reinterpret_cast<const HeadPreset::ModelWeight *>(&mw));
         }
-        HeadPreset::ModelWeight *p =
-            reinterpret_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
+        HeadPreset::ModelWeight *p = static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
         if (add)
         {
             p = (HeadPreset::ModelWeight *)&p->weight;
@@ -4539,7 +4520,7 @@ void GUI::GUIPaperdoll::SetMorphTargetWeight(const ECBase::ECString &name, float
         if (q->weight > -0.0010000000474974513f)
         {
             HeadPreset::ModelWeight *r =
-                reinterpret_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
+                static_cast<HeadPreset::ModelWeight *>(morphRecipe->weights.At((unsigned)index));
             if (r->weight < 0.0010000000474974513f)
             {
                 morphRecipe->weights.RemoveAt((unsigned)index);
@@ -5528,8 +5509,8 @@ inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
         unsigned int *v = &strings.GetOrDefault(key);
         return *v;
     }
-    short *data = *static_cast<short **>(name);
-    unsigned int r = AppendData(2, 2, data, true, wcslen(reinterpret_cast<wchar_t *>(data)) + 1);
+    wchar_t *data = *static_cast<wchar_t **>(name);
+    unsigned int r = AppendData(2, 2, data, true, wcslen(data) + 1);
     unsigned int value = r;
     refs.insert(RefMap::value_type(r, 0xE));
     strings.Insert(key, value);

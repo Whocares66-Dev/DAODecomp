@@ -1,4 +1,5 @@
 #include "Graphics/MaterialObjectManager.h"
+#include "Graphics/MaterialObjectInstance.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
@@ -11,14 +12,6 @@
 #include "GraphicsStructures/VertexElemEntry.h"
 #undef _interlockedbittestandset
 #undef _interlockedbittestandreset
-
-class MaterialInstance
-{
-  public:
-    virtual void vfunc0();
-    virtual void vfunc1();
-    virtual void Draw(void *batch, void *viewState, int count);
-};
 
 namespace Renderer
 {
@@ -81,9 +74,8 @@ void GraphicsStructures::SelectionBox::Execute()
     void *locked = dev->LockBuffer(this->vertexBuffer, 0, 0, 1);
     *(VertexBlock *)locked = *(VertexBlock *)this->vertices;
     dev->UnlockBuffer(this->vertexBuffer);
-    void **vt = *(void ***)this->materialInstance;
-    ((void(__thiscall *)(void *, void *, void *, int))vt[2])(this->materialInstance, this->drawBatch,
-                                                             Renderer::GetViewState(), 1);
+    static_cast<Graphics::MaterialObjectInstance *>(this->materialInstance)
+        ->Render(this->drawBatch, Renderer::GetViewState(), 1);
 }
 
 // From
@@ -146,22 +138,22 @@ bool SelectionBox::CreateGraphics()
         }
         if (this->materialInstance != 0)
         {
-            int *ptr = (int *)new VertexElement[3];
+            VertexElement *ptr = new VertexElement[3];
             if (ptr != 0)
             {
-                ptr[2] = 3;
-                ptr[3] = 0;
-                ptr[5] = 0;
-                ptr[1] = 0;
-                ptr[0] = 0;
-                ptr[4] = 0;
-                ptr[8] = 4;
-                ptr[9] = 10;
-                ptr[11] = 0;
-                ptr[7] = 0x10;
-                ptr[6] = 0;
-                ptr[10] = 0;
-                ptr[12] = -1;
+                ptr[0].type = 3;
+                ptr[0].usage = 0;
+                ptr[0].method = 0;
+                ptr[0].offset = 0;
+                ptr[0].stream = 0;
+                ptr[0].usageIndex = 0;
+                ptr[1].type = 4;
+                ptr[1].usage = 10;
+                ptr[1].method = 0;
+                ptr[1].offset = 0x10;
+                ptr[1].stream = 0;
+                ptr[1].usageIndex = 0;
+                ptr[2].stream = -1;
                 D3DDriver::D3DGraphicsDriverManager *m = D3DDriver::D3DGraphicsDriverManager::Get();
                 Graphics::GraphicsDriver *dev = m->GetCurrentDriver();
                 if (dev != 0)
@@ -172,7 +164,7 @@ bool SelectionBox::CreateGraphics()
                         VertexElemEntry e;
                         e.z1 = 0;
                         e.z2 = 0;
-                        e.stride = GraphicsStructures::GetVertexStride(reinterpret_cast<VertexElement *>(ptr));
+                        e.stride = GraphicsStructures::GetVertexStride(ptr);
                         e.vb = this->vertexBuffer;
                         std::vector<VertexElemEntry> vec(0);
                         vec.push_back(e);

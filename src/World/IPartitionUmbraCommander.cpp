@@ -5,6 +5,7 @@
 #include "Math/Matrix4x4f.h"
 #include "GraphicsStructures/Object.h"
 #include "Graphics/IRenderable.h"
+#include "Renderer/IUmbraRenderer.h"
 #include <stddef.h>
 
 // not <new>'s placement operator (throw()): the original's construction is
@@ -52,10 +53,6 @@ void __cdecl GetFrameStamp(int *out);
 
 extern "C" void _ReadWriteBarrier();
 
-namespace Renderer
-{
-class IUmbraRenderer;
-}
 extern Renderer::IUmbraRenderer *g_pUmbraRenderer;
 
 extern "C" size_t mbstowcs(wchar_t *dst, const char *src, size_t n);
@@ -100,15 +97,10 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
 
     GraphicsStructures::Object *renderable = static_cast<GraphicsStructures::Object *>(object);
 
-    // The verified interface leaves these virtual signatures opaque.
-    Graphics::IRenderable *iface = reinterpret_cast<Graphics::IRenderable *>(reinterpret_cast<char *>(renderable) + 4);
-    if (((bool(__thiscall *)(Graphics::IRenderable *, Math::Vector4f *, float *))(*(void ***)iface)[7])(iface, &center,
-                                                                                                        &bounds.radius))
+    if (renderable->GetWorldBoundingSphere(&center, &bounds.radius))
     {
         bool any = false;
-        ECBase::ECDynArray<Graphics::IRenderableNode *> *core =
-            ((ECBase::ECDynArray<Graphics::IRenderableNode *> *
-              (__thiscall *)(Graphics::IRenderable *))(*(void ***)iface)[1])(iface);
+        ECBase::ECDynArray<Graphics::IRenderableNode *> *core = renderable->GetRenderableNodes();
         core->GetRange(&bounds.begin, &bounds.end);
         Graphics::IRenderableNode **it = bounds.begin;
         if (it < bounds.end)
@@ -170,8 +162,7 @@ void Renderer::IPartitionUmbraCommander::MarkObjectInPartition(Graphics::IBaseOb
             in.z = center.z;
             in.w = 1.0f;
             __declspec(align(16)) Math::Vector4f outv;
-            float *transformed = ((float *(__cdecl *)(float *, float *, float *))Math::Matrix4x4f::MultiplyVector4)(
-                &outv.x, ShadowMaps::s_lightViewMatrix.m, &in.x);
+            float *transformed = Math::Matrix4x4f::MultiplyVector4(&outv.x, ShadowMaps::s_lightViewMatrix.m, &in.x);
             center.NormalizedW(transformed);
             partition->AddSphere(&center.x, bounds.radius);
         }
@@ -214,8 +205,7 @@ void Renderer::IPartitionUmbraCommander::MarkNodeInPartition(Graphics::IRenderab
                 v.y = sphere.center.y;
                 v.z = sphere.center.z;
                 v.w = 1.0f;
-                vs.NormalizedW(((float *(__cdecl *)(float *, float *, float *))Math::Matrix4x4f::MultiplyVector4)(
-                    (float *)&out, ShadowMaps::s_lightViewMatrix.m, (float *)&v));
+                vs.NormalizedW(Math::Matrix4x4f::MultiplyVector4(&out.x, ShadowMaps::s_lightViewMatrix.m, &v.x));
                 partition->AddSphere((float *)&vs, sphere.radius);
                 unsigned int b = bounds->GetFlags();
                 unsigned int flags = n->flags;
@@ -280,18 +270,14 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
         }
         if (up->node != 0)
         {
-            char *p = reinterpret_cast<char *>(up->node->GetOwnerRenderable());
-            if (p != 0)
+            GraphicsStructures::Object *o = static_cast<GraphicsStructures::Object *>(up->node->GetOwnerRenderable());
+            if (o != 0)
             {
-                char *o = p - 4;
-                if (o != 0)
+                Graphics::IBaseObject *bounds = static_cast<Graphics::IBaseObject *>(o);
+                unsigned flags = bounds->GetFlags();
+                if ((flags & 0x10000) != 0)
                 {
-                    Graphics::IBaseObject *bounds = (Graphics::IBaseObject *)(o + 8);
-                    unsigned flags = bounds->GetFlags();
-                    if ((flags & 0x10000) != 0)
-                    {
-                        MarkNodeInPartition(up->node, bounds);
-                    }
+                    MarkNodeInPartition(up->node, bounds);
                 }
             }
         }
@@ -312,9 +298,7 @@ void Renderer::IPartitionUmbraCommander::command(unsigned int command)
         v4.w = 0.0f;
         getLine3D(*reinterpret_cast<Umbra::Vector3 *>(pts), *reinterpret_cast<Umbra::Vector3 *>(pts + 1),
                   *reinterpret_cast<Umbra::Vector4 *>(&v4));
-        void *r = (void *)g_pUmbraRenderer;
-        void **vt = *(void ***)r;
-        ((void(__thiscall *)(void *, Vector3f *, Vector3f *, Vector4 *))vt[10])(r, pts, pts + 1, &v4);
+        g_pUmbraRenderer->DrawLine(pts, pts + 1, &v4);
         return;
     }
     }

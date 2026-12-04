@@ -22,15 +22,6 @@ extern "C" void __cdecl _invalid_parameter_noinfo();
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
-// The folded ResetFrequency implementation preserves the stream argument in
-// ECX.
-
-namespace D3DDriver
-{
-typedef void(__thiscall *ResetFrequencyCall)(D3DVertexStreamDriver *, D3DStateCache *, int);
-
-}
-
 // From src/Rendering/0x00870850_D3DDriver_D3DBatch_SetElementCount.cpp
 // FUNCTION: 0x00870850
 void D3DDriver::D3DBatch::SetElementCount(unsigned count)
@@ -138,21 +129,19 @@ void D3DDriver::D3DBatch::BindVertexStreams(D3DStateCache *cache, unsigned int i
 }
 
 // FUNCTION: 0x00870C90
-void D3DDriver::D3DBatchIndex::UnbindStreams(D3DStateCache *volatile cache, StreamBinding *binding, int unused)
+void D3DDriver::D3DBatchIndex::UnbindStreams(D3DStateCache *volatile cache, const VertexStreamBinding *binding,
+                                             int unused)
 {
     if (binding != 0)
     {
-        const VertexStreamBinding *streamBinding = reinterpret_cast<const VertexStreamBinding *>(binding);
-        reinterpret_cast<ResetFrequencyCall>(&D3DVertexStreamDriver::ResetFrequency)(streamBinding->stream, cache,
-                                                                                     streamBinding->number);
+        binding->stream->ResetFrequency(cache, binding->number);
     }
     else
     {
         unsigned count = vertexStreams.size();
         for (unsigned i = 0; i < count; ++i)
         {
-            reinterpret_cast<ResetFrequencyCall>(&D3DVertexStreamDriver::ResetFrequency)(
-                *vertexStreams.GetOrDefault(i), cache, *streamNumbers.GetOrDefault(i));
+            (*vertexStreams.GetOrDefault(i))->ResetFrequency(cache, *streamNumbers.GetOrDefault(i));
         }
     }
     cache->SetIndices(0, false);
@@ -190,7 +179,7 @@ void D3DDriver::D3DBatchIndex::Draw(D3DStateCache *cache, unsigned a2, unsigned 
     vertexDeclaration->Bind(cache);
     cache->DrawIndexedPrimitive(static_cast<D3DPRIMITIVETYPE>(vf40()), firstVertex, minVertexIndex, vertexCount,
                                 startIndex, primitiveCount);
-    UnbindStreams(cache, (StreamBinding *)a4, (int)stream);
+    UnbindStreams(cache, (const VertexStreamBinding *)a4, (int)stream);
 }
 
 // From src/Rendering/0x00870E70_D3DDriver_D3DBatchIndex_DrawRange.cpp
@@ -207,7 +196,7 @@ void D3DDriver::D3DBatchIndex::DrawRange(D3DStateCache *cache, int baseVertexInd
     vertexDeclaration->Bind(cache);
     cache->DrawIndexedPrimitive((D3DPRIMITIVETYPE)vf40(), baseVertexIndex, minVertexIndex, numVertices, startIndex,
                                 primCount);
-    UnbindStreams(cache, (StreamBinding *)single, (int)indexStreamOverride);
+    UnbindStreams(cache, (const VertexStreamBinding *)single, (int)indexStreamOverride);
 }
 
 // From src/Rendering/0x00870F00_D3DDriver_D3DBatchIndex_GetMemoryFootprint.cpp
@@ -252,7 +241,7 @@ D3DDriver::D3DBatch::D3DBatch(int typeTag, unsigned elementCount, unsigned primi
 }
 
 // FUNCTION: 0x00871110
-void D3DDriver::D3DBatch::AddVertexStream(void *stream, unsigned number, unsigned offset, unsigned stride, bool clear)
+void D3DDriver::D3DBatch::AddVertexStream(void *stream, int number, int offset, int stride, bool clear)
 {
     if (clear)
     {
@@ -260,9 +249,9 @@ void D3DDriver::D3DBatch::AddVertexStream(void *stream, unsigned number, unsigne
     }
     D3DVertexStreamDriver *s = static_cast<D3DVertexStreamDriver *>(stream);
     vertexStreams.push_back(s);
-    streamNumbers.push_back(reinterpret_cast<const int &>(number));
-    streamOffsets.push_back(reinterpret_cast<const int &>(offset));
-    streamStrides.push_back(reinterpret_cast<const int &>(stride));
+    streamNumbers.push_back(number);
+    streamOffsets.push_back(offset);
+    streamStrides.push_back(stride);
 }
 
 // From src/Rendering/0x00871170_D3DDriver_D3DBatchIndex_D3DBatchIndex.cpp
@@ -335,7 +324,7 @@ void Graphics::Batch::SetIndexStream(void *)
 }
 
 // folded in the exe with 0x0041CB20
-void Graphics::Batch::AddVertexStream(void *, unsigned, unsigned, unsigned, bool)
+void Graphics::Batch::AddVertexStream(void *, int, int, int, bool)
 {
 }
 

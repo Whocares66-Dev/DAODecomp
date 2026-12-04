@@ -18,13 +18,19 @@ NxVec3 __cdecl ToNxVec3(const float *v);               // 0x00837A40
 
 static __forceinline void SetHitPoint(Math::CollisionOutputParameter *out, const Vector3f &v)
 {
-    out->point.CopyFrom(reinterpret_cast<const Math::CollisionOutputParameter::Point3 &>(v));
+    Math::CollisionOutputParameter::Point3 &pt = out->point;
+    pt.x = v.x;
+    pt.y = v.y;
+    pt.z = v.z;
     out->writtenFields |= 1;
 }
 
 static __forceinline void SetHitNormal(Math::CollisionOutputParameter *out, const Vector3f &v)
 {
-    out->normal.CopyFrom(reinterpret_cast<const Math::CollisionOutputParameter::Point3 &>(v));
+    Math::CollisionOutputParameter::Point3 &pt = out->normal;
+    pt.x = v.x;
+    pt.y = v.y;
+    pt.z = v.z;
     out->writtenFields |= 2;
 }
 

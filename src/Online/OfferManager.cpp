@@ -69,41 +69,33 @@ static __forceinline void ReplaceAllStr(ECBase::ECString &s, const ECBase::ECStr
     s.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
 }
 
-namespace GUI
-{
-void __stdcall ShowDialogBoxOk(unsigned int stringId);
-}
-
 // FUNCTION: 0x00497670
 bool OfferManager::AddOfferSource(const ECBase::ECString *a, const ECBase::ECString *b, int priority,
                                   bool withSubfolders)
 {
-    typedef char (ECResMan::ResMan::*AddSourceCharFn)(const ECBase::ECString *, unsigned int, int, void *,
-                                                      ECResMan::ResourceSource **, int, int);
-    const AddSourceCharFn addSource = reinterpret_cast<AddSourceCharFn>(&ECResMan::ResMan::AddSource);
     bool result = false;
     if (withSubfolders)
     {
-        if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), 1, priority, 0, 0, 0,
-                                              0) != 0)
+        if (ECResMan::Manager()->AddSource(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), 1, priority, 0, 0, 0,
+                                           0) != 0)
         {
             result = true;
         }
-        else if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), 1, priority,
-                                                   0, 0, 0, 0) != 0)
+        else if (ECResMan::Manager()->AddSource(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), 1, priority, 0,
+                                                0, 0, 0) != 0)
         {
             result = true;
         }
     }
     else
     {
-        if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), 0, priority, 0, 0, 0,
-                                              0) != 0)
+        if (ECResMan::Manager()->AddSource(&(ECBase::ECString(L"OFFERS:") + *a + L"\\" + *b), 0, priority, 0, 0, 0,
+                                           0) != 0)
         {
             result = true;
         }
-        else if ((ECResMan::Manager()->*addSource)(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), 0, priority,
-                                                   0, 0, 0, 0) != 0)
+        else if (ECResMan::Manager()->AddSource(&(ECBase::ECString(L"BUILD_OFFERS:") + *a + L"\\" + *b), 0, priority, 0,
+                                                0, 0, 0) != 0)
         {
             result = true;
         }
@@ -1086,7 +1078,7 @@ void OfferManager::ReleaseAllOfferSources()
         } while (--i >= 0);
     }
     ClearAddInItems();
-    reinterpret_cast<ECBase::ECDynArray<AddInItem> *>(&addIns2)->Clear(false);
+    addIns2.Clear(false);
     addIns.Clear(false);
     sourcesReleased = 1;
 }
@@ -1153,12 +1145,10 @@ bool OfferManager::LoadOffers()
         }
         ECBase::ECString unusedStr;
         const TiXmlElement *elem = root->FirstChildElement("OfferItem");
-        typedef bool (AddInItem::*ParseXmlFn)(TiXmlElement *);
         while (elem != 0)
         {
             AddInItem item;
-            if ((item.*
-                 reinterpret_cast<ParseXmlFn>(&AddInItem::ParseXml))(const_cast<TiXmlElement *>(elem->ToElement())))
+            if (item.ParseXml(const_cast<TiXmlElement *>(elem->ToElement())))
             {
                 addIns0.push_back(item);
             }
@@ -1239,7 +1229,7 @@ OfferManager::OfferManager() : addIns0(0), addIns(0), addIns2(0), u30(0), u40(0)
 }
 
 // FUNCTION: 0x004A5F10
-bool __stdcall OfferManager::HasOffer(int unused, const ECBase::ECString &name)
+bool __fastcall OfferManager::HasOffer(DADM *, OfferStringArg, OfferStringArg name)
 {
     bool result = false;
     if (EclipseGame::Get() != 0)
@@ -1252,7 +1242,7 @@ bool __stdcall OfferManager::HasOffer(int unused, const ECBase::ECString &name)
             {
                 for (unsigned int i = 0; i < list->size(); ++i)
                 {
-                    if ((*list)[i].contentId == name)
+                    if ((*list)[i].contentId == *name.value)
                     {
                         result = true;
                         break;
@@ -1355,8 +1345,7 @@ void OfferManager::HandlePurchaseResponse(ECBase::ECString *response)
                             g->CloseScene(0x3d);
                         }
                     }
-                    typedef void(__thiscall * ShowDialog)(PRCGUIShared *, unsigned int);
-                    reinterpret_cast<ShowDialog>(&GUI::ShowDialogBoxOk)(dialogContext, dialog);
+                    dialogContext->ShowDialogBoxOk(dialog);
                 }
             }
         }

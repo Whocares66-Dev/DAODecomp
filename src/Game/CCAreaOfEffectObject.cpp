@@ -48,11 +48,26 @@ static __forceinline void SetAreaEffectTag(CCAreaOfEffectObject &object, const E
     object.SetTag(const_cast<ECBase::ECString *>(&tag));
 }
 
+static __forceinline int *AsObjectOut(CGameObject *&raw)
+{
+    return reinterpret_cast<int *>(&raw);
+}
+
 static __forceinline CCCreature *LookupCreature(CGameObjectArray *objects, unsigned int id, CGameObject *&raw)
 {
-    if (objects->GetGameObject(id, reinterpret_cast<int *>(&raw)) == DAT_00B59409 && raw)
+    if (objects->GetGameObject(id, AsObjectOut(raw)) == DAT_00B59409 && raw)
         return raw->GetCreature();
     return 0;
+}
+
+static __forceinline const Vector3 &AsVector3(const Math::Vector4f &v)
+{
+    return *reinterpret_cast<const Vector3 *>(&v);
+}
+
+static __forceinline void *AsAbilityArg(const unsigned int &abilityId)
+{
+    return reinterpret_cast<void *>(abilityId);
 }
 
 static __forceinline Math::Vector4f Difference(const Math::Vector4f &a, const Math::Vector4f &b)
@@ -117,13 +132,13 @@ void CCAreaOfEffectObject::SetCreatorId(unsigned int creatorId)
 // FUNCTION: 0x007E4730
 void CCAreaOfEffectObject::CornerFromLocal(__m128 *base, const Quaternion *q, float x, float y, __m128 *out)
 {
-    float v[4];
-    __declspec(align(16)) float r[4];
-    v[0] = x;
-    v[1] = y;
-    v[2] = 0.0f;
-    Vector3 *rot = Quaternion::RotateVector(reinterpret_cast<Vector3 *>(r), q, reinterpret_cast<const Vector3 *>(v));
-    __m128 sum = _mm_add_ps(*base, *(__m128 *)rot);
+    Math::Vector4f v;
+    Math::Vector4f r;
+    v.x = x;
+    v.y = y;
+    v.z = 0.0f;
+    Math::Vector4f *rot = Quaternion::RotateVector(&r, q, &AsVector3(v));
+    __m128 sum = _mm_add_ps(*base, rot->v);
     *out = sum;
 }
 
@@ -425,8 +440,8 @@ void CCAreaOfEffectObject::ExitListedCreatures(int unused)
             {
                 unsigned int key = CGameObject_data.Get();
                 creature->triggerSet.RemoveValue(key);
-                CCObject::RaiseEnterOrExitEvent(0, creatorId, creature->CGameObject_data.Get(),
-                                                reinterpret_cast<void *>(abilityId), 1);
+                CCObject::RaiseEnterOrExitEvent(0, creatorId, creature->CGameObject_data.Get(), AsAbilityArg(abilityId),
+                                                1);
             }
         }
     }
@@ -474,7 +489,8 @@ void CCAreaOfEffectObject::GetCreaturesInside(void *outIds)
                     if (inside)
                     {
                         void *value = reinterpret_cast<void *>(c->CGameObject_data.Get());
-                        std::vector<void *> *out = reinterpret_cast<std::vector<void *> *volatile &>(outIds);
+                        std::vector<void *> *out =
+                            static_cast<std::vector<void *> *>(*static_cast<void *volatile *>(&outIds));
                         out->push_back(value);
                     }
                 }
@@ -673,19 +689,19 @@ CCAreaOfEffectObject::~CCAreaOfEffectObject()
     if (this->attachedToId != DAT_00B5940C)
     {
         CGameObjectArray *objects = g_clientExoApp->objectArray;
-        if (objects->GetGameObject(this->attachedToId, reinterpret_cast<int *>(&obj)) == DAT_00B59409)
+        if (objects->GetGameObject(this->attachedToId, AsObjectOut(obj)) == DAT_00B59409)
         {
             CCCreature *p = obj->GetCreature();
             if (p != 0)
             {
                 {
-                    void *item = reinterpret_cast<void *>(CGameObject_data.Get());
-                    reinterpret_cast<ECBase::ECDynArray<void *> *>(&p->ownedAreasOfEffect)->RemoveValue(item);
+                    unsigned int item = CGameObject_data.Get();
+                    p->ownedAreasOfEffect.RemoveValue(item);
                 }
                 {
-                    void *item = reinterpret_cast<void *>(CGameObject_data.Get());
+                    unsigned int item = CGameObject_data.Get();
                     if (p->attachedIds.InlineSize() != 0) // size() is out of line in this unit
-                        reinterpret_cast<ECBase::ECDynArray<void *> *>(&p->attachedIds)->RemoveValue(item);
+                        p->attachedIds.RemoveValue(item);
                 }
             }
         }
@@ -750,9 +766,8 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
     // vector::size, which another element type's vector still gives
     for (unsigned int i = start; i < reinterpret_cast<const std::vector<int> *>(list)->size(); ++i)
     {
-        if (objects->GetGameObject((*list)[i], reinterpret_cast<int *>(&scan.object)) == DAT_00B59409 &&
-            scan.object->AsObject() && (unsigned char)scan.object->AsObject()->IsActive() &&
-            !scan.object->AsObject()->ForScript_IsDead())
+        if (objects->GetGameObject((*list)[i], AsObjectOut(scan.object)) == DAT_00B59409 && scan.object->AsObject() &&
+            (unsigned char)scan.object->AsObject()->IsActive() && !scan.object->AsObject()->ForScript_IsDead())
         {
             if (scan.object->typeId == 6)
             {
@@ -772,28 +787,27 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
                         __m128 point = nearest->v;
                         segmentOffset.v = _mm_sub_ps(saved.v, point);
 
-                        if (Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(&segmentOffset)) <= radius)
+                        if (Vector3::Magnitude(AsVector3(segmentOffset)) <= radius)
                         {
                             fromOffset.v = _mm_sub_ps(saved.v, from->v);
-                            if (Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(&fromOffset)) > radius &&
-                                !scan.present)
+                            if (Vector3::Magnitude(AsVector3(fromOffset)) > radius && !scan.present)
                             {
                                 scan.present = 1;
                                 scan.effectId = CGameObject_data.Get();
                                 creature->triggerSet.FindOrAppend(scan.effectId);
                                 CCObject::RaiseEnterOrExitEvent(1, creatorId, creature->CGameObject_data.Get(),
-                                                                reinterpret_cast<void *>(abilityId), 0);
+                                                                AsAbilityArg(abilityId), 0);
                             }
                         }
                         __m128 previous = from->v;
                         _ReadWriteBarrier();
                         currentOffset.v = _mm_sub_ps(creature->position.v, previous);
-                        inside = Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(&currentOffset)) <= radius;
+                        inside = Vector3::Magnitude(AsVector3(currentOffset)) <= radius;
                     }
                     else
                     {
                         stationaryOffset.v = _mm_sub_ps(creature->position.v, destination.v);
-                        inside = Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(&stationaryOffset)) <= radius;
+                        inside = Vector3::Magnitude(AsVector3(stationaryOffset)) <= radius;
                         if (inside)
                             _ReadWriteBarrier();
                     }
@@ -813,7 +827,7 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
                         creature->triggerSet.FindOrAppend(scan.effectId);
                         if (!creature->IsInConversation())
                             CCObject::RaiseEnterOrExitEvent(1, creatorId, creature->CGameObject_data.Get(),
-                                                            reinterpret_cast<void *>(abilityId), 0);
+                                                            AsAbilityArg(abilityId), 0);
                     }
                     continue;
                 }
@@ -822,7 +836,7 @@ void CCAreaOfEffectObject::ScanCreatures(const Math::Vector4f *from, const Math:
                     scan.effectId = CGameObject_data.Get();
                     creature->triggerSet.RemoveValue(scan.effectId);
                     CCObject::RaiseEnterOrExitEvent(0, creatorId, creature->CGameObject_data.Get(),
-                                                    reinterpret_cast<void *>(abilityId), 0);
+                                                    AsAbilityArg(abilityId), 0);
                 }
             }
             if (scan.object->AsObject()->position.x - maxX > radius)

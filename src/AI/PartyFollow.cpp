@@ -101,43 +101,39 @@ void __cdecl PartyFollow::SlotLocation(unsigned int objectId, float *leaderPos, 
             }
         }
     }
-    float *p;
+    Math::Vector4f &leaderPosV = *reinterpret_cast<Math::Vector4f *>(leaderPos);
+    Math::Vector4f &leaderDirV = *reinterpret_cast<Math::Vector4f *>(leaderDir);
+    Math::Vector4f *outV = reinterpret_cast<Math::Vector4f *>(out);
     if (arrival == 0)
     {
         switch (g_debugPartyFollowFormation)
         {
         case 1:
-            *(Pathfinding::Vector4f *)out = ((PartyFollow *)s_formationTight1[slot])
-                                                ->SlotOffsetLocation(*reinterpret_cast<Math::Vector4f *>(leaderPos),
-                                                                     *reinterpret_cast<Math::Vector4f *>(leaderDir));
+            *(Pathfinding::Vector4f *)out =
+                ((PartyFollow *)s_formationTight1[slot])->SlotOffsetLocation(leaderPosV, leaderDirV);
             break;
         case 2:
-            *(Pathfinding::Vector4f *)out = ((PartyFollow *)s_formationTight2[slot])
-                                                ->SlotOffsetLocation(*reinterpret_cast<Math::Vector4f *>(leaderPos),
-                                                                     *reinterpret_cast<Math::Vector4f *>(leaderDir));
+            *(Pathfinding::Vector4f *)out =
+                ((PartyFollow *)s_formationTight2[slot])->SlotOffsetLocation(leaderPosV, leaderDirV);
             break;
         case 3:
-            *(Pathfinding::Vector4f *)out = ((PartyFollow *)s_formationTight3[slot])
-                                                ->SlotOffsetLocation(*reinterpret_cast<Math::Vector4f *>(leaderPos),
-                                                                     *reinterpret_cast<Math::Vector4f *>(leaderDir));
+            *(Pathfinding::Vector4f *)out =
+                ((PartyFollow *)s_formationTight3[slot])->SlotOffsetLocation(leaderPosV, leaderDirV);
             break;
         case 4:
-            *(Pathfinding::Vector4f *)out = ((PartyFollow *)s_arrivalFormation[slot])
-                                                ->SlotOffsetLocation(*reinterpret_cast<Math::Vector4f *>(leaderPos),
-                                                                     *reinterpret_cast<Math::Vector4f *>(leaderDir));
+            *(Pathfinding::Vector4f *)out =
+                ((PartyFollow *)s_arrivalFormation[slot])->SlotOffsetLocation(leaderPosV, leaderDirV);
             break;
         default:
-            *(Pathfinding::Vector4f *)out = ((PartyFollow *)s_walkFormation[slot])
-                                                ->SlotOffsetLocation(*reinterpret_cast<Math::Vector4f *>(leaderPos),
-                                                                     *reinterpret_cast<Math::Vector4f *>(leaderDir));
+            *(Pathfinding::Vector4f *)out =
+                ((PartyFollow *)s_walkFormation[slot])->SlotOffsetLocation(leaderPosV, leaderDirV);
             break;
         }
     }
     else
     {
-        *(Pathfinding::Vector4f *)out = ((PartyFollow *)s_arrivalFormation[slot])
-                                            ->SlotOffsetLocation(*reinterpret_cast<Math::Vector4f *>(leaderPos),
-                                                                 *reinterpret_cast<Math::Vector4f *>(leaderDir));
+        *(Pathfinding::Vector4f *)out =
+            ((PartyFollow *)s_arrivalFormation[slot])->SlotOffsetLocation(leaderPosV, leaderDirV);
     }
 
     if (movement != 0)
@@ -146,21 +142,17 @@ void __cdecl PartyFollow::SlotLocation(unsigned int objectId, float *leaderPos, 
         MovementPath *path = f->Movement();
         if (!path->IsFree(out, FollowerArea(*f), 0, 0))
         {
-            __declspec(align(16)) Vector3 local60;
-            __declspec(align(16)) Vector3 local50;
+            Math::Vector4f local60;
+            Math::Vector4f local50;
             local60.x = out[0];
             local60.y = out[1];
             local60.z = out[2];
-            *reinterpret_cast<__m128 *>(&local50) =
-                SubtractVector(*reinterpret_cast<__m128 *>(leaderPos), *reinterpret_cast<__m128 *>(out));
-            movement->NearestFree(reinterpret_cast<Math::Vector4f *>(&local60),
-                                  reinterpret_cast<Math::Vector4f *>(&local50), 2.0f, path, 0,
-                                  reinterpret_cast<Math::Vector4f *>(out));
+            local50.v = SubtractVector(leaderPosV.v, outV->v);
+            movement->NearestFree(&local60, &local50, 2.0f, path, 0, outV);
         }
         if (arrival != 0)
         {
-            path->SetStart(movement->CGameObject_data.Get(), *reinterpret_cast<Math::Vector4f *>(out),
-                           *reinterpret_cast<Math::Vector4f *>(leaderDir));
+            path->SetStart(movement->CGameObject_data.Get(), *outV, leaderDirV);
             path->SetGoal(movement->CGameObject_data.Get(), (Vector4f *)leaderPos, (Vector4f *)leaderDir);
             path->parameters->moverId = follower->CGameObject_data.Get();
             path->targetId = objectId;
@@ -174,8 +166,7 @@ void __cdecl PartyFollow::SlotLocation(unsigned int objectId, float *leaderPos, 
                     double a2 = f->PersonalSpace();
                     fd = (float)(a2 + a1);
                 }
-                movement->GetSafeLocation(reinterpret_cast<Math::Vector4f *>(leaderPos), 5.0f, path, 1,
-                                          reinterpret_cast<Math::Vector4f *>(out), false, 1, fd);
+                movement->GetSafeLocation(&leaderPosV, 5.0f, path, 1, outV, false, 1, fd);
             }
         }
     }
@@ -525,11 +516,11 @@ Math::Vector4f PartyFollow::SlotOffsetLocation(const Math::Vector4f &leaderPos, 
         buf.z = slotLength[2];
         float sum = buf.x * buf.x + buf.y * buf.y + buf.z * buf.z;
         float len = (float)sqrt(sum);
-        __m128 o = *reinterpret_cast<__m128 *>(out);
+        __m128 o = out->v;
         buf.x = rot.x * len;
         buf.y = rot.y * len;
         buf.z = rot.z * len;
-        *reinterpret_cast<__m128 *>(out) = _mm_add_ps(o, *reinterpret_cast<__m128 *>(&buf));
+        out->v = _mm_add_ps(o, buf.v);
     }
     return result;
 }

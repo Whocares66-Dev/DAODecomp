@@ -375,7 +375,7 @@ int GroupHostility::LoadMasterlist(CResGFF *source)
 void GroupHostility::Save(Gff4::Template *parent, Gff4::RootedFile *file)
 {
     Gff4::Template local(0x31474d47);
-    reinterpret_cast<void(__cdecl *)(void *, Gff4::RootedFile *)>(&HostilityRow::DefineSaveStruct)(&local, file);
+    HostilityRow::DefineSaveStruct(&local, file);
     AddFieldInline(parent, 0x4042, file->AddTemplate(&local) | 0xc0000000);
 }
 

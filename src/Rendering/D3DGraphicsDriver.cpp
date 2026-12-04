@@ -608,8 +608,7 @@ Graphics::TextureVolume *D3DDriver::D3DGraphicsDriver::CreateVolumeTextureFromMe
                                               D3DPOOL_MANAGED, 0xffffffff, 0xffffffff, usage, 0, 0, &tex);
     unsigned elemSize = s_formatElementSize[formatIndex];
     int fmt = formatIndex;
-    D3DTextureVolume *obj = new D3DTextureVolume(tex, width, height, depth, mips, d3dFmt, elemSize,
-                                                 reinterpret_cast<D3DDriver::D3DGraphicsDriver *>(this));
+    D3DTextureVolume *obj = new D3DTextureVolume(tex, width, height, depth, mips, d3dFmt, elemSize, this);
     obj->SetFormat(fmt);
     return obj;
 }
@@ -670,8 +669,7 @@ Graphics::TextureCubeMap *D3DDriver::D3DGraphicsDriver::CreateTextureCubeMap(uns
     if (f & 8)
         p = 0;
     IDirect3DCubeTexture9 *tex;
-    device->CreateCubeTexture(edge, levels, usage, (D3DFORMAT)format, (D3DPOOL)p,
-                              reinterpret_cast<IDirect3DCubeTexture9 **>(&tex), 0);
+    device->CreateCubeTexture(edge, levels, usage, (D3DFORMAT)format, (D3DPOOL)p, &tex, 0);
     unsigned bpp = s_formatElementSize[fmt];
     D3DTextureCubeMap *result = new D3DTextureCubeMap(tex, edge, levels, usage, format, bpp, pool, this);
     result->SetFormat(fmt);
@@ -809,7 +807,7 @@ void D3DDriver::D3DGraphicsDriver::CopyBackBufferToSurface(void *target, int ind
     D3DRenderTarget *surface = static_cast<D3DRenderTarget *>(target);
     if (surface)
     {
-        IDirect3DSurface9 *&backBuffer = reinterpret_cast<IDirect3DSurface9 *&>(target);
+        IDirect3DSurface9 *backBuffer;
         device->GetBackBuffer(0, index, D3DBACKBUFFER_TYPE_MONO, &backBuffer);
         IDirect3DSurface9 *dst = surface->GetColorSurface();
         device->StretchRect(backBuffer, 0, dst, 0, D3DTEXF_NONE);
@@ -1367,6 +1365,11 @@ static inline bool ReadVertexElement(const D3DVERTEXELEMENT9 *decl, unsigned int
     return element.Stream != 0xff || element.Type != D3DDECLTYPE_UNUSED;
 }
 
+static __forceinline const float *VertexFloats(const unsigned char *base, unsigned short offset)
+{
+    return reinterpret_cast<const float *>(base + offset);
+}
+
 // FUNCTION: 0x0086B610
 bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(int filename, int positions, int normals, int tangents,
                                                      int binormals, int textures, int indices)
@@ -1414,13 +1417,13 @@ bool D3DDriver::D3DGraphicsDriver::LoadMeshFromXFile(int filename, int positions
                 switch (element.Type)
                 {
                 case D3DDECLTYPE_FLOAT4:
-                    value.w = reinterpret_cast<const float *>(vertexData + element.Offset)[3];
+                    value.w = VertexFloats(vertexData, element.Offset)[3];
                 case D3DDECLTYPE_FLOAT3:
-                    value.z = reinterpret_cast<const float *>(vertexData + element.Offset)[2];
+                    value.z = VertexFloats(vertexData, element.Offset)[2];
                 case D3DDECLTYPE_FLOAT2:
-                    value.y = reinterpret_cast<const float *>(vertexData + element.Offset)[1];
+                    value.y = VertexFloats(vertexData, element.Offset)[1];
                 case D3DDECLTYPE_FLOAT1:
-                    value.x = reinterpret_cast<const float *>(vertexData + element.Offset)[0];
+                    value.x = VertexFloats(vertexData, element.Offset)[0];
                 }
                 switch (element.Usage)
                 {

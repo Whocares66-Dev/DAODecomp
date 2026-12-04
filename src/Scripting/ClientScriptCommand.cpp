@@ -77,11 +77,6 @@
 #include "MessageRegistry.h"
 #include "Game/ScriptConstants.h"
 #include "Scripting/VMOpcodes.h"
-// The token text slot uses a four-byte VC8 member-function pointer.
-namespace SmartData
-{
-class __single_inheritance IAttribute;
-}
 
 extern "C" unsigned long __stdcall GetTickCount();
 
@@ -162,11 +157,8 @@ static __forceinline float LookupCreaturePropTotal(CreatureProperties &props, un
 
 static __forceinline ResRef CopyResRef(const void *p)
 {
-    return *reinterpret_cast<const ResRef *>(p);
+    return *static_cast<const ResRef *>(p);
 }
-
-// Slot 12 constructs a string in the caller's hidden return buffer.
-typedef ECBase::ECString (SmartData::IAttribute::*GetTokenTextMethod)();
 
 #pragma inline_depth(0)
 
@@ -655,7 +647,7 @@ int ClientScriptCommand::GETDISTANCEBETWEENOBJECTS(int id, int nArgs)
     {
         Math::Vector4f diff;
         diff.v = _mm_sub_ps(o1->position.v, o2->position.v);
-        dist = Vector3::Magnitude(reinterpret_cast<const Vector3 &>(diff));
+        dist = Vector3::Magnitude(*reinterpret_cast<const Vector3 *>(&diff));
     }
     return g_VirtualMachine->StackPushFloat(dist) ? 0 : VMError::StackOverflow;
 }
@@ -685,12 +677,10 @@ int ClientScriptCommand::SETANIMATION(int id, int nArgs)
     unsigned short animArr[2];
     if (g_VirtualMachine->StackPopInteger((int *)animArr) == 0)
         return VMError::StackUnderflow;
-    void *obj = g_clientExoApp->GetObjectById(objId);
+    CCObject *obj = g_clientExoApp->GetObjectById(objId);
     if (obj != 0)
     {
-        typedef void(__thiscall * AnimFn)(void *, int, float, float, int);
-        void **vt = *(void ***)obj;
-        ((AnimFn)vt[0xb0 / 4])(obj, animArr[0], 1.0f, -2.0f, 1);
+        obj->Play(animArr[0], 1.0f, -2.0f, 1);
     }
     return 0;
 }
@@ -726,11 +716,8 @@ int ClientScriptCommand::PERFORMUSEOBJECT(int id, int nArgs)
         CCObject *obj = g_clientExoApp->GetObjectById((unsigned int)b);
         if (obj != 0)
         {
-            void *orders = g_clientExoApp->gameModeController->field_0xAC;
-            typedef int(__thiscall * ResolveUseAction)(CCObject *, int);
-            int action = (*reinterpret_cast<ResolveUseAction **>(obj))[64](obj, 0);
-            typedef void(__thiscall * UseObjectOrder)(void *, int, int, int);
-            reinterpret_cast<UseObjectOrder>(&Orders::UseObject)(orders, a, b, action);
+            Orders *orders = static_cast<Orders *>(g_clientExoApp->gameModeController->field_0xAC);
+            orders->UseObject(a, b, obj->GetAction(0));
         }
     }
     return 0;
@@ -779,8 +766,8 @@ int ClientScriptCommand::EXIT(int commandId, int argumentCount)
 // FUNCTION: 0x006D4420
 int ClientScriptCommand::PERFORMATTACK(int commandId, int argumentCount)
 {
-    void *target;
-    if (g_VirtualMachine->StackPopObject((int *)&target) == 0)
+    int target;
+    if (g_VirtualMachine->StackPopObject(&target) == 0)
         return VMError::StackUnderflow;
     GameModeController *gmc = g_clientExoApp->gameModeController;
     if (gmc != 0)
@@ -791,8 +778,7 @@ int ClientScriptCommand::PERFORMATTACK(int commandId, int argumentCount)
             id = -1;
         else
             id = g_clientExoApp->GetControlledCreatureId();
-        typedef void(__thiscall * AttackOrder)(void *, int, void *);
-        reinterpret_cast<AttackOrder>(&Orders::Attack)(gmc->field_0xAC, id, target);
+        static_cast<Orders *>(gmc->field_0xAC)->Attack(id, target);
     }
     return 0;
 }
@@ -805,13 +791,13 @@ int ClientScriptCommand::PERFORMABILITY(int commandId, int argumentCount)
     vec.y = 0.0f;
     vec.z = 0.0f;
     int id = 0;
-    void *arr = (void *)0xffffffff;
-    void *ev = (void *)0xffffffff;
-    if (g_VirtualMachine->StackPopObject((int *)&arr) == 0)
+    int creatureId = -1;
+    int targetId = -1;
+    if (g_VirtualMachine->StackPopObject(&creatureId) == 0)
         return VMError::StackUnderflow;
     if (g_VirtualMachine->StackPopInteger(&id) == 0)
         return VMError::StackUnderflow;
-    if (g_VirtualMachine->StackPopObject((int *)&ev) == 0)
+    if (g_VirtualMachine->StackPopObject(&targetId) == 0)
         return VMError::StackUnderflow;
     if (g_VirtualMachine->StackPopVector(&vec.x) == 0)
         return VMError::StackUnderflow;
@@ -820,10 +806,8 @@ int ClientScriptCommand::PERFORMABILITY(int commandId, int argumentCount)
     {
         if (gmc->GetGameMode() != 0)
         {
-            typedef void(__thiscall * UseAbilityOrder)(void *, unsigned int, unsigned int, unsigned int, void *,
-                                                       Math::Vector4f *);
-            reinterpret_cast<UseAbilityOrder>(&Orders::UseAbility)(g_clientExoApp->gameModeController->field_0xAC, id,
-                                                                   reinterpret_cast<unsigned int>(arr), -1, ev, &vec);
+            static_cast<Orders *>(g_clientExoApp->gameModeController->field_0xAC)
+                ->UseAbility(id, creatureId, -1, targetId, &vec);
         }
     }
     return 0;
@@ -841,7 +825,7 @@ int ClientScriptCommand::GETINTTOKEN(int commandId, int argumentCount)
     SmartData::IAttribute *found = SmartData::TokenManager::Get()->Find(name, 0);
     if (found != 0)
     {
-        result = (found->*(*reinterpret_cast<const GetTokenTextMethod *const *>(found))[12])().WideToLongSigned();
+        result = found->GetText().WideToLongSigned();
     }
     if (g_VirtualMachine->StackPushInteger(result) == 0)
         return VMError::StackOverflow;
@@ -858,7 +842,7 @@ int ClientScriptCommand::GETFLOATTOKEN(int commandId, int argumentCount)
     SmartData::IAttribute *tok = SmartData::TokenManager::Get()->Find(name, 0);
     if (tok != 0)
     {
-        value = (tok->*(*reinterpret_cast<const GetTokenTextMethod *const *>(tok))[12])().WideToFloat();
+        value = tok->GetText().WideToFloat();
     }
     if (g_VirtualMachine->StackPushFloat(value) == 0)
         return VMError::StackOverflow;
@@ -876,7 +860,7 @@ int ClientScriptCommand::GETSTRINGTOKEN(int commandId, int argumentCount)
         return VMError::StackUnderflow;
     SmartData::IAttribute *tok = SmartData::TokenManager::Get()->Find(popped, 0);
     if (tok != 0)
-        result = (tok->*(*reinterpret_cast<const GetTokenTextMethod *const *>(tok))[12])();
+        result = tok->GetText();
     if (g_VirtualMachine->StackPushString(&result) == 0)
         return VMError::StackOverflow;
     return 0;
@@ -1024,7 +1008,7 @@ int ClientScriptCommand::GETAREANAME(int commandId, int argumentCount)
         if (area != 0)
         {
             ResRef ref;
-            reinterpret_cast<CResRef &>(ref).CopyLowered(CResRef(reinterpret_cast<const CResRef &>(area->ref68)));
+            reinterpret_cast<CResRef *>(&ref)->CopyLowered(CResRef(*reinterpret_cast<const CResRef *>(&area->ref68)));
             char *text = ref.ToCString();
             result = text;
         }
@@ -1177,7 +1161,7 @@ int ClientScriptCommand::GET2DAROWS(int commandId, int argumentCount)
     if (g_VirtualMachine->StackPopInteger(&tableId) == 0)
         return VMError::StackUnderflow;
     GdaStore *store = g_rules->gdaStore;
-    C2DASource *table = reinterpret_cast<C2DASource *>(store->FindTable(tableId));
+    C2DASource *table = store->FindTable(tableId);
     if (table != 0)
         rows = table->vf14();
     int r = g_VirtualMachine->StackPushInteger(rows);
@@ -1594,12 +1578,20 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
         }
     }
 
+    struct RawScriptVariableKey
+    {
+        unsigned storage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
+        __forceinline ScriptVariableKey &ref()
+        {
+            return *reinterpret_cast<ScriptVariableKey *>(storage);
+        }
+    };
     if (commandId == kSetLocalInt)
     {
         if (backend != 0)
         {
-            unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
-            ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(keyStorage);
+            RawScriptVariableKey keyStorage;
+            ScriptVariableKey &key = keyStorage.ref();
             key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalInt(&key, intVal, 1, true);
         }
@@ -1608,16 +1600,16 @@ int ClientScriptCommand::SETLOCALSTRING(int commandId, int argumentCount)
     {
         if (backend != 0)
         {
-            unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
-            ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(keyStorage);
+            RawScriptVariableKey keyStorage;
+            ScriptVariableKey &key = keyStorage.ref();
             key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalFloat(&key, f, 1, true);
         }
     }
     else if (backend != 0)
     {
-        unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
-        ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(keyStorage);
+        RawScriptVariableKey keyStorage;
+        ScriptVariableKey &key = keyStorage.ref();
         key.ScriptVariableKey_wstring(g_VirtualMachine->GetDword_0x0(), &name, 1);
         backend->ForScript_SetLocalString(&key, &value, 1, true);
     }
@@ -2224,9 +2216,9 @@ int ClientScriptCommand::GETOBJECTVISIBILITY(int commandId, int argumentCount)
     int visible = 0;
     if (g_VirtualMachine->StackPopObject((int *)&obj) == 0)
         return VMError::StackUnderflow;
-    void *o = g_clientExoApp->GetObjectById((unsigned int)obj);
+    CCObject *o = g_clientExoApp->GetObjectById((unsigned int)obj);
     if (o != 0)
-        visible = ((unsigned char(__thiscall *)(void *))(*(void ***)o)[0x138 / 4])(o);
+        visible = o->GetShownInRoom();
     int r = g_VirtualMachine->StackPushInteger(visible);
     return r != 0 ? 0 : VMError::StackOverflow;
 }
@@ -2540,9 +2532,8 @@ int ClientScriptCommand::PERFORMDIALOG(int commandId, int argumentCount)
         if (creature != 0)
         {
             int v = (int)creature->CGameObject_data.Get();
-            void *o = (void *)gmc->field_0xAC;
-            typedef void(__thiscall * OrdersTalkFn)(void *, int, int, ECBase::ECString *);
-            ((OrdersTalkFn)&Orders::Talk)(o, v, (int)obj, &text);
+            Orders *o = static_cast<Orders *>(gmc->field_0xAC);
+            o->Talk(v, (int)obj, &text);
         }
     }
     return 0;

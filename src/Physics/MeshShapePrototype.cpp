@@ -95,7 +95,7 @@ void Physics::ShapePrototype::SetPose(const IntVec4 &a, const Math::Vec4a &b)
 
 // From src/Physics/0x0081B420_Physics_ShapePrototype_GetLocalPose.cpp
 // FUNCTION: 0x0081B420
-void Physics::ShapePrototype::GetLocalPose(Math::Matrix4x4f *__restrict out)
+Math::Matrix4x4f *Physics::ShapePrototype::GetLocalPose(Math::Matrix4x4f *__restrict out)
 {
     if (b70)
     {
@@ -131,6 +131,7 @@ void Physics::ShapePrototype::GetLocalPose(Math::Matrix4x4f *__restrict out)
         CopyMatrix(&m90, Math::Matrix4x4f::Multiply(&tmp, &t1, &t0));
     }
     CopyMatrix(out, &m90);
+    return out;
 }
 
 // From src/Physics/0x0081B560_Physics_MeshShapePrototype_MeshShapePrototype.cpp
@@ -156,14 +157,9 @@ Physics::MeshShapePrototype::MeshShapePrototype()
 // FUNCTION: 0x0081B690
 Physics::MeshShapePrototype::~MeshShapePrototype()
 {
-    ::operator delete((void *)vertices);
-    void *q = (void *)triangleIndices;
-    ::operator delete(q);
-    if (cookedMesh)
-    {
-        void **vt = *(void ***)cookedMesh;
-        ((void(__thiscall *)(void *, int))vt[0])(cookedMesh, 1);
-    }
+    delete (char *)vertices;
+    delete (char *)triangleIndices;
+    delete cookedMesh;
 }
 
 // From
@@ -174,14 +170,9 @@ Physics::MeshShapePrototype::~MeshShapePrototype()
 // FUNCTION: 0x0081B720
 Physics::ConvexShapePrototype::~ConvexShapePrototype()
 {
-    ::operator delete(field_0xF4);
-    void *q = field_0xF8;
-    ::operator delete(q);
-    if (field_0xFC)
-    {
-        void **vt = *(void ***)field_0xFC;
-        ((void(__thiscall *)(void *, int))vt[0])(field_0xFC, 1);
-    }
+    delete (char *)field_0xF4;
+    delete (char *)field_0xF8;
+    delete reinterpret_cast<MemoryStream *>(field_0xFC);
 }
 
 // From src/Physics/0x0081B7B0_Physics_ShapePrototype_CopyCommonFieldsTo.cpp

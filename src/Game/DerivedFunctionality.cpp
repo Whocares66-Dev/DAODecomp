@@ -98,23 +98,24 @@ DerivedFunctionality::DerivedFunctionality(void *source, void *stats)
 // FUNCTION: 0x0079C5B0
 float DerivedFunctionality::Evaluate()
 {
-    static void *s_engineLinkFunctions[12] = {(void *)&DerivedFunctionality::Formula_Zero,
-                                              (void *)&DerivedFunctionality::Formula_Attack,
-                                              (void *)&DerivedFunctionality::Formula_Defense,
-                                              (void *)&DerivedFunctionality::Formula_Zero,
-                                              (void *)&DerivedFunctionality::Formula_ApBonus,
-                                              (void *)&DerivedFunctionality::Formula_SpellPower,
-                                              (void *)&DerivedFunctionality::Formula_Health,
-                                              (void *)&DerivedFunctionality::Formula_ManaStamina,
-                                              (void *)&DerivedFunctionality::Formula_ResistanceMind,
-                                              (void *)&DerivedFunctionality::Formula_ResistancePhysical,
-                                              0,
-                                              0};
+    typedef float(__cdecl * FormulaFn)(CreatureProperties *);
+    static FormulaFn s_engineLinkFunctions[12] = {&DerivedFunctionality::Formula_Zero,
+                                                  &DerivedFunctionality::Formula_Attack,
+                                                  &DerivedFunctionality::Formula_Defense,
+                                                  &DerivedFunctionality::Formula_Zero,
+                                                  &DerivedFunctionality::Formula_ApBonus,
+                                                  &DerivedFunctionality::Formula_SpellPower,
+                                                  &DerivedFunctionality::Formula_Health,
+                                                  &DerivedFunctionality::Formula_ManaStamina,
+                                                  &DerivedFunctionality::Formula_ResistanceMind,
+                                                  &DerivedFunctionality::Formula_ResistancePhysical,
+                                                  0,
+                                                  0};
     CreatureProperties *pCVar1 = owner;
     if (pCVar1 != 0 && engineLink < 12 && s_engineLinkFunctions[engineLink] != 0 && !evaluating)
     {
         evaluating = true;
-        float r = ((float (*)(CreatureProperties *))s_engineLinkFunctions[engineLink])(pCVar1);
+        float r = s_engineLinkFunctions[engineLink](pCVar1);
         evaluating = false;
         return r;
     }
@@ -186,9 +187,9 @@ float DerivedFunctionality::Formula_ManaStamina(CreatureProperties *volatile pro
 
 // From src/Game/0x0079D000_DerivedFunctionality_Formula_ResistanceMind.cpp
 // FUNCTION: 0x0079D000
-float __cdecl DerivedFunctionality::Formula_ResistanceMind(void *properties)
+float __cdecl DerivedFunctionality::Formula_ResistanceMind(CreatureProperties *properties)
 {
-    CreatureProperties &p = *(CreatureProperties *)properties;
+    CreatureProperties &p = *properties;
     float v[3];
     LookupValue(p, 4, v[1]);
     LookupValue(p, 3, v[0]);
@@ -201,9 +202,9 @@ float __cdecl DerivedFunctionality::Formula_ResistanceMind(void *properties)
 
 // From src/Game/0x0079D0F0_DerivedFunctionality_Formula_ResistancePhysical.cpp
 // FUNCTION: 0x0079D0F0
-float __cdecl DerivedFunctionality::Formula_ResistancePhysical(void *properties)
+float __cdecl DerivedFunctionality::Formula_ResistancePhysical(CreatureProperties *properties)
 {
-    CreatureProperties &p = *(CreatureProperties *)properties;
+    CreatureProperties &p = *properties;
     float v[3];
     LookupValue(p, 1, v[1]);
     LookupValue(p, 6, v[0]);

@@ -6,6 +6,11 @@
 #include <string>
 class Block;
 
+namespace ECBase
+{
+class ECString;
+}
+
 namespace Gff4
 {
 class GenericRef
@@ -14,7 +19,7 @@ class GenericRef
     float GetFloat();                                 // 0x00702840
     int GetInt32();                                   // 0x00702870
     unsigned int *GetStructReader(unsigned int *out); // 0x004D53E0
-    void *GetWideString(void *outWString);            // 0x00702560
+    ECBase::ECString GetWideString();                 // 0x00702560
     void SetFloat(float value);                       // 0x00702800
     void SetInt32(int value);                         // 0x007027C0
     void SetUInt32(unsigned int value);               // 0x00702B80

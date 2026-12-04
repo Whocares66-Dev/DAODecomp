@@ -321,11 +321,11 @@ static __forceinline void ResolveList(Gff4::ListReader &list, const Gff4::Struct
                                       const Gff4::Field *field)
 {
     unsigned int raw;
-    if (field && (raw = *reinterpret_cast<const unsigned int *>(reader.dataPtr + field->offset)) != ~0u)
+    if (field && (memcpy(&raw, reader.dataPtr + field->offset, sizeof(raw)), raw != ~0u))
     {
         unsigned int type = static_cast<unsigned short>(field->typeWord);
         Gff4::ImageHeader *image = reader.image;
-        list.listAddress = reinterpret_cast<unsigned int>(reinterpret_cast<char *>(image) + image->dataBase + raw);
+        list.base = reinterpret_cast<char *>(image) + image->dataBase + raw;
         list.imageAddress = reinterpret_cast<unsigned int>(image);
         list.imageSize = reader.imageSize;
         list.elementType = type;
@@ -343,11 +343,11 @@ static __forceinline Gff4::ListReader ResolveList(const Gff4::StructReader &read
 {
     Gff4::ListReader list;
     unsigned int raw;
-    if (field && (raw = *reinterpret_cast<const unsigned int *>(reader.dataPtr + field->offset)) != ~0u)
+    if (field && (memcpy(&raw, reader.dataPtr + field->offset, sizeof(raw)), raw != ~0u))
     {
         Gff4::ImageHeader *image = reader.image;
         list.elementType = static_cast<unsigned short>(field->typeWord);
-        list.listAddress = reinterpret_cast<unsigned int>(reinterpret_cast<char *>(image) + image->dataBase + raw);
+        list.base = reinterpret_cast<char *>(image) + image->dataBase + raw;
         list.imageAddress = reinterpret_cast<unsigned int>(image);
         list.imageSize = reader.imageSize;
     }
@@ -397,9 +397,8 @@ void Animation::ModelAnimation::Load()
         Gff4::ImageView image(animationResource.Data(), animationResource.Size());
         if (image.IsValid())
         {
-            typedef Gff4::StructReader (Gff4::ImageView::*GetRootStructReaderValFn)();
-            reader = (image.*reinterpret_cast<GetRootStructReaderValFn>(static_cast<void *(Gff4::ImageView::*)(void *)>(
-                                 &Gff4::ImageView::GetRootStructReader)))();
+            Gff4::StructReader root;
+            reader = *static_cast<Gff4::StructReader *>(image.GetRootStructReader(&root));
         }
         float duration = ReadFloatField(reader, Gff4::FieldId::AnimationAnimLength, 0);
         clipLength = duration;
@@ -441,7 +440,7 @@ void Animation::ModelAnimation::Load()
                 keyTrack.count = keyCount;
                 keyTrack.stride = keySize;
                 keyTrack.duration = duration;
-                keyTrack.data = reinterpret_cast<unsigned char *>(reinterpret_cast<size_t>(keys) + sizeof(*keys));
+                keyTrack.data = reinterpret_cast<unsigned char *>(keys + 1);
             }
         }
         tracks.count = count;

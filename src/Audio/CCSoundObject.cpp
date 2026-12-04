@@ -129,7 +129,7 @@ void CCSoundObject::Play()
         CCArea *area = GetArea();
         if (area != 0)
         {
-            area->GetReverbPresetAtPoint(reinterpret_cast<float *>(&position), &reverbPreset);
+            area->GetReverbPresetAtPoint(&position.x, &reverbPreset);
             eventInstance->SetReverbPresetName(reverbPreset);
         }
         eventInstance->Start(0, false);
@@ -364,6 +364,24 @@ CCSoundObjectPannable::CCSoundObjectPannable(CCTriggerAudioVolume *owner, int ob
     positionUpdateTimer = 0.0f;
 }
 
+static __forceinline const ECBase::ECString &ZeroStringRef(void *&zeroSlot)
+{
+    zeroSlot = 0;
+    return *reinterpret_cast<const ECBase::ECString *>(&zeroSlot);
+}
+
+static __forceinline unsigned int ReadSaveDword(Gff4::BlockRef *blk, unsigned int id, void *&zeroSlot)
+{
+    zeroSlot = 0;
+    return blk->GetRawDword(id, reinterpret_cast<unsigned int *>(&zeroSlot));
+}
+
+static __forceinline float ReadSaveFloat(Gff4::BlockRef *blk, unsigned int id, void *&zeroSlot)
+{
+    zeroSlot = 0;
+    return blk->GetFloat(id, *reinterpret_cast<const float *>(&zeroSlot));
+}
+
 // FUNCTION: 0x007C2BE0
 int CCSoundObject::LoadFromSaveStruct(void *saveStruct)
 {
@@ -371,46 +389,26 @@ int CCSoundObject::LoadFromSaveStruct(void *saveStruct)
     int ok = CCObject::LoadFromStruct(blk);
 
     ok |= 1;
-    saveStruct = 0;
-    tagText = blk->GetStringById(0x4204, *reinterpret_cast<const ECBase::ECString *>(&saveStruct));
-    saveStruct = 0;
-    active = blk->GetRawDword(0x4205, reinterpret_cast<unsigned int *>(&saveStruct)) != 0;
-    saveStruct = 0;
-    sound = blk->GetStringById(0x4206, *reinterpret_cast<const ECBase::ECString *>(&saveStruct));
-    saveStruct = 0;
-    position.x = blk->GetFloat(0x4207, *reinterpret_cast<const float *>(&saveStruct));
-    saveStruct = 0;
-    position.y = blk->GetFloat(0x4208, *reinterpret_cast<const float *>(&saveStruct));
-    saveStruct = 0;
-    position.z = blk->GetFloat(0x4209, *reinterpret_cast<const float *>(&saveStruct));
-    saveStruct = 0;
-    orientation.x = blk->GetFloat(0x420a, *reinterpret_cast<const float *>(&saveStruct));
-    saveStruct = 0;
-    orientation.y = blk->GetFloat(0x420b, *reinterpret_cast<const float *>(&saveStruct));
-    saveStruct = 0;
-    orientation.z = blk->GetFloat(0x420c, *reinterpret_cast<const float *>(&saveStruct));
-    saveStruct = 0;
-    orientation.w = blk->GetFloat(0x420d, *reinterpret_cast<const float *>(&saveStruct));
-    saveStruct = 0;
-    volume = blk->GetFloat(0x420e, *reinterpret_cast<const float *>(&saveStruct));
-    saveStruct = 0;
-    pitch = blk->GetFloat(0x420f, *reinterpret_cast<const float *>(&saveStruct));
-    saveStruct = 0;
-    fadeInMs = blk->GetRawDword(0x4210, reinterpret_cast<unsigned int *>(&saveStruct));
-    saveStruct = 0;
-    fadeOutMs = blk->GetRawDword(0x4211, reinterpret_cast<unsigned int *>(&saveStruct));
-    saveStruct = 0;
-    maxDistanceMult = blk->GetFloat(0x4212, *reinterpret_cast<const float *>(&saveStruct));
-    saveStruct = 0;
-    coneInside = blk->GetFloat(0x4213, *reinterpret_cast<const float *>(&saveStruct));
-    saveStruct = 0;
-    coneOutside = blk->GetFloat(0x4214, *reinterpret_cast<const float *>(&saveStruct));
-    saveStruct = 0;
-    coneVolume = blk->GetFloat(0x4215, *reinterpret_cast<const float *>(&saveStruct));
-    saveStruct = 0;
-    priority = blk->GetRawDword(0x4216, reinterpret_cast<unsigned int *>(&saveStruct));
-    saveStruct = 0;
-    occludable = blk->GetRawDword(0x4217, reinterpret_cast<unsigned int *>(&saveStruct)) != 0;
+    tagText = blk->GetStringById(0x4204, ZeroStringRef(saveStruct));
+    active = ReadSaveDword(blk, 0x4205, saveStruct) != 0;
+    sound = blk->GetStringById(0x4206, ZeroStringRef(saveStruct));
+    position.x = ReadSaveFloat(blk, 0x4207, saveStruct);
+    position.y = ReadSaveFloat(blk, 0x4208, saveStruct);
+    position.z = ReadSaveFloat(blk, 0x4209, saveStruct);
+    orientation.x = ReadSaveFloat(blk, 0x420a, saveStruct);
+    orientation.y = ReadSaveFloat(blk, 0x420b, saveStruct);
+    orientation.z = ReadSaveFloat(blk, 0x420c, saveStruct);
+    orientation.w = ReadSaveFloat(blk, 0x420d, saveStruct);
+    volume = ReadSaveFloat(blk, 0x420e, saveStruct);
+    pitch = ReadSaveFloat(blk, 0x420f, saveStruct);
+    fadeInMs = ReadSaveDword(blk, 0x4210, saveStruct);
+    fadeOutMs = ReadSaveDword(blk, 0x4211, saveStruct);
+    maxDistanceMult = ReadSaveFloat(blk, 0x4212, saveStruct);
+    coneInside = ReadSaveFloat(blk, 0x4213, saveStruct);
+    coneOutside = ReadSaveFloat(blk, 0x4214, saveStruct);
+    coneVolume = ReadSaveFloat(blk, 0x4215, saveStruct);
+    priority = ReadSaveDword(blk, 0x4216, saveStruct);
+    occludable = ReadSaveDword(blk, 0x4217, saveStruct) != 0;
     int g = CGameObject_data.Get();
     g_clientExoApp->GetModule()->SetNamedSlot(&tagText, g);
     return ok;

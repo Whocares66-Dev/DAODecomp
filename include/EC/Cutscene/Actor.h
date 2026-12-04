@@ -224,16 +224,16 @@ class __declspec(align(16)) Actor
     int cameraTarget;           // +0x80
     Actor *cameraTargetActor;   // +0x84 (structs.csv: EC::Cutscene::Actor*)
     char pad_0088[0x8];
-    Math::Vector4f basePosition;      // +0x90
-    Quaternion baseOrientation;       // +0xA0
-    Math::Vector4f position;          // +0xB0
-    Quaternion orientation;           // +0xC0
-    Math::Vector4f stepStartPosition; // +0xD0
-    Math::Vector4f originPos;         // +0xE0
-    Quaternion originOri;             // +0xF0
-    Math::Vector4f finalPos;          // +0x100
-    Quaternion finalOri;              // +0x110
-    unsigned char unk120;             // +0x120
+    Math::Vector4f basePosition;          // +0x90
+    Quaternion baseOrientation;           // +0xA0
+    Math::Vector4f position;              // +0xB0
+    Quaternion orientation;               // +0xC0
+    Math::Vector4f stepStartPosition;     // +0xD0
+    Math::Vector4f originPos;             // +0xE0
+    Quaternion originOri;                 // +0xF0
+    Math::Vector4f finalPos;              // +0x100
+    Quaternion finalOri;                  // +0x110
+    unsigned char hasClipTravelTransform; // +0x120
     char pad_0121[0xF];
     Math::Vector4f clipTravelPosition; // +0x130
     Quaternion clipTravelOrientation;  // +0x140

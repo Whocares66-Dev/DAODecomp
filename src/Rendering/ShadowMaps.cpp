@@ -225,8 +225,8 @@ void SetCamera(ICameraInternal *camera)
     s_camera->GetForward(&fwd.x);
 
     float dist = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
-    const Math::Vector4f &previous = reinterpret_cast<const Math::Vector4f &>(s_previousCameraForward);
-    float dot = (previous.y * fwd.y + previous.x * fwd.x) + previous.z * fwd.z;
+    const __m128 &previous = s_previousCameraForward;
+    float dot = (previous.m128_f32[1] * fwd.y + previous.m128_f32[0] * fwd.x) + previous.m128_f32[2] * fwd.z;
     if (dist > s_cameraMoveThresholdSq || dot < s_cameraTurnThresholdCos)
     {
         s_partitions[0].Invalidate();
@@ -247,15 +247,15 @@ void SetLightDirection(float *direction)
     in.x = direction[0];
     in.y = direction[1];
     in.z = direction[2];
-    Vector3 *n = Vector3::Normalized(reinterpret_cast<Vector3 *>(&out), reinterpret_cast<Vector3 *>(&in));
+    Math::Vector4f *n = Vector3::Normalized(&out, &in);
     float limit = s_lightAngleLimit;
-    s_lightDirection.v = *reinterpret_cast<__m128 *>(n);
+    s_lightDirection.v = n->v;
     float angle = (float)acos((double)s_lightDirection.z);
     if (angle > limit)
     {
         s_lightDirection.z = -(float)cos((double)limit);
-        n = Vector3::Normalized(reinterpret_cast<Vector3 *>(&out), reinterpret_cast<Vector3 *>(&s_lightDirection));
-        s_lightDirection.v = *reinterpret_cast<__m128 *>(n);
+        n = Vector3::Normalized(&out, &s_lightDirection);
+        s_lightDirection.v = n->v;
     }
 
     Math::Vector4f d;
@@ -265,13 +265,13 @@ void SetLightDirection(float *direction)
     out.x = d.z * 0.0f - d.y * 0.0f;
     out.y = d.x * 0.0f - d.z;
     out.z = d.y - d.x * 0.0f;
-    Vector3::Normalized(reinterpret_cast<Vector3 *>(&in), reinterpret_cast<Vector3 *>(&out));
+    Vector3::Normalized(&in, &out);
     out.x = in.z * d.y - in.y * d.z;
     out.y = in.x * d.z - d.x * in.z;
     out.z = d.x * in.y - in.x * d.y;
     Math::Vector4f r;
-    n = Vector3::Normalized(reinterpret_cast<Vector3 *>(&r), reinterpret_cast<Vector3 *>(&out));
-    out.v = *reinterpret_cast<__m128 *>(n);
+    n = Vector3::Normalized(&r, &out);
+    out.v = n->v;
 
     Math::Matrix4x4f::Row rows[4];
     rows[0].x = out.x;
@@ -602,14 +602,11 @@ void SetPartitions(PartitionDescription *descs, unsigned int count)
     unsigned int i = 0;
     if (0 < (unsigned int)s_partitionCount)
     {
-        int offset = 0;
         do
         {
             s_partitionDescriptions[i] = descs[i];
-            reinterpret_cast<Partition *>(reinterpret_cast<char *>(s_partitions) + offset)
-                ->SetUmbraCameraParameters(&s_unusedArgument, &s_partitionDescriptions[i]);
+            s_partitions[i].SetUmbraCameraParameters(&s_unusedArgument, &s_partitionDescriptions[i]);
             ++i;
-            offset += sizeof(Partition);
         } while (i < (unsigned int)s_partitionCount);
     }
     CreateTargets();

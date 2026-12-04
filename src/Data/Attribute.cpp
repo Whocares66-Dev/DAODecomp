@@ -3,6 +3,7 @@
 #include "AbilityGUIInfo.h"
 #include "AbilityInstance.h"
 #include "CCObject.h"
+#include "CCCreature.h"
 #include "CCreatureAttribute.h"
 #include "CClientExoApp.h"
 #include "ECBase/ECDynArray.h"
@@ -761,7 +762,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<void *>, SmartData::IndexedPointer
     unsigned int index)
 {
     ECBase::ECDynArray<void *> *arr = GetValueAddress();
-    if (index < arr->size())
+    if (index < arr->InlineSize())
     {
         void *&element = (*arr)[index];
         if (element != 0)
@@ -904,8 +905,7 @@ bool SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECStri
     }
     else
     {
-        count = (reinterpret_cast<const char *>(array->RawLast()) - reinterpret_cast<const char *>(first)) /
-                static_cast<int>(sizeof(T::value_type));
+        count = static_cast<unsigned int>(array->RawLast() - first);
     }
     return index < count;
 }
@@ -1460,7 +1460,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<Alert *>, SmartData::IndexedPointe
             sizeof(SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> >)));
     if (iterator)
     {
-        iterator->view = reinterpret_cast<ECBase::ECDynArray<Alert *> *>(&value);
+        iterator->view = &value;
         new (iterator) SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Alert *> >;
         iterator->index = 0;
         return iterator;
@@ -1655,7 +1655,7 @@ template <> void *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLoo
     CCCreature *creature = this->value;
     if (creature != 0)
     {
-        return static_cast<SmartData::SmartObject *>(reinterpret_cast<CCObject *>(creature))->CreateMemberIterator();
+        return static_cast<SmartData::SmartObject *>(creature)->CreateMemberIterator();
     }
     return 0;
 }
@@ -1663,10 +1663,10 @@ template <> void *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLoo
 // FUNCTION: 0x0062F740
 template <> void *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::FindMember(unsigned int token)
 {
-    int *p = reinterpret_cast<int *>(GetValueAddress());
+    CCCreature **p = GetValueAddress();
     if (*p != 0)
     {
-        return reinterpret_cast<SmartData::IAttribute *>(*p + 0x34)->CallVirtualSlot0(token);
+        return static_cast<SmartData::IAttribute *>(*p)->CallVirtualSlot0(token);
     }
     return &g_nullAttribute;
 }
@@ -1677,8 +1677,7 @@ template <> bool CreatureAttribute::HasMember(unsigned int key)
     CCCreature *creature = Get();
     if (creature != 0)
     {
-        // CCObject is the primary base of CCCreature.
-        return static_cast<IAttribute *>(reinterpret_cast<CCObject *>(creature))->HasMember(key);
+        return static_cast<IAttribute *>(creature)->HasMember(key);
     }
     return false;
 }
@@ -1694,8 +1693,7 @@ template <> void CreatureAttribute::AddMember(unsigned int id, void *member)
     CCCreature *creature = *GetValueAddress();
     if (creature != 0)
     {
-        // CCObject is the primary base of CCCreature.
-        SmartObject *members = reinterpret_cast<CCObject *>(creature);
+        SmartObject *members = creature;
         members->AddMember(id, static_cast<void *const volatile &>(member));
     }
     NotifyObservers();
@@ -2109,10 +2107,10 @@ template <> SmartData::Attribute<PortraitProperties *, SmartData::PointerMemberL
 template <>
 void *SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::FindMember(unsigned int token)
 {
-    int *p = reinterpret_cast<int *>(GetValueAddress());
+    AbilityInstance **p = GetValueAddress();
     if (*p != 0)
     {
-        return reinterpret_cast<SmartData::IAttribute *>(*p + 0x1c)->CallVirtualSlot0(token);
+        return static_cast<SmartData::IAttribute *>(*p)->CallVirtualSlot0(token);
     }
     return &g_nullAttribute;
 }
@@ -2299,8 +2297,8 @@ bool SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>, SmartData::
     unsigned int key)
 {
     T *array = GetValueAddress();
-    const char *first = reinterpret_cast<const char *>(array->RawFirst());
-    const unsigned int count = first == 0 ? 0 : (reinterpret_cast<const char *>(array->RawLast()) - first) >> 2;
+    T::value_type *first = array->RawFirst();
+    const unsigned int count = first == 0 ? 0 : static_cast<unsigned int>(array->RawLast() - first);
     return key < count;
 }
 
@@ -2903,10 +2901,8 @@ bool SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString, Sma
                           SmartData::IndexedMemberLookup>::HasMember(unsigned int key)
 {
     T *array = GetValueAddress();
-    const char *first = reinterpret_cast<const char *>(array->RawFirst());
-    const unsigned int count = first == 0 ? 0
-                                          : (reinterpret_cast<const char *>(array->RawLast()) - first) /
-                                                static_cast<int>(sizeof(T::value_type));
+    T::value_type *first = array->RawFirst();
+    const unsigned int count = first == 0 ? 0 : static_cast<unsigned int>(array->RawLast() - first);
     return key < count;
 }
 
@@ -2915,12 +2911,12 @@ template <>
 int SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString, SmartData::NoMemberLookup> >,
                          SmartData::IndexedMemberLookup>::GetMemberCount()
 {
-    const char *first = reinterpret_cast<const char *>(value.RawFirst());
+    T::value_type *first = value.RawFirst();
     if (first == 0)
     {
         return 0;
     }
-    return (reinterpret_cast<const char *>(value.RawLast()) - first) / static_cast<int>(sizeof(T::value_type));
+    return static_cast<int>(value.RawLast() - first);
 }
 
 // FUNCTION: 0x006F15E0
@@ -3149,7 +3145,7 @@ template <> unsigned int SmartData::Attribute<CCCreature *, SmartData::PointerMe
     CCCreature *creature = Get();
     if (creature != 0)
     {
-        return static_cast<SmartData::SmartObject *>(reinterpret_cast<CCObject *>(creature))->GetMemberId(name);
+        return static_cast<SmartData::SmartObject *>(creature)->GetMemberId(name);
     }
     return 0;
 }
@@ -3159,7 +3155,7 @@ template <> int SmartData::Attribute<CCCreature *, SmartData::PointerMemberLooku
 {
     if (value != 0)
     {
-        return static_cast<SmartData::SmartObject *>(reinterpret_cast<CCObject *>(value))->GetMemberCount();
+        return static_cast<SmartData::SmartObject *>(value)->GetMemberCount();
     }
     return 0;
 }
@@ -3170,7 +3166,7 @@ template <> void *CreatureAttribute::GetOwner()
     CCCreature *creature = value;
     if (creature != 0)
     {
-        return static_cast<SmartObject *>(reinterpret_cast<CCObject *>(creature))->GetOwner();
+        return static_cast<SmartObject *>(creature)->GetOwner();
     }
     return 0;
 }
@@ -3379,12 +3375,12 @@ template <>
 int SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>,
                          SmartData::IndexedPointerMemberLookup>::GetMemberCount()
 {
-    const char *first = reinterpret_cast<const char *>(value.RawFirst());
+    T::value_type *first = value.RawFirst();
     if (first == 0)
     {
         return 0;
     }
-    return (reinterpret_cast<const char *>(value.RawLast()) - first) >> 2;
+    return static_cast<int>(value.RawLast() - first);
 }
 
 // FUNCTION: 0x0072BC50
@@ -3954,12 +3950,12 @@ template <>
 int SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> >,
                          SmartData::IndexedMemberLookup>::GetMemberCount()
 {
-    const char *first = reinterpret_cast<const char *>(value.RawFirst());
+    T::value_type *first = value.RawFirst();
     if (first == 0)
     {
         return 0;
     }
-    return (reinterpret_cast<const char *>(value.RawLast()) - first) >> 4;
+    return static_cast<int>(value.RawLast() - first);
 }
 
 // FUNCTION: 0x0076B6F0
@@ -4139,7 +4135,7 @@ template <> void *SmartData::Attribute<CCCreature *, SmartData::PointerMemberLoo
     CCCreature *creature = Get();
     if (creature != 0)
     {
-        return static_cast<SmartData::SmartObject *>(reinterpret_cast<CCObject *>(creature))->GetMemberName(key);
+        return static_cast<SmartData::SmartObject *>(creature)->GetMemberName(key);
     }
     return &g_emptyString;
 }
@@ -4150,7 +4146,7 @@ template <> void SmartData::Attribute<CCCreature *, SmartData::PointerMemberLook
     CCCreature *creature = *GetValueAddress();
     if (creature != 0)
     {
-        static_cast<SmartData::SmartObject *>(reinterpret_cast<CCObject *>(creature))->RemoveMember(key);
+        static_cast<SmartData::SmartObject *>(creature)->RemoveMember(key);
     }
     NotifyObservers();
 }
@@ -4162,7 +4158,7 @@ void SmartData::Attribute<CCCreature *, SmartData::PointerMemberLookup>::SetMemb
     CCCreature **object = GetValueAddress();
     if (*object != 0)
     {
-        IAttribute *members = reinterpret_cast<CCObject *>(*object);
+        IAttribute *members = *object;
         members->SetMemberName(name, key);
     }
 }

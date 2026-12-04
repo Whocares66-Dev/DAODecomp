@@ -23,11 +23,11 @@ template <> inline DefinitionMap::iterator DefinitionMap::find(const eastl::stri
 // From src/ThirdParty_Fesl/0x0043CF10_FUN_0043CF10.cpp
 // Finds a record by the input text and copies its payload.
 // FUNCTION: 0x0043CF10
-void __fastcall FUN_0043CF10(Fesl::GroupMap::mapped_type *self, void *, const Fesl::AchievementDefinitionEntry *input)
+void Fesl::AchievementGroupEntry::UpdateEntry(const Fesl::AchievementDefinitionEntry *input)
 {
     eastl::string key(input->key);
-    DefinitionMap::iterator it = self->entries.find(key);
-    if (it != self->entries.end())
+    DefinitionMap::iterator it = entries.find(key);
+    if (it != entries.end())
     {
         Fesl::AchievementDefinitionEntry *owner = &it->second;
         *static_cast<Fesl::AttributedRecord *>(owner) = *input;

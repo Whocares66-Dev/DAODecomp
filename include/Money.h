@@ -19,11 +19,11 @@ class Money : public SmartData::SmartObject, public DirtyFlaggable
     // // override slot 0 of the table at +32, 0x007CA210 (not declared: secondary
     // table) virtual ~Money();  // override slot 0 of the table at +88,
     // 0x007CA1F0 (not declared: secondary table)
-    void Add(int amount);                       // 0x007C9FE0
-    Money(int arg1);                            // 0x007CA240
-    static void SaveSchema(void *saveTemplate); // 0x007CA4B0
-    void Subtract(int amount);                  // 0x007CA020
-    void UpdateDenominations();                 // 0x007C9F50
+    void Add(int amount);                                       // 0x007C9FE0
+    Money(int arg1);                                            // 0x007CA240
+    static void SaveSchema(void *saveTemplate, void *registry); // 0x007CA4B0
+    void Subtract(int amount);                                  // 0x007CA020
+    void UpdateDenominations();                                 // 0x007C9F50
 
     SmartData::Attribute<int> gold;   // +0x60 structs.csv
     SmartData::Attribute<int> silver; // +0x70 structs.csv

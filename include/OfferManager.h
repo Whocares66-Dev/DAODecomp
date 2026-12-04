@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
+class DADM;
 class Offer;
 class TiXmlElement;
 struct OnlineRec24;
@@ -35,9 +36,13 @@ class OfferManager
     ECBase::ECDynArray<unsigned int> *GetU30();                        // 0x0050FC90 (Stub::GetAddress_0x30 / &u30)
     static ECBase::ECString GetOfferXmlText(TiXmlElement *xmlElement); // 0x0049B420
     void HandlePurchaseResponse(ECBase::ECString *response);           // 0x004A18D0
-    void HandleWalletResponse(ECBase::ECString *responseText);         // 0x0049B5B0
-    static bool __stdcall HasOffer(int unused,
-                                   const ECBase::ECString &name);      // 0x004A5F10
+    struct OfferStringArg
+    {
+        const ECBase::ECString *value;
+    };
+    void HandleWalletResponse(ECBase::ECString *responseText); // 0x0049B5B0
+    static bool __fastcall HasOffer(DADM *dadm, OfferStringArg region,
+                                    OfferStringArg name);              // 0x004A5F10
     OfferManager();                                                    // 0x004A48C0
     void ProcessResponses(ECBase::ECDynArray<OnlineRec24> *responses); // 0x004A1EB0
     void ReloadOffers();                                               // 0x004A48A0
@@ -63,7 +68,7 @@ class OfferManager
 
     ECBase::ECDynArray<AddInItem> addIns0; // +0x0
     ECBase::ECDynArray<AddInItem> addIns;  // +0x10: the destructor clears it with ECDynArray::Clear
-    std::vector<AddInItem> addIns2;        // +0x20
+    ECBase::ECDynArray<AddInItem> addIns2; // +0x20
     ECBase::ECDynArray<unsigned int> u30;  // +0x30
     ECBase::ECDynArray<unsigned int> u40;  // +0x40
     ECBase::ECDynArray<unsigned int> u50;  // +0x50

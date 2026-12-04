@@ -69,9 +69,7 @@ void *D3DDriver::D3DIndexStreamDriver::Lock(unsigned int offset, unsigned int si
     a = (a | (flags & 0x10)) * 4;
     a = (a | (flags & 0x20)) * 8;
     unsigned int mapped = (a | (flags & 2)) * 8;
-    void *const *vtbl = *(void *const *const *)buffer;
-    ((int(__stdcall *)(IDirect3DIndexBuffer9 *, unsigned int, unsigned int, unsigned int *, unsigned int))vtbl[11])(
-        buffer, offset, size, &flags, mapped);
+    buffer->Lock(offset, size, (void **)&flags, mapped);
     return (void *)flags;
 }
 
@@ -83,8 +81,7 @@ void D3DDriver::D3DIndexStreamDriver::Unlock()
     {
         locked = false;
         IDirect3DIndexBuffer9 *buffer = indexBuffer;
-        void *const *vtbl = *(void *const *const *)buffer;
-        ((void(__stdcall *)(IDirect3DIndexBuffer9 *))vtbl[12])(buffer);
+        buffer->Unlock();
     }
 }
 
@@ -114,7 +111,7 @@ bool D3DDriver::D3DVertexStreamDriver::BindStream(D3DStateCache *cache, unsigned
 // From
 // src/Rendering/0x008701C0_D3DDriver_D3DVertexStreamDriver_ResetFrequency.cpp
 // FUNCTION: 0x008701C0
-void __stdcall D3DDriver::D3DVertexStreamDriver::ResetFrequency(D3DStateCache *cache, int stream)
+void D3DDriver::D3DVertexStreamDriver::ResetFrequency(D3DStateCache *cache, int stream)
 {
     cache->SetStreamSourceFreq(stream, 1, false);
 }

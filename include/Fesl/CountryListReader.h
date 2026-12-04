@@ -12,6 +12,10 @@ class CountryListReader
   public:
     CountryListReader *Init(TxnPacket *fields); // 0x00421930
     bool ReadNext(CountryRecord *record);       // 0x00425C30
+    void Reset()
+    {
+        index = 0;
+    }
 
   private:
     TxnPacket *owner;

@@ -28,6 +28,11 @@ struct GobListPointer
     unsigned int offset;
 };
 
+__forceinline Vector3 *AsVector3(float *p)
+{
+    return reinterpret_cast<Vector3 *>(p);
+}
+
 } // namespace
 
 // FUNCTION: 0x00A38B50
@@ -73,15 +78,16 @@ float *__cdecl AnimClip::InterpolateRotationKeys(float *out, float t0, float t1,
 {
     float t = (x - t0) / (t1 - t0);
     float d = Math::VectorUA4f::Dot4(q0, q1);
+    Quaternion *dst = reinterpret_cast<Quaternion *>(out);
+    Quaternion *left = reinterpret_cast<Quaternion *>(q0);
+    Quaternion *right = reinterpret_cast<Quaternion *>(q1);
     if (d < 0.0f)
     {
-        Quaternion::Slerp(reinterpret_cast<Quaternion *>(out), reinterpret_cast<Quaternion *>(q0),
-                          &reinterpret_cast<Quaternion *>(q1)->Negate(), t);
+        Quaternion::Slerp(dst, left, &right->Negate(), t);
     }
     else
     {
-        Quaternion::Slerp(reinterpret_cast<Quaternion *>(out), reinterpret_cast<Quaternion *>(q0),
-                          reinterpret_cast<Quaternion *>(q1), t);
+        Quaternion::Slerp(dst, left, right, t);
     }
     return out;
 }
@@ -140,8 +146,8 @@ float *__cdecl AnimClip::SampleVectorKeys(float *__restrict out, void *keys, uns
             {
                 Math::Vector4f a;
                 Math::Vector4f b;
-                CopyVectorKeyValue(reinterpret_cast<Vector3 *>(&a), cur);
-                CopyVectorKeyValue(reinterpret_cast<Vector3 *>(&b), next);
+                CopyVectorKeyValue(AsVector3(&a.x), cur);
+                CopyVectorKeyValue(AsVector3(&b.x), next);
                 reinterpret_cast<Math::Vector4f *>(out)->Math::Vector4f::Vector4f(
                     InterpolateVectorKeys(*(float *)cur, *(float *)next, time, a, b));
                 return out;
@@ -150,10 +156,10 @@ float *__cdecl AnimClip::SampleVectorKeys(float *__restrict out, void *keys, uns
             next = NextVectorKey(next);
             ++i;
         }
-        CopyVectorKeyValue(reinterpret_cast<Vector3 *>(out), cur);
+        CopyVectorKeyValue(AsVector3(out), cur);
         return out;
     }
-    CopyVectorKeyValue(reinterpret_cast<Vector3 *>(out), cur);
+    CopyVectorKeyValue(AsVector3(out), cur);
     return out;
 }
 
@@ -250,15 +256,15 @@ bool AnimClip::GetRootTranslation(int timeMs, const Math::Vector4f *base, const 
     bool result = false;
     if ((unsigned char)((Gff4::StructReader *)this)->HasGff4Header())
     {
-        Math::Float4 zero;
+        __declspec(align(16)) Vector3 zero;
         zero.x = 0.0f;
         zero.y = 0.0f;
         zero.z = 0.0f;
-        result = GetGobTranslation(timeMs, reinterpret_cast<Vector3 *>(&zero));
+        result = GetGobTranslation(timeMs, &zero);
         // a POD output buffer: a vector with a constructor here schedules the x87
         // product differently
         AxisVector3 rot;
-        float *r = (float *)Quaternion::RotateVector((Vector3 *)&rot, q, (const Vector3 *)&zero);
+        float *r = (float *)Quaternion::RotateVector(AsVector3(&rot.x), q, &zero);
         Math::Float4 scaled;
         scaled.x = r[0] * scale;
         scaled.y = r[1] * scale;
@@ -359,8 +365,8 @@ bool AnimClip::GetGobTranslation(int timeMs, Vector3 *out)
         unsigned int count = *(unsigned int *)(keys.data + keys.offset) / 4;
         {
             Math::Vector4f sample;
-            float *result = SampleVectorKeys(reinterpret_cast<float *>(&sample), keys.data + keys.offset + 4, count,
-                                             static_cast<float>(timeMs / 1000.0));
+            float *result =
+                SampleVectorKeys(&sample.x, keys.data + keys.offset + 4, count, static_cast<float>(timeMs / 1000.0));
             *reinterpret_cast<__m128 *>(out) = *reinterpret_cast<const __m128 *>(result);
         }
         return true;

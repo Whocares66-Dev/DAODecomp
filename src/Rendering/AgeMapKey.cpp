@@ -413,7 +413,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
         scratch.y = pos.y;
         scratch.z = pos.z;
         scratch.w = 1.0;
-        float *r = Math::Matrix4x4f::MultiplyVector4(&work.mat.x, reinterpret_cast<float *>(&worldMatrix), &scratch.x);
+        float *r = Math::Matrix4x4f::MultiplyVector4(&work.mat.x, worldMatrix.m, &scratch.x);
         work.tmp.x = r[0];
         work.tmp.y = r[1];
         work.tmp.z = r[2];
@@ -433,7 +433,7 @@ void GraphicsStructures::ObjectNodeEmitter::Birth(float *outPositionAndVelocity,
         }
         else
         {
-            float *r = Math::Matrix4x4f::MultiplyVector4(&work.mat.x, reinterpret_cast<float *>(&worldMatrix),
+            float *r = Math::Matrix4x4f::MultiplyVector4(&work.mat.x, worldMatrix.m,
                                                          const_cast<float *>(&Math::Vector4f::UnitZW()->x));
             vel.NormalizedW(r);
         }
@@ -566,9 +566,9 @@ void GraphicsStructures::ObjectNodeEmitter::FillSplats()
         emitterBlueprint->EvaluateAgeMap(color, &scaleX, &scaleY, &emitterBlueprint->splat.list, age,
                                          *reinterpret_cast<const Math::PointUA4f *>(object->colourMultiplier), 1.0f,
                                          1.0f, 1.0f);
-        reinterpret_cast<Math::Vector4f &>(color).Saturate();
-        color = reinterpret_cast<const Math::PointUA4f &>(
-            static_cast<const Math::Float4 &>(reinterpret_cast<Math::Vector4f &>(color).Scaled(255.0f)));
+        Math::Vector4f &colorVec = reinterpret_cast<Math::Vector4f &>(color);
+        colorVec.Saturate();
+        color = reinterpret_cast<const Math::PointUA4f &>(static_cast<const Math::Float4 &>(colorVec.Scaled(255.0f)));
         unsigned argb = PackSplatColor(color);
         splatObject->vertexPool->SetSlotColor(particle.poolSlot, argb, particle.flipbookPosition);
     }
@@ -608,7 +608,7 @@ void GraphicsStructures::ObjectNodeEmitter::UpdateParentTransform()
     }
     else
     {
-        inheritPosition.v = *reinterpret_cast<const __m128 *>(&reinterpret_cast<const Vector3 &>(Vector3f::Zero()));
+        inheritPosition.v = Vector3f::Zero().simd;
         const Math::VectorUA4f &u = *Math::VectorUA4f::UnitW();
         inheritRotation.x = u.x;
         inheritRotation.y = u.y;
@@ -1104,7 +1104,7 @@ void GraphicsStructures::ObjectNodeEmitter::ResolveAttachPose(Object *parentObje
             ++i;
         } while (i < count);
     }
-    inheritPosition.v = *reinterpret_cast<const __m128 *>(&reinterpret_cast<const Vector3 &>(Vector3f::Zero()));
+    inheritPosition.v = Vector3f::Zero().simd;
     const float *u = &Math::VectorUA4f::UnitW()->x;
     ((float *)&this->inheritRotation)[0] = u[0];
     ((float *)&this->inheritRotation)[1] = u[1];

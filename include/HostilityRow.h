@@ -1,15 +1,15 @@
-#include "Gff4/BlockRef.h"
 #pragma once
+#include "Gff4/BlockRef.h"
 #include <xutility>
-extern unsigned int DAT_00c348b4;
 namespace ECBase
 {
 template <class T> class ECDynArray;
 } // namespace ECBase
 namespace Gff4
 {
+class RootedFile;
 class Template; // Gff4/Template.h (DefineSaveStruct takes a pointer)
-}
+} // namespace Gff4
 class HostilityRow
 {
   public:
@@ -19,9 +19,9 @@ class HostilityRow
     void Save(void *saveStruct);
     int RemoveHostileGroup(unsigned int group);
     void Clear();
-    int AddHostileGroup(unsigned int group);
+    int AddHostileGroup(unsigned long group);
     void Load(void *saveStruct);
-    static void DefineSaveStruct(void *schema);
+    static void DefineSaveStruct(Gff4::Template *schema, Gff4::RootedFile *file);
     int groupId;
     ECBase::ECDynArray<unsigned long> *groups;
 };

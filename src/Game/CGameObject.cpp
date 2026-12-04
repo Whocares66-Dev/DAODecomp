@@ -112,13 +112,11 @@ namespace
 
 // From src/Game/0x00A582E0_CGameObject_DefineObjectIdField.cpp
 // FUNCTION: 0x00A582E0
-void CGameObject::DefineObjectIdField(void *saveTemplate)
+void CGameObject::DefineObjectIdField(void *saveTemplate, void *registry)
 {
-    typedef void (Gff4::Template::*AddField)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*AddSaveField)(unsigned int, Gff4::FieldType);
-    AddField addField = &Gff4::Template::AddField;
+    (void)registry;
     Gff4::Template *schema = static_cast<Gff4::Template *>(saveTemplate);
-    (schema->*reinterpret_cast<AddSaveField>(addField))(0x17, Gff4::FieldType(5));
+    schema->AddField(0x17, Gff4::FieldType(5));
 }
 
 // Slot 7: not a module (0x004137B0, the shared "return 0").

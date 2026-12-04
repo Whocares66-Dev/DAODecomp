@@ -342,16 +342,22 @@ unsigned int GraphicsStructures::SpeedTreeInstance::s_windCounter;
 // element types).
 template __declspec(noinline) bool std::vector<GraphicsStructures::SpeedTreeInstance *>::empty() const;
 
+// Because empty() above is forced noinline for HasNoInstances/UpdateLods,
+// instantiate DataOrNull with size() != 0 (the inlined body of empty()) so its
+// emitted COMDAT matches the exe's 0x005C91F0 byte-for-byte.
+template <>
+inline __declspec(noinline) GraphicsStructures::SpeedTreeInstance **ECBase::ECDynArray<
+    GraphicsStructures::SpeedTreeInstance *>::DataOrNull()
+{
+    if (this->size() != 0)
+        return &this->front();
+    return 0;
+}
+
 extern ECBase::ECDynArray<GraphicsStructures::SpeedTreeInstance *> g_fadedTreeInstances;
 
 namespace
 {
-__forceinline int GetLightKind(GraphicsStructures::ILight *light)
-{
-    typedef int(__thiscall * LightKind)(GraphicsStructures::ILight *);
-    return (*reinterpret_cast<LightKind **>(light))[4](light);
-}
-
 template <class T> __forceinline T *GetData(ECBase::ECDynArray<T> &a)
 {
     return a.size() ? &*a.begin() : 0;
@@ -869,21 +875,22 @@ void SpeedTree::SetLightDirection(const float *param_1)
 // FUNCTION: 0x0052D780
 void __cdecl SpeedTree::SetShaderMatrices(void *matrixA, void *matrixB, void *matrixC)
 {
-    __m128 *a = (__m128 *)matrixA;
-    __m128 *b = (__m128 *)matrixB;
-    __m128 *c = (__m128 *)matrixC;
-    *reinterpret_cast<__m128 *>(&s_lightProbeIrradiance[0]) = a[0];
-    *reinterpret_cast<__m128 *>(&s_lightProbeIrradiance[1]) = a[1];
-    *reinterpret_cast<__m128 *>(&s_lightProbeIrradiance[2]) = a[2];
-    *reinterpret_cast<__m128 *>(&s_lightProbeIrradiance[3]) = a[3];
-    *reinterpret_cast<__m128 *>(&s_lightProbeIrradiance[4]) = b[0];
-    *reinterpret_cast<__m128 *>(&s_lightProbeIrradiance[5]) = b[1];
-    *reinterpret_cast<__m128 *>(&s_lightProbeIrradiance[6]) = b[2];
-    *reinterpret_cast<__m128 *>(&s_lightProbeIrradiance[7]) = b[3];
-    *reinterpret_cast<__m128 *>(&s_lightProbeIrradiance[8]) = c[0];
-    *reinterpret_cast<__m128 *>(&s_lightProbeIrradiance[9]) = c[1];
-    *reinterpret_cast<__m128 *>(&s_lightProbeIrradiance[10]) = c[2];
-    *reinterpret_cast<__m128 *>(&s_lightProbeIrradiance[11]) = c[3];
+    const __m128 *a = static_cast<const __m128 *>(matrixA);
+    const __m128 *b = static_cast<const __m128 *>(matrixB);
+    const __m128 *c = static_cast<const __m128 *>(matrixC);
+    __m128 *dst = reinterpret_cast<__m128 *>(s_lightProbeIrradiance);
+    dst[0] = a[0];
+    dst[1] = a[1];
+    dst[2] = a[2];
+    dst[3] = a[3];
+    dst[4] = b[0];
+    dst[5] = b[1];
+    dst[6] = b[2];
+    dst[7] = b[3];
+    dst[8] = c[0];
+    dst[9] = c[1];
+    dst[10] = c[2];
+    dst[11] = c[3];
 }
 
 namespace SpeedTree
@@ -1095,7 +1102,7 @@ static __forceinline void *GetLeafLodAt(LodMeshArray &meshes, unsigned int index
 
 static __forceinline LodMeshArray &GetLodMeshes(KindGeometry *geometry)
 {
-    return reinterpret_cast<LodMeshArray &>(geometry->indices);
+    return *reinterpret_cast<LodMeshArray *>(&geometry->indices);
 }
 
 // From src/Rendering/0x0052DE10_GraphicsStructures_SpeedTreeModel_DrawLeafInstance.cpp
@@ -1469,30 +1476,18 @@ void SpeedTree::SetCameraAndLodFactor(Graphics::ICamera *camera)
 // FUNCTION: 0x0052EA80
 void __cdecl SpeedTree::GetShaderMatrices(ECBase::ECDynArray<Math::VectorUA4f> *dest)
 {
-    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[0])
-        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[0]));
-    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[1])
-        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[1]));
-    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[2])
-        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[2]));
-    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[3])
-        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[3]));
-    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[4])
-        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[4]));
-    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[5])
-        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[5]));
-    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[6])
-        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[6]));
-    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[7])
-        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[7]));
-    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[8])
-        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[8]));
-    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[9])
-        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[9]));
-    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[10])
-        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[10]));
-    reinterpret_cast<Math::VectorUA4f *>(&(*dest)[11])
-        ->Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[11]));
+    (*dest)[0].Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[0]));
+    (*dest)[1].Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[1]));
+    (*dest)[2].Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[2]));
+    (*dest)[3].Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[3]));
+    (*dest)[4].Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[4]));
+    (*dest)[5].Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[5]));
+    (*dest)[6].Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[6]));
+    (*dest)[7].Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[7]));
+    (*dest)[8].Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[8]));
+    (*dest)[9].Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[9]));
+    (*dest)[10].Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[10]));
+    (*dest)[11].Math::VectorUA4f::VectorUA4f(&Math::VectorUA4f(&s_lightProbeIrradiance[11]));
 }
 
 // FUNCTION: 0x0052ED30
@@ -1638,9 +1633,14 @@ extern Math::VectorUA4f CameraAngles;
 
 namespace
 {
+__forceinline Math::VectorUA4f *AsVector4(float (&components)[4])
+{
+    return reinterpret_cast<Math::VectorUA4f *>(components);
+}
+
 __forceinline const Math::VectorUA4f &ShaderVector(const float (&components)[4])
 {
-    return reinterpret_cast<const Math::VectorUA4f &>(components);
+    return *reinterpret_cast<const Math::VectorUA4f *>(components);
 }
 
 __forceinline const Math::VectorUA4f &ShaderVector(const Math::VectorUA4f &value)
@@ -1944,7 +1944,6 @@ void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(void *instancePtr
 {
     SpeedTreeModel *model = this;
     SpeedTreeInstance *instance = static_cast<SpeedTreeInstance *>(instancePtr);
-    Math::VectorUA4f *&out = reinterpret_cast<Math::VectorUA4f *&>(outPtr);
     float yaw;
     float scale;
     __declspec(align(16)) Math::Vector4f pos;
@@ -1961,12 +1960,12 @@ void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(void *instancePtr
         instance->GetBillboardParams(&pos.x, &yaw, &scale, &tint.x, &drawDistance);
     }
 
-    const float &xLighting = model->lightShaderParams.billboardScalarX;
     const float &globalLighting = model->lightShaderParams.lightScalarGlobal;
-    const float &yLighting = model->lightShaderParams.billboardScalarY;
+    const float &xLighting = model->lightShaderParams.billboardScalarX;
     unsigned int i = 0;
     do
     {
+        Math::VectorUA4f *out = static_cast<Math::VectorUA4f *>(outPtr);
         // The vertical billboard block starts at 0xC8 in the SDK geometry.
         const CSpeedTreeRT::SGeometry &billboard = model->billboardGeometry.sdkGeometry;
         float corner = static_cast<float>(i);
@@ -1979,9 +1978,8 @@ void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(void *instancePtr
         out[2].y = (float)(unsigned int)model->index;
         out[2].z = (float)(int)billboard.billboardCount;
         out[2].w = yaw;
-        float scalar = globalLighting;
-        out[3].x = scalar * xLighting;
-        out[3].y = yLighting * globalLighting;
+        out[3].x = globalLighting * xLighting;
+        out[3].y = model->lightShaderParams.billboardScalarY * model->lightShaderParams.lightScalarGlobal;
         out[3].z = model->lightShaderParams.billboardScalarZ;
         out[3].w = scale;
         out[4].x = tint.x;
@@ -1989,7 +1987,7 @@ void GraphicsStructures::SpeedTreeModel::FillBillboardInstance(void *instancePtr
         out[4].z = tint.z;
         out[4].w = tint.w;
         ++i;
-        out += 5;
+        outPtr = out + 5;
     } while (i < 4);
 }
 
@@ -2082,7 +2080,7 @@ void GraphicsStructures::SpeedTreeModel::DrawInstance(void *instance, void *draw
     }
     if ((float)level >= 0.0f)
     {
-        void **mesh = (void **)reinterpret_cast<SpeedTreeModel::LodMeshArray &>(geom->indices).GetAt(level);
+        void **mesh = static_cast<void **>(GetLodMeshes(geom).GetAt(level));
         void *meshVal = *mesh;
         if (meshVal != 0)
         {
@@ -2116,25 +2114,23 @@ extern Math::Vector4f g_treeColorLevelTint;
 // FUNCTION: 0x00530DB0
 void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
 {
-    reinterpret_cast<Math::VectorUA4f *>(lightDirection)->VectorUA4f::VectorUA4f(&SpeedTree::LightDirection);
-    reinterpret_cast<Math::VectorUA4f *>(lightDiffuse)->VectorUA4f::VectorUA4f(&SpeedTree::LightDiffuse);
+    AsVector4(lightDirection)->VectorUA4f::VectorUA4f(&SpeedTree::LightDirection);
+    AsVector4(lightDiffuse)->VectorUA4f::VectorUA4f(&SpeedTree::LightDiffuse);
     SpeedTree::GetShaderMatrices(&irradianceParams);
     Math::VectorUA4f tint(&g_treeColorLevelTint);
     tint.x = tint.w * tint.x;
     tint.y = tint.y * tint.w;
     tint.z = tint.w * tint.z;
-    reinterpret_cast<Math::VectorUA4f *>(branchDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
-    reinterpret_cast<Math::VectorUA4f *>(frondDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
-    reinterpret_cast<Math::VectorUA4f *>(leafMeshDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
-    reinterpret_cast<Math::VectorUA4f *>(leafCardDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
-    reinterpret_cast<Math::VectorUA4f *>(branchAmbient)
-        ->Set(branchMaterialColors[3], branchMaterialColors[4], branchMaterialColors[5], 0.0f);
+    AsVector4(branchDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
+    AsVector4(frondDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
+    AsVector4(leafMeshDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
+    AsVector4(leafCardDiffuseScale)->VectorUA4f::VectorUA4f((const void *)&tint);
+    AsVector4(branchAmbient)->Set(branchMaterialColors[3], branchMaterialColors[4], branchMaterialColors[5], 0.0f);
     float scale = lightShaderParams.lightScalarBranch * lightShaderParams.lightScalarGlobal;
     static_cast<volatile float &>(branchDiffuseScale[0]) = scale * static_cast<volatile float &>(branchDiffuseScale[0]);
     this->branchDiffuseScale[1] = this->branchDiffuseScale[1] * scale;
     this->branchDiffuseScale[2] = scale * this->branchDiffuseScale[2];
-    reinterpret_cast<Math::VectorUA4f *>(frondAmbient)
-        ->Set(frondMaterialColors[3], frondMaterialColors[4], frondMaterialColors[5], 0.0f);
+    AsVector4(frondAmbient)->Set(frondMaterialColors[3], frondMaterialColors[4], frondMaterialColors[5], 0.0f);
     frondDiffuseScale[0] *= (double)(float)(lightShaderParams.lightScalarFrond * lightShaderParams.lightScalarGlobal);
     const double frondScale = (double)(float)(lightShaderParams.lightScalarFrond * lightShaderParams.lightScalarGlobal);
     frondDiffuseScale[1] *= frondScale;
@@ -2230,14 +2226,10 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
     billboardTangents[15] = 0.0f;
     UpdateAlphaMultiplier();
     leafLightingAdjust = GetLeafLightingAdjustment();
-    reinterpret_cast<Math::VectorUA4f *>(leafMeshAmbient)
-        ->Set(leafMaterialColors[3], leafMaterialColors[4], leafMaterialColors[5], 0.0f);
-    reinterpret_cast<Math::VectorUA4f *>(leafMeshDiffuse)
-        ->Set(leafMaterialColors[0], leafMaterialColors[1], leafMaterialColors[2], 0.0f);
-    reinterpret_cast<Math::VectorUA4f *>(leafCardAmbient)
-        ->Set(leafMaterialColors[3], leafMaterialColors[4], leafMaterialColors[5], 0.0f);
-    reinterpret_cast<Math::VectorUA4f *>(leafCardDiffuse)
-        ->Set(leafMaterialColors[0], leafMaterialColors[1], leafMaterialColors[2], 0.0f);
+    AsVector4(leafMeshAmbient)->Set(leafMaterialColors[3], leafMaterialColors[4], leafMaterialColors[5], 0.0f);
+    AsVector4(leafMeshDiffuse)->Set(leafMaterialColors[0], leafMaterialColors[1], leafMaterialColors[2], 0.0f);
+    AsVector4(leafCardAmbient)->Set(leafMaterialColors[3], leafMaterialColors[4], leafMaterialColors[5], 0.0f);
+    AsVector4(leafCardDiffuse)->Set(leafMaterialColors[0], leafMaterialColors[1], leafMaterialColors[2], 0.0f);
     scale = lightShaderParams.lightScalarLeaf * lightShaderParams.lightScalarGlobal;
     leafMeshDiffuseScale[0] = scale * leafMeshDiffuseScale[0];
     leafMeshDiffuseScale[1] = leafMeshDiffuseScale[1] * scale;
@@ -2246,7 +2238,7 @@ void GraphicsStructures::SpeedTreeModel::UpdateShaderConstants()
         static_cast<volatile float &>(leafCardDiffuseScale[0]) * scale;
     leafCardDiffuseScale[1] = leafCardDiffuseScale[1] * scale;
     leafCardDiffuseScale[2] = scale * leafCardDiffuseScale[2];
-    reinterpret_cast<Math::VectorUA4f *>(leafAngleScalars)->Set(leafRockScalar, leafRustleScalar, 0.0f, 0.0f);
+    AsVector4(leafAngleScalars)->Set(leafRockScalar, leafRustleScalar, 0.0f, 0.0f);
 }
 
 // From src/Rendering/0x00531B80_GraphicsStructures_SpeedTreeModel_LoadTree.cpp
@@ -2321,8 +2313,8 @@ void SpeedTreeForest::UpdateLightProbe()
         if (count != 0)
         {
             Renderer::ObjectNodeLightReference *ref = group->SlotAt(0)->light.Get();
-            ObjectNodeLightProbe *node = reinterpret_cast<ObjectNodeLightProbe *>(ref->node);
-            if (GetLightKind(reinterpret_cast<ILight *>(reinterpret_cast<char *>(node) + sizeof(ObjectNode))) == 3)
+            ObjectNodeLightProbe *node = static_cast<ObjectNodeLightProbe *>(ref->node);
+            if (node->vf10() == 3)
             {
                 SpeedTree::SetShaderMatrices(node->GetIrradianceRed(), node->GetIrradianceGreen(),
                                              node->GetIrradianceBlue());
@@ -2551,8 +2543,9 @@ __declspec(noinline) void SpeedTreeForest::DrawBillboards(void *context, bool pe
             Graphics::GraphicsDriver *dev = mgr->GetCurrentDriver();
             if (this->billboardIndexStream != 0)
             {
-                unsigned short *out = (unsigned short *)dev->LockBuffer(this->billboardIndexStream, 0, count * 12, 1);
-                int ib = reinterpret_cast<int>(dev->LockBuffer(this->billboardVertexStream, 0, 0, 1));
+                unsigned short *out =
+                    static_cast<unsigned short *>(dev->LockBuffer(this->billboardIndexStream, 0, count * 12, 1));
+                char *ib = static_cast<char *>(dev->LockBuffer(this->billboardVertexStream, 0, 0, 1));
                 for (unsigned int k = 0; k < GetModelGroupCount(); ++k)
                 {
                     ModelGroup *g = GetModelGroupAt(k);
@@ -2572,7 +2565,7 @@ __declspec(noinline) void SpeedTreeForest::DrawBillboards(void *context, bool pe
                             *out++ = v;
                             *out++ = v + 2;
                             *out++ = v + 3;
-                            (*begin)->WriteBillboardLod(reinterpret_cast<void *>(static_cast<unsigned>(v) * 0x50 + ib));
+                            (*begin)->WriteBillboardLod(ib + static_cast<unsigned>(v) * 0x50);
                             ++begin;
                         }
                     }
@@ -2772,12 +2765,7 @@ void GraphicsStructures::SpeedTreeForest::DrawModelGroup(void *context, ModelGro
     if (group != 0 && static_cast<SpeedTreeModel *>(group->model)->IsEnabled())
     {
         unsigned count = group->pendingInstances.InlineSize();
-        typedef SpeedTreeInstance **(std::vector<SpeedTreeInstance *>::*FirstFn)();
-        std::vector<SpeedTreeInstance *> &list = group->pendingInstances;
-        SpeedTreeInstance **base =
-            (list.*reinterpret_cast<FirstFn>(
-                       static_cast<std::vector<SpeedTreeInstance *>::iterator (std::vector<SpeedTreeInstance *>::*)()>(
-                           &std::vector<SpeedTreeInstance *>::begin)))();
+        SpeedTreeInstance **base = group->pendingInstances.DataOrNull();
         if (static_cast<SpeedTreeModel *>(group->model)->SelectKind(kind))
         {
             unsigned i = 0;
@@ -3298,10 +3286,9 @@ void SpeedTreeForest::BuildBillboards(bool all)
         return;
     }
     SpeedTreeModel *model = first->model;
-    billboardMaterial->SetParameter(L"g_vLightDiffuse", *reinterpret_cast<Math::VectorUA4f *>(model->lightDiffuse),
-                                    true);
+    billboardMaterial->SetParameter(L"g_vLightDiffuse", *AsVector4(model->lightDiffuse), true);
     billboardMaterial->SetParameter(L"g_vCameraAngles", SpeedTree::CameraAngles, true);
-    billboardMaterial->SetParameter(L"g_vLightDir", *reinterpret_cast<Math::VectorUA4f *>(model->lightDirection), true);
+    billboardMaterial->SetParameter(L"g_vLightDir", *AsVector4(model->lightDirection), true);
     billboardMaterial->SetMatrixParameter(ParameterName(L"g_amBBNormals"), model->billboardNormals, true);
     billboardMaterial->SetMatrixParameter(ParameterName(L"g_amBBBinormals"), model->billboardBinormals, true);
     billboardMaterial->SetMatrixParameter(ParameterName(L"g_amBBTangents"), model->billboardTangents, true);
@@ -3618,10 +3605,10 @@ GraphicsStructures::SpeedTreeModel::SpeedTreeModel(int modelId, SpeedTreeLibrary
     field_0xD1C = 0;
     field_0xD20 = 0;
     field_0xD24 = 0;
-    CopyVector(reinterpret_cast<Math::VectorUA4f *>(branchDiffuseScale), Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
-    CopyVector(reinterpret_cast<Math::VectorUA4f *>(frondDiffuseScale), Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
-    CopyVector(reinterpret_cast<Math::VectorUA4f *>(leafMeshDiffuseScale), Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
-    CopyVector(reinterpret_cast<Math::VectorUA4f *>(leafCardDiffuseScale), Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+    CopyVector(AsVector4(branchDiffuseScale), Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+    CopyVector(AsVector4(frondDiffuseScale), Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+    CopyVector(AsVector4(leafMeshDiffuseScale), Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
+    CopyVector(AsVector4(leafCardDiffuseScale), Math::VectorUA4f(1.0f, 1.0f, 1.0f, 1.0f));
     leafLightingAdjust = 0.0f;
     s_instanceCount = s_instanceCount + 1;
     irradianceParams.resize(0xc);
@@ -3689,7 +3676,7 @@ void SpeedTreeModel::CreateLeafMeshLodMeshes(void *buffer, unsigned int baseOffs
     {
         do
         {
-            unsigned int mesh = 0;
+            void *mesh = 0;
             if (field_0xAC0 != 0)
             {
                 int n;
@@ -3703,21 +3690,21 @@ void SpeedTreeModel::CreateLeafMeshLodMeshes(void *buffer, unsigned int baseOffs
                 }
                 if (n != 0)
                 {
-                    mesh = (unsigned int)driver->CreateIndexStream(field_0xABC + field_0xAC0[i], n * 4, 2, 1);
-                    indexBufferHandles.push_back(reinterpret_cast<Graphics::RenderStream *>(mesh));
-                    mesh = (unsigned int)driver->CreateIndexedBatch((void *)mesh, buffer, n, 0, baseOffset, 0, 0,
-                                                                    leafMeshGeometry.vertexElements,
-                                                                    leafMeshGeometry.vertexCount, 0, 0);
+                    mesh = driver->CreateIndexStream(field_0xABC + field_0xAC0[i], n * 4, 2, 1);
+                    indexBufferHandles.push_back(static_cast<Graphics::RenderStream *>(mesh));
+                    mesh =
+                        driver->CreateIndexedBatch(mesh, buffer, n, 0, baseOffset, 0, 0,
+                                                   leafMeshGeometry.vertexElements, leafMeshGeometry.vertexCount, 0, 0);
                 }
             }
-            unsigned int *dest;
+            void **dest;
             if (i >= leafMeshGeometry.indices.count)
             {
-                dest = reinterpret_cast<unsigned int *>(&LodMeshArray::s_default);
+                dest = &LodMeshArray::s_default;
             }
             else
             {
-                dest = (unsigned int *)leafMeshGeometry.indices.data + i;
+                dest = reinterpret_cast<void **>(leafMeshGeometry.indices.data) + i;
             }
             *dest = mesh;
             i = i + 1;
@@ -4007,8 +3994,7 @@ void SpeedTreeModel::BuildIndexBuffers(void *vertexBuffers, unsigned int baseVer
             {
                 int n = lists->stripLengths[i][0];
                 void *buf = dev->CreateIndexStream(lists->strips[i][0], n * 4, 2, 1);
-                unsigned int tmpBuf = (unsigned int)buf;
-                indexBufferHandles.push_back(reinterpret_cast<Graphics::RenderStream *>(tmpBuf));
+                indexBufferHandles.push_back(static_cast<Graphics::RenderStream *>(buf));
                 KindGeometry *current = geom;
                 value = dev->CreateIndexedBatch(buf, vertexBuffers, n, 1, baseVertex, 0, 0, current->vertexElements,
                                                 current->vertexCount, 0, 0);

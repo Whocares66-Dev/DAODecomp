@@ -13,8 +13,12 @@ void __cdecl FUN_00431FA0(MemberCallback *, int, int); // 0x00431FA0
 struct MemberCallback
 {
     typedef void(__cdecl *Dispatch)(MemberCallback *, int, int);
+    typedef void(__cdecl *PacketDispatch)(MemberCallback *, TxnPacket *, int);
+    typedef void(__cdecl *StatusDispatch)(MemberCallback *, TxnPacket *, const void *, unsigned);
     typedef void(__thiscall *Method)(void *, int, int);
     typedef void(__cdecl *PlainCallback)(int, int);
+    typedef void(__cdecl *PacketPlainCallback)(TxnPacket *, int);
+    typedef void(__cdecl *StatusPlainCallback)(TxnPacket *, const void *, unsigned);
 
     void Invoke(TxnPacket *fields, int status); // 0x004213E0
 
@@ -24,10 +28,12 @@ struct MemberCallback
 
     // A plain-function callback: the descriptor is cleared, then the function
     // goes in the first storage word (0x00424EC0, 0x00424F80).
-    __forceinline explicit MemberCallback(PlainCallback callback) : dispatch(0), receiver(0)
+    template <class Arg1, class Arg2> __forceinline explicit MemberCallback(void(__cdecl *callback)(Arg1, Arg2))
     {
+        dispatch = 0;
+        receiver = 0;
         memset(storage.words, 0, sizeof(storage.words));
-        storage.plain = callback;
+        memcpy(storage.words, &callback, sizeof(callback));
     }
 
     __forceinline void Clear()
@@ -76,13 +82,25 @@ struct MemberCallback
         Init(FUN_00431FA0, owner, &callback, sizeof(callback));
     }
 
-    Dispatch dispatch;
-    void *receiver;
     union {
-        Method method;
-        PlainCallback plain;
-        unsigned words[4];
-    } storage;
+        struct
+        {
+            union {
+                Dispatch dispatch;
+                PacketDispatch packetDispatch;
+                StatusDispatch statusDispatch;
+            };
+            void *receiver;
+            union {
+                Method method;
+                PlainCallback plain;
+                PacketPlainCallback packetPlain;
+                StatusPlainCallback statusPlain;
+                unsigned words[4];
+            } storage;
+        };
+        int rawWords[6];
+    };
 };
 
 typedef char MemberCallback_size[sizeof(MemberCallback) == 0x18 ? 1 : -1];

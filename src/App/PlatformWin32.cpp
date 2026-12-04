@@ -11,6 +11,7 @@
 #include "Eclipse/SplashScreen.h"
 #include "Graphics.h"
 #include "Graphics/GraphicsDriver.h"
+#include "Graphics/ISceneInstance.h"
 #include "Input/DeviceStates.h"
 #include "Multithreading/ThreadManager.h"
 #include "Physics/PhysicsManager.h"
@@ -42,11 +43,9 @@ int g_splashWindowX;
 int g_splashWindowY;
 } // namespace Eclipse
 
-// The ISceneInstance::umbraScene member is at +0xD4. Its header defines a
-// second EclipseUmbraScene, so use the authoritative Umbra type here.
 static __forceinline Renderer::EclipseUmbraScene *GetUmbraScene(Graphics::ISceneInstance *scene)
 {
-    return *reinterpret_cast<Renderer::EclipseUmbraScene *const *>(reinterpret_cast<const char *>(scene) + 0xD4);
+    return scene->umbraScene;
 }
 
 // FUNCTION: 0x004138F0
@@ -770,12 +769,8 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             input.hotkeyCode = 0xb7;
             ECInput::Event event(input.hotkeyWord.MakeKeyboard(&input.hotkeyCode, &input.hotkeyMods),
                                  &input.hotkeyState.value, 0, 0);
-            typedef void (RawInputWin32::*SetPendingEventByVal)(ECInput::Event);
-            SetPendingEventByVal setPending = reinterpret_cast<SetPendingEventByVal>(
-                static_cast<void (RawInputWin32::*)(unsigned int, unsigned int, unsigned int, unsigned int)>(
-                    &RawInputWin32::SetPendingEvent));
-            (static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
-                 ->*setPending)(event);
+            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+                ->SetPendingEvent(event);
         }
         result = DefWindowProcW(hwnd, msg, wp, lp);
         goto done;
@@ -803,12 +798,8 @@ int __stdcall Eclipse::PlatformWin32::OnWindowMessage(PlatformWin32 *self, HWND 
             input.releaseCode = 0xb7;
             ECInput::Event event(input.releaseWord.MakeKeyboard(&input.releaseCode, &input.releaseMods),
                                  &input.releaseState.value, 0, 0);
-            typedef void (RawInputWin32::*SetPendingEventByVal)(ECInput::Event);
-            SetPendingEventByVal setPending = reinterpret_cast<SetPendingEventByVal>(
-                static_cast<void (RawInputWin32::*)(unsigned int, unsigned int, unsigned int, unsigned int)>(
-                    &RawInputWin32::SetPendingEvent));
-            (static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
-                 ->*setPending)(event);
+            static_cast<RawInputWin32 *>(static_cast<DeviceStates *>(DeviceStates::Get())->GetRawInputDevice())
+                ->SetPendingEvent(event);
         }
         else
             self->QueueKeyEvent(wp, lp, false);

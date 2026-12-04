@@ -2,70 +2,16 @@
 // (tools/tu_restore.py).
 
 #include "Graphics/Texture.h"
+#include "Graphics/TextureInternal.h"
+#include "Graphics/GraphicsDriver.h"
 #include "TexManager/TextureManager.h"
 
 namespace Graphics
 {
-class NativeTexture
+class NativeTexture : public TextureInternal
 {
-  public:
-    virtual void Slot0();
-    virtual int GetType();
-    virtual void vslot2();
-    virtual void vslot3();
-    virtual void vslot4();
-    virtual void vslot5();
-    virtual void vslot6();
-    virtual void vslot7();
-    virtual void vslot8();
-    virtual void vslot9();
-    virtual void vslot10();
-    virtual void vslot11();
-    virtual void vslot12();
-    virtual void vslot13();
-    virtual void vslot14();
-    virtual void vslot15();
-    virtual bool Lock(void *, void *, void *, void *);
-    virtual bool slot17();
-    virtual void vslot18();
-    virtual void Unk19(int);
-    struct FootprintSubobject : IMemoryFootprint
-    {
-        virtual void GetMemoryFootprint(int *, int *);
-    };
-    FootprintSubobject footprint;
 };
-
 } // namespace Graphics
-
-class NativeTexture
-{
-  public:
-    virtual void slot0();
-    virtual void slot1();
-    virtual void slot2();
-    virtual void slot3();
-    virtual void slot4();
-    virtual void slot5();
-    virtual void slot6();
-    virtual void slot7();
-    virtual void slot8();
-    virtual void slot9();
-    virtual void slot10();
-    virtual void slot11();
-    virtual void slot12();
-    virtual void slot13();
-    virtual void slot14();
-    virtual void slot15();
-    virtual void slot16();
-    virtual bool slot17();
-};
-
-namespace Graphics
-{
-class NativeTexture;
-
-}
 
 // From src/Rendering/0x0053BF50_Graphics_Texture_GetType.cpp
 // FUNCTION: 0x0053BF50
@@ -75,7 +21,7 @@ int Graphics::Texture::GetType()
     {
         return 0;
     }
-    return nativeTexture->GetType();
+    return nativeTexture->GetKind();
 }
 
 // From src/Rendering/0x0053BF70_Graphics_Texture_BindToStage.cpp
@@ -86,12 +32,10 @@ void Graphics::Texture::BindToStage(int stage, void *driver)
     {
         if (overrideTexture != 0)
         {
-            void **vt = *(void ***)driver;
-            ((void(__thiscall *)(void *, void *, int))vt[71])(driver, overrideTexture, stage);
+            static_cast<Graphics::GraphicsDriver *>(driver)->SetTexture(overrideTexture, stage);
             return;
         }
-        void **vt = *(void ***)driver;
-        ((void(__thiscall *)(void *, void *, int))vt[71])(driver, nativeTexture, stage);
+        static_cast<Graphics::GraphicsDriver *>(driver)->SetTexture(nativeTexture, stage);
     }
 }
 
@@ -111,7 +55,7 @@ void Graphics::Texture::GetMemoryFootprint(int *first, int *second)
     if (nativeTexture != 0)
     {
         int b, a;
-        nativeTexture->footprint.GetMemoryFootprint(&a, &b);
+        nativeTexture->GetMemoryFootprint(&a, &b);
         *first += a;
         *second += b;
     }
@@ -123,7 +67,7 @@ void Graphics::Texture::CollectResourceFootprint(int arg)
 {
     if (nativeTexture)
     {
-        nativeTexture->Unk19(arg);
+        nativeTexture->CollectResourceFootprint(reinterpret_cast<MemoryFootprintTally *>(arg));
     }
 }
 
@@ -133,7 +77,8 @@ bool Graphics::Texture::Lock(void *a, void *b, void *c, void *d)
 {
     if (nativeTexture == 0)
         return false;
-    return nativeTexture->Lock(a, b, c, d);
+    return nativeTexture->LockTopLevel(static_cast<int *>(a), static_cast<int *>(b), static_cast<int *>(c),
+                                       static_cast<void **>(d));
 }
 
 // FUNCTION: 0x0053BFC0
@@ -148,7 +93,7 @@ bool Graphics::Texture::Unlock()
 {
     if (nativeTexture == 0)
         return false;
-    return ((NativeTexture *)nativeTexture)->slot17();
+    return nativeTexture->UnlockTopLevel();
 }
 
 // From src/Rendering/0x0053C080_Graphics_Texture_ReleaseNative.cpp
@@ -159,7 +104,7 @@ void Graphics::Texture::ReleaseNative()
     if (ownsNative && nativeTexture)
     {
         TexManager::TextureManager *m = TexManager::TextureManager::Get();
-        m->ReleaseDeviceTexture(reinterpret_cast<TextureInternal *>(nativeTexture));
+        m->ReleaseDeviceTexture(nativeTexture);
     }
     nativeTexture = 0;
     UnlockMutex();
@@ -184,7 +129,7 @@ Graphics::Texture::~Texture()
 // FUNCTION: 0x00423ED0
 void Graphics::Texture::SetNativeTexture(TextureInternal *tex)
 {
-    nativeTexture = reinterpret_cast<NativeTexture *>(tex);
+    nativeTexture = static_cast<NativeTexture *>(tex);
 }
 
 void Graphics::Texture::SetOverrideTexture(void *tex)

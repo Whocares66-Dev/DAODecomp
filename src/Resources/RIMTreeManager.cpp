@@ -214,26 +214,6 @@ void RIMTreeManager::Clear()
     }
 }
 
-namespace
-{
-struct TreeName
-{
-    __declspec(align(4)) unsigned char storage[sizeof(ECBase::ECString)];
-    TreeName(Gff4::StructReader &reader, unsigned int fieldId, const ECBase::ECString &fallback)
-    {
-        typedef void *(Gff4::StructReader::*ReadWStringInto)(void *, unsigned int, const ECBase::ECString &);
-        ReadWStringInto fn = reinterpret_cast<ReadWStringInto>(
-            static_cast<ECBase::ECString (Gff4::StructReader::*)(unsigned int, const ECBase::ECString &)>(
-                &Gff4::StructReader::ReadWStringById));
-        (reader.*fn)(storage, fieldId, fallback);
-    }
-    ~TreeName()
-    {
-        reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
-    }
-};
-} // namespace
-
 // From src/Resources/0x00A59CB0_RIMTreeManager_ReadTree.cpp
 // FUNCTION: 0x00A59CB0
 bool RIMTreeManager::ReadTree(Gff4::StructReader *reader, const ECBase::ECString *parentName)
@@ -245,10 +225,10 @@ bool RIMTreeManager::ReadTree(Gff4::StructReader *reader, const ECBase::ECString
 
     if (rootTree && !parentName)
     {
-        TreeName name(field, 0xcdd, ECBase::ECString());
+        ECBase::ECString name = field.ReadWStringById(0xcdd, ECBase::ECString());
         RIMTree *loaded = rootTree;
         ECBase::ECString *loadedName = &loaded->name;
-        if (reinterpret_cast<ECBase::ECString *>(&name)->EqualsNoCase(*loadedName) == true)
+        if (name.EqualsNoCase(*loadedName) == true)
             result = false;
     }
 

@@ -33,9 +33,9 @@ template <> __declspec(noinline) std::basic_string<wchar_t>::~basic_string();
 
 // The exe pushes these IDs through the pointer-element push_back; the objects are the unsigned/int arrays
 // FloatyLayer reads (same layout).
-template <class P, class T> static __forceinline ECBase::ECDynArray<P> &AsPointers(ECBase::ECDynArray<T> &a)
+template <class P, class T> static __forceinline void PushAsPointer(ECBase::ECDynArray<T> &a, const T &value)
 {
-    return reinterpret_cast<ECBase::ECDynArray<P> &>(a);
+    reinterpret_cast<ECBase::ECDynArray<P> &>(a).push_back(reinterpret_cast<P const &>(value));
 }
 
 extern ECBase::ECDynArray<unsigned int> g_floatyBatchCreateIDs;
@@ -221,15 +221,15 @@ void OffscreenIndicatorFloaty::OnSignalDamage(void *creature)
 // FUNCTION: 0x007647B0
 void Floaty::QueueCreate(int symbolId)
 {
-    AsPointers<void *>(g_floatyBatchCreateIDs).push_back(reinterpret_cast<void *const &>(floatyId));
-    AsPointers<int *>(g_floatyBatchCreateSymbolIDs).push_back(reinterpret_cast<int *const &>(symbolId));
+    PushAsPointer<void *>(g_floatyBatchCreateIDs, floatyId);
+    PushAsPointer<int *>(g_floatyBatchCreateSymbolIDs, symbolId);
 }
 
 // From src/GUI/0x007647D0_Floaty_QueueDestroy.cpp
 // FUNCTION: 0x007647D0
 void Floaty::QueueDestroy()
 {
-    AsPointers<void *>(g_floatyBatchDestroyIDs).push_back(reinterpret_cast<void *const &>(floatyId));
+    PushAsPointer<void *>(g_floatyBatchDestroyIDs, floatyId);
 }
 
 // From src/GUI/0x007647E0_Floaty_Show.cpp
@@ -237,7 +237,7 @@ void Floaty::QueueDestroy()
 void Floaty::Show()
 {
     visible = true;
-    AsPointers<void *>(g_floatyBatchShowIDs).push_back(reinterpret_cast<void *const &>(floatyId));
+    PushAsPointer<void *>(g_floatyBatchShowIDs, floatyId);
 }
 
 // From src/GUI/0x00764800_Floaty_Hide.cpp
@@ -245,7 +245,7 @@ void Floaty::Show()
 void Floaty::Hide()
 {
     visible = false;
-    AsPointers<void *>(g_floatyBatchHideIDs).push_back(reinterpret_cast<void *const &>(floatyId));
+    PushAsPointer<void *>(g_floatyBatchHideIDs, floatyId);
 }
 
 // From src/GUI/0x00764820_Floaty_Update.cpp
@@ -525,7 +525,7 @@ void MessageFloaty::SetMessage(ECBase::ECString *text, int style, unsigned int c
             if (this->target != 0)
             {
                 CCObject *object = this->target;
-                *reinterpret_cast<__m128 *>(&this->Floaty::fixedWorldPosition) = object->position.v;
+                _mm_store_ps(&this->Floaty::fixedWorldPosition.x, object->position.v);
                 void *volatile &targetAfterPosition = targetObject;
                 double t = static_cast<CCObject *>(targetAfterPosition)->GetHeight(false) + 0.10000000149011612;
                 this->useFixedPosition = true;
@@ -536,10 +536,10 @@ void MessageFloaty::SetMessage(ECBase::ECString *text, int style, unsigned int c
     }
     this->duration = (float)(duration + 2.0);
 done:
-    AsPointers<void *>(g_floatyBatchUpdateMessageIDs).push_back(reinterpret_cast<void *const &>(floatyId));
+    PushAsPointer<void *>(g_floatyBatchUpdateMessageIDs, floatyId);
     g_floatyBatchUpdateMessageStrings.push_back(*text);
     g_floatyBatchUpdateMessageStyles.push_back(style);
-    AsPointers<void *>(g_floatyBatchUpdateMessageColours).push_back(reinterpret_cast<void *const &>(colour));
+    PushAsPointer<void *>(g_floatyBatchUpdateMessageColours, colour);
     g_floatyBatchUpdateMessageDurations.push_back(duration);
 }
 
@@ -547,7 +547,7 @@ done:
 // FUNCTION: 0x007651F0
 void IconFloaty::SetIcon(const std::wstring *name)
 {
-    AsPointers<void *>(g_floatyBatchUpdateIconIDs).push_back(reinterpret_cast<void *const &>(this->floatyId));
+    PushAsPointer<void *>(g_floatyBatchUpdateIconIDs, this->floatyId);
     g_floatyBatchUpdateIconNames.push_back(*reinterpret_cast<const ECBase::ECString *>(name));
 }
 
@@ -566,7 +566,7 @@ void OffscreenIndicatorFloaty::Update(float dt)
             return;
         }
     }
-    CCObject *obj = reinterpret_cast<FloatyTarget *&>(Floaty::targetObject)->GetCreature();
+    CCObject *obj = static_cast<FloatyTarget *>(Floaty::targetObject)->GetCreature();
     if (obj == 0)
     {
         return;
@@ -606,7 +606,7 @@ LAB_show:
     }
     lastScreenY = a0;
     lastScreenX = *(int *)&dt;
-    AsPointers<void *>(g_floatyBatchUpdateOffscreenIDs).push_back(reinterpret_cast<void *const &>(floatyId));
+    PushAsPointer<void *>(g_floatyBatchUpdateOffscreenIDs, floatyId);
     g_floatyBatchUpdateOffscreenTypes.push_back(*(unsigned int *)&a1);
     g_floatyBatchUpdateOffscreenXs.push_back(*(unsigned int *)&dt);
     g_floatyBatchUpdateOffscreenYs.push_back(*(unsigned int *)&a0);

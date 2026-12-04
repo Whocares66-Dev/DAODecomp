@@ -29,7 +29,14 @@ extern template void ListenerList::Notify1<ConnectionListener>(void (ConnectionL
 extern template void ListenerList::Notify1<ConnectionListener, void>(void (ConnectionListener::*)(void *), void *);
 
 int FUN_0041E7E0(int, int, int);
-void __fastcall FUN_004361C0(TextStore *, int, const eastl::string *);
+
+namespace Fesl
+{
+__forceinline NameRequest::~NameRequest()
+{
+    SetStrings(0, 0);
+}
+} // namespace Fesl
 
 struct AwardOwnerFields
 {
@@ -86,10 +93,8 @@ void Fesl::ConnectionState12::FUN_00434880(Fesl::TxnPacket *result, int unused)
     }
     if (code == 0xa0 && record->flag)
     {
-        char storage[sizeof(NameActivation)];
-        new (storage) NameActivation(record);
-        dispatcher->EnterState(13, storage);
-        reinterpret_cast<NameActivation *>(storage)->record.SetStrings(0, 0);
+        NameActivation activation(record);
+        dispatcher->EnterState(13, &activation);
         return;
     }
     ConnectionStateMachine *owner = static_cast<ConnectionStateMachine *>(dispatcher);
@@ -134,36 +139,24 @@ void Fesl::CountryTable::vf10(const char *code, int destination)
     {
         // HACK(0x00435C60): eastl's erase written out on the vector's pointers; the exe re-reads begin and end after
         // the bounds check, which eastl::vector::erase does not.
-        int **v = reinterpret_cast<int **>(entries); // HACK(0x00435C60)
-        if (v && (int)index < v[1] - v[0] && (int)index >= 0)
+        Entries *v = entries;
+        if (v && (int)index < v->mpEnd - v->mpBegin && (int)index >= 0)
         {
-            int *pos = ((int *volatile *)v)[0] + index; // HACK(0x00435C60)
-            int value = *pos;
-            int *last = ((int *volatile *)v)[1]; // HACK(0x00435C60)
+            Entry **pos = (*(Entry * *volatile *)&v->mpBegin) + index; // HACK(0x00435C60)
+            Entry *value = *pos;
+            Entry **last = *(Entry * *volatile *)&v->mpEnd; // HACK(0x00435C60)
             if (pos + 1 < last)
                 eastl::copy(pos + 1, last, pos);
-            --v[1]; // HACK(0x00435C60)
-            Fesl::Allocator::GetInstance()->vf08_Free((void *)value, 0);
+            --v->mpEnd; // HACK(0x00435C60)
+            Fesl::Allocator::GetInstance()->vf08_Free(value, 0);
         }
         if (entries)
         {
-            Entry *p = (Entry *)Fesl::Allocator::GetInstance()->vf07_Allocate(0x90, 0);
-            int value = (int)p;
+            Entry *p = static_cast<Entry *>(Fesl::Allocator::GetInstance()->vf07_Allocate(0x90, 0));
             if (p)
                 memset(p, 0, 0x90);
             *p = record;
-            // HACK(0x00435C60): the vector's insert written out on its three pointers (eastl's insert keeps p out
-            // of ebx); the slow path is the shared out-of-line insert body 0x00434ED0.
-            int **v = reinterpret_cast<int **>(entries);              // HACK(0x00435C60)
-            int *pos = v[0] + destination;                            // HACK(0x00435C60)
-            if (v[1] == v[2] || pos != v[1])                          // HACK(0x00435C60)
-                reinterpret_cast<PtrVector *>(v)->Insert(pos, value); // HACK(0x00435C60)
-            else
-            {
-                int *last = v[1]++; // HACK(0x00435C60)
-                if (last)
-                    *last = (int)p;
-            }
+            entries->insert(entries->mpBegin + destination, p);
         }
     }
 }
@@ -179,7 +172,7 @@ void Fesl::ConnectionState12::FUN_00436410(Fesl::TxnPacket *input, int unused)
     if (error)
     {
         Fesl::Debug::GetInstance()->Printf(0x80, "ConnMgr: Error enumerating Personas (%d)\n", error);
-        reinterpret_cast<TextStore *>(&list->strings)->Clear();
+        list->Clear();
     }
     else
     {
@@ -188,13 +181,12 @@ void Fesl::ConnectionState12::FUN_00436410(Fesl::TxnPacket *input, int unused)
         char *buffer = (char *)bufferWords;
         while (tags.ReadNext(buffer, 256))
             ++count;
-        reinterpret_cast<TextStore *>(&list->strings)->Reserve(count);
-        reinterpret_cast<int *>(&tags)[1] = 0;
+        list->Reserve(count);
+        tags.Reset();
         while (tags.ReadNext(buffer, 256))
         {
             eastl::string value(buffer);
-            ((void(__thiscall *)(TextStore *, const eastl::string *))FUN_004361C0)(
-                reinterpret_cast<TextStore *>(&list->strings), &value);
+            list->Append(&value);
         }
     }
     static_cast<ConnectionStateMachine *>(dispatcher)

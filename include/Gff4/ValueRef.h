@@ -1,6 +1,11 @@
 #pragma once
 #include "Math/Vector4f.h"
 
+namespace ECBase
+{
+class ECString;
+}
+
 namespace Gff4
 {
 struct ValueBlock;
@@ -11,7 +16,7 @@ class ValueRef
     // 16-aligned: LoadFBEffectFromGFF 0x00457DF0 aligns its frame for the result
     Math::Vector4f ReadVector4();
     unsigned int ReadDword();
-    void *ReadString(void *outWString);
+    ECBase::ECString ReadString();
     ValueBlock *block; // +0x0
     int imageSize;     // +0x4 image byte size (also field list count in StructReader::ReadList)
     int offset;        // +0x8

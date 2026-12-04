@@ -608,7 +608,7 @@ void *GraphicsStructures::GraphicsStructuresManager::CreatePolygonObject(void *p
     }
     TriangulatePolygon(&indices, &pointsArr, &triangles);
     Graphics::IBaseObject *prim = CreatePolygonPrimitive(
-        reinterpret_cast<const Vector3f *>(points), count, reinterpret_cast<const Vector3f *>(&triangles[0]),
+        static_cast<const Vector3f *>(points), count, reinterpret_cast<const Vector3f *>(&triangles[0]),
         static_cast<int>(triangles.size), reinterpret_cast<const Math::Vector4f *>(a),
         reinterpret_cast<const Math::Vector4f *>(b));
     Object *this_00;
@@ -1408,7 +1408,7 @@ struct ClothChildRef_5918A0 : Gff4::GenericRef
 // the vector's four words at once (movaps): the description keeps the fourth as padding
 static __forceinline void StoreVector_5918A0(float *dst, const Math::Vector4f &v)
 {
-    *reinterpret_cast<__m128 *>(dst) = v.v;
+    _mm_store_ps(dst, v.v);
 }
 
 struct AmbientChildRef : Gff4::GenericRef

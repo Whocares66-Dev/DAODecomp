@@ -40,7 +40,7 @@ class ShapePrototype : public Graphics::IMemoryFootprint
     virtual void GetMemoryFootprint(int *size, int *other);
     virtual ShapePrototype *Clone();
     void SetPose(const IntVec4 &a, const Math::Vec4a &b);
-    void GetLocalPose(Math::Matrix4x4f *__restrict out);
+    Math::Matrix4x4f *GetLocalPose(Math::Matrix4x4f *__restrict out);
     void CopyCommonFieldsTo(void *dest);
     int kind;
     ECBase::ECString name8; // shape name

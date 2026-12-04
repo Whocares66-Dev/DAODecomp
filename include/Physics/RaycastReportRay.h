@@ -26,8 +26,7 @@ class RaycastReportRay : public NxUserRaycastReport
   public:
     // inline: PhysicsScene::RaycastAllRay 0x0082E830 builds it on its stack
     // (vftable, the result list, 0)
-    RaycastReportRay(int hits)
-        : results(reinterpret_cast<std::vector<Math::CollisionOutputParameter> *>(hits)), ignored(0)
+    RaycastReportRay(void *hits) : results(static_cast<std::vector<Math::CollisionOutputParameter> *>(hits)), ignored(0)
     {
     }
     virtual bool onHit(const NxRaycastHit &hit); // slot 0, 0x00829900

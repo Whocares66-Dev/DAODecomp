@@ -20,8 +20,8 @@ int Fesl::DebugImpl::vf18(const char *expr, const char *file, int line)
     {
         NullLogger::GetInstance()->vf18(line, "", file, expr, expr);
     }
-    if (flushCallback)
-        reinterpret_cast<void(__cdecl *)(const char *, const char *, int)>(flushCallback)(expr, file, line);
+    if (assertCallback)
+        assertCallback(expr, file, line);
     return 0;
 }
 

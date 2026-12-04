@@ -109,8 +109,7 @@ void Math::Sphere::TransformPositionInPlace(float *matrix)
     v.z = center.z;
     v.w = 1.0f;
     Homogeneous::Vector4f out;
-    float *r = ((float *(__cdecl *)(float *, float *, float *))Math::Matrix4x4f::MultiplyVector4)((float *)&out, matrix,
-                                                                                                  (float *)&v);
+    float *r = Math::Matrix4x4f::MultiplyVector4(&out.x, matrix, &v.x);
     Homogeneous::Vector4f res;
     res.x = r[0];
     res.y = r[1];

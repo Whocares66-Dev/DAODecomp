@@ -162,9 +162,8 @@ class PhysicsScene : public IPhysicsScene
     // overlapping the sphere
     void AddRadialImpulse(const float *position, float magnitude, float radius);
     void SetClothParameter(NxCloth *nxCloth, float value,
-                           int parameter); // 0x0082C860
-    void QueueObjectRelease(void *object); // 0x00829C30
-    void QueueObjectRelease(PhysicsActor *actor);
+                           int parameter);                       // 0x0082C860
+    void QueueObjectRelease(void *object);                       // 0x00829C30
     void QueueClothRelease(PhysicsCloth *cloth);                 // 0x00829D90
     void QueueControllerRelease(IPhysicsController *controller); // 0x00829E10
     void PushFilter(bool value, const NxGroupsMask &a,

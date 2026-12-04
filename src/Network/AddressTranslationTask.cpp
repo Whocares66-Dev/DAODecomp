@@ -1,4 +1,5 @@
 #include "AddressTranslationTask.h"
+#include "INetLayer.h"
 
 struct hostent;
 
@@ -8,20 +9,19 @@ extern "C" __declspec(dllimport) hostent *__stdcall gethostbyname(const char *na
 // FUNCTION: 0x00A41560
 int AddressTranslationTask::Execute(float unused)
 {
-    void *obj = holder18->sub;
+    INetLayer *obj = static_cast<INetLayer *>(holder18->sub);
     hostent *phVar2 = gethostbyname(hostName.c_str());
     int result;
     if (obj != 0)
     {
-        void **vt = *(void ***)obj;
-        ((void(__thiscall *)(void *, hostent *))vt[0x13c / 4])(obj, phVar2);
+        obj->SetResolvedHost(phVar2);
         result = 3;
     }
     else
     {
         result = 5;
     }
-    ((void(__thiscall *)(void *, int))(*(void ***)this)[0])(this, 1);
+    delete this;
     return result;
 }
 

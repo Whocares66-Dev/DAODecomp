@@ -5,7 +5,6 @@
 #include "D3DDriver/D3DBatch.h"
 #include "D3DDriver/D3DIndexStreamDriver.h"
 #include <stddef.h>
-class StreamBinding;
 class VertexDeclaration;
 namespace D3DDriver
 {
@@ -29,12 +28,12 @@ class D3DBatchIndex : public D3DDriver::D3DBatch
     virtual void SetMinVertexIndex(unsigned int index)
     {
         minVertexIndex = index;
-    }                                 // override slot 10, 0x0089AFA0
+    } // override slot 10, 0x0089AFA0
     virtual int GetResourceContext(); // override slot 11, 0x004FE900
     virtual void SetIndexStream(void *stream)
     {
         indexStream = (Graphics::IndexRenderStream *)stream;
-    }                                                                             // override slot 13, 0x0089AF90
+    } // override slot 13, 0x0089AF90
     virtual void CollectResourceFootprint(Graphics::MemoryFootprintTally *tally); // override slot 14, 0x00870F20
     virtual void Draw(D3DStateCache *cache, unsigned a2, unsigned a3, unsigned a4,
                       unsigned a5); // override slot 15, 0x00870DE0 (a5: an index
@@ -49,7 +48,7 @@ class D3DBatchIndex : public D3DDriver::D3DBatch
     void DrawRange(D3DStateCache *cache, int baseVertexIndex, int minVertexIndex, int numVertices, int startIndex,
                    int primCount, int instances, int offset, int single,
                    Graphics::IndexRenderStream *indexStreamOverride); // 0x00870E70
-    void UnbindStreams(D3DStateCache *volatile cache, StreamBinding *binding,
+    void UnbindStreams(D3DStateCache *volatile cache, const VertexStreamBinding *binding,
                        int unused); // 0x00870C90
 
     Graphics::IndexRenderStream *indexStream; // +0x6C structs.csv (its slot 5 CollectResourceFootprint,

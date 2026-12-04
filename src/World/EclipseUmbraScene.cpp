@@ -99,7 +99,7 @@ unsigned __int64 EclipseUmbraScene::s_nonOpaquePassMask;
 
 static __forceinline SceneObjectList *GetSceneObjects(Graphics::ISceneInstance *scene)
 {
-    return reinterpret_cast<SceneObjectList *>(scene->GetObjects());
+    return static_cast<SceneObjectList *>(scene->GetObjects());
 }
 
 static __forceinline void SetRenderableFlags(Graphics::IRenderableNode *node, unsigned int flags)
@@ -284,7 +284,7 @@ bool EclipseUmbraScene::ApplyCutoffToNode(Graphics::IRenderableNode *node)
         int kind = renderable->GetKind();
         if (kind == 1)
         {
-            ObjectNodeMesh *mesh = reinterpret_cast<ObjectNodeMesh *>(reinterpret_cast<char *>(node) - 0x180);
+            ObjectNodeMesh *mesh = &static_cast<ObjectNodeMesh &>(*node);
             if (mesh->GetByte1C9())
             {
                 return ApplyCutoffToMesh(mesh);
@@ -292,7 +292,7 @@ bool EclipseUmbraScene::ApplyCutoffToNode(Graphics::IRenderableNode *node)
         }
         else if (kind == 6 || kind == 7 || kind == 0x13 || kind == 0x14)
         {
-            ObjectNodeEmitter *emitter = reinterpret_cast<ObjectNodeEmitter *>(reinterpret_cast<char *>(node) - 0x180);
+            ObjectNodeEmitter *emitter = &static_cast<ObjectNodeEmitter &>(*node);
             Object *owner = emitter->owner;
             __assume(owner != 0);
             if (static_cast<Graphics::IBaseObject *>(owner)->GetFlags() & 8)
@@ -302,8 +302,7 @@ bool EclipseUmbraScene::ApplyCutoffToNode(Graphics::IRenderableNode *node)
         }
         else if (kind == 0x16)
         {
-            ObjectNodeEmitterGroup *group =
-                reinterpret_cast<ObjectNodeEmitterGroup *>(reinterpret_cast<char *>(node) - 0x180);
+            ObjectNodeEmitterGroup *group = &static_cast<ObjectNodeEmitterGroup &>(*node);
             Object *owner = group->owner;
             __assume(owner != 0);
             if (static_cast<Graphics::IBaseObject *>(owner)->GetFlags() & 8)
@@ -345,7 +344,7 @@ void EclipseUmbraScene::ResolveVisibilityAndDraw(ICameraInternal *view)
     if (renderingSuspended != 1)
     {
         viewCamera = view;
-        SpeedTree::SetCameraAndLodFactor(reinterpret_cast<Graphics::ICamera *>(view));
+        SpeedTree::SetCameraAndLodFactor(static_cast<Graphics::ICamera *>(view));
         view->GetPosition(&viewPosition.x);
         ClearObjectsVisibleFlag();
         UpdateUmbraCamera(view);
@@ -568,7 +567,7 @@ void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node)
     {
     case 6:
     case 7:
-        emitter = reinterpret_cast<GraphicsStructures::ObjectNodeEmitter *>(reinterpret_cast<char *>(node) - 0x180);
+        emitter = &static_cast<GraphicsStructures::ObjectNodeEmitter &>(*node);
         emitters.RemoveValue(emitter);
         break;
     }
@@ -597,9 +596,7 @@ void EclipseUmbraScene::RemoveNode(Graphics::IRenderableNode *node)
 void EclipseUmbraScene::RemoveObject(Graphics::IBaseObject *objectInterface)
 {
     GraphicsStructures::Object *object = static_cast<GraphicsStructures::Object *>(objectInterface);
-    char *objectData = reinterpret_cast<char *>(object);
-    Graphics::IBaseObject *base = reinterpret_cast<Graphics::IBaseObject *>(objectData + 8);
-    unsigned int flags = base->GetFlags();
+    unsigned int flags = object->GetFlags();
     if ((flags & 0x100) != 0 && object->umbraProxy != 0)
     {
         UmbraBinding *binding = static_cast<UmbraBinding *>(object->umbraProxy);
@@ -615,8 +612,7 @@ void EclipseUmbraScene::RemoveObject(Graphics::IBaseObject *objectInterface)
         object->umbraProxy = 0;
         return;
     }
-    Graphics::IRenderable *renderable = reinterpret_cast<Graphics::IRenderable *>(objectData + 4);
-    RenderableNodes *nodes = renderable->GetRenderableNodes();
+    RenderableNodes *nodes = object->GetRenderableNodes();
     unsigned int index = 0;
     if (nodes->size() > 0)
     {

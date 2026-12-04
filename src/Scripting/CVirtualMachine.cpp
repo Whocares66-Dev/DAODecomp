@@ -302,8 +302,7 @@ int CVirtualMachine::PushScript(CVirtualMachineScript *scriptState)
         }
     }
 
-    ECBase::ECString &(ECBase::ECString::*assign)(const ECBase::ECString &) = &ECBase::ECString::operator=;
-    (scripts[nestingLevel].name.*assign)(scriptState->name);
+    scripts[nestingLevel].name = scriptState->name;
     scripts[nestingLevel].savedStack = scriptState->savedStack;
     scripts[nestingLevel].savedSp = scriptState->savedSp;
     scripts[nestingLevel].startAddress = scriptState->startAddress;
@@ -510,9 +509,8 @@ int CVirtualMachine::StackPopValue(ScriptStackValue *value)
     else
     {
         --count;
-        typedef void (ScriptStackValue::*InitMethod)(int, void *, CVirtualMachineStack *);
-        (value->*reinterpret_cast<InitMethod>(&StackValueEntry::FUN_00A2DB10))(stack.tags[count], &stack.values[count],
-                                                                               &stack);
+        void (StackValueEntry::*initFn)(int, void *, CVirtualMachineStack *) = &StackValueEntry::FUN_00A2DB10;
+        (reinterpret_cast<StackValueEntry *>(value)->*initFn)(stack.tags[count], &stack.values[count], &stack);
         stack.Truncate(count);
         return 1;
     }

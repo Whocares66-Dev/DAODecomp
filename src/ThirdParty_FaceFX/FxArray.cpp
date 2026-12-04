@@ -21,6 +21,11 @@ namespace OC3Ent
 namespace Face
 {
 
+union VersionSlot {
+    unsigned int raw;
+    unsigned short value;
+};
+
 template <>
 __forceinline FxArray<FxAnim::NamedValue>::FxArray(unsigned int reserve) : FxArrayStorage<FxAnim::NamedValue>(reserve)
 {
@@ -243,8 +248,9 @@ template <> FxArchive &FxArray<FxAnimGroup>::Serialize(FxArchive &arc)
 {
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
-        unsigned int version = 0;
-        arc.operator<<(reinterpret_cast<unsigned short &>(version));
+        VersionSlot version;
+        version.raw = 0;
+        arc.operator<<(version.value);
     }
     unsigned int length = count;
     arc.operator<<(length);
@@ -416,8 +422,9 @@ template <> FxArchive &FxArray<FxAnim::NamedValue>::Serialize(FxArchive &archive
 {
     if (archive.GetArchiveVersion() < 1700 && archive.IsLoading())
     {
-        unsigned int version = 0;
-        archive.operator<<(reinterpret_cast<unsigned short &>(version));
+        VersionSlot version;
+        version.raw = 0;
+        archive.operator<<(version.value);
     }
     unsigned int length = count;
     archive.operator<<(length);
@@ -481,8 +488,9 @@ template <> FxArchive &FxArray<FxAnim>::Serialize(FxArchive &arc)
 {
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
-        unsigned int version = 0;
-        arc.operator<<(reinterpret_cast<unsigned short &>(version));
+        VersionSlot version;
+        version.raw = 0;
+        arc.operator<<(version.value);
     }
     unsigned int length = count;
     arc.operator<<(length);
@@ -772,8 +780,9 @@ template <> FxArchive &FxArray<unsigned int>::Serialize(FxArchive &input)
     FxArchive *archive = &input;
     if (archive->GetArchiveVersion() < 1700 && archive->IsLoading())
     {
-        unsigned version = 0;
-        archive->operator<<(reinterpret_cast<unsigned short &>(version));
+        VersionSlot version;
+        version.raw = 0;
+        archive->operator<<(version.value);
     }
     unsigned length = count;
     archive->operator<<(length);
@@ -803,8 +812,9 @@ template <> FxArchive &FxArray<float>::Serialize(FxArchive &input)
     FxArchive *archive = &input;
     if (archive->GetArchiveVersion() < 1700 && archive->IsLoading())
     {
-        unsigned version = 0;
-        archive->operator<<(reinterpret_cast<unsigned short &>(version));
+        VersionSlot version;
+        version.raw = 0;
+        archive->operator<<(version.value);
     }
     unsigned length = count;
     archive->operator<<(length);
@@ -819,9 +829,9 @@ template <> FxArchive &FxArray<float>::Serialize(FxArchive &input)
         return input;
     }
     {
-        FxArray<unsigned int> pending(length);
+        FxArray pending(length);
         archive->SerializePODArray(pending.data, length);
-        FxSwap(reinterpret_cast<unsigned int *&>(data), pending.data);
+        FxSwap(data, pending.data);
         FxSwap(capacity, pending.capacity);
         count = length;
     }
@@ -884,8 +894,7 @@ template <> void FxArray<FxLinkFn::Param>::PushBack(const FxLinkFn::Param &value
             new (destination) FxLinkFn::Param(*source);
             ++temp.count;
         }
-        CopyConstructNamedValue(reinterpret_cast<FxAnim::NamedValue *>(temp.data + temp.count),
-                                reinterpret_cast<const FxAnim::NamedValue &>(value));
+        new (temp.data + temp.count) FxLinkFn::Param(value);
         ++temp.count;
         FxSwap(data, temp.data);
         FxSwap(capacity, temp.capacity);
@@ -893,8 +902,7 @@ template <> void FxArray<FxLinkFn::Param>::PushBack(const FxLinkFn::Param &value
     }
     else
     {
-        CopyConstructNamedValue(reinterpret_cast<FxAnim::NamedValue *>(data + count),
-                                reinterpret_cast<const FxAnim::NamedValue &>(value));
+        new (data + count) FxLinkFn::Param(value);
         ++count;
     }
 }
@@ -927,8 +935,9 @@ template <> FxArchive &FxArray<FxBone>::Serialize(FxArchive &arc)
 {
     if (arc.GetArchiveVersion() < 1700 && arc.IsLoading())
     {
-        unsigned int version = 0;
-        arc.operator<<(reinterpret_cast<unsigned short &>(version));
+        VersionSlot version;
+        version.raw = 0;
+        arc.operator<<(version.value);
     }
     unsigned int length = count;
     arc.operator<<(length);
@@ -1011,8 +1020,9 @@ template <> FxArchive &FxArray<FxFaceGraphNode *>::Serialize(FxArchive &archive)
 {
     if (archive.GetArchiveVersion() < 1700 && archive.IsLoading())
     {
-        unsigned version = 0;
-        archive.operator<<(reinterpret_cast<unsigned short &>(version));
+        VersionSlot version;
+        version.raw = 0;
+        archive.operator<<(version.value);
     }
     unsigned length = count;
     archive.operator<<(length);
@@ -1108,18 +1118,60 @@ template <> void FxArray<FxUnknown_00A09060::Entry>::PushBack(const FxUnknown_00
     PushBackHashEntry(*this, entry);
 }
 
+template <class Entry> struct HashEntryBuffer
+{
+    Entry *data;
+    unsigned capacity;
+    unsigned count;
+
+    explicit __forceinline HashEntryBuffer(unsigned length)
+        : data(length == 0 ? 0 : static_cast<Entry *>(FxAlloc(length * sizeof(Entry)))), capacity(length), count(0)
+    {
+    }
+    __forceinline ~HashEntryBuffer()
+    {
+        for (unsigned i = 0; i < count; ++i)
+            data[i].~Entry();
+        FxFree(data, capacity * sizeof(Entry));
+    }
+};
+
+template <class Entry, class Bucket> static __forceinline void PushBackTypedHashEntry(Bucket &array, const Entry &entry)
+{
+    if (array.count >= array.capacity)
+    {
+        unsigned length = array.capacity == 0 ? 1 : array.capacity * 2;
+        HashEntryBuffer<Entry> replacement(length);
+        while (replacement.count < array.count)
+        {
+            new (replacement.data + replacement.count) Entry(array.data[replacement.count]);
+            ++replacement.count;
+        }
+        new (replacement.data + replacement.count) Entry(entry);
+        ++replacement.count;
+        FxSwap(array.data, replacement.data);
+        FxSwap(array.capacity, replacement.capacity);
+        FxSwap(array.count, replacement.count);
+    }
+    else
+    {
+        new (array.data + array.count) Entry(entry);
+        ++array.count;
+    }
+}
+
 // Folded with FxArray<FxUnknown_00A09060::Entry>::PushBack at 0x00A15D40.
 void FxCompiledHashBucket::PushBack(const FxCompiledHashEntry &entry)
 {
     PushBackHashEntry(*reinterpret_cast<FxArray<FxUnknown_00A09060::Entry> *>(this),
-                      reinterpret_cast<const FxUnknown_00A09060::Entry &>(entry));
+                      *reinterpret_cast<const FxUnknown_00A09060::Entry *>(&entry));
 }
 
 // Folded with FxArray<FxUnknown_00A09060::Entry>::PushBack at 0x00A15D40.
 template <> void FxArray<FxFaceGraphNodeHashEntry>::PushBack(const FxFaceGraphNodeHashEntry &entry)
 {
     PushBackHashEntry(*reinterpret_cast<FxArray<FxUnknown_00A09060::Entry> *>(this),
-                      reinterpret_cast<const FxUnknown_00A09060::Entry &>(entry));
+                      *reinterpret_cast<const FxUnknown_00A09060::Entry *>(&entry));
 }
 
 // Folded with the ClassVersion entry destruction loop at 0x00A1AB10.
@@ -1340,8 +1392,9 @@ template <> FxArchive &FxArray<FxCompiledFaceGraphLink>::Serialize(FxArchive &ar
 {
     if (archive.GetArchiveVersion() < 1700 && archive.IsLoading())
     {
-        unsigned int version = 0;
-        archive.operator<<(reinterpret_cast<unsigned short &>(version));
+        VersionSlot version;
+        version.raw = 0;
+        archive.operator<<(version.value);
     }
     unsigned int length = count;
     archive.operator<<(length);
@@ -1458,8 +1511,9 @@ template <> FxArchive &FxArray<FxCompiledFaceGraphNode>::Serialize(FxArchive &ar
 {
     if (ar.GetArchiveVersion() < 1700 && (ar.mode == 0 || ar.mode == 1))
     {
-        unsigned version = 0;
-        ar.operator<<(reinterpret_cast<unsigned short &>(version));
+        VersionSlot version;
+        version.raw = 0;
+        ar.operator<<(version.value);
     }
     unsigned length = count;
     ar.operator<<(length);

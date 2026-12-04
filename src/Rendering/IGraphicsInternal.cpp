@@ -119,10 +119,7 @@ static __forceinline Graphics::ICamera *SceneCameraOf(Graphics::ISceneInstance *
 
 static __forceinline Graphics::ISceneInstance *OverlaySceneOf(Graphics::ICamera *camera)
 {
-    // Slot 22 returns the overlay scene, but ICamera::vf58 currently declares a
-    // void return.
-    typedef Graphics::ISceneInstance *(__thiscall * GetOverlayScene)(Graphics::ICamera *);
-    return reinterpret_cast<GetOverlayScene>((*reinterpret_cast<void ***>(camera))[22])(camera);
+    return camera->GetScene();
 }
 
 static __forceinline int ObjectCount(const ECBase::ECDynArray<Graphics::IBaseObject *> &objects)
@@ -166,17 +163,9 @@ void Eclipse::IGraphicsInternal::DrawOverlaySceneAndConsole()
         Graphics::ICamera *view = SceneCameraOf(scene);
         if (scene->SubmitOverlayRenderables(view))
         {
-            // The executable passes the renderer in ECX while applying this camera.
-            typedef void(__thiscall * ApplyCamera)(Renderer::Renderer *, Graphics::ICamera *, void *);
-            void **rendererTable = *reinterpret_cast<void ***>(overlay60);
-            void *viewState = Renderer::GetViewState();
-            reinterpret_cast<ApplyCamera>(rendererTable[0])(overlay60, view, viewState);
+            overlay60->ApplyCamera(view, Renderer::GetViewState());
 
-            Renderer::SubmissionQueue *queue = SceneCameraOf(scene)->GetSubmissionQueue(0);
-            void **renderSlot = *reinterpret_cast<void ***>(queue) + 4;
-            viewState = Renderer::GetViewState();
-            typedef void(__thiscall * RenderQueue)(Renderer::SubmissionQueue *, void *);
-            reinterpret_cast<RenderQueue>(*renderSlot)(queue, viewState);
+            SceneCameraOf(scene)->GetSubmissionQueue(0)->Render(Renderer::GetViewState());
         }
     }
     Console::Console *console = (Console::Console *)Console::Console::Get();
@@ -575,15 +564,15 @@ void Eclipse::IGraphicsInternal::PresentRect(void *a, void *b, void *c, void *d,
 // FUNCTION: 0x00527EA0
 void *Eclipse::IGraphicsInternal::CreateDebugBox(void *min, void *max)
 {
-    return GraphicsStructures::CreateBoxPrimitive(reinterpret_cast<const Math::Vector4f *>(min),
-                                                  reinterpret_cast<const Math::Vector4f *>(max), false, -1, false,
-                                                  false, 10.0f);
+    return GraphicsStructures::CreateBoxPrimitive(static_cast<const Math::Vector4f *>(min),
+                                                  static_cast<const Math::Vector4f *>(max), false, -1, false, false,
+                                                  10.0f);
 }
 
 // FUNCTION: 0x00527ED0
 void *Eclipse::IGraphicsInternal::CreateDebugMesh(void *points)
 {
-    return GraphicsStructures::CreateTriangleMeshPrimitive(4, reinterpret_cast<std::vector<float> *>(points), 0, false);
+    return GraphicsStructures::CreateTriangleMeshPrimitive(4, static_cast<std::vector<float> *>(points), 0, false);
 }
 
 // FUNCTION: 0x00527EF0
@@ -594,15 +583,10 @@ Graphics::IBaseObject *Eclipse::IGraphicsInternal::CreateModelNode(const ECBase:
     {
         if (Multithreading::GetCurrentThreadId() == g_streamingThreadId)
         {
-            GraphicsStructures::GraphicsStructuresManager *manager =
-                GraphicsStructures::GraphicsStructuresManager::Get();
-            // The original resolves the slot before fetching the pool ID.
-            typedef Graphics::IBaseObject *(__thiscall * CreateDirect)(
-                GraphicsStructures::GraphicsStructuresManager *, const ECBase::ECString *, const ECBase::ECString *,
-                int, unsigned int, int, int, int, const ECBase::ECString *, const ECBase::ECString *, void *);
-            CreateDirect *slot = *reinterpret_cast<CreateDirect **>(manager) + 4;
-            return (*slot)(manager, &model, &name, GetMaxInt(), ECMemory::GetCurrentPoolId(), a3, a4, a5,
-                           &g_emptyString, &g_emptyString, 0);
+            return static_cast<Graphics::IBaseObject *>(
+                GraphicsStructures::GraphicsStructuresManager::Get()->CreateObjectDirect(
+                    const_cast<ECBase::ECString *>(&model), const_cast<ECBase::ECString *>(&name), GetMaxInt(),
+                    ECMemory::GetCurrentPoolId(), a3, a4, a5, &g_emptyString, &g_emptyString, 0));
         }
     }
     GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GraphicsStructuresManager::Get();
@@ -668,11 +652,10 @@ void Eclipse::IGraphicsInternal::ForwardToRenderers(void *x)
 // FUNCTION: 0x00528090
 void Eclipse::IGraphicsInternal::DrawMixGui(const void *arg)
 {
-    typedef void(__thiscall * SetTexture)(Graphics::GraphicsDriver *, void *, int);
-    SetTexture *driverSlots = *reinterpret_cast<SetTexture **>(renderThreadDriver);
-    ResourceHandle *handle = static_cast<ResourceHandle *>(const_cast<void *>(arg));
-    driverSlots[0x11C / 4](renderThreadDriver,
-                           static_cast<SmartData::Attribute<void *> *>(handle->GetDword_0x0())->Get(), 0);
+    renderThreadDriver->SetTexture(static_cast<SmartData::Attribute<void *> *>(
+                                       static_cast<ResourceHandle *>(const_cast<void *>(arg))->GetDword_0x0())
+                                       ->Get(),
+                                   0);
 
     static_cast<Graphics::MaterialObjectInstance *>(objD)->Render(objE, Renderer::GetViewState(), 1);
     renderThreadDriver->SetTexture(0, 0);
@@ -743,18 +726,12 @@ void Eclipse::IGraphicsInternal::SaveScreenshots()
             ECBase::ECString::Format(&name, L"%ls%05i.tga", src, screenshotSequenceFrame);
             screenshotSequenceFrame = screenshotSequenceFrame + 1;
             Graphics::GraphicsDriver *drv = static_cast<Graphics::GraphicsDriver *>(Graphics::GetCurrentDriver());
-            RECT rect;
-            rect.left = 0;
-            rect.top = 0;
-            rect.right = 0;
-            rect.bottom = 0;
-            // SaveToFile takes the rectangle by value and slot 11 returns the
-            // surface.
-            typedef int(__thiscall * GetSurface)(Renderer::Renderer *);
-            typedef void(__thiscall * SaveSurface)(Graphics::GraphicsDriver *, int, const ECBase::ECString &, int, int,
-                                                   RECT, int, int);
-            (*reinterpret_cast<SaveSurface **>(drv))[84](
-                drv, (*reinterpret_cast<GetSurface **>(renderer))[11](renderer), name, 1, 0, rect, 0, 0);
+            Graphics::Rect rect;
+            rect.x = 0;
+            rect.y = 0;
+            rect.width = 0;
+            rect.height = 0;
+            drv->SaveToFile(renderer->GetSwapChain(), name, 1, 0, rect, 0, false);
         }
     }
 }

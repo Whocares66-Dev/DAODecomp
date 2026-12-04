@@ -1,8 +1,6 @@
 #include "KDCreatureBranch.h"
 #include "KDCreatureNode.h"
 
-typedef int(__thiscall *NodeKindQuery)(void *);
-
 class KDEntrySub
 {
   public:
@@ -47,8 +45,7 @@ KDCreatureBranch::KDCreatureBranch() throw()
 // FUNCTION: 0x0067E420
 NodeMask8 *KDCreatureBranch::GetNodeMasks(NodeMask8 *out, void *node)
 {
-    // The binary reads the result of slot 1, which the headers declare void.
-    if ((*(NodeKindQuery **)node)[1](node) == 1)
+    if (static_cast<IKDNode *>(node)->vf04() == 1)
     {
         *out = *(NodeMask8 *)((KDCreatureBranch *)node)->roomMask;
         return out;
@@ -71,14 +68,14 @@ NodeMask8 *KDCreatureBranch::GetNodeMasks(NodeMask8 *out, void *node)
 // FUNCTION: 0x0067F960
 void KDCreatureBranch::Set(void *param_1, void *param_2, int param_3, float param_4)
 {
-    unsigned int a[8];
-    unsigned int b[8];
+    NodeMask8 a;
+    NodeMask8 b;
     split = param_4;
     left = param_1;
     axis = param_3;
     right = param_2;
-    GetNodeMasks(reinterpret_cast<NodeMask8 *>(a), param_1);
-    GetNodeMasks(reinterpret_cast<NodeMask8 *>(b), param_2);
+    GetNodeMasks(&a, param_1);
+    GetNodeMasks(&b, param_2);
     unsigned int *p;
     p = roomMask + 4;
     *p = *p | a[4];

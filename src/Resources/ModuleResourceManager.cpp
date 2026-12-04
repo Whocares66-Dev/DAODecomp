@@ -360,10 +360,11 @@ void ModuleResourceManager::LoadModuleResources(ECBase::ECString moduleName, boo
                 {
                     unsigned int listStorage[2];
                     Gff4::ListReader &list = *reinterpret_cast<Gff4::ListReader *>(listStorage);
-                    (view.*
-                     reinterpret_cast<Gff4::StructReader (Gff4::ImageView::*)()>(
-                         static_cast<void *(Gff4::ImageView::*)(void *)>(&Gff4::ImageView::GetRootStructReader)))()
-                        .GetListReaderById(&list, 0x42E4);
+                    {
+                        Gff4::StructReader root;
+                        static_cast<Gff4::StructReader *>(view.GetRootStructReader(&root))
+                            ->GetListReaderById(&list, 0x42E4);
+                    }
                     if ((unsigned char)list.IsValid())
                     {
                         int quality = 2;

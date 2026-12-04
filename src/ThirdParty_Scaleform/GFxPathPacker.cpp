@@ -1,6 +1,7 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxShape.h"
 #include "gfx/GFxShapeBase.h"
+#include "gfx/GFxShapeNoStyles.h"
 #include "gfx/GFxConstShapeWithStyles.h"
 #include "gfx/GFxMesh.h"
 #include "gfx/GFxScale9Grid.h"
@@ -135,12 +136,12 @@ inline __declspec(noinline) void GFxPathData::PathsIterator::GetStyles(UInt *fil
 }
 
 // FUNCTION: 0x0094B2E0
-bool __fastcall FUN_0094B2E0(const GFxShapeBase *self, void *, GFxPathData::PathsIterator &it,
-                             const GFxScale9GridInfo *s9g, Float x, Float y)
+bool GFxShapeNoStyles::PointTestLocalImpl(GFxPathData::PathsIterator &it, const GFxScale9GridInfo *s9g, Float x,
+                                          Float y) const
 {
     UInt lineStylesNum = 0;
-    const GFxLineStyle *plineStyles = self->vf11_00944580(&lineStylesNum);
-    bool hasStrokes = lineStylesNum != 0 && (self->Flags2C & 0x40) != 0;
+    const GFxLineStyle *plineStyles = vf11_00944580(&lineStylesNum);
+    bool hasStrokes = lineStylesNum != 0 && (Flags2C & 0x40) != 0;
 
     GStroker stroker;
     GCompoundShape cs;

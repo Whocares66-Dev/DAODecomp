@@ -16,6 +16,12 @@ counted per file and kind. tools/lint.py --strict fails when a kind's total grow
                       row (missing_returns)
   Fesl stand-in       a made-up Fesl class name (FeslUnknown_<address>, Fesl<hex digits><Name> such as Fesl43CNode,
                       FeslBase / FeslDerived): distinct names per file, definitions and uses
+  fnptr cast          function-pointer cast hacks in comment-stripped code: member-fn-ptr reinterpret_cast
+                      (`->*reinterpret_cast<`, `.*reinterpret_cast<`), raw vtable-slot `*reinterpret_cast<void***>`,
+                      inline fn-ptr `reinterpret_cast<...(*...)>`, typedef/call fn-ptr `reinterpret_cast<...>(...)(`,
+                      and C-style fn-ptr casts `(ret (*)(args))expr`
+  reinterpret_cast    all remaining `reinterpret_cast<` occurrences not already counted under `fnptr cast` (disjoint
+                      from `fnptr cast` so expressions are not double-counted)
 """
 
 import json
@@ -39,6 +45,8 @@ KINDS = (
     "class copy",
     "Fesl stand-in",
     "unmarked warning hack",
+    "fnptr cast",
+    "reinterpret_cast",
 )
 
 FESL = re.compile(
@@ -54,6 +62,17 @@ PLACEHOLDERS = (
     ("FUN_ class", re.compile(r"\b(?:class|struct)\s+(\w*FUN_[0-9A-Fa-f]{6,8}\w*)")),
     ("operator=(void *)", re.compile(r"(void\s*\*\s*operator\s*=\s*\(\s*void\s*\*)")),
     ("Stub:: call", re.compile(r"\b(Stub::\w+)\s*\(")),
+)
+FNPTR_CAST = re.compile(
+    r"(?P<member_fnptr>(?:->\*|\.\*)\s*reinterpret_cast\s*<)"
+    r"|(?P<vtable_voidppp>\*\s*reinterpret_cast\s*<\s*void\s*\*\*\*\s*>)"
+    r"|(?P<inline_fnptr>\breinterpret_cast\s*<[^>]*\(\s*(?:__cdecl|__stdcall|__thiscall|__fastcall)?\s*\*)"
+    r"|(?P<call_fnptr>\breinterpret_cast\s*<[^>]+>\s*\([^)]*\)\s*\()"
+    r"|(?P<c_fnptr>\([^(),;{}]*\(\s*(?:__cdecl|__stdcall|__thiscall|__fastcall)?\s*(?:[A-Za-z0-9_:]+::)?\*\s*\)\s*\([^()]*\)\s*\)(?=\s*[^;,{}]))"
+)
+REINTERPRET_CAST = re.compile(
+    r"\breinterpret_cast\s*<"
+    r"|\bstatic_cast\s*<(?:[^<>]|<[^<>]*>)+\>\s*\(\s*static_cast\s*<\s*(?:const\s+)?void\s*\*?\s*>"
 )
 
 
@@ -184,6 +203,14 @@ def census(splits=name_splits.OUTPUT):
             for a, n, _l, marked in missing_returns(text, hack_rows)
             if not marked
         ]
+        fnptr_spans = []
+        for m in FNPTR_CAST.finditer(code):
+            fnptr_spans.append((m.start(), m.end()))
+            out["fnptr cast"][rel].append(m.lastgroup)
+        for rm in REINTERPRET_CAST.finditer(code):
+            pos = rm.start()
+            if not any(lo <= pos < hi for lo, hi in fnptr_spans):
+                out["reinterpret_cast"][rel].append("reinterpret_cast")
     fake = name_splits.fake_overloads(splits)
     if fake is None:
         out["fake overload"] = None
@@ -220,7 +247,9 @@ def gate(c):
         if worse
         else (
             True,
-            msg + " (baseline %s)" % ", ".join("%d" % base.get(k, 0) for k in KINDS),
+            msg
+            + " (baseline %s)"
+            % ", ".join("%d" % base[k] if k in base else "-" for k in KINDS),
         )
     )
 

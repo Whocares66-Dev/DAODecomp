@@ -108,9 +108,9 @@ int WorldMap::GetGuiStatus()
 
 // From src/World/0x00700160_WorldMap_GetTravelState.cpp
 // FUNCTION: 0x00700160
-void WorldMap::GetTravelState()
+int WorldMap::GetTravelState()
 {
-    guiTravelStatus.Get();
+    return guiTravelStatus.Get();
 }
 
 // From src/World/0x00700610_WorldMap_HandleMessage_WorldMapClosedMessage.cpp
@@ -601,8 +601,7 @@ void WorldMap::MergeLoadedMaps()
         {
             if (found->parentMapName.size() == 0)
                 found->CopyPinsFrom(maps[i]);
-            reinterpret_cast<ECBase::ECDynArray<unsigned int> *>(&maps)->RemoveValue(
-                reinterpret_cast<const unsigned int &>(key));
+            maps.RemoveValue(key);
             delete m;
             --i;
         }
@@ -696,7 +695,7 @@ WorldMap::WorldMap()
     : maps(0), primaryMap(0), secondaryMap(0), fadeMap(0), guiStatus(0), guiTravelStatus(0), lastClickedPinIndex(0)
 {
     transitionBegun = 0;
-    if (*reinterpret_cast<int *>(StaticClassInfo()) == -1)
+    if (StaticClassInfo()->id == -1)
     {
         SmartData::SmartObject::RegisterClass();
         RegisterMessageHandlers();

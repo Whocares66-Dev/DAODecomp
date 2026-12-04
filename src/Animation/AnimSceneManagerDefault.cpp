@@ -2,6 +2,7 @@
 #include "Core/Vector.h"
 #include "Graphics/IBaseObject.h"
 #include "Graphics/IAnimatable.h"
+#include "Animation/AnimationTask.h"
 #define DAO_ANIM_SCENE_BASE_DTOR_NOTHROW
 #include "Animation/AnimSceneManagerDefault.h"
 #undef DAO_ANIM_SCENE_BASE_DTOR_NOTHROW
@@ -50,14 +51,14 @@ void Animation::AnimSceneManagerDefault::WaitForUpdate()
 // FUNCTION: 0x00810DB0
 void Animation::AnimSceneManagerDefault::AddObject(void *object)
 {
-    void *piVar2 = ((void *(__thiscall *)(void *))(*(int *)(*(int *)object + 0x4c)))(object);
-    if (piVar2 != 0)
+    Graphics::IBaseObject *obj = static_cast<Graphics::IBaseObject *>(object);
+    Graphics::IAnimatable *anim = obj->AsAnimatable();
+    if (anim != 0)
     {
-        unsigned int flags = ((unsigned int(__thiscall *)(void *))(*(int *)(*(int *)object + 0xa4)))(object);
+        unsigned int flags = obj->GetFlags();
         if ((flags & 0x40) == 0)
         {
-            Multithreading::Task *task =
-                ((Multithreading::Task * (__thiscall *)(void *))(*(int *)(*(int *)piVar2 + 8)))(piVar2);
+            Multithreading::Task *task = anim->GetAnimationTask();
             taskGroup.tasks.push_back(task);
         }
     }

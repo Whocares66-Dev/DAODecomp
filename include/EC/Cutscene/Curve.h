@@ -8,6 +8,23 @@
 #include "Gff4/StructReader.h"
 
 #include "Gff4/Field.h"
+#include <stddef.h>
+
+namespace EC
+{
+namespace Cutscene
+{
+struct CurveOutSlot
+{
+    void *ptr;
+};
+} // namespace Cutscene
+} // namespace EC
+
+__forceinline void *__cdecl operator new(size_t, EC::Cutscene::CurveOutSlot slot) throw()
+{
+    return slot.ptr;
+}
 
 namespace EC
 {
@@ -33,8 +50,8 @@ class CurveListReader : public Gff4::ListReader
     }
     __forceinline Gff4::StructReader *GetStructElement(void *out, unsigned int index)
     {
-        typedef Gff4::StructReader *(Gff4::ListReader::*OutputMethod)(void *, unsigned int);
-        return (this->*reinterpret_cast<OutputMethod>(&Gff4::ListReader::GetStructElement))(out, index);
+        CurveOutSlot slot = {out};
+        return ::new (slot) Gff4::StructReader(Gff4::ListReader::GetStructElement(index));
     }
 };
 class Curve

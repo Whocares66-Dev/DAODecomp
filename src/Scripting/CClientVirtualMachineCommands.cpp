@@ -280,12 +280,10 @@ void *CClientVirtualMachineCommands::CopyGameDefinedStructure(int structureType,
 void CClientVirtualMachineCommands::InitializeCommands()
 {
     commandTable = (void **)::operator new(0x2b0);
-    int i = 0;
-    do
+    for (int i = 0; i < 0xac; ++i)
     {
-        *(int *)(reinterpret_cast<char *>(commandTable) + i) = 0;
-        i += 4;
-    } while (i < 0x2b0);
+        commandTable[i] = 0;
+    }
 
     commandTable[0] = HandlerAddress(&ClientScriptCommand::CONSOLECOMMAND);
     commandTable[1] = HandlerAddress(&ClientScriptCommand::ISCAMPAIGNLOADED);

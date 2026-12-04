@@ -180,17 +180,13 @@ bool LockerManager::Connect()
         pv = (char *)&wname4 + 4;
     }
     ATL::CW2AEX<128> conv(static_cast<const wchar_t *>(pv));
-    DirtySDK::LockerApiRef *h = DirtySDK::FUN_00A1D750(
-        conv.m_psz,
-        reinterpret_cast<void(__cdecl *)(DirtySDK::LockerApiRef *, int, DirtySDK::LockerFile *, void *)>(
-            StaticLockerCallback),
-        &lockerApi);
-    lockerApi = reinterpret_cast<int>(h);
+    DirtySDK::LockerApiRef *h = DirtySDK::FUN_00A1D750(conv.m_psz, StaticLockerCallback, &lockerApi);
+    lockerApi = h;
     unk8e4 = -1;
     DirtySDK::FUN_00A1D890(h, host64, name24);
     deleteQueue.Clear(false);
     directoryReceived = false;
     cleanupQueued = false;
-    DirtySDK::FUN_00A1D8D0(reinterpret_cast<DirtySDK::LockerApiRef *>(lockerApi), name24, buf);
+    DirtySDK::FUN_00A1D8D0(lockerApi, name24, buf);
     return true;
 }

@@ -232,10 +232,11 @@ bool TransactorImpl::FUN_00424B90(Fesl::TxnPacket *fields)
 }
 
 // FUNCTION: 0x00424EC0
-void TransactorImpl::SendRaw(int a, int b, int c, int d)
+void TransactorImpl::SendRaw(Fesl::TxnPacket *request, void(__cdecl *callback)(void *, FeslHandler *), void *context,
+                             unsigned timeout)
 {
-    Fesl::MemberCallback callback(reinterpret_cast<Fesl::MemberCallback::PlainCallback>(b));
-    SendWithCallback(reinterpret_cast<Fesl::TxnPacket *>(a), callback, reinterpret_cast<void *>(c), d);
+    Fesl::MemberCallback cb(callback);
+    SendWithCallback(request, cb, context, timeout);
 }
 
 // Registers a plain callback for a legacy command through virtual slot 6.
@@ -243,9 +244,9 @@ void TransactorImpl::SendRaw(int a, int b, int c, int d)
 void TransactorImpl::RegisterCommandHandler(const Fesl::LegacyCommand *command, void(__cdecl *callback)(void *, void *),
                                             void *context)
 {
-    Fesl::MemberCallback descriptor(reinterpret_cast<Fesl::MemberCallback::PlainCallback>(callback));
+    Fesl::MemberCallback descriptor(callback);
     RegisterHandler(reinterpret_cast<Fesl::HandlerKey *>(const_cast<Fesl::LegacyCommand *>(command)),
-                    reinterpret_cast<const int *>(&descriptor), reinterpret_cast<int>(context));
+                    descriptor.rawWords, reinterpret_cast<int>(context));
 }
 
 // FUNCTION: 0x00424FC0
@@ -255,7 +256,7 @@ void TransactorImpl::RegisterHandler(Fesl::HandlerKey *key, const int *data, int
     if (!slot)
         slot = FUN_00420960();
     slot->key = *key;
-    slot->callback = *reinterpret_cast<const Fesl::MemberCallback *>(data);
+    memcpy(&slot->callback, data, sizeof(slot->callback));
     slot->context = value;
 }
 
@@ -364,9 +365,10 @@ int TransactorImpl::FUN_00429C00(TxnPacket *input)
         fragment.SetNumber("size", encoded);
         fragment.SetString("data", part);
         unsigned len = strlen(fragment.GetData()) + 1;
-        TxnPacket *queued = static_cast<TxnPacket *>(list.Append(len + sizeof(fragment)));
+        void *mem = list.Append(len + sizeof(fragment));
+        TxnPacket *queued = static_cast<TxnPacket *>(mem);
         *queued = fragment;
-        char *data = reinterpret_cast<char *>(queued + 1);
+        char *data = static_cast<char *>(mem) + sizeof(TxnPacket);
         queued->AttachBuffer(data);
         strncpy(data, fragment.GetData(), len);
         part[n] = saved;
@@ -388,22 +390,22 @@ static __forceinline bool Valid(const FeslCallback &cb)
 
 static __forceinline void Dispatch(FeslCallback cb, TxnPacket *data, const void *bytes, unsigned size)
 {
-    typedef void(__cdecl * Member)(FeslCallback *, TxnPacket *, const void *, unsigned);
-    typedef void(__cdecl * Plain)(TxnPacket *, const void *, unsigned);
-    if (cb.prefix.dispatchThunk)
-        reinterpret_cast<Member>(cb.prefix.dispatchThunk)(&cb, data, bytes, size);
-    else if (cb.prefix.callbackFunction)
-        reinterpret_cast<Plain>(cb.prefix.callbackFunction)(data, bytes, size);
+    Fesl::MemberCallback mcb;
+    memcpy(&mcb, &cb, sizeof(mcb));
+    if (mcb.statusDispatch)
+        mcb.statusDispatch(&mcb, data, bytes, size);
+    else if (mcb.storage.statusPlain)
+        mcb.storage.statusPlain(data, bytes, size);
 }
 
 static __forceinline void Dispatch(FeslCallback cb, TxnPacket *data, int arg)
 {
-    typedef void(__cdecl * Member)(FeslCallback *, TxnPacket *, int);
-    typedef void(__cdecl * Plain)(TxnPacket *, int);
-    if (cb.prefix.dispatchThunk)
-        reinterpret_cast<Member>(cb.prefix.dispatchThunk)(&cb, data, arg);
-    else if (cb.prefix.callbackFunction)
-        reinterpret_cast<Plain>(cb.prefix.callbackFunction)(data, arg);
+    Fesl::MemberCallback mcb;
+    memcpy(&mcb, &cb, sizeof(mcb));
+    if (mcb.packetDispatch)
+        mcb.packetDispatch(&mcb, data, arg);
+    else if (mcb.storage.packetPlain)
+        mcb.storage.packetPlain(data, arg);
 }
 
 // Handles a request timeout and dispatches its callback if present.

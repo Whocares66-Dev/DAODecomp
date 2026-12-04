@@ -111,7 +111,7 @@ void CameraControllerExplore::ClearPan()
 // FUNCTION: 0x0076EC30
 Vector3f CameraControllerExplore::GetFocus() const
 {
-    return Vector3f(reinterpret_cast<const Vector3 &>(focus));
+    return Vector3f(focus.x, focus.y, focus.z);
 }
 
 // FUNCTION: 0x0076EC50
@@ -389,12 +389,12 @@ float *CameraControllerExplore::GetPivotOffset(float *out)
         value.x = 0.0f;
         value.y = 0.0f;
         value.z = heightRamp.current;
-        *reinterpret_cast<__m128 *>(position) = value.v;
+        _mm_store_ps(position, value.v);
     }
     else
     {
         float *baseOffset = CameraControllerBase::GetPivotOffset(&value.x);
-        *reinterpret_cast<__m128 *>(position) = *reinterpret_cast<__m128 *>(baseOffset);
+        _mm_store_ps(position, _mm_load_ps(baseOffset));
     }
     float zoom = Zoom();
     if (zoom < s_closeViewZoom)
@@ -672,11 +672,10 @@ void CameraControllerExplore::PullToParty(float dt, bool inView, PartyMembers *p
         Math::Vector4f delta;
         _mm_store_ps(&delta.x, _mm_sub_ps(_mm_load_ps(&target->x), _mm_load_ps(&focus.x)));
         Math::Vector4f direction;
-        Vector3::Normalized(reinterpret_cast<Vector3 *>(&direction), reinterpret_cast<const Vector3 *>(&delta));
+        Vector3::Normalized(&direction, &delta);
         ScaleVector(delta, direction, pullSpeed);
         ScaleVector(direction, delta, dt);
-        *reinterpret_cast<__m128 *>(&panOffset) =
-            _mm_add_ps(*reinterpret_cast<__m128 *>(&panOffset), *reinterpret_cast<__m128 *>(&direction));
+        panOffset.v = _mm_add_ps(panOffset.v, direction.v);
     }
 }
 

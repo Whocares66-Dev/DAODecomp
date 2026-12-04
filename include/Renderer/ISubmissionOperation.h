@@ -11,7 +11,7 @@ class ISubmissionOperation
     virtual int Get();
 
     ISubmissionOperation(void *arg);
-    static ISubmissionOperation *Create(int type, void *a, void *b, void *c);
+    static ISubmissionOperation *__cdecl Create(int type, ...);
 
     int ownerStage;
     void *stagePhase;

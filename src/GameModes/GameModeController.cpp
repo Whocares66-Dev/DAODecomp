@@ -110,8 +110,7 @@ template <> inline Handler::MemberFunctionMessageHandler()
 // FUNCTION: 0x0063FE70
 void GameModeController::HandleMessage_RawInputMessage(void *msg)
 {
-    Messages::Send(reinterpret_cast<Messages::Message *>(msg),
-                   reinterpret_cast<Messages::MessageReceiver *>(Eclipse::GroupedInputMappings::Get()));
+    Messages::Send(static_cast<Messages::Message *>(msg), Eclipse::GroupedInputMappings::Get());
 }
 
 static __forceinline void ClearToken(const ECBase::ECString &name)
@@ -167,14 +166,14 @@ bool GameModeController::IsLoading()
 bool GameModeController::HandleMessage_GameMessage(const ::Messages::GameMessage &messageRef)
 {
     Messages::Message *msg = const_cast<Messages::Message *>(static_cast<const Messages::Message *>(&messageRef));
-    void *gui = g_clientExoApp->guiSystem;
-    bool handled = Messages::Send(msg, reinterpret_cast<Messages::MessageReceiver *>(gui));
+    IGUISystem *gui = g_clientExoApp->guiSystem;
+    bool handled = Messages::Send(msg, gui);
     if (!handled)
     {
         GameMode *mode = currentModeObject;
         if (mode != 0)
         {
-            handled = Messages::Send(msg, reinterpret_cast<Messages::MessageReceiver *>(mode));
+            handled = Messages::Send(msg, mode);
         }
     }
     return handled;
@@ -815,8 +814,7 @@ GameModeController::GameModeController(const GameModeController &other)
       requestQueue(other.requestQueue), field_0xAC(other.field_0xAC), roofFade(other.roofFade)
 {
     // the last two words copied whole (the flag with its padding)
-    reinterpret_cast<int *>(&roofFadeValueCopy)[0] = reinterpret_cast<const int *>(&other.roofFadeValueCopy)[0];
-    reinterpret_cast<int *>(&roofFadeValueCopy)[1] = reinterpret_cast<const int *>(&other.roofFadeValueCopy)[1];
+    memcpy(&roofFadeValueCopy, &other.roofFadeValueCopy, 8);
 }
 
 // From src/GameModes/0x00641370_GameModeController_GameModeController.cpp
@@ -875,8 +873,6 @@ static __forceinline void InitializeRequest(GameModeRequest &request)
 // FUNCTION: 0x006414A0
 void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
 {
-    // Aligned word storage preserves the stack layout of the request's scalar
-    // fields.
     unsigned int requestStorage[sizeof(GameModeRequest) / sizeof(unsigned int)];
     GameModeRequest &request = *reinterpret_cast<GameModeRequest *>(requestStorage);
     const int activeMode = static_cast<const volatile int &>(mode);
@@ -922,8 +918,7 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
         static_cast<RequestArray &>(requestQueue).InsertAt(request, 0);
         return;
     }
-    unsigned int updatedStorage[sizeof(GameModeRequest) / sizeof(unsigned int)];
-    GameModeRequest &updated = *reinterpret_cast<GameModeRequest *>(updatedStorage);
+    GameModeRequest updated;
     RequestMode(updated) = savedMode;
     RequestFiledInMode(updated) = RequestFiledInMode(request);
     RequestForce(updated) = RequestForce(request);
@@ -1071,36 +1066,34 @@ int GameModeController::Initialize(int startMode)
         modes = new GameMode *[13];
         for (int i = 0; i < 13; ++i)
             modes[i] = 0;
-        modes[0] = new GameModeExplore(reinterpret_cast<int>(this), cameraRig);
-        modes[1] = new GameModeCombat(reinterpret_cast<int>(this), reinterpret_cast<int>(cameraRig));
-        modes[2] = new GameModeDead(reinterpret_cast<int>(this), reinterpret_cast<int>(cameraRig));
-        modes[4] = new GameModeDialog(reinterpret_cast<int>(this), cameraRig);
-        modes[5] = new GameModeCutscene(reinterpret_cast<int>(this), cameraRig);
-        modes[6] = new GameModeFlyCam(reinterpret_cast<int>(this), cameraRig);
-        modes[7] = new GameModeFixed(reinterpret_cast<int>(this), reinterpret_cast<int>(cameraRig));
+        int selfInt = reinterpret_cast<int>(this);
+        modes[0] = new GameModeExplore(selfInt, cameraRig);
+        modes[1] = new GameModeCombat(selfInt, reinterpret_cast<int>(cameraRig));
+        modes[2] = new GameModeDead(selfInt, reinterpret_cast<int>(cameraRig));
+        modes[4] = new GameModeDialog(selfInt, cameraRig);
+        modes[5] = new GameModeCutscene(selfInt, cameraRig);
+        modes[6] = new GameModeFlyCam(selfInt, cameraRig);
+        modes[7] = new GameModeFixed(selfInt, reinterpret_cast<int>(cameraRig));
         modes[3] = new GameModeGUI(this, cameraRig);
         modes[8] = new GameModePregame(this, cameraRig);
-        modes[9] = new GameModeLoading(reinterpret_cast<int>(this), cameraRig);
+        modes[9] = new GameModeLoading(selfInt, cameraRig);
         modes[10] = new GameModeMovie(this, cameraRig);
-        modes[11] = new GameModeCharGen(reinterpret_cast<int>(this), reinterpret_cast<int>(cameraRig));
-        modes[12] = new GameModePartyPicker(reinterpret_cast<int>(this), cameraRig);
+        modes[11] = new GameModeCharGen(selfInt, reinterpret_cast<int>(cameraRig));
+        modes[12] = new GameModePartyPicker(selfInt, cameraRig);
     }
     SetGameMode(0, 0, 0);
     SetGameMode(startMode, 0, 0);
     RegisterClass();
     RegisterControllerToken(L"GameModeController", this);
     RegisterControllerMember(*this, L"CurrentGameMode", &currentModeAttribute);
-    InputMapper::Get()->SetReceiver(reinterpret_cast<Messages::MessageReceiver *>(this));
+    InputMapper::Get()->SetReceiver(this);
     return 1;
 }
 
 // FUNCTION: 0x00641D30
 void GameModeController::SwitchMode()
 {
-    // Aligned word storage preserves the stack layout of the request's scalar
-    // fields.
-    unsigned int requestStorage[sizeof(GameModeRequest) / sizeof(unsigned int)];
-    GameModeRequest &request = *reinterpret_cast<GameModeRequest *>(requestStorage);
+    GameModeRequest request;
     InitializeRequest(request);
     GameModeData *piVar12;
     bool a = false, b = false;
@@ -1116,8 +1109,7 @@ void GameModeController::SwitchMode()
         currentModeObject->Leave(iVar13);
         if (!b && !static_cast<RequestArray &>(requestQueue).IsEmpty())
         {
-            unsigned int nextStorage[sizeof(GameModeRequest) / sizeof(unsigned int)];
-            GameModeRequest &req2 = *reinterpret_cast<GameModeRequest *>(nextStorage);
+            GameModeRequest req2;
             InitializeRequest(req2);
             if (TakeRequest(&req2, &a, &b))
             {

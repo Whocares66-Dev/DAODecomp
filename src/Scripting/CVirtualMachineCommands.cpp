@@ -32,8 +32,6 @@ extern CClientExoApp *g_clientExoApp;
 #include "CDataArrays.h"
 #include "LocString.h"
 
-typedef int(__thiscall *ReceiveTcpSocketFn)(CNetLayer *, int *, void *, void *);
-
 CTlkTable *g_tlkTable;
 
 extern const bool DAT_00AF1110;
@@ -476,7 +474,7 @@ int CVirtualMachineCommands::ReceiveFromDebugger(void *buffer, void *length)
 {
     int local = 0;
     CNetLayer *net = g_clientExoApp->netLayer;
-    int result = ((ReceiveTcpSocketFn)((void **)*(void **)net)[0x11c / 4])(net, &local, buffer, length);
+    int result = net->ReceiveTcpSocket(&local, buffer, length);
     if (result != 0 && result != 1)
     {
         *(int *)length = 4;

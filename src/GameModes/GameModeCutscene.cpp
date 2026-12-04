@@ -146,17 +146,9 @@ void GameModeCutscene::SetLodBandEdges()
 
 // From src/GameModes/0x00691EE0_GameModeCutscene_HasActor.cpp
 // FUNCTION: 0x00691EE0
-int GameModeCutscene::HasActor(unsigned int objectId)
+bool GameModeCutscene::HasActor(unsigned int objectId)
 {
-    CutscenePlayer *p = player;
-    if (p != 0)
-    {
-        if (p->IsObjectBound(objectId))
-        {
-            return 1;
-        }
-    }
-    return 0;
+    return player != 0 && player->IsObjectBound(objectId);
 }
 
 // FUNCTION: 0x00691F40

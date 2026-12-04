@@ -418,12 +418,10 @@ bool GameModePartyPicker::HandleMessage_ExitPartyPickerMessage(const ::ExitParty
 bool GameModePartyPicker::HandleMessage_PanCameraLeftMessage(void *msg)
 {
     CameraRig *rig = cameraRig;
-    Math::Vector4f axis;
+    __declspec(align(16)) Vector3 axis;
     Math::Vector4f pos;
     Quaternion *__restrict q = &rig->orientation;
-    typedef Math::Vector4f *(Quaternion::*XAxisWithResult)(Math::Vector4f *);
-    Math::Vector4f *ax = (q->*reinterpret_cast<XAxisWithResult>(
-                                  static_cast<void (Quaternion::*)(float *)>(&Quaternion::GetXAxis)))(&axis);
+    Math::Vector4f *ax = reinterpret_cast<Math::Vector4f *>(q->GetXAxis(&axis));
     pos.v = _mm_sub_ps(rig->finalPosition.v, ax->v);
     cameraRig->SetPosition(&pos, 1.0f, 3);
     return true;
@@ -432,14 +430,11 @@ bool GameModePartyPicker::HandleMessage_PanCameraLeftMessage(void *msg)
 // FUNCTION: 0x007659E0
 bool GameModePartyPicker::HandleMessage_PanCameraRightMessage(void *msg)
 {
-    Math::Vector4f axis;
+    __declspec(align(16)) Vector3 axis;
     Math::Vector4f pos;
-    Math::Vector4f *out = &axis;
     CameraRig *rig = cameraRig;
     Quaternion *__restrict q = &rig->orientation;
-    typedef Math::Vector4f *(Quaternion::*XAxisWithResult)(Math::Vector4f *);
-    Math::Vector4f *ax =
-        (q->*reinterpret_cast<XAxisWithResult>(static_cast<void (Quaternion::*)(float *)>(&Quaternion::GetXAxis)))(out);
+    Math::Vector4f *ax = reinterpret_cast<Math::Vector4f *>(q->GetXAxis(&axis));
     pos.v = _mm_add_ps(rig->finalPosition.v, ax->v);
     cameraRig->SetPosition(&pos, 1.0f, 3);
     return true;

@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <stdarg.h>
 #include "Renderer/ISubmissionOperation.h"
 #include "Renderer/SOSemanticOverride.h"
 #include "ECBase/ECString.h"
@@ -362,14 +363,14 @@ Renderer::SOFBEffectStage::SOFBEffectStage(wchar_t *effect, wchar_t *stage) : IS
     bool found = s && stage && fbe.LoadAndAdd(&EffectName(s), true) >= 1;
     if (found)
     {
-        FrameBufferEffect *g = fbe.Find(reinterpret_cast<ECBase::ECString *>(&EffectName(s)));
+        FrameBufferEffect *g = fbe.Find(&EffectName(s));
         if (g)
         {
             FrameBufferEffect *remove = g;
             fbe.effects.RemoveValue(remove);
             eventGroup = g;
             g->BroadcastEvent(0);
-            FrameBufferStage *p = eventGroup->FindStage(reinterpret_cast<const ECBase::ECString &>(EffectName(stage)));
+            FrameBufferStage *p = eventGroup->FindStage(EffectName(stage));
             if (p)
             {
                 eventGroup10 = p;
@@ -407,26 +408,38 @@ Renderer::SOFBEffectStage::~SOFBEffectStage()
 
 // From src/Rendering/0x004718E0_Renderer_ISubmissionOperation_Create.cpp
 // FUNCTION: 0x004718E0
-Renderer::ISubmissionOperation *Renderer::ISubmissionOperation::Create(int type, void *a, void *b, void *c)
+Renderer::ISubmissionOperation *__cdecl Renderer::ISubmissionOperation::Create(int type, ...)
 {
-
+    va_list args;
+    va_start(args, type);
     ISubmissionOperation *result = 0;
     int const &operation = type;
     switch (operation)
     {
-    case 3:
-        result = new SOSemanticOverride((wchar_t *)a);
+    case 3: {
+        wchar_t *a = va_arg(args, wchar_t *);
+        result = new SOSemanticOverride(a);
         break;
-    case 4:
-        result = new SOMaterialObjectInstanceOverride((const ECBase::ECString *)a, (const ECBase::ECString *)b,
-                                                      (const ECBase::ECString *)c);
+    }
+    case 4: {
+        const ECBase::ECString *a = va_arg(args, const ECBase::ECString *);
+        const ECBase::ECString *b = va_arg(args, const ECBase::ECString *);
+        const ECBase::ECString *c = va_arg(args, const ECBase::ECString *);
+        result = new SOMaterialObjectInstanceOverride(a, b, c);
         break;
-    case 5:
-        result = new SOFBEffectEventTrigger((int)a, (int)b);
+    }
+    case 5: {
+        int a = va_arg(args, int);
+        int b = va_arg(args, int);
+        result = new SOFBEffectEventTrigger(a, b);
         break;
-    case 6:
-        result = new SOFBEffectStage((wchar_t *)a, (wchar_t *)b);
+    }
+    case 6: {
+        wchar_t *a = va_arg(args, wchar_t *);
+        wchar_t *b = va_arg(args, wchar_t *);
+        result = new SOFBEffectStage(a, b);
         break;
+    }
     case 0:
         result = new SODistanceSort(0);
         break;
@@ -436,15 +449,19 @@ Renderer::ISubmissionOperation *Renderer::ISubmissionOperation::Create(int type,
     case 2:
         result = new SOMaterialSort();
         break;
-    case 7:
-        result = new SOSMStartPartition((int)a);
+    case 7: {
+        int a = va_arg(args, int);
+        result = new SOSMStartPartition(a);
         break;
+    }
     case 8:
         result = new SOSMStopPartition();
         break;
-    case 9:
-        result = new SOSMBlurPartition((int)a);
+    case 9: {
+        int a = va_arg(args, int);
+        result = new SOSMBlurPartition(a);
         break;
+    }
     case 0xa:
         result = new SOSMBindBackbuffer();
         break;
@@ -455,6 +472,7 @@ Renderer::ISubmissionOperation *Renderer::ISubmissionOperation::Create(int type,
         result = new SOSMRenderFadedSpeedTrees();
         break;
     }
+    va_end(args);
     return result;
 }
 
@@ -516,7 +534,7 @@ void Renderer::SOMaterialSort::Execute(void *nodes)
     ::Renderer::SOMaterialSortNodes *n = (::Renderer::SOMaterialSortNodes *)nodes;
     union {
         unsigned char c;
-        int i;
+        ::Renderer::SOMaterialSort::Less less;
     } flag;
     ::Renderer::SQObject **last;
     ::Renderer::SQObject **first;
@@ -531,7 +549,7 @@ void Renderer::SOMaterialSort::Execute(void *nodes)
     {
         _invalid_parameter_noinfo();
     }
-    std::_Sort(first, last, ((int)last - (int)first) >> 2, reinterpret_cast< ::Renderer::SOMaterialSort::Less &>(flag));
+    std::_Sort(first, last, ((int)last - (int)first) >> 2, flag.less);
 }
 
 // FUNCTION: 0x0046E640

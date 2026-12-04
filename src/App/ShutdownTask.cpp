@@ -7,9 +7,9 @@
 
 // From src/App/0x004027B0_Eclipse_ShutdownTask_GetName.cpp
 // FUNCTION: 0x004027B0
-const char *Eclipse::ShutdownTask::GetName()
+const wchar_t *Eclipse::ShutdownTask::GetName()
 {
-    return "S";
+    return L"ShutdownTask";
 }
 
 // From src/App/0x00404F90_Eclipse_ShutdownTask_Execute.cpp

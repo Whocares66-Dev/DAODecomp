@@ -17,7 +17,8 @@
 unsigned int __cdecl Crc32(const unsigned char *data,
                            unsigned int len); // 0x004CA960
 
-typedef void (*FSCommandFn)();
+typedef void(__cdecl *FSCommandFn)(void *, int);
+typedef void(__cdecl *ExternalInterfaceFn)(int, int, int);
 
 class GuiCommands
 {
@@ -27,9 +28,9 @@ class GuiCommands
     static void RegisterDragonAgeCommands(GuiCommands *commandTable); // 0x00716540: the game's commands
     void DispatchFSCommand(void *id, char *name, int arg);
     void DispatchExternalInterface(int value, char *name, int a3, int a4);
-    void RegisterFSCommand(const ECBase::ECString &name, void *handler);
-    void RegisterExternalInterface(const ECBase::ECString &name, FSCommandFn handler);
+    void RegisterFSCommand(const ECBase::ECString &name, FSCommandFn handler);
+    void RegisterExternalInterface(const ECBase::ECString &name, ExternalInterfaceFn handler);
 
-    Map<unsigned int, void *> fsCommands;                // +0x00
-    Map<unsigned int, void *> externalInterfaceCommands; // +0x14
+    Map<unsigned int, FSCommandFn> fsCommands;                        // +0x00
+    Map<unsigned int, ExternalInterfaceFn> externalInterfaceCommands; // +0x14
 };

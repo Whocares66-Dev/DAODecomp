@@ -122,23 +122,9 @@ struct SaveTemplate : Gff4::Template
     }
 };
 
-struct FieldArgument
-{
-    unsigned int value;
-    FieldArgument(unsigned int v) : value(v)
-    {
-    }
-    FieldArgument(const FieldArgument &o) : value(o.value)
-    {
-    }
-};
-
 __forceinline void AddFieldInline(SaveTemplate &local, unsigned int id, unsigned int v)
 {
-    Gff4::Template &t = *local.get();
-    typedef void (Gff4::Template::*NativeAddField)(unsigned int, Gff4::FieldType);
-    typedef void (Gff4::Template::*CopyAddField)(unsigned int, FieldArgument);
-    (t.*reinterpret_cast<CopyAddField>(static_cast<NativeAddField>(&Gff4::Template::AddField)))(id, FieldArgument(v));
+    local.get()->AddField(id, Gff4::FieldType(v));
 }
 
 // Inline linkage keeps VC8 from propagating the callee's register usage into
@@ -187,7 +173,7 @@ ArmyInfo::~ArmyInfo()
 // FUNCTION: 0x006FC680
 void ArmyInfo::WriteToSave(void *saveStruct)
 {
-    Gff4::BlockRef *blk = reinterpret_cast<Gff4::BlockRef *>(saveStruct);
+    Gff4::BlockRef *blk = static_cast<Gff4::BlockRef *>(saveStruct);
     if (*(int *)saveStruct != 0)
     {
         saveStruct = (void *)(unsigned int)(unsigned short)armyId.Get();
@@ -543,7 +529,7 @@ ArmyControl::ArmyControl(const ArmyControl &other)
 void ArmyControl::LoadArmyInfosFromGda()
 {
     RegisterClass();
-    C2DASource *table = reinterpret_cast<C2DASource *>(g_rules->gdaStore->FindTable(0x8e));
+    C2DASource *table = g_rules->gdaStore->FindTable(0x8e);
     if (table != 0)
     {
         int count;

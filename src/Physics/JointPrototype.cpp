@@ -264,7 +264,10 @@ void *D6JointPrototype::CreateJoint(ActorRef *a, ActorRef *b)
     desc.twistDrive = ToNxJointDriveDesc(&twistDrive);
     desc.slerpDrive = ToNxJointDriveDesc(&slerpDrive);
     desc.drivePosition = ToNxVec3(&drivePosition.x);
-    desc.driveOrientation = reinterpret_cast<NxQuat(__cdecl *)(const float *)>(&ToNxQuat)(&driveOrientation.x);
+    {
+        NxQuat q;
+        desc.driveOrientation = *static_cast<NxQuat *>(ToNxQuat(&q, &driveOrientation.x));
+    }
     desc.driveLinearVelocity = ToNxVec3(&driveLinearVelocity.x);
     desc.driveAngularVelocity = ToNxVec3(&driveAngularVelocity.x);
     desc.projectionMode = static_cast<NxJointProjectionMode>(ToNxJointProjectionMode(&projectionMode));

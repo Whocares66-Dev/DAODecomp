@@ -1,5 +1,6 @@
 void __cdecl operator delete(void *) throw();
 #include "Multithreading/SynchSafeDeleteQueue.h"
+#include "Multithreading/SynchSafePointerListBase.h"
 #include <stddef.h>
 
 void __cdecl _invalid_parameter_noinfo();
@@ -22,11 +23,11 @@ typedef char StdOffset0_pad_0051[offsetof(StdLayoutClass0, pad_0051) == 0x51 ? 1
 // From
 // src/Core/0x004CAA00_Multithreading_SynchSafeDeleteQueue_IsStillReferenced.cpp
 // FUNCTION: 0x004CAA00
-bool Multithreading::SynchSafeDeleteQueue::IsStillReferenced(ReferencedObject *obj)
+bool Multithreading::SynchSafeDeleteQueue::IsStillReferenced(SynchSafePointerListBase *obj)
 {
     if (obj != 0)
     {
-        if (!obj->IsReferenced())
+        if (!obj->IsUnreferenced())
         {
             return true;
         }
@@ -36,7 +37,7 @@ bool Multithreading::SynchSafeDeleteQueue::IsStillReferenced(ReferencedObject *o
 
 // From src/Core/0x004CAAE0_Multithreading_SynchSafeDeleteQueue_Remove.cpp
 // FUNCTION: 0x004CAAE0
-void Multithreading::SynchSafeDeleteQueue::Remove(void *p)
+void Multithreading::SynchSafeDeleteQueue::Remove(SynchSafePointerListBase *p)
 {
     if (flag != 1)
     {
@@ -61,10 +62,10 @@ Multithreading::SynchSafeDeleteQueue::~SynchSafeDeleteQueue()
 {
     while (!queue.empty())
     {
-        void *&p = queue.back();
+        SynchSafePointerListBase *&p = queue.back();
         if (p != 0)
         {
-            delete (Multithreading::ReferencedObject *)p;
+            delete p;
         }
         queue.pop_back();
     }
@@ -88,12 +89,12 @@ void Multithreading::SynchSafeDeleteQueue::DeleteUnreferenced(bool param_1)
         }
     }
     unsigned __int64 start = Clock::Microseconds();
-    queue.erase(std::remove_if(queue.begin(), queue.end(), (bool (*)(void *))IsStillReferenced), queue.end());
+    queue.erase(std::remove_if(queue.begin(), queue.end(), IsStillReferenced), queue.end());
     while (!queue.empty())
     {
-        ReferencedObject *obj = (ReferencedObject *)queue.back();
+        SynchSafePointerListBase *obj = queue.back();
         queue.pop_back();
-        if (obj != 0 && obj->IsReferenced())
+        if (obj != 0 && obj->IsUnreferenced())
         {
             delete obj;
         }
@@ -126,13 +127,13 @@ Multithreading::SynchSafeDeleteQueue *Multithreading::SynchSafeDeleteQueue::Get(
 
 // From src/Core/0x004CB040_Multithreading_SynchSafeDeleteQueue_Add.cpp
 // FUNCTION: 0x004CB040
-void Multithreading::SynchSafeDeleteQueue::Add(void *p)
+void Multithreading::SynchSafeDeleteQueue::Add(SynchSafePointerListBase *p)
 {
     if (flag == 1)
     {
         if (p != 0)
         {
-            delete static_cast<ReferencedObject *>(p);
+            delete p;
         }
     }
     else
@@ -141,7 +142,7 @@ void Multithreading::SynchSafeDeleteQueue::Add(void *p)
         lock.Lock(-1);
         unsigned n = queue.size();
         unsigned i = 0;
-        void *item = p;
+        SynchSafePointerListBase *item = p;
         do
         {
             if (i >= n)

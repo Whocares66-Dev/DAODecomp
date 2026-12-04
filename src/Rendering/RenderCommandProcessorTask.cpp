@@ -4,6 +4,7 @@
 #include "Renderer/GraphicsCommandRing.h"
 #include "Renderer/RenderCommandProcessorTask.h"
 #include "D3DDriver/D3DPixelShader.h"
+#include "D3DDriver/D3DIndexStreamDriver.h"
 
 template <class T> __forceinline T Read(Renderer::GraphicsCommandRing *r)
 {
@@ -155,11 +156,11 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdSetRenderTargetTexture: {
-        unsigned a0 = Read<unsigned>(ring);
+        Graphics::RenderTarget *a0 = Read<Graphics::RenderTarget *>(ring);
         unsigned a1 = Read<unsigned>(ring);
         unsigned a2 = Read<unsigned>(ring);
         unsigned a3 = Read<unsigned>(ring);
-        ((void(__thiscall *)(void *, unsigned, bool, bool))(*(void ***)a0)[3])((void *)a0, a1, a2 != 0, a3 != 0);
+        a0->BindAsRenderTarget((int)a1, a2 != 0, a3 != 0);
         break;
     }
     case CmdApplyViewport: {
@@ -186,8 +187,7 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
     case CmdSetSamplerState: {
         unsigned a0 = Read<unsigned>(ring);
         unsigned a1 = Read<unsigned>(ring);
-        ((void(__thiscall *)(Graphics::GraphicsDriver *, unsigned, unsigned, unsigned))(
-            *(void ***)wrappedDriver)[0xa4 / 4])(wrappedDriver, a0 & 255, (a0 >> 8) & 255, a1);
+        wrappedDriver->SetSamplerState((unsigned char)a0, (a0 >> 8) & 255, a1);
         break;
     }
     case CmdSetTexture: {
@@ -276,18 +276,17 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdSetShaderParameterBool: {
-        unsigned a0 = Read<unsigned>(ring);
+        Graphics::PixelShader *a0 = Read<Graphics::PixelShader *>(ring);
         unsigned a1 = Read<unsigned>(ring);
         unsigned a2 = Read<unsigned>(ring);
-        ((void(__thiscall *)(void *, unsigned, bool))(*(void ***)a0)[4])((void *)a0, a1, a2 != 0);
+        a0->SetParameterBool(a1, a2 != 0);
         break;
     }
     case CmdSetShaderParameterData: {
-        unsigned a0 = Read<unsigned>(ring);
-        unsigned a1 = Read<unsigned>(ring);
+        Graphics::PixelShader *a0 = Read<Graphics::PixelShader *>(ring);
+        D3DDriver::ShaderParameter *a1 = Read<D3DDriver::ShaderParameter *>(ring);
         unsigned a2 = Read<unsigned>(ring);
-        ((void(__thiscall *)(void *, unsigned, void *, unsigned))(*(void ***)a0)[3])((void *)a0, a1, ring->readCursor,
-                                                                                     a2);
+        a0->SetParameterData(a1, ring->readCursor, a2);
         ring->SkipBytes(a2);
         break;
     }
@@ -354,16 +353,15 @@ void Renderer::RenderCommandProcessorTask::PlayCommand(GraphicsCommandRing *ring
         break;
     }
     case CmdUnlockBuffer: {
-        unsigned a0 = Read<unsigned>(ring);
+        Graphics::IndexRenderStream *buf = Read<Graphics::IndexRenderStream *>(ring);
         unsigned a1 = Read<unsigned>(ring);
         unsigned a2 = Read<unsigned>(ring);
         unsigned a3 = Read<unsigned>(ring);
-        void *buf = (void *)a0;
-        char *src = ((char *(__thiscall *)(void *))(*(void ***)buf)[6])(buf) + a1;
-        void *dst = ((void *(__thiscall *)(void *, unsigned, unsigned, unsigned))(*(void ***)buf)[2])(buf, a1, a2, a3);
+        char *src = static_cast<char *>(buf->GetShadowCopy()) + a1;
+        void *dst = buf->Lock(a1, a2, a3);
         memcpy(dst, src, a2);
-        ((void(__thiscall *)(void *))(*(void ***)buf)[3])(buf);
-        *((char *)buf + 0x18) = 0;
+        buf->Unlock();
+        buf->t.flag = false;
         break;
     }
     case CmdUploadTextureLevel: {

@@ -419,11 +419,12 @@ Quaternion *Quaternion::Conjugate(Quaternion *__restrict out)
 
 // From src/Core/0x004CBCE0_Quaternion_GetXAxis.cpp
 // FUNCTION: 0x004CBCE0
-void Quaternion::GetXAxis(float *out)
+Vector3 *Quaternion::GetXAxis(Vector3 *out)
 {
-    out[0] = 1.0 - (y * y + z * z) * 2.0;
-    out[1] = (w * z + y * x) * 2.0;
-    out[2] = (x * z - y * w) * 2.0;
+    out->x = 1.0 - (y * y + z * z) * 2.0;
+    out->y = (w * z + y * x) * 2.0;
+    out->z = (x * z - y * w) * 2.0;
+    return out;
 }
 
 // From src/Core/0x004CBD30_Quaternion_GetYAxis.cpp

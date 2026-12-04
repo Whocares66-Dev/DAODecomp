@@ -75,7 +75,7 @@ __forceinline void AssignOffset(Math::Vector4f &out, const Vector3 &p)
 
 static __forceinline ProjectileCache::ProjectileEntry *GetProjectileEntry(ProjectileCache *cache, unsigned int key)
 {
-    return static_cast<ProjectileCache::ProjectileEntry *>(reinterpret_cast<TwoDimArrayCache *>(cache)->GetEntry(key));
+    return static_cast<ProjectileCache::ProjectileEntry *>(cache->GetEntry(key));
 }
 
 static __forceinline void SetTrailActive(GraphicsStructures::ObjectNodeWeapontrail *trail, bool on)
@@ -236,8 +236,7 @@ Math::Vector4f CProjectile::ComputeStuckPosition(const Math::Vector4f &hitPoint)
     scaled.z = axis->z * distance;
 
     Math::Vector4f result;
-    *reinterpret_cast<__m128 *>(&result) =
-        _mm_add_ps(*reinterpret_cast<const __m128 *>(&hitPoint), *reinterpret_cast<const __m128 *>(&scaled));
+    result.v = _mm_add_ps(hitPoint.v, scaled.v);
     return result;
 }
 
@@ -411,11 +410,11 @@ void CProjectile::AttachToHoldNode()
                     GraphicsStructures::ObjectNode *piVar6 = GetCasterHoldNode();
                     if (piVar1 != 0 && piVar6 != 0)
                     {
-                        __declspec(align(16)) Math::Vector4f afStack;
+                        __declspec(align(16)) Math::VectorUA4f afStack;
                         Math::Vector4f::ScaledXYZ(&afStack.x, &Math::Vector4f::UnitZW()->x, holdOffset);
-                        if (piVar1->AttachToObjectNode(reinterpret_cast<GraphicsStructures::Object *>(iVar4), piVar6,
+                        if (piVar1->AttachToObjectNode(static_cast<GraphicsStructures::Object *>(iVar4), piVar6,
                                                        static_cast<const ECBase::ECString *>(piVar6->GetName()),
-                                                       reinterpret_cast<const Math::VectorUA4f *>(&afStack), 0))
+                                                       &afStack, 0))
                         {
                             goto LAB_skip;
                         }
@@ -494,9 +493,7 @@ void CProjectile::QueueAbilityCastImpact(CGameObject *receiver, ECBase::ECDynArr
     Abilities *ab = (Abilities *)receiver->GetCreature();
     if (ab != 0)
     {
-        typedef bool(__thiscall * LegacySetItem)(Abilities *, void *, int, int, int);
-        reinterpret_cast<LegacySetItem>(&Abilities::SetItemObjectForAbility)(ab, ev, piVar1->ability, piVar1->itemId,
-                                                                             1);
+        ab->SetItemObjectForAbility(ev, piVar1->ability, piVar1->itemId, 1);
     }
     ev->SetInteger(0, piVar1->ability);
     ev->SetInteger(1, piVar1->result);
@@ -536,7 +533,7 @@ bool CProjectile::LoadModel()
         static_cast<ProjectileCache::ProjectileEntry *>(g_projectileCache.GetEntry(projectileRow));
     ECBase::ECString modelName(*reinterpret_cast<const ECBase::ECString *>(&entry->modelName));
     vf70(modelName.c_str());
-    AnimBase *anim = reinterpret_cast<AnimBase *>(GetAnimation());
+    AnimBase *anim = GetAnimation();
     if (anim->modelLods->currentModel != 0)
     {
         anim->Unload();
@@ -677,7 +674,7 @@ void CProjectile::StickInTarget(CCObject *hitObject)
     AnimBase *a = hitObject->GetAnimation();
     AnimBase *b = GetAnimation();
     Graphics::IBaseObject *first = a->modelLods->currentModel;
-    GraphicsStructures::Object *hook = reinterpret_cast<GraphicsStructures::Object *>(first->AsAnimatable());
+    GraphicsStructures::Object *hook = static_cast<GraphicsStructures::Object *>(first->AsAnimatable());
     Graphics::IBaseObject *model = b->modelLods->currentModel;
     attachment.hook = hook;
     if (!model)
@@ -874,7 +871,7 @@ void CProjectile::Launch()
     float speed = initialSpeed;
     Vector3 *d = GetModelRotation(&Quaternion())->GetYAxis((Vector3 *)&Math::Vector4f());
     velocity.v = Math::Vector4f(speed * d->x, d->y * speed, speed * d->z).v;
-    std::wstring sound;
+    ECBase::ECString sound;
     if (g_rules->GetString(4, projectileRow, 0xe9d96d07, &sound) && sound.size() != 0)
     {
         if (flyingSound == 0)
@@ -883,7 +880,7 @@ void CProjectile::Launch()
         }
         flyingSound->Stop(false);
         flyingSound->Set3DPosition(&position);
-        flyingSound->Resolve(*reinterpret_cast<const ECBase::ECString *>(&sound), false, false, 0);
+        flyingSound->Resolve(sound, false, false, 0);
         flyingSound->Start(0, false);
     }
     launched = true;

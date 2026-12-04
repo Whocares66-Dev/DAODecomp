@@ -6,9 +6,9 @@
 
 // From src/App/0x00402790_Eclipse_UpdateTask_GetName.cpp
 // FUNCTION: 0x00402790
-const char *Eclipse::UpdateTask::GetName()
+const wchar_t *Eclipse::UpdateTask::GetName()
 {
-    return "R";
+    return L"RenderTask";
 }
 
 // From src/App/0x00413310_Eclipse_UpdateTask_Execute.cpp

@@ -90,7 +90,7 @@ void PortraitRenderer::ReadPortraitRow()
     ECBase::ECString *tag = GetTag(sourceCreature);
     if (*tag != &g_TagPlayer)
     {
-        C2DASource *table = reinterpret_cast<C2DASource *>(g_rules->gdaStore->FindTable(7));
+        C2DASource *table = g_rules->gdaStore->FindTable(7);
         if (table != 0)
         {
             ECBase::ECString name;
@@ -324,7 +324,7 @@ unsigned char PortraitRenderer::Render(char refreshClone, char placeCamera, char
 
     if (usePresetPortrait)
     {
-        C2DASource *table = reinterpret_cast<C2DASource *>(g_rules->gdaStore->FindTable(7));
+        C2DASource *table = g_rules->gdaStore->FindTable(7);
         ECBase::ECString name;
         if (table)
         {
@@ -456,20 +456,18 @@ void PortraitRenderer::PlaceCamera(float pitch, float facing, float distance, fl
         position.y = static_cast<float>((s_cameraDistanceBias + distance) * 30.0 / s_fovDegrees + 0.0);
         {
             AxisVector3 rotated;
-            position.simd = _mm_load_ps(reinterpret_cast<float *>(Quaternion::RotateVector(
-                reinterpret_cast<Vector3 *>(&rotated), &Quaternion::FromYawPitchRoll(0.0f, pitch, 0.0f),
-                reinterpret_cast<Vector3 *>(&position))));
+            position.simd = _mm_load_ps(&Quaternion::RotateVector(reinterpret_cast<Vector3 *>(&rotated),
+                                                                  &Quaternion::FromYawPitchRoll(0.0f, pitch, 0.0f),
+                                                                  reinterpret_cast<Vector3 *>(&position))
+                                             ->x);
         }
         Quaternion q = Quaternion::FromYawPitchRoll(Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(
                                                         &Math::Vector4f(-position.x, -position.y, -position.z))),
                                                     -pitch, 0.0f);
         {
             AxisVector3 axis, unit;
-            typedef Vector3 *(Quaternion::*XAxisWithResult)(Vector3 *);
-            position = Scaled(*Vector3::Normalized(
-                                  reinterpret_cast<Vector3 *>(&unit),
-                                  (q.*reinterpret_cast<XAxisWithResult>(static_cast<void (Quaternion::*)(float *)>(
-                                          &Quaternion::GetXAxis)))(reinterpret_cast<Vector3 *>(&axis))),
+            position = Scaled(*Vector3::Normalized(reinterpret_cast<Vector3 *>(&unit),
+                                                   q.GetXAxis(reinterpret_cast<Vector3 *>(&axis))),
                               horizontalOffset) +
                        position;
         }

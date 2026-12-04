@@ -17,12 +17,6 @@
 #include <string.h>
 #include <new>
 
-extern bool __fastcall FUN_0094B2E0(const GFxShapeBase *self, void *, GFxPathData::PathsIterator &it,
-                                    const GFxScale9GridInfo *s9g, Float x, Float y);
-
-typedef bool(__thiscall *PointInShapePathDataFn)(const GFxShapeBase *, GFxPathData::PathsIterator &,
-                                                 const GFxScale9GridInfo *, Float, Float);
-
 // FUNCTION: 0x00931890
 UInt32 GAS_GetRandomNumber(GFxMovieRoot *proot)
 {
@@ -363,12 +357,16 @@ bool GFxConstShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, co
     {
         __forceinline bool GetCachedHit() const
         {
-            struct Bits
-            {
-                UInt8 a : 3;
-                UInt8 cached : 1;
-            };
-            return reinterpret_cast<const Bits *>(&Flags)->cached;
+            union {
+                UInt8 raw;
+                struct
+                {
+                    UInt8 a : 3;
+                    UInt8 cached : 1;
+                } bits;
+            } u;
+            u.raw = Flags;
+            return u.bits.cached;
         }
         __forceinline void SaveCache(Float x, Float y, bool hit)
         {
@@ -421,12 +419,16 @@ bool GFxShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const G
     {
         __forceinline bool GetCachedHit() const
         {
-            struct Bits
-            {
-                UInt8 a : 3;
-                UInt8 cached : 1;
-            };
-            return reinterpret_cast<const Bits *>(&Flags)->cached;
+            union {
+                UInt8 raw;
+                struct
+                {
+                    UInt8 a : 3;
+                    UInt8 cached : 1;
+                } bits;
+            } u;
+            u.raw = Flags;
+            return u.bits.cached;
         }
         __forceinline void SaveCache(Float x, Float y, bool hit)
         {
@@ -464,7 +466,7 @@ bool GFxShapeNoStyles::PointTestLocal(const GPointF &pt, bool testShape, const G
     if (pinst && !s9g && static_cast<const CharAccess *>(pinst)->CheckCache(pt))
         return static_cast<const CharAccess *>(pinst)->GetCachedHit();
     GFxPathData::PathsIterator it(this);
-    bool result = reinterpret_cast<PointInShapePathDataFn>(FUN_0094B2E0)(this, it, s9g, pt.x, pt.y);
+    bool result = PointTestLocalImpl(it, s9g, pt.x, pt.y);
     if (pinst)
         const_cast<CharAccess *>(static_cast<const CharAccess *>(pinst))->SaveCache(pt.x, pt.y, result);
     if (s9g)

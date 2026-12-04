@@ -3,13 +3,10 @@
 #include "InputWord.h"
 #include "LocString.h"
 
-typedef unsigned int *(InputWord::*InputWordSetRefFn)(const unsigned int &);
 #define INPUTWORD_SET_MOUSE(obj, val)                                                                                  \
-    (((obj).*reinterpret_cast<InputWordSetRefFn>(                                                                      \
-                 static_cast<unsigned int *(InputWord::*)(const unsigned int *)>(&InputWord::SetMouse)))(val))
+    ((obj).SetMouse(&static_cast<const unsigned int &>(static_cast<unsigned int>(val))))
 #define INPUTWORD_SET_KEYBOARD(obj, val)                                                                               \
-    (((obj).*reinterpret_cast<InputWordSetRefFn>(                                                                      \
-                 static_cast<unsigned int *(InputWord::*)(const unsigned int *)>(&InputWord::SetKeyboard)))(val))
+    ((obj).SetKeyboard(&static_cast<const unsigned int &>(static_cast<unsigned int>(val))))
 
 // FUNCTION: 0x006E30D0
 void __cdecl Input::RegisterActions()

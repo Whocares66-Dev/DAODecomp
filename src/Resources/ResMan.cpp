@@ -171,11 +171,10 @@ ECResMan::ResourceSource *ECResMan::ResMan::MakeSource(ECBase::ECString *path, u
 {
     if (path->size() != 0)
     {
-        void *&fp = makerMap.FindValue(kind);
+        SourceMakerFn &fp = makerMap.FindValue(kind);
         if (fp != 0)
         {
-            ResourceSource *s =
-                ((ResourceSource * (__stdcall *)(ECBase::ECString *, int, int, int, int)) fp)(path, priority, 0, d, e);
+            ResourceSource *s = fp(path, priority, 0, d, e);
             if (s != 0)
             {
                 if (s->open)
@@ -479,7 +478,8 @@ bool ECResMan::ResMan::RegisterSourceMaker(unsigned int kind, void *maker)
     {
         if (makerMap.FindValue(kind) == 0)
         {
-            makerMap.entries.insert(std::pair<const unsigned int, void *>(kind, maker));
+            makerMap.entries.insert(
+                std::pair<const unsigned int, SourceMakerFn>(kind, reinterpret_cast<SourceMakerFn>(maker)));
             result = true;
         }
         Unlock();
@@ -681,6 +681,15 @@ void ECResMan::ResMan::IndexSourceByType(ResourceSource *incoming)
     }
 }
 
+struct ResManCursorSlot
+{
+    ECBase::ECList<ECResMan::ResourceSource *>::Cursor *slot;
+};
+static __forceinline void *operator new(size_t, ResManCursorSlot dst)
+{
+    return dst.slot;
+}
+
 // FUNCTION: 0x004C7EA0
 bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key, int priority, void *skip,
                                  ResourceSource **out, int flags, int baseArg)
@@ -689,15 +698,14 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
     ResMan *self = owner;
     if (!name->size())
         return false;
-    typedef ResourceSource *(__stdcall * MakerFn)(const ECBase::ECString *, int, void *, int, int);
-    MakerFn maker = (MakerFn)owner->makerMap.FindValue(key);
+    SourceMakerFn maker = owner->makerMap.FindValue(key);
     if (!maker)
         return false;
     bool &result = *(bool *)&key;
     result = false;
     bool needMake = true;
     ECBase::ECList<ResourceSource *>::Cursor pr;
-    ResourceSource **output = *reinterpret_cast<ResourceSource **volatile *>(&out);
+    ResourceSource **output = static_cast<ResourceSource **volatile &>(out);
     ResourceSource *source = 0;
     ResourceSource *other = source;
     if (output)
@@ -761,19 +769,16 @@ bool ECResMan::ResMan::AddSource(const ECBase::ECString *name, unsigned int key,
                     cur = *next;
                 }
                 if (pr2.second)
-                    (owner->sourceList.*
-                     reinterpret_cast<ECBase::ECList<ResourceSource *>::Cursor *(
-                         ECBase::ECList<ResourceSource *>::*)(void *, ResourceSource *const &,
-                                                              const ECBase::ECList<ResourceSource *>::Cursor &)>(
-                         static_cast<ECBase::ECList<ResourceSource *>::Cursor (ECBase::ECList<ResourceSource *>::*)(
-                             ResourceSource *const &, const ECBase::ECList<ResourceSource *>::Cursor &)>(
-                             &ECBase::ECList<ResourceSource *>::Insert)))(&pr, other, pr2);
+                {
+                    ResManCursorSlot slot = {&pr};
+                    new (slot) ECBase::ECList<ResourceSource *>::Cursor(owner->sourceList.Insert(other, pr2));
+                }
                 else
                     owner->sourceList.push_back(other);
                 owner = self;
                 result = true;
                 owner->IndexSourceByType(source);
-                ResourceSource **finishedOutput = *reinterpret_cast<ResourceSource **volatile *>(&out);
+                ResourceSource **finishedOutput = static_cast<ResourceSource **volatile &>(out);
                 if (finishedOutput)
                     *finishedOutput = source;
             done:

@@ -4,6 +4,7 @@
 #include "GraphicsStructures/ObjectNodeEmitterGroupBlueprint.h"
 #include "GraphicsStructures/ObjectNodeBlueprint.h"
 #include "GraphicsStructures/ObjectNodeEmitterGroup.h"
+#include "GraphicsStructures/ObjectNodeEmitter.h"
 #include <new>
 
 // FUNCTION: 0x005B3260
@@ -49,15 +50,12 @@ void GraphicsStructures::ObjectNodeEmitterGroupBlueprint::AttachToObject(void *a
     unsigned int count = node->GetChildCount();
     for (unsigned int index = 0; index < count; ++index)
     {
-        GraphicsStructures::ObjectNode *child = (GraphicsStructures::ObjectNode *)node->GetChild(index);
-        Graphics::IRenderableNode *n =
-            reinterpret_cast<Graphics::IRenderableNode *(__thiscall *)(GraphicsStructures::ObjectNode *)>(
-                (*reinterpret_cast<void ***>(child))[11])(child);
+        GraphicsStructures::ObjectNode *child = static_cast<GraphicsStructures::ObjectNode *>(node->GetChild(index));
+        Graphics::IRenderableNode *n = child->vf2C();
         if (n != 0 && ((n->GetKind() & 6) != 0 || (n->GetKind() & 7) != 0 || (n->GetKind() & 0x13) != 0 ||
                        (n->GetKind() & 0x14) != 0))
         {
-            GraphicsStructures::ObjectNodeEmitter *emitter =
-                (GraphicsStructures::ObjectNodeEmitter *)((char *)n - 0x180);
+            GraphicsStructures::ObjectNodeEmitter *emitter = static_cast<GraphicsStructures::ObjectNodeEmitter *>(n);
             static_cast<ObjectNodeEmitterGroup *>(groupNode)->AddEmitter(emitter);
             Graphics::IRenderableNode &r = *reinterpret_cast<Graphics::IRenderableNode *>((char *)emitter + 0x180);
             unsigned int oldFlags = r.flags;

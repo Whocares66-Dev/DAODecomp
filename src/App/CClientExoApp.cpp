@@ -104,13 +104,6 @@
 
 Messages::ClassInfo CClientExoApp::s_classInfo = {-1, 0};
 
-// Capture single-inheritance 4-byte member pointers before
-// MemberFunctionMessageHandler.h enables full_generality.
-typedef ECBase::ECString (SaveGame::*GetCampaignResourceFn)();
-typedef ECBase::ECString (Gff4::StructReader::*ReadWStringByIdValFn)(unsigned int, const ECBase::ECString &);
-typedef Quaternion (Quaternion::*ConjugateValueFn)();
-typedef void *(__thiscall *GameObjSlotFn)(CGameObject *);
-typedef bool (GameModeCutscene::*HasActorPredicate)(unsigned int);
 #ifdef CreateFile
 #undef CreateFile
 #endif
@@ -153,9 +146,8 @@ typedef Messages::Private::MemberFunctionMessageHandler< ::CClientExoApp, LoadMo
 inline SkipUnauthorizedHandler *ConstructSkipUnauthorizedHandler(
     void *storage, bool (CClientExoApp::*fn)(const LoadModuleSkipUnauthorizedMessage &))
 {
-    typedef bool (CClientExoApp::*HandlerPointer)(const LoadModuleSkipUnauthorizedMessage &);
     SkipUnauthorizedHandler *h = new (storage) SkipUnauthorizedHandler();
-    *reinterpret_cast<HandlerPointer *>(&h->handlerFn) = fn;
+    h->SetHandlerFn(fn);
     return h;
 }
 
@@ -179,10 +171,6 @@ extern ECBase::ECString g_emptyString;
 extern Eclipse::IGraphicsInternal *g_graphics;
 extern CTlkTable *g_tlkTable;
 extern CRules *g_rules;
-namespace GUI
-{
-void __stdcall ShowDialogBoxOk(unsigned int stringId); // 0x004B2C00
-}
 __forceinline ECBase::ECString &StrF0(EclipseGame *g)
 {
     return g->strF0;
@@ -224,9 +212,8 @@ typedef Messages::Private::MemberFunctionMessageHandler< ::CClientExoApp, GUIDia
     DialogHandler;
 inline DialogHandler *ConstructHandler(void *storage, bool (CClientExoApp::*fn)(const GUIDialogResultMessage &))
 {
-    typedef bool (CClientExoApp::*HandlerPointer)(const GUIDialogResultMessage &);
     DialogHandler *h = new (storage) DialogHandler();
-    *reinterpret_cast<HandlerPointer *>(&h->handlerFn) = fn;
+    h->SetHandlerFn(fn);
     return h;
 }
 
@@ -494,8 +481,7 @@ bool CClientExoApp::IsObjectInDialogOrCutscene(unsigned int objectId)
         case 4:
             return mode->IsParticipant(objectId);
         case 5:
-            return (static_cast<GameModeCutscene *>(static_cast<GameMode *>(mode))
-                        ->*reinterpret_cast<HasActorPredicate>(&GameModeCutscene::HasActor))(objectId);
+            return static_cast<GameModeCutscene *>(static_cast<GameMode *>(mode))->HasActor(objectId);
         }
     }
     return false;
@@ -632,7 +618,7 @@ CCSoundObject *CClientExoApp::GetSoundObjectById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59404)
     {
-        return reinterpret_cast<CCSoundObject *>((*reinterpret_cast<GameObjSlotFn **>(obj))[0x40 / 4](obj));
+        return obj->AsSoundObject();
     }
     return 0;
 }
@@ -645,7 +631,7 @@ void *CClientExoApp::GetMapObjectById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59408)
     {
-        return (*reinterpret_cast<GameObjSlotFn **>(obj))[0x48 / 4](obj);
+        return obj->AsMapObject();
     }
     return 0;
 }
@@ -658,7 +644,7 @@ void *CClientExoApp::GetMapLocationById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59406)
     {
-        return (*reinterpret_cast<GameObjSlotFn **>(obj))[0x4C / 4](obj);
+        return obj->AsMapLocation();
     }
     return 0;
 }
@@ -671,7 +657,7 @@ CCTrigger *CClientExoApp::GetTriggerById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B593FE)
     {
-        return reinterpret_cast<CCTrigger *>(obj->AsTrigger());
+        return obj->AsTrigger();
     }
     return 0;
 }
@@ -710,7 +696,7 @@ void *CClientExoApp::GetAreaOfEffectObjectById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0 && obj->objectType == DAT_00B59401)
     {
-        return reinterpret_cast<void *>(obj->AsAreaOfEffectObject());
+        return obj->AsAreaOfEffectObject();
     }
     return 0;
 }
@@ -736,7 +722,7 @@ ItemPossessor *CClientExoApp::GetItemPossessorById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0)
     {
-        return reinterpret_cast<ItemPossessor *>(obj->GetItemContainer());
+        return static_cast<ItemPossessor *>(obj->GetItemContainer());
     }
     return 0;
 }
@@ -749,7 +735,7 @@ void *CClientExoApp::GetWayPointById(unsigned int id)
     unsigned char r = objectArray->GetGameObject(id, (int *)&obj);
     if (r == DAT_00B59409 && obj != 0)
     {
-        return reinterpret_cast<void *>(obj->AsWayPoint());
+        return obj->AsWayPoint();
     }
     return 0;
 }
@@ -852,7 +838,7 @@ void CClientExoApp::SendLoadExternalSave(void *path)
     CClientExoApp *app = g_clientExoApp;
     app->playStartupMovies = 1;
     LoadExternalSaveMessage msg;
-    msg.name = *reinterpret_cast<const ECBase::ECString *>(path);
+    msg.name = *static_cast<const ECBase::ECString *>(path);
     SaveLoadProxy *proxy = g_clientExoApp->saveLoadProxy;
     Messages::Send(&msg, proxy);
 }
@@ -1439,8 +1425,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
             OnlineFeatures *features2 = EclipseGame::Get()->GetOnlineFeatures();
             if (features2->contentManager2 != 0)
             {
-                typedef void(__thiscall * DialogCallback)(PRCGUIShared *, unsigned int);
-                reinterpret_cast<DialogCallback>(&GUI::ShowDialogBoxOk)(features2->contentManager2, 0x62a7d);
+                features2->contentManager2->ShowDialogBoxOk(0x62a7d);
             }
             return 0;
         }
@@ -1502,7 +1487,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
         popup.slots[0].Assign(L"CClientExoApp.GUIDialogResult");
         if (guiSystem != 0)
         {
-            reinterpret_cast<GUI::DragonAgeGUISystem *>(guiSystem)->ShowPopup(&popup);
+            static_cast<GUI::DragonAgeGUISystem *>(guiSystem)->ShowPopup(&popup);
         }
         if (file != 0)
         {
@@ -1565,7 +1550,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
                 *(unsigned char *)&popup.showInputBox = 0;
                 if (guiSystem != 0)
                 {
-                    reinterpret_cast<GUI::DragonAgeGUISystem *>(guiSystem)->ShowPopup(&popup);
+                    static_cast<GUI::DragonAgeGUISystem *>(guiSystem)->ShowPopup(&popup);
                 }
                 delete file;
                 return 0;
@@ -1601,7 +1586,7 @@ int CClientExoApp::LoadModule(ECBase::ECString name, unsigned int a8)
                 popup.slots[1].Assign(L"GUI.DialogBoxClosed");
                 if (guiSystem != 0)
                 {
-                    reinterpret_cast<GUI::DragonAgeGUISystem *>(guiSystem)->ShowPopup(&popup);
+                    static_cast<GUI::DragonAgeGUISystem *>(guiSystem)->ShowPopup(&popup);
                 }
                 delete file;
                 return 0;
@@ -1630,7 +1615,7 @@ bool CClientExoApp::LoadGameFromSlot(ECBase::ECString *path, unsigned int a2, un
     SaveGame *pSave = new SaveGame();
     if (pSave->LoadFromSlot(path, a2, a3) == 1)
     {
-        slot = (pSave->*reinterpret_cast<GetCampaignResourceFn>(&SaveGame::GetCampaignResource))();
+        slot = pSave->GetCampaignResource();
     }
     if (slot.size() != 0)
     {
@@ -1691,7 +1676,7 @@ bool CClientExoApp::LoadGameFromFile(ECBase::ECString *path)
     SaveGame *newSave = new SaveGame;
     if (newSave->Read(savedPath) == 1)
     {
-        (localName.*copyString)((newSave->*reinterpret_cast<GetCampaignResourceFn>(&SaveGame::GetCampaignResource))());
+        (localName.*copyString)(newSave->GetCampaignResource());
     }
     if (localName.size() != 0)
     {
@@ -2310,16 +2295,17 @@ ModuleInfo *CClientExoApp::LoadModuleInfoFromCif(const ECBase::ECString &path, E
 
                     ECBase::ECString display;
                     ECBase::ECString description;
-                    typedef Gff4::StructReader (Gff4::ImageView::*GetRootStructReaderValFn)();
-                    GetRootStructReaderValFn getRoot = reinterpret_cast<GetRootStructReaderValFn>(
-                        static_cast<void *(Gff4::ImageView::*)(void *)>(&Gff4::ImageView::GetRootStructReader));
                     if (titleId != 0)
                     {
-                        display = (image.*getRoot)().ReadWStringById(titleId, ECBase::ECString());
+                        Gff4::StructReader root;
+                        display = static_cast<Gff4::StructReader *>(image.GetRootStructReader(&root))
+                                      ->ReadWStringById(titleId, ECBase::ECString());
                     }
                     if (descId != 0)
                     {
-                        description = (image.*getRoot)().ReadWStringById(descId, ECBase::ECString());
+                        Gff4::StructReader root;
+                        description = static_cast<Gff4::StructReader *>(image.GetRootStructReader(&root))
+                                          ->ReadWStringById(descId, ECBase::ECString());
                     }
                     if (display.empty())
                     {

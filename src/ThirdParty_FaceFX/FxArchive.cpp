@@ -213,17 +213,21 @@ FxArchive &FUN_00A0DF50(FxArchive &archive, unsigned short &value)
     {
         if (result->byteOrder == 1)
         {
-            unsigned temp = value;
+            union {
+                unsigned raw;
+                char bytes[4];
+            } temp;
+            temp.raw = value;
             unsigned i = 0, j = 1;
             do
             {
-                reinterpret_cast<char *>(&temp)[i] ^= reinterpret_cast<char *>(&temp)[j];
-                reinterpret_cast<char *>(&temp)[j] ^= reinterpret_cast<char *>(&temp)[i];
-                reinterpret_cast<char *>(&temp)[i] ^= reinterpret_cast<char *>(&temp)[j];
+                temp.bytes[i] ^= temp.bytes[j];
+                temp.bytes[j] ^= temp.bytes[i];
+                temp.bytes[i] ^= temp.bytes[j];
                 ++i;
                 --j;
             } while (i < j);
-            result->store->vf14(&temp, 2);
+            result->store->vf14(&temp.raw, 2);
             return *result;
         }
         result->store->vf14(&value, 2);
@@ -257,18 +261,21 @@ FxArchive &FUN_00A0E020(FxArchive &input, unsigned int &value)
         {
             if (archive->byteOrder == 1)
             {
-                unsigned int temporary = value;
-                unsigned char *bytes = reinterpret_cast<unsigned char *>(&temporary);
+                union {
+                    unsigned int raw;
+                    unsigned char bytes[4];
+                } temporary;
+                temporary.raw = value;
                 unsigned left = 0, right = 3;
                 do
                 {
-                    bytes[left] ^= bytes[right];
-                    bytes[right] ^= bytes[left];
-                    bytes[left] ^= bytes[right];
+                    temporary.bytes[left] ^= temporary.bytes[right];
+                    temporary.bytes[right] ^= temporary.bytes[left];
+                    temporary.bytes[left] ^= temporary.bytes[right];
                     ++left;
                     --right;
                 } while (left < right);
-                result->store->vf14(&temporary, 4);
+                result->store->vf14(&temporary.raw, 4);
             }
             else
             {
@@ -307,18 +314,21 @@ FxArchive &FUN_00A0E0F0(FxArchive &archive, float &value)
         {
             if (archive.byteOrder == 1)
             {
-                float temporary = value;
-                char *bytes = reinterpret_cast<char *>(&temporary);
+                union {
+                    float raw;
+                    char bytes[4];
+                } temporary;
+                temporary.raw = value;
                 unsigned left = 0, right = 3;
                 do
                 {
-                    bytes[left] ^= bytes[right];
-                    bytes[right] ^= bytes[left];
-                    bytes[left] ^= bytes[right];
+                    temporary.bytes[left] ^= temporary.bytes[right];
+                    temporary.bytes[right] ^= temporary.bytes[left];
+                    temporary.bytes[left] ^= temporary.bytes[right];
                     ++left;
                     --right;
                 } while (left < right);
-                archive.store->vf14(&temporary, 4);
+                archive.store->vf14(&temporary.raw, 4);
             }
             else
             {
@@ -613,34 +623,39 @@ template <> inline FxArray<FxArchive::NameEntry>::~FxArray()
     Clear();
 }
 
-static __forceinline void ReadNameVersion(FxArchive &archive, unsigned &value)
+union VersionSlot {
+    unsigned int raw;
+    unsigned short value;
+};
+
+static __forceinline void ReadNameVersion(FxArchive &archive, VersionSlot &slot)
 {
     if (archive.version < 1700 && archive.IsLoading())
     {
-        value = 0;
-        archive.operator<<(reinterpret_cast<unsigned short &>(value));
+        slot.raw = 0;
+        archive.operator<<(slot.value);
     }
 }
 // FUNCTION: 0x00A0ECA0
 template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &stream)
 {
     FxArchive *archive = &stream;
-    unsigned i;
+    VersionSlot i;
     unsigned version = (volatile unsigned &)archive->version;
     if (version < 0x6a4 && (archive->mode == 0 || archive->mode == 1))
     {
-        i = 0;
-        archive->operator<<(reinterpret_cast<unsigned short &>(i));
+        i.raw = 0;
+        archive->operator<<(i.value);
     }
 
     unsigned length;
     unsigned offset = 0;
     length = count;
     archive->operator<<(length);
-    unsigned newCapacity;
+    VersionSlot newCapacity;
     if (archive->IsSaving())
     {
-        for (i = 0; i < length; ++i)
+        for (i.raw = 0; i.raw < length; ++i.raw)
         {
             FxArchive::NameEntry *element = data + offset;
             ReadNameVersion(stream, newCapacity);
@@ -650,7 +665,7 @@ template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &strea
         return stream;
     }
 
-    FxArray temp(length, newCapacity, offset);
+    FxArray temp(length, newCapacity.raw, offset);
     unsigned savedCapacity = temp.capacity;
     if (length > 0)
     {
@@ -659,13 +674,13 @@ template <> FxArchive &FxArray<FxArchive::NameEntry>::Serialize(FxArchive &strea
         do
         {
             FUN_00A0E6C0(p);
-            unsigned version;
+            VersionSlot version;
             ReadNameVersion(stream, version);
             p->text.Serialize(archive);
             ++itemIndex;
             ++p;
         } while (itemIndex < length);
-        savedCapacity = newCapacity;
+        savedCapacity = newCapacity.raw;
     }
 
     unsigned newSize = length;
@@ -880,14 +895,16 @@ void FxArchive::NameDirectory::CacheClassVersion(const char *name)
         FxName key(name);
         type = FUN_00A0DBC0(key);
     }
-    unsigned int version = type->GetCurrentVersion();
-    versions.Insert(name, reinterpret_cast<const unsigned short &>(version));
+    VersionSlot version;
+    version.raw = type->GetCurrentVersion();
+    versions.Insert(name, version.value);
 }
 
 // FUNCTION: 0x00A0F520
 unsigned short FxArchive::SerializeClassVersion(const char *name, unsigned int update, unsigned short value)
 {
-    unsigned int local = 0;
+    VersionSlot local;
+    local.raw = 0;
     if (version >= 0x6a4)
     {
         if (mode == 4 || mode == 2 || mode == 3)
@@ -895,7 +912,7 @@ unsigned short FxArchive::SerializeClassVersion(const char *name, unsigned int u
             if ((unsigned char)update)
             {
                 update = value;
-                directory->names.versions.Insert(name, reinterpret_cast<const unsigned short &>(update));
+                directory->names.versions.Insert(name, *reinterpret_cast<const unsigned short *>(&update));
             }
             else
             {
@@ -903,12 +920,12 @@ unsigned short FxArchive::SerializeClassVersion(const char *name, unsigned int u
             }
         }
         update = 0;
-        directory->names.versions.Find(name, reinterpret_cast<unsigned short &>(update));
+        directory->names.versions.Find(name, *reinterpret_cast<unsigned short *>(&update));
         update = (unsigned short)update;
         return update;
     }
-    operator<<(reinterpret_cast<unsigned short &>(local));
-    return (unsigned short)local;
+    operator<<(local.value);
+    return local.value;
 }
 
 // FUNCTION: 0x00A0F5C0
@@ -938,9 +955,10 @@ void FxArchive::ClassVersions::Clear()
 // FUNCTION: 0x00A0F650
 FxArchive &operator<<(FxArchive &archive, FxArchive::NameDirectory &directory)
 {
-    unsigned int version = 1;
-    archive.operator<<(reinterpret_cast<unsigned short &>(version));
-    if (static_cast<unsigned short>(version) >= 1)
+    VersionSlot version;
+    version.raw = 1;
+    archive.operator<<(version.value);
+    if (version.value >= 1)
         directory.versions.Serialize(archive);
     directory.entries.Serialize(archive).operator<<(directory.numObjects);
     if (archive.IsLoading())
@@ -1050,8 +1068,9 @@ void FxArchive::Open()
 
             if (version < 1700)
             {
-                unsigned legacyVersion = 0;
-                operator<<(reinterpret_cast<unsigned short &>(legacyVersion));
+                VersionSlot legacyVersion;
+                legacyVersion.raw = 0;
+                operator<<(legacyVersion.value);
             }
             operator<<(licenseeNameLength);
             licenseeName = static_cast<char *>(OC3Ent::Face::FxAlloc(licenseeNameLength + 1));
@@ -1060,8 +1079,9 @@ void FxArchive::Open()
 
             if (version < 1700)
             {
-                unsigned legacyVersion = 0;
-                operator<<(reinterpret_cast<unsigned short &>(legacyVersion));
+                VersionSlot legacyVersion;
+                legacyVersion.raw = 0;
+                operator<<(legacyVersion.value);
             }
             operator<<(licenseeProjectNameLength);
             licenseeProjectName = static_cast<char *>(OC3Ent::Face::FxAlloc(licenseeProjectNameLength + 1));
@@ -1215,8 +1235,9 @@ FxArchive &operator<<(FxArchive &archive, FxMasterBoneList &list)
 // FUNCTION: 0x00A1C620
 FxArchive &FUN_00A1C620(FxArchive &arc, float *values)
 {
-    unsigned int version = 0;
-    arc.operator<<(reinterpret_cast<unsigned short &>(version));
+    VersionSlot version;
+    version.raw = 0;
+    arc.operator<<(version.value);
     arc.operator<<(values[0]).operator<<(values[1]).operator<<(values[2]).operator<<(values[3]);
     return arc;
 }

@@ -75,13 +75,8 @@ void GraphicsStructures::MeshBuilderXML2::EndElement(unsigned short *name)
         builder->Finish();
         field8 = builder->TakeModel();
         unsigned int count = field_F0.size();
-        // The executable's out-of-line begin returns a raw pointer.
-        typedef std::vector<void *> ChunkOffsets;
-        typedef void **(ChunkOffsets::*RawBegin)();
-        unsigned int offset = mesh.AddDwordArray(
-            g_meshChunkTemplate, count,
-            (field_F0.*reinterpret_cast<RawBegin>(
-                           static_cast<ChunkOffsets::iterator (ChunkOffsets::*)()>(&ChunkOffsets::begin)))());
+        unsigned int offset = mesh.AddDwordArray(g_meshChunkTemplate, count,
+                                                 static_cast<ECBase::ECDynArray<void *> &>(field_F0).DataOrNull());
         Gff4::FlatRef rootBuffer;
         Gff4::FlatRef *root = mesh.GetRootRef(&rootBuffer);
         Gff4::TemplateView viewBuffer;

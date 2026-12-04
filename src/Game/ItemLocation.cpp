@@ -184,7 +184,7 @@ ItemLocationKey ItemLocation::FindLocationForOrInvalid(CCItem *item)
 // FUNCTION: 0x007613A0
 CCItem *ItemLocation::FindByTag(const ECBase::ECString &tag)
 {
-    ItemIteratorHandle handle(reinterpret_cast<ItemLocation *>(this));
+    ItemIteratorHandle handle(this);
     while (IterValid(handle))
     {
         CCItem *item = IterCurrent(handle);
@@ -213,7 +213,7 @@ void ItemLocation::SaveEmptyItemList(void *saveStruct, unsigned int fieldId)
 // FUNCTION: 0x007614B0
 void ItemLocation::MakeAllItemsDroppable(int unused)
 {
-    ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(this));
+    ItemIteratorHandle it(this);
     for (; IterValid(it); IterNext(it))
     {
         if (IterCurrent(it))
@@ -230,7 +230,7 @@ ItemLocationKey ItemLocation::PositionToLocation(void *positionIn)
 // FUNCTION: 0x007615A0
 void *ItemLocation::LocationToPosition(void *outVector, void *locationIn)
 {
-    const Vector3 &zero = reinterpret_cast<const Vector3 &>(Vector3f::Zero());
+    const Vector3f &zero = Vector3f::Zero();
     Vector3 *__restrict out = static_cast<Vector3 *>(outVector);
     out->x = zero.x;
     out->y = zero.y;
@@ -242,7 +242,7 @@ void *ItemLocation::LocationToPosition(void *outVector, void *locationIn)
 int ItemLocation::CountByTag(const ECBase::ECString &tag)
 {
     int count = 0;
-    ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(this));
+    ItemIteratorHandle it(this);
     while (IterValid(it))
     {
         CCItem *item = IterCurrent(it);
@@ -261,7 +261,7 @@ int ItemLocation::CountByTag(const ECBase::ECString &tag)
 // FUNCTION: 0x00761720
 void ItemLocation::DestroyAllItems()
 {
-    ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(this));
+    ItemIteratorHandle it(this);
     for (; IterValid(it); IterNext(it))
     {
         CCItem *item = IterCurrent(it);
@@ -280,7 +280,7 @@ void ItemLocation::AppendItemsTo(void *outVector)
     ECBase::ECDynArray<void *> *out = (ECBase::ECDynArray<void *> *)outVector;
     out->ReserveIfAboveSize(n);
     {
-        ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(this));
+        ItemIteratorHandle it(this);
         while (IterValid(it))
         {
             if (IterCurrent(it))
@@ -357,7 +357,7 @@ ItemMove ItemLocation::RemoveByTag(const ECBase::ECString &tag, int count)
     ItemMove out;
     out.count = 0;
     {
-        ItemIteratorHandle iter(reinterpret_cast<ItemLocation *>(this));
+        ItemIteratorHandle iter(this);
         while (IterValid(iter))
         {
             if (!noLimit && out.count >= count)
@@ -402,7 +402,7 @@ void ItemLocation::SaveItemList(void *structBuilder, unsigned int listId)
         {
             ECBase::ECDynArray<CCItem *> items(0);
             {
-                ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(this));
+                ItemIteratorHandle it(this);
                 while (IterValid(it))
                 {
                     if (it.handle == 0)
@@ -698,7 +698,7 @@ ItemMove ItemLocation::MoveAllItems(ItemLocation *src, ItemLocation *dest)
     ECBase::ECDynArray<CCItem *> items(0);
     items.ReserveIfAboveSize(src->ItemLocation::GetItemCount());
     {
-        ItemIteratorHandle it(reinterpret_cast<ItemLocation *>(src));
+        ItemIteratorHandle it(src);
         for (; IterValid(it); IterNext(it))
         {
             item = IterCurrent(it);
@@ -778,7 +778,7 @@ void ItemLocation::LoadItemList(void *structReader, unsigned int listId)
                         p.z = item->position.z;
                         ItemLocationKey key = PositionToLocation(&p);
                         ItemMove move = Add(item, key);
-                        if (!reinterpret_cast<std::vector<void *> &>(move.displaced).empty())
+                        if (!move.displaced.empty())
                         {
                             move.DestroyDisplacedItems();
                         }

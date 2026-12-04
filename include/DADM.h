@@ -38,7 +38,7 @@ class DADM
         ~PacketBuffer() throw();
         unsigned int Size() const
         {
-            return size - reinterpret_cast<uintptr_t>(cursor) + reinterpret_cast<uintptr_t>(data);
+            return size - static_cast<unsigned int>(cursor - static_cast<const unsigned char *>(data));
         }
         void Free();
         unsigned int ReadDword();
@@ -177,7 +177,6 @@ class DADM
     void RequestInstall(void *message);    // 0x004A7B20, ret 4
     void RetryInstall(int contentId);      // 0x004A8590, ret 4
     void RetryDownload(int contentId);     // 0x004A8610, ret 4
-    void ShowDownloadFailedPopup();        // 0x004B2DF0
     bool AddOfferRequest(void *s1, void *s2, void *s3, void *s4,
                          bool flag); // 0x004A83F0, ret 0x14
     bool ConnectControlSocket();     // 0x004A4AF0

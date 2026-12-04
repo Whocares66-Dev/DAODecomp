@@ -136,12 +136,9 @@ void D3DDriver::D3DTexture2D::CreateDeviceTexture(IDirect3DDevice9 *device, int 
     {
         width = w;
         height = h;
-        int(__stdcall * fn)(IDirect3DDevice9 *, int, int, unsigned, unsigned, unsigned, unsigned, IDirect3DTexture9 **,
-                            void **);
-        fn = (int(__stdcall *)(IDirect3DDevice9 *, int, int, unsigned, unsigned, unsigned, unsigned,
-                               IDirect3DTexture9 **, void **))(*(void ***)device)[23];
-        fn(device, w, h, levels, usage, format, 0, (IDirect3DTexture9 **)&w, 0);
-        deviceTexture = (IDirect3DTexture9 *)w;
+        IDirect3DTexture9 *tex;
+        device->CreateTexture(w, h, levels, usage, static_cast<D3DFORMAT>(format), D3DPOOL_DEFAULT, &tex, 0);
+        deviceTexture = tex;
     }
 }
 

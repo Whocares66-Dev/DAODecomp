@@ -62,7 +62,7 @@ class D3DVertexStreamDriver : public D3DVertexStream, private D3DResetable
     virtual void OnDeviceReset(IDirect3DDevice9 *);
     virtual void OnDeviceLost(int);
     bool BindStream(D3DStateCache *, unsigned int, int, int, unsigned int, bool);
-    static void __stdcall ResetFrequency(D3DStateCache *, int);
+    void ResetFrequency(D3DStateCache *, int);
     bool locked;
     IDirect3DVertexBuffer9 *vertexBuffer;
     unsigned int usage;

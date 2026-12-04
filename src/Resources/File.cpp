@@ -92,7 +92,7 @@ void Gff4::File::SetPlatform(int platform)
 Gff4::TemplateView *Gff4::File::GetTemplateView(TemplateView *out, unsigned int index)
 {
     View result = templates[index].GetView();
-    *reinterpret_cast<View *>(out) = result;
+    memcpy(out, &result, sizeof(result));
     return out;
 }
 
@@ -146,21 +146,21 @@ bool Gff4::File::WriteHeader(void *out)
 {
     unsigned int count = templates.size();
     *static_cast<FileHeader *>(out) = head;
-    TemplateRecord *entry = reinterpret_cast<TemplateRecord *>(static_cast<char *>(out) + sizeof(FileHeader));
-    Field *cursor =
-        reinterpret_cast<Field *>(static_cast<char *>(out) + sizeof(FileHeader) + count * sizeof(TemplateRecord));
+    char *entry = static_cast<char *>(out) + sizeof(FileHeader);
+    char *cursor = static_cast<char *>(out) + sizeof(FileHeader) + count * sizeof(TemplateRecord);
     for (unsigned int i = 0; i < count; ++i)
     {
         TemplateView v = MakeTemplateView(templates[i]);
-        *entry = *v.record;
-        entry->fieldOffset = static_cast<int>(reinterpret_cast<char *>(cursor) - static_cast<char *>(out));
+        memcpy(entry, v.record, sizeof(TemplateRecord));
+        int fieldOffset = static_cast<int>(cursor - static_cast<char *>(out));
+        memcpy(entry + offsetof(TemplateRecord, fieldOffset), &fieldOffset, sizeof(fieldOffset));
         unsigned int fieldCount = static_cast<unsigned int>(v.GetFieldCount());
         for (unsigned int j = 0; j < fieldCount; ++j)
         {
-            *cursor = *static_cast<Field *>(v.GetFieldByIndex(j));
-            ++cursor;
+            memcpy(cursor, v.GetFieldByIndex(j), sizeof(Field));
+            cursor += sizeof(Field);
         }
-        ++entry;
+        entry += sizeof(TemplateRecord);
     }
     return true;
 }
@@ -409,7 +409,7 @@ bool Gff4::File::AssignBlockOffsets(Block *block, unsigned int *outStart, unsign
         *outEnd = *outStart + size;
     }
 
-    BlockMap *children = reinterpret_cast<BlockMap *>(block->children);
+    BlockMap *children = static_cast<BlockMap *>(block->children);
     if (children)
     {
         BlockMap::Iterator cursor = children->Begin();
@@ -749,7 +749,7 @@ bool Gff4::File::ReadBlockFromImage(const void *source, unsigned int limit, unsi
         Gff4::Block *block = 0;
         if (tw.value == 0xe || (((unsigned char)(tw.value >> 31)) & 1))
         {
-            count = *reinterpret_cast<const unsigned int *>(image + pos);
+            memcpy(&count, image + pos, sizeof(count));
         }
         unsigned int copySize, total, padding, align;
         {
@@ -997,7 +997,7 @@ bool Gff4::File::ExpandStructTemplates(unsigned int templateIndex)
             for (unsigned int j = 0; j < fieldCount; ++j)
             {
                 Field *binding = static_cast<Field *>(view.GetFieldByIndex(j));
-                if (*reinterpret_cast<const unsigned short *>(&binding->typeWord) == templateIndex &&
+                if (static_cast<unsigned short>(binding->typeWord) == templateIndex &&
                     (static_cast<unsigned char>(binding->typeWord >> 30) & 1) &&
                     !(static_cast<unsigned char>(binding->typeWord >> 29) & 1) &&
                     !(static_cast<unsigned char>(binding->typeWord >> 31) & 1))
