@@ -115,10 +115,10 @@ void Fesl::GameSummaryService::FUN_00422F20()
 
 static __forceinline bool ReadTxn(Fesl::TxnPacket *fields, int *buffer)
 {
-    unsigned char *txn = fields->Find("TXN");
+    const char *txn = fields->Find("TXN");
     if (txn)
     {
-        DirtySDK::TagFieldGetString(txn, reinterpret_cast<unsigned char *>(buffer), 32, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(txn, reinterpret_cast<char *>(buffer), 32, "");
         return true;
     }
     return false;

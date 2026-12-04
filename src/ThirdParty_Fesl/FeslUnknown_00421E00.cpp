@@ -11,9 +11,9 @@ TagBufferReader *TagBufferReader::ReadUrl(TxnPacket *fields)
 {
     owner = fields;
     unsigned char *out = value;
-    unsigned char *field = fields->Find("url");
+    const char *field = fields->Find("url");
     if (field)
-        DirtySDK::TagFieldGetString(field, out, sizeof(value), (unsigned char *)"");
+        DirtySDK::TagFieldGetString(field, reinterpret_cast<char *>(out), sizeof(value), "");
     else
         out[0] = 0;
     return this;

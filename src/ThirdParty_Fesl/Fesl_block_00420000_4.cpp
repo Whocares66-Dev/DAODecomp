@@ -70,10 +70,10 @@ __forceinline Fesl::TagFieldReader::~TagFieldReader()
 
 static __forceinline bool ReadGroupString(Fesl::TxnPacket *owner, const char *key, char *out)
 {
-    unsigned char *field = owner->Find(key);
+    const char *field = owner->Find(key);
     if (field)
     {
-        DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(out), 32, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(field, out, 32, "");
         return true;
     }
     out[0] = 0;

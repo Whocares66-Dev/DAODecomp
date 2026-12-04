@@ -140,13 +140,13 @@ void Fesl::ConnectionState10::FUN_00434530(TxnPacket *response, int unused)
         } reply;
         reply.saved = response;
         char *version = (char *)reply.data;
-        if (!response->GetString("version", (unsigned char *)version, 32))
+        if (!response->GetString("version", version, 32))
             version[0] = 0;
         int len = strlen(reply.saved->data);
         ConnectionSession *current = static_cast<ConnectionStateMachine *>(dispatcher)->session;
         void *text = current->AllocTermsOfService(len);
         if (text)
-            reply.saved->GetString("tos", (unsigned char *)text, len);
+            reply.saved->GetString("tos", static_cast<char *>(text), len);
         ConnectionStateMachine *ownerCopy = static_cast<ConnectionStateMachine *>(dispatcher);
         char *__restrict destination = ownerCopy->tosVersion;
         strncpy(destination, version, 32);

@@ -26,9 +26,9 @@ unsigned __stdcall FUN_00425450(const Fesl::TxnPacket *packet)
 // FUNCTION: 0x00425460
 int __stdcall FUN_00425460(Fesl::TxnPacket *packet)
 {
-    unsigned char *value = packet->Find(DAT_00BF148C);
+    const char *value = packet->Find(DAT_00BF148C);
     if (value != 0)
-        return DirtySDK::TagFieldGetNumber((const char *)value, 0);
+        return DirtySDK::TagFieldGetNumber(value, 0);
     return 0;
 }
 

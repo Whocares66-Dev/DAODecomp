@@ -8,11 +8,10 @@
 
 static __forceinline bool ReadTagString(Fesl::TxnPacket *owner, const char *key, char *out, int size)
 {
-    unsigned char *f = owner->Find(key);
+    const char *f = owner->Find(key);
     if (f)
     {
-        DirtySDK::TagFieldGetString(f, reinterpret_cast<unsigned char *>(out), size,
-                                    reinterpret_cast<unsigned char *>(const_cast<char *>("")));
+        DirtySDK::TagFieldGetString(f, out, size, "");
         return true;
     }
     *out = 0;
@@ -21,9 +20,9 @@ static __forceinline bool ReadTagString(Fesl::TxnPacket *owner, const char *key,
 
 static __forceinline int ReadTagNumber(Fesl::TxnPacket *owner, const char *key)
 {
-    unsigned char *f = owner->Find(key);
+    const char *f = owner->Find(key);
     if (f)
-        return DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(f), 0);
+        return DirtySDK::TagFieldGetNumber(f, 0);
     return 0;
 }
 

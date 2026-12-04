@@ -148,10 +148,10 @@ bool TagFieldReader::FUN_00422500(const char *key, unsigned char *out, int size,
     int buffer[32];
     if (!raw)
         _snprintf(reinterpret_cast<char *>(buffer), 128, "%s%s%s", prefix, key, suffix);
-    unsigned char *value = owner->Find(raw ? key : reinterpret_cast<const char *>(buffer));
+    const char *value = owner->Find(raw ? key : reinterpret_cast<const char *>(buffer));
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, out, size, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(value, reinterpret_cast<char *>(out), size, "");
         return true;
     }
     *out = 0;

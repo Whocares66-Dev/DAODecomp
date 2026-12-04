@@ -23,11 +23,11 @@ static bool FUN_004232B0(TxnPacket *owner, const char *prefix, volatile FeslStat
     char textBuf[0x100];
 
     sprintf(fieldName, "%skey", prefix);
-    unsigned char *v = owner->Find(fieldName);
+    const char *v = owner->Find(fieldName);
     bool ok = false;
     if (v)
     {
-        DirtySDK::TagFieldGetString(v, (unsigned char *)keyBuf, 0x40, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(v, keyBuf, 0x40, "");
         ok = true;
     }
     if (!ok)
@@ -46,7 +46,7 @@ static bool FUN_004232B0(TxnPacket *owner, const char *prefix, volatile FeslStat
     sprintf(fieldName, "%stext", prefix);
     v = owner->Find(fieldName);
     if (v)
-        DirtySDK::TagFieldGetString(v, (unsigned char *)textBuf, 0xFF, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(v, textBuf, 0xFF, "");
     else
         textBuf[0] = '\0';
     strncpy(out->text, textBuf, 0xFF);

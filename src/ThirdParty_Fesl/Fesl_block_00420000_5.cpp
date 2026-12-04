@@ -41,16 +41,16 @@ Fesl::TelemetryManagerImpl::~TelemetryManagerImpl()
 
 static __forceinline void ReadSettingString(Fesl::TxnPacket *owner, const char *key, char *dst, int size)
 {
-    unsigned char *p = owner->Find(key);
+    const char *p = owner->Find(key);
     if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(dst), size, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(p, dst, size, "");
     else
         *dst = 0;
 }
 
-static __forceinline int ReadSettingNumber(unsigned char *field, int fallback)
+static __forceinline int ReadSettingNumber(const char *field, int fallback)
 {
-    return DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), fallback);
+    return DirtySDK::TagFieldGetNumber(field, fallback);
 }
 
 #pragma pack(push, 1)

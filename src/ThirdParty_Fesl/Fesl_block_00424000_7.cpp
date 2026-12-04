@@ -66,11 +66,10 @@ bool Fesl::NextChunkReader::ReadNextDefinition(AchievementDefinitionRecord *out)
         };
     } u;
     u.id = -1;
-    unsigned char *p = owner->Find(key);
+    const char *p = owner->Find(key);
     if (p)
     {
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(value), 64,
-                                    reinterpret_cast<unsigned char *>(const_cast<char *>("")));
+        DirtySDK::TagFieldGetString(p, value, 64, "");
         sscanf(value, "%I64d", &u.id);
     }
     if ((u.high & u.low) == 0xffffffff)
@@ -80,28 +79,25 @@ bool Fesl::NextChunkReader::ReadNextDefinition(AchievementDefinitionRecord *out)
     out->owner.type = 1;
     sprintf(key, "achievements.%d.count", index);
     p = owner->Find(key);
-    out->count = p ? DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(p), 0) : 0;
+    out->count = p ? DirtySDK::TagFieldGetNumber(p, 0) : 0;
     sprintf(key, "achievements.%d.name", index);
     p = owner->Find(key);
     if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(out->name), 32,
-                                    reinterpret_cast<unsigned char *>(const_cast<char *>("")));
+        DirtySDK::TagFieldGetString(p, out->name, 32, "");
     else
         out->name[0] = 0;
     sprintf(key, "achievements.%d.groupName", index);
     char *group = out->group;
     p = owner->Find(key);
     if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(group), 32,
-                                    reinterpret_cast<unsigned char *>(const_cast<char *>("")));
+        DirtySDK::TagFieldGetString(p, group, 32, "");
     else
         group[0] = 0;
     date[0] = 0;
     sprintf(key, "achievements.%d.date", index);
     p = owner->Find(key);
     if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(date), 32,
-                                    reinterpret_cast<unsigned char *>(const_cast<char *>("")));
+        DirtySDK::TagFieldGetString(p, date, 32, "");
     else
         date[0] = 0;
     out->date.Parse(date);
@@ -127,8 +123,8 @@ void Fesl::SystemService::HandleGoodbye(void *value)
 {
     TxnPacket *owner = static_cast<TxnPacket *>(value);
     int buffer[64];
-    unsigned char *field = owner->Find("reason");
-    int reason = field ? DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), 0) : 0;
+    const char *field = owner->Find("reason");
+    int reason = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
     int error = 0;
     if (reason == 4)
         error = -207;

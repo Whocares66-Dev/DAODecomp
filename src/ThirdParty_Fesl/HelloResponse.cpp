@@ -21,16 +21,16 @@ __forceinline Fesl::FeslDateTime::FeslDateTime() : hour(0), minute(0), second(0)
 
 static __forceinline void ReadSettingString(Fesl::TxnPacket *owner, const char *key, char *dst, int size)
 {
-    unsigned char *p = owner->Find(key);
+    const char *p = owner->Find(key);
     if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(dst), size, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(p, dst, size, "");
     else
         *dst = 0;
 }
 
-static __forceinline int ReadSettingNumber(unsigned char *field, int fallback)
+static __forceinline int ReadSettingNumber(const char *field, int fallback)
 {
-    return DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), fallback);
+    return DirtySDK::TagFieldGetNumber(field, fallback);
 }
 
 #pragma pack(push, 1)
@@ -93,7 +93,7 @@ void Fesl::SystemService::FUN_00422740()
 Fesl::HelloResponse::HelloResponse(TxnPacket *fields)
 {
     owner = fields;
-    unsigned char *p = owner->Find("theaterPort");
+    const char *p = owner->Find("theaterPort");
     theaterPort = p ? ReadSettingNumber(p, 0) : 0;
     p = owner->Find("messengerPort");
     messengerPort = p ? ReadSettingNumber(p, 0) : 0;
@@ -106,7 +106,7 @@ Fesl::HelloResponse::HelloResponse(TxnPacket *fields)
     char *time = (char *)&buffer;
     p = owner->Find("curTime");
     if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(time), 32, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(p, time, 32, "");
     else
         time[0] = 0;
     currentTime.Parse(time);

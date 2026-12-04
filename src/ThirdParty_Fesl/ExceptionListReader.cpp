@@ -8,10 +8,10 @@ namespace Fesl
 {
 static __forceinline bool ReadExceptionName(TxnPacket *owner, const char *key, char *name, int size)
 {
-    unsigned char *value = owner->Find(key);
+    const char *value = owner->Find(key);
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(name), size, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(value, name, size, "");
         return true;
     }
     name[0] = 0;

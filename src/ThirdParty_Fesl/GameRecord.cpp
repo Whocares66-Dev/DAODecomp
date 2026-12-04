@@ -12,19 +12,19 @@
 #include "Fesl/FeslUnknown_00426370.h"
 #include "DirtySDK/TagField.h"
 
-static __forceinline int FieldNumber(unsigned char *field, int fallback)
+static __forceinline int FieldNumber(const char *field, int fallback)
 {
-    return DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), fallback);
+    return DirtySDK::TagFieldGetNumber(field, fallback);
 }
 
-static __forceinline void FieldString(unsigned char *field, char *out, int size)
+static __forceinline void FieldString(const char *field, char *out, int size)
 {
-    DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(out), size, (unsigned char *)"");
+    DirtySDK::TagFieldGetString(field, out, size, "");
 }
 
 static __forceinline bool ReadDefinitionString(Fesl::TxnPacket *owner, const char *key, char *out)
 {
-    unsigned char *field = owner->Find(key);
+    const char *field = owner->Find(key);
     if (field)
     {
         FieldString(field, out, 32);
@@ -39,7 +39,7 @@ struct MemcheckText32
     int v[8];
 };
 
-__forceinline bool ReadMemcheckString(unsigned char *p, MemcheckText32 &value)
+__forceinline bool ReadMemcheckString(const char *p, MemcheckText32 &value)
 {
     if (p)
     {
@@ -60,7 +60,7 @@ Fesl::GameRecord *Fesl::GameRecord::Read(TxnPacket *p)
     owner = p;
     *(volatile char *)gameId = 0;
     *(volatile char *)sessionId = 0;
-    unsigned char *v = static_cast<TxnPacket *volatile &>(owner)->Find("gameId");
+    const char *v = static_cast<TxnPacket *volatile &>(owner)->Find("gameId");
     if (v)
         FieldString(v, buf, 64);
     else

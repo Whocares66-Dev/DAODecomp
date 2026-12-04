@@ -147,7 +147,7 @@ void TelemApiCheckCountryList(TelemApiRef *api)
     {
         for (; entry && *entry; entry += 3)
         {
-            TagFieldGetString((unsigned char *)entry, (unsigned char *)country, sizeof(country), (unsigned char *)"");
+            TagFieldGetString(entry, country, sizeof(country), "");
             if (ds_strnicmp(locale, country, 2) == 0)
             {
                 api->countryListed = 1;
@@ -214,7 +214,7 @@ int TelemApiAuthorize(TelemApiRef *ref, const char *grant)
     p = strchr(next, ',');
     if (!p)
         return 0x6d697373;
-    TagFieldGetString((unsigned char *)p + 3, (unsigned char *)ref->locale, 4, (unsigned char *)"");
+    TagFieldGetString(p + 3, ref->locale, 4, "");
     char *end = strchr(ref->locale, ',');
     if (end)
         *end = 0;
@@ -222,7 +222,7 @@ int TelemApiAuthorize(TelemApiRef *ref, const char *grant)
     p = strchr(p + 1, ',');
     if (!p)
         return 0x6d697373;
-    TagFieldGetString((unsigned char *)p + 1, (unsigned char *)ref->authText, 128, (unsigned char *)"");
+    TagFieldGetString(p + 1, ref->authText, 128, "");
     ref->startTime = NetTick();
     return 0;
 }
@@ -465,8 +465,7 @@ void __cdecl TelemApiUpdate(TelemApiRef *ref)
         switch (type)
         {
         case 0x26626567: {
-            int ident =
-                TagFieldGetNumber((const char *)TagFieldFind((unsigned char *)payload, (unsigned char *)"IDENT"), -1);
+            int ident = TagFieldGetNumber(TagFieldFind(payload, "IDENT"), -1);
             if (ref->identPending != 0 && ref->identCallback != 0)
             {
                 ref->identPending = 0;

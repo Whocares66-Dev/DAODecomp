@@ -44,19 +44,19 @@ struct ComponentBuffer
 void FUN_00422CF0(Fesl::DomainPartition *out, Fesl::TxnPacket *fields)
 {
     ComponentBuffer a = {0}, b = {0}, c = {0};
-    unsigned char *p = fields->Find("domainPartition.domain");
+    const char *p = fields->Find("domainPartition.domain");
     if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(&a), 33, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(p, reinterpret_cast<char *>(&a), 33, "");
     else
         a.first = 0;
     p = fields->Find("domainPartition.subDomain");
     if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(&b), 33, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(p, reinterpret_cast<char *>(&b), 33, "");
     else
         b.first = 0;
     p = fields->Find("domainPartition.Key");
     if (p)
-        DirtySDK::TagFieldGetString(p, reinterpret_cast<unsigned char *>(&c), 33, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(p, reinterpret_cast<char *>(&c), 33, "");
     else
         c.first = 0;
     strncpy(out->components[0], &a.first, 33);

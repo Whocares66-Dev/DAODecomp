@@ -37,10 +37,9 @@ bool TransactorImpl::FUN_00424CE0(Fesl::TxnPacket *msg, Fesl::PendingTransaction
     unsigned capacity = msg->capacity;
     char *text = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(capacity, 0));
     capacity = *reinterpret_cast<volatile unsigned *>(&msg->capacity);
-    unsigned char *field = msg->Find("data");
+    const char *field = msg->Find("data");
     if (field)
-        DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(text), capacity,
-                                    reinterpret_cast<unsigned char *>(const_cast<char *>("")));
+        DirtySDK::TagFieldGetString(field, text, capacity, "");
     else
         *text = 0;
     unsigned len = strlen(text);

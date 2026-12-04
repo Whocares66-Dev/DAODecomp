@@ -186,13 +186,14 @@ unsigned char *TagFieldReserve(unsigned char *record, int size, const unsigned c
 }
 
 // FUNCTION: 0x004441A0
-unsigned char *TagFieldFind(unsigned char *record, unsigned char *nameArg)
+const char *TagFieldFind(const char *recordArg, const char *nameArg)
 {
-    unsigned char *name = nameArg;
+    const unsigned char *record = reinterpret_cast<const unsigned char *>(recordArg);
+    const unsigned char *name = reinterpret_cast<const unsigned char *>(nameArg);
     unsigned char diff = 0;
     if (!record || !name || !*name)
         return 0;
-    unsigned char *p = name;
+    const unsigned char *p = name;
     do
     {
         if (!*record)
@@ -201,7 +202,7 @@ unsigned char *TagFieldFind(unsigned char *record, unsigned char *nameArg)
     } while (*p);
     int len = p - name;
     if (!diff && *record == '=')
-        return record + 1;
+        return reinterpret_cast<const char *>(record + 1);
     if (*record)
     {
         ++record;
@@ -211,8 +212,8 @@ unsigned char *TagFieldFind(unsigned char *record, unsigned char *nameArg)
             {
                 if (record[-1] <= ' ')
                     return 0;
-                unsigned char *start = record - len;
-                unsigned char *q = start;
+                const unsigned char *start = record - len;
+                const unsigned char *q = start;
                 if (start[-1] <= ' ')
                 {
                     if (g_tagFieldCharClassTable[*q] == g_tagFieldCharClassTable[name[q - start]])
@@ -223,7 +224,7 @@ unsigned char *TagFieldFind(unsigned char *record, unsigned char *nameArg)
                         } while (g_tagFieldCharClassTable[*q] == g_tagFieldCharClassTable[name[q - start]]);
                     }
                     if (q == record)
-                        return record + 1;
+                        return reinterpret_cast<const char *>(record + 1);
                 }
             }
             ++record;
@@ -372,14 +373,14 @@ unsigned int TagFieldGetAddress(unsigned char *text, unsigned int fallback)
 }
 
 // FUNCTION: 0x004444F0
-int TagFieldGetString(unsigned char *value, unsigned char *dest, int maxLen, unsigned char *def)
+int TagFieldGetString(const char *value, char *dest, int maxLen, const char *def)
 {
     if (!value)
     {
         if (!def)
             return -1;
         if (!dest)
-            return strlen((const char *)def);
+            return strlen(def);
         int i = 1;
         if (1 < maxLen)
             do
@@ -403,10 +404,10 @@ int TagFieldGetString(unsigned char *value, unsigned char *dest, int maxLen, uns
         delim = ' ';
     }
     if (!dest)
-        return DecodedLength(value, delim, 0);
+        return DecodedLength((unsigned char *)value, delim, 0);
     if (maxLen < 1)
         return -1;
-    return DecodeBuffer(value, dest, maxLen, delim);
+    return DecodeBuffer((unsigned char *)value, (unsigned char *)dest, maxLen, delim);
 }
 
 // FUNCTION: 0x00444640
@@ -468,9 +469,10 @@ unsigned char *TagFieldSplit(unsigned char *input, unsigned char *output, int si
 
 // Removes a tag and its value from the record, trimming the whitespace left.
 // FUNCTION: 0x00444780
-int TagFieldDelete(unsigned char *record, const unsigned char *name)
+int TagFieldDelete(char *recordArg, const char *name)
 {
-    unsigned char *data = TagFieldFind(record, (unsigned char *)name);
+    unsigned char *record = reinterpret_cast<unsigned char *>(recordArg);
+    unsigned char *data = reinterpret_cast<unsigned char *>(const_cast<char *>(TagFieldFind(recordArg, name)));
     if (!data)
         return -1;
     unsigned char *out = data;
@@ -505,7 +507,7 @@ int TagFieldSetString(char *record, int size, const char *name, const char *text
     const unsigned char *value = reinterpret_cast<const unsigned char *>(text);
     if (!value)
     {
-        TagFieldDelete((unsigned char *)record, (const unsigned char *)name);
+        TagFieldDelete(record, name);
         return 0;
     }
     char *out = (char *)TagFieldReserve((unsigned char *)record, size, (const unsigned char *)name, 2);

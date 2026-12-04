@@ -52,12 +52,12 @@ __forceinline unsigned TxnPacket::GetSize() const
     return length;
 }
 
-__forceinline bool TxnPacket::Chunk::RemoveFromChain(TxnPacket *owner, unsigned char *key)
+__forceinline bool TxnPacket::Chunk::RemoveFromChain(TxnPacket *owner, const char *key)
 {
     Chunk *node = this;
     do
     {
-        unsigned char *field = reinterpret_cast<unsigned char *>(owner->first + 1);
+        char *field = reinterpret_cast<char *>(owner->first + 1);
         if (DirtySDK::TagFieldFind(field, key))
         {
             DirtySDK::TagFieldDelete(field, key);
@@ -240,14 +240,13 @@ char *TxnPacket::GetTxnName(char *destination, unsigned size)
 }
 
 // FUNCTION: 0x0041FC40
-unsigned char *TxnPacket::Find(const char *key)
+const char *TxnPacket::Find(const char *key)
 {
-    unsigned char *name = reinterpret_cast<unsigned char *>(const_cast<char *>(key));
-    unsigned char *result = 0;
+    const char *result = 0;
     Chunk *node = first;
     if (!node)
     {
-        result = DirtySDK::TagFieldFind(reinterpret_cast<unsigned char *>(data), name);
+        result = DirtySDK::TagFieldFind(data, key);
         if (result)
             return result;
     }
@@ -256,7 +255,7 @@ unsigned char *TxnPacket::Find(const char *key)
         do
         {
             Chunk *next = node->next;
-            result = DirtySDK::TagFieldFind(reinterpret_cast<unsigned char *>(node + 1), name);
+            result = DirtySDK::TagFieldFind(reinterpret_cast<const char *>(node + 1), key);
             if (result)
                 return result;
             node = next;
@@ -266,7 +265,7 @@ unsigned char *TxnPacket::Find(const char *key)
 }
 
 // FUNCTION: 0x0041FC90
-unsigned char TxnPacket::Delete(unsigned char *key)
+unsigned char TxnPacket::Delete(const char *key)
 {
     _ReadWriteBarrier();
     Chunk *node = first;
@@ -316,12 +315,12 @@ void TxnPacket::AppendData(const void *source, unsigned size)
 }
 
 // FUNCTION: 0x0041FDE0
-bool TxnPacket::GetString(const char *key, unsigned char *out, int size)
+bool TxnPacket::GetString(const char *key, char *out, int size)
 {
-    unsigned char *value = Find(key);
+    const char *value = Find(key);
     if (value)
     {
-        DirtySDK::TagFieldGetString((unsigned char *)value, (unsigned char *)out, size, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(value, out, size, "");
         return true;
     }
     *out = 0;
@@ -484,7 +483,7 @@ static int FUN_00420170(char *dst, int dstSize, const char *key, const char *val
     char *tmp = (char *)DAT_00C1D9E0->vf07_Allocate(valSize + 0x200, 2);
     if (!val)
     {
-        DirtySDK::TagFieldDelete((unsigned char *)dst, (const unsigned char *)key);
+        DirtySDK::TagFieldDelete(dst, key);
         return 0;
     }
     char *p = tmp;
@@ -549,19 +548,19 @@ bool TxnPacket::GetBinaryField(const char *key, void *out, int size)
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
     unsigned n = ((unsigned)(size + 2) / 3) * 4 + 1;
-    unsigned char *buf = static_cast<unsigned char *>(DAT_00C1D9E0->vf07_Allocate(n, 2));
+    char *buf = static_cast<char *>(DAT_00C1D9E0->vf07_Allocate(n, 2));
     if (!buf)
     {
         DAT_00C1D9E8->Printf(0, "--- out of memory\n");
         return false;
     }
-    unsigned char *field = Find(key);
+    const char *field = Find(key);
     if (field)
     {
-        DirtySDK::TagFieldGetString((unsigned char *)field, (unsigned char *)buf, n, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(field, buf, n, "");
         if (n & 1)
         {
-            DirtySDK::Base64Decode(((size + 2) / 3) * 4, (const char *)buf, (char *)out);
+            DirtySDK::Base64Decode(((size + 2) / 3) * 4, buf, (char *)out);
         }
         else
         {
@@ -684,7 +683,7 @@ int TxnPacket::Reserve(unsigned size, const char *key)
     }
     else
     {
-        Delete(reinterpret_cast<unsigned char *>(const_cast<char *>(key)));
+        Delete(key);
     }
     return 0;
 }
@@ -720,11 +719,10 @@ __int64 TxnPacket::GetNumber64(const char *key, __int64 fallback)
 {
     __int64 result = fallback;
     int storage[16];
-    unsigned char *value = Find(key);
+    const char *value = Find(key);
     if (value)
     {
-        DirtySDK::TagFieldGetString((unsigned char *)value, reinterpret_cast<unsigned char *>(storage), 64,
-                                    (unsigned char *)"");
+        DirtySDK::TagFieldGetString(value, reinterpret_cast<char *>(storage), 64, "");
         sscanf(reinterpret_cast<const char *>(storage), "%I64d", &result);
     }
     return result;

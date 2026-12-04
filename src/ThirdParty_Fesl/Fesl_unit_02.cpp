@@ -8,10 +8,10 @@
 
 static __forceinline bool ReadHistoryText(Fesl::TxnPacket *owner, const char *key, char *dest)
 {
-    unsigned char *field = owner->Find(key);
+    const char *field = owner->Find(key);
     if (field)
     {
-        DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(dest), 32, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(field, dest, 32, "");
         return true;
     }
     dest[0] = 0;

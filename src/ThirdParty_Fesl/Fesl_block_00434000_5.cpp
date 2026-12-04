@@ -60,7 +60,7 @@ void Fesl::ConnectionState12::FUN_00434950(TxnPacket *response, int unused)
             __int64 id;
         } local;
         local.response = response;
-        response->GetString("lkey", (unsigned char *)local.buf, 128);
+        response->GetString("lkey", reinterpret_cast<char *>(local.buf), 128);
         local.id = local.response->GetNumber64("userId", 0);
         char *src = name;
         char *dst = static_cast<ConnectionStateMachine *>(dispatcher)->session->name86C;

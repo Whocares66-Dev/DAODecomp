@@ -1321,8 +1321,7 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
         {
             Fesl::TxnPacket *volatile local_28;
             unsigned char cVar2 = static_cast<unsigned char>(static_cast<Fesl::TxnPacket *>(response)->GetString(
-                "version", reinterpret_cast<unsigned char *>(local_24),
-                (local_28 = static_cast<Fesl::TxnPacket *>(response), 0x20)));
+                "version", local_24, (local_28 = static_cast<Fesl::TxnPacket *>(response), 0x20)));
             if (cVar2 == 0)
             {
                 local_24[0] = 0;
@@ -1337,7 +1336,7 @@ void OnlineFeatures::OnTermsOfServiceDownloaded(void *response, int a)
             } while (c != 0);
             int len = (int)pcVar4 - (int)pcVar1;
             char *text = (char *)::operator new(len + 1);
-            local_28->GetString("tos", reinterpret_cast<unsigned char *>(text), len);
+            local_28->GetString("tos", text, len);
             text[len] = 0;
             GUI::GUILogin *login =
                 static_cast<GUI::GUILogin *>(g_clientExoApp->guiSystem->Scene(ScriptConst::GUI_LOGIN));

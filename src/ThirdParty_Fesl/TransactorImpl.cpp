@@ -200,9 +200,9 @@ bool TransactorImpl::FUN_00424B90(Fesl::TxnPacket *fields)
     if (!service)
     {
         char txn[32] = {0};
-        unsigned char *field = fields->Find("TXN");
+        const char *field = fields->Find("TXN");
         if (field)
-            DirtySDK::TagFieldGetString(field, (unsigned char *)txn, 32, (unsigned char *)"");
+            DirtySDK::TagFieldGetString(field, txn, 32, "");
         else
             txn[0] = 0;
         DAT_00C1D9E8->Printf(0, "Received serviceless TXN: %s\n", txn);
@@ -215,7 +215,7 @@ bool TransactorImpl::FUN_00424B90(Fesl::TxnPacket *fields)
         if (command->Matches(Fesl::g_chunkCmdGetNextChunk))
         {
             char chunkTxn[32] = {0};
-            fields->GetString("chunkTxn", (unsigned char *)chunkTxn, 32);
+            fields->GetString("chunkTxn", chunkTxn, 32);
             slot = FUN_00424A80(chunkTxn);
         }
         else

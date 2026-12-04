@@ -26,9 +26,9 @@ bool UserInfoListReader::ReadAt(unsigned index, UserInfoRecord *out)
         return false;
     sprintf(key, "userInfo.%i.userName", index);
     TxnPacket *fields = owner;
-    unsigned char *value = fields->Find(key);
+    const char *value = fields->Find(key);
     if (value)
-        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(out->name), 64, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(value, out->name, 64, "");
     else
         out->name[0] = 0;
     sprintf(key, "userInfo.%i.userId", index);
@@ -43,7 +43,7 @@ bool UserInfoListReader::ReadAt(unsigned index, UserInfoRecord *out)
     char *nameSpace = out->nameSpace;
     value = fields->Find(key);
     if (value)
-        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(nameSpace), 16, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(value, nameSpace, 16, "");
     else
         nameSpace[0] = 0;
     return true;

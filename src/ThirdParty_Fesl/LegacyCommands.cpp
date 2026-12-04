@@ -288,10 +288,10 @@ int __stdcall FUN_00425250(Fesl::TxnPacket *fields)
 // FUNCTION: 0x00425280
 bool __stdcall FUN_00425280(Fesl::TxnPacket *fields, unsigned char *out, int size)
 {
-    unsigned char *value = fields->Find(PTR_s_localizedMessage_00bf1488);
+    const char *value = fields->Find(PTR_s_localizedMessage_00bf1488);
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, out, size, reinterpret_cast<unsigned char *>(""));
+        DirtySDK::TagFieldGetString(value, reinterpret_cast<char *>(out), size, "");
         return true;
     }
     *out = 0;

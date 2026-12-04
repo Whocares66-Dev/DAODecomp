@@ -8,11 +8,10 @@
 
 static __forceinline bool ReadString(Fesl::TxnPacket *owner, const char *key, char *dest)
 {
-    unsigned char *field = owner->Find(key);
+    const char *field = owner->Find(key);
     if (field)
     {
-        DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(dest), 32,
-                                    reinterpret_cast<unsigned char *>(const_cast<char *>("")));
+        DirtySDK::TagFieldGetString(field, dest, 32, "");
         return true;
     }
     *dest = 0;
@@ -34,7 +33,7 @@ bool Fesl::NextChunkReader::ReadNextHistory(AchievementHistoryPacket *h)
     } keyBuf;
     char *value = reinterpret_cast<char *>(&valueBuf);
     char *key = reinterpret_cast<char *>(&keyBuf);
-    unsigned char *field;
+    const char *field;
     sprintf(key, "histories.%d.name", index);
     if (!ReadString(owner, key, h->text10))
         return false;
@@ -44,16 +43,14 @@ bool Fesl::NextChunkReader::ReadNextHistory(AchievementHistoryPacket *h)
     sprintf(key, "histories.%d.date", index);
     field = owner->Find(key);
     if (field)
-        DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(value), 32,
-                                    reinterpret_cast<unsigned char *>(const_cast<char *>("")));
+        DirtySDK::TagFieldGetString(field, value, 32, "");
     else
         value[0] = 0;
     h->date50.Parse(value);
     sprintf(key, "histories.%d.expireDate", index);
     field = owner->Find(key);
     if (field)
-        DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(value), 32,
-                                    reinterpret_cast<unsigned char *>(const_cast<char *>("")));
+        DirtySDK::TagFieldGetString(field, value, 32, "");
     else
         value[0] = 0;
     h->date5C.Parse(value);
@@ -63,12 +60,12 @@ bool Fesl::NextChunkReader::ReadNextHistory(AchievementHistoryPacket *h)
     h->source.id = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.ownerType", index);
     field = owner->Find(key);
-    h->ownerType = field ? DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), 0) : 0;
+    h->ownerType = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
     sprintf(key, "histories.%d.ownerId", index);
     *reinterpret_cast<__int64 *>(&h->ownerIdLow) = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.typeId", index);
     field = owner->Find(key);
-    h->count = field ? DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), 0) : 0;
+    h->count = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
     ++index;
     return true;
 }

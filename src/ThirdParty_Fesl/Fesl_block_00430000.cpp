@@ -155,11 +155,11 @@ LoginCredentials &LoginCredentials::operator=(const LoginCredentials &other)
 LoginReply::LoginReply(TxnPacket *packet)
 {
     reply = packet;
-    reply->GetString("lkey", (unsigned char *)lkey, 128);
+    reply->GetString("lkey", lkey, 128);
     userId = reply->GetNumber64("userId", 0);
-    if (!reply->GetString("encryptedLoginInfo", (unsigned char *)encryptedLoginInfo, 1024))
+    if (!reply->GetString("encryptedLoginInfo", encryptedLoginInfo, 1024))
         encryptedLoginInfo[0] = 0;
-    reply->GetString("nuid", (unsigned char *)nuid, 128);
+    reply->GetString("nuid", nuid, 128);
 }
 
 // From src/ThirdParty_Fesl/0x00431300_FUN_00431300.cpp

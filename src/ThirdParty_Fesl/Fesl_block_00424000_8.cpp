@@ -25,11 +25,10 @@ bool Fesl::AchievementRecordReader::ReadNextAchievement(AchievementRecord *out)
     char *date = reinterpret_cast<char *>(&datebuf);
     sprintf(key, "achievements.%d.ownerId", index);
     unsigned __int64 id = -1;
-    unsigned char *field = owner->Find(key);
+    const char *field = owner->Find(key);
     if (field)
     {
-        DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(value), 64,
-                                    reinterpret_cast<unsigned char *>(const_cast<char *>("")));
+        DirtySDK::TagFieldGetString(field, value, 64, "");
         sscanf(value, "%I64d", &id);
     }
     if (id == static_cast<unsigned __int64>(-1))
@@ -39,20 +38,18 @@ bool Fesl::AchievementRecordReader::ReadNextAchievement(AchievementRecord *out)
     out->owner.type = 1;
     sprintf(key, "achievements.%d.count", index);
     field = owner->Find(key);
-    out->count = field ? DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), 0) : 0;
+    out->count = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
     sprintf(key, "achievements.%d.name", index);
     field = owner->Find(key);
     if (field)
-        DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(out->name), 32,
-                                    reinterpret_cast<unsigned char *>(const_cast<char *>("")));
+        DirtySDK::TagFieldGetString(field, out->name, 32, "");
     else
         out->name[0] = 0;
     date[0] = 0;
     sprintf(key, "achievements.%d.date", index);
     field = owner->Find(key);
     if (field)
-        DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(date), 32,
-                                    reinterpret_cast<unsigned char *>(const_cast<char *>("")));
+        DirtySDK::TagFieldGetString(field, date, 32, "");
     else
         date[0] = 0;
     out->date.Parse(date);

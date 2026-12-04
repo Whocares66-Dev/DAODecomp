@@ -12,14 +12,14 @@
 #include "Fesl/FeslUnknown_00426370.h"
 #include "DirtySDK/TagField.h"
 
-static __forceinline int FieldNumber(unsigned char *field, int fallback)
+static __forceinline int FieldNumber(const char *field, int fallback)
 {
-    return DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), fallback);
+    return DirtySDK::TagFieldGetNumber(field, fallback);
 }
 
-static __forceinline void FieldString(unsigned char *field, char *out, int size)
+static __forceinline void FieldString(const char *field, char *out, int size)
 {
-    DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(out), size, (unsigned char *)"");
+    DirtySDK::TagFieldGetString(field, out, size, "");
 }
 
 #include <EASTL/fixed_vector.h>
@@ -36,10 +36,10 @@ typedef eastl::VectorBase<
 
 static __forceinline bool ReadHistoryText(Fesl::TxnPacket *owner, const char *key, char *dest)
 {
-    unsigned char *field = owner->Find(key);
+    const char *field = owner->Find(key);
     if (field)
     {
-        DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(dest), 32, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(field, dest, 32, "");
         return true;
     }
     dest[0] = 0;
@@ -48,7 +48,7 @@ static __forceinline bool ReadHistoryText(Fesl::TxnPacket *owner, const char *ke
 
 static __forceinline bool ReadDefinitionString(Fesl::TxnPacket *owner, const char *key, char *out)
 {
-    unsigned char *field = owner->Find(key);
+    const char *field = owner->Find(key);
     if (field)
     {
         FieldString(field, out, 32);
@@ -70,7 +70,7 @@ bool Fesl::NextChunkReader::ReadNextAchievementDef(AchievementDefPacket *out)
         return false;
     sprintf(key, "achiDefs.%d.groupName", index);
     ReadDefinitionString(owner, key, out->group);
-    unsigned char *value;
+    const char *value;
     sprintf(key, "achiDefs.%d.pos", index);
     value = owner->Find(key);
     out->id = value ? FieldNumber(value, -1) : -1;
@@ -85,7 +85,7 @@ struct MemcheckText32
     int v[8];
 };
 
-__forceinline bool ReadMemcheckString(unsigned char *p, MemcheckText32 &value)
+__forceinline bool ReadMemcheckString(const char *p, MemcheckText32 &value)
 {
     if (p)
     {
@@ -102,10 +102,10 @@ __forceinline Fesl::TagFieldReader::~TagFieldReader()
 
 static __forceinline bool ReadGroupString(Fesl::TxnPacket *owner, const char *key, char *out)
 {
-    unsigned char *field = owner->Find(key);
+    const char *field = owner->Find(key);
     if (field)
     {
-        DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(out), 32, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(field, out, 32, "");
         return true;
     }
     out[0] = 0;
@@ -158,7 +158,7 @@ bool Fesl::NextChunkReader::ReadNextGroupHistory(AchievementHistoryPacket *out)
     sprintf(key, "histories.%d.name", index);
     if (!ReadHistoryText(owner, key, out->text10))
         return false;
-    unsigned char *field;
+    const char *field;
     sprintf(key, "histories.%d.groupName", index);
     ReadHistoryText(owner, key, out->text30);
     date[0] = 0;
@@ -176,7 +176,7 @@ bool Fesl::NextChunkReader::ReadNextGroupHistory(AchievementHistoryPacket *out)
     out->source.id = owner->GetNumber64(key, -1);
     sprintf(key, "histories.%d.ownerType", index);
     field = owner->Find(key);
-    out->ownerType = field ? DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(field), 0) : 0;
+    out->ownerType = field ? DirtySDK::TagFieldGetNumber(field, 0) : 0;
     sprintf(key, "histories.%d.ownerId", index);
     __int64 ownerId = owner->GetNumber64(key, -1);
     out->ownerIdLow = static_cast<int>(ownerId);

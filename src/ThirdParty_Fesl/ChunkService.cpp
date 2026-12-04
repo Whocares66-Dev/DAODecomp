@@ -38,10 +38,10 @@ ChunkService::ChunkService(ServiceHubImpl *hub) throw() : HubService(hub)
 
 static __forceinline bool ReadTxn(TxnPacket *fields, int *buffer)
 {
-    unsigned char *field = fields->Find("TXN");
+    const char *field = fields->Find("TXN");
     if (field)
     {
-        DirtySDK::TagFieldGetString(field, reinterpret_cast<unsigned char *>(buffer), 32, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(field, reinterpret_cast<char *>(buffer), 32, "");
         return true;
     }
     return false;

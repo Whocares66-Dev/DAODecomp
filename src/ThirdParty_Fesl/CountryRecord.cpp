@@ -9,10 +9,10 @@ namespace Fesl
 {
 __forceinline bool ReadString(TxnPacket *owner, const char *key, char *out, int length)
 {
-    unsigned char *value = owner->Find(key);
+    const char *value = owner->Find(key);
     if (value)
     {
-        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(out), length, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(value, out, length, "");
         return true;
     }
     out[0] = 0;
@@ -21,8 +21,8 @@ __forceinline bool ReadString(TxnPacket *owner, const char *key, char *out, int 
 
 __forceinline int ReadNumber(TxnPacket *owner, const char *key, int def)
 {
-    unsigned char *value = owner->Find(key);
-    return value ? DirtySDK::TagFieldGetNumber(reinterpret_cast<const char *>(value), def) : def;
+    const char *value = owner->Find(key);
+    return value ? DirtySDK::TagFieldGetNumber(value, def) : def;
 }
 
 // FUNCTION: 0x00421B90

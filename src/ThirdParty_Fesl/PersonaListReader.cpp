@@ -22,10 +22,10 @@ bool PersonaListReader::ReadNext(char *out, int size)
     int storage[16];
     char *key = reinterpret_cast<char *>(storage);
     sprintf(key, "personas.%d", index);
-    unsigned char *value = owner->Find(key);
+    const char *value = owner->Find(key);
     if (value != 0)
     {
-        DirtySDK::TagFieldGetString(value, reinterpret_cast<unsigned char *>(out), size, (unsigned char *)"");
+        DirtySDK::TagFieldGetString(value, out, size, "");
         ++index;
         return true;
     }
