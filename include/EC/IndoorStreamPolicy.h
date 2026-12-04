@@ -46,8 +46,6 @@ class IFoo
 class Layout
 {
   public:
-    // a thiscall that ignores this: the distance in x, y from pos to chunk's box120 (CCameraFixedPolicy::Decide)
-    float DistanceXY(const Math::Vector4f *pos, Chunk *chunk); // 0x005C8480
     class Holder
     {
       public:

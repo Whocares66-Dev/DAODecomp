@@ -1,11 +1,12 @@
+// The original translation unit of the object 0x00A3BE40..0x00A3C9E0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "CRules.h"
+#include "AIEventList.h"
+#include "PlaceableStateTable.h"
+#include "PooledList.h"
 #include <math.h>
 #include <stdlib.h>
-
-// From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
-// Candidate for 0x00A3C030 CutsceneShake_FillRandom.
-
-int __cdecl rand();
-
 #include <string.h>
 #include "MessageRegistry.h"
 #include "ConversationData.h"
@@ -23,10 +24,99 @@ int __cdecl rand();
 #include "CutscenePlayer.h"
 #include "Map.h"
 
+// The cache's list storage is torn down by the pooled list's destructor
+// (0x00A2CDA0), as in AIMaster's destructor.
+inline Container12::~Container12()
+{
+    reinterpret_cast<PooledList *>(this)->~PooledList();
+}
+
+static __forceinline PlaceableStateTable *FinishAcquire(PlaceableStateTable *table)
+{
+    if (table != 0)
+        ++table->useCount;
+    return table;
+}
+
+// From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
+// Candidate for 0x00A3C030 CutsceneShake_FillRandom.
+
+int __cdecl rand();
+
+typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
+
 static __forceinline void Accumulate(float *dest, double value)
 {
     value += *dest;
     *dest = static_cast<float>(value);
+}
+
+// FUNCTION: 0x00A3BE40
+PlaceableStateTable *PlaceableStateTableCache::Acquire(const ECBase::ECString *tableName)
+{
+    AIEventList *list = reinterpret_cast<AIEventList *>(this);
+    void *node = list->GetFrontNode();
+    PlaceableStateTable *t = 0;
+    while (node != 0)
+    {
+        t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
+        if (t != 0 && const_cast<ECBase::ECString *>(tableName)->operator==(t->name))
+        {
+            return FinishAcquire(t);
+        }
+        list->StepForward(&node);
+    }
+    t = new PlaceableStateTable(*tableName);
+    if (t)
+    {
+        if (t->stateCount > 0)
+        {
+            list->PushBack(t);
+        }
+        else
+        {
+            delete t;
+            t = 0;
+        }
+    }
+    return FinishAcquire(t);
+}
+
+// FUNCTION: 0x00A3BF20
+void PlaceableStateTableCache::PurgeUnused()
+{
+    AIEventList *list = reinterpret_cast<AIEventList *>(this);
+    void *node = list->GetFrontNode();
+    while (node != 0)
+    {
+        PlaceableStateTable *t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
+        if (t == 0 || t->useCount != 0)
+        {
+            list->StepForward(&node);
+        }
+        else
+        {
+            delete t;
+            list->RemoveNode(node);
+            node = list->GetFrontNode();
+        }
+    }
+}
+
+// FUNCTION: 0x00A3BF90
+PlaceableStateTableCache::~PlaceableStateTableCache()
+{
+    AIEventList *list = reinterpret_cast<AIEventList *>(this);
+    void *node = list->GetFrontNode();
+    while (node != 0)
+    {
+        PlaceableStateTable *t = static_cast<PlaceableStateTable *>(list->GetNodeValue(node));
+        if (t != 0)
+        {
+            delete t;
+        }
+        list->StepForward(&node);
+    }
 }
 
 // FUNCTION: 0x00A3C030
@@ -94,7 +184,9 @@ void __cdecl CutsceneShake_GaussianSmooth(int count, int width, float *noise, fl
 
 // From src/Conversation/0x00A3C530_CutsceneShake_MakeNoise.cpp
 void CutsceneShake_FillRandom(float *, int);
+
 void CutsceneShake_GaussianSmooth(int, int, float *, float *);
+
 void CutsceneShake_MakeOctaveNoise(unsigned int, float, bool, float, int, float, float *, int);
 
 // FUNCTION: 0x00A3C1E0
@@ -200,30 +292,6 @@ void CutsceneShake_MakeNoise(float start, float stop, unsigned int seed, float f
 
 // From src/Conversation/0x006903A0_ConversationData_RegisterClass.cpp
 
-// FUNCTION: 0x006903A0
-void ConversationData::RegisterClass()
-{
-    if (StaticClassInfo()->id == -1)
-    {
-        SmartData::SmartObject::RegisterClass();
-        ((ConversationData *)MessageRegistry::Get())->RegisterHandler_SelectResponseMessage();
-    }
-}
-
-// From src/Conversation/0x006FE8A0_CAmbientDialogManager_ResetEntryTimers.cpp
-// FUNCTION: 0x006FE8A0
-void CAmbientDialogManager::ResetEntryTimers()
-{
-    ECBase::ECHashMap<unsigned int, AmbientDialogEntry *>::Cursor c = entries.First();
-    while (c.second)
-    {
-        AmbientDialogEntry *entry = entries.GetValue(c);
-        if (entry)
-            entry->timer = 0.0;
-        entries.Next(c);
-    }
-}
-
 // From src/Conversation/0x007D2170_Stage_GetBounds.cpp
 
 __declspec(align(16)) struct BoundsVec4
@@ -234,25 +302,37 @@ __declspec(align(16)) struct BoundsVec4
 // From src/Conversation/0x007E26E0_CutscenePlayer_CutscenePlayer.cpp
 
 extern float g_shadowRangeOverrideSq;
+
 extern const unsigned int DAT_00AF046C;
+
 class CCArea;
+
 class Conversation;
+
 namespace Gff4
 {
 class StructReader;
+
 }
+
 namespace Graphics
 {
 class ISceneInstance;
+
 }
+
 namespace EC
 {
 namespace Cutscene
 {
 class Actor;
+
 class Curve;
+
 } // namespace Cutscene
+
 } // namespace EC
+
 // Initialize the position components without changing the homogeneous
 // component.
 __forceinline float InitializePosition(Math::Vector4f &position)
@@ -275,70 +355,8 @@ struct GffImageSpan
     unsigned int *data;
     unsigned int size;
 };
+
 __forceinline bool ValidImage(const GffImageSpan &image)
 {
     return image.data && image.size > 0x1c && image.data[0] == 0x20464647 && image.data[1] == 0x302e3456;
-}
-
-// FUNCTION: 0x007E26E0
-CutscenePlayer::CutscenePlayer(const ECBase::ECString &resourceName)
-    : area(0), fps(30.0f), runTime(0.0f), clock(0.0f), accumulator(0.0f), lastFrame(0), ended(false), scene(0),
-      savedScene(0), savedShadowRangeSq(g_shadowRangeOverrideSq), lightOcclusion(false), name(), stageResRef(),
-      viewOrientation(InitializePosition(viewPosition), 0, 0, 1), viewFov(45.0f), state(2), ownsScene(0), flags(0),
-      stageOrientation(InitializePosition(stagePosition), 0, 0, 1), stageResource(), stageData(0), stageSize(0),
-      endScript(), speakingLines(0), bindRecords(), usedObjectIds(), cutsceneResource(), holdAtEnd(false),
-      yieldWhileBinding(true), seekMode(false), playedThrough(false), showLoadingScene(true), animSoundEvents(true),
-      periodicRealignment(false), animatic(), blendtree(), blendtreeName(), unk178(0), henchmanCounter(0),
-      skipMarkers((unsigned int)InitializePosition(conversationTurnOffset)), soundProjects(), jumpTarget(0.0f),
-      skipped(false), preloads(), actors(), cameraActor(0), lodCurves(),
-      lodOriginOri(InitializePosition(lodOriginPos), 0, 0, 1), henchmanTag(), henchmanActor(0)
-{
-    ClearActions(henchmanActions);
-    conversation = 0;
-    lineId = -1;
-    ownerId = 0xffffffff;
-    if (EclipseGame::Get() != 0)
-    {
-        if (EclipseGame::Get()->captureFrameRate != 0.0f)
-        {
-            fps = EclipseGame::Get()->captureFrameRate;
-        }
-    }
-    name = resourceName;
-    cutsceneResource = Resources::Find(resourceName, DAT_00AF046C);
-    if (!cutsceneResource.resource)
-    {
-        *(volatile int *)&state = 6;
-        return;
-    }
-    unsigned int size = cutsceneResource.Size();
-    unsigned int *data = (unsigned int *)cutsceneResource.Data();
-    GffImageSpan image;
-    image.data = data;
-    image.size = size;
-    if (!ValidImage(image))
-    {
-        state = 6;
-        return;
-    }
-    int reader[4];
-    ((Gff4::ImageView *)&image)->GetRootStructReader(reader);
-    Load((Gff4::StructReader *)reader, true);
-}
-
-// From src/unknown/0x005D0AB0_Map_FindValue.cpp
-
-typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
-
-// FUNCTION: 0x005D0AB0
-template <> inline __declspec(noinline) TeamMap *&Map<int, TeamMap *>::FindValue(const int &key)
-{
-    Tree::iterator f;
-    f = entries.find(key);
-    return f != entries.end() ? f->second : defaultValue;
-}
-
-void EmitConversationFreeFunctionsFindValue(Map<int, TeamMap *> *m, const int &key)
-{
-    m->FindValue(key);
 }

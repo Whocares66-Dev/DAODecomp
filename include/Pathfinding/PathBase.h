@@ -8,7 +8,9 @@ namespace Pathfinding
 class PathBase
 {
   public:
-    ~PathBase();
+    ~PathBase()
+    {
+    }
     PathBase();
     bool hasValidSearch;                     // +0x0
     bool routeSearchDone;                    // +0x1

@@ -50,42 +50,6 @@ void ScriptCommand::Prepare(CGameEffect *self, int type, float f, unsigned int c
     self->abilityId = ability;
 }
 
-// FUNCTION: 0x007023D0
-CGameEffect &CGameEffect::operator=(const CGameEffect &source)
-{
-    const CGameEffect *s = &source;
-    CDataArrays::integers = s->CDataArrays::integers;
-    CDataArrays::floats = s->CDataArrays::floats;
-    CDataArrays::flags = s->CDataArrays::flags;
-    CDataArrays::objects = s->CDataArrays::objects;
-    CDataArrays::strings = s->CDataArrays::strings;
-    CDataArrays::vectors = s->CDataArrays::vectors;
-    CDataArrays::quaternions = s->CDataArrays::quaternions;
-    id = s->id;
-    effectType = s->effectType;
-    durationType = s->durationType;
-    duration = s->duration;
-    elapsed = s->elapsed;
-    animation = s->animation;
-    animationPriority = s->animationPriority;
-    flags = s->flags;
-    creatorId = s->creatorId;
-    abilityId = s->abilityId;
-    invalid = s->invalid;
-    syncState = s->syncState;
-    started = s->started;
-    engineParams.integers = s->engineParams.integers;
-    engineParams.floats = s->engineParams.floats;
-    engineParams.flags = s->engineParams.flags;
-    engineParams.objects = s->engineParams.objects;
-    engineParams.strings = s->engineParams.strings;
-    engineParams.vectors = s->engineParams.vectors;
-    engineParams.quaternions = s->engineParams.quaternions;
-    vfxHandle = s->vfxHandle;
-    aoeObjectId = s->aoeObjectId;
-    return *this;
-}
-
 // FUNCTION: 0x0079F2A0
 void CGameEffect::AddElapsed(int delta)
 {

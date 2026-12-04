@@ -4,7 +4,25 @@
 #include "CClientExoApp.h"
 #include "CGameObjectArray.h"
 #include "Gff4/BlockRef.h"
+#include "Gff4/FieldIds.h"
+#include "Gff4/RootedFile.h"
 #include "Gff4/StructReader.h"
+#include "Gff4/Template.h"
+
+namespace
+{
+enum FieldTypeCode
+{
+    kFieldTypeSint8 = 1,
+    kFieldTypeString = 14,
+    kFieldTypeTlkString = 17
+};
+} // namespace
+
+static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
+{
+    t.AddField(id, Gff4::FieldType(value));
+}
 
 template __declspec(noinline) ECBase::ECDynArray<MapLocationConnection>::~ECDynArray();
 template __declspec(noinline) MapLocationConnection &ECBase::ECDynArray<MapLocationConnection>::operator[](
@@ -60,15 +78,6 @@ void MapLocation::SetStatus(int status, bool flag)
         lastState = *current;
         current->Set(status);
     }
-}
-
-// FUNCTION: 0x007C5A70
-unsigned int MapLocation::GetConnectionCount()
-{
-    MapLocationConnection *first = connections.RawFirst();
-    if (!first)
-        return 0;
-    return static_cast<unsigned int>(connections.RawLast() - first);
 }
 
 // FUNCTION: 0x007F6A80
@@ -231,6 +240,23 @@ MapLocation::MapLocation(unsigned int owner)
     AddNamedMember(L"WaypointOverride", &waypointOverride);
     AddNamedMember(L"RecentlyActivated", &recentlyActivated);
 }
+
+namespace Gff4
+{
+// FUNCTION: 0x007F81A0
+unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder)
+{
+    Template t(0x4c50414d);
+    CGameObject::DefineObjectIdField(&t, schemaBuilder);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinName, kFieldTypeTlkString);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinTag, kFieldTypeString);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinState, kFieldTypeSint8);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinLastState, kFieldTypeSint8);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinRecentlyActivated, kFieldTypeSint8);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously, kFieldTypeSint8);
+    return schemaBuilder->AddTemplate(&t);
+}
+} // namespace Gff4
 
 // FUNCTION: 0x007F82C0
 void MapLocation::AddConnection(int a, int b, int c)

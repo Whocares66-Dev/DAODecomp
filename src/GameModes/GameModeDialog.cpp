@@ -1,7 +1,12 @@
-bool IsLogSuppressed();
-#include <xlocale>
+// The original translation unit of the object 0x0068CC30..0x00692DF0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
 
 #define LOCSTRING_ASSIGN
+
+bool IsLogSuppressed();
+
+#include <xlocale>
+#include "dao_vc8_intrin.h"
 #include <windows.h>
 #undef FindResource
 #include "GameModeDialog.h"
@@ -58,7 +63,6 @@ bool IsLogSuppressed();
 #include <vector>
 #include "Math/Vector3f.h"
 #include <xmmintrin.h>
-#include <intrin.h>
 #include "Gff4/Field.h"
 #include "Gff4/GenericRef.h"
 #include "Gff4/StructReader.h"
@@ -71,6 +75,38 @@ bool IsLogSuppressed();
 #include "GUI/ScaleformManager.h"
 #include "GuiMovie.h"
 #include "gfx/GFxPlayer.h"
+#include "Renderer/LightManagerDefault.h"
+#include "CProjectileManager.h"
+#include <algorithm>
+#include <functional>
+#include <math.h>
+#include "Core/Vector.h"
+#include "Core/ListQueue.h"
+#include "Map.h"
+#include "ECBase/ECString.h"
+#include "EC/Cutscene/Actor.h"
+#include "EC/Cutscene/Actor/Action.h"
+#include "EC/Cutscene/Curve.h"
+#include "Resources.h"
+#include "MusicController.h"
+#include "Stage.h"
+#include "Quaternion.h"
+#include "Math/Vector4f.h"
+#include "CGameObject.h"
+#include "Graphics/IBaseObject.h"
+#include "Graphics/IAnimatable.h"
+#include "Graphics/IRenderable.h"
+#include "GraphicsStructures/Object.h"
+#include "IAreaLayout.h"
+#include "CCPlaceable.h"
+#include "GameModeMovie.h"
+#include <stdlib.h>
+#include <string.h>
+#include "AmbientDialogEntry.h"
+#include "CAmbientDialogManager.h"
+#include "Gff4/ImageView.h"
+#include "ResourceHandle.h"
+
 #pragma intrinsic(_ReadBarrier)
 
 void *__cdecl GetControlledCreature();
@@ -78,12 +114,15 @@ void *__cdecl GetControlledCreature();
 namespace ECMemory
 {
 void __cdecl Free(void *p);
+
 }
 
 extern CRules *g_rules;
+
 extern ECBase::ECString g_emptyString;
 
 typedef ECBase::ECList<unsigned int>::Cursor HostileCursor;
+
 template __declspec(noinline) HostileCursor::pair();
 
 static ECBase::ECString s_depthOfFieldEffectName(L"da_dof");
@@ -91,9 +130,11 @@ static ECBase::ECString s_depthOfFieldEffectName(L"da_dof");
 inline Messages::Private::MessageHandler::MessageHandler()
 {
 }
+
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SelectResponseMessage,
                                                         &GameModeDialog::HandleMessage>
     Handler;
+
 template <> inline Handler::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeDialog::HandleMessage_SelectResponseMessage);
@@ -102,6 +143,7 @@ template <> inline Handler::MemberFunctionMessageHandler()
 typedef Messages::Private::MemberFunctionMessageHandler<GameModeDialog, SkipDialogMessage,
                                                         &GameModeDialog::HandleMessage>
     Handler_0x0068F1F0;
+
 template <> inline Handler_0x0068F1F0::MemberFunctionMessageHandler()
 {
     SetHandlerFn(&GameModeDialog::HandleMessage_SkipDialogMessage);
@@ -156,6 +198,39 @@ static __forceinline void DeactivateDialogInputMode(int *slot, const ECBase::ECS
     InputModes::Get()->Deactivate(slot, name);
 }
 
+#pragma intrinsic(_WriteBarrier)
+
+namespace EC
+{
+namespace Cutscene
+{
+template <class T> T *__fastcall VectorBackOrDefault(std::vector<T> *times);
+
+}
+
+} // namespace EC
+
+template __declspec(noinline) bool std::vector<float>::empty() const;
+
+extern "C" void __cdecl _invalid_parameter_noinfo();
+
+extern Eclipse::IGraphicsInternal *g_graphics;
+
+extern const unsigned int DAT_00AF046C;
+
+// From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
+// Candidate for 0x00A3C030 CutsceneShake_FillRandom.
+
+int __cdecl rand();
+
+typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
+
+static __forceinline void Accumulate(float *dest, double value)
+{
+    value += *dest;
+    *dest = static_cast<float>(value);
+}
+
 // FUNCTION: 0x0068CC30
 bool GameModeDialog::IsParticipant(unsigned int creatureId)
 {
@@ -171,6 +246,38 @@ bool GameModeDialog::IsParticipant(unsigned int creatureId)
         }
     }
     return false;
+}
+
+int GameModeDialog::vf78(int)
+{
+    return 1;
+}
+
+// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+// folded in the exe with Stub::GetByte_0x2BC (0x00561A60)
+bool GameModeDialog::IsFinished()
+{
+    return finished;
+}
+
+// folded in the exe with Stub::ReturnTrue (0x004137C0)
+bool GameModeDialog::TakesData()
+{
+    return true;
+}
+
+extern GUI::ScaleformManager *g_scaleformManager;
+
+// FUNCTION: 0x0068CC60
+void GameModeDialog::InvokeConversationOnNPCLineFinished()
+{
+    GuiMovie *movie = g_scaleformManager->FindMovie("conversation");
+    if (movie != 0)
+    {
+        GFxValue result;
+        movie->Invoke("Conversation.OnNPCLineFinished", &result, 0, 0);
+    }
 }
 
 // FUNCTION: 0x0068CCF0
@@ -274,6 +381,99 @@ void *GameModeDialog::GetCameraPartner()
         return GetHeroCreature();
     }
     return creature;
+}
+
+static __forceinline Math::Vector4f MultiplyVectorDouble(const Math::Vector4f &a, double b)
+{
+    return Math::Vector4f((float)(a.x * b), (float)(a.y * b), (float)(a.z * b));
+}
+
+static __forceinline float DialogueNudgeScale()
+{
+    return 0.0006091594696044922f;
+}
+
+// FUNCTION: 0x0068D4B0
+void GameModeDialog::PlaceDialogueCamera()
+{
+    // The camera snaps: no blend time, default easing, no look-at focus point.
+    float seconds = 0.0f;
+    int easeKind = 0;
+    __m128 *focus = 0;
+    if (speakerId == -1 || !cameraRig)
+        return;
+    CCObject *obj = g_clientExoApp->GetObjectById(speakerId);
+    if (!obj)
+        return;
+    CCCreature *creature = obj->GetCreature();
+    CCObject *partner = static_cast<CCObject *>(GetCameraPartner());
+    Math::Vector4f eye(0.0f, 0.0f, 0.0f);
+    Math::Vector4f offset = MultiplyVectorDouble(obj->orientation, 0.8999999761581421);
+    Math::Vector4f delta, planar;
+    if (partner)
+    {
+        Math::Vector4f scratch;
+        Quaternion q = Quaternion::FromYawPitchRoll(
+            Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(&obj->orientation)),
+            Vector3::Elevation(reinterpret_cast<const Vector3 *>(&obj->orientation)), 0.0f);
+        q.Normalize();
+        if (creature)
+        {
+            typedef const Vector3 *(CCCreature::*EyesLocalOut)(float *);
+            const Vector3 *localEye = (creature->*reinterpret_cast<EyesLocalOut>(&CCCreature::EyesLocal))(&delta.x);
+            eye.v = Quaternion::RotateVector(&scratch, &q, localEye)->v;
+        }
+        else
+        {
+            delta.x = 0.0f;
+            delta.y = 0.0f;
+            delta.z = 1.0f;
+            eye.v = delta.v;
+        }
+        delta.x = eye.x;
+        delta.y = eye.y;
+        delta.z = 0.0f;
+        planar.x = partner->position.x;
+        planar.y = partner->position.y;
+        planar.z = 0.0f;
+        scratch.x = obj->position.x;
+        scratch.y = obj->position.y;
+        scratch.z = 0.0f;
+        delta.v = _mm_sub_ps(_mm_sub_ps(planar.v, scratch.v), delta.v);
+        if (creature)
+        {
+            offset.v =
+                static_cast<Math::Vector4f *>(Vector3::Scale3(&delta, &Vector3::Normalized(&scratch, &delta)->x, 0.9f))
+                    ->v;
+        }
+        else
+        {
+            offset.v = MultiplyVectorDouble(delta, 0.8999999761581421).v;
+        }
+    }
+    Math::Vector4f look(eye.x, eye.y, (float)(eye.z - 0.05999999865889549));
+    __m128 base = _mm_add_ps(obj->position.v, eye.v);
+    planar.x = (float)(offset.x * 0.9659258127212524 - offset.y * 0.258819043636322);
+    planar.y = (float)(offset.x * 0.258819043636322 + offset.y * 0.9659258127212524);
+    delta.x = planar.x;
+    delta.y = planar.y;
+    delta.z = offset.z;
+    __declspec(align(16)) Math::Vector4f position;
+    position.v = _mm_add_ps(base, delta.v);
+    cameraRig->SetPosition(&position, seconds, easeKind);
+    cameraRig->SetFOV(
+        (float)(40.0 / static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera())->GetAspectRatio()),
+        seconds, easeKind);
+    if (g_clientExoApp)
+    {
+        CCArea *area = g_clientExoApp->GetControlledCreatureArea();
+        if (area && area->chunkManager_658)
+            area->chunkManager_658->streamPoint.v = position.v;
+    }
+    static float s_nudgeScale = DialogueNudgeScale();
+    look.x += planar.x * s_nudgeScale + planar.y * 0.03489949554204941;
+    look.y += planar.y * s_nudgeScale - planar.x * 0.03489949554204941;
+    cameraRig->StartLookAt(obj->CGameObject_data.Get(), &look.v, focus);
 }
 
 // FUNCTION: 0x0068D810
@@ -1022,6 +1222,18 @@ void GameModeDialog::Enter()
     g_clientExoApp->SetPaused(false, false);
 }
 
+// From src/Conversation/0x006903A0_ConversationData_RegisterClass.cpp
+
+// FUNCTION: 0x006903A0
+void ConversationData::RegisterClass()
+{
+    if (StaticClassInfo()->id == -1)
+    {
+        SmartData::SmartObject::RegisterClass();
+        ((ConversationData *)MessageRegistry::Get())->RegisterHandler_SelectResponseMessage();
+    }
+}
+
 // FUNCTION: 0x00690810
 void GameModeDialog::AddResponse(int reply_index)
 {
@@ -1236,42 +1448,6 @@ void GameModeDialog::Leave(int arg)
     leaving = false;
 }
 
-// FUNCTION: 0x006918F0
-GameModeDialog::GameModeDialog(const GameModeDialog &other)
-    : GameMode(other), conversationData(other.conversationData), speakerId(other.speakerId), ownerId(other.ownerId),
-      shownLine(other.shownLine), savedCameraOrientation(CopyPosition(savedCameraPosition, other.savedCameraPosition,
-                                                                      other.savedCameraOrientation)),
-      savedCameraFov(other.savedCameraFov), offeredReplies(other.offeredReplies),
-      continueWaitsForClick(other.continueWaitsForClick), deactivatedHostiles(other.deactivatedHostiles),
-      conversation(other.conversation), pendingConversation(other.pendingConversation),
-      conversationName(other.conversationName), soundProjectName(other.soundProjectName),
-      lineCutscene(other.lineCutscene), lineHasCut(other.lineHasCut), forced(other.forced),
-      cameraOrientation220(CopyPosition(cameraPosition210, other.cameraPosition210, other.cameraOrientation220)),
-      f230(other.f230), f234(other.f234), wasPaused(other.wasPaused), areaResRef(other.areaResRef),
-      queuedReply(other.queuedReply), inputLockout(other.inputLockout), idMap25C(other.idMap25C),
-      idMap28C(other.idMap28C), finished(other.finished), guiShown(other.guiShown), began(other.began),
-      npcLine(other.npcLine), lineTimer(other.lineTimer), revertAnim(other.revertAnim), skipped(other.skipped),
-      depthOfFieldEffect(other.depthOfFieldEffect),
-      keptCreatures((CopyPosition(boundsMin, other.boundsMin, 0), CopyPosition(boundsMax, other.boundsMax, 0),
-                     other.keptCreatures)),
-      syncPtr(other.syncPtr), leaving(other.leaving), lineSkippedOnce(other.lineSkippedOnce),
-      skippedCount(other.skippedCount), watchedCount(other.watchedCount)
-{
-}
-
-// FUNCTION: 0x00691C80
-SmartData::SmartObject *GameModeDialog::Clone()
-{
-    return new GameModeDialog(*this);
-}
-
-// FUNCTION: 0x00692200
-bool GameModeDialog::ShouldUpdateLod()
-{
-    Graphics::IMoviePlayer *player = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
-    return !player->IsPlaying();
-}
-
 Messages::ClassInfo GameModeDialog::s_classInfo = {-1, 0};
 
 static __forceinline void ActivateMode(const int &slot, const ECBase::ECString &name)
@@ -1374,131 +1550,49 @@ bool GameModeDialog::BeginConversation()
     return true;
 }
 
-static __forceinline Math::Vector4f MultiplyVectorDouble(const Math::Vector4f &a, double b)
+// FUNCTION: 0x006918F0
+GameModeDialog::GameModeDialog(const GameModeDialog &other)
+    : GameMode(other), conversationData(other.conversationData), speakerId(other.speakerId), ownerId(other.ownerId),
+      shownLine(other.shownLine), savedCameraOrientation(CopyPosition(savedCameraPosition, other.savedCameraPosition,
+                                                                      other.savedCameraOrientation)),
+      savedCameraFov(other.savedCameraFov), offeredReplies(other.offeredReplies),
+      continueWaitsForClick(other.continueWaitsForClick), deactivatedHostiles(other.deactivatedHostiles),
+      conversation(other.conversation), pendingConversation(other.pendingConversation),
+      conversationName(other.conversationName), soundProjectName(other.soundProjectName),
+      lineCutscene(other.lineCutscene), lineHasCut(other.lineHasCut), forced(other.forced),
+      cameraOrientation220(CopyPosition(cameraPosition210, other.cameraPosition210, other.cameraOrientation220)),
+      f230(other.f230), f234(other.f234), wasPaused(other.wasPaused), areaResRef(other.areaResRef),
+      queuedReply(other.queuedReply), inputLockout(other.inputLockout), idMap25C(other.idMap25C),
+      idMap28C(other.idMap28C), finished(other.finished), guiShown(other.guiShown), began(other.began),
+      npcLine(other.npcLine), lineTimer(other.lineTimer), revertAnim(other.revertAnim), skipped(other.skipped),
+      depthOfFieldEffect(other.depthOfFieldEffect),
+      keptCreatures((CopyPosition(boundsMin, other.boundsMin, 0), CopyPosition(boundsMax, other.boundsMax, 0),
+                     other.keptCreatures)),
+      syncPtr(other.syncPtr), leaving(other.leaving), lineSkippedOnce(other.lineSkippedOnce),
+      skippedCount(other.skippedCount), watchedCount(other.watchedCount)
 {
-    return Math::Vector4f((float)(a.x * b), (float)(a.y * b), (float)(a.z * b));
 }
 
-static __forceinline float DialogueNudgeScale()
+// FUNCTION: 0x00691C80
+SmartData::SmartObject *GameModeDialog::Clone()
 {
-    return 0.0006091594696044922f;
+    return new GameModeDialog(*this);
 }
 
-// FUNCTION: 0x0068D4B0
-void GameModeDialog::PlaceDialogueCamera()
+// FUNCTION: 0x00691CF0
+ECBase::ECString CutscenePlayer::GetEndScript()
 {
-    // The camera snaps: no blend time, default easing, no look-at focus point.
-    float seconds = 0.0f;
-    int easeKind = 0;
-    __m128 *focus = 0;
-    if (speakerId == -1 || !cameraRig)
-        return;
-    CCObject *obj = g_clientExoApp->GetObjectById(speakerId);
-    if (!obj)
-        return;
-    CCCreature *creature = obj->GetCreature();
-    CCObject *partner = static_cast<CCObject *>(GetCameraPartner());
-    Math::Vector4f eye(0.0f, 0.0f, 0.0f);
-    Math::Vector4f offset = MultiplyVectorDouble(obj->orientation, 0.8999999761581421);
-    Math::Vector4f delta, planar;
-    if (partner)
-    {
-        Math::Vector4f scratch;
-        Quaternion q = Quaternion::FromYawPitchRoll(
-            Vector3::ToAngle(*reinterpret_cast<const Vector3 *>(&obj->orientation)),
-            Vector3::Elevation(reinterpret_cast<const Vector3 *>(&obj->orientation)), 0.0f);
-        q.Normalize();
-        if (creature)
-        {
-            typedef const Vector3 *(CCCreature::*EyesLocalOut)(float *);
-            const Vector3 *localEye = (creature->*reinterpret_cast<EyesLocalOut>(&CCCreature::EyesLocal))(&delta.x);
-            eye.v = Quaternion::RotateVector(&scratch, &q, localEye)->v;
-        }
-        else
-        {
-            delta.x = 0.0f;
-            delta.y = 0.0f;
-            delta.z = 1.0f;
-            eye.v = delta.v;
-        }
-        delta.x = eye.x;
-        delta.y = eye.y;
-        delta.z = 0.0f;
-        planar.x = partner->position.x;
-        planar.y = partner->position.y;
-        planar.z = 0.0f;
-        scratch.x = obj->position.x;
-        scratch.y = obj->position.y;
-        scratch.z = 0.0f;
-        delta.v = _mm_sub_ps(_mm_sub_ps(planar.v, scratch.v), delta.v);
-        if (creature)
-        {
-            offset.v =
-                static_cast<Math::Vector4f *>(Vector3::Scale3(&delta, &Vector3::Normalized(&scratch, &delta)->x, 0.9f))
-                    ->v;
-        }
-        else
-        {
-            offset.v = MultiplyVectorDouble(delta, 0.8999999761581421).v;
-        }
-    }
-    Math::Vector4f look(eye.x, eye.y, (float)(eye.z - 0.05999999865889549));
-    __m128 base = _mm_add_ps(obj->position.v, eye.v);
-    planar.x = (float)(offset.x * 0.9659258127212524 - offset.y * 0.258819043636322);
-    planar.y = (float)(offset.x * 0.258819043636322 + offset.y * 0.9659258127212524);
-    delta.x = planar.x;
-    delta.y = planar.y;
-    delta.z = offset.z;
-    __declspec(align(16)) Math::Vector4f position;
-    position.v = _mm_add_ps(base, delta.v);
-    cameraRig->SetPosition(&position, seconds, easeKind);
-    cameraRig->SetFOV(
-        (float)(40.0 / static_cast<Graphics::ICamera *>(g_graphics->GetCurrentScene()->GetCamera())->GetAspectRatio()),
-        seconds, easeKind);
-    if (g_clientExoApp)
-    {
-        CCArea *area = g_clientExoApp->GetControlledCreatureArea();
-        if (area && area->chunkManager_658)
-            area->chunkManager_658->streamPoint.v = position.v;
-    }
-    static float s_nudgeScale = DialogueNudgeScale();
-    look.x += planar.x * s_nudgeScale + planar.y * 0.03489949554204941;
-    look.y += planar.y * s_nudgeScale - planar.x * 0.03489949554204941;
-    cameraRig->StartLookAt(obj->CGameObject_data.Get(), &look.v, focus);
+    return endScript;
 }
 
-int GameModeDialog::vf78(int)
+// FUNCTION: 0x00692200
+bool GameModeDialog::ShouldUpdateLod()
 {
-    return 1;
-}
-
-// The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
-
-// folded in the exe with Stub::GetByte_0x2BC (0x00561A60)
-bool GameModeDialog::IsFinished()
-{
-    return finished;
-}
-
-// folded in the exe with Stub::ReturnTrue (0x004137C0)
-bool GameModeDialog::TakesData()
-{
-    return true;
-}
-
-extern GUI::ScaleformManager *g_scaleformManager;
-
-// FUNCTION: 0x0068CC60
-void GameModeDialog::InvokeConversationOnNPCLineFinished()
-{
-    GuiMovie *movie = g_scaleformManager->FindMovie("conversation");
-    if (movie != 0)
-    {
-        GFxValue result;
-        movie->Invoke("Conversation.OnNPCLineFinished", &result, 0, 0);
-    }
+    Graphics::IMoviePlayer *player = static_cast<Graphics::IMoviePlayer *>(g_graphics->GetMoviePlayer());
+    return !player->IsPlaying();
 }
 
 // Startup-constructed DOF parameter strings adjacent to s_depthOfFieldEffectName (0x00C34F14, 0x00C34F30).
 static ECBase::ECString s_conversationDofParameters(L"conversation_dof_parameters");
+
 static ECBase::ECString s_conversationDofValues(L"conversation_dof_values");

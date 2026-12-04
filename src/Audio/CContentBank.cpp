@@ -1,4 +1,19 @@
+// The original translation unit of the object 0x005BDFD0..0x005BE210 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#ifndef WIN32
+#define WIN32
+#endif
+#include <windows.h>
+#include <fmod.hpp>
+#include <fmod_event.hpp>
+#include <math.h>
+#include <new>
+
 #include "EclipsePrivate/CContentBank.h"
+#include "EclipsePrivate/ReverbChannelGroup.h"
+#include "ECBase/ECDynArray.h"
+#include "ECMemory/Pools.h"
 
 typedef Map<int, ECBase::ECDynArray<int> *>::Tree OwnedVectorTree;
 typedef Map<int, int>::Tree IntTree;
@@ -41,4 +56,26 @@ bool EclipsePrivate::CContentBank::Precache(bool)
 bool EclipsePrivate::CContentBank::PrecacheGroup(ECBase::ECString *, bool)
 {
     return 0;
+}
+
+namespace EclipsePrivate
+{
+// FUNCTION: 0x005BE1C0
+ECBase::ECString ReverbChannelGroup::GetName()
+{
+    return name;
+}
+
+} // namespace EclipsePrivate
+
+// FUNCTION: 0x005BE1E0
+void *F_CALLBACK FMODMemoryReallocCallback(void *ptr, unsigned int size, FMOD_MEMORY_TYPE type)
+{
+    return ECMemory::ReallocateOrAllocate(ptr, size);
+}
+
+// FUNCTION: 0x005BE200
+void F_CALLBACK FMODMemoryFreeCallback(void *ptr, FMOD_MEMORY_TYPE type)
+{
+    ::operator delete(ptr);
 }

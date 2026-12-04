@@ -6,8 +6,6 @@ MapTrailPoint::MapTrailPoint()
 {
 }
 
-// From src/World/0x007C7070_MapTrail_operator.cpp
-// FUNCTION: 0x007C7070 MapTrail::operator=
 #pragma inline_depth(0)
 MapTrail &dao_emit_MapTrail_assign(MapTrail *dst, const MapTrail *src)
 {

@@ -3,25 +3,6 @@
 #include "PtrVector.h"
 #include <vector>
 
-// FUNCTION: 0x005C8600
-void Core::PointerArray::DeleteAll()
-{
-    for (unsigned int index = 0; index < count; ++index)
-    {
-        delete static_cast<IRoomLayout **>(data)[index];
-        static_cast<IRoomLayout **>(data)[index] = 0;
-    }
-}
-
-// From src/Core/0x005C8650_Core_PointerArray_Free.cpp
-// FUNCTION: 0x005C8650
-inline __declspec(noinline) void Core::PointerArray::Free() throw()
-{
-    ::operator delete(data);
-    data = 0;
-    count = 0;
-}
-
 void dao_emit_PointerArray_Free(Core::PointerArray *p)
 {
     p->Free();

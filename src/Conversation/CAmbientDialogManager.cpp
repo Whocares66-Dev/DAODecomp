@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x006FE4A0..0x006FFB00 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "CAmbientDialogManager.h"
 #include "AmbientDialogEntry.h"
 #include "Conversation.h"
@@ -21,11 +24,31 @@
 #include "GameModeController.h"
 #include "SavedBark.h"
 #include "ECBase/ECDynArray.h"
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+#include "MessageRegistry.h"
+#include "ConversationData.h"
+#include <xmmintrin.h>
+#include "Gff4/StructReader.h"
+#include "Quaternion.h"
+#include "Stage.h"
+#include "Resources.h"
+#include "Gff4/ImageView.h"
+#include "ResourceHandle.h"
+#include "CutscenePlayer.h"
+#include "Map.h"
+#include "GameModeDialog.h"
+#include "LocString.h"
+#include "Math/Vector3.h"
+#include "Math/Vector4f.h"
 
 extern CClientOptions *g_ClientOptions;
 
 typedef ECBase::ECHashMap<unsigned int, AmbientDialogEntry *> EntryMap;
+
 typedef EntryMap::Base::value_type EntryPair;
+
 typedef EntryMap::Base::_Mybase EntryHash;
 
 static __forceinline void AddSaveField(Gff4::Template &saveTemplate, unsigned int id, unsigned int type)
@@ -50,6 +73,31 @@ static __forceinline void UnloadBank(const ECBase::ECString &bank)
 }
 
 bool IsLogSuppressed();
+
+// From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
+// Candidate for 0x00A3C030 CutsceneShake_FillRandom.
+
+int __cdecl rand();
+
+typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
+
+static __forceinline void Accumulate(float *dest, double value)
+{
+    value += *dest;
+    *dest = static_cast<float>(value);
+}
+
+inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
+{
+    return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+}
+
+extern const unsigned int DAT_00AF0468;
+
+static __forceinline float MagnitudeXYZ(const __m128 &delta)
+{
+    return Vector3::Magnitude(reinterpret_cast<const Vector3 &>(delta));
+}
 
 // FUNCTION: 0x006FE4A0
 bool CAmbientDialogManager::PlayLine(void *entryArg)
@@ -140,6 +188,20 @@ skipFloaty:
     return true;
 }
 
+// From src/Conversation/0x006FE8A0_CAmbientDialogManager_ResetEntryTimers.cpp
+// FUNCTION: 0x006FE8A0
+void CAmbientDialogManager::ResetEntryTimers()
+{
+    ECBase::ECHashMap<unsigned int, AmbientDialogEntry *>::Cursor c = entries.First();
+    while (c.second)
+    {
+        AmbientDialogEntry *entry = entries.GetValue(c);
+        if (entry)
+            entry->timer = 0.0;
+        entries.Next(c);
+    }
+}
+
 // FUNCTION: 0x006FE900
 void CAmbientDialogManager::WriteToSave(Gff4::BlockRef *saveStruct)
 {
@@ -183,6 +245,49 @@ int CAmbientDialogManager::DefineSaveStruct(Gff4::Template *saveTemplate, Gff4::
     unsigned int barkType = file->AddTemplate(&barkTemplate);
     AddSaveField(*saveTemplate, 0x4092, barkType | 0xc0000000);
     return 0;
+}
+
+// From src/Conversation/0x006FED90_CAmbientDialogManager_ReadFromSave.cpp
+static __forceinline void ReadSavedBarkFields(SavedBark *bark, Gff4::BlockRef &element)
+{
+    unsigned int defaultValue;
+    defaultValue = 0;
+    bark->owner = (List *)element.GetRawDword(0x4093, &defaultValue);
+    defaultValue = 0;
+    bark->otherId = element.GetRawDword(0x4094, &defaultValue);
+    defaultValue = 0;
+    bark->text = element.GetStringById(0x4095, *reinterpret_cast<const ECBase::ECString *>(&defaultValue));
+    defaultValue = 0;
+    bark->startStrref = element.GetRawDword(0x4096, &defaultValue);
+}
+
+// FUNCTION: 0x006FED90
+void CAmbientDialogManager::ReadFromSave(Gff4::BlockRef *saveStruct)
+{
+    Gff4::BlockRef element;
+    Gff4::BlockRef list;
+    Gff4::BlockRef temporary;
+
+    if (!saveStruct->block)
+        return;
+    saveStruct->GetStructListField(&list, 0x4092);
+    if (!list.block)
+        return;
+
+    const unsigned int count = list.GetListCount();
+    // The original reuses the incoming save pointer slot for the loop index.
+    unsigned int &index = reinterpret_cast<unsigned int &>(saveStruct);
+    for (index = 0; index < count; ++index)
+    {
+        const Gff4::BlockRef *__restrict source = (const Gff4::BlockRef *)list.GetStructListElement(&temporary, index);
+        element = *source;
+        if (element.block)
+        {
+            SavedBark *bark = new SavedBark();
+            ReadSavedBarkFields(bark, element);
+            savedBarks.push_back(bark);
+        }
+    }
 }
 
 // From src/Conversation/0x006FEF20_CAmbientDialogManager_CAmbientDialogManager.cpp
@@ -237,6 +342,61 @@ void CAmbientDialogManager::EndEntry(unsigned int id, bool flag)
         }
         delete entry;
     }
+}
+
+// FUNCTION: 0x006FF190
+bool CAmbientDialogManager::Arm(AmbientDialogEntry *entry, int speakerId, int listenerId, int line)
+{
+    static const float s_triggerRange = 35.0f;
+    if (g_clientExoApp->GetGameModeController()->GetGameMode() == 4 &&
+        !g_clientExoApp->GetGameModeController()->currentModeObject->IsFinished())
+    {
+        GameModeDialog *dialog = static_cast<GameModeDialog *>(g_clientExoApp->GetGameModeController()->modes[4]);
+        if (dialog->IsParticipant(speakerId))
+            return false;
+    }
+
+    ECBase::ECHashMap<unsigned int, AmbientDialogEntry *>::Cursor cursor = entries.First();
+    while (cursor.second)
+    {
+        AmbientDialogEntry *other = entries.GetValue(cursor);
+        unsigned int id = entries.GetKey(cursor);
+        entries.Next(cursor);
+        if (static_cast<int>(id) != entry->owner && other &&
+            (speakerId == static_cast<int>(id) || other->conversation->HasParticipant(speakerId)))
+        {
+            if (entry->startTime > other->startTime)
+                EndEntry(id, true);
+            else
+                return false;
+        }
+    }
+
+    CCCreature *controlled = g_clientExoApp->GetControlledCreature();
+    CGameObject *object = g_clientExoApp->GetGameObjectById(speakerId);
+    if (!object)
+        return true;
+    CCObject *speaker = object->AsObject();
+    if (!speaker || speaker->GetArea() != controlled->GetArea())
+        return true;
+
+    if (MagnitudeXYZ(_mm_sub_ps(controlled->position.v, speaker->position.v)) <= s_triggerRange)
+    {
+        entry->speaker = speakerId;
+        entry->listener = listenerId;
+        entry->line = line;
+        LocString loc = entry->conversation->GetLineLocString(line);
+        ECBase::ECString faceName = ECBase::ECString(static_cast<unsigned long>(loc.stringId), 0) + L"_m.fxe";
+        entry->faceResource = Resources::FindNoWait(faceName, DAT_00AF0468);
+        if (!entry->projectLoaded)
+        {
+            ECBase::ECString bankName =
+                ECBase::ECString(static_cast<const wchar_t *>(entry->conversation->GetVOBank())) + L".fev";
+            entry->bankResource = Resources::FindNoWait(bankName, DAT_00AF0468);
+        }
+        entry->armed = true;
+    }
+    return true;
 }
 
 template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
@@ -398,49 +558,6 @@ bool CAmbientDialogManager::RequestLine(unsigned int key, int speakerId, int lis
         return PlayLine(entry);
     }
     return true;
-}
-
-// From src/Conversation/0x006FED90_CAmbientDialogManager_ReadFromSave.cpp
-static __forceinline void ReadSavedBarkFields(SavedBark *bark, Gff4::BlockRef &element)
-{
-    unsigned int defaultValue;
-    defaultValue = 0;
-    bark->owner = (List *)element.GetRawDword(0x4093, &defaultValue);
-    defaultValue = 0;
-    bark->otherId = element.GetRawDword(0x4094, &defaultValue);
-    defaultValue = 0;
-    bark->text = element.GetStringById(0x4095, *reinterpret_cast<const ECBase::ECString *>(&defaultValue));
-    defaultValue = 0;
-    bark->startStrref = element.GetRawDword(0x4096, &defaultValue);
-}
-
-// FUNCTION: 0x006FED90
-void CAmbientDialogManager::ReadFromSave(Gff4::BlockRef *saveStruct)
-{
-    Gff4::BlockRef element;
-    Gff4::BlockRef list;
-    Gff4::BlockRef temporary;
-
-    if (!saveStruct->block)
-        return;
-    saveStruct->GetStructListField(&list, 0x4092);
-    if (!list.block)
-        return;
-
-    const unsigned int count = list.GetListCount();
-    // The original reuses the incoming save pointer slot for the loop index.
-    unsigned int &index = reinterpret_cast<unsigned int &>(saveStruct);
-    for (index = 0; index < count; ++index)
-    {
-        const Gff4::BlockRef *__restrict source = (const Gff4::BlockRef *)list.GetStructListElement(&temporary, index);
-        element = *source;
-        if (element.block)
-        {
-            SavedBark *bark = new SavedBark();
-            ReadSavedBarkFields(bark, element);
-            savedBarks.push_back(bark);
-        }
-    }
 }
 
 CAmbientDialogManager *CAmbientDialogManager::s_instance;

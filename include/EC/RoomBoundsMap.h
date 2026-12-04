@@ -21,10 +21,6 @@
 namespace EC
 {
 
-inline RoomBounds::RoomBounds() : minX(0.0f), minY(0.0f), minZ(0.0f), maxX(0.0f), maxY(0.0f), maxZ(0.0f), name(L"")
-{
-}
-
 class RoomBoundsMap : public std::map<int, RoomBounds>
 {
   public:
