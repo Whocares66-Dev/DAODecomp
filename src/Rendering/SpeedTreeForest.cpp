@@ -350,14 +350,6 @@ float g_treeLodDistance3 = 120.0f;
 
 unsigned int GraphicsStructures::SpeedTreeInstance::s_windCounter;
 
-// The forest destructor inlines the array destructor and calls vector::_Tidy.
-template __declspec(noinline) __declspec(nothrow) void std::vector<
-    GraphicsStructures::SpeedTreeForest::ModelGroup *>::_Tidy();
-
-template <> __forceinline ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::~ECDynArray()
-{
-}
-
 // The exe calls these out of line (empty 0x0086BEE0, folded across pointer
 // element types).
 template __declspec(noinline) bool std::vector<GraphicsStructures::SpeedTreeInstance *>::empty() const;
