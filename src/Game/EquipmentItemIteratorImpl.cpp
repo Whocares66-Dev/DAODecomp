@@ -41,24 +41,9 @@ EquipmentItemIteratorImpl::~EquipmentItemIteratorImpl()
 
 // From src/Game/0x00797180_EquipmentItemIteratorImpl_IsValid.cpp
 // FUNCTION: 0x00797180
-int EquipmentItemIteratorImpl::IsValid()
+bool EquipmentItemIteratorImpl::IsValid()
 {
-    ItemIteratorImpl *p = liveSlots;
-    if (p != 0 && (unsigned char)p->IsValid())
-        goto found;
-    p = set0;
-    if (p != 0 && (unsigned char)p->IsValid())
-        goto found;
-    p = set1;
-    if (p == 0)
-        goto notfound;
-    if (!(unsigned char)p->IsValid())
-        goto notfound;
-    goto found;
-notfound:
-    return 0;
-found:
-    return 1;
+    return liveSlots.IsValid() || set0.IsValid() || set1.IsValid();
 }
 
 // From src/Game/0x007971D0_EquipmentItemIteratorImpl_Current.cpp

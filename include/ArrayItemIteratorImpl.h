@@ -8,7 +8,7 @@ class ArrayItemIteratorImpl : public ItemIteratorImpl
     virtual ~ArrayItemIteratorImpl();
     virtual void Next();
     virtual void Previous();
-    virtual int IsValid();
+    virtual bool IsValid();
     virtual CCItem *Current();
     virtual int CurrentId();
     virtual ItemLocationKey CurrentLocation() = 0;

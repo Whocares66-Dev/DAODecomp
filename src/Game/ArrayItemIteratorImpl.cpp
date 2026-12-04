@@ -97,7 +97,7 @@ int ArrayItemIteratorImpl::CurrentId()
 }
 
 // FUNCTION: 0x007642C0
-int ArrayItemIteratorImpl::IsValid()
+bool ArrayItemIteratorImpl::IsValid()
 {
     return index < items.size();
 }
@@ -182,7 +182,7 @@ bool Vector3::NotEquals3(void *other)
 }
 
 // folded in the exe with Stub::GetByte_0x10 (0x004FE920)
-int MapItemIteratorImpl::IsValid()
+bool MapItemIteratorImpl::IsValid()
 {
     return cursor.second;
 }

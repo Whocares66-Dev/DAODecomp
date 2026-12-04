@@ -12,12 +12,10 @@ class ItemIteratorImpl
     }
     virtual void Next() = 0;
     virtual void Previous() = 0;
-    virtual int IsValid() = 0;
-    // Callers of the original interface consume the normalized low byte.
+    virtual bool IsValid() = 0;
     __forceinline bool IsValidBool()
     {
-        int valid = IsValid();
-        return *reinterpret_cast<const bool *>(&valid);
+        return IsValid();
     }
     virtual CCItem *Current() = 0;
     virtual int CurrentId() = 0;

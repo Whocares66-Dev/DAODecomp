@@ -11,7 +11,7 @@ class EquipmentItemIteratorImpl : public ItemIteratorImpl
     virtual ~EquipmentItemIteratorImpl();
     virtual void Next();
     virtual void Previous();
-    virtual int IsValid();
+    virtual bool IsValid();
     virtual CCItem *Current();
     virtual int CurrentId();
     virtual ItemLocationKey CurrentLocation();

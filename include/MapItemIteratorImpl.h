@@ -16,7 +16,7 @@ class MapItemIteratorImpl : public ItemIteratorImpl
     virtual ~MapItemIteratorImpl(); // 0x007F4E50
     virtual void Next();            // 0x00764330
     virtual void Previous();        // 0x00764370
-    virtual int IsValid();          // 0x004FE920
+    virtual bool IsValid();         // 0x004FE920
     virtual CCItem *Current();      // 0x007643B0
     virtual int CurrentId();        // 0x007643F0
     int Key();                      // 0x00764440
