@@ -22,8 +22,8 @@ class KDCreatureBranch : public IKDNode
   public:
     virtual ~KDCreatureBranch()
     {
-        left = 0;
         right = 0;
+        left = 0;
     } // slot 0, 0x0067E3F0
     virtual int vf04(); /* override slot 1, not yet matched */
     void GetSplit(int *outAxis, float *outSplit) const;
