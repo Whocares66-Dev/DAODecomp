@@ -34,21 +34,6 @@ Graphics::ISceneSubManager *Graphics::ISceneSubManager::Create(int kind, void *s
     return 0;
 }
 
-// From src/Rendering/0x00810D30_Graphics_ISceneSubManager_OnObjectEvent.cpp
-// FUNCTION: 0x00810D30
-void Graphics::ISceneSubManager::OnObjectEvent(void *object, int kind)
-{
-    switch (kind)
-    {
-    case 1:
-        RemoveObject(object);
-        break;
-    case 2:
-        AddObject(object);
-        break;
-    }
-}
-
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void Graphics::ISceneSubManager::BeginUpdate(void *, void *)
 {

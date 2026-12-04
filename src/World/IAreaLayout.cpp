@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x005CF920..0x005D1FA0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "IAreaLayout.h"
 #include "EC/ChunkManager.h"
 #include "Gff4/ImageView.h"
@@ -7,6 +10,51 @@
 #include "Graphics/ISceneInstance.h"
 #include "Physics/IPhysicsScene.h"
 #include "Math/CollisionOutputParameter.h"
+#include "GameModeLoadingState.h"
+#include "EC/CExteriorChunk.h"
+#include "GraphicsStructures/SpeedTreeForest.h"
+#include "GraphicsStructures/CSpeedTreeWind.h"
+#include "ILayoutPolicy.h"
+#include "CResRef.h"
+#include "EC/ChunkViewer.h"
+#include "GraphicsStructures/GraphicsStructuresManager.h"
+#include "GraphicsStructures/SpeedTreeLibrary.h"
+#include "FixedArray.h"
+#include "CClientExoApp.h"
+#include "EclipseGame.h"
+#include "AtmosphereSky.h"
+#include "Math/Float4.h"
+#include "CRoom.h"
+#include "ECMemory/Pools.h"
+#include "IGUISystem.h"
+#include "LodManager.h"
+#include "Graphics/ICamera.h"
+#include <math.h>
+#include "Renderer/FrameBufferEffect.h"
+#include "Renderer/FrameBufferFilter.h"
+#include "Renderer/FBIDumpRenderTarget.h"
+#include "Renderer/FBEffectBuilderXML2.h"
+#include "Renderer/FBFloat32Resource.h"
+#include "Renderer/FBIRunSemantic.h"
+#include "Renderer/FrameBufferStage.h"
+#include "Renderer/SubmissionQueueProgram.h"
+#include <wchar.h>
+#include "Renderer/FrameBufferResource.h"
+#include "ECBase/ECDynArrayOps.h"
+#include <stdlib.h>
+#include <string.h>
+#include "MessageRegistry.h"
+#include "ConversationData.h"
+#include "AmbientDialogEntry.h"
+#include "CAmbientDialogManager.h"
+#include <xmmintrin.h>
+#include "Quaternion.h"
+#include "Stage.h"
+#include "Resources.h"
+#include "ResourceHandle.h"
+#include "ECBase/ECDynArray.h"
+#include "CutscenePlayer.h"
+#include "Map.h"
 
 namespace ECBase
 {
@@ -14,6 +62,7 @@ template <> __forceinline void ECDynArrayResizeDefault(std::vector<Math::Collisi
 {
     v.resize(n);
 }
+
 } // namespace ECBase
 
 // The rooms' element, or the static default past the end, as the layout's
@@ -54,6 +103,78 @@ template <> inline __declspec(noinline) void FixedArray<IRoomLayout *>::Resize(u
     }
 }
 
+extern const double DAT_00AFFF78;
+
+extern ECBase::ECString g_emptyString;
+
+extern int g_chunkTeleportLoading;
+
+namespace SpeedTree
+{
+void __cdecl SetAllocator();
+
+}
+
+namespace EC
+{
+void GetRoomResourceSizes(int mode, void *name, bool layoutChunk, int *size, int *gpuSize);
+
+}
+
+static __forceinline IRoomLayout *&RoomRef(FixedArray<IRoomLayout *> &rooms, unsigned int i)
+{
+    if (i >= rooms.count)
+        return FixedArray<IRoomLayout *>::s_default;
+    return static_cast<IRoomLayout **>(rooms.data)[i];
+}
+
+template <> inline __declspec(noinline) void std::vector<EC::ChunkViewer *>::push_back(EC::ChunkViewer *const &val)
+{
+    this->insert(this->end(), val);
+}
+
+template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
+
+static __forceinline Graphics::IBaseObject *CreateSkydome(const ECBase::ECString &modelName,
+                                                          const ECBase::ECString &objectName)
+{
+    GraphicsStructures::GraphicsStructuresManager *manager = GraphicsStructures::GraphicsStructuresManager::Get();
+    return static_cast<Graphics::IBaseObject *>(manager->CreateObjectFromArgs(
+        const_cast<ECBase::ECString *>(&modelName), const_cast<ECBase::ECString *>(&objectName), -1, -1, 0,
+        &g_emptyString, &g_emptyString));
+}
+
+extern int g_graphicsDetailLevel;
+
+extern void *g_pendingFBBind;
+
+typedef WStringMap<Renderer::FrameBufferResource *>::Map ResourceMap;
+
+typedef ResourceMap::_Mybase ResourceTree;
+
+template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferStage *>::~ECDynArray()
+{
+}
+
+template <> inline __declspec(noinline) ECBase::ECDynArray<Renderer::FrameBufferEffect *>::~ECDynArray()
+{
+}
+
+template <> Renderer::FrameBufferStage **ECBase::ECDynArray<Renderer::FrameBufferStage *>::DataOrNull();
+
+// From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
+// Candidate for 0x00A3C030 CutsceneShake_FillRandom.
+
+int __cdecl rand();
+
+typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
+
+static __forceinline void Accumulate(float *dest, double value)
+{
+    value += *dest;
+    *dest = static_cast<float>(value);
+}
+
 // From src/World/0x005C81D0_IAreaLayout_UnloadRooms.cpp
 // FUNCTION: 0x005C81D0
 void IAreaLayout::UnloadRooms()
@@ -73,67 +194,38 @@ void IAreaLayout::UnloadRooms()
     }
 }
 
-// From src/World/0x005C84D0_IAreaLayout_CountPendingRooms.cpp
-// FUNCTION: 0x005C84D0
-int IAreaLayout::CountPendingRooms()
+// Slot 5: the exe shares this body with the other `return 0` functions (0x004137B0).
+void *IAreaLayout::GetLayoutChunk()
 {
-    int count = 0;
-    int index = 0;
-    int n = (int)GetRoomCount();
-    if (n > 0)
-    {
-        do
-        {
-            IRoomLayout *room = GetRoomAtIndex(index);
-            if (room != 0)
-            {
-                if (room->IsLoadPending())
-                    count = count + 1;
-            }
-            index = index + 1;
-            n = (int)GetRoomCount();
-        } while (index < n);
-    }
-    return count;
-}
-
-// From src/World/0x005C8C50_IAreaLayout_FindRoomById.cpp
-// FUNCTION: 0x005C8C50
-void *IAreaLayout::FindRoomById(int id)
-{
-    unsigned int count = rooms.count;
-    IRoomLayout **table = rooms.GetData();
-    unsigned int i;
-    for (i = 0; i < count; ++i)
-    {
-        if (table[i] != 0 && table[i]->roomId == id)
-            return table[i];
-    }
     return 0;
 }
 
-// From src/World/0x005C9C10_IAreaLayout_IAreaLayout.cpp
-// FUNCTION: 0x005C9C10
-IAreaLayout::IAreaLayout()
-    : v50(0, 0, 0), v60(0, 0, 0), b74(1), i78(0), layoutType(0), arr80(0), i84(0), v90(0, 0, 0, 1), ia0(0), ia4(0),
-      fa8(0), fac(0), fb0(0), sunlightColor(Math::PointUA4f::GetOrigin()),
-      sunlightCharacterColor(Math::PointUA4f::GetOrigin()), sunlightDirection(0, 0, 1), bf0(0), v100(1, 1, 1),
-      v110(500, 0.1f, 0), liveAtmosphere(0), areaAtmosphere(0), rooms(0), roomBounds(EC::RoomBounds()), p4a0(0), p4a4(0)
+// The fixed array's destructor (a jump to Core::PointerArray::Free); the linker folds every instantiation's copy into
+// this one.
+// FUNCTION: 0x005C8CA0 FixedArray<IRoomLayout *>::~FixedArray
+template FixedArray<IRoomLayout *>::~FixedArray();
+
+// FUNCTION: 0x005CF920
+void *EC::ChunkManager::GetTreeController(int index)
 {
+    if (index <= i84 && arr80 != 0)
+    {
+        return arr80 + index;
+    }
+    return &g_emptyString;
 }
 
-// From src/World/0x005C9EB0_IAreaLayout_GetRoomCount.cpp
-// FUNCTION: 0x005C9EB0
-int IAreaLayout::GetRoomCount()
+// FUNCTION: 0x005CF950
+void __thiscall EC::ChunkManager::SetChunkSize(float width, float height)
 {
-    return rooms.count;
-}
-
-// From src/World/0x005C9EC0_IAreaLayout_IAreaLayout.cpp
-// FUNCTION: 0x005C9EC0
-IAreaLayout::~IAreaLayout()
-{
-    Clear();
+    static float s_minChunkExtent = 32.0f;
+    fa8 = width;
+    fac = height;
+    float r = (height < width) ? width : height;
+    width = r;
+    float m = (width > s_minChunkExtent) ? width : s_minChunkExtent;
+    width = m;
+    fb0 = width * DAT_00AFFF78;
 }
 
 // From src/World/0x005CFA40_IAreaLayout_Clear.cpp
@@ -190,61 +282,457 @@ found:
     return *RoomSlot(rooms, i);
 }
 
-// The out-of-range hit of a raycast's result array (0x00BF9CB0; read inline,
-// like ECDynArray's default)
-Math::CollisionOutputParameter g_collisionOutputParameter;
-__forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
-                                                    unsigned int i)
+// FUNCTION: 0x005CFB70
+void EC::ChunkManager::SetAtmosphere(void *src)
 {
-    if (i < hits.InlineSize())
-        return hits.CheckedAt(i);
-    return g_collisionOutputParameter;
+    liveAtmosphere.AtmosphereConstants::operator=(*static_cast<AtmosphereConstants *>(src));
+    liveAtmosphere.dirty = 1;
+    reinterpret_cast<AtmosphereSky &>(liveAtmosphere).Recompute(this, 0.0f, 1.0003f, 2.545e25f, 0.0035f);
 }
 
-// From src/World/0x005D1E00_IAreaLayout_RoomAt.cpp
-// FUNCTION: 0x005D1E00
-void *IAreaLayout::RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f *point)
+// From src/World/0x005CFBD0_EC_ChunkManager_ResetAtmosphere.cpp
+// FUNCTION: 0x005CFBD0
+void EC::ChunkManager::ResetAtmosphere()
 {
-    void *room = 0;
-    if (scene != 0)
+    SetAtmosphere(&this->areaAtmosphere);
+}
+
+// FUNCTION: 0x005CFCF0 std::vector<Math::CollisionOutputParameter>::size
+template std::vector<Math::CollisionOutputParameter>::size_type std::vector<Math::CollisionOutputParameter>::size()
+    const;
+
+// FUNCTION: 0x005CFD60
+void EC::ChunkManager::ReadGlobalWindName(Gff4::StructReader *gff)
+{
+    s2c = gff->ReadWStringById(0xbd3, ECBase::ECString());
+}
+
+// FUNCTION: 0x005CFED0
+void EC::ChunkManager::ReadTreeControllers(Gff4::StructReader *reader)
+{
+    struct __declspec(align(16)) Workspace
     {
-        Physics::IPhysicsScene *ps = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
-        if (ps != 0)
-        {
-            float tz = point->z;
-            float ty = point->y;
-            Math::Vector4f origin;
-            origin.x = point->x;
-            origin.y = ty;
-            origin.z = tz + 2.0;
-            Math::Vector4f dir;
-            dir.x = 0.0f;
-            dir.y = 0.0f;
-            dir.z = -1.0f;
-            ECBase::ECDynArray<Math::CollisionOutputParameter> results(0);
-            ps->RaycastAllRay(&results, &origin.x, &dir.x, 0x20, 0);
-            if (results.InlineSize() != 0)
+        Math::Vector4f out;
+        union Storage {
+            unsigned int readerStorage[sizeof(Gff4::StructReader) / sizeof(unsigned int)];
+            struct
             {
-                for (unsigned i = 0; i < results.InlineSize(); ++i)
+                float x, y, z, w;
+            } defaults;
+        } storage;
+        Gff4::ListReader list;
+        Gff4::TemplateView view;
+    } work;
+
+    reader->ReadList(&work.list, reader->GetTemplateView(work.storage.readerStorage)->FindFieldById(0xd1b));
+    unsigned int *listData = work.list.first;
+    if (listData != 0)
+    {
+        unsigned int count = *listData;
+        if (count != 0)
+        {
+            i84 = count;
+            ECBase::ECString *controllers = new ECBase::ECString[count];
+            arr80 = controllers;
+            int i = 0;
+            if (i < i84)
+            {
+                const wchar_t *empty = 0;
+                int offset = 0;
+                do
                 {
-                    int id = HitAt(results, i).GetId();
-                    if (id != -1)
-                    {
-                        if (!HitAt(results, i).IsFlag())
-                        {
-                            room = GetRoomById(id);
-                            if (room)
-                                return room;
-                        }
-                    }
-                }
+                    typedef Gff4::StructReader *(Gff4::ListReader::*ReadElement)(void *, unsigned int);
+                    ReadElement read = reinterpret_cast<ReadElement>(&Gff4::ListReader::GetStructElement);
+                    (work.list.*read)(work.storage.readerStorage, i);
+                    Gff4::StructReader *element = reinterpret_cast<Gff4::StructReader *>(work.storage.readerStorage);
+                    Gff4::Field *field = element->GetTemplateView(&work.out)->FindFieldById(0xd19);
+                    const wchar_t *name = static_cast<const wchar_t *>(element->ReadStringPtr(field, &empty));
+                    arr80[offset].Assign(name);
+                    ++offset;
+                    ++i;
+                } while (i < i84);
             }
         }
     }
-    return GetLayoutChunk();
+    if (reader->GetTemplateView(work.storage.readerStorage)->FindFieldById(0xd31) != 0)
+    {
+        work.storage.defaults.x = 0.0f;
+        work.storage.defaults.y = 0.0f;
+        work.storage.defaults.z = 0.0f;
+        work.storage.defaults.w = 1.0f;
+        reader->ReadFloatVector4(&work.out, reader->GetTemplateView(&work.view)->FindFieldById(0xd31),
+                                 &work.storage.defaults);
+        v90 = work.out;
+    }
 }
 
+// Reuse aligned storage across the vector and view phases.
+struct __declspec(align(16)) AtmosphereReadWorkspace
+{
+    Math::Float4 a;
+    Math::Float4 b;
+    int view[4];
+};
+
+// FUNCTION: 0x005D00B0
+void EC::ChunkManager::ReadAtmosphere(Gff4::StructReader *gff)
+{
+    // The live constants start with the sky fields used by SetDefaults.
+    reinterpret_cast<AtmosphereSky &>(liveAtmosphere).SetDefaults(0);
+    AtmosphereReadWorkspace work;
+    bool needsFallbackColor = true;
+    Gff4::Field *field;
+    field = gff->GetTemplateView(&work.b)->FindFieldById(0x57e4);
+    float zero;
+    if (field)
+    {
+        Gff4::StructReader reader = gff->GetStructField(field);
+        zero = 0.0f;
+        liveAtmosphere.m34 =
+            (field = reader.GetTemplateView(&work.b)->FindFieldById(0x57f8), reader.ReadFloat(field, &zero));
+        zero = 0.0f;
+        liveAtmosphere.m38 =
+            (field = reader.GetTemplateView(&work.b)->FindFieldById(0x57f9), reader.ReadFloat(field, &zero));
+        zero = 0.0f;
+        liveAtmosphere.m3c =
+            (field = reader.GetTemplateView(&work.b)->FindFieldById(0x57fa), reader.ReadFloat(field, &zero));
+        zero = 0.0f;
+        liveAtmosphere.m40 =
+            (field = reader.GetTemplateView(&work.b)->FindFieldById(0x57fb), reader.ReadFloat(field, &zero));
+        zero = 0.0f;
+        liveAtmosphere.m44 =
+            (field = reader.GetTemplateView(&work.b)->FindFieldById(0x57fc), reader.ReadFloat(field, &zero));
+        zero = 0.0f;
+        liveAtmosphere.m48 =
+            (field = reader.GetTemplateView(&work.b)->FindFieldById(0x57fe), reader.ReadFloat(field, &zero));
+        Math::Float4 &a = work.a;
+        Math::Float4 &b = work.b;
+        if (reader.GetTemplateView(&work.b)->FindFieldById(0x57f7))
+        {
+            a.x = 0;
+            a.y = 0;
+            a.z = 0;
+            reader.ReadFloatVector3(&b, reader.GetTemplateView(work.view)->FindFieldById(0x57f7), &a.x);
+            liveAtmosphere.m28 = b.x;
+            liveAtmosphere.m2c = b.y;
+            liveAtmosphere.m30 = b.z;
+            needsFallbackColor = false;
+        }
+        if (reader.GetTemplateView(work.view)->FindFieldById(0x5800))
+        {
+            zero = 0;
+            liveAtmosphere.m4c =
+                (field = reader.GetTemplateView(work.view)->FindFieldById(0x5800), reader.ReadFloat(field, &zero));
+        }
+        else
+            liveAtmosphere.m4c = 1.0f;
+        if (reader.GetTemplateView(work.view)->FindFieldById(0x5801))
+        {
+            Math::Float4 &a = work.b;
+            Math::Float4 &b = work.a;
+            a.x = 0;
+            a.y = 0;
+            a.z = 0;
+            reader.ReadFloatVector3(&b, reader.GetTemplateView(work.view)->FindFieldById(0x5801), &a.x);
+            liveAtmosphere.m00 = b.x;
+            liveAtmosphere.m04 = b.y;
+            liveAtmosphere.m08 = b.z;
+        }
+        if (reader.GetTemplateView(work.view)->FindFieldById(0x5802))
+        {
+            zero = 0.0f;
+            liveAtmosphere.m0c =
+                (field = reader.GetTemplateView(work.view)->FindFieldById(0x5802), reader.ReadFloat(field, &zero));
+        }
+        if (reader.GetTemplateView(work.view)->FindFieldById(0x5803))
+        {
+            zero = 0.0f;
+            liveAtmosphere.m10 =
+                (field = reader.GetTemplateView(work.view)->FindFieldById(0x5803), reader.ReadFloat(field, &zero));
+        }
+        if (reader.GetTemplateView(work.view)->FindFieldById(0x5805))
+        {
+            zero = 0;
+            liveAtmosphere.m1c =
+                (field = reader.GetTemplateView(work.view)->FindFieldById(0x5805), reader.ReadFloat(field, &zero));
+        }
+        else
+            liveAtmosphere.m1c = liveAtmosphere.m0c;
+        if (reader.GetTemplateView(work.view)->FindFieldById(0x5806))
+        {
+            zero = 0;
+            liveAtmosphere.m20 =
+                (field = reader.GetTemplateView(work.view)->FindFieldById(0x5806), reader.ReadFloat(field, &zero));
+        }
+        else
+            liveAtmosphere.m20 = liveAtmosphere.m10;
+        if (reader.GetTemplateView(work.view)->FindFieldById(0x5807))
+        {
+            zero = 0.0f;
+            liveAtmosphere.m24 =
+                (field = reader.GetTemplateView(work.view)->FindFieldById(0x5807), reader.ReadFloat(field, &zero));
+        }
+        if (reader.GetTemplateView(work.view)->FindFieldById(0x5804))
+        {
+            zero = 0.0f;
+            liveAtmosphere.m14 =
+                (field = reader.GetTemplateView(work.view)->FindFieldById(0x5804), reader.ReadFloat(field, &zero));
+        }
+        if (reader.GetTemplateView(work.view)->FindFieldById(0x58ac))
+        {
+            zero = 0.0f;
+            liveAtmosphere.m74 =
+                (field = reader.GetTemplateView(work.view)->FindFieldById(0x58ac), reader.ReadFloat(field, &zero));
+        }
+        if (reader.GetTemplateView(work.view)->FindFieldById(0x58ad))
+        {
+            zero = 0.0f;
+            liveAtmosphere.m78 =
+                (field = reader.GetTemplateView(work.view)->FindFieldById(0x58ad), reader.ReadFloat(field, &zero));
+        }
+        if (reader.GetTemplateView(work.view)->FindFieldById(0x58ae))
+        {
+            zero = 0.0f;
+            liveAtmosphere.m80 =
+                (field = reader.GetTemplateView(work.view)->FindFieldById(0x58ae), reader.ReadFloat(field, &zero));
+        }
+        if (reader.GetTemplateView(work.view)->FindFieldById(0x58af))
+        {
+            zero = 0.0f;
+            liveAtmosphere.m7c =
+                (field = reader.GetTemplateView(work.view)->FindFieldById(0x58af), reader.ReadFloat(field, &zero));
+        }
+    }
+    if (needsFallbackColor)
+    {
+        Math::Float4 &color = work.b;
+        struct
+        {
+            float x, y, z, w;
+        } defaultColor;
+        defaultColor.x = 0;
+        defaultColor.y = 0;
+        defaultColor.z = 0;
+        defaultColor.w = 0;
+        gff->ReadVector4ById(&color, 0xc50, &defaultColor);
+        zero = (float)fabs(color.x) * 0.29899999499320984 + (float)fabs(color.y) * 0.5870000123977661 +
+               (float)fabs(color.z) * 0.11400000005960464;
+        if (zero > 0.10000000149011612)
+        {
+            liveAtmosphere.m28 = color.x;
+            liveAtmosphere.m2c = color.y;
+            liveAtmosphere.m30 = color.z;
+        }
+        else
+        {
+            liveAtmosphere.m28 = 1.0f;
+            liveAtmosphere.m2c = 1.0f;
+            liveAtmosphere.m30 = 1.0f;
+        }
+    }
+    field = gff->GetTemplateView(work.view)->FindFieldById(0x5848);
+    if (field)
+    {
+        Math::Float4 &a = work.b;
+        Math::Float4 &b = work.a;
+        Gff4::StructReader reader = gff->GetStructField(field);
+        zero = 0.0f;
+        liveAtmosphere.m54 =
+            (field = reader.GetTemplateView(work.view)->FindFieldById(0x585c), reader.ReadFloat(field, &zero));
+        zero = 0.0f;
+        liveAtmosphere.m58 =
+            (field = reader.GetTemplateView(work.view)->FindFieldById(0x585d), reader.ReadFloat(field, &zero));
+        zero = 0.0f;
+        liveAtmosphere.m5c =
+            (field = reader.GetTemplateView(work.view)->FindFieldById(0x585e), reader.ReadFloat(field, &zero));
+        zero = 0.0f;
+        liveAtmosphere.m60 =
+            (field = reader.GetTemplateView(work.view)->FindFieldById(0x585f), reader.ReadFloat(field, &zero));
+        zero = 0.0f;
+        liveAtmosphere.m64 =
+            (field = reader.GetTemplateView(work.view)->FindFieldById(0x5860), reader.ReadFloat(field, &zero));
+        a.x = 0;
+        a.y = 0;
+        a.z = 0;
+        reader.ReadFloatVector3(&b, reader.GetTemplateView(work.view)->FindFieldById(0x5861), &a.x);
+        liveAtmosphere.m68 = b.x;
+        liveAtmosphere.m6c = b.y;
+        liveAtmosphere.m70 = b.z;
+    }
+    liveAtmosphere.dirty = 1;
+    areaAtmosphere.operator=(liveAtmosphere);
+}
+
+// FUNCTION: 0x005D0950
+void EC::ChunkManager::ReadLightSubsets(Gff4::StructReader *reader)
+{
+    typedef FixedArray<unsigned int> Subset;
+    Gff4::ListReader list;
+    {
+        Gff4::TemplateView view;
+        reader->ReadList(&list, reader->GetTemplateView(&view)->FindFieldById(0xed8));
+    }
+    if (!list.first)
+        return;
+    const unsigned int subsetCount = *list.first;
+    if (!subsetCount)
+        return;
+
+    unsigned int indexCount;
+    {
+        unsigned int fallback = 0;
+        Gff4::TemplateView view;
+        Gff4::Field *field = reader->GetTemplateView(&view)->FindFieldById(0xeda);
+        indexCount = reader->ReadDword(field, &fallback);
+    }
+    // The subset table and all its light indices share one allocation.
+    const unsigned int bytes = subsetCount * sizeof(Subset) + indexCount * sizeof(unsigned int);
+    // VC8 reuses the incoming pointer slot for the allocation after the last root read.
+    reader = static_cast<Gff4::StructReader *>(::operator new(bytes));
+    Subset *subsets = reinterpret_cast<Subset *>(reader);
+    unsigned int *nextIndex = reinterpret_cast<unsigned int *>(subsets + subsetCount);
+    for (unsigned int i = 0; i < subsetCount; ++i)
+    {
+        Gff4::StructReader element = list.GetStructElement(i);
+        Gff4::TemplateView view;
+        Gff4::StructReader::ListPointer listRef;
+        element.MakeListReader(&listRef, element.GetTemplateView(&view)->FindFieldById(0xed9));
+        const char *base = listRef.data;
+        const unsigned int offset = listRef.offset;
+        const unsigned int count =
+            base && offset != 0xffffffffu ? *reinterpret_cast<const unsigned int *>(offset + base) : 0;
+        Subset &subset = subsets[i];
+        subset.count = count;
+        if (count == 0)
+        {
+            subset.data = 0;
+            continue;
+        }
+        subset.data = nextIndex;
+        // The values follow the list's own count word.
+        for (unsigned int j = 0; j < count; ++j)
+        {
+            *nextIndex++ = Gff4::ReadDwordAt(listRef.data, offset + sizeof(unsigned int) + j * sizeof(unsigned int));
+        }
+    }
+    p4a0 = reader;
+    p4a4 = subsetCount;
+}
+
+// From src/Conversation/0x006903A0_ConversationData_RegisterClass.cpp
+
+// From src/Conversation/0x007D2170_Stage_GetBounds.cpp
+
+__declspec(align(16)) struct BoundsVec4
+{
+    float x, y, z, w;
+};
+
+// From src/Conversation/0x007E26E0_CutscenePlayer_CutscenePlayer.cpp
+
+extern float g_shadowRangeOverrideSq;
+
 extern const unsigned int DAT_00AF046C;
+
+class CCArea;
+
+class Conversation;
+
+namespace Gff4
+{
+class StructReader;
+
+}
+
+namespace Graphics
+{
+class ISceneInstance;
+
+}
+
+namespace EC
+{
+namespace Cutscene
+{
+class Actor;
+
+class Curve;
+
+} // namespace Cutscene
+
+} // namespace EC
+
+// Initialize the position components without changing the homogeneous
+// component.
+__forceinline float InitializePosition(Math::Vector4f &position)
+{
+    position.x = 0;
+    position.y = 0;
+    position.z = 0;
+    return 0;
+}
+
+static __forceinline void ClearActions(Gff4::ListPtr &actions)
+{
+    actions.list = 0;
+    actions.block = 0;
+    actions.imageSize = 0;
+}
+
+struct GffImageSpan
+{
+    unsigned int *data;
+    unsigned int size;
+};
+
+__forceinline bool ValidImage(const GffImageSpan &image)
+{
+    return image.data && image.size > 0x1c && image.data[0] == 0x20464647 && image.data[1] == 0x302e3456;
+}
+
+// From src/unknown/0x005D0AB0_Map_FindValue.cpp
+
+// FUNCTION: 0x005D0AB0
+template <> inline __declspec(noinline) TeamMap *&Map<int, TeamMap *>::FindValue(const int &key)
+{
+    Tree::iterator f;
+    f = entries.find(key);
+    return f != entries.end() ? f->second : defaultValue;
+}
+
+void EmitConversationFreeFunctionsFindValue(Map<int, TeamMap *> *m, const int &key)
+{
+    m->FindValue(key);
+}
+
+// FUNCTION: 0x005D0C80
+void *EC::ChunkManager::GetRoomBoundsMin(void *outVec3, int roomId)
+{
+    RoomBounds rb = roomBounds.MapFindValue(roomId);
+    ((Vector3 *)outVec3)->CopyXYZ(&rb.minX);
+    return outVec3;
+}
+
+// FUNCTION: 0x005D0D40
+void *EC::ChunkManager::GetRoomBoundsMax(void *outVec3, int roomId)
+{
+    RoomBounds rb = roomBounds.MapFindValue(roomId);
+    ((Vector3 *)outVec3)->CopyXYZ(&rb.maxX);
+    return outVec3;
+}
+
+// FUNCTION: 0x005D0E00
+ECBase::ECString &EC::ChunkManager::GetRoomName(int roomId)
+{
+    return roomBounds.MapFindValue(roomId).name;
+}
+
+// From src/World/0x005D0E20_EC_ChunkManager_GetRoomIdOfCell.cpp
+// FUNCTION: 0x005D0E20
+int EC::ChunkManager::GetRoomIdOfCell(int key)
+{
+    return roomIdOfCell.FindValue(key);
+}
 
 // The scalar fields read through the template: each read has its own zeroed default.
 static __forceinline unsigned char ReadByteField(Gff4::StructReader &reader, unsigned int id)
@@ -434,12 +922,57 @@ bool IAreaLayout::Load(void *name, int arg2)
     return true;
 }
 
-// Slot 5: the exe shares this body with the other `return 0` functions (0x004137B0).
-void *IAreaLayout::GetLayoutChunk()
+// The out-of-range hit of a raycast's result array (0x00BF9CB0; read inline,
+// like ECDynArray's default)
+Math::CollisionOutputParameter g_collisionOutputParameter;
+
+__forceinline Math::CollisionOutputParameter &HitAt(ECBase::ECDynArray<Math::CollisionOutputParameter> &hits,
+                                                    unsigned int i)
 {
-    return 0;
+    if (i < hits.InlineSize())
+        return hits.CheckedAt(i);
+    return g_collisionOutputParameter;
 }
 
-// The fixed array's destructor (a jump to Core::PointerArray::Free); the linker folds every instantiation's copy into
-// this one.
-// FUNCTION: 0x005C8CA0 FixedArray<IRoomLayout *>::~FixedArray
+// From src/World/0x005D1E00_IAreaLayout_RoomAt.cpp
+// FUNCTION: 0x005D1E00
+void *IAreaLayout::RoomAt(Graphics::ISceneInstance *scene, const Math::Vector4f *point)
+{
+    void *room = 0;
+    if (scene != 0)
+    {
+        Physics::IPhysicsScene *ps = static_cast<Physics::IPhysicsScene *>(scene->GetPhysicsScene(0));
+        if (ps != 0)
+        {
+            float tz = point->z;
+            float ty = point->y;
+            Math::Vector4f origin;
+            origin.x = point->x;
+            origin.y = ty;
+            origin.z = tz + 2.0;
+            Math::Vector4f dir;
+            dir.x = 0.0f;
+            dir.y = 0.0f;
+            dir.z = -1.0f;
+            ECBase::ECDynArray<Math::CollisionOutputParameter> results(0);
+            ps->RaycastAllRay(&results, &origin.x, &dir.x, 0x20, 0);
+            if (results.InlineSize() != 0)
+            {
+                for (unsigned i = 0; i < results.InlineSize(); ++i)
+                {
+                    int id = HitAt(results, i).GetId();
+                    if (id != -1)
+                    {
+                        if (!HitAt(results, i).IsFlag())
+                        {
+                            room = GetRoomById(id);
+                            if (room)
+                                return room;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return GetLayoutChunk();
+}

@@ -1,3 +1,6 @@
+// The original translation unit of the object 0x0080E280..0x00810D60 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
 #include "MapWithDescriptor.h"
 #include "LocString.h"
 #include "Animation/AnimationManager.h"
@@ -14,16 +17,26 @@
 #include <new>
 #include "Gff4/ListReader.h"
 #include <string.h>
+#include "Clip.h"
+#include "Gff4/TemplateView.h"
+#include "Graphics/ISceneSubManager.h"
+#include "Animation/AnimSceneManagerDefault.h"
+#include "Graphics/ISceneInstance.h"
+#include "Renderer/LightManagerDefault.h"
+#include "Renderer/EmitterManager.h"
 
 namespace XMLParser2
 {
 IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
+
 void __cdecl DestroyXMLParser(IXMLParser *parser);
+
 } // namespace XMLParser2
 
 extern const unsigned int DAT_00AF046C;
 
 template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
+
 template __declspec(noinline) unsigned int std::list<void *>::size() const;
 
 // FUNCTION: 0x0080E280
@@ -66,6 +79,15 @@ template <> void Core::ListQueue<void *>::DeleteAll() throw()
     clear();
 }
 
+// FUNCTION: 0x0080E360
+unsigned int Clip::EventKey::GetId()
+{
+    Gff4::TemplateView view;
+    unsigned int defaultValue = 0;
+    unsigned int *field = static_cast<unsigned int *>(GetTemplateView(&view)->GetFieldByIndex(1));
+    return ReadDword(field, &defaultValue);
+}
+
 // FUNCTION: 0x0080E3A0
 void Animation::AnimationManager::ClearEvents(unsigned char which)
 {
@@ -79,6 +101,74 @@ void Animation::AnimationManager::ClearEvents(unsigned char which)
     {
         p->DeleteAll();
     }
+}
+
+static __forceinline Gff4::ListReader ReadListById(Gff4::StructReader *sr, unsigned int fieldId)
+{
+    Gff4::TemplateView view;
+    Gff4::Field *field = sr->GetTemplateView(&view)->FindFieldById(fieldId);
+    if (field != 0)
+    {
+        int offset;
+        memcpy(&offset, sr->dataPtr + field->offset, sizeof(offset));
+        if (offset != -1)
+        {
+            const unsigned int type = static_cast<unsigned short>(field->typeWord);
+            const unsigned int imageAddress = reinterpret_cast<unsigned int>(sr->image);
+            const unsigned int listAddress = sr->image->dataBase + imageAddress + offset;
+            return Gff4::ListReader(listAddress, imageAddress, sr->imageSize, type);
+        }
+    }
+    return Gff4::ListReader(0, 0, 0, 0xffffffff);
+}
+
+static __forceinline unsigned int ReadDwordAt(Gff4::StructReader *reader, int index, unsigned int def)
+{
+    Gff4::TemplateView view;
+    void *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
+    return reader->ReadDword(field, &def);
+}
+
+static __forceinline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
+{
+    Gff4::TemplateView view;
+    void *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
+    def = reader->ReadDouble(field, &def);
+    return def;
+}
+
+// FUNCTION: 0x0080E3F0
+double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipName, int eventId)
+{
+    Gff4::ListReader list(0, 0, 0, 0);
+    Resources res;
+    unsigned int extension = clipName.find_last_of(L".", ECBase::ECString::npos);
+    ECBase::ECString evtName = clipName.CheckedSubstring(0, extension) + L".evt";
+    res = Resources::Find(evtName, DAT_00AF046C);
+    if (res.resource != 0)
+    {
+        unsigned int size = static_cast<unsigned int>(res.Size());
+        Gff4::ImageView image(res.Data(), size);
+        if (image.IsValid())
+        {
+            Gff4::StructReader element(0, 0, 0);
+            Gff4::StructReader root;
+            image.GetRootStructReader(&root);
+            list = ReadListById(&root, 0xfb4);
+            if (list.first != 0)
+            {
+                for (unsigned int i = 0; i < (list.first ? *list.first : 0); ++i)
+                {
+                    element = list.GetStructElement(i);
+                    if (ReadDwordAt(&element, 1, 0) == static_cast<unsigned int>(eventId))
+                    {
+                        return ReadDoubleAt(&element, 0, 0.0);
+                    }
+                }
+            }
+        }
+    }
+    return -1.0;
 }
 
 // FUNCTION: 0x0080E6E0
@@ -650,82 +740,30 @@ void Animation::AnimationManager::RegisterTree(HandleArgument<AnimationTree> tre
     lock.Unlock();
 }
 
-// FUNCTION: 0x00AD8950 `Animation::AnimationManager::FindTree'::`2'::`dynamic atexit destructor for 's_keyString''
-// FUNCTION: 0x00AD8960 `Animation::AnimationManager::FindAnimation'::`2'::`dynamic atexit destructor for 's_keyString''
-
-static __forceinline Gff4::ListReader ReadListById(Gff4::StructReader *sr, unsigned int fieldId)
-{
-    Gff4::TemplateView view;
-    Gff4::Field *field = sr->GetTemplateView(&view)->FindFieldById(fieldId);
-    if (field != 0)
-    {
-        int offset;
-        memcpy(&offset, sr->dataPtr + field->offset, sizeof(offset));
-        if (offset != -1)
-        {
-            const unsigned int type = static_cast<unsigned short>(field->typeWord);
-            const unsigned int imageAddress = reinterpret_cast<unsigned int>(sr->image);
-            const unsigned int listAddress = sr->image->dataBase + imageAddress + offset;
-            return Gff4::ListReader(listAddress, imageAddress, sr->imageSize, type);
-        }
-    }
-    return Gff4::ListReader(0, 0, 0, 0xffffffff);
-}
-
-static __forceinline unsigned int ReadDwordAt(Gff4::StructReader *reader, int index, unsigned int def)
-{
-    Gff4::TemplateView view;
-    void *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
-    return reader->ReadDword(field, &def);
-}
-
-static __forceinline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
-{
-    Gff4::TemplateView view;
-    void *field = reader->GetTemplateView(&view)->GetFieldByIndex(index);
-    def = reader->ReadDouble(field, &def);
-    return def;
-}
-
-// FUNCTION: 0x0080E3F0
-double Animation::AnimationManager::GetEventTime(const ECBase::ECString &clipName, int eventId)
-{
-    Gff4::ListReader list(0, 0, 0, 0);
-    Resources res;
-    unsigned int extension = clipName.find_last_of(L".", ECBase::ECString::npos);
-    ECBase::ECString evtName = clipName.CheckedSubstring(0, extension) + L".evt";
-    res = Resources::Find(evtName, DAT_00AF046C);
-    if (res.resource != 0)
-    {
-        unsigned int size = static_cast<unsigned int>(res.Size());
-        Gff4::ImageView image(res.Data(), size);
-        if (image.IsValid())
-        {
-            Gff4::StructReader element(0, 0, 0);
-            Gff4::StructReader root;
-            image.GetRootStructReader(&root);
-            list = ReadListById(&root, 0xfb4);
-            if (list.first != 0)
-            {
-                for (unsigned int i = 0; i < (list.first ? *list.first : 0); ++i)
-                {
-                    element = list.GetStructElement(i);
-                    if (ReadDwordAt(&element, 1, 0) == static_cast<unsigned int>(eventId))
-                    {
-                        return ReadDoubleAt(&element, 0, 0.0);
-                    }
-                }
-            }
-        }
-    }
-    return -1.0;
-}
-
-// FUNCTION: 0x00815870 Graphics::IMemoryFootprint::~IMemoryFootprint
-
 // Globals the exe builds at start-up: named by address, no code of ours reads them yet. Where a line says so, the unit
 // is not proven. reads them yet.
 MapWithDescriptor DAT_00c38f74((LocString())); // unit not proven: placed by tu_map object range
+
 MapWithDescriptor DAT_00c38fac((LocString())); // unit not proven: placed by tu_map object range
+
 MapWithDescriptor DAT_00c38fe4((LocString())); // unit not proven: placed by tu_map object range
+
 MapWithDescriptor DAT_00c3901c((LocString())); // unit not proven: placed by tu_map object range
+
+// From src/Rendering/0x00810D30_Graphics_ISceneSubManager_OnObjectEvent.cpp
+// FUNCTION: 0x00810D30
+void Graphics::ISceneSubManager::OnObjectEvent(void *object, int kind)
+{
+    switch (kind)
+    {
+    case 1:
+        RemoveObject(object);
+        break;
+    case 2:
+        AddObject(object);
+        break;
+    }
+}
+
+// FUNCTION: 0x00AD8950 `Animation::AnimationManager::FindTree'::`2'::`dynamic atexit destructor for 's_keyString''
+// FUNCTION: 0x00AD8960 `Animation::AnimationManager::FindAnimation'::`2'::`dynamic atexit destructor for 's_keyString''

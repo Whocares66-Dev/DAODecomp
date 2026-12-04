@@ -1,9 +1,3 @@
-#include "ECMemory/StringAllocator.h"
-#include <string>
-template __declspec(noinline) std::
-    basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::basic_string(
-        const std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> > &);
-template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::StringAllocator<wchar_t> >::~basic_string();
 #include "ECBase/ECString.h"
 #include <vector>
 #include "EC/ModelPlacement.h"
@@ -13,68 +7,6 @@ template <> std::basic_string<wchar_t, std::char_traits<wchar_t>, ECMemory::Stri
 #include <hash_map>
 #include <intrin.h>
 #include "IRoomLayout.h"
-#define unkCC objectParams.name2
-#define unkF4 objectParams.word
-#define unk110 objectParams.pool
-#define atlases objectParams.meshes
-// From src/World/0x005CC5D0_EC_ModelPlacement_CreateObject.cpp
-// FUNCTION: 0x005CC5D0
-void *EC::ModelPlacement::CreateObject(void *placement)
-{
-    ModelPlacement *self = (ModelPlacement *)placement;
-    void *result = 0;
-    if (self->objectParams.name.size() != 0)
-    {
-        GraphicsStructures::GraphicsStructuresManager *m = GraphicsStructures::GraphicsStructuresManager::Get();
-        result = m->CreateObject(&self->objectParams);
-    }
-    return result;
-}
-
-// From src/World/0x005CD610_EC_ModelPlacement_ModelPlacement.cpp
-// FUNCTION: 0x005CD610
-EC::ModelPlacement::~ModelPlacement()
-{
-}
-
-// From src/World/0x005CE8A0_EC_ModelPlacement_ModelPlacement.cpp
-// FUNCTION: 0x005CE8A0
-EC::ModelPlacement::ModelPlacement() : overrides(Math::VectorUA4f())
-{
-    cutAwayOverride = 0;
-    isProp = 0;
-}
-
-// From src/World/0x005CEDD0_EC_ModelPlacement_operator.cpp
-// FUNCTION: 0x005CEDD0
-EC::ModelPlacement &EC::ModelPlacement::operator=(const EC::ModelPlacement &other)
-{
-    const EC::ModelPlacement *o = &other;
-    *(__m128 *)this = *(const __m128 *)&other;
-    transform.orientationX = o->transform.orientationX;
-    transform.orientationY = o->transform.orientationY;
-    transform.orientationZ = o->transform.orientationZ;
-    transform.orientationW = o->transform.orientationW;
-    transform.scale = o->transform.scale;
-    defaultAnimation = o->defaultAnimation;
-    blendTreeName = o->blendTreeName;
-    overrides.parameters = o->overrides.parameters;
-    objectParams.operator=(o->objectParams);
-    cutAwayOverride = o->cutAwayOverride;
-    isProp = o->isProp;
-    return *this;
-}
-
-// From
-// src/World/0x005CEE60_EC_ModelPlacement_ModelPlacement_constEC_ModelPlacement.cpp
-// FUNCTION: 0x005CEE60
-EC::ModelPlacement::ModelPlacement(const ModelPlacement &src)
-    : transform(src.transform), defaultAnimation(src.defaultAnimation), blendTreeName(src.blendTreeName),
-      overrides(src.overrides), objectParams(src.objectParams)
-{
-    cutAwayOverride = src.cutAwayOverride;
-    isProp = src.isProp;
-}
 
 // From src/World/0x00A29690_EC_ModelPlacement_ReadLightmapAtlases.cpp
 // FUNCTION: 0x00A29690
@@ -94,10 +26,10 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
     ((ECBase::ECString *)&objectParams)->Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(f2, &count)));
     count = 0;
     void *f3 = reader->GetTemplateView(tv)->FindFieldById(0xcf8);
-    unk110.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(f3, &count)));
-    unkF4.Assign(L"");
+    objectParams.pool.Assign(static_cast<const wchar_t *>(reader->ReadStringPtr(f3, &count)));
+    objectParams.word.Assign(L"");
     objectParams.groupsMask = 0;
-    unkCC.Assign(L"");
+    objectParams.name2.Assign(L"");
     Gff4::ListReader list;
     reader->ReadList(&list, reader->GetTemplateView(tv)->FindFieldById(0xcfe));
     unsigned int *p = list.first;
@@ -135,7 +67,7 @@ void EC::ModelPlacement::ReadLightmapAtlases(Gff4::StructReader *reader)
             __declspec(align(4)) ECBase::ECString nameB(
                 static_cast<const wchar_t *>(elem.ReadStringPtr(fieldB, &defaults.path)));
             __declspec(align(8)) LightmapAtlas atlas(nameA, &v0, nameB);
-            atlases.push_back(atlas);
+            objectParams.meshes.push_back(atlas);
         } while (++i < count);
     }
 }

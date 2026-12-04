@@ -15,12 +15,6 @@ void __cdecl String::TextToInt(const ECBase::ECString &text, int *value)
     stream >> *value;
 }
 
-// FUNCTION: 0x005CC6F0
-unsigned int ECBase::ECString::LowerCaseCrc32()
-{
-    return CrcOf(ToLowerAscii());
-}
-
 // FUNCTION: 0x00851E00
 int __cdecl String::EqualsNoCase(const ECBase::PoolString *a, const ECBase::PoolString *b)
 {

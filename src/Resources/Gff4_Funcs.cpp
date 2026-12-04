@@ -551,41 +551,11 @@ unsigned int __cdecl DefinePlayerStruct(void *builder)
     return ((RootedFile *)builder)->AddTemplate(&t);
 }
 
-// FUNCTION: 0x00701C10
-unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder)
-{
-    unsigned int w = MapObject::SaveTemplate(schemaBuilder);
-    Template t(0x444c5257);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapPrimaryMap, kFieldTypeString);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapSecondaryMap, kFieldTypeString);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapList, w | 0xc0000000);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapGUIStatus, kFieldTypeUint32);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapLastPinClicked, kFieldTypeUint32);
-    return schemaBuilder->AddTemplate(&t);
-}
+unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder);
 
-// FUNCTION: 0x007C7420
-unsigned int __cdecl DefineMapTravelPointStruct(void *builder)
-{
-    Gff4::Template local(0x5250414d);
-    AddFieldInline(local, Gff4::FieldId::SavegameWorldmapTravelPointPosX, kFieldTypeFloat32);
-    AddFieldInline(local, Gff4::FieldId::SavegameWorldmapTravelPointPosY, kFieldTypeFloat32);
-    return ((Gff4::RootedFile *)builder)->AddTemplate(&local);
-}
+unsigned int __cdecl DefineMapTravelPointStruct(void *builder);
 
-// FUNCTION: 0x007F81A0
-unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder)
-{
-    Template t(0x4c50414d);
-    CGameObject::DefineObjectIdField(&t, schemaBuilder);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinName, kFieldTypeTlkString);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinTag, kFieldTypeString);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinState, kFieldTypeSint8);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinLastState, kFieldTypeSint8);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinRecentlyActivated, kFieldTypeSint8);
-    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapPinActivatedPreviously, kFieldTypeSint8);
-    return schemaBuilder->AddTemplate(&t);
-}
+unsigned int __cdecl DefineMapLocationStruct(RootedFile *schemaBuilder);
 
 // FUNCTION: 0x00A2A430
 void __cdecl SwapPrimitiveArray(unsigned int type, void *data, int count)

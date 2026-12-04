@@ -8,7 +8,9 @@ namespace EC
 class RoomBounds
 {
   public:
-    RoomBounds();
+    RoomBounds() : minX(0.0f), minY(0.0f), minZ(0.0f), maxX(0.0f), maxY(0.0f), maxZ(0.0f), name(L"")
+    {
+    }
     RoomBounds(const float *min, const float *max, const wchar_t *n);
     RoomBounds(const Math::Vector4f &min, const Math::Vector4f &max, const wchar_t *n)
         : minX(min.x), minY(min.y), minZ(min.z), maxX(max.x), maxY(max.y), maxZ(max.z), name(n)

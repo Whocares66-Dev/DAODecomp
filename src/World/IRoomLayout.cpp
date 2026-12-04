@@ -30,60 +30,6 @@ void *IRoomLayout::GetName()
     return (void *)(&fogColor);
 }
 
-// FUNCTION: 0x005CE2F0
-float IRoomLayout::GetFogMaxDistance()
-{
-    return fogMaxDistance;
-}
-
-// FUNCTION: 0x005CE300
-float IRoomLayout::GetFogMinDistance()
-{
-    return fogMinDistance;
-}
-
-// FUNCTION: 0x005CE310
-float IRoomLayout::GetFogMaxIntensity()
-{
-    return fogMaxIntensity;
-}
-
-// FUNCTION: 0x005CE320
-void IRoomLayout::SetFogMaxDistance(float value)
-{
-    fogMaxDistance = value;
-}
-
-// FUNCTION: 0x005CE330
-void IRoomLayout::SetFogMinDistance(float value)
-{
-    fogMinDistance = value;
-}
-
-// FUNCTION: 0x005CE340
-void IRoomLayout::SetFogMaxIntensity(float value)
-{
-    fogMaxIntensity = value;
-}
-
-// FUNCTION: 0x005CE350
-GraphicsStructures::SpeedTreeForest *IRoomLayout::GetCollisionTreeForest()
-{
-    return (GraphicsStructures::SpeedTreeForest *)(collisionTreeForest);
-}
-
-// FUNCTION: 0x005CE360
-GraphicsStructures::SpeedTreeForest *IRoomLayout::GetPlainTreeForest()
-{
-    return (GraphicsStructures::SpeedTreeForest *)(plainTreeForest);
-}
-
-// FUNCTION: 0x005CE3A0
-void IRoomLayout::SetFogColor(const Math::Vector4f &value)
-{
-    fogColor.v = value.v;
-}
-
 inline FreeLODMemoryTask::FreeLODMemoryTask(unsigned int a, unsigned int b) : Multithreading::Task(7)
 {
     poolA = reinterpret_cast<void *>(b);
@@ -450,20 +396,10 @@ IRoomLayout::IRoomLayout()
 // The array's destructor (a jump to Clear), emitted out of line where the layout's destructor does not inline it.
 // FUNCTION: 0x00A289B0 TreeInstanceArray::~TreeInstanceArray
 
-// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
-void IRoomLayout::Update(float, void *)
-{
-}
-
 // the exe folds this trivial body with Stub::ReturnZeroFloat (0x0083A430)
 float IRoomLayout::GetDarknessLevel()
 {
     return 0.0f;
-}
-
-// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
-void IRoomLayout::CountModelUses(void *)
-{
 }
 
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
@@ -484,10 +420,4 @@ void IRoomLayout::UpdateDarkness(float)
 // the exe folds this trivial body with Stub::NoOp (0x005BDCF0)
 void IRoomLayout::NoOp()
 {
-}
-
-// folded in the exe with Stub::GetDword_0x0 (0x004621C0)
-TreeInstance *TreeInstanceArray::GetData()
-{
-    return data;
 }

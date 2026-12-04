@@ -7,9 +7,6 @@
 
 namespace Pathfinding
 {
-inline PathBase::~PathBase()
-{
-}
 class Path : public PathBase
 {
   public:

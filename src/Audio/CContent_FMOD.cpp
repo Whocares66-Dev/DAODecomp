@@ -1,28 +1,118 @@
-void __cdecl operator delete(void *) throw();
+// The original translation unit of the object 0x005BE410..0x005C5A60 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#ifndef WIN32
+#define WIN32
+#endif
+#include "dao_vc8_intrin.h"
+#include <windows.h>
+#include <fmod.hpp>
+#include <fmod_event.hpp>
+#include <fmod_memoryinfo.h>
+#include <xmmintrin.h>
+#include <math.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+#include <new>
+#include <vector>
+
+#pragma intrinsic(_ReadWriteBarrier)
+
+#include "EclipsePrivate/CContentRenderer.h"
+#include "EclipsePrivate/CContentRenderer_FMOD.h"
+#include "EclipsePrivate/CContentBank_FMOD.h"
 #include "EclipsePrivate/CContent_FMOD.h"
+#include "EclipsePrivate/CMusicThemeContent_FMOD.h"
 #include "EclipsePrivate/CategoryData.h"
+#include "EclipsePrivate/ReverbChannelGroup.h"
+#include "ECBase/ECDynArray.h"
+#include "ECBase/ECString.h"
+#include "Math/Vector3.h"
+#include "FMODFileHandle.h"
+#include "ECMemory/Pools.h"
+#include "ECResMan/ResMan.h"
+#include "ECFileAccess/Aliases.h"
+#include "ECFileAccess/FileAccess.h"
+#include "Resources.h"
+#include "SoundManager.h"
+#include "SoundEventInstance.h"
+#include "ECLog.h"
+#include "EngineServices.h"
+#include "Settings.h"
+
+extern FMOD::System *g_fmodSystem;
+
+FMOD::EventSystem *g_fmodEventSystem;
+
+unsigned char g_fmodUp;
+
+extern const unsigned char DAT_00AF0460;
+
+extern const unsigned int DAT_00AF0444;
+
+extern const unsigned int DAT_00AF0458;
+
+extern const float g_reverbDefaultFadeSeconds = 0.33f;
+
+extern ECBase::ECString g_emptyString;
+
+void *__cdecl GetReverbChannelGroup(unsigned int index);
+
+void __cdecl ReleaseAudioCategoryTable();
+
+bool __cdecl SetReverbChannelGroupPreset(int index, const ECBase::ECString &name, float unused, float time);
+
+namespace EclipsePrivate
+{
+ECBase::ECDynArray<ReverbChannelGroup *> g_reverbChannelGroups(0);
+
+ReverbChannelGroup *g_nullReverbChannelGroup;
+
+static __forceinline ReverbChannelGroup *&ReverbGroupAt(unsigned index)
+{
+    if (index < g_reverbChannelGroups.InlineSize())
+    {
+        return g_reverbChannelGroups.CheckedAt(index);
+    }
+    return g_nullReverbChannelGroup;
+}
+
+static __forceinline void ApplyCategory(CategoryData *cat, const float *gain, const float *volume, const float *pitch)
+{
+    if (gain && cat->duckVolume > *gain)
+        cat->duckVolume = *gain;
+    if (volume)
+        cat->pitch = *volume;
+    if (pitch && (float)fabs(cat->duckPitch) < (float)fabs(*pitch))
+        cat->duckPitch = *pitch;
+}
+
+} // namespace EclipsePrivate
+
+static __forceinline bool ShouldAppendNewline(ECBase::ECString *outText, unsigned lines)
+{
+    return outText->length() / 100 > lines;
+}
+
+static __forceinline bool FmodSucceeded(int result)
+{
+    return result == FMOD_OK;
+}
+
+void __cdecl operator delete(void *) throw();
 
 FMOD_RESULT F_CALLBACK FMODEventCallback(FMOD_EVENT *event, FMOD_EVENT_CALLBACKTYPE type, void *param1, void *param2,
                                          void *userdata);
-
-#include "Math/Vector3.h"
-#include <stddef.h>
 
 bool GetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int *posMs);
 
 bool SetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int ms);
 
-void __cdecl operator delete(void *) throw();
-
-extern FMOD::EventSystem *g_fmodEventSystem;
-unsigned char g_fmodUp;
-
 inline bool FmodReady()
 {
     return g_fmodEventSystem != 0 && g_fmodUp != 0;
 }
-
-extern FMOD::System *g_fmodSystem;
 
 bool __cdecl GetChannelGroupSoundLengthMs(FMOD::ChannelGroup *channelGroup, unsigned int *outLengthMs);
 
@@ -32,24 +122,214 @@ bool __cdecl FindReverbChannelGroupIndex(const ECBase::ECString &name, unsigned 
 
 extern "C" void _ReadWriteBarrier();
 
-extern unsigned char g_fmodUp;
+// From src/Audio/0x005BE2D0_FMODFileReadCallback.cpp
+extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
+
+// These VC8 instantiations are called out of line in the executable (the array
+// at +0x14C is an ECDynArray<void*>).
+extern template __declspec(noinline) std::vector<void *>::vector(std::vector<void *>::size_type);
+
+extern template __declspec(noinline) void std::vector<void *>::push_back(void *const &);
+
+__forceinline void Normalize(ECBase::ECString &path, const ECBase::ECString &from, const ECBase::ECString &to)
+{
+    path.ReplaceAll(const_cast<ECBase::ECString *>(&from), const_cast<ECBase::ECString *>(&to));
+}
 
 namespace
 {
 typedef EclipsePrivate::CContent_FMOD StdLayoutClass0;
+
 typedef char StdOffset0_wsA[offsetof(StdLayoutClass0, reverbPresetName) == 0x70 ? 1 : -1];
+
 typedef char StdOffset0_categoryName[offsetof(StdLayoutClass0, categoryName) == 0x8C ? 1 : -1];
+
 typedef char StdOffset0_event[offsetof(StdLayoutClass0, event) == 0xA8 ? 1 : -1];
+
 typedef char StdOffset0_soundDefName[offsetof(StdLayoutClass0, soundDefName) == 0xAC ? 1 : -1];
+
 typedef char StdOffset0_soundDefIndex[offsetof(StdLayoutClass0, soundDefIndex) == 0xC8 ? 1 : -1];
+
 typedef char StdOffset0_bypassReverb[offsetof(StdLayoutClass0, bypassReverb) == 0xCC ? 1 : -1];
+
 typedef char StdOffset0_useEventCallback[offsetof(StdLayoutClass0, useEventCallback) == 0xCD ? 1 : -1];
+
 typedef char StdOffset0_pad_00CE[offsetof(StdLayoutClass0, pad_00CE) == 0xCE ? 1 : -1];
+
 typedef char StdOffset0_basePitch[offsetof(StdLayoutClass0, basePitch) == 0xD0 ? 1 : -1];
+
 typedef char StdOffset0_volumeScale[offsetof(StdLayoutClass0, volumeScale) == 0xD4 ? 1 : -1];
+
 typedef char StdOffset0_pitchOffset[offsetof(StdLayoutClass0, pitchOffset) == 0xD8 ? 1 : -1];
+
 typedef char StdOffset0_unkDC[offsetof(StdLayoutClass0, unkDC) == 0xDC ? 1 : -1];
+
+typedef EclipsePrivate::CMusicThemeContent_FMOD MusicThemeLayoutClass;
+
+typedef char StdOffset0_unk04[offsetof(MusicThemeLayoutClass, projectPath) == 0x4 ? 1 : -1];
+
+typedef char StdOffset0_unk20[offsetof(MusicThemeLayoutClass, eventProject) == 0x20 ? 1 : -1];
+
+typedef char StdOffset0_unk24[offsetof(MusicThemeLayoutClass, themeGroup) == 0x24 ? 1 : -1];
+
+typedef char StdOffset0_unk28[offsetof(MusicThemeLayoutClass, stingerGroup) == 0x28 ? 1 : -1];
+
+typedef char StdOffset0_unk2C[offsetof(MusicThemeLayoutClass, mainEvent) == 0x2C ? 1 : -1];
+
+typedef char StdOffset0_unk30[offsetof(MusicThemeLayoutClass, combatEvent) == 0x30 ? 1 : -1];
+
+typedef char StdOffset0_unk34[offsetof(MusicThemeLayoutClass, deathEvent) == 0x34 ? 1 : -1];
+
+typedef char StdOffset0_unk38[offsetof(MusicThemeLayoutClass, stingerEvent) == 0x38 ? 1 : -1];
+
+typedef char StdOffset0_unk3C[offsetof(MusicThemeLayoutClass, fromMainStinger) == 0x3C ? 1 : -1];
+
+typedef char StdOffset0_unk40[offsetof(MusicThemeLayoutClass, toMainStinger) == 0x40 ? 1 : -1];
+
+typedef char StdOffset0_unk44[offsetof(MusicThemeLayoutClass, currentEvent) == 0x44 ? 1 : -1];
+
+typedef char StdOffset0_unk48[offsetof(MusicThemeLayoutClass, previousEvent) == 0x48 ? 1 : -1];
+
+typedef char StdOffset0_unk4C[offsetof(MusicThemeLayoutClass, fevProjectName) == 0x4C ? 1 : -1];
+
+typedef char StdOffset0_unk68[offsetof(MusicThemeLayoutClass, themeGroupName) == 0x68 ? 1 : -1];
+
+typedef char StdOffset0_unk84[offsetof(MusicThemeLayoutClass, previousTrack) == 0x84 ? 1 : -1];
+
+typedef char StdOffset0_unkA0[offsetof(MusicThemeLayoutClass, currentTrack) == 0xA0 ? 1 : -1];
+
+typedef char StdOffset0_unkBC[offsetof(MusicThemeLayoutClass, currentTheme) == 0xBC ? 1 : -1];
+
+typedef char StdOffset0_unkD8[offsetof(MusicThemeLayoutClass, pendingTrack) == 0xD8 ? 1 : -1];
+
+typedef char StdOffset0_unkF4[offsetof(MusicThemeLayoutClass, pendingTheme) == 0xF4 ? 1 : -1];
+
+typedef char StdOffset0_unk110[offsetof(MusicThemeLayoutClass, duckVolume) == 0x110 ? 1 : -1];
+
+typedef char StdOffset0_unk114[offsetof(MusicThemeLayoutClass, musicVolume) == 0x114 ? 1 : -1];
+
+typedef char StdOffset0_unk118[offsetof(MusicThemeLayoutClass, duckPitch) == 0x118 ? 1 : -1];
+
+typedef char StdOffset0_unk11C[offsetof(MusicThemeLayoutClass, musicPitch) == 0x11C ? 1 : -1];
+
+typedef char StdOffset0_unk120[offsetof(MusicThemeLayoutClass, themeDelay) == 0x120 ? 1 : -1];
+
+typedef char StdOffset0_unk124[offsetof(MusicThemeLayoutClass, musicStateValue) == 0x124 ? 1 : -1];
+
+typedef char StdOffset0_unk128[offsetof(MusicThemeLayoutClass, playState) == 0x128 ? 1 : -1];
+
+typedef char StdOffset0_pad_012C[offsetof(MusicThemeLayoutClass, pad_012C) == 0x12C ? 1 : -1];
+
+typedef char StdOffset0_unk138[offsetof(MusicThemeLayoutClass, fadeInProgress) == 0x138 ? 1 : -1];
+
+typedef char StdOffset0_unk13C[offsetof(MusicThemeLayoutClass, fadeInMs) == 0x13C ? 1 : -1];
+
+typedef char StdOffset0_unk140[offsetof(MusicThemeLayoutClass, combatFadeInMs) == 0x140 ? 1 : -1];
+
+typedef char StdOffset0_unk144[offsetof(MusicThemeLayoutClass, mainFadeInMs) == 0x144 ? 1 : -1];
+
+typedef char StdOffset0_unk148[offsetof(MusicThemeLayoutClass, switchPositionMs) == 0x148 ? 1 : -1];
+
+typedef char StdOffset0_unk14C[offsetof(MusicThemeLayoutClass, syncPointTimes) == 0x14C ? 1 : -1];
+
+typedef char StdOffset0_unk15C[offsetof(MusicThemeLayoutClass, returnToMainOnEnd) == 0x15C ? 1 : -1];
+
+typedef char StdOffset0_unk15D[offsetof(MusicThemeLayoutClass, pendingReturnToMainOnEnd) == 0x15D ? 1 : -1];
+
 } // namespace
+
+static __forceinline void LogMusicWarning(const ECBase::ECString &)
+{
+}
+
+// FUNCTION: 0x005BE410
+EclipsePrivate::CContentRenderer_FMOD::CContentRenderer_FMOD()
+{
+    int zero = 0;
+    g_fmodSystem = (FMOD::System *)zero;
+    g_fmodEventSystem = (FMOD::EventSystem *)zero;
+    categoryProject = (FMOD::EventProject *)zero;
+    unk9C = (char)zero != 0;
+    unk40 = -1;
+}
+
+// FUNCTION: 0x005BE4B0
+EclipsePrivate::CContentBank *EclipsePrivate::CContentRenderer_FMOD::CreateContentBank()
+{
+    return new CContentBank_FMOD;
+}
+
+// FUNCTION: 0x005BE530
+bool EclipsePrivate::CContentRenderer_FMOD::GetInitFlag()
+{
+    return unk9C;
+}
+
+// FUNCTION: 0x005BE540
+bool EclipsePrivate::CContentRenderer_FMOD::GetSpeakerModeName(ECBase::ECString *outName)
+{
+    if (unk40 < 0)
+    {
+        return false;
+    }
+    switch (unk40)
+    {
+    case 0:
+        outName->Assign(L"RAW");
+        return true;
+    case 1:
+        outName->Assign(L"Mono");
+        return true;
+    case 2:
+        outName->Assign(L"Stereo");
+        return true;
+    case 3:
+        outName->Assign(L"Quad");
+        return true;
+    case 4:
+        outName->Assign(L"Surround");
+        return true;
+    case 5:
+        outName->Assign(L"5.1");
+        return true;
+    case 6:
+        outName->Assign(L"7.1");
+        return true;
+    case 7:
+        outName->Assign(L"ProLogic");
+        return true;
+    default:
+        outName->Assign(L"Other");
+        return true;
+    }
+}
+
+// FUNCTION: 0x005BE630
+void *EclipsePrivate::CContentRenderer_FMOD::GetOutputHandle()
+{
+    void *handle = 0;
+    if (g_fmodSystem != 0)
+    {
+        g_fmodSystem->getOutputHandle(&handle);
+    }
+    return handle;
+}
+
+// FUNCTION: 0x005BE650
+bool EclipsePrivate::CContentRenderer_FMOD::StopEvent(void *eventArg)
+{
+    FMOD::Event *event = static_cast<FMOD::Event *>(eventArg);
+    if (event != 0)
+    {
+        if (GetCurrentThreadId() == s_initThreadId)
+        {
+            int fadeOutMs = 400;
+            event->setPropertyByIndex(FMOD_EVENTPROPERTY_FADEOUT, &fadeOutMs, true);
+            return event->stop() == FMOD_OK;
+        }
+    }
+    return false;
+}
 
 // FUNCTION: 0x005BE6A0
 static bool SetEventReverbInstance(FMOD::Event *event, int instance)
@@ -89,6 +369,79 @@ static bool SetEventReverbInstance(FMOD::Event *event, int instance)
         res = event->setReverbProperties(&props);
     }
     return res == FMOD_OK;
+}
+
+// FUNCTION: 0x005BE740
+bool EclipsePrivate::CContentRenderer_FMOD::GetCPUUsage(float *dsp, float *stream, float *update, float *total)
+{
+    if (g_fmodSystem != 0)
+    {
+        if (g_fmodSystem->getCPUUsage(dsp, stream, update, total) == FMOD_OK)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x005BE780
+int EclipsePrivate::CContentRenderer_FMOD::GetMemoryStats(int *current, int *maximum)
+{
+    return FMOD_Memory_GetStats(current, maximum);
+}
+
+// FUNCTION: 0x005BE790
+void EclipsePrivate::CContentRenderer_FMOD::SetListenerPosition(const float *position)
+{
+    __m128 v = _mm_load_ps(position);
+    _mm_store_ps((float *)&this->listenerPosition, v);
+    if (g_fmodUp != 0 && g_fmodEventSystem != 0)
+    {
+        FMOD_VECTOR p;
+        p.x = position[0];
+        p.y = position[1];
+        p.z = position[2];
+        g_fmodEventSystem->set3DListenerAttributes(0, &p, 0, 0, 0);
+    }
+}
+
+// FUNCTION: 0x005BE7F0
+void EclipsePrivate::CContentRenderer_FMOD::SetListenerOrientation(const float *forwardXYZ, const float *upXYZ)
+{
+    const Vector3 *forward = reinterpret_cast<const Vector3 *>(forwardXYZ);
+    const Vector3 *up = reinterpret_cast<const Vector3 *>(upXYZ);
+    struct Locals
+    {
+        Math::Vector4f forward;
+        float padding;
+        FMOD_VECTOR fmodForward;
+        Math::Vector4f up;
+    } locals;
+    Math::Vector4f &forwardVector = locals.forward;
+    Math::Vector4f &upVector = locals.up;
+    FMOD_VECTOR &fmodForward = locals.fmodForward;
+    float dot = forward->y * up->y + forward->x * up->x + forward->z * up->z;
+    if (!(dot > 0.001f) && !(dot < -0.001f))
+    {
+        Vector3::Normalized(reinterpret_cast<Vector3 *>(&forwardVector), forward);
+        Vector3::Normalized(reinterpret_cast<Vector3 *>(&upVector), up);
+        listenerUp.v = upVector.v;
+        listenerForward.v = forwardVector.v;
+        if (g_fmodUp)
+        {
+            fmodForward.x = forwardVector.x;
+            fmodForward.y = forwardVector.y;
+            fmodForward.z = forwardVector.z;
+            forwardVector.x = upVector.x;
+            forwardVector.y = upVector.y;
+            forwardVector.z = upVector.z;
+            FMOD::EventSystem *sys = g_fmodEventSystem;
+            if (sys != 0)
+            {
+                sys->set3DListenerAttributes(0, 0, 0, &fmodForward, reinterpret_cast<FMOD_VECTOR *>(&forwardVector));
+            }
+        }
+    }
 }
 
 // From src/Audio/0x005BE8E0_EclipsePrivate_CContent_FMOD_GetEventProperties.cpp
@@ -346,6 +699,21 @@ int EclipsePrivate::CContent_FMOD::GetEvent()
     return (int)event;
 }
 
+// FUNCTION: 0x005BF000
+FMOD_RESULT F_CALLBACK FMODEventCallback(FMOD_EVENT *event, FMOD_EVENT_CALLBACKTYPE type, void *param1, void *param2,
+                                         void *userdata)
+{
+    EclipsePrivate::CContent_FMOD *content = (EclipsePrivate::CContent_FMOD *)userdata;
+    if (content != 0 && type == FMOD_EVENT_CALLBACKTYPE_SOUNDDEF_SELECTINDEX)
+    {
+        int index = -1;
+        ECBase::ECString name;
+        content->GetSoundDefIndex(&index, name);
+        *(int *)param2 = index;
+    }
+    return FMOD_OK;
+}
+
 // From src/Audio/0x005BF0B0_EclipsePrivate_CContent_FMOD_SetCallback.cpp
 // FUNCTION: 0x005BF0B0
 bool EclipsePrivate::CContent_FMOD::SetCallback(bool enable)
@@ -429,6 +797,108 @@ bool EclipsePrivate::CContent_FMOD::Play(bool startPaused)
         ApplyReverbInstance();
         return true;
     }
+}
+
+// FUNCTION: 0x005BF2C0
+bool GetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int *positionMs)
+{
+    if (group == 0)
+        return false;
+    int numChannels;
+    int numGroups;
+    FMOD::Channel *channel;
+    FMOD::ChannelGroup *sub;
+    if (group->getNumChannels(&numChannels) != FMOD_OK)
+        return false;
+    for (int i = 0; i < numChannels; ++i)
+    {
+        if (group->getChannel(i, &channel) == FMOD_OK && channel != 0)
+        {
+            if (channel->getPosition(positionMs, FMOD_TIMEUNIT_MS) == FMOD_OK)
+                return true;
+        }
+    }
+    if (group->getNumGroups(&numGroups) == FMOD_OK)
+    {
+        for (int j = 0; j < numGroups; ++j)
+        {
+            if (group->getGroup(j, &sub) == FMOD_OK && sub != 0)
+            {
+                if (GetChannelGroupPositionMs(sub, positionMs))
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x005BF380
+bool GetChannelGroupSoundLengthMs(FMOD::ChannelGroup *channelGroup, unsigned int *outLengthMs)
+{
+    if (channelGroup == 0)
+        return false;
+    FMOD::ChannelGroup *group;
+    int numGroups;
+    FMOD::Sound *sound;
+    int numChannels;
+    if (channelGroup->getNumChannels(&numChannels) != FMOD_OK)
+        return false;
+    for (int i = 0; i < numChannels; ++i)
+    {
+        FMOD::Channel *channel;
+        if (channelGroup->getChannel(i, &channel) == FMOD_OK && channel != 0 &&
+            channel->getPosition(outLengthMs, FMOD_TIMEUNIT_MS) == FMOD_OK)
+        {
+
+            if (channel->getCurrentSound(&sound) == FMOD_OK &&
+                sound->getLength(outLengthMs, FMOD_TIMEUNIT_MS) == FMOD_OK)
+                return true;
+        }
+    }
+    if (channelGroup->getNumGroups(&numGroups) == FMOD_OK)
+    {
+        for (int j = 0; j < numGroups; ++j)
+        {
+
+            if (channelGroup->getGroup(j, &group) == FMOD_OK && group != 0 &&
+                GetChannelGroupSoundLengthMs(group, outLengthMs))
+                return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x005BF470
+bool SetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int positionMs)
+{
+    if (group == 0)
+        return false;
+    int numChannels;
+    int numGroups;
+    FMOD::Channel *channel;
+    FMOD::ChannelGroup *sub;
+    if (group->getNumChannels(&numChannels) != FMOD_OK)
+        return false;
+    for (int i = 0; i < numChannels; ++i)
+    {
+        if (group->getChannel(i, &channel) == FMOD_OK && channel != 0)
+        {
+            if (channel->setPosition(positionMs, FMOD_TIMEUNIT_MS) == FMOD_OK)
+                return true;
+        }
+    }
+    if (group->getNumGroups(&numGroups) == FMOD_OK)
+    {
+        for (int j = 0; j < numGroups; ++j)
+        {
+            if (group->getGroup(j, &sub) == FMOD_OK && sub != 0)
+            {
+                if (SetChannelGroupPositionMs(sub, positionMs))
+                    return true;
+            }
+        }
+    }
+    return false;
 }
 
 // From src/Audio/0x005BF530_EclipsePrivate_CContent_FMOD_Stop.cpp
@@ -636,6 +1106,472 @@ bool EclipsePrivate::CContent_FMOD::GetGroupName(void *outName)
     return false;
 }
 
+// From src/Audio/0x005BF950_EclipsePrivate_CContentBank_FMOD_Unload.cpp
+// FUNCTION: 0x005BF950
+void EclipsePrivate::CContentBank_FMOD::Unload()
+{
+    if (handle)
+    {
+        handle->release();
+        handle = 0;
+    }
+}
+
+// From
+// src/Audio/0x005BF970_EclipsePrivate_CContentBank_FMOD_GetMemoryUsedKB.cpp
+// FUNCTION: 0x005BF970
+unsigned int EclipsePrivate::CContentBank_FMOD::GetMemoryUsedKB()
+{
+    if (handle)
+    {
+        unsigned int bytes = 0;
+        if (handle->getMemoryInfo(FMOD_MEMBITS_ALL, FMOD_EVENT_MEMBITS_ALL, &bytes, 0) == FMOD_OK)
+        {
+            return bytes >> 10;
+        }
+    }
+    return 0xffffffff;
+}
+
+namespace EclipsePrivate
+{
+// FUNCTION: 0x005BF9B0
+ReverbChannelGroup::ReverbChannelGroup() : fadeRemaining(0.0f)
+{
+    FMOD_REVERB_PROPERTIES off = FMOD_PRESET_OFF;
+    dsp = 0;
+    group = 0;
+    propsA0 = off;
+    fadeSeconds = 0.33f;
+    props24 = off;
+    props11C = off;
+}
+
+// FUNCTION: 0x005BFAE0
+ReverbChannelGroup::~ReverbChannelGroup()
+{
+    if (dsp != 0)
+    {
+        dsp->setBypass(true);
+    }
+}
+
+// FUNCTION: 0x005BFB40
+bool ReverbChannelGroup::CreateGroupAndDSP(const char *name, int id, ReverbChannelGroup *parent, bool createDSP)
+{
+    reverbInstance = id;
+    if (parent == 0)
+    {
+        if (!createDSP)
+        {
+            FMOD::ChannelGroup *master;
+            int r = g_fmodSystem->getMasterChannelGroup(&master);
+            if (r == 0)
+            {
+                group = master;
+                return true;
+            }
+            return false;
+        }
+    }
+    int r = g_fmodSystem->createChannelGroup(name, &group);
+    if (r != 0)
+        return false;
+    if (createDSP)
+    {
+        // createChannelGroup succeeded, so r is zero.
+        FMOD::DSP **pdsp = &dsp + r;
+        r = g_fmodSystem->createDSPByType(FMOD_DSP_TYPE_SFXREVERB, pdsp);
+        if (r != 0)
+            return false;
+        group->addDSP(dsp, (FMOD::DSPConnection **)r);
+        dsp->setBypass(true);
+    }
+    if (parent != 0)
+    {
+        FMOD::ChannelGroup *p = parent->group;
+        if (p != 0)
+        {
+            p->addGroup(group);
+        }
+        else
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// FUNCTION: 0x005BFC00
+void ReverbChannelGroup::BlendInt(int target, int start, int *out)
+{
+    float s = (float)start;
+    s = s + ((float)target - s) * (1.0f - fadeRemaining);
+    *out = (int)s;
+}
+
+// FUNCTION: 0x005BFC40
+void ReverbChannelGroup::BlendFloat(float target, float start, float *out)
+{
+    *out = (1.0f - fadeRemaining) * (target - start) + start;
+}
+
+// FUNCTION: 0x005BFC70
+bool ReverbChannelGroup::ApplyToDSP(FMOD_REVERB_PROPERTIES *props, float dryLevel)
+{
+    int count;
+    if (dsp == 0)
+        return false;
+    if (dsp->getNumParameters(&count) != FMOD_OK)
+        return false;
+    for (int i = 0; i < count; ++i)
+    {
+        switch (i)
+        {
+        case FMOD_DSP_SFXREVERB_DRYLEVEL:
+            dsp->setParameter(i, dryLevel);
+            break;
+        case FMOD_DSP_SFXREVERB_ROOM:
+            dsp->setParameter(i, (float)props->Room);
+            break;
+        case FMOD_DSP_SFXREVERB_ROOMHF:
+            dsp->setParameter(i, (float)props->RoomHF);
+            break;
+        case FMOD_DSP_SFXREVERB_ROOMROLLOFFFACTOR:
+            dsp->setParameter(i, props->RoomRolloffFactor);
+            break;
+        case FMOD_DSP_SFXREVERB_DECAYTIME:
+            dsp->setParameter(i, props->DecayTime);
+            break;
+        case FMOD_DSP_SFXREVERB_DECAYHFRATIO:
+            dsp->setParameter(i, props->DecayHFRatio);
+            break;
+        case FMOD_DSP_SFXREVERB_REFLECTIONSLEVEL:
+            dsp->setParameter(i, (float)props->Reflections);
+            break;
+        case FMOD_DSP_SFXREVERB_REFLECTIONSDELAY:
+            dsp->setParameter(i, props->ReflectionsDelay);
+            break;
+        case FMOD_DSP_SFXREVERB_REVERBLEVEL:
+            dsp->setParameter(i, (float)props->Reverb);
+            break;
+        case FMOD_DSP_SFXREVERB_REVERBDELAY:
+            dsp->setParameter(i, props->ReverbDelay);
+            break;
+        case FMOD_DSP_SFXREVERB_DIFFUSION:
+            dsp->setParameter(i, props->Diffusion);
+            break;
+        case FMOD_DSP_SFXREVERB_DENSITY:
+            dsp->setParameter(i, props->Density);
+            break;
+        case FMOD_DSP_SFXREVERB_HFREFERENCE:
+            dsp->setParameter(i, props->HFReference);
+            break;
+        case FMOD_DSP_SFXREVERB_ROOMLF:
+            dsp->setParameter(i, (float)props->RoomLF);
+            break;
+        case FMOD_DSP_SFXREVERB_LFREFERENCE:
+            dsp->setParameter(i, props->LFReference);
+            break;
+        default:
+            break;
+        }
+    }
+    return true;
+}
+
+} // namespace EclipsePrivate
+
+// From src/Audio/0x005BFDF0_EclipsePrivate_CMusicThemeContent_FMOD_SetTrack.cpp
+// FUNCTION: 0x005BFDF0
+bool EclipsePrivate::CMusicThemeContent_FMOD::SetTrack(ECBase::ECString *name, bool p2, bool p3)
+{
+    if (pendingTrack == L"" && currentTrack == *name && playState == 8)
+        return true;
+    if (p3 || *name == L"death")
+        returnToMainOnEnd = 0;
+    pendingTrack = *name;
+    pendingReturnToMainOnEnd = p2;
+    return true;
+}
+
+// From src/Audio/0x005BFE60_IsMusicEventPlaying.cpp
+// FUNCTION: 0x005BFE60
+bool EclipsePrivate::CMusicThemeContent_FMOD::IsMusicEventPlaying(void *event, bool needChannels)
+{
+    if (event == 0)
+        return false;
+    int res = ((FMOD::Event *)event)->getState((unsigned *)&event);
+    if (res != 0)
+        return false;
+    unsigned char flags = *(unsigned char *)&event;
+    bool result = false;
+    if (needChannels != (res != 0))
+    {
+        if (!(flags & 8))
+            return false;
+        if (flags & 0x10)
+            result = true;
+    }
+    else
+    {
+        if (flags & 0x18)
+            result = true;
+    }
+    if (!result)
+        return false;
+    return true;
+}
+
+// From src/Audio/0x005BFEA0_StopMusicEvent.cpp
+// FUNCTION: 0x005BFEA0
+void EclipsePrivate::CMusicThemeContent_FMOD::StopMusicEvent(void *event, bool immediate)
+{
+    if (event != 0)
+    {
+        ((FMOD::Event *)event)->setPaused(false);
+        ((FMOD::Event *)event)->stop(immediate);
+    }
+}
+
+// From
+// src/Audio/0x005BFEC0_EclipsePrivate_CMusicThemeContent_FMOD_StopAllEvents.cpp
+// FUNCTION: 0x005BFEC0
+void EclipsePrivate::CMusicThemeContent_FMOD::StopAllEvents(bool param_1)
+{
+    StopMusicEvent(currentEvent, param_1);
+    StopMusicEvent(mainEvent, param_1);
+    StopMusicEvent(combatEvent, param_1);
+    StopMusicEvent(stingerEvent, param_1);
+    StopMusicEvent(deathEvent, param_1);
+    StopMusicEvent(fromMainStinger, param_1);
+    StopMusicEvent(toMainStinger, param_1);
+}
+
+// From
+// src/Audio/0x005BFF20_EclipsePrivate_CMusicThemeContent_FMOD_SetPaused.cpp
+// FUNCTION: 0x005BFF20
+void EclipsePrivate::CMusicThemeContent_FMOD::SetPaused(bool paused)
+{
+    if (mainEvent != 0)
+        ((FMOD::Event *)(mainEvent))->setPaused(paused);
+    if (combatEvent != 0)
+        ((FMOD::Event *)(combatEvent))->setPaused(paused);
+    if (deathEvent != 0)
+        ((FMOD::Event *)(deathEvent))->setPaused(paused);
+    if (stingerEvent != 0)
+        ((FMOD::Event *)(stingerEvent))->setPaused(paused);
+}
+
+// From src/Audio/0x005BFF70_SetMusicEventVolume.cpp
+// FUNCTION: 0x005BFF70
+void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicEventVolume(void *event, float volume)
+{
+    if (event != 0)
+    {
+        float cur = 1.0f;
+        if (((FMOD::Event *)event)->getVolume(&cur) == 0 && cur != volume)
+        {
+            ((FMOD::Event *)event)->setVolume(volume);
+        }
+    }
+}
+
+// From
+// src/Audio/0x005BFFC0_EclipsePrivate_CMusicThemeContent_FMOD_SetVolume.cpp
+// FUNCTION: 0x005BFFC0
+void EclipsePrivate::CMusicThemeContent_FMOD::SetVolume(float volume)
+{
+    musicVolume = volume;
+    float s;
+    double v = volume * duckVolume;
+    volume = (float)v;
+    s = (float)(v * fadeInProgress);
+    SetMusicEventVolume(currentEvent, s);
+    SetMusicEventVolume(previousEvent, volume);
+    SetMusicEventVolume(deathEvent, volume);
+    SetMusicEventVolume(stingerEvent, volume);
+    SetMusicEventVolume(fromMainStinger, volume);
+    SetMusicEventVolume(toMainStinger, volume);
+}
+
+// From src/Audio/0x005C0060_SetMusicEventPitch.cpp
+// FUNCTION: 0x005C0060
+void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicEventPitch(void *event, float pitch)
+{
+    if (event != 0)
+    {
+        float cur = 1.0f;
+        if (((FMOD::Event *)event)->getPitch(&cur, FMOD_EVENT_PITCHUNITS_RAW) == 0 && cur != pitch)
+        {
+            ((FMOD::Event *)event)->setPitch(pitch, FMOD_EVENT_PITCHUNITS_RAW);
+        }
+    }
+}
+
+// From src/Audio/0x005C00B0_EclipsePrivate_CMusicThemeContent_FMOD_SetPitch.cpp
+// FUNCTION: 0x005C00B0
+void EclipsePrivate::CMusicThemeContent_FMOD::SetPitch(float pitch)
+{
+    musicPitch = pitch;
+    float p = pitch + duckPitch;
+    SetMusicEventPitch(mainEvent, p);
+    SetMusicEventPitch(combatEvent, p);
+    SetMusicEventPitch(deathEvent, p);
+}
+
+// From src/Audio/0x005C0110_SetMusicStateParameter.cpp
+// FUNCTION: 0x005C0110
+void EclipsePrivate::CMusicThemeContent_FMOD::SetMusicStateParameter(FMOD::Event *ev, float value)
+{
+    if (ev)
+    {
+        FMOD::EventParameter *p;
+        if (((FMOD::Event *)ev)->getParameter("music_state", &p) == 0)
+        {
+            p->setValue(value);
+        }
+    }
+}
+
+// From
+// src/Audio/0x005C0150_EclipsePrivate_CMusicThemeContent_FMOD_SetMusicState.cpp
+// FUNCTION: 0x005C0150
+bool EclipsePrivate::CMusicThemeContent_FMOD::SetMusicState(float value)
+{
+    int state = playState;
+    musicStateValue = value;
+    if (state != 9 && state != 2)
+    {
+        SetMusicStateParameter(mainEvent, value);
+        SetMusicStateParameter(combatEvent, value);
+        SetMusicStateParameter(deathEvent, value);
+    }
+    return true;
+}
+
+// From
+// src/Audio/0x005C01B0_EclipsePrivate_CMusicThemeContent_FMOD_IsPlaying.cpp
+// FUNCTION: 0x005C01B0
+bool EclipsePrivate::CMusicThemeContent_FMOD::IsPlaying(bool needChannels)
+{
+    if (playState == 1)
+    {
+        return false;
+    }
+    if (IsMusicEventPlaying(currentEvent, needChannels))
+    {
+        return true;
+    }
+    return IsMusicEventPlaying(previousEvent, needChannels) ? true : false;
+}
+
+// From
+// src/Audio/0x005C0200_EclipsePrivate_CMusicThemeContent_FMOD_HasTrackEnded.cpp
+// FUNCTION: 0x005C0200
+bool EclipsePrivate::CMusicThemeContent_FMOD::HasTrackEnded()
+{
+    if (playState != 8)
+        return false;
+    if (currentEvent != 0)
+    {
+        unsigned int state;
+        if (currentEvent->getState(&state) == 0 && (state & 0x10) != 0)
+            return false;
+    }
+    if (previousEvent != 0)
+    {
+        unsigned int state;
+        if (previousEvent->getState(&state) == 0 && (state & 0x10) != 0)
+            return false;
+    }
+    return true;
+}
+
+// FUNCTION: 0x005C0260
+void *EclipsePrivate::CContentRenderer_FMOD::CreateContent()
+{
+    return new CContent_FMOD();
+}
+
+// From src/Audio/0x005C02D0_FMODFileCloseCallback.cpp
+// Candidate for 0x005C02D0 FMODFileCloseCallback.
+
+// FUNCTION: 0x005C02D0
+FMOD_RESULT F_CALLBACK FMODFileCloseCallback(void *handle, void *userData)
+{
+    FMODFileHandle *h = static_cast<FMODFileHandle *>(handle);
+    if (h == 0)
+    {
+        return (FMOD_RESULT)(int)((char *)h + 0x25);
+    }
+    if (h->file != 0)
+    {
+        delete h->file;
+    }
+    else
+    {
+        h->resource.Release();
+    }
+    h->~FMODFileHandle();
+    ::operator delete(h);
+    return FMOD_OK;
+}
+
+// FUNCTION: 0x005C0310
+bool EclipsePrivate::CContentRenderer_FMOD::GetWaveBankDebugText(ECBase::ECString *outText, bool streamsOnly)
+{
+    if (g_fmodEventSystem == 0)
+    {
+        return false;
+    }
+    int total = 0;
+    ECBase::ECString line;
+    FMOD_EVENT_SYSTEMINFO list;
+    memset(&list, 0, sizeof(list));
+    FMOD_EVENT_WAVEBANKINFO buffer[0x50];
+    list.wavebankinfo = buffer;
+    list.maxwavebanks = 0x50;
+    if (FmodSucceeded(g_fmodEventSystem->getInfo(&list)))
+    {
+        if (list.maxwavebanks > 0x50)
+        {
+            list.maxwavebanks = 0x50;
+        }
+        int lines = 0;
+        int idx = 0;
+        if (list.maxwavebanks > 0)
+        {
+            int off = 0;
+            do
+            {
+                FMOD_EVENT_WAVEBANKINFO *e = (FMOD_EVENT_WAVEBANKINFO *)((char *)list.wavebankinfo + off);
+                if (!streamsOnly)
+                {
+                    int kb = (e->samplememory + e->streammemory) >> 10;
+                    if (kb > 0)
+                    {
+                        ECBase::ECString::Format(&line, L"'%hs.fsb' mem=%dKB, ", e, kb);
+                        outText->append(line);
+                        if (ShouldAppendNewline(outText, lines))
+                        {
+                            outText->append(L"\n");
+                            ++lines;
+                        }
+                    }
+                }
+                total += e->streamsinuse;
+                idx++;
+                off += sizeof(FMOD_EVENT_WAVEBANKINFO);
+            } while (idx < list.maxwavebanks);
+        }
+        outText->append("\nActive streams = ");
+        outText->append((long)total);
+        return true;
+    }
+    return false;
+}
+
 // From src/Audio/0x005C0500_EclipsePrivate_CContent_FMOD_CContent_FMOD.cpp
 // FUNCTION: 0x005C0500
 EclipsePrivate::CContent_FMOD::~CContent_FMOD()
@@ -832,6 +1768,376 @@ void EclipsePrivate::CContent_FMOD::Set3DPanLevel(float level)
     }
 }
 
+// From
+// src/Audio/0x005C0940_EclipsePrivate_CContentBank_FMOD_CContentBank_FMOD.cpp
+// FUNCTION: 0x005C0940
+EclipsePrivate::CContentBank_FMOD::~CContentBank_FMOD()
+{
+    Unload();
+}
+
+namespace EclipsePrivate
+{
+// From src/Audio/0x005C09A0_ReverbChannelGroup_UpdateFade.cpp
+// FUNCTION: 0x005C09A0
+void ReverbChannelGroup::ReverbChannelGroup_UpdateFade(float dt)
+{
+    float zero = 0.0f;
+    if (fadeRemaining > zero)
+    {
+        fadeRemaining = fadeRemaining - dt / fadeSeconds;
+        BlendInt(props24.Room, propsA0.Room, &props11C.Room);
+        if (dsp != 0)
+        {
+            if (props11C.Room > -10000)
+                dsp->setBypass(false);
+            else
+                dsp->setBypass(true);
+        }
+        if (fadeRemaining > zero)
+        {
+            BlendFloat(props24.AirAbsorptionHF, propsA0.AirAbsorptionHF, &props11C.AirAbsorptionHF);
+            BlendFloat(props24.DecayHFRatio, propsA0.DecayHFRatio, &props11C.DecayHFRatio);
+            BlendFloat(props24.DecayLFRatio, propsA0.DecayLFRatio, &props11C.DecayLFRatio);
+            BlendFloat(props24.DecayTime, propsA0.DecayTime, &props11C.DecayTime);
+            BlendFloat(props24.Density, propsA0.Density, &props11C.Density);
+            BlendFloat(props24.Diffusion, propsA0.Diffusion, &props11C.Diffusion);
+            BlendFloat(props24.EchoDepth, propsA0.EchoDepth, &props11C.EchoDepth);
+            BlendFloat(props24.EchoTime, propsA0.EchoTime, &props11C.EchoTime);
+            BlendFloat(props24.EnvDiffusion, propsA0.EnvDiffusion, &props11C.EnvDiffusion);
+            BlendInt(props24.Environment, propsA0.Environment, &props11C.Environment);
+            BlendFloat(props24.EnvSize, propsA0.EnvSize, &props11C.EnvSize);
+            BlendFloat(props24.HFReference, propsA0.HFReference, &props11C.HFReference);
+            BlendFloat(props24.LFReference, propsA0.LFReference, &props11C.LFReference);
+            BlendFloat(props24.ModulationDepth, propsA0.ModulationDepth, &props11C.ModulationDepth);
+            BlendFloat(props24.ModulationTime, propsA0.ModulationTime, &props11C.ModulationTime);
+            BlendInt(props24.Reflections, propsA0.Reflections, &props11C.Reflections);
+            BlendFloat(props24.ReflectionsDelay, propsA0.ReflectionsDelay, &props11C.ReflectionsDelay);
+            BlendInt(props24.Reverb, propsA0.Reverb, &props11C.Reverb);
+            BlendFloat(props24.ReverbDelay, propsA0.ReverbDelay, &props11C.ReverbDelay);
+            BlendInt(props24.RoomHF, propsA0.RoomHF, &props11C.RoomHF);
+            BlendInt(props24.RoomLF, propsA0.RoomLF, &props11C.RoomLF);
+            BlendFloat(props24.RoomRolloffFactor, propsA0.RoomRolloffFactor, &props11C.RoomRolloffFactor);
+        }
+        else
+        {
+            FMOD::DSP *old = dsp;
+            fadeRemaining = 0.0f;
+            props11C = props24;
+            if (old != 0)
+            {
+                if (props24.Room <= -10000)
+                    old->setBypass(true);
+                else
+                    old->setBypass(false);
+            }
+        }
+        if (dsp != 0)
+        {
+            ApplyToDSP(&props11C, 0.0f);
+            return;
+        }
+        FMOD::EventSystem *fs = g_fmodEventSystem;
+        if (fs != 0)
+        {
+            props11C.Instance = reverbInstance - 1;
+            fs->setReverbProperties(&props11C);
+        }
+    }
+}
+
+} // namespace EclipsePrivate
+
+// From
+// src/Audio/0x005C0D50_EclipsePrivate_CMusicThemeContent_FMOD_HasProjectFileChanged.cpp
+// FUNCTION: 0x005C0D50
+bool EclipsePrivate::CMusicThemeContent_FMOD::HasProjectFileChanged()
+{
+    if (fevProjectName.empty())
+        return false;
+    ECBase::ECString tmp = fevProjectName + L".fev";
+    ECBase::ECString name(tmp);
+    ECResMan::Manager()->ResolveFilePath(&name);
+    return name != &projectPath;
+}
+
+// From src/Audio/0x005C0E20_EclipsePrivate_CMusicThemeContent_FMOD_SetTheme.cpp
+// FUNCTION: 0x005C0E20
+bool EclipsePrivate::CMusicThemeContent_FMOD::SetTheme(const ECBase::ECString &name, int delay)
+{
+    ECBase::ECString copy(name);
+    Normalize(copy, L"\\", L"/");
+    if (pendingTheme == copy)
+        return true;
+    if (currentTheme == copy && playState != 1)
+        return true;
+    int idx = copy.Find(L"/", 0);
+    if (idx < 0)
+        return false;
+    fevProjectName = copy.Left(idx);
+    themeGroupName = copy.CheckedSubstring(idx + 1, 0xffffffff);
+    pendingTrack.Assign(L"");
+    pendingTheme = copy;
+    if (delay > 0)
+    {
+        themeDelay = delay;
+        playState = 9;
+    }
+    else
+    {
+        StopAllEvents(0);
+        playState = 2;
+        themeDelay = 0;
+    }
+    return true;
+}
+
+// From src/Audio/0x005C1010_EclipsePrivate_CMusicThemeContent_FMOD_Stop.cpp
+// FUNCTION: 0x005C1010
+void EclipsePrivate::CMusicThemeContent_FMOD::Stop(int unused)
+{
+    StopAllEvents(0);
+    playState = 1;
+    pendingTrack.Assign(L"");
+    themeDelay = 0;
+}
+
+// FUNCTION: 0x005C1070
+FMOD_RESULT F_CALLBACK FMODFileOpenCallback(const char *name, int unicode, unsigned int *filesize, void **handle,
+                                            void **userdata)
+{
+    if (name != 0)
+    {
+        FMODFileHandle *h = new FMODFileHandle();
+        h->file = 0;
+        h->pos = 0;
+        ECBase::ECString wname(name);
+        ECResMan::Manager()->ResolveFilePath(&wname);
+        ECBase::ECString path = ECFileAccess::Aliases::Get()->Path(wname);
+        h->file = new ECFileAccess::FileAccess(path, DAT_00AF0444, DAT_00AF0458, 2);
+        if (h->file->handle == INVALID_HANDLE_VALUE)
+        {
+            delete h->file;
+            h->file = 0;
+            delete h;
+        }
+        else
+        {
+            *handle = h;
+            unsigned int size = h->file->Size();
+            *filesize = size;
+            h->size0C = size;
+            *userdata = (void *)0xdeafbeef;
+            return FMOD_OK;
+        }
+    }
+    return FMOD_ERR_FILE_NOTFOUND;
+}
+
+// From src/Audio/0x005C1240_EclipsePrivate_CContentBank_FMOD_Precache.cpp
+// FUNCTION: 0x005C1240
+bool EclipsePrivate::CContentBank_FMOD::Precache(bool param_1)
+{
+    if (handle == 0)
+    {
+        return false;
+    }
+    int count;
+    if (handle->getNumGroups(&count) != FMOD_OK)
+    {
+        return false;
+    }
+    int i = 0;
+    while (i < count)
+    {
+        FMOD::EventGroup *group;
+        if (handle->getGroupByIndex(i, false, &group) == FMOD_OK)
+        {
+            if ((param_1
+                     ? group->loadEventData(FMOD_EVENT_RESOURCE_SAMPLES, FMOD_EVENT_DEFAULT)
+                     : group->loadEventData(FMOD_EVENT_RESOURCE_STREAMS_AND_SAMPLES, FMOD_EVENT_DEFAULT)) == FMOD_OK)
+            {
+                ++i;
+                continue;
+            }
+            ECBase::ECString msg;
+            ECBase::ECString::Format(&msg, L" Failed to precache fmod project %s", name.c_str());
+            return false;
+        }
+        {
+            ECBase::ECString msg;
+            ECBase::ECString::Format(&msg, L" Failed to precache fmod project %s", name.c_str());
+            return false;
+        }
+    }
+    return true;
+}
+
+// VC8 reproduces the string temporary offsets with GetDebugText before the
+// strict /GS methods. From
+// src/Audio/0x005C13A0_EclipsePrivate_CMusicThemeContent_FMOD_GetDebugText.cpp
+// FUNCTION: 0x005C13A0
+void EclipsePrivate::CMusicThemeContent_FMOD::GetDebugText(ECBase::ECString *out)
+{
+    ECBase::ECString s;
+    ECBase::ECString::Format(&s, L"Music theme= '%s', track= '%s' ", currentTheme.c_str(), currentTrack.c_str());
+    out->append(s);
+    if (!pendingTrack.empty())
+    {
+        ECBase::ECString::Format(&s, L"sw to track= '%s'", pendingTrack.c_str());
+        out->append(s);
+    }
+    if (!pendingTheme.empty())
+    {
+        ECBase::ECString::Format(&s, L"sw to theme= '%s'", pendingTheme.c_str());
+        out->append(s);
+    }
+    float musicState = -2.0f;
+    out->append(L"(int = ");
+    out->append(ECBase::ECString((long)playState, 0));
+    out->append(L")");
+    if (currentEvent != 0)
+    {
+        FMOD::EventParameter *p1;
+        if (currentEvent->getParameter("music_state", &p1) == 0)
+            ((FMOD::EventParameter *)p1)->getValue(&musicState);
+        if (IsMusicEventPlaying(currentEvent, false))
+        {
+            float vol = -1.0f;
+            FMOD::EventParameter *p2;
+            if (currentEvent->getParameter("volume", &p2) == 0)
+                ((FMOD::EventParameter *)p2)->getValue(&vol);
+            ECBase::ECString::Format(&s, L" main fdin=%2.2f ", (double)vol);
+            out->append(s);
+            bool paused = true;
+            currentEvent->getPaused(&paused);
+            if (paused)
+                out->append(L" (paused) ");
+        }
+    }
+    if (previousEvent != 0 && IsMusicEventPlaying(previousEvent, false))
+    {
+        float vol = -1.0f;
+        FMOD::EventParameter *p3;
+        if (previousEvent->getParameter("volume", &p3) == 0)
+            ((FMOD::EventParameter *)p3)->getValue(&vol);
+        ECBase::ECString::Format(&s, L" combat fdin=%2.2f ", (double)vol);
+        out->append(s);
+        bool paused = true;
+        previousEvent->getPaused(&paused);
+        if (paused)
+            out->append(L" (paused) ");
+    }
+    if (stingerEvent != 0 && IsMusicEventPlaying((void *)stingerEvent, false))
+        out->append(L" playin sting main ");
+    bool b3 = IsMusicEventPlaying(currentEvent, false);
+    bool b4 = IsMusicEventPlaying(currentEvent, true);
+    unsigned int pos = 1;
+    bool starving = false;
+    if (currentEvent != 0)
+    {
+        FMOD::ChannelGroup *grp;
+        if (currentEvent->getChannelGroup(&grp) == 0)
+            GetChannelGroupPositionMs(grp, &pos);
+        unsigned int st;
+        if (currentEvent->getState(&st) == 0 && (st & 0x40))
+            starving = true;
+    }
+    if (starving)
+        ECBase::ECString::Format(&s,
+                                 L" : STARVING! : music state= %2.1f, pPlaying = "
+                                 L"%d active = %d  pos = %d",
+                                 (double)musicState, b3, b4, pos);
+    else
+        ECBase::ECString::Format(&s, L" : music state= %2.1f, pPlaying = %d active = %d  pos = %d", (double)musicState,
+                                 b3, b4, pos);
+    out->append(s);
+}
+
+// FUNCTION: 0x005C17A0
+bool EclipsePrivate::CContentRenderer_FMOD::GetReverbDebugText(void *out)
+{
+    for (unsigned i = 1; i < g_reverbChannelGroups.InlineSize(); ++i)
+    {
+        ECBase::ECString sys;
+        ReverbChannelGroup **p =
+            i < g_reverbChannelGroups.InlineSize() ? &g_reverbChannelGroups.RawFirst()[i] : &g_nullReverbChannelGroup;
+        ECBase::ECString::Format((void *)&sys, L"<%s>SYS, ", (*p)->GetName().c_str());
+        ((ECBase::ECString *)out)->append(sys);
+    }
+    return true;
+}
+
+// FUNCTION: 0x005C18C0
+bool __cdecl FindReverbChannelGroupIndex(const ECBase::ECString &name, unsigned int *index)
+{
+    using namespace EclipsePrivate;
+    unsigned int count = g_reverbChannelGroups.InlineSize();
+    unsigned int i = 0;
+    while (i < count)
+    {
+        if (ReverbGroupAt(i)->GetName().operator==(name))
+        {
+            *index = i;
+            return true;
+        }
+        ++i;
+    }
+    return false;
+}
+
+// FUNCTION: 0x005C19A0
+void EclipsePrivate::CContentRenderer_FMOD::Update(float dt)
+{
+    if (g_fmodUp != 0)
+    {
+        unsigned i = 0;
+        unsigned count = g_reverbChannelGroups.InlineSize();
+        for (i = 0; i < count; ++i)
+        {
+            if (ReverbGroupAt(i) != 0)
+            {
+                ReverbChannelGroup *&slot = ReverbGroupAt(i);
+                slot->ReverbChannelGroup_UpdateFade(dt);
+            }
+        }
+        FMOD::EventSystem *ev = g_fmodEventSystem;
+        if (ev != 0)
+        {
+            ev->update();
+        }
+    }
+}
+
+// FUNCTION: 0x005C1A40
+void *__cdecl GetReverbChannelGroup(unsigned int index)
+{
+    using namespace EclipsePrivate;
+    if (index < g_reverbChannelGroups.InlineSize())
+    {
+        ReverbChannelGroup **entry = &g_reverbChannelGroups.CheckedAt(index);
+        _ReadWriteBarrier();
+        return *entry;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x005C1A70
+bool EclipsePrivate::CContentRenderer_FMOD::SetCategoryPaused(const ECBase::ECString &categoryName, bool paused)
+{
+    FMOD::EventCategory *category;
+    ECBase::PoolCharString name = categoryName.ToNarrow();
+    const char *s = name.c_str();
+    FMOD::EventSystem *sys = g_fmodEventSystem;
+    FMOD_RESULT r = sys->getCategory(s, &category);
+    if (r == FMOD_OK)
+    {
+        bool ok = category->setPaused(paused) == FMOD_OK;
+        return ok;
+    }
+    return false;
+}
+
 // FUNCTION: 0x005C1B40
 bool EclipsePrivate::CContent_FMOD::ApplyReverbInstance()
 {
@@ -851,6 +2157,32 @@ bool EclipsePrivate::CContent_FMOD::ApplyReverbInstance()
     if (eventPath.Find(L"audio_cat", 0) >= 0)
         return true;
     return SetEventReverbInstance(event, instance);
+}
+
+// FUNCTION: 0x005C1BC0
+void EclipsePrivate::CContentRenderer_FMOD::Pause()
+{
+    if (g_fmodUp != 0)
+    {
+        FMOD::ChannelGroup **group = (FMOD::ChannelGroup **)GetReverbChannelGroup(0);
+        if (group != 0 && *group != 0)
+        {
+            (*group)->setPaused(true);
+        }
+    }
+}
+
+// FUNCTION: 0x005C1BF0
+void EclipsePrivate::CContentRenderer_FMOD::Resume()
+{
+    if (g_fmodUp != 0)
+    {
+        FMOD::ChannelGroup **group = (FMOD::ChannelGroup **)GetReverbChannelGroup(0);
+        if (group != 0 && *group != 0)
+        {
+            (*group)->setPaused(false);
+        }
+    }
 }
 
 // From src/Audio/0x005C1C20_EclipsePrivate_CContent_FMOD_GetEventFromSystem.cpp
@@ -974,6 +2306,417 @@ void *EclipsePrivate::CContent_FMOD::GetParameter(void *param)
     return 0;
 }
 
+// From src/Audio/0x005C2050_EclipsePrivate_CContentBank_FMOD_Load.cpp
+// FUNCTION: 0x005C2050
+bool EclipsePrivate::CContentBank_FMOD::Load()
+{
+    FMOD::EventSystem *fm = g_fmodEventSystem;
+    if (fm == 0)
+    {
+        _ReadWriteBarrier();
+        return false;
+    }
+    int hr;
+    {
+        ECBase::ECString path;
+        path = name + L".fev";
+        hr = fm->load(path.ToNarrow().c_str(), 0, &handle);
+    }
+    if (hr != 0)
+    {
+        _ReadWriteBarrier();
+        return false;
+    }
+    return true;
+}
+
+// From src/Audio/0x005C2160_EclipsePrivate_CContentBank_FMOD_PrecacheGroup.cpp
+// FUNCTION: 0x005C2160
+bool EclipsePrivate::CContentBank_FMOD::PrecacheGroup(ECBase::ECString *param_1, bool param_2)
+{
+    if (handle == 0)
+    {
+        return false;
+    }
+    ECBase::PoolCharString buf = param_1->ToNarrow();
+    FMOD::EventGroup *group;
+    FMOD_RESULT r = handle->getGroup(buf.c_str(), false, &group);
+    if (r == FMOD_OK)
+    {
+        FMOD_RESULT rr;
+        if (param_2)
+            rr = group->loadEventData(FMOD_EVENT_RESOURCE_SAMPLES, FMOD_EVENT_DEFAULT);
+        else
+            rr = group->loadEventData(FMOD_EVENT_RESOURCE_STREAMS_AND_SAMPLES, FMOD_EVENT_DEFAULT);
+        if (rr == FMOD_OK)
+        {
+            return true;
+        }
+        ECBase::ECString tmp;
+        ECBase::ECString::Format(&tmp, L" Failed to precache event group from fmod project %s", name.c_str());
+    }
+    return false;
+}
+
+// From
+// src/Audio/0x005C2290_EclipsePrivate_CContentBank_FMOD_GetGroupProperty.cpp
+// FUNCTION: 0x005C2290
+bool EclipsePrivate::CContentBank_FMOD::GetGroupProperty(ECBase::ECString *groupName, ECBase::ECString *propertyName,
+                                                         int *outValue)
+{
+    if (handle)
+    {
+        ECBase::PoolCharString narrowGroup = groupName->ToNarrow();
+        FMOD::EventGroup *group;
+        FMOD_RESULT result = handle->getGroup(narrowGroup.c_str(), false, &group);
+        if (result == FMOD_OK)
+        {
+            ECBase::PoolCharString narrowProperty = propertyName->ToNarrow();
+            int value;
+            result = group->getProperty(narrowProperty.c_str(), &value);
+            if (result == FMOD_OK)
+            {
+                *outValue = value;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// From src/Audio/0x005C23E0_ReverbChannelGroup_SetPreset.cpp
+// Preserve the original temporary cleanup without the STL destructor reset
+// stores.
+struct Utf8Temporary
+{
+    char storage[sizeof(ECBase::PoolCharString)];
+    __forceinline ECBase::PoolCharString &value()
+    {
+        return *(ECBase::PoolCharString *)storage;
+    }
+    __forceinline Utf8Temporary(ECBase::ECString *source) throw()
+    {
+        new (storage) ECBase::PoolCharString(source->ToNarrow());
+    }
+    __forceinline ~Utf8Temporary()
+    {
+        if (value().capacity() >= 16)
+            ::operator delete((void *)value().c_str());
+    }
+};
+
+// FUNCTION: 0x005C23E0
+bool EclipsePrivate::ReverbChannelGroup::ReverbChannelGroup_SetPreset(const ECBase::ECString &presetName,
+                                                                      float fadeGate, float unused)
+{
+    ECBase::ECString *nameWString = const_cast<ECBase::ECString *>(&presetName);
+    FMOD::EventSystem *fmod = g_fmodEventSystem;
+    if (!fmod)
+        return false;
+    FMOD_REVERB_PROPERTIES p = FMOD_PRESET_OFF;
+    if (!nameWString->empty())
+    {
+        if (*nameWString == L"force_generic")
+        {
+            FMOD_REVERB_PROPERTIES g = FMOD_PRESET_GENERIC;
+            p = g;
+        }
+        else
+        {
+            Utf8Temporary holder(nameWString);
+            ECBase::PoolCharString &tmp = holder.value();
+            fmod->getReverbPreset(tmp.c_str(), &p, 0);
+        }
+    }
+    name = *nameWString;
+    int m = reverbInstance;
+    if (m > 0)
+    {
+        if (m > 3)
+            return false;
+        fadeRemaining = 1.0f;
+        p.Instance = m - 1;
+        props24 = p;
+        int result;
+        if (fadeGate == 0.0f)
+        {
+            propsA0 = p;
+            props11C = p;
+            result = fmod->setReverbProperties(&p);
+        }
+        else
+        {
+            propsA0 = props11C;
+            result = 0;
+        }
+        return result == 0;
+    }
+    return false;
+}
+
+// FUNCTION: 0x005C27A0
+bool EclipsePrivate::CMusicThemeContent_FMOD::LoadTheme()
+{
+    FMOD::EventSystem *__restrict system = g_fmodEventSystem;
+    ECBase::PoolCharString projectName = fevProjectName.ToNarrow();
+    const char *projectNameStr = projectName.c_str();
+    ECBase::ECString fileName = fevProjectName + L".fev";
+    ECBase::PoolCharString fileNameA = fileName.ToNarrow();
+    const char *fileNameStr = fileNameA.c_str();
+    ECBase::ECString path(fileName);
+    ECResMan::Manager()->ResolveFilePath(&path);
+
+    FMOD::EventProject *project = 0;
+    FMOD_RESULT res = system->getProject(projectNameStr, &project);
+    if ((res == FMOD_OK && project != eventProject) || (path != &projectPath))
+    {
+        if (res == FMOD_OK && project != 0)
+        {
+            project->release();
+            project = 0;
+        }
+        eventProject = 0;
+        projectPath = g_emptyString;
+    }
+
+    if (eventProject == 0)
+    {
+        project = 0;
+        res = system->getProject(projectNameStr, &project);
+        if (res != FMOD_OK)
+        {
+            res = system->load(fileNameStr, 0, &project);
+            if (res != FMOD_OK)
+            {
+                pendingTheme.Assign(L"");
+                return false;
+            }
+            FMOD::EventGroup *precache;
+            res = project->getGroup("_stingerprecache", false, &precache);
+            if (res == FMOD_OK)
+            {
+                precache->loadEventData(FMOD_EVENT_RESOURCE_SAMPLES, FMOD_EVENT_DEFAULT);
+            }
+            eventProject = project;
+            projectPath = path;
+        }
+        else
+        {
+            pendingTheme.Assign(L"");
+            return false;
+        }
+    }
+    ECBase::PoolCharString groupName = themeGroupName.ToNarrow();
+    const char *groupNameStr = groupName.c_str();
+    currentTrack.Assign(L"");
+    res = eventProject->getGroup(groupNameStr, false, &themeGroup);
+    if (res != FMOD_OK)
+    {
+        themeGroup = 0;
+        pendingTheme.Assign(L"");
+        return false;
+    }
+
+    currentTheme = pendingTheme;
+    pendingTheme.Assign(L"");
+    playState = 1;
+
+    if (mainEvent == 0)
+    {
+        if (themeGroup->getEvent("main", FMOD_EVENT_NONBLOCKING, &mainEvent) == FMOD_OK)
+        {
+            float val = -60.0f;
+            mainEvent->setPropertyByIndex(0x22, &val, true);
+            mainEvent->getPropertyByIndex(3, &musicPitch, false);
+            mainEvent->getPropertyByIndex(0x24, &mainFadeInMs, true);
+            int zero = 0;
+            mainEvent->setPropertyByIndex(0x24, &zero, true);
+        }
+    }
+
+    if (combatEvent == 0)
+    {
+        if (themeGroup->getEvent("combat", FMOD_EVENT_NONBLOCKING, &combatEvent) == FMOD_OK)
+        {
+            float val = -60.0f;
+            combatEvent->setPropertyByIndex(0x22, &val, true);
+            combatEvent->getPropertyByIndex(0x24, &combatFadeInMs, true);
+            int zero = 0;
+            combatEvent->setPropertyByIndex(0x24, &zero, true);
+        }
+    }
+
+    res = themeGroup->getGroup("stingers", true, &stingerGroup);
+    if (res == FMOD_OK)
+    {
+        if (stingerGroup->getEvent("from_main", FMOD_EVENT_NONBLOCKING, &fromMainStinger) == FMOD_OK)
+        {
+            fromMainStinger->setPaused(true);
+            if (fromMainStinger->start() != FMOD_OK)
+            {
+                fromMainStinger = 0;
+            }
+        }
+        res = stingerGroup->getEvent("to_main", FMOD_EVENT_NONBLOCKING, &toMainStinger);
+        if (res == FMOD_OK)
+        {
+            toMainStinger->setPaused(true);
+            res = toMainStinger->start();
+            if (res != FMOD_OK)
+            {
+                toMainStinger = 0;
+            }
+        }
+    }
+
+    SetMusicState(musicStateValue);
+    switchPositionMs = 0;
+    returnToMainOnEnd = false;
+    return true;
+}
+
+// FUNCTION: 0x005C2D00
+bool EclipsePrivate::CMusicThemeContent_FMOD::SwitchTrack(ECBase::ECString *name)
+{
+    bool flag = false;
+    if (!(currentTrack != name))
+        return false;
+
+    returnToMainOnEnd = false;
+    if (*name == L"death")
+    {
+        if (deathEvent == 0)
+        {
+            if (themeGroup == 0)
+                return false;
+            if (themeGroup->getEvent("death", FMOD_EVENT_NONBLOCKING, &deathEvent) != FMOD_OK)
+                return false;
+            float val = -60.0f;
+            deathEvent->setPropertyByIndex(0x22, &val, true);
+            SetMusicStateParameter(deathEvent, musicStateValue);
+        }
+        flag = true;
+        previousEvent = currentEvent;
+        currentEvent = deathEvent;
+    }
+    else if (*name == L"combat")
+    {
+        if (combatEvent == 0)
+            return false;
+        flag = true;
+        previousEvent = currentEvent;
+        currentEvent = combatEvent;
+        fadeInMs = combatFadeInMs;
+    }
+    else if (*name == L"main")
+    {
+        if (currentTrack == "combat")
+            flag = true;
+        previousEvent = currentEvent;
+        currentEvent = mainEvent;
+        fadeInMs = mainFadeInMs;
+    }
+    else
+    {
+        ECBase::PoolCharString narrow = name->ToNarrow();
+        const char *narrowStr = narrow.c_str();
+        FMOD::Event *ev;
+        if (themeGroup != 0 && themeGroup->getEvent(narrowStr, FMOD_EVENT_NONBLOCKING, &ev) == FMOD_OK)
+        {
+            float val = -60.0f;
+            ev->setPropertyByIndex(0x22, &val, true);
+            SetMusicStateParameter(ev, musicStateValue);
+            previousEvent = currentEvent;
+            currentEvent = ev;
+            fadeInMs = mainFadeInMs;
+            returnToMainOnEnd = pendingReturnToMainOnEnd;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    previousTrack = currentTrack;
+    currentTrack = *name;
+    if (currentEvent == 0)
+        return false;
+
+    if (stingerGroup == 0)
+    {
+        if (previousEvent != 0 && IsMusicEventPlaying(previousEvent, false))
+            themeGroup->getGroup("stingers", true, &stingerGroup);
+    }
+
+    if (stingerGroup != 0 && previousEvent != 0 && flag)
+    {
+        if (stingerEvent != 0)
+            stingerEvent->stop(true);
+        stingerEvent = 0;
+        if (*name == L"combat")
+        {
+            stingerEvent = fromMainStinger;
+        }
+        else if (*name == L"main")
+        {
+            stingerEvent = toMainStinger;
+        }
+        else if (*name == L"death")
+        {
+            stingerGroup->getEvent("to_death", FMOD_EVENT_NONBLOCKING, &stingerEvent);
+        }
+        if (stingerEvent != 0)
+        {
+            float val = -60.0f;
+            stingerEvent->setPropertyByIndex(0x22, &val, true);
+            stingerEvent->setPaused(true);
+            stingerEvent->start();
+            SetEventReverbInstance(stingerEvent, -1);
+        }
+    }
+
+    currentEvent->setPaused(true);
+    fadeInProgress = 1.0f;
+    playState = 3;
+    return true;
+}
+
+// FUNCTION: 0x005C30A0
+bool SetReverbChannelGroupPreset(int index, const ECBase::ECString &name, float unused, float time)
+{
+    using namespace EclipsePrivate;
+    if (index < (int)g_reverbChannelGroups.InlineSize() && index > 0)
+    {
+        ReverbChannelGroup *group = ReverbGroupAt(index);
+        if (group)
+        {
+            float fade = g_reverbDefaultFadeSeconds;
+            if (time >= 0.0f)
+                fade = time;
+            return group->ReverbChannelGroup_SetPreset(name, fade, 0.0f);
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x005C3130
+void EclipsePrivate::CContentRenderer_FMOD::GetCategoryDebugText(void *output)
+{
+    ECBase::ECString *out = static_cast<ECBase::ECString *>(output);
+    WStringMap<CategoryData *>::Iterator iter;
+    g_audioCategoryTable.Begin(iter);
+    while (iter.valid)
+    {
+        CategoryData *category = g_audioCategoryTable.Value(iter);
+        ECBase::ECString line;
+        const wchar_t *name = (iter.valid ? iter.it->first : g_audioCategoryTable.name).c_str();
+        ECBase::ECString::Format(&line, L" Category: %s, vol = %2.2f, duckvol = %2.2f, duckPitch = %2.2f\n", name,
+                                 category->volume, category->duckVolume, category->duckPitch);
+        out->append(line);
+        g_audioCategoryTable.Next(iter);
+    }
+}
+
 // From src/Audio/0x005C32D0_EclipsePrivate_CContent_FMOD_IsAmbientVO.cpp
 // FUNCTION: 0x005C32D0
 bool EclipsePrivate::CContent_FMOD::IsAmbientVO(ECBase::ECString *param)
@@ -1092,6 +2835,168 @@ int EclipsePrivate::CContent_FMOD::GetParameterIndex(void *name)
     return -1;
 }
 
+#pragma inline_depth(0)
+
+// FUNCTION: 0x005C35F0
+bool EclipsePrivate::CContentRenderer_FMOD::SetReverb(void *nameWString, float unused, float time)
+{
+    const ECBase::ECString &name = *(const ECBase::ECString *)nameWString;
+    if (g_reverbChannelGroups.InlineSize() >= 2)
+    {
+        ReverbChannelGroup *primary = ReverbGroupAt(1);
+        ECBase::ECString previous = primary->GetName();
+        if (SetReverbChannelGroupPreset(1, name, unused, time))
+        {
+            unsigned channel = 2;
+            for (int i = 1; i < 3; ++i, ++channel)
+            {
+                ReverbChannelGroup *group = ReverbGroupAt(channel);
+                ECBase::ECString current = group->GetName();
+                if (((ECBase::ECString &)current) == name)
+                {
+                    int j = 0;
+                    ECBase::ECString *preset = names;
+                    bool found = false;
+                    for (; j < 3; ++j, ++preset)
+                    {
+                        if (*preset == (const ECBase::ECString &)previous)
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found)
+                    {
+                        preset = names;
+                        int nextChannel = 2;
+                        for (int j = 0; j < 3; ++j, ++preset)
+                        {
+                            if (!(*preset == name))
+                            {
+                                SetReverbChannelGroupPreset(nextChannel, *preset, unused, time);
+                                ++nextChannel;
+                                if (nextChannel > 3)
+                                    break;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        SetReverbChannelGroupPreset(i + 1, (const ECBase::ECString &)previous, 0.0f, -1.0f);
+                    }
+                    return true;
+                }
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+#pragma inline_depth()
+
+// FUNCTION: 0x005C37F0
+void EclipsePrivate::CContentRenderer_FMOD::SetReverbPresets(void *namesArg)
+{
+    ECBase::ECDynArray<ECBase::ECString> &presets = *static_cast<ECBase::ECDynArray<ECBase::ECString> *>(namesArg);
+    for (unsigned i = 0; i < 3; ++i)
+    {
+        ECBase::ECString name;
+        if (presets.size() > i)
+        {
+            name = presets[i];
+        }
+        names[i] = name;
+        SetReverbChannelGroupPreset(i + 1, name, 0.0f, 0.0f);
+    }
+}
+
+// From
+// src/Audio/0x005C38F0_EclipsePrivate_CMusicThemeContent_FMOD_CMusicThemeContent_FMOD.cpp
+// FUNCTION: 0x005C38F0
+EclipsePrivate::CMusicThemeContent_FMOD::~CMusicThemeContent_FMOD()
+{
+    Stop(1);
+    themeGroup = 0;
+    FMOD::EventSystem *sys = g_fmodEventSystem;
+    if (sys != 0)
+    {
+        ECBase::PoolCharString name = fevProjectName.ToNarrow();
+        const char *p = name.c_str();
+        FMOD::EventProject *project;
+        FMOD_RESULT r = sys->getProject(p, &project);
+        if (r == FMOD_OK)
+            project->release();
+    }
+}
+
+// From
+// src/Audio/0x005C3A50_EclipsePrivate_CMusicThemeContent_FMOD_GetReturnToMainOnEnd.cpp
+// FUNCTION: 0x005C3A50
+bool EclipsePrivate::CMusicThemeContent_FMOD::GetReturnToMainOnEnd()
+{
+    return returnToMainOnEnd;
+}
+
+// From
+// src/Audio/0x005C3A60_EclipsePrivate_CMusicThemeContent_FMOD_GetCurrentTrackName.cpp
+// FUNCTION: 0x005C3A60
+bool EclipsePrivate::CMusicThemeContent_FMOD::GetCurrentTrackName(ECBase::ECString *out)
+{
+    *out = currentTrack;
+    return true;
+}
+
+namespace EclipsePrivate
+{
+// FUNCTION: 0x005C3A80
+bool CContentRenderer_FMOD::SetCategory(const ECBase::ECString &name, const float *gain, const float *volume,
+                                        const float *pitch)
+{
+    if (name.empty())
+    {
+        WStringMap<CategoryData *>::Iterator cur;
+        g_audioCategoryTable.Begin(cur);
+        while (cur.valid)
+        {
+            CategoryData *cat = g_audioCategoryTable.Value(cur);
+            if (gain)
+                cat->duckVolume = *gain;
+            if (volume)
+                cat->pitch = *volume;
+            if (pitch)
+                cat->duckPitch = *pitch;
+            g_audioCategoryTable.Next(cur);
+        }
+        return true;
+    }
+    // assigned, not initialised: the second lookup's result is copied out of its
+    // temporary into registers (the first lookup's result is not used; the exe
+    // makes both calls)
+    WStringMap<CategoryData *>::FindResult result;
+    g_audioCategoryTable.Find(name);
+    result = g_audioCategoryTable.Find(name);
+    if (result.found)
+    {
+        CategoryData *cat = result.it->second;
+        ApplyCategory(cat, gain, volume, pitch);
+        if (cat->children)
+        {
+            WStringMap<CategoryData *>::Iterator child;
+            cat->children->Begin(child);
+            while (child.valid)
+            {
+                ApplyCategory(cat->children->Value(child), gain, volume, pitch);
+                cat->children->Next(child);
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+} // namespace EclipsePrivate
+
 // From
 // src/Audio/0x005C3D10_EclipsePrivate_CContent_FMOD_ApplyVolumeAndPitch.cpp
 // FUNCTION: 0x005C3D10
@@ -1134,4 +3039,872 @@ bool EclipsePrivate::CContent_FMOD::ApplyVolumeAndPitch()
     return res == 0;
 }
 
+// From
+// src/Audio/0x005C3E60_EclipsePrivate_CMusicThemeContent_FMOD_UpdateVolumeAndPitch.cpp
+// FUNCTION: 0x005C3E60
+void EclipsePrivate::CMusicThemeContent_FMOD::UpdateVolumeAndPitch(float param_1)
+{
+    duckVolume = 1.0f;
+    WStringMap<CategoryData *>::FindResult res = g_audioCategoryTable.Find(L"music");
+    if (res.found)
+    {
+        CategoryData *data = res.it->second;
+        duckVolume = data->duckVolume;
+        duckPitch = data->duckPitch;
+    }
+    SetVolume(musicVolume);
+    SetPitch(musicPitch);
+    if (fadeInProgress < 1.0f && fadeInProgress > 0.0f)
+    {
+        int iVar = fadeInMs;
+        if (iVar < 1)
+        {
+            fadeInProgress = 1.0f;
+            return;
+        }
+        float t = (float)((double)iVar * 0.0010000000474974513);
+        float r = param_1 / t + fadeInProgress;
+        fadeInProgress = r;
+        if (r > 1.0f)
+        {
+            fadeInProgress = 1.0f;
+            return;
+        }
+        return;
+    }
+}
+
+// From src/Audio/0x005C4060_EclipsePrivate_CMusicThemeContent_FMOD_Restart.cpp
+// FUNCTION: 0x005C4060
+void EclipsePrivate::CMusicThemeContent_FMOD::Restart()
+{
+    if (HasProjectFileChanged())
+    {
+        pendingTrack = g_emptyString;
+        pendingTheme = (fevProjectName + L'/') + themeGroupName;
+        StopAllEvents(0);
+        playState = 2;
+        themeDelay = 0;
+        pendingTrack = currentTrack;
+        pendingReturnToMainOnEnd = 0;
+    }
+}
+
+// FUNCTION: 0x005C4140
+EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(const ECBase::ECString &name, int index,
+                                                                     EclipsePrivate::ReverbChannelGroup *parent,
+                                                                     bool withDsp)
+{
+    EclipsePrivate::ReverbChannelGroup *group = new EclipsePrivate::ReverbChannelGroup();
+    {
+        EclipsePrivate::ReverbChannelGroup *entry = group;
+        ECBase::PoolCharString s = const_cast<ECBase::ECString &>(name).ToNarrow();
+        if (group->CreateGroupAndDSP(s.c_str(), index, parent, 0))
+        {
+            EclipsePrivate::g_reverbChannelGroups.push_back(entry);
+            return group;
+        }
+        delete group;
+        return 0;
+    }
+}
+
 WStringMap<EclipsePrivate::CategoryData *> g_audioCategoryTable(0);
+
+// FUNCTION: 0x005C4260
+bool EclipsePrivate::CContentRenderer_FMOD::GetProjectEventNames(void *projectName, void *out)
+{
+    const ECBase::ECString *project = static_cast<const ECBase::ECString *>(projectName);
+    std::vector<ECBase::ECString> *names = static_cast<std::vector<ECBase::ECString> *>(out);
+    FMOD::EventSystem *es = g_fmodEventSystem;
+    if (es == 0)
+        return false;
+    {
+        ECBase::PoolCharString s = project->ToNarrow();
+        FMOD::EventProject *proj;
+        FMOD_RESULT result = es->getProject(s.c_str(), &proj);
+        if (result != FMOD_OK)
+            return false;
+        int n = 0;
+        if (proj->getNumEvents(&n) == FMOD_OK)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                FMOD::Event *ev = 0;
+                if (proj->getEventByProjectID(i, FMOD_EVENT_INFOONLY, &ev) != FMOD_OK)
+                    continue;
+                char *name = 0;
+                if (ev->getInfo(0, &name, 0) != FMOD_OK)
+                    continue;
+                ECBase::ECString full(name);
+                FMOD::EventGroup *parent = 0;
+                result = ev->getParentGroup(&parent);
+                if (result != FMOD_OK)
+                    return false;
+                while (parent != 0)
+                {
+                    result = parent->getInfo(0, &name);
+                    if (result != FMOD_OK)
+                        return false;
+                    full = ECBase::ECString(name) + L"/" + full;
+                    parent->getParentGroup(&parent);
+                }
+                if (proj->getInfo(0, &name) == FMOD_OK)
+                {
+                    full = ECBase::ECString(name) + L"/" + full;
+                    names->push_back(full);
+                }
+            }
+        }
+        return true;
+    }
+}
+
+// FUNCTION: 0x005C45C0
+bool EclipsePrivate::CContentRenderer_FMOD::GetReverbPresetNames(std::vector<ECBase::ECString> *out)
+{
+    int i;
+    FMOD_REVERB_PROPERTIES buf;
+    char *name;
+    FMOD::EventSystem *sys = g_fmodEventSystem;
+    if (sys != 0)
+    {
+        bool done = false;
+        i = 0;
+        while (!done)
+        {
+            FMOD_RESULT r = sys->getReverbPresetByIndex(i, &buf, &name);
+            if (r != FMOD_OK)
+            {
+                done = true;
+            }
+            else
+            {
+                out->push_back(name);
+                ++i;
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+// From
+// src/Audio/0x005C4680_EclipsePrivate_CMusicThemeContent_FMOD_CMusicThemeContent_FMOD.cpp
+// FUNCTION: 0x005C4680
+EclipsePrivate::CMusicThemeContent_FMOD::CMusicThemeContent_FMOD() : syncPointTimes(0)
+{
+    musicStateValue = 0.0f;
+    currentEvent = 0;
+    mainEvent = 0;
+    duckVolume = 1.0f;
+    combatEvent = 0;
+    musicVolume = 1.0f;
+    previousEvent = 0;
+    deathEvent = 0;
+    duckPitch = 0.0f;
+    stingerEvent = 0;
+    musicPitch = 0.0f;
+    themeGroup = 0;
+    stingerGroup = 0;
+    playState = 0;
+    themeDelay = 0;
+    fadeInProgress = 1.0f;
+    fadeInMs = 0;
+    combatFadeInMs = 0;
+    mainFadeInMs = 0;
+    returnToMainOnEnd = 0;
+    pendingReturnToMainOnEnd = 0;
+    fromMainStinger = 0;
+    toMainStinger = 0;
+    eventProject = 0;
+    switchPositionMs = 0;
+}
+
+// From
+// src/Audio/0x005C47D0_EclipsePrivate_CMusicThemeContent_FMOD_CollectSyncPoints.cpp
+// FUNCTION: 0x005C47D0
+bool EclipsePrivate::CMusicThemeContent_FMOD::CollectSyncPoints(FMOD::ChannelGroup *group)
+{
+    int numChannels;
+    struct Locals
+    {
+        int numGroups;
+        FMOD::Channel *channel;
+        FMOD_SYNCPOINT *point;
+        unsigned int value;
+        FMOD::ChannelGroup *g;
+    } local;
+    int numSyncPoints;
+    FMOD::Sound *sound;
+    int i;
+
+    if (group == 0)
+        return false;
+    if (((FMOD::ChannelGroup *)group)->getNumChannels(&numChannels) != 0)
+        return false;
+    for (i = 0; i < numChannels; ++i)
+    {
+        if (((FMOD::ChannelGroup *)group)->getChannel(i, &local.channel) == 0 && local.channel != 0)
+        {
+            int r = ((FMOD::Channel *)local.channel)->getCurrentSound(&sound);
+            numSyncPoints = 0;
+            if (r != 0)
+                return false;
+            if (((FMOD::Sound *)sound)->getNumSyncPoints(&numSyncPoints) != 0)
+                return false;
+            for (i = 0; i < numSyncPoints; ++i)
+            {
+                ((FMOD::Sound *)sound)->getSyncPoint(i, &local.point);
+                ((FMOD::Sound *)sound)->getSyncPointInfo(local.point, 0, 0, &local.value, FMOD_TIMEUNIT_MS);
+                syncPointTimes.push_back(*(void **)&local.value);
+            }
+            return true;
+        }
+    }
+    if (((FMOD::ChannelGroup *)group)->getNumGroups(&local.numGroups) != 0)
+        return false;
+    for (i = 0; i < local.numGroups; ++i)
+    {
+        if (((FMOD::ChannelGroup *)group)->getGroup(i, &local.g) == 0 && local.g != 0)
+            return CollectSyncPoints(local.g);
+    }
+    return false;
+}
+
+// FUNCTION: 0x005C4910
+EclipsePrivate::CMusicThemeContent_FMOD *EclipsePrivate::CContentRenderer_FMOD::CreateMusicThemeContent()
+{
+    return new CMusicThemeContent_FMOD();
+}
+
+// FUNCTION: 0x005C4980
+EclipsePrivate::CategoryData *EclipsePrivate::CContentRenderer_FMOD::AddCategory(FMOD::EventCategory *node)
+{
+    int status = 0;
+    char *name;
+    if (node && (status = node->getInfo(0, &name)) == FMOD_OK)
+    {
+        float volume = 1.0f;
+        node->getVolume(&volume);
+        CategoryData *cat = new CategoryData;
+        cat->duckVolume = 1.0f;
+        cat->volume = volume;
+        cat->pitch = 1.0f;
+        cat->duckPitch = 0.0f;
+        cat->name = name;
+        cat->children = 0;
+        g_audioCategoryTable.map[cat->name] = cat;
+        int count = status;
+        node->getNumCategories(&count);
+        int i = 0;
+        if (count > status)
+        {
+            do
+            {
+                FMOD::EventCategory *child;
+                if ((status = node->getCategoryByIndex(i, &child)) != FMOD_OK)
+                {
+                    if (++i < count)
+                    {
+                        continue;
+                    }
+                    break;
+                }
+                else
+                {
+                    CategoryData *childCategory = AddCategory(child);
+                    CategoryData *value = childCategory;
+                    if (childCategory)
+                    {
+                        if (!cat->children)
+                        {
+                            cat->children = new WStringMap<CategoryData *>(0);
+                        }
+                        cat->children->Insert(childCategory->name, value);
+                    }
+                }
+                if (++i >= count)
+                {
+                    break;
+                }
+            } while (true);
+        }
+        return cat;
+    }
+    return 0;
+}
+
+// FUNCTION: 0x005C4B10
+void EclipsePrivate::CMusicThemeContent_FMOD::Update(float dt, bool mode)
+{
+    static const float s_trackWaitSeconds = 12.0f;
+
+    UpdateVolumeAndPitch(dt);
+    FMOD_EVENT_STATE state;
+    switch (playState)
+    {
+    case 3:
+        if (stingerEvent != 0)
+        {
+            stingerEvent->getState(&state);
+            if (state & FMOD_EVENT_STATE_LOADING)
+                return;
+        }
+        if (currentEvent != 0)
+        {
+            currentEvent->start();
+            LogMusicWarning(L"Music failed to start");
+        }
+        waitTimer = 0.0f;
+        playState = 4;
+        return;
+
+    case 4:
+        if (currentEvent != 0)
+        {
+            currentEvent->getState(&state);
+            if (state & FMOD_EVENT_STATE_LOADING)
+            {
+                waitTimer += dt;
+                if (waitTimer < s_trackWaitSeconds)
+                    return;
+                waitTimer = 0.0f;
+            }
+            if (!(state & FMOD_EVENT_STATE_CHANNELSACTIVE))
+            {
+                if (pendingTrack != L"")
+                {
+                    if (pendingTrack == currentTrack)
+                    {
+                        pendingTrack.Assign(L"");
+                    }
+                    else
+                    {
+                        currentEvent->setPaused(false);
+                        currentEvent->stop(true);
+                        stingerEvent->setPaused(false);
+                        stingerEvent->stop(true);
+                        currentEvent = previousEvent;
+                        currentTrack = previousTrack;
+                        playState = 8;
+                        return;
+                    }
+                }
+                waitTimer += dt;
+                if (waitTimer < s_trackWaitSeconds)
+                    return;
+                waitTimer = 0.0f;
+                stingerEvent->stop(false);
+            }
+            syncPositionMs = 0;
+            if ((currentTrack == L"main" || currentTrack == L"combat") &&
+                (previousTrack == L"main" || previousTrack == L"combat") && (!mode || previousTrack != L"combat"))
+            {
+                unsigned int pos = 0;
+                if (previousEvent != 0 && IsMusicEventPlaying(previousEvent, false))
+                {
+                    FMOD::ChannelGroup *group;
+                    if (previousEvent->getChannelGroup(&group) == FMOD_OK)
+                    {
+                        GetChannelGroupPositionMs(group, &pos);
+                    }
+                }
+                syncPositionMs = pos;
+                if (pos > 0)
+                    syncPositionMs = pos + 400;
+                ECBase::ECDynArray<unsigned int> &syncPoints =
+                    reinterpret_cast<ECBase::ECDynArray<unsigned int> &>(syncPointTimes);
+                syncPoints.ClearStorage(false);
+                FMOD::ChannelGroup *curGroup;
+                FMOD_RESULT res = currentEvent->getChannelGroup(&curGroup);
+                if (syncPositionMs > 0)
+                {
+                    if (res == FMOD_OK)
+                    {
+                        CollectSyncPoints(curGroup);
+                        unsigned int count = syncPoints.size();
+                        for (unsigned int i = 0; i < count; ++i)
+                        {
+                            if (*(unsigned int *)syncPoints.At(i) > pos + 400)
+                            {
+                                if (*(unsigned int *)syncPoints.At(i) - pos < 15000)
+                                {
+                                    syncPositionMs = *(unsigned int *)syncPoints.At(i);
+                                }
+                                break;
+                            }
+                        }
+                    }
+                    if (syncPositionMs > 0)
+                    {
+                        FMOD::ChannelGroup *g;
+                        currentEvent->getChannelGroup(&g);
+                        SetChannelGroupPositionMs(g, syncPositionMs);
+                    }
+                }
+            }
+        }
+        waitTimer = 0.0f;
+        previousPositionMs = 0;
+        switchPositionMs = 0;
+        playState = 5;
+        return;
+
+    case 5:
+        if (currentEvent != 0)
+        {
+            currentEvent->getState(&state);
+            if (state & FMOD_EVENT_STATE_LOADING)
+            {
+                waitTimer += dt;
+                if (waitTimer < s_trackWaitSeconds)
+                    return;
+                waitTimer = 0.0f;
+            }
+            if (previousEvent != 0 && syncPositionMs > 0)
+            {
+                unsigned int pos = 0;
+                FMOD::ChannelGroup *group;
+                previousEvent->getChannelGroup(&group);
+                if (GetChannelGroupPositionMs(group, &pos) && previousPositionMs < pos)
+                {
+                    previousPositionMs = pos;
+                    if (pos < syncPositionMs && syncPositionMs - pos < 15000)
+                    {
+                        waitTimer += dt;
+                        if (waitTimer < s_trackWaitSeconds)
+                            return;
+                        waitTimer = 0.0f;
+                    }
+                }
+            }
+            if (previousEvent != 0)
+            {
+                if (IsMusicEventPlaying(previousEvent, false))
+                {
+                    if (stingerEvent != 0)
+                    {
+                        SetEventReverbInstance(stingerEvent, -1);
+                        stingerEvent->setPaused(false);
+                        if (mode)
+                            stingerEvent->stop(false);
+                    }
+                }
+                else
+                {
+                    if (stingerEvent != 0)
+                        stingerEvent->stop(false);
+                }
+            }
+            fadeInProgress = 0.0001f;
+            UpdateVolumeAndPitch(0.0f);
+            SetEventReverbInstance(currentEvent, -1);
+            currentEvent->setPaused(false);
+            FMOD::ChannelGroup *group;
+            if (currentEvent->getChannelGroup(&group) == FMOD_OK)
+            {
+                GetChannelGroupPositionMs(group, (unsigned int *)&switchPositionMs);
+            }
+        }
+        waitTimer = 0.0f;
+        playState = 6;
+        return;
+
+    case 6:
+        fadeInProgress = 0.0001f;
+        UpdateVolumeAndPitch(0.0f);
+        if (currentEvent != 0)
+        {
+            FMOD::ChannelGroup *group;
+            unsigned int pos = 0;
+            if (currentEvent->getChannelGroup(&group) == FMOD_OK && GetChannelGroupPositionMs(group, &pos) &&
+                (unsigned int)switchPositionMs >= pos)
+            {
+                waitTimer += dt;
+                if (waitTimer < s_trackWaitSeconds)
+                    return;
+                waitTimer = 0.0f;
+            }
+        }
+        if (previousEvent != 0)
+            previousEvent->stop(false);
+        playState = 7;
+        return;
+
+    case 7:
+        if (stingerEvent != 0)
+        {
+            if (IsMusicEventPlaying(stingerEvent, false))
+                return;
+            stingerEvent->stop(false);
+            stingerEvent = 0;
+        }
+        playState = 8;
+        return;
+
+    case 9:
+        --themeDelay;
+        if (themeDelay > 0)
+            return;
+        StopAllEvents(false);
+        playState = 2;
+        return;
+
+    case 2:
+        if (stingerEvent != 0 && IsMusicEventPlaying(stingerEvent, false))
+            return;
+        if (currentEvent != 0 && IsMusicEventPlaying(currentEvent, false))
+            return;
+        if (previousEvent != 0 && IsMusicEventPlaying(previousEvent, false))
+            return;
+        if (themeGroup != 0)
+        {
+            stingerGroup = 0;
+            previousEvent = 0;
+            deathEvent = 0;
+            mainEvent = 0;
+            combatEvent = 0;
+            currentEvent = 0;
+            stingerEvent = 0;
+            themeGroup = 0;
+            fromMainStinger = 0;
+            toMainStinger = 0;
+        }
+        currentTheme.Assign(L"");
+        playState = 1;
+        LoadTheme();
+        return;
+
+    case 1:
+    case 8:
+        if (returnToMainOnEnd && currentEvent != 0 && !IsMusicEventPlaying(currentEvent, true))
+        {
+            if (pendingTrack.size() == 0)
+                pendingTrack.Assign(L"main");
+            returnToMainOnEnd = false;
+            currentEvent->stop(false);
+            currentEvent = 0;
+        }
+        if (pendingTrack.size() != 0 && !returnToMainOnEnd)
+        {
+            SwitchTrack(&pendingTrack);
+            pendingTrack.Assign(L"");
+            pendingReturnToMainOnEnd = false;
+        }
+        break;
+    }
+}
+
+// FUNCTION: 0x005C5280
+bool EclipsePrivate::CContentRenderer_FMOD::LoadAudioCategories()
+{
+    FMOD_RESULT result = g_fmodEventSystem->load("audio_categories.fev", 0, &categoryProject);
+    if (categoryProject != 0 && result == FMOD_OK)
+    {
+        int count = result;
+        if (g_fmodEventSystem->getNumCategories(&count) == FMOD_OK)
+        {
+            for (int i = 0; i < count; ++i)
+            {
+                FMOD::EventCategory *category;
+                if (g_fmodEventSystem->getCategoryByIndex(i, &category) == FMOD_OK)
+                {
+                    AddCategory(category);
+                }
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: 0x005C5310
+void __cdecl ReleaseAudioCategoryTable()
+{
+    WStringMap<EclipsePrivate::CategoryData *>::Iterator cur;
+    g_audioCategoryTable.Begin(cur);
+    while (cur.valid)
+    {
+        EclipsePrivate::CategoryData *category =
+            const_cast<EclipsePrivate::CategoryData *>(g_audioCategoryTable.Value(cur));
+        if (category->children != 0)
+        {
+            delete category->children;
+            category->children = 0;
+        }
+        g_audioCategoryTable.Next(cur);
+    }
+    g_audioCategoryTable.ClearAndDeleteValues();
+}
+
+// FUNCTION: 0x005C53E0
+void EclipsePrivate::CContentRenderer_FMOD::Shutdown()
+{
+    ReleaseAudioCategoryTable();
+    if (g_fmodEventSystem != 0)
+    {
+        FMOD::EventProject *project = categoryProject;
+        if (project != 0)
+        {
+            project->release();
+            categoryProject = 0;
+        }
+        g_fmodEventSystem->release();
+        g_fmodEventSystem = 0;
+    }
+}
+
+// FUNCTION: 0x005C5430
+EclipsePrivate::CContentRenderer_FMOD::~CContentRenderer_FMOD()
+{
+    Shutdown();
+}
+
+// Stub virtuals the exe shares with identical code (folded by the linker); this unit owns the vftable.
+void *EclipsePrivate::CContentRenderer::CreateContent()
+{
+    return 0;
+}
+
+EclipsePrivate::CContentBank *EclipsePrivate::CContentRenderer::CreateContentBank()
+{
+    return 0;
+}
+
+EclipsePrivate::CMusicThemeContent_FMOD *EclipsePrivate::CContentRenderer::CreateMusicThemeContent()
+{
+    return 0;
+}
+
+int EclipsePrivate::CContentRenderer::GetMemoryStats(int *, int *)
+{
+    return 0;
+}
+
+bool EclipsePrivate::CContentRenderer::GetCPUUsage(float *, float *, float *, float *)
+{
+    return false;
+}
+
+void EclipsePrivate::CContentRenderer::GetCategoryDebugText(void *)
+{
+}
+
+bool EclipsePrivate::CContentRenderer::GetInitFlag()
+{
+    return false;
+}
+
+void *EclipsePrivate::CContentRenderer::GetOutputHandle()
+{
+    return 0;
+}
+
+bool EclipsePrivate::CContentRenderer::GetProjectEventNames(void *, void *)
+{
+    return false;
+}
+
+bool EclipsePrivate::CContentRenderer::GetReverbDebugText(void *)
+{
+    return false;
+}
+
+bool EclipsePrivate::CContentRenderer::GetReverbPresetNames(
+    std::vector<ECBase::ECString, std::allocator<ECBase::ECString> > *)
+{
+    return false;
+}
+
+bool EclipsePrivate::CContentRenderer::GetSpeakerModeName(ECBase::ECString *)
+{
+    return false;
+}
+
+bool EclipsePrivate::CContentRenderer::GetWaveBankDebugText(ECBase::ECString *, bool)
+{
+    return false;
+}
+
+void EclipsePrivate::CContentRenderer::Pause()
+{
+}
+
+void EclipsePrivate::CContentRenderer::Resume()
+{
+}
+
+bool EclipsePrivate::CContentRenderer::SetCategory(ECBase::ECString const &, float const *, float const *,
+                                                   float const *)
+{
+    return false;
+}
+
+bool EclipsePrivate::CContentRenderer::SetCategoryPaused(ECBase::ECString const &, bool)
+{
+    return false;
+}
+
+bool EclipsePrivate::CContentRenderer::SetReverb(void *, float, float)
+{
+    return false;
+}
+
+void EclipsePrivate::CContentRenderer::SetReverbPresets(void *)
+{
+}
+
+bool EclipsePrivate::CContentRenderer::StopEvent(void *)
+{
+    return false;
+}
+
+void EclipsePrivate::CContentRenderer::Update(float)
+{
+}
+
+void *F_CALLBACK FMODMemoryAllocCallback(unsigned int size, FMOD_MEMORY_TYPE type);
+
+void *F_CALLBACK FMODMemoryReallocCallback(void *ptr, unsigned int size, FMOD_MEMORY_TYPE type);
+
+void F_CALLBACK FMODMemoryFreeCallback(void *ptr, FMOD_MEMORY_TYPE type);
+
+FMOD_RESULT F_CALLBACK FMODFileOpenCallback(const char *name, int unicode, unsigned int *filesize, void **handle,
+                                            void **userdata);
+
+FMOD_RESULT F_CALLBACK FMODFileCloseCallback(void *handle, void *userdata);
+
+FMOD_RESULT F_CALLBACK FMODFileReadCallback(void *handle, void *buffer, unsigned int sizebytes, unsigned int *bytesread,
+                                            void *userdata);
+
+FMOD_RESULT F_CALLBACK FMODFileSeekCallback(void *handle, unsigned int pos, void *userdata);
+
+extern FMOD::System *g_fmodSystem;
+
+namespace EclipsePrivate
+{
+class ReverbChannelGroup;
+
+}
+
+EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(const ECBase::ECString &, int,
+                                                                     EclipsePrivate::ReverbChannelGroup *, bool);
+
+bool IsLogSuppressed();
+
+#define LOG(line, message)                                                                                             \
+    if (!IsLogSuppressed() && EngineServices::Get())                                                                   \
+    ECLog::Log((ECLog *)EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", line, 0x15, message)
+
+// FUNCTION: 0x005C54B0
+bool EclipsePrivate::CContentRenderer_FMOD::Init(Settings *settings, bool flag, void *extra)
+{
+    void *output = extra;
+    FMOD_Memory_Initialize(0, 0, FMODMemoryAllocCallback, FMODMemoryReallocCallback, FMODMemoryFreeCallback,
+                           (FMOD_MEMORY_TYPE)0x100000);
+    FMOD::EventSystem_Create(&g_fmodEventSystem);
+    if (!g_fmodEventSystem)
+    {
+        LOG(0x1eb, L"Retrieving FMOD event system failure");
+        return false;
+    }
+    g_fmodEventSystem->getSystemObject(&g_fmodSystem);
+    if (!g_fmodSystem)
+    {
+        LOG(0x1f4, L"Retrieving FMOD interface failure");
+        return false;
+    }
+    unsigned version;
+    g_fmodEventSystem->getVersion(&version);
+    if (version < 0x42401)
+    {
+        if (!IsLogSuppressed() && EngineServices::Get())
+            ECLog::Log((ECLog *)EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", 0x200, 0x15,
+                       L"Error! You are using an old version of FMOD %08x. This "
+                       L"program requires %08x\n",
+                       version, 0x42401);
+    }
+    FMOD_CAPS caps;
+    FMOD_SPEAKERMODE speaker = FMOD_SPEAKERMODE_STEREO;
+    FMOD_RESULT result = g_fmodSystem->getDriverCaps(0, &caps, 0, 0, &speaker);
+    if (settings->forceStereo)
+        speaker = FMOD_SPEAKERMODE_STEREO;
+    if (result == FMOD_OK)
+    {
+        if (speaker == FMOD_SPEAKERMODE_7POINT1 && settings->limitSurroundTo51)
+            speaker = FMOD_SPEAKERMODE_5POINT1;
+        if (g_fmodSystem->setSpeakerMode(speaker) == FMOD_OK)
+            unk40 = speaker;
+        ECBase::ECString name("Invalid");
+        GetSpeakerModeName(&name);
+        if (!IsLogSuppressed() && EngineServices::Get())
+            ECLog::Log((ECLog *)EngineServices::GetLog(), L"..\\FMOD\\FMODInterface.cpp", 0x222, 0x15,
+                       L"Speaker mode: %ls", name.c_str());
+        if (caps & FMOD_CAPS_HARDWARE_EMULATED)
+        {
+            g_fmodSystem->setDSPBufferSize(0x400, 10);
+            LOG(0x228, L"Sound hardware emulated! There can be some latency issues!");
+        }
+    }
+    char driver[256];
+    if (g_fmodSystem->getDriverInfo(0, driver, 256, 0) == FMOD_OK)
+    {
+        if (strstr(driver, "SigmaTel"))
+            g_fmodSystem->setSoftwareFormat(48000, FMOD_SOUND_FORMAT_PCMFLOAT, 0, 0, FMOD_DSP_RESAMPLER_LINEAR);
+        else if (settings->usePcm16SoftwareOutput)
+            g_fmodSystem->setSoftwareFormat(48000, FMOD_SOUND_FORMAT_PCM16, 0, 0, FMOD_DSP_RESAMPLER_CUBIC);
+    }
+    g_fmodSystem->setSoftwareChannels(settings->softwareChannels);
+    g_fmodEventSystem->setPluginPath(0);
+    if (settings->streamBufferBytes >= 0x2000)
+        g_fmodSystem->setStreamBufferSize(settings->streamBufferBytes, FMOD_TIMEUNIT_RAWBYTES);
+    FMOD_ADVANCEDSETTINGS advanced;
+    memset(&advanced, 0, sizeof(advanced));
+    advanced.cbsize = sizeof(advanced);
+    advanced.maxADPCMcodecs = settings->maxAdpcmCodecs;
+    advanced.maxMPEGcodecs = settings->maxMpegCodecs;
+    advanced.eventqueuesize = 0x400;
+    advanced.defaultDecodeBufferSize = 0xc80;
+    g_fmodSystem->setAdvancedSettings(&advanced);
+    if (g_fmodSystem->setOutput(FMOD_OUTPUTTYPE_DSOUND) != FMOD_OK)
+        output = 0;
+    result = g_fmodEventSystem->init(settings->maxEventChannels,
+                                     FMOD_INIT_SOFTWARE_OCCLUSION | FMOD_INIT_VOL0_BECOMES_VIRTUAL, output,
+                                     FMOD_EVENT_INIT_NORMAL);
+    if (result == FMOD_ERR_OUTPUT_ALLOCATED)
+    {
+        g_fmodSystem->setSoftwareFormat(48000, FMOD_SOUND_FORMAT_PCM16, 0, 0, FMOD_DSP_RESAMPLER_LINEAR);
+        result = g_fmodEventSystem->init(settings->maxEventChannels, FMOD_INIT_SOFTWARE_OCCLUSION, output,
+                                         FMOD_EVENT_INIT_NORMAL);
+        if (result == FMOD_ERR_OUTPUT_ALLOCATED)
+        {
+            g_fmodSystem->setSpeakerMode(FMOD_SPEAKERMODE_STEREO);
+            unk40 = FMOD_SPEAKERMODE_STEREO;
+            result = g_fmodEventSystem->init(settings->maxEventChannels, FMOD_INIT_SOFTWARE_OCCLUSION, output,
+                                             FMOD_EVENT_INIT_NORMAL);
+        }
+    }
+    if (result == FMOD_OK)
+    {
+        EclipsePrivate::ReverbChannelGroup *a = CreateReverbChannelGroup(L"0_master", 0, 0, false);
+        if (a)
+        {
+            EclipsePrivate::ReverbChannelGroup *b = CreateReverbChannelGroup(L"1_masterDSP", 1, a, true);
+            if (b)
+                for (int i = 0; i < 2; ++i)
+                {
+                    ECBase::ECString name;
+                    ECBase::ECString::Format(&name, L"%d_slaveDSP", i);
+                    CreateReverbChannelGroup(name, i + 2, b, true);
+                }
+        }
+        g_fmodUp = true;
+    }
+    g_fmodSystem->setFileSystem(FMODFileOpenCallback, FMODFileCloseCallback, FMODFileReadCallback, FMODFileSeekCallback,
+                                -1);
+    unk9C = flag;
+    LoadAudioCategories();
+    s_initThreadId = GetCurrentThreadId();
+    return true;
+}

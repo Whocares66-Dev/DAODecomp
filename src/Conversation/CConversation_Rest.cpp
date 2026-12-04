@@ -2,13 +2,6 @@
 #include "Gff4/ListPtr.h"
 #include "VC8StringOperations.h"
 #include "ECBase/ECDynArray.h"
-template <> __forceinline std::vector<unsigned int>::~vector()
-{
-    this->_Tidy();
-}
-template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
-{
-}
 
 #include "Conversation.h"
 #include "ConversationFile.h"
@@ -167,7 +160,7 @@ class Curve;
 
 extern float g_shadowRangeOverrideSq;
 
-__forceinline void InitializePosition(Math::Vector4f &v)
+__forceinline void ZeroPosition(Math::Vector4f &v)
 {
     v.x = 0;
     v.y = 0;
@@ -179,34 +172,6 @@ static __forceinline void ClearActions(Gff4::ListPtr &actions)
     actions.list = 0;
     actions.block = 0;
     actions.imageSize = 0;
-}
-
-// FUNCTION: 0x007E2A70
-CutscenePlayer::CutscenePlayer(Gff4::StructReader *gff4Struct, const ECBase::ECString &name)
-    : area(0), fps(30.0f), runTime(0.0f), clock(0.0f), accumulator(0.0f), lastFrame(0), ended(false), scene(0),
-      savedScene(0), savedShadowRangeSq(g_shadowRangeOverrideSq), lightOcclusion(false), name(), stageResRef(),
-      viewOrientation((InitializePosition(viewPosition), 0), 0, 0, 1), viewFov(45.0f), state(2), ownsScene(0), flags(0),
-      stageOrientation((InitializePosition(stagePosition), 0), 0, 0, 1), stageResource(), stageData(0), stageSize(0),
-      endScript(), speakingLines(0), bindRecords(), usedObjectIds(), cutsceneResource(), holdAtEnd(false),
-      yieldWhileBinding(true), seekMode(false), playedThrough(false), showLoadingScene(true), animSoundEvents(true),
-      periodicRealignment(false), animatic(), blendtree(), blendtreeName(), unk178(0), henchmanCounter(0),
-      skipMarkers((InitializePosition(conversationTurnOffset), 0)), soundProjects(), jumpTarget(0.0f), skipped(false),
-      preloads(), actors(), cameraActor(0), lodCurves(), lodOriginOri((InitializePosition(lodOriginPos), 0), 0, 0, 1),
-      henchmanTag(), henchmanActor(0)
-{
-    ClearActions(henchmanActions);
-    conversation = 0;
-    lineId = -1;
-    ownerId = 0xffffffff;
-    if (EclipseGame::Get() != 0)
-    {
-        if (EclipseGame::Get()->captureFrameRate != 0.0f)
-        {
-            fps = EclipseGame::Get()->captureFrameRate;
-        }
-    }
-    this->name = name;
-    Load(gff4Struct, true);
 }
 
 // The line getters use the embedded GFF image as their receiver.

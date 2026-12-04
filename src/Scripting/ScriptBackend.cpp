@@ -176,14 +176,6 @@ ECBase::ECDynArray<unsigned int> CCCreature::ForScript_GetPerceivedCreatureList(
     return result;
 }
 
-// FUNCTION: 0x007000A0
-void WorldMap::ForScript_OpenFadeMap()
-{
-    SetFullScreenGUIMessage msg(L"FadeMap");
-    void *mode = g_clientExoApp->gameModeController;
-    Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(mode));
-}
-
 bool IsLogSuppressed();
 
 // FUNCTION: 0x00702EC0

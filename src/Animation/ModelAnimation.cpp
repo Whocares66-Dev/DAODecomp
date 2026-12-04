@@ -1,22 +1,51 @@
+// The original translation unit of the object 0x00815800..0x008169F0 (tools/tu_map.py), functions in exe order
+// (tools/tu_restore.py).
+
+#include "MapWithDescriptor.h"
+#include "LocString.h"
 #include "Animation/AnimationManager.h"
+#include "AnimationEvent.h"
+#include "Animation/AnimationTree.h"
+#include "Animation/AnimationTreeBuilder.h"
 #include "Animation/ModelAnimation.h"
+#include "Gff4/ImageView.h"
+#include "Gff4/Field.h"
+#include "Gff4/StructReader.h"
+#include "Multithreading/ScopedLock.h"
+#include "Resources.h"
+#include "XMLParser2/IXMLParser.h"
+#include <new>
+#include "Gff4/ListReader.h"
+#include <string.h>
 #include "Animation/ModelAnimationNode.h"
 #include "Clip.h"
 #include "ECBase/ECDynArray.h"
-#include "Gff4/Field.h"
 #include "Gff4/FieldIds.h"
 #include "Gff4/GenericRef.h"
-#include "Gff4/ImageView.h"
-#include "Gff4/StructReader.h"
 #include "Gff4/TemplateView.h"
 #include "GraphicsStructures/ExportValue.h"
 #include "AnimEvent.h"
 #include <wchar.h>
 
+namespace XMLParser2
+{
+IXMLParser *__cdecl CreateXMLParser(void *buffer, unsigned int length);
+
+void __cdecl DestroyXMLParser(IXMLParser *parser);
+
+} // namespace XMLParser2
+
+extern const unsigned int DAT_00AF046C;
+
+template __declspec(noinline) std::pair<std::list<void *>::iterator, bool>::pair();
+
+template __declspec(noinline) unsigned int std::list<void *>::size() const;
+
 namespace Animation
 {
 extern const unsigned char g_keySizeByTarget[12] = {0x00, 0x12, 0x06, 0x08, 0x0A, 0x00,
                                                     0x0E, 0x12, 0x06, 0x06, 0x12, 0x00};
+
 }
 
 static __forceinline double ReadDoubleAt(Gff4::StructReader *reader, int index, double def)
@@ -32,6 +61,8 @@ static __forceinline unsigned GetListCount(Gff4::ListReader *reader)
     return p ? *p : 0;
 }
 
+// FUNCTION: 0x00815870 Graphics::IMemoryFootprint::~IMemoryFootprint
+
 // FUNCTION: 0x008158E0
 void Animation::ModelAnimation::GetMemoryFootprint(int *bytes, int *other)
 {
@@ -45,115 +76,6 @@ void Animation::ModelAnimation::GetMemoryFootprint(int *bytes, int *other)
     }
     *bytes += animationResource.Size();
     *bytes = tracks.count * sizeof(ModelAnimationNode) + *bytes;
-}
-
-// FUNCTION: 0x00815EE0
-int Animation::ModelAnimation::FindEventIndex(double t)
-{
-    unsigned i = 0;
-    Gff4::ListReader *lr = &eventList;
-    bool found = false;
-    unsigned count = 0;
-    int result = -1;
-    if (lr->first != 0)
-    {
-        count = GetListCount(lr);
-    }
-    for (; !found && t > 0.0 && i < count; ++i)
-    {
-        Gff4::StructReader rd;
-        rd = (const Gff4::StructReader &)lr->GetStructElement(i);
-        double dv = ReadDoubleAt(&rd, 0, 0.0);
-        if (t > dv)
-        {
-            result = (int)i;
-        }
-        else
-        {
-            found = true;
-        }
-    }
-    return result;
-}
-
-// FUNCTION: 0x00816770
-Animation::ModelAnimation::ModelAnimation(Resources *res1, Resources *res2)
-    : Multithreading::SynchSafePointerList<ModelAnimation>(), name(), animationResource(*res1), eventResource(*res2),
-      eventList(0, 0, 0, 0)
-{
-    overridePriority = 1;
-    isOverride = 0;
-    isAdditive = 0;
-    tracks.data = 0;
-    isLoaded = 0;
-    Load();
-}
-
-// FUNCTION: 0x00816870
-Animation::ModelAnimation::~ModelAnimation()
-{
-    delete[] tracks.data;
-}
-
-// FUNCTION: 0x008164C0
-void Animation::ModelAnimation::BindTracks(const ECBase::ECDynArray<GraphicsStructures::ExportValue> &exportValues,
-                                           TrackCursor *cursors)
-{
-    Load();
-    unsigned count = exportValues.size();
-    const GraphicsStructures::ExportValue *values = exportValues.GetData();
-    unsigned out = 0;
-    unsigned node = 0;
-    if (tracks.count > 0)
-    {
-        do
-        {
-            if (out >= count)
-                return;
-            const wchar_t *key;
-            switch (values[out].valueType)
-            {
-            case 0:
-                key = values[out].GetName<0>();
-                break;
-            case 1:
-                key = values[out].GetName<1>();
-                break;
-            case 2:
-                key = values[out].GetName<2>();
-                break;
-            case 3:
-                key = values[out].GetName<3>();
-                break;
-            default:
-                key = L"";
-                break;
-            }
-            int r = wcscmp(tracks.data[node].name, key);
-            if (r == 0)
-            {
-                cursors[out].keys = tracks.data[node].GetKeys();
-                cursors[out].key = 0;
-                out++;
-                node++;
-            }
-            else if (r < 0)
-            {
-                node++;
-            }
-            else
-            {
-                cursors[out].keys = 0;
-                cursors[out].key = 0;
-                out++;
-            }
-        } while (node < tracks.count);
-    }
-    for (; out < count; out++)
-    {
-        cursors[out].keys = 0;
-        cursors[out].key = 0;
-    }
 }
 
 namespace
@@ -200,6 +122,7 @@ struct SampledEvent
         Animation::AnimationManager::Get()->AddEvent(event, static_cast<unsigned char>(key.GetTarget()));
     }
 };
+
 } // namespace
 
 // FUNCTION: 0x00815990
@@ -314,6 +237,35 @@ int Animation::ModelAnimation::SweepEvents(unsigned int owner, const wchar_t *no
         }
     }
     return lastIndex;
+}
+
+// FUNCTION: 0x00815EE0
+int Animation::ModelAnimation::FindEventIndex(double t)
+{
+    unsigned i = 0;
+    Gff4::ListReader *lr = &eventList;
+    bool found = false;
+    unsigned count = 0;
+    int result = -1;
+    if (lr->first != 0)
+    {
+        count = GetListCount(lr);
+    }
+    for (; !found && t > 0.0 && i < count; ++i)
+    {
+        Gff4::StructReader rd;
+        rd = (const Gff4::StructReader &)lr->GetStructElement(i);
+        double dv = ReadDoubleAt(&rd, 0, 0.0);
+        if (t > dv)
+        {
+            result = (int)i;
+        }
+        else
+        {
+            found = true;
+        }
+    }
+    return result;
 }
 
 // Points list at the list a struct field names, or empties it.
@@ -457,4 +409,84 @@ void Animation::ModelAnimation::Load()
         }
     }
     isLoaded = 1;
+}
+
+// FUNCTION: 0x008164C0
+void Animation::ModelAnimation::BindTracks(const ECBase::ECDynArray<GraphicsStructures::ExportValue> &exportValues,
+                                           TrackCursor *cursors)
+{
+    Load();
+    unsigned count = exportValues.size();
+    const GraphicsStructures::ExportValue *values = exportValues.GetData();
+    unsigned out = 0;
+    unsigned node = 0;
+    if (tracks.count > 0)
+    {
+        do
+        {
+            if (out >= count)
+                return;
+            const wchar_t *key;
+            switch (values[out].valueType)
+            {
+            case 0:
+                key = values[out].GetName<0>();
+                break;
+            case 1:
+                key = values[out].GetName<1>();
+                break;
+            case 2:
+                key = values[out].GetName<2>();
+                break;
+            case 3:
+                key = values[out].GetName<3>();
+                break;
+            default:
+                key = L"";
+                break;
+            }
+            int r = wcscmp(tracks.data[node].name, key);
+            if (r == 0)
+            {
+                cursors[out].keys = tracks.data[node].GetKeys();
+                cursors[out].key = 0;
+                out++;
+                node++;
+            }
+            else if (r < 0)
+            {
+                node++;
+            }
+            else
+            {
+                cursors[out].keys = 0;
+                cursors[out].key = 0;
+                out++;
+            }
+        } while (node < tracks.count);
+    }
+    for (; out < count; out++)
+    {
+        cursors[out].keys = 0;
+        cursors[out].key = 0;
+    }
+}
+
+// FUNCTION: 0x00816770
+Animation::ModelAnimation::ModelAnimation(Resources *res1, Resources *res2)
+    : Multithreading::SynchSafePointerList<ModelAnimation>(), name(), animationResource(*res1), eventResource(*res2),
+      eventList(0, 0, 0, 0)
+{
+    overridePriority = 1;
+    isOverride = 0;
+    isAdditive = 0;
+    tracks.data = 0;
+    isLoaded = 0;
+    Load();
+}
+
+// FUNCTION: 0x00816870
+Animation::ModelAnimation::~ModelAnimation()
+{
+    delete[] tracks.data;
 }

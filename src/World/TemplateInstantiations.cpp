@@ -23,26 +23,6 @@ class GameObject
     virtual unsigned int GetId();
 };
 
-// From src/World/0x005C87F0_EC_ChunkManager_BuildRoomMasks.cpp
-// FUNCTION: 0x005C87F0
-void EC::ChunkManager::BuildRoomMasks()
-{
-    int n = rooms.count;
-    for (unsigned int i = 0; (int)i < n; ++i)
-    {
-        IRoomLayout **slot = &reinterpret_cast<FixedArray<IRoomLayout *> &>(rooms)[i];
-        if (*slot)
-            (*slot)->BuildVisibilityMasks(this);
-    }
-}
-
-// From src/World/0x005CE3D0_EC_CExteriorChunk_GetSceneObject.cpp
-// FUNCTION: 0x005CE3D0
-void *EC::CExteriorChunk::GetSceneObject(unsigned int index)
-{
-    return sceneObjects[index];
-}
-
 // From src/World/0x0067FBF0_CCArea_RemoveFromMobileObjectList.cpp
 // FUNCTION: 0x0067FBF0
 void CCArea::RemoveFromMobileObjectList(unsigned int id)

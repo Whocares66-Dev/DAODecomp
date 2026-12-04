@@ -14,8 +14,4 @@ ModelPlacementOverrides::ModelPlacementOverrides(Math::VectorUA4f v) : parameter
 // src/World/0x005CED70_EC_ModelPlacementOverrides_ModelPlacementOverrides_constEC_ModelPlacementOverrid.cpp
 namespace EC
 {
-// FUNCTION: 0x005CED70
-ModelPlacementOverrides::ModelPlacementOverrides(const ModelPlacementOverrides &other) : parameters(other.parameters)
-{
-}
 } // namespace EC

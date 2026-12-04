@@ -1,6 +1,11 @@
 // The original translation unit of the object 0x006FFB00..0x00702490 (tools/tu_map.py), functions in exe order
 // (tools/tu_restore.py).
 
+#include "dao_vc8_intrin.h"
+#include <windows.h>
+#undef GetObject
+#include <string.h>
+#include <xmmintrin.h>
 #include "MapObject.h"
 #include "WorldMap.h"
 #include "MessageRegistry.h"
@@ -33,7 +38,59 @@
 #include "ECResMan/ResMan.h"
 #include "ECResMan/NameList.h"
 #include "Resources.h"
-#include <intrin.h>
+#include "Messages/DataStream.h"
+#include "ECBase/ECString.h"
+#include "ECBase/ECDynArray.h"
+#include "CAppearance.h"
+#include "CCCombatData.h"
+#include "CCCreature.h"
+#include "CCCreatureStats.h"
+#include "CCPlayer.h"
+#include "CGameEffect.h"
+#include "CItem.h"
+#include "CCItem.h"
+#include "CommandParameterBlock.h"
+#include "CRules.h"
+#include "CScriptLocation.h"
+#include "Command.h"
+#include "CooldownEntry.h"
+#include "CooldownManager.h"
+#include "CreatureAbilities.h"
+#include "EclipseGame.h"
+#include "Equipment.h"
+#include "GUI/GUILoading.h"
+#include "OnlineFeatures.h"
+#include "QuickslotEntry.h"
+#include "ScriptVariableTable.h"
+#include "SlotItemLocation.h"
+#include "SmartData/Attribute.h"
+#include "CCParty.h"
+#include "CVirtualMachine.h"
+#include "ClientScriptCommand.h"
+#include "Math/PointUA4f.h"
+#include "GroupHostility.h"
+#include "Journal.h"
+#include "ArmyControl.h"
+#include "CAmbientDialogManager.h"
+#include "CGameObject.h"
+#include "SaveSchema.h"
+#include "Endian.h"
+#include "Gff4/Field.h"
+#include "Gff4/Template.h"
+#include "Gff4/TypeWord.h"
+#include "Gff4/Block.h"
+#include "Gff4/TemplateView.h"
+#include "Gff4/File.h"
+#include "Gff4/RootedFile.h"
+#include "StringTable.h"
+#include "Gff4/FieldIds.h"
+#include "ScriptCommand.h"
+#include "CCAreaOfEffectObject.h"
+#include "CResGFF.h"
+#include "SEffectsHolder.h"
+#include "VisualEffectParams.h"
+#include "Math/VectorUA4f.h"
+#include "Game/ScriptConstants.h"
 
 Messages::ClassInfo WorldMap::s_classInfo = {-1, 0};
 
@@ -70,8 +127,42 @@ static __forceinline MapObject *&MapRef(SmartData::Attribute<MapObject *, SmartD
     return *a.GetValueAddress();
 }
 
-#include "Messages/DataStream.h"
-#include "ECBase/ECString.h"
+Messages::ClassInfo WorldMapClosedMessage::s_classInfo = {-1, 0};
+
+unsigned int WorldMapClosedMessage::GetType::s_guard;
+
+Messages::ClassInfo WorldMapPreTransitionMessage::s_classInfo = {-1, 0};
+
+unsigned int WorldMapPreTransitionMessage::GetType::s_guard;
+
+Messages::ClassInfo WorldMapSwapMapsMessage::s_classInfo = {-1, 0};
+
+unsigned int WorldMapSwapMapsMessage::GetType::s_guard;
+
+extern const int DAT_00B5940C;
+
+extern CRules *g_rules;
+
+template __declspec(noinline) CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(
+    unsigned int);
+
+template __declspec(noinline) void std::vector<CScriptEvent::ResourceName>::resize(size_type);
+
+bool IsLogSuppressed();
+
+static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)
+{
+    t.AddField(id, Gff4::FieldType(value));
+}
+
+namespace
+{
+enum FieldTypeCode
+{
+    kFieldTypeUint32 = 4,
+    kFieldTypeString = 14
+};
+} // namespace
 
 // FUNCTION: 0x006FFB00
 void WorldMap::ForScript_SetWorldMapGuiStatus(int value)
@@ -138,6 +229,127 @@ HideGUIScreenMessage::HideGUIScreenMessage(const HideGUIScreenMessage &other)
 {
 }
 
+// From src/Messaging/0x006FFCA0_WorldMapClosedMessage_GetType.cpp
+// FUNCTION: 0x006FFCA0
+void *WorldMapClosedMessage::GetType()
+{
+    if ((WorldMapClosedMessage::GetType::s_guard & 1) == 0)
+    {
+        WorldMapClosedMessage::GetType::s_guard = WorldMapClosedMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x006FFCE0_WorldMapClosedMessage_InitType.cpp
+// FUNCTION: 0x006FFCE0
+void WorldMapClosedMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x006FFD40_WorldMapPreTransitionMessage_GetType.cpp
+// FUNCTION: 0x006FFD40
+void *WorldMapPreTransitionMessage::GetType()
+{
+    if ((WorldMapPreTransitionMessage::GetType::s_guard & 1) == 0)
+    {
+        WorldMapPreTransitionMessage::GetType::s_guard = WorldMapPreTransitionMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x006FFD80_WorldMapPreTransitionMessage_InitType.cpp
+// FUNCTION: 0x006FFD80
+void WorldMapPreTransitionMessage::InitType()
+{
+    if ((WorldMapPreTransitionMessage::GetType::s_guard & 1) == 0)
+    {
+        WorldMapPreTransitionMessage::GetType::s_guard = WorldMapPreTransitionMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if (s_classInfo.id == -1 && (Messages::GameMessage::GetType::s_guard & 1) == 0)
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x006FFDE0_WorldMapSwapMapsMessage_GetType.cpp
+// FUNCTION: 0x006FFDE0
+void *WorldMapSwapMapsMessage::GetType()
+{
+    if ((WorldMapSwapMapsMessage::GetType::s_guard & 1) == 0)
+    {
+        WorldMapSwapMapsMessage::GetType::s_guard = WorldMapSwapMapsMessage::GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    return &s_classInfo;
+}
+
+// From src/Messaging/0x006FFE20_WorldMapSwapMapsMessage_InitType.cpp
+// FUNCTION: 0x006FFE20
+void WorldMapSwapMapsMessage::InitType()
+{
+    if ((GetType::s_guard & 1) == 0)
+    {
+        GetType::s_guard = GetType::s_guard | 1;
+        if ((Messages::GameMessage::GetType::s_guard & 1) == 0)
+        {
+            Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+            Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+        }
+        s_classInfo.parent = &Messages::GameMessage::s_classInfo;
+    }
+    if ((s_classInfo.id == -1) && ((Messages::GameMessage::GetType::s_guard & 1) == 0))
+    {
+        Messages::GameMessage::GetType::s_guard = Messages::GameMessage::GetType::s_guard | 1;
+        Messages::GameMessage::s_classInfo.parent = &Messages::Message::s_classInfo;
+    }
+}
+
+// From src/Messaging/0x006FFE80_WorldMapPreTransitionMessage_Create.cpp
+// FUNCTION: 0x006FFE80
+Messages::Message *WorldMapPreTransitionMessage::Create()
+{
+    return new WorldMapPreTransitionMessage();
+}
+
 // From src/World/0x006FFEE0_WorldMap_StaticClassInfo.cpp
 // FUNCTION: 0x006FFEE0
 // Inline linkage keeps VC8 from propagating the callee's register usage into
@@ -161,6 +373,14 @@ void WorldMap::ForScript_ClosePrimaryWorldMap()
     HideGUIScreenMessage message(L"WorldMap");
     Messages::MessageReceiver *receiver = g_clientExoApp->gameModeController;
     Messages::Send(&message, receiver);
+}
+
+// FUNCTION: 0x007000A0
+void WorldMap::ForScript_OpenFadeMap()
+{
+    SetFullScreenGUIMessage msg(L"FadeMap");
+    void *mode = g_clientExoApp->gameModeController;
+    Messages::Send(&msg, static_cast<Messages::MessageReceiver *>(mode));
 }
 
 // FUNCTION: 0x00700150
@@ -189,6 +409,122 @@ void *HideGUIScreenMessage::GetName()
 {
     static ECBase::ECString s_name(L"HideGUIScreenMessage");
     return &s_name;
+}
+
+// From src/Messaging/0x00700250_WorldMapClosedMessage_Clone.cpp
+// FUNCTION: 0x00700250
+void *WorldMapClosedMessage::Clone()
+{
+    return new WorldMapClosedMessage(*this);
+}
+
+// From src/Messaging/0x007002C0_WorldMapClosedMessage_GetName.cpp
+// FUNCTION: 0x007002C0
+void *WorldMapClosedMessage::GetName()
+{
+    static ECBase::ECString s_name(L"WorldMapClosedMessage");
+    return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void WorldMapClosedMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void WorldMapClosedMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void WorldMapClosedMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void WorldMapClosedMessage::vf20(int, int, int, int)
+{
+}
+
+// Read: the exe folds this body with Messages::Message::Read_* (0x007749C0)
+void WorldMapClosedMessage::Read(void *stream)
+{
+    static_cast<Messages::DataStream *>(stream)->ReadUInt32(&value);
+}
+
+// From src/Messaging/0x00700330_WorldMapPreTransitionMessage_Clone.cpp
+// FUNCTION: 0x00700330
+void *WorldMapPreTransitionMessage::Clone()
+{
+    return new WorldMapPreTransitionMessage(*this);
+}
+
+// From src/Messaging/0x007003A0_WorldMapPreTransitionMessage_GetName.cpp
+// FUNCTION: 0x007003A0
+void *WorldMapPreTransitionMessage::GetName()
+{
+    static ECBase::ECString s_name(L"WorldMapPreTransitionMessage");
+    return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void WorldMapPreTransitionMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void WorldMapPreTransitionMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void WorldMapPreTransitionMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void WorldMapPreTransitionMessage::vf20(int, int, int, int)
+{
+}
+
+// From src/Messaging/0x00700410_WorldMapSwapMapsMessage_Clone.cpp
+// FUNCTION: 0x00700410
+void *WorldMapSwapMapsMessage::Clone()
+{
+    return new WorldMapSwapMapsMessage(*this);
+}
+
+// From src/Messaging/0x00700480_WorldMapSwapMapsMessage_GetName.cpp
+// FUNCTION: 0x00700480
+void *WorldMapSwapMapsMessage::GetName()
+{
+    static ECBase::ECString s_name(L"WorldMapSwapMapsMessage");
+    return &s_name;
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void WorldMapSwapMapsMessage::Read(void *)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
+void WorldMapSwapMapsMessage::vf28(int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void WorldMapSwapMapsMessage::vf1C(int, int)
+{
+}
+
+// the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
+void WorldMapSwapMapsMessage::vf24(int, int)
+{
+}
+
+// the exe folds this trivial body with bytes c21000cccccc (0x0041D430)
+void WorldMapSwapMapsMessage::vf20(int, int, int, int)
+{
 }
 
 // From src/World/0x00700610_WorldMap_HandleMessage_WorldMapClosedMessage.cpp
@@ -763,6 +1099,23 @@ void WorldMap::LoadMapResources()
     ResolveMapConnections();
 }
 
+namespace Gff4
+{
+// FUNCTION: 0x00701C10
+unsigned int __cdecl DefineWorldMapStruct(RootedFile *schemaBuilder)
+{
+    unsigned int w = MapObject::SaveTemplate(schemaBuilder);
+    Template t(0x444c5257);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapPrimaryMap, kFieldTypeString);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapSecondaryMap, kFieldTypeString);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapMapList, w | 0xc0000000);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapGUIStatus, kFieldTypeUint32);
+    AddFieldInline(t, Gff4::FieldId::SavegameWorldmapLastPinClicked, kFieldTypeUint32);
+    return schemaBuilder->AddTemplate(&t);
+}
+
+} // namespace Gff4
+
 // From src/World/0x00701F70_WorldMap_WorldMap.cpp
 static __forceinline void RegWorldMapAttr(WorldMap *self, const ECBase::ECString &name, SmartData::IAttribute *attr)
 {
@@ -808,4 +1161,40 @@ void HideGUIScreenMessage::vf24(int, int)
 
 void HideGUIScreenMessage::vf28(int)
 {
+}
+
+// FUNCTION: 0x007023D0
+CGameEffect &CGameEffect::operator=(const CGameEffect &source)
+{
+    const CGameEffect *s = &source;
+    CDataArrays::integers = s->CDataArrays::integers;
+    CDataArrays::floats = s->CDataArrays::floats;
+    CDataArrays::flags = s->CDataArrays::flags;
+    CDataArrays::objects = s->CDataArrays::objects;
+    CDataArrays::strings = s->CDataArrays::strings;
+    CDataArrays::vectors = s->CDataArrays::vectors;
+    CDataArrays::quaternions = s->CDataArrays::quaternions;
+    id = s->id;
+    effectType = s->effectType;
+    durationType = s->durationType;
+    duration = s->duration;
+    elapsed = s->elapsed;
+    animation = s->animation;
+    animationPriority = s->animationPriority;
+    flags = s->flags;
+    creatorId = s->creatorId;
+    abilityId = s->abilityId;
+    invalid = s->invalid;
+    syncState = s->syncState;
+    started = s->started;
+    engineParams.integers = s->engineParams.integers;
+    engineParams.floats = s->engineParams.floats;
+    engineParams.flags = s->engineParams.flags;
+    engineParams.objects = s->engineParams.objects;
+    engineParams.strings = s->engineParams.strings;
+    engineParams.vectors = s->engineParams.vectors;
+    engineParams.quaternions = s->engineParams.quaternions;
+    vfxHandle = s->vfxHandle;
+    aoeObjectId = s->aoeObjectId;
+    return *this;
 }

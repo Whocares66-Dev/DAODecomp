@@ -51,34 +51,6 @@ extern CRules *g_rules;
 
 extern const unsigned int DAT_00AF046C;
 
-static __forceinline int ReadEventListOffset(unsigned int offset, char *data)
-{
-    void *base = reinterpret_cast<void *>(offset);
-    int __based(base) *value = (int __based(base) *)(unsigned int)data;
-    return *value;
-}
-
-static __forceinline Gff4::ListReader ReadEventList(Gff4::StructReader &reader, Gff4::Field *field)
-{
-    Gff4::ListReader result;
-    int offset;
-    if (field && (offset = ReadEventListOffset(field->offset, reader.dataPtr)) != -1)
-    {
-        result.elementType = static_cast<unsigned short>(field->typeWord);
-        result.imageAddress = reinterpret_cast<int>(reader.image);
-        result.base = reinterpret_cast<char *>(reader.image) + reader.image->dataBase + offset;
-        result.imageSize = reader.imageSize;
-    }
-    else
-    {
-        result.base = 0;
-        result.imageAddress = 0;
-        result.imageSize = 0;
-        result.elementType = static_cast<unsigned int>(-1);
-    }
-    return result;
-}
-
 // From src/Animation/0x006A1180_AnimBase_LoadAppearanceModels.cpp
 // FUNCTION: 0x006A1180
 bool AnimBase::LoadAppearanceModels(void *animBase, void *nameList, int mask, int unused, void *appearance)
@@ -177,33 +149,4 @@ bool __cdecl AnimBase::LoadAppearanceTree(AnimBase *animBase, int row, int arg3,
         changed = true;
     }
     return changed;
-}
-
-// From src/Animation/0x00A385B0_AnimBase_ClipEventsEntry_ClipEventsEntry.cpp
-// FUNCTION: 0x00A385B0
-AnimBase::ClipEventsEntry::ClipEventsEntry(const ECBase::ECString &clipName, unsigned id)
-    : listData(0), listImage(0), listImageSize(0), listType(0), animId(id), valid(0)
-{
-    resource = Resources::Find(clipName + L".evt", DAT_00AF046C);
-    if (resource.resource)
-    {
-        unsigned size = resource.Size();
-        Gff4::ImageView view;
-        view.data = resource.Data();
-        view.size = size;
-        if (view.IsValid())
-        {
-            Gff4::StructReader sr;
-            view.GetRootStructReader(&sr);
-            Gff4::Field *fld = sr.GetTemplateView().FindFieldById(0xfb4);
-            *reinterpret_cast<Gff4::ListReader *>(&listData) = ReadEventList(sr, fld);
-            if (listData)
-            {
-                valid = 1;
-                unsigned idx = const_cast<ECBase::ECString &>(clipName).rfind(L".");
-                unsigned count = clipName.size() - idx - 1;
-                name = const_cast<ECBase::ECString &>(clipName).Right(count);
-            }
-        }
-    }
 }

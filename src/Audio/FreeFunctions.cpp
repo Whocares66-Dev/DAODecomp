@@ -21,192 +21,23 @@
 // From src/Audio/0x005BE2D0_FMODFileReadCallback.cpp
 extern "C" void *memcpy(void *dst, const void *src, unsigned int count);
 
-// FUNCTION: 0x005BE2D0
-FMOD_RESULT F_CALLBACK FMODFileReadCallback(void *handle, void *buf, unsigned int count, unsigned int *read,
-                                            void *userdata)
-{
-    FMODFileHandle *s = static_cast<FMODFileHandle *>(handle);
-    if (s == 0)
-        return FMOD_ERR_INVALID_PARAM;
-    if (read != 0)
-    {
-        s->sem10.Wait(0xffffffff);
-        unsigned int avail;
-        if (s->pos < s->size0C)
-            avail = s->size0C - s->pos;
-        else
-            avail = 0;
-        if (s->file != 0)
-        {
-            unsigned int n = avail;
-            if (count <= avail)
-                n = count;
-            *read = s->file->Read(buf, n, 1);
-        }
-        else
-        {
-            unsigned int n = count;
-            if (count > avail)
-                n = avail;
-            *read = n;
-            if (avail == 0)
-            {
-                s->sem10.Release(1);
-                return FMOD_ERR_FILE_EOF;
-            }
-            memcpy(buf, (char *)s->resource.Data() + s->pos, n);
-        }
-        s->pos += *read;
-        if (*read < count)
-        {
-            s->sem10.Release(1);
-            return FMOD_ERR_FILE_EOF;
-        }
-        s->sem10.Release(1);
-    }
-    return FMOD_OK;
-}
-
 // From src/Audio/0x005BF2C0_GetChannelGroupPositionMs.cpp
 #ifndef WIN32
 #define WIN32
 #endif
-
-// FUNCTION: 0x005BF2C0
-bool GetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int *positionMs)
-{
-    if (group == 0)
-        return false;
-    int numChannels;
-    int numGroups;
-    FMOD::Channel *channel;
-    FMOD::ChannelGroup *sub;
-    if (group->getNumChannels(&numChannels) != FMOD_OK)
-        return false;
-    for (int i = 0; i < numChannels; ++i)
-    {
-        if (group->getChannel(i, &channel) == FMOD_OK && channel != 0)
-        {
-            if (channel->getPosition(positionMs, FMOD_TIMEUNIT_MS) == FMOD_OK)
-                return true;
-        }
-    }
-    if (group->getNumGroups(&numGroups) == FMOD_OK)
-    {
-        for (int j = 0; j < numGroups; ++j)
-        {
-            if (group->getGroup(j, &sub) == FMOD_OK && sub != 0)
-            {
-                if (GetChannelGroupPositionMs(sub, positionMs))
-                    return true;
-            }
-        }
-    }
-    return false;
-}
 
 // From src/Audio/0x005BF380_GetChannelGroupSoundLengthMs.cpp
 #ifndef WIN32
 #define WIN32
 #endif
 
-// FUNCTION: 0x005BF380
-bool GetChannelGroupSoundLengthMs(FMOD::ChannelGroup *channelGroup, unsigned int *outLengthMs)
-{
-    if (channelGroup == 0)
-        return false;
-    FMOD::ChannelGroup *group;
-    int numGroups;
-    FMOD::Sound *sound;
-    int numChannels;
-    if (channelGroup->getNumChannels(&numChannels) != FMOD_OK)
-        return false;
-    for (int i = 0; i < numChannels; ++i)
-    {
-        FMOD::Channel *channel;
-        if (channelGroup->getChannel(i, &channel) == FMOD_OK && channel != 0 &&
-            channel->getPosition(outLengthMs, FMOD_TIMEUNIT_MS) == FMOD_OK)
-        {
-
-            if (channel->getCurrentSound(&sound) == FMOD_OK &&
-                sound->getLength(outLengthMs, FMOD_TIMEUNIT_MS) == FMOD_OK)
-                return true;
-        }
-    }
-    if (channelGroup->getNumGroups(&numGroups) == FMOD_OK)
-    {
-        for (int j = 0; j < numGroups; ++j)
-        {
-
-            if (channelGroup->getGroup(j, &group) == FMOD_OK && group != 0 &&
-                GetChannelGroupSoundLengthMs(group, outLengthMs))
-                return true;
-        }
-    }
-    return false;
-}
-
 // From src/Audio/0x005BF470_SetChannelGroupPositionMs.cpp
 #ifndef WIN32
 #define WIN32
 #endif
 
-// FUNCTION: 0x005BF470
-bool SetChannelGroupPositionMs(FMOD::ChannelGroup *group, unsigned int positionMs)
-{
-    if (group == 0)
-        return false;
-    int numChannels;
-    int numGroups;
-    FMOD::Channel *channel;
-    FMOD::ChannelGroup *sub;
-    if (group->getNumChannels(&numChannels) != FMOD_OK)
-        return false;
-    for (int i = 0; i < numChannels; ++i)
-    {
-        if (group->getChannel(i, &channel) == FMOD_OK && channel != 0)
-        {
-            if (channel->setPosition(positionMs, FMOD_TIMEUNIT_MS) == FMOD_OK)
-                return true;
-        }
-    }
-    if (group->getNumGroups(&numGroups) == FMOD_OK)
-    {
-        for (int j = 0; j < numGroups; ++j)
-        {
-            if (group->getGroup(j, &sub) == FMOD_OK && sub != 0)
-            {
-                if (SetChannelGroupPositionMs(sub, positionMs))
-                    return true;
-            }
-        }
-    }
-    return false;
-}
-
 // From src/Audio/0x005C02D0_FMODFileCloseCallback.cpp
 // Candidate for 0x005C02D0 FMODFileCloseCallback.
-
-// FUNCTION: 0x005C02D0
-FMOD_RESULT F_CALLBACK FMODFileCloseCallback(void *handle, void *userData)
-{
-    FMODFileHandle *h = static_cast<FMODFileHandle *>(handle);
-    if (h == 0)
-    {
-        return (FMOD_RESULT)(int)((char *)h + 0x25);
-    }
-    if (h->file != 0)
-    {
-        delete h->file;
-    }
-    else
-    {
-        h->resource.Release();
-    }
-    h->~FMODFileHandle();
-    ::operator delete(h);
-    return FMOD_OK;
-}
 
 // From src/Audio/0x005C4140_CreateReverbChannelGroup.cpp
 // Candidate for 0x005C4140 CreateReverbChannelGroup.
@@ -214,25 +45,6 @@ FMOD_RESULT F_CALLBACK FMODFileCloseCallback(void *handle, void *userData)
 namespace EclipsePrivate
 {
 extern ECBase::ECDynArray<ReverbChannelGroup *> g_reverbChannelGroups;
-}
-
-// FUNCTION: 0x005C4140
-EclipsePrivate::ReverbChannelGroup *__cdecl CreateReverbChannelGroup(const ECBase::ECString &name, int index,
-                                                                     EclipsePrivate::ReverbChannelGroup *parent,
-                                                                     bool withDsp)
-{
-    EclipsePrivate::ReverbChannelGroup *group = new EclipsePrivate::ReverbChannelGroup();
-    {
-        EclipsePrivate::ReverbChannelGroup *entry = group;
-        ECBase::PoolCharString s = const_cast<ECBase::ECString &>(name).ToNarrow();
-        if (group->CreateGroupAndDSP(s.c_str(), index, parent, 0))
-        {
-            EclipsePrivate::g_reverbChannelGroups.push_back(entry);
-            return group;
-        }
-        delete group;
-        return 0;
-    }
 }
 
 // From src/Audio/0x005B7220_SoundManager_TestOcclusion.cpp

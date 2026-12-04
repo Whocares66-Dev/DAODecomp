@@ -4,20 +4,6 @@
 
 #include <math.h>
 
-// From src/Camera/0x005C8480_CCameraFixedPolicy_DistanceXY.cpp
-// FUNCTION: 0x005C8480
-float Layout::DistanceXY(const Math::Vector4f *pos, Chunk *chunk)
-{
-    Math::Vector4f p;
-    p.x = pos->x;
-    p.y = pos->y;
-    p.z = 0.0f;
-    float squared = chunk->box120.DistanceSquared(&p);
-    double d = sqrt(squared);
-    float r = (float)d;
-    return r;
-}
-
 // From src/Camera/0x005CB860_CCameraFixedPolicy_Decide.cpp
 // FUNCTION: 0x005CB860
 void CCameraFixedPolicy::Decide(Layout *param1, EC::ChunkViewer *param2, Chunk *param3, int *out)
@@ -37,7 +23,7 @@ void CCameraFixedPolicy::Decide(Layout *param1, EC::ChunkViewer *param2, Chunk *
     {
         q.v = param2->position.v;
     }
-    float dist = param1->DistanceXY(&q, param3);
+    float dist = static_cast<CCameraFixedPolicy *>(static_cast<void *>(param1))->DistanceXY(&q, param3);
     unsigned idx = 0;
     while (idx < count)
     {
