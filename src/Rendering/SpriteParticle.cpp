@@ -190,7 +190,7 @@ void GraphicsStructures::SpriteParticle::Update(void *emitter, void *params, flo
     if (DAT_00AFA650 > *target.lengthSquared)
     {
         Math::Vector4f temp;
-        direction.v = *reinterpret_cast<const __m128 *>(Vector3::Normalized(&AsVector3(temp.v), target.fallback));
+        direction.v = *reinterpret_cast<const __m128 *>(Vector3::Normalized(&AsVector3(temp.v), *target.fallback));
     }
     else
     {
@@ -486,7 +486,7 @@ void GraphicsStructures::SpriteParticle::UpdateOrientation(void *updateContext, 
     case 3:
     case 4: {
         __declspec(align(16)) Vector3 direction =
-            settings.orientationMode == 3 ? *Vector3::Normalized(VectorOutput(unitVelocity), &AsVector3(velocity))
+            settings.orientationMode == 3 ? *Vector3::Normalized(VectorOutput(unitVelocity), AsVector3(velocity))
                                           : AsVector3(Vector3f::UnitZ().simd);
         bool aligned = AlignParticleAxes(*this, context, direction, axis, dt, basis, spinAxesRight, spinAxesUp, inner,
                                          rotatedA, rotatedB, side);

@@ -338,21 +338,18 @@ void __cdecl Vector3::NormalizedPair(const Vector3 &a, const Vector3 &b, float *
 
 // From src/Core/0x0057BEC0_Vector3_Normalized.cpp
 // FUNCTION: 0x0057BEC0
-inline __declspec(noinline) Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 *in)
+Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 &in)
 {
-    float len2 = in->x * in->x + in->y * in->y + in->z * in->z;
+    float len2 = in.x * in.x + in.y * in.y + in.z * in.z;
     float r;
     _mm_store_ss(&r, _mm_rsqrt_ss(_mm_load_ss(&len2)));
-    float ty = in->y * r;
-    float tz = in->z * r;
-    out->x = in->x * r;
+    float ty = in.y * r;
+    float tz = in.z * r;
+    out->x = in.x * r;
     out->y = ty;
     out->z = tz;
     return out;
 }
-
-extern __declspec(selectany)
-Vector3 *(__cdecl *const g_vector3NormalizedEntry)(Vector3 *, const Vector3 *) = &Vector3::Normalized;
 
 // FUNCTION: 0x0057C4F0 Vector3f::UnitZ
 extern __declspec(selectany) const Vector3f &(*const g_vector3UnitZEntry)() = &Vector3f::UnitZ;

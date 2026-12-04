@@ -50,8 +50,10 @@ struct Vector3
     } // 0x004EDE20
 
     static Vector3 *Normalized(Vector3 *__restrict out,
-                               const Vector3 *v);  // 0x00451A30 (also 0x0057BEC0)
-    static Vector3f Normalized(const Vector3f &v); // 0x00451A30, aligned input and result
+                               const Vector3 *v); // 0x00451A30
+    static Vector3 *__cdecl Normalized(Vector3 *out,
+                                       const Vector3 &v); // 0x0057BEC0 (rsqrtss, SpriteParticle)
+    static Vector3f Normalized(const Vector3f &v);        // 0x00451A30, aligned input and result
     static void __cdecl NormalizedPair(const Vector3 &a, const Vector3 &b, float *outA, float *outB); // 0x0057BDF0
     static Vector3 __cdecl Normalized(const Vector3 &v); // 0x00451A30 (return-by-value ABI)
     static bool Equals(const Vector3 *a,
