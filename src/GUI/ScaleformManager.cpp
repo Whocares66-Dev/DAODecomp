@@ -89,7 +89,7 @@ template __declspec(noinline) bool std::vector<GuiMovie *>::empty() const;
 template void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Texture> >::Clear(bool release);
 
 template <>
-inline __declspec(noinline) std::pair<std::set<GuiMovie *>::const_iterator, bool>::pair() : first(), second()
+inline __declspec(noinline) std::pair<std::multiset<GuiMovie *>::const_iterator, bool>::pair() : first(), second()
 {
 }
 template <> __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator, bool>::pair() : first(), second()

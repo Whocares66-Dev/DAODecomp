@@ -18,7 +18,7 @@
 template <class T> class DefaultSet
 {
   public:
-    typedef std::set<T> Set;
+    typedef std::multiset<T> Set;
     typedef std::pair<typename Set::const_iterator, bool> Iterator;
     typedef std::pair<typename Set::iterator, bool> MutableIterator;
     // Out of line in the exe (each owner calls them); defined per instantiation

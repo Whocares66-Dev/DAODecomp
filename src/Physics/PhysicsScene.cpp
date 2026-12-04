@@ -183,7 +183,7 @@ struct ControllerHitReportBlock
 
 // Out-of-line VC8 template members as the exe calls them.
 template <>
-inline __declspec(noinline) std::pair<std::set<Physics::PhysicsActor *>::const_iterator, bool>::pair()
+inline __declspec(noinline) std::pair<std::multiset<Physics::PhysicsActor *>::const_iterator, bool>::pair()
     : first(), second()
 {
 }

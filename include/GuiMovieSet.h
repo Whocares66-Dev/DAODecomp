@@ -13,7 +13,7 @@ struct LayerLess
 class GuiMovieSet
 {
   public:
-    typedef std::set<GuiMovie *, LayerLess> Set;
+    typedef std::multiset<GuiMovie *, LayerLess> Set;
     typedef Set::const_iterator iterator;
 
     void DeleteAll(); // 0x00512000

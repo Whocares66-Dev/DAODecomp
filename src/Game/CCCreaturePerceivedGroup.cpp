@@ -16,7 +16,7 @@ template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsign
 // call to its constructor (0x005389F0), while IsPerceivingHostiles 0x006AC230
 // there expands the same constructor; one unit cannot do both (an explicit
 // specialization after the implicit use is error C2908).
-template __declspec(noinline) std::pair<std::set<int>::const_iterator, bool>::pair();
+template __declspec(noinline) std::pair<std::multiset<int>::const_iterator, bool>::pair();
 
 // FUNCTION: 0x006B8470
 void CCCreature::QueuePerceivedOfGroup(unsigned int group)

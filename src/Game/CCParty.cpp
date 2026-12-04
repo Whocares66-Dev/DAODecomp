@@ -3051,7 +3051,7 @@ void CCParty::RegisterClass()
 extern CRules *g_rules;
 
 template __declspec(noinline) void std::_Tree<
-    std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear();
+    std::_Tset_traits<int, std::less<int>, std::allocator<int>, true> >::clear();
 
 // FUNCTION: 0x00631F30
 void CCParty::UpdateSurvival()

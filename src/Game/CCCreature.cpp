@@ -239,7 +239,7 @@ class CreatureProperties;
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 template __declspec(noinline) void std::_Tree<
-    std::_Tset_traits<int, std::less<int>, std::allocator<int>, false> >::clear();
+    std::_Tset_traits<int, std::less<int>, std::allocator<int>, true> >::clear();
 
 class CCCreature;
 
@@ -11395,7 +11395,7 @@ void CCCreature::CreatePhysicsController(float a, float b)
     UpdateControllerExtents();
 }
 
-template <> inline __declspec(noinline) std::pair<std::set<int>::iterator, bool>::pair() : first(), second()
+template <> inline __declspec(noinline) std::pair<std::multiset<int>::iterator, bool>::pair() : first(), second()
 {
 }
 
