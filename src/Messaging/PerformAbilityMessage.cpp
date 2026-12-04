@@ -175,54 +175,6 @@ unsigned int PerformPrimaryActionOnTargetUnderCursorMessage::GetType::s_guard;
 
 void FUN_00AD8230();
 
-__forceinline RimLoadedMessage::NameStorage::NameStorage()
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString();
-}
-
-__forceinline RimLoadedMessage::NameStorage::NameStorage(const NameStorage &other)
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(
-        *reinterpret_cast<const ECBase::ECString *>(other.storage));
-}
-
-__forceinline RimLoadedMessage::NameStorage::NameStorage(const ECBase::ECString &name)
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(name);
-}
-
-__forceinline RimLoadedMessage::NameStorage::~NameStorage()
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
-}
-
-__forceinline RimLoadedMessage::NameStorage &RimLoadedMessage::NameStorage::operator=(const NameStorage &other)
-{
-    *reinterpret_cast<ECBase::ECString *>(storage) = *reinterpret_cast<const ECBase::ECString *>(other.storage);
-    return *this;
-}
-
-__forceinline RimUnloadedMessage::NameStorage::NameStorage()
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString();
-}
-
-__forceinline RimUnloadedMessage::NameStorage::NameStorage(const NameStorage &other)
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(
-        *reinterpret_cast<const ECBase::ECString *>(other.storage));
-}
-
-__forceinline RimUnloadedMessage::NameStorage::NameStorage(const ECBase::ECString &name)
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(name);
-}
-
-__forceinline RimUnloadedMessage::NameStorage::~NameStorage()
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
-}
-
 // namespace
 
 // namespace

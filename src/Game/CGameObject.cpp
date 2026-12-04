@@ -10,33 +10,6 @@
 #include "Messages/DataStream.h"
 #include <new>
 
-__forceinline RimLoadedMessage::NameStorage::NameStorage()
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString();
-}
-
-__forceinline RimLoadedMessage::NameStorage::NameStorage(const NameStorage &other)
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(
-        *reinterpret_cast<const ECBase::ECString *>(other.storage));
-}
-
-__forceinline RimLoadedMessage::NameStorage::NameStorage(const ECBase::ECString &name)
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(name);
-}
-
-__forceinline RimLoadedMessage::NameStorage::~NameStorage()
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
-}
-
-__forceinline RimLoadedMessage::NameStorage &RimLoadedMessage::NameStorage::operator=(const NameStorage &other)
-{
-    *reinterpret_cast<ECBase::ECString *>(storage) = *reinterpret_cast<const ECBase::ECString *>(other.storage);
-    return *this;
-}
-
 // From src/Game/0x006042C0_CGameObject_ReadFields.cpp
 // FUNCTION: 0x006042C0
 int CGameObject::ReadFields(CResGFF *gff, unsigned int *gffStruct, unsigned int flags)

@@ -5,24 +5,6 @@
 Messages::ClassInfo RimUnloadedMessage::s_classInfo = {-1, 0};
 unsigned int RimUnloadedMessage::GetType::s_guard;
 
-__forceinline RimUnloadedMessage::NameStorage::NameStorage()
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString();
-}
-__forceinline RimUnloadedMessage::NameStorage::NameStorage(const NameStorage &other)
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(
-        *reinterpret_cast<const ECBase::ECString *>(other.storage));
-}
-__forceinline RimUnloadedMessage::NameStorage::NameStorage(const ECBase::ECString &name)
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(name);
-}
-__forceinline RimUnloadedMessage::NameStorage::~NameStorage()
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->~ECString();
-}
-
 // From src/Messaging/0x00774B10_RimUnloadedMessage_RimUnloadedMessage.cpp
 // FUNCTION: 0x00774B10
 RimUnloadedMessage::RimUnloadedMessage()

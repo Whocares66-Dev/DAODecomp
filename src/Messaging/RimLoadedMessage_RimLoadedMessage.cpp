@@ -6,17 +6,6 @@
 #include "ECBase/ECString.h"
 #include <new>
 
-__forceinline RimLoadedMessage::NameStorage::NameStorage()
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString();
-}
-
-__forceinline RimLoadedMessage::NameStorage::NameStorage(const NameStorage &other)
-{
-    reinterpret_cast<ECBase::ECString *>(storage)->ECBase::ECString::ECString(
-        *reinterpret_cast<const ECBase::ECString *>(other.storage));
-}
-
 // From src/Messaging/0x007749E0_RimLoadedMessage_RimLoadedMessage.cpp
 // FUNCTION: 0x007749E0
 RimLoadedMessage::RimLoadedMessage()
