@@ -1,16 +1,16 @@
 {
  "exe_filled_bytes": {
-  "code_needed": 289384,
-  "code_not_needed": 293180,
-  "code_source": 6595334,
+  "code_needed": 288959,
+  "code_not_needed": 293473,
+  "code_source": 6595466,
   "code_total": 7177898,
-  "data_needed": 115410,
-  "data_not_needed": 117823
+  "data_needed": 115454,
+  "data_not_needed": 118648
  },
  "functions": {
-  "exe-filled (needed)": 3312,
-  "exe-filled (not needed)": 243,
-  "source": 56062
+  "exe-filled (needed)": 3310,
+  "exe-filled (not needed)": 259,
+  "source": 56048
  },
  "kinds": {
   "CRT": {
@@ -21,20 +21,20 @@
   },
   "EH funclet": {
    "differs": 0,
-   "identical": 26309,
+   "identical": 26332,
    "mispaired": 27,
-   "no_exe_address": 557
+   "no_exe_address": 531
   },
   "EH handler stub": {
    "differs": 0,
-   "identical": 9451,
+   "identical": 9449,
    "no_exe_address": 442
   },
   "deleting destructor": {
    "differs": 0,
-   "identical": 2892,
+   "identical": 2884,
    "mispaired": 8,
-   "no_exe_address": 622
+   "no_exe_address": 629
   },
   "import thunk / SDK library (NxCharacter)": {
    "differs": 0,
@@ -153,14 +153,14 @@
   },
   "initializer / atexit": {
    "differs": 1,
-   "identical": 1297,
-   "no_exe_address": 471
+   "identical": 1290,
+   "no_exe_address": 478
   },
   "library: NXU (PhysX NxuStream2 + its TinyXML)": {
    "differs": 3,
-   "identical": 1786,
+   "identical": 1787,
    "mispaired": 44,
-   "no_exe_address": 1859
+   "no_exe_address": 1858
   },
   "library: TinyXML": {
    "differs": 0,
@@ -195,25 +195,25 @@
    "no_exe_address": 19
   },
   "other C++ function": {
-   "differs": 122,
-   "identical": 4019,
+   "differs": 121,
+   "identical": 4031,
    "mispaired": 261,
-   "no_exe_address": 7467
+   "no_exe_address": 7463
   },
   "template instance": {
-   "differs": 289,
-   "identical": 17597,
-   "mispaired": 1741,
-   "no_exe_address": 37206
+   "differs": 288,
+   "identical": 17596,
+   "mispaired": 1740,
+   "no_exe_address": 37361
   },
   "thunk (vcall / adjustor)": {
-   "differs": 1,
+   "differs": 0,
    "identical": 92,
    "mispaired": 1,
-   "no_exe_address": 66
+   "no_exe_address": 67
   }
  },
- "mispaired_count": 2109,
+ "mispaired_count": 2108,
  "redirected": {
   "0x00403840": "library function ?storeBuffer@ImportMemoryReadBuffer@NXU@@UAEAAVNxStream@@PBXI@Z (no identical pair)",
   "0x00403C70": "library function ?GetOrigin@CLCDBase@@UAEAAUtagPOINT@@XZ (no identical pair)",
@@ -233,7 +233,7 @@
   "0x00435840": "annotated ?FUN_00435840@ConnectionState12@Fesl@@QAEXPBD@Z (calls a differing copy of ours: ??$SendRequest@VCon",
   "0x004358F0": "annotated ?vf48@ConnectionState12@Fesl@@UAEXH@Z (calls a differing copy of ours: ??$SendRequest@VConnectionSta",
   "0x00436020": "annotated ?FUN_00436020@ConnectionState11@Fesl@@QAEXPBVAccou (calls a differing copy of ours: ??$SendRequest@V",
-  "0x00436840": "annotated ?OnActivate@ConnectionState12@Fesl@@UAEXH@Z (calls a differing copy of ours: ??$SendRequest@VConnect",
+  "0x00436840": "annotated ?OnActivate@ConnectionState12@Fesl@@UAEXPBX@Z (calls a differing copy of ours: ??$SendRequest@VConne",
   "0x0043AF10": "annotated ?Sort@AchievementAwardList@Fesl@@UAEXP6AHPBVAchiev (calls a differing copy of ours: ??$insertion_sor",
   "0x0043C740": "annotated ?PrimarySlot38@AchievementManagerImpl@Fesl@@UAEXPB (calls a differing copy of ours: ??$SendRequest@U",
   "0x004431A0": "library function ?GetObjectType@CLCDBase@@UAE?BW4LGObjectType@@XZ (no identical pair)",
@@ -286,7 +286,7 @@
   "0x004B7660": "library function ?Blank@TiXmlText@@IBE_NXZ (no identical pair)",
   "0x004C77F0": "annotated ??0RimMap@ECResMan@@QAE@URimEntry@1@@Z (calls a differing copy of ours: ??0?$hash_map@VECString@ECBa",
   "0x004C7C50": "annotated ?IndexSourceByType@ResMan@ECResMan@@QAEXPAVResourc (calls a differing copy of ours: ?Insert@?$ECList",
-  "0x004C7EA0": "annotated ?AddSource@ResMan@ECResMan@@QAE_NPAVECString@ECBas (calls a differing copy of ours: ?Insert@?$ECList",
+  "0x004C7EA0": "annotated ?AddSource@ResMan@ECResMan@@QAE_NPBVECString@ECBas (calls a differing copy of ours: ?Insert@?$ECList",
   "0x004CCAE0": "library function ?getBaseType@C_Mesh@NXU@@UBE?AW4CELEMENT@2@XZ (no identical pair)",
   "0x004CE240": "library function ?getArrayType@C_NameArray@NXU@@UBE?AW4ArrayType@2@XZ (no identical pair)",
   "0x004CE3F0": "template instance ??A?$hash_map@PAVECString@ECBase@@PAVResou (calls a differing copy of ours: ?lower_bound@?$_",
@@ -306,9 +306,8 @@
   "0x004E0B30": "annotated ??1GdaStore@@QAE@XZ (calls a differing copy of ours: ?erase@?$_Tree@V?$_Tmap_traits@IPAVM2DA@@U?$les",
   "0x004E0BF0": "annotated ?Load@GdaStore@@QAEXXZ (calls a differing copy of ours: ?clear@?$list@VECString@ECBase@@V?$allocator",
   "0x004E2900": "annotated ?Clear@IniFile@@QAEXXZ (calls a differing copy of ours: ?clear@?$list@VECString@ECBase@@V?$allocator",
-  "0x004E8960": "annotated ?ScriptVariableKey_wstring@ScriptVariableKey@@QAEP (calls a differing copy of ours: ??0ScriptVariabl",
   "0x004E9480": "annotated ??0Group@ScriptVariableNames@@QAE@V?$ECDynArray@US (calls a differing copy of ours: ??4?$vector@USlo",
-  "0x004EBF00": "annotated ?ReadWString@StructReader@Gff4@@QAEPAXPAX00@Z (calls a differing copy of ours: ?GetQword_0x0@StructR",
+  "0x004EBF00": "annotated ?ReadWString@StructReader@Gff4@@QAE?AVECString@ECB (calls a differing copy of ours: ?GetQword_0x0@St",
   "0x004EBF70": "annotated ?ReadFloat@StructReader@Gff4@@QAEMPAXPAM@Z (calls a differing copy of ours: ?GetQword_0x0@StructRead",
   "0x004EBFC0": "annotated ?ReadByte@StructReader@Gff4@@QAEEPAXPAE@Z (calls a differing copy of ours: ?GetQword_0x0@StructReade",
   "0x004EC7A0": "annotated ??0M2DA@@QAE@PB_W@Z (calls a differing copy of ours: ??0?$ECDynArray@VStructReader@Gff4@@@ECBase@@QA",
@@ -345,7 +344,6 @@
   "0x00533F70": "annotated ?WriteVertices@SpeedTreeModel@GraphicsStructures@@ (calls a differing copy of ours: ?count@?$_Tree@V",
   "0x005352A0": "annotated ??1SpeedTreeLibrary@GraphicsStructures@@UAE@XZ (calls a differing copy of ours: ?Clear@?$ECDynArray@",
   "0x005354D0": "annotated ??1KindGeometry@SpeedTreeModel@GraphicsStructures@ (calls a differing copy of ours: ??3CSpeedTreeRT@",
-  "0x00535E60": "annotated ?DeleteAllInstances@SpeedTreeForest@GraphicsStruct (calls a differing copy of ours: ?DeleteAll@?$ECD",
   "0x00538B20": "template instance ??$_Unchecked_move_backward@PAVCollisionOu (calls a differing copy of ours: ??$_Copy_backwar",
   "0x00538F60": "template instance ?_Ufill@?$vector@VCollisionOutputParameter (calls a differing copy of ours: ??$_Uninit_fill_",
   "0x00539A90": "template instance ?_Insert_n@?$vector@VCollisionOutputParame (calls a differing copy of ours: ??0CollisionOutp",
@@ -412,7 +410,6 @@
   "0x00604410": "annotated ??0CCModule@@QAE@VECString@ECBase@@@Z (calls a differing copy of ours: ??0?$ECDynArray@VTagIndexEntr",
   "0x00613B40": "annotated ??0DragonAgeGUISystem@GUI@@QAE@XZ (calls a differing copy of ours: ?resize@?$vector@PAVHighlightInfo",
   "0x0061BD30": "library function ??$fill@PAPAVCEzLcdPage@@PAV1@@std@@YAXPAPAVCEzLcdPage@@0ABQAV1@@Z (no identical pair)",
-  "0x00624CD0": "annotated ??_FScreenshotFileList@@QAEXXZ (calls a differing copy of ours: ??0ScreenshotFileList@@QAE@UScreensh",
   "0x0062C0F0": "annotated ?ClearQuickslot@CreatureAbilities@@QAEXI@Z (calls a differing copy of ours: ?EraseQuickslot@@YIXPAV?",
   "0x0062E2C0": "annotated ?CollectEntriesNotIn@AbilityChains@@SA?AV?$ECDynAr (calls a differing copy of ours: ?IndexOf@?$ECDyn",
   "0x0062E7D0": "annotated ?RefreshReadyFlags@CreatureAbilities@@QAEXPAV?$ECD (calls a differing copy of ours: ??4?$vector@U?$p",
@@ -427,7 +424,6 @@
   "0x0064D250": "library function ?readWord@ImportMemoryWriteBuffer@NXU@@UBEGXZ (no identical pair)",
   "0x0064D520": "annotated ??0GameModePregame@@QAE@PAVGameModeController@@PAV (calls a differing copy of ours: ??0?$ECDynArray@",
   "0x0064D7A0": "annotated ?HandleMessage_RefreshCreditEntriesMessage@GameMod (calls a differing copy of ours: ??0?$vector@VAdd",
-  "0x00654E40": "annotated ?ADDITEMSUBITEM@ScriptCommand@@QAEHHH@Z (calls a differing copy of ours: ??0GameMessage@Messages@@QA",
   "0x00673280": "annotated ?COMMANDMOVETOMULTILOCATIONS@ScriptCommand@@QAEHHH (calls a differing copy of ours: ?DeleteAll@?$ECD",
   "0x00673FB0": "annotated ?GETEFFECTSBYCREATOR@ScriptCommand@@QAEHHH@Z (calls a differing copy of ours: ?Clear@?$ECDynArray@PA",
   "0x00674AF0": "annotated ?CopyGameDefinedStructure@CVirtualMachineCommands@ (calls a differing copy of ours: ??0CScriptLocati",
@@ -1318,7 +1314,7 @@
  },
  "redirected_by_category": {
   "EH": 62,
-  "annotated": 271,
+  "annotated": 267,
   "definition that supplies no source piece": 17,
   "duplicate": 1,
   "global/static": 74,
@@ -1328,5 +1324,5 @@
   "library:": 2,
   "template": 39
  },
- "redirected_count": 1100
+ "redirected_count": 1096
 }
