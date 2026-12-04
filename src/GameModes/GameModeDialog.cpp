@@ -54,7 +54,6 @@ bool IsLogSuppressed();
 #include "SkipDialogMessage.h"
 #include "SmartData/Attribute.h"
 #include "SoundManager.h"
-#include "Stub.h"
 #include "WideStringStream.h"
 #include <vector>
 #include "Math/Vector3f.h"

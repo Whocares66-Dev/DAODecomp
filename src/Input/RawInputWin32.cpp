@@ -3,7 +3,6 @@
 #include "CClientOptions.h"
 #include "Eclipse/PlatformWin32.h"
 #include "EclipseGame.h"
-#include "Stub.h"
 extern CClientOptions *g_ClientOptions;
 struct AxisTemps
 {

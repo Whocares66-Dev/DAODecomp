@@ -32,7 +32,6 @@
 #include "CameraControllerExplore.h"
 #include <ostream>
 #include "WideStringStream.h"
-#include "Stub.h"
 #include "Math/Vector3.h"
 #include "Math/Vector4f.h"
 #include "Game/ScriptConstants.h"
@@ -1168,7 +1167,7 @@ int CSCommandHandler::EndShared(Command *command, CCObject *object)
             anim->rootMotion.runWithoutClip = 0;
         }
     }
-    ((Stub *)object)->NoOp();
+    object->OnCommandCleared();
     return 1;
 }
 

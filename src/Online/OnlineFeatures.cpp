@@ -5248,6 +5248,11 @@ __declspec(noinline) void OnlineFeatures::OnOfferBanned(void *)
 {
 }
 
+// folded in the exe with Stub::NoOp (0x005BDCF0)
+__declspec(noinline) void OnlineFeatures::RefreshEntitlements()
+{
+}
+
 void OnlineFeatures::vf60(int, int, int)
 {
 }

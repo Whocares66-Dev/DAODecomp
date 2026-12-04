@@ -45,7 +45,6 @@
 #include "ContentManager.h"
 #include "IGUISystem.h"
 #include "GUI/DragonAgeGUISystem.h"
-#include "Stub.h"
 #include "GUIISOEntry.h"
 #include "BuyDownloadMessage.h"
 #include "PopupData.h"

@@ -4,7 +4,6 @@
 // files; offsets checked below. sizeof 0x1 (structs.csv / matched files), 0
 // virtual slots own, 7 overrides.
 #include "GUI/GUIScene.h"
-#include "Stub.h"
 #include <stddef.h>
 class AddInDisableMessage;
 class AddInEnableMessage;

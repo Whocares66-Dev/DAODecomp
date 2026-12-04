@@ -8,7 +8,6 @@
 #include "Physics/IPhysicsScene.h"
 #include "Physics/BoxShapePrototype.h"
 #include "Graphics/IRenderableNode.h"
-#include "Stub.h"
 #include "CSpeedWind.h"
 #include "Eclipse/IGraphicsInternal.h"
 

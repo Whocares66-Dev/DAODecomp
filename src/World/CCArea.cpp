@@ -94,7 +94,6 @@ __forceinline DefaultHashMap<ECBase::ECString, AreaIdList *>::DefaultHashMap(Are
 #include "ResRef.h"
 #include "SEffectsHolder.h"
 #include "VisualEffectParams.h"
-#include "Stub.h"
 void ProfileLoadTag(int);
 #include "CGameEffect.h"
 #include "CResARE.h"

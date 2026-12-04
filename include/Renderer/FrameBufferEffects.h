@@ -32,7 +32,6 @@ namespace Graphics
 class Texture;
 } // namespace Graphics
 #include "Eclipse/IGraphicsInternal.h"
-#include "Stub.h"
 class Resources;
 #include "Gff4/Field.h"
 #include "Gff4/ListReader.h"

@@ -3,7 +3,6 @@
 
 #include "WorldDatabase.h"
 #include "EC/GameObjectProxy.h"
-#include "Stub.h"
 
 WorldDatabase *g_worldDatabase;
 

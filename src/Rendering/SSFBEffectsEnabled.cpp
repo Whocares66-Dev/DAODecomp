@@ -19,7 +19,6 @@ bool g_frameEffectsEnabled;
 #include "Graphics/MaterialParameterNames.h"
 #include <string.h>
 #include "dao_vc8_intrin.h"
-#include "Stub.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "ECBase/ECString.h"
 #include "Math/VectorUA4f.h"

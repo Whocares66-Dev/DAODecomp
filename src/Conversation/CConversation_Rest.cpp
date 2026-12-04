@@ -48,7 +48,6 @@ template <> __forceinline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 #include "SoundManager.h"
 #include "ECLog.h"
 #include "EngineServices.h"
-#include "Stub.h"
 #include "Graphics/IBaseObject.h"
 #include "Graphics/IAnimatable.h"
 #include <intrin.h>

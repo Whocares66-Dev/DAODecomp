@@ -8,7 +8,6 @@
 #include "ECMemory/Pools.h"
 #include "ECPrivate/MemoryManager.h"
 #include "Multithreading/ScopedLock.h"
-#include "Stub.h"
 #include <stdio.h>
 #include <stdarg.h>
 #include <wchar.h>

@@ -5,7 +5,6 @@
 #include "Graphics/GraphicsCapabilitiesDriver.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/TextureVolume.h"
-#include "Stub.h"
 #include "dao_vc8_intrin.h"
 #include <d3d9.h>
 #include <ddraw.h>

@@ -2,7 +2,6 @@
 // (tools/tu_restore.py).
 
 #include <wchar.h>
-#include "Stub.h"
 #include "Multithreading/Mutex.h"
 #include "FixedArray.h"
 #include <windows.h>

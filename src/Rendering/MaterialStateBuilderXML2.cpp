@@ -10,7 +10,6 @@
 // From src/Rendering/0x004FCCE0_Graphics_MaterialShader_MaterialShader.cpp
 
 #include "Graphics/MaterialStateBuilderXML2.h"
-#include "Stub.h"
 #include "Graphics/MaterialState.h"
 #include "String/String.h"
 
@@ -141,7 +140,7 @@ void Graphics::MaterialStateBuilderXML2::EndElement(unsigned short *name)
         lists.pop_back();
         if (lists.empty() == 1)
         {
-            ((Stub *)((Stub *)&synch)->GetDword_0x0())->NoOp();
+            synch.Get()->Finalize();
             flag1C = 1;
         }
     }

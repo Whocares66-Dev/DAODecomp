@@ -3,7 +3,7 @@
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "Stub.h"
+#include "CClientOptions.h"
 #include "EclipseGame.h"
 #include <LocString.h>
 
@@ -188,8 +188,7 @@ bool CTlkTable::LoadFile(const ECBase::ECString &stem, const ECBase::ECString &n
 bool CTlkTable::LoadTables(const ECBase::ECString &name)
 {
     ECBase::ECString stem(name);
-    ECBase::ECString lang =
-        L"_" + *static_cast<const ECBase::ECString *>(((Stub *)((char *)g_ClientOptions + 0x118))->GetAddress_0xC());
+    ECBase::ECString lang = L"_" + *g_ClientOptions->attr118.GetValueAddress();
 
     if (!ECResMan::Manager()->HasResource(stem + lang + ".tlk"))
     {

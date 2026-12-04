@@ -41,6 +41,7 @@ class MaterialState : public Multithreading::SynchSafePointerList<MaterialState>
                          const ECBase::ECString &texture);  // 0x004FB8B0
     void SetName(const ECBase::ECString &name);             // 0x0050C500
     void Clone(void *into);                                 // 0x004FBA20
+    void Finalize();                                        // 0x005BDCF0 (folded no-op)
     ECBase::ECString name;                                  // +0x08 (0x004FB734)
     bool valid;                                             // +0x24 (0x004FB78E)
     ECBase::ECDynArray<DeviceStatePair> deviceStates;       // +0x28 (0x004FB743)

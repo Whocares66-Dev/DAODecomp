@@ -3,7 +3,6 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
-#include "Stub.h"
 #include "CClientExoApp.h"
 #include "CCModule.h"
 #include "SmartData/Attribute.h"
@@ -85,7 +84,7 @@ int ScriptCommand::SETLOCALPLAYER(int, int)
         }
         if (sb != 0)
         {
-            key.ScriptVariableKey_wstring((void *)((Stub *)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
+            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             sb->ForScript_SetLocalPlayer(&key, *structure, 0, true);
         }
     }

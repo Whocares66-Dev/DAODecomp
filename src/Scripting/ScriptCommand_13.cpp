@@ -3,7 +3,6 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
-#include "Stub.h"
 #include "CClientExoApp.h"
 #include "CGameEffect.h"
 #include "CCModule.h"
@@ -121,7 +120,7 @@ int ScriptCommand::SETLOCALOBJECT(int, int)
         if (backend != 0)
         {
             ScriptVariableKey &key = *(ScriptVariableKey *)locals.keyStorage;
-            key.ScriptVariableKey_wstring(((Stub *)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
+            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalObject(&key, value, 0, true);
         }
     }

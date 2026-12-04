@@ -12,7 +12,7 @@
 #include "ContentManager.h"
 #include "AddInsManager.h"
 #include "PopupData.h"
-#include "Stub.h"
+#include "PRCInstalledContent.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MessageHandler.h"
@@ -100,7 +100,7 @@ bool GUI::GUIContentManager::HandleMessage_AddInEnableMessage(const ::AddInEnabl
                 if (EclipseGame::Get() != 0)
                 {
                     if (EclipseGame::Get()->GetAddInManager()->HasPrerequisites(
-                            *(const ECBase::ECString *)((Stub *)(id + 0xd0))->GetAddress_0xC()))
+                            *reinterpret_cast<PRCInstalledContent *>(id)->aD0.GetValueAddress()))
                     {
                         PopupData popup;
                         ECBase::ECString command(L"PRCContentManager.GUIPRCDialogResult 1 ");
@@ -121,7 +121,7 @@ bool GUI::GUIContentManager::HandleMessage_AddInEnableMessage(const ::AddInEnabl
                     }
                 }
                 EclipseGame::Get()->GetAddInManager()->EnableAddIn(
-                    *(const ECBase::ECString *)((Stub *)(id + 0xf8))->GetAddress_0xC(), true, false);
+                    *reinterpret_cast<PRCInstalledContent *>(id)->microContentId.GetValueAddress(), true, false);
                 EclipseGame::Get()->GetAddInManager()->MarkAddInsXmlDirty();
                 RefreshData();
                 cm->MarkStatusDirty();
@@ -146,7 +146,7 @@ bool GUI::GUIContentManager::HandleMessage_AddInDisableMessage(const ::AddInDisa
                 if (EclipseGame::Get() != 0)
                 {
                     if (EclipseGame::Get()->GetAddInManager()->HasPrerequisites(
-                            *(const ECBase::ECString *)((Stub *)(id + 0xd0))->GetAddress_0xC()))
+                            *reinterpret_cast<PRCInstalledContent *>(id)->aD0.GetValueAddress()))
                     {
                         PopupData popup;
                         ECBase::ECString command(L"PRCContentManager.GUIPRCDialogResult 2 ");
@@ -167,7 +167,7 @@ bool GUI::GUIContentManager::HandleMessage_AddInDisableMessage(const ::AddInDisa
                     }
                 }
                 EclipseGame::Get()->GetAddInManager()->Disable(
-                    *(const ECBase::ECString *)((Stub *)(id + 0xf8))->GetAddress_0xC(), true, false);
+                    *reinterpret_cast<PRCInstalledContent *>(id)->microContentId.GetValueAddress(), true, false);
                 EclipseGame::Get()->GetAddInManager()->MarkAddInsXmlDirty();
                 RefreshData();
                 cm->MarkStatusDirty();
@@ -205,13 +205,13 @@ bool GUI::GUIContentManager::HandleMessage_GUIPRCDialogResultMessage(const ::GUI
             if (choice == 0)
             {
                 EclipseGame::Get()->GetAddInManager()->Disable(
-                    *(const ECBase::ECString *)((Stub *)(id + 0xd0))->GetAddress_0xC(), 1, (unsigned char)choice);
+                    *reinterpret_cast<PRCInstalledContent *>(id)->aD0.GetValueAddress(), 1, (unsigned char)choice);
             }
         }
         else
         {
             EclipseGame::Get()->GetAddInManager()->EnableAddIn(
-                *(const ECBase::ECString *)((Stub *)(id + 0xd0))->GetAddress_0xC(), 1, 0);
+                *reinterpret_cast<PRCInstalledContent *>(id)->aD0.GetValueAddress(), 1, 0);
         }
         EclipseGame::Get()->GetAddInManager()->MarkAddInsXmlDirty();
         RefreshData();

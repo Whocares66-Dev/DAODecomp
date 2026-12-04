@@ -3,7 +3,6 @@
 #include "ECBase/ECString.h"
 #include "Animation/AnimationManager.h"
 #include "Graphics/ISceneInstance.h"
-#include "Stub.h"
 #include "Graphics/ISceneSubManager.h"
 #include "Graphics/MaterialStateManager.h"
 #include "Renderer/ICameraInternal.h"

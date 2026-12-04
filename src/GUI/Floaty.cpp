@@ -6,7 +6,6 @@
 #include "GUI/ScaleformManager.h"
 #include "GuiMovie.h"
 #include "gfx/GFxPlayer.h"
-#include "Stub.h"
 #include "Floaty.h"
 #include "StatsFloaty.h"
 #include "MessageFloaty.h"

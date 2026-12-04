@@ -5,7 +5,6 @@
 #include "EngineServices.h"
 #include "GdaStore.h"
 #include "ModuleResourceManager.h"
-#include "Stub.h"
 
 bool IsLogSuppressed();
 #include "EclipseGame.h"

@@ -49,7 +49,6 @@
 #include "DetachRuneFromItemMessage.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
-#include "Stub.h"
 #include "CAppearance.h"
 #include "Resources.h"
 #include "CExoGFF.h"

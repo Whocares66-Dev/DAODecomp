@@ -37,7 +37,6 @@ bool IsLogSuppressed();
 #include "SmartData/TokenManager.h"
 #include "SoundManager.h"
 #include "CProjectileManager.h"
-#include "Stub.h"
 #include "WorldMap.h"
 #include <hash_map>
 #include <xmmintrin.h>

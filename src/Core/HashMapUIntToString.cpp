@@ -41,7 +41,6 @@
 #include "OnlineFeatures.h"
 #include "Physics/PhysicsManager.h"
 #include "SoundManager.h"
-#include "Stub.h"
 #include "WorldDatabase.h"
 #include "UpdateSplashScreenTask.h"
 #include "Resources.h"

@@ -18,7 +18,6 @@ template <> GraphicsStructures::Morph *Multithreading::SynchSafePointer<Graphics
 #include "Graphics/IBaseObject.h"
 #include "Graphics/IRenderableNode.h"
 #include "GraphicsStructures/GraphicsStructuresManager.h"
-#include "Stub.h"
 #include "TintFile.h"
 #include <math.h>
 #include <string.h>

@@ -42,7 +42,6 @@ template <> inline ECBase::ECDynArray<unsigned int>::~ECDynArray()
 #include "CDataArrays.h"
 #include <vector>
 #include "SavePresetMessage.h"
-#include "Stub.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"

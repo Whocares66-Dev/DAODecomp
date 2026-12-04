@@ -13,7 +13,6 @@
 #include "DetachRuneFromItemMessage.h"
 #include "ScriptVariableTable.h"
 #include "ScriptVariableKey.h"
-#include "Stub.h"
 #include "CGameObject.h"
 #include <new>
 #include "ItemMove.h"
@@ -1028,7 +1027,7 @@ int ScriptCommand::SETLOCALINT(int, int)
         {
             unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
             ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(keyStorage);
-            key.ScriptVariableKey_wstring(((Stub *)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
+            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             b->ForScript_SetLocalInt(&key, value, 0, true);
         }
     }
@@ -1075,7 +1074,7 @@ int ScriptCommand::SETLOCALSTRING(int, int)
         {
 
             reinterpret_cast<ScriptVariableKey *>(&keyStorage)
-                ->ScriptVariableKey_wstring(((Stub *)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
+                ->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalString((const ScriptVariableKey *)&keyStorage, &value, 0, true);
         }
     }
@@ -1108,7 +1107,7 @@ int ScriptCommand::GETLOCALPLAYER(int, int)
     unsigned int result = 0xffffffff;
     if (backend != 0)
     {
-        key->ScriptVariableKey_wstring(((Stub *)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
+        key->ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
         result = backend->ForScript_GetLocalPlayer(key);
     }
     if (g_pVirtualMachine->StackPushEngineStructure(5, (void *)result) == 0)
@@ -1205,7 +1204,7 @@ int ScriptCommand::SETLOCALEVENT(int, int)
         {
             unsigned int keyStorage[2];
             ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
-            key.ScriptVariableKey_wstring(((Stub *)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
+            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalEvent(&key, (CScriptEvent *)(const CScriptEvent *)st, 0, true);
         }
     }
@@ -1305,7 +1304,7 @@ int ScriptCommand::SETLOCALEFFECT(int, int)
         {
             unsigned int keyStorage[2];
             ScriptVariableKey &key = *(ScriptVariableKey *)keyStorage;
-            key.ScriptVariableKey_wstring(((Stub *)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
+            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalEffect(&key, st, 0, true);
         }
     }
@@ -1402,7 +1401,7 @@ int ScriptCommand::SETLOCALRESOURCE(int, int)
         }
         if (backend != 0)
         {
-            key.ScriptVariableKey_wstring(((Stub *)g_pVirtualMachine)->GetDword_0x0(), &name, 1);
+            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), &name, 1);
             backend->ForScript_SetLocalResource(&key, &res, 0, true);
         }
     }
@@ -2960,7 +2959,7 @@ int ScriptCommand::LOCATION(int, int)
     *(__m128 *)&p->orientation = *(__m128 *)&dir;
     if (g_pVirtualMachine->StackPushEngineStructure(1, p) == 0)
         return Scripting::VMError::StackOverflow;
-    ((Stub *)p)->NoOp();
+    p->~CScriptLocation();
     operator delete(p);
     return 0;
 }
@@ -3224,9 +3223,7 @@ int ScriptCommand::GETPOSITIONFROMLOCATION(int, int)
         return Scripting::VMError::StackOverflow;
     if (src != 0)
     {
-        Stub *s = (Stub *)src;
-        s->NoOp();
-        ::operator delete(s);
+        delete reinterpret_cast<CScriptLocation *>(src);
     }
     return 0;
 }
@@ -3249,9 +3246,7 @@ int ScriptCommand::SETLOCATIONPOSITION(int, int)
         return Scripting::VMError::StackOverflow;
     if (p != 0)
     {
-        float *q = p;
-        ((Stub *)p)->NoOp();
-        ::operator delete(q);
+        delete reinterpret_cast<CScriptLocation *>(p);
     }
     return 0;
 }
@@ -7925,9 +7920,7 @@ int ScriptCommand::SETROAMLOCATION(int, int)
     }
     if (data != 0)
     {
-        Stub *p = (Stub *)data;
-        p->NoOp();
-        ::operator delete(p);
+        delete data;
     }
     return 0;
 }
@@ -8413,9 +8406,7 @@ int ScriptCommand::CREATEOBJECT(int, int argc)
     {
         if (p)
         {
-            Stub *dead = (Stub *)p;
-            dead->NoOp();
-            ::operator delete(dead);
+            delete reinterpret_cast<CScriptLocation *>(p);
             p = 0;
         }
         return 0;
@@ -9567,15 +9558,12 @@ int ScriptCommand::GETMAXINVENTORYSIZE(int, int)
         return Scripting::VMError::StackUnderflow;
     if (id == -1)
         id = g_clientExoApp->GetControlledCreatureId();
-    char *creature = (char *)g_clientExoApp->GetCreatureById(id);
+    CCCreature *creature = g_clientExoApp->GetCreatureById(id);
     if (creature != 0)
     {
-        int *p = (int *)((Stub *)(creature + 0xbf0))->GetAddress_0xC();
-        int *q = (int *)((Stub *)(char *)(*p + 8))->GetAddress_0xC();
-        if (*q != 0)
-            value = ((SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                           SmartData::ObserverNotification> *)(*q + 0x28))
-                        ->Get();
+        Backpack *backpack = *(*creature->inventory.GetValueAddress())->backpack.GetValueAddress();
+        if (backpack != 0)
+            value = backpack->maxItems.Get();
     }
     return g_pVirtualMachine->StackPushInteger(value) != 0 ? 0 : Scripting::VMError::StackOverflow;
 }
@@ -10490,9 +10478,7 @@ int ScriptCommand::COMMANDMOVETOLOCATION(int, int argc)
         return Scripting::VMError::StackOverflow;
     if (args != 0)
     {
-        CScriptLocation *deleting = args;
-        reinterpret_cast<Stub *>(deleting)->NoOp();
-        ::operator delete(deleting);
+        delete args;
         args = 0;
     }
     self->ReleaseCommand(&held);
@@ -10612,9 +10598,7 @@ int ScriptCommand::COMMANDFLY(int, int argc)
         return Scripting::VMError::StackOverflow;
     if (loc != 0)
     {
-        CScriptLocation *p = loc;
-        reinterpret_cast<Stub *>(p)->NoOp();
-        ::operator delete(p);
+        delete loc;
         loc = 0;
     }
     reinterpret_cast<CommandPool *>(this)->ReleaseCommand(&command);
@@ -10906,9 +10890,7 @@ int ScriptCommand::COMMANDJUMPTOLOCATION(int, int)
         return Scripting::VMError::StackOverflow;
     if (params != 0)
     {
-        Stub *p = (Stub *)params;
-        p->NoOp();
-        delete p;
+        delete params;
         params = 0;
     }
     ((CommandPool *)self)->ReleaseCommand(reinterpret_cast<unsigned int *>(cmds));

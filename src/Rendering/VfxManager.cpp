@@ -12,7 +12,6 @@
 #include "Multithreading/ThreadManager.h"
 #include "ECBase/ECString.h"
 #include "SmartData/Attribute.h"
-#include "Stub.h"
 #include "AnimModelLods.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/CrustHookMap.h"

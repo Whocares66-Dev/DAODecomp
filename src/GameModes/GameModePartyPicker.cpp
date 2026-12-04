@@ -13,7 +13,6 @@ Vector3 g_partyPickerMouseOverTint;
 
 #include "CCVisualEffect.h"
 #include "SmartData/Attribute.h"
-#include "Stub.h"
 #include "VisualEffectParams.h"
 #include "SubmitPartyChangesMessage.h"
 #include "ECBase/ECString.h"

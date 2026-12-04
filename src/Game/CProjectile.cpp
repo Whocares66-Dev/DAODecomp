@@ -21,7 +21,6 @@
 #include "SoundManager.h"
 #include "VfxManager.h"
 #include "VisualEffectParams.h"
-#include "Stub.h"
 #include "Graphics/IAnimatable.h"
 #include "Graphics/IBaseObject.h"
 #include <math.h>

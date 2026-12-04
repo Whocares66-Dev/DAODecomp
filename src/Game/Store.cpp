@@ -31,7 +31,6 @@
 #include "ItemIteratorHandle.h"
 #include "ItemIteratorImpl.h"
 #include "Money.h"
-#include "Stub.h"
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Gff4/BlockRef.h"

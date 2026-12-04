@@ -7,7 +7,6 @@
 #include "Multithreading/Task.h"
 #include "Multithreading/TaskQueue.h"
 #include "ECMemory/Pools.h"
-#include "Stub.h"
 #include "LocString.h"
 #include "CClientOptions.h"
 #include "CTlkTable.h"

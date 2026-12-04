@@ -17,7 +17,6 @@
 #include "Graphics/Texture.h"
 #include "Graphics/TextureCubeMap.h"
 #include "Graphics/TextureVolume.h"
-#include "Stub.h"
 #include <d3d9.h>
 #include <string.h>
 #include <ddraw.h>

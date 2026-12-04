@@ -2,7 +2,6 @@
 
 #include "SmartData/Attribute.h"
 #include "TexManager/TextureManager.h"
-#include "Stub.h"
 
 // From src/Rendering/0x0084A840_TexManager_TextureLoadTask_TextureLoadTask.cpp
 // FUNCTION: 0x0084A840

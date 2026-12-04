@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Stub.h"
 class SemanticTable;
 class MaterialObjectRef
 {
@@ -14,11 +13,7 @@ class MaterialObjectRef
     void *FindMaterialById(int id);
     bool IsValid() const;
     int unk0;
-    union {
-        Stub inner;
-        Stub shader;
-        int unk4;
-    };
+    int unk4;
     int unk8;
     void *unkResult;
 };

@@ -5,7 +5,6 @@
 #include "ECMemory/Pools.h"
 #include "ECPrivate/MemoryManager.h"
 #include "Multithreading/ScopedLock.h"
-#include "Stub.h"
 
 ECPrivate::MemoryManager *g_memoryManager;
 

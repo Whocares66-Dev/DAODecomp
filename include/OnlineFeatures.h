@@ -246,6 +246,7 @@ class OnlineFeatures : public Fesl::ConnectionListener,
     void UnlockPendingErfSources();                        // 0x004885D0
     void ProcessHttpResponses();                           // 0x00488CF0
     void OnOfferBanned(void *offer);                       // 0x00455850 (Stub::NoOp_4)
+    void RefreshEntitlements();                            // 0x005BDCF0 (folded no-op)
     void Update();                                         // 0x004896D0
     bool DefineProfileFields(Gff4::RootedFile *file);      // 0x00489E20
     bool LoadOrCreateProfile();                            // 0x0048A030

@@ -9,7 +9,6 @@
 #include "ECBase/ECDynArray.h"
 #include "dao_vc8_intrin.h"
 #include "CDataArrays.h"
-#include "Stub.h"
 #include "CClientOptions.h"
 #include "VfxManager.h"
 #include "CGameObject.h"

@@ -8,7 +8,6 @@
 #include <stddef.h>
 #include "WorldDatabase.h"
 #include "EC/GameObjectProxy.h"
-#include "Stub.h"
 #include "Map.h"
 #include <string>
 #include "IAreaLayout.h"

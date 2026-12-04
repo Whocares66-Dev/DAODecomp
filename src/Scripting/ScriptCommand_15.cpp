@@ -3,7 +3,7 @@
 #include "CVirtualMachine.h"
 #include <windows.h>
 #include "ScriptVariableKey.h"
-#include "Stub.h"
+#include "CScriptLocation.h"
 #include "CClientExoApp.h"
 #include "ECBase/ECString.h"
 #include <xmmintrin.h>
@@ -81,7 +81,7 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
     unsigned keyStorage[sizeof(ScriptVariableKey) / sizeof(unsigned)];
     ScriptVariableKey &key = *reinterpret_cast<ScriptVariableKey *>(keyStorage);
     int id;
-    Stub *loc;
+    CScriptLocation *loc;
     if (g_pVirtualMachine->StackPopObject(&id) == 0)
     {
         return -639;
@@ -119,16 +119,11 @@ int ScriptCommand::SETLOCALLOCATION(int, int)
 
         if (self != 0)
         {
-            key.ScriptVariableKey_wstring(((Stub *)g_pVirtualMachine)->GetDword_0x0(), name.get(), 1);
+            key.ScriptVariableKey_wstring(g_pVirtualMachine->GetDword_0x0(), name.get(), 1);
             self->ForScript_SetLocalLocation(&key, (CScriptLocation *)loc, 0, true);
         }
     }
-    Stub *p = loc;
-    if (p != 0)
-    {
-        p->NoOp();
-        ::operator delete(p);
-    }
+    delete loc;
     return 0;
 }
 

@@ -14,7 +14,6 @@
 #include <intrin.h>
 #include <new>
 #include <string.h>
-#include "Stub.h"
 
 typedef Fesl::AwardResultMapImpl<Fesl::AchievementGrant> AwardResults;
 typedef AwardResults::Map ErrorMap;

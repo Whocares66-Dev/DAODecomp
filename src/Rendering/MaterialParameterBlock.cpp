@@ -21,7 +21,6 @@
 #include "Graphics/MaterialTechnique.h"
 #include "Graphics/MaterialEffectPass.h"
 #include "Graphics/MaterialLogicBlock.h"
-#include "Stub.h"
 #include <stddef.h>
 
 namespace Graphics

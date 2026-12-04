@@ -73,7 +73,6 @@
 #include "FollowerInfo.h"
 #include "Map.h"
 #include "PartyStoredItem.h"
-#include "Stub.h"
 #include "SmartData/ObjectIDMemberLookup.h"
 #include "SmartData/ObjectIDArrayMemberLookup.h"
 #include "CCreatureAttribute.h"
@@ -242,7 +241,7 @@ template <class T, template <class> class Lookup>
 static __forceinline ECBase::ECDynArray<T> *GetArrayValue(
     SmartData::Attribute<ECBase::ECDynArray<T>, Lookup> &attribute)
 {
-    return static_cast<ECBase::ECDynArray<T> *>(reinterpret_cast<Stub *>(&attribute)->GetAddress_0xC());
+    return attribute.GetValueAddressForChange();
 }
 
 static __forceinline void AddFieldInline(Gff4::Template &t, unsigned int id, unsigned int value)

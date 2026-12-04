@@ -1,7 +1,4 @@
 #include "Math/Matrix4x4fArray.h"
-#include "Stub.h"
-
-void __stdcall __ehvec_dtor(void *ptr, unsigned int size, int count, void(__thiscall *dtor)(void *));
 
 namespace ECMemory
 {
@@ -23,13 +20,7 @@ Math::Matrix4x4fArray::Matrix4x4fArray(unsigned int n)
 // FUNCTION: 0x00A567B0
 void Math::Matrix4x4fArray::Clear()
 {
-    if (this->data != 0)
-    {
-        unsigned int *base = (unsigned int *)((char *)this->data - 4);
-        void (Stub::*noop)() = &Stub::NoOp;
-        __ehvec_dtor(this->data, 0x40, base[0], *reinterpret_cast<void(__thiscall **)(void *)>(&noop));
-        ::operator delete((void *)base);
-    }
+    delete[] this->data;
     this->data = 0;
     this->count = 0;
 }
@@ -50,13 +41,7 @@ void Math::Matrix4x4fArray::Resize(unsigned int count)
         {
             newData[i] = this->data[i];
         }
-        if (this->data != 0)
-        {
-            unsigned int *base = (unsigned int *)((char *)this->data - 4);
-            void (Stub::*noop)() = &Stub::NoOp;
-            __ehvec_dtor(this->data, 0x40, base[0], *reinterpret_cast<void(__thiscall **)(void *)>(&noop));
-            ::operator delete((void *)base);
-        }
+        delete[] this->data;
         this->count = count;
         this->data = newData;
     }

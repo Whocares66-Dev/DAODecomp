@@ -19,7 +19,6 @@
 #include "Graphics/ISceneInstance.h"
 #include "GraphicsStructures/ConstructObjectTask.h"
 #include "Multithreading/ThreadManager.h"
-#include "Stub.h"
 #include <hash_map>
 #include "CResRef.h"
 #include "Gff4/ImageView.h"

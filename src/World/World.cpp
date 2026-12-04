@@ -12,7 +12,6 @@
 #include "Math/Vector4f.h"
 #include "Math/Vector3.h"
 #include "Physics/IPhysicsScene.h"
-#include "Stub.h"
 #include "World/HitResult.h"
 #include <math.h>
 #include <new>

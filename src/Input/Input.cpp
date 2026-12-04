@@ -6,7 +6,6 @@
 #include "InputModes.h"
 #include "Eclipse/GroupedInputMappings.h"
 #include "InputWord.h"
-#include "Stub.h"
 #include "InputMapper.h"
 #include "CClientOptions.h"
 #include "CRules.h"

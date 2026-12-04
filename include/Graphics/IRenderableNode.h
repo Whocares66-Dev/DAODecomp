@@ -11,7 +11,6 @@
 // +0x20 the Umbra block (three Umbra references), +0x24 the flags (0x20000),
 // +0x28 -1.
 #include "ECBase/ECDynArray.h"
-#include "Stub.h"
 
 namespace Math
 {

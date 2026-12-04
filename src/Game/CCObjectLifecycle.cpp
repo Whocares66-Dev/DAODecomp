@@ -17,7 +17,6 @@ extern "C" void _ReadWriteBarrier();
 #include "FloatyLayer.h"
 #include "ObjectMap.h"
 #include "ObjectTimer.h"
-#include "Stub.h"
 #include "LocString.h"
 #include "ECBase/ECString.h"
 
@@ -220,9 +219,7 @@ CCObject::~CCObject()
     }
     if (objectTimer != 0)
     {
-        ObjectTimer *timer = objectTimer;
-        ((Stub *)timer)->NoOp();
-        ::operator delete(timer);
+        delete objectTimer;
         objectTimer = 0;
     }
     unsigned int id2 = CGameObject_data.Get();

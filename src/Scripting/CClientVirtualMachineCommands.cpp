@@ -20,7 +20,6 @@
 #include "Command.h"
 #include "CSCommandHandler.h"
 #include "CGameEffect.h"
-#include "Stub.h"
 
 #include "Clock.h"
 #include "CTlkTable.h"

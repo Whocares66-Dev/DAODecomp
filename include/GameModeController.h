@@ -107,6 +107,7 @@ class GameModeController : public SmartData::SmartObject
     bool TakeRequest(GameModeRequest *out, bool *taken,
                      bool *fromQueue); // 0x00640C60
     void Update(float dt);             // 0x00641F90
+    void PreUpdate();                  // 0x005BDCF0 (folded no-op)
 
     GameMode **modes;                               // +0x58
     CameraRig *cameraRig;                           // +0x5C

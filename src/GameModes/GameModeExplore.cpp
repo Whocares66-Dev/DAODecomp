@@ -59,7 +59,6 @@
 #include "Quaternion.h"
 #include "Rect.h"
 #include "ScreenFade.h"
-#include "Stub.h"
 #include "TargetIterator.h"
 #include "AreaObjectsIterator.h"
 #include "TutorialControl.h"

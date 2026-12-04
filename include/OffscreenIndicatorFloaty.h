@@ -1,7 +1,6 @@
 #pragma once
 #include "Floaty.h"
 #include "CCObject.h"
-#include "Stub.h"
 #include "ActionBarFloaty.h"
 class OffscreenIndicatorFloaty : public Floaty
 {

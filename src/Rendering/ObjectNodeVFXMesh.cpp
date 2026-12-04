@@ -21,7 +21,6 @@
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectBlueprint.h"
 #include "Graphics/MemoryFootprintTally.h"
-#include "Stub.h"
 #include "GraphicsStructures/IObjectNodeMesh.h"
 #include "Graphics/IMemoryFootprint.h"
 #include "Graphics/IAnimatableNode.h"

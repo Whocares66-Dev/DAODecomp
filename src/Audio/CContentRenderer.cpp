@@ -8,7 +8,6 @@
 #include "EngineServices.h"
 #include "EclipsePrivate/CContentRenderer_FMOD.h"
 #include "Settings.h"
-#include "Stub.h"
 
 // From
 // src/Audio/0x005BDCE0_EclipsePrivate_CContentRenderer_CContentRenderer.cpp

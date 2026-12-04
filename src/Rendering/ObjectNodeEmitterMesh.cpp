@@ -352,7 +352,7 @@ void GraphicsStructures::ObjectNodeEmitterMesh<GraphicsStructures::MeshParticle>
                     MeshParticle *to = &(*arr)[i];
                     memcpy(to, from, sizeof(MeshParticle));
                 }
-                reinterpret_cast<Stub *>(&particles[i])->NoOp();
+                particles[i].~MeshParticle();
                 particles.SetSize(last);
                 --i;
                 --count;

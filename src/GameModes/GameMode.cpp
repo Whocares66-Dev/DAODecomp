@@ -8,7 +8,6 @@
 #include "CCCreature.h"
 #include "CCModule.h"
 #include "CClientExoApp.h"
-#include "Stub.h"
 #include "NextPageMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"

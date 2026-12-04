@@ -148,10 +148,11 @@ class PhysicsScene : public IPhysicsScene
         const std::vector<unsigned int> *ignoredIds;           // +0x14: onEvent's null test and walk of it
     };
     PhysicsScene(NxScene *scene, PhysicsWorld *world, bool enabled); // 0x0082DA80
-    bool Lock(bool wait); // 0x00819900: the mutex, then a tail call returning
-                          // PhysicsManager::Lock's result
-    void Simulate();      // 0x0082CCC0
-    void FetchResults();  // 0x00822E20
+    bool Lock(bool wait);    // 0x00819900: the mutex, then a tail call returning
+                             // PhysicsManager::Lock's result
+    void Simulate();         // 0x0082CCC0
+    void FetchResults();     // 0x00822E20
+    void PostFetchResults(); // 0x005BDCF0 (folded no-op)
     void AddImpulseToAllActors(float *a,
                                float *b); // 0x00821440 (called by PhysicsWorld::AddImpulseToAllActors)
     // 0x00821080: a new PhysicsActor(0, the NxScene's userData), then its

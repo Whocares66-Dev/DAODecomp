@@ -27,7 +27,6 @@
 #include "QuickslotEntry.h"
 #include "ScriptVariableTable.h"
 #include "SetFullScreenGUIMessage.h"
-#include "Stub.h"
 #include "SlotItemLocation.h"
 #include "WorldMap.h"
 #include <intrin.h>

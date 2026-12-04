@@ -11,7 +11,6 @@
 #include <string.h>
 #include "CClientExoApp.h"
 #include "EclipseGame.h"
-#include "Stub.h"
 #include "CommandPool.h"
 #include "CSCommandHandler.h"
 #include "CTlkTable.h"
@@ -436,13 +435,13 @@ int CVirtualMachineCommands::ConnectDebugger()
     EclipseGame *game = EclipseGame::Get();
     if (result != 0)
     {
-        reinterpret_cast<Stub *>(game)->NoOp();
+        game->InitDebugHooks();
     }
     else if (game->LaunchDebugServer())
     {
         result = g_clientExoApp->netLayer->ConnectTcpSocket(result, &host, 0x1402);
         if (result != 0)
-            reinterpret_cast<Stub *>(EclipseGame::Get())->NoOp();
+            EclipseGame::Get()->InitDebugHooks();
     }
     return result;
 }
@@ -461,7 +460,7 @@ __declspec(noinline) bool EclipseGame::LaunchDebugServer()
 void CVirtualMachineCommands::DisconnectDebugger()
 {
     g_clientExoApp->netLayer->CloseTcpSocket(0);
-    ((Stub *)EclipseGame::Get())->NoOp();
+    EclipseGame::Get()->InitDebugHooks();
 }
 
 // From src/Scripting/0x006535C0_CVirtualMachineCommands_SendToDebugger.cpp
@@ -506,11 +505,7 @@ void CVirtualMachineCommands::DestroyGameDefinedStructure(int type, void *obj)
     }
     else if (type == 1)
     {
-        if (obj != 0)
-        {
-            reinterpret_cast<Stub *>(obj)->NoOp();
-            ::operator delete(obj);
-        }
+        delete static_cast<CScriptLocation *>(obj);
         return;
     }
     else if (type == 2)

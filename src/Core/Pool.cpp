@@ -7,7 +7,6 @@
 #include "ECPrivate/MemoryManager.h"
 #include "Multithreading/ScopedLock.h"
 #include "ECPrivate/Block.h"
-#include "Stub.h"
 #include <string.h>
 #include <wchar.h>
 #include <windows.h>

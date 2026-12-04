@@ -4,7 +4,6 @@
 #pragma intrinsic(_ReadWriteBarrier)
 #include "EffectList.h"
 #include "CGameEffect.h"
-#include "Stub.h"
 #include "EffectMatcherVector.h"
 
 #include "Gff4/TypeWord.h"

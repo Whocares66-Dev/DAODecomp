@@ -24,7 +24,6 @@
 #include "SoundPlayParams.h"
 #include "EclipsePrivate/CContent_FMOD.h"
 #include "SoundDuck.h"
-#include "Stub.h"
 #include <new>
 #include "ECResMan/ResMan.h"
 extern const float DAT_00AFEBB8;

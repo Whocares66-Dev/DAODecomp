@@ -1,7 +1,6 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR- /DEASTL_USER_DEFINED_ALLOCATOR
 #include "ServiceHubImpl.h"
 #include <intrin.h>
-#include "Stub.h"
 #include <string.h>
 #include <new>
 #include "Fesl/AllocatorImpl.h"

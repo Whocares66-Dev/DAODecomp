@@ -38,7 +38,6 @@
 #include "Graphics/MaterialTechnique.h"
 #include "Graphics/MaterialEffectPass.h"
 #include "Graphics/MaterialLogicBlock.h"
-#include "Stub.h"
 #include <stddef.h>
 #include "Graphics/MaterialParamVector4Array.h"
 #include "Graphics/MaterialParamVector4ArrayRef.h"

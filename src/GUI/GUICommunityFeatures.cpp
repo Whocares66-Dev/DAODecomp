@@ -481,9 +481,7 @@ bool GUI::GUICommunityFeatures::HandleMessage_SelectScreenshotMessage(const ::Se
         (*static_cast<GUIScreenshotInfo **>(attr128.GetValueAddress()->At(message.screenshotIndex)))->attr1b8.Get() !=
             message.isSelected)
     {
-        (*static_cast<GUIScreenshotInfo **>(reinterpret_cast<ECBase::ECDynArray<GUIScreenshotInfo *> *>(
-                                                reinterpret_cast<Stub *>(&attr128)->GetAddress_0xC())
-                                                ->At(message.screenshotIndex)))
+        (*static_cast<GUIScreenshotInfo **>(attr128.GetValueAddressForChange()->At(message.screenshotIndex)))
             ->attr1b8.Set(message.isSelected);
         selectedScreenshotCount += (message.isSelected == 1) ? 1 : -1;
         return true;
@@ -499,12 +497,10 @@ bool GUI::GUICommunityFeatures::HandleMessage_UnselectAllScreenshotsMessage(
 {
     GUICommunityFeatures *volatile self = this;
     unsigned int i = 0;
-    ECBase::ECDynArray<GUIScreenshotInfo *> *a = reinterpret_cast<ECBase::ECDynArray<GUIScreenshotInfo *> *>(
-        reinterpret_cast<Stub *>(&attr128)->GetAddress_0xC());
+    ECBase::ECDynArray<GUIScreenshotInfo *> *a = attr128.GetValueAddressForChange();
     for (; i < a->InlineSize(); ++i)
     {
-        GUIScreenshotInfo *info = (*reinterpret_cast<ECBase::ECDynArray<GUIScreenshotInfo *> *>(
-            reinterpret_cast<Stub *>(&attr128)->GetAddress_0xC()))[i];
+        GUIScreenshotInfo *info = (*attr128.GetValueAddressForChange())[i];
         info->attr1b8.Set(false);
     }
     attr128.NotifyObservers();
@@ -626,13 +622,11 @@ void GUI::GUICommunityFeatures::ApplyFilter(int filter)
     if (!predicate)
         return;
     unsigned int i = 0;
-    ECBase::ECDynArray<GUIScreenshotInfo *> *screenshots = reinterpret_cast<ECBase::ECDynArray<GUIScreenshotInfo *> *>(
-        reinterpret_cast<Stub *>(&attr128)->GetAddress_0xC());
+    ECBase::ECDynArray<GUIScreenshotInfo *> *screenshots = attr128.GetValueAddressForChange();
     ECBase::ECDynArray<GUIScreenshotInfo *> *volatile savedScreenshots = screenshots;
     for (; i < screenshots->InlineSize(); ++i)
     {
-        GUIScreenshotInfo *shot = (*reinterpret_cast<ECBase::ECDynArray<GUIScreenshotInfo *> *>(
-            reinterpret_cast<Stub *>(&attr128)->GetAddress_0xC()))[i];
+        GUIScreenshotInfo *shot = (*attr128.GetValueAddressForChange())[i];
         if (shot)
         {
             ShotFilter fn = predicate;
@@ -1160,8 +1154,7 @@ void GUI::GUICommunityFeatures::ReadScreenshotInfoAt(int index)
 void GUI::GUICommunityFeatures::SaveChangedScreenshotInfo()
 {
     unsigned int index = 0;
-    ECBase::ECDynArray<GUIScreenshotInfo *> *list = reinterpret_cast<ECBase::ECDynArray<GUIScreenshotInfo *> *>(
-        reinterpret_cast<Stub *>(&attr128)->GetAddress_0xC());
+    ECBase::ECDynArray<GUIScreenshotInfo *> *list = attr128.GetValueAddressForChange();
     while (index < list->InlineSize())
     {
         ReadScreenshotInfoAt(index);
@@ -1261,8 +1254,7 @@ void GUI::GUICommunityFeatures::ReadPendingScreenshot()
     GUIScreenshotInfo *element;
     GUIScreenshotInfo *found = 0;
     unsigned int i = 0;
-    ECBase::ECDynArray<GUIScreenshotInfo *> *list = reinterpret_cast<ECBase::ECDynArray<GUIScreenshotInfo *> *>(
-        reinterpret_cast<Stub *>(&attr128)->GetAddress_0xC());
+    ECBase::ECDynArray<GUIScreenshotInfo *> *list = attr128.GetValueAddressForChange();
     for (; i < ShotArraySize(list); ++i)
     {
         element = ShotArrayGet(list, i);

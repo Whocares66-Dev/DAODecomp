@@ -16,7 +16,6 @@ extern "C" unsigned long __stdcall GetTickCount();
 #include <LocString.h>
 #include "CDataArrays.h"
 #undef GetObject
-#include "Stub.h"
 #include "CAmbientDialogManager.h"
 #include "SoundManager.h"
 #include "PartyTactics.h"
@@ -1130,9 +1129,7 @@ int ScriptCommand::GETAREAFROMLOCATION(int, int)
         return VMError::StackOverflow;
     if (obj == 0)
         return 0;
-    Stub *s = (Stub *)obj;
-    s->NoOp();
-    ::operator delete(s);
+    delete reinterpret_cast<CScriptLocation *>(obj);
     return 0;
 }
 

@@ -9,7 +9,6 @@
 #include "ContentManager.h"
 #include "AddInsManager.h"
 #include "PopupData.h"
-#include "Stub.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MessageHandler.h"
@@ -79,7 +78,7 @@ static __forceinline PRCInstalledContent *&ContentIndex(ContentArray *a, unsigne
 unsigned GUI::GUIContentManager::ContentIdAt(unsigned index)
 {
     unsigned result = 0;
-    ContentArray *a = (ContentArray *)((Stub *)((char *)this + 0x88))->GetAddress_0xC();
+    ContentArray *a = reinterpret_cast<ContentManager *>(this)->field_0x88.GetValueAddress();
     if (index < a->InlineSize())
     {
         if (index < a->InlineSize())

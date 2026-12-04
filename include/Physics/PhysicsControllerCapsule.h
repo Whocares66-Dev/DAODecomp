@@ -6,7 +6,6 @@ namespace Physics
 {
 class PhysicsScene;
 } // namespace Physics
-#include "Stub.h"
 struct SetMaskArgs
 {
     unsigned int w0;

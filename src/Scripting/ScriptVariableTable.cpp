@@ -12,7 +12,6 @@
 #include "Gff4/Template.h"
 #include "Gff4/TemplateView.h"
 #include "Gff4/ValueRef.h"
-#include "Stub.h"
 #include "dao_vc8_intrin.h"
 #pragma intrinsic(_ReadWriteBarrier)
 #include <string.h>

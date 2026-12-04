@@ -1,6 +1,5 @@
 #include "ECResMan/ResourceSource.h"
 #include "ECResMan/NameList.h"
-#include "Stub.h"
 
 template __declspec(noinline) void std::list<ECBase::ECString>::push_back(const ECBase::ECString &);
 

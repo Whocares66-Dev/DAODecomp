@@ -4,7 +4,6 @@
 #include "CCObject.h"
 #include "CClientExoApp.h"
 #include "Graphics/ISceneInstance.h"
-#include "Stub.h"
 #include <windows.h>
 #include <xmmintrin.h>
 #include "EclipseGame.h"

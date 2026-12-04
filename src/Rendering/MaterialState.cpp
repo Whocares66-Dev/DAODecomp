@@ -894,3 +894,8 @@ void Graphics::MaterialState::SetName(const ECBase::ECString &value)
 {
     name = value;
 }
+
+// folded in the exe with Stub::NoOp (0x005BDCF0)
+void Graphics::MaterialState::Finalize()
+{
+}

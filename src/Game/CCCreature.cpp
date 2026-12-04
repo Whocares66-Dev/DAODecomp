@@ -84,7 +84,6 @@
 #include <math.h>
 #include "Inventory.h"
 #include "CCParty.h"
-#include "Stub.h"
 #include <xmmintrin.h>
 #include "Quaternion.h"
 #include "Graphics/IBaseObject.h"

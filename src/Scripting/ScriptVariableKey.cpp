@@ -1,6 +1,5 @@
 #include "ScriptVariableKey.h"
 #include "ScriptVariableNames.h"
-#include "Stub.h"
 #include <stddef.h>
 #include "ECBase/ECString.h"
 #include <vector>
@@ -116,8 +115,8 @@ ECBase::ECString ScriptVariableKey::GetName() const
     int m = this->mode;
     void *t = this->table;
     void *p = FUN_004C08D0(t != 0 ? t : &ScriptVariableNames::s_instance, m);
-    void *src = ((Stub *)p)->GetAddress_0xC();
-    return ECBase::ECString(*(ECBase::ECString *)src);
+    const ECBase::ECString &src = reinterpret_cast<ScriptVariableNames::Entry *>(p)->GetName();
+    return ECBase::ECString(src);
 }
 
 // From src/Scripting/0x00702970_ScriptVariableKey_operator.cpp

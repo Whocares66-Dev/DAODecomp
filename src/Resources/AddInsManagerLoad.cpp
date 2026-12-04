@@ -4,7 +4,6 @@
 #include <tinyxml.h>
 #include "ECLog.h"
 #include "EngineServices.h"
-#include "Stub.h"
 
 bool IsLogSuppressed();
 #include <algorithm>

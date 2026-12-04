@@ -1,7 +1,6 @@
 #include "FilteredGroupedItemView.h"
 #include "CCItem.h"
 #include "CClientExoApp.h"
-#include "Stub.h"
 #include "ItemFilterAll.h"
 #include "ItemFilterWeapons.h"
 #include "ItemFilterArmour.h"

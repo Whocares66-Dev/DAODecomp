@@ -10,7 +10,6 @@
 #include "Renderer/FrameBufferStage.h"
 #include "Renderer/SubmissionQueueProgram.h"
 #include <wchar.h>
-#include "Stub.h"
 #include "Multithreading/Mutex.h"
 #include "FixedArray.h"
 #include <windows.h>

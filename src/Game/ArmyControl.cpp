@@ -24,7 +24,6 @@
 #include "Messages/Private/MessageHandler.h"
 #include "Messages/Private/MemberFunctionMessageHandler.h"
 #include "SmartData/TokenManager.h"
-#include "Stub.h"
 #include "UsePlotActionMessage.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"

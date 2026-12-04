@@ -8,7 +8,6 @@
 #include "Resources.h"
 #include "ScriptStackValue.h"
 #include <windows.h>
-#include "Stub.h"
 #include "ScriptCache.h"
 #include "Scripting/VMOpcodes.h"
 
@@ -50,8 +49,6 @@ struct StackValueEntry
 {
     void FUN_00A2DB10(int tag, void *source, CVirtualMachineStack *owner);
 };
-
-class Stub;
 
 class CVirtualMachineStack;
 

@@ -17,7 +17,6 @@
 #include "NoWinClassMacros.h"
 #include "ECBase/ECString.h"
 #include <new>
-#include "Stub.h"
 #include "SetClientOptionMessage.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"

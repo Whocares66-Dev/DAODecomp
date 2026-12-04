@@ -18,6 +18,7 @@
 #include "GraphicsDriver.h"
 #include "EclipseGame.h"
 #include "CClientExoApp.h"
+#include "GameModeController.h"
 #include "SoundProjectMap.h"
 
 // FUNCTION: 0x004796B0
@@ -135,6 +136,11 @@ __declspec(noinline) GraphicsDriver::~GraphicsDriver()
 }
 
 __declspec(noinline) void EclipseGame::InitDebugHooks()
+{
+}
+
+// folded in the exe with Stub::NoOp (0x005BDCF0)
+__declspec(noinline) void GameModeController::PreUpdate()
 {
 }
 

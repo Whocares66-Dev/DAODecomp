@@ -12,7 +12,6 @@
 #include "Multithreading/SynchSafePointer.h"
 #include "ECBase/ECString.h"
 #include "ECMemory/ECMemory.h"
-#include "Stub.h"
 #include <string.h>
 #include <math.h>
 #include "D3DDriver/D3DViewport.h"

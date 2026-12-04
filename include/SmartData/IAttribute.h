@@ -1,6 +1,5 @@
 #pragma once
 #include <hash_map>
-#include "Stub.h"
 namespace ECBase
 {
 class ECString;

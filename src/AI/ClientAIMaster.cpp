@@ -4,7 +4,6 @@
 #include <string>
 #include <vector>
 #include <windows.h>
-#include "Stub.h"
 #include "ObjectTimer.h"
 #include "CAIEvent.h"
 #include "EC/WorldTimer.h"
@@ -65,11 +64,9 @@ void *ClientAIMaster::PopFrontEvent()
 // FUNCTION: 0x00649A40
 ClientAIMaster::~ClientAIMaster()
 {
-    Stub *t = (Stub *)(timer);
-    if (t)
+    if (timer)
     {
-        t->NoOp();
-        ::operator delete(t);
+        delete timer;
         timer = 0;
     }
 }

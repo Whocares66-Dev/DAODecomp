@@ -48,7 +48,6 @@
 #include "ContentManager.h"
 #include "IGUISystem.h"
 #include "GUI/DragonAgeGUISystem.h"
-#include "Stub.h"
 #include "GUIISOEntry.h"
 #include "BuyDownloadMessage.h"
 #include "PopupData.h"
@@ -153,7 +152,7 @@ bool GUI::GUILogin::HandleMessage_DoLogoutMessage(void *message)
     sE8.Set(*LocString(0x5c60f).GetText());
     if (EclipseGame::Get() != 0)
     {
-        ((Stub *)EclipseGame::Get()->GetOnlineFeatures())->NoOp();
+        EclipseGame::Get()->GetOnlineFeatures()->RefreshEntitlements();
         ContentManager *cm = EclipseGame::Get()->GetOnlineFeatures()->contentManager;
         if (cm != 0)
         {

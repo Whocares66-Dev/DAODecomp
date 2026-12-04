@@ -1,15 +1,6 @@
 #include "Animation/AnimationManager.h"
 #include "Animation/RandomWaveController.h"
 
-namespace Stub
-{
-class Unused
-{
-  public:
-    void *GetDword_0x0();
-};
-} // namespace Stub
-
 namespace Animation
 {
 static unsigned int g_randomWaveSeed;

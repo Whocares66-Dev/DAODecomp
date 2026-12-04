@@ -1,7 +1,6 @@
 #include "Renderer/LightManagerDefault.h"
 #include "SmartData/Attribute.h"
 #include "CProjectileManager.h"
-#include "Stub.h"
 #include "CutscenePlayer.h"
 #include <vector>
 #include <algorithm>

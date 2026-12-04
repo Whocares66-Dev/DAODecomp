@@ -45,7 +45,6 @@
 #include "Physics/PhysicsManager.h"
 #include "Graphics/ICamera.h"
 #include "Quaternion.h"
-#include "Stub.h"
 #include <utility>
 #ifdef CreateFile
 #undef CreateFile

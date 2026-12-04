@@ -8,7 +8,6 @@
 #include "ECResMan/RIMLoadTask.h"
 #include "Multithreading/ThreadManager.h"
 #include "Resource.h"
-#include "Stub.h"
 #include "dao_vc8_intrin.h"
 
 namespace ECBase

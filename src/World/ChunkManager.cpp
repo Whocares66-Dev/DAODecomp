@@ -18,7 +18,6 @@
 #include "FixedArray.h"
 #include "CClientExoApp.h"
 #include "EclipseGame.h"
-#include "Stub.h"
 #include "AtmosphereSky.h"
 #include "Math/Float4.h"
 #include "CRoom.h"

@@ -11,7 +11,6 @@
 #ifndef DAO_ADOPT_AREA_LOAD_TYPES
 #include "Resource.h"
 #include "ECResMan/ResMan.h"
-#include "Stub.h"
 namespace Multithreading
 {
 void Yield();

@@ -34,7 +34,6 @@
 #include "CCArea.h"
 #include "CCCombatData.h"
 #include "CAppearance.h"
-#include "Stub.h"
 #include "ItemLocation.h"
 #include "ItemMove.h"
 #include "Inventory.h"

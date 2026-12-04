@@ -1,5 +1,4 @@
 #include "Physics/PhysicsWorld.h"
-#include "Stub.h"
 #include "EC/ITimer.h"
 #include "Physics/PhysicsManager.h"
 #include "Physics/PhysicsObject.h"
@@ -35,7 +34,7 @@ void Physics::PhysicsWorld::StepScene(Physics::PhysicsScene *scene)
         scene->mutex.Lock(-1);
         scene->Simulate();
         scene->FetchResults();
-        ((Stub *)scene)->NoOp();
+        scene->PostFetchResults();
         scene->mutex.Unlock();
     }
 }

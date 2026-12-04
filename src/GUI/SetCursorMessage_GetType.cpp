@@ -9,7 +9,6 @@
 #include "Graphics/IRenderableNode.h"
 #include "CCArea.h"
 #include "Messages/MessageFactoryRegistry.h"
-#include "Stub.h"
 #include "GraphicsStructures/Object.h"
 #include "GraphicsStructures/ObjectNodeEmitter.h"
 #include "VfxManager.h"

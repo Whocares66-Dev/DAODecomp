@@ -2,7 +2,6 @@
 #include "Graphics/MaterialTechnique.h"
 #include "Graphics/GraphicsDriver.h"
 #include "Graphics/GraphicsCapabilitiesDriver.h"
-#include "Stub.h"
 
 extern int g_graphicsDetailLevel;
 

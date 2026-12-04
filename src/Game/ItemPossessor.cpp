@@ -4,7 +4,6 @@
 #include "CCItem.h"
 #include "CClientExoApp.h"
 #include "AIMaster.h"
-#include "Stub.h"
 #include <new>
 
 extern unsigned int g_inventoryFlags;

@@ -24,7 +24,6 @@ extern ECBase::ECString g_emptyString;
 #include "CCModule.h"
 #include "CClientExoApp.h"
 #include "TexManager/TextureManager.h"
-#include "Stub.h"
 
 extern CRules *g_rules;
 
@@ -228,7 +227,7 @@ void __cdecl ECResMan::ReloadChangedResources(bool flag)
     if (flag && EclipseGame::Get())
     {
         OnlineFeatures *online = EclipseGame::Get()->GetOnlineFeatures();
-        reinterpret_cast<Stub *>(online)->NoOp();
+        online->RefreshEntitlements();
     }
     ECBase::ECDynArray<ECBase::ECString> *changed =
         static_cast<ECBase::ECDynArray<ECBase::ECString> *>(Manager()->RescanDirectorySources(&names));

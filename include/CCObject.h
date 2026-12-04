@@ -251,6 +251,7 @@ class CCObject : public CGameObject, public SmartData::SmartObject, public SEffe
     int BlendLength(int lengthMs, float x);                              // 0x00694FE0
     void ClearCurrentCommand(int p1, int p2, unsigned char p3,
                              unsigned char p4); // 0x0073C730
+    void OnCommandCleared();                    // 0x005BDCF0 (folded no-op)
     void ClearModelStateMasks();                // 0x00696AB0
     void DebugTraceByTag(int a, const ECBase::ECString &tag,
                          const ECBase::ECString &c); // 0x00695620

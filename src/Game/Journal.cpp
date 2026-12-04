@@ -45,7 +45,6 @@
 #include "MarkAllCodexAsReadMessage.h"
 #include "MarkCodexAsReadMessage.h"
 #include "SetActiveQuestMessage.h"
-#include "Stub.h"
 #include "Map.h"
 #include "Gff4/BlockRef.h"
 

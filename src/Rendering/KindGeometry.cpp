@@ -1,8 +1,6 @@
 #include "GraphicsStructures/SpeedTreeModel/KindGeometry.h"
 #include "Graphics/GraphicsDriver.h"
 
-#include "Stub.h"
-
 struct Driver
 {
     virtual void v0();
@@ -45,7 +43,7 @@ GraphicsStructures::SpeedTreeModel::KindGeometry::~KindGeometry()
         operator delete(vertexElements);
     }
     unsigned int n = indices.count;
-    int *arr = (int *)((Stub *)&indices)->GetDword_0x0();
+    int *arr = (int *)indices.GetData();
     Driver *drv = (Driver *)Graphics::GetSubmitDriver();
     for (unsigned int i = 0; i < n; i++)
     {

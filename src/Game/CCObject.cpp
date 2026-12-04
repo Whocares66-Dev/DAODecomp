@@ -16,7 +16,6 @@
 #include "AnimBase.h"
 #include "EffectsHolder.h"
 #include "Math/Vector3.h"
-#include "Stub.h"
 #include "AnimModelLods.h"
 #include "Graphics/IBaseObject.h"
 #include "CRoom.h"
@@ -4242,4 +4241,9 @@ void CCObject::ReleaseAnimation()
     {
         anim->Unload();
     }
+}
+
+// folded in the exe with Stub::NoOp (0x005BDCF0)
+__declspec(noinline) void CCObject::OnCommandCleared()
+{
 }

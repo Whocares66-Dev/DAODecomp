@@ -108,7 +108,6 @@ template <> inline ECBase::ECDynArray<ECResMan::ErfSource *>::~ECDynArray()
 #include "EngineServices.h"
 #include "ECLog.h"
 #include "PopupData.h"
-#include "Stub.h"
 #include "ReConnectMessage.h"
 #include "MessageRegistry.h"
 #include "Messages/Private/MessageHandler.h"
@@ -962,10 +961,6 @@ struct TelemetryString
     __forceinline TelemetryString(const wchar_t *s)
     {
         new (reinterpret_cast<NoThrowPlace *>(storage)) ECBase::ECString(s);
-    }
-    __forceinline TelemetryString(int (*f)())
-    {
-        new (reinterpret_cast<NoThrowPlace *>(storage)) ECBase::ECString((long)((Stub *)f())->GetDword_0x0(), 0);
     }
     __forceinline TelemetryString(long n, const wchar_t *fmt)
     {

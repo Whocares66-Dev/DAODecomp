@@ -17,7 +17,6 @@
 #include "CClientOptions.h"
 #include "ECLog.h"
 #include "EngineServices.h"
-#include "Stub.h"
 #include "GameMode.h"
 #include "GameModeController.h"
 #include "SavedBark.h"

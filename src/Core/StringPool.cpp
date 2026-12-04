@@ -7,7 +7,6 @@
 #include "ECPrivate/MemoryManager.h"
 #include "ECPrivate/Block.h"
 #include "Multithreading/ScopedLock.h"
-#include "Stub.h"
 
 namespace ECPrivate
 {

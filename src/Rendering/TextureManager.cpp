@@ -10,7 +10,6 @@
 #include "Eclipse/IGraphicsInternal.h"
 #include "TexManager/TexturePool.h"
 #include "TexManager/DDSResourceHelper.h"
-#include "Stub.h"
 #include "ECFileAccess/FileAccess.h"
 
 namespace TexManager

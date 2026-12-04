@@ -20,7 +20,6 @@
 #undef GetMemberId
 #undef HasMember
 #include "Gff4/BlockRef.h"
-#include "Stub.h"
 #include <string.h>
 #include <vector>
 #include "Gff4/RootedFile.h"

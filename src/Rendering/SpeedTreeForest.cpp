@@ -59,7 +59,6 @@ template <> std::vector<Graphics::MaterialTextureDeclaration>::~vector();
 #include "Physics/RigidBodyPrototype.h"
 #include "Physics/IPhysicsScene.h"
 #include "Physics/BoxShapePrototype.h"
-#include "Stub.h"
 #include "dao_vc8_intrin.h"
 #include "Graphics/Batch.h"
 #include "Renderer/ObjectNodeLightReference.h"

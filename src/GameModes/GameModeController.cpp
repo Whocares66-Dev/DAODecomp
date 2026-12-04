@@ -30,7 +30,6 @@
 #include "ClientAIMaster.h"
 #include "AIMaster.h"
 #include "Math/SineFade.h"
-#include "Stub.h"
 #include "SmartData/Attribute.h"
 #include "SmartData/SmartObject.h"
 #include "InputModes.h"
@@ -1192,7 +1191,7 @@ void GameModeController::SwitchMode()
 // FUNCTION: 0x00641F90
 void GameModeController::Update(float dt)
 {
-    ((Stub *)this)->NoOp();
+    PreUpdate();
     SwitchMode();
     GameMode *mode = currentModeObject;
     if (mode != 0)

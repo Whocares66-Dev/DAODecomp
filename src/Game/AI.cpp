@@ -17,7 +17,6 @@
 #pragma intrinsic(_ReadWriteBarrier)
 #include "EffectList.h"
 #include "CGameEffect.h"
-#include "Stub.h"
 
 #include "Gff4/TypeWord.h"
 #include "Gff4/Template.h"

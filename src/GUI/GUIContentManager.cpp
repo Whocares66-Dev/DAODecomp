@@ -12,7 +12,6 @@
 #include "ContentManager.h"
 #include "AddInsManager.h"
 #include "PopupData.h"
-#include "Stub.h"
 #include "MessageRegistry.h"
 #include "Messages/MessageFactoryRegistry.h"
 #include "Messages/Private/MessageHandler.h"

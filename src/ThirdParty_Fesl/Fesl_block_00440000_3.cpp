@@ -6,7 +6,6 @@
 #include "ServiceHubImpl.h"
 #include <intrin.h>
 #include <new>
-#include "Stub.h"
 #include <string.h>
 #include "Fesl/AccountService.h"
 #include "Fesl/AllocatorImpl.h"
