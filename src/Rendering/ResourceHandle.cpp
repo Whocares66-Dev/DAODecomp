@@ -1,3 +1,4 @@
+#include "ResourceHandle.h"
 #include "Graphics/Texture.h"
 #include "GraphicsStructures/Mesh.h"
 #include "GraphicsStructures/Morph.h"
@@ -37,3 +38,9 @@ template Multithreading::SynchSafePointer<Graphics::MaterialState> &Multithreadi
 template Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &Multithreading::
     SynchSafePointer<GraphicsStructures::ObjectBlueprint>::operator=(
         const Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> &);
+
+// folded in the exe with Stub::GetDword_0x0 (0x004621C0)
+void *ResourceHandle::GetDword_0x0()
+{
+    return target;
+}

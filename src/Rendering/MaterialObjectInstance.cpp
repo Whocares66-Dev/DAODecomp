@@ -329,6 +329,8 @@ void Graphics::MaterialObjectInstance::GetMemoryFootprint(int *systemBytes, int 
 
 #pragma inline_depth()
 
+template <> __declspec(noalias) void *&Map<unsigned int, void *>::FindValue(const unsigned int &key);
+
 // From
 // src/Rendering/0x004F2FD0_Graphics_MaterialObjectInstance_GetFloatParameter.cpp
 // FUNCTION: 0x004F2FD0

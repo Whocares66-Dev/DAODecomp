@@ -132,14 +132,6 @@ void DestroyXMLParser(IXMLParser *parser);
 
 extern float g_triangulateInfinity;
 
-template <class T> __declspec(noinline) void ECBase::ECDynArray<T>::InsertAt(const T &value, unsigned int index)
-{
-    if (index < this->size())
-        this->insert(this->begin() + index, value);
-    else
-        this->push_back(value);
-}
-
 #include <stddef.h>
 
 template __declspec(noinline) void std::vector<Renderer::LightState *>::resize(size_type);

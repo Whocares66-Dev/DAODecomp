@@ -16,8 +16,8 @@ namespace ECMemory
 {
 void __cdecl Free(void *p);
 }
-extern void *DAT_00C3EC64;
-extern int DAT_00C3EC58;
+void *DAT_00C3EC64 = 0;
+int DAT_00C3EC58 = 0;
 
 // From src/ThirdParty_PhysX/0x00AD8FE0_FUN_00AD8FE0.cpp
 // FUNCTION: 0x00AD8FE0

@@ -10,6 +10,7 @@
 template __declspec(noinline) bool std::vector<unsigned int>::empty() const;
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
+// FUNCTION: 0x007C4C30
 __declspec(noinline) TargetIterator::TargetIterator(void *searcher)
 {
     unk4 = (int)searcher;

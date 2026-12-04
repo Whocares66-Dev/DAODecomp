@@ -485,7 +485,7 @@ namespace
 } // namespace GraphicsStructures
 
 // FUNCTION: 0x00533880
-template <> bool Map<int, int>::Insert(const int &key, const int &value)
+template <> inline __declspec(noinline) bool Map<int, int>::Insert(const int &key, const int &value)
 {
     return entries.insert(std::pair<const int, int>(key, value)).second;
 }
@@ -687,3 +687,8 @@ namespace GraphicsStructures
 } // namespace GraphicsStructures
 
 int GraphicsStructures::SpeedTreeModel::s_instanceCount;
+
+bool EmitMapIntIntInsert(Map<int, int> *m, const int &key, const int &value)
+{
+    return m->Insert(key, value);
+}

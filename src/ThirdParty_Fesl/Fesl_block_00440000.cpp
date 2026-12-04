@@ -65,6 +65,12 @@ void Fesl::AchievementManagerImpl::RemoveListener(AchievementManagerListener *li
     } while (p != end);
 }
 
+// FUNCTION: 0x00440400
+void Fesl::AchievementManagerImpl::AddListener(AchievementManagerListener *listener)
+{
+    callbacks.Add(listener);
+}
+
 // From src/ThirdParty_Fesl/0x00440270_FUN_00440270.cpp
 // FUNCTION: 0x00440270
 void Fesl::AchievementManagerImpl::PrimarySlot10()

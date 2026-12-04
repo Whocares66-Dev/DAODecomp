@@ -63,25 +63,4 @@ namespace ECBase
 template <class T> class ECDynArray;
 }
 
-namespace SmartData
-{
-template <class T> class PointerArrayMemberIteratorImpl : public MemberIteratorImpl
-{
-  public:
-    virtual void MoveNext()
-    {
-        ++index;
-    }
-    virtual bool IsValid();
-    virtual unsigned int GetKey()
-    {
-        return index;
-    }
-    virtual void *GetValue();
-    union {
-        T *view;
-        ItemLocation *location;
-    }; // +4
-    int index; // +8
-};
-} // namespace SmartData
+#include "SmartData/IndexedPointerMemberLookup.h"

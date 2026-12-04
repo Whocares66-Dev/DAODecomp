@@ -7,6 +7,8 @@
 #include "SmartData/PointerMemberLookup.h"
 #include "SmartData/SmartObject.h"
 #include <stddef.h>
+#include "Ability.h"
+#include "AbilityInstance.h"
 class Ability;
 class AbilityInstance;
 

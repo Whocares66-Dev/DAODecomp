@@ -50,12 +50,12 @@ struct FeslHandler : Fesl::AchievementManagerImpl
     void FUN_0043B9A0(Fesl::TxnPacket *, int);
 };
 
-extern int(__cdecl *DAT_00BF1E04)(void *, void *);
+int FUN_004373A0(const Fesl::AchievementAward *, const Fesl::AchievementAward *);
+Fesl::AchievementGroupList::Compare DAT_00BF1E04 = reinterpret_cast<Fesl::AchievementGroupList::Compare>(FUN_004373A0);
 typedef bool(__cdecl *GroupOrder)(Fesl::AchievementGroup, Fesl::AchievementGroup);
 template <>
 void eastl::insertion_sort(eastl::list<Fesl::AchievementGroup>::iterator, eastl::list<Fesl::AchievementGroup>::iterator,
                            GroupOrder);
-int FUN_004373A0(Fesl::AchievementAwardBase *, Fesl::AchievementAwardBase *);
 bool FUN_0043CD40(Fesl::AchievementGroup, Fesl::AchievementGroup);
 
 // From src/ThirdParty_Fesl/0x0043C030_FUN_0043C030.cpp
@@ -139,9 +139,9 @@ template Definitions::pointer Definitions::DoRealloc<Definitions::pointer>(Defin
 void Fesl::AchievementGroupList::Sort(Compare p)
 {
     if (p)
-        DAT_00BF1E04 = reinterpret_cast<int(__cdecl *)(void *, void *)>(p);
+        DAT_00BF1E04 = p;
     eastl::insertion_sort(values.begin(), values.end(), FUN_0043CD40);
-    DAT_00BF1E04 = reinterpret_cast<int(__cdecl *)(void *, void *)>(FUN_004373A0);
+    DAT_00BF1E04 = reinterpret_cast<Compare>(FUN_004373A0);
 }
 
 // From src/ThirdParty_Fesl/0x0043FD20_FUN_0043FD20.cpp

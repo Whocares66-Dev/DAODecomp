@@ -22,10 +22,15 @@ template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() con
 }
 
 // FUNCTION: 0x00413430
-template <> ECBase::ECString SmartData::Attribute<int, SmartData::NoMemberLookup>::GetText()
+template <> inline __declspec(noinline) ECBase::ECString SmartData::Attribute<int, SmartData::NoMemberLookup>::GetText()
 {
     ECBase::ECString text;
     int value = Get();
     String::IntToText(&value, &text);
     return text;
+}
+
+void EmitAttributeIntGetText(SmartData::Attribute<int, SmartData::NoMemberLookup> *a)
+{
+    a->SmartData::Attribute<int, SmartData::NoMemberLookup>::GetText();
 }

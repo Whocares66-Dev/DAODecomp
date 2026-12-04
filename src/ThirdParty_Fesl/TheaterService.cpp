@@ -12,7 +12,22 @@
 #include <string.h>
 
 void FUN_00420C20(const __int64 *, unsigned, char *, unsigned, char);
-extern Fesl::LegacyCommand *PTR_PTR_00bf13b0[];
+extern Fesl::LegacyCommand DAT_00bf1b70[51];
+Fesl::LegacyCommand *PTR_PTR_00bf13b0[] = {
+    &DAT_00bf1b70[0],  &DAT_00bf1b70[1],  &DAT_00bf1b70[2],  &DAT_00bf1b70[3],
+    &DAT_00bf1b70[4],  &DAT_00bf1b70[5],  &DAT_00bf1b70[6],  &DAT_00bf1b70[7],
+    &DAT_00bf1b70[8],  &DAT_00bf1b70[9],  &DAT_00bf1b70[10], &DAT_00bf1b70[11],
+    &DAT_00bf1b70[12], &DAT_00bf1b70[13], &DAT_00bf1b70[14], &DAT_00bf1b70[15],
+    &DAT_00bf1b70[16], &DAT_00bf1b70[17], &DAT_00bf1b70[18], &DAT_00bf1b70[19],
+    &DAT_00bf1b70[20], &DAT_00bf1b70[21], &DAT_00bf1b70[22], &DAT_00bf1b70[23],
+    &DAT_00bf1b70[24], &DAT_00bf1b70[25], &DAT_00bf1b70[26], &DAT_00bf1b70[27],
+    &DAT_00bf1b70[28], &DAT_00bf1b70[29], &DAT_00bf1b70[30], &DAT_00bf1b70[31],
+    &DAT_00bf1b70[32], &DAT_00bf1b70[33], &DAT_00bf1b70[34], &DAT_00bf1b70[35],
+    &DAT_00bf1b70[36], &DAT_00bf1b70[37], &DAT_00bf1b70[38], &DAT_00bf1b70[39],
+    &DAT_00bf1b70[40], &DAT_00bf1b70[41], &DAT_00bf1b70[42], &DAT_00bf1b70[43],
+    &DAT_00bf1b70[44], &DAT_00bf1b70[45], &DAT_00bf1b70[46], &DAT_00bf1b70[47],
+    &DAT_00bf1b70[48], &DAT_00bf1b70[49], &DAT_00bf1b70[50], 0,
+};
 extern const char *PTR_DAT_00bf13ac;
 
 // FUNCTION: 0x00428B40

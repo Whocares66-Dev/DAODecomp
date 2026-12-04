@@ -8,7 +8,7 @@
 #include "ServiceHubImpl.h"
 #include "Fesl/FeslStatService.h"
 
-extern Fesl::LegacyCommand DAT_00BF19E4;
+Fesl::LegacyCommand DAT_00BF19E4 = {"", 0, 0};
 
 namespace Fesl
 {

@@ -6,6 +6,7 @@ typedef General::SafePointer<Renderer::ObjectNodeLightReference> LightPointer;
 
 template __declspec(noinline) bool std::vector<LightPointer *>::empty() const;
 template __declspec(noinline) std::vector<LightPointer *>::~vector();
+template __declspec(noinline) std::vector<LightPointer *>::vector(size_type);
 
 // From src/Core/0x004628A0_General_SafePointerList_RemoveReference.cpp
 // FUNCTION: 0x004628A0

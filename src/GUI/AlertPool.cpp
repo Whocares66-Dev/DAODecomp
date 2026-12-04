@@ -162,7 +162,7 @@ void Notifications::RemoveByType(int type)
     if (index != 0xffffffff)
     {
         ReleaseAlertSlot(pool, alerts.GetValueAddress()->GetOrDefault(index));
-        alerts.GetValueAddress()->RemoveAt(index);
+        alerts.GetValueAddressForChange()->RemoveAt(index);
         alerts.NotifyObservers();
     }
 }
@@ -262,7 +262,7 @@ Notifications::~Notifications()
     {
         ReleaseAlertSlot(pool, arr->GetOrDefault(i));
     }
-    alerts.GetValueAddress()->Clear(false);
+    alerts.GetValueAddressForChange()->Clear(false);
     uberAlerts.GetValueAddress()->DestroyAll(0);
 }
 
@@ -546,12 +546,12 @@ void Notifications::AddApprovalChange(int follower, int amount)
         alert->type.Set(8);
         alert->integerArg.Set(amount);
         alert->objectId.Set(follower);
-        alerts.GetValueAddress()->push_back(entry);
+        alerts.GetValueAddressForChange()->push_back(entry);
         alerts.NotifyObservers();
     }
     else
     {
-        ECBase::ECDynArray<Alert *> *v = alerts.GetValueAddress();
+        ECBase::ECDynArray<Alert *> *v = alerts.GetValueAddressForChange();
         Alert *alert = (*static_cast<const ECBase::ECDynArray<Alert *> *>(v))[index];
         if (alert == 0)
         {
@@ -699,7 +699,7 @@ void Notifications::HideUberAlert()
     ECBase::ECDynArray<Alert *> *p = uberAlerts.GetValueAddress();
     if (p->InlineSize() != 0)
     {
-        ECBase::ECDynArray<Alert *> *d = uberAlerts.GetValueAddress();
+        ECBase::ECDynArray<Alert *> *d = uberAlerts.GetValueAddressForChange();
         Alert **pp;
         if (d->RawFirst() == 0 || d->InlineSize() == 0)
         {

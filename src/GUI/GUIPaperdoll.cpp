@@ -5352,13 +5352,6 @@ inline Resources::~Resources()
     Release();
 }
 
-template <class E, template <class> class L, template <class> class S, class N>
-inline __declspec(noinline) ECBase::ECDynArray<E> *SmartData::Attribute<ECBase::ECDynArray<E>, L, S,
-                                                                        N>::GetValueAddress()
-{
-    return &this->value;
-}
-
 namespace
 {
 __forceinline Gff4::Field *FindField(Gff4::StructReader &reader, unsigned int id)
@@ -5802,11 +5795,17 @@ void GUI::GUIPaperdoll::WriteCharFile(const ECString &path)
 
     ECDynArray<float> portrait(0);
     portrait.push_back(GetPortraitLookUpDown());
+    _ReadWriteBarrier();
     portrait.push_back(GetPortraitTurnLeftRight());
+    _ReadWriteBarrier();
     portrait.push_back(GetPortraitCameraDistance());
+    _ReadWriteBarrier();
     portrait.push_back(GetPortraitMoveLeftRight());
+    _ReadWriteBarrier();
     portrait.push_back(GetPortraitMoveUpDown());
+    _ReadWriteBarrier();
     portrait.push_back(GetPortraitBackground());
+    _ReadWriteBarrier();
     portrait.push_back(GetPortraitExpression());
     SetOffset(appearanceRef, Gff4::FieldId::CharPortrait, file.AppendArray(portrait.size(), &portrait[0]));
 

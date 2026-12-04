@@ -15,11 +15,16 @@ void Core::PointerArray::DeleteAll()
 
 // From src/Core/0x005C8650_Core_PointerArray_Free.cpp
 // FUNCTION: 0x005C8650
-void Core::PointerArray::Free() throw()
+inline __declspec(noinline) void Core::PointerArray::Free() throw()
 {
     ::operator delete(data);
     data = 0;
     count = 0;
+}
+
+void dao_emit_PointerArray_Free(Core::PointerArray *p)
+{
+    p->Free();
 }
 
 // From src/Core/0x007CAD90_Core_PointerArray_DeleteAllRaw.cpp

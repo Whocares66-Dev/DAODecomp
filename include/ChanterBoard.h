@@ -8,6 +8,7 @@
 #include "TlkString.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
+#include "ChanterEntry.h"
 class ChanterEntry;
 
 class ChanterBoard : public SmartData::SmartObject

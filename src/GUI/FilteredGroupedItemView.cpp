@@ -22,12 +22,6 @@
 template <> bool ECBase::ECDynArray<SmartData::Attribute<int> >::Contains(const SmartData::Attribute<int> &);
 extern CClientOptions *g_ClientOptions;
 
-template <class T, template <class> class L, template <class> class S, class N>
-inline __declspec(noinline) T SmartData::Attribute<T, L, S, N>::Get() const throw()
-{
-    return this->value;
-}
-
 typedef FilteredGroupedItemView::Entry ItemViewEntry;
 typedef Map<int, ItemFilter *>::Tree FilterEntries;
 typedef FilterEntries::_Mybase FilterTree;

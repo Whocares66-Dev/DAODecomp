@@ -90,3 +90,15 @@ void GraphicsStructures::ExportValue::Init(const float *source)
     z = source[2];
     w = source[3];
 }
+
+// Folded in the exe with GraphicsStructures::ExportValue::Init(void *) (0x00565A30).
+GraphicsStructures::ExportValue::ExportValue(void *source)
+{
+    Init(source);
+}
+
+// Folded in the exe with GraphicsStructures::ExportValue::Init(int *) (0x00565A70).
+GraphicsStructures::ExportValue::ExportValue(int *source)
+{
+    Init(source);
+}

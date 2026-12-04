@@ -30,8 +30,6 @@ class FlagGuard
     }
 };
 
-template <> __declspec(noalias) void ECBase::ECDynArray<CCItem *>::RemoveValue(CCItem *const &);
-
 // FUNCTION: 0x007CA4F0
 void ListItemLocation::SetMaxInventorySize(int maxSize)
 {
@@ -203,6 +201,7 @@ ItemLocationKey *ListItemLocation::FindItemLocation(ItemLocationKey *out, CCItem
         CCItem *target = item;
         int idx = items.IndexOf(target);
         int group = item->stackingGroupId.Get();
+        _ReadWriteBarrier();
         volatile ItemLocationKey *key = out;
         key->group = group;
         key->index = idx;

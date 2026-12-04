@@ -66,17 +66,7 @@
 #include <utility>
 #include "ECBase/ECDynArrayOps.h"
 
-namespace ECBase
-{
-template <>
-__forceinline void ECDynArrayResizeDefault(
-    std::vector<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup> > &v, unsigned int n)
-{
-    v.resize(n);
-}
-} // namespace ECBase
-
-class AbilityInstance;
+#include "AbilityInstance.h"
 class Alert;
 class ArmyInfo;
 class CCVisualEffect;
@@ -156,53 +146,6 @@ template <> void std::vector<unsigned int>::push_back(const unsigned int &value)
 template <> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
 template <> bool std::operator==(const std::vector<Attribute<ECString> > &, const std::vector<Attribute<ECString> > &);
 
-template <class T> unsigned int ECBase::ECDynArray<T>::GetSize()
-{
-    return this->size();
-}
-
-template <class T> void ECBase::ECDynArray<T>::RemoveAt(unsigned int index)
-{
-    if (this->RawFirst() && index < this->size())
-    {
-        this->erase(this->begin() + index, this->begin() + index + 1);
-    }
-}
-
-template <class T> void ECBase::ECDynArray<T>::InsertAt(const T &value, unsigned int index)
-{
-    if (index < this->size())
-    {
-        this->insert(this->begin() + index, value);
-    }
-    else
-    {
-        this->push_back(value);
-    }
-}
-
-template <class T> bool ECBase::ECDynArray<T>::IsEmpty()
-{
-    return this->InlineSize() == 0;
-}
-
-template <class T> void ECBase::ECDynArray<T>::Reserve(unsigned int n)
-{
-    if (n > this->size())
-    {
-        this->reserve(n);
-    }
-}
-
-template <class T> void *ECBase::ECDynArray<T>::GetAt(unsigned int index)
-{
-    if (index < this->size())
-    {
-        return &this->CheckedAt(index);
-    }
-    return &s_default;
-}
-
 // FUNCTION: 0x00401740 ECBase::ECDynArray<Multithreading::Thread* >::Back
 template Multithreading::Thread *&ECBase::ECDynArray<Multithreading::Thread *>::Back();
 
@@ -225,18 +168,20 @@ template unsigned int ECBase::ECDynArray<AddInItem>::GetCount();
 template void ECBase::ECDynArray<LockerDownloadRequest>::RemoveAt(unsigned int);
 
 // FUNCTION: 0x00498490
-template <> void *ECBase::ECDynArray<Offer>::At(unsigned int index)
+template <> inline __declspec(noinline) void *ECBase::ECDynArray<Offer>::At(unsigned int index)
 {
     if (index < size())
         return &(*this)[index];
     return &s_default;
 }
+extern __declspec(selectany) void *(ECBase::ECDynArray<Offer>::*const g_emit_Offer_At)(unsigned int) =
+    &ECBase::ECDynArray<Offer>::At;
 
 // FUNCTION: 0x004A25B0 ECBase::ECDynArray<AddInItem >::RemoveAt
 template void ECBase::ECDynArray<AddInItem>::RemoveAt(unsigned int);
 
 // FUNCTION: 0x004A6790
-template <> void ECBase::ECDynArray<DADM::MessageEntry *>::Clear(bool release)
+template <> inline __declspec(noinline) void ECBase::ECDynArray<DADM::MessageEntry *>::Clear(bool release)
 {
     unsigned int count = size();
     for (unsigned int i = 0; i < count; ++i)
@@ -253,6 +198,8 @@ template <> void ECBase::ECDynArray<DADM::MessageEntry *>::Clear(bool release)
         resize(0, 0);
     }
 }
+extern __declspec(selectany) void (ECBase::ECDynArray<DADM::MessageEntry *>::*const g_emit_MessageEntryPtr_Clear)(
+    bool) = &ECBase::ECDynArray<DADM::MessageEntry *>::Clear;
 
 // FUNCTION: 0x004A9840 ECBase::ECDynArray<PRCDownloadingContent* >::At
 template void *ECBase::ECDynArray<PRCDownloadingContent *>::At(unsigned int);
@@ -261,7 +208,7 @@ template void *ECBase::ECDynArray<PRCDownloadingContent *>::At(unsigned int);
 template void *ECBase::ECDynArray<PRCOffer *>::At(unsigned int);
 
 // FUNCTION: 0x004AA9A0
-template <> __declspec(noinline) const void *ECBase::ECDynArray<AddInItem>::At(unsigned int index) const
+template <> inline __declspec(noinline) const void *ECBase::ECDynArray<AddInItem>::At(unsigned int index) const
 {
     const AddInItem *result;
     if (index < InlineSize())
@@ -276,6 +223,8 @@ template <> __declspec(noinline) const void *ECBase::ECDynArray<AddInItem>::At(u
     }
     return result;
 }
+extern __declspec(selectany) const void *(ECBase::ECDynArray<AddInItem>::*const g_emit_AddInItem_ConstAt)(
+    unsigned int) const = &ECBase::ECDynArray<AddInItem>::At;
 
 // FUNCTION: 0x004BC4E0 ECBase::ECDynArray<Multithreading::TaskQueue*>::Back
 template TaskQueue *&ECBase::ECDynArray<TaskQueue *>::Back();
@@ -283,34 +232,44 @@ template TaskQueue *&ECBase::ECDynArray<TaskQueue *>::Back();
 // FUNCTION: 0x004C5B30 ECBase::ECDynArray<ECString >::Contains
 template bool ECBase::ECDynArray<ECString>::Contains(const ECString &);
 
-// FUNCTION: 0x004E7850 ECBase::ECDynArray<void* >::At
-template void *ECBase::ECDynArray<void *>::At(unsigned int);
-
-// FUNCTION: 0x004F3720
-template <> ECBase::ECDynArray<Math::VectorUA4f>::ECDynArray(const ECDynArray &source)
+// FUNCTION: 0x004E7850
+template <> inline __declspec(noinline) void *ECBase::ECDynArray<void *>::At(unsigned int index)
 {
-    Assign(source);
+    if (index < InlineSize())
+        return &CheckedAt(index);
+    return &s_default;
 }
+extern __declspec(selectany) void *(ECBase::ECDynArray<void *>::*const g_emit_VoidPtr_At)(unsigned int) =
+    &ECBase::ECDynArray<void *>::At;
 
-// FUNCTION: 0x004F3CE0
+namespace ECBase
+{
 template <>
-ECBase::ECDynArray<Math::VectorUA4f> &ECBase::ECDynArray<Math::VectorUA4f>::operator=(const ECDynArray &other)
+__forceinline void ECDynArrayCopyAssign(ECDynArray<Math::VectorUA4f> &dst, const ECDynArray<Math::VectorUA4f> &src)
 {
-    Assign(other);
-    return *this;
+    dst.Assign(src);
 }
+} // namespace ECBase
+
+// FUNCTION: 0x004F3720 ECBase::ECDynArray<Math::VectorUA4f>::ECDynArray
+template ECBase::ECDynArray<Math::VectorUA4f>::ECDynArray(const ECDynArray &);
+
+// FUNCTION: 0x004F3CE0 ECBase::ECDynArray<Math::VectorUA4f>::operator=
+template ECBase::ECDynArray<Math::VectorUA4f> &ECBase::ECDynArray<Math::VectorUA4f>::operator=(const ECDynArray &);
 
 // FUNCTION: 0x004FA180 ECBase::ECDynArray<Multithreading::SynchSafePointer<void>* >::Back
 template Multithreading::SynchSafePointer<void> *&ECBase::ECDynArray<Multithreading::SynchSafePointer<void> *>::Back();
 
 // FUNCTION: 0x004FD940
-template <> void ECBase::ECDynArray<ShaderPointer>::RemoveAt(unsigned int index)
+template <> inline __declspec(noinline) void ECBase::ECDynArray<ShaderPointer>::RemoveAt(unsigned int index)
 {
     if (index < size())
     {
         erase(begin() + index, begin() + index + 1);
     }
 }
+extern __declspec(selectany) void (ECBase::ECDynArray<ShaderPointer>::*const g_emit_ShaderPointer_RemoveAt)(
+    unsigned int) = &ECBase::ECDynArray<ShaderPointer>::RemoveAt;
 
 // FUNCTION: 0x004FDFB0 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialShader> >::ECDynArray
 template ECBase::ECDynArray<ShaderPointer>::ECDynArray(unsigned int);
@@ -338,7 +297,9 @@ template int ECBase::ECDynArray<ECString>::IndexOf(const ECString &);
 template void *ECBase::ECDynArray<float>::At(unsigned int);
 
 // FUNCTION: 0x00534B30
-template <> void ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::DeleteAll(bool freeStorage)
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::DeleteAll(
+    bool freeStorage)
 {
     unsigned count = size();
     for (unsigned i = 0; i < count; ++i)
@@ -354,15 +315,19 @@ template <> void ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGr
         resize(0, 0);
     }
 }
+extern __declspec(selectany) void (
+    ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::*const g_emit_ModelGroupPtr_DeleteAll)(
+    bool) = &ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::DeleteAll;
 
-// FUNCTION: 0x00541A10
-template <> ECDynArray<AttachmentShape>::ECDynArray(unsigned int count)
+// FUNCTION: 0x00541A10 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ECDynArray
+namespace ECBase
 {
-    if (count > 0)
-    {
-        resize(count);
-    }
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<AttachmentShape> &v, unsigned int n)
+{
+    v.resize(n);
 }
+} // namespace ECBase
+template ECDynArray<AttachmentShape>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x00541AA0 ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape >::ResizeZeroFilled
 template void ECBase::ECDynArray<GraphicsStructures::EmitterAttachmentShape>::ResizeZeroFilled(unsigned int);
@@ -403,7 +368,7 @@ template ECBase::ECDynArray<Animation::BlendNode>::ECDynArray(unsigned int);
 template ECBase::ECDynArray<Animation::ClipContribution>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x005567E0
-template <> void ECBase::ECDynArray<float>::Clear(bool release)
+template <> inline __declspec(noinline) void ECBase::ECDynArray<float>::Clear(bool release)
 {
     if (release)
     {
@@ -416,25 +381,34 @@ template <> void ECBase::ECDynArray<float>::Clear(bool release)
         resize(0);
     }
 }
+extern __declspec(selectany) void (ECBase::ECDynArray<float>::*const g_emit_Float_Clear)(bool) =
+    &ECBase::ECDynArray<float>::Clear;
 
 // FUNCTION: 0x00567D10 ECBase::ECDynArray<GraphicsStructures::ModelExport >::ECDynArray
 template ECBase::ECDynArray<GraphicsStructures::ModelExport>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x005683F0
-template <> void ECBase::ECDynArray<BlueprintPointer>::Clear()
+template <> inline __declspec(noinline) void ECBase::ECDynArray<BlueprintPointer>::Clear()
 {
     this->erase(this->begin(), this->end());
 }
+extern __declspec(selectany) void (ECBase::ECDynArray<BlueprintPointer>::*const g_emit_BlueprintPointer_Clear0)() =
+    &ECBase::ECDynArray<BlueprintPointer>::Clear;
 
 // FUNCTION: 0x00568430 std::vector<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint>>::operator=
 template std::vector<BlueprintPointer> &std::vector<BlueprintPointer>::operator=(const std::vector<BlueprintPointer> &);
 
 // FUNCTION: 0x00568570 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> >::Assign
-template <> ECBase::ECDynArray<BlueprintPointer> &ECBase::ECDynArray<BlueprintPointer>::Assign(const ECDynArray &other)
+template <>
+inline __declspec(noinline) ECBase::ECDynArray<BlueprintPointer> &ECBase::ECDynArray<BlueprintPointer>::Assign(
+    const ECDynArray &other)
 {
     std::vector<BlueprintPointer>::operator=(other);
     return *this;
 }
+extern __declspec(selectany) ECBase::ECDynArray<BlueprintPointer> &(
+    ECBase::ECDynArray<BlueprintPointer>::*const g_emit_BlueprintPointer_Assign)(
+    const ECBase::ECDynArray<BlueprintPointer> &) = &ECBase::ECDynArray<BlueprintPointer>::Assign;
 
 // FUNCTION: 0x00573280 ECBase::ECDynArray<Renderer::LightState* >::At
 template void *ECBase::ECDynArray<Renderer::LightState *>::At(unsigned int);
@@ -482,10 +456,12 @@ template bool ECBase::ECDynArray<Attribute<ECString> >::operator==(const ECBase:
 template bool ECBase::ECDynArray<Attribute<ECString> >::operator!=(const ECBase::ECDynArray<Attribute<ECString> > &);
 
 // FUNCTION: 0x005E06A0
-template <> void *ECBase::ECDynArray<Attribute<int> >::At(unsigned int index)
+template <> inline __declspec(noinline) void *ECBase::ECDynArray<Attribute<int> >::At(unsigned int index)
 {
     return index < size() ? &(*this)[index] : &s_default;
 }
+extern __declspec(selectany) void *(ECBase::ECDynArray<Attribute<int> >::*const g_emit_AttrInt_At)(unsigned int) =
+    &ECBase::ECDynArray<Attribute<int> >::At;
 
 // FUNCTION: 0x005E0800 std::operator==<SmartData::Attribute<int>>
 // FUNCTION: 0x005E0890 ECBase::ECDynArray<Attribute<int> >::operator==
@@ -496,10 +472,12 @@ template ECBase::ECDynArray<Attribute<ECString> > &ECBase::ECDynArray<Attribute<
     const ECBase::ECDynArray<Attribute<ECString> > &);
 
 // FUNCTION: 0x005E1070
-template <> void ECBase::ECDynArray<Attribute<ECString> >::Resize(unsigned int count)
+template <> inline __declspec(noinline) void ECBase::ECDynArray<Attribute<ECString> >::Resize(unsigned int count)
 {
     resize(count, Attribute<ECString>());
 }
+extern __declspec(selectany) void (ECBase::ECDynArray<Attribute<ECString> >::*const g_emit_AttrECString_Resize)(
+    unsigned int) = &ECBase::ECDynArray<Attribute<ECString> >::Resize;
 
 // FUNCTION: 0x005E1310 ECBase::ECDynArray<Attribute<ECString> >::ECDynArray
 template ECBase::ECDynArray<Attribute<ECString> >::ECDynArray(const ECBase::ECDynArray<Attribute<ECString> > &);
@@ -511,17 +489,18 @@ template ECBase::ECDynArray<Attribute<int> >::ECDynArray(const ECBase::ECDynArra
 template ECBase::ECDynArray<Attribute<int> > &ECBase::ECDynArray<Attribute<int> >::operator=(
     const ECBase::ECDynArray<Attribute<int> > &);
 
-// FUNCTION: 0x005E3560
-template <> ECBase::ECDynArray<Attribute<ECString> >::ECDynArray(unsigned int count)
+// FUNCTION: 0x005E3560 ECBase::ECDynArray<Attribute<ECString> >::ECDynArray
+namespace ECBase
 {
-    if (count > 0)
-    {
-        Resize(count);
-    }
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Attribute<ECString> > &v, unsigned int n)
+{
+    static_cast<ECDynArray<Attribute<ECString> > &>(v).Resize(n);
 }
+} // namespace ECBase
+template ECBase::ECDynArray<Attribute<ECString> >::ECDynArray(unsigned int);
 
 // FUNCTION: 0x005E35D0
-template <> void ECBase::ECDynArray<Attribute<ECString> >::Clear(bool release)
+template <> inline __declspec(noinline) void ECBase::ECDynArray<Attribute<ECString> >::Clear(bool release)
 {
     if (release)
     {
@@ -533,6 +512,8 @@ template <> void ECBase::ECDynArray<Attribute<ECString> >::Clear(bool release)
         Resize(0);
     }
 }
+extern __declspec(selectany) void (ECBase::ECDynArray<Attribute<ECString> >::*const g_emit_AttrECString_Clear)(bool) =
+    &ECBase::ECDynArray<Attribute<ECString> >::Clear;
 
 // FUNCTION: 0x005E36C0 ECBase::ECDynArray<std::pair<int,int>>::ECDynArray
 template ECBase::ECDynArray<Resolution>::ECDynArray(unsigned int);
@@ -543,21 +524,8 @@ template ECBase::ECDynArray<Attribute<int> >::ECDynArray(unsigned int);
 // FUNCTION: 0x005E3D80 ECBase::ECDynArray<Attribute<int> >::Clear
 template void ECBase::ECDynArray<Attribute<int> >::Clear(bool);
 
-// FUNCTION: 0x005E6B00
-template <> ECBase::ECDynArray<ECBase::ECDynArray<ECString> >::ECDynArray(const ECDynArray &source)
-{
-    std::vector<ECBase::ECDynArray<ECString> >::operator=(source);
-}
-
-// FUNCTION: 0x005FE590
-template <> void *ECBase::ECDynArray<CSAreaList::Entry>::At(unsigned int index)
-{
-    if (index < size())
-    {
-        return &ElementAt(index);
-    }
-    return &s_default;
-}
+// FUNCTION: 0x005FE590 ECBase::ECDynArray<CSAreaList::Entry>::At
+template void *ECBase::ECDynArray<CSAreaList::Entry>::At(unsigned int);
 
 // FUNCTION: 0x005FE5E0 ECBase::ECDynArray<TagIndexEntry >::At
 template void *ECBase::ECDynArray<TagIndexEntry>::At(unsigned int);
@@ -617,13 +585,15 @@ class IdPairMatches
 } // namespace
 
 // FUNCTION: 0x0062B0C0
-template <> bool ECBase::ECDynArray<IdPair>::Contains(const IdPair &value)
+template <> inline __declspec(noinline) bool ECBase::ECDynArray<IdPair>::Contains(const IdPair &value)
 {
     return std::find_if(begin(), end(), IdPairMatches(value)) != end();
 }
+extern __declspec(selectany) bool (ECBase::ECDynArray<IdPair>::*const g_emit_IdPair_Contains)(const IdPair &) =
+    &ECBase::ECDynArray<IdPair>::Contains;
 
 // FUNCTION: 0x0062B140
-template <> int ECBase::ECDynArray<IdPair>::IndexOf(const IdPair &value)
+template <> inline __declspec(noinline) int ECBase::ECDynArray<IdPair>::IndexOf(const IdPair &value)
 {
     std::vector<IdPair>::iterator it = std::find_if(begin(), end(), IdPairMatches(value));
     if (it == end())
@@ -632,6 +602,8 @@ template <> int ECBase::ECDynArray<IdPair>::IndexOf(const IdPair &value)
     }
     return it - begin();
 }
+extern __declspec(selectany) int (ECBase::ECDynArray<IdPair>::*const g_emit_IdPair_IndexOf)(const IdPair &) =
+    &ECBase::ECDynArray<IdPair>::IndexOf;
 
 // FUNCTION: 0x0062CD70 ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup> >::ECDynArray
 template ECBase::ECDynArray<AbilityAttribute>::ECDynArray(const ECBase::ECDynArray<AbilityAttribute> &);
@@ -669,7 +641,7 @@ template ECBase::ECDynArray<Attribute<bool> > &ECBase::ECDynArray<Attribute<bool
 // SoundEmitter's instance list uses the executable's folded Clear for 4-byte
 // elements.
 // FUNCTION: 0x00634F20
-template <> void ECDynArray<SoundEventInstance *>::Clear(bool freeMemory)
+template <> inline __declspec(noinline) void ECDynArray<SoundEventInstance *>::Clear(bool freeMemory)
 {
     if (freeMemory)
     {
@@ -681,6 +653,8 @@ template <> void ECDynArray<SoundEventInstance *>::Clear(bool freeMemory)
         resize(0);
     }
 }
+extern __declspec(selectany) void (ECDynArray<SoundEventInstance *>::*const g_emit_SoundEventInstancePtr_Clear)(bool) =
+    &ECDynArray<SoundEventInstance *>::Clear;
 
 // FUNCTION: 0x00635100 ECBase::ECDynArray<Attribute<bool> >::ECDynArray
 template ECBase::ECDynArray<Attribute<bool> >::ECDynArray(unsigned int);
@@ -724,32 +698,14 @@ template void ECBase::ECDynArray<Math::CollisionOutputParameter>::Reserve(unsign
 // FUNCTION: 0x00666EE0 ECBase::ECDynArray<Command* >::At
 template void *ECBase::ECDynArray<Command *>::At(unsigned int);
 
-// FUNCTION: 0x0068F840
-template <> void ECBase::ECDynArray<GUI::GUIScreenshotInfo *>::DestroyAll(char freeStorage)
-{
-    unsigned int count = size();
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        GUI::GUIScreenshotInfo *screenshot = std::vector<GUI::GUIScreenshotInfo *>::operator[](i);
-        if (screenshot != 0)
-        {
-            delete screenshot;
-        }
-    }
-    if (freeStorage)
-    {
-        erase(begin(), end());
-        std::vector<GUI::GUIScreenshotInfo *>().swap(*this);
-        return;
-    }
-    resize(0);
-}
+// FUNCTION: 0x0068F840 ECBase::ECDynArray<GUI::GUIScreenshotInfo *>::DestroyAll
+template void ECBase::ECDynArray<GUI::GUIScreenshotInfo *>::DestroyAll(char);
 
 // FUNCTION: 0x006968B0 ECBase::ECDynArray<CCVisualEffect* >::At
 template void *ECBase::ECDynArray<CCVisualEffect *>::At(unsigned int);
 
 // FUNCTION: 0x00699560
-template <> void ECDynArray<AnimationEvent *>::DeleteAll(bool release)
+template <> inline __declspec(noinline) void ECDynArray<AnimationEvent *>::DeleteAll(bool release)
 {
     const size_t count = size();
     for (size_t i = 0; i < count; ++i)
@@ -770,6 +726,8 @@ template <> void ECDynArray<AnimationEvent *>::DeleteAll(bool release)
         resize(0, 0);
     }
 }
+extern __declspec(selectany) void (ECDynArray<AnimationEvent *>::*const g_emit_AnimationEventPtr_DeleteAll)(bool) =
+    &ECDynArray<AnimationEvent *>::DeleteAll;
 
 // FUNCTION: 0x0069BD60 ECBase::ECDynArray<CScriptEvent::ResourceName >::GetOrDefault
 template CScriptEvent::ResourceName *ECBase::ECDynArray<CScriptEvent::ResourceName>::GetOrDefault(unsigned int);
@@ -800,14 +758,24 @@ template ECBase::ECDynArray<TintBlock>::ECDynArray(unsigned int);
 // FUNCTION: 0x006CB950 ECBase::ECDynArray<SaveFileInfo* >::At
 template void *ECBase::ECDynArray<SaveFileInfo *>::At(unsigned int);
 
-// FUNCTION: 0x006CE860 ECBase::ECDynArray<void* >::InsertAt
-template void ECBase::ECDynArray<void *>::InsertAt(void *const &, unsigned int);
-
-// FUNCTION: 0x006EF030
-template <> ConversationRecord **ECBase::ECDynArray<ConversationRecord *>::GetLast()
+// FUNCTION: 0x006CE860
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<void *>::InsertAt(void *const &value, unsigned int index)
 {
-    return &(size() ? back() : s_default);
+    if (index < InlineSize())
+    {
+        this->insert(this->begin() + index, value);
+    }
+    else
+    {
+        this->push_back(value);
+    }
 }
+extern __declspec(selectany) void (ECBase::ECDynArray<void *>::*const g_emit_VoidPtr_InsertAt)(
+    void *const &, unsigned int) = &ECBase::ECDynArray<void *>::InsertAt;
+
+// FUNCTION: 0x006EF030 ECBase::ECDynArray<ConversationRecord *>::GetLast
+template ConversationRecord **ECBase::ECDynArray<ConversationRecord *>::GetLast();
 
 // FUNCTION: 0x006F0F30 std::operator==<SmartData::Attribute<TlkString>>
 // FUNCTION: 0x006F0FE0 ECBase::ECDynArray<Attribute<TlkString> >::operator==
@@ -824,19 +792,22 @@ template ECBase::ECDynArray<Attribute<TlkString> > &ECBase::ECDynArray<Attribute
     const ECBase::ECDynArray<Attribute<TlkString> > &);
 
 // FUNCTION: 0x006F12C0
-template <> void ECBase::ECDynArray<Attribute<TlkString> >::Resize(unsigned int count)
+template <> inline __declspec(noinline) void ECBase::ECDynArray<Attribute<TlkString> >::Resize(unsigned int count)
 {
     resize(count, LocString());
 }
+extern __declspec(selectany) void (ECBase::ECDynArray<Attribute<TlkString> >::*const g_emit_AttrTlkString_Resize)(
+    unsigned int) = &ECBase::ECDynArray<Attribute<TlkString> >::Resize;
 
-// FUNCTION: 0x006F1660
-template <> ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray(unsigned int count)
+// FUNCTION: 0x006F1660 ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray
+namespace ECBase
 {
-    if (count > 0)
-    {
-        Resize(count);
-    }
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Attribute<TlkString> > &v, unsigned int n)
+{
+    static_cast<ECDynArray<Attribute<TlkString> > &>(v).Resize(n);
 }
+} // namespace ECBase
+template ECBase::ECDynArray<Attribute<TlkString> >::ECDynArray(unsigned int);
 
 // FUNCTION: 0x006FC420 ECBase::ECDynArray<ArmyInfo* >::operator[]
 template __declspec(noinline) ArmyInfo *&ECBase::ECDynArray<ArmyInfo *>::operator[](unsigned int);
@@ -845,15 +816,17 @@ template __declspec(noinline) ArmyInfo *&ECBase::ECDynArray<ArmyInfo *>::operato
 template ScriptVariable &ECBase::ECDynArray<ScriptVariable>::Back();
 
 // FUNCTION: 0x0071D580
-template <> void ECBase::ECDynArray<void *>::SwapRemoveAt(unsigned int index)
+template <> inline __declspec(noinline) void ECBase::ECDynArray<void *>::SwapRemoveAt(unsigned int index)
 {
-    if (RawFirst() && index < size())
+    if (RawFirst() && index < InlineSize())
     {
         void *&last = *(end() - 1);
         *(begin() + index) = last;
         resize(InlineSize() - 1, 0);
     }
 }
+extern __declspec(selectany) void (ECBase::ECDynArray<void *>::*const g_emit_VoidPtr_SwapRemoveAt)(unsigned int) =
+    &ECBase::ECDynArray<void *>::SwapRemoveAt;
 
 // FUNCTION: 0x00721940 ECBase::ECDynArray<Attribute<bool> >::Clear
 template void ECBase::ECDynArray<Attribute<bool> >::Clear(bool);
@@ -886,7 +859,7 @@ template ECBase::ECDynArray<Attribute<unsigned int> > &ECBase::ECDynArray<Attrib
 template void ECBase::ECDynArray<GameModePartyPicker::StageEntry>::Clear(bool);
 
 // FUNCTION: 0x0076B540
-template <> int ECBase::ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value)
+template <> inline __declspec(noinline) int ECBase::ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value)
 {
     int index = IndexOf(value);
     if (index != -1)
@@ -897,6 +870,8 @@ template <> int ECBase::ECDynArray<unsigned int>::FindOrAppend(const unsigned in
     this->push_back(value);
     return result;
 }
+extern __declspec(selectany) int (ECBase::ECDynArray<unsigned int>::*const g_emit_UInt_FindOrAppend)(
+    const unsigned int &) = &ECBase::ECDynArray<unsigned int>::FindOrAppend;
 
 // FUNCTION: 0x0076B590 ECBase::ECDynArray<Attribute<unsigned int> >::ECDynArray
 template ECBase::ECDynArray<Attribute<unsigned int> >::ECDynArray(unsigned int);
@@ -904,26 +879,18 @@ template ECBase::ECDynArray<Attribute<unsigned int> >::ECDynArray(unsigned int);
 // FUNCTION: 0x0076B610 ECBase::ECDynArray<Attribute<unsigned int> >::Clear
 template void ECBase::ECDynArray<Attribute<unsigned int> >::Clear(bool);
 
-// FUNCTION: 0x00770FA0
-template <> ECDynArray<void *>::~ECDynArray()
+// FUNCTION: 0x00770FA0 ECBase::ECDynArray<void *>::~ECDynArray
+namespace ECBase
 {
-    DeleteAll(false);
+template <> __forceinline void ECDynArrayOnDestroy(ECDynArray<void *> &self)
+{
+    self.DeleteAll(false);
 }
+} // namespace ECBase
+template ECDynArray<void *>::~ECDynArray();
 
-// FUNCTION: 0x00796940
-template <> void ECBase::ECDynArray<CreatureProperty *>::DeleteAllVirtual(unsigned char freeStorage)
-{
-    unsigned int count = this->size();
-    for (unsigned int i = 0; i < count; ++i)
-        delete this->ElementAt(i);
-    if (freeStorage)
-    {
-        this->clear();
-        std::vector<CreatureProperty *>().swap(*this);
-    }
-    else
-        this->resize(0, 0);
-}
+// FUNCTION: 0x00796940 ECBase::ECDynArray<CreatureProperty *>::DeleteAllVirtual
+template void ECBase::ECDynArray<CreatureProperty *>::DeleteAllVirtual(unsigned char);
 
 // FUNCTION: 0x0079D530 ECBase::ECDynArray<VfxManager::KeptEffect>::At
 template void *ECBase::ECDynArray<VisualEffectEntry>::At(unsigned int);
@@ -945,62 +912,57 @@ template void ECBase::ECDynArray<Attribute<int> >::Resize(unsigned int);
 
 // These four share one executable body (0x0057AB20): an index check, then the element's erase.
 // FUNCTION: 0x0057AB20
-template <> void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::RemoveAt(unsigned int index)
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::RemoveAt(
+    unsigned int index)
 {
     if (index < size())
     {
         erase(begin() + index, begin() + index + 1);
     }
 }
+extern __declspec(selectany) void (
+    ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::*const g_emit_MaterialPtr_RemoveAt)(
+    unsigned int) = &ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::RemoveAt;
 
 template <>
-void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >::RemoveAt(unsigned int index)
+inline __declspec(noinline) void ECBase::ECDynArray<
+    Multithreading::SynchSafePointer<Graphics::MaterialState> >::RemoveAt(unsigned int index)
 {
     if (index < size())
     {
         erase(begin() + index, begin() + index + 1);
     }
 }
+extern
+    __declspec(selectany) void (ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >::*const
+                                    g_emit_MaterialStatePtr_RemoveAt)(unsigned int) =
+        &ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >::RemoveAt;
 
-template <>
-void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::VectorEraseAt(unsigned int index)
-{
-    if (index < size())
-    {
-        erase(begin() + index, begin() + index + 1);
-    }
-}
+template void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Mesh> >::VectorEraseAt(
+    unsigned int);
 
-template <>
-void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::VectorEraseAt(unsigned int index)
-{
-    if (index < size())
-    {
-        erase(begin() + index, begin() + index + 1);
-    }
-}
+template void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph> >::VectorEraseAt(
+    unsigned int);
 
 // FUNCTION: 0x00807AE0
-template <> void ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::RemoveAt(unsigned int index)
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::RemoveAt(unsigned int index)
 {
     if (index < size())
     {
         erase(begin() + index, begin() + index + 1);
     }
 }
+extern
+    __declspec(selectany) void (ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::*const g_emit_ModelWeight_RemoveAt)(
+        unsigned int) = &ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::RemoveAt;
 
 // FUNCTION: 0x007B2780 ECBase::ECDynArray<GUI::HeadPreset::ModelWeight >::At
 template void *ECBase::ECDynArray<GUI::HeadPreset::ModelWeight>::At(unsigned int);
 
-// FUNCTION: 0x007B27F0
-template <> void *ECBase::ECDynArray<Attribute<float> >::At(unsigned int index)
-{
-    if (index < size())
-    {
-        return &ElementAt(index);
-    }
-    return &s_default;
-}
+// FUNCTION: 0x007B27F0 ECBase::ECDynArray<Attribute<float> >::At
+template void *ECBase::ECDynArray<Attribute<float> >::At(unsigned int);
 
 // FUNCTION: 0x007B2830 ECBase::ECDynArray<GUI::GUIPaperdoll::CharData* >::At
 template void *ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>::At(unsigned int);
@@ -1016,28 +978,8 @@ template bool ECBase::ECDynArray<Attribute<float> >::operator!=(const ECBase::EC
 template ECBase::ECDynArray<Attribute<float> > &ECBase::ECDynArray<Attribute<float> >::operator=(
     const ECBase::ECDynArray<Attribute<float> > &);
 
-// FUNCTION: 0x007B7440
-template <> void ECDynArray<Multithreading::Thread *>::DeleteAllVirtual(unsigned char release)
-{
-    const size_t count = size();
-    for (size_t i = 0; i < count; ++i)
-    {
-        Multithreading::Thread *thread = ElementAt(i);
-        if (thread != 0)
-        {
-            delete thread;
-        }
-    }
-    if (release)
-    {
-        clear();
-        std::vector<Multithreading::Thread *>().swap(*this);
-    }
-    else
-    {
-        resize(0, 0);
-    }
-}
+// FUNCTION: 0x007B7440 ECBase::ECDynArray<Multithreading::Thread *>::DeleteAllVirtual
+template void ECDynArray<Multithreading::Thread *>::DeleteAllVirtual(unsigned char);
 
 // FUNCTION: 0x007CEE30 ECBase::ECDynArray<EC::Cutscene::Actor::Action* >::At
 template void *ECBase::ECDynArray<EC::Cutscene::Actor::Action *>::At(unsigned int);
@@ -1045,20 +987,8 @@ template void *ECBase::ECDynArray<EC::Cutscene::Actor::Action *>::At(unsigned in
 // FUNCTION: 0x007D55F0 ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord >::RemoveAt
 template void ECBase::ECDynArray<EC::Cutscene::Actor::ClipRecord>::RemoveAt(unsigned int);
 
-// FUNCTION: 0x007D7AC0
-template <> void ECBase::ECDynArray<Resources>::SwapRemoveAt(unsigned int index)
-{
-    if (this->RawFirst() == 0)
-    {
-        return;
-    }
-    if (index < this->size())
-    {
-        Resources &last = *(this->end() - 1);
-        *(this->begin() + index) = last;
-        this->resize(this->InlineSize() - 1);
-    }
-}
+// FUNCTION: 0x007D7AC0 ECBase::ECDynArray<Resources>::SwapRemoveAt
+template void ECBase::ECDynArray<Resources>::SwapRemoveAt(unsigned int);
 
 // FUNCTION: 0x007F6950 ECBase::ECDynArray<MapLocationConnection >::operator[]
 template __declspec(noinline) MapLocationConnection &ECBase::ECDynArray<MapLocationConnection>::operator[](
@@ -1070,7 +1000,7 @@ template void *ECBase::ECDynArray<MapTrailPoint>::At(unsigned int);
 // FrameBufferStage deletes its filters through this folded pointer-array
 // implementation.
 // FUNCTION: 0x0081EEB0
-template <> void ECDynArray<Renderer::FrameBufferFilter *>::DeleteAll(bool release)
+template <> inline __declspec(noinline) void ECDynArray<Renderer::FrameBufferFilter *>::DeleteAll(bool release)
 {
     const size_t count = size();
     for (size_t i = 0; i < count; ++i)
@@ -1091,6 +1021,8 @@ template <> void ECDynArray<Renderer::FrameBufferFilter *>::DeleteAll(bool relea
         resize(0, 0);
     }
 }
+extern __declspec(selectany) void (ECDynArray<Renderer::FrameBufferFilter *>::*const g_emit_FBFilterPtr_DeleteAll)(
+    bool) = &ECDynArray<Renderer::FrameBufferFilter *>::DeleteAll;
 
 // FUNCTION: 0x008227D0 ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxMat34>* >::At
 template void *ECBase::ECDynArray<Physics::PhysicsNxActorVariableSet<NxMat34> *>::At(unsigned int);
@@ -1118,7 +1050,7 @@ template void *ECBase::ECDynArray<char>::At(unsigned int);
 template void *ECBase::ECDynArray<ECBase::PoolString *>::At(unsigned int);
 
 // FUNCTION: 0x00A2E710
-template <> void ECBase::ECDynArray<ECString *>::DeleteAll(bool release)
+template <> inline __declspec(noinline) void ECBase::ECDynArray<ECString *>::DeleteAll(bool release)
 {
     unsigned int count = size();
     for (unsigned int i = 0; i < count; ++i)
@@ -1135,12 +1067,11 @@ template <> void ECBase::ECDynArray<ECString *>::DeleteAll(bool release)
         resize(0, 0);
     }
 }
+extern __declspec(selectany) void (ECBase::ECDynArray<ECString *>::*const g_emit_ECStringPtr_DeleteAll)(bool) =
+    &ECBase::ECDynArray<ECString *>::DeleteAll;
 
-// FUNCTION: 0x00A2F130
-template <> void ECBase::ECDynArray<Resources>::Clear()
-{
-    Clear(false);
-}
+// FUNCTION: 0x00A2F130 ECBase::ECDynArray<Resources>::Clear
+template void ECBase::ECDynArray<Resources>::Clear();
 
 // FUNCTION: 0x00A47520 ECBase::ECDynArray<Vector3 >::At
 template void *ECBase::ECDynArray<Vector3>::At(unsigned int);
@@ -1152,7 +1083,7 @@ template void ECBase::ECDynArray<Vector3>::RemoveAt(unsigned int);
 template void ECBase::ECDynArray<Vector3>::InsertAt(Vector3 const &, unsigned int);
 
 // FUNCTION: 0x00A59860
-template <> void ECBase::ECDynArray<RIMTree *>::DeleteAll(bool release)
+template <> inline __declspec(noinline) void ECBase::ECDynArray<RIMTree *>::DeleteAll(bool release)
 {
     unsigned int count = size();
     for (unsigned int i = 0; i < count; ++i)
@@ -1169,23 +1100,8 @@ template <> void ECBase::ECDynArray<RIMTree *>::DeleteAll(bool release)
         resize(0, 0);
     }
 }
-
-template <class Iterator> static __forceinline Iterator AdvanceIterator(Iterator it, unsigned int offset)
-{
-    it += offset;
-    return it;
-}
-
-template <class T> void ECBase::ECDynArray<T>::RemoveRange(unsigned int index, unsigned int count)
-{
-    if (RawFirst() && index < size())
-    {
-        if (index + count >= size())
-            erase(AdvanceIterator(begin(), index), end());
-        else
-            erase(AdvanceIterator(begin(), index), AdvanceIterator(AdvanceIterator(begin(), index), count));
-    }
-}
+extern __declspec(selectany) void (ECBase::ECDynArray<RIMTree *>::*const g_emit_RIMTreePtr_DeleteAll)(bool) =
+    &ECBase::ECDynArray<RIMTree *>::DeleteAll;
 
 // FUNCTION: 0x00617B30 ECBase::ECDynArray<std::pair<unsigned int,float>>::RemoveRange
 template void ECBase::ECDynArray<std::pair<unsigned int, float> >::RemoveRange(unsigned int, unsigned int);
@@ -1196,76 +1112,38 @@ template void ECBase::ECDynArray<Vector3>::RemoveRange(unsigned int, unsigned in
 // FUNCTION: 0x005419A0 ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray
 template ECBase::ECDynArray<GraphicsStructures::AgeMapKey>::ECDynArray(unsigned int);
 
-// FUNCTION: 0x0054C8A0
-template <> ECBase::ECDynArray<GraphicsStructures::ExportValue>::ECDynArray(unsigned int count)
-{
-    if (count > 0)
-        resize(count, GraphicsStructures::ExportValue());
-}
+// FUNCTION: 0x0054C8A0 ECBase::ECDynArray<GraphicsStructures::ExportValue>::ECDynArray
+template ECBase::ECDynArray<GraphicsStructures::ExportValue>::ECDynArray(unsigned int);
 
 // The executable's folded Clear for 4-byte elements (one body shared by the
 // ECDynArray<int>, <unsigned int> and <void *> callers).
-template <> void ECBase::ECDynArray<void *>::ClearStorage(bool releaseMemory)
-{
-    if (releaseMemory)
-    {
-        clear();
-        std::vector<void *>().swap(*this);
-    }
-    else if (!empty())
-    {
-        resize(0);
-    }
-}
+template void ECBase::ECDynArray<void *>::ClearStorage(bool);
+template void ECBase::ECDynArray<int>::ClearStorage(bool);
+template void ECBase::ECDynArray<unsigned int>::ClearStorage(bool);
 
-template <> void ECBase::ECDynArray<int>::ClearStorage(bool releaseMemory)
-{
-    if (releaseMemory)
-    {
-        clear();
-        std::vector<int>().swap(*this);
-    }
-    else if (!empty())
-    {
-        resize(0);
-    }
-}
+// FUNCTION: 0x005198D0 ECBase::ECDynArray<SoundEventInstance *>::ClearStorage
+template void ECBase::ECDynArray<SoundEventInstance *>::ClearStorage(bool);
 
-template <> void ECBase::ECDynArray<unsigned int>::ClearStorage(bool releaseMemory)
+// FUNCTION: 0x0054B380 ECBase::ECDynArray<ECString>::FindOrAppend
+template int ECBase::ECDynArray<ECString>::FindOrAppend(const ECString &);
+
+// Raw pointer elements stored as unsigned int (Eclipse::IGraphicsInternal::FlushDeferredDeletes, 0x00843090).
+template <> inline __declspec(noinline) void ECBase::ECDynArray<unsigned int>::DeleteAll(bool release)
 {
-    if (releaseMemory)
+    const size_t count = this->InlineSize();
+    for (size_t i = 0; i < count; ++i)
     {
-        clear();
+        ::operator delete((void *)this->CheckedAt(i));
+    }
+    if (release)
+    {
+        this->clear();
         std::vector<unsigned int>().swap(*this);
     }
-    else if (!empty())
+    else
     {
-        resize(0);
+        this->resize(0, 0);
     }
 }
-// FUNCTION: 0x005198D0
-template <> void ECBase::ECDynArray<SoundEventInstance *>::ClearStorage(bool releaseMemory)
-{
-    if (releaseMemory)
-    {
-        clear();
-        std::vector<SoundEventInstance *>().swap(*this);
-    }
-    else if (!empty())
-    {
-        resize(0);
-    }
-}
-
-// FUNCTION: 0x0054B380
-template <> int ECBase::ECDynArray<ECString>::FindOrAppend(const ECString &value)
-{
-    int index = IndexOf(value);
-    if (index != -1)
-    {
-        return index;
-    }
-    int result = this->RawFirst() == 0 ? 0 : (int)(this->RawLast() - this->RawFirst());
-    this->push_back(value);
-    return result;
-}
+extern __declspec(selectany) void (ECBase::ECDynArray<unsigned int>::*const g_emit_UInt_DeleteAll)(bool) =
+    &ECBase::ECDynArray<unsigned int>::DeleteAll;

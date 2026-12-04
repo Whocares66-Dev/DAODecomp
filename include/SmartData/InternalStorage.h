@@ -13,6 +13,15 @@ template <class T> class InternalStorage
     {
     }
 
+    T *StoragePtr()
+    {
+        return &this->value;
+    }
+    const T *StoragePtr() const
+    {
+        return &this->value;
+    }
+
     T value;
 };
 

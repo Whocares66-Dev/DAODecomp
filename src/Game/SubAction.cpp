@@ -123,17 +123,6 @@ int __cdecl SubAction::BuildSaveTemplate(void *builder)
     return ((Gff4::RootedFile *)builder)->AddTemplate(&t);
 }
 
-// From src/Game/0x007A1AE0_SubAction_RemainingMs.cpp
-// FUNCTION: 0x007A1AE0
-int SubAction::RemainingMs(SubAction *self)
-{
-    if (self != 0 && self->durationMs > 0)
-    {
-        return self->durationMs - self->elapsedMs;
-    }
-    return 0;
-}
-
 void SubAction::SetStartDelayMs(int value)
 {
     startDelayMs = value;

@@ -179,6 +179,29 @@ void *EffectsManager::Get()
     return 0;
 }
 
+// From src/Game/0x007A1800_SEffectsHolder_UpdateEffects.cpp
+// FUNCTION: 0x007A1800
+void SEffectsHolder::UpdateEffects()
+{
+    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
+    if (mgr)
+    {
+        mgr->Update(this);
+    }
+}
+
+// From src/Game/0x007A1A20_SEffectsHolder_AddEffect.cpp
+// FUNCTION: 0x007A1A20
+int SEffectsHolder::AddEffect(void *effect)
+{
+    EffectsManager *mgr = (EffectsManager *)EffectsManager::Get();
+    if (mgr != 0)
+    {
+        return mgr->AddEffect(this, (CGameEffect **)&effect);
+    }
+    return 0;
+}
+
 // FUNCTION: 0x0079F7A0
 void EffectsManager::SelectTopEffectVisual(SEffectsHolder *holder, CGameEffect *effect, bool flag)
 {

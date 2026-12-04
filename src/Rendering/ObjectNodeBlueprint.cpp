@@ -379,6 +379,12 @@ ECBase::ECString *GraphicsStructures::ObjectNodeBlueprint::GetAddress_0xC0()
     return &name;
 }
 
+// folded in the exe with 0x006EF100
+float *GraphicsStructures::ObjectNodeBlueprint::GetRestRotation()
+{
+    return &rotation.x;
+}
+
 // FUNCTION: 0x00571E20
 void GraphicsStructures::ObjectNodeBlueprint::AddExportBinding(Object *owner, void *source, void *destination,
                                                                unsigned char size)

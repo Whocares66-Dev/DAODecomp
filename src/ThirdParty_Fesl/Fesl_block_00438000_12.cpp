@@ -90,11 +90,16 @@ __forceinline Fesl::AttributedRecord::AttributedRecord()
 }
 
 // FUNCTION: 0x0043A570
-Fesl::AchievementDefinitionEntry::AchievementDefinitionEntry()
+inline __declspec(noinline) Fesl::AchievementDefinitionEntry::AchievementDefinitionEntry()
 {
     *key = 0;
     points = -1;
     awardIndex = -1;
     count = 0;
     binary = false;
+}
+
+void EmitAchievementDefinitionEntryCtor(void *p)
+{
+    new (p) Fesl::AchievementDefinitionEntry();
 }

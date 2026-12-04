@@ -75,10 +75,14 @@ template void NameFlagSet::add<NameFlagNode::node_ref>(const NameFlagNode::node_
 // FUNCTION: 0x0091B670
 template <>
 template <>
-void GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>::add<GFxString>(const GFxString &value)
+inline __declspec(noinline) void GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>::add<GFxString>(
+    const GFxString &value)
 {
     add(value, GFxString::NoCaseHashFunctor()(value));
 }
+
+extern void (GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>::*const EmitGFxStringNoCaseSetAdd)(
+    const GFxString &) = &GTL::ghash_set<GFxString, GFxString::NoCaseHashFunctor>::add<GFxString>;
 
 // FUNCTION: 0x0091D0D0 GFxStringHash::set_CaseInsensitive
 template void GFxStringHash<GFxResourceHandle>::set_CaseInsensitive(const GFxString &, const GFxResourceHandle &);

@@ -449,26 +449,6 @@ void GFxFontData::ReadFontInfo(GFxStream *inArg, GFxTagType tagTypeArg)
     ReadCodeTable(inArg);
 }
 
-void GFxFontData::ReadCodeTable(GFxStream *inArg)
-{
-    inArg->LogParse("reading code table at offset %d\n", inArg->Tell());
-
-    GASSERT(CodeTable.is_empty());
-
-    if (AreWideCodes())
-    {
-
-        for (UPInt iVar = 0, nVar = Glyphs.size(); iVar < nVar; iVar++)
-            CodeTable.add(inArg->ReadU16(), (UInt)iVar);
-    }
-    else
-    {
-
-        for (UPInt iVar = 0, nVar = Glyphs.size(); iVar < nVar; iVar++)
-            CodeTable.add(inArg->ReadU8(), (UInt)iVar);
-    }
-}
-
 // FUNCTION: 0x00962840
 int GFxFontData::GetGlyphIndex(UInt16 codeArg)
 {
@@ -791,19 +771,12 @@ void GFxFontResource::RemoveDisposeHandler(DisposeHandler *handlerArg)
 }
 
 // FUNCTION: 0x0095EAF0 GFxSystemFontResourceKey::operator==
+bool EmitSystemFontResourceKeyEq(GFxSystemFontResourceKey &a, GFxSystemFontResourceKey &b)
+{
+    return a == b;
+}
 
 static GFxSystemFontResourceKeyInterface GFxSystemFontResourceKeyInterface_Instance;
-
-bool GFxSystemFontResourceKeyInterface::KeyEquals(KeyHandle hdataArg, const GFxResourceKey &otherArg)
-{
-    if (this != otherArg.GetKeyInterface())
-        return 0;
-
-    GFxSystemFontResourceKey *thisDataVar = (GFxSystemFontResourceKey *)hdataArg;
-    GFxSystemFontResourceKey *otherDataVar = (GFxSystemFontResourceKey *)otherArg.GetKeyData();
-    GASSERT(thisDataVar && otherDataVar);
-    return (*thisDataVar == *otherDataVar);
-}
 
 // FUNCTION: 0x0095EBD0
 GFxResourceKey GFxFontResource::CreateFontResourceKey(const char *nameArg, UInt fontFlagsArg,

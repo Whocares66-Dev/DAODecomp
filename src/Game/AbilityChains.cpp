@@ -33,8 +33,6 @@ template <> inline __declspec(noinline) void std::vector<AbilityChains *>::push_
     }
 }
 template __declspec(noinline) __declspec(noalias) std::pair<std::list<Ability *>::iterator, bool>::pair();
-template <> __declspec(noalias) Ability **ECBase::ECList<Ability *>::GetFirst(Cursor *cursor);
-template <> __declspec(noalias) Ability **ECBase::ECList<Ability *>::GetNext_0xC(Cursor *cursor);
 extern "C" __declspec(noalias) void __cdecl _invalid_parameter_noinfo();
 
 template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()

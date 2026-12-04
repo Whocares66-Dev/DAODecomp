@@ -2,12 +2,18 @@
 #include "gfx/GFxPlayer.h"
 
 // FUNCTION: 0x00515E40
-template <> WStringMap<GPtr<GFxMovieView> >::WStringMap(GPtr<GFxMovieView> v)
+template <> inline __declspec(noinline) WStringMap<GPtr<GFxMovieView> >::WStringMap(GPtr<GFxMovieView> v)
 {
     defaultValue = v;
 }
 
 // FUNCTION: 0x00515F10
-template <> WStringMap<GPtr<GFxMovieView> >::~WStringMap()
+template <> inline __declspec(noinline) WStringMap<GPtr<GFxMovieView> >::~WStringMap()
 {
+}
+
+void dao_emit_WStringMap_GFxMovieView_dtor(WStringMap<GPtr<GFxMovieView> > *p, GPtr<GFxMovieView> v)
+{
+    new (p) WStringMap<GPtr<GFxMovieView> >(v);
+    p->~WStringMap();
 }

@@ -2,6 +2,7 @@
 #include "ECBase/ECString.h"
 #include <windows.h>
 #include "SmartData/Attribute.h"
+#include "AbilityInstance.h"
 
 // From src/Data/0x004B19E0_ParseUIntFromWString.cpp
 // FUNCTION: 0x004B19E0
@@ -49,8 +50,6 @@ void IntegerToECString(int value, ECBase::ECString *out)
     out->Assign(stream.str().c_str());
 }
 
-class AbilityInstance;
-
 template <>
 __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::Get() const
     throw()
@@ -60,7 +59,8 @@ __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, Smar
 
 // From src/Data/0x004B1BF0_SmartData_Attribute_GetText.cpp
 // FUNCTION: 0x004B1BF0
-template <> ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText()
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText()
 {
     ECBase::ECString text;
     unsigned int value = Get();
@@ -77,7 +77,8 @@ __declspec(noinline) inline unsigned int SmartData::Attribute<unsigned int, Expl
 
 // From src/Data/0x00613AB0_SmartData_Attribute_GetText.cpp
 // FUNCTION: 0x00613AB0
-template <> ECBase::ECString SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::GetText()
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::GetText()
 {
     ECBase::ECString result;
     unsigned int value = Get();
@@ -94,9 +95,21 @@ __declspec(noinline) inline AbilityInstance *SmartData::Attribute<AbilityInstanc
 
 // From src/Data/0x004A1CA0_SmartData_Attribute_GetText.cpp
 // FUNCTION: 0x004A1CA0
-template <> ECBase::ECString SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText()
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<AbilityInstance *,
+                                                                  SmartData::PointerMemberLookup>::GetText()
 {
     ECBase::ECString result;
     IntegerToECString(reinterpret_cast<int>(Get()), &result);
     return result;
+}
+
+void EmitFreeFunctionAttrGetTexts(void *p)
+{
+    static_cast<SmartData::Attribute<unsigned int, SmartData::NoMemberLookup> *>(p)
+        ->SmartData::Attribute<unsigned int, SmartData::NoMemberLookup>::GetText();
+    static_cast<SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup> *>(p)
+        ->SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup>::GetText();
+    static_cast<SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup> *>(p)
+        ->SmartData::Attribute<AbilityInstance *, SmartData::PointerMemberLookup>::GetText();
 }

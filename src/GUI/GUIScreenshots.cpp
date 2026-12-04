@@ -260,7 +260,7 @@ bool GUI::GUIScreenshots::HandleMessage_SelectNoneAllScreenshotsMessage(const Se
     unsigned i = 0;
     BoolArray *a = listC.GetValueAddress();
     for (; i < a->InlineSize(); ++i)
-        (*listC.GetValueAddress())[i].Set(flag14C);
+        (*listC.GetValueAddressForChange())[i].Set(flag14C);
     listC.NotifyObservers();
     flag14C = (flag14C == 0);
     return true;

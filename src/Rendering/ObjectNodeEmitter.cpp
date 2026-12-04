@@ -232,11 +232,6 @@ template <> Array<Vector3>::~Array() throw();
 
 template <> Array<Vector3f>::~Array() throw();
 
-template <class T> T &Array<T>::operator[](unsigned int index)
-{
-    return data[index];
-}
-
 } // namespace GraphicsStructures
 
 namespace

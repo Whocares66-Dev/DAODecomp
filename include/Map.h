@@ -181,3 +181,10 @@ template <class K, class V> bool Map<K, V>::Insert(const K &key, const V &value)
 {
     return entries.insert(std::pair<const K, V>(key, value)).second;
 }
+
+template <class K, class V> __declspec(noalias) V &Map<K, V>::GetOrDefault(const K &key)
+{
+    typename Tree::iterator found;
+    found = entries.find(key);
+    return found != entries.end() ? found->second : defaultValue;
+}

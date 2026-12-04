@@ -16,6 +16,7 @@ extern "C" void __cdecl __debugbreak();
 #pragma intrinsic(__debugbreak)
 
 extern unsigned char DAT_00BF1DE8;
+Fesl::Debug *DAT_00C1D9E8 = 0;
 void __cdecl FUN_0041DF70(int context, const char *text);
 static void __cdecl NoOp()
 {

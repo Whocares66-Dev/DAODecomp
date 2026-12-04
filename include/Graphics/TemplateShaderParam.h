@@ -33,4 +33,17 @@ template <class T> class TemplateShaderParam : public MaterialParam
     int unkAfterValue0;
     int unkAfterValue4;
 };
+
+template <class T> void *TemplateShaderParam<T>::GetValueAddress()
+{
+    return &value;
+}
+
+template <> void *TemplateShaderParam<float>::GetValueAddress();
+template <> void *TemplateShaderParam<Math::Color4f>::GetValueAddress();
+
+template <> inline int TemplateShaderParam<float>::GetType()
+{
+    return 1;
+}
 } // namespace Graphics

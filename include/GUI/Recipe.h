@@ -11,6 +11,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>
+#include "GUI/Ingredient.h"
 namespace GUI
 {
 class Ingredient;

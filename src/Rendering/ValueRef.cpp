@@ -701,7 +701,7 @@ extern __declspec(selectany) Math::PointUA4f &(*const g_pointUA4fOrigin)() = &Ma
 
 // From src/Resources/0x00456370_Gff4_StructReader_ReadStringPtr.cpp
 // FUNCTION: 0x00456370
-void *Gff4::StructReader::ReadStringPtr(void *field, void *defaultValue)
+inline __declspec(noinline) void *Gff4::StructReader::ReadStringPtr(void *field, void *defaultValue)
 {
     if (field != 0)
     {
@@ -712,6 +712,9 @@ void *Gff4::StructReader::ReadStringPtr(void *field, void *defaultValue)
     }
     return *(void **)defaultValue;
 }
+
+extern __declspec(selectany) void *(Gff4::StructReader::*const g_emit_StructReader_ReadStringPtr)(void *, void *) =
+    &Gff4::StructReader::ReadStringPtr;
 
 // VC8 emits this copy routine out of line for the named-member map.
 typedef AttributeMembers::Base::_Mybase AttributeMemberHash;
@@ -795,7 +798,7 @@ void *Gff4::StructReader::ReadStringById(unsigned int id, void *defaultString)
 
 // From src/Resources/0x00456990_Gff4_StructReader_ReadList.cpp
 // FUNCTION: 0x00456990
-void *Gff4::StructReader::ReadList(void *field, void *valueRef)
+inline __declspec(noinline) void *Gff4::StructReader::ReadList(void *field, void *valueRef)
 {
     if (valueRef != 0)
     {
@@ -820,6 +823,9 @@ void *Gff4::StructReader::ReadList(void *field, void *valueRef)
     lr->elementType = -1;
     return field;
 }
+
+extern __declspec(selectany) void *(Gff4::StructReader::*const g_emit_StructReader_ReadList)(void *, void *) =
+    &Gff4::StructReader::ReadList;
 
 // FUNCTION: 0x004569F0
 void __cdecl Renderer::Renderer::CreateMainRenderTarget(unsigned int size)
@@ -1158,10 +1164,6 @@ bool __cdecl BindTargetToFilter(void *, void *, wchar_t *);
 } // namespace Renderer
 
 #pragma strict_gs_check(off)
-
-template <>
-__declspec(noalias) int ECBase::ECDynArray<Renderer::FrameBufferEffect *>::IndexOf(
-    Renderer::FrameBufferEffect *const &);
 
 template <class T> static __forceinline void AddUnique(ECBase::ECDynArray<T> *entries, const T &value)
 {
@@ -2752,7 +2754,7 @@ void Renderer::ShutdownUmbra()
 
 // From src/Core/0x0045B080_Math_Vector4f_DistanceSquared.cpp
 // FUNCTION: 0x0045B080
-float Math::Vector4f::DistanceSquared(const Vector4f *a, const Vector4f *b)
+inline __declspec(noinline) float Math::Vector4f::DistanceSquared(const Vector4f *a, const Vector4f *b)
 {
     __m128 va = _mm_load_ps(&a->x);
     __m128 vb = _mm_load_ps(&b->x);
@@ -2762,6 +2764,9 @@ float Math::Vector4f::DistanceSquared(const Vector4f *a, const Vector4f *b)
     float s = (r[1] * r[1] + r[0] * r[0]) + r[2] * r[2];
     return s;
 }
+
+extern __declspec(selectany) float(__cdecl *const g_emit_Vector4f_DistanceSquared)(
+    const Math::Vector4f *, const Math::Vector4f *) = &Math::Vector4f::DistanceSquared;
 
 namespace Renderer
 {
@@ -2946,6 +2951,12 @@ bool __stdcall StripHashComment(wchar_t *text);
 // folded in the exe with Stub::NoOp_4 (0x00455850)
 void Renderer::Renderer::vf08(int)
 {
+}
+
+// folded in the exe with Stub::GetDword_0x8
+Graphics::GraphicsDriver *Renderer::Renderer::GetGraphicsDriver()
+{
+    return device;
 }
 
 // folded in the exe with Stub::GetDword_0x10 (0x0041F050)

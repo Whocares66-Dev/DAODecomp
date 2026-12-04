@@ -71,29 +71,6 @@ __forceinline void LookupValue(CreatureProperties &props, unsigned int id, float
         out = 0.0f;
 }
 
-// From src/Game/0x0079C560_DerivedFunctionality_DerivedFunctionality.cpp
-// FUNCTION: 0x0079C560
-DerivedFunctionality::DerivedFunctionality(void *stats, int linkIndex)
-{
-    engineLink = linkIndex;
-    owner = (CreatureProperties *)stats;
-    evaluating = false;
-}
-
-// From src/Game/0x0079C580_DerivedFunctionality_DerivedFunctionality_copy.cpp
-// FUNCTION: 0x0079C580
-DerivedFunctionality::DerivedFunctionality(void *source, void *stats)
-{
-    DerivedFunctionality *src = (DerivedFunctionality *)source;
-    engineLink = src->engineLink;
-    owner = src->owner;
-    evaluating = src->evaluating;
-    if (stats != 0)
-    {
-        owner = (CreatureProperties *)stats;
-    }
-}
-
 // From src/Game/0x0079C5B0_DerivedFunctionality_Evaluate.cpp
 // FUNCTION: 0x0079C5B0
 float DerivedFunctionality::Evaluate()

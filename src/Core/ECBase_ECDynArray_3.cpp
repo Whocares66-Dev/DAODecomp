@@ -35,11 +35,16 @@ unsigned CSAreaList::GetEntryCount()
 // FUNCTION: 0x0062D2A0
 // The (ability, item) entries of AbilityChains::CollectEntriesNotIn, CreatureAbilities' queued abilities and
 // CCCreatureStats::RefreshQueuedAbilities; the default entry is AbilityChains::s_outOfRangeEntry's {0, -1}.
-template <> ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count)
+template <> inline __declspec(noinline) ECBase::ECDynArray<Elem8>::ECDynArray(unsigned int count)
 {
     if (count > 0)
     {
         Elem8 value(0, 0xffffffff);
         resize(count, value);
     }
+}
+
+void dao_emit_ECDynArray_Elem8_ctor(ECBase::ECDynArray<Elem8> *p, unsigned int count)
+{
+    p->ECBase::ECDynArray<Elem8>::ECDynArray(count);
 }

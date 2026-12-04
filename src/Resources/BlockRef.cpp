@@ -87,7 +87,7 @@ void Gff4::BlockRef::SetUInt8(unsigned int fieldId, void *value)
 
 // From src/Resources/0x004783B0_Gff4_BlockRef_SetInt32.cpp
 // FUNCTION: 0x004783B0
-void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
+inline __declspec(noinline) void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -107,7 +107,7 @@ void Gff4::BlockRef::SetInt32(unsigned int fieldId, void *value)
 
 // From src/Resources/0x00478420_Gff4_BlockRef_SetUInt32.cpp
 // FUNCTION: 0x00478420
-void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
+inline __declspec(noinline) void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -132,7 +132,7 @@ void Gff4::BlockRef::SetUInt32(unsigned int fieldId, void *value)
 }
 
 // FUNCTION: 0x004799E0
-void Gff4::BlockRef::SetStringById(unsigned int id, void *value)
+inline __declspec(noinline) void Gff4::BlockRef::SetStringById(unsigned int id, void *value)
 {
     Gff4::TemplateView view;
     block->file->GetTemplateViewRef(&view, offset);
@@ -157,6 +157,13 @@ void Gff4::BlockRef::SetStringById(unsigned int id, void *value)
             }
         }
     }
+}
+
+void dao_emit_BlockRef_comdats(Gff4::BlockRef *r, unsigned int id, void *v)
+{
+    r->SetInt32(id, v);
+    r->SetUInt32(id, v);
+    r->SetStringById(id, v);
 }
 
 // From src/Resources/0x0047C8E0_Gff4_BlockRef_GetRawDword.cpp

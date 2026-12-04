@@ -28,6 +28,8 @@
 #include "Fesl/TitleParametersImpl.h"
 #include "DirtySDK/NetConn.h"
 #include <new>
+
+Fesl::ConnectionManagerImpl *DAT_00C1DA20 = 0;
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -35,7 +35,7 @@ template <> ECBase::ECDynArray<InputMapper::Entry>::ECDynArray(unsigned int coun
 
 // Defined here (away from InputMapper.cpp's noinline std::vector<Messages::Message *>::_Tidy)
 // so it matches the folded ECBase::ECDynArray<PRCDownloadingContent*>::DeleteAll (0x004AC7F0) byte-for-byte.
-template <> void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool freeStorage)
+template <> inline __declspec(noinline) void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool freeStorage)
 {
     unsigned int count = this->size();
     for (unsigned int i = 0; i < count; ++i)
@@ -51,4 +51,9 @@ template <> void ECBase::ECDynArray<Messages::Message *>::DeleteAll(bool freeSto
     {
         this->resize(0, 0);
     }
+}
+
+void EmitMessageArrayDeleteAll(ECBase::ECDynArray<Messages::Message *> *arr, bool freeStorage)
+{
+    arr->DeleteAll(freeStorage);
 }

@@ -60,12 +60,15 @@ template Map<unsigned int, FloatArray>::Map(FloatArray);
 template void std::_Destroy<Map<unsigned int, FloatArray> >(Map<unsigned int, FloatArray> *);
 
 // FUNCTION: 0x0051F4F0
-template <> void *&Map<unsigned int, void *>::FindValue(const unsigned int &key)
+template <> inline __declspec(noinline) void *&Map<unsigned int, void *>::FindValue(const unsigned int &key)
 {
     Tree::iterator found;
     found = entries.find(key);
     return found != entries.end() ? found->second : defaultValue;
 }
+
+extern __declspec(selectany) void *&(Map<unsigned int, void *>::*const g_emit_UIntPtrMap_FindValue)(
+    const unsigned int &) = &Map<unsigned int, void *>::FindValue;
 
 // FUNCTION: 0x005BDF30
 template <> void SoundSetMap::ClearMapOfOwnedVectors()

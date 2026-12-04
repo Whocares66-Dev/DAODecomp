@@ -13,19 +13,6 @@ template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsign
     return this->value;
 }
 
-namespace ECBase
-{
-template <class T> __declspec(noinline) int ECDynArray<T>::IndexOf(const T &value)
-{
-    typename std::vector<T>::iterator it = std::find(this->begin(), this->end(), value);
-    if (it == this->end())
-    {
-        return -1;
-    }
-    return (int)(it - this->begin());
-}
-} // namespace ECBase
-
 // FUNCTION: 0x00698C70
 void CCObject::AddAttachedObject(unsigned int objectId)
 {

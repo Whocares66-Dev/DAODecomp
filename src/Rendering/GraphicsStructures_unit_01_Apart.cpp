@@ -5,6 +5,8 @@
 #include "IntLimits.h"
 #include "Gff4/StructReader.h"
 #include "Multithreading/SynchSafePointer.h"
+#include "GraphicsStructures/ModelHierarchyReader.h"
+#include "GraphicsStructures/ObjectBlueprint.h"
 #include "GraphicsStructures/ObjectNode.h"
 #include "Math/Float4.h"
 #include "Renderer/FrameBufferInstruction.h"
@@ -23,18 +25,10 @@ namespace ECMemory
 unsigned int GetCurrentPoolId();
 }
 
-// The legacy signature uses an opaque global type. The implementation uses the engine class.
-class ObjectNode;
-
-namespace GraphicsStructures
-{
-bool __stdcall ReadNodeBoundingBox(Gff4::StructReader *reader, Multithreading::SynchSafePointer< ::ObjectNode> nodePtr);
-}
-
 // From src/Rendering/0x0058D2F0_GraphicsStructures_ReadNodeBoundingBox.cpp
 // FUNCTION: 0x0058D2F0
-bool __stdcall GraphicsStructures::ReadNodeBoundingBox(Gff4::StructReader *reader,
-                                                       Multithreading::SynchSafePointer< ::ObjectNode> nodePtr)
+bool GraphicsStructures::ModelHierarchyReader::ReadNodeBoundingBox(
+    Gff4::StructReader *reader, Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> blueprint)
 {
     Gff4::StructReader *sr = reader;
     Gff4::TemplateView view;
@@ -45,10 +39,10 @@ bool __stdcall GraphicsStructures::ReadNodeBoundingBox(Gff4::StructReader *reade
     def.w = 1.0f;
     Math::Vector4f val;
     sr->ReadFloatVector4(&val, ((Gff4::TemplateView *)sr->GetTemplateView(&view))->FindFieldById(0x17a6), &def);
-    ObjectNode *node = reinterpret_cast<ObjectNode *>(nodePtr.Get());
-    if ((void *)(&node->localRotation) != (void *)&val)
+    ObjectBlueprint *bp = blueprint.Get();
+    if (&bp->boxMin != &val)
     {
-        unsigned *__restrict d = (unsigned *)(&node->localRotation);
+        unsigned *__restrict d = (unsigned *)(&bp->boxMin);
         unsigned *s = (unsigned *)&val;
         unsigned a = s[0];
         unsigned b = s[1];
@@ -64,9 +58,9 @@ bool __stdcall GraphicsStructures::ReadNodeBoundingBox(Gff4::StructReader *reade
     def.z = 0.0f;
     def.w = 1.0f;
     sr->ReadFloatVector4(&val, ((Gff4::TemplateView *)sr->GetTemplateView(&view))->FindFieldById(0x17a7), &def);
-    if ((void *)(&node->faceRotation) != (void *)&val)
+    if (&bp->boxMax != &val)
     {
-        unsigned *__restrict d = (unsigned *)(&node->faceRotation);
+        unsigned *__restrict d = (unsigned *)(&bp->boxMax);
         unsigned *s = (unsigned *)&val;
         unsigned a = s[0];
         unsigned b = s[1];

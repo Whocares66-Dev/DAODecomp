@@ -10,6 +10,8 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
+#include "AbilityGUIInfo.h"
+#include "AbilityInstance.h"
 class AbilityGUIInfo;
 class AbilityInstance;
 class CCCreature;

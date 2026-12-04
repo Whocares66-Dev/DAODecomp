@@ -109,7 +109,7 @@ void *D3DDriver::ShaderParameter::PackData(unsigned param_1, unsigned param_2, u
 }
 
 // FUNCTION: 0x00871CA0
-D3DDriver::ShaderParameter::~ShaderParameter()
+inline __declspec(noinline) D3DDriver::ShaderParameter::~ShaderParameter()
 {
 }
 
@@ -137,4 +137,9 @@ D3DDriver::ShaderParameter::ShaderParameter(const ShaderParameter &source) : v2c
     parameterShape = source.parameterShape;
     v2c = source.v2c;
     members = source.members;
+}
+
+void EmitShaderParameterDestructor(D3DDriver::ShaderParameter *p)
+{
+    p->D3DDriver::ShaderParameter::~ShaderParameter();
 }

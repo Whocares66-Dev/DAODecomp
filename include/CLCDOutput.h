@@ -11,7 +11,7 @@ class CLCDOutput : public CLCDManager
     CLCDOutput();
     virtual ~CLCDOutput();
     virtual HRESULT Initialize();
-    HRESULT Initialize(const lgLcdConnectContextW *context, BOOL useWindow);
+    HRESULT Initialize(lgLcdConnectContextW *context, BOOL useWindow);
     HRESULT Initialize(const lgLcdConnectContextExW *context, BOOL useWindow);
     virtual void Shutdown();
     virtual HRESULT Draw();

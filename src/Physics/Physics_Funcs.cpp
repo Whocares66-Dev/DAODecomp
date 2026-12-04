@@ -703,15 +703,9 @@ void Physics::PhysicsScene::ReleaseVariableSet(IPhysicsVariableSet *variableSet)
     }
 }
 
-// FUNCTION: 0x00825E90
+// FUNCTION: 0x00825E90 ECBase::ECDynArray<Physics::Contact>::ReserveContactVector
 // Grows the contact vector's storage to n when n is above its size.
-template <> void ECBase::ECDynArray<Physics::Contact>::ReserveContactVector(unsigned int n)
-{
-    if (n > this->size())
-    {
-        this->reserve(n);
-    }
-}
+template void ECBase::ECDynArray<Physics::Contact>::ReserveContactVector(unsigned int n);
 
 // FUNCTION: 0x008277D0 ECBase::ECDynArray<NxSweepQueryHit>::Clear
 template void ECBase::ECDynArray<NxSweepQueryHit>::Clear(bool release);

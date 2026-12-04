@@ -11,6 +11,12 @@
 #include <stdlib.h>
 #include <wchar.h>
 
+void Gff4::FileHeader::SetFileTypeAndVersion(int type, int version)
+{
+    fileType = static_cast<unsigned int>(type);
+    fileVersion = static_cast<unsigned int>(version);
+}
+
 // GFF4 primitive field type codes (low 16 bits of a type word).
 namespace
 {
@@ -41,7 +47,7 @@ extern const unsigned int DAT_00AF0F9C;
 extern const unsigned int DAT_00B0577C;
 
 // FUNCTION: 0x00474E10
-void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
+inline __declspec(noinline) void Gff4::Block::WriteUint32(unsigned int offset, const unsigned int *value)
 {
     *(unsigned int *)((unsigned char *)this->data + offset) = *value;
 }
@@ -108,7 +114,7 @@ Gff4::Block::Block(File *file, unsigned int typeWord, void *data, unsigned int s
 }
 
 // FUNCTION: 0x004D9DB0
-bool Gff4::Block::FindChild(unsigned int offset, Block **child)
+inline __declspec(noinline) bool Gff4::Block::FindChild(unsigned int offset, Block **child)
 {
     Block *result = 0;
     if (children)
@@ -119,6 +125,12 @@ bool Gff4::Block::FindChild(unsigned int offset, Block **child)
     }
     *child = result;
     return result != 0;
+}
+
+bool dao_emit_Block_comdats(Gff4::Block *b, unsigned int offset, const unsigned int *v, Gff4::Block **child)
+{
+    b->WriteUint32(offset, v);
+    return b->FindChild(offset, child);
 }
 
 // FUNCTION: 0x004D9E10

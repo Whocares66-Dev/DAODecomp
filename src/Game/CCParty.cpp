@@ -82,6 +82,16 @@ Messages::ClassInfo CCParty::s_classInfo = {-1, 0};
 
 #pragma intrinsic(_ReadWriteBarrier)
 
+// Emitted by src/Data/Attribute.cpp, AttributeLinkDefs.cpp, Inventory.cpp, CCPlaceable.cpp;
+// keep bodies unseen here so VC8 preserves original register allocation and call scheduling.
+template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
+template <> Backpack **SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
+template <>
+ItemRepository **SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
+template <>
+ECBase::ECDynArray<unsigned int> *SmartData::Attribute<ECBase::ECDynArray<unsigned int>,
+                                                       ObjectIDArrayMemberLookup>::GetValueAddressForChange();
+
 template <> inline __declspec(noinline) void std::vector<PartyMemberApproval *>::_Tidy()
 {
     if (_Myfirst != 0)
@@ -1703,13 +1713,6 @@ int CCParty::ForScript_GetFollowerApproval(unsigned int key)
     return 0;
 }
 
-template <>
-inline __declspec(noinline) ECBase::ECDynArray<CCCreature *> *SmartData::Attribute<
-    ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup>::GetValueAddress()
-{
-    return &this->value;
-}
-
 // FUNCTION: 0x00634260
 void __stdcall CCParty::RebuildSelectionIds(
     ECBase::ECDynArray<unsigned int> &ids,
@@ -2088,13 +2091,6 @@ void CCParty::SelectFirstControllable()
         }
         ++i;
     }
-}
-
-template <>
-inline __declspec(noinline) ECBase::ECDynArray<unsigned int> *SmartData::Attribute<
-    ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup>::GetValueAddress()
-{
-    return &this->value;
 }
 
 // FUNCTION: 0x00636CD0
@@ -3140,24 +3136,6 @@ void CCParty::UpdateSurvival()
     survival.survivalRangeScaled = (float)(range / 100.0);
 }
 
-// Out of line in the exe (0x0053CC40, one folded body for every 4-byte
-// attribute): its body visible to this unit, as the original's header gave it.
-// The approval functions below read the member ids through it (int); the
-// unsigned specialisation's body must stay unseen here (0x006341C0 and
-// 0x00636F50 match only so).
-
-template <> inline __declspec(noinline) int SmartData::Attribute<int>::Get() const throw()
-{
-    return this->value;
-}
-
-// Out of line in the exe (0x004E9640, one folded body for pointer elements),
-// its body visible to its callers.
-template <class T> void ECBase::ECDynArray<T>::RemoveValue(const T &value)
-{
-    this->erase(std::remove(this->begin(), this->end(), value), this->end());
-}
-
 // objectId is Attribute<unsigned int> in the header; these three read it as
 // Attribute<int> (same folded Get), whose body is visible here, as the bytes need.
 static inline SmartData::Attribute<int> &ApprovalId(PartyMemberApproval *m)
@@ -3314,22 +3292,6 @@ inline __declspec(noinline) PartyMemberRecord::PartyMemberRecord(unsigned int ow
     unk1C = 0;
 }
 
-// InsertAt's body visible in this unit (as VectorContains' and push_back's are):
-// VC8 then knows none of them writes through the id it is passed by address, so
-// Add keeps id in ebp across those calls and reloads it from its own argument
-// slot after the sorted-insert loop has used ebp for the index.
-template <class T> void ECBase::ECDynArray<T>::InsertAt(const T &value, unsigned int index)
-{
-    if (index < this->InlineSize())
-    {
-        this->insert(this->begin() + index, value);
-    }
-    else
-    {
-        this->push_back(value);
-    }
-}
-
 // FUNCTION: 0x00637560
 int CCParty::Add(unsigned int id)
 {
@@ -3446,12 +3408,12 @@ CCParty::CCParty(int playerId, unsigned int objectId)
     AddNamedMember(L"InCamp", &inCamp);
 
     SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> *membersAttr = &members;
-    membersAttr->GetValueAddressForChange()->resize(4);
+    membersAttr->GetValueAddress()->resize(4);
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >, SmartData::IndexedMemberLookup>
         *memberSelectedAttr = &memberSelected;
     memberSelectedAttr->GetValueAddress()->Resize(4);
     SmartData::Attribute<ECBase::ECDynArray<unsigned int>, ObjectIDArrayMemberLookup> *summonsAttr = &summons;
-    summonsAttr->GetValueAddressForChange()->resize(4);
+    summonsAttr->GetValueAddress()->resize(4);
     SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<bool> >, SmartData::IndexedMemberLookup>
         *summonSelectedAttr = &summonSelected;
     summonSelectedAttr->GetValueAddress()->Resize(4);

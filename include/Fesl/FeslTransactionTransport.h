@@ -12,7 +12,7 @@ class FeslTransactionTransport : public TransactionTransport
     virtual void vf04(TxnPacket *request, int id);                                     // 0x00425230
     virtual int vf08(TxnPacket *packet);                                               // 0x00425240
     virtual int vf0C(const TxnPacket *packet);                                         // 0x00425250
-    virtual bool vf10(int first, int second, int third);                               // 0x00425280
+    virtual bool vf10(TxnPacket *fields, char *out, int size);                         // 0x00425280
     virtual TxnService *vf14(::ServiceHubImpl *hub, TxnPacket *fields);                // 0x004252C0
     virtual unsigned vf18(const TxnPacket *packet, char isRequest, char isFragmented); // 0x00425420
     virtual bool vf1C(const TxnPacket *packet);                                        // 0x0091FC50 (folded)

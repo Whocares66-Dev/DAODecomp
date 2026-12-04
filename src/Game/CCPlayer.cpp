@@ -19,6 +19,10 @@
 #include "ResRef.h"
 #include "SaveGame.h"
 
+// Defined in src/Data/Attribute.cpp; keeps VC8 from CSE-ing the two
+// nameAttribute.GetValueAddress() calls in LoadFromSavegame.
+template <> TlkString *SmartData::Attribute<TlkString>::GetValueAddress();
+
 // FUNCTION: 0x0069D200
 CCParty *CCPlayer::CreateParty(unsigned int arg)
 {

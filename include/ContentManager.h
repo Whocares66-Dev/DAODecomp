@@ -11,6 +11,9 @@
 #include "ECBase/ECDynArray.h"
 #include <vector>
 #include <stddef.h>
+#include "PRCDownloadingContent.h"
+#include "PRCInstalledContent.h"
+#include "PRCOffer.h"
 class PRCOffer;
 class PRCInstalledContent;
 class PRCDownloadingContent;

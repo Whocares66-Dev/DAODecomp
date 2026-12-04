@@ -8,6 +8,7 @@
 #include "ECBase/ECDynArray.h"
 #include <string>
 #include <stddef.h>
+#include "GUIISOEntry.h"
 class GUIISOEntry;
 namespace Messages
 {

@@ -259,6 +259,10 @@ template <class T> class vector : public ECBase::ECDynArray<T>
         return 0;
     }
 };
+
+template <class T> vector<T>::vector(unsigned count) : ECBase::ECDynArray<T>(count)
+{
+}
 } // namespace PhysicsObjectStorage
 
 namespace Physics

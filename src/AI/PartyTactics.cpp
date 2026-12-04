@@ -168,16 +168,3 @@ static __forceinline const unsigned &PartyPoolMemberAt(const ECBase::ECDynArray<
     _ReadWriteBarrier();
     return first[index];
 }
-
-// Attribute::Get's body, visible from here on as the original's was: ListItems
-// 0x007AF6C0 keeps the item array's start in a register across abilityId.Get(),
-// which the compiler does only when it can see Get leaves the array alone.
-
-namespace SmartData
-{
-template <class T, template <class> class L, template <class> class S, class N>
-__declspec(noinline) T Attribute<T, L, S, N>::Get() const throw()
-{
-    return this->value;
-}
-} // namespace SmartData

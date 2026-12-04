@@ -209,7 +209,7 @@ void InputMapper::Dispatch()
 }
 
 // FUNCTION: 0x00880FF0
-template <> LocString &Map<int, LocString>::GetOrDefault(const int &key)
+template <> inline __declspec(noinline) LocString &Map<int, LocString>::GetOrDefault(const int &key)
 {
     Tree::iterator found;
     found = entries.find(key);
@@ -243,11 +243,6 @@ unsigned int *InputWord::MakeGamepad(const unsigned int &code)
 template <> bool Map<int, LocString>::Insert(const int &key, const LocString &value)
 {
     return entries.insert(std::pair<const int, LocString>(key, value)).second;
-}
-
-template <class T> bool WStringMap<T>::Insert(const ECBase::ECString &key, const T &value)
-{
-    return map.insert(typename Map::value_type(key, value)).second;
 }
 
 #define ADD_KEY_KB(row, code, name)                                                                                    \
@@ -488,4 +483,9 @@ void InputMapper::BuildKeyNames()
     ADD_KEY_GAMEPAD(3033, 33, L"Gamepad::ThumbLY");
     ADD_KEY_GAMEPAD(3034, 34, L"Gamepad::ThumbRX");
     ADD_KEY_GAMEPAD(3035, 35, L"Gamepad::ThumbRY");
+}
+
+LocString &dao_emit_InputMapper_MapIntLocString_GetOrDefault(Map<int, LocString> *p, const int &key)
+{
+    return p->GetOrDefault(key);
 }

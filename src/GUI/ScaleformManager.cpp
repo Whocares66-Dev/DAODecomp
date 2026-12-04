@@ -96,35 +96,6 @@ template <> __declspec(noinline) std::pair<std::list<ECBase::ECString>::iterator
 {
 }
 
-template <class T> T *ECBase::ECList<T>::GetFirst(Cursor *cursor)
-{
-    if (!this->empty())
-    {
-        cursor->first = this->begin();
-        cursor->second = true;
-        return &*cursor->first;
-    }
-    cursor->second = false;
-    return &defaultValue;
-}
-
-template <class T> T *ECBase::ECList<T>::GetNext_0xC(Cursor *cursor)
-{
-    if (cursor->second)
-    {
-        ++cursor->first;
-        if (cursor->first == this->end())
-        {
-            cursor->second = false;
-        }
-        else
-        {
-            return &*cursor->first;
-        }
-    }
-    return &defaultValue;
-}
-
 __forceinline void ListXmlNames(ECResMan::NameList &names, const ECBase::ECString &ext)
 {
     ECResMan::Manager()->ListNames(&names, &g_emptyString, const_cast<ECBase::ECString *>(&ext), 0, &g_emptyString);

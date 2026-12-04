@@ -256,8 +256,13 @@ template <class T> bool ECDynArray<T>::operator!=(const ECDynArray &other)
     return !operator==(other);
 }
 
+template <class T> __forceinline void ECDynArrayOnDestroy(ECDynArray<T> &)
+{
+}
+
 template <class T> ECDynArray<T>::~ECDynArray()
 {
+    ECDynArrayOnDestroy(*this);
 }
 
 // Defined here, as the original's template header gave it (the body is the
@@ -340,11 +345,16 @@ template <class T> ECDynArray<T>::ECDynArray(unsigned int count)
     }
 }
 
+template <class T> __forceinline void ECDynArrayCopyAssign(ECDynArray<T> &dst, const ECDynArray<T> &src)
+{
+    static_cast<std::vector<T> &>(dst).operator=(src);
+}
+
 // Out of line (e.g. ECDynArray<ECBase::ECString> 0x004AC430): an empty vector,
 // then the vector's assignment.
 template <class T> ECDynArray<T>::ECDynArray(const ECDynArray &other)
 {
-    std::vector<T>::operator=(other);
+    ECDynArrayCopyAssign(*this, other);
 }
 
 // Out of line, one COMDAT per element type (e.g. ECDynArray<PrereqItem>
@@ -352,7 +362,7 @@ template <class T> ECDynArray<T>::ECDynArray(const ECDynArray &other)
 // 30 in the exe): the vector's assignment, then this.
 template <class T> ECDynArray<T> &ECDynArray<T>::operator=(const ECDynArray &other)
 {
-    std::vector<T>::operator=(other);
+    ECDynArrayCopyAssign(*this, other);
     return *this;
 }
 
@@ -407,4 +417,237 @@ template <class T> void ECDynArray<T>::GetRange(T **first, T **last)
         *last = 0;
     }
 }
+
+template <class T> unsigned int ECDynArray<T>::GetSize()
+{
+    return this->size();
+}
+
+template <class T> bool ECDynArray<T>::IsEmpty()
+{
+    return this->InlineSize() == 0;
+}
+
+template <class T> void *ECDynArray<T>::GetAt(unsigned int index)
+{
+    if (index < this->size())
+    {
+        return &this->CheckedAt(index);
+    }
+    return &s_default;
+}
+
+template <class T> const void *ECDynArray<T>::At(unsigned int n) const
+{
+    if (n < this->InlineSize())
+    {
+        if (!(n < this->InlineSize()))
+            _invalid_parameter_noinfo();
+        return this->_Myfirst + n;
+    }
+    return &s_default;
+}
+
+template <class T> T *ECDynArray<T>::GetLast()
+{
+    return &(this->size() ? this->back() : s_default);
+}
+
+template <class T> void ECDynArray<T>::Clear()
+{
+    this->Clear(false);
+}
+
+template <class T> void ECDynArray<T>::ClearStorage(bool releaseMemory)
+{
+    if (releaseMemory)
+    {
+        this->clear();
+        std::vector<T>().swap(*this);
+    }
+    else if (!this->empty())
+    {
+        this->resize(0);
+    }
+}
+
+template <class T> void ECDynArray<T>::Reserve(unsigned int n)
+{
+    if (n > this->size())
+    {
+        this->reserve(n);
+    }
+}
+
+template <class T> void ECDynArray<T>::ReserveContactVector(unsigned int n)
+{
+    if (n > this->size())
+    {
+        this->reserve(n);
+    }
+}
+
+template <class T> void ECDynArray<T>::RemoveAt(unsigned int index)
+{
+    if (this->RawFirst() && index < this->size())
+    {
+        this->erase(this->begin() + index, this->begin() + index + 1);
+    }
+}
+
+template <class T> void ECDynArray<T>::VectorEraseAt(unsigned int index)
+{
+    if (index < this->size())
+    {
+        this->erase(this->begin() + index, this->begin() + index + 1);
+    }
+}
+
+template <class Iterator> static __forceinline Iterator ECDynArrayAdvanceIterator(Iterator it, unsigned int offset)
+{
+    it += offset;
+    return it;
+}
+
+template <class T> void ECDynArray<T>::RemoveRange(unsigned int index, unsigned int count)
+{
+    if (this->RawFirst() && index < this->size())
+    {
+        if (index + count >= this->size())
+            this->erase(ECDynArrayAdvanceIterator(this->begin(), index), this->end());
+        else
+            this->erase(ECDynArrayAdvanceIterator(this->begin(), index),
+                        ECDynArrayAdvanceIterator(ECDynArrayAdvanceIterator(this->begin(), index), count));
+    }
+}
+
+template <class T> void ECDynArray<T>::InsertAt(const T &value, unsigned int index)
+{
+    if (index < this->size())
+    {
+        this->insert(this->begin() + index, value);
+    }
+    else
+    {
+        this->push_back(value);
+    }
+}
+
+template <class T> void ECDynArray<T>::RemoveValue(const T &value)
+{
+    this->erase(std::remove(this->begin(), this->end(), value), this->end());
+}
+
+template <class T> void ECDynArray<T>::Vector_RemoveValue(const T &value)
+{
+    this->erase(std::remove(this->begin(), this->end(), value), this->end());
+}
+
+template <class T> int ECDynArray<T>::FindOrAppend(const T &value)
+{
+    int index = this->IndexOf(value);
+    if (index != -1)
+    {
+        return index;
+    }
+    int result = this->RawFirst() == 0 ? 0 : (int)(this->RawLast() - this->RawFirst());
+    this->push_back(value);
+    return result;
+}
+
+template <class T> void ECDynArray<T>::DeleteAllVirtual(unsigned char freeStorage)
+{
+    const size_t count = this->size();
+    for (size_t i = 0; i < count; ++i)
+    {
+        T elem = this->ElementAt(i);
+        if (elem != 0)
+        {
+            delete elem;
+        }
+    }
+    if (freeStorage)
+    {
+        this->clear();
+        std::vector<T>().swap(*this);
+    }
+    else
+    {
+        this->resize(0, 0);
+    }
+}
+
+template <class T> struct ECDynArrayDestroyElem
+{
+    static __forceinline void Destroy(T elem)
+    {
+        delete elem;
+    }
+};
+
+template <> struct ECDynArrayDestroyElem<void *>
+{
+    struct VirtualDeletable
+    {
+        virtual ~VirtualDeletable()
+        {
+        }
+    };
+    static __forceinline void Destroy(void *elem)
+    {
+        delete static_cast<VirtualDeletable *>(elem);
+    }
+};
+
+template <class T> void ECDynArray<T>::DestroyAll(char freeStorage)
+{
+    unsigned int count = this->size();
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        T elem = std::vector<T>::operator[](i);
+        if (elem != 0)
+        {
+            ECDynArrayDestroyElem<T>::Destroy(elem);
+        }
+    }
+    if (freeStorage)
+    {
+        this->erase(this->begin(), this->end());
+        std::vector<T>().swap(*this);
+        return;
+    }
+    this->resize(0);
+}
+
+template <class T> void ECDynArray<T>::SwapRemoveAt(unsigned int index)
+{
+    if (this->RawFirst() == 0)
+    {
+        return;
+    }
+    if (index < this->size())
+    {
+        T &last = *(this->end() - 1);
+        *(this->begin() + index) = last;
+        this->resize(this->InlineSize() - 1);
+    }
+}
+
+template <class T> void __cdecl ECDynArray<T>::Reset(int first, void *vec)
+{
+    (void)first;
+    *static_cast<ECDynArray<T> *>(vec) = ECDynArray<T>(0);
+}
+} // namespace ECBase
+
+#include "ECBase/ECDynArrayOps.h"
+
+namespace ECBase
+{
+// Defined out of line in src/Core/ECDynArray.cpp (frees raw pointer elements stored as unsigned int; 0x00843090).
+template <> void ECDynArray<unsigned int>::DeleteAll(bool release);
+
+// Defined out of line in src/Core/ECDynArray.cpp (0x0076B540); keeps callers from
+// emitting an aux copy whose push_back target (0x006F1340) differs from 0x0049D170.
+template <> int ECDynArray<unsigned int>::FindOrAppend(const unsigned int &value);
 } // namespace ECBase

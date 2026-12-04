@@ -6,6 +6,8 @@
 #include "Fesl/PendingTransaction.h"
 #include "Fesl/LegacyCommand.h"
 #include "Fesl/MemberCallback.h"
+#include "Fesl/FeslTransactionTransport.h"
+#include "Fesl/TheaterTransactionTransport.h"
 #include "TransactorImpl.h"
 
 extern const char *DAT_00BF148C;
@@ -18,13 +20,13 @@ __forceinline Fesl::TxnPacket::~TxnPacket()
 }
 
 // FUNCTION: 0x00425450
-unsigned __stdcall FUN_00425450(const Fesl::TxnPacket *packet)
+bool Fesl::FeslTransactionTransport::vf20(const Fesl::TxnPacket *packet)
 {
-    return packet->GetFlags() >> 29 & 1;
+    return (packet->GetFlags() >> 29 & 1) != 0;
 }
 
 // FUNCTION: 0x00425460
-int __stdcall FUN_00425460(Fesl::TxnPacket *packet)
+int Fesl::FeslTransactionTransport::vf24(Fesl::TxnPacket *packet)
 {
     const char *value = packet->Find(DAT_00BF148C);
     if (value != 0)
@@ -33,7 +35,7 @@ int __stdcall FUN_00425460(Fesl::TxnPacket *packet)
 }
 
 // FUNCTION: 0x004254C0
-void __stdcall FUN_004254C0(Fesl::TxnPacket *packet, int value)
+void Fesl::TheaterTransactionTransport::vf04(Fesl::TxnPacket *packet, int value)
 {
     packet->SetNumber(DAT_00BF1490, value);
 }

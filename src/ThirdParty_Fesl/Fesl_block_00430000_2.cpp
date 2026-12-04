@@ -168,7 +168,7 @@ CountryTableInterface::Entry *CountryTable::FindByCode(const char *code)
 // From src/ThirdParty_Fesl/0x00433270_FUN_00433270.cpp
 // The string copy the FESL callers share. The exe's AllocateSelf(n + 1) is inline here.
 // FUNCTION: 0x00433270 eastl::basic_string<char>::RangeInitialize
-template <> void eastl::string::RangeInitialize(const char *pBegin, const char *pEnd)
+template <> inline __declspec(noinline) void eastl::string::RangeInitialize(const char *pBegin, const char *pEnd)
 {
     const size_type n = (size_type)(pEnd - pBegin);
     const size_type capacity = n + 1;
@@ -182,4 +182,17 @@ template <> void eastl::string::RangeInitialize(const char *pBegin, const char *
         AllocateSelf();
     mpEnd = CharStringUninitializedCopy(pBegin, pEnd, mpBegin);
     *mpEnd = 0;
+}
+
+namespace
+{
+struct StringRangeInitAccess : eastl::string
+{
+    using eastl::string::RangeInitialize;
+};
+} // namespace
+
+void EmitStringRangeInitialize(eastl::string *s, const char *pBegin, const char *pEnd)
+{
+    static_cast<StringRangeInitAccess *>(s)->RangeInitialize(pBegin, pEnd);
 }

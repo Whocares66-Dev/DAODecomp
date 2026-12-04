@@ -32,19 +32,11 @@ template <> __forceinline ECBase::ECList<void *>::~ECList()
 {
 }
 
-template <class T> Core::ListQueue<T>::~ListQueue() throw()
-{
-}
-
 template Core::ListQueue<Command *>::~ListQueue();
 template Core::ListQueue<ECResMan::ResourceSource *>::~ListQueue();
 template Core::ListQueue<TwoDimArrayCache::Entry *>::~ListQueue();
 template Core::ListQueue<unsigned int>::~ListQueue();
 template Core::ListQueue<void *>::~ListQueue();
-
-template <class T> WStringMap<T>::~WStringMap()
-{
-}
 
 template WStringMap<Console::ConsoleFunc *>::~WStringMap();
 template WStringMap<GPtr<GFxMovieView> >::~WStringMap();

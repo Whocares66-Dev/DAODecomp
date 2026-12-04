@@ -1,3 +1,4 @@
+#include "Animation/KeyTrack.h"
 #include "Math/Vector4f.h"
 #include "Math/VectorUA4f.h"
 #include "CRules.h"
@@ -41,10 +42,15 @@ template <> void *ECBase::ECDynArray<Graphics::IRenderableNode *>::GetAt(unsigne
     return &s_default;
 }
 
-// FUNCTION: 0x00569410
-template <> void *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
+// FUNCTION: 0x00569410 ECBase::ECDynArray<Math::VectorUA4f>::GetAt
+template <> inline __declspec(noinline) void *ECBase::ECDynArray<Math::VectorUA4f>::GetAt(unsigned int index)
 {
     return index < size() ? &(*this)[index] : &s_default;
+}
+
+void *EmitVectorUA4fGetAt(ECBase::ECDynArray<Math::VectorUA4f> *arr, unsigned int index)
+{
+    return arr->GetAt(index);
 }
 
 // FUNCTION: 0x006C9E80
@@ -79,6 +85,12 @@ void __stdcall Animation::AddScaledVector3(void *dest, void *vec, float scale)
     scaled.components[1] = source[1] * scale;
     scaled.components[2] = scale * source[2];
     _mm_store_ps(destination, _mm_add_ps(_mm_load_ps(destination), _mm_load_ps(scaled.components)));
+}
+
+// Member-function wrapper used by Animation_unit_02.cpp (folded in the exe with 0x008110F0).
+void Animation::Animation::AddScaledVector3(void *dest, void *vec, float scale)
+{
+    ::Animation::AddScaledVector3(dest, vec, scale);
 }
 
 // FUNCTION: 0x00811370

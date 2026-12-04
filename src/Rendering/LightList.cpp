@@ -177,13 +177,6 @@ bool __cdecl Renderer::LightList::LightBefore(const void *a, const void *b)
     return false;
 }
 
-// FUNCTION: 0x00461F10
-void Renderer::LightList::SetLimits(int count, bool (*before)(const void *, const void *))
-{
-    capacity = count;
-    comparator = reinterpret_cast<int>(before);
-}
-
 // FUNCTION: 0x00461F20
 int Renderer::LightList::AdvanceGroupFades(LightGroup &group, bool atOnce)
 {

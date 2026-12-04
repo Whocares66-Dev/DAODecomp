@@ -10,10 +10,6 @@ typedef StringMap<ParameterMap, ECBase::ECString> NodeParameters;
 typedef GraphicsStructures::Morph::NodeMap::Map MorphNodes;
 
 template <> MorphNodes::mapped_type &MorphNodes::operator[](const ECBase::ECString &);
-template <>
-__declspec(noalias) ParameterMap::Map::iterator ParameterMap::Map::_Mybase::lower_bound(const ECBase::ECString &);
-template <>
-__declspec(noalias) NodeParameters::Map::iterator NodeParameters::Map::_Mybase::lower_bound(const ECBase::ECString &);
 
 template <class M>
 static __forceinline const ECBase::ECString &ParameterName(const M &map, const typename M::Cursor &cursor)

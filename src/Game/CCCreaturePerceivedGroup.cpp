@@ -7,6 +7,11 @@
 
 extern CClientExoApp *g_clientExoApp;
 
+template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
+{
+    return this->value;
+}
+
 // Not in CCCreature.cpp: here the perceived-set iterator pair is built by a
 // call to its constructor (0x005389F0), while IsPerceivingHostiles 0x006AC230
 // there expands the same constructor; one unit cannot do both (an explicit
@@ -34,12 +39,6 @@ void CCCreature::QueuePerceivedOfGroup(unsigned int group)
         bool hostile = g_clientExoApp->groupHostility->IsCreatureHostileToGroup(group, this) == 1;
         isHostile.Set(hostile);
     }
-}
-
-template <class T, template <class> class L, template <class> class S, class N>
-T SmartData::Attribute<T, L, S, N>::Get() const throw()
-{
-    return this->value;
 }
 
 static __forceinline bool PerceivedSetContains(DefaultSet<int> &seen, const int &id)

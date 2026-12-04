@@ -1,6 +1,7 @@
 #include "TexManager/PendingLoads.h"
 #include "TexManager/TextureManager.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECStringHashParams.h"
 #include "Multithreading/ThreadManager.h"
 
 namespace Multithreading
@@ -8,9 +9,8 @@ namespace Multithreading
 void Yield();
 }
 
-template <>
-TexManager::TextureLoadTask *&stdext::hash_map<ECBase::ECString, TexManager::TextureLoadTask *>::operator[](
-    const ECBase::ECString &);
+template __declspec(noinline) TexManager::TextureLoadTask *&stdext::hash_map<
+    ECBase::ECString, TexManager::TextureLoadTask *>::operator[](const ECBase::ECString &);
 
 // From src/Rendering/0x0084AA60_TexManager_PendingLoads_PendingLoads.cpp
 // FUNCTION: 0x0084AA60

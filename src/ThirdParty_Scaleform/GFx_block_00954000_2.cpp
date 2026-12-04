@@ -3,8 +3,6 @@
 #include "gfx/GFxPlayerImpl.h"
 #include <new>
 
-void __fastcall FUN_00913500(GFxURLBuilder::LocationInfo *);
-
 // From src/ThirdParty_Scaleform/0x00955B90_FUN_00955B90.cpp
 // FUNCTION: 0x00955B90 std::ghash<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghashset_entry<std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>,std::ghash_node<GASString,GFxMovieRoot::InvokeAliasInfo,GASStringHashFunctor>::node_hashf> >::get
 typedef GTL::ghash_node<GASString, GFxMovieRoot::InvokeAliasInfo, GASStringHashFunctor> InvokeAliasNode;
@@ -15,6 +13,7 @@ template GFxMovieRoot::InvokeAliasInfo *GTL::ghash<
 // Processes a LoadVars queue entry, reads the file, and applies the variables.
 // From src/ThirdParty_Scaleform/0x00956640_FUN_00956640.cpp
 // FUNCTION: 0x00956640
+#pragma inline_depth(1)
 void GFxMovieRoot::ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls, const GFxString &level0Path)
 {
     GFxString data;
@@ -40,7 +39,8 @@ void GFxMovieRoot::ProcessLoadVars(GFxLoadQueueEntry *pentry, GFxLoadStates *pls
                     GFx_ReadLoadVariables(pfile, &data, &fileLen);
             }
         }
-        FUN_00913500(ploc);
+        ploc->~LocationInfo();
     }
     LoadVars(original, pls, data, fileLen);
 }
+#pragma inline_depth()

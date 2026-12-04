@@ -1247,9 +1247,3 @@ template <> inline __declspec(noinline) unsigned int *ECBase::ECList<unsigned in
     }
     return &defaultValue;
 }
-
-template <>
-inline __declspec(noinline) Core::ListQueue<unsigned int>::ListQueue(const ListQueue &other)
-    : ECBase::ECList<unsigned int>(other)
-{
-}

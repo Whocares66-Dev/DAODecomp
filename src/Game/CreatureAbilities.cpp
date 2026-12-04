@@ -383,6 +383,7 @@ void CreatureAbilities::ClearQuickslot(unsigned int slot)
         return;
     QuickbarMap *bar = &quickbars[activeQuickbar];
     QuickslotArray *slots = quickSlots.GetValueAddress();
+    _ReadWriteBarrier();
     (*slots)[index].Set(0);
     // The executable supplies the map in ECX and the key reference on the stack.
     typedef void(__thiscall * EraseSlot)(QuickbarMap *, const int &);
@@ -492,7 +493,7 @@ void CreatureAbilities::RemoveAbility(int abilityId, int type, void *tag)
             return;
         }
         RemoveQuickslotsFor(abilityId, itemTag);
-        list->GetValueAddress()->RemoveValue(*reinterpret_cast<AbilityInstance **>(&tag));
+        list->GetValueAddressForChange()->RemoveValue(*reinterpret_cast<AbilityInstance **>(&tag));
         list->NotifyObservers();
         EclipseGame *game = EclipseGame::Get();
         // The helper takes the queue in ECX and the ability on the stack.
@@ -595,7 +596,10 @@ CreatureAbilities::CreatureAbilities()
 }
 
 // From src/Game/0x0062E680_CreatureAbilities_RebuildMovieQuickSlots.cpp
-// the slot vector's size() is a call (0x005DE880)
+// the slot vector's size() is a call (0x005DE880); keep operator= (0x0062C190)
+// instantiated in Data/Attribute.cpp where size() stays inline.
+extern template std::vector<CreatureAbilities::QuickslotAttribute> &std::vector<
+    CreatureAbilities::QuickslotAttribute>::operator=(const std::vector<CreatureAbilities::QuickslotAttribute> &);
 template __declspec(noinline) std::vector<CreatureAbilities::QuickslotAttribute>::size_type std::vector<
     CreatureAbilities::QuickslotAttribute>::size() const;
 

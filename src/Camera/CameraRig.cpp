@@ -44,10 +44,6 @@ float __cdecl SineEaseLookup(float t);
 // These template members are called out of line in the executable.
 typedef Map<unsigned int, float>::Tree NearFadeEntries;
 
-template <>
-__declspec(noalias) void ECBase::ECDynArray<CameraRigBehaviour *>::InsertAt(CameraRigBehaviour *const &value,
-                                                                            unsigned int index);
-
 extern const float g_defaultFieldOfView = 1.5707964f;
 
 extern const float DAT_00AE2E00;

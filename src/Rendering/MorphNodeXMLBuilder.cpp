@@ -162,7 +162,8 @@ void GraphicsStructures::TransformBuilder::ApplyToMatrix(float *matrix, float *q
 
 // From src/Resources/0x00588290_Gff4_StructReader_ReadFloatVector3ById.cpp
 // FUNCTION: 0x00588290
-void *Gff4::StructReader::ReadFloatVector3ById(void *outVector3, int fieldId, const float *defaultValue)
+inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3ById(void *outVector3, int fieldId,
+                                                                           const float *defaultValue)
 {
     struct B
     {
@@ -171,6 +172,9 @@ void *Gff4::StructReader::ReadFloatVector3ById(void *outVector3, int fieldId, co
     ReadFloatVector3(outVector3, GetTemplateView(&buf)->FindFieldById(fieldId), defaultValue);
     return outVector3;
 }
+
+extern __declspec(selectany) void *(Gff4::StructReader::*const g_emit_StructReader_ReadFloatVector3ById)(
+    void *, int, const float *) = &Gff4::StructReader::ReadFloatVector3ById;
 
 // From
 // src/Rendering/0x005882D0_GraphicsStructures_MaterialObjectInstancePropertiesBuilder_StartChildElement.cpp

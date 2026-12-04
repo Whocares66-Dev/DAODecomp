@@ -6,6 +6,7 @@
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
+#include "CCWayPoint.h"
 class CCWayPoint;
 
 class MapNoteList : public SmartData::SmartObject

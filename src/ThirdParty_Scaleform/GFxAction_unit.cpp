@@ -108,36 +108,6 @@
 #pragma opt_usedef_mem_limit 250
 #endif
 
-GFxActionLogger::GFxActionLogger(GFxCharacter *targetArg, const GFxString &suffixStrArg)
-{
-    GFxMovieRoot *rootVar = targetArg->GetMovieRoot();
-    VerboseAction = rootVar->VerboseAction;
-    VerboseActionErrors = !rootVar->SuppressActionErrors;
-    LogSuffix = (char *)suffixStrArg.ToCStr();
-
-    if (suffixStrArg == rootVar->GetMovieDef()->GetFileURL())
-        UseSuffix = rootVar->LogRootFilenames;
-    else
-        UseSuffix = rootVar->LogChildFilenames;
-
-    pLog = rootVar->GetCachedLog();
-    if (UseSuffix)
-    {
-
-        if (!rootVar->LogLongFilenames)
-        {
-            for (SPInt iVar = suffixStrArg.GetLength(); iVar > 0; iVar--)
-            {
-                if (LogSuffix[iVar] == '/' || LogSuffix[iVar] == '\\')
-                {
-                    LogSuffix = LogSuffix + iVar + 1;
-                    break;
-                }
-            }
-        }
-    }
-}
-
 // The exe's callers (0x0092FDD0, 0x0092FED0) test pLog first.
 GINLINE void GFxActionLogger::LogScriptMessageVarg(LogMessageType messageType, const char *pfmt, va_list argList)
 {
@@ -233,171 +203,6 @@ bool GAS_Invoke(const GASValue &methodArg, GASValue *resultArg, const GASValue &
     }
 
     return false;
-}
-
-bool GAS_InvokeParsed(const char *methodNameArg, GASValue *resultArg, GASObjectInterface *thisArg,
-                      GASEnvironment *envArg, const char *methodArgFmtArg, va_list argsArg)
-{
-    if (!methodNameArg || *methodNameArg == '\0')
-        return false;
-
-    GFxASCharacter *newTargetVar = 0;
-    GASValue methodVar, ownerVar;
-    if (!envArg->GetVariable(envArg->CreateString(methodNameArg), &methodVar, NULL, &newTargetVar, &ownerVar))
-    {
-        envArg->LogScriptError("Error: Can't find method '%s' to invoke.\n", methodNameArg);
-        return false;
-    }
-
-    GASFunctionRef funcVar = methodVar.ToFunction();
-    if (funcVar == NULL)
-    {
-        envArg->LogScriptError("Error: Invoked method '%s' is not a function\n", methodNameArg);
-        return false;
-    }
-
-    int nargsVar = 0;
-    if (methodArgFmtArg)
-    {
-        int startingIndexVar = envArg->GetTopIndex();
-        const char *pVar = methodArgFmtArg;
-        for (;;)
-        {
-            char cVar = *pVar++;
-            if (cVar == 0)
-            {
-
-                break;
-            }
-            else if (cVar == '%')
-            {
-                cVar = *pVar++;
-
-                if (cVar == 'd')
-                {
-
-                    envArg->Push(va_arg(argsArg, int));
-                }
-                else if (cVar == 'u')
-                {
-
-                    envArg->Push(GASValue());
-                }
-                else if (cVar == 'n')
-                {
-
-                    envArg->Push(GASValue::NULLTYPE);
-                }
-                else if (cVar == 'b')
-                {
-
-                    envArg->Push(bool(va_arg(argsArg, int) != 0));
-                }
-                else if (cVar == 'f')
-                {
-
-                    envArg->Push((GASNumber)va_arg(argsArg, double));
-                }
-                else if (cVar == 'h')
-                {
-                    cVar = *pVar++;
-                    if (cVar == 'f')
-                    {
-
-                        envArg->Push((GASNumber)va_arg(argsArg, double));
-                        GFC_DEBUG_WARNING2(1, "InvokeParsed('%s','%s') - '%%hf' will be treated as double",
-                                           methodNameArg, methodArgFmtArg);
-                    }
-                    else
-                    {
-                        envArg->LogScriptError("Error: InvokeParsed('%s','%s') - invalid format '%%h%c'\n",
-                                               methodNameArg, methodArgFmtArg, cVar);
-                    }
-                }
-                else if (cVar == 's')
-                {
-
-                    envArg->Push(envArg->CreateString(va_arg(argsArg, const char *)));
-                }
-                else if (cVar == 'l')
-                {
-                    cVar = *pVar++;
-                    if (cVar == 's')
-                    {
-
-                        envArg->Push(envArg->CreateString(va_arg(argsArg, const wchar_t *)));
-                    }
-                    else
-                    {
-                        envArg->LogScriptError("Error: InvokeParsed('%s','%s') - invalid format '%%l%c'\n",
-                                               methodNameArg, methodArgFmtArg, cVar);
-                    }
-                }
-                else
-                {
-
-                    envArg->LogScriptError("Error: InvokeParsed('%s','%s') - invalid format '%%%c'\n", methodNameArg,
-                                           methodArgFmtArg, cVar);
-                }
-            }
-            else
-            {
-
-                envArg->LogScriptError("Error: InvokeParsed('%s','%s') - invalid char '%c'\n", methodNameArg,
-                                       methodArgFmtArg, cVar);
-            }
-
-            for (cVar = *pVar; cVar != '\0' && (cVar == ' ' || cVar == '\t' || cVar == ','); cVar = *++pVar)
-                ;
-        }
-
-        nargsVar = envArg->GetTopIndex() - startingIndexVar;
-        for (int iVar = 0; iVar < (nargsVar >> 1); iVar++)
-        {
-            int i0Var = startingIndexVar + 1 + iVar;
-            int i1Var = startingIndexVar + nargsVar - iVar;
-            GASSERT(i0Var < i1Var);
-
-            GTL::gswap((envArg->Bottom(i0Var)), (envArg->Bottom(i1Var)));
-        }
-    }
-
-    if (ownerVar.IsCharacter() || ownerVar.IsObject())
-        thisArg = ownerVar.ToObjectInterface(envArg);
-    else if (newTargetVar)
-        thisArg = (GASObjectInterface *)newTargetVar;
-    bool retValVar = GAS_Invoke(methodVar, resultArg, thisArg, envArg, nargsVar, envArg->GetTopIndex());
-    envArg->Drop(nargsVar);
-
-    return retValVar;
-}
-
-bool GAS_Invoke(const char *methodNameArg, GASValue *resultArg, GASObjectInterface *thisArg, GASEnvironment *envArg,
-                int numArgsArg, int firstArgBottomIndexArg)
-{
-    if (!methodNameArg || *methodNameArg == '\0')
-        return false;
-
-    GFxASCharacter *newTargetVar = 0;
-    GASValue methodVar, ownerVar;
-    if (!envArg->GetVariable(envArg->CreateString(methodNameArg), &methodVar, NULL, &newTargetVar, &ownerVar))
-    {
-        envArg->LogScriptError("Error: Can't find method '%s' to invoke.\n", methodNameArg);
-        return false;
-    }
-
-    GASFunctionRef funcVar = methodVar.ToFunction();
-    if (funcVar == NULL)
-    {
-        envArg->LogScriptError("Error: Invoked method '%s' is not a function\n", methodNameArg);
-        return false;
-    }
-
-    if (ownerVar.IsCharacter() || ownerVar.IsObject())
-        thisArg = ownerVar.ToObjectInterface(envArg);
-    else if (newTargetVar)
-        thisArg = (GASObjectInterface *)newTargetVar;
-    return GAS_Invoke(methodVar, resultArg, thisArg, envArg, numArgsArg, firstArgBottomIndexArg);
 }
 
 #define MATH_WRAP_FUNC1(funcname)                                                                                      \
@@ -1702,7 +1507,7 @@ const GASAsFunctionObject::ArgSpec &GASAsFunctionObject::AddArg(int reg, const G
 // FUNCTION: 0x00934CD0 std::garray_cc<GASAsFunctionObject::ArgSpec>::resize_impl
 
 // FUNCTION: 0x00939640
-GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType type) const
+inline __declspec(noinline) GPtr<GASObject> GASGlobalContext::GetPrototype(GASBuiltinType type) const
 {
     const GPtr<GASObject> *pproto = Prototypes.get(type);
     if (!pproto)
@@ -3816,12 +3621,6 @@ void GASEnvironment::SetInvalidTarget(GFxASCharacter *targetArg)
     StringContext.UpdateVersion(targetArg->GetVersion());
 }
 
-void GASEnvironment::SetTargetOnConstruct(GFxASCharacter *targetArg)
-{
-    SetTarget(targetArg);
-    StringContext.pContext = targetArg->GetGC();
-}
-
 void GASEnvironment::LogScriptMessage(const char *fmtArg, ...) const
 {
     va_list argListVar;
@@ -3840,92 +3639,13 @@ GASEnvironment::GASEnvironment()
 }
 
 // FUNCTION: 0x0096C7F0
-GASEnvironment::~GASEnvironment()
+inline __declspec(noinline) GASEnvironment::~GASEnvironment()
 {
 }
 
-GFxLog *GASEnvironment::GetLog() const
+void EmitGASEnvironmentDtor(GASEnvironment *p)
 {
-    return Target->GetLog();
-}
-
-bool GASEnvironment::IsVerboseAction() const
-{
-    return Target->GetMovieRoot()->VerboseAction;
-}
-
-bool GASEnvironment::IsVerboseActionErrors() const
-{
-    return !Target->GetMovieRoot()->SuppressActionErrors;
-}
-
-GFxMovieRoot *GASEnvironment::GetMovieRoot() const
-{
-    return Target->GetMovieRoot();
-}
-
-bool GASEnvironment::GetVariable(const GASString &varnameArg, GASValue *resultArg,
-                                 const GTL::garray<GASWithStackEntry> *withStackArg, GFxASCharacter **pnewTargetArg,
-                                 GASValue *ownerArg, UInt excludeFlagsArg) const
-{
-    bool retVal;
-    {
-        GetVarParams params;
-        params.pVarName = &varnameArg;
-        params.pResult = resultArg;
-        params.pWithStack = withStackArg;
-        params.ppLastTarget = pnewTargetArg;
-        params.pOwner = ownerArg;
-        params.ExcludeFlags = excludeFlagsArg;
-        retVal = GetVariable(&params);
-    }
-    if (retVal && resultArg->IsProperty())
-    {
-        GPtr<GFxASCharacter> pchar;
-        GASObjectInterface *pobj = 0;
-        GASValue thisVal;
-        bool gotThis;
-        {
-            GetVarParams params;
-            params.pVarName = &GetBuiltin(GASBuiltin_this);
-            params.pResult = &thisVal;
-            params.pWithStack = withStackArg;
-            params.ppLastTarget = 0;
-            params.pOwner = 0;
-            params.ExcludeFlags = 0;
-            gotThis = GetVariableRaw(&params);
-        }
-        if (gotThis)
-        {
-            pobj = thisVal.ToObject(this);
-            pchar = thisVal.ToASCharacter(this);
-        }
-        else
-            pchar = Target;
-        resultArg->GetPropertyValue(const_cast<GASEnvironment *>(this),
-                                    pchar ? (GASObjectInterface *)pchar.GetPtr() : pobj, resultArg);
-    }
-    else if (resultArg->IsResolveHandler())
-    {
-        GPtr<GFxASCharacter> pchar;
-        GASObjectInterface *pobj = 0;
-        GASValue thisVal;
-        if (GetVariable(GetBuiltin(GASBuiltin_this), &thisVal, withStackArg))
-        {
-            pobj = thisVal.ToObject(this);
-            pchar = thisVal.ToASCharacter(this);
-        }
-        else
-            pchar = Target;
-        GASFunctionRef func = resultArg->ToResolveHandler();
-        GASEnvironment *penv = const_cast<GASEnvironment *>(this);
-        penv->Push(varnameArg);
-        resultArg->SetUndefined();
-        func.Invoke(
-            GASFnCall(resultArg, pchar ? (GASObjectInterface *)pchar.GetPtr() : pobj, penv, 1, penv->GetTopIndex()));
-        penv->Drop(1);
-    }
-    return retVal;
+    p->GASEnvironment::~GASEnvironment();
 }
 
 bool GASEnvironment::GetVariableRaw(const GASString &varnameArg, GASValue *resultArg,
@@ -4125,38 +3845,6 @@ bool GASEnvironment::SetVariable(const GASString &varnameArg, const GASValue &va
     return false;
 }
 
-void GASEnvironment::SetLocal(const GASString &varnameArg, const GASValue &valArg)
-{
-    if (LocalFrames.size() == 0)
-        return;
-    if (!LocalFrames[LocalFrames.size() - 1])
-        return;
-
-    GASValue *valueVar = FindLocal(varnameArg);
-    if (!valueVar)
-    {
-        GASSERT(!varnameArg.IsEmpty());
-
-        AddLocal(varnameArg, valArg);
-    }
-    else
-    {
-
-        *valueVar = valArg;
-    }
-}
-
-void GASEnvironment::AddLocal(const GASString &varnameArg, const GASValue &valArg)
-{
-    GASSERT(varnameArg.GetSize() > 0);
-
-    GASSERT(LocalFrames.size() > 0);
-
-    GPtr<GASLocalFrame> frameVar = LocalFrames[LocalFrames.size() - 1];
-    if (frameVar)
-        frameVar->Variables.set_CaseCheck(varnameArg, valArg, IsCaseSensitive());
-}
-
 // FUNCTION: 0x009348F0
 GASValue *GASEnvironment::LocalRegisterPtr(UInt regArg)
 
@@ -4212,64 +3900,12 @@ bool GASEnvironment::FindLocal(const GASString &varnameArg, GASValue *valueArg) 
     return false;
 }
 
-GASLocalFrame *GASEnvironment::GetTopLocalFrame(int offArg) const
-{
-    if (LocalFrames.size() - offArg > 0)
-    {
-        return LocalFrames[LocalFrames.size() - offArg - 1];
-    }
-    return 0;
-}
-
 // FUNCTION: 0x00939360
 GASLocalFrame *GASEnvironment::CreateNewLocalFrame()
 {
     GPtr<GASLocalFrame> frameVar = *new GASLocalFrame;
     LocalFrames.push_back(frameVar);
     return frameVar;
-}
-
-bool GASEnvironment::ParsePath(GASStringContext *scArg, const GASString &varPathArg, GASString *pathArg,
-                               GASString *varArg)
-{
-
-    int colonIndexVar = -1;
-    const char *cstrVar = varPathArg.ToCStr();
-    const char *pVar;
-
-    if ((pVar = strchr(cstrVar, ':')) != 0)
-        colonIndexVar = int(pVar - cstrVar);
-    else
-    {
-        if ((pVar = strrchr(cstrVar, '.')) != 0)
-            colonIndexVar = int(pVar - cstrVar);
-        else
-        {
-            if ((pVar = strrchr(cstrVar, '/')) == 0)
-                return false;
-        }
-    }
-
-    if (colonIndexVar >= 0)
-        *varArg = scArg->CreateString(varPathArg.ToCStr() + colonIndexVar + 1);
-    else
-        *varArg = scArg->GetBuiltin(GASBuiltin_empty_);
-
-    if (colonIndexVar > 0)
-    {
-        if (varPathArg[colonIndexVar - 1] == '/')
-        {
-
-            colonIndexVar--;
-        }
-    }
-
-    if (colonIndexVar >= 0)
-        *pathArg = scArg->CreateString(varPathArg.ToCStr(), colonIndexVar);
-    else
-        *pathArg = varPathArg;
-
-    return true;
 }
 
 bool GASEnvironment::IsPath(const GASString &varPathArg)
@@ -4291,26 +3927,6 @@ bool GASEnvironment::IsPath(const GASString &varPathArg)
         varPathArg.SetPathFlags(GASString::Flag_PathCheck | GASString::Flag_IsNotPath);
         return 0;
     }
-}
-
-GFxASCharacter *GASEnvironment::FindTargetByValue(const GASValue &valArg)
-{
-    if (valArg.GetType() == GASValue::OBJECT)
-    {
-    }
-    if (valArg.GetType() == GASValue::CHARACTER)
-    {
-        return valArg.ToASCharacter(this);
-    }
-    else if (valArg.GetType() == GASValue::STRING)
-    {
-        return FindTarget(valArg.ToString(this));
-    }
-    else
-    {
-        LogScriptError("Error: Invalid movie clip path; neither string nor object\n");
-    }
-    return NULL;
 }
 
 // FUNCTION: 0x00930D80
@@ -4593,7 +4209,8 @@ bool GASEnvironment::FindVariable(const GetVarParams *pparams, bool onlyTargets,
 }
 
 // FUNCTION: 0x00934930
-GFxASCharacter *GASEnvironment::FindTarget(const GASString &athArg, UInt excludeFlagsArg) const
+inline __declspec(noinline) GFxASCharacter *GASEnvironment::FindTarget(const GASString &athArg,
+                                                                       UInt excludeFlagsArg) const
 {
     if (athArg.IsEmpty())
         return IsInvalidTarget ? NULL : Target;

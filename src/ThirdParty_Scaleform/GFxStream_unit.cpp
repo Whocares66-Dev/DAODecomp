@@ -173,11 +173,6 @@ bool GFxStream::PopulateBuffer(SInt sizeArg)
     return rvVar;
 }
 
-bool GFxStream::PopulateBuffer1()
-{
-    return PopulateBuffer(1);
-}
-
 // FUNCTION: 0x00915D30
 void GFxStream::SyncFileStream()
 {
@@ -477,16 +472,6 @@ void GFxStream::ReadCxformRgba(GRenderer::Cxform *cxformArg)
     }
 }
 
-void GFxStream::ReadRect(GRectF *prArg)
-{
-    Align();
-    int nbitsVar = ReadUInt(5);
-    prArg->Left = (Float)ReadSInt(nbitsVar);
-    prArg->Right = (Float)ReadSInt(nbitsVar);
-    prArg->Top = (Float)ReadSInt(nbitsVar);
-    prArg->Bottom = (Float)ReadSInt(nbitsVar);
-}
-
 void GFxStream::ReadPoint(GPointF *ptArg)
 {
     GUNUSED(ptArg);
@@ -520,17 +505,9 @@ bool GFxStream::IsVerboseParse() const
 {
     return (ParseFlags & GFxParseControl::VerboseParse) != 0;
 }
-bool GFxStream::IsVerboseParseShape() const
-{
-    return (ParseFlags & GFxParseControl::VerboseParseShape) != 0;
-}
 bool GFxStream::IsVerboseParseMorphShape() const
 {
     return (ParseFlags & GFxParseControl::VerboseParseMorphShape) != 0;
-}
-bool GFxStream::IsVerboseParseAction() const
-{
-    return (ParseFlags & GFxParseControl::VerboseParseAction) != 0;
 }
 
 #ifndef GFC_NO_FXPLAYER_VERBOSE_PARSE
@@ -542,17 +519,6 @@ void GFxStream::LogParseClass(GColor colorArg)
 {
     char buffVar[GFX_STREAM_BUFFER_SIZE];
     colorArg.Format(buffVar);
-    LogParse(buffVar);
-}
-
-void GFxStream::LogParseClass(const GRectF &rcArg)
-{
-    char buffVar[GFX_STREAM_BUFFER_SIZE];
-
-    gfc_sprintf(buffVar, GFX_STREAM_BUFFER_SIZE, "xmin = %g, ymin = %g, xmax = %g, ymax = %g\n",
-                TwipsToPixels(rcArg.Left), TwipsToPixels(rcArg.Top), TwipsToPixels(rcArg.Right),
-                TwipsToPixels(rcArg.Bottom));
-
     LogParse(buffVar);
 }
 

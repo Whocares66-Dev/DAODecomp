@@ -256,3 +256,9 @@ void D3DDriver::D3DVertexShader::GetMemoryFootprint(void *tally)
         reinterpret_cast<Graphics::MemoryFootprintTally *>(tally)->Add(reinterpret_cast<unsigned int>(shader), local);
     }
 }
+
+// folded in the exe with Fesl::TitleInfoImpl::GetPS3CommunicationId (0x00423DA0)
+ECBase::ECDynArray<D3DDriver::ShaderConstant> *D3DDriver::D3DVertexShader::GetConstants()
+{
+    return &constants;
+}

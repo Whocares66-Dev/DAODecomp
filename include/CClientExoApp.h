@@ -18,6 +18,7 @@
 #include "CKeyboardLCD.h"
 #include "Math/SineFade.h"
 #include "Math/Vector3.h"
+#include "ModuleInfo.h"
 #ifdef GetClassInfo
 #undef GetClassInfo // windows.h macros, which would rename the overrides below
                     // (to GetClassInfoA, RegisterClassA)

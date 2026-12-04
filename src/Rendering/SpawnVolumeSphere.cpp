@@ -13,7 +13,7 @@
 
 extern unsigned g_randomState;
 
-__forceinline float RandomUnitFloat()
+static __forceinline float RandomUnitFloat()
 {
     g_randomState = g_randomState * 0x343fd + 0x269ec3;
     return (float)((float)(int)((g_randomState >> 16) & 0x7fff) * 3.0518509447574615e-05);

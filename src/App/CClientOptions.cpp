@@ -1,3 +1,5 @@
+#include <intrin.h>
+#pragma intrinsic(_ReadWriteBarrier)
 #include <new>
 #include "CClientOptions.h"
 
@@ -352,6 +354,7 @@ void CClientOptions::ApplyVideoSelections()
         int n = arr->InlineSize();
         if (antialiasIndex.Get() < n)
         {
+            _ReadWriteBarrier();
             i = antialiasIndex.Get();
             SmartData::Attribute<int> *e = arr->GetOrDefault(i);
             antialiasingLevel = *e;
@@ -986,7 +989,7 @@ typedef SmartData::Attribute<int> IntAttribute;
 typedef SmartData::Attribute<ECBase::ECString> StringAttribute;
 
 // The lookup body is visible to this caller in the original translation unit.
-template <> __declspec(noinline) int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution &value)
+template <> inline __declspec(noinline) int ECBase::ECDynArray<Resolution>::IndexOf(const Resolution &value)
 {
     iterator found = std::find(begin(), end(), value);
     if (found == end())

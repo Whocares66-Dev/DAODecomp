@@ -255,8 +255,10 @@ static __forceinline void InitializeCombatProgress(CSSubActionHandler *self, Col
     self->combatAnimPicker.Load(0x68, &firstColumns, &secondColumns, &thirdColumns);
 }
 
-// Same original TU (0x007A1AE0, matched in src/Game/SubAction.cpp):
-// InteractWithObject relies on VC8 seeing that RemainingMs preserves EDX.
+// Same original TU (0x007A1AE0, currently annotated in src/Game/SubAction.cpp):
+// InteractWithObject and ExecuteEffect rely on VC8 seeing that RemainingMs preserves EDX,
+// which VC8 only tracks for non-inline functions in the same TU.
+// FUNCTION: 0x007A1AE0
 __declspec(noinline) int SubAction::RemainingMs(SubAction *self)
 {
     if (self != 0 && self->durationMs > 0)
@@ -2835,10 +2837,6 @@ int CSSubActionHandler::Execute(void *owner, SubAction *subAction)
 }
 
 int __cdecl GetAbilityType(unsigned int ability, int hint);
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
-{
-    return this->value;
-}
 
 static __forceinline void DeliverNamedEvent(CCObject *owner, CScriptEvent *&event, const ECBase::ECString &name)
 {

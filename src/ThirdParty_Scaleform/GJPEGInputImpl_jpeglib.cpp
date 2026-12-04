@@ -71,7 +71,6 @@ static void error_exit(void *cinfo);
 int JpegReadHeader(GJPEGDecompressStruct *cinfo, GJPEGErrorMgr *jerr, int require_image);
 void setup_rw_source(GJPEGDecompressStruct *cinfo, GFile *pin);
 void setup_rw_dest(GJPEGCompressStruct *cinfo, GFile *pout);
-void skip_input_data(void *cinfo, long num_bytes); // 0x0090A7D0
 
 // FUNCTION: 0x0090A570
 static void init_source(void *cinfo)
@@ -190,6 +189,23 @@ static unsigned char fill_input_buffer(void *cinfo)
     psrc->pub.bytes_in_buffer = bytesRead;
     psrc->StartOfFile = 0;
     return true;
+}
+
+// FUNCTION: 0x0090A7D0
+static void skip_input_data(void *cinfo, long num_bytes)
+{
+    GJPEGRwSource *psrc = static_cast<GJPEGRwSource *>(static_cast<GJPEGDecompressStruct *>(cinfo)->src);
+
+    if (num_bytes > 0)
+    {
+        while (num_bytes > (long)psrc->pub.bytes_in_buffer)
+        {
+            num_bytes -= (long)psrc->pub.bytes_in_buffer;
+            fill_input_buffer(cinfo);
+        }
+        psrc->pub.next_input_byte += (size_t)num_bytes;
+        psrc->pub.bytes_in_buffer -= (size_t)num_bytes;
+    }
 }
 
 // Writes the whole buffer to the stream.

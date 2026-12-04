@@ -151,14 +151,6 @@ void GraphicsStructures::ConstructMergeObjectTask::Reset(void *event,
 
 extern float g_triangulateInfinity;
 
-template <class T> __declspec(noinline) void ECBase::ECDynArray<T>::InsertAt(const T &value, unsigned int index)
-{
-    if (index < this->size())
-        this->insert(this->begin() + index, value);
-    else
-        this->push_back(value);
-}
-
 // FUNCTION: 0x005771B0
 void *GraphicsStructures::GraphicsStructuresManager::CreateMergeObject(void *a, const ECBase::ECString &name, int c,
                                                                        int d, int e)

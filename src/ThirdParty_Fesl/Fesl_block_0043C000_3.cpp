@@ -31,7 +31,7 @@ template <> inline ErrorMap::fixed_map() : base_type(fixed_allocator_type(mBuffe
 template <> eastl::string &eastl::string::assign(const char *, const char *);
 
 int FUN_0041E7B0(int type, int key, const char *text);
-extern int(__cdecl *DAT_00BF1E04)(void *, void *);
+extern int(__cdecl *DAT_00BF1E04)(const Fesl::AchievementGroup *, const Fesl::AchievementGroup *);
 
 typedef eastl::pair<eastl::string, Fesl::AchievementDefinitionEntry> FeslRecord;
 typedef eastl::vector<FeslRecord> DefVector;

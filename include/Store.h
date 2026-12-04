@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 #include <stddef.h>
+#include "ItemRepository.h"
 class BuyItemMessage;
 class CResGFF;
 class ItemRepository;

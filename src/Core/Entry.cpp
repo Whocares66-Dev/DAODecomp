@@ -15,3 +15,9 @@ bool ScriptVariableNames::Entry::NameEquals_wstring(void *other)
 {
     return name == *(ECBase::ECString *)other;
 }
+
+// folded in the exe with 0x00403C70
+const ECBase::ECString &ScriptVariableNames::Entry::GetName() const
+{
+    return name;
+}

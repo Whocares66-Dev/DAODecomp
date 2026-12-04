@@ -44,7 +44,7 @@ template <> __declspec(noinline) void TextureMap::Map::_Mybase::const_iterator::
     }
 }
 
-template <> bool SSP::operator==(const SSP &other) const
+template <> inline __declspec(noinline) bool SSP::operator==(const SSP &other) const
 {
     return target == other.target;
 }

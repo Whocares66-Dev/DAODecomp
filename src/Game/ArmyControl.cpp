@@ -390,7 +390,7 @@ void ArmyInfo::ReadFromSave(void *saveStruct)
     {
         saveStruct = (void *)zero;
         unsigned int stateValue = block->GetUInt16(0x41cd, (short *)&saveStruct);
-        int *__restrict statePtr = state.GetValueAddress();
+        volatile int *__restrict statePtr = state.GetValueAddress();
         *statePtr = stateValue;
         saveStruct = (void *)zero;
         unsigned int healthValue = block->GetRawDword(0x41ce, (unsigned int *)&saveStruct);

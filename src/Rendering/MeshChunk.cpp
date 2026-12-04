@@ -168,7 +168,7 @@ Math::Vector4f *__cdecl Math::Vector4f::SubHomogeneous(Vector4f *out, const Vect
 }
 
 // FUNCTION: 0x004E4300
-unsigned Gff4::StructReader::ReadDword(void *field, unsigned *value)
+inline __declspec(noinline) unsigned Gff4::StructReader::ReadDword(void *field, unsigned *value)
 {
     if (field)
     {
@@ -181,6 +181,9 @@ unsigned Gff4::StructReader::ReadDword(void *field, unsigned *value)
     }
     return *value;
 }
+
+extern __declspec(selectany) unsigned (Gff4::StructReader::*const g_emit_StructReader_ReadDword)(void *, unsigned *) =
+    &Gff4::StructReader::ReadDword;
 
 namespace GraphicsStructures
 {

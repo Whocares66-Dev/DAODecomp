@@ -395,8 +395,3 @@ InputModes *InputModes::Get()
     }
     return g_inputModes;
 }
-
-// Folded with WStringMap<?>::~WStringMap (0x00461370).
-template <> inline __declspec(noinline) WStringMap<unsigned char>::~WStringMap()
-{
-}

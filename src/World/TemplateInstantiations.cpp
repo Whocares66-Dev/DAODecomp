@@ -52,7 +52,12 @@ void CCArea::RemoveFromMobileObjectList(unsigned int id)
 
 // From src/World/0x00686080_Map_Map.cpp
 // FUNCTION: 0x00686080 WStringMap<float>::WStringMap
-template <> WStringMap<float>::WStringMap(float value)
+template <> inline __declspec(noinline) WStringMap<float>::WStringMap(float value)
 {
     defaultValue = value;
+}
+
+void EmitWorldTemplateInstantiations(void *p)
+{
+    new (p) WStringMap<float>(0.0f);
 }

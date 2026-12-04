@@ -65,7 +65,7 @@ int Gff4::FlatFile::AddBlob16(unsigned int count, void *src)
 
 // From src/Resources/0x0056B220_Gff4_FlatFile_AddString.cpp
 // FUNCTION: 0x0056B220
-int Gff4::FlatFile::AddString(void *name)
+inline __declspec(noinline) int Gff4::FlatFile::AddString(void *name)
 {
     wchar_t *s = *(wchar_t **)name;
     if (s == 0 || *s == L'\0')
@@ -86,6 +86,11 @@ int Gff4::FlatFile::AddString(void *name)
     strings.Insert(key, value);
     result = r;
     return result;
+}
+
+int dao_emit_FlatFile_AddString(Gff4::FlatFile *f, void *name)
+{
+    return f->AddString(name);
 }
 
 // From src/Resources/0x0056CE50_Gff4_FlatFile_FlatFile.cpp

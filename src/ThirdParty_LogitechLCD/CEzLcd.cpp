@@ -326,3 +326,8 @@ int CEzLcd::Initialize(const wchar_t *nameIn, int p2, int p3, Pair *volatile p4,
     unk304 = 1;
     return 0;
 }
+
+int CEzLcd::IsConnected()
+{
+    return lcdOutput.IsOpened();
+}

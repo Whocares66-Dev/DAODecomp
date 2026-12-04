@@ -10,6 +10,8 @@
 #include "SmartData/ObjectIDMemberLookup.h"
 #include "SmartData/PointerMemberLookup.h"
 #include "SmartData/IndexedPointerMemberLookup.h"
+#include "GUI/DragData.h"
+#include "GUI/HighlightInfo.h"
 class CycleFullScreenGUILeftMessage;
 class CycleFullScreenGUIRightMessage;
 class DisplayContextMenuMessage;

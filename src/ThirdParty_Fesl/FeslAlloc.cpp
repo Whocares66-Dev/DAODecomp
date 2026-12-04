@@ -4,6 +4,7 @@
 #include "Fesl/ContainerAllocator.h"
 #include "Fesl/FeslUnknown_00442DD0.h"
 #include <EASTL/allocator.h>
+#include <EASTL/string.h>
 #include <intrin.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -160,3 +161,5 @@ void *__stdcall FUN_004214A0(unsigned n)
     ((int *)p)[n] = -1;
     return p;
 }
+
+eastl::uint32_t_may_alias eastl::gEmptyString = 0;

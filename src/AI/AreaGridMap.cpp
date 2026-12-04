@@ -115,7 +115,7 @@ Pathfinding::AreaGridEntry::~AreaGridEntry()
 
 // From src/Resources/0x00A485A0_Gff4_StructReader_MakeListReader.cpp
 // FUNCTION: 0x00A485A0
-void *Gff4::StructReader::MakeListReader(void *valueRef, void *result)
+inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *valueRef, void *result)
 {
     unsigned int local_8[2];
     if (result != 0)
@@ -136,6 +136,11 @@ void *Gff4::StructReader::MakeListReader(void *valueRef, void *result)
     vr[0] = 0;
     vr[1] = 0xffffffff;
     return valueRef;
+}
+
+void *dao_emit_StructReader_MakeListReader(Gff4::StructReader *r, void *vref, void *res)
+{
+    return r->MakeListReader(vref, res);
 }
 
 // FUNCTION: 0x00A48600

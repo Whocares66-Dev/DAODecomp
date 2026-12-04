@@ -431,4 +431,10 @@ CD3DEnumeration *CD3DEnumeration::Get()
     return &s_instance;
 }
 
+// folded in the exe with Stub::GetAddress_0x5C (0x0054F890)
+ECBase::ECDynArray<D3DAdapterInfo *> *CD3DEnumeration::GetAdapterInfoList()
+{
+    return &adapterInfoList;
+}
+
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

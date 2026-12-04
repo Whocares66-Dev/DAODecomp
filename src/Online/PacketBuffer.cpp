@@ -71,37 +71,10 @@ void DADM::PacketBuffer::ReadWChars(void *dest, unsigned int count)
     consumed += bytes;
 }
 
-// From src/Online/0x004A4A30_DADM_PacketBuffer_WriteDword.cpp
-// FUNCTION: 0x004A4A30
-void DADM::PacketBuffer::WriteDword(unsigned int value)
-{
-    *dwordCursor = value;
-    dwordCursor += 1;
-    consumed += 4;
-}
-
 // FUNCTION: 0x004A5590
 DADM::PacketBuffer::~PacketBuffer() throw()
 {
     Free();
-}
-
-// From src/Online/0x004A5750_DADM_PacketBuffer_WriteWString.cpp
-// FUNCTION: 0x004A5750
-void DADM::PacketBuffer::WriteWString(const ECBase::PoolString &str)
-{
-    unsigned int count = str.size();
-    WriteDword(count * 2);
-    WriteWChars((void *)str.c_str(), count);
-}
-
-// From src/Online/0x004A4A50_DADM_PacketBuffer_WriteByte.cpp
-// FUNCTION: 0x004A4A50
-void DADM::PacketBuffer::WriteByte(unsigned char value)
-{
-    *cursor = value;
-    cursor += 1;
-    consumed += 1;
 }
 
 // From src/Online/0x004A4A70_DADM_PacketBuffer_WriteBytes.cpp

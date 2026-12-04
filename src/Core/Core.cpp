@@ -19,23 +19,14 @@ typedef Multithreading::SynchSafePointer<GraphicsStructures::ObjectBlueprint> Bl
 // The executable also has a separate string-array accessor COMDAT with a
 // different default element.
 // FUNCTION: 0x004560F0
-template <> void *ECBase::ECDynArray<ECBase::ECString>::At(unsigned int index)
+template <> inline __declspec(noinline) void *ECBase::ECDynArray<ECBase::ECString>::At(unsigned int index)
 {
     return GetOrDefault(index);
 }
+extern __declspec(selectany) void *(ECBase::ECDynArray<ECBase::ECString>::*const g_emit_ECString_At)(unsigned int) =
+    &ECBase::ECDynArray<ECBase::ECString>::At;
 
-// FUNCTION: 0x0046DCB0
-template <class T> void Core::Vector::VectorRemoveValueUnordered(const T &value)
-{
-    std::vector<T> &items = *reinterpret_cast<std::vector<T> *>(this);
-    typename std::vector<T>::iterator it = std::find(items.begin(), items.end(), value);
-    if (it != items.end())
-    {
-        *it = items.back();
-        items.resize(items.size() - 1, T());
-    }
-}
-
+// FUNCTION: 0x0046DCB0 Core::Vector::VectorRemoveValueUnordered<unsigned int>
 template void Core::Vector::VectorRemoveValueUnordered<unsigned int>(const unsigned int &);
 
 // FUNCTION: 0x00574D10 ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructures::Morph>>::Back
@@ -45,10 +36,15 @@ template MorphPointer &ECBase::ECDynArray<MorphPointer>::Back();
 template BlueprintPointer &ECBase::ECDynArray<BlueprintPointer>::Back();
 
 // FUNCTION: 0x005B7170
-template <> void *ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> >::At(unsigned int index)
+template <>
+inline __declspec(noinline) void *ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> >::At(
+    unsigned int index)
 {
     return GetOrDefault(index);
 }
+extern __declspec(selectany) void *(
+    ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> >::*const g_emit_ECStringPair_At)(unsigned int) =
+    &ECBase::ECDynArray<std::pair<ECBase::ECString, ECBase::ECString> >::At;
 
 // FUNCTION: 0x006807B0 Core::Vector::VectorReserveIfLarger<unsigned char>
 template <class T> void Core::Vector::VectorReserveIfLarger(unsigned int size)
@@ -64,24 +60,13 @@ template void Core::Vector::VectorReserveIfLarger<unsigned char>(unsigned int);
 // FUNCTION: 0x00745230 Core::ListQueue<unsigned int>::ListRemoveValue
 template void Core::ListQueue<unsigned int>::ListRemoveValue(const unsigned int *);
 
-// FUNCTION: 0x0079A190
-template <> int *Core::ListQueue<int>::DerefValidListIterator(ECBase::ECList<int>::Cursor *cursor)
-{
-    return cursor->second ? &*cursor->first : &this->defaultValue;
-}
+// FUNCTION: 0x0079A190 Core::ListQueue<int>::DerefValidListIterator
+template int *Core::ListQueue<int>::DerefValidListIterator(ECBase::ECList<int>::Cursor *);
 
 // FUNCTION: 0x007D67E0 Core::Vector::VectorReserveIfLarger<EC::Cutscene::Actor::ClipRecord>
 template void Core::Vector::VectorReserveIfLarger<EC::Cutscene::Actor::ClipRecord>(unsigned int);
 
 // FUNCTION: 0x00847E80 ECBase::ECDynArray::VectorEraseAt
-template <class T> void ECBase::ECDynArray<T>::VectorEraseAt(unsigned int index)
-{
-    if (index < this->size())
-    {
-        this->erase(this->begin() + index, this->begin() + index + 1);
-    }
-}
-
 template void ECBase::ECDynArray<TexManager::PoolEntry>::VectorEraseAt(unsigned int);
 
 // From src/Core/0x00A56370_Core_PointerArray_Free.cpp

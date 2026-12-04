@@ -8,8 +8,13 @@ extern const unsigned char s_pngSignature[8];
 extern const unsigned char s_pngScreenshotTagChunk[0x36];
 
 // FUNCTION: 0x00720750
-ECFileAccess::PNGFileAccess::~PNGFileAccess()
+inline __declspec(noinline) ECFileAccess::PNGFileAccess::~PNGFileAccess()
 {
+}
+
+void dao_emit_PNGFileAccess_dtor(ECFileAccess::PNGFileAccess *p)
+{
+    p->ECFileAccess::PNGFileAccess::~PNGFileAccess();
 }
 
 // FUNCTION: 0x00A39560

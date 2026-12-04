@@ -11,6 +11,7 @@
 #include "TlkString.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
+#include "GUI/ChampionshipScoreboardEntry.h"
 namespace GUI
 {
 class ChampionshipScoreboardEntry;

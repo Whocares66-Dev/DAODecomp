@@ -269,7 +269,7 @@ HRESULT CLCDOutput::Draw()
 }
 
 // FUNCTION: 0x00898C40
-HRESULT CLCDOutput::Initialize(const lgLcdConnectContextW *context, BOOL)
+HRESULT CLCDOutput::Initialize(lgLcdConnectContextW *context, BOOL)
 {
     CLCDManager::Initialize();
     for (std::vector<CLCDManager *>::iterator it = m_LCDMgrList.begin(); it != m_LCDMgrList.end(); ++it)
@@ -350,7 +350,7 @@ void CLCDOutput::Update(DWORD timestamp)
 // FUNCTION: 0x00898F90
 HRESULT CLCDOutput::Initialize()
 {
-    return Initialize(static_cast<const lgLcdConnectContextW *>(NULL), FALSE);
+    return Initialize(static_cast<lgLcdConnectContextW *>(NULL), FALSE);
 }
 
 // FUNCTION: 0x00898FA0 CLCDOutput::`scalar deleting destructor'

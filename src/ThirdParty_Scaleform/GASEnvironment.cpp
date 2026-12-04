@@ -295,8 +295,7 @@ GASValue *GASEnvironment::FindLocal(const GASString &varnameArg)
     return 0;
 }
 
-// Same-TU partner from GFxAction.cpp (VC8 intra-TU register/side-effect
-// analysis)
+// FUNCTION: 0x009333B0
 GASObjectInterface *GASWithStackEntry::GetObjectInterface() const
 {
     return IsObject ? (GASObjectInterface *)static_cast<GASObject *>(pObjectOrChar.GetPtr())
@@ -459,7 +458,8 @@ static const char *GAS_NextSlashOrDot(const char *wordArg)
     return NULL;
 }
 
-GFxASCharacter *GASEnvironment::FindTarget(const GASString &athArg, UInt excludeFlagsArg) const
+inline __declspec(noinline) GFxASCharacter *GASEnvironment::FindTarget(const GASString &athArg,
+                                                                       UInt excludeFlagsArg) const
 {
     if (athArg.IsEmpty())
         return IsInvalidTarget ? NULL : Target;
@@ -1033,8 +1033,14 @@ int GASEnvironment::CheckExceptions(GASActionBuffer *pactionBuffer, int pc, int 
 }
 
 // Defining the destructor emits the scalar deleting destructor for the vftable.
-GASEnvironment::~GASEnvironment()
+inline __declspec(noinline) GASEnvironment::~GASEnvironment()
 {
+}
+
+void EmitGASEnvironmentScalarDeletingDtor(GASEnvironment *p)
+{
+    p->GASEnvironment::~GASEnvironment();
+    delete p;
 }
 
 // FUNCTION: 0x0096C8C0 GASEnvironment::`scalar deleting destructor'

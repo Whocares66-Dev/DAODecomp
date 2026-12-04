@@ -362,7 +362,7 @@ void *PartyTactics::GetEntryAt(unsigned int index)
 {
     PartyTacticEntry *result = 0;
     if (index < tacticsList.GetValueAddress()->InlineSize())
-        result = (*tacticsList.GetValueAddress())[index];
+        result = (*tacticsList.GetValueAddressForChange())[index];
     return result;
 }
 
@@ -985,18 +985,6 @@ bool PartyTactics::ListBaseConditions(int target, void *out)
     }
     return result;
 }
-
-// Attribute::Get's body, visible from here on as the original's was: ListItems
-// 0x007AF6C0 keeps the item array's start in a register across abilityId.Get(),
-// which the compiler does only when it can see Get leaves the array alone.
-namespace SmartData
-{
-template <class T, template <class> class L, template <class> class S, class N>
-__declspec(noinline) T Attribute<T, L, S, N>::Get() const throw()
-{
-    return this->value;
-}
-} // namespace SmartData
 
 // FUNCTION: 0x007AF6C0
 bool __cdecl PartyTactics::ListItems(int target, std::vector<unsigned int> *out)

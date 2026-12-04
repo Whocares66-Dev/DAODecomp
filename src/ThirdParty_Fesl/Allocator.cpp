@@ -12,7 +12,9 @@
 void *__cdecl FUN_0041CDD0(unsigned, const char *, int);
 void __cdecl FUN_0041CDE0(void *, int);
 
-extern bool DAT_00C1D9FC, DAT_00C1D9FD;
+bool DAT_00C1D9FC = false;
+bool DAT_00C1D9FD = false;
+Fesl::AllocatorImpl *DAT_00C1D9E0 = 0;
 
 // FUNCTION: 0x0041CB70 Fesl::AllocatorImpl::`scalar deleting destructor'
 

@@ -920,9 +920,9 @@ void GameModeController::SetGameMode(int mode, int force, GameModeData *data)
     }
     GameModeRequest updated;
     RequestMode(updated) = savedMode;
-    RequestFiledInMode(updated) = RequestFiledInMode(request);
-    RequestForce(updated) = RequestForce(request);
-    updated.data = request.data;
+    RequestFiledInMode(updated) = static_cast<const volatile int &>(RequestFiledInMode(request));
+    RequestForce(updated) = static_cast<const volatile int &>(RequestForce(request));
+    updated.data = static_cast<GameModeData *const volatile &>(request.data);
     baseRequest = updated;
     if (baseRequest.data)
     {

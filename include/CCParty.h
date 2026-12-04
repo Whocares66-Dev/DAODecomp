@@ -14,6 +14,9 @@
 #include "SmartData/Attribute.h"
 #include "SmartData/ObjectIDArrayMemberLookup.h"
 #include "Notifications.h"
+#include "CCCreature.h"
+#include "PartyMemberApproval.h"
+#include "PartyPickerEntry.h"
 #ifdef GetClassInfo
 #undef GetClassInfo // windows.h macros: they would rename the
                     // GetClassInfo/RegisterClass overrides (to ...A) and add

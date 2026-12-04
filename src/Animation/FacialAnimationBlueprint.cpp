@@ -24,14 +24,6 @@ inline __declspec(noinline) StringMap<unsigned int, ECBase::ECString>::Cursor St
     return result;
 }
 
-// Visible body in this TU (0x0084D460 sits immediately before 0x0084D4F0 in the
-// exe): lets VC8 see that Insert does not mutate the loop counter passed by
-// const reference.
-template <class T, class K> bool StringMap<T, K>::Insert(const K &key, const T &value)
-{
-    return map.insert(typename Map::value_type(key, value)).second;
-}
-
 // From
 // src/Animation/0x0084D4F0_FacialAnimation_FacialAnimationBlueprint_FacialAnimationBlueprint.cpp
 // FUNCTION: 0x0084D4F0

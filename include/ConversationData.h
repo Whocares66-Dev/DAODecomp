@@ -5,6 +5,7 @@
 #include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include "Response.h"
 
 class GameModeDialog;
 class Response;

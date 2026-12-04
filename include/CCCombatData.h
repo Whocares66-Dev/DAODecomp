@@ -8,6 +8,7 @@
 #include "CombatTreeSetRecord.h"
 #include "ThreatTable.h"
 #include <stddef.h>
+#include "Equipment.h"
 class CGameEffect;
 class Equipment;
 

@@ -78,3 +78,47 @@ int CEzLcdPage::SetOrigin(int id, int x, int y)
     object->SetOrigin(x, y);
     return 0;
 }
+
+void CEzLcdPage::OnLCDButtonDown(int button)
+{
+    switch (button)
+    {
+    case 1:
+        buttonState[0] = 1;
+        break;
+    case 2:
+        buttonState[1] = 1;
+        break;
+    case 4:
+        buttonState[2] = 1;
+        break;
+    case 8:
+        buttonState[3] = 1;
+        break;
+    default:
+        break;
+    }
+    unk70->vfunction1(button);
+}
+
+void CEzLcdPage::OnLCDButtonUp(int button)
+{
+    switch (button)
+    {
+    case 1:
+        buttonState[0] = 0;
+        break;
+    case 2:
+        buttonState[1] = 0;
+        break;
+    case 4:
+        buttonState[2] = 0;
+        break;
+    case 8:
+        buttonState[3] = 0;
+        break;
+    default:
+        break;
+    }
+    unk70->vfunction2(button);
+}

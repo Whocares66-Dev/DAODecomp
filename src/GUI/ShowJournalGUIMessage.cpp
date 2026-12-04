@@ -18,7 +18,7 @@ Messages::Message *GUI::ShowJournalGUIMessage::Create()
 
 // From src/GUI/0x006085D0_GUI_ShowJournalGUIMessage_GetType.cpp
 // FUNCTION: 0x006085D0
-void *GUI::ShowJournalGUIMessage::GetType()
+inline __declspec(noinline) void *GUI::ShowJournalGUIMessage::GetType()
 {
     if ((GUI::ShowJournalGUIMessage::GetType::s_guard & 1) == 0)
     {

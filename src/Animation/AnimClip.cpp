@@ -244,6 +244,7 @@ bool AnimClip::GetGobRotation(int timeMs, Quaternion *out)
 
 // The original callers depend on the registers this out-of-line helper
 // preserves.
+// FUNCTION: 0x00A38EA0
 __declspec(noinline) int Gff4::StructReader::HasGff4Header()
 {
     return image != 0 && imageSize > 0x1c && image->words[0] == 0x20464647 && image->words[1] == 0x302e3456;

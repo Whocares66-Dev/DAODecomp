@@ -631,14 +631,8 @@ void AddInsManager::ResetWorkingEntry()
     }
 }
 
-// FUNCTION: 0x005F1F10
-template <> void ECBase::ECDynArray<AddInsManager::AddInEntry>::RemoveAt(unsigned int index)
-{
-    if (index < size())
-    {
-        erase(begin() + index, begin() + index + 1);
-    }
-}
+// FUNCTION: 0x005F1F10 ECBase::ECDynArray<AddInsManager::AddInEntry>::RemoveAt
+template void ECBase::ECDynArray<AddInsManager::AddInEntry>::RemoveAt(unsigned int index);
 
 // FUNCTION: 0x005F33F0
 void AddInsManager::CollectEnabledAddInNames(const ECBase::ECString &filter, unsigned char decorate,
@@ -1289,7 +1283,7 @@ AddInsManager::~AddInsManager()
 }
 
 // FUNCTION: 0x005F8D50
-template <> void ECBase::ECDynArray<AddInRecord>::Clear(bool freeStorage)
+template <> inline __declspec(noinline) void ECBase::ECDynArray<AddInRecord>::Clear(bool freeStorage)
 {
     if (freeStorage)
     {
@@ -1305,6 +1299,9 @@ template <> void ECBase::ECDynArray<AddInRecord>::Clear(bool freeStorage)
         }
     }
 }
+
+extern __declspec(selectany) void (ECBase::ECDynArray<AddInRecord>::*const g_emit_AddInRecord_Clear)(bool) =
+    &ECBase::ECDynArray<AddInRecord>::Clear;
 
 // FUNCTION: 0x005F8FD0
 AddInsManager::AddInsManager() : ECBase::ECDynArray<AddInRecord>(0), records10(0), entries20(0)

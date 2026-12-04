@@ -28,17 +28,6 @@
 #include "gfx/GFxArray.h"
 #include "gfx/GFxIMEManager.h"
 
-GFxEditTextCharacterDef::GFxEditTextCharacterDef()
-    : FontId(0), TextHeight(1.0f), MaxLength(0), LeftMargin(0.0f), RightMargin(0.0f), Indent(0.0f), Leading(0.0f),
-      Flags(0), Alignment(ALIGN_LEFT)
-{
-    Color.SetColor(0, 0, 0, 255);
-    TextRect.Clear();
-}
-GFxEditTextCharacterDef::~GFxEditTextCharacterDef()
-{
-}
-
 // FUNCTION: 0x009230A0
 void GFxEditTextCharacterDef::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg)
 {
@@ -174,12 +163,6 @@ void GFxEditTextCharacter::OnFocus(FocusEventType event, GFxASCharacter *oldOrNe
 
         GFxASCharacter::OnFocus(event, oldOrNewFocusCh, fmt);
     }
-}
-
-GFxCharacter *GFxEditTextCharacterDef::CreateCharacterInstance(GFxASCharacter *parent, GFxResourceId id,
-                                                               GFxMovieDefImpl *bindingImpl)
-{
-    return new GFxEditTextCharacter(this, bindingImpl, parent, id);
 }
 
 GFxTextIMEStyle *GASTextFieldObject::GetIMECompositionStringStyles()
@@ -336,15 +319,6 @@ void GASTextFieldProto::GetIMECompositionStringStyle(const GASFnCall &fnArg)
     }
 }
 
-GFxTextClipboard::GFxTextClipboard() : GFxState(State_TextClipboard), pStyledText(NULL)
-{
-}
-
-GFxTextClipboard::~GFxTextClipboard()
-{
-    ReleaseStyledText();
-}
-
 // FUNCTION: 0x0091FFB0
 void GFxTextClipboard::ReleaseStyledText()
 {
@@ -403,10 +377,6 @@ void GFxTextClipboard::SetTextAndStyledText(const wchar_t *textArg, UPInt lenArg
 class GFxStyledText *GFxTextClipboard::GetStyledText() const
 {
     return pStyledText;
-}
-
-GFxTextKeyMap::GFxTextKeyMap() : GFxState(State_TextKeyMap)
-{
 }
 
 namespace
@@ -524,6 +494,10 @@ void EmitCharacterPropagateEvents(GFxCharacter &character, const GFxEventId &eve
 UInt EmitTextDocumentListenerOnKey(GFxTextDocView::DocumentListener &listener, GFxTextEditorKit &editor, UInt keyCode)
 {
     return listener.GFxTextDocView::DocumentListener::Editor_OnKey(editor, keyCode);
+}
+UInt EmitGFxEditTextCharacterDef_GetResourceTypeCode(const GFxEditTextCharacterDef &def)
+{
+    return def.GFxEditTextCharacterDef::GetResourceTypeCode();
 }
 #pragma inline_depth()
 

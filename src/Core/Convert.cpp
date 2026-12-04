@@ -36,10 +36,16 @@ template <> inline __declspec(noinline) unsigned short SmartData::Attribute<unsi
 }
 
 // FUNCTION: 0x006F5C90
-template <> ECBase::ECString SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::GetText()
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::GetText()
 {
     ECBase::ECString text;
     unsigned short value = Get();
     Convert::Uint16ToString(&value, &text);
     return text;
+}
+
+void EmitAttributeUint16GetText(SmartData::Attribute<unsigned short, SmartData::NoMemberLookup> *a)
+{
+    a->SmartData::Attribute<unsigned short, SmartData::NoMemberLookup>::GetText();
 }

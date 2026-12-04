@@ -7,6 +7,7 @@
 #include "SmartData/SmartObject.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
+#include "ConversationLine.h"
 class ConversationLine;
 
 class ConversationRecord : public SmartData::SmartObject

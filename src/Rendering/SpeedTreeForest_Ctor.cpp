@@ -8,6 +8,7 @@
 #include "GraphicsStructures/SpeedTreeModel.h"
 #include "D3DDriver/D3DGraphicsDriverManager.h"
 #include "GraphicsStructures/SpeedTreeForest.h"
+#include "GraphicsStructures/SpeedTreeWorld.h"
 #include "GraphicsStructures/SpeedTreeInstance.h"
 #include "GraphicsStructures/VertexElement.h"
 #include "D3DDriver/D3DVertexStreamDriver.h"
@@ -96,3 +97,9 @@ namespace GraphicsStructures
 unsigned int __cdecl GetVertexStride(VertexElement *elements); // 0x0053AFF0
 
 } // namespace GraphicsStructures
+
+// folded in the exe with Stub::GetDword_0x8 (0x007B51E0)
+Graphics::IWindInstance *GraphicsStructures::SpeedTreeWorld::WindProxy::GetWindInstance()
+{
+    return static_cast<Graphics::IWindInstance *>(wind);
+}

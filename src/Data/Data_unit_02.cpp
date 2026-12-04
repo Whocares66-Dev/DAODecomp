@@ -25,10 +25,16 @@ template <> __declspec(noinline) inline bool SmartData::Attribute<bool, SmartDat
 }
 
 // FUNCTION: 0x00489CB0
-template <> ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText()
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText()
 {
     ECBase::ECString result;
     bool value = Get();
     FormatBoolToWString(&value, &result);
     return result;
+}
+
+void EmitAttributeBoolGetText(SmartData::Attribute<bool, SmartData::NoMemberLookup> *a)
+{
+    a->SmartData::Attribute<bool, SmartData::NoMemberLookup>::GetText();
 }

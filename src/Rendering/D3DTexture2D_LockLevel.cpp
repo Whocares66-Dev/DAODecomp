@@ -169,8 +169,13 @@ void D3DDriver::D3DTextureCubeMap::UnlockFace(int face, unsigned level)
 
 // From src/Rendering/0x00876630_Graphics_RenderTarget_RenderTarget.cpp
 // FUNCTION: 0x00876630
-Graphics::RenderTarget::~RenderTarget()
+inline __declspec(noinline) Graphics::RenderTarget::~RenderTarget()
 {
+}
+
+void EmitRenderTargetDestructor(Graphics::RenderTarget *p)
+{
+    p->Graphics::RenderTarget::~RenderTarget();
 }
 
 // folded in the exe with Stub::GetDword_0x18 (0x0096BDF0)

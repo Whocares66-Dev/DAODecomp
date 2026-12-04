@@ -61,6 +61,9 @@ inline GUI::IPaperdollLister::~IPaperdollLister()
 
 extern CRules *g_rules;
 
+// Defined in src/Data/Attribute.cpp; keep body unseen here so VC8 does not CSE GetValueAddress calls.
+template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
+
 Messages::ClassInfo GUI::GUICharGen::s_classInfo = {-1, 0};
 
 inline Messages::Private::MessageHandler::MessageHandler()
@@ -1501,13 +1504,6 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<GUI::AppearanceSlider
 }
 template <> inline __declspec(noinline) ECBase::ECDynArray<GUI::AppearanceSlider<float> *>::~ECDynArray()
 {
-}
-
-template <>
-__declspec(noinline) ECBase::ECDynArray<GUI::AppearanceSliderGroup *> *SmartData::Attribute<
-    ECBase::ECDynArray<GUI::AppearanceSliderGroup *>, SmartData::IndexedPointerMemberLookup>::GetValueAddress()
-{
-    return &value;
 }
 
 static __forceinline void AppendSliderGroup(ECBase::ECDynArray<GUI::AppearanceSliderGroup *> &groups,

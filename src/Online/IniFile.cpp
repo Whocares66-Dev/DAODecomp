@@ -1,15 +1,22 @@
 #include "IniFile.h"
+#include <new>
 #include <windows.h>
 
 // FUNCTION: 0x0048A970
-IniFile::IniFile() : sections(ListDefault())
+inline __declspec(noinline) IniFile::IniFile() : sections(ListDefault())
 {
 }
 
 // FUNCTION: 0x0048A9D0
-IniFile::~IniFile()
+inline __declspec(noinline) IniFile::~IniFile()
 {
     Clear();
+}
+
+void dao_emit_IniFile_specials(void *mem)
+{
+    IniFile *p = ::new (mem) IniFile();
+    p->~IniFile();
 }
 
 template __declspec(noinline) void std::list<ECBase::ECString>::clear();

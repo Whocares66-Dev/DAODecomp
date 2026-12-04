@@ -459,25 +459,6 @@ ECBase::ECString __cdecl ReadWString(void *base, int fieldOffset)
 }
 } // namespace Gff4
 
-// From src/Resources/0x004EBD30_Gff4_ReadFloat.cpp
-// Candidate for 0x004EBD30 Gff4::ReadFloat. Check: python tools/daocheck.py
-// <this file> Put the declarations it needs above (classes, callees, globals),
-// then the function.
-
-namespace Gff4
-{
-float ReadFloat(void *base, int fieldOffset);
-}
-
-// FUNCTION: 0x004EBD30
-namespace Gff4
-{
-float ReadFloat(void *base, int fieldOffset)
-{
-    return *reinterpret_cast<float *>(static_cast<char *>(base) + fieldOffset);
-}
-} // namespace Gff4
-
 // From src/Resources/0x004EBD40_Gff4_ReadByte.cpp
 // Candidate for 0x004EBD40 Gff4::ReadByte. Check: python tools/daocheck.py
 // <this file> Put the declarations it needs above (classes, callees, globals),
@@ -503,7 +484,7 @@ float *CopyFloatVector3(float *__restrict dst, const void *base, int offset);
 // FUNCTION: 0x00587F00
 namespace Gff4
 {
-float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
+inline __declspec(noinline) float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
 {
     const char *b = (const char *)base;
     dst[0] = *(const float *)(b + offset);
@@ -512,6 +493,11 @@ float *CopyFloatVector3(float *__restrict dst, const void *base, int offset)
     return dst;
 }
 } // namespace Gff4
+
+float *dao_emit_Gff4_CopyFloatVector3(float *dst, const void *base, int offset)
+{
+    return Gff4::CopyFloatVector3(dst, base, offset);
+}
 
 // From src/Resources/0x00589CB0_Gff4_CopyFloatVector4At.cpp
 namespace Gff4

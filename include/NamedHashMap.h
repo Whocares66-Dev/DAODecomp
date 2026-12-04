@@ -22,6 +22,10 @@ template <class K, class V> class DefaultHashMap : public StringMap<V, K>
     ~DefaultHashMap();
 };
 
+template <class K, class V> DefaultHashMap<K, V>::~DefaultHashMap()
+{
+}
+
 class NamedHashMap : public DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>
 {
   public:

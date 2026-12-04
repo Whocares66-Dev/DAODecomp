@@ -102,17 +102,14 @@ void GUI::GUILogin::Close()
     {
         if (EclipseGame::Get() != 0)
         {
-            EclipseGame *game = EclipseGame::Get();
-            const OnlineFeatures *features = game->GetOnlineFeatures();
-            if (features->storeAvailable != 0)
+            if (EclipseGame::Get()->GetOnlineFeatures()->storeAvailable != 0)
             {
-                game = EclipseGame::Get();
-                features = game->GetOnlineFeatures();
-                PRCGUIShared *target = features->contentManager2;
+                EclipseGame *game = EclipseGame::Get();
+                PRCGUIShared *target = game->GetOnlineFeatures()->contentManager2;
                 if (target != 0)
                 {
                     BuyDownloadMessage message;
-                    message.name = *s2e0.GetValueAddress();
+                    message.name = *s2e0.Get();
                     Messages::Send(&message, target);
                 }
             }
@@ -635,7 +632,7 @@ void GUI::GUILogin::AddCountryEntry(const char *code, const char *name, bool sel
     wideName.resize(GUTF8Util::GetLength(name, -1));
     GUTF8Util::DecodeString((wchar_t *)wideName.c_str(), name, -1);
     GUIISOEntry *entry = new GUIISOEntry(&wideCode, &wideName);
-    ECBase::ECDynArray<GUIISOEntry *> *list = d2a8.GetValueAddress();
+    ECBase::ECDynArray<GUIISOEntry *> *list = d2a8.GetValueAddressForChange();
     list->push_back(entry);
     d2a8.NotifyObservers();
     if (select == true)

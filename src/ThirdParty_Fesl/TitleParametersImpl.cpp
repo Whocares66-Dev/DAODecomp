@@ -15,7 +15,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-extern const char DAT_00AE4158[];
+extern const char DAT_00AE4158[] = "\n%s\n";
+Fesl::TitleParametersImpl *DAT_00C1DA08 = 0;
 
 // FUNCTION: 0x0041CB90 Fesl::TitleInfo::`scalar deleting destructor'
 

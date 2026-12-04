@@ -1,9 +1,10 @@
 #include "CCCreature.h"
 #include "ClassRank.h"
 
-// Not in CCCreature.cpp: that unit defines Attribute::Get (noinline) for its
-// other callers, and with the body visible VC8 swaps esi/edi here (tried the
-// local order, for/while and early-return shapes: the swap stays).
+// Defined in src/Data/Attribute.cpp; keeping the body out-of-line here avoids
+// VC8's esi/edi register swap in ForScript_GetClassRank.
+template <> unsigned int SmartData::Attribute<unsigned int>::Get() const throw();
+
 // FUNCTION: 0x006B1560
 int CCCreature::ForScript_GetClassRank(int classId)
 {

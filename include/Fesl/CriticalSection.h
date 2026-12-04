@@ -39,6 +39,7 @@ class CriticalSection
 class GlobalCriticalSection : public CriticalSection
 {
   public:
+    GlobalCriticalSection();
     virtual void Sleep(unsigned long ms); // slot 1, 0x0041E860
     virtual unsigned long GetTickCount(); // slot 2, 0x0041E870
 };

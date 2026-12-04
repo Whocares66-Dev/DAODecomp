@@ -24,7 +24,7 @@ typedef char StdOffset0_streamCount[offsetof(StdLayoutClass0, streamCount) == 0x
 
 // From src/Rendering/0x0086B360_D3DDriver_D3DStateCache_D3DStateCache.cpp
 // FUNCTION: 0x0086B360
-D3DDriver::D3DStateCache::~D3DStateCache()
+inline __declspec(noinline) D3DDriver::D3DStateCache::~D3DStateCache()
 {
 }
 
@@ -568,4 +568,9 @@ void D3DDriver::D3DDeviceStateBlock::Reset()
     decl = 0;
     memset(freq, 0, sizeof(freq));
     indices = 0;
+}
+
+void EmitD3DStateCacheDestructor(D3DDriver::D3DStateCache *p)
+{
+    p->D3DDriver::D3DStateCache::~D3DStateCache();
 }

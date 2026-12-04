@@ -5,8 +5,13 @@
 namespace Graphics
 {
 // FUNCTION: 0x00866BC0
-GraphicsDriverManager::~GraphicsDriverManager()
+inline __declspec(noinline) GraphicsDriverManager::~GraphicsDriverManager()
 {
+}
+
+void EmitGraphicsDriverManagerDestructor(GraphicsDriverManager *p)
+{
+    p->GraphicsDriverManager::~GraphicsDriverManager();
 }
 
 } // namespace Graphics

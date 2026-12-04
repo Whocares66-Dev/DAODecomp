@@ -36,22 +36,6 @@ void MeleeRings::ClearBody(unsigned int id)
     }
 }
 
-// From src/Game/0x007CBCA0_MeleeRings_BuildEdgeDistanceKeys.cpp
-// FUNCTION: 0x007CBCA0
-void MeleeRings::BuildEdgeDistanceKeys(FixedArray<std::pair<unsigned, float> > *keys, Math::Vector4f *point)
-{
-    keys->Resize(rings.InlineSize());
-    unsigned count = keys->count;
-    for (unsigned i = 0; i < count; ++i)
-    {
-        (i >= count ? s_emptyEdgeKey : keys->Data()[i]).first = i;
-        float dist = Distance(point, Slot(i)->centre);
-        float radius = Slot(i)->radius;
-        (i >= keys->count ? s_emptyEdgeKey : keys->Data()[i]).second = dist - radius;
-        count = keys->count;
-    }
-}
-
 // From src/Game/0x007CC060_MeleeRings_ReleaseClaim.cpp
 // FUNCTION: 0x007CC060
 void MeleeRings::ReleaseClaim(unsigned int id)
@@ -136,104 +120,6 @@ MeleeRing *MeleeRings::At(unsigned int index)
 MeleeRings::~MeleeRings()
 {
     DestroyRings();
-}
-
-// From src/Game/0x007CC1A0_MeleeRings_NearestUsableRing.cpp
-
-struct LodLess
-{
-    bool operator()(const std::pair<unsigned int, float> &a, const std::pair<unsigned int, float> &b) const
-    {
-        return a.second < b.second;
-    }
-};
-
-__declspec(noinline) inline void Core::PointerArray::Free() throw()
-{
-    ::operator delete(data);
-    data = 0;
-    count = 0;
-}
-
-template <class T> FixedArray<T>::FixedArray(unsigned int n)
-{
-    data = 0;
-    count = n;
-    if (n > 0)
-    {
-        data = new T[n]();
-    }
-}
-
-template <class T> void FixedArray<T>::Resize(unsigned int n)
-{
-    T *next = 0;
-    if (n > 0)
-    {
-        next = new T[n]();
-        unsigned int copy = count < n ? count : n;
-        for (unsigned int i = 0; i < copy; ++i)
-        {
-            next[i] = static_cast<T *>(data)[i];
-        }
-    }
-    delete[] static_cast<T *>(data);
-    data = next;
-    count = n;
-}
-
-float __stdcall MeleeRing::ArcLength(float start, float end)
-{
-    float d = end - start;
-    if (end < start)
-        d = (360.0 - start) + end;
-    return d;
-}
-
-// FUNCTION: 0x007CC1A0
-MeleeRing *MeleeRings::NearestUsableRing(unsigned int *param_1)
-{
-    unsigned int i = 0;
-    FixedArray<std::pair<unsigned int, float> > keys(i);
-    BuildEdgeDistanceKeys(&keys, (Math::Vector4f *)param_1);
-    std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
-    for (; i < keys.Size(); ++i)
-    {
-        std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
-        MeleeRing *ring = Slot(e->first);
-        typedef float(__thiscall * ArcLengthCall)(MeleeRing *, float, float);
-        if (!(((ArcLengthCall)&MeleeRing::ArcLength)(ring, ring->disabledStart, ring->disabledEnd) >= 360.0f))
-        {
-            return ring;
-        }
-    }
-    return 0;
-}
-
-// From src/Game/0x007CC5B0_MeleeRings_ClaimNearest.cpp
-// FUNCTION: 0x007CC5B0
-unsigned char MeleeRings::ClaimNearest(void *out, unsigned int attackerId, void *area, void *position, float space,
-                                       float offset, unsigned char claim)
-{
-    if (claim != 0)
-    {
-        ReleaseClaim(attackerId);
-    }
-    unsigned int i = 0;
-    FixedArray<std::pair<unsigned int, float> > keys(i);
-    BuildEdgeDistanceKeys(&keys, (Math::Vector4f *)position);
-    std::sort(keys.Data(), keys.Data() + keys.Size(), LodLess());
-    for (; i < keys.Size(); ++i)
-    {
-        std::pair<unsigned int, float> *e = (i >= keys.Size()) ? &s_emptyEdgeKey : &keys.Data()[i];
-        MeleeRing *ring = Slot(e->first);
-        if (ring->Claim((Math::Vector4f *)out, attackerId, (unsigned int)area, (const Math::Vector4f *)position, space,
-                        offset, *(bool *)&claim))
-        {
-            return 1;
-        }
-    }
-    return 0;
 }
 
 std::pair<unsigned, float> MeleeRings::s_emptyEdgeKey;

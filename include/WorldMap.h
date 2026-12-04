@@ -10,6 +10,7 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include <string>
+#include "MapObject.h"
 
 class MapObject;
 namespace Gff4

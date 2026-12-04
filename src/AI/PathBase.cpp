@@ -34,8 +34,13 @@ typedef char StdOffset0_goalPosition[offsetof(StdLayoutClass0, goalPosition) == 
 
 // From src/AI/0x00A477B0_Pathfinding_PathBase_PathBase.cpp
 // FUNCTION: 0x00A477B0
-Pathfinding::PathBase::~PathBase()
+inline __declspec(noinline) Pathfinding::PathBase::~PathBase()
 {
+}
+
+void dao_emit_PathBase_dtor(Pathfinding::PathBase *p)
+{
+    p->~PathBase();
 }
 
 // From src/AI/0x00A48220_Pathfinding_PathBase_PathBase.cpp

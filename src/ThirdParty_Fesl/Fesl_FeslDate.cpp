@@ -37,7 +37,7 @@ bool __fastcall FUN_0041D4A0(int year)
 }
 
 // FUNCTION: 0x0041D4F0
-Fesl::FeslDate::FeslDate() : month(1), day(1), year(0x7b2)
+inline Fesl::FeslDate::FeslDate() : month(1), day(1), year(0x7b2)
 {
 }
 
@@ -235,7 +235,7 @@ Fesl::FeslDate &Fesl::FeslDate::operator=(const FeslDate &other)
 }
 
 // FUNCTION: 0x0041D9C0
-Fesl::FeslDateTime::FeslDateTime() : hour(0), minute(0), second(0)
+inline Fesl::FeslDateTime::FeslDateTime() : hour(0), minute(0), second(0)
 {
 }
 
@@ -424,3 +424,11 @@ void Fesl::FeslDateTime::SetToNow()
     _time64(&now);
     SetFromTime64(now);
 }
+
+#pragma inline_depth(0)
+void EmitFeslDateComdats()
+{
+    Fesl::FeslDate d;
+    Fesl::FeslDateTime dt;
+}
+#pragma inline_depth()

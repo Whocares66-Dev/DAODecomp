@@ -25,7 +25,6 @@ template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ActorUserRec
 template <> inline __declspec(noinline) ECBase::ECDynArray<Physics::ShapeUserRecord>::~ECDynArray()
 {
 }
-template <> void ECBase::ECDynArray<const char *>::RemoveAt(unsigned int index) throw();
 
 // FUNCTION: 0x00826740
 Physics::UserDataEncoder::~UserDataEncoder()

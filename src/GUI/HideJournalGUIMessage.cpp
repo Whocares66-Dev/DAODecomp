@@ -13,7 +13,7 @@ Messages::Message *GUI::HideJournalGUIMessage::Create()
 
 // From src/GUI/0x00608700_GUI_HideJournalGUIMessage_GetType.cpp
 // FUNCTION: 0x00608700
-void *GUI::HideJournalGUIMessage::GetType()
+inline __declspec(noinline) void *GUI::HideJournalGUIMessage::GetType()
 {
     if ((GUI::HideJournalGUIMessage::GetType::s_guard & 1) == 0)
     {

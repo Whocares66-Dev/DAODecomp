@@ -10,3 +10,13 @@ template <class K, class V> class DeletingMap : public Map<K, V>
   public:
     void DeleteAll(); // 0x0062B530
 };
+
+template <class K, class V> void DeletingMap<K, V>::DeleteAll()
+{
+    const typename Map<K, V>::Tree &items = this->entries;
+    for (typename Map<K, V>::Tree::const_iterator it = items.begin(); it != items.end(); ++it)
+    {
+        delete it->second;
+    }
+    this->entries.clear();
+}

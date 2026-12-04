@@ -976,10 +976,3 @@ void *Eclipse::PlatformWin32::vf10()
 {
     return mainWindow;
 }
-
-// folded in the exe with WStringMap<int>::GetOrDefault (0x006003E0)
-template <> __declspec(noinline) void *&WStringMap<void *>::GetOrDefault(const ECBase::ECString &key)
-{
-    Map::const_iterator found = map.find(key);
-    return found != map.end() ? const_cast<void *&>(found->second) : defaultValue;
-}

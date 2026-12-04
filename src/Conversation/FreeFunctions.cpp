@@ -331,9 +331,14 @@ CutscenePlayer::CutscenePlayer(const ECBase::ECString &resourceName)
 typedef Map<int, ECBase::ECDynArray<void *> *> TeamMap;
 
 // FUNCTION: 0x005D0AB0
-template <> TeamMap *&Map<int, TeamMap *>::FindValue(const int &key)
+template <> inline __declspec(noinline) TeamMap *&Map<int, TeamMap *>::FindValue(const int &key)
 {
     Tree::iterator f;
     f = entries.find(key);
     return f != entries.end() ? f->second : defaultValue;
+}
+
+void EmitConversationFreeFunctionsFindValue(Map<int, TeamMap *> *m, const int &key)
+{
+    m->FindValue(key);
 }

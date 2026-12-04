@@ -1,4 +1,5 @@
 #include "Command.h"
+#include "CSCommandHandler.h"
 #include "CCItem.h"
 #include "CClientExoApp.h"
 #include "CResGFF.h"
@@ -73,6 +74,26 @@ void Command::FreeData()
 void Command::SetSequence(unsigned short sequence)
 {
     this->sequence = sequence;
+}
+
+// FUNCTION: 0x007468C0
+Command *CSCommandHandler::NewCommand()
+{
+    Command *cmd = static_cast<CommandPool *>(&pool)->AllocateCommand();
+    unsigned short seq = nextSequence;
+    unsigned short use;
+    if (seq > 0)
+    {
+        use = seq;
+        nextSequence = seq + 1;
+    }
+    else
+    {
+        use = 1;
+        nextSequence = use;
+    }
+    cmd->SetSequence(use);
+    return cmd;
 }
 
 // From src/Game/0x00742090_Command_SetType.cpp

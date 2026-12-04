@@ -5,6 +5,14 @@
 // FUNCTION: 0x0041CC30 Fesl::ManagerBase::`scalar deleting destructor'
 
 // FUNCTION: 0x0041E4A0
-Fesl::ManagerBase::~ManagerBase()
+inline Fesl::ManagerBase::~ManagerBase()
 {
 }
+
+#pragma inline_depth(0)
+void EmitManagerBaseDtor(Fesl::ManagerBase *p)
+{
+    p->ManagerBase::~ManagerBase();
+    delete p;
+}
+#pragma inline_depth()

@@ -7,6 +7,8 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MATH_POINTUA4F_ORIGIN_OUT_OF_LINE // HACK(0x004625D0)
 #include "Renderer/ObjectNodeLightReference.h"
+extern template
+    __declspec(noinline) std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> *>::vector(size_type);
 #include "Renderer/LightManagerDefault.h"
 #undef DAO_VECTOR4F_OUT_OF_LINE_ASSIGNMENT
 #include "GraphicsStructures/ObjectNodePointLight.h"
@@ -158,6 +160,7 @@ __declspec(align(16)) struct Aligned4f
     float v[4];
 };
 
+// FUNCTION: 0x00461F10
 void Renderer::LightList::SetLimits(int count, bool (*score)(const void *, const void *))
 {
     unk0[1] = count;
@@ -331,7 +334,7 @@ Renderer::EclipseUmbraServices *g_umbraServices;
 
 namespace Renderer
 {
-SubmissionQueueNULL *g_umbraSubmissionQueue;
+extern SubmissionQueue *g_umbraSubmissionQueue;
 
 bool g_umbraSkippedForMultiGpu;
 

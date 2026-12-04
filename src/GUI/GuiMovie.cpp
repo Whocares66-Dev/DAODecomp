@@ -1,4 +1,5 @@
 #include "GuiMovie.h"
+#include "ECBase/ECStringHashParams.h"
 #include "GUI/ScaleformTokenObserver.h"
 #include "GUI/GUISystem.h"
 #include "Eclipse/IGraphicsInternal.h"
@@ -16,9 +17,8 @@
 #include "Multithreading/ScopedLock.h"
 #include "GUI/GUIManager.h"
 
-template <>
-StringMap<void *, ECBase::ECString>::Map::iterator StringMap<void *, ECBase::ECString>::Map::_Mybase::lower_bound(
-    const ECBase::ECString &);
+template __declspec(noinline) StringMap<void *, ECBase::ECString>::Map::iterator StringMap<
+    void *, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &);
 template <>
 StringMap<void *, ECBase::ECString>::Map::size_type StringMap<void *, ECBase::ECString>::Map::_Mybase::erase(
     const ECBase::ECString &);
@@ -541,5 +541,15 @@ GuiMovie::GuiMovie(const ECBase::ECString &movieName, GPtr<GFxMovieView> view, i
 }
 
 const char GuiMovie::s_fscRetvalPath[] = "_root.fsc_retval";
+
+template <>
+inline __declspec(noinline) void *&stdext::hash_map<ECBase::ECString, void *>::operator[](
+    const ECBase::ECString &_Keyval)
+{
+    iterator _Where = this->lower_bound(_Keyval);
+    if (_Where == this->end())
+        _Where = this->insert(value_type(_Keyval, mapped_type())).first;
+    return (*_Where).second;
+}
 
 // FUNCTION: 0x00519A20 std::vector<GFxValue>::resize

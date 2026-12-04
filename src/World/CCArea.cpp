@@ -55,6 +55,12 @@ template <> __forceinline PoolHashTraits::_Hmap_traits(const key_compare &)
 #include "CCArea.h"
 #include "AreaEntry.h"
 
+template <> TeamMap *&Map<int, TeamMap *>::FindValue(const int &key);
+
+template <> __forceinline PoolStringMap::StringMap(AreaIdList *value) : defaultValue(value)
+{
+}
+
 template <>
 __forceinline DefaultHashMap<ECBase::ECString, AreaIdList *>::DefaultHashMap(AreaIdList *value) : PoolStringMap(value)
 {
@@ -211,8 +217,8 @@ template <> __forceinline GroundHit &ECBase::ECDynArray<GroundHit>::operator[](u
 template __declspec(noinline) Math::CollisionOutputParameter &std::vector<Math::CollisionOutputParameter>::operator[](
     unsigned);
 
-template <>
-CCArea::CreaturePoolMap::Map::iterator CCArea::CreaturePoolMap::Map::_Mybase::lower_bound(const ECBase::ECString &key);
+template __declspec(noinline) CCArea::CreaturePoolMap::Map::iterator CCArea::CreaturePoolMap::Map::_Mybase::lower_bound(
+    const ECBase::ECString &key);
 
 // The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
 template <>
@@ -4695,10 +4701,6 @@ void CCArea::RegisterClass()
 inline __declspec(noinline) Messages::ClassInfo *CCArea::StaticClassInfo()
 {
     DAO_CLASS_INFO_BODY(SmartData::SmartObject::StaticClassInfo())
-}
-
-template <> __forceinline PoolStringMap::StringMap(AreaIdList *value) : defaultValue(value)
-{
 }
 
 // The script bucket array takes this constructor by address.

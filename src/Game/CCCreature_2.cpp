@@ -29,9 +29,16 @@ inline __declspec(noinline) GUI::DragData *SmartData::Attribute<GUI::DragData *,
 
 // From src/Data/0x006BFB00_SmartData_Attribute_GetText.cpp
 // FUNCTION: 0x006BFB00
-template <> ECBase::ECString SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup>::GetText()
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<GUI::DragData *,
+                                                                  SmartData::PointerMemberLookup>::GetText()
 {
     ECBase::ECString result;
     ECBase::ECString::AssignInt(reinterpret_cast<int>(Get()), &result);
     return result;
+}
+
+void EmitAttributeDragDataGetText(SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup> *a)
+{
+    a->SmartData::Attribute<GUI::DragData *, SmartData::PointerMemberLookup>::GetText();
 }

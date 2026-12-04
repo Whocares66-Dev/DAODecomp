@@ -23,41 +23,6 @@
 
 #define GFC_MEMORY_TRACKSIZES
 
-void *GAllocator::AllocAligned(UPInt sizeArg, UPInt alignArg, UPInt extraArg)
-{
-    GASSERT(alignArg <= 0x10000);
-    GASSERT(((alignArg - 1) & alignArg) == 0);
-
-    GASSERT((extraArg & (sizeof(void *) - 1)) == 0);
-
-    if (alignArg == 0)
-        alignArg = sizeof(void *);
-
-    UPInt headerSizeVar = extraArg + sizeof(UInt16);
-
-    UPInt addrVar = (UPInt)Alloc(headerSizeVar + alignArg - 1 + sizeArg);
-    if (addrVar == 0)
-        return 0;
-
-    UPInt closestAddrVar = addrVar + headerSizeVar;
-    UPInt alignedDataAddrVar = (closestAddrVar + alignArg - 1) & ~(alignArg - 1);
-    UPInt userAddrVar = alignedDataAddrVar - extraArg;
-
-    UPInt offsetVar = userAddrVar - addrVar;
-    *(UInt16 *)(userAddrVar - sizeof(UInt16)) = (UInt16)offsetVar;
-
-    return (void *)userAddrVar;
-}
-
-void GAllocator::FreeAligned(void *memBlockArg)
-{
-    if (!memBlockArg)
-        return;
-
-    UPInt offsetVar = *(((UInt16 *)memBlockArg) - 1);
-    Free(((UByte *)memBlockArg) - offsetVar);
-}
-
 // FUNCTION: 0x0041B2F0
 GStandardBlockAllocator::GStandardBlockAllocator()
 {
@@ -92,15 +57,6 @@ void *GStandardBlockAllocator::Realloc(void *memArg, UPInt sizeArg)
 #else
     return ::realloc(memArg, sizeArg);
 #endif
-}
-
-GStandardAllocator::GStandardAllocator() : Lock(400)
-{
-
-    GMemUtil::Set(&Stats, 0, sizeof(GAllocatorStats));
-    InitBlockTable();
-    pBlockAllocator = 0;
-    pSystemAllocator = 0;
 }
 
 // FUNCTION: 0x0041AAB0
@@ -590,10 +546,6 @@ void *GStandardAllocator::Alloc(UPInt sizeArg)
     GFC_DEBUG_WARNING1(retVar == 0, "GStandardAllocator::Alloc a block of size: %u has not been allocated", sizeArg);
     return retVar;
 }
-void GStandardAllocator::Free(void *memArg)
-{
-    FreeImpl(memArg, 0);
-}
 // FUNCTION: 0x0041B180
 void *GStandardAllocator::AllocAligned(UPInt sizeArg, UPInt alignArg, UPInt extraArg)
 {
@@ -607,10 +559,6 @@ void *GStandardAllocator::AllocAligned(UPInt sizeArg, UPInt alignArg, UPInt extr
                        "not been allocated",
                        sizeArg);
     return retVar;
-}
-void GStandardAllocator::FreeAligned(void *memArg)
-{
-    FreeImpl(memArg, 1);
 }
 
 class GDebugAllocator;
@@ -887,92 +835,11 @@ void GAllocList::DumpBlocks()
     GFC_DEBUG_ERROR2(1, "Total memory leaked: %d bytes in %d allocations", leakedBytesVar, leakedAllocsVar);
 }
 
-void *GDebugAllocator::Alloc(size_t sizeArg, int blocktypeArg, const char *filenameArg, int lineArg,
-                             const char *classnameArg)
+#pragma inline_depth(0)
+const GAllocatorStats *EmitGStandardAllocator_GetStats(const GStandardAllocator &alloc)
 {
-    if (!GFC_pBaseAllocator)
-        GFC_pBaseAllocator = GMemory::GetAllocator();
-
-    void *newMemVar = GFC_pBaseAllocator->Alloc(sizeArg + GAllocList::Alloc_Overhead);
-    if (!newMemVar)
-        return 0;
-    return GAllocList::AddBlockLocked(newMemVar, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
+    return alloc.GStandardAllocator::GetStats();
 }
-
-void *GDebugAllocator::Realloc(void *memArg, size_t sizeArg, int blocktypeArg, const char *filenameArg, int lineArg,
-                               const char *classnameArg)
-{
-    if (!GFC_pBaseAllocator)
-        GFC_pBaseAllocator = GMemory::GetAllocator();
-
-    if (!memArg)
-    {
-        void *newMemVar = GFC_pBaseAllocator->Alloc(sizeArg + GAllocList::Alloc_Overhead);
-        return GAllocList::AddBlockLocked(newMemVar, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
-    }
-    if (sizeArg == 0)
-    {
-        void *oldMemVar = GAllocList::Remove(memArg, blocktypeArg, filenameArg, lineArg, classnameArg);
-        GFC_pBaseAllocator->Free(oldMemVar);
-        return 0;
-    }
-
-    UByte *oldMemVar = ((UByte *)memArg) - GAllocList::Alloc_HeadSize;
-    GAllocList::AllocInfo *oldInfoVar = *(GAllocList::AllocInfo **)(oldMemVar);
-
-    GASSERT(GAllocList::VerifyCanarys(oldMemVar, oldInfoVar));
-
-    void *newMemVar = GFC_pBaseAllocator->Realloc(oldMemVar, sizeArg + GAllocList::Alloc_Overhead);
-    if (!newMemVar)
-        return 0;
-    return GAllocList::Update(oldInfoVar, newMemVar, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
-}
-
-void GDebugAllocator::Free(void *memArg, int blocktypeArg, const char *filenameArg, int lineArg,
-                           const char *classnameArg)
-{
-    if (!memArg)
-        return;
-    void *oldMemVar = GAllocList::Remove(memArg, blocktypeArg, filenameArg, lineArg, classnameArg);
-    if (!GFC_pBaseAllocator)
-        GFC_pBaseAllocator = GMemory::GetAllocator();
-    GFC_pBaseAllocator->Free(oldMemVar);
-}
-
-void *GDebugAllocator::AllocAligned(size_t sizeArg, size_t alignArg, size_t extraArg, int blocktypeArg,
-                                    const char *filenameArg, int lineArg, const char *classnameArg)
-{
-    if (!GFC_pBaseAllocator)
-        GFC_pBaseAllocator = GMemory::GetAllocator();
-
-    void *newMemVar = GFC_pBaseAllocator->AllocAligned(sizeArg + GAllocList::Alloc_TailCanarySize, alignArg,
-                                                       extraArg + GAllocList::Alloc_HeadSize);
-    if (!newMemVar)
-        return 0;
-    return GAllocList::AddBlockLocked(newMemVar, sizeArg, blocktypeArg, filenameArg, lineArg, classnameArg);
-}
-
-void GDebugAllocator::FreeAligned(void *memArg, int blocktypeArg, const char *filenameArg, int lineArg,
-                                  const char *classnameArg)
-{
-    if (!memArg)
-        return;
-    void *oldMemVar = GAllocList::Remove(memArg, blocktypeArg, filenameArg, lineArg, classnameArg);
-    if (!GFC_pBaseAllocator)
-        GFC_pBaseAllocator = GMemory::GetAllocator();
-    GFC_pBaseAllocator->FreeAligned(oldMemVar);
-}
-
-const GAllocatorStats *GDebugAllocator::GetStats() const
-{
-    if (!GFC_pBaseAllocator)
-        GFC_pBaseAllocator = GMemory::GetAllocator();
-    return GFC_pBaseAllocator->GetStats();
-}
-
-void GDebugAllocator::Dump()
-{
-    GAllocList::Dump();
-}
+#pragma inline_depth()
 
 // FUNCTION: 0x0041B360 GStandardAllocator::GetStats

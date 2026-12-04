@@ -49,4 +49,185 @@ class Attribute<TlkString, L, S, N> : public IAttribute, public L<TlkString>, pu
     // The GetText override in the slot list is 0x005DDE50.
     DAO_SMARTDATA_ATTRIBUTE_SLOTS
 };
+
+template <template <class> class L, template <class> class S, class N>
+Attribute<TlkString, L, S, N>::Attribute(const LocString &val)
+{
+    static_cast<LocString &>(this->value) = val;
+}
+
+template <template <class> class L, template <class> class S, class N>
+Attribute<TlkString, L, S, N>::Attribute(const Attribute &other) : S<TlkString>(other)
+{
+}
+
+template <template <class> class L, template <class> class S, class N>
+Attribute<TlkString, L, S, N> &Attribute<TlkString, L, S, N>::operator=(const Attribute &other)
+{
+    Set(other.Get());
+    return *this;
+}
+
+template <template <class> class L, template <class> class S, class N>
+const TlkString &Attribute<TlkString, L, S, N>::Get() const
+{
+    return this->value;
+}
+
+template <template <class> class L, template <class> class S, class N>
+TlkString *Attribute<TlkString, L, S, N>::GetValueAddress()
+{
+    return this->StoragePtr();
+}
+
+template <template <class> class L, template <class> class S, class N>
+void *Attribute<TlkString, L, S, N>::FindMember(unsigned int id)
+{
+    return L<TlkString>::FindMemberPolicy(GetValueAddress(), id);
+}
+
+template <template <class> class L, template <class> class S, class N>
+Attribute<TlkString, L, S, N>::~Attribute()
+{
+}
+
+template <template <class> class L, template <class> class S, class N>
+bool Attribute<TlkString, L, S, N>::HasMember(unsigned int id)
+{
+    return L<TlkString>::HasMemberPolicy(GetValueAddress(), id);
+}
+
+template <template <class> class L, template <class> class S, class N>
+void Attribute<TlkString, L, S, N>::AddMember(unsigned int id, void *member)
+{
+    L<TlkString>::AddMemberPolicy(GetValueAddress(), id, member);
+    NotifyObservers();
+}
+
+template <template <class> class L, template <class> class S, class N>
+void Attribute<TlkString, L, S, N>::RemoveMember(unsigned int id)
+{
+    L<TlkString>::RemoveMemberPolicy(GetValueAddress(), id);
+    NotifyObservers();
+}
+
+template <template <class> class L, template <class> class S, class N>
+void Attribute<TlkString, L, S, N>::SetMemberName(void *name, unsigned int id)
+{
+    L<TlkString>::SetMemberNamePolicy(GetValueAddress(), name, id);
+}
+
+template <template <class> class L, template <class> class S, class N>
+unsigned int Attribute<TlkString, L, S, N>::GetMemberId(void *name)
+{
+    return L<TlkString>::GetMemberIdPolicy(GetValueAddress(), name);
+}
+
+template <template <class> class L, template <class> class S, class N>
+void *Attribute<TlkString, L, S, N>::GetMemberName(unsigned int id)
+{
+    return this->GetMemberNamePolicy(GetValueAddress(), id);
+}
+
+template <template <class> class L, template <class> class S, class N>
+bool Attribute<TlkString, L, S, N>::vf20()
+{
+    return false;
+}
+
+template <template <class> class L, template <class> class S, class N>
+void Attribute<TlkString, L, S, N>::NotifyObservers()
+{
+    ObserverNotification::TailCallNotifyObservers(this);
+}
+
+template <template <class> class L, template <class> class S, class N>
+void Attribute<TlkString, L, S, N>::SetFromText(void *text)
+{
+    LocString local(*GetValueAddress());
+    local.SetText(*static_cast<const ECBase::ECString *>(text));
+    Set(local);
+}
+
+template <template <class> class L, template <class> class S, class N>
+void *Attribute<TlkString, L, S, N>::GetTextInto(void *out)
+{
+    LocString *loc = static_cast<LocString *>(GetValueAddress());
+    loc->EnsureResolved();
+    *static_cast<ECBase::ECString *>(out) = loc->text;
+    return out;
+}
+
+template <template <class> class L, template <class> class S, class N>
+ECBase::ECString Attribute<TlkString, L, S, N>::GetText()
+{
+    ECBase::ECString result;
+    GetTextInto(&result);
+    return result;
+}
+
+template <template <class> class L, template <class> class S, class N>
+double Attribute<TlkString, L, S, N>::GetNumber()
+{
+    return 0.0;
+}
+
+template <template <class> class L, template <class> class S, class N>
+int *Attribute<TlkString, L, S, N>::GetTypeTag()
+{
+    static int s_typeTag = 0;
+    return &s_typeTag;
+}
+
+template <template <class> class L, template <class> class S, class N>
+bool Attribute<TlkString, L, S, N>::SetFromAttribute(void *other)
+{
+    IAttribute *o = static_cast<IAttribute *>(other);
+    if (GetTypeTag() == o->GetTypeTag())
+    {
+        Set(static_cast<Attribute *>(other)->Get());
+        return true;
+    }
+    return false;
+}
+
+template <template <class> class L, template <class> class S, class N>
+int Attribute<TlkString, L, S, N>::GetMemberCount()
+{
+    return L<TlkString>::GetMemberCountPolicy(GetValueAddress());
+}
+
+template <template <class> class L, template <class> class S, class N>
+void *Attribute<TlkString, L, S, N>::CreateMemberIterator()
+{
+    return L<TlkString>::CreateMemberIteratorPolicy(GetValueAddress());
+}
+
+template <template <class> class L, template <class> class S, class N>
+Messages::Observable *Attribute<TlkString, L, S, N>::GetObservable()
+{
+    return static_cast<Messages::Observable *>(this);
+}
+
+template <template <class> class L, template <class> class S, class N>
+void *Attribute<TlkString, L, S, N>::GetOwner()
+{
+    return L<TlkString>::GetOwnerPolicy(GetValueAddress());
+}
+
+template <template <class> class L, template <class> class S, class N>
+void Attribute<TlkString, L, S, N>::RefreshData()
+{
+}
+
+template <template <class> class L, template <class> class S, class N>
+Attribute<TlkString, L, S, N> *Attribute<TlkString, L, S, N>::Set(typename AttributeArg<TlkString>::Type newValue)
+{
+    if (this->value != newValue)
+    {
+        static_cast<LocString &>(this->value) = newValue;
+        ObserverNotification::TailCallNotifyObservers(this);
+    }
+    return this;
+}
 } // namespace SmartData

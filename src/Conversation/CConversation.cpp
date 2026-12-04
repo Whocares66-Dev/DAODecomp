@@ -1263,17 +1263,18 @@ bool Conversation::IsLineAvailable(unsigned int line)
     return underLimit;
 }
 
-template <class T> void ECBase::ECDynArray<T>::RemoveAt(unsigned int index)
+// FUNCTION: 0x007F0E80
+template <> inline __declspec(noinline) void ECBase::ECDynArray<Conversation::Participant>::RemoveAt(unsigned int index)
 {
-    typedef typename std::vector<T>::iterator It;
+    typedef std::vector<Conversation::Participant>::iterator It;
     // HACK(0x007F0E80): vector::erase(first, last) written out (the compiler keeps it out of line here)
     struct Local
     {
-        static __forceinline void Erase(ECBase::ECDynArray<T> *self, It first, It last)
+        static __forceinline void Erase(ECBase::ECDynArray<Conversation::Participant> *self, It first, It last)
         {
             if (first != last)
             {
-                T *ptr = stdext::unchecked_copy(last._Myptr, self->_Mylast, first._Myptr);
+                Conversation::Participant *ptr = stdext::unchecked_copy(last._Myptr, self->_Mylast, first._Myptr);
                 self->_Mylast = ptr;
             }
         }
@@ -1283,9 +1284,6 @@ template <class T> void ECBase::ECDynArray<T>::RemoveAt(unsigned int index)
         Local::Erase(this, this->begin() + index, this->begin() + index + 1);
     }
 }
-
-// FUNCTION: 0x007F0E80 ECBase::ECDynArray<Conversation::Participant>::RemoveAt
-template void ECBase::ECDynArray<Conversation::Participant>::RemoveAt(unsigned int);
 
 // From src/Conversation/0x007F0F50_Conversation_Conversation.cpp
 // FUNCTION: 0x007F0F50

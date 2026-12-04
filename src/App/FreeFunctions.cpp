@@ -90,12 +90,18 @@ EngineServices::EngineServices()
 
 // From src/App/0x005DF7E0_CClientOptions_VectorIndexOf.cpp
 // FUNCTION: 0x005DF7E0
-template <> int ECBase::ECDynArray<std::pair<int, int> >::IndexOf(const std::pair<int, int> &value)
+template <>
+inline __declspec(noinline) int ECBase::ECDynArray<std::pair<int, int> >::IndexOf(const std::pair<int, int> &value)
 {
     std::vector<std::pair<int, int> >::iterator it = std::find(begin(), end(), value);
     if (it == end())
         return -1;
     return (int)(it - begin());
+}
+
+void EmitAppFreeFunctionsIndexOf(ECBase::ECDynArray<std::pair<int, int> > *arr, const std::pair<int, int> &val)
+{
+    arr->IndexOf(val);
 }
 
 // From src/App/0x00840D40_Console_Console_GetLineHeight.cpp

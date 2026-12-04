@@ -14,6 +14,9 @@
 
 template __declspec(noinline) void std::vector<float>::resize(unsigned int);
 
+// Defined as a pick-any COMDAT in src/Data/Attribute.cpp (folded at 0x00403C70).
+template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
+
 namespace GUI
 {
 // This aggregate keeps the output pointer on the stack under VC8 fastcall.

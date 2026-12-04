@@ -14,6 +14,17 @@ template <class T> class CustomStorage
     CustomStorage() : getter(0), setter(0)
     {
     }
+    explicit CustomStorage(const T &) : getter(0), setter(0)
+    {
+    }
+    T *StoragePtr()
+    {
+        return 0;
+    }
+    const T *StoragePtr() const
+    {
+        return 0;
+    }
     CustomPolicyHelpers::GetterFunctor<T> *getter;
     CustomPolicyHelpers::SetterFunctor<T> *setter;
 };

@@ -13,10 +13,13 @@ template <> __forceinline GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter
 }
 
 // FUNCTION: 0x0096EF20
-GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity()
+inline __declspec(noinline) GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity()
 {
     return ActiveEntity;
 }
+
+extern GPtr<GFxASCharacter> (GFxMouseState::*const EmitGFxMouseState_GetActiveEntity)() =
+    &GFxMouseState::GetActiveEntity;
 
 // FUNCTION: 0x00952150
 void GFxMouseState::SetActiveEntity(GFxASCharacter *pent)

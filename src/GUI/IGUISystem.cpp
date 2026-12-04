@@ -49,7 +49,7 @@ int IGUISystem::SceneIdByName(const ECBase::ECString &)
 }
 
 // FUNCTION: 0x00401E90
-LocString &LocString::operator=(const LocString &other)
+inline __declspec(noinline) LocString &LocString::operator=(const LocString &other)
 {
     resolved = other.resolved;
     stringId = other.stringId;
@@ -58,4 +58,9 @@ LocString &LocString::operator=(const LocString &other)
     hasText = other.hasText;
     isLiteral = other.isLiteral;
     return *this;
+}
+
+LocString &dao_emit_LocString_assign(LocString *dst, const LocString &src)
+{
+    return *dst = src;
 }

@@ -302,13 +302,6 @@ inline Resources::~Resources()
     Release();
 }
 
-template <class E, template <class> class L, template <class> class S, class N>
-inline __declspec(noinline) ECBase::ECDynArray<E> *SmartData::Attribute<ECBase::ECDynArray<E>, L, S,
-                                                                        N>::GetValueAddress()
-{
-    return &this->value;
-}
-
 namespace
 {
 __forceinline Gff4::Field *FindField(Gff4::StructReader &reader, unsigned int id)

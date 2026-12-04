@@ -36,45 +36,6 @@ CNetLayerBufferPage::~CNetLayerBufferPage()
     ::operator delete(buffers);
 }
 
-// From src/Network/0x00A42F60_CNetLayerBufferPage_GetFirstFreeSlot.cpp
-// FUNCTION: 0x00A42F60
-unsigned char CNetLayerBufferPage::GetFirstFreeSlot()
-{
-    unsigned char s = firstFreeSlot;
-    if (s >= 0x40)
-    {
-        return 0xff;
-    }
-    return s;
-}
-
-// From src/Network/0x00A42F70_CNetLayerBufferPage_FindFirstUsedSlot.cpp
-// FUNCTION: 0x00A42F70
-unsigned char CNetLayerBufferPage::FindFirstUsedSlot()
-{
-    unsigned char s = 0;
-    do
-    {
-        if (refCounts[s] > 0)
-        {
-            return s;
-        }
-        s = s + 1;
-    } while (s < 0x40);
-    return 0xff;
-}
-
-// From src/Network/0x00A42F90_CNetLayerBufferPage_GetRefCount.cpp
-// FUNCTION: 0x00A42F90
-unsigned int CNetLayerBufferPage::GetRefCount(unsigned char slot)
-{
-    if (slot < 0x40)
-    {
-        return refCounts[slot];
-    }
-    return 0;
-}
-
 // From src/Network/0x00A42FB0_CNetLayerBufferPage_ChangeRefCount.cpp
 // FUNCTION: 0x00A42FB0
 unsigned int CNetLayerBufferPage::ChangeRefCount(unsigned char slot, int delta)

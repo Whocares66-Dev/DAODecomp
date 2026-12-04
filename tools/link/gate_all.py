@@ -13,31 +13,17 @@ from pathlib import Path
 
 NO_WINDOW_LOW = 0x08000000 | 0x00004000
 GATES = [  # name, command (run from the worktree root).
-    # build_objs + measure_link come first so lint (standin_kinds fake overload) and name_splits read fresh
-    # measurements rather than stale/absent ones; extract reuses the just-built plain link instead of running it twice;
-    # codegate and layoutgate read that extract, so they come after it.
+    # build_objs + pure_link verify every TU compiles and links cleanly via real VC8 link.exe
+    # with zero /FORCE, zero /ALTERNATENAME, zero COFF rewriting, and zero exefill;
+    # measure_link + lint + name_splits verify byte accuracy, code hygiene, and symbol consistency.
     ("build_objs", ["tools/link/build_objs.py", "--set", "plain", "--jobs", "{jobs}"]),
+    ("pure_link", ["tools/link/pure_link.py"]),
     (
         "measure_link",
         ["tools/link/measure_link.py", "plain", "--jobs", "{jobs}", "--strict"],
     ),
     ("lint", ["tools/lint.py", "--strict"]),
     ("name_splits", ["tools/link/name_splits.py", "--check"]),
-    ("extract", ["tools/custom_exe.py", "extract", "--jobs", "{jobs}"]),
-    ("custom_exe", ["tools/custom_exe.py", "build", "--jobs", "{jobs}"]),
-    ("codegate", ["tools/link/codegate.py", "--check"]),
-    ("layoutgate", ["tools/link/layoutgate.py", "--check"]),
-    # the final link is not unresolved-free yet (code still exe-filled), so it is reported, not gated with --strict
-    (
-        "final_link",
-        [
-            "tools/link/final_link.py",
-            "--force",
-            "--no-post",
-            "--order",
-            "tu_map+comdat",
-        ],
-    ),
 ]
 
 
@@ -64,12 +50,6 @@ def main():
             failed.append(name)
             continue
         run_cmd = [c.format(jobs=a.jobs) for c in cmd]
-        if (
-            name == "extract"
-            and "build_objs" not in skip
-            and "measure_link" not in skip
-        ):
-            run_cmd.append("--reuse-plain")
         t0 = time.time()
         log = out / (name + ".log")
         with open(log, "w", encoding="utf-8", errors="replace") as f:

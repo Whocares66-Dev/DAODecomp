@@ -9,6 +9,7 @@
 #include "Messages/ClassInfo.h"
 #include <vector>
 #include <stddef.h>
+#include "ArmyInfo.h"
 
 class ArmyInfo;
 class UsePlotActionMessage;

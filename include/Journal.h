@@ -9,6 +9,13 @@
 #include "ECBase/ECString.h"
 #include "LocString.h"
 #include "PlotDestinationMap.h"
+#include "CCObject.h"
+#include "ChanterBoard.h"
+#include "CodexGroup.h"
+#include "ConversationRecord.h"
+#include "JournalEntry.h"
+#include "PlotGroup.h"
+#include "PlotTip.h"
 
 class JournalEntry;
 class PlotGroup;

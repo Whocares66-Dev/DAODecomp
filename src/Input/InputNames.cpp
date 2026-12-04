@@ -70,8 +70,3 @@ ECBase::ECString InputNames::NameOf(const unsigned int *word)
     ECBase::ECString &name = byWord.Entries()[*word];
     return name;
 }
-
-// Folded with WStringMap<?>::~WStringMap (0x00461370).
-template <> inline __declspec(noinline) WStringMap<InputNames::Word>::~WStringMap()
-{
-}

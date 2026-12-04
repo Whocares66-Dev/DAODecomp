@@ -648,7 +648,7 @@ extern Renderer::EclipseUmbraServices *g_umbraServices;
 
 namespace Renderer
 {
-extern SubmissionQueueNULL *g_umbraSubmissionQueue;
+extern SubmissionQueue *g_umbraSubmissionQueue;
 
 extern bool g_umbraSkippedForMultiGpu;
 

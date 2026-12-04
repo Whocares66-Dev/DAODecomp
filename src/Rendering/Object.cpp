@@ -3239,39 +3239,20 @@ bool GraphicsStructures::Object::DetachFromNode(ObjectNode *node)
     unsigned count = deps.size();
     unsigned i = 0;
     Dependency *dep = 0;
-    Dependency *removeKey = 0;
 
-    if (i < count)
+    for (; i < count && !found; ++i)
     {
-        bool stoppedOnMatch = false;
-        do
-        {
-            if (found)
-            {
-                stoppedOnMatch = true;
-                break;
-            }
-            dep = deps[i];
-            found = dep->IsBoundToNode(node);
-        } while (++i < count);
+        dep = deps[i];
+        found = dep->IsBoundToNode(node);
+    }
 
-        if (!stoppedOnMatch)
-        {
-            removeKey = dep;
-            if (!found)
-                goto done;
-        }
-        else
-        {
-            removeKey = dep;
-        }
-
+    if (found)
+    {
         dep->OnDetached();
         dep->Detach();
-        deps.RemoveValue(removeKey);
+        deps.RemoveValue(dep);
         delete dep;
     }
-done:
     return found;
 }
 
@@ -4931,6 +4912,12 @@ void GraphicsStructures::Object::vf1C(unsigned int value)
 unsigned int GraphicsStructures::Object::GetColumnCount()
 {
     return groupsMask;
+}
+
+// folded in the exe with Stub::GetAddress_0x5C (0x0054F890)
+ECBase::ECDynArray<Graphics::IRenderableNode *> *GraphicsStructures::Object::GetRenderableNodes()
+{
+    return &renderableNodes;
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).

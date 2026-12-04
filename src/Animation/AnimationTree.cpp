@@ -39,7 +39,7 @@ __declspec(noinline) inline void *Gff4::StructReader::ReadStringPtr(void *field,
     return *(void **)defaultValue;
 }
 
-__declspec(noinline) void *Gff4::StructReader::ReadList(void *field, void *valueRef)
+__declspec(noinline) inline void *Gff4::StructReader::ReadList(void *field, void *valueRef)
 {
     Gff4::ListReader *out = (Gff4::ListReader *)field;
     if (valueRef != 0)

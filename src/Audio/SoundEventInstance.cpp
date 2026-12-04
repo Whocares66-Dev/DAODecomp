@@ -23,6 +23,7 @@ ECBase::ECString g_allLinesListName(L"all_lines_list");
 
 // VC8 uses this same-unit definition to keep the duck pointer in ECX across
 // Update.
+// FUNCTION: 0x005B6270
 __declspec(noinline) bool SoundDuck::Update(float dt)
 {
     switch (state)

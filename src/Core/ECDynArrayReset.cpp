@@ -2,7 +2,7 @@
 #include "SmartData/Attribute.h"
 #include "TlkString.h"
 
-class AbilityInstance;
+#include "AbilityInstance.h"
 
 // The executable calls construction, copy assignment and vector cleanup out of
 // line for these resets.
@@ -43,14 +43,6 @@ template <> __forceinline UIntArray::~ECDynArray()
 {
 }
 
-namespace SmartData
-{
-template <class A> void ArrayFromText(void *, A *destination)
-{
-    *destination = A(0);
-}
-} // namespace SmartData
-
 // FUNCTION: 0x0062E250 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<AbilityInstance*,SmartData::PointerMemberLookup>>>
 template void SmartData::ArrayFromText<AbilityInstanceArray>(void *, AbilityInstanceArray *);
 
@@ -70,7 +62,12 @@ template void SmartData::ArrayFromText<UnsignedAttributeArray>(void *, UnsignedA
 template void SmartData::ArrayFromText<FloatAttributeArray>(void *, FloatAttributeArray *);
 
 // FUNCTION: 0x00634DB0
-template <> void SmartData::ArrayFromText<UIntArray>(void *, UIntArray *destination)
+template <> inline __declspec(noinline) void SmartData::ArrayFromText<UIntArray>(void *, UIntArray *destination)
 {
     *destination = UIntArray(0);
+}
+
+void EmitCoreECDynArrayReset(void *p)
+{
+    SmartData::ArrayFromText<UIntArray>(0, static_cast<UIntArray *>(p));
 }

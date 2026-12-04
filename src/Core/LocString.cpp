@@ -2,6 +2,7 @@
 #define LOCSTRING_DTOR
 #define LOCSTRING_ASSIGN
 #include "LocString.h"
+#include <new>
 
 #include "CClientOptions.h"
 #include "CTlkTable.h"
@@ -166,9 +167,15 @@ bool LocString::operator!=(const LocString &other) const
 }
 
 // FUNCTION: 0x005D40D0
-LocString::LocString(const LocString &other) : resolved(other.resolved), stringId(other.stringId), text(other.text)
+inline __declspec(noinline) LocString::LocString(const LocString &other)
+    : resolved(other.resolved), stringId(other.stringId), text(other.text)
 {
     tlkFlag = other.tlkFlag;
     hasText = other.hasText;
     isLiteral = other.isLiteral;
+}
+
+LocString *dao_emit_LocString_copy(void *mem, const LocString &other)
+{
+    return ::new (mem) LocString(other);
 }

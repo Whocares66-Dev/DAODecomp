@@ -23,10 +23,15 @@ template <> inline __declspec(noinline) float SmartData::Attribute<float>::Get()
 }
 
 // FUNCTION: 0x005E6110
-template <> ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup>::GetText()
+template <> inline __declspec(noinline) ECBase::ECString SmartData::Attribute<float, SmartData::NoMemberLookup>::GetText()
 {
     ECBase::ECString text;
     float value = Get();
     String::FromFloat(&value, &text);
     return text;
+}
+
+void EmitAttributeFloatGetText(SmartData::Attribute<float, SmartData::NoMemberLookup> *a)
+{
+    a->SmartData::Attribute<float, SmartData::NoMemberLookup>::GetText();
 }

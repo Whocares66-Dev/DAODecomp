@@ -6,6 +6,7 @@
 #include "SmartData/TokenStringNotifier.h"
 #include "GUI/GUIScene.h"
 #include <stddef.h>
+#include "FilteredGroupedItemView.h"
 namespace Messages
 {
 class ClassInfo;

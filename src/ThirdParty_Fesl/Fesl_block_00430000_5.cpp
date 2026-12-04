@@ -102,9 +102,14 @@ Fesl::NameRequest::NameRequest(const char *name, bool flag, const char **strings
 
 // From src/ThirdParty_Fesl/0x004323B0_FUN_004323B0.cpp
 // FUNCTION: 0x004323B0
-Fesl::NameRequest::~NameRequest()
+inline __declspec(noinline) Fesl::NameRequest::~NameRequest()
 {
     SetStrings(0, 0);
+}
+
+void EmitNameRequestDtor(Fesl::NameRequest *p)
+{
+    p->~NameRequest();
 }
 
 // Frees each entry, the vector's storage and the vector.

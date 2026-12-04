@@ -15,6 +15,15 @@ template <class T> class ExternalStorage
     {
     }
 
+    T *StoragePtr()
+    {
+        return this->value;
+    }
+    const T *StoragePtr() const
+    {
+        return this->value;
+    }
+
     T *value;
 };
 

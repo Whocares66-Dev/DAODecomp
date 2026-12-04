@@ -1,14 +1,5 @@
 #include "Pathfinding/PathFollower.h"
 
-// From src/AI/0x00A474A0_Pathfinding_PathFollower_Reset.cpp
-// FUNCTION: 0x00A474A0
-void Pathfinding::PathFollower::Reset()
-{
-    currentNode = -1;
-    moverRadius = 0.0f;
-    targetNode = -1;
-}
-
 // From src/AI/0x00A477F0_Pathfinding_PathFollower_PathFollower.cpp
 // FUNCTION: 0x00A477F0
 Pathfinding::PathFollower::~PathFollower()

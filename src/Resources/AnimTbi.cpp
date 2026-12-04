@@ -96,14 +96,6 @@ AnimTbi::AnimTbi(const ECBase::ECString &n) : refCount(0), name(n)
     }
 }
 
-// The body is visible here, as it is to every user of the template: the
-// pointer Acquire passes by reference does not escape Insert, so it stays in
-// a register (0x00A5FEE0, folded with AnimBase's tree cache map).
-template <class T> bool WStringMap<T>::Insert(const ECBase::ECString &key, const T &value)
-{
-    return map.insert(typename Map::value_type(key, value)).second;
-}
-
 // FUNCTION: 0x00A69770
 AnimTbi *AnimTbi::Acquire(const ECBase::ECString &name)
 {

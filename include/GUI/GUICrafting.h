@@ -10,6 +10,7 @@
 #include "GUI/GUIScene.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
+#include "GUI/Recipe.h"
 namespace Messages
 {
 class ClassInfo;

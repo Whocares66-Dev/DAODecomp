@@ -19,7 +19,7 @@ void CCParty::MoveGroupTo(float *point, bool run)
     if (!selection.RawFirst() || !selection.size())
         return;
 
-    CCCreature *__restrict leader = g_clientExoApp->GetControlledCreature();
+    CCCreature *leader = g_clientExoApp->GetControlledCreature();
     leader->MoveToLocation(reinterpret_cast<Math::Vector4f *>(point), run, 0.0f, 1, 0);
 
     Math::Vector4f direction;
@@ -34,14 +34,17 @@ void CCParty::MoveGroupTo(float *point, bool run)
         direction.v = Vector3::Normalized(&tmp, &direction)->v;
     }
 
+    CCCreature *__restrict orient = leader;
     float dot =
-        leader->orientation.y * direction.y + leader->orientation.x * direction.x + leader->orientation.z * direction.z;
+        orient->orientation.y * direction.y + orient->orientation.x * direction.x + orient->orientation.z * direction.z;
     if (dot < 0.0f)
         g_clientExoApp->GetParty()->FlipFormationSide();
 
     unsigned int leaderId = leader->CGameObject_data.Get();
     int count = selection.size();
-    float leaderDist = Distance2DSq(leader->position, *reinterpret_cast<const Math::Vector4f *>(point));
+    Math::Vector4f pt;
+    pt.v = _mm_load_ps(point);
+    float leaderDist = Distance2DSq(leader->position, pt);
     float lastDist = Distance2DSq(selection[count - 1]->position, *reinterpret_cast<const Math::Vector4f *>(point));
     int delay = (lastDist < leaderDist) ? 300 : 0;
 

@@ -22,10 +22,12 @@ __forceinline void Multiply(volatile float &out, const volatile float &a, float 
 
 // From src/Core/0x00451990_Vector3_Magnitude.cpp
 // FUNCTION: 0x00451990
-float Vector3::Magnitude(const Vector3 &v)
+inline __declspec(noinline) float Vector3::Magnitude(const Vector3 &v)
 {
     return sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
 }
+
+extern __declspec(selectany) float (*const g_vector3MagnitudeEntry)(const Vector3 &) = &Vector3::Magnitude;
 
 // FUNCTION: 0x00451A30
 Vector3 Vector3::Normalized(const Vector3 &v)
@@ -336,7 +338,7 @@ void __cdecl Vector3::NormalizedPair(const Vector3 &a, const Vector3 &b, float *
 
 // From src/Core/0x0057BEC0_Vector3_Normalized.cpp
 // FUNCTION: 0x0057BEC0
-Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 *in)
+inline __declspec(noinline) Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 *in)
 {
     float len2 = in->x * in->x + in->y * in->y + in->z * in->z;
     float r;
@@ -348,6 +350,9 @@ Vector3 *__cdecl Vector3::Normalized(Vector3 *out, const Vector3 *in)
     out->z = tz;
     return out;
 }
+
+extern __declspec(selectany)
+Vector3 *(__cdecl *const g_vector3NormalizedEntry)(Vector3 *, const Vector3 *) = &Vector3::Normalized;
 
 // FUNCTION: 0x0057C4F0 Vector3f::UnitZ
 extern __declspec(selectany) const Vector3f &(*const g_vector3UnitZEntry)() = &Vector3f::UnitZ;

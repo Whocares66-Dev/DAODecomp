@@ -9,9 +9,9 @@
 #include "Fesl/FeslUnknown_004371B0.h"
 #include <EASTL/sort.h>
 
+int FUN_004373A0(const Fesl::AchievementAward *left, const Fesl::AchievementAward *right);
 // The record list's sort comparator (installed by Sort, reset to FUN_004373A0 after).
-extern Fesl::AchievementAwardList::Compare DAT_00BF1E08;
-int FUN_004373A0(Fesl::AchievementAwardBase *left, Fesl::AchievementAwardBase *right);
+Fesl::AchievementAwardList::Compare DAT_00BF1E08 = FUN_004373A0;
 namespace Fesl
 {
 bool __cdecl FUN_004395E0(AchievementAward a, AchievementAward b);
@@ -176,6 +176,6 @@ void AchievementAwardList::Sort(Compare compare)
     if (compare)
         DAT_00BF1E08 = compare;
     eastl::insertion_sort(values.begin(), values.end(), FUN_004395E0);
-    DAT_00BF1E08 = reinterpret_cast<Compare>(FUN_004373A0);
+    DAT_00BF1E08 = FUN_004373A0;
 }
 } // namespace Fesl

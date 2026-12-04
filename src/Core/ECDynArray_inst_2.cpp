@@ -44,7 +44,11 @@ namespace Multithreading
 // GraphicsStructures::Array keeps it (Object::FindTriggerVertexNearSegment
 // 0x00543910 calls it on an Array<Math::Vector4f> whose size it reads at +4).
 // FUNCTION: 0x005728B0
-template <> Math::Vector4f &GraphicsStructures::Array<Math::Vector4f>::operator[](unsigned int index)
+template <>
+inline __declspec(noinline) Math::Vector4f &GraphicsStructures::Array<Math::Vector4f>::operator[](unsigned int index)
 {
     return data[index];
 }
+extern __declspec(selectany) Math::Vector4f &(
+    GraphicsStructures::Array<Math::Vector4f>::*const g_emit_ArrayVector4f_Index)(unsigned int) =
+    &GraphicsStructures::Array<Math::Vector4f>::operator[];

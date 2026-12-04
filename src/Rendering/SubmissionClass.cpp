@@ -67,7 +67,7 @@ void Renderer::SubmissionClass::SetCondition(SubmissionCondition *cond)
 // From
 // src/Rendering/0x0046F700_Renderer_SubmissionClass_GetFirstObjectMaterial.cpp
 // FUNCTION: 0x0046F700
-bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
+inline __declspec(noinline) bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
 {
     std::vector<void *> *v = &objects;
     if (!v->empty())
@@ -97,3 +97,6 @@ bool Renderer::SubmissionClass::GetFirstObjectMaterial(void **out)
     }
     return false;
 }
+
+extern __declspec(selectany) bool (Renderer::SubmissionClass::*const g_emit_SubmissionClass_GetFirstObjectMaterial)(
+    void **) = &Renderer::SubmissionClass::GetFirstObjectMaterial;

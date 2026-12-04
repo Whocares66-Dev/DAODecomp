@@ -176,6 +176,26 @@ template <> struct WStringMap<ECBase::ECString>::FindResult
 // them in callee-saved registers across the checked iterator's
 // _invalid_parameter_noinfo calls (FindValue 0x005B8060). Declared only, the
 // slot is treated as escaped and the words are re-read after every call.
+template <class T> WStringMap<T>::WStringMap(T defaultValue)
+{
+    this->defaultValue = defaultValue;
+}
+
+template <class T> WStringMap<T>::~WStringMap()
+{
+}
+
+template <class T> T &WStringMap<T>::GetOrDefault(const ECBase::ECString &key)
+{
+    typename Map::const_iterator found = map.find(key);
+    return found != map.end() ? const_cast<T &>(found->second) : defaultValue;
+}
+
+template <class T> bool WStringMap<T>::Insert(const ECBase::ECString &key, const T &value)
+{
+    return map.insert(typename Map::value_type(key, value)).second;
+}
+
 template <class T> typename WStringMap<T>::FindResult WStringMap<T>::Find(const ECBase::ECString &key)
 {
     FindResult r;
@@ -196,4 +216,13 @@ template <class T> void WStringMap<T>::Erase(FindResult *result)
         map.erase(result->it);
         result->found = false;
     }
+}
+
+template <class T> void WStringMap<T>::ClearAndDeleteValues()
+{
+    for (typename Map::iterator it = map.begin(); it != map.end(); ++it)
+    {
+        delete it->second;
+    }
+    map.clear();
 }

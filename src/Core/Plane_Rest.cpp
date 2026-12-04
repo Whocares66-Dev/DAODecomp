@@ -21,6 +21,11 @@ using namespace Math;
 
 // From src/Core/0x00451CA0_Math_Plane_Plane.cpp
 // FUNCTION: 0x00451CA0
-Math::Plane::~Plane()
+inline __declspec(noinline) Math::Plane::~Plane()
 {
+}
+
+void dao_emit_Plane_dtor(Math::Plane *p)
+{
+    p->Math::Plane::~Plane();
 }

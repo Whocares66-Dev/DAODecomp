@@ -560,7 +560,7 @@ bool SaveLoadProxy::FindResumePath(ECBase::ECString *outPath)
         if (saves.GetCount(saves.storage))
         {
             int slot = saves.At(0, saves.storage.first)->slot.Get();
-            int kind = saves.At(0, saves.storage.first)->saveType.Get();
+            int kind = saves.At(0, static_cast<SaveFileInfo **const volatile &>(saves.storage.first))->saveType.Get();
             __pragma(inline_depth(0)) *outPath = SaveGame::FindSave(*currentHeroDir.GetValueAddress(), slot, kind);
             return CanOpenForRead(outPath);
         }
@@ -610,9 +610,6 @@ void SaveLoadProxy::ClearHeroList()
     heroList.GetValueAddress()->DestroyAll(0);
     heroList.NotifyObservers();
 }
-
-template <>
-__declspec(noalias) void ECBase::ECDynArray<HeroInfo *>::InsertAt(HeroInfo *const &value, unsigned int index);
 
 // An attribute's value reset in place; the pointer stays for the reads below.
 template <class A, class T> static __forceinline T *ResetValue(A &attribute, T value)
@@ -726,9 +723,6 @@ void SaveLoadProxy::ClearSaves()
     saveFileList.GetValueAddress()->DestroyAll(0);
     saveFileList.NotifyObservers();
 }
-
-template <>
-__declspec(noalias) void ECBase::ECDynArray<SaveFileInfo *>::InsertAt(SaveFileInfo *const &value, unsigned int index);
 
 union SaveTimeFields {
     unsigned __int64 value;
@@ -1099,6 +1093,7 @@ void SaveLoadProxy::RefreshSaves()
 
 static __forceinline SaveFileInfo *&AtIndex(ECBase::ECDynArray<SaveFileInfo *> &arr, unsigned int n)
 {
+    _ReadWriteBarrier();
     if (arr.RawFirst() != 0 && n < arr.size())
         return arr.ElementAt(n);
     return ECBase::ECDynArray<SaveFileInfo *>::s_default;
@@ -1187,7 +1182,7 @@ void SaveLoadProxy::GatherSaves(int kind, int *outSlot)
                     unsigned int rootBuf[4];
                     reader = *static_cast<Gff4::StructReader *>(view.GetRootStructReader(rootBuf));
                 }
-                ECBase::ECString screenshot = ScreenshotPath(*currentHeroDir.GetValueAddress(), slotNum, kind, true);
+                ECBase::ECString screenshot = ScreenshotPath(*currentHeroDir.Get(), slotNum, kind, true);
                 AddSaveFileInfo(slotNum, kind, fileEntry.name, fileEntry.lastWriteTime, reader, screenshot);
                 ::operator delete(metaData);
             }

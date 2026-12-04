@@ -6,6 +6,9 @@
 #include "SmartData/Attribute.h"
 #include "ECBase/ECDynArray.h"
 #include <stddef.h>
+#include "Backpack.h"
+#include "Money.h"
+#include "PlotItems.h"
 
 class Backpack;
 class PlotItems;

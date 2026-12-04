@@ -72,8 +72,13 @@ Fesl::AccountInfo::AccountInfo(const char *newName, const char *newPassword, con
 }
 
 // FUNCTION: 0x004314E0
-Fesl::AccountInfo::~AccountInfo()
+inline __declspec(noinline) Fesl::AccountInfo::~AccountInfo()
 {
+}
+
+void EmitAccountInfoDtor(Fesl::AccountInfo *p)
+{
+    p->~AccountInfo();
 }
 
 // FUNCTION: 0x004314F0

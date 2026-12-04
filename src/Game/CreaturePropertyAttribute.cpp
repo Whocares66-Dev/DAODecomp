@@ -22,6 +22,7 @@ __forceinline void *operator new(size_t, void *storage, InPlace) throw()
     return storage;
 }
 
+// FUNCTION: 0x0079C3F0
 __declspec(noinline) bool CreatureProperty::IsModified()
 {
     if (minimum == minimumAsCleared && maximum == maximumAsCleared)
@@ -29,12 +30,14 @@ __declspec(noinline) bool CreatureProperty::IsModified()
     return true;
 }
 
+// FUNCTION: 0x0079C420
 __declspec(noinline) void CreatureProperty::ClearModified()
 {
     minimumAsCleared = minimum;
     maximumAsCleared = maximum;
 }
 
+// FUNCTION: 0x0079C560
 __declspec(noinline) DerivedFunctionality::DerivedFunctionality(void *stats, int linkIndex)
 {
     engineLink = linkIndex;
@@ -42,6 +45,7 @@ __declspec(noinline) DerivedFunctionality::DerivedFunctionality(void *stats, int
     evaluating = false;
 }
 
+// FUNCTION: 0x0079C580
 __declspec(noinline) DerivedFunctionality::DerivedFunctionality(void *source, void *stats)
 {
     DerivedFunctionality *src = (DerivedFunctionality *)source;

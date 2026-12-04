@@ -1,6 +1,19 @@
 #include <algorithm>
 #include "MinimizedAbilityHeaderList.h"
 
+namespace SmartData
+{
+template <> inline __declspec(noinline) bool operator== <short>(const Attribute<short> &a, const Attribute<short> &b)
+{
+    return a.Get() == b.Get();
+}
+
+__forceinline bool operator==(const Attribute<short> &a, const Attribute<short> &b)
+{
+    return SmartData::operator== <short>(a, b);
+}
+} // namespace SmartData
+
 // From src/Game/0x006AE450_MinimizedAbilityHeaderList_IndexOf.cpp
 // FUNCTION: 0x006AE450
 int MinimizedAbilityHeaderList::IndexOf(AbilityHeader *entry)

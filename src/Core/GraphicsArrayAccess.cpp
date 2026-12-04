@@ -10,7 +10,10 @@ GraphicsStructures::Splat &GraphicsStructures::Array<GraphicsStructures::Splat>:
 }
 
 // FUNCTION: 0x0053DD20
-template <> Vector3 &GraphicsStructures::Array<Vector3>::operator[](unsigned int index)
+template <> inline __declspec(noinline) Vector3 &GraphicsStructures::Array<Vector3>::operator[](unsigned int index)
 {
     return data[index];
 }
+
+extern __declspec(selectany) Vector3 &(GraphicsStructures::Array<Vector3>::*const g_emit_ArrayVector3_Index)(
+    unsigned int) = &GraphicsStructures::Array<Vector3>::operator[];

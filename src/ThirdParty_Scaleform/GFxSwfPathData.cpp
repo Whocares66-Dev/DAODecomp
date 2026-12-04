@@ -321,7 +321,7 @@ void GFxSwfPathData::PathsIterator::ReadNext()
 }
 
 // FUNCTION: 0x00945810
-void GFxSwfPathData::EdgesIterator::GetMoveXY(Float *x, Float *y)
+inline __declspec(noinline) void GFxSwfPathData::EdgesIterator::GetMoveXY(Float *x, Float *y)
 {
     *x = Float(pPathIter->MoveX);
     *y = Float(pPathIter->MoveY);
@@ -331,6 +331,9 @@ void GFxSwfPathData::EdgesIterator::GetMoveXY(Float *x, Float *y)
         *y = pPathIter->Sfactor * *y;
     }
 }
+
+extern void (GFxSwfPathData::EdgesIterator::*const EmitGFxSwfPathData_GetMoveXY)(Float *, Float *) =
+    &GFxSwfPathData::EdgesIterator::GetMoveXY;
 
 // FUNCTION: 0x00945840
 void GFxSwfPathData::EdgesIterator::GetEdge(Edge *out, bool midpoint)

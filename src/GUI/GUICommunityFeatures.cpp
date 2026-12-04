@@ -77,7 +77,7 @@ extern template class std::map<ECBase::ECString, ECBase::ECString>;
 template __declspec(noinline) std::vector<unsigned int>::size_type std::vector<unsigned int>::size() const;
 
 template <>
-__declspec(noinline) ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
+inline __declspec(noinline) ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
     ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
     SmartData::ObserverNotification>::GetValueAddress()
 {
@@ -85,12 +85,17 @@ __declspec(noinline) ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::At
 }
 
 template <>
-__declspec(noinline) ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> *SmartData::Attribute<
+inline __declspec(noinline) ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *> *SmartData::Attribute<
     ECBase::ECDynArray<GUI::GUICommunityFeatures::tagFilterData *>, SmartData::IndexedPointerMemberLookup,
     SmartData::InternalStorage, SmartData::ObserverNotification>::GetValueAddress()
 {
     return &this->value;
 }
+
+template <>
+ECBase::ECDynArray<GUI::GUIScreenshotInfo *> *SmartData::Attribute<
+    ECBase::ECDynArray<GUI::GUIScreenshotInfo *>, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
+    SmartData::ObserverNotification>::GetValueAddressForChange();
 
 struct ShotArrayBounds
 {

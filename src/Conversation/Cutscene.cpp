@@ -708,13 +708,6 @@ __forceinline Gff4::ListReader GetList(Gff4::StructReader *reader, Gff4::Field *
     return r;
 }
 
-__forceinline unsigned int Gff4::ListReader::GetCount()
-{
-    if (first != 0)
-        return *first;
-    return 0;
-}
-
 #include <stdlib.h>
 
 // From src/Conversation/0x00A3C030_CutsceneShake_FillRandom.cpp
@@ -3070,7 +3063,7 @@ unsigned int Stage::GetCameraCount()
     view->GetRootStructReader(&local20);
     Gff4::Field *field = local20.GetTemplateView(&local10)->FindFieldById(0x2af9);
     Gff4::ListReader list = GetList(&local20, field);
-    return list.GetCount();
+    return list.first != 0 ? *list.first : 0;
 }
 
 // From src/Conversation/0x007D1B50_Stage_GetCameraAt.cpp

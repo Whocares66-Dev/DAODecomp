@@ -256,7 +256,7 @@ bool TutorialControl::HandleMessage_ConsumeTutorialMessage(const ConsumeTutorial
             break;
         }
         tutorial = PendingTutorialAt(pending, 0, pending->RawFirst());
-        attr58.GetValueAddress()->RemoveAt(0);
+        attr58.GetValueAddressForChange()->RemoveAt(0);
         attr->NotifyObservers();
         if (tutorial != 0)
         {

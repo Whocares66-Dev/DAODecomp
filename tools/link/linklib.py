@@ -43,7 +43,6 @@ THIRD_PARTY_LIBS = (
     "nxustream2-2.8.1-O2Ob1.lib",
     "expat-1.95.7-wchar-dtd-ns-O2Ob1.lib",
     "libjpeg-6b-jmemnobs-O2Ob1.lib",
-    "ezlcd-g15ping-O2.lib",
     "zlib-1.2.3-O2Ob1.lib",
     "tinyxml-2.5.3-nostl-O2Ob1.lib",
 )

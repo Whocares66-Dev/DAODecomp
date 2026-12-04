@@ -251,7 +251,7 @@ template <class T> __forceinline void ArrayPop(std::vector<T> &v)
 } // namespace Pathfinding
 using namespace Pathfinding;
 
-__declspec(noinline) int MapAbstractionBuilder::ParentBlock(int block)
+inline __declspec(noinline) int MapAbstractionBuilder::ParentBlock(int block)
 {
     int col = block % blocksX;
     int row = block / blocksX;

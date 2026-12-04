@@ -16,6 +16,8 @@
 #include "ECBase/ECString.h"
 #include "ECBase/ECDynArray.h"
 #include "Gff4/StructReader.h"
+#include "HeroInfo.h"
+#include "SaveFileInfo.h"
 
 class SaveFileInfo;
 class HeroInfo;

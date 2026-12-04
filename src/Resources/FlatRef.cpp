@@ -24,7 +24,7 @@ void Gff4::FlatRef::SetVector4Field(void *field, const float *v)
 
 // From src/Resources/0x005691A0_Gff4_FlatRef_SetDwordField.cpp
 // FUNCTION: 0x005691A0
-void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
+inline __declspec(noinline) void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
 {
     if (field)
     {
@@ -35,7 +35,7 @@ void Gff4::FlatRef::SetDwordField(void *field, const unsigned int *v)
 
 // From src/Resources/0x005691C0_Gff4_FlatRef_SetFloatField.cpp
 // FUNCTION: 0x005691C0
-void Gff4::FlatRef::SetFloatField(void *field, const float *v)
+inline __declspec(noinline) void Gff4::FlatRef::SetFloatField(void *field, const float *v)
 {
     if (field != 0)
     {
@@ -119,13 +119,21 @@ void Gff4::FlatRef::SetStringField(unsigned int fieldId, void *text)
 
 // From src/Resources/0x0057F700_Gff4_FlatRef_SetByteField.cpp
 // FUNCTION: 0x0057F700
-void Gff4::FlatRef::SetByteField(void *fieldRef, const unsigned char *value)
+inline __declspec(noinline) void Gff4::FlatRef::SetByteField(void *fieldRef, const unsigned char *value)
 {
     if (fieldRef != 0)
     {
         unsigned char *p = (unsigned char *)GetFieldPtr(fieldRef);
         *p = *value;
     }
+}
+
+void dao_emit_FlatRef_setters(Gff4::FlatRef *r, void *f, const unsigned int *dw, const float *fl,
+                              const unsigned char *by)
+{
+    r->SetDwordField(f, dw);
+    r->SetFloatField(f, fl);
+    r->SetByteField(f, by);
 }
 
 // From src/Resources/0x0057F720_Gff4_FlatRef_SetVector4Field.cpp

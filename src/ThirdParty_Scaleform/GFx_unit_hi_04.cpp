@@ -26,7 +26,7 @@ bool operator==(GFxTextStyleKey a, GFxTextStyleKey b)
 // Sorts a nonempty array with a copy of the supplied comparison context.
 // From src/ThirdParty_Scaleform/0x009B7E90_FUN_009B7E90.cpp
 // FUNCTION: 0x009B7E90
-template <> void GASArrayObject::Sort<GASArraySortFunctor>(GASArraySortFunctor &sf)
+template <> inline __declspec(noinline) void GASArrayObject::Sort<GASArraySortFunctor>(GASArraySortFunctor &sf)
 {
     if (Elements.size() > 0)
     {
@@ -34,3 +34,6 @@ template <> void GASArrayObject::Sort<GASArraySortFunctor>(GASArraySortFunctor &
         GAlg::QuickSort(a, sf);
     }
 }
+
+extern void (GASArrayObject::*const EmitGASArrayObject_SortFunctor)(GASArraySortFunctor &) =
+    &GASArrayObject::Sort<GASArraySortFunctor>;

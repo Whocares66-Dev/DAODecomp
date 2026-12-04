@@ -1315,9 +1315,9 @@ __forceinline CCModule::AreaListEntry::AreaListEntry() : WStringMap<int>(0)
 {
 }
 
-__forceinline unsigned int Gff4::ListReader::GetCount()
+static __forceinline unsigned int ListCount(const Gff4::ListReader &list)
 {
-    return first ? *first : 0;
+    return list.first ? *list.first : 0;
 }
 
 static __forceinline int ListOffset(const Gff4::StructReader &reader, const Gff4::Field &field)
@@ -1418,7 +1418,7 @@ void CCModule::ReadCifAreaLists()
             root.GetStructField(root.GetTemplateView().FindFieldById(Gff4::FieldId::RimTreeRootNode));
         unk32C.push_back(ReadAreaList(area));
         unsigned int listIndex = unk32C.size() - 1;
-        unsigned int count = unk32C[listIndex].GetCount();
+        unsigned int count = ListCount(unk32C[listIndex]);
         AreaListEntry areaMapEntry;
         for (unsigned int j = 0; j < count; ++j)
         {
@@ -1429,7 +1429,7 @@ void CCModule::ReadCifAreaLists()
                 // HACK(0x006048B0): the loop test is written out so that its exit side can hold a dead block.
                 for (unsigned int k = 0;; ++k) // HACK(0x006048B0): loop test moved into the body, see below
                 {
-                    if (!(k < names.GetCount()))
+                    if (!(k < ListCount(names)))
                     {
                         // HACK(0x006048B0): repeated loop test, never true. It reaches register allocation and is
                         // deleted afterwards (emits nothing). The 64-bit divide-with-remainder helper returns its
@@ -1437,7 +1437,7 @@ void CCModule::ReadCifAreaLists()
                         // register set and are split into block pieces before colouring (mov ebx,3 / mov bl,7,
                         // listIndex spilled to [esp+0x40] and kept in ebx, ebp = this), as in the exe. The goto
                         // leaves the j loop so listIndex needs no reload here (its spill slot keeps 2 references).
-                        if (k < names.GetCount()) // HACK(0x006048B0): dead block, see above
+                        if (k < ListCount(names)) // HACK(0x006048B0): dead block, see above
                         {
                             unsigned __int64 *p = reinterpret_cast<unsigned __int64 *>( // HACK(0x006048B0): dead block
                                 &ECBase::ECDynArray<Gff4::ListReader>::s_default);

@@ -10,6 +10,7 @@
 #include "SmartData/TokenStringNotifier.h"
 #include "GUI/GUIScene.h"
 #include <stddef.h>
+#include "FilteredGroupedItemView.h"
 class BackpackSortMessage;
 class ClearMsg;
 class FilterMsg;

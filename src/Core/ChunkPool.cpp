@@ -15,7 +15,7 @@ template <> std::vector<void *>::size_type std::vector<void *>::size() const;
 // other functions inline it), and its resize(n) out of line in Grow.
 // FUNCTION: 0x00616C40 ECBase::ECDynArray<CameraRigBehaviour*>::operator[]
 template __declspec(noinline) CameraRigBehaviour *&ECBase::ECDynArray<CameraRigBehaviour *>::operator[](unsigned int);
-template <> void std::vector<CameraRigBehaviour *>::resize(size_type);
+template __declspec(noinline) void std::vector<CameraRigBehaviour *>::resize(size_type);
 
 namespace
 {

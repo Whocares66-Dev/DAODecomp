@@ -1,5 +1,7 @@
 #include "SmartData/NullAttribute.h"
 
+extern ECBase::ECString g_emptyString;
+
 // From src/Data/0x005C5EB0_SmartData_NullAttribute_GetText.cpp
 // FUNCTION: 0x005C5EB0
 ECBase::ECString SmartData::NullAttribute::GetText()
@@ -84,4 +86,16 @@ void SmartData::NullAttribute::NotifyObservers()
 // the exe folds this trivial body with Stub::NoOp_8 (0x00738C90)
 void SmartData::NullAttribute::SetMemberName(void *, unsigned int)
 {
+}
+
+// folded in the exe with SmartData::IAttribute::FindMember (0x004AA9F0)
+void *SmartData::NullAttribute::FindMember(unsigned int)
+{
+    return &SmartData::g_nullAttribute;
+}
+
+// folded in the exe with SmartData::IAttribute::GetMemberName (0x00403500)
+void *SmartData::NullAttribute::GetMemberName(unsigned int)
+{
+    return &g_emptyString;
 }

@@ -1,6 +1,7 @@
 #include "MapTrail.h"
 #include "Gff4/StructReader.h"
 
+// FUNCTION: 0x0080D410
 MapTrailPoint::MapTrailPoint()
 {
 }

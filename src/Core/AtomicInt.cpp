@@ -13,3 +13,9 @@ int Multithreading::AtomicInt::PostDecrement()
     LONG r = InterlockedDecrement(&value);
     return r + 1;
 }
+
+// folded in the exe with Stub::GetDword_0x0 (0x004621C0)
+long Multithreading::AtomicInt::Get() const
+{
+    return value;
+}

@@ -18,10 +18,9 @@ class CLCDStreamingText : public CLCDCollection
     virtual HRESULT Initialize();  // slot 1, 0x0089A010 (library name)
     virtual void SetOrigin(POINT); // slots 3 and 4, 0x0089A1A0 and 0x00899E20 (library names)
     virtual void SetOrigin(int, int);
-    virtual void Show(BOOL);        // slot 11, 0x00899E10 (a jump to CLCDCollection::Show 0x00899C40)
-    virtual void ResetUpdate();     // slot 14, 0x0089ABF0 (library name)
-    virtual void OnDraw(CLCDGfx &); // slot 25, 0x0089AC50 (library name)
-    virtual void OnUpdate(DWORD);   // slot 26, 0x0089A000: stores arg - [+0x50] into +0x40
+    virtual void Show(BOOL);      // slot 11, 0x00899E10 (a jump to CLCDCollection::Show 0x00899C40)
+    virtual void ResetUpdate();   // slot 14, 0x0089ABF0 (library name)
+    virtual void OnUpdate(DWORD); // slot 26, 0x0089A000: stores arg - [+0x50] into +0x40
 
     int AddText(const wchar_t *);          // 0x0089A800
     void RemoveAllText();                  // 0x0089A230
@@ -36,6 +35,10 @@ class CLCDStreamingText : public CLCDCollection
     void SetScrollStep(int);               // 0x00424050 (folded with Fesl::GameManagerParametersImpl::SetUnk4C)
 
   protected:
+    virtual void OnDraw(CLCDGfx &); // slot 25, 0x0089AC50 (library name)
+    void RecalcTextBoxOrigins();
+    BOOL RecalcTextBoxes(CLCDGfx &);
+    void ApplyOrigins(int);
     DWORD elapsedUpdateMs;       // +0x40
     int scrollDelayMs;           // +0x44
     int scrollPixelsPerSecond;   // +0x48

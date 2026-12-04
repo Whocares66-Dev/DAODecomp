@@ -6,6 +6,7 @@
 #include "AbilityTreeNode.h"
 #include "SmartData/Attribute.h"
 #include <stddef.h>
+#include "AbilityGUIInfo.h"
 
 class Ability;
 class AbilityGUIInfo;

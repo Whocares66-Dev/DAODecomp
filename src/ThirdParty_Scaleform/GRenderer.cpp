@@ -88,9 +88,13 @@ GColor GRenderer::Cxform::Transform(const GColor in) const
 }
 
 // FUNCTION: 0x00A20640
-
-GRenderer::~GRenderer()
+inline __declspec(noinline) GRenderer::~GRenderer()
 {
+}
+
+void EmitGRendererDtor(GRenderer *p)
+{
+    p->GRenderer::~GRenderer();
 }
 
 GRenderer::Cxform GRenderer::Cxform::Identity;

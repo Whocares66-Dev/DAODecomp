@@ -30,13 +30,6 @@ static __forceinline unsigned char CellKindAt(Grid *grid, CellCoordinates c)
 
 typedef MapAbstractionBuilder::EdgeRecord EdgeRecord;
 
-// The template body, as every unit including the original header saw it
-// (EncodeFirstLevel 0x00A4EFB0 calls <unsigned char> 0x00474F20).
-template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
-{
-    return this->size();
-}
-
 template __declspec(noinline) void std::vector<unsigned int>::push_back(const unsigned int &);
 template __declspec(noinline) std::vector<unsigned int>::vector(unsigned int, const unsigned int &);
 template __declspec(noinline) void std::vector<int>::resize(unsigned);
@@ -105,11 +98,16 @@ int Pathfinding::MapAbstractionBuilder::SuperBlockCount()
 }
 
 // FUNCTION: 0x00A4E5B0
-int MapAbstractionBuilder::ParentBlock(int block)
+inline __declspec(noinline) int MapAbstractionBuilder::ParentBlock(int block)
 {
     int col = block % blocksX;
     int row = block / blocksX;
     return col / 2 + ((blocksX + 1) / 2) * (row / 2);
+}
+
+int dao_emit_MapAbstractionBuilder_ParentBlock(MapAbstractionBuilder *b, int block)
+{
+    return b->ParentBlock(block);
 }
 
 // FUNCTION: 0x00A4E620

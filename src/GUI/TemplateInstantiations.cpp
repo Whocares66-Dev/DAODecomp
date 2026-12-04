@@ -4,12 +4,7 @@
 #include "GUI/GUIBookback.h"
 
 // From src/GUI/0x00515CE0_GuiMovieDefCache_GuiMovieDefCache.cpp
-// FUNCTION: 0x00515CE0
-template <class T> WStringMap<T>::WStringMap(T defaultValue)
-{
-    this->defaultValue = defaultValue;
-}
-
+// FUNCTION: 0x00515CE0 WStringMap<GPtr<GFxMovieDef> >::WStringMap
 template WStringMap<GPtr<GFxMovieDef> >::WStringMap(GPtr<GFxMovieDef>);
 
 // From src/GUI/0x0060F1E0_GUI_DragonAgeGUISystem_PopFullScreen.cpp

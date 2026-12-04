@@ -213,17 +213,6 @@ inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(
     this->_Insert_n(where, 1, val);
     return where;
 }
-template <class T> __declspec(noinline) void ECBase::ECDynArray<T>::InsertAt(const T &value, unsigned int index)
-{
-    if (index < this->size())
-    {
-        this->insert(this->begin() + index, value);
-    }
-    else
-    {
-        this->push_back(value);
-    }
-}
 
 __forceinline int MaxInt(int a, int b)
 {

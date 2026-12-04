@@ -11,7 +11,6 @@
 #include <EASTL/algorithm.h>
 
 typedef Fesl::GroupMap::value_type GroupPair;
-typedef Fesl::GroupMap::iterator GroupIterator;
 typedef eastl::vector_map<eastl::string, Fesl::AchievementDefinitionEntry> EntryMap;
 typedef EntryMap::value_type EntryPair;
 typedef EntryMap::iterator EntryIterator;
@@ -19,9 +18,6 @@ typedef EntryMap::iterator EntryIterator;
 template <> void eastl::ListBase<Fesl::AchievementAward, eastl::allocator>::DoClear();
 template <> eastl::string &eastl::string::assign(const char *, const char *);
 template <> bool eastl::operator<(const eastl::string &, const eastl::string &);
-template <>
-GroupIterator eastl::lower_bound(GroupIterator, GroupIterator, const eastl::string &, Fesl::GroupMap::value_compare);
-template <> GroupIterator Fesl::GroupMap::base_type::insert(GroupIterator, const GroupPair &);
 template <>
 EntryIterator eastl::lower_bound(EntryIterator, EntryIterator, const eastl::string &, EntryMap::value_compare);
 template <> EntryIterator EntryMap::base_type::insert(EntryIterator, const EntryPair &);
@@ -53,16 +49,7 @@ void Fesl::AchievementManagerImpl::FUN_00440600(const char ***out, int *count)
 }
 
 // From src/ThirdParty_Fesl/0x004408B0_FUN_004408B0.cpp
-// FUNCTION: 0x004408B0 eastl::vector_map<eastl::basic_string<char>, Fesl::AchievementGroupEntry>::insert
-template <> eastl::pair<GroupIterator, bool> Fesl::GroupMap::insert(const GroupPair &value)
-{
-    const GroupIterator last = mpEnd;
-    const GroupIterator it = eastl::lower_bound(mpBegin, last, value.first, mValueCompare);
-    if (it != last && !mValueCompare(value.first, *it))
-        return eastl::pair<GroupIterator, bool>(it, false);
-    return eastl::pair<GroupIterator, bool>(base_type::insert(it, value), true);
-}
-
+// FUNCTION: 0x004408B0 eastl::vector_map<eastl::basic_string<char>, Fesl::AchievementDefinitionEntry>::insert
 template <> eastl::pair<EntryIterator, bool> EntryMap::insert(const EntryPair &value)
 {
     const EntryIterator last = mpEnd;

@@ -1,6 +1,7 @@
 #include "Pathfinding/Path.h"
 namespace Pathfinding
 {
+// FUNCTION: 0x00A474A0
 void PathFollower::Reset()
 {
     currentNode = -1;

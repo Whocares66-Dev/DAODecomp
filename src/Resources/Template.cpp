@@ -35,15 +35,7 @@ bool Gff4::operator==(const TemplateHeader &a, const TemplateHeader &b)
 template bool ECBase::ECDynArray<Gff4::Field>::operator==(const ECBase::ECDynArray<Gff4::Field> &);
 
 // FUNCTION: 0x004DBA20 ECBase::ECDynArray<Gff4::Template>::IndexOf
-template <> int ECBase::ECDynArray<Gff4::Template>::IndexOf(const Gff4::Template &value)
-{
-    std::vector<Gff4::Template>::iterator it = std::find(begin(), end(), value);
-    if (it == end())
-    {
-        return -1;
-    }
-    return it - begin();
-}
+template int ECBase::ECDynArray<Gff4::Template>::IndexOf(const Gff4::Template &);
 
 // FUNCTION: 0x004DED50 ECBase::ECDynArray<Gff4::Template>::Clear
 template void ECBase::ECDynArray<Gff4::Template>::Clear(bool);

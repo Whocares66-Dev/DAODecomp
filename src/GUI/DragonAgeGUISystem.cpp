@@ -2049,28 +2049,6 @@ bool GUI::DragonAgeGUISystem::HandleMessage(const ::GUI::InvokeCallbackMessage &
     return false;
 }
 
-namespace SmartData
-{
-template <class T, template <class> class L, template <class> class S, class N>
-__declspec(noinline) T Attribute<T, L, S, N>::Get() const throw()
-{
-    return this->value;
-}
-} // namespace SmartData
-
-namespace ECBase
-{
-template <class T> __declspec(noinline) int ECDynArray<T>::IndexOf(const T &value)
-{
-    typename std::vector<T>::iterator it = std::find(this->begin(), this->end(), value);
-    if (it == this->end())
-    {
-        return -1;
-    }
-    return (int)(it - this->begin());
-}
-} // namespace ECBase
-
 // From src/GUI/0x0060EE60_GUI_DragonAgeGUISystem_SelectAdjacentCharacter.cpp
 // FUNCTION: 0x0060EE60
 void GUI::DragonAgeGUISystem::SelectAdjacentCharacter(int direction)
@@ -3175,7 +3153,6 @@ GUI::DragonAgeGUISystem::DragonAgeGUISystem()
     // Same shape as src/Game/FreeFunctions.cpp:315; probes in scratch/0x00613B40/notes.md.
     if (false)
     {
-        ECBase::ECString(L"unused");
         ECBase::ECString(L"unused");
     }
     MessageFactoryRegistry::Get()->RegisterText<GUI::InvokeCallbackMessage>(L"InvokeCallbackMessage");

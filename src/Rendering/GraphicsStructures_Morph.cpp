@@ -31,6 +31,12 @@ template <class T, class K> typename StringMap<T, K>::Cursor StringMap<T, K>::Fi
     return r;
 }
 
+template <> __declspec(noinline) TargetMap::StringMap(TargetEntry value);
+template <> inline __declspec(noinline) TargetMap::~StringMap();
+template <> bool TargetMap::Insert(const ECBase::ECString &key, const TargetEntry &value);
+template <>
+StringMap<GraphicsStructures::Morph::NodeInfo, ECBase::ECString>::StringMap(GraphicsStructures::Morph::NodeInfo);
+
 // FUNCTION: 0x0056B400
 GraphicsStructures::ObjectNodeBlueprint *GraphicsStructures::Morph::FindBlueprintNode(
     const Multithreading::SynchSafePointer<ObjectBlueprint> &blueprintHandle, const ECBase::ECString &name)
@@ -119,8 +125,13 @@ __declspec(noinline) TargetMap::StringMap(TargetEntry value)
 }
 
 // FUNCTION: 0x0056E9D0
-template <> TargetMap::~StringMap()
+template <> inline __declspec(noinline) TargetMap::~StringMap()
 {
+}
+
+void dao_emit_GraphicsStructures_Morph_TargetMap_dtor(TargetMap *p)
+{
+    p->~TargetMap();
 }
 
 // FUNCTION: 0x0056FFF0

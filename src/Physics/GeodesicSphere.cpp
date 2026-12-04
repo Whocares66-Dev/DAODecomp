@@ -173,9 +173,14 @@ GeodesicSphere::GeodesicSphere(int levels)
 
 // From src/Resources/0x00A3D200_Resources_Resources.cpp
 // FUNCTION: 0x00A3D200
-Resources::Resources()
+inline __declspec(noinline) Resources::Resources()
 {
     reinterpret_cast<ResourceSlot *>(this)->ResourceSlot::ResourceSlot();
+}
+
+Resources *dao_emit_Resources_ctor(void *mem)
+{
+    return ::new (mem) Resources();
 }
 
 // Folded with GraphicsStructures::Array<Vector3>::~Array (0x0053E370).

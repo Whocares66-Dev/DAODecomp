@@ -37,26 +37,6 @@ void GFxGradientRecord::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg)
     pArg->ReadRgbaTag(&Color, tagTypeArg);
 }
 
-GFxGradientData::GFxGradientData(GFxFillType typeArg, UInt16 recordCountArg, bool linearRgbArg)
-{
-    SetRefCountMode(GFC_REFCOUNT_THREADSAFE);
-    GASSERT((typeArg < 256) && (typeArg & GFxFill_Gradient_TestBit));
-    Type = (UByte)typeArg;
-
-    pRecords = 0;
-    RecordCount = 0;
-    SetRecordCount(recordCountArg);
-
-    LinearRGB = linearRgbArg;
-    FocalRatio = 0.0f;
-}
-
-GFxGradientData::~GFxGradientData()
-{
-    if (pRecords)
-        GFREE(pRecords);
-}
-
 // FUNCTION: 0x009CEC10
 bool GFxGradientData::SetRecordCount(UInt16 countArg)
 {
@@ -103,51 +83,6 @@ bool GFxGradientData::operator==(const GFxGradientData &otherArg) const
         if (pRecords[iVar] != otherArg.pRecords[iVar])
             return 0;
     return 1;
-}
-
-GFxImageResource *GFxGradientData::CreateImageResource(GFxResourceWeakLib *libArg, GFxGradientParams *paramsArg,
-                                                       GFxImageCreator *imageCreatorArg, GFxRenderConfig *rconfigArg,
-                                                       GFxLog *logArg, bool threadedLoadingArg)
-{
-
-    GFxResourceKey gradientKeyVar = CreateGradientKey();
-    GFxImageResource *resVar = 0;
-
-    GFxResourceLib::BindHandle bhVar;
-    if (libArg->BindResourceKey(&bhVar, gradientKeyVar) == GFxResourceLib::RS_NeedsResolve)
-    {
-
-        GPtr<GImage> imageVar = *CreateGradientImage(paramsArg);
-        if (imageVar)
-        {
-            GFxImageCreateInfo icreateInfoVar(imageVar, GFxResource::Use_Gradient, rconfigArg, logArg);
-            icreateInfoVar.ThreadedLoading = threadedLoadingArg;
-            GPtr<GImageInfoBase> imageInfoVar;
-
-            if (imageCreatorArg)
-                imageInfoVar =
-                    *(GImageInfoBase *)imageCreatorArg->CreateImage(*(GUI::ImageCreateInfo *)&icreateInfoVar);
-            else
-            {
-                GFC_DEBUG_WARNING(1, "GFxGradientData::CreateImageResource failed - "
-                                     "GFxImageCreator not installed");
-            }
-
-            resVar = new GFxImageResource(imageInfoVar, gradientKeyVar, GFxResource::Use_Gradient);
-            if (resVar)
-                bhVar.ResolveResource(resVar);
-        }
-
-        if (!resVar)
-            bhVar.CancelResolve("Failed to create gradient");
-    }
-    else
-    {
-
-        resVar = (GFxImageResource *)bhVar.WaitForResolve();
-    }
-
-    return resVar;
 }
 
 static GFxGradientImageResourceKey static_inst_key;
@@ -493,27 +428,11 @@ GImage *GFxGradientData::CreateGradientImage(GFxGradientParams *paramsArg) const
 #endif
 }
 
-GFxFillStyle::GFxFillStyle()
-{
-    Type = GFxFill_Solid;
-    FillFlags = FF_HasAlpha;
-    pGradientData = 0;
-}
-
 GFxFillStyle::GFxFillStyle(const GFxFillStyle &otherArg)
 {
     Type = GFxFill_Solid;
 
     *this = otherArg;
-}
-
-GFxFillStyle::~GFxFillStyle()
-{
-    if (IsGradientFill())
-    {
-        if (pGradientData)
-            pGradientData->Release();
-    }
 }
 
 // FUNCTION: 0x009CF480
@@ -615,27 +534,6 @@ void GFxFillStyle::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg)
 
         FillFlags |= FF_HasAlpha;
         pArg->GetStream()->LogParseClass(ImageMatrix);
-    }
-}
-
-void GFxFillStyle::Apply(const GFxDisplayContext &dcArg, Float scaleMultiplierArg,
-                         const GRenderer::Matrix *s9gImgAdjustArg) const
-{
-    GRenderer *rendererVar = dcArg.GetRenderer();
-
-    if (Type == GFxFill_Solid)
-    {
-
-        rendererVar->FillStyleColor(GColor(RawColor));
-    }
-    else
-    {
-        GRenderer::FillTexture ftVar;
-        ftVar.pTexture = 0;
-
-        GetFillTexture(&ftVar, dcArg, scaleMultiplierArg, s9gImgAdjustArg);
-        if (ftVar.pTexture)
-            rendererVar->FillStyleBitmap(&ftVar);
     }
 }
 
@@ -876,28 +774,6 @@ void GFxFillStyle::SetGradientFill(GFxFillType fillTypeArg, GFxGradientData *gra
     ImageMatrix.M_[1][2] = PixelsToTwips(ImageMatrix.M_[1][2]);
 }
 
-GFxLineStyle::GFxLineStyle()
-{
-    Width = 0;
-    pComplexFill = 0;
-    StyleFlags = 0;
-#ifndef GFC_NO_FXPLAYER_STROKER
-    MiterSize = 1.0f;
-#endif
-}
-
-GFxLineStyle::GFxLineStyle(const GFxLineStyle &otherArg)
-{
-    pComplexFill = 0;
-    *this = otherArg;
-}
-
-GFxLineStyle::~GFxLineStyle()
-{
-    if (pComplexFill)
-        delete pComplexFill;
-}
-
 // FUNCTION: 0x009CFA20
 GFxLineStyle &GFxLineStyle::operator=(const GFxLineStyle &srcArg)
 {
@@ -934,58 +810,12 @@ GFxFillStyle *GFxLineStyle::CreateComplexFill()
     return pComplexFill;
 }
 
-void GFxLineStyle::Read(GFxLoadProcess *pArg, GFxTagType tagTypeArg)
+#pragma inline_depth(0)
+GRenderer::FillTexture *EmitGRenderer_FillTextureCtor(void *mem)
 {
-    Width = pArg->ReadU16();
-
-    UInt16 styleFlagsVar = 0;
-
-    if (tagTypeArg == GFxTag_DefineShape4)
-    {
-        styleFlagsVar = pArg->ReadU16();
-        StyleFlags = styleFlagsVar;
-
-        if (styleFlagsVar & LineJoin_Miter)
-        {
-#ifndef GFC_NO_FXPLAYER_STROKER
-            MiterSize = (Float)(pArg->ReadU16()) / 256.0f;
-#else
-            pArg->ReadU16();
-#endif
-        }
-    }
-
-    if (styleFlagsVar & LineFlag_ComplexFill)
-    {
-        GFxFillStyle fsVar, *fillVar;
-
-        if ((pComplexFill = new GFxFillStyle) != 0)
-            fillVar = pComplexFill;
-        else
-            fillVar = &fsVar;
-
-        fillVar->Read(pArg, tagTypeArg);
-
-        if (fillVar->IsSolidFill())
-            Color = fillVar->GetColor();
-        else if (fillVar->IsGradientFill())
-        {
-            GFxGradientData *gdataVar = fillVar->GetGradientData();
-            if (gdataVar && gdataVar->GetRecordCount() > 0)
-                Color = (*gdataVar)[0].Color;
-        }
-    }
-    else
-    {
-
-        pArg->ReadRgbaTag(&Color, tagTypeArg);
-    }
+    return ::new (mem) GRenderer::FillTexture();
 }
-
-void GFxLineStyle::Apply(GRenderer *rendererArg) const
-{
-    rendererArg->LineStyleColor(Color);
-}
+#pragma inline_depth()
 
 // FUNCTION: 0x00944410 GRenderer::FillTexture::FillTexture
 // FUNCTION: 0x009CE2C0 GFxGradientData::CreateGradientKey

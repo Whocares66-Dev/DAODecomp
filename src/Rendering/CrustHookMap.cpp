@@ -184,3 +184,12 @@ void GraphicsStructures::CrustHookMap::Tidy()
     }
     hooks.entries.~NodeMap();
 }
+
+template <> inline __declspec(noinline) void GraphicsStructures::CrustHookMap::Hooks::ClearMapOfOwnedVectors()
+{
+    for (Tree::iterator it = entries.begin(); it != entries.end(); ++it)
+    {
+        delete it->second;
+    }
+    entries.clear();
+}

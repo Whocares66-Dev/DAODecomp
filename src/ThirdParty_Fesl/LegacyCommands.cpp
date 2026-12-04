@@ -4,6 +4,8 @@
 #include "Fesl/TxnPacket.h"
 #include "Fesl/FrameworkParameters.h"
 #include "Fesl/TitleParametersImpl.h"
+#include "Fesl/FeslTransactionTransport.h"
+#include "Fesl/TheaterTransactionTransport.h"
 #include "DirtySDK/TagField.h"
 
 extern const char *DAT_00BF1490;
@@ -15,7 +17,14 @@ const char *g_theaterDomain = "thtr";
 const char *g_errorCodeKey = "errorCode";
 } // namespace Fesl
 
-extern Fesl::LegacyCommand DAT_00bf1b70[51];
+Fesl::LegacyCommand DAT_00bf1b70[51] = {
+    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
+    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
+    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
+    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
+    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
+    {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0}, {"", 0, 0},
+};
 
 extern const char *DAT_00BF1494;
 extern const char *PTR_s_localizedMessage_00bf1488;
@@ -45,7 +54,7 @@ int FUN_0041E160(unsigned value)
 }
 
 // FUNCTION: 0x00420A30
-int __stdcall FUN_00420A30(Fesl::TxnPacket *fields)
+int Fesl::TheaterTransactionTransport::vf08(Fesl::TxnPacket *fields)
 {
     const char *value = fields->Find(DAT_00BF1490);
     if (value)
@@ -54,16 +63,16 @@ int __stdcall FUN_00420A30(Fesl::TxnPacket *fields)
 }
 
 // FUNCTION: 0x00420A60
-int __stdcall FUN_00420A60(const Fesl::TxnPacket *fields)
+int Fesl::TheaterTransactionTransport::vf0C(const Fesl::TxnPacket *fields)
 {
     return fields->GetFlags();
 }
 
 // FUNCTION: 0x00420A80
-int __stdcall FUN_00420A80(int, unsigned char enabled, int)
+unsigned Fesl::TheaterTransactionTransport::vf18(const Fesl::TxnPacket *, char enabled, char)
 {
-    int result = 0;
-    if (enabled != result)
+    unsigned result = 0;
+    if (enabled != 0)
         result = 0x40000000;
     return result;
 }
@@ -265,28 +274,28 @@ void Fesl::TheaterService::FUN_004238B0()
 }
 
 // FUNCTION: 0x00425230
-void __stdcall FUN_00425230(Fesl::TxnPacket *fields, int value)
+void Fesl::FeslTransactionTransport::vf04(Fesl::TxnPacket *fields, int value)
 {
     fields->SetUnk24(value);
 }
 
 // FUNCTION: 0x00425240
-unsigned __stdcall FUN_00425240(const Fesl::TxnPacket *fields)
+int Fesl::FeslTransactionTransport::vf08(Fesl::TxnPacket *fields)
 {
-    return fields->GetFlags() & 0x00ffffff;
+    return static_cast<int>(fields->GetFlags() & 0x00ffffff);
 }
 
 // FUNCTION: 0x00425250
-int __stdcall FUN_00425250(Fesl::TxnPacket *fields)
+int Fesl::FeslTransactionTransport::vf0C(const Fesl::TxnPacket *fields)
 {
-    const char *value = fields->Find(Fesl::g_errorCodeKey);
+    const char *value = const_cast<Fesl::TxnPacket *>(fields)->Find(Fesl::g_errorCodeKey);
     if (value)
         return DirtySDK::TagFieldGetNumber(value, 0);
     return 0;
 }
 
 // FUNCTION: 0x00425280
-bool __stdcall FUN_00425280(Fesl::TxnPacket *fields, char *out, int size)
+bool Fesl::FeslTransactionTransport::vf10(Fesl::TxnPacket *fields, char *out, int size)
 {
     const char *value = fields->Find(PTR_s_localizedMessage_00bf1488);
     if (value)
@@ -299,7 +308,7 @@ bool __stdcall FUN_00425280(Fesl::TxnPacket *fields, char *out, int size)
 }
 
 // FUNCTION: 0x00425420
-unsigned int __stdcall FUN_00425420(const Fesl::TxnPacket *fields, char flagA, char flagB)
+unsigned Fesl::FeslTransactionTransport::vf18(const Fesl::TxnPacket *fields, char flagA, char flagB)
 {
     unsigned int v = (fields->GetUnk24() & 0xffffff) | 0x80000000;
     if (flagB != 0)
@@ -314,7 +323,7 @@ unsigned int __stdcall FUN_00425420(const Fesl::TxnPacket *fields, char flagA, c
 }
 
 // FUNCTION: 0x00425490
-int __stdcall FUN_00425490(const Fesl::TxnPacket *fields)
+bool Fesl::FeslTransactionTransport::vf28(const Fesl::TxnPacket *fields)
 {
     const Fesl::FrameworkParameters *parameters =
         static_cast<const Fesl::FrameworkParameters *>(DAT_00C1DA08->GetFrameworkParameters());

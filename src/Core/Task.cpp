@@ -23,6 +23,11 @@ void Multithreading::Task::RunInline()
 }
 
 // FUNCTION: 0x00401C90
-LocString::~LocString()
+inline __declspec(noinline) LocString::~LocString()
 {
+}
+
+void dao_emit_LocString_dtor(LocString *p)
+{
+    p->~LocString();
 }

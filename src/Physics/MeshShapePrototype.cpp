@@ -47,6 +47,12 @@ void Physics::MeshShapePrototype::SetMesh(void *mesh)
     cookedMesh = (MemoryStream *)mesh;
 }
 
+// Folded in the exe with Physics::MeshShapePrototype::SetMesh(void *) (0x0081B280).
+void Physics::MeshShapePrototype::SetMesh(const void *mesh)
+{
+    SetMesh(const_cast<void *>(mesh));
+}
+
 // From src/Physics/0x0081B2C0_Physics_MeshShapePrototype_GetMesh.cpp
 // FUNCTION: 0x0081B2C0
 Physics::MemoryStream *Physics::MeshShapePrototype::GetMesh()

@@ -48,6 +48,8 @@
 
 extern CRules *g_rules;
 
+template <> void ECBase::ECDynArray<ECBase::ECString>::RemoveRange(unsigned int index, unsigned int count);
+
 namespace Messages
 {
 // 0x00524BE0: the message a callback's text names, with its receiver

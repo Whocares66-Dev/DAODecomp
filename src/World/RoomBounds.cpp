@@ -1,9 +1,16 @@
 #include "EC/RoomBounds.h"
+#include <new>
 
 // From src/World/0x005C8CE0_EC_RoomBounds_RoomBounds.cpp
 // FUNCTION: 0x005C8CE0
-EC::RoomBounds::RoomBounds() : minX(0.0f), minY(0.0f), minZ(0.0f), maxX(0.0f), maxY(0.0f), maxZ(0.0f), name(L"")
+inline __declspec(noinline) EC::RoomBounds::RoomBounds()
+    : minX(0.0f), minY(0.0f), minZ(0.0f), maxX(0.0f), maxY(0.0f), maxZ(0.0f), name(L"")
 {
+}
+
+EC::RoomBounds *dao_emit_RoomBounds_ctor(void *mem)
+{
+    return ::new (mem) EC::RoomBounds();
 }
 
 // From src/World/0x005CFCB0_EC_RoomBounds_RoomBounds.cpp

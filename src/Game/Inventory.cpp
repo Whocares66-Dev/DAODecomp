@@ -41,8 +41,6 @@ extern CRules *g_rules;
 // out of line in the exe
 template <> __declspec(noalias) RecipeAttr::Attribute(const int &value) throw();
 
-template <> __declspec(nothrow) bool RecipeArray::Contains(const RecipeAttr &value);
-
 template <>
 inline __declspec(noinline) RecipeArray *SmartData::Attribute<RecipeArray,
                                                               SmartData::IndexedMemberLookup>::GetValueAddress()
@@ -71,8 +69,6 @@ inline __declspec(noinline) Money **SmartData::Attribute<Money *, SmartData::Poi
 }
 
 template __declspec(noinline) std::vector<void *>::vector(size_type);
-
-template __declspec(noinline) std::vector<void *>::~vector();
 
 static __forceinline bool IsPartyInventory(unsigned int owner)
 {

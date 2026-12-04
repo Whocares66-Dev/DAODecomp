@@ -53,14 +53,6 @@ bool GFxLoadStates::SubmitBackgroundTask(GFxLoaderTask *ptask)
     return pTaskManager->AddTask(ptask) ? true : false;
 }
 
-GFxResourceData GFxImageResourceCreator::CreateImageResourceData(GImage *pimage)
-{
-    static GFxImageResourceCreator creator;
-    if (pimage)
-        return GFxResourceData(&creator, pimage);
-    return GFxResourceData();
-}
-
 // FUNCTION: 0x009101C0 GFxLoadProcess::ReadU32
 extern UInt32 (GFxLoadProcess::*const ReadSwfUInt32)() = &GFxLoadProcess::ReadU32;
 

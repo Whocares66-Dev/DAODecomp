@@ -2,6 +2,7 @@
 #include "Fesl/FeslUnknown_0041E270.h"
 #include "Fesl/FeslUnknown_00436F30.h"
 #include "Fesl/FeslUnknown_004371B0.h"
+#include "Fesl/FeslUnknown_00437920.h"
 #include "Fesl/AchievementManagerImpl.h"
 #include "Fesl/FeslUnknown_0043C330.h"
 #include "Fesl/UserManagerImpl.h"
@@ -18,12 +19,13 @@ typedef eastl::list<Fesl::AwardHistoryRecord>::iterator RecordIterator;
 typedef bool(__cdecl *RecordOrder)(Fesl::AwardHistoryRecord, Fesl::AwardHistoryRecord);
 template <> void eastl::insertion_sort(RecordIterator, RecordIterator, RecordOrder);
 
-int __cdecl FUN_00437500(void *a, void *b); // 0x00437500 (folded)
+int __cdecl FUN_00437500(const Fesl::AchievementHistoryEntry *a,
+                         const Fesl::AchievementHistoryEntry *b); // 0x00437500 (folded)
 
 namespace Fesl
 {
 bool __cdecl FUN_00437BD0(AwardHistoryRecord a, AwardHistoryRecord b); // 0x00437BD0
-extern int(__cdecl *DAT_00BF1E10)(const AwardHistoryRecord *, const AwardHistoryRecord *);
+AwardHistoryList::Compare DAT_00BF1E10 = reinterpret_cast<AwardHistoryList::Compare>(::FUN_00437500);
 
 // Sorts the award history with the given comparator, which the by-value adaptor reads from a global.
 // FUNCTION: 0x004383E0
@@ -32,8 +34,7 @@ void AwardHistoryList::Sort(int(__cdecl *compare)(const AwardHistoryRecord *, co
     if (compare)
         DAT_00BF1E10 = compare;
     eastl::insertion_sort(values.begin(), values.end(), FUN_00437BD0);
-    DAT_00BF1E10 =
-        reinterpret_cast<int(__cdecl *)(const AwardHistoryRecord *, const AwardHistoryRecord *)>(::FUN_00437500);
+    DAT_00BF1E10 = reinterpret_cast<Compare>(::FUN_00437500);
 }
 } // namespace Fesl
 

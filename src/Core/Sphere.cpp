@@ -49,11 +49,16 @@ extern float g_creatureShowDistance;
 
 // From src/Core/0x004D4F40_Math_Sphere_Sphere.cpp
 // FUNCTION: 0x004D4F40
-Math::Sphere::Sphere() : center(0.0f, 0.0f, 0.0f)
+inline __declspec(noinline) Math::Sphere::Sphere() : center(0.0f, 0.0f, 0.0f)
 {
     radius = 1.0f;
     Math::Vector4f t(0.0f, 0.0f, 0.0f);
     _mm_store_ps(&center.x, _mm_load_ps(&t.x));
+}
+
+void dao_emit_Sphere_ctor(Math::Sphere *p)
+{
+    p->Math::Sphere::Sphere();
 }
 
 #define centerX this->center.x
@@ -73,15 +78,18 @@ void Math::Sphere::SetCenterRadius(const void *centerRadius)
 
 // From src/Core/0x004D4FA0_Math_Sphere_Set.cpp
 // FUNCTION: 0x004D4FA0
-void Math::Sphere::Set(const __m128 *c, const float *r)
+inline __declspec(noinline) void Math::Sphere::Set(const __m128 *c, const float *r)
 {
     radius = *r;
     _mm_store_ps(&center.x, *c);
 }
 
+extern __declspec(selectany) void (Math::Sphere::*const g_emit_Sphere_Set)(const __m128 *,
+                                                                           const float *) = &Math::Sphere::Set;
+
 // From src/Core/0x004D4FC0_Math_Sphere_operator.cpp
 // FUNCTION: 0x004D4FC0
-Math::Sphere &Math::Sphere::operator=(const Sphere &other)
+inline __declspec(noinline) Math::Sphere &Math::Sphere::operator=(const Sphere &other)
 {
     if (&other != this)
     {
@@ -90,6 +98,9 @@ Math::Sphere &Math::Sphere::operator=(const Sphere &other)
     }
     return *this;
 }
+
+extern __declspec(selectany) Math::Sphere &(Math::Sphere::*const g_emit_Sphere_assign)(const Math::Sphere &) =
+    &Math::Sphere::operator=;
 
 // From src/Rendering/0x004D4FF0_TransformPositionInPlace.cpp
 

@@ -1,6 +1,45 @@
 #pragma once
+#include "ECBase/ECString.h"
+#include "SmartData/IAttribute.h"
+#include "SmartData/MemberIteratorImpl.h"
+class ItemLocation;
 namespace SmartData
 {
+class NullAttribute;
+extern NullAttribute g_nullAttribute;
+
+template <class T> class PointerArrayMemberIteratorImpl : public MemberIteratorImpl
+{
+  public:
+    virtual void MoveNext()
+    {
+        ++index;
+    }
+    virtual bool IsValid();
+    virtual unsigned int GetKey()
+    {
+        return index;
+    }
+    virtual void *GetValue();
+    union {
+        T *view;
+        ItemLocation *location;
+    }; // +4
+    int index; // +8
+};
+
+template <class A> struct IndexedPointerObjectTraits
+{
+    static int Count(A *obj)
+    {
+        return obj->CountItems();
+    }
+    static void *GetAt(A *obj, unsigned int index)
+    {
+        return obj->GetItemAttributeByIndex(static_cast<int>(index));
+    }
+};
+
 // the member lookup over an array of pointers
 // (Attribute<ECDynArray<PRCInstalledContent*>, IndexedPointerMemberLookup, ...>
 // 0x004AB920 GetMemberName; CCPlaceable and Store attributes). GetMemberName is
@@ -11,6 +50,58 @@ template <class A> class IndexedPointerMemberLookup
   public:
     void *GetMemberName(A *array, unsigned int index);
     int GetMemberId(void *name); // 0x007268E0: the name text as a signed number
+
+    static void *FindMemberPolicy(A *array, unsigned int index)
+    {
+        if (index < array->size())
+        {
+            if ((*array)[index] != 0)
+            {
+                return static_cast<IAttribute *>((*array)[index]);
+            }
+            return 0;
+        }
+        return &g_nullAttribute;
+    }
+    static bool HasMemberPolicy(A *array, unsigned int index)
+    {
+        return index < array->size();
+    }
+    static void AddMemberPolicy(A *, unsigned int, void *)
+    {
+    }
+    static void RemoveMemberPolicy(A *, unsigned int)
+    {
+    }
+    static void SetMemberNamePolicy(A *, void *, unsigned int)
+    {
+    }
+    static unsigned int GetMemberIdPolicy(A *, void *name)
+    {
+        return static_cast<unsigned int>(static_cast<ECBase::ECString *>(name)->WideToLongSigned());
+    }
+    void *GetMemberNamePolicy(A *array, unsigned int index)
+    {
+        return this->GetMemberName(array, index);
+    }
+    static int GetMemberCountPolicy(A *array)
+    {
+        return static_cast<int>(array->size());
+    }
+    static void *CreateMemberIteratorPolicy(A *array)
+    {
+        PointerArrayMemberIteratorImpl<A> *it = new PointerArrayMemberIteratorImpl<A>();
+        if (it != 0)
+        {
+            it->view = array;
+            it->index = 0;
+        }
+        return it;
+    }
+    static void *GetOwnerPolicy(A *)
+    {
+        return 0;
+    }
 };
 
 // A pointer-valued attribute (Attribute<Backpack *, IndexedPointerMemberLookup>):
@@ -21,5 +112,68 @@ template <class A> class IndexedPointerMemberLookup<A *>
 {
   public:
     void *GetMemberName(A *object, unsigned int index);
+
+    static void *FindMemberPolicy(A **p, unsigned int index)
+    {
+        A *obj = *p;
+        if (obj != 0)
+        {
+            unsigned int count = static_cast<unsigned int>(IndexedPointerObjectTraits<A>::Count(obj));
+            if (index < count)
+            {
+                return IndexedPointerObjectTraits<A>::GetAt(obj, index);
+            }
+        }
+        return &g_nullAttribute;
+    }
+    static bool HasMemberPolicy(A **p, unsigned int index)
+    {
+        A *obj = *p;
+        if (obj != 0)
+        {
+            return index < static_cast<unsigned int>(IndexedPointerObjectTraits<A>::Count(obj));
+        }
+        return false;
+    }
+    static void AddMemberPolicy(A **, unsigned int, void *)
+    {
+    }
+    static void RemoveMemberPolicy(A **, unsigned int)
+    {
+    }
+    static void SetMemberNamePolicy(A **, void *, unsigned int)
+    {
+    }
+    static unsigned int GetMemberIdPolicy(A **, void *name)
+    {
+        return static_cast<unsigned int>(static_cast<ECBase::ECString *>(name)->WideToLongSigned());
+    }
+    void *GetMemberNamePolicy(A **p, unsigned int index)
+    {
+        return this->GetMemberName(*p, index);
+    }
+    static int GetMemberCountPolicy(A **p)
+    {
+        A *obj = *p;
+        if (obj != 0)
+        {
+            return IndexedPointerObjectTraits<A>::Count(obj);
+        }
+        return 0;
+    }
+    static void *CreateMemberIteratorPolicy(A **p)
+    {
+        PointerArrayMemberIteratorImpl<A> *it = new PointerArrayMemberIteratorImpl<A>();
+        if (it != 0)
+        {
+            it->view = *p;
+            it->index = 0;
+        }
+        return it;
+    }
+    static void *GetOwnerPolicy(A **)
+    {
+        return 0;
+    }
 };
 } // namespace SmartData

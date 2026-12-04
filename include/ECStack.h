@@ -12,3 +12,16 @@ template <class T> class ECStack : public ECBase::ECList<T>
     // (0x00469870).
     T *Top(Cursor *cursor);
 };
+
+template <class T> __declspec(noinline) T *ECStack<T>::Top(Cursor *cursor)
+{
+    if (this->empty())
+    {
+        cursor->second = false;
+        return &this->defaultValue;
+    }
+    cursor->first = this->end();
+    --cursor->first;
+    cursor->second = true;
+    return &*cursor->first;
+}

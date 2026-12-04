@@ -149,14 +149,6 @@ GraphicsStructures::GraphicsStructuresManager *GraphicsStructures::GraphicsStruc
 
 float g_triangulateInfinity = std::numeric_limits<float>::infinity();
 
-template <class T> __declspec(noinline) void ECBase::ECDynArray<T>::InsertAt(const T &value, unsigned int index)
-{
-    if (index < this->size())
-        this->insert(this->begin() + index, value);
-    else
-        this->push_back(value);
-}
-
 namespace GraphicsStructures
 {
 void __cdecl TriangulatePolygon(ECBase::ECDynArray<unsigned int> *__restrict indices,

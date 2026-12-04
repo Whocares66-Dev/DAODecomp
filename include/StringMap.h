@@ -10,6 +10,7 @@
 #include <string>
 #include <hash_map>
 #include <utility>
+#include "ECBase/ECStringHashParams.h"
 
 // K is the key string: std::wstring where the exe's own name says so (Morph),
 // ECBase::ECString for the engine's own maps (TexManager::PendingLoads, keyed
@@ -125,6 +126,46 @@ template <class T, class K = std::wstring> class StringMap
     K name;         // +0x28 (default-constructed; not read yet)
     T defaultValue; // +0x44
 };
+
+template <class T, class K> StringMap<T, K>::StringMap(T defaultValue) : defaultValue(defaultValue)
+{
+}
+
+template <class T, class K>
+StringMap<T, K>::StringMap(const StringMap &other) : map(other.map), name(other.name), defaultValue(other.defaultValue)
+{
+}
+
+template <class T, class K> StringMap<T, K>::~StringMap()
+{
+}
+
+template <class T, class K> bool StringMap<T, K>::Insert(const K &key, const T &value)
+{
+    return map.insert(typename Map::value_type(key, value)).second;
+}
+
+template <class T, class K> T *StringMap<T, K>::FindOrDefault(const K &key)
+{
+    if (!map.empty())
+    {
+        typename Map::iterator it = map.find(key);
+        if (it != map.end())
+            return &it->second;
+    }
+    return &defaultValue;
+}
+
+template <class T, class K> __declspec(noalias) void StringMap<T, K>::GetFirst(Cursor *cursor)
+{
+    if (map.empty())
+    {
+        cursor->second = false;
+        return;
+    }
+    cursor->first = map.begin();
+    cursor->second = true;
+}
 
 template <class T, class K> const T &StringMap<T, K>::GetValueOrDefault(const ConstCursor &cursor) const
 {

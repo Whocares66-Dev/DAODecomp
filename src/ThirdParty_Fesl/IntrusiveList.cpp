@@ -7,7 +7,7 @@ namespace Fesl
 {
 
 // FUNCTION: 0x0041CAF0
-IntrusiveList::IntrusiveList() : count(0), head(0), tail(0)
+inline __declspec(noinline) IntrusiveList::IntrusiveList() : count(0), head(0), tail(0)
 {
 }
 
@@ -29,7 +29,7 @@ void IntrusiveList::Clear()
 }
 
 // FUNCTION: 0x00420DC0
-void *IntrusiveList::Append(unsigned payloadSize)
+inline __declspec(noinline) void *IntrusiveList::Append(unsigned payloadSize)
 {
     if (!DAT_00C1D9E0)
         printf("no FESL allocator defined\n");
@@ -68,6 +68,12 @@ void IntrusiveList::PopFront()
 void IntrusiveList::ReleaseAll()
 {
     Clear();
+}
+
+void *EmitIntrusiveListComdats(unsigned payloadSize)
+{
+    IntrusiveList list;
+    return list.Append(payloadSize);
 }
 
 } // namespace Fesl

@@ -25,7 +25,7 @@ class CLCDText : public CLCDBase
     virtual HFONT GetFont();                       // slot 31, 0x00875220 (folded)
     virtual void SetText(const wchar_t *);         // slot 32, 0x0089B4C0
     virtual const wchar_t *GetText();              // slot 33, 0x0089AFF0
-    virtual void SetWordWrap(bool);                // slot 34, 0x0089AF70
+    virtual void SetWordWrap(BOOL);                // slot 34, 0x0089AF70
     virtual SIZE &GetVExtent();                    // slot 35, 0x0089AFB0
     virtual SIZE &GetHExtent();                    // slot 36, 0x0089AFC0
     virtual void SetLeftMargin(int);               // slot 37, 0x0089AF90 (folded)
@@ -35,6 +35,7 @@ class CLCDText : public CLCDBase
     virtual void SetAlignment(int);                // slot 41, 0x0089AFD0
 
   protected:
+    void DrawTextW(CLCDGfx &);
     std::wstring m_sText;              // +0x34
     HFONT m_hFont;                     // +0x50
     COLORREF m_crColor;                // +0x54

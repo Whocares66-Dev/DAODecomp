@@ -48,25 +48,6 @@ template <class K, class V, class P> void __cdecl ECBase::ECHashMap<K, V, P>::In
     this->insert(std::pair<K, V>(key, value));
 }
 
-// ECDynArray<OnlineRec84>::GetCount: VC8's size() out of line, one COMDAT per
-// element type (as <AddInItem> 0x00479930).
-
-template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
-{
-    return this->size();
-}
-
-// ECDynArray<OnlineRec24>::RemoveAt: erases the element at index when the index
-// is in range (the start tested first).
-
-template <class T> void ECBase::ECDynArray<T>::RemoveAt(unsigned int index)
-{
-    if (this->_Myfirst != 0 && index < this->size())
-    {
-        this->erase(this->begin() + index, this->begin() + index + 1);
-    }
-}
-
 // best attempt, score 4 (0 = match), GPT-6.1 Terra (Codex): Score 4; 0 bytes
 // differ across all 201 bytes, including the out-of-line block. NAME:
 // 0x005011F0 Map<unsigned
@@ -79,20 +60,6 @@ template <class T> void ECBase::ECDynArray<T>::RemoveAt(unsigned int index)
 // std::_Tree. The earlier attempt independently found the same result.
 namespace Math
 {
-}
-
-// ECList<CooldownEntry*>::Contains (one folded body for 4-byte elements:
-// CooldownManager's lists, the scene's object queue, the cameras' followed
-// objects): whether the element at value is in the list (std::find 0x0071C210,
-// out of line).
-
-template <class T> bool ECBase::ECList<T>::Contains(void *value)
-{
-    if (this->empty())
-    {
-        return false;
-    }
-    return std::find(this->begin(), this->end(), *(const T *)value) != this->end();
 }
 
 // From src/Core/0x00462920_General_SafePointer_Reset.cpp
@@ -142,14 +109,8 @@ template void __cdecl ECBase::ECHashMap<unsigned int, SmartData::IAttribute *,
                                                                                      SmartData::IAttribute *);
 
 // From src/Core/0x004572A0_Core_VectorReserveIfLarger.cpp
-// FUNCTION: 0x004572A0
-template <> void ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize(unsigned int size)
-{
-    if (size > this->size())
-    {
-        this->reserve(size);
-    }
-}
+// FUNCTION: 0x004572A0 ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize
+template void ECBase::ECDynArray<unsigned int>::ReserveIfAboveSize(unsigned int);
 
 // From src/Core/0x00474F30_ECBase_ECDynArray_GetCount.cpp
 // FUNCTION: 0x00474F30 ECBase::ECDynArray<OnlineRec84>::GetCount

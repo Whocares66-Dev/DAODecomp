@@ -515,7 +515,7 @@ void GameModePartyPicker::SelectEntry(StageEntry *entry)
                 break;
         }
         unsigned int creature = entry->creature;
-        (*selectedPartyMember.GetValueAddress())[i] = creature;
+        (*selectedPartyMember.GetValueAddressForChange())[i] = creature;
         selectedPartyMember.NotifyObservers();
         entry->slot = i;
         chosenCount++;
@@ -1791,7 +1791,7 @@ void GameModePartyPicker::Enter()
     const ECBase::ECDynArray<unsigned> &selected = *selectedPartyMember.GetValueAddress();
     for (; i < selected.InlineSize(); ++i)
     {
-        (*selectedPartyMember.GetValueAddress())[i] = 0xffffffffu;
+        (*selectedPartyMember.GetValueAddressForChange())[i] = 0xffffffffu;
         selectedPartyMember.NotifyObservers();
     }
 

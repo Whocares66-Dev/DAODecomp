@@ -15,6 +15,12 @@ class CLCDGfx
     } // slot 0, 0x0089B960
     void Shutdown();
     HRESULT Initialize(int width, int height);
+    void BeginDraw();
+    void ClearScreen();
+    void EndDraw();
+    HDC GetHDC();
+    HBITMAP GetHBITMAP();
+    lgLcdBitmap160x43x1 *GetLCDScreen();
     int bitmapWidth;                // +0x4
     int bitmapHeight;               // +0x8
     lgLcdBitmap160x43x1 *lcdScreen; // +0xC

@@ -11,6 +11,8 @@
 #include "SmartData/IndexedPointerMemberLookup.h"
 #include "SmartData/PointerMemberLookup.h"
 #include <stddef.h>
+#include "MapLocation.h"
+#include "MapTravelPoint.h"
 class MapLocation;
 class Resources;
 class MapTravelPoint;

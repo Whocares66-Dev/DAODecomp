@@ -437,3 +437,9 @@ __forceinline void InitializeAffinity(ADMultiPassAffinity *p, unsigned char b)
     p->multiPass = b;
 }
 } // namespace Renderer
+
+template <>
+inline __declspec(noinline) std::vector<Renderer::ExclusionDirective *>::vector(size_type _Count) : _Mybase()
+{
+    _Construct_n(_Count, value_type());
+}

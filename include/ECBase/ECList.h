@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <list>
 #include <utility>
 
@@ -66,6 +67,103 @@ template <class T> class ECList : public std::list<T>
 // directly.
 template <class T> __declspec(noinline) ECList<T>::~ECList()
 {
+}
+
+template <class T> __declspec(noinline) T *ECList<T>::GetFirst(Cursor *cursor)
+{
+    if (this->empty())
+    {
+        cursor->second = false;
+        return &this->defaultValue;
+    }
+    cursor->first = this->begin();
+    cursor->second = true;
+    return &*cursor->first;
+}
+
+template <class T> __declspec(noinline) T *ECList<T>::GetNext_0xC(Cursor *cursor)
+{
+    if (cursor->second)
+    {
+        ++cursor->first;
+        if (cursor->first == this->end())
+        {
+            cursor->second = false;
+        }
+        else
+        {
+            return &*cursor->first;
+        }
+    }
+    return &this->defaultValue;
+}
+
+template <class T> __declspec(noinline) T *ECList<T>::GetPrev(Cursor *cursor)
+{
+    if (cursor->second)
+    {
+        if (cursor->first == this->begin())
+        {
+            cursor->second = false;
+        }
+        else
+        {
+            return &*--cursor->first;
+        }
+    }
+    return &this->defaultValue;
+}
+
+template <class T> __declspec(noinline) typename ECList<T>::Cursor ECList<T>::erase(Cursor *position)
+{
+    Cursor result;
+    if (position->second)
+    {
+        position->second = false;
+        result.first = std::list<T>::erase(position->first);
+        if (result.first != this->end())
+        {
+            result.second = true;
+        }
+    }
+    return result;
+}
+
+template <class T> __declspec(noinline) typename ECList<T>::Cursor *ECList<T>::erase(void *out, Cursor *position)
+{
+    Cursor erased = erase(position);
+    Cursor *result = static_cast<Cursor *>(out);
+    *result = erased;
+    return result == position ? position : result;
+}
+
+template <class T> __declspec(noinline) void ECList<T>::Advance(int *pos)
+{
+    // 0x0084CBF0 is ECHashMap/StringMap::Advance (std::list at +0x4 after traits).
+    // SmartData::MapMemberIteratorImpl::MoveNext casts its ECHashMap* to ECList<int>*.
+    struct HashListLayout
+    {
+        int traits;
+        std::list<T> list;
+    };
+    Cursor *cursor = reinterpret_cast<Cursor *>(pos);
+    if (cursor->second)
+    {
+        ++cursor->first;
+        if (cursor->first == reinterpret_cast<HashListLayout *>(this)->list.end())
+        {
+            cursor->second = false;
+        }
+    }
+}
+
+template <class T> __declspec(noinline) bool ECList<T>::Contains(void *value)
+{
+    if (this->empty())
+    {
+        return false;
+    }
+    return std::find(this->begin(), this->end(), *static_cast<const T *>(value)) != this->end();
 }
 
 } // namespace ECBase

@@ -65,3 +65,83 @@ HRESULT CLCDGfx::Initialize(int width, int height)
     }
     return 0;
 }
+
+CLCDGfx::CLCDGfx()
+    : bitmapWidth(0), bitmapHeight(0), lcdScreen(NULL), bitmapInfo(NULL), drawingDC(NULL), dibSection(NULL),
+      previousBitmap(NULL), dibPixels(NULL)
+{
+}
+
+void CLCDGfx::Shutdown()
+{
+    if (lcdScreen != NULL)
+    {
+        delete lcdScreen;
+        lcdScreen = NULL;
+    }
+    if (dibSection != NULL)
+    {
+        DeleteObject(dibSection);
+        dibSection = NULL;
+        dibPixels = NULL;
+    }
+    previousBitmap = NULL;
+    if (bitmapInfo != NULL)
+    {
+        ::operator delete(bitmapInfo);
+        bitmapInfo = NULL;
+    }
+    if (drawingDC != NULL)
+    {
+        DeleteDC(drawingDC);
+        drawingDC = NULL;
+    }
+    bitmapWidth = 0;
+    bitmapHeight = 0;
+}
+
+void CLCDGfx::BeginDraw()
+{
+    if (previousBitmap == NULL)
+    {
+        previousBitmap = SelectObject(drawingDC, dibSection);
+        SetTextColor(drawingDC, RGB(255, 255, 255));
+        SetBkColor(drawingDC, RGB(0, 0, 0));
+    }
+}
+
+void CLCDGfx::ClearScreen()
+{
+    RECT rc = {0, 0, bitmapWidth, bitmapHeight};
+    FillRect(drawingDC, &rc, (HBRUSH)GetStockObject(BLACK_BRUSH));
+}
+
+void CLCDGfx::EndDraw()
+{
+    if (previousBitmap != NULL)
+    {
+        GdiFlush();
+        SelectObject(drawingDC, previousBitmap);
+        previousBitmap = NULL;
+    }
+}
+
+HDC CLCDGfx::GetHDC()
+{
+    return drawingDC;
+}
+
+HBITMAP CLCDGfx::GetHBITMAP()
+{
+    return dibSection;
+}
+
+lgLcdBitmap160x43x1 *CLCDGfx::GetLCDScreen()
+{
+    if (lcdScreen != NULL)
+    {
+        lcdScreen->hdr.Format = 1;
+        memcpy(lcdScreen->pixels, dibPixels, bitmapWidth * bitmapHeight);
+    }
+    return lcdScreen;
+}

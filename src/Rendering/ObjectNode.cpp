@@ -192,7 +192,7 @@ static __forceinline float Rsqrt(float x)
 
 namespace Math
 {
-float __cdecl FastSqrtNoRefine(float x);
+inline __declspec(noinline) float __cdecl FastSqrtNoRefine(float x);
 
 }
 
@@ -204,7 +204,7 @@ static __forceinline float RsqrtEstimate(float x)
 }
 
 // FUNCTION: 0x0053CA20
-float __cdecl Math::FastSqrtNoRefine(float x)
+inline __declspec(noinline) float __cdecl Math::FastSqrtNoRefine(float x)
 {
     float zero = 0.0f;
     float result = (x <= zero) ? 0.0f : x * RsqrtEstimate(x);
@@ -405,4 +405,9 @@ int GraphicsStructures::ObjectNodeLight::Get()
 int Graphics::IAnimatableNode::vf30()
 {
     return 0;
+}
+
+float EmitFastSqrtNoRefine(float x)
+{
+    return Math::FastSqrtNoRefine(x);
 }

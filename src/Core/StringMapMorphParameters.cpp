@@ -28,18 +28,22 @@ template <> inline __declspec(noinline) MorphParameterTraits::_Hmap_traits(const
 template __declspec(noinline) MorphParameterTable::hash_map(const key_compare &, const allocator_type &);
 
 // FUNCTION: 0x0056DE00
-template <class T, class K>
-inline __declspec(noinline) StringMap<T, K>::StringMap(T value)
+template <>
+inline __declspec(noinline) MorphParameterMap::StringMap(MorphParameterArray value)
     : map(Map::key_compare(), Map::allocator_type()), defaultValue(value)
 {
 }
 
-template MorphParameterMap::StringMap(MorphParameterArray value);
-
 // FUNCTION: 0x0056EDF0
-template <class T, class K>
-inline __declspec(noinline) StringMap<T, K>::StringMap(const StringMap &other) : map(other.map), defaultValue(0u)
+template <>
+inline __declspec(noinline) MorphParameterMap::StringMap(const MorphParameterMap &other)
+    : map(other.map), defaultValue(0u)
 {
 }
 
-template MorphParameterMap::StringMap(const MorphParameterMap &other);
+void dao_emit_StringMapMorphParameters_ctors(MorphParameterMap *dst1, MorphParameterMap *dst2,
+                                             const MorphParameterArray &arr, const MorphParameterMap &other)
+{
+    new (dst1) MorphParameterMap(arr);
+    new (dst2) MorphParameterMap(other);
+}

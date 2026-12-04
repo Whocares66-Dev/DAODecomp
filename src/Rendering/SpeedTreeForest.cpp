@@ -367,11 +367,13 @@ template <class T> __forceinline T *GetData(ECBase::ECDynArray<T> &a)
 
 // Out-of-line bodies of SpeedTreeInstance's accessors: Cull's register use
 // relies on them being in this unit.
+// FUNCTION: 0x0052CF20
 __declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsActive()
 {
     return unk8;
 }
 
+// FUNCTION: 0x0052CF40
 __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::SetVisible(bool visible)
 {
     if (visible)
@@ -394,6 +396,7 @@ extern unsigned char g_depthPassColorWrite;
 
 extern bool g_shadowPartitionActive;
 
+// FUNCTION: 0x0052CE50
 __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(void *vertices)
 {
     float *v = static_cast<float *>(vertices);
@@ -581,17 +584,10 @@ typedef char StdOffset0_enabled[offsetof(StdLayoutClass0, enabled) == 0x10 ? 1 :
 
 bool __cdecl MaskedFlagsDiffer(unsigned int mask, unsigned int a, unsigned int b);
 
+// FUNCTION: 0x0052CF30
 __declspec(noinline) bool GraphicsStructures::SpeedTreeInstance::IsVisible()
 {
     return visible;
-}
-
-__declspec(noinline) bool GraphicsStructures::SpeedTreeModel::IsEnabled() const
-{
-    unsigned char r = (unsigned char)(flags >> 0x1a);
-    r = ~r;
-    r = r & 1;
-    return r;
 }
 
 using namespace GraphicsStructures;
@@ -742,81 +738,6 @@ template <> void std::vector<unsigned int>::push_back(const unsigned int &value)
 template <> std::vector<BlueprintPointer>::iterator std::vector<BlueprintPointer>::erase(iterator first, iterator last);
 
 template <> bool std::operator==(const std::vector<Attribute<ECString> > &, const std::vector<Attribute<ECString> > &);
-
-template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
-{
-    return this->size();
-}
-
-template <class T> unsigned int ECBase::ECDynArray<T>::GetSize()
-{
-    return this->size();
-}
-
-template <class T> void ECBase::ECDynArray<T>::RemoveAt(unsigned int index)
-{
-    if (this->RawFirst() && index < this->size())
-    {
-        this->erase(this->begin() + index, this->begin() + index + 1);
-    }
-}
-
-template <class T> int ECBase::ECDynArray<T>::IndexOf(const T &value)
-{
-    typename std::vector<T>::iterator it = std::find(this->begin(), this->end(), value);
-    if (it == this->end())
-    {
-        return -1;
-    }
-    return it - this->begin();
-}
-
-template <class T> void ECBase::ECDynArray<T>::InsertAt(const T &value, unsigned int index)
-{
-    if (index < this->size())
-    {
-        this->insert(this->begin() + index, value);
-    }
-    else
-    {
-        this->push_back(value);
-    }
-}
-
-template <class T> bool ECBase::ECDynArray<T>::IsEmpty()
-{
-    return this->InlineSize() == 0;
-}
-
-template <class T> void ECBase::ECDynArray<T>::ReserveIfAboveSize(unsigned int n)
-{
-    if (n > this->size())
-    {
-        this->reserve(n);
-    }
-}
-
-template <class T> void ECBase::ECDynArray<T>::Reserve(unsigned int n)
-{
-    if (n > this->size())
-    {
-        this->reserve(n);
-    }
-}
-
-template <class T> void *ECBase::ECDynArray<T>::GetAt(unsigned int index)
-{
-    if (index < this->size())
-    {
-        return &this->CheckedAt(index);
-    }
-    return &s_default;
-}
-
-template <class T> void ECBase::ECDynArray<T>::Resize(unsigned int count)
-{
-    this->resize(count);
-}
 
 struct Driver
 {
@@ -3456,27 +3377,7 @@ void InstantiateFloatArrayConstructor()
 extern __declspec(selectany) unsigned int &(ECDynArray<unsigned int>::*const g_chunkRecordAccessor)(unsigned int) =
     &ECDynArray<unsigned int>::operator[];
 
-// CCParty and the exploration camera share this pointer-deleting loop at 0x006352C0.
-template <class T> void ECDynArray<T>::DeleteAll(bool release)
-{
-    const size_t count = size();
-    for (size_t i = 0; i < count; ++i)
-    {
-        T member = ElementAt(i);
-        delete member;
-    }
-    if (release)
-    {
-        clear();
-        std::vector<T>().swap(*this);
-    }
-    else
-    {
-        resize(0, 0);
-    }
-}
-
-template void ECBase::ECDynArray<ActivePartyMember *>::DeleteAll(bool);
+template <> void ECBase::ECDynArray<GraphicsStructures::SpeedTreeForest::ModelGroup *>::DeleteAll(bool freeStorage);
 
 template <>
 inline void ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::MaterialState> >::RemoveAt(unsigned int index)
@@ -3504,23 +3405,6 @@ inline void ECBase::ECDynArray<Multithreading::SynchSafePointer<GraphicsStructur
     if (index < size())
     {
         erase(begin() + index, begin() + index + 1);
-    }
-}
-
-template <class Iterator> static __forceinline Iterator AdvanceIterator(Iterator it, unsigned int offset)
-{
-    it += offset;
-    return it;
-}
-
-template <class T> void ECBase::ECDynArray<T>::RemoveRange(unsigned int index, unsigned int count)
-{
-    if (RawFirst() && index < size())
-    {
-        if (index + count >= size())
-            erase(AdvanceIterator(begin(), index), end());
-        else
-            erase(AdvanceIterator(begin(), index), AdvanceIterator(AdvanceIterator(begin(), index), count));
     }
 }
 

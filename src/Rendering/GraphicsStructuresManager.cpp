@@ -293,14 +293,6 @@ void *GraphicsStructures::GraphicsStructuresManager::GetRenderable(int handle)
 
 extern float g_triangulateInfinity;
 
-template <class T> __declspec(noinline) void ECBase::ECDynArray<T>::InsertAt(const T &value, unsigned int index)
-{
-    if (index < this->size())
-        this->insert(this->begin() + index, value);
-    else
-        this->push_back(value);
-}
-
 static __forceinline void LoadDependencies(GraphicsStructures::DependencyList &dependencies,
                                            const ECBase::ECString &file)
 {

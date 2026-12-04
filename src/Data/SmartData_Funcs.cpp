@@ -1,4 +1,5 @@
 #include "SmartData/Attribute.h"
+#include "AbilityInstance.h"
 #include "ECBase/ECString.h"
 #include <sstream>
 
@@ -41,10 +42,16 @@ __declspec(noinline) inline unsigned char SmartData::Attribute<unsigned char, Sm
 
 // From src/Data/0x0073B270_SmartData_Attribute_GetText.cpp
 // FUNCTION: 0x0073B270
-template <> ECBase::ECString SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::GetText()
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::GetText()
 {
     ECBase::ECString text;
     unsigned char value = Get();
     SmartData::ConvertBoolToString(&value, &text);
     return text;
+}
+
+void EmitAttributeUCharGetText(SmartData::Attribute<unsigned char, SmartData::NoMemberLookup> *a)
+{
+    a->SmartData::Attribute<unsigned char, SmartData::NoMemberLookup>::GetText();
 }

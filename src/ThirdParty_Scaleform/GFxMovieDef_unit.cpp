@@ -16,21 +16,11 @@
 
 #define GFX_FONTLIB_IMPORT_KEY "gfxfontlib.swf"
 
-GFxDataAllocator::GFxDataAllocator()
+inline __declspec(noinline) GFxDataAllocator::GFxDataAllocator()
 {
     pAllocations = 0;
     pCurrent = 0;
     BytesLeft = 0;
-}
-
-GFxDataAllocator::~GFxDataAllocator()
-{
-    while (pAllocations)
-    {
-        Block *nextVar = pAllocations->pNext;
-        GFREE_ALIGN(pAllocations);
-        pAllocations = nextVar;
-    }
 }
 
 // FUNCTION: 0x0091C570 GFxMovieDataDef::LoadTaskData::LoadTaskData
@@ -41,11 +31,6 @@ GFxMovieDataDef::GFxMovieDataDef(const GFxResourceKey &creationKeyArg, MovieData
 {
 
     pData = *new LoadTaskData(this, urlArg);
-}
-
-GFxMovieDataDef::~GFxMovieDataDef()
-{
-    pData->OnMovieDataDefRelease();
 }
 
 GFxMovieDataDef::DefBindingData::~DefBindingData()
@@ -288,30 +273,6 @@ GFxResourceKey GFxMovieDataDef::CreateMovieFileKey(const char *filenameArg, SInt
         filenameArg, modifyTimeArg, fileOpenerArg, imageCreatorArg, preprocessParamsArg);
 
     return GFxResourceKey(&GFxMovieDataDefFileKeyInterface_Instance, (GFxResourceKey::KeyHandle)dataVar.GetPtr());
-}
-
-GFxMovieBindProcess::GFxMovieBindProcess(GFxLoadStates *lsArg, GFxMovieDefImpl *defImplArg,
-                                         GFxLoaderImpl::LoadStackItem *loadStackArg)
-    : GFxLoaderTask(lsArg, Id_MovieBind), pFrameBindData(0), GlyphTextureIdGen(GFxResourceId::IdType_DynFontImage),
-      pBindData(defImplArg->pBindData), pLoadStack(loadStackArg)
-{
-
-    pDataDef = pBindData->GetDataDef();
-    Stripped = ((pDataDef->GetSWFFlags() & GFxMovieInfo::SWF_Stripped) != 0);
-}
-GFxMovieBindProcess::~GFxMovieBindProcess()
-{
-    if (pBindData)
-    {
-        if (pBindData->GetBindState() == GFxMovieDefImpl::BS_InProgress)
-            pBindData->SetBindState(GFxMovieDefImpl::BS_Canceled);
-        pBindData = 0;
-    }
-}
-
-void GFxMovieBindProcess::FinishBinding()
-{
-    pBindData->ResourceBinding.Freeze();
 }
 
 bool GFxMovieDefImpl::BindTaskData::ResolveImportThroughFontLib(GFxImportData *importArg, GFxLoadStates *lsArg,

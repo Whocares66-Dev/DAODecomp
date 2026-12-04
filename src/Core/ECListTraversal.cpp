@@ -12,18 +12,6 @@ template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::p
 template __declspec(noinline) std::pair<std::list<SubAction *>::iterator, bool>::pair();
 template __declspec(noinline) std::pair<std::list<TwoDimArrayCache::Entry *>::iterator, bool>::pair();
 
-template <class T> inline __declspec(noinline) T *ECBase::ECList<T>::GetFirst(Cursor *cursor)
-{
-    if (empty())
-    {
-        cursor->second = false;
-        return &defaultValue;
-    }
-    cursor->first = begin();
-    cursor->second = true;
-    return &*cursor->first;
-}
-
 template <class T> T &ECBase::ECList<T>::front()
 {
     Cursor cursor;
@@ -38,7 +26,9 @@ template SubAction *&ECBase::ECList<SubAction *>::front();
 template TwoDimArrayCache::Entry *&ECBase::ECList<TwoDimArrayCache::Entry *>::front();
 
 // FUNCTION: 0x00406030
-template <> ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(Cursor *cursor)
+template <>
+inline __declspec(noinline) ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::DirectoryEntry>::GetNext(
+    Cursor *cursor)
 {
     if (cursor->second)
     {
@@ -55,8 +45,14 @@ template <> ECFileAccess::DirectoryEntry *ECBase::ECList<ECFileAccess::Directory
     return &defaultValue;
 }
 
+ECFileAccess::DirectoryEntry *dao_emit_DirectoryEntry_GetNext(ECBase::ECList<ECFileAccess::DirectoryEntry> *list,
+                                                              ECBase::ECList<ECFileAccess::DirectoryEntry>::Cursor *c)
+{
+    return list->GetNext(c);
+}
+
 // FUNCTION: 0x006AD400
-template <> Command **ECBase::ECList<Command *>::GetPrev(Cursor *cursor)
+template <> inline __declspec(noinline) Command **ECBase::ECList<Command *>::GetPrev(Cursor *cursor)
 {
     if (cursor->second)
     {
@@ -72,8 +68,11 @@ template <> Command **ECBase::ECList<Command *>::GetPrev(Cursor *cursor)
     return &defaultValue;
 }
 
+extern __declspec(selectany) Command **(ECBase::ECList<Command *>::*const g_emit_ECListCommand_GetPrev)(
+    ECBase::ECList<Command *>::Cursor *) = &ECBase::ECList<Command *>::GetPrev;
+
 // FUNCTION: 0x0071C190
-template <> Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor)
+template <> inline __declspec(noinline) Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor)
 {
     if (cursor->second)
     {
@@ -89,3 +88,6 @@ template <> Command **ECBase::ECList<Command *>::GetNext_0xC(Cursor *cursor)
     }
     return &defaultValue;
 }
+
+extern __declspec(selectany) Command **(ECBase::ECList<Command *>::*const g_emit_ECListCommand_GetNext_0xC)(
+    ECBase::ECList<Command *>::Cursor *) = &ECBase::ECList<Command *>::GetNext_0xC;

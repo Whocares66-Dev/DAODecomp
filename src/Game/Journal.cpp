@@ -62,6 +62,14 @@ extern CRules *g_rules;
 extern ECBase::ECString g_emptyString;
 
 // Out-of-line STL/container instantiations present in DAOrigins.exe.
+// Keep these GetValueAddress bodies unseen here (emitted by src/Data/Attribute.cpp) so VC8 does not CSE calls.
+template <> ECBase::ECString *SmartData::Attribute<ECBase::ECString>::GetValueAddress();
+template <>
+ECBase::ECDynArray<JournalEntry *> *SmartData::Attribute<ECBase::ECDynArray<JournalEntry *>,
+                                                         SmartData::IndexedPointerMemberLookup>::GetValueAddress();
+template <>
+ECBase::ECDynArray<ConversationRecord *> *SmartData::Attribute<
+    ECBase::ECDynArray<ConversationRecord *>, SmartData::IndexedPointerMemberLookup>::GetValueAddress();
 template __declspec(noinline) std::vector<CodexGroup *>::size_type std::vector<CodexGroup *>::size() const;
 template __declspec(noinline) std::vector<CodexEntry *>::size_type std::vector<CodexEntry *>::size() const;
 template <> inline __declspec(noinline) bool SmartData::Attribute<bool>::Get() const throw()
@@ -543,11 +551,6 @@ void Journal::RefreshCodexUpdated()
     }
     *codexUpdated.GetValueAddress() = flag;
     codexUpdated.NotifyObservers();
-}
-
-template <> inline __declspec(noinline) unsigned int SmartData::Attribute<unsigned int>::Get() const throw()
-{
-    return this->value;
 }
 
 static __forceinline void SetJournalStringField(Gff4::BlockRef *ref, unsigned int id, const ECBase::ECString &value)
@@ -1886,16 +1889,6 @@ void Journal::UpdateEntry(const ECBase::ECString &resRef, const LocString &name,
         }
     }
     plotList.NotifyObservers();
-}
-
-template <class T> int ECBase::ECDynArray<T>::IndexOf(const T &value)
-{
-    typename std::vector<T>::iterator it = std::find(this->begin(), this->end(), value);
-    if (it == this->end())
-    {
-        return -1;
-    }
-    return it - this->begin();
 }
 
 static __forceinline PlotGroup *AppendPlotGroup(

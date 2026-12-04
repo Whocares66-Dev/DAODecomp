@@ -1,15 +1,21 @@
 #include "AutoLevelUpMessage.h"
 #include "Messages/DataStream.h"
 #include "ECBase/ECString.h"
+#include <new>
 
 Messages::ClassInfo AutoLevelUpMessage::s_classInfo = {-1, 0};
 int AutoLevelUpMessage::GetType::s_guard;
 
 // From src/Messaging/0x0064DC30_AutoLevelUpMessage_AutoLevelUpMessage.cpp
 // FUNCTION: 0x0064DC30
-AutoLevelUpMessage::AutoLevelUpMessage(int value)
+inline __declspec(noinline) AutoLevelUpMessage::AutoLevelUpMessage(int value)
 {
     this->value = value;
+}
+
+AutoLevelUpMessage *dao_emit_AutoLevelUpMessage_ctor(void *mem, int value)
+{
+    return ::new (mem) AutoLevelUpMessage(value);
 }
 
 // From src/Messaging/0x0064DC50_AutoLevelUpMessage_GetType.cpp

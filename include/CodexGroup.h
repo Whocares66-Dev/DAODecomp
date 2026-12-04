@@ -5,6 +5,7 @@
 #include "ECBase/ECDynArray.h"
 #include "TlkString.h"
 #include <stddef.h>
+#include "CodexEntry.h"
 class CodexEntry;
 
 class CodexGroup : public SmartData::SmartObject

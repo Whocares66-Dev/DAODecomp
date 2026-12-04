@@ -53,3 +53,71 @@ template <class T> class FixedArray : public Core::PointerArray
 };
 
 template <class T> T FixedArray<T>::s_default;
+
+template <class T> FixedArray<T>::FixedArray(unsigned int count)
+{
+    data = 0;
+    this->count = count;
+    if (count > 0)
+    {
+        data = new T[count]();
+    }
+}
+
+template <class T> void FixedArray<T>::Copy(const FixedArray &source, unsigned int count)
+{
+    this->count = count;
+    if (count == 0)
+        return;
+    data = new T[count]();
+    for (unsigned int i = 0; i < this->count; ++i)
+    {
+        Data()[i] = source.Data()[i];
+    }
+}
+
+template <class T> FixedArray<T>::FixedArray(const FixedArray &other)
+{
+    data = 0;
+    count = 0;
+    Copy(other, other.count);
+}
+
+template <class T> void FixedArray<T>::Resize(unsigned int count)
+{
+    if (count > 0)
+    {
+        T *dst = new T[count]();
+        unsigned int n = count < this->count ? count : this->count;
+        for (unsigned int i = 0; i < n; ++i)
+        {
+            dst[i] = Data()[i];
+        }
+        delete[] static_cast<T *>(data);
+        data = dst;
+        this->count = count;
+    }
+    else
+    {
+        Free();
+    }
+}
+
+template <class T> T *FixedArray<T>::GetData()
+{
+    return static_cast<T *>(data);
+}
+
+namespace Math
+{
+class Vector4f;
+}
+
+template <> FixedArray<unsigned int>::FixedArray(unsigned int count);
+template <> FixedArray<unsigned int>::FixedArray(const FixedArray &source);
+template <> void FixedArray<unsigned int>::Copy(const FixedArray &source, unsigned int count);
+template <> void FixedArray<unsigned int>::Resize(unsigned int count);
+template <> void FixedArray<float>::Resize(unsigned int count);
+template <> FixedArray<double>::FixedArray(unsigned int count);
+template <> void FixedArray<double>::Resize(unsigned int count);
+template <> FixedArray<Math::Vector4f>::FixedArray(unsigned int size);

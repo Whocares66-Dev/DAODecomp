@@ -5,7 +5,7 @@
 #include "SmartData/MemberIteratorImpl.h"
 #include "TlkString.h"
 
-class AbilityInstance;
+#include "AbilityInstance.h"
 
 namespace SmartData
 {
@@ -21,28 +21,13 @@ typedef Attribute<TlkString, NoMemberLookup, InternalStorage, ObserverNotificati
 typedef ECBase::ECDynArray<TlkAttribute> TlkArray;
 typedef Attribute<unsigned int, NoMemberLookup, InternalStorage, ObserverNotification> UIntAttribute;
 typedef ECBase::ECDynArray<UIntAttribute> UIntArray;
-typedef Attribute<float, NoMemberLookup, InternalStorage, ObserverNotification> FloatAttribute;
+typedef SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                             SmartData::ObserverNotification>
+    FloatAttribute;
 typedef ECBase::ECDynArray<FloatAttribute> FloatArray;
-typedef Attribute<short, NoMemberLookup, InternalStorage, ObserverNotification> ShortAttribute;
+typedef SmartData::Attribute<short, SmartData::NoMemberLookup, SmartData::InternalStorage,
+                             SmartData::ObserverNotification>
+    ShortAttribute;
 typedef ECBase::ECDynArray<ShortAttribute> ShortArray;
-template <class T> class ArrayMemberIteratorImpl : public MemberIteratorImpl
-{
-  public:
-    ArrayMemberIteratorImpl()
-    {
-    }
-    virtual void MoveNext()
-    {
-        ++index;
-    }
-    virtual bool IsValid();
-    virtual unsigned int GetKey()
-    {
-        return index;
-    }
-    virtual void *GetValue();
-    const T *container;
-    int index;
-};
 } // namespace SmartData
 typedef SmartData::ShortArray Arr;

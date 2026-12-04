@@ -843,6 +843,7 @@ GFxStyledText::GFxStyledText() : Paragraphs(), RTFlags(0)
     pDefaultTextFormat = *new GFxTextFormat;
 }
 
+// FUNCTION: 0x0098D410
 GFxStyledText::GFxStyledText(GFxTextAllocator *allocatorArg) : pTextAllocator(allocatorArg), Paragraphs(), RTFlags(0)
 {
     GASSERT(allocatorArg);
@@ -1182,6 +1183,7 @@ void GFxStyledText::SetText(const wchar_t *strArg, UPInt lengthArg)
     AppendString(strArg, lengthArg);
 }
 
+// FUNCTION: 0x00987A30
 GFxStyledText::ParagraphsIterator GFxStyledText::GetParagraphByIndex(UPInt indexArg, UPInt *indexInParagraphArg)
 {
     static ParagraphComparator cmp;
@@ -1196,6 +1198,7 @@ GFxStyledText::ParagraphsIterator GFxStyledText::GetParagraphByIndex(UPInt index
     return ParagraphsIterator();
 }
 
+// FUNCTION: 0x00987A90
 GFxStyledText::ParagraphsIterator GFxStyledText::GetNearestParagraphByIndex(UPInt indexArg, UPInt *indexInParagraphArg)
 {
     static ParagraphComparator cmp;
@@ -1323,6 +1326,7 @@ void GFxStyledText::ClearTextFormat(UPInt startPosArg, UPInt endPosArg)
     }
 }
 
+// FUNCTION: 0x0098A080
 void GFxStyledText::GetTextAndParagraphFormat(GFxTextFormat *destTextFmtArg, GFxTextParagraphFormat *destParaFmtArg,
                                               UPInt startPosArg, UPInt endPosArg)
 {
@@ -1398,6 +1402,7 @@ bool GFxStyledText::GetTextAndParagraphFormat(const GFxTextFormat **pdestTextFmt
     return rvVar;
 }
 
+// FUNCTION: 0x0098BFC0
 void GFxStyledText::SetDefaultTextFormat(const GFxTextFormat &defaultTextFmtArg)
 {
     if (defaultTextFmtArg.GetImageDesc())
@@ -1418,6 +1423,7 @@ void GFxStyledText::SetDefaultParagraphFormat(const GFxTextParagraphFormat &defa
     GASSERT(pDefaultParagraphFormat);
 }
 
+// FUNCTION: 0x0098C0E0
 void GFxStyledText::SetDefaultTextFormat(const GFxTextFormat *defaultTextFmtArg)
 {
     GASSERT(defaultTextFmtArg);
@@ -3147,12 +3153,14 @@ bool GFxStyledText::ParseHtmlImpl(const Char *phtml, UPInt htmlSize, GFxStyledTe
     return true;
 }
 
+// FUNCTION: 0x009907E0
 bool GFxStyledText::ParseHtml(const char *htmlArg, UPInt htmlSizeArg, HTMLImageTagInfoArray *imgInfoArrArg,
                               bool multilineArg, bool condenseWhiteArg, const GFxTextStyleManager *styleMgrArg)
 {
     return ParseHtmlImpl(htmlArg, htmlSizeArg, imgInfoArrArg, multilineArg, condenseWhiteArg, styleMgrArg);
 }
 
+// FUNCTION: 0x009907F0
 bool GFxStyledText::ParseHtml(const wchar_t *htmlArg, UPInt htmlSizeArg, HTMLImageTagInfoArray *imgInfoArrArg,
                               bool multilineArg, bool condenseWhiteArg, const GFxTextStyleManager *styleMgrArg)
 {
@@ -3207,3 +3215,37 @@ bool GFxStyledText::ParseHtml(const wchar_t *htmlArg, UPInt htmlSizeArg, HTMLIma
 // FUNCTION: 0x0098D650 GFxStyledText::RemoveParagraph
 
 // FUNCTION: 0x0098B8D0 GFxStyledText::ParagraphPtrWrapper::operator=
+
+// Merged from GFxStyledText.cpp (same original Scaleform TU)
+// FUNCTION: 0x00925160 std::garray<GFxStyledText::HTMLImageTagInfo>::resize_impl
+// FUNCTION: 0x00984F40 GFxStyledText::NewLineStr
+const char *(GFxStyledText::*EmitNewLineStr)() const = &GFxStyledText::NewLineStr;
+// FUNCTION: 0x009851A0 TwipsToPixels<int>
+template int TwipsToPixels<int>(int);
+// FUNCTION: 0x00985FE0 std::find_index_in_sorted_array<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>
+// FUNCTION: 0x00986C60 GFxStyledText::HTMLImageTagInfo::operator=
+GFxStyledText::HTMLImageTagInfo &(GFxStyledText::HTMLImageTagInfo::*EmitCopyHTMLImageInfo)(
+    const GFxStyledText::HTMLImageTagInfo &) = &GFxStyledText::HTMLImageTagInfo::operator=;
+// FUNCTION: 0x00989A00 std::garray_base<GFxStyledText::HTMLImageTagInfo>::push_back
+template void GTL::garray_base<GFxStyledText::HTMLImageTagInfo, GFxStyledText::HTMLImageTagInfoArray>::push_back(
+    const GFxStyledText::HTMLImageTagInfo &);
+// FUNCTION: 0x00989E90 GFxStyledText::GetAllocator
+#pragma inline_depth(0)
+void DestroyStyledText(GFxStyledText *text)
+{
+    text->~GFxStyledText();
+}
+UPInt AppendStyledText(GFxStyledText &text, const char *value, UPInt length, const GFxTextFormat *textFormat,
+                       const GFxTextParagraphFormat *paragraphFormat)
+{
+    return text.AppendString(value, length, textFormat, paragraphFormat);
+}
+#pragma inline_depth()
+// FUNCTION: 0x0098C2F0 std::garray_base<GFxStyledText::ParagraphPtrWrapper>::insert
+// FUNCTION: 0x0098D360 GFxStyledText::AppendString
+// FUNCTION: 0x0098D3A0 GFxStyledText::~GFxStyledText
+// FUNCTION: 0x00920600 GFxStyledText::HTMLImageTagInfo::HTMLImageTagInfo
+// FUNCTION: 0x00922AE0 GFxStyledText::HTMLImageTagInfo::~HTMLImageTagInfo
+// FUNCTION: 0x00922BC0 std::garray_base<GFxStyledText::HTMLImageTagInfo>::reserve
+// FUNCTION: 0x00985200 std::find_index_in_sorted_primitive_array<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>
+// FUNCTION: 0x00985290 std::find_lower_bound<GFxStyledText::ParagraphComparator,std::garray<GFxStyledText::ParagraphPtrWrapper>,unsigned int>

@@ -7,6 +7,7 @@
 #include "ECBase/ECString.h"
 #include "TlkString.h"
 #include <stddef.h>
+#include "CCCreature.h"
 class CCCreature;
 
 class PartyPickerEntry : public SmartData::SmartObject

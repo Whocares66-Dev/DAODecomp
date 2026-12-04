@@ -5,12 +5,6 @@
 #include "Gff4/TemplateView.h"
 #include "Gff4/StructReader.h"
 
-// From src/World/0x0080D410_MapTrailPoint_MapTrailPoint.cpp
-// FUNCTION: 0x0080D410
-MapTrailPoint::MapTrailPoint()
-{
-}
-
 // From src/World/0x0080D420_MapTrailPoint_MapTrailPoint.cpp
 // FUNCTION: 0x0080D420
 MapTrailPoint::~MapTrailPoint()

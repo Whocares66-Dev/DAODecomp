@@ -2,6 +2,13 @@
 // (tools/tu_restore.py).
 
 #include "FloatyLayer.h"
+#include "ObjectMap.h"
+#include "StatsFloaty.h"
+#include "MessageFloaty.h"
+#include "IconFloaty.h"
+#include "ActionBarFloaty.h"
+#include "OffscreenIndicatorFloaty.h"
+#include "DebugWorldSpaceTextFloaty.h"
 #include "CCObject.h"
 #include "Eclipse/IGraphicsInternal.h"
 #include "Graphics/ICamera.h"
@@ -85,7 +92,7 @@ typedef Map<unsigned int, Floaty *> FloatyMap;
 
 typedef FloatyMap::Tree FloatyTree;
 
-template <> FloatyTree::iterator FloatyTree::find(const key_type &);
+template __declspec(noinline) FloatyTree::iterator FloatyTree::_Mybase::find(const key_type &);
 
 template <> inline __declspec(noinline) bool std::vector<unsigned int>::empty() const
 {
@@ -347,6 +354,12 @@ void FloatyLayer::EraseAllWithValue(CCObject *owner)
     }
 }
 
+// Wrapper for CCObjectLifecycle.cpp's call under the address library's ObjectMap::EraseAllWithValue name (0x0063DD70).
+void ObjectMap::EraseAllWithValue(void *owner)
+{
+    reinterpret_cast<FloatyLayer *>(this)->EraseAllWithValue(static_cast<CCObject *>(owner));
+}
+
 // The original leaves EAX unspecified when the class is already registered.
 #pragma warning(push)
 #pragma warning(disable : 4715 4716)
@@ -372,22 +385,22 @@ Floaty *FloatyLayer::CreateFloaty(int kind)
     switch (kind)
     {
     case 1:
-        floaty = reinterpret_cast<Floaty *>(s_statsFloatyPool.AcquireAndConstruct());
+        floaty = s_statsFloatyPool.AcquireAndConstruct();
         break;
     case 2:
-        floaty = reinterpret_cast<Floaty *>(s_messageFloatyPool.AcquireAndConstruct());
+        floaty = s_messageFloatyPool.AcquireAndConstruct();
         break;
     case 3:
-        floaty = reinterpret_cast<Floaty *>(s_iconFloatyPool.AcquireAndConstruct());
+        floaty = s_iconFloatyPool.AcquireAndConstruct();
         break;
     case 4:
-        floaty = reinterpret_cast<Floaty *>(s_actionBarFloatyPool.AcquireAndConstruct());
+        floaty = s_actionBarFloatyPool.AcquireAndConstruct();
         break;
     case 5:
-        floaty = reinterpret_cast<Floaty *>(s_offscreenIndicatorFloatyPool.AcquireAndConstruct());
+        floaty = s_offscreenIndicatorFloatyPool.AcquireAndConstruct();
         break;
     case 6:
-        floaty = reinterpret_cast<Floaty *>(s_debugWorldSpaceTextFloatyPool.AcquireAndConstruct());
+        floaty = s_debugWorldSpaceTextFloatyPool.AcquireAndConstruct();
         break;
     default:
         floaty = 0;
@@ -701,6 +714,7 @@ found:
     entry = floaties.entries.find(id);
     Floaty *const &floaty = entry != floaties.entries.end() ? entry->second : floaties.defaultValue;
     floaty->OnSignalDamage(owner);
+    _ReadWriteBarrier();
 }
 
 // FUNCTION: 0x0063FCF0

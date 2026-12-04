@@ -14,6 +14,8 @@
 #include "GUI/GUIPaperdoll.h"
 #include "GUI/IPaperdollLister.h"
 #include <stddef.h>
+#include "GUI/AppearanceSlider.h"
+#include "GUI/AppearanceSliderGroup.h"
 class ImportHeroMessage;
 class CharGenResetCreatureMessage;
 class CharGenSaveInfoMessage;

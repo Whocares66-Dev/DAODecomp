@@ -33,8 +33,8 @@ namespace GraphicsStructures
 unsigned int GetVertexStride(VertexElement *elements);
 }
 
-template <>
-void std::vector<GraphicsStructures::VertexElemEntry>::push_back(const GraphicsStructures::VertexElemEntry &);
+template __declspec(noinline) void std::vector<GraphicsStructures::VertexElemEntry>::push_back(
+    const GraphicsStructures::VertexElemEntry &);
 
 // Integer backing storage retains the original function's non-GS stack frame.
 struct LiteralWString
@@ -161,10 +161,11 @@ bool SelectionBox::CreateGraphics()
                     this->vertexBuffer = dev->CreateVertexStream(this->vertices, 100, 3, 1, false, false);
                     if (this->vertexBuffer != 0)
                     {
-                        VertexElemEntry e;
+                        volatile VertexElemEntry eStorage;
+                        VertexElemEntry &e = const_cast<VertexElemEntry &>(eStorage);
                         e.z1 = 0;
                         e.z2 = 0;
-                        e.stride = GraphicsStructures::GetVertexStride(ptr);
+                        eStorage.stride = GraphicsStructures::GetVertexStride(ptr);
                         e.vb = this->vertexBuffer;
                         std::vector<VertexElemEntry> vec(0);
                         vec.push_back(e);

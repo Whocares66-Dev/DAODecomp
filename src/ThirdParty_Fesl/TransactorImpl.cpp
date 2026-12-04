@@ -50,12 +50,14 @@ namespace Fesl
 extern HandlerKey g_chunkCmdGetNextChunk;
 }
 extern Fesl::GlobalCriticalSection DAT_00BF1DD4;
-extern Fesl::HandlerKey DAT_00BF17C8;
-extern Fesl::HandlerKey DAT_00BF172C;
-extern Fesl::HandlerKey DAT_00BF1738;
-extern Fesl::HandlerKey DAT_00BF1744;
+Fesl::HandlerKey DAT_00BF17C8 = {"", 0, 0};
+Fesl::HandlerKey DAT_00BF172C = {"", 0, 0};
+Fesl::HandlerKey DAT_00BF1738 = {"", 0, 0};
+Fesl::HandlerKey DAT_00BF1744 = {"", 0, 0};
 
 using Fesl::TxnPacket;
+typedef TransactorImpl::Transactions::base_type TransactionVector;
+template <> void TransactionVector::DoDestroyValues(value_type *first, value_type *last);
 int FUN_0042F420(TxnPacket *packet, const char *direction, Fesl::AriesConnection *transport);
 
 __forceinline Fesl::TxnPacket::TxnPacket()

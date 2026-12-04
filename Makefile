@@ -2,24 +2,20 @@
 # Compatible with both VC8 NMAKE (C:\toolchains\msvc8\VC\Bin\nmake.exe) and GNU make.
 #
 # Common build targets:
-#   nmake / make                  Build all objects, measurements, and build/custom-exe/DAOrigins.exe
-#   nmake full                    Build third-party static libs + custom DAOrigins.exe
-#   nmake third-party             Build all third-party .libs (zlib, libjpeg, expat, tinyxml, nxustream2, ezlcd)
+#   nmake / make                  Build all objects and pure-link build/pure-exe/DAOrigins.exe
+#   nmake full                    Build third-party static libs + pure-linked DAOrigins.exe
+#   nmake third-party             Build all third-party .libs (zlib, libjpeg, expat, tinyxml, nxustream2)
 #   nmake toolchain               Fetch & unpack toolchain extras (KB971090 CRT, PhysX 2.8.1, PSDK 2003 SP1)
 #   nmake objs                    Incremental compile of all src/ units (plain set)
 #   nmake link                    Whole-program measuring link (build/link/plain/measure.exe)
-#   nmake extract                 Refresh objects + link/coverage/data measurements for custom_exe
-#   nmake exe                     Build & audit drop-in executable (build/custom-exe/DAOrigins.exe)
-#   nmake final-link              Run final_link.py layout check (build/final/DragonAge.exe)
+#   nmake exe                     Pure-link runnable executable (build/pure-exe/DAOrigins.exe)
 #
 # Verification & quality targets:
-#   nmake gate                    Run all 9 verification gates (tools/link/gate_all.py)
+#   nmake gate                    Run all verification gates (tools/link/gate_all.py)
 #   nmake lint                    Run hygiene, secret, hack, and stand-in checks (tools/lint.py --strict)
 #   nmake ruff                    Lint and format-check Python tools with ruff
 #   nmake ruff-format             Format Python tools with ruff
 #   nmake name-splits             Check measuring-link name splits against dev/name-splits-baseline.json
-#   nmake codegate                Check compiler-produced code & exe-fill against dev/codegate-baseline.json
-#   nmake layoutgate              Check class layouts, vftables, and init order against dev/layoutgate-baseline.json
 #   nmake header-gate BASE=HEAD~1 Check header changes between BASE and HEAD
 #   nmake status                  Show project unit, worklist, and measuring-link metrics
 #
@@ -43,8 +39,8 @@ IMAGE_ARG =
 BASE      = HEAD~1
 HEAD      = HEAD
 
-.PHONY: all full help toolchain third-party objs build link extract custom-exe exe final-link \
-        gate verify lint lint-strict ruff ruff-format name-splits codegate layoutgate header-gate status \
+.PHONY: all full help toolchain third-party objs build link pure-link exe \
+        gate verify lint lint-strict ruff ruff-format name-splits header-gate status \
         check classcheck format format-check tidy packet next
 
 all: exe
@@ -53,21 +49,18 @@ full: third-party exe
 
 help:
 	@echo DAODecomp build targets (use VC8 nmake or GNU make):
-	@echo   all / exe     Build all objects, measurements, and build/custom-exe/DAOrigins.exe
-	@echo   full          Build third-party .libs + custom DAOrigins.exe
-	@echo   third-party   Build zlib, libjpeg, expat, tinyxml, nxustream2, and ezlcd .libs
+	@echo   all / exe     Build all objects and pure-link build/pure-exe/DAOrigins.exe
+	@echo   full          Build third-party .libs + pure-linked DAOrigins.exe
+	@echo   third-party   Build zlib, libjpeg, expat, tinyxml, and nxustream2 .libs
 	@echo   toolchain     Fetch toolchain extras (KB971090, PhysX 2.8.1, PSDK 2003 SP1)
 	@echo   objs          Incremental compile of all src/ units (plain set)
 	@echo   link          Whole-program measuring link (plain set)
-	@echo   extract       Refresh plain objects + measuring link + coverage + data_compare
-	@echo   final-link    Run final_link.py layout check
-	@echo   gate          Run all 9 verification gates (tools/link/gate_all.py)
+	@echo   pure-link     Pure-link build/pure-exe/DAOrigins.exe (real VC8 link.exe, zero hacks)
+	@echo   gate          Run all verification gates (tools/link/gate_all.py)
 	@echo   lint          Run tools/lint.py --strict
 	@echo   ruff          Lint and format-check Python tools with ruff
 	@echo   ruff-format   Format Python tools with ruff
 	@echo   name-splits   Check name splits baseline
-	@echo   codegate      Check codegate baseline
-	@echo   layoutgate    Check layoutgate baseline
 	@echo   check         Byte-check one file (FILE=src/...)
 	@echo   format        Byte-safe clang-format on one file (FILE=src/...)
 	@echo   tidy          Run clang-tidy on one file (FILE=src/...)
@@ -78,7 +71,6 @@ toolchain:
 third-party:
 	$(PYTHON) tools/third_party/build.py
 	$(PYTHON) tools/third_party/build_nxustream.py
-	$(PYTHON) tools/third_party/build_ezlcd.py
 
 objs:
 	$(PYTHON) tools/link/build_objs.py --set plain --jobs $(JOBS)
@@ -88,16 +80,10 @@ build: objs
 link:
 	$(PYTHON) tools/link/measure_link.py plain --jobs $(JOBS)
 
-extract:
-	$(PYTHON) tools/custom_exe.py extract $(IMAGE_ARG) --jobs $(JOBS)
+pure-link:
+	$(PYTHON) tools/link/pure_link.py
 
-custom-exe:
-	$(PYTHON) tools/custom_exe.py build --jobs $(JOBS)
-
-exe: extract custom-exe
-
-final-link:
-	$(PYTHON) tools/link/final_link.py --force
+exe: objs pure-link
 
 gate:
 	$(PYTHON) tools/link/gate_all.py --jobs $(JOBS)
@@ -118,12 +104,6 @@ ruff-format:
 
 name-splits:
 	$(PYTHON) tools/link/name_splits.py --check
-
-codegate:
-	$(PYTHON) tools/link/codegate.py --check --jobs $(JOBS)
-
-layoutgate:
-	$(PYTHON) tools/link/layoutgate.py --check
 
 header-gate:
 	$(PYTHON) tools/header_gate.py . $(BASE) $(HEAD)

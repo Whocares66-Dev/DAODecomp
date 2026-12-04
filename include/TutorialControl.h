@@ -6,6 +6,7 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
 #include <stddef.h>
+#include "Tutorial.h"
 
 class Tutorial;
 class ConsumeTutorialMessage;

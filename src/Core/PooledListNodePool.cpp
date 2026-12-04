@@ -135,3 +135,8 @@ void *PooledListNodePool::AllocateNode()
 }
 
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
+
+template <> inline __declspec(noinline) void std::vector<PooledListNode *>::resize(size_type _Newsize)
+{
+    resize(_Newsize, value_type());
+}

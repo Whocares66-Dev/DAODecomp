@@ -19,7 +19,8 @@ typedef eastl::list<Fesl::AchievementHistoryEntry>::iterator HistoryIterator;
 typedef bool(__cdecl *HistoryOrder)(Fesl::AchievementHistoryEntry, Fesl::AchievementHistoryEntry);
 template <> void eastl::insertion_sort(HistoryIterator, HistoryIterator, HistoryOrder);
 
-int __cdecl FUN_00437500(void *a, void *b); // 0x00437500
+int __cdecl FUN_00437500(const Fesl::AchievementHistoryEntry *a,
+                         const Fesl::AchievementHistoryEntry *b); // 0x00437500
 
 namespace Fesl
 {
@@ -40,7 +41,7 @@ AchievementAward *AchievementAwardList::FindOwned(const char *name, __int64 id)
 }
 
 bool __cdecl FUN_00437BB0(AchievementHistoryEntry a, AchievementHistoryEntry b); // 0x00437BB0
-extern int(__cdecl *PTR_FUN_00BF1E0C)(const AchievementHistoryEntry *, const AchievementHistoryEntry *);
+int(__cdecl *PTR_FUN_00BF1E0C)(const AchievementHistoryEntry *, const AchievementHistoryEntry *) = ::FUN_00437500;
 
 // Sorts the history with the given comparator, which the by-value adaptor reads from a global.
 // FUNCTION: 0x004383A0
@@ -50,9 +51,7 @@ void AchievementHistoryList::Sort(int(__cdecl *compare)(const AchievementHistory
     if (compare)
         PTR_FUN_00BF1E0C = compare;
     eastl::insertion_sort(values.begin(), values.end(), FUN_00437BB0);
-    PTR_FUN_00BF1E0C =
-        reinterpret_cast<int(__cdecl *)(const AchievementHistoryEntry *, const AchievementHistoryEntry *)>(
-            ::FUN_00437500);
+    PTR_FUN_00BF1E0C = ::FUN_00437500;
 }
 } // namespace Fesl
 
@@ -115,7 +114,7 @@ __forceinline AwardHistoryList::~AwardHistoryList()
 
 // Cancels the award's pending transactions, then destroys its history.
 // FUNCTION: 0x004392B0
-AchievementAward::~AchievementAward()
+inline __declspec(noinline) AchievementAward::~AchievementAward()
 {
     if (Transactions())
         Transactions()->CancelByOwner(this);

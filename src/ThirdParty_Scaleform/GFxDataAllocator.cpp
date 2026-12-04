@@ -1,11 +1,17 @@
 // FLAGS: /O2 /Ob1 /Oy /GS /Gy /GF /MT /GR /DWIN32 /DNDEBUG /D_WINDOWS
 #include "gfx/GFxMovieDef.h"
+#include <new>
 
 // FUNCTION: 0x009171E0
-GFxDataAllocator::GFxDataAllocator() : pAllocations(NULL)
+inline __declspec(noinline) GFxDataAllocator::GFxDataAllocator() : pAllocations(NULL)
 {
     pCurrent = NULL;
     BytesLeft = 0;
+}
+
+GFxDataAllocator *EmitGFxDataAllocatorCtor(void *mem)
+{
+    return ::new (mem) GFxDataAllocator();
 }
 
 // FUNCTION: 0x009171F0

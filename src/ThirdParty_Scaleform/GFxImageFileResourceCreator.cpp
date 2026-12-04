@@ -81,3 +81,5 @@ GFxResourceData GFxImageFileResourceCreator::CreateImageFileResourceData(GFxImag
     static GFxImageFileResourceCreator creator;
     return GFxResourceData(&creator, info);
 }
+
+// FUNCTION: 0x00AD9070 `GFxImageFileResourceCreator::CreateImageFileResourceData'::`2'::`dynamic atexit destructor for 'creator''

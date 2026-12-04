@@ -10,9 +10,6 @@ namespace General
 template <class T> class SafePointer;
 }
 
-// The light-reference vector constructor is out of line in the executable.
-template <> std::vector<General::SafePointer<Renderer::ObjectNodeLightReference> *>::vector(size_type);
-
 namespace General
 {
 template <class T> class SafePointerList

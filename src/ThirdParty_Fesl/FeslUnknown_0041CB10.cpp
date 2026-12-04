@@ -1,7 +1,8 @@
 // FLAGS: /O2 /Ob2 /Oy /GS /Gy /GF /MT /GR-
 #include "Fesl/FeslUnknown_0041CB10.h"
 
-extern Fesl::NullLogger *PTR_DAT_00BF1DEC;
+static Fesl::NullLogger s_defaultNullLogger;
+Fesl::NullLogger *PTR_DAT_00BF1DEC = &s_defaultNullLogger;
 
 namespace Fesl
 {

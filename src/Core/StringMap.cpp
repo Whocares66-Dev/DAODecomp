@@ -105,42 +105,56 @@ template const GraphicsStructures::Morph::NodeInfo &GraphicsStructures::Morph::N
     const GraphicsStructures::Morph::NodeMap::ConstCursor &) const;
 
 // FUNCTION: 0x0056A2A0 StringMap<GraphicsStructures::Morph::NodeInfo,ECBase::ECString>::~StringMap
-template <class T, class K> StringMap<T, K>::~StringMap()
-{
-}
-
 template GraphicsStructures::Morph::NodeMap::~StringMap();
 
 // FUNCTION: 0x0056DE80 StringMap<ECBase::ECDynArray<Math::VectorUA4f>,ECBase::ECString>::~StringMap
 template StringMap<MorphParameterArray, ECBase::ECString>::~StringMap();
 
 // FUNCTION: 0x0056EA70
-template <> bool MorphParameterMap::Insert(const ECBase::ECString &key, const MorphParameterArray &value)
+template <>
+inline __declspec(noinline) bool MorphParameterMap::Insert(const ECBase::ECString &key,
+                                                           const MorphParameterArray &value)
 {
     return map.insert(Map::value_type(key, value)).second;
 }
 
 // FUNCTION: 0x00570AA0
 template <>
-bool StringMap<MorphParameterMap, ECBase::ECString>::Insert(const ECBase::ECString &key, const MorphParameterMap &value)
+inline __declspec(noinline) bool StringMap<MorphParameterMap, ECBase::ECString>::Insert(const ECBase::ECString &key,
+                                                                                        const MorphParameterMap &value)
 {
     return map.insert(Map::value_type(key, value)).second;
 }
 
 // FUNCTION: 0x005CB3F0
-template <> ResourceSourceMap::StringMap(ResourceSourceQueue *value) : defaultValue(value)
+template <> inline __declspec(noinline) ResourceSourceMap::StringMap(ResourceSourceQueue *value) : defaultValue(value)
 {
 }
 
 // FUNCTION: 0x005CB460
-template <> bool UIntStringMap::Insert(const ECBase::ECString &key, const unsigned int &value)
+template <>
+inline __declspec(noinline) bool UIntStringMap::Insert(const ECBase::ECString &key, const unsigned int &value)
 {
     return map.insert(Map::value_type(key, value)).second;
 }
 
+extern __declspec(selectany) bool (UIntStringMap::*const g_emit_UIntStringMap_Insert)(
+    const ECBase::ECString &, const unsigned int &) = &UIntStringMap::Insert;
+
 // FUNCTION: 0x0084A7D0
-template <> UIntStringMap::StringMap(unsigned int value) : defaultValue(value)
+template <> inline __declspec(noinline) UIntStringMap::StringMap(unsigned int value) : defaultValue(value)
 {
+}
+
+void dao_emit_StringMap_specs(MorphParameterMap *mp, StringMap<MorphParameterMap, ECBase::ECString> *mpm,
+                              ResourceSourceMap *rsm, UIntStringMap *usm, const ECBase::ECString &key,
+                              const MorphParameterArray &arr, const MorphParameterMap &mpVal, ResourceSourceQueue *q,
+                              unsigned int u)
+{
+    mp->Insert(key, arr);
+    mpm->Insert(key, mpVal);
+    new (rsm) ResourceSourceMap(q);
+    new (usm) UIntStringMap(u);
 }
 
 // The out-of-line destructors used by the resource, area and movie maps.
@@ -154,17 +168,6 @@ typedef StringMap<int> IntStringMap;
 typedef stdext::_Hmap_traits<std::wstring, int, IntStringMap::Map::key_compare, IntStringMap::Map::allocator_type,
                              false>
     IntStringMapTraits;
-template <class T, class K> T *StringMap<T, K>::FindOrDefault(const K &key)
-{
-    if (!map.empty())
-    {
-        typename Map::iterator it = map.find(key);
-        if (it != map.end())
-            return &it->second;
-    }
-    return &defaultValue;
-}
-
 // FUNCTION: 0x00680000 StringMap<?>::FindOrDefault
 template int *IntStringMap::FindOrDefault(const std::wstring &);
 template unsigned int *StringMap<unsigned int, ECBase::ECString>::FindOrDefault(const ECBase::ECString &);

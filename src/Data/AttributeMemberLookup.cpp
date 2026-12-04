@@ -11,8 +11,8 @@ extern NullAttribute g_nullAttribute;
 
 // FUNCTION: 0x006F0DC0
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString> >,
-                           SmartData::IndexedMemberLookup>::FindMember(unsigned int id)
+inline __declspec(noinline) void *SmartData::Attribute<
+    ECBase::ECDynArray<SmartData::Attribute<TlkString> >, SmartData::IndexedMemberLookup>::FindMember(unsigned int id)
 {
     T *array = GetValueAddress();
     size_t index = id;
@@ -21,6 +21,14 @@ void *SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString> >,
         return static_cast<void *>(&(*array)[index]);
     }
     return &g_nullAttribute;
+}
+
+void EmitAttrTlkArrayFindMember(
+    SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString> >, SmartData::IndexedMemberLookup> *a,
+    unsigned int id)
+{
+    a->SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<TlkString> >,
+                            SmartData::IndexedMemberLookup>::FindMember(id);
 }
 
 // From src/Data/0x004133A0_SmartData_Attribute_SetMemberName.cpp

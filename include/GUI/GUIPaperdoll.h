@@ -25,6 +25,7 @@
 #include "SmartData/TokenStringNotifier.h"
 #include <stddef.h>
 #include <vector>
+#include "CCCreature.h"
 
 class CCCreature;
 class CharGenAssignAbilityMessage;

@@ -11,7 +11,7 @@ extern int s_classInfo[1];
 
 // From src/GUI/0x00606EC0_GUI_ForceInventoryRefreshMessage_GetType.cpp
 // FUNCTION: 0x00606EC0
-void *GUI::ForceInventoryRefreshMessage::GetType()
+inline __declspec(noinline) void *GUI::ForceInventoryRefreshMessage::GetType()
 {
     if ((GUI::ForceInventoryRefreshMessage::GetType::s_guard & 1) == 0)
     {

@@ -493,14 +493,9 @@ void Graphics::MaterialObject::SetMatrixParameter(void *name, void *matrix)
     matrixDefaults.entries[id] = value;
 }
 
-// FUNCTION: 0x005010F0 Map<unsigned int,Math::VectorUA4f>::Map
-template <> __declspec(noinline) Map<unsigned int, Math::VectorUA4f>::Map(Math::VectorUA4f value) : defaultValue(&value)
+// FUNCTION: 0x005010F0 Map<unsigned int,Math::Float4>::Map
+template <> __declspec(noinline) Map<unsigned int, Math::Float4>::Map(Math::Float4 value) : defaultValue(value)
 {
-}
-
-void dao_emit_Map_VectorUA4f_ctor(Map<unsigned int, Math::VectorUA4f> *p, Math::VectorUA4f v)
-{
-    new (p) Map<unsigned int, Math::VectorUA4f>(v);
 }
 
 // FUNCTION: 0x00501540
@@ -821,4 +816,38 @@ unsigned int Graphics::MaterialObject::GetSemantic()
 // folded in the exe with Stub::NoOp (0x005BDCF0)
 Graphics::TechniquePassState::~TechniquePassState()
 {
+}
+
+template <>
+inline __declspec(noinline) Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::Map(
+    ECBase::ECDynArray<Math::VectorUA4f> value)
+{
+    defaultValue = value;
+}
+
+template <>
+inline __declspec(noinline) Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > &Map<
+    unsigned int, ECBase::ECDynArray<Math::VectorUA4f> >::
+operator=(const Map<unsigned int, ECBase::ECDynArray<Math::VectorUA4f> > &other)
+{
+    if (this != &other)
+    {
+        entries = other.entries;
+        key = other.key;
+        defaultValue = other.defaultValue;
+    }
+    return *this;
+}
+
+template <>
+inline __declspec(noinline) __declspec(noalias) TextureMap::Iterator TextureMap::Find(const unsigned int &key)
+{
+    Iterator result;
+    Tree::iterator found = entries.find(key);
+    if (found != entries.end())
+    {
+        result.valid = true;
+        result.it = found;
+    }
+    return result;
 }

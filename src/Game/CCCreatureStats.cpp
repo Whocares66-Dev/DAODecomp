@@ -1,5 +1,6 @@
 #include "ECBase/ECDynArray.h"
 #include "ECBase/ECString.h"
+#include "ECBase/ECStringHashParams.h"
 #include "CCCreatureStats.h"
 #include "CRules.h"
 #include "CCCreature.h"
@@ -67,10 +68,9 @@ template __declspec(noinline) void std::vector<Elem8>::push_back(const Elem8 &va
 
 template __declspec(noinline) std::pair<std::list<Command *>::iterator, bool>::pair();
 
-template <> int &stdext::hash_map<ECBase::ECString, int>::operator[](const ECBase::ECString &key);
-template <>
-StringMap<int, ECBase::ECString>::Map::iterator StringMap<int, ECBase::ECString>::Map::_Mybase::lower_bound(
-    const ECBase::ECString &key);
+template __declspec(noinline) int &stdext::hash_map<ECBase::ECString, int>::operator[](const ECBase::ECString &key);
+template __declspec(noinline) StringMap<int, ECBase::ECString>::Map::iterator StringMap<
+    int, ECBase::ECString>::Map::_Mybase::lower_bound(const ECBase::ECString &key);
 // The exe's 0x005066E0 (the string maps' key test, one body for every value type): `!empty() && find != end`.
 template <>
 __declspec(noinline) StringMap<int, ECBase::ECString>::Map::size_type StringMap<
@@ -1696,7 +1696,7 @@ void CCCreatureStats::RefreshCreatureAttributes()
             bool changed = false;
             if (heroicOwner->heroicStats.GetValueAddress()->size() != n)
             {
-                heroicOwner->heroicStats.GetValueAddress()->Clear(false);
+                heroicOwner->heroicStats.GetValueAddressForChange()->Clear(false);
                 creature->heroicStats.GetValueAddress()->ReserveIfAboveSize(n);
                 changed = true;
             }
@@ -1722,7 +1722,7 @@ void CCCreatureStats::RefreshCreatureAttributes()
             CCCreature *partyOwner = creature;
             if (partyOwner->heroicPartyStats.GetValueAddress()->size() != n)
             {
-                partyOwner->heroicPartyStats.GetValueAddress()->Clear(false);
+                partyOwner->heroicPartyStats.GetValueAddressForChange()->Clear(false);
                 creature->heroicPartyStats.GetValueAddress()->ReserveIfAboveSize(n);
                 changed = true;
             }
@@ -1925,8 +1925,8 @@ void CCCreatureStats::LoadFromStruct(Gff4::BlockRef *structure)
 // FUNCTION: 0x0071EF00
 void CCCreatureStats::RemoveAbility(unsigned int ability, int type, ECBase::ECString *tag, int mode)
 {
+    unsigned int ab = static_cast<volatile unsigned int &>(ability);
     ECBase::ECString *volatile tg = tag;
-    unsigned int ab = ability;
     int abilityType = GetAbilityType(ab, type);
     if (HasAbility(ab, abilityType))
     {

@@ -36,8 +36,13 @@ void ECResMan::ResourceMap::Remove(ECBase::ECString *const &key)
 }
 
 // FUNCTION: 0x004D0030
-bool ECResMan::ResourceMap::Add(ECBase::ECString *const &key, Resource *const &value)
+inline __declspec(noinline) bool ECResMan::ResourceMap::Add(ECBase::ECString *const &key, Resource *const &value)
 {
     Base::value_type entry(key, value);
     return insert(entry).second;
+}
+
+bool dao_emit_ResourceMap_Add(ECResMan::ResourceMap *m, ECBase::ECString *const &key, Resource *const &value)
+{
+    return m->Add(key, value);
 }

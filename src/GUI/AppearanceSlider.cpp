@@ -1,5 +1,10 @@
 #include "GUI/AppearanceSlider.h"
 
+// Defined in src/Data/Attribute.cpp (0x00735950, COMDAT pick any).
+template <>
+SmartData::Attribute<float, SmartData::NoMemberLookup, SmartData::CustomStorage,
+                     SmartData::ObserverNotification>::Attribute(const float &) throw();
+
 namespace
 {
 __forceinline void RegisterGroup(SmartData::IAttribute *attributes, const ECBase::ECString &name, void *member,

@@ -12,6 +12,7 @@
 #include "ECBase/ECDynArray.h"
 #include "Map.h"
 #include <stddef.h>
+#include "AbilityInstance.h"
 #ifdef GetClassInfo
 #undef GetClassInfo
 #endif
@@ -104,3 +105,18 @@ class FilteredGroupedItemView : public SmartData::SmartObject
 typedef char FilteredGroupedItemView_off_entries[offsetof(FilteredGroupedItemView, entries) == 0x60 ? 1 : -1];
 typedef char FilteredGroupedItemView_size[sizeof(FilteredGroupedItemView) == 0x88 ? 1 : -1];
 typedef char FilteredGroupedItemView_Entry_size[sizeof(FilteredGroupedItemView::Entry) == 0x88 ? 1 : -1];
+
+namespace SmartData
+{
+template <> struct IndexedPointerObjectTraits<FilteredGroupedItemView>
+{
+    static int Count(FilteredGroupedItemView *obj)
+    {
+        return obj->GetEntryCount();
+    }
+    static void *GetAt(FilteredGroupedItemView *obj, unsigned int index)
+    {
+        return obj->GetEntry(index);
+    }
+};
+} // namespace SmartData

@@ -19,30 +19,27 @@ __forceinline void ECDynArrayResizeDefault(
 // From src/Data/0x004A06C0_SmartData_StringToValue.cpp
 namespace SmartData
 {
-template <class T> void __cdecl StringToValue(const ECBase::ECString &text, T *value);
-}
-
-// FUNCTION: 0x004A06C0
-template <> void __cdecl SmartData::StringToValue<short>(const ECBase::ECString &text, short *value)
+template <class T> void __cdecl StringToValue(const ECBase::ECString &text, T *value)
 {
     std::wstringstream stream;
     text.WriteTo(stream);
     stream >> *value;
 }
 
-// From src/Data/0x004A0770_SmartData_ValueToString.cpp
-namespace SmartData
-{
-template <class T> void ValueToString(T *value, ECBase::ECString *outString);
-}
-
-// FUNCTION: 0x004A0770
-template <> void SmartData::ValueToString<short>(short *value, ECBase::ECString *outString)
+template <class T> void ValueToString(T *value, ECBase::ECString *outString)
 {
     std::wstringstream ss;
     ss << *value;
     outString->Assign(ss.str().c_str());
 }
+} // namespace SmartData
+
+// FUNCTION: 0x004A06C0 SmartData::StringToValue<short>
+template void __cdecl SmartData::StringToValue<short>(const ECBase::ECString &text, short *value);
+
+// From src/Data/0x004A0770_SmartData_ValueToString.cpp
+// FUNCTION: 0x004A0770 SmartData::ValueToString<short>
+template void SmartData::ValueToString<short>(short *value, ECBase::ECString *outString);
 
 // From
 // src/Data/0x004AB920_SmartData_IndexedPointerMemberLookup_GetMemberName.cpp
@@ -115,37 +112,24 @@ void *SmartData::IndexedPointerMemberLookup<ECBase::ECDynArray<ModuleInfo *> >::
 // From src/Data/0x005DAE50_SmartData_ArrayFromText.cpp
 class ModuleInfo;
 
-// FUNCTION: 0x005DAE50
-template <>
-void SmartData::ArrayFromText<ECBase::ECDynArray<ModuleInfo *> >(void *text, ECBase::ECDynArray<ModuleInfo *> *array)
-{
-    *array = ECBase::ECDynArray<ModuleInfo *>(0);
-}
+// FUNCTION: 0x005DAE50 SmartData::ArrayFromText<ECBase::ECDynArray<ModuleInfo *>>
+template void SmartData::ArrayFromText<ECBase::ECDynArray<ModuleInfo *> >(void *text,
+                                                                          ECBase::ECDynArray<ModuleInfo *> *array);
 
 // From src/Data/0x005E3C10_SmartData_ArrayFromText.cpp
-// FUNCTION: 0x005E3C10
-template <>
-void SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<
+// FUNCTION: 0x005E3C10 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString>>>
+template void SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<
     ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> > >(
     void *text,
     ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                            SmartData::ObserverNotification> > *values)
-{
-    *values = ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup,
-                                                      SmartData::InternalStorage, SmartData::ObserverNotification> >(0);
-}
+                                            SmartData::ObserverNotification> > *values);
 
 // From src/Data/0x005E4B20_SmartData_ArrayFromText.cpp
-// FUNCTION: 0x005E4B20
-template <>
-void SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<
+// FUNCTION: 0x005E4B20 SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<int>>>
+template void SmartData::ArrayFromText<ECBase::ECDynArray<SmartData::Attribute<
     int, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> > >(
     void *text, ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                        SmartData::ObserverNotification> > *values)
-{
-    *values = ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
-                                                      SmartData::ObserverNotification> >(0);
-}
+                                                        SmartData::ObserverNotification> > *values);
 
 // From
 // src/Data/0x0060FCD0_SmartData_IndexedPointerMemberLookup_GetMemberName.cpp
@@ -648,10 +632,16 @@ __declspec(noinline) inline short SmartData::Attribute<short, SmartData::NoMembe
 
 // From src/Data/0x004A1D90_SmartData_Attribute_GetText.cpp
 // FUNCTION: 0x004A1D90
-template <> ECBase::ECString SmartData::Attribute<short, SmartData::NoMemberLookup>::GetText()
+template <>
+inline __declspec(noinline) ECBase::ECString SmartData::Attribute<short, SmartData::NoMemberLookup>::GetText()
 {
     ECBase::ECString result;
     short value = Get();
     SmartData::ValueToString<short>(&value, &result);
     return result;
+}
+
+void EmitAttributeShortGetText(SmartData::Attribute<short, SmartData::NoMemberLookup> *a)
+{
+    a->SmartData::Attribute<short, SmartData::NoMemberLookup>::GetText();
 }

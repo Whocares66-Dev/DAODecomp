@@ -12,6 +12,7 @@ typedef std::wstring WideString;
 namespace Gff4
 {
 
+// FUNCTION: 0x004EBD30
 __declspec(noinline) float ReadFloat(void *base, int fieldOffset)
 {
     return *(float *)(reinterpret_cast<char *>(base) + fieldOffset);
@@ -222,7 +223,7 @@ Gff4::StructReader Gff4::StructReader::ReadStructById(unsigned int id)
 
 // From src/Resources/0x0057E750_Gff4_StructReader_GetListReaderById.cpp
 // FUNCTION: 0x0057E750
-void *Gff4::StructReader::GetListReaderById(void *out, unsigned int id)
+inline __declspec(noinline) void *Gff4::StructReader::GetListReaderById(void *out, unsigned int id)
 {
     struct B
     {
@@ -247,7 +248,8 @@ void *Gff4::StructReader::ReadFloatVector4ById(void *out, unsigned int id, float
 
 // From src/Resources/0x00587F20_Gff4_StructReader_ReadFloatVector3.cpp
 // FUNCTION: 0x00587F20
-void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const void *valueRef, const float *defaultValue)
+inline __declspec(noinline) void *Gff4::StructReader::ReadFloatVector3(void *outVector3, const void *valueRef,
+                                                                       const float *defaultValue)
 {
     if (valueRef != 0)
     {
@@ -359,16 +361,11 @@ LocString Gff4::StructReader::GetLocalisedString(unsigned int fieldId, const Loc
     return ReadLocalisedString(f, defaultValue);
 }
 
-// From src/Resources/0x00A38EA0_Gff4_StructReader_HasGff4Header.cpp
-// FUNCTION: 0x00A38EA0
-int Gff4::StructReader::HasGff4Header()
+void dao_emit_StructReader_comdats(Gff4::StructReader *r, void *out, unsigned int id, const void *vref,
+                                   const float *def)
 {
-    unsigned int *p = (unsigned int *)image;
-    if (p != 0 && imageSize > 0x1c && p[0] == 0x20464647 && p[1] == 0x302e3456)
-    {
-        return 1;
-    }
-    return 0;
+    r->GetListReaderById(out, id);
+    r->ReadFloatVector3(out, vref, def);
 }
 
 // Folded with 0x00880550 (copies the first two dwords into out).

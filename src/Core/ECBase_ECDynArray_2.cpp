@@ -9,7 +9,8 @@
 
 // From src/Core/0x00500C20_ECBase_ECDynArray_Clear.cpp
 // FUNCTION: 0x00500C20
-template <> void ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear(bool release)
+template <>
+inline __declspec(noinline) void ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear(bool release)
 {
     if (release)
     {
@@ -22,6 +23,10 @@ template <> void ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear
             resize(0);
     }
 }
+
+extern __declspec(selectany) void (
+    ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::*const g_emit_MaterialTextureDeclaration_Clear)(bool) =
+    &ECBase::ECDynArray<Graphics::MaterialTextureDeclaration>::Clear;
 
 // From src/Core/0x0054C810_ECBase_ECDynArray_ECDynArray.cpp
 // GraphicsStructures::Object's clip key cursors (+0x18C; Object::Object 0x0054F990)

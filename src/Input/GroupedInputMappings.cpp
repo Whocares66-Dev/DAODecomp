@@ -519,26 +519,5 @@ Eclipse::GroupedInputMappings::GroupedInputMappings()
     }
 }
 
-// Folded with ECBase::ECDynArray<PRCDownloadingContent*>::DeleteAll (0x004AC7F0).
-template <>
-inline __declspec(noinline) void ECBase::ECDynArray<Eclipse::GroupedInputMappings::GroupedInputs *>::DeleteAll(
-    bool freeStorage)
-{
-    unsigned int count = this->size();
-    for (unsigned int i = 0; i < count; ++i)
-    {
-        delete ElementAt(i);
-    }
-    if (freeStorage)
-    {
-        this->clear();
-        std::vector<Eclipse::GroupedInputMappings::GroupedInputs *>().swap(*this);
-    }
-    else
-    {
-        this->resize(0, 0);
-    }
-}
-
 // The out-of-line ECDynArray members this unit calls (instantiated at the end of the unit).
 #include "ECBase/ECDynArrayOps.h"

@@ -18,7 +18,8 @@ template <> GraphicsStructures::Array<Math::PointUA4f>::~Array()
 }
 
 // FUNCTION: 0x00A5A0B0
-template <> void GraphicsStructures::Array<Math::PointUA4f>::PushBack(const Math::PointUA4f &value)
+template <>
+inline __declspec(noinline) void GraphicsStructures::Array<Math::PointUA4f>::PushBack(const Math::PointUA4f &value)
 {
     if (size == capacity)
     {
@@ -32,6 +33,9 @@ template <> void GraphicsStructures::Array<Math::PointUA4f>::PushBack(const Math
     dest->z = value.z;
     dest->w = value.w;
 }
+
+extern __declspec(selectany) void (GraphicsStructures::Array<Math::PointUA4f>::*const g_emit_ArrayPointUA4f_PushBack)(
+    const Math::PointUA4f &) = &GraphicsStructures::Array<Math::PointUA4f>::PushBack;
 
 // FUNCTION: 0x00A5A840
 template <> GraphicsStructures::Array<Math::PointUA4f>::Array(const Array &other)

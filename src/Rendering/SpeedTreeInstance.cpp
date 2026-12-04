@@ -144,21 +144,10 @@ void GraphicsStructures::SpeedTreeInstance::SetLod(float lod)
 }
 
 // From
-// src/Rendering/0x0052CE50_GraphicsStructures_SpeedTreeInstance_WriteBillboardLod.cpp
-// FUNCTION: 0x0052CE50
-void GraphicsStructures::SpeedTreeInstance::WriteBillboardLod(void *vertices)
-{
-    float *v = (float *)vertices;
-    v[0x1C / 4] = billboardFade;
-    v[0x6C / 4] = billboardFade;
-    v[0xBC / 4] = billboardFade;
-    v[0x10C / 4] = billboardFade;
-}
-
-// From
 // src/Rendering/0x0052CE80_GraphicsStructures_SpeedTreeInstance_GetKindLod.cpp
 // FUNCTION: 0x0052CE80
-void GraphicsStructures::SpeedTreeInstance::GetKindLod(int kind, int *level, float *alpha, int slot)
+inline __declspec(noinline) void GraphicsStructures::SpeedTreeInstance::GetKindLod(int kind, int *level, float *alpha,
+                                                                                   int slot)
 {
     switch (kind)
     {
@@ -176,35 +165,6 @@ void GraphicsStructures::SpeedTreeInstance::GetKindLod(int kind, int *level, flo
         *alpha = kindAlpha[slot + 2] / 255.0;
         return;
     }
-}
-
-// From
-// src/Rendering/0x0052CF20_GraphicsStructures_SpeedTreeInstance_IsActive.cpp
-// FUNCTION: 0x0052CF20
-bool GraphicsStructures::SpeedTreeInstance::IsActive()
-{
-    return unk8;
-}
-
-// From
-// src/Rendering/0x0052CF30_GraphicsStructures_SpeedTreeInstance_IsVisible.cpp
-// FUNCTION: 0x0052CF30
-bool GraphicsStructures::SpeedTreeInstance::IsVisible()
-{
-    return visible;
-}
-
-// From
-// src/Rendering/0x0052CF40_GraphicsStructures_SpeedTreeInstance_SetVisible.cpp
-// FUNCTION: 0x0052CF40
-void GraphicsStructures::SpeedTreeInstance::SetVisible(bool visible)
-{
-    if (visible)
-    {
-        flags |= 2;
-        return;
-    }
-    flags &= 0xfffffffd;
 }
 
 // From
@@ -277,4 +237,10 @@ void GraphicsStructures::SpeedTreeInstance::SetSimulatableUserData(void *)
 // the exe folds this trivial body with Stub::NoOp_4 (0x00455850)
 void GraphicsStructures::SpeedTreeInstance::vf1C(unsigned int)
 {
+}
+
+void EmitSpeedTreeInstanceGetKindLod(GraphicsStructures::SpeedTreeInstance *inst, int kind, int *level, float *alpha,
+                                     int slot)
+{
+    inst->GetKindLod(kind, level, alpha, slot);
 }

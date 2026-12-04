@@ -5,6 +5,7 @@
 #include "AlertPool.h"
 #include <vector>
 #include <stddef.h>
+#include "Alert.h"
 class Alert;
 
 class Notifications : public SmartData::SmartObject

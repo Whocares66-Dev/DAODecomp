@@ -89,10 +89,6 @@ static __forceinline void SetAimLoopDuration(CCCombatData *d, int duration)
 {
     d->aimLoopDuration = duration;
 }
-void Command::SetSequence(unsigned short s)
-{
-    sequence = s;
-}
 
 // FUNCTION: 0x00742CE0 CCommandController::~CCommandController
 // FUNCTION: 0x00742190
@@ -1090,26 +1086,6 @@ CSCommandHandler::CSCommandHandler() : pool(0x20), movingCommandTypes(0), combat
 {
     nextSequence = 1;
     endImmediate = 0;
-}
-
-// FUNCTION: 0x007468C0
-Command *CSCommandHandler::NewCommand()
-{
-    Command *cmd = static_cast<CommandPool *>(&pool)->AllocateCommand();
-    unsigned short seq = nextSequence;
-    unsigned short use;
-    if (seq > 0)
-    {
-        use = seq;
-        nextSequence = seq + 1;
-    }
-    else
-    {
-        use = 1;
-        nextSequence = use;
-    }
-    cmd->SetSequence(use);
-    return cmd;
 }
 
 // FUNCTION: 0x00746900

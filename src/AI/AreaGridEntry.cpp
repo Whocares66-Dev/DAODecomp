@@ -21,13 +21,6 @@ void __cdecl _invalid_parameter_noinfo();
 
 typedef MapAbstractionBuilder::EdgeRecord EdgeRecord;
 
-// The template body, as every unit including the original header saw it
-// (EncodeFirstLevel 0x00A4EFB0 calls <unsigned char> 0x00474F20).
-template <class T> unsigned int ECBase::ECDynArray<T>::GetCount()
-{
-    return this->size();
-}
-
 extern const double DAT_00AE7FF0;
 
 inline __declspec(noinline) void *Gff4::StructReader::MakeListReader(void *valueRef, void *result)

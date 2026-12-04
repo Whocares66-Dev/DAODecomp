@@ -1,4 +1,6 @@
 #pragma once
+#include "ECBase/ECString.h"
+#include "SmartData/MemberIteratorImpl.h"
 // The member lookup of array attributes (Attribute<ECDynArray<T>,
 // IndexedMemberLookup>): no data; the value of such an attribute is at +0xC,
 // after IAttribute (+0) and ObserverNotification (+4), within its 0x1C bytes
@@ -7,9 +9,80 @@
 // 0x005DFEC0 and 0x005E06E0 pass the lookup at this+0xC in ecx).
 namespace SmartData
 {
+class NullAttribute;
+extern NullAttribute g_nullAttribute;
+
+template <class T> class ArrayMemberIteratorImpl : public MemberIteratorImpl
+{
+  public:
+    ArrayMemberIteratorImpl()
+    {
+    }
+    virtual void MoveNext()
+    {
+        ++index;
+    }
+    virtual bool IsValid();
+    virtual unsigned int GetKey()
+    {
+        return index;
+    }
+    virtual void *GetValue();
+    const T *container;
+    int index;
+};
+
 template <class A> class IndexedMemberLookup
 {
   public:
     void *GetMemberName(A *array, int index);
+
+    static void *FindMemberPolicy(A *array, unsigned int index)
+    {
+        if (array->size() > index)
+        {
+            return static_cast<void *>(&(*array)[index]);
+        }
+        return &g_nullAttribute;
+    }
+    static bool HasMemberPolicy(A *array, unsigned int index)
+    {
+        return index < array->size();
+    }
+    static void AddMemberPolicy(A *, unsigned int, void *)
+    {
+    }
+    static void RemoveMemberPolicy(A *, unsigned int)
+    {
+    }
+    static void SetMemberNamePolicy(A *, void *, unsigned int)
+    {
+    }
+    static unsigned int GetMemberIdPolicy(A *, void *name)
+    {
+        return static_cast<unsigned int>(static_cast<ECBase::ECString *>(name)->WideToLongSigned());
+    }
+    void *GetMemberNamePolicy(A *array, unsigned int index)
+    {
+        return this->GetMemberName(array, static_cast<int>(index));
+    }
+    static int GetMemberCountPolicy(A *array)
+    {
+        return static_cast<int>(array->size());
+    }
+    static void *CreateMemberIteratorPolicy(A *array)
+    {
+        ArrayMemberIteratorImpl<A> *it = new ArrayMemberIteratorImpl<A>();
+        if (it != 0)
+        {
+            it->container = array;
+            it->index = 0;
+        }
+        return it;
+    }
+    static void *GetOwnerPolicy(A *)
+    {
+        return 0;
+    }
 };
 } // namespace SmartData

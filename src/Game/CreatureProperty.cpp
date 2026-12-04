@@ -130,23 +130,6 @@ void CreatureProperty::SetLimitsFromRow(void *table, unsigned int row)
     SetLimits(maximum, minimum);
 }
 
-// From src/Game/0x0079C3F0_CreatureProperty_IsModified.cpp
-// FUNCTION: 0x0079C3F0
-bool CreatureProperty::IsModified()
-{
-    if (minimum == minimumAsCleared && maximum == maximumAsCleared)
-        return false;
-    return true;
-}
-
-// From src/Game/0x0079C420_CreatureProperty_ClearModified.cpp
-// FUNCTION: 0x0079C420
-void CreatureProperty::ClearModified()
-{
-    minimumAsCleared = minimum;
-    maximumAsCleared = maximum;
-}
-
 // From src/Game/0x0079D280_CreatureProperty_DefineSaveStruct.cpp
 // FUNCTION: 0x0079D280
 void CreatureProperty::DefineSaveStruct(Gff4::Template *templ)

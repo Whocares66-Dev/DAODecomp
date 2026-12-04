@@ -18,14 +18,6 @@ class Texture;
 // The name-keyed caches of safe pointers (AnimationManager, MaterialObjectManager,
 // TextureManager): the constructor and destructor stay out of line, one body for
 // every instantiation of 8-byte values.
-template <class T> WStringMap<T>::WStringMap(T defaultValue)
-{
-    this->defaultValue = defaultValue;
-}
-
-template <class T> WStringMap<T>::~WStringMap()
-{
-}
 
 // FUNCTION: 0x008100C0 WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >::WStringMap
 template WStringMap<Multithreading::SynchSafePointer<Animation::AnimationTree> >::WStringMap(
@@ -58,20 +50,9 @@ namespace ECBase
 template <class T> class ECDynArray;
 }
 
-template <class T> bool WStringMap<T>::Insert(const ECBase::ECString &key, const T &value)
-{
-    return map.insert(typename Map::value_type(key, value)).second;
-}
-
 template <class T> bool WStringMap<T>::Contains(const ECBase::ECString &key)
 {
     return map.find(key) != map.end();
-}
-
-template <class T> T &WStringMap<T>::GetOrDefault(const ECBase::ECString &key)
-{
-    typename Map::const_iterator found = map.find(key);
-    return found != map.end() ? const_cast<T &>(found->second) : defaultValue;
 }
 
 // FUNCTION: 0x005B8710 WStringMap<int>::WStringMap

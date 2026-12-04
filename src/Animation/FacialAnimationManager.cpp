@@ -55,10 +55,10 @@ unsigned int FacialAnimation::FacialAnimationManager::s_allocatedBytes;
 
 typedef StringMap<FacialAnimation::FacialAnimationBlueprint *, ECBase::ECString>::Map FacialAnimationBlueprintMap;
 typedef StringMap<OC3Ent::Face::FxAnimSet *, ECBase::ECString>::Map FacialAnimationAnimSetMap;
-template <>
-FacialAnimationAnimSetMap::iterator FacialAnimationAnimSetMap::_Mybase::lower_bound(const ECBase::ECString &);
-template <>
-FacialAnimationBlueprintMap::iterator FacialAnimationBlueprintMap::_Mybase::lower_bound(const ECBase::ECString &);
+template __declspec(noinline) FacialAnimationAnimSetMap::iterator FacialAnimationAnimSetMap::_Mybase::lower_bound(
+    const ECBase::ECString &);
+template __declspec(noinline) FacialAnimationBlueprintMap::iterator FacialAnimationBlueprintMap::_Mybase::lower_bound(
+    const ECBase::ECString &);
 template __declspec(noinline) void std::list<FacialAnimationBlueprintMap::value_type>::clear();
 template __declspec(noinline) void std::vector<FacialAnimationBlueprintMap::_Myvec_value_type>::_Assign_n(
     size_type, const FacialAnimationBlueprintMap::_Myvec_value_type &);

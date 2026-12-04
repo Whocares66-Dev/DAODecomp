@@ -12,7 +12,6 @@ struct TextureParameterMapResourceHandle
     TextureParameterMapResourceHandle() : ptr(0)
     {
     }
-    void operator=(ResourceHandle *other);
 };
 #pragma pop_macro("ResourceHandle")
 #ifdef ResourceHandle

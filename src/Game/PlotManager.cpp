@@ -162,7 +162,8 @@ template <> DefaultHashMap<ECBase::ECString, PlotEntry>::~DefaultHashMap()
 }
 
 // The creature-pool dictionary's copy of the same destructor (CCArea).
-template <> DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::~DefaultHashMap()
+template <>
+inline __declspec(noinline) DefaultHashMap<ECBase::ECString, ECBase::ECDynArray<unsigned int> *>::~DefaultHashMap()
 {
 }
 

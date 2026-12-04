@@ -46,9 +46,6 @@ static __forceinline int RandomRange(int low, int high)
     return value % (high - low + 1) + low;
 }
 
-__forceinline Math::Sphere::Sphere() : center()
-{
-}
 struct ScriptKey
 {
     int b;
@@ -692,19 +689,16 @@ void CCArea::ObjectsNearCreature(CGameObject *creature, float radius, bool filte
     __declspec(align(16)) struct Wrapper
     {
         int storage[sizeof(Math::Sphere) / sizeof(int)];
-        __forceinline Wrapper(float *p, float r)
+        __forceinline Wrapper(const Math::Vector4f &p, float r)
         {
-            Math::Sphere *sphere = new (storage) Math::Sphere;
-            sphere->center.x = p[0];
-            sphere->center.y = p[1];
-            sphere->center.z = p[2];
+            Math::Sphere *sphere = new (storage) Math::Sphere(p);
             sphere->radius = r;
         }
         __forceinline ~Wrapper()
         {
             ((Math::Sphere *)storage)->Math::Sphere::~Sphere();
         }
-    } wrapper((float *)((char *)creature + 0x120), radius);
+    } wrapper(static_cast<CCObject *>(creature)->position, radius);
 
     int room = RoomAt((float *)((char *)creature + 0x120));
     if (room != 0)

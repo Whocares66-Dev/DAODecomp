@@ -51,7 +51,7 @@ template Attribute *eastl::copy_impl<false, EASTL_ITC_NS::random_access_iterator
 template <> void eastl::ListBase<Fesl::AchievementHistoryEntry, eastl::allocator>::DoClear();
 template <> void eastl::ListBase<Fesl::AchievementGrant, eastl::allocator>::DoClear();
 
-int FUN_004372D0(Fesl::AchievementGrantBase *left, Fesl::AchievementGrantBase *right); // 0x004372D0
+int FUN_004372D0(const Fesl::AchievementGrant *left, const Fesl::AchievementGrant *right); // 0x004372D0
 
 typedef bool(__cdecl *GrantOrder)(Fesl::AchievementGrant, Fesl::AchievementGrant);
 template <>
@@ -68,7 +68,7 @@ static __forceinline TransactionCanceller *Transactions()
 
 // Cancels the award's pending transactions, then destroys its history and date.
 // FUNCTION: 0x00438FB0
-AchievementGrant::~AchievementGrant()
+inline __declspec(noinline) AchievementGrant::~AchievementGrant()
 {
     if (Transactions())
         Transactions()->CancelByOwner(this);
@@ -93,7 +93,7 @@ AchievementAward &AchievementAward::operator=(const AchievementAward &other)
 }
 
 bool __cdecl FUN_004395A0(AchievementGrant a, AchievementGrant b);
-extern AchievementGrantList::Compare PTR_FUN_00BF1E00;
+AchievementGrantList::Compare PTR_FUN_00BF1E00 = ::FUN_004372D0;
 
 // Sorts the awards with the given comparator, which the by-value adaptor reads from a global.
 // FUNCTION: 0x0043AED0
@@ -102,7 +102,7 @@ void AchievementGrantList::Sort(Compare compare)
     if (compare)
         PTR_FUN_00BF1E00 = compare;
     eastl::insertion_sort(values.begin(), values.end(), FUN_004395A0);
-    PTR_FUN_00BF1E00 = reinterpret_cast<Compare>(::FUN_004372D0);
+    PTR_FUN_00BF1E00 = ::FUN_004372D0;
 }
 } // namespace Fesl
 

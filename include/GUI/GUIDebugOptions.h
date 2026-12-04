@@ -4,6 +4,7 @@
 #include "ECBase/ECDynArray.h"
 #include "SmartData/ObjectIDArrayMemberLookup.h"
 #include <stddef.h>
+#include "CCCreature.h"
 
 class CCCreature;
 class TestMessage;

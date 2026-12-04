@@ -20,9 +20,10 @@ template <class T> class ListQueue : public ECBase::ECList<T>
     // (CProjectileManager::RemoveProjectile 0x00679B90,
     // TwoDimArrayCache::ReleaseReference 0x004E1210)
     void ListRemoveValue(const T *value);
+    typedef typename ECBase::ECList<T>::Cursor Cursor;
     // 0x0079A190 (<int>, Core::DerefValidListIterator<int>): dereferences a valid
     // list cursor, else returns fallback.
-    T *DerefValidListIterator(typename ECBase::ECList<T>::Cursor *cursor);
+    T *DerefValidListIterator(Cursor *cursor);
     // 0x0080E2F0 (<void*>, the address library's ListQueue<?>::DeleteAll): frees
     // every element with operator delete, then clears the list; ecx is the queue
     // (AnimationManager::ClearEvents 0x0080E3A0 passes one of the manager's two
@@ -44,6 +45,14 @@ ListQueue<T>::ListQueue(T fallback) : ECBase::ECList<T>(typename ECBase::ECList<
 {
 }
 
+template <class T> __declspec(noinline) ListQueue<T>::ListQueue(const ListQueue &other) : ECBase::ECList<T>(other)
+{
+}
+
+template <class T> __declspec(noinline) ListQueue<T>::~ListQueue() throw()
+{
+}
+
 // Out of line, its body visible to its callers (0x00745230: cmp [ecx+8],0, then
 // jmp std::list::remove).
 template <class T> void ListQueue<T>::ListRemoveValue(const T *value)
@@ -52,5 +61,10 @@ template <class T> void ListQueue<T>::ListRemoveValue(const T *value)
     {
         this->remove(*value);
     }
+}
+
+template <class T> __declspec(noinline) T *ListQueue<T>::DerefValidListIterator(Cursor *cursor)
+{
+    return cursor->second ? &*cursor->first : &this->defaultValue;
 }
 } // namespace Core

@@ -14,13 +14,6 @@ static __forceinline int Size(ECBase::ECDynArray<CCObject *> &a)
     return a.RawFirst() == 0 ? 0 : (int)(a.RawLast() - a.RawFirst());
 }
 
-// From src/Game/0x007C4C30_TargetIterator_TargetIterator.cpp
-// FUNCTION: 0x007C4C30
-TargetIterator::TargetIterator(void *searcher)
-{
-    unk4 = (int)searcher;
-}
-
 // From src/Game/0x007C4C50_TargetIterator_TargetIterator.cpp
 // FUNCTION: 0x007C4C50
 TargetIterator::~TargetIterator()

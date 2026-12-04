@@ -53,11 +53,6 @@ GFxPathAllocator::GFxPathAllocator(UInt ageSizeArg)
 {
 }
 
-UByte *GFxPathAllocator::AllocRawPath(UInt32 sizeInBytesArg)
-{
-    return AllocMemoryBlock(sizeInBytesArg, sizeInBytesArg);
-}
-
 // FUNCTION: 0x009448A0
 UByte *GFxPathAllocator::AllocMemoryBlock(UInt32 sizeForCurrentPageArg, UInt32 sizeInNewPageArg)
 {
@@ -362,16 +357,6 @@ void GFxShapeCharacterDef::ApplyScale9Grid(GCompoundShape *shapeArg, const GFxSc
     {
         GPointType &vVar = shapeArg->GetVertex(iVar);
         sgArg.Transform(&vVar.x, &vVar.y);
-    }
-}
-
-GFxPathAllocator::~GFxPathAllocator()
-{
-    for (Page *curPageVar = pFirstPage; curPageVar;)
-    {
-        Page *nextPageVar = curPageVar->pNext;
-        GFREE(curPageVar);
-        curPageVar = nextPageVar;
     }
 }
 
@@ -691,7 +676,8 @@ GFxPathData::EdgesIterator::EdgesIterator(const GFxPathData::PathsIterator &athI
 }
 
 // FUNCTION: 0x00946C10
-void GFxPathData::PathsIterator::GetStyles(UInt *fill0Arg, UInt *fill1Arg, UInt *lineArg) const
+inline __declspec(noinline) void GFxPathData::PathsIterator::GetStyles(UInt *fill0Arg, UInt *fill1Arg,
+                                                                       UInt *lineArg) const
 {
     UByte flagsVar = *CurPathsPtr;
     if (flagsVar & GFxPathConsts::PathTypeMask ||
@@ -858,23 +844,6 @@ void GFxPathData::PathsIterator::AddForTessellation(GCompoundShape *csArg)
             csArg->AddVertex(edgeVar.Ax, edgeVar.Ay);
     }
     AdvanceBy(itVar);
-}
-
-void GFxPathPacker::AddCurve(SInt cxArg, SInt cyArg, SInt axArg, SInt ayArg, UInt numBitsArg)
-{
-    Edge eVar(cxArg, cyArg, axArg, ayArg);
-    if (EdgesIndex < Edges.size())
-        Edges[EdgesIndex] = eVar;
-    else
-        Edges.push_back(eVar);
-    ++EdgesIndex;
-    ++CurvesNum;
-    if (numBitsArg > EdgesNumBits)
-        EdgesNumBits = (UByte)numBitsArg;
-    else if (numBitsArg == 0)
-        EdgesNumBits = GTL::gmax(GFx_BitCountSInt(cxArg, cyArg, axArg, ayArg), EdgesNumBits);
-    Ex += cxArg + axArg;
-    Ey += cyArg + ayArg;
 }
 
 // FUNCTION: 0x0094C290

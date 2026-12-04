@@ -343,12 +343,7 @@ D3DDriver::D3DTextureVolume::D3DTextureVolume(IDirect3DVolumeTexture9 *tex, unsi
 // ECList's cursor read inline: the element at a valid position (checked against
 // the head), else the fallback at +0xC.
 
-// FUNCTION: 0x00875210
-unsigned int M2DA::GetColumnCount()
-{
-    return columnCount;
-}
-
+// FUNCTION: 0x00875210 D3DDriver::D3DTextureVolume::GetHeight
 // FUNCTION: 0x00875220
 int D3DDriver::D3DTextureVolume::GetBytesPerPixel()
 {

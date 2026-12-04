@@ -165,13 +165,6 @@ bool GraphicsStructures::Object::BindEmittersToFollowedActorShapes(Object *objec
 
 // Candidate for 0x0054D860 GraphicsStructures::Object::AttachToObjectNode.
 
-// Out of line in the exe (0x004E9640, one folded body for pointer elements),
-// its body visible to its callers.
-template <class T> void ECBase::ECDynArray<T>::RemoveValue(const T &value)
-{
-    this->erase(std::remove(this->begin(), this->end(), value), this->end());
-}
-
 // From src/Rendering/0x0054D860_GraphicsStructures_Object_AttachToObjectNode.cpp
 // FUNCTION: 0x0054D860
 bool GraphicsStructures::Object::AttachToObjectNode(Object *targetObject, ObjectNode *targetNode,

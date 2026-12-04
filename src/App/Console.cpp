@@ -1117,16 +1117,3 @@ void Console::ConsoleString::SetTimeToLive(float seconds)
 {
     remainingSeconds = seconds;
 }
-
-// folded in the exe with WStringMap<void *>::WStringMap (0x004F6EB0) and Insert (0x004601F0)
-template <> __declspec(noinline) WStringMap<Console::ConsoleFunc *>::WStringMap(Console::ConsoleFunc *defaultValue)
-{
-    this->defaultValue = defaultValue;
-}
-
-template <>
-__declspec(noinline) bool WStringMap<Console::ConsoleFunc *>::Insert(const ECBase::ECString &key,
-                                                                     Console::ConsoleFunc *const &value)
-{
-    return map.insert(Map::value_type(key, value)).second;
-}

@@ -69,10 +69,16 @@ Fesl::AchievementManagerImpl::~AchievementManagerImpl()
 // From src/ThirdParty_Fesl/0x00440760_FUN_00440760.cpp
 // Copies the base and the embedded vector map.
 // FUNCTION: 0x00440760
-Fesl::AchievementGroupEntry::AchievementGroupEntry(const AchievementGroupEntry &other) : AttributedRecord(other)
+inline __declspec(noinline) Fesl::AchievementGroupEntry::AchievementGroupEntry(const AchievementGroupEntry &other)
+    : AttributedRecord(other)
 {
     indexed = other.indexed;
     entries = other.entries;
+}
+
+void EmitAchievementGroupEntryCopyCtor(void *p, const Fesl::AchievementGroupEntry &other)
+{
+    new (p) Fesl::AchievementGroupEntry(other);
 }
 
 // From src/ThirdParty_Fesl/0x00440AD0_FUN_00440AD0.cpp

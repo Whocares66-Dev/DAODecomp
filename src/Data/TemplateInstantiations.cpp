@@ -12,30 +12,38 @@
 #include "SmartData/ExternalStorage.h"
 #include <stddef.h>
 #include "SmartData/ArrayMemberIteratorImpl.h"
+#include "Ability.h"
+#include "AbilityInstance.h"
 #include "ArmyInfo.h"
+#include "Backpack.h"
+#include "CCCreature.h"
+#include "CCWayPoint.h"
+#include "FilteredGroupedItemView.h"
+#include "GUI/GUIPaperdoll.h"
+#include "GUI/Ingredient.h"
+#include "GUI/Recipe.h"
 #include "ItemRepository.h"
 #include "MapLocation.h"
+#include "MapObject.h"
+#include "MapTravelPoint.h"
+#include "ModuleInfo.h"
+#include "PartyMemberApproval.h"
+#include "PartyPickerEntry.h"
+#include "PartyTacticEntry.h"
+#include "PlotItems.h"
+#include "PRCInstalledContent.h"
+#include "Response.h"
+#include "Tutorial.h"
 #include "Convert.h"
 #include "String/String.h"
 
 extern ECBase::ECString g_emptyString;
-class PRCInstalledContent;
 void __cdecl ParseUIntFromWString(const ECBase::ECString &text, unsigned int *out); // 0x004B19E0
 void __cdecl FormatUIntToWString(unsigned int *value, ECBase::ECString *outString);
-class AbilityInstance;
 void __cdecl IntegerToECString(int value, ECBase::ECString *out);
-class ModuleInfo;
 typedef SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::ExternalStorage,
                              SmartData::ObserverNotification>
     ExternalStringAttribute;
-class MapObject;
-class FilteredGroupedItemView;
-class CCCreature;
-class Backpack;
-class PlotItems;
-class ItemRepository;
-class Ability;
-class MapLocation;
 
 namespace SmartData
 {
@@ -54,7 +62,7 @@ inline void *operator new(unsigned int size, SmartData::UIntArray *c) throw()
 // From src/Data/0x00403510_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x00403510
 template <>
-SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                      SmartData::ObserverNotification>::Attribute(int const &value) throw()
     : InternalStorage<int>(value)
 {
@@ -79,7 +87,7 @@ void *SmartData::NamedMemberLookup<
 // From src/Data/0x004AF570_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x004AF570
 template <>
-SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                      SmartData::ObserverNotification>::Attribute(const Attribute &other) throw()
     : InternalStorage<int>(other.value)
 {
@@ -88,7 +96,7 @@ SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
 // From src/Data/0x004AF5A0_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x004AF5A0
 template <>
-SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>, SmartData::IndexedPointerMemberLookup,
                      SmartData::InternalStorage, SmartData::ObserverNotification>::Attribute(const Attribute &other)
     : InternalStorage<ECBase::ECDynArray<PRCInstalledContent *> >(other.value)
 {
@@ -97,7 +105,7 @@ SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>, SmartData::Index
 // From src/Data/0x004B0F00_SmartData_Attribute_SetFromText.cpp
 // FUNCTION: 0x004B0F00
 template <>
-void SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup, SmartData::InternalStorage,
                           SmartData::ObserverNotification>::SetFromText(void *text)
 {
     ECBase::ECDynArray<int> local(*GetValueAddress());
@@ -108,7 +116,7 @@ void SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup, Sm
 // From src/Data/0x004B0F80_SmartData_Attribute_SetFromText.cpp
 // FUNCTION: 0x004B0F80
 template <>
-void SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup, SmartData::InternalStorage,
                           SmartData::ObserverNotification>::SetFromText(void *text)
 {
     ECBase::ECDynArray<ECBase::ECString> value(*GetValueAddress());
@@ -119,7 +127,7 @@ void SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMem
 // From src/Data/0x004B1B80_SmartData_Attribute_SetFromText.cpp
 // FUNCTION: 0x004B1B80
 template <>
-void SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) void SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                           SmartData::ObserverNotification>::SetFromText(void *text)
 {
     unsigned int value = Get();
@@ -130,7 +138,7 @@ void SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::In
 // From src/Data/0x004B1BC0_SmartData_Attribute_GetTextInto.cpp
 // FUNCTION: 0x004B1BC0
 template <>
-void *SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) void *SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::GetTextInto(void *out)
 {
     unsigned int v = Get();
@@ -183,7 +191,7 @@ void *SmartData::Attribute<unsigned int, ExplicitObjectIDMemberLookup, SmartData
 // From src/Data/0x005D84A0_SmartData_Attribute_GetMemberName.cpp
 // FUNCTION: 0x005D84A0
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup,
                            SmartData::InternalStorage, SmartData::ObserverNotification>::GetMemberName(unsigned int
                                                                                                            index)
 {
@@ -193,7 +201,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedP
 // From src/Data/0x005D84C0_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x005D84C0
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup,
                            SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ModuleInfo *> > Impl;
@@ -211,7 +219,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedP
 // From src/Data/0x005DB4C0_SmartData_Attribute_SetFromText.cpp
 // FUNCTION: 0x005DB4C0
 template <>
-void SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup,
                           SmartData::InternalStorage, SmartData::ObserverNotification>::SetFromText(void *text)
 {
     ECBase::ECDynArray<ModuleInfo *> value(*GetValueAddress());
@@ -222,7 +230,7 @@ void SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPo
 // From src/Data/0x005DFF60_SmartData_Attribute_FindMember.cpp
 // FUNCTION: 0x005DFF60
 template <>
-void *SmartData::Attribute<
+inline __declspec(noinline) void *SmartData::Attribute<
     ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage,
                                             SmartData::ObserverNotification> >,
     SmartData::IndexedMemberLookup, SmartData::InternalStorage,
@@ -240,7 +248,7 @@ void *SmartData::Attribute<
 // From src/Data/0x005E05A0_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x005E05A0
 template <>
-SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                                                              SmartData::ObserverNotification> >,
                      SmartData::IndexedMemberLookup, SmartData::InternalStorage,
                      SmartData::ObserverNotification>::~Attribute()
@@ -250,7 +258,7 @@ SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoM
 // From src/Data/0x00631C50_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x00631C50
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup,
                            SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<CCCreature *> > *iterator =
@@ -269,7 +277,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedP
 // From src/Data/0x00632400_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x00632400
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>, SmartData::IndexedPointerMemberLookup,
                            SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyPickerEntry *> > Iterator;
@@ -287,7 +295,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>, SmartData::In
 // From src/Data/0x00632590_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x00632590
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>, SmartData::IndexedPointerMemberLookup,
                            SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyMemberApproval *> > Iter;
@@ -305,7 +313,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>, SmartData:
 // From src/Data/0x0068EDE0_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x0068EDE0
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<Response *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<Response *>, SmartData::IndexedPointerMemberLookup,
                            SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Response *> > Iterator;
@@ -323,7 +331,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<Response *>, SmartData::IndexedPoi
 // From src/Data/0x00693840_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x00693840
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<Tutorial *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<Tutorial *>, SmartData::IndexedPointerMemberLookup,
                            SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<Tutorial *> > Iterator;
@@ -340,7 +348,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<Tutorial *>, SmartData::IndexedPoi
 
 // From src/Data/0x00696760_SmartData_Attribute_SetFromText.cpp
 // FUNCTION: 0x00696760
-template <> void ExternalStringAttribute::SetFromText(void *text)
+template <> inline __declspec(noinline) void ExternalStringAttribute::SetFromText(void *text)
 {
     ECBase::ECString local(*Get());
     local = *(ECBase::ECString *)text;
@@ -350,7 +358,7 @@ template <> void ExternalStringAttribute::SetFromText(void *text)
 // From src/Data/0x007004F0_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x007004F0
 template <>
-SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
                      SmartData::ObserverNotification>::Attribute(MapObject *const &value) throw()
     : InternalStorage<MapObject *>(value)
 {
@@ -359,7 +367,7 @@ SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup, SmartData::Int
 // From src/Data/0x007017D0_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x007017D0
 template <>
-SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
                      SmartData::ObserverNotification>::Attribute(const Attribute &other) throw()
     : InternalStorage<MapObject *>(other.value)
 {
@@ -368,7 +376,7 @@ SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup, SmartData::Int
 // From src/Data/0x007267A0_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x007267A0
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>, SmartData::IndexedPointerMemberLookup,
                            SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Ingredient *> > *iterator =
@@ -387,7 +395,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>, SmartData::Ind
 // From src/Data/0x00726990_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x00726990
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>, SmartData::IndexedPointerMemberLookup,
                            SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<GUI::Recipe *> > *iterator =
@@ -406,7 +414,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>, SmartData::Indexed
 // From src/Data/0x007293C0_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x007293C0
 template <>
-SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
                      SmartData::ObserverNotification>::Attribute(FilteredGroupedItemView *const &value) throw()
     : InternalStorage<FilteredGroupedItemView *>(value)
 {
@@ -415,7 +423,7 @@ SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberL
 // From src/Data/0x00729B10_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x00729B10
 template <>
-void *SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) void *SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::CreateMemberIterator()
 {
     FilteredGroupedItemView *v = value;
@@ -438,7 +446,7 @@ void *SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerM
 // From src/Data/0x0072A4E0_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x0072A4E0
 template <>
-SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup, SmartData::InternalStorage,
                      SmartData::ObserverNotification>::Attribute(CCCreature *const &value) throw()
     : InternalStorage<CCCreature *>(value)
 {
@@ -447,7 +455,7 @@ SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup, SmartData::Interna
 // From src/Data/0x0073FC10_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x0073FC10
 template <>
-void *SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) void *SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::CreateMemberIterator()
 {
     Backpack *c = this->value;
@@ -470,7 +478,7 @@ void *SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup, Sm
 // From src/Data/0x0073FC40_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x0073FC40
 template <>
-void *SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) void *SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::CreateMemberIterator()
 {
     PlotItems *v = value;
@@ -492,7 +500,7 @@ void *SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup, S
 // From src/Data/0x0074D3B0_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x0074D3B0
 template <>
-SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
                      SmartData::ObserverNotification>::Attribute(ItemRepository *const &value) throw()
     : InternalStorage<ItemRepository *>(value)
 {
@@ -501,7 +509,7 @@ SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup, Sm
 // From src/Data/0x0075A010_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x0075A010
 template <>
-SmartData::Attribute<Ability *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) SmartData::Attribute<Ability *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
                      SmartData::ObserverNotification>::Attribute(Ability *const &value) throw()
     : InternalStorage<Ability *>(value)
 {
@@ -510,7 +518,7 @@ SmartData::Attribute<Ability *, SmartData::PointerMemberLookup, SmartData::Inter
 // From src/Data/0x007AEAD0_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x007AEAD0
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>, SmartData::IndexedPointerMemberLookup,
                            SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<PartyTacticEntry *> > Iterator;
@@ -528,7 +536,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>, SmartData::In
 // From src/Data/0x007B27C0_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x007B27C0
 template <>
-SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,
                      SmartData::ObserverNotification>::Attribute(const Attribute &other) throw()
     : InternalStorage<unsigned char>(other.value)
 {
@@ -537,7 +545,7 @@ SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::Intern
 // From src/Data/0x007B52A0_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x007B52A0
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>, SmartData::IndexedPointerMemberLookup,
                            SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *> Array;
@@ -557,7 +565,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>, Sm
 // From src/Data/0x007B67F0_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x007B67F0
 template <>
-void *SmartData::Attribute<SmartData::FloatArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) void *SmartData::Attribute<SmartData::FloatArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::ArrayMemberIteratorImpl<SmartData::FloatArray> Iterator;
@@ -575,7 +583,7 @@ void *SmartData::Attribute<SmartData::FloatArray, SmartData::IndexedMemberLookup
 // From src/Data/0x007C3E80_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x007C3E80
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>, SmartData::IndexedPointerMemberLookup,
                            SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     void *p = ::operator new(12);
@@ -594,7 +602,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>, SmartData::IndexedP
 // From src/Data/0x007C5550_SmartData_Attribute_Attribute.cpp
 // FUNCTION: 0x007C5550
 template <>
-SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup, SmartData::InternalStorage,
                      SmartData::ObserverNotification>::Attribute(MapLocation *const &value) throw()
     : InternalStorage<MapLocation *>(value)
 {
@@ -603,7 +611,7 @@ SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup, SmartData::I
 // From src/Data/0x007C6A60_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x007C6A60
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>, SmartData::IndexedPointerMemberLookup,
                            SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapTravelPoint *> > Iterator;
@@ -636,7 +644,7 @@ void *__cdecl SmartData::NamedMemberLookup<
 // From src/Data/0x00413400_SmartData_Attribute_GetTextInto.cpp
 // FUNCTION: 0x00413400
 template <>
-void *SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) void *SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::GetTextInto(void *out)
 {
     int value = Get();
@@ -647,7 +655,7 @@ void *SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalSt
 // From src/Data/0x006F5C60_SmartData_Attribute_GetTextInto.cpp
 // FUNCTION: 0x006F5C60
 template <>
-void *SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) void *SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::GetTextInto(void *out)
 {
     unsigned short value = Get();
@@ -658,7 +666,7 @@ void *SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData:
 // From src/Data/0x006FD4B0_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x006FD4B0
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>, SmartData::IndexedPointerMemberLookup,
                            SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<ArmyInfo *> > Impl;
@@ -676,7 +684,7 @@ void *SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>, SmartData::IndexedPoi
 // From src/Data/0x0074D530_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x0074D530
 template <>
-void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::CreateMemberIterator()
 {
     void *owner = value;
@@ -698,7 +706,7 @@ void *SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLook
 // From src/Data/0x0076A220_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x0076A220
 template <>
-void *SmartData::Attribute<SmartData::UIntArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage,
+inline __declspec(noinline) void *SmartData::Attribute<SmartData::UIntArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage,
                            SmartData::ObserverNotification>::CreateMemberIterator()
 {
     SmartData::ArrayMemberIteratorImpl<SmartData::UIntArray> *p =
@@ -714,7 +722,7 @@ void *SmartData::Attribute<SmartData::UIntArray, SmartData::IndexedMemberLookup,
 // From src/Data/0x007C6CD0_SmartData_Attribute_CreateMemberIterator.cpp
 // FUNCTION: 0x007C6CD0
 template <>
-void *SmartData::Attribute<ECBase::ECDynArray<MapLocation *>, SmartData::IndexedPointerMemberLookup,
+inline __declspec(noinline) void *SmartData::Attribute<ECBase::ECDynArray<MapLocation *>, SmartData::IndexedPointerMemberLookup,
                            SmartData::InternalStorage, SmartData::ObserverNotification>::CreateMemberIterator()
 {
     typedef SmartData::PointerArrayMemberIteratorImpl<ECBase::ECDynArray<MapLocation *> > Impl;
@@ -727,4 +735,92 @@ void *SmartData::Attribute<ECBase::ECDynArray<MapLocation *>, SmartData::Indexed
         return p;
     }
     return 0;
+}
+
+void EmitDataTemplateInstantiations(void *p)
+{
+    { typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,                      SmartData::ObserverNotification> EmitAttrT_1;
+      new (p) EmitAttrT_1(*static_cast<int const *>(0)); }
+    { typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,                      SmartData::ObserverNotification> EmitAttrT_2;
+      new (p) EmitAttrT_2(*static_cast<const EmitAttrT_2 *>(0)); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<PRCInstalledContent *>, SmartData::IndexedPointerMemberLookup,                      SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_3;
+      new (p) EmitAttrT_3(*static_cast<const EmitAttrT_3 *>(0)); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<int>, SmartData::NoMemberLookup, SmartData::InternalStorage,                           SmartData::ObserverNotification> EmitAttrT_4;
+      static_cast<EmitAttrT_4 *>(p)->EmitAttrT_4::SetFromText(static_cast<void *>(0)); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<ECBase::ECString>, SmartData::NoMemberLookup, SmartData::InternalStorage,                           SmartData::ObserverNotification> EmitAttrT_5;
+      static_cast<EmitAttrT_5 *>(p)->EmitAttrT_5::SetFromText(static_cast<void *>(0)); }
+    { typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,                           SmartData::ObserverNotification> EmitAttrT_6;
+      static_cast<EmitAttrT_6 *>(p)->EmitAttrT_6::SetFromText(static_cast<void *>(0)); }
+    { typedef SmartData::Attribute<unsigned int, SmartData::NoMemberLookup, SmartData::InternalStorage,                            SmartData::ObserverNotification> EmitAttrT_7;
+      static_cast<EmitAttrT_7 *>(p)->EmitAttrT_7::GetTextInto(static_cast<void *>(0)); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup,                            SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_8;
+      static_cast<EmitAttrT_8 *>(p)->EmitAttrT_8::GetMemberName(static_cast<unsigned int>(0)); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup,                            SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_9;
+      static_cast<EmitAttrT_9 *>(p)->EmitAttrT_9::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<ModuleInfo *>, SmartData::IndexedPointerMemberLookup,                           SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_10;
+      static_cast<EmitAttrT_10 *>(p)->EmitAttrT_10::SetFromText(static_cast<void *>(0)); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,                                                              SmartData::ObserverNotification> >,                      SmartData::IndexedMemberLookup, SmartData::InternalStorage,                      SmartData::ObserverNotification> EmitAttrT_11;
+      static_cast<EmitAttrT_11 *>(p)->EmitAttrT_11::~Attribute(); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<CCCreature *>, SmartData::IndexedPointerMemberLookup,                            SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_12;
+      static_cast<EmitAttrT_12 *>(p)->EmitAttrT_12::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<PartyPickerEntry *>, SmartData::IndexedPointerMemberLookup,                            SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_13;
+      static_cast<EmitAttrT_13 *>(p)->EmitAttrT_13::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<PartyMemberApproval *>, SmartData::IndexedPointerMemberLookup,                            SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_14;
+      static_cast<EmitAttrT_14 *>(p)->EmitAttrT_14::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<Response *>, SmartData::IndexedPointerMemberLookup,                            SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_15;
+      static_cast<EmitAttrT_15 *>(p)->EmitAttrT_15::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<Tutorial *>, SmartData::IndexedPointerMemberLookup,                            SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_16;
+      static_cast<EmitAttrT_16 *>(p)->EmitAttrT_16::CreateMemberIterator(); }
+    { typedef ExternalStringAttribute EmitAttrT_17;
+      static_cast<EmitAttrT_17 *>(p)->EmitAttrT_17::SetFromText(static_cast<void *>(0)); }
+    { typedef SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup, SmartData::InternalStorage,                      SmartData::ObserverNotification> EmitAttrT_18;
+      new (p) EmitAttrT_18(*static_cast<MapObject *const *>(0)); }
+    { typedef SmartData::Attribute<MapObject *, SmartData::PointerMemberLookup, SmartData::InternalStorage,                      SmartData::ObserverNotification> EmitAttrT_19;
+      new (p) EmitAttrT_19(*static_cast<const EmitAttrT_19 *>(0)); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<GUI::Ingredient *>, SmartData::IndexedPointerMemberLookup,                            SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_20;
+      static_cast<EmitAttrT_20 *>(p)->EmitAttrT_20::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<GUI::Recipe *>, SmartData::IndexedPointerMemberLookup,                            SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_21;
+      static_cast<EmitAttrT_21 *>(p)->EmitAttrT_21::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,                      SmartData::ObserverNotification> EmitAttrT_22;
+      new (p) EmitAttrT_22(*static_cast<FilteredGroupedItemView *const *>(0)); }
+    { typedef SmartData::Attribute<FilteredGroupedItemView *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,                            SmartData::ObserverNotification> EmitAttrT_23;
+      static_cast<EmitAttrT_23 *>(p)->EmitAttrT_23::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<CCCreature *, SmartData::NoMemberLookup, SmartData::InternalStorage,                      SmartData::ObserverNotification> EmitAttrT_24;
+      new (p) EmitAttrT_24(*static_cast<CCCreature *const *>(0)); }
+    { typedef SmartData::Attribute<Backpack *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,                            SmartData::ObserverNotification> EmitAttrT_25;
+      static_cast<EmitAttrT_25 *>(p)->EmitAttrT_25::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<PlotItems *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,                            SmartData::ObserverNotification> EmitAttrT_26;
+      static_cast<EmitAttrT_26 *>(p)->EmitAttrT_26::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,                      SmartData::ObserverNotification> EmitAttrT_27;
+      new (p) EmitAttrT_27(*static_cast<ItemRepository *const *>(0)); }
+    { typedef SmartData::Attribute<Ability *, SmartData::PointerMemberLookup, SmartData::InternalStorage,                      SmartData::ObserverNotification> EmitAttrT_28;
+      new (p) EmitAttrT_28(*static_cast<Ability *const *>(0)); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<PartyTacticEntry *>, SmartData::IndexedPointerMemberLookup,                            SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_29;
+      static_cast<EmitAttrT_29 *>(p)->EmitAttrT_29::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<unsigned char, SmartData::NoMemberLookup, SmartData::InternalStorage,                      SmartData::ObserverNotification> EmitAttrT_30;
+      new (p) EmitAttrT_30(*static_cast<const EmitAttrT_30 *>(0)); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<GUI::GUIPaperdoll::CharData *>, SmartData::IndexedPointerMemberLookup,                            SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_31;
+      static_cast<EmitAttrT_31 *>(p)->EmitAttrT_31::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<SmartData::FloatArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage,                            SmartData::ObserverNotification> EmitAttrT_32;
+      static_cast<EmitAttrT_32 *>(p)->EmitAttrT_32::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<CCWayPoint *>, SmartData::IndexedPointerMemberLookup,                            SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_33;
+      static_cast<EmitAttrT_33 *>(p)->EmitAttrT_33::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<MapLocation *, SmartData::PointerMemberLookup, SmartData::InternalStorage,                      SmartData::ObserverNotification> EmitAttrT_34;
+      new (p) EmitAttrT_34(*static_cast<MapLocation *const *>(0)); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<MapTravelPoint *>, SmartData::IndexedPointerMemberLookup,                            SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_35;
+      static_cast<EmitAttrT_35 *>(p)->EmitAttrT_35::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<int, SmartData::NoMemberLookup, SmartData::InternalStorage,                            SmartData::ObserverNotification> EmitAttrT_36;
+      static_cast<EmitAttrT_36 *>(p)->EmitAttrT_36::GetTextInto(static_cast<void *>(0)); }
+    { typedef SmartData::Attribute<unsigned short, SmartData::NoMemberLookup, SmartData::InternalStorage,                            SmartData::ObserverNotification> EmitAttrT_37;
+      static_cast<EmitAttrT_37 *>(p)->EmitAttrT_37::GetTextInto(static_cast<void *>(0)); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<ArmyInfo *>, SmartData::IndexedPointerMemberLookup,                            SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_38;
+      static_cast<EmitAttrT_38 *>(p)->EmitAttrT_38::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<ItemRepository *, SmartData::IndexedPointerMemberLookup, SmartData::InternalStorage,                            SmartData::ObserverNotification> EmitAttrT_39;
+      static_cast<EmitAttrT_39 *>(p)->EmitAttrT_39::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<SmartData::UIntArray, SmartData::IndexedMemberLookup, SmartData::InternalStorage,                            SmartData::ObserverNotification> EmitAttrT_40;
+      static_cast<EmitAttrT_40 *>(p)->EmitAttrT_40::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<MapLocation *>, SmartData::IndexedPointerMemberLookup,                            SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_41;
+      static_cast<EmitAttrT_41 *>(p)->EmitAttrT_41::CreateMemberIterator(); }
+    { typedef SmartData::Attribute<ECBase::ECDynArray<SmartData::Attribute<ECBase::ECString, SmartData::NoMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> >, SmartData::IndexedMemberLookup, SmartData::InternalStorage, SmartData::ObserverNotification> EmitAttrT_42;
+      static_cast<EmitAttrT_42 *>(p)->EmitAttrT_42::FindMember(static_cast<unsigned int>(0)); }
 }

@@ -6,6 +6,7 @@ void operator delete(void *p) throw();
 
 void operator delete(void *) throw();
 
+// FUNCTION: 0x00A42F60
 unsigned char CNetLayerBufferPage::GetFirstFreeSlot()
 {
     unsigned char s = firstFreeSlot;
@@ -16,6 +17,7 @@ unsigned char CNetLayerBufferPage::GetFirstFreeSlot()
     return s;
 }
 
+// FUNCTION: 0x00A42F70
 unsigned char CNetLayerBufferPage::FindFirstUsedSlot()
 {
     unsigned char s = 0;
@@ -30,6 +32,7 @@ unsigned char CNetLayerBufferPage::FindFirstUsedSlot()
     return 0xff;
 }
 
+// FUNCTION: 0x00A42F90
 unsigned int CNetLayerBufferPage::GetRefCount(unsigned char slot)
 {
     if (slot < 0x40)

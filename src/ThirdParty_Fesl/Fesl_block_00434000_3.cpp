@@ -348,7 +348,7 @@ void Fesl::AchievementGroup::vf1C()
 // From src/ThirdParty_Fesl/0x004373A0_FUN_004373A0.cpp
 // Orders two named entries by name, ignoring case (the default comparator of the named lists).
 // FUNCTION: 0x004373A0
-int FUN_004373A0(Fesl::AchievementAwardBase *left, Fesl::AchievementAwardBase *right)
+int FUN_004373A0(const Fesl::AchievementAward *left, const Fesl::AchievementAward *right)
 {
     return _stricmp(left->GetName(), right->GetName());
 }

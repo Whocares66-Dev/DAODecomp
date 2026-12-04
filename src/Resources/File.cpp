@@ -77,9 +77,7 @@ unsigned int Gff4::File::GetStructAlignment(void *view)
 // FUNCTION: 0x004D9820
 void Gff4::File::SetFileTypeAndVersion(int type, int version)
 {
-    // the linker folded this with CLCDBase::SetOrigin(int, int): the same two
-    // stores at +0x0C and +0x10
-    reinterpret_cast<CLCDBase *>(this)->CLCDBase::SetOrigin(type, version);
+    head.SetFileTypeAndVersion(type, version);
 }
 
 // FUNCTION: 0x004D9830
@@ -239,8 +237,9 @@ Gff4::Block::Block(File *file, TypeWord typeWord, void *data, unsigned int size,
 }
 
 // FUNCTION: 0x004DA8E0
-bool Gff4::File::GetTypeLayout(File *file, TypeWord typeWord, unsigned int count, unsigned int offset,
-                               unsigned int *outSize, unsigned int *outPadded, unsigned int *outAlign)
+inline __declspec(noinline) bool Gff4::File::GetTypeLayout(File *file, TypeWord typeWord, unsigned int count,
+                                                           unsigned int offset, unsigned int *outSize,
+                                                           unsigned int *outPadded, unsigned int *outAlign)
 {
     unsigned int pad = 0;
     unsigned int align = 0;
@@ -447,10 +446,17 @@ bool Gff4::File::AssignBlockOffsets(Block *block, unsigned int *outStart, unsign
 }
 
 // FUNCTION: 0x004DB0B0
-bool Gff4::File::GetTypeLayoutFwd(TypeWord typeWord, unsigned int count, unsigned int offset, unsigned int *outSize,
-                                  unsigned int *outPadded, unsigned int *outAlign)
+inline __declspec(noinline) bool Gff4::File::GetTypeLayoutFwd(TypeWord typeWord, unsigned int count,
+                                                              unsigned int offset, unsigned int *outSize,
+                                                              unsigned int *outPadded, unsigned int *outAlign)
 {
     return GetTypeLayout(this, typeWord, count, offset, outSize, outPadded, outAlign);
+}
+
+bool dao_emit_File_GetTypeLayoutFwd(Gff4::File *f, Gff4::TypeWord tw, unsigned int c, unsigned int o, unsigned int *a,
+                                    unsigned int *b, unsigned int *d)
+{
+    return f->GetTypeLayoutFwd(tw, c, o, a, b, d);
 }
 
 // FUNCTION: 0x004DB0E0

@@ -49,6 +49,7 @@ inline StartDADMServiceTask::StartDADMServiceTask(DADM *service) : Multithreadin
     started = 0;
 }
 
+// FUNCTION: 0x004A4A50
 __declspec(noinline) void DADM::PacketBuffer::WriteByte(unsigned char value)
 {
     *cursor = value;
@@ -56,11 +57,20 @@ __declspec(noinline) void DADM::PacketBuffer::WriteByte(unsigned char value)
     consumed += 1;
 }
 
+// FUNCTION: 0x004A4A30
 __declspec(noinline) void DADM::PacketBuffer::WriteDword(unsigned int value)
 {
     *dwordCursor = value;
     dwordCursor += 1;
     consumed += 4;
+}
+
+// FUNCTION: 0x004A5750
+void DADM::PacketBuffer::WriteWString(const ECBase::PoolString &str)
+{
+    unsigned int count = str.size();
+    WriteDword(count * 2);
+    WriteWChars((void *)str.c_str(), count);
 }
 
 __forceinline DWORD ClampPort(DWORD x, DWORD lo, DWORD hi)

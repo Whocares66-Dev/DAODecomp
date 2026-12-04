@@ -50,14 +50,15 @@ template ECDynArray<ECDynArray<ECString> >::ECDynArray(unsigned int);
 
 // FUNCTION: 0x00601BA0 ECBase::ECDynArray<Gff4::ListReader>::ECDynArray
 // the default element is all zero words
-template <> ECDynArray<Gff4::ListReader>::ECDynArray(unsigned int count)
+namespace ECBase
 {
-    if (count > 0)
-    {
-        Gff4::ListReader zero(0, 0, 0, 0);
-        this->resize(count, zero);
-    }
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<Gff4::ListReader> &v, unsigned int n)
+{
+    Gff4::ListReader zero(0, 0, 0, 0);
+    v.resize(n, zero);
 }
+} // namespace ECBase
+template ECDynArray<Gff4::ListReader>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x006827E0 ECBase::ECDynArray<PooledVfx>::ECDynArray
 template ECDynArray<PooledVfx>::ECDynArray(unsigned int);
@@ -72,35 +73,40 @@ template ECDynArray<EC::Cutscene::Actor::BlendGadRecord>::ECDynArray(unsigned in
 
 // FUNCTION: 0x008488E0 ECBase::ECDynArray<TexManager::TexturePool::Spec>::ECDynArray
 // the default element is all zero words
-template <> ECDynArray<TexManager::TexturePool::Spec>::ECDynArray(unsigned int count)
+namespace ECBase
 {
-    if (count > 0)
-    {
-        TexManager::TexturePool::Spec zero;
-        memset(&zero, 0, sizeof zero);
-        this->resize(count, zero);
-    }
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<TexManager::TexturePool::Spec> &v, unsigned int n)
+{
+    TexManager::TexturePool::Spec zero;
+    memset(&zero, 0, sizeof zero);
+    v.resize(n, zero);
 }
+} // namespace ECBase
+template ECDynArray<TexManager::TexturePool::Spec>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x00872870 ECBase::ECDynArray<D3DDriver::ShaderMember>::ECDynArray
-template <> ECDynArray<D3DDriver::ShaderMember>::ECDynArray(unsigned int count)
+template __declspec(noinline) void std::vector<D3DDriver::ShaderMember>::resize(size_type);
+namespace ECBase
 {
-    if (count > 0)
-    {
-        this->resize(count);
-    }
+template <> __forceinline void ECDynArrayResizeDefault(std::vector<D3DDriver::ShaderMember> &v, unsigned int n)
+{
+    v.resize(n);
 }
+} // namespace ECBase
+template ECDynArray<D3DDriver::ShaderMember>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x008940D0 ECBase::ECDynArray<Eclipse::GroupedInputMappings::Mapping>::ECDynArray
 // the default element is left as the stack has it
-template <> ECDynArray<Eclipse::GroupedInputMappings::Mapping>::ECDynArray(unsigned int count)
+namespace ECBase
 {
-    if (count > 0)
-    {
-        Eclipse::GroupedInputMappings::Mapping element;
-        this->resize(count, element);
-    }
+template <>
+__forceinline void ECDynArrayResizeDefault(std::vector<Eclipse::GroupedInputMappings::Mapping> &v, unsigned int n)
+{
+    Eclipse::GroupedInputMappings::Mapping element;
+    v.resize(n, element);
 }
+} // namespace ECBase
+template ECDynArray<Eclipse::GroupedInputMappings::Mapping>::ECDynArray(unsigned int);
 
 // FUNCTION: 0x004F7F00 ECBase::ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear
 template void ECDynArray<Multithreading::SynchSafePointer<Graphics::Material> >::Clear(bool);

@@ -111,34 +111,8 @@ static GFxString GFx_FormatCharRanges(const GTL::garray<GFxCharRange> &ranges)
     return str;
 }
 
-GFxString GFxFontData::GetCharRanges() const
+GFxString EmitCharRangeQuickSort(GTL::garray<GFxCharRange> &ranges)
 {
-    UInt16 last = 0;
-    GTL::garray<GFxCharRange> ranges;
-    GTL::ghash_identity<UInt16, UInt16>::const_iterator it = CodeTable.begin();
-    UInt first = 0;
-    bool started = false;
-    while (!it.is_end())
-    {
-        UInt16 c = it->first;
-        if (!started)
-        {
-            first = c;
-            started = true;
-        }
-        else if (last != c - 1)
-        {
-            ranges.push_back(GFxCharRange((UInt16)first, last));
-            started = false;
-            continue;
-        }
-        last = c;
-        ++it;
-    }
-    if (started)
-    {
-        ranges.push_back(GFxCharRange((UInt16)first, last));
-    }
     GAlg::QuickSort(ranges, GFxCharRangeLess());
     return GFx_FormatCharRanges(ranges);
 }

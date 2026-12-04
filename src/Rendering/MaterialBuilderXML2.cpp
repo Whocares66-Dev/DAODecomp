@@ -171,7 +171,7 @@ void Graphics::MaterialInternalParamTemp::Build()
 // Map<unsigned int, void*> (its body is visible to MaterialPassTemp's AddParam
 // and AddInternalParam below, as the exe's register use there shows).
 // FUNCTION: 0x0050B4D0
-template <> void *&Map<unsigned int, void *>::ValueOrDefault(const Iterator &i)
+template <> inline __declspec(noinline) void *&Map<unsigned int, void *>::ValueOrDefault(const Iterator &i)
 {
     if (i.valid)
         return const_cast<void *&>(i.it->second);
@@ -189,24 +189,10 @@ void *Graphics::MaterialBuilderXML2::FindParamSet(const wchar_t *name)
     return 0;
 }
 
-// IndexOf's body is visible here (one out-of-line COMDAT, 0x0063C4B0 for
-// <unsigned int>): AddParam keeps the found parameter in a register across the
-// call and passes a copy by address.
-
-namespace ECBase
-{
-template <class T> __declspec(noinline) int ECDynArray<T>::IndexOf(const T &value)
-{
-    typename std::vector<T>::iterator it = std::find(this->begin(), this->end(), value);
-    if (it == this->end())
-    {
-        return -1;
-    }
-    return (int)(it - this->begin());
-}
-
-} // namespace ECBase
-
 // The pass looks its parameters up by name id through a by-value helper: the id
 // is stored in an argument slot and its address passed to TryFind in both
 // branches.
+void *&EmitMapUintVoidValueOrDefault(Map<unsigned int, void *> *m, const Map<unsigned int, void *>::Iterator &i)
+{
+    return m->ValueOrDefault(i);
+}

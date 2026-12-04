@@ -129,11 +129,3 @@ ECBase::ECString DebugOptions::s_iniSectionName("DebugOptions");
 __declspec(noinline) void DebugOptions::SaveToDragonAgeIni()
 {
 }
-
-// folded in the exe with WStringMap<Multithreading::SynchSafePointer<Graphics::Texture> >::GetOrDefault (0x004F7140)
-template <>
-__declspec(noinline) DebugOptions::Range &WStringMap<DebugOptions::Range>::GetOrDefault(const ECBase::ECString &key)
-{
-    Map::const_iterator found = map.find(key);
-    return found != map.end() ? const_cast<DebugOptions::Range &>(found->second) : defaultValue;
-}

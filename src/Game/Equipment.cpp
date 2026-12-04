@@ -171,6 +171,7 @@ void Equipment::RemoveItem(CCItem *item)
     if (key.slot != 0xff)
     {
         unsigned int active = activeWeaponSet.Get();
+        _ReadWriteBarrier();
         unsigned int idx = key.set;
         if (idx == active)
         {

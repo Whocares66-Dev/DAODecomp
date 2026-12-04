@@ -44,6 +44,14 @@
 #include "GraphicsStructures/SpawnVolume.h"
 #include <vector>
 #include "GraphicsStructures/Array.h"
+namespace GraphicsStructures
+{
+template <> Splat &Array<Splat>::operator[](unsigned int index);
+template <> inline __declspec(noinline) Vector3 &Array<Vector3>::operator[](unsigned int index)
+{
+    return data[index];
+}
+} // namespace GraphicsStructures
 #include "GraphicsStructures/TriangleIndices16.h"
 #include "Graphics/GraphicsDriver.h"
 #include "ECBase/ECDynArray.h"
@@ -636,11 +644,6 @@ namespace GraphicsStructures
 template <> Array<Vector3>::~Array() throw();
 
 template <> Array<Vector3f>::~Array() throw();
-
-template <class T> T &Array<T>::operator[](unsigned int index)
-{
-    return data[index];
-}
 
 } // namespace GraphicsStructures
 

@@ -11,6 +11,7 @@
 #include "ECBase/ECString.h"
 #include "GUI/GUIScene.h"
 #include <stddef.h>
+#include "GUI/GeneralScoreboardEntry.h"
 class GUIGeneralScoreboard;
 namespace GUI
 {

@@ -349,23 +349,6 @@ __forceinline int GetLocal(ScriptVariableTable *sb)
 
 extern CClientExoApp *g_clientExoApp;
 
-// The callers' code shows the optimizer saw Get's body (out of line in the exe:
-// 0x0053CC40 / 0x00838210, return the value at +0xC); declared without one the
-// register allocation differs.
-namespace SmartData
-{
-template <class T, template <class> class L, template <class> class S, class N>
-__declspec(noinline) T Attribute<T, L, S, N>::Get() const
-{
-    return this->value;
-}
-template <class T, template <class> class L, template <class> class S, class N>
-__declspec(noinline) T *Attribute<T, L, S, N>::GetValueAddress()
-{
-    return &this->value;
-}
-} // namespace SmartData
-
 int __cdecl rand();
 
 namespace Audio
@@ -5343,7 +5326,7 @@ void CCCreature::UpdateSoundEmitters(float elapsed)
 
 // From src/Game/0x006AA940_CCCreature_PlayMovementSoundInstance.cpp
 // FUNCTION: 0x006AA940
-bool CCCreature::PlayMovementSoundInstance(SoundEventInstance *inst, void *name, void **out)
+inline __declspec(noinline) bool CCCreature::PlayMovementSoundInstance(SoundEventInstance *inst, void *name, void **out)
 {
     if (inst == 0)
         return false;
@@ -5368,6 +5351,9 @@ bool CCCreature::PlayMovementSoundInstance(SoundEventInstance *inst, void *name,
     }
     return false;
 }
+
+extern __declspec(selectany) bool (CCCreature::*const g_emit_PlayMovementSoundInstance)(
+    SoundEventInstance *, void *, void **) = &CCCreature::PlayMovementSoundInstance;
 
 // From src/Game/0x006AAAA0_CCCreature_BuildFootDownSoundKey.cpp
 // FUNCTION: 0x006AAAA0
@@ -9170,13 +9156,7 @@ void CCCreature::MoveLootToBag(CCPlaceable *bag)
         }
     }
     {
-        // Preserve separate storage for the equipment iterator.
-        struct
-        {
-            int : 32;
-            ItemIteratorHandle iterator;
-        } scope = {(ItemLocation *)equipment.Get()};
-        ItemIteratorHandle &it2 = scope.iterator;
+        ItemIteratorHandle it2((ItemLocation *)equipment.Get());
         while (IteratorValid(it2))
         {
             if (IteratorCurrent(it2) && IteratorCurrent(it2)->droppable)
@@ -11562,8 +11542,8 @@ void CCCreature::UpdatePerception()
 
 extern const unsigned int DAT_00AF0468;
 
-template <>
-CCCreature::SoundSetMap::iterator CCCreature::SoundSetMap::_Mybase::lower_bound(const ECBase::ECString &key);
+template __declspec(noinline) CCCreature::SoundSetMap::iterator CCCreature::SoundSetMap::_Mybase::lower_bound(
+    const ECBase::ECString &key);
 
 // FUNCTION: 0x005066E0 CCCreature::SoundSetData::Contains
 bool CCCreature::SoundSetData::Contains(const ECBase::ECString &key)

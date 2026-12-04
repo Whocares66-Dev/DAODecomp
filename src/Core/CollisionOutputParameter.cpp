@@ -1,4 +1,5 @@
 #include "Math/CollisionOutputParameter.h"
+#include <new>
 
 // From src/Core/0x00538140_Math_CollisionOutputParameter_operator.cpp
 // FUNCTION: 0x0069F740 Math::CollisionOutputParameter::~CollisionOutputParameter
@@ -36,7 +37,7 @@ void Math::CollisionOutputParameter::Reset()
 // From
 // src/Core/0x00538820_Math_CollisionOutputParameter_CollisionOutputParameter.cpp
 // FUNCTION: 0x00538820
-Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
+inline __declspec(noinline) Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
 {
     Math::CollisionOutputParameter *s = (Math::CollisionOutputParameter *)src;
     volatileWrittenFields = s->volatileWrittenFields;
@@ -54,4 +55,9 @@ Math::CollisionOutputParameter::CollisionOutputParameter(void *src)
     roomId = s->roomId;
     soundMaterial = s->soundMaterial;
     physicsActor = s->physicsActor;
+}
+
+Math::CollisionOutputParameter *dao_emit_CollisionOutputParameter_ctor(void *mem, void *src)
+{
+    return ::new (mem) Math::CollisionOutputParameter(src);
 }

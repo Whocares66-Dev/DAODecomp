@@ -20,7 +20,7 @@
 extern Eclipse::IGraphicsInternal *g_graphics;
 
 // FUNCTION: 0x00868140
-Graphics::GraphicsDriver::~GraphicsDriver()
+inline __declspec(noinline) Graphics::GraphicsDriver::~GraphicsDriver()
 {
 }
 
@@ -32,8 +32,24 @@ bool Graphics::GraphicsDriver::LoadMeshFromXFile(int, int, int, int, int, int, i
 
 // From src/Rendering/0x00868180_Graphics_SwapChain_SwapChain.cpp
 // FUNCTION: 0x00868180
-Graphics::SwapChain::~SwapChain()
+inline __declspec(noinline) Graphics::SwapChain::~SwapChain()
 {
+}
+
+void EmitGraphicsDriverDestructors(Graphics::GraphicsDriver *driver, Graphics::SwapChain *swapChain)
+{
+    driver->Graphics::GraphicsDriver::~GraphicsDriver();
+    swapChain->Graphics::SwapChain::~SwapChain();
+}
+
+// the exe folds this body with vfunction72 (0x0053A870)
+int Graphics::GraphicsDriver::vfunction70(
+    void *object, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &name)
+{
+    typedef int(__thiscall * ObjectOperation)(
+        void *, const std::basic_string<char, std::char_traits<char>, ECMemory::StringAllocator<char> > &);
+    ObjectOperation *operations = *static_cast<ObjectOperation **>(object);
+    return operations[2](object, name);
 }
 
 // the exe folds this trivial body with bytes 33c0c3cccccc (0x004137B0)

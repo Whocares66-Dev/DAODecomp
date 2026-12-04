@@ -113,7 +113,9 @@ inline __declspec(noinline) ECBase::ECDynArray<unsigned int> *SmartData::Attribu
     return &this->value;
 }
 
-template <> bool ECBase::ECDynArray<SmartData::Attribute<int> >::Contains(const SmartData::Attribute<int> &value);
+// Defined in src/Data/Attribute.cpp; keeps VC8 from CSE-ing the two
+// nameAttribute.GetValueAddress() calls in ReadFields.
+template <> TlkString *SmartData::Attribute<TlkString>::GetValueAddress();
 
 template <>
 inline __declspec(noinline) std::vector<int>::iterator std::vector<int>::insert(std::vector<int>::iterator _Where,
@@ -1249,12 +1251,12 @@ bool CCItem::CanMergeWith(CCItem *other)
 
     bool result = false;
     int count = 0;
-    ECBase::ECDynArray<SmartData::Attribute<int> > *a = GetPropArrayOpaque(properties);
+    ECBase::ECDynArray<SmartData::Attribute<int> > *a = properties.GetValueAddress();
     if (a->RawFirst() == 0)
         count = 0;
     else
         count = (int)(a->RawLast() - a->RawFirst());
-    ECBase::ECDynArray<SmartData::Attribute<int> > *o = GetPropArrayOpaque(other->properties);
+    ECBase::ECDynArray<SmartData::Attribute<int> > *o = other->properties.GetValueAddress();
     int ocount = 0;
     if (o->RawFirst() == 0)
         ocount = 0;
@@ -1264,10 +1266,10 @@ bool CCItem::CanMergeWith(CCItem *other)
         return (volatile bool &)result;
 
     result = true;
-    ECBase::ECDynArray<SmartData::Attribute<int> > *thisVec = GetPropArrayOpaque(properties);
-    ECBase::ECDynArray<SmartData::Attribute<int> > *otherProps = GetPropArrayOpaque(other->properties);
-    ECBase::ECDynArray<SmartData::Attribute<int> > *thisPP = GetPropArrayOpaque(propertyPowers);
-    ECBase::ECDynArray<SmartData::Attribute<int> > *otherPP = GetPropArrayOpaque(other->propertyPowers);
+    ECBase::ECDynArray<SmartData::Attribute<int> > *thisVec = properties.GetValueAddressForChange();
+    ECBase::ECDynArray<SmartData::Attribute<int> > *otherProps = other->properties.GetValueAddressForChange();
+    ECBase::ECDynArray<SmartData::Attribute<int> > *thisPP = propertyPowers.GetValueAddress();
+    ECBase::ECDynArray<SmartData::Attribute<int> > *otherPP = other->propertyPowers.GetValueAddress();
     unsigned int idx = 0;
     if (idx >= thisVec->size())
         return (volatile bool &)result;
@@ -1514,20 +1516,20 @@ bool CCItem::AddProperty(int propertyId, int power, int effectId, int vfxId)
         int raw[sizeof(SmartData::Attribute<int>) / 4];
         SmartData::Attribute<int> *a = (SmartData::Attribute<int> *)raw;
         new (a) SmartData::Attribute<int>(propertyId);
-        canAdd = !reinterpret_cast<PropAttrOpaque *>(&properties)->GetValueAddress()->Contains(*a);
+        canAdd = !properties.GetValueAddress()->Contains(*a);
         a->SmartData::Attribute<int>::~Attribute();
     }
     if (canAdd)
     {
         {
             SmartData::Attribute<int> a2(propertyId);
-            ECBase::ECDynArray<SmartData::Attribute<int> > *v = GetPropArrayOpaque(properties);
+            ECBase::ECDynArray<SmartData::Attribute<int> > *v = properties.GetValueAddressForChange();
             v->push_back(a2);
         }
         properties.NotifyObservers();
         {
             SmartData::Attribute<int> c(power);
-            ECBase::ECDynArray<SmartData::Attribute<int> > *v = GetPropArrayOpaque(propertyPowers);
+            ECBase::ECDynArray<SmartData::Attribute<int> > *v = propertyPowers.GetValueAddressForChange();
             v->push_back(c);
         }
         propertyPowers.NotifyObservers();
@@ -2397,7 +2399,8 @@ bool CCItem::ApplyLastOnHitPropertyVfx(CCItem *outer_item)
 
     int propertyType;
     table = g_rules->gdaStore->FindTable(0x6b);
-    propertyArray = GetPropArrayOpaque(properties);
+    propertyArray = properties.GetValueAddress();
+    _ReadWriteBarrier();
     ECBase::ECDynArray<SmartData::Attribute<int> > *savedProperties = propertyArray;
     int propertyCount = propertyArray->InlineSize();
     applied = false;
@@ -2409,13 +2412,15 @@ bool CCItem::ApplyLastOnHitPropertyVfx(CCItem *outer_item)
             if (applied)
                 break;
             propertyType = 0;
-            unsigned int propertyId = GetIntAttrOpaque((*propertyArray)[index]);
+            unsigned int propertyId = (*propertyArray)[index].Get();
             table->GetIntByRowId(propertyId, 0x4fe5e973, &propertyType);
             switch (propertyType)
             {
             case 2: {
-                propertyArray = GetPropArrayOpaque(propertyPowers);
-                int power = GetIntAttrOpaque((*propertyArray)[index]);
+                propertyArray = propertyPowers.GetValueAddress();
+                _ReadWriteBarrier();
+                int power = (*propertyArray)[index].Get();
+                _ReadWriteBarrier();
                 ApplyPropertyVfx(outer_item, index, propertyId, power);
                 applied = true;
                 propertyArray = savedProperties;
@@ -2427,7 +2432,8 @@ bool CCItem::ApplyLastOnHitPropertyVfx(CCItem *outer_item)
     }
     if (!applied)
     {
-        ECBase::ECDynArray<unsigned int> *runeArray = GetRuneArrayOpaque(runeSlots);
+        ECBase::ECDynArray<unsigned int> *runeArray = runeSlots.GetValueAddress();
+        _ReadWriteBarrier();
         int runeCount = runeArray->InlineSize();
         unsigned int runeIndex = 0;
         for (; (int)runeIndex < runeCount && !applied;)

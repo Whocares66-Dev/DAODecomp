@@ -32,6 +32,14 @@ __forceinline ChunkPool<ChunkRecord8>::ChunkPool(unsigned int count)
 #include "AttackRecordList.h"
 #include "CreaturePoolRef.h"
 #include "Pathfinding/Vector4f.h"
+#include "CCCreatureStats.h"
+#include "CCreatureAttribute.h"
+#include "ClassRank.h"
+#include "EffectGUIInfo.h"
+#include "Equipment.h"
+#include "Inventory.h"
+#include "PartyTactics.h"
+#include "PortraitProperties.h"
 
 class MovementPath;
 struct MovementUpdate;

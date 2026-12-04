@@ -17,14 +17,14 @@ template <> inline __declspec(noinline) Double PixelsToTwips<Double>(Double x)
 }
 
 // FUNCTION: 0x0092B7C0
-template <> GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
+template <> inline __declspec(noinline) GWeakPtr<GFxASCharacter>::operator GPtr<GFxASCharacter>()
 {
     CheckProxy();
     GPtr<GFxASCharacter> retained(pObject);
     return GPtr<GFxASCharacter>(retained);
 }
 
-GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity()
+inline __declspec(noinline) GPtr<GFxASCharacter> GFxMouseState::GetActiveEntity()
 {
     return ActiveEntity;
 }
